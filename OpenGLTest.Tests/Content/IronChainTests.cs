@@ -85,7 +85,7 @@ public sealed class IronChainTests
                     grew |= obtainable.Add(recipe.ResultId);
 
             // The bloomery, built from its source block, fed ore and fuel and heated by its bellows, makes the bloom
-            if (obtainable.Contains(Bloomery.Bloomery!.OreId) && obtainable.Contains(Bloomery.MultiblockSourceId)
+            if (obtainable.Contains(Bloomery.Bloomery!.OreId) && obtainable.Contains(Bloomery.CubeSource())
                 && obtainable.Contains(BellowsBlock.Id)
                 && ItemRegistry.All.Any(i => i.FuelSeconds > 0f && obtainable.Contains(i.Id)))
                 grew |= obtainable.Add(Bloom);

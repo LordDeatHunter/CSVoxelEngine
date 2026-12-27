@@ -45,16 +45,16 @@ public sealed class MultiblockBoxesTests
         // A full floor under it, so no cell is left without a piece
         var floor = new BlockHitbox(Vector3.Zero, new Vector3(size, 0.125f, size));
         var upper = new BlockHitbox(new Vector3(0f, 0.125f, 0f), new Vector3(size, size, size));
-        var table = MultiblockBoxes.Build([floor, upper], size);
-        var shaped = MultiblockBoxes.Build([floor, upper, box], size);
+        var table = MultiblockBoxes.Build([floor, upper], MultiblockPlan.Cube(size, null));
+        var shaped = MultiblockBoxes.Build([floor, upper, box], MultiblockPlan.Cube(size, null));
         var probe = new Vector3(0.3f, 1.7f, 0.6f);
 
         for (var facing = 0; facing < 4; facing++)
         {
             var total = 0f;
-            foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
+            foreach (var (dx, dy, dz) in CubeCells.Offsets(size))
             {
-                var pieces = table[facing][MultiblockBoxes.CellIndex(dx, dy, dz, size)];
+                var pieces = table[facing][VolumeSize.Cube(size).IndexOf(dx, dy, dz)];
                 Assert.NotEmpty(pieces);
                 foreach (var piece in pieces)
                 {
@@ -67,7 +67,7 @@ public sealed class MultiblockBoxesTests
 
             var turned = MultiblockShape.RotatePoint(probe, facing, size);
             var cell = new Vector3(MathF.Floor(turned.X), MathF.Floor(turned.Y), MathF.Floor(turned.Z));
-            var inCell = shaped[facing][MultiblockBoxes.CellIndex((int)cell.X, (int)cell.Y, (int)cell.Z, size)];
+            var inCell = shaped[facing][VolumeSize.Cube(size).IndexOf((int)cell.X, (int)cell.Y, (int)cell.Z)];
             // The third declared box is the only one reaching the probe's height in that corner
             Assert.Contains(inCell, piece => Inside(piece, turned - cell, Epsilon) && piece.Max.Y - piece.Min.Y < 1f - Epsilon);
         }
@@ -78,9 +78,9 @@ public sealed class MultiblockBoxesTests
     {
         // Half the volume: the cells of the other half could not be aimed at
         Assert.Throws<ArgumentException>(() =>
-            MultiblockBoxes.Build([new BlockHitbox(Vector3.Zero, new Vector3(1f, 2f, 2f))], 2));
+            MultiblockBoxes.Build([new BlockHitbox(Vector3.Zero, new Vector3(1f, 2f, 2f))], MultiblockPlan.Cube(2, null)));
         Assert.Throws<ArgumentException>(() =>
-            MultiblockBoxes.Build([new BlockHitbox(Vector3.Zero, new Vector3(2f, 2f, 2.5f))], 2));
+            MultiblockBoxes.Build([new BlockHitbox(Vector3.Zero, new Vector3(2f, 2f, 2.5f))], MultiblockPlan.Cube(2, null)));
     }
 
     /// <summary>
@@ -97,17 +97,18 @@ public sealed class MultiblockBoxesTests
         {
             var table = anchor.MultiblockCellBoxes;
             Assert.True(table != null, $"{anchor.Name} declares no multiblock.boxes");
-            var size = anchor.MultiblockSize;
+            var pattern = anchor.Multiblock!;
 
             for (var facing = 0; facing < 4; facing++)
             {
                 var world = new List<BlockHitbox>();
-                foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
+                foreach (var part in pattern.CellsAt(facing))
                 {
-                    var offset = new Vector3(dx, dy, dz);
-                    var pieces = table![facing][MultiblockBoxes.CellIndex(dx, dy, dz, size)];
-                    Assert.NotEmpty(pieces);
-                    world.AddRange(pieces.Select(p => new BlockHitbox(p.Min + offset, p.Max + offset)));
+                    // Measured from the anchor's cell, like the model it draws
+                    var offset = part.Offset;
+                    var pieces = MultiblockBoxes.At(BlockType.ById[part.IsAnchor ? anchor.Id : anchor.MultiblockPartId]!, part.State);
+                    Assert.NotEmpty(pieces!);
+                    world.AddRange(pieces!.Select(p => new BlockHitbox(p.Min + offset, p.Max + offset)));
                 }
 
                 foreach (var quad in anchor.RotatedModels![facing].Quads)
@@ -130,20 +131,20 @@ public sealed class MultiblockBoxesTests
         {
             var (manager, center) = MeshTestWorld.WalledArea(MeshTestWorld.HighAbove);
             var origin = center.Position * Chunk.Size + new Vector3(6, 6, 6);
-            var size = anchor.MultiblockSize;
+            var size = anchor.Multiblock!.Size;
             Multiblock.Convert(manager, origin, 0, anchor, []);
 
-            foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
+            foreach (var part in anchor.Multiblock.CellsAt(0))
             {
-                var cell = origin + new Vector3(dx, dy, dz);
+                var cell = origin + part.Offset;
                 var id = manager.GetBlockGlobal((int)cell.X, (int)cell.Y, (int)cell.Z);
                 var boxes = BlockShape.BoxesAt(id, manager, (int)cell.X, (int)cell.Y, (int)cell.Z);
-                Assert.Same(anchor.MultiblockCellBoxes![0][MultiblockBoxes.CellIndex(dx, dy, dz, size)], boxes);
+                Assert.Same(MultiblockBoxes.At(BlockType.ById[id]!, part.State), boxes);
             }
 
             // The top corner cell: find a spot of it the shape leaves empty, and one it fills
-            var top = origin + new Vector3(0, size - 1, 0);
-            var corner = anchor.MultiblockCellBoxes![0][MultiblockBoxes.CellIndex(0, size - 1, 0, size)];
+            var top = origin + new Vector3(0, size.Y - 1, 0);
+            var corner = anchor.MultiblockCellBoxes![0][size.IndexOf(0, size.Y - 1, 0)];
             var reach = corner.Max(b => b.Max.Y);
             Assert.True(reach < 1f - Epsilon || corner.Min(b => b.Min.X) > Epsilon,
                 $"{anchor.Name}'s top corner cell is a full cube; the test needs a stepped shape");
@@ -154,13 +155,13 @@ public sealed class MultiblockBoxesTests
                 $"a body beside {anchor.Name}'s stepped top collides with thin air");
 
             // ...and the middle of the structure's floor is solid
-            var inside = origin + new Vector3(size * 0.5f, 0.05f, size * 0.5f);
+            var inside = origin + new Vector3(size.X * 0.5f, 0.05f, size.Z * 0.5f);
             Assert.True(BodyCollision.BodyCollides(inside + new Vector3(0f, Camera.EyeHeight, 0f), manager),
                 $"a body inside {anchor.Name} does not collide with it");
         }
 
         var kiln = ContentRegistry.RequireBlock("mud_brick_kiln");
-        var part = BlockType.ById[kiln.MultiblockPartId]!;
-        Assert.Null(MultiblockBoxes.At(part, Multiblock.EncodeState(0, 3, 0, 0)));
+        var kilnPart = BlockType.ById[kiln.MultiblockPartId]!;
+        Assert.Null(MultiblockBoxes.At(kilnPart, Multiblock.EncodeState(0, 3, 0, 0)));
     }
 }

@@ -117,9 +117,9 @@ public sealed class OutlineShapeTests
 
         SortedSet<string>? whole = null;
         List<BlockHitbox> parts = [];
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(type.MultiblockSize))
+        foreach (var part in type.Multiblock!.CellsAt(1))
         {
-            int x = 6 + dx, y = 6 + dy, z = 6 + dz;
+            int x = 6 + part.X, y = 6 + part.Y, z = 6 + part.Z;
             var id = manager.GetBlockGlobal(x, y, z);
             if (!Multiblock.IsMultiblockCell(id)) continue;
             parts.AddRange(BlockShape.BoxesAt(id, manager, x, y, z)

@@ -5,6 +5,7 @@ using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Models;
+using VoxelEngine.Content.Shapes;
 using VoxelEngine.Simulation.Power;
 using Xunit;
 
@@ -120,7 +121,7 @@ public sealed class PartPoseTests
             var authored = type.BakedModel!.Quads;
             for (var shape = 0; shape < type.RotatedModels!.Length; shape++)
             {
-                var placement = PartPose.Placement(shape, Math.Max(1, type.MultiblockSize));
+                var placement = PartPose.Placement(type, shape);
                 var turned = type.RotatedModels[shape].Quads;
                 Assert.Equal(authored.Length, turned.Length);
                 for (var q = 0; q < authored.Length; q++)
@@ -146,7 +147,7 @@ public sealed class PartPoseTests
         var center = new Vector3(0.5f);
         for (var shape = 0; shape < shaft.RotatedModels!.Length; shape++)
         {
-            var placement = PartPose.Placement(shape, 1f);
+            var placement = PartPose.Placement(shape, VolumeSize.Cube(1));
             var posed = PartPose.Local(rotor, turn, 0f, PartPose.Senses(placement)) * placement;
             // The same turn about the world axis the block lies along, whatever its facing
             var about = PowerNetworks.AxisOf((byte)shape) switch

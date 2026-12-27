@@ -78,7 +78,7 @@ internal sealed class GuideInput(GuideView view, TextFieldKeys keys)
     internal void Update(World w, Vector2? pointer, Vector2 canvas)
     {
         if (_slides && pointer is { } at && view.Chosen?.Pattern is { } pattern)
-            view.ShowLayer(GuideLayout.LayerAt(canvas, at.X, pattern.Size));
+            view.ShowLayer(GuideLayout.LayerAt(canvas, at.X, pattern.Size.Y));
         if (_turnsFrom is { } last && pointer is { } now)
         {
             view.DragPlan((now - last) / BookMenuLayout.Scale(canvas));

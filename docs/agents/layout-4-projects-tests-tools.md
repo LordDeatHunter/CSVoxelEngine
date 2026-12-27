@@ -106,6 +106,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   ChunkColumnRings (chunk columns nearest ring first, for the worldgen site searches),
                                #   SyntheticGear (gear items with made-up abilities and modifiers), TowerSiteFixture
                                #   (synthetic tower sites of any radius, floor count and turn), CaveTestWorld,
+                               #   CubeCells (a cube multiblock's cells, worked out apart from its pattern),
                                #   CoplanarFaces (the faces of posed parts that would z-fight),
                                #   UiFonts (the two UI fonts baked headlessly, for label-fit tests)
                                #   (a carved, evenly lit cave for the cave spawn searches), StorageCells (cells with

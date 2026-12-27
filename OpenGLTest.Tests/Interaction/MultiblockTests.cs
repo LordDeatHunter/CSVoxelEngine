@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
@@ -35,21 +36,20 @@ public sealed class MultiblockTests
             Name = "test_size_three",
             DisplayName = "Test Size Three",
             Renderer = BlockRenderer.Multiblock,
-            MultiblockSize = 3,
+            Multiblock = CubeCells.Pattern(3, kiln.CubeSource(), kiln),
         };
         type.MultiblockPartId = kiln.MultiblockPartId;
-        type.MultiblockSourceId = kiln.MultiblockSourceId;
         return type;
     }
 
     public static TheoryData<int> Sizes => new() { 2, 3 };
 
-    private static BlockType AnchorOfSize(int size) => size == Kiln.MultiblockSize ? Kiln : Furnace;
+    private static BlockType AnchorOfSize(int size) => size == Kiln.CubeSize() ? Kiln : Furnace;
 
     /// <summary>What a revert leaves in a cell of the volume that was not the mined one: the
     /// source block on the shell, nothing in the interior.</summary>
     private static ushort RevertedId(BlockType anchorType, int dx, int dy, int dz) =>
-        Multiblock.IsInterior(dx, dy, dz, anchorType.MultiblockSize) ? BlockType.Air : anchorType.MultiblockSourceId;
+        CubeCells.IsInterior(dx, dy, dz, anchorType.CubeSize()) ? BlockType.Air : anchorType.CubeSource();
 
     private static (ChunkManager Manager, HashSet<Vector3> Touched) Converted(BlockType anchorType,
         Vector3 anchor, int facing)
@@ -74,7 +74,7 @@ public sealed class MultiblockTests
         {
             var seen = new HashSet<byte>();
             for (var facing = 0; facing < 4; facing++)
-            foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
+            foreach (var (dx, dy, dz) in CubeCells.Offsets(size))
             {
                 var state = Multiblock.EncodeState(facing, dx, dy, dz);
 
@@ -89,23 +89,22 @@ public sealed class MultiblockTests
         }
     }
 
+    /// <summary>Whatever stands in a save was written by these rules when every structure was a cube: a cube's pattern
+    /// still names each cell the way it did, whichever way it faces.</summary>
     [Fact]
-    public void TheAnchorLeadsEveryVolumeAndTheOffsetsFillItExactlyOnce()
+    public void ACubesCellsAndBytesAreTheSameOnEveryFacing()
     {
         for (var size = MultiblockShape.MinSize; size <= MultiblockShape.MaxSize; size++)
         {
-            var offsets = Multiblock.Offsets(size);
-            Assert.Equal((0, 0, 0), offsets[0]);
-
-            var cells = new HashSet<(int, int, int)>();
-            foreach (var (dx, dy, dz) in offsets)
+            var pattern = CubeCells.Pattern(size, Kiln.CubeSource());
+            for (var facing = 0; facing < 4; facing++)
             {
-                Assert.InRange(dx, 0, size - 1);
-                Assert.InRange(dy, 0, size - 1);
-                Assert.InRange(dz, 0, size - 1);
-                Assert.True(cells.Add((dx, dy, dz)));
+                Assert.Equal((0, 0, 0), pattern.AnchorAt(facing));
+                var cells = pattern.CellsAt(facing).ToArray();
+                Assert.Equal(CubeCells.Offsets(size), cells.Select(c => (c.X, c.Y, c.Z)));
+                Assert.All(cells, c => Assert.Equal(Multiblock.EncodeState(facing, c.X, c.Y, c.Z), c.State));
+                Assert.All(cells, c => Assert.Equal(CubeCells.IsInterior(c.X, c.Y, c.Z, size), c.Cell.Optional));
             }
-            Assert.Equal(size * size * size, cells.Count);
         }
     }
 
@@ -113,7 +112,7 @@ public sealed class MultiblockTests
     public void ABiggerStructureOnlyAddsHighBitsSoTheKilnsBytesAreUnchanged()
     {
         // A 2x2x2 cell's offsets are 0 or 1, so its byte is the old facing | dx<<2 | dy<<3 | dz<<4
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(Kiln.MultiblockSize))
+        foreach (var (dx, dy, dz) in CubeCells.Offsets(Kiln.CubeSize()))
             Assert.Equal(3 | (dx << 2) | (dy << 3) | (dz << 4), Multiblock.EncodeState(3, dx, dy, dz));
     }
 
@@ -125,7 +124,7 @@ public sealed class MultiblockTests
         var anchor = new Vector3(3, 3, 3);
         var (manager, touched) = Converted(anchorType, anchor, 2);
 
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
+        foreach (var (dx, dy, dz) in CubeCells.Offsets(size))
         {
             var cell = anchor + new Vector3(dx, dy, dz);
             var (id, state) = Cell(manager, cell);
@@ -178,9 +177,9 @@ public sealed class MultiblockTests
         var mined = anchor + new Vector3(size - 1, 0, size - 1);
 
         var touched = new HashSet<Vector3>();
-        Multiblock.Revert(manager, anchor, anchorType, mined, touched);
+        Multiblock.Revert(manager, anchor, 0, anchorType, mined, touched);
 
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
+        foreach (var (dx, dy, dz) in CubeCells.Offsets(size))
         {
             var cell = anchor + new Vector3(dx, dy, dz);
             var (id, state) = Cell(manager, cell);
@@ -215,9 +214,9 @@ public sealed class MultiblockTests
         Assert.Equal(anchor, resolved);
 
         var touched = new HashSet<Vector3>();
-        Multiblock.Revert(manager, anchor, anchorType, null, touched);
+        Multiblock.Revert(manager, anchor, 1, anchorType, null, touched);
 
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
+        foreach (var (dx, dy, dz) in CubeCells.Offsets(size))
         {
             var cell = anchor + new Vector3(dx, dy, dz);
             var (id, state) = Cell(manager, cell);
@@ -242,9 +241,9 @@ public sealed class MultiblockTests
             out _, out _, out _));
 
         var touched = new HashSet<Vector3>();
-        Multiblock.Revert(manager, anchor, anchorType, null, touched);
+        Multiblock.Revert(manager, anchor, 3, anchorType, null, touched);
 
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
+        foreach (var (dx, dy, dz) in CubeCells.Offsets(size))
         {
             var cell = anchor + new Vector3(dx, dy, dz);
             var (id, state) = Cell(manager, cell);

@@ -74,7 +74,7 @@ public sealed class KilnContentTests
         Assert.Equal(BlockRenderer.Multiblock, anchor.Renderer);
         Assert.Equal(BlockRenderer.MultiblockPart, part.Renderer);
         Assert.Equal(part.Id, anchor.MultiblockPartId);
-        Assert.Equal(bricks.Id, anchor.MultiblockSourceId);
+        Assert.Equal(bricks.Id, anchor.CubeSource());
         Assert.NotNull(anchor.RotatedModels);
         Assert.Equal(4, anchor.RotatedModels!.Length);
     }
@@ -104,9 +104,9 @@ public sealed class KilnContentTests
         {
             foreach (var position in quad.Positions)
             {
-                Assert.InRange(position.X, -Epsilon, anchor.MultiblockSize + Epsilon);
-                Assert.InRange(position.Y, -Epsilon, anchor.MultiblockSize + Epsilon);
-                Assert.InRange(position.Z, -Epsilon, anchor.MultiblockSize + Epsilon);
+                Assert.InRange(position.X, -Epsilon, anchor.CubeSize() + Epsilon);
+                Assert.InRange(position.Y, -Epsilon, anchor.CubeSize() + Epsilon);
+                Assert.InRange(position.Z, -Epsilon, anchor.CubeSize() + Epsilon);
             }
 
             // A cullface would be tested against the structure's own part cells, and a full
@@ -135,7 +135,7 @@ public sealed class KilnContentTests
 
         // Rotating to facing 1 turns the opening onto +Z, so the back wall moves with it
         Assert.Contains(anchor.RotatedModels[1].Quads, q => q.Face == 1
-            && MathF.Abs(Range(q, p => p.Z).Max - (anchor.MultiblockSize - layout.OpeningDepthZ)) <= Epsilon);
+            && MathF.Abs(Range(q, p => p.Z).Max - (anchor.CubeSize() - layout.OpeningDepthZ)) <= Epsilon);
     }
 
     private static bool Covers((float Min, float Max) range, float value) =>

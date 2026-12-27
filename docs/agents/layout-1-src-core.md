@@ -706,8 +706,12 @@ OpenGLTest/
                                #   (UVs cropped, not squashed) and closed with the hitboxes' section in the splitFace tile
         MultiblockBoxes.cs     # a shaped multiblock's `multiblock.boxes` turned to each facing and cut up per
                                #   cell (Build), and the piece a cell's state byte names (At)
-        MultiblockPattern.cs   # how a multiblock is built, read off its anchor: every cell's block by layer, the counts
-        MultiblockShape.cs     # a multiblock volume's geometry at any size (2..4): rotating a point,
+        MultiblockPattern.cs   # how a multiblock is built, every structure rule's one source: each cell's block, the
+                               #   anchor's place and the cells turned to a facing, the counts, one structure inside another
+        MultiblockPlan.cs      # the same as an anchor's JSON writes it, by block name: a cube or drawn layers and a key
+        MultiblockCellKind.cs  # what a pattern says of a cell: a block, a cube's inside, must be empty, not part of it
+        VolumeSize.cs          # a multiblock volume's cells along each axis, turned to a facing; cell indices
+        MultiblockShape.cs     # a multiblock volume's geometry (sides of up to 4): rotating a point,
                                #   a direction or a whole baked model to a facing; the legal sizes
         PaneProfile.cs         # one pane block's dimensions (its "pane" JSON): post and
                                #   arm widths, the rails an arm fills, interned; its boxes

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Models;
+using VoxelEngine.Content.Shapes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Simulation.Power;
 using VoxelEngine.Simulation.Smithing;
@@ -103,12 +104,16 @@ public sealed class MachinePreviewState : IPreviewDriver
     /// <summary>How far through its work cycle the machine is shown, 0..1.</summary>
     public float Cycle { get; private set; }
 
-    /// <summary>Cells along one side of the selected block (2 for the stamp mill).</summary>
-    public int Size => Math.Max(1, Selected?.MultiblockSize ?? 1);
+    /// <summary>The cells of the selected block as it is turned (2x2x2 for the stamp mill).</summary>
+    public VolumeSize Size => Selected?.Multiblock?.SizeAt(Shape & 3) ?? VolumeSize.Cube(1);
+
+    /// <summary>Where the selected block's own cell lies in that volume: its low corner, but for a structure with no block
+    /// there.</summary>
+    public Vector3 OwnCell => Selected?.Multiblock is { } pattern ? -pattern.OriginOf(Vector3.Zero, Shape & 3) : Vector3.Zero;
 
     /// <summary>Cells from its foot to its top: a two-cell block stands taller than it is wide, and a big wheel reaches a
     /// cell past its hub on every side.</summary>
-    public int Height => IsWheel ? 3 : UpperModel != null ? 2 : Size;
+    public int Height => IsWheel ? 3 : UpperModel != null ? 2 : Size.Y;
 
     /// <summary>Cells the block's own cell is raised by, so a big wheel stands on its rim.</summary>
     public int Lift => IsWheel ? 1 : 0;
@@ -150,8 +155,8 @@ public sealed class MachinePreviewState : IPreviewDriver
     /// volume, as the part pass does in the world.</summary>
     public Matrix4x4 PartMatrix(int index)
     {
-        var placement = PartPose.Placement(Shape, Size);
-        return PartPose.Local(Selected!.BakedModel!.Parts[index], Turn, Cycle, PartPose.Senses(placement)) * placement;
+        var placement = PartPose.Placement(Selected!, Shape);
+        return PartPose.Local(Selected.BakedModel!.Parts[index], Turn, Cycle, PartPose.Senses(placement)) * placement;
     }
 
     public void Select(int index)

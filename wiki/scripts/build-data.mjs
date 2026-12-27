@@ -6,7 +6,7 @@ import { parseJsonc } from './jsonc.mjs'
 import { resolveModel } from './models.mjs'
 import { buildRecipeIndex, recipeInputs, refKey } from './recipes.mjs'
 import { lootRows } from './loot.mjs'
-import { structureFrom } from './structures.mjs'
+import { sizeOf, structureFrom } from './structures.mjs'
 import { campfireModel } from './campfire.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -63,7 +63,7 @@ for (const { id, file } of listJson(path.join(assets, 'data/blocks'))) {
     fluid: !!d.fluid, emission: d.light?.emission ?? 0, facing: d.facing ?? null, loot: d.loot ?? id,
     // A loot chest's contents: one table, or one per tier (the tier written by its worldgen stamp)
     chestLoot: d.chest?.loot ? [d.chest.loot] : d.chest?.tiers ? [...new Set(d.chest.tiers)] : null,
-    size: d.multiblock ? d.multiblock.size ?? 2 : 1,
+    size: sizeOf(d.multiblock),
     upperHalf: d.upperHalf ? String(d.upperHalf).replace(/^block\//, '') : null,
     biomeTint: d.biomeTint ? Object.values(d.biomeTint.faces ?? {}).map((f) => f.tile ?? f.overlay).filter(Boolean) : null,
     sheet: sheetOf(d.spritesheet), sheetTexture: d.spritesheet?.texture ?? null, sheetShown: shownSheet(d.spritesheet),
@@ -473,10 +473,17 @@ steams a [Steam Engine](/game/blocks/steam_engine) set against it, the strongest
 [machines guide](/game/machines)). The water is never used up.`]
 }
 
+const sizeText = (st) => st.size.join('×')
+const builtFrom = (st) => st.materials.map((m) => ref('block/' + m.block)).join(', ')
+// A cube is a stack of one block; any other shape is read off the layers above
+const howToBuild = (st) => st.cube
+  ? `Stack ${st.materials[0].required} ${builtFrom(st)} into a ${sizeText(st)} cube`
+  : `Build it as the layers above show, from ${st.materials.map((m) => `${m.required} ${ref('block/' + m.block)}`).join(', ')},`
+
 for (const st of Object.values(structures)) {
   // A fuel tag note names the items it holds
   const noteValue = (v) => String(v).startsWith('tag:') ? (tags[v.slice(4)] ?? []).map((i) => ref(R(i))).join(', ') + ' only' : v
-  const rows = [['Size', `${st.size}×${st.size}×${st.size}`], ...st.notes.map(([k, v]) => [k, noteValue(v)])]
+  const rows = [['Size', sizeText(st)], ...st.notes.map(([k, v]) => [k, noteValue(v)])]
   const use = structureUse[st.id]
   writePage(`game/structures/${st.id}.md`,
     `---
@@ -494,7 +501,7 @@ ${table(['Property', 'Value'], rows)}
 ## How to build
 
 ` +
-    `Stack ${st.required} ${ref('block/' + st.source)} into a ${st.size}×${st.size}×${st.size} cube and right-click a front face with a bare hand. The front ends up facing you.
+    `${howToBuild(st)} and right-click a front face with a bare hand. The front ends up facing you.
 ` + (use ? `\n## ${use[0]}\n\n${use[1]}\n` : ''))
 }
 writePage('game/structures/index.md', `# Structures
@@ -502,7 +509,7 @@ writePage('game/structures/index.md', `# Structures
 Multiblocks are built from ordinary blocks and converted in place.
 
 ` +
-  table(['Structure', 'Size', 'Built from'], Object.values(structures).map((st) => [`[${esc(st.name)}](/game/structures/${st.id})`, `${st.size}×${st.size}×${st.size}`, ref('block/' + st.source)])))
+  table(['Structure', 'Size', 'Built from'], Object.values(structures).map((st) => [`[${esc(st.name)}](/game/structures/${st.id})`, sizeText(st), builtFrom(st)])))
 
 
 const plantedFrom = (t) => t.plantedBy.map((i) => ref('item/' + i)).join(', ')

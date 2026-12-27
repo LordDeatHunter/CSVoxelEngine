@@ -1129,7 +1129,7 @@ shows the same pages.
   watches the sets and toasts "New: Stone", "New creature: Deer" or "New structure to build: Bloomery".
 - **What is listed** (`GuideCatalog`, `GuideEntry`): the four `GuideSection`s, sorted by name. Blocks and items are what the
   creative catalog shows (`InventoryTabs.TabOf`) minus what its JSON keeps out (`"guide": false`, and loot chests); creatures
-  are every kind but `ambient` and `fixture` ones; multiblocks are every anchor block (`MultiblockPattern.Of`). The totals are
+  are every kind but `ambient` and `fixture` ones; multiblocks are every anchor block (`BlockType.Multiblock`). The totals are
   these lists' lengths. An unknown thing is counted and never named, except multiblocks, which are listed gray.
 - **An entry's page** (`GuideNotes.Describe`): the tooltip's text, equipment's numbers as bars (`GuideStats`, each against the
   best known thing of the same kind, so a bar never hints at what is still to be found), how it is made and which creatures

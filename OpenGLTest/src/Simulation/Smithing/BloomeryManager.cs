@@ -216,7 +216,7 @@ public sealed class BloomeryManager
         foreach (var (key, state) in _bloomeries)
         {
             if (!state.Lit || state.PumpCooldown > 0f) continue;
-            var size = BlockType.ById[state.AnchorId]?.MultiblockSize ?? 2;
+            var size = BlockType.ById[state.AnchorId]?.Multiblock?.Size.X ?? 2;
             if (!state.Profile.IsTuyere((bellows.X - key.X, bellows.Y - key.Y, bellows.Z - key.Z), state.Facing, size))
                 continue;
             state.Heat = BloomeryRules.Pump(state.Heat, heat);
@@ -279,7 +279,7 @@ public sealed class BloomeryManager
             changed = true;
 
             var anchor = new Vector3(key.X, key.Y, key.Z);
-            RevertStructure(chunks, state.AnchorId, anchor);
+            RevertStructure(chunks, state, anchor);
             drops.SpawnFitting(state.AnchorId, anchor);
             SpawnContents(state, anchor, drops);
         }
@@ -331,12 +331,12 @@ public sealed class BloomeryManager
         return false;
     }
 
-    private static void RevertStructure(ChunkManager chunks, ushort anchorId, Vector3 anchor)
+    private static void RevertStructure(ChunkManager chunks, BloomeryState state, Vector3 anchor)
     {
-        if (BlockType.ById[anchorId] is not { } anchorType) return;
+        if (BlockType.ById[state.AnchorId] is not { Multiblock: not null } anchorType) return;
 
         var touchedChunks = new HashSet<Vector3>();
-        Multiblock.Revert(chunks, anchor, anchorType, null, touchedChunks);
+        Multiblock.Revert(chunks, anchor, state.Facing, anchorType, null, touchedChunks);
         foreach (var chunkPos in touchedChunks)
             if (chunks.Chunks.TryGetValue(chunkPos, out var touched))
                 touched.RemeshAfterBatchEdit(chunks);

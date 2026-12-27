@@ -34,7 +34,7 @@ public sealed class BloomeryLayoutTests
 
     [Fact]
     public void TheLayoutIsDrawnOverTheBloomerysOwnVolume() =>
-        Assert.Equal(BloomeryLayout.VolumeSize, Bloomery.MultiblockSize);
+        Assert.Equal(BloomeryLayout.VolumeSize, Bloomery.CubeSize());
 
     [Fact]
     public void FuelAndBloomsLieInsideTheArchAndTheChargeInsideTheThroat()
@@ -89,7 +89,7 @@ public sealed class BloomeryLayoutTests
     [Fact]
     public void ANozzleFacesEveryTuyereCell()
     {
-        var size = Bloomery.MultiblockSize;
+        var size = Bloomery.CubeSize();
         var model = Bloomery.RotatedModels![0];
         foreach (var (x, y, z) in Bloomery.Bloomery!.Tuyeres)
         {

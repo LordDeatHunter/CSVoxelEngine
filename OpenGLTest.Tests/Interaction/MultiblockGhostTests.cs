@@ -20,7 +20,7 @@ public sealed class MultiblockGhostTests
     public MultiblockGhostTests() => TestContent.EnsureLoaded();
 
     private static List<MultiblockPattern> Patterns =>
-        BlockType.ById.Select(MultiblockPattern.Of).OfType<MultiblockPattern>().ToList();
+        BlockType.ById.Select(type => type?.Multiblock).OfType<MultiblockPattern>().ToList();
 
     private (ushort, byte) Read(int x, int y, int z) => (_world.GetValueOrDefault((x, y, z)), 0);
 
@@ -39,9 +39,9 @@ public sealed class MultiblockGhostTests
         Assert.NotEmpty(Patterns);
         foreach (var pattern in Patterns)
         {
-            var cells = pattern.Offsets().Select(o => pattern.CellAt(o.Right, o.Up, o.Back)).ToList();
-            Assert.Equal(pattern.Size * pattern.Size * pattern.Size, cells.Count);
-            Assert.Equal(cells.Count, pattern.Materials.Sum(m => m.Required + m.Optional));
+            var cells = pattern.Steps().Select(o => pattern.CellAt(o.Right, o.Up, o.Back)).ToList();
+            Assert.Equal(pattern.Size.Count, cells.Count);
+            Assert.Equal(cells.Count(c => c.IsPart), pattern.Materials.Sum(m => m.Required + m.Optional));
             Assert.All(pattern.Materials, m => Assert.Equal(m.Required, cells.Count(c => c.Id == m.Id && !c.Optional)));
         }
     }
@@ -86,10 +86,10 @@ public sealed class MultiblockGhostTests
             Assert.All(ghost.Cells(Read), c => Assert.Equal(GhostCell.Done, c.State));
 
             // The picked corner is on the front, at the left: a click on it from where the player stood finds the volume
-            Assert.True(MultiblockPlacement.TryFindVolume((x, y, z) => Read(x, y, z).Item1, pattern.Anchor.MultiblockSourceId,
-                pattern.Size, new Vector3(10, 5, 10), -forward, forward, out var anchor, out _));
+            Assert.True(MultiblockPlacement.TryFindVolume((x, y, z) => Read(x, y, z).Item1, pattern,
+                new Vector3(10, 5, 10), -forward, forward, out var anchor, out var facing));
             var low = ghost.Cells(Read).Select(c => new Vector3(c.Cell.X, c.Cell.Y, c.Cell.Z)).Aggregate(Vector3.Min);
-            Assert.Equal(low, anchor);
+            Assert.Equal(low, pattern.OriginOf(anchor, facing));
         }
     }
 
@@ -137,9 +137,9 @@ public sealed class MultiblockGhostTests
     public void TheInsideOfAShellMayStayEmpty()
     {
         var pattern = Patterns.First(p => p.Materials.Any(m => m.Optional > 0));
-        var inside = pattern.Offsets().Select(o => pattern.CellAt(o.Right, o.Up, o.Back)).First(c => c.Optional);
+        var inside = pattern.Steps().Select(o => pattern.CellAt(o.Right, o.Up, o.Back)).First(c => c.Optional);
         Assert.Equal(GhostCell.Done, MultiblockGhost.Judge(pattern, inside, BlockType.Air, 0));
         Assert.Equal(GhostCell.Done, MultiblockGhost.Judge(pattern, inside, inside.Id, 0));
-        Assert.Equal(GhostCell.Missing, MultiblockGhost.Judge(pattern, inside with { Optional = false }, BlockType.Air, 0));
+        Assert.Equal(GhostCell.Missing, MultiblockGhost.Judge(pattern, inside with { Kind = MultiblockCellKind.Block }, BlockType.Air, 0));
     }
 }

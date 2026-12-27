@@ -39,16 +39,16 @@ public sealed class PipedSteamWorldTests : IDisposable
         _anchor = new Vector3(3, _world.Top + 1, 2);
         _world.Load(9, _world.Top + 3, 6);
         var boiler = ContentRegistry.RequireBlock("boiler");
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(boiler.MultiblockSize))
-            _world.Set((int)_anchor.X + dx, (int)_anchor.Y + dy, (int)_anchor.Z + dz, boiler.MultiblockSourceId);
-        Assert.True(_world.World.Edits.TryConvertMultiblock(_anchor + new Vector3(1, 1, boiler.MultiblockSize - 1),
-            Vector3.UnitZ, boiler.MultiblockSourceId, boiler.Id, -Vector3.UnitZ));
+        foreach (var (dx, dy, dz) in CubeCells.Offsets(boiler.CubeSize()))
+            _world.Set((int)_anchor.X + dx, (int)_anchor.Y + dy, (int)_anchor.Z + dz, boiler.CubeSource());
+        Assert.True(_world.World.Edits.TryConvertMultiblock(_anchor + new Vector3(1, 1, boiler.CubeSize() - 1),
+            Vector3.UnitZ, boiler, -Vector3.UnitZ));
         Assert.True(_world.World.Interactions.TryTrackKilnAt((int)_anchor.X, (int)_anchor.Y, (int)_anchor.Z, out _));
 
         var (y, z) = ((int)_anchor.Y, (int)_anchor.Z);
         _water = ((int)_anchor.X - 1, y, z);
         _world.Set(_water.X, y, z, Block("water"), FluidState.Source);
-        _firstPipe = ((int)_anchor.X + boiler.MultiblockSize, y + 1, z);
+        _firstPipe = ((int)_anchor.X + boiler.CubeSize(), y + 1, z);
         _lastPipe = (_firstPipe.X + 2, y + 1, z);
         for (var x = _firstPipe.X; x <= _lastPipe.X; x++) _world.Set(x, y + 1, z, Block("gas_pipe"));
         _alembic = (_lastPipe.X + 1, y, z);

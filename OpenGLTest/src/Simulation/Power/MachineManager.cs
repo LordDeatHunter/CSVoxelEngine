@@ -336,7 +336,7 @@ public sealed class MachineManager(
     {
         // Out on top of the machine, a structure's whole height up
         var height = chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var machineId, out _)
-            ? Math.Max(1, BlockType.ById[machineId]?.MultiblockSize ?? 1)
+            ? BlockType.ById[machineId]?.Multiblock?.Size.Y ?? 1
             : 1;
         var top = new Vector3(cell.X, cell.Y + height, cell.Z);
         foreach (var (id, count) in recipe.Byproducts.Prepend((recipe.ResultId, recipe.ResultCount)))

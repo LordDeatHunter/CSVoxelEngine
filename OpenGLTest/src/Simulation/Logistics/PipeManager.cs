@@ -112,12 +112,12 @@ public sealed class PipeManager(StationPorts? stations = null)
     // Every cell of the station the cell belongs to: a multiblock's whole volume, else the cell alone
     private static HashSet<(int X, int Y, int Z)> StationCells(ChunkManager chunks, (int X, int Y, int Z) cell)
     {
-        if (!Multiblock.TryResolveAnchor(chunks, cell.X, cell.Y, cell.Z, out var anchor, out _, out var type)
-            || type is not { MultiblockSize: > 1 } || !MultiblockShape.IsValidSize(type.MultiblockSize))
+        if (!Multiblock.TryResolveAnchor(chunks, cell.X, cell.Y, cell.Z, out var anchor, out var facing, out var type)
+            || type?.Multiblock is not { } pattern)
             return [cell];
         var cells = new HashSet<(int X, int Y, int Z)>();
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(type.MultiblockSize))
-            cells.Add(((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz));
+        foreach (var part in pattern.CellsAt(facing))
+            cells.Add(((int)anchor.X + part.X, (int)anchor.Y + part.Y, (int)anchor.Z + part.Z));
         return cells;
     }
 

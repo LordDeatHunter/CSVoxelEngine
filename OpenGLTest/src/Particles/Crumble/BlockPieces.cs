@@ -50,8 +50,8 @@ internal sealed class BlockPieces
             return true;
         }
         // A cell of a structure breaks as the block it was built from
-        if (Multiblock.TryResolveAnchor(chunks, x, y, z, out _, out _, out var anchor))
-            return TryCutAlone(chunks, cell, anchor!.MultiblockSourceId, 0, count, random);
+        if (Multiblock.SourceOf(id, state) is var source and not BlockType.Air)
+            return TryCutAlone(chunks, cell, source, 0, count, random);
         if (!CanCut(BlockType.ById[id])) return false;
         if (!JoinsNeighbors(id, state)) return TryCutAlone(chunks, cell, id, state, count, random);
         return _mesher.TryMesh(chunks, x, y, z, _vertices, _indices)

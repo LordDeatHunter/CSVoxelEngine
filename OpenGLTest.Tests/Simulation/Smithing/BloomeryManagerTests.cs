@@ -61,7 +61,7 @@ public sealed class BloomeryManagerTests
     // Every cell around the volume (one ring out on the sides, any height in it) and whether a bellows there works it
     private static IEnumerable<((int X, int Y, int Z) Cell, bool Works)> Ring(int facing)
     {
-        var size = Bloomery.MultiblockSize;
+        var size = Bloomery.CubeSize();
         for (var dx = -1; dx <= size; dx++)
         for (var dy = 0; dy < size; dy++)
         for (var dz = -1; dz <= size; dz++)
@@ -322,7 +322,7 @@ public sealed class BloomeryManagerTests
     {
         var (manager, bloomeries, drops) = Built();
         Loaded(bloomeries, ore: 2, fuel: 1);
-        var size = Bloomery.MultiblockSize;
+        var size = Bloomery.CubeSize();
         var blasted = Anchor + new Vector3(size - 1, size - 1, size - 1);
         var (lx, ly, lz) = VoxelCoords.LocalOf((int)blasted.X, (int)blasted.Y, (int)blasted.Z);
         manager.ChunkAt((int)blasted.X, (int)blasted.Y, (int)blasted.Z)!.SetBlockRaw(lx, ly, lz, 0, 0);
@@ -335,6 +335,6 @@ public sealed class BloomeryManagerTests
         Assert.Equal(1, drops.Drops.CountOf(part));
         Assert.Equal(3, drops.Drops.ItemIds().Count(id => id != part));
         Assert.True(manager.TryGetCell((int)Anchor.X, (int)Anchor.Y, (int)Anchor.Z, out var id, out _));
-        Assert.Equal(Bloomery.MultiblockSourceId, id);
+        Assert.Equal(Bloomery.CubeSource(), id);
     }
 }

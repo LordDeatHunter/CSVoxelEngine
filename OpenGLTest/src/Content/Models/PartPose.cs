@@ -99,14 +99,22 @@ public static class PartPose
         };
     }
 
+    /// <summary>The placement of <paramref name="type"/>'s model in the cell that draws it: a structure's anchor may stand
+    /// away from the low corner of its volume.</summary>
+    public static Matrix4x4 Placement(BlockType type, int shape)
+    {
+        if (type.Multiblock is not { } pattern) return Placement(shape, VolumeSize.Cube(1));
+        return Placement(shape, pattern.Size) * Matrix4x4.CreateTranslation(pattern.OriginOf(Vector3.Zero, shape & 3));
+    }
+
     /// <summary>
-    /// The matrix that sets a model authored facing north into its cell (or, for a structure <paramref name="size"/>
-    /// cells wide, its volume) as shape <paramref name="shape"/> of its block: 0..3 the four facings
+    /// The matrix that sets a model authored facing north into its cell (or, for a structure, its volume of
+    /// <paramref name="size"/>) as shape <paramref name="shape"/> of its block: 0..3 the four facings
     /// (<see cref="HorizontalFacing.RotatePoint"/>), 4..7 stood upright (<see cref="HorizontalFacing.UprightPoint"/>).
     /// The chunk mesher's pre-turned models are these same maps, so a part set by it meets the standing part of its
     /// block exactly.
     /// </summary>
-    public static Matrix4x4 Placement(int shape, float size)
+    public static Matrix4x4 Placement(int shape, VolumeSize size)
     {
         var origin = Place(Vector3.Zero, shape, size);
         var x = Place(Vector3.UnitX, shape, size) - origin;
@@ -126,8 +134,8 @@ public static class PartPose
         placement.M21 + placement.M22 + placement.M23,
         placement.M31 + placement.M32 + placement.M33);
 
-    private static Vector3 Place(Vector3 point, int shape, float size) =>
-        shape >= 4 ? HorizontalFacing.UprightPoint(point) : HorizontalFacing.RotatePoint(point, shape, size);
+    private static Vector3 Place(Vector3 point, int shape, VolumeSize size) =>
+        shape >= 4 ? HorizontalFacing.UprightPoint(point) : MultiblockShape.RotatePoint(point, shape, size);
 
     private static float SenseOf(Vector3 senses, int axis) => axis switch
     {

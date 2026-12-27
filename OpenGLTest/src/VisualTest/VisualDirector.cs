@@ -920,7 +920,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         if (type.Kiln == null)
             throw new InvalidOperationException($"Step {_step + 1} builds kiln '{step.Block}', which is not a kiln anchor.");
         // A one-cell stove is set down as itself, facing the step's state; a multiblock kiln is built and converted
-        var anchor = type.MultiblockSize == 0 ? SetStove(step, type) : BuildStructure(step, type);
+        var anchor = type.Multiblock == null ? SetStove(step, type) : BuildStructure(step, type);
 
         var kilns = world.Kilns;
         kilns.Ensure(anchor, step.State & 3, type.Id);
@@ -947,19 +947,19 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         return cell;
     }
 
-    // The structure of a multiblock anchor at the step's position, built the way the converter builds one (a cube of
-    // its source block, converted in place, facing the step's state), with a bellows against each tuyere when asked
+    // The structure of a multiblock anchor at the step's position, built the way the converter builds one (the blocks of
+    // its pattern, converted in place, facing the step's state), with a bellows against each tuyere when asked
     private Vector3 BuildStructure(VisualStep step, BlockType type)
     {
         var anchor = step.Pos!.Value;
         var chunks = world.GetChunkManager();
         var touched = new HashSet<Vector3>();
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(type.MultiblockSize))
+        foreach (var part in type.Multiblock!.CellsAt(step.State & 3))
         {
-            var cell = anchor + new Vector3(dx, dy, dz);
+            var cell = anchor + part.Offset;
             var chunk = chunks.ChunkAt((int)cell.X, (int)cell.Y, (int)cell.Z)
                 ?? throw new InvalidOperationException($"Step {_step + 1} builds at {cell}, which is not in a loaded chunk.");
-            chunk.PlaceBlockAt(cell, type.MultiblockSourceId, chunks, 0);
+            chunk.PlaceBlockAt(cell, part.Cell.Id, chunks, 0);
         }
         Multiblock.Convert(chunks, anchor, step.State & 3, type, touched);
         if (step.Bellows)
@@ -974,7 +974,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
     private void PlaceBellows(ChunkManager chunks, Vector3 anchor, int facing, BlockType bloomery, HashSet<Vector3> touched)
     {
         var bellows = ContentRegistry.RequireBlock("bellows");
-        var size = bloomery.MultiblockSize;
+        var size = bloomery.Multiblock!.Size.X;
         for (var dx = -1; dx <= size; dx++)
         for (var dy = 0; dy < size; dy++)
         for (var dz = -1; dz <= size; dz++)

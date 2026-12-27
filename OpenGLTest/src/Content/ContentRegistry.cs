@@ -303,13 +303,9 @@ public static class ContentRegistry
             if (type.Renderer == BlockRenderer.Multiblock)
             {
                 ModelBakeSteps.ValidateMultiblockBake(type, baked);
-                type.RotatedModels =
-                [
-                    baked,
-                    MultiblockShape.Rotate(baked, 1, type.MultiblockSize),
-                    MultiblockShape.Rotate(baked, 2, type.MultiblockSize),
-                    MultiblockShape.Rotate(baked, 3, type.MultiblockSize),
-                ];
+                var pattern = type.Multiblock!;
+                type.RotatedModels = [.. Enumerable.Range(0, 4)
+                    .Select(facing => MultiblockShape.Rotate(baked, facing, pattern.Size, pattern.AnchorAt(facing)))];
             }
 
             // A swaying sub-cell model is a plant standing on the ground, not a canopy cube hung

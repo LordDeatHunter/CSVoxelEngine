@@ -64,7 +64,7 @@ public sealed class KilnRendererTests
         var profile = ProfileOf(anchor);
         var layout = profile.Layout;
         // The layout is the one drawn over this anchor's own volume
-        Assert.Equal(ContentRegistry.RequireBlock(anchor).MultiblockSize, layout.VolumeSize);
+        Assert.Equal(ContentRegistry.RequireBlock(anchor).CubeSize(), layout.VolumeSize);
 
         // The bowl's rim has to clear the lintel whatever the facing
         Assert.True(layout.CrucibleLocal.Y + KilnRenderer.CrucibleTopY < layout.OpeningCeilingY);

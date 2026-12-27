@@ -1869,18 +1869,18 @@ public sealed class GameServerTests : IDisposable
         using var builder = Connect("Builder");
         using var watcher = Connect("Watcher");
         var arena = PrepareArena(builder.Server!.Value.Spawn);
-        var bloomery = BlockType.Types.Values.First(t => t.MultiblockFitting != null && t.MultiblockSize == 2);
+        var bloomery = BlockType.Types.Values.First(t => t.MultiblockFitting != null && t.CubeSize() == 2);
         // The cube's -X face at eye height ahead
         for (var dx = 0; dx < 2; dx++)
         for (var dy = 0; dy < 2; dy++)
         for (var dz = 0; dz < 2; dz++)
-            SetCell(arena.Front + new Vector3(dx, dy - 1, dz), bloomery.MultiblockSourceId);
+            SetCell(arena.Front + new Vector3(dx, dy - 1, dz), bloomery.CubeSource());
         var aim = Vector3.Normalize(arena.Front + new Vector3(0f, 0.5f, 0.5f) - arena.Eye);
 
         // Bare-handed the shell stays bricks
         SendWorld(builder, WorldIntent.Use(arena.Eye, aim, arena.Front));
         PumpFor(0.2);
-        Assert.Equal(bloomery.MultiblockSourceId, CellAt(arena.Front).Id);
+        Assert.Equal(bloomery.CubeSource(), CellAt(arena.Front).Id);
 
         var part = bloomery.MultiblockFitting!.ItemId;
         GrantAsSurvival(builder, part, 1);
@@ -3710,7 +3710,7 @@ public sealed class GameServerTests : IDisposable
         var bloomery = ContentRegistry.RequireBlock("bloomery");
         // The player's own floor cell becomes the bellows; the bloomery stands where one of its tuyeres meets it
         var bellows = arena.FloorBelow;
-        var size = bloomery.MultiblockSize;
+        var size = bloomery.CubeSize();
         var tuyere = Enumerable.Range(-1, size + 2)
             .SelectMany(dx => Enumerable.Range(-1, size + 2).Select(dz => (dx, 0, dz)))
             .First(d => bloomery.Bloomery!.IsTuyere(d, 0, size));

@@ -346,7 +346,7 @@ internal sealed class BlockInteractions
         facing = 0;
         type = null;
         if (!_chunkManager.TryGetCell(x, y, z, out var id, out var state)
-            || BlockType.ById[id] is not { Kiln: not null, MultiblockSize: 0 } stove)
+            || BlockType.ById[id] is not { Kiln: not null, Multiblock: null } stove)
             return false;
         facing = state & 3;
         type = stove;

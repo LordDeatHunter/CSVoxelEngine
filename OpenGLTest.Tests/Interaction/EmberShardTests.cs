@@ -62,11 +62,11 @@ public sealed class EmberShardTests : IDisposable
     {
         var kiln = ContentRegistry.RequireBlock("mud_brick_kiln");
         // The corner nearest the player is the test cell
-        var anchor = new Vector3(Cell.X, Cell.Y, Cell.Z) - new Vector3(kiln.MultiblockSize - 1, 0, kiln.MultiblockSize - 1);
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(kiln.MultiblockSize))
-            _world.Set((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz, kiln.MultiblockSourceId);
+        var anchor = new Vector3(Cell.X, Cell.Y, Cell.Z) - new Vector3(kiln.CubeSize() - 1, 0, kiln.CubeSize() - 1);
+        foreach (var (dx, dy, dz) in CubeCells.Offsets(kiln.CubeSize()))
+            _world.Set((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz, kiln.CubeSource());
         Assert.True(_world.World.Edits.TryConvertMultiblock(new Vector3(Cell.X, Cell.Y, Cell.Z), Vector3.UnitZ,
-            kiln.MultiblockSourceId, kiln.Id, -Vector3.UnitZ));
+            kiln, -Vector3.UnitZ));
         return _world.World.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
     }
 

@@ -36,11 +36,11 @@ public sealed class SmelteryWorldTests : IDisposable
         _world = new SupportTestWorld();
         var anchor = new Vector3(2, _world.Top + 1, 2);
         _world.Load(6, _world.Top + 3, 6);
-        var size = Smeltery.MultiblockSize;
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
-            _world.Set((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz, Smeltery.MultiblockSourceId);
+        var size = Smeltery.CubeSize();
+        foreach (var (dx, dy, dz) in CubeCells.Offsets(size))
+            _world.Set((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz, Smeltery.CubeSource());
         Assert.True(_world.World.Edits.TryConvertMultiblock(anchor + new Vector3(1, 1, size - 1), Vector3.UnitZ,
-            Smeltery.MultiblockSourceId, Smeltery.Id, -Vector3.UnitZ));
+            Smeltery, -Vector3.UnitZ));
         return anchor;
     }
 
@@ -66,7 +66,7 @@ public sealed class SmelteryWorldTests : IDisposable
         Assert.True(inventory.Add(copper, 2));
 
         // From in front of the firemouth, looking north at the middle of the front face
-        var front = anchor + new Vector3(1.5f, 1.5f, Smeltery.MultiblockSize);
+        var front = anchor + new Vector3(1.5f, 1.5f, Smeltery.CubeSize());
         var eye = front + new Vector3(0f, 0f, 2.5f);
         player.Aim(eye, Vector3.Normalize(front - eye));
         Assert.True(inventory.PickBlock(copper));
@@ -97,7 +97,7 @@ public sealed class SmelteryWorldTests : IDisposable
         Assert.True(inventory.Add(bloom));
         Assert.True(inventory.Add(profile.CarburizerId));
         Assert.True(inventory.Add(profile.Fitting!.ItemId));
-        var front = anchor + new Vector3(1.5f, 1.5f, Smeltery.MultiblockSize);
+        var front = anchor + new Vector3(1.5f, 1.5f, Smeltery.CubeSize());
         var eye = front + new Vector3(0f, 0f, 2.5f);
         player.Aim(eye, Vector3.Normalize(front - eye));
         // A bloom is refused until the retort is fitted
@@ -118,7 +118,7 @@ public sealed class SmelteryWorldTests : IDisposable
         Assert.True(_world.World.Kilns.Ignite(anchor));
 
         // A bellows on the first tuyere cell of the structure as it was built
-        var size = Smeltery.MultiblockSize;
+        var size = Smeltery.CubeSize();
         var tuyere = Enumerable.Range(-1, size + 2)
             .SelectMany(dx => Enumerable.Range(-1, size + 2).Select(dz => (dx, 0, dz)))
             .First(d => profile.IsTuyere(d, state.Facing, size));
@@ -167,7 +167,7 @@ public sealed class SmelteryWorldTests : IDisposable
         state.Contents = new CrucibleComponent(copper, recipe.AmountMl * 2, 0);
 
         // A faucet against the east wall, a mold under it
-        var faucet = anchor + new Vector3(Smeltery.MultiblockSize, 1, 1);
+        var faucet = anchor + new Vector3(Smeltery.CubeSize(), 1, 1);
         var mold = faucet - Vector3.UnitY;
         _world.Set((int)mold.X, (int)mold.Y, (int)mold.Z, recipe.MoldId);
         _world.Set((int)faucet.X, (int)faucet.Y, (int)faucet.Z, ContentRegistry.RequireBlock("faucet").Id);
@@ -212,7 +212,7 @@ public sealed class SmelteryWorldTests : IDisposable
         var instance = inventory.ToolEntries().Last(t => t.ItemId == bucket.Id).InstanceId;
         if (inventory.SelectedToolInstance != instance) Assert.True(inventory.EquipTool(inventory.SelectedIndex, instance));
 
-        var front = anchor + new Vector3(1.5f, 1.5f, Smeltery.MultiblockSize);
+        var front = anchor + new Vector3(1.5f, 1.5f, Smeltery.CubeSize());
         var eye = front + new Vector3(0f, 0f, 2.5f);
         _world.Player.Aim(eye, Vector3.Normalize(front - eye));
         Assert.True(Use(out _));
@@ -224,7 +224,7 @@ public sealed class SmelteryWorldTests : IDisposable
         Assert.Equal(300, inventory.GetToolStack(instance)!.Get<CrucibleComponent>().MoltenOf(copper));
         Assert.Equal(0, state.Contents.MoltenMl);
 
-        var faucet = anchor + new Vector3(Smeltery.MultiblockSize, 1, 1);
+        var faucet = anchor + new Vector3(Smeltery.CubeSize(), 1, 1);
         _world.Set((int)faucet.X, (int)faucet.Y, (int)faucet.Z, ContentRegistry.RequireBlock("faucet").Id);
         var target = faucet + new Vector3(0.5f, 0.6f, 0.5f);
         eye = target + new Vector3(2.5f, 0f, 0f);
@@ -246,7 +246,7 @@ public sealed class SmelteryWorldTests : IDisposable
         state.Contents = new CrucibleComponent(copper, recipe.AmountMl * 2, 0);
 
         // A fluid pipe against the east wall at the floor, a mold east of the pipe
-        var pipe = anchor + new Vector3(Smeltery.MultiblockSize, 0, 1);
+        var pipe = anchor + new Vector3(Smeltery.CubeSize(), 0, 1);
         var mold = pipe + Vector3.UnitX;
         _world.Set((int)pipe.X, (int)pipe.Y, (int)pipe.Z, ContentRegistry.RequireBlock("fluid_pipe").Id);
         _world.Set((int)mold.X, (int)mold.Y, (int)mold.Z, recipe.MoldId);

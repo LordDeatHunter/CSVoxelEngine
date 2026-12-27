@@ -104,7 +104,7 @@ trailing commas.
 | `flame` | none | `[x, y, z]` in 0..16 model units: where a small flame burns (a torch's head, half a pixel above its stick). Authored facing north and pre-turned with a `facing` block (`BlockType.FlamePoints`, `FlamePointAt(state)`); the mesher records each cell's point in `Chunk.FlamePoints` and the world burns a flicker of embers and a wisp of smoke there (see "Animation juice"). Only on the `model` renderer |
 | `signFace` | none | `[x, y, z]` in 0..16 model units: makes the block a sign players write on (`BlockType.IsSign`), and names the middle of its writing on the front. Authored facing north like `flame`; needs `facing: "horizontal"` on the `model` renderer (`BlockSchemaParser.ParseSignFace`, `BlockType.SignFaceAt(state)`). `sign`, `wall_sign`; see "Signs" in `player-systems.md` |
 | `renderer` | `"model"` | `model` (baked quads), `tree_wood` (a grown tree's wood: its shape, thickness and tree-graph links come from the state byte, see `### Trees`; requires a `wood` object, forces `occludes` and `castsAO` off and `light.passes` on, never meshes greedy, and refuses `cutout`, `translucent`, `fluid`, `falls`, `needsSupport`, `stackMax` and `hitbox`), `pebbles`, `branch_pile`, `snow_layers`, `fluid` or `quern` (procedural emitters), `wheel_rim` (a cell round a water wheel's hub: never meshed, its model only names the chips it breaks into), `multiblock` (the anchor cell of a structure, carrying the whole volume's pre-rotated model), `multiblock_part` (one of its other cells, solid and occluding but never meshed) or `beam` (a timber beam: an 8 px square beam along the axis its state byte names, plus a same-section stub toward every neighbor beam that points at this cell, so beams join in a T or a + like tree branches, derived at mesh time by `BeamEmitter` from `BeamShape`; needs `facing: "horizontal"` and, to be placed like a log, `axisFromFace`) or `pane` (a 2 px post plus an arm toward every horizontal neighbor that is a pane or a solid full cube, derived at mesh time by `PaneEmitter` from `PaneShape`, never stored; a lone pane is just the post, as in Minecraft; the raycast, outline and body collide with the same arms through `BlockShape`; refuses `hitbox`, `fluid`, `falls`, `stackMax` and `needsSupport`, and a solid pane always collides by its arms); a fluid's, layer block's or pane's model only supplies its tile (and the pane's icon) |
-| `multiblock` | none | required on, and only legal with, `renderer: "multiblock"`: `{"part": "block/<name>", "source": "block/<name>", "size": n}` — the block filling the other cells (which must use `multiblock_part`), the plain block the volume is built from and reverts to, and the volume's edge length in cells, `size` 2..4 (default 2, the kiln; `BlockType.MultiblockSize`, `BlockSchemaParser.ParseMultiblockSize`; the state byte holds each offset in two bits, so no more). The anchor and its part must both set `hasItem: false` (a structure is built, never held), and `cutout`/`translucent`/`fluid` are rejected, since both halves are ordinary opaque solids to everything but the mesher. An optional `boxes` (one `{min, max}` or an array, in volume cell space 0..size, authored facing north) gives the structure a shape that is not its cube: see "Multiblocks". Both default `occludes` and `light.passes` to **true** (a structure that fills its cube really does cover its neighbors; every shipped one is shaped and sets `occludes` and `castsAO` **false**), and its quads carry no cullface and are lit from the anchor's own cell, so light has to reach that cell or the whole thing renders black. The model is authored in 0..16 * size model units (0..32 for a 2x2x2) with the opening on **north**, no `cullface` on any face and no face covering a whole cell plane — see `### Multiblocks` below |
+| `multiblock` | none | required on, and only legal with, `renderer: "multiblock"`: `{"part": "block/<name>", ...}` — the block filling the other cells (which must use `multiblock_part`), and what the structure is built of and reverts to, in one of two forms: a cube, `"source": "block/<name>", "size": n` (2..4, default 2, the kiln), or any shape of any blocks, `"layers": [["SS", "SS"], ...], "key": {"S": "block/<name>"}` (from the ground up, rows from the front back, cells west to east; a space is no part of the structure, a dot must be air). `BlockSchemaParser.ParseMultiblockPlan` -> `BlockType.Multiblock`; the state byte holds each offset in two bits, so no side is longer than 4 cells. The anchor and its part must both set `hasItem: false` (a structure is built, never held), and `cutout`/`translucent`/`fluid` are rejected, since both halves are ordinary opaque solids to everything but the mesher. An optional `boxes` (one `{min, max}` or an array, in volume cell space, authored facing north) gives the structure a shape that does not fill its cells: see "Multiblocks". Both default `occludes` and `light.passes` to **true** (a structure that fills its cells really does cover its neighbors; every shipped one is shaped and sets `occludes` and `castsAO` **false**), and its quads carry no cullface and are lit from the anchor's own cell, so light has to reach that cell or the whole thing renders black. The model is authored in 16 model units a cell (0..32 for a 2x2x2) with the opening on **north**, no `cullface` on any face and no face covering a whole cell plane — see `### Multiblocks` below |
 | `kiln` | none | marks a multiblock anchor as a kiln, which is what gives it `KilnManager`'s fuel, ignition, crucible slot and integrity sweep, and tunes it: `{"fuelCap": n, "meltSpeed": s, "canAlloy": b, "vesselMl": n, "fuels": "<tag>", "bakeCap": n}`, every field optional (`{}` is the plain kiln). `fuelCap` 1..64 (default 4) is how many fuel units the hearth holds, `meltSpeed` above 0 and at most 8 (default 1) divides the melt interval (`KilnProfile.MeltSeconds` = `BaseMeltSeconds / meltSpeed`), `canAlloy` with `vesselMl` (both or neither) makes it a smeltery, its own vessel of that many ml that takes any metal and alloys it, `fuels` names the item tag its hearth burns (default any fuel), `bakeCap` 0..64 the units its bake chamber holds (default 0, none), `reheatCap` 0..64 the cold metal pieces it heats at a time (default 0, none; see "Hot metal") and a smeltery's `carburize` object how it makes steel blooms (`CarburizeProfile`; see "Recipes, cast molds and metalworks"). Compiled into `BlockType.Kiln` (a `KilnProfile`, null on a non-kiln) together with the `KilnLayout` of the anchor's `multiblock.size` (`KilnLayout.ForSize`: 2 is the mud brick kiln's model, 3 the alloy furnace's), so a kiln's model must follow the layout of its size and a size with no kiln layout is refused; an out-of-range value throws naming the file. Only legal on the `multiblock` renderer |
 | `faucet` | false | marks the block a smeltery's faucet: set against an alloy furnace, a right-click pours its picked metal into the cast mold under it (`BlockType.IsFaucet`, see "The alloy furnace") |
 | `bloomery` | none | marks a multiblock anchor as a bloomery (see "The bloomery and the anvil"): `{"oreCap", "fuelCap", "ore", "bloom", "slag"}` (plus an optional `fuels` tag and a `reheatCap`, as on a kiln), caps 1..64 (default 4), the three names required and resolved at load (`BloomeryProfile`, `BlockType.Bloomery`). Only on the `multiblock` renderer, never with `kiln` |
@@ -231,30 +231,37 @@ the sky people's set); a new rock is one line in a family's `rocks`.
 
 ### Multiblocks
 
-A multiblock is a **cubic volume of ordinary blocks**, `size` cells along every edge (the anchor
-block's `multiblock.size`, 2..4, `BlockType.MultiblockSize`; the kiln is 2x2x2, the alloy furnace
-3x3x3), not an entity:
-the **anchor** — always the volume's minimum corner on every axis — holds the `multiblock` block
-and draws the whole structure, and every other cell holds its `multiblock_part`, which collides
-and raycasts but is never meshed. Everything else in the engine keeps seeing plain solid
-cells. Every structure rule takes the size from the anchor's type: `Multiblock.Offsets(size)` (the
-cells as offsets, the anchor first) drives `Convert`, `Revert`, `IsIntact` and the editor's and
-kiln sweep's per-cell hooks, and `MultiblockPlacement.TryFindVolume` and `MultiblockShape.Rotate`
-take it as an argument.
+A multiblock is **a build of ordinary blocks**, any shape and any mix of them inside 4x4x4 cells, not an entity:
+the **anchor** holds the `multiblock` block and draws the whole structure, and every other cell of it holds its
+`multiblock_part`, which collides and raycasts but is never meshed. Everything else in the engine keeps seeing plain solid
+cells. (The user's rule: a new structure gets a shape and materials of its own, not one more cube of one block. The
+kiln, the bloomery, the boiler, the stamp mill (2x2x2) and the alloy furnace (3x3x3) stay cubes.)
+
+**The pattern** (`Content/Shapes/MultiblockPattern`, `BlockType.Multiblock`, null for a block that is no anchor) is the
+one thing every structure rule reads, and a cube is one more pattern, not a second path. The anchor's JSON gives either
+`source` and `size` or `layers` and `key`; `MultiblockPlan` holds the parsed shape by block name (`Cube`, `Parse`), and
+`BlockLinkResolver` compiles it into the pattern once every block is loaded. Each cell is one of `MultiblockCellKind`:
+`Block`, `Inside` (the middle of a cube: the block or nothing), `Empty` (a dot: must be air for the structure to form,
+and is nobody's afterwards) or `Outside` (a space: whatever stands there is left alone).
+`CellsAt(facing)` gives the structure's cells turned to a facing, with each one's offset from the anchor, its state byte and
+the block it was built of; `Convert`, `Revert`, `IsIntact`, the sweeps, the pipes and the editor's per-cell hooks all walk
+it. A footprint that is not square swaps its width and depth on a quarter turn (`VolumeSize.Turned`).
+**The anchor is the first of those cells** (X fastest, then Y, then Z), which is the volume's low corner unless the shape has
+no block there; `AnchorAt(facing)` is its offset from that corner and `OriginOf` the way back, so never take the anchor's
+cell for the corner a model, a layout or a box is measured from (`ToWorld`). The pre-rotated models are already shifted to
+the anchor's cell, and `PartPose.Placement(type, shape)` does the same for parts drawn apart.
 
 The structure lives in the **per-block state byte**: `Multiblock.EncodeState(facing, dx, dy, dz)`
 packs the facing into bits 0-1 and each offset (0..3) into two bits, the low bits of dx, dy, dz
 in bits 2, 3, 4 and their high bits in bits 5, 6, 7 — so a 2x2x2 cell reads exactly
 `facing | dx<<2 | dy<<3 | dz<<4`, the kiln's bytes from before sizes existed. The facing sits in
-the low two bits of *every* cell (the anchor's offset is 0,0,0, leaving just the facing) and one
-state read resolves any cell to its anchor — `Multiblock.TryResolveAnchor` subtracts the offset
-and then checks the candidate really is an anchor that owns this part id, agrees on the facing
-and is big enough to hold that offset, so an orphaned part left by a blast reports false instead
-of pointing at a stranger. `facing` is the engine face index of the
+the low two bits of *every* cell (an anchor in the volume's low corner has just the facing) and one
+state read resolves any cell to its anchor — `Multiblock.TryResolveAnchor` goes by the offset to where the part's own
+structure has its anchor (`AnchorCellOf`) and checks that it stands there, turned the same way, so an orphaned part left by
+a blast reports false instead of pointing at a stranger. `Multiblock.SourceOf(id, state)` is the block a cell was built from. `facing` is the engine face index of the
 opening's outward normal (north -Z = 0, south +Z = 1, west -X = 2, east +X = 3), and the anchor's
 model is baked **four times** at startup into `BlockType.RotatedModels` (`MultiblockShape.Rotate`,
-a quarter turn about the vertical axis through `(size / 2, y, size / 2)`, which maps the volume
-onto itself),
+a quarter turn about the vertical axis after which the volume's low corner is at zero again),
 so the mesher picks a pre-rotated model instead of rotating anything per frame. That rotation is
 also why a multiblock face may carry no `cullface` and may not cover a whole cell plane
 (`ModelBakeSteps.ValidateMultiblockBake`): its quads are culled against nothing and the
@@ -266,7 +273,7 @@ part of their volume open. Their anchors and parts set `"occludes": false, "cast
 neighbor faces stay visible. Each anchor declares `multiblock.boxes`, axis-aligned boxes in
 volume cell space tracing the model's tiers. `MultiblockBoxes.Build` (`Content/Shapes/`) turns them to each
 facing and cuts them up per cell at load into `BlockType.MultiblockCellBoxes` (facing, cell, boxes; a box
-outside the volume or a cell left without a piece throws naming the file, since such a cell could be neither
+outside the volume or in a gap of the shape, or a cell left without a piece, throws naming the file, since such a cell could be neither
 aimed at nor mined), `BlockLinkResolver` gives each part its `MultiblockAnchorId` and marks every cell of a
 shaped structure `CollidesByHitbox`, and `BlockShape.BoxesAt` answers a cell with its piece
 (`MultiblockBoxes.At`, from the cell's own state byte: facing and offset). So the raycast, the outline, the
@@ -278,25 +285,26 @@ keeps full-cube cells.
 **Conversion** is a right-click with a bare hand, or with the structure's found part
 (`Interaction/Upgrades/StationFittingInteraction.TryBuild` -> `BlockEditor.TryConvertMultiblock` ->
 `MultiblockPlacement.TryFindVolume`). It names no structure: it tries every multiblock anchor in id order with that
-anchor's own source block and size, and the first whose volume the clicked cell belongs to and whose part is in hand is
+anchor's own pattern, and the first whose build the clicked cell belongs to and whose part is in hand is
 converted (2x2x2 `mud_bricks` into the kiln bare-handed, 3x3x3 `alloy_bricks` around an `alloy_crucible` into the alloy
-furnace, `bloomery_bricks` around a `masters_tuyere` into the bloomery), so a new structure needs no conversion edit, and
-no two structures may share a source block. A structure that needs a part names it in `multiblock.fitting`
+furnace, `bloomery_bricks` around a `masters_tuyere` into the bloomery), so a new structure needs no conversion edit. Structures may share
+blocks (stone bricks are an ordinary building block), but none may fit whole inside another, whichever way either faces
+(`MultiblockPattern.FitsInside`; the load throws naming both), since a click could then mean either. A structure that needs a part names it in `multiblock.fitting`
 (`{"item", "hint"}`, `StationFitting`, `BlockType.MultiblockFitting`, `BlockSchemaParser.ParseFitting`): the part is
 spent into it (creative spends nothing), a bare hand on the finished shell claims the click and shows the hint on the
 clicker's own screen only, and every revert (mining, the kiln and bloomery sweeps) drops the part back
 (`DropManager.SpawnFitting`). The state byte has no room for it, so the part is implied by the structure standing: a
 furnace from an older save keeps working and hands a part back when broken. `StationFittingWorldTests`,
-`GameServerTests.ARemotePlayerFitsAFoundPartIntoItsShellAndEveryClientSeesTheStructure`. The clicked cell lies
-on the volume's front face and the volume always extends **into** the face that was hit, away
-from the player; which of the volumes whose front face holds that cell is taken is decided in
+`GameServerTests.ARemotePlayerFitsAFoundPartIntoItsShellAndEveryClientSeesTheStructure`. The clicked cell is
+a block of the structure with none of its blocks before the clicked face, and the volume always extends **into** the face
+that was hit, away from the player; which of the volumes that hold the cell is taken is decided in
 screen terms, where `right = Cross(screenUp, hitNormal)`: the one reaching farthest right wins,
 then the one reaching farthest down — for a 2x2x2 the order **right-down, right-up, left-down,
-left-up** over the four volumes the clicked corner belongs to. The first candidate whose cells are
-all the source block wins, so building a neat cube and clicking any of its front cells (a corner,
-an edge or the center) converts that cube. A cell **inside** the volume, touching none of its faces
-(`Multiblock.IsInterior`: the 3x3x3's center, nothing in a 2x2x2), may be air or the source block,
-so a hollow shell converts as well as a solid cube; it becomes a part cell either way, a source
+left-up** over the four volumes the clicked corner belongs to (a shape with steps can also be clicked on a deeper cell; the
+shallowest reading is tried first). The first candidate that holds what the pattern asks for in every cell wins, so
+building the structure and clicking any of its front cells converts it. A cell **inside** a cube (`MultiblockCellKind.Inside`:
+the 3x3x3's center, nothing in a 2x2x2) may be air or the block,
+so a hollow shell converts as well as a solid cube; it becomes a part cell either way, a
 block built there is handed back as a drop in front of the clicked face (never on a client, whose
 convert is a prediction), and a revert leaves the interior empty, so a convert and a revert make
 and lose nothing. The
@@ -305,10 +313,10 @@ bottom face (where the normal says nothing about where the player stands) it is 
 horizontal view direction, reversed.
 
 **Mining any cell** reverts the rest (`BlockEditor.RemoveBlock` -> `RevertMultiblock` ->
-`Multiblock.Revert`): the mined cell is cleared and rolls the structure's own loot table (the
-kiln's yields the one `mud_bricks` that cell was built from, the furnace's one `alloy_bricks`), and
-every other shell cell still holding the anchor or part id becomes the source block again with a
-**zeroed** state byte, the interior air.
+`Multiblock.Revert`): the mined cell is cleared and drops the block it was built from (`DropManager.RollLoot`; a loot
+table on the anchor and part overrides it, as the five cubes' do), and
+every other cell still holding the anchor or part id becomes its own block of the pattern again with a
+**zeroed** state byte, the inside of a cube air. `MultiblockPatternTests` holds all of this to made-up shapes on every facing.
 Both `Convert` and `Revert` write through `Chunk.SetBlockRaw` and only collect the chunk
 positions they touched, because the remesh follows the `BlockEditor.FellWood` batch idiom — one
 `ChunkManager.ImmediateRemeshWithBorders` on the clicked or mined cell's chunk so the click frame

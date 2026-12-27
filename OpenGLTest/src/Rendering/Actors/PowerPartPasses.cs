@@ -25,7 +25,7 @@ internal sealed class PowerPartPasses(GL gl, RenderManager owner) : IDisposable
 {
     // One block's moving parts: a mesh each in the authored model's space (null for a part no element names), and the
     // placement and turning senses of each of the block's shapes
-    private sealed record PartSet(ModelPart[] Parts, Mesh?[] Meshes, Matrix4x4[] Placements, Vector3[] Senses, float Size);
+    private sealed record PartSet(ModelPart[] Parts, Mesh?[] Meshes, Matrix4x4[] Placements, Vector3[] Senses, Vector3 Middle);
 
     private readonly Dictionary<ushort, PartSet?> _sets = [];
     private readonly EntityInstanceBatch _batch = new();
@@ -91,7 +91,7 @@ internal sealed class PowerPartPasses(GL gl, RenderManager owner) : IDisposable
                     if (!frustum.MayDraw(model, mesh.BoundsMin, mesh.BoundsMax)) continue;
                     if (!sampled)
                     {
-                        light = owner.LightAt(corner + new Vector3(set.Size * 0.5f));
+                        light = owner.LightAt(corner + Vector3.Transform(set.Middle, set.Placements[shape]));
                         sampled = true;
                     }
                     _posed.Add((mesh, model, light));
@@ -107,7 +107,6 @@ internal sealed class PowerPartPasses(GL gl, RenderManager owner) : IDisposable
         if (_sets.TryGetValue(id, out var set)) return set;
         if (BlockType.ById[id] is { BakedModel: { Parts.Length: > 0 } model } type)
         {
-            var size = Math.Max(1, type.MultiblockSize);
             var meshes = new Mesh?[model.Parts.Length];
             var quads = new List<BakedQuad>();
             for (var i = 0; i < meshes.Length; i++)
@@ -122,10 +121,10 @@ internal sealed class PowerPartPasses(GL gl, RenderManager owner) : IDisposable
             var senses = new Vector3[placements.Length];
             for (var shape = 0; shape < placements.Length; shape++)
             {
-                placements[shape] = PartPose.Placement(shape, size);
+                placements[shape] = PartPose.Placement(type, shape);
                 senses[shape] = PartPose.Senses(placements[shape]);
             }
-            set = new PartSet(model.Parts, meshes, placements, senses, size);
+            set = new PartSet(model.Parts, meshes, placements, senses, (type.Multiblock?.Size.Extent ?? Vector3.One) * 0.5f);
         }
         _sets[id] = set;
         return set;

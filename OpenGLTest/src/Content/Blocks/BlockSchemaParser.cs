@@ -279,20 +279,38 @@ internal static class BlockSchemaParser
     };
 
     /// <summary>
-    /// Reads a multiblock anchor's <c>multiblock.size</c>, the edge length of its cubic volume in
-    /// cells: <see cref="MultiblockShape.DefaultSize"/> when omitted, and anything outside
-    /// <see cref="MultiblockShape.MinSize"/>..<see cref="MultiblockShape.MaxSize"/> (the most the
-    /// state byte's two bits per offset hold) throws naming the file. 0 for a block that is not
-    /// an anchor.
+    /// Reads what a multiblock anchor's structure is made of: the shape its <c>multiblock.layers</c> draw
+    /// (<see cref="MultiblockPlan.Parse"/>), else the cube of <c>multiblock.source</c> with <c>multiblock.size</c> cells an
+    /// edge (<see cref="MultiblockShape.DefaultSize"/> when omitted). Both at once, or a shape either refuses (one longer
+    /// than the state byte's two bits per offset hold), throws naming the file. Null for a block that is not an anchor.
     /// </summary>
-    internal static int ParseMultiblockSize(BlockDefinition.MultiblockDefinition? definition, string path)
+    internal static MultiblockPlan? ParseMultiblockPlan(BlockDefinition.MultiblockDefinition? definition, string path)
     {
-        if (definition == null) return 0;
-        var size = definition.Size ?? MultiblockShape.DefaultSize;
-        if (!MultiblockShape.IsValidSize(size))
+        if (definition == null) return null;
+        if (definition.Layers != null ? definition.Source != null || definition.Size != null : definition.Key != null)
             throw new InvalidOperationException(
-                $"Block '{path}' has multiblock.size {size}; a multiblock is {MultiblockShape.MinSize}..{MultiblockShape.MaxSize} cells along each edge.");
-        return size;
+                $"Block '{path}' has a multiblock object that mixes its two forms; it is a cube (source, size) or drawn (layers, key).");
+        try
+        {
+            return definition.Layers is { } layers
+                ? MultiblockPlan.Parse(layers, definition.Key)
+                : MultiblockPlan.Cube(definition.Size ?? MultiblockShape.DefaultSize, definition.Source);
+        }
+        catch (ArgumentException e)
+        {
+            throw new InvalidOperationException($"Block '{path}' has a multiblock object with {e.Message}", e);
+        }
+    }
+
+    /// <summary>The cube edge a kiln's or a bloomery's layout is looked up by; 0 for a block that is no multiblock. Their
+    /// models are cubes, so one on any other shape throws naming the file.</summary>
+    internal static int HearthEdge(BlockDefinition definition, MultiblockPlan? plan, string path)
+    {
+        if (plan == null || (definition.Kiln == null && definition.Bloomery == null)) return 0;
+        if (plan.Size != VolumeSize.Cube(plan.Size.X))
+            throw new InvalidOperationException(
+                $"Block '{path}' is a kiln or a bloomery of {plan.Size} cells, but their layouts are cubes.");
+        return plan.Size.X;
     }
 
     /// <summary>
@@ -300,15 +318,15 @@ internal static class BlockSchemaParser
     /// (<see cref="MultiblockBoxes.Build"/>); null when the anchor declares none. A box outside the
     /// volume or a cell left without a box throws naming the file.
     /// </summary>
-    internal static BlockHitbox[][][]? ParseMultiblockBoxes(BlockDefinition.MultiblockDefinition? definition, int size,
-        string path)
+    internal static BlockHitbox[][][]? ParseMultiblockBoxes(BlockDefinition.MultiblockDefinition? definition,
+        MultiblockPlan? plan, string path)
     {
-        if (definition == null) return null;
-        var boxes = ParseHitboxes(definition.Boxes, path, size, "multiblock.boxes");
+        if (definition == null || plan == null) return null;
+        var boxes = ParseHitboxes(definition.Boxes, path, plan.Size.Largest, "multiblock.boxes");
         if (boxes == null) return null;
         try
         {
-            return MultiblockBoxes.Build(boxes, size);
+            return MultiblockBoxes.Build(boxes, plan);
         }
         catch (ArgumentException e)
         {

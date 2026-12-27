@@ -34,10 +34,10 @@ public sealed class StampMillWorldTests : IDisposable
         _world = new SupportTestWorld();
         var anchor = new Vector3(2, _world.Top + 1, 2);
         _world.Load(8, _world.Top + 3, 6);
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(Mill.MultiblockSize))
-            _world.Set((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz, Mill.MultiblockSourceId);
-        Assert.True(_world.World.Edits.TryConvertMultiblock(anchor + new Vector3(1, 1, Mill.MultiblockSize - 1),
-            Vector3.UnitZ, Mill.MultiblockSourceId, Mill.Id, -Vector3.UnitZ));
+        foreach (var (dx, dy, dz) in CubeCells.Offsets(Mill.CubeSize()))
+            _world.Set((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz, Mill.CubeSource());
+        Assert.True(_world.World.Edits.TryConvertMultiblock(anchor + new Vector3(1, 1, Mill.CubeSize() - 1),
+            Vector3.UnitZ, Mill, -Vector3.UnitZ));
         Assert.Equal(Mill.Id, _world.IdAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z));
         return ((int)anchor.X, (int)anchor.Y, (int)anchor.Z);
     }
@@ -69,7 +69,7 @@ public sealed class StampMillWorldTests : IDisposable
             world.Machines.Update(0.1f, _world.Manager, world.Power, world.DropSpawner, world.Chests, world.Pipes, (_, _) => false);
         }
         var drop = Assert.Single(world.Drops, d => d.BlockId == recipe.ResultId);
-        Assert.True(drop.Position.Y >= anchor.Y + Mill.MultiblockSize, "the result came out inside the structure");
+        Assert.True(drop.Position.Y >= anchor.Y + Mill.CubeSize(), "the result came out inside the structure");
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class StampMillWorldTests : IDisposable
         // A raw clear, as a blast leaves it: no editor hook runs
         _world!.Set(anchor.X, anchor.Y, anchor.Z, 0);
         _world.World.MachineStructureSweep.Update(PowerConfig.SweepSeconds, _world.Manager);
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(Mill.MultiblockSize).ToArray().Skip(1))
-            Assert.Equal(Mill.MultiblockSourceId, _world.IdAt(anchor.X + dx, anchor.Y + dy, anchor.Z + dz));
+        foreach (var (dx, dy, dz) in CubeCells.Offsets(Mill.CubeSize()).ToArray().Skip(1))
+            Assert.Equal(Mill.CubeSource(), _world.IdAt(anchor.X + dx, anchor.Y + dy, anchor.Z + dz));
     }
 }

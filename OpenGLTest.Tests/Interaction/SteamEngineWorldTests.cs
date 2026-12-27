@@ -40,14 +40,14 @@ public sealed class SteamEngineWorldTests : IDisposable
     {
         _anchor = new Vector3(3, _world.Top + 1, 2);
         _world.Load(9, _world.Top + 3, 6);
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(Boiler.MultiblockSize))
-            _world.Set((int)_anchor.X + dx, (int)_anchor.Y + dy, (int)_anchor.Z + dz, Boiler.MultiblockSourceId);
-        Assert.True(_world.World.Edits.TryConvertMultiblock(_anchor + new Vector3(1, 1, Boiler.MultiblockSize - 1),
-            Vector3.UnitZ, Boiler.MultiblockSourceId, Boiler.Id, -Vector3.UnitZ));
+        foreach (var (dx, dy, dz) in CubeCells.Offsets(Boiler.CubeSize()))
+            _world.Set((int)_anchor.X + dx, (int)_anchor.Y + dy, (int)_anchor.Z + dz, Boiler.CubeSource());
+        Assert.True(_world.World.Edits.TryConvertMultiblock(_anchor + new Vector3(1, 1, Boiler.CubeSize() - 1),
+            Vector3.UnitZ, Boiler, -Vector3.UnitZ));
         var world = _world.World;
         Assert.True(world.Interactions.TryTrackKilnAt((int)_anchor.X, (int)_anchor.Y, (int)_anchor.Z, out _));
 
-        var (x, y, z) = ((int)_anchor.X + Boiler.MultiblockSize, (int)_anchor.Y, (int)_anchor.Z);
+        var (x, y, z) = ((int)_anchor.X + Boiler.CubeSize(), (int)_anchor.Y, (int)_anchor.Z);
         const byte alongX = 2;
         _world.Set(x, y, z, Engine.Id, alongX);
         _world.Set(x + 1, y, z, ContentRegistry.RequireBlock("shaft").Id, alongX);

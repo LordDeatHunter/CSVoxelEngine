@@ -112,7 +112,7 @@ public sealed class MultiblockShapeTests
 
         for (var facing = 0; facing < 4; facing++)
         {
-            var rotated = MultiblockShape.Rotate(baked, facing, size);
+            var rotated = MultiblockShape.Rotate(baked, facing, VolumeSize.Cube(size));
             Assert.Equal(baked.Quads.Length, rotated.Quads.Length);
 
             foreach (var quad in rotated.Quads)
@@ -132,8 +132,8 @@ public sealed class MultiblockShapeTests
         }
 
         // A half turn swaps the two faces of each horizontal axis and leaves top and bottom be
-        var north = MultiblockShape.Rotate(baked, 0, size).Quads.Select(q => q.Face).OrderBy(f => f).ToList();
-        var half = MultiblockShape.Rotate(baked, 1, size).Quads.Select(q => q.Face).OrderBy(f => f).ToList();
+        var north = MultiblockShape.Rotate(baked, 0, VolumeSize.Cube(size)).Quads.Select(q => q.Face).OrderBy(f => f).ToList();
+        var half = MultiblockShape.Rotate(baked, 1, VolumeSize.Cube(size)).Quads.Select(q => q.Face).OrderBy(f => f).ToList();
         var expected = north.Select(f => f switch { 0 => 1, 1 => 0, 2 => 3, 3 => 2, _ => f })
             .OrderBy(f => f).ToList();
         Assert.Equal(expected, half);
@@ -145,7 +145,7 @@ public sealed class MultiblockShapeTests
         Name = $"test_anchor_{size}",
         DisplayName = "Test Anchor",
         Renderer = BlockRenderer.Multiblock,
-        MultiblockSize = size,
+        Multiblock = CubeCells.Pattern(size, ContentRegistry.RequireBlock("stone").Id),
     };
 
     [Fact]
@@ -160,17 +160,17 @@ public sealed class MultiblockShapeTests
     }
 
     [Fact]
-    public void TheMultiblockSizeDefaultsToTheKilnsAndRefusesWhatTheStateByteCannotHold()
+    public void ACubeDefaultsToTheKilnsSizeAndRefusesWhatTheStateByteCannotHold()
     {
-        Assert.Equal(0, BlockSchemaParser.ParseMultiblockSize(null, "test"));
-        Assert.Equal(MultiblockShape.DefaultSize,
-            BlockSchemaParser.ParseMultiblockSize(new BlockDefinition.MultiblockDefinition(), "test"));
+        Assert.Null(BlockSchemaParser.ParseMultiblockPlan(null, "test"));
+        Assert.Equal(VolumeSize.Cube(MultiblockShape.DefaultSize),
+            BlockSchemaParser.ParseMultiblockPlan(new BlockDefinition.MultiblockDefinition(), "test")!.Size);
 
         for (var size = MultiblockShape.MinSize; size <= MultiblockShape.MaxSize; size++)
-            Assert.Equal(size, BlockSchemaParser.ParseMultiblockSize(
-                new BlockDefinition.MultiblockDefinition { Size = size }, "test"));
+            Assert.Equal(VolumeSize.Cube(size), BlockSchemaParser.ParseMultiblockPlan(
+                new BlockDefinition.MultiblockDefinition { Size = size }, "test")!.Size);
         foreach (var size in new[] { MultiblockShape.MinSize - 1, MultiblockShape.MaxSize + 1 })
-            Assert.Throws<InvalidOperationException>(() => BlockSchemaParser.ParseMultiblockSize(
+            Assert.Throws<InvalidOperationException>(() => BlockSchemaParser.ParseMultiblockPlan(
                 new BlockDefinition.MultiblockDefinition { Size = size }, "test"));
     }
 }

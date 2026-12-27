@@ -101,7 +101,7 @@ internal sealed class GuideView
     /// <summary>Turns the plan by a drag of <paramref name="texels"/> of the book.</summary>
     public void DragPlan(Vector2 texels) => Pose = Pose.Dragged(texels);
 
-    private int LastLayer => (Chosen?.Pattern?.Size ?? 1) - 1;
+    private int LastLayer => (Chosen?.Pattern?.Size.Y ?? 1) - 1;
 
     /// <summary>The wheel over the open book at <paramref name="pointer"/>: the list on the left page, the text or the plan's
     /// top layer on the right.</summary>

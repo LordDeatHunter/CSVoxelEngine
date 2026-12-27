@@ -1126,9 +1126,9 @@ public sealed class BlockDefinition
     }
 
     /// <summary>
-    /// The two other blocks a multiblock anchor is tied to (the invisible cells that fill the
-    /// rest of its volume, and the plain block the structure is built from and reverts to) and
-    /// the volume's edge length.
+    /// What a multiblock anchor is built from: the block that fills the rest of its cells once it stands (invisible, the
+    /// anchor draws the whole structure), and the plain blocks it is built of and reverts to, either a cube of one
+    /// (<see cref="Source"/>, <see cref="Size"/>) or any shape of any blocks (<see cref="Layers"/>, <see cref="Key"/>).
     /// </summary>
     public sealed class MultiblockDefinition
     {
@@ -1136,20 +1136,31 @@ public sealed class BlockDefinition
         /// <c>"multiblock_part"</c> renderer.</summary>
         public string? Part { get; set; }
 
-        /// <summary>Plain block the volume is built from, and what each cell turns back
-        /// into when the structure is broken, e.g. <c>"block/mud_bricks"</c>.</summary>
+        /// <summary>Plain block a cube is built from, and what each cell turns back
+        /// into when the structure is broken, e.g. <c>"block/mud_bricks"</c>. Not with <see cref="Layers"/>.</summary>
         public string? Source { get; set; }
 
-        /// <summary>Edge length of the cubic volume in cells, 2..4; default 2 (the kiln). The
+        /// <summary>Edge length of the cube in cells, 2..4; default 2 (the kiln). The
         /// model is authored in 0..16 * size model units.</summary>
         public int? Size { get; set; }
 
-        /// <summary>The structure's shape when it is not the whole cubic volume: one <c>{min, max}</c> box or an
-        /// array of them in volume cell space (0..size), authored with the front on north like the model. Every
-        /// cell of the volume must hold a piece of it. Omitted, every cell is a full cube.</summary>
+        /// <summary>
+        /// A structure of any shape, drawn from the ground up: each layer its rows from the front (north) back, each row
+        /// its cells from west to east, the way the model and the boxes are authored and a structure template is drawn.
+        /// A letter is a block of <see cref="Key"/>, a space a cell that is no part of the structure and is left alone,
+        /// and a dot one that must be air for it to form. At most 4 cells a side.
+        /// </summary>
+        public string[][]? Layers { get; set; }
+
+        /// <summary>The block each letter of <see cref="Layers"/> stands for: <c>{"S": "block/stone_bricks"}</c>.</summary>
+        public Dictionary<string, string>? Key { get; set; }
+
+        /// <summary>The structure's shape when it does not fill its cells: one <c>{min, max}</c> box or an
+        /// array of them in volume cell space, authored with the front on north like the model. Every
+        /// cell of the structure must hold a piece of it, and no other cell may. Omitted, every cell is a full cube.</summary>
         public JsonElement Boxes { get; set; }
 
-        /// <summary>A found part the structure needs: the source blocks only become it when a right-click fits this
+        /// <summary>A found part the structure needs: the blocks only become it when a right-click fits this
         /// item into the finished shell, and breaking it hands the item back. Omitted, a bare hand builds it.</summary>
         public FittingDefinition? Fitting { get; set; }
     }

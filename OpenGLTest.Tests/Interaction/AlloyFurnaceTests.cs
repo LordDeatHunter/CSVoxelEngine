@@ -33,7 +33,7 @@ public sealed class AlloyFurnaceTests : IDisposable
     private int BricksInWorld(Vector3 anchor, int size, ushort bricks)
     {
         var cells = 0;
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
+        foreach (var (dx, dy, dz) in CubeCells.Offsets(size))
             if (_world!.IdAt((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz) == bricks)
                 cells++;
         return cells + _world!.World.Drops.CountOf(bricks);
@@ -46,24 +46,24 @@ public sealed class AlloyFurnaceTests : IDisposable
     {
         _world = new SupportTestWorld();
         var furnace = Furnace;
-        var size = furnace.MultiblockSize;
-        var bricks = furnace.MultiblockSourceId;
+        var size = furnace.CubeSize();
+        var bricks = furnace.CubeSource();
         var anchor = new Vector3(2, _world.Top + 1, 2);
         _world.Load(3, _world.Top + 2, 3);
 
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
+        foreach (var (dx, dy, dz) in CubeCells.Offsets(size))
         {
-            if (Multiblock.IsInterior(dx, dy, dz, size) && !solidCenter) continue;
+            if (CubeCells.IsInterior(dx, dy, dz, size) && !solidCenter) continue;
             _world.Set((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz, bricks);
         }
         var built = BricksInWorld(anchor, size, bricks);
 
         // A click on the middle of the +Z face, looking north at it, from the player's side
         var clicked = anchor + new Vector3(1, 1, size - 1);
-        Assert.True(_world.World.Edits.TryConvertMultiblock(clicked, Vector3.UnitZ, bricks, furnace.Id,
+        Assert.True(_world.World.Edits.TryConvertMultiblock(clicked, Vector3.UnitZ, furnace,
             -Vector3.UnitZ));
 
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
+        foreach (var (dx, dy, dz) in CubeCells.Offsets(size))
         {
             var (x, y, z) = ((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz);
             var isAnchor = dx == 0 && dy == 0 && dz == 0;
@@ -74,16 +74,16 @@ public sealed class AlloyFurnaceTests : IDisposable
             Assert.Equal(Vector3.UnitZ, MultiblockShape.FrontNormal(facing));
         }
         // The furnace stands for its shell; a brick built into the center came back as a drop
-        var shell = Multiblock.Offsets(size).ToArray().Count(o => !Multiblock.IsInterior(o.X, o.Y, o.Z, size));
+        var shell = CubeCells.Offsets(size).ToArray().Count(o => !CubeCells.IsInterior(o.X, o.Y, o.Z, size));
         Assert.Equal(built - shell, _world.World.Drops.CountOf(bricks));
 
         // Mining a shell cell takes the furnace down: the shell is bricks again, the center empty
         var mined = anchor + new Vector3(size - 1, 0, size - 1);
         Assert.True(_world.Break((int)mined.X, (int)mined.Y, (int)mined.Z));
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
+        foreach (var (dx, dy, dz) in CubeCells.Offsets(size))
         {
             var cell = anchor + new Vector3(dx, dy, dz);
-            var expected = cell == mined || Multiblock.IsInterior(dx, dy, dz, size) ? BlockType.Air : bricks;
+            var expected = cell == mined || CubeCells.IsInterior(dx, dy, dz, size) ? BlockType.Air : bricks;
             Assert.Equal(expected, _world.IdAt((int)cell.X, (int)cell.Y, (int)cell.Z));
             Assert.Equal(0, _world.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z));
         }

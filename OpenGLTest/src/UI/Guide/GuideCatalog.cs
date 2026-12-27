@@ -55,7 +55,7 @@ public static class GuideCatalog
     {
         GuideSection.Creatures => EntityRegistry.ByName.Values.Where(CreatureDiscovery.Counts)
             .Select(type => new GuideEntry(section, type.DisplayName, 0, Creature: type)),
-        GuideSection.Multiblocks => BlockType.ById.Select(MultiblockPattern.Of).OfType<MultiblockPattern>()
+        GuideSection.Multiblocks => BlockType.ById.Select(type => type?.Multiblock).OfType<MultiblockPattern>()
             .Select(pattern => new GuideEntry(section, pattern.Anchor.DisplayName, pattern.Anchor.Id, Pattern: pattern)),
         _ => ItemRegistry.All.Where(item => item.InGuide && InventoryTabs.TabOf(item.Id) != null
                                             && (item is BlockItem) == (section == GuideSection.Blocks))

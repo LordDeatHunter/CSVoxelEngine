@@ -203,7 +203,7 @@ public sealed class KilnBakeTests
         var baked = ContentRegistry.BakeRecipes.Select(r => r.ResultId).ToHashSet();
         var shells = BlockType.Types.Values
             .Where(t => t.Bloomery != null || t.Kiln is { CanAlloy: true })
-            .Select(t => t.MultiblockSourceId).ToList();
+            .Select(t => t.CubeSource()).ToList();
         Assert.NotEmpty(shells);
         foreach (var shell in shells)
         {

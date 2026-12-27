@@ -34,9 +34,9 @@ public sealed class StationFittingWorldTests : IDisposable
         _world = new SupportTestWorld();
         var anchor = new Vector3(2, _world.Top + 1, 2);
         _world.Load(6, _world.Top + 3, 6);
-        var size = structure.MultiblockSize;
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
-            _world.Set((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz, structure.MultiblockSourceId);
+        var size = structure.CubeSize();
+        foreach (var (dx, dy, dz) in CubeCells.Offsets(size))
+            _world.Set((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz, structure.CubeSource());
         var front = anchor + new Vector3(size * 0.5f, size * 0.5f, size);
         var eye = front + new Vector3(0f, 0f, 2.5f);
         _world.Player.Aim(eye, Vector3.Normalize(front - eye));
@@ -68,14 +68,14 @@ public sealed class StationFittingWorldTests : IDisposable
         // A bare hand claims the click (for the part's hint) and builds nothing
         EmptyHand(inventory);
         Use();
-        Assert.Equal(structure.MultiblockSourceId, _world.IdAt(x, y, z));
+        Assert.Equal(structure.CubeSource(), _world.IdAt(x, y, z));
 
         // Another item builds nothing either
         var coal = ContentRegistry.RequireItem("coal").Id;
         Assert.True(inventory.Add(coal));
         Assert.True(inventory.PickBlock(coal));
         Use();
-        Assert.Equal(structure.MultiblockSourceId, _world.IdAt(x, y, z));
+        Assert.Equal(structure.CubeSource(), _world.IdAt(x, y, z));
 
         // The part builds it and is spent into it
         Assert.True(inventory.Add(part));
@@ -85,9 +85,9 @@ public sealed class StationFittingWorldTests : IDisposable
         Assert.Equal(0, inventory.CountFor(part));
 
         // Breaking any cell takes it down and hands the part back
-        var size = structure.MultiblockSize;
+        var size = structure.CubeSize();
         Assert.True(_world.Break(x + size - 1, y, z + size - 1));
-        Assert.Equal(structure.MultiblockSourceId, _world.IdAt(x, y, z));
+        Assert.Equal(structure.CubeSource(), _world.IdAt(x, y, z));
         Assert.Equal(1, _world.World.Drops.CountOf(part));
     }
 
@@ -118,7 +118,7 @@ public sealed class StationFittingWorldTests : IDisposable
         Use();
         Assert.Equal(1, inventory.CountFor(retort));
 
-        var size = smeltery.MultiblockSize;
+        var size = smeltery.CubeSize();
         Assert.True(_world.Break((int)anchor.X + size - 1, (int)anchor.Y, (int)anchor.Z + size - 1));
         Assert.Equal(1, _world.World.Drops.CountOf(retort));
         if (crucible != 0)

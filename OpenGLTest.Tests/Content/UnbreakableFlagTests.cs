@@ -106,6 +106,6 @@ public sealed class UnbreakableFlagTests
         var anchors = BlockType.Types.Values.Where(t => t.Renderer == BlockRenderer.Multiblock).ToList();
         Assert.NotEmpty(anchors);
         foreach (var anchor in anchors)
-            Assert.False(BlockType.IsUnbreakable(anchor.MultiblockSourceId), $"{anchor.Name} converts an unbreakable block");
+            Assert.All(anchor.Multiblock!.Materials, m => Assert.False(BlockType.IsUnbreakable(m.Id), $"{anchor.Name} converts an unbreakable block"));
     }
 }

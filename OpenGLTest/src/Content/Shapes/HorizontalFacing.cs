@@ -21,11 +21,17 @@ public static class HorizontalFacing
     /// Rotates a point in the footprint's local space (0..<paramref name="size"/> on X and Z)
     /// from the authored north facing to <paramref name="facing"/>.
     /// </summary>
-    public static Vector3 RotatePoint(Vector3 local, int facing, float size) => facing switch
+    public static Vector3 RotatePoint(Vector3 local, int facing, float size) => RotatePoint(local, facing, size, size);
+
+    /// <summary>
+    /// The same in a footprint <paramref name="width"/> wide (X) and <paramref name="depth"/> deep (Z) as authored. A
+    /// quarter turn swaps the two, and the turned footprint starts at zero again, so whatever stands in it stays in it.
+    /// </summary>
+    public static Vector3 RotatePoint(Vector3 local, int facing, float width, float depth) => facing switch
     {
-        1 => new Vector3(size - local.X, local.Y, size - local.Z),
-        2 => new Vector3(local.Z, local.Y, size - local.X),
-        3 => new Vector3(size - local.Z, local.Y, local.X),
+        1 => new Vector3(width - local.X, local.Y, depth - local.Z),
+        2 => new Vector3(local.Z, local.Y, width - local.X),
+        3 => new Vector3(depth - local.Z, local.Y, local.X),
         _ => local,
     };
 
@@ -61,7 +67,12 @@ public static class HorizontalFacing
     /// corners no longer follow, so a turned quad must always shade flat (the bake rejects a
     /// full-face quad on every model it turns, so facing 0 shades the same).
     /// </summary>
-    public static BakedModel RotateModel(BakedModel model, int facing, float size)
+    public static BakedModel RotateModel(BakedModel model, int facing, float size) =>
+        RotateModel(model, facing, size, size, Vector3.Zero);
+
+    /// <summary>The same for a model with a footprint <paramref name="width"/> by <paramref name="depth"/>, moved by
+    /// <paramref name="shift"/> once turned.</summary>
+    public static BakedModel RotateModel(BakedModel model, int facing, float width, float depth, Vector3 shift)
     {
         var quads = new BakedQuad[model.Quads.Length];
         for (var i = 0; i < quads.Length; i++)
@@ -69,7 +80,7 @@ public static class HorizontalFacing
             var quad = model.Quads[i];
             var positions = new Vector3[quad.Positions.Length];
             for (var j = 0; j < positions.Length; j++)
-                positions[j] = RotatePoint(quad.Positions[j], facing, size);
+                positions[j] = RotatePoint(quad.Positions[j], facing, width, depth) + shift;
 
             var normal = RotateDirection(quad.Normal, facing);
             quads[i] = quad with

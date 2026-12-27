@@ -402,7 +402,7 @@ public sealed class KilnManager
         foreach (var (key, state) in _kilns)
         {
             if (!state.Lit || state.Profile.Carburize is not { } profile) continue;
-            var size = BlockType.ById[state.AnchorId]?.MultiblockSize ?? 2;
+            var size = BlockType.ById[state.AnchorId]?.Multiblock?.Size.X ?? 2;
             if (!profile.IsTuyere((bellows.X - key.X, bellows.Y - key.Y, bellows.Z - key.Z), state.Facing, size)) continue;
             pumped |= state.Carburizer.Press(fallBlocks);
         }
@@ -484,7 +484,7 @@ public sealed class KilnManager
             }
 
             // A part was blasted out; an unloaded cell is not a verdict, so freeze on that (a one-cell stove has no parts)
-            if (anchorType.MultiblockSize > 0 && !Multiblock.IsIntact(chunks, anchor, state.Facing, anchorType, out var anyUnloaded)
+            if (anchorType.Multiblock != null && !Multiblock.IsIntact(chunks, anchor, state.Facing, anchorType, out var anyUnloaded)
                 && !anyUnloaded)
             {
                 _stale.Add(key);
@@ -524,7 +524,7 @@ public sealed class KilnManager
             changed = true;
 
             var anchor = new Vector3(key.X, key.Y, key.Z);
-            RevertStructure(chunks, state.AnchorId, anchor);
+            RevertStructure(chunks, state, anchor);
             drops.SpawnFitting(state.AnchorId, anchor);
             SpawnFuel(state, anchor, drops);
             SpawnCrucible(state, anchor, drops);
@@ -567,13 +567,13 @@ public sealed class KilnManager
     /// The anchor's own block must still resolve; its fuel and crucible are handed back
     /// separately by the caller.
     /// </summary>
-    private static void RevertStructure(ChunkManager chunks, ushort anchorId, Vector3 anchor)
+    private static void RevertStructure(ChunkManager chunks, KilnState state, Vector3 anchor)
     {
         // A one-cell stove has no parts to put back
-        if (BlockType.ById[anchorId] is not { MultiblockSize: > 0 } anchorType) return;
+        if (BlockType.ById[state.AnchorId] is not { Multiblock: not null } anchorType) return;
 
         var touchedChunks = new HashSet<Vector3>();
-        Multiblock.Revert(chunks, anchor, anchorType, null, touchedChunks);
+        Multiblock.Revert(chunks, anchor, state.Facing, anchorType, null, touchedChunks);
         foreach (var chunkPos in touchedChunks)
             if (chunks.Chunks.TryGetValue(chunkPos, out var touched))
                 touched.RemeshAfterBatchEdit(chunks);

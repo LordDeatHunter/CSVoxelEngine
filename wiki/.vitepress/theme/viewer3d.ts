@@ -145,7 +145,7 @@ export async function createStage(host: HTMLElement, onFrame?: (dt: number) => v
 
 // ---------------------------------------------------------------- blocks
 /** The block's model as a mesh group in block units (cell centered on the origin), or null without a static model. */
-export async function blockGroup(T: THREE, block: any, base: string, size = 1): Promise<InstanceType<THREE['Group']> | null> {
+export async function blockGroup(T: THREE, block: any, base: string, size: Vec3 = [1, 1, 1]): Promise<InstanceType<THREE['Group']> | null> {
   const lowerElements: any[] = block?.model?.elements ?? []
   if (!lowerElements.length) return null
   // A block two cells tall stacks its upper half's model one cell (16 model units) above the lower half's
@@ -192,54 +192,57 @@ export async function blockGroup(T: THREE, block: any, base: string, size = 1): 
     }
   }
   group.scale.setScalar(1 / 16)
-  group.position.set(-size / 2, -(upperElements.length ? 2 : size) / 2, -size / 2)
+  group.position.set(-size[0] / 2, -(upperElements.length ? 2 : size[1]) / 2, -size[2] / 2)
   return group
 }
 
 export async function buildBlock(host: HTMLElement, block: any, base: string): Promise<Built> {
   const stage = await createStage(host)
   const { T, scene } = stage
-  const size: number = block?.size ?? 1
+  const size: Vec3 = block?.size ?? [1, 1, 1]
   const group = await blockGroup(T, block, base, size)
   if (!group) {
     stage.dispose()
     throw new Error('this block has no static model')
   }
   scene.add(group)
-  const h = size / 2
-  const hy = block.upperModel ? 1 : h
+  const [hx, hz] = [size[0] / 2, size[2] / 2]
+  const hy = block.upperModel ? 1 : size[1] / 2
   // The view turns about the middle of what is drawn, like the game's look-at label, so a door's panel at the
   // edge of its cell spins in place
   const drawn = new T.Box3().setFromObject(group)
-  const box = pivotBox({ min: [-h, -hy, -h], max: [h, hy, h] }, { min: drawn.min.toArray() as Vec3, max: drawn.max.toArray() as Vec3 })
+  const box = pivotBox({ min: [-hx, -hy, -hz], max: [hx, hy, hz] }, { min: drawn.min.toArray() as Vec3, max: drawn.max.toArray() as Vec3 })
   stage.frame(new T.Box3(new T.Vector3(...box.min), new T.Vector3(...box.max)))
   const note = block.renderer !== 'model' ? 'Representative shape; the in-game form depends on placement.' : ''
   return { dispose: stage.dispose, note }
 }
 
-/** A size^3 volume of one block, one cell per brick; `setLayers(n)` shows only the lowest n layers. */
-export async function buildStructure(host: HTMLElement, source: any, layers: string[][][], base: string): Promise<Built & { setLayers(n: number): void }> {
+/** A structure as the blocks it is built of, its inside left empty; `setLayers(n)` shows only the lowest n layers. */
+export async function buildStructure(host: HTMLElement, blocks: Record<string, any>, layers: ({ block: string, optional: boolean } | null)[][][], base: string): Promise<Built & { setLayers(n: number): void }> {
   const stage = await createStage(host)
   const { T, scene } = stage
-  const cell = await blockGroup(T, source, base)
-  if (!cell) {
-    stage.dispose()
-    throw new Error('the building block has no static model')
+  const cells: Record<string, InstanceType<THREE['Group']>> = {}
+  for (const id of new Set(layers.flat(2).flatMap((c) => (c ? [c.block] : [])))) {
+    const cell = await blockGroup(T, blocks[id], base)
+    if (!cell) {
+      stage.dispose()
+      throw new Error(`${id} has no static model`)
+    }
+    cells[id] = cell
   }
-  const size = layers.length
+  const [hx, hy, hz] = [layers[0][0].length / 2, layers.length / 2, layers[0].length / 2]
   const byLayer: InstanceType<THREE['Group']>[][] = []
   layers.forEach((rows, y) => {
     byLayer[y] = []
     rows.forEach((row, z) => row.forEach((c, x) => {
-      if (c !== 'source') return
-      const g = cell.clone()
-      g.position.set(x - size / 2, y - size / 2, z - size / 2)
+      if (!c || c.optional) return
+      const g = cells[c.block].clone()
+      g.position.set(x - hx, y - hy, z - hz)
       scene.add(g)
       byLayer[y].push(g)
     }))
   })
-  const h = size / 2
-  stage.frame(new T.Box3(new T.Vector3(-h, -h, -h), new T.Vector3(h, h, h)))
+  stage.frame(new T.Box3(new T.Vector3(-hx, -hy, -hz), new T.Vector3(hx, hy, hz)))
   const setLayers = (n: number) => byLayer.forEach((gs, y) => gs.forEach((g) => { g.visible = y < n }))
   return { dispose: stage.dispose, setLayers }
 }
