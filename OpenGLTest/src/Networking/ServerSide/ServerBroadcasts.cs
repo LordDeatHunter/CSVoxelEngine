@@ -216,9 +216,11 @@ internal sealed class ServerBroadcasts
         for (var i = 0; i < drops.Count; i++)
         {
             var drop = drops[i];
-            // A stuck drop sends what it is stuck in and, in the velocity field, the heading of its tip
-            NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.Drop, IdFor(drop), drop.Position, 0f, drop.Count, (int)drop.Stick,
-                drop.BlockId, drop.IsStuck ? drop.StuckHeading : drop.Velocity, Instance: drop.Instance == null ? null
+            // A stuck drop sends what it is stuck in and, in the velocity field, the heading of its tip; one a pet carries
+            // goes as a loose drop moving with the pet
+            NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.Drop, IdFor(drop), drop.Position, 0f, drop.Count,
+                (int)(drop.IsCarried ? DropStick.None : drop.Stick), drop.BlockId,
+                drop.IsStuck ? drop.StuckHeading : drop.IsCarried ? drop.Host!.Velocity : drop.Velocity, Instance: drop.Instance == null ? null
                     : VoxelEngine.UI.InventoryPanel.InventorySaveCodec.ExportInstance(drop.Instance, new List<string>())));
         }
 

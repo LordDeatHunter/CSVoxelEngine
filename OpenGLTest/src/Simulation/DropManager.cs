@@ -95,10 +95,12 @@ public class DropManager
     /// <summary>World position of each entry of <see cref="Collected"/> when it was collected. Valid until the next update.</summary>
     public ReadOnlySpan<Vector3> CollectedAt => CollectionsMarshal.AsSpan(_collectedAt);
 
-    /// <summary>Spawns an owned instance without losing metadata.</summary>
-    public void SpawnInstance(UI.InventoryPanel.ItemStack stack, Vector3 position, Vector3? toss = null, float? delay = null)
+    /// <summary>Spawns an owned instance without losing metadata; <paramref name="laidDown"/> marks one its owner threw away
+    /// (<see cref="ItemDrop.LaidDown"/>).</summary>
+    public void SpawnInstance(UI.InventoryPanel.ItemStack stack, Vector3 position, Vector3? toss = null, float? delay = null,
+        bool laidDown = false)
     {
-        _drops.Add(new ItemDrop(stack.DefinitionId, position, toss, delay) { Instance = stack.CloneAs(0) });
+        _drops.Add(new ItemDrop(stack.DefinitionId, position, toss, delay) { Instance = stack.CloneAs(0), LaidDown = laidDown });
     }
 
     /// <summary>Rolls <paramref name="table"/> for the cell at <paramref name="blockPosition"/> (with its
@@ -121,14 +123,15 @@ public class DropManager
     /// Drops <paramref name="count"/> of a block or item at an exact world position (no cell-center snap) as one pile
     /// that flies and lands as one thing, for throws. <paramref name="pickupDelaySeconds"/> is how long it waits before
     /// it can be collected (null keeps the short default). An id no player could ever collect (air, an unknown id, a fluid,
-    /// a block without an item form) and a count below 1 drop nothing.
+    /// a block without an item form) and a count below 1 drop nothing. <paramref name="laidDown"/> marks what a player threw
+    /// away (<see cref="ItemDrop.LaidDown"/>).
     /// </summary>
     public void SpawnAt(ushort blockId, Vector3 position, Vector3? toss = null, float? pickupDelaySeconds = null,
-        int count = 1)
+        int count = 1, bool laidDown = false)
     {
         if (count < 1 || !IsCollectable(blockId)) return;
 
-        _drops.Add(new ItemDrop(blockId, position, toss, pickupDelaySeconds) { Count = count });
+        _drops.Add(new ItemDrop(blockId, position, toss, pickupDelaySeconds) { Count = count, LaidDown = laidDown });
     }
 
     // Whether an inventory has a pool for the id at all: a drop without one would lie there for good, refused by everybody
@@ -236,16 +239,17 @@ public class DropManager
     /// <summary>
     /// Puts back a drop a save recorded, with its exact position, velocity and age and no pop.
     /// A null <paramref name="pickupDelaySeconds"/> keeps the legacy default; <paramref name="count"/> is a merged
-    /// stack's <see cref="ItemDrop.Count"/> (ignored for a drop with an instance, which is always one).
+    /// stack's <see cref="ItemDrop.Count"/> (ignored for a drop with an instance, which is always one) and
+    /// <paramref name="laidDown"/> its <see cref="ItemDrop.LaidDown"/>.
     /// False (and nothing added) for an id nobody could collect, the same guard as <see cref="SpawnAt"/>.
     /// </summary>
     public bool SpawnRestored(ushort blockId, Vector3 position, Vector3 velocity, float age,
-        UI.InventoryPanel.ItemStack? instance = null, float? pickupDelaySeconds = null, int count = 1)
+        UI.InventoryPanel.ItemStack? instance = null, float? pickupDelaySeconds = null, int count = 1, bool laidDown = false)
     {
         if (!IsCollectable(blockId)) return false;
 
         _drops.Add(new ItemDrop(blockId, position, velocity, age, pickupDelaySeconds)
-            { Instance = instance, Count = instance == null ? Math.Max(1, count) : 1 });
+            { Instance = instance, Count = instance == null ? Math.Max(1, count) : 1, LaidDown = laidDown });
         return true;
     }
 
@@ -460,7 +464,7 @@ public class DropManager
     public void ReturnUntaken(ushort blockId, int count, UI.InventoryPanel.ItemStack? instance, Vector3 position)
     {
         if (count < 1) return;
-        SpawnRestored(blockId, position, Vector3.Zero, 0f, instance, count: count);
+        SpawnRestored(blockId, position, Vector3.Zero, 0f, instance, count: count, laidDown: true);
     }
 
     private float _mergeClock;

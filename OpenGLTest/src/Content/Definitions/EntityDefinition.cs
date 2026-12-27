@@ -198,6 +198,13 @@ public sealed class EntityDefinition
     {
         public JsonElement? Items { get; set; }
         public float? Chance { get; set; }
+
+        /// <summary>A tamed one is an unkillable companion that fetches drops for its owner
+        /// (<see cref="Entities.Taming.TameSpec.Companion"/>).</summary>
+        public bool? Companion { get; set; }
+
+        /// <summary>A wild one comes for its food on the ground (<see cref="Entities.Taming.TameSpec.EatsOffGround"/>).</summary>
+        public bool? EatsOffGround { get; set; }
     }
 
     public sealed class MountDefinition

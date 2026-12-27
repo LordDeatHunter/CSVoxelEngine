@@ -1,6 +1,6 @@
 {
   "name": "Mouse",
-  "description": "Lives in woods and grasslands and is gone the moment somebody comes near.",
+  "description": "Lives in woods and grasslands and is gone the moment somebody comes near, unless there is cheese. A tame one cannot be hurt and brings you what lies about.",
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // The mouse of the woods and grasslands: it strolls, and bolts from whoever comes near (SkittishCritter,
@@ -9,5 +9,8 @@
   "hp": 1,
   "scale": 0.8,
   "blood": { "color": [150, 60, 60] },
-  "model": "assets/models/entity/mouse.bbmodel"
+  "model": "assets/models/entity/mouse.bbmodel",
+  // Cheese held out or dropped brings it close, and one fed by hand has this chance to be tamed. A tamed one is a companion:
+  // it cannot be hurt, roams round its owner and fetches the drops lying about (Entities/Taming/PetFetching)
+  "tame": { "items": ["item/cheese"], "chance": 0.5, "companion": true, "eatsOffGround": true }
 }

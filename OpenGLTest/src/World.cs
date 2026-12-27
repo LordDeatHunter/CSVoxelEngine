@@ -903,7 +903,11 @@ public class World
                 _kings, _sandworms, _health, serverMode, savedPlayer, savedEntities, _campfires, _querns, _kilns, _casting, savedStations,
                 new InFlightSaves(_tntManager, _falling, Throws.Thrown, _toppling));
             // A tamed animal out of every player's play is set aside whole, never faded (a client mirrors only)
-            if (!clientMode && _wildlife != null) _wildlife.ParkTamed = Persistence.Park;
+            if (!clientMode && _wildlife != null)
+            {
+                _wildlife.ParkTamed = Persistence.Park;
+                _wildlife.CatchUp.Recall = (key, at) => Persistence.RecallParked(key, at, companionsOnly: true);
+            }
             Pickup = new DropPickup(this, _dropManager, _chunkManager, _goblins, _fire, serverMode, clientMode);
             WaystoneTravel = new WaystoneTravel(Camera, LocalPlayer, _chunkManager);
             // Status effects convert cells only where the world is authoritative: a client's effects

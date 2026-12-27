@@ -46,6 +46,9 @@ public sealed class TameBond(string owner)
     /// <summary>Whether it is far enough behind its owner to run after them; not saved.</summary>
     public bool Hurrying { get; set; }
 
+    /// <summary>The drop a companion is after or carries (<see cref="PetFetching"/>); not saved, the drop itself is.</summary>
+    public FetchErrand Errand { get; } = new();
+
     /// <summary>Whether somebody sits in any seat.</summary>
     public bool Ridden => Array.IndexOf(_taken, true) >= 0;
 

@@ -8,7 +8,8 @@ namespace VoxelEngine.Entities.Taming;
 /// <c>"#raw_meat"</c> entry), and the <see cref="Chance"/> that one feeding wins it over. A kind without one is never
 /// tamed. GL-free; content is read only through <see cref="ContentRegistry.IsInTag"/>.
 /// </summary>
-public sealed class TameSpec(IReadOnlySet<ushort> items, IReadOnlyList<string> tags, float chance)
+public sealed class TameSpec(IReadOnlySet<ushort> items, IReadOnlyList<string> tags, float chance,
+    bool companion = false, bool eatsOffGround = false)
 {
     /// <summary>The foods named one by one.</summary>
     public IReadOnlySet<ushort> Items { get; } = items;
@@ -18,6 +19,14 @@ public sealed class TameSpec(IReadOnlySet<ushort> items, IReadOnlyList<string> t
 
     /// <summary>The chance, 0..1, that one feeding tames the animal.</summary>
     public float Chance { get; } = chance;
+
+    /// <summary>Whether a tamed one is a companion rather than livestock: nothing hurts it (<see cref="Wildlife.Animal.IsUndying"/>),
+    /// it roams round its owner instead of walking at heel, brings them the drops lying about (<see cref="PetFetching"/>)
+    /// and never stays behind for good (<see cref="CompanionCatchUp"/>).</summary>
+    public bool Companion { get; } = companion;
+
+    /// <summary>Whether a wild one comes for its food lying on the ground and eats it there (<see cref="GroundBait"/>).</summary>
+    public bool EatsOffGround { get; } = eatsOffGround;
 
     /// <summary>Whether <paramref name="id"/> is one of its foods.</summary>
     public bool Accepts(ushort id)

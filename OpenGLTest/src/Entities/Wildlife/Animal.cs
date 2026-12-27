@@ -105,6 +105,25 @@ public abstract class Animal : RealmMob
     /// <summary>Whether a player tamed it.</summary>
     public bool IsTamed => Bond != null;
 
+    /// <summary>Whether nothing can hurt it: a tamed companion (<see cref="TameSpec.Companion"/>). It counts as ambient
+    /// (<see cref="IsAmbient"/>), so no blow, missile, spell, trap or hazard finds it, but the crosshair still names it.</summary>
+    public bool IsUndying => IsTamed && Type.Tame is { Companion: true };
+
+    /// <inheritdoc />
+    public override bool IsAmbient => base.IsAmbient || IsUndying;
+
+    /// <inheritdoc />
+    public override bool IsLabeledUnharmed => IsUndying;
+
+    /// <inheritdoc />
+    protected override bool ShedsEffects => IsUndying;
+
+    /// <inheritdoc />
+    public override void Slay()
+    {
+        if (!IsUndying) base.Slay();
+    }
+
     /// <summary>Whether it wears a saddle.</summary>
     public bool IsSaddled => Bond is { Saddled: true };
 
@@ -186,6 +205,9 @@ public abstract class Animal : RealmMob
 
     /// <summary>Whether it follows its owner from so far back that it runs to catch up (<see cref="PetFollow"/>).</summary>
     protected bool IsHurryingHome => Bond is { Following: true, Hurrying: true };
+
+    /// <summary>Its food lying on the ground that a wild one is on its way to (<see cref="GroundBait"/>), null for none.</summary>
+    public ItemDrop? Bait { get; set; }
 
     /// <summary>The milk it has left, null for a kind that gives none.</summary>
     public MilkStore? Milk { get; }

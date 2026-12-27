@@ -97,6 +97,7 @@ public class ItemDrop
     {
         var wait = MathF.Max(_pickupDelay - _age, other._pickupDelay - other._age);
         Count += other.Count;
+        LaidDown |= other.LaidDown;
         _age = MathF.Min(_age, other._age);
         _pickupDelay = _age + MathF.Max(0f, wait);
     }
@@ -115,7 +116,14 @@ public class ItemDrop
     public DropStick Stick { get; private set; }
 
     /// <summary>Whether the drop is a thrown item stuck where it landed: no spin, no physics, tip along <see cref="StuckHeading"/>.</summary>
-    public bool IsStuck => Stick != DropStick.None;
+    public bool IsStuck => Stick is DropStick.Terrain or DropStick.Body;
+
+    /// <summary>Whether a pet carries it to its owner (<see cref="CarryBy"/>).</summary>
+    public bool IsCarried => Stick == DropStick.Carried;
+
+    /// <summary>Whether somebody left it here on purpose: thrown out of a pack, laid at an owner's feet by a pet, or left
+    /// over from a full pack. A pet never fetches one, so nothing is carried back and forth. Saved; kept through a merge.</summary>
+    public bool LaidDown { get; internal set; }
 
     /// <summary>The unit direction a stuck drop's tip points (the flight's heading when it hit).</summary>
     public Vector3 StuckHeading { get; private set; }
@@ -174,7 +182,16 @@ public class ItemDrop
         _hostHeading = Vector3.TransformNormal(heading, toHost);
     }
 
-    /// <summary>Lets a stuck drop go: it falls and behaves as a loose drop from here on.</summary>
+    /// <summary>A pet takes the drop up whole, its instance data and all, and carries it at <paramref name="mouth"/> until
+    /// it is laid down (<see cref="Unstick"/>) or the pet is gone (<see cref="Simulation.DropManager.ReleaseOrphans"/>).</summary>
+    internal void CarryBy(Mob pet, Vector3 mouth)
+    {
+        Position = mouth;
+        StickInBody(pet.FacingDirection, pet);
+        Stick = DropStick.Carried;
+    }
+
+    /// <summary>Lets a stuck or carried drop go: it falls and behaves as a loose drop from here on.</summary>
     internal void Unstick()
     {
         Stick = DropStick.None;
@@ -188,10 +205,7 @@ public class ItemDrop
     {
         if (Stick == DropStick.Body)
         {
-            if (Host == null) return true;
-            var fromHost = Matrix4x4.CreateRotationY(Host.Facing);
-            Position = Host.Position + Vector3.Transform(_hostOffset, fromHost);
-            StuckHeading = Vector3.TransformNormal(_hostHeading, fromHost);
+            RideHost();
             return true;
         }
 
@@ -201,6 +215,15 @@ public class ItemDrop
         if (held && (!inRange || _age < _pickupDelay)) return true;
         Unstick();
         return false;
+    }
+
+    // Takes the drop along with its host, turning with it; a client's hostless mirror only stays put
+    private void RideHost()
+    {
+        if (Host == null) return;
+        var fromHost = Matrix4x4.CreateRotationY(Host.Facing);
+        Position = Host.Position + Vector3.Transform(_hostOffset, fromHost);
+        StuckHeading = Vector3.TransformNormal(_hostHeading, fromHost);
     }
 
     // How far past the projectile's box the terrain holding a stuck drop may be (the sweep stops a step short of it)
@@ -295,8 +318,8 @@ public class ItemDrop
     internal float PickupDelay => _pickupDelay;
 
     /// <summary>Whether a collector in reach could take the drop now: its pickup wait is over and it is not stuck in a
-    /// body.</summary>
-    internal bool IsTakeable => _age >= _pickupDelay && Stick != DropStick.Body;
+    /// body or a pet's mouth.</summary>
+    internal bool IsTakeable => _age >= _pickupDelay && Stick is (DropStick.None or DropStick.Terrain);
 
     /// <summary>The drop's water-splash memory, stepped by the world from its bottom each frame
     /// (<see cref="WaterSplash.Track"/>).</summary>
@@ -306,7 +329,7 @@ public class ItemDrop
     /// swinging door that moves it can never push it into a solid cell.</summary>
     internal void Nudge(Vector3 delta, ChunkManager chunks)
     {
-        if (IsStuck) return;
+        if (IsStuck || IsCarried) return;
         var half = new Vector3(HalfExtent);
         Position = BoxSweep.MoveOnAxis(Position, delta.X, 0, half, chunks, out _);
         Position = BoxSweep.MoveOnAxis(Position, delta.Z, 2, half, chunks, out _);
@@ -316,7 +339,7 @@ public class ItemDrop
     /// shove (<see cref="BlastImpulse"/>). A drop already flying at a player ignores it.</summary>
     internal void Push(Vector3 impulse)
     {
-        if (_attracted || Stick == DropStick.Body) return;
+        if (_attracted || Host != null) return;
         // A blast shakes a javelin out of the ground
         if (IsStuck) Unstick();
         _velocity += impulse;
@@ -360,6 +383,11 @@ public class ItemDrop
     public bool Update(float deltaTime, Vector3 target, bool inRange, ChunkManager chunks)
     {
         _age += deltaTime;
+        if (IsCarried)
+        {
+            RideHost();
+            return false;
+        }
         if (IsStuck && StayStuck(inRange, chunks)) return false;
 
         if (!_attracted)

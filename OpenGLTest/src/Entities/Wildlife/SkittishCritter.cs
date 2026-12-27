@@ -11,7 +11,8 @@ namespace VoxelEngine.Entities.Wildlife;
 /// the <b>jerboa</b> of the desert nights (a hopper too). One strolls about until somebody a hit could hurt comes
 /// within its <see cref="SkittishTuning.RangeBlocks"/>; then it bolts straight away from them, veering a little, at
 /// <see cref="SkittishTuning.DartFactor"/> times its walk for <see cref="WildlifeConfig.SkittishFleeSeconds"/>, and
-/// keeps bolting while they keep near. A <b>hopper</b> (<see cref="Hops"/>) never walks: on the ground it stands
+/// keeps bolting while they keep near; one whose food (<see cref="EntityType.Tame"/>) somebody holds out comes up to them
+/// instead. A <b>hopper</b> (<see cref="Hops"/>) never walks: on the ground it stands
 /// still, and it moves only in leaps (<see cref="Locomote"/>), its walk clip played once per leap. A client reads
 /// the dash, and a hopper's leap, from the mirrored velocity. Main thread only.
 /// </summary>
@@ -100,17 +101,21 @@ public sealed class SkittishCritter(EntityType type, Vector3 position, WildlifeK
     protected override float JumpSpeed => _tuning.JumpSpeed;
 
     /// <inheritdoc />
-    protected override float GroundSpeedFactor => IsFleeing ? _tuning.DartFactor : 1f;
+    protected override float GroundSpeedFactor =>
+        IsFleeing ? _tuning.DartFactor : IsHurryingHome ? TamedRunFactor : 1f;
+
+    // A wander move is a fraction of a walk (MobWanderSpeedFactor), which the errands and the way home of a pet are not
+    private float TamedRunFactor => _tuning.DartFactor / MobConfig.MobWanderSpeedFactor;
 
     /// <inheritdoc />
     protected override bool FacesTarget => false;
 
     /// <inheritdoc />
     public override bool Heeds(IReadOnlyList<IMobTarget> targets) =>
-        IsFleeing || NearestThreatSquared(targets) <= _tuning.RangeBlocks * _tuning.RangeBlocks;
+        IsFleeing || NearestThreatSquared(targets) <= _tuning.RangeBlocks * _tuning.RangeBlocks || IsCalledByFood(targets);
 
     /// <inheritdoc />
-    public override bool Ignores(IMobTarget target) => target.IsImmune;
+    public override bool Ignores(IMobTarget target) => target.IsImmune && !IsLuredBy(target);
 
     /// <summary>Throws, naming the model file, unless the model has the humanoid groups and idle and walk clips.</summary>
     public static void ValidateContent(EntityType type) => ValidateWalker(type, "SkittishCritter");
@@ -123,6 +128,13 @@ public sealed class SkittishCritter(EntityType type, Vector3 position, WildlifeK
     /// <inheritdoc />
     protected override Vector3 Decide(float dist, Vector3 toward, ChunkManager chunks, IMobTarget target)
     {
+        // Its food held out, or in its belly a moment ago, calls the flight off
+        if (IsLuredBy(target))
+        {
+            _fleeSeconds = 0f;
+            return LureMove(dist, toward);
+        }
+
         if (dist <= _tuning.RangeBlocks)
         {
             if (!IsFleeing)

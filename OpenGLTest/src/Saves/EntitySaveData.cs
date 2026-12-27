@@ -187,6 +187,9 @@ public sealed class EntitySaveData
         /// <summary>A merged stack's size (<c>ItemDrop.Count</c>); omitted for a single drop, and in older saves.</summary>
         public int? Count { get; set; }
 
+        /// <summary>Whether it was left there on purpose, so no pet fetches it (<c>ItemDrop.LaidDown</c>); omitted when not.</summary>
+        public bool? LaidDown { get; set; }
+
         /// <summary>The heading of the tip of a throw stuck in the terrain (a landed javelin); omitted for a loose
         /// drop. One stuck in a mob is saved loose, since it falls out when the mob is gone.</summary>
         public float[]? Stuck { get; set; }
