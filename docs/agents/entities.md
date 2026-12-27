@@ -359,6 +359,13 @@ claims (see "Attack" in `multiplayer.md`). A slice blade's `swingSeconds` sets i
 length (`Combat.SliceSeconds`; the daggers swing quicker than the shared `PlayerModel.SliceDuration`), which the
 animation, the server's pacing and `WeaponPace` all read (`HeavyAttackTests`; DevStudio's `heavy` mode). A mob mid-attack (`Mob.IsMidAttack`: a rigged mob's attack or throw clip is playing) takes the damage but no shove, so a hit never knocks it out of reach of its own swing.
 
+**A blade that slays** (an item's `slays`, the creative-only `death_scythe`): `StrikeMob` calls `Mob.Slay` (what `/killmobs`
+runs) in place of `TakeDamage`, so no guard, armor, ward, sleep, phase threshold or second pool counts, no slime splits, and the
+mob's manager runs its death as for any kill (loot, quest credit, a boss's defeat). It takes tamed animals too, and the ambient
+critters no other blow finds, which come last in a sweep (`Combat.CanStrike`, `GatherTargets`). Spared: a tamed companion
+(`Animal.IsUndying`), a ridden mount, whatever no swing reaches (a worm under the sand), and a training dummy, which takes
+plain damage. A forest ent slain asleep wakes as it falls (`ForestEnt.Slay`).
+
 A larger slime is pushed less: every shove (a punch, a slice, a grounded player walking into it) is
 divided by its body scale (`SlimeSize.ShoveSpeed`, applied in `Slime.Shove`), while a split child's
 launch (`Slime.Pop`) is not (`SlimeKnockbackTests`). A larger slime also hops higher and farther after

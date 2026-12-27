@@ -259,6 +259,13 @@ public sealed class ForestEnt : GardenBoss
         if (Counts(amount, Position) && !IsChanging) base.TakeDamage(amount);
     }
 
+    /// <summary>Slain in its sleep it falls as itself, not as the oak it passes for, which would only be gone.</summary>
+    public override void Slay()
+    {
+        if (Dormant) Wake(1);
+        base.Slay();
+    }
+
     // --- The wire ---
 
     /// <inheritdoc />

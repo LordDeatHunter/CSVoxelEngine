@@ -104,7 +104,8 @@ public sealed class ItemDefinition
     public float? Reach { get; set; }
 
     /// <summary>The <c>sweep</c> object (a scythe): breaking a block of its <c>tag</c> also breaks every block of that tag
-    /// within <c>radius</c> columns (1..<see cref="Interaction.ScytheSweep.MaxRadius"/>) and one cell up or down.</summary>
+    /// within <c>radius</c> columns (1..<see cref="Interaction.ScytheSweep.MaxRadius"/>) and one cell up or down. Only legal on
+    /// a <c>scythe</c> item; a scythe without one cuts nothing.</summary>
     public SweepDefinition? Sweep { get; set; }
 
     /// <summary>The <c>blade</c> object (a sword, dagger or knife): how it sits in the fist and which side is sharp. See
@@ -318,6 +319,10 @@ public sealed class ItemDefinition
     /// rolled on its own. Only legal on a <c>slice</c> or <c>sword</c> item.</summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(OneOrManyConverter<PassiveDefinition>))]
     public PassiveDefinition[]? OnHit { get; set; }
+
+    /// <summary>A landed hit with this blade kills whatever it lands on, past any health, guard, ward or boss phase
+    /// (<see cref="Interaction.MobStrikes.StrikeMob"/>). Not legal on a punch item.</summary>
+    public bool Slays { get; set; }
 
     /// <summary>The <c>shrapnel</c> object: how many bone fragments a hit sprays and how hard each hits.</summary>
     public sealed class ShrapnelDefinition

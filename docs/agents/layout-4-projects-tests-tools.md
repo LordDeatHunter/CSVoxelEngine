@@ -749,6 +749,7 @@ tools/                                # asset generators: models, animation clip
                                       #   USER_TODO.md
   generate-forest-ent-model.py        # deterministic forest_ent .bbmodel, clips, skin and glow mask; USER_TODO.md
   generate-heartwood-cudgel.py        # the Heartwood Cudgel item sprite; USER_TODO.md
+  generate-death-scythe-sprite.py     # the Death Scythe item sprite, the user's 16x16 drawing redone at 32x32; USER_TODO.md; --check
   generate-fang-dagger-sprite.py      # the Fang Dagger item sprite, drawn row by row; USER_TODO.md
   garden_boss_kit.py                  # the garden bosses' palettes, painters, shapes and shared props (roots, boulders); not run by itself
   generate-breaking-basalt-art.py     # placeholder tiles of the arena deck's two warning stages

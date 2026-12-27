@@ -1153,7 +1153,7 @@ internal sealed class LeftClickAction
     private int StrikeNearest(Vector3 origin, Vector3 direction, int damage, int maxTargets, bool cone,
         float shoveSpeed, PlayerHealth? striker, ShrapnelProfile shrapnel, Item? weapon, MobBlow blow)
     {
-        Combat.GatherTargets(_mobs, origin, direction, cone, Combat.ReachOf(weapon), _chunkManager, _strikeScratch);
+        Combat.GatherTargets(_mobs, origin, direction, cone, Combat.ReachOf(weapon), _chunkManager, _strikeScratch, weapon);
         var struck = Math.Min(maxTargets, _strikeScratch.Count);
         for (var i = 0; i < struck; i++)
             Strikes.StrikeMob(_strikeScratch[i].Mob, damage, origin, striker, shoveSpeed, shrapnel, weapon, blow,
@@ -1167,7 +1167,8 @@ internal sealed class LeftClickAction
     /// only: a client's cells come from the server.</summary>
     private void CutSwingBlocks(PlayerContext player, Vector3 direction, bool cone)
     {
-        if (_clientMode) return;
+        // A scythe that reaps nothing leaves the webs and thorns standing too
+        if (_clientMode || HeldItem(player.Inventory) is { Attack: AttackPattern.Scythe, Sweep: null }) return;
         // Every cell the blade cuts meshes its chunk once at the end, like a scythe's harvest
         using var remeshBatch = _chunkManager.BatchRemesh();
         foreach (var cell in Combat.SwingCells(player.Eye, direction, cone, Combat.ReachOf(HeldItem(player.Inventory))))
@@ -1189,7 +1190,7 @@ internal sealed class LeftClickAction
     /// nothing would be struck), which a client's predicted hit-sparks land on.</summary>
     private bool HasBladeTarget(Vector3 origin, Vector3 direction, bool cone, Item? weapon, out SwingTarget nearest)
     {
-        Combat.GatherTargets(_mobs, origin, direction, cone, Combat.ReachOf(weapon), _chunkManager, _strikeScratch);
+        Combat.GatherTargets(_mobs, origin, direction, cone, Combat.ReachOf(weapon), _chunkManager, _strikeScratch, weapon);
         nearest = _strikeScratch.Count > 0 ? _strikeScratch[0] : default;
         return _strikeScratch.Count > 0;
     }

@@ -716,11 +716,12 @@ public abstract class Mob
         LastHitDamage = amount;
     }
 
-    /// <summary>Kills the mob outright (<c>/killmobs</c>), past anything that turns a blow aside (a submerged magma
-    /// elemental) and without the split a hit can cause; the owner drops the loot as for any kill.</summary>
+    /// <summary>Kills the mob outright (<c>/killmobs</c>, a weapon that slays), past anything that turns a blow
+    /// aside (a submerged magma elemental) and without the split a hit can cause; the owner drops the loot as for any kill.</summary>
     public virtual void Slay()
     {
         if (IsDying || IsDead) return;
+        LastHitDamage = Health;
         Health = 0;
         _hitFlash = 1f;
         HitsTaken++;

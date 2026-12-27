@@ -50,22 +50,27 @@ internal sealed class MobStrikes
     /// held or thrown) is measured against what bites this kind harder (<see cref="EntityType.ToolFactor"/>).
     /// <paramref name="at"/> is the point of the body it lands on, when the caller knows it (a swing's aim point, where a
     /// missile struck): a long body takes it on that part.
+    /// A <paramref name="weapon"/> that slays (<see cref="Item.Slays"/>) kills here outright (<see cref="Mob.Slay"/>), a tamed
+    /// animal too, and nothing that turns or weakens a blow is asked: no guard, armor, ward, sleep or boss phase. The mob's
+    /// owner then runs its death as for any kill. A dummy is no living thing and takes the blow's plain damage.
     /// Returns whether the mob's pool accepted the blow.</summary>
     internal bool StrikeMob(Mob mob, int damage, Vector3 from, PlayerHealth? striker = null,
         float shoveSpeed = MobConfig.SlimePunchShoveSpeed, in ShrapnelProfile shrapnel = default, Item? weapon = null,
         MobBlow blow = MobBlow.Ranged, FistProfile? fists = null, Item? tool = null, Vector3? at = null)
     {
-        if (mob.IsAmbient) return false;
+        if (!Combat.CanStrike(mob, weapon)) return false;
+        var slays = weapon?.Slays == true && !mob.IsFixture;
         striker?.NoteStruck(mob);
         // A player's pet shrugs off every player's blow (a misclick from the saddle, a stranger's spite): it only flinches
-        if (mob is Entities.Wildlife.Animal { IsTamed: true } pet)
+        if (!slays && mob is Entities.Wildlife.Animal { IsTamed: true } pet)
         {
             pet.Flinch();
             return false;
         }
         // A raised guard turns a frontal melee blow, and a heavy one smashes it (the staggered mob takes more)
-        var guard = mob.Guard?.Receive(blow, mob.Position, mob.FacingDirection, from, Random.Shared.NextSingle)
-                    ?? GuardOutcome.None;
+        var guard = slays
+            ? GuardOutcome.None
+            : mob.Guard?.Receive(blow, mob.Position, mob.FacingDirection, from, Random.Shared.NextSingle) ?? GuardOutcome.None;
         if (guard == GuardOutcome.Blocked)
         {
             ShowBlock(mob, from);
@@ -80,7 +85,8 @@ internal sealed class MobStrikes
         damage = Combat.VersusTool(damage, toolFactor);
         if (mob.IsUndead && fists != null) damage += fists.UndeadDamage;
         damage = Combat.VersusUndead(damage, mob.IsUndead, striker?.Gear?.Stats.UndeadDamage ?? 0f);
-        mob.TakeDamage(at is { } point ? mob.ScaleBlow(damage, from, point) : mob.ScaleDamage(damage, from));
+        if (slays) mob.Slay();
+        else mob.TakeDamage(at is { } point ? mob.ScaleBlow(damage, from, point) : mob.ScaleDamage(damage, from));
         var landed = mob.HitsTaken != hits;
         if (landed)
         {

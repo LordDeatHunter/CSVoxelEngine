@@ -196,7 +196,8 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
     /// once the last swing is over, starts the sweep; at its impact, halfway through the sweep, the mobs it reaches are
     /// struck like a sword's cut and the grass, ferns and webs round the block under the crosshair (else ahead of the
     /// feet) are reaped (<see cref="World.ReapFor"/>; a client asks the server with a
-    /// <see cref="NetIntentKind.Reap"/> intent). The hotbar is locked meanwhile (<see cref="LeftClickAction.IsBlowInFlight"/>).
+    /// <see cref="NetIntentKind.Reap"/> intent), unless the scythe has no sweep. The hotbar is
+    /// locked meanwhile (<see cref="LeftClickAction.IsBlowInFlight"/>).
     /// </summary>
     private void UpdateScythe(Item blade, bool isHolding, PlayerContext player)
     {
@@ -209,6 +210,7 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
                 break;
             case ReapStep.Land:
                 LandSword(blade, swing, player);
+                if (blade.Sweep == null) break;
                 var center = ScytheSweep.Center(leftClick.HasSelectedBlock ? leftClick.SelectedBlockPosition : null, player.Eye,
                     player.ViewDirection);
                 world.ReapFor(player, center);

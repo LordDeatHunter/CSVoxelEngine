@@ -147,7 +147,7 @@ public sealed class ServerPlayer : IMobTarget
         // Whatever struck, no blade is held up any more
         BladeCharge.Lower();
         // A scythe's sweep owes its harvest, cut as it lands (TryReap)
-        _reapOwed = kind == NetAttackKind.ScytheReap;
+        _reapOwed = kind == NetAttackKind.ScytheReap && held?.Sweep != null;
         return true;
     }
 
