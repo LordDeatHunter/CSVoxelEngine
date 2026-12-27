@@ -10,6 +10,7 @@ ring) instead of fading a square.
                      stone_burst and flint_chip in grays the game tints by what a slingshot shot
   the altar ritual   ritual_tablet, ritual_rune (eight signs, a frame each), ritual_halo and ritual_shock (quarters
                      of a ring), ritual_wave, ritual_seal, soul_mote, soul_wisp, soul_column, soul_flare, bone_dust
+  a dead garden boss wither_dust and garden_petal, both in grays the game tints
   the rest           crystal_mote, fungal_spore, metal_glint, static_arc, drift_fluff
 
 Run from the repo root:
@@ -45,6 +46,7 @@ PALETTES = {
     "spore": ("1F6A60", "359484", "5CBCA4", "94DCC2", "CCF2DC"),
     "steel": ("5C6674", "8490A0", "AAB6C4", "CED8E2", "EEF3F7"),
     "arc": ("3A5CA8", "5C8CDC", "8CB8F4", "BEDCFC", "EAF6FF"),
+    "chaff": ("8E8E8E", "ACACAC", "C8C8C8", "E2E2E2", "F6F6F6", "6E6E6E"),
     "fluff": ("7F8A6C", "A0AB88", "C2CBA6", "DDE3C4", "F1F3E2", "66705A"),
 }
 
@@ -671,6 +673,84 @@ def drift_fluff(u, t, X, Y):
     return img
 
 
+# A crumb of something dry that falls apart in the air: whole, cracked, then grains that part and get fewer.
+DUST = [
+    ("........",
+     "........",
+     "..LM....",
+     ".LWMD...",
+     ".MLMD...",
+     "..MD....",
+     "........",
+     "........"),
+    ("........",
+     "..L.....",
+     "..WM....",
+     ".L.MD...",
+     ".ML.D...",
+     "..MD....",
+     "........",
+     "........"),
+    ("........",
+     "..LL....",
+     "....MM..",
+     ".LM..D..",
+     ".M......",
+     "...MD...",
+     "...D....",
+     "........"),
+    ("..LM....",
+     "........",
+     ".....ML.",
+     "LM...D..",
+     "........",
+     "...LM...",
+     "....D...",
+     "........"),
+    (".LM.....",
+     "........",
+     "......MD",
+     "........",
+     "MM......",
+     "........",
+     "....MD..",
+     "........"),
+    (".MD.....",
+     "........",
+     "........",
+     "......DD",
+     "........",
+     "........",
+     "...DD...",
+     "........"),
+]
+
+
+def wither_dust(u, t, X, Y):
+    """Dry dust off a withered body."""
+    img = blank(16)
+    colors = {"K": K, "D": D, "M": M, "L": L, "W": W}
+    for y, row in enumerate(DUST[int(round(t)) % len(DUST)]):
+        for x, texel in enumerate(row):
+            if texel != ".":
+                img[y + 4, x + 4] = colors[texel]
+    return img
+
+
+def garden_petal(u, t, X, Y):
+    """A cupped petal, notched at its tip, rocking and turning over as it comes down."""
+    img = blank(16)
+    turn = 0.4 + TAU * 0.4 * u
+    squash = (1.0, 0.7, 0.35, 0.7, 1.0, 0.7)[t % 6]
+    body = [(-1.0, -3.6), (0, -2.7), (1.0, -3.6), (2.6, -1.6), (2.3, 1.2), (0, 3.6), (-2.3, 1.2), (-2.6, -1.6)]
+    img[poly(X, Y, rot(body, 8, 8, turn, 1.0, squash))] = M
+    lit = [(-1.0, -3.6), (0, -2.7), (0, 2.0), (-2.0, 0.8), (-2.6, -1.6)]
+    img[poly(X, Y, rot(lit, 8, 8, turn, 1.0, squash))] = L if t % 6 != 2 else D
+    heart = [(0, 0.6), (1.1, 1.6), (0, 3.6), (-1.1, 1.6)]
+    img[poly(X, Y, rot(heart, 8, 8, turn, 1.0, squash)) & (img > 0)] = D
+    return outline(img)
+
+
 # name: (draw, frame size, frames, palette)
 STRIPS = {
     "air_streak": (air_streak, 64, 6, "air"),
@@ -703,6 +783,8 @@ STRIPS = {
     "metal_glint": (metal_glint, 16, 5, "steel"),
     "static_arc": (static_arc, 16, 5, "arc"),
     "drift_fluff": (drift_fluff, 16, 6, "fluff"),
+    "wither_dust": (wither_dust, 16, 6, "chaff"),
+    "garden_petal": (garden_petal, 16, 6, "chaff"),
 }
 
 

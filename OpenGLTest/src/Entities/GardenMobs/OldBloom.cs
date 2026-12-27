@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Entities.GardenMobs.Deaths;
 using VoxelEngine.Entities.Posing;
 
 namespace VoxelEngine.Entities.GardenMobs;
@@ -131,7 +132,7 @@ public sealed class OldBloom : GardenBoss
     protected override float WalkSpeed => 0f;
 
     /// <inheritdoc />
-    public override float DeathSeconds => 5f;
+    public override float DeathSeconds => GardenDeathConfig.BloomDeathSeconds;
 
     /// <inheritdoc />
     private protected override GardenFight CreateFight(in GardenArena arena) => new BloomFight(this, arena);
@@ -326,8 +327,13 @@ public sealed class OldBloom : GardenBoss
         base.PosePartsAt(skeleton, root, parts);
         Leaves.Pose(skeleton, root, parts);
         for (var i = 0; i < _hearts.Length; i++)
-            Hide(skeleton, (_hearts[i] > 0 && !IsDying ? DeadHeartParts : HeartParts)[i], parts);
+            // Dying, all three flare up once more, to go out one after another (BloomDecay)
+            Hide(skeleton, (_hearts[i] > 0 || IsDying ? DeadHeartParts : HeartParts)[i], parts);
     }
+
+    /// <inheritdoc />
+    public override BodyDecay DecayOf(string part) =>
+        IsDying ? BloomDecay.Of(part, Array.IndexOf(HeartParts, part), DeathAge, Feet.Y) : default;
 
     /// <summary>Throws, naming the model file, unless the model holds its hearts, living and dead, every loop, every
     /// move's clip and the events its fight waits for.</summary>

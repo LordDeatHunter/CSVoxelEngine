@@ -348,12 +348,20 @@ public abstract class RiggedMob : Mob
         return _posed;
     }
 
+    /// <summary>The matrices <see cref="PoseFor"/> gave last, in the order of <see cref="RigSkeleton.Names"/>: the body as
+    /// it was last drawn. Empty before.</summary>
+    internal ReadOnlySpan<Matrix4x4> LastPose => _posed;
+
     private Matrix4x4[] _posed = [];
     private long _posedFrame = -1;
 
     /// <summary>Whether the rig part named <paramref name="part"/> is drawn now; every one is, but for a kind that passes
     /// for something else.</summary>
     public virtual bool ShowsPart(string part) => true;
+
+    /// <summary>How far the rig part named <paramref name="part"/> has withered, is overgrown and has come apart; whole by
+    /// default. What it holds and wears takes the same.</summary>
+    public virtual BodyDecay DecayOf(string part) => default;
 
     /// <summary>
     /// The radius of a ball about <see cref="Mob.Position"/> that holds everything drawn of the mob, with its body effect

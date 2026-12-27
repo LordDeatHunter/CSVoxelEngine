@@ -993,7 +993,7 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   ten blocks (a full-width head, a thick shaft; the lance is the blood arrow, so its point is soft).
 - [ ] **Sprite particles** — the 30 strips named by `assets/data/particles/*.json` in `assets/textures/particles/` (`air_*`,
   `silk_*`, `verdant_*`, `stone_burst`, `flint_chip`, `ritual_*`, `soul_*`, `bone_dust`, `crystal_mote`, `fungal_spore`,
-  `metal_glint`, `static_arc`, `drift_fluff`), all from `tools/generate-particle-sprites.py`. Replace a strip with drawn frames
+  `metal_glint`, `static_arc`, `drift_fluff`, `wither_dust`, `garden_petal`), all from `tools/generate-particle-sprites.py`. Replace a strip with drawn frames
   and take it out of the generator. Keep: square frames side by side at 32 texels a block, no lone white pixels, grays for
   `stone_burst` and `flint_chip` (tinted by the game), the frame counts of `ritual_rune` and `ritual_tablet` (8, one per tablet)
   and `ritual_halo` (4 drawing in, then the loop), the quarter circles of `ritual_halo` and `ritual_shock` about the frame's lower
@@ -1072,7 +1072,8 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
   `antlered_one_death`, `antlered_roar` and `root_burst` are synthesized. The voices are the weak part: sfxer's judge still
   hears a whir or a zap in the cry and the roar. Wanted: a real stag's roar pitched down, and a creaking, breathy moan.
   Their blows (`garden_slam`, `garden_fall`, `vine_lash`, `antler_sweep`, `antler_ram`, `antlered_leap`, `heart_burst`) are
-  patches too.
+  patches too. Their ends borrow `heart_burst` and `sand_dissolve` (the Bloom), and `ent_rustle`, `garden_rustle`,
+  `garden_bloom` and `garden_chord` (the stag). Wanted: a long dry sigh for the dust, and a soft rise for the spirit.
 - [ ] **The pharaoh's rise** - `pyramid_slab` (the slab grinding), `pyramid_slab_land`, `pharaoh_stir` (its eyes catching) and
   `pharaoh_rise`, sfxer patches. The judge hears an explosion in the slab's two and a magic spell in the pharaoh's.
   Wanted: a recorded heavy stone drag and thud, and a dry, breathy groan.

@@ -164,7 +164,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Surfaces/                  # emissive, forcefield (at rest and struck), glass, grass, ice, lava, leaf and ore twins, the snow sparkle shader term
     Water/                     # deep-water fog, the waterline fresnel, sun glitter, the shore foam shader term
   Entities/                    # the Mob base and the shared mob rules (caps, targets, notice, interest, fall,
-                               #   lava, ledge, loot, body separation, only hostiles as champions), clips and the animator, drops, projectiles,
+                               #   lava, ledge, loot, body separation, only hostiles as champions), how a dead body comes apart, clips and the animator, drops, projectiles,
                                #   damage numbers
     GardenMobs/                # the Lost Garden mobs: a bloom's faces, shutting and rooting, hiding, the packed pose and the save,
                                #   the boar's charge, dodge, stun and harrying, the spore's height band and bolt

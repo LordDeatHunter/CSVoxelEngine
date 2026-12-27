@@ -759,15 +759,27 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   faster, its stomp fans into three lines. All through the fight it rears and bellows for a batch of moss boars (which harry)
   and drift spores (`AntlerFight.BatchOf`), every `BatchSeconds` whether the last ones live or not, up to `BatchCap`; a due
   batch waits for room rather than being dropped. One comes with its rage.
+- **Their ends** (`Config/GardenDeathConfig`, every time in seconds since the killing blow). Loot, `Defeated`, the gates and
+  the boss bar all come at the killing blow; what follows is only a look, so a save or a late joiner meets no corpse. Clips
+  end at 5 s and 4 s; the body stays (`DeathSeconds`) for the scene after, a function of `Mob.DeathAge` alone, so a mirror
+  plays the same with nothing on the wire. The **Old Bloom** (`BloomDecay`, 10 s) withers from its tips inward, saturation
+  first and then to dry straw, its three hearts flare up once more and go out one after another, and it crumbles from the top
+  down, roots and fallen leaves last, into dust of its own faded colors (`RigSurface` picks points of the posed skin at the
+  rim of the dissolve) on a slow swirl. The **Antlered One** (`StagDecay`, `StagAfterlife`, 10.8 s) turns to stone where it
+  fell, moss closes over it from the floor up, plants open on it (`SprigBed`: the game's own grass, ferns and flowers) and
+  light gathers in its antlers; its **spirit**, its own rig in flakes of light, gets up by the death clip run backward, turns
+  its head to the eye that watches (each player sees it look at them), and bounds away along the way with the most room,
+  coming apart, while the body falls to leaves and petals. `GardenBossDeaths` is the show. The decay itself is any mob's to
+  use: "A decaying body" in `meshing-and-chunks.md`. DevStudio shows the clips and the pose, not the decay.
 - **Models**: `tools/generate-garden-boss-models.py [old_bloom] [antlered_one]` over `tools/garden_boss_kit.py`; both
   deterministic, with their glow masks. Sounds: `old_bloom_*`, `bloom_*`, `antlered_*` and `root_burst`. The leap's clip moves
   only the limbs: the fight carries the body.
 - **Plumbing**: `World.GardenBosses`, `World.GardenBossManager`, the `spawn` op, DevStudio's ENTITIES tab, the entity kinds
   `OldBloom`, `AntleredOne` and `GardenMark` (see "The garden bosses' fights" in `multiplayer.md`).
-- Tests: `BloomFightTests`, `AntlerFightTests`, `GardenMarkTests`, `GardenBossManagerTests`, `NetGardenMarkTests`, and cases in
+- Tests: `BodyDecayTests`, `BloomFightTests`, `AntlerFightTests`, `GardenMarkTests`, `GardenBossManagerTests`, `NetGardenMarkTests`, and cases in
   `NetworkEntitySyncTests`, `GameServerTests` and `BossSelectionTests`. `visual-examples/garden-bosses.json`
   (`VOXEL_TIME=147`) films both in halls of plain blocks, `garden-boss-moves.json` the leaf sway, the barrage, the wave's
-  warning ring, the leap and the kick with its wave. The wave's own rules are in `GroundHeaveTests`.
+  warning ring, the leap and the kick with its wave, `garden-boss-deaths.json` both ends. The wave's own rules are in `GroundHeaveTests`.
 
 ### Mob guards
 

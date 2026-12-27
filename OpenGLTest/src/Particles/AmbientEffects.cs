@@ -110,7 +110,7 @@ internal sealed class AmbientEffects
         if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles, LavaStirs);
         if (!serverMode) _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
         if (!serverMode) _raptors = new RaptorEffects(debris);
-        if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager, Heave);
+        if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager, Heave, Sprites);
         if (!serverMode) _pharaohs = new PharaohEffects(world, debris, chunkManager, Sprites);
         if (!serverMode) _ents = new EntEffects(world, debris, chunkManager, Heave);
         if (!serverMode) _gardenMobs = new GardenMobEffects(world, debris);
@@ -175,6 +175,7 @@ internal sealed class AmbientEffects
             _world.GardenEffects?.AppendLights(_lightCells);
             _world.DomeEffects?.AppendLights(_lightCells);
             _ritual?.AppendLights(_lightCells);
+            _gardenBosses?.AppendLights(_lightCells);
             foreach (var point in _goblinTorches) _lightCells.Add(FireLight.Warm(point - FireParticleSystem.SpawnOffset));
             // A glowing spell's motes light the cells around them while they last, on every side that draws them
             foreach (var body in _world.Circles.Board.Views)

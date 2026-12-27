@@ -500,7 +500,7 @@ look: hit flash, status tint, champion aura, biome tint less white, and in `Pain
 leaves as an offset from 1, `FoliagePaint`, which the vertex stage multiplies into `fColor`) sit in `EntityInstanceRing`'s SSBO at binding 3. The plain programs'
 `uInstanced` switch makes the vertex stage read the record at `gl_BaseInstance + gl_InstanceID` instead of the
 uniforms (the world program hands the look to the fragment stage as flat varyings; the shadow program reads only the
-record's MVP, since no entity vertex sways), so an instanced draw transforms and shades exactly like the uniform one.
+record's MVP, since no entity vertex sways, and for a body coming apart its model and dissolve), so an instanced draw transforms and shades exactly like the uniform one.
 The ring rotates in step with `ChunkDrawBatch` (`EntityInstanceRing.BeginFrame` right after its `BeginFrame`), whose
 fence wait is what frees the slot. The falling cubes and the break, dust and splash chips (`ObjectPasses.DrawCubes`)
 go the same way, so a collapse's hundred cubes and 512 chips are a draw per block. The wave and
@@ -508,6 +508,15 @@ sway blocks of `test-vertex.glsl` and `shadow-vertex.glsl` must stay byte-identi
 `TO_WORLD(p)` macro is what lets them be, and `ChunkDrawShaderTests` guards the sway block and
 its weight decode (both read `vColor.a` at location 1). The `FloraPush` function and its call are held in step the same
 way (`FloraPushTests`).
+
+**A decaying body** (`BodyDecay`, the record's `Wither`, `Paint.w`, `Dissolve` and `Edge`; `Decay` in `test-fragment.glsl`).
+A mob answers `RiggedMob.DecayOf(part)` with how far that part has withered (from the part's tips inward: the vertex's
+distance from the pivot over the part's reach, saturation first and then toward a color, its emissive glow with it), is
+overgrown with moss and blossoms (from `Bottom` to `Top` in world height) and has dissolved (from `Top` down, texel by texel
+in ragged crumbs of three, the rim in `Edge`'s color). `BodyDecay.Scattered` thins a body evenly instead. The default is a
+whole body and costs a branch. `MobPasses` and `ShadowPass` write it into the instance record; plain draws and chunks have
+none. The dissolve functions are byte for byte the same in `test-fragment.glsl` and `shadow-fragment.glsl`
+(`BodyDecayTests`), with `BodyDecay.DepthAt` their C# twin.
 
 **Back faces.** The camera's opaque chunk pass (`TerrainPasses.DrawOpaqueRun`) culls back faces: every chunk quad
 is wound to face out of its block, so from inside the rock a cave wall or the surface's top is not drawn from behind.

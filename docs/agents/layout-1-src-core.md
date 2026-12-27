@@ -418,6 +418,7 @@ OpenGLTest/
       SpawnBoostConfig.cs      # the spawn boosts: the place judge's cadence and radii, each boost's interval, headroom, ring and group
       MagmaElementalConfig.cs  # the Magma Elemental's body, stations, phases, timings and every attack's reach and damage
       GardenBossConfig.cs      # the Lost Garden's bosses: bodies, hearts, damage by side, pace, every attack's tell and reach, the boulder fall
+      GardenDeathConfig.cs     # the garden bosses' ends: when each part of the two scenes runs, their colors, dust, plants and spirit
       ForestEntConfig.cs       # the forest ent: where one stands, who raises it, its body, pace and every attack's reach
       GaleraptorConfig.cs      # the galeraptor's body, flight, turns, enrage and every attack's tell, reach and damage
       HazardConfig.cs          # mobs keeping out of harm: the look ahead, the search's reach and budget, following a way round
@@ -1046,6 +1047,7 @@ OpenGLTest/
                                #   a clip's timeline event (RequireHumanoid), each naming the model file
       Mob.cs                   # abstract base of every hostile (Slime, Goblin, the hell mobs): position, health,
                                #   facing, hit flash, body box, TakeDamage/Shove
+      BodyDecay.cs             # GL-free: how far a dead body has withered, is overgrown and has come apart (RiggedMob.DecayOf)
       MobFallDamage.cs         # GL-free mob fall damage: a share of the mob's pool per block past its safe height
       MobInterest.cs           # GL-free per-mob interest: sight checks, losing a hidden target, idle
                                #   time, the idle despawn gate and wander goals
@@ -1121,6 +1123,13 @@ OpenGLTest/
         AntleredOne.cs         # the stag: damage by the side of the blow, stuck, charging, raging
         AntlerFight.cs         # its stalking, charge, crash, sweep, stomp, kick and leap, the batches it calls
         AntlerMove.cs          # its clips in attack-count order
+        Deaths/                # what becomes of the two bosses' bodies (see "Their ends" in realm-mobs.md)
+          BloomDecay.cs        # the Old Bloom's decay by time and part: withering, hearts going out, crumbling
+          StagDecay.cs         # the Antlered One's: stone, moss, coming apart; its antlers stay green
+          StagAfterlife.cs     # its plants and its spirit: when it shows, where it bounds, how it is posed
+          SpiritPose.cs        # two clips crossfaded with the head turned to a viewer
+          SprigBed.cs          # plants the fallen body, the same on every side
+          Sprig.cs             # one plant: block, root, turn, size, when it opens
       BossMarks/               # what the bosses' ground marks share, whatever a boss's own mark looks like
         IBossMark.cs           # what a mark must tell the ledger: its number, clock and what is left of it
         MarkClock.cs           # lead and run of a mark's one clock
@@ -1151,6 +1160,8 @@ OpenGLTest/
         RigPose.cs             # GL-free: composes a pose down the rig's parent chain into a part's world matrix
         RigSkeleton.cs         # GL-free: a rig resolved to indices: the whole pose in one pass (parents first), hand
                                #   anchors, and how far any clip can carry a part from the feet
+        RigSurface.cs          # GL-free: random points on a posed rig's skin, with the color painted there
+        SurfacePoint.cs        # one such point
         ClipPose.cs            # one clip sampled at one time as a pose, no layers (a chest's lid); default = rest
         SquashPose.cs          # a pose with one bone squashed over it, its children kept their size (a sky jellyfish's bell)
         ChainFollow.cs         # GL-free: the follow-the-leader step of a body chain with its bend limit (sandworm)

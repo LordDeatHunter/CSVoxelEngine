@@ -717,6 +717,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   jolt and sound per struck mark and cue
         FloorChips.cs          # chips off whatever the floor is made of where a boss's blow lands
         GardenBossEffects.cs   # the garden bosses' show: ceiling dust, wave chips, a burst, jolt and sound per struck mark and cue
+        GardenBossDeaths.cs    # the show after a garden boss's death: the Old Bloom's dust, the stag's motes, leaves, lights and sounds
         EntEffects.cs          # the forest ents' show: a sleeper's creak, waking in soil and leaves, a burst, jolt and sound per mark and cue
       Sandworms/               # the sandworm's show (never on a server)
         SandwormEffects.cs     # by phase: the running mound and quake, churned sand, bursts, dust, roars, the falling-in death, and its sounds
@@ -1110,8 +1111,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ChunkDrawBatch.cs      # persistent-mapped 3-slot ring of DrawElementsIndirectCommands +
                                #   the vec4(origin, alpha) ChunkInfo SSBO read via gl_DrawID; DrawRange
                                #   issues a pass as consecutive segments (the opaque occlusion cull)
-        EntityInstance.cs      # one instanced entity draw's 192-byte record (model, MVP, light + alpha, status tint,
-                               #   champion aura, hit flash, foliage color), the shaders' std430 EntityInstance byte for byte
+        EntityInstance.cs      # one instanced entity draw's 256-byte record (model, MVP, light + alpha, status tint,
+                               #   champion aura, hit flash, foliage color, decay), the shaders' std430 EntityInstance byte for byte
         EntityInstanceBatch.cs # one pass's entity draws grouped by (mesh, unit-0 texture, self-lit): StateOf, DrawGroup
                                #   (Mesh.RenderInstanced), Clear; the mob draws and the mob shadow casters
         EntityInstanceRing.cs  # persistent-mapped 3-slot SSBO of EntityInstance at binding 3, rotating with

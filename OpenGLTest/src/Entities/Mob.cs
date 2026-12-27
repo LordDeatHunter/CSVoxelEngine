@@ -213,6 +213,9 @@ public abstract class Mob
     /// <summary>0 when the death starts, 1 when it is over (0 for a mob that is not dying).</summary>
     public float DeathProgress => IsDying ? MathUtils.Clamp01(_deathTime / DeathSeconds) : 0f;
 
+    /// <summary>Seconds since the death started, 0 for a mob that is not dying.</summary>
+    public float DeathAge => IsDying ? _deathTime : 0f;
+
     /// <summary>True once the death has played out and the owner may drop the mob.</summary>
     public bool IsRemovable => IsDying && _deathTime >= DeathSeconds;
 

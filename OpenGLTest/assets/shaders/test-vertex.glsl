@@ -58,10 +58,16 @@ uniform vec4 uChampionAura;
 flat out float fHitFlash;
 flat out vec4 fStatusTint;
 flat out vec4 fChampionAura;
+// A body's decay (BodyDecay), instanced draws alone; a plain draw has none.
+flat out vec4 fWither;
+flat out vec4 fDissolve;
+flat out vec4 fEdge;
+flat out float fOvergrowth;
+out float fTip; // how far out from its part's pivot the vertex is, 1 at the part's reach
 // Instanced entity draws (EntityInstanceBatch): with uInstanced set, the model and MVP matrices, the light, the alpha
 // and the look above come from the draw's record at gl_BaseInstance + gl_InstanceID instead of the uniforms. The
 // layout is EntityInstance's, byte for byte, and shadow-vertex.glsl declares the same buffer.
-struct EntityInstance { mat4 model; mat4 mvp; vec4 lightAlpha; vec4 statusTint; vec4 championAura; vec4 look; vec4 paint; };
+struct EntityInstance { mat4 model; mat4 mvp; vec4 lightAlpha; vec4 statusTint; vec4 championAura; vec4 look; vec4 paint; vec4 wither; vec4 dissolve; vec4 edge; };
 layout (std430, binding = 3) readonly buffer EntityInstances { EntityInstance instances[]; };
 uniform int uInstanced;
 #define TO_WORLD(p) ((entityModel * vec4((p), 1.0)).xyz)
@@ -224,6 +230,11 @@ void main() {
     fStatusTint = uStatusTint;
     fChampionAura = uChampionAura;
     vec3 biomeTint = uBiomeTint;
+    fWither = vec4(0.0);
+    fDissolve = vec4(0.0);
+    fEdge = vec4(0.0);
+    fOvergrowth = 0.0;
+    fTip = 1.0;
     if (uInstanced != 0) {
         EntityInstance inst = instances[gl_BaseInstance + gl_InstanceID];
         entityModel = inst.model;
@@ -234,6 +245,11 @@ void main() {
         paint += inst.paint.xyz; // a mob's leaves in the local foliage tint (FoliagePaint)
         fStatusTint = inst.statusTint;
         fChampionAura = inst.championAura;
+        fWither = inst.wither;
+        fDissolve = inst.dissolve;
+        fEdge = inst.edge;
+        fOvergrowth = inst.paint.w;
+        if (inst.dissolve.w > 0.0) fTip = length(vPosition) / inst.dissolve.w;
     }
     fAlpha = entityLight.w;
 #endif

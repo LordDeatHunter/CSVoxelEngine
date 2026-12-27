@@ -81,6 +81,7 @@ round of attacks they open on **three hearts**: hit those.
 
 - It will not open while many of the creatures it called still live, so clear them first.
 - Roots punish anyone who keeps far away.
+- Beaten, it withers where it stands, its hearts go out one after another, and it blows away as dust.
 
 It drops the [living staff](/game/items/living_staff), a [leaf glider](/game/items/leaf_glider) or a
 [vine whip](/game/items/vine_whip), and magmasteel.
@@ -93,6 +94,7 @@ The other one. It is weak from **behind**.
 
 - It charges. Stand before a pillar and step aside, and its antlers stick.
 - It sweeps, stomps, kicks, leaps and hurls boulders, and rages below half its health.
+- Beaten, it turns to stone and a garden grows over it. Stay a moment and watch what gets up.
 
 It drops the [antler bow](/game/items/antler_bow), a leaf glider or a vine whip, and magmasteel.
 

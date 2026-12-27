@@ -8,6 +8,7 @@ using VoxelEngine.Chunks.Culling;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Data;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.Slimes;
@@ -395,25 +396,38 @@ internal sealed class ShadowPass
         {
             if (!mob.ShowsPart(rig.PartNames[i])) continue;
             var model = rig.PartMatrix(mob, parts, i, _owner.LightSource);
-            AddCaster(rig.Meshes[i], rig.Texture, model, frustum);
+            var decay = mob.DecayOf(rig.PartNames[i]);
+            AddCaster(rig.Meshes[i], rig.Texture, model, frustum, decay);
             if (Mobs.ArmorOn(mob, rig.PartNames[i]) is { } armor)
-                AddCaster(armor.Mesh, armor.Texture, model, frustum);
+                AddCaster(armor.Mesh, armor.Texture, model, frustum, decay);
         }
 
         foreach (var item in mob.Type.Held)
         {
             if (!_owner.ItemMeshes.TryGetShape(item.ItemId, out var held, out var texture)) continue;
-            AddCaster(held, texture, rig.HeldMatrix(mob, item, parts, held, _owner.LightSource), frustum);
+            AddCaster(held, texture, rig.HeldMatrix(mob, item, parts, held, _owner.LightSource), frustum,
+                mob.DecayOf(item.Part));
         }
+
+        if (mob is not AntleredOne { Afterlife: { } after }) return;
+        foreach (var (plant, model, decay) in Mobs.SprigsOn(mob, after))
+            AddCaster(plant, _owner.AtlasTexture, model, frustum, decay);
     }
 
     // One entity model mesh (a rig part, the slime body, a held item) into the mob caster batch when it may reach a
     // texel of the near cascade. Only the light MVP is recorded: the program reads uModel for leaf sway alone, and no
-    // entity model vertex sways (Vertex.IsSwaying is a chunk mesher flag), so a stale uModel can never move one.
-    private void AddCaster(Mesh mesh, uint texture, in Matrix4x4 model, in Frustum frustum)
+    // entity model vertex sways (Vertex.IsSwaying is a chunk mesher flag), so a stale uModel can never move one. A body
+    // coming apart (decay) records its model too, for the heights its texels go by.
+    private void AddCaster(Mesh mesh, uint texture, in Matrix4x4 model, in Frustum frustum, in BodyDecay decay = default)
     {
         if (!MayCast(model, mesh, frustum)) return;
-        _mobCasters.Add(mesh, texture, glows: false, new EntityInstance { Mvp = model * _owner.NearShadow.ViewProj });
+        var caster = new EntityInstance { Mvp = model * _owner.NearShadow.ViewProj };
+        if (decay.Dissolve > 0f)
+        {
+            caster.Model = model;
+            caster.Rot(decay, mesh);
+        }
+        _mobCasters.Add(mesh, texture, glows: false, caster);
     }
 
     // The gathered mob casters, one instanced draw per (mesh, texture); the atlas goes back on unit 0 after them
