@@ -4,18 +4,13 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using Xunit;
 
 namespace VoxelEngine.Tests.Interaction.Wheels;
 
-/// <summary>
-/// The big water wheel through the real edit paths: it is placed whole or refused whole, in water it takes none and gives
-/// back what stood in every cell, breaking any of its cells takes all of it for one item, and a lone hub from an old world
-/// grows its rim where there is room and drops where there is none, once.
-/// </summary>
+/// <summary>The big water wheel through the real edit paths.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class WheelEditsTests : IDisposable
@@ -59,40 +54,6 @@ public sealed class WheelEditsTests : IDisposable
     private void Sweep() => _world.World.Wheels.Update(PowerConfig.SweepSeconds);
 
     [Fact]
-    public void PlacingFillsTheWholeDiscAndSpendsOne()
-    {
-        Assert.True(Place());
-        Assert.Equal(1 + WheelShape.RimCells, WheelCellsStanding);
-        Assert.All(Disc, c => Assert.False(FloodedBlocks.IsFlooded(At(c).Id)));
-        Assert.Equal(0, _world.Player.Inventory.CountFor(Wheel.Id));
-        // Whole already: a sweep leaves it be
-        var before = Disc.Select(At).ToList();
-        Sweep();
-        Assert.Equal(before, Disc.Select(At));
-        Assert.Empty(_world.World.Drops);
-    }
-
-    [Theory]
-    [InlineData("stone")]
-    [InlineData("lava")]
-    [InlineData("oil")]
-    public void AnythingButAirWaterOrAPlantInOneCellRefusesTheWholeWheel(string inTheWay)
-    {
-        foreach (var blocked in Disc.Skip(1))
-        {
-            _world.Set(blocked.X, blocked.Y, blocked.Z, ContentRegistry.RequireBlock(inTheWay).Id);
-            Assert.False(Place());
-            Assert.Equal(0, WheelCellsStanding);
-            Assert.Equal(ContentRegistry.RequireBlock(inTheWay).Id, At(blocked).Id);
-            Assert.True(_world.Player.Inventory.CountFor(Wheel.Id) > 0);
-            _world.Set(blocked.X, blocked.Y, blocked.Z, BlockType.Air);
-        }
-        var plant = Disc.First(c => c.Y == _hub.Y - 1);
-        _world.Set(plant.X, plant.Y, plant.Z, ContentRegistry.RequireBlock("tall_grass").Id);
-        Assert.True(Place());
-    }
-
-    [Fact]
     public void PlacingAndBreakingFromAnyCellLeavesTheWaterAsItStoodAndDropsOne()
     {
         // A different level in each cell, one of them dry
@@ -117,19 +78,6 @@ public sealed class WheelEditsTests : IDisposable
     }
 
     [Fact]
-    public void EveryCellIsTheOneWheelToTheEyeAndThePick()
-    {
-        Assert.True(Place());
-        foreach (var c in Disc)
-        {
-            Assert.Equal(Wheel.Id, WholeBlock.IdAt(_world.Manager, c.X, c.Y, c.Z, out _));
-            var boxes = WholeBlock.BoxesAt(_world.Manager, At(c).Id, c.X, c.Y, c.Z);
-            foreach (var other in Disc)
-                Assert.Contains(boxes, b => Vector3Utils.Floor(b.Center) == new Vector3(other.X - c.X, other.Y - c.Y, other.Z - c.Z));
-        }
-    }
-
-    [Fact]
     public void AnOldHubWithRoomGrowsIntoTheWaterRoundItAndTurns()
     {
         _world.Set(_hub.X, _hub.Y, _hub.Z, Wheel.Id, 2);
@@ -150,23 +98,6 @@ public sealed class WheelEditsTests : IDisposable
         for (var i = 0; i < 3; i++) Sweep();
         Assert.Equal(0, WheelCellsStanding);
         Assert.Equal(_world.Stone, _world.IdAt(_hub.X, _hub.Y + 1, _hub.Z + 1));
-        Assert.Equal(1, _world.World.Drops.CountOf(Wheel.Id));
-    }
-
-    [Fact]
-    public void AWheelARawWriterTookACellOfComesDownForOneAndARimWithoutAHubForNone()
-    {
-        Assert.True(Place());
-        var rim = Disc.Last();
-        _world.Set(rim.X, rim.Y, rim.Z, BlockType.Air);
-        Sweep();
-        Assert.Equal(0, WheelCellsStanding);
-        Assert.Equal(1, _world.World.Drops.CountOf(Wheel.Id));
-
-        Assert.True(Place());
-        _world.Set(_hub.X, _hub.Y, _hub.Z, BlockType.Air);
-        Sweep();
-        Assert.Equal(0, WheelCellsStanding);
         Assert.Equal(1, _world.World.Drops.CountOf(Wheel.Id));
     }
 

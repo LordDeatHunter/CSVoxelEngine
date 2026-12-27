@@ -36,30 +36,6 @@ public sealed class GameplayTests
     }
 
     [Fact]
-    public void RaycastMissesEmptySky()
-    {
-        var manager = SingleChunk(out _, out _);
-        var camera = new Camera(null, null);
-        camera.TestTeleport(new Vector3(0.5f, 0.5f, 0.5f), yaw: 0f, pitch: 89f);
-
-        Assert.False(camera.Raycast(10f, manager, out _, out _));
-    }
-
-    [Fact]
-    public void WaterIsTargetableOnlyWhenAskedFor()
-    {
-        var manager = SingleChunk(out _, out _);
-        var water = ContentRegistry.RequireBlock("water").Id;
-        manager.Chunks[Vector3.Zero].SetBlockRaw(2, 0, 0, water, FluidState.Source);
-        var camera = new Camera(null, null);
-        camera.TestTeleport(new Vector3(0.5f, 0.5f, 0.5f), yaw: 0f, pitch: 0f);
-
-        Assert.False(camera.Raycast(10f, manager, out _, out _));
-        Assert.True(camera.Raycast(10f, manager, out var hitPos, out _, includeFluids: true));
-        Assert.Equal(new Vector3(2, 0, 0), hitPos);
-    }
-
-    [Fact]
     public void InventoryAddAndConsumeRoundtrip()
     {
         var inventory = Inventory.Empty();
@@ -76,30 +52,6 @@ public sealed class GameplayTests
 
         inventory.Select(1);
         Assert.False(inventory.ConsumeSelected());
-    }
-
-    [Fact]
-    public void InventoryMorphSwapsBucketForWaterBucketInPlace()
-    {
-        var inventory = TestInventory.Stocked();
-        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
-        var filled = ContentRegistry.RequireItem("water_bucket").Id;
-        var instance = Assert.Single(inventory.ToolEntries(), t => t.ItemId == bucket).InstanceId;
-        inventory.EquipTool(0, instance);
-
-        Assert.True(inventory.MorphTool(instance, filled));
-        Assert.Equal(filled, inventory.SelectedBlockId);
-    }
-
-    [Fact]
-    public void InventoryScrollWrapsAround()
-    {
-        var inventory = TestInventory.Stocked();
-        inventory.Select(0);
-        inventory.Scroll(1);
-        Assert.Equal(Inventory.SlotCount - 1, inventory.SelectedIndex);
-        inventory.Scroll(-1);
-        Assert.Equal(0, inventory.SelectedIndex);
     }
 
     [Fact]

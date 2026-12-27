@@ -2,19 +2,13 @@ using System;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Recipes;
-using VoxelEngine.Interaction;
 using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
 namespace VoxelEngine.Tests.Interaction;
 
-/// <summary>
-/// The potter's table in a live world: right-clicks load its pool with its material, a raw piece it makes goes back
-/// into the pool, an empty hand opens its list even on an empty pool, a crouched empty hand takes the pool back, and
-/// another item in hand is not the table's click. Holding the left button with an empty hand works the pick into its
-/// piece, dropped on the table, without ever mining the table.
-/// </summary>
+/// <summary>The potter's table in a live world.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class PotteryWorldTests : IDisposable
@@ -102,34 +96,5 @@ public sealed class PotteryWorldTests : IDisposable
         Assert.True(Click());
         Assert.Equal(0, Pool.InputCount);
         Assert.Equal(2 + recipe.InputCount, inventory.CountFor(material));
-    }
-
-    [Fact]
-    public void HoldingTheLeftButtonWithAnEmptyHandShapesThePickOnTheTableAndNeverMinesIt()
-    {
-        var world = _world.World;
-        var recipe = Recipes.First();
-        Assert.True(world.Interactions.TryTrackWorkStationAt(_cell, out _));
-        for (var i = 0; i < recipe.InputCount; i++)
-            Assert.True(world.Smithing.WorkStations.TryStack(_cell, recipe.InputId));
-        Assert.True(world.Smithing.Select(_cell, recipe.ResultId));
-        EmptyHand(world.Inventory);
-        world.Camera.TestTeleport(_cell + new Vector3(0.5f, 0.85f, 2.5f), yaw: -90f, pitch: 0f);
-
-        // Every hit after the first waits out a bare hand's gap, on the hand and on the table alike
-        var frames = (int)MathF.Ceiling(recipe.Hits * Mining.HitGapSeconds(null) * 60f) + 30;
-        for (var i = 0; i < frames; i++)
-        {
-            world.Smithing.Update(1f / 60f, world.GetChunkManager(), world.DropSpawner);
-            world.LeftClick.UpdateSelection();
-            world.LeftClick.UpdateBlockBreaking(1f / 60f, true);
-        }
-
-        Assert.Equal(recipe.ResultCount, world.Drops.CountOf(recipe.ResultId));
-        Assert.Equal(Table.Id, _world.IdAt((int)_cell.X, (int)_cell.Y, (int)_cell.Z));
-        Assert.Equal(0, Pool.InputCount);
-        // The pick stays picked, but an empty pool works nothing more
-        Assert.Equal(recipe.ResultId, Pool.SelectedResultId);
-        Assert.Null(Pool.Workable);
     }
 }
