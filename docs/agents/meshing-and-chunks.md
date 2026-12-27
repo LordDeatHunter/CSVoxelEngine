@@ -437,7 +437,7 @@ cells from cached geometry, so it wears the `BiomeTint` tiles (`BlockCubeEmitter
 `biomeTint` argument; `BlockCubeCache.GetTinted`/`BuildTintedCube`, one cached debris mesh per
 block; a `modelTint` plant's debris is its own model with every quad
 flagged, `BuildTintedModel` through `BlockCubeEmitter.EmitModel`'s `tinted` argument, and `TintAt` reads
-its `ModelBiomeTint` palette) with gray shade-only rgb, and the cell's color comes from
+its `ModelBiomeTint` palette, or the one of the turf under it, `PlantTint.PaletteAt`) with gray shade-only rgb, and the cell's color comes from
 the plain program's per-draw `uBiomeTint` uniform (`BiomeTint.TryCellTint` at the mined cell over the
 world's `ColumnSource`, passed as `BlockDebrisSystem.Burst`'s `columns:` argument, carried by
 `BlockDebris.Tint` for each cube, and untinted white when a streamed column is missing), multiplied

@@ -45,6 +45,7 @@ internal sealed class CellMesher
                 || !FillColumns(chunks.ColumnSource, cx, cz, scratch.Columns))
                 return false;
             ChunkMeshBuilder.FillPaddedSnapshot(_padded, _paddedState, scratch.NeighborBlocks, scratch.NeighborStates);
+            scratch.FillSecondBelow(scratch.NeighborBlocks[10]);
 
             _blended.Clear();
             _blendedIndices.Clear();

@@ -5,6 +5,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Effects.Climate;
 using VoxelEngine.Entities;
 using VoxelEngine.Juice;
 using VoxelEngine.Particles;
@@ -148,7 +149,7 @@ internal sealed class BlockEditor
 
         if (!burnt)
             _debris.Burst(blockPos, brokenId, ParticleConfig.BlockDebrisOnBreak,
-                columns: _chunkManager.ColumnSource);
+                columns: _chunkManager.ColumnSource, plantPalette: PlantTint.PaletteAt(_chunkManager, blockPos, brokenId));
         // The break's own pop, on top of the last mining hit; the breaking player's client already played its prediction
         if (!pickedUp && !burnt && BlockType.BreakSfxOf(brokenId) is { } breakSfx)
             _world.Sounds.PlayAt(breakSfx, blockPos + new Vector3(0.5f), predicted ? player.PlayerId : 0);

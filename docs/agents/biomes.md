@@ -1581,7 +1581,7 @@ grow in the forest, steppe and savanna, and dead shrubs grow sparsely on desert 
 frozen plains' permafrost (`FoliageGenerator.TryGetDeadShrub`). A tundra shrub replaces the snow cell
 the snow pass already laid over permafrost: the one exception to the into-air stamp rule, confined
 to permafrost ground (snow over any other ground is never replaced).
-Bushes use overlapping foliage-tinted sprays (`block/bush`). Dead shrubs keep their dry wood colors
+Bushes use overlapping sprays (`block/bush`) in the color of the grass under them (`PlantTint`). Dead shrubs keep their dry wood colors
 on both sand and permafrost. The meadow flowers use individual clump sprites, with a continuous
 two-tile stem for the sunflower.
 Dynamic deserts also grow clumps of small cross-model cacti and short desert flowers outside the

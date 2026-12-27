@@ -26,16 +26,18 @@ public class BlockDebrisSystem
     /// Air and unknown ids spawn nothing. A biome-tinted block's chips wear the tint field at the
     /// cell, read from <paramref name="columns"/> (the world's <see cref="ChunkManager.ColumnSource"/>;
     /// null means worldgen); a column that source does not have yet (a client's streamed column
-    /// that has not arrived) leaves them untinted.
+    /// that has not arrived) leaves them untinted. A plant wears <paramref name="plantPalette"/>, the color of the turf
+    /// under it (<see cref="PlantTint"/>), when the caller knows it.
     /// </summary>
-    public void Burst(Vector3 cell, ushort blockId, int count, Random? random = null, IColumnSource? columns = null)
+    public void Burst(Vector3 cell, ushort blockId, int count, Random? random = null, IColumnSource? columns = null,
+        BiomeTintPalette? plantPalette = null)
     {
         if (count <= 0) return;
         if (blockId == BlockType.Air || BlockType.ById[blockId] == null) return;
         var rng = random ?? Random.Shared;
         var center = cell + new Vector3(0.5f);
         // One tint per burst: every chip of a biome-tinted block wears the field at its cell
-        var tint = TintAt(cell, blockId, columns);
+        var tint = TintAt(cell, blockId, columns, plantPalette);
         for (var i = 0; i < count; i++)
         {
             var jitter = new Vector3(
@@ -186,8 +188,10 @@ public class BlockDebrisSystem
     /// or a column that source does not have yet (a client's streamed column that has not arrived),
     /// is untinted white.
     /// </summary>
-    internal static Vector3 TintAt(Vector3 cell, ushort blockId, IColumnSource? columns) =>
-        BlockType.ById[blockId] is { } type && (type.BiomeTint?.Palette ?? type.ModelBiomeTint) is { } palette
+    internal static Vector3 TintAt(Vector3 cell, ushort blockId, IColumnSource? columns,
+        BiomeTintPalette? plantPalette = null) =>
+        BlockType.ById[blockId] is { } type
+        && (type.BiomeTint?.Palette ?? plantPalette ?? type.ModelBiomeTint) is { } palette
         && BiomeTint.TryCellTint(columns ?? WorldgenColumnSource.Instance, palette,
             (int)MathF.Floor(cell.X), (int)MathF.Floor(cell.Z), out var cellTint)
             ? cellTint

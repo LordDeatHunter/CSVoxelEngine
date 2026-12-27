@@ -74,6 +74,7 @@ internal static class ChunkMeshBuilder
             var visibility = ChunkVisibility.Compute(neighborBlocks[13]!);
             // The chunk below's heaters, for the hot water vents (slot 10 is the -y face neighbor)
             scratch.AnyHeatersBelow = !lightOnly && HotWaterCells.FillBelow(neighborBlocks[10], scratch.HeatersBelow);
+            if (!lightOnly) scratch.FillSecondBelow(neighborBlocks[10]);
             scratch.ClearNeighbors();
             Array.Clear(sunLight, 0, LightCount);
             Array.Clear(blockLight, 0, LightCount);

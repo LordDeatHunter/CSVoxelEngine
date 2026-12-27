@@ -84,6 +84,22 @@ internal sealed class MeshScratch
     internal readonly ushort[] HeatersBelow = new ushort[Chunk.BlockCount];
     internal bool AnyHeatersBelow;
 
+    /// <summary>The blocks two cells under the chunk's bottom row, in <c>x * Size + z</c> order: one row further than the
+    /// padded snapshot reaches (<c>PlantTint</c>).</summary>
+    internal readonly ushort[] SecondBelow = new ushort[Chunk.Size * Chunk.Size];
+
+    /// <summary>Fills <see cref="SecondBelow"/> from the chunk below; a missing one reads as air.</summary>
+    internal void FillSecondBelow(ChunkBlocks? below)
+    {
+        if (below == null)
+        {
+            Array.Clear(SecondBelow);
+            return;
+        }
+        for (var x = 0; x < Chunk.Size; x++)
+            below.CopyRun(Chunk.Idx(x, Chunk.Size - 2, 0), Chunk.Size, SecondBelow.AsSpan(x * Chunk.Size, Chunk.Size));
+    }
+
     /// <summary>Whether the greedy pass left out a face's crystals or rocks because it was told to (<see cref="ClusterReach"/>).</summary>
     internal bool LeftOutClusters;
 

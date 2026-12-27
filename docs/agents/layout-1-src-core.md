@@ -859,6 +859,7 @@ OpenGLTest/
         BiomeTintField.cs      # one palette's four lattice corners over a 16-block field, sampled bilinearly
         BiomeTintFields.cs     # a mesh build's grass and foliage fields, both from one climate evaluation per corner
         BiomeTintPalette.cs    # Grass / Foliage: which palette a biomeTint block reads
+        PlantTint.cs           # the palette a modelTint plant wears: that of the turf it stands on
         EyeClimate.cs          # GL-free climate at a world column from an IColumnSource's stored corner climate (no worldgen)
         EyeSurfaceBiomeProbe.cs # the surface biome under one player's eye, memoized per column (authoritative side only)
       Pyramid/                 # the slab of a burial chamber, GL-free, namespace VoxelEngine.Effects.Pyramid (SealSlabPass draws it)

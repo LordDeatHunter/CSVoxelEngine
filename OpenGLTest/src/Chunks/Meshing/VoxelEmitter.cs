@@ -73,6 +73,9 @@ internal ref struct VoxelEmitter
     // The cells the hot water rule reads, over this snapshot and the chunk below's heaters
     private readonly HotWaterCells _hotCells;
 
+    // The cells two below the snapshot's bottom row, which the turf under a tall plant can be in
+    private readonly ushort[] _secondBelow;
+
     /// <summary>A pass over the snapshot with fresh outputs; the inputs not passed here are set by the caller.</summary>
     internal VoxelEmitter(ushort[] paddedIds, byte[] paddedStates, byte[] sunLight, byte[] blockLight,
         ColumnTerrain[] columns, int worldX0, int worldY0, int worldZ0, MeshBufferPool pool, WoodDamage chopDamage,
@@ -96,6 +99,7 @@ internal ref struct VoxelEmitter
         CornerBlock = scratch.CornerBlock;
         CornerTint = scratch.CornerTint;
         _hotCells = new HotWaterCells(paddedIds, scratch.HeatersBelow, scratch.AnyHeatersBelow);
+        _secondBelow = scratch.SecondBelow;
         Vertices = vertices;
         Indices = indices;
     }
@@ -323,6 +327,12 @@ internal ref struct VoxelEmitter
         var sway = type.Sway ? 1f : 0f;
         var lightBase = LightIdx(x, y, z);
         var quads = model.Quads;
+        // A sub-cell model block (a cross-shaped plant) can be climate-tinted on every quad, in the color of the turf
+        // under it; a greedy block here is the per-voxel replay and reads type.BiomeTint instead (see below), so the
+        // two never apply at once.
+        var modelTint = type.ModelBiomeTint == null
+            ? null
+            : PlantTint.PaletteOf(type, padded[pIdx - Padded], y > 0 ? padded[pIdx - 2 * Padded] : _secondBelow[x * Size + z]);
         // A hanging lantern's chain climbs through whatever gap the block above leaves under its own cell's top
         if (type.Lantern && (paddedState[pIdx] & 1) == 0
             && HangingReach.GapAbove(padded[pIdx + FaceNeighborDelta[4]], paddedState[pIdx + FaceNeighborDelta[4]]) is > 0f and var chainGap)
@@ -402,10 +412,6 @@ internal ref struct VoxelEmitter
             var positions = quad.Positions;
             var uvs = quad.Uvs;
             var normal = quad.Normal;
-            // A sub-cell model block (a cross-shaped plant) can be climate-tinted on every
-            // quad; a greedy block here is the per-voxel replay and reads type.BiomeTint
-            // instead (see below), so the two never apply at once.
-            var modelTint = type.ModelBiomeTint;
 
             if (!quad.Shade)
             {

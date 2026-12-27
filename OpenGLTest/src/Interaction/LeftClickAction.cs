@@ -7,6 +7,7 @@ using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Content.Arcana;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Stations;
+using VoxelEngine.Effects.Climate;
 using VoxelEngine.Entities.Guarding;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
@@ -676,7 +677,8 @@ internal sealed class LeftClickAction
             if (!breaks)
             {
                 _debris.Burst(_breakingBlockPosition, _breakingBlockId, ParticleConfig.BlockDebrisPerHit,
-                    columns: _chunkManager.ColumnSource);
+                    columns: _chunkManager.ColumnSource,
+                    plantPalette: PlantTint.PaletteAt(_chunkManager, _breakingBlockPosition, _breakingBlockId));
                 continue;
             }
 

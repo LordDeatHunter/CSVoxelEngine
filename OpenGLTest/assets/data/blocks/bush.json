@@ -7,7 +7,7 @@
   "solid": false,
   "cutout": true,
   "sway": true,
-  "modelTint": "foliage",
+  "modelTint": "grass",
   "occludes": false,
   "castsAO": false,
   "light": { "passes": true },

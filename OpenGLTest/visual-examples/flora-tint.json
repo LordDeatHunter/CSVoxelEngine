@@ -1,0 +1,38 @@
+{
+  // Plants in the color of the turf they stand on (PlantTint): run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/flora-tint.json
+  //   1 grass     - bushes, tall grass, a fern and a tall fern on grass: all the grass's color
+  //   2 sky grass - the same blocks on sky grass: all the sky grass's color, the tall fern's two halves alike
+  //   3 both      - the two patches side by side
+  "testWorld": {
+    "floor": { "top": 0, "block": "stone", "fill": "stone", "thickness": 4 },
+    "pad": false,
+    "shapes": [
+      { "shape": "box", "block": "grass", "min": [2, 0, 4], "max": [9, 0, 10] },
+      { "shape": "box", "block": "sky_grass", "min": [12, 0, 4], "max": [19, 0, 10] },
+      { "shape": "box", "block": "bush", "min": [3, 1, 6], "max": [4, 1, 6] },
+      { "shape": "box", "block": "tall_grass", "min": [6, 1, 6], "max": [6, 1, 7] },
+      { "shape": "box", "block": "fern", "min": [8, 1, 6], "max": [8, 1, 6] },
+      { "shape": "box", "block": "tall_fern", "min": [5, 1, 9], "max": [5, 1, 9] },
+      { "shape": "box", "block": "tall_fern_top", "min": [5, 2, 9], "max": [5, 2, 9] },
+      { "shape": "box", "block": "bush", "min": [13, 1, 6], "max": [14, 1, 6] },
+      { "shape": "box", "block": "tall_grass", "min": [16, 1, 6], "max": [16, 1, 7] },
+      { "shape": "box", "block": "fern", "min": [18, 1, 6], "max": [18, 1, 6] },
+      { "shape": "box", "block": "tall_fern", "min": [15, 1, 9], "max": [15, 1, 9] },
+      { "shape": "box", "block": "tall_fern_top", "min": [15, 2, 9], "max": [15, 2, 9] }
+    ]
+  },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [5.8, 2.6, 2.2], "yaw": 90, "pitch": -24 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "teleport", "pos": [15.8, 2.6, 2.2], "yaw": 90, "pitch": -24 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "teleport", "pos": [10.8, 6, -1.5], "yaw": 90, "pitch": -34 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "hideHud": true }
+  ]
+}
