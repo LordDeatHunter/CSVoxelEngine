@@ -168,6 +168,7 @@ internal sealed class ShadowPass
         _owner.ShadowShader.SetUniform("uSwayStrength", GameSettings.LeafSway);
         _owner.ShadowShader.SetUniform("uWind", Lighting.WindDirection * SkyConfig.WindLean);
         _owner.ShadowShader.SetUniform("uWindOffset", Lighting.WindOffset);
+        FloraPushUniforms.Apply(_owner.ShadowShader, _owner.FloraPush);
 
         var frustum = new Frustum(_owner.NearShadow.ViewProj);
 
@@ -178,6 +179,7 @@ internal sealed class ShadowPass
         _owner.ChunkShadowShader.SetUniform(_locChunkShadowSway, GameSettings.LeafSway);
         _owner.ChunkShadowShader.SetUniform(_locChunkShadowWind, Lighting.WindDirection * SkyConfig.WindLean);
         _owner.ChunkShadowShader.SetUniform(_locChunkShadowWindOffset, Lighting.WindOffset);
+        FloraPushUniforms.Apply(_owner.ChunkShadowShader, _owner.FloraPush);
         _owner.ChunkShadowShader.SetUniform(_locChunkShadowViewProj, _owner.NearShadow.ViewProj);
         DrawChunkCasters(chunks, frustum, _nearCull, camera.RenderEye, _owner.NearShadow.ViewProj);
         _owner.ShadowShader.Use();

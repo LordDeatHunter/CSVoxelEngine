@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using VoxelEngine.Config;
 using VoxelEngine.Data;
+using VoxelEngine.Effects.Flora;
 using VoxelEngine.Rendering;
 
 namespace VoxelEngine.Chunks.Meshing;
@@ -12,7 +13,7 @@ namespace VoxelEngine.Chunks.Meshing;
 /// all of it, and for each part of the index list (the solid part's six face buckets and everything after them) which of
 /// <see cref="Grid"/> cubed equal boxes of those bounds hold any. The cull tests only those boxes, so the air of a chunk
 /// never keeps its draws alive. Both are conservative: a swaying vertex counts with all the ground the wind can move it
-/// over, and a quad marks every box its own box touches.
+/// over and a plant's also with all a body can push it over, and a quad marks every box its own box touches.
 /// </summary>
 public readonly struct ChunkOccupancy
 {
@@ -112,7 +113,7 @@ public readonly struct ChunkOccupancy
         return first + count > start ? mask | _masks[RestPart] : mask;
     }
 
-    // The box a quad can be drawn in, the wind's reach included
+    // The box a quad can be drawn in, the wind's reach and a passing body's push included
     private static void QuadBox(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint> quad, out Vector3 min, out Vector3 max)
     {
         min = new Vector3(float.MaxValue);
@@ -121,8 +122,9 @@ public readonly struct ChunkOccupancy
         {
             ref readonly var vertex = ref vertices[(int)index];
             var reach = new Vector3(vertex.IsSwaying ? ShadowCasterCull.SwayReachBlocks + Slack : Slack);
-            min = Vector3.Min(min, vertex.Position - reach);
-            max = Vector3.Max(max, vertex.Position + reach);
+            var (pushedLow, pushedHigh) = FloraPush.ReachOf(vertex);
+            min = Vector3.Min(min, vertex.Position - reach + pushedLow);
+            max = Vector3.Max(max, vertex.Position + reach + pushedHigh);
         }
     }
 

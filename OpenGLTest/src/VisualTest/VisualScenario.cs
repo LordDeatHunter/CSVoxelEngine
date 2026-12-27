@@ -56,7 +56,7 @@ public sealed class VisualStep
     public int Size { get; init; } = 1;
 
     /// <summary>The depth tier a <c>spawn</c> step gives a cave mob (0 when the step names none, and the mob then
-    /// takes the depth tier of its feet; other kinds ignore it), or the level of a <c>fringedistance</c> step.</summary>
+    /// takes the depth tier of its feet; other kinds ignore it), or the level of a <c>fringedistance</c> or <c>florapush</c> step.</summary>
     public int Tier { get; init; }
 
     /// <summary>True when a <c>spawn</c> step gave only <c>[x, z]</c>, and always for a <c>grow</c>
@@ -374,6 +374,7 @@ public sealed class VisualScenario
                     : !element.TryGetProperty("on", out var fancyOn) || fancyOn.GetBoolean() ? "fancy" : "fast",
             },
             "fringedistance" => new VisualStep { Op = "fringedistance", Tier = ReadInt(element, "level") },
+            "florapush" => new VisualStep { Op = "florapush", Tier = ReadInt(element, "level") },
             "prime" => new VisualStep { Op = "prime", Pos = ReadPos(element, index, "prime") },
             "fly" => new VisualStep
             {

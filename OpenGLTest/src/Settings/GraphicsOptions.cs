@@ -12,6 +12,7 @@ namespace VoxelEngine.Settings;
 /// <param name="Godrays">The light shafts through the canopy and clouds.</param>
 /// <param name="ContactAo">The screen-space contact AO pass.</param>
 /// <param name="LeafSway">The canopy wind's strength, 0 still.</param>
+/// <param name="FloraPush">Whose bodies push plants aside, a level of <see cref="FloraPushLevels"/>.</param>
 /// <param name="SunSize">The sun disc's angular radius, in degrees.</param>
 /// <param name="SunGlow">The glow around the sun disc.</param>
 /// <param name="Bloom">The bloom's strength, 0 skips the pass.</param>
@@ -31,6 +32,7 @@ public readonly record struct GraphicsOptions(
     bool Godrays,
     bool ContactAo,
     float LeafSway,
+    int FloraPush,
     float SunSize,
     float SunGlow,
     float Bloom,

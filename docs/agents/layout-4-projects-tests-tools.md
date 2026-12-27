@@ -153,6 +153,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Tower/                     # the trembling tower: when it begins, grows and stops, dust off its own stone (TowerTremorTests)
     Fire/                      # BlockFireGeometryTests: char on every face, flames on sides and top only, sized by the face,
                                #   the spark on its face, the box for an undrawn block, the ember budget
+    Flora/                     # plants leaning away from bodies: the lean and which vertices take it (FloraPushTests), who
+                               #   counts, the nearest and the easing (FloraPushFieldTests)
     Climate/                   # the biome tint field and its chunk, LOD, pop and texture consumers
     Lighting/                  # the campfire flicker and the block-light tint code
     Post/                      # bloom, biome grade, contact AO, eye adaptation, godrays, sun dazzle, lens flare, underwater wobble

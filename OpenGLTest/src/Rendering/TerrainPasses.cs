@@ -91,7 +91,7 @@ internal sealed class TerrainPasses : IDisposable
         var zone = TraceRecorder.Zone("world.walk");
         _visibleChunks.Clear();
 
-        var planes = new FrustumLanes(frustum, Chunk.Size);
+        var planes = new FrustumLanes(frustum, Chunk.Size, _owner.FloraPush.LeanReach);
         for (var i = 0; i < chunks.Count; i += ChunkCullTable.Lanes)
         {
             var (x, y, z) = chunks.Corners(i);
