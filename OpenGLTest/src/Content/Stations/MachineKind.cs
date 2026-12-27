@@ -37,6 +37,10 @@ public enum MachineKind : byte
     /// <summary>Cuts its input by the cutter's recipes (<c>recipes/cutter</c>: plates into wire, glass into panes) and by
     /// every saw bench recipe of one block that is not wood (stone into slabs and stairs).</summary>
     Cut,
+
+    /// <summary>Turns its network's turn into electricity (<c>Electricity.ElectricManager</c>): it works no stack and no
+    /// stroke.</summary>
+    Dynamo,
 }
 
 /// <summary>The rules every machine kind shares.</summary>

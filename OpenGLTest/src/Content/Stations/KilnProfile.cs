@@ -42,6 +42,13 @@ public sealed record KilnProfile(int FuelCap, float MeltSpeed, bool CanAlloy)
     /// <summary>The item tag its hearth burns (<c>fuels</c>, <see cref="StationFuel.Accepts"/>); null burns any fuel.</summary>
     public string? FuelTag { get; init; }
 
+    /// <summary>Whether its electric network heats it (an electric furnace, <see cref="ElectricKind.Furnace"/>): it takes no
+    /// fuel, is never lit by hand, and works at the share of its draw it gets.</summary>
+    public bool Electric { get; init; }
+
+    /// <summary>Multiplier on the pace of the bake chamber (<c>bakeSpeed</c>).</summary>
+    public float BakeSpeed { get; init; } = 1f;
+
     /// <summary>Units of one bake input its bake chamber holds (<c>bakeCap</c>, recipes/bake); 0 bakes nothing.</summary>
     public int BakeCap { get; init; }
 

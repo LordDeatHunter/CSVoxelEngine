@@ -1,0 +1,10 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "block/electric_lamp", "count": 1 }
+      ]
+    }
+  ]
+}

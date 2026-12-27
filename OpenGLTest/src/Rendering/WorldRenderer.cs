@@ -250,6 +250,7 @@ internal sealed class WorldRenderer
         // times itself as the shadowNear and shadowFar rows. Skipped where the camera sees nothing sky-lit (deep in a
         // cave or the hell): the sun's shadows would fall on nothing in view
         renderManager.Rails.Scene = _world.Railway;
+        renderManager.Wires.Scene = _world.Electricity.Graph;
         renderManager.Statues.Scene = (_world.Statues, _world.StatueCrumbles);
         renderManager.EntOaks.Update(_world.ForestEnts, _chunkManager);
         if (_chunkManager.CaveCull.SeesSky)
@@ -337,6 +338,7 @@ internal sealed class WorldRenderer
         renderManager.Stations.GardenPanels.Render(Camera, _world.Gardens, _world.Puzzles, _chunkManager);
         renderManager.Chests.RenderChests(Camera, _chunkManager.ChestChunks, _world.ChestLids, _world.ChestFilter);
         renderManager.Rails.Render(Camera, _world.Railway, LeftClick.Rails.Mark, Now);
+        renderManager.Wires.Render(Camera, _world.Electricity.Graph, _world.Electricity.Clicks.Ghost, Now);
         renderManager.Statues.Render(Camera);
         renderManager.Doors.RenderDoors(Camera, _world.DoorSwings.Active);
         renderManager.Bells.Render(Camera, _world.BellSwings.Active);

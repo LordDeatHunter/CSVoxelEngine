@@ -207,6 +207,9 @@ public sealed class StationSaveData
     /// <summary>The track, its switches and its carts (<see cref="Railway.Saves.RailSaves"/>).</summary>
     public Railway.Saves.RailSaveData? Railway { get; set; }
 
+    /// <summary>The wires and the batteries' charges (<see cref="Electricity.Saves.ElectricSaves"/>).</summary>
+    public Electricity.Saves.ElectricSaveData? Electricity { get; set; }
+
     /// <summary>One desert pyramid's memory, keyed by its placement cell (see
     /// <see cref="Simulation.Pyramids.PyramidManager"/>).</summary>
     public sealed class PyramidData

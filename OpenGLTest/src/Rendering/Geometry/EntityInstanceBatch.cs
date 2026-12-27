@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using Silk.NET.OpenGL;
 using VoxelEngine.Graphics;
 
 namespace VoxelEngine.Rendering.Geometry;
@@ -49,6 +50,25 @@ internal sealed class EntityInstanceBatch
         var (key, records) = _groups[index];
         CollectionsMarshal.AsSpan(records).CopyTo(ring.Reserve(records.Count, out var baseInstance));
         key.Mesh.RenderInstanced((uint)records.Count, baseInstance);
+    }
+
+    /// <summary>Draws every group into the entity pass on its own skin, none of it self-lit, and empties the batch: models
+    /// that are no mob (the track and its carts, the electric wires).</summary>
+    internal void DrawOnSkins(RenderManager owner)
+    {
+        if (GroupCount == 0) return;
+        owner.WorldShader.Use();
+        owner.BindEntityTextures(mirror: false);
+        owner.SetInstanced(true);
+        owner.SetDrawEmissive(false);
+        for (var i = 0; i < GroupCount; i++)
+        {
+            owner.Units.BindUnit(0, TextureTarget.Texture2DArray, StateOf(i).Texture);
+            DrawGroup(i, owner.EntityInstances);
+        }
+        owner.SetInstanced(false);
+        Clear();
+        owner.BindEntityTextures(mirror: false);
     }
 
     /// <summary>Empties every group for the next pass.</summary>

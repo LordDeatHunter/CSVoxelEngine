@@ -1,0 +1,27 @@
+{
+  // The head of a utility pole: a crossarm with three insulators the wires share. Placed and taken down with the rest (utility_pole.json).
+  "name": "Utility Pole",
+  "model": "block/utility_pole_top",
+  "facing": "horizontal",
+  "hasItem": false,
+  "pickAs": "block/utility_pole",
+  "loot": "none",
+  "needsSupport": true,
+  "supportBlock": "block/utility_pole_upper",
+  "breaksHolder": true,
+  "flowResistant": true,
+  "electric": { "kind": "connector", "wires": 6, "attach": [[2, 15, 8], [8, 15, 8], [14, 15, 8]] },
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hardness": 2,
+  "sfx": "hit_wood",
+  "hitbox": [
+    { "min": [0.375, 0, 0.375], "max": [0.625, 0.625, 0.625] },
+    { "min": [0, 0.375, 0.28125], "max": [1, 0.5625, 0.71875] },
+    { "min": [0.177014, 0.133264, 0.328125], "max": [0.822986, 0.354236, 0.375] },
+    { "min": [0, 0.5625, 0.375], "max": [0.25, 0.96875, 0.625] },
+    { "min": [0.375, 0.625, 0.375], "max": [0.625, 0.96875, 0.625] },
+    { "min": [0.75, 0.5625, 0.375], "max": [1, 0.96875, 0.625] }
+  ]
+}

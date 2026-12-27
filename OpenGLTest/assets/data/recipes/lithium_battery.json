@@ -1,0 +1,15 @@
+{
+  // The machine ladder (docs/agents/recipes-and-metalworks.md, "The machine ladder"): each step costs clearly more metal
+  // than the one before it.
+  // Optional: nothing takes one.
+  "result": "block/lithium_battery",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/battery", "count": 1 },
+    { "item": "item/lithium_salt", "count": 64 },
+    { "item": "item/nickel_plate", "count": 384 },
+    { "item": "item/copper_wire", "count": 128 },
+    { "item": "item/steel_plate", "count": 160 }
+  ]
+}

@@ -59,6 +59,18 @@ public sealed class PowerNetwork
     /// <summary>The summed draw of its machines (and the querns the ends of its blocks drive), each scaled by its ratio.</summary>
     public float Draw { get; set; }
 
+    /// <summary>What its running sources put in together: each one's capacity times the speed it runs at itself, whatever
+    /// the gearboxes make of that (authoritative side).</summary>
+    public float Strength { get; set; }
+
+    /// <summary>The share of <see cref="Strength"/> its load takes, 0..1: what an electric motor on it has to give.</summary>
+    public float LoadShare => Strength > 0f ? MathUtils.Clamp01(Speed * Draw / Strength) : 0f;
+
+    /// <summary>The share of its load its sources really turn, 0..1: below 1 only where gearboxes make its load turn faster
+    /// than the sources behind it could pay for. A dynamo gives by it, so no set of gears makes more power than went
+    /// in.</summary>
+    public float DriveShare => Speed * Draw > 0f ? MathUtils.Clamp01(Strength / (Speed * Draw)) : 0f;
+
     /// <summary>Whether its draw is more than its running sources carry: a stalled network stands still.</summary>
     public bool Stalled { get; set; }
 

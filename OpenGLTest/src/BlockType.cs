@@ -635,6 +635,16 @@ public sealed record BlockType
     /// power block spins about its axis as a whole, drawn by the power pass (<c>PowerManager</c>).</summary>
     public PowerProfile? Power { get; init; }
 
+    /// <summary>What the block does in an electric network, or null (docs/agents/electricity.md).</summary>
+    public ElectricProfile? Electric { get; init; }
+
+    /// <summary>The blocks of an electric lamp from dark to bright, on each of them; empty for any other block.</summary>
+    public ushort[] LampLevels { get; internal set; } = [];
+
+    /// <summary>Whether the block is held as separate instances, each with contents of its own (a lantern's fuel, a
+    /// battery's charge), rather than as a counted stack.</summary>
+    public bool KeepsContents => Lantern || Electric is { Kind: ElectricKind.Battery };
+
     /// <summary>The bloomery profile of this multiblock anchor (its <c>bloomery</c> object), or null when it is not a
     /// bloomery. Only ever set on a <see cref="BlockRenderer.Multiblock"/> block.</summary>
     public BloomeryProfile? Bloomery { get; init; }
@@ -801,6 +811,10 @@ public sealed record BlockType
     /// <summary>The exclusive below-holder block, or 0 for the ordinary solid-holder rule.</summary>
     public ushort SupportBlockId { get; internal set; }
 
+    /// <summary>The blocks a placement stacks on this one, bottom to top (a utility pole's upper parts); empty for
+    /// most.</summary>
+    public ushort[] RaisesIds { get; internal set; } = [];
+
     /// <summary>Whether mining the block also breaks its <see cref="SupportBlockId"/> holder right below it, which
     /// rolls the holder's own loot (the tall fern's top takes its base down with it).</summary>
     public bool BreaksHolder { get; init; }
@@ -877,6 +891,10 @@ public sealed record BlockType
     /// the mesher draws <see cref="RotatedModels"/> and the shape resolvers read
     /// <see cref="RotatedHitboxes"/> by it.</summary>
     public bool HasHorizontalFacing { get; init; }
+
+    /// <summary>Whether the block is mounted on any face of its holder (<c>facing: "any"</c>): its state byte names the
+    /// face (<see cref="FaceMount"/>), which picks its <see cref="RotatedModels"/> and <see cref="RotatedHitboxes"/>.</summary>
+    public bool FacesAny { get; init; }
 
     /// <summary>Whether right-click opens and closes this block (a trapdoor, a door half): its
     /// state byte carries <see cref="DoorState.OpenBit"/> beside the facing, and

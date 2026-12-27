@@ -197,6 +197,12 @@ public abstract class Item
     /// <summary>JSON <c>rail</c>: what the item does with the railway (lays track, sets a cart down), or nothing.</summary>
     public RailRole Rail { get; internal init; }
 
+    /// <summary>JSON <c>wire</c>: how the item is strung between electric connectors, or null.</summary>
+    public WireProfile? Wire { get; internal init; }
+
+    /// <summary>JSON <c>cutsWire</c>: whether a right-click with it takes a strung wire down.</summary>
+    public bool CutsWire { get; internal init; }
+
     /// <summary>Whether the item declares a <c>tool</c> block and therefore mines as a tool
     /// rather than at the bare-hand baseline. Membership in tool tags comes from the tag
     /// files, not from this flag.</summary>
@@ -545,6 +551,8 @@ public abstract class Item
         OnlyItsFluid = spec.OnlyItsFluid;
         Petrified = spec.Petrified;
         Rail = spec.Rail;
+        Wire = spec.Wire;
+        CutsWire = spec.CutsWire;
         ThrowChargeNeeded = spec.ThrowChargeNeeded;
         ThrowSpeedScale = spec.ThrowSpeedScale;
         Emissive = spec.Emissive;

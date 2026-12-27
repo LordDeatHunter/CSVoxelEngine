@@ -124,6 +124,16 @@ public static class WorldIntentCodec
                 WriteCell(writer, intent);
                 writer.Write((byte)intent.Slot);
                 break;
+            case NetIntentKind.WireHang:
+                WriteCell(writer, intent);
+                writer.Write((byte)intent.NormalX);
+                writer.Write((byte)intent.NormalY);
+                writer.Write((byte)intent.NormalZ);
+                writer.WriteId(intent.Recipe);
+                break;
+            case NetIntentKind.WireCut:
+                writer.Write(intent.Slot);
+                break;
             case NetIntentKind.Dodge:
                 writer.Write((byte)intent.Dodge);
                 break;
@@ -164,7 +174,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.TakeStationTool)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.WireCut)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -254,6 +264,16 @@ public static class WorldIntentCodec
             }
             case NetIntentKind.RailSteer:
                 return new WorldIntent(kind, eye, direction, Material: (byte)(reader.ReadByte() & 15));
+            case NetIntentKind.WireHang:
+            {
+                var (x, y, z) = ReadCell(reader);
+                // Any distance reads: the server's own rules say how long a wire may be
+                var (dx, dy, dz) = ((sbyte)reader.ReadByte(), (sbyte)reader.ReadByte(), (sbyte)reader.ReadByte());
+                return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true, NormalX: dx, NormalY: dy, NormalZ: dz,
+                    Recipe: reader.ReadId());
+            }
+            case NetIntentKind.WireCut:
+                return new WorldIntent(kind, eye, direction, Slot: reader.ReadInt());
             case NetIntentKind.RailTurn:
                 return new WorldIntent(kind, eye, direction, Slot: reader.ReadByte() & 15);
             case NetIntentKind.ScanStart:

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using VoxelEngine.Content.Spells;
+using VoxelEngine.Electricity;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
 using VoxelEngine.Magic.Arcana;
@@ -36,6 +37,7 @@ public static class InventorySaveCodec
         typeof(DurabilityComponent), typeof(CrucibleComponent), typeof(DisplayNameComponent),
         typeof(CooldownComponent), typeof(StaffComponent), typeof(ModifiersComponent), typeof(LanternComponent),
         typeof(RodBait), typeof(StaffCirclesComponent), typeof(OrbFillComponent), typeof(WaystoneScrollComponent),
+        typeof(ChargeComponent),
     ];
 
     /// <inheritdoc cref="Inventory.Export"/>
@@ -128,6 +130,7 @@ public static class InventorySaveCodec
         if (stack.Has<ModifiersComponent>())
             tool.Rolled = ExportRolled(stack.Get<ModifiersComponent>());
         if (LanternState.Of(stack) is { } lantern) tool.Lantern = LanternCodec.Export(lantern);
+        if (stack.Has<ChargeComponent>()) tool.Charge = stack.Get<ChargeComponent>().Kilojoules;
         if (RodBait.Of(stack) is { IsBaited: true } bait && SaveNames.NameOf(bait.BaitId) is { } baitName)
             tool.Bait = new PlayerSaveData.StackData { Name = baitName, Count = bait.Count };
         tool.CustomName = stack.Get<DisplayNameComponent>().CustomName;
@@ -158,6 +161,8 @@ public static class InventorySaveCodec
 
         var stack = new ItemStack(instanceId, item);
         if (lantern != null) stack.Set(new LanternComponent(lantern));
+        if (BatteryCharges.ProfileOf(id) is { } battery && tool.Charge is { } charge)
+            stack.Set(BatteryCharges.Fit(charge, battery));
         if (item.MaxDurability > 0 && tool.UsesLeft is { } usesLeft)
             stack.Set(new DurabilityComponent(Math.Clamp(usesLeft, 0, item.MaxDurability),
                 item.MaxDurability));

@@ -18,13 +18,14 @@ namespace VoxelEngine.Simulation.Power;
 /// needs a hook of its own. The authoritative side (singleplayer, the server) runs the sources: a hand crank a player
 /// turned (<see cref="Crank"/>) spins its network up to its output and runs down over
 /// <see cref="PowerConfig.CrankSpinSeconds"/>, a water wheel turns at its output while water stands in or runs through its
-/// rim (<see cref="WaterRunsThrough"/>), a windmill at its output scaled by the wind (<see cref="WindStrength"/>), and a network turns at its strongest source, unless its machines draw more than its running sources' capacity
+/// rim (<see cref="WaterRunsThrough"/>), an electric motor at its output by the share of its draw it gets, a windmill at its output scaled by the wind (<see cref="WindStrength"/>), and a network turns at its strongest source, unless its machines draw more than its running sources' capacity
 /// (stalled) or its gearboxes disagree (jammed): then it stands still. A client builds the same networks from its
 /// mirrored cells and takes only each network's speed, capacity and stall from the server (<see cref="WriteNet"/>/
 /// <see cref="ReadNet"/>, by the network's key at the end of the station snapshot). Both sides turn each network's angle
 /// by its speed for the power pass. Main thread only.
 /// </summary>
-public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null)
+public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null,
+    Func<(int X, int Y, int Z), float>? motor = null)
 {
     private static BlockIdMask? _powerIds;
     private readonly Dictionary<(int X, int Y, int Z), PowerCell> _cells = new();
@@ -225,6 +226,7 @@ public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null
     {
         var speed = 0f;
         var capacity = 0f;
+        var strength = 0f;
         foreach (var cell in network.Cells)
         {
             if (!cell.Profile.IsSource) continue;
@@ -234,13 +236,16 @@ public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null
                                    * MathUtils.Clamp01(_crankLeft.GetValueOrDefault(cell.Cell) / PowerConfig.CrankSpinSeconds),
                 PowerKind.Windmill => cell.Profile.Output * WindStrength(chunks, cell),
                 PowerKind.SteamEngine => steam?.Invoke(cell.Cell) == true ? cell.Profile.Output : 0f,
+                PowerKind.Motor => cell.Profile.Output * (motor?.Invoke(cell.Cell) ?? 0f),
                 _ => WaterRunsThrough(chunks, cell) ? cell.Profile.Output : 0f,
             };
             if (output <= 0f) continue;
             capacity += cell.Profile.Capacity;
+            strength += cell.Profile.Capacity * output;
             speed = MathF.Max(speed, output / network.RatioOf(cell.Cell));
         }
         network.Capacity = capacity;
+        network.Strength = strength;
         network.Stalled = capacity > 0f && network.Draw > capacity;
         network.Speed = network.Stalled || network.Jammed ? 0f : MathF.Min(speed, PowerProfile.MaxOutput);
     }

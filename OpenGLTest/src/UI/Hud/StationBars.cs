@@ -53,7 +53,7 @@ public static class StationBars
         if (kiln == null) return null;
         var cap = Math.Max(1, kiln.Profile.FuelCap);
         var burning = kiln.FuelSeconds > 0f && kiln.Lit ? Math.Clamp(kiln.BurnLeft / kiln.FuelSeconds, 0f, 1f) : 0f;
-        var bars = new List<StationBar>
+        var bars = kiln.Profile.Electric ? [] : new List<StationBar>
         {
             new(kiln.Lit ? $"Fuel {Clock(KilnManager.BurnSecondsLeft(kiln))}" : $"Fuel {kiln.Fuel}/{cap}",
                 (kiln.Fuel + burning) / cap, StationBarKind.Fuel),
@@ -240,7 +240,7 @@ public static class StationBars
         PowerNetwork? network = null, string? makes = null, IReadOnlyList<(ushort Id, int Count)>? missing = null,
         bool unworkable = false)
     {
-        if (kind is MachineKind.Bellows or MachineKind.Drive) return Turning(speed, network);
+        if (kind is MachineKind.Bellows or MachineKind.Drive or MachineKind.Dynamo) return Turning(speed, network);
         if (kind == MachineKind.Assemble)
             return $"{(makes == null ? "No recipe picked" : $"Makes {makes}")}, {Turning(speed, network).ToLowerInvariant()}";
         if (state is not { Held.Count: > 0 })

@@ -550,6 +550,17 @@ public sealed class VisualScenario
                 Mode = element.TryGetProperty("mode", out var trackMode) ? trackMode.GetString() : null,
                 Block = element.TryGetProperty("embank", out var embank) ? embank.GetString() : null,
             },
+            "wire" => new VisualStep
+            {
+                Op = "wire",
+                Pos = ReadPos(element, index, "wire"),
+                To = ReadVector(element, index, "wire", "to"),
+                Block = element.TryGetProperty("item", out var wireItem) ? wireItem.GetString() : "copper_wire",
+            },
+            "charge" => new VisualStep
+            {
+                Op = "charge", Pos = ReadPos(element, index, "charge"), Scale = ReadOptionalFloat(element, "share") ?? 1f,
+            },
             "cart" => new VisualStep
             {
                 Op = "cart",

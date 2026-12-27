@@ -1,0 +1,33 @@
+{
+  // Dynamo: a wound armature turning between the poles of a horseshoe magnet, open on top under a strap. Written by tools/generate-electric-models.py (change it there).
+  "textures": {"particle": "nickel_sheet", "sheet": "nickel_sheet", "ceramic": "insulator", "magnet": "machine_magnet", "steel": "mill_steel", "brass": "alloy_band", "wound": "wound_wire", "gear": "machine_pinions", "iron": "boiler_plating"},
+  "parts": {"armature": {}},
+  "elements": [
+    {"from": [1, 0, 1.5], "to": [15, 2.5, 14.5], "faces": {"north": {"texture": "#sheet"}, "south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}, "down": {"texture": "#sheet"}}},
+    {"from": [1.5, 2.5, 3.5], "to": [4, 12.5, 12.5], "faces": {"north": {"texture": "#magnet"}, "south": {"texture": "#magnet"}, "west": {"texture": "#magnet"}, "east": {"texture": "#magnet"}, "up": {"texture": "#magnet"}}},
+    {"from": [12, 2.5, 3.5], "to": [14.5, 12.5, 12.5], "faces": {"north": {"texture": "#magnet"}, "south": {"texture": "#magnet"}, "west": {"texture": "#magnet"}, "east": {"texture": "#magnet"}, "up": {"texture": "#magnet"}}},
+    {"from": [4, 2.5, 3.5], "to": [12, 4, 12.5], "faces": {"north": {"texture": "#magnet"}, "south": {"texture": "#magnet"}, "up": {"texture": "#magnet"}}},
+    {"from": [1.5, 12.5, 6.5], "to": [14.5, 14.5, 9.5], "faces": {"north": {"texture": "#sheet"}, "south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}, "down": {"texture": "#sheet"}}},
+    {"from": [1, 12, 6], "to": [2.5, 15, 10], "faces": {"north": {"texture": "#steel"}, "south": {"texture": "#steel"}, "west": {"texture": "#steel"}, "east": {"texture": "#steel"}, "up": {"texture": "#steel"}, "down": {"texture": "#steel"}}},
+    {"from": [13.5, 12, 6], "to": [15, 15, 10], "faces": {"north": {"texture": "#steel"}, "south": {"texture": "#steel"}, "west": {"texture": "#steel"}, "east": {"texture": "#steel"}, "up": {"texture": "#steel"}, "down": {"texture": "#steel"}}},
+    {"from": [1, 4, 4.5], "to": [1.5, 11, 5.5], "faces": {"north": {"texture": "#brass"}, "south": {"texture": "#brass"}, "west": {"texture": "#brass"}, "up": {"texture": "#brass"}, "down": {"texture": "#brass"}}},
+    {"from": [1, 4, 10.5], "to": [1.5, 11, 11.5], "faces": {"north": {"texture": "#brass"}, "south": {"texture": "#brass"}, "west": {"texture": "#brass"}, "up": {"texture": "#brass"}, "down": {"texture": "#brass"}}},
+    {"from": [14.5, 4, 4.5], "to": [15, 11, 5.5], "faces": {"north": {"texture": "#brass"}, "south": {"texture": "#brass"}, "east": {"texture": "#brass"}, "up": {"texture": "#brass"}, "down": {"texture": "#brass"}}},
+    {"from": [14.5, 4, 10.5], "to": [15, 11, 11.5], "faces": {"north": {"texture": "#brass"}, "south": {"texture": "#brass"}, "east": {"texture": "#brass"}, "up": {"texture": "#brass"}, "down": {"texture": "#brass"}}},
+    {"from": [5.5, 2.5, 1.5], "to": [10.5, 5, 3.0], "faces": {"north": {"texture": "#sheet"}, "south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}}},
+    {"from": [4.5, 5, 1.5], "to": [5.5, 11, 3.0], "faces": {"north": {"texture": "#sheet"}, "south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}, "down": {"texture": "#sheet"}}},
+    {"from": [10.5, 5, 1.5], "to": [11.5, 11, 3.0], "faces": {"north": {"texture": "#sheet"}, "south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}, "down": {"texture": "#sheet"}}},
+    {"from": [5.5, 11, 1.5], "to": [10.5, 12, 3.0], "faces": {"north": {"texture": "#sheet"}, "south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}, "down": {"texture": "#sheet"}}},
+    {"from": [5.5, 2.5, 13], "to": [10.5, 5, 14.5], "faces": {"north": {"texture": "#sheet"}, "south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}}},
+    {"from": [4.5, 5, 13], "to": [5.5, 11, 14.5], "faces": {"north": {"texture": "#sheet"}, "south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}, "down": {"texture": "#sheet"}}},
+    {"from": [10.5, 5, 13], "to": [11.5, 11, 14.5], "faces": {"north": {"texture": "#sheet"}, "south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}, "down": {"texture": "#sheet"}}},
+    {"from": [5.5, 11, 13], "to": [10.5, 12, 14.5], "faces": {"north": {"texture": "#sheet"}, "south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}, "down": {"texture": "#sheet"}}},
+    {"from": [6, 14.5, 6], "to": [10, 16, 10], "faces": {"north": {"texture": "#ceramic"}, "south": {"texture": "#ceramic"}, "west": {"texture": "#ceramic"}, "east": {"texture": "#ceramic"}, "up": {"texture": "#ceramic"}}},
+    {"from": [5, 6, 4], "to": [11, 10, 11], "part": "armature", "faces": {"north": {"texture": "#wound"}, "south": {"texture": "#wound"}, "west": {"texture": "#wound"}, "east": {"texture": "#wound"}, "up": {"texture": "#wound"}, "down": {"texture": "#wound"}}},
+    {"from": [6, 5, 4], "to": [10, 11, 11], "part": "armature", "faces": {"north": {"texture": "#wound"}, "south": {"texture": "#wound"}, "west": {"texture": "#wound"}, "east": {"texture": "#wound"}, "up": {"texture": "#wound"}, "down": {"texture": "#wound"}}},
+    {"from": [6, 6, 11], "to": [10, 10, 12.5], "part": "armature", "faces": {"north": {"texture": "#brass"}, "south": {"texture": "#brass"}, "west": {"texture": "#brass"}, "east": {"texture": "#brass"}, "up": {"texture": "#brass"}, "down": {"texture": "#brass"}}},
+    {"from": [7, 7, 1], "to": [9, 9, 15], "part": "armature", "faces": {"west": {"texture": "#steel"}, "east": {"texture": "#steel"}, "up": {"texture": "#steel"}, "down": {"texture": "#steel"}}},
+    {"from": [5, 5, 0], "to": [11, 11, 1], "part": "armature", "faces": {"north": {"texture": "#gear", "uv": [8, 8, 14, 14]}, "west": {"texture": "#iron"}, "east": {"texture": "#iron"}, "up": {"texture": "#iron"}, "down": {"texture": "#iron"}}},
+    {"from": [5, 5, 15], "to": [11, 11, 16], "part": "armature", "faces": {"south": {"texture": "#gear", "uv": [8, 8, 14, 14]}, "west": {"texture": "#iron"}, "east": {"texture": "#iron"}, "up": {"texture": "#iron"}, "down": {"texture": "#iron"}}}
+  ]
+}

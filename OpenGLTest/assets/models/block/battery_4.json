@@ -1,0 +1,20 @@
+{
+  // Lead-acid battery, charge stage 4 of 5: a ribbed rubber case, lead lid and posts, a sight glass on each side. Written by tools/generate-electric-models.py (change it there).
+  "textures": {"particle": "lead_sheet", "lead": "lead_sheet", "rubber": "battery_case", "brass": "alloy_band", "gauge": "battery_gauge"},
+  "elements": [
+    {"from": [1, 0, 1], "to": [15, 10, 15], "faces": {"north": {"texture": "#rubber"}, "south": {"texture": "#rubber"}, "west": {"texture": "#rubber"}, "east": {"texture": "#rubber"}, "down": {"texture": "#rubber"}}},
+    {"from": [0.5, 10, 0.5], "to": [15.5, 12, 15.5], "faces": {"north": {"texture": "#lead"}, "south": {"texture": "#lead"}, "west": {"texture": "#lead"}, "east": {"texture": "#lead"}, "up": {"texture": "#lead"}, "down": {"texture": "#lead"}}},
+    {"from": [3, 12, 3], "to": [6, 13, 6], "faces": {"north": {"texture": "#rubber"}, "south": {"texture": "#rubber"}, "west": {"texture": "#rubber"}, "east": {"texture": "#rubber"}, "up": {"texture": "#rubber"}}},
+    {"from": [3, 12, 10], "to": [6, 13, 13], "faces": {"north": {"texture": "#rubber"}, "south": {"texture": "#rubber"}, "west": {"texture": "#rubber"}, "east": {"texture": "#rubber"}, "up": {"texture": "#rubber"}}},
+    {"from": [10, 12, 3], "to": [13, 13, 6], "faces": {"north": {"texture": "#rubber"}, "south": {"texture": "#rubber"}, "west": {"texture": "#rubber"}, "east": {"texture": "#rubber"}, "up": {"texture": "#rubber"}}},
+    {"from": [10, 12, 10], "to": [13, 13, 13], "faces": {"north": {"texture": "#rubber"}, "south": {"texture": "#rubber"}, "west": {"texture": "#rubber"}, "east": {"texture": "#rubber"}, "up": {"texture": "#rubber"}}},
+    {"from": [6, 12, 6], "to": [10, 14.5, 10], "faces": {"north": {"texture": "#lead"}, "south": {"texture": "#lead"}, "west": {"texture": "#lead"}, "east": {"texture": "#lead"}, "up": {"texture": "#lead"}}},
+    {"from": [6.5, 14.5, 6.5], "to": [9.5, 16, 9.5], "faces": {"north": {"texture": "#brass"}, "south": {"texture": "#brass"}, "west": {"texture": "#brass"}, "east": {"texture": "#brass"}, "up": {"texture": "#brass"}}},
+    {"from": [4, 12, 7.5], "to": [6, 12.75, 8.5], "faces": {"north": {"texture": "#lead"}, "south": {"texture": "#lead"}, "west": {"texture": "#lead"}, "up": {"texture": "#lead"}}},
+    {"from": [10, 12, 7.5], "to": [12, 12.75, 8.5], "faces": {"north": {"texture": "#lead"}, "south": {"texture": "#lead"}, "east": {"texture": "#lead"}, "up": {"texture": "#lead"}}},
+    {"from": [6.5, 0, 0.5], "to": [9.5, 10, 1], "faces": {"north": {"texture": "#gauge", "uv": [12.5, 0.5, 15.5, 10.5]}, "west": {"texture": "#gauge", "uv": [0, 12, 0.5, 16]}, "east": {"texture": "#gauge", "uv": [0, 12, 0.5, 16]}, "up": {"texture": "#gauge", "uv": [0, 14, 3, 14.5]}, "down": {"texture": "#gauge", "uv": [0, 14, 3, 14.5]}}},
+    {"from": [6.5, 0, 15], "to": [9.5, 10, 15.5], "faces": {"south": {"texture": "#gauge", "uv": [12.5, 0.5, 15.5, 10.5]}, "west": {"texture": "#gauge", "uv": [0, 12, 0.5, 16]}, "east": {"texture": "#gauge", "uv": [0, 12, 0.5, 16]}, "up": {"texture": "#gauge", "uv": [0, 14, 3, 14.5]}, "down": {"texture": "#gauge", "uv": [0, 14, 3, 14.5]}}},
+    {"from": [0.5, 0, 6.5], "to": [1, 10, 9.5], "faces": {"north": {"texture": "#gauge", "uv": [0, 12, 0.5, 16]}, "south": {"texture": "#gauge", "uv": [0, 12, 0.5, 16]}, "west": {"texture": "#gauge", "uv": [12.5, 0.5, 15.5, 10.5]}, "up": {"texture": "#gauge", "uv": [0, 12, 0.5, 16]}, "down": {"texture": "#gauge", "uv": [0, 12, 0.5, 16]}}},
+    {"from": [15, 0, 6.5], "to": [15.5, 10, 9.5], "faces": {"north": {"texture": "#gauge", "uv": [0, 12, 0.5, 16]}, "south": {"texture": "#gauge", "uv": [0, 12, 0.5, 16]}, "east": {"texture": "#gauge", "uv": [12.5, 0.5, 15.5, 10.5]}, "up": {"texture": "#gauge", "uv": [0, 12, 0.5, 16]}, "down": {"texture": "#gauge", "uv": [0, 12, 0.5, 16]}}}
+  ]
+}

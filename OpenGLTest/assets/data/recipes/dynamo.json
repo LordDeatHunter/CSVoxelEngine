@@ -1,0 +1,16 @@
+{
+  // The machine ladder (docs/agents/recipes-and-metalworks.md, "The machine ladder"): each step costs clearly more metal
+  // than the one before it.
+  "result": "block/dynamo",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/nickel_plate", "count": 96 },
+    { "item": "item/copper_wire", "count": 512 },
+    { "item": "item/magnetite_pebble", "count": 64 },
+    { "item": "item/steel_gear", "count": 40 },
+    { "item": "item/rubber_bar", "count": 16 },
+    { "item": "block/shaft", "count": 4 },
+    { "item": "item/steel_plate", "count": 304 }
+  ]
+}

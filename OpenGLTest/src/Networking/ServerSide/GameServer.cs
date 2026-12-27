@@ -80,6 +80,7 @@ public sealed class GameServer : IDisposable
     private readonly IntentReplay _intents;
     private readonly ChestSessions _chests;
     private readonly Railway.Net.RailSessions _rails;
+    private readonly Electricity.Net.WireSessions _wires;
     private readonly LanternSessions _lanterns;
     private readonly FishingSessions _fishing;
     private readonly WaystoneSessions _waystones;
@@ -111,6 +112,7 @@ public sealed class GameServer : IDisposable
         _intents = new IntentReplay(_state, _waystones);
         _chests = new ChestSessions(_state);
         _rails = new Railway.Net.RailSessions(_state);
+        _wires = new Electricity.Net.WireSessions(_state);
         _lanterns = new LanternSessions(_state);
         _fishing = new FishingSessions(_state);
         _signs = new SignSessions(_state);
@@ -244,8 +246,12 @@ public sealed class GameServer : IDisposable
             }
         }
 
-        // The track through a column comes with it
-        _streaming.ServeTerrain(_rails.SendColumn);
+        // The track and the wires through a column come with it
+        _streaming.ServeTerrain((client, cx, cz) =>
+        {
+            _rails.SendColumn(client, cx, cz);
+            _wires.SendColumn(client, cx, cz);
+        });
         _streaming.ServeLodRequests();
         _broadcasts.DrainCellJournal();
         _broadcasts.BroadcastFells();
@@ -263,6 +269,7 @@ public sealed class GameServer : IDisposable
         _sessions.SendChangedStudies();
         _chests.Tick();
         _rails.Pump();
+        _wires.Pump();
         _fishing.Tick();
         _waystones.Tick(deltaTime);
         _signs.Tick();

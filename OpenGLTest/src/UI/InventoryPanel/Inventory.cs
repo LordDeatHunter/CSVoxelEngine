@@ -186,7 +186,7 @@ public class Inventory
         if (id == 0) return null;
         if (BlockType.ById[id] is { } block)
             return block is { HasItem: true, Fluid: false }
-                ? block.Lantern ? InventoryCategory.Tools : InventoryCategory.Blocks : null;
+                ? block.KeepsContents ? InventoryCategory.Tools : InventoryCategory.Blocks : null;
         return ItemRegistry.TryGet(id)?.StorageCategory;
     }
 

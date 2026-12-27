@@ -1,0 +1,23 @@
+{
+  // A lead-acid battery (docs/agents/electricity.md). Its charge (kilojoules) lives in BatteryCharges and rides its item; the state byte is its stage, what the sight
+  // glass on each side shows.
+  "name": "Lead-Acid Battery",
+  "description": "Stores what the dynamos make to spare and gives it back when power runs short. It keeps its charge when you pick it up.",
+  "lore": "Lead plates standing in brimstone's acid. A tenth of what goes in is lost, and the glass on its side shows the rest. A charged one is a live source: the bare wires on it bite even with every dynamo still.",
+  "model": "block/battery_0",
+  "stages": ["block/battery_0", "block/battery_1", "block/battery_2", "block/battery_3", "block/battery_4"],
+  "electric": { "kind": "battery", "capacity": 4800, "rate": 16, "keeps": 0.9 },
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hardness": 4,
+  "sfx": "hit_metal",
+  "hitbox": [
+    { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.625, 0.9375] },
+    { "min": [0.03125, 0, 0.40625], "max": [0.96875, 0.625, 0.59375] },
+    { "min": [0.40625, 0, 0.03125], "max": [0.59375, 0.625, 0.96875] },
+    { "min": [0.03125, 0.625, 0.03125], "max": [0.96875, 0.75, 0.96875] },
+    { "min": [0.1875, 0.75, 0.1875], "max": [0.8125, 0.8125, 0.8125] },
+    { "min": [0.375, 0.75, 0.375], "max": [0.625, 1, 0.625] }
+  ]
+}

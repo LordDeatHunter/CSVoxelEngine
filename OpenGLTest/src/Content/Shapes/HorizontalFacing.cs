@@ -175,25 +175,32 @@ public static class HorizontalFacing
     /// </summary>
     public static BakedModel[] WithUpright(BakedModel[] facings)
     {
-        var quads = new BakedQuad[facings[0].Quads.Length];
+        var upright = TurnModel(facings[0], UprightPoint, UprightDirection);
+        return [.. facings, upright, upright, upright, upright];
+    }
+
+    /// <summary>A model turned by a proper rotation about its cell's middle, given as what it does to a point and to a
+    /// direction. Like <see cref="RotateModel(BakedModel, int, float)"/>, every output quad shades flat.</summary>
+    internal static BakedModel TurnModel(BakedModel model, Func<Vector3, Vector3> point, Func<Vector3, Vector3> direction)
+    {
+        var quads = new BakedQuad[model.Quads.Length];
         for (var i = 0; i < quads.Length; i++)
         {
-            var quad = facings[0].Quads[i];
-            var normal = UprightDirection(quad.Normal);
+            var quad = model.Quads[i];
+            var normal = direction(quad.Normal);
             quads[i] = quad with
             {
-                Positions = [.. quad.Positions.Select(UprightPoint)],
+                Positions = [.. quad.Positions.Select(point)],
                 Normal = normal,
                 Face = ModelBaker.DominantFace(normal),
                 CullFace = quad.CullFace < 0
                     ? quad.CullFace
-                    : ModelBaker.DominantFace(UprightDirection(Chunk.CubeFaces[quad.CullFace].normal)),
+                    : ModelBaker.DominantFace(direction(Chunk.CubeFaces[quad.CullFace].normal)),
                 IsFullFace = false,
             };
         }
 
-        var upright = facings[0] with { Quads = quads };
-        return [.. facings, upright, upright, upright, upright];
+        return model with { Quads = quads };
     }
 
     /// <summary>The boxes of <see cref="RotateBoxes"/> followed by four copies of the first set stood upright, matching

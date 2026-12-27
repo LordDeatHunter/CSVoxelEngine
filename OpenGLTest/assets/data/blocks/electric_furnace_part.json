@@ -1,0 +1,15 @@
+{
+  // One of the nine other cells of an electric furnace (electric_furnace.json): solid by its piece of the anchor's boxes and
+  // drawn by the anchor. Taking one down gives every cell its own block back.
+  "name": "Electric Furnace",
+  "model": { "parent": "block/cube_all", "textures": { "all": "nickel_sheet" } },
+  "renderer": "multiblock_part",
+  "hasItem": false,
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "sfx": "hit_metal",
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true }
+}

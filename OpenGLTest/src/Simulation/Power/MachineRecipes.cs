@@ -17,7 +17,7 @@ namespace VoxelEngine.Simulation.Power;
 /// support beams), less the inputs a saw recipe of the same result already covers (a log is sawn into planks once, with
 /// its sawdust); a spring coiler's are its own (<c>recipes/coil</c>); a cutter's are its own (<c>recipes/cutter</c>) followed by
 /// the saw bench recipes of one block that is not wood (stone slabs, stairs and panels); an assembler's are the workbench recipes that need no upgrade, so it never bypasses one (its
-/// workbench carries none). A machine works the recipe its player
+/// workbench carries none), followed by its own (<c>recipes/assemble</c>). A machine works the recipe its player
 /// picked (<see cref="Resolve"/>), or on <see cref="Auto"/> the first one that takes what it holds.
 /// </summary>
 public static class MachineRecipes
@@ -79,10 +79,12 @@ public static class MachineRecipes
                 return ContentRegistry.CrushRecipes.Select(MachineRecipe.From).ToList();
             case MachineKind.Assemble:
                 // Every workbench recipe a plain workbench crafts, and those of an upgrade whose tool the assembler wears
-                // in its chests (the wirecutter); the others need the bench itself, and the saw's are a machine of their own
+                // in its chests (the wirecutter); the others need the bench itself, and the saw's are a machine of their own.
+                // Then what it alone makes
                 return ContentRegistry.Recipes
                     .Where(r => r.NeedsStation && BlockType.ById[r.StationId]?.Name == AssemblerStation
                         && (r.Upgrade == null || r.Upgrade.Assembler))
+                    .Concat(ContentRegistry.AssemblyRecipes)
                     .Select(MachineRecipe.Whole)
                     .ToList();
             case MachineKind.Wash:

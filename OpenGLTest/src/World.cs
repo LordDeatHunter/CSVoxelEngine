@@ -324,6 +324,9 @@ public class World
     /// <summary>The track and its carts (<see cref="Railway.RailwaySystem"/>).</summary>
     internal Railway.RailwaySystem Railway { get; }
 
+    /// <summary>The wires, the networks they make and the batteries (<see cref="Electricity.ElectricitySystem"/>).</summary>
+    internal Electricity.ElectricitySystem Electricity { get; }
+
     /// <summary>The cast seam: every staff cast, local or replayed for a server's player, passes it.</summary>
     internal SpellCaster Caster { get; }
 
@@ -797,7 +800,8 @@ public class World
             Strikes = new MobStrikes(this, _debris, Sounds, serverMode);
             FluidPipes = new FluidPipeManager(_kilns, _casting, _smithing.CokeOvens);
             Power = new PowerManager(cell => SteamSupply.Steams(_chunkManager, _kilns, cell,
-                at => FluidPipes.SuppliesWater(_chunkManager, at)));
+                at => FluidPipes.SuppliesWater(_chunkManager, at)), motor: cell => Electricity?.Networks.ShareAt(cell) ?? 0f);
+            _kilns.ElectricShare = cell => Electricity?.Networks.ShareAt(cell) ?? 0f;
             // A trip hammer's stroke is a hand's hammer hit on the work station under it, its gap the stroke's own length;
             // with nothing picked it works the station's last result again, so a piped station keeps making it
             Machines = new MachineManager(cell => FluidPipes.SuppliesWater(_chunkManager, cell),
@@ -816,7 +820,8 @@ public class World
             if (!serverMode) _fallSpray = new FallSpray(_chunkManager, _fire, Sounds);
             if (!serverMode)
                 WormEffects = new SandwormEffects(this, _debris, _chunkManager, Ambient.Heave);
-            _dropManager.InstanceLoot = (id, cell) => Lanterns.DropRemoved(id, cell, _dropManager);
+            _dropManager.InstanceLoot = (id, cell) => Lanterns.DropRemoved(id, cell, _dropManager)
+                                                        || Electricity!.Batteries.DropRemoved(id, cell, _dropManager);
             _dropManager.UpgradeLoot = (id, cell, state, upgrade) => Interactions?.Upgrades.TakeLoot(id, cell, state, upgrade);
             Crumbles = new BlockCrumbles(_chunkManager, _debris, () => Camera.Position, serverMode);
             _tntManager.Crumbles = Crumbles;
@@ -911,6 +916,7 @@ public class World
             RightClick = new RightClickAction(this, clientMode);
             Rides = new Player.Riding.Rides(this, clientMode, serverMode);
             Railway = new Railway.RailwaySystem(this, _chunkManager, Power, clientMode, serverMode);
+            Electricity = new Electricity.ElectricitySystem(this, _chunkManager, Power, _kilns, clientMode, serverMode);
             RightClick.Taming.Mount = Rides.TryMount;
             Caster = new SpellCaster(this, clientMode);
             StaffTips = new Magic.Tip.StaffTips(this);
@@ -1602,7 +1608,8 @@ public class World
     /// <summary>Writes the server-owned stations. A placed lantern is not one: its cell's block says whether it burns.</summary>
     public void WriteStations(PacketWriter writer) => StationNetCodec.WriteWorld(writer,
         _campfires, _querns, _kilns, _casting, _smithing, _towers, ChestLids, Stumps, StandingCrucibles, IngotPiles,
-        Power, Machines, Pipes.Ports, FluidPipes.Ports, Works, Pyramids, Gardens, CharcoalPiles, Taps, StationTools);
+        Power, Machines, Pipes.Ports, FluidPipes.Ports, Works, Pyramids, Gardens, CharcoalPiles, Taps, StationTools,
+        Electricity.Networks);
 
     /// <summary>The lit log piles smoldering into charcoal.</summary>
     public Simulation.Charcoal.CharcoalPileManager CharcoalPiles { get; } = new();
@@ -1676,6 +1683,7 @@ public class World
         // A client's networks turn at the server's speeds (the station snapshot), from its own mirrored cells
         Power.Update((float)deltaTime, _chunkManager, authoritative: false);
         Machines.UpdateMirror((float)deltaTime, _chunkManager, Power);
+        Electricity.Update((float)deltaTime);
         LocalPlayer.UpdatePlayerModel(deltaTime, _chunkManager);
 
         // Each other rider sits on its mount as this client shows it
@@ -1906,6 +1914,7 @@ public class World
         Crumbles.Update((float)deltaTime);
         _campfires.Update((float)deltaTime, _chunkManager, _dropManager);
         Power.Update((float)deltaTime, _chunkManager, authoritative: true);
+        Electricity.Update((float)deltaTime);
         MachineStructureSweep.Update((float)deltaTime, _chunkManager);
         Wheels.Update((float)deltaTime);
         _querns.Update((float)deltaTime, _chunkManager, _dropManager, Power);

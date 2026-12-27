@@ -158,6 +158,9 @@ public sealed class PlayerSaveData
         /// <summary>A crucible's contents; only written for a crucible.</summary>
         public CrucibleData? Crucible { get; set; }
 
+        /// <summary>The kilojoules a battery holds; only written for one that was ever charged.</summary>
+        public float? Charge { get; set; }
+
         public Simulation.Lanterns.LanternData? Lantern { get; set; }
 
         /// <summary>The bait on a fishing rod's hook (<c>RodBait</c>) by name; only written for a baited rod.</summary>

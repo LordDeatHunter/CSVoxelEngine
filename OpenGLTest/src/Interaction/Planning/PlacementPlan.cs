@@ -18,10 +18,10 @@ public sealed record PlacementPlan(IReadOnlyList<PlannedCell> Cells, bool Fits, 
     /// <summary>The block's own cell.</summary>
     public PlannedCell Main => Cells[0];
 
-    /// <summary>Whether placing a block fills more cells than its own: a door, a workbench, a big wheel. Read from the
+    /// <summary>Whether placing a block fills more cells than its own: a door, a workbench, a big wheel, a utility pole. Read from the
     /// block's data, so a new kind of block with more cells is previewed without being named.</summary>
     public static bool FillsSeveralCells(BlockType? type) =>
-        type is { UpperHalfId: not 0 } or { SideHalfId: not 0 } or { WheelRimId: not 0 };
+        type is { RaisesIds.Length: > 0 } or { UpperHalfId: not 0 } or { SideHalfId: not 0 } or { WheelRimId: not 0 };
 
     /// <summary>The outline round the whole object, local to <see cref="Main"/>'s cell.</summary>
     public OutlineShape Outline()

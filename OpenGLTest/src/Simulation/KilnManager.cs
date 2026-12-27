@@ -120,6 +120,13 @@ public sealed class KilnManager
     private readonly List<Vector3> _litCells = new();
     private readonly List<Vector3> _flueCells = new();
 
+    /// <summary>The share of its draw the electric furnace at an anchor gets, 0..1 (<c>Electricity.ElectricManager</c>);
+    /// null where no networks run.</summary>
+    internal Func<(int X, int Y, int Z), float>? ElectricShare { get; set; }
+
+    /// <summary>Whether the kiln holds something its heat would work on: a charge to melt or a load to bake.</summary>
+    public static bool HasWork(KilnState state) => (HoldsMetal(state) && MeltingPendingMl(state) > 0) || state.Bake.Recipe != null;
+
     /// <summary>Whether any kiln is tracked, for render early-out.</summary>
     public bool HasAny => _kilns.Count > 0;
 
@@ -169,7 +176,7 @@ public sealed class KilnManager
     /// </summary>
     public bool TryAddFuel(Vector3 anchor, Item fuel)
     {
-        if (!_kilns.TryGetValue(KeyOf(anchor), out var state)) return false;
+        if (!_kilns.TryGetValue(KeyOf(anchor), out var state) || state.Profile.Electric) return false;
         if (!StationFuel.Accepts(state.Profile.FuelTag, fuel)) return false;
         if (state.Fuel >= state.Profile.FuelCap) return false;
         if (state.Fuel > 0 && state.FuelItemId != fuel.Id) return false;
@@ -529,14 +536,23 @@ public sealed class KilnManager
                 continue;
             }
 
+            // An electric furnace runs whenever it has work and power, slower on a short supply
+            var heat = deltaTime;
+            if (state.Profile.Electric)
+            {
+                var share = HasWork(state) ? ElectricShare?.Invoke(key) ?? 0f : 0f;
+                state.Lit = share > 0f;
+                heat *= share;
+            }
+
             if (state.Lit && HoldsMetal(state))
-                Melt(state, deltaTime);
+                Melt(state, heat);
             if (state.Lit)
-                state.Bake.Tick(deltaTime);
+                state.Bake.Tick(heat * state.Profile.BakeSpeed);
             if (state.Profile.Carburize is { } carburize)
                 state.Carburizer.Tick(deltaTime, state.Lit, carburize);
 
-            if (!state.Lit) continue;
+            if (!state.Lit || state.Profile.Electric) continue;
             state.BurnLeft -= deltaTime;
             while (state.BurnLeft <= 0f)
             {
@@ -655,7 +671,8 @@ public sealed class KilnManager
         _flueCells.Clear();
         foreach (var (key, state) in _kilns)
         {
-            if (!state.Lit) continue;
+            // An electric furnace's coils glow in its model: no flame, no smoke
+            if (!state.Lit || state.Profile.Electric) continue;
             var anchor = new Vector3(key.X, key.Y, key.Z);
             var layout = state.Profile.Layout;
             _litCells.Add(layout.ToWorld(anchor, state.Facing, layout.FireLocal)

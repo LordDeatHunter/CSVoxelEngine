@@ -30,6 +30,7 @@ public sealed class MachineLadderTests
     [
         ["hand_crank"], ["water_wheel"], ["windmill"], ["ore_washer"], ["trip_hammer"], ["spring_coiler"], ["cutter"],
         ["stamp_mill"], ["sawmill"], ["mechanical_bellows"], ["assembler"], ["boiler", "steam_engine"],
+        ["dynamo"], ["electric_motor"], ["battery"], ["electric_furnace"], ["lithium_battery"],
     ];
 
     // Machinery that is laid by the dozen or belongs to another craft's own ladder (the railway's drive)
@@ -64,7 +65,7 @@ public sealed class MachineLadderTests
     public void EveryMachineAndPowerSourceIsOnTheLadder()
     {
         var known = Ladder.SelectMany(step => step).Concat(OffTheLadder).ToHashSet();
-        foreach (var type in BlockType.Types.Values.Where(t => t.Power != null && (t.HasItem || t.Multiblock != null)))
+        foreach (var type in BlockType.Types.Values.Where(t => (t.Power != null || t.Electric is { TakesWires: false }) && (t.HasItem || t.Multiblock != null)))
             Assert.True(known.Contains(type.Name), $"{type.Name} is a machine with no place on the ladder");
     }
 

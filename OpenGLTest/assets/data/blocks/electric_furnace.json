@@ -1,0 +1,40 @@
+{
+  // An electric furnace (docs/agents/electricity.md): a 2x2x2 hearth of fire bricks with a low cabinet of two nickel coils
+  // along its east side, converted in place like every structure. It is a kiln (KilnManager, every recipe a kiln knows)
+  // whose heat is its electric network's: no fuel, no flame and no smoke, and slower when power is short. The model
+  // (tools/generate-electric-models.py) keeps the hearth of KilnLayout.Electric.
+  "name": "Electric Furnace",
+  "description": "Melts, bakes and heats metal like a kiln, faster and with no fuel. Set a wire connector on it.",
+  "lore": "The coils glow the moment there is something in the hearth and go dark when it is done, so an empty one costs nothing. Starve it of power and it only takes longer. Crouch to set the connector: the lid of the coil cabinet is the place for it.",
+  "model": "block/electric_furnace",
+  "renderer": "multiblock",
+  "multiblock": {
+    "part": "block/electric_furnace_part",
+    "key": { "B": "block/fire_bricks", "N": "block/nickel_coils" },
+    "layers": [["BBN", "BBN"], ["BB ", "BB "]],
+    // Plinth, hearth, the frame of its mouth, the roof's three steps, the coil cabinet, its two terminals and the leads
+    "boxes": [
+      { "min": [0, 0, 0], "max": [2, 0.1875, 2] },
+      { "min": [0.0625, 0.1875, 0.125], "max": [1.9375, 1.25, 1.9375] },
+      { "min": [0.3125, 0.1875, 0.03125], "max": [1.6875, 1.3125, 0.125] },
+      { "min": [0.0625, 1.25, 0.125], "max": [1.9375, 1.5, 1.9375] },
+      { "min": [0.25, 1.5, 0.3125], "max": [1.75, 1.75, 1.75] },
+      { "min": [0.5625, 1.75, 0.5625], "max": [1.4375, 1.875, 1.5] },
+      { "min": [2, 0, 0], "max": [3, 0.9375, 2] },
+      { "min": [2.3125, 0.9375, 0.3125], "max": [2.6875, 1, 0.6875] },
+      { "min": [2.3125, 0.9375, 1.3125], "max": [2.6875, 1, 1.6875] },
+      { "min": [1.9375, 0.9375, 0.40625], "max": [2.3125, 1, 0.59375] },
+      { "min": [1.9375, 0.9375, 1.40625], "max": [2.3125, 1, 1.59375] }
+    ]
+  },
+  "kiln": { "meltSpeed": 3, "bakeSpeed": 3, "canAlloy": false, "bakeCap": 32, "reheatCap": 16 },
+  "electric": { "kind": "furnace", "draw": 16 },
+  "hasItem": false,
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "sfx": "hit_metal",
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true }
+}

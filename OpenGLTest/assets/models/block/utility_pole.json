@@ -1,0 +1,9 @@
+{
+  // Utility pole, the ground piece: a creosoted trunk in a steel shoe. Written by tools/generate-electric-models.py (change it there).
+  "textures": {"particle": "utility_pole", "pole": "utility_pole", "steel": "mill_steel"},
+  "elements": [
+    {"from": [4.5, 0, 4.5], "to": [11.5, 3, 11.5], "faces": {"north": {"texture": "#steel"}, "south": {"texture": "#steel"}, "west": {"texture": "#steel"}, "east": {"texture": "#steel"}, "up": {"texture": "#steel"}, "down": {"texture": "#steel"}}},
+    {"from": [5.5, 3, 5.5], "to": [10.5, 16, 10.5], "faces": {"north": {"texture": "#pole"}, "south": {"texture": "#pole"}, "west": {"texture": "#pole"}, "east": {"texture": "#pole"}}},
+    {"from": [5, 10, 5], "to": [11, 11, 11], "faces": {"north": {"texture": "#steel"}, "south": {"texture": "#steel"}, "west": {"texture": "#steel"}, "east": {"texture": "#steel"}, "up": {"texture": "#steel"}, "down": {"texture": "#steel"}}}
+  ]
+}

@@ -29,6 +29,8 @@ internal sealed class BlockLinkResolver
     private readonly List<(ushort Id, string Target, string Path)> _pick = [];
     private readonly List<(ushort Id, string Stump, string Path)> _stump = [];
     private readonly List<(ushort Id, string Holder, string Path)> _support = [];
+    private readonly List<(ushort Id, string[] Parts, string Path)> _raises = [];
+    private readonly List<(ushort Id, string[] Levels, string Path)> _lamps = [];
     private readonly List<(ushort Id, string Target, string Path)> _till = [];
     private readonly List<(ushort Id, string? Pile, float? Weight, string Path)> _pebbles = [];
     private readonly List<(ushort Id, string? Item, string? Tile, string Path)> _pileSecondary = [];
@@ -70,6 +72,10 @@ internal sealed class BlockLinkResolver
             _stump.Add((id, definition.Wood.Stump, path));
         if (definition.PickAs != null)
             _pick.Add((id, definition.PickAs, path));
+        if (definition.Raises != null)
+            _raises.Add((id, definition.Raises, path));
+        if (definition.Electric?.Levels is { } levels)
+            _lamps.Add((id, levels, path));
         if (definition.TillsTo != null)
             _till.Add((id, definition.TillsTo, path));
         if (definition.Pebbles != null)
@@ -230,7 +236,7 @@ internal sealed class BlockLinkResolver
         {
             var owner = types[pendingId];
             if (!owner.NeedsSupport || owner.SupportAttached || owner.SupportAbove || owner.SupportFullFace
-                || owner.HasHorizontalFacing || owner.Lantern || owner.Fluid || owner.StackMax != 0)
+                || owner.Lantern || owner.Fluid || owner.StackMax != 0)
                 throw new InvalidOperationException(
                     $"Block '{pendingPath}' sets supportBlock but is not a plain floor-supported fragile block.");
             if (!ContentFiles.TryResolve(holder, out var holderId) || holderId == BlockType.Air
@@ -240,6 +246,34 @@ internal sealed class BlockLinkResolver
             if (holderId == pendingId)
                 throw new InvalidOperationException($"Block '{pendingPath}' names itself in supportBlock.");
             owner.SupportBlockId = holderId;
+        }
+
+        // Each part a block raises stands on the one below it, so the pile comes down whole from any cell
+        foreach (var (pendingId, parts, pendingPath) in _raises)
+        {
+            var ids = Array.ConvertAll(parts, part => RequireBlock(part, "raises", pendingPath));
+            var below = pendingId;
+            foreach (var part in ids)
+            {
+                if (types[part].SupportBlockId != below || !types[part].BreaksHolder)
+                    throw new InvalidOperationException(
+                        $"Block '{pendingPath}' raises '{types[part].Name}', which does not name the part below it in supportBlock with breaksHolder.");
+                below = part;
+            }
+            types[pendingId].RaisesIds = ids;
+        }
+
+        // A lamp's levels all know each other, so a lit one finds the way back to the dark one
+        foreach (var (pendingId, names, pendingPath) in _lamps)
+        {
+            ushort[] levels = [pendingId, .. names.Select(name => RequireBlock(name, "electric.levels", pendingPath))];
+            foreach (var level in levels)
+            {
+                if (types[level].Electric is not { Kind: Stations.ElectricKind.Lamp } || types[level].LampLevels.Length > 0)
+                    throw new InvalidOperationException(
+                        $"Block '{pendingPath}' names '{types[level].Name}' in electric.levels, which is no lamp or a level of another one.");
+                types[level].LampLevels = levels;
+            }
         }
 
         // A hoe's result may load before or after the block it tills (dirt before farmland, grass after)
@@ -438,6 +472,12 @@ internal sealed class BlockLinkResolver
                 $"Block '{path}' sets pickAs but is already picked as another block through a wallBlock or upperHalf.");
         return id;
     }
+
+    // The block a field names
+    private static ushort RequireBlock(string name, string field, string path) =>
+        ContentFiles.TryResolve(name, out var id) && id != BlockType.Air && !ItemRegistry.IsItem(id)
+            ? id
+            : throw new InvalidOperationException($"Block '{path}' names '{name}' in {field}, which is not a registered block.");
 
     // Ties a block and its flooded twin together (FloodedBlocks): the fluid both take, whose level shares the twin's
     // state byte with the block's own state

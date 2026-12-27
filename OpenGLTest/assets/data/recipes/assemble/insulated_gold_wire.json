@@ -1,0 +1,8 @@
+{
+  "result": "item/insulated_gold_wire",
+  "count": 4,
+  "ingredients": [
+    { "item": "item/gold_wire", "count": 4 },
+    { "item": "item/rubber_bar", "count": 1 }
+  ]
+}

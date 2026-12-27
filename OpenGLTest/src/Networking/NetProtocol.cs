@@ -168,6 +168,9 @@ public enum NetMessage : byte
     /// <summary>Server to a client: the blocks on fire (<see cref="BlockFireCodec"/>), every one on join and each
     /// change after (a cell caught, burnt through, was doused or went out), which the client's mirror draws.</summary>
     BlockFire = 106,
+    /// <summary>Server to client: electric wires hung and taken down (<c>Electricity.Net.WireNetCodec</c>): those over a
+    /// column the client asked for, and every change since the last pump.</summary>
+    Wires = 123,
     /// <summary>Server to one client: what that player collected or was given since the last pump
     /// (<see cref="PickupNoteCodec"/>), which its HUD shows as the pickup feed's rows, the icons flying to the hotbar and
     /// the first find's toast. Follows the inventory snapshot that holds them.</summary>
@@ -830,8 +833,12 @@ public static class NetFraming
     /// liquid fuel in its tank; an older peer would misread both.
     /// 238: the works end with the tools on the crafting stations
     /// (<see cref="Simulation.WorkStations.StationToolManager"/>), and a click in a station's window takes one off
-    /// (<see cref="NetIntentKind.TakeStationTool"/>); an older peer would misread the first and refuse the second.</summary>
-    public const int ProtocolVersion = 238;
+    /// (<see cref="NetIntentKind.TakeStationTool"/>); an older peer would misread the first and refuse the second.
+    /// 243: electricity. The <see cref="NetMessage.Wires"/> message, the <see cref="NetIntentKind.WireHang"/> and
+    /// <see cref="NetIntentKind.WireCut"/> intents, the networks' readings and the batteries' charges at the end of the
+    /// works (<see cref="Electricity.ElectricManager"/>), a battery item's charge and the dynamo among the machines; an
+    /// older peer would misread the works and draw no wires.</summary>
+    public const int ProtocolVersion = 243;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

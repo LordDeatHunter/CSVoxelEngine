@@ -122,6 +122,13 @@ internal sealed class BlockPlacer
             if (!_clientMode) _world.Lanterns.Place(inventory, _placePopPosition);
             return;
         }
+        if (Electricity.BatteryCharges.ProfileOf(inventory.SelectedBlockId) != null)
+        {
+            var battery = inventory.GetToolStack(inventory.SelectedToolInstance);
+            if (!_clientMode) _world.Electricity.Batteries.Place(_placePopPosition.BlockCell(), battery);
+            if (!player.IsCreative && battery != null) inventory.RemoveTool(battery.InstanceId);
+            return;
+        }
         if (!player.IsCreative) inventory.ConsumeSelected();
     }
 

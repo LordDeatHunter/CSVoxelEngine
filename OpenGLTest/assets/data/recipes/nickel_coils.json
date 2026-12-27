@@ -1,0 +1,16 @@
+{
+  // The machine ladder (docs/agents/recipes-and-metalworks.md, "The machine ladder"): each step costs clearly more metal
+  // than the one before it.
+  // Two of these, with eight fire brick blocks, build one electric furnace.
+  "result": "block/nickel_coils",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/nickel_wire", "count": 192 },
+    { "item": "item/nickel_spring", "count": 64 },
+    { "item": "item/nickel_plate", "count": 64 },
+    { "item": "item/copper_wire", "count": 320 },
+    { "item": "item/fire_brick", "count": 32 },
+    { "item": "item/steel_plate", "count": 288 }
+  ]
+}

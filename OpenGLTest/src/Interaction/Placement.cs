@@ -58,6 +58,12 @@ public static class Placement
         out ushort placedId, out byte placedState)
     {
         placedId = blockId;
+        // Mounted on whichever face was hit; one that takes over the hit cell stands on the floor
+        if (BlockType.ById[blockId] is { FacesAny: true })
+        {
+            placedState = fillsHitCell ? (byte)FaceMount.Up : FaceMount.StateFor(normal);
+            return true;
+        }
         placedState = BlockType.ById[blockId]?.HangsOrStands == true ? (byte)(normal.Y > .5f ? 1 : 0) : state;
         var hangsOnWall = BlockType.ById[blockId]?.SupportAttached == true;
         if (hangsOnWall && fillsHitCell) return false;

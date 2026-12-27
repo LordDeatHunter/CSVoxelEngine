@@ -694,6 +694,9 @@ internal sealed class ClientSession
             case NetMessage.RailTrack:
                 w.Railway.ApplyTrack(reader);
                 break;
+            case NetMessage.Wires:
+                w.Electricity.ApplyWires(reader);
+                break;
             case NetMessage.RailCarts:
                 w.Railway.ApplyCarts(reader);
                 break;

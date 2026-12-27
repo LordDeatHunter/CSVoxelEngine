@@ -84,7 +84,7 @@ internal static class BlockLoader
         // Swept needs the multiblock links: a part is swept when its anchor is a power block
         foreach (var type in types.Values)
             BlockType.SweptById[type.Id] = type.Power != null || type.Pipe != PipeKind.None || type.Lantern || type.Aging != null
-                                           || type.WheelHubId != 0
+                                           || type.WheelHubId != 0 || type.Electric != null
                                            || (type.MultiblockAnchorId != 0 && BlockType.ById[type.MultiblockAnchorId]?.Power != null);
 
         // The vectorized set of covering ids, built once every block's tables are written: every
@@ -146,6 +146,8 @@ internal static class BlockLoader
         var facesViewer = BlockSchemaParser.ParseFacesViewer(definition, facingFromLook, path);
         var stageCount = StageFieldRules.ParseStageCount(definition, renderer, horizontalFacing, stack.StackMax, fluid, path);
         var axisFromFace = BlockSchemaParser.ParseAxisFromFace(definition, renderer, horizontalFacing, stageCount, path);
+        var facesAny = definition.Facing == "any";
+        var electric = ElectricParser.Parse(definition, horizontalFacing, facesAny, path);
         var openHitboxes = BlockSchemaParser.ParseOpen(definition, horizontalFacing, path);
         var solid = !fluid && (definition.Solid ?? true);
         BlockFieldRules.ValidateStackSolidity(stack.StackSolidAt, solid, path);
@@ -236,7 +238,8 @@ internal static class BlockLoader
             Pipe = pipeKind,
             MultiblockCellBoxes = BlockSchemaParser.ParseMultiblockBoxes(definition.Multiblock, multiblockPlan, path),
             MultiblockFitting = BlockSchemaParser.ParseFitting(definition.Multiblock?.Fitting, "multiblock.fitting", path),
-            Kiln = BlockSchemaParser.ParseKiln(definition.Kiln, path, hearthEdge),
+            Kiln = ElectricParser.Furnace(BlockSchemaParser.ParseKiln(definition.Kiln, path, hearthEdge), electric),
+            Electric = electric,
             // A multiblock anchor turns about the axis across its opening, which its facing already names
             Power = BlockSchemaParser.ParsePower(definition.Power, axisFromFace || renderer == BlockRenderer.Multiblock, path),
             Bloomery = BlockSchemaParser.ParseBloomery(definition.Bloomery, hearthEdge, path),
@@ -297,6 +300,7 @@ internal static class BlockLoader
             Aging = StageFieldRules.ParseAging(definition, stageCount, path),
             StageHitboxes = StageFieldRules.ParseStageHitboxes(definition, stageCount, path),
             HasHorizontalFacing = horizontalFacing,
+            FacesAny = facesAny,
             FacingFromLook = facingFromLook,
             FacesViewer = facesViewer,
             AxisFromFace = axisFromFace,
@@ -334,6 +338,7 @@ internal static class BlockLoader
             type.RotatedHitboxes = axisFromFace
                 ? HorizontalFacing.WithUpright(HorizontalFacing.RotateBoxes(type.Hitboxes))
                 : HorizontalFacing.RotateBoxes(type.Hitboxes);
+        if (facesAny) type.RotatedHitboxes = FaceMount.TurnBoxes(type.Hitboxes);
         // ...and an openable block's open boxes follow the closed ones (DoorState.OpenBit)
         if (openHitboxes != null)
         {
