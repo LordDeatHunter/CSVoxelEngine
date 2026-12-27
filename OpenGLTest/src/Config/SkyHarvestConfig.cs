@@ -19,6 +19,6 @@ public static class SkyHarvestConfig
     public const float TeaChance = 0.4f;
     public const float TeaEdgeDensity = 0.05f;
 
-    /// <summary>One underside column in this many hangs a lantern pod, where no vine does.</summary>
-    public const int PodRate = 45;
+    /// <summary>One underside column in this many hangs a lantern pod, where no vine does: a light scatter to find.</summary>
+    public const int PodRate = 90;
 }
