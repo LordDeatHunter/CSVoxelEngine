@@ -110,9 +110,17 @@ public abstract class Item
     /// 0 = not a crucible. See <see cref="CrucibleItem"/>.</summary>
     public int CrucibleCapacityMl { get; internal init; }
 
-    /// <summary>Whether this vessel takes hot material and stands in a kiln or on the ground (<c>crucible.heatproof</c>,
+    /// <summary>Whether this vessel takes hot material (<c>crucible.heatproof</c>,
     /// true by default); meaningful only with a <see cref="CrucibleCapacityMl"/>.</summary>
     public bool CrucibleHeatproof { get; internal set; } = true;
+
+    /// <summary>Whether this vessel hangs from a handle (<c>crucible.handle</c>, a bucket): what is in it never burns its
+    /// carrier, and it never stands in a fire.</summary>
+    public bool CrucibleHandle { get; internal set; }
+
+    /// <summary>The liquid a filled bucket shows over its sprite (<c>fluidLayer</c>), or null. Resolved by
+    /// <c>VesselLinkResolver</c> once the materials exist.</summary>
+    public FluidLayer? FluidLayer { get; internal set; }
 
     /// <summary>The item this vessel turns back into once emptied (<c>crucible.emptyForm</c>), or 0 when it stays
     /// itself. Resolved by <c>VesselLinkResolver</c> once every item exists.</summary>
@@ -122,7 +130,7 @@ public abstract class Item
     /// Resolved by <c>VesselLinkResolver</c> once every block exists.</summary>
     public ushort StandsAsId { get; internal set; }
 
-    /// <summary>The vessel this empty container turns into to take each cold liquid (<c>liquidForms</c>), by molten
+    /// <summary>The vessel this empty container turns into to take each liquid (<c>liquidForms</c>), by molten
     /// material id; empty for every other item. Resolved by <c>VesselLinkResolver</c> once the materials exist.</summary>
     public IReadOnlyDictionary<byte, ushort> LiquidForms { get; internal set; } = EmptyForms;
 

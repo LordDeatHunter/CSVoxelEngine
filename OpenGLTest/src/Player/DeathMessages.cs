@@ -42,6 +42,9 @@ public enum DamageSource : byte
     /// <summary>A <c>/kill</c>; the killer argument of <see cref="DeathMessages.For"/> carries the one of
     /// <see cref="DeathMessages.CommandPhrases"/> it drew.</summary>
     Command,
+
+    /// <summary>Hot metal or a full crucible carried in bare hands (<see cref="HotCarry"/>).</summary>
+    HotCarry,
 }
 
 /// <summary>
@@ -74,6 +77,7 @@ public static class DeathMessages
         DamageSource.Mob => $"{player} was slain",
         DamageSource.Fall => $"{player} fell",
         DamageSource.Lava => $"{player} burned in lava",
+        DamageSource.HotCarry => $"{player} held on to something too hot",
         DamageSource.Cactus => $"{player} was pricked to death",
         DamageSource.Drowning => $"{player} drowned",
         DamageSource.Heat => $"{player} succumbed to the heat",

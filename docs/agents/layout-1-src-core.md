@@ -228,6 +228,8 @@ OpenGLTest/
         FluidEmitter.cs        # a fluid cell's surface and side quads: order-independent corner heights, corner light, per-corner flow codes
         LeafStyle.cs           # the Leaves setting as the mesher reads it: fast and balanced cull leaf-vs-leaf and fill holes, only fast grows no fringe
         LeafFringe.cs          # the bushy canopy outline: the sparse quad in front of a fringe leaf block's outward faces, shared by both mesh paths
+        GrassSkirt.cs          # the long blades hanging off a turf block's open sides: which sides, and the sloped quad both mesh paths emit
+        TopSpread.cs           # blocks lying on the tops of the blocks beside them: which tops take it, and their quarters and overlays for both mesh paths
         FaceCluster.cs         # what grows out of a block's open faces (a gem's crystals, an ore's rocks): which faces grow it, its
                                #   emission for both mesh paths, and the item model's quads
         ClusterFrame.cs        # one side of a cell as the right-handed space its cluster grows in
@@ -235,12 +237,12 @@ OpenGLTest/
         ClusterPiece.cs        # one spike (a tapering shaft with a point) or rock (a squat frustum with a flat top), facet by facet
         ClusterShape.cs        # none, spikes or rocks
         ClusterReach.cs        # which chunks mesh their crystals and ore rocks: those near a focus; the bare ones are remembered and built again when one comes near
-        FringeDistance.cs      # the Leaf Fringe Distance option's levels and rule: a chunk draws its fins while its box is within reach of the eye
+        FringeDistance.cs      # the Leaf Fringe Distance option's levels and rule: a chunk draws its fins while its box is within reach of the eye, its spreading turf within a shorter one
         GreedyKey.cs           # the greedy pass's packed face key (id 0-15, AO 16-23, submerged 24, water surface 25-31): Pack, WithSurface and the decoders
         HotWaterCells.cs       # the mesher's hot-water reader: the padded snapshot plus the heaters (heatsWater blocks) within reach in the chunk below
         MeshScratch.cs         # per-thread scratch buffers of a mesh build: the greedy pass, the neighborhood, the columns, the face corners
         ShadowCasterMesh.cs    # the depth-only shadow caster range: solid cube faces merged ignoring texture/AO/light, solid
-                               #   sub-cell rectangles (tree wood, snow) coalesced, two-sided twins drawn once; the fins laid out as the camera range's tail
+                               #   sub-cell rectangles (tree wood, snow) coalesced, two-sided twins drawn once; the fins, then the spreading turf laid out as the camera range's tail
         BeamEmitter.cs         # a timber beam cell from the padded snapshot: body along its axis + a stub to each beam pointing at it
         PipeEmitter.cs         # a pipe cell from the padded snapshot: core + an arm per connection, capped except into a joined pipe or an opaque cube
         PaneEmitter.cs         # a pane cell from the padded snapshot: post + arms, no face between
@@ -313,6 +315,8 @@ OpenGLTest/
       BigWaterConfig.cs        # big water (Dynamic): big-river mask, width, valley and bed; pond islands; waterfall
                                #   cells, candidates, reach, drop, width, slot and the verdict cache
       FarmingConfig.cs         # farming: farmland's water reach
+      HeatConfig.cs            # hot metal: how long a cold piece takes to heat, its light
+      FloraPushConfig.cs       # plants leaning away from bodies: how many bodies, reach, lean, press, easing
       FishingConfig.cs         # fishing: the line's dangle and sag, the cast, the lure, attraction and the bite, the reel minigame
       StationDisplayConfig.cs  # how stations show what they hold: the quern input's seat floor, the clay shaping's
                                #   lump and piece sizes, squash, hit settle time and bits
@@ -342,6 +346,11 @@ OpenGLTest/
                                #   highland and cordillera gates, wall, wobble, Dolomite and karst tiers, crown, apron, meadow
       WildMassifConfig.cs      # the wild massifs: seed offsets and salt, cell and chance, horn heights, radii, profile
                                #   exponent and spacing, lobing, warp, crags, terraces, fade, bare and snow-shed slopes, tarn
+      CraggyRangeConfig.cs     # the craggy ranges: seed offsets and salt, cell and chance, body, cross section, ribs, ledge
+                               #   paths, hollows, bare slope and green tops
+      TrailRangeConfig.cs      # the great and mid ranges: salts, cells and chances, bodies, summit ceiling, trail walk and grades,
+                               #   carved and extruding stretches, roof, rim, snow line and cloud gap
+      FootShelfConfig.cs       # the foot shelves: cell, chances near a range and elsewhere, size, wall, grassy skirt, boulders
       SeaCliffConfig.cs        # the sea cliffs: region, plateau and foot, lean, notch and roughness, rubble, rock bands,
                                #   site cells, kind shares and each kind's sizes, the grotto glow
       DummyConfig.cs           # the training dummy: body, bout, wobble spring, sign text sizes and range
@@ -446,11 +455,13 @@ OpenGLTest/
       SimulationConfig.cs      # fluid tick, tree felling, reactive growth, leaf decay, ash, saplings, the heatsWater reach limit
       KilnConfig.cs            # the kiln's share of a campfire's cooking time
       SignConfig.cs            # signs: lines, characters, the most kept, how far and how big the writing draws
+      SkyIslandBodyConfig.cs   # a Dynamic world's organic sky islands: size tiers, spacing, body noises, lakes, caches
       SkyIslandConfig.cs       # the sky layer's worldgen (L-12): island zones (Zone*: cells, sizes, tiers, gap),
-                               #   islands (Island*: cells, radii, dome, taper, stalactites, the flora headroom),
+                               #   Legacy islands (Island*: cells, radii, dome, taper, stalactites, the flora headroom),
                                #   the sky biomes and their flora (L-13: SkyBiome*, Meadow*/Frost* rates, vines,
                                #   the tree cells and chances) and the cloud sea (CloudSea*: its band from
                                #   SkyConfig.SkyCloudSea*, cover and detail noises)
+      BellConfig.cs            # a rung bell's swing (length, cycles, lean) and how soon it can be struck again
       DoorConfig.cs            # the side-hinged doors' swing: its length and the per-tick push cap
       IgniteConfig.cs         # the spark-striking items' tuning: a missed strike's short wait as a fraction of the item's useDelay
       ScytheConfig.cs          # the scythe's swing: its length, targets, shove, hit-stop and where an unaimed harvest is centered
@@ -540,6 +551,9 @@ OpenGLTest/
       ContentRegistry.cs       # the static facade: owns the content tables, assigns ids, runs Load / BakeModels /
                                #   Reset in order and serves the public lookups (RequireBlock, recipes, tags, ...)
       ContentFiles.cs          # the one JsonSerializerOptions, JSON file listing and reading, name -> id resolution
+      HotMetals.cs             # the hot form of every metal piece, made at load: cold <-> hot ids, the reheat recipes
+      PaintedTiles.cs          # the colored icon tiles made at load from a biome tint's gray ones (`paints`, `itemColor`)
+      EdgeSheets.cs            # the 3x3 block textures (`edgeSheet`) and the atlas names of their tiles
       EntityLoader.cs          # data/entities -> EntityRegistry (hp, loot table, the parsed .bbmodel, the held item)
       TamingParser.cs          # an entity file's "tame" and "mount" objects -> TameSpec and MountSpec
       MilkParser.cs            # an entity file's "milk" object -> MilkSpec
@@ -570,6 +584,9 @@ OpenGLTest/
                                #   one, how much a hole holds and how fast it refills
         BlockLinkResolver.cs   # the cross-block references (hardening, freezesTo/meltsTo, multiblock, wall block, upper half,
                                #   pickAs, randomTick target/becomes), queued per file and resolved once all load
+        FloodedBlocks.cs       # the blocks a fluid stands in and runs through (JSON `floods`): what a cell holds to a fluid (See), and
+                               #   flooding or drying one (TryFill)
+        FloodedTwinExpander.cs # makes the flooded twin's definition of every block with `floods`
         RandomTickKind.cs      # a block's random tick behavior (randomTick.behavior): none, grassSpread, soak, growDown,
                                #   farmland, ripen, melt, age
         StageFieldRules.cs     # a block JSON's stages (2..MaxStages models), the one a placement starts in, harvest (loot, ripe, reset), stageWork
@@ -595,7 +612,7 @@ OpenGLTest/
         FlammableDefinition.cs # a block's `flammable`: true, false, [catch, burn] or an object (its JSON converter)
         BlockDefinition.cs, ItemDefinition.cs,
           LootTableDefinition.cs, ModelDefinition.cs  # JSON DTOs
-        BlockFamilyDefinition.cs # JSON shape of assets/data/block_families/<family>.json: template, texture, parts, rocks, embedded
+        BlockFamilyDefinition.cs # JSON shape of assets/data/block_families/<family>.json: template, textures, parts, rocks, embedded
         HarvestDefinition.cs   # JSON shape of a block's "harvest" object: loot, ripe, reset
         OneOrManyConverter.cs  # reads a field holding one object or an array of them as an array (a blade's onHit)
         AlloyRecipeDefinition.cs # JSON shape of assets/data/recipes/alloy/<name>.json: result + parts
@@ -691,6 +708,7 @@ OpenGLTest/
         PaneShape.cs           # the pane renderer's shape: which neighbors get an arm,
                                #   post/arm boxes, the cached hitboxes per arm mask
         SnowShape.cs           # state-aware hitbox shape of layered snow
+        WheelShape.cs          # a big water wheel's cells: hub and rim places per axis, which hub a cell names, the disc's boxes
         TreeWoodShape.cs       # the one tree_wood shape rule: which cells connect (parent
                                #   edges, never detached wood), node and tube hitboxes,
                                #   body overlap and the beveled pixel-rim boxes (RimBoxes)
@@ -843,6 +861,7 @@ OpenGLTest/
       Plane.cs                 # one plane (normal + distance): Normalize and the signed distance to a point
       Hsv.cs                   # a color as hue, saturation and brightness, to and from Rgba; a gray keeps the hue it had
       HexColor.cs              # colors as #RRGGBB text, read in the long or short form with or without the #
+      StemCode.cs              # a rooted plant's stem and height packed into Vertex.WaterSurface, for the push of a body
       Rgba.cs                  # straight (non-premultiplied) 8-bit RGBA color, matching the packing Vertex expects
       UvRect.cs                # an axis-aligned region of one slice of an array texture, in 0..1 UV space
       Vector3Directions.cs     # integer companion to CardinalDirections, in the SAME
@@ -856,11 +875,17 @@ OpenGLTest/
         BiomeTintField.cs      # one palette's four lattice corners over a 16-block field, sampled bilinearly
         BiomeTintFields.cs     # a mesh build's grass and foliage fields, both from one climate evaluation per corner
         BiomeTintPalette.cs    # Grass / Foliage: which palette a biomeTint block reads
+        PlantTint.cs           # the palette a modelTint plant wears: that of the turf it stands on
         EyeClimate.cs          # GL-free climate at a world column from an IColumnSource's stored corner climate (no worldgen)
         EyeSurfaceBiomeProbe.cs # the surface biome under one player's eye, memoized per column (authoritative side only)
       Pyramid/                 # the slab of a burial chamber, GL-free, namespace VoxelEngine.Effects.Pyramid (SealSlabPass draws it)
         ChamberSealEffects.cs  # hears of the slab's cells and plays its slide: sand, dust, the jolt
         ChamberSealShow.cs     # one slab while it slides: its cells out of the chunk mesh, how far it hangs over its place
+      Flora/                   # plants lean away from bodies, GL-free
+        FloraBody.cs           # one body that pushes: whose, feet, radius, height
+        FloraBodies.cs         # who counts at each Plants Move Away level: the player, other players, mobs
+        FloraPushField.cs      # the nearest bodies as the shaders' uFloraPush* arrays, each easing in and out
+        FloraPush.cs           # how far a plant's vertex moves, the vertex shaders' twin, and the box it stays in
       Dungeons/DungeonHud.cs   # the local player's dungeon strip and what feeds it: the world's readers or the server
       Garden/                  # what is seen and heard of the Lost Gardens' gates and keys, GL-free (GardenPass draws it)
         GardenEffects.cs       # plays each GardenShow: the moving gates, leaves, glints, warm lights, sounds, floating keys, a
@@ -926,6 +951,7 @@ OpenGLTest/
                                #   and steadily with the lighting clock (window time plus VOXEL_TIME)
       Surfaces/                # per-tile terms of test-fragment.glsl: emissive, forcefield, glass, grass, ice, lava, leaves, ore
         EmissiveTerm.cs        # GL-free twin of the emissive term: texel times mask times strength, fogged into the glow
+        HeatLook.cs            # GL-free twin of the hot metal look: heat by the texel's brightness, shimmer, a share of the metal's hue
         ForcefieldShimmer.cs   # GL-free twin of the tower dome's forcefield film: rim, honeycomb patches and rising band
         GlassSheen.cs          # GL-free twin of the glass sheen: fresnel weight and the sky folded into the blend
         GrassShimmer.cs        # GL-free twin of the grass wind shimmer: gust-carried bands, distance fade, the face gate

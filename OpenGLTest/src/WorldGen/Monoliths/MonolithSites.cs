@@ -124,7 +124,7 @@ internal static class MonolithSites
         if (WaterfallSites.NearLavaRivers(cx, cz)) return false;
         if (FeatureExclusion.IntersectsDisc((int)cx, (int)cz, Reach)) return false;
         if (VolcanoSites.IntersectsConeDisc(cx, cz, Reach)) return false;
-        return !WildMassifs.IsNear(cx, cz, Reach);
+        return !RangeSites.IsNear(cx, cz, Reach);
     }
 
     // The main monolith at the spot and up to two lesser ones beside it; null when the main one does not fit

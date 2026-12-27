@@ -1,0 +1,20 @@
+{
+  // A windcedar door, two cells tall: this is its lower half and its item, windcedar_door_upper.json the upper (see
+  // oak_door.json for how the two work together). Tiles from tools/generate-windcedar-art.py (placeholder,
+  // USER_TODO.md).
+  "name": "Windcedar Door",
+  "model": { "parent": "block/door_closed", "textures": { "texture": "windcedar_door_bottom" } },
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "open": {
+    "hinge": "side",
+    "model": { "parent": "block/door_open", "textures": { "texture": "windcedar_door_bottom" } },
+    "hitbox": { "min": [0, 0, 0], "max": [0.1875, 1, 1] }
+  },
+  "upperHalf": "block/windcedar_door_upper",
+  "hardness": 4,
+  "sfx": "hit_wood",
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0, 0, 0.8125], "max": [1, 1, 1] }
+}

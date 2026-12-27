@@ -2,5 +2,6 @@
   // Molten sterling (PR-1): the lava tile, tinted.
   "name": "Molten Sterling",
   "texture": "lava_still",
-  "color": [235, 232, 226]
+  "color": [235, 232, 226],
+  "ramp": [[112, 94, 106], [164, 146, 152], [200, 186, 182], [230, 220, 206]]
 }

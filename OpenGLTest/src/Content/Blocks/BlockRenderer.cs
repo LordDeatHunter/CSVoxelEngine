@@ -28,6 +28,8 @@ namespace VoxelEngine.Content.Blocks;
 /// every neighbor beam that points at it, so beams join in a T or a + (see <see cref="BeamShape"/>).
 /// <see cref="Pipe"/> is a pipe: a core plus an arm toward every pipe of its kind and every container it reaches into, on
 /// the sides its state byte leaves on (see <see cref="PipeShape"/>); its model only supplies the tile and the icon.
+/// <see cref="WheelRim"/> is one of the eight cells round a big wheel's hub (see <see cref="WheelShape"/>): it draws
+/// nothing, since the hub's model, which turns, covers the whole disc.
 /// </summary>
 public enum BlockRenderer
 {
@@ -44,4 +46,5 @@ public enum BlockRenderer
     Pane,
     Beam,
     Pipe,
+    WheelRim,
 }

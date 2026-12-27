@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Items;
 
@@ -126,7 +127,7 @@ public static class InventorySearch
     {
         foreach (var item in ItemRegistry.All)
         {
-            if (InventoryTabs.TabOf(item.Id) is not { } category) continue;
+            if (HotMetals.IsHot(item.Id) || InventoryTabs.TabOf(item.Id) is not { } category) continue;
             if (!owned.Add(item.Id)) continue;
             if (!Matches(item.Name, query)) continue;
             // A tool or gear kind never stacks: its catalog row reads 0 and its instances are rows of their own

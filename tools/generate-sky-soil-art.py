@@ -4,8 +4,8 @@ Every tile is a palette swap of a regular tile, texel for texel, one new color p
 
   blocks/skysoil.png                      dirt.png in a dull gray taupe, its pebbles in skystone's cool gray
   blocks/skystone.png                     stone.png in a cool blue-green gray
-  blocks/sky_grass_top_textureless.png    grass_top_textureless.png's drawing, gray with a brighter top step
-  blocks/sky_grass_side_textureless.png   grass_side_textureless.png's fringe, the same gray steps
+  blocks/sky_grass_top_textureless.png    grass_top_textureless.png's 3x3 sheet, gray with a brighter top step
+  blocks/sky_grass_side_long_textureless.png  grass_side_long_textureless.png (the hanging skirt), the same gray steps
   blocks/sky_grass_top.png                the gray top at the meadow end's sea green (icons, drops, held block)
   blocks/sky_grass_side.png               skysoil under the fringe at the same green
 
@@ -34,7 +34,7 @@ SKYSTONE = {
     0x565656: 0x4B5D5C, 0x656565: 0x586B6B, 0x797979: 0x687C7C, 0x909090: 0x7A8F8F, 0x9C9C9C: 0x86999A,
 }
 
-# grass_top_textureless.png / grass_side_textureless.png: four grays each; the top step lifted so the frost end glints
+# grass_top_textureless.png / grass_side_long_textureless.png: four grays each; the top step lifted so the frost end glints
 SKY_GRASS_TOP = {0x575757: 0x535353, 0x606060: 0x5E5E5E, 0x6C6C6C: 0x6C6C6C, 0x7A7A7A: 0x848484}
 SKY_GRASS_SIDE = {0x4E4E4E: 0x4C4C4C, 0x606060: 0x5E5E5E, 0x6C6C6C: 0x6C6C6C, 0x7A7A7A: 0x848484}
 
@@ -95,14 +95,18 @@ def main():
     skysoil = swap(load("dirt"), SKYSOIL, "dirt")
     skystone = swap(load("stone"), SKYSTONE, "stone")
     top_gray = swap(load("grass_top_textureless"), SKY_GRASS_TOP, "grass_top_textureless")
-    side_gray = swap(load("grass_side_textureless"), SKY_GRASS_SIDE, "grass_side_textureless")
+    long_gray = swap(load("grass_side_long_textureless"), SKY_GRASS_SIDE, "grass_side_long_textureless")
 
-    top = recolor(top_gray, lambda rgb: tinted(rgb, MEADOW))
+    # The sheet's middle tile is the top, the one below it the fringe the block's sides wear
+    size = top_gray.width // 3
+    top = recolor(top_gray.crop((size, size, 2 * size, 2 * size)), lambda rgb: tinted(rgb, MEADOW))
+    side_gray = top_gray.crop((size, 2 * size, 2 * size, 3 * size))
     side = skysoil.copy()
     side.alpha_composite(recolor(side_gray, lambda rgb: tinted(rgb, MEADOW)))
 
     for name, image in [("skysoil", skysoil), ("skystone", skystone), ("sky_grass_top_textureless", top_gray),
-                        ("sky_grass_side_textureless", side_gray), ("sky_grass_top", top), ("sky_grass_side", side)]:
+                        ("sky_grass_side_long_textureless", long_gray),
+                        ("sky_grass_top", top), ("sky_grass_side", side)]:
         image.save(BLOCKS / f"{name}.png")
         print("wrote", name)
 

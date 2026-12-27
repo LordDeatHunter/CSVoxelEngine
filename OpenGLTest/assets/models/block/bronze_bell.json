@@ -1,0 +1,75 @@
+{
+    // Side uvs are written mirrored across the tile and top and bottom ones flipped, as ModelBaker reads them.
+    // A bell hanging from the middle of its cell's top by a loop: crown, shoulder, waist and a flaring lip, the clapper
+    // showing under it. BellSwing turns the whole model about the loop.
+    "textures": { "particle": "#bell", "bell": "bronze_bell", "top": "bronze_bell_top", "inside": "bronze_bell_inside" },
+    "elements": [
+        {
+            "from": [7, 14, 7],
+            "to": [9, 16, 9],
+            "faces": {
+                "north": { "uv": [7, 13.5, 9, 15.5], "texture": "#bell" },
+                "south": { "uv": [7, 13.5, 9, 15.5], "texture": "#bell" },
+                "west": { "uv": [7, 13.5, 9, 15.5], "texture": "#bell" },
+                "east": { "uv": [7, 13.5, 9, 15.5], "texture": "#bell" },
+                "up": { "uv": [7, 7, 9, 9], "texture": "#top" }
+            }
+        },
+        {
+            "from": [5, 12.5, 5],
+            "to": [11, 14, 11],
+            "faces": {
+                "north": { "uv": [5, 0, 11, 1.5], "texture": "#bell" },
+                "south": { "uv": [5, 0, 11, 1.5], "texture": "#bell" },
+                "west": { "uv": [5, 0, 11, 1.5], "texture": "#bell" },
+                "east": { "uv": [5, 0, 11, 1.5], "texture": "#bell" },
+                "up": { "uv": [5, 5, 11, 11], "texture": "#top" }
+            }
+        },
+        {
+            "from": [3, 10.5, 3],
+            "to": [13, 12.5, 13],
+            "faces": {
+                "north": { "uv": [4, 0, 14, 2], "texture": "#bell" },
+                "south": { "uv": [4, 0, 14, 2], "texture": "#bell" },
+                "west": { "uv": [4, 0, 14, 2], "texture": "#bell" },
+                "east": { "uv": [4, 0, 14, 2], "texture": "#bell" },
+                "up": { "uv": [3, 3, 13, 13], "texture": "#top" }
+            }
+        },
+        {
+            "from": [2, 4, 2],
+            "to": [14, 10.5, 14],
+            "faces": {
+                "north": { "uv": [3, 2, 15, 8.5], "texture": "#bell" },
+                "south": { "uv": [3, 2, 15, 8.5], "texture": "#bell" },
+                "west": { "uv": [3, 2, 15, 8.5], "texture": "#bell" },
+                "east": { "uv": [3, 2, 15, 8.5], "texture": "#bell" },
+                "up": { "uv": [2, 2, 14, 14], "texture": "#top" }
+            }
+        },
+        {
+            "from": [1, 1.5, 1],
+            "to": [15, 4, 15],
+            "faces": {
+                "north": { "uv": [2, 8.5, 16, 11], "texture": "#bell" },
+                "south": { "uv": [2, 8.5, 16, 11], "texture": "#bell" },
+                "west": { "uv": [2, 8.5, 16, 11], "texture": "#bell" },
+                "east": { "uv": [2, 8.5, 16, 11], "texture": "#bell" },
+                "up": { "uv": [1, 1, 15, 15], "texture": "#top" },
+                "down": { "uv": [1, 1, 15, 15], "texture": "#inside" }
+            }
+        },
+        {
+            "from": [7, 0, 7],
+            "to": [9, 1.5, 9],
+            "faces": {
+                "north": { "uv": [8, 13.5, 10, 15], "texture": "#bell" },
+                "south": { "uv": [8, 13.5, 10, 15], "texture": "#bell" },
+                "west": { "uv": [8, 13.5, 10, 15], "texture": "#bell" },
+                "east": { "uv": [8, 13.5, 10, 15], "texture": "#bell" },
+                "down": { "uv": [6, 0.5, 8, 2.5], "texture": "#bell" }
+            }
+        }
+    ]
+}

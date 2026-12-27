@@ -7,7 +7,7 @@ namespace VoxelEngine.Content.Stations;
 /// <summary>
 /// Which <see cref="StationPort"/>s each station block has, by what its block says it is (plans/TODO.md P-20), GL-free:
 /// a kiln its fuel and melt (and its bake chamber and carburizer when its profile has them), a bloomery its ore, fuel and
-/// blooms, a campfire its grill, a quern its crushable, a tanning vat its hides, tannin and leather, a cast mold or basin
+/// blooms, both the metal their fire heats (a kiln that bakes heats it in its bake chamber), a campfire its grill, a quern its crushable, a tanning vat its hides, tannin and leather, a cast mold or basin
 /// its cast, a work station its stack (and its second input, when its recipes take one), an alembic (either half) its
 /// cauldron, an orb table its empty orbs and its filled ones. A quern, a work station and a stump also have a
 /// <see cref="StationPort.Product"/>:
@@ -34,7 +34,7 @@ public static class StationPortCatalog
     /// <summary>Whether things come out of <paramref name="port"/> (else they go in).</summary>
     public static bool IsOutput(StationPort port) =>
         port is StationPort.Baked or StationPort.Steel or StationPort.Bloom or StationPort.Cooked or StationPort.Tanned
-            or StationPort.Cast or StationPort.Product or StationPort.Filled;
+            or StationPort.Cast or StationPort.Product or StationPort.Filled or StationPort.Heated;
 
     /// <summary>The port's name as the wrench shows it.</summary>
     public static string NameOf(StationPort port) => port switch
@@ -42,6 +42,8 @@ public static class StationPortCatalog
         StationPort.Carburize => "Carburizer",
         StationPort.Tanned => "Leather",
         StationPort.Product => "Output",
+        StationPort.Heat => "Heat metal",
+        StationPort.Heated => "Hot metal",
         _ => port.ToString(),
     };
 
@@ -54,9 +56,14 @@ public static class StationPortCatalog
             var ports = new List<StationPort> { StationPort.Fuel, StationPort.Melt };
             if (kiln.BakeCap > 0) ports.AddRange([StationPort.Bake, StationPort.Baked]);
             if (kiln.Carburize != null) ports.AddRange([StationPort.Carburize, StationPort.Steel]);
+            // Listed last, so the saved indices of the ports before them keep their meaning
+            if (kiln is { BakeCap: 0, ReheatCap: > 0 }) ports.AddRange([StationPort.Heat, StationPort.Heated]);
             return [.. ports];
         }
-        if (type.Bloomery != null) return [StationPort.Ore, StationPort.Fuel, StationPort.Bloom];
+        if (type.Bloomery is { } bloomery)
+            return bloomery.ReheatCap > 0
+                ? [StationPort.Ore, StationPort.Fuel, StationPort.Bloom, StationPort.Heat, StationPort.Heated]
+                : [StationPort.Ore, StationPort.Fuel, StationPort.Bloom];
         if (type.Renderer == BlockRenderer.BranchPile) return [StationPort.Food, StationPort.Cooked];
         if (type.Renderer == BlockRenderer.Quern) return [StationPort.Grind, StationPort.Product];
         if (type.Tanning != null) return [StationPort.Hides, StationPort.Tannin, StationPort.Tanned];

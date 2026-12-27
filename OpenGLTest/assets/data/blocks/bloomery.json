@@ -6,7 +6,7 @@
   // bellows set against one of its tuyeres. Mining any cell drops one bloomery_bricks and reverts the rest.
   "name": "Bloomery",
   "description": "Smelts crushed iron into blooms for the anvil, as long as its fire is kept hot.",
-  "lore": "Iron never melts here. It sinters into a bloom, and only while the fire is hot. Jump onto a bellows that stands against a tuyere to drive the heat up. A fire that cools gives back the work already done, but never eats the ore, and a fire can not be too hot.",
+  "lore": "Iron never melts here. It sinters into a bloom, and only while the fire is hot. Jump onto a bellows that stands against a tuyere to drive the heat up. A fire that cools gives back the work already done, but never eats the ore, and a fire can not be too hot. Lay cold metal in the fire and it comes out ready for the anvil.",
   "model": "block/bloomery",
   "renderer": "multiblock",
   "multiblock": {
@@ -33,7 +33,7 @@
   // beside the back lower cell of each side wall, where models/block/bloomery.json stands the nozzles: a
   // bellows there works it.
   "bloomery": {
-    "oreCap": 4, "fuelCap": 4, "ore": "item/crushed_iron", "bloom": "item/bloom",
+    "oreCap": 4, "fuelCap": 4, "reheatCap": 8, "ore": "item/crushed_iron", "bloom": "item/bloom",
     "tuyeres": [[-1, 0, 1], [2, 0, 1]],
     // Coke only (tags/bloomery_fuel.json): coal baked in a kiln
     "fuels": "bloomery_fuel"

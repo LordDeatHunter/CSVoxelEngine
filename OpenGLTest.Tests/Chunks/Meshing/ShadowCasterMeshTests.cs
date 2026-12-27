@@ -73,6 +73,8 @@ public sealed class ShadowCasterMeshTests
         return ranges == 2 ? quads.Concat(Quads(mesh, firstB, firstB + countB)).ToList() : quads.ToList();
     }
 
+    private static bool OnSpread(Vertex[] quad) => TopSpread.IsOverlay(quad[0]);
+
     private static bool OnFringe(Vertex[] quad) => BlockType.IsFringeLayer(quad[0].Layer);
 
     // Every vertex attribute the camera's world program reads, in index order
@@ -111,15 +113,16 @@ public sealed class ShadowCasterMeshTests
         var ranges = ChunkIndexRanges.Of(mesh);
         Assert.True(ranges.FinCount > 0, "the soup built no fins part");
 
-        // Only fins in the tail, none before it, and the tail ends where the casters start
-        Assert.Equal(VisibleEnd(mesh), ranges.FinFirst + ranges.FinCount);
-        Assert.All(Quads(mesh, ranges.FinFirst, ranges.CameraCount), q => Assert.True(OnFringe(q)));
+        // Only fins in the tail, none before it, and behind them the turf overlays, up to where the casters start
+        var finEnd = ranges.FinFirst + ranges.FinCount;
+        Assert.Equal(VisibleEnd(mesh), finEnd + ranges.SpreadCount);
+        Assert.All(Quads(mesh, ranges.FinFirst, finEnd), q => Assert.True(OnFringe(q)));
         Assert.DoesNotContain(Quads(mesh, 0, ranges.FinFirst), OnFringe);
 
         // The second half is the first one's twins, in the same order: the same quads wound the other way
         var half = ranges.FinCount / 2;
         var first = Quads(mesh, ranges.FinFirst, ranges.FinFirst + half).ToList();
-        var second = Quads(mesh, ranges.FinFirst + half, ranges.CameraCount).ToList();
+        var second = Quads(mesh, ranges.FinFirst + half, finEnd).ToList();
         Assert.Equal(first.Select(SidelessKey), second.Select(SidelessKey));
         Assert.All(first.Zip(second), p => Assert.NotEqual(CameraKey(p.First), CameraKey(p.Second)));
     }
@@ -135,24 +138,24 @@ public sealed class ShadowCasterMeshTests
         var ranges = ChunkIndexRanges.Of(mesh);
 
         // The camera without fins: the plain build less its fringe quads
-        var expected = Quads(plain, 0, plain.Indices.Count).Where(q => !OnFringe(q)).Select(CameraKey)
+        var expected = Quads(plain, 0, plain.Indices.Count).Where(q => !OnFringe(q) && !OnSpread(q)).Select(CameraKey)
             .OrderBy(k => k, StringComparer.Ordinal);
-        var actual = Quads(mesh, 0, ranges.CameraIndexCount(fins: false)).Select(CameraKey).OrderBy(k => k, StringComparer.Ordinal);
+        var actual = Quads(mesh, 0, ranges.CameraIndexCount(fins: false, spread: false)).Select(CameraKey).OrderBy(k => k, StringComparer.Ordinal);
         Assert.Equal(expected, actual);
-        Assert.Equal(ranges.CameraIndexCount(fins: false), ranges.MirrorIndexCount(fins: false));
+        Assert.Equal(ranges.CameraIndexCount(fins: false, spread: false), ranges.MirrorIndexCount(fins: false));
 
         // The mirror culls no faces: every camera quad but the fins' second windings, so each fin once
-        var cameraSides = Quads(mesh, 0, ranges.CameraIndexCount(fins: true)).Select(SidelessKey).ToHashSet();
+        var cameraSides = Quads(mesh, 0, ranges.CameraIndexCount(fins: true, spread: false)).Select(SidelessKey).ToHashSet();
         var mirror = Quads(mesh, 0, ranges.MirrorIndexCount(fins: true)).ToList();
         Assert.True(cameraSides.SetEquals(mirror.Select(SidelessKey)));
-        Assert.Equal(mirror.Count(OnFringe) * 2, Quads(mesh, 0, ranges.CameraIndexCount(fins: true)).Count(OnFringe));
+        Assert.Equal(mirror.Count(OnFringe) * 2, Quads(mesh, 0, ranges.CameraIndexCount(fins: true, spread: false)).Count(OnFringe));
 
         // The shadow cascades: no fin past the distance, each fin once within it, and the same other quads either way
         Assert.DoesNotContain(ShadowQuads(mesh, fins: false), OnFringe);
         var shown = ShadowQuads(mesh, fins: true);
         Assert.Equal(mirror.Count(OnFringe), shown.Count(OnFringe));
         Assert.Equal(ShadowQuads(mesh, fins: false).Select(CameraKey).Order(StringComparer.Ordinal),
-            shown.Where(q => !OnFringe(q)).Select(CameraKey).Order(StringComparer.Ordinal));
+            shown.Where(q => !OnFringe(q) && !OnSpread(q)).Select(CameraKey).Order(StringComparer.Ordinal));
     }
 
     [Theory]
@@ -163,7 +166,7 @@ public sealed class ShadowCasterMeshTests
         var (manager, center) = Soup(seed);
         var mesh = center.GenerateMeshData(manager, greedy: true, shadowCasters: true)!;
         var ranges = ChunkIndexRanges.Of(mesh);
-        var end = ranges.CameraIndexCount(fins: true);
+        var end = ranges.CameraIndexCount(fins: true, spread: false);
         var solidEnd = ranges.SolidEnds[FaceBucketEnds.Count - 1];
         Assert.True(solidEnd > 0, "the soup built no solid part");
 
@@ -257,7 +260,8 @@ public sealed class ShadowCasterMeshTests
             center.SetBlockRaw(x, 4, z, blocks[(x + 2 * z) % blocks.Length], 0);
 
         var mesh = center.GenerateMeshData(manager, greedy: true, shadowCasters: true)!;
-        var shadowTops = Quads(mesh, mesh.CasterIndexStart, mesh.Indices.Count).Count(q => (q[0].Normal & 7) == 4);
+        // What the cobblestone lays on the others lies on that one quad and adds no depth
+        var shadowTops = Quads(mesh, mesh.CasterIndexStart, mesh.Indices.Count).Count(q => (q[0].Normal & 7) == 4 && !OnSpread(q));
         var cameraTops = Quads(mesh, 0, VisibleEnd(mesh)).Count(q => (q[0].Normal & 7) == 4);
         Assert.Equal(1, shadowTops);
         Assert.True(cameraTops > shadowTops);

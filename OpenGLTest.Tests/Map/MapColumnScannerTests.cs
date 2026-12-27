@@ -49,6 +49,23 @@ public sealed class MapColumnScannerTests
     }
 
     [Fact]
+    public void TheSurfaceShowsTheLandUnderACloudAndASummitOverIt()
+    {
+        var cloud = ContentRegistry.RequireBlock("cloud_block").Id;
+        const int cloudY = WorldGenerationConfig.CloudSlabBottomY + 1;
+        var cells = new FakeMapCells();
+        for (var cy = -2; cy <= MapLayer.Surface.TopY >> Chunk.SizeShift; cy++) cells.Load(0, cy, 0);
+        cells.Column(3, 0, 0, 10, _stone);
+        cells.Set(3, cloudY, 0, cloud);
+        cells.Column(4, 0, 0, cloudY + 40, _stone);
+
+        var tile = Scan(cells, MapLayer.Surface);
+
+        Assert.Equal(10, tile.Heights[MapTile.IndexOf(3, 0)]);
+        Assert.Equal(cloudY + 40, tile.Heights[MapTile.IndexOf(4, 0)]);
+    }
+
+    [Fact]
     public void SnowCoversTheGroundUnderItButIsNeverTakenForRock()
     {
         var snow = ContentRegistry.RequireBlock("snow").Id;

@@ -195,7 +195,7 @@ public sealed class BloomeryManagerTests
 
         var output = new List<ushort>();
         Assert.True(bloomeries.TryCollect(Anchor, output));
-        Assert.Equal([Bloomery.Bloomery!.BloomId], output);
+        Assert.Equal([HotMetals.HotOf(Bloomery.Bloomery!.BloomId)], output);
         Assert.False(bloomeries.TryCollect(Anchor, output));
         Assert.True(bloomeries.TryAddOre(Anchor, OreId));
     }

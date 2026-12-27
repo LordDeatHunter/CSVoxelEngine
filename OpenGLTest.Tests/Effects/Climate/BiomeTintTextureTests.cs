@@ -38,13 +38,13 @@ public sealed class BiomeTintTextureTests
             .Distinct()
             .ToList();
         Assert.NotEmpty(tiles);
+        var texels = TextureAtlas.Decode(Path.GetDirectoryName(TilePath(""))!);
 
         var opaqueAlpha = LightingConfig.AlphaCutoff * 255f;
         foreach (var tile in tiles)
         {
             var name = TextureAtlas.TileNames[tile];
-            var image = Load(TilePath(name));
-            var data = image.Data;
+            var data = texels[name];
             double sum = 0;
             var opaque = 0;
             for (var i = 0; i < data.Length; i += 4)

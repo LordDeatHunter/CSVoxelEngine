@@ -3,6 +3,6 @@
   "station": "block/workbench",
   "count": 1,
   "ingredients": [
-    { "item": "block/cobblestone", "count": 6 }
+    { "tag": "cobblestone", "count": 6 }
   ]
 }

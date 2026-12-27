@@ -532,7 +532,7 @@ a campfire, a quern, a kiln, a bloomery, a machine, a work station's stack, a sa
 turn and its product (`QuernManager.PlaySound`, `quern_grind` per turn and `quern_done`, set only where the querns are
 simulated, excepting no one), a landing from a height (`LandingSfx.Sound`: a mob's in `World.Update`, excepting no one,
 and a player's in `PlayerSessions.PressOnLanding`, excepting that player, whose `LocalPlayer` plays its own centered;
-its volume is the fall's), a quench, a crucible's pour (excepting the pourer), a pressed bellows, a harvested crop (excepting a
+its volume is the fall's), hot metal cooling in water, a crucible's pour (excepting the pourer), a pressed bellows, a harvested crop (excepting a
 right-clicking harvester), a first-time waystone activation, a waystone trip's departure (excepting the traveler,
 whose client plays its own on landing), another player's hurt and death (`PlayerSessions.TickPlayers` compares each
 player's health with `ServerPlayer.SoundedHealth` and plays `SfxLibrary.PlayerDamageGroup`, excepting that player,
@@ -555,7 +555,7 @@ eye by `ClientMirror.SyncRemotePlayers`). Another player's cloud boots air jump 
 worn gear grants one (`ServerPlayer.AirJumps`) and not flying, and `ClientMirror.SyncRemotePlayers` hands the started action to
 `AmbientEffects.AirJumpPoof` at their feet (the poof sound and cloud ring); `RemotePlayer.PlayAction` ignores it, so the pose
 the jumper holds goes on. Groups travel by name (`SoundEventCodec`), so a new group needs no protocol bump. The hooks that only
-subscribe an event to a sound (chest lids, door swings, the TNT fuse, the slime hops, a tumbleweed breaking on what it rams, the quern, the bellows' return) are wired in one place,
+subscribe an event to a sound (chest lids, door swings, the bell's strokes, the TNT fuse, the slime hops, a tumbleweed breaking on what it rams, the quern, the bellows' return) are wired in one place,
 `Audio/WorldSoundHooks.Wire`.
 
 **World intents.** A client never writes a cell: every world action is a `WorldIntent` the server

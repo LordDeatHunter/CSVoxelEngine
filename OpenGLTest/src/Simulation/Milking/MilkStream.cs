@@ -74,8 +74,8 @@ internal sealed class MilkStream
         }
         _clocks[animal] = (left, side);
 
-        var from = animal.UdderPoint(side * MilkingConfig.SquirtSpread);
-        _jets.Add(MilkJet.At(1f - left / MilkingConfig.SquirtSeconds, from,
-            from with { Y = animal.Position.Y - animal.BodyHalfHeight }, milk.Spec.MaterialId));
+        var teat = animal.UdderPoint(side * MilkingConfig.SquirtSpread);
+        _jets.Add(MilkJet.At(1f - left / MilkingConfig.SquirtSeconds, teat,
+            teat with { Y = animal.Position.Y - animal.BodyHalfHeight }, milk.Spec.MaterialId));
     }
 }

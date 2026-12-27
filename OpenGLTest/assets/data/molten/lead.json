@@ -2,5 +2,6 @@
   // Molten lead (PR-1): the lava tile, tinted.
   "name": "Molten Lead",
   "texture": "lava_still",
-  "color": [120, 128, 150]
+  "color": [120, 128, 150],
+  "ramp": [[54, 58, 86], [84, 92, 122], [122, 132, 160], [170, 182, 204]]
 }

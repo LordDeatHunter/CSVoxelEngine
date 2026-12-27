@@ -73,6 +73,9 @@ internal ref struct VoxelEmitter
     // The cells the hot water rule reads, over this snapshot and the chunk below's heaters
     private readonly HotWaterCells _hotCells;
 
+    // The cells two below the snapshot's bottom row, which the turf under a tall plant can be in
+    private readonly ushort[] _secondBelow;
+
     /// <summary>A pass over the snapshot with fresh outputs; the inputs not passed here are set by the caller.</summary>
     internal VoxelEmitter(ushort[] paddedIds, byte[] paddedStates, byte[] sunLight, byte[] blockLight,
         ColumnTerrain[] columns, int worldX0, int worldY0, int worldZ0, MeshBufferPool pool, WoodDamage chopDamage,
@@ -96,6 +99,7 @@ internal ref struct VoxelEmitter
         CornerBlock = scratch.CornerBlock;
         CornerTint = scratch.CornerTint;
         _hotCells = new HotWaterCells(paddedIds, scratch.HeatersBelow, scratch.AnyHeatersBelow);
+        _secondBelow = scratch.SecondBelow;
         Vertices = vertices;
         Indices = indices;
     }
@@ -295,7 +299,7 @@ internal ref struct VoxelEmitter
         // A door that is mid-swing is drawn turning by the door pass (DoorPasses) until its panel arrives, and a
         // bellows that is pressed down is drawn squashed by the smithing pass until it is a full block again; a garden
         // gate that moves is drawn by the garden pass until it is gone or stands still, as a fight's slab is by its own
-        // and a turning channel tile by the channel pass
+        // and a turning channel tile by the channel pass and a struck bell by the bell pass
         if ((type.SideHinged || type.IsBellows || type.Withers || type.MovesInPlace || type.IsFightSeal)
             && swinging.Contains(worldX0 + x, worldY0 + y, worldZ0 + z))
             return;
@@ -321,10 +325,22 @@ internal ref struct VoxelEmitter
         // Canopy leaves and plants ride the wind in the vertex shader; everything else stays
         // planted. A rooted plant's per-vertex weight rides the alpha byte (ModelVertexAlpha).
         var sway = type.Sway ? 1f : 0f;
+        // A plant standing in the ground also leans away from bodies, by its stem (StemCode). One that hangs does not, nor
+        // does one in a column of its own kind (kelp): each of its cells would lean by itself and tear the column
+        var stemHeight = type is { SwaysFromRoot: true, SupportAbove: false }
+                         && padded[pIdx + FaceNeighborDelta[4]] != blockId && padded[pIdx + FaceNeighborDelta[5]] != blockId
+            ? type.SwayTopY - type.SwayBaseY
+            : 0f;
         var lightBase = LightIdx(x, y, z);
         var quads = model.Quads;
+        // A sub-cell model block (a cross-shaped plant) can be climate-tinted on every quad, in the color of the turf
+        // under it; a greedy block here is the per-voxel replay and reads type.BiomeTint instead (see below), so the
+        // two never apply at once.
+        var modelTint = type.ModelBiomeTint == null
+            ? null
+            : PlantTint.PaletteOf(type, padded[pIdx - Padded], y > 0 ? padded[pIdx - 2 * Padded] : _secondBelow[x * Size + z]);
         // A hanging lantern's chain climbs through whatever gap the block above leaves under its own cell's top
-        if (type.Lantern && (paddedState[pIdx] & 1) == 0
+        if (type.HangsOrStands && (paddedState[pIdx] & 1) == 0
             && HangingReach.GapAbove(padded[pIdx + FaceNeighborDelta[4]], paddedState[pIdx + FaceNeighborDelta[4]]) is > 0f and var chainGap)
             quads = HangingReach.ExtendChain(quads, chainGap);
 
@@ -376,7 +392,7 @@ internal ref struct VoxelEmitter
                 // A neighbor that would read as black light is exactly one that occludes,
                 // and that face is already gone, so no fallback is needed here.
                 lightCell = lightBase + LightFaceDelta[cullFace];
-                submerged = BlockType.HoldsFluid(neighbor);
+                submerged = stemHeight == 0f && BlockType.HoldsFluid(neighbor);
                 // The water surface the caustics measure depth from: this face's own body
                 // of water, resolved exactly as the greedy pass keys it
                 if (submerged)
@@ -402,20 +418,18 @@ internal ref struct VoxelEmitter
             var positions = quad.Positions;
             var uvs = quad.Uvs;
             var normal = quad.Normal;
-            // A sub-cell model block (a cross-shaped plant) can be climate-tinted on every
-            // quad; a greedy block here is the per-voxel replay and reads type.BiomeTint
-            // instead (see below), so the two never apply at once.
-            var modelTint = type.ModelBiomeTint;
 
             if (!quad.Shade)
             {
                 // Minecraft's per-element "shade": false — full brightness, no face
-                // brightness and no ambient occlusion
+                // brightness and no ambient occlusion. A tinted plant takes the light of the turf it stands on too:
+                // lit by its own upright faces, it is much darker than the ground under a high sun
+                var lit = modelTint == null ? normal : Vector3.UnitY;
                 for (var j = 0; j < 4; j++)
                 {
                     var vertex = new Vertex(basePos + positions[j], 255, 255, 255,
                         ChunkMesher.ModelVertexAlpha(type, positions[j].Y), uvs[j], quad.Tile,
-                        sun, block, normal, sway, submerged, waterSurface, flatTint);
+                        sun, block, lit, sway, submerged, StemCode.Word(positions[j], stemHeight, waterSurface), flatTint);
                     dstVertices.Add(modelTint is { } palette ? ChunkMesher.ApplyModelTint(vertex, fields.Field(palette)) : vertex);
                 }
             }
@@ -452,6 +466,10 @@ internal ref struct VoxelEmitter
                     if (LeafFringe.Grows(type, padded[pIdx + FaceNeighborDelta[face]]))
                         LeafFringe.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
                             tShade, tSun, tBlock, tTint, in fields);
+                    var beside = pIdx + FaceNeighborDelta[face];
+                    if (GrassSkirt.Hangs(type, face, padded[beside], paddedState[beside]))
+                        GrassSkirt.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
+                            tShade, tSun, tBlock, tTint, in fields);
                     continue;
                 }
 
@@ -478,7 +496,7 @@ internal ref struct VoxelEmitter
 
                     var vertex = new Vertex(basePos + positions[j], shade, shade, shade,
                         ChunkMesher.ModelVertexAlpha(type, positions[j].Y), uvs[j], quad.Tile,
-                        vSun, vBlock, normal, sway, submerged, waterSurface, vTint);
+                        vSun, vBlock, normal, sway, submerged, StemCode.Word(positions[j], stemHeight, waterSurface), vTint);
                     dstVertices.Add(modelTint is { } palette ? ChunkMesher.ApplyModelTint(vertex, fields.Field(palette)) : vertex);
                     (tShade[j], tSun[j], tBlock[j], tTint[j]) = (shade, vSun, vBlock, vTint);
                 }
@@ -492,24 +510,40 @@ internal ref struct VoxelEmitter
                 {
                     var vertex = new Vertex(basePos + positions[j], shade, shade, shade,
                         ChunkMesher.ModelVertexAlpha(type, positions[j].Y), uvs[j], quad.Tile,
-                        sun, block, normal, sway, submerged, waterSurface, flatTint);
+                        sun, block, normal, sway, submerged, StemCode.Word(positions[j], stemHeight, waterSurface), flatTint);
                     dstVertices.Add(modelTint is { } palette ? ChunkMesher.ApplyModelTint(vertex, fields.Field(palette)) : vertex);
                 }
             }
 
-            dstIndices.Add(dstOffset + 0);
-            dstIndices.Add(dstOffset + 1);
-            dstIndices.Add(dstOffset + 2);
-            dstIndices.Add(dstOffset + 0);
-            dstIndices.Add(dstOffset + 2);
-            dstIndices.Add(dstOffset + 3);
+            if (quad.IsFullFace && TopSpread.Takes(type, face, padded, pIdx))
+            {
+                // Turf lies on this top, which then goes in as quarters (its corners were kept above)
+                dstVertices.RemoveRange(dstVertices.Count - 4, 4);
+                TopSpread.EmitTop(dstVertices, dstIndices, ref dstOffset, dstVertices, dstIndices, ref dstOffset, type, padded, pIdx, x, y, z,
+                    tShade, tSun, tBlock, tTint, in fields);
+            }
+            else
+            {
+                dstIndices.Add(dstOffset + 0);
+                dstIndices.Add(dstOffset + 1);
+                dstIndices.Add(dstOffset + 2);
+                dstIndices.Add(dstOffset + 0);
+                dstIndices.Add(dstOffset + 2);
+                dstIndices.Add(dstOffset + 3);
 
-            dstOffset += 4;
+                dstOffset += 4;
+            }
 
             // An untinted fringe block (a plain cube, so this was a full face with its corners kept
             // above): the fringe follows the face's quad, as the greedy pass orders them
             if (type.HasFringe && quad.IsFullFace && LeafFringe.Grows(type, padded[pIdx + FaceNeighborDelta[face]]))
                 LeafFringe.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
+                    tShade, tSun, tBlock, tTint, in fields);
+
+            // An untinted turf's blades hang off its sides the same way
+            var next = pIdx + FaceNeighborDelta[face];
+            if (quad.IsFullFace && GrassSkirt.Hangs(type, face, padded[next], paddedState[next]))
+                GrassSkirt.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
                     tShade, tSun, tBlock, tTint, in fields);
 
             // A crystal or ore block is a plain cube too, so its corners were kept the same way

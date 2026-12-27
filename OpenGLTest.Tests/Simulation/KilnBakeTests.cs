@@ -105,7 +105,7 @@ public sealed class KilnBakeTests
         var cap = kilns.StateAt(2, 2, 2)!.Profile.BakeCap;
         Assert.True(cap > 0);
 
-        var unbakeable = ItemRegistry.All.First(i => ContentRegistry.BakeRecipeForInput(i.Id) == null).Id;
+        var unbakeable = ItemRegistry.All.First(i => KilnBakeChamber.RecipeFor(i.Id) == null).Id;
         Assert.False(kilns.TryLoadBake(anchor, unbakeable));
         var taken = 0;
         while (taken <= cap && kilns.TryLoadBake(anchor, recipe.InputId))

@@ -1,11 +1,10 @@
 """Generate the art of the livestock's goods, all 32x32, under OpenGLTest/assets/textures:
 
-    items/   raw_beef, cooked_beef, raw_buffalo_meat, cooked_buffalo_meat, milk_bucket, wooden_milk_bucket, cheese
+    items/   raw_beef, cooked_beef, raw_buffalo_meat, cooked_buffalo_meat, cheese
     blocks/  milk_still, fresh_cheese, fresh_cheese_side, aging_cheese, aging_cheese_side, cheese_rind, cheese_rind_side,
              cheese_cut
 
-The two milk buckets are painted into the plain ones (items/bucket.png, wooden_bucket.png), so run it again after a change
-to those. Run python -I tools/generate-livestock-item-sprites.py from the repository root.
+Run python -I tools/generate-livestock-item-sprites.py from the repository root.
 """
 import math
 from pathlib import Path
@@ -40,7 +39,7 @@ BONE = ramp("6b5548 a8947c d6c7a6 f1e8d0")
 MILK = ramp("a9b3c4 cdd5df e6ebee f8f9f6")
 CURD = ramp("b9ab8f d3c8ad e6dec7 f2edda faf7ea")
 CHEESE = ramp("8f5518 c07f24 dda33a eec05a f7d983 fcebb0")
-RIND = ramp("5e3413 7f4a1b a36526 c08236 d59f50")
+RIND = ramp("5a3a22 775029 94692f b08544 c9a263")
 YOUNG = ramp("a08a5a c0a970 d8c48b e8d9a8 f2e8c4")
 
 
@@ -134,21 +133,6 @@ def rib(meat, fat):
                 color = pick(meat, light - (0.9 if streak else 0) + (0.8 if noise(x, y // 2, 4) > 0.9 else 0))
             pixels[x, y] = color
     return outlined(pixels, meat[0], {c: BONE[0] for c in BONE})
-
-
-def milked(bucket):
-    """The plain bucket full of milk: a still, white surface under the rim with a little froth, one drop run over."""
-    pixels = {(x, y): bucket.getpixel((x, y)) for y in range(SIZE) for x in range(SIZE) if bucket.getpixel((x, y))[3]}
-    for y, x0, x1, tones in ((13, 9, 22, "2333333333322 2"), (14, 8, 23, "2333333333333322"), (15, 8, 23, "1233332333322211"),
-                             (16, 9, 22, "11222221122111")):
-        for n, x in enumerate(range(x0, x1 + 1)):
-            pixels[x, y] = MILK[int((tones.replace(" ", "3") + "1" * 16)[n])]
-    # Froth: three bubbles rimmed darker below
-    for x, y in ((11, 14), (15, 15), (19, 14)):
-        pixels[x, y], pixels[x + 1, y + 1] = MILK[3], MILK[0]
-    for y, tone in ((17, 2), (18, 3), (19, 2), (20, 2), (21, 1)):
-        pixels[12, y] = MILK[tone]
-    return pixels
 
 
 def wedge():
@@ -270,9 +254,6 @@ if __name__ == "__main__":
     write("items", "cooked_beef", t_bone(COOKED, CRUST))
     write("items", "raw_buffalo_meat", rib(DARK_RAW, FAT))
     write("items", "cooked_buffalo_meat", rib(DARK_COOKED, CRUST))
-    for name in ("bucket", "wooden_bucket"):
-        plain = Image.open(TEXTURES / "items" / f"{name}.png").convert("RGBA")
-        write("items", name.replace("bucket", "milk_bucket"), milked(plain))
     write("items", "cheese", wedge())
     write("blocks", "milk_still", tile(milk))
     write("blocks", "fresh_cheese", tile(curd_top))

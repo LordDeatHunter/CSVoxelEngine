@@ -3,6 +3,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Funky;
+using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Sky;
 
@@ -151,6 +152,15 @@ public sealed class ColumnData
                || FunkyColumns.IsSolid(Funky.Base[index], Funky.Solid[index], y);
     }
 
+    /// <summary>The columns standing on a craggy range (<see cref="CraggyRanges"/>), whose rock faces wear its own
+    /// bands (<see cref="CliffStrata"/>); null when none does. Only <see cref="TerrainGenerator.Compute(int, int)"/> fills
+    /// it.</summary>
+    internal readonly bool[]? Craggy;
+
+    /// <summary>The floors of the trails that cross this chunk column (<see cref="TrailPaving"/>), or null. Only
+    /// <see cref="TerrainGenerator.Compute(int, int)"/> fills it.</summary>
+    internal TrailRows? Trails { get; init; }
+
     public readonly int MinHeight;
     public readonly int MaxHeight;
 
@@ -164,7 +174,7 @@ public sealed class ColumnData
         float cornerWarmth = 0.5f, float cornerWetness = 0.5f, bool[]? oasis = null, bool[]? lavaPool = null,
         float[]? land = null, FunkyColumns? funky = null, ShoreColumn[]? shore = null,
         SeaCliffColumns? seaCliffs = null, ScorchSurface[]? scorch = null, float cornerSkyFrost = 0f,
-        bool[]? oilPool = null)
+        bool[]? oilPool = null, bool[]? craggy = null)
     {
         Heights = heights;
         DirtDepth = dirtDepth;
@@ -181,6 +191,7 @@ public sealed class ColumnData
         Shore = shore;
         SeaCliffs = seaCliffs;
         Scorch = scorch;
+        Craggy = craggy;
         CornerWarmth = cornerWarmth;
         CornerWetness = cornerWetness;
         CornerSkyFrost = cornerSkyFrost;

@@ -32,9 +32,9 @@ public static class BlockSupport
 
     /// <summary>Offset from a support-fragile block's cell to the cell holding it up: down for a
     /// floor block, back through the wall for an attached one (the opposite of its front), and up
-    /// for a hanging one.</summary>
+    /// for a hanging one; a block that hangs or stands says which in its state's low bit.</summary>
     public static Vector3 SupportOffset(BlockType type, byte state) =>
-        type.Lantern ? ((state & 1) != 0 ? -Vector3.UnitY : Vector3.UnitY)
+        type.HangsOrStands ? ((state & 1) != 0 ? -Vector3.UnitY : Vector3.UnitY)
         : type.SupportAttached ? -Chunk.CubeFaces[state & 3].normal
         : type.SupportAbove ? Vector3.UnitY
         : -Vector3.UnitY;

@@ -194,6 +194,7 @@ public sealed class GameSettingsTests
             GameSettings.GuiScaleIndex = 99;
             GameSettings.ShadowQuality = 99;
             GameSettings.RenderScale = 99;
+            GameSettings.FloraPush = 99;
             GameSettings.Save(path);
 
             GameSettings.ResetToDefaults();
@@ -207,6 +208,7 @@ public sealed class GameSettingsTests
             Assert.Equal(GameSettings.GuiScales[^1], GameSettings.RequestedGuiScale);
             Assert.Equal(ShadowQualities.Ultra, GameSettings.ShadowQuality);
             Assert.Equal(RenderScales.Full, GameSettings.RenderScale);
+            Assert.Equal(FloraPushLevels.AllMobs, GameSettings.FloraPush);
 
             GameSettings.GuiScaleIndex = -5;
             GameSettings.Save(path);

@@ -6,36 +6,39 @@ using VoxelEngine.Chunks.Culling;
 namespace VoxelEngine.Lod;
 
 /// <summary>
-/// Decides which chunk-sized groups of every far-LOD region draw (plans/LOD.md): a group draws only when (a) its
-/// column is farther than <see cref="LodConfig.NearHideChunks"/> from the camera's, (b) the real chunk in its place is
+/// Decides which chunk-sized groups of every far-LOD region draw (plans/LOD.md): a group draws only when (a) it
+/// is farther than <see cref="LodConfig.NearHideChunks"/> from the camera's chunk, up and down too, (b) the real chunk in its place is
 /// not loaded, meshed and faded in, and (c) no faded-in finer region covers its column. So exactly one of the chunks
 /// and the three levels shows per chunk volume, levels never overlap, and nothing but real chunks shows next to the
-/// player. Each rule has its own cause, and only the regions a cause reaches are decided again: the camera's column moved
-/// (the regions near it), a chunk began or stopped showing in full (<see cref="MeshedChunkWindow.ChangedWithin"/>), or a
-/// region or one of its finer children came, went or faded in (<see cref="LodRegion.CoverDue"/>). Main thread only;
+/// player. Each rule has its own cause, and only the regions a cause reaches are decided again: the camera's chunk moved
+/// (the regions near it; those next to it alone when it only rose or sank), a chunk began or stopped showing in full
+/// (<see cref="MeshedChunkWindow.ChangedWithin"/>), or a region or one of its finer children came, went or faded in
+/// (<see cref="LodRegion.CoverDue"/>). Main thread only;
 /// <see cref="LodManager.Update"/> runs it last. Headless-safe.
 /// </summary>
 internal sealed class LodCoverPass(LodRegionSet regionSet)
 {
     // Chunks exist only this far from the camera's column, so a column beyond it never has one to stand in
     private const int ChunkReach = StreamingConfig.ChunkRadius + 1;
+    private const int NearHideSq = LodConfig.NearHideChunks * LodConfig.NearHideChunks;
 
     private readonly LodRegionSet _regionSet = regionSet;
     private readonly LodDrawRuns _opaque = new();
     private readonly LodDrawRuns _water = new();
 
-    private (int X, int Z)? _lastColumn;
+    private (int X, int Y, int Z)? _lastCamera;
 
     /// <summary>Refreshes the visible runs of every region something changed for since the last call, with the camera in
     /// chunk <paramref name="camChunk"/>.</summary>
     internal void UpdateCoverFlags(ChunkManager chunkManager, Vector3 camChunk)
     {
         var chunks = chunkManager.Chunks.Meshed;
-        var column = ((int)camChunk.X, (int)camChunk.Z);
-        var moved = _lastColumn != column;
-        if (!moved && !chunks.HasChangedColumns && !_regionSet.HasCoverDue) return;
+        var camera = (X: (int)camChunk.X, Y: (int)camChunk.Y, Z: (int)camChunk.Z);
+        var moved = _lastCamera is not { } last || last.X != camera.X || last.Z != camera.Z;
+        var climbed = _lastCamera?.Y != camera.Y;
+        if (!moved && !climbed && !chunks.HasChangedColumns && !_regionSet.HasCoverDue) return;
 
-        _lastColumn = column;
+        _lastCamera = camera;
         foreach (var region in _regionSet.RegionList)
         {
             var span = region.SizeBlocks / Chunk.Size;
@@ -43,11 +46,13 @@ internal sealed class LodCoverPass(LodRegionSet regionSet)
             var baseCz = region.Z * span;
             var wasNear = region.CoverNear;
             if (moved || region.CoverDue)
-                region.CoverNear = NearestColumnDistanceSq(baseCx, baseCz, span, column) <= ChunkReach * ChunkReach;
+                region.CoverNear = NearestColumnDistanceSq(baseCx, baseCz, span, camera) <= ChunkReach * ChunkReach;
 
             if (region.CoverDue || (moved && (wasNear || region.CoverNear))
+                || (climbed && region.CoverNear
+                            && NearestColumnDistanceSq(baseCx, baseCz, span, camera) <= NearHideSq)
                 || (region.CoverNear && chunks.HasChangedColumns && chunks.ChangedWithin(baseCx, baseCz, span)))
-                Refresh(region, chunks, column);
+                Refresh(region, chunks, camera);
             region.CoverDue = false;
         }
 
@@ -56,9 +61,9 @@ internal sealed class LodCoverPass(LodRegionSet regionSet)
     }
 
     /// <summary>The cover half of <see cref="LodManager.ReleaseAll"/>: the next pass decides every near region.</summary>
-    internal void ResetCover() => _lastColumn = null;
+    internal void ResetCover() => _lastCamera = null;
 
-    private void Refresh(LodRegion region, MeshedChunkWindow chunks, (int X, int Z) column)
+    private void Refresh(LodRegion region, MeshedChunkWindow chunks, (int X, int Y, int Z) camera)
     {
         var span = region.SizeBlocks / Chunk.Size;
         var baseCx = region.X * span;
@@ -71,7 +76,7 @@ internal sealed class LodCoverPass(LodRegionSet regionSet)
         foreach (var g in region.Groups)
         {
             if (mask != 0 && (mask >> ((g.Ci / half) * 2 + g.Cj / half) & 1) != 0) continue;
-            if (region.CoverNear && IsStoodInFor(baseCx + g.Ci, g.Cy, baseCz + g.Cj, chunks, column)) continue;
+            if (region.CoverNear && IsStoodInFor(baseCx + g.Ci, g.Cy, baseCz + g.Cj, chunks, camera)) continue;
             _opaque.Append(g.OpaqueFirst, g.OpaqueCount);
             _water.Append(g.WaterFirst, g.WaterCount);
         }
@@ -79,13 +84,15 @@ internal sealed class LodCoverPass(LodRegionSet regionSet)
         region.SetVisibleRuns(_opaque, _water);
     }
 
-    // Rules (a) and (b) for one chunk volume
-    private static bool IsStoodInFor(int cx, int cy, int cz, MeshedChunkWindow chunks, (int X, int Z) column)
+    // Rules (a) and (b) for one chunk volume. The near rule counts the height too: the chunks load in a sphere, so
+    // over and under the camera the LOD is all there is past them.
+    private static bool IsStoodInFor(int cx, int cy, int cz, MeshedChunkWindow chunks, (int X, int Y, int Z) camera)
     {
-        var dx = cx - column.X;
-        var dz = cz - column.Z;
+        var dx = cx - camera.X;
+        var dy = cy - camera.Y;
+        var dz = cz - camera.Z;
         var distSq = dx * dx + dz * dz;
-        if (distSq <= LodConfig.NearHideChunks * LodConfig.NearHideChunks) return true;
+        if (distSq + dy * dy <= NearHideSq) return true;
         return distSq <= ChunkReach * ChunkReach && chunks.IsShownInFull(cx, cy, cz);
     }
 
@@ -102,10 +109,10 @@ internal sealed class LodCoverPass(LodRegionSet regionSet)
         return mask;
     }
 
-    private static int NearestColumnDistanceSq(int baseCx, int baseCz, int span, (int X, int Z) column)
+    private static int NearestColumnDistanceSq(int baseCx, int baseCz, int span, (int X, int Y, int Z) camera)
     {
-        var dx = Math.Max(0, Math.Max(baseCx - column.X, column.X - (baseCx + span - 1)));
-        var dz = Math.Max(0, Math.Max(baseCz - column.Z, column.Z - (baseCz + span - 1)));
+        var dx = Math.Max(0, Math.Max(baseCx - camera.X, camera.X - (baseCx + span - 1)));
+        var dz = Math.Max(0, Math.Max(baseCz - camera.Z, camera.Z - (baseCz + span - 1)));
         return dx * dx + dz * dz;
     }
 }

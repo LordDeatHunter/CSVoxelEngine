@@ -1,10 +1,10 @@
 {
-  // A bucket holding milk, by the ml (crucible.capacityMl): the plain bucket turns into it when milk runs in (bucket.json
-  // liquidForms) and back once poured empty (crucible.emptyForm). Its sprite is the bucket's with milk painted in
-  // (tools/generate-livestock-item-sprites.py).
+  // The iron bucket holding milk, by the ml (crucible.capacityMl): the empty one turns into it when milk runs in
+  // (iron_bucket.json liquidForms) and back once poured empty (crucible.emptyForm).
   "name": "Milk Bucket",
   "description": "Holds milk. A full one, poured into a fired casting basin, sets into a fresh cheese. Crouch and right-click to set it down.",
   "standsAs": "block/bucket_stand_milk",
-  "texture": "assets/textures/items/milk_bucket.png",
-  "crucible": { "capacityMl": 1000, "heatproof": false, "emptyForm": "item/bucket" }
+  "texture": "assets/textures/items/iron_bucket.png",
+  "fluidLayer": { "liquid": "milk" },
+  "crucible": { "capacityMl": 1000, "heatproof": false, "handle": true, "emptyForm": "item/iron_bucket" }
 }

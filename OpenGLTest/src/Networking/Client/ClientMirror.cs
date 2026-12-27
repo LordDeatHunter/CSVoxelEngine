@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
@@ -223,6 +224,9 @@ internal sealed class ClientMirror
             // A door someone else opened or shut swings here too (before the write, like the local toggle)
             if (id == change.Id && DoorState.IsOpen(state) != DoorState.IsOpen(change.State))
                 _world.DoorSwings.Start(change.X, change.Y, change.Z, id, change.State);
+            // ...and a bell's new state is a stroke
+            if (id == change.Id)
+                _world.BellSwings.Start((change.X, change.Y, change.Z), id, change.State);
             _netCells.Write(change.X, change.Y, change.Z, change.Id, change.State, remesh: true);
             // A temporary web starts (or ends) its drawn spread as its cell arrives
             _world.TempWebs.NoteCell(change.X, change.Y, change.Z, change.Id, change.State);
@@ -380,6 +384,8 @@ internal sealed class ClientMirror
             var count = Math.Max(1, netEntity.Health);
             if (_netDrops.TryGetValue(netEntity.Id, out var existing))
             {
+                // Hot metal that cooled in water stays the drop it was, which is what its steam is told by
+                if (HotMetals.IsHot(existing.BlockId) && HotMetals.ColdOf(existing.BlockId) == itemId) existing.CoolInto(itemId);
                 if (existing.BlockId == itemId && existing.Stick == stick && stick == DropStick.None)
                 {
                     existing.MirrorSetState(netEntity.Position, netEntity.Velocity);
@@ -910,7 +916,7 @@ internal sealed class ClientMirror
             }
             var started = remote.SetTarget(entry.Eye, entry.Yaw, entry.Pitch, entry.Flags, entry.Action, entry.ActionSeq,
                 entry.Armor, entry.HeldId, entry.HeldLit, entry.OffhandId, entry.OffhandLit, entry.Dead, entry.Effects,
-                entry.HeldBait, entry.HeldMolten, entry.HeldFill, entry.PourCell, _world.Casting, entry.Ledge);
+                entry.HeldBait, entry.HeldMolten, entry.HeldFill, entry.OffhandMolten, entry.OffhandFill, entry.PourCell, _world.Casting, entry.Ledge);
             remote.SetStaff(entry.Staff);
             remote.SetTap(entry.TapHole, _chunkManager);
             remote.SetMilking(entry.MilkedId != 0 ? _netMobs.GetValueOrDefault(entry.MilkedId) as Animal : null);

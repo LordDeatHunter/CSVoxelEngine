@@ -75,7 +75,10 @@ OpenGLTest.WikiExport/                # headless exporter for the wiki (wiki/): 
                                       #   diffs; CI runs it before the wiki build (`dotnet run --project
                                       #   OpenGLTest.WikiExport -- <treesDir> [<sheetsDir>]`); also writes the lava
                                       #   spritesheet in the colors the game shows
-  Program.cs                          # content load, then TreeExporter.WriteAll and SheetExporter.WriteAll
+  Program.cs                          # content load, then TreeExporter.WriteAll, SheetExporter.WriteAll, BucketSpriteExporter.WriteAll and
+                                      #   MadeTileExporter.WriteAll
+  BucketSpriteExporter.cs             # every filled bucket's sprite with its liquid laid over it (the wiki's item pictures)
+  MadeTileExporter.cs                 # the block tiles made at load: the painted icon tiles and each turf sheet's top
   SheetExporter.cs                    # a burning fluid's spritesheet through LavaGlow, opaque (the wiki's lava page)
   TreeExporter.cs                     # GrowSteps/CellsAt (the engine calls) and the per-species JSON writer: one step
                                       #   per pulse up to maturity
@@ -96,7 +99,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   DropListExtensions (a drop list read as the items in its piles), RecordingArcanaOutlet (what the arcana works drop),
                                #   TestProcessQos (opts the test process out of Windows' background throttling, which starved chunk generation),
                                #   MeshTestWorld, MobTestWorld, ShoreTestWorld (a land half by a water half), FlatWorldSource, FlatMap (5x5 flat chunk columns for a fight), LodTestRegions (recorded far-LOD columns), StampedTree,
-                               #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, StillMob, TestGardens (real and made-up Lost Gardens), SkyZoneFinder (sky zones under the seed),
+                               #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, StillMob, TestGardens (real and made-up Lost Gardens), TestWheels (a whole water wheel, its rim dry or flooded), SkyZoneFinder (sky zones under the seed),
                                #   the stand-and-trade combat model: Kit (a worn kit and weapon), Foe (a mob's health, hit
                                #   and pace) and CombatModel (hits to die, blows to kill, the edge between them),
                                #   GeneratedCells (generated chunks on demand for the waterfall tests' cell reads),
@@ -133,7 +136,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   pacing relations (PacingTests: digging per kit, chain steps, boss margins; ZoneLadderTests: each
                                #   zone's mobs against its kit, the kit below and two below; ProgressionReachabilityTests:
                                #   every recipe, drop and furnace part walked from an empty pack by zone, and every machine built
-                               #   from a metal plate; ChainArmorTests:
+                               #   from a metal plate; HotMetalTests: every forge input has a hot form; ChainArmorTests:
                                #   armor from chain with a second input, each set's blows), the volcano
                                #   map's underground-only chests (VolcanoMapLootTests), the pyramid map's drop outside pyramids only
                                #   (PyramidMapLootTests), the forest ent's drops being an oak's (ForestEntLootTests) (flat); Models/ holds the held models' tips, glow masks and a
@@ -150,6 +153,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Tower/                     # the trembling tower: when it begins, grows and stops, dust off its own stone (TowerTremorTests)
     Fire/                      # BlockFireGeometryTests: char on every face, flames on sides and top only, sized by the face,
                                #   the spark on its face, the box for an undrawn block, the ember budget
+    Flora/                     # plants leaning away from bodies: the lean and which vertices take it (FloraPushTests), who
+                               #   counts, the nearest and the easing (FloraPushFieldTests)
     Climate/                   # the biome tint field and its chunk, LOD, pop and texture consumers
     Lighting/                  # the campfire flicker and the block-light tint code
     Post/                      # bloom, biome grade, contact AO, eye adaptation, godrays, sun dazzle, lens flare, underwater wobble
@@ -335,7 +340,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   software and unknown hardware, the GPU kind from real strings) and the presets
                                #   (apply every option, Custom after an edit, first start vs a saved file, Reset), the
                                #   VOXEL_GRAPHICS override's token order and rejects (GraphicsOverrideTests), the renderer a start picks
-  Simulation/                  # the main-thread simulations: fluids (hot water: HotWaterTests; oil beside water and lava: OilFluidTests), falling blocks and what they land on (FallingBlockStrikeTests), leaf decay, tree growth
+  Simulation/                  # the main-thread simulations: fluids (hot water: HotWaterTests; oil beside water and lava: OilFluidTests; water through a water wheel's cells: FloodedWheelTests), falling blocks and what they land on (FallingBlockStrikeTests), leaf decay, tree growth
                                #   and felling, saplings, the stations, drops, the mob managers and spawning; the random
                                #   tick (RandomTickTests: grass spread and die-back, vine growth and its cap, the clock;
                                #   MudTests: dirt soaking to mud on its tick; FarmlandTickTests: moisture reach, crops grow
@@ -484,7 +489,16 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   kinds, a sheer bare wall and a green karst top, order-independent samples.
                                #   WildMassifsTests: none on Legacy or at the spawn, the identity off a massif, no sea, several
                                #   biomes, horns far over their foothills within a short run, concave profiles, a walled-in tarn,
-                               #   order-independent samples
+                               #   order-independent samples.
+                               #   CraggyRangesTests: none on Legacy or at the spawn, the identity off a range, off sea, desert
+                               #   and river channels, order-independent, no chunk seam, a ledge to climb by single steps on
+                               #   every range, hollows under a solid roof, no floating rock (LooseRock).
+                               #   TrailRangesTests: none on Legacy or at the spawn, a great summit over the clouds and under
+                               #   the sky's, only a great range takes a craggy one's place, a trail walked by single steps from
+                               #   foot to near the top with headroom, a thick roof, nothing loose, nothing in the way, no cloud
+                               #   in the rock, no tree over the clouds, order-independent.
+                               #   Uplands/FootShelfTests: the same gates, raise only, gathered at the ranges' feet, walked up
+                               #   from the grassy sides and walled on the other
                                #   bounds, water and Legacy gates, rarity, the speckle tidy and the cover-based fill;
                                #   WetlandTests cover the Legacy gate, the mangrove's coast, the shape identity, shallow
                                #   pools without dry pits and mangrove roots that all end on the ground
@@ -526,8 +540,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   stand elsewhere, raised rivers down before the coast, Legacy kept)
     Sky/                       # the solid cloud patches, the cloud sea, the sky islands, the sky biomes and their
                                #   flora, the sky's own ground (SkyGroundTests; mirrors src/WorldGen/Sky), the storeys
-                               #   (SkyStoreyTests), the cloud batches (SkyCloudBatchTests) and the first band kept exactly (SkyBandIdentityTests against the
-                               #   embedded SkyBandIdentity.csv, taken before the storeys)
+                               #   (SkyStoreyTests), the cloud batches (SkyCloudBatchTests), a Dynamic world's
+                               #   organic islands (OrganicIslandTests) and a Legacy world's sky kept exactly
+                               #   (LegacySkyIdentityTests against the embedded LegacySkyIdentity.csv)
     Outposts/                  # the abandoned outposts: a pure site under its cover, posts, ropes and lanterns held
                                #   across chunk seams, its ore crates of the depth's ores on solid floor off the lanes,
                                #   none in a Legacy world (OutpostTests)
@@ -603,6 +618,11 @@ tools/                                # asset generators: models, animation clip
                                       #   palette swaps of dirt, stone and grass; refuses an unmapped color; USER_TODO.md
   generate-livestock-models.py        # deterministic cow and buffalo .bbmodels (rigs, clips, embedded skins)
   generate-livestock-item-sprites.py  # deterministic beef, buffalo meat, milk bucket and cheese icons, and the cheese and milk tiles
+  sky_building_kit.py                 # the sky people's shared ramps (stone, timber, bark, slate, plaster, paper, bronze) and tile helpers
+  generate-sky-stone-tiles.py         # cobbled skystone, skystone bricks, carved skystone and skystone tiles; USER_TODO.md
+  generate-windcedar-art.py           # the windcedar's log, leaves, planks, beam, door, ladder, carved panel and cone; USER_TODO.md
+  generate-sky-home-art.py            # slate roof, eave, plaster, framed plaster, paper screen and lantern, straw mat, bronze bell,
+                                      #   roof tile items; USER_TODO.md
   generate-sky-fauna-models.py        # deterministic sky_manta, cloud_sheep and shrine_fox .bbmodels (rigs, clips, embedded skins) and the manta's and fox's glow layers
   generate-sky-fauna-item-sprites.py  # deterministic cloud_wool, raw_mutton and cooked_mutton icons
   generate-sky-mob-models.py          # deterministic galeraptor/cloudgolem .bbmodel (rig + clips) on the hell script's
@@ -673,8 +693,8 @@ tools/                                # asset generators: models, animation clip
   generate-gear-recipes-sprites.py    # deterministic placeholder copper_hammer and copper_hammer_head:
                                       #   palette swaps of the bronze hammer onto fixed ramps; USER_TODO.md
   generate-blade-sprites.py           # the eight large swords sharing one drawing (iron, steel, tin, lead, silver, gold, bronze,
-                                      #   magmasteel) and their blades, and every metal's dagger (copper and vulcanite too), with the
-                                      #   hot steel blade and dagger, a ramp per metal; USER_TODO.md; --check
+                                      #   magmasteel) and their blades, those metals' and copper's daggers and dagger heads,
+                                      #   a ramp per metal; USER_TODO.md; --check
   generate-progression-sprites.py     # original galena, argentite, gold, cassiterite and cinnabar tiles and available ore items,
                                       #   plus five-shade swaps for progression gear and materials
   progression_art_common.py           # shared by the progression overhaul's art scripts below: texture paths, hex ramps,
@@ -687,10 +707,10 @@ tools/                                # asset generators: models, animation clip
                                       #   icons (the steel icons repainted pale, cracks of cold fire from their gems); USER_TODO.md; --check
   generate-centipede-gear-sprites.py  # deterministic placeholder centipede hide, salted hide, leather and armor icons: the
                                       #   leather armor's outlines filled with overlapping lit plates; USER_TODO.md; --check
-  generate-metal-chain-sprites.py     # one chain pattern in eight metal palettes including hot steel; --check
+  generate-metal-chain-sprites.py     # one chain pattern in seven metal palettes; --check
   generate-railway-art.py             # the railway's placeholder art: track and cart skins, item sprites, drive and buffer
                                       #   tiles, the track piece and minecart bbmodels (see USER_TODO.md)
-  generate-metal-plate-sprites.py     # the hand-drawn plate repainted in each metal's seven swatches (hot steel too); --check
+  generate-metal-plate-sprites.py     # the hand-drawn plate (calm banded face, bright rim) repainted in each metal's swatches; --check
   generate-progression-loot-sprites.py # deterministic placeholder station part (master's
                                       #   tuyere), yeti fur and claw, mummy wrap, pharaoh's khopesh; USER_TODO.md; --check
   generate-progression-block-tiles.py # full-block frostburn crystals, igloo and pyramid tiles (bricks, carved
@@ -771,10 +791,11 @@ tools/                                # asset generators: models, animation clip
                                       #   tiles, cut from the user's items/apple.png; USER_TODO.md
   generate-particle-sprites.py        # the sprite particles' strips (textures/particles): shots, altar ritual, motes; USER_TODO.md; --check, --sheet
   generate-papyrus-art.py             # placeholder papyrus plant tiles, papyrus, papyrus paper and waystone scroll icons; USER_TODO.md; --check
-  generate-wooden-bucket-art.py       # placeholder wooden bucket icons, empty and full, recolored from the iron ones; USER_TODO.md; --check
+  generate-wooden-bucket-art.py       # placeholder wooden bucket icon, recolored from the iron one; USER_TODO.md; --check
   generate-magnifying-glass-art.py    # placeholder magnifying glass icon; USER_TODO.md; --check
   generate-date-art.py                # placeholder date icon and hanging_dates cross tile (7 browns, 4 oranges); USER_TODO.md; --check
   generate-tamed-map-icon.py          # placeholder tamed animal map icon (ui/map/tamed.png, a paw print); USER_TODO.md; --check
+  generate-water-wheel-model.py       # the water wheel's 3x3 model (two rims, spokes, paddles) from existing tiles
   generate-waypoint-icons.py          # placeholder waypoint, death and spawn icons (ui/map/) and the flat pencil, X and share glyphs
                                       #   (ui/icons/); USER_TODO.md; --check
   generate-wildlife-item-sprites.py   # placeholder dragonfly wing sprite; --check
@@ -865,6 +886,10 @@ tools/                                # asset generators: models, animation clip
                                       #   and the propagule sprite (recolors by luminance rank, hashed root bands); USER_TODO.md
   generate-jungle-rework-art.py       # placeholder mahogany bark/leaves, jungle vine, overgrown stone and mossy cobblestone tiles,
                                       #   recolored by luminance rank onto fixed ramps (moss patches hashed); USER_TODO.md
+  generate-grass-skirt-texture.py    # placeholder grass_side_long_textureless.png, the short side overlay grown to 18 rows
+                                      #   (the sky grass's twin comes from generate-sky-soil-art.py, run after it); USER_TODO.md
+  generate-turf-sheets.py            # placeholder 3x3 edge sheets and hanging blades of the garden, petrified and frosted turf, the
+                                      #   grass's in their own colors around their untouched tops; USER_TODO.md
   generate-leaf-fringe-textures.py   # placeholder sparse leaf-fringe tiles: each species' leaf tile kept only inside
                                       #   seeded jagged clumps, wrapped so the tile repeats; USER_TODO.md
   generate-player-hair.py            # the player's 13 short and medium hairstyles (models/player/hair/*.bbmodel, data/look/hair/*.json),

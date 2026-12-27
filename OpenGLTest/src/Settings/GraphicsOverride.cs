@@ -66,6 +66,7 @@ public static class GraphicsOverride
             "waterreflections" when on is { } b => o with { WaterReflections = b },
             "reflectionindex" when number is { } n && n == MathF.Floor(n) => o with { ReflectionIndex = (int)n },
             "leafsway" when number is { } n => o with { LeafSway = n },
+            "florapush" when number is { } n && n == MathF.Floor(n) => o with { FloraPush = (int)n },
             "sunsize" when number is { } n => o with { SunSize = n },
             "sunglow" when number is { } n => o with { SunGlow = n },
             "bloom" when number is { } n => o with { Bloom = n },

@@ -7,7 +7,7 @@
   // Mining any of the eight cells drops one mud_bricks and reverts the other seven.
   "name": "Mud Brick Kiln",
   "description": "The first furnace: melts ore in a crucible, and bakes fire bricks, charcoal and coke.",
-  "lore": "Four pieces of any fuel fit under it, all of one kind, and it burns one after another. A crucible stands in the hearth for melting; beside it a chamber bakes eight things of one kind, a little faster than a campfire would. Coal is fuel and also becomes coke: crouch to put it in the chamber instead of the fire.",
+  "lore": "Four pieces of any fuel fit under it, all of one kind, and it burns one after another. A crucible stands in the hearth for melting; beside it a chamber bakes eight things of one kind, a little faster than a campfire would, and heats cold metal for the anvil while no crucible stands there to melt it. Coal is fuel and also becomes coke: crouch to put it in the chamber instead of the fire.",
   "model": "block/mud_brick_kiln",
   "renderer": "multiblock",
   "multiblock": {
@@ -25,7 +25,7 @@
   },
   // The plain kiln: four fuel units of anything that burns, the base melt pace, one metal at a time, and a bake
   // chamber that fires up to eight raw fire bricks or cokes eight coal (recipes/bake) while it burns.
-  "kiln": { "fuelCap": 4, "meltSpeed": 1, "canAlloy": false, "bakeCap": 8 },
+  "kiln": { "fuelCap": 4, "meltSpeed": 1, "canAlloy": false, "bakeCap": 8, "reheatCap": 8 },
   // A structure is built from its source block, never held in the inventory.
   "hasItem": false,
   "hardness": 5,

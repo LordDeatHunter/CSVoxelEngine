@@ -1,0 +1,9 @@
+{
+  "result": "block/slate_roof_tiles_slab",
+  "station": "block/workbench",
+  "upgrade": "saw",
+  "count": 2,
+  "ingredients": [
+    { "item": "block/slate_roof_tiles", "count": 1 }
+  ]
+}

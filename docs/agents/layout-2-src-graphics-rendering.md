@@ -10,6 +10,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   plant's debris model): a unit cube in its face tiles or biome tint tiles, or a baked model
       BlockEmissive.cs         # a block's emissive JSON: strength and the optional tile filter (TileMaterials spreads it)
       CutoutMipmap.cs          # GL-free coverage-preserving mip chain for cutout tiles (alpha rescaled per level)
+      FluidLayerSprites.cs     # a filled bucket's pixels: the base sprite under a drawn fluid layer recolored to the liquid's ramp, and its glow mask
       ItemMeshCache.cs         # lazily built extruded-sprite meshes plus their GL textures, one per Item, the held-model mesh of a 3D item (TryGetShape) and the flight model of one that flies as its own shape (TryGetThrown)
       GpuMemory.cs             # the GPU's dedicated memory from the NVX or ATI extension (null when neither), read once at startup
       HardwareProbe.cs         # the thin GL adapter: GL renderer and vendor, GpuMemory, cores and RAM -> HardwareInfo
@@ -21,6 +22,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       TextureAtlas.cs          # loads the individual block textures in
                                #   assets/textures/blocks/*.png into one TEXTURE_2D_ARRAY at startup, and the
                                #   index-parallel material and emissive-mask arrays (BuildMaterial, BuildEmissive);
+                               #   cuts the spritesheets and turf sheets into tiles and paints the PaintedTiles;
                                #   TileOpaque marks the fully opaque slices the shadow caster merge may use
       TextureLoader.cs         # uploads textures for the shared Vertex layout
       PngFile.cs               # writes GL read-back pixels (bottom-first) as a PNG: screenshots and the menu backdrop
@@ -59,7 +61,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   multiblock convert/revert, toppling-tree landing, the prediction report, LOD notify
       FellRemesh.cs            # holds a fell's chunks on their mesh until the falling tree's worker mesh is in (a client's
                                #   removed tree cells too, until their fell message claims them), with timeouts
-      QuenchInteraction.cs     # a right-click on water with a hot forged part quenches it, and wets flour into dough (recipes/quench)
+      QuenchInteraction.cs     # a right-click on water wets the held flour into dough (recipes/quench)
       ArcanaWorksInteraction.cs # the arcana works' right-clicks: feed, take back and stir an alembic; put an orb on an
                                #   orb table; let a held partial orb's gas out (crouched)
       ArcanaWorksOutlet.cs     # the arcana works' drops, sounds and item pipes in the world (IArcanaWorksOutlet)
@@ -70,10 +72,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       DummyInteraction.cs      # the sneaking right-click that takes a training dummy back
       SignInteraction.cs       # the empty hand's right-click on a sign, which opens it to write
       SideConfigInteraction.cs # the wrench: opens a pipe's or machine's side configuration, Apply sets a role or cuts a side
+      MetalLadle.cs            # filling the vessel in hand with a furnace's molten metal, at the furnace or its faucet
       SmelteryInteractions.cs  # the smeltery's clicks (built by BlockInteractions): the empty hand's metal list claim, the
                                #   metal pick, a faucet's pour on and off into the mold under it
+      BellInteraction.cs       # World component: the right-click that rings a bell (the authoritative side strikes, a client claims)
       BlockInteractions.cs     # World component: the campfire, quern, kiln and cast mold right-clicks, openables
-      BlockPlacer.cs           # World component: placement (PlaceBlockAtFace and its callers), the place pop,
+      BlockPlacer.cs           # World component: placement by a PlacementPlan (PlaceBlockAtFace and its callers), the place pop,
                                #   pick block, the last placement hit
       BlockRaycaster.cs        # the DDA block raycast + line-of-sight segment test, split out of Camera.cs
       BlockSupport.cs          # GL-free needsSupport rule: the cell holding a block up (below, or
@@ -115,6 +119,14 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       RightClickOutcome.cs     # what claimed a right-click: a station, a chest, the spell table, a waystone, a tower altar, the item's use, a placement or a cast
       SelectionOutlineMesh.cs  # GL-free selection outline: thin beams (no glLineWidth), one per segment
       HitboxUnionEdges.cs      # GL-free: the edge segments of the union of a block's hitboxes (no lines on seams)
+      Outlines/
+        OutlineShape.cs        # GL-free: what one whole object's outline is drawn round: its cells' boxes, or a wheel's disc
+        HiddenLines.cs         # GL-free: the parts of a preview's outline the object itself would hide from the eye
+        OutlineCache.cs        # the last outline's segments, rebuilt only when its shape or growth changes
+      Planning/
+        PlacementPlanner.cs    # the rules of one placement: which cells it fills, as what, and whether it may; writes nothing
+        PlacementPlan.cs       # GL-free: the planned cells and their joint outline, for the placement and its preview alike
+        PlannedCell.cs         # one cell of a plan: block and state byte
       SelectionPulse.cs        # GL-free twin of the outline's breathing opacity (steady while mining)
       SliceCombo.cs            # the blade's two-phase slice combo: press/click/queue/advance state
       SwordCombo.cs            # the sword's cut / back cut / chop chain: click/queue/advance state and the
@@ -129,13 +141,16 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   (a nearer block takes it; read by Combat.GatherTargets)
       SwordSwings.cs           # GL-free per-swing rules: the chain's successor, power, targets, cone vs
                                #   hemisphere, shove and hit-stop weight
-      WholeBlock.cs            # GL-free: the object a world cell belongs to (multiblock anchor, a two-cell block's lower half), for whatever names the block under the crosshair; a half's present other half and the whole object's boxes (BoxesAt) for the outline, cracks and pop
+      WholeBlock.cs            # GL-free: the object a world cell belongs to (multiblock anchor, a two-cell block's lower half), for whatever names the block under the crosshair; a half's present other half the whole object's boxes (BoxesAt) for the face highlight, cracks and pop, and its one outline (OutlineAt)
       TallBlock.cs             # GL-free two-cell block rules (a door, a waystone; a wide workbench and a long sarcophagus, SideOffset): each
                                #   half's partner cell and block, and the lower (main) half every half drops and picks as
       CraftingStations.cs      # GL-free: the crafting stations (a workbench) within reach of an eye and the upgrades each
                                #   carries, for Inventory.NearStations; the card's "at a Workbench with a saw" (Where)
       Ghosts/                  # GhostCell (missing, done, wrong), GhostLook (none, outline, block), GhostSpot, MultiblockGhost: the
                                #   structure a held book shows in the world, GL-free
+      Wheels/                  # the big water wheels: WheelCells (GL-free: which cells of a wheel stand, what one may stand in, a
+                               #   blast's clear of the rest) and WheelEdits (World component: place, take down, preview, the
+                               #   sweep that grows or drops an old one)
       Upgrades/                # a crafting station's upgrades (a saw, the King's Jaw on a workbench)
         StationUpgrades.cs     # GL-free: which upgrade an item sets, the last one set, the state with one set or taken off
         StationUpgradeInteraction.cs # BlockInteractions component: a right-click sets an upgrade on both halves, refuses
@@ -166,6 +181,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       LiquidVessels.cs         # the one liquid-vessel rule: Judge (takes, holds something else, full, no container, not heatproof),
                                #   Fill by ml with the bucket -> liquid-form morph, SettleEmpty back to the empty form, MayStandAsCrucible
       VesselVerdict.cs         # why a container refuses a liquid (or that it takes it)
+      FluidLayer.cs            # what a filled bucket shows: three heights and each liquid's colors, as item frames
       CrucibleItem.cs          # a vessel whose molten contents ride on its own ItemStack
       FirestarterItem.cs       # the firestarter's own code class: the worked example of a per-item override
       GrowItem.cs              # ash: grows the tree the targeted cell belongs to by a few pulses, or the unripe crop it holds by a few stages
@@ -639,6 +655,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ProjectileTrails.cs      # the particles a flying projectile sheds and bursts into (an item's flightTrail: the fire wisp's firebolt)
       SliceTrailSystem.cs      # World component: feeds the local and remote players' slice trails; AssumedBlade
       TreeShudder.cs           # GL-free: the leaf cells above and around a chopped trunk cell, thinned to a few, that an axe hit shakes loose
+      HotMetalQuenchEffects.cs # the steam, spitting droplets and dying sparks where dropped hot metal cooled in water
       WaterScaldEffects.cs     # the steam and hiss of a mob water hurts (MobWater.Scalds: the magmaborn)
       WaterSplash.cs           # GL-free splash rule (droplets by crossing speed) + Track: a body's droplets off the water top
       WaterRipple.cs           # GL-free: one splash ripple (edge radius, slope and phase by age; wider, longer and steeper for a harder crossing)
@@ -693,6 +710,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   collision and the falling-cube shove in BodyCollision.cs, the DDA walk in
                                #   Interaction/BlockRaycaster.cs
       CameraMode.cs            # F5 camera modes, FirstPerson -> Shoulder -> Orbit
+      HotCarry.cs              # what hot metal and full crucibles on the hotbar burn off their carrier
       DeathMessages.cs         # the death line from the blow PlayerHealth recorded
       FallTracker.cs           # GL-free fall-damage rule: peak/grounded chain fed one feet height at a time
                                #   (singleplayer's LocalPlayer.UpdateHealth and each ServerPlayer's accepted states)
@@ -914,6 +932,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   CopyScene snapshots the frame's color/depth to units 3/4
                                #   for the water pass's refraction (see Water rendering above)
       ForcefieldUniforms.cs    # uploads the forcefield film's look and the hit that dissolves it to a world program's uForcefield* uniforms
+      FloraPushUniforms.cs     # uploads the bodies that push plants (FloraPushField) to a world or shadow program's uFloraPush* uniforms
       LavaStirUniforms.cs      # uploads the lava stirs (LavaStirField) and their look to a world program's uLavaStir* uniforms
       RippleUniforms.cs        # uploads the splash ripples (RippleField) and their wave packet to a world program's uRipple* uniforms
       ShadowCascade.cs         # one sun shadow cascade: radius, map size, depth FBO/texture, texel-stepped center (StepCenter) and light view-proj;
@@ -970,6 +989,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ArcanaGasQuads.cs      # the gas layers (gas/gas_top strips, aspect colors, the stir's swirl) and an orb's fill as
                                #   quads, shared by ArcanaWorksPass and DevStudio's MACHINES section
         GasLayerEase.cs        # GL-free: an alembic's drawn layers easing to what its glass holds (linear color, heights)
+        BellPasses.cs          # the swinging bells' draws: the block's own mesh leaning about its hook; the entity and shadow passes
         DoorPasses.cs          # the swinging doors' draws: both halves as one panel turned by DoorSwingShape.PanelMatrix,
                                #   one mesh per door block and hinge; the entity and near-shadow passes
         PowerPartPasses.cs     # the power blocks' moving parts (Chunk.PartCells): each part posed by PartPose, instanced per
@@ -1007,6 +1027,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   heat glow (BloomeryLayout), the stack and waiting results on a work station (anvil,
                                #   fleshing beam, leather table), a pool station's lump becoming its piece (ClayShaping), and a tanning vat's liquid, hides and leather; uses
                                #   StationPasses' meshes, ember quad and vat liquids
+        PoolBowl.cs            # the inside of a crucible or bucket a molten pool is drawn in
         StationPasses.cs       # the station passes ride inside entityPass: RenderCampfireCooking,
                                #   RenderQuerns (the input lying on the runner stone and turning with
                                #   it, QuernRenderer.InputSeat), RenderKilns (crucible mesh, molten pool, the last charged
@@ -1168,8 +1189,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
           SettingsPageRenderer.cs # the shared settings page: two columns of section cards, switches, sliders, option arrows
         NoticePipRenderer.cs   # draws the "!" a goblin pops over its head the moment it first notices a player
         SelectionPasses.cs     # the mining and placement pop (RenderBlockPop), the selection's face highlight
-                               #   (RenderBlockSelection), its outline, queued there and drawn after the
-                               #   water (RenderQueuedOutlines), and the crack overlay (RenderBlockBreaking)
+                               #   (RenderBlockSelection), its outline and that of what a held door or wheel
+                               #   would fill (QueuePreview), queued and drawn after the water (RenderQueuedOutlines), and the crack overlay (RenderBlockBreaking)
         CircleScreenRenderer.cs # the circle screen (CircleScreenView at CircleScreenLayout): the orb pack, the living circle
                                #   (spokes, fusion arcs, broken arcs, pulses, shutters), the staff's slots, the note, BIND and CLEAR
         OrbTableScreenRenderer.cs # the orb table's screen (OrbTableView at OrbTableLayout): the gas tray, the cradle's gauge,

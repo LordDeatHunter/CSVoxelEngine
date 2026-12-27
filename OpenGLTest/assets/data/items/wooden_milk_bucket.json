@@ -3,6 +3,7 @@
   "name": "Wooden Milk Bucket",
   "description": "Holds milk. A full one, poured into a fired casting basin, sets into a fresh cheese. Crouch and right-click to set it down.",
   "standsAs": "block/wooden_bucket_stand_milk",
-  "texture": "assets/textures/items/wooden_milk_bucket.png",
-  "crucible": { "capacityMl": 1000, "heatproof": false, "emptyForm": "item/wooden_bucket" }
+  "texture": "assets/textures/items/wooden_bucket.png",
+  "fluidLayer": { "liquid": "milk" },
+  "crucible": { "capacityMl": 1000, "heatproof": false, "handle": true, "emptyForm": "item/wooden_bucket" }
 }

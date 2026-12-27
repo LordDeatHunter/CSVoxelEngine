@@ -1,6 +1,6 @@
 {
   "title": "Forged in Fire",
-  "description": "Forge an iron sword head on the anvil.",
+  "description": "Forge an iron sword head on the anvil from blooms still hot from the bloomery. A cold bloom heats up again in a lit bloomery, kiln or alloy furnace.",
   "icon": "item/iron_sword_head",
   "page": "metalworks",
   "pos": [27, 3],

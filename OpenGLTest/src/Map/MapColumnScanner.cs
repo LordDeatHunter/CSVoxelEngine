@@ -2,6 +2,7 @@ using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Effects.Climate;
+using VoxelEngine.WorldGen.Sky;
 
 namespace VoxelEngine.Map;
 
@@ -142,6 +143,8 @@ public static class MapColumnScanner
     private static ColumnFind ScanColumn(in Column column, int lx, int lz)
     {
         var layer = column.Layer;
+        // The cloud patches over the land would hide it
+        var cloudless = layer.Kind == MapLayerKind.Surface;
         var sawUnloaded = false;
         var y = layer.TopY;
         while (y >= layer.BottomY)
@@ -162,7 +165,7 @@ public static class MapColumnScanner
             for (; y >= floor; y--)
             {
                 id = blocks[Chunk.Idx(lx, y & Chunk.SizeMask, lz)];
-                if (id == BlockType.Air) continue;
+                if (id == BlockType.Air || cloudless && id == CloudPatchGenerator.CloudBlock) continue;
                 kind = column.KindOf(id);
                 if (kind != MapCellKind.Clear) break;
             }

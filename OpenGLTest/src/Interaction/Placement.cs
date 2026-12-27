@@ -58,7 +58,7 @@ public static class Placement
         out ushort placedId, out byte placedState)
     {
         placedId = blockId;
-        placedState = BlockType.ById[blockId]?.Lantern == true ? (byte)(normal.Y > .5f ? 1 : 0) : state;
+        placedState = BlockType.ById[blockId]?.HangsOrStands == true ? (byte)(normal.Y > .5f ? 1 : 0) : state;
         var hangsOnWall = BlockType.ById[blockId]?.SupportAttached == true;
         if (hangsOnWall && fillsHitCell) return false;
         var wall = hangsOnWall ? blockId : BlockType.ById[blockId]?.WallBlockId ?? 0;
@@ -122,7 +122,8 @@ public static class Placement
     /// The state a log placed against a face with outward normal <paramref name="normal"/> starts with: a floor or ceiling
     /// stands it upright (a trunk's detached state, or bit 2 of a hollow log's facing); a wall lays it along that wall's
     /// normal, pointing out of the wall (a trunk's <see cref="WoodState.LyingX"/> or <see cref="WoodState.LyingZ"/>, a
-    /// hollow log's facing, whose north and south run along Z). The player's own facing never matters.
+    /// hollow log's facing, whose north and south run along Z, a squared timber's stage). The player's own facing never
+    /// matters.
     /// </summary>
     public static byte LogState(BlockType log, Vector3 normal)
     {
@@ -130,6 +131,8 @@ public static class Placement
         var upright = facing < 0;
         if (log.Renderer == BlockRenderer.TreeWood)
             return upright ? WoodState.Detached : facing < 2 ? WoodState.LyingZ : WoodState.LyingX;
+        if (log.StageCount > 0)
+            return (byte)(upright ? 0 : facing < 2 ? 1 : 2);
 
         return (byte)(upright ? UprightHollow : facing);
     }

@@ -125,21 +125,24 @@ public sealed class TestWorldLayout
                     ?? throw new InvalidOperationException($"'{context}' needs 'block'.");
         var kind = ReadString(element, "shape", context)
                    ?? throw new InvalidOperationException($"'{context}' needs 'shape' (box, sphere or cylinder).");
+        var state = ReadInt(element, "state", context) ?? 0;
+        if (state is < 0 or > byte.MaxValue)
+            throw new InvalidOperationException($"'{context}.state' must be 0 to {byte.MaxValue}.");
         switch (kind.ToLowerInvariant())
         {
             case "box":
                 return new TestWorldShape(TestWorldShapeKind.Box, block,
                     ReadCell(Require(element, "min", context), context + ".min"),
-                    ReadCell(Require(element, "max", context), context + ".max"));
+                    ReadCell(Require(element, "max", context), context + ".max")) { State = (byte)state };
             case "sphere":
                 return TestWorldShape.Sphere(block, ReadCell(Require(element, "center", context), context + ".center"),
-                    ReadRadius(element, context));
+                    ReadRadius(element, context), (byte)state);
             case "cylinder":
             {
                 var center = ReadInts(Require(element, "center", context), context + ".center", 2);
                 var ys = ReadInts(Require(element, "y", context), context + ".y", 2);
                 return TestWorldShape.Cylinder(block, center[0], center[1], Math.Min(ys[0], ys[1]),
-                    Math.Max(ys[0], ys[1]), ReadRadius(element, context));
+                    Math.Max(ys[0], ys[1]), ReadRadius(element, context), (byte)state);
             }
             default:
                 throw new InvalidOperationException($"'{context}.shape' must be box, sphere or cylinder, got '{kind}'.");

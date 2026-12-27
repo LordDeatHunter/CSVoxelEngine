@@ -89,6 +89,8 @@ public static class PostProcessConfig
     /// <summary>Emissive strength of a self-lit draw (EntityLightSample.Glows: molten metal, ember beds, hot
     /// metal), which glows whole: its color times this is added and bloomed.</summary>
     public const float SelfLitEmissive = 0.8f;
+    /// <summary>How strongly hot metal (HeatLook) blooms: its glowing color times this.</summary>
+    public const float HotMetalEmissive = 0.7f;
 
     // --- Contact AO (ContactAo, contact-ao-fragment.glsl, SH-28) ---
 

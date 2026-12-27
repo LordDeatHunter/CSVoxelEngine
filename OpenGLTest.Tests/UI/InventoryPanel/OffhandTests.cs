@@ -87,7 +87,7 @@ public sealed class OffhandTests
     public void ADroppedToolLeavesNoGhostInTheOffhand()
     {
         var inventory = Inventory.Empty();
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
         Assert.True(inventory.Add(bucket, 1, autoEquip: false));
         var instance = inventory.ToolEntries().Single().InstanceId;
         Assert.True(inventory.EquipTool(Inventory.OffhandIndex, instance));

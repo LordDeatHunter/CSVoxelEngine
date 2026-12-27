@@ -10,7 +10,7 @@ namespace VoxelEngine.Tests.WorldGen.Sky;
 
 /// <summary>
 /// The chunky cloud batches between the sky islands (<see cref="SkyCloudBatches"/>): the stamp equals the point query
-/// across chunk seams, every batch is one bounded body inside its cell and slot with a flat underside, none buries an
+/// across chunk seams, every batch is one bounded body inside its cell and slot, rounded below, none buries an
 /// island's top, a collar keeps its island's top open, and a Legacy world has none.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -40,9 +40,9 @@ public sealed class SkyCloudBatchTests
     }
 
     // Every batch of the cells within Cells of the origin, with its cell and slot
-    private static List<(int X, int Z, int Slot, LobedCumulus Batch)> Batches()
+    private static List<(int X, int Z, int Slot, PuffCloud Batch)> Batches()
     {
-        var found = new List<(int, int, int, LobedCumulus)>();
+        var found = new List<(int, int, int, PuffCloud)>();
         for (var x = -Cells; x <= Cells; x++)
         for (var z = -Cells; z <= Cells; z++)
         for (var slot = 0; slot < SkyCloudBatches.Slots; slot++)
@@ -51,7 +51,7 @@ public sealed class SkyCloudBatchTests
         return found;
     }
 
-    private static bool IsCollar(LobedCumulus batch) => batch.CapY != int.MaxValue;
+    private static bool IsCollar(PuffCloud batch) => batch.Form == CloudForm.Collar;
 
     [Fact]
     public void TheSkyHoldsFreeBatchesAndCollarsWithClearSkyBetween()
@@ -68,7 +68,7 @@ public sealed class SkyCloudBatchTests
     }
 
     [Fact]
-    public void EveryBatchIsOneBoundedBodyInsideItsCellAndSlotWithAFlatUnderside()
+    public void EveryBatchIsOneBoundedBodyInsideItsCellAndSlotRoundedBelow()
     {
         ForEachSeed(() =>
         {
@@ -81,24 +81,50 @@ public sealed class SkyCloudBatchTests
                 Assert.Equal(cz, SkyCloudBatches.CellOf(maxZ));
                 Assert.Equal(slot, SkyCloudBatches.SlotOf(minY));
                 Assert.Equal(slot, SkyCloudBatches.SlotOf(maxY));
-                if (!IsCollar(batch))
-                    Assert.InRange(maxX - minX - 3, 2 * (int)SkyIslandConfig.CloudBatchMinRadius - 1, 2 * (int)SkyIslandConfig.CloudBatchMaxRadius + 1);
-
                 var cells = new HashSet<(int, int, int)>();
-                var underside = 0;
-                for (var x = minX; x <= maxX; x++)
-                for (var z = minZ; z <= maxZ; z++)
-                for (var y = minY; y <= maxY; y++)
+                var rows = new int[maxY - minY + 1];
+                for (var x = minX - 1; x <= maxX + 1; x++)
+                for (var z = minZ - 1; z <= maxZ + 1; z++)
+                for (var y = minY - 1; y <= maxY + 1; y++)
                 {
                     if (!batch.Contains(x, y, z)) continue;
+                    Assert.True(x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ, $"cloud outside its bounds at {x},{y},{z}");
                     cells.Add((x, y, z));
-                    if (y == batch.BaseY) underside++;
+                    rows[y - minY]++;
                 }
                 Assert.NotEmpty(cells);
-                // The flat underside: the bottom row is the cloud's widest footprint's floor, not a point
-                Assert.True(underside >= 9, $"underside of {underside} cells");
                 Assert.Equal(cells.Count, Reached(cells));
+                // Rounded below: the lowest row is a small part of the widest one
+                var lowest = rows.First(n => n > 0);
+                Assert.True(lowest <= 0.6f * rows.Max(), $"{batch.Form} with {lowest} cells at the bottom and {rows.Max()} at its widest");
             }
+        });
+    }
+
+    [Fact]
+    public void AMinorityOfTheFreeCloudsAreWormsAndEachIsLongThinAndItsOwn()
+    {
+        ForEachSeed(() =>
+        {
+            var free = Batches().Where(b => !IsCollar(b.Batch)).Select(b => b.Batch).ToList();
+            var worms = free.Where(b => b.Form == CloudForm.Worm).ToList();
+            Assert.NotEmpty(worms);
+            Assert.True(worms.Count < free.Count / 2, $"{worms.Count} worms of {free.Count} free clouds");
+            foreach (var worm in worms)
+            {
+                var length = 0f;
+                for (var i = 1; i < worm.Puffs.Length; i++)
+                {
+                    CloudPuff a = worm.Puffs[i - 1], b = worm.Puffs[i];
+                    length += MathF.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y) + (a.Z - b.Z) * (a.Z - b.Z));
+                }
+
+                var thickest = worm.Puffs.ToArray().Max(p => 2f * p.Half);
+                Assert.True(length > 2f * thickest, $"a worm {length} long and {thickest} thick");
+            }
+
+            // No two alike: the same steps from puff to puff in no two of them
+            Assert.Equal(worms.Count, worms.Select(w => (w.Puffs[1].X - w.Puffs[0].X, w.Puffs[1].Y - w.Puffs[0].Y, w.Puffs.Length)).Distinct().Count());
         });
     }
 
@@ -164,11 +190,11 @@ public sealed class SkyCloudBatchTests
             Assert.NotEmpty(collars);
             foreach (var collar in collars)
             {
-                var x0 = (int)MathF.Floor(collar.CenterX);
-                var z0 = (int)MathF.Floor(collar.CenterZ);
+                var x0 = (int)MathF.Floor(collar.Puffs[0].X);
+                var z0 = (int)MathF.Floor(collar.Puffs[0].Z);
                 var held = new List<SkyIsland>();
                 SkyIslands.CollectIslands(x0, z0, x0, z0, held);
-                var island = Assert.Single(held, i => i.CenterX == collar.CenterX && i.CenterZ == collar.CenterZ);
+                var island = Assert.Single(held, i => i.CenterX == collar.Puffs[0].X && i.CenterZ == collar.Puffs[0].Z);
                 Assert.False(island.IsLandmass);
 
                 // The island's every column keeps open sky over its top, and some of the collar touches its sides

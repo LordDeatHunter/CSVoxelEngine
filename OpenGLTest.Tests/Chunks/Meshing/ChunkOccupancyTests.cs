@@ -4,6 +4,7 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Data;
+using VoxelEngine.Effects.Flora;
 using VoxelEngine.Rendering;
 using Xunit;
 
@@ -31,7 +32,7 @@ public sealed class ChunkOccupancyTests
         for (var trial = 0; trial < 12; trial++)
         {
             var eye = center.WorldMin + new Vector3(rng.Next(-30, 46), rng.Next(-30, 46), rng.Next(-30, 46));
-            var runs = ranges.FacingRuns(ranges.CameraIndexCount(fins: true), eye, center.WorldMin, firsts, counts);
+            var runs = ranges.FacingRuns(ranges.CameraIndexCount(fins: true, spread: true), eye, center.WorldMin, firsts, counts);
             for (var r = 0; r < runs; r++)
             {
                 var boxes = Marked(mesh.Occupancy, mesh.Occupancy.MaskOf(firsts[r], counts[r], ranges.SolidEnds));
@@ -77,9 +78,13 @@ public sealed class ChunkOccupancyTests
         return boxes;
     }
 
-    // A random point of the triangle at index i, its swaying corners blown a random way as far as the wind can
+    // A random point of the triangle at index i, its swaying corners blown a random way as far as the wind can and a
+    // plant's also pushed by a body that stands somewhere by it
     private static Vector3 PointOf(ChunkMeshData mesh, int i, Random rng)
     {
+        var middle = mesh.Vertices[(int)mesh.Indices[i]].Position;
+        Vector4[] at = [new Vector4(middle + new Vector3(rng.NextSingle() - 0.5f, 0f, rng.NextSingle() - 0.5f) * 2f, 0.3f)];
+        Vector4[] body = [new Vector4(1.8f, 1f, 0f, 0f)];
         float u = rng.NextSingle(), v = rng.NextSingle();
         if (u + v > 1f) (u, v) = (1f - u, 1f - v);
         return Corner(0) * (1f - u - v) + Corner(1) * u + Corner(2) * v;
@@ -88,6 +93,7 @@ public sealed class ChunkOccupancyTests
         {
             var vertex = mesh.Vertices[(int)mesh.Indices[i + k]];
             var blown = new Vector3(rng.Next(-1, 2), rng.Next(-1, 2), rng.Next(-1, 2)) * ShadowCasterCull.SwayReachBlocks;
+            if (vertex.IsRooted) blown += FloraPush.Offset(vertex.Position, Vector3.Zero, vertex.SwayWeight, vertex.WaterSurface, at, body);
             return vertex.IsSwaying ? vertex.Position + blown : vertex.Position;
         }
     }

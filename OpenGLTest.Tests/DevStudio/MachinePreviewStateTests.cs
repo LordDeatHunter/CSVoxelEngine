@@ -36,7 +36,7 @@ public sealed class MachinePreviewStateTests
 
     [Fact]
     public void EveryMachineAndArcanaWorkIsListedAndSelectableByName() => AssertLists(MachineGroup.Machines,
-        t => t.BakedModel is { Parts.Length: > 0 } || t.ArcanaWork != null);
+        t => (t.BakedModel is { Parts.Length: > 0 } && !FloodedBlocks.IsFlooded(t.Id)) || t.ArcanaWork != null);
 
     [Fact]
     public void EveryMultiblockIsListedAndSelectableByName() =>

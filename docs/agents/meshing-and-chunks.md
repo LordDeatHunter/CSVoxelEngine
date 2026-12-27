@@ -23,7 +23,8 @@ the exact-byte water/opaque-foliage flags only ever see non-swaying vertices; th
 canopy leaf, which keeps `Vertex.OpaqueFoliageAlpha` (253), sways at full weight and hands the flag on, see "Leaf fringe";
 252, `Vertex.OneSidedAlpha`, flags a one-sided translucent face, see "Translucent solids"), the `ushort Layer` at 28 (attribute location 7, an integer attribute) and the `ushort
 WaterSurface` at 30 (attribute location 8, also integer): the baked water surface over a
-submerged face in quarter blocks (`Vertex.EncodeWaterSurface`, 0 on dry terrain). On a dry vertex whose normal is off the
+submerged face in quarter blocks (`Vertex.EncodeWaterSurface`, 0 on dry terrain). On a dry swaying vertex of a plant
+that stands in the ground it holds the plant's `StemCode` (`Vertex.IsRooted`, see "Plants move away" in `rendering.md`). On a dry vertex whose normal is off the
 axes (a sloped entity model's face, a facet of a crystal or an ore rock), face code 6 repurposes
 that word for the two bytes of an octahedral normal. `Vertex.SetModelNormal` packs the direction and
 `test-vertex.glsl` unfolds it, in the chunk programs too, with a tangent frame to match. Axis-aligned normals keep codes 0–5. The mesher
@@ -268,6 +269,37 @@ it from the face's keying step with the face's own decoded corner values, and th
 quad, so both paths agree (`LeafFringeTests`). It sways and takes the leaves' biome tint (sampled at the face's corners)
 and is an alpha-tested tile in `BlockType.CutoutTiles`. A felled crown (`CellBatchMesher`) carries it too.
 
+**Grass skirt.** A turf block with a `skirt` tile (`BlockType.HasSkirt`/`SkirtTile`, resolved in
+`ModelBakeSteps.ResolveSkirts`; grass, sky grass, garden turf, petrified turf and frosted turf) hangs one quad of long blades in front of each open side
+(`GrassSkirt`): hinged on the block's top edge, swung out `SurfaceShadingConfig.GrassSkirtDegrees`, over the ordinary side
+texture, which stays. `GrassSkirt.Hangs` leaves a side bare when its neighbor closes the upper half of it
+(`BlockShape.ClosesUpperSide`: any full cube including glass and leaves, a stair's back, a top slab, a door panel against
+it) or holds a fluid. It takes the side's corner light and AO and the block's biome tint if it has one, but its own slope as normal
+(`Vertex.SetModelNormal`), so it is lit between the top and the side. Both mesh paths emit it right after the face, like the
+fringe, and its slice is one of `BlockType.FringeLayers`: it lies in the *fins* part of the mesh, so the **Leaf Fringe
+Distance** option leaves it off far chunks too, and the Fast **Leaves** style hangs none at all, like the fringe
+(`LeafStyle.GrowsFringe`). The tile covers the top 18 of 32 rows (`GrassSkirtLength`,
+`tools/generate-grass-skirt-texture.py`; the untinted turfs' blades and sheets are that art in their own colors,
+`tools/generate-turf-sheets.py`). A slab or stair of turf has neither blades nor a spread. `GrassSkirtTests`; `visual-examples/grass-skirt.json`.
+
+**Top spread.** A block with an `edgeSheet` (`EdgeSheets`, `BlockType.Spreads`/`SpreadTiles`,
+`ModelBakeSteps.ResolveSpreads`; the turfs, sand, gravel, cobblestone, oak planks) creeps onto the tops of the blocks
+beside it at its own height (`TopSpread`). The sheet is one drawing of 3 by 3 tiles seen from above, +X to the right and
++Z to the top like any up face: the block's top in the middle, the strips that lie along its four edges, and the corners
+for a block that only touches it diagonally. The atlas cuts it into nine consecutive tiles, the middle one under the
+texture's own name and the others as `<name>_left`, `_top`, `_bottom_right` and so on; a block wears the one that lies
+where it stands. Of two blocks with a sheet the higher `spreadRank` lies on the other (planks 50, turf 40, sand 30, gravel
+20, cobblestone 10), equal ranks keep off each other, and a block without a sheet takes every one. The receiving block
+emits it, so a chunk border needs nothing special. `TopSpread.Takes` allows only the open, dry top of a plain opaque cube,
+and none in the Fast **Leaves** style; a block with a solid block on it (`BlockType.IsSolid`: a slab, a chest, glass, not a plant or a torch) spreads nowhere. Such a top never merges: both mesh
+paths emit it as four quarters (solid faces like any other top, so the shadow pass still draws the merged one) and over
+each the overlays, lowest rank first, with the quarter's very vertices, which win at equal depth under Lequal. (A lift off the face showed the block below along the roots.) A tile goes only onto the
+quarters it has texels in (`TextureAtlas.TileQuarters`), as an empty quarter would bleed the tile's other edge in where
+the sampler repeats it. The overlays are the *spread* part of the mesh (see "Shadow caster range"): a chunk farther than
+`SurfaceShadingConfig.TopSpreadReachBlocks` (96), or than the Leaf Fringe Distance, leaves them off
+(`FringeDistance.SpreadReach`). At 1080p they are plain at 64 blocks and gone past 112. `TopSpreadTests`;
+`visual-examples/top-spread.json`.
+
 **Face clusters: crystals and ore rocks.** A block with a `crystals` or a `rocks` tile (`BlockType.Cluster`, a `ClusterShape`,
 and `ClusterTile`, resolved in `ModelBakeSteps.ResolveClusters`) grows a cluster out of every open face (`FaceCluster`; its
 pieces are rolled by `ClusterGrowth`).
@@ -314,15 +346,16 @@ neighbor being broken, the pop, the item and a crystal cave.
 Fancy, Medium and Low Fast), which `MenuInput.SyncWindowSettings` hands to the mesher as `LeafStyle.Current` (a volatile
 static the mesh threads read).
 - **Fancy** (the default): the fringe, and every leaf-vs-leaf face open.
-- **Fast**: no fringe (`LeafFringe.Grows`), and a closed crown: `LeafStyle.Hides` culls a fringe leaf's face against another
+- **Fast**: no fringe (`LeafFringe.Grows`) and no grass skirts (`GrassSkirt.Hangs`) or spread (`TopSpread.Takes`), and a closed crown: `LeafStyle.Hides` culls a fringe leaf's face against another
   fringe leaf in both mesh paths, like a solid block, and `LeafStyle.FaceAlpha` gives every remaining leaf face
   `Vertex.OpaqueFoliageAlpha`, the far LOD's opaque-foliage flag, so `test-fragment.glsl`'s `lodLeaves` path fills the texture
   holes with the leaf color (gray times the biome tint, or `uLodLeafColor` on an untinted species) instead of showing the
   hollow crown through them. The shadow pass still cuts the holes.
-- **Balanced**: the closed crown of Fast with the fringe of Fancy, so the outline stays bushy. A style that instead kept the
+- **Balanced**: the closed crown of Fast with the fringe, grass skirts and spread of Fancy, so the outline stays bushy. A style that instead kept the
   outer leaves open and closed only the leaves behind them gained nothing (`plans/PERF.md`, F76 under Ruled out).
 
-A change remeshes every loaded chunk whose palette may hold a fringe leaf (`ChunkManager.RemeshFoliage`); a build already in
+A change remeshes every loaded chunk whose palette may hold a fringe leaf, and those that may hold turf, with the chunks around
+them, when the change turns the skirts and spread on or off (`ChunkManager.RemeshFoliage`); a build already in
 flight meshes again. Client-side only: the server meshes nothing. `LeafStyleTests`; `visual-examples/fancy-leaves.json` (the
 `fancyleaves` scenario op) films an oak and a forest in all three. With a style that grows the fringe, the **Leaf Fringe
 Distance** option draws the fins only on chunks within its reach (see "Shadow caster range");
@@ -331,13 +364,15 @@ Distance** option draws the fins only on chunks within its reach (see "Shadow ca
 **Biome-tinted grass and leaves.** Grass and every species' leaves (`oak_leaves`, `spruce_leaves`,
 `baobab_leaves`, `stone_pine_leaves`, all on the `foliage` palette) take their color from the
 climate at their position, Minecraft style, while `FaceTiles` keep the default colored tiles, so
-inventory icons, item drops and the held block never change. It is block data: a `biomeTint`
+inventory icons, item drops and the held block never change. A face entry's `paints` names such a colored tile and
+needs no texture for it: the atlas makes it at load from the gray one in the tint's `itemColor` (`PaintedTiles`; the
+grass block's `grass_top` and `grass_side`). It is block data: a `biomeTint`
 object on the block JSON (`BlockDefinition.BiomeTintDefinition`) names a `palette` (`grass`, the
 default, `foliage`, or `sky`, the sky grass's, see below) and a `faces` map keyed by face name (`north`..`down`, or the shorthands
 `side` and `all`). A face entry is either `{ "tile" }`, a tinted tile drawn *instead of* the
 model's face (one quad; the leaves use it on every face), or `{ "overlay", "base"? }`, a tinted
 cutout tile drawn *over* the face with `base` optionally replacing the untinted tile beneath (the
-grass side: a `dirt` base, then `grass_side_textureless`). `ModelBakeSteps.ResolveBiomeTints`
+grass side: a `dirt` base, then the turf sheet's bottom tile `grass_top_textureless_bottom`). `ModelBakeSteps.ResolveBiomeTints`
 resolves it in `ContentRegistry.BakeModels` into `BlockType.BiomeTint` (`Content/Blocks/BiomeTintFaces.cs`: `Palette` plus
 per-face `Base`/`Tinted` tiles, `NoTile` where a face has none) and throws naming the file unless
 the block `BakesGreedy` and is not translucent, so both mesh paths can treat every tinted face as a
@@ -406,7 +441,7 @@ cells from cached geometry, so it wears the `BiomeTint` tiles (`BlockCubeEmitter
 `biomeTint` argument; `BlockCubeCache.GetTinted`/`BuildTintedCube`, one cached debris mesh per
 block; a `modelTint` plant's debris is its own model with every quad
 flagged, `BuildTintedModel` through `BlockCubeEmitter.EmitModel`'s `tinted` argument, and `TintAt` reads
-its `ModelBiomeTint` palette) with gray shade-only rgb, and the cell's color comes from
+its `ModelBiomeTint` palette, or the one of the turf under it, `PlantTint.PaletteAt`) with gray shade-only rgb, and the cell's color comes from
 the plain program's per-draw `uBiomeTint` uniform (`BiomeTint.TryCellTint` at the mined cell over the
 world's `ColumnSource`, passed as `BlockDebrisSystem.Burst`'s `columns:` argument, carried by
 `BlockDebris.Tint` for each cube, and untinted white when a streamed column is missing), multiplied
@@ -470,7 +505,8 @@ fence wait is what frees the slot. The falling cubes and the break, dust and spl
 go the same way, so a collapse's hundred cubes and 512 chips are a draw per block. The wave and
 sway blocks of `test-vertex.glsl` and `shadow-vertex.glsl` must stay byte-identical — a
 `TO_WORLD(p)` macro is what lets them be, and `ChunkDrawShaderTests` guards the sway block and
-its weight decode (both read `vColor.a` at location 1).
+its weight decode (both read `vColor.a` at location 1). The `FloraPush` function and its call are held in step the same
+way (`FloraPushTests`).
 
 **Back faces.** The camera's opaque chunk pass (`TerrainPasses.DrawOpaqueRun`) culls back faces: every chunk quad
 is wound to face out of its block, so from inside the rock a cave wall or the surface's top is not drawn from behind.
@@ -496,8 +532,8 @@ caster quads, left out by the sun's direction, saved under 0.1 ms there.
 **Shadow caster range.** The shadow cascades draw a depth-only range of each chunk's opaque slice, not its camera
 mesh (`ShadowCasterMesh`, built off the main thread by the mesh scheduler's builds, `GenerateMeshData(..., shadowCasters:
 true)`; the tests and the felled-tree cell batches keep the plain build). The opaque list is laid out
-`[solid | moved | rest | fins | casters]` and `Chunk.IndexRanges` (`ChunkIndexRanges`, from
-`ChunkMeshData.CasterIndexStart`/`CasterIndexCount`/`FinIndexStart`/`FinIndexCount`) says which ranges each pass draws:
+`[solid | moved | rest | fins | spread | casters]` and `Chunk.IndexRanges` (`ChunkIndexRanges`, from
+`ChunkMeshData.CasterIndexStart`/`CasterIndexCount`/`FinIndexStart`/`FinIndexCount`/`SpreadIndexCount`) says which ranges each pass draws:
 the camera everything before the casters, the cascades the rest onward (`ShadowRanges`: the rest, then the fins' second
 windings and the casters, two commands a chunk when it has fins). *Solid* holds the visible greedy
 quads of every solid caster face, `BlockType.SolidCasterFaces` (`ModelBakeSteps.ResolveSolidCasterFaces`: a non-swaying,
@@ -510,9 +546,11 @@ a cross plant's two sides; same positions, UVs, slice and sway: the depth pass c
 same depth, and the first still draws before it in the camera order), and every solid axis-aligned rectangle (fully
 opaque slice, no sway, its four corners a rectangle's: tree wood's node boxes, tubes and rim shells, snow layers) that
 `ShadowCasterMesh.CoalesceRectangles` joins with another sharing a whole edge in the same plane and face (along one axis,
-then the other), each joined group becoming one more caster quad. *Fins* are the leaf fringe fins (`LeafFringe`): a twin pair on a
+then the other), each joined group becoming one more caster quad. *Fins* are the leaf fringe fins (`LeafFringe`) and the grass skirts (`GrassSkirt`): a twin pair on a
 fringe slice (`BlockType.IsFringeLayer`) leaves the rest for this part, every pair's first winding, then every pair's
-second, in build order, so they are the camera range's tail. That is what the **Leaf Fringe Distance** option
+second, in build order, near the camera range's tail. *Spread* is the overlays of the top spread (`TopSpread.IsOverlay`), the tail
+itself: only the camera draws them by distance, the mirror never (they lie on tops), and the cascades take them along
+with the fins, where they write no new depth. The fins are what the **Leaf Fringe Distance** option
 (`FringeDistance`, `GameSettings.FringeDistance`: 32, 64, 128 blocks or All; High 64, Ultra All) cuts: a chunk whose box
 lies farther than the reach from the camera's eye draws its camera, mirror and shadow ranges without the fins
 (`FringeDistance.ShowsFins`, read every frame, so nothing remeshes), its crowns keeping their fancy cutout faces. The
@@ -574,7 +612,7 @@ adds its whole front-to-back run in one `BeginPass` but draws it as consecutive
 `ChunkOcclusionCuller.Cull` builds a half-resolution max-depth pyramid (R32F, its storage padded to a power of
 two, only the texels covering the frame written, four levels a dispatch; `hiz-build-compute.glsl`, twin `HizPyramid`) from the HDR depth the LOD and the earlier segments
 wrote, then `hiz-cull-compute.glsl` (twin `HizOcclusion`) tests every later command: the bounds of the chunk's own
-geometry (`ChunkOccupancy`, made by the mesh worker, sway included and packed into the command's `ChunkInfo` record; opaque
+geometry (`ChunkOccupancy`, made by the mesh worker, sway and a body's push on plants included and packed into the command's `ChunkInfo` record; opaque
 vertices have no waves), cut into `PostProcessConfig.ChunkOcclusionSubBoxes` cubed sub-boxes (`HizOcclusion.SubBox`). Only
 the sub-boxes the command's 64-bit mask marks as holding geometry of its index run are tested (one mask per face bucket and
 one for the rest, `ChunkOccupancy.MaskOf`), each projected with the very

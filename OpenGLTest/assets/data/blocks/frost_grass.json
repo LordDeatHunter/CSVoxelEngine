@@ -11,5 +11,10 @@
     "parent": "block/cube_bottom_top",
     "textures": { "top": "frost_grass_top", "bottom": "permafrost", "side": "frost_grass_side" }
   },
+  // Longer blades hanging off the top edge (GrassSkirt), and the top as 3x3 tiles that creep onto the blocks beside it
+  // (TopSpread); placeholder art (USER_TODO.md)
+  "skirt": "frost_grass_side_long",
+  "edgeSheet": "frost_grass_top",
+  "spreadRank": 40,
   "footstepDust": true
 }

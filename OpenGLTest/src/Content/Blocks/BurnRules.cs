@@ -47,5 +47,5 @@ public static class BurnRules
     // What the wood rule may light without being asked: nothing a burn could not take out whole
     private static bool CanBurnAway(BlockDefinition definition, BlockRenderer renderer) =>
         !(definition.Fluid ?? false) && !(definition.Unbreakable ?? false) && !(definition.SiteLocked ?? false)
-        && renderer is not (BlockRenderer.Multiblock or BlockRenderer.MultiblockPart);
+        && renderer is not (BlockRenderer.Multiblock or BlockRenderer.MultiblockPart or BlockRenderer.WheelRim);
 }

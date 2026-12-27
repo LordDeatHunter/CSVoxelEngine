@@ -91,7 +91,7 @@ internal sealed class TerrainPasses : IDisposable
         var zone = TraceRecorder.Zone("world.walk");
         _visibleChunks.Clear();
 
-        var planes = new FrustumLanes(frustum, Chunk.Size);
+        var planes = new FrustumLanes(frustum, Chunk.Size, _owner.FloraPush.LeanReach);
         for (var i = 0; i < chunks.Count; i += ChunkCullTable.Lanes)
         {
             var (x, y, z) = chunks.Corners(i);
@@ -117,6 +117,7 @@ internal sealed class TerrainPasses : IDisposable
         _owner.ChunkDraws.BeginPass(_visibleChunks.Count * ChunkIndexRanges.MaxFacingRuns);
 
         var fringeReach = FringeDistance.BlocksOf(GameSettings.FringeDistance);
+        var spreadReach = FringeDistance.SpreadReach(fringeReach);
         var eye = camera.RenderEye;
         Span<int> firsts = stackalloc int[ChunkIndexRanges.MaxFacingRuns];
         Span<int> counts = stackalloc int[ChunkIndexRanges.MaxFacingRuns];
@@ -125,7 +126,8 @@ internal sealed class TerrainPasses : IDisposable
             var slice = chunk.OpaqueSlice!.Value;
             var ranges = chunk.IndexRanges;
             var fins = FringeDistance.ShowsFins(chunk.WorldMin, eye, fringeReach);
-            var runs = ranges.FacingRuns(ranges.CameraIndexCount(fins), eye, chunk.WorldMin, firsts, counts);
+            var spread = FringeDistance.ShowsFins(chunk.WorldMin, eye, spreadReach);
+            var runs = ranges.FacingRuns(ranges.CameraIndexCount(fins, spread), eye, chunk.WorldMin, firsts, counts);
             var alpha = MathF.Min(1F, (float)(chunk.lifetime / Chunk.MAX_LIFETIME));
             for (var r = 0; r < runs; r++)
                 _owner.ChunkDraws.AddRange(slice, firsts[r], counts[r], chunk.WorldMin, alpha, chunk.Occupancy,

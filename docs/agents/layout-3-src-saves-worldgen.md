@@ -95,6 +95,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       RenderScales.cs          # the Render Scale levels (Auto, then 50%..100%) and the render length at a scale
       ShadowQualities.cs       # the Shadow Quality levels (Low: near cascade only; Medium: the far map reused longer; High);
                                #   AnisotropicCasters (below Ultra the leaf alpha test skips the anisotropy)
+      FloraPushLevels.cs       # the Plants Move Away levels: Disabled, Player Only, All Players, All Mobs
       GraphicsPresets.cs       # the preset table as data; Shown (the selector's preset or Custom), Matching
       HardwareInfo.cs          # the detected machine: GL renderer and vendor, VRAM, cores, RAM (Unknown; ToString logs it)
       GpuKind.cs               # software, integrated, dedicated or unknown GPU
@@ -130,6 +131,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       CastingManager.cs        # one cast per mold cell: pour from a held crucible (the metal PourRecipe picks), cool, collect
       DropCollector.cs         # one player a drop may fly to on a multiplayer server
       DropManager.cs           # owns the live item drops: spawns them where blocks break (one pile per kind), bunches them up, pulls nearby ones toward the player
+      HotMetalQuench.cs        # dropped hot metal touching water turns into its cold item, crediting its thrower (authoritative)
       DropPickup.cs            # World component: the per-frame drop collection (the local player, or every
                                #   connected player on a server, plus goblin scavenging), its sound and sparkle, and a
                                #   server's queued PickupFx for the broadcast; ShowOwn puts a pickup on the player's HUD
@@ -225,6 +227,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   the reach rule for either that singleplayer and the server share
         ChestLids.cs           # GL-free: which chests stand open (at least one viewer) and what each lid plays (open,
                                #   close, the locked wobble), the viewed cells on the wire (the end of StationState)
+      Bells/                   # the bells a right-click rings
+        BellState.cs           # GL-free: a bell's state byte, the last stroke's push and the bit that turns over with each
+        BellSwing.cs           # one bell mid-swing as drawn: cell, id, lean, and its matrix about the hook
+        BellSwings.cs          # GL-free: the bells mid-swing on this side, SwingingCells, the Rung event and the final remesh
       Doors/                   # the swinging doors
         DoorSwings.cs          # GL-free: the doors that are mid-swing (started by the toggle and by a server's block
                                #   change), their eased progress, the reverse midway, SwingingCells and the final remesh
@@ -235,7 +241,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   their own collision, and squeezes a pinned player out of the arrived panel
       HellMobManager.cs        # the hell mobs: AI tick, the brute's blow at its impact, the casters' fire bolts
                                #   (MobMissiles; damage + burning), loot, despawn, the hell-only ring spawn (packs by layer)
-      KilnBakeChamber.cs       # a kiln's bake chamber: loads one bake input up to the cap, bakes it while lit, keeps the results
+      KilnBakeChamber.cs       # a kiln's bake chamber (and a bloomery's, for metal): loads one bake input or cold metal up to the cap, bakes it while lit, keeps the results
       KilnCarburizer.cs        # a smeltery's carburizer: packed blooms and coke, the bloomery heat model, steel blooms waiting
       KilnSnapshots.cs         # the kiln registry's stations.json and StationState shape (Capture, Restore, Write, Read)
       KilnManager.cs           # kiln block entities keyed by anchor: fuel, ignition, the crucible
@@ -290,7 +296,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         WeatherDraw.cs         # the weather's own random draw of column tops near the players, beside the random tick
         IWeatherDrawBehavior.cs # what the weather does to a drawn column top (Active, Chance, Visit)
         Snowfall.cs            # the draw's snowfall: a first layer on a top that carries snow, a snow cell grows, cap and drift
-        ColumnTops.cs          # the exposed top of a column from under the clouds down, air chunks skipped by palette
+        ColumnTops.cs          # the exposed top of a column from under the clouds down, air chunks skipped by palette; none
+                               #   on a column that stands into the clouds
         SnowCover.cs           # where snow lies: CarriesSnow/ShedsSnow, SnowfallAt (LocalWeather), CapAt, IsCold
         HeatField.cs           # the heat reaching a cell from warms blocks and lit fires: falloff, palette skip, wall line test
         WeatheringInputs.cs    # this frame's weather, daylight and lit fire cells, handed by World to the random tick
@@ -1138,15 +1145,20 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         SkyFlora.cs            # an island column's sparkle top, the plant over it and the vine under it: part of the
                                #   one column rule BlockAt and the stamp share
         SkyLandmasses.cs       # the great sky landmasses: sites, the warped elliptical coast, the per-plate column rule,
-                               #   the zone influence and the plates under an island's disc (TryFindPlates)
+                               #   the zone influence, the plates under a Legacy island's disc (TryFindPlates) and whether an
+                               #   organic island stands too close to its land (Crowds)
         SkyPlate.cs            # a landmass's plate at one column: missing or not, border and site distance, its own base
                                #   height, hills, keel, rift, peak, terraces; its closed-form Floor and Ceiling
         SkyPlates.cs           # the Voronoi plates a landmass is shattered into (warped borders, seeds 221-222), each
                                #   plate's shape rolled from its site hash and kept inside the band
-        SkyIsland.cs           # one accepted island: center, nominal radius, base height, rise, underside depth, shape and
-                               #   variant (a landmass: aspect, turn, plate spacing); an ordinary island's Floor and Ceiling
-        SkyIslandShape.cs      # the ordinary island forms: Dome, Mesa, Spire, Crater, Terraced, Lobed, Shard
-        SkyIslandShapes.cs     # which shape an island rolls, how high and deep it makes it, and each shape's column rule
+        SkyPlateLand.cs        # a Dynamic world's plate land: rounded lumpy hulls, rolling tops (seeds 234-237)
+        SkyIsland.cs           # one accepted island: center, bounding radius, base height, its Plan (organic) or its rise,
+                               #   underside depth, shape and variant (Legacy), or its aspect, turn and plate spacing (a landmass)
+        SkyIslandBuffer.cs     # stack room for the islands of one box
+        ISkyIslandSink.cs      # what a walk over a box's islands hands them to
+        LegacySkyIslands.cs    # a Legacy world's ordinary islands, frozen: hashed cells and layers in the first band
+        SkyIslandShape.cs      # a Legacy world's island forms: Dome, Mesa, Spire, Crater, Terraced, Lobed, Shard, Lake
+        SkyIslandShapes.cs     # which shape a Legacy island rolls, how high and deep it makes it, and each shape's column rule
                                #   (lobed outline, seed 223; top profile, underside, stalactites)
         SkyIslandGenerator.cs  # the point queries (TryGetColumn the highest span, CollectSpans every stacked span, BlockAt
                                #   with the flora) and the stamp, which collects a chunk's few islands once; first island
@@ -1160,15 +1172,29 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   in a SkyTreeSpace and cached (the twelfth GenerationalCache), stamped after the islands
         SkyTreeSpace.cs        # the ITreeSpace a sky tree grows in: its own cell's columns, the band's open sky only,
                                #   clear of every stacked island's span
-        SkyIslands.cs          # where the islands are: hashed zones (ZoneAt, TryGetZone, tiers), hashed islands everywhere
-                               #   in the band in IslandLayers layers per cell (large in the open sky, crumbs round a landmass), denser inside zones, stacked clear over one another and
-                               #   over or under landmass plates (TryGetIsland, CollectIslands, MaxIslandsPerBox); the
+        SkyIslands.cs          # where the islands are: hashed zones (ZoneAt, TryGetZone, tiers) and the one list of a box's
+                               #   islands, organic or Legacy, and landmasses (CollectIslands, Reach, MaxIslandsPerBox); the
                                #   outline/top/stalactite noises
-        SkyCloudBatches.cs     # the chunky cloud batches between the islands and the collars round small ones: one per
+        SkyCloudBatches.cs     # the lobed and worm clouds between the islands and the collars round small ones: one per
                                #   cell and slot, gap from islands and citadels, air only (Dynamic only)
-        SkyStoreys.cs          # the sky's storeys: the first band and the overlapping upper bands over it, their layers,
+        SkyStoreys.cs          # the sky's storeys: the first band and the overlapping upper bands over it,
                                #   the landmass sets, the storey of a height (OfHeight); Live is 1 in a Legacy world
         SkyZone.cs             # the zone at a point: weight, tier (bigger is rarer; L-15 spawns by it), radius, center
+        Islands/               # a Dynamic world's organic islands (see "Sky islands")
+          SkyIslandSites.cs    # where they stand: a 3D cell grid per size tier, bigger tiers and lower hashes first; cached
+          SkyIslandPlan.cs     # one island before it is built: place, form, lobes, tubes, drums, bounds, feature roll
+          SkyIslandForm.cs     # the forms: Hull, Flat, Tall, Cluster, Crescent, Pierced, Arch, Ledge, Neck, Shard
+          SkyIslandForms.cs    # the shares of the forms and how each lays out its lobes and tubes
+          SkyLobe.cs           # one lobe: an ellipse with a gentle rise and a rounded hull, tilted
+          SkyTube.cs           # a neck or arch of rock, or a hole
+          SkyDisc.cs           # the drum round one part, what the spacing is measured by
+          SkyIslandBuilder.cs  # builds the land: density on a lattice, spans, the biggest connected body (seeds 227-229, 238)
+          SkyIslandBody.cs     # the built land: every column's spans, the feature, the level spots asked for
+          SkyIslandBodies.cs   # the cache of built bodies
+          SkySpan.cs           # one run of cells of a column, with the water on it
+          SkyIslandFeature.cs  # what an island carries: None, Lake, Orchard
+          SkyIslandFeatures.cs # the feature roll and how each is built into the finished land
+          SkyIslandGround.cs   # the queries for what stands on or hangs under an island: TryFindLevel, TryUnderside
       WorldgenStats.cs         # lock-free worldgen timing from the generation workers,
                                #   drained once a second by FrameProfiler
       WormCarver.cs            # worm-carved tunnels: per-XZ-cell deterministic paths, cached, carved sphere by sphere
@@ -1201,7 +1227,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         StationLayout.cs       # a station's shape: footprint, terminus, ports, the main line, siding and dead end spans, carts
         StationStamp.cs        # a station's hall: carve, platform, posts, lanterns, goods, buffers and a terminus vein
         RailTrackLayout.cs     # TrackGenerator.Layout: the link and station spans that start in a chunk column
-      Uplands/                 # temperate hill country, Dynamic only (see Biomes, "Double hills", "Earth pillars", "Hill outcrops" and "Lifted land")
+      Uplands/                 # temperate hill country, Dynamic only (see Biomes, "Double hills", "Earth pillars", "Hill outcrops", "Lifted land" and "Foot shelves")
         DoubleHills.cs         # stacked hills (base swell, back hill, hump) on temperate land: a LandHeight term
         DoubleHillClimate.cs   # the land weights the stacked hills fade out by (sea, desert, arid, jungle, highland, wetland)
         DoubleHillTiers.cs     # one column's three tier shares (base, back hill, hump)
@@ -1214,6 +1240,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         HillOutcropStamp.cs    # a chunk's share of every outcrop reaching it (air above ground, soil under it); its band
         LiftedLand.cs          # lifted blocks of grass land: cached verdicts, the LandHeight lift term, the rim soil
         LiftedLandSite.cs      # one accepted lifted block: center, radius, reach, lift, tilt, tier, outlines
+        FootShelves.cs         # flat grass shelves with a boulder wall: cached verdicts, the LandHeight term, the rock's soil
+        FootShelfSite.cs       # one accepted shelf (center, top, outline, wall angle) and FootShelfColumn, its share of a column
       Karst/                   # the karst islets in the sea and the lakes (see Biomes, "Karst islets"; Dynamic only)
         KarstIslets.cs         # the cached sea and lake cluster verdicts: water gates, scatter, islet shapes; Gather,
                                #   IsletAt and the flora biome of a sea islet's top
@@ -1305,7 +1333,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         JitteredCells.cs       # a jittered Voronoi: nearest and second cell with hashes and the edge gap
         TiltedSlab.cs          # a thick plate tipped by yaw and pitch, with jagged ends and sides
         FloatingRock.cs        # a flat-domed, keeled, lobed rock mass hanging in the air
-        LobedCumulus.cs        # a chunky cumulus: overlapping flattened lobes cut flat underneath, one body
+        PuffCloud.cs           # a bounded cloud: the union of overlapping puffs, rounded above and below, one body
+        CloudPuff.cs           # one puff: an ellipsoid
+        CloudForm.cs           # Lobed, Collar or Worm
+        LobedCumulus.cs        # grows a lobed cloud: a main lobe and a few smaller ones
+        CloudWorm.cs           # grows a worm cloud: a bending chain of puffs, level, arched or hanging at one end
         HollowDome.cs          # a lobed dome shell round a hall, with an oculus, a doorway and a leveling skirt
         LobedOutline.cs        # a hashed lobed outline (three cosine lobes) and the per-column rim jitter
         BowlPool.cs            # a small pool's lobed bowl (or two): level at the lowest rim, bank, shrink-to-fit, ShapeColumn (hot springs, oil)
@@ -1314,8 +1346,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         ArchRib.cs             # a roughened rib swept over half an ellipse from foot to foot (the desert arches)
         RockBore.cs            # a hollow: flat floor, rounded roof, flared mouths, rough walls (tunnels, alcoves)
         WaveSwell.cs           # summed rounded domes less a winding trough: the wave rock's surface
-      Ranges/                  # the extreme ranges, the rock towers and the wild massifs (see Biomes, "Extreme ranges",
-                               #   "Rock towers", "Wild massifs")
+      Ranges/                  # the extreme ranges, the rock towers, the wild massifs, the craggy and the trailed ranges (see
+                               #   Biomes, "Extreme ranges", "Rock towers", "Wild massifs", "Craggy ranges", "Trailed ranges")
         ExtremeRanges.cs       # the 0..1 range profile (region, warped spine, wall, dome, crests), the summit, Apply
                                #   (the stepped climb), the bare-rock, scree-foot and funky-share rules
         RockTowers.cs          # the tower sites (cached verdicts, per-thread window), Apply, the bare/scree/kind sample,
@@ -1324,6 +1356,26 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         WildMassifs.cs         # WildColumn (target, fade, bare) and the massif sites (cached verdicts, per-thread window):
                                #   the horns' concave rise, crags and terraces, the tarn, Sample, TarnAt, IsNear, snow/tree/funk hooks
         WildMassifSite.cs      # a massif site, MassifHorn (lobed distance, concave rise and slope) and MassifTarn
+        CraggyRanges.cs        # the craggy range sites (cached verdicts, per-thread window): body, ribs, ledges, Sample, IsNear
+        CraggyRangeSite.cs     # one craggy range: its bent crest line, summits, widths and ledges
+        CraggyRangeVerdict.cs  # where a craggy range may stand: the spots tried and the land each must keep off
+        CraggyColumn.cs        # a range's share of a column: target, fade, bare, ledge, hollow, trail floor; Apply
+        CraggyHollows.cs       # the band pass that opens the hollows under the ledges and the rooms over carved trails, always
+                               #   below a solid roof
+        RangeSites.cs          # the hashed mountains as one: IsNear, IsRangeNear, the craggy or trailed Sample, ShedsSnow
+        RangeColumns.cs        # what the ranges leave in one chunk column: on a range, hollowed, trail floors
+        TrailRanges.cs         # the great and mid ranges: Sample, IsNear, TakesPlaceOf, HasTrailIn, snow line, cloud gap
+        TrailRangeTier.cs      # one class of trailed range: its lattice, size, ceiling, teeth
+        TrailRangeLattice.cs   # a class's hashed cells: cached bodies and sites, per-thread window, At, IsNear, Crowds
+        TrailRangeVerdict.cs   # where a body may stand, its skyline, which of two neighbors stands, its trails
+        TrailRangeSite.cs      # one trailed range: a craggy body and its trails
+        RangeTrail.cs          # a trail's middle line and the lookup of its nearest point
+        TrailWalk.cs           # the walk up the smooth face: legs, switchbacks, going back where one leads nowhere
+        TrailTracer.cs         # lays a walk out as a trail: moved in or out, rounded, smoothed, graded, checked
+        TrailStretches.cs      # which stretches are carved, plain or extruding, and where a rim stands
+        TrailShape.cs          # the rock round a trail at one column: floor, wall, shoulder, roof, rim
+        TrailRows.cs           # the trail floors of one chunk column
+        TrailPaving.cs         # the floors' patches of cobble, gravel, stone and grass, by biome and height
       Coast/                   # the sea cliffs (see Biomes, "Sea cliffs"; Dynamic only)
         SeaCliffs.cs           # the region mask, the cliff height profile (Shape), the headland hook, face distance
         SeaCliffSite.cs        # one site: kind, coast point, inland direction, sizes, side, skylight; Along, Across

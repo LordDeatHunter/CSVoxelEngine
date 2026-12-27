@@ -7,16 +7,15 @@ using VoxelEngine.Player;
 namespace VoxelEngine.Interaction;
 
 /// <summary>
-/// Quenching (PR-6): a right-click on water with a hot forged part in hand (an item with a
-/// <c>recipes/quench</c> recipe) turns one of it into the finished part, counted as a craft for quests. Flour is
-/// wetted into dough the same way, with its recipe's own sound. Owned by <see cref="BlockInteractions"/>; main
+/// Wetting: a right-click on water with an item in hand that has a <c>recipes/quench</c> recipe (flour) turns one of it into
+/// the result (dough), counted as a craft for quests. Hot metal is thrown in instead (<see cref="Simulation.HotMetalQuench"/>). Owned by <see cref="BlockInteractions"/>; main
 /// thread only. A client claims the click and leaves the change to its server.
 /// </summary>
 internal sealed class QuenchInteraction(World world, ChunkManager chunks)
 {
     private ushort _water;
 
-    /// <summary>Claims a right-click on a water cell with a quenchable item in hand and quenches one of it: the input
+    /// <summary>Claims a right-click on a water cell with a item in hand that water changes and wets one of it: the input
     /// leaves the hand and its result goes to the inventory, or drops where it does not fit.</summary>
     internal bool TryQuench(float maxDistance, PlayerContext player)
     {
@@ -29,7 +28,6 @@ internal sealed class QuenchInteraction(World world, ChunkManager chunks)
 
         inventory.ConsumeSelected();
         world.Sounds.PlayAt(recipe.Sfx ?? SfxLibrary.QuenchGroup, hit + new Vector3(0.5f));
-        // A quenched part is the end of its work, so it counts as a craft, like the forge's hot part before it
         player.Quests?.OnCrafted(recipe.ResultId, recipe.ResultCount);
         world.DropSpawner.Spawn(recipe.ResultId, hit, recipe.ResultCount - inventory.AddUpTo(recipe.ResultId, recipe.ResultCount));
         return true;

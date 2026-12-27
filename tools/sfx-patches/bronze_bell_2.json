@@ -1,0 +1,196 @@
+{
+  "name": "bronze_bell_2",
+  "seed": 1602,
+  "duration": 6000,
+  "layers": [
+    {
+      "id": "ring",
+      "source": {
+        "type": "modal",
+        "modes": [
+          {
+            "hz": 115.1,
+            "gain_db": -7,
+            "decay_ms": 13000
+          },
+          {
+            "hz": 115.5,
+            "gain_db": -16,
+            "decay_ms": 11700.0
+          },
+          {
+            "hz": 230.2,
+            "gain_db": -5,
+            "decay_ms": 9000
+          },
+          {
+            "hz": 230.8,
+            "gain_db": -14,
+            "decay_ms": 8100.0
+          },
+          {
+            "hz": 273.9,
+            "gain_db": -1,
+            "decay_ms": 9000
+          },
+          {
+            "hz": 274.6,
+            "gain_db": -10,
+            "decay_ms": 8100.0
+          },
+          {
+            "hz": 345.3,
+            "gain_db": -12,
+            "decay_ms": 5000
+          },
+          {
+            "hz": 460.4,
+            "gain_db": 0,
+            "decay_ms": 7000
+          },
+          {
+            "hz": 461.3,
+            "gain_db": -9,
+            "decay_ms": 6300.0
+          },
+          {
+            "hz": 577.8,
+            "gain_db": -9,
+            "decay_ms": 3600
+          },
+          {
+            "hz": 612.3,
+            "gain_db": -10,
+            "decay_ms": 3200
+          },
+          {
+            "hz": 690.6,
+            "gain_db": -2,
+            "decay_ms": 4200
+          },
+          {
+            "hz": 960.0,
+            "gain_db": -4,
+            "decay_ms": 2800
+          },
+          {
+            "hz": 1250.0,
+            "gain_db": -7,
+            "decay_ms": 1900
+          },
+          {
+            "hz": 1565.4,
+            "gain_db": -10,
+            "decay_ms": 1300
+          },
+          {
+            "hz": 1887.7,
+            "gain_db": -13,
+            "decay_ms": 900
+          }
+        ]
+      },
+      "gain_db": 0,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            4200,
+            1
+          ],
+          [
+            5950,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "beam",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.75,
+        "damping": 0.5,
+        "mode_count": 10,
+        "strike": {
+          "hardness": 0.35,
+          "position": 0.28
+        },
+        "hz": 150
+      },
+      "gain_db": -9,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            110,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "contact",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -14,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 700,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            28,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 50,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.4,
+        "decay_ms": 1500,
+        "mix": 0.14,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -17,
+      "peak_db": -1
+    }
+  }
+}

@@ -140,7 +140,8 @@ internal sealed class InventoryPanelRenderer
                         headingDegrees, time, RowRarity(inventory, row.Id, row.InstanceId), mark.Accent,
                         instance ? inventory.ToolDurabilityFraction(row.InstanceId) : null, hotbarSlot: mark.HotbarSlot,
                         pick: _pickFade.Amount(SelectionFade.KeyOf(row.Id, row.InstanceId), time),
-                        ammo: AmmoOf(inventory, row.Id), orbFill: OrbFillIconRenderer.FillOf(inventory, row.InstanceId));
+                        ammo: AmmoOf(inventory, row.Id), orbFill: OrbFillIconRenderer.FillOf(inventory, row.InstanceId),
+                        look: FluidLayer.FrameOf(inventory.GetToolStack(row.InstanceId)));
                 }
             }
             if (rowCount == 0)
@@ -254,7 +255,7 @@ internal sealed class InventoryPanelRenderer
     /// </summary>
     internal void DrawEntryRow(UiRect row, UiRect list, int index, ushort id, string name, string count, bool selected,
         bool dim, float headingDegrees, float timeSeconds, Rarity rarity, Rgba? accent = null, float? durability = null,
-        float trailing = 0f, int hotbarSlot = -1, float? pick = null, int? ammo = null, OrbFillComponent? orbFill = null)
+        float trailing = 0f, int hotbarSlot = -1, float? pick = null, int? ammo = null, OrbFillComponent? orbFill = null, int look = 0)
     {
         var layout = new ListRowLayout(row, RowIcon, trailing);
         var picked = pick ?? (selected ? 1f : 0f);
@@ -268,7 +269,7 @@ internal sealed class InventoryPanelRenderer
         var barColor = accent ?? (selected ? SelectedBorderColor : SlotBorderColor);
         _ui.DrawRect(layout.Accent.Center, layout.Accent.Size, dim ? TextDim : barColor);
 
-        _ui.DrawIdIcon(layout.Icon.Center, RowIcon, id, headingDegrees, timeSeconds);
+        _ui.DrawIdIcon(layout.Icon.Center, RowIcon, id, headingDegrees, timeSeconds, look: look);
         _ui.OrbFills.Draw(layout.Icon.Center, RowIcon, id, orbFill);
         if (hotbarSlot >= 0)
             DrawHotbarChip(layout.HotbarChip, hotbarSlot);
@@ -310,7 +311,8 @@ internal sealed class InventoryPanelRenderer
         DrawEntryRow(ItemRow(row, offset, rowCount), ListClip(), row, hit.Id, hit.Name,
             mark.CountLabel(hit.ToolInstance != 0 ? "1" : hit.Count.ToString()), selected, false, headingDegrees,
             timeSeconds, RowRarity(inventory, hit.Id, hit.ToolInstance), mark.Accent, hotbarSlot: mark.HotbarSlot,
-            ammo: AmmoOf(inventory, hit.Id), orbFill: OrbFillIconRenderer.FillOf(inventory, hit.ToolInstance));
+            ammo: AmmoOf(inventory, hit.Id), orbFill: OrbFillIconRenderer.FillOf(inventory, hit.ToolInstance),
+            look: FluidLayer.FrameOf(inventory.GetToolStack(hit.ToolInstance)));
     }
 
     // The shots a bow row's item has in the inventory (see BowShot.AmmoCount), null for anything that is no bow
@@ -332,7 +334,8 @@ internal sealed class InventoryPanelRenderer
         DrawEntryRow(ItemRow(row, offset, rowCount), ListClip(), row, id, name, mark.CountLabel(count.ToString()), selected,
             false, headingDegrees, timeSeconds, RowRarity(inventory, id, instance), mark.Accent,
             instance != 0 ? inventory.ToolDurabilityFraction(instance) : null,
-            InventoryPanelLayout.CatalogButtonsTrailing, mark.HotbarSlot, pick);
+            InventoryPanelLayout.CatalogButtonsTrailing, mark.HotbarSlot, pick,
+            look: FluidLayer.FrameOf(inventory.GetToolStack(instance)));
         for (var which = 0; which < InventoryPanelLayout.CatalogButtonCount; which++)
         {
             if (!InventoryPanelLayout.ShowsCatalogButton((InventoryPanelLayout.CatalogButton)which, id, instance)) continue;

@@ -15,6 +15,9 @@ public readonly record struct FireLight(Vector3 Cell, Vector3 Color, float Stren
     /// <summary>The default campfire-orange light at full strength.</summary>
     internal static FireLight Warm(Vector3 cell) => new(cell, FrameLighting.CampfireLightColor, 1f);
 
+    /// <summary>The dim light of a hot metal piece.</summary>
+    internal static FireLight HotMetal(Vector3 cell) => new(cell, FrameLighting.CampfireLightColor, HeatConfig.LightStrength);
+
     /// <summary>
     /// The light a block of this id gives off in a hand: its palette color (slot 0 is the warm default) scaled by
     /// its emission relative to a torch.

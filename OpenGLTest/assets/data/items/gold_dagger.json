@@ -1,5 +1,5 @@
 {
-  // Gold Dagger: cast whole (recipes/cast/gold_dagger.json). A quick two-phase slice,
+  // Gold Dagger: hafted from its cast head (recipes/gold_dagger.json). A quick two-phase slice,
   // lighter than its metal's sword. Placeholder sprite from tools/generate-blade-sprites.py (USER_TODO.md).
   "name": "Gold Dagger",
   "texture": "assets/textures/items/gold_dagger.png",

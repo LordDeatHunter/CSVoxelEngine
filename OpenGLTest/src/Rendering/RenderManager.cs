@@ -6,6 +6,7 @@ using Silk.NET.Maths;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Arcana;
+using VoxelEngine.Effects.Flora;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Effects.Sky;
 using VoxelEngine.Effects.Surfaces;
@@ -407,6 +408,9 @@ public class RenderManager : IDisposable
     /// <summary>The swinging doors' draws: each door that is mid-swing as one turning panel.</summary>
     internal DoorPasses Doors { get; private set; }
 
+    /// <summary>The struck bells' draws: each bell that is swinging.</summary>
+    internal BellPasses Bells { get; private set; }
+
     /// <summary>The Lost Gardens' draws: gates and vines that move, and the small keys.</summary>
     internal GardenPass Garden { get; private set; }
 
@@ -468,6 +472,9 @@ public class RenderManager : IDisposable
 
     /// <summary>This frame's lava disturbances, packed for the world programs (<see cref="LavaStirUniforms"/>).</summary>
     internal LavaStirField LavaStirs { get; } = new();
+
+    /// <summary>This frame's bodies that push plants aside, for the world and shadow programs (<see cref="FloraPushUniforms"/>).</summary>
+    internal FloraPushField FloraPush { get; } = new();
 
     /// <summary>This frame's struck forcefield, for the world programs (<see cref="ForcefieldUniforms"/>).</summary>
     internal ForcefieldHit StruckForcefield { get; set; } = ForcefieldHit.None;
@@ -727,6 +734,7 @@ public class RenderManager : IDisposable
         Statues = new StatuePasses(gl, this);
         EntOaks = new EntOakPasses(gl, this);
         Doors = new DoorPasses(gl, this);
+        Bells = new BellPasses(gl, this);
         Garden = new GardenPass(gl, this);
         Channels = new ChannelPass(gl, this);
         SealSlab = new SealSlabPass(gl, this);
@@ -832,6 +840,7 @@ public class RenderManager : IDisposable
         // Wind ripples on the "windRipples" tiles' up faces (SandRipple); 0 strength leaves them off
         program.SetUniform("uSandRipple", SurfaceShadingConfig.SandRippleStrength);
         program.SetUniform("uSandRippleLayers", SandRipple.Layers(BlockType.Types.Values));
+        program.SetUniform("uSandRippleReach", SandRipple.Reach(BlockType.Types.Values));
         program.SetUniform("uSandRippleShape", new Vector4(SurfaceShadingConfig.SandRippleWavelengthBlocks,
             SurfaceShadingConfig.SandRippleStossShare, SurfaceShadingConfig.SandRippleMeanderBlocks,
             SurfaceShadingConfig.SandRippleAmbientShare));
@@ -1191,6 +1200,7 @@ public class RenderManager : IDisposable
         program.SetUniform("uWaterCausticStrength", GameSettings.WaterCaustics);
         RippleUniforms.Apply(program, WaterRipples);
         LavaStirUniforms.Apply(program, LavaStirs);
+        FloraPushUniforms.Apply(program, FloraPush);
         ForcefieldUniforms.Apply(program, StruckForcefield);
         TremblingTower.Apply(program);
         program.SetUniform("uLightViewProj", _nearShadow.ViewProj);
@@ -1316,13 +1326,18 @@ public class RenderManager : IDisposable
         _drawAlpha = alpha;
     }
 
+    /// <summary>Set around the draw of a hot metal piece whose texture does not tell: an ingot carried as its block model
+    /// samples the block atlas.</summary>
+    internal bool HotDraw { get; set; }
+
     /// <summary>
     /// What glows in the coming plain-program draw (the shader's <c>uEmissiveMode</c>). A self-lit draw
     /// (<paramref name="selfLit"/>, <see cref="EntityLightSample.Glows"/>) glows whole at
     /// <see cref="PostProcessConfig.SelfLitEmissive"/>; otherwise it is read off the
     /// texture bound on unit 0, so no draw site has to say: the block atlas means the tile table (a
     /// falling block, a drop, a held block), a texture registered in <see cref="EmissiveTextures"/> (an
-    /// item sprite, an entity skin) means its own mask on <see cref="EmissiveMaskUnit"/>, and anything
+    /// item sprite, an entity skin) means its own mask on <see cref="EmissiveMaskUnit"/>, a hot metal piece's (or a draw
+    /// under <see cref="HotDraw"/>) means the heat look, and anything
     /// else, or a unit 0 the cache no longer knows, means nothing.
     /// </summary>
     internal void SetDrawEmissive(bool selfLit)
@@ -1331,7 +1346,12 @@ public class RenderManager : IDisposable
         var mode = 0;
         var mask = _whiteMask;
         var strength = PostProcessConfig.SelfLitEmissive;
-        if (!selfLit && bound != 0 && bound == textureAtlas)
+        if (HotDraw || (bound != 0 && EmissiveTextures.IsHot(bound)))
+        {
+            mode = 3;
+            worldShader.SetUniform(_locEmissiveStrength, PostProcessConfig.HotMetalEmissive);
+        }
+        else if (!selfLit && bound != 0 && bound == textureAtlas)
         {
             mode = 1;
         }
@@ -1367,6 +1387,7 @@ public class RenderManager : IDisposable
         Statues.Dispose();
         EntOaks.Dispose();
         Doors.Dispose();
+        Bells.Dispose();
         Garden.Dispose();
         Channels.Dispose();
         SealSlab.Dispose();

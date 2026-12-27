@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen;
 
@@ -24,7 +25,8 @@ internal static class ChunkFluidQueries
         if (manager.TryGetCell(x, y + 1, z, out var above, out _) && BlockType.HoldsFluid(above))
             return y + 1f;
 
-        // A submerged plant stands in a source; its state byte is its own, not a level
+        // A submerged plant stands in a source; its state byte is its own, not a level. A flooded block holds its level
+        FloodedBlocks.See(ref id, ref state);
         return y + (BlockType.IsFluid(id) ? FluidState.SurfaceHeight(state) : FluidState.SourceHeight);
     }
 
@@ -77,11 +79,16 @@ internal static class ChunkFluidQueries
         return MathF.Max(walked, level + FluidState.SourceHeight);
     }
 
-    // The live world as a FluidFlow cell reader: unloaded chunks report no cell
+    // The live world as a FluidFlow cell reader: unloaded chunks report no cell, and a block fluid flows through the
+    // fluid in it
     private readonly struct LiveCells(ChunkManager m) : IFluidCellReader
     {
-        public bool TryGetCell(int x, int y, int z, out ushort id, out byte state) =>
-            m.TryGetCell(x, y, z, out id, out state);
+        public bool TryGetCell(int x, int y, int z, out ushort id, out byte state)
+        {
+            if (!m.TryGetCell(x, y, z, out id, out state)) return false;
+            FloodedBlocks.See(ref id, ref state);
+            return true;
+        }
     }
 
     /// <summary>

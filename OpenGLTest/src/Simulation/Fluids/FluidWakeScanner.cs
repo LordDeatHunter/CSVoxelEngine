@@ -130,11 +130,11 @@ internal sealed class FluidWakeScanner
                     var ni = (nx << Chunk.SizeShift) | nz;
 
                     // The fluid side is judged against the column of the chunk that holds it
-                    if (BlockType.IsFluid(here)
+                    if (FluidWakeRules.HoldsFlow(here)
                         && FluidWakeRules.IsWakeTarget(there, worldY, neighborHeights[ni],
                             worldY, ownHeights[hi], ownWater[hi]))
                         _schedule.ScheduleLocal(chunk, hx, ly, hz);
-                    else if (BlockType.IsFluid(there)
+                    else if (FluidWakeRules.HoldsFlow(there)
                         && FluidWakeRules.IsWakeTarget(here, worldY, ownHeights[hi],
                             worldY, neighborHeights[ni], neighborWater[ni]))
                         _schedule.ScheduleLocal(neighbor, nx, ly, nz);
@@ -151,7 +151,7 @@ internal sealed class FluidWakeScanner
             {
                 // Same column for the hole below and the fluid over it
                 var i = (lx << Chunk.SizeShift) | lz;
-                if (BlockType.IsFluid(chunk.GetLocalBlock(lx, 0, lz))
+                if (FluidWakeRules.HoldsFlow(chunk.GetLocalBlock(lx, 0, lz))
                     && FluidWakeRules.IsWakeTarget(below.GetLocalBlock(lx, Chunk.SizeMask, lz),
                         chunk.LowerBoundY - 1, ownHeights[i],
                         chunk.LowerBoundY, ownHeights[i], ownWater[i]))
@@ -166,7 +166,7 @@ internal sealed class FluidWakeScanner
             {
                 // The chunk above shares this column, so its column data is ownColumn too
                 var i = (lx << Chunk.SizeShift) | lz;
-                if (BlockType.IsFluid(above.GetLocalBlock(lx, 0, lz))
+                if (FluidWakeRules.HoldsFlow(above.GetLocalBlock(lx, 0, lz))
                     && FluidWakeRules.IsWakeTarget(chunk.GetLocalBlock(lx, Chunk.SizeMask, lz),
                         chunk.LowerBoundY + Chunk.SizeMask, ownHeights[i],
                         chunk.LowerBoundY + Chunk.Size, ownHeights[i], ownWater[i]))

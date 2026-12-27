@@ -6,7 +6,6 @@
   "model": { "parent": "block/cube_all", "textures": { "all": "skystone" } },
   "sfx": "hit_rock",
   "requiresTool": true,
-  "tools": { "pickaxe": 1 },
-  // Breaks into cobblestone like stone, which bakes back into plain stone (recipes/cook/stone.json)
-  "loot": "stone"
+  // Breaks into its own cobble (loot/skystone.json), which bakes back into skystone (recipes/cook/cobbled_skystone.json)
+  "tools": { "pickaxe": 1 }
 }

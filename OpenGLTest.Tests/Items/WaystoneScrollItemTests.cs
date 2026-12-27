@@ -47,8 +47,8 @@ public sealed class WaystoneScrollItemTests
     public void ScrollsNeverCrowdOutToolsAndKeepTheirWaystoneThroughASave()
     {
         var inventory = Inventory.Empty();
-        inventory.Add(ContentRegistry.RequireItem("bucket").Id, Inventory.ToolCapacity);
-        Assert.False(inventory.CanAccept(ContentRegistry.RequireItem("bucket").Id));
+        inventory.Add(ContentRegistry.RequireItem("iron_bucket").Id, Inventory.ToolCapacity);
+        Assert.False(inventory.CanAccept(ContentRegistry.RequireItem("iron_bucket").Id));
         for (var i = 0; i < 3; i++) Assert.True(inventory.AddInstance(Bound()));
         Assert.Equal(Inventory.ToolCapacity, inventory.UsedOf(InventoryCategory.Tools));
 

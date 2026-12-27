@@ -16,8 +16,9 @@ namespace VoxelEngine.Graphics;
 /// <see cref="BlockType"/>) and resolve to a slice through <see cref="TileOf"/> once the atlas
 /// is built. Because every tile is its own slice, UVs are plain 0..1 (or 0..N for a quad that
 /// tiles) and the sampler's REPEAT wraps them; nothing ever bleeds across tiles, at any mip
-/// level. All source textures must share one size (currently 32x32). Rows are uploaded
-/// top-first exactly as decoded.
+/// level. All source textures must share one size (currently 32x32) but the sheets, which are cut into tiles of it
+/// (<see cref="TextureSheetRegistry"/>, <see cref="EdgeSheets"/>); the <see cref="PaintedTiles"/> follow the files' slices.
+/// Rows are uploaded top-first exactly as decoded.
 ///
 /// Startup-owned: <see cref="Build"/> runs once on the main thread (GL upload) before the
 /// <see cref="World"/> and its generation workers exist; afterwards the layout is read-only
@@ -44,6 +45,13 @@ public static class TextureAtlas
     /// or filter can fail the shadow pass's alpha test. Lets the shadow caster mesh merge such faces without
     /// their texture (<c>ShadowCasterMesh</c>). Empty until a build or <see cref="RegisterTilesWithoutUpload"/>.</summary>
     public static IReadOnlyList<bool> TileOpaque { get; private set; } = [];
+
+    /// <summary>Which quarters of each slice hold any texel that is not fully clear, a bit per quarter: 1 = left, 2 = right
+    /// in the top half, 4 and 8 below them.</summary>
+    internal static IReadOnlyList<byte> TileQuarters { get; private set; } = [];
+
+    /// <summary>Whether the tile has texels in that half across (0 = left) and down (0 = top).</summary>
+    internal static bool HasTexels(ushort tile, int across, int down) => (TileQuarters[tile] >> (down * 2 + across) & 1) != 0;
 
     private static readonly Dictionary<string, ushort> Tiles = new();
 
@@ -111,7 +119,30 @@ public static class TextureAtlas
     /// </summary>
     public static void RegisterTilesWithoutUpload(string folder) => Load(folder);
 
+    /// <summary>Every tile's top-first RGBA texels by its atlas name, cut and painted as the atlas holds them. Registers
+    /// nothing (the wiki export, tests).</summary>
+    public static IReadOnlyDictionary<string, byte[]> Decode(string folder)
+    {
+        var (layers, names, _, _) = Slice(folder);
+        return names.Zip(layers).ToDictionary(t => t.First, t => t.Second);
+    }
+
     private static (List<byte[]> Layers, int Width, int Height) Load(string folder)
+    {
+        var (layers, names, tileWidth, tileHeight) = Slice(folder);
+        Tiles.Clear();
+        for (var i = 0; i < names.Count; i++) Tiles[names[i]] = (ushort)i;
+        TileNames = names;
+        TileMeanLinear = layers.Select(MeanLinear).ToArray();
+        TileOpaque = layers.Select(IsOpaque).ToArray();
+        TileQuarters = layers.Select(l => QuartersOf(l, tileWidth, tileHeight)).ToArray();
+        LayerCount = layers.Count;
+        TileWidth = tileWidth;
+        TileHeight = tileHeight;
+        return (layers, tileWidth, tileHeight);
+    }
+
+    private static (List<byte[]> Layers, List<string> Names, int Width, int Height) Slice(string folder)
     {
         var files = Directory.GetFiles(folder, "*.png").OrderBy(Path.GetFileName, StringComparer.Ordinal).ToArray();
         if (files.Length == 0)
@@ -129,14 +160,27 @@ public static class TextureAtlas
         foreach (var sheet in TextureSheetRegistry.All)
             if (!images.Exists(i => i.Name == sheet.Texture))
                 throw new InvalidOperationException($"Spritesheet texture '{sheet.Texture}.png' is not in '{folder}'.");
+        foreach (var sheet in EdgeSheets.All)
+            if (!images.Exists(i => i.Name == sheet))
+                throw new InvalidOperationException($"Edge sheet '{sheet}.png' is not in '{folder}'.");
 
-        // Plain tiles set the atlas tile size; a spritesheet is read as a grid of cells that size.
+        // Plain tiles set the atlas tile size; a spritesheet or edge sheet is read as a grid of cells that size.
         var (tileWidth, tileHeight) = TileSizeOf(images);
         var layers = new List<byte[]>(images.Count);
         var names = new List<string>(images.Count);
-        Tiles.Clear();
         foreach (var (name, image) in images)
         {
+            if (EdgeSheets.All.Contains(name))
+            {
+                if (image.Width != EdgeSheets.Cells * tileWidth || image.Height != EdgeSheets.Cells * tileHeight)
+                    throw new InvalidOperationException(
+                        $"Edge sheet '{name}.png' is {image.Width}x{image.Height}, expected {EdgeSheets.Cells}x{EdgeSheets.Cells} tiles of {tileWidth}x{tileHeight}.");
+                for (var row = 0; row < EdgeSheets.Cells; row++)
+                for (var column = 0; column < EdgeSheets.Cells; column++)
+                    AddLayer(EdgeSheets.CellName(name, column, row),
+                        CropTile(image, column * tileWidth, row * tileHeight, tileWidth, tileHeight), layers, names);
+                continue;
+            }
             var sheet = TextureSheetRegistry.TryGet(name);
             if (sheet == null)
             {
@@ -163,20 +207,41 @@ public static class TextureAtlas
             }
         }
 
-        TileNames = names;
-        TileMeanLinear = layers.Select(MeanLinear).ToArray();
-        TileOpaque = layers.Select(IsOpaque).ToArray();
-        LayerCount = layers.Count;
-        TileWidth = tileWidth;
-        TileHeight = tileHeight;
-        return (layers, tileWidth, tileHeight);
+        foreach (var painted in PaintedTiles.All)
+        {
+            if (names.Contains(painted.Name))
+                throw new InvalidOperationException($"The painted tile '{painted.Name}' has a texture file already.");
+            AddLayer(painted.Name, Paint(LayerOf(painted.Gray), painted.Base is { } below ? LayerOf(below) : null, painted.Srgb),
+                layers, names);
+        }
+        return (layers, names, tileWidth, tileHeight);
+
+        byte[] LayerOf(string tile) => names.IndexOf(tile) is >= 0 and var at
+            ? layers[at]
+            : throw new InvalidOperationException($"A painted tile is made of '{tile}', which is not an atlas tile.");
     }
 
-    /// <summary>The atlas tile size: the first plain (non-spritesheet) texture's size, which every plain tile must share.</summary>
+    /// <summary>A gray tile as the world shader draws it under a flat, fully lit tint that lands the reference gray on
+    /// <paramref name="srgb"/>, with <paramref name="below"/> showing where it is cut out.</summary>
+    private static byte[] Paint(byte[] gray, byte[]? below, Vector3 srgb)
+    {
+        var scale = ColorSpace.SrgbToLinear(srgb) / ColorSpace.SrgbToLinear(SurfaceShadingConfig.BiomeTintTextureGray);
+        var painted = (byte[])(below ?? gray).Clone();
+        for (var i = 0; i < gray.Length; i += 4)
+        {
+            if (gray[i + 3] == 0) continue;
+            for (var c = 0; c < 3; c++)
+                painted[i + c] = ColorSpace.LinearToSrgbByte(ColorSpace.SrgbToLinear(gray[i + c] / 255f) * scale[c]);
+            painted[i + 3] = 255;
+        }
+        return painted;
+    }
+
+    /// <summary>The atlas tile size: the first plain (non-sheet) texture's size, which every plain tile must share.</summary>
     private static (int Width, int Height) TileSizeOf(List<(string Name, ImageResult Image)> images)
     {
         foreach (var (name, image) in images)
-            if (TextureSheetRegistry.TryGet(name) == null)
+            if (TextureSheetRegistry.TryGet(name) == null && !EdgeSheets.All.Contains(name))
                 return (image.Width, image.Height);
         throw new InvalidOperationException("The block textures are all spritesheets: at least one plain tile sets the atlas tile size.");
     }
@@ -204,9 +269,18 @@ public static class TextureAtlas
         return true;
     }
 
+    private static byte QuartersOf(byte[] rgba, int width, int height)
+    {
+        var quarters = 0;
+        for (var y = 0; y < height; y++)
+        for (var x = 0; x < width; x++)
+            if (rgba[(y * width + x) * 4 + 3] != 0)
+                quarters |= 1 << (y * 2 / height * 2 + x * 2 / width);
+        return (byte)quarters;
+    }
+
     private static void AddLayer(string name, byte[] data, List<byte[]> layers, List<string> names)
     {
-        Tiles[name] = (ushort)layers.Count;
         layers.Add(data);
         names.Add(name);
     }

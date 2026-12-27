@@ -15,7 +15,6 @@ import progression_art_common as art  # noqa: E402
 
 # o (outline), d (shade), m (body), l (light), w (glint)
 METALS = {
-    "hot_steel": "78140a be320f eb6e1e faaf3c ffeb96",
     "lead": "2c303c 464c5c 646c7e 848c9e a8b0c0",
     "bronze": "311309 5f3c15 906023 cf9c49 f0c468",
     "silver": "5a606c 8c94a0 bac0ca dce0e8 f8faff",

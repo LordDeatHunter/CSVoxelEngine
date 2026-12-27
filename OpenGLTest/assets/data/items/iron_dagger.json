@@ -1,5 +1,5 @@
 {
-  // Iron Dagger: hammered out whole on the anvil (recipes/forge/iron_dagger.json). A quick two-phase slice,
+  // Iron Dagger: hafted from its forged head (recipes/iron_dagger.json). A quick two-phase slice,
   // lighter than its metal's sword. Placeholder sprite from tools/generate-blade-sprites.py (USER_TODO.md).
   "name": "Iron Dagger",
   "texture": "assets/textures/items/iron_dagger.png",

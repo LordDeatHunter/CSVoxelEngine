@@ -1,9 +1,8 @@
 """Placeholder art for the wooden bucket (USER_TODO.md, "Wooden bucket").
 
-Writes two 32x32 item sprites by recoloring the iron ones (read, never written) to the plank sprite's browns, with
+Writes one 32x32 item sprite by recoloring the iron one (read, never written) to the plank sprite's browns, with
 stave seams, two vine hoops and a vine handle:
-  items/wooden_bucket.png        from bucket.png
-  items/wooden_water_bucket.png  from water_bucket.png
+  items/wooden_bucket.png        from iron_bucket.png
 
 Run from the repo root: python tools/generate-wooden-bucket-art.py (--check compares instead of writing)
 """
@@ -52,7 +51,7 @@ def wooden(source):
 
 def main():
     stale = False
-    for source, target in (("bucket.png", "wooden_bucket.png"), ("water_bucket.png", "wooden_water_bucket.png")):
+    for source, target in (("iron_bucket.png", "wooden_bucket.png"),):
         img = wooden(source)
         if "--check" not in sys.argv:
             img.save(ITEMS + target)

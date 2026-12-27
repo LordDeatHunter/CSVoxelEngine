@@ -117,8 +117,11 @@ canopy's shadow but not its outline.
 the window (50% to 100%) and stretches it back over the window before the HUD, which always draws at the window's own
 size (see "Render scale" in `rendering.md`); Auto picks the share from the GPU's frame time (`AutoRenderScale`).
 **Leaf Fringe Distance** (`FringeDistance`, below Leaves: 32, 64, 128 blocks or All; High 64, Ultra All, Medium
-and Low have no fins) is how far from the eye a chunk still draws the fancy and balanced leaves' fringe fins (see "Shadow caster
-range" in `meshing-and-chunks.md`); a settings file from before it takes its picked preset's level.
+and Low have no fins) is how far from the eye a chunk still draws the fancy and balanced leaves' fringe fins and the
+grass skirts (see "Shadow caster range" in `meshing-and-chunks.md`), and caps the grass spread, which ends at 96 blocks anyway; a settings file from before it takes its picked preset's level.
+**Plants Move Away** (`FloraPush`, a level of `FloraPushLevels`, below Leaf Sway: Disabled, Player Only, All Players, All
+Mobs; Low Disabled, Medium Player Only, High and Ultra All Mobs) is whose bodies push the plants they walk through aside,
+each level adding to the one before (see "Plants move away" in `rendering.md`). It needs no remesh and no Leaf Sway.
 **Leaves** (`LeafStyle`: Fast, Balanced or Fancy, saved as its index) replaced the on/off Fancy Leaves: a file that still
 holds the old `FancyLeaves` switch loads as Fancy or Fast, and the next save writes only `Leaves`.
 A settings file that names a preset takes that preset's **current** options on load, whatever values it holds: the name is

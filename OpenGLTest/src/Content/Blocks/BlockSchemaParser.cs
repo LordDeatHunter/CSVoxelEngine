@@ -234,17 +234,20 @@ internal static class BlockSchemaParser
         return true;
     }
 
+    // A squared timber's stages: upright, along Z, along X (Placement.LogState)
+    private const int AxisStages = 3;
+
     /// <summary>
-    /// Reads a block's <c>axisFromFace</c>: it picks a log's axis, so it needs tree wood or a horizontal facing to
-    /// carry one.
+    /// Reads a block's <c>axisFromFace</c>: it picks a log's axis, so it needs tree wood, a horizontal facing or one
+    /// stage for each axis to carry one.
     /// </summary>
     internal static bool ParseAxisFromFace(BlockDefinition definition, BlockRenderer renderer, bool horizontalFacing,
-        string path)
+        int stageCount, string path)
     {
         if (!(definition.AxisFromFace ?? false)) return false;
-        if (renderer != BlockRenderer.TreeWood && !horizontalFacing)
+        if (renderer != BlockRenderer.TreeWood && !horizontalFacing && stageCount != AxisStages)
             throw new InvalidOperationException(
-                $"Block '{path}' sets axisFromFace without renderer \"tree_wood\" or facing: \"horizontal\"; it has no axis to turn.");
+                $"Block '{path}' sets axisFromFace without renderer \"tree_wood\", facing: \"horizontal\" or {AxisStages} stages (upright, along Z, along X); it has no axis to turn.");
         return true;
     }
 
@@ -422,7 +425,7 @@ internal static class BlockSchemaParser
                 $"Block '{path}' has a kiln whose canAlloy and vesselMl disagree: an alloying kiln is a smeltery, its own vessel, and only it is.");
         profile = profile with
         {
-            FuelTag = definition.Fuels, BakeCap = bakeCap, VesselMl = vesselMl, Boiler = definition.Boiler ?? false,
+            FuelTag = definition.Fuels, BakeCap = bakeCap, ReheatCap = ParseReheatCap(definition.ReheatCap, path), VesselMl = vesselMl, Boiler = definition.Boiler ?? false,
             Carburize = ParseCarburize(definition.Carburize, profile.CanAlloy, multiblockSize, path),
         };
 
@@ -433,6 +436,14 @@ internal static class BlockSchemaParser
                 $"Block '{path}' is a kiln of multiblock.size {multiblockSize}, but kiln models exist only for sizes {string.Join(", ", KilnLayout.All.Select(l => l.VolumeSize))}.");
         return profile with { Layout = layout };
     }
+
+    // How many cold metal pieces a kiln's or a bloomery's fire heats at once
+    private static int ParseReheatCap(int? cap, string path) => cap switch
+    {
+        null => 0,
+        >= 0 and <= KilnProfile.MaxFuelCap => cap.Value,
+        _ => throw new InvalidOperationException($"Block '{path}' has reheatCap {cap}; expected 0..{KilnProfile.MaxFuelCap}."),
+    };
 
     /// <summary>Reads a smeltery's <c>kiln.carburize</c> object into its <see cref="CarburizeProfile"/>; only a smeltery
     /// (<paramref name="smeltery"/>) may carburize. Null for none; anything it refuses throws naming the file.</summary>
@@ -487,7 +498,7 @@ internal static class BlockSchemaParser
                 definition.FuelCap ?? BloomeryProfile.DefaultFuelCap,
                 ResolveItemName(definition.Ore, "bloomery.ore", path),
                 ResolveItemName(definition.Bloom, "bloomery.bloom", path),
-                tuyeres, multiblockSize) with { FuelTag = definition.Fuels };
+                tuyeres, multiblockSize) with { FuelTag = definition.Fuels, ReheatCap = ParseReheatCap(definition.ReheatCap, path) };
         }
         catch (ArgumentException e)
         {

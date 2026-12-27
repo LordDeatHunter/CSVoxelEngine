@@ -1,8 +1,8 @@
 {
   // Wooden Milk Bucket set down on the ground: the item names this block as its "standsAs", and StandingCrucibleManager holds the
-  // bucket itself. Never an item of its own, like crucible_stand.json.
+  // bucket itself, whose milk StationPasses draws at its level. Never an item of its own, like crucible_stand.json.
   "name": "Wooden Milk Bucket",
-  "model": { "parent": "block/bucket_filled", "textures": { "body": "vat_staves", "rim": "oak_planks", "grip": "vat_staves", "liquid": "milk_still" } },
+  "model": { "parent": "block/bucket", "textures": { "body": "vat_staves", "rim": "oak_planks", "grip": "vat_staves" } },
   "hardness": 1,
   "sfx": "hit_wood",
   "solid": false,

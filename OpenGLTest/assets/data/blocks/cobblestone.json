@@ -1,5 +1,8 @@
 {
   "name": "Cobblestone",
+  // The texture is 3x3 tiles: the tile itself and around it what lies on the blocks beside it (TopSpread)
+  "edgeSheet": "cobblestone",
+  "spreadRank": 10,
   "model": { "parent": "block/cube_all", "textures": { "all": "cobblestone" } },
   "sfx": "hit_rock",
   "requiresTool": true,

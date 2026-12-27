@@ -4,8 +4,8 @@
   // Base, waist and a top with a horn (models/block/anvil.json, tile hand-authored). The body collides with its hitbox
   // boxes.
   "name": "Anvil",
-  "description": "Stack blooms on it, pick a recipe with a smithing hammer's right-click, then hammer them into parts and armor.",
-  "lore": "Blooms are stacked on it like coins, and the recipe decides how many go under the hammer. Metal is worked with a hammer of its own; a trip hammer on top does the striking for you while it is powered.",
+  "description": "Stack hot metal on it, pick a recipe with a smithing hammer's right-click, then hammer them into parts and armor.",
+  "lore": "Hot metal is stacked on it like coins, and the recipe decides how many pieces go under the hammer. Cold metal only rings: heat it in a lit kiln, alloy furnace or bloomery first. What comes off is still glowing, and water cools it. Metal is worked with a hammer of its own; a trip hammer on top does the striking for you while it is powered.",
   "model": "block/anvil",
   "hardness": 5,
   "sfx": "hit_anvil",
@@ -16,9 +16,13 @@
   "castsAO": false,
   "collidesByHitbox": true,
   "hitbox": [
-    { "min": [0.125, 0, 0.125], "max": [0.875, 0.25, 0.875] },
-    { "min": [0.28125, 0.25, 0.25], "max": [0.71875, 0.5625, 0.75] },
-    { "min": [0, 0.5625, 0.1875], "max": [0.6875, 0.9375, 0.8125] },
-    { "min": [0.6875, 0.71875, 0.28125], "max": [1, 0.9375, 0.71875] }
+    { "min": [0.125, 0, 0.125], "max": [0.875, 0.125, 0.875] },
+    { "min": [0.1875, 0.125, 0.1875], "max": [0.8125, 0.25, 0.8125] },
+    { "min": [0.3125, 0.25, 0.28125], "max": [0.6875, 0.5625, 0.71875] },
+    { "min": [0.28125, 0.3125, 0.25], "max": [0.71875, 0.40625, 0.75] },
+    { "min": [0.1875, 0.5625, 0.21875], "max": [0.6875, 0.6875, 0.78125] },
+    { "min": [0, 0.6875, 0.1875], "max": [0.6875, 0.9375, 0.8125] },
+    { "min": [0.6875, 0.71875, 0.28125], "max": [0.84375, 0.9375, 0.71875] },
+    { "min": [0.84375, 0.8125, 0.375], "max": [1, 0.9375, 0.625] }
   ]
 }

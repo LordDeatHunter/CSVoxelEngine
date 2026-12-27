@@ -36,7 +36,7 @@ public sealed class StationInstanceInputTests
         var creativeClickAccepted = false;
         var creativeInstanceRetained = false;
         var cleanupCompleted = false;
-        var bloom = ContentRegistry.RequireItem("bloom").Id;
+        var bloom = ContentRegistry.RequireItem("hot_bloom").Id;
         var anvilStackCap = WorkStationManager.StackCap("forge", bloom);
 
         try
@@ -118,7 +118,7 @@ public sealed class StationInstanceInputTests
             {
               "Inventory": {
                 "Tools": [
-                  { "InstanceId": {{inputInstance}}, "Name": "item/bloom" },
+                  { "InstanceId": {{inputInstance}}, "Name": "item/hot_bloom" },
                   { "InstanceId": {{unrelatedInstance}}, "Name": "item/coal" }
                 ],
                 "Hotbar": [

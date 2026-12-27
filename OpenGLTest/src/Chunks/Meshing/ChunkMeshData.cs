@@ -69,14 +69,18 @@ public record ChunkMeshData(List<Vertex> Vertices, List<uint> Indices,
     /// cascades draw; the camera and the mirror draw the indices before them.</summary>
     public int CasterIndexCount { get; init; }
 
-    /// <summary>First index of the leaf fringe fins (<see cref="LeafFringe"/>), the tail of the camera range right before
-    /// the caster quads: every fin's first winding, then every fin's second (<see cref="ShadowCasterMesh.Compose"/>).
+    /// <summary>First index of the leaf fringe fins (<see cref="LeafFringe"/>), near the tail of the camera range, before
+    /// the turf overlays and the caster quads: every fin's first winding, then every fin's second (<see cref="ShadowCasterMesh.Compose"/>).
     /// Meaningful only when <see cref="FinIndexCount"/> is not 0.</summary>
     public int FinIndexStart { get; init; }
 
     /// <summary>How many indices the fins part holds, both windings (0 when the build laid out no fins part: no fins,
     /// no caster range, or a mesh too big to reorder, whose fins then stay among the other quads).</summary>
     public int FinIndexCount { get; init; }
+
+    /// <summary>How many indices the turf overlays (<see cref="TopSpread"/>) hold, the very tail of the camera range right
+    /// before the caster quads; 0 in the same cases as <see cref="FinIndexCount"/>.</summary>
+    public int SpreadIndexCount { get; init; }
 
     /// <summary>Where each face direction's bucket of the solid part (the list's head, from index 0) ends; all zero when
     /// the build made no solid part (<see cref="ShadowCasterMesh"/>).</summary>

@@ -9,6 +9,7 @@ using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
+using VoxelEngine.Interaction.Wheels;
 using VoxelEngine.Items;
 using VoxelEngine.Lod;
 using VoxelEngine.Map;
@@ -255,7 +256,7 @@ internal sealed class WorldRenderer
                 skeletonKings: _world.SkeletonKings, caveMobs: _world.CaveMobs, gardenBosses: _world.GardenBosses, forestEnts: _world.ForestEnts,
                 gardenMobs: _world.GardenMobs.Mobs, wildlife: _world.Wildlife, dummies: _world.Dummies.All,
                 chestChunks: _chunkManager.ChestChunks, chestLids: _world.ChestLids,
-                doorSwings: _world.DoorSwings.Active, parts: PartScene);
+                doorSwings: _world.DoorSwings.Active, bellSwings: _world.BellSwings.Active, parts: PartScene);
 
         FrameProfiler.Begin(ProfileSection.Reflection);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.Reflection);
@@ -335,6 +336,7 @@ internal sealed class WorldRenderer
         renderManager.Rails.Render(Camera, _world.Railway, LeftClick.Rails.Mark, Now);
         renderManager.Statues.Render(Camera);
         renderManager.Doors.RenderDoors(Camera, _world.DoorSwings.Active);
+        renderManager.Bells.Render(Camera, _world.BellSwings.Active);
         renderManager.Garden.Render(Camera, _world.GardenEffects);
         renderManager.Channels.Render(Camera, _world.ChannelEffects, (float)Now);
         renderManager.SealSlab.Render(Camera, _world.ChamberSeals);
@@ -420,14 +422,17 @@ internal sealed class WorldRenderer
                 else if (!LeftClick.Rails.IsAimed)
                 {
                     var selectedId = Edits.BlockIdAt(LeftClick.SelectedBlockPosition);
+                    var selectedBoxes = HitboxesAt(LeftClick.SelectedBlockPosition, selectedId);
+                    var (sx, sy, sz) = LeftClick.SelectedBlockPosition.BlockCell();
                     renderManager.Selection.RenderBlockSelection(Camera, LeftClick.SelectedBlockPosition, LeftClick.SelectedFaceNormal, popGrow,
-                        selectedId, LeftClick.SelectedBoxIndex, HitboxesAt(LeftClick.SelectedBlockPosition, selectedId), mining: LeftClick.IsBreaking);
+                        selectedId, LeftClick.SelectedBoxIndex, selectedBoxes,
+                        WholeBlock.OutlineAt(_chunkManager, selectedId, sx, sy, sz, selectedBoxes), LeftClick.IsBreaking);
                 }
 
                 // A chopped natural trunk shows its progress as the eaten face instead of the crack overlay
                 if (LeftClick.IsBreaking && !LeftClick.ShowsEatenFace)
                     renderManager.Selection.RenderBlockBreaking(Camera, LeftClick.BreakingBlockPosition, LeftClick.BreakProgress, popGrow, LeftClick.BreakingBlockId,
-                        HitboxesAt(LeftClick.BreakingBlockPosition, LeftClick.BreakingBlockId));
+                        CrackBoxesAt(LeftClick.BreakingBlockPosition, LeftClick.BreakingBlockId));
             }
 
             // A just-placed block pops in; skipped while that same cell is the one being mined,
@@ -469,6 +474,9 @@ internal sealed class WorldRenderer
         var channelsWait = renderManager.Channels.GatherWater(Camera, _world.ChannelEffects);
         // The outlined cells of a held book's structure draw with the selection outline, after the translucent pass
         var showGhost = _world.Ghost.Corner != null && Magic.Book.HeldBook.IsAnyInHands(_world.Inventory);
+        // ...as does the outline of what a door, a workbench or a water wheel in hand would fill, when no such book shows
+        // its own
+        if (!showGhost && !Camera.Scene.IsViewing && Placer.Preview() is { } plan) renderManager.Selection.QueuePreview(Camera, plan);
         var outlinesWait = showGhost || renderManager.Selection.HasQueuedOutlines;
         renderManager.Terrain.RenderWorldTranslucent(Camera, outlinesWait, channelsWait);
         renderManager.Channels.RenderWater(Camera);
@@ -730,7 +738,7 @@ internal sealed class WorldRenderer
     // The pop of the cell at blockPos, still holding blockId, grown by grow: the cell's own chunk geometry
     private void RenderPop(RenderManager renderManager, Vector3 blockPos, ushort blockId, float grow)
     {
-        if (_pop.TryBuild(_chunkManager, blockPos, blockId, grow))
+        if (_pop.TryBuild(_chunkManager, blockPos, blockId, grow, _world.Power))
             renderManager.Selection.RenderBlockPop(Camera, _pop.Vertices, _pop.Indices, blockPos);
     }
 
@@ -749,12 +757,24 @@ internal sealed class WorldRenderer
             var hardness = Mining.HardnessOf(id, state);
             if (hardness > 0f)
                 renderManager.Selection.RenderBlockBreaking(Camera, cell, worn.Damage / hardness, blockId: id,
-                    boxes: HitboxesAt(cell, id));
+                    boxes: CrackBoxesAt(cell, id));
         }
     }
 
+    // The boxes the cracks are drawn on: the block's, but only the drum in the middle of a big wheel, whose own boxes are
+    // the round disc it is met by, spokes, gaps and all
+    private BlockHitbox[] CrackBoxesAt(Vector3 blockPos, ushort blockId)
+    {
+        if (!WheelShape.IsWheelCell(blockId)) return HitboxesAt(blockPos, blockId);
+        var cell = blockPos.BlockCell();
+        var hub = WheelCells.HubAt(_chunkManager, cell);
+        var apart = new Vector3(hub.X - cell.X, hub.Y - cell.Y, hub.Z - cell.Z);
+        var drum = WheelShape.DrumOf(blockId, _chunkManager.GetStateGlobal(cell.X, cell.Y, cell.Z));
+        return [new BlockHitbox(drum.Min + apart, drum.Max + apart)];
+    }
+
     /// <summary>
-    /// Hitboxes for the outline and the break overlay: the cell's drawn shape resolved
+    /// Hitboxes for the face highlight (and, wheels aside, the break overlay): the cell's drawn shape resolved
     /// from the live world exactly as the raycast aims at it (see <see cref="BlockShape"/>).
     /// </summary>
     private BlockHitbox[] HitboxesAt(Vector3 blockPos, ushort blockId) =>

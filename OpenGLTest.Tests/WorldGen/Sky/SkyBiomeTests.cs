@@ -50,7 +50,7 @@ public sealed class SkyBiomeTests : IDisposable
         for (var gz = -ring; gz <= ring; gz++)
         {
             if (Math.Max(Math.Abs(gx), Math.Abs(gz)) != ring || found.Count >= count) continue;
-            if (SkyIslands.TryGetIsland(gx, gz, out var island) && SkyBiomes.OfIsland(island) == biome
+            if (LegacySkyIslands.TryGetIsland(gx, gz, out var island) && SkyBiomes.OfIsland(island) == biome
                 && SkyBiomes.PaletteOfColumn(island, island.CenterX, island.CenterZ) == SkyBiomes.Palette(biome))
                 found.Add(island);
         }

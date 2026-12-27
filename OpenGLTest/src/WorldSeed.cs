@@ -22,6 +22,7 @@ using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.RailTunnels;
 using VoxelEngine.WorldGen.Sky;
+using VoxelEngine.WorldGen.Sky.Islands;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -130,6 +131,8 @@ public static class WorldSeed
         ExtremeRanges.Reseed();
         RockTowers.Reseed();
         WildMassifs.Reseed();
+        CraggyRanges.Reseed();
+        TrailRanges.Reseed();
         SeaCliffs.Reseed();
         NoiseCaves.Reseed();
         OceanFormations.Reseed();
@@ -195,6 +198,8 @@ public static class WorldSeed
         HotSpringGenerator.ResetCache();
         OilPools.ResetCache();
         GardenPlacement.ResetCache();
+        SkyIslandSites.ResetCache();
+        SkyIslandBodies.ResetCache();
         SkyCitadels.ResetCache();
         SkyCloudBatches.ResetCache();
         SkyTrees.ResetCache();
@@ -207,9 +212,12 @@ public static class WorldSeed
         EarthPillars.ResetCache();
         RockTowers.ResetCache();
         WildMassifs.ResetCache();
+        TrailRanges.ResetCache();
+        CraggyRanges.ResetCache();
         HillOutcrops.ResetCache();
         BigBoulders.ResetCache();
         LiftedLand.ResetCache();
+        FootShelves.ResetCache();
         KarstIslets.ResetCache();
         VolcanoSites.ResetCache();
         CaveLavaLakes.ResetCache();

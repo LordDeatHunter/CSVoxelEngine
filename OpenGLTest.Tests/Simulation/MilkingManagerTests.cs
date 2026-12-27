@@ -42,7 +42,7 @@ public sealed class MilkingManagerTests
     }
 
     // Beside the animal, aiming at the middle of it, an empty bucket in hand and the button down
-    private static (PlayerContext Player, ItemStack Bucket) Milker(Animal animal, string vessel = "bucket")
+    private static (PlayerContext Player, ItemStack Bucket) Milker(Animal animal, string vessel = "iron_bucket")
     {
         var inventory = Inventory.Empty();
         var id = ContentRegistry.RequireItem(vessel).Id;

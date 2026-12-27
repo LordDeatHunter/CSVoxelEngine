@@ -226,6 +226,49 @@ public sealed class WorldgenCostProbe
         return checksum;
     }
 
+    /// <summary>The fill of a whole block of a Dynamic world's sky, every row of 12 x 12 chunk columns: once as a flight meets
+    /// it (each island built on the way), once with everything cached.</summary>
+    [Fact]
+    public void DynamicSkyVolumeCost()
+    {
+        const int Side = 12, FirstRow = WorldGenerationConfig.SkyIslandBottomY / Chunk.Size, LastRow = WorldGenerationConfig.SkyIslandTopY / Chunk.Size;
+        try
+        {
+            foreach (var (ox, oz) in new[] { (-60, -70), (3, 3), (40, -28) })
+            {
+                WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+                // The ground columns are not the sky's cost
+                for (var x = 0; x < Side; x++)
+                for (var z = 0; z < Side; z++)
+                    ChunkTerrainFill.GenerateBlockData(new Chunk(null!, new Vector3(ox + x, FirstRow - 1, oz + z), generateBlockData: false));
+
+                long solid = 0;
+                var passes = new double[2];
+                for (var pass = 0; pass < passes.Length; pass++)
+                {
+                    var start = Stopwatch.GetTimestamp();
+                    for (var x = 0; x < Side; x++)
+                    for (var z = 0; z < Side; z++)
+                    for (var y = FirstRow; y <= LastRow; y++)
+                    {
+                        var chunk = new Chunk(null!, new Vector3(ox + x, y, oz + z), generateBlockData: false);
+                        ChunkTerrainFill.GenerateBlockData(chunk);
+                        solid += chunk.SolidCount;
+                    }
+
+                    passes[pass] = TicksToMs(Stopwatch.GetTimestamp() - start) / (Side * Side * (LastRow - FirstRow + 1));
+                }
+
+                _output.WriteLine($"[dynamic sky] at chunk {ox},{oz}: first {passes[0]:F3} ms/chunk, again {passes[1]:F3} ms/chunk");
+                Assert.True(solid > 0, "the sky holds nothing");
+            }
+        }
+        finally
+        {
+            WorldSeed.Apply(WorldSeed.Default);
+        }
+    }
+
     [Fact]
     public void ChunkFillCostPerStage()
     {
@@ -416,7 +459,7 @@ public sealed class WorldgenCostProbe
         for (var gz = -ring; gz <= ring; gz++)
         {
             if (Math.Max(Math.Abs(gx), Math.Abs(gz)) != ring || into.Count >= PositionsPerClass) continue;
-            if (!SkyIslands.TryGetIsland(gx, gz, out var island)) continue;
+            if (!LegacySkyIslands.TryGetIsland(gx, gz, out var island)) continue;
             into.Add(new Vector3((int)MathF.Floor(island.CenterX) >> Chunk.SizeShift, island.BaseY >> Chunk.SizeShift,
                 (int)MathF.Floor(island.CenterZ) >> Chunk.SizeShift));
         }

@@ -144,10 +144,8 @@ public sealed class IronChainTests
             Assert.NotEmpty(parts);
 
             // Every part is hafted into a tool (the plate aside: every metal's sheet stock, whether or not a machine of
-            // its stage exists yet; and the dagger, a finished blade off the anvil), and no crafting recipe takes the
-            // shard or the refined metal
-            Assert.All(parts.Where(p => !ContentRegistry.IsInTag("metal_plates", p.ResultId)
-                                        && ItemRegistry.ById[p.ResultId].Blade == null), p => Assert.Contains(ContentRegistry.CraftingRecipes,
+            // its stage exists yet), and no crafting recipe takes the shard or the refined metal
+            Assert.All(parts.Where(p => !ContentRegistry.IsInTag("metal_plates", p.ResultId)), p => Assert.Contains(ContentRegistry.CraftingRecipes,
                 c => c.Ingredients.Any(i => i.Accepts(p.ResultId))));
             Assert.DoesNotContain(ExceptCinderSword, c => c.Ingredients.Any(
                 i => i.Accepts(shard) || refining.Any(f => i.Accepts(f.ResultId))));

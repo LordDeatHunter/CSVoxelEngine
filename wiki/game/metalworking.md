@@ -172,7 +172,7 @@ Steel is iron carburized in the smeltery:
    fire in the heat band by jumping on it. Each bloom-and-coke pair becomes a [steel bloom](/game/items/steel_bloom); a
    cold fire runs the work back but never loses a bloom.
 3. Forge the steel blooms on the anvil into a hot part: a head, or a coil of steel chain for the armor.
-4. Right-click water with the hot part to quench it into the finished piece, then haft the heads into tools.
+4. Throw the hot part into water ([Q]) to quench it into the finished piece, then haft the heads into tools.
 
 Steel also makes the gears and springs of the later [machines](/game/machines), which take over the crushing, sawing,
 blowing and hammering of this chain.
@@ -203,4 +203,10 @@ blowing and hammering of this chain.
   a coal at the workbench into four [plastic bars](/game/items/plastic_bar), which stand in for glass in pipes, lanterns and
   compasses, and for silk on a fishing rod.
 
-A [wooden bucket](/game/items/wooden_bucket) (three planks and two vines) carries water long before the iron one.
+A [wooden bucket](/game/items/wooden_bucket) (three planks and two vines) carries water, and milk, long before the iron one.
+
+## Carrying molten metal
+
+An [iron bucket](/game/items/iron_bucket) holds up to 1000 ml of one molten metal. Right-click a kiln whose crucible has melted,
+an alloy furnace or its faucet with the bucket in hand to fill it, then hold right-click over a fired mold or a casting basin
+to pour, exactly as with a crucible. Its handle keeps your hands cool, but it never goes into the fire itself.

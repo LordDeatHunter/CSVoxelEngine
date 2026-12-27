@@ -1,0 +1,8 @@
+{
+  "result": "block/white_plaster",
+  "count": 4,
+  "ingredients": [
+    { "item": "block/limestone", "count": 2 },
+    { "item": "block/sand", "count": 2 }
+  ]
+}

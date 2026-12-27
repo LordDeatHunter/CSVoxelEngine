@@ -586,6 +586,16 @@ public sealed class NetworkEntitySyncTests : IDisposable
         var drop = Assert.Single(_world.Drops);
         Assert.Equal(stone, drop.BlockId);
 
+        // Hot metal that cooled in water stays the same drop, by which its steam is told
+        var (coldMetal, hotMetal) = HotMetals.Pairs.First();
+        _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Drop, 9, pos, 0f, 0, 0, stone, Vector3.Zero),
+            new NetEntity(NetEntityKind.Drop, 10, pos, 0f, 4, 0, hotMetal, Vector3.Zero)]);
+        var metal = _world.Drops.Single(d => d.BlockId == hotMetal);
+        _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Drop, 9, pos, 0f, 0, 0, stone, Vector3.Zero),
+            new NetEntity(NetEntityKind.Drop, 10, pos, 0f, 4, 0, coldMetal, Vector3.Zero)]);
+        Assert.Same(metal, _world.Drops.Single(d => d.BlockId == coldMetal));
+        _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Drop, 9, pos, 0f, 0, 0, stone, Vector3.Zero)]);
+
         // The same drop id is the same drop: its spin clock carries on and it glides to the new position
         _world.ClientMirror.AnimateMirrors(0.5f);
         var age = drop.Age;

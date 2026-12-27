@@ -35,8 +35,12 @@ internal readonly record struct PlayerListRecord(string Name, NetPlayerFlags Fla
             var dead = reader.ReadBool();
             var effects = reader.ReadEffectMask();
             var bait = reader.ReadId();
-            reader.ReadMaterial();
-            reader.ReadByte();
+            // What the vessels in hand and in the offhand hold
+            for (var hand = 0; hand < 2; hand++)
+            {
+                reader.ReadMaterial();
+                reader.ReadByte();
+            }
             (int X, int Y, int Z)? pour = reader.ReadBool() ? StationNetCodec.ReadCell(reader) : null;
             var ledge = reader.ReadByte();
             var staff = StaffLookCodec.Read(reader);

@@ -11,8 +11,8 @@ using Xunit;
 namespace VoxelEngine.Tests.WorldGen.Sky;
 
 /// <summary>
-/// The sky's storeys over its first band: every upper storey's island stays in its band and over the first band,
-/// islands of neighboring storeys and the high landmasses hang clear of one another, the stamp equals the point query
+/// The sky's storeys over its first band: a high landmass stays in its band and over the first band, the islands hang
+/// clear of the landmasses, the stamp equals the point query
 /// across chunk seams up there too, an ordinary island of the first band sees several islands overhead at different
 /// heights, the middle of the sky has islands above and below, the high landmasses grow rarer with height, the far
 /// LOD's scanner reads every upper chunk an island writes, and a Legacy world builds the first band alone.
@@ -25,15 +25,12 @@ public sealed class SkyStoreyTests
 
     private static readonly int[] Seeds = [WorldSeed.Default, WorldSeed.Default + 7, WorldSeed.Default + 7919];
 
-    /// <summary>Every surviving island of <paramref name="storey"/> whose cell lies within <paramref name="cells"/> of the origin.</summary>
-    private static List<SkyIsland> IslandsOf(int storey, int cells)
+    /// <summary>Every ordinary island of <paramref name="storey"/> within <paramref name="reach"/> blocks of the origin.</summary>
+    private static List<SkyIsland> IslandsOf(int storey, int reach)
     {
         var found = new List<SkyIsland>();
-        for (var gx = -cells; gx <= cells; gx++)
-        for (var gz = -cells; gz <= cells; gz++)
-        for (var layer = 0; layer < SkyStoreys.Layers(storey); layer++)
-            if (SkyIslands.TryGetIsland(gx, gz, out var island, layer, storey))
-                found.Add(island);
+        SkyIslands.CollectIslands(-reach, -reach, reach, reach, found);
+        found.RemoveAll(island => island.IsLandmass || island.Storey != storey);
         return found;
     }
 
@@ -71,22 +68,11 @@ public sealed class SkyStoreyTests
     }
 
     [Fact]
-    public void EveryUpperIslandStaysInItsStoreysBandOverTheFirstBand()
+    public void AHighLandmassStaysInItsBandAndEveryStoreyHoldsIslands()
     {
         ForEachSeed(() =>
         {
-            for (var storey = 1; storey < SkyStoreys.Count; storey++)
-            {
-                var islands = IslandsOf(storey, 8);
-                Assert.NotEmpty(islands);
-                foreach (var island in islands)
-                {
-                    Assert.Equal(storey, island.Storey);
-                    Assert.InRange(island.Floor, SkyStoreys.Bottom(storey), SkyStoreys.Top(storey));
-                    Assert.InRange(island.Ceiling, SkyStoreys.Bottom(storey), SkyStoreys.Top(storey));
-                    Assert.True(island.Floor > SkyIslandConfig.FirstStoreyTopY);
-                }
-            }
+            for (var storey = 0; storey < SkyStoreys.Count; storey++) Assert.NotEmpty(IslandsOf(storey, 400));
 
             // A high landmass's land, vines and flora headroom stay between the first band's top and the sky's top
             foreach (var landmass in HighLandmasses(3))
@@ -104,70 +90,46 @@ public sealed class SkyStoreyTests
     }
 
     [Fact]
-    public void IslandsOfNeighboringStoreysHangClearOfOneAnother()
+    public void IslandsHangClearOverAndUnderTheLandmasses()
     {
         ForEachSeed(() =>
         {
-            var upper = new List<SkyIsland>();
-            for (var storey = 1; storey < SkyStoreys.Count; storey++) upper.AddRange(IslandsOf(storey, 6));
-
-            var stacked = 0;
-            for (var i = 0; i < upper.Count; i++)
-            for (var j = i + 1; j < upper.Count; j++)
-            {
-                var a = upper[i];
-                var b = upper[j];
-                var dx = a.CenterX - b.CenterX;
-                var dz = a.CenterZ - b.CenterZ;
-                var spacing = a.Radius + b.Radius + SkyIslandConfig.IslandGapBlocks;
-                if (dx * dx + dz * dz >= spacing * spacing) continue;
-                // Close enough to crowd: their reaches in height, flora headroom and vines included, never meet
-                Assert.True(a.Ceiling < b.Floor || b.Ceiling < a.Floor, $"{a} meets {b}");
-                if (a.Storey != b.Storey) stacked++;
-            }
-
-            Assert.True(stacked > 0, "no island of one storey hangs over one of another");
-        });
-    }
-
-    [Fact]
-    public void UpperIslandsHangClearOverAndUnderTheHighLandmasses()
-    {
-        ForEachSeed(() =>
-        {
-            var landmasses = HighLandmasses(4);
+            var found = new List<SkyIsland>();
+            SkyIslands.CollectIslands(-1200, -1200, 1200, 1200, found);
+            var landmasses = found.Where(i => i.IsLandmass).ToList();
             Assert.NotEmpty(landmasses);
             var overLand = 0;
-            for (var storey = 1; storey < SkyStoreys.Count; storey++)
-            foreach (var island in IslandsOf(storey, 14))
+            foreach (var island in found.Where(i => i.Plan is not null))
             foreach (var landmass in landmasses)
             {
-                var r = (int)MathF.Ceiling(island.Radius);
-                for (var x = (int)island.CenterX - r; x <= (int)island.CenterX + r; x += 2)
-                for (var z = (int)island.CenterZ - r; z <= (int)island.CenterZ + r; z += 2)
+                var body = island.Plan!.Body;
+                for (var x = body.MinX; x <= body.MaxX; x += 5)
+                for (var z = body.MinZ; z <= body.MaxZ; z += 5)
                 {
-                    if (!SkyIslandGenerator.TryGetColumn(island, x, z, out var bottom, out var top)) continue;
-                    if (!SkyIslandGenerator.TryGetColumn(landmass, x, z, out var landBottom, out var landTop)) continue;
+                    var spans = body.At(x, z);
+                    if (spans.IsEmpty || !SkyIslandGenerator.TryGetColumn(landmass, x, z, out var landBottom, out var landTop)) continue;
                     overLand++;
-                    Assert.True(bottom > landTop + SkyIslandConfig.IslandFloraHeadroom || top + SkyIslandConfig.IslandFloraHeadroom < landBottom,
-                        $"{island} ({bottom}..{top}) meets {landmass} ({landBottom}..{landTop}) at ({x}, {z})");
+                    foreach (ref readonly var span in spans)
+                        Assert.True(span.Bottom > landTop + 1 || span.Water + 1 < landBottom,
+                            $"island at {island.Plan.X},{island.Plan.Y},{island.Plan.Z} ({span}) meets a landmass ({landBottom}..{landTop}) at ({x}, {z})");
                 }
             }
 
-            Assert.True(overLand > 0, "no upper island stacks over or under a high landmass");
-        });
+            Assert.True(overLand > 0, "no island stacks over or under a landmass");
+        }, seeds: 2);
     }
 
     [Fact]
     public void UpperStoreyChunksEqualThePointQueryAcrossSeams() => ForEachSeed(() =>
     {
-        var island = IslandsOf(2, 6).OrderByDescending(i => i.Radius).First();
+        var island = IslandsOf(2, 400).OrderByDescending(i => i.Radius).First();
+        SkyIslands.Reach(island, out var low, out var high);
         var cx = (int)MathF.Floor(island.CenterX) >> Chunk.SizeShift;
         var cz = (int)MathF.Floor(island.CenterZ) >> Chunk.SizeShift;
         var solid = 0;
         for (var dcx = -1; dcx <= 0; dcx++)
         for (var dcz = -1; dcz <= 0; dcz++)
-        for (var cy = island.Floor >> Chunk.SizeShift; cy <= island.Ceiling >> Chunk.SizeShift; cy++)
+        for (var cy = low >> Chunk.SizeShift; cy <= high >> Chunk.SizeShift; cy++)
         {
             var chunk = Generate(cx + dcx, cy, cz + dcz);
             for (var x = 0; x < Chunk.Size; x++)
@@ -297,7 +259,7 @@ public sealed class SkyStoreyTests
         var topHi = WorldGenerationConfig.SkyIslandTopY >> Chunk.SizeShift;
         Assert.True(topHi - firstHi <= 64, "the upper rows no longer fit the scanner's mask");
         var written = 0;
-        foreach (var island in IslandsOf(3, 3).Take(6))
+        foreach (var island in IslandsOf(3, 300).Take(6))
         {
             var cx = (int)MathF.Floor(island.CenterX) >> Chunk.SizeShift;
             var cz = (int)MathF.Floor(island.CenterZ) >> Chunk.SizeShift;

@@ -1,0 +1,50 @@
+{
+  // Great ranges and their trails (TrailRanges, Dynamic only) on seed 1337: the forest one round (-67, -1051) from afar, a
+  // carved and an extruding stretch at eye level, the foot of its trail; a taiga summit (-3581, 146) through the block
+  // clouds; carved stretches of the steppe one (5019, 1720); the jungle one (4187, 796).
+  // From OpenGLTest/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/great-ranges.json.
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly", "on": true },
+
+    { "op": "teleport", "pos": [330.5, 150.5, -1420.5], "yaw": 137, "pitch": 2 },
+    { "op": "wait", "seconds": 45 },
+    { "op": "teleport", "pos": [330.5, 150.5, -1420.5], "yaw": 137, "pitch": 2 },
+    { "op": "screenshot", "name": "forest_from_afar", "hideHud": true },
+
+    { "op": "teleport", "pos": [2.5, 89.5, -1236.5], "yaw": 134, "pitch": 3 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "teleport", "pos": [2.5, 89.5, -1236.5], "yaw": 134, "pitch": 3 },
+    { "op": "screenshot", "name": "forest_carved", "hideHud": true },
+
+    { "op": "teleport", "pos": [-96.5, 142.5, -1116.5], "yaw": 117, "pitch": -4 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "teleport", "pos": [-96.5, 142.5, -1116.5], "yaw": 117, "pitch": -4 },
+    { "op": "screenshot", "name": "forest_extruding", "hideHud": true },
+
+    { "op": "teleport", "pos": [24.5, 79.5, -1268.5], "yaw": 136, "pitch": 6 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "teleport", "pos": [24.5, 79.5, -1268.5], "yaw": 136, "pitch": 6 },
+    { "op": "screenshot", "name": "forest_trail_start", "hideHud": true },
+
+    { "op": "teleport", "pos": [-3330.5, 232.5, -40.5], "yaw": 143, "pitch": -2 },
+    { "op": "wait", "seconds": 45 },
+    { "op": "teleport", "pos": [-3330.5, 232.5, -40.5], "yaw": 143, "pitch": -2 },
+    { "op": "screenshot", "name": "summit_through_the_clouds", "hideHud": true },
+
+    { "op": "teleport", "pos": [5093.5, 106.5, 1640.5], "yaw": 78, "pitch": 5 },
+    { "op": "wait", "seconds": 45 },
+    { "op": "teleport", "pos": [5093.5, 106.5, 1640.5], "yaw": 78, "pitch": 5 },
+    { "op": "screenshot", "name": "steppe_ledge", "hideHud": true },
+
+    { "op": "teleport", "pos": [5128.5, 126.0, 1714.5], "yaw": 40, "pitch": 0 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "teleport", "pos": [5128.5, 126.0, 1714.5], "yaw": 40, "pitch": 0 },
+    { "op": "screenshot", "name": "steppe_carved", "hideHud": true },
+
+    { "op": "teleport", "pos": [4400.5, 190.5, 480.5], "yaw": 124, "pitch": 4 },
+    { "op": "wait", "seconds": 50 },
+    { "op": "teleport", "pos": [4400.5, 190.5, 480.5], "yaw": 124, "pitch": 4 },
+    { "op": "screenshot", "name": "jungle_from_afar", "hideHud": true }
+  ]
+}

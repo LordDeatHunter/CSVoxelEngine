@@ -590,7 +590,7 @@ source is `uEmissiveMode`: **1** the tile table, the chunk program's only mode -
 fourth float of its `uTileMaterials` entry (`TileMaterial.Emissive`, from the block's `emissive` JSON, see
 "The material atlas") and its mask the same slice of `uEmissiveAtlas` (`TextureAtlas.BuildEmissive` over
 `assets/textures/blocks_emissive/`, red channel, a tile with no file all white; bound once on unit 12);
-**2** a draw's own mask (`uEmissiveMask` on unit 13, layer 0) at `uEmissiveStrength`; **0** nothing. The
+**2** a draw's own mask (`uEmissiveMask` on unit 13, layer 0) at `uEmissiveStrength`; **3** hot metal (below); **0** nothing. The
 plain program's mode is picked by `RenderManager.SetDrawUniforms` (`SetDrawEmissive`) from what the
 texture-unit cache knows is bound on unit 0: the block atlas means 1 (a falling block, a drop, a held
 block), a texture registered in `EmissiveTextures` (an item sprite, an entity skin) means 2, anything else
@@ -599,16 +599,25 @@ next to its upload: `ItemMeshCache` (the world's sRGB cache only, never the UI's
 `emissive`, with its `items_emissive/` mask or a white texel, and `RigMeshes.Build` for an entity whose JSON
 does, with its `entities_emissive/` mask; both forget it before deleting. Because the pick reads unit 0, a
 draw site must bind its texture **before** `SetDrawUniforms`. A **self-lit** draw (`EntityLightSample.SelfLit`,
-whose `Glows` flag is set: the kiln and casting molten pools, the hearth ember beds, hot metal on the
-bloomery and anvil) glows whole instead, through a 1x1 white mask at `PostProcessConfig.SelfLitEmissive`; in the
+whose `Glows` flag is set: the kiln and casting molten pools, the hearth ember beds)
+glows whole instead, through a 1x1 white mask at `PostProcessConfig.SelfLitEmissive`; in the
 plain program the glow color is the texel times the vertex color, so a molten pool glows in its metal's tint.
+
+**Hot metal** (`HotMetals`, "Hot metal" in `recipes-and-metalworks.md`) has no sprite of its own: it is the cold item's sprite
+under `HeatLook`, which replaces the lit color by a glow picked from the texel's own brightness (dull red, orange, yellow),
+with a slow per-texel shimmer and a share of the metal's hue, and blooms at `PostProcessConfig.HotMetalEmissive`. The same
+GLSL block stands in `test-fragment.glsl` (mode 3) and `ui-fragment.glsl` (`uHot`, set per icon by `UIRenderer.SetHot`); twin
+`Effects/Surfaces/HeatLook`, `HeatLookTests`. `ItemMeshCache` uploads a hot form's texture apart from the cold one's and
+registers it with `EmissiveTextures.RegisterHot`, so every world draw of it is hot with nothing said at the draw site; an ingot
+carried as its block model samples the atlas and is told by `RenderManager.HotDraw`. A hot piece in a hand or on the ground is a
+dim point light (`FireLight.HotMetal`, `AmbientEffects.LightCells`). `visual-examples/hot-metal.json`.
 The tower's forcefield stays unlit on purpose (see "Forcefield shimmer"). The masks are placeholders from
 `tools/generate-emissive-masks.py` (USER_TODO.md). Both torch variants limit `emissive.tiles` to
 `torch` so the shared iron and brass fittings stay unlit on machines and other models.
 Glowing now: torch flames, lamp panes, the glow
 mushroom, fern and moss, the fungal glow and cap, the ember bloom and crystal, crystal leaves, blocks and
 log streaks, magma, the tower altar's gems and every waystone's runes; the ember heart, shard and charms,
-the fire charm, both staffs' heads and the lava bucket; the magma elemental, magmaborn,
+the fire charm, both staffs' heads and the lava and molten metal in a bucket (its fluid layer is the mask, no file); the magma elemental, magmaborn,
 ashcaller, cinder knight, cinderwitch, scorchback and hellbrute's molten veins, the skeletons' red eyes and the King's rubies,
 the spiders' eyes and the broodmother's marks, the shardling's crystals, the sporeling's mint spots and eyes and the jellyfish's bands;
 `bloom.json` frames them.
@@ -626,6 +635,21 @@ motion into it, pushed by the canopy's own gusts (`LeafParticleSystem.Update`'s 
 gets the same lighting clock through `World.TimeOffset`, which `Program` sets from `VOXEL_TIME`, so
 leaves, smoke and clouds agree; `FrameLighting.WindDirection` exposes the unit direction for future
 rain and snow.
+
+**Plants move away.** Plants that stand in the ground (bushes, flowers, tall grass, crops, reeds) lean away from the bodies
+near them and ease back. `FloraBodies.Gather` picks who counts at the Plants Move Away level (`FloraPushLevels`): the local
+player, the `RemotePlayers`, then every living `Mob`, a client's mirrors as well, so nothing is on the wire. `FloraPushField`
+(`RenderManager.FloraPush`, updated in `Program.OnUpdate`) keeps the nearest `MaxBodies` to the eye and eases each one's
+strength in, and out again where it last stood once it is gone or was put elsewhere. `FloraPushUniforms` uploads them to
+the world and both shadow programs, where `FloraPush` (one text in `test-vertex.glsl` and `shadow-vertex.glsl`, twin
+`FloraPush.Offset`) moves only a vertex with `Vertex.IsRooted`: sway flag, not submerged and a `StemCode` in the water
+word, the way to the plant's stem and its height. The whole plant leans by where that stem stands, by its sway weight, so
+the root stays and a two-cell plant bends as one; inside the body the lean shrinks to 0 at its middle and the plant is
+pressed down instead. It does not read `uSwayStrength`. Hanging plants and cells in a column of their own kind (kelp) get no
+code, nor does a plant block without `sway` (the Lost Garden's, the petrified ones, cactus). `ChunkOccupancy` and
+`FrustumLanes`' margin count the lean; a cached far shadow map shows it late, as it does the sway. Constants:
+`FloraPushConfig`. `FloraPushTests`, `FloraPushFieldTests`; `visual-examples/flora-push.json` (the `florapush` op) films
+every level.
 
 **Contact AO (SH-28).** A cheap screen-space contact AO darkens the crevices the baked vertex AO
 cannot see — where pebbles, branch piles and other per-quad emitters meet the ground, and inner
@@ -766,6 +790,21 @@ outline holds steady at full and the crack overlay stays readable; the face high
 face of a beam: with both faces blended an alpha `a` read as `1-(1-a)^2` and the breath all but
 vanished. `SelectionPulseTests`, `visual-examples/selection-pulse.json` (`VOXEL_TIME=147`).
 
+**One outline round a whole object.** Whatever fills several cells is outlined as one shape, with no line where two of its
+cells or boxes meet (`Interaction/Outlines/OutlineShape`, GL-free): the edges of the union of all its boxes
+(`HitboxUnionEdges`), or for a big water wheel two rings round its disc (`WheelShape.Rings`; `SelectionOutlineMesh` turns a
+beam along any segment), since its boxes are strips nobody sees. It is drawn in two places by `SelectionPasses`:
+- **round what stands** (`RenderBlockSelection`): `WholeBlock.OutlineAt`, the same outline from every cell of a two-cell
+  block, a formed multiblock or a wheel. The face highlight, the cracks and the pop keep to `WholeBlock.BoxesAt`;
+- **round what would stand** (`QueuePreview`): with a block of several cells in hand (`PlacementPlan.FillsSeveralCells`, read
+  from `upperHalf`, `sideHalf` and `wheelRim`, never from ids), the outline of what a click would place, pale where it fits
+  and all of it red where it does not (`GhostPass.LookOf`). `BlockPlacer.Preview` plans it with the very
+  `PlacementPlanner.Plan` the placement writes from, so the two cannot disagree. Lines the object would hide if it
+  stood there are left out (`HiddenLines`), or a waystone's many boxes read as a cage. A one-cell block has no such preview, nor
+  is it shown while a held book shows a structure.
+
+`OutlineShapeTests`, `HiddenLinesTests`, `PlacementPlanTests`, `visual-examples/joint-outline.json` (`VOXEL_TIME=147`).
+
 **The outline over water and glass.** The face highlight, the cracks and the pops draw before the translucent pass, which
 refracts and absorbs them with the block they lie on. The outline must not: drawn there it ended up in the scene copy, and
 the water composed its bent, absorbed look and its reflection over it. So `SelectionPasses.RenderBlockSelection` only queues
@@ -846,7 +885,8 @@ across the wind, like the ripples on a dune: the world fragment snaps its positi
 ripple's tilted sides (how far the sun lies upwind, gated by `fSun`, the shadow and the sun's intensity), so a
 low sun along the wind draws them strongest, as at dusk on a real dune field; a second `ValueNoise` sets calm
 and strong patches. Static (no wind animation). The shader takes up to four tiles as `uSandRippleLayers`
-(`SandRipple.Layers`, -1 for an empty slot). Fades out between `SandRippleFadeNearBlocks` and
+(`SandRipple.Layers`, -1 for an empty slot), each with how far a slice may lie from it (`uSandRippleReach`,
+`SandRipple.Reach`), so the ripples run on over what sand lays on its neighbors ("Top spread" in `meshing-and-chunks.md`). Fades out between `SandRippleFadeNearBlocks` and
 `SandRippleFadeFarBlocks`. `SandRipple` is the GL-free twin (`SandRippleTests`: across the wind, asymmetric,
 texel-stepped, sun-lit windward sides and shaded lees, fade, the tile slots); `uSandRipple` 0 (the DevStudio)
 switches it off. `visual-examples/desert-dunes.json` (`VOXEL_TIME=780`, a low sun).

@@ -6,6 +6,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Sky;
+using VoxelEngine.WorldGen.Sky.Islands;
 
 namespace VoxelEngine.WorldGen.Structures.Citadels;
 
@@ -14,10 +15,11 @@ namespace VoxelEngine.WorldGen.Structures.Citadels;
 /// cell of 2^<see cref="WorldFeatureConfig.CitadelCellShift"/> blocks rolls <see cref="WorldFeatureConfig.CitadelChance"/>
 /// and a point; the keep (the <c>citadel_keep</c> template, kind <see cref="StructureKind.Citadel"/>) stands on the biggest
 /// ordinary island (no landmass, no lake, no orchard, none holding a sky ruin or a waystone) within
-/// <see cref="WorldFeatureConfig.CitadelSearchRadius"/> of it whose top is level under its footprint
-/// (<see cref="RuinPlacement.TrySkyTop"/>), and a tower (<c>citadel_tower</c>) on each of the nearest such islands within
+/// <see cref="WorldFeatureConfig.CitadelSearchRadius"/> of it with level ground for its footprint
+/// (<see cref="SkyIslandGround.TryFindLevel"/>; on a Legacy world's island its middle,
+/// <see cref="RuinPlacement.TrySkyTop"/>), and a tower (<c>citadel_tower</c>) on each of the nearest such islands within
 /// <see cref="WorldFeatureConfig.CitadelLinkMaxDistance"/> whose bridge from the keep climbs no steeper than
-/// <see cref="WorldFeatureConfig.CitadelMaxSlope"/>; a site with no tower is refused. A bridge leaves the keep's door on the
+/// <see cref="WorldFeatureConfig.CitadelMaxSlope"/> and runs through no other island; a site with no tower is refused. A bridge leaves the keep's door on the
 /// side facing the tower and reaches the tower's door facing back: a plank deck sloping between the two floors, two cells of
 /// head room cleared over it, half slabs where it stands between rows so it climbs in half steps, fence rails on both
 /// sides with gaps. <see cref="CellAt"/> is the one cell rule the stamp and
@@ -164,7 +166,8 @@ public static class SkyCitadels
 
         const int shift = WorldFeatureConfig.CitadelCellShift;
         var hash = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ (Salt + 0x100 * storey));
-        if (SplitMix64.Unit(hash, 0) >= WorldFeatureConfig.CitadelChance) return null;
+        var chance = SkyIslands.Organic ? WorldFeatureConfig.CitadelDynamicChance : WorldFeatureConfig.CitadelChance;
+        if (SplitMix64.Unit(hash, 0) >= chance) return null;
         var px = (cellX << shift) + (int)(SplitMix64.Unit(hash, 1) * (1 << shift));
         var pz = (cellZ << shift) + (int)(SplitMix64.Unit(hash, 2) * (1 << shift));
 
@@ -173,7 +176,8 @@ public static class SkyCitadels
         SkyIslands.CollectIslands(px - r - WorldFeatureConfig.CitadelLinkMaxDistance, pz - r - WorldFeatureConfig.CitadelLinkMaxDistance,
             px + r + WorldFeatureConfig.CitadelLinkMaxDistance, pz + r + WorldFeatureConfig.CitadelLinkMaxDistance, islands,
             SkyStoreys.Bottom(storey), SkyStoreys.Top(storey));
-        var usable = islands.Where(i => i.Storey == storey && Usable(i, WorldFeatureConfig.CitadelMinTowerRadius)).ToList();
+        // Asked one by one as they are tried: whether an island holds a ruin builds its land
+        var usable = islands.Where(i => i.Storey == storey && Usable(i, WorldFeatureConfig.CitadelMinTowerRadius));
 
         // The keep: the biggest usable island near the point that holds it level
         CitadelBuilding? keep = null;
@@ -181,7 +185,8 @@ public static class SkyCitadels
         foreach (var island in usable.Where(i => i.Radius >= WorldFeatureConfig.CitadelMinKeepRadius
                                                  && Distance(i.CenterX, i.CenterZ, px, pz) <= r).OrderByDescending(i => i.Radius))
         {
-            if (!TryStand(island, keepTemplate, out var building)) continue;
+            if (HoldsRuin(island) || !TryStand(island, keepTemplate, hash, out var building)) continue;
+            if (Distance(building.X, building.Z, px, pz) > r) continue;
             keep = building;
             keepIsland = island;
             break;
@@ -191,34 +196,62 @@ public static class SkyCitadels
         // The towers: the nearest usable islands round the keep that hold a tower level and a bridge not too steep
         var towers = new List<CitadelBuilding>();
         var bridges = new List<CitadelBridge>();
-        foreach (var island in usable.Where(i => !Same(i, keepIsland)).OrderBy(i => Distance(i.CenterX, i.CenterZ, k.X, k.Z)))
+        foreach (var island in usable.Where(i => i != keepIsland).OrderBy(i => Distance(i.CenterX, i.CenterZ, k.X, k.Z)))
         {
             if (towers.Count >= WorldFeatureConfig.CitadelMaxTowers) break;
             if (Distance(island.CenterX, island.CenterZ, k.X, k.Z) > WorldFeatureConfig.CitadelLinkMaxDistance) break;
-            if (!TryStand(island, towerTemplate, out var tower)) continue;
+            if (HoldsRuin(island) || !TryStand(island, towerTemplate, hash, out var tower)) continue;
+            if (Distance(tower.X, tower.Z, k.X, k.Z) > WorldFeatureConfig.CitadelLinkMaxDistance) continue;
             var bridge = BridgeBetween(k, tower);
             if (Math.Abs(bridge.ToY - bridge.FromY) > bridge.Steps * WorldFeatureConfig.CitadelMaxSlope) continue;
-            if (bridges.Any(b => Crosses(b, bridge)) || MeetsGarden(bridge)) continue;
+            if (bridges.Any(b => Crosses(b, bridge)) || MeetsGarden(bridge) || MeetsIsland(bridge, islands, keepIsland, island)) continue;
             towers.Add(tower);
             bridges.Add(bridge);
         }
         return towers.Count == 0 ? null : new CitadelSite(k, towers, bridges);
     }
 
-    // An ordinary island big enough, not a lake, an orchard or a sky ruin's
-    private static bool Usable(SkyIsland island, float minRadius) =>
-        !island.IsLandmass && island.Shape != SkyIslandShape.Lake && island.Radius >= minRadius
-        && !SkyOrchards.IsOrchard(island) && !RuinPlacement.TryFindSkySite(island, out _, out _, out _, out _, out _)
-        && !WaystonePlacement.TryFindSky(island, out _, out _);
-
-    private static bool TryStand(in SkyIsland island, StructureTemplate template, out CitadelBuilding building)
+    // An ordinary island big enough, not a lake or an orchard. What an organic island rolled counts, so none is built to
+    // find out
+    private static bool Usable(SkyIsland island, float minRadius)
     {
+        if (island.IsLandmass) return false;
+        if (island.Plan is { } plan) return plan.Size >= minRadius && plan.Rolled == SkyIslandFeature.None;
+        return island.Shape != SkyIslandShape.Lake && island.Radius >= minRadius && !SkyOrchards.IsOrchard(island);
+    }
+
+    private static bool HoldsRuin(in SkyIsland island) =>
+        RuinPlacement.TryFindSkySite(island, out _, out _, out _, out _, out _) || WaystonePlacement.TryFindSky(island, out _, out _);
+
+    private static bool TryStand(in SkyIsland island, StructureTemplate template, ulong hash, out CitadelBuilding building)
+    {
+        building = default;
         var x = (int)MathF.Floor(island.CenterX);
         var z = (int)MathF.Floor(island.CenterZ);
-        building = default;
-        if (!RuinPlacement.TrySkyTop(island, template, x, z, out var top)) return false;
+        var stands = island.Plan != null
+            ? SkyIslandGround.TryFindLevel(island, template.Half, WorldFeatureConfig.RuinSkyMaxStep, hash, out x, out z, out var top)
+            : RuinPlacement.TrySkyTop(island, template, x, z, out top);
+        if (!stands) return false;
         building = new CitadelBuilding(template, x, top + 1 - template.GroundLayer, z);
         return true;
+    }
+
+    // Whether an organic island other than the two it joins stands in the bridge's way (a Legacy world's kept no such look out)
+    private static bool MeetsIsland(CitadelBridge bridge, List<SkyIsland> islands, SkyIsland from, SkyIsland to)
+    {
+        foreach (var island in islands)
+        {
+            if (island.Plan is not { } plan || island == from || island == to) continue;
+            for (var i = 0; i <= bridge.Steps; i++)
+            {
+                var (x, height, z) = StepAt(bridge, i);
+                if (Math.Abs(x - plan.X) > plan.Radius || Math.Abs(z - plan.Z) > plan.Radius) continue;
+                foreach (ref readonly var span in plan.Body.At(x, z))
+                    if (span.Bottom <= height + 4 && span.Water >= height - 1) return true;
+            }
+        }
+
+        return false;
     }
 
     // From the cell outside the keep's door facing the tower to the cell outside the tower's door facing back; the deck
@@ -241,8 +274,6 @@ public static class SkyCitadels
 
     // Whether two bridges leave from the same door (they would share their first cells)
     private static bool Crosses(CitadelBridge a, CitadelBridge b) => a.FromX == b.FromX && a.FromZ == b.FromZ;
-
-    private static bool Same(in SkyIsland a, in SkyIsland b) => a.CenterX == b.CenterX && a.CenterZ == b.CenterZ;
 
     private static float Distance(float ax, float az, float bx, float bz) => MathF.Sqrt((ax - bx) * (ax - bx) + (az - bz) * (az - bz));
 }

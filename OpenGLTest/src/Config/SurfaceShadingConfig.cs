@@ -274,6 +274,18 @@ public static class SurfaceShadingConfig
     // neighboring faces along one diagonal line would otherwise share a plane and z-fight where they overlap
     public const float LeafFringeJitterDegrees = 10f;
 
+    // --- Grass skirt (GrassSkirt, the long blades hanging off a grass block's open sides) ---
+    // How much of its tile the skirt draws from the top, which is also its length along the slope in blocks: the
+    // rows tools/generate-grass-skirt-texture.py fills (18 of 32)
+    public const float GrassSkirtLength = 18f / 32f;
+    // How far the skirt swings out from the block's side, in degrees off straight down
+    public const float GrassSkirtDegrees = 22f;
+
+    // --- Grass spread (TopSpread, turf lying on the tops of the blocks beside it) ---
+    // How far from the eye a chunk still draws it, in blocks to the nearest point of its box. Measured at 1080p, on
+    // against off: plain at 64, a few faint pixels at 88 to 112, none past that from any height
+    public const float TopSpreadReachBlocks = 96f;
+
     // --- Face clusters (FaceCluster, what grows out of a block's open faces) ---
     // No part of a spike or a rock gets further from the face's center than this along either edge, so a cluster never
     // pierces a wall beside its face. Under half a block, with room for the root that starts behind the face.

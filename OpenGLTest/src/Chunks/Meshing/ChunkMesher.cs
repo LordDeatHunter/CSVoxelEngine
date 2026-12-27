@@ -103,7 +103,7 @@ internal static class ChunkMesher
         var planeRows = scratch.PlaneRows;
         // The build's resolved 3x3 column terrain, for a submerged face's water surface
         var columns = scratch.Columns;
-        // The corner values of a face something grows on, decoded from its key parts (see LeafFringe, FaceCluster)
+        // The corner values of a face something grows on, decoded from its key parts (see LeafFringe, GrassSkirt, FaceCluster, TopSpread)
         Span<byte> fShade = stackalloc byte[4];
         Span<float> fSun = stackalloc float[4];
         Span<float> fBlock = stackalloc float[4];
@@ -167,6 +167,7 @@ internal static class ChunkMesher
                     if (neighbor == id && faceType.CullSelf) continue;
                     // The closed leaf styles close the crown: a leaf face against another leaf is inside it
                     if (LeafStyle.Hides(faceType, neighbor)) continue;
+                    var spread = TopSpread.Takes(faceType, f, padded, pIdx);
                     if (casters != null && (faceType.SolidCasterFaces >> f & 1) != 0)
                     {
                         casters.Rows[row] |= (ushort)(1 << col);
@@ -190,15 +191,16 @@ internal static class ChunkMesher
                         tint |= (ulong)(code >> 12) << (10 * j);
                     }
 
-                    // What grows on a face never merges: each face hashes its own fringe or cluster
+                    // What grows on a face never merges: each face has its own fringe, skirt or cluster
                     var fringed = LeafFringe.Grows(faceType, neighbor);
+                    var skirted = GrassSkirt.Hangs(faceType, f, neighbor, paddedState[pIdx + faceDelta]);
                     var clustered = FaceCluster.Grows(faceType, neighbor);
                     if (clustered && !growClusters)
                     {
                         scratch.LeftOutClusters = true;
                         clustered = false;
                     }
-                    if (fringed || clustered)
+                    if (fringed || skirted || clustered || spread)
                     {
                         for (var j = 0; j < 4; j++)
                         {
@@ -210,12 +212,27 @@ internal static class ChunkMesher
                         if (fringed)
                             LeafFringe.Emit(vertices, indices, ref indexOffset, faceType, f, x, y, z,
                                 fShade, fSun, fBlock, fTint, in fields);
-                        else
+                        else if (skirted)
+                            GrassSkirt.Emit(vertices, indices, ref indexOffset, faceType, f, x, y, z,
+                                fShade, fSun, fBlock, fTint, in fields);
+                        else if (clustered)
                             FaceCluster.Emit(vertices, indices, ref indexOffset, faceType, f, new Vector3(x, y, z),
                                 chunkBaseX + x, chunkBaseY + y, chunkBaseZ + z, fShade, fSun, fBlock, fTint,
                                 BlockType.HoldsFluid(neighbor)
                                     ? WaterSurfaceCodes.BakedWaterSurface(padded, paddedState, pIdx + faceDelta, chunkBaseY, columns)
                                     : (ushort)0);
+                    }
+                    if (spread)
+                    {
+                        // The top in quarters is still a solid face: visible quads of its own, cast by the merged one
+                        if (casters != null)
+                            TopSpread.EmitTop(casters.SolidVertices, casters.SolidIndices, ref casters.SolidIndexOffset,
+                                vertices, indices, ref indexOffset, faceType, padded, pIdx, x, y, z,
+                                fShade, fSun, fBlock, fTint, in fields);
+                        else
+                            TopSpread.EmitTop(vertices, indices, ref indexOffset, vertices, indices, ref indexOffset,
+                                faceType, padded, pIdx, x, y, z, fShade, fSun, fBlock, fTint, in fields);
+                        continue;
                     }
 
                     // Key layout: see GreedyKey. The light travels in a parallel 48-bit key: four

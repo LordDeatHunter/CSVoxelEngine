@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Frost;
+using VoxelEngine.WorldGen.Ranges;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -80,7 +81,8 @@ public sealed class FrostTerrainTests : IDisposable
         for (var x = RegionMinX; x <= RegionMaxX; x += 40)
         for (var z = RegionMinZ; z <= RegionMaxZ; z += 40)
         {
-            if (FrostAt(x, z, out _) < 0.99f) continue;
+            // A craggy range or a foot shelf stands in any zone alike: the zones' own shape is measured off them
+            if (FrostAt(x, z, out _) < 0.99f || RangeSites.IsNear(x, z, FootShelfConfig.NearBlocks)) continue;
             FrostTerrain.Zones(x, z, out var sp, out var bl);
             var stats = sp >= 0.99f ? spiky : bl >= 0.99f ? blocky : MathF.Max(sp, bl) <= 0.01f ? plains : null;
             stats?.Sample(x, z);

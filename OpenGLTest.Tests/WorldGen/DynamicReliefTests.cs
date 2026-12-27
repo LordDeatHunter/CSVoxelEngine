@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Structures;
 using Xunit;
@@ -38,10 +39,13 @@ public sealed class DynamicReliefTests(ITestOutputHelper output)
                     var x = -10200 + ix * 600;
                     var z = -10200 + iz * 600;
                     var h = TerrainGenerator.LandHeight(x, z, out _, out var ocean, out var desert, out _);
-                    Assert.True(float.IsFinite(h) && h <= WorldGenerationConfig.DynamicReliefCeilingHeight,
+                    // A great range has a ceiling of its own
+                    var great = TrailRanges.Great.IsNear(x, z, 0f);
+                    Assert.True(float.IsFinite(h) && h <= (great ? TrailRangeConfig.CeilingHeight
+                            : WorldGenerationConfig.DynamicReliefCeilingHeight),
                         $"unbounded Dynamic land at ({x},{z}): {h}");
                     if (ocean != 0f || desert != 0f) continue;
-                    if (h > maximum) { maximum = h; highest = (seed, x, z); }
+                    if (h > maximum && !great) { maximum = h; highest = (seed, x, z); }
                     if (h < 50f) low++;
                     if (h > SkyConfig.CloudHeight)
                     {

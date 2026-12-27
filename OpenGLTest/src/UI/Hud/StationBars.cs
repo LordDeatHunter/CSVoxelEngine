@@ -126,7 +126,7 @@ public static class StationBars
     private static void AddBake(List<StationBar> bars, KilnBakeChamber bake)
     {
         if (bake.InputCount > 0)
-            bars.Add(new StationBar($"Baking {Inventory.DisplayName(bake.InputId)} x{bake.InputCount}", bake.Progress01,
+            bars.Add(new StationBar($"{(HotMetals.CanHeat(bake.InputId) ? "Heating" : "Baking")} {Inventory.DisplayName(bake.InputId)} x{bake.InputCount}", bake.Progress01,
                 StationBarKind.Progress));
         if (bake.ResultCount > 0)
             bars.Add(new StationBar($"{Inventory.DisplayName(bake.ResultId)} x{bake.ResultCount} ready", 1f, StationBarKind.Done));
@@ -144,6 +144,7 @@ public static class StationBars
         };
         if (state.Lit && state.Ore > 0)
             bars.Add(new StationBar("Smelting", state.UnitProgress / BloomeryConfig.SecondsPerOre, StationBarKind.Progress));
+        AddBake(bars, state.Heating);
         return bars;
     }
 

@@ -1,0 +1,10 @@
+{
+  "result": "block/framed_plaster",
+  "station": "block/workbench",
+  "upgrade": "saw",
+  "count": 4,
+  "ingredients": [
+    { "item": "block/white_plaster", "count": 4 },
+    { "item": "block/windcedar_planks", "count": 2 }
+  ]
+}

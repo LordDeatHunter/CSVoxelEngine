@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Data;
@@ -12,8 +13,8 @@ using Xunit;
 namespace VoxelEngine.Tests.WorldGen.Features;
 
 /// <summary>
-/// Ground-cover foliage: the two cross plants resolve their climate palette through
-/// <c>modelTint</c>, the mesher tints every one of their model quads (and leaves an untinted
+/// Ground-cover foliage: a tinted plant resolves its climate palette through <c>modelTint</c> and wears
+/// the color of the turf it stands on (<see cref="PlantTint"/>), the mesher tints every one of their model quads (and leaves an untinted
 /// cross block alone), the worldgen stamps each only on its own biome's ground, and each rolls
 /// its own 0-2 loot.
 /// </summary>
@@ -36,11 +37,10 @@ public sealed class FoliageTests
     [Fact]
     public void ModelTintResolvesOnlyOnSubCellModels()
     {
-        foreach (var plant in new[] { TallGrass, DeadShrub })
+        foreach (var plant in TintedPlants)
         {
             Assert.Equal(BlockRenderer.Model, plant.Renderer);
             Assert.False(BlockType.IsGreedy(plant.Id), $"{plant.Name} must keep the per-quad model path");
-            Assert.Equal(BiomeTintPalette.Grass, plant.ModelBiomeTint);
             Assert.Null(plant.BiomeTint);
         }
 
@@ -74,6 +74,59 @@ public sealed class FoliageTests
             // The cross model is unshaded, so its vertex rgb is 255 * the field's tint.
             BiomeTint.Shade(255, field.Sample(v.Position.X, v.Position.Z), out var r, out var g, out var b);
             Assert.True(Near(v, r, g, b), $"vertex at {v.Position}: rgb {Rgb(v)} is not the field's tint");
+        }
+    }
+
+    private static IEnumerable<BlockType> TintedPlants => BlockType.ById.OfType<BlockType>().Where(t => t.ModelBiomeTint != null);
+
+    /// <summary>Every plant that grows from the ground wears the very palette of the turf under it, on both turfs.</summary>
+    [Theory]
+    [InlineData("grass")]
+    [InlineData("sky_grass")]
+    public void PlantsWearTheirTurfsColor(string turfName)
+    {
+        var turf = ContentRegistry.RequireBlock(turfName);
+        var stone = ContentRegistry.RequireBlock("stone").Id;
+        var plants = TintedPlants.Where(t => !t.SupportAttached && !t.SupportAbove).ToList();
+        Assert.NotEmpty(plants);
+        foreach (var plant in plants)
+        {
+            Assert.Equal(turf.BiomeTint!.Palette, PlantTint.PaletteOf(plant, turf.Id, stone));
+            // On ground without a color of its own, and on turf that is only further down, it keeps the one it names
+            Assert.Equal(plant.ModelBiomeTint, PlantTint.PaletteOf(plant, stone, turf.Id));
+        }
+    }
+
+    /// <summary>Both halves of a tall plant take the color of the turf under it, wherever a chunk border cuts it.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(5)]
+    public void ATallPlantHasOneColorAcrossAChunkBorder(int topY)
+    {
+        var turf = ContentRegistry.RequireBlock("sky_grass");
+        var top = ContentRegistry.RequireBlock("tall_fern_top");
+        var (manager, center) = MeshTestWorld.WalledArea(MeshTestWorld.HighAbove);
+        var below = manager.Chunks[MeshTestWorld.HighAbove - System.Numerics.Vector3.UnitY];
+        void Set(int y, ushort id)
+        {
+            if (y >= 0) center.SetBlockRaw(7, y, 4, id, 0);
+            else below.SetBlockRaw(7, y + Chunk.Size, 4, id, 0);
+        }
+        Set(topY, top.Id);
+        Set(topY - 1, ContentRegistry.RequireBlock("tall_fern").Id);
+        Set(topY - 2, turf.Id);
+
+        var mesh = center.GenerateMeshData(manager);
+        Assert.NotNull(mesh);
+        var tile = TextureAtlas.TileOf("tall_fern_top_textureless");
+        var vertices = mesh.Vertices.Where(v => v.Layer == tile).ToList();
+        Assert.NotEmpty(vertices);
+        var field = BiomeTint.FieldFor(turf.BiomeTint!.Palette, (int)center.Position.X, (int)center.Position.Z);
+        foreach (var v in vertices)
+        {
+            BiomeTint.Shade(255, field.Sample(v.Position.X, v.Position.Z), out var r, out var g, out var b);
+            Assert.True(Near(v, r, g, b), $"vertex at {v.Position}: rgb {Rgb(v)} is not the turf's color");
         }
     }
 

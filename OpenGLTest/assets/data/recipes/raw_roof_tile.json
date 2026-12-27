@@ -1,0 +1,8 @@
+{
+  "result": "item/raw_roof_tile",
+  "count": 8,
+  "ingredients": [
+    { "item": "item/fireclay_ball", "count": 2 },
+    { "item": "block/cobbled_skystone", "count": 1 }
+  ]
+}

@@ -18,10 +18,11 @@ public sealed class GraphicsOverrideTests
         var rejected = new List<string>();
         var high = GraphicsPresets.Of(GraphicsPreset.High);
 
-        var result = GraphicsOverride.Apply(GraphicsPresets.Of(GraphicsPreset.Low), "high, Shadows=off ,cloudopacity=0.25", GraphicsPreset.Low, rejected);
+        var result = GraphicsOverride.Apply(GraphicsPresets.Of(GraphicsPreset.Low), "high, Shadows=off ,cloudopacity=0.25,florapush=2",
+            GraphicsPreset.Low, rejected);
 
         Assert.Empty(rejected);
-        Assert.Equal(high with { Shadows = false, CloudOpacity = 0.25f }, result);
+        Assert.Equal(high with { Shadows = false, CloudOpacity = 0.25f, FloraPush = FloraPushLevels.AllPlayers }, result);
     }
 
     [Fact]
@@ -71,6 +72,7 @@ public sealed class GraphicsOverrideTests
     [InlineData("bloom=lots")]
     [InlineData("reflectionindex=1.5")]
     [InlineData("shadowquality=off")]
+    [InlineData("florapush=1.5")]
     [InlineData("noSuchOption=1")]
     [InlineData("99")]
     [InlineData("leaves=bushy")]

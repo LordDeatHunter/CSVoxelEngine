@@ -61,6 +61,7 @@ internal static class BlockLoader
             {
                 var (palette, faces) = BiomeTintFaces.Expand(definition.BiomeTint, path);
                 ContentRegistry.BiomeTintPending.Add((id, palette, faces, path));
+                PaintedTiles.Collect(definition.BiomeTint, path);
             }
 
             if (definition.ModelTint != null)
@@ -74,6 +75,7 @@ internal static class BlockLoader
             RegisterTables(type, stackSolidAt);
             if (definition.Spritesheet != null)
                 TextureSheetRegistry.Add(BlockSchemaParser.ParseSpritesheet(definition.Spritesheet, path));
+            if (definition.EdgeSheet != null) EdgeSheets.Add(definition.EdgeSheet, path);
         }
 
         links.Resolve(types);
@@ -82,6 +84,7 @@ internal static class BlockLoader
         // Swept needs the multiblock links: a part is swept when its anchor is a power block
         foreach (var type in types.Values)
             BlockType.SweptById[type.Id] = type.Power != null || type.Pipe != PipeKind.None || type.Lantern
+                                           || type.WheelHubId != 0
                                            || (type.MultiblockAnchorId != 0 && BlockType.ById[type.MultiblockAnchorId]?.Power != null);
 
         // The vectorized set of covering ids, built once every block's tables are written: every
@@ -140,7 +143,8 @@ internal static class BlockLoader
             throw new InvalidOperationException($"{path}: crucibleStand requires a supported model block with hasItem false");
         var facingFromLook = BlockSchemaParser.ParseFacingFromLook(definition, horizontalFacing, supportAttached, path);
         var facesViewer = BlockSchemaParser.ParseFacesViewer(definition, facingFromLook, path);
-        var axisFromFace = BlockSchemaParser.ParseAxisFromFace(definition, renderer, horizontalFacing, path);
+        var stageCount = StageFieldRules.ParseStageCount(definition, renderer, horizontalFacing, stack.StackMax, fluid, path);
+        var axisFromFace = BlockSchemaParser.ParseAxisFromFace(definition, renderer, horizontalFacing, stageCount, path);
         var openHitboxes = BlockSchemaParser.ParseOpen(definition, horizontalFacing, path);
         var solid = !fluid && (definition.Solid ?? true);
         BlockFieldRules.ValidateStackSolidity(stack.StackSolidAt, solid, path);
@@ -167,7 +171,6 @@ internal static class BlockLoader
             hitboxes = PipeShape.Boxes(0);
             collidesByHitbox = solid;
         }
-        var stageCount = StageFieldRules.ParseStageCount(definition, renderer, horizontalFacing, stack.StackMax, fluid, path);
         var bodySurface = BlockFieldRules.ParseBodySurface(definition, renderer, fluid, solid, ground.MovementSpeed,
             collidesByHitbox, stack.StackMax, path);
 
@@ -244,7 +247,8 @@ internal static class BlockLoader
             Upgrades = StationUpgradeParser.Parse(definition, horizontalFacing, path, ResolveModel),
             IsBellows = definition.Bellows ?? false,
             Withers = definition.Withers ?? false,
-            MovesInPlace = definition.MovesInPlace ?? false,
+            MovesInPlace = (definition.MovesInPlace ?? false) || (definition.Bell ?? false),
+            IsBell = BlockFieldRules.ParseBell(definition, renderer, horizontalFacing, stageCount, path),
             IsFightSeal = definition.FightSeal ?? false,
             FluidOutlet = definition.FluidOutlet ?? false,
             IsFaucet = definition.Faucet ?? false,
@@ -279,6 +283,7 @@ internal static class BlockLoader
             SupportAttached = supportAttached,
             SupportAbove = supportAbove,
             HangsFromItself = BlockFieldRules.ParseHangsFromItself(definition, supportAbove, path),
+            HangsOrStands = BlockFieldRules.ParseHangsOrStands(definition, supportAbove, stageCount, path),
             SupportKin = BlockFieldRules.ParseSupportKin(definition, support.NeedsSupport, path),
             RandomTick = BlockFieldRules.ParseRandomTick(definition, supportAbove, path),
             StageCount = stageCount,

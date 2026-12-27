@@ -65,6 +65,23 @@ public sealed class TestWorldSourceTests
     }
 
     [Fact]
+    public void AShapesStateFillsItsCellsAndALaterShapeTakesItBack()
+    {
+        var source = new TestWorldSource(Layout("""
+            { "shapes": [
+              { "shape": "box", "block": "cobblestone_stairs", "min": [1, 1, 1], "max": [3, 1, 1], "state": 2 },
+              { "shape": "box", "block": "stone", "min": [2, 1, 1], "max": [2, 1, 1] } ] }
+            """));
+        var manager = new ChunkManager(null!) { WorldSource = source };
+        manager.QueueChunk(Vector3.Zero);
+        byte StateAt(int x) => manager.TryGetCell(x, 1, 1, out _, out var state) ? state : byte.MaxValue;
+        Assert.Equal(2, StateAt(1));
+        Assert.Equal(0, StateAt(2));
+        Assert.Equal(2, StateAt(3));
+        Assert.Equal(0, StateAt(4));
+    }
+
+    [Fact]
     public void EachColumnReportsItsTopmostSolidCellOrTheVoid()
     {
         var source = new TestWorldSource(Layout("""
@@ -145,6 +162,7 @@ public sealed class TestWorldSourceTests
     [InlineData("""{ "shapes": [ { "shape": "cone", "block": "stone" } ] }""", "shape")]
     [InlineData("""{ "shapes": [ { "shape": "box", "min": [0, 0, 0], "max": [1, 1, 1] } ] }""", "block")]
     [InlineData("""{ "shapes": [ { "shape": "sphere", "block": "stone", "center": [0, 0, 0] } ] }""", "radius")]
+    [InlineData("""{ "shapes": [ { "shape": "box", "block": "stone", "min": [0, 0, 0], "max": [1, 1, 1], "state": 256 } ] }""", "state")]
     [InlineData("""{ "biome": "moon" }""", "biome")]
     [InlineData("""{ "floor": { "thickness": 0 } }""", "thickness")]
     public void ABadLayoutIsRefusedNamingTheField(string json, string field)

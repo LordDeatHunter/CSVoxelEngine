@@ -1,0 +1,14 @@
+{
+  // A paper screen: the glass pane's shape and joining (glass_pane.json), a wooden lattice over paper that light passes and
+  // sight does not. Tile from tools/generate-sky-home-art.py (placeholder, USER_TODO.md).
+  "name": "Paper Screen",
+  "model": { "parent": "block/glass_pane", "textures": { "pane": "paper_screen" } },
+  "renderer": "pane",
+  "hardness": 1,
+  "sfx": "hit_wood",
+  "flammable": true,
+  "cullSelf": true,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true }
+}

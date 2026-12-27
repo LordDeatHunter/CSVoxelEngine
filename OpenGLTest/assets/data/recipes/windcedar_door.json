@@ -1,0 +1,10 @@
+{
+  "result": "block/windcedar_door",
+  "station": "block/workbench",
+  "upgrade": "saw",
+  "count": 3,
+  "ingredients": [
+    { "item": "block/windcedar_planks", "count": 6 },
+    { "item": "item/papyrus_paper", "count": 2 }
+  ]
+}

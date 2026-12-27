@@ -4,5 +4,7 @@
   // the pale tint is what makes it read as glass.
   "name": "Molten Glass",
   "texture": "lava_still",
-  "color": [200, 235, 255]
+  "color": [200, 235, 255],
+  "ramp": [[60, 122, 146], [104, 170, 190], [150, 206, 216], [196, 230, 234]],
+  "metal": false
 }

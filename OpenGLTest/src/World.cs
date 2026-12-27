@@ -30,6 +30,7 @@ using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Interaction;
+using VoxelEngine.Interaction.Wheels;
 using VoxelEngine.Items;
 using VoxelEngine.Lod;
 using VoxelEngine.Magic;
@@ -55,6 +56,7 @@ using VoxelEngine.Simulation.Dens;
 using VoxelEngine.Simulation.Dummies;
 using VoxelEngine.Simulation.Ents;
 using VoxelEngine.Simulation.Igloos;
+using VoxelEngine.Simulation.Bells;
 using VoxelEngine.Simulation.Doors;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Fluids;
@@ -884,9 +886,11 @@ public class World
             LeftClick = new LeftClickAction(this, _chunkManager, _debris, _leaves, _hitMarker, _mobs, clientMode);
             Placer = new BlockPlacer(this, _chunkManager, _falling, _querns, _fluidManager, _leafDecay, _debris,
                 clientMode, serverMode);
+            Wheels = new WheelEdits(this, _chunkManager, _falling, _fluidManager, _leafDecay, _dropManager, clientMode);
             Throws = new ThrowAction(this, _chunkManager, _dropManager, _goblins, _hellMobs, _caveMobs, _skeletons, _kings,
                 _sandworms, _wildlife, _mobs, _projectiles, clientMode, serverMode ? null : _leaves, _skyMobs);
             DoorSwings = new DoorSwings(_chunkManager);
+            BellSwings = new BellSwings(_chunkManager);
             Fishing = new FishingManager(FlagInventoryChanged);
             Interactions = new BlockInteractions(this, _chunkManager, _dropManager, _campfires, _querns, _kilns,
                 _casting, _fluidManager, _leafDecay);
@@ -937,7 +941,7 @@ public class World
             // The ambient calls are each side's own; a slime's hop is the simulation's, so a client hears the server's
             _skeletonRattle = serverMode ? null : new SkeletonRattle((group, at) => Sounds.PlayAt(group, at), Random.Shared);
             _wildlifeCalls = serverMode ? null : WildlifeCallSet.Build((group, at) => Sounds.PlayAt(group, at), Random.Shared);
-            WorldSoundHooks.Wire(Sounds, serverMode, clientMode, ChestLids, DoorSwings, _tntManager, _slimes, _wildlife, _querns,
+            WorldSoundHooks.Wire(Sounds, serverMode, clientMode, ChestLids, DoorSwings, BellSwings, _tntManager, _slimes, _wildlife, _querns,
                 _smithing.Bellows);
             Renderer = new WorldRenderer(this, _window, _chunkManager, _lodManager, _dropManager, _tntManager, _falling,
                 _goblins, _campfires, _querns, _kilns, _casting, _toppling, _projectiles, _remotePlayers, _debris,
@@ -1400,6 +1404,9 @@ public class World
     /// way until the panel arrives. Every side runs its own from the state flips it sees.</summary>
     public DoorSwings DoorSwings { get; }
 
+    /// <summary>The bells that are swinging after a stroke. Every side runs its own from the strokes it sees.</summary>
+    public BellSwings BellSwings { get; }
+
     /// <summary>The waystone registry (names, first discoverers, lost flags); authoritative worlds only.</summary>
     public WaystoneManager Waystones => _waystones;
 
@@ -1465,6 +1472,15 @@ public class World
         if (!_serverMode) return striker == _health ? LocalPlayer.Quests : null;
         foreach (var connected in ServerPlayers)
             if (connected.Status == striker) return connected.Quests;
+        return null;
+    }
+
+    /// <summary>The quest log of the player who owns <paramref name="inventory"/>, null once they left.</summary>
+    internal QuestLog? QuestsOf(Inventory inventory)
+    {
+        if (!_serverMode) return ReferenceEquals(inventory, Inventory) ? LocalPlayer.Quests : null;
+        foreach (var connected in ServerPlayers)
+            if (ReferenceEquals(connected.Inventory, inventory)) return connected.Quests;
         return null;
     }
 
@@ -1599,6 +1615,9 @@ public class World
     /// <summary>The integrity sweep of the machine structures (a stamp mill): a blasted one reverts to its source block.</summary>
     public MachineStructures MachineStructureSweep { get; } = new();
 
+    /// <summary>The edits of the big wheels: placed whole, taken down whole, and an old one made whole.</summary>
+    internal WheelEdits Wheels { get; }
+
     public MachineManager Machines { get; }
 
     /// <summary>The item pipes (plans/TODO.md P-20) that carry items between chests and machines.</summary>
@@ -1678,6 +1697,7 @@ public class World
         ChestFilter.Update((float)deltaTime, Inventory, chests: null, _chunkManager, Camera.Position);
         // A client owns its own body, so its doors move it; the mobs and drops are the server's to move
         DoorSwings.Update((float)deltaTime);
+        BellSwings.Update((float)deltaTime);
         DoorPush.PushPlayer(DoorSwings.Active, Camera, _chunkManager);
         _slimes?.AnimateMirrors((float)deltaTime, _debris);
         _goblins?.AnimateMirrors((float)deltaTime, _debris, _chunkManager, DayCycle.NightFactor(LightingTime));
@@ -1871,6 +1891,7 @@ public class World
         _campfires.Update((float)deltaTime, _chunkManager, _dropManager);
         Power.Update((float)deltaTime, _chunkManager, authoritative: true);
         MachineStructureSweep.Update((float)deltaTime, _chunkManager);
+        Wheels.Update((float)deltaTime);
         _querns.Update((float)deltaTime, _chunkManager, _dropManager, Power);
         Machines.Update((float)deltaTime, _chunkManager, Power, _dropManager, _chests, Pipes, PumpBellowsAt);
         Pipes.Update((float)deltaTime, _chunkManager, _chests, Machines, _dropManager);
@@ -1890,6 +1911,7 @@ public class World
         // A swinging door moves what stands in its way: the mobs and drops here, and the local body (a server's
         // players move their own, each on its client)
         DoorSwings.Update((float)deltaTime);
+        BellSwings.Update((float)deltaTime);
         DoorPush.PushBodies(DoorSwings.Active, Mobs, _dropManager.Drops, _chunkManager);
         if (!_serverMode)
             DoorPush.PushPlayer(DoorSwings.Active, Camera, _chunkManager);

@@ -12,8 +12,10 @@ namespace VoxelEngine.Chunks.Meshing;
 /// like a solid block, and flags the remaining faces <see cref="Vertex.OpaqueFoliageAlpha"/> so the
 /// world fragment fills their holes with the leaf color (as it does for far LOD crowns) instead of
 /// showing the now hollow crown through them. <see cref="Balanced"/> is that closed crown with the fancy fins kept, so
-/// its outline stays bushy. Client-side only: the style changes the mesh, never a cell.
-/// Changing it takes a remesh of every chunk that holds leaves (<see cref="Apply"/>).
+/// its outline stays bushy. The blades hanging off turf (<see cref="GrassSkirt"/>) and the turf on the blocks beside it
+/// (<see cref="TopSpread"/>) come and go with the fins
+/// (<see cref="GrowsFringe"/>). Client-side only: the style changes the mesh, never a cell.
+/// Changing it takes a remesh of every chunk that holds what it changes (<see cref="Apply"/>).
 /// </summary>
 public static class LeafStyle
 {
@@ -31,6 +33,10 @@ public static class LeafStyle
         set => _current = value;
     }
 
+    /// <summary>Whether this style grows the loose greenery: the leaf fringe fins, the grass skirts and the spreading turf
+    /// (any but fast).</summary>
+    internal static bool GrowsFringe => Current != Fast;
+
     /// <summary>The style an on/off fancy leaves switch stands for (old settings files, <c>fancyleaves=on|off</c>).</summary>
     public static int FromFancy(bool fancy) => fancy ? Fancy : Fast;
 
@@ -41,14 +47,15 @@ public static class LeafStyle
         return style >= 0;
     }
 
-    /// <summary>Sets the style and, when it changed, remeshes the leaves of <paramref name="chunks"/>
+    /// <summary>Sets the style and, when it changed, remeshes the leaves of <paramref name="chunks"/>, and the turf if its skirts come or go
     /// (<see cref="ChunkManager.RemeshFoliage"/>; null when no world is live, which then meshes with
     /// it from the start). Main thread.</summary>
     public static void Apply(int style, ChunkManager? chunks)
     {
         if (Current == style) return;
+        var grew = GrowsFringe;
         Current = style;
-        var remeshed = chunks?.RemeshFoliage() ?? 0;
+        var remeshed = chunks?.RemeshFoliage(turf: GrowsFringe != grew) ?? 0;
         Log.WriteLine($"Leaves: {Names[style].ToLowerInvariant()} ({remeshed} chunks to remesh)");
     }
 
@@ -64,12 +71,13 @@ public static class LeafStyle
         type.OneSided ? Vertex.OneSidedAlpha
         : Current != Fancy && type.HasFringe ? Vertex.OpaqueFoliageAlpha : (byte)255;
 
-    /// <summary>Whether a chunk storage of these ids may hold a block the style changes
+    /// <summary>Whether a chunk storage of these ids may hold a block a style change alters: canopy leaves, and with
+    /// <paramref name="turf"/> a block with a grass skirt or one that spreads (<see cref="TopSpread"/>)
     /// (conservative: <see cref="ChunkBlocks.IdSpan"/> may list stale ids).</summary>
-    internal static bool MayHoldFoliage(ReadOnlySpan<ushort> ids)
+    internal static bool MayHoldFoliage(ReadOnlySpan<ushort> ids, bool turf)
     {
         foreach (var id in ids)
-            if (BlockType.ById[id] is { HasFringe: true })
+            if (BlockType.ById[id] is { } type && (type.HasFringe || (turf && (type.HasSkirt || type.Spreads))))
                 return true;
         return false;
     }

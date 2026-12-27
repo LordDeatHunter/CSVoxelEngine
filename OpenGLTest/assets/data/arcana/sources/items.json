@@ -148,6 +148,10 @@
       "growth": 12,
       "time": 4
     },
+    "windcedar_cone": {
+      "growth": 12,
+      "air": 8
+    },
     "rubber_tree_seed": {
       "growth": 12,
       "water": 4
@@ -302,6 +306,10 @@
     "water_bucket": {
       "water": 20,
       "metal": 8
+    },
+    "molten_bucket": {
+      "fire": 16,
+      "metal": 16
     },
     "lava_bucket": {
       "fire": 24,

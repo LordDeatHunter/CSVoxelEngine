@@ -54,8 +54,9 @@ internal static class BlockFieldRules
             "pane" => BlockRenderer.Pane,
             "beam" => BlockRenderer.Beam,
             "pipe" => BlockRenderer.Pipe,
+            "wheel_rim" => BlockRenderer.WheelRim,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has unknown renderer '{definition.Renderer}'; expected model, tree_wood, pebbles, branch_pile, ingot_pile, snow_layers, fluid, quern, multiblock, multiblock_part, pane, beam or pipe."),
+                $"Block '{path}' has unknown renderer '{definition.Renderer}'; expected model, tree_wood, pebbles, branch_pile, ingot_pile, snow_layers, fluid, quern, multiblock, multiblock_part, pane, beam, pipe or wheel_rim."),
         };
 
     /// <summary>The pipe kind of a <c>pipe</c> block (<see cref="PipeKind.None"/> for every other renderer), refusing a
@@ -450,6 +451,30 @@ internal static class BlockFieldRules
         if (!supportAbove)
             throw new InvalidOperationException(
                 $"Block '{path}' sets hangsFromItself without support \"above\": only a hanging block chains downward.");
+        return true;
+    }
+
+    /// <summary>The block's <c>hangsOrStands</c> flag, which a <c>lantern</c> implies: only a block that hangs from the
+    /// cell above, with bit 0 of its state byte left for it (no stages, or its two looks).</summary>
+    internal static bool ParseHangsOrStands(BlockDefinition definition, bool supportAbove, int stageCount, string path)
+    {
+        if (definition.Lantern) return true;
+        if (definition.HangsOrStands != true) return false;
+        if (!supportAbove || definition.HangsFromItself == true || stageCount is not (0 or 2))
+            throw new InvalidOperationException(
+                $"Block '{path}' sets hangsOrStands; it needs support \"above\", no hangsFromItself, and its hanging and standing look as its only stages.");
+        return true;
+    }
+
+    /// <summary>The block's <c>bell</c> flag: its state byte holds the last stroke, so nothing else may.</summary>
+    internal static bool ParseBell(BlockDefinition definition, BlockRenderer renderer, bool horizontalFacing, int stageCount,
+        string path)
+    {
+        if (definition.Bell != true) return false;
+        if (renderer != BlockRenderer.Model || horizontalFacing || stageCount > 0 || definition.Lantern
+            || definition.HangsOrStands == true)
+            throw new InvalidOperationException(
+                $"Block '{path}' sets bell; it needs the model renderer and its state byte to itself (no facing, stages or hangsOrStands).");
         return true;
     }
 

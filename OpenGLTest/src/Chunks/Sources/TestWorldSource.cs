@@ -99,6 +99,8 @@ public sealed class TestWorldSource : IWorldSource
         var column = GetColumn(MathUtils.FloorToInt(chunk.Position.X), MathUtils.FloorToInt(chunk.Position.Z));
 
         ushort[]? blocks = null;
+        // Only a layout with a state somewhere pays for the plane
+        byte[]? states = null;
         if (_layout.FloorTop is { } top)
         {
             for (var y = Math.Max(_floorBottom, y0); y <= Math.Min(top, y0 + Chunk.SizeMask); y++)
@@ -123,10 +125,11 @@ public sealed class TestWorldSource : IWorldSource
             var shape = shapes[i];
             if (!shape.Overlaps(min, max)) continue;
             blocks ??= new ushort[Chunk.BlockCount];
-            StampShape(blocks, shape, _shapeBlocks[i], min, max);
+            if (shape.State != 0) states ??= new byte[Chunk.BlockCount];
+            StampShape(blocks, states, shape, _shapeBlocks[i], min, max);
         }
 
-        chunk.RestoreFrom(blocks == null ? Empty : new ChunkSnapshot(blocks, state: null, playerPlaced: null), column);
+        chunk.RestoreFrom(blocks == null ? Empty : new ChunkSnapshot(blocks, states, playerPlaced: null), column);
     }
 
     /// <inheritdoc/>
@@ -140,7 +143,7 @@ public sealed class TestWorldSource : IWorldSource
         return true;
     }
 
-    private static void StampShape(ushort[] blocks, TestWorldShape shape, ushort id,
+    private static void StampShape(ushort[] blocks, byte[]? states, TestWorldShape shape, ushort id,
         (int X, int Y, int Z) min, (int X, int Y, int Z) max)
     {
         var xa = Math.Max(shape.Min.X, min.X);
@@ -153,8 +156,10 @@ public sealed class TestWorldSource : IWorldSource
         for (var y = ya; y <= yb; y++)
         for (var z = za; z <= zb; z++)
         {
-            if (shape.Contains(x, y, z))
-                blocks[Chunk.Idx(x - min.X, y - min.Y, z - min.Z)] = id;
+            if (!shape.Contains(x, y, z)) continue;
+            var index = Chunk.Idx(x - min.X, y - min.Y, z - min.Z);
+            blocks[index] = id;
+            if (states != null) states[index] = shape.State;
         }
     }
 

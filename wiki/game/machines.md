@@ -16,7 +16,7 @@ Each machine sits on a rung of the [metal ladder](/game/progression), by the pla
 | Copper | [wooden gear](/game/items/wooden_gear), four planks sawn at a workbench with a [bronze handsaw](/game/items/bronze_handsaw) on it | [hand crank](/game/blocks/hand_crank), [water wheel](/game/blocks/water_wheel), [gearbox](/game/blocks/gearbox), [clutch](/game/blocks/clutch), [power hub](/game/blocks/power_hub), [gas pipe](/game/blocks/gas_pipe) |
 | Bronze | [bronze gear](/game/items/bronze_gear), cast in a fired gear mold | [windmill](/game/blocks/windmill), [ore washer](/game/blocks/ore_washer), [trip hammer](/game/blocks/trip_hammer), and the [alembic and orb table](/game/arcana#filling-orbs) |
 | Iron | none | [stamp mill](/game/structures/stamp_mill), [boiler](/game/structures/boiler), [item](/game/blocks/item_pipe) and [fluid pipes](/game/blocks/fluid_pipe), [track drive](/game/blocks/track_drive) |
-| Steel | [steel gear](/game/items/steel_gear) and [spring](/game/items/steel_spring), forged from a steel bloom and quenched | [sawmill](/game/blocks/sawmill), [assembler](/game/blocks/assembler), [mechanical bellows](/game/blocks/mechanical_bellows), [steam engine](/game/blocks/steam_engine), the [wrench](/game/items/wrench) |
+| Steel | [steel gear](/game/items/steel_gear) and [spring](/game/items/steel_spring), forged from a steel bloom | [sawmill](/game/blocks/sawmill), [assembler](/game/blocks/assembler), [mechanical bellows](/game/blocks/mechanical_bellows), [steam engine](/game/blocks/steam_engine), the [wrench](/game/items/wrench) |
 
 ## 1. Shafts and the first turn
 
@@ -31,7 +31,7 @@ The sources:
 | Source | Turns while | Capacity |
 |---|---|---|
 | [Hand crank](/game/blocks/hand_crank) | you right-click it; each turn runs down to still over a few seconds | 4 |
-| [Water wheel](/game/blocks/water_wheel) | water touches it, beside or below | 8 |
+| [Water wheel](/game/blocks/water_wheel) | water stands in or runs through its rim; it is three blocks across and stands in the water, and water only beside or below it does nothing | 8 |
 | [Windmill](/game/blocks/windmill) | nothing solid stands in its sails' sweep; the higher above the sea, the harder it turns | 12 |
 | [Steam engine](/game/blocks/steam_engine) | it touches a lit, watered [boiler](/game/structures/boiler) | 32 |
 
@@ -87,8 +87,8 @@ below).
 
 *Quests: Springs and Cogs, Mill Work, Second Wind, Full Steam*
 
-Steel gears and springs come off the [anvil](/game/blocks/anvil) hot, like the steel tool heads, and are quenched in
-water.
+Steel gears and springs come off the [anvil](/game/blocks/anvil) glowing hot, like all forged metal. Throw them into water
+to cool them.
 
 - The [sawmill](/game/blocks/sawmill) does every woodworking job: a log into sixteen planks and sawdust (a quick fuel), or
   any one-ingredient recipe of a workbench with a saw (slabs, stairs, doors, trapdoors, shafts, support beams, the wooden
@@ -99,7 +99,7 @@ water.
   against it or piped to it, it steams a [steam engine](/game/blocks/steam_engine) set against it, the strongest source.
   The water is never used up.
 
-<RecipeCard kind="forge" id="hot_steel_gear" />
+<RecipeCard kind="forge" id="steel_gear" />
 <RecipeCard kind="craft" id="sawmill" />
 <RecipeCard kind="craft" id="steam_engine" />
 

@@ -55,6 +55,7 @@ internal sealed class MobDirector
     private readonly CaveMobManager? _caveMobs;
     private readonly VolcanoBoss? _volcanoBoss;
     private readonly PetrifiedRestorer? _restorer;
+    private readonly HotMetalQuench? _quench;
     private readonly VolcanoDeck? _volcanoDeck;
     private readonly FoxCaches? _foxCaches;
     private readonly SkeletonManager? _skeletons;
@@ -108,7 +109,10 @@ internal sealed class MobDirector
         if (caveMobs != null && !clientMode) _volcanoBoss = new VolcanoBoss(caveMobs, dropManager);
         // What was petrified turns back in restoring water, a mob of the Lost Garden wide awake
         if (!clientMode)
+        {
             _restorer = new PetrifiedRestorer(chunkManager, dropManager, Release);
+            _quench = new HotMetalQuench(chunkManager, dropManager, world.QuestsOf);
+        }
         // Its heavy blows break pieces of the arena's deck, and they grow back, through the full edit path
         if (caveMobs != null && !clientMode) _volcanoDeck = new VolcanoDeck(caveMobs, world.RandomTicks.Cells, dropManager);
         // What a shrine fox digs up is laid through the same path, and its chest filled there and then
@@ -288,6 +292,7 @@ internal sealed class MobDirector
         }
 
         _restorer?.Update((float)deltaTime, _world.Puzzles, _world.Sounds);
+        _quench?.Update(_world.Sounds);
 
         // The Lost Garden's mobs, raised by the dungeon alone, wait hidden, charge, spit and shoot
         _world.GardenMobs.Update((float)deltaTime, _dropManager, _mobTargets, _serverMode ? null : _debris);

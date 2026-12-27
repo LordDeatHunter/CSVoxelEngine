@@ -111,7 +111,7 @@ public sealed class IronWorksWorldTests : IDisposable
         var anvils = _world.World.Smithing.WorkStations;
         Assert.True(_world.World.Interactions.TryTrackWorkStationAt(cell, out _));
         for (var i = 0; i < recipe.InputCount; i++)
-            Assert.True(anvils.TryStack(cell, recipe.InputId));
+            Assert.True(anvils.TryStack(cell, recipe.TakenId));
         Assert.True(_world.World.Smithing.Select(cell, recipe.ResultId));
 
         for (var hit = 1; hit < recipe.Hits; hit++)
@@ -119,7 +119,7 @@ public sealed class IronWorksWorldTests : IDisposable
         Assert.Empty(_world.World.Drops);
 
         Assert.Equal(WorkHitKind.Finished, _world.World.WorkStationHitFor(cell, 0f, 0f).Kind);
-        Assert.Equal(recipe.ResultCount, _world.World.Drops.CountOf(recipe.ResultId));
+        Assert.Equal(recipe.ResultCount, _world.World.Drops.CountOf(recipe.GivenId));
         Assert.Equal(recipe.ByproductCount, _world.World.Drops.CountOf(recipe.ByproductId));
         Assert.All(_world.World.Drops, d => Assert.True(d.Position.Y > cell.Y + 0.5f));
         Assert.True(anvils.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!.IsEmpty);
@@ -137,7 +137,7 @@ public sealed class IronWorksWorldTests : IDisposable
         var world = _world.World;
         Assert.True(world.Interactions.TryTrackWorkStationAt(cell, out _));
         for (var i = 0; i < recipe.InputCount; i++)
-            Assert.True(world.Smithing.WorkStations.TryStack(cell, recipe.InputId));
+            Assert.True(world.Smithing.WorkStations.TryStack(cell, recipe.TakenId));
         Assert.True(world.Smithing.Select(cell, recipe.ResultId));
 
         var hammer = ContentRegistry.RequireItem("bronze_hammer").Id;
@@ -203,7 +203,7 @@ public sealed class IronWorksWorldTests : IDisposable
 
         var player = _world.Player;
         var inventory = player.Inventory;
-        var metal = Bloomery.Bloomery!.BloomId;
+        var metal = HotMetals.HotOf(Bloomery.Bloomery!.BloomId);
         var coal = ContentRegistry.RequireItem("coal").Id;
         var hammer = ContentRegistry.RequireItem("bronze_hammer").Id;
         Assert.True(inventory.Add(coal));

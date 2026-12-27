@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using VoxelEngine.Audio;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Effects.Climate;
@@ -290,6 +291,12 @@ public sealed class BlockDefinition
     /// Only with <c>needsSupport</c> and <c>support: "above"</c>. Omitted is false.</summary>
     public bool? HangsFromItself { get; set; }
 
+    /// <summary>Whether a hanging block (<c>support: "above"</c>) also stands on a floor (a paper lantern): placed on a
+    /// block's top it stands there (state bit 0 set, held by the cell below), anywhere else it hangs (bit 0 clear), its
+    /// cord reaching up to whatever holds it. Give it two <c>stages</c>, the hanging and the standing model. A
+    /// <c>lantern</c> always does. Omitted is false.</summary>
+    public bool? HangsOrStands { get; set; }
+
     /// <summary>A family name: a <see cref="NeedsSupport"/> block is also held by any block of the same family in the
     /// cell holding it up, so a chain of different parts stands (a stalactite's tip under its middle under its base).
     /// Only with <c>needsSupport</c>. Omitted means only a solid block holds it.</summary>
@@ -315,6 +322,23 @@ public sealed class BlockDefinition
     /// <see cref="BiomeTint"/> block the fringe takes the same palette, so name a gray tile there.
     /// </summary>
     public string? Fringe { get; set; }
+
+    /// <summary>
+    /// Atlas tile of a turf block's skirt: long blades that hang off the block's top edge at an angle, in front of
+    /// each open side (<c>GrassSkirt</c>). A cutout tile, gray beside a <see cref="BiomeTint"/>, whose
+    /// palette then colors it.
+    /// </summary>
+    public string? Skirt { get; set; }
+
+    /// <summary>The top's texture as a sheet of 3 by 3 tiles (<see cref="EdgeSheets"/>): the top in the middle and around it
+    /// what the block lays on the tops of the blocks beside it (<c>TopSpread</c>), cut out. With a <see cref="BiomeTint"/>
+    /// it is gray, and the tint names the sheet's tiles for the block's own faces. Needs a
+    /// <see cref="SpreadRank"/>.</summary>
+    public string? EdgeSheet { get; set; }
+
+    /// <summary>Which of two blocks with an <see cref="EdgeSheet"/> lies on the other: the higher rank does, and equal ones
+    /// keep off each other. Above 0; a block without a sheet takes every one.</summary>
+    public int? SpreadRank { get; set; }
 
     /// <summary>
     /// Atlas tile of the crystals that grow out of the block's open faces (<c>FaceCluster</c>): four strips of
@@ -369,8 +393,9 @@ public sealed class BlockDefinition
     /// <summary>
     /// A log's placement picks its axis from the face it is placed against: a floor or ceiling stands it upright, a
     /// wall lays it along that wall's normal, whichever way the player faces (<c>Placement.LogState</c>). Only legal on tree wood
-    /// (a placed log's state byte holds the axis, <c>WoodState.LyingX</c>) and on a <c>facing: "horizontal"</c> block
-    /// authored along Z (a hollow log, which also bakes an upright shape). Omitted means false.
+    /// (a placed log's state byte holds the axis, <c>WoodState.LyingX</c>), on a <c>facing: "horizontal"</c> block
+    /// authored along Z (a hollow log, which also bakes an upright shape) and on a block with three <c>stages</c>, its
+    /// upright shape, the one along Z and the one along X (a squared timber). Omitted means false.
     /// </summary>
     public bool? AxisFromFace { get; set; }
 
@@ -546,6 +571,31 @@ public sealed class BlockDefinition
     /// that fluid for the water around it, for swimmers and for the mesher, and breaking it leaves that
     /// source behind. Only on a non-fluid block; omitted means the block holds no fluid.</summary>
     public string? SubmergedIn { get; set; }
+
+    /// <summary>
+    /// Marks a solid block that a fluid stands in and flows through as if its cell were air (a water wheel):
+    /// <c>{"fluid": "block/water", "states": 8}</c>, the fluid it takes and how many values its own state byte has. The
+    /// loader makes its flooded twin, named with <see cref="Blocks.FloodedBlocks.TwinSuffix"/>, whose state byte holds the
+    /// fluid's level over the block's own state (<see cref="Blocks.FloodedBlocks"/>).
+    /// </summary>
+    public FloodsDefinition? Floods { get; set; }
+
+    /// <summary>The <c>floods</c> object.</summary>
+    public sealed class FloodsDefinition
+    {
+        public string? Fluid { get; set; }
+        public int? States { get; set; }
+    }
+
+    /// <summary>The name of the block this made definition is the flooded twin of, or null; set by the loader, never by a
+    /// file.</summary>
+    [JsonIgnore]
+    public string? FloodedTwinOf { get; set; }
+
+    /// <summary>The block of the eight rim cells around this hub (a water wheel's <c>"block/water_wheel_rim"</c>), which
+    /// makes it a wheel one cell thick and three across (<see cref="Shapes.WheelShape"/>). Only on a power block; the rim
+    /// block has the <c>"wheel_rim"</c> renderer.</summary>
+    public string? WheelRim { get; set; }
 
     public LightDefinition? Light { get; set; }
 
@@ -800,6 +850,10 @@ public sealed class BlockDefinition
     /// <summary>Marks the block as one that can be left out of the chunk mesh while it is drawn moving in its cell. Default
     /// false.</summary>
     public bool? MovesInPlace { get; set; }
+
+    /// <summary>Marks the block as a bell: a right-click strikes it, and it swings and sounds for everyone near
+    /// (<c>BellSwings</c>). Its state byte holds the last stroke. Implies <c>movesInPlace</c>. Default false.</summary>
+    public bool? Bell { get; set; }
 
     /// <summary>Marks the block as one that shuts a doorway only while a fight lasts (a burial chamber's slab): it can be left
     /// out of the chunk mesh and drawn moving, and a chunk is always saved with air in its place. Default false.</summary>
@@ -1108,6 +1162,9 @@ public sealed class BlockDefinition
         /// <summary>Units of one bake input the bake chamber holds, 0..64. Default 0 (no bake chamber).</summary>
         public int? BakeCap { get; set; }
 
+        /// <summary>Cold metal pieces its fire heats at once, 0..64. Default 0 (heats none).</summary>
+        public int? ReheatCap { get; set; }
+
         /// <summary>Milliliters the structure holds as its own vessel (a smeltery), 0..100000. Default 0 (melts into a
         /// crucible).</summary>
         public int? VesselMl { get; set; }
@@ -1141,6 +1198,9 @@ public sealed class BlockDefinition
 
         /// <summary>Units of fuel the shaft holds, 1..64. Default 4.</summary>
         public int? FuelCap { get; set; }
+
+        /// <summary>Cold metal pieces its fire heats at once, 0..64. Default 0 (heats none).</summary>
+        public int? ReheatCap { get; set; }
 
         /// <summary>The item the shaft smelts (a name like <c>item/crushed_iron</c>). Required.</summary>
         public string? Ore { get; set; }
@@ -1191,6 +1251,10 @@ public sealed class BlockDefinition
         /// only once, shorthands included.
         /// </summary>
         public Dictionary<string, BiomeTintFaceDefinition>? Faces { get; set; }
+
+        /// <summary>The sRGB color, 0..255 per channel, of the faces' <see cref="BiomeTintFaceDefinition.Paints"/>
+        /// tiles.</summary>
+        public float[]? ItemColor { get; set; }
     }
 
     /// <summary>
@@ -1209,6 +1273,11 @@ public sealed class BlockDefinition
         /// <summary>A tinted cutout tile drawn <em>over</em> the face (two coplanar quads: the
         /// untinted base, then this).</summary>
         public string? Overlay { get; set; }
+
+        /// <summary>Names a tile made of this face in the block's <see cref="BiomeTintDefinition.ItemColor"/>, for its
+        /// model to wear on icons, drops and the held block (<see cref="PaintedTiles"/>). Omitted, the model names a
+        /// colored texture.</summary>
+        public string? Paints { get; set; }
     }
 
     /// <summary>Voxel light behavior of a block.</summary>

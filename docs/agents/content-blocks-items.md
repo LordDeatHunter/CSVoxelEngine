@@ -27,7 +27,7 @@ sorted by file name, then the blocks the block families make (see "Block familie
 65,535 ids; the registry throws if they overflow, and `BlockTables.Allocate` sizes every per-id
 table on `BlockType` to exactly the loaded id count. Code that has
 to name a specific block or item asks for it by file name — `ContentRegistry.RequireBlock("stone")`,
-`ContentRegistry.RequireItem("bucket")` — which throws naming the missing content at startup
+`ContentRegistry.RequireItem("iron_bucket")` — which throws naming the missing content at startup
 instead of silently mis-indexing. Hot paths must not do that per voxel: worldgen
 resolves its palette once in the owning feature's static constructor
 (`TerrainGenerator.SurfaceBlock/SoilBlock/RockBlock/SeaBlock`, `PebbleGenerator.PebbleBlock`), a tree species resolves its
@@ -84,12 +84,15 @@ trailing commas.
 | `cutout` | false | alpha-tested texture; forces `occludes` off whatever the file says |
 | `translucent` | false | drawn blended in the sorted translucent pass with the fluids (glass); forces occludes off; never casts a shadow |
 | `oneSided` | false | a translucent solid volume (ice): only the faces toward the eye draw, so the cube's far side never blends in behind its near one (see "Translucent solids"); only with `translucent` and never on a fluid (`BlockFieldRules.ValidateOneSided`) |
-| `sway` | false | leaf-wind sway in the vertex shader. A full cube (leaves) sways uniformly; a non-full-cube `model` (a plant) is rooted: its sway eases from 0 at the model's lowest vertex to full at its highest, or the other way round for a plant hanging from the cell above (`support: "above"`: `jungle_vine`, `amber_bellflower`) (`BlockType.SwaysFromRoot`/`SwayWeightAt`, carried in the vertex alpha). A rooted top whose `supportBlock` holder is a rooted swaying plant too (the tall fern) shares one span with it, from the holder's base to the top's tip (`ModelBakeSteps.ChainStackedSway`), so both halves bend together |
+| `sway` | false | leaf-wind sway in the vertex shader. A full cube (leaves) sways uniformly; a non-full-cube `model` (a plant) is rooted: its sway eases from 0 at the model's lowest vertex to full at its highest, or the other way round for a plant hanging from the cell above (`support: "above"`: `jungle_vine`, `amber_bellflower`) (`BlockType.SwaysFromRoot`/`SwayWeightAt`, carried in the vertex alpha). A rooted top whose `supportBlock` holder is a rooted swaying plant too (the tall fern) shares one span with it, from the holder's base to the top's tip (`ModelBakeSteps.ChainStackedSway`), so both halves bend together. A rooted plant that does not hang also leans away from bodies (see "Plants move away" in `rendering.md`) |
 | `fringe` | none | atlas tile of a leaf block's bushy fringe: a sparse quad in front of every face that looks out of the canopy (not toward another fringe block), standing a hashed 0.12-0.3 off the face and reaching 0.3 past each edge, so the crown's outline breaks into loose clumps (`LeafFringe`, tuned in `SurfaceShadingConfig.LeafFringe*`). Only on a cutout block that bakes as a plain greedy cube; a `biomeTint` block's fringe takes the same palette, so name a gray `_fringe_textureless` tile (`tools/generate-leaf-fringe-textures.py` cuts them from the leaf tiles). `LeafFringeTests` |
+| `skirt` | none | atlas tile of a turf block's skirt: long blades hanging off the top edge at an angle in front of each open side (`GrassSkirt`, see "Grass skirt" in `meshing-and-chunks.md`; tuned in `SurfaceShadingConfig.GrassSkirt*`). A cutout tile, gray (`_side_long_textureless`) beside a `biomeTint`, whose palette then colors it. `GrassSkirtTests` |
+| `edgeSheet` | none | texture of 3x3 tiles (96x96), the block's top seen from above: the top in the middle and around it, cut out, the sides and corners it lays on the tops of the blocks beside it (`TopSpread`, see "Top spread" in `meshing-and-chunks.md`). The tiles are `<name>` (the middle) and `<name>_left`, `_top_right`, ...; on a `biomeTint` block the sheet is gray and the tint's faces name them. Needs a `spreadRank`. `TopSpreadTests` |
+| `spreadRank` | none | above 0, beside an `edgeSheet`: of two blocks with a sheet the higher rank lies on the other, equal ones keep off each other (planks 50, turf 40, sand 30, gravel 20, cobblestone 10) |
 | `crystals` | none | atlas tile of the crystals that grow out of the block's open faces (`FaceCluster`, see "Face clusters" in `meshing-and-chunks.md`): four 8-texel strips of facet shades, lit to dark, tip at the top (`tools/generate-crystals.py`; its glow mask under `blocks_emissive/` has the same name). Only on an opaque block that bakes as a plain greedy cube. The tile takes the block's `material` and `emissive`. `FaceClusterTests` |
 | `rocks` | none | atlas tile of the low, flat-topped rocks sitting in the block's open faces, the ores' counterpart of `crystals` and bound to the same rules; a block has one or the other. Every block of the `ore` tag carries one of them (`FaceClusterTests`). Two 16-texel patches of flat top (lit, dark) over four 8-texel strips of side shades (`tools/generate-ore-rocks.py`, where a new ore is a palette) |
-| `biomeTint` | none | color the block by climate (see "Biome-tinted grass and leaves"): `{"palette": p, "faces": {face: entry}}`, where `palette` is `grass` (default) or `foliage`, a face key is `north`..`down`, `side` or `all`, and an entry is `{"tile": t}` or `{"overlay": t, "base": b}`. `tile` replaces the face with a tinted tile, `overlay` draws a tinted cutout tile over it (`base` optionally swapping the tile beneath). Only on a block that bakes to a plain full cube and is not translucent; `overlay` not on a cutout block. `FaceTiles` stay the default tiles for icons, drops and the held block |
-| `modelTint` | none | the sub-cell sibling of `biomeTint`: a palette name (`grass` default, or `foliage`) that tints **every** quad of the block's own baked model (`shade * the field`, bit 4 set) instead of per cube face. Only on a non-full-cube `model`-renderer block that is not translucent (a cross-shaped plant), and the model must wear a gray `_textureless` tile, since the tint multiplies the texel. The `tall_grass` / `dead_shrub` plants use it |
+| `biomeTint` | none | color the block by climate (see "Biome-tinted grass and leaves"): `{"palette": p, "faces": {face: entry}}`, where `palette` is `grass` (default) or `foliage`, a face key is `north`..`down`, `side` or `all`, and an entry is `{"tile": t}` or `{"overlay": t, "base": b}`. `tile` replaces the face with a tinted tile, `overlay` draws a tinted cutout tile over it (`base` optionally swapping the tile beneath). An entry's `paints` names a tile the atlas makes of it in the tint's `itemColor` (`[r, g, b]`, 0..255), for the model to wear on icons, drops and the held block without a colored texture (`PaintedTiles`). Only on a block that bakes to a plain full cube and is not translucent; `overlay` not on a cutout block. `FaceTiles` stay the default tiles for icons, drops and the held block |
+| `modelTint` | none | the sub-cell sibling of `biomeTint`: a palette name (`grass` default, or `foliage`) that tints **every** quad of the block's own baked model (`shade * the field`, bit 4 set) instead of per cube face. Only on a non-full-cube `model`-renderer block that is not translucent (a cross-shaped plant), and the model must wear a gray `_textureless` tile, since the tint multiplies the texel. On turf the plant wears the turf's own palette instead (`PlantTint`: a bush on `sky_grass` is sky-colored, the top of a tall plant reads the turf under its base), so the named one only shows on other ground and on a wall plant. Its `"shade": false` quads are lit with the normal of the ground instead of their own, so it is as bright as the turf. `tall_grass`, the ferns and `bush` use it |
 | `material` | none | reflective surface tuning for the ores: `metallic` (0..1, default 0 - an ordinary diffuse block), `roughness` (0..1, default 1, lower being a tighter highlight) and `normalStrength` (0..4, default 1, scaling the tile's normal map). Omitting the object costs nothing at render time. Keyed by *texture*, not by block - see the material atlas below |
 | `emissive` | none | how strongly the block's textures glow on their own (a self-lit add and the bloom's glow buffer; not voxel light, which is `light`): a bare strength (above 0, at most `BlockEmissive.MaxStrength`) for every tile the block is drawn with, or `{"strength": s, "tiles": [names]}` for only those tiles (a waystone's runes, not its stone; each must be one the block wears). The per-texel mask is `assets/textures/blocks_emissive/<tile>.png` (red channel), a tile with none glowing whole. Keyed by texture like `material`, so blocks sharing a tile share its glow (the lamp and blue lamp). See "Emissive textures" in rendering.md |
 | `warms` | none | `{ "radius": n, "sheltered"?: bool }`: a warming block (brazier, magma, lava, torch) thaws the cold gauge of a body whose eye is within `radius` cells (`BlockType.WarmRadius`); `sheltered` warms only under a roof (a torch). See "Climate: heat and cold" in player-systems.md |
@@ -100,11 +103,11 @@ trailing commas.
 | `light.passes` | `!fullCube` | whether voxel light travels through the cell (`PassesLight`) |
 | `flame` | none | `[x, y, z]` in 0..16 model units: where a small flame burns (a torch's head, half a pixel above its stick). Authored facing north and pre-turned with a `facing` block (`BlockType.FlamePoints`, `FlamePointAt(state)`); the mesher records each cell's point in `Chunk.FlamePoints` and the world burns a flicker of embers and a wisp of smoke there (see "Animation juice"). Only on the `model` renderer |
 | `signFace` | none | `[x, y, z]` in 0..16 model units: makes the block a sign players write on (`BlockType.IsSign`), and names the middle of its writing on the front. Authored facing north like `flame`; needs `facing: "horizontal"` on the `model` renderer (`BlockSchemaParser.ParseSignFace`, `BlockType.SignFaceAt(state)`). `sign`, `wall_sign`; see "Signs" in `player-systems.md` |
-| `renderer` | `"model"` | `model` (baked quads), `tree_wood` (a grown tree's wood: its shape, thickness and tree-graph links come from the state byte, see `### Trees`; requires a `wood` object, forces `occludes` and `castsAO` off and `light.passes` on, never meshes greedy, and refuses `cutout`, `translucent`, `fluid`, `falls`, `needsSupport`, `stackMax` and `hitbox`), `pebbles`, `branch_pile`, `snow_layers`, `fluid` or `quern` (procedural emitters), `multiblock` (the anchor cell of a structure, carrying the whole volume's pre-rotated model), `multiblock_part` (one of its other cells, solid and occluding but never meshed) or `beam` (a timber beam: an 8 px square beam along the axis its state byte names, plus a same-section stub toward every neighbor beam that points at this cell, so beams join in a T or a + like tree branches, derived at mesh time by `BeamEmitter` from `BeamShape`; needs `facing: "horizontal"` and, to be placed like a log, `axisFromFace`) or `pane` (a 2 px post plus an arm toward every horizontal neighbor that is a pane or a solid full cube, derived at mesh time by `PaneEmitter` from `PaneShape`, never stored; a lone pane is just the post, as in Minecraft; the raycast, outline and body collide with the same arms through `BlockShape`; refuses `hitbox`, `fluid`, `falls`, `stackMax` and `needsSupport`, and a solid pane always collides by its arms); a fluid's, layer block's or pane's model only supplies its tile (and the pane's icon) |
+| `renderer` | `"model"` | `model` (baked quads), `tree_wood` (a grown tree's wood: its shape, thickness and tree-graph links come from the state byte, see `### Trees`; requires a `wood` object, forces `occludes` and `castsAO` off and `light.passes` on, never meshes greedy, and refuses `cutout`, `translucent`, `fluid`, `falls`, `needsSupport`, `stackMax` and `hitbox`), `pebbles`, `branch_pile`, `snow_layers`, `fluid` or `quern` (procedural emitters), `wheel_rim` (a cell round a water wheel's hub: never meshed, its model only names the chips it breaks into), `multiblock` (the anchor cell of a structure, carrying the whole volume's pre-rotated model), `multiblock_part` (one of its other cells, solid and occluding but never meshed) or `beam` (a timber beam: an 8 px square beam along the axis its state byte names, plus a same-section stub toward every neighbor beam that points at this cell, so beams join in a T or a + like tree branches, derived at mesh time by `BeamEmitter` from `BeamShape`; needs `facing: "horizontal"` and, to be placed like a log, `axisFromFace`) or `pane` (a 2 px post plus an arm toward every horizontal neighbor that is a pane or a solid full cube, derived at mesh time by `PaneEmitter` from `PaneShape`, never stored; a lone pane is just the post, as in Minecraft; the raycast, outline and body collide with the same arms through `BlockShape`; refuses `hitbox`, `fluid`, `falls`, `stackMax` and `needsSupport`, and a solid pane always collides by its arms); a fluid's, layer block's or pane's model only supplies its tile (and the pane's icon) |
 | `multiblock` | none | required on, and only legal with, `renderer: "multiblock"`: `{"part": "block/<name>", "source": "block/<name>", "size": n}` — the block filling the other cells (which must use `multiblock_part`), the plain block the volume is built from and reverts to, and the volume's edge length in cells, `size` 2..4 (default 2, the kiln; `BlockType.MultiblockSize`, `BlockSchemaParser.ParseMultiblockSize`; the state byte holds each offset in two bits, so no more). The anchor and its part must both set `hasItem: false` (a structure is built, never held), and `cutout`/`translucent`/`fluid` are rejected, since both halves are ordinary opaque solids to everything but the mesher. An optional `boxes` (one `{min, max}` or an array, in volume cell space 0..size, authored facing north) gives the structure a shape that is not its cube: see "Multiblocks". Both default `occludes` and `light.passes` to **true** (a structure that fills its cube really does cover its neighbors; every shipped one is shaped and sets `occludes` and `castsAO` **false**), and its quads carry no cullface and are lit from the anchor's own cell, so light has to reach that cell or the whole thing renders black. The model is authored in 0..16 * size model units (0..32 for a 2x2x2) with the opening on **north**, no `cullface` on any face and no face covering a whole cell plane — see `### Multiblocks` below |
-| `kiln` | none | marks a multiblock anchor as a kiln, which is what gives it `KilnManager`'s fuel, ignition, crucible slot and integrity sweep, and tunes it: `{"fuelCap": n, "meltSpeed": s, "canAlloy": b, "vesselMl": n, "fuels": "<tag>", "bakeCap": n}`, every field optional (`{}` is the plain kiln). `fuelCap` 1..64 (default 4) is how many fuel units the hearth holds, `meltSpeed` above 0 and at most 8 (default 1) divides the melt interval (`KilnProfile.MeltSeconds` = `BaseMeltSeconds / meltSpeed`), `canAlloy` with `vesselMl` (both or neither) makes it a smeltery, its own vessel of that many ml that takes any metal and alloys it, `fuels` names the item tag its hearth burns (default any fuel), `bakeCap` 0..64 the units its bake chamber holds (default 0, none) and a smeltery's `carburize` object how it makes steel blooms (`CarburizeProfile`; see "Recipes, cast molds and metalworks"). Compiled into `BlockType.Kiln` (a `KilnProfile`, null on a non-kiln) together with the `KilnLayout` of the anchor's `multiblock.size` (`KilnLayout.ForSize`: 2 is the mud brick kiln's model, 3 the alloy furnace's), so a kiln's model must follow the layout of its size and a size with no kiln layout is refused; an out-of-range value throws naming the file. Only legal on the `multiblock` renderer |
+| `kiln` | none | marks a multiblock anchor as a kiln, which is what gives it `KilnManager`'s fuel, ignition, crucible slot and integrity sweep, and tunes it: `{"fuelCap": n, "meltSpeed": s, "canAlloy": b, "vesselMl": n, "fuels": "<tag>", "bakeCap": n}`, every field optional (`{}` is the plain kiln). `fuelCap` 1..64 (default 4) is how many fuel units the hearth holds, `meltSpeed` above 0 and at most 8 (default 1) divides the melt interval (`KilnProfile.MeltSeconds` = `BaseMeltSeconds / meltSpeed`), `canAlloy` with `vesselMl` (both or neither) makes it a smeltery, its own vessel of that many ml that takes any metal and alloys it, `fuels` names the item tag its hearth burns (default any fuel), `bakeCap` 0..64 the units its bake chamber holds (default 0, none), `reheatCap` 0..64 the cold metal pieces it heats at a time (default 0, none; see "Hot metal") and a smeltery's `carburize` object how it makes steel blooms (`CarburizeProfile`; see "Recipes, cast molds and metalworks"). Compiled into `BlockType.Kiln` (a `KilnProfile`, null on a non-kiln) together with the `KilnLayout` of the anchor's `multiblock.size` (`KilnLayout.ForSize`: 2 is the mud brick kiln's model, 3 the alloy furnace's), so a kiln's model must follow the layout of its size and a size with no kiln layout is refused; an out-of-range value throws naming the file. Only legal on the `multiblock` renderer |
 | `faucet` | false | marks the block a smeltery's faucet: set against an alloy furnace, a right-click pours its picked metal into the cast mold under it (`BlockType.IsFaucet`, see "The alloy furnace") |
-| `bloomery` | none | marks a multiblock anchor as a bloomery (see "The bloomery and the anvil"): `{"oreCap", "fuelCap", "ore", "bloom", "slag"}` (plus an optional `fuels` tag), caps 1..64 (default 4), the three names required and resolved at load (`BloomeryProfile`, `BlockType.Bloomery`). Only on the `multiblock` renderer, never with `kiln` |
+| `bloomery` | none | marks a multiblock anchor as a bloomery (see "The bloomery and the anvil"): `{"oreCap", "fuelCap", "ore", "bloom", "slag"}` (plus an optional `fuels` tag and a `reheatCap`, as on a kiln), caps 1..64 (default 4), the three names required and resolved at load (`BloomeryProfile`, `BlockType.Bloomery`). Only on the `multiblock` renderer, never with `kiln` |
 | `workstation` | none | marks a plain model block as a work station (anvil, fleshing beam, leather table, potter's table): `{"tool", "recipes", "surface", "stack", "pool", "doneSfx"}`, the `recipes/` folder required, `doneSfx` the sound group of the hit that finishes a work (the anvil's `forge_done`, the fleshing beam's and leather table's `leather_done`; unset, the block's place group), `tool` the item tag of its tool or left out for an empty hand, `surface` 0..1 (default 1), `stack` 1..64, `pool` (default false) its stack a pool of one material that lists every recipe and takes its results back at cost (`WorkStationProfile`, `BlockType.WorkStation`; see "Work stations"). Only on a plain model block |
 | `spellBuilder` | false | the block is a spell table: a right-click with a staff in hand opens the circle screen (`BlockType.SpellBuilder`, `BlockInteractions.TryOpenSpellTable`, after the other stations and before the staff cast; a block in hand opens it too, only a crouched click places against it). No block entity, no state; legal on any block. `spell_table` |
 | `arcanaWork` | none | the block is an arcana work (see "The arcana works" in `arcana.md`): `{"kind": "alembic" \| "orb_table", "tier": 1}` (`ArcanaWorkParser`, `BlockType.ArcanaWork`, `ArcanaWorkProfile.Of`, which also answers for an alembic's glass half). Needs a `model`; an alembic needs an `upperHalf` (its glass). `tier` 1..2 (default 1) caps the gas tier it makes or the orbs it fills. `alembic`, `orb_table` |
@@ -140,7 +143,7 @@ trailing commas.
 | `supportFullFace` | false | a `needsSupport` block that only a full block face holds (`BlockSupport.CanHold`, `BlockType.HoldsFullFace`): a solid block whose model fills its cell (`BlockType.FullCubeById`), or tree wood at full thickness, so a placement against a branch, a waystone, stairs or a slab is refused and spends nothing. Only with `needsSupport`. `torch`, `wall_torch` (`TorchTests.ATorchMountsOnlyOnAFullBlockFace`) |
 | `facingFromLook` | false | a placement faces the block along the placing player's horizontal look (`Placement.LookFacing`: the dominant horizontal axis of `PlayerContext.ViewDirection`, so a server replays a `Place` intent by that player's own aim), whatever face was hit: stairs placed looking north climb north. Only with `facing`, never with `support: "attached"` |
 | `facesViewer` | false | with `facingFromLook`, the placement faces the block back at the placing player (the look facing turned a half turn, `Placement.TryMount`): a chest's latch faces whoever placed it. Only with `facingFromLook`. The chests |
-| `axisFromFace` | false | a log's placement picks its axis from the clicked face (`Placement.LogState`, the player's facing never matters): a floor or ceiling stands it upright, a wall lays it along that wall's normal. On `tree_wood` it writes a detached state whose thickness code names the axis (`WoodState.LyingX` 14, `LyingZ` 13, still `IsFullCube`; upright is the usual `Detached`) and the mesher draws `BlockType.LyingModels` (the end tile across the axis, the bark's grain along it, full-face quads so AO stays) in place of the cube; on a `facing: "horizontal"` block authored along Z (a hollow log) it writes the facing, or `Placement.UprightHollow` (bit 2) for upright, and `RotatedModels`/`RotatedHitboxes` hold eight shapes (`HorizontalFacing.WithUpright`). Only on `tree_wood` or a horizontal-facing block. The ten logs (not the cactus) and the hollow logs |
+| `axisFromFace` | false | a log's placement picks its axis from the clicked face (`Placement.LogState`, the player's facing never matters): a floor or ceiling stands it upright, a wall lays it along that wall's normal. On `tree_wood` it writes a detached state whose thickness code names the axis (`WoodState.LyingX` 14, `LyingZ` 13, still `IsFullCube`; upright is the usual `Detached`) and the mesher draws `BlockType.LyingModels` (the end tile across the axis, the bark's grain along it, full-face quads so AO stays) in place of the cube; on a `facing: "horizontal"` block authored along Z (a hollow log) it writes the facing, or `Placement.UprightHollow` (bit 2) for upright, and `RotatedModels`/`RotatedHitboxes` hold eight shapes (`HorizontalFacing.WithUpright`). On a block with exactly three `stages` it writes the stage: 0 upright, 1 along Z, 2 along X (`windcedar_beam`, whose models are the column and its two lying twins `block/cube_column_z`, `_x`). Only on `tree_wood`, a horizontal-facing block or a three-stage one. The ten logs (not the cactus) and the hollow logs |
 | `stages` | none | a growth stage per state byte value: an array of 2..`StageFieldRules.MaxStages` models (paths or inline objects), drawn and popped by the cell's state (`BlockType.StageModels`, `ModelForState`), each baked like `model`. Only on a model-rendered block without `facing`, `stack`, `open` or `fluid`; a staged block never merges in the greedy mesher. The block owns its state byte as the stage. The crops (`wheat_crop`, `barley_crop`: 4), `farmland` (dry, wet), `cotton_plant` (ripe, picked) |
 | `stageNames` | none | what the look-at label calls the block in each of its `stages`, one name per stage (`BlockType.DisplayNameFor`, `StageFieldRules.ParseStageNames`): the cell's own state byte picks it, so it needs no save or wire of its own. Without it every stage reads `name`. `garden_withered_root` (Withered Root, Revived Root), `garden_petrified_key` (Petrified Key, Bare Key Pedestal); `StageNameTests` |
 | `placedStage` | 0 | the stage a player's placement starts a staged block in (`Placement.PlacedStageOf`; an `upperHalf` partner reads its own): a singing flower's blossom and the crown flower are planted open, the leaf tile glowing, though worldgen writes them closed and whole. One of the later `stages`, never with `stageFromLook` (`StageFieldRules.ParsePlacedStage`) |
@@ -155,6 +158,7 @@ trailing commas.
 | `upgrades` | none | the upgrades a crafting station can carry, up to six rows `{ "name", "item", "tag", "label", "model", "sideModel" }` (`StationUpgradeParser`, `BlockType.Upgrades`): a right-click with the `item` (or a `tag` member) sets one, a recipe's `upgrade` names one, and each sets a state bit beside the facing (so only on a `facing: horizontal` block with no `open`, `axisFromFace`, stages or multiblock); `model` / `sideModel` are the main or side half's look while it is set (`StationUpgradeModels`). See "Workbench upgrades" in recipes-and-metalworks.md. `workbench`: `saw`, `jaw` |
 | `upperHalf` | none | makes this block the lower half of a block two cells tall (`TallBlock`): the named block fills the cell above it. Placement writes both halves with one state byte and is refused, spending nothing, unless the upper cell is free too; breaking either half takes the other down through the hooks mining runs and drops this block once, as does a blast or a support pop that clears either half (`TallBlock.TryClearPartner`; an upper half found alone drops nothing, `TallBlock.DropsWhenBroken`); an openable pair opens and shuts together. The upper half needs `hasItem: false` (it is picked as this block, `BlockType.PickId`; the lower half may have no item either, a worldgen-only pair such as a waystone), the same `facing` and `open` as this block, and neither half may be a fluid, fall, need support or stack. A structure template must stand a pair whole (`StructureLoader`). `oak_door` -> `oak_door_upper`, `waystone_<realm>` -> `waystone_<realm>_upper` |
 | `wallBlock` | none | the block a placement against a block's side becomes, facing the hit normal (leaning away from the wall); on top the block places as itself, under a ceiling it is refused (`Placement.TryMount`). The wall block needs `facing` and `support: "attached"`, and is picked as this block (`BlockType.PickId`). The floor block may have a facing only with `facingFromLook`. `torch` -> `wall_torch`, `sign` -> `wall_sign` |
+| `hangsOrStands` | false | the block hangs under a ceiling or stands on a floor, whichever it is placed against (`BlockType.HangsOrStands`), the state's low bit saying which (0 hangs, 1 stands) and `BlockSupport` holding it by that side. Needs `support: "above"`; implied by `lantern`. Two `stages` draw the two shapes (`paper_lantern`) |
 | `litBlock` | none | only on a `lantern` with an item, which must name one: the block it is while it stands with fuel in it (`BlockType.LitId`), another `lantern` that emits light, has `hasItem: false` and is picked and dropped as this one. `lantern` -> `burning_lantern` |
 | `pickAs` | none | the block a middle-click picks instead of this one (`BlockType.PickId`, through the same `ItemBlockId` a `wallBlock` and an `upperHalf` set): a worldgen-only block picked as its plain counterpart. Requires `hasItem: false` on this block and names another registered block that has an item; a block that is already some block's `wallBlock` or an `upperHalf` may not set it (`BlockLoader.ResolvePickAs` refuses each case naming the file). A misspelled field name is ignored silently, like every unknown field. `hollow_oak_log` -> `oak_log` |
 | `nectar` | false | a flower in bloom (`BlockType.Nectar`): nectar feeders visit it, so a hummingbird hovers at it (`NectarVisit`) |
@@ -168,7 +172,8 @@ trailing commas.
 | `contactDamage` | none | what a body touching the block takes (`ContactDamageDefinition` into `BlockType.Contact`, a `ContactProfile`): a whole number (0..100) is a cactus: that much to a **player** every `ContactDamage.TickSeconds` while the touch lasts. An object names `damage` and any of `seconds` (0.1..60 between two pricks), `whileMoving` (only a body moving inside the cell is pricked; the block must be `solid: false`), `hurtsMobs` (mobs too, except an entity with `thornProof`), `effect` (a status effect each prick applies, checked by `ValidateContactEffects`) and `effectSeconds` (its duration; default the effect's own). `ContactDamage.Touching` finds the worst block of each kind a body box touches, and one `ContactTicker` per body bills it: `LocalPlayer`, `ServerPlayer` and `Mob.UpdateHazards`, never a client. `ContactDamageTests` |
 | `siteLocked` | false | unbreakable only while its structure stands (`BlockType.IsSiteLocked`): `ChunkManager.IsUnbreakableAt(id, x, y, z)` asks the world's `ChunkManager.SiteLock` for the cell (a desert pyramid's `PyramidManager.IsLocked`, true until its pharaoh dies), and while it holds, the removal every break ends in (`Chunk.RemoveBlockAt`, the server's and a creative break's too) and the TNT blast refuse the cell; the look label reads red. A cell a player placed is never held (`ChunkManager.IsPlayerPlaced`). Only removal is gated: a pyramid's blocks are not flammable, freezable or meltable, so no status effect converts them. A two-cell block may be `siteLocked` (never `unbreakable`) when both halves are (`BlockLinkResolver.RequireSharedLock`), and a lock on either half's cell holds the whole (`IsUnbreakableAt` asks for the present partner's cell too), so a pair lying across a site's edge cannot be taken by its free half. Set on the pyramid's bricks, tiles, pillars, sarcophagi, seal, hatches, trap blocks and its waystone (both halves), and on a Lost Garden's walls, floors, roots, emblems and puzzle pieces (`SiteLocks` asks both managers). It goes with `needsSupport` only next to `flowResistant` (`BlockFieldRules.ValidateUnbreakable`): every support pop leaves a cell `IsUnbreakableAt` holds, so a garden's clover stands until the conquest and falls with its ground after it; see "Desert pyramids" and "Lost Gardens" in `layers-and-structures.md` |
 | `withers` | false | the block is a Lost Garden gate's (`BlockType.Withers`): never merged by the greedy mesher, left out of the chunk mesh while it stands in `SwingingCells`, and a right-click on it asks `GardenManager.UseGate`. Set on the five `garden_gate_*` blocks |
-| `movesInPlace` | false | the block can be seen moving in its cell (`BlockType.MovesInPlace`): never merged by the greedy mesher, left out of the chunk mesh while it stands in `SwingingCells`, when a pass of its own draws it. Set on the three `garden_channel_*` tiles and `garden_withered_root` |
+| `movesInPlace` | false | the block can be seen moving in its cell (`BlockType.MovesInPlace`): never merged by the greedy mesher, left out of the chunk mesh while it stands in `SwingingCells`, when a pass of its own draws it. Set on the three `garden_channel_*` tiles and `garden_withered_root`, and implied by `bell` |
+| `bell` | false | a right-click rings the block (`BlockType.IsBell`, `Interaction/BellInteraction`; see "The bronze bell"). The state byte is the last stroke (`BellState`), so nothing else may own it. `bronze_bell` |
 | `fightSeal` | false | the block shuts a doorway only while a fight lasts (`BlockType.IsFightSeal`): never merged by the greedy mesher, left out of the chunk mesh while it stands in `SwingingCells`, and saved as air (`FightSealFilter`). Set on the nine `pyramid_slab_*` blocks (`near`, `middle` and `far` columns, three rows each; no item, no loot), one winged scarab cut over them and mirrored so it reads from both sides |
 | `sitePlaceable` | false | the block may be placed even where an unconquered structure refuses building (`BlockType.SitePlaceable`, `GardenManager.RefusesPlacing`: a Lost Garden's rooms). Set on the torch and its wall torch |
 | `coversSky` | false | legacy tower-brick marker retained in existing content and validation (`BlockType.CoversSkyById`); sky cover now follows `!light.passes` for every full opaque block, whether this marker is set or not. Only legal on a solid, opaque (not `cutout` or `translucent`), `model`-renderer block that is not a fluid and does not set `light.passes: true` (`BlockFieldRules.ValidateCoversSky`). `tower_bricks`, `tower_bricks_sandstone`, `tower_bricks_frost` |
@@ -186,6 +191,8 @@ trailing commas.
 | `landSfx` | from `sfx` | sound group of a body (a player or a mob) landing on the block from a height. Unset it follows the block's material: `land_stone` (stone, glass), `land_wood`, `land_metal`, else `land_soft` (`BlockSounds.LandGroupFor`, `BlockType.LandSfxOf`). A fall under `AudioConfig.LandMinDropBlocks` (a hop) is silent and the volume grows with the fall to full at `LandFullDropBlocks` (`Audio/LandingSfx`, `LandingSfxTests`); a mob with a landing sound of its own does not play it (`Mob.LandsAudibly`: the slime). The slime block names `slime_land` |
 | `insertSfx` | from `sfx` | sound group the block plays as an item when it is put into a station (see the item field `insertSfx`). Unset it follows the material: `insert_wood` (wood), `insert_stone` (stone, metal, glass), else `insert_soft` (`BlockSounds.InsertGroupFor`) |
 | `hitbox` | full cube | selection boxes in cell-local 0..1 space: one `{"min": [x,y,z], "max": [x,y,z]}` object or an array of them; the outline draws all, the raycast only targets through one, and the face highlight lights every coplanar face connected to the hit one (`HitboxFaceRegion`; a mold's rim top lights as a whole) |
+| `floods` | none | `{ "fluid": f, "states": n }`: the fluid `f` stands in and flows through this block's cell as through air (the water wheel's cells). The loader makes a flooded twin `<name>_flooded` (`FloodedTwinExpander`: no item, picked as the block, no loot of its own), whose state is `own + n * fluid state` (`FluidState`, nine levels, so `n` is at most 28), while the block itself is the dry cell and keeps its own state. `FloodedBlocks` is the one reader: `See` turns a cell into the plain fluid or air it is to a fluid (the simulation, its wake and frontier scans, the surface queries, the chunk's padded snapshot, so water meshes across the cell as if nothing stood in it), `TryFill` floods or dries a cell, and `Chunk.ClearCell` leaves the water at its level. Another fluid meets a dry cell as a wall. Unlike `submergedIn` the block is solid and its cell can be dry, flowing or a source |
+| `wheelRim` | none | the rim block of a big wheel, on its hub: needs `axisFromFace`, and the rim block `renderer: "wheel_rim"` with `floods` of the same fluid and 24 states. The hub's model reaches over all nine cells. See "The water wheel" in recipes-and-metalworks.md |
 | `collidesByHitbox` | false | the body collides with the declared `hitbox` boxes instead of the full cell, the way tree wood collides with its drawn node and tubes (a 0.25 slab is stepped onto and stood on; `BodyCollision.BodyCollides` -> `TreeWoodShape.OverlapsShape`, which tests the registered hitboxes for every block that is not thin or beveled tree wood); requires `hitbox`, `solid: true`, no `stackMax`, not a fluid. Player body only: drops, slimes and falling blocks still see the full cell |
 | `swimBreaks` | false | a floating pad (the lily pad): a swimmer whose feet are well under it passes through it and breaks it unless it is surfacing gently, a body above stands on it; requires `collidesByHitbox` (`BlockType.SwimBreaks`; the rule is in `player-systems.md`, "Lily pads") |
 
@@ -207,16 +214,18 @@ the cube copies that stand for the block (break debris, drops, icons) show each 
 A set of blocks that differ only by the rock they are made of is one file, not a file per rock and part
 (`BlockFamilyDefinition`, `BlockFamilyExpander`). It holds a `template` (block fields every block shares), `parts`
 (keyed by the part's name; each part's own block fields, its `model` the parent model and its `label` the words after the
-rock's name), `texture` (the model variable the rock's tile fills), `hardnessShare`, `rocks` (one line each: `rock`, and
-optionally `prefix`, the made names' start, default the rock's name and an underscore, and `label`, the display name's
-start) and `embedded` (`tags` and `blocks` that are no rock but sit in one, read by the family's user). For each rock and
+rock's name), `textures` (the model variables the rock's tile fills), `hardnessShare`, `dropsItself` (mining a part gives the
+part, not the rock's loot), `rocks` (one line each: `rock`, and
+optionally `prefix`, the made names' start, default the rock's name and an underscore, `label`, the display name's
+start, and `parts`, the parts this rock comes in, default all) and `embedded` (`tags` and `blocks` that are no rock but sit in one, read by the family's user). For each rock and
 part the expander builds a block named prefix + part key: the template, then the part, then from the rock's own file its
 `textures.all` tile (else its first texture), `sfx`, `requiresTool`, `tools`, `material`, `emissive`, its hardness times
 the share and its `loot`; a rock with no `loot` field gives the table named like it, else a table made at load that drops
 the rock (`family/<rock>`). The made blocks take ids after the block files and load like them (`BlockLoader.LoadBlocks`),
 and saves name them like any block; `ContentRegistry.BlockFamilies` maps each rock to its part ids once loaded. A name that
-clashes with a file, a rock that is no block or one without a texture is a load error naming the family file. The one
-family is `cave_formations` (see "Cave formations" in `biomes.md`); a new rock is one line in its `rocks`.
+clashes with a file, a rock that is no block or one without a texture is a load error naming the family file. The
+families are `cave_formations` (see "Cave formations" in `biomes.md`) and `sky_building` (the slabs, stairs and walls of
+the sky people's set); a new rock is one line in a family's `rocks`.
 
 ### Multiblocks
 
@@ -360,8 +369,9 @@ and all, into `StandingCrucibleManager` (saved in `stations.json`, mirrored to c
 right-clicking it lifts the vessel back whatever is in hand (`TryTakeStandingCrucible`), straight into the hand through `Inventory.AddLifted` (the one rule every right-click pickup, lanterns included, goes through: the selected hotbar slot when empty, else the first empty one, never moving the selection); it is `supportFullFace` like a torch, so a slab, a mold or a stair top refuses it; breaking it or losing its block drops
 the vessel with its metal, its molten pool glows in the bowl at the height and tint a kiln draws it at
 (`StationPasses.RenderStandingCrucibles`, sharing `DrawMoltenPool` with the kiln pass; `visual-examples/crucible-ground.json`),
-and the look-at label shows its fill and each metal (`StationBars.StandingCrucible`). A bucket's liquid is a face of its own
-model instead (`models/block/bucket_filled.json`, the `#liquid` tile), and a standing lava bucket gives light. A client only
+and the look-at label shows its fill and each metal (`StationBars.StandingCrucible`). A bucket of latex or molten metal is the
+empty bucket's block with the same pool at its own level (`PoolBowl.Bucket`); a world fluid is a face of the block's model
+(`models/block/bucket_filled.json`, the `#liquid` tile). Standing buckets of lava and of metal give light. A client only
 claims the click; the server does the placing and lifting, and the press that did either is spent (`VesselMoved`), so holding
 the button does not pick the vessel straight back up.
 
@@ -418,10 +428,10 @@ openable facing blocks. The lower half uses `block/door_closed` and `block/door_
 `block/door_window_closed` and `block/door_window_open` with a sill and jambs around the tile's transparent
 16 by 18 texel opening. Shut, the door is a 3 px panel
 across the side of the cell nearest the placer; open, swung a quarter turn about its left-hand
-hinge into the cell. `BlockPlacer.PlaceBlockAtFace` checks the upper cell (`CanPlaceUpperHalf`: loaded,
-free for a placement, no falling cube or player body) before writing the lower half, then writes
-the upper half with the same state (`PlaceUpperHalf`, with the fluid, leaf-decay and
-`BlockEdited` hooks); `BlockEditor.RemoveBlock` hands either half to `RemoveTallBlock`, which drops the
+hinge into the cell. `PlacementPlanner.Plan` works out every cell a placement fills and whether it may (the upper cell:
+loaded, free for a placement, no falling cube or player body); `BlockPlacer.PlaceBlockAtFace` writes what it planned, whole
+or not at all, each cell with the fluid, leaf-decay and `BlockEdited` hooks, and the outline of a held door shows the same
+plan ("One outline round a whole object" in `rendering.md`); `BlockEditor.RemoveBlock` hands either half to `RemoveTallBlock`, which drops the
 lower half once and clears the partner through the hooks mining runs (fluid, leaf decay,
 `PopUnsupportedAround`, a falls block above it, `BlockEdited`), the multiblock revert in
 miniature; `BlockInteractions.TryToggleOpenable` writes the clicked half's new state to its partner too. Both
@@ -430,7 +440,7 @@ halves set `"hinge": "side"` in their `open` object (`BlockType.SideHinged`): th
 that follow the plain eight (`HorizontalFacing.MirrorModel`/`MirrorBoxes`, sixteen shapes). `DoubleDoor` (GL-free)
 owns the **double door**: a door's latch side is the cell beside its free edge, and two doors are a pair when each
 stands on the other's latch side with the same facing and opposite hinges; nothing is stored, the pair is read off
-the state bytes, so breaking one leaves a working single door. `BlockPlacer.PlaceBlockAtFace` asks
+the state bytes, so breaking one leaves a working single door. `PlacementPlanner.Plan` asks
 `DoubleDoor.PlacedState`: a door placed on a single same-facing door's latch side takes the opposite hinge and that
 door's open bit; beside its hinge, beside a door facing another way or beside an already paired door it is a plain
 left-hinged door. The toggle writes the new open bit to all four cells of a pair, each keeping its own hinge.
@@ -470,6 +480,32 @@ collision and the swing (the panel matrix against the boxes, the lifecycle and r
 **Stone bricks** (`stone_bricks`, four from four stone) are a plain `cube_all` building block on
 `stone_bricks`' own tile.
 
+**The sky people's set** (the vanished builders of the sky islands: blue-gray skystone, white plaster, dark red-brown
+timber, slate-blue roof tiles; art from `tools/generate-sky-stone-tiles.py`, `generate-windcedar-art.py` and
+`generate-sky-home-art.py` over the shared ramps of `tools/sky_building_kit.py`; USER_TODO.md;
+`visual-examples/sky-building.json` stands all of it in one yard). Slabs, stairs and walls are the `sky_building` family.
+- **Stone:** `cobbled_skystone`, `skystone_bricks`, `carved_skystone`, `skystone_tiles`. `skystone` drops
+  `cobbled_skystone`, which stands in for cobblestone through the `cobblestone` tag and its own crush, cook and arcana entries.
+- **Timber:** the `windcedar` species (`trees.md`), its planks, `windcedar_beam` (`axisFromFace` over three `stages`),
+  fence, door, ladder (`block/wall_ladder`, `climbable`, `support: "attached"`) and `carved_windcedar`.
+- **Roof:** `slate_roof_tiles` with stairs that read as rows, `slate_roof_eave` (its low outer end curls up, away from the
+  roof behind it) and `slate_roof_eave_corner` for the outer corner between two eaves. A corner is a block of its own: an eave
+  does not turn into one by itself.
+- **Walls:** `white_plaster` and `framed_plaster` with `_diagonal`, `_crossed` and `_post`; every variant carries the same
+  half-timber rim, so neighbors join into one frame. `_diagonal` has four `stages` picked by `stageFromLook`, so its brace
+  leans one way seen from the front and the other way when placed from a quarter turn on.
+- **Fittings:** `paper_screen` (a `pane` that lets light through), `paper_lantern` (`hangsOrStands`, always lit, no fuel),
+  `straw_mat` (`block/floor_mat`) and the bell.
+
+**The bronze bell** (`bronze_bell`, cast from bronze, `bell: true`, hung with `support: "above"`): a right-click rings it
+whatever is in hand, and that is all it does. The authoritative side writes the stroke into the state byte (`BellState`: the
+push's facing in the low two bits, bit 2 turning over with every stroke so two strokes never look alike), so a ring reaches
+every client as an ordinary cell change and needs no message of its own. Each side starts the swing and the sound from the
+write it sees (`Simulation/Bells/BellSwings`; `ClientMirror` on a client, which only claims the click); while it swings the
+cell is in `SwingingCells` and `BellPasses` draws it leaning about its hook. A bell struck less than
+`BellConfig.RingCooldownSeconds` ago takes the click and does not ring again. Tests: `BellTests`, `GameServerTests`
+(the watcher gets the stroke), `ClientIntentFlowTests` (a client's bell waits for the server's).
+
 **Slime block** (nine slimeballs) and the honey mushroom pad carry the `bounce` flag: a body that lands on one is sprung back
 up at `SlimeBlockBounceRestitution` of its impact and bills no fall damage (`FallTracker`'s cushioned
 landing) (`SlimeBlockTests`).
@@ -489,8 +525,8 @@ and falling blocks see the whole cell (`SinkBlockTests`, `MovementRulesTests.ABo
 both driven through the real `cloud_block`).
 
 **Solid clouds** (`cloud_block`, `WorldGen/Sky/CloudPatchGenerator.cs`) are real blocks
-in the sky band `CloudSlabBottomY..CloudSlabTopY` (198..203), above every peak (`ReliefCeilingHeight`
-148) and the drawn cloud layer (160). The block is a `translucent`, `cullSelf` glass-like cube (drawn in
+in the sky band `CloudSlabBottomY..CloudSlabTopY` (198..203), above every peak but the great ranges, round which the patches
+part (`TrailRanges.CloudGap`), and the drawn cloud layer (160). The block is a `translucent`, `cullSelf` glass-like cube (drawn in
 the sorted translucent pass, no shadow, no AO, light passes) with `softLanding` and `sink: 0.5`, so a
 fall onto it is free and the player sinks half a block into its top cell and stands there; hardness 1,
 it breaks by hand and drops itself, so mining through a patch drops the player out of it. Its tile is a soft white mottle whose alpha is about 0.7. Worldgen lays patches where a 2D
@@ -506,22 +542,62 @@ realms exist only in full-detail chunks), so they show within the load sphere (2
 eye). `CloudPatchTests`, `StampGateTests`; `visual-examples/clouds-solid.json` (`VOXEL_TIME=147`).
 The shape is `WorldGen/Sky/CloudLayer.cs`, which the cloud sea below shares.
 
-**Cloud batches** (`WorldGen/Sky/SkyCloudBatches.cs`, shape `WorldGen/Shapes/LobedCumulus.cs`, Dynamic only) are
-chunky cumulus of the same `cloud_block` between the sky islands, y 340 up to the islands' top: a main flattened lobe
-and 3 to 6 smaller overlapping ones cut flat at the base (a flat underside under rounded domes), 12 to 70 blocks
-across, small ones common. The sky is cut into 112-block cells and 130-block slots; each cell's slot rolls at most one
-batch (`CloudBatchChance`), which stays inside its cell and slot, so `IsCloud` asks one cached batch
+**Cloud batches** (`WorldGen/Sky/SkyCloudBatches.cs`, shape `WorldGen/Shapes/PuffCloud.cs`, Dynamic only) are puffy
+clouds of the same `cloud_block` between the sky islands, y 340 up to the islands' top. Each is a union of overlapping
+ellipsoids, rounded below as it is above, in one of two free forms: the **lobed** cloud (`LobedCumulus`: a main lobe and 3 to
+6 smaller ones at slightly different heights, 12 to 70 blocks across, small ones common) and, for `CloudWormShare` of them,
+the **worm** (`CloudWorm`: a chain of puffs 20 to 60 blocks long and 3 to 7 thick, swelling and thinning along a path that
+bends from side to side and runs nearly level, arches, sags or hangs down at one end). The sky is cut into 112-block cells and
+130-block slots; each cell's slot rolls at most one batch (`CloudBatchChance`), which tries `CloudBatchTries` places and stays
+inside its cell and slot, so `IsCloud` asks one cached batch
 (`GenerationalCache`) and the stamp equals it. A slot may first wrap one of its small islands
-(`CloudNestChance`, nominal radius up to 16) in a collar: a lobed cloud round its lower half whose flat top stops
+(`CloudNestChance`, size up to `CloudNestMaxIslandRadius`) in a collar: a lobed cloud round its lower half, its underside rounded, whose flat top stops
 under the island's lowest top, never round a landmass, a lake island, a ruin, a waystone or a citadel. Every batch
-keeps `CloudBatchGap` from every other island's reach with a structure's height of room over it (trees, ruins) and
+keeps `CloudBatchGap` from every other island's land, puff by puff and column by column with the flora headroom over it (the islands lie
+close, so a whole island's box would leave no room for a cloud), from the ruin on it, from a landmass's whole reach and
 from every citadel's bounds, and writes only air, last in `ChunkTerrainFill.StampSky` (`Stage.CloudBatches`). A
 cloud's top is soft ground (`softLanding`), which the sky mob spawn refuses (`MobSpawner.TryFindSkySpawn`), and the far
 LOD reads the upper rows a batch fills (`LodFarScanner.UpperSkyRows`). `SkyCloudBatchTests`, `StampGateTests`;
 `visual-examples/sky-clouds.json`.
 
-**Sky islands** (`WorldGen/Sky/`, `L-12`, tuning in `SkyIslandConfig`) float everywhere in
-the band `SkyIslandBottomY..SkyIslandTopY` (320..1120, in storeys, see "Sky storeys" below) and crowd closer together inside **zones**: one hashed
+**Sky islands** (`WorldGen/Sky/`, `L-12`) float everywhere in
+the band `SkyIslandBottomY..SkyIslandTopY` (320..1120, in storeys, see "Sky storeys" below). A Dynamic world's are the
+**organic islands** (`WorldGen/Sky/Islands/`, tuning in `SkyIslandBodyConfig`), a Legacy world's the older shapes of
+`LegacySkyIslands` and `SkyIslandShapes` (tuning in `SkyIslandConfig`), frozen: `LegacySkyIdentityTests` compares a
+Legacy sky with a fixture. `SkyIslands` is the facade over both and over the landmasses: everything that reads islands asks
+`CollectIslands`, and an organic `SkyIsland` carries its `Plan`.
+
+*Organic islands.* `SkyIslandSites` cuts the sky's whole volume into 3D cells, one grid per size **tier** (great, middle,
+small: `CellBlocks`, `CellHeight`, `MinReach`/`MaxReach`), each cell rolling one island (`CellChance`, which falls over
+`ThinFromY` to `TopChanceShare` of itself at the top of the sky: every island in view costs frame time). An island tries `PlaceTries`
+places in its cell for one clear of every bigger tier's island and of the landmasses' real columns
+(`SkyLandmasses.Crowds`), then gives way to a lower-hash island of its own tier; two neighbors keep the mean of the space
+they rolled (`MinSpace..MaxSpace`, in all three dimensions, measured between the drums round their parts,
+`SkyIslandPlan.Crowds`). So the great ones lie loosely spread and the small ones fill the air between. Nothing links them:
+the citadels' bridges are the only bridges in the sky. An island is made in two steps, so the spacing never builds one:
+- A **plan** (`SkyIslandPlan`, small, cached per cell): the form, the lobes and tubes its body is made of
+  (`SkyIslandForms.Lay`), the drums and bounds round them, its feature roll. A `SkyLobe` is an ellipse in plan with a gentle
+  rise over it and a rounded hull of its own depth under it; a `SkyTube` is a neck or arch of rock, or hollow, a hole.
+- The **body** (`SkyIslandPlan.Body`, `SkyIslandBuilder`, cached in `SkyIslandBodies`): the lobes softly joined, bent by a
+  broad and a fine 3D noise (227, 228; the hills by 229, the knolls by 238), taken on a 4-block lattice and interpolated, cut into spans
+  (`SkySpan`), slivers and low gaps closed, only the biggest connected piece kept. The stamp, `BlockAt`, `CollectSpans`, the
+  trees, the ruins and the clouds all read the one built body, so they agree by construction. **A column may hold several
+  spans of one island** (`SkyIslandBody.At`, bottom up); `SkyIslandGenerator.TryGetColumn` answers the highest.
+
+The **forms** (`SkyIslandForm`, shares per tier in `SkyIslandForms.Shares`): `Hull`, `Flat`, `Tall`, `Cluster` (several bodies
+fused) and `Crescent`, and the strange minority `Pierced` (a hole from side to side or top to bottom), `Arch`, `Ledge` (a
+shelf on a stem over the land), `Neck` and `Shard` (the old pointed root with stalactites, now the exception).
+A **feature** (`SkyIslandFeature`, at most one an island: `None`, `Lake`, `Orchard`) is rolled with the plan
+(`SkyIslandFeatures.Roll`) and built into the finished land (`SkyIslandFeatures.Build`), which refuses it where it does not fit:
+a lake whose shore would leak (`Sealed`), an orchard off the meadow or without level ground for its pool. **To add a feature**
+give it a value, a band of the roll and a case in `Build` (it gets the built body and returns a changed one,
+`SkyIslandBody.With`); one that reshapes the body itself, like a hollow island, belongs in `SkyIslandForms` as lobes and hollow
+tubes. **What stands on or hangs under an island asks `SkyIslandGround`**: `TryFindLevel(island, half, maxStep, roll, ...)` picks
+a dry, level square under open sky (sky ruins, citadels and orchard pools use it; the spots are kept with the body), and
+`TryUnderside(island, x, z, out bottom)` gives the cell something hangs from. `OrganicIslandTests`;
+`visual-examples/sky-chaos.json` and `sky-storeys.json` (`VOXEL_TIME=147`).
+
+The islands' mobs go by **zones**: one hashed
 candidate per `ZoneCellBlocks` cell (`TerrainSites.TryRoll`, salt "SKYZ"), its radius
 (`ZoneMinRadius..ZoneMaxRadius`) rolled with a size skewed small, kept `ZoneGapBlocks` clear of every
 lower-hash raw neighbor roll (`TerrainSites.YieldsToSizedNeighbor`, radius plus radius plus gap). The
@@ -529,21 +605,23 @@ outline wobbles inward (noise offset 168) and the weight is 1 in the core (`Zone
 the outline. `SkyIslands.ZoneAt(x, z)` is the pure query the sky spawner of `L-15` reads (sky mobs spawn
 only inside zones): a `SkyZone` with that weight and a `Tier` (0 small, 1 medium, 2 big, from the rolled
 size by `ZoneMediumSize` / `ZoneLargeSize`; bigger is rarer, and the big zones hold the hardest mobs).
-**Islands** are one hashed candidate per `IslandCellBlocks` cell and per layer (`IslandLayers`, salt "SKYI"
+
+
+*Legacy islands* (`LegacySkyIslands`) are one hashed candidate per `IslandCellBlocks` cell and per layer (`IslandLayers`, salt "SKYI"
 plus the layer) anywhere in the band, accepted when max(`IslandOpenSkyWeight`, the zone weight at its center)
 beats a roll (the zone is only asked when the roll is above the floor), so a flying player always has several
 within the 256-block load radius (`SkyIslandTests.AFlyingPlayerAlwaysHasSeveralIslandsInView`) and a zone is a
-denser cluster on top. **Islands stack**: a candidate (`SkyIslands.TryGetCandidate`) gives way to a lower-hash
+denser cluster on top. **Islands stack**: a candidate (`LegacySkyIslands.TryGetCandidate`) gives way to a lower-hash
 neighbor's candidate only when their nominal discs come within `IslandGapBlocks` **and** their reaches in
 height meet (`SkyIsland.Floor..Ceiling`: the body, a stalactite and the longest vine below, the flora headroom
 above), so two islands either keep the gap or hang clear over one another (`YieldsToNeighbor`). Each rolls a
 radius, a **shape** and a base height chosen so its whole reach stays in the band. The radius depends on where
-the island stands (`SkyIslands.RadiusOf`): in the open sky it is a **large island**
+the island stands (`LegacySkyIslands.RadiusOf`): in the open sky it is a **large island**
 (`IslandShapeMinRadius..IslandMaxRadius`), the standard one, and where a landmass's weight at its center
 (`SkyLandmasses.TryFindInfluence`: 1 over the bounding disc, easing to 0 across the fringe) beats a roll it is
 a small **crumb** (`IslandMinRadius..IslandShapeMinRadius`), so the crumbs drift only over and around the
 landmasses (`SkyIslandTests.TheOpenSkyHoldsLargeIslandsAndTheCrumbsDriftOnlyRoundALandmass`). `IslandCrumbLayers`
-more layers per cell (`SkyIslands.Layers` counts them all) roll only crumbs, accepted where a landmass's weight beats
+more layers per cell (`LegacySkyIslands.Layers` counts them all) roll only crumbs, accepted where a landmass's weight beats
 the roll, so the small islands are sprinkled thickly over, under and between a landmass's plates and across its fringe. From
 `IslandShapeMinRadius` up the shape is rolled (`SkyIslandShapes.Pick`; the crumbs are plain
 domes): `Dome` (a gentle dome over a tapering cone), `Mesa` (a flat top ending in a cliff over a thick slab),
@@ -564,20 +642,19 @@ pulled inward by the fine outline noise (offset 169) and by a few broad lobes ro
 offset 170) and the underside hangs from just below the base by the shape's own profile, with stalactites
 where offset 171 is high. The blocks come from the island's sky biome's `SkyIslandPalette` (see "Sky
 biomes" below). The meadow's grass is biome-tinted by the climate of the ground column below it. The stamp
-collects the few islands reaching the chunk once (`SkyIslands.CollectIslands`: storey by storey, its landmasses, then the
-2 x 2 island cells at most that reach any box up to the sky ruin box, each of the storey's layers, so every caller's
-stack buffer is `SkyIslands.MaxIslandsPerBox` long; a caller passes the heights it can write, and only the storeys and
-landmass sets whose band meets them are visited; `IslandCellBlocks` must stay above
-2 * (`IslandMaxRadius` + 1) plus that box's 34 blocks), then writes every island's span of each column into
+collects the few islands reaching the chunk once (`SkyIslands.CollectIslands`: the landmasses, then the 2 x 2 island cells
+at most of a tier's row, or of a Legacy world's layers, that reach any box up to the sky ruin box, so every caller's
+`SkyIslandBuffer` is `SkyIslands.MaxIslandsPerBox` long; a caller passes the heights it can write, and only what can reach
+them is visited; a tier's `CellBlocks` must stay above twice `SkyIslandSites.MaxRadius` plus that box's 50 blocks), then writes every island's span of each column into
 air, in the collected order; `BlockAt` returns the first non-air block over the same order, so the point query
-equals the stamp across seams whether or not islands stack and a chunk reads no neighbor. The one cache is per thread: `CollectIslands` remembers its last 12 boxes and their islands, keyed with the storeys
-asked (`SkyIslands.BoxMemo`, dropped by every reseed), because one sky chunk asks the ruin box twice (ruins, waystones) and the chunk box twice (islands, trees), and the far LOD's scanner fills a column's 13 sky-band chunks in a row (halved the scanner's cost per column, PERF.md). The stamp keeps the island column shapes the same way (`SkyColumnShapes`, per thread, for the last chunk column it stamped): a shape depends only on the island and the column, so a column's 13 sky-band chunks ask each one once instead of in every chunk, most of which the island does not even reach.
+equals the stamp across seams whether or not islands stack and a chunk reads no neighbor. The one cache is per thread: `CollectIslands` remembers its last 12 boxes and their islands, keyed with the rows and parts
+asked (`SkyIslands.BoxMemo`, dropped by every reseed), because one sky chunk asks the ruin box twice (ruins, waystones) and the chunk box twice (islands, trees), and the far LOD's scanner fills a column's 13 sky-band chunks in a row (halved the scanner's cost per column, PERF.md). The stamp keeps the island column shapes the same way (`SkyColumnShapes`, per thread, for the last chunk column it stamped): a shape depends only on the island and the column, so a column's 13 sky-band chunks ask each one once instead of in every chunk, most of which the island does not even reach. An organic island needs neither: its body is built once for every chunk.
 `SkyIslandGenerator.TryGetColumn(x, z)` is the highest span of a column and `CollectSpans` every span; a sky
 tree roots on one of a column's islands by a roll and grows clear of all of them (`SkyTreeSpace`).
 
 **Sky landmasses** (`WorldGen/Sky/SkyLandmasses.cs`, `SkyPlates.cs`, `SkyIslandConfig.Landmass*` and `Plate*`,
-seed offsets 175-178 and 221-222) are floating continents beside the ordinary islands: one hashed candidate per
-`LandmassCellBlocks` (1000) cell (`TerrainSites`, salt "SKYL", every cell rolling one), a bounding radius spread
+`SkyPlateLand.cs`, seed offsets 175-178, 221-222 and 234-237) are floating continents beside the ordinary islands: one hashed candidate per
+`LandmassCellBlocks` (1000) cell (`TerrainSites`, salt "SKYL"; every cell rolls one in a Legacy world, `DynamicLandmassChance` of them in a Dynamic one), a bounding radius spread
 evenly from `LandmassMinRadius` (320) to `LandmassMaxRadius` (640), kept `LandmassGapBlocks` (30) clear of lower-hash
 neighbors, so a flight across the sky meets one every kilometer or so. The landmasses are most of the sky's land (about
 three times the ordinary islands' columns on the default seed): the ordinary islands are accepted at only
@@ -596,39 +673,34 @@ whole reach stays in the band), rolling hills, a terraced plateau that ends in a
 a scale for the hills (noise 177) and for the keel (noise 178), and the half-width of the open **rift** it
 keeps along its border. A column's edge distance is the nearer of the coast and the rift, and the top ramp
 (`LandmassTopRamp`) and keel ramp run off it, so every plate is a floating island of its own with the islands'
-stalactites. Its biome changes along its length (`SkyBiomes.OfColumn`), an ordinary island stays whole.
-An ordinary island whose disc (grown by `IslandPlateGapBlocks`) lies over any plate inside the coast
+stalactites. **A Dynamic world's plates** take their land from `SkyPlateLand.Shape` instead: a rounded, lumpy hull (a quarter
+circle in from the rim, `HullRampShare`, `HullLumpShare`), tops of broad hills and smaller knolls, terraces that come and go
+with a noise, peaks as broad hills, and stalactites in a few patches only. Its biome changes along its length (`SkyBiomes.OfColumn`), an ordinary island stays whole.
+A Legacy world's island whose disc (grown by `IslandPlateGapBlocks`) lies over any plate inside the coast
 (`SkyLandmasses.TryFindPlates`: a conservative closed-form reject against the ellipse grown by the warp, then
 the disc sampled every `LandmassClearanceSampleBlocks`) takes its base height only from the room under those
 plates' `Floor` or over their `Ceiling` (closed-form per plate, vines and flora headroom included), or is
 dropped when there is none; elsewhere, in the bays, the holes and the open sky of the bounding disc, it rolls
 any height. `ZoneAt` reports a landmass as its own zone (tier by radius). Around it lies a **fringe**
 (`LandmassFringeShare` of its radius, at most `LandmassFringeMaxBlocks`) whose zone weight eases from 1 to 0, so
-the ordinary island roll scatters broken-off islands there more densely (`SkyLandmasses.TryFindInfluence`). A ruin
-sits only where an island's center column is level land, so most landmasses, craters and spires hold none.
-`SkyLandmassTests`; `visual-examples/sky-chaos.json` (`VOXEL_TIME=147`: the plates from above, the side and
-below, then the island shapes in open sky).
+a Legacy world's island roll scatters broken-off islands there more densely (`SkyLandmasses.TryFindInfluence`); a Dynamic
+world's organic islands fill its bays, holes and coast on their own. A ruin sits only where a landmass's center column is
+level land, so most landmasses hold none. `SkyLandmassTests`; `visual-examples/sky-chaos.json`.
 
 **Sky storeys** (`WorldGen/Sky/SkyStoreys.cs`, `SkyIslandConfig` "Storeys"): over the first band (storey 0,
-`SkyIslandBottomY..FirstStoreyTopY`, 320..520, the islands and landmasses above, untouched for a seed:
-`SkyBandIdentityTests` compares its islands and chunks with a fixture taken before the storeys) a Dynamic world
+`SkyIslandBottomY..FirstStoreyTopY`, 320..520) a Dynamic world
 stacks `UpperStoreys` (4) more, each `UpperStoreyHeight` (240) tall and `UpperStoreyStep` (120) over the one below,
 so their bands overlap by half and no empty layer shows between them (521..760, 641..880, 761..1000, 881..1120 =
-`SkyIslandTopY`). A Legacy world builds the first band alone (`SkyStoreys.Live`). Each upper storey rolls
-`LowUpperIslandLayers` (the lowest) or `UpperIslandLayers` ordinary layers and `UpperCrumbLayers` crumb layers per island
-cell with salts of its own (`SkyIslands.SaltOf`, "SKYU" + 16 x storey + layer), each island's reach kept inside its
-storey's band. An upper island gives way to a lower-hash candidate of its storey as below and to any crowding
-candidate of a lower upper storey whose band overlaps, whatever its hash, so islands of neighboring storeys keep the gap
-or hang clear (flora headroom and vines included); the first band never reads the storeys over it and they never
-reach into it. **High landmasses** are a second landmass set (`SkyStoreys.HighLandmasses`, salt "SKYH", `HighLandmassChance`
+`SkyIslandTopY`). A Legacy world builds the first band alone (`SkyStoreys.Live`). The storeys are what
+the zones, trees, citadels and mobs go by; the organic islands are laid through the whole band at once and belong to the
+storey of their ground level (`SkyStoreys.OfHeight`). **High landmasses** are a second landmass set (`SkyStoreys.HighLandmasses`, salt "SKYH", `HighLandmassChance`
 of the 1000-block cells, plates salted "SKYQ", noise sampled 7919 blocks off the first set's) with a base anywhere in
-521..1120 skewed low (`HighLandmassHeightSkew`), so they are rarer the higher up; the upper islands clear their plates
-as the first band's clear the first set's, and gather round the ones within `HighLandmassStoreySlack` of their band.
-Sky trees and citadels are per storey (cache keys and salts + 0x100 x storey), rooted only on their storey's islands.
+521..1120 skewed low (`HighLandmassHeightSkew`), so they are rarer the higher up.
+Sky trees and citadels are per storey (cache keys and salts + 0x100 x storey), rooted only on their storey's land.
 A mob's zone and tier (`SkyIslands.ZoneAt(x, y, z)`, `SkyDifficulty.TierAt`) are those of the storey at its height
 (`SkyStoreys.OfHeight`). `SkyStoreyTests` (bands, clearance, seams, islands seen overhead from first-band island tops
 and above and below from the middle of the sky, high landmasses rarer with height, the far scanner's rows, Legacy);
-`visual-examples/sky-storeys.json` (`VOXEL_TIME=147`: looking up from four first-band islands, the middle and the top).
+`visual-examples/sky-storeys.json` (`VOXEL_TIME=147`: from land, from between the islands and from the top).
 
 **The cloud sea** (`CloudSeaGenerator`, offsets 172-173) is a second, thick `CloudLayer` of the same
 `cloud_block` in `CloudSeaBottomY..CloudSeaTopY` (290..301, from `SkyConfig.SkyCloudSeaHeight` and
@@ -661,12 +733,12 @@ the palettes below): every palette's top, soil and core become `sky_grass` over 
 grass `sky_tall_grass`, in both biomes, the frost highland keeping its sparkle, ferns, vines and crystal trees. The one
 `sky_grass` changes color instead of being two blocks: it is `biomeTint` palette `sky` (see "Biome-tinted grass and
 leaves" in `meshing-and-chunks.md`), sea green in the meadow to the ice blue of `frost_grass` in the frost, following
-the frost weight, and `sky_tall_grass` is the tall grass with `modelTint: "sky"`. `skystone` drops what stone drops
-(cobblestone) and crushes to stone pebbles; `skysoil` is dirt (tills, soaks to mud, worms, footprints) and `sky_grass`
+the frost weight, and `sky_tall_grass` is the tall grass with `modelTint: "sky"`. `skystone` drops
+`cobbled_skystone` (see "The sky people's set") and crushes to stone pebbles; `skysoil` is dirt (tills, soaks to mud, worms, footprints) and `sky_grass`
 spreads over it and drops it. They join the tags that list stone and soil: `stone` (the stone-brick and overgrown-stone
 recipes and the `stone_age` quest's break count), `soil` (sapling ground, `TreeGrowthWriter.IsSaplingGround`),
-`charcoal_cover`, `stick_ground`, `scythe_harvest`, the mangrove's ground, and the arcana terrain source. No
-cobbled or building forms. `frost_grass`, `permafrost` and `frost_stone` stay live blocks (Legacy islands and the
+`charcoal_cover`, `stick_ground`, `scythe_harvest`, the mangrove's ground, and the arcana terrain source.
+`frost_grass`, `permafrost` and `frost_stone` stay live blocks (Legacy islands and the
 surface use them); an old Dynamic save's edited chunks keep the old ground, its unedited chunks regenerate with the new,
 so a partly built island can show a seam at an edited chunk's border (`SkyGroundTests`, `SkyGroundContentTests`;
 `visual-examples/sky-look.json` and `sky-look-light.json` film the blend at noon, sunset and night; tiles from
@@ -715,7 +787,7 @@ and `World.TryGrowTree` is the reactive growth path behind them all
 
 **Farming** (`src/Farming/`): a **hoe** (`primitive_hoe`, crafted by hand from flint, branches and vine; one per tool metal, `<metal>_hoe` hafted
 from its `<metal>_hoe_head`: copper, tin, bronze, gold, silver and lead cast 200 ml in a `fired_mold_hoe`, iron, magmasteel
-and vulcanite forged from two of the metal at the anvil, steel forged hot and quenched; the better the metal, the higher
+and vulcanite forged from two of the metal at the anvil, steel from two steel blooms; the better the metal, the higher
 its `durability` and the shorter its `useDelay`) tills `dirt` or `grass` into `farmland` (`tillsTo`, `use.action: "till"`). Farmland is
 a full cube that owns its state byte as its moisture stage (dry 0, wet 1, `Farming/FarmlandMoisture`), set on tilling and on
 every random tick (`randomTick: farmland`, see "Random ticks"); it breaks into dirt and picks as dirt. **Seeds**
@@ -735,8 +807,8 @@ scroll, see "Waystone scrolls" in `player-systems.md`). Tests: `FarmingTests`, `
 **Bread** is what the grain is for, in three steps that use stations the game already has and no new mechanic. The
 quern grinds one `wheat` or one `barley` into one `flour` (`recipes/crush/wheat.json`, `barley.json`; the two grains
 share one flour, dough and bread, so either crop feeds the chain and a field of both is not needed); a right-click on
-water with flour in hand wets one into `dough` (`recipes/quench/flour.json`, the hot steel parts' `QuenchInteraction`,
-with the recipe's own `sfx` so it plops instead of hissing; no bucket is needed and the water stays); a lit campfire bakes
+water with flour in hand wets one into `dough` (`recipes/quench/flour.json`, `QuenchInteraction`, the quern's
+schema plus the `sfx` group it plays; no bucket is needed and the water stays); a lit campfire bakes
 dough into `bread` in 10 s (`recipes/cook/dough.json`) and a kiln's bake chamber in 6 s, eight to a load
 (`recipes/bake/dough.json`). Bread is `heal` food like the cooked meats (28 health in 1.2 s: over twice an apple, level with
 camel and just under venison), and only the last step is eaten. Being crush, quench, cook and bake recipes, the chain runs wherever
@@ -864,7 +936,7 @@ Every tile is a placeholder from `tools/generate-crate-tiles.py` (`USER_TODO.md`
 right-click behavior (`RightClickAction.TryUseSelected` -> `WorldItemUse.DispatchUse`):
 
 ```json
-{ "name": "Bucket", "texture": "assets/textures/items/bucket.png",
+{ "name": "Iron Bucket", "texture": "assets/textures/items/iron_bucket.png",
   "use": { "action": "pickup_fluid", "fluid": "block/water", "result": "item/water_bucket" } }
 ```
 
@@ -917,7 +989,8 @@ right-click behavior (`RightClickAction.TryUseSelected` -> `WorldItemUse.Dispatc
 | `onHit` | optional `{"trigger": "on_hit", "effect": name, "chance"?, "scale"?}`, a gear-passive shape, or an array of them (`OneOrManyConverter`): a landed hit with this blade puts each status effect on the enemy, each rolled on its own (`Item.OnHit`, applied in `MobStrikes.StrikeMob`). Legal only on a `slice` or `sword` item (`ItemLoader.ParseOnHit`); every effect name is checked at load (`ValidateGear`). The cinder sword is `burning`; the brood dagger (the broodmother's fang, `recipes/brood_dagger.json`) puts `venom` and `slowness` on together |
 | `fuel.burnSeconds` | seconds one unit of this item keeps a kiln lit (coal 60; 1..3600). Writing the object is what makes an item kiln fuel — a kiln takes up to its `kiln.fuelCap` units of **one** kind at a time |
 | `crucible.capacityMl` | marks the item a **crucible**: a vessel holding this many milliliters of metal, melted and pending together (100..10000). A crucible stores in the **Tools** pool, one instance at a time, because its contents ride on that instance's `ItemStack` as a `CrucibleComponent`: one `CrucibleMetal(MaterialId, MoltenMl, PendingMl)` per molten material it holds (copper and tin side by side in an alloy kiln, see "The kiln"), the capacity counted over all of them, plus `PendingInputId`, display-only, the last melt input charged in, so the kiln can draw what is waiting to melt; while the vessel stands in a kiln the same struct lives in `KilnState` instead, and taking it out writes it back onto a fresh instance (`CrucibleInventory.Add`). The stack carries no melt timer, so putting a crucible back into a kiln restarts the partial chunk it was melting |
-| `crucible.heatproof`, `crucible.emptyForm`, `liquidForms` | `heatproof` (default true) false keeps a vessel to cold liquids (a molten material with `hot: false`, such as latex): it never takes molten metal and never stands in a kiln. `emptyForm` names the item the vessel turns back into once poured empty, and an empty vessel's `liquidForms` (`{"latex": "item/latex_bucket"}`) the item it turns into when it takes that liquid, so a plain bucket fills partially with latex up to its form's capacity while it still scoops water and lava as before (both buckets take `milk` too, and the wooden one no latex; `VesselLinkResolver`, `LiquidVessels`: `Judge`, `Fill`, `SettleEmpty`, `MayStandAsCrucible`). Liquids never mix in one vessel |
+| `crucible.heatproof`, `crucible.handle`, `crucible.emptyForm`, `liquidForms` | `heatproof` (default true) false keeps a vessel to cold liquids (a molten material with `hot: false`, such as latex): it never takes molten metal and never stands in a kiln. `handle: true` (every bucket) also keeps it out of kilns and crucible hearths whatever it holds, and hot metal in it never burns its carrier (`HotCarry`). `emptyForm` names the item the vessel turns back into once poured empty, and an empty vessel's `liquidForms` (`{"latex": "item/latex_bucket", "hot": "item/molten_bucket"}`, `hot` standing for every hot material not named itself) the item it turns into when it takes that liquid, so an iron bucket fills partially with latex or any molten metal up to its form's capacity while it still scoops water and lava as before (both buckets take `milk` too, and the wooden one no latex; `VesselLinkResolver`, `LiquidVessels`: `Judge`, `Fill`, `SettleEmpty`, `MayStandAsCrucible`). Liquids never mix in one vessel |
+| `fluidLayer` | what a filled bucket shows over its sprite, which is only ever the empty bucket (`iron_bucket.png`, `wooden_bucket.png`): one of `bucket_fluid_1..3.png` (under half full, from half, full; `FluidLayer.LevelOf`). `{}` keeps the drawn water colors; `ramp` (four `[r, g, b]`, darkest first) recolors them step for step; `liquid` names the molten material a vessel by the ml shows where no contents are known, and otherwise the contents pick the height and the material's own `ramp` (`data/molten/*.json`, required). A look is an item frame (`FluidLayer.FrameOf`), composed at load by `FluidLayerSprites`, so icons, hands, drops and the wiki share it; with `emissive` only the liquid glows, and only a hot one. Never recolor the three drawn files. `IronBucketTests`, `visual-examples/buckets.json` |
 | `staff` | marks the item a **spell staff**: `{"slots": n, "tier": t, "tags": [..], "stages": s}`, slots 1..`SpellConfig.StaffMaxSlots`, tier >= 1, non-blank distinct spell part tags, stages 1..`SpellConfig.MaxStages` (default 1: how deep a bound spell may nest payloads, `StaffItem.MaxStages`; the crystal staff holds 3), `"reagents": r` 0..`SpellConfig.MaxReagentSockets` (default 0: reagent sockets per stage, `StaffItem.ReagentSockets`; wooden 1, crystal 3) (`ItemLoader.ParseStaff`, shape only: spell parts load after items). Builds a `StaffItem`, stored in the **Tools** pool one instance at a time, because each slot's bound spell recipe rides that instance's `ItemStack` as a `StaffComponent` (the part keys `<kind>/<name>` per slot plus the selected slot, immutable). `StaffBinding.TryBind` binds a recipe only when MG-2's `SpellRecipe.Compile` finds it valid against the staff's tags (a part passes when any of its tags is allowed), so a tier gates its parts by tag; `Clear`, `Cycle` (wrapping) and `Select` exist; Left Ctrl + wheel cycles the held staff's slot through `HeldStaff` and the server-owned `SelectStaffSlot` inventory action, and the spell table binds and clears a slot (`HeldStaff.TryBind`/`TryClear`, through the server-owned `BindStaffSlot`/`ClearStaffSlot` inventory actions, see "Spell table"). Right-click casts the selected slot (see the **Cast** intent). Saved in `player.json` and carried in the inventory snapshot as `ToolData.Staff` by part key, never id, and re-bound on load against this run's parts (what no longer binds is dropped with a warning). Crafting consumes the least-bound instance first. A Q-dropped instance keeps its components in the drop payload, including spells and crucible metal. May not declare `use` or `crucible`; the tier is shown in the tooltip |
 | `restoresMana` | the share of the mana pool one use restores, in (0, 1]; required with, and only legal with, `use.action: "restore_mana"` (`ItemLoader.ParseRestoresMana`; `RestoreManaItem`, `PlayerMana.TryRestore`; the `mana_draught`) |
 | `heals` | the health one use restores, 1 or more; only legal with `use.action: "heal"`, where leaving it out heals `PlayerConfig.BandageHealAmount` (`ItemLoader.ParseHeals`, `HealItem.Heals`) |
@@ -943,7 +1016,7 @@ pour side is what decides the pairing, so new fluids only need a `place_fluid` i
 A `place_fluid` item pours its fluid and turns into its `result` (the empty bucket), except in creative mode, where it
 stays full (`BucketPlaceItem`, `BucketPourTests`). Spent as a recipe ingredient it leaves that empty bucket too
 (`Item.CraftRemainderId`; `InventoryCrafting` refuses a craft that leaves no room for it; `CraftRemainderTests`), so the
-temporary plastic recipe returns the oil bucket's bucket.
+temporary plastic recipe returns the oil bucket's iron bucket.
 `Item.TargetsFluids` (true on `BucketPickupItem`) makes the selection
 raycast include fluid sources only while a `pickup_fluid` item is held — otherwise water is
 aimed straight through, and mining refuses fluid cells regardless.

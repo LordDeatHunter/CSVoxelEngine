@@ -5,5 +5,6 @@
   // metal; the tint below is what makes copper read as copper.
   "name": "Molten Copper",
   "texture": "lava_still",
-  "color": [235, 130, 60]
+  "color": [235, 130, 60],
+  "ramp": [[142, 52, 20], [204, 92, 36], [238, 140, 62], [255, 194, 120]]
 }

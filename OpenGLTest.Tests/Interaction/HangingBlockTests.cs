@@ -77,12 +77,19 @@ public sealed class HangingBlockTests : IDisposable
                 out _)).Message);
     }
 
-    [Fact]
-    public void AHangingBlockGoesUnderACeilingAndPopsWithIt()
+    /// <summary>The hanging blocks that also stand: the lanterns (a chain or a vine only hangs).</summary>
+    public static TheoryData<string> Lanterns()
+    {
+        TestContent.EnsureLoaded();
+        return new TheoryData<string>(Hanging().Where(t => t.HasItem && t.HangsOrStands).Select(t => t.Name));
+    }
+
+    [Theory]
+    [MemberData(nameof(Lanterns))]
+    public void ALanternHangsUnderACeilingOrStandsOnAFloorAndPopsWithItsSupport(string name)
     {
         _world = new SupportTestWorld();
-        // A lantern-kind block, the hanging blocks that also stand (a chain or a vine only hangs)
-        var lantern = Hanging().First(t => t.HasItem && t.Lantern).Id;
+        var lantern = ContentRegistry.RequireBlock(name).Id;
         var ground = _world.Top;
         var (x, z) = (4, 6);
         _world.Load(x, ground + 3, z);

@@ -15,11 +15,11 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   -530..-570, between patchy ramps); hell from `HellTopY` (-601) down forever in layers (`HellLayers`) 96 blocks tall at the top and 16
   taller each layer down to 192, each a cavern pocket over a 16-block hellrock slab; above the Legacy peak ceiling
   (`ReliefCeilingHeight` 148), the Dynamic terrain ceiling (186) and the drawn cloud layer (160),
-  the solid cloud slab `CloudSlabBottomY..CloudSlabTopY` (198..203); the cloud sea
+  the solid cloud slab `CloudSlabBottomY..CloudSlabTopY` (198..203), which only the great ranges pierce (ceiling 286, see
+  "Trailed ranges" in `biomes.md`); the cloud sea
   (`SkyConfig.SkyCloudSeaHeight`, `SkyCloudSeaThickness`: 290..301); the sky islands
   `SkyIslandBottomY..SkyIslandTopY` (320..1120: the first band to 520, then in a Dynamic world four overlapping
-  storeys up to 1120, see "Sky storeys"), tuned in `SkyIslandConfig`: islands of several shapes that stack over one
-  another, and continents shattered into plates at different heights, rarer the higher up.
+  storeys up to 1120, see "Sky storeys"), tuned in `SkyIslandConfig` and `SkyIslandBodyConfig`: islands of many forms and sizes at every height, and continents shattered into plates at different heights, rarer the higher up.
 - **Getting there**: dig down or build up. The barrier and hell's slabs (`basalt`, `hellrock`) need the
   `iron_pickaxe` (power 3, forged from blooms smelted in the bloomery, see "The bloomery and the anvil"), see "The barrier". The sky has no gate: the
   solid clouds and the cloud sea catch a fall (`softLanding`, and `sink` holds the player half a block deep,
@@ -33,16 +33,15 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   clouds", "Sky islands" (with the cloud sea) and "Sky biomes" (meadow and frost highland, their flora and the
   `sky_oak` and `crystal_tree` through `SkyTrees`) under `WorldGen/Sky/`, where a chunk in the sky takes a
   short path that stamps only the sky. Both realms' trees are `GenerationalCache` sites cleared by
-  `WorldSeed.Apply`. An island's palette is one lookup, `SkyBiomes.PaletteOfColumn` (the stamp and its trees share it): a **lake island** (only on islands of `LakeMinRadius` or more, its basin `LakeShoreShare` 0.72 of the
-  radius) always wears a lush meadow palette whatever the climate (flowers and bushes among the tall grass every
+  `WorldSeed.Apply`. An island's palette is one lookup, `SkyBiomes.PaletteOfColumn` (the stamp and its trees share it): a **lake island** (see "Sky islands") always wears a lush meadow palette whatever the climate (flowers and bushes among the tall grass every
   `LakePlantRate` cells, a tree in nearly every cell), and its tree cells try `LakeRootTries` root points while each misses
-  the land, so the thin rim ring is wooded all round. A **floating orchard** (`SkyOrchards`: `OrchardShare` of the meadow's
-  ordinary dome, mesa and terraced islands of `OrchardMinRadius` or more, salt 0x5E85) wears the orchard palette: the
+  the land, so the shore is wooded all round. A **floating orchard** (`SkyOrchards`: a rolled feature
+  of a Dynamic world's meadow islands, a hashed share of a Legacy world's) wears the orchard palette: the
   `apple_tree` (`trees/apple_tree.json`, the sky oak's wood under plain `apple_tree_leaves` with a scattered minority of
   fruiting `apple_leaves`, red apples set into the leaf tile (its `fruitLeaves`), and `hanging_apple`s hung under those as
   its one-cell "vines"; both fruiting blocks drop the `apple`, a small heal) in nearly
-  every tree cell over a carpet of flowers, round a square irrigation pool `OrchardPoolHalf` wide at the center, its level the
-  center column's top and ringed by a curb raised to it (`SkyIslandShapes.TryGetColumn`). `SkyOrchardTests`;
+  every tree cell over a carpet of flowers, round a square irrigation pool `OrchardPoolHalf` wide on level ground, its level the
+  middle column's top and ringed by a curb raised to it. `SkyOrchardTests`;
   `visual-examples/sky-orchards.json` (`VOXEL_TIME=147`) films an orchard and a lake island.
 - **Look**: "Realm layer fog" (`Effects/Sky/LayerClimate.cs`: red fog and no sky in hell, a deeper blue
   aloft, read by `FrameLighting` with no shader change). Hell is lit by a dim ember glow on every surface
@@ -66,7 +65,7 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   budget; entities take no id. Status effects: 3 of the 8 slots (`burning`, `frostburn`, `spore`). Seed offsets
   162 (barrier ramps), 163 (hell caverns), 164 and 165 (hell biomes and pools), 166 and 167 (cloud patches),
   168 to 171 (sky zones and islands), 172 and 173 (cloud sea), 174 (sky biomes), 175 to 178 (sky landmasses),
-  221 to 223 (landmass plates and island lobes), 179 to 181
+  221 to 223 (landmass plates and Legacy island lobes), 227 to 229 (organic islands), 234 to 237 (Dynamic plate land), 179 to 181
   (cave biomes), 182 (cave shape scale), 183 to 185 (cave ores) and 224 (hell halls); the whole table is in
   `plans/BIOMEGEN.md`.
 - **Visual checks** (each with `VOXEL_TIME=147`): `barrier.json`, `cave-biomes.json`, `cave-mobs.json`, `hell.json`, `hell-flora.json`,
@@ -440,10 +439,10 @@ A **sky citadel** (`WorldGen/Structures/Citadels/`, tuning `WorldFeatureConfig.C
 path) is a ruined keep and one or two towers on neighboring sky islands joined by plank bridges. `SkyCitadels` hashes one
 1,024-block cell (`CitadelCellShift`, salt 0x5E86), rolls `CitadelChance` and a point; the keep (`structures/citadel_keep.json`,
 15 wide, kind `citadel`, stood unturned) takes the biggest usable island (ordinary, not a lake, an orchard, a sky ruin's or a
-waystone's, at least `CitadelMinKeepRadius`) within `CitadelSearchRadius` of the point whose top is level under it
-(`RuinPlacement.TrySkyTop`); a tower (`citadel_tower`, 9 wide, on islands of `CitadelMinTowerRadius` or more) takes each of
+waystone's, at least `CitadelMinKeepRadius`) within `CitadelSearchRadius` of the point with level ground for it
+(`SkyIslandGround.TryFindLevel`); a tower (`citadel_tower`, 9 wide, on islands of `CitadelMinTowerRadius` or more) takes each of
 the nearest usable islands within `CitadelLinkMaxDistance` whose bridge would climb no more than `CitadelMaxSlope` (half a
-row) per column, up to `CitadelMaxTowers`; a site with no tower is refused. A bridge (`CitadelBridge`) runs from the cell
+row) per column and runs through no other island, up to `CitadelMaxTowers`; a site with no tower is refused. A bridge (`CitadelBridge`) runs from the cell
 outside the keep's door on the side facing the tower to the cell outside the tower's door facing back: a three-wide plank
 deck along the longer axis, its height rounded to the half-row grid (a half slab where it stands halfway, so it climbs in
 half steps), head room cleared over it, fence rails on both sides missing `CitadelRailGapShare`. The keep and the tower are
@@ -452,7 +451,8 @@ toward their middles; `citadel_chest`s (the sky ruin chest's skin, `loot/ruin_ci
 and the keep's dais holds the `citadel_vault_chest` (`loot/citadel_vault`): always the **Windwalker's Pendant**, an
 epic-to-legendary accessory (move speed, more mana) found nowhere else. `SkyCitadels.CellAt` is the one cell rule the stamp
 and any point query share (a building's footprint is its own, then the bridges, clipped to the sky's band). Cached per cell;
-seven stand within about 5,000 blocks of spawn, the nearest with its keep at (156, -658); `SkyCitadelTests`, a
+on the default seed 40 stand within about 5,000 blocks of spawn, counting every storey, the nearest in the first band with its keep at
+(264, 402, -2698); `SkyCitadelTests`, a
 `StampGateTests` row; `visual-examples/sky-citadel.json` (`VOXEL_TIME=147`) films the keep, a bridge and the vault.
 
 ### Buried dungeons
@@ -678,7 +678,7 @@ set once (`Chance`; a cell that rolls none costs that one hash), then judges up 
 meadow in the middle and on a ring round it, `CoastClearBlocks` in from the coast, on a natural plate whose base leaves room
 in the band for the hill above and the boss hall below (the ground may move `MaxBaseShift` rows). The order is one way: a
 site reads the landmass's natural columns only (`SkyLandmasses.TryGetNaturalColumn`), and everything else asks the garden.
-Drifting islands and cloud batches keep off through `SkyLandmasses.TryFindPlates`, sky
+Drifting islands keep off through `SkyLandmasses.Crowds`, sky
 ruins and their waystones through `Covers`, and a citadel drops a bridge that would meet one (`Meets`). The
 ordinary sky trees grow on the hill, as a forest, and keep clear of its mouth and bare rock (`TreeChanceAt`). The mouth faces the
 first hashed side whose land the garden is merged with.

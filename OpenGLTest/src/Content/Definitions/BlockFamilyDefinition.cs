@@ -7,16 +7,22 @@ namespace VoxelEngine.Content.Definitions;
 /// JSON shape of <c>assets/data/block_families/&lt;family&gt;.json</c>: one template that makes a set of parts for
 /// every rock in a list, so a new rock is one line (<see cref="Blocks.BlockFamilyExpander"/>). Each made block is
 /// the <see cref="Template"/>'s fields, then its part's, then what it takes from its rock: the display name, the
-/// rock's own tile in the part model's <see cref="Texture"/> variable, the rock's sound, tool and tier, its hardness
-/// times <see cref="HardnessShare"/>, its <c>material</c> and <c>emissive</c>, and what mining the rock drops.
+/// rock's own tile in the part model's <see cref="Textures"/> variables, the rock's sound, tool and tier, its hardness
+/// times <see cref="HardnessShare"/>, its <c>material</c>, <c>emissive</c> and <c>flammable</c>, and what mining the
+/// rock drops, unless the family <see cref="DropsItself"/>. A "rock" is any block the parts are cut from: the cave
+/// formations' stones, or the stone, planks and roof tiles a building set makes slabs and stairs of.
 /// </summary>
 public sealed class BlockFamilyDefinition
 {
     /// <summary>Block fields every part of every rock shares.</summary>
     public JsonObject? Template { get; set; }
 
-    /// <summary>The texture variable of each part model that the rock's own tile fills.</summary>
-    public string? Texture { get; set; }
+    /// <summary>The texture variables of the part models that the rock's own tile fills.</summary>
+    public string[]? Textures { get; set; }
+
+    /// <summary>Whether a mined part drops itself (a slab the player built) instead of what its rock drops. Omitted is
+    /// false.</summary>
+    public bool? DropsItself { get; set; }
 
     /// <summary>A part's hardness as a share of its rock's; omitted is 1.</summary>
     public float? HardnessShare { get; set; }
@@ -44,6 +50,9 @@ public sealed class BlockFamilyDefinition
 
         /// <summary>The words the display names start with; omitted is the rock's own name.</summary>
         public string? Label { get; set; }
+
+        /// <summary>The keys of the parts made for this rock; omitted is all of them.</summary>
+        public string[]? Parts { get; set; }
     }
 
     /// <summary>See <see cref="Embedded"/>.</summary>

@@ -59,6 +59,7 @@ internal sealed class BlockInteractions
         _fluidManager = fluidManager;
         _leafDecay = leafDecay;
         Smeltery = new SmelteryInteractions(world, chunkManager, kilns, casting);
+        Ladle = new MetalLadle(world, kilns);
         Quench = new QuenchInteraction(world, chunkManager);
         Upgrades = new StationUpgradeInteraction(world, chunkManager, WriteCellState,
             (inventory, item, cell) => Give(inventory, item, 1, cell));
@@ -66,9 +67,13 @@ internal sealed class BlockInteractions
         SideConfig = new SideConfigInteraction(world, chunkManager, WriteCellState);
         Arcana = new ArcanaWorksInteraction(world, chunkManager);
         StageWork = new StageWorkInteraction(world, chunkManager, WriteCellState, Give);
+        Bells = new BellInteraction(world, chunkManager, WriteCellState);
         Harvest = new CropHarvest(chunkManager, dropManager, WriteCellState, world.IsClientMode,
             (at, exceptPlayerId) => world.Sounds.PlayAt(SfxLibrary.HarvestGroup, at + new Vector3(0.5f), exceptPlayerId));
     }
+
+    /// <summary>Ringing a bell by hand.</summary>
+    internal BellInteraction Bells { get; }
 
     /// <summary>Picking ripe crops and cotton by hand or with a scythe.</summary>
     internal CropHarvest Harvest { get; }
@@ -93,6 +98,9 @@ internal sealed class BlockInteractions
 
     /// <summary>The smeltery's metal list and faucet clicks.</summary>
     internal SmelteryInteractions Smeltery { get; }
+
+    /// <summary>Filling a held vessel with a furnace's molten metal.</summary>
+    internal MetalLadle Ladle { get; }
 
     internal bool TryCookOrCollect(float maxDistance, PlayerContext player)
     {
@@ -368,6 +376,8 @@ internal sealed class BlockInteractions
         if (!Multiblock.IsMultiblockCell(hitId)) return false;
         if (!TryTrackKilnAt(hx, hy, hz, out var anchor)) return false;
 
+        // A vessel in hand takes the molten metal standing in it, before a crucible is stood in or a bucket heated
+        if (Ladle.TryAtFurnace(anchor, player)) return true;
         var held = inventory.HeldItem;
 
         switch (held)
@@ -434,8 +444,8 @@ internal sealed class BlockInteractions
         }
 
         // A bake input goes into the bake chamber; one that
-        // also burns (coal) only while sneaking, so a plain click still feeds the hearth
-        if (ContentRegistry.BakeRecipeForInput(held.Id) != null && (player.IsSneaking || held.FuelSeconds <= 0f)
+        // also burns (coal) only while sneaking, so a plain click still feeds the hearth. Cold metal goes in to heat
+        if (KilnBakeChamber.RecipeFor(held.Id) != null && (player.IsSneaking || held.FuelSeconds <= 0f)
             && _kilns.TryLoadBake(anchor, held.Id))
         {
             SoundInsert(held, new Vector3(hx, hy, hz), player);
@@ -449,7 +459,7 @@ internal sealed class BlockInteractions
             // Only the player's own screen hears of it: a server replaying the click has no one to tell
             if (player.Camera != null && ContentRegistry.MeltRecipeForInput(inventory.SelectedBlockId) is { } melt
                 && _kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z) is { } kiln)
-                _world.Toast.Show(MeltRefusal.Text(kiln, melt));
+                _world.Toast.Show(MeltRefusal.Text(kiln, melt, held.Id));
             return held is not BlockItem;
         }
         SoundInsert(held, new Vector3(hx, hy, hz), player);
@@ -489,7 +499,7 @@ internal sealed class BlockInteractions
 
     /// <summary>
     /// Right-click on a bloomery: an empty hand collects what a finished run left (blooms, then slag; whatever does
-    /// not fit the inventory drops), the profile's ore and any fuel are loaded one unit at a time, a firestarter is
+    /// not fit the inventory drops), the profile's ore, cold metal to heat and any fuel are loaded one unit at a time, a firestarter is
     /// passed through to its own <see cref="Item.OnUse"/> so it can strike, and a block in hand it does not take falls
     /// through unclaimed (the chain spends it, never placing it against the structure). Any other click on a bloomery
     /// is spent. Returns whether the click belonged
@@ -517,13 +527,13 @@ internal sealed class BlockInteractions
             case null:
             {
                 var output = new List<ushort>();
-                if (!bloomeries.TryCollect(anchor, output)) return true;
+                if (!bloomeries.TryCollect(anchor, output) & !bloomeries.TryCollectHeated(anchor, output)) return true;
                 GiveAll(inventory, output, anchor);
                 return true;
             }
         }
 
-        if (bloomeries.TryAddOre(anchor, held.Id) || (held.FuelSeconds > 0f && bloomeries.TryAddFuel(anchor, held)))
+        if (bloomeries.TryAddOre(anchor, held.Id) || bloomeries.TryAddMetal(anchor, held.Id) || (held.FuelSeconds > 0f && bloomeries.TryAddFuel(anchor, held)))
         {
             SoundInsert(held, new Vector3(hx, hy, hz), player);
             if (!player.IsCreative)
@@ -580,6 +590,12 @@ internal sealed class BlockInteractions
             SoundInsert(held, cell, player);
             if (!player.IsCreative)
                 SpendStationInput(inventory);
+            return true;
+        }
+        // Cold metal is refused with a word, and takes nothing back either
+        if (held != null && ContentRegistry.IsWorkInput(profile.Recipes, HotMetals.HotOf(held.Id)) && HotMetals.CanHeat(held.Id))
+        {
+            if (player.Camera != null) _world.Toast.Show("Too cold to hammer: heat it in a lit kiln, alloy furnace or bloomery");
             return true;
         }
         // An input that does not stack (a full stack, another input) takes nothing back, and on a bare-handed station
@@ -760,7 +776,8 @@ internal sealed class BlockInteractions
             return true;
         }
 
-        if (inventory.HeldItem is not CrucibleItem) return false;
+        // Any vessel pours; which metal of it the mold takes is read from its contents
+        if (!LiquidVessels.HoldsByMl(inventory.HeldItem)) return false;
         var instance = inventory.SelectedToolInstance;
         var stack = instance > 0 ? inventory.GetToolStack(instance) : null;
         // A connected player's pour drains that player's crucible and follows its eye

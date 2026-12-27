@@ -24,7 +24,7 @@ public sealed class LivestockServerTests : IDisposable
 
     public void Dispose() => _server.Dispose();
 
-    private static ushort Bucket => ContentRegistry.RequireItem("bucket").Id;
+    private static ushort Bucket => ContentRegistry.RequireItem("iron_bucket").Id;
 
     private (NetworkClient Client, ServerPlayer Player) Milker(string name)
     {

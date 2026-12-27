@@ -1,0 +1,9 @@
+{
+  // A steel shield, hammered out of 8 steel blooms.
+  "input": "item/steel_bloom",
+  "inputCount": 8,
+  "result": "item/steel_shield",
+  "count": 1,
+  "hits": 9,
+  "byproduct": { "item": "item/slag", "count": 8 }
+}

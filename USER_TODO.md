@@ -17,6 +17,12 @@
   not opacity; `LavaPatchesTests` checks it) and the four melt colors of `LAVA_RAMP`; `lava_still.png` 32x32,
   tiling alone, in display colors. Hand edits are lost on a re-run of the generator: retire it then.
 
+- [ ] **Water wheel** — `models/block/water_wheel.json`, the three-block wheel, written by
+  `tools/generate-water-wheel-model.py` from existing tiles (`mill_beam`, `oak_planks`, `alloy_band`,
+  `bloomery_tuyere`), no new art. A replacement keeps: front facing north, turning about z through [8, 8, 8], every element
+  on the `rotor` part, and nothing further than 24 from the axle or out of 0..16 in z, so a turning paddle stays in the
+  wheel's own cells. Retire the generator then.
+
 ## Items
 
 - [ ] **Arid strata** — `blocks/ochre_clay.png`.
@@ -35,14 +41,14 @@
 - [ ] **Flight models** — `models/item/ember_shard.bbmodel` (a jagged four-sided splinter with one side spike: dark crust over the tail, plates along the middle, a bare hot point; 25 faces) and `models/item/bone.bbmodel` (a waisted shaft with a pair of knobs leaning apart at each end; 64 faces), the shapes the `ember_shard` and `bone` items fly as (`throwModel`); written by `tools/generate-projectile-models.py` (over `tools/lowpoly_kit.py`) with a 64x64 skin embedded at two texels a unit, in the swatches of `items/ember_shard.png` and `items/bone.png`. Reshape and repaint freely; keep each upright (tip +Y), centered on the origin, about 18 units long (16 units are the flying sprite's side), skin embedded, and the ember's crust dark and core bright: its glow is its skin's brightness. Remove or repoint the generator when replacing them.
 - [ ] **Javelin model** — `models/item/javelin.bbmodel` (the first 3D item, built in Blockbench over MCP: nine cubes, a generated 32x32 skin embedded). Reshape the blocky stone head and repaint the skin; keep it upright (tip +Y), centered on the origin, cubes unrotated.
 - [ ] **Leaf fringe tiles** — `blocks/<species>_leaves_fringe_textureless.png` (oak, spruce, baobab, stone pine, mahogany) and `blocks/sky_oak_leaves_fringe.png` are cut from the leaf tiles by `tools/generate-leaf-fringe-textures.py` (the leaf texels kept inside ~26 seeded jagged clumps). Draw real sparse leaf-clump tiles (32x32, seamless, roughly a third covered, the tinted ones gray at a mean near 98), then delete the generator.
+- [ ] **Hanging grass** — `blocks/grass_side_long_textureless.png` (`tools/generate-grass-skirt-texture.py`: the bottom middle tile of your `grass_top_textureless.png` sheet with six more rows of turf and its blades shifted sideways) and `blocks/sky_grass_side_long_textureless.png` (its palette swap, `tools/generate-sky-soil-art.py`). Draw a real one if you like (32x32, gray at a mean near 98, cutout, only the top 18 rows used, seamless sideways), then delete the generator.
 - [ ] **Railway** — `tools/generate-railway-art.py` draws the track piece's skins `textures/railway/track_new.png` and `track_old.png` (iron rails on oak sleepers; rusty rails on gray wood), the minecart's 128x128 skin `textures/railway/minecart.png`, the item sprites `items/rail.png`, `items/minecart.png` and `items/chest_minecart.png`, the tiles `blocks/track_drive_side.png`/`_top.png` and `blocks/buffer_stop_side.png`/`_top.png`, and writes the models `models/railway/track_piece.bbmodel` (one half-block piece: a sleeper and two rail bars, stretched along the curve; group `Piece`) and `models/railway/minecart.bbmodel` (groups `Body`, `Wheels`, `Chest`). Draw real ones (32x32 tiles and sprites in the iron plates' palette, small fixed palettes) and remodel the cart in Blockbench; keep the group names, the piece centered on the origin along +X, then delete the generator.
 - [ ] **Sawdust** — `items/sawdust.png` is a generated placeholder (`tools/generate-sawdust-sprite.py`, four colors);
   delete the script once it is replaced.
 - [ ] **Armor models** — Review the individual wearable models and skeleton outfits in `assets/models/armor/`.
 
-- [ ] **Steel spring** — `items/steel_spring.png` and `hot_steel_spring.png` are generated 32x32 five-color stand-ins
-  (`tools/generate-steel-part-sprites.py`; delete it once they are replaced). Keep the hot one in the glowing ramp the
-  other hot steel parts use.
+- [ ] **Steel spring** — `items/steel_spring.png` is a generated 32x32 five-color stand-in
+  (`tools/generate-steel-part-sprites.py`; delete it once it is replaced).
 - [ ] **Washed ores** — `items/washed_<copper|tin|lead|silver|gold>.png` (the crushed sprite with clean glints) and
   `items/<copper|tin|lead|silver>_flecks.png` (a pinch of grains in the crushed colors) are placeholders from
   `tools/generate-washed-ore-sprites.py`. Delete the script once hand-drawn art replaces them.
@@ -154,9 +160,12 @@ transparency around the shape.
 - [ ] **Dates** — `items/date.png` (three glossy dates on an orange stalk) and `blocks/hanging_dates.png` (a cutout cross
   tile, the cluster hanging from the top edge), 32x32, 7 date browns and 4 stalk oranges, from
   `tools/generate-date-art.py`. Keep the stalk on the tile's top edge, then delete the generator.
-- [ ] **Wooden bucket** — `items/wooden_bucket.png` and `items/wooden_water_bucket.png` (32x32), recolored from your
-  `bucket.png` and `water_bucket.png` (browns of the plank, stave seams, vine hoops and handle) by
-  `tools/generate-wooden-bucket-art.py`. Redraw them, then delete the generator.
+- [ ] **Wooden bucket** — `items/wooden_bucket.png` (32x32), recolored from your `iron_bucket.png` (browns of the plank,
+  stave seams, vine hoops and handle) by `tools/generate-wooden-bucket-art.py`. Redraw it, then delete the generator.
+  Its water is your `bucket_fluid_3.png`, so keep the opening where it is.
+- [ ] **Bucket liquid colors** — your three `bucket_fluid` sprites are recolored at load. The four shades of each liquid are
+  numbers, not art: `ramp` in `data/molten/*.json` (the metals, glass, latex) and in `lava_bucket.json` and
+  `oil_bucket.json`. The metals' are first guesses: tune to taste.
 - [ ] **Magnifying glass** — `items/magnifying_glass.png` (32x32: a copper rim around teal glass on a wooden handle pointing
   down and left), made by `tools/generate-magnifying-glass-art.py`. Redraw, then delete the generator.
 - [ ] **Papyrus and waystone scroll** — `blocks/papyrus_plant.png` and `blocks/papyrus_plant_picked.png` (cutout cross tiles,
@@ -173,7 +182,7 @@ transparency around the shape.
 ### Tools and weapons
 
 - [ ] **Shields** — `wooden_shield.png`, `copper_shield.png`, `bronze_shield.png`, `iron_shield.png`,
-  `steel_shield.png`, `hot_steel_shield.png` (`tools/generate-shield-sprites.py`: a heater shield of vertical planks
+  `steel_shield.png` (`tools/generate-shield-sprites.py`: a heater shield of vertical planks
   with a metal rim and boss, 7 colors each). Keep the face pointing at the viewer (the held display shows it head-on
   while guarding), then delete the generator.
 - [ ] **Saddle icon** — `items/saddle.png` (32x32, a side view on a red-brown cloth with a bronze buckle and stirrup, in the
@@ -188,7 +197,7 @@ transparency around the shape.
   updates those two texels to its own limb tips.
 
 - [ ] **Metal hoes** — `items/<metal>_hoe.png` and `items/<metal>_hoe_head.png` for copper, tin, bronze, gold, silver,
-  lead, steel, magmasteel and vulcanite, and the glowing `items/hot_steel_hoe_head.png`: the hand-drawn `iron_hoe.png`
+  lead, steel, magmasteel and vulcanite: the hand-drawn `iron_hoe.png`
   and `iron_hoe_head.png` with the six iron shades swapped for the metal's own ramp (the haft kept), by a one-off script
   that is not in the repo. Redraw them per metal, or recolor again after changing the iron hoe; keep them 32x32.
 
@@ -197,7 +206,8 @@ transparency around the shape.
 
 ### Drops
 
-- [ ] **Bloom** — `bloom.png`. The bloomery output.
+- [ ] **Blooms** — `items/bloom.png` and `steel_bloom.png`, drawn by hand pixel by pixel: a slag-pitted lump of raw iron with
+  hammered faces, and the denser, bluer steel one. Two runner-up designs each are in `OpenGLTest/visual/hot-metal/blooms.png`.
 
 - [ ] **Spider silk and scorpion stinger** — `spider_silk.png`, `scorpion_stinger.png`.
 - [ ] **Wildlife drops** — `raw_boar_meat.png`, `cooked_boar_meat.png`, `hide.png`, `feather.png`, `boar_tusk.png`, `dire_tusk.png`.
@@ -244,9 +254,13 @@ the swords 42x42 (their own canvas), the daggers 32x32. Re-running overwrites th
 replacement.
 
 - [ ] **Swords and blades** — `<metal>_sword.png` and `<metal>_sword_head.png` for iron, steel, tin, lead, silver, gold,
-  bronze and magmasteel, and `hot_steel_sword_head.png`. Keep the blade alone the same blade as the sword's.
-- [ ] **Metal daggers** — `<metal>_dagger.png` for copper, tin, lead, bronze, silver, gold, iron, steel, vulcanite and
-  magmasteel, and `hot_steel_dagger.png` (glowing to the end of its grip). One shape, so they read as one family.
+  bronze and magmasteel. Keep the blade alone the same blade as the sword's.
+- [ ] **Metal daggers** — `<metal>_dagger.png` for copper, tin, lead, bronze, silver, gold, iron, steel and
+  magmasteel. One shape, so they read as one family.
+- [ ] **Dagger heads** — `<metal>_dagger_head.png` for the same metals but iron: your
+  `iron_dagger_head.png` (final art, not a placeholder) recolored shade for shade. Keep each the same blade as its dagger's.
+- [ ] **Vulcanite dagger head** — `vulcanite_dagger_head.png` (32x32), placed by hand, no script: the blade of your
+  `vulcanite_dagger.png` with a short tang, in that sprite's own colors. Keep it the karambit's blade.
 
 ### Vulcanite (the heads and the sword)
 
@@ -263,8 +277,6 @@ committed art and not listed. The Bleeding Edge head (`bleeding_edge_head.png`) 
 Made by `tools/generate-gear-recipes-sprites.py` as palette swaps (re-running puts them back, so remove or repoint that
 generator with the replacement). All 32x32.
 
-- [ ] **Hot steel chain** — `hot_steel_chain.png`: `steel_chain.png` repainted on the hot-steel glow ramp. Keep it
-  reading as the same coil, glowing.
 - [ ] **Copper hammer** — `copper_hammer.png` and `copper_hammer_head.png`: the bronze hammer and head with the metal
   repainted in the copper ingot's shades. Keep them distinct from bronze at a glance.
 
@@ -296,13 +308,12 @@ replaced entry from its `SPRITES` list with the replacement.
   for lead, silver and gold (tin's, the metal recolored, the haft kept).
 - [ ] **Ingot and ring icons** — `items/<metal>_ingot.png` and `items/<metal>_ring.png` for lead, silver, gold, pewter, sterling and electrum (tin’s, recolored). The decorative gold block still uses the placeholder gold tile.
 - [ ] **Lead and silver armor** — `items/<metal>_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png`.
-- [ ] **Steel armor** — Review the finished and hot steel cap, tunic, pants, boots and gloves.
+- [ ] **Steel armor** — Review the steel cap, tunic, pants, boots and gloves.
 
-- [ ] **Steel** — `items/steel_bloom.png`, the finished parts `items/steel_pickaxe_head.png`, `_axe_head`,
-  the tools `steel_pickaxe.png`, `_axe`, and the glowing hot
-  parts `items/hot_steel_<part>.png` (iron's, recolored blue-gray and ember-red).
-- [ ] **Hammers above bronze** — `items/{iron,steel,vulcanite,magmasteel}_hammer.png`, their `_hammer_head.png` and
-  `items/hot_steel_hammer_head.png`, made by `tools/generate-hammer-sprites.py` (the bronze hammer's seven head shades
+- [ ] **Steel** — the finished parts `items/steel_pickaxe_head.png`, `_axe_head`,
+  and the tools `steel_pickaxe.png`, `_axe` (iron's, recolored blue-gray).
+- [ ] **Hammers above bronze** — `items/{iron,steel,magmasteel}_hammer.png`, their and vulcanite's `_hammer_head.png`,
+  made by `tools/generate-hammer-sprites.py` (the bronze hammer's seven head shades
   swapped for each metal's ramp, the haft kept; re-running puts the placeholders back, `--check` compares).
 - [ ] **Sandworm uniques** — `items/wormscale_tunic.png`.
 - [ ] **Volcano map** — `items/volcano_map.png` from `tools/generate-volcano-map-art.py`: the tower map's parchment
@@ -349,12 +360,6 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
 - [ ] **Metal chains** — `items/lead_chain.png`, `bronze_chain.png`, `silver_chain.png`, `iron_chain.png`,
   `steel_chain.png`, `rimesteel_chain.png`, `magmasteel_chain.png` (`tools/generate-metal-chain-sprites.py`: one shape,
   five shades from each metal's ingot, steel's and rimesteel's from their armor).
-- [ ] **Metal plate colors** — `items/<metal>_plate.png` for copper, tin, lead, silver, gold, bronze, pewter, electrum,
-  sterling, iron, steel, rimesteel, magmasteel and vulcanite, and `hot_steel_plate.png`
-  (`tools/generate-metal-plate-sprites.py`). The shape and shading are your hand-drawn plate, texel for texel; only the
-  seven swatches a metal are picked here (from its ingot, ring, chain or armor, with two steps set between the five of
-  lead, silver, gold, pewter, electrum, sterling, hot steel and magmasteel). Review the ramps, mainly the pale metals
-  side by side (tin, silver, sterling, pewter, rimesteel); change one by editing its line in the script's `METALS`.
 - [ ] **Master's tuyere** — `items/masters_tuyere.png` (`tools/generate-progression-loot-sprites.py`): aged bronze,
   verdigris in the low places and a maker's mark (a spoked wheel). The sealed retort beside it is chosen and final
   (`items/sealed_retort.png`, no generator writes it).
@@ -428,6 +433,10 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
 - [ ] **Lost Garden waterfall** — `blocks/restoring_water.png` (tiles in every direction; the shader adds the milk and the
   moving light), `garden_wet_rock.png`, `garden_pool_bed.png` (glowing pebbles, with a glow mask) and `petrified_key.png` (the
   key's stone skin on `models/block/garden_petrified_key.json`), all from `tools/generate-garden-falls-art.py`.
+- [ ] **Turf edges** — the outer eight tiles of the 96x96 sheets `blocks/{garden_turf,petrified_turf,frost_grass}_top.png`
+  (what the turf lays on the blocks beside it) and the hanging blades `blocks/{garden_turf,petrified_turf,frost_grass}_side_long.png`
+  (32x32, cutout, only the top 18 rows), your grass sheet's shapes in each turf's own colors
+  (`tools/generate-turf-sheets.py`). The middle tiles are the old tops, unchanged.
 - [ ] **Petrified garden blocks** — `blocks/petrified_{turf_top,turf_side,earth,stony_earth,loose_earth,cobble,leaves,leaves_fringe,root_side,root_end,vine,grass,fern,bush,bush_spray,flower,mushroom}.png`
   (32x32, `tools/generate-garden-falls-art.py`): the garden's own tiles in a cold slate ramp, cracked; the waterfall room beyond
   the water's reach.
@@ -506,19 +515,17 @@ it when the last of them is hand-drawn, and never run it over a hand-edited file
 
 ### Rubber
 
-- [ ] **Latex bucket, rubber bar, rubber tree seed** - `items/latex_bucket.png` (your water bucket with
-  its water recolored to milky latex), `items/rubber_bar.png` (a cool charcoal, matte bar in the ingots' loaf
+- [ ] **Rubber bar, rubber tree seed** - `items/rubber_bar.png` (a cool charcoal, matte bar in the ingots' loaf
   shape and view, soft sheen instead of a metal ridge) and `items/rubber_tree_seed.png` (a glossy marbled seed about
-  as large as the acorn's body), all 32x32. The last two are hand-placed pixel maps, not
+  as large as the acorn's body), both 32x32. They are hand-placed pixel maps, not
   yours and with no generator behind them: redraw or keep. Keep the 32x32 canvas, a one-texel outline.
   The sap extractor (`items/sap_extractor.png`) is chosen and final.
 
 ### Oil and plastic
 
-- [ ] **Oil, tar sand, oil bucket, plastic bar** - `blocks/oil_still.png` (the oil fluid's tile: close near-black
-  swirl shades with a brown step and a muted violet sheen crest; the shader adds the edge, sheen and film),
-  and `items/oil_bucket.png` (your water bucket with its water recolored to oil), both 32x32 from
-  `tools/generate-oil-art.py`. Redraw, then stop re-running the script for the ones you drew. `blocks/tar_sand.png`
+- [ ] **Oil, tar sand, plastic bar** - `blocks/oil_still.png` (the oil fluid's tile: close near-black
+  swirl shades with a brown step and a muted violet sheen crest; the shader adds the edge, sheen and film), 32x32 from
+  `tools/generate-oil-art.py`. Redraw, then delete the script. `blocks/tar_sand.png`
   (your `sand.png` grain on a darker soaked ramp, under tar stains of mixed sizes that run over the tile's borders:
   a brown edge, a dark body, a near-black core; opaque, tiling on both axes, midway between the sand and the oil)
   and `items/plastic_bar.png` (a molded slab in your box ingots' view and light, in seven milky seafoam shades with
@@ -566,7 +573,18 @@ fully opaque and tileable on both axes.
 
 ### Sky ground
 
-- [ ] **Skysoil, skystone, sky grass** — `blocks/skysoil.png`, `blocks/skystone.png`, `blocks/sky_grass_top.png`, `blocks/sky_grass_side.png` (colored icons) and the gray tint tiles `blocks/sky_grass_top_textureless.png`, `blocks/sky_grass_side_textureless.png` (`tools/generate-sky-soil-art.py`: dirt, stone and grass recolored onto grayish teal ramps). Replace with hand-drawn art; keep them 32x32, the textureless tiles gray around sRGB 98 (the tint gain's gray, `BiomeTintTextureTests`), the side overlay a cutout fringe, then delete the generator.
+- [ ] **Skysoil, skystone, sky grass** — `blocks/skysoil.png`, `blocks/skystone.png`, `blocks/sky_grass_top.png`, `blocks/sky_grass_side.png` (colored icons) and the gray tint sheet `blocks/sky_grass_top_textureless.png` (3x3 tiles, your grass sheet's palette swap) (`tools/generate-sky-soil-art.py`: dirt, stone and grass recolored onto grayish teal ramps). Replace with hand-drawn art; keep them 32x32 (the sheet 96x96, a cutout around its middle tile), the textureless one gray around sRGB 98 (the tint gain's gray, `BiomeTintTextureTests`), then delete the generator.
+
+### Sky people's building blocks
+
+Generated by `tools/generate-sky-stone-tiles.py`, `generate-windcedar-art.py` and `generate-sky-home-art.py` over the ramps in
+`tools/sky_building_kit.py`. Replace with hand-drawn 32x32 art, then delete the generator that made it.
+
+- [ ] **Stone** — `blocks/cobbled_skystone.png`, `skystone_bricks.png`, `carved_skystone.png`, `skystone_tiles.png`.
+- [ ] **Windcedar** — `blocks/windcedar_log_side.png`, `_log_top`, `_leaves`, `_leaves_fringe`, `_planks`, `_beam_side`, `_beam_end`, `_door_bottom`, `_door_top`, `_ladder`, `carved_windcedar.png`, `hollow_windcedar_log_inner.png` (the split log's face) and `items/windcedar_cone.png`.
+- [ ] **Roof and walls** — `blocks/slate_roof_tiles.png`, `slate_roof_eave.png`, `white_plaster.png`, `framed_plaster.png` and its `_diagonal`, `_diagonal_back`, `_crossed`, `_post` (keep the shared rim, or neighbors stop joining), `items/raw_roof_tile.png`, `items/roof_tile.png`.
+- [ ] **Fittings** — `blocks/paper_screen.png`, `paper_lantern.png` (with its glow in `blocks_emissive/`), `straw_mat.png`, `bronze_bell.png`, `bronze_bell_top.png`, `bronze_bell_inside.png`.
+- [ ] **Bell sound** — `bronze_bell_1..2` in `assets/sfx/`, from `tools/sfx-patches/`. Judged by spectra and a classifier only, never listened to.
 
 ### Sea floor sediment
 
@@ -759,8 +777,7 @@ leaves); how strongly each glows is the block's `emissive` JSON.
 - [ ] **Burning lantern glass** — `lantern_burning.png`. Its tile, `blocks/lantern_burning.png`, is a copy of `lantern.png` so
   only a lantern with fuel in it glows: repaint both together.
 - [ ] **Item masks** — under `OpenGLTest/assets/textures/items_emissive/`, laid out like the sprite:
-  `ember_heart.png`, `ember_shard.png`, `ember_charm.png`, `fire_charm.png` (the flames, not the gold),
-  `lava_bucket.png` (the staffs' masks are generated with their icons, see "Staffs").
+  `ember_heart.png`, `ember_shard.png`, `ember_charm.png`, `fire_charm.png` (the flames, not the gold) (the staffs' masks are generated with their icons, see "Staffs").
 - [ ] **Magma Elemental foot** — `foot_1..3` (three tiers of melt under the skirt, widest at the lava) and `waist_core` in
   `magma_elemental.bbmodel`, with their sides in the skin's lower right corner (from x 48, y 190) and in the emissive mask,
   cut from the skirt's own plates by `tools/build-magma-elemental-foot.py` (re-runnable; it clears and repaints that corner).
@@ -848,7 +865,7 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   Keep the bone names the clips key, the clip names (the buffalo's `gore` with its `impact` event), the body sizes in
   `WildlifeConfig.CowTuning`/`BuffaloTuning` and the udder where the entity files' `milk.udder` says. Their voices
   (`cow_*`, `buffalo_*`, `milk_squirt_*`) are synthesized from `tools/sfx-patches/`.
-- [ ] **Dairy and beef** — item icons (32x32) `cheese.png`, `milk_bucket.png`, `wooden_milk_bucket.png`, `raw_beef.png`,
+- [ ] **Dairy and beef** — item icons (32x32) `cheese.png`, `raw_beef.png`,
   `cooked_beef.png`, `raw_buffalo_meat.png`, `cooked_buffalo_meat.png`, and the block tiles `fresh_cheese`, `aging_cheese`,
   `cheese_rind` (each with a `_side`), `cheese_cut` and `milk_still` (32x32), from `tools/generate-livestock-item-sprites.py`.
   The cheese models (`models/block/cheese*.json`) crop the side tiles to their lower 7 of 16 units.

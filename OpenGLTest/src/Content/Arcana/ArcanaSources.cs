@@ -17,7 +17,7 @@ public static class ArcanaSources
     public static ArcanaSourceTable Table { get; private set; } = ArcanaSourceTable.Empty;
 
     /// <inheritdoc cref="ArcanaSourceTable.For"/>
-    public static IReadOnlyList<AspectAmount> For(ushort id) => Table.For(id);
+    public static IReadOnlyList<AspectAmount> For(ushort id) => Table.For(HotMetals.ColdOf(id));
 
     /// <inheritdoc cref="ArcanaSourceTable.ForMob"/>
     public static IReadOnlyList<AspectAmount> ForMob(string entity) => Table.ForMob(entity);

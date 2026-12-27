@@ -177,6 +177,58 @@ internal static class ModelBakeSteps
     }
 
     /// <summary>
+    /// Resolves each block's <c>skirt</c> tile (<see cref="BlockType.SkirtTile"/>). Its slice joins
+    /// <see cref="BlockType.FringeLayers"/>: run it after <see cref="ResolveFringes"/>.
+    /// </summary>
+    internal static void ResolveSkirts()
+    {
+        foreach (var (id, definition) in ContentRegistry.BlockDefinitions)
+        {
+            if (definition.Skirt is not { } tile) continue;
+            var type = BlockType.ById[id]!;
+
+            try
+            {
+                type.SkirtTile = TextureAtlas.TileOf(tile);
+            }
+            catch (KeyNotFoundException e)
+            {
+                throw new InvalidOperationException(
+                    $"Block '{type.Name}' skirt names texture '{tile}', which is not an atlas tile.", e);
+            }
+
+            type.HasSkirt = true;
+            BlockType.FringeLayers[type.SkirtTile] = true;
+        }
+    }
+
+    /// <summary>
+    /// Resolves the tiles each block with an <c>edgeSheet</c> spreads (<see cref="BlockType.SpreadTiles"/>) and its rank.
+    /// </summary>
+    internal static void ResolveSpreads()
+    {
+        var spreadLayers = new bool[TextureAtlas.TileNames.Count];
+        foreach (var (id, definition) in ContentRegistry.BlockDefinitions)
+        {
+            var type = BlockType.ById[id]!;
+            if ((definition.EdgeSheet != null) != (definition.SpreadRank is > 0))
+                throw new InvalidOperationException($"Block '{type.Name}' needs both an edgeSheet and a spreadRank above 0, or neither.");
+            if (definition.EdgeSheet is not { } sheet) continue;
+
+            type.SpreadRank = definition.SpreadRank!.Value;
+            type.SpreadTiles = new ushort[9];
+            for (var dx = -1; dx <= 1; dx++)
+            for (var dz = -1; dz <= 1; dz++)
+            {
+                var tile = TextureAtlas.TileOf(EdgeSheets.TileToward(sheet, dx, dz));
+                type.SpreadTiles[BlockType.SpreadIndex(dx, dz)] = tile;
+                spreadLayers[tile] |= dx != 0 || dz != 0;
+            }
+        }
+        BlockType.SpreadLayers = spreadLayers;
+    }
+
+    /// <summary>
     /// Resolves what grows out of each block's open faces (<see cref="BlockType.Cluster"/>): its <c>crystals</c> or its
     /// <c>rocks</c> tile. Both mesh paths emit the cluster beside a plain cube face into the opaque pool, so the block must
     /// bake greedy and be opaque. Needs the greedy flag settled by the bake loop.
