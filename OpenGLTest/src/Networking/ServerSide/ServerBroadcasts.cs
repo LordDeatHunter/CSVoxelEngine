@@ -449,11 +449,14 @@ internal sealed class ServerBroadcasts
 
         _cellResolved.Clear();
         var chunks = _state.World.GetChunkManager();
+        var crumbles = _state.World.Crumbles;
         foreach (var (cell, value) in _cellCoalesce)
             _cellResolved.Add(new NetCellChange(cell.X, cell.Y, cell.Z, value.Id,
                 WireCellState.Resolve(cell.X, cell.Y, cell.Z, value.Id, value.State),
-                chunks.IsPlacedSiteLocked(value.Id, cell.X, cell.Y, cell.Z)));
+                chunks.IsPlacedSiteLocked(value.Id, cell.X, cell.Y, cell.Z), crumbles.TakeBroken(cell.X, cell.Y, cell.Z)));
         _cellCoalesce.Clear();
+        // Nothing left to send: a cell still noted was never written
+        if (_cellJournal.IsEmpty) crumbles.ForgetBroken();
 
         foreach (var client in _state.Clients.Values)
             SendCellChanges(client);

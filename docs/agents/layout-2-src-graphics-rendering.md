@@ -618,7 +618,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   bloomery's throat when its heat jumps (BlastSparks); run by AmbientEffects
       BlockDebris.cs           # one chunk of mining debris: a small cube textured as the block it broke off from
       BlockDebrisSystem.cs     # owns the live mining debris: small textured cubes chipped off
-                               #   on every mining hit plus a bigger burst when the block breaks
+                               #   on every mining hit, plus a bigger burst when leaves or a plant break
       BubbleParticle.cs        # one underwater billboard of a BubbleProfile (exhaled bubble, vent bubble, mote): rises or sinks, wobbles, pops at the surface
       BubbleProfile.cs         # the look and motion of one bubble family: Exhale, Vent, Mote
       BubbleParticleRenderer.cs # draws every live BubbleParticle as a camera-facing billboard in one dynamic draw
@@ -638,6 +638,19 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         YetiShockRing.cs       # GL-free: the frost ring that runs out from a yeti's slam, the look of its impact
       BubbleParticleSystem.cs  # live underwater billboards: the exhale at the player's mouth, swim-stroke bursts, and what UnderwaterAmbience adds
       UnderwaterAmbience.cs    # marine snow around a submerged eye (by open water) and bubble streams off hashed sea-floor vents
+      Crumble/                 # a broken block falling apart in chunky pieces with real physics
+        BlockCrumbles.cs       # World component: every break and blast reported here, launched, or noted for the wire on a server
+        BlockCutter.cs         # GL-free: cuts drawn geometry into uneven box pieces, clipping its faces and closing the cuts
+        BlockPieces.cs         # GL-free: which geometry a breaking cell is cut from, and what sheds chips instead
+        CrumbleBurst.cs        # one break's live pieces and the geometry they draw from
+        CrumblePiece.cs        # one piece: its box, its life and its shrinking away
+        CrumblePool.cs         # every live burst, under one cap
+        CutPiece.cs            # a piece as cut: its box and its run of indices
+        PieceBody.cs           # opaque, an open glass shard or a tinted lump of ice
+        PieceFace.cs           # GL-free: a drawn quad or triangle, its side and plane, and its texture laid on a cut
+        PieceSolids.cs         # GL-free: the solid boxes a block's shape is, if it is any
+        RigidBox.cs            # GL-free: a tumbling box: impulses, friction, rest
+        SolidBox.cs            # the terrain's solid boxes round a piece and which of their sides are open
       DebrisLook.cs            # what a BlockDebris chip looks like, i.e. which cached cube BlockCubeCache draws it with
       FireParticle.cs          # one fire particle: an ember, a smoke puff, a steam puff or an air jump cloud puff, or a pickup glint (tinted, delayed, dot -> plus -> hollow plus), or a heal aura's rising plus or its glow
       FloorConqueredEffects.cs # World component: the clear jingle and the shockwave shells pulsing out of a conquered battle-tower floor
@@ -1017,6 +1030,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ChestPasses.cs         # the chest draws: the shared chest model's base and lid for every chest cell
                                #   (Chunk.ChestCells), posed by ChestLids, one texture per chest.skin, gold or dimmed under a
                                #   magnifying glass; the entity and near-shadow passes
+        CrumblePasses.cs       # the pieces of broken blocks: one upload per break, one draw per piece, glass and ice blended last
         MobPasses.cs           # the mob draws (RenderMobs, DrawMirrorMobs): slimes, goblins, every rigged kind and the
                                #   sandworm gathered into an EntityInstanceBatch, one instanced draw per part mesh;
                                #   the slime mesh and skin, one RigMeshes per clip-animated kind, SlimeTransform,

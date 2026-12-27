@@ -863,9 +863,16 @@ anybody else. `GardenGateServerTests`, `GardenNetCodecTests`, `SceneNetCodecTest
 
 **Blocks players placed in a locked site (version 202).** A site's lock does not hold what a player placed
 (`ChunkManager.IsUnbreakableAt`), so a client has to know which site-locked blocks those are: every `NetCellChange` ends
-with that (a bool, `ChunkManager.IsPlacedSiteLocked`) and a streamed chunk lists them. `ClientMirror.ApplyNetworkBlockChanges`
+with that (bit 0 of its marks byte, `ChunkManager.IsPlacedSiteLocked`) and a streamed chunk lists them. `ClientMirror.ApplyNetworkBlockChanges`
 and `ChunkManager.ApplyStreamedChunk` keep them in the client's own `PlayerPlacedIndex`. Other player-placed cells are not
 sent. `PlacedSiteBlockServerTests`, `ChunkNetworkCaptureTests`.
+
+**Blocks that were broken (version 232).** Bit 1 of a `NetCellChange`'s marks (`Broken`) says the block that stood there was
+broken, by a player or a blast, rather than eaten by a fire, a fluid or the world. The server's `BlockCrumbles` shows nothing and only notes the
+cells; `ServerBroadcasts.DrainCellJournal` takes the notes as it resolves the journal. Before writing a batch, `ClientMirror`
+has `BlockCrumbles.ShowBroken` break those blocks from the geometry they still have, away from the nearest player in reach, or as a blast when there
+are many. A cell the client broke itself is already clear and shows nothing twice. `NetCellChangeCodecTests`, `BlockCrumblesTests`,
+`GameServerTests.ABreakReachesEveryClientMarkedAsOneAndAPlainEditDoesNot`.
 
 **The battle tower's last scene (version 200).** Each tower in `StationState` carries the clock of its end (a float in
 `TowerSceneConfig.ClockStepSeconds` steps, negative for none), so a client that joins in the middle shows the beam, the dissolving
@@ -1169,7 +1176,7 @@ damages no mob itself (`BlockEditor.RemoveBlock`, `BlockPlacer.PlaceAgainstFace`
 `ThrowAction.UpdateThrown` are guarded by `_clientMode`):
 the server's broadcasts carry every consequence, its mobs' health arrives in `EntityList`, mined
 loot arrives as drops it picks up into the player's server inventory, and a throw flies locally
-only as a cosmetic copy. The purely cosmetic leaf particles and mining debris, the player model,
+only as a cosmetic copy. The purely cosmetic leaf particles, mining debris and crumbling pieces, the player model,
 the station mirrors' quern animation and fire particles, a mirrored pour's fill and cooling (`CastingManager.AnimateMirrors`:
 station snapshots come at the entity cadence, 10 Hz, so a pour runs on at `PourMlPerSecond` for at most
 `MirrorLeadSeconds` past the last one and rises smoothly; the slow processes, smelting and cooking, move a fraction of

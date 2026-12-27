@@ -7,7 +7,7 @@ namespace VoxelEngine.Tests.Networking;
 
 /// <summary>
 /// The cell-change codec the server writes every BlockChanges and BlockCorrection cell through and the client reads
-/// them back with: the highest id and state and the placed mark come back exactly and leave the frame aligned for what follows, and a
+/// them back with: the highest id and state and either mark, alone or both, come back exactly and leave the frame aligned for what follows, and a
 /// change cut short is a short frame, never a guessed cell.
 /// </summary>
 public sealed class NetCellChangeCodecTests
@@ -21,11 +21,13 @@ public sealed class NetCellChangeCodecTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void ACellChangeRoundTripsTheHighestIdAndState(bool placed)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void ACellChangeRoundTripsTheHighestIdAndState(bool placed, bool broken)
     {
-        var change = new NetCellChange(int.MaxValue, -1_000_000, int.MinValue, ushort.MaxValue, byte.MaxValue, placed);
+        var change = new NetCellChange(int.MaxValue, -1_000_000, int.MinValue, ushort.MaxValue, byte.MaxValue, placed, broken);
         using var reader = new PacketReader(Frame(change));
         Assert.Equal(NetMessage.BlockChanges, reader.Message);
 

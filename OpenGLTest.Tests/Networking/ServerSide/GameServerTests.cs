@@ -2336,6 +2336,30 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ABreakReachesEveryClientMarkedAsOneAndAPlainEditDoesNot()
+    {
+        using var miner = Connect("Miner");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(miner.Server!.Value.Spawn);
+        SetCell(arena.Front, Dirt);
+        Tick(0.1);
+        var key = ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z);
+
+        Assert.True(AwaitResult(miner, SendWorld(miner, WorldIntent.BreakStart(arena.Eye, arena.AimAtFront, arena.Front))));
+        for (var waited = 0.0; waited < BareHandSeconds(Dirt) + 0.05; waited += 0.25)
+            Tick(0.25);
+        Assert.True(AwaitResult(miner, SendWorld(miner, WorldIntent.BreakComplete(arena.Eye, arena.AimAtFront, arena.Front))));
+
+        var inbox = InboxOf(watcher);
+        bool Seen() => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == key && c.Id == BlockType.Air);
+        var sw = Stopwatch.StartNew();
+        while (!Seen() && sw.Elapsed.TotalSeconds < 15) Tick(1.0 / 30);
+        // The cell was set and dug on one journal: only its going is a break
+        Assert.All(inbox.Broadcast.Where(c => (c.X, c.Y, c.Z) == key), c => Assert.Equal(c.Id == BlockType.Air, c.Broken));
+        Assert.True(Seen());
+    }
+
+    [Fact]
     public void ABronzeAxeDigsSandAtTheBareHandsPaceAndAnEarlierBreakIsRefused()
     {
         using var client = Connect("Digger");

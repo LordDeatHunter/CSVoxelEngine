@@ -384,6 +384,9 @@ public class RenderManager : IDisposable
     /// Draw* cores.</summary>
     internal ObjectPasses Objects { get; }
 
+    /// <summary>The pieces of the blocks that just broke; owns their uploaded geometry.</summary>
+    internal CrumblePasses Crumble { get; private set; }
+
     /// <summary>The player draws: the local body, the held item and the remote players; owns
     /// the player rig, its palette texture and its part meshes.</summary>
     internal PlayerPasses Players { get; private set; }
@@ -734,6 +737,7 @@ public class RenderManager : IDisposable
         Statues = new StatuePasses(gl, this);
         EntOaks = new EntOakPasses(gl, this);
         Doors = new DoorPasses(gl, this);
+        Crumble = new CrumblePasses(gl, this);
         Bells = new BellPasses(gl, this);
         Garden = new GardenPass(gl, this);
         Channels = new ChannelPass(gl, this);
@@ -1386,6 +1390,7 @@ public class RenderManager : IDisposable
         blockCubes.Dispose();
         itemMeshes.Dispose();
         Stations.Dispose();
+        Crumble.Dispose();
         Players.Dispose();
         Chests.Dispose();
         Rails.Dispose();

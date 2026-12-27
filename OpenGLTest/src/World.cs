@@ -39,6 +39,7 @@ using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Particles;
 using VoxelEngine.Particles.Collapse;
+using VoxelEngine.Particles.Crumble;
 using VoxelEngine.Particles.Footprints;
 using VoxelEngine.Particles.Garden;
 using VoxelEngine.Particles.Sandworms;
@@ -234,6 +235,9 @@ public class World
     /// <summary>A defeated tower's collapse show: rubble chips, thrown blocks and the rumble (never built on a headless
     /// server).</summary>
     internal TowerCollapseEffects? CollapseEffects { get; }
+
+    /// <summary>The blocks falling apart as they break.</summary>
+    internal BlockCrumbles Crumbles { get; }
 
     /// <summary>The show of a garden statue breaking (never built on a headless server).</summary>
     internal StatueCrumbleEffects? StatueCrumbles { get; }
@@ -813,6 +817,8 @@ public class World
             if (!serverMode)
                 WormEffects = new SandwormEffects(this, _debris, _chunkManager, Ambient.Heave);
             _dropManager.InstanceLoot = (id, cell) => Lanterns.DropRemoved(id, cell, _dropManager);
+            Crumbles = new BlockCrumbles(_chunkManager, _debris, () => Camera.Position, serverMode);
+            _tntManager.Crumbles = Crumbles;
             Edits = new BlockEditor(this, _chunkManager, _debris, _dropManager, _campfires, _querns, _kilns, _casting,
                 _fluidManager, _leafDecay, _leaves, _falling, _toppling, clientMode, serverMode);
             if (!clientMode)
@@ -1688,6 +1694,7 @@ public class World
         FrameProfiler.Begin(ProfileSection.Entities);
         _leaves.Update((float)deltaTime, Camera.RenderEye, _chunkManager, windTime: LightingTime);
         _debris.Update((float)deltaTime, _chunkManager);
+        Crumbles.Update((float)deltaTime);
         _querns.Animate((float)deltaTime);
         // A mirrored pour fills on between station snapshots
         _casting.AnimateMirrors((float)deltaTime);
@@ -1891,6 +1898,7 @@ public class World
         }
         _leaves.Update((float)deltaTime, Camera.RenderEye, _chunkManager, windTime: LightingTime);
         _debris.Update((float)deltaTime, _chunkManager);
+        Crumbles.Update((float)deltaTime);
         _campfires.Update((float)deltaTime, _chunkManager, _dropManager);
         Power.Update((float)deltaTime, _chunkManager, authoritative: true);
         MachineStructureSweep.Update((float)deltaTime, _chunkManager);
