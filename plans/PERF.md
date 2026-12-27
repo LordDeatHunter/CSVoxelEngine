@@ -180,6 +180,15 @@ Traps:
 - **Trap**: a bench of a new world measures how much has filled, not what the land costs (the same build read 414 and 287 fps at 4096). Fill the
   rings first.
 
+#### 2026-12-27 Bigger and deeper sky islands (branch island-shapes, a busy shared desktop, rough)
+
+Default seed, Dynamic, Release, headless, one run each of before and after, the best of four rounds an island.
+
+- **Body build**, every island in 900 x 900 blocks round the origin: 616 bodies, mean 1.73 ms, 1067 ms in all -> 583, 2.28 ms, 1327 ms. By
+  reach, 0-24: 0.28 -> 0.45 ms, 24-48: 1.86 -> 2.29, 48-72: 6.4 -> 6.2, 72-96: 14.2 -> 9.9, and the new giants 16.0 (96-120) and 24.1
+  (120-138, worst 29.9). A lobe's column terms are now worked out once a column (`SkyLobeColumn`), which pays for the deeper hulls.
+- **Land**: 0.63 -> 0.81 of the plane in summed area, 1.24% -> 2.36% of the sky's volume solid. Frame time was not measured.
+
 #### 2026-12-27 The strange sky islands (branch sky-wonders, a busy shared desktop, rough)
 
 Seed 1337, Dynamic, Release, headless, against the parent commit, two interleaved pairs.

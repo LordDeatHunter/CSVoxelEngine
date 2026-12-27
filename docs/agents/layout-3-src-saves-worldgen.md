@@ -1223,10 +1223,15 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           SkyIslandPlan.cs     # one island before it is built: place, form, lobes, tubes, drums, bounds, feature roll
           SkyIslandForm.cs     # the forms: Hull, Flat, Tall, Cluster, Crescent, Pierced, Arch, Ledge, Neck, Shard
           SkyIslandForms.cs    # the shares of the forms and how each lays out its lobes and tubes
+          SkyIslandKeel.cs     # the deep rounded belly of the larger islands
           SkyLobe.cs           # one lobe: an ellipse with a gentle rise and a rounded hull, tilted
+          SkyLobeColumn.cs     # a lobe in one column, what the builder reads its density from
           SkyTube.cs           # a neck or arch of rock, or a hole
           SkyDisc.cs           # the drum round one part, what the spacing is measured by
           SkyIslandBuilder.cs  # builds the land: density on a lattice, spans, the biggest connected body (seeds 227-229, 238)
+          SkyCellMask.cs       # the cells of a body while it is built, one bit each
+          SkyIslandPockets.cs  # scoops the pockets out of the underside and the low flanks
+          SkyPocket.cs         # one pocket's shape
           SkyIslandBody.cs     # the built land: every column's spans, the feature, the level spots asked for
           SkyIslandBodies.cs   # the cache of built bodies
           SkySpan.cs           # one run of cells of a column, with the water on it

@@ -123,6 +123,13 @@ internal static class SkyIslandPockets
         int mx = (int)pocket.Mouth.X, my = (int)pocket.Mouth.Y, mz = (int)pocket.Mouth.Z;
         // Near the mouth the surface may fall away; from a third of the way in it may not
         var walled = pocket.Depth * 0.35f;
+        // Most places fail right behind the mouth, where the rock is too thin
+        for (var deep = walled + 1f; deep < pocket.Depth + wall - 1f; deep++)
+        {
+            var at = pocket.Mouth + pocket.Inward * deep;
+            if (!cells.IsLand((int)MathF.Round(at.X), (int)MathF.Round(at.Y), (int)MathF.Round(at.Z))) return false;
+        }
+
         int inside = 0, rock = 0;
         for (var x = mx - reach; x <= mx + reach; x++)
         for (var z = mz - reach; z <= mz + reach; z++)
