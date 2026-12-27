@@ -6,7 +6,8 @@ stations and leatherworking, hell and the barrier.
 ### Recipes, cast molds and metalworks
 
 Crafting recipes live in `assets/data/recipes/<name>.json` as `{ "result", "count", "ingredients":
-[ { "item" | "tag", "count" } ], "station", "upgrade" }` (DTO `RecipeDefinition.cs`, compiled by
+[ { "item" | "tag", "count" | "wear" } ], "station", "upgrade" }` (an ingredient with a `wear` is a tool that stays, see "Tools
+a recipe wears"; DTO `RecipeDefinition.cs`, compiled by
 `RecipeLoader.CompileRecipe` into a `CraftingRecipe`). The optional `station` names the block the crafter must stand near
 (`CraftingRecipe.StationId`, the block a player holds, never a pair's other half; plans/TODO.md P-2): the craft needs it
 within `PlayerConfig.CraftingStationReachBlocks` of the eye, either half of a two-cell station counting
@@ -33,6 +34,14 @@ stays off and the status line says what is missing. The page button counts craft
 one item fits (`CraftingRecipe.Ingredient.HasAlternatives` false) is fed by itself, up to what the batch needs or the
 stock holds (`CraftingSession.AutoFeed`, every frame while the panel is open), and has no steppers; the player feeds only
 the ones with a choice. `CraftingInReachTests`; `visual-examples/shared-mining-and-crafting.json`.
+
+**Tools a recipe wears.** An ingredient with `"wear": n` in place of a `count` is a tool the craft uses but does not use up
+(`CraftingRecipe.Ingredient.IsTool`): each craft spends n uses of its `durability`, over as many instances as it takes, the
+most worn first, and one that runs out is gone. Everything that counts an ingredient counts it in `Ingredient.Units` (items,
+or uses of a tool) against `InventoryCrafting.StockOf`: the recipe list, the batch, the card ("wears 1/craft", "3 / 3 uses"),
+the craft and the server's replay of it. An assembler wears the instance in its chest alike (`AssemblerStock`). A tool puts
+no metal and no aspects into the result (`MeltSalvage`, `RecipeMakings`). The loader refuses a wear on an item without
+durability. The one such tool is the `wirecutter` (two bronze plates and two planks, 128 uses); `WornToolCraftTests`, `AssemblerStockTests`.
 
 **Workbench upgrades.** A station's block lists the `upgrades` it can carry (`BlockDefinition.Upgrades`, compiled by
 `StationUpgradeParser` into `BlockType.Upgrades`, one `StationUpgrade` each: `name`, the `item` that sets it and comes
@@ -122,11 +131,11 @@ from; iron's from one bloom, leaving its slag; steel's from one steel bloom;
 rimesteel's and magmasteel's from their ingots and vulcanite's from refined vulcanite. A work that takes one unit caps
 the anvil's stack at one, so plates in number are a trip hammer's job: copper, tin, gold, pewter, electrum and sterling
 ingots have no other work and need no pick, the others (chain, heads) are picked once and repeated
-(`TripHammerWorldTests`). Every machine is built from plates of its stage's metal: copper for the first power (hand
-crank 1, water wheel 2, clutch 1, gearbox 2, power hub 2) and the gas pipe; bronze for the windmill, ore washer and trip
-hammer (2 each), the alembic (6), the orb table (2) and the `bronze_chest` (8 and 4 planks); iron for the stamp mill
-frame and boiler plating (2 each), the item and fluid pipes (3 for eight), the fluid outlet (1) and the `iron_chest`
-(6 and 4 planks); steel for the steam engine (8), the assembler (4), the sawmill and the mechanical bellows (2 each).
+(`TripHammerWorldTests`). Every machine is built from plates of its stage's metal, how many is "The machine ladder" below:
+copper for the first power and the gas pipe; bronze for the windmill, ore washer, trip hammer, spring coiler, cutter, the
+alembic (16), the orb table (2) and the `bronze_chest` (8 and 4 planks); iron for the stamp mill frame, boiler plating, the
+track drive, the item and fluid pipes (4 for eight), the fluid outlet (2) and the `iron_chest` (6 and 4 planks); steel for
+the steam engine, the assembler, the sawmill and the mechanical bellows.
 The plates replaced the raw crushed iron, the rings and the cobblestone those recipes took. Not machines, so without
 plates: the shaft, the anvil, quern, campfire, hand bellows, faucet, workbench, potter's and leather tables, tanning
 vat, the wrench and the bucket. `ProgressionReachabilityTests` holds the rules: every machine (told by its block data:
@@ -136,6 +145,39 @@ from the start, and the trip hammer stands by the iron stage. Sprites: `tools/ge
 hand-drawn plate, seven swatches a metal and two tones mixed from them); `visual-examples/metal-plates.json` (`VOXEL_TIME=147`) films them in the
 pack, the anvil's list for a bronze stack and a copper plate hammered out. Plates derive their aspects from their metal like every worked part
 (see "What carries which aspects" in `arcana.md`).
+
+**Wire and springs.** Every plate metal has a wire (`<metal>_wire`, the `metal_wires` tag) and a spring (`<metal>_spring`,
+`metal_springs`), both cold items with no hot form. By hand a plate is snipped into two wires at a workbench with a
+wirecutter (`recipes/<metal>_wire.json`, a plain workbench recipe, so an assembler works it too); a **cutter** slits it into
+four (`recipes/cutter/<metal>_plate.json`). Two wires are wound into one spring by a **spring coiler** and by nothing else
+(`recipes/coil/<metal>_wire.json`): no anvil recipe makes one. They melt back into the least metal any way of making them
+takes, the cutter's (25 ml a wire, 50 ml a spring), so no detour gains metal (`MetalworksRecipeTests`). Sprites:
+`tools/generate-wire-sprites.py` (one hank and one coil repainted in the plates' ramps).
+
+**The machine ladder.** The user's rule: every machine costs far more than the one before it, until the last ones are out of
+reach without the machines before them. The steps in the order they are met, each finished machine with its raw metal down
+the whole recipe tree (ingots or blooms, wire cut by hand; in brackets with a cutter's wire):
+
+| Step | Made from (beside shafts and planks) | Metal |
+|---|---|---|
+| Hand crank | 3 copper plates, a wooden gear | 3 |
+| Water wheel | 8 copper plates, 4 wooden gears, 24 planks | 8 |
+| Windmill | 10 bronze plates, 2 bronze gears, 24 planks | 14 |
+| Ore washer | 14 bronze plates, 3 bronze gears, 4 magnetite | 20 |
+| Trip hammer | 20 bronze plates, 4 bronze gears, a bronze hammer head | 32 |
+| Spring coiler | 28 bronze plates, 6 bronze gears, 16 copper wire | 48 |
+| Cutter | 40 bronze plates, 8 bronze gears, 8 bronze springs, 2 bronze axe heads, 16 copper wire | 76 |
+| Stamp mill (8 frames) | 80 iron plates, 16 iron springs, cobblestone | 96 (88) |
+| Sawmill | 80 steel plates, 16 steel springs, 8 steel and 8 bronze gears, 2 saw blades | 122 (114) |
+| Mechanical bellows | 112 steel plates, 32 steel springs, 12 steel gears, 8 rubber, a bellows | 156 (140) |
+| Assembler | 144 steel plates, 32 steel springs, 24 steel gears, 128 copper wire, a workbench | 264 (216) |
+| Steam engine and boiler (8 platings) | 224 steel and 96 iron plates, 48 steel springs, 36 steel gears, 256 copper wire, 32 fire bricks | 532 (444) |
+
+What a step takes in bulk an earlier machine makes: plates the trip hammer, springs the coiler, wire the cutter. The parts
+laid by the dozen are not on it and stay cheap: shaft (wood), clutch 2, gearbox 3 and power hub 4 copper plates, the pipes
+half a plate each. The railway's track drive (8 iron plates, 2 iron springs) and the arcana's alembic (16 bronze plates, 8
+copper wire) follow their own stage. `MachineLadderTests` holds the rule, not the numbers: each step costs clearly more ore
+than the one before, nothing needs what only itself or a later machine makes, and every machine is on the ladder. A new machine goes onto the test's `Ladder` and into this table.
 
 **Tin** (`cassiterite_ore`, `TinGenerator`) is the second, weaker metal: commoner than malachite, in the
 `TinMinY..TinMaxY` band, mined with any pickaxe; it crushes in the quern into `crushed_tin`, melts as `tin`
@@ -327,7 +369,7 @@ progresses in the band and runs back under it, never losing a bloom. An empty ha
 save from before parts and then counted fitted, and the record's last byte, protocol 154); the furnace's bars show the heat, the pair
 under way and the steel blooms waiting (`StationBars.Kiln`). The anvil forges a steel bloom (`recipes/forge/steel_*`,
 iron's bloom counts, more hits) into the tool and blade heads, two `steel_chain` from two blooms (the steel armor's
-chain, see "Chain armor"), and the Arc B material, two `steel_gear` from two blooms, two `steel_spring` from one and a
+chain, see "Chain armor"), and the Arc B material, two `steel_gear` from two blooms and a
 `steel_saw_blade` from one (plans/TODO.md P-43; the steel-tier machines of `P-21` build on them, see "Powered
 machines"), all of it hot like every forged metal (see "Hot metal"). The steel tools are hafted like iron's
 (power 3.5, under vulcanite's 4), the `steel` set is between iron and magmasteel per piece, and nothing in the chain is
@@ -767,7 +809,7 @@ stands in or runs through its rim (`PowerManager.WaterRunsThrough`, see "The wat
 reach two cells round the hub, so its model is far bigger than its cell and it collides as a plain cube) turns at its
 output scaled by the wind (`PowerManager.WindStrength`: 0 while anything solid stands in the disc of
 `PowerConfig.WindmillSweepRadius` round its hub across its axis, else from `WindmillCalmShare` at sea level up to all of
-it at `WindmillFullHeight` above); a `steam_engine` (two steel gears, two steel springs, a shaft and eight steel plates; the
+it at `WindmillFullHeight` above); a `steam_engine` (the last step of "The machine ladder"; the
 largest capacity) turns at its output while it touches a lit **boiler** with water at it (`SteamSupply.Steams`, handed to
 `PowerManager` by `World`): the boiler is a 2x2x2 kiln of `boiler_plating` (two iron plates and two fire bricks each)
 whose `kiln.boiler` flag marks it, so it is tracked, fuelled (by hand or its pipe Fuel port), lit, saved, swept and
@@ -812,7 +854,7 @@ cells. A refused prediction is corrected `WheelShape.Reach` cells round its targ
 `FloodedWheelTests`, `PowerTests`, `GameServerTests.AWaterWheelPlacedInWaterTurns...`; `visual-examples/water-wheel.json`.
 
 **Powered machines** (`Simulation/Power/MachineManager`, `World.Machines`, tuning `MachineConfig`, plans/TODO.md P-21) are
-power blocks of kind `machine` with a `machine` (`"crush" | "saw" | "bellows" | "assemble" | "drive"`, `MachineKind`; a `drive` is the railway's track drive, which `MachineManager` skips: carts read it, see "Drives and buffers" in railway.md) and, for a stamp mill or a
+power blocks of kind `machine` with a `machine` (`"crush" | "saw" | "bellows" | "wash" | "hammer" | "assemble" | "drive" | "coil" | "cut"`, `MachineKind`; a `drive` is the railway's track drive, which `MachineManager` skips: carts read it, see "Drives and buffers" in railway.md) and, for a stamp mill or a
 sawmill, `seconds` a unit at speed 1 (`PowerProfile.Machine`/`Seconds`, `BlockSchemaParser.ParseMachine` refuses either on
 the wrong block). They join their network like a shaft, and also take a shaft's end against any side (`PowerNetworks.Joins`), and their casings stand
 still while their parts work ("Machine motion" in `animation.md`); `PowerManager.Machines()` lists each with its network's speed.
@@ -822,7 +864,13 @@ Each kind's recipes are `MachineRecipes.For` (GL-free, a fixed order, so an inde
 a log into 16 planks and 2 `sawdust`, a quick fuel) followed by every crafting recipe of one ingredient that needs the
 workbench's `saw` upgrade (planks from a hollow log, the slabs, stairs, doors and trapdoors, the wooden gear, shafts and
 support beams; the stone slabs and stairs a saw bench cuts too; the fence and the wooden shield take two ingredients, so
-no machine works them), less the inputs a saw recipe of the same result already covers. A machine works the recipe its
+no machine works them), less the inputs a saw recipe of the same result already covers. A **spring coiler**
+(`spring_coiler`, kind `coil`, a spring in 2 s) works `recipes/coil`, wire into springs, for a draw of 4: all one hand crank
+gives, so it needs nothing past the bronze stage. A **cutter** (`cutter`, kind `cut`, a unit a second for a draw of 6) works
+`recipes/cutter` (plates into wire, glass into panes, papyrus into paper, cotton and cloud wool into bandages, each with a
+better yield than by hand) followed by the saw bench recipes of a block that is not wood (stone slabs, stairs and panels,
+which a sawmill cuts too; `BurnRules.IsWood` on the input). Both folders share the quern's schema with an `inputCount`. A
+machine works the recipe its
 player **picked** with the wrench (`MachineManager.Pick`/`PickAt`, below), or on auto the first that takes what it holds
 (`MachineRecipes.Resolve`). On the authoritative side only, a machine holds up to `MaxMixParts` stacks, each up to
 `InputCap` (`MachineManager.MachineState.Held`): one input, or the parts of a **mix**. A crush recipe may list
@@ -837,30 +885,28 @@ stack in as fits, anything else takes every stack back
 (`BlockInteractions.TryMachineInteract`, so a client's `Use` intent does it on the server). While its network turns its
 progress runs at its cell's speed, a stack too small for one unit (the recipe's input count) or that the pick does not
 take waits, and each finished unit spends the input count and throws the recipe's result and byproducts out on top of it;
-a machine whose block is gone drops what it held. An **ore washer** (`ore_washer`, kind `wash`, a bronze gear, a shaft,
-planks and two bronze plates; `MachineKinds.HoldsInput` is the one rule for the machines that hold a stack) works
+a machine whose block is gone drops what it held. An **ore washer** (`ore_washer`, kind `wash`; `MachineKinds.HoldsInput` is the one rule for the machines that hold a stack) works
 `recipes/wash` only while water reaches it (`MachineManager.Watered`: a water cell against it, or a fluid pipe against it
 whose network pulls from a water source, `FluidPipeManager.SuppliesWater`; the water is never used up): each crushed ore
 becomes its `washed_<metal>` (melting into 150 ml against crushed ore's 100) and the trace its ore carries as
 `<metal>_flecks` (20 ml: copper gives tin, tin copper, lead silver, silver lead, gold silver); iron is not washed (the
-bloomery takes crushed iron). The **stamp mill** (`stamp_mill`, a 2x2x2 machine structure of `stamp_mill_frame`, two
-frames from two forged iron plates, planks and cobblestone, so iron tier) is the powered crusher: a `crush` machine on
+bloomery takes crushed iron). The **stamp mill** (`stamp_mill`, a 2x2x2 machine structure of `stamp_mill_frame`, each
+of forged iron plates, iron springs, planks and cobblestone, so iron tier) is the powered crusher: a `crush` machine on
 the multiblock anchor, a unit a second for a draw of 8. A shaft's end against any of its cells drives it, a
 right-click, a pipe or the wrench on any cell works its anchor (`MachineManager.AnchorOf`; `KindAt` answers a part with
 its anchor's machine), and its results come out over the whole structure (`StampMillWorldTests`;
-`visual-examples/machines.json`'s `stamp_mill`). A **trip hammer** (`trip_hammer`, kind `hammer`, two bronze gears, a bronze
-hammer head, a shaft, planks and two bronze plates, so bronze tier, its draw within a water wheel's give) set on a work station lands one hit
+`visual-examples/machines.json`'s `stamp_mill`). A **trip hammer** (`trip_hammer`, kind `hammer`, bronze tier, its draw within a water wheel's give) set on a work station lands one hit
 there every `seconds` at speed 1 (0.8 s, three times a bronze hammer's pace) while its network turns, through the hand's
 own `BlockInteractions.WorkStationHit` (handed to `MachineManager` as its strike, `machine: true`), so it works the recipe
 picked on the station, the only one its stack offers, or with nothing picked the one the station last finished
 (`WorkStationManager.State.MachineWorkable`, `RepeatResultId`), and the last hit drops the result; pipes feed the
 station's Stack port and the second input's Extra port, so a chain line runs unattended without picking again
 (`TripHammerWorldTests`; `MachineTierTests` holds it to an early source's give and to at least twice a hand hammer's pace). An **assembler** (`assembler`, kind
-`assemble`, a workbench, two steel gears, two steel springs, a shaft and four steel plates) holds nothing of its own: its recipes are every
+`assemble`) holds nothing of its own: its recipes are every
 workbench recipe a plain workbench crafts, none that needs an upgrade, so it is no way round one (`MachineRecipes.For`, `MachineRecipe.Whole` with its `Ingredients`), its
 wrench picks one (`MachineKinds.HasRecipes`: it has side roles and a RECIPE grid, but takes no stack), and once a stroke
 (`seconds` at speed 1) it crafts that recipe out of the chests on its pulling sides when they hold every ingredient
-(tools with their own wear left aside), pushing the result out like a stamp mill (`MachineManager.Assemble`; the label says
+(plain stacks only, and any instance of a tool the recipe wears: "Tools a recipe wears"), pushing the result out like a stamp mill (`MachineManager.Assemble`; the label says
 what it makes; `MachineTests`, `visual-examples/assembler.json`). A `mechanical_bellows` set at a tuyere
 strokes every `BellowsStrokeSeconds` at speed 1, each stroke a press of `BellowsStrokeFallBlocks` through the same
 `World.PumpBellowsAt` a landing body uses (`BloomeryManager.PressBellows`, `KilnManager.PressBellows`). What a machine holds
@@ -871,13 +917,13 @@ what it holds and how many after that item's icon (`LookLabelState.DetailIcon`; 
 stack and then what it still needs, or that no recipe takes them together) and a bar of the
 unit's progress captioned with its network's speed ("... into <result>" or "makes <result>" once a recipe is picked),
 a bellows its speed (`StationBars.Machine`/`MachineDetail`); a quern
-likewise names the crushable waiting on it after its icon (`StationBars.QuernDetail`). All three are made at the workbench
-with a shaft, at their tier on the metal ladder (`MachineTierTests`): the ore washer and the trip hammer from a
-`bronze_gear` (bronze cast in the fired `mold_gear`, which melts back), post-bronze like the power; the sawmill from a `steel_saw_blade` (forged
-from a steel bloom), a steel spring, a bronze gear and two steel plates, steel tier; the mechanical bellows from a hand
-bellows, a steel spring and two steel plates. The ore washer also takes a magnetite pebble (its lodestone sorts the
-ore), like the clutch (one) and the power hub (two): the machines past the deep caves the magnetite lies in.
-`MachineTests`, `MachineMixTests`, the sawmill case in `GameServerTests`, the mill's mix in `CharcoalServerTests`; `visual-examples/machines.json` (`VOXEL_TIME=147`).
+likewise names the crushable waiting on it after its icon (`StationBars.QuernDetail`). Every machine is made at the workbench
+with a shaft, at its tier on the metal ladder (`MachineTierTests`) and at its price on "The machine ladder": the ore washer,
+trip hammer, spring coiler and cutter from `bronze_gear`s (bronze cast in the fired `mold_gear`, which melts back), like the
+windmill; the stamp mill from iron; the sawmill (with `steel_saw_blade`s forged from steel blooms), the mechanical bellows
+(from a hand bellows) and the assembler from steel. The ore washer also takes magnetite pebbles (its lodestones sort the
+ore), like the clutch and the power hub: the machines past the deep caves the magnetite lies in.
+`MachineTests`, `MachineMixTests`, the sawmill, spring coiler and cutter cases in `GameServerTests`, the mill's mix in `CharcoalServerTests`; `visual-examples/machines.json`, `visual-examples/wire-machines.json` (`VOXEL_TIME=147`).
 
 **Machine side roles** (`Simulation/Logistics/`, plans/TODO.md P-20): each of a machine's six sides (`SideRoles.Faces`, the
 mesher's face order: north, south, west, east, up, down) has a `SideRole` (`Disabled`, `Input`, `Output`, `Both`), kept per

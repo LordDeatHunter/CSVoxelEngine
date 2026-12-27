@@ -94,7 +94,7 @@ Two drives:
   the server and in a client's mirror; `MachineMotionTests`). `MachineManager.WorkCycle` is the real cycle when the
   machine really works, the same rule on both sides from mirrored state: a bellows always (its stroke clock), a trip
   hammer while the station under it has work its stack pays for, an assembler while a recipe is picked (a client
-  cannot see the chests, so it strokes whether or not they hold the ingredients), a stamp mill, sawmill or washer
+  cannot see the chests, so it strokes whether or not they hold the ingredients), a stamp mill, sawmill, washer, spring coiler or cutter
   while it holds something its recipes take (`Progress / Seconds`). `MachineMotion.Step` follows that target at the
   machine's own pace (its cell speed over `MachineManager.CycleSeconds`) with a clamped correction
   (`MachineMotionConfig.MinCatchUpRate`..`MaxCatchUpRate`), never backward and frozen at speed 0, so starting,

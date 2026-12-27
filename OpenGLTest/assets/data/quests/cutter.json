@@ -1,0 +1,11 @@
+{
+  "title": "Clean Cut",
+  "description": "A cutter gets four wires out of a plate where your wirecutter gets two, and cuts glass into panes and stone into slabs and stairs. The machines ahead want wire by the hundred.",
+  "icon": "cutter",
+  "page": "machines",
+  "pos": [11.5, -3.5],
+  "parents": ["spring_coiler"],
+  "requirements": [
+    { "type": "craft", "item": "cutter" }
+  ]
+}

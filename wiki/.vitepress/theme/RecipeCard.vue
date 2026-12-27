@@ -17,6 +17,8 @@ const STATIONS: Record<string, { label: string; block?: string }> = {
   crush: { label: 'Quern or stamp mill', block: 'quern' },
   saw: { label: 'Sawmill', block: 'sawmill' },
   wash: { label: 'Ore washer', block: 'ore_washer' },
+  coil: { label: 'Spring coiler', block: 'spring_coiler' },
+  machinecut: { label: 'Cutter', block: 'cutter' },
   bake: { label: 'Bake chamber', block: 'mud_brick_kiln' },
   melt: { label: 'Kiln', block: 'mud_brick_kiln' },
   cast: { label: 'Casting', block: 'casting_basin' },
@@ -43,7 +45,7 @@ const inputs = computed<Slot[]>(() => {
     case 'craft': case 'crush': return r.ingredients.map((i: any) => ({ target: i.ref, count: i.count }))
     case 'cast': return [{ target: r.inputs[0] }, { target: r.inputs[1], ml: r.ml }]
     case 'alloy': return r.parts.map((p: any) => ({ target: `fluid/${p.fluid}`, ml: p.ml }))
-    case 'forge': case 'scrape': case 'cut': case 'shape': case 'saw': case 'wash': return [{ target: r.inputs[0], count: r.inputCount }]
+    case 'forge': case 'scrape': case 'cut': case 'shape': case 'saw': case 'wash': case 'coil': case 'machinecut': return [{ target: r.inputs[0], count: r.inputCount }]
     case 'carburize': return r.inputs.map((t: string) => ({ target: t, count: 1 }))
     default: return [{ target: r.inputs[0] }]
   }
@@ -66,6 +68,8 @@ const detail = computed(() => {
   if (props.kind === 'alloy') return 'full set'
   if (r.hits) return r.collectWith ? `${r.hits} hits, taken off with ${r.collectWith.replace(/^\w+\//, '').replace(/_/g, ' ')}` : `${r.hits} hits`
   if (r.tool) return `with any ${r.tool}`
+  const worn = r.ingredients?.find((i: any) => i.wear)
+  if (worn) return `wears the ${worn.ref.replace(/^\w+\//, '').replace(/_/g, ' ')}, not used up`
   return ''
 })
 
@@ -125,6 +129,8 @@ onMounted(async () => {
 .rc[data-kind='quench'] { --accent: #3fa7c9; }
 .rc[data-kind='saw'] { --accent: #a8743a; }
 .rc[data-kind='wash'] { --accent: #4aa3a0; }
+.rc[data-kind='coil'] { --accent: #c07a3e; }
+.rc[data-kind='machinecut'] { --accent: #6f8796; }
 .rc[data-kind='scrape'], .rc[data-kind='cut'] { --accent: #9a6a43; }
 .rc[data-kind='shape'] { --accent: #8a6a52; }
 .rc-head {

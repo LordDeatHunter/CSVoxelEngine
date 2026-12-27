@@ -14,9 +14,14 @@ Each machine sits on a rung of the [metal ladder](/game/progression), by the pla
 | Plates | Gear | Unlocks |
 |---|---|---|
 | Copper | [wooden gear](/game/items/wooden_gear), four planks sawn at a workbench with a [bronze handsaw](/game/items/bronze_handsaw) on it | [hand crank](/game/blocks/hand_crank), [water wheel](/game/blocks/water_wheel), [gearbox](/game/blocks/gearbox), [clutch](/game/blocks/clutch), [power hub](/game/blocks/power_hub), [gas pipe](/game/blocks/gas_pipe) |
-| Bronze | [bronze gear](/game/items/bronze_gear), cast in a fired gear mold | [windmill](/game/blocks/windmill), [ore washer](/game/blocks/ore_washer), [trip hammer](/game/blocks/trip_hammer), and the [alembic and orb table](/game/arcana#filling-orbs) |
-| Iron | none | [stamp mill](/game/structures/stamp_mill), [boiler](/game/structures/boiler), [item](/game/blocks/item_pipe) and [fluid pipes](/game/blocks/fluid_pipe), [track drive](/game/blocks/track_drive) |
-| Steel | [steel gear](/game/items/steel_gear) and [spring](/game/items/steel_spring), forged from a steel bloom | [sawmill](/game/blocks/sawmill), [assembler](/game/blocks/assembler), [mechanical bellows](/game/blocks/mechanical_bellows), [steam engine](/game/blocks/steam_engine), the [wrench](/game/items/wrench) |
+| Bronze | [bronze gear](/game/items/bronze_gear), cast in a fired gear mold | [windmill](/game/blocks/windmill), [ore washer](/game/blocks/ore_washer), [trip hammer](/game/blocks/trip_hammer), [spring coiler](/game/blocks/spring_coiler), [cutter](/game/blocks/cutter), and the [alembic and orb table](/game/arcana#filling-orbs) |
+| Iron | [iron spring](/game/items/iron_spring), wound in a spring coiler | [stamp mill](/game/structures/stamp_mill), [boiler](/game/structures/boiler), [item](/game/blocks/item_pipe) and [fluid pipes](/game/blocks/fluid_pipe), [track drive](/game/blocks/track_drive) |
+| Steel | [steel gear](/game/items/steel_gear), forged from a steel bloom, and [spring](/game/items/steel_spring), wound from steel wire | [sawmill](/game/blocks/sawmill), [assembler](/game/blocks/assembler), [mechanical bellows](/game/blocks/mechanical_bellows), [steam engine](/game/blocks/steam_engine), the [wrench](/game/items/wrench) |
+
+Every machine costs far more than the one before it. A hand crank takes three copper plates; a steam engine with its
+boiler takes hundreds of steel and iron plates, dozens of gears and springs, and hundreds of wires. Nobody hammers that by
+hand. Let the trip hammer make the plates, the spring coiler the springs and the cutter the wire, and feed them with
+pipes, before you start on the steel machines.
 
 ## 1. Shafts and the first turn
 
@@ -40,8 +45,8 @@ Every running machine draws from its network's capacity:
 | Machine | Draws |
 |---|---|
 | [Quern](/game/blocks/quern), [mechanical bellows](/game/blocks/mechanical_bellows) | 2 |
-| [Ore washer](/game/blocks/ore_washer), [track drive](/game/blocks/track_drive) | 4 |
-| [Trip hammer](/game/blocks/trip_hammer) | 6 |
+| [Ore washer](/game/blocks/ore_washer), [spring coiler](/game/blocks/spring_coiler), [track drive](/game/blocks/track_drive) | 4 |
+| [Trip hammer](/game/blocks/trip_hammer), [cutter](/game/blocks/cutter) | 6 |
 | [Sawmill](/game/blocks/sawmill), [stamp mill](/game/structures/stamp_mill), [assembler](/game/blocks/assembler) | 8 |
 
 A network that draws more than its sources carry **stalls** and
@@ -83,12 +88,29 @@ below).
 <RecipeCard kind="cast" id="bronze_gear" />
 <RecipeCard kind="wash" id="crushed_copper" />
 
-## 3. Steel machines
+## 3. Wire and springs
+
+*Quests: Snip, Wound Up, Clean Cut*
+
+A [wirecutter](/game/items/wirecutter) at a workbench snips any metal plate into two wires of that metal. The recipe does
+not use the wirecutter up: each plate wears one of its 128 uses, and it breaks when they run out.
+
+- The [spring coiler](/game/blocks/spring_coiler) winds two wires into a spring of the same metal. It is the only way to
+  make one, and one hand crank is enough to turn it. The cutter and every machine after it need springs.
+- The [cutter](/game/blocks/cutter) gets four wires out of a plate instead of two. It also cuts glass into panes, papyrus
+  into paper and cotton or cloud wool into bandages with less waste than you do by hand, and any stone slab, stair or panel
+  that a workbench with a saw makes. Wood stays the sawmill's work.
+
+<RecipeCard kind="craft" id="bronze_wire" />
+<RecipeCard kind="coil" id="bronze_wire" />
+<RecipeCard kind="machinecut" id="bronze_plate" />
+
+## 4. Steel machines
 
 *Quests: Springs and Cogs, Mill Work, Second Wind, Full Steam*
 
-Steel gears and springs come off the [anvil](/game/blocks/anvil) glowing hot, like all forged metal. Throw them into water
-to cool them.
+Steel gears come off the [anvil](/game/blocks/anvil) glowing hot, like all forged metal. Throw them into water to cool
+them. Steel springs are wound cold, from steel wire.
 
 - The [sawmill](/game/blocks/sawmill) does every woodworking job: a log into sixteen planks and sawdust (a quick fuel), or
   any one-ingredient recipe of a workbench with a saw (slabs, stairs, doors, trapdoors, shafts, support beams, the wooden
@@ -103,7 +125,7 @@ to cool them.
 <RecipeCard kind="craft" id="sawmill" />
 <RecipeCard kind="craft" id="steam_engine" />
 
-## 4. Chests, pipes and the wrench
+## 5. Chests, pipes and the wrench
 
 *Quests: Plumbing, Waterworks, Assembly Line*
 
@@ -141,13 +163,14 @@ the molds at its other ends, no faucet needed.
 
 The [assembler](/game/blocks/assembler) holds nothing of its own: pick a plain workbench recipe for it with the wrench
 (none that needs a saw or the King's Jaw on the bench) and, once
-a stroke, it crafts it from the chests on its pulling sides, pushing the result out like a stamp mill.
+a stroke, it crafts it from the chests on its pulling sides, pushing the result out like a stamp mill. For a recipe that
+needs a wirecutter, leave one in the chest: it wears down there as it would in your hands.
 
 <RecipeCard kind="craft" id="item_pipe" />
 <RecipeCard kind="craft" id="wrench" />
 <RecipeCard kind="craft" id="assembler" />
 
-## 5. Tracks
+## 6. Tracks
 
 A [track drive](/game/blocks/track_drive) on a network pushes [minecarts](/game/railway) along its rails for 4 power.
 

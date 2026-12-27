@@ -82,7 +82,8 @@ every [compass](/game/items/compass), lie on deep cave floors.
    forges them into hot parts, and right-clicking water with a hot part hardens it.
 6. **Machines** ([machines](/game/machines)): from bronze on, cranks, water wheels, windmills and steam turn querns,
    ore washers, sawmills and trip hammers, and pipes feed them and the stations above. Each machine is built from
-   [plates](/game/metalworking#_7-the-anvil) of its tier's metal: copper, then bronze, iron and steel.
+   [plates](/game/metalworking#_7-the-anvil) of its tier's metal: copper, then bronze, iron and steel, and costs far more than
+   the one before it, so build the [trip hammer, spring coiler and cutter](/game/machines) before the big ones.
 
 | Alloy | Parts |
 |---|---|

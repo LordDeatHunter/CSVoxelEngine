@@ -234,9 +234,10 @@ for (const kind of ['forge', 'scrape', 'cut', 'shape']) {
     })
   }
 }
-// Powered machine recipes: the sawmill's logs and the ore washer's crushed ore, a unit at a time
-for (const kind of ['saw', 'wash']) {
-  for (const { id, file } of listJson(path.join(rdir, kind))) {
+// Powered machine recipes: the sawmill's logs, the ore washer's crushed ore, the spring coiler's wire and the cutter's
+// plates, a unit at a time
+for (const [kind, folder] of [['saw', 'saw'], ['wash', 'wash'], ['coil', 'coil'], ['machinecut', 'cutter']]) {
+  for (const { id, file } of listJson(path.join(rdir, folder))) {
     const d = readJson(file)
     const byproducts = byproductsOf(d)
     recipes.push({
@@ -613,6 +614,8 @@ const kindText = {
   crush: ['Crushing', 'Crushing in a [quern](/game/blocks/quern), turned by hand or by the end of a spinning block (a shaft, a wheel, a crank) against it. A powered [stamp mill](/game/structures/stamp_mill) works the same recipes on its own, and is the only one that mixes black powder.'],
   saw: ['Sawmill', 'A powered [sawmill](/game/blocks/sawmill) cuts logs into planks and sawdust, a unit at a time. Pick any other woodworking recipe for it with the [wrench](/game/items/wrench); see the [machines guide](/game/machines).'],
   wash: ['Ore washing', 'A powered [ore washer](/game/blocks/ore_washer) with water against it rinses crushed ore into washed ore, which melts into more metal, and sifts out flecks of the trace metal the ore carries.'],
+  coil: ['Spring coiling', 'A powered [spring coiler](/game/blocks/spring_coiler) winds wire into springs of the same metal. Nothing else makes a spring.'],
+  machinecut: ['Cutter', 'A powered [cutter](/game/blocks/cutter) gets twice as much wire out of a plate as a [wirecutter](/game/items/wirecutter) in your hand, and wastes less glass, papyrus and cloth. It also cuts every stone slab, stair and panel a workbench with a saw would.'],
   bake: ['Baking', 'Load the item into the bake chamber of a lit [kiln](/game/structures/mud_brick_kiln) (coal, charcoal and logs while sneaking, or they feed the fire); it bakes while the fire burns. The chamber also bakes everything a [campfire](#campfire-cooking) does.'],
   melt: ['Melting', 'Put the item in a crucible inside a lit kiln, or straight into a lit [alloy furnace](/game/structures/alloy_furnace).'],
   cast: ['Casting', 'Pour molten metal from a crucible, or from the alloy furnace through a [faucet](/game/blocks/faucet), into a fired mold.'],

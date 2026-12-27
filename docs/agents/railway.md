@@ -108,7 +108,7 @@ chest cart spills its load once and forgets it (`Cart.Chest` is null after), so 
 (`"chest_cart"`): the item schema's `rail` string (`ItemLoader.ParseRail`, `Item.Rail`, `RailRole`); `RailItems.Of`
 finds the item of a role. Blocks `track_drive` and `buffer_stop`. Workbench recipes: 16 rails from two iron plates and
 two oak planks, a minecart from five iron plates, a chest minecart from a minecart and a wooden chest, a drive from a
-shaft, iron plates and planks, a buffer stop from planks and a plate. Quest `quests/railway.json` (after "forged").
+shaft, iron plates, iron springs and planks, a buffer stop from planks and a plate. Quest `quests/railway.json` (after "forged").
 
 ## Saves and the wire
 

@@ -23,7 +23,7 @@ A short right click opens the book.
 
 ## 2. Gas: the alembic
 
-An [alembic](/game/blocks/alembic) (six bronze plates, three glass and a sapphire crystal) runs on steam. Set it against a
+An [alembic](/game/blocks/alembic) (16 bronze plates, eight copper wires, four glass and a sapphire crystal) runs on steam. Set it against a
 lit [boiler](/game/machines) with water in it, or join the two with [gas pipes](/game/blocks/gas_pipe).
 
 Put things in by hand or by item pipe. They melt into gas, which lies in the glass in layers. An **empty hand stirs** it:

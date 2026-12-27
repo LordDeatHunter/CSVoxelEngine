@@ -878,6 +878,12 @@ are many. A cell the client broke itself is already clear and shows nothing twic
 its cell, block and seconds, `AgingManager.WriteNet`), after the drying racks; a client only shows them. A knife's left-click on a
 cheese wheel is a `Hammer` intent, which the server runs as the wheel's `stageWork`. `CheeseServerTests`.
 
+**The wire machines (version 235).** A spring coiler and a cutter ride the machines' rows of the station snapshot like a
+sawmill (what they hold, progress, pick, side roles), and a pick is an index into the kind's recipe list, which the assembler's
+wire recipes lengthened. A tool a recipe wears is worn by the server's craft and comes back in the inventory sync.
+`GameServerTests.ARemotePlayerFeedsAWireMachineAndEveryClientSeesItWork`,
+`GameServerTests.AClientCutsWireAtAWorkbenchAndItsCutterWearsOnTheServerAndInItsMirror`.
+
 **The battle tower's last scene (version 200).** Each tower in `StationState` carries the clock of its end (a float in
 `TowerSceneConfig.ClockStepSeconds` steps, negative for none), so a client that joins in the middle shows the beam, the dissolving
 film and the trembling tower where they are; the dome's cells go through the block journal, the shots through `Scene`. `TowerSceneServerTests`,

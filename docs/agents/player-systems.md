@@ -1039,7 +1039,8 @@ gated furnace behind the quest for its found part along the ladder: `skeletons` 
 the anvil, and `trip_hammer` the water wheel and the anvil. The **Leatherworking** branch (the same page, `labels/leatherworking.json`)
 the four leather steps, its `leather` quest a parent of the bellows, and `centipede_leather` (obtain it and cut a
 centipede tunic) after the tanning vat. The **Machines** branch (page `machines`, `labels/machines.json`) leaves the bronze kit for the handsaw, sets it on a workbench
-(`saw_bench`, a sawn plank; the wooden shield hangs off it) and climbs the power tiers (crank, water wheel, gearbox, windmill, ore washer, stamp mill), then from the steel tools through the
+(`saw_bench`, a sawn plank; the wooden shield hangs off it) and climbs the power tiers (crank, water wheel, gearbox, windmill, ore washer, stamp mill), with the wirecutter, spring coiler and cutter on a line of their own from the crank
+(the stamp mill needs the coiler's springs), then from the steel tools through the
 steel parts to the sawmill, mechanical bellows, pipes, assembler and steam; the `workbench` quest sits in Survival, and `kings_jaw` (obtain the King's Jaw) follows `skeleton_king`. The wiki's hand-written guides `wiki/game/metalworking.md` and `wiki/game/leatherworking.md` walk the same steps
 and name each step's quests, so a renamed or moved quest is renamed there too.
 
