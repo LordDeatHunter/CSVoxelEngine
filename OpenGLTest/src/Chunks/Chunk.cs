@@ -781,6 +781,10 @@ public class Chunk : IDisposable
     /// steam.</summary>
     public ushort[]? SpringVents { get; private set; }
 
+    /// <summary>Local <see cref="Idx"/> indices of the cells mist hangs at on a fraying fall
+    /// (<see cref="Meshing.ChunkMeshData.SprayVents"/>), or null when there are none.</summary>
+    public ushort[]? SprayVents { get; private set; }
+
     /// <summary>
     /// Chunk-local points of the flames of the last applied mesh (torch heads, see
     /// <see cref="BlockType.FlamePoints"/>), or null when there are none. Main thread only. A headless
@@ -839,6 +843,7 @@ public class Chunk : IDisposable
         HasMirrorMesh = HasWaterMesh && meshData.HasMirror;
         HotFluidVents = meshData.HotFluidVents;
         SpringVents = meshData.SpringVents;
+        SprayVents = meshData.SprayVents;
         FlamePoints = meshData.FlamePoints;
         ChestCells = meshData.ChestCells;
         PartCells = meshData.PartCells;

@@ -32,7 +32,7 @@ in vec3 fWorldPos;
 in float fSubmerged;
 // Baked fluid surface (Vertex.WaterSurface) above a submerged face.
 flat in float fWaterSurfaceY;
-in vec3 fWaterFlow; // flow xy * strength, z = falling (fluid quads only; see test-vertex.glsl)
+in vec3 fWaterFlow; // flow xy * strength, z = falling, 2..3 = a fraying fall (fluid quads only; see test-vertex.glsl)
 flat in float fAlpha; // per-draw fade from the vertex stage: a uniform cannot vary inside one multi-draw
 flat in float fTintGain; // BiomeTint.Gain on a biome-tinted face (Vertex.Normal bit 4), else 1
 flat in float fSwayFlag; // 1 on a leaf-sway face (Vertex.Normal bit 5: leaves, rooted plants), else 0
@@ -1588,6 +1588,21 @@ void main() {
         }
         col += CatchLights(nO, Vo, fWorldPos, uOilCatchPower) * uOilCatchLight;
     } else if (isWater) {
+        // A fraying fall: streaks of white water that run down faster than they fade, with ever more holes torn between
+        // them the thinner the fall is. The holes are cut before any water is shaded.
+        float white = 0.0;
+        if (fWaterFlow.z > 1.5) {
+            float thin = clamp(fWaterFlow.z - 2.0, 0.0, 1.0);
+            // Snapped to texels near by, and with the fine strands left out where they would only shimmer
+            vec3 q = dist < 64.0 ? (floor(fWorldPos * SnowTexels + 0.001) + 0.5) / SnowTexels : fWorldPos;
+            float across = abs(fNormal.x) > 0.5 ? q.z : q.x;
+            float run = q.y + uTime * uWaterFallScroll * 1.6;
+            float fine = 1.0 - smoothstep(60.0, 180.0, dist);
+            float strands = mix(0.5, ValueNoise(vec2(across * 6.5, run * 0.55)), fine);
+            float n = 0.62 * ValueNoise(vec2(across * 1.9 + 7.0, run * 0.17)) + 0.38 * strands;
+            if (n < thin * 0.92 - 0.06) discard;
+            white = clamp(0.1 + smoothstep(0.36, 0.68, n) * 0.6 + thin * 0.7, 0.0, 0.94);
+        }
         // Far water skips the wave/reflection/refraction model below: past the full-detail
         // ring each pixel covers meters of surface, so a geometric-normal fresnel between
         // saturated scatter and the sky mirror reads the same for no texture fetches. The
@@ -1781,6 +1796,7 @@ void main() {
         // band, so the cheap far path never needs it.)
         col = mix(col, uWaterFoamColor * light, foam);
         }
+        col = mix(col, uWaterFoamColor * light, white);
         // Restoring water: a milky veil over the water, and in it a light of its own, snapped to the texel grid. On a
         // pool it drifts in slow swirls, down a fall it runs in bands with the streaks above.
         if (isWater && abs(float(fLayer) - uRestoringLayer) < 0.5) {

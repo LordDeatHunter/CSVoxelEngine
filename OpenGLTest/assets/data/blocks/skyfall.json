@@ -1,0 +1,21 @@
+{
+  // The water of a stream that spills over a sky island's rim and of its fall (WorldGen/Sky/Wonders/SkyFall). It never
+  // flows, so a fall is only cells laid with the falling state: nothing it hangs beside or over can be flooded by it, and it
+  // costs the simulation nothing. The level bits of a falling cell hold how far it has frayed into spray (0 whole to 7 the
+  // last of it), which the shader draws. Water to a body in it. Generated only: no bucket holds it.
+  "name": "Skyfall Water",
+  "model": { "parent": "block/cube_all", "textures": { "all": "water_still" } },
+  "fluid": true,
+  "renderer": "fluid",
+  "hardness": 0,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "loot": "none",
+  "flow": {
+    "still": true,
+    "frays": true
+  }
+}

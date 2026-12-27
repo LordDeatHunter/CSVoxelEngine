@@ -127,7 +127,8 @@ internal sealed class ChunkRenderLists
         // No MeshVersion bump: its only consumer is the cave cull, which reads the visibility sets, never slices
         Sync(TranslucentRenderable, chunk, TranslucentSlot, chunk.HasTranslucentMesh);
         Sync(EmitterChunks, chunk, EmitterSlot,
-            chunk.FlamePoints != null || chunk.SpringVents != null || chunk.HotFluidVents != null);
+            chunk.FlamePoints != null || chunk.SpringVents != null || chunk.SprayVents != null
+            || chunk.HotFluidVents != null);
     }
 
     // Where a chunk keeps its index in one of the subset lists, -1 while it is not in it

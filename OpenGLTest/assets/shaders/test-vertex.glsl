@@ -105,6 +105,7 @@ flat out float fWaterSurfaceY;
 // Water flow on fluid quads (Vertex.EncodeWaterFlow): xy = flow direction * strength, z = falling
 // flag. Deliberately NOT flat: the mesher bakes one code per corner and neighboring cells share
 // their corner codes (FluidFlow.Corner), so the interpolated flow is continuous across cells.
+// On a fraying fall z is 2 (whole) to 3 (gone) instead.
 out vec3 fWaterFlow;
 
 // Four directional sines: the sum stays under 0.09 blocks so a full cell's surface (8/9) never
@@ -323,6 +324,8 @@ void main() {
         if (fx >= 64) fx -= 128;
         if (fz >= 64) fz -= 128;
         fWaterFlow = vec3(float(fx) / 63.0, float(fz) / 63.0, float((c >> 14) & 1u));
+        // A fraying fall (Vertex.EncodeWaterVeil, bit 15): no flow, and z = 2 + how thin the water is
+        if ((c & 32768u) != 0u) fWaterFlow = vec3(0.0, 0.0, 2.0 + float(c & 127u) / 63.0);
     } else {
         fWaterFlow = vec3(0.0);
     }

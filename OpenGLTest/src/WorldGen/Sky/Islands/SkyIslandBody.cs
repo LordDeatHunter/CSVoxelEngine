@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using VoxelEngine.WorldGen.Sky.Wonders;
 
 namespace VoxelEngine.WorldGen.Sky.Islands;
 
@@ -18,11 +19,13 @@ public sealed class SkyIslandBody
     private readonly SkySpan[] _spans;
 
     internal SkyIslandBody(int x0, int z0, int sizeX, int sizeZ, int[] first, SkySpan[] spans, SkyBiome biome,
-        SkyIslandFeature feature = SkyIslandFeature.None, int featureX = 0, int featureZ = 0)
+        SkyIslandFeature feature = SkyIslandFeature.None, int featureX = 0, int featureZ = 0, SkyRoom? room = null,
+        SkySpill? spill = null)
     {
         (_x0, _z0, _sizeX, _sizeZ, _first, _spans) = (x0, z0, sizeX, sizeZ, first, spans);
         Biome = biome;
         (Feature, FeatureX, FeatureZ) = (feature, featureX, featureZ);
+        (Room, Spill) = (room, spill);
         LowY = int.MaxValue;
         HighY = int.MinValue;
         foreach (var span in spans)
@@ -41,6 +44,12 @@ public sealed class SkyIslandBody
     /// <summary>The column in the middle of the feature.</summary>
     public int FeatureX { get; }
     public int FeatureZ { get; }
+
+    /// <summary>The room in a hollow island, null in any other.</summary>
+    internal SkyRoom? Room { get; }
+
+    /// <summary>The outlet of an island whose pond spills over its rim, null on any other.</summary>
+    internal SkySpill? Spill { get; }
 
     /// <summary>The lowest and the highest cell of the island, its water included and its flora aside.</summary>
     public int LowY { get; }
@@ -71,13 +80,33 @@ public sealed class SkyIslandBody
     }
 
     /// <summary>The same island with the highest spans of some columns changed (<paramref name="tops"/>) and
-    /// <paramref name="feature"/> on it.</summary>
-    internal SkyIslandBody With(SkyIslandFeature feature, int featureX, int featureZ, Dictionary<(int X, int Z), SkySpan> tops)
+    /// <paramref name="feature"/> on it, with its <paramref name="spill"/> where it has one.</summary>
+    internal SkyIslandBody With(SkyIslandFeature feature, int featureX, int featureZ, Dictionary<(int X, int Z), SkySpan> tops,
+        SkySpill? spill = null)
     {
         var spans = (SkySpan[])_spans.Clone();
         foreach (var ((x, z), span) in tops)
             spans[_first[(x - _x0) * _sizeZ + z - _z0 + 1] - 1] = span;
-        return new SkyIslandBody(_x0, _z0, _sizeX, _sizeZ, _first, spans, Biome, feature, featureX, featureZ);
+        return new SkyIslandBody(_x0, _z0, _sizeX, _sizeZ, _first, spans, Biome, feature, featureX, featureZ, spill: spill);
+    }
+
+    /// <summary>The same island with every span of some columns replaced (<paramref name="columns"/>, bottom up) and
+    /// <paramref name="room"/> in it; what the change cut off from the biggest part of it is dropped.</summary>
+    internal SkyIslandBody Carved(SkyIslandFeature feature, int featureX, int featureZ, SkyRoom room,
+        Dictionary<(int X, int Z), SkySpan[]> columns)
+    {
+        var first = new int[_sizeX * _sizeZ + 1];
+        var spans = new List<SkySpan>(_spans.Length + columns.Count);
+        for (var i = 0; i < _sizeX * _sizeZ; i++)
+        {
+            first[i] = spans.Count;
+            if (columns.TryGetValue((_x0 + i / _sizeZ, _z0 + i % _sizeZ), out var carved)) spans.AddRange(carved);
+            else spans.AddRange(_spans.AsSpan(_first[i], _first[i + 1] - _first[i]));
+        }
+
+        first[^1] = spans.Count;
+        SkySpanParts.KeepLargest(_sizeX, _sizeZ, first, ref spans);
+        return new SkyIslandBody(_x0, _z0, _sizeX, _sizeZ, first, spans.ToArray(), Biome, feature, featureX, featureZ, room);
     }
 
     // The level spots asked for so far: a structure asks for its own again in every chunk it reaches

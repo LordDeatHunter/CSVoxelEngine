@@ -6,6 +6,8 @@ using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Sky.Homes;
+using VoxelEngine.WorldGen.Sky.Islands;
+using VoxelEngine.WorldGen.Sky.Wonders;
 using VoxelEngine.WorldGen.Volcanoes;
 
 namespace VoxelEngine.WorldGen.Structures;
@@ -150,6 +152,24 @@ public static class StructureLocator
         var dx = (double)site.X - x;
         var dz = (double)site.Z - z;
         location = new StructureLocation(site.X, site.Y + 1, site.Z, site.X, site.Y + 1, site.Z, Math.Sqrt(dx * dx + dz * dz));
+        return true;
+    }
+
+    /// <summary>
+    /// The sky island carrying <paramref name="feature"/> nearest the point (<paramref name="x"/>, <paramref name="y"/>,
+    /// <paramref name="z"/>), height counted in, within <see cref="SkyWonderConfig.LocateBlocks"/>
+    /// (<see cref="SkyWonderSites.TryFindNearest"/>; only the Dynamic profile has them): the spot to look at it from, which
+    /// is the landing too. One an imported map in <paramref name="source"/> covers is skipped.
+    /// </summary>
+    internal static bool TryFindSkyWonder(SkyIslandFeature feature, int x, int y, int z, out StructureLocation location,
+        IWorldSource? source = null)
+    {
+        location = default;
+        if (SkyWonderSites.TryFindNearest(feature, x, y, z, SkyWonderConfig.LocateBlocks, source == null ? null
+                : p => Covers(source, p.X - p.Radius, p.Z - p.Radius, p.X + p.Radius, p.Z + p.Radius)) is not { } plan
+            || SkyWonderSites.LandingOn(plan) is not { } at) return false;
+        double dx = at.X - x, dy = at.Y - y, dz = at.Z - z;
+        location = new StructureLocation(at.X, at.Y, at.Z, at.X, at.Y, at.Z, Math.Sqrt(dx * dx + dy * dy + dz * dz));
         return true;
     }
 

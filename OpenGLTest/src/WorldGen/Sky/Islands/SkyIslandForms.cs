@@ -290,14 +290,21 @@ internal static class SkyIslandForms
         var stalactites = form == SkyIslandForm.Shard || rolls.NextFloat() < 0.06f;
         if (stalactites) drop += SkyIslandConfig.IslandStalactiteMax;
         var space = rolls.NextFloat();
+        var rolled = SkyIslandFeatures.Roll(hash, tier, form, size);
+        var depth = Math.Min(MaxDrop(size), (int)MathF.Ceiling(drop + KnollsOf(size)) + SkyIslandPlan.Margin);
+        // Never past the lowest an island of the tier can reach, which is what every query looks for
+        var hang = Math.Min(SkyIslandFeatures.HangOf(rolled), MaxDrop(SkyIslandBodyConfig.MaxReach[tier]) - depth);
+        // The air a grove hangs in is its own; a fall takes the air it finds
+        if (rolled == SkyIslandFeature.Grove)
+            for (var i = 0; i < discs.Count; i++) discs[i] = discs[i] with { Low = discs[i].Low - hang * 0.8f };
         return new SkyIslandPlan
         {
             Hash = hash, Tier = tier, Form = form, Size = size, Lobes = lobes.ToArray(), Tubes = tubes.ToArray(), Discs = discs.ToArray(),
-            Stalactites = stalactites, Rolled = SkyIslandFeatures.Roll(hash, tier, form, size),
+            Stalactites = stalactites, Rolled = rolled,
             Space = MathUtils.Lerp(SkyIslandBodyConfig.MinSpace, SkyIslandBodyConfig.MaxSpace, space * space),
             Radius = (int)MathF.Ceiling(radius) + SkyIslandPlan.Margin,
             Rise = Math.Min(MaxRise(size), (int)MathF.Ceiling(rise + KnollsOf(size)) + SkyIslandPlan.Margin),
-            Drop = Math.Min(MaxDrop(size), (int)MathF.Ceiling(drop + KnollsOf(size)) + SkyIslandPlan.Margin),
+            Drop = depth, Hang = hang,
         };
     }
 }

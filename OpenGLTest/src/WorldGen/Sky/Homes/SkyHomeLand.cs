@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.WorldGen.Sky.Islands;
+using VoxelEngine.WorldGen.Sky.Wonders;
 
 namespace VoxelEngine.WorldGen.Sky.Homes;
 
@@ -62,6 +63,7 @@ internal sealed class SkyHomeLand(SkyIsland island, List<SkyIsland> around)
 
     private static bool Reaches(in SkyIsland other, int minX, int minY, int minZ, int maxX, int maxY, int maxZ)
     {
+        if (SkyGrowths.Of(other).Meets(minX, minY, minZ, maxX, maxY, maxZ)) return true;
         for (var x = minX; x <= maxX; x++)
         for (var z = minZ; z <= maxZ; z++)
         {

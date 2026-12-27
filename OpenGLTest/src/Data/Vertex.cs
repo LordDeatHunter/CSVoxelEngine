@@ -110,6 +110,7 @@ public struct Vertex
     public const int WaterFlowSteps = 63;
 
     private const int WaterFlowFallingBit = 1 << 14;
+    private const int WaterVeilBit = 1 << 15;
 
     /// <summary>
     /// Packs a fluid vertex's horizontal flow (length clamped to 1: direction times strength)
@@ -138,6 +139,13 @@ public struct Vertex
         qz = Math.Clamp(qz, -WaterFlowSteps, WaterFlowSteps);
         return (ushort)((qx & 0x7F) | ((qz & 0x7F) << 7) | (falling ? WaterFlowFallingBit : 0));
     }
+
+    /// <summary>
+    /// Packs a vertex of a fall that frays into spray: falling, with bit 15 set and how thin the water is, 0 whole to 1 gone,
+    /// in the bits the flow takes elsewhere. The world vertex shader hands it on as a falling flag of 1 to 2.
+    /// </summary>
+    public static ushort EncodeWaterVeil(float thinness) =>
+        (ushort)(WaterVeilBit | WaterFlowFallingBit | (int)MathF.Round(Math.Clamp(thinness, 0f, 1f) * WaterFlowSteps));
 
     /// <summary>Inverse of <see cref="EncodeWaterFlow"/>.</summary>
     public static (Vector2 Flow, bool Falling) DecodeWaterFlow(ushort code)

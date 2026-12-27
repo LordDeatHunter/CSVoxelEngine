@@ -69,13 +69,27 @@ internal static class FluidEmitter
         var flowComputed = false;
         var anyFlow = false;
 
+        // A cell of a fraying fall: its thinness runs from its own at the top to the next cell's at the bottom, and it has
+        // sides alone, since a flat sheet would close the spray off above and below
+        var frays = BlockType.IsFrayingFluid(padded[pIdx]) && FluidState.IsFalling(paddedState[pIdx]);
+        var veil = FluidState.Level(paddedState[pIdx]);
+        ushort veilTop = 0, veilBottom = 0;
+        if (frays)
+        {
+            var under = pIdx + ChunkFaceTables.FaceNeighborDelta[5];
+            veilTop = Vertex.EncodeWaterVeil(veil / (float)FluidState.MaxLevel);
+            veilBottom = Vertex.EncodeWaterVeil(padded[under] != padded[pIdx] ? 1f : FluidState.Level(paddedState[under]) / (float)FluidState.MaxLevel);
+        }
+
         for (var face = 0; face < 6; face++)
         {
+            if (frays && face > 3) continue;
             var neighbor = padded[pIdx + ChunkFaceTables.FaceNeighborDelta[face]];
 
             // Two fluid cells share no face: their sloped tops already meet at the corners. A
             // submerged plant's cell is full of the fluid too, so no face is drawn against it
-            if (BlockType.HoldsFluid(neighbor)) continue;
+            if (BlockType.HoldsFluid(neighbor) && !(frays && ShowsThroughSpray(padded, paddedState, pIdx + ChunkFaceTables.FaceNeighborDelta[face], veil)))
+                continue;
             if (face != 4 && BlockType.Occludes(neighbor)) continue;
             // A full column pressed against a ceiling has a coplanar top face - drop it
             // instead of z-fighting the block above
@@ -107,6 +121,16 @@ internal static class FluidEmitter
                 ChunkFaceTables.CropUv(face, a), ChunkFaceTables.CropUv(face, b), ChunkFaceTables.CropUv(face, c), ChunkFaceTables.CropUv(face, d), tile,
                 ChunkFaceTables.ShadeLut[(face << 2) | 3], light, 254);
 
+            if (frays)
+            {
+                var span = CollectionsMarshal.AsSpan(vertices);
+                span[^4].WaterSurface = a.Y > 0f ? veilTop : veilBottom;
+                span[^3].WaterSurface = b.Y > 0f ? veilTop : veilBottom;
+                span[^2].WaterSurface = c.Y > 0f ? veilTop : veilBottom;
+                span[^1].WaterSurface = d.Y > 0f ? veilTop : veilBottom;
+                continue;
+            }
+
             // EmitQuad appended a, b, c, d in that order; each vertex takes its (X, Z) corner's
             // flow code (LowerCorner keeps X/Z at 0 or 1, so side and bottom vertices do too)
             if (anyFlow)
@@ -119,6 +143,20 @@ internal static class FluidEmitter
             }
         }
     }
+
+    /// <summary>Whether mist hangs at the cell: a fraying fall's first row under the lip, or the end of one of its strands.</summary>
+    internal static bool IsSprayVent(ushort[] padded, byte[] paddedState, int pIdx)
+    {
+        var id = padded[pIdx];
+        if (!BlockType.IsFrayingFluid(id) || !FluidState.IsFalling(paddedState[pIdx])) return false;
+        int above = pIdx + ChunkFaceTables.FaceNeighborDelta[4], under = pIdx + ChunkFaceTables.FaceNeighborDelta[5];
+        return padded[under] != id || padded[above] == id && !FluidState.IsFalling(paddedState[above]);
+    }
+
+    // Whether the fluid cell beside a falling one is spray so much thinner that the whole water shows through its holes
+    private static bool ShowsThroughSpray(ushort[] padded, byte[] paddedState, int beside, int veil) =>
+        BlockType.IsFrayingFluid(padded[beside]) && FluidState.IsFalling(paddedState[beside])
+                                                 && FluidState.Level(paddedState[beside]) > veil + 1;
 
     /// <summary>
     /// Fills the four per-corner flow codes of the fluid cell at <paramref name="pIdx"/>

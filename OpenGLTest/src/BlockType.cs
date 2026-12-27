@@ -168,6 +168,7 @@ public sealed record BlockType
     internal static bool[] WetsById = new bool[256];
     // Whether the fluid never moves (flow.still) and whether it restores what is petrified (flow.restores)
     internal static bool[] StillFluidById = new bool[256];
+    internal static bool[] FrayingFluidById = new bool[256];
     internal static bool[] RestoresById = new bool[256];
 
     // Contact hardening: a fluid cell holding HardensTouchingId next to it becomes HardensToId
@@ -1011,6 +1012,9 @@ public sealed record BlockType
     /// <summary>Whether this fluid stays as it was laid (<c>flow.still</c>, see <see cref="IsStillFluid"/>).</summary>
     public bool FluidStill { get; init; }
 
+    /// <summary>Whether a fall of this fluid frays into spray (<c>flow.frays</c>, see <see cref="IsFrayingFluid"/>).</summary>
+    public bool FluidFrays { get; init; }
+
     /// <summary>Whether a petrified thing in this fluid turns back (<c>flow.restores</c>, see <see cref="Restores"/>).</summary>
     public bool FluidRestores { get; init; }
 
@@ -1321,6 +1325,9 @@ public sealed record BlockType
     /// <summary>Whether a block id is a fluid the simulation never touches (its <c>flow.still</c>): it neither spreads,
     /// falls nor dries up, no bucket or pipe takes it, and it stands as it was laid even with its walls gone.</summary>
     public static bool IsStillFluid(ushort blockId) => StillFluidById[blockId];
+
+    /// <summary>Whether a fall of this fluid frays into spray (<c>flow.frays</c>): its falling cells' level bits hold how far.</summary>
+    public static bool IsFrayingFluid(ushort blockId) => FrayingFluidById[blockId];
 
     /// <summary>Whether a petrified item lying in this fluid is restored (its <c>flow.restores</c>,
     /// <see cref="Items.Item.Petrified"/>).</summary>

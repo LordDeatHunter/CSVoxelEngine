@@ -40,7 +40,7 @@ internal static class LodCellRules
                 continue;
             }
 
-            int solid = 0, fluid = 0, clear = 0, top = -1;
+            int solid = 0, fluid = 0, clear = 0, frayed = 0, top = -1;
             var m = 0;
             for (var dx = 0; dx < 2; dx++)
             for (var dy = 0; dy < 2; dy++)
@@ -61,6 +61,7 @@ internal static class LodCellRules
                         break;
                     case MapCellKind.Fluid:
                         fluid++;
+                        if (BlockType.IsFrayingFluid(id)) frayed++;
                         top = Math.Max(top, dy * inCellBlocks + (fluidTop.IsEmpty ? 0 : fluidTop[i]));
                         break;
                     default:
@@ -75,7 +76,8 @@ internal static class LodCellRules
                 outIds[o] = MostCommon(members, exposed, MapCellKind.Solid, exposedOnly: true)
                     ?? MostCommon(members, exposed, MapCellKind.Solid, exposedOnly: false)!.Value;
             }
-            else if (fluid > 0 && fluid >= clear)
+            // A fall is a few blocks thin, so one strand of it keeps the cell where a pool needs half
+            else if (fluid > 0 && (fluid >= clear || frayed >= 2))
             {
                 outIds[o] = MostCommon(members, exposed, MapCellKind.Fluid, exposedOnly: false)!.Value;
                 outFluidTop[o] = (byte)top;

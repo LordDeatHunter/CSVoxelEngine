@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.WorldGen.Sky.Ground;
+using VoxelEngine.WorldGen.Sky.Wonders;
+using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.WorldGen.Sky.Islands;
 
@@ -25,8 +27,26 @@ internal static class SkyIslandFeatures
         }
 
         if (size >= SkyIslandBodyConfig.OrchardMinReach && roll < SkyIslandBodyConfig.OrchardChance) return SkyIslandFeature.Orchard;
+        roll -= SkyIslandBodyConfig.OrchardChance;
+        if (tier == SkyIslandBodyConfig.Tiers - 1 || form is SkyIslandForm.Shard) return SkyIslandFeature.None;
+
+        if (roll < SkyWonderConfig.HollowChance)
+            return size >= SkyWonderConfig.HollowMinReach ? SkyIslandFeature.Hollow : SkyIslandFeature.None;
+        roll -= SkyWonderConfig.HollowChance;
+        if (roll < SkyWonderConfig.GroveChance)
+            return size >= SkyWonderConfig.GroveMinReach ? SkyIslandFeature.Grove : SkyIslandFeature.None;
+        roll -= SkyWonderConfig.GroveChance;
+        if (roll < SkyWonderConfig.FallsChance) return SkyIslandFeature.Falls;
         return SkyIslandFeature.None;
     }
+
+    /// <summary>How far a feature may hang under its island's land.</summary>
+    internal static int HangOf(SkyIslandFeature feature) => feature switch
+    {
+        SkyIslandFeature.Grove => SkyWonderConfig.GroveHang,
+        SkyIslandFeature.Falls => SkyWonderConfig.FallMaxLength,
+        _ => 0,
+    };
 
     /// <summary>The land with the plan's feature built in, or the land itself where it has none or refuses it; land that rolled
     /// none may hold a pond (<see cref="SkyPonds"/>), which is no feature.</summary>
@@ -34,8 +54,18 @@ internal static class SkyIslandFeatures
     {
         SkyIslandFeature.Lake => BuildLake(plan, land) ?? land,
         SkyIslandFeature.Orchard => BuildOrchard(plan, land) ?? land,
+        SkyIslandFeature.Hollow => HollowCarver.TryCarve(plan, land) ?? land,
+        SkyIslandFeature.Grove => BuildGrove(plan, land),
+        SkyIslandFeature.Falls => FallDigger.TryDig(plan, land) ?? land,
         _ => SkyPonds.TryDig(plan, land) ?? land,
     };
+
+    // A grove hangs from the land as it is (SkyGrowths grows it), but not under a ruin
+    private static SkyIslandBody BuildGrove(SkyIslandPlan plan, SkyIslandBody land)
+    {
+        var island = SkyIsland.Of(plan);
+        return RuinPlacement.SkyRuinRolls(island, RuinPlacement.SkyHash(island)) ? land : land.With(SkyIslandFeature.Grove, plan.X, plan.Z, []);
+    }
 
     // A square pool sunk into a level spot of a meadow, its surface level with the middle and a curb at least as high
     // all round it

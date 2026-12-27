@@ -8,6 +8,7 @@ using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Sky.Homes;
+using VoxelEngine.WorldGen.Sky.Islands;
 using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.Commands.Definitions;
@@ -15,15 +16,16 @@ namespace VoxelEngine.Commands.Definitions;
 /// <summary>
 /// <c>/locate tower</c>, <c>/locate volcano</c>, <c>/locate pyramid</c>, <c>/locate den</c>, <c>/locate igloo</c>,
 /// <c>/locate ent</c>, <c>/locate oil</c>, <c>/locate basalt_ruin</c>, <c>/locate lost_garden</c>,
-/// <c>/locate sky_home</c> and <c>/locate sky_hamlet</c>: the nearest battle tower, volcano, desert
-/// pyramid, spider den, igloo, sleeping forest ent, desert oil pool, basalt ruin, Lost Garden, sky home or sky hamlet, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
+/// <c>/locate sky_home</c>, <c>/locate sky_hamlet</c>, <c>/locate hollow_island</c>, <c>/locate hanging_grove</c> and
+/// <c>/locate sky_waterfall</c>: the nearest battle tower, volcano, desert
+/// pyramid, spider den, igloo, sleeping forest ent, desert oil pool, basalt ruin, Lost Garden, sky home, sky hamlet or strange sky island, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
 /// it (<see cref="Tower"/>, <see cref="Volcano"/>, <see cref="Pyramid"/>, <see cref="Den"/>, <see cref="BasaltRuin"/>). Reads worldgen, so
 /// it runs where the seed is: singleplayer, or the server for a connected player, searched from that player's eye.
 /// </summary>
 public static class LocateCommand
 {
     public static void Register(CommandDispatcher dispatcher) => dispatcher.Register(
-        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, desert pyramid, spider den, igloo, sleeping forest ent, oil pool, basalt ruin, Lost Garden, sky home or sky hamlet")
+        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, desert pyramid, spider den, igloo, sleeping forest ent, oil pool, basalt ruin, Lost Garden, sky home, sky hamlet, hollow island, hanging grove or sky waterfall")
             .Then(Cmd.Literal("tower").Executes(c =>
             {
                 var (text, link) = Tower(c.Self.Feet, c.Source.Host.Towers, c.Source.Host.WorldSource);
@@ -58,6 +60,24 @@ public static class LocateCommand
                 var feet = c.Self.Feet;
                 var source = c.Source.Host.WorldSource;
                 InBackground(c, SearchingSkyHamlet, () => SkyHamlet(feet, source));
+            }))
+            .Then(Cmd.Literal("hollow_island").Executes(c =>
+            {
+                var feet = c.Self.Feet;
+                var source = c.Source.Host.WorldSource;
+                InBackground(c, SearchingHollow, () => HollowIsland(feet, source));
+            }))
+            .Then(Cmd.Literal("hanging_grove").Executes(c =>
+            {
+                var feet = c.Self.Feet;
+                var source = c.Source.Host.WorldSource;
+                InBackground(c, SearchingHangingGrove, () => HangingGrove(feet, source));
+            }))
+            .Then(Cmd.Literal("sky_waterfall").Executes(c =>
+            {
+                var feet = c.Self.Feet;
+                var source = c.Source.Host.WorldSource;
+                InBackground(c, SearchingWaterfall, () => SkyWaterfall(feet, source));
             }))
             .Then(Cmd.Literal("den").Executes(c =>
             {
@@ -197,6 +217,36 @@ public static class LocateCommand
     {
         if (!StructureLocator.TryFindSkyHome(kind, (int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z), rings, out var found, source))
             return (string.Create(CultureInfo.InvariantCulture, $"No {name} within {rings * cellBlocks} blocks"), null);
+        return Found($"Nearest {name} at ", found);
+    }
+
+    /// <summary>The lines a background <c>/locate</c> of a strange sky island answers at once, before its search is done.</summary>
+    public const string SearchingHollow = "Searching for the nearest hollow island...";
+    public const string SearchingHangingGrove = "Searching for the nearest hanging grove...";
+    public const string SearchingWaterfall = "Searching for the nearest sky waterfall...";
+
+    /// <summary>
+    /// The answer for a search from <paramref name="feet"/>: the nearest hollow sky island
+    /// (<see cref="StructureLocator.TryFindSkyWonder"/>), its mouth linked to a teleport into it, or a line with no link when
+    /// none is found (every world but a Dynamic one); one an imported map in <paramref name="source"/> covers is skipped.
+    /// </summary>
+    public static (string Text, ChatLink? Link) HollowIsland(Vector3 feet, IWorldSource? source = null) =>
+        SkyWonder(SkyIslandFeature.Hollow, "hollow island", feet, source);
+
+    /// <summary><see cref="HollowIsland"/> for the nearest hanging grove, linked to a teleport onto its first ledge.</summary>
+    public static (string Text, ChatLink? Link) HangingGrove(Vector3 feet, IWorldSource? source = null) =>
+        SkyWonder(SkyIslandFeature.Grove, "hanging grove", feet, source);
+
+    /// <summary><see cref="HollowIsland"/> for the nearest waterfall over an island's rim, linked to a teleport onto the bank
+    /// beside its lip.</summary>
+    public static (string Text, ChatLink? Link) SkyWaterfall(Vector3 feet, IWorldSource? source = null) =>
+        SkyWonder(SkyIslandFeature.Falls, "sky waterfall", feet, source);
+
+    private static (string Text, ChatLink? Link) SkyWonder(SkyIslandFeature feature, string name, Vector3 feet, IWorldSource? source)
+    {
+        var (x, y, z) = feet.BlockCell();
+        if (!StructureLocator.TryFindSkyWonder(feature, x, y, z, out var found, source))
+            return (string.Create(CultureInfo.InvariantCulture, $"No {name} within {SkyWonderConfig.LocateBlocks} blocks"), null);
         return Found($"Nearest {name} at ", found);
     }
 

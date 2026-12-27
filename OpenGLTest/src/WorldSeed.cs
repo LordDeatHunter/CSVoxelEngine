@@ -24,6 +24,7 @@ using VoxelEngine.WorldGen.RailTunnels;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Sky.Ground;
 using VoxelEngine.WorldGen.Sky.Islands;
+using VoxelEngine.WorldGen.Sky.Wonders;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -211,6 +212,7 @@ public static class WorldSeed
         SkyTrees.ResetCache();
         SkyPonds.ResetCache();
         BalancingStones.ResetCache();
+        SkyGrowths.ResetCache();
         TowerPlacement.ResetCache();
         WorldGen.Igloos.IglooSites.ResetCache();
         WorldGen.Ents.EntSites.ResetCache();

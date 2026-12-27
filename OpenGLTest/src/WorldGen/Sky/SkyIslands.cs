@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using VoxelEngine.WorldGen.Sky.Islands;
+using VoxelEngine.WorldGen.Sky.Wonders;
 
 namespace VoxelEngine.WorldGen.Sky;
 
@@ -154,7 +155,7 @@ public static class SkyIslands
         {
             // The built land knows its own reach, far closer than the plan's bounds
             var body = plan.Body;
-            low = body.LowY - SkyIslandConfig.SkyVineMaxLength;
+            low = Math.Min(body.LowY - SkyIslandConfig.SkyVineMaxLength, SkyGrowths.Of(plan).MinY);
             high = body.HighY + SkyIslandConfig.IslandFloraHeadroom;
             return;
         }
@@ -307,7 +308,7 @@ public static class SkyIslands
                 if (SkyIslandSites.At(x, y, z, tier) is not { } plan) continue;
                 if (plan.X + plan.Radius < box.MinX || plan.X - plan.Radius > box.MaxX || plan.Z + plan.Radius < box.MinZ
                     || plan.Z - plan.Radius > box.MaxZ || plan.Y + plan.Rise + SkyIslandConfig.IslandFloraHeadroom < box.MinY
-                    || plan.Y - plan.Drop - SkyIslandConfig.SkyVineMaxLength > box.MaxY)
+                    || plan.Y - plan.Drop - plan.Hang - SkyIslandConfig.SkyVineMaxLength > box.MaxY)
                     continue;
                 sink.Add(SkyIsland.Of(plan));
             }

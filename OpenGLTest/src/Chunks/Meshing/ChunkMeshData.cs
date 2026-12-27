@@ -34,6 +34,10 @@ public record ChunkMeshData(List<Vertex> Vertices, List<uint> Indices,
     /// vents steam), or null when there are none.</summary>
     public ushort[]? SpringVents { get; init; }
 
+    /// <summary>Local <see cref="Chunk.Idx"/> indices of the cells mist hangs at on a fall that frays into spray
+    /// (<c>flow.frays</c>): where it leaves the land and where it ends, or null when there are none.</summary>
+    public ushort[]? SprayVents { get; init; }
+
     /// <summary>
     /// Chunk-local points of the flames of the blocks that burn one (<see cref="BlockType.FlamePoints"/>,
     /// already turned to each cell's facing), or null when there are none.

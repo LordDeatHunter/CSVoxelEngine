@@ -289,6 +289,8 @@ internal static class BlockFieldRules
                 $"Block '{path}' has flow.still with a tickDivisor or a range; a still fluid never moves.");
         if (flow?.Still == true && (flow.HardensTo ?? flow.HardensTouching) != null)
             throw new InvalidOperationException($"Block '{path}' has flow.still with a hardening; a still fluid never changes.");
+        if (flow?.Frays == true && flow.Still != true)
+            throw new InvalidOperationException($"Block '{path}' has flow.frays without flow.still; a fluid that flows owns its levels.");
         var swimSpeed = flow?.SwimSpeed ?? 1f;
         if (!float.IsFinite(swimSpeed) || swimSpeed <= 0f || swimSpeed > 1f)
             throw new InvalidOperationException(

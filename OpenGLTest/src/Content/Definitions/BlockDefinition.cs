@@ -1391,6 +1391,11 @@ public sealed class BlockDefinition
         /// false.</summary>
         public bool? Still { get; set; }
 
+        /// <summary>Whether a falling cell of this still fluid holds in its level bits how far the fall has frayed into
+        /// spray there, 0 whole to 7 the last of it, which is drawn as white water with ever more holes. Needs
+        /// <see cref="Still"/>, since a fluid that flows owns its levels. Default false.</summary>
+        public bool? Frays { get; set; }
+
         /// <summary>Whether a petrified item lying in the fluid turns back into what it was
         /// (<see cref="ItemDefinition.Petrified"/>). Default false.</summary>
         public bool? Restores { get; set; }

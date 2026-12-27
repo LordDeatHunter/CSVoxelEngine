@@ -305,6 +305,7 @@ internal static class BlockLoader
             FluidInfinite = definition.Flow?.Infinite ?? true,
             FluidSwimSpeed = flowTuning.SwimSpeed,
             Wets = flowTuning.Wets,
+            FluidFrays = definition.Flow?.Frays ?? false,
             FluidStill = definition.Flow?.Still ?? false,
             FluidRestores = definition.Flow?.Restores ?? false,
             EyeFog = flowTuning.EyeFog,
@@ -381,6 +382,7 @@ internal static class BlockLoader
         BlockType.SwimSpeedById[id] = type.FluidSwimSpeed;
         BlockType.WetsById[id] = type.Wets;
         BlockType.StillFluidById[id] = type.FluidStill;
+        BlockType.FrayingFluidById[id] = type.FluidFrays;
         BlockType.RestoresById[id] = type.FluidRestores;
         BlockType.HardensToById[id] = type.HardensToId;
         BlockType.HardensTouchingById[id] = type.HardensTouchingId;

@@ -5,6 +5,7 @@ using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Shapes;
 using VoxelEngine.WorldGen.Sky.Islands;
+using VoxelEngine.WorldGen.Sky.Wonders;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Structures.Citadels;
@@ -200,6 +201,10 @@ public static class SkyCloudBatches
         for (var z = Math.Max(minZ - Gap, body.MinZ); z <= Math.Min(maxZ + Gap, body.MaxZ); z++)
             foreach (ref readonly var span in body.At(x, z))
                 if (cloud.IsNear(x, z, span.Bottom, span.Water + SkyIslandConfig.IslandFloraHeadroom, Gap)) return false;
+
+        // A fall may drop through a cloud; the trees of a grove may not stand in one
+        if (body.Feature == SkyIslandFeature.Grove
+            && SkyGrowths.Of(island).Meets(minX - Gap, minY - Gap, minZ - Gap, maxX + Gap, maxY + Gap, maxZ + Gap)) return false;
 
         return !RuinPlacement.TryFindSkySite(island, out _, out _, out var ruinX, out var ruinZ, out var top)
                || top - Gap > maxY || top + StructureRegistry.MaxSize + Gap < minY

@@ -37,6 +37,8 @@ internal static class SkyStands
             var x = x0 + SkyGroundConfig.TreeMargin + (int)(SplitMix64.Unit(roll, 0) * Room);
             var z = z0 + SkyGroundConfig.TreeMargin + (int)(SplitMix64.Unit(roll, 1) * Room);
             if (!SkyTrees.TryPickRootIsland(x, z, storey, SplitMix64.Unit(roll, 3), out var island, out var top)) continue;
+            // A tree in a hollow's room would fill it
+            if (island.Plan?.Body.Room?.IsFloor(x, z, top) == true) continue;
             var palette = SkyBiomes.PaletteOfColumn(island, x, z);
             var (tree, chance) = SkyWoods.TreeAt(island, palette, SkyBiomes.OfColumn(island, x, z), x, z, SplitMix64.Unit(roll, 4));
             if (island.IsLandmass) chance = GardenPlacement.TreeChanceAt(island, x, z, chance);

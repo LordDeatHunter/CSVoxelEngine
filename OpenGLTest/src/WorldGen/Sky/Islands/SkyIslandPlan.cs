@@ -50,6 +50,9 @@ public sealed record SkyIslandPlan
     internal int Rise { get; init; }
     internal int Drop { get; init; }
 
+    /// <summary>How much farther down than its land its feature may hang: a grove's trees, a fall. 0 on most.</summary>
+    internal int Hang { get; init; }
+
     /// <summary>The world column of its center and its ground level.</summary>
     public int X { get; init; }
     public int Y { get; init; }

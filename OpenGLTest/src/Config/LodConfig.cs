@@ -27,6 +27,9 @@ public static class LodConfig
     /// </summary>
     public const int BandHeadroomBlocks = 48;
 
+    /// <summary>The shortest run of fraying water that is drawn from afar as a fall, in blocks.</summary>
+    public const int LeastFallBlocks = 8;
+
     /// <summary>How long the scanner waits when there is nothing to scan, in milliseconds.</summary>
     public const int ScannerIdleMs = 250;
 

@@ -1,5 +1,6 @@
 using VoxelEngine.Content;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Sky.Wonders;
 
 namespace VoxelEngine.WorldGen.Sky.Ground;
 
@@ -44,10 +45,12 @@ internal static class SkyCover
         var dress = new SkyDress(palette.Top, palette.Soil, SoilUnder(slope), palette.Core, Vine: SkyFlora.VineLength(palette, x, z));
         if (water > top)
         {
-            var afloat = biome != SkyBiome.FrostHighland && SkyBiomes.Hash(x, z, PadSalt) % SkyGroundConfig.LilyPadRate == 0;
+            // No pad lies on water that runs
+            var afloat = biome != SkyBiome.FrostHighland && island.Plan?.Body.Spill == null && SkyBiomes.Hash(x, z, PadSalt) % SkyGroundConfig.LilyPadRate == 0;
             return dress with { Top = palette.Soil, SoilDepth = 1, Afloat = afloat ? LilyPad : BlockType.Air };
         }
 
+        if (island.Plan?.Body.Room is { } room && room.IsFloor(x, z, top)) return HollowFloor.Dress(biome, x, z, dress);
         if (biome == SkyBiome.BalancingStones && !SkyGravel.TryDress(island, x, z, top, slope, ref dress)) return dress;
         if (IsBareRock(x, z, slope)) return dress with { Top = palette.Core, SoilDepth = 0 };
         if (biome == SkyBiome.FrostHighland)

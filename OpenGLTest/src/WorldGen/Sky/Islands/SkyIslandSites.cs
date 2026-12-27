@@ -76,7 +76,7 @@ internal static class SkyIslandSites
         var plan = SkyIslandForms.Lay(hash, cell.Tier);
         var side = SkyIslandBodyConfig.CellBlocks[cell.Tier];
         var height = SkyIslandBodyConfig.CellHeight[cell.Tier];
-        var lowest = WorldGenerationConfig.SkyIslandBottomY + plan.Drop + SkyIslandConfig.SkyVineMaxLength;
+        var lowest = WorldGenerationConfig.SkyIslandBottomY + plan.Drop + plan.Hang + SkyIslandConfig.SkyVineMaxLength;
         var highest = WorldGenerationConfig.SkyIslandTopY - plan.Rise - SkyIslandConfig.IslandFloraHeadroom;
         for (var attempt = 0; attempt < SkyIslandBodyConfig.PlaceTries; attempt++)
         {

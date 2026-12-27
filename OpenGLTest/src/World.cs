@@ -134,6 +134,7 @@ public class World
     private readonly LeafParticleSystem _leaves = new();
     private readonly BlockDebrisSystem _debris = new();
     private readonly Simulation.Tapping.TapDrips _tapDrips = new();
+    private readonly FallSpray? _fallSpray;
     private readonly GroundDust _dust = new();
 
     /// <summary>The subtle footsteps of the player and the walking mobs.</summary>
@@ -803,6 +804,7 @@ public class World
             Shrapnel = new BoneShrapnel(this, _chunkManager, _debris, serverMode);
             Ambient = new AmbientEffects(this, _chunkManager, _fire, _torchFire, _bubbles, _debris, _dropManager,
                 _falling, _tntManager, _mobs, _projectiles, serverMode, _campfires, _kilns, _goblins);
+            if (!serverMode) _fallSpray = new FallSpray(_chunkManager, _fire, Sounds);
             if (!serverMode)
                 WormEffects = new SandwormEffects(this, _debris, _chunkManager, Ambient.Heave);
             _dropManager.InstanceLoot = (id, cell) => Lanterns.DropRemoved(id, cell, _dropManager);
@@ -1681,6 +1683,7 @@ public class World
         Statues.Animate((float)deltaTime);
         Taps.Animate((float)deltaTime, _chunkManager);
         _tapDrips.Update((float)deltaTime, this);
+        _fallSpray?.Update((float)deltaTime, Camera.RenderEye);
         ChestLids.Update((float)deltaTime, ChestPanel.OpenCell);
         // A client holds no chest contents: its server sends the matches
         ChestFilter.Update((float)deltaTime, Inventory, chests: null, _chunkManager, Camera.Position);
@@ -1921,6 +1924,7 @@ public class World
         _casting.Update((float)deltaTime, _chunkManager, _dropManager, LocalPlayer.LocalContext(), InteractionReach, _kilns);
         Taps.Update((float)deltaTime, _chunkManager, LocalPlayer.LocalContext(), InteractionReach);
         if (!_serverMode) _tapDrips.Update((float)deltaTime, this);
+        _fallSpray?.Update((float)deltaTime, Camera.RenderEye);
         Ambient.GatherStationFires((float)deltaTime);
         Ambient.AddGoblinTorches();
         // The lighting clock (window time plus VOXEL_TIME), so the smoke blows the way the leaves lean

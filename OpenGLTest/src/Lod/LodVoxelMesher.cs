@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Chunks.Sources;
@@ -11,6 +12,7 @@ using VoxelEngine.Lod.Cells;
 using VoxelEngine.Map;
 using VoxelEngine.Rendering.Geometry;
 using VoxelEngine.Simulation.Fluids;
+using VoxelEngine.WorldGen.Sky.Wonders;
 
 namespace VoxelEngine.Lod;
 
@@ -115,7 +117,7 @@ internal static class LodVoxelMesher
         private int[] _skyTop = [];
         private Vector3[] _grassTint = [], _foliageTint = [], _skyTint = [];
         private float _yMin = float.MaxValue, _yMax = float.MinValue;
-        private bool _full;
+        private bool _full, _hasFalls;
 
         internal Builder(int level, int rx, int rz, int span, MeshBufferPool? buffers)
         {
@@ -163,6 +165,7 @@ internal static class LodVoxelMesher
                     var id = cells?.Get(_level, x, y, z) ?? unscanned;
                     _grid[i] = id;
                     _kind[i] = KindOfId(id);
+                    _hasFalls |= _kind[i] == Fluid && BlockType.IsFrayingFluid(id);
                     _tops[i] = (byte)(cells?.FluidTop(_level, x, y, z) ?? 0);
                 }
             }
@@ -246,6 +249,7 @@ internal static class LodVoxelMesher
             for (var face = 0; face < 6; face++)
                 EmitFaces(face, x0, y0, z0, water: false);
             EmitFaces(TopFace, x0, y0, z0, water: true);
+            if (_hasFalls) EmitFalls(x0, y0, z0);
 
             var opaqueCount = _indices.Count - opaqueFirst;
             var waterCount = _waterIndices.Count - waterFirst;
@@ -361,8 +365,55 @@ internal static class LodVoxelMesher
             var i = Index(x, y, z);
             if (_kind[i] != Fluid) return 0;
             var above = KindAt(x, y + 1, z);
-            if (above == Fluid || Occludes(above)) return 0;
+            if (above == Fluid || Occludes(above) || IsStrandTop(x, y, z)) return 0;
             return 0x80000000u | (uint)_tops[i] << 16 | _grid[i];
+        }
+
+        // The top of a strand of spray that starts beside a taller part of its fall: no sheet closes it
+        private bool IsStrandTop(int x, int y, int z)
+        {
+            var id = IdAt(x, y, z);
+            if (!BlockType.IsFrayingFluid(id) || IdAt(x, y - 1, z) != id) return false;
+            return IdAt(x - 1, y + 1, z) == id || IdAt(x + 1, y + 1, z) == id || IdAt(x, y + 1, z - 1) == id || IdAt(x, y + 1, z + 1) == id;
+        }
+
+        // The sides of the falls that fray into spray, the only fluid sides drawn from afar. The cells hold no state, so how
+        // thin the water is comes from how far down its fall a cell lies
+        private void EmitFalls(int x0, int y0, int z0)
+        {
+            for (var x = x0; x < x0 + _side; x++)
+            for (var y = y0; y < y0 + _side; y++)
+            for (var z = z0; z < z0 + _side; z++)
+            {
+                var id = _grid[Index(x, y, z)];
+                if (_kind[Index(x, y, z)] != Fluid || !BlockType.IsFrayingFluid(id)) continue;
+                int top = y, bottom = y;
+                while (IdAt(x, top + 1, z) == id) top++;
+                while (IdAt(x, bottom - 1, z) == id) bottom--;
+                var rows = top - bottom + 1;
+                // A step of the stream, not its fall
+                if (rows * _cell < LodConfig.LeastFallBlocks) continue;
+                EmitFallSides(x, y, z, BlockType.ById[id]!.Top, (top - y) / (float)rows, (top - y + 1) / (float)rows);
+            }
+        }
+
+        private void EmitFallSides(int x, int y, int z, ushort tile, float downTop, float downBottom)
+        {
+            var min = new Vector3(x * _cell, _cyLo * Chunk.Size + y * _cell, z * _cell);
+            var max = min + new Vector3(_cell);
+            ushort whole = Vertex.EncodeWaterVeil(SkyFall.ThinnessAt(downTop)), thin = Vertex.EncodeWaterVeil(SkyFall.ThinnessAt(downBottom));
+            Span<byte> shades = stackalloc byte[4];
+            for (var face = 0; face < TopFace; face++)
+            {
+                var normal = Chunk.CubeFaces[face].normal;
+                var beside = KindAt(x + (int)normal.X, y, z + (int)normal.Z);
+                if (beside == Fluid || Occludes(beside)) continue;
+                shades.Fill(ChunkFaceTables.ShadeLut[(face << 2) | 3]);
+                var first = _waterVertices.Count;
+                AddQuad(_waterVertices, _waterIndices, face, face, min, max, Vector3.One, tile, shades, 1f, 254, null, 0);
+                foreach (ref var vertex in CollectionsMarshal.AsSpan(_waterVertices)[first..])
+                    vertex.WaterSurface = vertex.Position.Y > min.Y + 0.5f * _cell ? whole : thin;
+            }
         }
 
         private void EmitFace(int face, int x, int y, int z, ReadOnlySpan<int> size, uint key)

@@ -313,6 +313,16 @@ public static class ParticleConfig
     public const int SpringSteamCount = 2;
     public const float SpringSteamSpread = 0.35f;
 
+    // Spray of a fraying fall (FallSpray): puffs a second over every vent in range, the reach it gathers within, the caps,
+    // and the fall's murmur
+    public const float FallSprayPerSecond = 0.55f;
+    public const float FallSprayRadius = 72f;
+    public const int FallSprayMaxVents = 48;
+    public const int FallSprayMaxPuffsPerFrame = 4;
+    public const float FallSpraySpread = 1.4f;
+    public const float FallMurmurSeconds = 3f;
+    public const float FallMurmurVolume = 0.45f;
+
     // Slice trail (SliceTrail, SliceTrailRibbon, SliceTrailGlow, SliceTrailRenderer)
     // A glowing ribbon behind a swinging blade's tip: samples in the swinging player's owner
     // frame, a tapered Catmull-Rom ribbon over them, and a procedural glow drawn additively.

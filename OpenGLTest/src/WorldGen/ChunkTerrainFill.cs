@@ -24,6 +24,7 @@ using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Sky.Ground;
+using VoxelEngine.WorldGen.Sky.Wonders;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -804,6 +805,9 @@ internal static class ChunkTerrainFill
         if (SkyIslandConfig.SkyIslandsEnabled && Admits(stampGates, SkyIslandGenerator.WriteBand(), worldY0))
         {
             SkyIslandGenerator.Stamp(blocks, worldX0, worldY0, worldZ0);
+            var state = chunk.StateArray;
+            SkyGrowths.Stamp(blocks, ref state, worldX0, worldY0, worldZ0);
+            chunk.StateArray = state;
             BalancingStones.Stamp(blocks, worldX0, worldY0, worldZ0);
         }
         timer?.Mark(Stage.SkyIslands);

@@ -54,7 +54,7 @@ internal static class SkyIslandBuilder
 
         var side = wide * Step;
         var spans = CollectSpans(scratch.Cells, side, words, plan.Y + low * Step, plan, half * Step, out var first);
-        KeepLargestBody(side, ref first, ref spans);
+        SkySpanParts.KeepLargest(side, side, first, ref spans);
         return Finish(plan, plan.X - half * Step, plan.Z - half * Step, side, first, spans);
     }
 
@@ -243,54 +243,6 @@ internal static class SkyIslandBuilder
         }
 
         return -1;
-    }
-
-    // Drops every span that is not part of the biggest body: two spans touch where neighboring columns share a row
-    private static void KeepLargestBody(int side, ref int[] first, ref List<SkySpan> spans)
-    {
-        var parent = new int[spans.Count];
-        for (var i = 0; i < parent.Length; i++) parent[i] = i;
-        for (var column = 0; column < side * side; column++)
-        {
-            if (first[column] == first[column + 1]) continue;
-            if (column % side != 0) Link(first, spans, parent, column, column - 1);
-            if (column >= side) Link(first, spans, parent, column, column - side);
-        }
-
-        var cells = new int[spans.Count];
-        var best = 0;
-        for (var i = 0; i < parent.Length; i++)
-        {
-            var root = Root(parent, i);
-            cells[root] += spans[i].Top - spans[i].Bottom + 1;
-            if (cells[root] > cells[best]) best = root;
-        }
-
-        var kept = new List<SkySpan>(spans.Count);
-        for (var column = 0; column < side * side; column++)
-        {
-            var from = first[column];
-            first[column] = kept.Count;
-            for (var i = from; i < first[column + 1]; i++)
-                if (Root(parent, i) == best) kept.Add(spans[i]);
-        }
-
-        first[^1] = kept.Count;
-        spans = kept;
-    }
-
-    private static void Link(int[] first, List<SkySpan> spans, int[] parent, int a, int b)
-    {
-        for (var i = first[a]; i < first[a + 1]; i++)
-        for (var j = first[b]; j < first[b + 1]; j++)
-            if (spans[i].Bottom <= spans[j].Top && spans[j].Bottom <= spans[i].Top)
-                parent[Root(parent, i)] = Root(parent, j);
-    }
-
-    private static int Root(int[] parent, int i)
-    {
-        while (parent[i] != i) i = parent[i] = parent[parent[i]];
-        return i;
     }
 
     // Trims the box to the land and builds the feature in
