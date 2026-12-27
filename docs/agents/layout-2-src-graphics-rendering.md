@@ -1143,6 +1143,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
           GuidePlanRenderer.cs # a multiblock's plan: materials, its blocks in 3D up to a layer, the slider
           GhostPass.cs         # the shown structure's outlined cells, after the translucent pass
           GhostBlocks.cs       # its missing blocks as one translucent mesh, built on a worker, after the clouds
+          ScanGlowPass.cs      # the shimmer over a block the open codex has not studied yet, on the whole object
         BookMenuRenderer.cs    # draws the open book (BookMenuView at BookMenuLayout): aspects, study, spells, the guide's pages
         IconCapture.cs         # renders one item, block or mob icon into pixels inside a UI pass (32x32, or DevStudio's portraits)
         BlockFireRenderer.cs   # draws every burning block as one batch (char on its faces, flame sheets off them) from each

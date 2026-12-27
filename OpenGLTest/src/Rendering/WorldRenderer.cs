@@ -12,6 +12,8 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Interaction.Wheels;
 using VoxelEngine.Items;
 using VoxelEngine.Lod;
+using VoxelEngine.Magic.Arcana;
+using VoxelEngine.Magic.Book;
 using VoxelEngine.Map;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Particles;
@@ -448,6 +450,8 @@ internal sealed class WorldRenderer
             FrameProfiler.End(ProfileSection.SelectPass);
         }
 
+        RenderScanGlow(renderManager);
+
         // The bosses' ground marks: translucent decals on the ground an attack will strike, and the frost ring of a yeti's
         // slam, drawn over the finished terrain and entities but before the water, which blends over them like over the
         // ground itself
@@ -774,6 +778,25 @@ internal sealed class WorldRenderer
         var apart = new Vector3(hub.X - cell.X, hub.Y - cell.Y, hub.Z - cell.Z);
         var drum = WheelShape.DrumOf(blockId, _chunkManager.GetStateGlobal(cell.X, cell.Y, cell.Z));
         return [new BlockHitbox(drum.Min + apart, drum.Max + apart)];
+    }
+
+    // The shimmer over the block the open codex could study here (ScanGlowPass), on the whole of a multiblock; over it, the
+    // crack of a block being mined stays readable alone
+    private void RenderScanGlow(RenderManager renderManager)
+    {
+        var hold = _world.Scans.Hold;
+        BlockHitbox[]? boxes = null;
+        var cell = Vector3.Zero;
+        if (!Camera.Scene.IsViewing && !LeftClick.IsBreaking && hold is { Candidate: { Kind: ScanTargetKind.Block } block, CandidateVerdict: ScanVerdict.New })
+        {
+            cell = new Vector3(block.X, block.Y, block.Z);
+            var id = Edits.BlockIdAt(cell);
+            boxes = WholeBlock.OutlineAt(_chunkManager, id, block.X, block.Y, block.Z).Boxes;
+            // A wheel's outline is its disc: it is lit by the box round that
+            if (boxes.Length == 0) boxes = CrackBoxesAt(cell, id);
+        }
+        if (boxes != null || renderManager.ScanGlow.IsFading)
+            renderManager.ScanGlow.Render(Camera, cell, boxes, hold.Filling ? hold.Fill : 0f, Now);
     }
 
     /// <summary>

@@ -291,6 +291,12 @@ nothing new, a moment that is there (below). Holding right-click fills for `Book
 fills. A release under `ShortClickSeconds`, or a press on nothing, opens the menu instead. While the book is held
 it claims right-click: nothing else is used or placed.
 
+- **The shimmer** (`ScanGlowPass`, `scan-glow-*.glsl`, fed by `WorldRenderer.RenderScanGlow`): while the candidate is a block
+  the study does not have, the whole object it belongs to (`WholeBlock.OutlineAt`, so every cell of a multiblock) glows: veins
+  of violet and teal, a rim and a climbing band laid over the object's bounds, and a turning sigil on each side wide enough,
+  on the 32 px texel grid, added onto the block before the water. The hold fills the sigil's ring and brightens it all; it
+  goes grain by grain once the scan stands or the look leaves (`BookConfig.GlowInSeconds`, `GlowOutSeconds`). Only the
+  reader sees it, since it speaks of their own study.
 - **Rule:** `BookScanRules.Judge(player, target, scene, mobs, margin)` is the one judgement both sides run
   (`BookScanVerdict`: `Scanned`, `NoBook`, `NotAimedAt` for a thing out of reach, behind something or not on the
   holder's own ray, `NotCarried`, `NoMoment`, plus `TooFast` from `BookScans.Complete` when the hold begun with `Begin`

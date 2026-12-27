@@ -1,0 +1,35 @@
+{
+  // The codex's shimmer on blocks it has not studied: a full block, a plant, a formed multiblock as one whole, then the
+  // hold filling the sigil and the shimmer gone once scanned. Then the reader flies: both arms stay where they hover. VOXEL_TIME=250, both renderers.
+  "testWorld": { "floor": {}, "farLod": false },
+  "steps": [
+    { "op": "teleport", "pos": [0.5, 3, 3.5], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "select", "slot": 1 },
+    { "op": "give", "block": "item/codex_arcana", "count": 1 },
+    { "op": "setblock", "pos": [0, 2, 0], "block": "cobblestone" },
+    { "op": "setblock", "pos": [0, 1, 0], "block": "dirt" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "block" },
+    { "op": "book", "action": "hold" },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "block-hold" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "book", "action": "release" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "block-scanned" },
+    { "op": "setblock", "pos": [0, 2, 0], "block": "air" },
+    { "op": "setblock", "pos": [0, 1, 0], "block": "air" },
+    { "op": "kiln", "block": "mud_brick_kiln", "pos": [0, 1, -1], "state": 1 },
+    { "op": "teleport", "pos": [2.5, 3.6, 3.5], "yaw": -115, "pitch": -22 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "multiblock" },
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [0.5, 12, 3.5], "yaw": -90, "pitch": 0 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "hovering" },
+    { "op": "walk", "keys": ["W"], "seconds": 1.2 },
+    { "op": "screenshot", "name": "flying" }
+  ]
+}

@@ -371,6 +371,7 @@ public class RenderManager : IDisposable
 
     /// <summary>The structure a held book shows in the world: its outlines and its ghost blocks.</summary>
     internal GhostPass Ghost { get; private set; }
+    internal ScanGlowPass ScanGlow { get; private set; }
 
     /// <summary>The station draws of the entity pass: the food on a campfire, the quern tops,
     /// what a kiln holds and the cast in a mold.</summary>
@@ -755,6 +756,7 @@ public class RenderManager : IDisposable
         }
         Selection = new SelectionPasses(gl, this);
         Ghost = new GhostPass(gl, this);
+        ScanGlow = new ScanGlowPass(gl);
         // Last, with every target and unit in place: the cloud draw's first-use cost lands here
         // rather than in the first frames (CloudRenderer.WarmUp restores what it touches).
         _clouds.WarmUp(Units, SceneReadUnit);
@@ -1450,6 +1452,7 @@ public class RenderManager : IDisposable
         Targets.DeleteUpscaleTarget();
         Selection.Dispose();
         Ghost.Dispose();
+        ScanGlow.Dispose();
         GpuTimer.Dispose();
         // The chunks and LOD regions that hold slices in these pools are gone by now (the world
         // is torn down through World.SaveAndDispose before the render manager is disposed), so
