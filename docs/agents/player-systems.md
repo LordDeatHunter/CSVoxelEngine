@@ -392,6 +392,14 @@ the frost curve (`ClimateExposure.MoveFactor`, down to `ColdMoveFactorAtFull`, c
 from `PlayerStatus` (`ClientMirror.ApplyNetworkClimate`, applied before the health so a hit's drop is billed as the
 cold's), and reads the same `MoveFactor` from the stepped gauge as the server.
 
+**Hot things in the hand.** Every hot thing on the hotbar or in the offhand burns its carrier (`HotCarry`: a hot metal, or a
+vessel with molten metal in it that has no `crucible.handle`), a stack like a single piece and one thing shown in two slots
+once; the backpack never burns. `PlayerHealth.UpdateHotCarry`, ticked beside the lava in singleplayer and on the server, bills
+`HeatConfig.CarryDamagePerSecond` (2 HP/s) for each, at most `CarryDamageCapPerSecond` (12; lava does 20), in whole points
+once a second (`DamageSource.HotCarry`, no armor, a death line of its own); it never applies the `burning` effect. Creative,
+flight and burning immunity (`IsImmuneToEffect`) are safe, and gloves hold off their `equip.heatproof` share (hide 0.8,
+magmasteel and rimesteel 1, other metal none; `Equipment.Heatproof`). A toast says why as it starts. `HotCarryTests`.
+
 **Climate protection.** Worn gear carries shares on `equip` (`GearInfo`, `ClimateProtection`, summed and clamped per
 share): `warmth` against the cold, `cooling` against the scorch, `deepCooling` against hell and the volcano (defaults to
 the piece's `cooling`). A share stretches the gauge's fill (1 = it never fills). The leather set sums to full warmth (tunic
@@ -493,8 +501,8 @@ of the forearm into the fist itself, `HeldItemPose.GuardGrip`): a sword's flat f
 across the body, tip to the left, and a shield, which is carried on the outside of the left forearm facing sideways
 (its `display`), turns to face the blow. DevStudio's `guard` and `shield guard` modes (the latter carries the
 selected item in the left hand). Shields
-(`wooden_shield` from planks, `copper`/`bronze`/`iron_shield` from it plus four rings, `steel_shield` forged and
-quenched like the other steel parts) guard for less stamina the better the metal, and a sword for more than the shield of
+(`wooden_shield` from planks, `copper`/`bronze`/`iron_shield` from it plus four rings, `steel_shield` forged
+like the other steel parts) guard for less stamina the better the metal, and a sword for more than the shield of
 its own metal but about what the shield one or two tiers below it costs (a copper sword blocks for 14, a wooden shield
 for 12; an iron sword for 10, a bronze shield for 8), and every guarding item stops projectiles (`GuardTests`); the cinder sword guards with itself, so its two
 hands still block. `visual-examples/guard.json`
@@ -514,12 +522,12 @@ ending just left of the hearts, hidden while dead. `StatusEffectSetTests`, `Stat
 `Equipment`: one instance id per slot, 5 armor slots in head/chest/legs/feet/gloves order, then 4 accessory slots, then the grapple slot (see "Grappling
 hook"; a save written before it restores every slot in place); a slot takes a `GearItem` of its own `GearSlot`, `GearSlots.Fits`). Gear is an item with an `equip` object in its JSON
 (`slot`, `armor`, `modifiers` by `GearStat` name, `set`, `visible`, `hidesHair` and `hidesFace` on a head piece (see "Character looks"), `immune`, `passives`, `abilities`, the climate shares
-`warmth`, `cooling` and `deepCooling` (see "Climate protection"), `fists` on gloves (see "Bare fists"), `grapple` on a hook (see "Grappling hook"), `glide` on a glider (see "Glider"); `rarity` beside it),
+`warmth`, `cooling` and `deepCooling` (see "Climate protection"), `fists` and `heatproof` on gloves (see "Bare fists" and "Hot things in the hand"), `grapple` on a hook (see "Grappling hook"), `glide` on a glider (see "Glider"); `rarity` beside it),
 compiled by `ItemLoader.ParseEquip` into a `GearInfo`. `equip.abilities` (`air_jump`, `no_fall_damage`, `extra_air`,
 `magnet`, `bone_shrapnel`, `clear_water_sight`, `wisp_friend`, `ledge_climb`, `spring_jump`; an unknown name refuses the item) compiles into `GearInfo.Abilities` (`GearAbility` flags), and
 `Equipment.Abilities`/`Has` caches their union with the stats on `Version` (the `no_fall_damage`, `extra_air` and `magnet`
 consumers are under "Armor, modifiers and sets", `bone_shrapnel` under "Bone shrapnel", `ledge_climb` under "Ledge climbing"). Armor icons are 32×32 pixel art with material-specific silhouettes and palettes.
-Hot steel icons represent unquenched parts, which cannot be equipped. Remaining placeholder accessories are listed in
+Remaining placeholder accessories are listed in
 `USER_TODO.md`. **Cloud boots** (`cloud_boots`, feet, from iron boots and cloud shards) carry `air_jump`: one free air jump per airtime
 (`PlayerPhysics`), on a fresh Space press while airborne, never in water or flight nor on the frame a creative double tap toggles
 flight; it rises as high as a ground jump, keeps the horizontal speed (sprint momentum), refills on the ground, in water and in
@@ -1046,8 +1054,9 @@ The rules are `QuestLog`'s (GL-free, one per player; `QuestLogTests`):
   quests above it, and the wooden staff, the spell table and the crystal staff (`arcana_*`) below;
 - `craft` counts results through `Inventory.Crafted` (the crafting list's `TryCraft`), and directly through
   `QuestLog.OnCrafted` the last hit of any work station (`BlockInteractions.WorkStationHit`'s `quests`, passed by
-  `LeftClickAction` and the server's `IntentReplay.HammerFor`: a forged head, a scraped hide, a cut leather piece) and a
-  quench (`QuenchInteraction`); `build` counts a hand-pressed multiblock (`TryConvertMultiblockByHand` ->
+  `LeftClickAction` and the server's `IntentReplay.HammerFor`: a forged head, a scraped hide, a cut leather piece) and flour
+  wetted into dough (`QuenchInteraction`); `quench` counts the cold pieces of hot metal the player threw into water
+  (`HotMetalQuench` -> `QuestLog.OnQuenched`); `build` counts a hand-pressed multiblock (`TryConvertMultiblockByHand` ->
   `QuestLog.OnBuilt`, the anchor id); `break` counts the mined cell only (`LeftClickAction.BreakMined`, `World.BreakBlockFor` on a server; never the
   torches and pebbles it held up); `place` counts the selected block (before a wall mount renames it) in
   `BlockPlacer.PlaceAgainstFace` and the item-use path (`WorldItemUse`); `kill` credits the striker of the blow that takes a

@@ -17,6 +17,9 @@ uniform float uAlphaCutoff;
 // into the gamma default framebuffer, so re-encode them to write today's bytes. UI-only
 // textures (font, crosshair, HUD icons) are linear uploads and leave this false.
 uniform bool uSrgbTex;
+// Whether this icon is hot metal (HeatLook), and the clock of its shimmer; every other draw leaves it off.
+uniform bool uHot;
+uniform float uHotTime;
 // Alpha multiplier for the whole draw: a panel's open/close fade (UIRenderer.SetOverlay). 1 otherwise.
 uniform float uFade;
 // The round minimap's clip (MinimapRenderer): (center x, center y, radius) in framebuffer pixels, gl_FragCoord's
@@ -75,6 +78,33 @@ vec3 LinearToSrgb(vec3 c)
 {
     c = max(c, vec3(0.0));
     return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
+}
+
+// Hot metal (HeatLook is the twin; test-fragment.glsl and ui-fragment.glsl carry this block verbatim), in sRGB: the texel's
+// own brightness picks its heat, dull red through orange to yellow, a slow shimmer creeps over the texels, and a share of
+// the metal's hue stays, so copper and silver are told apart while they glow.
+float HeatShimmer(vec2 texel, float time)
+{
+    return sin(time * 1.3 + texel.x * 0.35 + texel.y * 0.5) * 0.6 + sin(time * 2.1 - texel.x * 0.6 + texel.y * 0.27) * 0.4;
+}
+
+vec3 HeatRamp(float heat)
+{
+    const vec3 dull = vec3(0.30, 0.05, 0.03);
+    const vec3 red = vec3(0.78, 0.17, 0.05);
+    const vec3 orange = vec3(0.97, 0.50, 0.12);
+    const vec3 yellow = vec3(1.0, 0.90, 0.52);
+    if (heat < 0.35) return mix(dull, red, heat / 0.35);
+    if (heat < 0.7) return mix(red, orange, (heat - 0.35) / 0.35);
+    return mix(orange, yellow, (heat - 0.7) / 0.3);
+}
+
+vec3 HeatLook(vec3 srgb, vec2 texel, float time)
+{
+    float bright = dot(srgb, vec3(0.2126, 0.7152, 0.0722));
+    float heat = clamp(bright + 0.06 * HeatShimmer(texel, time), 0.0, 1.0);
+    vec3 hue = srgb / max(max(srgb.r, max(srgb.g, srgb.b)), 0.001);
+    return HeatRamp(heat) * mix(vec3(1.0), hue, 0.3);
 }
 
 // The rarity chrome, one function per RarityChrome twin; p = uv * box size, in canvas units with y down.
@@ -286,6 +316,8 @@ void main()
             discard;
         if (uSrgbTex)
             texel.rgb = LinearToSrgb(texel.rgb);
+        if (uHot)
+            texel.rgb = HeatLook(texel.rgb, floor(fTexCoord * vec2(textureSize(uTex, 0).xy)), uHotTime);
     }
 
     FragColor = fColor * uColor * texel;

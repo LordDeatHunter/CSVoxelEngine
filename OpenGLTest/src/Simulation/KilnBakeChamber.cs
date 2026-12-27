@@ -10,7 +10,8 @@ namespace VoxelEngine.Simulation;
 /// fire bricks and coal into coke. It holds up to the profile's <see cref="Content.Stations.KilnProfile.BakeCap"/>
 /// units of one input, bakes them one at a time while the kiln burns (pausing, never losing progress, when it goes out)
 /// and keeps what it baked until it is collected; a load whose result would mix with a different waiting result is
-/// refused. GL-free and registry-light: only the recipe lookup touches <see cref="ContentRegistry"/>.
+/// refused. A cold metal piece loaded here comes out as its hot form (<see cref="HotMetals.ReheatRecipeFor"/>); a smeltery
+/// and a bloomery have a chamber for that alone. GL-free and registry-light: only <see cref="RecipeFor"/> looks anything up.
 /// </summary>
 public sealed class KilnBakeChamber
 {
@@ -32,8 +33,13 @@ public sealed class KilnBakeChamber
     /// <summary>Whether nothing is loaded or waiting.</summary>
     public bool IsEmpty => InputCount == 0 && ResultCount == 0;
 
+    /// <summary>What a chamber does with <paramref name="inputId"/>: bakes it, or heats it when it is a cold metal piece;
+    /// null when neither.</summary>
+    public static CookRecipe? RecipeFor(ushort inputId) =>
+        ContentRegistry.BakeRecipeForInput(inputId) ?? HotMetals.ReheatRecipeFor(inputId);
+
     /// <summary>The recipe of the input baking now, or null.</summary>
-    public CookRecipe? Recipe => InputCount > 0 ? ContentRegistry.BakeRecipeForInput(InputId) : null;
+    public CookRecipe? Recipe => InputCount > 0 ? RecipeFor(InputId) : null;
 
     /// <summary>How far the unit baking now is, 0..1 (0 when nothing bakes).</summary>
     public float Progress01 => Recipe is { } recipe ? 1f - MathUtils.Clamp01(BakeLeft / recipe.CookSeconds) : 0f;
@@ -42,7 +48,7 @@ public sealed class KilnBakeChamber
     /// recipe, matches the input already loaded, its result matches any result waiting, and there is room.</summary>
     public bool CanLoad(ushort inputId, int cap)
     {
-        var recipe = ContentRegistry.BakeRecipeForInput(inputId);
+        var recipe = RecipeFor(inputId);
         if (recipe == null || InputCount >= cap) return false;
         if (InputCount > 0 && InputId != inputId) return false;
         return ResultCount == 0 || ResultId == recipe.ResultId;
@@ -53,7 +59,7 @@ public sealed class KilnBakeChamber
     {
         if (!CanLoad(inputId, cap)) return false;
         if (InputCount == 0)
-            BakeLeft = ContentRegistry.BakeRecipeForInput(inputId)!.CookSeconds;
+            BakeLeft = RecipeFor(inputId)!.CookSeconds;
         InputId = inputId;
         InputCount++;
         return true;

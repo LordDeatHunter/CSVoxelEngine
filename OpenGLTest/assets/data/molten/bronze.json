@@ -3,5 +3,6 @@
   // lava tile again, tinted a warm gold between copper and tin.
   "name": "Molten Bronze",
   "texture": "lava_still",
-  "color": [205, 150, 60]
+  "color": [205, 150, 60],
+  "ramp": [[124, 66, 18], [184, 112, 34], [222, 158, 64], [250, 208, 128]]
 }

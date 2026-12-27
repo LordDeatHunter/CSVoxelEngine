@@ -552,6 +552,8 @@ internal sealed class PlayerSessions
         return false;
     }
 
+    private static void WriteFill(PacketWriter writer, float fill01) => writer.Write((byte)MathF.Round(fill01 * byte.MaxValue));
+
     internal void BroadcastPlayerList()
     {
         using var writer = new PacketWriter(NetMessage.PlayerList);
@@ -582,7 +584,10 @@ internal sealed class PlayerSessions
             // The molten metal in its held crucible and how full it is, which the others draw in the bowl in its hand
             CrucibleInventory.TryHeld(player.Inventory, out var held, out var molten01);
             writer.WriteMaterial(held.MostMoltenMaterial);
-            writer.Write((byte)MathF.Round(molten01 * byte.MaxValue));
+            WriteFill(writer, molten01);
+            CrucibleInventory.TryOffhand(player.Inventory, out var offhand, out var offhand01);
+            writer.WriteMaterial(offhand.MostMoltenMaterial);
+            WriteFill(writer, offhand01);
             // The mold its crucible is pouring into, which the others see it bring the crucible down over and pour into
             var pour = _state.World.Casting.FlowingCellOf(player.Context);
             writer.Write(pour.HasValue);

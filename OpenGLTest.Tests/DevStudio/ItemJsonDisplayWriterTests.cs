@@ -24,7 +24,7 @@ public sealed class ItemJsonDisplayWriterTests : IDisposable
             {
               // hand-written note
               "name": "Bucket",
-              "texture": "assets/textures/items/bucket.png",
+              "texture": "assets/textures/items/iron_bucket.png",
               "display": { "rotation": [1, 2, 3], "translation": [0, 0, 0], "scale": 1 },
               "tool": { "power": 2.0 } // another note
             }
@@ -36,7 +36,7 @@ public sealed class ItemJsonDisplayWriterTests : IDisposable
         var text = File.ReadAllText(path);
         Assert.Contains("// hand-written note", text);
         Assert.Contains("// another note", text);
-        Assert.Contains("\"texture\": \"assets/textures/items/bucket.png\"", text);
+        Assert.Contains("\"texture\": \"assets/textures/items/iron_bucket.png\"", text);
         using var doc = JsonDocument.Parse(text, Tolerant);
         var display = doc.RootElement.GetProperty("display");
         Assert.Equal([10f, -20f, 30f], ReadVector(display.GetProperty("rotation")));

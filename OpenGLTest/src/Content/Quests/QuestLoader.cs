@@ -212,8 +212,9 @@ internal static class QuestLoader
             "bind" => QuestRequirementKind.Bind,
             "discover" => QuestRequirementKind.Discover,
             "selfcast" => QuestRequirementKind.SelfCast,
+            "quench" => QuestRequirementKind.Quench,
             _ => throw new InvalidOperationException(
-                $"Quest '{quest}' in '{path}' has requirement type '{definition.Type}'; expected obtain, craft, break, place, build, kill, learn, bind, discover or selfcast.")
+                $"Quest '{quest}' in '{path}' has requirement type '{definition.Type}'; expected obtain, craft, break, place, build, kill, learn, bind, discover, selfcast or quench.")
         };
 
         switch (kind)

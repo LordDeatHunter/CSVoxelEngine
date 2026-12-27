@@ -5,6 +5,7 @@ using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.StatusEffects;
+using VoxelEngine.Content;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Effects.Sky;
 using VoxelEngine.Effects.Tower;
@@ -73,6 +74,7 @@ internal sealed class AmbientEffects
     private readonly GardenMobEffects? _gardenMobs;
     // The steam and hiss of a mob water hurts; null on a headless server
     private readonly WaterScaldEffects? _scalds;
+    private readonly HotMetalQuenchEffects? _quenches;
 
     private Camera Camera => _world.Camera;
 
@@ -109,7 +111,11 @@ internal sealed class AmbientEffects
         if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager, Heave);
         if (!serverMode) _ents = new EntEffects(world, debris, chunkManager, Heave);
         if (!serverMode) _gardenMobs = new GardenMobEffects(world, debris);
-        if (!serverMode) _scalds = new WaterScaldEffects(world, chunkManager, fire);
+        if (!serverMode)
+        {
+            _scalds = new WaterScaldEffects(world, chunkManager, fire);
+            _quenches = new HotMetalQuenchEffects(world, chunkManager, fire, debris);
+        }
     }
 
     /// <summary>The sprite particles of every effect here, drawn by <see cref="Rendering.WorldRenderer"/>.</summary>
@@ -143,18 +149,21 @@ internal sealed class AmbientEffects
             _lightCells.Clear();
             if (_world.LocalPlayer.LocalContext().Health?.IsDead != true)
             {
-                if (Simulation.Lanterns.LanternManager.EmitsFrom(_world.Inventory, offhand: false))
+                if (Simulation.Lanterns.LanternManager.EmitsFrom(_world.Inventory, offhand: false) || HotMetals.IsHot(HeldBlockId(offhand: false)))
                     AddHeldLight(_world.Camera.Position, _world.Camera.PlayerYaw, _world.Camera.Pitch, _world.Player, offhand: false, HeldBlockId(offhand: false));
-                if (Simulation.Lanterns.LanternManager.EmitsFrom(_world.Inventory, offhand: true))
+                if (Simulation.Lanterns.LanternManager.EmitsFrom(_world.Inventory, offhand: true) || HotMetals.IsHot(HeldBlockId(offhand: true)))
                     AddHeldLight(_world.Camera.Position, _world.Camera.PlayerYaw, _world.Camera.Pitch, _world.Player, offhand: true, HeldBlockId(offhand: true));
                 AddBodyLight(_world.Camera.Position, _world.Camera.Effects);
             }
             foreach (var remote in _world.RemotePlayers)
             {
                 if (!remote.IsDead) AddBodyLight(remote.Eye, remote.Effects);
-                if (remote.HeldLit) AddHeldLight(remote.Eye, remote.Yaw, remote.Pitch, remote.Model, offhand: false, remote.HeldId);
-                if (remote.OffhandLit) AddHeldLight(remote.Eye, remote.Yaw, remote.Pitch, remote.Model, offhand: true, remote.OffhandId);
+                if (remote.HeldLit || HotMetals.IsHot(remote.HeldId)) AddHeldLight(remote.Eye, remote.Yaw, remote.Pitch, remote.Model, offhand: false, remote.HeldId);
+                if (remote.OffhandLit || HotMetals.IsHot(remote.OffhandId)) AddHeldLight(remote.Eye, remote.Yaw, remote.Pitch, remote.Model, offhand: true, remote.OffhandId);
             }
+            foreach (var drop in _world.Drops)
+                if (HotMetals.IsHot(drop.BlockId))
+                    _lightCells.Add(FireLight.HotMetal(drop.Position - Rendering.FrameLighting.FireLightOffset));
             foreach (var cell in _fireCells) _lightCells.Add(FireLight.Warm(cell));
             _blockFires.AppendLights(_lightCells);
             _world.GardenEffects?.AppendLights(_lightCells);
@@ -193,7 +202,8 @@ internal sealed class AmbientEffects
         if (BlockType.IsDoused(heldId) && BlockType.IsFluid(_chunkManager.GetBlockGlobal(
                 MathUtils.FloorToInt(point.X), MathUtils.FloorToInt(point.Y), MathUtils.FloorToInt(point.Z))))
             return;
-        _lightCells.Add(FireLight.OfBlock(point - Rendering.FrameLighting.FireLightOffset, heldId));
+        var cell = point - Rendering.FrameLighting.FireLightOffset;
+        _lightCells.Add(HotMetals.IsHot(heldId) ? FireLight.HotMetal(cell) : FireLight.OfBlock(cell, heldId));
     }
 
     /// <summary>Refills <see cref="_fireCells"/> with the lit campfires and kilns and, off a headless server, runs
@@ -290,7 +300,7 @@ internal sealed class AmbientEffects
     /// of the eye, nearest first and at most <see cref="StatusEffectConfig.MaxParticleEmitters"/> of them,
     /// puffs each of its effects' particle kind (a burning mob's embers) on the campfire particle
     /// instance at about <see cref="StatusEffectConfig.ParticlesPerSecond"/> a second. A mob water is hurting steams
-    /// and hisses too (<see cref="WaterScaldEffects"/>). Cosmetic: singleplayer and a client, never a headless server.
+    /// and hisses too (<see cref="WaterScaldEffects"/>), hot metal in water boils it (<see cref="HotMetalQuenchEffects"/>). Cosmetic: singleplayer and a client, never a headless server.
     /// </summary>
     internal void UpdateStatusParticles(float deltaTime)
     {
@@ -299,6 +309,7 @@ internal sealed class AmbientEffects
         var eye = Camera.RenderEye;
         const float reach = ParticleConfig.FireParticleRadius * ParticleConfig.FireParticleRadius;
         _scalds?.Update(deltaTime, _mobs, eye);
+        _quenches?.Update(deltaTime, eye);
         _statusEmitters.Clear();
         for (var i = 0; i < _mobs.Count; i++)
         {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Silk.NET.OpenGL;
 using StbImageSharp;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
@@ -129,14 +130,15 @@ public class ItemMeshCache : IDisposable
         var entry = (PlayerRig.BuildTransformedMesh(_gl, model.Part, HeldModel.ToSpriteSpace),
             TextureLoader.Upload(_gl, model.TexturePixels, model.TextureWidth, model.TextureHeight, IsSrgb));
         GlStateChanged?.Invoke();
-        if (IsSrgb && item.Emissive > 0f)
+        if (HotMetals.IsHot(item.Id)) EmissiveTextures.RegisterHot(entry.Item2);
+        else if (IsSrgb && item.Emissive > 0f)
             RegisterGlow(item, entry.Item2, model.GlowMask, model.TextureWidth, model.TextureHeight);
         return entry;
     }
 
     /// <summary>
     /// The extruded mesh plus the texture of one spritesheet frame, for items whose look
-    /// changes over time (the held compass tracks its heading). Geometry is identical for
+    /// changes over time (the held compass tracks its heading) or with what it holds (<see cref="FluidLayer"/>). Geometry is identical for
     /// every frame, so one mesh is shared and only the per-frame texture is cached.
     /// </summary>
     public bool TryGetFrame(ushort itemId, int frame, out Mesh mesh, out uint texture)
@@ -146,7 +148,8 @@ public class ItemMeshCache : IDisposable
         if (ItemRegistry.TryGet(itemId) is not { } type)
             return false;
 
-        frame = Math.Clamp(frame, 0, Math.Max(0, type.FrameCount - 1));
+        var frames = type.FluidLayer != null ? FluidLayer.FrameCount : type.FrameCount;
+        frame = Math.Clamp(frame, 0, Math.Max(0, frames - 1));
         if (!_entries.TryGetValue(itemId, out var entry))
         {
             entry = (BuildMesh(type, frame), new Dictionary<int, uint>());
@@ -175,11 +178,18 @@ public class ItemMeshCache : IDisposable
         // Upload bound and unbound a Texture2DArray on the live active unit; tell whoever is
         // tracking unit state. Only the texture path needs this - BuildMesh touches no unit.
         GlStateChanged?.Invoke();
-        if (type.Emissive > 0f)
+        // A hot piece has a texture of its own beside its cold one's, which is what tells the world program apart the two
+        if (HotMetals.IsHot(type.Id))
         {
-            var (mask, maskWidth, maskHeight) = type.EmissiveMaskPath is { } maskPath
-                ? FramePixels(type, frame, maskPath)
-                : (WhiteTexel, 1, 1);
+            EmissiveTextures.RegisterHot(texture);
+        }
+        else if (type.Emissive > 0f)
+        {
+            var (mask, maskWidth, maskHeight) = type.FluidLayer != null
+                ? FluidLayerSprites.Glow(type, frame)
+                : type.EmissiveMaskPath is { } maskPath
+                    ? FramePixels(type, frame, maskPath)
+                    : (WhiteTexel, 1, 1);
             RegisterGlow(type, texture, mask, maskWidth, maskHeight);
         }
         return texture;
@@ -200,7 +210,7 @@ public class ItemMeshCache : IDisposable
     // One cell of a spritesheet, or the whole texture for a plain sprite. The mesh it
     // extrudes is identical for every frame, so callers share it and vary only the texture.
     private static (byte[] Pixels, int Width, int Height) FramePixels(Item type, int frame) =>
-        FramePixels(type, frame, type.TexturePath);
+        type.FluidLayer != null ? FluidLayerSprites.Compose(type, frame) : FramePixels(type, frame, type.TexturePath);
 
     // The same cell of another file laid out like the sprite (its emissive mask)
     private static (byte[] Pixels, int Width, int Height) FramePixels(Item type, int frame, string path)

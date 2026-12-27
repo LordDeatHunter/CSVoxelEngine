@@ -24,6 +24,8 @@ namespace VoxelEngine.Items;
 /// <c>equip.glide</c>), else null.</param>
 /// <param name="HidesHair">Whether it wraps the head so far that no hair shows (a <see cref="GearSlot.Head"/> piece).</param>
 /// <param name="HidesFace">Whether it closes over the face, eyewear included (a <see cref="GearSlot.Head"/> piece).</param>
+/// <param name="Heatproof">The share (0..1) of what hot things in the hotbar burn that it holds off
+/// (<see cref="Player.HotCarry"/>; a <see cref="GearSlot.Gloves"/> piece).</param>
 public sealed record GearInfo(
     GearSlot Slot,
     IReadOnlyList<GearModifier> Modifiers,
@@ -37,7 +39,8 @@ public sealed record GearInfo(
     FistProfile? Fists = null,
     GlideProfile? Glide = null,
     bool HidesHair = false,
-    bool HidesFace = false)
+    bool HidesFace = false,
+    float Heatproof = 0f)
 {
     /// <summary>Whether its fixed bonuses do not stack with another unique piece's: of each stat and climate share the
     /// unique pieces worn give, only the strongest counts (<see cref="GearStatsCalculator"/>), so a second copy of a

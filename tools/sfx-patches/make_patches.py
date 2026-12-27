@@ -716,15 +716,23 @@ def _(i, k):
     return patch("", layers, seed=441 + i, master=[hp(100), shaper(5), rev(0.2, 0.08, 220)])
 
 
-@group("quench", 2, -20)
+@group("quench", 3, -18)
 def _(i, k):
+    # Hot metal into water: the crack of the first steam, a wet roar that sputters, and a boil that thins out to single
+    # bubbles while the hiss sinks. Two to two and a half seconds
+    long = 2150 + 200 * k
     return patch("", [
-        L("hiss", noise(), env([(0, 0), (12, 1), (200, 0.5), (750, 0)]), 0,
-          [bp(env([(0, 6500), (700, 2600 + 300 * k)]), 0.8),
-           {"type": "gain", "db": {"random": {"rate_hz": 40, "depth": 4}, "base": 0}}]),
-        L("boil", parts("bubble", env([(0, 160), (500, 0)]), (500, 2600), (8, 30), chirp=6), env([(0, 1), (560, 0)], "linear"), -8),
-        L("plunge", noise("pink"), env([(0, 1), (80, 0)]), -5, [lp(900)]),
-    ], seed=451 + i, master=[rev(0.18, 0.09, 320)])
+        L("crack", noise(), env([(0, 0), (2, 1), (60, 0.25), (170, 0)]), 2, [bp(env([(0, 7500), (150, 3200)]), 0.6), trans(5)]),
+        L("spit", parts("burst", env([(0, 130), (450, 45), (long * 0.8, 4)]), (2200, 7500), (2, 9), jitter=14),
+          env([(0, 1), (500, 0.6), (long * 0.85, 0)]), -6),
+        L("hiss", noise(), env([(0, 0), (25, 1), (400, 0.75), (1200, 0.38), (long * 0.8, 0.12), (long, 0)], "linear"), 2,
+          [bp(env([(0, 6800), (700, 4300 + 350 * k), (long, 2500)]), 0.7), flutter(26, 5), flutter(5, 3)]),
+        L("wet", noise("pink"), env([(0, 0), (40, 1), (500, 0.5), (long * 0.75, 0)]), -4,
+          [bp({"random": {"rate_hz": 13, "depth": 420}, "base": 1250 + 120 * k}, 1.1), flutter(17, 6)]),
+        L("boil", parts("bubble", env([(0, 90), (500, 60), (1300, 22), (long, 2)]), (320, 2100), (12, 48), chirp=7, jitter=14),
+          env([(0, 0.7), (150, 1), (long * 0.7, 0.45), (long + 150, 0)], "linear"), -10),
+        L("plunge", noise("pink"), env([(0, 0), (6, 1), (140, 0)]), -4, [lp(850)]),
+    ], seed=1451 + 7 * i, master=[rev(0.22, 0.1, 420)])
 
 
 @group("pour", 1, -21)

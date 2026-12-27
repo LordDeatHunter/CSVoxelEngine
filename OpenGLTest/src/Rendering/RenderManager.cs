@@ -1316,13 +1316,18 @@ public class RenderManager : IDisposable
         _drawAlpha = alpha;
     }
 
+    /// <summary>Set around the draw of a hot metal piece whose texture does not tell: an ingot carried as its block model
+    /// samples the block atlas.</summary>
+    internal bool HotDraw { get; set; }
+
     /// <summary>
     /// What glows in the coming plain-program draw (the shader's <c>uEmissiveMode</c>). A self-lit draw
     /// (<paramref name="selfLit"/>, <see cref="EntityLightSample.Glows"/>) glows whole at
     /// <see cref="PostProcessConfig.SelfLitEmissive"/>; otherwise it is read off the
     /// texture bound on unit 0, so no draw site has to say: the block atlas means the tile table (a
     /// falling block, a drop, a held block), a texture registered in <see cref="EmissiveTextures"/> (an
-    /// item sprite, an entity skin) means its own mask on <see cref="EmissiveMaskUnit"/>, and anything
+    /// item sprite, an entity skin) means its own mask on <see cref="EmissiveMaskUnit"/>, a hot metal piece's (or a draw
+    /// under <see cref="HotDraw"/>) means the heat look, and anything
     /// else, or a unit 0 the cache no longer knows, means nothing.
     /// </summary>
     internal void SetDrawEmissive(bool selfLit)
@@ -1331,7 +1336,12 @@ public class RenderManager : IDisposable
         var mode = 0;
         var mask = _whiteMask;
         var strength = PostProcessConfig.SelfLitEmissive;
-        if (!selfLit && bound != 0 && bound == textureAtlas)
+        if (HotDraw || (bound != 0 && EmissiveTextures.IsHot(bound)))
+        {
+            mode = 3;
+            worldShader.SetUniform(_locEmissiveStrength, PostProcessConfig.HotMetalEmissive);
+        }
+        else if (!selfLit && bound != 0 && bound == textureAtlas)
         {
             mode = 1;
         }

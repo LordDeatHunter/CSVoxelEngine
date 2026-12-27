@@ -533,6 +533,21 @@ public sealed class StationSaveData
 
         /// <summary>Finished blooms waiting to be collected.</summary>
         public int Blooms { get; set; }
+
+        /// <summary>The cold metal heating in the fire, by content name; absent when none is.</summary>
+        public string? Heating { get; set; }
+
+        /// <summary>How many of <see cref="Heating"/> are still to heat.</summary>
+        public int HeatingCount { get; set; }
+
+        /// <summary>Seconds of fire still owed on the piece heating now.</summary>
+        public float HeatingLeft { get; set; }
+
+        /// <summary>The hot metal waiting to be collected, by content name; absent when none waits.</summary>
+        public string? Heated { get; set; }
+
+        /// <summary>How many of <see cref="Heated"/> wait.</summary>
+        public int HeatedCount { get; set; }
     }
 
     /// <summary>One work station (an anvil, a fleshing beam, a leather table) with something on it. The class and its

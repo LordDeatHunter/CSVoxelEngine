@@ -1,6 +1,6 @@
 """Draws the metal blades' item sprites: the large swords and their unhafted blades (42x42) in iron, steel, tin, lead, silver,
-gold, bronze and magmasteel, the daggers and their unhafted blades (32x32) in those and copper, and the two blades in hot
-steel. Hand-placed shapes, no noise and no source sprite (listed in USER_TODO.md). The iron dagger's blade alone is the
+gold, bronze and magmasteel, the daggers and their unhafted blades (32x32) in those and copper.
+Hand-placed shapes, no noise and no source sprite (listed in USER_TODO.md). The iron dagger's blade alone is the
 user's own drawing, which its map reproduces exactly.
 
 One drawing in every metal: a dark iron guard and pommel, a leather grip, the metal's own gem (a dagger's plain guard is of its
@@ -24,7 +24,6 @@ import progression_art_common as art  # noqa: E402
 METALS = {
     "iron": "2b2e33 45494f 63686d 83888b a3a8a8 c4c8c5 e6e8e2",
     "steel": "282e38 3f4a5a 5b6a7e 7e8ea3 a3b2c4 c8d3de eef2f2",
-    "hot_steel": "4a0c08 78140a be320f eb6e1e faaf3c fdd069 ffeb96",
     "tin": "2e333b 465061 65738a 8a9ab0 aebccc cfd9e2 eef3f6",
     "lead": "262a36 3a4052 545b70 70788e 8d95aa a9b1c2 c6ccd8",
     "silver": "4a4f5e 737a8a 9aa2b0 bcc3cd d8dde5 eceff4 ffffff",
@@ -282,8 +281,7 @@ def outputs():
 
     for metal in METALS:
         add(metal + "_dagger_head", draw(DAGGER_BLADE, metal, DAGGER_BLADE_AXIS, DAGGER_GLINTS))
-        if not metal.startswith("hot_"):
-            add(metal + "_dagger", draw(DAGGER, metal, DAGGER_AXIS, DAGGER_GLINTS))
+        add(metal + "_dagger", draw(DAGGER, metal, DAGGER_AXIS, DAGGER_GLINTS))
         if metal in DAGGER_ONLY:
             continue
         add(metal + "_sword_head", draw(BLADE, metal, BLADE_AXIS, SWORD_GLINTS))

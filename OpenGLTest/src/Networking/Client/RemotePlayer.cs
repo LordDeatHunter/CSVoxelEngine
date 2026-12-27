@@ -21,7 +21,8 @@ namespace VoxelEngine.Networking.Client;
 /// that poses their model: the movement <paramref name="Flags"/> and the last swing
 /// (<paramref name="Action"/>, counted by <paramref name="ActionSeq"/> so a repeat is noticed), the armor they wear and the
 /// bait on a held fishing rod's hook (<paramref name="HeldBait"/>, 0 for none), the molten metal in a held crucible
-/// and how full it is (<paramref name="HeldMolten"/>, <paramref name="HeldFill"/> 0..1) and the mold it is pouring into
+/// and how full it is (<paramref name="HeldMolten"/>, <paramref name="HeldFill"/> 0..1; <paramref name="OffhandMolten"/> and
+/// <paramref name="OffhandFill"/> for the vessel in the offhand) and the mold it is pouring into
 /// (<paramref name="PourCell"/>, null when it pours into none) and its ledge hold (<paramref name="Ledge"/>,
 /// <c>LedgeClimb.ToWire</c>: 0 for none, else the wall's axis and the climb's progress) and its grappling hook
 /// (<paramref name="Grapple"/>) and the item it is (<paramref name="HookId"/>, 0 while none is out) and the glider it holds
@@ -30,6 +31,7 @@ public readonly record struct RemotePlayerSnapshot(int Id, string Name, Vector3 
     NetPlayerFlags Flags = NetPlayerFlags.None, NetPlayerAction Action = NetPlayerAction.None, byte ActionSeq = 0,
     ArmorLook? Armor = null, ushort HeldId = 0, bool HeldLit = false, ushort OffhandId = 0, bool OffhandLit = false,
     bool Dead = false, uint Effects = 0, ushort HeldBait = 0, byte HeldMolten = 0, float HeldFill = 0f,
+    byte OffhandMolten = 0, float OffhandFill = 0f,
     (int X, int Y, int Z)? PourCell = null, byte Ledge = 0, StaffLook Staff = default,
     GrappleLook Grapple = default, (int X, int Y, int Z, int Face)? TapHole = null, ushort HookId = 0,
     ushort GliderId = 0);
@@ -181,6 +183,10 @@ public sealed class RemotePlayer
     public byte HeldMolten { get; private set; }
     public float HeldFill { get; private set; }
 
+    /// <summary>The same for the vessel in their offhand, which a tap fills.</summary>
+    public byte OffhandMolten { get; private set; }
+    public float OffhandFill { get; private set; }
+
     /// <summary>The mold their crucible is pouring into, null when it pours into none.</summary>
     public Vector3? PourCell { get; private set; }
 
@@ -218,7 +224,7 @@ public sealed class RemotePlayer
     public NetPlayerAction SetTarget(Vector3 eye, float yaw, float pitch,
         NetPlayerFlags flags = NetPlayerFlags.None, NetPlayerAction action = NetPlayerAction.None, byte actionSeq = 0,
         ArmorLook? armor = null, ushort heldId = 0, bool heldLit = false, ushort offhandId = 0, bool offhandLit = false,
-        bool dead = false, uint effects = 0, ushort heldBait = 0, byte heldMolten = 0, float heldFill = 0f,
+        bool dead = false, uint effects = 0, ushort heldBait = 0, byte heldMolten = 0, float heldFill = 0f, byte offhandMolten = 0, float offhandFill = 0f,
         (int X, int Y, int Z)? pourCell = null, Simulation.CastingManager? casting = null, byte ledge = 0)
     {
         var caught = LedgeClimb.FromWire(ledge);
@@ -228,6 +234,8 @@ public sealed class RemotePlayer
         HeldBait = heldBait;
         HeldMolten = heldMolten;
         HeldFill = heldFill;
+        OffhandMolten = offhandMolten;
+        OffhandFill = offhandFill;
         // Their pour, brought down over the mold the server says they pour into, onto its mirrored surface
         PourCell = null;
         var pourEnd = Vector3.Zero;

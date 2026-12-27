@@ -7,6 +7,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Data;
+using VoxelEngine.Player;
 using VoxelEngine.Rendering.Overlays;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.Simulation.Lanterns;
@@ -87,6 +88,8 @@ public static class ItemTooltip
         if (item.FuelSeconds > 0) lines.Add($"Fuel {item.FuelSeconds:0.#} s");
         if (item.CrucibleCapacityMl > 0)
             AddCrucibleLines(lines, item.CrucibleCapacityMl, stack?.Get<CrucibleComponent>() ?? default);
+        // A hot metal's own description says it already
+        if (!HotMetals.IsHot(id) && HotCarry.IsHot(id, stack)) lines.Add(HotCarry.BurnLine);
         if (item is StaffItem staff)
         {
             lines.Add($"Staff tier {staff.Tier}   {stack?.Get<StaffComponent>().BoundCount ?? 0}/{staff.Slots} spells");
@@ -153,6 +156,7 @@ public static class ItemTooltip
         if (gear.Info.Immune.Count > 0)
             lines.Add("Immune: " + string.Join(", ", gear.Info.Immune));
         lines.AddRange(GearText.ClimateLines(gear.Info.Climate));
+        if (gear.Info.Heatproof > 0f) lines.Add(GearText.HeatproofLine(gear.Info.Heatproof));
         lines.AddRange(GearText.FistLines(gear.Info.Fists));
         lines.AddRange(GearText.GrappleLines(gear.Info.Grapple));
         lines.AddRange(GearText.GlideLines(gear.Info.Glide));

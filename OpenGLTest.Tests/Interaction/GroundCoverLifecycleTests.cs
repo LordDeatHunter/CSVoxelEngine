@@ -229,7 +229,7 @@ public sealed class GroundCoverLifecycleTests : IDisposable
         Assert.Equal(RightClickOutcome.ItemUse, outcome);
         Assert.Equal(Id("water"), _world.IdAt(x, y, z));
         Assert.Equal(BlockType.Air, _world.IdAt(x, y + 1, z));
-        Assert.Equal(ContentRegistry.RequireItem("bucket").Id, player.Inventory.SelectedBlockId);
+        Assert.Equal(ContentRegistry.RequireItem("iron_bucket").Id, player.Inventory.SelectedBlockId);
     }
 
     [Fact]

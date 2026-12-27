@@ -32,13 +32,13 @@ public sealed class WorkStationManagerTests
     private static BlockType StationOf(WorkRecipe recipe) =>
         BlockType.Types.Values.First(b => b.WorkStation?.Recipes == recipe.Station);
 
-    // The bloomery's output is what the iron forge recipes take
-    private static ushort Metal => ContentRegistry.RequireBlock("bloomery").Bloomery!.BloomId;
+    // The bloomery's glowing output is what the iron forge recipes take
+    private static ushort Metal => HotMetals.HotOf(ContentRegistry.RequireBlock("bloomery").Bloomery!.BloomId);
 
     private const string Forge = "forge";
 
     private static WorkRecipe[] RecipesOf(ushort metal) =>
-        ContentRegistry.WorkRecipes.Where(r => r.InputId == metal && r.Station == Forge).ToArray();
+        ContentRegistry.WorkRecipes.Where(r => r.TakesInput(metal) && r.Station == Forge).ToArray();
 
     private static WorkStationManager Ready() => Ready(Anvil);
 
@@ -54,7 +54,7 @@ public sealed class WorkStationManagerTests
     {
         var stations = Ready(StationOf(recipe));
         for (var i = 0; i < recipe.InputCount; i++)
-            Assert.True(stations.TryStack(Cell, recipe.InputId));
+            Assert.True(stations.TryStack(Cell, recipe.TakenId));
         for (var i = 0; i < recipe.ExtraCount; i++)
             Assert.True(stations.TryStack(Cell, recipe.ExtraId));
         return stations;
@@ -127,7 +127,7 @@ public sealed class WorkStationManagerTests
     public void AStackOfferingJustOneRecipeIsWorkedWithoutAPick()
     {
         var recipe = ContentRegistry.WorkRecipes.First(r => r.Hits > 1
-            && WorkStationManager.Offered(r.Station, r.InputId, WorkStationManager.StackCap(r.Station, r.InputId)).Count == 1);
+            && WorkStationManager.Offered(r.Station, r.TakenId, WorkStationManager.StackCap(r.Station, r.TakenId)).Count == 1);
         var stations = StackedFor(recipe);
         var state = stations.StateAt(4, 2, 4)!;
         Assert.Same(recipe, state.Working);
@@ -144,9 +144,9 @@ public sealed class WorkStationManagerTests
         var recipe = ContentRegistry.WorkRecipes.First(r => r.Station == beam.WorkStation!.Recipes);
         var stations = Ready(beam);
         var stacked = 0;
-        while (stations.TryStack(Cell, recipe.InputId))
+        while (stations.TryStack(Cell, recipe.TakenId))
             stacked++;
-        Assert.Equal(Math.Max(beam.WorkStation!.Stack, WorkStationManager.StackCap(recipe.Station, recipe.InputId)), stacked);
+        Assert.Equal(Math.Max(beam.WorkStation!.Stack, WorkStationManager.StackCap(recipe.Station, recipe.TakenId)), stacked);
 
         // Each work takes its own input and the next is ready to work at once, no pick between them
         HammerOut(stations);
@@ -196,7 +196,7 @@ public sealed class WorkStationManagerTests
         var drops = new DropManager();
         stations.Update(0.1f, manager, drops);
         Assert.Equal(0, drops.Drops.CountOf(recipe.ResultId));
-        Assert.Equal(recipe.InputCount, drops.Drops.CountOf(recipe.InputId));
+        Assert.Equal(recipe.InputCount, drops.Drops.CountOf(recipe.TakenId));
     }
 
     [Fact]
@@ -239,7 +239,7 @@ public sealed class WorkStationManagerTests
         Assert.False(anvils.TryStack(Cell, ContentRegistry.RequireItem("coal").Id));
         Assert.True(anvils.TryStack(Cell, Metal));
         // Another forge metal never joins the stack
-        var other = ContentRegistry.WorkRecipes.First(r => r.InputId != Metal).InputId;
+        var other = ContentRegistry.WorkRecipes.First(r => r.Station == Forge && r.TakenId != Metal).TakenId;
         Assert.False(anvils.TryStack(Cell, other));
     }
 
@@ -280,7 +280,7 @@ public sealed class WorkStationManagerTests
         for (var count = 0; count <= recipes.Max(r => r.InputCount); count++)
         {
             var offered = WorkStationManager.Offered(Forge, Metal, count);
-            Assert.All(offered, r => Assert.True(r.InputId == Metal && r.InputCount <= count));
+            Assert.All(offered, r => Assert.True(r.TakesInput(Metal) && r.InputCount <= count));
             Assert.Equal(recipes.Count(r => r.InputCount <= count), offered.Count);
         }
 
@@ -328,7 +328,7 @@ public sealed class WorkStationManagerTests
 
         var done = anvils.TryHit(Cell, Gap, 0f);
         Assert.Equal(WorkHitKind.Finished, done.Kind);
-        Assert.Equal((recipe.ResultId, recipe.ResultCount), (done.ResultId, done.ResultCount));
+        Assert.Equal((recipe.GivenId, recipe.ResultCount), (done.ResultId, done.ResultCount));
         Assert.Equal((recipe.ByproductId, recipe.ByproductCount), (done.ByproductId, done.ByproductCount));
         // Exactly the recipe's metal is spent, and the pick is used up
         Assert.Equal(1, state.InputCount);
@@ -413,7 +413,7 @@ public sealed class WorkStationManagerTests
         // Nothing to lie beside yet
         Assert.False(anvils.TryStack(Cell, recipe.ExtraId, asExtra: true));
         for (var i = 0; i < recipe.InputCount; i++)
-            Assert.True(anvils.TryStack(Cell, recipe.InputId));
+            Assert.True(anvils.TryStack(Cell, recipe.TakenId));
         Assert.True(anvils.TrySelect(Cell, recipe.ResultId));
         // Short of its second input the pick is not worked
         for (var i = 0; i < recipe.ExtraCount - 1; i++)
@@ -432,7 +432,7 @@ public sealed class WorkStationManagerTests
 
         // Finishing spends exactly the recipe's share of both
         var (done, _) = HammerOut(anvils);
-        Assert.Equal(recipe.ResultId, done.ResultId);
+        Assert.Equal(recipe.GivenId, done.ResultId);
         Assert.True(state.IsEmpty);
     }
 
@@ -448,7 +448,7 @@ public sealed class WorkStationManagerTests
         var (manager, _) = MeshTestWorld.WalledArea();
         var drops = new DropManager();
         anvils.Update(0.1f, manager, drops);
-        Assert.Equal(recipe.InputCount, drops.Drops.CountOf(recipe.InputId));
+        Assert.Equal(recipe.InputCount, drops.Drops.CountOf(recipe.TakenId));
         Assert.Equal(recipe.ExtraCount, drops.Drops.CountOf(recipe.ExtraId));
     }
 
@@ -470,7 +470,7 @@ public sealed class WorkStationManagerTests
         Assert.Equal(WorkHitKind.Refused, anvils.TryHit(Cell, Gap, 0f).Kind);
         var hit = anvils.TryHit(Cell, Gap, 0f, machine: true);
         Assert.NotEqual(WorkHitKind.Refused, hit.Kind);
-        Assert.Equal(recipe.ResultId, hit.Kind == WorkHitKind.Finished ? hit.ResultId : state.SelectedResultId);
+        Assert.Equal(recipe.ResultId, hit.Kind == WorkHitKind.Finished ? HotMetals.ColdOf(hit.ResultId) : state.SelectedResultId);
     }
 
     [Fact]
@@ -481,7 +481,7 @@ public sealed class WorkStationManagerTests
         Assert.True(anvils.TrySelect(Cell, recipe.ResultId));
         HammerOut(anvils);
         for (var i = 0; i < recipe.InputCount; i++)
-            Assert.True(anvils.TryStack(Cell, recipe.InputId));
+            Assert.True(anvils.TryStack(Cell, recipe.TakenId));
         Assert.True(anvils.TryStack(Cell, recipe.ExtraId));
 
         var saved = new WorkStationManager();

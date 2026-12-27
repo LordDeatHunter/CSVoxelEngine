@@ -469,8 +469,8 @@ internal sealed class StationPasses : IDisposable
 
     /// <summary>
     /// Draws the molten pool of every crucible standing on the ground (<see cref="StandingCrucibleManager"/>): the
-    /// chunk mesh draws the bowl itself (<c>block/crucible</c>, standing on its cell's floor), so this adds only the
-    /// pool, at the height and tint a kiln draws it at. A bucket's liquid is part of its block's model.
+    /// chunk mesh draws the bowl or bucket itself (standing on its cell's floor), so this adds only the
+    /// pool, at the height and tint a kiln draws it at. A world fluid in a bucket is part of its block's model.
     /// </summary>
     internal void RenderStandingCrucibles(Camera camera, StandingCrucibleManager crucibles)
     {
@@ -481,19 +481,20 @@ internal sealed class StationPasses : IDisposable
         var frustum = new Frustum(viewProj);
         foreach (var ((x, y, z), stack) in crucibles.View())
         {
-            if (stack.Item is not { CrucibleCapacityMl: > 0, VesselEmptyFormId: 0 } || !InView(frustum, new Vector3(x, y, z))) continue;
+            if (stack.Item is not { CrucibleCapacityMl: > 0 } || !InView(frustum, new Vector3(x, y, z))) continue;
             var contents = stack.Get<CrucibleComponent>();
             DrawMoltenPool(new Vector3(x + 0.5f, y, z + 0.5f), contents.MoltenMl, contents.MostMoltenMaterial,
-                stack.Item.CrucibleCapacityMl, viewProj);
+                stack.Item.CrucibleCapacityMl, viewProj, stack.Item.CrucibleHandle ? PoolBowl.Bucket : PoolBowl.Crucible);
         }
     }
 
     // The molten pool of a crucible bowl whose floor center is bowl: ml of metal tinted as material, risen to its share
     // of the vessel's capacity. It glows on its own, as the flat quad's baked light always meant
-    private void DrawMoltenPool(Vector3 bowl, float ml, byte material, int capacityMl, Matrix4x4 viewProj)
+    private void DrawMoltenPool(Vector3 bowl, float ml, byte material, int capacityMl, Matrix4x4 viewProj,
+        PoolBowl? shape = null)
     {
         if (capacityMl <= 0 || ml <= 0f) return;
-        DrawCruciblePool(Matrix4x4.CreateTranslation(bowl), ml / capacityMl, material, 1f, viewProj);
+        DrawCruciblePool(Matrix4x4.CreateTranslation(bowl), ml / capacityMl, material, 1f, viewProj, shape);
     }
 
     /// <summary>
@@ -502,11 +503,12 @@ internal sealed class StationPasses : IDisposable
     /// the way up, self-lit when hot (<see cref="LiquidLight"/>), at <paramref name="alpha"/>. The world atlas must be
     /// bound.
     /// </summary>
-    internal void DrawCruciblePool(in Matrix4x4 bowl, float fill01, byte material, float alpha, Matrix4x4 viewProj)
+    internal void DrawCruciblePool(in Matrix4x4 bowl, float fill01, byte material, float alpha, Matrix4x4 viewProj,
+        PoolBowl? shape = null)
     {
         if (fill01 <= 0f || alpha <= 0f || ContentRegistry.MoltenMaterialById(material) is not { } molten) return;
-        var liquid = Matrix4x4.CreateScale(KilnRenderer.CrucibleInnerMax - KilnRenderer.CrucibleInnerMin)
-                    * Matrix4x4.CreateTranslation(0f, KilnRenderer.LiquidHeightAt(fill01), 0f) * bowl;
+        var pool = shape ?? PoolBowl.Crucible;
+        var liquid = Matrix4x4.CreateScale(pool.Width) * Matrix4x4.CreateTranslation(0f, pool.HeightAt(fill01), 0f) * bowl;
         _owner.SetDrawUniforms(liquid, liquid * viewProj, alpha, LiquidLight(molten, bowl.Translation));
         MoltenQuad(molten).Render();
     }

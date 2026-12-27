@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Simulation.Smithing;
 
@@ -54,11 +55,12 @@ public sealed class KilnCarburizer
     /// <summary>Whether a pair is ready to carburize: a bloom and a coke packed in.</summary>
     public bool HasPair => Blooms > 0 && Coke > 0;
 
-    /// <summary>Packs one <paramref name="itemId"/> in: the profile's input or carburizer, up to its cap.</summary>
+    /// <summary>Packs one <paramref name="itemId"/> in: the profile's input (hot or cold) or carburizer, up to its
+    /// cap.</summary>
     public bool TryLoad(ushort itemId, CarburizeProfile profile)
     {
         if (!Works(profile)) return false;
-        if (itemId == profile.InputId && Blooms < profile.Cap)
+        if (HotMetals.ColdOf(itemId) == profile.InputId && Blooms < profile.Cap)
         {
             Blooms++;
             return true;
@@ -110,12 +112,12 @@ public sealed class KilnCarburizer
         if (!HasPair) Progress = 0f;
     }
 
-    /// <summary>Hands every finished steel bloom to <paramref name="output"/>; false when none waits.</summary>
+    /// <summary>Hands every finished steel bloom, glowing, to <paramref name="output"/>; false when none waits.</summary>
     public bool TryCollect(List<ushort> output, CarburizeProfile profile)
     {
         if (Done <= 0) return false;
         for (var i = 0; i < Done; i++)
-            output.Add(profile.ResultId);
+            output.Add(HotMetals.HotOf(profile.ResultId));
         Done = 0;
         return true;
     }

@@ -581,6 +581,7 @@ public sealed class ServerPlayer : IMobTarget
         var known = PlayerBodyProbe.IsKnown(Position, chunks);
         var inLava = known && PlayerBodyProbe.InLava(Position, chunks);
         Status.UpdateLava(dt, inLava, Creative || Flying);
+        if (Status.UpdateHotCarry(dt, HotCarry.Count(Inventory), Creative || Flying)) Toasts.Enqueue(HotCarry.Warning);
         Status.UpdateCampfire(campfires != null && PlayerBodyProbe.OnLitCampfire(Position, campfires)
                               || blockFires != null && PlayerBodyProbe.InBlockFire(Position, blockFires), Creative || Flying);
         // Drowning: an unloaded body is not judged, so it never drains (it refills)

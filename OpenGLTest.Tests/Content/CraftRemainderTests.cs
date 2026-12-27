@@ -11,7 +11,7 @@ namespace VoxelEngine.Tests.Content;
 public sealed class CraftRemainderTests
 {
     private static ushort OilBucket => ContentRegistry.RequireItem("oil_bucket").Id;
-    private static ushort Bucket => ContentRegistry.RequireItem("bucket").Id;
+    private static ushort Bucket => ContentRegistry.RequireItem("iron_bucket").Id;
     private static ushort Coal => ContentRegistry.RequireItem("coal").Id;
     private static ushort Plastic => ContentRegistry.RequireItem("plastic_bar").Id;
     private static CraftingRecipe PlasticRecipe => ContentRegistry.RecipeByName("plastic_bar_from_oil")!;
@@ -40,7 +40,7 @@ public sealed class CraftRemainderTests
         Assert.Equal(Bucket, ContentRegistry.RequireItem("oil_bucket").CraftRemainderId);
         Assert.Equal(Bucket, ContentRegistry.RequireItem("water_bucket").CraftRemainderId);
         // The empty bucket's use scoops (its use result is a full bucket), and a plain material has no use at all
-        Assert.Equal(0, ContentRegistry.RequireItem("bucket").CraftRemainderId);
+        Assert.Equal(0, ContentRegistry.RequireItem("iron_bucket").CraftRemainderId);
         Assert.Equal(0, ContentRegistry.RequireItem("coal").CraftRemainderId);
     }
 

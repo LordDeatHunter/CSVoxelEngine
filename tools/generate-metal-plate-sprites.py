@@ -29,7 +29,6 @@ METALS = {
     "sterling": "646264 807a7c 969496 b0aaa8 c4c2c2 e4e2e0 fcfaf6",
     "iron": "2c2c2f 535356 757578 8f8f92 bcbcbd d6d6d6 fcfcfc",
     "steel": "253142 344456 485d70 647d90 88a0ae b2c6ca d9e3de",
-    "hot_steel": "78140a be320f eb6e1e f38e2c faaf3c fdcd68 ffeb96",
     "rimesteel": "1c2236 3a475e 5c6e86 8296ac a8bccc 86e4fa e4fcff",
     "magmasteel": "181014 2e1a1c 4e221e 682820 802e1c c45424 faa048",
     "vulcanite": "290f22 501838 762438 a02a3f c94149 ed6b5e ffb08e",

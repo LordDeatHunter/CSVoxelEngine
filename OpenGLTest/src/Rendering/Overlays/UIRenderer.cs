@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Numerics;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using VoxelEngine.Content.Quests;
+using VoxelEngine.Content;
 using VoxelEngine.Data;
 using VoxelEngine.Graphics;
 using VoxelEngine.Items;
@@ -86,8 +88,13 @@ public class UIRenderer : IDisposable
     // the icon texture of a spritesheet item holds one slice per frame, so picking a frame
     // is picking a mesh, and every frame mipmaps without bleeding into its neighbors.
     private readonly Dictionary<ushort, Mesh[]> _itemFrames = new();
+    // The shimmer clock wraps here, far inside what a float still counts smoothly
+    private const long HotClockMs = 1_000_000;
+    private bool _hot;
     private readonly int _locAlphaCutoff;
     private readonly int _locSrgbTex;
+    private readonly int _locHot;
+    private readonly int _locHotTime;
     // Whether the shared block atlas is SRGB8_ALPHA8 (the game) or linear (the DevStudio);
     // decides whether its icons are re-encoded for the gamma framebuffer.
     private readonly bool _atlasIsSrgb;
@@ -256,6 +263,8 @@ public class UIRenderer : IDisposable
         _shader.SetUniform("uTex", 0);
         _locSrgbTex = _shader.GetUniformLocation("uSrgbTex");
         _shader.SetUniform(_locSrgbTex, false);
+        _locHot = _shader.GetUniformLocation("uHot");
+        _locHotTime = _shader.GetUniformLocation("uHotTime");
 
         // The HUD loads its crosshair and heart textures and meshes here, exactly where they always loaded.
         Hud = new HudRenderer(gl, this);
@@ -267,15 +276,20 @@ public class UIRenderer : IDisposable
         foreach (var (id, type) in ItemRegistry.ById)
         {
             if (type is BlockItem) continue;
+            if (type.FluidLayer != null)
+            {
+                var looks = Enumerable.Range(0, type.CrucibleCapacityMl > 0 ? FluidLayer.FrameCount : 1)
+                    .Select(look => FluidLayerSprites.Compose(type, look)).ToArray();
+                _itemIcons[id] = TextureLoader.UploadArray(gl, [.. looks.Select(look => look.Pixels)], looks[0].Width, looks[0].Height);
+                _itemFrames[id] = FrameSquares(gl, looks.Length);
+                continue;
+            }
             _itemIcons[id] = type.Animation == ItemAnimationMode.None
                 ? TextureLoader.LoadFromFile(gl, type.TexturePath)
                 : TextureLoader.LoadSpritesheet(gl, type.TexturePath,
                     type.SpriteCols, type.SpriteRows, type.FrameCount);
             if (type.Animation == ItemAnimationMode.None) continue;
-            var frames = new Mesh[type.FrameCount];
-            for (var f = 0; f < frames.Length; f++)
-                frames[f] = Primitives.CreateSquare(gl, 1f, uv: UvRect.Tile((ushort)f));
-            _itemFrames[id] = frames;
+            _itemFrames[id] = FrameSquares(gl, type.FrameCount);
         }
         _locAlphaCutoff = _shader.GetUniformLocation("uAlphaCutoff");
         _locFade = _shader.GetUniformLocation("uFade");
@@ -868,15 +882,20 @@ public class UIRenderer : IDisposable
     }
 
     /// <summary>An id's hotbar or row icon: an item's flat sprite (multiplied by <paramref name="tint"/>, so a faded
-    /// copy can stand in as a shadow), a block's 3D cube (never tinted).</summary>
+    /// copy can stand in as a shadow), a block's 3D cube (never tinted). <paramref name="look"/> is what a bucket's own stack
+    /// shows (<see cref="FluidLayer.FrameOf(UI.InventoryPanel.ItemStack?)"/>).</summary>
     internal void DrawIdIcon(Vector2 center, float size, ushort id, float headingDegrees, float timeSeconds,
-        Rgba? tint = null)
+        Rgba? tint = null, int look = 0)
     {
         if (ItemRegistry.IsItem(id) && _itemIcons.TryGetValue(id, out var icon))
-            DrawItemSprite(center, new Vector2(size), id, icon, headingDegrees, timeSeconds, tint);
+            DrawItemSprite(center, new Vector2(size), id, icon, headingDegrees, timeSeconds, tint, look);
         else
             DrawBlockIcon(center, size, id);
     }
+
+    // One unit square per slice of an icon's texture
+    private static Mesh[] FrameSquares(GL gl, int count) =>
+        [.. Enumerable.Range(0, count).Select(f => Primitives.CreateSquare(gl, 1f, uv: UvRect.Tile((ushort)f)))];
 
     /// <summary>
     /// A flat item sprite: the sheet frame the moment picks for an animated item, the whole
@@ -884,16 +903,28 @@ public class UIRenderer : IDisposable
     /// missing, so an icon never vanishes over a cache mismatch.
     /// </summary>
     internal void DrawItemSprite(Vector2 center, Vector2 size, ushort id, uint texture,
-        float headingDegrees, float timeSeconds, Rgba? tint = null)
+        float headingDegrees, float timeSeconds, Rgba? tint = null, int look = 0)
     {
         if (_itemFrames.TryGetValue(id, out var frames)
             && ItemRegistry.TryGet(id) is { } type)
         {
-            var frame = Math.Clamp(type.FrameAt(timeSeconds, headingDegrees), 0, frames.Length - 1);
+            var frame = Math.Clamp(type.FluidLayer != null ? look : type.FrameAt(timeSeconds, headingDegrees), 0, frames.Length - 1);
             DrawMesh(frames[frame], RectTransform(center, size), tint ?? Rgba.White, texture);
             return;
         }
+        SetHot(HotMetals.IsHot(id));
         DrawTexture(center, size, texture, tint);
+        SetHot(false);
+    }
+
+    // Turns the hot metal look on for one icon and back off after it; a cold icon costs no uniform
+    private void SetHot(bool hot)
+    {
+        if (hot == _hot) return;
+        _shader.Use();
+        _shader.SetUniform(_locHot, hot);
+        if (hot) _shader.SetUniform(_locHotTime, Environment.TickCount64 % HotClockMs / 1000f);
+        _hot = hot;
     }
 
     /// <summary>
@@ -930,7 +961,9 @@ public class UIRenderer : IDisposable
         // behind them for half of every turn
         _shader.Use();
         _shader.SetUniform(_locAlphaCutoff, 0.5f);
+        SetHot(HotMetals.IsHot(itemId));
         DrawMesh(mesh, model, Rgba.White, texture, _itemMeshes.IsSrgb);
+        SetHot(false);
         _shader.SetUniform(_locAlphaCutoff, 0f);
 
         _gl.Disable(EnableCap.DepthTest);

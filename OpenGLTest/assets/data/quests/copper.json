@@ -1,6 +1,6 @@
 {
   "title": "First Pour",
-  "description": "Melt crushed copper or tin in the kiln and cast anything from it: an ingot, a tool head, a ring.",
+  "description": "Melt crushed copper or tin in the kiln and cast anything from it: an ingot, a tool head, a ring. It comes out of the mold hot: throw it into water before you put it to use.",
   "icon": "item/copper_ingot",
   "page": "metalworks",
   "pos": [8, 3],

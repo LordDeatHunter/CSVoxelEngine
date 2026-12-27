@@ -72,4 +72,10 @@ public enum StationPort : byte
     /// <summary>A work station's second input, stacked beside its stack (in; a chain piece's lining or plates, see
     /// <c>WorkRecipe.ExtraId</c>): what arrives here never starts the stack itself.</summary>
     Extra,
+
+    /// <summary>The cold metal a smeltery's or a bloomery's fire heats (in; a kiln heats it in its bake chamber).</summary>
+    Heat,
+
+    /// <summary>The hot metal waiting there (out).</summary>
+    Heated,
 }

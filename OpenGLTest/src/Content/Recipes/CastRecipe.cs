@@ -46,6 +46,10 @@ public sealed class CastRecipe
     /// <summary>Block or item the cooled cast yields.</summary>
     public ushort ResultId { get; }
 
+    /// <summary>What comes out of the mold: <see cref="ResultId"/>, glowing when it is a metal piece
+    /// (<see cref="HotMetals"/>).</summary>
+    public ushort GivenId => HotMetals.HotOf(ResultId);
+
     /// <summary>How many of the result one cast makes.</summary>
     public int ResultCount { get; }
 }

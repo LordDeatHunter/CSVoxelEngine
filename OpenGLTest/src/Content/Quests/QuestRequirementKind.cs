@@ -3,7 +3,8 @@ namespace VoxelEngine.Content.Quests;
 /// <summary>What a <see cref="QuestRequirement"/> counts.</summary>
 public enum QuestRequirementKind
 {
-    /// <summary>Hold a stack of an item, checked when an item is gained (and once when the quest unlocks).</summary>
+    /// <summary>Hold a stack of an item, hot or cold when it is a metal piece, checked when an item is gained (and once
+    /// when the quest unlocks).</summary>
     Obtain,
 
     /// <summary>Craft an item (the shapeless crafting list or the anvil), counted per result.</summary>
@@ -35,4 +36,7 @@ public enum QuestRequirementKind
     /// <summary>Cast a spell circle on yourself (sneak + right-click), counted per cast the authoritative side
     /// accepted.</summary>
     SelfCast,
+
+    /// <summary>Cool a hot metal piece in water, named by its cold form, counted per piece.</summary>
+    Quench,
 }

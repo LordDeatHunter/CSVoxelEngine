@@ -7,8 +7,8 @@ namespace VoxelEngine.WikiExport;
 
 /// <summary>
 /// Headless exporter for the wiki: <c>dotnet run --project OpenGLTest.WikiExport -- treesDir [sheetsDir]</c>
-/// writes one growth file per tree species into <c>treesDir</c> and, when given, the lava spritesheet as the game
-/// shows it into <c>sheetsDir</c>.
+/// writes one growth file per tree species into <c>treesDir</c> and, when given, the lava spritesheet and the filled
+/// buckets' sprites as the game shows them into <c>sheetsDir</c>.
 /// </summary>
 public static class Program
 {
@@ -35,6 +35,8 @@ public static class Program
         var sheetsDir = Path.GetFullPath(args[1]);
         var sheets = SheetExporter.WriteAll(sheetsDir, Path.Combine(assets, "textures", "blocks"));
         Console.WriteLine($"Wrote {sheets} shown spritesheets to {sheetsDir}");
+        var buckets = BucketSpriteExporter.WriteAll(Path.Combine(sheetsDir, "items"));
+        Console.WriteLine($"Wrote {buckets} filled bucket sprites to {sheetsDir}");
         return 0;
     }
 }

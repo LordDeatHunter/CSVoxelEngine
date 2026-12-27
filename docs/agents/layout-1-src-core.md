@@ -314,6 +314,7 @@ OpenGLTest/
       BigWaterConfig.cs        # big water (Dynamic): big-river mask, width, valley and bed; pond islands; waterfall
                                #   cells, candidates, reach, drop, width, slot and the verdict cache
       FarmingConfig.cs         # farming: farmland's water reach
+      HeatConfig.cs            # hot metal: how long a cold piece takes to heat, its light
       FishingConfig.cs         # fishing: the line's dangle and sag, the cast, the lure, attraction and the bite, the reel minigame
       StationDisplayConfig.cs  # how stations show what they hold: the quern input's seat floor, the clay shaping's
                                #   lump and piece sizes, squash, hit settle time and bits
@@ -541,6 +542,7 @@ OpenGLTest/
       ContentRegistry.cs       # the static facade: owns the content tables, assigns ids, runs Load / BakeModels /
                                #   Reset in order and serves the public lookups (RequireBlock, recipes, tags, ...)
       ContentFiles.cs          # the one JsonSerializerOptions, JSON file listing and reading, name -> id resolution
+      HotMetals.cs             # the hot form of every metal piece, made at load: cold <-> hot ids, the reheat recipes
       EntityLoader.cs          # data/entities -> EntityRegistry (hp, loot table, the parsed .bbmodel, the held item)
       TamingParser.cs          # an entity file's "tame" and "mount" objects -> TameSpec and MountSpec
       ItemLoader.cs            # data/items -> ItemRegistry (use, tool, display, spritesheet); the item-use check
@@ -924,6 +926,7 @@ OpenGLTest/
                                #   and steadily with the lighting clock (window time plus VOXEL_TIME)
       Surfaces/                # per-tile terms of test-fragment.glsl: emissive, forcefield, glass, grass, ice, lava, leaves, ore
         EmissiveTerm.cs        # GL-free twin of the emissive term: texel times mask times strength, fogged into the glow
+        HeatLook.cs            # GL-free twin of the hot metal look: heat by the texel's brightness, shimmer, a share of the metal's hue
         ForcefieldShimmer.cs   # GL-free twin of the tower dome's forcefield film: rim, honeycomb patches and rising band
         GlassSheen.cs          # GL-free twin of the glass sheen: fresnel weight and the sky folded into the blend
         GrassShimmer.cs        # GL-free twin of the grass wind shimmer: gust-carried bands, distance fade, the face gate

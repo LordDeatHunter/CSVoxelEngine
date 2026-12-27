@@ -75,7 +75,8 @@ OpenGLTest.WikiExport/                # headless exporter for the wiki (wiki/): 
                                       #   diffs; CI runs it before the wiki build (`dotnet run --project
                                       #   OpenGLTest.WikiExport -- <treesDir> [<sheetsDir>]`); also writes the lava
                                       #   spritesheet in the colors the game shows
-  Program.cs                          # content load, then TreeExporter.WriteAll and SheetExporter.WriteAll
+  Program.cs                          # content load, then TreeExporter.WriteAll, SheetExporter.WriteAll and BucketSpriteExporter.WriteAll
+  BucketSpriteExporter.cs             # every filled bucket's sprite with its liquid laid over it (the wiki's item pictures)
   SheetExporter.cs                    # a burning fluid's spritesheet through LavaGlow, opaque (the wiki's lava page)
   TreeExporter.cs                     # GrowSteps/CellsAt (the engine calls) and the per-species JSON writer: one step
                                       #   per pulse up to maturity
@@ -133,7 +134,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   pacing relations (PacingTests: digging per kit, chain steps, boss margins; ZoneLadderTests: each
                                #   zone's mobs against its kit, the kit below and two below; ProgressionReachabilityTests:
                                #   every recipe, drop and furnace part walked from an empty pack by zone, and every machine built
-                               #   from a metal plate; ChainArmorTests:
+                               #   from a metal plate; HotMetalTests: every forge input has a hot form; ChainArmorTests:
                                #   armor from chain with a second input, each set's blows), the volcano
                                #   map's underground-only chests (VolcanoMapLootTests), the pyramid map's drop outside pyramids only
                                #   (PyramidMapLootTests), the forest ent's drops being an oak's (ForestEntLootTests) (flat); Models/ holds the held models' tips, glow masks and a
@@ -674,8 +675,8 @@ tools/                                # asset generators: models, animation clip
   generate-gear-recipes-sprites.py    # deterministic placeholder copper_hammer and copper_hammer_head:
                                       #   palette swaps of the bronze hammer onto fixed ramps; USER_TODO.md
   generate-blade-sprites.py           # the eight large swords sharing one drawing (iron, steel, tin, lead, silver, gold, bronze,
-                                      #   magmasteel) and their blades, those metals' and copper's daggers and dagger heads, and the
-                                      #   two hot steel heads, a ramp per metal; USER_TODO.md; --check
+                                      #   magmasteel) and their blades, those metals' and copper's daggers and dagger heads,
+                                      #   a ramp per metal; USER_TODO.md; --check
   generate-progression-sprites.py     # original galena, argentite, gold, cassiterite and cinnabar tiles and available ore items,
                                       #   plus five-shade swaps for progression gear and materials
   progression_art_common.py           # shared by the progression overhaul's art scripts below: texture paths, hex ramps,
@@ -688,10 +689,10 @@ tools/                                # asset generators: models, animation clip
                                       #   icons (the steel icons repainted pale, cracks of cold fire from their gems); USER_TODO.md; --check
   generate-centipede-gear-sprites.py  # deterministic placeholder centipede hide, salted hide, leather and armor icons: the
                                       #   leather armor's outlines filled with overlapping lit plates; USER_TODO.md; --check
-  generate-metal-chain-sprites.py     # one chain pattern in eight metal palettes including hot steel; --check
+  generate-metal-chain-sprites.py     # one chain pattern in seven metal palettes; --check
   generate-railway-art.py             # the railway's placeholder art: track and cart skins, item sprites, drive and buffer
                                       #   tiles, the track piece and minecart bbmodels (see USER_TODO.md)
-  generate-metal-plate-sprites.py     # the hand-drawn plate (calm banded face, bright rim) repainted in each metal's swatches (hot steel too); --check
+  generate-metal-plate-sprites.py     # the hand-drawn plate (calm banded face, bright rim) repainted in each metal's swatches; --check
   generate-progression-loot-sprites.py # deterministic placeholder station part (master's
                                       #   tuyere), yeti fur and claw, mummy wrap, pharaoh's khopesh; USER_TODO.md; --check
   generate-progression-block-tiles.py # full-block frostburn crystals, igloo and pyramid tiles (bricks, carved
@@ -772,7 +773,7 @@ tools/                                # asset generators: models, animation clip
                                       #   tiles, cut from the user's items/apple.png; USER_TODO.md
   generate-particle-sprites.py        # the sprite particles' strips (textures/particles): shots, altar ritual, motes; USER_TODO.md; --check, --sheet
   generate-papyrus-art.py             # placeholder papyrus plant tiles, papyrus, papyrus paper and waystone scroll icons; USER_TODO.md; --check
-  generate-wooden-bucket-art.py       # placeholder wooden bucket icons, empty and full, recolored from the iron ones; USER_TODO.md; --check
+  generate-wooden-bucket-art.py       # placeholder wooden bucket icon, recolored from the iron one; USER_TODO.md; --check
   generate-magnifying-glass-art.py    # placeholder magnifying glass icon; USER_TODO.md; --check
   generate-date-art.py                # placeholder date icon and hanging_dates cross tile (7 browns, 4 oranges); USER_TODO.md; --check
   generate-tamed-map-icon.py          # placeholder tamed animal map icon (ui/map/tamed.png, a paw print); USER_TODO.md; --check

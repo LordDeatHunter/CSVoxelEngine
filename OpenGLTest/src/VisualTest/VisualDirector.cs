@@ -849,18 +849,19 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} give {step.Count} {step.Block}");
     }
 
-    // A give of a crucible with a "metal": one crucible filled with that molten material to its capacity, in hand
+    // A give of a crucible with a "metal": one vessel holding that molten material, to its capacity or the step's ml, in hand
     private void GiveFilledCrucible(ushort id, VisualStep step)
     {
         if (ItemRegistry.TryGet(id) is not CrucibleItem crucible)
             throw new InvalidOperationException($"Step {_step + 1} gives {step.Block} a metal, but only a crucible holds one.");
         var material = ContentRegistry.MoltenMaterialByName(step.Metal!)
             ?? throw new InvalidOperationException($"Step {_step + 1} gives an unknown molten metal '{step.Metal}'.");
-        var stack = CrucibleInventory.Add(world.Inventory, id, new CrucibleComponent(material.Id, crucible.CrucibleCapacityMl, 0))
+        var ml = step.Ml > 0 ? Math.Min(step.Ml, crucible.CrucibleCapacityMl) : crucible.CrucibleCapacityMl;
+        var stack = CrucibleInventory.Add(world.Inventory, id, new CrucibleComponent(material.Id, ml, 0))
             ?? throw new InvalidOperationException($"Step {_step + 1} gives {step.Block}, but the tools pool is full.");
         if (world.Inventory.SelectedToolInstance != stack.InstanceId)
             world.Inventory.EquipTool(world.Inventory.SelectedIndex, stack.InstanceId);
-        Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} give {step.Block} full of {step.Metal}");
+        Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} give {step.Block} with {ml} ml of {step.Metal}");
     }
 
     // A give with a rarity: each piece is rolled at it (seeded by the step, so a run is repeatable) and left unworn,
@@ -984,7 +985,9 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         var anvils = world.Smithing.WorkStations;
         anvils.Ensure(cell, type.Id);
         if (step.Metal == null) return;
+        // A scenario names the metal cold; an anvil takes it hot
         var metal = ContentRegistry.RequireItem(step.Metal).Id;
+        if (type.WorkStation?.Recipes == HotMetals.Forge) metal = HotMetals.HotOf(metal);
         for (var i = 0; i < step.Count; i++)
             if (!anvils.TryStack(cell, metal))
                 throw new InvalidOperationException(

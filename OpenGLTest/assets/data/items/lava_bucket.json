@@ -3,6 +3,7 @@
   "description": "Right-click to pour the lava out. Crouch and right-click to set it down.",
   "standsAs": "block/bucket_stand_lava",
   "emissive": 1.5,
-  "texture": "assets/textures/items/lava_bucket.png",
-  "use": { "action": "place_fluid", "fluid": "block/lava", "result": "item/bucket" }
+  "texture": "assets/textures/items/iron_bucket.png",
+  "fluidLayer": { "ramp": [[149, 43, 11], [205, 75, 10], [232, 105, 16], [232, 131, 29]] },
+  "use": { "action": "place_fluid", "fluid": "block/lava", "result": "item/iron_bucket" }
 }

@@ -158,7 +158,17 @@ public static class JuiceConfig
     public const int SteamPuffMaxCellsPerFrame = 12;
     // A mob water hurts (a magmaborn in a stream, WaterScaldEffects) sheds this much steam a second and hisses this often
     public const float ScaldSteamPerSecond = 14f;
-    public const float ScaldHissSeconds = 0.9f;
+    public const float ScaldHissSeconds = 2.2f;
+    // Hot metal thrown into water (HotMetalQuenchEffects): the burst (steam, sparks and droplets, across the spread), then
+    // steam and spitting droplets that thin out over the boil
+    public const int QuenchSteamPuffs = 14;
+    public const int QuenchSparks = 7;
+    public const int QuenchDroplets = 12;
+    public const float QuenchSpread = 0.6f;
+    public const float QuenchBoilSeconds = 2f;
+    public const float QuenchSteamPerSecond = 26f;
+    public const float QuenchSpitsPerSecond = 12f;
+    public const float QuenchSpitSpeed = 2.6f;
     public const float SteamLifetime = 2.2f;
     public const float SteamRise = 1.1f;
     public const float SteamSize = 0.3f;

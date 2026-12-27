@@ -590,7 +590,7 @@ source is `uEmissiveMode`: **1** the tile table, the chunk program's only mode -
 fourth float of its `uTileMaterials` entry (`TileMaterial.Emissive`, from the block's `emissive` JSON, see
 "The material atlas") and its mask the same slice of `uEmissiveAtlas` (`TextureAtlas.BuildEmissive` over
 `assets/textures/blocks_emissive/`, red channel, a tile with no file all white; bound once on unit 12);
-**2** a draw's own mask (`uEmissiveMask` on unit 13, layer 0) at `uEmissiveStrength`; **0** nothing. The
+**2** a draw's own mask (`uEmissiveMask` on unit 13, layer 0) at `uEmissiveStrength`; **3** hot metal (below); **0** nothing. The
 plain program's mode is picked by `RenderManager.SetDrawUniforms` (`SetDrawEmissive`) from what the
 texture-unit cache knows is bound on unit 0: the block atlas means 1 (a falling block, a drop, a held
 block), a texture registered in `EmissiveTextures` (an item sprite, an entity skin) means 2, anything else
@@ -599,16 +599,25 @@ next to its upload: `ItemMeshCache` (the world's sRGB cache only, never the UI's
 `emissive`, with its `items_emissive/` mask or a white texel, and `RigMeshes.Build` for an entity whose JSON
 does, with its `entities_emissive/` mask; both forget it before deleting. Because the pick reads unit 0, a
 draw site must bind its texture **before** `SetDrawUniforms`. A **self-lit** draw (`EntityLightSample.SelfLit`,
-whose `Glows` flag is set: the kiln and casting molten pools, the hearth ember beds, hot metal on the
-bloomery and anvil) glows whole instead, through a 1x1 white mask at `PostProcessConfig.SelfLitEmissive`; in the
+whose `Glows` flag is set: the kiln and casting molten pools, the hearth ember beds)
+glows whole instead, through a 1x1 white mask at `PostProcessConfig.SelfLitEmissive`; in the
 plain program the glow color is the texel times the vertex color, so a molten pool glows in its metal's tint.
+
+**Hot metal** (`HotMetals`, "Hot metal" in `recipes-and-metalworks.md`) has no sprite of its own: it is the cold item's sprite
+under `HeatLook`, which replaces the lit color by a glow picked from the texel's own brightness (dull red, orange, yellow),
+with a slow per-texel shimmer and a share of the metal's hue, and blooms at `PostProcessConfig.HotMetalEmissive`. The same
+GLSL block stands in `test-fragment.glsl` (mode 3) and `ui-fragment.glsl` (`uHot`, set per icon by `UIRenderer.SetHot`); twin
+`Effects/Surfaces/HeatLook`, `HeatLookTests`. `ItemMeshCache` uploads a hot form's texture apart from the cold one's and
+registers it with `EmissiveTextures.RegisterHot`, so every world draw of it is hot with nothing said at the draw site; an ingot
+carried as its block model samples the atlas and is told by `RenderManager.HotDraw`. A hot piece in a hand or on the ground is a
+dim point light (`FireLight.HotMetal`, `AmbientEffects.LightCells`). `visual-examples/hot-metal.json`.
 The tower's forcefield stays unlit on purpose (see "Forcefield shimmer"). The masks are placeholders from
 `tools/generate-emissive-masks.py` (USER_TODO.md). Both torch variants limit `emissive.tiles` to
 `torch` so the shared iron and brass fittings stay unlit on machines and other models.
 Glowing now: torch flames, lamp panes, the glow
 mushroom, fern and moss, the fungal glow and cap, the ember bloom and crystal, crystal leaves, blocks and
 log streaks, magma, the tower altar's gems and every waystone's runes; the ember heart, shard and charms,
-the fire charm, both staffs' heads and the lava bucket; the magma elemental, magmaborn,
+the fire charm, both staffs' heads and the lava and molten metal in a bucket (its fluid layer is the mask, no file); the magma elemental, magmaborn,
 ashcaller, cinder knight, cinderwitch, scorchback and hellbrute's molten veins, the skeletons' red eyes and the King's rubies,
 the spiders' eyes and the broodmother's marks, the shardling's crystals, the sporeling's mint spots and eyes and the jellyfish's bands;
 `bloom.json` frames them.

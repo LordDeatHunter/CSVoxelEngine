@@ -28,9 +28,11 @@ public static class SmithingReadout
 
         if (state.Blooms > 0)
             return $"{state.Blooms} bloom{(state.Blooms == 1 ? "" : "s")} - empty hand collects";
+        if (state.Heating.ResultCount > 0)
+            return $"{Inventory.DisplayName(state.Heating.ResultId)} x{state.Heating.ResultCount} - empty hand collects";
 
         var text = $"Ore {state.Ore}/{state.Profile.OreCap}   Fuel {state.Fuel}/{state.Profile.FuelCap}";
-        return state.Ore > 0 && state.Fuel > 0 ? text + "   (strike to light)" : text;
+        return BloomeryManager.HasWork(state) && state.Fuel > 0 ? text + "   (strike to light)" : text;
     }
 
     /// <summary>The status line of a tanning vat: the waiting result, the batch's progress or what it lacks, or what
@@ -80,7 +82,7 @@ public static class SmithingReadout
         recipe.ExtraId == 0 || state.Affords(recipe)
             ? ""
             : $"   needs {recipe.ExtraCount} {Inventory.DisplayName(recipe.ExtraId)} beside it"
-              + (state.ExtraId == recipe.ExtraId ? $" ({state.ExtraCount} there)" : "");
+              + (recipe.TakesExtra(state.ExtraId) ? $" ({state.ExtraCount} there)" : "");
 
     // A pool station (a potter's table): the pick with its hits and its cost against the pool, else what the pool holds
     // and how to pick, or how to fill it while it is empty

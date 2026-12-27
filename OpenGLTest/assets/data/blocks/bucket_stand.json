@@ -1,7 +1,7 @@
 {
-  // Bucket set down on the ground: the item names this block as its "standsAs", and StandingCrucibleManager holds the
+  // Iron Bucket set down on the ground: the item names this block as its "standsAs", and StandingCrucibleManager holds the
   // bucket itself. Never an item of its own, like crucible_stand.json.
-  "name": "Bucket",
+  "name": "Iron Bucket",
   "model": "block/bucket",
   "hardness": 1,
   "sfx": "hit_metal",

@@ -378,17 +378,34 @@ public sealed class ItemDefinition
         /// true by default. A vessel that is not (a bucket holding latex) carries only cold liquids.</summary>
         public bool? Heatproof { get; set; }
 
-        /// <summary>The item this vessel turns back into once it is emptied (a latex bucket's plain bucket); omitted
+        /// <summary>Whether it hangs from a handle (a bucket): hot metal in it never burns its carrier, and it never stands
+        /// in a fire, whatever it holds.</summary>
+        public bool Handle { get; set; }
+
+        /// <summary>The item this vessel turns back into once it is emptied (a latex bucket's iron bucket); omitted
         /// means it stays itself, empty (a crucible).</summary>
         public string? EmptyForm { get; set; }
     }
 
     /// <summary>
-    /// An empty container that is no vessel itself takes a cold liquid by turning into the vessel named here per
-    /// liquid (<c>{ "latex": "item/latex_bucket" }</c> on the bucket), which must be a non-heatproof crucible whose
-    /// <c>emptyForm</c> is this item. One rule over item data that a later liquid joins with one line.
+    /// An empty container that is no vessel itself takes a liquid by turning into the vessel named here per liquid
+    /// (<c>{ "latex": "item/latex_bucket", "hot": "item/molten_bucket" }</c> on the iron bucket; <c>hot</c> stands for every
+    /// hot material not named itself), which must be a crucible with a <c>handle</c> whose <c>emptyForm</c> is this item.
     /// </summary>
     public Dictionary<string, string>? LiquidForms { get; set; }
+
+    /// <summary>What a filled bucket shows over its sprite (<see cref="Items.FluidLayer"/>); omitted for everything else.</summary>
+    public FluidLayerDefinition? FluidLayer { get; set; }
+
+    /// <summary>The <c>fluidLayer</c> object: the colors of the liquid. Empty keeps those the layer is drawn in (water).</summary>
+    public sealed class FluidLayerDefinition
+    {
+        /// <summary>Its colors, darkest first (<c>FluidLayer.Shades</c> of them, each three components in 0..255).</summary>
+        public float[][]? Ramp { get; set; }
+
+        /// <summary>For a vessel by the ml, the molten material its icon shows where no contents are known.</summary>
+        public string? Liquid { get; set; }
+    }
 
     /// <summary>The block this item stands as when it is set down on the ground (<c>block/bucket_stand</c>), one with
     /// <c>crucibleStand</c> that no other item stands as; omitted means it never leaves the hand that way.</summary>
@@ -494,6 +511,10 @@ public sealed class ItemDefinition
         /// <summary>The piece's share of cooling against hell's and the volcano's heat, 0..1; omitted is its
         /// <see cref="Cooling"/>.</summary>
         public float? DeepCooling { get; set; }
+
+        /// <summary>The share of the burn of hot things in the hotbar gloves hold off, 0..1 (only legal in the
+        /// <c>gloves</c> slot). See <see cref="Player.HotCarry"/>.</summary>
+        public float? Heatproof { get; set; }
 
         /// <summary>A grappling hook's flight and rope (required in, and only in, the <c>grapple</c> slot). See
         /// <see cref="Items.GrappleProfile"/>.</summary>

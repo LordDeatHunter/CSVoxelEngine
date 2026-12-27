@@ -257,6 +257,7 @@ internal sealed class ThrowAction
             if (stack == null) return false;
             _dropManager.SpawnInstance(stack, eye + forward * .6f,
                 forward * 4f + Vector3.UnitY * 1.5f, PlayerConfig.ThrownPickupDelaySeconds);
+            _dropManager.Drops[^1].ThrownFrom = inventory;
             inventory.RemoveTool(instance);
             return true;
         }
@@ -265,7 +266,9 @@ internal sealed class ThrowAction
         var units = inventory.Remove(id, count);
         _dropManager.SpawnAt(id, eye + forward * 0.6f, forward * 4f + Vector3.UnitY * 1.5f,
             PlayerConfig.ThrownPickupDelaySeconds, units);
-        return units > 0;
+        if (units <= 0) return false;
+        _dropManager.Drops[^1].ThrownFrom = inventory;
+        return true;
     }
 
     /// <summary>Starts charging a throw of the selected throwable. False unless the world is

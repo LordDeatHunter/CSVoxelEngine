@@ -1,0 +1,9 @@
+{
+  // A steel hoe head, hammered out of 2 steel blooms.
+  "input": "item/steel_bloom",
+  "inputCount": 2,
+  "result": "item/steel_hoe_head",
+  "count": 1,
+  "hits": 6,
+  "byproduct": { "item": "item/slag", "count": 2 }
+}

@@ -356,9 +356,20 @@ public sealed class KilnManager
     }
 
     /// <summary>Loads one unit of <paramref name="inputId"/> into the kiln's bake chamber (<see cref="KilnBakeChamber.TryLoad"/>
-    /// under the profile's <see cref="KilnProfile.BakeCap"/>). Needs no fire.</summary>
+    /// under the profile's <see cref="KilnProfile.BakeCap"/>, or its <see cref="KilnProfile.ReheatCap"/> for a cold metal
+    /// piece). Needs no fire.</summary>
     public bool TryLoadBake(Vector3 anchor, ushort inputId) =>
-        _kilns.TryGetValue(KeyOf(anchor), out var state) && state.Bake.TryLoad(inputId, state.Profile.BakeCap);
+        _kilns.TryGetValue(KeyOf(anchor), out var state) && state.Bake.TryLoad(inputId, ChamberCap(state, inputId));
+
+    // Metal only heats where nothing better is made of it: a vessel standing in the fire melts it, a working carburizer
+    // makes steel of it
+    private static int ChamberCap(KilnState state, ushort inputId)
+    {
+        if (!HotMetals.CanHeat(inputId)) return state.Profile.BakeCap;
+        var melts = HoldsMetal(state) && ContentRegistry.MeltRecipeForInput(inputId) != null;
+        var carburizes = state.Profile.Carburize is { } carburize && carburize.InputId == inputId && state.Carburizer.Works(carburize);
+        return melts || carburizes ? 0 : state.Profile.ReheatCap;
+    }
 
     /// <summary>Hands what the bake chamber finished to <paramref name="output"/>; false when nothing waits.</summary>
     public bool TryCollectBake(Vector3 anchor, List<ushort> output) =>

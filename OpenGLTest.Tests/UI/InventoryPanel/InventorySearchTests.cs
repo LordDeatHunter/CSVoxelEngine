@@ -137,7 +137,7 @@ public sealed class InventorySearchTests
     public void FindsAnOwnedToolWithALiveInstance()
     {
         var inventory = TestInventory.Stocked();
-        var bucket = ContentRegistry.RequireItem("bucket");
+        var bucket = ContentRegistry.RequireItem("iron_bucket");
 
         var hits = InventorySearch.Search(Inventory.DisplayName(bucket.Id), inventory);
 
@@ -150,7 +150,7 @@ public sealed class InventorySearchTests
     public void ListsEveryInstanceOfANonStackableTool()
     {
         var inventory = TestInventory.Stocked();
-        var bucket = ContentRegistry.RequireItem("bucket");
+        var bucket = ContentRegistry.RequireItem("iron_bucket");
         inventory.Add(bucket.Id, 2, autoEquip: false);
         var owned = inventory.ToolEntries().Count(t => t.ItemId == bucket.Id);
 

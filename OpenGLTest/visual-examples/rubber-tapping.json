@@ -40,7 +40,7 @@
     { "op": "pour", "on": false },
     { "op": "wait", "seconds": 3 },
 
-    { "op": "give", "block": "bucket" },
+    { "op": "give", "block": "iron_bucket" },
     { "op": "swaphands" },
     { "op": "give", "block": "sap_extractor" },
     { "op": "wait", "seconds": 0.5 },

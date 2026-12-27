@@ -176,8 +176,11 @@ public sealed class VisualStep
     public int Hits { get; init; }
 
     /// <summary>The forge metal an <c>anvil</c> step stacks (<see cref="Count"/> of it); null for a bare anvil. On a
-    /// <c>give</c> of a crucible, the molten material it comes filled with to its capacity.</summary>
+    /// <c>give</c> of a crucible, the molten material it comes filled with, to its capacity or <see cref="Ml"/>.</summary>
     public string? Metal { get; init; }
+
+    /// <summary>The milliliters of <see cref="Metal"/> a <c>give</c> puts in its vessel; 0 fills it.</summary>
+    public int Ml { get; init; }
 
     /// <summary>The result (an item name) of the forge recipe an <c>anvil</c> step picks for its stack; null picks
     /// none.</summary>
@@ -397,6 +400,7 @@ public sealed class VisualScenario
                 Count = ReadGiveCount(element, index),
                 Rarity = ReadGiveRarity(element, index),
                 Metal = element.TryGetProperty("metal", out var giveMetal) ? giveMetal.GetString() : null,
+                Ml = element.TryGetProperty("ml", out var giveMl) ? giveMl.GetInt32() : 0,
             },
             "pour" => new VisualStep { Op = "pour", On = !element.TryGetProperty("on", out var pourOn) || pourOn.GetBoolean() },
             "drop" => new VisualStep

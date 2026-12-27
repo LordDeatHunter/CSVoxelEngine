@@ -82,7 +82,7 @@ public sealed class GameplayTests
     public void InventoryMorphSwapsBucketForWaterBucketInPlace()
     {
         var inventory = TestInventory.Stocked();
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
         var filled = ContentRegistry.RequireItem("water_bucket").Id;
         var instance = Assert.Single(inventory.ToolEntries(), t => t.ItemId == bucket).InstanceId;
         inventory.EquipTool(0, instance);

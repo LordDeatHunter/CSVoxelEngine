@@ -15,6 +15,6 @@ public enum VesselVerdict
     /// <summary>It holds this liquid up to its capacity.</summary>
     Full,
 
-    /// <summary>A hot material offered to a vessel that is not heatproof (a bucket).</summary>
+    /// <summary>A hot material offered to a vessel that is not heatproof (a latex bucket).</summary>
     NotHeatproof,
 }

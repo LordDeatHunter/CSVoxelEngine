@@ -157,7 +157,7 @@ internal static class KilnSnapshots
             bake.ResultCount = data.BakeResultCount;
         }
         else if (data.BakeResultCount > 0) skipped++;
-        bake.Clamp(state.Profile.BakeCap);
+        bake.Clamp(state.Profile.ChamberCap);
         return skipped;
     }
 
@@ -234,7 +234,7 @@ internal static class KilnSnapshots
             state.Carburizer.Heat = StationNetCodec.ReadFinite(reader);
             state.Carburizer.Fitted = reader.ReadBool();
             state.Profile = KilnManager.ProfileOf(state.AnchorId);
-            state.Bake.Clamp(state.Profile.BakeCap);
+            state.Bake.Clamp(state.Profile.ChamberCap);
             state.Carburizer.Clamp(state.Profile.Carburize);
             if (state.Facing > 3 || state.Fuel > state.Profile.FuelCap)
                 throw new System.IO.InvalidDataException("kiln snapshot out of range");
