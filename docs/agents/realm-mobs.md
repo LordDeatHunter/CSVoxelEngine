@@ -688,7 +688,7 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   mobs it called. One that has been outside the hall for `AddStraySeconds`, or lived `AddLifeSeconds`, withers without loot,
   so none can hold a fight up; all of them do when the boss dies or sleeps. They are not saved.
 - **Old Bloom** (`old_bloom.json`, hp 3600): rooted in the middle, never turns. Its health is three hearts of a third each,
-  a third of a turn apart. Covered, nothing hurts it: of its six covering leaves (`BloomLeaves`, `Guard_n` and `Sepal_n`) the
+  a third of a turn apart; the boss bar has one bar for each living heart ("The boss bar" in `tower-and-bosses.md`). Covered, nothing hurts it: of its six covering leaves (`BloomLeaves`, `Guard_n` and `Sepal_n`) the
   one the blow fell on sways, with its own dull sound (`bloom_shrug`), and it does not bleed (`Mob.Bleeds`). A turn is every
   attack its phase knows, the quake last, then its
   petals peel slowly open (`Open`) and it rests `BloomRestSeconds`; a blow then lands on the living heart that looks toward
