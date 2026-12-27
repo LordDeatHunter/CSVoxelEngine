@@ -151,6 +151,11 @@ public sealed class ColumnData
                || FunkyColumns.IsSolid(Funky.Base[index], Funky.Solid[index], y);
     }
 
+    /// <summary>The columns standing on a craggy range (<see cref="Ranges.CraggyRanges"/>), whose rock faces wear its own
+    /// bands (<see cref="CliffStrata"/>); null when none does. Only <see cref="TerrainGenerator.Compute(int, int)"/> fills
+    /// it.</summary>
+    internal readonly bool[]? Craggy;
+
     public readonly int MinHeight;
     public readonly int MaxHeight;
 
@@ -164,7 +169,7 @@ public sealed class ColumnData
         float cornerWarmth = 0.5f, float cornerWetness = 0.5f, bool[]? oasis = null, bool[]? lavaPool = null,
         float[]? land = null, FunkyColumns? funky = null, ShoreColumn[]? shore = null,
         SeaCliffColumns? seaCliffs = null, ScorchSurface[]? scorch = null, float cornerSkyFrost = 0f,
-        bool[]? oilPool = null)
+        bool[]? oilPool = null, bool[]? craggy = null)
     {
         Heights = heights;
         DirtDepth = dirtDepth;
@@ -181,6 +186,7 @@ public sealed class ColumnData
         Shore = shore;
         SeaCliffs = seaCliffs;
         Scorch = scorch;
+        Craggy = craggy;
         CornerWarmth = cornerWarmth;
         CornerWetness = cornerWetness;
         CornerSkyFrost = cornerSkyFrost;

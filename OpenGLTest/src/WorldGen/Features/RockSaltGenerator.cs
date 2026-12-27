@@ -38,8 +38,10 @@ public static class RockSaltGenerator
         || (biome == Biome.Ocean
             && height < WorldGenerationConfig.SeaLevel - WorldGenerationConfig.OceanGravelDepth);
 
-    /// <summary>Whether the column at (x, z) lies in a salt patch.</summary>
-    public static bool InPatch(int x, int z) => PatchNoise.GetNoise(x, z) > WorldGenerationConfig.RockSaltThreshold;
+    /// <summary>Whether the column at (x, z) lies in a salt patch; on a craggy range only the heart of a patch is salt,
+    /// since all of its walls are bare rock.</summary>
+    public static bool InPatch(int x, int z, bool craggy = false) =>
+        PatchNoise.GetNoise(x, z) > (craggy ? CraggyRangeConfig.RockSaltThreshold : WorldGenerationConfig.RockSaltThreshold);
 
     /// <summary>Whether the stone cell at (x, y, z), in a column of this biome, height and soil depth, is rock salt:
     /// equal to what <see cref="Stamp"/> writes over stone.</summary>
@@ -65,7 +67,8 @@ public static class RockSaltGenerator
                 var height = column.Heights[i];
                 if (height - WorldGenerationConfig.RockSaltDepth + 1 >= lowerBoundY + Chunk.Size || height < lowerBoundY)
                     continue;
-                if (!IsSaltColumn(column.Biomes[i], height, column.DirtDepth[i]) || !InPatch(worldX0 + x, worldZ0 + z))
+                if (!IsSaltColumn(column.Biomes[i], height, column.DirtDepth[i])
+                    || !InPatch(worldX0 + x, worldZ0 + z, column.Craggy?[i] == true))
                     continue;
                 StampColumn(blocks, x, z, height - lowerBoundY);
             }

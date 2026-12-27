@@ -34,13 +34,15 @@ internal static class TerrainStrata
 
     /// <summary>Whether the strata own the bare rock of column (<paramref name="worldX"/>, <paramref name="worldZ"/>):
     /// a Dynamic bare (soil 0) arid column, a mesa wall, a tableland riser or a canyon or ravine wall, but not a
-    /// lifted block's sloped face (<see cref="LiftedLand.OnFace"/>), which keeps the plain rock of the wall above it.
+    /// lifted block's sloped face (<see cref="LiftedLand.OnFace"/>), which keeps the plain rock of the wall above it, nor
+    /// a craggy range, whose gray walls <see cref="CliffStrata"/> bands sparsely.
     /// <see cref="Caves.BiomeStone"/> leaves such a column's rock to <see cref="Stamp"/>, so a desert wall shows the
     /// bands instead of the desert echo.</summary>
     internal static bool OwnsColumn(ColumnData column, int index, int worldX, int worldZ) =>
         WorldSeed.Profile == WorldGenProfile.Dynamic
         && column.DirtDepth[index] == 0
         && IsArid(column.Biomes[index])
+        && column.Craggy?[index] != true
         && !LiftedLand.OnFace(worldX, worldZ);
 
     internal static void Stamp(ushort[] blocks, ColumnData column, CaveBiomeMap? caves,

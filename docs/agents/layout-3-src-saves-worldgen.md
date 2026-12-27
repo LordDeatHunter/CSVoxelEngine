@@ -1187,7 +1187,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         StationLayout.cs       # a station's shape: footprint, terminus, ports, the main line, siding and dead end spans, carts
         StationStamp.cs        # a station's hall: carve, platform, posts, lanterns, goods, buffers and a terminus vein
         RailTrackLayout.cs     # TrackGenerator.Layout: the link and station spans that start in a chunk column
-      Uplands/                 # temperate hill country, Dynamic only (see Biomes, "Double hills", "Earth pillars", "Hill outcrops" and "Lifted land")
+      Uplands/                 # temperate hill country, Dynamic only (see Biomes, "Double hills", "Earth pillars", "Hill outcrops", "Lifted land" and "Foot shelves")
         DoubleHills.cs         # stacked hills (base swell, back hill, hump) on temperate land: a LandHeight term
         DoubleHillClimate.cs   # the land weights the stacked hills fade out by (sea, desert, arid, jungle, highland, wetland)
         DoubleHillTiers.cs     # one column's three tier shares (base, back hill, hump)
@@ -1200,6 +1200,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         HillOutcropStamp.cs    # a chunk's share of every outcrop reaching it (air above ground, soil under it); its band
         LiftedLand.cs          # lifted blocks of grass land: cached verdicts, the LandHeight lift term, the rim soil
         LiftedLandSite.cs      # one accepted lifted block: center, radius, reach, lift, tilt, tier, outlines
+        FootShelves.cs         # flat grass shelves with a boulder wall: cached verdicts, the LandHeight term, the rock's soil
+        FootShelfSite.cs       # one accepted shelf (center, top, outline, wall angle) and FootShelfColumn, its share of a column
       Karst/                   # the karst islets in the sea and the lakes (see Biomes, "Karst islets"; Dynamic only)
         KarstIslets.cs         # the cached sea and lake cluster verdicts: water gates, scatter, islet shapes; Gather,
                                #   IsletAt and the flora biome of a sea islet's top
@@ -1300,8 +1302,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         ArchRib.cs             # a roughened rib swept over half an ellipse from foot to foot (the desert arches)
         RockBore.cs            # a hollow: flat floor, rounded roof, flared mouths, rough walls (tunnels, alcoves)
         WaveSwell.cs           # summed rounded domes less a winding trough: the wave rock's surface
-      Ranges/                  # the extreme ranges, the rock towers and the wild massifs (see Biomes, "Extreme ranges",
-                               #   "Rock towers", "Wild massifs")
+      Ranges/                  # the extreme ranges, the rock towers, the wild massifs and the craggy ranges (see Biomes,
+                               #   "Extreme ranges", "Rock towers", "Wild massifs", "Craggy ranges")
         ExtremeRanges.cs       # the 0..1 range profile (region, warped spine, wall, dome, crests), the summit, Apply
                                #   (the stepped climb), the bare-rock, scree-foot and funky-share rules
         RockTowers.cs          # the tower sites (cached verdicts, per-thread window), Apply, the bare/scree/kind sample,
@@ -1310,6 +1312,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         WildMassifs.cs         # WildColumn (target, fade, bare) and the massif sites (cached verdicts, per-thread window):
                                #   the horns' concave rise, crags and terraces, the tarn, Sample, TarnAt, IsNear, snow/tree/funk hooks
         WildMassifSite.cs      # a massif site, MassifHorn (lobed distance, concave rise and slope) and MassifTarn
+        CraggyRanges.cs        # the craggy range sites (cached verdicts, per-thread window): body, ribs, ledges, Sample, IsNear
+        CraggyRangeSite.cs     # one craggy range: its bent crest line, summits, widths and ledges
+        CraggyRangeVerdict.cs  # where a craggy range may stand: the spots tried and the land each must keep off
+        CraggyColumn.cs        # a range's share of a column: target, fade, bare, ledge, hollow; Apply
+        CraggyHollows.cs       # the band pass that opens the hollows under the ledges, always below a solid roof
+        RangeSites.cs          # IsNear over the wild massifs and the craggy ranges, for the features that keep off both
       Coast/                   # the sea cliffs (see Biomes, "Sea cliffs"; Dynamic only)
         SeaCliffs.cs           # the region mask, the cliff height profile (Shape), the headland hook, face distance
         SeaCliffSite.cs        # one site: kind, coast point, inland direction, sizes, side, skylight; Along, Across
