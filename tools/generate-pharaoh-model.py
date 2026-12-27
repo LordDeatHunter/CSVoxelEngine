@@ -15,7 +15,8 @@ release), stagger, phase (the mask cracks: crack as the shard leaves, burst as i
 rigid, then collapse as it drops out of the air and settle); and the moves of his fight: combo_spin (two cuts and a turn
 right round), sand_step (dissolve, form, impact), pull (the crook cast: impact), throw (the khopesh let go: release, and
 taken back: catch), obelisks, scarabs, storm and judgment (impact each) and ward (raise).
-Groups of their own at the origin, posed by the game (pharaoh_props.py): Obelisk_n, Scarab_n, Sun_1, Hook_1. Run from the repo root: python -I tools/generate-pharaoh-model.py
+Groups of their own at the origin, posed by the game (pharaoh_props.py): Obelisk_n, Signs<row>_n, Scarab_n,
+Sun_1, Hook_1. Run from the repo root: python -I tools/generate-pharaoh-model.py
 """
 import importlib.util
 import math

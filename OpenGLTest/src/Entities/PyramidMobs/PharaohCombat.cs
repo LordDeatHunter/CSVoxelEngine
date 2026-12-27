@@ -80,12 +80,13 @@ internal sealed class PharaohCombat
     /// <summary>Everybody he fights now.</summary>
     public IReadOnlyList<FighterTrack> Fighters => _fighters;
 
-    /// <summary>Makes <paramref name="move"/> his next one; from the first order on he does nothing of his own accord (a
-    /// scenario films one move at a time).</summary>
+    /// <summary>Makes <paramref name="move"/> his next one; from the first order on he does nothing of his own accord and
+    /// his dice fall the same every time (a scenario films one move at a time).</summary>
     public void Order(PharaohMove move)
     {
         _ordered = move;
         _obeys = true;
+        Random = new Random(1);
     }
 
     /// <summary>One frame against <paramref name="targets"/>.</summary>
