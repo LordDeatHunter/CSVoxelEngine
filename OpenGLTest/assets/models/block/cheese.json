@@ -8,6 +8,8 @@
       "faces": {
         "up": {"texture": "#top", "uv": [3, 5, 13, 11]},
         "down": {"texture": "#top", "uv": [3, 5, 13, 11]},
+        "south": {"texture": "#side", "uv": [3, 9, 13, 16]},
+        "north": {"texture": "#side", "uv": [3, 9, 13, 16]},
         "west": {"texture": "#side", "uv": [5, 9, 11, 16]},
         "east": {"texture": "#side", "uv": [5, 9, 11, 16]}
       }
