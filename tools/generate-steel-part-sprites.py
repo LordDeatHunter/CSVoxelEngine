@@ -1,7 +1,7 @@
-"""Placeholder 32x32 sprites for the steel spring (plans/TODO.md P-43, the Arc B material) and its hot form.
+"""Placeholder 32x32 sprites for the steel spring (plans/TODO.md P-43, the Arc B material).
 
-Writes OpenGLTest/assets/textures/items/{steel_spring,hot_steel_spring}.png with the steel and hot-steel ramps the other
-steel parts use (five colors each, no blends). The steel gears are hand-drawn and no longer made here. Logged in
+Writes OpenGLTest/assets/textures/items/steel_spring.png with the steel ramp the other steel parts use (five colors, no
+blends). The steel gears are hand-drawn and no longer made here. Logged in
 USER_TODO.md; once hand-drawn art replaces them, delete this script so a re-run cannot put the placeholders back.
 """
 import math
@@ -12,9 +12,8 @@ from PIL import Image
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "OpenGLTest", "assets", "textures", "items")
 
-# Darkest to lightest, as in steel_axe_head.png and hot_steel_axe_head.png
+# Darkest to lightest, as in steel_axe_head.png
 STEEL = [(40, 46, 56), (68, 78, 92), (104, 116, 132), (146, 158, 174), (196, 206, 220)]
-HOT = [(120, 20, 10), (190, 50, 15), (235, 110, 30), (250, 175, 60), (255, 235, 150)]
 
 
 def spring(ramp):
@@ -40,11 +39,10 @@ def spring(ramp):
 
 
 def main():
-    for name, ramp in [("steel_spring", STEEL), ("hot_steel_spring", HOT)]:
-        im = spring(ramp)
-        colors = {c for c in im.getdata() if c[3] > 0}
-        im.save(os.path.join(OUT, name + ".png"))
-        print(f"{name}.png: {len(colors)} colors")
+    im = spring(STEEL)
+    colors = {c for c in im.getdata() if c[3] > 0}
+    im.save(os.path.join(OUT, "steel_spring.png"))
+    print(f"steel_spring.png: {len(colors)} colors")
 
 
 if __name__ == "__main__":

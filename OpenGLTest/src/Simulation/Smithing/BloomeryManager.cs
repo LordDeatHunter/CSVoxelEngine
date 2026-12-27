@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
@@ -21,8 +22,9 @@ namespace VoxelEngine.Simulation.Smithing;
 /// against one of its tuyeres (<see cref="PressBellows"/>) adds heat, more the farther it fell. Ore smelts while the
 /// heat is at or over <see cref="BloomeryConfig.BandMin"/> (however hot) and every finished unit is a bloom; under the
 /// band the unit's progress runs back, faster the colder the fire (<see cref="BloomeryRules.ProgressRate"/>). Blooms
-/// wait in the shaft until an empty hand collects them, and no new ore goes in before then. Iron never melts here, so
-/// none of this touches the crucible pipeline.
+/// wait in the shaft until an empty hand collects them, glowing hot, and no new ore goes in before then. Its fire also
+/// heats cold metal pieces (<see cref="BloomeryState.Heating"/>), whatever its own heat. Iron never melts here, so none of
+/// this touches the crucible pipeline.
 ///
 /// <para>
 /// Like <see cref="KilnManager"/>, <see cref="Update"/> doubles as the structure's integrity sweep (a blast that takes
@@ -73,6 +75,9 @@ public sealed class BloomeryManager
 
         /// <summary>Finished blooms waiting to be collected.</summary>
         public int Blooms;
+
+        /// <summary>The cold metal pieces heating in the fire and the hot ones waiting (<see cref="HotMetals"/>).</summary>
+        public KilnBakeChamber Heating = new();
 
         /// <summary>Seconds until the next bellows landing counts (server and singleplayer only; not saved or
         /// sent).</summary>
@@ -151,9 +156,23 @@ public sealed class BloomeryManager
         return true;
     }
 
-    /// <summary>Whether a strike would light this bloomery: tracked, unlit, with ore and fuel inside.</summary>
+    /// <summary>Lays one cold metal piece in the fire to heat, up to the profile's
+    /// <see cref="BloomeryProfile.ReheatCap"/>. Needs no fire yet.</summary>
+    public bool TryAddMetal(Vector3 anchor, ushort item) =>
+        HotMetals.CanHeat(item) && _bloomeries.TryGetValue(KeyOf(anchor), out var state)
+        && state.Heating.TryLoad(item, state.Profile.ReheatCap);
+
+    /// <summary>Hands over the hot metal waiting in the fire; false when there is none.</summary>
+    public bool TryCollectHeated(Vector3 anchor, List<ushort> output) =>
+        _bloomeries.TryGetValue(KeyOf(anchor), out var state) && state.Heating.TryCollect(output);
+
+    /// <summary>Whether the fire has anything to do: ore to smelt or metal to heat.</summary>
+    public static bool HasWork(BloomeryState state) => state.Ore > 0 || state.Heating.InputCount > 0;
+
+    /// <summary>Whether a strike would light this bloomery: tracked, unlit, with work (<see cref="HasWork"/>) and fuel
+    /// inside.</summary>
     public bool CanIgnite(Vector3 anchor) =>
-        _bloomeries.TryGetValue(KeyOf(anchor), out var state) && !state.Lit && state.Fuel > 0 && state.Ore > 0;
+        _bloomeries.TryGetValue(KeyOf(anchor), out var state) && !state.Lit && state.Fuel > 0 && HasWork(state);
 
     /// <summary>Lights the bloomery, spending the first unit of its fuel right away, at
     /// <see cref="BloomeryConfig.IgnitionHeat"/>.</summary>
@@ -171,14 +190,13 @@ public sealed class BloomeryManager
     }
 
     /// <summary>
-    /// Hands over what a finished run left (its blooms) and empties the shaft of it. The id is the profile's; the
-    /// caller puts them in the player's inventory or on the ground. False when nothing is waiting.
+    /// Hands over what a finished run left (its blooms, hot) and empties the shaft of it. The caller puts them in the player's inventory or on the ground. False when nothing is waiting.
     /// </summary>
     public bool TryCollect(Vector3 anchor, List<ushort> output)
     {
         if (!_bloomeries.TryGetValue(KeyOf(anchor), out var state) || state.Blooms == 0) return false;
         for (var i = 0; i < state.Blooms; i++)
-            output.Add(state.Profile.BloomId);
+            output.Add(HotMetals.HotOf(state.Profile.BloomId));
         state.Blooms = 0;
         return true;
     }
@@ -281,6 +299,7 @@ public sealed class BloomeryManager
         if (!state.Lit) return false;
 
         state.Heat = BloomeryRules.Decay(state.Heat, dt);
+        state.Heating.Tick(dt);
 
         if (state.Ore > 0)
         {
@@ -330,7 +349,10 @@ public sealed class BloomeryManager
         if (drops == null) return;
         drops.Spawn(state.Profile.OreId, cell, state.Ore);
         if (state.FuelItemId != 0) drops.Spawn(state.FuelItemId, cell, state.Fuel);
-        drops.Spawn(state.Profile.BloomId, cell, state.Blooms);
+        drops.Spawn(HotMetals.HotOf(state.Profile.BloomId), cell, state.Blooms);
+        var heated = new List<ushort>();
+        state.Heating.Spill(heated);
+        drops.SpawnAll(heated, cell);
         state.Ore = 0;
         state.Fuel = 0;
         state.Blooms = 0;
@@ -374,6 +396,11 @@ public sealed class BloomeryManager
                 Heat = state.Heat,
                 UnitProgress = state.UnitProgress,
                 Blooms = state.Blooms,
+                Heating = state.Heating.InputCount > 0 ? SaveNames.NameOf(state.Heating.InputId) : null,
+                HeatingCount = state.Heating.InputCount,
+                HeatingLeft = state.Heating.BakeLeft,
+                Heated = state.Heating.ResultCount > 0 ? SaveNames.NameOf(state.Heating.ResultId) : null,
+                HeatedCount = state.Heating.ResultCount,
             });
         }
         return result;
@@ -414,6 +441,11 @@ public sealed class BloomeryManager
                 UnitProgress = Math.Clamp(data.UnitProgress, 0f, BloomeryConfig.SecondsPerOre),
                 Blooms = data.Blooms,
             };
+            if (data.HeatingCount > 0 && SaveNames.TryResolve(data.Heating, out var heating) && HotMetals.CanHeat(heating))
+                (state.Heating.InputId, state.Heating.InputCount, state.Heating.BakeLeft) = (heating, data.HeatingCount, data.HeatingLeft);
+            if (data.HeatedCount > 0 && SaveNames.TryResolve(data.Heated, out var heated))
+                (state.Heating.ResultId, state.Heating.ResultCount) = (heated, data.HeatedCount);
+            state.Heating.Clamp(state.Profile.ReheatCap);
             if (data.Fuel > 0 || data.FuelItem != null)
             {
                 if (SaveNames.TryResolve(data.FuelItem, out var fuel))
@@ -450,6 +482,11 @@ public sealed class BloomeryManager
             writer.Write(state.Heat);
             writer.Write(state.UnitProgress);
             writer.Write((byte)state.Blooms);
+            writer.WriteId(state.Heating.InputId);
+            writer.Write((byte)state.Heating.InputCount);
+            writer.Write(state.Heating.BakeLeft);
+            writer.WriteId(state.Heating.ResultId);
+            writer.Write((ushort)Math.Min(state.Heating.ResultCount, ushort.MaxValue));
         }
     }
 
@@ -475,11 +512,20 @@ public sealed class BloomeryManager
                 Heat = StationNetCodec.ReadFinite(reader),
                 UnitProgress = StationNetCodec.ReadFinite(reader),
                 Blooms = reader.ReadByte(),
+                Heating = new KilnBakeChamber
+                {
+                    InputId = BlockTables.RequireAssigned(reader.ReadId()),
+                    InputCount = reader.ReadByte(),
+                    BakeLeft = StationNetCodec.ReadFinite(reader),
+                    ResultId = BlockTables.RequireAssigned(reader.ReadId()),
+                    ResultCount = reader.ReadUInt16(),
+                },
             };
             state.Profile = ProfileOf(state.AnchorId);
             if (state.Facing > 3 || state.Ore > state.Profile.OreCap || state.Fuel > state.Profile.FuelCap)
                 throw new System.IO.InvalidDataException("bloomery snapshot out of range");
             state.Heat = Math.Clamp(state.Heat, 0f, 1f);
+            state.Heating.Clamp(state.Profile.ReheatCap);
             _bloomeries[key] = state;
         }
         RefreshCells();

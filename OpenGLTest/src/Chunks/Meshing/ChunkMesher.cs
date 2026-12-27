@@ -103,7 +103,7 @@ internal static class ChunkMesher
         var planeRows = scratch.PlaneRows;
         // The build's resolved 3x3 column terrain, for a submerged face's water surface
         var columns = scratch.Columns;
-        // The corner values of a face something grows on, decoded from its key parts (see LeafFringe, FaceCluster)
+        // The corner values of a face something grows on, decoded from its key parts (see LeafFringe, GrassSkirt, FaceCluster)
         Span<byte> fShade = stackalloc byte[4];
         Span<float> fSun = stackalloc float[4];
         Span<float> fBlock = stackalloc float[4];
@@ -190,15 +190,16 @@ internal static class ChunkMesher
                         tint |= (ulong)(code >> 12) << (10 * j);
                     }
 
-                    // What grows on a face never merges: each face hashes its own fringe or cluster
+                    // What grows on a face never merges: each face has its own fringe, skirt or cluster
                     var fringed = LeafFringe.Grows(faceType, neighbor);
+                    var skirted = GrassSkirt.Hangs(faceType, f, neighbor, paddedState[pIdx + faceDelta]);
                     var clustered = FaceCluster.Grows(faceType, neighbor);
                     if (clustered && !growClusters)
                     {
                         scratch.LeftOutClusters = true;
                         clustered = false;
                     }
-                    if (fringed || clustered)
+                    if (fringed || skirted || clustered)
                     {
                         for (var j = 0; j < 4; j++)
                         {
@@ -209,6 +210,9 @@ internal static class ChunkMesher
                         }
                         if (fringed)
                             LeafFringe.Emit(vertices, indices, ref indexOffset, faceType, f, x, y, z,
+                                fShade, fSun, fBlock, fTint, in fields);
+                        else if (skirted)
+                            GrassSkirt.Emit(vertices, indices, ref indexOffset, faceType, f, x, y, z,
                                 fShade, fSun, fBlock, fTint, in fields);
                         else
                             FaceCluster.Emit(vertices, indices, ref indexOffset, faceType, f, new Vector3(x, y, z),

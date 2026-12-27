@@ -3,6 +3,7 @@ using VoxelEngine.Magic.Arcana;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Quests;
 using VoxelEngine.Saves;
 using VoxelEngine.UI.InventoryPanel;
@@ -128,10 +129,15 @@ public sealed class QuestLog
     public void OnGained(ushort id)
     {
         if (_held == null) return;
-        Advance(r => r.Counts(QuestRequirementKind.Obtain, id), (r, _) => HeldOf(r));
+        Advance(r => r.Counts(QuestRequirementKind.Obtain, HotMetals.ColdOf(id)), (r, _) => HeldOf(r));
     }
 
-    public void OnCrafted(ushort id, int count) => Add(QuestRequirementKind.Craft, id, count);
+    /// <summary>Something was made; a piece hammered hot counts as the piece it cools into.</summary>
+    public void OnCrafted(ushort id, int count) => Add(QuestRequirementKind.Craft, HotMetals.ColdOf(id), count);
+
+    /// <summary>Hot metal this player threw cooled in water into <paramref name="count"/> of
+    /// <paramref name="coldId"/>.</summary>
+    public void OnQuenched(ushort coldId, int count) => Add(QuestRequirementKind.Quench, coldId, count);
 
     public void OnBroke(ushort blockId) => Add(QuestRequirementKind.Break, blockId, 1);
 
@@ -282,11 +288,14 @@ public sealed class QuestLog
     // What the player holds toward an obtain requirement: the one item, or the sum across a tag's members
     private int HeldOf(QuestRequirement requirement)
     {
-        if (requirement.Members == null) return _held!(requirement.Id);
+        if (requirement.Members == null) return HeldOf(requirement.Id);
         var held = 0;
-        foreach (var member in requirement.Members) held += _held!(member);
+        foreach (var member in requirement.Members) held += HeldOf(member);
         return held;
     }
+
+    // A metal piece counts hot as well as cold
+    private int HeldOf(ushort id) => _held!(id) + (HotMetals.CanHeat(id) ? _held!(HotMetals.HotOf(id)) : 0);
 
     /// <summary>Completes a quest and its unlock cascade as if its requirements were met (the scenario seam);
     /// false when it is already complete or still locked.</summary>

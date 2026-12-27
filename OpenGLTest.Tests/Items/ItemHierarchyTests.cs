@@ -13,7 +13,7 @@ public sealed class ItemHierarchyTests
     [Fact]
     public void FactoryMapsActionsToBehaviorFamilies()
     {
-        Assert.IsType<BucketPickupItem>(ItemRegistry.TryGet(ItemId("bucket")));
+        Assert.IsType<BucketPickupItem>(ItemRegistry.TryGet(ItemId("iron_bucket")));
         Assert.IsType<BucketPlaceItem>(ItemRegistry.TryGet(ItemId("water_bucket")));
         Assert.IsType<PlaceStackItem>(ItemRegistry.TryGet(ItemId("flint")));
         Assert.IsType<PlainItem>(ItemRegistry.TryGet(ItemId("vine")));
@@ -30,9 +30,9 @@ public sealed class ItemHierarchyTests
     [Fact]
     public void RegistryHandsOutStaticSingletons()
     {
-        var byName = ContentRegistry.RequireItem("bucket");
+        var byName = ContentRegistry.RequireItem("iron_bucket");
         Assert.Same(byName, ItemRegistry.TryGet(byName.Id));
-        Assert.Same(byName, ItemRegistry.RequireItem("bucket"));
+        Assert.Same(byName, ItemRegistry.RequireItem("iron_bucket"));
     }
 
     [Fact]
@@ -43,14 +43,14 @@ public sealed class ItemHierarchyTests
         Assert.IsType<BlockItem>(resolved);
         Assert.Equal(InventoryCategory.Blocks, resolved!.StorageCategory);
         Assert.False(ItemRegistry.IsItem(stone));
-        Assert.True(ItemRegistry.IsItem(ItemId("bucket")));
+        Assert.True(ItemRegistry.IsItem(ItemId("iron_bucket")));
         Assert.False(ItemRegistry.IsItem(0));
     }
 
     [Fact]
     public void StorageCategoryReplacesTheOldMorphOrDurabilityProbe()
     {
-        Assert.Equal(InventoryCategory.Tools, Inventory.CategoryOf(ItemId("bucket")));
+        Assert.Equal(InventoryCategory.Tools, Inventory.CategoryOf(ItemId("iron_bucket")));
         Assert.Equal(InventoryCategory.Tools, Inventory.CategoryOf(ItemId("firestarter")));
         Assert.Equal(InventoryCategory.Misc, Inventory.CategoryOf(ItemId("flint")));
         Assert.Equal(InventoryCategory.Blocks,
@@ -60,7 +60,7 @@ public sealed class ItemHierarchyTests
     [Fact]
     public void OnlyScoopingItemsTargetFluids()
     {
-        Assert.True(ItemRegistry.TryGet(ItemId("bucket"))!.TargetsFluids);
+        Assert.True(ItemRegistry.TryGet(ItemId("iron_bucket"))!.TargetsFluids);
         Assert.False(ItemRegistry.TryGet(ItemId("water_bucket"))!.TargetsFluids);
         Assert.False(ItemRegistry.TryGet(ItemId("flint"))!.TargetsFluids);
         Assert.False(ItemRegistry.TryGet(ContentRegistry.RequireBlock("stone").Id)!.TargetsFluids);
@@ -96,7 +96,7 @@ public sealed class ItemHierarchyTests
     public void SetItemMorphsInPlaceAndTopsDurabilityUp()
     {
         var inventory = TestInventory.Stocked();
-        var instance = Assert.Single(inventory.ToolEntries(), t => t.ItemId == ItemId("bucket")).InstanceId;
+        var instance = Assert.Single(inventory.ToolEntries(), t => t.ItemId == ItemId("iron_bucket")).InstanceId;
         var filled = ItemId("water_bucket");
 
         Assert.True(inventory.MorphTool(instance, filled));

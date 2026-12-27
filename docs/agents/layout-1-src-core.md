@@ -228,6 +228,7 @@ OpenGLTest/
         FluidEmitter.cs        # a fluid cell's surface and side quads: order-independent corner heights, corner light, per-corner flow codes
         LeafStyle.cs           # the Leaves setting as the mesher reads it: fast and balanced cull leaf-vs-leaf and fill holes, only fast grows no fringe
         LeafFringe.cs          # the bushy canopy outline: the sparse quad in front of a fringe leaf block's outward faces, shared by both mesh paths
+        GrassSkirt.cs          # the long blades hanging off a turf block's open sides: which sides, and the sloped quad both mesh paths emit
         FaceCluster.cs         # what grows out of a block's open faces (a gem's crystals, an ore's rocks): which faces grow it, its
                                #   emission for both mesh paths, and the item model's quads
         ClusterFrame.cs        # one side of a cell as the right-handed space its cluster grows in
@@ -313,6 +314,7 @@ OpenGLTest/
       BigWaterConfig.cs        # big water (Dynamic): big-river mask, width, valley and bed; pond islands; waterfall
                                #   cells, candidates, reach, drop, width, slot and the verdict cache
       FarmingConfig.cs         # farming: farmland's water reach
+      HeatConfig.cs            # hot metal: how long a cold piece takes to heat, its light
       FishingConfig.cs         # fishing: the line's dangle and sag, the cast, the lure, attraction and the bite, the reel minigame
       StationDisplayConfig.cs  # how stations show what they hold: the quern input's seat floor, the clay shaping's
                                #   lump and piece sizes, squash, hit settle time and bits
@@ -342,6 +344,11 @@ OpenGLTest/
                                #   highland and cordillera gates, wall, wobble, Dolomite and karst tiers, crown, apron, meadow
       WildMassifConfig.cs      # the wild massifs: seed offsets and salt, cell and chance, horn heights, radii, profile
                                #   exponent and spacing, lobing, warp, crags, terraces, fade, bare and snow-shed slopes, tarn
+      CraggyRangeConfig.cs     # the craggy ranges: seed offsets and salt, cell and chance, body, cross section, ribs, ledge
+                               #   paths, hollows, bare slope and green tops
+      TrailRangeConfig.cs      # the great and mid ranges: salts, cells and chances, bodies, summit ceiling, trail walk and grades,
+                               #   carved and extruding stretches, roof, rim, snow line and cloud gap
+      FootShelfConfig.cs       # the foot shelves: cell, chances near a range and elsewhere, size, wall, grassy skirt, boulders
       SeaCliffConfig.cs        # the sea cliffs: region, plateau and foot, lean, notch and roughness, rubble, rock bands,
                                #   site cells, kind shares and each kind's sizes, the grotto glow
       DummyConfig.cs           # the training dummy: body, bout, wobble spring, sign text sizes and range
@@ -536,6 +543,7 @@ OpenGLTest/
       ContentRegistry.cs       # the static facade: owns the content tables, assigns ids, runs Load / BakeModels /
                                #   Reset in order and serves the public lookups (RequireBlock, recipes, tags, ...)
       ContentFiles.cs          # the one JsonSerializerOptions, JSON file listing and reading, name -> id resolution
+      HotMetals.cs             # the hot form of every metal piece, made at load: cold <-> hot ids, the reheat recipes
       EntityLoader.cs          # data/entities -> EntityRegistry (hp, loot table, the parsed .bbmodel, the held item)
       TamingParser.cs          # an entity file's "tame" and "mount" objects -> TameSpec and MountSpec
       ItemLoader.cs            # data/items -> ItemRegistry (use, tool, display, spritesheet); the item-use check
@@ -919,6 +927,7 @@ OpenGLTest/
                                #   and steadily with the lighting clock (window time plus VOXEL_TIME)
       Surfaces/                # per-tile terms of test-fragment.glsl: emissive, forcefield, glass, grass, ice, lava, leaves, ore
         EmissiveTerm.cs        # GL-free twin of the emissive term: texel times mask times strength, fogged into the glow
+        HeatLook.cs            # GL-free twin of the hot metal look: heat by the texel's brightness, shimmer, a share of the metal's hue
         ForcefieldShimmer.cs   # GL-free twin of the tower dome's forcefield film: rim, honeycomb patches and rising band
         GlassSheen.cs          # GL-free twin of the glass sheen: fresnel weight and the sky folded into the blend
         GrassShimmer.cs        # GL-free twin of the grass wind shimmer: gust-carried bands, distance fade, the face gate

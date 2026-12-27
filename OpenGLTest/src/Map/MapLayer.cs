@@ -19,10 +19,10 @@ public enum MapLayerKind : byte
 /// </summary>
 public readonly record struct MapLayer(MapLayerKind Kind, int TopY, int BottomY)
 {
-    /// <summary>The overworld from just under the solid cloud slab (which sits above the relief ceiling, so no
-    /// terrain is cut) down to the barrier: what open ground shows.</summary>
+    /// <summary>The overworld from under the sky's cloud sea, over the highest summit (a great range stands through the
+    /// clouds), down to the barrier: what open ground shows. The scanner looks through the clouds on the way.</summary>
     public static MapLayer Surface { get; } =
-        new(MapLayerKind.Surface, WorldGenerationConfig.CloudSlabBottomY - 1, WorldGenerationConfig.HellTopY + 1);
+        new(MapLayerKind.Surface, SkyIslandConfig.CloudSeaBottomY - 1, WorldGenerationConfig.HellTopY + 1);
 
     /// <summary>The lowest sky tier: the sky's first band (up to <see cref="SkyIslandConfig.FirstStoreyTopY"/>), down to
     /// the top of the cloud slab, what a player on its islands sees; the explored sky map of a world saved before the

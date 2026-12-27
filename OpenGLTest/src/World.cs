@@ -1458,6 +1458,15 @@ public class World
         return null;
     }
 
+    /// <summary>The quest log of the player who owns <paramref name="inventory"/>, null once they left.</summary>
+    internal QuestLog? QuestsOf(Inventory inventory)
+    {
+        if (!_serverMode) return ReferenceEquals(inventory, Inventory) ? LocalPlayer.Quests : null;
+        foreach (var connected in ServerPlayers)
+            if (ReferenceEquals(connected.Inventory, inventory)) return connected.Quests;
+        return null;
+    }
+
     // A server resends a player's inventory snapshot once its discovered list changed
     internal void FlagInventoryChanged(PlayerContext player)
     {

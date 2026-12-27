@@ -1,0 +1,9 @@
+{
+  // A steel saw blade, drawn out of 1 steel bloom and toothed.
+  "input": "item/steel_bloom",
+  "inputCount": 1,
+  "result": "item/steel_saw_blade",
+  "count": 1,
+  "hits": 5,
+  "byproduct": { "item": "item/slag", "count": 1 }
+}

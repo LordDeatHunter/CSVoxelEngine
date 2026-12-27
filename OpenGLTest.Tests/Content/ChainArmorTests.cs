@@ -23,11 +23,8 @@ public sealed class ChainArmorTests
     // Every forge recipe on the way from the metal to one piece, and the blows they take for that piece
     private static float BlowsFor(WorkRecipe piece)
     {
-        var chain = ContentRegistry.WorkRecipeForResult(piece.InputId)
-                    ?? ContentRegistry.WorkRecipeForResult(ContentRegistry.QuenchRecipes.First(q => q.ResultId == piece.InputId).InputId)!;
-        var chainsPerBatch = (float)chain.ResultCount
-                             * (ContentRegistry.QuenchRecipes.FirstOrDefault(q => q.ResultId == piece.InputId)?.ResultCount ?? 1);
-        return piece.Hits + chain.Hits * piece.InputCount / chainsPerBatch;
+        var chain = ContentRegistry.WorkRecipeForResult(piece.InputId)!;
+        return piece.Hits + chain.Hits * piece.InputCount / (float)chain.ResultCount;
     }
 
     [Fact]
@@ -44,12 +41,10 @@ public sealed class ChainArmorTests
                 Assert.True(recipe != null, $"{piece.Name} is not made on a station");
                 Assert.Equal("forge", recipe!.Station);
                 Assert.NotEqual(0, recipe.ExtraId);
-                // The chain is forged (and for a hot coil quenched) on the anvil, in batches, and the piece takes several
-                var chain = ContentRegistry.WorkRecipeForResult(recipe.InputId)
-                            ?? ContentRegistry.QuenchRecipes.Where(q => q.ResultId == recipe.InputId)
-                                .Select(q => ContentRegistry.WorkRecipeForResult(q.InputId)).FirstOrDefault();
+                // The chain is forged on the anvil, in batches, and the piece takes several
+                var chain = ContentRegistry.WorkRecipeForResult(recipe.InputId);
                 Assert.True(chain is { Station: "forge" }, $"{piece.Name}'s chain is not forged");
-                var batch = chain!.ResultCount * (ContentRegistry.QuenchRecipes.FirstOrDefault(q => q.ResultId == recipe.InputId)?.ResultCount ?? 1);
+                var batch = chain!.ResultCount;
                 Assert.True(batch > 1, $"{set} chain comes one at a time");
                 Assert.True(recipe.InputCount >= 2 * batch, $"{piece.Name} takes less than two batches of chain");
                 Assert.Null(ContentRegistry.RecipeForResult(recipe.InputId));

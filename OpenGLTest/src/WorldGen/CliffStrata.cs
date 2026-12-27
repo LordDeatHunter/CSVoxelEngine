@@ -21,6 +21,7 @@ internal static class CliffStrata
     private static readonly ushort Dirt = TerrainGenerator.SoilBlock;
     private static readonly ushort Stone = TerrainGenerator.RockBlock;
     private static readonly ushort OchreClay = ContentRegistry.RequireBlock("ochre_clay").Id;
+    private static readonly ushort RedSandstone = ContentRegistry.RequireBlock("red_sandstone").Id;
     private static readonly ushort FrostStone = ContentRegistry.RequireBlock("frost_stone").Id;
     private static readonly ushort Permafrost = ContentRegistry.RequireBlock("permafrost").Id;
     private static readonly ushort Limestone = ContentRegistry.RequireBlock("limestone").Id;
@@ -35,6 +36,17 @@ internal static class CliffStrata
     /// <summary>A rock tower's faces (<see cref="RockTowers"/>): pale limestone with gray beds on a Dolomite, and
     /// mossy, overgrown beds on a karst tower.</summary>
     private static readonly ushort[] Dolomite = [Limestone, Limestone, Stone, Limestone, Limestone, Limestone, Stone];
+
+    /// <summary>A craggy range's faces (<see cref="CraggyRanges"/>): the biome's own bands far apart in gray stone, so a
+    /// big wall reads as one mass of rock.</summary>
+    private static readonly ushort[] CraggyTemperate =
+        [Stone, Stone, Stone, Stone, Stone, OchreClay, Stone, Stone, Stone, Stone, Stone, Stone, Stone];
+
+    private static readonly ushort[] CraggyArid =
+        [Stone, Stone, Stone, Stone, RedSandstone, Stone, Stone, Stone, Stone, Stone, OchreClay, Stone, Stone, Stone];
+
+    private static readonly ushort[] CraggyCold =
+        [Stone, Stone, FrostStone, Stone, Stone, Stone, Stone, Permafrost, Stone, Stone, Stone, Stone];
 
     private static readonly ushort[] Karst = [Limestone, Limestone, Overgrown, Limestone, Limestone, Stone, Limestone];
 
@@ -54,6 +66,11 @@ internal static class CliffStrata
     internal static ushort BlockAt(float offset, int y, Biome biome) => BandOf(PaletteOf(biome), offset, y);
 
     private static ushort[] PaletteOf(Biome biome) => biome is Biome.Frozen or Biome.Taiga ? Cold : Temperate;
+
+    private static ushort[] CraggyPaletteOf(Biome biome) =>
+        biome is Biome.Frozen or Biome.Taiga ? CraggyCold
+        : TerrainStrata.IsArid(biome) ? CraggyArid
+        : CraggyTemperate;
 
     private static ushort BandOf(ushort[] palette, float offset, int y)
     {
@@ -95,7 +112,8 @@ internal static class CliffStrata
         {
             var columnIndex = (x << Chunk.SizeShift) | z;
             var biome = column.Biomes[columnIndex];
-            if (!Bands(biome)) continue;
+            var craggy = column.Craggy?[columnIndex] == true;
+            if (!Bands(biome) && !craggy) continue;
             var height = column.Heights[columnIndex];
             if (height <= lowerBoundY) continue;
 
@@ -121,7 +139,7 @@ internal static class CliffStrata
             {
                 RockTowerKind.Dolomite => Dolomite,
                 RockTowerKind.Karst => Karst,
-                _ => PaletteOf(biome),
+                _ => craggy ? CraggyPaletteOf(biome) : PaletteOf(biome),
             };
             for (var y = firstY; y <= lastY; y++)
             {

@@ -10,6 +10,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   plant's debris model): a unit cube in its face tiles or biome tint tiles, or a baked model
       BlockEmissive.cs         # a block's emissive JSON: strength and the optional tile filter (TileMaterials spreads it)
       CutoutMipmap.cs          # GL-free coverage-preserving mip chain for cutout tiles (alpha rescaled per level)
+      FluidLayerSprites.cs     # a filled bucket's pixels: the base sprite under a drawn fluid layer recolored to the liquid's ramp, and its glow mask
       ItemMeshCache.cs         # lazily built extruded-sprite meshes plus their GL textures, one per Item, the held-model mesh of a 3D item (TryGetShape) and the flight model of one that flies as its own shape (TryGetThrown)
       GpuMemory.cs             # the GPU's dedicated memory from the NVX or ATI extension (null when neither), read once at startup
       HardwareProbe.cs         # the thin GL adapter: GL renderer and vendor, GpuMemory, cores and RAM -> HardwareInfo
@@ -59,7 +60,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   multiblock convert/revert, toppling-tree landing, the prediction report, LOD notify
       FellRemesh.cs            # holds a fell's chunks on their mesh until the falling tree's worker mesh is in (a client's
                                #   removed tree cells too, until their fell message claims them), with timeouts
-      QuenchInteraction.cs     # a right-click on water with a hot forged part quenches it, and wets flour into dough (recipes/quench)
+      QuenchInteraction.cs     # a right-click on water wets the held flour into dough (recipes/quench)
       ArcanaWorksInteraction.cs # the arcana works' right-clicks: feed, take back and stir an alembic; put an orb on an
                                #   orb table; let a held partial orb's gas out (crouched)
       ArcanaWorksOutlet.cs     # the arcana works' drops, sounds and item pipes in the world (IArcanaWorksOutlet)
@@ -68,6 +69,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       DummyInteraction.cs      # the sneaking right-click that takes a training dummy back
       SignInteraction.cs       # the empty hand's right-click on a sign, which opens it to write
       SideConfigInteraction.cs # the wrench: opens a pipe's or machine's side configuration, Apply sets a role or cuts a side
+      MetalLadle.cs            # filling the vessel in hand with a furnace's molten metal, at the furnace or its faucet
       SmelteryInteractions.cs  # the smeltery's clicks (built by BlockInteractions): the empty hand's metal list claim, the
                                #   metal pick, a faucet's pour on and off into the mold under it
       BlockInteractions.cs     # World component: the campfire, quern, kiln and cast mold right-clicks, openables
@@ -164,6 +166,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       LiquidVessels.cs         # the one liquid-vessel rule: Judge (takes, holds something else, full, no container, not heatproof),
                                #   Fill by ml with the bucket -> liquid-form morph, SettleEmpty back to the empty form, MayStandAsCrucible
       VesselVerdict.cs         # why a container refuses a liquid (or that it takes it)
+      FluidLayer.cs            # what a filled bucket shows: three heights and each liquid's colors, as item frames
       CrucibleItem.cs          # a vessel whose molten contents ride on its own ItemStack
       FirestarterItem.cs       # the firestarter's own code class: the worked example of a per-item override
       GrowItem.cs              # ash: grows the tree the targeted cell belongs to by a few pulses, or the unripe crop it holds by a few stages
@@ -637,6 +640,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ProjectileTrails.cs      # the particles a flying projectile sheds and bursts into (an item's flightTrail: the fire wisp's firebolt)
       SliceTrailSystem.cs      # World component: feeds the local and remote players' slice trails; AssumedBlade
       TreeShudder.cs           # GL-free: the leaf cells above and around a chopped trunk cell, thinned to a few, that an axe hit shakes loose
+      HotMetalQuenchEffects.cs # the steam, spitting droplets and dying sparks where dropped hot metal cooled in water
       WaterScaldEffects.cs     # the steam and hiss of a mob water hurts (MobWater.Scalds: the magmaborn)
       WaterSplash.cs           # GL-free splash rule (droplets by crossing speed) + Track: a body's droplets off the water top
       WaterRipple.cs           # GL-free: one splash ripple (edge radius, slope and phase by age; wider, longer and steeper for a harder crossing)
@@ -691,6 +695,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   collision and the falling-cube shove in BodyCollision.cs, the DDA walk in
                                #   Interaction/BlockRaycaster.cs
       CameraMode.cs            # F5 camera modes, FirstPerson -> Shoulder -> Orbit
+      HotCarry.cs              # what hot metal and full crucibles on the hotbar burn off their carrier
       DeathMessages.cs         # the death line from the blow PlayerHealth recorded
       FallTracker.cs           # GL-free fall-damage rule: peak/grounded chain fed one feet height at a time
                                #   (singleplayer's LocalPlayer.UpdateHealth and each ServerPlayer's accepted states)
@@ -1005,6 +1010,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   heat glow (BloomeryLayout), the stack and waiting results on a work station (anvil,
                                #   fleshing beam, leather table), a pool station's lump becoming its piece (ClayShaping), and a tanning vat's liquid, hides and leather; uses
                                #   StationPasses' meshes, ember quad and vat liquids
+        PoolBowl.cs            # the inside of a crucible or bucket a molten pool is drawn in
         StationPasses.cs       # the station passes ride inside entityPass: RenderCampfireCooking,
                                #   RenderQuerns (the input lying on the runner stone and turning with
                                #   it, QuernRenderer.InputSeat), RenderKilns (crucible mesh, molten pool, the last charged

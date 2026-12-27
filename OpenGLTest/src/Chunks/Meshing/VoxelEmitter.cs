@@ -452,6 +452,10 @@ internal ref struct VoxelEmitter
                     if (LeafFringe.Grows(type, padded[pIdx + FaceNeighborDelta[face]]))
                         LeafFringe.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
                             tShade, tSun, tBlock, tTint, in fields);
+                    var beside = pIdx + FaceNeighborDelta[face];
+                    if (GrassSkirt.Hangs(type, face, padded[beside], paddedState[beside]))
+                        GrassSkirt.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
+                            tShade, tSun, tBlock, tTint, in fields);
                     continue;
                 }
 

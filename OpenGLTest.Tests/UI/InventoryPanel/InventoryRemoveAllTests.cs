@@ -18,7 +18,7 @@ public sealed class InventoryRemoveAllTests
     public void CreativeClearRemovesRestoredMiscInstancesAndTheirAliases(bool hasStack)
     {
         var bandage = ContentRegistry.RequireItem("bandage");
-        var bucket = ContentRegistry.RequireItem("bucket");
+        var bucket = ContentRegistry.RequireItem("iron_bucket");
         var coal = ContentRegistry.RequireItem("coal");
         Assert.Equal(InventoryCategory.Misc, Inventory.CategoryOf(bandage.Id));
         var bandageName = SaveNames.NameOf(bandage.Id)!;

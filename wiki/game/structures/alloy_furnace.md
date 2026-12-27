@@ -40,4 +40,4 @@ iron blooms and coke, and each bloom packed with a coke turns into a steel bloom
 while the fire is in the bloomery's heat band. Keep it there with a [Bellows](/game/blocks/bellows) against one of the
 two tuyeres (the cell beside the middle of either side wall, at the floor); a cold fire runs the work back, but never
 loses a bloom. Collect the steel blooms with an empty hand, forge them on an [anvil](/game/blocks/anvil) into hot parts
-and finish each by right-clicking water with it (see [quenching](/game/reference/crafting#quenching)).
+and finish each by throwing it into water, which cools it.

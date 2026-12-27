@@ -19,6 +19,7 @@ using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.RailTunnels;
+using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Uplands;
@@ -567,6 +568,10 @@ internal static class ChunkTerrainFill
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.RailTunnels);
+
+        // The mountain trails' floors, over the strata's bands and before the snow and the surface scatter
+        if (column.Trails is { } trails && Admits(stampGates, TrailPaving.WriteBand(trails), lowerBoundY))
+            TrailPaving.Stamp(blocks, column, trails, worldX0, lowerBoundY, worldZ0);
 
         // The hill outcrops' rock, after every deep and palette pass (the strata and the cave palettes would recolor its
         // stone) and before the snow and the surface scatter, whose plants then grow only on the grass beside it

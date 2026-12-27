@@ -11,8 +11,8 @@ namespace VoxelEngine.Tests.Chunks.Meshing;
 /// <summary>
 /// The Leaves setting (<see cref="LeafStyle"/>): the closed styles (fast and balanced) hide a leaf
 /// face against another leaf and flag every leaf face opaque so the shader fills its holes; the fancy
-/// style keeps both faces between leaves and never flags them. Fast alone grows no fringe. Both mesh paths
-/// agree in every style, and a style change remeshes exactly the chunks that may hold leaves. Runs alone:
+/// style keeps both faces between leaves and never flags them. Fast alone grows no fringe and hangs no
+/// grass skirts. Both mesh paths agree in every style, and a style change remeshes exactly the chunks it alters. Runs alone:
 /// the style is process-wide.
 /// </summary>
 [Collection("Leaf style")]
@@ -141,8 +141,24 @@ public sealed class LeafStyleTests : IDisposable
         var bare = manager.Chunks.Values.First(c => !ReferenceEquals(c, center));
         bare.SetBlockRaw(1, 1, 1, stone, 0);
 
-        Assert.Equal(1, manager.RemeshFoliage());
+        Assert.Equal(1, manager.RemeshFoliage(turf: false));
         Assert.True(manager.IsChunkDirty(ChunkKey.Pack(center.Position)));
         Assert.False(manager.IsChunkDirty(ChunkKey.Pack(bare.Position)));
+    }
+
+    [Theory]
+    [InlineData(LeafStyle.Fancy, LeafStyle.Fast, true)]
+    [InlineData(LeafStyle.Fast, LeafStyle.Balanced, true)]
+    [InlineData(LeafStyle.Fancy, LeafStyle.Balanced, false)]
+    public void TurfRemeshesOnlyWhenItsSkirtsComeOrGo(int from, int to, bool remeshes)
+    {
+        var turf = BlockType.Types.Values.First(t => t.HasSkirt);
+        var (manager, center) = MeshTestWorld.WalledArea(MeshTestWorld.HighAbove);
+        center.SetBlockRaw(8, 8, 8, turf.Id, 0);
+        LeafStyle.Current = from;
+
+        LeafStyle.Apply(to, manager);
+
+        Assert.Equal(remeshes, manager.IsChunkDirty(ChunkKey.Pack(center.Position)));
     }
 }

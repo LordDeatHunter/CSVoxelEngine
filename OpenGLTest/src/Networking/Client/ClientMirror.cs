@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
@@ -380,6 +381,8 @@ internal sealed class ClientMirror
             var count = Math.Max(1, netEntity.Health);
             if (_netDrops.TryGetValue(netEntity.Id, out var existing))
             {
+                // Hot metal that cooled in water stays the drop it was, which is what its steam is told by
+                if (HotMetals.IsHot(existing.BlockId) && HotMetals.ColdOf(existing.BlockId) == itemId) existing.CoolInto(itemId);
                 if (existing.BlockId == itemId && existing.Stick == stick && stick == DropStick.None)
                 {
                     existing.MirrorSetState(netEntity.Position, netEntity.Velocity);
@@ -910,7 +913,7 @@ internal sealed class ClientMirror
             }
             var started = remote.SetTarget(entry.Eye, entry.Yaw, entry.Pitch, entry.Flags, entry.Action, entry.ActionSeq,
                 entry.Armor, entry.HeldId, entry.HeldLit, entry.OffhandId, entry.OffhandLit, entry.Dead, entry.Effects,
-                entry.HeldBait, entry.HeldMolten, entry.HeldFill, entry.PourCell, _world.Casting, entry.Ledge);
+                entry.HeldBait, entry.HeldMolten, entry.HeldFill, entry.OffhandMolten, entry.OffhandFill, entry.PourCell, _world.Casting, entry.Ledge);
             remote.SetStaff(entry.Staff);
             remote.SetTap(entry.TapHole, _chunkManager);
             // A hook thrown whooshes from the thrower, and one biting thunks into its block

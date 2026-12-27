@@ -13,7 +13,7 @@ public sealed class InventoryTests
     [Theory]
     [InlineData(true, "stone", "dirt")]
     [InlineData(false, "flint", "vine")]
-    [InlineData(false, "bucket", "water_bucket")]
+    [InlineData(false, "iron_bucket", "water_bucket")]
     [InlineData(false, "leather_cap", "leather_tunic")]
     public void ARefusedFreshItemIsNotMarkedObtained(bool isBlock, string fullItem, string refusedItem)
     {
@@ -139,7 +139,7 @@ public sealed class InventoryTests
     public void ToolsAreCappedInstancesThatMorphTogether()
     {
         var inventory = TestInventory.Stocked();
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
         var filled = ContentRegistry.RequireItem("water_bucket").Id;
 
         for (var i = inventory.UsedOf(InventoryCategory.Tools); i < Inventory.ToolCapacity; i++)
@@ -158,7 +158,7 @@ public sealed class InventoryTests
     public void DifferentToolInstancesMorphIndependently()
     {
         var inventory = TestInventory.Stocked();
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
         var filled = ContentRegistry.RequireItem("water_bucket").Id;
         Assert.True(inventory.Add(bucket));
 
@@ -203,7 +203,7 @@ public sealed class InventoryTests
     {
         var water = ContentRegistry.RequireBlock("water").Id;
         var log = ContentRegistry.RequireBlock("oak_log").Id;
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
         var stone = ContentRegistry.RequireBlock("stone").Id;
 
         Assert.Null(Inventory.CategoryOf(0));

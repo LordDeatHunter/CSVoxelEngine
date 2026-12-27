@@ -24,6 +24,30 @@ public sealed class WorkRecipe
         CollectWithId = collectWithId;
     }
 
+    /// <summary>Whether the station works metal hot (the forge, <see cref="HotMetals"/>): the ids below are the cold
+    /// pieces', and what is stacked and what comes off is their hot form.</summary>
+    public bool Hot => Station == HotMetals.Forge;
+
+    /// <summary>What the station has to hold: <see cref="InputId"/>, glowing when it works metal hot.</summary>
+    public ushort TakenId => Hot ? HotMetals.HotOf(InputId) : InputId;
+
+    /// <summary>What one work hands out: <see cref="ResultId"/>, glowing when the station works metal hot.</summary>
+    public ushort GivenId => Hot ? HotMetals.HotOf(ResultId) : ResultId;
+
+    /// <summary>Whether <paramref name="id"/> is this recipe's input as the station takes it: the forge refuses it
+    /// cold.</summary>
+    public bool TakesInput(ushort id) => id == TakenId;
+
+    /// <summary>Whether <paramref name="id"/> is this recipe's second input: on the forge a metal one may lie there hot or
+    /// cold.</summary>
+    public bool TakesExtra(ushort id) => ExtraId != 0 && (Hot ? HotMetals.ColdOf(id) : id) == ExtraId;
+
+    /// <summary>Whether a stack pays for one work: enough of the input, and of the second input beside it when it takes
+    /// one.</summary>
+    public bool PaidBy(ushort inputId, int inputCount, ushort extraId, int extraCount) =>
+        TakesInput(inputId) && inputCount >= InputCount
+        && (ExtraId == 0 || (TakesExtra(extraId) && extraCount >= ExtraCount));
+
     /// <summary>Recipe file name, for error messages.</summary>
     public string Name { get; }
 
@@ -44,7 +68,7 @@ public sealed class WorkRecipe
     /// <summary>How many of <see cref="ExtraId"/> the work takes off the station.</summary>
     public int ExtraCount { get; }
 
-    /// <summary>What the work makes.</summary>
+    /// <summary>What the work makes, which names the recipe (<see cref="GivenId"/> is what drops).</summary>
     public ushort ResultId { get; }
 
     /// <summary>How many of the result one work makes.</summary>

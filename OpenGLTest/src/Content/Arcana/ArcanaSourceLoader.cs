@@ -71,9 +71,9 @@ internal static class ArcanaSourceLoader
         }
     }
 
-    /// <summary>Every block and item id with content behind it.</summary>
+    /// <summary>Every block and item id with content behind it; a hot metal piece carries what its cold form does.</summary>
     internal static IEnumerable<ushort> Things() =>
-        BlockType.Types.Keys.Concat(ItemRegistry.All.Where(i => i is not BlockItem).Select(i => i.Id)).Distinct();
+        BlockType.Types.Keys.Concat(ItemRegistry.All.Where(i => i is not BlockItem && !HotMetals.IsHot(i.Id)).Select(i => i.Id)).Distinct();
 
     private static void ReadListed(string folder, ArcanaCatalog catalog, int width, Dictionary<int, double[]> listed,
         Dictionary<string, AspectAmount[]> mobs)

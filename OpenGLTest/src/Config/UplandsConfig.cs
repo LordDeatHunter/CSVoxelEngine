@@ -171,7 +171,7 @@ public static class UplandsConfig
     public static readonly float LiftedLandEnabled = WorldgenSwitches.Share("LiftedLand");
     // One candidate per LiftedLandCellBlocks cell, kept with LiftedLandChance
     public const int LiftedLandCellBlocks = 120;
-    public const float LiftedLandChance = 0.7f;
+    public const float LiftedLandChance = 0.85f;
     // Nominal radius MinRadius..MaxRadius, the roll raised to RadiusSkew (more small blocks than large ones)
     public const float LiftedLandMinRadius = 9f;
     public const float LiftedLandMaxRadius = 38f;

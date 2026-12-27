@@ -83,7 +83,7 @@ public sealed class RowEquipTests
     public void ARowNamingAToolKindEquipsItsOwnedInstance()
     {
         var inventory = Inventory.Empty();
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
         Assert.True(inventory.Add(bucket));
         inventory.Select(2);
 
@@ -93,7 +93,7 @@ public sealed class RowEquipTests
     }
 
     // One kind of each way to hold a thing: a block, a stackable item, a tool, a lantern (a block held as an instance) and gear
-    public static TheoryData<string> CatalogKinds => new() { "stone", "item/coal", "item/bucket", "lantern", "" };
+    public static TheoryData<string> CatalogKinds => new() { "stone", "item/coal", "item/iron_bucket", "lantern", "" };
 
     // The id a catalog kind names, "" being any piece of gear
     private static ushort IdOf(string kind) =>
@@ -145,7 +145,7 @@ public sealed class RowEquipTests
     {
         var inventory = Inventory.Empty();
         var stone = ContentRegistry.RequireBlock("stone").Id;
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
         var gear = ItemRegistry.All.OfType<GearItem>().First();
 
         Assert.Null(RowEquip.Apply(inventory, stone, 0));
@@ -160,7 +160,7 @@ public sealed class RowEquipTests
     {
         var inventory = Inventory.Empty();
         var stone = ContentRegistry.RequireBlock("stone").Id;
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
         Assert.True(inventory.Add(stone, 3, autoEquip: false));
         Assert.True(inventory.Add(bucket, autoEquip: false));
         var tool = inventory.ToolEntries().Single().InstanceId;
@@ -207,7 +207,7 @@ public sealed class RowEquipTests
         var inventory = Inventory.Empty();
         var stone = ContentRegistry.RequireBlock("stone").Id;
         var dirt = ContentRegistry.RequireBlock("dirt").Id;
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
 
         Assert.True(inventory.Add(stone, 5, autoEquip: false));
         Assert.True(inventory.Add(bucket, autoEquip: false));
@@ -223,7 +223,7 @@ public sealed class RowEquipTests
     {
         var inventory = Inventory.Empty();
         var stone = ContentRegistry.RequireBlock("stone").Id;
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
         var gear = ItemRegistry.All.OfType<GearItem>().First();
         Assert.True(inventory.Add(stone, 2, autoEquip: false));
         Assert.True(inventory.Add(bucket, autoEquip: false));

@@ -286,6 +286,10 @@
       "water": 20,
       "metal": 8
     },
+    "molten_bucket": {
+      "fire": 16,
+      "metal": 16
+    },
     "lava_bucket": {
       "fire": 24,
       "earth": 8,

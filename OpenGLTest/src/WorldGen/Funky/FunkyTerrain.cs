@@ -237,10 +237,11 @@ internal static class FunkyTerrain
     /// A band standing in water (a mega arch in the sea or a lake) is stone from its floor up to
     /// <paramref name="wetTop"/> (its water level; <see cref="int.MinValue"/> in a dry column) and wears
     /// <paramref name="dryTop"/> over <paramref name="drySoil"/> above it, while the floor itself keeps the water
-    /// column's own <paramref name="topBlock"/> and <paramref name="soilBlock"/>.
+    /// column's own <paramref name="topBlock"/> and <paramref name="soilBlock"/>. <paramref name="capOnly"/> leaves every
+    /// exposed cell but the column's own top bare rock (<see cref="BandCover.CapOnly"/>).
     /// </summary>
     internal static void FillColumn(ushort[] blocks, int x, int z, int lowerBoundY, int bandBase, UInt128 solid,
-        ushort topBlock, ushort soilBlock, int soilDepth, int wetTop, ushort dryTop, ushort drySoil)
+        ushort topBlock, ushort soilBlock, int soilDepth, int wetTop, ushort dryTop, ushort drySoil, bool capOnly = false)
     {
         var top = FunkyColumns.TopOf(bandBase, solid);
         soilDepth = Math.Min(soilDepth, FunkyTerrainConfig.MaxSoilDepth);
@@ -258,7 +259,7 @@ internal static class FunkyTerrain
             var cover = FunkyColumns.CoverAbove(bandBase, solid, y);
             // The bottom cells of an overhang show stone under its soil cap, like the old terrain's
             var underside = FunkyColumns.SolidBelow(bandBase, solid, y) < FunkyTerrainConfig.UndersideRock;
-            blocks[Chunk.Idx(x, ly, z)] = soilDepth == 0 ? TerrainGenerator.RockBlock
+            blocks[Chunk.Idx(x, ly, z)] = soilDepth == 0 || (capOnly && y < top - soilDepth) ? TerrainGenerator.RockBlock
                 : cover == 0 ? top0
                 : cover <= soilDepth && !underside ? soil0
                 : TerrainGenerator.RockBlock;

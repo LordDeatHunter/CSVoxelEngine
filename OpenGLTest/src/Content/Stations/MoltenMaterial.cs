@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using VoxelEngine.Data;
 using VoxelEngine.Simulation.Fluids;
 
@@ -11,8 +12,10 @@ namespace VoxelEngine.Content.Stations;
 /// </summary>
 public sealed class MoltenMaterial
 {
-    public MoltenMaterial(byte id, string name, string displayName, string textureName, Rgba color, bool hot = true)
+    public MoltenMaterial(byte id, string name, string displayName, string textureName, Rgba color, IReadOnlyList<Rgba> ramp,
+        bool hot = true)
     {
+        Ramp = ramp;
         Hot = hot;
         Id = id;
         Name = name;
@@ -40,9 +43,12 @@ public sealed class MoltenMaterial
     /// <summary>Tint multiplied into that tile, so one lava tile serves every metal.</summary>
     public Rgba Color { get; }
 
+    /// <summary>Its colors in a bucket, darkest first (<see cref="Items.FluidLayer"/>).</summary>
+    public IReadOnlyList<Rgba> Ramp { get; }
+
     /// <summary>Whether it is hot (<c>hot</c>, true by default): molten metal glows and needs a heatproof vessel, and only
     /// a hot material goes into a kiln or a smeltery. A cold liquid (latex) is lit like the world, never mixes with
-    /// another material in a vessel and rides in a bucket too (<see cref="VoxelEngine.Items.LiquidVessels"/>).</summary>
+    /// another material in a vessel and needs no heatproof one (<see cref="VoxelEngine.Items.LiquidVessels"/>).</summary>
     public bool Hot { get; }
 
     /// <summary>

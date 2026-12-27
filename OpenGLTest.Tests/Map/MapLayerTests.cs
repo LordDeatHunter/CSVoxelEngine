@@ -30,9 +30,9 @@ public sealed class MapLayerTests
     }
 
     [Fact]
-    public void TheSurfaceWindowStopsBelowTheCloudSlabAndTheSkyWindowAboveIt()
+    public void TheSurfaceWindowCoversTheHighestSummitAndTheSkyWindowStopsAboveTheCloudSlab()
     {
-        Assert.True(MapLayer.Surface.TopY < WorldGenerationConfig.CloudSlabBottomY);
+        Assert.InRange(MapLayer.Surface.TopY, TrailRangeConfig.CeilingHeight, SkyIslandConfig.CloudSeaBottomY - 1);
         for (var tier = 0; tier < MapLayer.SkyTiers; tier++)
             Assert.True(MapLayer.SkyTier(tier).BottomY > WorldGenerationConfig.CloudSlabTopY);
         Assert.True(MapLayer.SkyTier(MapLayer.SkyTiers - 1).TopY >= WorldGenerationConfig.SkyIslandTopY);

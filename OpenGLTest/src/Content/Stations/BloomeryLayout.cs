@@ -53,6 +53,12 @@ public static class BloomeryLayout
     /// <summary>Where the finished blooms pile up: on the hearth floor at the arch's front, ready to be taken.</summary>
     public static readonly Vector3 BloomLocal = new(1f, ArchFloorY, 5f / 16f);
 
+    /// <summary>Where cold metal lies to heat, beside the blooms at the arch's west side.</summary>
+    public static readonly Vector3 HeatingLocal = new(ArchMinX + 2.5f / 16f, ArchFloorY, 5f / 16f);
+
+    /// <summary>Where the heated metal waits, at the arch's east side.</summary>
+    public static readonly Vector3 HeatedLocal = new(ArchMaxX - 2.5f / 16f, ArchFloorY, 5f / 16f);
+
     /// <summary>Where the ore charge lies: the middle of the throat's floor.</summary>
     public static readonly Vector3 ChargeLocal = new(1f, ThroatFloorY, 1f);
 

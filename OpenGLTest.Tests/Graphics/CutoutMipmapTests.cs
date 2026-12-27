@@ -150,6 +150,7 @@ public sealed class CutoutMipmapTests
         var expected = cutouts.SelectMany(TilesOf)
             .Concat(BlockType.ById.Where(t => t != null).SelectMany(t => AlphaTestedTintTiles(t!)))
             .Concat(BlockType.ById.Where(t => t is { HasFringe: true }).Select(t => t!.FringeTile))
+            .Concat(BlockType.ById.Where(t => t is { HasSkirt: true }).Select(t => t!.SkirtTile))
             .ToHashSet();
 
         foreach (var tile in expected)

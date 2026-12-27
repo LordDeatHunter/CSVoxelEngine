@@ -5,15 +5,18 @@ using VoxelEngine.UI.InventoryPanel;
 namespace VoxelEngine.Items;
 
 /// <summary>
-/// The one rule set every fluid container follows, read from item data and never from an id: a crucible (any item
-/// with <c>crucible.capacityMl</c>) holds liquid by the ml on its stack (<see cref="CrucibleComponent"/>), an empty
-/// container that is no vessel itself (the bucket) takes a cold liquid by turning into the vessel its
-/// <c>liquidForms</c> name for it (the latex bucket), and such a vessel turns back into its <c>emptyForm</c> once it is
-/// emptied. A cold liquid (<see cref="MoltenMaterial.Hot"/> false: latex) joins only the same liquid or an empty
+/// The one rule set every fluid container follows, read from item data and never from an id: a vessel (any item
+/// with <c>crucible.capacityMl</c>) holds liquid by the ml on its stack (<see cref="CrucibleComponent"/>) and pours it into
+/// whatever mold casts it, an empty container that is no vessel itself (the iron bucket) takes a liquid by turning into the
+/// vessel its <c>liquidForms</c> name for it (the latex bucket, the bucket of molten metal), and such a vessel turns back
+/// into its <c>emptyForm</c> once it is emptied. A vessel with a handle (a bucket) carries but never stands in a fire. A cold liquid (<see cref="MoltenMaterial.Hot"/> false: latex) joins only the same liquid or an empty
 /// vessel; a hot one needs a heatproof vessel. A full bucket of a world fluid (water, lava) holds that fluid. GL-free.
 /// </summary>
 public static class LiquidVessels
 {
+    /// <summary>Whether <paramref name="item"/> takes liquid by the ml, as itself or by turning into a vessel that does.</summary>
+    public static bool HoldsByMl(Item? item) => item is { CrucibleCapacityMl: > 0 } or { LiquidForms.Count: > 0 };
+
     /// <summary>
     /// Whether <paramref name="stack"/> (an instance of <paramref name="item"/>, null for a pooled item) takes
     /// <paramref name="material"/>, with the room it has left in <paramref name="roomMl"/> and, when it
@@ -108,10 +111,11 @@ public static class LiquidVessels
     }
 
     /// <summary>Whether a vessel of <paramref name="itemId"/> holding <paramref name="contents"/> may stand in a kiln's
-    /// hearth as its crucible: it must be heatproof and hold no cold liquid, which a fire has no use for.</summary>
+    /// hearth as its crucible: it must be heatproof, hang from no
+    /// handle and hold no cold liquid, which a fire has no use for.</summary>
     public static bool MayStandAsCrucible(ushort itemId, CrucibleComponent contents)
     {
-        if (ItemRegistry.TryGet(itemId) is not { CrucibleCapacityMl: > 0, CrucibleHeatproof: true }) return false;
+        if (ItemRegistry.TryGet(itemId) is not { CrucibleCapacityMl: > 0, CrucibleHeatproof: true, CrucibleHandle: false }) return false;
         foreach (var held in contents.Metals)
             if (ContentRegistry.MoltenMaterialById(held.MaterialId) is { Hot: false })
                 return false;

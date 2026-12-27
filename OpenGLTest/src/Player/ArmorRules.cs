@@ -8,7 +8,7 @@ namespace VoxelEngine.Player;
 /// fall, a falling block, lava, a cactus) loses only a share of itself, <see cref="MaxShare"/> of it at most and rising with armor up to
 /// that at <see cref="PlayerConfig.ArmorShareFullAt"/>, so the world stays dangerous in any armor. Either way a blow never
 /// drops below its source's minimum (nor below itself: a 1-point hit stays 1). Drowning, suffocation, magic damage over time and the
-/// climate's heat and cold and <c>/kill</c> bypass armor, and a blow with no named source is raw, which is what the save restore and
+/// climate's heat and cold, hot things in the hand (gloves are for that) and <c>/kill</c> bypass armor, and a blow with no named source is raw, which is what the save restore and
 /// the client's health mirror use.
 /// </summary>
 public static class ArmorRules
@@ -16,7 +16,7 @@ public static class ArmorRules
     /// <summary>Whether armor never applies to blows from <paramref name="source"/>.</summary>
     public static bool Bypasses(DamageSource source) =>
         source is DamageSource.None or DamageSource.Drowning or DamageSource.Magic or DamageSource.Heat
-            or DamageSource.Cold or DamageSource.Suffocation or DamageSource.Command;
+            or DamageSource.Cold or DamageSource.Suffocation or DamageSource.HotCarry or DamageSource.Command;
 
     /// <summary>The least a blow from <paramref name="source"/> keeps through armor.</summary>
     public static int MinDamage(DamageSource source) => source switch

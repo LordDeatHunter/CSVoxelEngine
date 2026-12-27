@@ -19,7 +19,7 @@ public sealed class HotbarMoveTests
     {
         var inventory = Inventory.Empty();
         var stone = ContentRegistry.RequireBlock("stone").Id;
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
         Assert.True(inventory.Add(stone, 3, autoEquip: false));
         Assert.True(inventory.Add(bucket, 1, autoEquip: false));
         inventory.EquipStackable(0, stone);

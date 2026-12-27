@@ -1,9 +1,0 @@
-{
-  // A dagger, drawn out whole of two blooms on the anvil.
-  "input": "item/bloom",
-  "inputCount": 2,
-  "result": "item/iron_dagger",
-  "count": 1,
-  "hits": 4,
-  "byproduct": { "item": "item/slag", "count": 2 }
-}

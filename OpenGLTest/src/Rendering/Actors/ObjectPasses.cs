@@ -89,7 +89,7 @@ internal sealed class ObjectPasses
             Mesh? mesh;
             if (ItemRegistry.IsItem(drop.BlockId))
             {
-                if (!_owner.ItemMeshes.TryGetShape(drop.BlockId, out mesh, out var itemTexture)) continue;
+                if (!_owner.ItemMeshes.TryGetShape(drop.BlockId, out mesh, out var itemTexture, FluidLayer.FrameOf(drop.Instance))) continue;
                 Units.BindUnit(0, TextureTarget.Texture2DArray, itemTexture);
                 atlasBound = false;
             }

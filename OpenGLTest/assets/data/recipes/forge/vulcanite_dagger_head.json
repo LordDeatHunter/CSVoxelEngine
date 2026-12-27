@@ -1,0 +1,8 @@
+{
+  // A dagger blade, drawn out of two refined vulcanite on the anvil; hafted in recipes/vulcanite_dagger.json.
+  "input": "item/refined_vulcanite",
+  "inputCount": 2,
+  "result": "item/vulcanite_dagger_head",
+  "count": 1,
+  "hits": 4
+}

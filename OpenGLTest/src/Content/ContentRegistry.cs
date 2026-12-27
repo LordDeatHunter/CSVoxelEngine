@@ -142,10 +142,11 @@ public static class ContentRegistry
         // 0 is air, so blocks and items share the remaining ids; the per-id tables are sized to
         // exactly this many before any loader writes one. ushort.MaxValue is never assigned: it is the
         // wire's "the server has no such id" (WireIds.NotOnServer)
-        var total = 1 + blockFiles.Count + families.Blocks.Count + itemFiles.Count;
+        var heated = HotMetals.NamesIn(Path.Combine(assetsRoot, "data"), itemFiles.Select(file => file.Name));
+        var total = 1 + blockFiles.Count + families.Blocks.Count + itemFiles.Count + heated.Count;
         if (total > ushort.MaxValue)
             throw new InvalidOperationException(
-                $"{blockFiles.Count + families.Blocks.Count} blocks + {itemFiles.Count} items exceed the {ushort.MaxValue - 1} ids a block or item id can hold.");
+                $"{blockFiles.Count + families.Blocks.Count} blocks + {itemFiles.Count + heated.Count} items exceed the {ushort.MaxValue - 1} ids a block or item id can hold.");
         BlockTables.Allocate(total);
 
         var nextId = 1;
@@ -160,6 +161,9 @@ public static class ContentRegistry
 
         foreach (var (name, _) in itemFiles)
             ItemIds[name] = (ushort)nextId++;
+        // Hot metal comes last: its forms are made from the items above
+        foreach (var name in heated)
+            HotMetals.Register(name, (ushort)nextId++);
 
         // The items and the status effects name them
         SpriteParticleRegistry.Load(assetsRoot);
@@ -394,6 +398,7 @@ public static class ContentRegistry
         ModelBakeSteps.ResolveBiomeTints();
         ModelBakeSteps.ResolveModelTints();
         ModelBakeSteps.ResolveFringes();
+        ModelBakeSteps.ResolveSkirts();
         ModelBakeSteps.ResolveClusters();
         ModelBakeSteps.ResolveSplitFaces();
         ModelBakeSteps.ResolveTapHoleTiles();
@@ -522,7 +527,8 @@ public static class ContentRegistry
         return null;
     }
 
-    /// <summary>The kiln bake recipe taking this id, or null when a kiln's bake chamber refuses it.</summary>
+    /// <summary>The kiln bake recipe taking this id, or null when it does not bake; a metal piece only heats
+    /// (<see cref="HotMetals.ReheatRecipeFor"/>).</summary>
     public static CookRecipe? BakeRecipeForInput(ushort id)
     {
         foreach (var recipe in BakeRecipes)
@@ -581,9 +587,11 @@ public static class ContentRegistry
     public static MoltenMaterial? MoltenMaterialById(byte id) =>
         id >= 1 && id <= MoltenMaterialsList.Count ? MoltenMaterialsList[id - 1] : null;
 
-    /// <summary>The melt recipe taking this id, or null when it does not melt.</summary>
+    /// <summary>The melt recipe taking this id (a hot piece melts as its cold one does), or null when it does not
+    /// melt.</summary>
     public static MeltRecipe? MeltRecipeForInput(ushort id)
     {
+        id = HotMetals.ColdOf(id);
         foreach (var recipe in MeltRecipes)
             if (recipe.InputId == id) return recipe;
         return null;
@@ -626,7 +634,7 @@ public static class ContentRegistry
     {
         if (id == BlockType.Air) return false;
         foreach (var recipe in WorkRecipesList)
-            if (recipe.InputId == id && recipe.Station == station) return true;
+            if (recipe.TakesInput(id) && recipe.Station == station) return true;
         return false;
     }
 
@@ -637,7 +645,7 @@ public static class ContentRegistry
     {
         if (id == BlockType.Air) return false;
         foreach (var recipe in WorkRecipesList)
-            if (recipe.ExtraId == id && recipe.Station == station && (inputId == 0 || recipe.InputId == inputId))
+            if (recipe.TakesExtra(id) && recipe.Station == station && (inputId == 0 || recipe.TakesInput(inputId)))
                 return true;
         return false;
     }
@@ -683,6 +691,7 @@ public static class ContentRegistry
         SfxGroups = new Dictionary<string, IReadOnlyList<string>>();
         MusicTracks = new Dictionary<string, MusicTrack>();
         ItemRegistry.Reset();
+        HotMetals.Reset();
         EntityRegistry.Reset();
         ChestModel.Reset();
         RailModels.Reset();

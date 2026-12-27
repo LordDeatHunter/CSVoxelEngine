@@ -39,8 +39,8 @@ public static class GameSettings
     /// <summary>How the far shadow cascade is kept (<see cref="ShadowQualities"/>): Low none, Medium a laxer cached map,
     /// High the factory one.</summary>
     public static int ShadowQuality { get; set; }
-    /// <summary>How canopy leaves look, a style of <see cref="LeafStyle"/>; applied by
-    /// <c>MenuInput.SyncWindowSettings</c>, which remeshes the leaves when it changes.</summary>
+    /// <summary>How canopy leaves look and whether grass hangs over its sides, a style of <see cref="LeafStyle"/>; applied by
+    /// <c>MenuInput.SyncWindowSettings</c>, which remeshes what it changes.</summary>
     public static int Leaves { get; set; }
     /// <summary>How far a chunk still draws the leaves' fringe fins, a level of
     /// <see cref="VoxelEngine.Chunks.Meshing.FringeDistance"/>; the chunk passes read it every frame.</summary>

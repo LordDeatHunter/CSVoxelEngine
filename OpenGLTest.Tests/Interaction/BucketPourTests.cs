@@ -72,7 +72,7 @@ public sealed class BucketPourTests : IDisposable
     }
 
     [Theory]
-    [InlineData("bucket", false)]
+    [InlineData("iron_bucket", false)]
     [InlineData("wooden_bucket", false)]
     [InlineData("water_bucket", true)]
     [InlineData("lava_bucket", true)]

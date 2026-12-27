@@ -152,7 +152,7 @@ public sealed class DiscoveryTests
     [Fact]
     public void AScanOfWhatTheGuideLeavesOutIsNoNews()
     {
-        var hidden = ItemRegistry.All.First(item => !item.InGuide && ArcanaThings.Of(item.Id) != null);
+        var hidden = ItemRegistry.All.First(item => !item.InGuide && !HotMetals.IsHot(item.Id) && ArcanaThings.Of(item.Id) != null);
         var inventory = Inventory.Empty();
         var notices = new DiscoveryNotices();
         notices.Update(inventory);

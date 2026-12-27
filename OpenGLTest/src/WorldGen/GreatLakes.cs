@@ -186,6 +186,8 @@ internal static class GreatLakes
         {
             var shape = probe.Lobe(lobe);
             if (VolcanoSites.IntersectsConeDisc(shape.X, shape.Z, shape.Radius + Guard)) return default;
+            // Lobe by lobe, since the common mountains often stand along a lake
+            if (RangeSites.IsRangeNear(shape.X, shape.Z, shape.Radius + Guard)) return default;
         }
 
         // Rim walk: the shore annulus of every lobe, tracking one rim range over all of them.

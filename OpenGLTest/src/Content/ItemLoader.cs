@@ -245,7 +245,7 @@ internal static class ItemLoader
             var rod = RodParser.Parse(definition.Rod, heldModel, path);
 
             VesselLinkResolver.Note(id, definition, path);
-            types[id] = ItemFactory.Create(name, new ItemFactory.ItemSpec(
+            var spec = new ItemFactory.ItemSpec(
                 id, definition.Name ?? name, definition.Texture,
                 action,
                 ResolveUseTarget(use?.Result, "use.result", path),
@@ -313,7 +313,11 @@ internal static class ItemLoader
                 BindsToId: ResolveUseTarget(definition.BindsTo, "bindsTo", path),
                 OnlyItsFluid: ParseOnlyFluid(use, action, path),
                 Petrified: PetrifiedParser.Parse(definition.Petrified, target => ResolveUseTarget(target, "petrified.item", path), path),
-                ToolsTab: definition.ToolsTab));
+                ToolsTab: definition.ToolsTab);
+            types[id] = ItemFactory.Create(name, spec);
+            if (HotMetals.SpecOf(spec) is not { } hot) continue;
+            types[hot.Id] = ItemFactory.Create(hot.SourceName, hot);
+            if (ContentRegistry.ItemModels.TryGetValue(id, out var model)) ContentRegistry.ItemModels[hot.Id] = model;
         }
 
         ItemRegistry.Publish(types, new Dictionary<string, ushort>(ContentRegistry.ItemIds, StringComparer.Ordinal));
@@ -604,13 +608,15 @@ internal static class ItemLoader
             equip.DeepCooling is null ? cooling : ParseShare(equip.DeepCooling, "deepCooling", path));
         if ((equip.HidesHair == true || equip.HidesFace == true) && slot != GearSlot.Head)
             throw new InvalidOperationException($"Item '{path}' has equip.hidesHair or equip.hidesFace but is no head piece.");
+        if (equip.Heatproof is not null && slot != GearSlot.Gloves)
+            throw new InvalidOperationException($"Item '{path}' has equip.heatproof but is no pair of gloves.");
         return new GearInfo(slot, modifiers, equip.Set?.Trim(), equip.Visible ?? false, immune, passives, abilities, climate,
             GrappleParser.Parse(equip.Grapple, slot, path), FistsParser.Parse(equip.Fists, slot, path),
             GlideParser.Parse(equip.Glide, slot, path), equip.HidesHair ?? false,
-            equip.HidesFace ?? false);
+            equip.HidesFace ?? false, ParseShare(equip.Heatproof, "heatproof", path));
     }
 
-    // One climate share of an equip object (warmth, cooling, deepCooling): omitted is 0, else 0..1
+    // One share of an equip object (warmth, cooling, deepCooling, heatproof): omitted is 0, else 0..1
     private static float ParseShare(float? share, string field, string path)
     {
         if (share is not { } value) return 0f;

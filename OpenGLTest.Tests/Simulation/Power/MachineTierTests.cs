@@ -20,13 +20,9 @@ public sealed class MachineTierTests
 
     private static readonly string[] PostBronze = ["hand_crank", "water_wheel", "windmill", "ore_washer", "gearbox", "clutch", "power_hub", "trip_hammer"];
 
-    // Every item a forge recipe makes out of a bloom (iron) or a steel bloom, and what quenching makes of it
-    private static HashSet<ushort> Forged(ushort bloom)
-    {
-        var made = ContentRegistry.WorkRecipes.Where(r => r.InputId == bloom).Select(r => r.ResultId).ToList();
-        return made.Concat(made.Select(id => ContentRegistry.QuenchRecipeForInput(id)?.ResultId ?? 0))
-            .Where(id => id != 0).ToHashSet();
-    }
+    // Every item a forge recipe makes out of a bloom (iron) or a steel bloom
+    private static HashSet<ushort> Forged(ushort bloom) =>
+        ContentRegistry.WorkRecipes.Where(r => r.InputId == bloom).Select(r => r.ResultId).ToHashSet();
 
     private static ushort IronBloom => BlockType.Types.Values.Single(t => t.Bloomery != null).Bloomery!.BloomId;
 

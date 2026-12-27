@@ -301,7 +301,7 @@ public static class TerrainGenerator
     internal static float LandHeight(float worldX, float worldZ, out Biome biome,
         out float oceanWeight, out float desertWeight, out float forestHeight) =>
         LandHeightCore(worldX, worldZ, massifs: true, lonePeaks: true, knolls: true, valley: true,
-            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _, out _);
+            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _, out _, out _);
 
     /// <summary>
     /// <see cref="LandHeight"/> without the river valleys (<see cref="WaterBodies.WithRiverValley"/>): what a
@@ -312,7 +312,7 @@ public static class TerrainGenerator
     internal static float ValleyFreeLandHeight(float worldX, float worldZ, out Biome biome,
         out float oceanWeight, out float desertWeight, out float forestHeight) =>
         LandHeightCore(worldX, worldZ, massifs: true, lonePeaks: true, knolls: true, valley: false,
-            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _, out _);
+            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _, out _, out _);
 
     /// <summary>
     /// The land height without any hashed peak: the relief land a massif's acceptance and rise are
@@ -320,14 +320,14 @@ public static class TerrainGenerator
     /// never recurses into itself.
     /// </summary>
     internal static float ReliefLandHeight(float x, float z) =>
-        LandHeightCore(x, z, massifs: false, lonePeaks: false, knolls: false, valley: false, out _, out _, out _, out _, out _, out _, out _, out _);
+        LandHeightCore(x, z, massifs: false, lonePeaks: false, knolls: false, valley: false, out _, out _, out _, out _, out _, out _, out _, out _, out _);
 
     /// <summary><see cref="ReliefLandHeight(float, float)"/> with the outs of <see cref="LandHeight"/>,
     /// so a caller can compare the two profiles out for out.</summary>
     internal static float ReliefLandHeight(float x, float z, out Biome biome, out float oceanWeight,
         out float desertWeight, out float forestHeight) =>
         LandHeightCore(x, z, massifs: false, lonePeaks: false, knolls: false, valley: false,
-            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _, out _);
+            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _, out _, out _);
 
     /// <summary>
     /// <see cref="ReliefLandHeight(float, float)"/> as a (x, z) height function, for the massif rim samples
@@ -342,14 +342,14 @@ public static class TerrainGenerator
     /// cannot recurse into itself.
     /// </summary>
     internal static float PreFeatureLandHeight(float x, float z) =>
-        LandHeightCore(x, z, massifs: true, lonePeaks: false, knolls: false, valley: false, out _, out _, out _, out _, out _, out _, out _, out _);
+        LandHeightCore(x, z, massifs: true, lonePeaks: false, knolls: false, valley: false, out _, out _, out _, out _, out _, out _, out _, out _, out _);
 
     /// <summary><see cref="PreFeatureLandHeight(float, float)"/> with the outs of <see cref="LandHeight"/>,
     /// so a caller can compare the two profiles out for out.</summary>
     internal static float PreFeatureLandHeight(float x, float z, out Biome biome, out float oceanWeight,
         out float desertWeight, out float forestHeight) =>
         LandHeightCore(x, z, massifs: true, lonePeaks: false, knolls: false, valley: false,
-            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _, out _);
+            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _, out _, out _);
 
     /// <summary>
     /// <see cref="PreFeatureLandHeight(float, float)"/> as a (x, z) height function, for the lone-peak
@@ -364,7 +364,7 @@ public static class TerrainGenerator
     private static float LandHeightCore(float worldX, float worldZ, bool massifs, bool lonePeaks, bool knolls, bool valley,
         out Biome biome,
         out float oceanWeight, out float desertWeight, out float forestHeight, out bool bareRock, out float riverClimb,
-        out float wetland, out float crackShare, bool wild = true)
+        out float wetland, out float crackShare, out CraggyColumn craggy, bool wild = true, bool shelves = true)
     {
         bareRock = false;
         riverClimb = 1f;
@@ -463,6 +463,11 @@ public static class TerrainGenerator
         // every massif. Their verdicts measure the land without them (wild: false)
         var wildColumn = wild ? WildMassifs.Sample(worldX, worldZ) : default;
         forestHeight = wildColumn.Apply(forestHeight);
+        // Craggy ranges (Ranges) lift the same profile next: the common mountains, their ledges and hollow floors included.
+        // They stand off the sea, deserts, wetlands and river channels by their own gate; the identity off every range
+        craggy = wild ? RangeSites.Sample(worldX, worldZ, forestHeight, new CraggyClimate(MathF.Max(oceanWeight, preOceanWeight),
+            desertWeight, wetland, biome)) : default;
+        forestHeight = craggy.Apply(forestHeight);
         var heightF = forestHeight;
 
         if (desertWeight > 0f)
@@ -488,10 +493,14 @@ public static class TerrainGenerator
         }
         bareRock |= forestRiser;
         // A range's flanks and crests are bare rock: the strata band them and the snow rules cap them by altitude
-        bareRock |= ExtremeRanges.IsBare(range) || towerRock || frostBare || (wildColumn.Bare && wildColumn.Fade >= 0.5f);
+        bareRock |= ExtremeRanges.IsBare(range) || towerRock || frostBare || (wildColumn.Bare && wildColumn.Fade >= 0.5f)
+            || craggy.Surface == CraggySurface.Bare;
         // Lifted land (Uplands): blocks of grass land pushed up whole; the exact identity off every block. Its verdict
-        // keeps off the wild massifs (WildMassifs.IsNear), whose own verdicts measure the land without it
+        // keeps off the wild massifs and craggy ranges (RangeSites.IsNear), whose own verdicts measure the land without it
         if (wild) heightF = LiftedLand.Apply(worldX, worldZ, heightF, oceanWeight, desertWeight, wetland, range);
+        // Foot shelves (Uplands) stand on the finished land, so only the heights with every peak in them carry them: the
+        // peaks' own verdicts read land without, and a shelf's verdict reads land without shelves
+        if (wild && knolls && shelves) heightF = FootShelves.Apply(worldX, worldZ, heightF);
 
         // A Dynamic island's share of the land takes its own capped profile, not the inland relief that runs
         // on under the sea; before the ocean lerp, which a saturated island core (folded weight 0) skips
@@ -551,7 +560,7 @@ public static class TerrainGenerator
         if (lonePeaks && knolls) heightF = WindingLakes.Carve(worldX, worldZ, heightF);
 
         return WorldSeed.Profile == WorldGenProfile.Dynamic
-            ? MathF.Min(heightF, WorldGenerationConfig.DynamicReliefCeilingHeight) : heightF;
+            ? MathF.Min(heightF, craggy.Ceiling) : heightF;
     }
 
     /// <summary>
@@ -560,7 +569,13 @@ public static class TerrainGenerator
     /// </summary>
     internal static float WildFreeLandHeight(float x, float z) =>
         LandHeightCore(x, z, massifs: false, lonePeaks: false, knolls: false, valley: false, out _, out _, out _, out _,
-            out _, out _, out _, out _, wild: false);
+            out _, out _, out _, out _, out _, wild: false);
+
+    /// <summary>The land without the foot shelves and the river valleys: what a shelf (<see cref="FootShelves"/>) stands
+    /// its top over, so its verdict never reads itself.</summary>
+    internal static float ShelfFreeLandHeight(float x, float z) =>
+        LandHeightCore(x, z, massifs: true, lonePeaks: true, knolls: true, valley: false, out _, out _, out _, out _,
+            out _, out _, out _, out _, out _, shelves: false);
 
     /// <summary>
     /// <see cref="LandHeight"/> as a (x, z) height function, for the hashed-site rim samples
@@ -646,6 +661,7 @@ public static class TerrainGenerator
         float[]? cliffStrength = null;
         float[]? cliffOcean = null;
         ScorchSurface[]? scorchCover = null;
+        var ranges = new RangeColumns(count);
         CrackWaterMemo? crackWater = null;
         var beforeScorch = int.MaxValue;
 
@@ -677,7 +693,7 @@ public static class TerrainGenerator
 
                 var heightF = LandHeightCore(worldX, worldZ, massifs: true, lonePeaks: true, knolls: true, valley: true,
                     out var biome, out var oceanWeight, out var desertWeight, out var forestHeight, out var bareRock,
-                    out var riverClimb, out var wetland, out var crackShare);
+                    out var riverClimb, out var wetland, out var crackShare, out var crag);
                 land[i] = heightF;
                 var volcano = WorldSeed.Profile == WorldGenProfile.Dynamic
                     ? VolcanoSites.At(worldX, worldZ) : default;
@@ -846,7 +862,7 @@ public static class TerrainGenerator
                 // A ramp bank or a shallow-sea stack cannot lift a Dynamic column past the
                 // terrain ceiling after the forest profile has already been bounded.
                 if (WorldSeed.Profile == WorldGenProfile.Dynamic)
-                    height = Math.Min(height, (int)WorldGenerationConfig.DynamicReliefCeilingHeight);
+                    height = Math.Min(height, (int)crag.Ceiling);
 
                 // A great lake's guard 1 maps to the threshold, so a ravine has no cut at the lake's
                 // outline or across its river ramp's bank zone, and tapers in across the guard band
@@ -857,6 +873,8 @@ public static class TerrainGenerator
                 if (calderaGuard || tarnGuard || poolGuard) surfaceWater = WorldGenerationConfig.WaterBodyThreshold;
                 // A ravine or canyon never cuts a wetland's marsh (it would drain its pools into a gorge)
                 if (wetland > 0f) surfaceWater = MathF.Max(surfaceWater, WorldGenerationConfig.WaterBodyThreshold);
+                // Nor a craggy range, whose ledges and hollows it would cut through; it runs out on the foot
+                if (crag.Exists) surfaceWater = MathF.Max(surfaceWater, crag.Fade * WorldGenerationConfig.WaterBodyThreshold);
 
                 // Sampled once and reused: the same value cuts the ravine into the heightmap and
                 // decides how much soil is left on the column.
@@ -895,6 +913,10 @@ public static class TerrainGenerator
                 var soil = Math.Clamp((int)MathF.Round(dirt), 1, 8);
                 // A lifted block's rim keeps a thin lip of soil so its wall shows rock (Uplands)
                 soil = LiftedLand.WallSoil(worldX, worldZ, soil);
+                // A foot shelf's boulder wall is bare rock
+                var shelf = FootShelves.Sample(worldX, worldZ);
+                var onShelf = shelf.Exists && heights[i] == (int)MathF.Floor(shelf.Height);
+                if (onShelf && shelf.Rock) soil = 0;
 
                 // Ravine walls are exposed rock, not stacked grass/dirt terraces: strip the soil
                 // entirely once the column is cut deep enough, and thin it toward the rim so the
@@ -908,9 +930,12 @@ public static class TerrainGenerator
                 // A grass-biome peak above the rock line is bare stone too, so a high crest reads as
                 // a rocky mountain instead of another tree-covered hill. Read off the final heightmap
                 // (heights[i], ravines included) so the far LOD's rock cap agrees.
-                if (BiomeTraits.ShowsBareRock(biome) && heights[i] >= MountainRockHeight)
+                if (BiomeTraits.ShowsBareRock(biome) && heights[i] >= MountainRockHeight
+                    && !(crag.Surface == CraggySurface.Green && heights[i] < CraggyRangeConfig.GreenTopHeight))
                     soil = 0;
                 // A mesa wall or a tableland riser is bare rock (the arid strata stamp onto it)
+                // A craggy range's shoulders and ledges carry a thin soil, so their edges show rock and not a bank of dirt
+                if (crag.Surface == CraggySurface.Green) soil = Math.Min(soil, CraggyRangeConfig.GreenSoil);
                 if (bareRock && !oasis[i] && heights[i] >= waterLevel[i]) soil = 0;
                 // The entire accepted erg column owns its sand cover, including canyon cuts.
                 if (ergCore) soil = Math.Max(soil, 1);
@@ -941,6 +966,9 @@ public static class TerrainGenerator
                     surfaceWater, waterLevel[i]);
                 if (funk > 0f) funk *= ExtremeRanges.FunkShare(worldX, worldZ) * RockTowers.FunkShare(worldX, worldZ)
                                          * WildMassifs.FunkShare(worldX, worldZ);
+                // The craggy ranges and the foot shelves keep their own shape
+                if (crag.Exists) funk *= 1f - crag.Fade;
+                if (onShelf) funk = 0f;
                 if (funk > 0f && !waterfall) (funkWeight ??= new float[count])[i] = funk;
 
                 // An earth pillar (Uplands) raises the column into its spire, which the funk never reshapes; the
@@ -984,6 +1012,9 @@ public static class TerrainGenerator
                 if (onPyramid) entrance[i] = 0f;
                 // Nor in a hot spring's or an oil pool's footprint, where it would drain the bowl or breach its bank
                 if (poolGuard) entrance[i] = 0f;
+                // Nor through a craggy range's path or the lip over a hollow
+                if (crag.OnLedge || crag.Hollow) entrance[i] = 0f;
+                ranges.Add(i, crag, waterfall);
 
                 intensity[i] = TerrainNoise.IntensityNoise.GetNoise(worldX, worldZ) * WorldGenerationConfig.CaveIntensityRange;
                 biomes[i] = BiomeClassifier.DitherBiome(worldX, worldZ, biome, oceanWeight, desertWeight);
@@ -1028,6 +1059,9 @@ public static class TerrainGenerator
         // whose verdicts measure the probe columns (waterfalls false), which skip this step and so cannot recurse
         if (waterfalls)
             funky = KarstIsletColumns.Apply(chunkX, chunkZ, heights, bed, waterLevel, dirtDepth, biomes, funky);
+        // And the craggy ranges' hollows, after every pass that cleans or folds into the bands: they only take rock out from
+        // under heights the height term already gave
+        funky = CraggyHollows.Apply(chunkX, chunkZ, ranges.Hollowed, heights, funky);
         // Last, the desert sinkholes drop the columns they open to the sky, so the sun lights their shafts; their
         // verdicts measure the probe columns (waterfalls false), which skip this step and so cannot recurse
         if (waterfalls) DesertSinkholes.LowerColumns(chunkX, chunkZ, heights);
@@ -1037,7 +1071,7 @@ public static class TerrainGenerator
 
         return new ColumnData(heights, dirtDepth, entrance, intensity, biomes, bed, waterLevel,
             cornerWarmth, cornerWetness, oasis, lavaPool, land, funky, shore, seaCliffs, scorchCover, cornerSkyFrost,
-            oilPool);
+            oilPool, ranges.OnRange) { Trails = ranges.Trails };
     }
 
     /// <summary>
@@ -1088,8 +1122,9 @@ public static class TerrainGenerator
     internal static int CutDepthAt(float x, float z, out int crack)
     {
         var land = LandHeightCore(x, z, massifs: true, lonePeaks: true, knolls: true, valley: true,
-            out _, out var oceanWeight, out _, out _, out _, out _, out _, out var crackShare);
-        var fade = RavineCutFade(oceanWeight, SurfaceWaterWeight(x, z));
+            out _, out var oceanWeight, out _, out _, out _, out _, out _, out var crackShare, out var crag);
+        var fade = RavineCutFade(oceanWeight, MathF.Max(SurfaceWaterWeight(x, z),
+            crag.Fade * WorldGenerationConfig.WaterBodyThreshold));
         var ravine = WorldGenerationConfig.RavinesEnabled ? (int)(RavineDepthAt(x, z) * fade) : 0;
         var canyon = WorldSeed.Profile == WorldGenProfile.Dynamic
             ? TerrainCanyons.CutDepth((int)x, (int)z, (int)land - ravine, NoWater, oceanWeight, fade)

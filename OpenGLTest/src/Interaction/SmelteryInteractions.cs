@@ -68,7 +68,7 @@ internal sealed class SmelteryInteractions(World world, ChunkManager chunks, Kil
     /// <summary>
     /// Right-click on a faucet: when it is set against a smeltery and a cast mold stands under it, a faucet already
     /// pouring there stops, and otherwise it starts pouring the smeltery's metal (<see cref="KilnManager.PourMaterial"/>)
-    /// into the mold, whatever is in hand (a crouched click with a block in hand places it before this is asked). A client claims
+    /// into the mold. A vessel in hand that takes the metal is filled instead (<see cref="MetalLadle"/>); anything else in hand never matters (a crouched click with a block in hand places it before this is asked). A client claims
     /// the click and leaves the pour to its server.
     /// </summary>
     internal bool TryFaucet(float maxDistance, PlayerContext player)
@@ -77,10 +77,12 @@ internal sealed class SmelteryInteractions(World world, ChunkManager chunks, Kil
         var cell = new Vector3((int)hit.X, (int)hit.Y, (int)hit.Z);
         if (!chunks.TryGetCell((int)cell.X, (int)cell.Y, (int)cell.Z, out var id, out _) || BlockType.ById[id] is not { IsFaucet: true })
             return false;
+        var fed = FurnaceOfFaucet(cell, out var anchor);
+        if (fed && world.Interactions.Ladle.TryAtFaucet(anchor, player)) return true;
         if (world.IsClientMode) return true;
 
         var mold = cell - Vector3.UnitY;
-        if (!FurnaceOfFaucet(cell, out var anchor)
+        if (!fed
             || !chunks.TryGetCell((int)mold.X, (int)mold.Y, (int)mold.Z, out var moldId, out _)
             || !ContentRegistry.IsCastMold(moldId))
             return true;

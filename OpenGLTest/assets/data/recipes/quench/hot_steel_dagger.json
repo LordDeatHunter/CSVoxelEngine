@@ -1,6 +1,0 @@
-{
-  // Quenched in water, the hot dagger hardens into the finished one.
-  "input": "item/hot_steel_dagger",
-  "result": "item/steel_dagger",
-  "count": 1
-}
