@@ -72,6 +72,18 @@ public static class SfxLibrary
     /// <summary>Group played where a quern's rotation crushed its input and threw the result out.</summary>
     public const string QuernDoneGroup = "quern_done";
 
+    /// <summary>Group played by a spinning wheel as it starts to turn, and again while a shaft turns it on: a breath of air.</summary>
+    public const string WheelTurnGroup = "bellows_return";
+
+    /// <summary>Group played where a spinning wheel's yarn comes off the spindle.</summary>
+    public const string WheelDoneGroup = "insert_soft";
+
+    /// <summary>Group played by a loom as it starts to turn, and again while a shaft turns it on: knocking wood.</summary>
+    public const string LoomTurnGroup = "craft";
+
+    /// <summary>Group played where a loom's fabric comes off the beam: a sheet slapped down.</summary>
+    public const string LoomDoneGroup = "leather_done";
+
     /// <summary>Group played where a hot forged part is quenched in water.</summary>
     public const string QuenchGroup = "quench";
 

@@ -32,6 +32,15 @@ public static class GuideSources
             if (work.ExtraId != 0) parts.Add((NameOf(work.ExtraId, inventory), work.ExtraCount));
             if (station != null) lines.Add($"Worked on the {station.DisplayName} from {Parts(parts)}.");
         }
+        foreach (var station in BlockType.Types.Values.Where(type => type.HandStation != null))
+        {
+            var known = ContentRegistry.HandStationRecipes(station.HandStation!.Value)
+                .Where(r => r.Outputs.Any(o => o.Id == id))
+                .Select(r => (Name: NameOf(r.InputId, inventory), r.Ingredients[0].Count)).ToList();
+            if (known.Count == 0) continue;
+            var named = known.Where(part => part.Name != null).Select(part => Parts([part])).ToList();
+            lines.Add($"Made at a {station.DisplayName} from {(named.Count > 0 ? string.Join(" or ", named) : Parts(known.Take(1)))}.");
+        }
         var creatures = inventory.Creatures.Items.Select(EntityRegistry.TryGet).OfType<EntityType>()
             .Where(type => type.LootTable?.PossibleItems().Contains(id) == true)
             .Select(type => type.DisplayName).Order(StringComparer.OrdinalIgnoreCase).ToList();

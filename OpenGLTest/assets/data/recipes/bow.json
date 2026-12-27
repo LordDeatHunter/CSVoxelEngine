@@ -1,10 +1,10 @@
 {
-  // A bent branch strung with spider silk
+  // A bent branch strung with spider silk or yarn
   "result": "item/bow",
   "station": "block/workbench",
   "count": 1,
   "ingredients": [
     { "item": "item/branch", "count": 3 },
-    { "item": "item/spider_silk", "count": 2 }
+    { "tag": "thread", "count": 2 }
   ]
 }

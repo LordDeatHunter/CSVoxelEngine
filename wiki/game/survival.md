@@ -9,7 +9,7 @@ comes back by itself.
 |---|---|
 | [Cooked venison](/game/items/cooked_venison), [bread](/game/items/bread) and other cooked food | hold right click to eat |
 | [Apples](/game/items/apple), [dates](/game/items/date) | a little, with no cooking |
-| [Bandage](/game/items/bandage) | two cotton |
+| [Bandage](/game/items/bandage) | two cotton, or five from a [fabric](/game/items/fabric) |
 | [Ring of Mending](/game/items/ring_of_mending) | heals all the time, in a fight as well |
 
 Nobody starves: food only heals.

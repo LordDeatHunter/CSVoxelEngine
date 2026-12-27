@@ -134,7 +134,7 @@ internal sealed class BlockPopGeometry
             || type.ModelForState(state) is not { Quads.Length: > 0 } model)
             return false;
         uint offset = 0;
-        BlockCubeEmitter.EmitModel(vertices, indices, ref offset, model, Vector3.Zero, tinted: false);
+        BlockCubeEmitter.EmitModel(vertices, indices, ref offset, model.Emptied(), Vector3.Zero, tinted: false);
         return true;
     }
 

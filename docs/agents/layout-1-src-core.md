@@ -693,7 +693,8 @@ OpenGLTest/
         DryBurnRecipe.cs       # one compiled dry-burn recipe: a charge, its product, seconds and ml of liquid
         CookRecipe.cs          # one compiled campfire recipe: raw input, cooked result and seconds on the fire
         CraftingRecipe.cs      # one compiled crafting recipe: what it makes and what one craft consumes
-        CrushRecipe.cs         # one compiled quern recipe: crushable input and the crushed result
+        CrushRecipe.cs         # one compiled quern recipe: crushable input and the crushed result (a spinning wheel's and a
+                               #   loom's too, with an input count and turns)
         MachineRecipe.cs       # one recipe a powered machine works: accepted inputs, an input count a unit, result, byproducts
         WorkRecipe.cs          # one work-station recipe of a station folder: so many of an input stacked on the station ->
                                #   the result in hits (one per result), its byproduct and the item a waiting result needs
@@ -820,6 +821,7 @@ OpenGLTest/
                                #   ToWorld onto a facing
         PowerProfile.cs        # a power block's compiled `power` object (PowerKind: shaft, crank, water wheel, machine, gearbox,
                                #   clutch; a source's output and capacity; a machine's kind, seconds and draw)
+        HandStationKind.cs     # what a station a hand or a shaft turns does: grind (quern), spin (spinning wheel), weave (loom)
         MachineKind.cs         # what a powered machine does: crush, saw, bellows
         KilnProfile.cs         # a kiln anchor's compiled `kiln` object: fuel cap, melt speed (MeltSeconds), can-alloy,
                                #   fuels tag, bake cap and the Layout of its multiblock size

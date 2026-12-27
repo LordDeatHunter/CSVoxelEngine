@@ -528,7 +528,7 @@ the item's `use.sfx`, excepting the user: an applied use, or a fire starter's st
 fuse and blast, a thrown item or arrow striking a block (that block's hit group), a work station's finishing blow
 (its `workstation.doneSfx`), a multiblock formed by hand (`multiblock_form`, excepting the builder), an item or fuel put
 into a station (`BlockInteractions.SoundInsert`, the item's `insertSfx`, excepting the player whose client predicted it:
-a campfire, a quern, a kiln, a bloomery, a machine, a work station's stack, a salted hide, a tanning vat, a drying rack), a quern's
+a campfire, a quern, a kiln, a bloomery, a machine, a work station's stack, a spinning wheel, a loom, a salted hide, a tanning vat, a drying rack), a quern's
 turn and its product (`QuernManager.PlaySound`, `quern_grind` per turn and `quern_done`, set only where the querns are
 simulated, excepting no one), a landing from a height (`LandingSfx.Sound`: a mob's in `World.Update`, excepting no one,
 and a player's in `PlayerSessions.PressOnLanding`, excepting that player, whose `LocalPlayer` plays its own centered;
@@ -888,6 +888,11 @@ are many. A cell the client broke itself is already clear and shows nothing twic
 **Aging blocks (version 233).** The works in the station snapshot end with the timers of the aging blocks (a salted cheese:
 its cell, block and seconds, `AgingManager.WriteNet`), after the drying racks; a client only shows them. A knife's left-click on a
 cheese wheel is a `Hammer` intent, which the server runs as the wheel's `stageWork`. `CheeseServerTests`.
+
+**Spinning wheels and looms (version 244).** They ride the querns' rows of the station snapshot, which carry the station's kind,
+how many of its input it holds and the turns done on them. A client turns them on between snapshots as it does a quern and counts
+the turn itself (`QuernManager.Animate`), so the cloth never waits for the server's word (`QuernManager.ReadNet` lines the count
+up with the angle it keeps).
 
 **The wire machines (version 235).** A spring coiler and a cutter ride the machines' rows of the station snapshot like a
 sawmill (what they hold, progress, pick, side roles), and a pick is an index into the kind's recipe list, which the assembler's

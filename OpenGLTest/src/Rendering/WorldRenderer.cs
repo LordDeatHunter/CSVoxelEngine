@@ -107,7 +107,7 @@ internal sealed class WorldRenderer
     private HudToast Toast => _world.Toast;
     private IReadOnlyList<Slime> Slimes => _world.Slimes;
     private IReadOnlyList<Goblin> Goblins => _world.Goblins;
-    private PowerPartScene PartScene => new(_chunkManager.PartChunks, _world.Power, _world.Machines.Motion);
+    private PowerPartScene PartScene => new(_chunkManager.PartChunks, _world.Power, _world.Machines.Motion, _world.Querns);
 
     // Everyone holding the open Codex Arcana in view: the local player, then the remote ones
     private (ushort Id, byte State) BlockAt(int x, int y, int z) =>

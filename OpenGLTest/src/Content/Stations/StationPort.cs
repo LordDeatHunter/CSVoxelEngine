@@ -56,7 +56,7 @@ public enum StationPort : byte
     /// for the hand that collects it).</summary>
     Stack,
 
-    /// <summary>What a quern, a work station or a stump throws out the moment it is made (out): nothing waits there, it is
+    /// <summary>What a quern, a spinning wheel, a loom, a work station or a stump throws out the moment it is made (out): nothing waits there, it is
     /// handed to the pipes against the station as it comes (<c>StationOutput</c>), a pulling side's first.</summary>
     Product,
 
@@ -84,4 +84,7 @@ public enum StationPort : byte
 
     /// <summary>What a coke oven's batch left (out); its liquid leaves by a fluid pipe.</summary>
     Charred,
+
+    /// <summary>A spinning wheel's fiber or a loom's yarn (in; what it makes comes out of its <see cref="Product"/>).</summary>
+    Fiber,
 }

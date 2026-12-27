@@ -68,7 +68,8 @@ public static class StationPortCatalog
                 : [StationPort.Ore, StationPort.Fuel, StationPort.Bloom];
         if (type.CokeOven != null) return [StationPort.Char, StationPort.Fuel, StationPort.Charred];
         if (type.Renderer == BlockRenderer.BranchPile) return [StationPort.Food, StationPort.Cooked];
-        if (type.Renderer == BlockRenderer.Quern) return [StationPort.Grind, StationPort.Product];
+        if (type.HandStation is { } hand)
+            return [hand == HandStationKind.Grind ? StationPort.Grind : StationPort.Fiber, StationPort.Product];
         if (type.Tanning != null) return [StationPort.Hides, StationPort.Tannin, StationPort.Tanned];
         // A station whose recipes take a second input has a port for it, listed last so the saved port indices of the
         // other two keep their meaning

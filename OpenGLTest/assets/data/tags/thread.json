@@ -1,0 +1,4 @@
+{
+  // What a recipe strings or stitches with: spider silk, or yarn off a spinning wheel (recipes/spin).
+  "items": ["item/spider_silk", "item/yarn"]
+}

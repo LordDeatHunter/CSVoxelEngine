@@ -108,6 +108,7 @@ trailing commas.
 | `workstation` | none | marks a plain model block as a work station (anvil, fleshing beam, leather table, potter's table): `{"tool", "recipes", "surface", "stack", "pool", "doneSfx"}`, the `recipes/` folder required, `doneSfx` the sound group of the hit that finishes a work (the anvil's `forge_done`, the fleshing beam's and leather table's `leather_done`; unset, the block's place group), `tool` the item tag of its tool or left out for an empty hand, `surface` 0..1 (default 1), `stack` 1..64, `pool` (default false) its stack a pool of one material that lists every recipe and takes its results back at cost (`WorkStationProfile`, `BlockType.WorkStation`; see "Work stations"). Only on a plain model block |
 | `spellBuilder` | false | the block is a spell table: a right-click with a staff in hand opens the circle screen (`BlockType.SpellBuilder`, `BlockInteractions.TryOpenSpellTable`, after the other stations and before the staff cast; a block in hand opens it too, only a crouched click places against it). No block entity, no state; legal on any block. `spell_table` |
 | `arcanaWork` | none | the block is an arcana work (see "The arcana works" in `arcana.md`): `{"kind": "alembic" \| "orb_table", "tier": 1}` (`ArcanaWorkParser`, `BlockType.ArcanaWork`, `ArcanaWorkProfile.Of`, which also answers for an alembic's glass half). Needs a `model`; an alembic needs an `upperHalf` (its glass). `tier` 1..2 (default 1) caps the gas tier it makes or the orbs it fills. `alembic`, `orb_table` |
+| `handStation` | none | `"grind"`, `"spin"` or `"weave"`: the block is a station a right-click or a shaft's end turns (`BlockSchemaParser.ParseHandStation`, `BlockType.HandStation`, run by `QuernManager`): the quern, the spinning wheel, the loom, each working its own recipe folder (see "Spinning and weaving" in `recipes-and-metalworks.md`). `grind` goes with the quern renderer and only with it, the others with a plain model |
 | `waystone` | false | the block is a waystone (`BlockType.Waystone`): a right-click discovers it and a discovered one teleports to the others. Its name, first discoverer and lost flag live in `WaystoneManager` (see "Waystones"), so the block keeps no state; legal on any block. With an `upperHalf` (the shipped ones) the upper half carries no flag: a click on it opens the waystone below, and the waystone stands only while both halves do. `waystone_surface`, `_underground`, `_hell`, `_sky`, `_volcano`, `_pyramid` |
 | `waystoneName` | null | the pattern a waystone's generated name follows, `{name}` (exactly once) standing for the random part (`BlockType.WaystoneName`, `WaystoneNames.Generate(Random, string?)`, cut to `MaxLength`); only with `waystone`. `waystone_pyramid` ("Tomb of {name}") |
 | `pane` | glass pane | only legal with `renderer: "pane"`: the post and arm dimensions in pixels, `{"post": p, "arm": a, "rails": [[bottom, top], ...]}` (`PaneProfile`): a full-height post `p` (1..16) wide, arms `a` (1..`p`, default `p`) wide filling each `rails` height band (ascending, apart, inside 0..16, default `[[0, 16]]`), `"plainRuns": true` for no post in a straight run (the walls). Omitted is the glass pane's 2 px post and arms over the full height, drawn byte-identically to before. Panes join only panes of the same dimensions (interned, so equal dimensions are one `PaneProfile`) and solid full cubes, so a fence never reaches into a glass pane. `oak_fence` is `{"post": 4, "arm": 2, "rails": [[6, 9], [12, 15]]}` |
@@ -839,7 +840,8 @@ shape the other way round: ripe in stage 0, picked into stage 1 (`cotton_plant_p
 **farmed cotton** (`cotton_crop`, art: `tools/generate-cotton-crop-art.py`), a block of its own beside the wild one as with the
 grains: stages 0 to 2 grow to ripe 3 on wet farmland, a pick leaves stage 4, and one more growth step takes that back to 3
 (`HarvestProfile.NextStage`). Seeds plant a crop in its `placedStage` (0), not its harvest's reset stage. Its spare seed is rarer than
-the grains' because it is ripe again so soon. Filmed by `visual-examples/cotton-farm.json`.
+the grains' because it is ripe again so soon. The `cotton` item is a picked boll with a sprite of its own, spun and woven
+on ("Spinning and weaving" in `recipes-and-metalworks.md`). Filmed by `visual-examples/cotton-farm.json`.
 The **papyrus plant** (oasis shallows, see "Oases" in `biomes.md`) works the same way: 1 to 3
 `papyrus` a cut, two of which craft a `papyrus_paper` (also in desert pyramid and desert outpost chests; an empty waystone
 scroll, see "Waystone scrolls" in `player-systems.md`). Tests: `FarmingTests`, `FarmlandTickTests`, the loopback `GameServerTests.ARemoteFarmer...` and
@@ -906,7 +908,7 @@ sand. A pebble builds up its `<stone>_pebble_pile` (`place_stack`, up
 to 3, dropping what it holds) and is thrown like flint. Piles also lie on the surface (the `pebbles` field above), commoner
 than flint. Art from `tools/generate-stone-pebble-art.py` (placeholder, USER_TODO.md).
 
-**Rope and timber supports.** `rope` (a cutout cross, `climbable`, `hangsFromItself`, two from two spider silk or three
+**Rope and timber supports.** `rope` (a cutout cross, `climbable`, `hangsFromItself`, two from two spider silk or yarn or three
 vines) hangs from a block's underside and is lengthened by holding a rope against it; cutting a cell drops the rest below
 (the vines' support chain). `oak_support_beam` (an 8 px beam, `block/support_beam`, placed like a hollow log: `axisFromFace`, so a floor or ceiling stands it upright as a post and a wall lays it along the wall; palettes write the upright one as facing `up`; `renderer: "beam"`, so beams that meet join in a T or a +, see the schema table; `visual-examples/beams.json`)
 is four from two oak logs
@@ -1138,19 +1140,21 @@ Minecraft Java block-model format, i.e. what BlockBench exports: `parent` (chain
 rejected), `textures` (`#var` refs, child entries overriding the parent's) and `elements[]` with
 `from`/`to` in 0..16, optional `rotation {origin, axis, angle, rescale}`, `shade`, and `faces`
 carrying `uv`, `texture`, `cullface` and `rotation`. A power block's model may name moving **parts**: a top-level
-`"parts": { "<name>": { "motion": "turn" | "slide" | "rock" | "squeeze", "axis": "x" | "y" | "z", "origin": [x, y, z],
-"ratio", "travel", "drive": "network" | "work", "curve": "crank" | "sine" | "hammer" | "stamp" | "puff" | "press",
+`"parts": { "<name>": { "motion": "turn" | "slide" | "rock" | "squeeze" | "grow", "axis": "x" | "y" | "z", "origin": [x, y, z],
+"ratio", "travel", "drive": "network" | "work" | "load" | "unit", "curve": "crank" | "sine" | "hammer" | "stamp" | "puff" | "press",
 "offset", "rest" } }` and `"part": "<name>"` on each element that belongs to one (`ModelPart`, `ModelPartParser`, which
 refuses an unknown part name, a slide, rock or squeeze without `travel` and a squeeze outside 0..1; `BakedQuad.Part`).
 The defaults are a turn about z through the cell center (origin `[8, 8, 8]`, in the model's 1/16 units) at ratio 1,
 driven by the network: `"parts": { "rotor": {} }` is a plain rotor. `travel` is 1/16 units for a slide, degrees for a
 rock and the share squeezed away (toward the origin, along the axis) for a squeeze; `ratio` multiplies the turn or the
 cycles (a saw blade's 3, a gearbox's fast end 2, a cam shaft's 0.5); `drive: "work"` follows the machine's work cycle
-instead of the network's angle; `offset` shifts the part along its curve (three stamps a third apart) and `rest` is the
+instead of the network's angle (one turn of a hand-turned station); a `grow` takes only `drive: "load"` or `"unit"`, how much
+material a spinning wheel or a loom holds and how far it is worked, and stands at that share of its length from its origin
+(not drawn at 0, and left out of the block's pop and pieces, `BakedModel.Emptied`); `offset` shifts the part along its curve (three stamps a third apart) and `rest` is the
 point of the cycle at which the part stands as the model draws it, so the authored pose is one frame of the motion.
 An element without a part is the block's still housing. A part's face must not lie in the same plane as a housing face
 looking the same way (the two are drawn by different passes and would z-fight): inset one of them. Parts have no
-effect on a block without a `power` object. `tintindex`, `display`, `ambientocclusion`
+effect on a block without a `power` or a `handStation` object. `tintindex`, `display`, `ambientocclusion`
 and `gui_light` are ignored. Texture refs are normalized by stripping `minecraft:` and any
 leading `block/` or `blocks/`, then looked up as an atlas tile.
 

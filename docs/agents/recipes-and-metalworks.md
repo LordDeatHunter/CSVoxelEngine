@@ -85,6 +85,21 @@ handsaw has 512 uses (one stacked in a save from before it wore loads as unworn 
 jaw never wears; a better saw needs a line in `tags/saw.json` and a durability. `WorkbenchUpgradeTests`, `SawingTests`, the upgrade case in `GameServerTests`,
 `visual-examples/workbench-upgrades.json`, `workbench-tools.json`.
 
+**Spinning and weaving.** Cotton becomes cloth on two one-block wooden stations, each made at a workbench from oak planks, a
+`wooden_gear` and a shaft or two: the `spinning_wheel` spins two cotton, cloud wool or spider silk into a `yarn` in two turns
+(`recipes/spin/<input>.json`), the `loom` weaves four yarn into a `fabric` in four (`recipes/weave/<input>.json`); both folders
+share the quern's schema with an `inputCount` and a required `turns`. They are the quern's own registry under another kind
+(`handStation` on the block, `BlockType.HandStation`, `HandStationKind`; `QuernManager`), so a right-click, a shaft's end, the
+pipes, the save, the wire (version 244: a quern's row carries its kind, how many of its input it holds and the turns done) and
+the draw (`PowerConfig.QuernDraw`) are one code path. What differs: a click puts in as many as the unit still needs, a turn
+counts only once all of them are in, and nothing is rolled: the last turn throws the product out. Broken, a station drops what it
+holds. The material and the progress show on the model through parts that grow ("Machine motion" in `animation.md`). Both are
+plain early stations, not steps of the machine ladder, and nothing on the way to them takes yarn or fabric
+(`ProgressionReachabilityTests`). Yarn stands in for spider silk through the `thread` tag (the bow, the fishing rod, rope, the
+grippy gloves); it binds the straw mat, and fabric goes into the low table, the sky quilt, the windmill's sails and
+`bandage_from_fabric` (five from one, against four by hand from the cotton in it and six from a cutter).
+`SpinningAndWeavingTests`; `visual-examples/cotton-yarn.json`.
+
 Campfire recipes in
 `recipes/cook/<name>.json` as `{ "input", "result", "count", "cookSeconds" }`
 (`CookRecipeDefinition.cs` -> `CookRecipe`, one recipe per input, enforced) and quern recipes in
@@ -248,7 +263,7 @@ the workbench and gives the bucket back (the craft remainder, see "Item schema" 
 only ever opens alternatives, never a requirement, so no step of the ladder waits on a desert pool
 (`ProgressionReachabilityTests`): `item_pipe_from_plastic` (a plastic bar for the glass, twelve pipes instead of
 eight), `lantern_from_plastic` (one bar for the four glass panes), `compass_from_plastic` (a bar for the glass pane)
-and `fishing_rod_from_plastic` (a bar for the spider silk line).
+and `fishing_rod_from_plastic` (a bar for the line).
 
 Two recipe kinds hang off that. `recipes/melt/<input>.json` is
 `{ "input", "fluid", "amountMl" }` — what a block or item melts into and how much, one recipe per
@@ -872,7 +887,7 @@ stands on it; machines come with P-21 (below). A **quern** with the end of a pow
 rotation ends, and stands still where it is when the block does. A turn by hand runs at speed 1, a shaft's own pace
 (`FullRotationSeconds`), to the end of the rotation. A top a shaft keeps turning sounds its grind again only once the last
 is over. The quern's own snapshot carries its turn by hand and its speed (version 221), and a client's driven top eases
-toward the server's angle (`QuernTests`, `StationNetCodecTests`). `PowerTests`, the crank, quern and clutch cases in `GameServerTests`;
+toward the server's angle (`QuernTests`, `StationNetCodecTests`). A spinning wheel and a loom are driven the same way (next section). `PowerTests`, the crank, quern and clutch cases in `GameServerTests`;
 `visual-examples/power.json` (`VOXEL_TIME=147`, with the gearbox, stall and clutch labels).
 
 **The water wheel** (`water_wheel`, `water_wheel_rim`) is a disc one cell thick and three across: a hub, the power block that
@@ -959,7 +974,8 @@ what it holds and how many after that item's icon (`LookLabelState.DetailIcon`; 
 stack and then what it still needs, or that no recipe takes them together) and a bar of the
 unit's progress captioned with its network's speed ("... into <result>" or "makes <result>" once a recipe is picked),
 a bellows its speed (`StationBars.Machine`/`MachineDetail`); a quern
-likewise names the crushable waiting on it after its icon (`StationBars.QuernDetail`). Every machine is made at the workbench
+likewise names the crushable waiting on it after its icon (`StationBars.QuernDetail`), a spinning wheel and a loom with how
+many of the unit's are in ("3/4 Yarn"). Every machine is made at the workbench
 with a shaft, at its tier on the metal ladder and at its price on "The machine ladder": the ore washer,
 trip hammer, spring coiler and cutter from `bronze_gear`s (bronze cast in the fired `mold_gear`, which melts back), like the
 windmill; the stamp mill from iron; the sawmill (with `steel_saw_blade`s forged from steel blooms), the mechanical bellows
@@ -997,7 +1013,7 @@ Items move at once, nothing travels inside a pipe. **Stations** are containers t
 **ports** by what its block is (`StationPortCatalog`, GL-free, `StationPort`; a multiblock part has its anchor's): a kiln
 (the mud brick kiln, the alloy furnace) its Fuel and Melt and, by its profile, Bake/Baked,
 Carburizer/Steel and Heat/Heated (cold metal in, hot metal out), a bloomery Ore, Fuel, Bloom and Heat/Heated, a coke oven Load, Fuel and
-Charred (no port takes a bucket of liquid, since nobody could take the empty one back), a campfire Food and Cooked, a quern Grind and Output, a tanning vat
+Charred (no port takes a bucket of liquid, since nobody could take the empty one back), a campfire Food and Cooked, a quern Grind and Output, a spinning wheel and a loom Fiber and Output, a tanning vat
 Hides, Tannin and Leather, a work station Stack and Output (and Extra, the second input beside the stack, when a recipe
 of its folder takes one; appended last, since ports save by index), a stump Output, a cast mold or basin Cast, an
 alembic Smelt, an orb table Orbs and Filled.
@@ -1007,7 +1023,7 @@ rules, after tracking a station nobody touched yet (`BlockInteractions.TrackStat
 the first in-port that takes it (so fuel finds a kiln's hearth and ore a bloomery's charge); a pulling end takes
 everything waiting at that out-port, or on auto at each out-port in turn, hands it on, and what no end takes falls out
 on top of the station, like a machine's output (an orb table's Filled orbs stay on it, `StationPorts.PutBack`). **Output** (`StationPort.Product`) is the port of the stations that
-throw their product out the moment it is made instead of holding it: a quern's crush (hand turned or shaft driven), a
+throw their product out the moment it is made instead of holding it: a quern's crush, a spinning wheel's yarn and a loom's fabric (hand turned or shaft driven), a
 work station's finished work (by hand, or a trip hammer's stroke through `BlockInteractions.WorkStationHit`; work whose
 recipe names a `collectWith` hand still waits on the station) and a stump's split. They all go through one helper,
 `Simulation/Logistics/StationOutput` (`World.StationOutput`, authoritative only): `PipeManager.DeliverFromStation` hands

@@ -76,7 +76,7 @@ public static class PartPose
     /// <summary>
     /// The matrix that moves <paramref name="part"/> from its authored pose, in the model's own space.
     /// <paramref name="turn"/> is how far the block's cell has turned, in radians, and <paramref name="work"/> how far
-    /// the machine is through its work cycle, 0..1. <paramref name="senses"/> is <see cref="Senses"/> of the block's
+    /// the machine is through its work cycle, 0..1 (for a part that grows, its share: <see cref="ModelPart.DriveAt"/>). <paramref name="senses"/> is <see cref="Senses"/> of the block's
     /// placement: a part the network turns goes round the same way in the world whichever way its block faces, so two
     /// blocks end to end never turn against each other, and a part that swings with the network follows the block's
     /// own shaft (its z axis).
@@ -89,6 +89,9 @@ public static class PartPose
             var angle = networked ? turn * SenseOf(senses, part.Axis) * part.Ratio : (work - part.Rest) * MathF.Tau * part.Ratio;
             return About(part.Origin, Rotation(part.Axis, angle));
         }
+
+        if (part.Motion == PartMotion.Grow)
+            return About(part.Origin, Matrix4x4.CreateScale(Vector3.One + AxisVector(part.Axis) * (work - 1f)));
 
         var moved = Displacement(part, networked ? turn * senses.Z / MathF.Tau : work);
         return part.Motion switch

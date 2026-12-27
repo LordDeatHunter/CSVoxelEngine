@@ -16,6 +16,10 @@ public enum PartMotion : byte
 
     /// <summary>Shrinks along its axis toward its origin and back, by <see cref="ModelPart.Travel"/> of its length.</summary>
     Squeeze,
+
+    /// <summary>Stands at the share of its length its drive says, from its origin along its axis: nothing at 0, as
+    /// authored at 1 (the cloth on a loom).</summary>
+    Grow,
 }
 
 /// <summary>What sets the pace of a moving part.</summary>
@@ -24,8 +28,15 @@ public enum PartDrive : byte
     /// <summary>The turn of the block's power network at its cell: it moves whenever the network turns.</summary>
     Network,
 
-    /// <summary>The machine's own work cycle (one stroke, one unit): it moves only while the machine works.</summary>
+    /// <summary>The machine's own work cycle (one stroke, one unit): it moves only while the machine works. A
+    /// station turned by a hand or a shaft (a loom) goes one cycle a turn.</summary>
     Work,
+
+    /// <summary>How much of a unit's material a spinning wheel or a loom holds, 0..1.</summary>
+    Load,
+
+    /// <summary>How far a spinning wheel or a loom has worked that unit, 0..1.</summary>
+    Unit,
 }
 
 /// <summary>The shape of one cycle of a part that goes out and comes back (<see cref="PartPose.Curve"/>).</summary>
@@ -69,6 +80,19 @@ public enum PartCurve : byte
 /// <param name="Offset">How far ahead of its drive the part runs on its curve, 0..1, so parts that share a curve at
 /// different offsets move in turn.</param>
 /// <param name="Rest">The point of the drive's cycle, 0..1, at which the part stands as authored: 0, the start of the
-/// cycle, unless the model is drawn mid-stroke (a trip hammer's raised helve). A part the network turns ignores it.</param>
+/// cycle, unless the model is drawn mid-stroke (a trip hammer's raised helve). A part the network turns ignores it, and a
+/// part that grows stands as authored at 1.</param>
 public sealed record ModelPart(string Name, PartMotion Motion, int Axis, Vector3 Origin, float Ratio, float Travel,
-    PartDrive Drive, PartCurve Curve, float Offset, float Rest);
+    PartDrive Drive, PartCurve Curve, float Offset, float Rest)
+{
+    /// <summary>Whether it shows what a station holds or has done, so an empty one is without it.</summary>
+    public bool ShowsLoad => Drive is PartDrive.Load or PartDrive.Unit;
+
+    /// <summary>The share its drive stands at, of the three a block's cell has.</summary>
+    public float DriveAt(float work, float load, float unit) => Drive switch
+    {
+        PartDrive.Load => load,
+        PartDrive.Unit => unit,
+        _ => work,
+    };
+}

@@ -4,6 +4,6 @@
   "count": 2,
   "ingredients": [
     { "item": "item/cloud_wool", "count": 2 },
-    { "item": "item/cotton", "count": 2 }
+    { "item": "item/fabric", "count": 1 }
   ]
 }

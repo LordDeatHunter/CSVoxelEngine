@@ -232,6 +232,9 @@ internal static class RecipeLoader
     /// <summary>The most hits one work recipe may take: a station's hit count rides the wire in a byte.</summary>
     internal const int MaxWorkHits = 64;
 
+    /// <summary>The most turns of a spinning wheel or a loom one unit may take: the count rides the wire in a byte.</summary>
+    internal const int MaxStationTurns = 64;
+
     /// <summary>
     /// Compiles one alloy recipe: a molten result and at least two parts, each a distinct molten
     /// material other than the result with 1..10000 ml. A metal may be a part of several alloys (the smeltery settles
@@ -408,8 +411,12 @@ internal static class RecipeLoader
                 throw new InvalidOperationException($"{kind} recipe '{path}' has byproduct count {count}; expected 1 or more.");
             byproducts.Add((byproductId, count));
         }
+        var turned = kind is "Spin" or "Weave";
+        if (turned ? definition.Turns is null or < 1 or > MaxStationTurns : definition.Turns != null)
+            throw new InvalidOperationException($"{kind} recipe '{path}' has turns {definition.Turns}; "
+                + $"a spin or a weave recipe takes 1..{MaxStationTurns} and no other has any.");
         return new CrushRecipe(name, inputId, resultId, resultCount, byproducts, ResolveSfx(definition.Sfx, path, kind),
-            ingredients, machineOnly);
+            ingredients, machineOnly, definition.Turns ?? 0);
     }
 
     // A crush recipe's ingredients: its one input once, or its mix (crush recipes only), each id once with a count
@@ -422,8 +429,8 @@ internal static class RecipeLoader
                 throw new InvalidOperationException(
                     $"{kind} recipe '{path}' names input '{definition.Input}', which is not a registered block or item.");
             var inputCount = definition.InputCount ?? 1;
-            if (definition.InputCount != null && kind is not ("Coil" or "Cutter"))
-                throw new InvalidOperationException($"{kind} recipe '{path}' has an inputCount; only a coil or a cutter recipe may.");
+            if (definition.InputCount != null && kind is not ("Coil" or "Cutter" or "Spin" or "Weave"))
+                throw new InvalidOperationException($"{kind} recipe '{path}' has an inputCount; only a coil, cutter, spin or weave recipe may.");
             if (inputCount <= 0 || inputCount > MachineConfig.InputCap)
                 throw new InvalidOperationException(
                     $"{kind} recipe '{path}' has inputCount {inputCount}; expected 1..{MachineConfig.InputCap}.");

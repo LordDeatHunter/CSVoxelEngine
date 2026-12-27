@@ -1,6 +1,6 @@
 {
   // The machine ladder (docs/agents/recipes-and-metalworks.md, "The machine ladder"): each step costs clearly more metal
-  // than the one before it.
+  // than the one before it. A fabric to each of its four sails.
   "result": "block/windmill",
   "station": "block/workbench",
   "count": 1,
@@ -8,6 +8,7 @@
     { "item": "item/bronze_gear", "count": 2 },
     { "item": "block/shaft", "count": 2 },
     { "item": "block/oak_planks", "count": 24 },
-    { "item": "item/bronze_plate", "count": 10 }
+    { "item": "item/bronze_plate", "count": 10 },
+    { "item": "item/fabric", "count": 4 }
   ]
 }

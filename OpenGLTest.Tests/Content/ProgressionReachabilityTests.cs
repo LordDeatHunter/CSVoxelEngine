@@ -199,7 +199,9 @@ public sealed class ProgressionReachabilityTests
         made.UnionWith(ContentRegistry.WorkRecipes.Where(r => r.ByproductId != 0).Select(r => r.ByproductId));
         made.UnionWith(ContentRegistry.QuenchRecipes.Select(r => r.ResultId));
         made.UnionWith(ContentRegistry.CrushRecipes.SelectMany(r => r.Outputs.Select(o => o.Id)));
-        made.UnionWith(ContentRegistry.CoilRecipes.Concat(ContentRegistry.CutterRecipes).Select(r => r.ResultId));
+        made.UnionWith(ContentRegistry.CoilRecipes.Concat(ContentRegistry.CutterRecipes)
+            .Concat(ContentRegistry.HandStationRecipes(HandStationKind.Spin))
+            .Concat(ContentRegistry.HandStationRecipes(HandStationKind.Weave)).Select(r => r.ResultId));
         made.UnionWith(ContentRegistry.BakeRecipes.Select(r => r.ResultId));
         made.UnionWith(ContentRegistry.DryBurnRecipes.Select(r => r.ResultId));
         made.UnionWith(ItemRegistry.All.Where(i => i.LiquidId != 0).Select(i => i.Id));
@@ -302,6 +304,12 @@ public sealed class ProgressionReachabilityTests
                 var machine = AnyOf(blocks.Where(t => t.Power?.Machine == kind).Select(t => t.Id));
                 foreach (var recipe in recipes)
                     grew |= Offer(recipe.ResultId, Max(machine, Z(recipe.InputId)));
+            }
+            foreach (var kind in new[] { HandStationKind.Spin, HandStationKind.Weave })
+            {
+                var station = AnyOf(blocks.Where(t => t.HandStation == kind).Select(t => t.Id));
+                foreach (var recipe in ContentRegistry.HandStationRecipes(kind))
+                    grew |= Offer(recipe.ResultId, Max(station, Z(recipe.InputId)));
             }
             foreach (var recipe in ContentRegistry.BakeRecipes)
                 grew |= Offer(recipe.ResultId, Max(baker, Z(recipe.InputId)));

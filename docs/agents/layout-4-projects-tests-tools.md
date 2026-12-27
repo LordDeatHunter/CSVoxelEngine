@@ -494,6 +494,8 @@ tools/                                # asset generators: models, animation clip
   scroll-sprite.py                    # utility: lays one sprite out as a scrolling animation sheet (frames wrapped toward a direction,
                                       #   N px/frame, vertical/horizontal/square), PNG in and out, stdlib only
   generate-cotton-crop-art.py         # placeholder farmed cotton: its three growing stages and the cotton seeds; USER_TODO.md
+  generate-cotton-yarn-art.py         # placeholder cotton boll, yarn and fabric sprites and the spinning wheel's and loom's
+                                      #   lint, warp and cloth tiles; USER_TODO.md
   generate-farming-textures.py        # deterministic placeholder farming art: farmland dry/wet, wheat and barley stages, wild
                                       #   wheat/barley, picked cotton, seeds, wheat and barley; USER_TODO.md
   generate-garden-reward-art.py       # placeholder art of the Lost Garden's four rewards: the antler bow, vine whip, leaf glider and

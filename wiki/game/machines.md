@@ -44,7 +44,7 @@ Every running machine draws from its network's capacity:
 
 | Machine | Draws |
 |---|---|
-| [Quern](/game/blocks/quern), [mechanical bellows](/game/blocks/mechanical_bellows) | 2 |
+| [Quern](/game/blocks/quern), [spinning wheel](/game/blocks/spinning_wheel), [loom](/game/blocks/loom), [mechanical bellows](/game/blocks/mechanical_bellows) | 2 |
 | [Ore washer](/game/blocks/ore_washer), [spring coiler](/game/blocks/spring_coiler), [track drive](/game/blocks/track_drive) | 4 |
 | [Trip hammer](/game/blocks/trip_hammer), [cutter](/game/blocks/cutter) | 6 |
 | [Sawmill](/game/blocks/sawmill), [stamp mill](/game/structures/stamp_mill), [assembler](/game/blocks/assembler) | 8 |
@@ -59,7 +59,7 @@ slow end. Gearboxes that bring a loop back round at a different speed **jam** th
 to engage. A [power hub](/game/blocks/power_hub) takes the turn on any side and gives it out of every other at the same
 speed, so it turns corners and splits a line.
 
-A [quern](/game/blocks/quern) with the end of a spinning block (a shaft, a wheel, a crank) against it, from above or any side, grinds on its own while the network turns, as fast as that block spins. Turning it by hand is as fast as a shaft at speed 1.
+A [quern](/game/blocks/quern) with the end of a spinning block (a shaft, a wheel, a crank) against it, from above or any side, grinds on its own while the network turns, as fast as that block spins. Turning it by hand is as fast as a shaft at speed 1. A [spinning wheel](/game/blocks/spinning_wheel) and a [loom](/game/blocks/loom) are driven the same way; see [cotton to cloth](/game/farming-and-fishing#cotton-to-cloth).
 
 <RecipeCard kind="craft" id="wooden_gear" />
 <RecipeCard kind="craft" id="hand_crank" />
@@ -146,7 +146,8 @@ cycles through them:
 | Coke oven | Load, Fuel, Charred |
 | Bloomery | Ore, Fuel, Bloom |
 | Campfire | Food, Cooked |
-| Quern | Grind |
+| Quern | Grind, Output |
+| Spinning wheel, loom | Fiber, Output |
 | Tanning vat | Hides, Tannin, Leather |
 | Anvil, fleshing beam, leather table | Stack |
 | Cast mold, casting basin | Cast |

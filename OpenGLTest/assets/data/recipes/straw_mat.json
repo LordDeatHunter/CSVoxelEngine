@@ -3,6 +3,6 @@
   "count": 2,
   "ingredients": [
     { "item": "item/wheat", "count": 3 },
-    { "item": "item/cotton", "count": 1 }
+    { "item": "item/yarn", "count": 1 }
   ]
 }

@@ -42,7 +42,8 @@ internal static class ModelPartParser
             "slide" => PartMotion.Slide,
             "rock" => PartMotion.Rock,
             "squeeze" => PartMotion.Squeeze,
-            _ => throw Bad(source, name, $"motion '{definition.Motion}'; expected turn, slide, rock or squeeze"),
+            "grow" => PartMotion.Grow,
+            _ => throw Bad(source, name, $"motion '{definition.Motion}'; expected turn, slide, rock, squeeze or grow"),
         };
         var axis = definition.Axis switch
         {
@@ -55,8 +56,12 @@ internal static class ModelPartParser
         {
             null or "network" => PartDrive.Network,
             "work" => PartDrive.Work,
-            _ => throw Bad(source, name, $"drive '{definition.Drive}'; expected network or work"),
+            "load" => PartDrive.Load,
+            "unit" => PartDrive.Unit,
+            _ => throw Bad(source, name, $"drive '{definition.Drive}'; expected network, work, load or unit"),
         };
+        if ((motion == PartMotion.Grow) != (drive is PartDrive.Load or PartDrive.Unit))
+            throw Bad(source, name, "a grow without the load or unit drive, or one of those without a grow");
         var curve = definition.Curve switch
         {
             null or "crank" => PartCurve.Crank,
@@ -74,12 +79,12 @@ internal static class ModelPartParser
         var travel = definition.Travel ?? 0f;
         var offset = definition.Offset ?? 0f;
         if (!float.IsFinite(ratio) || ratio == 0f) throw Bad(source, name, $"ratio {ratio}; expected a number other than 0");
-        if (motion != PartMotion.Turn && (!float.IsFinite(travel) || travel == 0f))
+        if (motion is not (PartMotion.Turn or PartMotion.Grow) && (!float.IsFinite(travel) || travel == 0f))
             throw Bad(source, name, "no travel; a slide, a rock or a squeeze needs one");
         if (motion == PartMotion.Squeeze && travel is <= 0f or >= 1f)
             throw Bad(source, name, $"a squeeze of {travel}; expected a share between 0 and 1");
         if (!float.IsFinite(offset)) throw Bad(source, name, $"offset {offset}");
-        var rest = definition.Rest ?? 0f;
+        var rest = definition.Rest ?? (motion == PartMotion.Grow ? 1f : 0f);
         if (!float.IsFinite(rest)) throw Bad(source, name, $"rest {rest}");
         return new ModelPart(name, motion, axis, origin, ratio, travel, drive, curve, offset, rest);
     }

@@ -1,0 +1,7 @@
+{
+  // Four yarn to a cloth in four turns
+  "input": "item/yarn",
+  "inputCount": 4,
+  "turns": 4,
+  "result": "item/fabric"
+}

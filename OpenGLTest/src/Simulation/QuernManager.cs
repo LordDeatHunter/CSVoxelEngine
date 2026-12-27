@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
@@ -15,7 +17,9 @@ using VoxelEngine.Simulation.Power;
 namespace VoxelEngine.Simulation;
 
 /// <summary>
-/// Block-entity registry for querns: one crushable unit per cell plus how fast its top turns.
+/// Block-entity registry for the one-block stations a hand or a shaft turns (<see cref="HandStationKind"/>): the querns,
+/// and the spinning wheels and looms that work by the same rules. It holds one unit of material per cell plus how fast it
+/// turns.
 /// Right-clicking a quern with a crushable in hand inserts one unit; right-clicking
 /// otherwise turns the plate and handle on to the end of their rotation at the pace of a shaft at speed 1
 /// (<see cref="FullRotationSeconds"/>), ignoring further clicks while it turns. A shaft's end against it turns it at
@@ -23,7 +27,9 @@ namespace VoxelEngine.Simulation;
 /// completed rotation rolls <see cref="SuccessChance"/>: on success the input is consumed
 /// and its crush recipe's result is thrown out (into the pipes against it first, <see cref="Output"/>, else as
 /// drops), on failure the input stays for
-/// the next rotation. Main thread only, like the other managers.
+/// the next rotation. A spinning wheel and a loom roll nothing: they take several of their material
+/// (<see cref="QuernState.Needed"/>) and give their product after a set count of whole turns with all of it in
+/// (<see cref="CrushRecipe.Turns"/>). Main thread only, like the other managers.
 /// </summary>
 public sealed class QuernManager
 {
@@ -44,11 +50,20 @@ public sealed class QuernManager
 
     private const float TwoPi = MathF.Tau;
 
-    /// <summary>Live state of one quern cell: its waiting input and where its top has turned.</summary>
+    /// <summary>Live state of one quern, spinning wheel or loom: its waiting input and where it has turned.</summary>
     public sealed class QuernState
     {
+        /// <summary>Which station it is.</summary>
+        public HandStationKind Kind;
+
         /// <summary>Waiting crushable id, or 0 when the quern is empty.</summary>
         public ushort InputId;
+
+        /// <summary>How many of <see cref="InputId"/> it holds: one in a quern, up to <see cref="Needed"/> in the others.</summary>
+        public byte Count;
+
+        /// <summary>Whole turns done on the unit it holds (a spinning wheel, a loom).</summary>
+        public byte Turns;
 
         /// <summary>Top angle in radians, 0..2pi: how far through its rotation it is. A top whose shaft stops stays
         /// where it is, and the next turn goes on from there.</summary>
@@ -68,6 +83,33 @@ public sealed class QuernManager
 
         /// <summary>Whether a crushable is waiting for the next rotation.</summary>
         public bool HasInput => InputId != 0;
+
+        /// <summary>What it makes of its input, or null.</summary>
+        public CrushRecipe? Recipe => HasInput ? ContentRegistry.HandStationRecipe(Kind, InputId) : null;
+
+        /// <summary>How many of its input one unit takes.</summary>
+        public int Needed => Recipe?.Ingredients[0].Count ?? 1;
+
+        /// <summary>How much of the unit's material is in, 0..1: the lint on the distaff, the warp on the loom.</summary>
+        public float Loaded01 => HasInput ? Math.Min(1f, Count / (float)Needed) : 0f;
+
+        /// <summary>How far the unit has been worked, 0..1: the yarn on the spindle, the cloth on the loom. 0 until all
+        /// of its material is in, and always for a quern.</summary>
+        public float Worked01 => Recipe is { Turns: > 0 } recipe && Loaded01 >= 1f
+            ? Math.Min(1f, (Turns + Angle / TwoPi) / recipe.Turns)
+            : 0f;
+
+        internal void Clear()
+        {
+            InputId = 0;
+            Count = 0;
+            Turns = 0;
+        }
+
+        internal void DropInput(DropManager drops, Vector3 at)
+        {
+            if (HasInput) drops.Spawn(InputId, at, Count);
+        }
     }
 
     /// <summary>Where the simulation plays a quern's sounds (a group at a position): the grind as a hand's turn
@@ -94,30 +136,30 @@ public sealed class QuernManager
         _querns.TryGetValue((x, y, z), out var state) && state.Spinning;
 
     /// <summary>
-    /// Registers a freshly placed quern so its top draws at rest before anything is
-    /// inserted or spun. The chunk only meshes the base (see <see cref="QuernRenderer"/>),
-    /// so without a state the placed quern would render incomplete.
+    /// Registers a freshly placed quern, spinning wheel or loom. The chunk only meshes a quern's base (see
+    /// <see cref="QuernRenderer"/>), so without a state the placed quern would render without its top; the others need
+    /// one to know their <paramref name="kind"/>.
     /// </summary>
-    public void Ensure(int x, int y, int z)
+    public QuernState Ensure(int x, int y, int z, HandStationKind kind = HandStationKind.Grind)
     {
-        _querns.TryAdd((x, y, z), new QuernState());
+        if (!_querns.TryGetValue((x, y, z), out var state))
+            _querns[(x, y, z)] = state = new QuernState { Kind = kind };
+        return state;
     }
 
     /// <summary>
-    /// Puts one crushable unit into an empty quern. Refuses anything with no crush recipe
-    /// and anything while the quern already holds a unit.
+    /// Puts one item into the station, a quern unless it was registered as another kind (<see cref="Ensure"/>). Refuses
+    /// anything the station has no recipe for, anything beside a different input, and anything past the one unit it
+    /// holds: a single crushable in a quern, the recipe's count in the others.
     /// </summary>
     public bool TryInsert(int x, int y, int z, ushort inputId)
     {
-        if (ContentRegistry.CrushRecipeForInput(inputId) == null) return false;
-        var key = (x, y, z);
-        if (!_querns.TryGetValue(key, out var state))
-        {
-            state = new QuernState();
-            _querns[key] = state;
-        }
-        if (state.HasInput) return false;
+        var kind = StateAt(x, y, z)?.Kind ?? HandStationKind.Grind;
+        if (ContentRegistry.HandStationRecipe(kind, inputId) == null) return false;
+        var state = Ensure(x, y, z);
+        if (state.HasInput && (state.InputId != inputId || state.Count >= state.Needed)) return false;
         state.InputId = inputId;
+        state.Count++;
         return true;
     }
 
@@ -127,22 +169,22 @@ public sealed class QuernManager
     /// </summary>
     public void StartSpin(int x, int y, int z)
     {
-        var key = (x, y, z);
-        if (!_querns.TryGetValue(key, out var state))
-        {
-            state = new QuernState();
-            _querns[key] = state;
-        }
+        var state = Ensure(x, y, z);
         if (state.Spinning) return;
         state.HandTurn = true;
         state.Speed = HandSpeed;
-        Grind(key, state);
+        Grind((x, y, z), state);
     }
 
     private void Grind((int X, int Y, int Z) key, QuernState state)
     {
         state.GrindLeft = GrindSeconds;
-        SoundAt(SfxLibrary.QuernGrindGroup, key);
+        SoundAt(state.Kind switch
+        {
+            HandStationKind.Spin => SfxLibrary.WheelTurnGroup,
+            HandStationKind.Weave => SfxLibrary.LoomTurnGroup,
+            _ => SfxLibrary.QuernGrindGroup,
+        }, key);
     }
 
     private void SoundAt(string group, (int X, int Y, int Z) key) =>
@@ -156,21 +198,22 @@ public sealed class QuernManager
         var key = (x, y, z);
         if (!_querns.TryGetValue(key, out var state)) return;
         _querns.Remove(key);
-        if (drops != null && state.HasInput)
-            drops.Spawn(state.InputId, new Vector3(x, y, z));
+        if (drops != null) state.DropInput(drops, new Vector3(x, y, z));
     }
 
-    /// <summary>Every quern cell with state, for the spinning-top render pass.</summary>
+    /// <summary>Every quern with state, for the spinning-top render pass (a spinning wheel and a loom are drawn as model
+    /// parts).</summary>
     public IEnumerable<(Vector3 Cell, float Angle, ushort InputId)> QuernView()
     {
         foreach (var (key, state) in _querns)
-            yield return (new Vector3(key.X, key.Y, key.Z), state.Angle, state.InputId);
+            if (state.Kind == HandStationKind.Grind)
+                yield return (new Vector3(key.X, key.Y, key.Z), state.Angle, state.InputId);
     }
 
     /// <summary>
     /// Turns spinning tops and resolves each completed rotation: a 0.6 roll that consumes
     /// the waiting input and throws out its crush result, or keeps the input for the next
-    /// rotation. A quern at the end of a power block that turns (<see cref="PowerManager.QuernSpeed"/>)
+    /// rotation; a spinning wheel or a loom counts the rotation toward its recipe's. A quern at the end of a power block that turns (<see cref="PowerManager.QuernSpeed"/>)
     /// turns on by itself at that block's speed, by the hand's roll a rotation, and stands still where it is when the
     /// block does. A quern keeps its state while its block stands — the top entity only draws
     /// for tracked cells, so dropping an idle one would blink it out of the world. Cells
@@ -185,7 +228,7 @@ public sealed class QuernManager
         {
             if (chunks.ChunkAt(key.X, key.Y, key.Z) == null) continue;
             if (!chunks.TryGetCell(key.X, key.Y, key.Z, out var id, out _)
-                || BlockType.ById[id]?.Renderer != BlockRenderer.Quern)
+                || BlockType.ById[id]?.HandStation != state.Kind)
             {
                 _stale.Add(key);
                 continue;
@@ -199,14 +242,13 @@ public sealed class QuernManager
             state.HandTurn = false;
             state.Speed = driven;
             if (state.HasInput)
-                TryCrush(key, state, drops);
+                Work(key, state, drops);
         }
         foreach (var key in _stale)
         {
             if (!_querns.TryGetValue(key, out var state)) continue;
             _querns.Remove(key);
-            if (state.HasInput)
-                drops.Spawn(state.InputId, new Vector3(key.X, key.Y, key.Z));
+            state.DropInput(drops, new Vector3(key.X, key.Y, key.Z));
         }
     }
 
@@ -229,7 +271,9 @@ public sealed class QuernManager
         if (deltaTime <= 0f || _querns.Count == 0) return;
         foreach (var state in _querns.Values)
         {
-            if (!state.Spinning || !Turn(state, deltaTime) || !state.HandTurn) continue;
+            if (!state.Spinning || !Turn(state, deltaTime)) continue;
+            if (state.Loaded01 >= 1f && state.Turns < byte.MaxValue) state.Turns++;
+            if (!state.HandTurn) continue;
             state.HandTurn = false;
             state.Speed = 0f;
         }
@@ -249,6 +293,9 @@ public sealed class QuernManager
                 Input = SaveNames.NameOf(state.InputId),
                 Angle = state.Angle,
                 Spinning = state.HandTurn,
+                Kind = state.Kind == HandStationKind.Grind ? null : state.Kind.ToString(),
+                Count = state.Count > 1 ? state.Count : null,
+                Turns = state.Turns > 0 ? state.Turns : null,
             });
         }
         return result;
@@ -268,8 +315,15 @@ public sealed class QuernManager
                 skipped++;
                 continue;
             }
+            var kind = HandStationKind.Grind;
+            if (data.Kind != null && (!Enum.TryParse(data.Kind, out kind) || !Enum.IsDefined(kind)))
+            {
+                skipped++;
+                continue;
+            }
             var state = new QuernState
             {
+                Kind = kind,
                 Angle = float.IsFinite(data.Angle) ? Math.Clamp(data.Angle, 0f, TwoPi) : 0f,
                 HandTurn = data.Spinning,
                 Speed = data.Spinning ? HandSpeed : 0f,
@@ -277,7 +331,11 @@ public sealed class QuernManager
             if (data.Input != null)
             {
                 if (SaveNames.TryResolve(data.Input, out var input))
+                {
                     state.InputId = input;
+                    state.Count = (byte)Math.Clamp(data.Count ?? 1, 1, state.Needed);
+                    state.Turns = (byte)Math.Clamp(data.Turns ?? 0, 0, state.Recipe?.Turns ?? 0);
+                }
                 else
                     skipped++;
             }
@@ -286,7 +344,7 @@ public sealed class QuernManager
         return skipped;
     }
 
-    /// <summary>Writes every tracked quern (its input, top angle, turn by hand and speed), for the station
+    /// <summary>Writes every tracked quern (its kind, input with its count and turns, angle, turn by hand and speed), for the station
     /// broadcast (<see cref="StationNetCodec"/>).</summary>
     internal void WriteNet(PacketWriter writer)
     {
@@ -297,7 +355,10 @@ public sealed class QuernManager
         {
             if (leftQuerns-- == 0) break;
             StationNetCodec.WriteCell(writer, x, y, z);
+            writer.Write((byte)state.Kind);
             writer.WriteId(state.InputId);
+            writer.Write(state.Count);
+            writer.Write(state.Turns);
             writer.Write(state.Angle);
             writer.Write(state.HandTurn);
             writer.Write(PowerManager.PackSpeed(state.Speed));
@@ -318,7 +379,11 @@ public sealed class QuernManager
         for (var i = 0; i < count; i++)
         {
             var key = StationNetCodec.ReadCell(reader);
+            var kind = (HandStationKind)reader.ReadByte();
+            if (!Enum.IsDefined(kind)) throw new InvalidDataException($"hand station of kind {kind}");
             var inputId = BlockTables.RequireAssigned(reader.ReadId());
+            var held = reader.ReadByte();
+            int turns = reader.ReadByte();
             var angle = StationNetCodec.ReadFinite(reader);
             var handTurn = reader.ReadBool();
             var speed = PowerManager.UnpackSpeed(reader.ReadByte());
@@ -330,12 +395,19 @@ public sealed class QuernManager
             }
             else if (state.Spinning && speed > 0f)
             {
+                var told = angle;
                 if (!handTurn)
                     angle = state.Angle + MathF.IEEERemainder(angle - state.Angle, TwoPi) * MirrorCatchUp;
                 else
                     angle = state.Angle;
+                // Kept angles may stand on the other side of a turn's end than the server's: count that turn with them
+                angle = (angle + TwoPi) % TwoPi;
+                if (inputId != 0) turns += (int)MathF.Round((told - angle) / TwoPi);
             }
+            state.Kind = kind;
             state.InputId = inputId;
+            state.Count = held;
+            state.Turns = (byte)Math.Clamp(turns, 0, byte.MaxValue);
             state.Angle = (angle + TwoPi) % TwoPi;
             state.HandTurn = handTurn;
             state.Speed = speed;
@@ -345,19 +417,26 @@ public sealed class QuernManager
         _stale.Clear();
     }
 
-    private void TryCrush((int X, int Y, int Z) key, QuernState state, DropManager drops)
+    // A whole turn on what the station holds: a quern's rolls, a spinning wheel's or a loom's counts once all of its
+    // material is in
+    private void Work((int X, int Y, int Z) key, QuernState state, DropManager drops)
     {
-        var recipe = ContentRegistry.CrushRecipeForInput(state.InputId);
-        if (recipe == null)
+        if (state.Recipe is not { } recipe)
         {
-            state.InputId = 0;
+            state.Clear();
             return;
         }
-        if (Random.Shared.NextSingle() >= SuccessChance) return;
+        if (state.Count < state.Needed) return;
+        if (recipe.Turns > 0 ? ++state.Turns < recipe.Turns : Random.Shared.NextSingle() >= SuccessChance) return;
         var at = new Vector3(key.X, key.Y, key.Z);
         if (Output != null) Output.ThrowOut(key, recipe.Outputs, (id, n) => drops.Spawn(id, at, n));
         else drops.SpawnCrushed(recipe, at);
-        state.InputId = 0;
-        SoundAt(SfxLibrary.QuernDoneGroup, key);
+        state.Clear();
+        SoundAt(state.Kind switch
+        {
+            HandStationKind.Spin => SfxLibrary.WheelDoneGroup,
+            HandStationKind.Weave => SfxLibrary.LoomDoneGroup,
+            _ => SfxLibrary.QuernDoneGroup,
+        }, key);
     }
 }

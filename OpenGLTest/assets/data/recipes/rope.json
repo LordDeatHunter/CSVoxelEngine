@@ -2,6 +2,6 @@
   "result": "block/rope",
   "count": 2,
   "ingredients": [
-    { "item": "item/spider_silk", "count": 2 }
+    { "tag": "thread", "count": 2 }
   ]
 }
