@@ -1,10 +1,10 @@
 {
-  // A plate snipped into wire by hand: the wirecutter stays and wears one use (an assembler wears the one in its chest)
+  // A plate snipped into wire at a bench with a wirecutter on it, which wears one use (an assembler wears the one in its chest)
   "result": "item/magmasteel_wire",
   "count": 2,
   "station": "block/workbench",
+  "upgrade": "wirecutter",
   "ingredients": [
-    { "item": "item/magmasteel_plate", "count": 1 },
-    { "item": "item/wirecutter", "wear": 1 }
+    { "item": "item/magmasteel_plate", "count": 1 }
   ]
 }

@@ -5,14 +5,18 @@
     textures/blocks/workbench_saw_grip.png      its wooden grip
     textures/blocks/workbench_jaw_bone.png      the mounted jaw's old bone
     textures/blocks/workbench_jaw_fittings.png  tarnished gold (upper half) and dark iron (lower half)
+    textures/blocks/workbench_cutter_grip.png   the wirecutter's red-brown grips (its icon's colors)
     models/block/workbench_saw.json             workbench.json plus the handsaw hung from a peg on its front
     models/block/workbench_side_jaw.json        workbench_side.json plus the jaw clamped to its front edge
+    models/block/workbench_wirecutter.json      workbench.json plus the wirecutter lying on its top
 
-The two models are the current bench files with elements appended, so re-running after an edit of the plain bench
-carries the edit over. No randomness, no blending: every texel is a swatch of a fixed ramp.
-Run from the repo root: python -I tools/generate-workbench-upgrade-art.py
+The three models are the current bench files with elements appended, so re-running after an edit of the plain bench
+carries the edit over (the game draws what each adds, so any set of upgrades shows together). No randomness, no blending: every texel is a swatch of a fixed ramp.
+Run from the repo root: python -I tools/generate-workbench-upgrade-art.py [wirecutter]
+("wirecutter" writes only the wirecutter's tile and model and leaves the older art alone.)
 """
 import json
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -34,6 +38,7 @@ GOLD = ramp("3d2c1c 6b4c20 a17427 d3a136 f4d468")
 BRONZE = ramp("5f3c15 7f541e b37b2f cf9c49 f0c468")
 WOOD = ramp("211919 3a2a22 523a2a 6f5134")
 IRON = ramp("20222e 363b4a 535c6b 7d8896")
+GRIP = ramp("45240e 6b3d20 87522b a5693a bf8650")
 
 # ---- the icon -------------------------------------------------------------------------------------
 # The jaw in three-quarter view, chin to the lower left: the near half runs right and rises into its hinge, the far
@@ -151,6 +156,18 @@ def fittings_texel(x, y):
     return IRON[tone - 1 if hash2(x // 2, y, 6) % 7 == 0 else tone]
 
 
+def cutter_grip_texel(x, y):
+    """A rounded grip every eight columns: lit along its middle, dark at its edges, with a worn fleck here and there."""
+    column = x % 8
+    tone = (1, 2, 3, 3, 2, 2, 1, 0)[column]
+    fleck = hash2(column, y // 3, 8) % 9
+    if fleck == 0 and 1 < column < 5:
+        tone += 1
+    elif fleck == 1 and 0 < column < 6:
+        tone -= 1
+    return GRIP[tone]
+
+
 # ---- the models -----------------------------------------------------------------------------------
 
 SIDES = ("north", "south", "west", "east", "up", "down")
@@ -242,6 +259,30 @@ def jaw():
     return parts
 
 
+def wirecutter():
+    """The wirecutter lying open on the table top behind the vise: jaws toward the wall, grips toward the worker."""
+    blade, grip = "#cutter_blade", "#cutter_grip"
+    parts = [
+        # The joint, and the rivet standing out of it
+        box((5.9, 16.0, 6.9), (8.1, 17.0, 9.1), blade, (0, 0), skip=("down",)),
+        box((6.6, 17.0, 7.6), (7.4, 17.3, 8.4), blade, (0, 2), skip=("down",)),
+    ]
+    for side in (-1, 1):
+        def piece(xs, zs, height, texture, uv, turn):
+            """A mirrored piece: xs run outward from the joint, and turn swings its far end outward."""
+            x0, x1 = (7 + xs[0], 7 + xs[1]) if side > 0 else (7 - xs[1], 7 - xs[0])
+            origin = ((x0 + x1) / 2, 16.0, (zs[0] + zs[1]) / 2)
+            parts.append(box((x0, 16.0, zs[0]), (x1, 16.0 + height, zs[1]), texture, uv,
+                             ("y", turn * side, origin), skip=("down",)))
+
+        # A jaw, narrowing to its tip, then the arm behind the joint and its grip
+        piece((0.35, 1.95), (8.6, 11.3), 0.85, blade, (0, 4), 22.5)
+        piece((0.75, 1.75), (11.0, 13.0), 0.75, blade, (0, 7), 0)
+        piece((0.7, 1.6), (5.3, 7.3), 0.7, blade, (0, 10), -45)
+        piece((1.5, 2.9), (2.4, 6.0), 1.0, grip, (0, 0), 0)
+    return parts
+
+
 def upgraded(source, target, note, textures, elements):
     text = (MODELS / source).read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
     comment = "  // North-facing joiner bench. The vise half meets the drawer half along its west edge.\n"
@@ -266,7 +307,17 @@ def upgraded(source, target, note, textures, elements):
     (MODELS / target).write_bytes(out.replace("\n", "\r\n").encode("utf-8"))
 
 
+def write_wirecutter():
+    tile(cutter_grip_texel).save(BLOCKS / "workbench_cutter_grip.png")
+    upgraded("workbench.json", "workbench_wirecutter.json",
+             "  // The bench as it is, plus the wirecutter upgrade (tools/generate-workbench-upgrade-art.py).\n",
+             [("cutter_blade", "workbench_saw_blade"), ("cutter_grip", "workbench_cutter_grip")], wirecutter())
+
+
 def main():
+    write_wirecutter()
+    if "wirecutter" in sys.argv[1:]:
+        return
     icon().save(ITEMS / "kings_jaw.png")
     for name, texel in (("saw_blade", blade_texel), ("saw_grip", grip_texel), ("jaw_bone", bone_texel),
                         ("jaw_fittings", fittings_texel)):
