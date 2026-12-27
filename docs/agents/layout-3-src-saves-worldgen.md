@@ -96,6 +96,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       ShadowQualities.cs       # the Shadow Quality levels (Low: near cascade only; Medium: the far map reused longer; High);
                                #   AnisotropicCasters (below Ultra the leaf alpha test skips the anisotropy)
       FloraPushLevels.cs       # the Plants Move Away levels: Disabled, Player Only, All Players, All Mobs
+      FarDistances.cs          # the Far Distance levels in blocks: the outermost LOD ring's radius and the fog's scale
       GraphicsPresets.cs       # the preset table as data; Shown (the selector's preset or Custom), Matching
       HardwareInfo.cs          # the detected machine: GL renderer and vendor, VRAM, cores, RAM (Unknown; ToString logs it)
       GpuKind.cs               # software, integrated, dedicated or unknown GPU
@@ -172,6 +173,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         DungeonSleepers.cs     # lays sleepers dormant on occupied beds near players, wakes them (near, struck, alarms,
                                #   a chest opened), vacates their beds through the edit path
         SleeperBed.cs          # a sleeper bed's state: VacatedBit, IsOccupied
+        SiteWarmup.cs          # asks for the sites near a player in the background, before the scans on them may run
         DungeonDiscovery.cs    # marks the mapped dungeons a player comes near, at their way in
         DungeonMarks.cs        # one player's discovered dungeons (DungeonMark: kind, column), saved and synced
         Readouts/              # what the dungeon strip tells a player, namespace VoxelEngine.Simulation.Dungeons.Readouts
@@ -841,6 +843,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       CaveNode.cs, Worm.cs     # one tunnel sphere (center + radius); a worm's node array plus its AABB
       ChunkTerrainFill.cs      # the worldgen fill of a fresh chunk (column fill, carvers, water, mud, lava, every feature
                                #   stamp, each gated by its StampBand, the fluid frontier scan; behind Chunk.GenerateBlockData)
+      DistantTerrainFill.cs    # the cheap fill the outermost LOD ring reads: land, water, canopies, towers and
+                               #   islands, nothing small
       CloudField.cs            # the cloud layer as a 2D grid of cells, each holding 0..CloudMaxLevels stacked slabs;
                                #   BuildMesh also returns each cell's index-run start (cells are emitted x-major);
                                #   LevelY, the padded layer heights the mesh and the in-cloud test share
@@ -1605,6 +1609,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   OreHostScan, output equal to each deposit's own Stamp in order
           UndergroundPoolGenerator.cs # still cave pools on carved floors
       Trees/                   # the tree growth engine (see "Trees")
+        DistantTrees.cs        # worldgen's tree canopies for that fill, stamped without growing a tree
         GrowthSignal.cs, TreeDirections.cs  # a pulse step, the six face dirs
         ITreeSpace.cs, VirtualTreeSpace.cs,
           WorldTreeSpace.cs, TreeCellReader.cs  # what a tree may grow

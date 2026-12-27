@@ -196,7 +196,7 @@ public sealed class GardenManager
 
     /// <summary>Tracks the gardens players came near and runs their rooms, fights, scenes and gates (authoritative side
     /// only).</summary>
-    public void Update(float deltaTime, IReadOnlyList<IMobTarget> targets)
+    public void Update(float deltaTime, IReadOnlyList<IMobTarget> targets, IReadOnlyList<IMobTarget>? scanned = null)
     {
         if (_writer == null) return;
         _writer.BeginFrame();
@@ -205,7 +205,8 @@ public sealed class GardenManager
         if (isScan)
         {
             _scanTimer = GardenConfig.ScanSeconds;
-            foreach (var target in targets)
+            // Only around players whose sites are known already (Dungeons.SiteWarmup), when the caller tells them apart
+            foreach (var target in scanned ?? targets)
             {
                 var (x, _, z) = target.Eye.BlockCell();
                 foreach (var site in GardenPlacement.SitesNear(x, z, GardenConfig.TrackRadiusBlocks)) Track(site);

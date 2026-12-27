@@ -38,14 +38,16 @@ internal sealed class DungeonSleepers(Func<string, Vector3, Mob?> spawn, Action<
     /// <summary>How many sleepers lie dormant on their beds now.</summary>
     internal int DormantCount => _sleepers.Count;
 
-    /// <summary>One frame: lays sleepers down near the players on the scan's beat, then wakes and forgets them.</summary>
-    internal void Update(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets)
+    /// <summary>One frame: lays sleepers down near <paramref name="scanned"/> (the players whose sites are known, see
+    /// <see cref="SiteWarmup"/>) on the scan's beat, then wakes them to <paramref name="targets"/>, every player, and forgets
+    /// them.</summary>
+    internal void Update(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> scanned, IReadOnlyList<IMobTarget> targets)
     {
         _scan -= deltaTime;
         if (_scan <= 0f)
         {
             _scan = MobConfig.SleeperScanSeconds;
-            foreach (var target in targets) LayDownNear(chunks, target.Eye);
+            foreach (var target in scanned) LayDownNear(chunks, target.Eye);
         }
 
         _gone.Clear();

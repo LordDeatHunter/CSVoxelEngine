@@ -83,7 +83,7 @@ public sealed class DungeonSleepersTests
             new Vector2(g.Position.X - BedFeet(i).X, g.Position.Z - BedFeet(i).Z).Length() < 0.01f;
 
         // A tick long enough to run the bed scan
-        public void Tick(params IMobTarget[] targets) => Sleepers.Update(MobConfig.SleeperScanSeconds, Chunks, targets);
+        public void Tick(params IMobTarget[] targets) => Sleepers.Update(MobConfig.SleeperScanSeconds, Chunks, targets, targets);
     }
 
     // A spot far enough from every bed not to wake one, but close enough to lay them all down

@@ -76,6 +76,9 @@ internal sealed class MobDirector
     // The night's goblin camp; null without goblins and on a client, which never pitches one
     private readonly GoblinCamps? _camps;
     private readonly DungeonSleepers? _sleepers;
+    private readonly SiteWarmup _sites;
+    // The players of _mobTargets whose surroundings' sites are known (SiteWarmup), the ones the site scans look around
+    private readonly List<IMobTarget> _siteTargets = [];
     private float _discover;
     private readonly CampfireManager _campfires;
     private readonly MobCaps _caps;
@@ -94,6 +97,7 @@ internal sealed class MobDirector
         StatusEffectBlockWriter? statusBlocks, CampfireManager campfires, MobCaps caps, WildlifeManager? wildlife)
     {
         _wildlife = wildlife;
+        _sites = new SiteWarmup(world.Searches);
         _campfires = campfires;
         _caps = caps;
         if (goblins != null && !clientMode) _camps = new GoblinCamps(goblins, PitchCampfire);
@@ -233,7 +237,11 @@ internal sealed class MobDirector
         }
 
         // The dungeons' sleepers lie down near the players and wake to them, after the mobs that may have struck them
-        _sleepers?.Update((float)deltaTime, _chunkManager, _mobTargets);
+        _siteTargets.Clear();
+        if (!_clientMode)
+            foreach (var target in _mobTargets)
+                if (_sites.Ready(target.Eye)) _siteTargets.Add(target);
+        _sleepers?.Update((float)deltaTime, _chunkManager, _siteTargets, _mobTargets);
         DiscoverDungeons((float)deltaTime);
 
         // Hell's brutes slam and its casters throw fire bolts (which also set the target burning)
@@ -279,7 +287,7 @@ internal sealed class MobDirector
             }
             if (!_clientMode)
             {
-                _world.Gardens.Update((float)deltaTime, _mobTargets);
+                _world.Gardens.Update((float)deltaTime, _mobTargets, _siteTargets);
                 _world.Statues.Update((float)deltaTime, _mobTargets, _world.DropSpawner, _world.Sounds);
                 _world.Puzzles.Update((float)deltaTime, _mobTargets);
             }
@@ -341,7 +349,7 @@ internal sealed class MobDirector
         // The forest ents stand asleep as trees near the players, and fight whoever struck one
         if (_world.ForestEntManager is { } ents && !_clientMode)
         {
-            _world.EntGrove?.Update((float)deltaTime, _chunkManager, _mobTargets);
+            _world.EntGrove?.Update((float)deltaTime, _chunkManager, _siteTargets);
             ents.Update((float)deltaTime, _chunkManager, _dropManager, _mobTargets, _serverMode ? null : _debris);
             BillLocalPlayer(ents.DamageDealtThisFrame);
         }
@@ -678,11 +686,11 @@ internal sealed class MobDirector
         _discover = WorldFeatureConfig.DungeonDiscoverSeconds;
         if (!_serverMode)
         {
-            DungeonDiscovery.Discover(_world.Inventory.DungeonMarks, Camera.Position);
+            if (_sites.Ready(Camera.Position)) DungeonDiscovery.Discover(_world.Inventory.DungeonMarks, Camera.Position);
             return;
         }
         foreach (var player in ServerPlayers)
-            if (DungeonDiscovery.Discover(player.Inventory.DungeonMarks, player.Position))
+            if (_sites.Ready(player.Position) && DungeonDiscovery.Discover(player.Inventory.DungeonMarks, player.Position))
                 player.InventoryChanged = true;
     }
 
