@@ -64,6 +64,9 @@ internal sealed class StationPasses : IDisposable
     /// <summary>The logs standing on tree stumps, whole or split in two halves.</summary>
     internal StumpLogPass StumpLogs { get; }
 
+    /// <summary>The milk running from the animals being milked.</summary>
+    internal MilkJetPass MilkJets { get; }
+
     /// <summary>The moving parts of the power blocks and machines.</summary>
     internal PowerPartPasses PowerParts { get; }
 
@@ -112,6 +115,7 @@ internal sealed class StationPasses : IDisposable
         _quernTop = BuildQuernTopMesh();
         _crucibleMesh = BuildCrucibleMesh();
         StumpLogs = new StumpLogPass(gl, owner, this);
+        MilkJets = new MilkJetPass(owner, this);
         PowerParts = new PowerPartPasses(gl, owner);
         ArcanaWorks = new ArcanaWorksPass(gl, owner);
         GardenPanels = new GardenPanelPass(gl, owner);
@@ -520,10 +524,10 @@ internal sealed class StationPasses : IDisposable
     /// <see cref="PourPose.StreamPoint"/>'s arc, in <paramref name="material"/>'s molten color, self-lit when hot. While the pour
     /// runs (<paramref name="flowing"/>) the stream reaches <paramref name="share"/> of the way down from the lip; once it
     /// stops it is cut off at the lip and only the last <paramref name="share"/> is still falling into the mold. It sways
-    /// a little with <paramref name="time"/>. The world atlas must be bound.
+    /// a little with <paramref name="time"/> and is <paramref name="width"/> blocks thick. The world atlas must be bound.
     /// </summary>
     internal void DrawPourStream(Vector3 lip, Vector3 end, float share, bool flowing, byte material, float time,
-        Matrix4x4 viewProj)
+        Matrix4x4 viewProj, float width = PourConfig.StreamWidth)
     {
         if (share <= 0f || ContentRegistry.MoltenMaterialById(material) is not { } molten) return;
         var quad = MoltenQuad(molten);
@@ -535,7 +539,7 @@ internal sealed class StationPasses : IDisposable
         for (var i = 1; i <= PourConfig.StreamSegments; i++)
         {
             var next = PourPose.StreamPoint(lip, end, MathUtils.Lerp(from, to, i / (float)PourConfig.StreamSegments), sway);
-            DrawMoltenColumn(quad, previous, next, PourConfig.StreamWidth, light, viewProj);
+            DrawMoltenColumn(quad, previous, next, width, light, viewProj);
             previous = next;
         }
     }

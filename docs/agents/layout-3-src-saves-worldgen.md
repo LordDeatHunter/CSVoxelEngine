@@ -116,7 +116,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         MilkingManager.cs      # the running milkings: a held bucket fills from the animal while the aim stays on it
         MilkInteraction.cs     # the bucket's right-click: starts one, wrongs a wild animal or shows one warning
         MilkingRules.cs        # the animal under a player's crosshair, asked alike by the click, the milking and the stream
-        MilkStream.cs          # what everybody sees and hears of it: the spurts of milk and their sound
+        MilkJet.cs             # one pull's jet: how far down it has fallen, or its tail once it is cut off
+        MilkStream.cs          # what everybody sees and hears of it: the jet of milk at each pull and its sound
         MilkClick.cs, MilkText.cs # what that click did; its warnings
       Tapping/                 # rubber tapping, namespace VoxelEngine.Simulation.Tapping (see "Rubber trees and tapping" in trees.md)
         TapManager.cs          # the drained holes (latex left per cell, refilled each frame, saved and on the wire) and the running

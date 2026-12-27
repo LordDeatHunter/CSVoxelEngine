@@ -132,8 +132,10 @@ public class World
     private readonly LeafParticleSystem _leaves = new();
     private readonly BlockDebrisSystem _debris = new();
     private readonly Simulation.Tapping.TapDrips _tapDrips = new();
-    private readonly Simulation.Milking.MilkStream _milkStream = new();
     private readonly GroundDust _dust = new();
+
+    /// <summary>The milk running on this screen.</summary>
+    internal Simulation.Milking.MilkStream MilkStream { get; } = new();
 
     /// <summary>The subtle footsteps of the player and the walking mobs.</summary>
     internal Footsteps Footsteps { get; } = new();
@@ -1670,7 +1672,7 @@ public class World
         Statues.Animate((float)deltaTime);
         Taps.Animate((float)deltaTime, _chunkManager);
         _tapDrips.Update((float)deltaTime, this);
-        _milkStream.Update((float)deltaTime, this);
+        MilkStream.Update((float)deltaTime, this);
         ChestLids.Update((float)deltaTime, ChestPanel.OpenCell);
         // A client holds no chest contents: its server sends the matches
         ChestFilter.Update((float)deltaTime, Inventory, chests: null, _chunkManager, Camera.Position);
@@ -1909,7 +1911,7 @@ public class World
         Taps.Update((float)deltaTime, _chunkManager, LocalPlayer.LocalContext(), InteractionReach);
         Milkings.Update((float)deltaTime, _mobs, _chunkManager, LocalPlayer.LocalContext());
         if (!_serverMode) _tapDrips.Update((float)deltaTime, this);
-        if (!_serverMode) _milkStream.Update((float)deltaTime, this);
+        if (!_serverMode) MilkStream.Update((float)deltaTime, this);
         Ambient.GatherStationFires((float)deltaTime);
         Ambient.AddGoblinTorches();
         // The lighting clock (window time plus VOXEL_TIME), so the smoke blows the way the leaves lean

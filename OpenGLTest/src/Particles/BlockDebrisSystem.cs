@@ -153,24 +153,6 @@ public class BlockDebrisSystem
         }
     }
 
-    /// <summary>
-    /// Lets a thin jet of one flat sRGB <paramref name="colorSrgb"/> (milk, <see cref="DebrisLook.Color"/>) fall from
-    /// <paramref name="origin"/>: <paramref name="count"/> beads strung one under the other that all start straight down at
-    /// <paramref name="speed"/> blocks per second, so they stay a line until they land.
-    /// </summary>
-    public void Jet(Vector3 origin, Vector3 colorSrgb, int count, float speed, float size, Random? random = null)
-    {
-        var rng = random ?? Random.Shared;
-        var tint = BiomeTint.VertexTint(colorSrgb);
-        for (var i = 0; i < count; i++)
-        {
-            if (_debris.Count >= ParticleConfig.BlockDebrisMax)
-                _debris.RemoveAt(0);
-            _debris.Add(new BlockDebris(BlockType.Air, origin - Vector3.UnitY * (i * size), -Vector3.UnitY * speed, size, rng,
-                tint, pop: false, look: DebrisLook.Color));
-        }
-    }
-
     // The ring launch Puff, Skirt and Splat share: headings spread round the ring with a jitter (so
     // even a three-chip puff fans out), each starting innerRadius plus up to radius out along its
     // heading, flying at 60-100 % of speed sideways and lift..2 lift of it upward, plus a shared

@@ -1,16 +1,15 @@
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Audio;
-using VoxelEngine.Content;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Items;
-using VoxelEngine.Particles;
 
 namespace VoxelEngine.Simulation.Milking;
 
 /// <summary>
-/// The milk running from an animal, as every screen shows it: a thin jet from one side of the udder and then the other
-/// every <see cref="MilkingConfig.SquirtSeconds"/>, each with its hiss into the pail, for the local player's milking and
+/// The milk running from an animal, as every screen shows it: a thin jet (<see cref="Jets"/>, drawn by
+/// <c>MilkJetPass</c>) from one side of the udder and then the other every <see cref="MilkingConfig.SquirtSeconds"/>, each
+/// with its hiss into the pail, for the local player's milking and
 /// every other player's the server lists. Cosmetic only, so a client makes its own from what it mirrors and a server makes
 /// none. Main thread only.
 /// </summary>
@@ -19,6 +18,10 @@ internal sealed class MilkStream
     private readonly Dictionary<Animal, (float Left, int Side)> _clocks = new();
     private readonly List<Animal> _running = [];
     private readonly List<Animal> _ended = [];
+    private readonly List<MilkJet> _jets = [];
+
+    /// <summary>The jets in the air this frame.</summary>
+    internal IReadOnlyList<MilkJet> Jets => _jets;
 
     /// <summary>
     /// The animal whose milk runs for the local player right now: in singleplayer the one the world runs, on a connected
@@ -53,24 +56,26 @@ internal sealed class MilkStream
                 _ended.Add(animal);
         foreach (var animal in _ended)
             _clocks.Remove(animal);
+        _jets.Clear();
         foreach (var animal in _running)
-            Squirt(animal, deltaTime, world.GetDebrisSystem(), world.Sounds);
+            Squirt(animal, deltaTime, world.Sounds);
     }
 
-    private void Squirt(Animal animal, float deltaTime, BlockDebrisSystem debris, WorldSounds sounds)
+    private void Squirt(Animal animal, float deltaTime, WorldSounds sounds)
     {
-        if (animal.Milk is not { } milk || ContentRegistry.MoltenMaterialById(milk.Spec.MaterialId) is not { } liquid) return;
+        if (animal.Milk is not { } milk) return;
         var (left, side) = _clocks.GetValueOrDefault(animal, (0f, 1));
         left -= deltaTime;
         if (left <= 0f)
         {
-            var color = new Vector3(liquid.Color.R, liquid.Color.G, liquid.Color.B) / 255f;
-            debris.Jet(animal.UdderPoint(side * MilkingConfig.SquirtSpread), color, MilkingConfig.SquirtDrops, MilkingConfig.SquirtSpeed,
-                MilkingConfig.SquirtDropSize);
             sounds.PlayAt(SfxLibrary.MilkSquirtGroup, animal.UdderPoint());
             left += MilkingConfig.SquirtSeconds;
             side = -side;
         }
         _clocks[animal] = (left, side);
+
+        var from = animal.UdderPoint(side * MilkingConfig.SquirtSpread);
+        _jets.Add(MilkJet.At(1f - left / MilkingConfig.SquirtSeconds, from,
+            from with { Y = animal.Position.Y - animal.BodyHalfHeight }, milk.Spec.MaterialId));
     }
 }

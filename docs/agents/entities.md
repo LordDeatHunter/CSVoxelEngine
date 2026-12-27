@@ -1119,7 +1119,7 @@ and wrongs a wild one, which gives nothing; a dry animal, a full vessel and some
 held like a tap: `MilkingManager` runs milk into the vessel at the kind's rate while the button is down, the same vessel in the
 same hand and the aim on the animal, holds while the aim is off it, and ends with the button, a full vessel or an empty
 animal, which stands still meanwhile (`Animal.IsBeingMilked`). A crouched click never milks (it sets the bucket down). The arm
-reaches for the udder like a tapper's, `MilkStream` spurts drops and plays `milk_squirt`, and the look label of a tamed
+reaches for the udder like a tapper's, `MilkStream` runs a thin jet at each pull (`MilkJet`, drawn by `MilkJetPass`) and plays `milk_squirt`, and the look label of a tamed
 animal shows its milk as a bar. The milk left is saved (`MobData.Milk`) and rides the bond to every client; no code names a
 species. `MilkingManagerTests`, `LivestockServerTests`; `visual-examples/milking.json`.
 
