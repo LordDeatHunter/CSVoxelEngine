@@ -9,7 +9,8 @@ Several pieces of logic exist in more than one place on purpose. Change one and 
 
 | Group | Locations | Guard |
 |---|---|---|
-| **SkySample** (sky color at a view direction; fog target) | `assets/shaders/sky-fragment.glsl`, `test-fragment.glsl`, `cloud-fragment.glsl` (verbatim duplicates) + C# reference `SkyPalette.Sample` | `SkyPaletteTests` |
+| **SkySample** (sky color at a view direction; fog target) | `assets/shaders/sky-fragment.glsl`, `test-fragment.glsl`, `cloud-fragment.glsl` (verbatim duplicates) + C# reference `SkyPalette.Sample`; `uSkyDeep` (the color under the horizon) is `SkyPalette.Deep` and is set wherever `uSkyShape` is | `SkyPaletteTests` |
+| **The sky's floor** (the light under the sky islands) | `test-fragment.glsl` `SkyFloorShare` == `LayerClimate.SkyFloorShare`; `uSkyFloor`/`uSkyFloorRise` are `LayerClimate.SkyFloor` and `SkyFloorRise`, uploaded by `RenderManager` | `LayerClimateTests` |
 | **Wave and leaf-sway blocks** | `test-vertex.glsl` and `shadow-vertex.glsl` must stay **byte-identical**; the `TO_WORLD(p)` macro is what lets them be. The sway weight decode (`bool swaying` / `float vSway` from `vColor.a`) is part of it | `ChunkDrawShaderTests` (the sway block and its decode; the water wave lives only in the world shader) |
 | **Biome tint gain** | literal `4.0` behind `fTintGain` in `test-vertex.glsl` == `BiomeTint.Gain` (C#); also read in `test-fragment.glsl`, and the falling leaves' copy in `leaf-particle-vertex.glsl` (bit 4 scales `fTint`), with the textureless gray `vec3(0.1221)` (= sRGB 98 decoded, `BiomeTintTextureGray`) | `BiomeTintTests`, `BiomeTintTextureTests` |
 | **Block-light tint decode** | `test-vertex.glsl` decode of the 10-bit code into `fBlockTint` == `LightTint.Decode`; palette uploaded as `uBlockLightPalette[8]` from `BlockLightPalette.Linear`; GLSL constants standing for a palette color are written decoded with the sRGB original in a comment | light tint tests, `ColorSpaceTests` |

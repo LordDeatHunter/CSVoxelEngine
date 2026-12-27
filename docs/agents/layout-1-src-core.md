@@ -453,6 +453,7 @@ OpenGLTest/
       KilnConfig.cs            # the kiln's share of a campfire's cooking time
       SignConfig.cs            # signs: lines, characters, the most kept, how far and how big the writing draws
       SkyIslandBodyConfig.cs   # a Dynamic world's organic sky islands: size tiers, spacing, body noises, lakes, caches
+      SkyGroundConfig.cs       # a Dynamic world's sky ground: soil and flanks, woods, trees, plants, ponds, balancing stones
       SkyIslandConfig.cs       # the sky layer's worldgen (L-12): island zones (Zone*: cells, sizes, tiers, gap),
                                #   Legacy islands (Island*: cells, radii, dome, taper, stalactites, the flora headroom),
                                #   the sky biomes and their flora (L-13: SkyBiome*, Meadow*/Frost* rates, vines,

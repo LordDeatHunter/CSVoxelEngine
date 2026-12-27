@@ -28,8 +28,8 @@ straight, pale mottled trunk under a high glossy crown, about one jungle tree in
 mahoganies: see "Rubber trees and tapping"); each owns its wood, leaves and stump. The Dynamic wetlands have two: the `swamp_oak` (a dark, low oak hung with `hanging_moss`) and the wading
 `mangrove` (a short trunk standing in up to `wadeDepth` water on arching `prop_roots`, a low dense crown, leaves dropping
 the `mangrove_propagule` that plants it), each with its own wood, leaves and stump. The `windcedar` (the sky people's timber:
-tall, pale-barked, `tiered` with flat pads of gray-green leaves; planted from `windcedar_cone`) has no `worldgen` block yet, so it only
-grows where a player plants it. Twenty species ship in all. See
+tall, pale-barked, `tiered` with flat pads of gray-green leaves; planted from `windcedar_cone`) and the crooked little `dwarf_pine` of the balancing
+stones have no `worldgen` block: `SkyStands` plants both on a Dynamic world's sky islands. Twenty-one species ship in all. See
 `### Trees` for what the fields drive.
 
 | field | default | meaning |
