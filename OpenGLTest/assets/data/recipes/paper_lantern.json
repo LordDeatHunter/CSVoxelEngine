@@ -1,0 +1,10 @@
+{
+  "result": "block/paper_lantern",
+  "station": "block/workbench",
+  "count": 2,
+  "ingredients": [
+    { "item": "item/papyrus_paper", "count": 2 },
+    { "item": "block/windcedar_planks", "count": 1 },
+    { "item": "block/torch", "count": 1 }
+  ]
+}

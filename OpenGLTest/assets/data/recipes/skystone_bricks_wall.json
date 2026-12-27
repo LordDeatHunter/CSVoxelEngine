@@ -1,0 +1,7 @@
+{
+  "result": "block/skystone_bricks_wall",
+  "count": 6,
+  "ingredients": [
+    { "item": "block/skystone_bricks", "count": 6 }
+  ]
+}

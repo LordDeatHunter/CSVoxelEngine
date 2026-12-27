@@ -453,6 +453,30 @@ internal static class BlockFieldRules
         return true;
     }
 
+    /// <summary>The block's <c>hangsOrStands</c> flag, which a <c>lantern</c> implies: only a block that hangs from the
+    /// cell above, with bit 0 of its state byte left for it (no stages, or its two looks).</summary>
+    internal static bool ParseHangsOrStands(BlockDefinition definition, bool supportAbove, int stageCount, string path)
+    {
+        if (definition.Lantern) return true;
+        if (definition.HangsOrStands != true) return false;
+        if (!supportAbove || definition.HangsFromItself == true || stageCount is not (0 or 2))
+            throw new InvalidOperationException(
+                $"Block '{path}' sets hangsOrStands; it needs support \"above\", no hangsFromItself, and its hanging and standing look as its only stages.");
+        return true;
+    }
+
+    /// <summary>The block's <c>bell</c> flag: its state byte holds the last stroke, so nothing else may.</summary>
+    internal static bool ParseBell(BlockDefinition definition, BlockRenderer renderer, bool horizontalFacing, int stageCount,
+        string path)
+    {
+        if (definition.Bell != true) return false;
+        if (renderer != BlockRenderer.Model || horizontalFacing || stageCount > 0 || definition.Lantern
+            || definition.HangsOrStands == true)
+            throw new InvalidOperationException(
+                $"Block '{path}' sets bell; it needs the model renderer and its state byte to itself (no facing, stages or hangsOrStands).");
+        return true;
+    }
+
     /// <summary>The block's <c>supportKin</c> family: only a support-fragile block is held by its kin.</summary>
     internal static string? ParseSupportKin(BlockDefinition definition, bool needsSupport, string path)
     {

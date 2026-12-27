@@ -144,6 +144,10 @@
       "growth": 12,
       "time": 4
     },
+    "windcedar_cone": {
+      "growth": 12,
+      "air": 8
+    },
     "rubber_tree_seed": {
       "growth": 12,
       "water": 4

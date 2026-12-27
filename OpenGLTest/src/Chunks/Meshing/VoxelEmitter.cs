@@ -299,7 +299,7 @@ internal ref struct VoxelEmitter
         // A door that is mid-swing is drawn turning by the door pass (DoorPasses) until its panel arrives, and a
         // bellows that is pressed down is drawn squashed by the smithing pass until it is a full block again; a garden
         // gate that moves is drawn by the garden pass until it is gone or stands still, as a fight's slab is by its own
-        // and a turning channel tile by the channel pass
+        // and a turning channel tile by the channel pass and a struck bell by the bell pass
         if ((type.SideHinged || type.IsBellows || type.Withers || type.MovesInPlace || type.IsFightSeal)
             && swinging.Contains(worldX0 + x, worldY0 + y, worldZ0 + z))
             return;
@@ -334,7 +334,7 @@ internal ref struct VoxelEmitter
             ? null
             : PlantTint.PaletteOf(type, padded[pIdx - Padded], y > 0 ? padded[pIdx - 2 * Padded] : _secondBelow[x * Size + z]);
         // A hanging lantern's chain climbs through whatever gap the block above leaves under its own cell's top
-        if (type.Lantern && (paddedState[pIdx] & 1) == 0
+        if (type.HangsOrStands && (paddedState[pIdx] & 1) == 0
             && HangingReach.GapAbove(padded[pIdx + FaceNeighborDelta[4]], paddedState[pIdx + FaceNeighborDelta[4]]) is > 0f and var chainGap)
             quads = HangingReach.ExtendChain(quads, chainGap);
 

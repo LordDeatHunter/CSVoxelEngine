@@ -1,0 +1,9 @@
+{
+  // A bell cast in the basin; it melts back into the same 400 ml (recipes/melt/bronze_bell.json).
+  "mold": "block/casting_basin",
+  "fluid": "bronze",
+  "amountMl": 400,
+  "coolSeconds": 5,
+  "result": "block/bronze_bell",
+  "count": 1
+}

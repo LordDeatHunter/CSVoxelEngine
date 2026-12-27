@@ -2481,6 +2481,31 @@ def _(i, k):
     ], seed=1501, master=[hp(34), rev(0.42, 0.18, 1300)])
 
 
+# ---------------------------------------------------------------- the sky people's bell
+# A big cast bell struck with wood. Its partials are a tuned bell's (hum, prime, minor third, fifth, nominal and the ones
+# above it); the hum rings longest and the top is gone in a second. Every low partial is a pair a hertz or so apart, as in
+# a bell no founder gets quite round, so the ring throbs as it dies
+def bell_partials(prime):
+    ring = []
+    for ratio, db, ms, beat in [(0.5, -7, 13000, 0.4), (1.0, -5, 9000, 0.6), (1.19, -1, 9000, 0.7), (1.5, -12, 5000, 0),
+                                (2.0, 0, 7000, 0.9), (2.51, -9, 3600, 0), (2.66, -10, 3200, 0), (3.0, -2, 4200, 0),
+                                (4.17, -4, 2800, 0), (5.43, -7, 1900, 0), (6.8, -10, 1300, 0), (8.2, -13, 900, 0)]:
+        ring.append((prime * ratio, db, ms))
+        if beat:
+            ring.append((prime * ratio + beat, db - 9, ms * 0.9))
+    return ring
+
+
+@group("bronze_bell", 2, -17)
+def _(i, k):
+    return patch("", [
+        {**modes("ring", bell_partials(233 * (1 - 0.012 * k)), 0), "amp": env([(0, 1), (4200, 1), (5950, 0)], "linear")},
+        # The beam that strikes it: a soft wooden knock, no click of metal
+        L("beam", modal("wood", 0.75, 0.35, 0.5, hz=150, modes=10), env([(0, 1), (110, 0)]), -9),
+        L("contact", noise("pink"), env([(0, 1), (28, 0)]), -14, [bp(700, 0.8)]),
+    ], seed=1601 + i, master=[hp(50), rev(0.4, 0.14, 1500)], duration=6000)
+
+
 only = set(sys.argv[1:])
 for name, builders in G.items():
     if only and name not in only:

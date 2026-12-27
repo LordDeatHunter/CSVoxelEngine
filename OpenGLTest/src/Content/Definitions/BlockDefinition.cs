@@ -290,6 +290,12 @@ public sealed class BlockDefinition
     /// Only with <c>needsSupport</c> and <c>support: "above"</c>. Omitted is false.</summary>
     public bool? HangsFromItself { get; set; }
 
+    /// <summary>Whether a hanging block (<c>support: "above"</c>) also stands on a floor (a paper lantern): placed on a
+    /// block's top it stands there (state bit 0 set, held by the cell below), anywhere else it hangs (bit 0 clear), its
+    /// cord reaching up to whatever holds it. Give it two <c>stages</c>, the hanging and the standing model. A
+    /// <c>lantern</c> always does. Omitted is false.</summary>
+    public bool? HangsOrStands { get; set; }
+
     /// <summary>A family name: a <see cref="NeedsSupport"/> block is also held by any block of the same family in the
     /// cell holding it up, so a chain of different parts stands (a stalactite's tip under its middle under its base).
     /// Only with <c>needsSupport</c>. Omitted means only a solid block holds it.</summary>
@@ -381,8 +387,9 @@ public sealed class BlockDefinition
     /// <summary>
     /// A log's placement picks its axis from the face it is placed against: a floor or ceiling stands it upright, a
     /// wall lays it along that wall's normal, whichever way the player faces (<c>Placement.LogState</c>). Only legal on tree wood
-    /// (a placed log's state byte holds the axis, <c>WoodState.LyingX</c>) and on a <c>facing: "horizontal"</c> block
-    /// authored along Z (a hollow log, which also bakes an upright shape). Omitted means false.
+    /// (a placed log's state byte holds the axis, <c>WoodState.LyingX</c>), on a <c>facing: "horizontal"</c> block
+    /// authored along Z (a hollow log, which also bakes an upright shape) and on a block with three <c>stages</c>, its
+    /// upright shape, the one along Z and the one along X (a squared timber). Omitted means false.
     /// </summary>
     public bool? AxisFromFace { get; set; }
 
@@ -784,6 +791,10 @@ public sealed class BlockDefinition
     /// <summary>Marks the block as one that can be left out of the chunk mesh while it is drawn moving in its cell. Default
     /// false.</summary>
     public bool? MovesInPlace { get; set; }
+
+    /// <summary>Marks the block as a bell: a right-click strikes it, and it swings and sounds for everyone near
+    /// (<c>BellSwings</c>). Its state byte holds the last stroke. Implies <c>movesInPlace</c>. Default false.</summary>
+    public bool? Bell { get; set; }
 
     /// <summary>Marks the block as one that shuts a doorway only while a fight lasts (a burial chamber's slab): it can be left
     /// out of the chunk mesh and drawn moving, and a chunk is always saved with air in its place. Default false.</summary>

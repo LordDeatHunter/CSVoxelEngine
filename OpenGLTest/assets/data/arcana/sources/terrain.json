@@ -19,6 +19,10 @@
       "earth": 12,
       "air": 4
     },
+    "cobbled_skystone": {
+      "earth": 12,
+      "air": 4
+    },
     "skysoil": {
       "earth": 10,
       "growth": 4,

@@ -3,6 +3,6 @@
   "count": 2,
   "ingredients": [
     { "item": "item/fire_brick", "count": 2 },
-    { "item": "block/cobblestone", "count": 2 }
+    { "tag": "cobblestone", "count": 2 }
   ]
 }

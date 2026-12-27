@@ -1,0 +1,9 @@
+{
+  "result": "block/carved_windcedar",
+  "station": "block/workbench",
+  "upgrade": "saw",
+  "count": 2,
+  "ingredients": [
+    { "item": "block/windcedar_planks", "count": 2 }
+  ]
+}

@@ -6,6 +6,6 @@
   "ingredients": [
     { "item": "item/iron_plate", "count": 2 },
     { "item": "block/oak_planks", "count": 2 },
-    { "item": "block/cobblestone", "count": 2 }
+    { "tag": "cobblestone", "count": 2 }
   ]
 }

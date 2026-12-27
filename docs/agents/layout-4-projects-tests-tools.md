@@ -609,6 +609,11 @@ tools/                                # asset generators: models, animation clip
                                       #   ember_shard sprite; its header pins the rig and clip contract, --check
   generate-sky-soil-art.py            # skysoil, skystone and the sky grass tiles (gray tint tiles and colored icons) as
                                       #   palette swaps of dirt, stone and grass; refuses an unmapped color; USER_TODO.md
+  sky_building_kit.py                 # the sky people's shared ramps (stone, timber, bark, slate, plaster, paper, bronze) and tile helpers
+  generate-sky-stone-tiles.py         # cobbled skystone, skystone bricks, carved skystone and skystone tiles; USER_TODO.md
+  generate-windcedar-art.py           # the windcedar's log, leaves, planks, beam, door, ladder, carved panel and cone; USER_TODO.md
+  generate-sky-home-art.py            # slate roof, eave, plaster, framed plaster, paper screen and lantern, straw mat, bronze bell,
+                                      #   roof tile items; USER_TODO.md
   generate-sky-mob-models.py          # deterministic galeraptor/cloudgolem .bbmodel (rig + clips) on the hell script's
                                       #   machinery; it never writes the painted skins or sprites; --check
   generate-desert-fauna-models.py     # deterministic vulture and giant_scarab .bbmodels (rigs, clips, embedded skins) on

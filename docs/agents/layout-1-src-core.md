@@ -454,6 +454,7 @@ OpenGLTest/
                                #   the sky biomes and their flora (L-13: SkyBiome*, Meadow*/Frost* rates, vines,
                                #   the tree cells and chances) and the cloud sea (CloudSea*: its band from
                                #   SkyConfig.SkyCloudSea*, cover and detail noises)
+      BellConfig.cs            # a rung bell's swing (length, cycles, lean) and how soon it can be struck again
       DoorConfig.cs            # the side-hinged doors' swing: its length and the per-tick push cap
       IgniteConfig.cs         # the spark-striking items' tuning: a missed strike's short wait as a fraction of the item's useDelay
       ScytheConfig.cs          # the scythe's swing: its length, targets, shove, hit-stop and where an unaimed harvest is centered
@@ -598,7 +599,7 @@ OpenGLTest/
         FlammableDefinition.cs # a block's `flammable`: true, false, [catch, burn] or an object (its JSON converter)
         BlockDefinition.cs, ItemDefinition.cs,
           LootTableDefinition.cs, ModelDefinition.cs  # JSON DTOs
-        BlockFamilyDefinition.cs # JSON shape of assets/data/block_families/<family>.json: template, texture, parts, rocks, embedded
+        BlockFamilyDefinition.cs # JSON shape of assets/data/block_families/<family>.json: template, textures, parts, rocks, embedded
         HarvestDefinition.cs   # JSON shape of a block's "harvest" object: loot, ripe, reset
         OneOrManyConverter.cs  # reads a field holding one object or an array of them as an array (a blade's onHit)
         AlloyRecipeDefinition.cs # JSON shape of assets/data/recipes/alloy/<name>.json: result + parts

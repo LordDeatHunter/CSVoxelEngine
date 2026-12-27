@@ -1,0 +1,29 @@
+{
+    // A mat one pixel thick over the whole floor of its cell, its weave running north to south. In two halves, because a
+    // facing block's model may carry no face covering a whole cell side.
+    "textures": { "particle": "#mat" },
+    "elements": [
+        {
+            "from": [0, 0, 0],
+            "to": [16, 1, 8],
+            "faces": {
+                "up": { "uv": [0, 0, 16, 8], "texture": "#mat" },
+                "down": { "uv": [0, 0, 16, 8], "texture": "#mat", "cullface": "down" },
+                "west": { "uv": [0, 0, 8, 1], "texture": "#mat", "cullface": "west" },
+                "east": { "uv": [0, 0, 8, 1], "texture": "#mat", "cullface": "east" },
+                "north": { "uv": [0, 0, 16, 1], "texture": "#mat", "cullface": "north" }
+            }
+        },
+        {
+            "from": [0, 0, 8],
+            "to": [16, 1, 16],
+            "faces": {
+                "up": { "uv": [0, 8, 16, 16], "texture": "#mat" },
+                "down": { "uv": [0, 8, 16, 16], "texture": "#mat", "cullface": "down" },
+                "west": { "uv": [8, 0, 16, 1], "texture": "#mat", "cullface": "west" },
+                "east": { "uv": [8, 0, 16, 1], "texture": "#mat", "cullface": "east" },
+                "south": { "uv": [0, 0, 16, 1], "texture": "#mat", "cullface": "south" }
+            }
+        }
+    ]
+}

@@ -1,0 +1,7 @@
+{
+  // Mined skystone breaks into its own cobble; a hammer (or the quern) crushes it into four stone pebbles instead
+  // (recipes/crush/skystone.json)
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "block/cobbled_skystone" } ] }
+  ]
+}

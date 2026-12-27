@@ -73,6 +73,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       MetalLadle.cs            # filling the vessel in hand with a furnace's molten metal, at the furnace or its faucet
       SmelteryInteractions.cs  # the smeltery's clicks (built by BlockInteractions): the empty hand's metal list claim, the
                                #   metal pick, a faucet's pour on and off into the mold under it
+      BellInteraction.cs       # World component: the right-click that rings a bell (the authoritative side strikes, a client claims)
       BlockInteractions.cs     # World component: the campfire, quern, kiln and cast mold right-clicks, openables
       BlockPlacer.cs           # World component: placement (PlaceBlockAtFace and its callers), the place pop,
                                #   pick block, the last placement hit
@@ -974,6 +975,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ArcanaGasQuads.cs      # the gas layers (gas/gas_top strips, aspect colors, the stir's swirl) and an orb's fill as
                                #   quads, shared by ArcanaWorksPass and DevStudio's MACHINES section
         GasLayerEase.cs        # GL-free: an alembic's drawn layers easing to what its glass holds (linear color, heights)
+        BellPasses.cs          # the swinging bells' draws: the block's own mesh leaning about its hook; the entity and shadow passes
         DoorPasses.cs          # the swinging doors' draws: both halves as one panel turned by DoorSwingShape.PanelMatrix,
                                #   one mesh per door block and hinge; the entity and near-shadow passes
         PowerPartPasses.cs     # the power blocks' moving parts (Chunk.PartCells): each part posed by PartPose, instanced per

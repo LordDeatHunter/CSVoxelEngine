@@ -55,6 +55,7 @@ using VoxelEngine.Simulation.Dens;
 using VoxelEngine.Simulation.Dummies;
 using VoxelEngine.Simulation.Ents;
 using VoxelEngine.Simulation.Igloos;
+using VoxelEngine.Simulation.Bells;
 using VoxelEngine.Simulation.Doors;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Fluids;
@@ -884,6 +885,7 @@ public class World
             Throws = new ThrowAction(this, _chunkManager, _dropManager, _goblins, _hellMobs, _caveMobs, _skeletons, _kings,
                 _sandworms, _wildlife, _mobs, _projectiles, clientMode, serverMode ? null : _leaves, _skyMobs);
             DoorSwings = new DoorSwings(_chunkManager);
+            BellSwings = new BellSwings(_chunkManager);
             Fishing = new FishingManager(FlagInventoryChanged);
             Interactions = new BlockInteractions(this, _chunkManager, _dropManager, _campfires, _querns, _kilns,
                 _casting, _fluidManager, _leafDecay);
@@ -930,7 +932,7 @@ public class World
             // The ambient calls are each side's own; a slime's hop is the simulation's, so a client hears the server's
             _skeletonRattle = serverMode ? null : new SkeletonRattle((group, at) => Sounds.PlayAt(group, at), Random.Shared);
             _wildlifeCalls = serverMode ? null : WildlifeCallSet.Build((group, at) => Sounds.PlayAt(group, at), Random.Shared);
-            WorldSoundHooks.Wire(Sounds, serverMode, clientMode, ChestLids, DoorSwings, _tntManager, _slimes, _wildlife, _querns,
+            WorldSoundHooks.Wire(Sounds, serverMode, clientMode, ChestLids, DoorSwings, BellSwings, _tntManager, _slimes, _wildlife, _querns,
                 _smithing.Bellows);
             Renderer = new WorldRenderer(this, _window, _chunkManager, _lodManager, _dropManager, _tntManager, _falling,
                 _goblins, _campfires, _querns, _kilns, _casting, _toppling, _projectiles, _remotePlayers, _debris,
@@ -1390,6 +1392,9 @@ public class World
     /// way until the panel arrives. Every side runs its own from the state flips it sees.</summary>
     public DoorSwings DoorSwings { get; }
 
+    /// <summary>The bells that are swinging after a stroke. Every side runs its own from the strokes it sees.</summary>
+    public BellSwings BellSwings { get; }
+
     /// <summary>The waystone registry (names, first discoverers, lost flags); authoritative worlds only.</summary>
     public WaystoneManager Waystones => _waystones;
 
@@ -1676,6 +1681,7 @@ public class World
         ChestFilter.Update((float)deltaTime, Inventory, chests: null, _chunkManager, Camera.Position);
         // A client owns its own body, so its doors move it; the mobs and drops are the server's to move
         DoorSwings.Update((float)deltaTime);
+        BellSwings.Update((float)deltaTime);
         DoorPush.PushPlayer(DoorSwings.Active, Camera, _chunkManager);
         _slimes?.AnimateMirrors((float)deltaTime, _debris);
         _goblins?.AnimateMirrors((float)deltaTime, _debris, _chunkManager, DayCycle.NightFactor(LightingTime));
@@ -1888,6 +1894,7 @@ public class World
         // A swinging door moves what stands in its way: the mobs and drops here, and the local body (a server's
         // players move their own, each on its client)
         DoorSwings.Update((float)deltaTime);
+        BellSwings.Update((float)deltaTime);
         DoorPush.PushBodies(DoorSwings.Active, Mobs, _dropManager.Drops, _chunkManager);
         if (!_serverMode)
             DoorPush.PushPlayer(DoorSwings.Active, Camera, _chunkManager);

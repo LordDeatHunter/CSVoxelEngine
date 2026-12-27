@@ -15,7 +15,7 @@
     "flowResistant": true,
     "blocksSight": false
   },
-  "texture": "stone",
+  "textures": ["stone"],
   "hardnessShare": 0.8,
   "parts": {
     "stalactite": {

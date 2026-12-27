@@ -142,7 +142,8 @@ internal static class BlockLoader
             throw new InvalidOperationException($"{path}: crucibleStand requires a supported model block with hasItem false");
         var facingFromLook = BlockSchemaParser.ParseFacingFromLook(definition, horizontalFacing, supportAttached, path);
         var facesViewer = BlockSchemaParser.ParseFacesViewer(definition, facingFromLook, path);
-        var axisFromFace = BlockSchemaParser.ParseAxisFromFace(definition, renderer, horizontalFacing, path);
+        var stageCount = StageFieldRules.ParseStageCount(definition, renderer, horizontalFacing, stack.StackMax, fluid, path);
+        var axisFromFace = BlockSchemaParser.ParseAxisFromFace(definition, renderer, horizontalFacing, stageCount, path);
         var openHitboxes = BlockSchemaParser.ParseOpen(definition, horizontalFacing, path);
         var solid = !fluid && (definition.Solid ?? true);
         BlockFieldRules.ValidateStackSolidity(stack.StackSolidAt, solid, path);
@@ -169,7 +170,6 @@ internal static class BlockLoader
             hitboxes = PipeShape.Boxes(0);
             collidesByHitbox = solid;
         }
-        var stageCount = StageFieldRules.ParseStageCount(definition, renderer, horizontalFacing, stack.StackMax, fluid, path);
         var bodySurface = BlockFieldRules.ParseBodySurface(definition, renderer, fluid, solid, ground.MovementSpeed,
             collidesByHitbox, stack.StackMax, path);
 
@@ -246,7 +246,8 @@ internal static class BlockLoader
             Upgrades = StationUpgradeParser.Parse(definition, horizontalFacing, path, ResolveModel),
             IsBellows = definition.Bellows ?? false,
             Withers = definition.Withers ?? false,
-            MovesInPlace = definition.MovesInPlace ?? false,
+            MovesInPlace = (definition.MovesInPlace ?? false) || (definition.Bell ?? false),
+            IsBell = BlockFieldRules.ParseBell(definition, renderer, horizontalFacing, stageCount, path),
             IsFightSeal = definition.FightSeal ?? false,
             FluidOutlet = definition.FluidOutlet ?? false,
             IsFaucet = definition.Faucet ?? false,
@@ -281,6 +282,7 @@ internal static class BlockLoader
             SupportAttached = supportAttached,
             SupportAbove = supportAbove,
             HangsFromItself = BlockFieldRules.ParseHangsFromItself(definition, supportAbove, path),
+            HangsOrStands = BlockFieldRules.ParseHangsOrStands(definition, supportAbove, stageCount, path),
             SupportKin = BlockFieldRules.ParseSupportKin(definition, support.NeedsSupport, path),
             RandomTick = BlockFieldRules.ParseRandomTick(definition, supportAbove, path),
             StageCount = stageCount,

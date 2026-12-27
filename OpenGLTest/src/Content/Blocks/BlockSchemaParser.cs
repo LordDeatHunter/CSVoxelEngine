@@ -234,17 +234,20 @@ internal static class BlockSchemaParser
         return true;
     }
 
+    // A squared timber's stages: upright, along Z, along X (Placement.LogState)
+    private const int AxisStages = 3;
+
     /// <summary>
-    /// Reads a block's <c>axisFromFace</c>: it picks a log's axis, so it needs tree wood or a horizontal facing to
-    /// carry one.
+    /// Reads a block's <c>axisFromFace</c>: it picks a log's axis, so it needs tree wood, a horizontal facing or one
+    /// stage for each axis to carry one.
     /// </summary>
     internal static bool ParseAxisFromFace(BlockDefinition definition, BlockRenderer renderer, bool horizontalFacing,
-        string path)
+        int stageCount, string path)
     {
         if (!(definition.AxisFromFace ?? false)) return false;
-        if (renderer != BlockRenderer.TreeWood && !horizontalFacing)
+        if (renderer != BlockRenderer.TreeWood && !horizontalFacing && stageCount != AxisStages)
             throw new InvalidOperationException(
-                $"Block '{path}' sets axisFromFace without renderer \"tree_wood\" or facing: \"horizontal\"; it has no axis to turn.");
+                $"Block '{path}' sets axisFromFace without renderer \"tree_wood\", facing: \"horizontal\" or {AxisStages} stages (upright, along Z, along X); it has no axis to turn.");
         return true;
     }
 

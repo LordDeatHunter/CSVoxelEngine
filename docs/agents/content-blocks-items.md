@@ -142,7 +142,7 @@ trailing commas.
 | `supportFullFace` | false | a `needsSupport` block that only a full block face holds (`BlockSupport.CanHold`, `BlockType.HoldsFullFace`): a solid block whose model fills its cell (`BlockType.FullCubeById`), or tree wood at full thickness, so a placement against a branch, a waystone, stairs or a slab is refused and spends nothing. Only with `needsSupport`. `torch`, `wall_torch` (`TorchTests.ATorchMountsOnlyOnAFullBlockFace`) |
 | `facingFromLook` | false | a placement faces the block along the placing player's horizontal look (`Placement.LookFacing`: the dominant horizontal axis of `PlayerContext.ViewDirection`, so a server replays a `Place` intent by that player's own aim), whatever face was hit: stairs placed looking north climb north. Only with `facing`, never with `support: "attached"` |
 | `facesViewer` | false | with `facingFromLook`, the placement faces the block back at the placing player (the look facing turned a half turn, `Placement.TryMount`): a chest's latch faces whoever placed it. Only with `facingFromLook`. The chests |
-| `axisFromFace` | false | a log's placement picks its axis from the clicked face (`Placement.LogState`, the player's facing never matters): a floor or ceiling stands it upright, a wall lays it along that wall's normal. On `tree_wood` it writes a detached state whose thickness code names the axis (`WoodState.LyingX` 14, `LyingZ` 13, still `IsFullCube`; upright is the usual `Detached`) and the mesher draws `BlockType.LyingModels` (the end tile across the axis, the bark's grain along it, full-face quads so AO stays) in place of the cube; on a `facing: "horizontal"` block authored along Z (a hollow log) it writes the facing, or `Placement.UprightHollow` (bit 2) for upright, and `RotatedModels`/`RotatedHitboxes` hold eight shapes (`HorizontalFacing.WithUpright`). Only on `tree_wood` or a horizontal-facing block. The ten logs (not the cactus) and the hollow logs |
+| `axisFromFace` | false | a log's placement picks its axis from the clicked face (`Placement.LogState`, the player's facing never matters): a floor or ceiling stands it upright, a wall lays it along that wall's normal. On `tree_wood` it writes a detached state whose thickness code names the axis (`WoodState.LyingX` 14, `LyingZ` 13, still `IsFullCube`; upright is the usual `Detached`) and the mesher draws `BlockType.LyingModels` (the end tile across the axis, the bark's grain along it, full-face quads so AO stays) in place of the cube; on a `facing: "horizontal"` block authored along Z (a hollow log) it writes the facing, or `Placement.UprightHollow` (bit 2) for upright, and `RotatedModels`/`RotatedHitboxes` hold eight shapes (`HorizontalFacing.WithUpright`). On a block with exactly three `stages` it writes the stage: 0 upright, 1 along Z, 2 along X (`windcedar_beam`, whose models are the column and its two lying twins `block/cube_column_z`, `_x`). Only on `tree_wood`, a horizontal-facing block or a three-stage one. The ten logs (not the cactus) and the hollow logs |
 | `stages` | none | a growth stage per state byte value: an array of 2..`StageFieldRules.MaxStages` models (paths or inline objects), drawn and popped by the cell's state (`BlockType.StageModels`, `ModelForState`), each baked like `model`. Only on a model-rendered block without `facing`, `stack`, `open` or `fluid`; a staged block never merges in the greedy mesher. The block owns its state byte as the stage. The crops (`wheat_crop`, `barley_crop`: 4), `farmland` (dry, wet), `cotton_plant` (ripe, picked) |
 | `stageNames` | none | what the look-at label calls the block in each of its `stages`, one name per stage (`BlockType.DisplayNameFor`, `StageFieldRules.ParseStageNames`): the cell's own state byte picks it, so it needs no save or wire of its own. Without it every stage reads `name`. `garden_withered_root` (Withered Root, Revived Root), `garden_petrified_key` (Petrified Key, Bare Key Pedestal); `StageNameTests` |
 | `placedStage` | 0 | the stage a player's placement starts a staged block in (`Placement.PlacedStageOf`; an `upperHalf` partner reads its own): a singing flower's blossom and the crown flower are planted open, the leaf tile glowing, though worldgen writes them closed and whole. One of the later `stages`, never with `stageFromLook` (`StageFieldRules.ParsePlacedStage`) |
@@ -155,6 +155,7 @@ trailing commas.
 | `upgrades` | none | the upgrades a crafting station can carry, up to six rows `{ "name", "item", "tag", "label", "model", "sideModel" }` (`StationUpgradeParser`, `BlockType.Upgrades`): a right-click with the `item` (or a `tag` member) sets one, a recipe's `upgrade` names one, and each sets a state bit beside the facing (so only on a `facing: horizontal` block with no `open`, `axisFromFace`, stages or multiblock); `model` / `sideModel` are the main or side half's look while it is set (`StationUpgradeModels`). See "Workbench upgrades" in recipes-and-metalworks.md. `workbench`: `saw`, `jaw` |
 | `upperHalf` | none | makes this block the lower half of a block two cells tall (`TallBlock`): the named block fills the cell above it. Placement writes both halves with one state byte and is refused, spending nothing, unless the upper cell is free too; breaking either half takes the other down through the hooks mining runs and drops this block once, as does a blast or a support pop that clears either half (`TallBlock.TryClearPartner`; an upper half found alone drops nothing, `TallBlock.DropsWhenBroken`); an openable pair opens and shuts together. The upper half needs `hasItem: false` (it is picked as this block, `BlockType.PickId`; the lower half may have no item either, a worldgen-only pair such as a waystone), the same `facing` and `open` as this block, and neither half may be a fluid, fall, need support or stack. A structure template must stand a pair whole (`StructureLoader`). `oak_door` -> `oak_door_upper`, `waystone_<realm>` -> `waystone_<realm>_upper` |
 | `wallBlock` | none | the block a placement against a block's side becomes, facing the hit normal (leaning away from the wall); on top the block places as itself, under a ceiling it is refused (`Placement.TryMount`). The wall block needs `facing` and `support: "attached"`, and is picked as this block (`BlockType.PickId`). The floor block may have a facing only with `facingFromLook`. `torch` -> `wall_torch`, `sign` -> `wall_sign` |
+| `hangsOrStands` | false | the block hangs under a ceiling or stands on a floor, whichever it is placed against (`BlockType.HangsOrStands`), the state's low bit saying which (0 hangs, 1 stands) and `BlockSupport` holding it by that side. Needs `support: "above"`; implied by `lantern`. Two `stages` draw the two shapes (`paper_lantern`) |
 | `litBlock` | none | only on a `lantern` with an item, which must name one: the block it is while it stands with fuel in it (`BlockType.LitId`), another `lantern` that emits light, has `hasItem: false` and is picked and dropped as this one. `lantern` -> `burning_lantern` |
 | `pickAs` | none | the block a middle-click picks instead of this one (`BlockType.PickId`, through the same `ItemBlockId` a `wallBlock` and an `upperHalf` set): a worldgen-only block picked as its plain counterpart. Requires `hasItem: false` on this block and names another registered block that has an item; a block that is already some block's `wallBlock` or an `upperHalf` may not set it (`BlockLoader.ResolvePickAs` refuses each case naming the file). A misspelled field name is ignored silently, like every unknown field. `hollow_oak_log` -> `oak_log` |
 | `nectar` | false | a flower in bloom (`BlockType.Nectar`): nectar feeders visit it, so a hummingbird hovers at it (`NectarVisit`) |
@@ -168,7 +169,8 @@ trailing commas.
 | `contactDamage` | none | what a body touching the block takes (`ContactDamageDefinition` into `BlockType.Contact`, a `ContactProfile`): a whole number (0..100) is a cactus: that much to a **player** every `ContactDamage.TickSeconds` while the touch lasts. An object names `damage` and any of `seconds` (0.1..60 between two pricks), `whileMoving` (only a body moving inside the cell is pricked; the block must be `solid: false`), `hurtsMobs` (mobs too, except an entity with `thornProof`), `effect` (a status effect each prick applies, checked by `ValidateContactEffects`) and `effectSeconds` (its duration; default the effect's own). `ContactDamage.Touching` finds the worst block of each kind a body box touches, and one `ContactTicker` per body bills it: `LocalPlayer`, `ServerPlayer` and `Mob.UpdateHazards`, never a client. `ContactDamageTests` |
 | `siteLocked` | false | unbreakable only while its structure stands (`BlockType.IsSiteLocked`): `ChunkManager.IsUnbreakableAt(id, x, y, z)` asks the world's `ChunkManager.SiteLock` for the cell (a desert pyramid's `PyramidManager.IsLocked`, true until its pharaoh dies), and while it holds, the removal every break ends in (`Chunk.RemoveBlockAt`, the server's and a creative break's too) and the TNT blast refuse the cell; the look label reads red. A cell a player placed is never held (`ChunkManager.IsPlayerPlaced`). Only removal is gated: a pyramid's blocks are not flammable, freezable or meltable, so no status effect converts them. A two-cell block may be `siteLocked` (never `unbreakable`) when both halves are (`BlockLinkResolver.RequireSharedLock`), and a lock on either half's cell holds the whole (`IsUnbreakableAt` asks for the present partner's cell too), so a pair lying across a site's edge cannot be taken by its free half. Set on the pyramid's bricks, tiles, pillars, sarcophagi, seal, hatches, trap blocks and its waystone (both halves), and on a Lost Garden's walls, floors, roots, emblems and puzzle pieces (`SiteLocks` asks both managers). It goes with `needsSupport` only next to `flowResistant` (`BlockFieldRules.ValidateUnbreakable`): every support pop leaves a cell `IsUnbreakableAt` holds, so a garden's clover stands until the conquest and falls with its ground after it; see "Desert pyramids" and "Lost Gardens" in `layers-and-structures.md` |
 | `withers` | false | the block is a Lost Garden gate's (`BlockType.Withers`): never merged by the greedy mesher, left out of the chunk mesh while it stands in `SwingingCells`, and a right-click on it asks `GardenManager.UseGate`. Set on the five `garden_gate_*` blocks |
-| `movesInPlace` | false | the block can be seen moving in its cell (`BlockType.MovesInPlace`): never merged by the greedy mesher, left out of the chunk mesh while it stands in `SwingingCells`, when a pass of its own draws it. Set on the three `garden_channel_*` tiles and `garden_withered_root` |
+| `movesInPlace` | false | the block can be seen moving in its cell (`BlockType.MovesInPlace`): never merged by the greedy mesher, left out of the chunk mesh while it stands in `SwingingCells`, when a pass of its own draws it. Set on the three `garden_channel_*` tiles and `garden_withered_root`, and implied by `bell` |
+| `bell` | false | a right-click rings the block (`BlockType.IsBell`, `Interaction/BellInteraction`; see "The bronze bell"). The state byte is the last stroke (`BellState`), so nothing else may own it. `bronze_bell` |
 | `fightSeal` | false | the block shuts a doorway only while a fight lasts (`BlockType.IsFightSeal`): never merged by the greedy mesher, left out of the chunk mesh while it stands in `SwingingCells`, and saved as air (`FightSealFilter`). Set on the nine `pyramid_slab_*` blocks (`near`, `middle` and `far` columns, three rows each; no item, no loot), one winged scarab cut over them and mirrored so it reads from both sides |
 | `sitePlaceable` | false | the block may be placed even where an unconquered structure refuses building (`BlockType.SitePlaceable`, `GardenManager.RefusesPlacing`: a Lost Garden's rooms). Set on the torch and its wall torch |
 | `coversSky` | false | legacy tower-brick marker retained in existing content and validation (`BlockType.CoversSkyById`); sky cover now follows `!light.passes` for every full opaque block, whether this marker is set or not. Only legal on a solid, opaque (not `cutout` or `translucent`), `model`-renderer block that is not a fluid and does not set `light.passes: true` (`BlockFieldRules.ValidateCoversSky`). `tower_bricks`, `tower_bricks_sandstone`, `tower_bricks_frost` |
@@ -207,16 +209,18 @@ the cube copies that stand for the block (break debris, drops, icons) show each 
 A set of blocks that differ only by the rock they are made of is one file, not a file per rock and part
 (`BlockFamilyDefinition`, `BlockFamilyExpander`). It holds a `template` (block fields every block shares), `parts`
 (keyed by the part's name; each part's own block fields, its `model` the parent model and its `label` the words after the
-rock's name), `texture` (the model variable the rock's tile fills), `hardnessShare`, `rocks` (one line each: `rock`, and
-optionally `prefix`, the made names' start, default the rock's name and an underscore, and `label`, the display name's
-start) and `embedded` (`tags` and `blocks` that are no rock but sit in one, read by the family's user). For each rock and
+rock's name), `textures` (the model variables the rock's tile fills), `hardnessShare`, `dropsItself` (mining a part gives the
+part, not the rock's loot), `rocks` (one line each: `rock`, and
+optionally `prefix`, the made names' start, default the rock's name and an underscore, `label`, the display name's
+start, and `parts`, the parts this rock comes in, default all) and `embedded` (`tags` and `blocks` that are no rock but sit in one, read by the family's user). For each rock and
 part the expander builds a block named prefix + part key: the template, then the part, then from the rock's own file its
 `textures.all` tile (else its first texture), `sfx`, `requiresTool`, `tools`, `material`, `emissive`, its hardness times
 the share and its `loot`; a rock with no `loot` field gives the table named like it, else a table made at load that drops
 the rock (`family/<rock>`). The made blocks take ids after the block files and load like them (`BlockLoader.LoadBlocks`),
 and saves name them like any block; `ContentRegistry.BlockFamilies` maps each rock to its part ids once loaded. A name that
-clashes with a file, a rock that is no block or one without a texture is a load error naming the family file. The one
-family is `cave_formations` (see "Cave formations" in `biomes.md`); a new rock is one line in its `rocks`.
+clashes with a file, a rock that is no block or one without a texture is a load error naming the family file. The
+families are `cave_formations` (see "Cave formations" in `biomes.md`) and `sky_building` (the slabs, stairs and walls of
+the sky people's set); a new rock is one line in a family's `rocks`.
 
 ### Multiblocks
 
@@ -471,6 +475,32 @@ collision and the swing (the panel matrix against the boxes, the lifecycle and r
 **Stone bricks** (`stone_bricks`, four from four stone) are a plain `cube_all` building block on
 `stone_bricks`' own tile.
 
+**The sky people's set** (the vanished builders of the sky islands: blue-gray skystone, white plaster, dark red-brown
+timber, slate-blue roof tiles; art from `tools/generate-sky-stone-tiles.py`, `generate-windcedar-art.py` and
+`generate-sky-home-art.py` over the shared ramps of `tools/sky_building_kit.py`; USER_TODO.md;
+`visual-examples/sky-building.json` stands all of it in one yard). Slabs, stairs and walls are the `sky_building` family.
+- **Stone:** `cobbled_skystone`, `skystone_bricks`, `carved_skystone`, `skystone_tiles`. `skystone` drops
+  `cobbled_skystone`, which stands in for cobblestone through the `cobblestone` tag and its own crush, cook and arcana entries.
+- **Timber:** the `windcedar` species (`trees.md`), its planks, `windcedar_beam` (`axisFromFace` over three `stages`),
+  fence, door, ladder (`block/wall_ladder`, `climbable`, `support: "attached"`) and `carved_windcedar`.
+- **Roof:** `slate_roof_tiles` with stairs that read as rows, `slate_roof_eave` (its low outer end curls up, away from the
+  roof behind it) and `slate_roof_eave_corner` for the outer corner between two eaves. A corner is a block of its own: an eave
+  does not turn into one by itself.
+- **Walls:** `white_plaster` and `framed_plaster` with `_diagonal`, `_crossed` and `_post`; every variant carries the same
+  half-timber rim, so neighbors join into one frame. `_diagonal` has four `stages` picked by `stageFromLook`, so its brace
+  leans one way seen from the front and the other way when placed from a quarter turn on.
+- **Fittings:** `paper_screen` (a `pane` that lets light through), `paper_lantern` (`hangsOrStands`, always lit, no fuel),
+  `straw_mat` (`block/floor_mat`) and the bell.
+
+**The bronze bell** (`bronze_bell`, cast from bronze, `bell: true`, hung with `support: "above"`): a right-click rings it
+whatever is in hand, and that is all it does. The authoritative side writes the stroke into the state byte (`BellState`: the
+push's facing in the low two bits, bit 2 turning over with every stroke so two strokes never look alike), so a ring reaches
+every client as an ordinary cell change and needs no message of its own. Each side starts the swing and the sound from the
+write it sees (`Simulation/Bells/BellSwings`; `ClientMirror` on a client, which only claims the click); while it swings the
+cell is in `SwingingCells` and `BellPasses` draws it leaning about its hook. A bell struck less than
+`BellConfig.RingCooldownSeconds` ago takes the click and does not ring again. Tests: `BellTests`, `GameServerTests`
+(the watcher gets the stroke), `ClientIntentFlowTests` (a client's bell waits for the server's).
+
 **Slime block** (nine slimeballs) and the honey mushroom pad carry the `bounce` flag: a body that lands on one is sprung back
 up at `SlimeBlockBounceRestitution` of its impact and bills no fall damage (`FallTracker`'s cushioned
 landing) (`SlimeBlockTests`).
@@ -662,12 +692,12 @@ the palettes below): every palette's top, soil and core become `sky_grass` over 
 grass `sky_tall_grass`, in both biomes, the frost highland keeping its sparkle, ferns, vines and crystal trees. The one
 `sky_grass` changes color instead of being two blocks: it is `biomeTint` palette `sky` (see "Biome-tinted grass and
 leaves" in `meshing-and-chunks.md`), sea green in the meadow to the ice blue of `frost_grass` in the frost, following
-the frost weight, and `sky_tall_grass` is the tall grass with `modelTint: "sky"`. `skystone` drops what stone drops
-(cobblestone) and crushes to stone pebbles; `skysoil` is dirt (tills, soaks to mud, worms, footprints) and `sky_grass`
+the frost weight, and `sky_tall_grass` is the tall grass with `modelTint: "sky"`. `skystone` drops
+`cobbled_skystone` (see "The sky people's set") and crushes to stone pebbles; `skysoil` is dirt (tills, soaks to mud, worms, footprints) and `sky_grass`
 spreads over it and drops it. They join the tags that list stone and soil: `stone` (the stone-brick and overgrown-stone
 recipes and the `stone_age` quest's break count), `soil` (sapling ground, `TreeGrowthWriter.IsSaplingGround`),
-`charcoal_cover`, `stick_ground`, `scythe_harvest`, the mangrove's ground, and the arcana terrain source. No
-cobbled or building forms. `frost_grass`, `permafrost` and `frost_stone` stay live blocks (Legacy islands and the
+`charcoal_cover`, `stick_ground`, `scythe_harvest`, the mangrove's ground, and the arcana terrain source.
+`frost_grass`, `permafrost` and `frost_stone` stay live blocks (Legacy islands and the
 surface use them); an old Dynamic save's edited chunks keep the old ground, its unedited chunks regenerate with the new,
 so a partly built island can show a seam at an edited chunk's border (`SkyGroundTests`, `SkyGroundContentTests`;
 `visual-examples/sky-look.json` and `sky-look-light.json` film the blend at noon, sunset and night; tiles from

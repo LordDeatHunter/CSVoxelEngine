@@ -1,0 +1,10 @@
+{
+  // The red heart sawn whole; split on a stump the log gives plain planks like any other (tags/log.json)
+  "result": "block/windcedar_planks",
+  "station": "block/workbench",
+  "upgrade": "saw",
+  "count": 2,
+  "ingredients": [
+    { "item": "block/windcedar_log", "count": 1 }
+  ]
+}

@@ -19,6 +19,7 @@ using VoxelEngine.Rendering.Geometry;
 using VoxelEngine.Settings;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Chests;
+using VoxelEngine.Simulation.Bells;
 using VoxelEngine.Simulation.Doors;
 using VoxelEngine.UI;
 
@@ -134,7 +135,8 @@ internal sealed class ShadowPass
         IReadOnlyList<RiggedMob>? gardenMobs = null, IReadOnlyList<RiggedMob>? wildlife = null,
         IReadOnlyList<RiggedMob>? dummies = null,
         IReadOnlyList<Chunk>? chestChunks = null, ChestLids? chestLids = null,
-        IReadOnlyList<DoorSwing>? doorSwings = null, PowerPartScene? parts = null)
+        IReadOnlyList<DoorSwing>? doorSwings = null, IReadOnlyList<BellSwing>? bellSwings = null,
+        PowerPartScene? parts = null)
     {
         // The dry strength, not the wet-faded one: submerged, the caustics and the sun shafts
         // still sample this map even though the world diffuse has stopped using it.
@@ -252,6 +254,8 @@ internal sealed class ShadowPass
         // ...nor are the doors that are mid-swing, which their chunks leave out until the panel arrives
         if (doorSwings is { Count: > 0 })
             _owner.Doors.DrawCasters(doorSwings, frustum, _owner.NearShadow.ViewProj);
+        if (bellSwings is { Count: > 0 })
+            _owner.Bells.DrawCasters(bellSwings, frustum, _owner.NearShadow.ViewProj);
 
         foreach (var tree in trees)
         {

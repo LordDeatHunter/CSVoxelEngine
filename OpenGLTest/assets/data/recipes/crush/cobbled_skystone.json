@@ -1,0 +1,6 @@
+{
+  // Cobbled skystone ground (in the quern, or broken with a hammer) into gravel, like cobblestone
+  "input": "block/cobbled_skystone",
+  "result": "block/gravel",
+  "count": 1
+}

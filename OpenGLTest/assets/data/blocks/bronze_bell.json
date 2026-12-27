@@ -1,0 +1,26 @@
+{
+  // A big bronze bell, hung under a block. A right-click rings it: it swings away from the hand and everyone near hears it,
+  // nothing more (bell; BellInteraction, BellSwings). Its state byte holds the last stroke.
+  // Tiles from tools/generate-sky-home-art.py (placeholder, USER_TODO.md), sound group bronze_bell.
+  "name": "Bronze Bell",
+  "description": "Right-click to ring it.",
+  "model": "block/bronze_bell",
+  "bell": true,
+  "hardness": 8,
+  "sfx": "hit_metal",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "castsAO": false,
+  "needsSupport": true,
+  "support": "above",
+  "flowResistant": true,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.4375, 0.875, 0.4375], "max": [0.5625, 1.0, 0.5625] },
+    { "min": [0.3125, 0.78125, 0.3125], "max": [0.6875, 0.875, 0.6875] },
+    { "min": [0.1875, 0.65625, 0.1875], "max": [0.8125, 0.78125, 0.8125] },
+    { "min": [0.125, 0.25, 0.125], "max": [0.875, 0.65625, 0.875] },
+    { "min": [0.0625, 0.09375, 0.0625], "max": [0.9375, 0.25, 0.9375] },
+    { "min": [0.4375, 0.0, 0.4375], "max": [0.5625, 0.09375, 0.5625] }
+  ]
+}
