@@ -11,6 +11,7 @@ using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Dummies;
 using VoxelEngine.Entities.Ents;
 using VoxelEngine.Entities.GardenMobs;
+using VoxelEngine.Entities.GardenMobs.Deaths;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.PyramidMobs;
@@ -61,6 +62,7 @@ internal sealed class MobPasses : IDisposable
     // The plates of a body segment, each about its hinge in the segment's space
     private readonly List<(int Mesh, Vector3 Pivot)> _wormPlates = [];
     private readonly List<(Matrix4x4 Model, int Mesh, Vector3 LightAt)> _wormParts = [];
+    private readonly List<(Mesh Mesh, Matrix4x4 Model, BodyDecay Decay)> _sprigs = [];
     // The pass's mob draws, gathered and then drawn instanced, and the view-projection they are gathered through
     private readonly EntityInstanceBatch _batch = new();
     private Matrix4x4 _viewProj;
@@ -242,11 +244,58 @@ internal sealed class MobPasses : IDisposable
         foreach (var mob in mobs)
         {
             if (RigOf(mob.Type) is not { } rig) continue;
+            if (mob is AntleredOne { Afterlife: { } after }) GatherAfterlife(mob, after, rig, frustum);
             if (!InView(mob, rig, frustum)) continue;
             var effect = RigMeshes.Detached(mob, _owner.LightSource) ? Matrix4x4.Identity : mob.BodyEffect(mob.Feet);
             GatherRigParts(mob, rig, mob.PoseFor(rig.Skeleton, Frame), frustum, _owner.LightAt(mob.Position), effect,
                 LookOf(mob));
         }
+    }
+
+    // What comes out of a dead Antlered One: the plants on its body, and its spirit, the stag's own rig once more in flakes
+    // of light
+    private void GatherAfterlife(RiggedMob stag, StagAfterlife after, RigMeshes rig, in Frustum frustum)
+    {
+        foreach (var (mesh, model, decay) in SprigsOn(stag, after))
+        {
+            if (!frustum.MayDraw(model, mesh.BoundsMin, mesh.BoundsMax)) continue;
+            var plant = new EntityInstance();
+            plant.Rot(decay, mesh);
+            Add(mesh, _owner.AtlasTexture, model, _owner.LightAt(stag.Position), plant);
+        }
+
+        if (!after.SpiritShows) return;
+        var spirit = after.SpiritDecay;
+        var parts = after.PoseSpirit(rig.Skeleton);
+        for (var i = 0; i < rig.Meshes.Length; i++)
+        {
+            var mesh = rig.Meshes[i];
+            if (!GardenProps.IsOfTheBody(rig.PartNames[i]) || !frustum.MayDraw(parts[i], mesh.BoundsMin, mesh.BoundsMax)) continue;
+            var look = new EntityInstance
+            {
+                StatusTint = new Vector4(GardenDeathConfig.SpiritLinear, GardenDeathConfig.SpiritTint),
+                ChampionAura = new Vector4(GardenDeathConfig.SpiritLinear, GardenDeathConfig.SpiritAura * after.Presence),
+            };
+            look.Rot(spirit, mesh);
+            Add(mesh, rig.Texture, parts[i], EntityLightSample.Default, look);
+        }
+    }
+
+    /// <summary>The plants grown so far on a dead Antlered One, for the entity and shadow passes: each one's mesh, on the
+    /// atlas, where it stands and how far it has come apart. The list is reused by the next call.</summary>
+    internal List<(Mesh Mesh, Matrix4x4 Model, BodyDecay Decay)> SprigsOn(RiggedMob stag, StagAfterlife after)
+    {
+        _sprigs.Clear();
+        var decay = StagDecay.Gone(stag.DeathAge, stag.Feet.Y);
+        foreach (var sprig in after.Sprigs)
+        {
+            var size = sprig.SizeAt(stag.DeathAge);
+            if (size <= 0.01f || _owner.BlockCubes.Get(sprig.BlockId) is not { } mesh) continue;
+            // A block's mesh is centered on its cell; its foot goes a little into the moss
+            _sprigs.Add((mesh, Matrix4x4.CreateTranslation(0f, -mesh.BoundsMin.Y - 0.06f, 0f) * Matrix4x4.CreateScale(size)
+                               * Matrix4x4.CreateRotationY(sprig.Turn) * Matrix4x4.CreateTranslation(sprig.Root), decay));
+        }
+        return _sprigs;
     }
 
     // The sandworms: every visible chain segment with its part of the model (the head with its petals and inner tooth ring, a body ring
@@ -399,10 +448,12 @@ internal sealed class MobPasses : IDisposable
             if (!mob.ShowsPart(rig.PartNames[i])) continue;
             var model = rig.PartMatrix(mob, parts, i, _owner.LightSource) * effect;
             var mesh = rig.Meshes[i];
+            var decay = mob.DecayOf(rig.PartNames[i]);
             if (ArmorOn(mob, rig.PartNames[i]) is { } armor && frustum.MayDraw(model, armor.Mesh.BoundsMin, armor.Mesh.BoundsMax))
-                Add(armor.Mesh, armor.Texture, model, light, look);
+                Add(armor.Mesh, armor.Texture, model, light, Decayed(look, decay, armor.Mesh));
             if (frustum.MayDraw(model, mesh.BoundsMin, mesh.BoundsMax))
-                Add(mesh, rig.SkinOf(mob), model, light, foliage?.Parts.Contains(rig.PartNames[i]) == true ? leaves : look);
+                Add(mesh, rig.SkinOf(mob), model, light,
+                    Decayed(foliage?.Parts.Contains(rig.PartNames[i]) == true ? leaves : look, decay, mesh));
         }
         GatherHeldItems(mob, rig, parts, frustum, light, effect, look);
     }
@@ -429,8 +480,15 @@ internal sealed class MobPasses : IDisposable
             if (!_owner.ItemMeshes.TryGetShape(item.ItemId, out var mesh, out var texture)) continue;
             var model = rig.HeldMatrix(mob, item, parts, mesh, _owner.LightSource) * effect;
             if (!frustum.MayDraw(model, mesh.BoundsMin, mesh.BoundsMax)) continue;
-            Add(mesh, texture, model, light, look);
+            Add(mesh, texture, model, light, Decayed(look, mob.DecayOf(item.Part), mesh));
         }
+    }
+
+    // The look of a part that has decayed; a whole one keeps its record as it is
+    private static EntityInstance Decayed(EntityInstance look, in BodyDecay decay, Mesh mesh)
+    {
+        if (decay != default) look.Rot(decay, mesh);
+        return look;
     }
 
     // One draw into the batch: look's record with the draw's matrices and light filled in

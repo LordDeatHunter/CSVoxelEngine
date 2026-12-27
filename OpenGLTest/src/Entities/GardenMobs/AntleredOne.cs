@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Entities.GardenMobs.Deaths;
 
 namespace VoxelEngine.Entities.GardenMobs;
 
@@ -92,7 +93,7 @@ public sealed class AntleredOne : GardenBoss
     protected override float WalkSpeed => GardenBossConfig.StalkSpeed[0];
 
     /// <inheritdoc />
-    public override float DeathSeconds => 4f;
+    public override float DeathSeconds => GardenDeathConfig.StagDeathSeconds;
 
     // Before it rages every wind-up plays slower than authored: the tell
     /// <inheritdoc />
@@ -241,6 +242,12 @@ public sealed class AntleredOne : GardenBoss
     /// <summary>A warm flush over its body while it rages.</summary>
     public override Vector4 BodyTint =>
         Raging && !IsDying ? new Vector4(RageLinear, JuiceConfig.GardenRageTint) : Vector4.Zero;
+
+    /// <inheritdoc />
+    public override BodyDecay DecayOf(string part) => IsDying ? StagDecay.Of(part, DeathAge, Feet.Y) : default;
+
+    /// <summary>What comes out of its dead body, put on it by the show; null while it lives and on a server.</summary>
+    internal StagAfterlife? Afterlife { get; set; }
 
     /// <summary>Throws, naming the model file, unless the model holds every loop, every move's clip and the events its
     /// fight waits for.</summary>

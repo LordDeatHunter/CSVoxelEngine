@@ -57,6 +57,14 @@ internal sealed class GardenProps
         return [.. parts];
     }
 
+    /// <summary>Whether the part named <paramref name="part"/> is the boss's own body, not a prop of its attacks.</summary>
+    public static bool IsOfTheBody(string part)
+    {
+        foreach (var kind in (ReadOnlySpan<string>)[Root, Thorn, Boulder, Seed, Vine])
+            if (part.StartsWith(kind + "_", StringComparison.Ordinal)) return false;
+        return true;
+    }
+
     /// <summary>Poses every prop: the ones <paramref name="marks"/> and the just struck <paramref name="bursts"/> (each
     /// with the seconds since) call for, seeds flying from <paramref name="mouth"/>, and none of the others.</summary>
     public void Pose(IReadOnlyList<GardenMark> marks, List<(GardenMark Mark, float Age)> bursts, Vector3 mouth,

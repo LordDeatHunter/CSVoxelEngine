@@ -75,12 +75,13 @@ public sealed class SpriteParticleSystem
         });
     }
 
-    /// <summary>One particle of <paramref name="kind"/> flying in along <paramref name="path"/> over its life.</summary>
-    public void Draw(string kind, SpiralPath path, Random? random = null)
+    /// <summary>One particle of <paramref name="kind"/> flying along <paramref name="path"/> over its life;
+    /// <paramref name="size"/> is a share of the kind's.</summary>
+    public void Draw(string kind, SpiralPath path, Random? random = null, Vector3? tint = null, float size = 1f)
     {
         random ??= Random.Shared;
         var look = SpriteParticleRegistry.Require(kind);
-        Add(new SpriteParticle(look, path.At(0f), Vector3.Zero, TintOf(look, path.At(0f), null, random), random, path));
+        Add(new SpriteParticle(look, path.At(0f), Vector3.Zero, TintOf(look, path.At(0f), tint, random), random, path) { Size = size });
     }
 
     /// <summary>

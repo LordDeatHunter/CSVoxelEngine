@@ -4,9 +4,11 @@ using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Juice;
 using VoxelEngine.Particles.Heave;
+using VoxelEngine.Particles.Sprites;
 
 namespace VoxelEngine.Particles.Collapse;
 
@@ -17,11 +19,13 @@ namespace VoxelEngine.Particles.Collapse;
 /// (<see cref="GroundWave"/>) in dust and chips, every mark that struck bursts by its kind (torn floor where a root
 /// comes up, splinters of stone where a boulder shatters) with a jolt by the camera's distance and a sound, and the moments
 /// of its clips and its state (<see cref="GardenBossCue"/>) do likewise. The roots, boulders and thorns themselves are parts
-/// of the body's rig (<see cref="GardenProps"/>). Never built on a headless server. Main thread only.
+/// of the body's rig (<see cref="GardenProps"/>); what becomes of a dead one is <see cref="GardenBossDeaths"/>'. Never built on a headless server. Main thread only.
 /// </summary>
-internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, ChunkManager chunks, GroundHeave heave)
+internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, ChunkManager chunks, GroundHeave heave,
+    SpriteParticleSystem sprites)
 {
     private readonly FloorChips _floor = new(debris, chunks);
+    private readonly GardenBossDeaths _deaths = new(world, chunks, sprites);
     private readonly ushort _stoneId = ContentRegistry.RequireBlock("stone").Id;
     // The shockwaves it has met, each with its boss and mark; Wave is null while the ground only trembles
     private readonly List<(GardenBoss Boss, int Mark, GroundWave? Wave)> _waves = [];
@@ -34,6 +38,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
     {
         var bosses = world.GardenBosses;
         EndWaves(bosses);
+        _deaths.Forget(bosses);
         if (bosses.Count == 0) return;
         _dustDebt += deltaTime;
         var dust = _dustDebt >= JuiceConfig.GardenDustSeconds;
@@ -42,6 +47,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
         {
             var boss = bosses[i];
             while (boss.TryTakeStruck(out var mark)) Burst(mark, eye);
+            _deaths.Update(boss, eye, deltaTime);
             while (boss.TryTakeCue(out var cue)) Play(cue, boss, eye);
             if (boss is OldBloom bloom)
             {
@@ -56,6 +62,9 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
             }
         }
     }
+
+    /// <summary>Adds the light of a dead boss's show to <paramref name="lights"/>.</summary>
+    internal void AppendLights(List<FireLight> lights) => _deaths.AppendLights(lights);
 
     // --- The shockwaves ---
 

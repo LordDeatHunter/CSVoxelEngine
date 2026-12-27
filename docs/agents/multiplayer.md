@@ -942,7 +942,9 @@ id (`NetGardenMark`); `ClientMirror.ApplyBossMarks` hands each mirror exactly th
 decals, poses the roots, boulders and vines (a mark an arm), flies the Antlered One's leap (version 208: the arc of its
 landing's mark and the entry's velocity, not the snapshot glide), raises the floor along a wave (since version 223 over
 its mark's sector, from its inner radius on: the kick's) and plays the bursts
-(`GameServerTests.AGardenBosssFightReachesTheClientWhoseMirrorShowsTheSameStateClipAndMarks`).
+(`GameServerTests.AGardenBosssFightReachesTheClientWhoseMirrorShowsTheSameStateClipAndMarks`). Its death needs nothing: the
+entry leaves the list at the killing blow, and the mirror plays the clip and the whole scene after it ("Their ends" in
+`realm-mobs.md`); who joins later never hears of the body.
 
 **Machine strokes (version 148).** The station snapshot's machine block (`MachineManager.WriteNet`/`ReadNet`) carries,
 after the picked recipes, the stroke clock of every bellows, trip hammer and assembler (a count, then a cell and a

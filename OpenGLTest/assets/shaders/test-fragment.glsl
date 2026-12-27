@@ -148,6 +148,12 @@ const float bodyLitShare = 1.0;
 flat in float fHitFlash;
 flat in vec4 fStatusTint;
 flat in vec4 fChampionAura;
+// Its decay (Decay below)
+flat in vec4 fWither;
+flat in vec4 fDissolve;
+flat in vec4 fEdge;
+flat in float fOvergrowth;
+in float fTip;
 #define bodyHitFlash fHitFlash
 #define bodyStatusTint fStatusTint
 #define bodyChampionAura fChampionAura
@@ -731,6 +737,82 @@ vec2 Hash2(vec2 p) {
     return fract((q.xx + q.yz) * q.zy);
 }
 
+// A body coming apart (BodyDecay is the twin): each texel of its skin goes once the front that sinks from the body's top
+// has passed it, the ragged ones first. x of dissolve is how far that is (0 whole, 1 gone), y and z the heights it sinks
+// between. Kept byte for byte in step between test-fragment.glsl and shadow-fragment.glsl.
+const float DissolveRagged = 0.35;
+float DecayHash(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+}
+// Crumbs of three texels, each with a frayed rim, 0..1
+float DecayNoise(vec2 texel) {
+    return mix(DecayHash(floor(texel / 3.0) + 71.0), DecayHash(texel), 0.22);
+}
+// Over 0 the texel is gone; just under it, it is about to go
+float DissolveDepth(vec4 dissolve, float height, float noise) {
+    float down = clamp((dissolve.z - height) / max(dissolve.z - dissolve.y, 0.01), 0.0, 1.0);
+    return dissolve.x * (1.0 + DissolveRagged) - down - noise * DissolveRagged;
+}
+
+#ifndef CHUNK_DRAW
+// Green shades and two kinds of blossom, linear: the moss that grows over a fallen body
+const vec3 MossShades[4] = vec3[4](vec3(0.030, 0.068, 0.034), vec3(0.062, 0.128, 0.046), vec3(0.120, 0.215, 0.060),
+    vec3(0.230, 0.330, 0.095));
+const vec3 BlossomRose = vec3(0.500, 0.205, 0.235);
+const vec3 BlossomStraw = vec3(0.640, 0.500, 0.230);
+
+// What a body's decay leaves of a texel's color, on the skin's own texel grid (BodyDecay). It withers from the tips of its
+// parts inward, the saturation first and then toward fWither's color; moss creeps up over it from the ground by
+// fOvergrowth, breaking into small blossoms where it is thickest; and where it is about to come apart (fDissolve) its rim
+// turns to fEdge's color, glowing by its a. x of the result is the share of its own glow it still has, y the rim's.
+vec2 Decay(inout vec3 albedo, vec3 normal) {
+    vec2 texel = floor(fTexCoord * vec2(textureSize(uTextureAtlas, 0).xy));
+    float noise = DecayNoise(texel);
+    float lum = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
+    float withered = 0.0;
+    if (fWither.a > 0.0) {
+        float w = smoothstep(0.0, 0.35, fWither.a * 1.35 - (1.0 - min(fTip, 1.0)) * 0.65 - noise * 0.35);
+        // The texel keeps its place among the light and dark ones and a breath of its hue, so the form and the grain stay
+        vec3 dry = mix(fWither.rgb * (0.12 + 2.3 * sqrt(lum)), albedo, 0.14);
+        albedo = mix(albedo, vec3(lum), min(w * 1.8, 1.0));
+        albedo = mix(albedo, dry, smoothstep(0.4, 1.0, w));
+        withered = w;
+    }
+    if (fOvergrowth > 0.0) {
+        float up = clamp((fWorldPos.y - fDissolve.y) / max(fDissolve.z - fDissolve.y, 0.01), 0.0, 1.0);
+        // Four texels to a cushion; it takes the faces that look up before the ones below them
+        float cushion = DecayHash(floor(texel / 4.0) + 19.0);
+        float over = fOvergrowth * 1.55 - up - cushion * 0.45 - (0.12 - 0.12 * normal.y);
+        if (over > 0.0) {
+            float fine = mix(DecayHash(texel + 7.0), DecayHash(floor(texel / 4.0) + 43.0), 0.45);
+            // A dark rim where it is still thin, lighter tufts in the middle of a cushion
+            int shade = over < 0.05 ? 0 : fine < 0.32 ? 0 : fine < 0.55 ? 1 : fine < 0.78 ? 2 : 3;
+            albedo = MossShades[shade];
+            vec2 bed = floor(texel / 7.0);
+            vec2 from = abs(texel - bed * 7.0 - 3.0);
+            float seed = DecayHash(bed + 131.0);
+            float open = smoothstep(0.3, 0.55, over);
+            if (seed < 0.16 && normal.y > -0.4 && open > 0.0) {
+                float reach = open < 0.5 ? 0.0 : 1.0;
+                vec3 petal = seed < 0.09 ? BlossomRose : BlossomStraw;
+                if (from.x + from.y <= reach) albedo = from.x + from.y < 0.5 && reach > 0.5 ? BlossomStraw * 0.6 : petal;
+            }
+            withered = 1.0;
+        }
+    }
+    float rim = 0.0;
+    if (fDissolve.x > 0.0) {
+        float depth = DissolveDepth(fDissolve, fWorldPos.y, noise);
+        if (depth > 0.0) discard;
+        rim = smoothstep(-0.13, -0.02, depth);
+        albedo = mix(albedo, fEdge.rgb, rim);
+    }
+    return vec2((1.0 - withered) * (1.0 - rim), rim * fEdge.a);
+}
+#endif
+
 float Hash12(vec2 p) {
     vec3 q = fract(vec3(p.xyx) * 0.1031);
     q += dot(q, q.yzx + 33.33);
@@ -1195,6 +1277,11 @@ void main() {
         texColor = vec4(leafRgb, 1.0);
     } else if (texColor.a < uAlphaCutoff) discard;
     vec3 albedo = texColor.rgb * fColor.rgb * fTintGain; // biome tint gain, see test-vertex.glsl
+    // The share of its own glow a decaying body still has, and its rim's
+    vec2 decayGlow = vec2(1.0, 0.0);
+#ifndef CHUNK_DRAW
+    if (fWither.a > 0.0 || fDissolve.x > 0.0 || fOvergrowth > 0.0) decayGlow = Decay(albedo, normalize(fNormal));
+#endif
     // Hit flash tints the albedo before lighting, so it goes dark with the scene instead of
     // glowing like the emissive uFlash mix at the end. A status tint goes under it, so a hit
     // still reads on a burning or frozen mob.
@@ -1875,10 +1962,17 @@ void main() {
         // A plain draw's vertex color is its tint (a molten metal's), never baked shade
         vec3 glowColor = texColor.rgb * fColor.rgb;
 #endif
-        vec3 glow = glowColor * (mask * strength);
+        vec3 glow = glowColor * (mask * strength * decayGlow.x);
         col += glow;
         emit += glow;
     }
+#ifndef CHUNK_DRAW
+    if (decayGlow.y > 0.0) {
+        vec3 rim = fEdge.rgb * decayGlow.y;
+        col += rim;
+        emit += rim;
+    }
+#endif
     // A champion's aura: its color glowing on the faces the eye grazes (the silhouette) with a faint band sweeping up
     // the body. Emissive, so it reads at night too, and fogged with the rest; it leaves the body's own colors alone.
     if (bodyChampionAura.a > 0.0) {
