@@ -18,7 +18,7 @@ namespace VoxelEngine.Lod.Distant;
 internal sealed class DistantTileStore
 {
     private const uint Magic = 0x46585643; // "CVXF"
-    private const int Version = 1;
+    private const int Version = 2; // 2: snow is in the cells (LodSnow)
 
     private readonly ConcurrentDictionary<(int X, int Z), DistantTile> _tiles = new();
     private readonly ConcurrentDictionary<(int X, int Z), byte> _onDisk = new();

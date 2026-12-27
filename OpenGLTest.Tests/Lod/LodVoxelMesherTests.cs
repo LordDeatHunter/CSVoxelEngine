@@ -36,6 +36,27 @@ public sealed class LodVoxelMesherTests
     private static LodMeshData Build(LodCellStore store) =>
         LodVoxelMesher.Build(Level, 0, 0, store, Source()) ?? throw new InvalidOperationException("region incomplete");
 
+    [Fact]
+    public void SnowShowsOnTopOfItsGroundAndNotOnTheSides()
+    {
+        ushort ash = Id("ash"), snow = Id("snow");
+        const int top = 9;
+        // A block of ash inside one chunk (its border would add skirts, which wear the top's look) with a layer of snow on it
+        var data = Build(RegionStore((x, y, z) =>
+            x is < 4 or >= 12 || z is < 4 or >= 12 || y > top + 1 ? (ushort)0 : y > top ? snow : ash));
+
+        var tops = 0;
+        for (var i = 0; i < data.Vertices.Count; i += 4)
+        {
+            var quad = data.Vertices.GetRange(i, 4);
+            var up = quad.All(v => v.Position.Y == top + 1);
+            if (up) tops++;
+            Assert.All(quad, v => Assert.Contains(v.Layer, TilesOf(up ? snow : ash)));
+        }
+
+        Assert.True(tops > 0, "the snowed top is missing");
+    }
+
     private static byte Alpha(Vertex v) => (byte)(v.PackedColor >> 24);
 
     // Whether a quad lies in one of the region's four border planes

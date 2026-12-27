@@ -5,7 +5,8 @@ namespace VoxelEngine.Lod.Cells;
 
 /// <summary>
 /// How a 2x2x2 group of blocks, or of finer cells, becomes one far-LOD cell: the one rule the whole far LOD reads.
-/// A member is clear, solid or fluid by <see cref="MapColors.KindOf"/> (air, plants and torches are clear). The cell
+/// A member is clear, solid or fluid by <see cref="MapColors.KindOf"/> (air, plants and torches are clear); a cover
+/// (snow) is solid here, since <see cref="LodSnow"/> has already turned the thin layers into the block they lie on. The cell
 /// is solid when at least the given number of its 8 members are; otherwise fluid when its fluid members are at least
 /// as many as its clear ones; otherwise air. A solid cell takes the most common block among its exposed solid members
 /// (a solid member with no solid member above it), falling back to the most common solid member, so a grass top
@@ -53,11 +54,11 @@ internal static class LodCellRules
                 var id = ids[i];
                 members[m] = id;
                 exposed[m] = false;
-                switch (MapColors.KindOf(id))
+                switch (KindOf(id))
                 {
                     case MapCellKind.Solid:
                         solid++;
-                        exposed[m] = y + 1 >= inSide || MapColors.KindOf(ids[i + inSide]) != MapCellKind.Solid;
+                        exposed[m] = y + 1 >= inSide || KindOf(ids[i + inSide]) != MapCellKind.Solid;
                         break;
                     case MapCellKind.Fluid:
                         fluid++;
@@ -92,6 +93,10 @@ internal static class LodCellRules
         return anyFluid;
     }
 
+    /// <summary>What block <paramref name="id"/> is in a far cell: a cover fills its cell like any solid block.</summary>
+    internal static MapCellKind KindOf(ushort id) =>
+        MapColors.KindOf(id) is var kind && kind == MapCellKind.Cover ? MapCellKind.Solid : kind;
+
     // The common case of deep stone and open air: all 8 members one solid or clear block. The full rule gives that
     // block (solid: every member is the most common, exposed or not) or air (clear), with no fluid top, so it is
     // answered without the member counts. A fluid group still takes the full rule, which works out its top.
@@ -105,7 +110,7 @@ internal static class LodCellRules
             ids[x1] != id || ids[x1 + 1] != id || ids[x1 + inSide] != id || ids[x1 + inSide + 1] != id)
             return false;
 
-        var kind = MapColors.KindOf(id);
+        var kind = KindOf(id);
         if (kind == MapCellKind.Fluid || (kind == MapCellKind.Solid && solidMinOfEight > 8)) return false;
         if (kind == MapCellKind.Clear) id = 0;
         return true;
@@ -121,7 +126,7 @@ internal static class LodCellRules
         for (var a = 0; a < members.Length; a++)
         {
             if (exposedOnly && !exposed[a]) continue;
-            if (MapColors.KindOf(members[a]) != kind) continue;
+            if (KindOf(members[a]) != kind) continue;
             var count = 0;
             for (var b = 0; b < members.Length; b++)
                 if (members[b] == members[a] && (!exposedOnly || exposed[b])) count++;

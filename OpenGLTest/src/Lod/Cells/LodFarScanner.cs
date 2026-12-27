@@ -136,8 +136,10 @@ internal sealed class LodFarScanner
         {
             any = true;
             chunk.TakeLodStale();
-            var p = chunk.Position;
-            _store.ReplaceChunk((int)p.X, (int)p.Y, (int)p.Z, LodChunkCells.FromBlocks(chunk.Storage));
+            var (cx, cy, cz) = ((int)chunk.Position.X, (int)chunk.Position.Y, (int)chunk.Position.Z);
+            // The snow on the top row of the chunk below lies in this one
+            for (var row = cy - 1; row <= cy; row++)
+                if (_reader.TryReadLoaded(cx, row, cz, out var cells)) _store.ReplaceChunk(cx, row, cz, cells);
         }
 
         return any;

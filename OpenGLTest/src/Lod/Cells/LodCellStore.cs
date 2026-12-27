@@ -19,7 +19,7 @@ namespace VoxelEngine.Lod.Cells;
 internal sealed class LodCellStore
 {
     private const uint Magic = 0x44585643; // "CVXD"
-    private const int Version = 1;
+    private const int Version = 2; // 2: snow is in the cells (LodSnow)
 
     private readonly ConcurrentDictionary<long, LodColumnRecord> _columns = new();
     // A changed column and the levels it changed on (bit l for level l)

@@ -244,6 +244,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Cells/                   # the recorded world the region builds read
         LodCellRules.cs        # the one rule turning a 2x2x2 group of blocks or cells into a cell (solid/fluid/air, the
                                #   exposed-first representative block, the fluid surface)
+        LodSnow.cs             # settles thin snow into the block it lies on before the cells are made
         LodChunkCells.cs       # one chunk's cells at 2, 4 and 8 blocks, compact (uniform or palette + byte per cell)
         LodColumnReader.cs     # reads one chunk column into a record: live, else saved, else the source's fill or distant fill;
                                #   which chunk rows a column's band and its sky hold

@@ -67,6 +67,66 @@ public sealed class LodCellTests
         Assert.Equal(grass, cells.Get(1, 1, 1, 1));
     }
 
+    // A column of ground with its top at block y top, a layer of snow on it, scanned from a two-chunk world
+    private static (LodFarScanner Scanner, LodCellStore Store, ChunkManager Chunks) SnowedGround(int top)
+    {
+        var source = Source("{ \"floor\": { \"top\": " + top + ", \"thickness\": 4 }, \"shapes\": [ { \"shape\": \"box\", \"block\": \"snow\", "
+            + "\"min\": [0, " + (top + 1) + ", 0], \"max\": [15, " + (top + 1) + ", 15] } ] }");
+        var manager = new ChunkManager(null!) { WorldSource = source };
+        var store = new LodCellStore();
+        var scanner = new LodFarScanner(store, manager, new StreamingFocus(), () => true);
+        manager.CellWrites.LodStale = scanner.Enqueue;
+        return (scanner, store, manager);
+    }
+
+    // The highest filled cell of a recorded column and the world height of its top
+    private static (ushort Id, int Top) Surface(LodColumnRecord record, int level)
+    {
+        var size = LodChunkCells.CellBlocks(level);
+        for (var cy = record.CyMax; cy >= record.CyMin; cy--)
+        for (var y = LodChunkCells.Side(level) - 1; y >= 0; y--)
+            if (record.Get(cy)?.Get(level, 0, y, 0) is { } id and not 0) return (id, cy * Chunk.Size + (y + 1) * size);
+        throw new InvalidOperationException("an empty column");
+    }
+
+    [Fact]
+    public void SnowedGroundIsSnowFromAfarWhereverItsTopLiesAndIsNoTallerForIt()
+    {
+        var snow = Id("snow");
+        for (var top = 8; top < 8 + Chunk.Size; top++)
+        {
+            var (scanner, store, _) = SnowedGround(top);
+            scanner.ScanColumn(0, 0, () => false);
+            Assert.True(store.TryGet(0, 0, out var record));
+            for (var level = 0; level < LodChunkCells.Levels; level++)
+            {
+                var size = LodChunkCells.CellBlocks(level);
+                var surface = Surface(record, level);
+                Assert.True(surface.Id == snow, $"ground at {top} is not snow at level {level}");
+                Assert.True(surface.Top <= (top / size + 1) * size, $"ground at {top} stands to {surface.Top} at level {level}");
+            }
+        }
+    }
+
+    [Fact]
+    public void MeltedSnowLeavesTheFarViewEvenWhenItLayInTheNextChunkUp()
+    {
+        const int top = Chunk.Size - 1;
+        var (scanner, store, chunks) = SnowedGround(top);
+        for (var cy = 0; cy <= 1; cy++) chunks.QueueChunk(new Vector3(0, cy, 0));
+        scanner.ScanColumn(0, 0, () => false);
+
+        Assert.True(chunks.Chunks.TryGetValue(0, 1, 0, out var above));
+        for (var x = 0; x < Chunk.Size; x++)
+        for (var z = 0; z < Chunk.Size; z++)
+            above.SetBlockRaw(x, 0, z, BlockType.Air, 0);
+        Assert.True(scanner.RefreshStale());
+
+        Assert.True(store.TryGet(0, 0, out var record));
+        for (var level = 0; level < LodChunkCells.Levels; level++)
+            Assert.NotEqual(Id("snow"), Surface(record, level).Id);
+    }
+
     [Fact]
     public void AFluidCellRemembersItsRealSurfaceAtEveryLevel()
     {

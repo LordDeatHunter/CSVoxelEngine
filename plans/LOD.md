@@ -41,7 +41,8 @@ Nothing.
   air are clear). A 2-block cell is solid when at least `LodSolidMinOf8` of its 8 blocks are (2: keeps 1-block
   trunks, walls and floors), fluid when not solid and fluid blocks dominate, else air. A coarser cell applies the
   same rule to its 8 child cells. The representative block is the most common among the group's exposed members
-  (a member with a non-solid above), falling back to the most common overall, so grass tops stay grass and cliff
+  (a member with a non-solid above), falling back to the most common overall, so grass tops stay grass, snowed ground is
+  snow (`LodSnow`: a layer turns the block under it to snow and itself to air, across the chunk border too; the mesher gives a snowed cell's sides the block under it) and cliff
   faces turn stone below them.
 - **Band per column**: from one chunk under the lowest surface of the 3x3 column neighborhood up to the first all-air
   chunk above `MaxHeight` plus tree reach, plus the sky layers' chunks. All-air chunks are not stored.

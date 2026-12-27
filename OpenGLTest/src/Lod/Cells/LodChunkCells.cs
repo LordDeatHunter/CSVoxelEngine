@@ -89,16 +89,19 @@ internal sealed class LodChunkCells
 
     /// <summary>
     /// Builds the cells of a chunk holding <paramref name="blocks"/>, or returns null when every cell is air (nothing
-    /// to store). Reads the storage once; safe on any thread (see <see cref="ChunkBlocks"/>).
+    /// to store). <paramref name="above"/> is the chunk over it, whose lowest snow may lie on this one's top row
+    /// (<see cref="LodSnow"/>). Reads each storage once; safe on any thread (see <see cref="ChunkBlocks"/>).
     /// </summary>
-    internal static LodChunkCells? FromBlocks(ChunkBlocks blocks)
+    internal static LodChunkCells? FromBlocks(ChunkBlocks blocks, ChunkBlocks? above = null)
     {
         var palette = blocks.IdSpan;
-        if (palette.Length == 1)
+        var snowed = LodSnow.IsIn(blocks) || (above != null && LodSnow.IsIn(above));
+        if (palette.Length == 1 && (!snowed || palette[0] == 0))
             return palette[0] == 0 ? null : new LodChunkCells(palette[0], null, null, null);
 
         Span<ushort> dense = stackalloc ushort[Chunk.BlockCount];
         blocks.CopyRun(0, Chunk.BlockCount, dense);
+        if (snowed) LodSnow.Settle(dense, above);
         Span<ushort> cells = stackalloc ushort[CellCount];
         Span<byte> tops = stackalloc byte[CellCount];
 

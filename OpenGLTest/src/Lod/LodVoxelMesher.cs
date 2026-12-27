@@ -259,7 +259,7 @@ internal static class LodVoxelMesher
         {
             if (id == Below) return Unseen;
             if (id == 0) return Clear;
-            return MapColors.KindOf(id) switch
+            return LodCellRules.KindOf(id) switch
             {
                 MapCellKind.Solid => BlockType.ById[id] is { Translucent: false } ? Opaque : SeeThrough,
                 MapCellKind.Fluid => Fluid,
@@ -405,7 +405,7 @@ internal static class LodVoxelMesher
             var normal = Chunk.CubeFaces[face].normal;
             int nx = x + (int)normal.X, ny = y + (int)normal.Y, nz = z + (int)normal.Z;
             var id = _grid[Index(x, y, z)];
-            var key = 0x80000000u | id;
+            var key = 0x80000000u;
             if (Occludes(KindAt(nx, ny, nz)))
             {
                 if (!IsSkirt(face, x, z, nx, ny, nz)) return 0;
@@ -414,10 +414,20 @@ internal static class LodVoxelMesher
             }
             // A see-through block (glass, ice) shows no face against more of itself, as in a chunk
             else if (kind == SeeThrough && IdAt(nx, ny, nz) == id) return 0;
+            else if (face != TopFace) id = UnderSnow(x, y, z, id);
 
+            key |= id;
             if (SkyOpen(nx, ny, nz)) key |= 1u << 24;
             if (KindAt(nx, ny, nz) == Fluid) key |= SubmergedKey | (uint)(SurfaceAbove(nx, ny, nz) & 0xFF) << 16;
             return key;
+        }
+
+        // What the side of a cell shows: snow lies on top only, so a snowed cell's sides are the block it lies on, or a snowed
+        // forest would be white from the side too. The ground's own cell went to the snow (LodSnow); the one under it is the closest
+        private ushort UnderSnow(int x, int y, int z, ushort id)
+        {
+            if (MapColors.KindOf(id) != MapCellKind.Cover || KindAt(x, y - 1, z) != Opaque) return id;
+            return IdAt(x, y - 1, z);
         }
 
         // A skirt is the side face of a cell toward the next chunk column where the cell beside it there is that

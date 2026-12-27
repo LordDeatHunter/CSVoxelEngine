@@ -29,12 +29,17 @@ internal sealed class LodColumnReader(ChunkManager chunks)
         var (cyMin, ceiling) = Band(cx, cz);
         var band = new List<LodChunkCells?>();
         var filled = true;
+        ChunkBlocks? blocks = null;
         for (var cy = cyMin; filled || cy * Chunk.Size <= ceiling; cy++)
         {
             if (stopped()) return null;
-            var cells = ReadChunk(cx, cy, cz, distant);
+            blocks ??= ReadChunk(cx, cy, cz, distant);
+            // Snow on a chunk's top row lies in the chunk over it, which a filled chunk's band goes on to anyway
+            var above = blocks.IdSpan is [BlockType.Air] ? null : ReadChunk(cx, cy + 1, cz, distant);
+            var cells = LodChunkCells.FromBlocks(blocks, above);
             band.Add(cells);
             filled = cells != null;
+            blocks = above;
         }
 
         var skyLo = FloorDiv(WorldGenerationConfig.SkyIslandBottomY);
@@ -43,11 +48,19 @@ internal sealed class LodColumnReader(ChunkManager chunks)
         var upperRows = UpperSkyRows(cx, cz, firstHi);
         var sky = new LodChunkCells?[skyHi - skyLo + 1];
         var anySky = false;
-        for (var cy = Math.Max(skyLo, cyMin + band.Count); cy <= skyHi; cy++)
+        ChunkBlocks? over = null;
+        for (var cy = skyHi; cy >= Math.Max(skyLo, cyMin + band.Count); cy--)
         {
             if (stopped()) return null;
-            if (cy > firstHi && (upperRows & (1UL << (cy - firstHi - 1))) == 0 && !IsLoaded(cx, cy, cz)) continue;
-            anySky |= (sky[cy - skyLo] = ReadChunk(cx, cy, cz, distant)) != null;
+            if (cy > firstHi && (upperRows & (1UL << (cy - firstHi - 1))) == 0 && !IsLoaded(cx, cy, cz))
+            {
+                over = null;
+                continue;
+            }
+
+            var row = ReadChunk(cx, cy, cz, distant);
+            anySky |= (sky[cy - skyLo] = LodChunkCells.FromBlocks(row, over)) != null;
+            over = row;
         }
 
         if (anySky)
@@ -127,22 +140,31 @@ internal sealed class LodColumnReader(ChunkManager chunks)
         return true;
     }
 
-    // One chunk's cells: live when loaded (any later write re-reports it), else saved, else filled by the source
-    private LodChunkCells? ReadChunk(int cx, int cy, int cz, bool distant)
+    /// <summary>The cells of one loaded chunk as it stands, or false when it is not loaded.</summary>
+    internal bool TryReadLoaded(int cx, int cy, int cz, out LodChunkCells? cells)
+    {
+        cells = null;
+        if (!IsLoaded(cx, cy, cz)) return false;
+        cells = LodChunkCells.FromBlocks(ReadChunk(cx, cy, cz, distant: false), ReadChunk(cx, cy + 1, cz, distant: false));
+        return true;
+    }
+
+    // One chunk's blocks: live when loaded (any later write re-reports it), else saved, else filled by the source
+    private ChunkBlocks ReadChunk(int cx, int cy, int cz, bool distant)
     {
         if (chunks.Chunks.TryGetValue(cx, cy, cz, out var live) && live.IsBlockDataReady)
         {
             live.TakeLodStale();
-            return LodChunkCells.FromBlocks(live.Storage);
+            return live.Storage;
         }
 
         if (chunks.SaveStore?.TryLoad(ChunkKey.Pack(cx, cy, cz), out var saved) == true)
-            return LodChunkCells.FromBlocks(saved.Storage);
+            return saved.Storage;
 
         var chunk = new Chunk(null!, new Vector3(cx, cy, cz), generateBlockData: false);
         if (distant) chunks.WorldSource.FillDistant(chunk);
         else chunks.WorldSource.Fill(chunk);
-        return LodChunkCells.FromBlocks(chunk.Storage);
+        return chunk.Storage;
     }
 
     private static int FloorDiv(int y) => y >= 0 ? y / Chunk.Size : (y - Chunk.Size + 1) / Chunk.Size;
