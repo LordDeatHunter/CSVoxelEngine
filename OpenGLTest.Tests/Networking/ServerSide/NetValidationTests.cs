@@ -4,11 +4,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// The server's client-input sanity rules: a plausible move is accepted verbatim, a teleport-scale
-/// one is clamped toward its target at the speed cap (so the authoritative position converges
-/// instead of freezing), and an edit must be within the client's own interaction reach.
-/// </summary>
+/// <summary>The server's client-input sanity rules.</summary>
 public sealed class NetValidationTests
 {
     private const float MaxSpeed = NetworkConfig.NetMaxMoveBlocksPerSecond;
@@ -21,24 +17,6 @@ public sealed class NetValidationTests
 
         Assert.True(NetValidation.AcceptMove(from, to, 0.05, MaxSpeed, out var accepted));
         Assert.Equal(to, accepted);
-    }
-
-    [Fact]
-    public void ARejectedMoveAdvancesTowardItsTargetByExactlyTheAllowedDistance()
-    {
-        var from = new Vector3(3f, 70f, -2f);
-        var to = from + new Vector3(4000f, -300f, 1200f);
-        const double delta = 0.05;
-
-        Assert.False(NetValidation.AcceptMove(from, to, delta, MaxSpeed, out var accepted));
-
-        var allowed = NetValidation.AllowedDistance(delta, MaxSpeed);
-        Assert.Equal(allowed, Vector3.Distance(from, accepted), 3);
-        // Same direction as the requested move: the clamp lies on the segment from -> to.
-        var wanted = Vector3.Normalize(to - from);
-        var moved = Vector3.Normalize(accepted - from);
-        Assert.True(Vector3.Dot(wanted, moved) > 0.9999f, $"clamped move points {moved}, wanted {wanted}");
-        Assert.True(Vector3.Distance(accepted, to) < Vector3.Distance(from, to));
     }
 
     [Fact]

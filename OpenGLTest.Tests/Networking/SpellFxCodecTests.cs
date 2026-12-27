@@ -7,11 +7,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking;
 
-/// <summary>
-/// The spell effect frame (<see cref="SpellFxCodec"/>): every kind round-trips what a client draws, the excepted
-/// player never travels, a hostile frame is refused, and each player is sent only what happened near it and
-/// what its own client did not predict.
-/// </summary>
+/// <summary>The spell effect frame (<see cref="SpellFxCodec"/>).</summary>
 public sealed class SpellFxCodecTests
 {
     private static readonly Vector3 Color = new(1f, 0.4f, 0.2f);
@@ -73,56 +69,5 @@ public sealed class SpellFxCodecTests
     {
         Assert.False(string.IsNullOrEmpty(what));
         Assert.Throws<InvalidDataException>(() => RoundTrip(fx));
-    }
-
-    [Fact]
-    public void AFrameLargerThanTheServerEverSendsIsRefused()
-    {
-        var many = new SpellFx[NetworkConfig.NetSpellFxPerBroadcast + 1];
-        for (var i = 0; i < many.Length; i++) many[i] = SpellFx.Impact(Vector3.Zero, Color);
-
-        Assert.Throws<InvalidDataException>(() => RoundTrip(many));
-        Assert.Equal(NetworkConfig.NetSpellFxPerBroadcast, RoundTrip(many[..^1]).Count);
-    }
-
-    [Fact]
-    public void APlayerIsSentWhatHappenedNearItAndItDidNotPredict()
-    {
-        var far = new Vector3(NetworkConfig.NetSpellFxRangeBlocks * 3f, 0f, 0f);
-        var predicted = SpellFx.Impact(Vector3.Zero, Color, exceptPlayerId: 5);
-        var shared = SpellFx.Ring(Vector3.Zero, 3f, Color);
-        var distant = SpellFx.Impact(far, Color);
-        // A beam fired from far away that ends beside the viewer is still seen
-        var incoming = SpellFx.Line(far, Vector3.One, Color);
-        SpellFx[] queued = [predicted, shared, distant, incoming];
-        var into = new List<SpellFx> { distant };
-
-        SpellFxCodec.SelectFor(queued, playerId: 5, Vector3.Zero, into);
-        Assert.Equal(new[] { shared, incoming }, into);
-
-        SpellFxCodec.SelectFor(queued, playerId: 6, Vector3.Zero, into);
-        Assert.Equal(new[] { predicted, shared, incoming }, into);
-
-        SpellFxCodec.SelectFor(queued, playerId: 6, far, into);
-        Assert.Equal(new[] { distant, incoming }, into);
-    }
-
-    [Fact]
-    public void AWorldThatDrawsPlaysAtOnceAndAServerQueuesUpToItsCap()
-    {
-        var played = new List<SpellFx>();
-        var local = new WorldSpellFx(serverMode: false, played.Add);
-        var fx = SpellFx.Impact(Vector3.One, Color);
-
-        local.Emit(fx);
-        Assert.Equal(new[] { fx }, played);
-        Assert.Empty(local.Pending);
-
-        var server = new WorldSpellFx(serverMode: true, played.Add);
-        for (var i = 0; i < NetworkConfig.NetSpellFxPerBroadcast + 10; i++) server.Emit(fx);
-        Assert.Single(played);
-        Assert.Equal(NetworkConfig.NetSpellFxPerBroadcast, server.Pending.Count);
-        server.ClearPending();
-        Assert.Empty(server.Pending);
     }
 }

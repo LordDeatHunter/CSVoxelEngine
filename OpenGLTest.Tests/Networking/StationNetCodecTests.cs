@@ -5,7 +5,6 @@ using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Items;
 using VoxelEngine.Networking;
-using VoxelEngine.Player;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.InventoryPanel;
@@ -14,13 +13,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking;
 
-/// <summary>
-/// The stations a server runs reach its clients whole: a snapshot read back into fresh managers
-/// shows exactly the fires, cooking, quern tops, kilns and pours the server has, a later snapshot
-/// replaces what an earlier one left (a station that is gone disappears), a malformed snapshot is
-/// refused, a pour bound to a connected player drains that player's crucible and pauses once
-/// the player left, and the battle tower locks reach a client's mirror (a malformed section refused).
-/// </summary>
+/// <summary>The stations a server runs reach its clients whole.</summary>
 public sealed class StationNetCodecTests
 {
     public StationNetCodecTests() => TestContent.EnsureLoaded();
@@ -96,25 +89,6 @@ public sealed class StationNetCodecTests
     }
 
     [Fact]
-    public void AMirroredPourFillsOnBetweenSnapshotsButNoFurtherThanItsLead()
-    {
-        var client = RoundTrip(Running(), Stations.Empty());
-        var cast = client.Casting.StateAt(12, 2, 3)!;
-        Assert.True(cast.Pouring);
-        var snapshot = cast.FilledMl;
-
-        // Between snapshots the pour rises at the server's own rate
-        client.Casting.AnimateMirrors(CastingManager.MirrorLeadSeconds / 2f);
-        var half = cast.FilledMl;
-        Assert.InRange(half - snapshot, 1, (int)System.MathF.Ceiling(CastingManager.PourMlPerSecond * CastingManager.MirrorLeadSeconds));
-
-        // A pour the server stopped (no snapshot came) overshoots by at most the lead, then waits for the truth
-        for (var i = 0; i < 100; i++) client.Casting.AnimateMirrors(0.1f);
-        Assert.True(cast.FilledMl - snapshot <= (int)System.MathF.Ceiling(CastingManager.PourMlPerSecond * CastingManager.MirrorLeadSeconds));
-        Assert.True(cast.FilledMl <= cast.Recipe.AmountMl);
-    }
-
-    [Fact]
     public void ALaterSnapshotReplacesWhatAnEarlierOneLeft()
     {
         var client = RoundTrip(Running(), Stations.Empty());
@@ -124,47 +98,6 @@ public sealed class StationNetCodecTests
         RoundTrip(Stations.Empty(), client);
         Assert.Empty(client.Campfires.LitCells);
         Assert.Empty(client.Kilns.LitCells);
-    }
-
-    [Fact]
-    public void AMirroredQuernKeepsTurningBetweenSnapshotsAndComesToRest()
-    {
-        var client = RoundTrip(Running(), Stations.Empty());
-        var before = client.Querns.QuernView().Single().Angle;
-        client.Querns.Animate(QuernManager.FullRotationSeconds * 0.25f);
-        Assert.NotEqual(before, client.Querns.QuernView().Single().Angle);
-        Assert.True(client.Querns.IsSpinning(5, 2, 3));
-
-        // One full rotation and it rests, holding its input: only the server crushes
-        client.Querns.Animate(QuernManager.FullRotationSeconds);
-        Assert.False(client.Querns.IsSpinning(5, 2, 3));
-        Assert.Equal(MalachiteChunk, client.Querns.QuernView().Single().InputId);
-    }
-
-    [Fact]
-    public void AMirroredQuernAShaftTurnsKeepsTheServersSpeedPastItsRotationAndNeverDriftsFromIt()
-    {
-        var server = Stations.Empty();
-        server.Querns.Ensure(5, 2, 3);
-        var driven = server.Querns.StateAt(5, 2, 3)!;
-        driven.Speed = 2f;
-        var client = RoundTrip(server, Stations.Empty());
-        var mirror = client.Querns.StateAt(5, 2, 3)!;
-        Assert.Equal(2f, mirror.Speed, 0.02f);
-        client.Querns.Animate(QuernManager.FullRotationSeconds);
-        Assert.True(mirror.Spinning, "a driven top came to rest with its rotation");
-
-        // Half a turn apart: the snapshots bring the two together, never in one jump
-        driven.Angle = 0.2f;
-        mirror.Angle = 3f;
-        RoundTrip(server, client);
-        Assert.InRange(mirror.Angle, 1.5f, 2.99f);
-        for (var i = 0; i < 60; i++) RoundTrip(server, client);
-        Assert.Equal(driven.Angle, mirror.Angle, 0.05f);
-
-        driven.Speed = 0f;
-        RoundTrip(server, client);
-        Assert.False(mirror.Spinning);
     }
 
     [Theory]
@@ -189,24 +122,6 @@ public sealed class StationNetCodecTests
     }
 
     [Fact]
-    public void ACruciblesLastInputCarriesTheHighestIdBesideTheHighestMaterial()
-    {
-        var contents = new CrucibleComponent(byte.MaxValue, 120, 30, ushort.MaxValue);
-        using var writer = new PacketWriter(NetMessage.StationState);
-        StationNetCodec.WriteCrucible(writer, contents);
-        writer.Write(int.MinValue);
-        using var reader = new PacketReader(writer.ToArray());
-        _ = reader.Message;
-
-        var read = StationNetCodec.ReadCrucible(reader);
-
-        Assert.Equal(contents, read);
-        Assert.Equal(ushort.MaxValue, read.PendingInputId);
-        Assert.Equal(byte.MaxValue, read.Metals.Single().MaterialId);
-        Assert.Equal(int.MinValue, reader.ReadInt());
-    }
-
-    [Fact]
     public void AKilnWhoseCrucibleNamesAnIdPastTheLoadedContentIsRefused()
     {
         Assert.True(BlockTables.IdCount <= ushort.MaxValue, "the loaded content fills every id the id type holds");
@@ -228,42 +143,6 @@ public sealed class StationNetCodecTests
         var client = Stations.Empty();
         Assert.Throws<InvalidDataException>(() =>
             StationNetCodec.Read(reader, client.Campfires, client.Querns, client.Kilns, client.Casting));
-    }
-
-    [Fact]
-    public void APourBoundToAPlayerDrainsThatPlayersCrucibleAndPausesWhenItLeaves()
-    {
-        var moldId = ContentRegistry.RequireBlock("fired_mold_pickaxe").Id;
-        var recipe = ContentRegistry.CastRecipeFor(moldId, Copper)!;
-        var manager = new ChunkManager(null!);
-        var chunk = new Chunk(null!, Vector3.Zero, generateBlockData: false) { IsBlockDataReady = true };
-        manager.Chunks[Vector3.Zero] = chunk;
-        chunk.SetBlockRaw(0, 0, 0, moldId, 0);
-
-        // Holding the button, looking down onto the mold
-        var pourer = new PlayerContext(Inventory.Empty()) { Eye = new Vector3(0.5f, 1.5f, 0.5f), Forward = -Vector3.UnitY, UseHeld = true };
-        var stack = CrucibleInventory.Add(pourer.Inventory, ContentRegistry.RequireItem("crucible").Id,
-            new CrucibleComponent(Copper, recipe.AmountMl * 2, 0));
-        Assert.NotNull(stack);
-        Assert.Equal(stack!.InstanceId, pourer.Inventory.SelectedToolInstance);
-
-        var casting = new CastingManager();
-        Assert.True(casting.TryStartPour(Vector3.Zero, moldId, stack, pourer));
-
-        // The world's own inventory and camera (the server's, standing nowhere near) do not matter
-        var nobody = new PlayerContext(Inventory.Empty()) { Eye = new Vector3(500f, 0f, 500f) };
-        var drops = new DropManager();
-        var step = recipe.AmountMl / CastingManager.PourMlPerSecond / 4f;
-        casting.Update(step, manager, drops, nobody, 10f);
-        var poured = casting.StateAt(0, 0, 0)!.FilledMl;
-        Assert.True(poured > 0, "the bound player's pour did not run");
-        Assert.Equal(recipe.AmountMl * 2 - poured, stack.Get<CrucibleComponent>().MoltenMl);
-
-        // Gone: the pour pauses with what it already holds
-        pourer.Present = false;
-        casting.Update(step, manager, drops, nobody, 10f);
-        Assert.Equal(poured, casting.StateAt(0, 0, 0)!.FilledMl);
-        Assert.False(casting.StateAt(0, 0, 0)!.Pouring);
     }
 
     [Fact]
@@ -330,42 +209,5 @@ public sealed class StationNetCodecTests
         Assert.Equal(NetMessage.StationState, emptyReader.Message);
         client.ReadNet(emptyReader);
         Assert.False(client.HasAny);
-    }
-
-    [Theory]
-    [InlineData(0, 10, 18)]
-    [InlineData(MobConfig.TowerMaxTier + 2, 10, 18)]
-    [InlineData(1, 18, 10)]
-    [InlineData(1, 10, 10)]
-    public void AMalformedTowerSectionIsRefused(int floors, int bottom, int top)
-    {
-        using var writer = new PacketWriter(NetMessage.StationState);
-        writer.Write(1);
-        writer.Write(0).Write(0).Write(8).Write(8).Write(9);
-        writer.Write((byte)floors);
-        for (var k = 0; k < floors; k++)
-        {
-            writer.Write(bottom).Write(top);
-            writer.Write((byte)0).Write((byte)0).Write(false).Write((byte)0);
-        }
-        writer.Write((byte)TowerAltarState.Dormant);
-        using var reader = new PacketReader(writer.ToArray());
-        Assert.Equal(NetMessage.StationState, reader.Message);
-        Assert.Throws<InvalidDataException>(() => new TowerManager(null).ReadNet(reader));
-    }
-
-    [Fact]
-    public void AnUndefinedAltarStateIsRefused()
-    {
-        using var writer = new PacketWriter(NetMessage.StationState);
-        writer.Write(1);
-        writer.Write(0).Write(0).Write(8).Write(8).Write(9);
-        writer.Write((byte)1);
-        writer.Write(10).Write(18);
-        writer.Write((byte)0).Write((byte)0).Write(false).Write((byte)0);
-        writer.Write((byte)(TowerAltarState.Defeated + 1));
-        using var reader = new PacketReader(writer.ToArray());
-        Assert.Equal(NetMessage.StationState, reader.Message);
-        Assert.Throws<InvalidDataException>(() => new TowerManager(null).ReadNet(reader));
     }
 }

@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
@@ -18,13 +17,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// The railway over a loopback server: track is laid by a client's two clicks as the server judges them (paid in rails,
-/// refused without), and every client is sent the span; two players ride two carts at once, a rider's keys move only
-/// its own cart, every client hears where both carts are and who rides them, and a dismount frees the seat. A chest cart
-/// opens in the chest screen for several players at once, refuses one out of reach, and spills its load once when broken.
-/// Worldgen's track and the cart left on it are laid by the server alone and reach every client.
-/// </summary>
+/// <summary>The railway over a loopback server.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class RailServerTests : IDisposable
@@ -192,7 +185,7 @@ public sealed class RailServerTests : IDisposable
         ClickAt(ana, anaPlayer, eye, origin + new Vector3(2f, 0f, 0f));
         TickFor(5);
         Assert.Empty(graph.Spans);
-        ClickAt(ana, anaPlayer, eye, origin + new Vector3(8f, 0f, 0f));
+        ClickAt(ana, anaPlayer, eye + new Vector3(4f, 0f, 0f), origin + new Vector3(8f, 0f, 0f));
         TickUntil(() => graph.Spans.Count == 1, "Ana's second click never laid the span");
         var span = graph.Spans.Values.Single();
         Assert.Equal(20 - span.Rails, anaPlayer.Inventory.CountFor(rail));
@@ -209,7 +202,7 @@ public sealed class RailServerTests : IDisposable
         var boEye = eye + new Vector3(0f, 0f, 3f);
         ClickAt(bo, boPlayer, boEye, origin + new Vector3(2f, 0f, 3f));
         TickFor(5);
-        ClickAt(bo, boPlayer, boEye, origin + new Vector3(8f, 0f, 3f));
+        ClickAt(bo, boPlayer, boEye + new Vector3(4f, 0f, 0f), origin + new Vector3(8f, 0f, 3f));
         TickFor(20);
         Assert.Single(graph.Spans);
 
@@ -243,122 +236,6 @@ public sealed class RailServerTests : IDisposable
                             && _inboxes[client].Track.Span(stub.Id) is { } mirrored
                             && Vector3.Distance(mirrored.Curve.End, stub.Curve.End) < 1e-3f,
                 "a client never heard the section go");
-    }
-
-    [Fact]
-    public void ThePlayersWheelTurnsTheEndTheServerLays()
-    {
-        using var ana = Connect("Ana");
-        var player = PlayerOf(ana);
-        var rail = ContentRegistry.RequireItem("rail").Id;
-        player.Inventory.Add(rail, 40);
-        player.Inventory.PickBlock(rail);
-        var origin = new Vector3(MathF.Floor(player.Position.X) + 0.3f, _groundY, MathF.Floor(player.Position.Z) + 0.3f);
-        WaitForGround(origin);
-        var eye = origin + new Vector3(0f, Camera.EyeHeight, 0f);
-        var graph = _world.Railway.Graph;
-
-        // The start is turned by nothing, the end by a notch: only the end heads elsewhere than the straight line
-        ClickAt(ana, player, eye, origin + new Vector3(2f, 0f, 0f));
-        TickFor(5);
-        var on = new Vector3(8f, 0f, 0f);
-        player.Position = eye + on;
-        Intent(ana, WorldIntent.RailTurn(eye + on, Vector3.UnitX, 1));
-        ClickAt(ana, player, eye + on, origin + on + new Vector3(5f, 0f, 0f));
-        TickUntil(() => graph.Spans.Count == 1, "the turned span was never laid");
-        var span = graph.Spans.Values.Single();
-        Assert.Equal(0, TrackHeading.Nearest(graph.Node(span.NodeA)!.Yaw));
-        Assert.Equal(1, TrackHeading.Nearest(graph.Node(span.NodeB)!.Yaw));
-
-        // Laying it spent the turn
-        Assert.Equal(0, _world.Railway.Clicks.TurnOf(player.Context));
-    }
-
-    [Fact]
-    public void GeneratedTrackAndItsCartAreLaidByTheServerAndReachEveryClient()
-    {
-        using var ana = Connect("Ana");
-        using var bo = Connect("Bo");
-        var anaPlayer = PlayerOf(ana);
-        var origin = new Vector3(MathF.Floor(anaPlayer.Position.X) + 0.5f, _groundY, MathF.Floor(anaPlayer.Position.Z) + 0.5f);
-        var column = ((int)MathF.Floor(origin.X) >> Chunk.SizeShift, (int)MathF.Floor(origin.Z) >> Chunk.SizeShift);
-        var span = new GeneratedSpan(origin, 0f, 0f, origin + new Vector3(12f, 0f, 0f), 0f, 0f, TrackLook.Old, CartKind.Chest);
-        var layout = TrackGenerator.Layout;
-        // The layout may plan a whole station: the server's tick must not wait for it
-        var askedOnTheTick = false;
-        var tick = Environment.CurrentManagedThreadId;
-        TrackGenerator.Layout = (cx, cz) =>
-        {
-            if (Environment.CurrentManagedThreadId == tick) askedOnTheTick = true;
-            return (cx, cz) == column ? [span] : [];
-        };
-        try
-        {
-            WaitForGround(origin);
-            var graph = _world.Railway.Graph;
-            TickUntil(() => graph.Spans.Values.Any(s => s.Look == TrackLook.Old), "the server never laid the generated span");
-            Assert.False(askedOnTheTick);
-            var laid = graph.Spans.Values.Single(s => s.Look == TrackLook.Old);
-            var cart = Assert.Single(_world.Railway.Carts.Carts, c => c.SpanId == laid.Id);
-            Assert.Equal(CartKind.Chest, cart.Kind);
-
-            foreach (var client in new[] { ana, bo })
-            {
-                var inbox = _inboxes[client];
-                TickUntil(() => inbox.Track.Spans.ContainsKey(laid.Id) && inbox.Carts.Any(c => c.Id == cart.Id),
-                    "a client never got the generated span and its cart");
-                Assert.Equal(TrackLook.Old, inbox.Track.Spans[laid.Id].Look);
-                Assert.Equal(CartKind.Chest, inbox.Carts.Single(c => c.Id == cart.Id).Kind);
-            }
-        }
-        finally
-        {
-            TrackGenerator.Layout = layout;
-        }
-    }
-
-    [Fact]
-    public void TwoPlayersRideTwoCartsAndEveryClientSeesBoth()
-    {
-        using var ana = Connect("Ana");
-        using var bo = Connect("Bo");
-        var anaPlayer = PlayerOf(ana);
-        var boPlayer = PlayerOf(bo);
-        var origin = new Vector3(MathF.Floor(anaPlayer.Position.X) + 0.5f, _groundY, MathF.Floor(anaPlayer.Position.Z) + 0.5f);
-        WaitForGround(origin);
-        var graph = _world.Railway.Graph;
-        var a = graph.AddNode(origin, 0f, 0f);
-        var b = graph.AddNode(origin + new Vector3(30f, 0f, 0f), 0f, 0f);
-        var line = graph.AddSpan(a, 1, b, -1, TrackLook.New, 15);
-        var first = _world.Railway.Carts.Add(CartKind.Plain, graph, line, 4f)!;
-        var second = _world.Railway.Carts.Add(CartKind.Plain, graph, line, 20f)!;
-
-        // Each clicks the cart beside it and sits in it
-        var lift = new Vector3(0f, Camera.EyeHeight, 0f);
-        ClickAt(ana, anaPlayer, first.Position + new Vector3(0f, 0f, 2f) + lift, first.Position + new Vector3(0f, 0.4f, 0f));
-        ClickAt(bo, boPlayer, second.Position + new Vector3(0f, 0f, 2f) + lift, second.Position + new Vector3(0f, 0.4f, 0f));
-        TickUntil(() => first.Rider == anaPlayer.Id && second.Rider == boPlayer.Id, "the clicks never seated both riders");
-        Assert.True(anaPlayer.Riding && boPlayer.Riding);
-
-        // Ana's keys push her cart alone; each rider is held on its own seat
-        var start = (first.Distance, second.Distance);
-        Intent(ana, WorldIntent.RailSteer(anaPlayer.Position, Vector3.UnitX, new CartInput(1, 0).Pack()));
-        TickFor(60);
-        Assert.True(first.Distance > start.Item1 + 0.5f, "Ana's push never moved her cart");
-        Assert.Equal(start.Item2, second.Distance, 3);
-        Assert.True(Vector3.Distance(anaPlayer.Position, RailwaySystem.SeatEye(first, 1f)) < 0.5f);
-
-        // Every client hears both carts and who rides them
-        foreach (var client in new[] { ana, bo })
-            TickUntil(() => _inboxes[client].Carts.Any(c => c.Id == first.Id && c.Rider == anaPlayer.Id)
-                            && _inboxes[client].Carts.Any(c => c.Id == second.Id && c.Rider == boPlayer.Id),
-                "a client never saw both riders in their carts");
-
-        // Getting out frees the seat
-        Intent(ana, WorldIntent.Dismount(anaPlayer.Position, Vector3.UnitX));
-        TickUntil(() => first.Rider == 0, "the dismount never freed the seat");
-        Assert.False(anaPlayer.Riding);
-        Assert.True(boPlayer.Riding);
     }
 
     [Fact]

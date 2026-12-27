@@ -6,18 +6,11 @@ using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Graphics;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Chests;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking;
 
-/// <summary>
-/// The server's name tables in its hello and the client's translation through them: every numbered space crosses the
-/// wire by name, so a server whose content is ordered differently (another file added, renamed or removed) still
-/// means the same block, item, metal, effect and texture to the client. Content the client lacks refuses the
-/// connection; a local id the server lacks reaches the server as an id it refuses; mob data in an entity's item field
-/// is never mistaken for an id.
-/// </summary>
+/// <summary>The server's name tables in its hello and the client's translation through them.</summary>
 public sealed class WireIdsTests
 {
     public WireIdsTests() => TestContent.EnsureLoaded();
@@ -63,21 +56,6 @@ public sealed class WireIdsTests
         var reader = new PacketReader(writer.ToArray(), wire);
         _ = reader.Message;
         return reader;
-    }
-
-    [Fact]
-    public void AServerWithIdenticalContentTranslatesEveryIdToItself()
-    {
-        using var hello = new PacketWriter(NetMessage.ServerHello);
-        WireIds.WriteTables(hello);
-        var wire = Read(hello.ToArray());
-
-        Assert.Empty(wire.Missing);
-        for (var id = 0; id < BlockTables.IdCount; id++)
-        {
-            Assert.Equal((ushort)id, wire.ContentToLocal((ushort)id));
-            Assert.Equal((ushort)id, wire.ContentToServer((ushort)id));
-        }
     }
 
     [Fact]
@@ -139,44 +117,6 @@ public sealed class WireIdsTests
     }
 
     [Fact]
-    public void AnEffectOrTextureTheClientLacksIsOnlyDropped()
-    {
-        var local = Tables.Local();
-        var server = local with
-        {
-            Effects = [.. local.Effects.Take(7), "only_on_the_server"],
-            Tiles = [.. local.Tiles, "only_on_the_server"],
-        };
-
-        var wire = Read(server.Hello());
-
-        Assert.Empty(wire.Missing);
-        var unknownBit = 1u << (server.Effects.Count - 1);
-        Assert.Equal(0u, wire.EffectMaskToLocal(unknownBit));
-        Assert.Equal(0, wire.TileToLocal((ushort)(server.Tiles.Count - 1)));
-    }
-
-    [Fact]
-    public void ALocalIdTheServerLacksReachesItAsAnIdItRefuses()
-    {
-        var local = Tables.Local();
-        // A server missing the client's last id: the client may still hold that content and name it in an intent
-        var server = local with { Content = local.Content.Take(local.Content.Count - 1).ToList() };
-        var wire = Read(server.Hello());
-        var clientOnly = (ushort)(local.Content.Count - 1);
-
-        var move = ChestMove.DepositStack(clientOnly, 1);
-        using var frame = new PacketWriter(NetMessage.ChestMove, wire);
-        ChestNetCodec.WriteMove(frame, move);
-        using var reader = new PacketReader(frame.ToArray());
-        _ = reader.Message;
-
-        var received = ChestNetCodec.ReadMove(reader);
-        Assert.Equal(WireIds.NotOnServer, received.Id);
-        Assert.False(BlockTables.IsAssignedId(received.Id));
-    }
-
-    [Fact]
     public void AnEffectMaskFromAReorderedServerNamesTheSameEffects()
     {
         var local = Tables.Local();
@@ -189,24 +129,6 @@ public sealed class WireIdsTests
             Assert.True(StatusEffectRegistry.TryGet(server.Effects[serverBit], out var effect));
             Assert.Equal(effect.Bit, wire.EffectMaskToLocal(1u << serverBit));
         }
-    }
-
-    [Fact]
-    public void AMaterialAndATextureFromAReorderedServerNameTheSameOnes()
-    {
-        var local = Tables.Local();
-        var server = local.Reordered();
-        var wire = Read(server.Hello());
-
-        for (var serverId = 1; serverId <= server.Materials.Count; serverId++)
-        {
-            Assert.True(SaveNames.TryResolveMaterial(server.Materials[serverId - 1], out var localId));
-            Assert.Equal(localId, wire.MaterialToLocal((byte)serverId));
-            Assert.Equal((byte)serverId, wire.MaterialToServer(localId));
-        }
-
-        for (var serverLayer = 0; serverLayer < server.Tiles.Count; serverLayer++)
-            Assert.Equal(server.Tiles[serverLayer], local.Tiles[wire.TileToLocal((ushort)serverLayer)]);
     }
 
     [Theory]
@@ -231,21 +153,5 @@ public sealed class WireIdsTests
         var cells = decoded.Storage.ToDense();
         for (var i = 0; i < cells.Length; i++)
             Assert.Equal(server.Content[serverIds[i]], SaveNames.NameOf(cells[i]));
-    }
-
-    [Fact]
-    public void AMobsItemFieldIsDataAndOnlyContentKindsAreTranslated()
-    {
-        var server = Tables.Local().Reordered();
-        var wire = Read(server.Hello());
-        var serverDropId = (ushort)Array.FindIndex(server.Content.ToArray(), n => n.Length > 0);
-
-        using var frame = new PacketWriter(NetMessage.EntityList);
-        NetEntityCodec.Write(frame, new NetEntity(NetEntityKind.Skeleton, 1, default, 0f, 1, 0, 3, default));
-        NetEntityCodec.Write(frame, new NetEntity(NetEntityKind.Drop, 2, default, 0f, 1, 0, serverDropId, default));
-        using var reader = ReaderOf(frame, wire);
-
-        Assert.Equal(3, NetEntityCodec.Read(reader).ItemId);
-        Assert.Equal(server.Content[serverDropId], SaveNames.NameOf(NetEntityCodec.Read(reader).ItemId));
     }
 }

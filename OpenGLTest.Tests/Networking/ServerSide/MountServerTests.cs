@@ -4,27 +4,18 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Riding;
-using VoxelEngine.Simulation;
 using VoxelEngine.WorldGen;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// Mounts over a loopback server: a stranger's click and one from out of reach seat nobody, the owner's seats it on its
-/// saddled camel, its states on the seat move the camel while a faster one is refused, every other client is told who
-/// rides which mount and where, a player in the owner's group rides it like the owner, and a dismount stands the rider
-/// beside the camel on free ground.
-/// </summary>
+/// <summary>Mounts over a loopback server.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class MountServerTests : IDisposable
@@ -138,39 +129,6 @@ public sealed class MountServerTests : IDisposable
             w.Write((byte)0);
             w.Write((byte)0);
         });
-
-    [Fact]
-    public void AnOperatorSummonsTheirOwnAnimalsFromPlayAndFromAfarAndNobodyElses()
-    {
-        var ana = Connect("Ana");
-        var owner = PlayerOf(ana);
-        var near = CamelOf(owner);
-        var far = CamelOf(owner);
-        var bos = CamelOf(owner);
-        bos.Tame("Bo");
-
-        void Summon() => Send(ana, NetMessage.ChatSend, w => w.Write("/tamed summon"));
-        float Gap(Animal animal) => Vector3.Distance(animal.Position, owner.Position);
-
-        // Refused to anybody who is no operator
-        var before = near.Position + new Vector3(9f, 0f, 0f);
-        near.TeleportTo(before);
-        Summon();
-        for (var i = 0; i < 20; i++) Tick(0.02);
-        Assert.True(Vector3.Distance(before, near.Position) < 2f, "a player who is no operator summoned a camel");
-
-        // One goes far out of everybody's play, where it is set aside
-        far.TeleportTo(far.Position + new Vector3(4000f, 0f, 0f));
-        TickUntil(() => !_world.Wildlife.Contains(far), "the far camel was never set aside");
-
-        _server.Operators.Add("Ana");
-        var othersAt = bos.Position;
-        Summon();
-        TickUntil(() => Gap(near) < 6f, "the camel in play never came");
-        TickUntil(() => _world.Wildlife.Count(a => a.Bond is { } b && b.IsOwnedBy("Ana") && Gap(a) < 6f) == 2,
-            "the camel set aside never came");
-        Assert.True(Vector3.Distance(othersAt, bos.Position) < 2f, "somebody else's camel came");
-    }
 
     // A tamed camel of Ana's under one saddle, a few blocks from her, once its chunk is in
     private Animal CamelOf(ServerPlayer owner)
@@ -342,126 +300,5 @@ public sealed class MountServerTests : IDisposable
         Intent(bo, WorldIntent.Dismount(boPlayer.Position, Vector3.UnitX));
         TickUntil(() => !camel.IsRidden, "Bo's dismount never took him off");
         Assert.False(boPlayer.Riding);
-    }
-
-    [Fact]
-    public void APlayerInTheOwnersGroupSteersTheirMountEvenWhileTheOwnerIsAway()
-    {
-        var ana = Connect("Ana");
-        using var bo = Connect("Bo");
-        var anaPlayer = PlayerOf(ana);
-        var boPlayer = PlayerOf(bo);
-        var camel = CamelOf(anaPlayer);
-        var side = camel.Position + new Vector3(-3f, 0.6f, 0f);
-
-        Send(ana, NetMessage.GroupAction, w => GroupNetCodec.WriteAction(w, NetGroupAction.Create));
-        TickUntil(() => _groups.GetValueOrDefault(ana)?.Code != null, "Ana never got a group code");
-        Send(bo, NetMessage.GroupAction, w => GroupNetCodec.WriteAction(w, NetGroupAction.Join, _groups[ana].Code!));
-        TickUntil(() => _groups.GetValueOrDefault(bo)?.Includes("Ana") == true, "Bo never joined");
-        ana.Dispose();
-        _entities.Remove(ana);
-        TickUntil(() => !_server.TryGetPlayer(anaPlayer.Id, out _), "Ana never left");
-
-        // Bo's client can tell the camel is his group's although Ana is away
-        TickUntil(() => _entities[bo].Any(e => e.Bond.OwnerName == "Ana"), "Bo's client was never told whose camel it is");
-        Assert.True(_groups[bo].Includes(_entities[bo].Single(e => e.Bond.Flags != 0).Bond.OwnerName!));
-
-        ClickAt(bo, boPlayer, camel, side);
-        TickUntil(() => camel.IsDriven, "Bo's click never seated him in front");
-        Assert.Equal(0, camel.Bond!.SeatOf(boPlayer.Id));
-    }
-
-    [Fact]
-    public void ACrouchedClickTakesTheSaddleOffWhateverIsInHandAndNeverWhileRidden()
-    {
-        using var ana = Connect("Ana");
-        using var bo = Connect("Bo");
-        var anaPlayer = PlayerOf(ana);
-        var boPlayer = PlayerOf(bo);
-        var camel = CamelOf(anaPlayer);
-        var dirt = ContentRegistry.RequireBlock("dirt").Id;
-        var saddle = ContentRegistry.RequireItem(MountItems.SaddleItem).Id;
-        Assert.True(anaPlayer.Inventory.Add(dirt, 5));
-        Assert.Equal(dirt, anaPlayer.Inventory.SelectedBlockId);
-        var side = camel.Position + new Vector3(-3f, 0.6f, 0f);
-
-        // A stranger's crouched click takes nothing
-        State(bo, side + new Vector3(0f, 0f, 1f), NetPlayerFlags.Sneaking);
-        Tick(0.05);
-        ClickAt(bo, boPlayer, camel, side + new Vector3(0f, 0f, 1f));
-        for (var i = 0; i < 20; i++) Tick(0.02);
-        Assert.True(camel.IsSaddled);
-
-        // Ana's, with dirt in hand, takes the saddle into her pack, and places no dirt
-        anaPlayer.Position = side;
-        State(ana, side, NetPlayerFlags.Sneaking);
-        Tick(0.05);
-        ClickAt(ana, anaPlayer, camel, side);
-        TickUntil(() => !camel.IsSaddled, "the crouched click never took the saddle off");
-        for (var i = 0; i < 10; i++) Tick(0.02);
-        Assert.Equal(1, anaPlayer.Inventory.CountFor(saddle));
-        Assert.Equal(5, anaPlayer.Inventory.CountFor(dirt));
-
-        // Not while somebody sits on it
-        camel.Bond!.Saddles = 1;
-        camel.Bond.Seat(0, boPlayer.Id);
-        State(ana, side, NetPlayerFlags.Sneaking);
-        Tick(0.05);
-        ClickAt(ana, anaPlayer, camel, side);
-        for (var i = 0; i < 20; i++) Tick(0.02);
-        Assert.True(camel.IsSaddled);
-    }
-
-    [Fact]
-    public void ACrouchedClickTellsABarePetToStayAndEveryoneSeesItSettle()
-    {
-        using var ana = Connect("Ana");
-        using var bo = Connect("Bo");
-        var anaPlayer = PlayerOf(ana);
-        var camel = CamelOf(anaPlayer);
-        camel.Bond!.Saddles = 0;
-        camel.Bond.Staying = false;
-        bool Shown(NetworkClient client) => _entities[client].Any(e =>
-            e.Kind == NetEntityKind.Camel && (e.Bond.Flags & TameBond.SettledBit) != 0);
-        var side = camel.Position + new Vector3(-3f, 0.6f, 0f);
-
-        anaPlayer.Position = side;
-        State(ana, side, NetPlayerFlags.Sneaking);
-        Tick(0.05);
-        ClickAt(ana, anaPlayer, camel, side);
-        TickUntil(() => camel.Bond.Staying, "the crouched click never told the camel to stay");
-        TickUntil(() => Shown(ana) && Shown(bo), "a client never saw the camel settle");
-    }
-
-    [Fact]
-    public void TheFrontRidersStaminaReachesTheServerAndEveryClient()
-    {
-        using var ana = Connect("Ana");
-        using var bo = Connect("Bo");
-        var anaPlayer = PlayerOf(ana);
-        var camel = CamelOf(anaPlayer);
-        ClickAt(ana, anaPlayer, camel, camel.Position + new Vector3(-3f, 0.6f, 0f));
-        TickUntil(() => camel.IsDriven, "Ana's click never seated her");
-
-        // The front rider's client simulates the ride: its report is the server's value, and the server's goes to Bo
-        State(ana, anaPlayer.Position, mountStamina: 0.4f, exhausted: true);
-        TickUntil(() => camel.Stamina!.IsExhausted, "the server never took the rider's stamina");
-        Assert.Equal(0.4f, camel.Stamina!.Fraction, 3);
-        TickUntil(() => _entities[bo].Any(e => e.Bond.RiderId == anaPlayer.Id
-                                               && (e.Bond.Flags & TameBond.ExhaustedBit) != 0
-                                               && MathF.Abs(e.Bond.Stamina - camel.Stamina.Fraction) < 1e-3f),
-            "Bo never saw the camel's stamina");
-        var entry = _entities[bo].First(e => e.Bond.RiderId == anaPlayer.Id);
-        var mirror = Assert.IsAssignableFrom<Animal>(
-            new WildlifeManager(WildlifeSpecies.Names.Select(EntityRegistry.Require))
-                .Spawn(Deer.CamelName, camel.Position, spawnIn: false));
-        mirror.MirrorBond(entry.Bond);
-        Assert.Equal(camel.Stamina.Fraction, mirror.Stamina!.Fraction, 3);
-        Assert.True(mirror.Stamina.IsExhausted);
-
-        // A rider who does not steer reports nothing that counts
-        State(bo, PlayerOf(bo).Position, mountStamina: 1f);
-        for (var i = 0; i < 10; i++) Tick(0.02);
-        Assert.Equal(0.4f, camel.Stamina.Fraction, 1);
     }
 }

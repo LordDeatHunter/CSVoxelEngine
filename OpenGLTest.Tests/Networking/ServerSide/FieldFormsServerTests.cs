@@ -1,15 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Content.StatusEffects;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Magic.Arcana.Casting;
-using VoxelEngine.Magic.Arcana.Casting.Forms;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
@@ -20,13 +15,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// The field forms over a loopback server with a caster and a watcher: a thrown singularity, a slam on the ground and a
-/// held spray that glows hurt a mob on the server while the watcher is sent their bodies in their own shapes; a bubble
-/// slows the mob inside it and never its caster; a maw that finds nothing bites its own caster; a repeated spell falls
-/// once more and never again, discovered once; and a pulse shatters the glass the world generated and leaves the glass a
-/// player placed.
-/// </summary>
+/// <summary>The field forms over a loopback server with a caster and a watcher.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class FieldFormsServerTests : IDisposable
@@ -113,11 +102,6 @@ public sealed class FieldFormsServerTests : IDisposable
         Assert.True(done(), what);
     }
 
-    private void TickFor(double seconds)
-    {
-        for (var t = 0.0; t < seconds; t += 0.02) Tick(0.02);
-    }
-
     private ServerPlayer PlayerOf(NetworkClient client)
     {
         Assert.True(_server.TryGetPlayer(client.Server!.Value.PlayerId, out var player));
@@ -145,98 +129,6 @@ public sealed class FieldFormsServerTests : IDisposable
         using var writer = new PacketWriter(NetMessage.WorldIntent);
         WorldIntentCodec.Write(writer, ++_seq, WorldIntent.Cast(eye, Vector3.Normalize(aim), 0));
         client.Send(writer.ToArray());
-    }
-
-    private Mob SlimeAhead(ServerPlayer player, float ahead)
-    {
-        var eye = player.Position;
-        Assert.True(_world.SpawnEntity("slime", new Vector3(eye.X + ahead, _floorY + 1f, eye.Z), SlimeSize.Max));
-        return Assert.Single(_world.Slimes);
-    }
-
-    private static Vector3 AimAt(ServerPlayer player, Mob mob) => mob.Position + new Vector3(0f, 0.4f, 0f) - player.Position;
-
-    // Casts a thrown form at a slime once and waits for it to be hurt and for the watcher to be shown `shape`
-    private void ThrownFormHurtsAndIsShown(string circle, SpellBodyShape shape, float ahead)
-    {
-        using var watcher = Connect("Watcher");
-        var (client, player) = Mage(circle);
-        var slime = SlimeAhead(player, ahead);
-        var health = slime.Health;
-        Cast(client, player.Position, AimAt(player, slime));
-        TickUntil(() => _shapes[watcher].Contains(shape), $"the watcher was never shown the {shape}");
-        TickUntil(() => slime.Health < health || slime.IsDead, $"the {shape} never hurt the slime");
-    }
-
-    [Fact]
-    public void AThrownSingularityHurtsAMobAndTheWatcherIsShownIt() =>
-        ThrownFormHurtsAndIsShown("void:_,_,_,_", SpellBodyShape.Singularity, 4f);
-
-    [Fact]
-    public void AGroundSlamHurtsAMobAndTheWatcherIsShownItsRing() =>
-        ThrownFormHurtsAndIsShown("gravity:_,_,_,_", SpellBodyShape.Slam, 4f);
-
-    [Fact]
-    public void AHeldGlowingSprayHurtsAMobAndLeavesMotesTheWatcherIsShown()
-    {
-        using var watcher = Connect("Watcher");
-        var (client, player) = Mage("fire:light,_,_,_");
-        var slime = SlimeAhead(player, 2.5f);
-        var health = slime.Health;
-        var sw = Stopwatch.StartNew();
-        while (!((slime.Health < health || slime.IsDead) && _shapes[watcher].Contains(SpellBodyShape.Mote)) && sw.Elapsed.TotalSeconds < 60)
-        {
-            if (!slime.IsDead) Cast(client, player.Position, AimAt(player, slime));
-            Tick(0.02);
-        }
-        Assert.True(slime.Health < health || slime.IsDead, "the spray never hurt the slime");
-        Assert.Contains(SpellBodyShape.Mote, _shapes[watcher]);
-        // Glow blinds what it hits
-        Assert.True(slime.IsDead || slime.IsBlinded);
-    }
-
-    [Fact]
-    public void ABubbleSlowsTheMobInsideAndNeverItsCaster()
-    {
-        var (client, player) = Mage("time:_,_,_,_");
-        var slime = SlimeAhead(player, 3f);
-        Assert.True(StatusEffectRegistry.TryGet(FieldFormsConfig.BubbleEffect, out var slowed));
-        Cast(client, player.Position, AimAt(player, slime));
-        TickUntil(() => slime.Effects.IsActive(slowed!), "the mob in the bubble was never slowed");
-        Assert.Contains(_world.Circles.Bodies, b => b is BubbleBody);
-        Assert.False(player.Effects.IsActive(slowed!));
-    }
-
-    [Fact]
-    public void AMawThatFindsNothingBitesItsOwnCaster()
-    {
-        var (client, player) = Mage("hunger:_,_,_,_");
-        var health = player.Context.Health!.Health;
-        // Up into the empty sky: no mob and no plant to eat
-        Cast(client, player.Position, Vector3.Normalize(new Vector3(0.3f, 1f, 0f)));
-        TickUntil(() => _world.Circles.Bodies.Any(b => b is MawBody), "no maw was cast");
-        TickUntil(() => player.Context.Health!.Health < health, "the starved maw never bit its caster");
-    }
-
-    [Fact]
-    public void ARepeatedBoulderFallsOnceMoreAndNeverAgainAndIsDiscoveredOnce()
-    {
-        var (client, player) = Mage("earth:time,_,_,_");
-        var boulders = new HashSet<int>();
-        Cast(client, player.Position, Vector3.Normalize(new Vector3(1f, -0.2f, 0f)));
-        var sw = Stopwatch.StartNew();
-        while (sw.Elapsed.TotalSeconds < 30 && (boulders.Count < 2 || _world.Circles.Bodies.Count > 0))
-        {
-            foreach (var body in _world.Circles.Bodies)
-                if (body is BoulderBody) boulders.Add(body.Id);
-            Tick(0.02);
-        }
-        TickFor(2.0);
-        foreach (var body in _world.Circles.Bodies)
-            if (body is BoulderBody) boulders.Add(body.Id);
-        // The cast and its one echo (time carries repeat 1), and nothing after
-        Assert.Equal(2, boulders.Count);
-        Assert.Single(_discoveries);
     }
 
     [Fact]

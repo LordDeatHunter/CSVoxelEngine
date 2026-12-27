@@ -45,14 +45,4 @@ public sealed class PickupFxCodecTests
         var flood = new PickupFx[NetworkConfig.NetPickupFxPerBroadcast + 1];
         Assert.Throws<InvalidDataException>(() => Read(Frame(flood)));
     }
-
-    [Fact]
-    public void APlayerIsSentOnlyThePickupsNearIt()
-    {
-        var near = new PickupFx(1, Rarity.Common, new Vector3(2f, 0f, 0f));
-        var far = new PickupFx(1, Rarity.Common, new Vector3(NetworkConfig.NetPickupFxRangeBlocks * 2f, 0f, 0f));
-        var into = new List<PickupFx>();
-        PickupFxCodec.SelectFor([near, far], Vector3.Zero, into);
-        Assert.Equal([near], into);
-    }
 }

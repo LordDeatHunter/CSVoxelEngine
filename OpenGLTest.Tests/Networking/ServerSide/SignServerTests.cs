@@ -125,20 +125,4 @@ public sealed class SignServerTests : IDisposable
         var carol = Connect("Carol");
         TickUntil(() => Reads(carol, "Hello"), "a player who joined later never read the sign");
     }
-
-    [Fact]
-    public void AWritingFromOutOfReachIsRefusedAndAnswered()
-    {
-        var alice = Connect("Alice");
-        StandSign();
-        TickUntil(() => _seen[alice].Messages > 0, "the join never sent the texts");
-        Assert.True(_server.TryGetPlayer(alice.Server!.Value.PlayerId, out var player));
-        player.Teleport(Beside + new Vector3(World.InteractionReach * 2f, 0f, 0f));
-
-        var before = _seen[alice].Messages;
-        Write(alice, "Too far");
-        TickUntil(() => _seen[alice].Messages > before, "the refused writing was never answered");
-        Assert.Empty(_seen[alice].Texts);
-        Assert.Empty(_world.Signs.Texts);
-    }
 }

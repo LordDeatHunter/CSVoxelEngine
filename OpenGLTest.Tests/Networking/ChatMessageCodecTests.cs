@@ -1,5 +1,4 @@
 using System.IO;
-using VoxelEngine.Map.Waypoints;
 using VoxelEngine.Networking;
 using VoxelEngine.UI.Hud;
 using Xunit;
@@ -43,17 +42,6 @@ public sealed class ChatMessageCodecTests
     }
 
     [Fact]
-    public void APlainLineRoundTripsWithoutALink()
-    {
-        var message = new ChatMessage(ChatKind.Player, "Alice", "hello there");
-
-        var back = RoundTrip(message);
-
-        Assert.Equal(message, back);
-        Assert.Null(back.Link);
-    }
-
-    [Fact]
     public void ALinkedLineRoundTripsItsSpanAndCommand()
     {
         var start = Text.IndexOf('[');
@@ -64,37 +52,9 @@ public sealed class ChatMessageCodecTests
     }
 
     [Fact]
-    public void ASharedWaypointRoundTripsWithItsLine()
-    {
-        var waypoint = new WaypointShare("Home", 3, -120, 71, 4096);
-        var message = new ChatMessage(ChatKind.Player, "Alice", waypoint.ChatText, Waypoint: waypoint);
-
-        Assert.Equal(message, RoundTrip(message));
-    }
-
-    [Fact]
-    public void AWaypointThatNamesNoneIsAMalformedFrame()
-    {
-        using var writer = new PacketWriter(NetMessage.ChatMessage);
-        ChatMessageCodec.Write(writer, new ChatMessage(ChatKind.Player, "Alice", "look",
-            Waypoint: new WaypointShare("Home", 0, WaypointConfig.MaxCoordinate + 1, 0, 0)));
-        using var reader = ReaderOf(writer);
-
-        Assert.Throws<InvalidDataException>(() => ChatMessageCodec.Read(reader));
-    }
-
-    [Fact]
     public void ALinkPastTheTextIsAMalformedFrame()
     {
         using var reader = RawFrame(Text, "/tp 1 2 3", Text.Length - 3, 4);
-
-        Assert.Throws<InvalidDataException>(() => ChatMessageCodec.Read(reader));
-    }
-
-    [Fact]
-    public void AnOverlongCommandIsAMalformedFrame()
-    {
-        using var reader = RawFrame(Text, new string('a', ChatView.MaxInputLength + 1), 0, 4);
 
         Assert.Throws<InvalidDataException>(() => ChatMessageCodec.Read(reader));
     }

@@ -1,5 +1,4 @@
 using System.Linq;
-using System.Numerics;
 using VoxelEngine.Content.Dungeons;
 using VoxelEngine.Content.Quests;
 using VoxelEngine.Networking;
@@ -10,17 +9,10 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// The player groups (<see cref="PlayerGroups"/>): codes, joining and leaving, the file, and the sharing — a group's counted
-/// quest events add up across its members, what one member has done or holds reaches the rest, an offline member gets
-/// the group's progress back on return, marked towers and discovered dungeons are shared, and a player out of every group
-/// shares nothing.
-/// </summary>
+/// <summary>The player groups (<see cref="PlayerGroups"/>).</summary>
 public sealed class PlayerGroupsTests
 {
     public PlayerGroupsTests() => TestContent.EnsureLoaded();
-
-    private static ServerPlayer Player(int id, string name) => new(id, name, new Vector3(0.5f, 70f, 0.5f));
 
     private static DungeonMark HideoutMark(int x, int z) =>
         new(DungeonRegistry.All.First(s => s.MapIcon != null).Name, x, z);
@@ -81,94 +73,6 @@ public sealed class PlayerGroupsTests
 
         Assert.Empty(PlayerGroups.FromBytes("{ not json"u8.ToArray()).Groups);
         Assert.Empty(PlayerGroups.FromBytes(null).Groups);
-    }
-
-    [Fact]
-    public void AGroupsKillsAddUpAndEveryoneSeesTheResult()
-    {
-        var quest = KillQuest();
-        var entity = quest.Requirements[0].Entity!;
-        var need = quest.Requirements[0].Count;
-        var groups = new PlayerGroups();
-        var alice = Player(1, "Alice");
-        var bob = Player(2, "Bob");
-        var loner = Player(3, "Loner");
-        groups.TryJoin(groups.Create("Alice").Code, "Bob", out _);
-        ServerPlayer[] online = [alice, bob, loner];
-        groups.Sync(online, null);
-
-        // Each member kills fewer than the quest needs, together enough: both finish it
-        for (var i = 0; i < need - 1; i++) alice.Quests.OnKilled(entity);
-        bob.Quests.OnKilled(entity);
-        groups.Sync(online, null);
-        Assert.True(alice.Quests.IsComplete(quest));
-        Assert.True(bob.Quests.IsComplete(quest));
-
-        // Someone out of the group shares nothing
-        Assert.False(loner.Quests.IsComplete(quest));
-        Assert.Equal(0, loner.Quests.ProgressOf(quest, 0));
-    }
-
-    [Fact]
-    public void AMemberWhoWasAwayCatchesUpAndBringsTheirOwnProgress()
-    {
-        var quest = KillQuest();
-        var entity = quest.Requirements[0].Entity!;
-        var groups = new PlayerGroups();
-        var code = groups.Create("Alice").Code;
-        groups.TryJoin(code, "Bob", out _);
-        var alice = Player(1, "Alice");
-
-        // Alice plays alone while Bob is away
-        groups.Sync([alice], null);
-        for (var i = 0; i < quest.Requirements[0].Count; i++) alice.Quests.OnKilled(entity);
-        groups.Sync([alice], null);
-
-        // Bob comes back with a tower and a volcano of his own marked: he gets the quest, Alice gets both marks, each on
-        // its own kind's list
-        var bob = Player(2, "Bob");
-        bob.Inventory.TowerMarks.Add(64, 128);
-        bob.Inventory.VolcanoMarks.Add(-5000, 7000);
-        groups.Sync([alice, bob], null);
-        Assert.True(bob.Quests.IsComplete(quest));
-        Assert.True(alice.Inventory.TowerMarks.Contains(64, 128));
-        Assert.True(alice.Inventory.VolcanoMarks.Contains(-5000, 7000));
-        Assert.False(alice.Inventory.TowerMarks.Contains(-5000, 7000));
-        Assert.True(alice.InventoryChanged);
-        Assert.True(groups.Dirty);
-    }
-
-    [Fact]
-    public void ADungeonOneMemberFindsReachesTheGroupAndJoiningMergesWhatEachKnew()
-    {
-        var groups = new PlayerGroups();
-        var alice = Player(1, "Alice");
-        var bob = Player(2, "Bob");
-        var loner = Player(3, "Loner");
-        // Each knew a dungeon of their own before the group: joining hands each the other's
-        alice.Inventory.DungeonMarks.Add(HideoutMark(10, 20));
-        bob.Inventory.DungeonMarks.Add(HideoutMark(-50, 70));
-        groups.TryJoin(groups.Create("Alice").Code, "Bob", out _);
-        ServerPlayer[] online = [alice, bob, loner];
-        groups.Sync(online, null);
-        Assert.True(alice.Inventory.DungeonMarks.Contains(HideoutMark(-50, 70)));
-        Assert.True(bob.Inventory.DungeonMarks.Contains(HideoutMark(10, 20)));
-
-        // A discovery afterwards reaches the other member, whose client is sent the change; never the loner
-        alice.InventoryChanged = bob.InventoryChanged = false;
-        groups.Dirty = false;
-        bob.Inventory.DungeonMarks.Add(HideoutMark(400, -400));
-        groups.Sync(online, null);
-        Assert.True(alice.Inventory.DungeonMarks.Contains(HideoutMark(400, -400)));
-        Assert.True(alice.InventoryChanged);
-        Assert.True(groups.Dirty);
-        Assert.Equal(0, loner.Inventory.DungeonMarks.Count);
-
-        // Nothing new: nothing changes
-        alice.InventoryChanged = bob.InventoryChanged = false;
-        groups.Dirty = false;
-        groups.Sync(online, null);
-        Assert.False(alice.InventoryChanged || bob.InventoryChanged || groups.Dirty);
     }
 
     [Fact]

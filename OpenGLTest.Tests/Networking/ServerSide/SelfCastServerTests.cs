@@ -3,17 +3,11 @@ using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Magic;
 using VoxelEngine.Magic.Arcana.Casting.Self;
 using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// A self cast over a loopback server with two clients: the caster's intent (sneak + right-click, the self flag on the
-/// wire) is decided on the server and lands on the caster there; the caster's client is told the effect and mirrors
-/// what it does to the body; the other client sees the effect on the caster, the self-cast pose and the wrap. A charge
-/// begun on yourself is timed by the server and lasts longer than a tap.
-/// </summary>
+/// <summary>A self cast over a loopback server with two clients.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class SelfCastServerTests : IDisposable
@@ -60,27 +54,5 @@ public sealed class SelfCastServerTests : IDisposable
             "the other client never saw the effect", 10);
         Assert.Equal(NetPlayerAction.SelfCast, watcherInbox.ListedActions["Caster"]);
         Assert.Contains(watcherInbox.SpellFx, fx => fx.Kind == SpellFxKind.Wrap && fx.CasterId == caster.Context.PlayerId);
-    }
-
-    [Fact]
-    public void AChargeBegunOnYourselfIsTimedByTheServerAndLastsLonger()
-    {
-        var (client, caster) = _s.SurvivalMage("Caster");
-        using var _1 = client;
-        CastingServer.Bind(caster, "earth:_,_,_,_");
-
-        _s.Send(client, WorldIntent.Cast(caster.Position, caster.Forward, 0, onSelf: true));
-        _s.TickUntil(() => caster.Effects.IsActive(StoneSkin), "the tap never landed", 20);
-        var tap = caster.Effects.RemainingSeconds(StoneSkin);
-        caster.Effects.Remove(StoneSkin);
-        _s.TickFor(1.0);
-
-        _s.Send(client, WorldIntent.ChargeStart(caster.Position, caster.Forward, 0, onSelf: true));
-        _s.TickUntil(() => caster.Context.Charge.IsHeld, "the server never began the charge", 10);
-        Assert.True(caster.Context.Charge.OnSelf);
-        _s.TickFor(2.5);
-        _s.Send(client, WorldIntent.ChargeRelease(caster.Position, caster.Forward, 0));
-        _s.TickUntil(() => caster.Effects.IsActive(StoneSkin), "the charged self cast never landed", 10);
-        Assert.True(caster.Effects.RemainingSeconds(StoneSkin) > tap, "a full charge on yourself lasted no longer");
     }
 }

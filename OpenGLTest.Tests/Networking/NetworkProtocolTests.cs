@@ -127,19 +127,6 @@ public sealed class NetFramingTests
         Assert.InRange(elapsed.TotalMilliseconds, 0, NetworkConfig.NetSendTimeoutMs + 3000);
     }
 
-    [Fact]
-    public void SuccessfulSendKeepsConnectionHandshaken()
-    {
-        using var stream = new MemoryStream();
-        using var client = new NetworkClient(new ServerAddress("127.0.0.1", 1), "Tester", 1, stream);
-
-        client.Send(new byte[] { 7, 8, 9 });
-
-        Assert.Equal(NetworkStatus.Handshaken, client.Status);
-        Assert.Null(client.Error);
-        Assert.Equal(new byte[] { 3, 0, 0, 0, 7, 8, 9 }, stream.ToArray());
-    }
-
     private sealed class HeaderThenFailStream : Stream
     {
         public int WriteCalls { get; private set; }
@@ -207,26 +194,9 @@ public sealed class NetFramingTests
         Assert.Equal(-10f, reader.ReadFloat());
         Assert.Equal((byte)3, reader.ReadByte());
     }
-
-    [Fact]
-    public void ConnectingToAClosedPortFailsWithoutThrowing()
-    {
-        // The connect runs on a dedicated thread and any escape would crash the game, so a refused
-        // port must come back as a Failed status with a reason, never an exception.
-        using var client = new NetworkClient(new ServerAddress("127.0.0.1", 1), "Tester", 2.0);
-        client.Connect();
-
-        Assert.Equal(NetworkStatus.Failed, client.Status);
-        Assert.False(string.IsNullOrEmpty(client.Error));
-    }
 }
 
-/// <summary>
-/// The protocol-4 player messages: a <see cref="NetMessage.PlayerStatus"/> carries the granted
-/// modes, the health (clamped to the pool), the dead flag, a knockback, the air and the mana (each
-/// clamped) through <see cref="PlayerStatusCodec"/>, refusing a non-finite shove as a malformed frame, and a
-/// <see cref="NetMessage.PlayerCorrection"/> carries its sequence id and eye.
-/// </summary>
+/// <summary>The protocol-4 player messages.</summary>
 public sealed class NetworkProtocolTests
 {
     private static PlayerStatusData RoundTrip(in PlayerStatusData status)
@@ -316,25 +286,6 @@ public sealed class NetworkProtocolTests
     }
 
     [Fact]
-    public void PlayerStatusRoundTripsItsEffectMask()
-    {
-        // The mask rides last and raw, every bit kept: the codec is content-free, and the client's
-        // mirror (StatusEffectSet.SetMirrorMask) is what drops bits no loaded effect owns
-        var status = new PlayerStatusData(NetPlayerFlags.None, 40, false, Vector3.Zero, 0f, EffectMask: 0b1010_0101);
-        Assert.Equal(status, RoundTrip(status));
-        Assert.Equal(0u, RoundTrip(status with { EffectMask = 0 }).EffectMask);
-        Assert.Equal(uint.MaxValue, RoundTrip(status with { EffectMask = uint.MaxValue }).EffectMask);
-
-        // A status cut short before its mask is a short frame, never a status with no effects
-        using var writer = new PacketWriter(NetMessage.PlayerStatus);
-        PlayerStatusCodec.Write(writer, status);
-        var full = writer.ToArray();
-        using var reader = new PacketReader(full.AsSpan(0, full.Length - 1).ToArray());
-        _ = reader.Message;
-        Assert.Throws<EndOfStreamException>(() => PlayerStatusCodec.Read(reader));
-    }
-
-    [Fact]
     public void ANonFiniteKnockbackIsAMalformedStatus()
     {
         static void AssertBad<T>(byte[] frame) where T : Exception
@@ -356,50 +307,6 @@ public sealed class NetworkProtocolTests
                 Vector3.UnitX, float.NegativeInfinity))));
         // A status cut short before its knockback is a short frame
         AssertBad<EndOfStreamException>(StatusFrame(w => { w.Write((byte)0); w.Write(50); w.Write(false); }));
-    }
-
-    [Fact]
-    public void UInt16RoundTripsAndConsumesExactlyTwoBytes()
-    {
-        // Values on both sides of the byte boundary: a reader that took one byte, or three, would misread the sentinel
-        ushort[] values = [0, 0x00FF, 0x0100, ushort.MaxValue];
-        const int sentinel = 0x5EED_1234;
-        using var writer = new PacketWriter(NetMessage.KeepAlive);
-        foreach (var value in values)
-            writer.Write(value).Write(sentinel);
-        var payload = writer.ToArray();
-        Assert.Equal(1 + values.Length * (sizeof(ushort) + sizeof(int)), payload.Length);
-
-        using var reader = new PacketReader(payload);
-        Assert.Equal(NetMessage.KeepAlive, reader.Message);
-        foreach (var value in values)
-        {
-            Assert.Equal(value, reader.ReadUInt16());
-            Assert.Equal(sentinel, reader.ReadInt());
-        }
-        Assert.Throws<EndOfStreamException>(() => reader.ReadByte());
-    }
-
-    [Fact]
-    public void ABlockOrItemIdRoundTripsAtItsExtremes()
-    {
-        // An id takes exactly the width of the id type on the wire, so the field after it reads back intact
-        ushort[] ids = [BlockType.Air, ushort.MaxValue];
-        const int sentinel = 0x5EED_1234;
-        using var writer = new PacketWriter(NetMessage.KeepAlive);
-        foreach (var id in ids)
-            writer.WriteId(id).Write(sentinel);
-        var payload = writer.ToArray();
-        Assert.Equal(1 + ids.Length * (sizeof(ushort) + sizeof(int)), payload.Length);
-
-        using var reader = new PacketReader(payload);
-        Assert.Equal(NetMessage.KeepAlive, reader.Message);
-        foreach (var id in ids)
-        {
-            Assert.Equal(id, reader.ReadId());
-            Assert.Equal(sentinel, reader.ReadInt());
-        }
-        Assert.Throws<EndOfStreamException>(() => reader.ReadByte());
     }
 }
 

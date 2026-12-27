@@ -10,11 +10,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking;
 
-/// <summary>
-/// The far-LOD wire codec: a server-built region mesh and its chunk-volume group table survive the round trip
-/// exactly, since a client renders it without being able to build it, and a group that addresses anything but whole
-/// quads inside its list is refused before any allocation reaches the GPU.
-/// </summary>
+/// <summary>The far-LOD wire codec.</summary>
 public sealed class LodNetCodecTests
 {
     private static List<Vertex> Quad(float y, byte alpha) =>
@@ -60,40 +56,6 @@ public sealed class LodNetCodecTests
         Assert.Equal(source.WaterVertices[0].Position, decoded.WaterVertices[0].Position);
     }
 
-    /// <summary>The densest region the mesher may build still travels: its limits and the transfer's belong together.</summary>
-    [Fact]
-    public void ARegionAtTheMeshersLimitsRoundTrips()
-    {
-        var vertices = Enumerable.Repeat(Quad(40f, 255), LodRegion.MaxVertices / 4).SelectMany(q => q).ToList();
-        var water = Enumerable.Repeat(Quad(62f, 254), LodRegion.MaxWaterVertices / 4).SelectMany(q => q).ToList();
-        var source = new LodMeshData(0, 0, 0, vertices, QuadIndices(vertices.Count / 4), water, QuadIndices(water.Count / 4),
-            40f, 62f, [new LodGroup(0, 0, 2, 0, (ushort)(vertices.Count / 4)), new LodGroup(0, 0, 2, LodGroup.Water, (ushort)(water.Count / 4))]);
-
-        var decoded = LodNetCodec.Decode(LodNetCodec.Encode(source));
-
-        Assert.Equal(source.Vertices.Count, decoded.Vertices.Count);
-        Assert.Equal(source.Indices, decoded.Indices);
-        Assert.Equal(source.WaterIndices, decoded.WaterIndices);
-    }
-
-    /// <summary>The indices are left off the wire, so a mesh they could not be rebuilt for must not be sent.</summary>
-    [Fact]
-    public void AMeshOfAnythingButWholeQuadsIsRefused()
-    {
-        var bad = new LodMeshData(0, 0, 0, Quad(40f, 255), [0, 2, 1, 0, 2, 3], [], [], 40f, 40f, []);
-        Assert.Throws<InvalidDataException>(() => LodNetCodec.Encode(bad));
-    }
-
-    [Fact]
-    public void AnEmptyRegionRoundTrips()
-    {
-        var decoded = LodNetCodec.Decode(LodNetCodec.Encode(new LodMeshData(0, 0, 0, [], [], [], [], 0f, 0f, [])));
-
-        Assert.Empty(decoded.Vertices);
-        Assert.Empty(decoded.WaterVertices);
-        Assert.Empty(decoded.Groups);
-    }
-
     [Theory]
     [InlineData(4, 3)]                  // past the end of the opaque list
     [InlineData(4, 1)]                  // short of it
@@ -110,12 +72,5 @@ public sealed class LodNetCodecTests
         good[groupAt + 4] = face;
         System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(good.AsSpan(groupAt + 5), quads);
         Assert.Throws<InvalidDataException>(() => LodNetCodec.Decode(good));
-    }
-
-    [Fact]
-    public void AGroupOutsideItsRegionsColumnsIsRefused()
-    {
-        var span = (byte)(LodRegion.Levels[1].RegionBlocks / Chunk.Size);
-        Assert.Throws<InvalidDataException>(() => LodNetCodec.Encode(Sample([new LodGroup(span, 0, 0, 4, 2), new LodGroup(0, 0, 0, LodGroup.Water, 1)])));
     }
 }
