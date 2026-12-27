@@ -4,7 +4,7 @@ Hand-placed shapes, no noise and no source sprite (listed in USER_TODO.md). The 
 user's own drawing, which its map reproduces exactly.
 
 One drawing in every metal: a dark iron guard and pommel, a leather grip, the metal's own gem (a dagger's plain guard is of its
-metal), and a blade shaded as a flattened diamond, a bright ridge down the middle with a lit face over it and a shaded one
+metal, but for the special ones, SPECIAL_DAGGERS), and a blade shaded as a flattened diamond, a bright ridge down the middle with a lit face over it and a shaded one
 under it, crossed by slanted glints that swap from bright to dark at the ridge, as reflections do on two faces that lean
 apart. A blade alone is its weapon's, moved, so making one and hafting it shows the same piece of metal. The copper and
 cinder swords and the Bleeding Edge are drawings of their own and are not written, nor are the vulcanite karambit, its blade
@@ -50,6 +50,9 @@ GEMS = {
 
 # The metals whose sword is drawn elsewhere, so only their dagger and its blade are written
 DAGGER_ONLY = ("copper",)
+
+# The metals whose dagger is the special one
+SPECIAL_DAGGERS = ("rimesteel",)
 
 # 0-5 the guard's and pommel's dark iron, a-e the leather grip
 HILT = art.keyed("012345abcde", "20232a 333841 4a515b 666e77 858d93 a9afb0 2b1a1b 46291f 68402b 8c5c3a ae7f52")
@@ -217,6 +220,79 @@ DAGGER_BLADE = (
     "................................",
 )
 
+# The special metals' dagger: a broader blade, a small oval guard of dark iron with the metal's gem, a short grip. Every shade
+# is placed by hand, A-G the metal's
+SPECIAL_DAGGER = (
+    "................................",
+    "................................",
+    "................................",
+    "........................BBBBA...",
+    ".......................BEEFGA...",
+    "......................BEDEGBA...",
+    ".....................BEDEGBBA...",
+    "....................BFDDGBBCA...",
+    "...................BFDDGCBCA....",
+    "..................BGEDGDCCA.....",
+    ".................BGFEGDDDA......",
+    "................BGFFGDDDA.......",
+    "...............BFFFGCDEA........",
+    "..............BFEFGCDEA.........",
+    "..........10.BFEEGBCEA..........",
+    ".........14310EEGBBDA...........",
+    ".........033430GBBCA............",
+    "..........14gg30BCA.............",
+    "..........0gijg30A..............",
+    "..........bghig20...............",
+    ".........bddgg2330..............",
+    "........bcdca00320..............",
+    ".......bdcba...00...............",
+    ".....110dca.....................",
+    "....14430a......................",
+    "....14320.......................",
+    "....13220.......................",
+    ".....000........................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+)
+
+# Its blade, with the tang the grip hides
+SPECIAL_DAGGER_BLADE = (
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    ".....................BBBBA......",
+    "....................BEEFGA......",
+    "...................BEDEGBA......",
+    "..................BEDEGBBA......",
+    ".................BFDDGBBCA......",
+    "................BFDDGCBCA.......",
+    "...............BGEDGDCCA........",
+    "..............BGFEGDDDA.........",
+    ".............BGFFGDDDA..........",
+    "............BFFFGCDEA...........",
+    "...........BFEFGCDEA............",
+    "..........BFEEGBCEA.............",
+    ".........BFEEGBBDA..............",
+    ".........AEEGBBCA...............",
+    ".........BAGCBCA................",
+    "........BECACCA.................",
+    ".......BECA.AA..................",
+    "......BECA......................",
+    "......BCA.......................",
+    "......AA........................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+)
+
 # Where a map's blade lies: a texel is x - y + the first along it and x + y - the second across it. A blade alone keeps its
 # weapon's own count, so both are shaded alike
 SWORD_AXIS = (41, 41)
@@ -283,8 +359,9 @@ def outputs(metals):
         result.append((os.path.join(art.ITEMS, name + ".png"), image))
 
     for metal in metals:
-        add(metal + "_dagger_head", draw(DAGGER_BLADE, metal, DAGGER_BLADE_AXIS, DAGGER_GLINTS))
-        add(metal + "_dagger", draw(DAGGER, metal, DAGGER_AXIS, DAGGER_GLINTS))
+        special = metal in SPECIAL_DAGGERS
+        add(metal + "_dagger_head", draw(SPECIAL_DAGGER_BLADE if special else DAGGER_BLADE, metal, DAGGER_BLADE_AXIS, DAGGER_GLINTS))
+        add(metal + "_dagger", draw(SPECIAL_DAGGER if special else DAGGER, metal, DAGGER_AXIS, DAGGER_GLINTS))
         if metal in DAGGER_ONLY:
             continue
         add(metal + "_sword_head", draw(BLADE, metal, BLADE_AXIS, SWORD_GLINTS))

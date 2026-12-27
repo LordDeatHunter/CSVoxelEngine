@@ -260,7 +260,7 @@ the swords 42x42 (their own canvas), the daggers 32x32. Re-running writes only m
 - [ ] **Swords and blades** — `<metal>_sword.png` and `<metal>_sword_head.png` for iron, steel, tin, lead, silver, gold,
   bronze, rimesteel and magmasteel. Keep the blade alone the same blade as the sword's.
 - [ ] **Metal daggers** — `<metal>_dagger.png` for copper, tin, lead, bronze, silver, gold, iron, steel,
-  rimesteel and magmasteel. One shape, so they read as one family.
+  rimesteel and magmasteel. One shape, so they read as one family, but for rimesteel's: the broader special dagger with the oval guard and a gem.
 - [ ] **Dagger heads** — `<metal>_dagger_head.png` for the same metals but iron: your
   `iron_dagger_head.png` (final art, not a placeholder) recolored shade for shade. Keep each the same blade as its dagger's.
 - [ ] **Vulcanite dagger head** — `vulcanite_dagger_head.png` (32x32), placed by hand, no script: the blade of your
