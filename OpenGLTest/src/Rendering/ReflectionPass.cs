@@ -346,7 +346,8 @@ internal sealed class ReflectionPass
         // The mirror does not advance Lifetime; it reads the value TerrainPasses.RenderLod left
         // last frame.
         foreach (var (region, _) in Terrain.VisibleRegions)
-            region.AddOpaqueDraws(_owner.ChunkDraws, region.FadeAlpha);
+            region.AddOpaqueDraws(_owner.ChunkDraws, region.FadeAlpha, frustum, mirroredPos,
+                RenderManager.WaterPlaneY - ReflectionCull.TopMarginBlocks);
 
         _owner.OpaqueChunks.Draw(_owner.ChunkDraws, _owner.LodGeometry.Vao);
 
@@ -373,7 +374,7 @@ internal sealed class ReflectionPass
             // The clouds mix over the mirror in display space by reading it (CloudRenderer.Render).
             Units.BindUnit(RenderManager.SceneReadUnit, TextureTarget.Texture2D, _reflTex);
             _owner.Clouds.Render(_reflViewProj, mirroredPos, Lighting.TimeD, Lighting.SunDir, Lighting.SunSrgb, Lighting.CloudSunIntensity, Lighting.CloudAmbientSrgb,
-                Lighting.FogColor, Lighting.FogNear, Lighting.FogFar, Lighting.Sky, Lighting.FogWet, RenderManager.SceneReadUnit,
+                Lighting.FogColor, Lighting.FogNear, Lighting.HazeFar, Lighting.Sky, Lighting.FogWet, RenderManager.SceneReadUnit,
                 singleSweep: true);
             Units.BindUnit(RenderManager.SceneReadUnit, TextureTarget.Texture2D, 0);
             Units.ActiveUnit(0);

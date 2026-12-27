@@ -35,6 +35,38 @@ public sealed class ClientLodStreamerTests
     }
 
     [Fact]
+    public void AClientAsksForTheOutermostRingOnlyAsFarAsItsOwnOptionSays()
+    {
+        var lod = new LodManager(null!);
+        var asked = new List<(int Level, int X, int Z)>();
+        var streamer = new ClientLodStreamer(lod, (l, x, z) => asked.Add((l, x, z)));
+
+        // Every request goes unanswered until it expires, so each round asks from the start again
+        void AskAll()
+        {
+            asked.Clear();
+            for (var x = -3; x <= 3; x++)
+            for (var z = -3; z <= 3; z++)
+                for (var level = 0; level < LodRegion.DistantLevel; level++)
+                    for (var i = 0; i < 4; i++)
+                        streamer.Update(new Vector3(8f, 60f, 8f), NetworkConfig.NetLodResendSeconds);
+        }
+
+        AskAll();
+        Assert.DoesNotContain(asked, r => r.Level == LodRegion.DistantLevel);
+
+        // With every finer region in, only the outermost ring is left to ask for
+        for (var level = 0; level < LodRegion.DistantLevel; level++)
+        for (var x = -9; x <= 9; x++)
+        for (var z = -9; z <= 9; z++)
+            lod.AddStreamedRegion(new LodMeshData(level, x, z, [], [], [], [], 0, 0, []));
+        lod.DistantRadius = 2;
+        AskAll();
+        Assert.NotEmpty(asked);
+        Assert.All(asked, r => Assert.True(r.Level == LodRegion.DistantLevel && r.X * r.X + r.Z * r.Z <= 4, $"{r}"));
+    }
+
+    [Fact]
     public void AnUnansweredRequestIsAskedAgainOnlyAfterTheResendAge()
     {
         var asked = new List<(int, int, int)>();

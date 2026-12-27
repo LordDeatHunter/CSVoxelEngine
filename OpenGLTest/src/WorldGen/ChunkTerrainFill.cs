@@ -781,7 +781,7 @@ internal static class ChunkTerrainFill
     }
 
     /// <summary>Whether the chunk whose floor is <paramref name="worldY0"/> meets any sky layer's band.</summary>
-    private static bool InSkyLayers(int worldY0) =>
+    internal static bool InSkyLayers(int worldY0) =>
         (WorldGenerationConfig.CloudPatchesEnabled && CloudPatchGenerator.WriteBand().Reaches(worldY0))
         || (SkyIslandConfig.CloudSeaEnabled && CloudSeaGenerator.WriteBand().Reaches(worldY0))
         || (SkyIslandConfig.SkyIslandsEnabled && SkyIslandGenerator.WriteBand().Reaches(worldY0))
@@ -791,8 +791,8 @@ internal static class ChunkTerrainFill
     /// sky islands with their balancing stones and their trees, then their structures and the Lost Gardens and last the cloud batches, which write only air and so
     /// never cover what the islands laid. The clouds' bands are disjoint and each writes only air (a tree also over the
     /// islands' plants and vines).</summary>
-    private static void StampSky(Chunk chunk, ushort[] blocks, int worldX0, int worldY0, int worldZ0, bool stampGates,
-        WorldgenStageTimer? timer)
+    internal static void StampSky(Chunk chunk, ushort[] blocks, int worldX0, int worldY0, int worldZ0, bool stampGates = true,
+        WorldgenStageTimer? timer = null)
     {
         if (WorldGenerationConfig.CloudPatchesEnabled && Admits(stampGates, CloudPatchGenerator.WriteBand(), worldY0))
             CloudPatchGenerator.Stamp(blocks, worldX0, worldY0, worldZ0);
@@ -1091,7 +1091,7 @@ internal static class ChunkTerrainFill
     /// fill): its caves stay dry, and <see cref="ElevatedWaterSeal"/> plugs the
     /// openings beside and under the water instead, so a raised river or lake never drains into one.
     /// </summary>
-    private static void FillWater(ushort[] blocks, ColumnData column, int worldX0, int lowerBoundY, int worldZ0)
+    internal static void FillWater(ushort[] blocks, ColumnData column, int worldX0, int lowerBoundY, int worldZ0)
     {
         // The chambers stay dry under the sea, sealed off from the flooded caves round them (asked for once, lazily)
         ChamberSeaSeal? seal = null;

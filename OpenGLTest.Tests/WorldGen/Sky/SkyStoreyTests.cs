@@ -268,7 +268,7 @@ public sealed class SkyStoreyTests
         {
             var cx = (int)MathF.Floor(island.CenterX) >> Chunk.SizeShift;
             var cz = (int)MathF.Floor(island.CenterZ) >> Chunk.SizeShift;
-            var rows = LodFarScanner.UpperSkyRows(cx, cz, firstHi);
+            var rows = LodColumnReader.UpperSkyRows(cx, cz, firstHi);
             for (var cy = firstHi + 1; cy <= topHi; cy++)
             {
                 if (Generate(cx, cy, cz).SolidCount == 0) continue;

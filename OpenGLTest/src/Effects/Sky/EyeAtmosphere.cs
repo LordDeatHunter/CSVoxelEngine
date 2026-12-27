@@ -106,10 +106,11 @@ public sealed class EyeAtmosphere
         WeatherConfig.MistFogNearBlocks, null);
 
     /// <summary>The dry fog's far distance: the biome's, pulled in by an overcast and closed in by heavy weather and
-    /// mist.</summary>
-    public float FogFar(float dryFar) => WeatherFog(MathUtils.Lerp(dryFar, _surface.FogFarBlocks, _outdoor),
+    /// mist. <paramref name="scale"/> is how much farther the clear air reaches than at the shortest far distance
+    /// (<c>FarDistances.FogScale</c>), the overcast's distance included.</summary>
+    public float FogFar(float dryFar, float scale = 1f) => WeatherFog(MathUtils.Lerp(dryFar, _surface.FogFarBlocks, _outdoor) * scale,
         WeatherConfig.RainFogFarBlocks, WeatherConfig.SnowFogFarBlocks, WeatherConfig.DustFogFarBlocks,
-        WeatherConfig.MistFogFarBlocks, WeatherConfig.OvercastFogFarBlocks);
+        WeatherConfig.MistFogFarBlocks, WeatherConfig.OvercastFogFarBlocks * scale);
 
     // A distance moved toward each form's heavy-weather distance by how hard that form comes down or the mist lies (the
     // strongest wins), and toward the overcast's by the cover; never further out than it was

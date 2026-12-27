@@ -7,6 +7,9 @@ using System.Linq;
 using System.Net.Sockets;
 using System.Numerics;
 using System.Threading;
+using VoxelEngine.Lod;
+using VoxelEngine.Lod.Cells;
+using VoxelEngine.Lod.Distant;
 using VoxelEngine.Audio;
 using VoxelEngine.Commands;
 using VoxelEngine.Commands.Definitions;
@@ -2164,6 +2167,65 @@ public sealed class GameServerTests : IDisposable
 
         using var second = Connect("Second");
         Assert.Equal(spawn, second.Server!.Value.Spawn);
+    }
+
+    [Fact]
+    public void AClientGetsTheOutermostRingOnceTheServerHasMadeItsTile()
+    {
+        using var client = Connect("Tester");
+        while (client.Inbound.TryDequeue(out _)) { }
+        const int level = LodRegion.DistantLevel;
+        // Far from everyone, so the server's own threads never make this one
+        const int rx = 5000;
+        var transfer = new LodRegionTransferReader(client.Send);
+        LodMeshData? region = null;
+        var changed = false;
+
+        void Request(int nonce)
+        {
+            using var writer = new PacketWriter(NetMessage.LodRegionRequest);
+            writer.Write(level);
+            writer.Write(rx);
+            writer.Write(0);
+            writer.Write(nonce);
+            client.Send(writer.ToArray());
+        }
+
+        void PumpUntil(Func<bool> done)
+        {
+            var sw = Stopwatch.StartNew();
+            while (!done() && sw.Elapsed.TotalSeconds < 30)
+            {
+                _server.Pump(0.01);
+                _world.GetLodManager().Update(_world.GetChunkManager());
+                Thread.Sleep(5);
+                while (client.Inbound.TryDequeue(out var payload))
+                {
+                    using var reader = new PacketReader(payload);
+                    var message = reader.Message;
+                    if (message == NetMessage.LodRegionInvalidate)
+                        changed |= reader.ReadInt() == level && reader.ReadInt() == rx;
+                    else region = transfer.Accept(message, reader) ?? region;
+                }
+            }
+        }
+
+        Request(1);
+        PumpUntil(() => transfer.Refused > 0);
+        Assert.Equal(1, transfer.Refused);
+
+        var stone = LodChunkCells.FromBlocks(ChunkBlocks.Uniform(LodTestRegions.Id("stone")));
+        var tile = new DistantTile.Builder(rx, 0);
+        for (var i = 0; i < DistantTile.Columns * DistantTile.Columns; i++) tile.Add(new LodColumnRecord(0, 0, 0, [stone]));
+        _world.GetLodManager().Tiles.Put(tile.Build());
+        PumpUntil(() => changed);
+        Assert.True(changed, "the client never heard of the finished tile");
+        Request(2);
+        PumpUntil(() => region != null);
+
+        Assert.NotNull(region);
+        Assert.Equal((level, rx, 0), (region.Level, region.X, region.Z));
+        Assert.NotEmpty(region.Vertices);
     }
 
     [Fact]

@@ -150,8 +150,12 @@ hardware bilinear tap plus AMD-style contrast-adaptive sharpening over the four 
 `AutoRenderScaleRaiseShare` of it it climbs one step a window, in 0.05 steps from 50% to 100%, and it drops the window
 right after a change. It reads GPU time, so a CPU-bound frame (whose passes the GPU rarely waits inside) does not drag it down.
 
-**World fog** is the squared linear ramp `f*f` over `FogNear..FogFar` toward `SkySample` in the
-view direction, reaching exactly the sky at FogFar so the LOD edge stays seamless. In dry air it is
+**World fog** is a blend of two squared linear ramps from `FogNear` toward `SkySample` in the view direction
+(`FogAmount` in `test-fragment.glsl`, twin `DistanceFog`): `LightingConfig.FogHazeShare` of it ends at `HazeFar`, the range of the
+shortest far distance, so what lies between keeps its depth, and the rest at `FogFar`, where it is exactly the sky and the LOD edge stays
+seamless. The clouds fog by the haze range alone, since their field ends there. `FogFar` of the clear air, the
+overcast and the sky's haze grows with the Far Distance option (`FarDistances.FogScale`, 1 at 2048 blocks); mist, caves, hell and
+water keep theirs. In dry air it is
 mixed in **display space** (`test-fragment.glsl` encodes the fragment, clamped to 1, and the fog
 color, mixes, and decodes), because the same mix in linear light reads visibly hazier than the
 pre-SH-10 look; underwater and in lava it stays the linear mix toward `uFogColor`, and the two are

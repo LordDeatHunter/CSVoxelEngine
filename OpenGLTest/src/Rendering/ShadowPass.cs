@@ -343,6 +343,7 @@ internal sealed class ShadowPass
         if (lodRegions != null)
         {
             _owner.ChunkShadowShader.SetUniform(_locChunkShadowOpaque, 1);
+            var drawn = ShadowCascade.DrawnVolume(_owner.FarShadow.ViewProj);
             var runs = 0;
             foreach (var region in lodRegions) runs += region.OpaqueRuns.Count;
             _owner.ChunkDraws.BeginPass(runs);
@@ -356,7 +357,7 @@ internal sealed class ShadowPass
                 var max = region.BoundsMax;
                 if (!farFrustum.IntersectsAABB(min, max)) continue;
 
-                region.AddOpaqueDraws(_owner.ChunkDraws, 1f);
+                region.AddOpaqueDraws(_owner.ChunkDraws, 1f, drawn, null);
             }
 
             _owner.ChunkDraws.Draw(_owner.LodGeometry.Vao, _owner.ChunkShadowShader, _locChunkShadowDrawBase);

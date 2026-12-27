@@ -109,7 +109,8 @@ public static class LayerClimate
         MathUtils.Lerp(near, MathF.Min(near, SkyConfig.SkyHazeNearBlocks), MathUtils.Clamp01(altitude));
 
     /// <summary>The dry world fog's far distance <paramref name="far"/> closed in toward
-    /// <see cref="SkyConfig.SkyHazeFarBlocks"/> by the eased <paramref name="altitude"/> amount.</summary>
-    public static float HazeFogFar(float far, float altitude) =>
-        MathUtils.Lerp(far, MathF.Min(far, SkyConfig.SkyHazeFarBlocks), MathUtils.Clamp01(altitude));
+    /// <see cref="SkyConfig.SkyHazeFarBlocks"/> by the eased <paramref name="altitude"/> amount; <paramref name="scale"/>
+    /// moves the haze out with the clear air's (<c>FarDistances.FogScale</c>).</summary>
+    public static float HazeFogFar(float far, float altitude, float scale = 1f) =>
+        MathUtils.Lerp(far, MathF.Min(far, SkyConfig.SkyHazeFarBlocks * scale), MathUtils.Clamp01(altitude));
 }

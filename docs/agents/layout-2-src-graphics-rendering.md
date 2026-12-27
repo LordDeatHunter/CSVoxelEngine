@@ -245,17 +245,24 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         LodCellRules.cs        # the one rule turning a 2x2x2 group of blocks or cells into a cell (solid/fluid/air, the
                                #   exposed-first representative block, the fluid surface)
         LodChunkCells.cs       # one chunk's cells at 2, 4 and 8 blocks, compact (uniform or palette + byte per cell)
+        LodColumnReader.cs     # reads one chunk column into a record: live, else saved, else the source's fill or distant fill;
+                               #   which chunk rows a column's band and its sky hold
+        LodPalette.cs          # block names as a byte palette, shared by the saved records and tiles
         LodColumnRecord.cs     # one chunk column's scanned band of LodChunkCells, immutable (WithChunk publishes anew)
         LodCellStore.cs        # every scanned column: in memory, persisted per world in lod/ groups, changed-column queue,
                                #   eviction of saved groups far from every focus
         LodFarScanner.cs       # the LodScan thread: nearest-first columns around every focus out to the outer ring, read
-                               #   live, else saved, else IWorldSource.Fill; re-reads chunks a write made stale
+                               #   through LodColumnReader; re-reads chunks a write made stale
+      Distant/                 # the outermost ring, a chunk a block (see "The outermost ring")
+        DistantTile.cs         # one region's 32x32 columns of whole-chunk cells, immutable (With takes new records over)
+        DistantTileStore.cs    # the tiles: in memory, persisted per world in lod/far/, changed-tile queue, eviction
+        DistantScanner.cs      # the LodFar threads: requested tiles nearest first, and recorded columns taken over
       LodBuildOutcome.cs       # what one LodGen worker spin did (Built / Idle / Throttled), which picks its back-off
       LodCoverPass.cs          # per-frame exclusive visibility: which chunk-sized groups of each region draw (never within
                                #   LodConfig.NearHideChunks, never under a chunk shown in full or a faded-in finer region)
-      LodDrawRuns.cs           # a region's visible index ranges, adjacent groups merged into one indirect command each
-      LodGroup.cs              # one chunk volume's slice of a region mesh (column, chunk y, opaque and water index ranges)
-      LodLevelSpec.cs          # one LOD ring's parameters (cell size, region size, region radius)
+      LodDrawRuns.cs           # a region's visible index ranges and the piece each lies in, adjacent groups merged
+      LodGroup.cs              # one chunk volume's quads in one direction (or its water): column, row, face, quad count
+      LodLevelSpec.cs          # one LOD ring's parameters (cell size, region size, region radius, group size)
       LodManager.cs            # the far-LOD composition root: builds the components, drains changed columns into dirty
                                #   regions, unloads out-of-range regions, uploads finished builds, streamed regions, the camera
       LodMeshData.cs           # one finished region build (vertex/index lists, Y bounds, group table) on its way to the main thread
@@ -264,10 +271,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   BuildMeshData forwards to LodVoxelMesher
       LodRegionClaims.cs       # the LodGen claim and build protocol: queued/dirty/building/waiting sets, the closest-first
                                #   scan, the in-flight cap, the finished-build queue, MarkColumnChanged
+      LodPiece.cs              # one height slab of a region's opaque mesh in one direction, the least a pass skips
       LodRebuildHold.cs        # which changed regions wait for their rebuild: hidden behind real chunks, or rebuilt a moment ago
       LodRegionSet.cs          # the main-thread region set: RegionList swap-removes and the region-set version
-      LodVoxelMesher.cs        # the region mesher: recorded cells into culled, direction-shaded, greedy-merged faces per chunk-volume
-                               #   group in Z order, water as sheets at their real surface, faces under it wet like a chunk's,
+      LodVoxelMesher.cs        # the region mesher: recorded cells into culled, direction-shaded, greedy-merged faces by height slab, direction
+                               #   and chunk volume in Z order, water as sheets at their real surface, faces under it wet like a chunk's,
                                #   level-0 surface skirts on the chunk grid; null until every column is recorded
       LodWorkerPool.cs         # the LodGen threads: Start (refused while a straggler lives), the worker loop, the joining Stop
     Magic/                     # the cast pipeline: the one SpellCaster seam and its GL-free rules (see the Cast intent)

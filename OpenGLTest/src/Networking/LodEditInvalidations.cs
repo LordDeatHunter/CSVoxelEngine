@@ -24,7 +24,7 @@ internal sealed class LodEditInvalidations
         for (var level = 0; level < LodRegion.Levels.Length; level++)
         {
             if ((levels >> level & 1) == 0) continue;
-            var span = LodRegion.Levels[level].RegionBlocks / Chunk.Size;
+            var span = LodRegion.Levels[level].Columns;
             _keys.Add(new LodTransfer.Key(level, MathUtils.FloorDiv(cx, span), MathUtils.FloorDiv(cz, span)));
             if (_keys.Count <= MaxPending) continue;
             _keys.Clear();

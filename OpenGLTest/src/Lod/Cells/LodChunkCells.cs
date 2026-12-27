@@ -59,6 +59,26 @@ internal sealed class LodChunkCells
         return _palette == null;
     }
 
+    /// <summary>The whole chunk as one block, halved once more from the coarsest level by the same rule: the outermost
+    /// ring's cell (0 is air), and how high its fluid reaches above the chunk's bottom (0 for any other cell).</summary>
+    internal ushort Whole(out byte fluidTop)
+    {
+        const int level = Levels - 1;
+        Span<ushort> cells = stackalloc ushort[8];
+        Span<byte> tops = stackalloc byte[8];
+        for (var i = 0; i < 8; i++)
+        {
+            cells[i] = Get(level, i >> 2, i >> 1 & 1, i & 1);
+            tops[i] = (byte)FluidTop(level, i >> 2, i >> 1 & 1, i & 1);
+        }
+
+        Span<ushort> whole = stackalloc ushort[1];
+        Span<byte> top = stackalloc byte[1];
+        LodCellRules.Halve(cells, tops, 2, CellBlocks(level), LodConfig.SolidMinOfEightCells, whole, top);
+        fluidTop = top[0];
+        return whole[0];
+    }
+
     private static int Cell(int level, int x, int y, int z)
     {
         var side = SideOf[level];

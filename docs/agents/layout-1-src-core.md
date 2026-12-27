@@ -944,6 +944,7 @@ OpenGLTest/
         CaveAtmosphere.cs      # one cave biome atmosphere: strength plus full-strength fog color, fog near/far, ambient tint
         CaveClimate.cs         # GL-free cave biome atmosphere: per-biome target, the ease, the palette shift, fog
                                #   distances, ambient factor and motes (CB-3)
+        DistanceFog.cs         # GL-free twin of the world shader's distance fog: the haze ramp and the far terrain's
         EyeAtmosphere.cs       # the open air at the eye, eased: the surface biome's air and the local weather, faded
                                #   indoors and above the clouds; the palette shift, sun/shadow/cloud shares, fog, mist
         Mist.cs                # GL-free twin of mist-fragment.glsl (Mist.Amount, an exponential height fog along the ray;

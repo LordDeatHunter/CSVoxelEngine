@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
+using VoxelEngine.Data;
 
 namespace VoxelEngine.Rendering;
 
@@ -227,6 +228,14 @@ internal sealed class ShadowCascade(float radiusBlocks, int mapSize)
         var stepsUp = MathF.Round(Vector3.Dot(lateral, up) / texel);
         return previous + sunDir * along + right * (stepsRight * texel) + up * (stepsUp * texel);
     }
+
+    /// <summary>
+    /// Everything a cascade's map takes under <paramref name="viewProj"/>. Its light-space depth runs 0 to 1 over the box, but
+    /// the clip volume starts at -1, so casters up to a box's depth nearer the light than <see cref="Frustum"/>'s near plane
+    /// still land in the map. A test of parts of a mesh that drew whole has to keep those.
+    /// </summary>
+    internal static Frustum DrawnVolume(in Matrix4x4 viewProj) =>
+        new(viewProj * (Matrix4x4.CreateScale(1f, 1f, 0.5f) * Matrix4x4.CreateTranslation(0f, 0f, 0.5f)));
 
     /// <summary>Deletes the FBO and the depth texture.</summary>
     public void Dispose(GL gl)

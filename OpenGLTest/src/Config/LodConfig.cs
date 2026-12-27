@@ -56,6 +56,19 @@ public static class LodConfig
     public const double RebuildIntervalSeconds = 2;
 
     /// <summary>
+    /// The outermost ring stands in for a finer one that is not built yet, but never this near the camera, in blocks: a
+    /// block as large as a chunk there would be a wall, not a view.
+    /// </summary>
+    public const int DistantNearBlocks = 768;
+
+    /// <summary>The most threads that make the outermost ring's tiles.</summary>
+    public const int DistantThreads = 4;
+
+    /// <summary>How often columns recorded again are read into their far tile, in seconds: every such tile is one region
+    /// rebuilt, and sent again to the clients that hold it.</summary>
+    public const double DistantRefreshSeconds = 30;
+
+    /// <summary>
     /// The sun a far-LOD face gets when a solid cell stands over the open cell in front of it (a cliff under an
     /// overhang, a wall under a canopy); a face with open sky above gets full sun. Coarse on purpose: the cells are
     /// 2 to 8 blocks, so this stands in for the sky light a chunk would have propagated.

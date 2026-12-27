@@ -116,6 +116,8 @@ public static class LightingConfig
     // Distance fog that blends far terrain into the sky (also hides the LOD edge at night)
     public const float FogNearBlocks = 200f;
     public const float FogFarBlocks = 1800f;
+    // How much of the fog keeps that range when the far distance draws farther (Effects.Sky.DistanceFog)
+    public const float FogHazeShare = 0.55f;
 
     /// <summary>Linear multiplier applied to the HDR scene before the tonemap
     /// (post-fragment.glsl's uExposure). Left at 1: the brightness retune lives in

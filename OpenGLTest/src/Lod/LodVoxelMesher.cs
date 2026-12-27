@@ -9,6 +9,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Data;
 using VoxelEngine.Effects.Climate;
 using VoxelEngine.Lod.Cells;
+using VoxelEngine.Lod.Distant;
 using VoxelEngine.Map;
 using VoxelEngine.Rendering.Geometry;
 using VoxelEngine.Simulation.Fluids;
@@ -27,8 +28,8 @@ namespace VoxelEngine.Lod;
 /// the LOD's range kept most faces from merging for a shading cue too small to see), leaves fill their holes (alpha
 /// 253) and fluids are top sheets at their real surface (alpha 254). A face looking into a fluid is submerged with the
 /// surface of the fluid column above it baked in, exactly as a chunk face is, so a far sea floor takes the same wet
-/// albedo as the real one beside it. The output is grouped per chunk volume (<see cref="LodGroup"/>) so a pass can skip
-/// any chunk-sized piece. Vertices are region-local in X/Z and absolute in Y. CPU only; safe on any thread.
+/// albedo as the real one beside it. The output is ordered by height, direction and chunk volume (<see cref="LodGroup"/>) so
+/// a pass can skip any of them. Vertices are region-local in X/Z and absolute in Y. CPU only; safe on any thread.
 /// </summary>
 internal static class LodVoxelMesher
 {
@@ -75,18 +76,20 @@ internal static class LodVoxelMesher
             cyHi = Math.Max(cyHi, hi);
         }
 
-        var mesh = new Builder(level, rx, rz, span, buffers);
+        var mesh = new Builder(level, rx, rz, buffers);
         if (cyHi < cyLo) return mesh.Finish();
         mesh.Fill(records, cyLo, cyHi, source, baseCx, baseCz);
-        // Columns in Z order (see LodGroup), chunks bottom up
-        for (var m = 0; m < span * span; m++)
-        {
-            var (ci, cj) = ColumnOfZOrder(m);
-            for (var cy = cyLo; cy <= cyHi; cy++)
-                if (records[ci * span + cj].Get(cy) != null)
-                    mesh.EmitGroup(ci, cj, cy);
-        }
+        mesh.Emit();
+        return mesh.Finish();
+    }
 
+    /// <summary>The mesh of the outermost ring's region over <paramref name="tile"/>, a cell a chunk.</summary>
+    internal static LodMeshData Build(DistantTile tile, IWorldSource source, MeshBufferPool? buffers = null)
+    {
+        var mesh = new Builder(LodRegion.DistantLevel, tile.X, tile.Z, buffers);
+        if (tile.CyHigh < tile.CyLow) return mesh.Finish();
+        mesh.Fill(tile, source);
+        mesh.Emit();
         return mesh.Finish();
     }
 
@@ -106,10 +109,11 @@ internal static class LodVoxelMesher
 
     private sealed class Builder
     {
-        private readonly int _level, _rx, _rz, _span, _side, _cell;
+        // A group is _side cells of _cell blocks along each axis and _group blocks; _span groups make the region's side
+        private readonly int _level, _rx, _rz, _span, _side, _cell, _group;
         private readonly List<Vertex> _vertices, _waterVertices;
         private readonly List<uint> _indices, _waterIndices;
-        private readonly List<LodGroup> _groups = [];
+        private readonly List<LodGroup> _groups = [], _waterGroups = [];
         private int _n, _ny, _cyLo;
         private ushort[] _grid = [];
         private byte[] _kind = [];
@@ -119,14 +123,16 @@ internal static class LodVoxelMesher
         private float _yMin = float.MaxValue, _yMax = float.MinValue;
         private bool _full, _hasFalls;
 
-        internal Builder(int level, int rx, int rz, int span, MeshBufferPool? buffers)
+        internal Builder(int level, int rx, int rz, MeshBufferPool? buffers)
         {
             _level = level;
             _rx = rx;
             _rz = rz;
-            _span = span;
-            _side = LodChunkCells.Side(level);
-            _cell = LodChunkCells.CellBlocks(level);
+            var spec = LodRegion.Levels[level];
+            _span = spec.Groups;
+            _side = spec.GroupCells;
+            _cell = spec.CellSize;
+            _group = spec.GroupBlocks;
             _vertices = buffers?.RentVertices() ?? new List<Vertex>(LodRegion.MeshVertexCapacity);
             _indices = buffers?.RentIndices() ?? new List<uint>(LodRegion.MeshIndexCapacity);
             _waterVertices = buffers?.RentTranslucentVertices() ?? new List<Vertex>(LodRegion.WaterVertexCapacity);
@@ -138,7 +144,8 @@ internal static class LodVoxelMesher
 
         private int Index(int x, int y, int z) => (x * _ny + y) * _n + z;
 
-        internal void Fill(LodColumnRecord[] records, int cyLo, int cyHi, IWorldSource source, int baseCx, int baseCz)
+        // The grid over group rows cyLo..cyHi
+        private void Size(int cyLo, int cyHi)
         {
             _cyLo = cyLo;
             _n = _span * _side;
@@ -148,7 +155,42 @@ internal static class LodVoxelMesher
             _kind = t_kind is { } k && k.Length >= count ? k : t_kind = new byte[count];
             _tops = t_tops is { } t && t.Length >= count ? t : t_tops = new byte[count];
             _skyTop = t_skyTop is { } s && s.Length >= _n * _n ? s : t_skyTop = new int[_n * _n];
+        }
 
+        internal void Fill(DistantTile tile, IWorldSource source)
+        {
+            Size(MathUtils.FloorDiv(tile.CyLow, _side), MathUtils.FloorDiv(tile.CyHigh, _side));
+            var count = _n * _ny * _n;
+            Array.Clear(_grid, 0, count);
+            Array.Clear(_kind, 0, count);
+            Array.Clear(_tops, 0, count);
+            for (var x = 0; x < _n; x++)
+            for (var z = 0; z < _n; z++)
+            {
+                var column = x * DistantTile.Columns + z;
+                for (var y = Math.Min(_ny, tile.Floor(column) - _cyLo * _side) - 1; y >= 0; y--)
+                {
+                    _grid[Index(x, y, z)] = Below;
+                    _kind[Index(x, y, z)] = Unseen;
+                }
+
+                foreach (var cell in tile.CellsOf(column))
+                {
+                    var i = Index(x, cell.Cy - _cyLo * _side, z);
+                    _grid[i] = cell.Id;
+                    _kind[i] = KindOfId(cell.Id);
+                    _hasFalls |= _kind[i] == Fluid && BlockType.IsFrayingFluid(cell.Id);
+                    _tops[i] = cell.FluidTop;
+                }
+            }
+
+            FillSkyTop();
+            FillTintLattice(source, tile.X * DistantTile.Columns, tile.Z * DistantTile.Columns);
+        }
+
+        internal void Fill(LodColumnRecord[] records, int cyLo, int cyHi, IWorldSource source, int baseCx, int baseCz)
+        {
+            Size(cyLo, cyHi);
             for (var ci = 0; ci < _span; ci++)
             for (var cj = 0; cj < _span; cj++)
             for (var cy = cyLo; cy <= cyHi; cy++)
@@ -170,7 +212,13 @@ internal static class LodVoxelMesher
                 }
             }
 
-            // The highest occluding cell of every cell column, for the coarse sky term
+            FillSkyTop();
+            FillTintLattice(source, baseCx, baseCz);
+        }
+
+        // The highest occluding cell of every cell column, for the coarse sky term
+        private void FillSkyTop()
+        {
             for (var x = 0; x < _n; x++)
             for (var z = 0; z < _n; z++)
             {
@@ -179,14 +227,13 @@ internal static class LodVoxelMesher
                     if (Occludes(_kind[Index(x, y, z)])) top = y;
                 _skyTop[x * _n + z] = top;
             }
-
-            FillTintLattice(source, baseCx, baseCz);
         }
 
-        // One tint per chunk-column corner, exactly as the chunk mesher's field (and the old far LOD) sampled them
+        // One tint per group corner (a chunk column's on every level but the outermost), exactly as the chunk mesher's field (and the old far LOD) sampled them
         private void FillTintLattice(IWorldSource source, int baseCx, int baseCz)
         {
             var lattice = _span + 1;
+            var step = _group / Chunk.Size;
             _grassTint = new Vector3[lattice * lattice];
             _foliageTint = new Vector3[lattice * lattice];
             _skyTint = new Vector3[lattice * lattice];
@@ -194,15 +241,16 @@ internal static class LodVoxelMesher
             for (var lj = 0; lj < lattice; lj++)
             {
                 var k = li * lattice + lj;
-                if (source.Supplies(baseCx + li, baseCz + lj))
+                var (cx, cz) = (baseCx + li * step, baseCz + lj * step);
+                if (source.Supplies(cx, cz))
                 {
-                    var column = source.GetColumn(baseCx + li, baseCz + lj);
+                    var column = source.GetColumn(cx, cz);
                     BiomeTint.TintsFromClimate(column.CornerWarmth, column.CornerWetness, column.CornerSkyFrost,
                         out _grassTint[k], out _foliageTint[k], out _skyTint[k]);
                 }
                 else
                 {
-                    BiomeTint.LatticeTints(baseCx + li, baseCz + lj, out _grassTint[k], out _foliageTint[k], out _skyTint[k]);
+                    BiomeTint.LatticeTints(cx, cz, out _grassTint[k], out _foliageTint[k], out _skyTint[k]);
                 }
             }
         }
@@ -239,22 +287,56 @@ internal static class LodVoxelMesher
             return y > _skyTop[x * _n + z];
         }
 
-        internal void EmitGroup(int ci, int cj, int cy)
+        /// <summary>Every face of the grid, in the order <see cref="LodGroup"/> asks for.</summary>
+        internal void Emit()
         {
-            var opaqueFirst = _indices.Count;
-            var waterFirst = _waterIndices.Count;
-            var x0 = ci * _side;
-            var y0 = (cy - _cyLo) * _side;
-            var z0 = cj * _side;
-            for (var face = 0; face < 6; face++)
-                EmitFaces(face, x0, y0, z0, water: false);
-            EmitFaces(TopFace, x0, y0, z0, water: true);
-            if (_hasFalls) EmitFalls(x0, y0, z0);
+            var volumes = new List<(byte Ci, byte Cj, short Cy)>();
+            var slabRows = LodRegion.SlabBlocks / _group;
+            var cyEnd = _cyLo + _ny / _side;
+            for (var slab = MathUtils.FloorDiv(_cyLo, slabRows) * slabRows; slab < cyEnd; slab += slabRows)
+            {
+                volumes.Clear();
+                for (var m = 0; m < _span * _span; m++)
+                {
+                    var (ci, cj) = ColumnOfZOrder(m);
+                    for (var cy = Math.Max(slab, _cyLo); cy < Math.Min(slab + slabRows, cyEnd); cy++)
+                        if (HoldsAny(ci * _side, (cy - _cyLo) * _side, cj * _side))
+                            volumes.Add(((byte)ci, (byte)cj, (short)cy));
+                }
 
-            var opaqueCount = _indices.Count - opaqueFirst;
-            var waterCount = _waterIndices.Count - waterFirst;
-            if (opaqueCount > 0 || waterCount > 0)
-                _groups.Add(new LodGroup((byte)ci, (byte)cj, (short)cy, opaqueFirst, opaqueCount, waterFirst, waterCount));
+                for (byte face = 0; face < 6; face++)
+                    foreach (var (ci, cj, cy) in volumes)
+                    {
+                        var before = _vertices.Count;
+                        EmitFaces(face, ci * _side, (cy - _cyLo) * _side, cj * _side, water: false);
+                        AddGroup(_groups, ci, cj, cy, face, _vertices.Count - before);
+                    }
+
+                foreach (var (ci, cj, cy) in volumes)
+                {
+                    var before = _waterVertices.Count;
+                    var (x0, y0, z0) = (ci * _side, (cy - _cyLo) * _side, cj * _side);
+                    EmitFaces(TopFace, x0, y0, z0, water: true);
+                    if (_hasFalls) EmitFalls(x0, y0, z0);
+                    AddGroup(_waterGroups, ci, cj, cy, LodGroup.Water, _waterVertices.Count - before);
+                }
+            }
+
+            _groups.AddRange(_waterGroups);
+        }
+
+        private static void AddGroup(List<LodGroup> groups, byte ci, byte cj, short cy, byte face, int vertices)
+        {
+            if (vertices > 0) groups.Add(new LodGroup(ci, cj, cy, face, (ushort)(vertices / 4)));
+        }
+
+        private bool HoldsAny(int x0, int y0, int z0)
+        {
+            for (var x = x0; x < x0 + _side; x++)
+            for (var y = y0; y < y0 + _side; y++)
+                if (_kind.AsSpan(Index(x, y, z0), _side).ContainsAnyExcept(Clear, Unseen))
+                    return true;
+            return false;
         }
 
         // Axes of a face: its normal axis (0 x, 1 y, 2 z) and the two in-plane axes (u, v)
@@ -342,10 +424,15 @@ internal static class LodVoxelMesher
         // column's surface (solid with open space above). Buried while both columns' groups draw; once the real chunk
         // stands in for the neighbor, it closes the slit a cell rounded up above the real ground would leave (a 2-block
         // cell is solid at two of its eight blocks), where the eye would look through to nothing (LodCoverPass). Level 0
-        // only: the chunks end inside its ring, so no coarser group ever borders one
-        private bool IsSkirt(int face, int x, int z, int nx, int ny, int nz) =>
-            _level == 0 && face < TopFace && (x / _side != nx / _side || z / _side != nz / _side)
+        // there: the chunks end inside its ring, so no coarser group ever borders one. The outermost ring does the same
+        // between its regions' quarters, each of which a finer region may stand in for
+        private bool IsSkirt(int face, int x, int z, int nx, int ny, int nz)
+        {
+            if (face >= TopFace || _level is not (0 or LodRegion.DistantLevel)) return false;
+            var piece = _level == 0 ? _side : _n / 2;
+            return (x / piece != nx / piece || z / piece != nz / piece)
                            && KindAt(nx, ny, nz) == Opaque && !Occludes(KindAt(nx, ny + 1, nz));
+        }
 
         // The surface of the fluid column the fluid cell (x, y, z) belongs to, in blocks above the grid's bottom:
         // its highest fluid cell's top block, where EmitWater draws that column's sheet
@@ -357,7 +444,7 @@ internal static class LodVoxelMesher
 
         // World Y of a fluid surface whose top block lies this many blocks above the grid's bottom
         private float SurfaceWorldY(int blocksAboveBottom) =>
-            _cyLo * Chunk.Size + blocksAboveBottom + FluidState.SourceHeight;
+            _cyLo * _group + blocksAboveBottom + FluidState.SourceHeight;
 
         // A fluid cell under a cell that is neither fluid nor occluding shows its top sheet
         private uint WaterKey(int x, int y, int z)
@@ -399,7 +486,7 @@ internal static class LodVoxelMesher
 
         private void EmitFallSides(int x, int y, int z, ushort tile, float downTop, float downBottom)
         {
-            var min = new Vector3(x * _cell, _cyLo * Chunk.Size + y * _cell, z * _cell);
+            var min = new Vector3(x * _cell, _cyLo * _group + y * _cell, z * _cell);
             var max = min + new Vector3(_cell);
             ushort whole = Vertex.EncodeWaterVeil(SkyFall.ThinnessAt(downTop)), thin = Vertex.EncodeWaterVeil(SkyFall.ThinnessAt(downBottom));
             Span<byte> shades = stackalloc byte[4];
@@ -420,7 +507,7 @@ internal static class LodVoxelMesher
         {
             var block = BlockType.ById[(ushort)key];
             if (block == null) return;
-            var min = new Vector3(x * _cell, _cyLo * Chunk.Size + y * _cell, z * _cell);
+            var min = new Vector3(x * _cell, _cyLo * _group + y * _cell, z * _cell);
             var extent = new Vector3(size[0], size[1], size[2]);
             var max = min + extent * _cell;
             var skirt = (key & SkirtKey) != 0;
@@ -512,7 +599,7 @@ internal static class LodVoxelMesher
             indices.Add(start + 3);
         }
 
-        // The tint at a region-local position, bilinear over its chunk column's lattice corners like the chunk mesher
+        // The tint at a region-local position, bilinear over its group's lattice corners like the chunk mesher
         private Vector3 SampleTint(BiomeTintPalette palette, Vector3 local)
         {
             var grid = palette switch
@@ -522,10 +609,10 @@ internal static class LodVoxelMesher
                 _ => _grassTint,
             };
             var lattice = _span + 1;
-            var cx = Math.Clamp((int)local.X >> Chunk.SizeShift, 0, _span - 1);
-            var cz = Math.Clamp((int)local.Z >> Chunk.SizeShift, 0, _span - 1);
-            var fx = local.X / Chunk.Size - cx;
-            var fz = local.Z / Chunk.Size - cz;
+            var cx = Math.Clamp((int)local.X / _group, 0, _span - 1);
+            var cz = Math.Clamp((int)local.Z / _group, 0, _span - 1);
+            var fx = local.X / _group - cx;
+            var fz = local.Z / _group - cz;
             return BiomeTint.Bilinear(grid[cx * lattice + cz], grid[(cx + 1) * lattice + cz],
                 grid[cx * lattice + cz + 1], grid[(cx + 1) * lattice + cz + 1], fx, fz);
         }

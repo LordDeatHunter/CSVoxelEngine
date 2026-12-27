@@ -25,6 +25,16 @@ public static class ColumnCache
     private static readonly GenerationalCache<(int X, int Z), ColumnData> Cache =
         new(WorldGenerationConfig.ColumnCacheCapacity, WorldGenerationConfig.ColumnCacheGenerations);
 
+    // The far tile threads' own (DistantScanner): they pass over many times the columns the chunks, the scanner and the
+    // main thread read, and would push those out of the shared one every few seconds
+    private static readonly GenerationalCache<(int X, int Z), ColumnData> DistantCache =
+        new(WorldGenerationConfig.DistantColumnCacheCapacity, WorldGenerationConfig.ColumnCacheGenerations);
+
+    [ThreadStatic] private static bool t_readsDistant;
+
+    /// <summary>Gives the calling worker thread the far tiles' cache from now on. Never the main thread.</summary>
+    internal static void UseDistantCacheOnThisThread() => t_readsDistant = true;
+
     // Static, so a miss on any of the four chunk-gen threads does not allocate a closure per call.
     // The miss is where WorldgenReads counts a column (once per column, uncontended).
     private static readonly Func<(int X, int Z), ColumnData> Compute =
@@ -39,7 +49,11 @@ public static class ColumnCache
     /// <see cref="WorldSeed.EndWorld"/> also calls it after the last quiesced world releases its
     /// ownership. Both callers require lifecycle transitions and direct readers to be serialized.
     /// </summary>
-    internal static void Reset() => Cache.Clear();
+    internal static void Reset()
+    {
+        Cache.Clear();
+        DistantCache.Clear();
+    }
 
     // WorldgenReads deliberately counts the miss (Compute), never a hit: Get is called per cell or
     // probe by the tree, fluid, carver and LOD code on the gen workers. After a WorldSeed.Apply
@@ -50,7 +64,7 @@ public static class ColumnCache
     /// it. Cached, deterministic, and safe to call from any thread.
     /// </summary>
     public static ColumnData Get(int chunkX, int chunkZ) =>
-        Cache.GetOrAdd((chunkX, chunkZ), Compute);
+        (t_readsDistant ? DistantCache : Cache).GetOrAdd((chunkX, chunkZ), Compute);
 
     /// <summary>
     /// The terrain heightmap for a chunk column, indexed by (x &lt;&lt; SizeShift) | z. Ravines

@@ -26,7 +26,7 @@ public sealed class LodCoverPassTests
         for (var m = 0; m < span * span; m++)
         {
             var (ci, cj) = LodVoxelMesher.ColumnOfZOrder(m);
-            groups.Add(new LodGroup((byte)ci, (byte)cj, 0, m * QuadIndices, QuadIndices, 0, 0));
+            groups.Add(new LodGroup((byte)ci, (byte)cj, 0, 4, 1));
         }
 
         return new LodRegion(null, new LodMeshData(level, x, z, [], [], [], [], 0f, 16f, groups.ToArray()));
@@ -36,11 +36,11 @@ public sealed class LodCoverPassTests
     private static HashSet<(int, int)> Drawn(LodRegion region)
     {
         var drawn = new HashSet<(int, int)>();
-        foreach (var g in region.Groups)
+        for (var i = 0; i < region.Groups.Length; i++)
             for (var r = 0; r < region.OpaqueRuns.Count; r++)
-                if (g.OpaqueFirst >= region.OpaqueRuns.First(r) &&
-                    g.OpaqueFirst < region.OpaqueRuns.First(r) + region.OpaqueRuns.Length(r))
-                    drawn.Add((g.Ci, g.Cj));
+                if (i * QuadIndices >= region.OpaqueRuns.First(r) &&
+                    i * QuadIndices < region.OpaqueRuns.First(r) + region.OpaqueRuns.Length(r))
+                    drawn.Add((region.Groups[i].Ci, region.Groups[i].Cj));
         return drawn;
     }
 

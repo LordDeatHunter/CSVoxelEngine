@@ -121,6 +121,8 @@ public static class SettingsRows
         new OptionsRow("Quality", "Render Scale", RenderScales.Names,
             () => GameSettings.RenderScale, v => GameSettings.RenderScale = v),
 
+        new OptionsRow("Graphics", "Far Distance", FarDistances.Names,
+            () => GameSettings.FarDistance, v => GameSettings.FarDistance = v),
         new ToggleRow("Graphics", "Shadows",
             () => GameSettings.Shadows, v => GameSettings.Shadows = v),
         new OptionsRow("Graphics", "Shadow Quality", ShadowQualities.Names,

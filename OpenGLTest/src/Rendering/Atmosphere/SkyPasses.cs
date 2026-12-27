@@ -168,8 +168,9 @@ internal sealed class SkyPasses
         if (camera == null || _owner.Clouds == null) return;
         if (camera.IsEyeInMurk || beforeWater != camera.IsEyeInWater) return;
         var wet = beforeWater ? 0f : Lighting.FogWet;
+        // However far the land draws, the field ends where it always did, so its fog does too
         var fogNear = beforeWater ? Lighting.DryFogNear : Lighting.FogNear;
-        var fogFar = beforeWater ? Lighting.DryFogFar : Lighting.FogFar;
+        var fogFar = beforeWater ? Lighting.DryHazeFar : Lighting.HazeFar;
 
         // Translucent and depth-tested: terrain and water (already drawn) occlude the clouds, and a
         // depth pre-pass inside CloudRenderer picks the nearest surface so overlapping rounded pieces

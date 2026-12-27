@@ -6,7 +6,7 @@ namespace VoxelEngine.Settings;
 /// <summary>
 /// The preset table: one full <see cref="GraphicsOptions"/> per <see cref="GraphicsPreset"/>, as data. High is the
 /// factory look (every option at its <c>VoxelEngine.Config</c> default, the mirror at medium resolution, the leaf fringe
-/// fins to 64 blocks); Ultra raises the mirror to full resolution, filters the leaf shadows with anisotropy and draws every fin; Medium takes the fast leaves, lets only the player push plants aside and drops the godrays, the mirror's resolution and the shadow
+/// fins to 64 blocks); Ultra raises the mirror to full resolution, filters the leaf shadows with anisotropy, draws every fin and sees farther; Medium takes the fast leaves, lets only the player push plants aside, ends the view with the shortest far distance and drops the godrays, the mirror's resolution and the shadow
 /// quality to Medium; Low also drops the shadows (and their quality), the mirror, the bloom, the clouds, the contact
 /// AO, the caustics, the underwater shafts, the leaf sway and the pushed plants. The look options that cost nothing (sun size and glow, waves, refraction) stay at their defaults
 /// throughout, and every preset renders at the full window (<see cref="RenderScales.Full"/>): the render scale is the player's own lever. The settings page's preset selector shows <see cref="Shown"/>: the preset last picked while every
@@ -33,7 +33,8 @@ public static class GraphicsPresets
         WaterRefraction: WaterRenderConfig.WaterRefractStrength,
         WaterCaustics: WaterRenderConfig.WaterCausticStrength,
         WaterSunShafts: WaterRenderConfig.WaterRayStrength,
-        RenderScale: RenderScales.Full);
+        RenderScale: RenderScales.Full,
+        FarDistance: 1);
 
     // 64 blocks: past it a fin covers few pixels, while a canopy seen at a grazing angle stacks them many layers deep, in
     // the camera pass and the near shadow map alike (PERF.md F36, F76)
@@ -46,6 +47,7 @@ public static class GraphicsPresets
         ReflectionIndex = 0,
         ShadowQuality = ShadowQualities.Medium,
         FloraPush = FloraPushLevels.PlayerOnly,
+        FarDistance = FarDistances.Shortest,
     };
 
     private static readonly GraphicsOptions[] Table =
@@ -65,7 +67,7 @@ public static class GraphicsPresets
         },
         Medium,
         High,
-        High with { ReflectionIndex = 2, ShadowQuality = ShadowQualities.Ultra, FringeDistance = FringeDistance.All },
+        High with { ReflectionIndex = 2, ShadowQuality = ShadowQualities.Ultra, FringeDistance = FringeDistance.All, FarDistance = 2 },
     ];
 
     /// <summary>Every preset, cheapest first.</summary>

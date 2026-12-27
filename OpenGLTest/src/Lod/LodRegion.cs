@@ -1,7 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using VoxelEngine.Chunks;
+using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Chunks.Sources;
+using VoxelEngine.Data;
 using VoxelEngine.Lod.Cells;
 using VoxelEngine.Rendering.Geometry;
 
@@ -9,9 +13,9 @@ namespace VoxelEngine.Lod;
 
 /// <summary>
 /// One square of far terrain at one level, meshed from the world's real blocks (<see cref="LodVoxelMesher"/>,
-/// plans/LOD.md). Its mesh is split into chunk-sized groups (<see cref="Groups"/>) and only the groups no real chunk
+/// plans/LOD.md). Its mesh is split into chunk-sized volumes (<see cref="Groups"/>) and only the groups no real chunk
 /// and no finer level stands in for draw (<see cref="OpaqueRuns"/>, <see cref="WaterRuns"/>, set by
-/// <see cref="LodCoverPass"/>), so exactly one of the chunks and the three levels shows per chunk volume and none
+/// <see cref="LodCoverPass"/>), so exactly one of the chunks and the levels shows per chunk volume and none
 /// shows right next to the camera.
 ///
 /// A region owns no GL objects of its own: both its meshes live in the render manager's shared
@@ -29,18 +33,26 @@ public class LodRegion : IDisposable
         new(CellSize: 2, RegionBlocks: 64, RegionRadius: 5),  // to  320 blocks
         new(CellSize: 4, RegionBlocks: 128, RegionRadius: 6), // to  768 blocks
         new(CellSize: 8, RegionBlocks: 256, RegionRadius: 8), // to 2048 blocks
+        // A chunk a block, to 8192 blocks: how far it goes is the player's Far Distance option (LodManager.RadiusOf)
+        new(CellSize: Chunk.Size, RegionBlocks: 512, RegionRadius: 16, GroupBlocks: 4 * Chunk.Size),
     ];
+
+    /// <summary>The outermost ring, whose cells are whole chunks: built from tiles of its own
+    /// (<see cref="Distant.DistantTile"/>), not from the column records the finer ones read, and standing in for them
+    /// where they are not built yet.</summary>
+    public const int DistantLevel = 3;
 
     /// <summary>
     /// Whether every finer-level child of the coarse region (<paramref name="level"/>, <paramref name="x"/>,
     /// <paramref name="z"/>) sits at least <paramref name="margin"/> regions inside the finer level's ring around
     /// <paramref name="finerCameraRegion"/> (the camera's region on level <c>level - 1</c>). Such a region is covered
     /// by its children as soon as they load, so it is neither built nor kept
-    /// (<see cref="StreamingConfig.LodSupersededBuildMarginRegions"/>). Never true on level 0.
+    /// (<see cref="StreamingConfig.LodSupersededBuildMarginRegions"/>). Never true on level 0 or the outermost one.
     /// </summary>
     public static bool IsSupersededByFinerRing(int level, int x, int z, (int X, int Z) finerCameraRegion, int margin)
     {
-        if (level == 0) return false;
+        // The outermost ring also stands in for finer regions still to come, so it is always wanted
+        if (level is 0 or DistantLevel) return false;
         var finer = Levels[level - 1];
         var reach = finer.RegionRadius - margin;
         if (reach < 0) return false;
@@ -91,8 +103,15 @@ public class LodRegion : IDisposable
     /// <inheritdoc cref="BoundsMin"/>
     public Vector3 BoundsMax => new((X + 1) * SizeBlocks, YMax, (Z + 1) * SizeBlocks);
 
-    /// <summary>The mesh's chunk-sized pieces, in Z order of their columns (see <see cref="LodGroup"/>).</summary>
+    /// <summary>How tall a slab of a region's mesh is (<see cref="LodPiece"/>): a whole number of every ring's groups,
+    /// and low enough that a view of the ground leaves the islands over it out.</summary>
+    internal const int SlabBlocks = 128;
+
+    /// <summary>The mesh's chunk-sized volumes, one direction each, in the order of the meshes (see <see cref="LodGroup"/>).</summary>
     internal readonly LodGroup[] Groups;
+
+    /// <summary>The opaque mesh's pieces, in mesh order: every stretch of <see cref="Groups"/> of one slab and one face.</summary>
+    internal readonly LodPiece[] Pieces;
 
     /// <summary>The opaque index ranges that currently draw; empty until the first cover pass.</summary>
     internal LodDrawRuns OpaqueRuns { get; } = new();
@@ -152,6 +171,7 @@ public class LodRegion : IDisposable
         YMin = data.YMin;
         YMax = data.YMax;
         Groups = data.Groups;
+        Pieces = PiecesOf(data.Groups);
 
         try
         {
@@ -186,12 +206,73 @@ public class LodRegion : IDisposable
         _pool?.NoteDrawSetChange();
     }
 
-    /// <summary>Appends one indirect command per visible opaque run, at this region's origin.</summary>
-    internal void AddOpaqueDraws(ChunkDrawBatch batch, float alpha)
+    // The pieces the groups lie in, each slab with the box its volumes span
+    private LodPiece[] PiecesOf(LodGroup[] groups)
+    {
+        var pieces = new List<LodPiece>();
+        var side = Levels[Level].GroupBlocks;
+        for (var first = 0; first < groups.Length;)
+        {
+            var slab = SlabOf(groups[first]);
+            var (min, max) = (new Vector3(float.MaxValue), new Vector3(float.MinValue));
+            var firstPiece = pieces.Count;
+            for (; first < groups.Length && groups[first].Face != LodGroup.Water && SlabOf(groups[first]) == slab; first++)
+            {
+                var g = groups[first];
+                var low = Origin + new Vector3(g.Ci, g.Cy, g.Cj) * side;
+                min = Vector3.Min(min, low);
+                max = Vector3.Max(max, low + new Vector3(side));
+                if (pieces.Count == firstPiece || pieces[^1].Face != g.Face) pieces.Add(new LodPiece(g.Face, slab, default, default));
+            }
+
+            if (pieces.Count == firstPiece) break; // the water mesh follows
+            for (var p = firstPiece; p < pieces.Count; p++) pieces[p] = pieces[p] with { Min = min, Max = max };
+        }
+
+        return pieces.ToArray();
+    }
+
+    /// <summary>The slab of this region's meshes <paramref name="group"/> lies in.</summary>
+    internal int SlabOf(in LodGroup group) => MathUtils.FloorDiv(group.Cy * Levels[Level].GroupBlocks, SlabBlocks);
+
+    // What AddOpaqueDraws collects a region's runs into; the render thread's alone
+    private static readonly LodDrawRuns Collected = new();
+
+    /// <summary>
+    /// Appends the indirect commands of the visible opaque runs a pass can see (<see cref="CollectOpaqueRuns"/>), at this
+    /// region's origin; at most one command a run. Render thread only.
+    /// </summary>
+    internal void AddOpaqueDraws(ChunkDrawBatch batch, float alpha, in Frustum frustum, Vector3? eye,
+        float floor = float.NegativeInfinity)
     {
         if (OpaqueSlice is not { } slice) return;
+        CollectOpaqueRuns(Collected, frustum, eye, floor);
+        for (var i = 0; i < Collected.Count; i++)
+            batch.AddRange(slice, Collected.First(i), Collected.Length(i), Origin, alpha);
+    }
+
+    /// <summary>
+    /// The visible opaque runs without the pieces that cannot draw a pixel: a slab out of <paramref name="frustum"/> or wholly
+    /// under height <paramref name="floor"/>, and a direction that faces away from <paramref name="eye"/> (none given keeps every
+    /// direction, as a shadow caster needs). Pieces side by side that all draw come out as one run.
+    /// </summary>
+    internal void CollectOpaqueRuns(LodDrawRuns into, in Frustum frustum, Vector3? eye, float floor = float.NegativeInfinity)
+    {
+        into.Clear();
+        var slab = int.MinValue;
+        var inView = false;
         for (var i = 0; i < OpaqueRuns.Count; i++)
-            batch.AddRange(slice, OpaqueRuns.First(i), OpaqueRuns.Length(i), Origin, alpha);
+        {
+            ref readonly var piece = ref Pieces[OpaqueRuns.Piece(i)];
+            if (piece.Slab != slab)
+            {
+                slab = piece.Slab;
+                inView = piece.Max.Y >= floor && frustum.IntersectsAABB(piece.Min, piece.Max);
+            }
+
+            if (!inView || (eye is { } from && !FaceBucketEnds.MayFace(piece.Face, from, piece.Min, piece.Max))) continue;
+            into.Append(OpaqueRuns.First(i), OpaqueRuns.Length(i));
+        }
     }
 
     /// <summary>Appends one indirect command per visible fluid run, at this region's origin.</summary>

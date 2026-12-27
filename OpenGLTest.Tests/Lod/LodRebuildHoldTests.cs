@@ -37,7 +37,7 @@ public sealed class LodRebuildHoldTests
     private void HaveRegionUnderTheCamera()
     {
         while (_lod.FindClosestNeededRegion() is { } key) _lod.ReleaseRegion(key);
-        var region = new LodRegion(null, new LodMeshData(0, 0, 0, [], [], [], [], 0f, 16f, [new LodGroup(0, 0, 2, 0, 6, 0, 0)]));
+        var region = new LodRegion(null, new LodMeshData(0, 0, 0, [], [], [], [], 0f, 16f, [new LodGroup(0, 0, 2, 4, 1)]));
         _lod.Regions[(0, 0, 0)] = region;
         _lod.AddRegion((0, 0, 0), region);
         _lod.Update(_chunks);

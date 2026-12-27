@@ -339,9 +339,8 @@ internal sealed class StreamRequests
         // The producer is a test's: it runs here and now
         if (_meshProducer is { } producer)
             return Task.FromResult(Pack(region, nonce, producer(region.Level, region.X, region.Z)));
-        var cells = _state.World.GetLodManager().Cells;
-        var source = _state.World.GetChunkManager().WorldSource;
-        return Task.Run(() => Pack(region, nonce, LodRegion.BuildMeshData(region.Level, region.X, region.Z, cells, source)));
+        var lod = _state.World.GetLodManager();
+        return Task.Run(() => Pack(region, nonce, lod.BuildRegion(region.Level, region.X, region.Z, forClient: true)));
     }
 
     private static (LodTransfer.Begin Header, byte[] Bytes)? Pack(LodTransfer.Key region, int nonce, LodMeshData? data)

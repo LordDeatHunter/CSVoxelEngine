@@ -116,6 +116,8 @@ public sealed class ClientLodStreamer
                 : default;
             foreach (var (dx, dz) in Offsets[level])
             {
+                // Nearest first: past this player's own Far Distance there is nothing more to ask for
+                if (!_lod.InRadius(level, (dx, dz))) break;
                 var key = (level, rx + dx, rz + dz);
                 if (_lod.Regions.ContainsKey(key) && !_dirty.Contains(key))
                     continue;

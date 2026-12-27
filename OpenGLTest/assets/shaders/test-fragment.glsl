@@ -183,6 +183,9 @@ uniform float uTorchIntensity;
 uniform vec3 uFogColor;
 uniform float uFogNear;
 uniform float uFogFar;
+// Where the fog's haze part ends, and its share: FogAmount
+uniform float uFogHazeFar;
+uniform float uFogHazeShare;
 uniform vec3 uCameraPos;
 // The sky dome's palette (SkyPalette), for fog that matches the dome in the view direction.
 uniform vec3 uSkyZenith;
@@ -201,7 +204,7 @@ uniform vec3 uDeepWaterDim;
 // sea), which shades the fog by the view direction with uOceanFogShade (looking down, looking
 // up, the |dir.y| where the shade reaches those ends).
 uniform float uEyeSurfaceY;
-uniform vec2 uDryFog;
+uniform vec3 uDryFog;
 uniform float uOpenWater;
 uniform vec3 uOceanFogShade;
 uniform int uNumPointLights;
@@ -1111,6 +1114,14 @@ float SkyFloorShare(float y, float sun, float up)
     return rise * rise * (3.0 - 2.0 * rise) * (1.0 - SkyGate(sun)) * (1.0 - 0.18 * up);
 }
 
+// The distance fog's share, two squared ramps: the haze that ends at hazeFar whatever the far distance, and the fog that hides
+// the last terrain at far (Effects/Sky/DistanceFog)
+float FogAmount(float d, float near, float far, float hazeFar) {
+    float fog = clamp((d - near) / (far - near), 0.0, 1.0);
+    float haze = clamp((d - near) / (hazeFar - near), 0.0, 1.0);
+    return mix(fog * fog, haze * haze, uFogHazeShare);
+}
+
 void main() {
     // The reflection pass clips everything below the sea surface out of the mirror.
     if (fWorldPos.y < uClipY) discard;
@@ -1898,19 +1909,18 @@ void main() {
         float above = smoothstep(0.25, 1.25, fWorldPos.y - uEyeSurfaceY) * uUnderwater;
         float dryDist = dist * (1.0 - WetShare(uCameraPos.y, uEyeSurfaceY, fWorldPos.y));
         wetDist = dist * (1.0 - above);
-        float fd = clamp((dryDist - uDryFog.x) / (uDryFog.y - uDryFog.x), 0.0, 1.0) * above;
+        float fd = FogAmount(dryDist, uDryFog.x, uDryFog.y, uDryFog.z) * above * above;
         if (fd > 0.0)
             col = SrgbToLinear(mix(LinearToSrgb(min(col, vec3(1.0))),
-                                   LinearToSrgb(min(SkySample(fogDir), vec3(1.0))), fd * fd));
+                                   LinearToSrgb(min(SkySample(fogDir), vec3(1.0))), fd));
     }
-    float f = clamp((wetDist - uFogNear) / (uFogFar - uFogNear), 0.0, 1.0);
-    // How much of the fragment the fog took (f*f once fogged), which takes the same share of its glow
-    float fogged = f * f;
+    // How much of the fragment the fog takes, and with it of its glow
+    float fogged = FogAmount(wetDist, uFogNear, uFogFar, uFogHazeFar);
     // Fog toward the dome's own color in the view direction, so a fully fogged fragment is
     // exactly the sky behind it (seamless LOD edge against the graded sky). The outer branch
     // keeps the cost at zero inside FogNear; underwater (uFogWet ~1) the sample would be
     // thrown away, so it is skipped. In the mirror pass uCameraPos is the mirrored eye.
-    if (f > 0.0) {
+    if (fogged > 0.0) {
         // Deep-water darkness: underwater the flat fog color darkens and loses red with the eye's
         // depth below the surface (uDeepWaterDim, from DeepWaterFog; zero dry and in lava), and in
         // open water it is shaded by the view direction (WetFogColor).
@@ -1918,17 +1928,16 @@ void main() {
         vec3 fogCol = wetFogColor;
         if (uFogWet < 0.999)
             fogCol = mix(SkySample(fogDir), wetFogColor, uFogWet);
-        // Squared ramp, mixed in display space in dry air: the same f*f mix done in linear
+        // Squared ramp, mixed in display space in dry air: the same mix done in linear
         // light reads visibly hazier (a half-fogged dark forest lands far brighter once
         // encoded), so the dry mix encodes both ends, mixes, and decodes again - the pre-SH-10
         // look. The display mix clamps the fogged color to 1 first (only fogged fragments pay
         // that clamp). Underwater and in lava (uFogWet 1) it stays the linear mix; the two are
         // blended by uFogWet rather than branched, so the wet transition never pops. Both still
         // reach exactly fogCol at uFogFar, which is what keeps the LOD edge seamless.
-        float ff = f * f;
-        vec3 linearMix = mix(col, fogCol, ff);
+        vec3 linearMix = mix(col, fogCol, fogged);
         vec3 displayMix = SrgbToLinear(mix(LinearToSrgb(min(col, vec3(1.0))),
-                                           LinearToSrgb(min(fogCol, vec3(1.0))), ff));
+                                           LinearToSrgb(min(fogCol, vec3(1.0))), fogged));
         col = mix(displayMix, linearMix, uFogWet);
     }
     // Tile alpha carries the translucent mesh's translucency; fAlpha is the chunk fade-in.

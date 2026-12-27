@@ -31,6 +31,29 @@ public sealed class ShadowCascadeTests
             MathF.Cos(yaw) * MathF.Cos(pitch), MathF.Sin(pitch), MathF.Sin(yaw) * MathF.Cos(pitch)));
     }
 
+    /// <summary>A part of a mesh skipped by <see cref="ShadowCascade.DrawnVolume"/> must be one the clip volume drops: high
+    /// islands stand nearer the sun than the box and still shade the land in it.</summary>
+    [Fact]
+    public void TheDrawnVolumeKeepsEveryCasterTheMapTakes()
+    {
+        var viewProj = ShadowCascade.LightViewProj(new Vector3(10f, 60f, -20f), ShadowCenterTests.SunAt(1.2f), 300f);
+        var volume = ShadowCascade.DrawnVolume(viewProj);
+        var rng = new Random(3);
+        int kept = 0, dropped = 0;
+        for (var i = 0; i < 4000; i++)
+        {
+            var point = new Vector3(rng.Next(-1500, 1500), rng.Next(-1500, 2500), rng.Next(-1500, 1500));
+            var ndc = Vector3.Transform(point, viewProj);
+            var edge = MathF.Max(MathF.Abs(ndc.X), MathF.Max(MathF.Abs(ndc.Y), MathF.Abs(ndc.Z)));
+            if (MathF.Abs(edge - 1f) < 0.01f) continue; // on the boundary either answer is fine
+            Assert.Equal(edge < 1f, volume.IntersectsAABB(point, point));
+            if (edge < 1f) kept++;
+            else dropped++;
+        }
+
+        Assert.True(kept > 50 && dropped > 50);
+    }
+
     [Fact]
     public void TheCascadesSnapIndependently()
     {

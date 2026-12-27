@@ -78,6 +78,8 @@ internal sealed class FrameLighting
     private SkyDomeFrame _skyFrame;
     private float _glareCloud;
     // How cold it is at the eye, eased (Aurora.Ease): what fades the aurora in and out
+    private (float Warmth, float Wetness)? _eyeClimate;
+    private float? _groundUnderEye;
     private float _eyeColdness;
     // The eye adaptation's exposure multiplier (EyeAdaptation), eased toward the voxel light at the
     // eye each frame by SetLighting and applied by ScreenPasses.RenderPostProcess; 1 in any lit place
@@ -108,6 +110,9 @@ internal sealed class FrameLighting
     // when it is seen from below (uDryFog, and the cloud pass under water)
     private float _dryFogNear = LightingConfig.FogNearBlocks;
     private float _dryFogFar = LightingConfig.FogFarBlocks;
+    // Where the haze part of each range ends (DistanceFog): as far as the fog itself does at the shortest far distance
+    private float _dryHazeFar = LightingConfig.FogFarBlocks;
+    private float _hazeFar = LightingConfig.FogFarBlocks;
     // The eased open-water weight at the eye (OpenWater, 0 a pond to 1 a sea): picks the ocean fog
     private float _openWater;
     private Vector3 _cameraPos;
@@ -240,6 +245,8 @@ internal sealed class FrameLighting
     internal float FogFar => _fogFar;
     internal float DryFogNear => _dryFogNear;
     internal float DryFogFar => _dryFogFar;
+    internal float DryHazeFar => _dryHazeFar;
+    internal float HazeFar => _hazeFar;
     internal float OpenWaterAmount => _eyeInMurk ? 0f : _openWater;
     internal MistParams Mist => _mist;
     internal MistVeil Veil => _veil;
@@ -418,12 +425,13 @@ internal sealed class FrameLighting
 
         // The climate at the eye's column, read from the stored corner climate (never worldgen noise, so a client
         // reads what its server streamed): the aurora, the biome grade and the weather's form read it
-        var eyeClimateKnown = false;
-        var eyeWarmth = 0.5f;
-        var eyeWetness = 0.5f;
+        // The last answer holds while the column is not in yet (a teleport): generating it here would stall the frame
         var columns = _owner.LightSource?.ColumnSource;
-        if (columns != null && camera != null)
-            eyeClimateKnown = EyeClimate.TryAt(columns, camera.Position.X, camera.Position.Z, out eyeWarmth, out eyeWetness);
+        if (columns == null || camera == null) _eyeClimate = null;
+        else if (EyeClimate.TryPeekAt(columns, camera.Position.X, camera.Position.Z, out var warmth, out var wetness))
+            _eyeClimate = (warmth, wetness);
+        var eyeClimateKnown = _eyeClimate != null;
+        var (eyeWarmth, eyeWetness) = _eyeClimate ?? (0.5f, 0.5f);
         var eyeLight = camera != null ? EntityLight.Sample(_owner.LightSource, camera.Position) : EntityLightSample.Default;
         // The open air: the surface biome's sky, fog and mist and the weather, faded away from the open surface. The
         // cloud cover dims the sun, its discs and its shadows and grays the clouds; lightning flashes the ambient
@@ -589,16 +597,20 @@ internal sealed class FrameLighting
         };
 
         // A cave biome, the sky's haze and hell's caverns close the dry fog in; water closes it further
-        _dryFogNear = MathUtils.Lerp(LayerClimate.HazeFogNear(CaveClimate.FogNear(_air.FogNear(LightingConfig.FogNearBlocks), cave),
-            _altitudeT), SkyConfig.HellFogNearBlocks, _hellT);
-        _dryFogFar = MathUtils.Lerp(LayerClimate.HazeFogFar(CaveClimate.FogFar(_air.FogFar(LightingConfig.FogFarBlocks), cave),
-            _altitudeT), SkyConfig.HellFogFarBlocks, _hellT);
+        float DryFar(float reach) => MathUtils.Lerp(LayerClimate.HazeFogFar(CaveClimate.FogFar(_air.FogFar(LightingConfig.FogFarBlocks, reach), cave),
+            _altitudeT, reach), SkyConfig.HellFogFarBlocks, _hellT);
+        _dryFogNear = MathUtils.Lerp(LayerClimate.HazeFogNear(CaveClimate.FogNear(_air.FogNear(LightingConfig.FogNearBlocks), cave), _altitudeT),
+            SkyConfig.HellFogNearBlocks, _hellT);
+        _dryFogFar = DryFar(FarDistances.FogScale(GameSettings.FarDistance));
+        _dryHazeFar = DryFar(1f);
         // The sea's fog reaches further than a pond's; an opaque fluid keeps the close one
         var sea = OpenWaterAmount;
         _fogNear = MathUtils.Lerp(_dryFogNear, WaterRenderConfig.UnderwaterFogNearBlocks, wet);
         _waterSight = camera is { GearWaterSight: true } && !_eyeInMurk;
-        _fogFar = MathUtils.Lerp(_dryFogFar, WaterGoggles.FogFar(MathUtils.Lerp(
-            WaterRenderConfig.UnderwaterFogFarBlocks, WaterRenderConfig.OceanFogFarBlocks, sea), _waterSight), wet);
+        var wetFar = WaterGoggles.FogFar(MathUtils.Lerp(
+            WaterRenderConfig.UnderwaterFogFarBlocks, WaterRenderConfig.OceanFogFarBlocks, sea), _waterSight);
+        _fogFar = MathUtils.Lerp(_dryFogFar, wetFar, wet);
+        _hazeFar = MathUtils.Lerp(_dryHazeFar, wetFar, wet);
 
         // Reset before the dry early-out, or a tint would stick after leaving water or lava
         _fogWet = wet;
@@ -680,15 +692,17 @@ internal sealed class FrameLighting
     /// <see cref="SetLighting"/>.</summary>
     internal bool FarCascadeOn { get; private set; } = true;
 
-    // The terrain height under the eye from its stored column (a client's streamed one too); null when unknown
+    // The terrain height under the eye from its stored column (a client's streamed one too), the last one while the column
+    // is not in yet; null when unknown
     private float? GroundUnderEye(Camera? camera)
     {
         var columns = _owner.LightSource?.ColumnSource;
-        if (camera == null || columns == null) return null;
+        if (camera == null || columns == null) return _groundUnderEye = null;
         var x = (int)MathF.Floor(camera.Position.X);
         var z = (int)MathF.Floor(camera.Position.Z);
-        if (!columns.TryGet(x >> Chunk.SizeShift, z >> Chunk.SizeShift, out var column) || column.IsEmpty) return null;
-        return column.Heights[((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask)];
+        if (!columns.TryPeek(x >> Chunk.SizeShift, z >> Chunk.SizeShift, out var column)) return _groundUnderEye;
+        if (column.IsEmpty) return _groundUnderEye = null;
+        return _groundUnderEye = column.Heights[((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask)];
     }
 
     private static float Smooth01(float t) => MathUtils.SmoothStep(t);

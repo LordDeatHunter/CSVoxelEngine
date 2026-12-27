@@ -27,6 +27,7 @@ using VoxelEngine.WorldGen.Sky.Islands;
 using VoxelEngine.WorldGen.Sky.Wonders;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Structures;
+using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Anomalies;
@@ -194,6 +195,7 @@ public static class WorldSeed
         // railways are built, RailNodes.Active)
         Railway.TrackGenerator.Layout = RailTrackLayout.SpansAt;
         TreeGenerator.ResetCaches();
+        DistantTrees.ResetCache();
         HellTrees.ResetCache();
         BasaltRuinPlacement.ResetCache();
         DungeonPlacement.ResetCache();

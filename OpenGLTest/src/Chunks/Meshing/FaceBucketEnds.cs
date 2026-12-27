@@ -25,11 +25,17 @@ public struct FaceBucketEnds
     /// whose eye a face turns away from draws no pixel of it: the camera culls it, and on the closed surface of the
     /// solid faces a face turned away always lies behind one turned toward the eye.
     /// </summary>
-    public static bool MayFace(int face, Vector3 eye, Vector3 chunkMin)
+    public static bool MayFace(int face, Vector3 eye, Vector3 chunkMin) =>
+        MayFace(face, eye, chunkMin, chunkMin + new Vector3(Chunk.Size));
+
+    /// <summary><see cref="MayFace(int, Vector3, Vector3)"/> for faces anywhere in the box <paramref name="boxMin"/> to
+    /// <paramref name="boxMax"/>.</summary>
+    public static bool MayFace(int face, Vector3 eye, Vector3 boxMin, Vector3 boxMax)
     {
         var axis = ChunkMesher.FaceAxis[face];
         var e = axis switch { 0 => eye.X, 1 => eye.Y, _ => eye.Z };
-        var min = axis switch { 0 => chunkMin.X, 1 => chunkMin.Y, _ => chunkMin.Z };
-        return ChunkMesher.FacePositive[face] ? e > min : e < min + Chunk.Size;
+        return ChunkMesher.FacePositive[face]
+            ? e > axis switch { 0 => boxMin.X, 1 => boxMin.Y, _ => boxMin.Z }
+            : e < axis switch { 0 => boxMax.X, 1 => boxMax.Y, _ => boxMax.Z };
     }
 }

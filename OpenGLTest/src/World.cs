@@ -48,6 +48,7 @@ using VoxelEngine.Quests;
 using VoxelEngine.Rendering;
 using VoxelEngine.Rendering.Geometry;
 using VoxelEngine.Saves;
+using VoxelEngine.Settings;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Arcana;
 using VoxelEngine.Simulation.Caves;
@@ -75,6 +76,7 @@ using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.Status;
+using VoxelEngine.UI;
 using VoxelEngine.UI.Chest;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
@@ -1643,7 +1645,7 @@ public class World
         Fires.UpdateMirror((float)deltaTime);
         UpdateFocus();
         _chunkManager.Update(Focus.Chunks);
-        _lodManager.Update(_chunkManager, deltaTime);
+        UpdateLod(deltaTime);
         LocalPlayer.ApplyGear(simulatesMana: false);
         LocalPlayer.UpdateCraftingStations((float)deltaTime, _chunkManager);
         // A waystone trip the server landed stays put until this side's chunks there are in
@@ -1854,9 +1856,7 @@ public class World
         UpdateFocus();
         _chunkManager.Update(Focus.Chunks);
 
-        FrameProfiler.Begin(ProfileSection.Lod);
-        _lodManager.Update(_chunkManager, deltaTime);
-        FrameProfiler.End(ProfileSection.Lod);
+        UpdateLod(deltaTime);
 
         FrameProfiler.Begin(ProfileSection.Entities);
 
@@ -2101,9 +2101,7 @@ public class World
         UpdateFocus();
         _chunkManager.Update(Focus.Chunks);
 
-        FrameProfiler.Begin(ProfileSection.Lod);
-        _lodManager.Update(_chunkManager, deltaTime);
-        FrameProfiler.End(ProfileSection.Lod);
+        UpdateLod(deltaTime);
 
         FrameProfiler.Begin(ProfileSection.FluidWake);
         _fluidManager.WakeLoadedChunks(_chunkManager);
@@ -2112,6 +2110,15 @@ public class World
         var gateDone = _loadGate!.Update(_chunkManager, Camera.Position, deltaTime);
         if ((gateDone && LocalPlayer.SpawnSettled) || _loadGate.TimedOut)
             FinishLoading();
+    }
+
+    // The far LOD, as far out as this player's option says; a server draws none
+    private void UpdateLod(double deltaTime)
+    {
+        FrameProfiler.Begin(ProfileSection.Lod);
+        if (!_serverMode) _lodManager.DistantRadius = FarDistances.DistantRadius(GameSettings.FarDistance);
+        _lodManager.Update(_chunkManager, deltaTime);
+        FrameProfiler.End(ProfileSection.Lod);
     }
 
     /// <summary>

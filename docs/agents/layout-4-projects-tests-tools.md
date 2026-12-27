@@ -227,6 +227,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   sheets, groups), the cover pass (nothing near the camera, one of chunk and levels per
                                #   chunk volume), draw order, buffer pool, an incomplete region waiting for its last column;
                                #   LodMeshDensityProbe, a measurement harness printing real regions' vertex budget;
+                               #   Distant/: the outermost ring's tiles, scanner, regions and where it may draw;
                                #   Cells/LodScanCostProbe, the scanner's ms per column and a hash of every recorded cell
   Magic/                       # (Arcana/StaffFavoriteTests: which spells a staff's favorite aspect favors, and that a cast goes by it;
                                #   Arcana/Casting/SpellFormsTests: the form and trait registries, the bodies' wire form;

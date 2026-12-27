@@ -410,7 +410,7 @@ internal sealed class TerrainPasses : IDisposable
 
         _owner.ChunkDraws.BeginPass(runs);
         foreach (var (region, _) in _visibleRegions)
-            region.AddOpaqueDraws(_owner.ChunkDraws, region.FadeAlpha);
+            region.AddOpaqueDraws(_owner.ChunkDraws, region.FadeAlpha, frustum, camPos);
 
         // The opaque chunk program's uAlphaCutoff is LightingConfig.AlphaCutoff for good (RenderManager.InitChunkProgram)
         _gl.Enable(EnableCap.CullFace);

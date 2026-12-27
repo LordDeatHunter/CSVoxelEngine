@@ -1180,6 +1180,8 @@ public class RenderManager : IDisposable
         program.SetUniform("uFogColor", Lighting.FogColor);
         program.SetUniform("uFogNear", Lighting.FogNear);
         program.SetUniform("uFogFar", Lighting.FogFar);
+        program.SetUniform("uFogHazeFar", Lighting.HazeFar);
+        program.SetUniform("uFogHazeShare", LightingConfig.FogHazeShare);
         // The dome's palette, so the fog samples the sky behind each fragment (SkySample).
         program.SetUniform("uSkyZenith", Lighting.Sky.Zenith);
         program.SetUniform("uSkyHorizon", Lighting.Sky.Horizon);
@@ -1241,7 +1243,7 @@ public class RenderManager : IDisposable
         // What the path-aware underwater fog needs (UnderwaterPath): the eye's own water surface, the
         // fog range of the air above it, and the open-water weight that shades the ocean fog
         program.SetUniform("uEyeSurfaceY", _eyeSurfaceY);
-        program.SetUniform("uDryFog", new Vector2(Lighting.DryFogNear, Lighting.DryFogFar));
+        program.SetUniform("uDryFog", new Vector3(Lighting.DryFogNear, Lighting.DryFogFar, Lighting.DryHazeFar));
         program.SetUniform("uOpenWater", Lighting.OpenWaterAmount);
     }
 

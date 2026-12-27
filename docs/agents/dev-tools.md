@@ -391,7 +391,7 @@ summary over the rounds with the GPU column's range. Each variant is a `VOXEL_GR
 (`Settings/GraphicsOverride`, applied by `DevDiagnostics.ApplyGraphicsOverride` after the saved or recommended
 graphics are in, never saved unless the settings page saves): comma-separated tokens applied in order, a preset
 (`low`, `medium`, `high`, `ultra`, `recommended`) or `option=value` with a `GraphicsOptions` member name, case
-ignored (`shadows=off`, `cloudopacity=0`, `reflectionindex=2`, `leaves=fast|balanced|fancy`, with `fancyleaves=on|off` still accepted); unknown tokens are logged and skipped. Without it a
+ignored (`shadows=off`, `cloudopacity=0`, `reflectionindex=2`, `fardistance=0..3`, `leaves=fast|balanced|fancy`, with `fancyleaves=on|off` still accepted); unknown tokens are logged and skipped. Without it a
 scripted run uses the settings file, which differs per machine and session, so pin `high` for comparable rows. On a
 shared machine the whole-frame `gpu` column swings with other processes' GPU work; compare per-pass GPU rows, or
 alternate the two cases inside one process.

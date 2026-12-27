@@ -110,7 +110,7 @@ internal sealed class LodRegionClaims
         for (var level = 0; level < LodRegion.Levels.Length; level++)
         {
             if ((levels >> level & 1) == 0) continue;
-            var span = LodRegion.Levels[level].RegionBlocks / Chunk.Size;
+            var span = LodRegion.Levels[level].Columns;
             var key = (level, MathUtils.FloorDiv(cx, span), MathUtils.FloorDiv(cz, span));
             if (_waiting.TryRemove(key, out _) || (_queued.ContainsKey(key) && !_hold.TryHold(key)))
                 _dirtyRegions.TryAdd(key, 0);
@@ -187,8 +187,8 @@ internal sealed class LodRegionClaims
     ///
     /// The returned key is ALREADY registered in <c>_building</c> and the caller must hand it to
     /// <see cref="ReleaseRegion"/>. The scan is deliberately UNSHARED between workers, unlike the
-    /// chunk lattice's scan frontier (item C3): a full scan is at most 591 probes (197 offsets x 3
-    /// levels at RegionRadius 8) against that lattice's 17077, and it runs once per BUILD rather
+    /// chunk lattice's scan frontier (item C3): a full scan is at most some 1,200 probes (every
+    /// level's offsets) against that lattice's 17077, and it runs once per BUILD rather
     /// than once per probe, so it is noise beside a build costing tens of milliseconds. Concurrent
     /// callers racing on <c>_queued.TryAdd</c> is not a problem to solve here but the very thing
     /// that fans the workers out onto distinct regions.
@@ -211,10 +211,12 @@ internal sealed class LodRegionClaims
             {
                 var offsets = SortedOffsets[level];
                 while (cursors[level] < offsets.Length
+                       && _owner.InRadius(level, offsets[cursors[level]])
                        && (IsTaken(KeyAt(level, camRegions[level], offsets[cursors[level]]))
                            || IsSuperseded(KeyAt(level, camRegions[level], offsets[cursors[level]]), camRegions)))
                     cursors[level]++;
-                if (cursors[level] == offsets.Length) continue;
+                // Closest first, so the first one out of a shortened outermost ring ends it
+                if (cursors[level] == offsets.Length || !_owner.InRadius(level, offsets[cursors[level]])) continue;
 
                 // Strictly nearer only, so a tie keeps the finer level (the loop runs finest first)
                 var distSq = ScanDistanceSq(KeyAt(level, camRegions[level], offsets[cursors[level]]), camera);
@@ -326,8 +328,7 @@ internal sealed class LodRegionClaims
         try
         {
             using var _ = TraceRecorder.Zone("lodBuild");
-            var data = LodRegion.BuildMeshData(key.Level, key.X, key.Z, _owner.Cells, _owner.WorldSource,
-                _owner.MeshBuffers);
+            var data = _owner.BuildRegion(key.Level, key.X, key.Z, _owner.MeshBuffers);
             if (data == null) _waiting.TryAdd(key, 0);
             else EnqueueCompletedMesh(data);
         }

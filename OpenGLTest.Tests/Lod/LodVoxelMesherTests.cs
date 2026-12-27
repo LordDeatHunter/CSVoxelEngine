@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Threading.Tasks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Data;
@@ -206,33 +208,82 @@ public sealed class LodVoxelMesherTests
     }
 
     [Fact]
-    public void GroupsSplitTheMeshInOrderAndEachQuadrantIsOneRange()
+    public void GroupsSplitTheMeshInOrderAndEachQuadrantIsOneRangeOfItsPiece()
     {
         ushort stone = Id("stone"), water = Id("water");
         var mesh = Build(RegionStore((x, y, z) =>
             y < 8 + (x * 7 + z * 3) % 9 ? stone : y < 14 ? water : (ushort)0, cyMax: 1));
 
+        // Each group's quads lie in its volume and, but for the fluid's, look its way
         int opaque = 0, fluid = 0;
         foreach (var g in mesh.Groups)
         {
-            Assert.Equal(opaque, g.OpaqueFirst);
-            Assert.Equal(fluid, g.WaterFirst);
-            opaque += g.OpaqueCount;
-            fluid += g.WaterCount;
+            var wet = g.Face == LodGroup.Water;
+            var quads = (wet ? mesh.WaterVertices : mesh.Vertices).GetRange(wet ? fluid : opaque, g.Quads * 4);
+            if (wet) fluid += quads.Count;
+            else opaque += quads.Count;
+            var low = new Vector3(g.Ci, g.Cy, g.Cj) * Chunk.Size;
+            Assert.All(quads, v => Assert.Equal(low, Vector3.Clamp(low, v.Position - new Vector3(Chunk.Size), v.Position)));
+            if (wet) continue;
+            for (var q = 0; q < quads.Count; q += 4)
+            {
+                var winding = Vector3.Cross(quads[q + 1].Position - quads[q].Position, quads[q + 2].Position - quads[q].Position);
+                Assert.True(Vector3.Dot(winding, Chunk.CubeFaces[g.Face].normal) > 0);
+            }
         }
 
-        Assert.Equal(mesh.Indices.Count, opaque);
-        Assert.Equal(mesh.WaterIndices.Count, fluid);
+        Assert.Equal(mesh.Vertices.Count, opaque);
+        Assert.Equal(mesh.WaterVertices.Count, fluid);
 
         // Every quadrant's groups sit side by side, so a finer region standing in for it hides one range
         var half = Span / 2;
-        var quadrants = mesh.Groups.Select(g => g.Ci / half * 2 + g.Cj / half).ToList();
-        var seen = new HashSet<int>();
+        var quadrants = mesh.Groups.Select(g => (g.Cy * Chunk.Size / LodRegion.SlabBlocks, g.Face, g.Ci / half * 2 + g.Cj / half)).ToList();
+        var seen = new HashSet<(int, byte, int)>();
         for (var i = 0; i < quadrants.Count; i++)
         {
             if (i > 0 && quadrants[i] == quadrants[i - 1]) continue;
             Assert.True(seen.Add(quadrants[i]), $"quadrant {quadrants[i]} split into two ranges");
         }
+    }
+
+    [Fact]
+    public void APassSkipsOnlyFacesThatLookAwayOrLieOutOfView()
+    {
+        // Hills with a floating slab high over them, so some eyes stand under faces and some between the slabs
+        var stone = Id("stone");
+        var mesh = Build(RegionStore((x, y, z) =>
+            y < 8 + (x * 7 + z * 3) % 9 || (y is >= 300 and < 310 && x is >= 16 and < 48) ? stone : (ushort)0, cyMax: 20));
+        var region = new LodRegion(null, mesh with { Vertices = [], Indices = [], WaterVertices = [], WaterIndices = [] });
+        var set = new LodRegionSet(new ConcurrentDictionary<(int, int, int), LodRegion>(), []);
+        set.AddRegion((Level, 0, 0), region);
+        new LodCoverPass(set).UpdateCoverFlags(new ChunkManager(null!), new Vector3(1000, 0, 1000));
+
+        var runs = new LodDrawRuns();
+        var rng = new Random(5);
+        var skipped = 0;
+        for (var i = 0; i < 60; i++)
+        {
+            var eye = new Vector3(rng.Next(-300, 300), rng.Next(-20, 500), rng.Next(-300, 300));
+            var ahead = Vector3.Normalize(new Vector3(rng.NextSingle() - 0.5f, rng.NextSingle() - 0.5f, rng.NextSingle() - 0.5f));
+            var view = Matrix4x4.CreateLookAt(eye, eye + ahead, Vector3.UnitY)
+                       * Matrix4x4.CreatePerspectiveFieldOfView(1.2f, 1.7f, 0.1f, 4096f);
+            region.CollectOpaqueRuns(runs, new Frustum(view), eye);
+            var drawn = new bool[mesh.Indices.Count / 6];
+            for (var r = 0; r < runs.Count; r++) Array.Fill(drawn, true, runs.First(r) / 6, runs.Length(r) / 6);
+            for (var q = 0; q < drawn.Length; q++)
+            {
+                if (drawn[q]) continue;
+                skipped++;
+                var corners = mesh.Vertices.GetRange(q * 4, 4).Select(v => v.Position).ToList();
+                var normal = Vector3.Cross(corners[1] - corners[0], corners[2] - corners[0]);
+                var facesEye = Vector3.Dot(normal, eye - corners[0]) > 0;
+                var inView = corners.Any(c => Vector4.Transform(new Vector4(c, 1f), view) is var p
+                                              && Math.Abs(p.X) < p.W && Math.Abs(p.Y) < p.W && p.Z > 0);
+                Assert.False(facesEye && inView, $"quad {q} went missing from {eye}");
+            }
+        }
+
+        Assert.True(skipped > 0, "nothing was ever skipped");
     }
 
     [Fact]

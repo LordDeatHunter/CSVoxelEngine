@@ -68,6 +68,9 @@ public static class GameSettings
     /// <summary>The share of the window the world renders at (<see cref="RenderScales"/>): Auto, or a fixed level.</summary>
     public static int RenderScale { get; set; }
 
+    /// <summary>How far the terrain past the real chunks draws (<see cref="FarDistances"/>).</summary>
+    public static int FarDistance { get; set; }
+
     // Audio
     public static float AmbienceVolume { get; set; }
     public static float SfxVolume { get; set; }
@@ -163,7 +166,7 @@ public static class GameSettings
     {
         get => new(Shadows, ShadowQuality, Leaves, FringeDistance, Godrays, ContactAo, LeafSway, FloraPush, SunSize, SunGlow, Bloom,
             CloudOpacity, WaterReflections, ReflectionIndex, WaterWaves, WaterRefraction, WaterCaustics, WaterSunShafts,
-            RenderScale);
+            RenderScale, FarDistance);
         set
         {
             Shadows = value.Shadows;
@@ -185,6 +188,7 @@ public static class GameSettings
             WaterCaustics = value.WaterCaustics;
             WaterSunShafts = value.WaterSunShafts;
             RenderScale = Math.Clamp(value.RenderScale, RenderScales.Auto, RenderScales.Full);
+            FarDistance = Math.Clamp(value.FarDistance, FarDistances.Shortest, FarDistances.Farthest);
         }
     }
 
@@ -289,6 +293,7 @@ public static class GameSettings
         if (dto.WaterCaustics is { } caustics) WaterCaustics = Math.Clamp(caustics, 0f, SettingsRows.WaterCausticsMax);
         if (dto.WaterSunShafts is { } shafts) WaterSunShafts = Math.Clamp(shafts, 0f, SettingsRows.WaterSunShaftsMax);
         if (dto.RenderScale is { } renderScale) RenderScale = Math.Clamp(renderScale, RenderScales.Auto, RenderScales.Full);
+        if (dto.FarDistance is { } farDistance) FarDistance = Math.Clamp(farDistance, FarDistances.Shortest, FarDistances.Farthest);
         if (dto.AmbienceVolume is { } ambience) AmbienceVolume = Math.Clamp(ambience, 0f, 1f);
         if (dto.SfxVolume is { } sfx) SfxVolume = Math.Clamp(sfx, 0f, 1f);
         if (dto.MusicVolume is { } music) MusicVolume = Math.Clamp(music, 0f, 1f);
@@ -359,6 +364,7 @@ public static class GameSettings
             WaterCaustics = WaterCaustics,
             WaterSunShafts = WaterSunShafts,
             RenderScale = RenderScale,
+            FarDistance = FarDistance,
             AmbienceVolume = AmbienceVolume,
             SfxVolume = SfxVolume,
             MusicVolume = MusicVolume,
@@ -424,6 +430,7 @@ public static class GameSettings
         public float? WaterCaustics { get; set; }
         public float? WaterSunShafts { get; set; }
         public int? RenderScale { get; set; }
+        public int? FarDistance { get; set; }
         public float? AmbienceVolume { get; set; }
         public float? SfxVolume { get; set; }
         public float? MusicVolume { get; set; }
@@ -449,6 +456,6 @@ public static class GameSettings
             Shadows != null || ShadowQuality != null || Leaves != null || FancyLeaves != null || FringeDistance != null || Godrays != null || ContactAo != null || LeafSway != null || FloraPush != null
             || SunSize != null || SunGlow != null || Bloom != null || CloudOpacity != null || WaterReflections != null
             || ReflectionIndex != null || WaterWaves != null || WaterRefraction != null || WaterCaustics != null
-            || WaterSunShafts != null || RenderScale != null;
+            || WaterSunShafts != null || RenderScale != null || FarDistance != null;
     }
 }

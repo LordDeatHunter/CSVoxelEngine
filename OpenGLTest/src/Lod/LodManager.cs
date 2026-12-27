@@ -6,6 +6,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Chunks.Streaming;
 using VoxelEngine.Lod.Cells;
+using VoxelEngine.Lod.Distant;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Geometry;
 
@@ -135,6 +136,48 @@ public class LodManager
 
     private LodFarScanner? _scanner;
 
+    /// <summary>The outermost ring's cells (<see cref="LodRegion.DistantLevel"/>), in memory until
+    /// <see cref="StartScanning"/> opens the world's folder.</summary>
+    internal DistantTileStore Tiles { get; private set; } = new();
+
+    private DistantScanner? _distant;
+    private volatile int _distantRadius;
+
+    /// <summary>The outermost ring's radius in regions, 0 for none: the player's Far Distance option. A server leaves it at
+    /// 0, since it draws nothing, and still builds that ring's regions for the clients that ask.</summary>
+    internal int DistantRadius
+    {
+        get => _distantRadius;
+        set
+        {
+            _distantRadius = value;
+            if (_distant != null && value > 0) _distant.Radius = value + 1;
+        }
+    }
+
+    /// <summary>The radius of <paramref name="level"/>'s ring in its regions, 0 when it is off.</summary>
+    internal int RadiusOf(int level) => level == LodRegion.DistantLevel ? _distantRadius : LodRegion.Levels[level].RegionRadius;
+
+    /// <summary>Whether a region <paramref name="offset"/> from the camera's lies in <paramref name="level"/>'s ring,
+    /// widened by <paramref name="margin"/> regions.</summary>
+    internal bool InRadius(int level, (int X, int Z) offset, int margin = 0)
+    {
+        var radius = RadiusOf(level);
+        if (radius == 0) return false;
+        radius += margin;
+        return offset.X * offset.X + offset.Z * offset.Z <= radius * radius;
+    }
+
+    /// <summary>The mesh of a region, or null while cells it covers are still to be read, which a tile of the outermost
+    /// ring is asked for here, <paramref name="forClient"/> or for this player. Any thread.</summary>
+    internal LodMeshData? BuildRegion(int level, int x, int z, MeshBufferPool? buffers = null, bool forClient = false)
+    {
+        if (level != LodRegion.DistantLevel) return LodRegion.BuildMeshData(level, x, z, Cells, WorldSource, buffers);
+        if (Tiles.TryGet(x, z, out var tile)) return LodVoxelMesher.Build(tile, WorldSource, buffers);
+        _distant?.Request(x, z, forClient);
+        return null;
+    }
+
     /// <summary>
     /// Starts the background scanner that records the world's real blocks out to the outer ring around every focus
     /// of <paramref name="focus"/> (<see cref="LodFarScanner"/>), persisting under <paramref name="worldFolder"/> when
@@ -149,6 +192,10 @@ public class LodManager
         _scanner = new LodFarScanner(Cells, chunks, focus, nearRingComplete);
         chunks.CellWrites.LodStale = _scanner.Enqueue;
         _scanner.Start();
+        Tiles = new DistantTileStore(worldFolder);
+        _distant = new DistantScanner(Tiles, Cells, new LodColumnReader(chunks), focus, nearRingComplete);
+        DistantRadius = _distantRadius;
+        _distant.Start();
     }
 
     /// <summary>Stops the LodGen workers and the scanner (writing what it recorded); false when a thread did not
@@ -157,7 +204,9 @@ public class LodManager
     {
         var scannerStopped = _scanner?.Stop() ?? true;
         if (scannerStopped) _scanner = null;
-        return _workers.Stop() & scannerStopped;
+        var distantStopped = _distant?.Stop() ?? true;
+        if (distantStopped) _distant = null;
+        return _workers.Stop() & scannerStopped & distantStopped;
     }
 
     /// <summary>
@@ -228,8 +277,19 @@ public class LodManager
         while (Cells.TryDequeueChanged(out var cx, out var cz, out var levels))
         {
             _claims.MarkColumnChanged(cx, cz, levels);
+            _distant?.NoteRecorded(cx, cz);
             ColumnRecordChanged?.Invoke(cx, cz, levels);
         }
+
+        while (Tiles.TryDequeueChanged(out var tile))
+        {
+            var (cx, cz) = (tile.X * DistantTile.Columns, tile.Z * DistantTile.Columns);
+            _claims.MarkColumnChanged(cx, cz, 1 << LodRegion.DistantLevel);
+            ColumnRecordChanged?.Invoke(cx, cz, 1 << LodRegion.DistantLevel);
+        }
+
+        while (_distant?.TryDequeueDropped(out var tile) == true)
+            _claims.Unqueue((LodRegion.DistantLevel, tile.X, tile.Z));
 
         if (_camera == null) return;
 
@@ -243,11 +303,9 @@ public class LodManager
         for (var i = RegionList.Count - 1; i >= 0; i--)
         {
             var region = RegionList[i];
-            var radius = LodRegion.Levels[region.Level].RegionRadius + 1;
-            var dx = region.X - camRegions[region.Level].camX;
-            var dz = region.Z - camRegions[region.Level].camZ;
+            var offset = (region.X - camRegions[region.Level].camX, region.Z - camRegions[region.Level].camZ);
             // Out of its own ring, or deep enough inside the finer one that its children replace it
-            if (dx * dx + dz * dz <= radius * radius
+            if (InRadius(region.Level, offset, margin: 1)
                 && !(region.Level > 0 && LodRegion.IsSupersededByFinerRing(region.Level, region.X, region.Z,
                     camRegions[region.Level - 1], StreamingConfig.LodSupersededDropMarginRegions)))
                 continue;
@@ -282,12 +340,10 @@ public class LodManager
         while (uploaded < UploadBudget && _claims.TryTakeCompletedMesh(out var data))
         {
             var key = (data.Level, data.X, data.Z);
-            var radius = LodRegion.Levels[data.Level].RegionRadius + 1;
-            var dx = data.X - camRegions[data.Level].camX;
-            var dz = data.Z - camRegions[data.Level].camZ;
+            var offset = (data.X - camRegions[data.Level].camX, data.Z - camRegions[data.Level].camZ);
 
             // Moved out of range while queued; allow it to regenerate later
-            if (dx * dx + dz * dz > radius * radius)
+            if (!InRadius(data.Level, offset, margin: 1))
             {
                 _claims.Unqueue(key);
                 // Nothing was ever built from this data, so its lists recycle straight away.

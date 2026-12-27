@@ -76,10 +76,10 @@ public sealed class LodGeometryPoolTests
     {
         // Generation scans at RegionRadius; retention and the out-of-range upload drop both test RegionRadius + 1, so
         // that wider ring is what can be resident at once (while the camera moves). One pool holds shells AND sheets,
-        // and each floors at a full 32x32 sheet of quads.
+        // and each floors at a full 32x32 sheet of quads. The outermost ring is an option: the pool grows for it.
         var resident = 0;
-        foreach (var level in LodRegion.Levels)
-            resident += OffsetsWithin(level.RegionRadius + 1);
+        for (var level = 0; level < LodRegion.DistantLevel; level++)
+            resident += OffsetsWithin(LodRegion.Levels[level].RegionRadius + 1);
 
         var floor = ChunkGeometryPool.UnitsFor(1024 * 4) +
                     ChunkGeometryPool.UnitsFor(LodRegion.WaterVertexCapacity);

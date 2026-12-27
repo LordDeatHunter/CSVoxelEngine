@@ -28,6 +28,9 @@ public sealed class GeneratedWorldSource : IWorldSource
     public void Fill(Chunk chunk) => chunk.GenerateBlockData();
 
     /// <inheritdoc/>
+    public void FillDistant(Chunk chunk) => DistantTerrainFill.Fill(chunk);
+
+    /// <inheritdoc/>
     public bool IsReady(int chunkX, int chunkZ) => true;
 
     /// <inheritdoc/>

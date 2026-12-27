@@ -238,7 +238,7 @@ public sealed class LodPagedEditLoopbackTests
         for (var start = 0u; start < 20_000; start += 4)
             indices.AddRange([start, start + 1, start + 2, start, start + 2, start + 3]);
         return new LodMeshData(level, x, z, vertices, indices, [], [], 0, 64,
-            [new LodGroup(0, 0, 0, 0, 12_000, 0, 0), new LodGroup(1, 0, 0, 12_000, 18_000, 0, 0)]);
+            [new LodGroup(0, 0, 0, 4, 2_000), new LodGroup(1, 0, 0, 4, 3_000)]);
     }
 
     private static void AssertPayload(LodMeshData data, LodMeshData original)

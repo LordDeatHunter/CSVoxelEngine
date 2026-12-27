@@ -39,7 +39,7 @@ public sealed class LodNetCodecTests
     [Fact]
     public void ARegionMeshAndItsGroupsRoundTripExactly()
     {
-        var source = Sample([new LodGroup(0, 3, 2, 0, 6, 0, 0), new LodGroup(1, 3, -1, 6, 6, 0, 6)]);
+        var source = Sample([new LodGroup(0, 3, 2, 0, 1), new LodGroup(1, 3, -1, 4, 1), new LodGroup(1, 3, -1, LodGroup.Water, 1)]);
 
         var decoded = LodNetCodec.Decode(LodNetCodec.Encode(source));
 
@@ -67,7 +67,7 @@ public sealed class LodNetCodecTests
         var vertices = Enumerable.Repeat(Quad(40f, 255), LodRegion.MaxVertices / 4).SelectMany(q => q).ToList();
         var water = Enumerable.Repeat(Quad(62f, 254), LodRegion.MaxWaterVertices / 4).SelectMany(q => q).ToList();
         var source = new LodMeshData(0, 0, 0, vertices, QuadIndices(vertices.Count / 4), water, QuadIndices(water.Count / 4),
-            40f, 62f, [new LodGroup(0, 0, 2, 0, vertices.Count / 4 * 6, 0, water.Count / 4 * 6)]);
+            40f, 62f, [new LodGroup(0, 0, 2, 0, (ushort)(vertices.Count / 4)), new LodGroup(0, 0, 2, LodGroup.Water, (ushort)(water.Count / 4))]);
 
         var decoded = LodNetCodec.Decode(LodNetCodec.Encode(source));
 
@@ -95,22 +95,20 @@ public sealed class LodNetCodecTests
     }
 
     [Theory]
-    [InlineData(0, 6, 0, 3)]  // not whole quads
-    [InlineData(6, 12, 0, 0)] // past the end of the opaque list
-    [InlineData(0, 0, 6, 6)]  // past the end of the water list
-    public void AGroupOutsideWholeQuadsOfItsListIsRefused(int opaqueFirst, int opaqueCount, int waterFirst,
-        int waterCount)
+    [InlineData(4, 3)]                  // past the end of the opaque list
+    [InlineData(4, 1)]                  // short of it
+    [InlineData(LodGroup.Water, 2)]     // water where the opaque mesh's belongs
+    [InlineData(LodGroup.Water + 1, 2)] // no such direction
+    public void GroupsThatDoNotCoverTheirMeshesAreRefused(byte face, ushort quads)
     {
-        var bad = Sample([new LodGroup(0, 0, 0, opaqueFirst, opaqueCount, waterFirst, waterCount)]);
+        var bad = Sample([new LodGroup(0, 0, 0, face, quads), new LodGroup(0, 0, 0, LodGroup.Water, 1)]);
         Assert.Throws<InvalidDataException>(() => LodNetCodec.Encode(bad));
 
         // A payload carrying it is refused on decode as well
-        var good = LodNetCodec.Encode(Sample([new LodGroup(0, 0, 0, 0, 6, 0, 0)]));
-        var groupAt = good.Length - 20;
-        System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(good.AsSpan(groupAt + 4), opaqueFirst);
-        System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(good.AsSpan(groupAt + 8), opaqueCount);
-        System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(good.AsSpan(groupAt + 12), waterFirst);
-        System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(good.AsSpan(groupAt + 16), waterCount);
+        var good = LodNetCodec.Encode(Sample([new LodGroup(0, 0, 0, 4, 2), new LodGroup(0, 0, 0, LodGroup.Water, 1)]));
+        var groupAt = good.Length - 14;
+        good[groupAt + 4] = face;
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(good.AsSpan(groupAt + 5), quads);
         Assert.Throws<InvalidDataException>(() => LodNetCodec.Decode(good));
     }
 
@@ -118,6 +116,6 @@ public sealed class LodNetCodecTests
     public void AGroupOutsideItsRegionsColumnsIsRefused()
     {
         var span = (byte)(LodRegion.Levels[1].RegionBlocks / Chunk.Size);
-        Assert.Throws<InvalidDataException>(() => LodNetCodec.Encode(Sample([new LodGroup(span, 0, 0, 0, 6, 0, 0)])));
+        Assert.Throws<InvalidDataException>(() => LodNetCodec.Encode(Sample([new LodGroup(span, 0, 0, 4, 2), new LodGroup(0, 0, 0, LodGroup.Water, 1)])));
     }
 }

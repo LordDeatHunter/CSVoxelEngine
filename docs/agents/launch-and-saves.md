@@ -93,6 +93,9 @@ OpenGL with a console warning when Vulkan cannot run.
 first-person view draws only the arms and their armor (`PlayerModel.FirstPersonPartsShown`, read by
 `PlayerPasses.DrawPlayer`). The shadow, the water's reflection, the F5 view and other players keep the whole body.
 
+**Far Distance** (Graphics tab, `GameSettings.FarDistance`, `FarDistances`): how far the terrain past the real chunks draws, 2048 to 8192 blocks.
+It applies at once; a longer one fills in over the next minutes (see "The outermost ring" in `architecture-and-worldgen.md`).
+
 **Graphics presets.** The Graphics tab's Quality card holds the preset selector (Low, Medium, High, Ultra: the
 `GraphicsPresets` table in `Settings/`, one full `GraphicsOptions` per preset, High being the factory look) and Reset to
 Recommended. Picking a preset sets every Graphics-tab option; the selector shows the preset picked last
@@ -181,7 +184,7 @@ timestamps, format version, optional `terrain` profile, and an optional `source`
 sources"), `backdrop.png` (the menu backdrop, see "Launch flow"), `chunks/<cx>_<cy>_<cz>.bin` (one Deflate-compressed,
 block-name-paletted snapshot per **modified** chunk, `ChunkSaveCodec`; an untouched chunk is
 never written and simply regenerates), `lod/` (`LodCellStore`: the far LOD's recorded cells, one file per group of
-`LodConfig.GroupColumns`^2 chunk columns, block names behind a palette), `wood-damage.bin` (`WoodDamageCodec`: permanent natural-trunk chop damage, singleplayer and a multiplayer server; rejected contents remain ignored and are archived by the save store before a later changed-state replacement when its archive move succeeds; unchanged damage does not trigger a write), `map.bin` (`MapSaveCodec`: the explored map's surface and sky tiles, singleplayer only), `player.json` (`PlayerSaveCodec`: position and look,
+`LodConfig.GroupColumns`^2 chunk columns, block names behind a palette; `lod/far/` holds the outermost ring's tiles, `DistantTileStore`), `wood-damage.bin` (`WoodDamageCodec`: permanent natural-trunk chop damage, singleplayer and a multiplayer server; rejected contents remain ignored and are archived by the save store before a later changed-state replacement when its archive move succeeds; unchanged damage does not trigger a write), `map.bin` (`MapSaveCodec`: the explored map's surface and sky tiles, singleplayer only), `player.json` (`PlayerSaveCodec`: position and look,
 creative/flight, health, mana, respawn eye, lighting clock, the full inventory and hotbar (a staff's bound spells by part key, its arcana circles by canonical key and a partly filled orb's gas), the known spell parts by key, the arcana study (`Arcana`: scanned things, learned aspects, discovered spells and their names; see `arcana.md`), the discovered waystones and the quest progress by quest id with the quest book's pan and zoom; no position
 while the spawn has not settled) and `entities.json` (`EntitySaveCodec`: the live mobs
 with health, facing, velocity, ammo, a slime's size and a skeleton's tower floor plus still-pending entries, up to
@@ -270,7 +273,7 @@ store-failure notice without escaping the input handler, while DELETE remains av
   `Chunk.MarkModified` and the scanner re-reads it, so no edit path keeps LOD state of its own. The records
   persist under `lod/`, written every `LodConfig.ScannerSaveIntervalSeconds` and when the scanner stops, so a
   reopened world's far LOD is there before the scanner has walked out again; a group file of another version or a
-  bad magic is skipped and rescanned.
+  bad magic is skipped and rescanned. The outermost ring's tiles (`lod/far/`) are written as they are made or refreshed, under the same rule.
 - **`WorldSeed.Apply(seed)`** is how a world gets its seed (`WorldGenerationConfig.Seed` reads
   `WorldSeed.Value`; `WorldSeed.Default` is what tests and scripted runs use). It is legal only
   while no World is live (`WorldSeed.BeginWorld` in the World constructor, `EndWorld` at the very

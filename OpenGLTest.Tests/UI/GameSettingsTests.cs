@@ -27,6 +27,7 @@ public sealed class GameSettingsTests
             GameSettings.GuiScaleIndex = 3;
             GameSettings.ShadowQuality = ShadowQualities.Medium;
             GameSettings.RenderScale = RenderScales.Auto;
+            GameSettings.FarDistance = FarDistances.Farthest;
             GameSettings.HideBodyInFirstPerson = true;
             GameSettings.Renderer = RendererKind.Vulkan;
             GameSettings.Save(path);
@@ -45,6 +46,7 @@ public sealed class GameSettingsTests
             Assert.Equal(3, GameSettings.GuiScaleIndex);
             Assert.Equal(ShadowQualities.Medium, GameSettings.ShadowQuality);
             Assert.Equal(RenderScales.Auto, GameSettings.RenderScale);
+            Assert.Equal(FarDistances.Farthest, GameSettings.FarDistance);
             Assert.True(GameSettings.HideBodyInFirstPerson);
         }
         finally
@@ -194,6 +196,7 @@ public sealed class GameSettingsTests
             GameSettings.GuiScaleIndex = 99;
             GameSettings.ShadowQuality = 99;
             GameSettings.RenderScale = 99;
+            GameSettings.FarDistance = 99;
             GameSettings.FloraPush = 99;
             GameSettings.Save(path);
 
@@ -208,6 +211,7 @@ public sealed class GameSettingsTests
             Assert.Equal(GameSettings.GuiScales[^1], GameSettings.RequestedGuiScale);
             Assert.Equal(ShadowQualities.Ultra, GameSettings.ShadowQuality);
             Assert.Equal(RenderScales.Full, GameSettings.RenderScale);
+            Assert.Equal(FarDistances.Farthest, GameSettings.FarDistance);
             Assert.Equal(FloraPushLevels.AllMobs, GameSettings.FloraPush);
 
             GameSettings.GuiScaleIndex = -5;

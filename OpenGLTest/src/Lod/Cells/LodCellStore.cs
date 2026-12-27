@@ -4,9 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Numerics;
-using VoxelEngine.Content;
 using VoxelEngine.Map;
-using VoxelEngine.Saves;
 
 namespace VoxelEngine.Lod.Cells;
 
@@ -67,6 +65,34 @@ internal sealed class LodCellStore
         if (_folder == null) return false;
         LoadGroupIfSaved(GroupOf(cx, cz));
         return _columns.TryGetValue(key, out record!);
+    }
+
+    /// <summary>The record of a column in memory, never loading one.</summary>
+    internal bool TryPeek(int cx, int cz, out LodColumnRecord record) => _columns.TryGetValue(ColumnKey(cx, cz), out record!);
+
+    /// <summary>The records of group (<paramref name="gx"/>, <paramref name="gz"/>) by column (ci * side + cj), null where
+    /// there is none: those in memory, and those only on disk without taking them into memory.</summary>
+    internal LodColumnRecord?[] PeekGroup(int gx, int gz)
+    {
+        const int side = LodConfig.GroupColumns;
+        var records = new LodColumnRecord?[side * side];
+        var group = ColumnKey(gx, gz);
+        lock (_io)
+            if (_folder != null && _groupsOnDisk.Contains(group) && !_groupsLoaded.Contains(group))
+                try
+                {
+                    foreach (var record in ReadGroup(GroupPath(group)))
+                        records[(record.Cx - gx * side) * side + record.Cz - gz * side] = record;
+                }
+                catch (Exception e) when (e is IOException or InvalidDataException)
+                {
+                    // The scanner reports and rescans it once it gets there
+                }
+
+        for (var i = 0; i < records.Length; i++)
+            if (TryPeek(gx * side + i / side, gz * side + i % side, out var record))
+                records[i] = record;
+        return records;
     }
 
     private const int AllLevels = (1 << LodChunkCells.Levels) - 1;
@@ -209,8 +235,7 @@ internal sealed class LodCellStore
     {
         var path = GroupPath(group);
         var temp = path + ".tmp";
-        var palette = new Dictionary<ushort, ushort>();
-        var names = new List<string>();
+        var palette = new LodPalette();
         Span<ushort> cells = stackalloc ushort[LodChunkCells.CellCount];
         Span<byte> tops = stackalloc byte[LodChunkCells.CellCount];
 
@@ -233,22 +258,21 @@ internal sealed class LodCellStore
                     writer.Write(record.CyMin);
                     writer.Write(record.CyMax - record.CyMin + 1);
                     for (var cy = record.CyMin; cy <= record.CyMax; cy++)
-                        WriteChunk(writer, record.Get(cy), palette, names, cells, tops);
+                        WriteChunk(writer, record.Get(cy), palette, cells, tops);
                 }
             }
 
             using var deflate = new DeflateStream(file, CompressionLevel.Fastest);
             using var writerOut = new BinaryWriter(deflate);
-            writerOut.Write(names.Count);
-            foreach (var name in names) writerOut.Write(name);
+            palette.Write(writerOut);
             writerOut.Write(body.GetBuffer(), 0, (int)body.Length);
         }
 
         File.Move(temp, path, overwrite: true);
     }
 
-    private static void WriteChunk(BinaryWriter writer, LodChunkCells? chunk, Dictionary<ushort, ushort> palette,
-        List<string> names, Span<ushort> cells, Span<byte> tops)
+    private static void WriteChunk(BinaryWriter writer, LodChunkCells? chunk, LodPalette palette,
+        Span<ushort> cells, Span<byte> tops)
     {
         if (chunk == null)
         {
@@ -259,24 +283,15 @@ internal sealed class LodCellStore
         if (chunk.IsUniform(out var id))
         {
             writer.Write((byte)1);
-            writer.Write(IndexOf(id, palette, names));
+            writer.Write(palette.IndexOf(id));
             return;
         }
 
         writer.Write((byte)2);
         var fluid = chunk.CopyTo(cells, tops);
-        foreach (var cell in cells) writer.Write(IndexOf(cell, palette, names));
+        foreach (var cell in cells) writer.Write(palette.IndexOf(cell));
         writer.Write(fluid);
         if (fluid) writer.Write(tops);
-    }
-
-    private static ushort IndexOf(ushort id, Dictionary<ushort, ushort> palette, List<string> names)
-    {
-        if (palette.TryGetValue(id, out var index)) return index;
-        index = (ushort)names.Count;
-        names.Add(id == 0 ? "" : BlockType.ById[id]?.Name ?? "");
-        palette[id] = index;
-        return index;
     }
 
     private static List<LodColumnRecord> ReadGroup(string path)
@@ -290,12 +305,7 @@ internal sealed class LodCellStore
 
         using var deflate = new DeflateStream(file, CompressionMode.Decompress);
         using var reader = new BinaryReader(deflate);
-        var ids = new ushort[reader.ReadInt32()];
-        for (var i = 0; i < ids.Length; i++)
-        {
-            var name = reader.ReadString();
-            ids[i] = name.Length > 0 && SaveNames.TryResolveBlock(name, out var id) ? id : (ushort)0;
-        }
+        var ids = LodPalette.Read(reader);
 
         var records = new List<LodColumnRecord>();
         Span<ushort> cells = stackalloc ushort[LodChunkCells.CellCount];

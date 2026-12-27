@@ -24,6 +24,7 @@ namespace VoxelEngine.Settings;
 /// <param name="WaterCaustics">The caustic net on submerged faces.</param>
 /// <param name="WaterSunShafts">The underwater sun shafts, 0 skips the pass.</param>
 /// <param name="RenderScale">The share of the window the world renders at (<see cref="RenderScales"/>), Auto first.</param>
+/// <param name="FarDistance">How far the terrain past the real chunks draws (<see cref="FarDistances"/>).</param>
 public readonly record struct GraphicsOptions(
     bool Shadows,
     int ShadowQuality,
@@ -43,4 +44,5 @@ public readonly record struct GraphicsOptions(
     float WaterRefraction,
     float WaterCaustics,
     float WaterSunShafts,
-    int RenderScale);
+    int RenderScale,
+    int FarDistance);

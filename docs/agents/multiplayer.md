@@ -78,7 +78,8 @@ describe the live world go through it:
   store still wins (its restore reads the source's column), otherwise `WorldSource.Fill`;
 - `FluidWakeScanner`'s wake scans (`WakeLoadedChunks`, `WakeBorders`) and its generated-water test;
 - the far-LOD scanner (`LodFarScanner`), which records a column it can read from no live or saved chunk
-  through `WorldSource.Fill`, so a supplied map's far LOD is the map's own blocks; the region mesher
+  through `WorldSource.Fill`, so a supplied map's far LOD is the map's own blocks, and the outermost ring's `DistantScanner`,
+  through `WorldSource.FillDistant` (the same fill unless a source has a cheaper one); the region mesher
   (`LodVoxelMesher`, from `LodRegionClaims.TryBuildOneRegion` and the server's `LodRegionRequest`) asks the
   source only for the tint lattice, from a supplied column's stored corner climate;
 - `World.TryGroundHeight` and the spawn settle (`PlayerArrival.BeginSurface`, which reads the column's
@@ -1050,12 +1051,14 @@ outstanding). The server holds at most one 12 MiB logical region serialization a
 sends at most eight 64 KiB pages per Pump. A checked nonce, ordered page count and SHA-256 guard
 the client's one active assembly; its ACK or cancellation returns one client credit. The
 `LodNetCodec` payload carries the server's region mesh (its opaque and water vertices; the client writes the indices, every quad's being the same) and its chunk-volume group table
-(`LodGroup`, refused unless every group addresses whole quads inside its lists and a column inside the region); the
+(`LodGroup`, refused unless the groups together hold exactly the lists' quads, the opaque ones first, each in a column of the region); the
 vertex layers are remapped to the client's atlas before upload, and the client never reads `ColumnCache`
 or `TreeGenerator`. A narrowly internal apply callback lets headless component tests inspect
 the decoded payload before storing a geometry-free resident region; live
 connections still call `LodManager.AddStreamedRegion` and upload the full result, and the client's own
-`LodCoverPass` picks which groups draw. The server builds a region from its own recorded cells
+`LodCoverPass` picks which groups draw. The outermost ring is asked for as far as the client's own Far Distance option
+says; the server builds its regions from `DistantTile`s, and answers Rejected while it makes a missing one, whose landing raises
+`ColumnRecordChanged` for that region like any other change. The server builds a region from its own recorded cells
 (`LodRegion.BuildMeshData` over `LodManager.Cells`); a region whose columns are not all recorded yet is answered
 `LodTransfer.Rejected`, and the client leaves that key alone until it is invalidated or `NetLodResendSeconds` pass.
 A client never marks a change itself, since every cell it shows is the server's: the server's

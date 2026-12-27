@@ -76,6 +76,7 @@ public static class GraphicsOverride
             "watercaustics" when number is { } n => o with { WaterCaustics = n },
             "watersunshafts" when number is { } n => o with { WaterSunShafts = n },
             "renderscale" when number is { } n && n == MathF.Floor(n) => o with { RenderScale = (int)n },
+            "fardistance" when number is { } n && n == MathF.Floor(n) => o with { FarDistance = (int)n },
             _ => null,
         };
     }

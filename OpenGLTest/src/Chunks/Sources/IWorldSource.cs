@@ -41,6 +41,13 @@ public interface IWorldSource : IColumnSource
     void Fill(Chunk chunk);
 
     /// <summary>
+    /// Fills a chunk as it looks from kilometers away, for the outermost far-LOD ring alone, never to be played in: the
+    /// same terrain with what a cell a whole chunk wide cannot show left out. The real fill unless a source has a cheaper
+    /// one.
+    /// </summary>
+    void FillDistant(Chunk chunk) => Fill(chunk);
+
+    /// <summary>
     /// Whether the world's far LOD runs over this source's columns (true for worldgen and an imported map). A
     /// <see cref="TestWorldSource"/> over a void says false, since a heightmap of nothing draws nothing but costs
     /// the LodGen threads all the same.

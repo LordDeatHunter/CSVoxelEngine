@@ -140,6 +140,19 @@ public sealed class ImportedMapSource : IWorldSource
     }
 
     /// <inheritdoc/>
+    public void FillDistant(Chunk chunk)
+    {
+        if (Supplies(MathUtils.FloorToInt(chunk.Position.X), MathUtils.FloorToInt(chunk.Position.Z)))
+        {
+            Fill(chunk);
+            return;
+        }
+
+        using (SuppliedColumns.Around(_suppliesColumn ??= Supplies))
+            _fallback.FillDistant(chunk);
+    }
+
+    /// <inheritdoc/>
     public bool IsReady(int chunkX, int chunkZ) => true;
 
     /// <inheritdoc/>

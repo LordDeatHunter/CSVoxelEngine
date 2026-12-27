@@ -15,21 +15,21 @@ namespace VoxelEngine.Networking;
 /// vertex lists, and the chunk-volume group table (<see cref="LodGroup"/>). Every four vertices are one quad of the same
 /// six indices, so the indices do not travel: <see cref="Decode"/> writes them. A single raw array is divided
 /// into bounded pages by the transport; every count and product is checked before the first list or GPU allocation,
-/// and every group must address whole quads inside its list.
+/// and the groups together must hold exactly the lists' quads.
 /// </summary>
 public static class LodNetCodec
 {
     private const int Magic = 0x41444f4c; // LODA, little endian
     private const int HeaderWords = 18;
     private const int HeaderBytes = HeaderWords * sizeof(int);
-    private const int GroupBytes = 20;
+    private const int GroupBytes = 7;
     public const int MaxLogicalBytes = 12 * 1024 * 1024;
 
-    // Every chunk volume of a region's columns over the whole representable band
+    // Every group of a region over the whole representable band, each volume in every direction and with its fluid
     private static int MaxGroupsAt(int level)
     {
-        var span = LodRegion.Levels[level].RegionBlocks / Chunk.Size;
-        return span * span * (short.MaxValue + 1) / Chunk.Size;
+        var span = LodRegion.Levels[level].Groups;
+        return span * span * (short.MaxValue + 1) / Chunk.Size * (LodGroup.Water + 1);
     }
 
     public static byte[] Encode(LodMeshData data)
@@ -66,10 +66,8 @@ public static class LodNetCodec
             bytes[at] = g.Ci;
             bytes[at + 1] = g.Cj;
             BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(at + 2), g.Cy);
-            PutInt(bytes, at + 4, g.OpaqueFirst);
-            PutInt(bytes, at + 8, g.OpaqueCount);
-            PutInt(bytes, at + 12, g.WaterFirst);
-            PutInt(bytes, at + 16, g.WaterCount);
+            bytes[at + 4] = g.Face;
+            BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(at + 5), g.Quads);
             at += GroupBytes;
         }
 
@@ -117,8 +115,8 @@ public static class LodNetCodec
         for (var i = 0; i < ng; i++)
         {
             groups[i] = new LodGroup(payload[at], payload[at + 1],
-                BinaryPrimitives.ReadInt16LittleEndian(payload.AsSpan(at + 2)), GetInt(payload, at + 4),
-                GetInt(payload, at + 8), GetInt(payload, at + 12), GetInt(payload, at + 16));
+                BinaryPrimitives.ReadInt16LittleEndian(payload.AsSpan(at + 2)), payload[at + 4],
+                BinaryPrimitives.ReadUInt16LittleEndian(payload.AsSpan(at + 5)));
             at += GroupBytes;
         }
 
@@ -154,19 +152,21 @@ public static class LodNetCodec
         return indices;
     }
 
-    // Each group owns whole quads inside its list, in a column of the region
+    // Each group lies in a column of the region, the opaque mesh's before the water's, and together they are every quad
     private static void CheckGroups(int level, LodGroup[] groups, int indices, int waterIndices)
     {
-        var span = LodRegion.Levels[level].RegionBlocks / Chunk.Size;
+        var span = LodRegion.Levels[level].Groups;
+        long opaque = 0, water = 0;
         foreach (var g in groups)
         {
-            if (g.Ci >= span || g.Cj >= span ||
-                g.OpaqueFirst < 0 || g.OpaqueCount < 0 || g.OpaqueFirst % 6 != 0 || g.OpaqueCount % 6 != 0 ||
-                (long)g.OpaqueFirst + g.OpaqueCount > indices ||
-                g.WaterFirst < 0 || g.WaterCount < 0 || g.WaterFirst % 6 != 0 || g.WaterCount % 6 != 0 ||
-                (long)g.WaterFirst + g.WaterCount > waterIndices)
+            if (g.Ci >= span || g.Cj >= span || g.Face > LodGroup.Water || (g.Face != LodGroup.Water && water > 0))
                 throw new InvalidDataException("LOD group is invalid.");
+            if (g.Face == LodGroup.Water) water += g.Quads;
+            else opaque += g.Quads;
         }
+
+        if (opaque * QuadIndices.IndicesPerQuad != indices || water * QuadIndices.IndicesPerQuad != waterIndices)
+            throw new InvalidDataException("LOD groups do not cover their meshes.");
     }
 
     private static int Size(int nv, int nwv, int ng)

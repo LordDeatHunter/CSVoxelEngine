@@ -1173,6 +1173,12 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // most of them once: their sites cache the verdict
     public const int GroundPointCacheCapacity = 65536;
 
+    // The far tile threads' columns: the few rows of a tile each works across, with their rims
+    public const int DistantColumnCacheCapacity = 4096;
+
+    // The trees rooted in one chunk column, for the far view (DistantTrees): a tile and its rim, for a few threads
+    public const int DistantTreeColumnCacheCapacity = 8192;
+
     // --- Trees (TreeGenerator) ---
     // Species, placement rules and growth all live in assets/data/trees/*.json; these are the
     // engine-wide switches and cache knobs only. TreesEnabled covers every species (cacti too).

@@ -812,8 +812,10 @@ public static class NetFraming
     /// 228: the buffalo and the cow (<see cref="NetEntityKind.Buffalo"/>, <see cref="NetEntityKind.Cow"/>) join the
     /// animals, a tamed animal's bond carries how full its store of milk is, and the player list the animal somebody is
     /// milking; an older peer would misread both.
-    /// 229: the sky's harvest and the drying rack: its row in the stations a peer is sent; an older peer would misread it.</summary>
-    public const int ProtocolVersion = 229;
+    /// 229: the sky's harvest and the drying rack: its row in the stations a peer is sent; an older peer would misread it.
+    /// 230: the far LOD's outermost ring (<see cref="LodRegion.DistantLevel"/>), whose groups are four chunks wide, and
+    /// region groups that hold one direction each; an older peer would refuse or misread the regions.</summary>
+    public const int ProtocolVersion = 230;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;
