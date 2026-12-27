@@ -5,7 +5,7 @@
 Needs the sfxer checkout (built with `bun run build`) only for the groups that start from one of its recipes.
 Running it overwrites the named groups' patches (all of them without names), so a patch that was tuned by hand in
 its JSON is lost: tune here instead, or leave that group out. Then render with render.py."""
-import json, os, subprocess, sys
+import json, math, os, random, subprocess, sys
 
 SFXER = os.environ.get("SFXER_HOME", "")
 OUT = os.path.dirname(os.path.abspath(__file__))
@@ -241,50 +241,71 @@ def _(i, k):
     ], seed=101 + i, master=[shaper(6), rev(0.18, 0.09, 300)])
 
 
-def shards(id, at, ms, gain, hz=(2400, 11000), rate=1100):
-    """A handful of glass landing at once: a crunch of noise puffs and, under it, slivers that ring for a
-    hundredth or three of a second. Scattered pitches and no decay past 34 ms, so it is glass and no one piece is a note."""
-    fall = env([(0, 1), (ms, 0)])
-    return [
-        L(id, parts("burst", env([(0, rate), (ms, rate * 0.12)]), hz, (1, 9), q=2.5, jitter=16), fall, gain, start=at),
-        L(id + "_ring", parts("ping", env([(0, rate * 0.5), (ms, rate * 0.08)]), hz, (6, 34), jitter=20),
-          env([(0, 1), (ms * 1.5, 0)]), gain + 1, start=at),
-    ]
+def hits(id, source, times, gain, amp=None, fx=None, pan=None):
+    """`source` struck again at each of `times` [(ms, gain)], as the notes of one layer."""
+    return {**L(id, source, amp, gain, fx, pan=pan), "notes": [{"at_ms": at, "gain_db": round(db, 1)} for at, db in times]}
 
 
-# A pane goes in its own way each time: when it cracks (ms, gain), how long the sheet takes to come apart, and where the
-# pieces land after it (ms, length, gain, lowest and highest pitch)
+def scattered(r, count, low, high, decay, peak=None, tilt=0.0):
+    """A body as a resonator of `count` partials scattered over `low`..`high` Hz, no two of them in a ratio: short noise
+    through it is a dry clack that starts on all of them at once. With a `peak` they fade by `tilt` dB per octave squared
+    away from it and the higher ones die sooner. `decay` is the shortest and longest ring in ms."""
+    partials = []
+    for i in range(count):
+        hz = low * (high / low) ** ((i + r.random()) / count)
+        fade = tilt * math.log2(hz / peak) ** 2 if peak else 0
+        gain = -fade - 9 * r.random()
+        ring = (decay[0] + (decay[1] - decay[0]) * r.random()) * (min(1.3, (peak / hz) ** 0.5) if peak else (low / hz) ** 0.35)
+        partials.append({"hz": round(hz), "gain_db": round(gain, 1), "decay_ms": round(ring, 1)})
+    return partials
+
+
+ringing = lambda partials, mix: {"type": "resonator", "modes": partials, "mix": mix}
+
+
+def shard_times(r, early, span, falls):
+    """When the pieces of a pane land and how loud: `early` of them within `span` ms of the crack, then the handfuls
+    `falls` [(ms, count, spread ms, gain)], each piece bouncing now and then, sooner and softer every time."""
+    times = [(round(4 + span * r.random() ** 1.4, 1), -9 * r.random()) for _ in range(early)]
+    for at, count, spread, loudest in falls:
+        for _ in range(count):
+            ms, db, gap = at + spread * r.random() ** 1.8, loudest - 9 * r.random(), 16 + 20 * r.random()
+            times.append((round(ms, 1), db))
+            while r.random() < 0.45:
+                ms, gap, db = ms + gap, gap * 0.6, db - 3 - 2 * r.random()
+                times.append((round(ms, 1), db))
+    return sorted(times)
+
+
+# A pane goes in its own way each time: its cracks (ms, gain), the handfuls that land after it (see shard_times), and
+# the seeds of their scatter and of their noise. The seeds were screened: some patterns fall like coins or ring like a chime
 PANES = [
-    {"cracks": [(0, 0), (13, -5)], "sheet": 150,
-     "falls": [(128, 75, -5, 2600, 9500), (205, 60, -8, 3400, 12000), (262, 95, -6, 2200, 8500), (395, 70, -10, 3000, 11000),
-               (520, 75, -14, 3600, 12000)]},
-    {"cracks": [(0, -3), (24, 0), (41, -7)], "sheet": 110,
-     "falls": [(170, 110, -4, 2300, 9000), (318, 55, -9, 3800, 12500), (352, 90, -7, 2600, 10000), (560, 70, -13, 3200, 11000)]},
-    {"cracks": [(0, 0), (7, -4), (62, -4)], "sheet": 210,
-     "falls": [(240, 65, -7, 3000, 11000), (300, 65, -5, 2400, 9000), (372, 55, -10, 3600, 12500), (446, 95, -8, 2500, 9500),
-               (640, 75, -15, 3400, 12000)]},
+    ([(0, 0), (43, -1)], [(162, 8, 40, -6), (313, 5, 30, -10), (443, 7, 60, -13), (648, 3, 30, -18)], 326, 1026),
+    ([(0, -5), (19, 0), (47, -9)], [(130, 5, 20, -7), (254, 12, 70, -7), (518, 5, 40, -14)], 1741, 1442),
+    ([(0, -2), (31, 0)], [(119, 3, 20, -6), (205, 8, 55, -7), (416, 10, 70, -11), (691, 5, 40, -17)], 2343, 1045),
 ]
 
 
 @group("break_glass", 3, -17)
 def _(i, k):
-    # A window pane smashed, not a glass touched: long-ringing `modal` glass bodies made the first one a chime. The crack is
-    # broadband with the pane giving way under it, then a sheet of slivers too dense to count, then handfuls landing at
-    # uneven times, and no partial lasts past a few hundredths of a second. The spectrum follows the CC0 references
-    # (freesound 540451, 566448): most of it at 2-8 kHz, little above 12 kHz
-    pane = PANES[i]
-    layers = []
-    for n, (at, gain) in enumerate(pane["cracks"]):
-        layers += [L(f"crack{n}", noise(), env([(0, 1), (9, 0.25), (34, 0)]), gain + 4, [hp(900), lp(11000)], start=at),
-                   L(f"snap{n}", noise("pink"), env([(0, 1), (22, 0)]), gain + 5, [bp(1250 + 130 * k, 0.8)], start=at)]
-    layers += [thud(290 + 20 * k, 85, 7),
-               L("sheet", noise("crackle", env([(0, 7000), (pane["sheet"], 900)])), env([(0, 1), (pane["sheet"], 0)]), -1, [bp(4800 + 300 * k, 0.5)])]
-    layers += shards("burst", 2, pane["sheet"] + 60, 0, (2300, 10500), 2600)
-    for n, (at, ms, gain, low, high) in enumerate(pane["falls"]):
-        layers += shards(f"fall{n}", at, ms, gain, (low, high))
-    layers.append(L("skitter", parts("ping", env([(60, 260), (400, 110), (820, 14)]), (2600, 10500), (3, 22), jitter=18),
-                    env([(0, 0), (60, 1), (400, 0.6), (840, 0)], "linear"), -4))
-    return patch("", layers, seed=111 + i, master=[shaper(5), rev(0.12, 0.05, 200)])
+    # A window pane smashed, dry, after CC0 recordings (freesound 540451, 566448): cracks that die in a few hundredths of
+    # a second over a short dry knock (the pane's weight: without it the clip reads as a chime), then pieces that each land
+    # as a click on many partials at once, with silence between them. No single decaying sines (droplets), no wash of noise
+    # (a splash), nothing that rings past 50 ms (a chime) and no reverb
+    cracks, falls, scatter, seed = PANES[i]
+    r = random.Random(scatter)
+    layers = [
+        hits("crack", noise(), cracks, 0, env([(0, 1), (3, 0.55), (9, 0.24), (22, 0.1), (48, 0.03), (100, 0)]),
+             [hp(2120), lp(11160), ringing(scattered(r, 33, 2000, 12500, (11, 31), 4600, 3.9), 0.77), shaper(0)]),
+        hits("knock", noise("pink"), cracks, 3, env([(0, 1), (5, 0.4), (22, 0)]), [bp(650, 0.6)]),
+    ]
+    times = shard_times(r, 20, 160, falls)
+    # Seven sizes of piece from left to right, each with its own partials
+    for n in range(7):
+        body = scattered(r, 8, 3118 * (1 + 0.13 * n), 12500, (12, 36), 3800 + 480 * n, 3.9)
+        layers.append(hits(f"shard{n}", noise(), times[n::7], 1, env([(0, 1), (1.5, 0.35), (4.5, 0)]),
+                           [hp(2300), lp(11500), ringing(body, 0.75)], pan=round(-0.45 + 0.15 * n, 2)))
+    return patch("", layers, seed=seed, master=[shaper(9)])
 
 
 @group("break_plant", 3, -22)
@@ -319,11 +340,19 @@ def _(i, k):
 
 @group("hit_glass", 2, -19)
 def _(i, k):
+    # A tool on a pane that holds: a dry tick, the pane's dull body under it and a few hairline cracks creeping on for a
+    # tenth of a second. It repeats several times a second, so nothing rings past 50 ms: the `modal` glass body it was is a bell
+    r = random.Random(20 + i)
+    creep = sorted((round(7 + 100 * r.random() ** 1.7, 1), -10 * r.random()) for _ in range(8))
+    pane = scattered(r, 11, 1500 * (1 + 0.13 * i), 11500, (14, 46), 3300 + 600 * i, 3)
+    hairline = scattered(r, 8, 3200, 11500, (5, 18), 5200, 5)
+    body = scattered(r, 14, 350 * (1 + 0.1 * i), 1800, (12, 34))
     return patch("", [
-        L("body", modal("glass", 0.34 + 0.04 * k, 0.85, 0.36, modes=32)),
-        click(5600, 5, -8),
-        thump(230, 60, -11),
-    ], seed=141 + i, master=[rev(0.16, 0.08, 240)])
+        L("tick", noise(), env([(0, 1), (2.2, 0.4), (9, 0.06), (22, 0)]), 0, [hp(1500), lp(11000), ringing(pane, 0.9)]),
+        L("edge", noise(), env([(0, 1), (1.5, 0.3), (6, 0)]), -3, [hp(3500), lp(10500)]),
+        hits("creep", noise(), creep, 5, env([(0, 1), (1, 0.35), (3.2, 0)]), [hp(3000), lp(11000), ringing(hairline, 0.75)]),
+        L("body", noise("pink"), env([(0, 1), (3, 0.5), (9, 0.1), (20, 0)]), 3, [hp(200), lp(3000), ringing(body, 0.85)]),
+    ], seed=920 + i, master=[shaper(5)])
 
 
 # ---------------------------------------------------------------- explosions, fuse
