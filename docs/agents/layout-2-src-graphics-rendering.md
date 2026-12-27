@@ -641,7 +641,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         MagmaGroundMarks.cs    # GL-free: a Magma Elemental's marks and the ring where it will surface
         GardenGroundMarks.cs   # GL-free: a garden boss's marks, standing thorns in their own color
         PharaohGroundMarks.cs  # GL-free: a pharaoh's marks, the sun's in gold, the sand's in sand
-        SandwormGroundMarks.cs # GL-free: a sandworm's set pieces, its scarabs' mounds and the pools of quicksand
+        SandwormGroundMarks.cs # GL-free: a sandworm's set pieces and stand, its breach and dive, its scarabs and its pools
         YetiShockRing.cs       # GL-free: the frost ring that runs out from a yeti's slam, the look of its impact
       BubbleParticleSystem.cs  # live underwater billboards: the exhale at the player's mouth, swim-stroke bursts, and what UnderwaterAmbience adds
       UnderwaterAmbience.cs    # marine snow around a submerged eye (by open water) and bubble streams off hashed sea-floor vents
@@ -720,6 +720,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         EntEffects.cs          # the forest ents' show: a sleeper's creak, waking in soil and leaves, a burst, jolt and sound per mark and cue
       Sandworms/               # the sandworm's show (never on a server)
         SandwormEffects.cs     # by phase: the running mound and quake, churned sand, bursts, dust, roars, the falling-in death, and its sounds
+        SandwormStandEffects.cs # the stand's: the rise, running sand, fumes and stream, heaves, the bow's crash, the shudder, bubbling venom
         SandwormEffectRules.cs # GL-free numbers: chips and speed by closeness, the mound by depth, the quake by distance
         SandSpray.cs           # sand chips thrown up off the ground: a burst, or a churn at a rate
       Heave/                   # ground blocks raised by a boss (never on a server)

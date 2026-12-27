@@ -22,8 +22,8 @@ namespace VoxelEngine.Simulation;
 /// touch, rolls the loot on a kill and retires a worm whose head has strayed from the desert or whose targets are
 /// all far. It also lobs the worm's sand spit (<see cref="Spits"/>: damage and slowness on a hit), sends its dive
 /// shockwave out over the sand (a target in the air is spared), brings the giant scarabs it calls
-/// (<see cref="ScarabBrood"/>), flies its globs and lays the quicksand they leave (<see cref="SandwormQuicksand"/>) and
-/// enrages it under <see cref="SandwormConfig.EnrageShare"/> of its health (PR-10). Joins the world's
+/// (<see cref="ScarabBrood"/>), bills what it does while it stands (<see cref="SandwormStandBlows"/>), flies its globs
+/// and lays the quicksand they leave (<see cref="SandwormQuicksand"/>) and enrages it under <see cref="SandwormConfig.EnrageShare"/> of its health (PR-10). Joins the world's
 /// <see cref="MobCaps"/>. Main thread only.
 /// </summary>
 public sealed class SandwormManager : IMobPopulation
@@ -40,6 +40,7 @@ public sealed class SandwormManager : IMobPopulation
     private readonly List<Vector3> _globSpots = [];
     private readonly SandwormQuicksand _quicksand = new();
     private readonly ScarabBrood _brood = new();
+    private readonly SandwormStandBlows _stand;
     private readonly ushort _sandId = ContentRegistry.RequireBlock("sand").Id;
 
     /// <summary>The sand blasts in flight; drawn and mirrored like every mob missile.</summary>
@@ -48,7 +49,11 @@ public sealed class SandwormManager : IMobPopulation
     /// <summary>The globs of quicksand in flight, likewise.</summary>
     public IReadOnlyList<ThrownProjectile> Globs => _globs.Flying;
 
-    /// <summary>The pools of quicksand lying about.</summary>
+    /// <summary>The venom of a standing worm in flight, likewise: its stream's and its long lob's.</summary>
+    public IReadOnlyList<ThrownProjectile> VenomGobs => _stand.Gobs;
+    public IReadOnlyList<ThrownProjectile> VenomGlobs => _stand.Globs;
+
+    /// <summary>The pools of quicksand and venom lying about.</summary>
     public IReadOnlyList<QuicksandPool> Quicksand => _quicksand.Pools;
 
     /// <summary>Puts a scarab the worm called into the world (<see cref="ScarabBrood.Summon"/>).</summary>
@@ -62,6 +67,7 @@ public sealed class SandwormManager : IMobPopulation
     public SandwormManager(EntityType? type, MobCaps? caps = null)
     {
         _type = type;
+        _stand = new SandwormStandBlows(_quicksand, _brood);
         _caps = caps ?? new MobCaps();
         _caps.Register(this);
     }
@@ -204,11 +210,13 @@ public sealed class SandwormManager : IMobPopulation
             TailSlam(worm, targets);
             if (worm.Brain.TakeCall()) _brood.Call(worm.SurfacePoint, worm.SurfaceYaw, chunks);
             HeaveGlobs(worm);
+            DamageDealtThisFrame += _stand.Strike(worm, chunks, targets);
         }
 
         // The worm dead or gone, its brood goes too
         if (!HasLiving) _brood.Dismiss();
         FlyGlobs(deltaTime, chunks, targets);
+        DamageDealtThisFrame += _stand.Fly(deltaTime, chunks, targets, _type?.DisplayName);
         _spits.Update(deltaTime, chunks, targets);
         var hits = _spits.Hits;
         for (var i = 0; i < hits.Count; i++)

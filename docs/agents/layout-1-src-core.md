@@ -457,6 +457,7 @@ OpenGLTest/
       ShrineFoxConfig.cs       # the shrine fox: watching, stages, the cache, its trail, its spawn clock and ring
       VultureConfig.cs         # the vulture: soaring flight, carrion and how long it lasts, whom it watches and dives at, its blows
       SandwormConfig.cs        # the sandworm boss: chain, burrow, breach, air and dash numbers, contact, the sand and quake effects
+      SandwormStandConfig.cs   # its stand: when, the column, its attacks, the damage it takes; the rhythm of the hunt
       ShrapnelConfig.cs        # the bone shrapnel: the charm's weaker default burst, the factor a worn charm raises a
                                #   blade's own by, the fragments' life, speed, gravity and launch spread, the live cap
       SimulationConfig.cs      # fluid tick, tree felling, reactive growth, leaf decay, ash, saplings, the heatsWater reach limit
@@ -1285,20 +1286,24 @@ OpenGLTest/
                                #   damage split, its tint and hit sound, the contact test; also the client mirror mode (phase, target and velocity from the server)
         SandwormBrain.cs       # GL-free state machine: thump, dig, breach, air (dive or slide), dash, retreat; the head velocity and the signals
         Moves/                 # GL-free set pieces, one class each on SandwormMove (when it wants to start, how it begins and steps):
-                               #   CallMove, CoilMove, EncircleMove, LeapMove, QuicksandMove, RidgeMove, SpitMove, TailSlamMove
+                               #   CallMove, CoilMove, EncircleMove, LeapMove, QuicksandMove, RidgeMove, SpitMove, TailSlamMove,
+                               #   StandMove (the stand, its attacks dealt by StandBag)
+        SandwormPhase.cs       # every phase; the number is the wire's, so a new one goes last
+        SandwormColumn.cs      # GL-free: the pose of the standing worm by phase and clock, and when its plates are open
+        VenomShot.cs           # GL-free: one mouthful of venom let go: where it lands, its flight, whether it bursts
         SandwormStance.cs      # GL-free: what the body is posed from (phase, its clock, facing, the set piece's point)
-        SandwormPosture.cs     # GL-free: what the body does beyond trailing the head: settles, rears, slams, coils, dies
-        SandwormPulse.cs       # GL-free: the waves down the body, a blow's ripple, petals and teeth, the collapse of a dead one
+        SandwormPosture.cs     # GL-free: what the body does beyond trailing the head: settles, rears, slams, coils, stands, dies
+        SandwormPulse.cs       # GL-free: the waves down the body, a blow's ripple, petals, teeth and plates, the collapse of a dead one
         SandwormBody.cs        # GL-free: the capsule of each segment a blow finds, as long as it is drawn
         SandwormTrail.cs       # GL-free: where a server's worm was a moment ago, for swings at the body a client saw
         SandwormMirror.cs      # GL-free: what a client's copy knows instead of a brain; replays the set pieces from point and yaw
         SandEruption.cs        # what the points erupting this step do, billed once a target for each ridge or ring
-        ScarabMounds.cs        # GL-free: where the scarabs of a call come out, from a point and a yaw
-        QuicksandPool.cs       # one pool a glob left: its center and the seconds it has left
+        ScarabMounds.cs        # GL-free: where the scarabs of a call come out and those of a stand land, from a point and a yaw
+        QuicksandPool.cs       # one pool it left, of quicksand or venom: its center and the seconds it has left
         SandRidge.cs           # GL-free sand ridge: a line from the head, each point marked by the front then erupting after a delay
         SandRing.cs            # GL-free encircle ring: rings closing on a center, one gap left open, each marked then erupting
         SandwormChain.cs       # GL-free follow-the-leader chain of segments: fixed link lengths, a bend limit, the taper
-        SandwormPose.cs        # GL-free world matrices of the model parts: a segment's, the inner tooth ring's, a petal's
+        SandwormPose.cs        # GL-free world matrices of the model parts: a segment's, the inner tooth ring's, a petal's, a plate's
       Dummies/                 # the training dummy (see "Training dummy"): TrainingDummy (the body, its hits and its sway),
                                #   DamageMeter (the damage per second over a bout, and how it is written)
       Crawlers/                # the mobs that walk every surface on solved legs (see "Spiders", "Scorpion")

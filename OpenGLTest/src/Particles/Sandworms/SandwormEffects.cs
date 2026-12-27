@@ -5,6 +5,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Juice;
 using VoxelEngine.Particles.Heave;
+using VoxelEngine.Particles.Sprites;
 
 namespace VoxelEngine.Particles.Sandworms;
 
@@ -13,7 +14,8 @@ namespace VoxelEngine.Particles.Sandworms;
 /// runs over its head wherever it swims, with an earthquake that shakes the camera harder the nearer it is, sand churned
 /// up where it will come out (more chips, faster and wider the closer it gets), a burst wherever it breaks through, lands
 /// or goes back under, the dust its body drags, the roar of its call, a mouthful of sand going out, and its death: a last
-/// roar, the head coming down, the body falling in from the tail on. Reads only what a mirror has too
+/// roar, the head coming down, the body falling in from the tail on. The stand's show is
+/// <see cref="SandwormStandEffects"/>'s. Reads only what a mirror has too
 /// (<see cref="Sandworm.Phase"/>, its clock and the brain signals), so a client plays the same show. Main thread only.
 /// </summary>
 internal sealed class SandwormEffects
@@ -23,6 +25,7 @@ internal sealed class SandwormEffects
     private readonly ChunkManager _chunks;
     private readonly GroundHeave _heave;
     private readonly SandSpray _sand;
+    private readonly SandwormStandEffects _stand;
     private readonly Dictionary<Sandworm, State> _states = [];
     private readonly List<Sandworm> _gone = [];
     private float _poolChips;
@@ -38,13 +41,14 @@ internal sealed class SandwormEffects
         public bool Seen;
     }
 
-    internal SandwormEffects(World world, BlockDebrisSystem debris, ChunkManager chunks, GroundHeave heave)
+    internal SandwormEffects(World world, BlockDebrisSystem debris, ChunkManager chunks, GroundHeave heave, SpriteParticleSystem sprites)
     {
         _world = world;
         _debris = debris;
         _chunks = chunks;
         _heave = heave;
         _sand = new SandSpray(debris, chunks);
+        _stand = new SandwormStandEffects(world, chunks, heave, _sand, sprites);
     }
 
     /// <summary>Plays one frame of every worm's effects.</summary>
@@ -52,6 +56,7 @@ internal sealed class SandwormEffects
     {
         if (deltaTime <= 0f) return;
         Simmer(deltaTime);
+        _stand.Simmer(_world.Quicksand, deltaTime);
         foreach (var state in _states.Values) state.Seen = false;
         foreach (var worm in worms)
         {
@@ -95,6 +100,11 @@ internal sealed class SandwormEffects
     {
         var head = worm.Position;
         var seconds = worm.PhaseSeconds;
+        if (SandwormColumn.Holds(worm.Phase))
+        {
+            _stand.Step(worm, state.Seconds, dt);
+            return;
+        }
         switch (worm.Phase)
         {
             case SandwormPhase.Thump:
@@ -105,6 +115,8 @@ internal sealed class SandwormEffects
                 _world.Sounds.PlayAt(SfxLibrary.WormRumbleGroup, head, volume: 0.4f + 0.6f * rise);
                 break;
             case SandwormPhase.Dig or SandwormPhase.Retreat or SandwormPhase.Ridge or SandwormPhase.Circle or SandwormPhase.Ring:
+                // Not a grain moves in the hush before it comes up
+                if (worm.Phase == SandwormPhase.Dig && worm.Telegraph >= 0.999f) break;
                 Tunnel(worm, state, dt);
                 if (worm.Phase == SandwormPhase.Dig && worm.Telegraph > 0f)
                     _sand.Churn(ref state.Chips, worm.SurfacePoint, worm.Telegraph, dt);
@@ -138,7 +150,11 @@ internal sealed class SandwormEffects
     private void ChangePhase(Sandworm worm, SandwormPhase from)
     {
         var head = worm.Position;
-        if (worm.Phase == SandwormPhase.Breach)
+        if (SandwormColumn.Holds(worm.Phase))
+        {
+            _stand.Begin(worm, from);
+        }
+        else if (worm.Phase == SandwormPhase.Breach)
         {
             BreakOut(head);
         }
@@ -162,14 +178,16 @@ internal sealed class SandwormEffects
         }
     }
 
-    // It breaks out of the ground, whole
-    private void BreakOut(Vector3 head)
+    private void BreakOut(Vector3 head) => BreakOut(_world, _chunks, _heave, _sand, head);
+
+    /// <summary>It breaks out of the ground at <paramref name="at"/>'s column, whole.</summary>
+    internal static void BreakOut(World world, ChunkManager chunks, GroundHeave heave, SandSpray sand, Vector3 at)
     {
-        var ground = _sand.Ground(head.X, head.Z);
-        _sand.Throw(ground, SandwormConfig.BreachChips, SandwormConfig.TelegraphSpeedMax * 1.4f, SandwormConfig.TelegraphRadiusMax);
-        _heave.Raise(_chunks, ground);
-        Shake(SandwormConfig.BreachShake, head, SandwormConfig.QuakeRangeBlocks * 1.4f);
-        _world.Sounds.PlayAt(SfxLibrary.WormBreachGroup, ground);
+        var ground = sand.Ground(at.X, at.Z);
+        sand.Throw(ground, SandwormConfig.BreachChips, SandwormConfig.TelegraphSpeedMax * 1.4f, SandwormConfig.TelegraphRadiusMax);
+        heave.Raise(chunks, ground);
+        Shake(world, SandwormConfig.BreachShake, at, SandwormConfig.QuakeRangeBlocks * 1.4f);
+        world.Sounds.PlayAt(SfxLibrary.WormBreachGroup, ground);
     }
 
     // Under the sand: a mound runs along over its head, higher the nearer the surface it swims, and the ground quakes
@@ -280,7 +298,10 @@ internal sealed class SandwormEffects
         if (pools.Count == 0) return;
         var count = SandSpray.Whole(ref _poolChips, SandwormConfig.QuicksandChipsPerSecond, dt);
         for (var i = 0; i < pools.Count && count > 0; i++)
-            _sand.Throw(pools[i].Center, count, SandwormConfig.TelegraphSpeedMin * 0.6f, SandwormConfig.QuicksandRadius * pools[i].Strength);
+        {
+            if (pools[i].Kind != SandwormPoolKind.Quicksand) continue;
+            _sand.Throw(pools[i].Center, count, SandwormConfig.TelegraphSpeedMin * 0.6f, pools[i].Radius * pools[i].Strength);
+        }
     }
 
     private static bool Passed(Sandworm worm, State state, float moment) => state.Seconds < moment && worm.PhaseSeconds >= moment;
@@ -294,6 +315,9 @@ internal sealed class SandwormEffects
         return true;
     }
 
-    private void Shake(float strength, Vector3 at, float range = SandwormConfig.QuakeRangeBlocks) =>
-        _world.Camera.AddShake(ShakeFalloff.Trauma(strength, SandwormConfig.QuakeNearBlocks, range, Vector3.Distance(_world.Camera.Position, at)));
+    private void Shake(float strength, Vector3 at) => Shake(_world, strength, at);
+
+    /// <summary>Shakes the camera, the less the farther it is from <paramref name="at"/>.</summary>
+    internal static void Shake(World world, float strength, Vector3 at, float range = SandwormConfig.QuakeRangeBlocks) =>
+        world.Camera.AddShake(ShakeFalloff.Trauma(strength, SandwormConfig.QuakeNearBlocks, range, Vector3.Distance(world.Camera.Position, at)));
 }

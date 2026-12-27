@@ -21,6 +21,10 @@ internal abstract class SandwormMove(float firstCooldown)
     /// <summary>The phase it begins in, which names it.</summary>
     public abstract SandwormPhase Phase { get; }
 
+    /// <summary>Whether a scenario's or a test's order for <paramref name="ordered"/> is for this move
+    /// (<see cref="SandwormBrain.Order"/>).</summary>
+    public virtual bool Answers(SandwormPhase ordered) => Phase == ordered;
+
     /// <summary>Whether its cooldown is over.</summary>
     public bool IsReady => _cooldown <= 0f;
 

@@ -834,8 +834,11 @@ public static class NetFraming
     /// 239: a bit of the posture byte of a wild animal that can be tamed says it pleads for the food it is shown
     /// (<c>Animal.PleadingBit</c>); an older client would show it just standing.
     /// 244: a quern in the station snapshot carries its kind (a spinning wheel and a loom are kept with them), how many of
-    /// its input it holds and the turns done on them; an older peer would misread everything after the first.</summary>
-    public const int ProtocolVersion = 244;
+    /// its input it holds and the turns done on them; an older peer would misread everything after the first.
+    /// 245: the sandworm's stand. Its phases follow the coil's, its <see cref="NetEntityKind.SandwormTarget"/> entry carries
+    /// the spot it lobs its venom at and comes with a dive too, and a <see cref="NetEntityKind.Quicksand"/> entry says
+    /// whether it is a pool of venom; an older client would show a worm at rest.</summary>
+    public const int ProtocolVersion = 245;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

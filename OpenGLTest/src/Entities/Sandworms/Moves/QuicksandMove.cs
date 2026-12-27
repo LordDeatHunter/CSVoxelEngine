@@ -6,7 +6,7 @@ namespace VoxelEngine.Entities.Sandworms.Moves;
 
 /// <summary>The quicksand: the head comes up, swells, and heaves a glob of wet sand at the marked spot its target stands on
 /// (<see cref="Take"/>); where it lands the sand turns soft for a while and drags at whoever wades in it. Enraged, a second
-/// glob lands beside the first, the way its target runs.</summary>
+/// glob lands beside the first, the way its target runs. The leap that follows comes down on whoever is still in it.</summary>
 internal sealed class QuicksandMove() : SandwormMove(SandwormConfig.QuicksandFirstSeconds)
 {
     private readonly List<Vector3> _due = [];
@@ -60,5 +60,13 @@ internal sealed class QuicksandMove() : SandwormMove(SandwormConfig.QuicksandFir
         if (brain.PhaseSeconds < SandwormConfig.QuicksandWindupSeconds + SandwormConfig.QuicksandRecoverSeconds) return false;
         Rest(brain, SandwormConfig.QuicksandCooldownSeconds, SandwormConfig.QuicksandCooldownMinSeconds);
         return true;
+    }
+
+    /// <inheritdoc />
+    public override void After(SandwormBrain brain, in SandwormSenses senses)
+    {
+        if (senses.Target is { } target && SandwormBrain.Horizontal(target - senses.Head).Length() is >= SandwormConfig.LeapMinRange
+                and <= SandwormConfig.LeapMaxRange)
+            brain.FollowWith(SandwormPhase.Leap);
     }
 }

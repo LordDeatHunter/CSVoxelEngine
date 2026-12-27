@@ -487,7 +487,8 @@ public sealed class VisualScenario
             {
                 Op = "sandworm",
                 Text = ReadChoice(element, index, "sandworm", "move",
-                    ["call", "leap", "quicksand", "coil", "circle", "ridge", "spit", "tailslam"]),
+                    ["call", "leap", "quicksand", "coil", "circle", "ridge", "spit", "tailslam",
+                        "stand", "spew", "lob", "brood", "bow", "reel"]),
             },
             "throw" => new VisualStep
                 { Op = "throw", Whole = element.TryGetProperty("all", out var all) && all.GetBoolean() },

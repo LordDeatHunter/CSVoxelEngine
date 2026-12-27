@@ -430,6 +430,9 @@ public static class SfxLibrary
     /// <summary>Group played when a sandworm spits out a mouthful of sand.</summary>
     public const string WormHeaveGroup = "worm_heave";
 
+    /// <summary>Group played when a standing sandworm's throat swells before it spews its venom.</summary>
+    public const string WormHissGroup = "worm_hiss";
+
     /// <summary>Group played when a plate on a sandworm's back turns a blow.</summary>
     public const string WormPlateGroup = "worm_plate";
 

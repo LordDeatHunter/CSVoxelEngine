@@ -24,6 +24,8 @@ public sealed class Sandworm : Mob
     private readonly float[] _ground = new float[SandwormConfig.SegmentCount];
     private readonly bool[] _visible = new bool[SandwormConfig.SegmentCount];
     private float _contactCooldown;
+    // Its health last step: what it lost since is told to the brain
+    private int _healthBefore;
     private int _struck;
     private byte _blows;
     // Where a server's body was a moment ago; null everywhere else (KeepTrail)
@@ -54,6 +56,10 @@ public sealed class Sandworm : Mob
 
     /// <summary>Whether its health is under <see cref="SandwormConfig.EnrageShare"/>: its second phase.</summary>
     public bool IsEnraged => Health <= MaxHealth * SandwormConfig.EnrageShare;
+
+    /// <summary>Whether its plates stand open (it stands in the sand, <see cref="SandwormColumn"/>): a blow meets flesh
+    /// wherever it lands, and hurts more than whole.</summary>
+    public bool IsOpen => !IsDying && SandwormColumn.IsOpen(Phase, PhaseSeconds);
 
     /// <summary>The share of a blow a plated body segment lets through.</summary>
     public float PlateShare => IsEnraged ? SandwormConfig.BodyDamageShareEnraged : SandwormConfig.BodyDamageShare;
@@ -97,6 +103,9 @@ public sealed class Sandworm : Mob
     /// <summary>The yaw its set piece is laid out by (<see cref="SandwormBrain.SurfaceYaw"/>).</summary>
     public float SurfaceYaw => _mirror?.SurfaceYaw ?? Brain.SurfaceYaw;
 
+    /// <summary>The far point a standing worm lobs at (<see cref="SandwormBrain.AimPoint"/>).</summary>
+    public Vector3 AimPoint => _mirror?.AimPoint ?? Brain.AimPoint;
+
     /// <summary>The sand points marked this step for an eruption to come (the brain's, or a mirror's own ridge's, ring's
     /// and tail slam's), for the looks.</summary>
     public IReadOnlyList<Vector3> SandMarks => _mirror?.Marks ?? Brain.SandMarks;
@@ -105,12 +114,13 @@ public sealed class Sandworm : Mob
     public IReadOnlyList<Vector3> SandBursts => _mirror?.Bursts ?? Brain.SandBursts;
 
     /// <summary>Whether the server sends this worm's surfacing point (<see cref="SurfacePoint"/>) to its clients: while
-    /// it digs toward one, and through every set piece laid out from one (a ridge's start, where a tail slam, a leap or a
-    /// glob comes down, the center of a circle, a ring, a coil and a call's mounds).</summary>
+    /// it digs toward one or dives at one, all the while it stands (its root), and through every set piece laid out
+    /// from one (a ridge's start, where a tail slam, a leap or a glob comes down, the center of a circle, a ring, a coil and a call's mounds).</summary>
     public bool SendsSurfacePoint =>
         Phase is SandwormPhase.Ridge or SandwormPhase.TailSlam or SandwormPhase.Circle or SandwormPhase.Ring
             or SandwormPhase.Call or SandwormPhase.Leap or SandwormPhase.Quicksand or SandwormPhase.Coil
-        || (Phase == SandwormPhase.Dig && Telegraph > 0f);
+        || SandwormColumn.Holds(Phase)
+        || (Phase is SandwormPhase.Dig or SandwormPhase.Air && Telegraph > 0f);
 
     /// <summary>Whether this worm is a client's display-only copy of the server's.</summary>
     public bool IsMirror => _mirror != null;
@@ -122,8 +132,9 @@ public sealed class Sandworm : Mob
     internal void MirrorPhase(SandwormPhase phase) => _mirror?.TakePhase(phase);
 
     /// <summary>A mirror takes the point the server says the worm will surface at (or lays its set piece out from), that
-    /// set piece's yaw, and how near the blow is (0..1).</summary>
-    internal void MirrorTarget(Vector3 point, float yaw, float telegraph) => _mirror?.TakeTarget(point, yaw, telegraph);
+    /// set piece's yaw, how near the blow is (0..1) and the far point it aims at.</summary>
+    internal void MirrorTarget(Vector3 point, float yaw, float telegraph, Vector3 aim = default) =>
+        _mirror?.TakeTarget(point, yaw, telegraph, aim);
 
     /// <summary>A mirror forgets how near the blow is (the server sends a point only while there is one).</summary>
     internal void ClearMirrorTarget() => _mirror?.ClearTarget();
@@ -172,12 +183,23 @@ public sealed class Sandworm : Mob
 
     private static readonly Vector3 RageLinear = ColorSpace.SrgbToLinear(SandwormConfig.RageColor);
 
-    /// <summary>Raw and hot in its second phase.</summary>
-    public override Vector4 BodyTint =>
-        IsEnraged && !IsDying ? new Vector4(RageLinear, SandwormConfig.RageTint) : Vector4.Zero;
+    private static readonly Vector3 FleshLinear = ColorSpace.SrgbToLinear(SandwormStandConfig.FleshColor);
+
+    /// <summary>Raw and hot in its second phase, and flushed with a slow beat while its plates stand open.</summary>
+    public override Vector4 BodyTint
+    {
+        get
+        {
+            var rage = IsEnraged && !IsDying ? SandwormConfig.RageTint : 0f;
+            if (!IsOpen) return new Vector4(rage > 0f ? RageLinear : Vector3.Zero, rage);
+            var flesh = SandwormStandConfig.FleshTint
+                        + SandwormStandConfig.FleshBeat * MathF.Sin(PhaseSeconds * MathF.Tau / SandwormStandConfig.FleshBeatSeconds);
+            return new Vector4(Vector3.Lerp(RageLinear, FleshLinear, flesh / (flesh + rage)), MathF.Max(flesh, rage));
+        }
+    }
 
     /// <inheritdoc />
-    /// <remarks>A plate rings; the head and the tail are flesh.</remarks>
+    /// <remarks>A plate rings; the head and the tail are flesh, and so is all of it once the plates are open.</remarks>
     public override string? HitSoundGroup => IsPlated(_struck) ? SfxLibrary.WormPlateGroup : base.HitSoundGroup;
 
     /// <inheritdoc />
@@ -221,6 +243,8 @@ public sealed class Sandworm : Mob
         if (!IsDying)
         {
             var (surface, onSand) = groundAt(Position.X, Position.Z);
+            Brain.NoteHurt(MathF.Max(0f, _healthBefore - Health) / MathF.Max(1f, MaxHealth));
+            _healthBefore = Health;
             Brain.Update(deltaTime, new SandwormSenses(Position, target, surface, onSand, targetVelocity, Chain[Chain.Count - 1]));
             Position += Brain.Velocity * deltaTime;
             Facing = Brain.Heading;
@@ -365,11 +389,16 @@ public sealed class Sandworm : Mob
     /// <inheritdoc />
     public override int ScaleBlow(int amount, Vector3 from, Vector3 at) => Blow(amount, SegmentAt(at));
 
-    // The head and the tail take the blow whole; every plated body segment between them deflects most of it
+    // The head and the tail take the blow whole; every plated body segment between them deflects most of it, but none does
+    // while the plates stand open
     private int Blow(int amount, int index)
     {
         _blows++;
         NoteBlow(Math.Max(0, index));
+        if (IsOpen)
+            return (int)MathF.Round(amount * (SandwormColumn.IsHelpless(Phase)
+                ? SandwormStandConfig.DazedDamageFactor
+                : SandwormStandConfig.OpenDamageFactor));
         return IsPlated(index) ? Math.Max(1, (int)MathF.Round(amount * PlateShare)) : amount;
     }
 
@@ -380,7 +409,7 @@ public sealed class Sandworm : Mob
         if (IsPlated(index)) LastDeflect = Chain[index];
     }
 
-    private bool IsPlated(int index) => index > 0 && index < Chain.Count - 1;
+    private bool IsPlated(int index) => !IsOpen && index > 0 && index < Chain.Count - 1;
 
     // The segment a point belongs to: the one a moment ago it was a point of, else the nearest drawn (the head with none)
     private int SegmentAt(Vector3 point)

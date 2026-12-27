@@ -666,19 +666,20 @@ internal sealed class ClientMirror
             if (entry.Kind == NetEntityKind.SandwormSegment)
                 worm.Chain.Set(entry.Ammo, entry.Position);
             else
-                worm.MirrorTarget(entry.Position, entry.Yaw, Math.Clamp(entry.Health / 1000f, 0f, 1f));
+                worm.MirrorTarget(entry.Position, entry.Yaw, Math.Clamp(entry.Health / 1000f, 0f, 1f), entry.Position + entry.Velocity);
         }
     }
 
     private readonly List<QuicksandPool> _quicksand = [];
 
-    // The pools of quicksand a sandworm left, the whole list each snapshot
+    // The pools of quicksand and venom a sandworm left, the whole list each snapshot
     private void ApplyQuicksand(IReadOnlyList<NetEntity> entities)
     {
         if (_sandworms == null) return;
         _quicksand.Clear();
         foreach (var entry in entities)
-            if (entry.Kind == NetEntityKind.Quicksand) _quicksand.Add(new QuicksandPool(entry.Position, entry.Health / 1000f));
+            if (entry.Kind == NetEntityKind.Quicksand) _quicksand.Add(new QuicksandPool(entry.Position, entry.Health / 1000f,
+                entry.Ammo == (int)SandwormPoolKind.Venom ? SandwormPoolKind.Venom : SandwormPoolKind.Quicksand));
         _sandworms.MirrorQuicksand(_quicksand);
     }
 

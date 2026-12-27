@@ -241,6 +241,9 @@ public static class JuiceConfig
     /// <summary>sRGB of the sandworm's quicksand, where a glob is coming down and where the pool lies: wet sand.</summary>
     public static readonly System.Numerics.Vector3 QuicksandColor = new(0.36f, 0.24f, 0.1f);
 
+    /// <summary>sRGB of the sandworm's venom, where it is coming down and where a pool of it lies: bile.</summary>
+    public static readonly System.Numerics.Vector3 VenomColor = new(0.42f, 0.55f, 0.16f);
+
     // --- Ground marks (GroundMarkRenderer, ground-mark-fragment.glsl): a boss's telegraph is a translucent decal on the
     // ground it will strike: a faint Wash over all of it, a Fill growing from its origin as the wind-up runs out, and a
     // Rim RimWidth (a share of the mark's span) wide round its outside, each an alpha; faded out from FadeNear to FadeFar. ---

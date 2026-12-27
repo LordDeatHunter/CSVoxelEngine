@@ -5,7 +5,7 @@ namespace VoxelEngine.Entities.Sandworms.Moves;
 
 /// <summary>The encircle (CB-13), enraged only: the worm circles its target under the sand, the circle following it, then
 /// a ring of eruptions with one gap closes in on where it stood (<see cref="SandRing"/>) while the worm goes on
-/// round.</summary>
+/// round. Whoever is still inside when the last ring is up is struck at from below.</summary>
 internal sealed class EncircleMove() : SandwormMove(0f)
 {
     private Vector3 _center;
@@ -64,6 +64,13 @@ internal sealed class EncircleMove() : SandwormMove(0f)
         Ring = null;
         Rest(brain, SandwormConfig.RingCooldownSeconds, SandwormConfig.RingCooldownMinSeconds);
         return true;
+    }
+
+    /// <inheritdoc />
+    public override void After(SandwormBrain brain, in SandwormSenses senses)
+    {
+        if (senses.Target is { } target && SandwormBrain.Horizontal(target - _center).Length() <= SandwormConfig.RingStartRadius)
+            brain.LockOn(senses, target);
     }
 
     private void GoRound(SandwormBrain brain, float dt, in SandwormSenses senses)

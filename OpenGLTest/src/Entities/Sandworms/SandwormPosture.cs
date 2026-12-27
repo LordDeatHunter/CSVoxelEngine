@@ -6,8 +6,8 @@ namespace VoxelEngine.Entities.Sandworms;
 /// <summary>
 /// What the worm's body does beyond trailing its head (GL-free). A stretch hanging in the air falls to the sand as soon as
 /// the head no longer carries it through a leap, so a head that stops never leaves the body hanging where it was. A worm
-/// that calls holds its neck up like a snake, one that slams swings its tail up over its target and down on it, and one that
-/// coils lays its body in a ring. A function of the <see cref="SandwormStance"/> alone, so the server and a client's mirror
+/// that stands is a column out of the sand (<see cref="SandwormColumn"/>), one that calls holds its neck up like a
+/// snake, one that slams swings its tail up over its target and down on it, and one that coils lays its body in a ring. A function of the <see cref="SandwormStance"/> alone, so the server and a client's mirror
 /// pose the same body.
 /// </summary>
 internal static class SandwormPosture
@@ -30,6 +30,13 @@ internal static class SandwormPosture
     public static void Shape(SandwormChain chain, in SandwormStance stance, ReadOnlySpan<float> ground, float deltaTime)
     {
         if (Flies(stance.Phase, stance.Seconds)) return;
+        if (SandwormColumn.Holds(stance.Phase))
+        {
+            Span<Vector3> column = stackalloc Vector3[SandwormConfig.SegmentCount];
+            SandwormColumn.Collect(stance, column);
+            chain.Take(column, SandwormColumn.Ease(stance, deltaTime));
+            return;
+        }
         var drop = SandwormConfig.SettleSpeed * deltaTime;
         var last = chain.Count - 1;
         switch (stance.Phase)

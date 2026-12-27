@@ -2753,6 +2753,18 @@ def _(i, k):
     ], seed=1471 + i, master=[hp(60), shaper(5), rev(0.2, 0.08, 360)])
 
 
+@group("worm_hiss", 2, -18)
+def _(i, k):
+    # A throat filling behind shut petals: breath forced past them, rising, with something wet boiling up under it
+    return patch("", [
+        L("hiss", noise("pink"), env([(0, 0), (240, 0.6), (820, 1), (1050, 0)], "linear"), 0,
+          [bp(env([(0, 1500 + 150 * k), (820, 3400 + 200 * k), (1050, 2600)]), 0.9), flutter(27 + 2 * k, 8)]),
+        L("bile", parts("burst", env([(0, 14), (850, 60), (1000, 0)]), (240, 900), (18, 60), q=4, chirp=5),
+          env([(0, 0.3), (850, 1), (1050, 0)], "linear"), -5),
+        L("chest", noise("brown"), env([(0, 0), (500, 1), (1050, 0)], "linear"), -7, [lp(240), flutter(13 + k, 7)]),
+    ], seed=1511 + i, master=[hp(70), rev(0.2, 0.08, 420)])
+
+
 @group("worm_plate", 3, -17)
 def _(i, k):
     # A blade turned by a back plate: horn as thick as a fist, a dry skid off it

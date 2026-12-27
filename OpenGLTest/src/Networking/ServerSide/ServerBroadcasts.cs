@@ -214,7 +214,8 @@ internal sealed class ServerBroadcasts
                     0, s, 0, Vector3.Zero));
             if (sandworm.SendsSurfacePoint)
                 NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.SandwormTarget, IdFor(mob), sandworm.SurfacePoint,
-                    sandworm.SurfaceYaw, (int)MathF.Round(sandworm.Telegraph * 1000f), 0, 0, Vector3.Zero));
+                    sandworm.SurfaceYaw, (int)MathF.Round(sandworm.Telegraph * 1000f), 0, 0,
+                    sandworm.AimPoint - sandworm.SurfacePoint));
         }
 
         for (var i = 0; i < drops.Count; i++)
@@ -265,10 +266,10 @@ internal sealed class ServerBroadcasts
                 lure.OwnerId, lure.BaitId, lure.Velocity));
         }
 
-        // The sandworm's quicksand has no body of its own to be told apart by: a client takes the whole list each time
+        // The pools a sandworm left have no body of its own to be told apart by: a client takes the whole list each time
         for (var i = 0; i < quicksand.Count; i++)
             NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.Quicksand, i, quicksand[i].Center, 0f,
-                (int)MathF.Round(quicksand[i].Left * 1000f), 0, 0, Vector3.Zero));
+                (int)MathF.Round(quicksand[i].Left * 1000f), (int)quicksand[i].Kind, 0, Vector3.Zero));
 
         _state.Broadcast(writer.ToArray());
         PruneEntityIds();
