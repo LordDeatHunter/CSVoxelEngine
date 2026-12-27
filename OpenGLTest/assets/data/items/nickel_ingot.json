@@ -1,0 +1,5 @@
+{
+  // Stand-in until the nickel ore lands: the plain ingot the electric machines are made of
+  "name": "Nickel Ingot",
+  "texture": "assets/textures/items/tin_ingot.png"
+}

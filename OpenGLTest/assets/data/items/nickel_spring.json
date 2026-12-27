@@ -1,0 +1,5 @@
+{
+  // Stand-in until the nickel ore lands
+  "name": "Nickel Spring",
+  "texture": "assets/textures/items/tin_spring.png"
+}

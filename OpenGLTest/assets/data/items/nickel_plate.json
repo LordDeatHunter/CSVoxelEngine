@@ -1,0 +1,5 @@
+{
+  // Stand-in until the nickel ore lands
+  "name": "Nickel Plate",
+  "texture": "assets/textures/items/tin_plate.png"
+}
