@@ -77,6 +77,9 @@ public abstract class GardenMob : RealmMob
     /// it.</summary>
     internal bool IsHeld { get; set; }
 
+    /// <summary>Whether it leaves its kind's loot; not one that a puzzle can call up again and again.</summary>
+    internal bool DropsLoot { get; set; } = true;
+
     /// <summary>Calls it out of hiding (its room, a player near): it plays its <c>wake</c> clip and then hunts.</summary>
     public void Wake()
     {

@@ -372,6 +372,18 @@ def statue():
     return p
 
 
+def button():
+    """The puzzle's button from a little above: a stone plate, its knob standing out of a groove, the amber let into it."""
+    p = Relief()
+    p.plate([(1.5, 24), (30.5, 24), (30.5, 28.5), (1.5, 28.5)], STONE, 1.2, 0.5, -0.34)
+    p.plate([(5, 9), (27, 9), (30.5, 24.5), (1.5, 24.5)], STONE, 1.6, 0.8, 0.04)
+    p.plate([(8.5, 11), (23.5, 11), (25.5, 22), (6.5, 22)], STONE, 1.0, 0.0, -0.75, 0)
+    p.plate([(8.5, 15.5), (23.5, 15.5), (23.5, 20.5), (8.5, 20.5)], STONE, 1.0, 0.4, -0.3)
+    p.plate([(10, 6), (22, 6), (23.5, 16), (8.5, 16)], STONE, 1.4, 0.8, 0.14)
+    p.ball(16, 11, 4.3, 3.3, GOLD, 0.8)
+    return p
+
+
 def cracked_wall():
     """A block of loose earth seen from its corner, split from the top down through its front edge, a corner already gone."""
     p = Relief()

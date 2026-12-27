@@ -20,7 +20,7 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 /// <summary>
 /// A Lost Garden's puzzles over a loopback server: a garden is laid round the joined player so that one room of it stands on
 /// the flat world's floor. Right-clicks alone open the flowers, close them after a wrong one, which calls the thornlings out, and turn the channels until the
-/// root greens, a body alone lights the safe path or falls through it, a hidden wall dug open in another room counts, and everybody is told of a solved room, whoever joins
+/// root greens, a decoy among the watched buttons calls thornlings and the right one solves, a body alone lights the safe path or falls through it, a hidden wall dug open in another room counts, and everybody is told of a solved room, whoever joins
 /// later included.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -79,6 +79,49 @@ public sealed class GardenPuzzleServerTests : IDisposable
         }, "a flower hid no thornling a client could see");
         _server.TickUntil(() => hidden.All(h => _server.InboxOf(h.Key.Client).Entities.Exists(e =>
             e.Id == h.Value && !GardenMob.IsHiddenIn(e.ItemId))), "a thornling never came out for everybody");
+    }
+
+    [Fact]
+    public void AClientsClickOnADecoyCallsThornlingsForEverybodyAndTheWatchedButtonSolvesTheRoom()
+    {
+        var (alice, bob, player, site, room) = Round<WatchedButton>(p => p.Pieces.All(b => WayTo(p, b[0]) is > 1f and < 4f));
+        player.Creative = true;
+        var decoy = room.Pieces[1][0];
+        Press(decoy);
+        _server.TickUntil(() => CellOf(site, decoy) == (GardenPuzzleBlocks.Button, LiveWatchedButton.Pressed), "the decoy never went in");
+        var hidden = new HashSet<(NetworkClient Client, int Id)>();
+        _server.TickUntil(() =>
+        {
+            foreach (var client in new[] { alice, bob })
+            foreach (var entry in _server.InboxOf(client).Entities)
+                if (entry.Kind == NetEntityKind.Thornling && GardenMob.IsHiddenIn(entry.ItemId) && IsBeside(entry)) hidden.Add((client, entry.Id));
+            return hidden.Count >= 2 * GardenConfig.LeastDecoyThornlings;
+        }, "the decoy hid no thornlings both could see");
+        _server.TickUntil(() => hidden.All(h => _server.InboxOf(h.Client).Entities.Exists(e =>
+            e.Id == h.Id && !GardenMob.IsHiddenIn(e.ItemId))), "a thornling never came out for everybody");
+        _server.TickUntil(() => CellOf(site, decoy) == (GardenPuzzleBlocks.Button, 0), "the decoy never came up again");
+
+        Press(room.Pieces[room.Answer[0]][0]);
+        _server.TickUntil(() => Told(alice, bob, room, solved: true), "the solved room was not told to everybody");
+        _server.TickUntil(() => CellOf(site, room.Pieces[room.Answer[0]][0]).State == LiveWatchedButton.Pressed, "the right button came up");
+        var carol = _server.Connect("Carol");
+        _server.TickUntil(() => Told(carol, carol, room, solved: true), "a player who joined later was not told of the solved room");
+
+        void Press(GardenCell button)
+        {
+            var (x, z) = site.ToWorld(button.U, button.V);
+            var aim = Vector3.Normalize(new Vector3(x + 0.5f, button.Y + 0.05f, z + 0.5f) - player.Position);
+            _server.Send(alice, WorldIntent.Use(player.Position, aim, new Vector3(x, button.Y, z)));
+        }
+
+        bool IsBeside(NetEntity entry)
+        {
+            var (x, z) = site.ToWorld(decoy.U, decoy.V);
+            return new Vector2(entry.Position.X - x - 0.5f, entry.Position.Z - z - 0.5f).Length() < 3f;
+        }
+
+        static float WayTo(GardenPuzzleRoom room, GardenCell at) =>
+            new Vector2(at.U - room.Room.Box.CenterU, at.V - room.Room.Box.CenterV).Length();
     }
 
     [Fact]

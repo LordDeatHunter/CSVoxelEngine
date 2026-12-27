@@ -13,7 +13,7 @@ namespace VoxelEngine.Tests.WorldGen.Garden.Statues;
 
 /// <summary>
 /// The two statue puzzles laid out in every room of made-up gardens: every statue stands clear of the doorways, the watching
-/// ones' gazes really meet at the hidden button and nowhere a player could mistake for it, and the holding ones want three
+/// ones' gazes really meet at their button and nowhere a player could mistake for it, and the holding ones want three
 /// different things. And the statues a garden really has are cells of it that hide nothing a player has to find.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -97,12 +97,12 @@ public sealed class StatuePuzzleTests
             if (Math.Max(Math.Abs(u - puzzle.Button.U), Math.Abs(v - puzzle.Button.V)) < 2) continue;
             Assert.Contains(eyes, eye => DistanceToWay(new Vector3(u, puzzle.Button.Y, v), eye, button) > WatchingStatues.ClearOfGazes);
         }
-        foreach (var (u, y, v) in puzzle.Tufts)
-        {
-            Assert.NotEqual(puzzle.Button, (u, y, v));
-            Assert.DoesNotContain(puzzle.Statues, s => (s.U, s.V) == (u, v));
+        // Nor does a decoy, and nothing covers a button
+        Assert.True(puzzle.Decoys.Count >= WatchingStatues.LeastDecoys);
+        foreach (var (u, y, v) in puzzle.Decoys)
             Assert.Contains(eyes, eye => DistanceToWay(new Vector3(u, y, v), eye, button) > WatchingStatues.ClearOfGazes);
-        }
+        var laid = puzzle.Decoys.Append(puzzle.Button).Concat(puzzle.Tufts).Concat(puzzle.Statues.Select(s => (s.U, s.Y, s.V))).ToList();
+        Assert.Equal(laid.Count, laid.Distinct().Count());
     });
 
     [Fact]

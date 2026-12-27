@@ -82,7 +82,8 @@ internal static class GardenPuzzleBlocks
     internal static ushort SignStone { get; }
     internal static ushort PullStone { get; }
 
-    /// <summary>The button under its tuft, laid bare, and a tuft that hides nothing.</summary>
+    /// <summary>The watching statues' button, the tuft over the only one that gardens saved before its decoys have, and a
+    /// plain tuft.</summary>
     internal static ushort ButtonHidden { get; }
     internal static ushort Button { get; }
     internal static ushort Tuft { get; }

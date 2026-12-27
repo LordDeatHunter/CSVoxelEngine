@@ -955,7 +955,8 @@ climate tint would turn cold up on the islands.
   side the rows run to, dry and wet), `garden_root_planter` and `garden_withered_root` (`stages` withered, green). The leaf
   floor and the climb (`tools/generate-garden-floor-art.py`): `garden_leaf_tile` (`stages` whole, giving way,
   lit), `garden_start_stone`, `garden_moss` (`softLanding`), `garden_climbing_vine` (a glowfruit vine that cannot be cut) and
-  `garden_crown_flower` (`stages` closed, open). Never locked: `garden_curtain` (a wall vine over a mural) and `garden_crumbs`.
+  `garden_crown_flower` (`stages` closed, open). The watching statues' `garden_button` (`stages` up, pressed), and
+  `garden_button_hidden`, the tuft that only gardens saved before the buttons lay in the open still hold. Never locked: `garden_curtain` (a wall vine over a mural) and `garden_crumbs`.
 - *The waterfall* (`tools/generate-garden-falls-art.py`): `restoring_water` (a fluid without a
   light, since a glowing fluid burns like lava), and `siteLocked` `garden_pool_bed` (the pool's light), `garden_wet_rock` and
   `garden_petrified_key` (the key pedestal; `stages` with the key, bare). `petrified_*` are the stone twins of the garden's

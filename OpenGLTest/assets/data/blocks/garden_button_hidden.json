@@ -1,8 +1,9 @@
 {
-  // The same button under a tuft of grass that looks like the garden_tufts round it, until somebody tries to pull it out.
-  // Picked as the tuft it looks like, and gives it (loot/garden_button_hidden.json). Placeholder art (USER_TODO.md).
+  // The watching statues' button as gardens from before it stood in the open hold it: a tuft like any other. Never generated
+  // any more; the first player near such a room has it turned into a garden_button (LiveWatchedButton), and until then it
+  // answers as one. Picked as the tuft it looks like, and gives it (loot/garden_button_hidden.json).
   "name": "Grass Tuft",
-  "model": { "parent": "block/garden_button_hidden" },
+  "model": { "parent": "block/cross", "textures": { "cross": "garden_tuft" } },
   "sfx": "hit_plant",
   "stepSfx": "step_grass",
   "hardness": 1.5,

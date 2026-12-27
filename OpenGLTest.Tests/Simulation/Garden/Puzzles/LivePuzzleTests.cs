@@ -31,7 +31,17 @@ public sealed class LivePuzzleTests
         public readonly List<GardenCell> Hidden = [];
         public readonly List<GardenCell> Woken = [];
 
-        public void HideThornling(GardenCell at) => Hidden.Add(at);
+        // Those that still live
+        public readonly List<GardenCell> Living = [];
+
+        public void HideThornling(GardenCell at, bool dropsLoot)
+        {
+            Hidden.Add(at);
+            Living.Add(at);
+        }
+
+        public void ReleaseThornling(GardenCell at) => Living.Remove(at);
+        public bool HasThornling(GardenCell at) => Living.Contains(at);
         public void WakeThornling(GardenCell at) => Woken.Add(at);
         public bool IsBodyIn(GardenCell cell) => Bodies.Contains(cell);
         public ushort HeldAt(GardenCell statue) => Held.GetValueOrDefault(statue);
@@ -274,20 +284,63 @@ public sealed class LivePuzzleTests
     });
 
     [Fact]
-    public void Only_the_button_under_its_tuft_solves_the_watching_statues() => With<WatchedButton>((room, stage) =>
+    public void Only_the_button_the_statues_watch_solves_the_room_and_a_decoy_calls_thornlings_out_once() => With<WatchedButton>((room, stage) =>
     {
         var puzzle = room.Kind.Wake(room);
-        for (var piece = 0; piece < room.Pieces.Count; piece++)
-            if (piece != room.Answer[0]) puzzle.Use(piece, false, stage);
-        Assert.True(puzzle.IsUntouched);
+        var decoy = Enumerable.Range(0, room.Pieces.Count).First(i => i != room.Answer[0]);
+        // Whoever pressed it stands beside it
+        var body = room.Pieces[decoy][0] with { U = room.Pieces[decoy][0].U + 1 };
+        stage.Bodies.Add(body);
+        PressAndWait(decoy);
+        Assert.NotEmpty(stage.Hidden);
+        Assert.DoesNotContain(body, stage.Hidden);
+        Assert.Equal(stage.Hidden, stage.Woken);
+        Assert.All(LooksOf(puzzle), state => Assert.Equal(0, state));
 
+        // Pressed again and again it piles up none while one of them lives, and more come once all are gone
+        var first = stage.Hidden.Count;
+        PressAndWait(decoy);
+        stage.Living.RemoveRange(1, first - 1);
+        PressAndWait(decoy);
+        Assert.Equal(first, stage.Hidden.Count);
+        stage.Living.Clear();
+        PressAndWait(decoy);
+        Assert.True(stage.Hidden.Count > first);
+
+        // Solved while a decoy still stirs the ground: none of what it called ever comes out
+        stage.Living.Clear();
+        var woken = stage.Woken.Count;
+        puzzle.Use(decoy, false, stage);
+        Assert.True(puzzle.IsUntouched);
         puzzle.Use(room.Answer[0], false, stage);
         Assert.True(puzzle.IsSolved);
-        // It is laid bare, in place of the tuft that hid it and of nothing else
-        var (cell, bare, _) = Assert.Single(CellsOf(puzzle));
-        Assert.Equal(room.Pieces[room.Answer[0]][0], cell);
-        Assert.True(puzzle.MayReplace(room.PieceBlocks[room.Answer[0]], bare));
-        Assert.False(puzzle.MayReplace(BlockType.Air, bare));
+        puzzle.Tick(GardenConfig.DecoyDownSeconds + 0.1f, stage);
+        Assert.Equal(woken, stage.Woken.Count);
+        Assert.Empty(stage.Living);
+
+        void PressAndWait(int piece)
+        {
+            puzzle.Use(piece, false, stage);
+            puzzle.Tick(GardenConfig.DecoyTellSeconds + 0.1f, stage);
+            puzzle.Tick(GardenConfig.DecoyDownSeconds, stage);
+        }
+    });
+
+    [Fact]
+    public void A_garden_saved_with_its_button_under_a_tuft_is_solved_by_it_and_gets_the_decoys() => With<WatchedButton>((room, stage) =>
+    {
+        var puzzle = room.Kind.Wake(room);
+        var right = room.Pieces[room.Answer[0]][0];
+        foreach (var (cell, block, _) in CellsOf(puzzle))
+            Assert.True(puzzle.MayReplace(cell == right ? GardenPuzzleBlocks.ButtonHidden : BlockType.Air, block)
+                        && puzzle.MayReplace(GardenPuzzleBlocks.Tuft, block));
+        // A torch a player left there stays, and answers for no button
+        Assert.False(puzzle.MayReplace(GardenPalette.WallTorch, GardenPuzzleBlocks.Button));
+        stage.Dug.UnionWith(room.Pieces.Select(p => p[0]));
+        puzzle.Use((room.Answer[0] + 1) % room.Pieces.Count, false, stage);
+        Assert.Empty(stage.Hidden);
+        puzzle.Use(room.Answer[0], false, stage);
+        Assert.True(puzzle.IsSolved);
     });
 
     [Fact]

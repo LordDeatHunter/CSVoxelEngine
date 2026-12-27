@@ -324,9 +324,14 @@ public sealed class GardenPuzzles
             if (TryFind(statue, out var found)) owner._statues!.Seal(found);
         }
 
-        public void HideThornling(GardenCell at) => owner._gardens.Garrisons?.HideThornling(record, at);
+        public void HideThornling(GardenCell at, bool dropsLoot = true) =>
+            owner._gardens.Garrisons?.HideThornling(record, at, dropsLoot);
 
         public void WakeThornling(GardenCell at) => owner._gardens.Garrisons?.WakeThornling(record, at);
+
+        public void ReleaseThornling(GardenCell at) => owner._gardens.Garrisons?.ReleaseThornling(record, at);
+
+        public bool HasThornling(GardenCell at) => owner._gardens.Garrisons?.HasThornling(record, at) == true;
 
         private bool TryFind(GardenCell cell, out GardenStatue statue)
         {

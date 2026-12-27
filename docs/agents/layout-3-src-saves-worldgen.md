@@ -1003,7 +1003,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           StatueBody.cs        # its measures: plinth, neck, eyes, how far a neck turns, Gaze and LookAt
           StatueRow.cs         # room for statues in a row along a wall, clear of the doorways
           HoldingStatues.cs    # the puzzle of three statues that each want one plant: the layout
-          WatchingStatues.cs   # the puzzle of statues whose gazes cross at a hidden button: the layout
+          WatchingStatues.cs   # the puzzle of statues whose gazes cross at one button among decoys: the layout
         Puzzles/               # the furniture of the puzzle rooms, namespace VoxelEngine.WorldGen.Garden.Puzzles
           IGardenPuzzle.cs, GardenPuzzleKinds.cs  # a kind of puzzle, and the pool of them
           FlowerSequence.cs, HiddenWall.cs, CountingDials.cs, StatueGifts.cs, WatchedButton.cs, RootChannels.cs, SafePath.cs,

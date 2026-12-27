@@ -200,7 +200,6 @@
     { "op": "statue", "pos": [0, 121, -3], "yaw": 90, "holds": true, "sign": "sun" },
     { "op": "statue", "pos": [3, 121, -3], "yaw": 90, "holds": true, "sign": "star", "item": "item/feather" },
     { "op": "setblock", "pos": [-6, 121, -3], "block": "block/garden_button" },
-    { "op": "setblock", "pos": [-5, 121, -3], "block": "block/garden_button_hidden" },
     { "op": "setblock", "pos": [-4, 121, -2], "block": "block/garden_tuft" },
     { "op": "teleport", "pos": [0.5, 122.6, 1.5], "yaw": -90, "pitch": -6 },
     { "op": "wait", "seconds": 2 },

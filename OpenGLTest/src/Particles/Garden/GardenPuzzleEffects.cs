@@ -11,7 +11,7 @@ namespace VoxelEngine.Particles.Garden;
 
 /// <summary>
 /// The show of the Lost Gardens' puzzles near the camera: a flower that opens throws stars of its own color and one that
-/// closes a breath of pollen, a leaf tile that lights up glints and one that falls leaves dust, a room that is solved
+/// closes a breath of pollen, a stone button that goes in dust, a leaf tile that lights up glints and one that falls leaves dust, a room that is solved
 /// twinkles, dust drifts from the cracks before a hidden hole with a scratching behind it now and then, and a covered mural
 /// glimmers through its leaves. All of it is read off the cells and the puzzles as this side holds them, so singleplayer and
 /// every client show the same and nothing of it is sent. Never on a server. Main thread only.
@@ -29,7 +29,7 @@ internal sealed class GardenPuzzleEffects(World world, ChunkManager chunks, Fire
     // What a cell counts as whose block is gone
     private const byte Gone = byte.MaxValue;
 
-    // The stage each flower and tile was last seen in, and the rooms last seen unsolved, forgotten once the camera leaves
+    // The stage each flower, button and tile was last seen in, and the rooms last seen unsolved, forgotten once the camera leaves
     private readonly Dictionary<(int X, int Y, int Z), byte> _stages = [];
     private readonly HashSet<LivePuzzle> _unsolved = [];
     private readonly PetrifiedEffects _petrified = new(world, chunks, particles, debris);
@@ -71,6 +71,7 @@ internal sealed class GardenPuzzleEffects(World world, ChunkManager chunks, Fire
         {
             if (GardenPuzzleBlocks.FlowerOf(room.PieceBlocks[i]) is not { } flower)
             {
+                if (room.PieceBlocks[i] == GardenPuzzleBlocks.Button) WatchButton(site, room.Pieces[i][0]);
                 if (LitStageOf(room.PieceBlocks[i]) is { } lit) WatchLit(site, room.Pieces[i][^1], room.PieceBlocks[i], lit);
                 continue;
             }
@@ -85,6 +86,16 @@ internal sealed class GardenPuzzleEffects(World world, ChunkManager chunks, Fire
             }
             _stages[(x, y, z)] = stage;
         }
+    }
+
+    // The same for every button, so it gives nothing away
+    private void WatchButton(GardenSite site, GardenCell cell)
+    {
+        var (x, z) = site.ToWorld(cell.U, cell.V);
+        if (!chunks.TryGetCell(x, cell.Y, z, out var id, out var stage) || id != GardenPuzzleBlocks.Button) return;
+        if (_stages.TryGetValue((x, cell.Y, z), out var before) && before != stage && stage == LiveWatchedButton.Pressed)
+            particles.Puff(new Vector3(x + 0.5f, cell.Y + 0.15f, z + 0.5f), 6, 0.5f, FireParticleKind.Dust);
+        _stages[(x, cell.Y, z)] = stage;
     }
 
     // The stage in which a piece of a floor puzzle or the climb glows; null for a block that never does

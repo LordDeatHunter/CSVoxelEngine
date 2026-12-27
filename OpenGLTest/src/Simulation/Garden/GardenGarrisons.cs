@@ -12,9 +12,9 @@ namespace VoxelEngine.Simulation.Garden;
 /// The mobs waiting in the gardens' rooms (<see cref="GardenGarrison"/>), on the authoritative side. A room's are set down
 /// once a player comes near it while it is unfinished, those that hide hidden; one that was let go because everybody left
 /// comes back with the next visit, a beaten one does not, nor after a reload: the mobs themselves are never saved, the beaten
-/// ones' posts are (<see cref="Capture"/>). The thornlings a wrong note calls out from under a puzzle's flowers
-/// (<see cref="HideThornling"/>) are its own too, at most one living to a flower. The mobs come from the world's garden mob manager through <see cref="SpawnMob"/>; without it every room
-/// is empty. Main thread only.
+/// ones' posts are (<see cref="Capture"/>). The thornlings a failed puzzle calls out of its floor
+/// (<see cref="HideThornling"/>) are its own too, at most one living to a cell. The mobs come from the world's garden mob
+/// manager through <see cref="SpawnMob"/>; without it every room is empty. Main thread only.
 /// </summary>
 public sealed class GardenGarrisons
 {
@@ -27,17 +27,17 @@ public sealed class GardenGarrisons
     }
 
     private readonly Dictionary<(GardenRecord Record, int Room), Post[]> _posts = [];
-    private readonly Dictionary<(GardenRecord Record, GardenCell Flower), Mob> _underFlowers = [];
+    private readonly Dictionary<(GardenRecord Record, GardenCell Cell), Mob> _underPuzzles = [];
     private readonly List<Vector3> _taken = [];
 
     /// <summary>Sets one garden mob of the named kind down with its feet at a point, hidden when its kind hides; null when
     /// the ground there is not loaded, the spot is not free or the world takes none.</summary>
     public Func<string, Vector3, Mob?>? SpawnMob { get; set; }
 
-    /// <summary>Whether <paramref name="mob"/> guards a room or came from under a flower, which no save keeps.</summary>
+    /// <summary>Whether <paramref name="mob"/> guards a room or came out of a puzzle's floor, which no save keeps.</summary>
     public bool Owns(Mob mob)
     {
-        foreach (var thornling in _underFlowers.Values)
+        foreach (var thornling in _underPuzzles.Values)
             if (thornling == mob) return true;
         foreach (var posts in _posts.Values)
             foreach (var post in posts)
@@ -57,26 +57,36 @@ public sealed class GardenGarrisons
         }
     }
 
-    /// <summary>Hides a thornling in the ground of the record's garden at <paramref name="flower"/>, where it stays put until
-    /// <see cref="WakeThornling"/>. Nothing while the one from there still lives, so failing again never piles them
-    /// up.</summary>
-    internal void HideThornling(GardenRecord record, GardenCell flower)
+    /// <summary>Hides a thornling in the ground of the record's garden at <paramref name="cell"/>, where it stays put until
+    /// <see cref="WakeThornling"/>; with <paramref name="dropsLoot"/> false it leaves nothing when it dies. Nothing while the
+    /// one from there still lives, so failing again never piles them up.</summary>
+    internal void HideThornling(GardenRecord record, GardenCell cell, bool dropsLoot = true)
     {
-        if (SpawnMob == null) return;
-        if (_underFlowers.TryGetValue((record, flower), out var last) && !last.IsDead && !last.IsDying) return;
-        var (x, z) = record.Site.ToWorld(flower.U, flower.V);
-        var feet = new Vector3(x + 0.5f, flower.Y, z + 0.5f);
+        if (SpawnMob == null || HasThornling(record, cell)) return;
+        var (x, z) = record.Site.ToWorld(cell.U, cell.V);
+        var feet = new Vector3(x + 0.5f, cell.Y, z + 0.5f);
         if (SpawnMob(GardenWaves.Thornling, feet) is not { } mob) return;
         mob.WanderAnchor = feet;
-        if (mob is GardenMob hidden) hidden.IsHeld = true;
-        _underFlowers[(record, flower)] = mob;
+        if (mob is GardenMob hidden)
+        {
+            hidden.IsHeld = true;
+            hidden.DropsLoot = dropsLoot;
+        }
+        _underPuzzles[(record, cell)] = mob;
     }
 
-    /// <summary>Calls the thornling held under <paramref name="flower"/> out; nothing for one that is up already.</summary>
-    internal void WakeThornling(GardenRecord record, GardenCell flower)
-    {
-        if (_underFlowers.TryGetValue((record, flower), out var mob) && mob is GardenMob { IsHeld: true } hidden) hidden.Wake();
-    }
+    /// <summary>Whether the thornling last hidden at <paramref name="cell"/> still lives.</summary>
+    internal bool HasThornling(GardenRecord record, GardenCell cell) =>
+        _underPuzzles.TryGetValue((record, cell), out var last) && !last.IsDead && !last.IsDying;
+
+    /// <summary>Calls the thornling held at <paramref name="cell"/> out; nothing for one that is up already.</summary>
+    internal void WakeThornling(GardenRecord record, GardenCell cell) => HeldAt(record, cell)?.Wake();
+
+    /// <summary>Lets the thornling held at <paramref name="cell"/> fade where it hides; nothing for one that is up.</summary>
+    internal void ReleaseThornling(GardenRecord record, GardenCell cell) => HeldAt(record, cell)?.BeginDying();
+
+    private GardenMob? HeldAt(GardenRecord record, GardenCell cell) =>
+        _underPuzzles.TryGetValue((record, cell), out var mob) && mob is GardenMob { IsHeld: true } held ? held : null;
 
     /// <summary>Lets the record's mobs fade away, without loot: its garden was conquered.</summary>
     internal void Abandon(GardenRecord record)
@@ -86,7 +96,7 @@ public sealed class GardenGarrisons
             if (owner != record) continue;
             foreach (var post in posts) post.Mob?.BeginDying();
         }
-        foreach (var ((owner, _), thornling) in _underFlowers)
+        foreach (var ((owner, _), thornling) in _underPuzzles)
             if (owner == record) thornling.BeginDying();
     }
 

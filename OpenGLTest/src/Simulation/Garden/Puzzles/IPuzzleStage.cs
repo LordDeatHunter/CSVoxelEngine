@@ -24,9 +24,16 @@ public interface IPuzzleStage
     void Seal(GardenCell statue) { }
 
     /// <summary>Hides a thornling in the ground at the cell, held back until <see cref="WakeThornling"/>; nothing while the
-    /// one hidden there last still lives.</summary>
-    void HideThornling(GardenCell at) { }
+    /// one hidden there last still lives. One that <paramref name="dropsLoot"/> is false for leaves nothing when it
+    /// dies.</summary>
+    void HideThornling(GardenCell at, bool dropsLoot = true) { }
 
     /// <summary>Calls the thornling held back at the cell out of the ground.</summary>
     void WakeThornling(GardenCell at) { }
+
+    /// <summary>Lets the thornling held back at the cell go, never seen awake; nothing for one that is up already.</summary>
+    void ReleaseThornling(GardenCell at) { }
+
+    /// <summary>Whether the thornling last hidden at the cell still lives, wherever it is now.</summary>
+    bool HasThornling(GardenCell at) => false;
 }

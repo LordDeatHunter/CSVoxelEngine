@@ -413,7 +413,8 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   face is the 16x18 crop at texel 8,7 that `models/block/broken_statue.json` draws).
 - [ ] **Lost Garden statue plinths, button and tuft** — `blocks/garden_plinth_top.png`, `garden_plinth_side.png`,
   `garden_plinth_moon.png`, `_sun.png`, `_star.png` (the side with a carved sign that must read from across a room),
-  `garden_button.png` and `garden_tuft.png` (a cutout), all from `tools/generate-garden-statue-art.py`. The figure itself is
+  `garden_button.png` (seen from above: the plate is the middle 24 texels, the knob the middle 12, its sides the top four rows,
+  the plate's the last two; `models/block/garden_button.json` and `_down`) and `garden_tuft.png` (a cutout), all from `tools/generate-garden-statue-art.py`. The figure itself is
   `models/entity/garden_statue.bbmodel`; keep plinth, figure and rubble in one weathered cool gray stone
   (`tools/garden_stone.py`).
 - [ ] **Lost Garden statue as a block** — `models/block/garden_statue_figure.json`, `garden_statue_figure_upper.json` and

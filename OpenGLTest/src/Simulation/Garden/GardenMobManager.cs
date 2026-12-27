@@ -241,6 +241,9 @@ public sealed class GardenMobManager : RealmMobManager<GardenMob>
     protected override bool DespawnsWhenIdle(GardenMob mob) => false;
 
     /// <inheritdoc />
+    protected override bool DropsLoot(GardenMob mob) => mob.DropsLoot;
+
+    /// <inheritdoc />
     protected override float ShoveSpeedOf(GardenMob mob) => mob.ShoveSpeed;
 
     /// <inheritdoc />
