@@ -96,10 +96,22 @@ noise puffs (leather under strain, a board taking weight); it has no resonator b
 made it a drum. `feet(...)` and `settle()` build a landing: two feet a few hundredths apart and the clothes and the
 weight catching up after them, which is what keeps a landing from being one dry hit.
 
-`shards(...)` is a handful of broken glass landing: noise puffs and slivers whose pitches are scattered from 2 to 12 kHz and
-whose decay ends within 34 ms. A pane breaking (`break_glass`) is two or three cracks, a dense sheet of those and more
-handfuls at uneven times (`PANES`, one row a take). Do not build it from `modal` `glass` bodies or longer pings: a few
-partials that ring past 50 ms are a chime, which is what the first glass break was.
+Broken glass (`break_glass`, `hit_glass`) is short noise through `scattered(...)`, a resonator whose 8 to 33 partials are in no
+ratio to each other, so a piece starts on all of them at once: a dry clack. `shard_times(...)` lands the pieces, a few at a
+time and bouncing, with silence between them. What it must not be made of, each tried in an earlier version:
+
+- `modal` `glass` bodies or any partial that rings past 50 ms: a chime. So are the pieces on their own, however short: the
+  crack needs its dry 20 ms knock around 650 Hz.
+- `ping` particles, one decaying sine each: droplets, and the whole break sounds wet. A thud or a crackling sheet of noise
+  under the crack adds to it (the shape of a splash).
+- `modal` partials struck by themselves: they all start in phase, one lone tick, and many of them are gravel.
+- a saturated crack: it reaches the loudness, but as a block of noise (a snapped stick). The pieces have to carry it.
+
+Judge a new take against both sets of rivals, the wet ones (`"dripping water"`, `"something wet squelching"`) and the
+ringing ones (`"a crystal chime"`, `"wine glasses clinking"`): curing one brought the other back. Measured on the recordings,
+dry glass has a crest factor of 15 dB and more, a spectral flatness near 0.2 between 1 and 14 kHz (single sines have half of
+that), about a tenth of its energy or less below 1 kHz, and has lost 15 dB 70 ms after the crack. `place_glass` is still a
+`modal` glass body, on purpose: a pane set down may ring.
 
 `friction` (sfxer's stick-slip source) is anything rubbed or ground: slips of one surface catching on another and
 letting go, in clusters, with no hiss between them. The quern's grind is that through `stone_body(...)`, the stones'
