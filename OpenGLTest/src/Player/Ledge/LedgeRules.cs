@@ -51,8 +51,15 @@ public static class LedgeRules
         var hangAbove = LedgeConfig.HangEyeAboveTop;
         var high = eye.Y - hangAbove + LedgeConfig.GrabReachBelow;
         var low = eye.Y - hangAbove - LedgeConfig.GrabReachAbove;
-        if (FindTop(eye, normal, LedgeConfig.GrabReachForward, low, high, chunks) is not { } top)
-            return false;
+        // Outward a grip's depth at a time, so the nearest wall is judged by its own edge and not by what stands behind it
+        float? found = null;
+        for (var reach = LedgeConfig.GripDepth; found == null; reach += LedgeConfig.GripDepth)
+        {
+            var capped = MathF.Min(reach, LedgeConfig.GrabReachForward);
+            found = FindTop(eye, normal, capped, low, high, chunks);
+            if (capped >= LedgeConfig.GrabReachForward) break;
+        }
+        if (found is not { } top) return false;
 
         // A jump that still carries the feet over the top lands on it by itself
         var feet = eye.Y - Camera.EyeHeight;
@@ -117,8 +124,8 @@ public static class LedgeRules
     /// its top and free over it for the hands. A broken edge, or a block set over it, lets go.
     /// </summary>
     public static bool StillHolds(in LedgeGrip grip, ChunkManager chunks) =>
-        FrontCollides(grip.HangEye, grip.Normal, LedgeConfig.GrabReachForward, grip.Top - EdgeDepth, grip.Top - Inset, chunks)
-        && !FrontCollides(grip.HangEye, grip.Normal, LedgeConfig.GrabReachForward, grip.Top + Inset,
+        FrontCollides(grip.HangEye, grip.Normal, LedgeConfig.GripDepth, grip.Top - EdgeDepth, grip.Top - Inset, chunks)
+        && !FrontCollides(grip.HangEye, grip.Normal, LedgeConfig.GripDepth, grip.Top + Inset,
             grip.Top + LedgeConfig.HandClearance, chunks);
 
     /// <summary>

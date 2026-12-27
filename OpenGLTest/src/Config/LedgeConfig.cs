@@ -21,7 +21,11 @@ public static class LedgeConfig
     public const float GrabReachAbove = 0.5f;
 
     /// <summary>How far in front of the body's face a wall may be and still be caught, in blocks.</summary>
-    public const float GrabReachForward = 0.3f;
+    public const float GrabReachForward = 0.8f;
+
+    /// <summary>How deep past a wall's face its top must be solid and clear for the hands, in blocks; also the step the
+    /// reach forward is searched in, so a stair's riser behind its tread is no obstacle.</summary>
+    public const float GripDepth = 0.3f;
 
     /// <summary>The widest angle between the body's heading and the wall's inward normal a grab still takes, in degrees.</summary>
     public const float GrabFacingDegrees = 50f;
