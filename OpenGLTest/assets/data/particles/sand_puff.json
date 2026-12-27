@@ -1,0 +1,13 @@
+{
+  // A clot of sand off the pharaoh's body, his ward and his storm: it swells, rolls and comes apart.
+  "blend": "solid",
+  "life": [0.55, 1.0],
+  "speed": 0.9,
+  "rise": 0.25,
+  "gravity": 1.2,
+  "drag": 1.6,
+  "alpha": 0.9,
+  "fadeIn": 0.08,
+  "fadeOut": 0.35,
+  "lit": true
+}

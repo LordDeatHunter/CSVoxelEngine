@@ -714,7 +714,7 @@ hurting mobs caught in them too; writes through a `TowerBlockWriter`) and their 
 the pyramid conquered and clears the seal.
 
 **The fight for the burial chamber** (`PharaohFight`, one per record while it runs, tuning `PharaohFightConfig`). It begins
-when a living player not in flight stands in the chamber clear of its doorway, or strikes the seated pharaoh from
+when a living player not in flight stands in the chamber clear of its doorway, or strikes the seated pharaoh (which only provokes it) from
 elsewhere indoors. Everybody else living inside the pyramid (`BurialChamber.IsIndoors`: a room or a passage, not the steps)
 is a fighter too. All of them watch one scene (`PharaohSceneShots` on `World.Stage`, see "Scenes" in `player-systems.md`):
 the slab coming down, the push along the hall to the dark throne, the rise from low before the dais. In its first black

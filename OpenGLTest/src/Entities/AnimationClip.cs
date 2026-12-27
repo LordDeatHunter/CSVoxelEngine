@@ -102,6 +102,19 @@ public sealed class AnimationClip
     /// <summary>Timeline events sorted by time.</summary>
     public IReadOnlyList<Event> Events => _events;
 
+    /// <summary>How long after its start the <paramref name="nth"/> (from 0) event named <paramref name="name"/> comes when the
+    /// stretch before the clip's first event plays <paramref name="windupFactor"/> times as long
+    /// (<see cref="EntityAnimator.Play"/>); 0 when there is none.</summary>
+    public float EventSeconds(string name, int nth = 0, float windupFactor = 1f)
+    {
+        foreach (var e in _events)
+        {
+            if (!string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase) || nth-- > 0) continue;
+            return e.Time + _events[0].Time * (windupFactor - 1f);
+        }
+        return 0f;
+    }
+
     /// <summary>True when the clip keys any channel of <paramref name="bone"/>.</summary>
     public bool Keys(string bone) => _tracks.ContainsKey(bone);
 

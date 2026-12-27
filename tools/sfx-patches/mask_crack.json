@@ -1,0 +1,156 @@
+{
+  "name": "mask_crack",
+  "seed": 1499,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "split",
+      "source": {
+        "type": "modal",
+        "material": "metal",
+        "size": 0.62,
+        "damping": 0.35,
+        "mode_count": 30,
+        "strike": {
+          "hardness": 0.95,
+          "position": 0.28
+        }
+      },
+      "gain_db": 0,
+      "fx": []
+    },
+    {
+      "id": "snap",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 2600,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            24,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "tear",
+      "source": {
+        "type": "friction",
+        "rate_hz": 240,
+        "roughness": 1,
+        "grain_ms": [
+          0.6,
+          3
+        ],
+        "cascade": 0.5,
+        "gain_jitter_db": 10
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1500,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            20,
+            1
+          ],
+          [
+            260,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 30
+    },
+    {
+      "id": "drop",
+      "source": {
+        "type": "modal",
+        "material": "metal",
+        "size": 0.4,
+        "damping": 0.4,
+        "mode_count": 24,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
+        }
+      },
+      "gain_db": -7,
+      "fx": [],
+      "start_ms": 560
+    },
+    {
+      "id": "skip",
+      "source": {
+        "type": "modal",
+        "material": "metal",
+        "size": 0.38,
+        "damping": 0.4,
+        "mode_count": 20,
+        "strike": {
+          "hardness": 0.5,
+          "position": 0.28
+        }
+      },
+      "gain_db": -12,
+      "fx": [],
+      "start_ms": 760
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "shaper",
+        "drive_db": 5,
+        "curve": "tanh"
+      },
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 110,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.46,
+        "decay_ms": 1200,
+        "mix": 0.18,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -15,
+      "peak_db": -1
+    }
+  }
+}

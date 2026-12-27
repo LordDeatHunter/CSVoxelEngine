@@ -442,7 +442,8 @@ OpenGLTest/
       PyramidConfig.cs         # the desert pyramids: placement, the stepped shape and dune, the dungeon grid, levels and
                                #   rooms, the traps' timing and harm, the manager's scan
       PyramidMobConfig.cs      # the mummies (inside and on the desert's surface) and the pharaoh: health, blows, lunge,
-                               #   rise, the curse bolt, summons, sandstorm, stagger, the mask's phase, the boss bar
+                               #   rise, a pyramid's own harder ones, the curse, stagger, the mask's phase, the boss bar
+      PharaohMovesConfig.cs    # the pharaoh's moves: every blow, size and time of them, the ward, his patience
       PharaohFightConfig.cs    # the fight for the burial chamber: its scene's shots and timing, the slab's slide, its end
       SaveConfig.cs            # autosave, save writer retries and shutdown, teardown joins and drain, entity restore
       ScorpionConfig.cs        # the giant scorpion: body, pinch and sting, desert cave and surface spawn chances
@@ -1109,6 +1110,11 @@ OpenGLTest/
         AntleredOne.cs         # the stag: damage by the side of the blow, stuck, charging, raging
         AntlerFight.cs         # its stalking, charge, crash, sweep, stomp, kick and leap, the batches it calls
         AntlerMove.cs          # its clips in attack-count order
+      BossMarks/               # what the bosses' ground marks share, whatever a boss's own mark looks like
+        IBossMark.cs           # what a mark must tell the ledger: its number, clock and what is left of it
+        MarkClock.cs           # lead and run of a mark's one clock
+        MarkLedger.cs          # a body's live marks, on both sides: lay, run, strike; mirror from the wire, coast between snapshots
+        PendingList.cs         # things that happened, each taken once by whoever shows them
       Ents/                    # the forest ent (see "Forest ent" in tower-and-bosses.md)
         ForestEnt.cs           # the body: a tree asleep, its place, walking, its clips and gait, what hurts it, the wire's stance
         EntOak.cs              # GL-free: the grown oak it passes for asleep, a function of its foot cell; which leaves have room
@@ -1217,9 +1223,21 @@ OpenGLTest/
                                #   sinks by day once its leave is spent; undead, weak to fire
         MummyEntrance.cs       # how a mummy enters the world, the clip it opens with (none, out of the sand, from its
                                #   sarcophagus)
-        Pharaoh.cs             # the throne's miniboss: seated, eyes dark, until its fight, held while watched, then a combo, the crook's summons or a
-                               #   sandstorm, the cursed bolt, stagger, the cracking mask at half health; scaled to players
+        Pharaoh.cs             # the throne's miniboss, its body: seated, eyes dark, until its fight, held while watched; clips and cues,
+                               #   what a blow does to it (outside, sand, ward, stagger), the mask at half health, its wire state
         PharaohMove.cs         # its clips in attack-count order, which a client's mirror replays
+        PharaohCue.cs          # the clip moments the show answers
+        PharaohCombat.cs       # the fight, authoritative side: who fights it, which move next and for whom, the scarabs' chase, the storm's eye
+        PharaohMoves.cs        # the choreography: each move's marks and orbs as beats timed by its clip's events
+        PharaohStrikes.cs      # bills the marks: the hardest blow a fighter and frame, sparing, mercy after a pull
+        PharaohWard.cs         # when the sand ward rises and falls, the swallowed shots sent back
+        FighterTrack.cs        # what is remembered of one fighter: ground, neglect and patience, what spares them
+        PharaohArena.cs        # the hall as the fight sees it: places in it, walls, clamping
+        PharaohMark.cs, PharaohMarkKind.cs  # one thing that lies, stands or runs in the hall: outline, lead and run, where the blade is
+        PharaohGround.cs       # what each mark covers among the others (shade, beams stopped by obelisks) and its GroundMarks
+        PharaohBlow.cs, PharaohBlows.cs  # a landed blow for the manager to bill; the blow of each mark kind
+        PharaohShot.cs         # a cursed orb to let fly
+        PharaohProps.cs        # poses obelisks, scarabs, sun disc, hook and thrown khopesh from the marks
       TowerMobs/               # the battle tower's mobs (see "Skeleton" and "Battle tower"): the skeleton, the Skeleton
                                #   King and the floor-tier pile waves and limits
         Skeleton.cs            # the undead archer or warrior (a RealmMob, Role by kind): melee stab or punch at its impact

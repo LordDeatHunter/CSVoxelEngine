@@ -1,0 +1,216 @@
+{
+  "name": "obelisk_rise_1",
+  "seed": 1451,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "thud",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 125.0,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            300,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "break",
+      "source": {
+        "type": "modal",
+        "material": "stone",
+        "size": 0.9,
+        "damping": 0.35,
+        "mode_count": 34,
+        "strike": {
+          "hardness": 0.85,
+          "position": 0.28
+        }
+      },
+      "gain_db": 0,
+      "fx": []
+    },
+    {
+      "id": "drag",
+      "source": {
+        "type": "friction",
+        "rate_hz": 360.0,
+        "roughness": 1,
+        "grain_ms": [
+          0.4,
+          2
+        ],
+        "cascade": 0.6,
+        "gain_jitter_db": 11
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 130,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 2100,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 17,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            260,
+            0.8
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "stop",
+      "source": {
+        "type": "modal",
+        "material": "stone",
+        "size": 0.98,
+        "damping": 0.5,
+        "mode_count": 26,
+        "strike": {
+          "hardness": 0.5,
+          "position": 0.28
+        }
+      },
+      "gain_db": -6,
+      "fx": [],
+      "start_ms": 240
+    },
+    {
+      "id": "rain",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              420
+            ],
+            [
+              260,
+              240
+            ],
+            [
+              1000,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          520,
+          3900
+        ],
+        "decay_ms": [
+          3,
+          24
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -6,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.8
+          ],
+          [
+            1050,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 60
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "shaper",
+        "drive_db": 6,
+        "curve": "tanh"
+      },
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 48,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.44,
+        "decay_ms": 1100,
+        "mix": 0.18,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -16,
+      "peak_db": -1
+    }
+  }
+}

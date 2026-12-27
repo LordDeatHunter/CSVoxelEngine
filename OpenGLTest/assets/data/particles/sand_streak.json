@@ -1,0 +1,10 @@
+{
+  // Sand the pharaoh's storm drives past.
+  "blend": "solid",
+  "life": [0.4, 0.7],
+  "alpha": 0.8,
+  "fadeIn": 0.2,
+  "fadeOut": 0.4,
+  "along": true,
+  "lit": true
+}

@@ -25,6 +25,7 @@ using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Structures;
+using VoxelEngine.WorldGen.Pyramids;
 
 namespace VoxelEngine.Saves;
 
@@ -593,8 +594,10 @@ internal sealed class WorldPersistence
         if (CaveMobManager.HeightOf(name) > 0f)
         {
             var cave = _caveMobs!.Spawn(name, center, mob.Tier ?? CaveDifficulty.TierAt(center.Y));
-            // A mummy that rose by day keeps what was left of its leave in the sun
-            if (cave is Mummy mummy && mob.DayLeave is { } leave) mummy.KeepOutFor(leave);
+            if (cave is not Mummy mummy) return cave;
+            // A mummy that rose by day keeps what was left of its leave in the sun, one of a pyramid's its harder blows
+            if (mob.DayLeave is { } leave) mummy.KeepOutFor(leave);
+            if (PyramidPlacement.TryFindHolding(center, out _)) mummy.GuardPyramid();
             return cave;
         }
         // Likewise a Lost Garden mob, hidden, rooted and at the height it was

@@ -108,12 +108,13 @@ internal sealed class ServerBroadcasts
 
         using var writer = new PacketWriter(NetMessage.EntityList);
         // A sandworm also sends its body segments, and the point it will surface at (or lays its set piece out from) while
-        // it has one, and a Magma Elemental or a garden boss its live ground marks: entries sharing its id
+        // it has one, and a Magma Elemental, a garden boss or a pharaoh its live ground marks: entries sharing its id
         var wormExtras = 0;
         for (var i = 0; i < mobs.Count; i++)
         {
             if (mobs[i] is MagmaElemental marked) wormExtras += marked.Marks.Count;
             if (mobs[i] is GardenBoss rooted) wormExtras += rooted.Marks.Count;
+            if (mobs[i] is Pharaoh risen) wormExtras += risen.Marks.Count;
             if (mobs[i] is not Sandworm worm) continue;
             wormExtras += worm.Chain.Count - 1;
             if (worm.SendsSurfacePoint) wormExtras++;
@@ -204,6 +205,9 @@ internal sealed class ServerBroadcasts
             if (mob is GardenBoss striking)
                 foreach (var mark in striking.Marks)
                     NetEntityCodec.Write(writer, NetGardenMark.Pack(IdFor(mob), mark));
+            if (mob is Pharaoh fighting)
+                foreach (var mark in fighting.Marks)
+                    NetEntityCodec.Write(writer, NetPharaohMark.Pack(IdFor(mob), mark));
             if (mob is not Sandworm sandworm) continue;
             for (var s = 1; s < sandworm.Chain.Count; s++)
                 NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.SandwormSegment, IdFor(mob), sandworm.Chain[s], 0f,

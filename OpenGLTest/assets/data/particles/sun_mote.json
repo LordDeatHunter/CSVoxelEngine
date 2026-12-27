@@ -1,0 +1,11 @@
+{
+  // Light off the pharaoh's sun and his obelisks: a dot, a plus, a ring.
+  "blend": "additive",
+  "life": [0.6, 1.1],
+  "speed": 0.5,
+  "rise": 0.4,
+  "drag": 0.8,
+  "alpha": 0.75,
+  "fadeIn": 0.15,
+  "fadeOut": 0.4
+}

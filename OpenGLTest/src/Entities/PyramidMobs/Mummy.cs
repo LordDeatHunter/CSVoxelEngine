@@ -49,6 +49,7 @@ public sealed class Mummy : MeleeBrute
         : base(type, position, 0, PyramidMobConfig.MummyWalkClipSpeed, spawnIn: false)
     {
         Entrance = entrance;
+        GuardsPyramid = entrance == MummyEntrance.Rise;
         if (entrance == MummyEntrance.Sand) Animation.Play(SpawnClip);
         else if (entrance == MummyEntrance.Rise) Animation.Play(RiseClip);
     }
@@ -80,8 +81,21 @@ public sealed class Mummy : MeleeBrute
     /// <summary>Whether it has sunk all the way: the manager lets it go, dropping nothing.</summary>
     public bool HasSunk => _sinkTime >= PyramidMobConfig.SinkSeconds;
 
+    /// <summary>Whether it guards a pyramid, where players come in metal, and so hits harder than one out on the sand
+    /// (<see cref="GuardPyramid"/>). Authoritative state only: a client never bills a blow.</summary>
+    public bool GuardsPyramid { get; private set; }
+
+    /// <summary>Makes it one of a pyramid's own: risen from a sarcophagus, or restored from a save inside one.</summary>
+    public void GuardPyramid() => GuardsPyramid = true;
+
     /// <summary>The hit of the blow under way: the lunge's or the swing's.</summary>
-    public int StrikeDamage => CurrentVariant == LungeVariant ? PyramidMobConfig.MummyLungeDamage : MeleeDamage;
+    public int StrikeDamage => (CurrentVariant == LungeVariant, GuardsPyramid) switch
+    {
+        (true, true) => PyramidMobConfig.PyramidMummyLungeDamage,
+        (true, false) => PyramidMobConfig.MummyLungeDamage,
+        (false, true) => PyramidMobConfig.PyramidMummyMeleeDamage,
+        _ => MeleeDamage,
+    };
 
     /// <summary>The reach of the blow under way.</summary>
     public float StrikeReach => CurrentVariant == LungeVariant ? PyramidMobConfig.MummyLungeReach : Tuning.MeleeReach;

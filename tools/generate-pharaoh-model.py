@@ -12,7 +12,11 @@ hand_l in the fists.
 Clips: idle, walk (a glide), throne_idle (seated, the regalia crossed on the chest), stand (rise as it leaves the
 seat), combo (three khopesh cuts: impact each), summon (the crook raised: summon), curse (the crook thrust out:
 release), stagger, phase (the mask cracks: crack as the shard leaves, burst as it screams), hurt and death (drawn up
-rigid, then collapse as it drops out of the air and settle). Run from the repo root: python -I tools/generate-pharaoh-model.py
+rigid, then collapse as it drops out of the air and settle); and the moves of his fight: combo_spin (two cuts and a turn
+right round), sand_step (dissolve, form, impact), pull (the crook cast: impact), throw (the khopesh let go: release, and
+taken back: catch), obelisks, scarabs, storm and judgment (impact each) and ward (raise).
+Groups of their own at the origin, posed by the game (pharaoh_props.py): Obelisk_n, Signs<row>_n, Scarab_n,
+Sun_1, Hook_1. Run from the repo root: python -I tools/generate-pharaoh-model.py
 """
 import importlib.util
 import math
@@ -26,13 +30,18 @@ kit, ramp, hash2, grid, pick = mob.kit, mob.ramp, mob.hash2, mob.grid, mob.pick
 Clip, swing, quad, frame = mob.Clip, mob.swing, mob.quad, mob.frame
 
 art = mob.load("desert_undead_art")
-LINEN, HUSK, GOLD, TURQUOISE, EYE, GLOW = art.LINEN, art.HUSK, art.GOLD, art.TURQUOISE, art.EYE, art.GLOW
+props = mob.load("pharaoh_props")
+LINEN, HUSK, GOLD, TURQUOISE, EYE = art.LINEN, art.HUSK, art.GOLD, art.TURQUOISE, art.EYE
+GLOW = art.GLOW + props.GLOW
 wraps, husk, gold = art.wraps, art.husk, art.gold
 
 LAPIS = ramp("141c4a 20307a 2f4cae 4f78d6")
 CRIMSON = ramp("3a1216 5e1c20 86292a ac3d33")
 
 CLOTH = ("Apron", "Cloak")
+
+# The most the fight shows at once (PharaohProps.RequiredParts)
+OBELISKS, SCARABS = 4, 18
 
 
 # ---- painters -------------------------------------------------------------------------------------
@@ -178,7 +187,7 @@ def cobra(t):
 # ---- the rig --------------------------------------------------------------------------------------
 
 def build():
-    rig = kit.Rig("pharaoh", 256, mob.DENSITY)
+    rig = mob.load("garden_boss_kit").Rig("pharaoh", 256)
     rig.bone("Torso", (0, 16.5, 0))
     rig.bone("Head", (0, 29.4, 0), "Torso")
     rig.bone("MaskShard", (-1.6, 34.2, -3.4), "Head")
@@ -254,6 +263,8 @@ def build():
     mob.loft_pair(rig, "shin", "Shin*", [quad((2, 3.5, 0.2), 1.1, 1.2), quad((2, 9.7, 0), 1.3, 1.3)], wraps(24, -1, rot=1))
     mob.box_pair(rig, "anklet", "Shin*", (0.6, 4.2, -1.5), (3.4, 5.4, 1.7), gold(25))
     mob.box_pair(rig, "foot", "Shin*", (1.0, 2.0, -2.7), (3.0, 3.6, 1.3), wraps(26, 1), turn=(-22.5, 0, 0), top=0.85)
+
+    props.add(rig, OBELISKS, SCARABS)
 
     rig.locator("cast", "Crook", (-6.45, 10.4, -12.4))
     rig.locator("blade_tip", "Khopesh", (6.45, 5.6, -15.6))
@@ -505,7 +516,198 @@ def clips():
     billow(death, [(0, 0, 0), (0.6, 12, 8), (1.2, 16, 10), (1.6, -50, 60), (1.8, -20, 70), (2.4, -8, 76)])
     death.event(1.6, "collapse")
     death.event(2.0, "settle", hard=False)
+    fight(out)
     return out
+
+
+ROOTS_GONE = 0.01
+
+
+def fall_apart(clip, down, up):
+    """The whole body runs down into the sand between two times and stands up out of it between two others."""
+    lift(clip, (0, 0, 0), (down[0], 0.8, 0), (down[1], -15.5, 0), (up[0], -15.5, 0), (up[1], 1.6, 0))
+    for name in ROOTS:
+        clip.scale(name, (0, 1, 1, 1), (down[0], 1, 1, 1), (down[1], 1.25, ROOTS_GONE, 1.25), (up[0], 1.2, ROOTS_GONE, 1.2),
+                   (up[1], 1, 1, 1), (clip.length, 1, 1, 1))
+
+
+def fight(out):
+    """The moves of his fight that came after the first six."""
+    # Two cuts like the combo's, then low and wound up, and once and a half round with the blade flat out
+    spin = out["combo_spin"] = Clip(2.45)
+    stand(spin)
+    lift(spin, (0, 0, 0), (0.3, 0.6, 0.6), (0.42, -0.4, -1.2), (0.78, 0, -1.2), (0.9, -0.2, -2.0), (1.45, -3.4, 0.4),
+         (1.6, -2.6, 0), (1.8, 1.4, -0.6), (2.05, 0.8, 0), (2.45, 0, 0))
+    spin.rot("Torso", (0.3, 4, 36, 0), (0.42, -14, -32, 0), (0.56, -12, -36, 0), (0.78, -8, -44, 0), (0.9, -8, 42, 0),
+             (1.04, -6, 46, 0), (1.45, -14, -70, 0), (1.55, -14, -74, 0), (1.68, -10, 60, 0), (1.8, -8, 180, 0),
+             (1.801, -8, -180, 0), (1.95, -6, -36, 0), (2.05, -5, -6, 0))
+    # The turn ends where it began: it is keyed straight, and jumps a whole round in the middle of it
+    spin.hard.update((1.55, 1.68, 1.8, 1.801, 1.95, 2.05))
+    spin.rot("Head", (0.3, 0, -26, 0), (0.42, 10, 22, 0), (0.78, 6, 30, 0), (0.9, 6, -30, 0), (1.45, 8, 56, 0),
+             (1.68, 6, -20, 0), (1.95, 4, 0, 0))
+    spin.rot("ArmR", (0.3, 76, 0, 66), (0.42, 74, 0, -40), (0.56, 72, 0, -46), (0.78, 120, 0, -40), (0.9, 40, 0, 44),
+             (1.04, 34, 0, 50), (1.45, 60, 0, -36), (1.55, 62, 0, -40), (1.68, 80, 0, 74), (1.8, 84, 0, 88), (1.95, 80, 0, 84))
+    spin.rot("ForearmR", (0.3, 30, 0, 0), (0.42, 4, 0, 0), (0.78, 50, 0, 0), (0.9, 8, 0, 0), (1.45, 60, 0, 0), (1.68, 4, 0, 0),
+             (1.95, 6, 0, 0))
+    spin.rot("Khopesh", (0.3, -40, 0, 0), (0.42, -72, 0, 0), (0.78, 0, 0, 0), (0.9, -50, 0, 0), (1.45, -30, 0, 0),
+             (1.68, -84, 0, 0), (1.95, -84, 0, 0))
+    spin.rot("ArmL", (0.3, 0, 0, -40), (0.42, 10, 0, -20), (0.9, -10, 0, -30), (1.45, 40, 0, -10), (1.68, 10, 0, -80),
+             (1.95, 6, 0, -76))
+    spin.rot("ForearmL", (0.3, 60, 0, 0), (0.9, 50, 0, 0), (1.45, 100, 0, 0), (1.68, 20, 0, 0), (1.95, 24, 0, 0))
+    billow(spin, [(0.3, 10, 6), (0.42, -34, -10), (0.78, -8, 4), (0.9, -30, -8), (1.45, 12, 14), (1.68, -50, -30),
+                  (1.95, -56, -34), (2.2, -24, -8)])
+    for side, forward in (("R", 1), ("L", -1)):
+        spin.rot("Leg" + side, (0.42, 14 * forward, 0, 0), (0.9, -12 * forward, 0, 0), (1.45, 34, 0, 0), (1.55, 34, 0, 0),
+                 (1.68, 20, 60, 10 * forward), (1.8, 10, 180, 20 * forward), (1.801, 10, -180, 20 * forward),
+                 (1.95, 8, -36, 18 * forward), (2.05, 8, -6, 10 * forward))
+        spin.rot("Shin" + side, (0.42, -26, 0, 0), (0.9, -26, 0, 0), (1.45, -64, 0, 0), (1.8, -20, 0, 0))
+    spin.event(0.42, "impact")
+    spin.event(0.9, "impact")
+    spin.event(1.7, "impact", hard=False)
+
+    # The sand step: arms flung up, he runs down into the floor; out of it again with the blade already high, and down
+    step = out["sand_step"] = Clip(2.4)
+    stand(step)
+    fall_apart(step, (0.3, 0.55), (1.15, 1.42))
+    lift(step, (1.55, 2.4, 0), (1.7, -1.8, -2.4), (1.95, -1.6, -2.2), (2.4, 0, 0))
+    step.rot("Torso", (0.3, 12, 0, 0), (0.55, 4, 60, 0), (1.15, 10, -60, 0), (1.42, 12, -20, 0), (1.55, 16, -14, 0),
+             (1.7, -40, 14, 0), (1.95, -36, 12, 0))
+    step.rot("Head", (0.3, -26, 0, 0), (0.55, 0, 0, 0), (1.42, -6, 10, 0), (1.55, -10, 8, 0), (1.7, 28, -8, 0),
+             (1.95, 26, -6, 0))
+    step.rot("ArmR", (0.3, 120, 0, 60), (0.55, 60, 0, 30), (1.15, 176, 0, 10), (1.55, 178, 0, 8), (1.7, 48, 0, -8),
+             (1.95, 44, 0, -8))
+    step.rot("ForearmR", (0.3, 20, 0, 0), (1.15, 30, 0, 0), (1.55, 60, 0, 0), (1.7, 2, 0, 0), (1.95, 8, 0, 0))
+    step.rot("Khopesh", (0.3, 0, 0, 0), (1.55, 0, 0, 0), (1.7, -60, 0, 0), (1.95, -56, 0, 0))
+    step.rot("ArmL", (0.3, 120, 0, -60), (0.55, 60, 0, -30), (1.15, 40, 0, -50), (1.55, 34, 0, -56), (1.7, -24, 0, -34),
+             (1.95, -20, 0, -32))
+    step.rot("ForearmL", (0.3, 20, 0, 0), (1.55, 50, 0, 0), (1.7, 34, 0, 0))
+    billow(step, [(0.3, 30, 20), (0.55, 50, 40), (1.15, 50, 40), (1.42, -30, -20), (1.55, 12, 8), (1.7, -44, -14),
+                  (1.95, -18, 0)])
+    step.event(0.45, "dissolve", hard=False)
+    step.event(1.2, "form", hard=False)
+    step.event(1.7, "impact")
+
+    # The cast of the crook: drawn far back over the shoulder, thrown out along the line, and hauled in hand over hand
+    pull = out["pull"] = Clip(1.95)
+    stand(pull)
+    lift(pull, (0, 0, 0), (0.55, 1.0, 1.8), (0.95, 1.4, 2.2), (1.05, -0.8, -2.8), (1.2, -0.6, -2.4), (1.5, 0.2, 2.6),
+         (1.95, 0, 0))
+    pull.rot("Torso", (0.55, 14, 44, 0), (0.75, 15, 48, 2), (0.95, 14, 50, 0), (1.05, -28, -26, 0), (1.2, -26, -24, 0),
+             (1.5, 16, 34, 0))
+    pull.rot("Head", (0.55, -8, -38, 0), (0.95, -8, -44, 0), (1.05, 22, 20, 0), (1.2, 20, 18, 0), (1.5, -6, -28, 0))
+    pull.rot("ArmL", (0.55, 150, 0, -44), (0.75, 154, 0, -48), (0.95, 156, 0, -46), (1.05, 78, 0, 6), (1.2, 74, 0, 6),
+             (1.5, 20, 0, -34))
+    pull.rot("ForearmL", (0.55, 60, 0, 0), (0.95, 70, 0, 0), (1.05, 2, 0, 0), (1.2, 4, 0, 0), (1.5, 96, 0, 0))
+    pull.rot("Crook", (0.55, 20, 0, 0), (0.95, 26, 0, 0), (1.05, -80, 0, 0), (1.2, -80, 0, 0), (1.5, -40, 0, 0))
+    pull.rot("ArmR", (0.55, 40, 0, 36), (0.95, 44, 0, 40), (1.05, -34, 0, 40), (1.5, 50, 0, -10))
+    pull.rot("ForearmR", (0.55, 40, 0, 0), (1.05, 30, 0, 0), (1.5, 90, 0, 0))
+    billow(pull, [(0.55, 14, 8), (0.95, 18, 10), (1.05, -42, -16), (1.5, 24, 16)])
+    pull.rot("LegR", (0.95, -14, 0, 0), (1.05, 30, 0, 0), (1.5, 30, 0, 0))
+    pull.rot("LegL", (0.95, 16, 0, 0), (1.05, -26, 0, 0), (1.5, 26, 0, 0))
+    pull.event(1.05, "impact")
+
+    # The throw: wound right round, let go flat; empty-handed he waits with the arm held out till it comes back to it
+    throw = out["throw"] = Clip(3.0)
+    stand(throw)
+    lift(throw, (0, 0, 0), (0.45, -0.6, 1.2), (0.65, -0.8, 1.4), (0.75, 0.4, -2.2), (1.0, 0.2, -1.6), (2.3, 0.2, -0.4),
+         (2.45, 0.4, 1.6), (3.0, 0, 0))
+    throw.rot("Torso", (0.45, 2, -58, 0), (0.65, 2, -66, 0), (0.75, -14, 40, 0), (1.0, -12, 52, 0), (1.4, -6, 6, 0),
+              (2.3, -4, -4, 0), (2.45, 10, -40, 0), (2.62, 6, -30, 0))
+    throw.rot("Head", (0.45, 0, 48, 0), (0.65, 0, 54, 0), (0.75, 8, -30, 0), (1.4, 2, 0, 0), (2.3, 2, 4, 0), (2.45, -6, 32, 0))
+    throw.rot("ArmR", (0.45, 70, 0, 74), (0.65, 68, 0, 82), (0.75, 84, 0, -34), (1.0, 78, 0, -46), (1.4, 84, 0, 14),
+              (2.3, 88, 0, 18), (2.45, 74, 0, 66), (2.62, 66, 0, 54))
+    throw.rot("ForearmR", (0.45, 50, 0, 0), (0.65, 60, 0, 0), (0.75, 0, 0, 0), (1.4, 12, 0, 0), (2.3, 8, 0, 0), (2.45, 40, 0, 0))
+    throw.rot("Khopesh", (0.45, -60, 0, 0), (0.75, -84, 0, 0), (2.45, -70, 0, 0), (2.62, -30, 0, 0))
+    throw.scale("Khopesh", (0, 1, 1, 1), (0.75, 1, 1, 1), (0.76, ROOTS_GONE, ROOTS_GONE, ROOTS_GONE),
+                (2.44, ROOTS_GONE, ROOTS_GONE, ROOTS_GONE), (2.45, 1, 1, 1), (3.0, 1, 1, 1))
+    throw.rot("ArmL", (0.65, 60, 0, -20), (0.75, -20, 0, -50), (1.4, 14, 0, -24), (2.45, 30, 0, -44))
+    throw.rot("ForearmL", (0.65, 90, 0, 0), (0.75, 40, 0, 0), (1.4, 80, 0, 0))
+    billow(throw, [(0.65, 14, 10), (0.75, -40, -20), (1.4, -6, 0), (2.3, -8, -2), (2.45, 26, 18)])
+    throw.event(0.75, "release")
+    throw.event(2.45, "catch")
+
+    # The obelisks: both arms haul upward against a great weight, then the crook's foot is driven into the floor
+    raised = out["obelisks"] = Clip(1.7)
+    stand(raised)
+    lift(raised, (0, 0, 0), (0.4, -3.0, 0.4), (0.78, 2.4, 0.4), (0.9, -2.2, -0.6), (1.2, -1.8, -0.4), (1.7, 0, 0))
+    raised.rot("Torso", (0.4, -30, 0, 0), (0.6, -4, 0, 3), (0.78, 16, 0, 0), (0.9, -24, 0, 0), (1.2, -20, 0, 0))
+    raised.rot("Head", (0.4, 22, 0, 0), (0.78, -26, 0, 0), (0.9, 12, 0, 0), (1.2, 8, 0, 0))
+    raised.rot("ArmL", (0.4, 40, 0, -20), (0.78, 170, 0, -20), (0.9, 62, 0, -6), (1.2, 60, 0, -6))
+    raised.rot("ForearmL", (0.4, 20, 0, 0), (0.78, 20, 0, 0), (0.9, 30, 0, 0), (1.2, 32, 0, 0))
+    raised.rot("Crook", (0.4, -20, 0, 0), (0.78, -10, 0, 0), (0.9, -6, 0, 0), (1.2, -6, 0, 0))
+    raised.rot("ArmR", (0.4, 40, 0, 20), (0.78, 150, 0, 40), (0.9, 20, 0, 60), (1.2, 22, 0, 56))
+    raised.rot("ForearmR", (0.4, 20, 0, 0), (0.78, 20, 0, 0), (0.9, 30, 0, 0))
+    billow(raised, [(0.4, 10, 20), (0.78, -20, -10), (0.9, 30, 20), (1.2, -10, 0)])
+    raised.event(0.9, "impact")
+
+    # The scarabs: the crook swept low across the floor from one side to the other, calling them out of the wall
+    scarabs = out["scarabs"] = Clip(1.5)
+    stand(scarabs)
+    lift(scarabs, (0, 0, 0), (0.45, -1.8, 0.6), (0.7, -2.6, -1.4), (0.95, -2.0, -1.0), (1.5, 0, 0))
+    scarabs.rot("Torso", (0.45, -16, 52, 0), (0.7, -30, -30, 0), (0.95, -24, -46, 0))
+    scarabs.rot("Head", (0.45, 10, -36, 0), (0.7, 20, 20, 0), (0.95, 14, 34, 0))
+    scarabs.rot("ArmL", (0.45, 50, 0, -70), (0.7, 56, 0, 6), (0.95, 60, 0, 34))
+    scarabs.rot("ForearmL", (0.45, 10, 0, 0), (0.7, 2, 0, 0), (0.95, 10, 0, 0))
+    scarabs.rot("Crook", (0.45, -60, 0, 0), (0.7, -40, 0, 0), (0.95, -50, 0, 0))
+    scarabs.rot("ArmR", (0.45, 30, 0, 30), (0.7, -30, 0, 50), (0.95, -26, 0, 46))
+    billow(scarabs, [(0.45, 10, 10), (0.7, -34, 10), (0.95, -20, 0)])
+    scarabs.event(0.7, "impact")
+
+    # The storm: arms spread and head back he hangs high in the wind he called, till it lets go of him
+    storm = out["storm"] = Clip(9.8)
+    stand(storm)
+    waves = [1.6 + n * 0.8 for n in range(10)]
+    lift(storm, (0, 0, 0), (0.6, -1.6, 0.4), (1.0, 5.0, 0), *[(t, 5.2 + (0.9 if n % 2 else -0.6), 0) for n, t in enumerate(waves)],
+         (9.3, 1.0, 0), (9.8, 0, 0))
+    storm.rot("Torso", (0.6, -24, 0, 0), (1.0, 16, 0, 0), *[(t, 14, 7 if n % 2 else -7, 0) for n, t in enumerate(waves)],
+              (9.3, -12, 0, 0))
+    storm.rot("Head", (0.6, 18, 0, 0), (1.0, -30, 0, 0), *[(t, -26, -8 if n % 2 else 8, 0) for n, t in enumerate(waves)],
+              (9.3, 12, 0, 0))
+    for side, s in (("R", 1), ("L", -1)):
+        storm.rot("Arm" + side, (0.6, 50, -20 * s, 10 * s), (1.0, 20, 0, 96 * s),
+                  *[(t, 18, 0, (100 if n % 2 else 90) * s) for n, t in enumerate(waves)], (9.3, 20, 0, 30 * s))
+        storm.rot("Forearm" + side, (0.6, 90, 0, 0), (1.0, 24, 0, 0), *[(t, 26 + 8 * (n % 2), 0, 0) for n, t in enumerate(waves)],
+                  (9.3, 50, 0, 0))
+        storm.rot("Leg" + side, (1.0, -10 - 6 * s, 0, 0), (5.0, -14 + 6 * s, 0, 0), (9.3, 4, 0, 0))
+        storm.rot("Shin" + side, (1.0, -30, 0, 0), (5.0, -24, 0, 0), (9.3, -20, 0, 0))
+    billow(storm, [(0.6, 10, 10), (1.0, -50, -24)] + [(t, -58 if n % 2 else -40, -30 if n % 2 else -14) for n, t in enumerate(waves)]
+           + [(9.3, 0, 0)])
+    storm.event(1.0, "impact")
+
+    # The judgment: the obelisks called up, then khopesh and crook crossed over the head toward the sun; at each flare
+    # they are torn apart, and crossed again for the next (PharaohMovesConfig's leads: 3.3, 5.9, 8.5)
+    judge = out["judgment"] = Clip(9.7)
+    stand(judge)
+    flares = (3.3, 5.9, 8.5)
+    lift(judge, (0, 0, 0), (0.4, -3.0, 0.4), (0.78, 2.4, 0.4), (0.9, -2.2, -0.6),
+         *[key for t in flares for key in ((t - 1.3, 3.4, 0), (t - 0.12, 4.6, 0), (t, 2.0, 0), (t + 0.4, 2.2, 0))], (9.7, 0, 0))
+    judge.rot("Torso", (0.4, -30, 0, 0), (0.78, 16, 0, 0), (0.9, -24, 0, 0),
+              *[key for t in flares for key in ((t - 1.3, 10, 0, 0), (t - 0.12, 16, 0, 0), (t, -20, 0, 0), (t + 0.4, -14, 0, 0))])
+    judge.rot("Head", (0.4, 22, 0, 0), (0.78, -26, 0, 0), (0.9, 12, 0, 0),
+              *[key for t in flares for key in ((t - 1.3, -34, 0, 0), (t - 0.12, -42, 0, 0), (t, 16, 0, 0), (t + 0.4, 10, 0, 0))])
+    for side, s in (("R", 1), ("L", -1)):
+        judge.rot("Arm" + side, (0.4, 40, 0, 20 * s), (0.78, 160, 0, 30 * s), (0.9, 50, 0, 10 * s),
+                  *[key for t in flares for key in ((t - 1.3, 164, 0, -14 * s), (t - 0.12, 172, 0, -20 * s), (t, 40, 0, 84 * s),
+                                                    (t + 0.4, 36, 0, 76 * s))])
+        judge.rot("Forearm" + side, (0.4, 20, 0, 0), (0.9, 30, 0, 0),
+                  *[key for t in flares for key in ((t - 1.3, 30, 0, 0), (t - 0.12, 24, 0, 0), (t, 8, 0, 0), (t + 0.4, 14, 0, 0))])
+        judge.rot("Leg" + side, (0.9, 16, 0, 0), (3.2, -8, 0, 0), (8.6, -4, 0, 0))
+        judge.rot("Shin" + side, (0.9, -30, 0, 0), (3.2, -14, 0, 0), (8.6, -20, 0, 0))
+    billow(judge, [(0.4, 10, 20), (0.9, 26, 16)]
+           + [key for t in flares for key in ((t - 1.3, -6, 0), (t - 0.12, 4, 4), (t, -50, -30), (t + 0.4, -30, -12))])
+    judge.event(0.9, "impact")
+
+    # The ward: the cloak of sand drawn up round him with a turn of both hands
+    ward = out["ward"] = Clip(1.25)
+    stand(ward)
+    lift(ward, (0, 0, 0), (0.35, -2.0, 0), (0.7, 2.0, 0), (0.9, 1.8, 0), (1.25, 0, 0))
+    ward.rot("Torso", (0.35, -22, 30, 0), (0.7, 8, -20, 0), (0.9, 6, -14, 0))
+    ward.rot("Head", (0.35, 16, -20, 0), (0.7, -10, 14, 0), (0.9, -8, 10, 0))
+    for side, s in (("R", 1), ("L", -1)):
+        ward.rot("Arm" + side, (0.35, 24, 0, -6 * s), (0.7, 96, 0, 62 * s), (0.9, 92, 0, 58 * s))
+        ward.rot("Forearm" + side, (0.35, 30, 0, 0), (0.7, 62, 0, 0), (0.9, 66, 0, 0))
+    billow(ward, [(0.35, 14, 16), (0.7, -44, -24), (0.9, -30, -10)])
+    ward.event(0.7, "raise")
 
 
 if __name__ == "__main__":

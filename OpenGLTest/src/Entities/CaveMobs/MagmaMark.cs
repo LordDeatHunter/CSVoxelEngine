@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using VoxelEngine.Entities.BossMarks;
 using VoxelEngine.Particles.Telegraphs;
 
 namespace VoxelEngine.Entities.CaveMobs;
@@ -24,7 +25,7 @@ namespace VoxelEngine.Entities.CaveMobs;
 /// <param name="Left">The seconds still to run.</param>
 /// <param name="Fill">The last seconds over which its decal fills in (the whole of <see cref="Total"/> for most).</param>
 public readonly record struct MagmaMark(int Id, MagmaMarkKind Kind, Vector3 Origin, float Yaw, float Inner, float Outer,
-    float HalfAngle, float Total, float Left, float Fill)
+    float HalfAngle, float Total, float Left, float Fill) : IBossMark<MagmaMark>
 {
     /// <summary>Whether the outline is a strip rather than a sector.</summary>
     public bool IsStrip => Kind is MagmaMarkKind.Surge or MagmaMarkKind.Lance;
@@ -40,7 +41,10 @@ public readonly record struct MagmaMark(int Id, MagmaMarkKind Kind, Vector3 Orig
         ? Origin + Forward * (Outer * 0.5f)
         : Origin + Forward * (HalfAngle >= MathF.PI ? 0f : (Inner + Outer) * 0.5f);
 
-    /// <summary>The same mark <paramref name="seconds"/> later.</summary>
+    /// <inheritdoc />
+    public MagmaMark Numbered(int id) => this with { Id = id };
+
+    /// <inheritdoc />
     public MagmaMark After(float seconds) => this with { Left = Left - seconds };
 
     /// <summary>Its decal in <paramref name="colorSrgb"/>: the exact ground it strikes.</summary>

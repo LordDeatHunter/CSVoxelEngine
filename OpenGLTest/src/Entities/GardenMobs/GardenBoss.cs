@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities.BossMarks;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.Posing;
 
@@ -17,26 +18,16 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// </summary>
 public abstract class GardenBoss : RealmMob
 {
-    // A mirror takes a mark that left the wire with at most this long to go as struck, else as called off
-    private const float MirrorStruckSeconds = 0.35f;
-
-    // Cues and struck marks nobody takes (a headless server has no show) are dropped past this many
-    private const int MaxPending = 64;
-
     private const int PlayersMask = 0x7;
     private const int DormantBit = 0x8;
     private const int StanceShift = 4;
-    private const int MaxMarkId = 0xFFF;
 
     /// <summary>The loop it sleeps in.</summary>
     public const string DormantClip = "dormant";
 
-    private readonly List<GardenMark> _marks = [];
-    private readonly List<GardenMark> _struck = [];
-    private readonly List<(GardenMark Mark, float Age)> _bursts = [];
-    private readonly List<GardenBossCue> _cues = [];
+    private readonly MarkLedger<GardenMark> _marks = new(GardenProps.RootSeconds);
+    private readonly PendingList<GardenBossCue> _cues = new();
     private GardenProps? _props;
-    private int _nextMarkId = 1;
 
     protected GardenBoss(EntityType type, Vector3 position, float walkClipSpeed)
         : base(type, position, walkClipSpeed, spawnIn: false)
@@ -62,7 +53,7 @@ public abstract class GardenBoss : RealmMob
     internal bool DefeatReported { get; set; }
 
     /// <summary>The floor its attacks are about to strike, laid by the fight or taken from the wire.</summary>
-    public IReadOnlyList<GardenMark> Marks => _marks;
+    public IReadOnlyList<GardenMark> Marks => _marks.Live;
 
     /// <summary>The way it faces, a unit vector on the ground.</summary>
     public Vector3 Heading => Forward;
@@ -228,89 +219,33 @@ public abstract class GardenBoss : RealmMob
     /// carry it on with.</summary>
     public virtual Vector3 MirrorVector(Vector3 vector) => vector;
 
-    /// <summary>
-    /// A client's mirror takes the server's live marks whole. One it held that is no longer listed has struck when its
-    /// clock had all but run out (<see cref="TryTakeStruck"/> then reports it for its burst) and was called off otherwise.
-    /// </summary>
-    public void MirrorMarks(IReadOnlyList<GardenMark> live)
-    {
-        foreach (var held in _marks)
-        {
-            if (held.Left > MirrorStruckSeconds || Listed(live, held.Id)) continue;
-            Report(held);
-        }
-        _marks.Clear();
-        _marks.AddRange(live);
-    }
-
-    private static bool Listed(IReadOnlyList<GardenMark> marks, int id)
-    {
-        for (var i = 0; i < marks.Count; i++)
-            if (marks[i].Id == id) return true;
-        return false;
-    }
+    /// <summary>A client's mirror takes the server's live marks whole (<see cref="MarkLedger{TMark}.Mirror"/>).</summary>
+    public void MirrorMarks(IReadOnlyList<GardenMark> live) => _marks.Mirror(live);
 
     // --- Marks ---
 
     /// <summary>Lays <paramref name="mark"/> down under the next free id and returns that id.</summary>
-    internal int Lay(in GardenMark mark)
-    {
-        var id = _nextMarkId;
-        _nextMarkId = _nextMarkId >= MaxMarkId ? 1 : _nextMarkId + 1;
-        _marks.Add(mark with { Id = id });
-        return id;
-    }
+    internal int Lay(in GardenMark mark) => _marks.Lay(mark);
 
     /// <summary>Calls every mark off: nothing strikes and nothing bursts.</summary>
     internal void ClearMarks() => _marks.Clear();
 
     /// <summary>Calls the mark of <paramref name="id"/> off (a charge that is over).</summary>
-    internal void Lift(int id) => _marks.RemoveAll(mark => mark.Id == id);
+    internal void Lift(int id) => _marks.Lift(id);
 
     /// <summary>Runs every mark's clock on by <paramref name="seconds"/>; the ones that ran out leave the list into
     /// <paramref name="struck"/>, for the fight to bill, and are reported for their burst.</summary>
-    internal void RunMarks(float seconds, List<GardenMark> struck)
-    {
-        for (var i = 0; i < _marks.Count; i++)
-        {
-            _marks[i] = _marks[i].After(seconds);
-            if (_marks[i].Left > 0f) continue;
-            struck.Add(_marks[i]);
-            Report(_marks[i]);
-            _marks.RemoveAt(i--);
-        }
-    }
-
-    private void Report(in GardenMark mark)
-    {
-        if (_struck.Count >= MaxPending) _struck.Clear();
-        _struck.Add(mark);
-        if (_bursts.Count >= MaxPending) _bursts.Clear();
-        _bursts.Add((mark, 0f));
-    }
+    internal void RunMarks(float seconds, List<GardenMark> struck) => _marks.Run(seconds, struck);
 
     /// <summary>True once per mark that ran out, with the mark: its burst's cue, on the authoritative world and on a
     /// client's mirror alike.</summary>
-    public bool TryTakeStruck(out GardenMark mark) => TryTakeLast(_struck, out mark);
+    public bool TryTakeStruck(out GardenMark mark) => _marks.TryTakeStruck(out mark);
 
     /// <summary>True once per moment the show answers (<see cref="GardenBossCue"/>), on both sides.</summary>
-    public bool TryTakeCue(out GardenBossCue cue) => TryTakeLast(_cues, out cue);
-
-    private static bool TryTakeLast<T>(List<T> pending, out T taken) where T : struct
-    {
-        taken = default;
-        if (pending.Count == 0) return false;
-        taken = pending[^1];
-        pending.RemoveAt(pending.Count - 1);
-        return true;
-    }
+    public bool TryTakeCue(out GardenBossCue cue) => _cues.TryTake(out cue);
 
     /// <summary>Raises <paramref name="cue"/> for the show.</summary>
-    protected void Cue(GardenBossCue cue)
-    {
-        if (_cues.Count >= MaxPending) _cues.Clear();
-        _cues.Add(cue);
-    }
+    protected void Cue(GardenBossCue cue) => _cues.Add(cue);
 
     // --- Looks ---
 
@@ -328,7 +263,7 @@ public abstract class GardenBoss : RealmMob
     {
         base.PosePartsAt(skeleton, root, parts);
         if (!ReferenceEquals(_props?.Skeleton, skeleton)) _props = new GardenProps(skeleton);
-        _props!.Pose(_marks, _bursts, SeedMouth, parts);
+        _props!.Pose(_marks.Live, _marks.Bursts, SeedMouth, parts);
     }
 
     /// <summary>Scales the part named <paramref name="name"/> away.</summary>
@@ -356,12 +291,7 @@ public abstract class GardenBoss : RealmMob
         TickParts(deltaTime);
         foreach (var (name, cue) in CueEvents)
             if (Animation.ConsumeEvent(name)) Cue(cue);
-        for (var i = _bursts.Count - 1; i >= 0; i--)
-        {
-            var (mark, age) = _bursts[i];
-            if (age + deltaTime >= GardenProps.RootSeconds) _bursts.RemoveAt(i);
-            else _bursts[i] = (mark, age + deltaTime);
-        }
+        _marks.TickBursts(deltaTime);
     }
 
     /// <inheritdoc />
@@ -370,24 +300,13 @@ public abstract class GardenBoss : RealmMob
         base.AnimateMirror(deltaTime);
         TickLooks(deltaTime);
         if (IsDying) _marks.Clear();
-        for (var i = 0; i < _marks.Count; i++)
-            _marks[i] = _marks[i] with { Left = MathF.Max(0f, _marks[i].Left - deltaTime) };
+        _marks.Coast(deltaTime);
     }
 
     /// <summary>How long after its clip started the event named <paramref name="eventName"/> comes; 0 when the clip has
     /// none. Only the stretch before the clip's first event plays slowed (<see cref="EntityAnimator.Play"/>).</summary>
-    protected float EventSeconds(int variant, string eventName)
-    {
-        if (Animation.Find(AttackClipOf(variant)) is not { } clip) return 0f;
-        var first = float.MaxValue;
-        var named = -1f;
-        foreach (var e in clip.Events)
-        {
-            first = MathF.Min(first, e.Time);
-            if (named < 0f && string.Equals(e.Name, eventName, StringComparison.OrdinalIgnoreCase)) named = e.Time;
-        }
-        return named < 0f ? 0f : named + first * (WindupFactorOf(variant) - 1f);
-    }
+    protected float EventSeconds(int variant, string eventName) =>
+        Animation.Find(AttackClipOf(variant))?.EventSeconds(eventName, 0, WindupFactorOf(variant)) ?? 0f;
 
     /// <summary>Whether no clip of a move is playing: the body rests on its loop.</summary>
     internal bool IsResting => !Animation.IsActionPlaying;

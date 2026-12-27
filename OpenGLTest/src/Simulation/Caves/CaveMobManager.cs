@@ -37,7 +37,8 @@ namespace VoxelEngine.Simulation.Caves;
 /// fills its own headroom round that player. The desert pyramid's undead live here too: the <see cref="Mummy"/>s its
 /// sarcophagi raise (<see cref="SpawnMummy"/>, called by the pyramid's manager) and that climb out of the desert's sand at
 /// night and sink back by day (<see cref="PyramidMobRules"/>), and the <see cref="Pharaoh"/> on its throne, whose raised
-/// crook calls <see cref="SummonGuards"/> (a sandstorm when nothing answers) and whose cursed bolts fly like the shards.
+/// crook calls <see cref="SummonGuards"/> and whose fight (<see cref="PharaohCombat"/>) it bills, his cursed orbs flying
+/// like the shards.
 /// Main thread only.
 /// </summary>
 public sealed class CaveMobManager : RealmMobManager<CaveMob>
@@ -68,7 +69,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     private readonly MobMissiles _webs = new();
     private readonly MobMissiles _spits = new();
     private readonly MobMissiles _bolts = new();
-    private readonly MobMissiles _curses = new();
+    private readonly PharaohCurses _curses = new();
     // The volcano dungeons' halls: when each one's garrison is raised
     private readonly VolcanoGarrisons _garrisons = new();
     private readonly Func<VolcanoSite, int, bool> _hallGuarded;
@@ -80,7 +81,6 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     private readonly ushort _boltItemId;
     private readonly ushort _silkItemId;
     private readonly ushort _stingerItemId;
-    private readonly ushort _curseItemId;
 
     // The ring search around a target: dark, unlit cave floors whose cave biome holds a cave mob kind
     private static readonly CaveSpawnSearch RingSearch = new(
@@ -152,7 +152,6 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         _silkItemId = ContentRegistry.RequireItem("spider_silk").Id;
         _stingerItemId = ContentRegistry.RequireItem("scorpion_stinger").Id;
         _boltItemId = ContentRegistry.RequireItem("ember_shard").Id;
-        _curseItemId = ContentRegistry.RequireItem("slimeball").Id;
         _surface = new CaveSurfaceSpawns(this, Caps, spiderType != null, scorpionType != null, mummyType != null);
     }
 
@@ -169,10 +168,11 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     public IReadOnlyList<ThrownProjectile> Bolts => _bolts.Flying;
 
     /// <summary>The pharaohs' cursed bolts in flight; drawn like the player's own throws.</summary>
-    public IReadOnlyList<ThrownProjectile> Curses => _curses.Flying;
+    public IReadOnlyList<ThrownProjectile> Curses => _curses.Missiles.Flying;
 
     /// <summary>What a pharaoh's raised crook calls (set by the pyramid's manager on an authoritative world): wakes the
-    /// sarcophagi of its chamber still sleeping, true when any rose. False or unset raises a sandstorm instead.</summary>
+    /// sarcophagi of its chamber still sleeping, true when any rose. False or unset, he goes straight on
+    /// to another of his great works.</summary>
     internal Func<Pharaoh, bool>? SummonGuards { get; set; }
 
     /// <summary>The boulders and bombs falling on a Magma Elemental's marks; drawn like the player's own throws.</summary>
@@ -461,37 +461,20 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         }
     }
 
-    // A pharaoh's cuts land on every target in reach, each at its impact; its crook wakes its chamber's sarcophagi or,
-    // with none left, raises a sandstorm (a hit and a slowing on every target round it); its curse flies at the nearest
-    // target it chases
+    // One frame of a pharaoh's fight (PharaohCombat) against every target: each blow it landed billed, a landed one leaving
+    // its share of the curse and of slowness, its orbs set flying, and its chamber's sarcophagi called
     private void RunPharaoh(Pharaoh pharaoh, IReadOnlyList<IMobTarget> targets)
     {
-        if (pharaoh.TryTakeCut(out var cut))
-            for (var t = 0; t < targets.Count; t++)
-            {
-                var target = targets[t];
-                if (target.IsImmune || !pharaoh.CutReaches(target.Eye)) continue;
-                Strike(pharaoh, target, cut, HitKind.Melee, PyramidMobConfig.PharaohCutKnockbackSpeed,
-                    PyramidMobConfig.PharaohCutKnockbackLift);
-            }
-
-        if (pharaoh.TryTakeSummon() && SummonGuards?.Invoke(pharaoh) != true)
-            for (var t = 0; t < targets.Count; t++)
-            {
-                var target = targets[t];
-                if (target.IsImmune || Vector3.Distance(target.Eye, pharaoh.Position) > PyramidMobConfig.SandstormRadius)
-                    continue;
-                if (!Strike(pharaoh, target, PyramidMobConfig.SandstormDamage, HitKind.Area, 0f, 0f)) continue;
-                StatusEffects.Apply(target, SlownessEffect, PyramidMobConfig.SandstormSlownessScale);
-            }
-
-        if (!pharaoh.TryTakeCurseRelease(out var origin)) return;
-        var aim = MobTargets.Nearest(targets, origin);
-        if (aim < 0) return;
-        var to = RealmMob.ChestOf(targets[aim].Eye) - origin;
-        if (to.LengthSquared() < 1e-4f) return;
-        _curses.Launch(_curseItemId, origin, Vector3.Normalize(to) * PyramidMobConfig.PharaohCurseSpeed,
-            pharaoh.CurseDamage, gravityScale: 0f);
+        var fight = pharaoh.Fight();
+        fight.Update(FrameDelta, targets, FrameChunks);
+        if (fight.CallsGuards) fight.GuardsCalled(SummonGuards?.Invoke(pharaoh) == true);
+        foreach (var shot in fight.Shots) _curses.Launch(pharaoh, shot);
+        foreach (var blow in fight.Blows)
+        {
+            if (!Hit(blow.Target, blow.Damage, blow.Kind, blow.From, blow.Speed, blow.Lift, pharaoh.LabelName)) continue;
+            if (blow.Curse > 0f) StatusEffects.Apply(blow.Target, CurseEffect, blow.Curse);
+            if (blow.Slowness > 0f) StatusEffects.Apply(blow.Target, SlownessEffect, blow.Slowness);
+        }
     }
 
     // The bosses sleep in their lairs until they are fought again: they never fade (the pyramid's manager sets a
@@ -531,7 +514,8 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
             ScorpionConfig.SpitVenomScale, _scorpionType?.DisplayName);
         UpdateMissiles(_bolts, deltaTime, chunks, targets, MobConfig.AshcallerBoltKnockbackSpeed, BurningEffect,
             MobConfig.AshcallerBoltBurnScale, _ashcallerType?.DisplayName);
-        UpdateMissiles(_curses, deltaTime, chunks, targets, PyramidMobConfig.PharaohCurseKnockbackSpeed, CurseEffect,
+        _curses.Steer(deltaTime, Mobs);
+        UpdateMissiles(_curses.Missiles, deltaTime, chunks, targets, PyramidMobConfig.PharaohCurseKnockbackSpeed, CurseEffect,
             PyramidMobConfig.PharaohCurseScale, _pharaohType?.DisplayName);
         _rockfall?.Update(deltaTime, chunks);
     }

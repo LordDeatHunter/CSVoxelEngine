@@ -29,6 +29,9 @@ public sealed class SpellBeam
     /// each end.</summary>
     public bool Held { get; internal set; }
 
+    /// <summary>How wide it is, in shares of its kind's own width (a boss's beams are broader than any staff's).</summary>
+    public float Width { get; internal set; } = 1f;
+
     /// <summary>Whether its far end is on something (a cell or a mob) rather than spent in the air.</summary>
     public bool Landed { get; internal set; }
 }

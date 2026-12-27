@@ -215,6 +215,25 @@ public static class SfxLibrary
     /// <summary>The pharaoh rising from its throne.</summary>
     public const string PharaohRiseGroup = "pharaoh_rise";
 
+    // The pharaoh's fight (PharaohEffects): his blade cut and thrown, his body running to sand and standing up again, the
+    // crook cast, a curse let go, an obelisk breaking out, a sunbeam, his scarabs and his storm (one gust or wave of them,
+    // played over and over while they last), the sun drawing light and flaring, the ward, and his mask breaking
+    public const string KhopeshSweepGroup = "khopesh_sweep";
+    public const string KhopeshThrowGroup = "khopesh_throw";
+    public const string SandDissolveGroup = "sand_dissolve";
+    public const string SandFormGroup = "sand_form";
+    public const string CrookCastGroup = "crook_cast";
+    public const string CurseCastGroup = "curse_cast";
+    public const string ObeliskRiseGroup = "obelisk_rise";
+    public const string SunBeamGroup = "sun_beam";
+    public const string ScarabSwarmGroup = "scarab_swarm";
+    public const string SandStormGroup = "sand_storm";
+    public const string SunChargeGroup = "sun_charge";
+    public const string SunFlareGroup = "sun_flare";
+    public const string SandWardGroup = "sand_ward";
+    public const string MaskCrackGroup = "mask_crack";
+    public const string PharaohScreamGroup = "pharaoh_scream";
+
     /// <summary>A dead garden boss coming down.</summary>
     public const string GardenFallGroup = "garden_fall";
 

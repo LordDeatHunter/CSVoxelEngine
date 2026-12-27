@@ -559,15 +559,19 @@ they do (see "Spiders"). Its model adds claws (`ArmL/R` > `ClawL/R` > `PincerL/R
 ### Desert pyramid mobs
 
 The desert pyramid's undead (`Entities/PyramidMobs/`, tuning `Config/PyramidMobConfig`, pyramid in "Desert pyramids" in
-`layers-and-structures.md`); numbers follow the zone 4 ladder against a full bronze kit (a mummy lands about 8-10 blows
-before that player falls and takes about 5-6 of theirs; the pharaoh about 60-120 s of steady hitting). Both are
+`layers-and-structures.md`); numbers follow the zone 3 ladder, right after the battle tower, against plain full bronze and a bronze sword
+(130 health, 22 armor off every blow, about 20 a blow and 22 a second while hitting). A mummy of the pyramid lands about 8-10
+blows before that player falls and takes 4-6 of theirs; the pharaoh is a fight of 2 to 3 minutes for one who dodges and
+strikes in the openings (his pool stands between the Skeleton King's and the sandworm's). Both are
 `IsUndead`, weak to fire (entity files' `weakTo: ["burning"]`) and run as cave mobs (`CaveMobManager.SpawnMummy` /
 `SpawnPharaoh`, net kinds `Mummy` 81 and `Pharaoh` 82).
 
 - **Mummy** (`Mummy`, a `MeleeBrute`): slow and tough; swings in reach (`melee`) and lunges at a target a few blocks off
   (`lunge`: a leap at its `leap` event, the blow at `impact`). Its `MummyEntrance` picks the opening clip: `rise` from a
   sarcophagus (woken by a body within `PyramidConfig.SarcophagusWakeBlocks`, a sand trap or the pharaoh's crook; each
-  sarcophagus once, `PyramidRecord.Risen`, saved) or `spawn` out of the sand on the desert surface.
+  sarcophagus once, `PyramidRecord.Risen`, saved) or `spawn` out of the sand on the desert surface. One that rose inside a
+  pyramid (`GuardsPyramid`, set again when a save restores it in one) hits harder (`PyramidMummyMeleeDamage`,
+  `PyramidMummyLungeDamage`) than one out on the sand, where players still wear leather.
   The surface turn (`CaveSurfaceSpawns.TryDesertTurn`, `PyramidMobRules.Surfaces`) runs at the scorpions' interval: by night
   with `NightSpawnChance`, the scorpions' daytime chance times `NightCrowdFactor` (what the night's other mobs cost it under
   the shared caps), so as many mummies turn up on a desert night as scorpions on a desert day (`DesertSurfaceSpawnTests`
@@ -578,23 +582,53 @@ before that player falls and takes about 5-6 of theirs; the pharaoh about 60-120
   side judges it; a client mirrors the sinking bit. Drops `mummy_wrap` and, outside a pyramid, rarely a `pyramid_map`
   (`loot/mummy.json`).
 - **Pharaoh** (`Pharaoh`, a miniboss, boss bar within `PharaohBossBarRangeBlocks` once risen): raised on its throne by
-  `PyramidManager` and seated (`throne_idle`, on the spot: `RealmMob.Wanders` is off while it sits or is held), its eyes dark (`SkinGlows`), until the fight for its chamber begins (see "The
-  fight for the burial chamber" in `layers-and-structures.md`): its eyes light (`Stir`), and it `stand`s with its pool scaled by the players in the chamber (`PharaohHealthPerExtraPlayer`, up to
-  `PharaohMaxScaledPlayers`, lost health kept). Its moves (`PharaohMove`, replayed by a mirror from the attack count):
-  a three-cut `combo` with a slowed wind-up as the tell; the crook (`summon`), which wakes the chamber's sleeping
-  sarcophagi (`PyramidManager.SummonGuards`) or, with none left, raises a sandstorm (damage and slowness within
-  `SandstormRadius`); a cursed bolt (`curse`, released at locator `cast`; `CaveMobManager.Curses`, the `pharaohs_curse`
-  status effect: a short wither and slowness, warded off by `pharaohs_mask`); a `stagger` after a blow of
-  `PharaohStaggerHit` or more; and at half health the mask cracks (`phase`, the `MaskShard` group hidden from then on) and
-  it rages (faster, harder, shorter cooldowns). While its rise is watched it is held (`IsHeld`: no move, no turn, no damage).
-  Its death conquers the pyramid. It is not saved: set aside when its fight is lost, or after
-  `PharaohAbandonSeconds` with nobody near, it is raised fresh on the next visit. Drops `pharaohs_mask` (worn as its own
-  headdress, see "Worn armor" in `player-systems.md`), mummy wraps and gold
-  (`loot/pharaoh.json`); the khopesh and the retort wait in the treasury it unseals.
-- Tests: `MummyTests`, `PharaohTests`, `NetworkEntitySyncTests.A_mummy_mirrors_its_entrance_and_its_sinking_and_a_pharaoh_its_scaled_pool_and_its_rising`;
-  film `visual-examples/pyramid-fight.json` (`VOXEL_TIME=147`).
-- Known gaps: only the pharaoh's stirring and rise have sounds of their own (existing ones stand in for the rest); the sandstorm has no particles; the numbers are first
-  guesses.
+  `PyramidManager` and seated (`throne_idle`, on the spot: `RealmMob.Wanders` is off while it sits or is held), its eyes dark
+  (`SkinGlows`), until the fight for its chamber begins (see "The fight for the burial chamber" in
+  `layers-and-structures.md`): its eyes light (`Stir`), and it `stand`s with its pool scaled by the players in the chamber
+  (`PharaohHealthPerExtraPlayer`, up to `PharaohMaxScaledPlayers`). A blow on the seated one only provokes it (`Provoked`,
+  which starts the fight) and costs it nothing. While its rise is watched it is held (`IsHeld`: no move, no turn, no damage).
+  Its death conquers the pyramid. It is not saved: set aside when its fight is lost, or after `PharaohAbandonSeconds` with
+  nobody near, it is raised fresh on the next visit. Drops `pharaohs_mask` (worn as its own headdress, see "Worn armor" in
+  `player-systems.md`), mummy wraps and gold (`loot/pharaoh.json`); the khopesh and the retort wait in the treasury it unseals.
+- **The pharaoh's fight** (tuning `Config/PharaohMovesConfig`; authoritative side only, `Pharaoh.Fight`): `PharaohCombat`
+  keeps a `FighterTrack` per living player in the hall (`PharaohArena`, from `BurialChamber.Arena`) and picks the next move,
+  `PharaohMoves` plays one as beats timed by its clip's own events (`Pharaoh.EventSeconds`), `PharaohStrikes` bills what lies
+  on the floor and `PharaohWard` answers shooting. `CaveMobManager.RunPharaoh` lands the blows, flies the orbs
+  (`PharaohCurses`) and wakes the guards. The moves (`PharaohMove`, a clip each, replayed by a mirror from the attack count):
+  - in reach: two cuts, then by turns a cleave down a long strip (`combo`) or a spin all round (`combo_spin`);
+  - answers to somebody far off: `sand_step` (he falls to sand, runs over the floor and forms beside them with a cut), `pull`
+    (the spectral crook down a strip to the wall drags whoever it catches to his feet, then nothing but an orb already in the air can strike
+    them for `PullMercySeconds`), `throw` (the khopesh out and back round a bow, gone from his hand meanwhile), `curse` (a fan
+    of cursed orbs, or by turns one slow orb that turns after its prey) and `scarabs` (a swarm out of a side wall that runs
+    after its prey, slower than a walk; a block that warms burns it, a jump clears it);
+  - great works, on a clock and one at a time: `summon` first (the chamber's sleeping sarcophagi, or at once another work
+    with none left, `PharaohCombat.GuardsCalled`), then in shuffled rounds `obelisks` (three break out of the floor and
+    join with sunbeams), `scarabs` and `storm` (driving sand everywhere but in an eye that wanders to him and back);
+  - past half health the mask cracks (`phase`, the `MaskShard` group hidden from then on) and at once the `judgment` of the
+    sun: a disc under the ceiling flares three times over the whole hall, and only the shade behind an obelisk saves. From
+    then on it also comes in the rounds, obelisks fire turning rays, two swarms run, the fan has five orbs, and a combo may
+    run straight into a sand step (`RageFollowChance`);
+  - a `stagger` after a blow of `PharaohStaggerHit` or more, at most every `PharaohStaggerCooldownSeconds` and never out of the
+    sand step, the throw, the judgment or the mask's break; it lifts the marks the move had not struck with yet.
+  Obelisks stop orbs, beams and the sun but not a body: they, the scarabs, the disc, the hook and the thrown khopesh are
+  parts of his rig posed from the marks (`PharaohProps`), so no block of the hall is ever written. An obelisk's signs are cut
+  dull into its granite and once more as light, a group a row: `PharaohProps.LitRows` lights them from the foot up while its
+  beam or a flare of the sun is on its way and darkens them from the top at its end.
+- **Marks** (`PharaohMark`, held in a `MarkLedger`, see `Entities/BossMarks`): every blow but an orb's is one, a lead in which
+  it warns (never under `LeastLead`) and then a run or a single strike; `PharaohGround` says what each covers and draws them
+  (`PharaohGroundMarks`). At most one blow, the hardest, lands on a fighter a frame, and one kind spares them a moment after.
+  A mark lies at the height its prey last stood on.
+- **Standing off is no shelter**: whoever stays out of his reach (by distance or height) longer than his patience
+  (`FighterTrack.Neglect`, `Patience`) gets a move meant for them, whoever else he is fighting, and the wait shrinks each time
+  until they have fought close for a while. Only the curse needs to see its prey. Much damage from past `WardFarBlocks`
+  within a few seconds raises the sand ward (`ward`, `Warded`): it swallows far shots and sends them back as curses, never
+  stops a blow from close by, falls when a fighter comes near or after `WardSeconds`, and then stays down for a while. Nothing
+  from outside the hall hurts him (`ScaleDamage`), and nothing at all while he is sand.
+- The show (`Particles/Collapse/PharaohEffects`) reads the body alone: its cues (`PharaohCue`, taken from the clips'
+  events), struck marks and live marks; its beams of light are drawn with the spell beams (`AmbientEffects.BossBeams`).
+- Tests: `MummyTests`, `PharaohTests`, `PharaohRulesTests` (in `Support/PharaohHall`), `NetPharaohMarkTests`,
+  `NetworkEntitySyncTests.A_mummy_mirrors_...`, `PharaohFightServerTests`; films `visual-examples/pyramid-fight.json`, `pharaoh-moves.json`
+  (every calm move, ordered by the `pharaoh` scenario op) and `pharaoh-rage.json` (`VOXEL_TIME=147`).
 
 ### Lost Garden mobs
 

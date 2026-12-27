@@ -1,0 +1,6 @@
+{
+  // The flash of the sun's judgment, under the ceiling and wherever it seared the floor.
+  "blend": "additive",
+  "life": [0.5, 0.6],
+  "fadeOut": 0.3
+}

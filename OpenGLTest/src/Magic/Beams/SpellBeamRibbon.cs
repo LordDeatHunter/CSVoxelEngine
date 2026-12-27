@@ -16,10 +16,11 @@ public static class SpellBeamRibbon
     public const int VerticesPerBeam = 4;
 
     /// <summary>Half the ribbon's width in blocks: <see cref="SpellConfig.BeamHalfWidthBlocks"/>, times
-    /// <see cref="SpellConfig.ChannelWidthScale"/> for a held channel, thinned by a strength short of whole (never
+    /// its own <see cref="SpellBeam.Width"/> and <see cref="SpellConfig.ChannelWidthScale"/> for a held channel, thinned by a
+    /// strength short of whole (never
     /// under 0.35 of it, so a fading beam stays a line).</summary>
     public static float HalfWidth(SpellBeam beam) =>
-        SpellConfig.BeamHalfWidthBlocks * (beam.Held ? SpellConfig.ChannelWidthScale : 1f)
+        SpellConfig.BeamHalfWidthBlocks * beam.Width * (beam.Held ? SpellConfig.ChannelWidthScale : 1f)
         * MathUtils.Lerp(0.35f, 1f, MathUtils.Clamp01(beam.Strength));
 
     /// <summary>Writes one beam's ribbon at <paramref name="offset"/> of <paramref name="into"/> as seen from

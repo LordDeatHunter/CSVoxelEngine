@@ -17,7 +17,7 @@ namespace VoxelEngine.Magic.Sprites;
 /// </summary>
 public sealed class SpellSpriteRenderer : IDisposable
 {
-    private const int MaxSprites = 512;
+    private const int MaxSprites = 768;
     private const float Glow = 0.6f;
 
     private static readonly (float X, float Y)[] CornerSigns = [(-1f, -1f), (-1f, 1f), (1f, 1f), (1f, -1f)];

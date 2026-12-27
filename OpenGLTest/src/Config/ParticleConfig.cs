@@ -115,9 +115,9 @@ public static class ParticleConfig
     // --- Sprite particles (Particles/Sprites): strips at the world's texel size, their motion in data/particles ---
     public const float SpriteTexelsPerBlock = 32f;
     /// <summary>Live sprite particles at once; the oldest gives way.</summary>
-    public const int SpriteParticleMax = 384;
+    public const int SpriteParticleMax = 640;
     /// <summary>Sprites the effects may hold up in one frame; with the live ones no more than the renderer draws
-    /// (<c>SpellSpriteRenderer</c>, 512).</summary>
+    /// (<c>SpellSpriteRenderer</c>, 768).</summary>
     public const int SpriteParticleHeldMax = 128;
     /// <summary>How bright a lit one is in the dark, and the share of daylight the night sky gives.</summary>
     public const float SpriteDarkBrightness = 0.35f;

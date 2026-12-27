@@ -107,14 +107,15 @@ public sealed class PharaohTests
     }
 
     [Fact]
-    public void Its_pool_grows_with_the_players_it_wakes_for_and_keeps_what_it_lost_seated()
+    public void Its_pool_grows_with_the_players_it_wakes_for_and_a_blow_on_its_throne_only_provokes_it()
     {
         var alone = _mobs.SpawnPharaoh(Throne + new Vector3(-12f, PyramidMobConfig.PharaohHeight * 0.5f, 0f), 0f)!;
         alone.Wake(1);
+        Assert.False(_pharaoh.Provoked);
         _pharaoh.TakeDamage(50);
-        var lost = _pharaoh.MaxHealth - _pharaoh.Health;
+        Assert.True(_pharaoh.Provoked);
         _pharaoh.Wake(3);
         Assert.True(_pharaoh.MaxHealth > alone.MaxHealth);
-        Assert.Equal(lost, _pharaoh.MaxHealth - _pharaoh.Health);
+        Assert.Equal(_pharaoh.MaxHealth, _pharaoh.Health);
     }
 }

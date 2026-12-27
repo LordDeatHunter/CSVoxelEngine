@@ -353,8 +353,7 @@ internal sealed class ClientMirror
 
         ApplySandwormTargets(entities);
         ApplyQuicksand(entities);
-        ApplyMagmaMarks(entities);
-        ApplyGardenMarks(entities);
+        ApplyBossMarks(entities);
 
         ApplyNetworkDrops(entities);
 
@@ -684,34 +683,39 @@ internal sealed class ClientMirror
     }
 
     private readonly List<MagmaMark> _magmaMarks = [];
+    private readonly List<GardenMark> _gardenMarks = [];
+    private readonly List<PharaohMark> _pharaohMarks = [];
 
-    // The live ground marks of each Magma Elemental, entries sharing its id: a mirror holds exactly the ones this
-    // snapshot lists (none when it lists none)
-    private void ApplyMagmaMarks(IReadOnlyList<NetEntity> entities)
+    // The live ground marks of each boss, entries sharing its id: a mirror holds exactly the ones this snapshot lists (none
+    // when it lists none)
+    private void ApplyBossMarks(IReadOnlyList<NetEntity> entities)
     {
         foreach (var (id, mob) in _netMobs)
-        {
-            if (mob is not MagmaElemental boss) continue;
-            _magmaMarks.Clear();
-            foreach (var entry in entities)
-                if (entry.Kind == NetEntityKind.MagmaMark && entry.Id == id) _magmaMarks.Add(NetMagmaMark.Unpack(entry));
-            boss.MirrorMarks(_magmaMarks);
-        }
+            switch (mob)
+            {
+                case MagmaElemental boss:
+                    Collect(entities, NetEntityKind.MagmaMark, id, _magmaMarks, NetMagmaMark.Unpack);
+                    boss.MirrorMarks(_magmaMarks);
+                    break;
+                case GardenBoss boss:
+                    Collect(entities, NetEntityKind.GardenMark, id, _gardenMarks, NetGardenMark.Unpack);
+                    boss.MirrorMarks(_gardenMarks);
+                    break;
+                case Pharaoh boss:
+                    Collect(entities, NetEntityKind.PharaohMark, id, _pharaohMarks, NetPharaohMark.Unpack);
+                    boss.MirrorMarks(_pharaohMarks);
+                    break;
+            }
     }
 
-    private readonly List<GardenMark> _gardenMarks = [];
+    private delegate TMark MarkReader<out TMark>(in NetEntity entry);
 
-    // The live ground marks of each garden boss, likewise
-    private void ApplyGardenMarks(IReadOnlyList<NetEntity> entities)
+    private static void Collect<TMark>(IReadOnlyList<NetEntity> entities, NetEntityKind kind, int id, List<TMark> marks,
+        MarkReader<TMark> read)
     {
-        foreach (var (id, mob) in _netMobs)
-        {
-            if (mob is not GardenBoss boss) continue;
-            _gardenMarks.Clear();
-            foreach (var entry in entities)
-                if (entry.Kind == NetEntityKind.GardenMark && entry.Id == id) _gardenMarks.Add(NetGardenMark.Unpack(entry));
-            boss.MirrorMarks(_gardenMarks);
-        }
+        marks.Clear();
+        foreach (var entry in entities)
+            if (entry.Kind == kind && entry.Id == id) marks.Add(read(entry));
     }
 
     // A slime mirror also has to be the reported size (the ammo field) and a skeleton its reported look or a cave mob

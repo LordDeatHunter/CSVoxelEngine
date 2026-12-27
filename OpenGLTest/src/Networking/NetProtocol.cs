@@ -821,6 +821,8 @@ public static class NetFraming
     /// (<see cref="NetCellChange.Broken"/>); an older peer would read a broken cell as a placed one.
     /// 233: the stations a peer is sent end their works with the timers of the aging blocks
     /// (<see cref="Simulation.Aging.AgingManager"/>); an older peer would misread what follows.
+    /// 234: a pharaoh's fight: its marks (<see cref="NetPharaohMark"/>) follow it in the entity list and its item field says
+    /// whether its ward is up; an older client would misname its moves and see none of them coming.
     /// 235: the spring coiler and the cutter (<see cref="Content.Stations.MachineKind.Coil"/>,
     /// <see cref="Content.Stations.MachineKind.Cut"/>) hold a stack and a picked recipe among the machines, and an
     /// assembler's picks count the wire recipes; an older peer would pick another recipe or drop the machine.</summary>
