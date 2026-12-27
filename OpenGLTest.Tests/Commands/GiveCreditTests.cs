@@ -83,18 +83,18 @@ public sealed class GiveCreditTests : IDisposable
     public void LocalGiveReportsOnlyTheToolInstancesThatFit()
     {
         var world = NewWorld();
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
         world.Inventory.Add(bucket, Inventory.ToolCapacity - 1);
         var player = new LocalCommandPlayer(world, () => "Local");
         var host = new CommandTestHost(player);
-        RunGive(host, player, "/give bucket 3");
+        RunGive(host, player, "/give iron_bucket 3");
 
         Assert.Equal(1, world.PickupFeed.Count);
         var row = world.PickupFeed.At(0);
         var problems = new List<string>();
         if (world.Inventory.CountFor(bucket) != Inventory.ToolCapacity)
             problems.Add("the tool pool did not stop at capacity");
-        if (host.LastReply != "Gave 1 x bucket to Local")
+        if (host.LastReply != "Gave 1 x iron_bucket to Local")
             problems.Add($"reply was '{host.LastReply}'");
         if (row.Gained != 1 || row.Total != Inventory.ToolCapacity)
             problems.Add($"pickup feed was +{row.Gained} ({row.Total})");

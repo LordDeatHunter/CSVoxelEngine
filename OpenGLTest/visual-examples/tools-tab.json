@@ -32,7 +32,7 @@
     { "op": "give", "block": "item/wrench", "count": 1 },
     { "op": "give", "block": "item/magnifying_glass", "count": 1 },
     { "op": "give", "block": "item/sap_extractor", "count": 1 },
-    { "op": "give", "block": "item/bucket", "count": 1 },
+    { "op": "give", "block": "item/iron_bucket", "count": 1 },
     { "op": "give", "block": "item/fishing_rod", "count": 1 },
     { "op": "give", "block": "item/firestarter", "count": 1 },
     { "op": "give", "block": "item/compass", "count": 1 },

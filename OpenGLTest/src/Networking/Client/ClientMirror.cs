@@ -913,7 +913,7 @@ internal sealed class ClientMirror
             }
             var started = remote.SetTarget(entry.Eye, entry.Yaw, entry.Pitch, entry.Flags, entry.Action, entry.ActionSeq,
                 entry.Armor, entry.HeldId, entry.HeldLit, entry.OffhandId, entry.OffhandLit, entry.Dead, entry.Effects,
-                entry.HeldBait, entry.HeldMolten, entry.HeldFill, entry.PourCell, _world.Casting, entry.Ledge);
+                entry.HeldBait, entry.HeldMolten, entry.HeldFill, entry.OffhandMolten, entry.OffhandFill, entry.PourCell, _world.Casting, entry.Ledge);
             remote.SetStaff(entry.Staff);
             remote.SetTap(entry.TapHole, _chunkManager);
             // A hook thrown whooshes from the thrower, and one biting thunks into its block

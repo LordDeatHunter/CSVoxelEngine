@@ -239,7 +239,9 @@ internal sealed class PlayerPasses : IDisposable
         var lip = Vector3.Zero;
         if (crucible) model = PourPose.Tipped(model, remote.Model.PourTarget, remote.Model.Pour.Tip(), out lip);
         // A clock or compass in another player's hand shows its own moment too
-        var frame = item.FrameAt(0f, Compass.HeadingFromYaw(remote.Yaw));
+        var frame = item.FluidLayer != null
+            ? LookOf(item, offhand ? (remote.OffhandMolten, remote.OffhandFill) : (remote.HeldMolten, remote.HeldFill))
+            : item.FrameAt(0f, Compass.HeadingFromYaw(remote.Yaw));
         if (DrawItemSprite(item, frame, model, viewProj, light, inHand: true, remote.Model.BlossomOpen)
             && item.Bow is { } bow)
             DrawBowString(remote.Model, bow, model, remote.Eye, remote.Yaw, remote.Pitch, 0f, viewProj, light);
@@ -387,8 +389,9 @@ internal sealed class PlayerPasses : IDisposable
         if (ItemRegistry.IsItem(selectedId))
         {
             if (ItemRegistry.TryGet(selectedId) is not { } type) return;
-            var frame = Math.Clamp(type.FrameAt(timeSeconds, headingDegrees), 0,
-                Math.Max(0, type.FrameCount - 1));
+            var frame = type.FluidLayer != null
+                ? LookOf(type, offhand ? LocalOffhandCrucible : LocalCrucible)
+                : Math.Clamp(type.FrameAt(timeSeconds, headingDegrees), 0, Math.Max(0, type.FrameCount - 1));
             var model = HeldItemPose.SpriteMatrix(player, type, camera.Position, camera.PlayerYaw,
                 camera.Pitch, backOffset, offhand);
             var crucible = !offhand && type is CrucibleItem;
@@ -443,8 +446,12 @@ internal sealed class PlayerPasses : IDisposable
         _owner.SetDrawAlpha(1f);
     }
 
-    // A liquid's own vessel form (a latex bucket) shows what it holds in its sprite; a crucible's bowl shows a pool
-    private static bool ShowsPool(Item vessel) => vessel.VesselEmptyFormId == 0;
+    // A bucket shows what it holds in its sprite; a crucible's bowl shows a pool
+    private static bool ShowsPool(Item vessel) => vessel.FluidLayer == null;
+
+    // The sprite of a bucket holding those contents; one full of a world fluid has a single look
+    private static int LookOf(Item bucket, (byte Material, float Fill01) contents) =>
+        bucket.CrucibleCapacityMl > 0 ? FluidLayer.FrameOf(contents.Material, contents.Fill01) : 0;
 
     // The pool in a held bowl whose model matrix is bowl: its floor center half a block under the model's center
     // (Primitives.CreateBlockModel centers the cell)

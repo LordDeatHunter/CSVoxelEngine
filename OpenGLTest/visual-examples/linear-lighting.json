@@ -12,7 +12,7 @@
     // Block and item icons for the HUD shot (4) to cover. Each give equips the selected slot,
     // so the block goes last and stays there; the tools keep their own slots.
     { "op": "give", "block": "item/copper_pickaxe", "count": 1 },
-    { "op": "give", "block": "item/bucket", "count": 1 },
+    { "op": "give", "block": "item/iron_bucket", "count": 1 },
     { "op": "give", "block": "block/stone", "count": 8 },
 
     // (1) grounded surface vista at the origin spawn.

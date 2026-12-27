@@ -294,7 +294,7 @@ internal static class RecipeLoader
         var color = new Rgba((byte)definition.Color[0], (byte)definition.Color[1], (byte)definition.Color[2]);
         return new MoltenMaterial(
             (byte)(ContentRegistry.MoltenMaterialsList.Count + 1), name, definition.Name ?? name, definition.Texture!, color,
-            definition.Hot ?? true);
+            Items.FluidLayer.ParseRamp(definition.Ramp ?? [], path), definition.Hot ?? true);
     }
 
     /// <summary>Whether a molten material is a metal: every hot one that does not say otherwise.</summary>

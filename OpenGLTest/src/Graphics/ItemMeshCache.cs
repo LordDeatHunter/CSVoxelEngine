@@ -138,7 +138,7 @@ public class ItemMeshCache : IDisposable
 
     /// <summary>
     /// The extruded mesh plus the texture of one spritesheet frame, for items whose look
-    /// changes over time (the held compass tracks its heading). Geometry is identical for
+    /// changes over time (the held compass tracks its heading) or with what it holds (<see cref="FluidLayer"/>). Geometry is identical for
     /// every frame, so one mesh is shared and only the per-frame texture is cached.
     /// </summary>
     public bool TryGetFrame(ushort itemId, int frame, out Mesh mesh, out uint texture)
@@ -148,7 +148,8 @@ public class ItemMeshCache : IDisposable
         if (ItemRegistry.TryGet(itemId) is not { } type)
             return false;
 
-        frame = Math.Clamp(frame, 0, Math.Max(0, type.FrameCount - 1));
+        var frames = type.FluidLayer != null ? FluidLayer.FrameCount : type.FrameCount;
+        frame = Math.Clamp(frame, 0, Math.Max(0, frames - 1));
         if (!_entries.TryGetValue(itemId, out var entry))
         {
             entry = (BuildMesh(type, frame), new Dictionary<int, uint>());
@@ -184,9 +185,11 @@ public class ItemMeshCache : IDisposable
         }
         else if (type.Emissive > 0f)
         {
-            var (mask, maskWidth, maskHeight) = type.EmissiveMaskPath is { } maskPath
-                ? FramePixels(type, frame, maskPath)
-                : (WhiteTexel, 1, 1);
+            var (mask, maskWidth, maskHeight) = type.FluidLayer != null
+                ? FluidLayerSprites.Glow(type, frame)
+                : type.EmissiveMaskPath is { } maskPath
+                    ? FramePixels(type, frame, maskPath)
+                    : (WhiteTexel, 1, 1);
             RegisterGlow(type, texture, mask, maskWidth, maskHeight);
         }
         return texture;
@@ -207,7 +210,7 @@ public class ItemMeshCache : IDisposable
     // One cell of a spritesheet, or the whole texture for a plain sprite. The mesh it
     // extrudes is identical for every frame, so callers share it and vary only the texture.
     private static (byte[] Pixels, int Width, int Height) FramePixels(Item type, int frame) =>
-        FramePixels(type, frame, type.TexturePath);
+        type.FluidLayer != null ? FluidLayerSprites.Compose(type, frame) : FramePixels(type, frame, type.TexturePath);
 
     // The same cell of another file laid out like the sprite (its emissive mask)
     private static (byte[] Pixels, int Width, int Height) FramePixels(Item type, int frame, string path)

@@ -48,6 +48,7 @@ public static class SaveNames
         ["crow_feather"] = "feather",
         // The book was called the Arcanum while the old codex still existed
         ["arcanum"] = "codex_arcana",
+        ["bucket"] = "iron_bucket",
         // The dagger was forged whole for a day; its blade is a part now
         ["hot_steel_dagger"] = "hot_steel_dagger_head",
     };

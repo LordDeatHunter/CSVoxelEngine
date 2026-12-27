@@ -1,8 +1,7 @@
 """Placeholder art for the desert oil pools and the first plastic (USER_TODO.md, "Oil and plastic").
 
-Writes two 32x32 tiles with small fixed palettes and separated ramps:
+Writes one 32x32 tile with a small fixed palette and a separated ramp:
   blocks/oil_still.png  - the oil fluid's tile: slow near-black swirls with a brown edge shade
-  items/oil_bucket.png  - water_bucket.png (read, never written) with its water recolored to oil
 
 blocks/tar_sand.png and items/plastic_bar.png were redrawn and are no longer written here.
 
@@ -12,7 +11,6 @@ import math
 from PIL import Image
 
 BLOCKS = "OpenGLTest/assets/textures/blocks/"
-ITEMS = "OpenGLTest/assets/textures/items/"
 
 
 def tileable_noise(x, y, waves):
@@ -45,23 +43,5 @@ def oil_still():
     img.save(BLOCKS + "oil_still.png")
 
 
-def oil_bucket():
-    src = Image.open(ITEMS + "water_bucket.png").convert("RGBA")
-    # The water bucket's four water shades, darkest to the highlight, to oil's
-    swap = {
-        (43, 78, 149): (14, 10, 8),
-        (39, 137, 205): (28, 20, 14),
-        (66, 191, 232): (52, 36, 23),
-        (115, 239, 232): (84, 70, 88),
-    }
-    img = Image.new("RGBA", src.size)
-    for y in range(src.height):
-        for x in range(src.width):
-            p = src.getpixel((x, y))
-            img.putpixel((x, y), swap[p[:3]] + (p[3],) if p[:3] in swap and p[3] else p)
-    img.save(ITEMS + "oil_bucket.png")
-
-
 if __name__ == "__main__":
     oil_still()
-    oil_bucket()

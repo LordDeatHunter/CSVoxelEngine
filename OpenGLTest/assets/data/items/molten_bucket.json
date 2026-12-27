@@ -1,0 +1,12 @@
+{
+  // The iron bucket holding molten metal, by the ml (crucible.capacityMl): the empty one turns into it as it is filled
+  // (iron_bucket.json liquidForms) and back once poured empty (crucible.emptyForm). Its handle (crucible.handle) spares
+  // the hand that carries it, and keeps it out of every fire: a crucible melts, the bucket only carries.
+  "name": "Bucket of Molten Metal",
+  "description": "Hold right-click over a fired mold to pour. Crouch and right-click to set it down.",
+  "standsAs": "block/bucket_stand_molten",
+  "texture": "assets/textures/items/iron_bucket.png",
+  "fluidLayer": { "liquid": "copper" },
+  "emissive": 1.2,
+  "crucible": { "capacityMl": 1000, "handle": true, "emptyForm": "item/iron_bucket" }
+}

@@ -24,7 +24,7 @@ public sealed class InventoryRoomTests
 
     private static ushort Lantern => ContentRegistry.RequireBlock("lantern").Id;
     private static ushort Stone => ContentRegistry.RequireBlock("stone").Id;
-    private static ushort Bucket => ContentRegistry.RequireItem("bucket").Id;
+    private static ushort Bucket => ContentRegistry.RequireItem("iron_bucket").Id;
     private static ushort Pickaxe => ContentRegistry.RequireItem("primitive_pickaxe").Id;
     private static ushort Flint => ContentRegistry.RequireItem("flint").Id;
     private static CraftingRecipe PickaxeRecipe => ContentRegistry.RecipeForResult(Pickaxe)!;

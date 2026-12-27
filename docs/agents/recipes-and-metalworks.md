@@ -177,7 +177,7 @@ from the melt-back rule: a rubber bar never melts back (`MetalworksRecipeTests`)
 bucket included (`crucible.heatproof: false`, see "Item schema" in `content-blocks-items.md`), and pours from it onto
 a mold exactly as from a crucible: `recipes/cast/rubber_bar.json` sets 100 ml of latex in a fired ingot mold into a
 `rubber_bar` in a few seconds. The kiln and the crucible stand refuse a vessel that is not heatproof
-(`LiquidVessels.MayStandAsCrucible`), so latex never stands in a fire. The rubber bar goes into alternative
+(`LiquidVessels.MayStandAsCrucible`) or that has a handle, so neither latex nor any bucket ever stands in a fire. The rubber bar goes into alternative
 recipes for early gear (slingshot, goggles, grippy gloves, clutch, fluid and gas pipes, each with more output or a
 cheaper second ingredient than the original) and is a required part of the mechanical bellows (its diaphragm). A
 minecart can trade one of its iron plates for a rubber bar (`minecart_from_rubber`, its tires).
@@ -576,6 +576,13 @@ crouched one always loads: `BlockInteractions.LoadsAsFuel`, `EmberShardTests`; a
 shard, `RightClickAction.IsHoldSpent`, so a repeat neither lights with a second one nor takes the crucible bare-handed), and igniting spends the first unit at once, so four coal burn for four minutes and
 then go out (planks, 8 of which craft one oak planks block via `oak_planks_from_plank`, burns 15 s a unit). The stackable `block/crucible_raw` uses the crucible model with wet clay in hand and on full supports.
 It drops itself and has no metal storage. `SaveNames` resolves older `item/crucible_raw` stacks to the block.
+**Carrying molten metal.** Every vessel by the ml pours alike: `CastingManager.TryStartPour` reads only the stack's
+contents, so a crucible, a latex bucket and the iron bucket (`molten_bucket`, 1000 ml, any one metal or glass) all fill a
+fired mold or the casting basin, in part or with some left over. A vessel in hand is filled by a right-click on a kiln whose
+crucible holds molten metal, on a smeltery or on a faucet set against one (`Interaction/MetalLadle`: the metal
+`KilnManager.PourMaterial` names, as much as fits, once a press). A bucket on a fire that has nothing for it is refused with
+a toast: it never goes in. `IronBucketTests`, `SmelteryWorldTests`.
+
 A fired crucible (`crucible_raw` shaped from four mudballs on the potter's table, fired on a campfire,
 `recipes/cook/crucible_raw.json`) right-clicked in stands in the hearth, and
 anything with a melt recipe right-clicked after that

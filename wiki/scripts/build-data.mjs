@@ -89,12 +89,15 @@ for (const b of Object.values(blocks)) {
   if (!b.upperModel) warn(`block ${b.id}: upper half '${b.upperHalf}' has no model`)
 }
 
+// A filled bucket's sprite, which the .NET exporter (npm run trees) wrote with its liquid: the file holds the empty one
+const shownSprite = (id) => fs.existsSync(path.join(outData, 'sheets/items', id + '.png'))
+
 const items = {}
 
 for (const { id, file } of listJson(path.join(assets, 'data/items'))) {
   const d = readJson(file)
   items[id] = {
-    id, name: d.name ?? id, texture: d.texture ? path.basename(d.texture) : null,
+    id, name: d.name ?? id, texture: shownSprite(id) ? id + '.png' : d.texture ? path.basename(d.texture) : null,
     entityDamage: d.entityDamage ?? null, blockDamage: d.blockDamage ?? null, tool: d.tool ?? null,
     fuelSeconds: d.fuel?.burnSeconds ?? null, attack: d.attack ?? null, staff: d.staff ?? null, use: d.use?.action ?? null,
     sheet: sheetOf(d.spritesheet), summons: d.use?.action === 'summon' ? d.use.entity ?? null : null,
@@ -273,6 +276,8 @@ const copyDir = (rel) => {
 }
 copyDir('textures/blocks')
 copyDir('textures/items')
+if (fs.existsSync(path.join(outData, 'sheets/items')))
+  fs.cpSync(path.join(outData, 'sheets/items'), path.join(outAssets, 'textures/items'), { recursive: true })
 copyDir('models/entity')
 fs.copyFileSync(path.join(wikiRoot, '../CREDITS.md'), path.join(wikiRoot, 'credits.md'))
 

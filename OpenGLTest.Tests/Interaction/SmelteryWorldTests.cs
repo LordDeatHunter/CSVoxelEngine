@@ -197,6 +197,45 @@ public sealed class SmelteryWorldTests : IDisposable
         Assert.Equal(kept, cast.FilledMl);
     }
 
+    /// <summary>A bucket never goes into the furnace: it takes the molten metal standing in it, at the furnace and at its
+    /// faucet, up to what it holds.</summary>
+    [Fact]
+    public void ABucketInHandFillsWithTheMoltenMetalAndNeverGoesIn()
+    {
+        var anchor = BuildSmeltery();
+        var state = _world!.World.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z)!;
+        var copper = ContentRegistry.MoltenMaterialByName("copper")!.Id;
+        var inventory = _world.Player.Inventory;
+        EmptyHand(inventory);
+        var bucket = ContentRegistry.RequireItem("iron_bucket");
+        Assert.True(inventory.AddInstance(new ItemStack(1, bucket)));
+        var instance = inventory.ToolEntries().Last(t => t.ItemId == bucket.Id).InstanceId;
+        if (inventory.SelectedToolInstance != instance) Assert.True(inventory.EquipTool(inventory.SelectedIndex, instance));
+
+        var front = anchor + new Vector3(1.5f, 1.5f, Smeltery.MultiblockSize);
+        var eye = front + new Vector3(0f, 0f, 2.5f);
+        _world.Player.Aim(eye, Vector3.Normalize(front - eye));
+        Assert.True(Use(out _));
+        Assert.Equal(bucket.Id, inventory.GetToolStack(instance)!.Item.Id);
+        Assert.Equal(0, state.Bake.InputCount);
+
+        state.Contents = new CrucibleComponent(copper, 300, 0);
+        Assert.True(Use(out _));
+        Assert.Equal(300, inventory.GetToolStack(instance)!.Get<CrucibleComponent>().MoltenOf(copper));
+        Assert.Equal(0, state.Contents.MoltenMl);
+
+        var faucet = anchor + new Vector3(Smeltery.MultiblockSize, 1, 1);
+        _world.Set((int)faucet.X, (int)faucet.Y, (int)faucet.Z, ContentRegistry.RequireBlock("faucet").Id);
+        var target = faucet + new Vector3(0.5f, 0.6f, 0.5f);
+        eye = target + new Vector3(2.5f, 0f, 0f);
+        _world.Player.Aim(eye, Vector3.Normalize(target - eye));
+        var capacity = inventory.GetToolStack(instance)!.Item.CrucibleCapacityMl;
+        state.Contents = new CrucibleComponent(copper, capacity, 0);
+        Assert.True(Use(out _));
+        Assert.Equal(capacity, inventory.GetToolStack(instance)!.Get<CrucibleComponent>().MoltenOf(copper));
+        Assert.Equal(300, state.Contents.MoltenOf(copper));
+    }
+
     [Fact]
     public void AFluidPipePullingFromItPoursItsMetalIntoAMoldAtTheOtherEndWithNoStream()
     {

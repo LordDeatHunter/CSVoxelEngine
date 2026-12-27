@@ -744,7 +744,8 @@ internal sealed class HudRenderer : IDisposable
             // The pop marks a pickup; IconFill leaves enough margin for it to stay in the slot
             var iconSize = SlotSize * IconFill * PopScale(pops, i);
             // Items show their flat sprites here like the list rows; blocks keep 3D cubes
-            _ui.DrawIdIcon(center, iconSize, id, headingDegrees, timeSeconds);
+            _ui.DrawIdIcon(center, iconSize, id, headingDegrees, timeSeconds,
+                look: FluidLayer.FrameOf(inventory.GetToolStack(inventory.ToolInstanceAt(i))));
             _ui.OrbFills.Draw(center, iconSize, id, OrbFillIconRenderer.FillOf(inventory, inventory.ToolInstanceAt(i)));
         }
 

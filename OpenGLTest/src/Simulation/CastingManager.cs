@@ -102,19 +102,18 @@ public sealed class CastingManager
     public CastState? StateAt(int x, int y, int z) => _casts.GetValueOrDefault((x, y, z));
 
     /// <summary>
-    /// Binds <paramref name="crucible"/> to the mold at <paramref name="cell"/> and starts (or
+    /// Binds <paramref name="vessel"/> to the mold at <paramref name="cell"/> and starts (or
     /// resumes) the pour. A half-filled mold takes more of the metal it was started with; an empty
-    /// one takes, of the crucible's molten metals that cast in this mold, the one with the most ml
-    /// (the lowest material id on a tie). Refuses anything that is not a crucible, a crucible with
+    /// one takes, of the vessel's molten metals that cast in this mold, the one with the most ml
+    /// (the lowest material id on a tie). What the vessel is never matters, only what is in it: refuses one with
     /// no molten metal this mold casts, and a mold that is cooling or waiting to be collected — a
     /// refusal never disturbs the state standing there.
     /// <paramref name="source"/> binds the pour to a player other than the one <see cref="Update"/>
     /// is handed (a server's connected player, see <see cref="CastState.PourSource"/>).
     /// </summary>
-    public bool TryStartPour(Vector3 cell, ushort moldId, ItemStack crucible, PlayerContext? source = null)
+    public bool TryStartPour(Vector3 cell, ushort moldId, ItemStack vessel, PlayerContext? source = null)
     {
-        if (crucible.Item is not CrucibleItem) return false;
-        var contents = crucible.Get<CrucibleComponent>();
+        var contents = vessel.Get<CrucibleComponent>();
         var key = VoxelCoords.BlockCellOf(cell);
         if (_casts.TryGetValue(key, out var state))
         {
@@ -128,7 +127,7 @@ public sealed class CastingManager
             _casts[key] = state;
         }
 
-        state.PourInstance = crucible.InstanceId;
+        state.PourInstance = vessel.InstanceId;
         state.PourSource = source;
         return true;
     }
@@ -282,7 +281,7 @@ public sealed class CastingManager
         // An emptied metal leaves the vessel's books, so an empty vessel takes any charge next
         var left = contents.With(material, -ml, 0);
         stack.Set(left);
-        // A poured-out latex bucket is a plain bucket again
+        // A poured-out bucket is an iron bucket again
         LiquidVessels.SettleEmpty(inventory, stack);
         var leftMolten = left.MoltenOf(material);
 

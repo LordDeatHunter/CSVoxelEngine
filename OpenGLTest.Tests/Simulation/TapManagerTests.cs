@@ -220,7 +220,7 @@ public sealed class TapManagerTests
     {
         var chunks = Trunk(Mature);
         var (y, face) = FirstHole(chunks);
-        var (inventory, bucket) = Container("bucket");
+        var (inventory, bucket) = Container("iron_bucket");
         var player = Tapper(chunks, y, face, inventory);
         var taps = new TapManager();
         taps.Start(player, (X, y, Z), face, null);
@@ -235,7 +235,7 @@ public sealed class TapManagerTests
 
         filled.Set(default(CrucibleComponent));
         LiquidVessels.SettleEmpty(inventory, filled);
-        Assert.Equal(ContentRegistry.RequireItem("bucket").Id, inventory.GetToolStack(bucket.InstanceId)!.Item.Id);
+        Assert.Equal(ContentRegistry.RequireItem("iron_bucket").Id, inventory.GetToolStack(bucket.InstanceId)!.Item.Id);
     }
 
     [Fact]

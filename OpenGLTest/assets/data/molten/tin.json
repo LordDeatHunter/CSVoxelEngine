@@ -2,5 +2,6 @@
   // Molten tin: the lava tile, tinted silvery.
   "name": "Molten Tin",
   "texture": "lava_still",
-  "color": [190, 205, 225]
+  "color": [190, 205, 225],
+  "ramp": [[84, 108, 142], [134, 162, 194], [180, 202, 224], [224, 238, 248]]
 }

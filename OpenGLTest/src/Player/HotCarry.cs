@@ -7,7 +7,7 @@ namespace VoxelEngine.Player;
 
 /// <summary>
 /// What carrying hot things costs (GL-free): every different hot thing in the hotbar or the offhand burns, a hot metal
-/// (<see cref="HotMetals"/>) or a vessel with molten metal in it, a stack no more than a single piece. The backpack never
+/// (<see cref="HotMetals"/>) or a vessel with molten metal in it and no handle to carry it by, a stack no more than a single piece. The backpack never
 /// burns. Worn gloves hold off their <see cref="Items.GearInfo.Heatproof"/> share.
 /// </summary>
 public static class HotCarry
@@ -22,7 +22,7 @@ public static class HotCarry
     public static bool IsHot(ushort id, ItemStack? stack)
     {
         if (HotMetals.IsHot(id)) return true;
-        if (stack?.Item.CrucibleCapacityMl is not > 0) return false;
+        if (stack?.Item is not { CrucibleCapacityMl: > 0, CrucibleHandle: false }) return false;
         foreach (var metal in stack.Get<CrucibleComponent>().Metals)
             if (metal.MoltenMl > 0 && ContentRegistry.MoltenMaterialById(metal.MaterialId) is { Hot: true }) return true;
         return false;

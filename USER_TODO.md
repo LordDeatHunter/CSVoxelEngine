@@ -153,9 +153,12 @@ transparency around the shape.
 - [ ] **Dates** — `items/date.png` (three glossy dates on an orange stalk) and `blocks/hanging_dates.png` (a cutout cross
   tile, the cluster hanging from the top edge), 32x32, 7 date browns and 4 stalk oranges, from
   `tools/generate-date-art.py`. Keep the stalk on the tile's top edge, then delete the generator.
-- [ ] **Wooden bucket** — `items/wooden_bucket.png` and `items/wooden_water_bucket.png` (32x32), recolored from your
-  `bucket.png` and `water_bucket.png` (browns of the plank, stave seams, vine hoops and handle) by
-  `tools/generate-wooden-bucket-art.py`. Redraw them, then delete the generator.
+- [ ] **Wooden bucket** — `items/wooden_bucket.png` (32x32), recolored from your `iron_bucket.png` (browns of the plank,
+  stave seams, vine hoops and handle) by `tools/generate-wooden-bucket-art.py`. Redraw it, then delete the generator.
+  Its water is your `bucket_fluid_3.png`, so keep the opening where it is.
+- [ ] **Bucket liquid colors** — your three `bucket_fluid` sprites are recolored at load. The four shades of each liquid are
+  numbers, not art: `ramp` in `data/molten/*.json` (the metals, glass, latex) and in `lava_bucket.json` and
+  `oil_bucket.json`. The metals' are first guesses: tune to taste.
 - [ ] **Magnifying glass** — `items/magnifying_glass.png` (32x32: a copper rim around teal glass on a wooden handle pointing
   down and left), made by `tools/generate-magnifying-glass-art.py`. Redraw, then delete the generator.
 - [ ] **Papyrus and waystone scroll** — `blocks/papyrus_plant.png` and `blocks/papyrus_plant_picked.png` (cutout cross tiles,
@@ -506,19 +509,17 @@ it when the last of them is hand-drawn, and never run it over a hand-edited file
 
 ### Rubber
 
-- [ ] **Latex bucket, rubber bar, rubber tree seed** - `items/latex_bucket.png` (your water bucket with
-  its water recolored to milky latex), `items/rubber_bar.png` (a cool charcoal, matte bar in the ingots' loaf
+- [ ] **Rubber bar, rubber tree seed** - `items/rubber_bar.png` (a cool charcoal, matte bar in the ingots' loaf
   shape and view, soft sheen instead of a metal ridge) and `items/rubber_tree_seed.png` (a glossy marbled seed about
-  as large as the acorn's body), all 32x32. The last two are hand-placed pixel maps, not
+  as large as the acorn's body), both 32x32. They are hand-placed pixel maps, not
   yours and with no generator behind them: redraw or keep. Keep the 32x32 canvas, a one-texel outline.
   The sap extractor (`items/sap_extractor.png`) is chosen and final.
 
 ### Oil and plastic
 
-- [ ] **Oil, tar sand, oil bucket, plastic bar** - `blocks/oil_still.png` (the oil fluid's tile: close near-black
-  swirl shades with a brown step and a muted violet sheen crest; the shader adds the edge, sheen and film),
-  and `items/oil_bucket.png` (your water bucket with its water recolored to oil), both 32x32 from
-  `tools/generate-oil-art.py`. Redraw, then stop re-running the script for the ones you drew. `blocks/tar_sand.png`
+- [ ] **Oil, tar sand, plastic bar** - `blocks/oil_still.png` (the oil fluid's tile: close near-black
+  swirl shades with a brown step and a muted violet sheen crest; the shader adds the edge, sheen and film), 32x32 from
+  `tools/generate-oil-art.py`. Redraw, then delete the script. `blocks/tar_sand.png`
   (your `sand.png` grain on a darker soaked ramp, under tar stains of mixed sizes that run over the tile's borders:
   a brown edge, a dark body, a near-black core; opaque, tiling on both axes, midway between the sand and the oil)
   and `items/plastic_bar.png` (a molded slab in your box ingots' view and light, in seven milky seafoam shades with
@@ -759,8 +760,7 @@ leaves); how strongly each glows is the block's `emissive` JSON.
 - [ ] **Burning lantern glass** — `lantern_burning.png`. Its tile, `blocks/lantern_burning.png`, is a copy of `lantern.png` so
   only a lantern with fuel in it glows: repaint both together.
 - [ ] **Item masks** — under `OpenGLTest/assets/textures/items_emissive/`, laid out like the sprite:
-  `ember_heart.png`, `ember_shard.png`, `ember_charm.png`, `fire_charm.png` (the flames, not the gold),
-  `lava_bucket.png` (the staffs' masks are generated with their icons, see "Staffs").
+  `ember_heart.png`, `ember_shard.png`, `ember_charm.png`, `fire_charm.png` (the flames, not the gold) (the staffs' masks are generated with their icons, see "Staffs").
 - [ ] **Magma Elemental foot** — `foot_1..3` (three tiers of melt under the skirt, widest at the lava) and `waist_core` in
   `magma_elemental.bbmodel`, with their sides in the skin's lower right corner (from x 48, y 190) and in the emissive mask,
   cut from the skirt's own plates by `tools/build-magma-elemental-foot.py` (re-runnable; it clears and repaints that corner).

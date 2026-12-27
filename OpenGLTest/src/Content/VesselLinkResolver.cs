@@ -6,16 +6,21 @@ using VoxelEngine.Items;
 namespace VoxelEngine.Content;
 
 /// <summary>
-/// Links the liquid vessels' item data once every item and molten material exists: a crucible's <c>heatproof</c> flag
-/// and <c>emptyForm</c>, an empty container's <c>liquidForms</c> (the bucket's latex bucket), and the block a vessel
-/// <c>standsAs</c> on the ground. <see cref="ItemLoader"/>
+/// Links the liquid vessels' item data once every item and molten material exists: a crucible's <c>heatproof</c> and
+/// <c>handle</c> flags and <c>emptyForm</c>, an empty container's <c>liquidForms</c> (the iron bucket's latex bucket), the
+/// <c>fluidLayer</c> a filled bucket shows, and the block a vessel <c>standsAs</c> on the ground. <see cref="ItemLoader"/>
 /// notes each item's fields while it loads; <see cref="Resolve"/> runs after the molten materials and refuses a broken
 /// link naming the file. The rules a vessel follows live in <see cref="LiquidVessels"/>.
 /// </summary>
 internal static class VesselLinkResolver
 {
-    private static readonly List<(ushort Id, bool Heatproof, string? EmptyForm, Dictionary<string, string>? Forms, string Path)>
+    /// <summary>The key in <c>liquidForms</c> for every hot material that is not named itself.</summary>
+    private const string AnyHot = "hot";
+
+    private static readonly List<(ushort Id, ItemDefinition.CrucibleDefinition? Crucible, Dictionary<string, string>? Forms, string Path)>
         Pending = [];
+
+    private static readonly List<(ushort Id, ItemDefinition.FluidLayerDefinition Layer, string Path)> Layers = [];
 
     private static readonly List<(ushort Id, string Block, string Path)> Standing = [];
 
@@ -24,26 +29,28 @@ internal static class VesselLinkResolver
     {
         Pending.Clear();
         Standing.Clear();
+        Layers.Clear();
     }
 
     /// <summary>Notes item <paramref name="id"/>'s vessel fields for <see cref="Resolve"/>.</summary>
     internal static void Note(ushort id, ItemDefinition definition, string path)
     {
         if (definition.StandsAs != null) Standing.Add((id, definition.StandsAs, path));
+        if (definition.FluidLayer != null) Layers.Add((id, definition.FluidLayer, path));
         var crucible = definition.Crucible;
-        if (crucible == null && definition.LiquidForms == null) return;
         if (crucible == null && (definition.LiquidForms?.Count ?? 0) == 0) return;
         if (crucible != null && definition.LiquidForms != null)
             throw new InvalidOperationException(
                 $"Item '{path}' is a crucible and names liquidForms; only an empty container that is no vessel turns into one.");
-        Pending.Add((id, crucible?.Heatproof ?? true, crucible?.EmptyForm, definition.LiquidForms, path));
+        Pending.Add((id, crucible, definition.LiquidForms, path));
     }
 
-    /// <summary>Resolves every noted link, and every tapped wood's liquid; throws on a link to nothing, to a hot
-    /// material or to a vessel that would not turn back into the container it came from.</summary>
+    /// <summary>Resolves every noted link, and every tapped wood's liquid; throws on a link to nothing or to a
+    /// vessel that would not turn back into the container it came from.</summary>
     internal static void Resolve()
     {
         ResolveStanding();
+        ResolveLayers();
         foreach (var type in BlockType.ById)
         {
             if (type?.TapHole is not { } hole) continue;
@@ -54,39 +61,60 @@ internal static class VesselLinkResolver
             hole.MaterialId = liquid.Id;
         }
 
-        foreach (var (id, heatproof, emptyForm, forms, path) in Pending)
+        foreach (var (id, crucible, forms, path) in Pending)
         {
             var item = ItemRegistry.ById[id];
-            item.CrucibleHeatproof = heatproof;
-            if (emptyForm != null)
+            item.CrucibleHeatproof = crucible?.Heatproof ?? true;
+            item.CrucibleHandle = crucible?.Handle ?? false;
+            if (crucible?.EmptyForm is { } emptyForm)
                 item.VesselEmptyFormId = ResolveItem(emptyForm, "crucible.emptyForm", path);
             if (forms == null) continue;
 
             var resolved = new Dictionary<byte, ushort>();
             foreach (var (liquid, target) in forms)
             {
+                if (liquid == AnyHot) continue;
                 var material = ContentRegistry.MoltenMaterialByName(liquid)
                                ?? throw new InvalidOperationException(
                                    $"Item '{path}' names liquid '{liquid}' in liquidForms, which is not a molten material.");
-                if (material.Hot)
-                    throw new InvalidOperationException(
-                        $"Item '{path}' names hot material '{liquid}' in liquidForms; only a cold liquid rides in a container that is no crucible.");
                 resolved[material.Id] = ResolveItem(target, $"liquidForms.{liquid}", path);
+            }
+            if (forms.TryGetValue(AnyHot, out var hotTarget))
+            {
+                var hotForm = ResolveItem(hotTarget, $"liquidForms.{AnyHot}", path);
+                foreach (var material in ContentRegistry.MoltenMaterials)
+                    if (material.Hot) resolved.TryAdd(material.Id, hotForm);
             }
             item.LiquidForms = resolved;
         }
 
-        // A form must be a vessel that holds the liquid and turns back into the container it came from
-        foreach (var (id, _, _, forms, path) in Pending)
+        // A form must be a vessel that holds the liquid and turns back into the container it came from, which no fire takes
+        foreach (var (id, _, forms, path) in Pending)
         {
             if (forms == null) continue;
-            foreach (var formId in ItemRegistry.ById[id].LiquidForms.Values)
+            foreach (var (materialId, formId) in ItemRegistry.ById[id].LiquidForms)
             {
                 var form = ItemRegistry.ById[formId];
-                if (form.CrucibleCapacityMl <= 0 || form.CrucibleHeatproof || form.VesselEmptyFormId != id)
+                if (form.CrucibleCapacityMl <= 0 || !form.CrucibleHandle || form.VesselEmptyFormId != id
+                    || (!form.CrucibleHeatproof && ContentRegistry.MoltenMaterialById(materialId)!.Hot))
                     throw new InvalidOperationException(
-                        $"Item '{path}' turns into '{form.SourceName}', which must be a crucible with heatproof false and emptyForm naming this item.");
+                        $"Item '{path}' turns into '{form.SourceName}', which must be a crucible with a handle and emptyForm naming this item, heatproof for a hot material.");
             }
+        }
+    }
+
+    private static void ResolveLayers()
+    {
+        foreach (var (id, layer, path) in Layers)
+        {
+            if (layer.Liquid == null)
+            {
+                ItemRegistry.ById[id].FluidLayer = new FluidLayer(layer.Ramp == null ? null : FluidLayer.ParseRamp(layer.Ramp, path));
+                continue;
+            }
+            var material = ContentRegistry.MoltenMaterialByName(layer.Liquid)
+                           ?? throw new InvalidOperationException($"Item '{path}' names fluidLayer.liquid '{layer.Liquid}', which is not a molten material.");
+            ItemRegistry.ById[id].FluidLayer = new FluidLayer(material.Ramp);
         }
     }
 

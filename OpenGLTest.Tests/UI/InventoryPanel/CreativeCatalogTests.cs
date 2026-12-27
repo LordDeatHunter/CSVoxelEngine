@@ -93,7 +93,7 @@ public sealed class CreativeCatalogTests
     public void RemoveAllClearsEveryToolInstance()
     {
         var inventory = Inventory.Empty();
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
         Assert.True(inventory.Add(bucket, 3));
         Assert.Equal(3, inventory.CountFor(bucket));
 
@@ -108,7 +108,7 @@ public sealed class CreativeCatalogTests
         var screen = new System.Numerics.Vector2(1920f, 1080f);
         const int rowCount = 4;
         var stone = ContentRegistry.RequireBlock("stone").Id;
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
 
         foreach (var (id, instance) in new[] { (stone, 0), (bucket, 0), (bucket, 7) })
             for (var which = 0; which < InventoryPanelLayout.CatalogButtonCount; which++)
@@ -124,7 +124,7 @@ public sealed class CreativeCatalogTests
     public void AnInstanceKindsRowOnlyGrantsAndAnInstanceRowOnlyClears()
     {
         var stone = ContentRegistry.RequireBlock("stone").Id;
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
         var buttons = Enum.GetValues<InventoryPanelLayout.CatalogButton>();
 
         Assert.All(buttons, b => Assert.True(InventoryPanelLayout.ShowsCatalogButton(b, stone, 0)));
@@ -138,7 +138,7 @@ public sealed class CreativeCatalogTests
     public void EntriesListEachOwnedInstanceUnderItsKindsEmptyRow()
     {
         var inventory = Inventory.Empty();
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
         Assert.True(inventory.Add(bucket, 2));
         var category = InventoryTabs.TabOf(bucket)!.Value;
 
@@ -155,7 +155,7 @@ public sealed class CreativeCatalogTests
     public void CreativeSearchKeepsTheKindsRowBesideEachInstance()
     {
         var inventory = Inventory.Empty();
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
         Assert.True(inventory.Add(bucket, 2));
 
         var hits = InventorySearch.Search(Inventory.DisplayName(bucket), inventory, creative: true)
@@ -171,7 +171,7 @@ public sealed class CreativeCatalogTests
     public void ACreativeInstanceClearRemovesOnlyThatInstance()
     {
         var inventory = Inventory.Empty();
-        var bucket = ContentRegistry.RequireItem("bucket").Id;
+        var bucket = ContentRegistry.RequireItem("iron_bucket").Id;
         Assert.True(inventory.Add(bucket, 2));
         var instances = inventory.ToolEntries().Select(t => t.InstanceId).ToArray();
 

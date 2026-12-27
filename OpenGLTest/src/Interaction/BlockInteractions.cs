@@ -59,6 +59,7 @@ internal sealed class BlockInteractions
         _fluidManager = fluidManager;
         _leafDecay = leafDecay;
         Smeltery = new SmelteryInteractions(world, chunkManager, kilns, casting);
+        Ladle = new MetalLadle(world, kilns);
         Quench = new QuenchInteraction(world, chunkManager);
         Upgrades = new StationUpgradeInteraction(world, chunkManager, WriteCellState,
             (inventory, item, cell) => Give(inventory, item, 1, cell));
@@ -89,6 +90,9 @@ internal sealed class BlockInteractions
 
     /// <summary>The smeltery's metal list and faucet clicks.</summary>
     internal SmelteryInteractions Smeltery { get; }
+
+    /// <summary>Filling a held vessel with a furnace's molten metal.</summary>
+    internal MetalLadle Ladle { get; }
 
     internal bool TryCookOrCollect(float maxDistance, PlayerContext player)
     {
@@ -364,6 +368,8 @@ internal sealed class BlockInteractions
         if (!Multiblock.IsMultiblockCell(hitId)) return false;
         if (!TryTrackKilnAt(hx, hy, hz, out var anchor)) return false;
 
+        // A vessel in hand takes the molten metal standing in it, before a crucible is stood in or a bucket heated
+        if (Ladle.TryAtFurnace(anchor, player)) return true;
         var held = inventory.HeldItem;
 
         switch (held)
@@ -762,7 +768,8 @@ internal sealed class BlockInteractions
             return true;
         }
 
-        if (inventory.HeldItem is not CrucibleItem) return false;
+        // Any vessel pours; which metal of it the mold takes is read from its contents
+        if (!LiquidVessels.HoldsByMl(inventory.HeldItem)) return false;
         var instance = inventory.SelectedToolInstance;
         var stack = instance > 0 ? inventory.GetToolStack(instance) : null;
         // A connected player's pour drains that player's crucible and follows its eye

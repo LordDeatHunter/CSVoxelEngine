@@ -10,6 +10,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   plant's debris model): a unit cube in its face tiles or biome tint tiles, or a baked model
       BlockEmissive.cs         # a block's emissive JSON: strength and the optional tile filter (TileMaterials spreads it)
       CutoutMipmap.cs          # GL-free coverage-preserving mip chain for cutout tiles (alpha rescaled per level)
+      FluidLayerSprites.cs     # a filled bucket's pixels: the base sprite under a drawn fluid layer recolored to the liquid's ramp, and its glow mask
       ItemMeshCache.cs         # lazily built extruded-sprite meshes plus their GL textures, one per Item, the held-model mesh of a 3D item (TryGetShape) and the flight model of one that flies as its own shape (TryGetThrown)
       GpuMemory.cs             # the GPU's dedicated memory from the NVX or ATI extension (null when neither), read once at startup
       HardwareProbe.cs         # the thin GL adapter: GL renderer and vendor, GpuMemory, cores and RAM -> HardwareInfo
@@ -68,6 +69,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       DummyInteraction.cs      # the sneaking right-click that takes a training dummy back
       SignInteraction.cs       # the empty hand's right-click on a sign, which opens it to write
       SideConfigInteraction.cs # the wrench: opens a pipe's or machine's side configuration, Apply sets a role or cuts a side
+      MetalLadle.cs            # filling the vessel in hand with a furnace's molten metal, at the furnace or its faucet
       SmelteryInteractions.cs  # the smeltery's clicks (built by BlockInteractions): the empty hand's metal list claim, the
                                #   metal pick, a faucet's pour on and off into the mold under it
       BlockInteractions.cs     # World component: the campfire, quern, kiln and cast mold right-clicks, openables
@@ -164,6 +166,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       LiquidVessels.cs         # the one liquid-vessel rule: Judge (takes, holds something else, full, no container, not heatproof),
                                #   Fill by ml with the bucket -> liquid-form morph, SettleEmpty back to the empty form, MayStandAsCrucible
       VesselVerdict.cs         # why a container refuses a liquid (or that it takes it)
+      FluidLayer.cs            # what a filled bucket shows: three heights and each liquid's colors, as item frames
       CrucibleItem.cs          # a vessel whose molten contents ride on its own ItemStack
       FirestarterItem.cs       # the firestarter's own code class: the worked example of a per-item override
       GrowItem.cs              # ash: grows the tree the targeted cell belongs to by a few pulses, or the unripe crop it holds by a few stages
@@ -1007,6 +1010,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   heat glow (BloomeryLayout), the stack and waiting results on a work station (anvil,
                                #   fleshing beam, leather table), a pool station's lump becoming its piece (ClayShaping), and a tanning vat's liquid, hides and leather; uses
                                #   StationPasses' meshes, ember quad and vat liquids
+        PoolBowl.cs            # the inside of a crucible or bucket a molten pool is drawn in
         StationPasses.cs       # the station passes ride inside entityPass: RenderCampfireCooking,
                                #   RenderQuerns (the input lying on the runner stone and turning with
                                #   it, QuernRenderer.InputSeat), RenderKilns (crucible mesh, molten pool, the last charged

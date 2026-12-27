@@ -204,3 +204,9 @@ blowing and hammering of this chain.
   compasses, and for silk on a fishing rod.
 
 A [wooden bucket](/game/items/wooden_bucket) (three planks and two vines) carries water long before the iron one.
+
+## Carrying molten metal
+
+An [iron bucket](/game/items/iron_bucket) holds up to 1000 ml of one molten metal. Right-click a kiln whose crucible has melted,
+an alloy furnace or its faucet with the bucket in hand to fill it, then hold right-click over a fired mold or a casting basin
+to pour, exactly as with a crucible. Its handle keeps your hands cool, but it never goes into the fire itself.
