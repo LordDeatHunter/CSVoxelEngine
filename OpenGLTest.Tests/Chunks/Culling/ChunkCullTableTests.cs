@@ -63,6 +63,10 @@ public sealed class ChunkCullTableTests
             var expected = lists.Renderable.Where(c => frustum.IntersectsAABB(c.WorldMin, c.WorldMax)).ToList();
 
             Assert.Equal(expected, Kept(lists.CullTable, new FrustumLanes(frustum, Chunk.Size), ChunkCullTable.Opaque));
+            // Grown, as for plants leaning out of their chunk
+            var margin = new Vector3(1.6f);
+            Assert.Equal(lists.Renderable.Where(c => frustum.IntersectsAABB(c.WorldMin - margin, c.WorldMax + margin)),
+                Kept(lists.CullTable, new FrustumLanes(frustum, Chunk.Size, margin.X), ChunkCullTable.Opaque));
             Assert.Equal(expected.Where(ChunkCullTable.MayCast),
                 Kept(lists.CullTable, new FrustumLanes(frustum, Chunk.Size), ChunkCullTable.Casts));
         }

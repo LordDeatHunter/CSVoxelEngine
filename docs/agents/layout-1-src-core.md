@@ -316,6 +316,7 @@ OpenGLTest/
                                #   cells, candidates, reach, drop, width, slot and the verdict cache
       FarmingConfig.cs         # farming: farmland's water reach
       HeatConfig.cs            # hot metal: how long a cold piece takes to heat, its light
+      FloraPushConfig.cs       # plants leaning away from bodies: how many bodies, reach, lean, press, easing
       FishingConfig.cs         # fishing: the line's dangle and sag, the cast, the lure, attraction and the bite, the reel minigame
       StationDisplayConfig.cs  # how stations show what they hold: the quern input's seat floor, the clay shaping's
                                #   lump and piece sizes, squash, hit settle time and bits
@@ -846,6 +847,7 @@ OpenGLTest/
       Plane.cs                 # one plane (normal + distance): Normalize and the signed distance to a point
       Hsv.cs                   # a color as hue, saturation and brightness, to and from Rgba; a gray keeps the hue it had
       HexColor.cs              # colors as #RRGGBB text, read in the long or short form with or without the #
+      StemCode.cs              # a rooted plant's stem and height packed into Vertex.WaterSurface, for the push of a body
       Rgba.cs                  # straight (non-premultiplied) 8-bit RGBA color, matching the packing Vertex expects
       UvRect.cs                # an axis-aligned region of one slice of an array texture, in 0..1 UV space
       Vector3Directions.cs     # integer companion to CardinalDirections, in the SAME
@@ -864,6 +866,11 @@ OpenGLTest/
       Pyramid/                 # the slab of a burial chamber, GL-free, namespace VoxelEngine.Effects.Pyramid (SealSlabPass draws it)
         ChamberSealEffects.cs  # hears of the slab's cells and plays its slide: sand, dust, the jolt
         ChamberSealShow.cs     # one slab while it slides: its cells out of the chunk mesh, how far it hangs over its place
+      Flora/                   # plants lean away from bodies, GL-free
+        FloraBody.cs           # one body that pushes: whose, feet, radius, height
+        FloraBodies.cs         # who counts at each Plants Move Away level: the player, other players, mobs
+        FloraPushField.cs      # the nearest bodies as the shaders' uFloraPush* arrays, each easing in and out
+        FloraPush.cs           # how far a plant's vertex moves, the vertex shaders' twin, and the box it stays in
       Dungeons/DungeonHud.cs   # the local player's dungeon strip and what feeds it: the world's readers or the server
       Garden/                  # what is seen and heard of the Lost Gardens' gates and keys, GL-free (GardenPass draws it)
         GardenEffects.cs       # plays each GardenShow: the moving gates, leaves, glints, warm lights, sounds, floating keys, a

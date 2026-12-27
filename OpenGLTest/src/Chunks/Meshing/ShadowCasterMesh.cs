@@ -461,10 +461,11 @@ internal sealed class ShadowCasterMesh
     }
 
     // Equal in everything the shadow program reads (shadow-vertex.glsl): position, UV, slice, the sway bit and,
-    // on a swaying vertex, the sway weight in the alpha byte
+    // on a swaying vertex, the sway weight in the alpha byte and the stem code of a rooted plant
     private static bool SameToShadow(in Vertex a, in Vertex b) =>
         a.Position == b.Position && a.Uv == b.Uv && a.Layer == b.Layer && a.IsSwaying == b.IsSwaying
-        && (!a.IsSwaying || a.PackedColor >> 24 == b.PackedColor >> 24);
+        && (!a.IsSwaying || a.PackedColor >> 24 == b.PackedColor >> 24 && a.IsRooted == b.IsRooted)
+        && (!a.IsRooted || a.WaterSurface == b.WaterSurface);
 
     // Appends quad q of the rest (four own vertices, six own indices) at the end of the output
     private static void AddQuad(List<Vertex> vertices, List<uint> indices, ReadOnlySpan<Vertex> rest,
