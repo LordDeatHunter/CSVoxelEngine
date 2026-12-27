@@ -304,9 +304,19 @@ public class PlayerModel
 
     /// <summary>How far behind the eye the first-person body is posed: not at all behind a carried lantern or the open
     /// book, which one arm has to reach. The torso and the legs are drawn farther back where the neck would show
-    /// (<see cref="NeckClearance"/>).</summary>
-    internal float FirstPersonBack => HoldingLantern || HoldingOffhandLantern ? 0f
-        : FirstPersonBodyBack * (1f - MathUtils.SmoothStep(Book.Held));
+    /// (<see cref="NeckClearance"/>). A body that leans (flying, swimming, running) still keeps its shoulders where they are
+    /// upright: the lean's own setback goes by the share of this one, so it is never less than that takes.</summary>
+    internal float FirstPersonBack
+    {
+        get
+        {
+            var reach = HoldingLantern || HoldingOffhandLantern ? 1f : MathUtils.SmoothStep(Book.Held);
+            if (reach <= 0f) return FirstPersonBodyBack;
+            var lean = Matrices.LeanSetback();
+            return FirstPersonBodyBack * (FirstPersonBodyBack * (1f - reach) + lean) / (FirstPersonBodyBack + lean);
+        }
+    }
+
     internal float CarryShoulder => HoldingLantern ? LanternConfig.CarryShoulder : HoldShoulder;
     internal float CarryElbow => HoldingLantern ? LanternConfig.CarryElbow : HoldElbow;
 

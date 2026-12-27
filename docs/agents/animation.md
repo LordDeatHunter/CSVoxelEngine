@@ -322,8 +322,9 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   never be in the frame. `Shift` takes the posed torso and the view that draws it and answers how far back the torso and the legs
   must stand for no corner of that top (a tunic's collar counted) to rise over the frame's bottom edge, at least
   `PlayerModel.FirstPersonBodyBack`; `Apply` moves those parts only, so the arms and what they hold stay where the pose puts
-  them. So a pose that brings the shoulders up to the eye (`PlayerModel.FirstPersonBack` 0: the open book, a lantern) or leans
-  the body needs no rule of its own. `PlayerPasses` and DevStudio's first person apply it; the shadow, the mirror and the
+  them. So a pose that brings the shoulders up to the eye (`PlayerModel.FirstPersonBack` 0 while upright: the open book, a lantern) or leans
+  the body needs no rule of its own. A lean's own setback (`BodyPartMatrices.LeanSetback`) is kept with a book or a lantern
+  too, or the shoulders of a flying or swimming reader would swing out before the eye. `PlayerPasses` and DevStudio's first person apply it; the shadow, the mirror and the
   shoulder view do not. `NeckClearanceTests` sweeps poses, pitches and fields of view; `visual-examples/look-down.json` films it.
 - **Attachment** (`PlayerModel.GetPartMatrix`, its body in `Posing/BodyPartMatrices`): the neck and both shoulders are children of the **torso
   frame** (hip-origin, turning with the torso's lean, twist and roll), so a limb can never come off the body

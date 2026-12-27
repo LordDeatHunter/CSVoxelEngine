@@ -29,6 +29,17 @@ internal sealed class BodyPartMatrices
     // The legs turn back against the body's twist so the feet stay planted
     private static float LegYaw(in PoseMods mods) => -mods.RootYaw * SliceMotion.SliceLegCounter;
 
+    /// <summary>How far the pose's forward lean (the flight's torso, the swim's body tilt) swings the head and the shoulders
+    /// ahead of the hips: what the first-person body is set back by, so looking down never lands on the neck from behind.</summary>
+    internal float LeanSetback() => LeanSetback(_model.GetPose(0f), _model.Secondary.ComputeMods());
+
+    private float LeanSetback(in PlayerModel.Pose pose, in PoseMods mods)
+    {
+        var hipY = _model.Rig.Parts.TryGetValue("ThighL", out var hip) ? hip.Pivot.Y : PelvisFallback;
+        var lean = MathF.Max(0f, MathF.Sin(-pose.TorsoPitch)) + MathF.Max(0f, MathF.Sin(-mods.SwimPitch));
+        return lean * MathF.Max(0f, Camera.EyeHeight - hipY);
+    }
+
     /// <summary>The body of <see cref="PlayerModel.GetSkirtDrape"/>.</summary>
     internal SkirtDrape GetSkirtDrape(float pitchDeg) => SkirtDrape.Over(_model.GetPose(pitchDeg), _model.Ride.LegSpread,
         LegYaw(BodyMods()), _model.Ride.Blend, -_model.AirVelocity * _model.AirBlend);
@@ -54,13 +65,8 @@ internal sealed class BodyPartMatrices
             * Matrix4x4.CreateTranslation(eyePos);
         if (backOffset != 0f)
         {
-            // A forward lean (flight torso lean or the swim's body tilt) swings the head toward the eye; shift the
-            // body back by how far the head moves forward, so looking down never lands on the neck from behind.
-            var hipY = rig.Parts.TryGetValue("ThighL", out var hipPart) ? hipPart.Pivot.Y : PelvisFallback;
-            var forwardLean = MathF.Max(0f, MathF.Sin(-pose.TorsoPitch)) + MathF.Max(0f, MathF.Sin(-mods.SwimPitch));
-            // By the share of the first-person shift there is, so the body does not jump as a book or a lantern takes it away
-            backOffset += forwardLean * MathF.Max(0f, Camera.EyeHeight - hipY)
-                                      * MathUtils.Clamp01(backOffset / PlayerModel.FirstPersonBodyBack);
+            // By the share of the first-person shift there is, so the body does not jump on the way to the shoulder view
+            backOffset += LeanSetback(pose, mods) * MathUtils.Clamp01(backOffset / PlayerModel.FirstPersonBodyBack);
             var yawBase = yawDeg * MathF.PI / 180f;
             feet -= new Vector3(MathF.Cos(yawBase) * backOffset, 0f, MathF.Sin(yawBase) * backOffset);
         }
