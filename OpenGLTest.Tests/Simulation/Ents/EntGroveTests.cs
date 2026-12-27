@@ -50,6 +50,23 @@ public sealed class EntGroveTests
     private static StubTarget At(float away) => new(StubTarget.EyeAt(Site.Feet + new Vector3(away, 0f, 0f)));
 
     [Fact]
+    public void ASiteNearSomebodyHoldsOneTreeAsleepOnItsPlace()
+    {
+        var fixture = new Fixture();
+        // Somebody only looking for it from the air sees it too
+        var flying = At(20f);
+        flying.IsFlying = true;
+        for (var i = 0; i < 4; i++) fixture.Update(flying);
+        var ent = Assert.Single(fixture.Ents.Mobs);
+        Assert.True(ent.Dormant);
+        Assert.Equal(Site.Feet, ent.Home);
+        Assert.True(Vector3.Distance(Site.Feet, ent.Feet) < 0.01f);
+        // It looks the way its site says
+        Assert.Equal(Site.Front.X, ent.Heading.X, 3);
+        Assert.Equal(Site.Front.Z, ent.Heading.Z, 3);
+    }
+
+    [Fact]
     public void NobodyNearRaisesNoneAndOneLeftAsleepIsSetAsideAndRaisedAgain()
     {
         var fixture = new Fixture();
@@ -65,6 +82,23 @@ public sealed class EntGroveTests
 
         fixture.Update(At(20f));
         Assert.Single(fixture.Ents.Mobs);
+    }
+
+    [Fact]
+    public void NoneIsRaisedWhereItsGroundIsNotLoaded()
+    {
+        var fixture = new Fixture(new ChunkManager(null!));
+        fixture.Update(At(20f));
+        Assert.Empty(fixture.Ents.Mobs);
+    }
+
+    [Fact]
+    public void NoneGrowsThroughWhatSomebodyBuiltOnItsPlace()
+    {
+        var fixture = new Fixture();
+        fixture.Chunks.Chunks[Vector3.Zero].SetBlockRaw(Site.X, 2, Site.Z, ContentRegistry.RequireBlock("stone").Id, 0);
+        fixture.Update(At(20f));
+        Assert.Empty(fixture.Ents.Mobs);
     }
 
     [Fact]
@@ -84,5 +118,17 @@ public sealed class EntGroveTests
         Assert.True(loaded.Grove.IsSlain(Site.CellX, Site.CellZ));
         loaded.Update(player);
         Assert.Empty(loaded.Ents.Mobs);
+    }
+
+    [Fact]
+    public void OnePlacedByHandCountsForNoSite()
+    {
+        var fixture = new Fixture();
+        var player = At(20f);
+        var placed = fixture.Ents.Raise(Site.Feet + new Vector3(10f, 0f, 0f), 0f)!;
+        fixture.Kill(placed, player);
+        Assert.Null(fixture.Grove.Capture());
+        fixture.Update(player);
+        Assert.Single(fixture.Ents.Mobs);
     }
 }

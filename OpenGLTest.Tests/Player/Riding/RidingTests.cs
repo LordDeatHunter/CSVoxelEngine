@@ -13,7 +13,11 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Player.Riding;
 
-/// <summary>Riding, headless.</summary>
+/// <summary>
+/// Riding, headless: the ride a rider's side runs (<see cref="MountMotion"/>) passes the server's check of it
+/// (<see cref="MountMoveRules"/>) while a faster one, a hovering walker and a flyer climbing past its ceiling do not; a
+/// walker steps up a block and a flyer stays under its ceiling; getting off finds a free spot beside the mount.
+/// </summary>
 public sealed class RidingTests
 {
     private const float Dt = 1f / 60f;
@@ -96,6 +100,103 @@ public sealed class RidingTests
     }
 
     [Fact]
+    public void AGroundMountOutrunsASprintingPlayer()
+    {
+        var spec = SpecOf(Deer.CamelName);
+        Assert.False(spec.Flies);
+        Assert.True(spec.Speed > PlayerPhysics.BaseSpeed * PlayerPhysics.SprintMultiplier);
+    }
+
+    [Fact]
+    public void AWalkerStepsUpABlockAndJumpsButNeverHovers()
+    {
+        var chunks = OpenGround();
+        var spec = SpecOf(Deer.CamelName);
+        var (halfWidth, height) = BodyOf(Deer.CamelName);
+        // A one-block step across the whole width ahead
+        for (var z = 0; z < Chunk.Size; z++)
+        for (var x = 10; x < Chunk.Size; x++)
+            SetStone(chunks, x, 1, z);
+        var motion = new MountMotion(spec, halfWidth, height, new Vector3(4f, 1f, 8f), 0f);
+        var verdicts = RideAndJudge(motion, spec, halfWidth, new RideInput(1f, 0f, Vector3.UnitX, false, false, false), 2f, chunks);
+        // Past the step's far end it can only have gone over it
+        Assert.True(motion.Feet.X > Chunk.Size, $"the camel stopped at {motion.Feet}");
+        Assert.All(verdicts, v => Assert.Equal(MoveVerdict.Accepted, v));
+
+        // A jump leaves the ground and comes back down
+        var jumper = new MountMotion(spec, halfWidth, height, new Vector3(4f, 1f, 4f), 0f);
+        var top = 0f;
+        for (var f = 0; f < 90; f++)
+        {
+            jumper.Step(new RideInput(0f, 0f, Vector3.UnitX, false, false, f < 2), Dt, chunks);
+            top = MathF.Max(top, jumper.Feet.Y);
+        }
+        Assert.True(top > 1.5f, "the camel never left the ground");
+        Assert.True(jumper.Grounded && jumper.Feet.Y < 1.01f);
+
+        // Held up in the air it is refused once its grace runs out
+        var state = new MountJudgeState();
+        var air = new Vector3(4f, 3f, 4f);
+        var hover = new List<MoveVerdict>();
+        var from = new Vector3(4f, 1f, 4f);
+        for (var t = 0; t < 30; t++)
+        {
+            var verdict = MountMoveRules.Judge(from, air, 0.1f, spec, halfWidth, chunks, state);
+            hover.Add(verdict);
+            if (verdict == MoveVerdict.Accepted) from = air;
+        }
+        Assert.Contains(MoveVerdict.Rejected, hover);
+    }
+
+    [Fact]
+    public void AFlyerClimbsOnlyToItsCeilingAndACheatAboveItIsRefused()
+    {
+        var chunks = OpenGround();
+        var spec = SpecOf(Dragonfly.EntityName);
+        Assert.True(spec.Flies);
+        var (halfWidth, height) = BodyOf(Dragonfly.EntityName);
+        var motion = new MountMotion(spec, halfWidth, height, new Vector3(8f, 1f, 8f), 0f);
+        var verdicts = RideAndJudge(motion, spec, halfWidth, new RideInput(0f, 0f, Vector3.UnitX, true, false, true), 10f, chunks);
+        Assert.All(verdicts, v => Assert.Equal(MoveVerdict.Accepted, v));
+        var height1 = motion.Feet.Y - 1f;
+        Assert.True(height1 > spec.CeilingBlocks * 0.8f, $"the dragonfly only climbed {height1}");
+        Assert.True(height1 <= spec.CeilingBlocks + TamingConfig.CeilingSlackBlocks, $"the dragonfly climbed to {height1}");
+
+        // Let go, it hovers; brought down, it settles on the ground
+        var hovering = motion.Feet;
+        for (var f = 0; f < 60; f++) motion.Step(new RideInput(0f, 0f, Vector3.UnitX, false, false, false), Dt, chunks);
+        Assert.True(MathF.Abs(motion.Feet.Y - hovering.Y) < 1f, "an idle flyer should hold its height");
+        for (var f = 0; f < 600 && !motion.Grounded; f++)
+            motion.Step(new RideInput(0f, 0f, Vector3.UnitX, false, true, false), Dt, chunks);
+        Assert.True(motion.Grounded && motion.Feet.Y < 1.2f, $"the dragonfly never landed ({motion.Feet})");
+
+        // A report climbing past the ceiling is refused
+        var state = new MountJudgeState();
+        var high = new Vector3(8f, 1f + spec.CeilingBlocks + 2f, 8f);
+        Assert.Equal(MoveVerdict.Rejected, MountMoveRules.Judge(high, high + new Vector3(0f, 0.5f, 0f), 0.1f, spec, halfWidth, chunks, state));
+    }
+
+    [Fact]
+    public void AMountWedgedBesideALedgeRidesOffItAndIsNotRefused()
+    {
+        var chunks = OpenGround();
+        var spec = SpecOf(Deer.CamelName);
+        var (halfWidth, height) = BodyOf(Deer.CamelName);
+        // A one-block ledge the ridden box's flank stands inside (a mob's own narrower body can stand so)
+        for (var z = 0; z < Chunk.Size; z++)
+            SetStone(chunks, 9, 1, z);
+        var feet = new Vector3(9f - halfWidth * 0.5f, 1f, 8f);
+        var half = MountMotion.HalfExtentsOf(spec, halfWidth);
+        Assert.True(BoxSweep.IsColliding(MountMotion.BoxCenterOf(spec, feet), half, chunks));
+
+        var motion = new MountMotion(spec, halfWidth, height, feet, 0f);
+        var verdicts = RideAndJudge(motion, spec, halfWidth, new RideInput(1f, 0f, -Vector3.UnitX, false, false, false), 1f,
+            chunks);
+        Assert.True(motion.Feet.X < feet.X - 3f, $"the camel stayed wedged at {motion.Feet}");
+        Assert.All(verdicts, v => Assert.Equal(MoveVerdict.Accepted, v));
+    }
+
+    [Fact]
     public void AMoveIntoAWallIsRefused()
     {
         var chunks = OpenGround();
@@ -106,6 +207,29 @@ public sealed class RidingTests
             SetStone(chunks, 10, y, z);
         Assert.Equal(MoveVerdict.Rejected, MountMoveRules.Judge(new Vector3(9f, 1f, 8f), new Vector3(10.5f, 1f, 8f), 0.1f,
             spec, halfWidth, chunks, new MountJudgeState()));
+    }
+
+    [Theory]
+    [InlineData(Deer.CamelName)]
+    [InlineData(Dragonfly.EntityName)]
+    public void ARiderSwaysWithItsMountsStrideButStaysOverItsBody(string name)
+    {
+        var spec = SpecOf(name);
+        var mount = Assert.IsAssignableFrom<Animal>(new WildlifeManager(WildlifeSpecies.Names.Select(EntityRegistry.Require))
+            .Spawn(name, new Vector3(8f, 3f, 8f), spawnIn: false));
+        var largest = 0f;
+        var velocity = new Vector3(0f, 0f, -spec.Speed);
+        for (var f = 0; f < 180; f++)
+        {
+            var center = mount.Position + velocity * Dt;
+            mount.Carry(center, velocity, 0f, grounded: !spec.Flies);
+            mount.TickRidden(Dt);
+            var sway = MountSway.SeatOffset(mount, spec);
+            Assert.True(new Vector2(sway.X, sway.Z).Length() < mount.BodyHalfExtent + spec.Seat.Y,
+                $"the seat left the {name}'s body: {sway}");
+            largest = MathF.Max(largest, sway.Length());
+        }
+        Assert.True(largest > 1e-3f, $"the {name}'s seat never moved under a ride");
     }
 
     [Fact]

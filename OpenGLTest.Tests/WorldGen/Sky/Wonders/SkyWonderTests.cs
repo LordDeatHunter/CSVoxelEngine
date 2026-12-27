@@ -6,13 +6,20 @@ using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Sky;
+using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Sky.Islands;
 using VoxelEngine.WorldGen.Sky.Wonders;
+using VoxelEngine.WorldGen.Trees.Shape;
 using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Sky.Wonders;
 
-/// <summary>The strange islands of a Dynamic world.</summary>
+/// <summary>
+/// The strange islands of a Dynamic world: each kind is there and each island carries one; what one carries is the same
+/// after a cache reset and in the chunks; a hollow can be entered from the open sky; nothing in a grove hovers and its vines
+/// and ledges bear a player; a fall's water is held by its bed, ends clear of the land under it and never moves; and none of
+/// them meets a home of the sky people.
+/// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class SkyWonderTests : IDisposable
@@ -53,6 +60,14 @@ public sealed class SkyWonderTests : IDisposable
         return found;
     }
 
+    private static ushort CellAt(int x, int y, int z)
+    {
+        var land = SkyIslandGenerator.BlockAt(x, y, z);
+        if (BlockType.IsSolid(land)) return land;
+        var grown = SkyGrowths.BlockAt(x, y, z, out _);
+        return grown == BlockType.Air ? land : grown;
+    }
+
     [Fact]
     public void WhatAnIslandCarriesIsTheSameAfterACacheResetAndInTheChunks()
     {
@@ -77,6 +92,108 @@ public sealed class SkyWonderTests : IDisposable
                                     || BlockType.IsSolid(SkyIslandGenerator.BlockAt(cell.X, cell.Y, cell.Z)),
                             $"{BlockType.ById[stamped]?.Name} for {BlockType.ById[cell.Block]!.Name} at ({cell.X}, {cell.Y}, {cell.Z})");
                 }
+            }
+        }
+    }
+
+    [Fact]
+    public void AHollowIsEnteredFromTheOpenSkyAndItsFloorIsNeverFarFromALight()
+    {
+        foreach (var plan in Islands(SkyIslandFeature.Hollow, 6))
+        {
+            var room = plan.Body.Room!;
+            // Two blocks of air wherever the walk goes, from the middle of the room out past the island's own bounds
+            var open = new Queue<(int X, int Y, int Z)>([(room.Middle.X, room.Middle.Y + 2, room.Middle.Z)]);
+            var seen = new HashSet<(int, int, int)>(open);
+            var outside = false;
+            while (!outside && open.TryDequeue(out var at))
+            {
+                outside = plan.Body.At(at.X, at.Z).IsEmpty;
+                foreach (var next in ((int X, int Y, int Z)[])[(at.X + 1, at.Y, at.Z), (at.X - 1, at.Y, at.Z), (at.X, at.Y + 1, at.Z), (at.X, at.Y - 1, at.Z), (at.X, at.Y, at.Z + 1), (at.X, at.Y, at.Z - 1)])
+                    if (!BlockType.IsSolid(CellAt(next.X, next.Y, next.Z)) && !BlockType.IsSolid(CellAt(next.X, next.Y + 1, next.Z)) && seen.Add(next)) open.Enqueue(next);
+            }
+
+            Assert.True(outside, $"the hollow at {room.Middle} is shut");
+
+            var lights = SkyGrowths.Of(plan).All().Where(c => BlockType.ById[c.Block]!.LightEmission > 0).ToArray();
+            Assert.NotEmpty(lights);
+        }
+    }
+
+    [Fact]
+    public void NothingInAGroveHoversAndEveryStrandHangs()
+    {
+        foreach (var plan in Islands(SkyIslandFeature.Grove, 4))
+        {
+            var cells = SkyGrowths.Of(plan).All().ToDictionary(c => (c.X, c.Y, c.Z), c => c.Block);
+            foreach (var ((x, y, z), block) in cells)
+                if (BlockType.IsClimbable(block))
+                    Assert.True(BlockType.IsSolid(CellAt(x, y + 1, z)) || BlockType.IsClimbable(CellAt(x, y + 1, z)), $"a loose strand at ({x}, {y}, {z})");
+
+            var solid = cells.Where(c => BlockType.IsSolid(c.Value)).Select(c => c.Key).ToHashSet();
+            var total = solid.Count;
+            var reached = new Stack<(int X, int Y, int Z)>();
+            foreach (var (x, y, z) in solid)
+                if (Around(x, y, z).Any(n => BlockType.IsSolid(SkyIslandGenerator.BlockAt(n.X, n.Y, n.Z)))) reached.Push((x, y, z));
+            while (reached.TryPop(out var at))
+                if (solid.Remove(at))
+                    foreach (var next in Around(at.X, at.Y, at.Z)) reached.Push(next);
+            Assert.True(solid.Count == 0, $"{solid.Count} of {total} cells hover under ({plan.X}, {plan.Y}, {plan.Z}), one at {solid.FirstOrDefault()}");
+        }
+    }
+
+    private static IEnumerable<(int X, int Y, int Z)> Around(int x, int y, int z)
+    {
+        for (var dx = -1; dx <= 1; dx++)
+        for (var dy = -1; dy <= 1; dy++)
+        for (var dz = -1; dz <= 1; dz++)
+            if ((dx, dy, dz) != (0, 0, 0)) yield return (x + dx, y + dy, z + dz);
+    }
+
+    [Fact]
+    public void EveryWonderHasAPlaceToStandForTheVisitorItIsShownTo()
+    {
+        foreach (var feature in Wonders)
+        foreach (var plan in Islands(feature, 4))
+        {
+            var at = SkyWonderSites.LandingOn(plan);
+            Assert.NotNull(at);
+            var (x, y, z) = at.Value;
+            Assert.True(BlockType.IsSolid(CellAt(x, y - 1, z)), $"{feature}: nothing underfoot at {at}");
+            Assert.False(BlockType.IsSolid(CellAt(x, y, z)) || BlockType.IsSolid(CellAt(x, y + 1, z)), $"{feature}: no room at {at}");
+        }
+    }
+
+    [Fact]
+    public void AFallIsHeldByItsBedAndEndsInTheAirClearOfTheLandUnderIt()
+    {
+        var water = ContentRegistry.RequireBlock("water").Id;
+        foreach (var plan in Islands(SkyIslandFeature.Falls, 5))
+        {
+            var body = plan.Body;
+            // Still water of the pond would run off wherever air stands beside or under it
+            for (var x = body.MinX; x <= body.MaxX; x++)
+            for (var z = body.MinZ; z <= body.MaxZ; z++)
+            {
+                if (!body.TryTop(x, z, out var span) || span.Water <= span.Top) continue;
+                for (int y = span.Top + 1; y <= span.Water; y++)
+                {
+                    if (CellAt(x, y, z) != water) continue;
+                    foreach (var (nx, ny, nz) in ((int, int, int)[])[(x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1), (x, y - 1, z)])
+                        Assert.True(CellAt(nx, ny, nz) is var by && (BlockType.IsSolid(by) || BlockType.IsFluid(by)), $"the pond leaks at ({nx}, {ny}, {nz})");
+                }
+            }
+
+            var fall = SkyGrowths.Of(plan).All().Where(c => FluidState.IsFalling(c.State)).ToArray();
+            var lowest = fall.MinBy(c => c.Y);
+            Assert.True(lowest.Y < fall.Max(c => c.Y) - 20, "too short to be a fall");
+            for (var y = lowest.Y - 1; y > lowest.Y - SkyWonderConfig.FallClearance / 2; y--)
+                Assert.False(BlockType.IsSolid(SkyIslandGenerator.BlockAt(lowest.X, y, lowest.Z)));
+            // However a strand begins, whole or as spray, it is never thinner than where it ends
+            foreach (var strand in fall.Where(c => body.At(c.X, c.Z).IsEmpty).GroupBy(c => (c.X, c.Z)))
+            {
+                var end = strand.MinBy(c => c.Y);
+                Assert.True(strand.All(c => FluidState.Level(c.State) <= FluidState.Level(end.State)), $"the strand at ({end.X}, {end.Z}) ends thicker than it was");
             }
         }
     }
@@ -109,5 +226,25 @@ public sealed class SkyWonderTests : IDisposable
         }
 
         return cells;
+    }
+
+    [Fact]
+    public void NoHomeOfTheSkyPeopleStandsInAWonder()
+    {
+        foreach (var feature in Wonders)
+        foreach (var plan in Islands(feature, 6))
+        {
+            var growth = SkyGrowths.Of(plan);
+            foreach (var cell in growth.All().Where((_, i) => i % 7 == 0))
+                Assert.True(SkyHomes.CellAt(cell.X, cell.Y, cell.Z) <= 0, $"a home in the {feature} at ({cell.X}, {cell.Y}, {cell.Z})");
+        }
+    }
+
+    [Fact]
+    public void AnOlderWorldHasNone()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        Assert.All(Wonders, feature => Assert.Null(SkyWonderSites.TryFindNearest(feature, 0, 500, 0, 300)));
+        Assert.Equal(BlockType.Air, SkyGrowths.BlockAt(0, 500, 0, out _));
     }
 }

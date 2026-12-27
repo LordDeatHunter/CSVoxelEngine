@@ -100,7 +100,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window), only 
                                #   GeneratedCells; stubs and records:
                                #   StubTarget, StillMob, StubFireHost, RecordingArcanaOutlet, RecordingCommandHost and
                                #   RecordingCommandPlayer, PlayerListRecord, DropListExtensions, StorageCells, ChestStates,
-                               #   QuestFixtures, RawOreCost; and the [CollectionDefinition]s:
+                               #   QuestFixtures, RawOreCost, CoplanarFaces; and the [CollectionDefinition]s:
                                #   WorldgenSeedCollection, WorldgenShapeCacheCollection, ContentRegistrySwapCollection,
                                #   GameSettingsCollection, MapScannerCollection
   Audio/                       # which world sounds a server queues for its clients
