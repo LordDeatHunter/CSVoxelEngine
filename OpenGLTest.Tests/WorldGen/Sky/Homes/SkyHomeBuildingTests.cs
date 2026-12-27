@@ -5,14 +5,16 @@ using System.Numerics;
 using System.Text.Json;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Content.Structures;
+using VoxelEngine.Simulation.Drying;
 using VoxelEngine.Simulation.Power;
+using VoxelEngine.Weather;
 using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Sky.Homes;
 
 /// <summary>
 /// The sky people's buildings as built: from the path outside its way in a visitor's body walks, hops and climbs to every
-/// chest, hearth and bed of a home whose doors stand open, and the miller's windmill turns the quern whichever way the home
+/// chest, hearth, bed and drying rack of a home whose doors stand open, the sky dries what hangs on a rack, and the miller's windmill turns the quern whichever way the home
 /// is turned.
 /// </summary>
 public sealed class SkyHomeBuildingTests
@@ -30,7 +32,7 @@ public sealed class SkyHomeBuildingTests
 
     static SkyHomeBuildingTests() => TestContent.EnsureLoaded();
 
-    // The template's chests, hearths and beds
+    // The template's chests, hearths, beds and drying racks
     private static IEnumerable<(int X, int Y, int Z)> Furniture(StructureTemplate t)
     {
         for (var y = 0; y < t.Height; y++)
@@ -39,7 +41,7 @@ public sealed class SkyHomeBuildingTests
         {
             var cell = t.CellAt(0, x, y, z);
             if (cell <= 0 || BlockType.ById[StructureCell.BlockOf(cell)] is not { } type) continue;
-            if (type.Chest != null || type.Name is "kettle_hearth" or "sky_quilt") yield return (x, y, z);
+            if (type.Chest != null || type.Drying != null || type.Name is "kettle_hearth" or "sky_quilt") yield return (x, y, z);
         }
     }
 
@@ -55,6 +57,23 @@ public sealed class SkyHomeBuildingTests
         for (var cz = -1; cz <= 2; cz++)
             manager.QueueChunk(new Vector3(cx, cy, cz));
         return manager;
+    }
+
+    /// <summary>A rack found at a home works: nothing of the building stands over it, and it stands on something.</summary>
+    [Theory]
+    [MemberData(nameof(Homes))]
+    public void AHomesDryingRacksStandInTheOpen(string name)
+    {
+        var t = StructureRegistry.Of(StructureKind.SkyHome).Single(s => s.Name == name);
+        const int ground = 20;
+        var manager = Built(t, 0, ground);
+        var originY = ground + 1 - t.GroundLayer;
+        foreach (var (x, y, z) in Furniture(t))
+        {
+            if (BlockType.ById[StructureCell.BlockOf(t.CellAt(0, x, y, z))]!.Drying == null) continue;
+            Assert.Equal(DryingAir.Dry, DryingRules.AirAt(manager, WeatherState.Clear, At + x, originY + y, At + z));
+            Assert.True(y > 0 && BlockType.IsSolid(StructureCell.BlockOf(t.CellAt(0, x, y - 1, z))), $"{name}: a rack stands on nothing");
+        }
     }
 
     [Theory]

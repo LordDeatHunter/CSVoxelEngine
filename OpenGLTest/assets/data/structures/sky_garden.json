@@ -11,11 +11,14 @@
     "c": "water",
     "d": "skystone_bricks_wall",
     "e": "windcedar_fence",
-    "f": {"block": "barley_crop", "stage": 3},
-    "g": {"block": "barley_crop", "stage": 2},
-    "h": {"block": "wheat_crop", "stage": 3},
-    "i": {"block": "wheat_crop", "stage": 2},
-    "j": {"block": "paper_lantern", "stage": 1}
+    "f": {"block": "tea_bush", "stage": 0},
+    "g": {"block": "tea_bush", "stage": 1},
+    "h": {"block": "millet_crop", "stage": 3},
+    "i": {"block": "millet_crop", "stage": 2},
+    "j": {"block": "barley_crop", "stage": 3},
+    "k": {"block": "barley_crop", "stage": 2},
+    "l": {"block": "windcedar_drying_rack", "facing": "south"},
+    "m": {"block": "paper_lantern", "stage": 1}
   },
   "layers": [
     [
@@ -35,9 +38,9 @@
       "ehihihhie",
       "ehihihhie",
       "e.......e",
-      "efgfgffge",
+      "ejkjkjjke",
       "ehihihhie",
-      "e       e",
+      "el      e",
       "ded...ded"
     ],
     [
@@ -49,7 +52,7 @@
       "         ",
       "         ",
       "         ",
-      "  j      "
+      "  m      "
     ]
   ]
 }

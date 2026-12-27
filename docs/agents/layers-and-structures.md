@@ -470,7 +470,9 @@ the round `sky_lodge`, the three-tiered `sky_hall`, four small homes (`sky_home_
 `sky_cliff_house`, the `sky_pavilion` with its bell, the `sky_gate`, and a hamlet's `sky_garden`, `sky_yard` and
 `sky_lantern`. The way in is on the south side. Beside the usual fields one names its `foot` (the block built down to the land
 under every solid cell of `footLayer`, default the lowest) and its `entrance` (`[x, z]`, the column its path begins at), kept
-in `HomeSpec`. Every home holds a `sky_home_chest`; the hall and the cliff house a `sky_heirloom_chest`, and two more are
+in `HomeSpec`. The beds of `sky_garden` and `_gardener` grow foxtail millet and tea beside a little wheat and barley, each
+with a drying rack under the open sky (`SkyHomeBuildingTests` holds every rack to that, or it would never dry anything). The
+tea house's `sky_tea_chest` always holds dried tea (`loot/sky_tea.json`). Every other home holds a `sky_home_chest`; the hall and the cliff house a `sky_heirloom_chest`, and two more are
 hidden: under the carved tile behind the hall's hearth and under the stone below the bell. The mill is the only powered
 set: a windmill, a shaft and a quern, found running because `PowerManager` sweeps loaded chunks.
 
@@ -496,6 +498,13 @@ only islands and other structures, never flora, so nothing asks in a circle.
 tried at a pavilion or gate near the player first (`FoxPlace.TryAtShrine`). Tests: `SkyHomesTests`, `SkyHomeBuildingTests` (every
 chest, hearth and bed reached on foot), `SkyHomeServerTests`, a `StampGateTests` row. `visual-examples/sky-homes.json` films
 every building on a test stage, `sky-hamlet.json` the ones in the world.
+
+### The sky's wild harvest
+
+`SkyHarvest` (tuning `SkyHarvestConfig`, Dynamic worlds only) is asked by `SkyFlora` at two cells of an island column: over a
+plain top, before the palette's own plants, for a clump of `wild_millet` (centers in the meadow) or a knot of `tea_bush` (either
+biome), both `PlantClumps`; and right under a bottom where no vine hangs, for a `hanging_lantern_pod` on one column in `PodRate`.
+What the plants give: "The sky's harvest" in `content-blocks-items.md`. Tests: `SkyHarvestTests`.
 
 ### Buried dungeons
 
