@@ -119,6 +119,10 @@ public static class HudConfig
 
     // The boss bar in the middle of the screen's top; the dungeon strip in the corner keeps clear of it.
     public const float BossBarWidth = 640f;
+    // A dead pool's bar (BossBarPieces) starts to go once its eased fill is down to this share, and takes this long to
+    // close while the others grow into its place.
+    public const float BossBarDrainedShare = 0.01f;
+    public const float BossBarPartLeaveSeconds = 0.4f;
 
     // The strip of the dungeon a player is in (DungeonStrip): how often the authoritative side reads what it says, how
     // fast it slides in and out, how many pieces crack a second when several fell at once, and how long its door, boss and

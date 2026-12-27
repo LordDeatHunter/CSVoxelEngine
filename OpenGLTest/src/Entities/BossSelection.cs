@@ -16,7 +16,7 @@ public static class BossSelection
         return best == null
             ? null
             : new BossBarState(best.Type.DisplayName, System.Math.Clamp(best.Health / (float)best.MaxHealth, 0f, 1f),
-                best.BossBarParts);
+                best.BossBarParts, best);
     }
 
     /// <summary>The boss whose bar <see cref="Nearest"/> draws for a viewer at <paramref name="from"/>, or null. The

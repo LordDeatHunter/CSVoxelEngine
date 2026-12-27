@@ -617,6 +617,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       Hud/                     # HUD widgets: chat, clock, compass, crosshair state,
                                #   toasts, hotbar feedback, look label, tooltips, screenshots
         LookAspects.cs         # the look label's aspect line for the Codex Arcana's holder: amounts when studied, else unstudied
+        BossBarPieces.cs       # which bars the boss bar shows, how wide and how full: a dead pool's bar closes (HudRenderer)
         BossBarState.cs        # what one frame's boss bar draws: the boss's name, health share and pools (BossSelection)
         Chat.cs                # ChatKind/ChatMessage (with its optional ChatLink and waypoint), ChatView (log/input/history, Suggest, the
                                #   Completion) and ChatLayout (with the completion popup's geometry)

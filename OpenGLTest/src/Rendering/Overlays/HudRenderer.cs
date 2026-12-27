@@ -110,10 +110,11 @@ internal sealed class HudRenderer : IDisposable
     private const float BossBarPartGap = 16f;
     private readonly SegmentedBarRenderer _bossBar;
 
-    // The shown values of the hearts, the boss bar and the mana bar, which ease toward the real ones
+    private readonly BossBarPieces _bossPieces = new();
+
+    // The shown values of the hearts and the mana bar, which ease toward the real ones
     // (-1 until the first draw, so a bar starts at its true value instead of sliding in)
     private float _shownHealth = -1f;
-    private float[] _shownBoss = [-1f];
     private float _shownMana = -1f;
     private float _shownStamina = -1f;
     // The drain ghosts of the mana and stamina bars (LiquidBar.StepGhost): where each stood before a spend
@@ -164,7 +165,7 @@ internal sealed class HudRenderer : IDisposable
     {
         _barDt = _barTime < 0f ? 0f : time - _barTime;
         if (!_bossDrawn)
-            Array.Fill(_shownBoss, -1f);
+            _bossPieces.Reset();
         _bossDrawn = false;
         _barTime = time;
     }
@@ -400,8 +401,9 @@ internal sealed class HudRenderer : IDisposable
 
     /// <summary>
     /// The boss bar: the name of <paramref name="boss"/> centered over a bar centered on the screen, its top at
-    /// <paramref name="top"/> and filled left to right by its share; a boss with several pools (the Old Bloom's hearts) has
-    /// one short bar for each, side by side in the same width. The name is drawn whole, never cut or wrapped.
+    /// <paramref name="top"/> and filled left to right by its share; a boss with several pools has one short bar for each
+    /// living one, side by side in the same width (<see cref="BossBarPieces"/>). The name is drawn whole, never cut or
+    /// wrapped.
     /// </summary>
     internal void DrawBossBar(BossBarState boss, float top)
     {
@@ -409,16 +411,8 @@ internal sealed class HudRenderer : IDisposable
         var centerX = _ui.ScreenSize.X * 0.5f;
         _ui.DrawTextCentered(boss.Name, centerX, top, _ui.CountScale, Rgba.White);
         var corner = new Vector2(centerX - BossBarWidth * 0.5f, top + TextSize.Body + BossBarNameGap);
-        var parts = boss.Parts?.Count ?? 1;
-        if (_shownBoss.Length != parts)
-        {
-            _shownBoss = new float[parts];
-            Array.Fill(_shownBoss, -1f);
-        }
-        var width = (BossBarWidth - (parts - 1) * BossBarPartGap) / parts;
-        for (var part = 0; part < parts; part++)
-            _bossBar.Draw(corner + new Vector2(part * (width + BossBarPartGap), 0f), width, BossBarHeight,
-                Ease(ref _shownBoss[part], boss.Parts?[part] ?? boss.Share));
+        foreach (var piece in _bossPieces.Step(boss, _barDt, BossBarWidth, BossBarPartGap))
+            _bossBar.Draw(corner + new Vector2(piece.X, 0f), piece.Width, BossBarHeight, piece.Fill);
     }
 
     /// <summary>

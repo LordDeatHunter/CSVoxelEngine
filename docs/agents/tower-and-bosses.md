@@ -444,7 +444,10 @@ cave mobs) came after it.
 - **The boss bar** comes from `BossSelection.Nearest` over `World.Mobs` (`MobDirector.RefreshMobs` adds the kings), in
   singleplayer and from a client's mirrors alike, limited by the king's `Mob.BossBarRange`
   (`SkeletonKingBossBarRangeBlocks`; the sandworm's is unlimited). A boss with several pools (`Mob.BossBarParts`, the Old
-  Bloom's hearts) has one short bar for each. The boss it shows (`BossSelection.Shown`) has no look-at label or hearts
+  Bloom's hearts) has one short bar for each living one (`BossBarPieces`, GL-free): a pool at zero drains its bar empty,
+  then the bar closes over `HudConfig.BossBarPartLeaveSeconds` while the rest grow to share the width, and a healed pool
+  gets its bar back. A boss new to the bar (walked up to, joined, loaded, or taking another's place) shows only its living
+  pools at once. A boss with one pool keeps its one bar. A client works from the mirrored hearts. The boss it shows (`BossSelection.Shown`) has no look-at label or hearts
   (see "HUD and feedback" in `player-systems.md`).
 - **Saves and the wire (BT-6)**: `stations.json`'s `TowerData.Altar` (the state's name, absent = Dormant; a Ritual restores
   with the seconds it had left, `TowerData.RitualLeft`, a full timer when absent) and `entities.json`'s king (a `MobData` with `TowerCell` its tower; a

@@ -24,6 +24,7 @@ using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Player.Look;
 using VoxelEngine.Simulation.Caves;
+using VoxelEngine.UI.Hud;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Volcanoes;
 using Xunit;
@@ -1136,6 +1137,10 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.True(boss.Open);
         Assert.Equal(source.MaxHealth, boss.MaxHealth);
         Assert.Equal(source.BossBarParts, boss.BossBarParts);
+        var bars = new BossBarPieces();
+        IReadOnlyList<BossBarPiece> Bars(float dt) =>
+            bars.Step(BossSelection.Nearest(_world.GardenBosses.ToArray<Mob>(), at)!.Value, dt, 600f, 12f);
+        Assert.Equal(3, Bars(0f).Count);
         Assert.True(boss.Animation.IsPlaying(OldBloom.ClipOf(BloomMove.Peel)));
         // Opening is what its burst of spores is shown by
         Assert.True(boss.TryTakeCue(out var opened));
@@ -1167,6 +1172,11 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.True(boss.TryTakeCue(out var cue));
         Assert.Equal(GardenBossCue.HeartLost, cue);
         Assert.Equal(at, boss.Position);
+        // Its bar goes from the client's HUD, and one that only now looks never gets it
+        Bars(1f);
+        Assert.Equal(2, Bars(1f).Count);
+        bars.Reset();
+        Assert.Equal(2, Bars(0f).Count);
 
         // The mark runs down by itself between snapshots, and leaving the list then is its strike
         Assert.Equal(mark.Kind, Assert.Single(boss.Marks).Kind);
