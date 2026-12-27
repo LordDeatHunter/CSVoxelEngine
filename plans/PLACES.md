@@ -61,7 +61,7 @@ Nothing.
 ## Reference
 
 - Pre-existing test failures seen during the batch, failing on the tree before it too (not caused by it):
-  `TowerPlacementTests.TheGeneratedChunksHoldEveryTowerCell` (a tower chest's seal bit), `WorldGenProfileIdentityTests.LegacyGenerationMatchesFrozenEaMaster`,
+  `TowerPlacementTests.TheGeneratedChunksHoldEveryTowerCell` (a tower chest's seal bit),
   `ChunkSaveStoreTests` (two `wholeFile: True` cases),
   `TreeWorldgenTests.EveryStampedWoodCellCarriesAGraphState`, `UnbreakableTests.AFelledTreeLeavesItStanding`.
 - `tools/generate-map-icons.py --check` already differs on `tower_map.png` (likely hand-edited); do not re-run it.

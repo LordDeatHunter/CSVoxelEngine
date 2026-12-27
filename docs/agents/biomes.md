@@ -1060,9 +1060,9 @@ never into wood or another stamp's block; a cell at or under it replaces the soi
 write zeroes the state byte. Its band reads the neighborhood maximum (`FeatureReachChunks` includes `BigBoulders.Reach`).
 **Clearance** (`BigBoulders.IsNear`, within `BigBoulderClearance` of any column a rock covers): no tree trunk
 (`TreeGenerator.TryGetSite`), fallen log (both ends) or small boulder stands there, so no tree grows through a boulder. The far
-LOD shows the real blocks. `BigBoulderTests` (no Legacy boulders; every cell above the ground resting on the ground or the rock,
-within burial, band and spawn clearing, no lava, no structure footprint, some giants; the same cells from every chunk across
-borders; no trunk in the kept-clear mask; pure of cell and seed); `StampGateTests` (`BigBoulders`);
+LOD shows the real blocks. Known gap: the shaft head over an abandoned outpost (`OutpostShafts`) is missing from
+`SurfaceStructureFootprints`, so it can be stamped through a boulder; `BigBoulderTests` (the same cells from every chunk across
+borders) fails on one at (-56, 10, 51) until it is there. `StampGateTests` (`BigBoulders`);
 `visual-examples/big-boulders.json` (`boulders_*`: a steppe cluster, the savanna and steppe giants, a desert sandstone rock, a
 rock in a stream and a vista over the open steppe near the spawn).
 

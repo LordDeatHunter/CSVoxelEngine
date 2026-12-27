@@ -95,12 +95,12 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window), only 
                                #   pass 255), TestInventory, CastingServer (a loopback server on a flat floor with mages, mobs and
                                #   what each client was sent), TestProcessQos (opts the test process out of Windows' background
                                #   throttling, which starved chunk generation); small worlds: MeshTestWorld, MobTestWorld,
-                               #   ShoreTestWorld, CaveTestWorld, FlatWorldSource, FlatMap, BurialChambers, TestGardens, TestWheels,
+                               #   CaveTestWorld, FlatWorldSource, FlatMap, BurialChambers, TestGardens, TestWheels,
                                #   TowerSiteFixture, TreeWorldgenFixture, StampedTree, WideTreeSpecies, LodTestRegions, SkyIsle,
-                               #   SkyZoneFinder, GeneratedCells; the combat model Kit, Foe and CombatModel; stubs and records:
+                               #   GeneratedCells; stubs and records:
                                #   StubTarget, StillMob, StubFireHost, RecordingArcanaOutlet, RecordingCommandHost and
                                #   RecordingCommandPlayer, PlayerListRecord, DropListExtensions, StorageCells, ChestStates,
-                               #   QuestFixtures, SyntheticGear, RawOreCost, CoplanarFaces; and the [CollectionDefinition]s:
+                               #   QuestFixtures, RawOreCost; and the [CollectionDefinition]s:
                                #   WorldgenSeedCollection, WorldgenShapeCacheCollection, ContentRegistrySwapCollection,
                                #   GameSettingsCollection, MapScannerCollection
   Audio/                       # which world sounds a server queues for its clients

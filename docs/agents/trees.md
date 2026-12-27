@@ -412,7 +412,7 @@ still stands on the shells and falls with them, so it never floats.
 ### Rubber trees and tapping
 
 `trees/rubber_tree.json` is a Dynamic jungle species (`dynamicWeight` 0.06 beside the mahogany's 0.94, so the row's
-total and the jungle giant's share stay as they were: `DynamicJungleGiantSoloTests`). On seeds 1, 42 and 777 the
+total and the jungle giant's share stay as they were). On seeds 1, 42 and 777 the
 nearest rubber tree stood 0.6 to 2.3 thousand blocks from spawn, about as far as the nearest jungle, at 12 to 16
 trees per ten thousand jungle columns. It is a sapling-grown species like the rest (`rubber_tree_seed`, staged growth,
 felling, leaf decay, `rubber_stump`, planks on the saw, burning, far LOD, minimap and creative all come from the
