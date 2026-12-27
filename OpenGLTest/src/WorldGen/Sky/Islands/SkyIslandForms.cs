@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 
 namespace VoxelEngine.WorldGen.Sky.Islands;
 
@@ -16,6 +17,7 @@ internal static class SkyIslandForms
     /// five, from <see cref="SkyIslandForm.Pierced"/> on, are the strange minority.</summary>
     private static readonly float[][] Shares =
     [
+        [0.27f, 0.12f, 0.05f, 0.30f, 0.09f, 0.06f, 0.05f, 0.05f, 0.01f, 0f],
         [0.16f, 0.18f, 0.06f, 0.25f, 0.10f, 0.07f, 0.07f, 0.06f, 0.04f, 0.01f],
         [0.20f, 0.20f, 0.09f, 0.20f, 0.08f, 0.06f, 0.06f, 0.05f, 0.04f, 0.02f],
         [0.40f, 0.28f, 0.12f, 0.15f, 0f, 0f, 0f, 0f, 0f, 0.05f],
@@ -37,7 +39,12 @@ internal static class SkyIslandForms
 
     /// <summary>The most the knolls lift or drop the land of an island of <paramref name="size"/>.</summary>
     internal static float KnollsOf(float size) =>
-        SkyIslandBodyConfig.KnollBlocks * MathUtils.Lerp(0.3f, 1f, size / SkyIslandBodyConfig.MaxReach[0]);
+        SkyIslandBodyConfig.KnollBlocks
+        * MathUtils.Lerp(0.3f, 1f, MathF.Min(1f, size / SkyIslandBodyConfig.MaxReach[SkyIslandBodyConfig.GreatTier]));
+
+    /// <summary>The farthest under its ground level an island of <paramref name="tier"/> and what hangs from it can reach,
+    /// its vines aside: how far up a query looks for islands over it.</summary>
+    internal static int DeepestOf(int tier) => MaxDrop(SkyIslandBodyConfig.MaxReach[tier]) + SkyIslandBodyConfig.MaxHang;
 
     /// <summary>The form an island of <paramref name="tier"/> takes for a 0..1 <paramref name="roll"/>.</summary>
     internal static SkyIslandForm Pick(int tier, float roll)
@@ -75,6 +82,8 @@ internal static class SkyIslandForms
             case SkyIslandForm.Neck: LayNeck(lobes, tubes, rolls, size, turn); break;
             default: LayShard(lobes, rolls, size); break;
         }
+
+        SkyIslandKeel.Hang(lobes, rolls, form, size);
 
         // A tilted island tilts whole, so its lobes stay joined
         if (rolls.NextFloat() < SkyIslandBodyConfig.TiltChance && form is not (SkyIslandForm.Arch or SkyIslandForm.Neck or SkyIslandForm.Pierced))
@@ -131,7 +140,7 @@ internal static class SkyIslandForms
             MathF.Sin(turn) * (size * 0.8f - shoulder), shoulder, turn, rolls.NextFloat(0.2f, 0.4f), rolls.NextFloat(0.8f, 1.3f)));
         if (rolls.NextFloat() < 0.45f) return;
         var crown = main * rolls.NextFloat(0.45f, 0.65f);
-        lobes.Add(Lobe(rolls, -MathF.Cos(turn) * (main - crown) * 0.8f, main * rolls.NextFloat(0.3f, 0.6f),
+        lobes.Add(Lobe(rolls, -MathF.Cos(turn) * (main - crown) * 0.8f, High(main * rolls.NextFloat(0.3f, 0.6f)),
             -MathF.Sin(turn) * (main - crown) * 0.8f, crown, turn, rolls.NextFloat(0.3f, 0.6f), 1.1f));
     }
 
@@ -152,7 +161,7 @@ internal static class SkyIslandForms
             float x = host.X + MathF.Cos(angle) * step, z = host.Z + MathF.Sin(angle) * step;
             var d = MathF.Sqrt(x * x + z * z);
             if (d + radius > reach) (x, z) = (x * (reach - radius) / d, z * (reach - radius) / d);
-            var y = MathF.Max(-0.45f * size, MathF.Min(0.45f * size, host.Y + size * rolls.NextFloat(-0.24f, 0.24f)));
+            var y = MathF.Max(-0.45f * size, High(MathF.Min(0.45f * size, host.Y + size * rolls.NextFloat(-0.24f, 0.24f))));
             lobes.Add(Lobe(rolls, x, y, z, radius, angle, rolls.NextFloat(0.15f, 0.5f), rolls.NextFloat(0.45f, 1f)));
         }
     }
@@ -209,7 +218,8 @@ internal static class SkyIslandForms
         lobes.Add(Lobe(rolls, -cos * a, 0f, -sin * a, first, turn, rolls.NextFloat(0.2f, 0.4f), rolls.NextFloat(0.8f, 1.4f)));
         lobes.Add(Lobe(rolls, cos * b, rise, sin * b, second, turn, rolls.NextFloat(0.2f, 0.4f), rolls.NextFloat(0.9f, 1.5f)));
         var rock = MathF.Min(9f, MathF.Max(4.5f, size * rolls.NextFloat(0.09f, 0.13f)));
-        tubes.Add(new SkyTube(-cos * a, -rock, -sin * a, cos * b, rise - rock, sin * b, size * rolls.NextFloat(0.4f, 0.62f), rock, false));
+        tubes.Add(new SkyTube(-cos * a, -rock, -sin * a, cos * b, rise - rock, sin * b,
+            MathF.Min(1.4f * SkyIslandBodyConfig.MaxPartRise, size * rolls.NextFloat(0.4f, 0.62f)), rock, false));
     }
 
     private static void LayLedge(List<SkyLobe> lobes, SplitMix64 rolls, float size, float turn)
@@ -219,7 +229,7 @@ internal static class SkyIslandForms
         lobes.Add(Lobe(rolls, 0f, 0f, 0f, main, turn, rolls.NextFloat(0.08f, 0.16f), rolls.NextFloat(0.4f, 0.7f)));
 
         // The stem stands by the rim and carries the shelf back over the land and out over the drop
-        var height = MathF.Max(13f, size * rolls.NextFloat(0.34f, 0.5f));
+        var height = MathF.Max(13f, High(size * rolls.NextFloat(0.34f, 0.5f)));
         var stem = MathF.Max(5f, size * rolls.NextFloat(0.15f, 0.21f));
         var at = main * rolls.NextFloat(0.5f, 0.75f);
         lobes.Add(new SkyLobe(cos * at, height * 0.5f, sin * at, stem, stem * 1.2f, turn, height * 0.75f, height * 0.9f, 4f));
@@ -238,7 +248,7 @@ internal static class SkyIslandForms
         float cos = MathF.Cos(turn), sin = MathF.Sin(turn);
         var first = size * rolls.NextFloat(0.34f, 0.42f);
         var second = size * rolls.NextFloat(0.2f, 0.32f);
-        var rise = size * rolls.NextFloat(-0.34f, 0.34f);
+        var rise = High(size * rolls.NextFloat(-0.34f, 0.34f));
         float a = size * Inner - first, b = size * Inner - second;
         lobes.Add(Lobe(rolls, -cos * a, 0f, -sin * a, first, turn, rolls.NextFloat(0.15f, 0.4f), rolls.NextFloat(0.7f, 1.2f)));
         lobes.Add(Lobe(rolls, cos * b, rise, sin * b, second, turn, rolls.NextFloat(0.2f, 0.5f), rolls.NextFloat(0.8f, 1.4f)));
@@ -251,6 +261,9 @@ internal static class SkyIslandForms
         var main = size * rolls.NextFloat(0.55f, 0.75f);
         lobes.Add(Lobe(rolls, 0f, 0f, 0f, main, 0f, rolls.NextFloat(0.1f, 0.25f), rolls.NextFloat(1.4f, 2f)) with { Belly = 1.5f });
     }
+
+    // The height of a part, kept where its land stays under the most an island rises
+    private static float High(float y) => MathF.Min(SkyIslandBodyConfig.MaxPartRise, y);
 
     // A lobe of a radius, squeezed a little across, its land and hull given as shares of that radius
     private static SkyLobe Lobe(SplitMix64 rolls, float x, float y, float z, float radius, float turn, float top, float bottom) =>
@@ -266,13 +279,16 @@ internal static class SkyIslandForms
         var upReach = MathF.Pow(Reach, 4f / 3f) * SkyIslandPlan.MaxRelief;
         float radius = 0f, rise = 0f, drop = 0f;
         var discs = new List<SkyDisc>();
-        foreach (var lobe in lobes)
+        // No hull so deep that the bounds would cut it off flat
+        var deepest = MaxDrop(size) - SkyIslandPlan.Margin - KnollsOf(size);
+        foreach (ref var lobe in CollectionsMarshal.AsSpan(lobes))
         {
+            lobe = lobe with { Bottom = MathF.Min(lobe.Bottom, MathF.Max(5f, (deepest + lobe.Y) / Reach)) };
             var tilt = lobe.TiltReach;
             radius = MathF.Max(radius, MathF.Sqrt(lobe.X * lobe.X + lobe.Z * lobe.Z) + lobe.Radius * Reach);
             rise = MathF.Max(rise, lobe.Y + lobe.Top * upReach + tilt * Reach);
             drop = MathF.Max(drop, lobe.Bottom * Reach + tilt * Reach - lobe.Y);
-            discs.Add(new SkyDisc(lobe.X, lobe.Z, lobe.Radius * 1.05f, lobe.Y - lobe.Bottom * 1.02f - tilt * 0.8f, lobe.Y + lobe.Top * 1.15f + tilt * 0.8f));
+            AddDrums(discs, lobe, tilt * 0.8f);
         }
 
         foreach (var tube in tubes)
@@ -293,7 +309,7 @@ internal static class SkyIslandForms
         var rolled = SkyIslandFeatures.Roll(hash, tier, form, size);
         var depth = Math.Min(MaxDrop(size), (int)MathF.Ceiling(drop + KnollsOf(size)) + SkyIslandPlan.Margin);
         // Never past the lowest an island of the tier can reach, which is what every query looks for
-        var hang = Math.Min(SkyIslandFeatures.HangOf(rolled), MaxDrop(SkyIslandBodyConfig.MaxReach[tier]) - depth);
+        var hang = Math.Min(SkyIslandFeatures.HangOf(rolled), DeepestOf(tier) - depth);
         // The air a grove hangs in is its own; a fall takes the air it finds
         if (rolled == SkyIslandFeature.Grove)
             for (var i = 0; i < discs.Count; i++) discs[i] = discs[i] with { Low = discs[i].Low - hang * 0.8f };
@@ -306,5 +322,24 @@ internal static class SkyIslandForms
             Rise = Math.Min(MaxRise(size), (int)MathF.Ceiling(rise + KnollsOf(size)) + SkyIslandPlan.Margin),
             Drop = depth, Hang = hang,
         };
+    }
+
+    // The drums round a lobe: one, or two where its hull hangs deep, the lower one narrower as the hull is, so the air beside
+    // a belly stays free for other islands
+    private static void AddDrums(List<SkyDisc> discs, in SkyLobe lobe, float tilt)
+    {
+        const float deep = 24f, share = 0.6f, narrow = 0.84f;
+        var radius = lobe.Radius * 1.05f;
+        var high = lobe.Y + lobe.Top * 1.15f + tilt;
+        var low = lobe.Y - lobe.Bottom * 1.02f - tilt;
+        if (lobe.Bottom < deep)
+        {
+            discs.Add(new SkyDisc(lobe.X, lobe.Z, radius, low, high));
+            return;
+        }
+
+        var waist = lobe.Y - lobe.Bottom * share - tilt;
+        discs.Add(new SkyDisc(lobe.X, lobe.Z, radius, waist, high));
+        discs.Add(new SkyDisc(lobe.X, lobe.Z, radius * narrow, low, waist));
     }
 }

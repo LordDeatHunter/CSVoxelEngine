@@ -582,8 +582,8 @@ the band `SkyIslandBottomY..SkyIslandTopY` (320..1120, in storeys, see "Sky stor
 Legacy sky with a fixture. `SkyIslands` is the facade over both and over the landmasses: everything that reads islands asks
 `CollectIslands`, and an organic `SkyIsland` carries its `Plan`.
 
-*Organic islands.* `SkyIslandSites` cuts the sky's whole volume into 3D cells, one grid per size **tier** (great, middle,
-small: `CellBlocks`, `CellHeight`, `MinReach`/`MaxReach`), each cell rolling one island (`CellChance`, which falls over
+*Organic islands.* `SkyIslandSites` cuts the sky's whole volume into 3D cells, one grid per size **tier** (the
+rare giants of 98 to 138 blocks reach, great, middle, small: `CellBlocks`, `CellHeight`, `MinReach`/`MaxReach`), each cell rolling one island (`CellChance`, which falls over
 `ThinFromY` to `TopChanceShare` of itself at the top of the sky: every island in view costs frame time). An island tries `PlaceTries`
 places in its cell for one clear of every bigger tier's island and of the landmasses' real columns
 (`SkyLandmasses.Crowds`), then gives way to a lower-hash island of its own tier; two neighbors keep the mean of the space
@@ -592,10 +592,17 @@ they rolled (`MinSpace..MaxSpace`, in all three dimensions, measured between the
 the citadels' bridges are the only bridges in the sky. An island is made in two steps, so the spacing never builds one:
 - A **plan** (`SkyIslandPlan`, small, cached per cell): the form, the lobes and tubes its body is made of
   (`SkyIslandForms.Lay`), the drums and bounds round them, its feature roll. A `SkyLobe` is an ellipse in plan with a gentle
-  rise over it and a rounded hull of its own depth under it; a `SkyTube` is a neck or arch of rock, or hollow, a hole.
+  rise over it and a rounded hull of its own depth under it (deep hulls get two drums, the lower one narrower, so the air beside a
+  belly stays free); a `SkyTube` is a neck or arch of rock, or hollow, a hole.
+  From `KeelFromReach` up a hull, cluster or ledge also gets a **keel** (`SkyIslandKeel`): its middle hulls hang deeper and a broad
+  round lobe a little off the middle hangs under them, deeper for its size the larger the island (`KeelMinShare..KeelMaxShare` of the
+  reach); a crescent only fills out, the other forms keep theirs. `MaxDrop` bounds the land, `MaxHang` what hangs under the deepest.
 - The **body** (`SkyIslandPlan.Body`, `SkyIslandBuilder`, cached in `SkyIslandBodies`): the lobes softly joined, bent by a
   broad and a fine 3D noise (227, 228; the hills by 229, the knolls by 238), taken on a 4-block lattice and interpolated, cut into spans
-  (`SkySpan`), slivers and low gaps closed, only the biggest connected piece kept. The stamp, `BlockAt`, `CollectSpans`, the
+  (`SkySpan`), slivers and low gaps closed, only the biggest connected piece kept. Before the cut into spans some islands of every tier
+  get **pockets** (`SkyIslandPockets`, `PocketChance`, `PocketMost`): scoops, slanted slots, low overhangs and pairs of nostrils in the
+  underside and low flanks (`SkyPocket`), carved out of the cell mask only where rock stays over, behind and beside them, so none opens
+  the land above; the ordinary vines and pods hang in them. The stamp, `BlockAt`, `CollectSpans`, the
   trees, the ruins and the clouds all read the one built body, so they agree by construction. **A column may hold several
   spans of one island** (`SkyIslandBody.At`, bottom up); `SkyIslandGenerator.TryGetColumn` answers the highest.
 
@@ -611,7 +618,7 @@ give it a value, a band of the roll and a case in `Build` (it gets the built bod
 reshapes the body before it is built belongs in `SkyIslandForms` as lobes and hollow tubes. **What stands on or hangs under an island asks `SkyIslandGround`**: `TryFindLevel(island, half, maxStep, roll, ...)` picks
 a dry, level square under open sky (sky ruins, citadels and orchard pools use it; the spots are kept with the body), and
 `TryUnderside(island, x, z, out bottom)` gives the cell something hangs from. `OrganicIslandTests`;
-`visual-examples/sky-chaos.json` and `sky-storeys.json` (`VOXEL_TIME=147`).
+`visual-examples/sky-chaos.json`, `sky-giants.json` and `sky-storeys.json` (`VOXEL_TIME=147`).
 
 The islands' mobs go by **zones**: one hashed
 candidate per `ZoneCellBlocks` cell (`TerrainSites.TryRoll`, salt "SKYZ"), its radius

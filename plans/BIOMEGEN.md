@@ -895,7 +895,7 @@ Hash salts (no noise, SplitMix64.Hash(cell, Seed ^ salt), so a new one re-lays n
   ruins 0x5E7A-0x5E7D (RuinPlacement, one per kind), waystone satellites 0x5E7E (WaystonePlacement),
   battle towers 0x5E7F (TowerPlacement, cell 1536; BT-2), tower ruin 0x5E80 (TowerRuin, BT-8),
   cave biome accents 0x43415645 (CaveBiomes.BlockFor, through HellBiomes.Hash),
-  sky storeys (Dynamic only): organic islands 0x534B5633 "SKV3" + tier (SkyIslandSites), high landmasses 0x534B5948 "SKYH" (SkyLandmasses), their plates PlateSalt + 1 ("SKYQ"),
+  sky storeys (Dynamic only): organic islands 0x534B5632 "SKV2" + tier (SkyIslandSites; the great tier is still "SKV3"), their pockets 0x504F434B "POCK", high landmasses 0x534B5948 "SKYH" (SkyLandmasses), their plates PlateSalt + 1 ("SKYQ"),
   sky trees and citadels of storey s their salt + 0x100 x s; the high landmasses sample the landmass hill and keel
   noises (177, 178) 7919 blocks off in x (SkyLandmasses.HighNoiseOffset), no new noise offset; the cloud batches
   0x534B5943 "SKYC" + slot (SkyCloudBatches, Dynamic only)
@@ -1571,7 +1571,9 @@ unchanged); 23 of 300 random chunk columns changed.
 * **The sky's islands have a new shape (2026-12-27).** Existing Dynamic seeds regenerate every unmodified sky chunk (320..1120)
   with the organic islands and the rounded landmass plates (`WorldGen/Sky/Islands/`, `SkyPlateLand`); fewer cells roll a
   landmass. Sky ruins, waystones, citadels and some gardens move with them, so a player-built chunk up there shows seams at its
-  edge. Legacy worlds are untouched (`LegacySkyIdentityTests`).
+  edge. Legacy worlds are untouched (`LegacySkyIdentityTests`). The giant tier, the bigger sizes, the keels and the pockets that
+  followed re-lay the same chunks once more: the great, middle and small islands keep their rolled places, but not their size, and
+  those a giant or a bigger neighbor crowds move or go.
 * **Rock monoliths re-lay their sites (2026-12-23).** Existing Dynamic seeds regenerate their unmodified chunks with the
   monolith groups (`MonolithSites`, hashed sites with salt 0x4D4F4E4F, no new noise), so seams appear at the edge of
   edited chunks there; an anomaly within its `LandmarkGap` of a group moves to another spot or cell, and ruins and towers

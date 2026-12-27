@@ -464,7 +464,7 @@ OpenGLTest/
       SimulationConfig.cs      # fluid tick, tree felling, reactive growth, leaf decay, ash, saplings, the heatsWater reach limit
       KilnConfig.cs            # the kiln's share of a campfire's cooking time
       SignConfig.cs            # signs: lines, characters, the most kept, how far and how big the writing draws
-      SkyIslandBodyConfig.cs   # a Dynamic world's organic sky islands: size tiers, spacing, body noises, lakes, caches
+      SkyIslandBodyConfig.cs   # a Dynamic world's organic sky islands: size tiers, spacing, body noises, keels, pockets, lakes, caches
       SkyGroundConfig.cs       # a Dynamic world's sky ground: soil and flanks, woods, trees, plants, ponds, balancing stones
       SkyWonderConfig.cs       # the strange islands: how often, the hollow's room and garden, the grove, the waterfall
       SkyHomeConfig.cs         # the sky people's homes: cells, shares, tries, foot and path limits, the hamlet, the foxes' draw

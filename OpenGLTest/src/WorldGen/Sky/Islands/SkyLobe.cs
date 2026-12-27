@@ -16,9 +16,9 @@ internal readonly record struct SkyLobe(float X, float Y, float Z, float RadiusX
     /// <summary>How far its tilt lifts or drops its rim.</summary>
     internal float TiltReach => Radius * MathF.Sqrt(TiltX * TiltX + TiltZ * TiltZ);
 
-    /// <summary>1 in the middle of the lobe, 0 on its surface, under 0 outside. <paramref name="relief"/> scales how high
-    /// the land stands here.</summary>
-    internal float DensityAt(float x, float y, float z, float relief)
+    /// <summary>The lobe in the column at (<paramref name="x"/>, <paramref name="z"/>), where <paramref name="relief"/> scales
+    /// how high its land stands.</summary>
+    internal SkyLobeColumn In(float x, float z, float relief)
     {
         var dx = x - X;
         var dz = z - Z;
@@ -27,15 +27,6 @@ internal readonly record struct SkyLobe(float X, float Y, float Z, float RadiusX
         var u = (dx * cos + dz * sin) / RadiusX;
         var v = (dz * cos - dx * sin) / RadiusZ;
         var h2 = u * u + v * v;
-        var dy = y - Y - dx * TiltX - dz * TiltZ;
-        if (dy >= 0f)
-        {
-            // Land: a gentle rise from the rim, not half a ball
-            var rise = dy / (Top * relief);
-            return 1f - MathF.Sqrt(h2 + rise * MathF.Sqrt(rise));
-        }
-
-        var drop = -dy / Bottom;
-        return 1f - MathF.Sqrt(MathF.Pow(h2, Belly * 0.5f) + (Belly < 2f ? drop * MathF.Sqrt(drop) : drop * drop));
+        return new SkyLobeColumn(Y + dx * TiltX + dz * TiltZ, h2, MathF.Pow(h2, Belly * 0.5f), Top * relief, Bottom, Belly < 2f);
     }
 }
