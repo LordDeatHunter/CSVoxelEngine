@@ -692,6 +692,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   collision and the falling-cube shove in BodyCollision.cs, the DDA walk in
                                #   Interaction/BlockRaycaster.cs
       CameraMode.cs            # F5 camera modes, FirstPerson -> Shoulder -> Orbit
+      HotCarry.cs              # what hot metal and full crucibles on the hotbar burn off their carrier
       DeathMessages.cs         # the death line from the blow PlayerHealth recorded
       FallTracker.cs           # GL-free fall-damage rule: peak/grounded chain fed one feet height at a time
                                #   (singleplayer's LocalPlayer.UpdateHealth and each ServerPlayer's accepted states)

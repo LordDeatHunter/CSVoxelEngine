@@ -495,6 +495,10 @@ public sealed class ItemDefinition
         /// <see cref="Cooling"/>.</summary>
         public float? DeepCooling { get; set; }
 
+        /// <summary>The share of the burn of hot things in the hotbar gloves hold off, 0..1 (only legal in the
+        /// <c>gloves</c> slot). See <see cref="Player.HotCarry"/>.</summary>
+        public float? Heatproof { get; set; }
+
         /// <summary>A grappling hook's flight and rope (required in, and only in, the <c>grapple</c> slot). See
         /// <see cref="Items.GrappleProfile"/>.</summary>
         public GrappleDefinition? Grapple { get; set; }

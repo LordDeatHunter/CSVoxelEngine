@@ -6064,6 +6064,25 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void HotMetalOnARemotePlayersHotbarBurnsThemOnTheServerUntilTheyThrowItAway()
+    {
+        using var smith = Connect("Smith");
+        PrepareArena(smith.Server!.Value.Spawn);
+        var hot = HotMetals.Pairs.Values.First();
+        GrantAsSurvival(smith, hot, 5);
+        var player = PlayerOf(smith);
+        var before = player.Health;
+        for (var i = 0; i < 300 && player.Health == before; i++) Tick(0.02);
+        Assert.True(player.Health < before, "the hot metal did not burn");
+        Assert.Equal(DamageSource.HotCarry, player.Status.LastSource);
+
+        player.Inventory.Remove(hot, 5);
+        var cooled = player.Health;
+        for (var i = 0; i < 150; i++) Tick(0.02);
+        Assert.True(player.Health >= cooled, "an empty hand went on burning");
+    }
+
+    [Fact]
     public void AHotStackARemotePlayerThrowsIntoWaterCoolsWholeOnTheServerAndCountsAsTheirQuench()
     {
         using var smith = Connect("Smith");
