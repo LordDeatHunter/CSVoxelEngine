@@ -46,6 +46,9 @@ public static class SandwormConfig
     /// <summary>How far under the sand surface the head travels while burrowed.</summary>
     public const float BurrowDepthBlocks = 5f;
 
+    /// <summary>How far under the desert's surface a dragonfly wing still calls the worm: a dug pit, not a cave.</summary>
+    public const float SummonDepthBlocks = 10f;
+
     /// <summary>Horizontal speed of the burrowed head at full health: faster than a sprint, so running only buys time
     /// while stamina lasts (CB-9).</summary>
     public const float DigSpeed = 12.5f;

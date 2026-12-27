@@ -235,15 +235,17 @@ public sealed class SandwormManagerTests
     }
 
     [Fact]
-    public void TheSummonWakesAWormOnlyOnDesertSandWithNoneAlive()
+    public void TheSummonWakesAWormAnywhereInTheDesertWithNoneAlive()
     {
         var desert = Desert();
         var forest = Desert(Biome.Forest);
         var manager = NewManager();
 
         Assert.False(manager.CanSummonAt(forest, 0, Top, 0));
-        Assert.False(manager.CanSummonAt(desert, 0, Top + 3, 0));
+        // Any block of the desert will do, and the open air; a cave far under it will not
         Assert.True(manager.CanSummonAt(desert, 0, Top, 0));
+        Assert.True(manager.CanSummonAt(desert, 0, Top + 3, 0));
+        Assert.False(manager.CanSummonAt(desert, 0, Top - (int)SandwormConfig.SummonDepthBlocks - 2, 0));
 
         var worm = manager.Summon(desert, 0, Top, 0)!;
         Assert.Equal(SandwormPhase.Thump, worm.Phase);

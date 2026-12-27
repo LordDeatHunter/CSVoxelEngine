@@ -45,7 +45,7 @@ the treasury opens behind him. The [khopesh](/game/items/pharaohs_khopesh) lies 
 
 <ModelViewer kind="entity" id="sandworm" />
 
-It never comes by itself. Use a [dragonfly wing](/game/items/dragonfly_wing) on desert sand or sandstone to call it.
+It never comes by itself. Use a [dragonfly wing](/game/items/dragonfly_wing) anywhere in the desert to call it.
 
 - The plated body takes little damage. Hit the **head** and the **tail**.
 - The tail slam is stopped only by a shield. Jump the shockwave.

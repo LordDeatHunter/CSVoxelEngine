@@ -180,12 +180,12 @@ public interface IItemUseWorld
     bool Till(Vector3 cell);
 
     /// <summary>
-    /// Wakes the boss <paramref name="entity"/> at the aimed solid <paramref name="cell"/> (a dragonfly wing's
-    /// sandworm: the cell must be desert sand, and only one may be alive). A world that simulates spawns it, a
+    /// Wakes the boss <paramref name="entity"/> at the aimed <paramref name="cell"/>, or where the player stands when it is
+    /// null (a dragonfly wing's sandworm: the column must be desert, and only one may be alive). A world that simulates spawns it, a
     /// client only judges the same rule as a prediction. False where it cannot be woken, so the use is never
     /// spent for nothing.
     /// </summary>
-    bool SummonBoss(string entity, Vector3 cell);
+    bool SummonBoss(string entity, Vector3? cell);
 
     /// <summary>
     /// Sets up the fixture <paramref name="entity"/> (a training dummy) in front of the face <paramref name="normal"/> of

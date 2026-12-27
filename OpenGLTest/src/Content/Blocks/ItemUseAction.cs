@@ -89,7 +89,7 @@ public enum ItemUseAction
 
     /// <summary>
     /// Wakes the boss named by the item's <c>use.entity</c> at the aimed cell (a dragonfly wing, <see cref="SummonItem"/>),
-    /// spending one unit. Refused, and not spent, where the boss cannot be summoned (not on desert sand, or one
+    /// spending one unit. Refused, and not spent, where the boss cannot be summoned (outside the desert, or one
     /// is already alive).
     /// </summary>
     Summon,

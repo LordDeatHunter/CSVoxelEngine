@@ -628,8 +628,8 @@ the ground marks, their wire, the roots and boulders posed from them and the cue
 
 The desert boss (`plans/SANDWORM.md`, tuning in `SandwormConfig`): a chain of 14 rigid segments sharing one health pool, summoned
 with a **dragonfly wing** (`use.action: "summon"`, `use.entity: "sandworm"`, `SummonItem`, a drop of the dragonfly, never crafted),
-never spawned naturally. Right-clicking desert sand or sandstone (`SandwormManager.CanSummonAt`: loaded sand cell,
-desert column, none alive, room under the hard cap; a client judges the same rule to predict) starts a thump and then the hunt.
+never spawned naturally. Right-clicking anywhere in the desert, at any block or at nothing (`SandwormManager.CanSummonAt`: a loaded cell of a
+desert column at most `SummonDepthBlocks` under the land, none alive, room under the hard cap; a client judges the same rule to predict) starts a thump and then the hunt.
 It burrows **virtually**: it never edits a block, so the edit-path hooks, saves and the journal never see it; a segment under
 the sand is simply not there to hit.
 

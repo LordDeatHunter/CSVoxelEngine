@@ -118,15 +118,16 @@ public sealed class SandwormManager : IMobPopulation
     public bool HasLiving => LivingCount > 0;
 
     /// <summary>
-    /// Whether a dragonfly wing may wake a worm at the solid cell (<paramref name="x"/>, <paramref name="y"/>,
-    /// <paramref name="z"/>): none alive, room under the hard cap, the cell loaded desert sand or sandstone.
+    /// Whether a dragonfly wing may wake a worm from the cell (<paramref name="x"/>, <paramref name="y"/>,
+    /// <paramref name="z"/>): none alive, room under the hard cap, the cell loaded, its column desert whatever block is
+    /// there, and no more than <see cref="SandwormConfig.SummonDepthBlocks"/> under the land, so a wing is not spent in a cave.
     /// </summary>
     public bool CanSummonAt(ChunkManager chunks, int x, int y, int z) =>
         _type != null && !HasLiving && _caps.ForcedRoom > 0
-        && chunks.TryGetCell(x, y, z, out var id, out _) && SandwormGround.IsSand(id)
-        && SandwormGround.IsDesert(chunks, x + 0.5f, z + 0.5f);
+        && chunks.TryGetCell(x, y, z, out _, out _) && SandwormGround.IsDesert(chunks, x + 0.5f, z + 0.5f)
+        && y >= SandwormGround.At(chunks, x + 0.5f, z + 0.5f).SurfaceY - SandwormConfig.SummonDepthBlocks;
 
-    /// <summary>Wakes a worm under the sand at that cell when <see cref="CanSummonAt"/> allows; it begins in its
+    /// <summary>Wakes a worm under the land of that column when <see cref="CanSummonAt"/> allows; it begins in its
     /// thump. Null when refused.</summary>
     public Sandworm? Summon(ChunkManager chunks, int x, int y, int z)
     {

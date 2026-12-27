@@ -697,13 +697,13 @@ internal sealed class MobDirector
     /// <summary>A chest at <paramref name="cell"/> was opened: the sleepers of a dungeon holding it wake.</summary>
     internal void AlarmSleepersAt((int X, int Y, int Z) cell) => _sleepers?.AlarmChest(_chunkManager, cell);
 
-    /// <summary>Whether the boss <paramref name="entity"/> could be woken at the solid <paramref name="cell"/> now
+    /// <summary>Whether the boss <paramref name="entity"/> could be woken from <paramref name="cell"/> now
     /// (the summon item's rule, the same a client predicts).</summary>
     internal bool CanSummonBoss(string entity, Vector3 cell) =>
         _sandworms != null && string.Equals(entity, Sandworm.EntityName, StringComparison.OrdinalIgnoreCase)
         && _sandworms.CanSummonAt(_chunkManager, (int)cell.X, (int)cell.Y, (int)cell.Z);
 
-    /// <summary>Wakes the boss <paramref name="entity"/> at the solid <paramref name="cell"/> when it can be
+    /// <summary>Wakes the boss <paramref name="entity"/> from <paramref name="cell"/> when it can be
     /// (authoritative worlds only); false when refused.</summary>
     internal bool SummonBoss(string entity, Vector3 cell)
     {

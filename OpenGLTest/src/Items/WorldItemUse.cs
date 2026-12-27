@@ -506,8 +506,12 @@ internal sealed class WorldItemUse : IItemUseWorld
         return result.Status == TreeGrowthStatus.Planted;
     }
 
-    bool IItemUseWorld.SummonBoss(string entity, Vector3 cell) =>
-        _clientMode ? _world.CanSummonBoss(entity, cell) : _world.TrySummonBoss(entity, cell);
+    bool IItemUseWorld.SummonBoss(string entity, Vector3? cell)
+    {
+        var eye = ActiveContext.Eye;
+        var at = cell ?? new Vector3(MathF.Floor(eye.X), MathF.Floor(eye.Y), MathF.Floor(eye.Z));
+        return _clientMode ? _world.CanSummonBoss(entity, at) : _world.TrySummonBoss(entity, at);
+    }
 
     bool IItemUseWorld.PlaceEntity(string entity, Vector3 hit, Vector3 normal) =>
         _clientMode

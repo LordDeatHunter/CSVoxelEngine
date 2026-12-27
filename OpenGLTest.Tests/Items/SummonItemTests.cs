@@ -8,8 +8,8 @@ namespace VoxelEngine.Tests.Items;
 
 /// <summary>
 /// The summon item (<see cref="ItemUseAction.Summon"/> / <see cref="SummonItem"/>), here the dragonfly wing: using it on a cell the world
-/// accepts wakes the boss it names and spends one unit; a cell the world refuses, or aiming at nothing, spends
-/// nothing; creative spends none; the content ties the item to a real entity.
+/// accepts wakes the boss it names and spends one unit, and so does aiming at nothing where the user stands; a cell the world
+/// refuses spends nothing; creative spends none; the content ties the item to a real entity.
 /// </summary>
 public sealed class SummonItemTests
 {
@@ -49,13 +49,16 @@ public sealed class SummonItemTests
     }
 
     [Fact]
-    public void AimingAtNothingDoesNothing()
+    public void AimingAtNothingSummonsWhereTheUserStandsAndIsRefusedLikeAnyCell()
     {
-        var world = new StubItemUseWorld { RaycastHits = false };
+        var world = new StubItemUseWorld { RaycastHits = false, StandingCell = new Vector3(7, 8, 9) };
 
         Assert.False(Wing.OnUse(new ItemUseContext(world, 4f, 0), null).Applied);
-        Assert.Empty(world.SummonCalls);
         Assert.Equal(0, world.Consumed);
+
+        world.Summonable.Add((7, 8, 9));
+        Assert.True(Wing.OnUse(new ItemUseContext(world, 4f, 0), null).Applied);
+        Assert.Equal(1, world.Consumed);
     }
 
     [Fact]

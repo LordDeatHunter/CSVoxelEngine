@@ -225,6 +225,9 @@ internal sealed class StubItemUseWorld : IItemUseWorld
         return Plantable.TryGetValue(species, out var cells) && cells.Contains(cell);
     }
 
+    /// <summary>The cell the user stands in, which a summon aimed at nothing uses.</summary>
+    public Vector3 StandingCell { get; set; }
+
     /// <summary>Cells <see cref="SummonBoss"/> accepts, and every call it got.</summary>
     public HashSet<(int, int, int)> Summonable { get; } = new();
 
@@ -232,9 +235,10 @@ internal sealed class StubItemUseWorld : IItemUseWorld
 
     public bool PlaceEntity(string entity, Vector3 hit, Vector3 normal) => false;
 
-    public bool SummonBoss(string entity, Vector3 cell)
+    public bool SummonBoss(string entity, Vector3? cell)
     {
-        var key = ((int)cell.X, (int)cell.Y, (int)cell.Z);
+        var at = cell ?? StandingCell;
+        var key = ((int)at.X, (int)at.Y, (int)at.Z);
         SummonCalls.Add((entity, key.Item1, key.Item2, key.Item3));
         return Summonable.Contains(key);
     }
