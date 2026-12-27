@@ -200,6 +200,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Item.cs, ItemFactory.cs  # the abstract item; the per-use.action factory building the singletons
       ItemRegistry.cs          # every item by shared id: pure items (vine, branch, flint, ...) plus
                                #   one BlockItem per placeable block
+      WireProfile.cs           # an item that is strung as a wire: flow, insulation, strand texture
       RailRole.cs              # what an item is to the railway (JSON rail): track, cart or chest cart
       ShrapnelProfile.cs       # GL-free one hit's bone-shrapnel payload and the rule that resolves it from the
                                #   held weapon and the worn bone_shrapnel ability
@@ -1033,6 +1034,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         RailPasses.cs          # the track (a stretched piece per half block along each span, matrices and light cached per
                                #   span), the switches' set way, the ghost (green or red), the next start, the section pointed
                                #   out and its cracks, and the carts; their shadow casters
+        WirePasses.cs          # the electric wires: a box piece per stretch of the sag, matrices and light cached per wire,
+                               #   instanced per strand; the ghost (its own color or red) and the shadow casters
         StatuePasses.cs        # the garden statues' figures over their plinth blocks, what they hold, the pieces of broken ones;
                                #   Gather serves the camera and the shadow pass
         EntOakPasses.cs        # the oaks the sleeping forest ents pass for: built on a worker, kept in step with the world and the

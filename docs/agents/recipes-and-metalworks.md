@@ -185,10 +185,15 @@ the whole recipe tree (ingots or blooms, wire cut by hand; in brackets with a cu
 | Mechanical bellows | 112 steel plates, 32 steel springs, 12 steel gears, 8 rubber, a bellows | 156 (140) |
 | Assembler | 144 steel plates, 32 steel springs, 24 steel gears, 128 copper wire, a workbench | 264 (216) |
 | Steam engine and boiler (8 platings) | 224 steel and 96 iron plates, 48 steel springs, 36 steel gears, 256 copper wire, 32 fire bricks | 532 (444) |
+| Dynamo | 304 steel plates, 96 nickel plates, 40 steel gears, 512 copper wire, 64 magnetite, 16 rubber | 696 (568) |
+| Electric motor | 336 steel plates, 144 nickel plates, 48 steel gears, 640 copper wire, 80 magnetite, 24 rubber | 848 (688) |
+| Battery (lead-acid) | 160 steel, 512 lead and 192 nickel plates, 256 copper wire, 128 sulfur, 48 rubber | 992 (928) |
+| Electric furnace (2 coil blocks) | 576 steel and 128 nickel plates, 384 nickel wire, 128 nickel springs, 640 copper wire, 64 fire bricks | 1344 (1024) |
+| Lithium battery (optional) | a battery, 160 steel and 384 nickel plates, 128 copper wire, 64 lithium salt | 1600 (1504) |
 
 What a step takes in bulk an earlier machine makes: plates the trip hammer, springs the coiler, wire the cutter. The parts
 laid by the dozen are not on it and stay cheap: shaft (wood), clutch 2, gearbox 3 and power hub 4 copper plates, the pipes
-half a plate each. The railway's track drive (8 iron plates, 2 iron springs) and the arcana's alembic (16 bronze plates, 8
+half a plate each, and the electric parts (connector, pole, lamp, wire; see `electricity.md`). The railway's track drive (8 iron plates, 2 iron springs) and the arcana's alembic (16 bronze plates, 8
 copper wire) follow their own stage. `MachineLadderTests` holds the rule, not the numbers: each step costs clearly more ore
 than the one before, nothing needs what only itself or a later machine makes, and every machine is on the ladder. A new machine goes onto the test's `Ladder` and into this table.
 
@@ -822,7 +827,7 @@ is no wrought iron: the bloom is the forge metal.
   bloom stacks, the recipe list on each, a pick and the hits that forge it.
 
 **Power networks** (`Simulation/Power/`, tuning `PowerConfig`) turn machines. A block's `power` object
-(`{"kind": "shaft" | "crank" | "water_wheel" | "windmill" | "steam_engine" | "machine" | "gearbox" | "clutch" | "hub", "output",
+(`{"kind": "shaft" | "crank" | "water_wheel" | "windmill" | "steam_engine" | "machine" | "gearbox" | "clutch" | "hub" | "motor", "output",
 "capacity", "draw"}`,
 `PowerProfile`, `BlockSchemaParser.ParsePower`; the output, 0..4, and the capacity only on a source, the draw only on a
 machine, both above 0 and at most `PowerProfile.MaxLoad`) makes it a power block: it needs `facing: horizontal` and
@@ -916,7 +921,7 @@ cells. A refused prediction is corrected `WheelShape.Reach` cells round its targ
 `FloodedWheelTests`, `PowerTests`, `GameServerTests.AWaterWheelPlacedInWaterTurns...`; `visual-examples/water-wheel.json`.
 
 **Powered machines** (`Simulation/Power/MachineManager`, `World.Machines`, tuning `MachineConfig`, plans/TODO.md P-21) are
-power blocks of kind `machine` with a `machine` (`"crush" | "saw" | "bellows" | "wash" | "hammer" | "assemble" | "drive" | "coil" | "cut"`, `MachineKind`; a `drive` is the railway's track drive, which `MachineManager` skips: carts read it, see "Drives and buffers" in railway.md) and, for a stamp mill or a
+power blocks of kind `machine` with a `machine` (`"crush" | "saw" | "bellows" | "wash" | "hammer" | "assemble" | "drive" | "coil" | "cut"`, `MachineKind`; a `drive` is the railway's track drive and a `dynamo` the electric networks' source, which `MachineManager` skips: see "Drives and buffers" in railway.md and electricity.md) and, for a stamp mill or a
 sawmill, `seconds` a unit at speed 1 (`PowerProfile.Machine`/`Seconds`, `BlockSchemaParser.ParseMachine` refuses either on
 the wrong block). They join their network like a shaft, and also take a shaft's end against any side (`PowerNetworks.Joins`), and their casings stand
 still while their parts work ("Machine motion" in `animation.md`); `PowerManager.Machines()` lists each with its network's speed.
@@ -931,7 +936,8 @@ no machine works them), less the inputs a saw recipe of the same result already 
 gives, so it needs nothing past the bronze stage. A **cutter** (`cutter`, kind `cut`, a unit a second for a draw of 6) works
 `recipes/cutter` (plates into wire, glass into panes, papyrus into paper, cotton and cloud wool into bandages, each with a
 better yield than by hand) followed by the saw bench recipes of a block that is not wood (stone slabs, stairs and panels,
-which a sawmill cuts too; `BurnRules.IsWood` on the input). Both folders share the quern's schema with an `inputCount`. A
+which a sawmill cuts too; `BurnRules.IsWood` on the input). Both folders share the quern's schema with an `inputCount`. An **assembler** also works `recipes/assemble`, crafting recipes no
+bench lists (`ContentRegistry.AssemblyRecipes`: the insulated wires). A
 machine works the recipe its
 player **picked** with the wrench (`MachineManager.Pick`/`PickAt`, below), or on auto the first that takes what it holds
 (`MachineRecipes.Resolve`). On the authoritative side only, a machine holds up to `MaxMixParts` stacks, each up to

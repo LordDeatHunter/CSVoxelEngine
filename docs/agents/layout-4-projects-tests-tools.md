@@ -163,6 +163,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   biome atmosphere (CaveClimateTests)
     Surfaces/                  # emissive, forcefield (at rest and struck), glass, grass, ice, lava, leaf and ore twins, the snow sparkle shader term
     Water/                     # deep-water fog, the waterline fresnel, sun glitter, the shore foam shader term
+  Electricity/                 # ElectricityTests: a wire paid and dropped once, reach and blocks, a battery's charge through
+                               #   break, pack and placing, the save, the dynamo and motor loop running down
   Entities/                    # the Mob base and the shared mob rules (caps, targets, notice, interest, fall,
                                #   lava, ledge, loot, body separation, only hostiles as champions), clips and the animator, drops, projectiles,
                                #   damage numbers
@@ -728,6 +730,9 @@ tools/                                # asset generators: models, animation clip
   generate-centipede-gear-sprites.py  # deterministic placeholder centipede hide, salted hide, leather and armor icons: the
                                       #   leather armor's outlines filled with overlapping lit plates; USER_TODO.md; --check
   generate-metal-chain-sprites.py     # one chain pattern in seven metal palettes; --check
+  generate-electric-art.py            # the electric networks' placeholder tiles, bulbs, wire strands, insulated wire sprites and
+                                      #   effect icon; USER_TODO.md
+  generate-electric-models.py         # their block models: connector, pole, dynamo, motor, furnace, batteries, lamps; USER_TODO.md
   generate-railway-art.py             # the railway's placeholder art: track and cart skins, item sprites, drive and buffer
                                       #   tiles, the track piece and minecart bbmodels (see USER_TODO.md)
   generate-metal-plate-sprites.py     # the hand-drawn plate (calm banded face, bright rim) repainted in each metal's swatches; --check
