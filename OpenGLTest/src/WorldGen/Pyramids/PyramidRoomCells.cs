@@ -81,6 +81,8 @@ internal static class PyramidRoomCells
         }
         if (r.Kind == PyramidRoomKind.BoulderRun && side != 0 && IsAlcove(r, a) && h >= 1 && h <= 3) return BlockType.Air;
 
+        if (PyramidMural.CellAt(s, r, a, b, h) is var mural && mural != StructureCell.None) return mural;
+
         // Braziers set into the long walls, clear of the doorways' lanes
         if (h == 3 && side != 0 && length >= 9 && (a == 1 || a == length - 2))
             return StructureCell.Pack(PyramidPalette.Brazier, 0);

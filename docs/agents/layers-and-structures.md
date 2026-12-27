@@ -696,6 +696,12 @@ pyramid, each chunk writing a whole stone or none, locked, inside the entry hall
 nothing between it and the doorway, a body two wide walking from the doorway round it to every doorway of the hall, and a
 traveler landing inside the hall beside or ahead of it looking the way in. `visual-examples/pyramid-entrance.json` films it.
 
+**The mural.** `PyramidMural` sets one painting two blocks wide and two high into the antechamber's far wall beside
+the doorway to the burial chamber, in place of that end's brazier and a plain brick clear of the opening: a sandworm rearing out of the dunes at a dragonfly, the hint that a dragonfly's wing calls
+it (see "Sandworm" in `tower-and-bosses.md`; the worm comes after the pharaoh on the ladder). Its quarters are four plain
+`siteLocked` cubes, `pyramid_mural_top_left` and so on, each showing its quarter on all four sides; which stands where follows
+from the site's facing. `visual-examples/pyramid-mural.json` films it.
+
 **Finding one.** `/locate pyramid` and the pyramid map (see "Tower, volcano and pyramid maps" in `player-systems.md`)
 share `StructureLocator.TryFindPyramid` over `PyramidPlacement.TryFindNearest` (within `PyramidConfig.LocateRings` cells,
 nearest first, skipping what an imported map covers). It names the mouth of the entrance tunnel and lands on the approach

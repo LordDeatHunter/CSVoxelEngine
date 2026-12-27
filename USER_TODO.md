@@ -451,6 +451,11 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
 - [ ] **Lost Garden leaf floor and climb** — `blocks/garden_leaf_tile.png`, `_withering.png`, `_lit.png` (with a glow mask; whole
   tiles must all look alike, so none gives the way away), `garden_start_stone.png` (two footprints), `garden_moss.png`
   (seamless) and `garden_crown_flower_closed.png`, `_open.png` (with a glow mask), from the same script.
+- [ ] **Pyramid mural** — `blocks/pyramid_mural_top_left.png`, `_top_right.png`, `_bottom_left.png`, `_bottom_right.png`, one 64 x 64
+  painting (a sandworm rearing at a dragonfly) cut in four by `tools/generate-pyramid-mural-tiles.py`; `python
+  tools/generate-pyramid-mural-tiles.py sheet.png` writes it whole, 10 times enlarged. The tiles are
+  stored mirrored, as a block's side shows them. Keep the bevel round the outside only,
+  the carved bricks' shades and the invented signs.
 - [ ] **Pyramid tiles** — `blocks/pyramid_bricks.png`, `pyramid_bricks_carved_1.png`..`_3.png`, `pyramid_tiles.png`,
   `pyramid_pillar.png`, `pyramid_pillar_top.png`, `dart_trap.png`, `spike_trap.png`, `spike_trap_spikes.png` (a cutout
   on a clear ground, for a cross or plane model) and the sarcophagus faces `sarcophagus_top.png`, `sarcophagus_foot_top.png`, `_side.png`,

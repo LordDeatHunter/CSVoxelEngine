@@ -42,6 +42,11 @@ internal static class PyramidPalette
         Cobweb = Id("cobweb");
         Waystone = Id("waystone_pyramid");
         WaystoneUpper = Id("waystone_pyramid_upper");
+        MuralQuarters =
+        [
+            Id("pyramid_mural_bottom_left"), Id("pyramid_mural_bottom_right"),
+            Id("pyramid_mural_top_left"), Id("pyramid_mural_top_right"),
+        ];
     }
 
     internal static ushort Bricks { get; }
@@ -80,6 +85,8 @@ internal static class PyramidPalette
     /// <summary>The pyramid's one waystone's lower half and, over it, its upper half (<see cref="PyramidWaystone"/>).</summary>
     internal static ushort Waystone { get; }
     internal static ushort WaystoneUpper { get; }
+    // The mural's quarters: the lower left and right, then the upper
+    private static ushort[] MuralQuarters { get; }
 
     /// <summary>The chest tiers (<c>blocks/pyramid_chest.json</c>'s <c>chest.tiers</c>): a tomb's, a reward room's (the
     /// hidden niche and the false burial chamber) and the treasury's one.</summary>
@@ -91,6 +98,9 @@ internal static class PyramidPalette
     /// from its middle along the world axis it lies on (-1..1).</summary>
     internal static ushort SlabBlock(int row, int toward) =>
         (toward == 0 ? SlabMiddles : toward < 0 ? SlabNear : SlabFar)[row];
+
+    /// <summary>The block of a quarter of the mural (<see cref="PyramidMural"/>), as somebody facing it sees it.</summary>
+    internal static ushort MuralQuarter(bool top, bool right) => MuralQuarters[(top ? 2 : 0) + (right ? 1 : 0)];
 
     /// <summary>The engine facing (north -Z 0, south +Z 1, west -X 2, east +X 3) of a front looking along world (dx, dz).</summary>
     internal static byte FacingOf(int dx, int dz) => dz < 0 ? (byte)0 : dz > 0 ? (byte)1 : dx < 0 ? (byte)2 : (byte)3;

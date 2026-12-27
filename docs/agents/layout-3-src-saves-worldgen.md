@@ -966,6 +966,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         PyramidStair.cs        # the spiral stair round a pillar between two levels
         PyramidFeatures.cs     # the places the living side needs: sarcophagi, the throne, the seal cells, the waystone,
                                #   a room by cell
+        PyramidMural.cs        # the 2x2 painting by the antechamber's doorway (a sandworm and a dragonfly), its quarters by facing
         PyramidWaystone.cs     # the one waystone in the entry hall's middle: its dais, braziers, colonnades, facing
         PyramidSarcophagus.cs  # a sarcophagus with a mummy: room, stand cell, yaw, in the burial chamber
         PyramidCoffin.cs       # a coffin's two cells as generated: head, foot and their shared state
