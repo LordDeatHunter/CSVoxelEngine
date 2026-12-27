@@ -4,6 +4,7 @@ using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Models;
+using VoxelEngine.Content;
 using VoxelEngine.Data;
 using VoxelEngine.Graphics;
 using VoxelEngine.Items;
@@ -479,7 +480,9 @@ internal sealed class PlayerPasses : IDisposable
             DrawBlossom(type.Id, flower, blossom, model, viewProj, light);
             return true;
         }
+        _owner.HotDraw = HotMetals.IsHot(type.Id);
         _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
+        _owner.HotDraw = false;
         mesh.Render();
         return true;
     }

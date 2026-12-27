@@ -48,7 +48,8 @@ uniform int uMaterialCount;
 // Emissive textures (EmissiveTerm is the twin): what glows, picked per draw by uEmissiveMode -
 // 0 nothing, 1 the tile table (the tile's strength in uTileMaterials[layer].w, its mask in
 // uEmissiveAtlas, index-parallel to uTextureAtlas, red channel), 2 this draw's own mask
-// (uEmissiveMask, layer 0, red channel) at uEmissiveStrength: an item sprite or an entity skin.
+// (uEmissiveMask, layer 0, red channel) at uEmissiveStrength: an item sprite or an entity skin,
+// 3 hot metal: the heat look in place of the lit color, glowing at uEmissiveStrength.
 // RenderManager.SetDrawUniforms picks it from what is bound on unit 0; the chunk program is
 // always 1. A glowing texel adds its color times mask times strength, unlit, and writes it to
 // the glow buffer.
@@ -373,6 +374,33 @@ vec3 SrgbToLinear(vec3 c)
     vec3 lo = c / 12.92;
     vec3 hi = pow((c + 0.055) / 1.055, vec3(2.4));
     return mix(hi, lo, lessThanEqual(c, vec3(0.04045)));
+}
+
+// Hot metal (HeatLook is the twin; test-fragment.glsl and ui-fragment.glsl carry this block verbatim), in sRGB: the texel's
+// own brightness picks its heat, dull red through orange to yellow, a slow shimmer creeps over the texels, and a share of
+// the metal's hue stays, so copper and silver are told apart while they glow.
+float HeatShimmer(vec2 texel, float time)
+{
+    return sin(time * 1.3 + texel.x * 0.35 + texel.y * 0.5) * 0.6 + sin(time * 2.1 - texel.x * 0.6 + texel.y * 0.27) * 0.4;
+}
+
+vec3 HeatRamp(float heat)
+{
+    const vec3 dull = vec3(0.30, 0.05, 0.03);
+    const vec3 red = vec3(0.78, 0.17, 0.05);
+    const vec3 orange = vec3(0.97, 0.50, 0.12);
+    const vec3 yellow = vec3(1.0, 0.90, 0.52);
+    if (heat < 0.35) return mix(dull, red, heat / 0.35);
+    if (heat < 0.7) return mix(red, orange, (heat - 0.35) / 0.35);
+    return mix(orange, yellow, (heat - 0.7) / 0.3);
+}
+
+vec3 HeatLook(vec3 srgb, vec2 texel, float time)
+{
+    float bright = dot(srgb, vec3(0.2126, 0.7152, 0.0722));
+    float heat = clamp(bright + 0.06 * HeatShimmer(texel, time), 0.0, 1.0);
+    vec3 hue = srgb / max(max(srgb.r, max(srgb.g, srgb.b)), 0.001);
+    return HeatRamp(heat) * mix(vec3(1.0), hue, 0.3);
 }
 
 // Twin copies: sky-fragment.glsl, test-fragment.glsl, cloud-fragment.glsl; C# reference SkyPalette.Sample - change all four together
@@ -1773,7 +1801,13 @@ void main() {
 #else
     int emissiveMode = uEmissiveMode;
 #endif
-    if (!isWater && emissiveMode != 0) {
+    if (emissiveMode == 3) {
+        // The metal is its own light, so only a little of its form is left to the faces' directions
+        vec3 heat = SrgbToLinear(HeatLook(LinearToSrgb(texColor.rgb),
+            floor(fTexCoord * vec2(textureSize(uTextureAtlas, 0).xy)), uTime));
+        col = heat * (0.9 + 0.1 * N.y);
+        emit = heat * uEmissiveStrength;
+    } else if (!isWater && emissiveMode != 0) {
         float strength = 0.0;
         float mask = 0.0;
         if (emissiveMode == 1) {

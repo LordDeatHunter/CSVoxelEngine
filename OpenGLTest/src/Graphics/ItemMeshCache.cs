@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Silk.NET.OpenGL;
 using StbImageSharp;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
@@ -129,7 +130,8 @@ public class ItemMeshCache : IDisposable
         var entry = (PlayerRig.BuildTransformedMesh(_gl, model.Part, HeldModel.ToSpriteSpace),
             TextureLoader.Upload(_gl, model.TexturePixels, model.TextureWidth, model.TextureHeight, IsSrgb));
         GlStateChanged?.Invoke();
-        if (IsSrgb && item.Emissive > 0f)
+        if (HotMetals.IsHot(item.Id)) EmissiveTextures.RegisterHot(entry.Item2);
+        else if (IsSrgb && item.Emissive > 0f)
             RegisterGlow(item, entry.Item2, model.GlowMask, model.TextureWidth, model.TextureHeight);
         return entry;
     }
@@ -175,7 +177,12 @@ public class ItemMeshCache : IDisposable
         // Upload bound and unbound a Texture2DArray on the live active unit; tell whoever is
         // tracking unit state. Only the texture path needs this - BuildMesh touches no unit.
         GlStateChanged?.Invoke();
-        if (type.Emissive > 0f)
+        // A hot piece has a texture of its own beside its cold one's, which is what tells the world program apart the two
+        if (HotMetals.IsHot(type.Id))
+        {
+            EmissiveTextures.RegisterHot(texture);
+        }
+        else if (type.Emissive > 0f)
         {
             var (mask, maskWidth, maskHeight) = type.EmissiveMaskPath is { } maskPath
                 ? FramePixels(type, frame, maskPath)

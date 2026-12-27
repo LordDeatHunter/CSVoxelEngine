@@ -5,6 +5,7 @@ using System.Numerics;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using VoxelEngine.Content.Quests;
+using VoxelEngine.Content;
 using VoxelEngine.Data;
 using VoxelEngine.Graphics;
 using VoxelEngine.Items;
@@ -86,8 +87,13 @@ public class UIRenderer : IDisposable
     // the icon texture of a spritesheet item holds one slice per frame, so picking a frame
     // is picking a mesh, and every frame mipmaps without bleeding into its neighbors.
     private readonly Dictionary<ushort, Mesh[]> _itemFrames = new();
+    // The shimmer clock wraps here, far inside what a float still counts smoothly
+    private const long HotClockMs = 1_000_000;
+    private bool _hot;
     private readonly int _locAlphaCutoff;
     private readonly int _locSrgbTex;
+    private readonly int _locHot;
+    private readonly int _locHotTime;
     // Whether the shared block atlas is SRGB8_ALPHA8 (the game) or linear (the DevStudio);
     // decides whether its icons are re-encoded for the gamma framebuffer.
     private readonly bool _atlasIsSrgb;
@@ -256,6 +262,8 @@ public class UIRenderer : IDisposable
         _shader.SetUniform("uTex", 0);
         _locSrgbTex = _shader.GetUniformLocation("uSrgbTex");
         _shader.SetUniform(_locSrgbTex, false);
+        _locHot = _shader.GetUniformLocation("uHot");
+        _locHotTime = _shader.GetUniformLocation("uHotTime");
 
         // The HUD loads its crosshair and heart textures and meshes here, exactly where they always loaded.
         Hud = new HudRenderer(gl, this);
@@ -893,7 +901,19 @@ public class UIRenderer : IDisposable
             DrawMesh(frames[frame], RectTransform(center, size), tint ?? Rgba.White, texture);
             return;
         }
+        SetHot(HotMetals.IsHot(id));
         DrawTexture(center, size, texture, tint);
+        SetHot(false);
+    }
+
+    // Turns the hot metal look on for one icon and back off after it; a cold icon costs no uniform
+    private void SetHot(bool hot)
+    {
+        if (hot == _hot) return;
+        _shader.Use();
+        _shader.SetUniform(_locHot, hot);
+        if (hot) _shader.SetUniform(_locHotTime, Environment.TickCount64 % HotClockMs / 1000f);
+        _hot = hot;
     }
 
     /// <summary>
@@ -930,7 +950,9 @@ public class UIRenderer : IDisposable
         // behind them for half of every turn
         _shader.Use();
         _shader.SetUniform(_locAlphaCutoff, 0.5f);
+        SetHot(HotMetals.IsHot(itemId));
         DrawMesh(mesh, model, Rgba.White, texture, _itemMeshes.IsSrgb);
+        SetHot(false);
         _shader.SetUniform(_locAlphaCutoff, 0f);
 
         _gl.Disable(EnableCap.DepthTest);
