@@ -43,6 +43,7 @@ public sealed class ShrineFox : Animal
     private FoxTrail? _trail;
     private bool _searched;
     private int _step;
+    private int _detours;
     private int _stageEnd;
     private float _moodTime;
     private float _stuckFor;
@@ -216,7 +217,7 @@ public sealed class ShrineFox : Animal
                 return Vector3.Zero;
 
             case FoxMood.Leading:
-                return FollowTrail(deltaTime);
+                return FollowTrail(deltaTime, chunks);
 
             case FoxMood.Waiting:
                 Wait(deltaTime);
@@ -272,7 +273,7 @@ public sealed class ShrineFox : Animal
         if (!_searched)
         {
             _searched = true;
-            if (!_spent) _trail = FoxTrail.Find(chunks, FeetCell(), Random.Shared);
+            if (!_spent) _trail = FoxTrail.Find(chunks, FeetCell(), Random.Shared, _visitor);
         }
         if (_trail == null)
         {
@@ -294,7 +295,7 @@ public sealed class ShrineFox : Animal
     }
 
     // Toward the next cell of its trail, until the stage is walked
-    private Vector3 FollowTrail(float deltaTime)
+    private Vector3 FollowTrail(float deltaTime, ChunkManager chunks)
     {
         if (_step >= _stageEnd)
         {
@@ -315,12 +316,23 @@ public sealed class ShrineFox : Animal
             return distance > 1e-3f ? to / distance : Vector3.Zero;
         }
 
-        // Getting no nearer (somebody built a wall across its way) it gives the errand up
+        // Getting no nearer (somebody stands in its way, or built a wall across it) it looks for another way from here,
+        // and gives the errand up when there is none or it was held up too often
         _stuckFor = distance < _nearestYet - 0.05f ? 0f : _stuckFor + deltaTime;
         _nearestYet = MathF.Min(_nearestYet, distance);
         if (_stuckFor >= ShrineFoxConfig.StuckSeconds)
         {
-            Leave();
+            var other = _detours++ < ShrineFoxConfig.MaxDetours
+                ? FoxTrail.Find(chunks, FeetCell(), Random.Shared, _visitor)
+                : null;
+            if (other == null)
+            {
+                Leave();
+                return Vector3.Zero;
+            }
+            _trail = other;
+            _step = 0;
+            BeginStage();
             return Vector3.Zero;
         }
         FaceYaw(YawOf(to), deltaTime);

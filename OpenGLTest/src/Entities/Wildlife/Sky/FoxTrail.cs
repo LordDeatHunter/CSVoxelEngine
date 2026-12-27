@@ -39,11 +39,19 @@ internal sealed class FoxTrail
     /// islet a few steps across). The spots <see cref="ShrineFoxConfig.TrailMinSteps"/> to
     /// <see cref="ShrineFoxConfig.TrailMaxSteps"/> away come first, those of a small island
     /// (<see cref="ShrineFoxConfig.TrailShortSteps"/>) only when there are none; of <see cref="ShrineFoxConfig.TrailCandidates"/>
-    /// drawn among them the best covered wins.
+    /// drawn among them the best covered wins. It keeps clear of <paramref name="visitor"/>, or the fox would trot into
+    /// them, unless the only way leads past them.
     /// </summary>
-    public static FoxTrail? Find(ChunkManager chunks, (int X, int Y, int Z) start, Random random)
+    public static FoxTrail? Find(ChunkManager chunks, (int X, int Y, int Z) start, Random random, Vector3? visitor = null)
     {
         if (!CanStand(chunks, start.X, start.Y, start.Z)) return null;
+        if (visitor is not { } eye) return Search(chunks, start, random, Vector3.Zero, 0f);
+        var clear = Math.Clamp(Distance(start, eye) - 1f, ShrineFoxConfig.TrailMinClearBlocks, ShrineFoxConfig.TrailClearBlocks);
+        return Search(chunks, start, random, eye, clear) ?? Search(chunks, start, random, eye, 0f);
+    }
+
+    private static FoxTrail? Search(ChunkManager chunks, (int X, int Y, int Z) start, Random random, Vector3 visitor, float clear)
+    {
         var reached = new Dictionary<(int, int, int), int> { [start] = 0 };
         // Each cell with the index of the one it was reached from and its distance in steps
         var cells = new List<((int X, int Y, int Z) Cell, int From, int Steps)> { (start, -1, 0) };
@@ -52,7 +60,8 @@ internal sealed class FoxTrail
             var (cell, _, steps) = cells[i];
             if (steps >= ShrineFoxConfig.TrailMaxSteps) continue;
             foreach (var (dx, dz) in Sides)
-                if (StepTo(chunks, cell, cell.X + dx, cell.Z + dz) is { } next && !IsAtEdge(chunks, next)
+                if (StepTo(chunks, cell, cell.X + dx, cell.Z + dz) is { } next && Distance(next, visitor) >= clear
+                                                                              && !IsAtEdge(chunks, next)
                                                                               && reached.TryAdd(next, cells.Count))
                     cells.Add((next, i, steps + 1));
         }
@@ -66,6 +75,13 @@ internal sealed class FoxTrail
         way.Reverse();
         var hidden = cells[spot].Cell;
         return way.Count == 0 ? null : new FoxTrail(way, (hidden.X, hidden.Y - 1, hidden.Z));
+    }
+
+    // Over the ground, from the middle of a feet cell
+    private static float Distance((int X, int Y, int Z) feet, Vector3 to)
+    {
+        var way = FloorOf(feet) - to;
+        return MathF.Sqrt(way.X * way.X + way.Z * way.Z);
     }
 
     private static int? PickSpot(ChunkManager chunks, List<((int X, int Y, int Z) Cell, int From, int Steps)> cells,

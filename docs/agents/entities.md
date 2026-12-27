@@ -1361,9 +1361,11 @@ glow layers: `tools/generate-sky-fauna-models.py`.
 - **Shrine fox** (`ShrineFox`, hp 40, no loot, `FoxMood`). It sits facing whoever is within `WatchRangeBlocks`. Somebody
   within `ApproachBlocks` (less for one who sneaks), a creative player too, sends it off along its trail: `FoxTrail.Find`
   walks out over the ground it can step on, so the trail stays on its island, and ends `TrailMin..MaxSteps` away (nearer
-  on small ground) beside a cell of natural earth nobody placed, the most sheltered of those drawn. It trots
+  on small ground) beside a cell of natural earth nobody placed, the most sheltered of those drawn. The trail keeps clear of
+  whoever sent the fox off (`TrailClearBlocks`): through them it would only be shoved back. It trots
   `StageMin..MaxSteps` cells, looks back (`look_back`), sits until its follower is within `FollowBlocks` and goes on; left
-  alone for `GiveUpSeconds` it only watches again and goes on from there. At the end it digs (`dig`), sits by the cache for
+  alone for `GiveUpSeconds` it only watches again and goes on from there. Held up for `StuckSeconds`
+  (somebody in its way, a new wall) it looks for another trail from there, `MaxDetours` times before it slips away. At the end it digs (`dig`), sits by the cache for
   `GuardSeconds`, trots off and vanishes (`vanish`, then `HasStrayed`). With nothing to lead to it just slips away. Hurt, it
   bolts for `BoltSeconds` and is gone. A saved fox remembers only that its cache is dug (`Habit` 1).
   **The cache**: the `unearth` event hands the cell to `FoxCaches` (ticked by `MobDirector` on the authoritative side), which

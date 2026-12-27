@@ -39,6 +39,11 @@ public sealed class ShrineFoxTests
         public readonly ShrineFox Fox;
         public readonly List<FoxMood> Moods = [FoxMood.Watching];
 
+        /// <summary>Where and when each mood began, for a failure's message.</summary>
+        public string Story { get; private set; } = "";
+
+        private float _time;
+
         public Scene(SkyIsle isle, float visitorAt)
         {
             Isle = isle;
@@ -55,7 +60,12 @@ public sealed class ShrineFoxTests
                 eachFrame?.Invoke();
                 Manager.Update(Dt, Isle.Chunks, Drops, [Visitor]);
                 Caches.Update(Manager.Mobs, Isle.Chunks, null);
-                if (Fox.Mood != Moods[^1]) Moods.Add(Fox.Mood);
+                _time += Dt;
+                if (Fox.Mood == Moods[^1]) continue;
+                Moods.Add(Fox.Mood);
+                Story += $"{_time:F1} s {Fox.Mood} at {Fox.Position} facing {Fox.FacingDirection}, visitor {Visitor.Eye}; ";
+                if (Fox.Mood == FoxMood.Leading && Fox.Trail is { } trail)
+                    Story += $"trail {string.Join(' ', trail.Steps.Select(s => $"{s.X},{s.Z}"))}; ";
             }
         }
 
@@ -105,6 +115,39 @@ public sealed class ShrineFoxTests
     }
 
     [Fact]
+    public void ItsTrailKeepsClearOfWhoeverSentItOff()
+    {
+        var isle = new SkyIsle().Lay(-30, -30, 30, 30);
+        var visitor = new Vector3(4f, SkyIsle.FeetY + 1.6f, 0.5f);
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var trail = FoxTrail.Find(isle.Chunks, (0, SkyIsle.FeetY, 0), new Random(seed), visitor);
+            Assert.NotNull(trail);
+            Assert.All(trail.Steps, s =>
+            {
+                var way = FoxTrail.FloorOf(s) - visitor;
+                Assert.True(new Vector2(way.X, way.Z).Length() >= ShrineFoxConfig.TrailMinClearBlocks, $"seed {seed}: {s}");
+            });
+        }
+    }
+
+    [Fact]
+    public void SomebodyStandingInItsWayIsLedRoundThem()
+    {
+        var scene = new Scene(new SkyIsle().Lay(-30, -30, 30, 30), ShrineFoxConfig.ApproachBlocks - 1f);
+        var held = 0f;
+        scene.Run(150f, () =>
+        {
+            // In front of its nose as soon as it is under way, and there they stay a while
+            if (held == 0f && scene.Fox.Mood == FoxMood.Leading && scene.Fox.Velocity.Length() > 2f)
+                scene.Visitor.Eye = scene.Fox.Position + scene.Fox.FacingDirection * 1.5f + Vector3.UnitY;
+            if (scene.Fox.Mood == FoxMood.Leading && scene.Fox.Velocity.Length() > 2f || held > 0f) held += Dt;
+            if (held > 6f) scene.Follow();
+        });
+        Assert.True(scene.Moods.Contains(FoxMood.Digging), scene.Story);
+    }
+
+    [Fact]
     public void ItWatchesWhoeverKeepsTheirDistance()
     {
         var scene = new Scene(new SkyIsle().Lay(-30, -30, 30, 30), ShrineFoxConfig.ApproachBlocks + 8f);
@@ -128,7 +171,7 @@ public sealed class ShrineFoxTests
         });
 
         Assert.NotNull(cache);
-        Assert.True(scene.Moods.Count(m => m == FoxMood.Leading) >= 2, string.Join(", ", scene.Moods));
+        Assert.True(scene.Moods.Count(m => m == FoxMood.Leading) >= 2, scene.Story);
         Assert.Equal([FoxMood.Waiting, FoxMood.Digging, FoxMood.Guarding, FoxMood.Leaving, FoxMood.Vanishing], scene.Moods.TakeLast(5));
         Assert.Empty(scene.Manager.Mobs);
 
@@ -177,7 +220,7 @@ public sealed class ShrineFoxTests
             if (scene.Fox.Mood != FoxMood.Guarding) scene.Follow();
         });
         var saved = MobSaveCodec.Capture(scene.Fox, null).Habit;
-        Assert.NotNull(saved);
+        Assert.True(saved != null, scene.Story);
 
         var later = new Scene(new SkyIsle().Lay(-30, -30, 30, 30), ShrineFoxConfig.ApproachBlocks - 1f);
         later.Fox.RestoreHabit(saved.Value);

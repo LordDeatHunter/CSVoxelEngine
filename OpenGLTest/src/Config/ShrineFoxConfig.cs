@@ -26,13 +26,14 @@ public static class ShrineFoxConfig
     // --- Leading ---
     // A stage is StageMin..MaxSteps cells of the trail; then it looks back and sits until its follower is within
     // FollowBlocks. Nobody within for GiveUpSeconds, or its follower farther than LostBlocks, and it only watches again.
-    // Blocked for StuckSeconds it gives the trail up and slips away.
+    // Blocked for StuckSeconds it looks for another trail, MaxDetours times before it gives up and slips away.
     public const int StageMinSteps = 7;
     public const int StageMaxSteps = 11;
     public const float FollowBlocks = 7.5f;
     public const float LostBlocks = 44f;
     public const float GiveUpSeconds = 30f;
-    public const float StuckSeconds = 4f;
+    public const float StuckSeconds = 1.2f;
+    public const int MaxDetours = 4;
     public const float ArriveBlocks = 0.45f;
 
     // --- The cache ---
@@ -49,10 +50,13 @@ public static class ShrineFoxConfig
     // Found once, by walking out from the fox over ground it can step on: up one block, down TrailDropBlocks, at most
     // TrailMaxCells cells, never within TrailEdgeCells of a long drop. It ends TrailMin..MaxSteps away, or, on ground too
     // small for that, at least TrailShortSteps. Of the spots there the one with the most cover (solid cells beside it, up
-    // to TrailCoverCells) wins, out of TrailCandidates drawn.
+    // to TrailCoverCells) wins, out of TrailCandidates drawn. It passes whoever sent the fox off at TrailClearBlocks, less
+    // when they already stand nearer, but no nearer than TrailMinClearBlocks unless there is no other way.
     public const int TrailDropBlocks = 2;
     public const int TrailMaxCells = 3600;
     public const int TrailEdgeCells = 2;
+    public const float TrailClearBlocks = 6f;
+    public const float TrailMinClearBlocks = 1.8f;
     public const int TrailMinSteps = 24;
     public const int TrailMaxSteps = 44;
     public const int TrailShortSteps = 10;
