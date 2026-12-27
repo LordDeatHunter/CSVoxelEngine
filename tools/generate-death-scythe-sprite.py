@@ -1,8 +1,9 @@
 """Deterministic generator of the Death Scythe's sprite.
 
-The user's own 16x16 drawing, redrawn by hand at 32x32: the same pose, silhouette and colors (its six colors, plus one
-step between the two middle grays, one in the shaft and one for the brightest streak of the edge). A thin bright edge
-runs along the outside of the blade, the inside is dark; the shaft is worn pale in the middle and wrapped below it.
+The user's own 16x16 drawing, redrawn by hand at 32x32: the same pose, silhouette and colors, with
+steps between their grays. The blade is shaded along its curve: a honed edge on the outside with two glints, the dark line
+where it was ground, a face with one slanted glint and a dark inner side; the shaft is worn pale in the middle and
+wrapped below it.
 
 Run from the repo root:
     python -I tools/generate-death-scythe-sprite.py           (writes the sprite)
@@ -14,23 +15,24 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import progression_art_common as art  # noqa: E402
 
-# k j (outlines), i h f (shaft, the blade's dark side), t d (the face), b a (the edge)
-SWATCHES = art.keyed("kjihftdba", "15121a 1c1921 2a2833 383845 5a5e66 747a7f 8d9596 c8cccb e4e9e4")
+# 0-9 the blade from its outline to the brightest glint; k j (outlines), i h f t d the shaft
+SWATCHES = art.keyed("0123456789", "15121a 2a2833 383845 4b4f5a 5f646d 767d82 8d9596 abb2b0 c8cccb eef2ec")
+SWATCHES.update(art.keyed("kjihftd", "15121a 1c1921 2a2833 383845 5a5e66 747a7f 8d9596"))
 
 SCYTHE = (
-    ".............ffffffh............",
-    ".........ffffbbaaabbhhh.........",
-    ".......ffdbbbbbbbbbbbddhh.......",
-    "......fbbbddddddddbbbbbdthh.....",
-    ".....fbbbddtffffftdddbbbddtj....",
-    ".....fbbbdtffffffttdddbbdddtj...",
-    "....fbbdtffhhhffffttdddbdddfdj..",
-    "....fbbthhh...hhjfftdddddtftddj.",
-    "....hdth.........jfftdddtfhfttj.",
-    "....hhh...........jftddtfhhhhfj.",
-    "...................kfttfhhhkkkk.",
-    "....................kttfhkk.....",
-    "...................jdttfhk......",
+    ".............2222111............",
+    ".........22227899872111.........",
+    ".......227889887778876211.......",
+    "......278877665556678765411.....",
+    ".....27876543333345678754310....",
+    ".....288643455444334678654310...",
+    "....28964343222345543578655430..",
+    "....2885321...11035654357646760.",
+    "....2752.........04665435535650.",
+    "....211...........0576533322340.",
+    "...................057542100000.",
+    "....................0654210.....",
+    "...................1786420......",
     "..................jfjjdtfk......",
     ".................jfhhijjk.......",
     "................jfhhik..........",
