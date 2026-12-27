@@ -22,9 +22,15 @@ internal static class RoofedPlatforms
             foreach (var side in (int[])[-Half, Half])
                 kit.Put(u, 1, side, Fence);
         kit.Put(MiddleU, 5, 0, kit.Roll(2) < 0.3f ? Bell : Lantern);
-        StonePlatforms.Table(kit, MiddleU, 0, TeaTable);
         if (kit.Roll(8) < HangingPlatformConfig.ChestChance)
-            kit.PutFacing(MiddleU - 1, 1, kit.Roll(3) < 0.5f ? -1 : 1, PlatformGoods.Better(kit, TeaChest), 1, 0);
+        {
+            // No mat in front of it
+            var side = kit.Roll(3) < 0.5f ? -1 : 1;
+            kit.PutFacing(MiddleU - 1, 1, side, PlatformGoods.Better(kit, TeaChest), 1, 0);
+            kit.KeepLane(MiddleU, side, MiddleU, side);
+        }
+
+        StonePlatforms.Table(kit, MiddleU, 0, TeaTable);
         Outside(kit);
     }
 
@@ -50,8 +56,12 @@ internal static class RoofedPlatforms
         kit.PutFacing(MiddleU - 1, 1, -side, Pillow, 0, -side);
         kit.PutFacing(MiddleU - 1, 1, 0, Quilt, 0, -side);
         if (kit.Roll(8) < HangingPlatformConfig.ChestChance) kit.PutFacing(MiddleU - 1, 1, side, PlatformGoods.Better(kit, HomeChest), 1, 0);
-        else kit.Put(MiddleU - 1, 1, side, Urn);
-        kit.Put(MiddleU, 1, side, kit.Roll(4) < 0.5f ? LowTable : Pot);
+        else
+        {
+            kit.Put(MiddleU - 1, 1, side, Urn);
+            kit.Put(MiddleU, 1, side, kit.Roll(4) < 0.5f ? LowTable : Pot);
+        }
+
         Outside(kit);
     }
 

@@ -35,7 +35,7 @@ internal sealed class HangingSiteSearch
         var hash = SplitMix64.Mix(plan.Hash ^ Salt);
         if (search.Find(hash, null) is not { } first) return null;
         var sites = new List<HangingSite> { first };
-        if (plan.Tier == 0 && SplitMix64.Unit(hash, 0) < HangingPlatformConfig.SecondChance
+        if (plan.Size >= HangingPlatformConfig.SecondMinReach && SplitMix64.Unit(hash, 0) < HangingPlatformConfig.SecondChance
                            && search.Find(SplitMix64.Mix(hash + 1), first) is { } second) sites.Add(second);
         var shafts = new HashSet<(int X, int Z)>();
         foreach (var site in sites)

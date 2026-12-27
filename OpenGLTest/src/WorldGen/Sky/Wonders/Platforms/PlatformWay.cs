@@ -30,15 +30,25 @@ internal static class PlatformWay
             if (v != 0) kit.Put(u, top - 1, lane + v, Beam, kit.AlongU);
         }
 
+        // The gallows on timbers or on thin posts, some under a cap of slates
+        var post = kit.Roll(1) < 0.5f ? Beam : Fence;
+        var capped = kit.Roll(2) < 0.45f;
         foreach (var side in (int[])[-1, 1])
         {
             kit.Put(way - 1, top + 1, lane + side, Fence);
             kit.Put(way + 1, top + 1, lane + side, Fence);
-            for (var row = 1; row <= 3; row++) kit.Put(way, top + row, lane + side, Beam);
+            for (var row = 1; row <= 3; row++) kit.Put(way, top + row, lane + side, post);
         }
 
         kit.Put(way + 1, top + 1, lane, Fence);
-        for (var v = -2; v <= 2; v++) kit.Put(way, top + 4, lane + v, Beam, kit.AlongV);
+        for (var v = -2; v <= 2; v++)
+        {
+            kit.Put(way, top + 4, lane + v, Beam, kit.AlongV);
+            if (!capped) continue;
+            kit.Put(way, top + 5, lane + v, RoofSlab);
+            foreach (var side in (int[])[-1, 1]) kit.PutFacing(way + side, top + 4, lane + v, Eave, -side, 0);
+        }
+
         var lit = kit.Roll(0) < 0.5f ? -2 : 2;
         kit.Put(way, top + 3, lane + lit, Lantern);
 

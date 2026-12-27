@@ -56,8 +56,8 @@ internal static class PlatformGoods
         }
     }
 
-    /// <summary>A chest at the chance of <see cref="HangingPlatformConfig.ChestChance"/>, on the spot farthest from the way in,
-    /// looking at the floor.</summary>
+    /// <summary>A chest at the chance of <see cref="HangingPlatformConfig.ChestChance"/>, on the spot farthest from the way in
+    /// that has room in front, looking at the floor.</summary>
     internal static bool Chest(PlatformKit kit, ushort chest, float chance = HangingPlatformConfig.ChestChance, int row = 1)
     {
         if (kit.Roll(8) >= chance) return false;
@@ -65,6 +65,8 @@ internal static class PlatformGoods
         var farthest = -1;
         foreach (var (u, v) in Spots(kit, row, 9))
         {
+            var (frontU, frontV) = Inward(kit, u, v);
+            if (!kit.IsOpen(u + frontU, row, v + frontV)) continue;
             var away = Math.Abs(u - kit.Site.WayU) + Math.Abs(v - kit.Site.WayV);
             if (away > farthest) (best, farthest) = ((u, v), away);
         }
@@ -72,7 +74,8 @@ internal static class PlatformGoods
         if (best is not { } spot) return false;
         var (du, dv) = Inward(kit, spot.U, spot.V);
         kit.PutFacing(spot.U, row, spot.V, Better(kit, chest), du, dv);
-        kit.KeepLane(spot.U + du, spot.V + dv, spot.U + du, spot.V + dv);
+        // The floor stays free from its front to the middle
+        kit.KeepLane(spot.U + du, spot.V + dv, Math.Sign(spot.U), Math.Sign(spot.V));
         return true;
     }
 

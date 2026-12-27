@@ -6,11 +6,12 @@ namespace VoxelEngine.Config;
 /// </summary>
 public static class HangingPlatformConfig
 {
-    /// <summary>The chance of a platform on an island of the two bigger tiers of at least <see cref="MinReach"/>, and of a second
-    /// one under a great island.</summary>
+    /// <summary>The chance of a platform on an island that may bear a feature of at least <see cref="MinReach"/>, and of a second
+    /// one under an island of <see cref="SecondMinReach"/>.</summary>
     public const float Chance = 0.14f;
     public const float MinReach = 28f;
     public const float SecondChance = 0.5f;
+    public const float SecondMinReach = 48f;
 
     /// <summary>How far a platform may hang under its island's land.</summary>
     public const int Hang = 30;

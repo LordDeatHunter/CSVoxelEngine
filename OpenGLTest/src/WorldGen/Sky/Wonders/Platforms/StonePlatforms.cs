@@ -97,6 +97,9 @@ internal static class StonePlatforms
             kit.PutFacing(0, 1, -2, BrickStairs, 0, -1);
         }
 
+        // Room to walk round the fire
+        kit.KeepLane(-1, -1, 1, 1);
+        kit.KeepLane(1, 1, -1, -1);
         PlatformGoods.Chest(kit, HomeChest);
         PlatformGoods.Stow(kit, 1 + (int)(kit.Roll(5) * 3f));
     }
