@@ -526,6 +526,12 @@ internal ref struct VoxelEmitter
                 LeafFringe.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
                     tShade, tSun, tBlock, tTint, in fields);
 
+            // An untinted turf's blades hang off its sides the same way
+            var next = pIdx + FaceNeighborDelta[face];
+            if (quad.IsFullFace && GrassSkirt.Hangs(type, face, padded[next], paddedState[next]))
+                GrassSkirt.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
+                    tShade, tSun, tBlock, tTint, in fields);
+
             // A crystal or ore block is a plain cube too, so its corners were kept the same way
             if (type.HasCluster && quad.IsFullFace && FaceCluster.Grows(type, padded[pIdx + FaceNeighborDelta[face]]))
                 FaceCluster.Emit(dstVertices, dstIndices, ref dstOffset, type, face, new Vector3(x, y, z),

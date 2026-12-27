@@ -269,16 +269,17 @@ quad, so both paths agree (`LeafFringeTests`). It sways and takes the leaves' bi
 and is an alpha-tested tile in `BlockType.CutoutTiles`. A felled crown (`CellBatchMesher`) carries it too.
 
 **Grass skirt.** A turf block with a `skirt` tile (`BlockType.HasSkirt`/`SkirtTile`, resolved in
-`ModelBakeSteps.ResolveSkirts`; grass and sky grass) hangs one quad of long blades in front of each open side
+`ModelBakeSteps.ResolveSkirts`; grass, sky grass, garden turf, petrified turf and frosted turf) hangs one quad of long blades in front of each open side
 (`GrassSkirt`): hinged on the block's top edge, swung out `SurfaceShadingConfig.GrassSkirtDegrees`, over the ordinary side
 texture, which stays. `GrassSkirt.Hangs` leaves a side bare when its neighbor closes the upper half of it
 (`BlockShape.ClosesUpperSide`: any full cube including glass and leaves, a stair's back, a top slab, a door panel against
-it) or holds a fluid. It takes the side's corner light and AO and the block's biome tint, but its own slope as normal
+it) or holds a fluid. It takes the side's corner light and AO and the block's biome tint if it has one, but its own slope as normal
 (`Vertex.SetModelNormal`), so it is lit between the top and the side. Both mesh paths emit it right after the face, like the
 fringe, and its slice is one of `BlockType.FringeLayers`: it lies in the *fins* part of the mesh, so the **Leaf Fringe
 Distance** option leaves it off far chunks too, and the Fast **Leaves** style hangs none at all, like the fringe
 (`LeafStyle.GrowsFringe`). The tile covers the top 18 of 32 rows (`GrassSkirtLength`,
-`tools/generate-grass-skirt-texture.py`). `GrassSkirtTests`; `visual-examples/grass-skirt.json`.
+`tools/generate-grass-skirt-texture.py`; the untinted turfs' blades and sheets are that art in their own colors,
+`tools/generate-turf-sheets.py`). A slab or stair of turf has neither blades nor a spread. `GrassSkirtTests`; `visual-examples/grass-skirt.json`.
 
 **Top spread.** A block with an `edgeSheet` (`EdgeSheets`, `BlockType.Spreads`/`SpreadTiles`,
 `ModelBakeSteps.ResolveSpreads`; the turfs, sand, gravel, cobblestone, oak planks) creeps onto the tops of the blocks

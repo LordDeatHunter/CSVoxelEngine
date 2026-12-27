@@ -14,6 +14,8 @@ Writes to OpenGLTest/assets/textures/:
 Small fixed palettes, separated ramps, hard pixels; every texel comes from a fixed rule, so re-running reproduces every file.
 Run from anywhere:
     python tools/generate-garden-falls-art.py [--check]     (--check only compares; exit 1 when a file differs)
+
+The turf top is written 32x32: run tools/generate-turf-sheets.py afterwards to make it the 3x3 sheet the block needs.
 """
 import math
 import sys
@@ -179,6 +181,8 @@ def petrify_tile(source, cracks=()):
     """A block's tile in stone: its own colors, ranked from dark to light, spread evenly over the slate ramp."""
     with Image.open(TEXTURES / "blocks" / f"{source}.png") as opened:
         img = opened.convert("RGBA")
+    if img.width == 3 * N:
+        img = img.crop((N, N, 2 * N, 2 * N))  # a 3x3 edge sheet: its top is the middle tile
     shades = sorted({c for _, c in img.getcolors(4096) if c[3]}, key=luminance)
     level = {c: SLATE[round(i * 4 / max(1, len(shades) - 1)) + 1] for i, c in enumerate(shades)}
     out = picture(lambda x, y: level[img.getpixel((x, y))] if img.getpixel((x, y))[3] else CLEAR)

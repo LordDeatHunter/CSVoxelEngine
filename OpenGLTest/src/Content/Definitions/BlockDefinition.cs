@@ -318,8 +318,8 @@ public sealed class BlockDefinition
 
     /// <summary>
     /// Atlas tile of a turf block's skirt: long blades that hang off the block's top edge at an angle, in front of
-    /// each open side (<c>GrassSkirt</c>). Only legal beside a <see cref="BiomeTint"/>, whose palette colors it, so
-    /// name a gray cutout tile.
+    /// each open side (<c>GrassSkirt</c>). A cutout tile, gray beside a <see cref="BiomeTint"/>, whose
+    /// palette then colors it.
     /// </summary>
     public string? Skirt { get; set; }
 

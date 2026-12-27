@@ -177,9 +177,8 @@ internal static class ModelBakeSteps
     }
 
     /// <summary>
-    /// Resolves each block's <c>skirt</c> tile (<see cref="BlockType.SkirtTile"/>). The skirt takes the color of the
-    /// block's biome tint and both mesh paths emit it beside the tinted side, so the block must have one. Its slice joins
-    /// <see cref="BlockType.FringeLayers"/>: run it after <see cref="ResolveBiomeTints"/> and <see cref="ResolveFringes"/>.
+    /// Resolves each block's <c>skirt</c> tile (<see cref="BlockType.SkirtTile"/>). Its slice joins
+    /// <see cref="BlockType.FringeLayers"/>: run it after <see cref="ResolveFringes"/>.
     /// </summary>
     internal static void ResolveSkirts()
     {
@@ -187,8 +186,6 @@ internal static class ModelBakeSteps
         {
             if (definition.Skirt is not { } tile) continue;
             var type = BlockType.ById[id]!;
-            if (type.BiomeTint == null)
-                throw new InvalidOperationException($"Block '{type.Name}' declares a skirt but no biomeTint to color it.");
 
             try
             {

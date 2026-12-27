@@ -14,6 +14,8 @@ cut from; the carved stone is that of garden_stone.py. The four wall tiles share
 cell by cell. Small fixed palettes, separated ramps, hard pixels. Every texel comes from a fixed rule, so re-running
 reproduces every file. Run from the repo root:
     python tools/generate-garden-blocks-art.py [--check]     (--check only compares; exit 1 when a file differs)
+
+The turf top is written 32x32: run tools/generate-turf-sheets.py afterwards to make it the 3x3 sheet the block needs.
 """
 import importlib.util
 import math

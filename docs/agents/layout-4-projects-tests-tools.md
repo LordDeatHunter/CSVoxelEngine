@@ -871,6 +871,8 @@ tools/                                # asset generators: models, animation clip
                                       #   recolored by luminance rank onto fixed ramps (moss patches hashed); USER_TODO.md
   generate-grass-skirt-texture.py    # placeholder grass_side_long_textureless.png, the short side overlay grown to 18 rows
                                       #   (the sky grass's twin comes from generate-sky-soil-art.py, run after it); USER_TODO.md
+  generate-turf-sheets.py            # placeholder 3x3 edge sheets and hanging blades of the garden, petrified and frosted turf, the
+                                      #   grass's in their own colors around their untouched tops; USER_TODO.md
   generate-leaf-fringe-textures.py   # placeholder sparse leaf-fringe tiles: each species' leaf tile kept only inside
                                       #   seeded jagged clumps, wrapped so the tile repeats; USER_TODO.md
   generate-player-hair.py            # the player's 13 short and medium hairstyles (models/player/hair/*.bbmodel, data/look/hair/*.json),

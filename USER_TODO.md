@@ -427,6 +427,10 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
 - [ ] **Lost Garden waterfall** — `blocks/restoring_water.png` (tiles in every direction; the shader adds the milk and the
   moving light), `garden_wet_rock.png`, `garden_pool_bed.png` (glowing pebbles, with a glow mask) and `petrified_key.png` (the
   key's stone skin on `models/block/garden_petrified_key.json`), all from `tools/generate-garden-falls-art.py`.
+- [ ] **Turf edges** — the outer eight tiles of the 96x96 sheets `blocks/{garden_turf,petrified_turf,frost_grass}_top.png`
+  (what the turf lays on the blocks beside it) and the hanging blades `blocks/{garden_turf,petrified_turf,frost_grass}_side_long.png`
+  (32x32, cutout, only the top 18 rows), your grass sheet's shapes in each turf's own colors
+  (`tools/generate-turf-sheets.py`). The middle tiles are the old tops, unchanged.
 - [ ] **Petrified garden blocks** — `blocks/petrified_{turf_top,turf_side,earth,stony_earth,loose_earth,cobble,leaves,leaves_fringe,root_side,root_end,vine,grass,fern,bush,bush_spray,flower,mushroom}.png`
   (32x32, `tools/generate-garden-falls-art.py`): the garden's own tiles in a cold slate ramp, cracked; the waterfall room beyond
   the water's reach.
