@@ -39,9 +39,9 @@ def box(low, high, texture, skip="", **other):
         name = other.get(side, texture)
         face = {"texture": "#" + name}
         if name == "band" and side in ("north", "south", "west", "east"):
-            # One strap of the tile (its rows repeat every 4 units), laid level round every side
+            # From a strap's top edge, laid level round every side at the tile's own scale (it repeats every 8 by 4 units)
             run = (high[0] - low[0]) if side in ("north", "south") else (high[2] - low[2])
-            face["uv"] = [0, 0, min(16, run), min(4, high[1] - low[1])] if run <= 16 else [0, 0, 16, min(4, high[1] - low[1])]
+            face["uv"] = [0, 0, run, high[1] - low[1]]
         faces[side] = face
     elements.append({"from": low, "to": high, "faces": faces})
 
