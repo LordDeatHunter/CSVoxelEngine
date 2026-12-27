@@ -11,8 +11,6 @@ namespace VoxelEngine.Tests.Particles.Crumble;
 /// component that shows them breaking.</summary>
 internal sealed class CrumbleWorld
 {
-    internal const float FrameSeconds = 1f / 60f;
-
     internal CrumbleWorld(bool serverMode = false, int seed = 1)
     {
         (Chunks, Center) = MeshTestWorld.WalledArea();
