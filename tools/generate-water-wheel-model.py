@@ -25,9 +25,9 @@ def rect(width, height, start, turned=False):
     """A tile rectangle of a face's own size, begun at a place of its own; turned lays the tile's grain along the face."""
     if turned:
         width, height = height, width
-    u = (start * 5.0) % max(16.0 - width, 0.001)
-    v = (start * 3.0) % max(16.0 - height, 0.001)
-    return [round(c, 3) for c in (u, v, u + width, v + height)]
+    u = round((start * 5.0) % max(16.0 - width, 0.001), 2)
+    v = round((start * 3.0) % max(16.0 - height, 0.001), 2)
+    return [round(c, 2) for c in (u, v, u + width, v + height)]
 
 
 def box(low, high, faces, angle=0.0):
@@ -63,7 +63,8 @@ for n, (half, z0, z1) in enumerate(((3.5, 2.0, 14.0), (3.5, 2.5, 13.5))):
     box((C - half, C - half, z0), (C + half, C + half, z1), drum, 45.0 * n)
 
 step = 360.0 / SIDES
-half_side = RIM_OUT * math.tan(math.radians(step / 2))
+# To a hundredth, so a face and its tile rectangle are written to the very same length
+half_side = round(RIM_OUT * math.tan(math.radians(step / 2)), 2)
 for r, (z0, z1) in enumerate(RIMS):
     # Spokes: four beams right through the hub, set back into the rim's depth
     for k in range(4):
