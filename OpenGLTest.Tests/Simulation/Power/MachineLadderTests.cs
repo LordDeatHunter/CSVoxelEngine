@@ -38,13 +38,12 @@ public sealed class MachineLadderTests
     // The least a step costs over the one before it: enough to feel, whatever the counts are tuned to
     private const double Climb = 1.1;
 
-    // What one finished machine is crafted from: itself, or its structure's block as many times as it stands of them
+    // What one finished machine is crafted from: itself, or the blocks its structure stands of
     private static IEnumerable<(ushort Id, int Count)> Built(string name)
     {
         var type = ContentRegistry.RequireBlock(name);
-        yield return type.MultiblockSourceId != 0
-            ? (type.MultiblockSourceId, type.MultiblockSize * type.MultiblockSize * type.MultiblockSize)
-            : (type.Id, 1);
+        if (type.Multiblock is not { } pattern) return [(type.Id, 1)];
+        return pattern.Materials.Select(m => (m.Id, m.Required + m.Optional));
     }
 
     [Fact]
@@ -65,7 +64,7 @@ public sealed class MachineLadderTests
     public void EveryMachineAndPowerSourceIsOnTheLadder()
     {
         var known = Ladder.SelectMany(step => step).Concat(OffTheLadder).ToHashSet();
-        foreach (var type in BlockType.Types.Values.Where(t => t.Power != null && (t.HasItem || t.MultiblockSourceId != 0)))
+        foreach (var type in BlockType.Types.Values.Where(t => t.Power != null && (t.HasItem || t.Multiblock != null)))
             Assert.True(known.Contains(type.Name), $"{type.Name} is a machine with no place on the ladder");
     }
 
