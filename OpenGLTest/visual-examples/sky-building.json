@@ -139,7 +139,7 @@
     {"op": "teleport", "pos": [4, 4, 2], "yaw": -90, "pitch": 0},
     {"op": "creative", "on": true},
     {"op": "wait", "seconds": 6},
-    {"op": "grow", "species": "windcedar", "pos": [26, -22], "steps": 400},
+    {"op": "grow", "species": "windcedar", "pos": [26, -22], "steps": 260},
     {"op": "wait", "seconds": 1.5},
     {"op": "teleport", "pos": [14, 7, 8], "yaw": -118, "pitch": -10},
     {"op": "wait", "seconds": 0.6},
