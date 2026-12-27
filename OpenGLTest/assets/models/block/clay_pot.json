@@ -1,5 +1,6 @@
 {
-  // Open vessel with two ear handles and a slip-painted belly.
+  // Open vessel with two ear handles and a slip-painted belly. The handles end where the pot begins: run into it, their
+  // tops would lie in the same plane as its own and flicker.
   "textures": {"particle": "#side", "handle": "station_brass"},
   "elements": [
     {
@@ -124,7 +125,7 @@
       }
     },
     {
-      "from": [2, 6, 6.75], "to": [4, 7, 9.25],
+      "from": [2, 6, 6.75], "to": [3, 7, 9.25],
       "faces": {
         "north": {"texture": "#handle"},
         "south": {"texture": "#handle"},
@@ -146,7 +147,7 @@
       }
     },
     {
-      "from": [2, 10, 7], "to": [5, 11, 9],
+      "from": [2, 10, 7], "to": [4.5, 11, 9],
       "faces": {
         "north": {"texture": "#handle"},
         "south": {"texture": "#handle"},
@@ -157,7 +158,7 @@
       }
     },
     {
-      "from": [12, 6, 6.75], "to": [14, 7, 9.25],
+      "from": [13, 6, 6.75], "to": [14, 7, 9.25],
       "faces": {
         "north": {"texture": "#handle"},
         "south": {"texture": "#handle"},
@@ -179,7 +180,7 @@
       }
     },
     {
-      "from": [11, 10, 7], "to": [14, 11, 9],
+      "from": [11.5, 10, 7], "to": [14, 11, 9],
       "faces": {
         "north": {"texture": "#handle"},
         "south": {"texture": "#handle"},
