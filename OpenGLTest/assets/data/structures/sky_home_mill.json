@@ -3,7 +3,9 @@
   // against the south side.
   // Drawn by tools/build-sky-homes.py.
   "kind": "skyHome",
-  "groundLayer": 1,
+  "groundLayer": 0,
+  "foot": "cobbled_skystone",
+  "entrance": [8, 14],
   "palette": {
     "a": "skystone_bricks",
     "b": "windcedar_planks",

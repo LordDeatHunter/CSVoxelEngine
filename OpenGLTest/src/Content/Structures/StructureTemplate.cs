@@ -12,11 +12,13 @@ public sealed class StructureTemplate
     private readonly int[][] _turns;
 
     internal StructureTemplate(string name, StructureKind kind, bool satellite, float weight, int size, int height,
-        int groundLayer, Biome[]? biomes, int[] cells, bool[] facingCells, RoomSpec? room = null, int? maxStep = null)
+        int groundLayer, Biome[]? biomes, int[] cells, bool[] facingCells, RoomSpec? room = null, HomeSpec? home = null,
+        int? maxStep = null)
     {
         Name = name;
         MaxStep = maxStep;
         Room = room;
+        Home = home;
         Kind = kind;
         Satellite = satellite;
         Weight = weight;
@@ -69,6 +71,9 @@ public sealed class StructureTemplate
 
     /// <summary>Its set, doors and stairs when it is a <see cref="StructureKind.Room"/>, else null.</summary>
     public RoomSpec? Room { get; }
+
+    /// <summary>Its foot and way in when it is a <see cref="StructureKind.SkyHome"/>, else null.</summary>
+    public HomeSpec? Home { get; }
 
     /// <summary>The cell at (x, y, z) after <paramref name="turns"/> clockwise quarter turns: <see cref="StructureCell.None"/>
     /// or a packed <see cref="StructureCell"/>.</summary>

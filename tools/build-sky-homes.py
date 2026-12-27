@@ -48,6 +48,8 @@ class Building:
         self.c = size // 2
         self.cells = {}
         self.stand = 0  # the height of its way in: the layer that stands on the ground
+        self.entrance = None  # the column (x, z) its path begins at, right outside the way in
+        self.foot_layer = None  # the height of the layer its foot is built under, the lowest unless told
 
     def put(self, x, y, z, cell):
         assert 0 <= x < self.size and 0 <= z < self.size, (self.name, x, y, z, cell)
@@ -199,7 +201,12 @@ class Building:
         layers = [["".join(key(self.at(x, y, z)) for x in range(self.size)) for z in range(self.size)]
                   for y in range(low, high + 1)]
         lines = ["{"] + [f"  // {c}" for c in self.comment] + ["  // Drawn by tools/build-sky-homes.py."]
-        lines += ['  "kind": "skyHome",', f'  "groundLayer": {self.stand - low},'] + ['  "palette": {']
+        lines += ['  "kind": "skyHome",', f'  "groundLayer": {self.stand - low},', f'  "foot": "{FOOT}",']
+        if self.foot_layer is not None:
+            lines.append(f'  "footLayer": {self.foot_layer - low},')
+        if self.entrance:
+            lines.append(f'  "entrance": {json.dumps(self.entrance)},')
+        lines.append('  "palette": {')
         lines += [",\n".join(f'    "{k}": {json.dumps(v)}' for k, v in palette.items()), "  },", '  "layers": [']
         lines.append(",\n".join("    [\n" + ",\n".join(f'      "{row}"' for row in layer) + "\n    ]" for layer in layers))
         lines += ["  ]", "}"]
@@ -263,18 +270,13 @@ def lodge():
     for wall in (c - 6, c + 6):
         b.put(wall, 1, c, CROSS)
         b.put(c, 1, c - 6, CROSS)
-    # Eight veranda posts on stone feet, rails on the slanting sides
+    # Eight veranda posts on stone feet
     for x, z in [(c + i * p, c + j * q) for p, q in ((3, 7), (7, 3)) for i in (-1, 1) for j in (-1, 1)]:
         b.put(x, 0, z, BRICK + "_wall")
         for y in range(1, 9):
             if b.at(x, y, z) is not None:
                 break
             b.put(x, y, z, POST)
-    for i in (-1, 1):
-        for j in (-1, 1):
-            for p, q in ((4, 7), (5, 6), (6, 5), (7, 4)):
-                if b.at(c + i * p, -1, c + j * q) is not None and b.at(c + i * p, 0, c + j * q) is None:
-                    b.put(c + i * p, 0, c + j * q, FENCE)
     b.door(c, 0, c + 6, N)
     for x in (c - 1, c, c + 1):
         b.put(x, 2, c + 6, CARVED)
@@ -282,7 +284,7 @@ def lodge():
         b.put(x, 0, c + 6, BRICK)
         b.put(x, 1, c + 6, STUD)
     for x in (c - 2, c + 2):
-        b.put(x, 3, c + 7, HUNG)
+        b.put(x, 2, c + 7, HUNG)
     # Inside: the hearth on stone in the middle, mats round it, beds along the back, stores by the door
     b.box(c - 1, c + 1, -1, -1, c - 1, c + 1, TILE)
     b.put(c, 0, c, "kettle_hearth")
@@ -304,6 +306,7 @@ def lodge():
     for dx, dz in [(-3, -3), (3, -3), (-3, 3), (3, 3)]:
         y = min(y for y in range(3, 14) if b.at(c + dx, y, c + dz) is not None)
         b.put(c + dx, y - 1, c + dz, HUNG)
+    b.entrance = (c, 18)
     return b
 
 
@@ -447,6 +450,7 @@ def hall():
     # Under the carved tile behind the hearth
     b.put(c, -1, c - 3, "carved_skystone")
     b.put(c, -2, c - 3, ("sky_heirloom_chest", S))
+    b.stand, b.entrance = -1, (c, 23)
     return b
 
 
@@ -535,6 +539,7 @@ def mill():
     b.put(6, 0, 6, "clay_pot")
     b.put(8, 0, 5, ("straw_mat", W))
     b.put(8, 2, 5, HUNG)
+    b.stand, b.entrance = -1, (8, 14)
     return b
 
 
@@ -610,6 +615,7 @@ def potter():
     b.put(3, 0, 9, "tea_table")
     b.put(3, 0, 10, ("straw_mat", N))
     b.put(7, 0, 7, ("wooden_crate", W))
+    b.stand, b.entrance = -1, (5, 13)
     return b
 
 
@@ -683,6 +689,7 @@ def gardener():
     b.put(11, 0, 6, "tea_table")
     b.put(10, 0, 6, ("straw_mat", N))
     b.put(5, 0, 6, "clay_pot")
+    b.entrance = (8, 16)
     return b
 
 
@@ -737,6 +744,7 @@ def tea_house():
     b.put(x0 + 4, 1, z0 + 1, ("windcedar_shelf", S))
     b.put(x0 + 1, 1, z0 + 5, ("windcedar_shelf", E))
     b.put(x1 - 1, 0, z1 - 1, "bronze_kettle")
+    b.stand, b.entrance = -1, (c, 14)
     return b
 
 
@@ -814,7 +822,7 @@ def cliff_house():
     b.put(x0 + 2, 0, 10, ("straw_mat", N))
     b.put(x1 - 1, 0, 10, "clay_urn")
     b.put(x1 - 1, 1, 8, ("windcedar_shelf", W))
-    b.stand = rim
+    b.stand, b.foot_layer = rim, rim - 1
     return b
 
 
@@ -853,6 +861,7 @@ def pavilion():
         b.put(x, 0, z, STOOD)
     b.put(c, -1, c, "carved_skystone")
     b.put(c, -2, c, ("sky_heirloom_chest", S))
+    b.stand, b.entrance = -2, (c, 12)
     return b
 
 
@@ -885,6 +894,7 @@ def gate():
         b.put(x, 7, c, ROOF + "_slab")
     b.put(c - 4, 7, c, (ROOF + "_stairs", W))
     b.put(c + 4, 7, c, (ROOF + "_stairs", E))
+    b.entrance = (c, 8)
     return b
 
 
@@ -898,6 +908,26 @@ def garden():
         b.put(x, 0, z, BRICK + "_wall")
     b.put(2, 1, 8, STOOD)
     crops(b, 1, 7, 1, 6, 4, ["barley_crop", "wheat_crop", "wheat_crop", "", "barley_crop", "wheat_crop"])
+    b.entrance = (4, 9)
+    return b
+
+
+def yard():
+    """The middle of a hamlet's yard: a hearth that still burns, a bench to each side of it, a lantern at each corner."""
+    b = Building("sky_yard", 7, ["The middle of a hamlet's yard: a fire in the open, a bench to each side, lanterns at the corners."])
+    c = b.c
+    b.box(0, 6, -1, -1, 0, 6, TILE)
+    b.ring(1, 5, -1, -1, 1, 5, BRICK)
+    for x, z in [(0, 0), (6, 0), (0, 6), (6, 6)]:
+        del b.cells[x, -1, z]
+    b.box(c - 1, c + 1, -1, -1, c - 1, c + 1, "carved_skystone")
+    b.put(c, 0, c, "everburning_hearth")
+    for a in (-1, 0, 1):
+        for x, z in [(c + a, 1), (c + a, 5), (1, c + a), (5, c + a)]:
+            b.put(x, 0, z, PLANK + "_slab")
+    for x, z in [(1, 1), (5, 1), (1, 5), (5, 5)]:
+        b.put(x, 0, z, BRICK + "_wall")
+        b.put(x, 1, z, STOOD)
     return b
 
 
@@ -910,7 +940,7 @@ def lantern():
     return b
 
 
-BUILDINGS = [lodge, hall, mill, potter, gardener, tea_house, cliff_house, pavilion, gate, garden, lantern]
+BUILDINGS = [lodge, hall, mill, potter, gardener, tea_house, cliff_house, pavilion, gate, garden, yard, lantern]
 
 if __name__ == "__main__":
     for make in BUILDINGS:

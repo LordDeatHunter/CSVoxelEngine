@@ -4,6 +4,8 @@
   // Drawn by tools/build-sky-homes.py.
   "kind": "skyHome",
   "groundLayer": 17,
+  "foot": "cobbled_skystone",
+  "footLayer": 16,
   "palette": {
     "a": "windcedar_beam",
     "b": {"block": "windcedar_beam", "stage": 1},

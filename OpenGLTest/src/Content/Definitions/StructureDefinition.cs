@@ -37,6 +37,16 @@ public sealed class StructureDefinition
     /// <summary>The layers, bottom first.</summary>
     public string[][]? Layers { get; set; }
 
+    /// <summary>Sky home only: <c>[x, z]</c>, the column its path begins at, right outside its way in on the south side;
+    /// omitted for a building without a path.</summary>
+    public int[]? Entrance { get; set; }
+
+    /// <summary>Sky home only: the block built down to the land under every solid cell of <see cref="FootLayer"/>.</summary>
+    public string? Foot { get; set; }
+
+    /// <summary>Sky home only: the layer its foot is built under (default 0, the lowest).</summary>
+    public int? FootLayer { get; set; }
+
     /// <summary>Room only: the room set it belongs to (a layout joins rooms of one set).</summary>
     public string? Set { get; set; }
 

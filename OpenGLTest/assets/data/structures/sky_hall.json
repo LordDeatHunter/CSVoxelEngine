@@ -3,7 +3,9 @@
   // under a roof of its own. An heirloom chest stands in the gallery; another lies under the carved tile behind the hearth.
   // Drawn by tools/build-sky-homes.py.
   "kind": "skyHome",
-  "groundLayer": 2,
+  "groundLayer": 1,
+  "foot": "cobbled_skystone",
+  "entrance": [12, 23],
   "palette": {
     "a": "cobbled_skystone",
     "b": {"block": "sky_heirloom_chest", "facing": "south"},

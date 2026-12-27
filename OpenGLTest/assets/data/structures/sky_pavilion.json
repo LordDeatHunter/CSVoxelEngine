@@ -2,7 +2,9 @@
   // The bell pavilion: a bronze bell between four posts under a double roof, a carved stone below it that is not only a stone.
   // Drawn by tools/build-sky-homes.py.
   "kind": "skyHome",
-  "groundLayer": 2,
+  "groundLayer": 0,
+  "foot": "cobbled_skystone",
+  "entrance": [6, 12],
   "palette": {
     "a": {"block": "skystone_bricks_stairs", "facing": "south"},
     "b": "skystone_bricks",

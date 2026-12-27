@@ -494,6 +494,11 @@ timber, slate-blue roof tiles; art from `tools/generate-sky-stone-tiles.py`, `ge
   leans one way seen from the front and the other way when placed from a quarter turn on.
 - **Fittings:** `paper_screen` (a `pane` that lets light through), `paper_lantern` (`hangsOrStands`, always lit, no fuel),
   `straw_mat` (`block/floor_mat`) and the bell.
+- **Furniture** (`tools/generate-sky-furniture.py`): `everburning_hearth` (a fire that needs no fuel and never goes out;
+  light, warmth and a flame, it cooks nothing), `bronze_kettle` and `kettle_hearth` (the kettle on the fire), `low_table` and
+  `tea_table`, `windcedar_shelf` (its boards face the room, back to the wall), a floor bed of `sky_quilt` and
+  `sky_quilt_pillow` (furniture: nobody sleeps through the night in it), and the `sky_home_chest` (`loot/sky_home.json`).
+  The same chest as `sky_heirloom_chest` (`loot/sky_heirloom.json`, better) stands only in worldgen's homes and has no recipe.
 
 **The bronze bell** (`bronze_bell`, cast from bronze, `bell: true`, hung with `support: "above"`): a right-click rings it
 whatever is in hand, and that is all it does. The authoritative side writes the stroke into the state byte (`BellState`: the

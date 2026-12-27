@@ -148,8 +148,31 @@ internal static class StructureLoader
         else if (d.Set != null || d.Doors != null || d.StairsUp != null)
             throw new InvalidOperationException(Fail("has a set, doors or stairsUp but is not a room (\"kind\": \"room\")."));
 
+        HomeSpec? home = null;
+        if (kind == StructureKind.SkyHome) home = CompileHome(d, layers.Length, size, Fail);
+        else if (d.Entrance != null || d.Foot != null || d.FootLayer != null)
+            throw new InvalidOperationException(Fail("has an entrance or a foot but is not a sky home (\"kind\": \"skyHome\")."));
+
         return new StructureTemplate(name, kind, satellite, weight, size, layers.Length, groundLayer, biomes, cells, facing, room,
-            d.MaxStep);
+            home, d.MaxStep);
+    }
+
+    // A sky home names the block of its foot and the layer it stands on; its path begins in one of its own columns or the
+    // first south of them
+    private static HomeSpec CompileHome(StructureDefinition d, int height, int size, Func<string, string> fail)
+    {
+        if (d.Foot is not { } foot || !ContentRegistry.TryResolveBlock(foot, out var block))
+            throw new InvalidOperationException(fail($"has foot '{d.Foot}', which is not a block; a sky home needs one."));
+        var footLayer = d.FootLayer ?? 0;
+        if ((uint)footLayer >= height) throw new InvalidOperationException(fail("has a footLayer outside its layers."));
+        (int X, int Z)? entrance = null;
+        if (d.Entrance is { } at)
+        {
+            if (at.Length != 2 || (uint)at[0] >= size || at[1] < 0 || at[1] > size)
+                throw new InvalidOperationException(fail($"has an entrance that is not [x, z] with x in 0..{size - 1} and z in 0..{size}."));
+            entrance = (at[0], at[1]);
+        }
+        return new HomeSpec(size, entrance, block, footLayer);
     }
 
     // A room stands on its own floor (layer 0) under its own ceiling (its top layer), names its set, and opens at least one

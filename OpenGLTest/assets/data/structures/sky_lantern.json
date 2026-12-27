@@ -3,6 +3,7 @@
   // Drawn by tools/build-sky-homes.py.
   "kind": "skyHome",
   "groundLayer": 1,
+  "foot": "cobbled_skystone",
   "palette": {
     "a": "skystone_bricks",
     "b": "skystone_bricks_wall",
