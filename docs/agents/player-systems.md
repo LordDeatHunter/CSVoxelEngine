@@ -1140,7 +1140,9 @@ shows the same pages.
   nothing. `GhostBlocks` meshes the missing blocks with the chunk mesher (`GhostBlockGeometry`, `CellBatchMesher`) on a
   worker, again only when the set of them changes, outlined until the mesh is in. It draws them after the clouds in two
   sweeps, depth then color, so no inner or hidden ghost face shows, with a block-light floor and a share of a pale color no
-  light touches (`HudConfig.GhostBlock*`), so they read at night and in caves. The structure stays until
+  light touches (`HudConfig.GhostBlock*`), so they read at night and in caves. Opacity and that share are balanced against
+  each other: less opaque, sunlit ground outshines a dark block, and more of the pale share washes it out by day. Judge both
+  with `visual-examples/ghost-blocks.json`, at `VOXEL_TIME=147` and `1494`. The structure stays until
   the book is opened again, which turns to the structure's page with STOP SHOWING on it. It is this client's alone, never
   sent or saved, and only drawn while either hand holds either book.
 - **State, layout, input, drawing**: `GuideView`, `GuideLayout`, `GuideInput` (through `BookInput`, which gives the search field the
