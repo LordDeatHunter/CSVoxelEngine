@@ -501,7 +501,7 @@ Ashlands.
 works. `fireclay` (`LayeredOres.Fireclay`, a `BandedOre` in the `FireclayMinY..FireclayMaxY` band of stone, Dynamic
 worlds only, see "Worldgen") drops four `fireclay_ball`s; two press into two `fireclay_brick_raw`, which a kiln's **bake
 chamber** fires into a `fire_brick`. The alloy furnace's `alloy_bricks` are two fire bricks and the bloomery's
-`bloomery_bricks` two fire bricks and two cobblestone (`KilnBakeTests.TheFurnaceAndBloomeryShellsAreMadeOfABakedMaterial`).
+`bloomery_bricks` two fire bricks and two of the `cobblestone` tag (`KilnBakeTests.TheFurnaceAndBloomeryShellsAreMadeOfABakedMaterial`).
 Coal and charcoal bake into `coke` the same way (`bake/coal.json`, the `coals` tag). **Charcoal** (`item/charcoal`) is coal
 from wood: a log charred in a covered pile ("Charcoal piles" below) or baked in the chamber. It burns as long as coal and
 goes wherever coal goes, through data alone: the `coals` tag (the torch takes `{ "tag": "coals" }`), `furnace_fuel` and
@@ -509,6 +509,14 @@ goes wherever coal goes, through data alone: the `coals` tag (the torch takes `{
 (`KilnProfile.FuelTag`, `BloomeryProfile.FuelTag`, checked once tags load by `RecipeLoader.LoadWorkRecipes`), and its
 hearth then refuses any other fuel (`StationFuel.Accepts`): the alloy furnace burns `tags/furnace_fuel` (coal or charcoal), the
 bloomery `tags/bloomery_fuel` (coke), the mud brick kiln anything.
+
+**The sky people's materials** (the blocks: "The sky people's set" in `content-blocks-items.md`) run through stations the
+game already has. `cobbled_skystone` is a member of the `cobblestone` tag, which the anvil, the quern, `bloomery_bricks` and
+`stamp_mill_frame` take, so an island start loses nothing; it cooks back into `skystone` (`cook/`), the stuff of the bricks,
+and crushes like cobblestone (`crush/`). Roof tiles are fireclay: two `fireclay_ball`s and a cobbled skystone make eight
+`raw_roof_tile`s, the bake chamber fires them one by one into `roof_tile`s, and four with a plank block make two
+`slate_roof_tiles`. The `bronze_bell` is cast in the casting basin from 400 ml of bronze and melts back into as much.
+Windcedar logs go through the saw (`saw/windcedar_log.json`) like any log.
 
 **The bake chamber** (`Simulation/KilnBakeChamber.cs`, `KilnState.Bake`) is a kiln's second slot, there when its
 profile's `bakeCap` is above 0 (the mud brick kiln's 8). `recipes/bake/<input>.json` share the campfire's schema
