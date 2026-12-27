@@ -1,0 +1,4 @@
+{
+  // Every metal's spring (recipes/coil): one for each of metal_wires, wound only by a spring coiler
+  "items": ["item/copper_spring", "item/tin_spring", "item/lead_spring", "item/silver_spring", "item/gold_spring", "item/bronze_spring", "item/pewter_spring", "item/electrum_spring", "item/sterling_spring", "item/iron_spring", "item/steel_spring", "item/rimesteel_spring", "item/magmasteel_spring", "item/vulcanite_spring"]
+}

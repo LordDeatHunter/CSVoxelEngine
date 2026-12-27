@@ -1,0 +1,10 @@
+{
+  // The wirecutter: cuts a metal plate into wire at a workbench (recipes/<metal>_wire.json). A recipe wears it instead of
+  // using it up, one use a plate ("wear" in the recipe), and it breaks once its durability is gone; an assembler uses the
+  // one in its chest the same way. The sprite is placeholder art (tools/generate-wire-sprites.py, USER_TODO.md).
+  "name": "Wirecutter",
+  "description": "Cuts metal plates into wire at a workbench. It wears down with every plate.",
+  "texture": "assets/textures/items/wirecutter.png",
+  "durability": 128,
+  "toolsTab": true
+}

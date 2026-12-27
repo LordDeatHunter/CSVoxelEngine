@@ -1,0 +1,6 @@
+{
+  // A pane cutter breaks less glass than a hand: eighteen panes out of six blocks instead of sixteen
+  "input": "block/glass",
+  "result": "block/glass_pane",
+  "count": 3
+}

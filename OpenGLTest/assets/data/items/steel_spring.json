@@ -1,6 +1,6 @@
 {
-  // A steel spring, the Arc B material that stores a wound-up turn (plans/TODO.md P-19). Placeholder sprite
-  // (tools/generate-steel-part-sprites.py, USER_TODO.md).
+  // Steel Spring: steel wire wound by a spring coiler (recipes/coil/steel_wire.json), the only way to one. Sprite from
+  // tools/generate-wire-sprites.py.
   "name": "Steel Spring",
   "texture": "assets/textures/items/steel_spring.png"
 }

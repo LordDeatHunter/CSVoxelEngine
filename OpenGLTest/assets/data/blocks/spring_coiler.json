@@ -1,0 +1,25 @@
+{
+  // A spring coiler: winds the wire it holds into springs of its metal (recipes/coil) while its power network turns, one
+  // spring every "seconds" at speed 1 (MachineManager), and is the only way to a spring. Its draw is what one hand crank
+  // gives, so the first springs are wound by hand. Right-click with wire puts the stack in; anything else takes it back.
+  // Placed like a shaft.
+  "name": "Spring Coiler",
+  "description": "While powered, winds wire into springs of the same metal. One hand crank can turn it.",
+  "model": "block/spring_coiler",
+  "facing": "horizontal",
+  "axisFromFace": true,
+  "power": { "kind": "machine", "machine": "coil", "seconds": 2, "draw": 4 },
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.03125, 0, 0.03125], "max": [0.96875, 0.28125, 0.96875] },
+    { "min": [0.25, 0.28125, 0.046875], "max": [0.75, 0.84375, 0.234375] },
+    { "min": [0.25, 0.28125, 0.765625], "max": [0.75, 0.84375, 0.953125] },
+    { "min": [0.3125, 0.3125, 0], "max": [0.6875, 0.6875, 1] },
+    { "min": [0.0625, 0.28125, 0.171875], "max": [0.3125, 0.640625, 0.828125] },
+    { "min": [0.75, 0.28125, 0.09375], "max": [0.875, 0.5, 0.90625] }
+  ],
+  "hardness": 5,
+  "sfx": "hit_metal"
+}

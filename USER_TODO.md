@@ -47,8 +47,11 @@
   delete the script once it is replaced.
 - [ ] **Armor models** — Review the individual wearable models and skeleton outfits in `assets/models/armor/`.
 
-- [ ] **Steel spring** — `items/steel_spring.png` is a generated 32x32 five-color stand-in
-  (`tools/generate-steel-part-sprites.py`; delete it once it is replaced).
+- [ ] **Wire, springs and the wirecutter** — `items/<metal>_wire.png` and `items/<metal>_spring.png` (one drawing each,
+  repainted in the plates' ramps for all fourteen metals, the steel spring's old stand-in replaced), `items/wirecutter.png`
+  and the spring coiler's `blocks/wound_wire.png` come from `tools/generate-wire-sprites.py`; the models
+  `models/block/spring_coiler.json` and `cutter.json` are hand-written boxes over the other machines' tiles. Redraw or
+  remodel what you want better, and drop what you replace from the script.
 - [ ] **Washed ores** — `items/washed_<copper|tin|lead|silver|gold>.png` (the crushed sprite with clean glints) and
   `items/<copper|tin|lead|silver>_flecks.png` (a pinch of grains in the crushed colors) are placeholders from
   `tools/generate-washed-ore-sprites.py`. Delete the script once hand-drawn art replaces them.

@@ -10,7 +10,9 @@ namespace VoxelEngine.UI.InventoryPanel;
 /// <summary>
 /// The crafting rules of an <see cref="Inventory"/>: whether a recipe or a batch of it is
 /// affordable with room for the result (and for what the spent ingredients leave behind,
-/// <see cref="Item.CraftRemainderId"/>: a full bucket's empty one), and spending the ingredients for it. Static over the
+/// <see cref="Item.CraftRemainderId"/>: a full bucket's empty one), and spending the ingredients for it. A tool a recipe
+/// only wears (<see cref="CraftingRecipe.Ingredient.IsTool"/>) is counted and spent in uses of its durability instead of
+/// items. Static over the
 /// inventory it is handed, whose pools it reads and changes in place; <see cref="Inventory"/>
 /// forwards its public crafting methods here.
 /// </summary>
@@ -46,7 +48,7 @@ internal static class InventoryCrafting
     internal static bool HasMaterials(Inventory inventory, CraftingRecipe recipe)
     {
         foreach (var ingredient in recipe.Ingredients)
-            if (AvailableFor(inventory, ingredient) < ingredient.Count) return false;
+            if (AvailableFor(inventory, ingredient) < ingredient.Units) return false;
         return true;
     }
 
@@ -64,11 +66,11 @@ internal static class InventoryCrafting
         for (var i = 0; i < recipe.Ingredients.Length; i++)
         {
             var ingredient = recipe.Ingredients[i];
-            var need = ingredient.Count * batch;
+            var need = ingredient.Units * batch;
             if (pickMember != null)
             {
                 var picked = pickMember(i, ingredient);
-                if (!ingredient.Accepts(picked) || inventory.CountFor(picked) < need) return false;
+                if (!ingredient.Accepts(picked) || StockOf(inventory, ingredient, picked) < need) return false;
             }
             else if (AvailableFor(inventory, ingredient) < need) return false;
         }
@@ -112,6 +114,7 @@ internal static class InventoryCrafting
     private static ushort RemainderOf(CraftingRecipe.Ingredient ingredient, int index,
         Func<int, CraftingRecipe.Ingredient, ushort>? pickMember)
     {
+        if (ingredient.IsTool) return 0;
         var id = pickMember != null ? pickMember(index, ingredient) : ingredient.IsTag ? (ushort)0 : ingredient.Id;
         return id == 0 ? (ushort)0 : RemainderOf(id);
     }
@@ -127,8 +130,10 @@ internal static class InventoryCrafting
         for (var i = 0; i < recipe.Ingredients.Length; i++)
         {
             var ingredient = recipe.Ingredients[i];
-            var need = ingredient.Count * batch;
-            if (pickMember != null)
+            var need = ingredient.Units * batch;
+            if (ingredient.IsTool)
+                Wear(inventory, pickMember != null ? [pickMember(i, ingredient)] : ingredient.AcceptedIds, need);
+            else if (pickMember != null)
                 Spend(inventory, pickMember(i, ingredient), need, ref remainders);
             else if (ingredient.IsTag)
             {
@@ -160,11 +165,31 @@ internal static class InventoryCrafting
         if (remainder != 0) (remainders ??= []).Add((remainder, count));
     }
 
-    private static int AvailableFor(Inventory inventory, CraftingRecipe.Ingredient ingredient)
+    // Spends uses off the held tools of these ids, the most worn first, so one is worn out before the next is begun
+    private static void Wear(Inventory inventory, ushort[] ids, int uses)
+    {
+        foreach (var tool in inventory.Tools.Where(t => ids.Contains(t.DefinitionId))
+                     .OrderBy(t => t.Get<DurabilityComponent>().UsesLeft).ToArray())
+        {
+            if (uses <= 0) return;
+            var worn = Math.Min(uses, tool.Get<DurabilityComponent>().UsesLeft);
+            inventory.DamageTool(tool.InstanceId, worn);
+            uses -= worn;
+        }
+    }
+
+    /// <summary>What the inventory holds of <paramref name="id"/> in the unit <paramref name="ingredient"/> takes it in
+    /// (<see cref="CraftingRecipe.Ingredient.Units"/>): items, or the uses left on every tool of it.</summary>
+    internal static int StockOf(Inventory inventory, CraftingRecipe.Ingredient ingredient, ushort id) => ingredient.IsTool
+        ? inventory.Tools.Where(t => t.DefinitionId == id).Sum(t => t.Get<DurabilityComponent>().UsesLeft)
+        : inventory.CountFor(id);
+
+    /// <summary>What the inventory holds of everything the ingredient accepts (<see cref="StockOf"/>).</summary>
+    internal static int AvailableFor(Inventory inventory, CraftingRecipe.Ingredient ingredient)
     {
         var total = 0;
         foreach (var id in ingredient.AcceptedIds)
-            total += inventory.CountFor(id);
+            total += StockOf(inventory, ingredient, id);
         return total;
     }
 
@@ -177,6 +202,7 @@ internal static class InventoryCrafting
         for (var i = 0; i < recipe.Ingredients.Length; i++)
         {
             var ingredient = recipe.Ingredients[i];
+            if (ingredient.IsTool) continue;
             var frees = pickMember != null
                 ? Inventory.RoomOf(pickMember(i, ingredient)) == category
                 : ingredient.AcceptedIds.All(id => Inventory.RoomOf(id) == category);

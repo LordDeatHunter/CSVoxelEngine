@@ -1,0 +1,6 @@
+{
+  // Sterling Wire: a sterling plate cut into lengths, by hand with a wirecutter at a workbench (recipes/sterling_wire.json) or by a cutter,
+  // which gets more out of the plate (recipes/cutter/sterling_plate.json). Sprite from tools/generate-wire-sprites.py.
+  "name": "Sterling Wire",
+  "texture": "assets/textures/items/sterling_wire.png"
+}

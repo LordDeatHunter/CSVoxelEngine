@@ -91,6 +91,18 @@ public static class ContentRegistry
     /// <summary>The ore washer's recipes (<c>recipes/wash</c>, the quern's schema with byproducts): crushed ore into washed
     /// ore and a trace's flecks.</summary>
     internal static readonly List<CrushRecipe> WashRecipes = [];
+
+    /// <summary>The spring coiler's recipes (<c>recipes/coil</c>, the quern's schema with an input count): wire into
+    /// springs, which nothing else makes.</summary>
+    internal static readonly List<CrushRecipe> CoilRecipes = [];
+
+    /// <summary>The cutter's own recipes (<c>recipes/cutter</c>, the quern's schema with an input count): plates into more
+    /// wire than a hand's wirecutter gets, glass into panes, paper and bandages.</summary>
+    internal static readonly List<CrushRecipe> CutterRecipes = [];
+
+    /// <summary>Every one-input recipe only a machine works, beside the crushing it shares with the quern.</summary>
+    internal static IEnumerable<CrushRecipe> MachineOnlyRecipes =>
+        SawRecipes.Concat(WashRecipes).Concat(CoilRecipes).Concat(CutterRecipes);
     internal static readonly List<MoltenMaterial> MoltenMaterialsList = [];
     internal static readonly List<MeltRecipe> MeltRecipes = [];
     internal static readonly List<CastRecipe> CastRecipes = [];
@@ -187,6 +199,8 @@ public static class ContentRegistry
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "quench"), QuenchRecipes, "Quench");
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "saw"), SawRecipes, "Saw");
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "wash"), WashRecipes, "Wash");
+        RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "coil"), CoilRecipes, "Coil");
+        RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "cutter"), CutterRecipes, "Cutter");
         RecipeLoader.LoadMoltenMaterials(Path.Combine(assetsRoot, "data", "molten"));
         RecipeLoader.LoadMeltRecipes(Path.Combine(assetsRoot, "data", "recipes", "melt"));
         RecipeLoader.LoadCastRecipes(Path.Combine(assetsRoot, "data", "recipes", "cast"));
@@ -677,6 +691,8 @@ public static class ContentRegistry
         QuenchRecipes.Clear();
         SawRecipes.Clear();
         WashRecipes.Clear();
+        CoilRecipes.Clear();
+        CutterRecipes.Clear();
         MoltenMaterialsList.Clear();
         MeltRecipes.Clear();
         CastRecipes.Clear();

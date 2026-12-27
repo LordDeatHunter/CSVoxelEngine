@@ -39,5 +39,12 @@ public sealed class RecipeDefinition
 
         /// <summary>Units consumed per craft; default 1.</summary>
         public int? Count { get; set; }
+
+        /// <summary>
+        /// Makes the ingredient a tool the craft uses but does not use up: how many uses of its durability one craft
+        /// wears off it (a wirecutter's cut), in place of <see cref="Count"/>. The item needs a <c>durability</c>.
+        /// Omitted for an ingredient that is consumed.
+        /// </summary>
+        public int? Wear { get; set; }
     }
 }

@@ -1,0 +1,7 @@
+{
+  // Papyrus slit and trimmed with less waste than by hand (recipes/papyrus_paper.json)
+  "input": "item/papyrus",
+  "inputCount": 4,
+  "result": "item/papyrus_paper",
+  "count": 3
+}

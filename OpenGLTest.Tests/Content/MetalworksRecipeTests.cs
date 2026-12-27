@@ -134,9 +134,15 @@ public sealed class MetalworksRecipeTests
         foreach (var recipe in ContentRegistry.CraftingRecipes)
         {
             if (MeltOf(recipe.ResultId) is not { Salvage: true } melt) continue;
-            var took = recipe.Ingredients.Sum(i => i.Count * i.AcceptedIds.Min(id =>
+            var took = recipe.Ingredients.Where(i => !i.IsTool).Sum(i => i.Count * i.AcceptedIds.Min(id =>
                 MeltOf(id) is { } part && part.MaterialId == melt.MaterialId ? part.AmountMl : 0));
             Assert.True(melt.AmountMl * recipe.ResultCount <= took, $"{recipe.Name} gains metal when melted");
+        }
+        foreach (var recipe in ContentRegistry.CoilRecipes.Concat(ContentRegistry.CutterRecipes))
+        {
+            if (MeltOf(recipe.ResultId) is not { Salvage: true } melt) continue;
+            Assert.True(melt.AmountMl * recipe.ResultCount
+                        <= MeltOf(recipe.InputId)!.AmountMl * recipe.Ingredients[0].Count, $"{recipe.Name} gains metal when melted");
         }
         foreach (var recipe in ContentRegistry.WorkRecipes)
         {

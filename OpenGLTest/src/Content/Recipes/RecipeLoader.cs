@@ -6,6 +6,7 @@ using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Data;
 using VoxelEngine.Items;
+using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Content.Recipes;
 
@@ -61,8 +62,9 @@ internal static class RecipeLoader
         return [inputId];
     }
 
-    /// <summary>Loads quern (<c>recipes/crush</c>), water quench (<c>recipes/quench</c>) or sawmill (<c>recipes/saw</c>) recipes, which share one
-    /// schema, into <paramref name="target"/>; <paramref name="kind"/> names them in errors.</summary>
+    /// <summary>Loads quern (<c>recipes/crush</c>), water quench (<c>recipes/quench</c>), sawmill (<c>recipes/saw</c>), ore
+    /// washer (<c>recipes/wash</c>), spring coiler (<c>recipes/coil</c>) or cutter (<c>recipes/cutter</c>) recipes, which share
+    /// one schema, into <paramref name="target"/>; <paramref name="kind"/> names them in errors.</summary>
     internal static void LoadCrushRecipes(string folder, List<CrushRecipe> target, string kind)
     {
         if (!Directory.Exists(folder)) return;
@@ -416,10 +418,16 @@ internal static class RecipeLoader
             if (definition.Input == null || !ContentFiles.TryResolve(definition.Input, out var inputId))
                 throw new InvalidOperationException(
                     $"{kind} recipe '{path}' names input '{definition.Input}', which is not a registered block or item.");
-            return [(inputId, 1)];
+            var inputCount = definition.InputCount ?? 1;
+            if (definition.InputCount != null && kind is not ("Coil" or "Cutter"))
+                throw new InvalidOperationException($"{kind} recipe '{path}' has an inputCount; only a coil or a cutter recipe may.");
+            if (inputCount <= 0 || inputCount > MachineConfig.InputCap)
+                throw new InvalidOperationException(
+                    $"{kind} recipe '{path}' has inputCount {inputCount}; expected 1..{MachineConfig.InputCap}.");
+            return [(inputId, inputCount)];
         }
-        if (definition.Input != null)
-            throw new InvalidOperationException($"{kind} recipe '{path}' names both an input and ingredients; it takes one or the other.");
+        if (definition.Input != null || definition.InputCount != null)
+            throw new InvalidOperationException($"{kind} recipe '{path}' names both an input and ingredients; it takes one or the other, and a mix counts its own.");
         if (kind != "Crush" || definition.Ingredients.Length == 0)
             throw new InvalidOperationException($"{kind} recipe '{path}' has ingredients; only a crush recipe may, and at least one.");
         var ingredients = new List<(ushort Id, int Count)>();
@@ -472,26 +480,47 @@ internal static class RecipeLoader
             if (ingredient.Tag != null && ingredient.Item != null)
                 throw new InvalidOperationException(
                     $"Recipe '{path}' names both item '{ingredient.Item}' and tag '{ingredient.Tag}'; an ingredient takes one or the other.");
+            var wear = ingredient.Wear ?? 0;
+            if (ingredient.Wear != null && (wear <= 0 || ingredient.Count != null))
+                throw new InvalidOperationException(
+                    $"Recipe '{path}' wears an ingredient by {wear} with count {ingredient.Count}; expected a wear of 1 or more and no count.");
             if (ingredient.Tag != null)
             {
                 if (!ContentRegistry.Tags.TryGetValue(ingredient.Tag, out var members) || members.Count == 0)
                     throw new InvalidOperationException(
                         $"Recipe '{path}' names tag '{ingredient.Tag}', which has no loaded members.");
                 ingredients.Add(new CraftingRecipe.Ingredient(0, count, ingredient.Tag,
-                    members.OrderBy(id => id).ToArray()));
+                    members.OrderBy(id => id).ToArray(), wear));
                 continue;
             }
             if (ingredient.Item == null || !ContentFiles.TryResolve(ingredient.Item, out var id))
                 throw new InvalidOperationException(
                     $"Recipe '{path}' names ingredient '{ingredient.Item}', which is not a registered block or item.");
-            ingredients.Add(new CraftingRecipe.Ingredient(id, count));
+            ingredients.Add(new CraftingRecipe.Ingredient(id, count, Wear: wear));
         }
-        if (ingredients.Count == 0)
+        if (ingredients.TrueForAll(i => i.IsTool))
             throw new InvalidOperationException($"Recipe '{path}' has no ingredients.");
+        ValidateTools(ingredients, path);
 
         var stationId = CompileStation(definition.Station, path);
         return new CraftingRecipe(name, resultId, resultCount, ingredients.ToArray(), stationId,
             CompileUpgrade(definition.Upgrade, stationId, path));
+    }
+
+    // A tool a recipe wears has uses to wear off, and is not also an ingredient the same recipe consumes (one stock
+    // would be counted in two units)
+    private static void ValidateTools(List<CraftingRecipe.Ingredient> ingredients, string path)
+    {
+        foreach (var tool in ingredients.Where(i => i.IsTool))
+        foreach (var id in tool.AcceptedIds)
+        {
+            if (ItemRegistry.TryGet(id) is not { MaxDurability: > 0 })
+                throw new InvalidOperationException(
+                    $"Recipe '{path}' wears '{Inventory.DisplayName(id)}', which has no durability to wear.");
+            if (ingredients.Count(i => i.Accepts(id)) > 1)
+                throw new InvalidOperationException(
+                    $"Recipe '{path}' names '{Inventory.DisplayName(id)}', a tool it wears, twice.");
+        }
     }
 
     // The row of the station's upgrades a recipe names, or -1 for none; only a station that lists it may be named

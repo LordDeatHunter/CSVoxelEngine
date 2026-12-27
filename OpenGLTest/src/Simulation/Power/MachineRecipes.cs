@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Content;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.Stations;
 
@@ -13,7 +15,8 @@ namespace VoxelEngine.Simulation.Power;
 /// are its own (<c>recipes/saw</c>: a log into planks and sawdust) followed by every crafting recipe of one ingredient that
 /// needs a station carrying the <c>saw</c> upgrade (planks, slabs, stairs, doors, trapdoors, the wooden gear, shafts and
 /// support beams), less the inputs a saw recipe of the same result already covers (a log is sawn into planks once, with
-/// its sawdust); an assembler's are the workbench recipes that need no upgrade, so it never bypasses one (its
+/// its sawdust); a spring coiler's are its own (<c>recipes/coil</c>); a cutter's are its own (<c>recipes/cutter</c>) followed by
+/// the saw bench recipes of one block that is not wood (stone slabs, stairs and panels); an assembler's are the workbench recipes that need no upgrade, so it never bypasses one (its
 /// workbench carries none). A machine works the recipe its player
 /// picked (<see cref="Resolve"/>), or on <see cref="Auto"/> the first one that takes what it holds.
 /// </summary>
@@ -83,24 +86,35 @@ public static class MachineRecipes
                     .ToList();
             case MachineKind.Wash:
                 return ContentRegistry.WashRecipes.Select(MachineRecipe.From).ToList();
+            case MachineKind.Coil:
+                return ContentRegistry.CoilRecipes.Select(MachineRecipe.From).ToList();
             case MachineKind.Saw:
-            {
-                var own = ContentRegistry.SawRecipes.Select(MachineRecipe.From).ToList();
-                var byHand = ContentRegistry.Recipes
-                    .Where(r => r.Upgrade?.Name == SawUpgrade)
-                    .Select(MachineRecipe.From)
-                    .OfType<MachineRecipe>()
-                    .Select(r => r with
-                    {
-                        InputIds = r.InputIds
-                            .Where(id => !own.Any(s => s.ResultId == r.ResultId && s.Accepts(id)))
-                            .ToList(),
-                    })
-                    .Where(r => r.InputIds.Count > 0);
-                return [.. own, .. byHand];
-            }
+                return WithSawBench(ContentRegistry.SawRecipes, _ => true);
+            case MachineKind.Cut:
+                return WithSawBench(ContentRegistry.CutterRecipes, IsBlockButNoWood);
             default:
                 return [];
         }
     }
+
+    // A machine folder's recipes, then what a saw bench cuts by hand out of the inputs the machine takes, less an input
+    // the folder already works into the same result
+    private static IReadOnlyList<MachineRecipe> WithSawBench(List<CrushRecipe> folder, Func<ushort, bool> takes)
+    {
+        var own = folder.Select(MachineRecipe.From).ToList();
+        var byHand = ContentRegistry.Recipes
+            .Where(r => r.Upgrade?.Name == SawUpgrade)
+            .Select(MachineRecipe.From)
+            .OfType<MachineRecipe>()
+            .Select(r => r with
+            {
+                InputIds = r.InputIds
+                    .Where(id => takes(id) && !own.Any(s => s.ResultId == r.ResultId && s.Accepts(id)))
+                    .ToList(),
+            })
+            .Where(r => r.InputIds.Count > 0);
+        return [.. own, .. byHand];
+    }
+
+    private static bool IsBlockButNoWood(ushort id) => BlockType.ById[id] is { } type && !BurnRules.IsWood(type.Sfx);
 }

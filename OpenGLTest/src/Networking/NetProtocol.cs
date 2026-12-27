@@ -820,8 +820,11 @@ public static class NetFraming
     /// 232: a cell change's placed mark is a byte of marks, with one for a block that was broken
     /// (<see cref="NetCellChange.Broken"/>); an older peer would read a broken cell as a placed one.
     /// 233: the stations a peer is sent end their works with the timers of the aging blocks
-    /// (<see cref="Simulation.Aging.AgingManager"/>); an older peer would misread what follows.</summary>
-    public const int ProtocolVersion = 233;
+    /// (<see cref="Simulation.Aging.AgingManager"/>); an older peer would misread what follows.
+    /// 235: the spring coiler and the cutter (<see cref="Content.Stations.MachineKind.Coil"/>,
+    /// <see cref="Content.Stations.MachineKind.Cut"/>) hold a stack and a picked recipe among the machines, and an
+    /// assembler's picks count the wire recipes; an older peer would pick another recipe or drop the machine.</summary>
+    public const int ProtocolVersion = 235;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

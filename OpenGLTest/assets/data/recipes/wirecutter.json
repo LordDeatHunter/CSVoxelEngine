@@ -1,0 +1,8 @@
+{
+  "result": "item/wirecutter",
+  "station": "block/workbench",
+  "ingredients": [
+    { "item": "item/bronze_plate", "count": 2 },
+    { "item": "item/plank", "count": 2 }
+  ]
+}

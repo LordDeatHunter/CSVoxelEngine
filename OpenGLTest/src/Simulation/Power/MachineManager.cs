@@ -17,7 +17,8 @@ namespace VoxelEngine.Simulation.Power;
 
 /// <summary>
 /// The powered machines (plans/TODO.md P-21): the machine blocks of the power networks (<see cref="PowerKind.Machine"/>)
-/// worked at their network's speed. A stamp mill or a sawmill holds a stack of one input (up to
+/// worked at their network's speed. A stamp mill, a sawmill or another that takes items
+/// (<see cref="MachineKinds.HoldsInput"/>) holds a stack of one input (up to
 /// <see cref="MachineConfig.InputCap"/>, put in by right-click, <see cref="TryInsert"/>) and works one unit (its recipe's
 /// input count) for its block's <see cref="PowerProfile.Seconds"/> at speed 1 by the recipe its player picked
 /// (<see cref="Pick"/>, <see cref="MachineRecipes"/>; the first that takes the input until one is picked), throwing the
@@ -357,8 +358,8 @@ public sealed class MachineManager(
         }
     }
 
-    // One craft of the assembler's picked recipe: when the chests on its pulling sides hold every ingredient (a tool with
-    // its own wear left aside), they are taken out and the result is pushed out like a machine's; else nothing happens
+    // One craft of the assembler's picked recipe: when the chests on its pulling sides hold every ingredient, they are
+    // taken out (AssemblerStock) and the result is pushed out like a machine's; else nothing happens
     private void Assemble((int X, int Y, int Z) cell, ChunkManager chunks, ChestManager chests, PipeManager pipes,
         DropManager drops)
     {
@@ -369,31 +370,8 @@ public sealed class MachineManager(
         for (var face = 0; face < SideRoles.Faces.Length; face++)
             if (Ports.Pulls(cell, face) && ChestAt(cell, face, chunks, chests) is { } chest)
                 sources.Add(chest);
-        if (needs.Any(n => sources.Sum(c => CountOf(c, n.AcceptedIds)) < n.Count)) return;
-        foreach (var need in needs)
-        {
-            var left = need.Count;
-            foreach (var chest in sources)
-                for (var slot = 0; slot < chest.SlotCount && left > 0; slot++)
-                {
-                    var stack = chest[slot];
-                    if (stack.IsEmpty || stack.Instance != null || !need.AcceptedIds.Contains(stack.Id)) continue;
-                    var taken = Math.Min(left, stack.Count);
-                    chest.Set(slot, stack with { Count = stack.Count - taken });
-                    left -= taken;
-                }
-        }
+        if (!AssemblerStock.TrySpend(sources, needs)) return;
         ThrowOut(cell, recipe, chunks, chests, pipes, drops);
-    }
-
-    // How many plain items (no tool with its own wear) of the ids the chest holds
-    private static int CountOf(ChestState chest, ushort[] ids)
-    {
-        var count = 0;
-        for (var slot = 0; slot < chest.SlotCount; slot++)
-            if (chest[slot] is { IsEmpty: false, Instance: null } stack && ids.Contains(stack.Id))
-                count += stack.Count;
-        return count;
     }
 
     // The chest against side face of the cell, or null when that cell holds none

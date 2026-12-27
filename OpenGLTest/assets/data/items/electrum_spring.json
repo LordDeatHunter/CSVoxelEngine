@@ -1,0 +1,6 @@
+{
+  // Electrum Spring: electrum wire wound by a spring coiler (recipes/coil/electrum_wire.json), the only way to one. Sprite from
+  // tools/generate-wire-sprites.py.
+  "name": "Electrum Spring",
+  "texture": "assets/textures/items/electrum_spring.png"
+}

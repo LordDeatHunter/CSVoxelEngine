@@ -6,7 +6,7 @@ namespace VoxelEngine.Content.Recipes;
 /// <summary>
 /// One recipe a powered machine works (plans/TODO.md P-21): any of <see cref="InputIds"/>, <see cref="InputCount"/> of it a
 /// unit, into <see cref="ResultCount"/> of <see cref="ResultId"/> and the <see cref="Byproducts"/>. Made from a machine's own
-/// recipe folder (a stamp mill's <c>recipes/crush</c>, a sawmill's <c>recipes/saw</c>, one input a unit) or from a crafting recipe
+/// recipe folder (a stamp mill's <c>recipes/crush</c>, a sawmill's <c>recipes/saw</c>, a cutter's <c>recipes/cutter</c>) or from a crafting recipe
 /// of one ingredient that the machine's tool would work by hand (the sawmill takes every <c>saw</c> recipe).
 /// </summary>
 public sealed record MachineRecipe(string Name, IReadOnlyList<ushort> InputIds, int InputCount, ushort ResultId,
@@ -38,7 +38,7 @@ public sealed record MachineRecipe(string Name, IReadOnlyList<ushort> InputIds, 
     public int Needs(ushort id) =>
         Mix != null ? Mix.FirstOrDefault(p => p.Id == id).Count : InputIds.Contains(id) ? InputCount : 0;
 
-    /// <summary>A machine folder's recipe (the quern's schema): one input a unit, or a crush recipe's mix.</summary>
+    /// <summary>A machine folder's recipe (the quern's schema): so many of one input a unit, or a crush recipe's mix.</summary>
     public static MachineRecipe From(CrushRecipe recipe) =>
         new(recipe.Name, [recipe.InputId], recipe.Ingredients[0].Count, recipe.ResultId, recipe.ResultCount, recipe.Byproducts)
         {

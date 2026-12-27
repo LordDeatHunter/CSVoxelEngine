@@ -1,0 +1,6 @@
+{
+  // A cutter slits the whole plate and wastes none: twice what a hand's wirecutter gets
+  "input": "item/pewter_plate",
+  "result": "item/pewter_wire",
+  "count": 4
+}

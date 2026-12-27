@@ -1647,6 +1647,73 @@ public sealed class GameServerTests : IDisposable
         Assert.Contains(inbox.Entities!, e => e.Kind == NetEntityKind.Drop && e.ItemId == recipe.ResultId);
     }
 
+    [Theory]
+    [InlineData("spring_coiler")]
+    [InlineData("cutter")]
+    public void ARemotePlayerFeedsAWireMachineAndEveryClientSeesItWork(string machine)
+    {
+        using var smith = Connect("Smith");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(smith.Server!.Value.Spawn);
+        const byte alongX = 2;
+        var type = ContentRegistry.RequireBlock(machine);
+        SetCell(arena.Front, type.Id, alongX);
+        SetCell(arena.Front + Vector3.UnitX, ContentRegistry.RequireBlock("shaft").Id, alongX);
+        for (var i = 2; i <= 3; i++)
+            SetCell(arena.Front + i * Vector3.UnitX, ContentRegistry.RequireBlock("hand_crank").Id, alongX);
+        Tick(PowerConfig.SweepSeconds + 0.1);
+
+        var recipe = MachineRecipes.For(type.Power!.Machine)[0];
+        var input = recipe.InputIds[0];
+        GrantAsSurvival(smith, input, recipe.InputCount);
+        Assert.True(AwaitResult(smith, SendWorld(smith, WorldIntent.Use(arena.Eye, arena.AimAtFront, arena.Front))),
+            $"the {machine} refused its input");
+        var key = ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z);
+
+        // While it turns the watcher's mirror shows what it holds and how far the unit is: its label and its moving parts
+        bool TurnUntil(Func<bool> done)
+        {
+            var sw = Stopwatch.StartNew();
+            while (!done() && sw.Elapsed.TotalSeconds < 20)
+            {
+                for (var i = 2; i <= 3; i++) _world.Power.Crank(_world.GetChunkManager(), (key.Item1 + i, key.Item2, key.Item3));
+                Tick(0.1);
+            }
+            return done();
+        }
+        Assert.True(TurnUntil(() => Mirrored(watcher, mirror =>
+                mirror.Machines.StateAt(key) is { Progress: > 0f } held && held.InputId == input) == true),
+            $"the watcher never saw the {machine} at work");
+        var inbox = InboxOf(watcher);
+        Assert.True(TurnUntil(() => inbox.Entities?.Any(e => e.Kind == NetEntityKind.Drop && e.ItemId == recipe.ResultId) ?? false),
+            $"the watcher never saw what the {machine} made");
+        Assert.Null(_world.Machines.StateAt(key));
+    }
+
+    [Fact]
+    public void AClientCutsWireAtAWorkbenchAndItsCutterWearsOnTheServerAndInItsMirror()
+    {
+        using var smith = Connect("Smith");
+        var arena = PrepareArena(smith.Server!.Value.Spawn);
+        SetCell(arena.Front, ContentRegistry.RequireBlock("workbench").Id);
+        var recipe = ContentRegistry.CraftingRecipes.First(r => r.Ingredients.Any(i => i.IsTool));
+        var tool = recipe.Ingredients.Single(i => i.IsTool);
+        var members = recipe.Ingredients.Select(i => i.AcceptedIds[0]).ToArray();
+        foreach (var (ingredient, id) in recipe.Ingredients.Zip(members)) GrantAsSurvival(smith, id, ingredient.Count);
+        static int Uses(Inventory pack, ushort id) =>
+            pack.Tools.Single(t => t.DefinitionId == id).Get<DurabilityComponent>().UsesLeft;
+        var before = Uses(PlayerOf(smith).Inventory, tool.AcceptedIds[0]);
+
+        Tick(0.5);
+        SendIntent(smith, InventoryIntent.Craft(recipe.Name, 1, members));
+        var mirror = AwaitInventory(smith);
+        foreach (var pack in new[] { PlayerOf(smith).Inventory, mirror })
+        {
+            Assert.Equal(recipe.ResultCount, pack.CountFor(recipe.ResultId));
+            Assert.Equal(before - tool.Wear, Uses(pack, tool.AcceptedIds[0]));
+        }
+    }
+
     [Fact]
     public void AQuernUnderATurningCrankGrindsOnTheServerAndEveryClientSeesItsTopTurn()
     {
