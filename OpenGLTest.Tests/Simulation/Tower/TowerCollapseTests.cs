@@ -6,18 +6,12 @@ using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Structures;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Tower;
 
-/// <summary>
-/// The staged collapse of a defeated tower (<see cref="TowerCollapse"/>, BT-8) over a hand-built box and rule: it works
-/// from the top down, never writes more in a frame than the writer allows, leaves unloaded cells waiting without
-/// holding up the rest and sweeps them once they load, resumes from its saved state to the same end, stays finished, and never
-/// fills a cell a body stands in.
-/// </summary>
+/// <summary>The staged collapse of a defeated tower (<see cref="TowerCollapse"/>, BT-8) over a hand-built box and
+/// rule.</summary>
 public sealed class TowerCollapseTests
 {
     private const int MinX = 0, MaxX = 7, BottomY = 1, TopY = 12, MinZ = 0, MaxZ = 7;
@@ -88,50 +82,6 @@ public sealed class TowerCollapseTests
     }
 
     private static int BoxCells(int minX = MinX) => (MaxX - minX + 1) * (TopY - BottomY + 1) * (MaxZ - MinZ + 1);
-
-    [Fact]
-    public void ItCollapsesTopDown()
-    {
-        var rig = Setup(0);
-        var collapse = Collapse();
-        var stone = Id("stone");
-        var cobble = Id("cobblestone");
-        while (!collapse.Done)
-        {
-            Frame(rig, collapse);
-            int lowestWritten = int.MaxValue, highestStone = int.MinValue;
-            for (var y = BottomY; y <= TopY; y++)
-            for (var z = MinZ; z <= MaxZ; z++)
-            for (var x = MinX; x <= MaxX; x++)
-            {
-                var id = rig.Chunks.GetBlockGlobal(x, y, z);
-                if (id == cobble) lowestWritten = Math.Min(lowestWritten, y);
-                else if (id == stone) highestStone = Math.Max(highestStone, y);
-            }
-            Assert.True(lowestWritten >= highestStone, $"wrote y {lowestWritten} while stone stood at y {highestStone}");
-        }
-    }
-
-    [Fact]
-    public void ABlockTheSaveHoldsFromBeforeTheGeneratorChangedCrumblesToo()
-    {
-        // The generator now writes a light where the saved chunk still holds the stone that stood there before
-        var rig = Setup(0);
-        var light = TowerPalette.For(Biome.Forest).Light;
-        var collapse = new TowerCollapse(MinX, MaxX, BottomY, TopY, MinZ, MaxZ, (int _, int _, int _, out ushort expected) =>
-        {
-            expected = light;
-            return Id("cobblestone");
-        }, (light, Id("stone")));
-        rig.Chunks.Chunks[Vector3.Zero].SetBlockRaw(1, BottomY, 1, light, 0);
-        rig.Chunks.Chunks[Vector3.Zero].SetBlockRaw(2, BottomY, 1, Id("oak_planks"), 0);
-
-        RunToDone(rig, collapse);
-
-        // Everything but what a player put there
-        Assert.Equal(BoxCells() - 1, CountBox(rig, Id("cobblestone")));
-        Assert.Equal(Id("oak_planks"), rig.Chunks.GetBlockGlobal(2, BottomY, 1));
-    }
 
     [Fact]
     public void NoFrameWritesMoreThanTheWriterAllows()

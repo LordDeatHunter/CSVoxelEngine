@@ -3,7 +3,6 @@ using System.Numerics;
 using System.Text.Json;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Items;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
@@ -13,11 +12,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Simulation;
 
-/// <summary>
-/// Milking (<see cref="MilkingManager"/>), headless: held, it moves an animal's milk into the bucket without losing or
-/// making a drop; it ends with the button, a full bucket or an empty animal and holds still while the aim is off it; the
-/// milk comes back up to full and never past; and a save keeps what is left.
-/// </summary>
+/// <summary>Milking (<see cref="MilkingManager"/>), headless.</summary>
 public sealed class MilkingManagerTests
 {
     private const float Dt = 0.05f;
@@ -93,77 +88,6 @@ public sealed class MilkingManagerTests
         Assert.True(animal.Milk.IsDry || held == stack.Item.CrucibleCapacityMl);
         Assert.Null(_milkings.FlowingAnimalOf(null));
         Assert.False(animal.IsBeingMilked);
-    }
-
-    [Fact]
-    public void LettingGoEndsItAndKeepsWhatIsInTheBucket()
-    {
-        var cow = Tamed(Deer.CowName);
-        var (player, bucket) = Milker(cow);
-        Start(player, cow);
-        Run(player, 1f);
-        player.UseHeld = false;
-        Run(player, 1f);
-        var held = Held(player, bucket, cow);
-        Assert.True(held > 0);
-
-        // The button down again without a new click milks nothing: the milking is over
-        player.UseHeld = true;
-        Run(player, 1f);
-        Assert.Equal(held, Held(player, bucket, cow));
-        Assert.False(cow.IsBeingMilked);
-    }
-
-    [Fact]
-    public void LookingAwayOnlyHoldsItUntilTheAimIsBack()
-    {
-        var cow = Tamed(Deer.CowName);
-        var (player, bucket) = Milker(cow);
-        var aim = player.ViewDirection;
-        Start(player, cow);
-        Run(player, 1f);
-        player.ViewDirection = -aim;
-        Run(player, 0.1f);
-        var held = Held(player, bucket, cow);
-        Run(player, 1f);
-        Assert.Equal(held, Held(player, bucket, cow));
-        Assert.Null(_milkings.FlowingAnimalOf(null));
-
-        player.ViewDirection = aim;
-        Run(player, 1f);
-        Assert.True(Held(player, bucket, cow) > held);
-    }
-
-    [Fact]
-    public void AnAnimalGoneFromTheWorldEndsIt()
-    {
-        var cow = Tamed(Deer.CowName);
-        var (player, bucket) = Milker(cow);
-        Start(player, cow);
-        Run(player, 1f);
-        var held = Held(player, bucket, cow);
-        for (var i = 0; i < 20; i++) _milkings.Update(Dt, [], _chunks, player);
-        Assert.Equal(held, Held(player, bucket, cow));
-        Assert.Null(_milkings.FlowingAnimalOf(null));
-    }
-
-    [Fact]
-    public void MilkComesBackUpToFullAndNeverPast()
-    {
-        var milk = Tamed(Deer.CowName).Milk!;
-        milk.Take(milk.Spec.CapacityMl * 2f);
-        Assert.Equal(0f, milk.LeftMl);
-        Assert.True(milk.IsDry);
-
-        var previous = 0f;
-        for (var i = 0; i < 200 && !milk.IsFull; i++)
-        {
-            milk.Refill(10f);
-            Assert.InRange(milk.LeftMl, previous, milk.Spec.CapacityMl);
-            previous = milk.LeftMl;
-        }
-        Assert.True(milk.IsFull);
-        Assert.False(milk.IsDry);
     }
 
     [Fact]

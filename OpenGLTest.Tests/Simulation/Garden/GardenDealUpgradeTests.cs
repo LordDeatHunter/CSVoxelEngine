@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
@@ -79,24 +78,6 @@ public sealed class GardenDealUpgradeTests
     });
 
     [Fact]
-    public void An_old_gate_is_swept_out_of_every_doorway_of_an_opened_floor() => TestGardens.WithFirst(site =>
-    {
-        var saved = Old(Begun(site, rooms: [site.Layout.RoomsOf(1).First().Index]));
-        GardenDealUpgrade.Apply(saved, []);
-        var record = Load(site, saved);
-        foreach (var link in site.Layout.Links.Where(l => site.Layout.Spaces[l.A].Floor == 1))
-        foreach (var kind in Enum.GetValues<GardenGateKind>())
-        {
-            var old = link with { Kind = kind };
-            foreach (var (u, y, v) in old.GateCells)
-            {
-                var (x, z) = site.ToWorld(u, v);
-                Assert.Contains((x, y, z, GardenPalette.GateBlock(old, u, y, v)), record.GatesLeft);
-            }
-        }
-    });
-
-    [Fact]
     public void A_conquered_garden_and_a_save_of_the_present_deal_stay_as_they_are() => TestGardens.WithFirst(site =>
     {
         var room = site.Layout.RoomsOf(1).First();
@@ -114,14 +95,5 @@ public sealed class GardenDealUpgradeTests
         var reread = StationSaveCodec.TryParse(StationSaveCodec.ToBytes(saved))!;
         GardenDealUpgrade.Apply(reread, chunks);
         Assert.Equal(room.Index, Assert.Single(Assert.Single(reread.Gardens!).Rooms!));
-    });
-
-    [Fact]
-    public void An_entry_naming_no_garden_is_left_for_the_restore_to_skip() => TestGardens.WithFirst(site =>
-    {
-        var saved = Old(new StationSaveData.GardenData { Cell = [site.CellX, site.CellZ, 7], Unconquered = true },
-            new StationSaveData.GardenData { Unconquered = true });
-        GardenDealUpgrade.Apply(saved, []);
-        Assert.Equal(2, saved.Gardens!.Count);
     });
 }

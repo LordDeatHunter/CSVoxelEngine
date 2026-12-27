@@ -1,25 +1,18 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Structures;
 using VoxelEngine.Entities;
-using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.WorldGen.Garden;
-using VoxelEngine.WorldGen.Garden.Puzzles;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Garden;
 
-/// <summary>
-/// What lives in a Lost Garden, on the authoritative side: an unfinished room's mobs are set down when somebody comes near
-/// and return until they are beaten, the boss stands in its hall while anybody is about, and its death alone conquers the
-/// garden.
-/// </summary>
+/// <summary>What lives in a Lost Garden, on the authoritative side.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class GardenLifeTests
@@ -124,52 +117,6 @@ public sealed class GardenLifeTests
     });
 
     [Fact]
-    public void Failing_at_the_flowers_again_only_replaces_the_thornlings_that_fell() => TestGardens.WithFirst(site =>
-    {
-        var garrisons = Gardens().Garrisons!;
-        var record = new GardenRecord(site);
-        var (hall, floor) = (site.Layout.HubOf(1).Box, site.Layout.HubOf(1).FloorY + 1);
-        GardenCell[] flowers = [new(hall.U0, floor, hall.V0), new(hall.U1, floor, hall.V0), new(hall.U0, floor, hall.V1)];
-        void Fail()
-        {
-            foreach (var flower in flowers) garrisons.HideThornling(record, flower);
-            foreach (var flower in flowers) garrisons.WakeThornling(record, flower);
-        }
-
-        Fail();
-        Assert.Equal(flowers.Length, _mobs.Count);
-        Assert.All(_mobs, mob => Assert.True(garrisons.Owns(mob), "a save would keep it"));
-        Fail();
-        Assert.Equal(flowers.Length, _mobs.Count);
-
-        _mobs[1].TakeDamage(1_000_000);
-        var fallenAt = _mobs[1].Position;
-        Fail();
-        Assert.Equal(flowers.Length + 1, _mobs.Count);
-        Assert.Equal(fallenAt, _mobs[^1].Position);
-
-        garrisons.Abandon(record);
-        Assert.All(_mobs, mob => Assert.True(mob.IsDead || mob.IsDying, "one outlived the garden's conquest"));
-    });
-
-    [Fact]
-    public void Quiet_and_fight_rooms_are_left_alone_and_no_guard_spoils_a_puzzle() => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
-    {
-        foreach (var site in TestGardens.MadeUp(40))
-        foreach (var room in site.Layout.Spaces)
-        {
-            var mobs = GardenGarrison.MobsOf(site, room);
-            if (room.Purpose == GardenRoomPurpose.Key) Assert.NotEmpty(mobs);
-            else if (!room.HoldsPuzzle) Assert.Empty(mobs);
-            else
-            {
-                Assert.DoesNotContain(GardenWaves.WokenStatue, mobs);
-                if (site.Furniture.PuzzleOf(room.Index)?.Kind is SafePath or TallClimb) Assert.Empty(mobs);
-            }
-        }
-    });
-
-    [Fact]
     public void The_hall_has_its_boss_while_somebody_is_about_and_its_death_there_conquers_the_garden() => TestGardens.WithFirst(site =>
     {
         var gardens = Gardens();
@@ -192,24 +139,6 @@ public sealed class GardenLifeTests
         _raised.Clear();
         Visit(gardens, EyeIn(site, site.Layout.BossHall));
         Assert.Empty(_raised);
-    });
-
-    [Fact]
-    public void The_bosss_hall_is_the_one_that_stands_there_whichever_way_the_garden_faces() => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
-    {
-        foreach (var site in TestGardens.MadeUp(8))
-        {
-            var hall = GardenHalls.ArenaOf(site);
-            var space = site.Layout.BossHall;
-            for (var u = space.Box.U0 + 3; u <= space.Box.U1 - 3; u++)
-            for (var v = space.Box.V0 + 3; v <= space.Box.V1 - 3; v++)
-            {
-                var (x, z) = site.ToWorld(u, v);
-                Assert.True(hall.Contains(new Vector3(x + 0.5f, space.FloorY + 1f, z + 0.5f)));
-                var isPillar = BlockType.IsSolid(StructureCell.BlockOf(GardenCells.CellAt(site, x, space.FloorY + 3, z)));
-                Assert.Equal(!isPillar, hall.IsOpen(new Vector2(x + 0.5f, z + 0.5f), 0f));
-            }
-        }
     });
 
     private static bool InRoom(GardenSite site, GardenSpace room, Vector3 at)

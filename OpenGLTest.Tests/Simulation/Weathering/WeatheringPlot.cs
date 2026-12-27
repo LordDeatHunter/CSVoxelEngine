@@ -6,7 +6,6 @@ using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.RandomTicks;
 using VoxelEngine.Simulation.Weathering;
-using VoxelEngine.Weather;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Weathering;
@@ -20,9 +19,6 @@ internal sealed class WeatheringPlot
 {
     public readonly ChunkManager Chunks = new(null!);
     public readonly RandomTickManager Ticks;
-
-    /// <summary>Full snow under the sky (a hard rain, which a cold climate turns to snow).</summary>
-    public static readonly WeatherState Snowing = WeatherState.Of(WeatherKind.Rain, 1f);
 
     public WeatheringPlot(float warmth, int seed = 7)
     {
@@ -57,10 +53,6 @@ internal sealed class WeatheringPlot
         var (id, state) = At(x, y, z);
         return id == Snow.Id ? state : 0;
     }
-
-    /// <summary>One weather draw of column (x, z) under <paramref name="weather"/>, past its chance gate.</summary>
-    public void Snowfall(int x, int z, WeatherState weather, IReadOnlyList<IReadOnlyList<Vector3>>? fires = null) =>
-        Ticks.ForceSnowfall(Chunks, new WeatheringInputs(weather, true, fires ?? []), x, z, focusChunkY: 0);
 
     /// <summary>One random tick of the cell (x, y, z) under <paramref name="inputs"/>.</summary>
     public void Tick(int x, int y, int z, WeatheringInputs inputs) => Ticks.ForceTick(Chunks, x, y, z, inputs);

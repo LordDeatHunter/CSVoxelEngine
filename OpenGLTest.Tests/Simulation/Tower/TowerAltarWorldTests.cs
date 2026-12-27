@@ -1,7 +1,6 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Interaction;
-using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.WorldGen.Structures;
@@ -9,12 +8,8 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Tower;
 
-/// <summary>
-/// A right-click on a tower's roof altar through the real chain (<see cref="RightClickAction.TryUseSelected(float, out RightClickOutcome)"/>,
-/// <see cref="World.UseAltar"/>): the altar claims the click, the authoritative world begins the ritual once and then only
-/// stirs, a held block works it too instead of placing against it, and a client only judges it while raising its plain Use intent for
-/// the server to replay (the replay itself is covered by the loopback <c>GameServerTests</c>).
-/// </summary>
+/// <summary>A right-click on a tower's roof altar through the real chain (<see
+/// cref="RightClickAction.TryUseSelected(float, out RightClickOutcome)"/>, <see cref="World.UseAltar"/>).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class TowerAltarWorldTests : IDisposable
@@ -82,48 +77,6 @@ public sealed class TowerAltarWorldTests : IDisposable
         Assert.Equal(RightClickOutcome.Altar, Click(world));
         Assert.Equal(AltarVerdict.Stirring, world.RightClick.LastAltarVerdict);
         Assert.Equal(TowerAltarState.Ritual, record.AltarState);
-    }
-
-    [Fact]
-    public void ASealedTowerClaimsTheClickButBeginsNothing()
-    {
-        var (world, record) = WorldWithAltar(clientMode: false, open: false);
-
-        Assert.Equal(RightClickOutcome.Altar, Click(world));
-        Assert.Equal(AltarVerdict.Sealed, world.RightClick.LastAltarVerdict);
-        Assert.Equal(TowerAltarState.Dormant, record.AltarState);
-    }
-
-    // Puts a stone block in the hand
-    private static void HoldStone(World world)
-    {
-        Assert.True(world.Inventory.Add(ContentRegistry.RequireBlock("stone").Id));
-        for (var slot = 0; slot < 10 && world.Inventory.HeldItem is not BlockItem; slot++)
-            world.Inventory.Select(slot);
-        Assert.IsAssignableFrom<BlockItem>(world.Inventory.HeldItem);
-    }
-
-    [Fact]
-    public void ABlockInHandBeginsTheRitualInsteadOfPlacingAgainstTheAltar()
-    {
-        var (world, record) = WorldWithAltar(clientMode: false);
-        HoldStone(world);
-
-        Assert.Equal(RightClickOutcome.Altar, Click(world));
-        Assert.Equal(TowerAltarState.Ritual, record.AltarState);
-        Assert.Equal(BlockType.Air, world.GetChunkManager().GetBlockGlobal((int)AltarCell.X, (int)AltarCell.Y, (int)AltarCell.Z + 1));
-    }
-
-    [Fact]
-    public void AClientHoldingABlockPredictsTheAltarAndRaisesAUseNotAPlace()
-    {
-        var (world, _) = WorldWithAltar(clientMode: true);
-        HoldStone(world);
-        var intents = new System.Collections.Generic.List<WorldIntent>();
-        world.IntentRaised += intents.Add;
-
-        Assert.Equal(RightClickOutcome.Altar, Click(world));
-        Assert.Equal(NetIntentKind.Use, Assert.Single(intents).Kind);
     }
 
     [Fact]

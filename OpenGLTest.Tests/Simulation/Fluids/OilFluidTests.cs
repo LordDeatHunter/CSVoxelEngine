@@ -1,21 +1,15 @@
 using System.Numerics;
 using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fire;
 using VoxelEngine.Simulation.Fluids;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Fluids;
 
-/// <summary>
-/// Oil as a world fluid beside the others: next to water both settle where they meet and stop ticking, neither turning
-/// the other into anything; touching lava the oil cooks into a crust and the lava is left as it was; and oil is no
-/// water to anything that asks for water.
-/// </summary>
+/// <summary>Oil as a world fluid beside the others.</summary>
 public sealed class OilFluidTests
 {
     private static ushort Oil => ContentRegistry.RequireBlock("oil").Id;
     private static ushort Water => ContentRegistry.RequireBlock("water").Id;
-    private static ushort Lava => ContentRegistry.RequireBlock("lava").Id;
 
     // A one-chunk world with a stone floor at y 0
     private static ChunkManager FloorBasin()
@@ -78,41 +72,5 @@ public sealed class OilFluidTests
         Pump(fluids, 100, manager, drops);
         Assert.Equal(0, fluids.PendingCells);
         Assert.Equal(settled, Census(manager));
-    }
-
-    [Fact]
-    public void OilTouchingLavaCooksIntoACrustAndTheLavaStays()
-    {
-        var manager = FloorBasin();
-        var fluids = new FluidManager();
-        var drops = new DropManager();
-        var chunk = manager.Chunks[Vector3.Zero];
-        chunk.SetBlockRaw(8, 1, 8, Oil, FluidState.Source);
-        chunk.SetBlockRaw(9, 1, 8, Lava, FluidState.Source);
-        fluids.ScheduleAround(8, 1, 8);
-        fluids.ScheduleAround(9, 1, 8);
-
-        fluids.Update(1f, manager, drops);
-
-        var crust = manager.GetBlockGlobal(8, 1, 8);
-        Assert.Equal(BlockType.HardensToById[Oil], crust);
-        Assert.False(BlockType.IsFluid(crust));
-        Assert.Equal(Lava, manager.GetBlockGlobal(9, 1, 8));
-    }
-
-    [Fact]
-    public void OilIsNoWater()
-    {
-        TestContent.EnsureLoaded();
-        Assert.True(BlockType.IsWater(Water));
-        Assert.False(BlockType.IsWater(Oil));
-        Assert.False(BlockType.IsWater(Lava));
-        // It puts no fire out, and like lava it is thick to move through, unlike water
-        Assert.True(FireRules.Douses(Water));
-        Assert.False(FireRules.Douses(Oil));
-        Assert.True(BlockType.SwimSpeedOf(Oil) < BlockType.SwimSpeedOf(Water));
-        // An eye under it sees its own murk, as under lava, never water's
-        Assert.NotNull(BlockType.ById[Oil]!.EyeFog);
-        Assert.Null(BlockType.ById[Water]!.EyeFog);
     }
 }

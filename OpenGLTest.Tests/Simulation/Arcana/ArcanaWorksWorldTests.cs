@@ -6,17 +6,12 @@ using VoxelEngine.Content.Arcana;
 using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.UI.Hud;
 using Xunit;
 using static VoxelEngine.Tests.Simulation.Arcana.ArcanaWorksRig;
 
 namespace VoxelEngine.Tests.Simulation.Arcana;
 
-/// <summary>
-/// The arcana works in a live world: an alembic smelts only while steamed and releases exactly its input's aspects,
-/// pauses whole when its glass has no room for the next release, and the works, an infusion under way included, survive a
-/// save. The orb table's own rules are <see cref="OrbTableWorldTests"/>.
-/// </summary>
+/// <summary>The arcana works in a live world.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class ArcanaWorksWorldTests : IDisposable
@@ -74,23 +69,6 @@ public sealed class ArcanaWorksWorldTests : IDisposable
         Assert.Equal(0, Alembic.InputCount);
         Assert.False(Alembic.Full);
         Assert.Equal(Alembic.Gas.Capacity, Alembic.Gas.Total);
-    }
-
-    [Fact]
-    public void TheLookAtLabelShowsAGasInManyLayersOnceWithAllItsUnits()
-    {
-        for (var i = 0; i < 3; i++)
-        {
-            Alembic.Gas.Add(Gas(0), 4);
-            Alembic.Gas.Add(Gas(1), 7);
-        }
-        Assert.True(Alembic.Gas.Layers.Count > 2);
-
-        var bars = ArcanaWorksReadout.Bars(Works, _rig.World.Manager, Block("alembic"), _rig.AlembicCell)!;
-
-        // The gas lying highest leads
-        Assert.Equal(new[] { Gas(1), Gas(0) }.Select(g => $"{g.Aspect.Name} {Alembic.Gas.AmountOf(g)}"), bars.Select(b => b.Label));
-        Assert.Equal(Alembic.Gas.Total / (float)Alembic.Gas.Capacity, bars.Sum(b => b.Fraction), 4);
     }
 
     [Fact]

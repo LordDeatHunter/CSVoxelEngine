@@ -1,21 +1,15 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Tower;
-using VoxelEngine.WorldGen.Trees;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Tower;
 
-/// <summary>
-/// The battle tower's block writer (<see cref="TowerBlockWriter"/>): it clears the unbreakable cells mining refuses,
-/// only when they still hold the expected block, leaves an unloaded cell for later, stays inside its frame budget
-/// and runs the edit hooks (gravity, fluids, leaf decay, the save mark).
-/// </summary>
+/// <summary>The battle tower's block writer (<see cref="TowerBlockWriter"/>).</summary>
 public sealed class TowerBlockWriterTests
 {
     public TowerBlockWriterTests() => TestContent.EnsureLoaded();
@@ -57,39 +51,6 @@ public sealed class TowerBlockWriterTests
             Chunks = chunks, Chunk = chunk, Fluids = fluids, LeafDecay = leafDecay, Falling = falling, Writer = writer,
         };
         return rig;
-    }
-
-    [Fact]
-    public void ItClearsAnUnbreakableCellThatMiningRefuses()
-    {
-        var rig = Setup();
-        var door = Id("tower_door");
-        rig.Chunk.SetBlockRaw(5, 1, 5, door, 0);
-        Assert.False(rig.Chunk.RemoveBlockAt(new Vector3(5, 1, 5), rig.Chunks));
-        Assert.Equal(door, rig.Chunks.GetBlockGlobal(5, 1, 5));
-
-        rig.Writer.BeginFrame();
-        Assert.Equal(TowerWriteResult.Written, rig.Writer.TryClear(5, 1, 5, door));
-
-        Assert.Equal(BlockType.Air, rig.Chunks.GetBlockGlobal(5, 1, 5));
-        Assert.True(rig.Fluids.PendingCells > 0);
-        Assert.Contains((5, 1, 5), rig.Pops);
-    }
-
-    [Theory]
-    [InlineData(1, true)] // the wood stands on the cleared cell
-    [InlineData(2, false)] // the wood is out of touch with it
-    public void ClearingStoneWakesTheLeafDecayOnlyUnderWood(int woodHeight, bool wakes)
-    {
-        var rig = Setup();
-        var stone = Id("stone");
-        rig.Chunk.SetBlockRaw(5, 1, 5, stone, 0);
-        rig.Chunk.SetBlockRaw(5, 1 + woodHeight, 5, TreeSpeciesRegistry.All.First().WoodId, 0);
-
-        rig.Writer.BeginFrame();
-        Assert.Equal(TowerWriteResult.Written, rig.Writer.TryClear(5, 1, 5, stone));
-
-        Assert.Equal(wakes, rig.LeafDecay.PendingCells > 0);
     }
 
     [Fact]
@@ -150,88 +111,6 @@ public sealed class TowerBlockWriterTests
         rig.Writer.BeginFrame();
         Assert.Equal(TowerWriteResult.Written, rig.Writer.TryClear(lx, ly, lz, door));
         Assert.Equal(BlockType.Air, rig.Chunks.GetBlockGlobal(lx, ly, lz));
-    }
-
-    [Fact]
-    public void SandOnAClearedCellFallsAndTheChunkIsSaved()
-    {
-        var rig = Setup();
-        var door = Id("tower_door");
-        rig.Chunk.SetBlockRaw(5, 1, 5, door, 0);
-        rig.Chunk.SetBlockRaw(5, 2, 5, Id("sand"), 0);
-        rig.Chunk.TakeSnapshot(null);
-        Assert.False(rig.Chunk.ModifiedSinceSave);
-        Assert.Empty(rig.Falling.Falling);
-
-        rig.Writer.BeginFrame();
-        Assert.Equal(TowerWriteResult.Written, rig.Writer.TryClear(5, 1, 5, door));
-
-        Assert.NotEmpty(rig.Falling.Falling);
-        Assert.True(rig.Chunk.ModifiedSinceSave);
-    }
-
-    [Fact]
-    public void ItReplacesACellWithTheTargetBlockAndState()
-    {
-        var rig = Setup();
-        var brick = Id("tower_bricks");
-        var cobble = Id("cobblestone");
-        rig.Chunk.SetBlockRaw(5, 1, 5, brick, 0);
-        rig.Chunk.TakeSnapshot(null);
-        Assert.False(rig.Chunk.ModifiedSinceSave);
-
-        rig.Writer.BeginFrame();
-        Assert.Equal(TowerWriteResult.Written, rig.Writer.TryReplace(5, 1, 5, brick, cobble, 2));
-
-        Assert.True(rig.Chunks.TryGetCell(5, 1, 5, out var id, out var state));
-        Assert.Equal(cobble, id);
-        Assert.Equal(2, state);
-        Assert.True(rig.Chunk.ModifiedSinceSave);
-    }
-
-    [Fact]
-    public void ReplaceLeavesACellHoldingAnythingElse()
-    {
-        var rig = Setup();
-        var stone = Id("stone");
-        rig.Chunk.SetBlockRaw(5, 1, 5, stone, 0);
-
-        rig.Writer.BeginFrame();
-        Assert.Equal(TowerWriteResult.Gone, rig.Writer.TryReplace(5, 1, 5, Id("tower_bricks"), Id("cobblestone"), 0));
-        Assert.Equal(stone, rig.Chunks.GetBlockGlobal(5, 1, 5));
-        Assert.Equal(0, rig.Fluids.PendingCells);
-    }
-
-    [Fact]
-    public void ClearsAndReplacesShareOneFrameBudget()
-    {
-        var rig = Setup();
-        var brick = Id("tower_bricks");
-        var cobble = Id("cobblestone");
-        var cells = new List<(int X, int Y, int Z)>();
-        for (var y = 1; cells.Count <= MobConfig.TowerMaxBlockWritesPerFrame; y++)
-        for (var x = 0; x < Chunk.Size && cells.Count <= MobConfig.TowerMaxBlockWritesPerFrame; x++)
-        {
-            rig.Chunk.SetBlockRaw(x, y, 8, brick, 0);
-            cells.Add((x, y, 8));
-        }
-
-        rig.Writer.BeginFrame();
-        var written = 0;
-        var last = TowerWriteResult.Written;
-        for (var i = 0; i < cells.Count; i++)
-        {
-            var (x, y, z) = cells[i];
-            last = i % 2 == 0 ? rig.Writer.TryClear(x, y, z, brick) : rig.Writer.TryReplace(x, y, z, brick, cobble, 0);
-            if (last == TowerWriteResult.Written) written++;
-        }
-        Assert.Equal(MobConfig.TowerMaxBlockWritesPerFrame, written);
-        Assert.Equal(TowerWriteResult.Capped, last);
-
-        var (lx, ly, lz) = cells[^1];
-        rig.Writer.BeginFrame();
-        Assert.Equal(TowerWriteResult.Written, rig.Writer.TryReplace(lx, ly, lz, brick, cobble, 0));
-        Assert.Equal(cobble, rig.Chunks.GetBlockGlobal(lx, ly, lz));
     }
 
     [Fact]

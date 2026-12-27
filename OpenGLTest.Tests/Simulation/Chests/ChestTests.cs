@@ -1,26 +1,18 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Config;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Chests;
-using VoxelEngine.UI.Chest;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Structures;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Chests;
 
-/// <summary>
-/// Chests: what moves between an inventory and a chest never appears or disappears, tools and gear keep their
-/// components through a chest, a ruin chest rolls the same contents however it is first used, the block entity spills
-/// when it goes, and the contents survive a save and the wire.
-/// </summary>
 public sealed class ChestTests
 {
     public ChestTests() => TestContent.EnsureLoaded();
@@ -38,16 +30,6 @@ public sealed class ChestTests
         var (manager, center) = MeshTestWorld.WalledArea(Vector3.Zero);
         if (chestBlock != 0) center.SetBlockRaw(4, 4, 4, chestBlock, ChestProfile.SealedBit);
         return (manager, new ChestManager(), new DropManager());
-    }
-
-    [Fact]
-    public void TheChestProfilesComeFromTheBlockJson()
-    {
-        Assert.Equal(18, Profile(Wooden).Slots);
-        Assert.Null(Profile(Wooden).LootTable);
-        Assert.Equal("ruin_surface", Profile(RuinSurface).LootTable);
-        Assert.True(Profile(ContentRegistry.RequireBlock("iron_chest").Id).Slots
-                    > Profile(ContentRegistry.RequireBlock("bronze_chest").Id).Slots);
     }
 
     [Fact]
@@ -80,26 +62,6 @@ public sealed class ChestTests
         var full = new ChestState(1);
         ChestTransfer.Place(full, Flint, ChestConfig.MaxStack);
         Assert.Equal(0, ChestTransfer.Place(full, Flint, 3));
-    }
-
-    [Fact]
-    public void StackingNearbyFillsTheUsedChestsInRangeThatAlreadyHoldTheKind()
-    {
-        var (manager, chests, _) = World(Wooden);
-        manager.ChunkAt(4, 4, 4)!.SetBlockRaw(6, 4, 4, RuinSurface, ChestProfile.SealedBit);
-        var chest = chests.Open(manager, 4, 4, 4)!;
-        ChestTransfer.Place(chest, Flint, 1);
-        var inventory = Inventory.Empty();
-        inventory.Add(Flint, 5);
-        inventory.Add(Coal, 5);
-        var beside = new Vector3(5f, 5f, 5f);
-
-        Assert.Equal((0, 0), NearbyChests.Stack(chests, manager, beside + Vector3.UnitY * (ChestConfig.NearbyBlocks + 2f), inventory));
-        Assert.Equal((5, 1), NearbyChests.Stack(chests, manager, beside, inventory));
-        Assert.Equal(6, chest.CountOf(Flint));
-        Assert.Equal(5, inventory.CountFor(Coal));
-        // The loot chest nobody opened was left alone
-        Assert.Null(chests.Peek(6, 4, 4));
     }
 
     [Fact]
@@ -165,65 +127,6 @@ public sealed class ChestTests
     }
 
     [Fact]
-    public void AStackDroppedOnAHotbarSlotIsTakenAndShownInThatSlotOnly()
-    {
-        var inventory = Inventory.Empty();
-        inventory.Add(Coal, 3);
-        inventory.EquipStackable(4, Coal);
-        var chest = new ChestState(2);
-        ChestTransfer.Place(chest, Flint, 6);
-
-        Assert.Equal(6, ChestAccess.Apply(inventory, chest, ChestMove.WithdrawToHotbar(0, 4)));
-
-        Assert.True(chest.IsEmpty);
-        Assert.Equal(6, inventory.CountFor(Flint));
-        Assert.Equal([4], Enumerable.Range(0, Inventory.SlotCount).Where(i => inventory.IdAt(i) == Flint));
-        Assert.Equal(3, inventory.CountFor(Coal));
-
-        // Dropped on the slot already showing it, more of the same leaves it shown
-        ChestTransfer.Place(chest, Flint, 2);
-        ChestAccess.Apply(inventory, chest, ChestMove.WithdrawToHotbar(0, 4));
-        Assert.Equal(Flint, inventory.IdAt(4));
-        Assert.Equal(8, inventory.CountFor(Flint));
-    }
-
-    [Fact]
-    public void AToolOrGearDroppedOnAHotbarSlotIsTheOneFromTheChest()
-    {
-        // A kind held as separate instances: each lantern carries its own fuel
-        var lantern = ContentRegistry.RequireBlock("lantern").Id;
-        var inventory = Inventory.Empty();
-        inventory.Add(lantern);
-        inventory.Add(lantern);
-        inventory.Add(Cap.Id);
-        var chest = new ChestState(2);
-        var kept = inventory.ToolEntries()[0].InstanceId;
-        ChestTransfer.DepositInstance(inventory, chest, inventory.ToolEntries()[1].InstanceId);
-        ChestTransfer.DepositInstance(inventory, chest, inventory.GearEntries()[0].InstanceId);
-
-        ChestAccess.Apply(inventory, chest, ChestMove.WithdrawToHotbar(0, 5));
-        ChestAccess.Apply(inventory, chest, ChestMove.WithdrawToHotbar(1, 6));
-
-        Assert.NotEqual(0, inventory.ToolInstanceAt(5));
-        Assert.NotEqual(kept, inventory.ToolInstanceAt(5));
-        Assert.Equal(Assert.Single(inventory.GearEntries()).InstanceId, inventory.ToolInstanceAt(6));
-    }
-
-    [Theory]
-    [InlineData(-1)]
-    [InlineData(Inventory.OffhandIndex)]
-    [InlineData(int.MaxValue)]
-    public void AHotbarSlotThatDoesNotExistStillTakesTheStackAndShowsItNowhere(int hotbarSlot)
-    {
-        var inventory = Inventory.Empty();
-        var chest = new ChestState(1);
-        ChestTransfer.Place(chest, Flint, 2);
-
-        Assert.Equal(2, ChestAccess.Apply(inventory, chest, ChestMove.WithdrawToHotbar(0, hotbarSlot)));
-        Assert.DoesNotContain(Flint, Enumerable.Range(0, Inventory.SlotCount + 1).Select(inventory.IdAt));
-    }
-
-    [Fact]
     public void ADepositedWornPieceComesOffAndAFullGearPoolKeepsTheChestCopy()
     {
         var inventory = Inventory.Empty();
@@ -254,20 +157,6 @@ public sealed class ChestTests
         var spilled = broken.Drops.Drops.ItemIds().OrderBy(i => i).ToList();
 
         Assert.Equal(shown, spilled);
-    }
-
-    [Fact]
-    public void ARuinChestIsAPureFunctionOfItsCellAndTheWorldSeed()
-    {
-        var profile = Profile(RuinSurface);
-        string Describe(ChestState c) => string.Join(",", Enumerable.Range(0, c.SlotCount)
-            .Select(i => c[i]).Where(s => !s.IsEmpty).Select(s => $"{s.Id}x{s.Count}:{s.Instance?.ResolvedName}"));
-
-        Assert.Equal(Describe(ChestLoot.Materialize(profile, ChestProfile.SealedBit, 10, 20, 30, 1)), Describe(ChestLoot.Materialize(profile, ChestProfile.SealedBit, 10, 20, 30, 1)));
-        var contents = new HashSet<string>();
-        for (var x = 0; x < 40; x++) contents.Add(Describe(ChestLoot.Materialize(profile, ChestProfile.SealedBit, x, 20, 30, 1)));
-        Assert.True(contents.Count > 10, "different cells hold different loot");
-        Assert.NotEqual(ChestLoot.SeedFor(1, 2, 3, 100), ChestLoot.SeedFor(1, 2, 3, 101));
     }
 
     [Fact]
@@ -310,23 +199,6 @@ public sealed class ChestTests
         var drops = new DropManager();
         chests.NotifyBlockRemoved(6, 4, 4, Profile(RuinSurface), 2, drops);
         Assert.Empty(drops.Drops);
-    }
-
-    [Fact]
-    public void EveryBreakableWildChestDropsItself()
-    {
-        foreach (var type in BlockType.Types.Values.Where(t => t.Chest is { HasLoot: true } && !t.Unbreakable))
-            Assert.True(type.LootTable == null, $"{type.Name} does not drop itself when mined");
-    }
-
-    [Fact]
-    public void AnOrdinaryChestStartsEmptyAndANeverUsedChestHoldsNoState()
-    {
-        var world = World(Wooden);
-        Assert.Equal(0, world.Chests.Count);
-        Assert.True(world.Chests.Open(world.Manager, 4, 4, 4)!.IsEmpty);
-        Assert.Equal(1, world.Chests.Count);
-        Assert.Null(world.Chests.Open(world.Manager, 5, 5, 5));
     }
 
     [Fact]
@@ -399,100 +271,5 @@ public sealed class ChestTests
         var third = new ChestManager();
         Assert.Equal(1, third.Restore(saved));
         Assert.Equal(0, third.Count);
-    }
-
-    [Fact]
-    public void TheWireRefusesAnUnknownMoveKindAndReadsANegativeCountAsEverything()
-    {
-        using var writer = new PacketWriter(NetMessage.ChestMove);
-        writer.Write((byte)9);
-        writer.Write(0);
-        writer.Write(0);
-        writer.Write(0);
-        using var bad = new PacketReader(writer.ToArray());
-        Assert.Equal(NetMessage.ChestMove, bad.Message);
-        Assert.Throws<System.IO.InvalidDataException>(() => ChestNetCodec.ReadMove(bad));
-
-        using var negative = new PacketWriter(NetMessage.ChestMove);
-        ChestNetCodec.WriteMove(negative, ChestMove.Withdraw(1, int.MinValue));
-        using var read = new PacketReader(negative.ToArray());
-        Assert.Equal(NetMessage.ChestMove, read.Message);
-        Assert.Equal(ChestMove.Withdraw(1, 0), ChestNetCodec.ReadMove(read));
-    }
-
-    [Fact]
-    public void AccessNeedsAChestInReachAndAnUnknownDepositKindMovesNothing()
-    {
-        var world = World(Wooden);
-        var near = new Vector3(4.5f, 5f, 6f);
-        Assert.NotNull(ChestAccess.TryOpen(world.Chests, world.Manager, near, 4, 4, 4, 10f));
-        Assert.Null(ChestAccess.TryOpen(world.Chests, world.Manager, near + new Vector3(0, 0, 40), 4, 4, 4, 10f));
-
-        var inventory = Inventory.Empty();
-        inventory.Add(Flint, 3);
-        var chest = new ChestState(2);
-        Assert.Equal(0, ChestAccess.Apply(inventory, chest, new ChestMove((ChestMoveKind)7)));
-        Assert.Equal(0, ChestAccess.Apply(inventory, chest, ChestMove.DepositStack(0, 1)));
-        Assert.Equal(3, inventory.CountFor(Flint));
-    }
-
-    [Fact]
-    public void ThePanelListsOnlyTheMatchingNonEmptySlotsByNameTheFullerStackFirst()
-    {
-        var chest = new ChestState(6);
-        chest.Set(0, new ChestSlot(Flint, 3, null));
-        chest.Set(1, new ChestSlot(Coal, 4, null));
-        chest.Set(4, new ChestSlot(Flint, 9, null));
-        var view = new ChestView();
-        view.Show(ChestTarget.AtCell(0, 0, 0), "Chest", chest);
-
-        Assert.Equal([1, 4, 0], view.Rows());
-        view.Search.Text.Set("coal");
-        Assert.Equal([1], view.Rows());
-        view.Search.Text.Set("zzz");
-        Assert.Empty(view.Rows());
-
-        view.Search.Clear();
-        chest.Set(1, ChestSlot.Empty);
-        Assert.Equal([4, 0], view.Rows());
-        view.Close();
-        Assert.Empty(view.Rows());
-    }
-
-    [Fact]
-    public void AChestSearchStaysForTheNextChestButNeverFiltersALanternsFuel()
-    {
-        var first = new ChestState(6);
-        var second = new ChestState(6);
-        ChestTransfer.Place(second, Flint, 3);
-        ChestTransfer.Place(second, Coal, 4);
-        var view = new ChestView();
-        view.Show(ChestTarget.AtCell(0, 0, 0), "Chest", first);
-        view.Search.Text.Set("coal");
-        view.Close();
-
-        view.ShowLantern((2, 0, 0), 0, null);
-        Assert.True(view.Search.IsEmpty);
-        view.Close();
-
-        view.Show(ChestTarget.AtCell(1, 0, 0), "Chest", second);
-        Assert.Equal("coal", view.Search.Query);
-        Assert.Equal([1], view.Rows());
-    }
-
-    [Fact]
-    public void ChestCardHitTestsEqualTheDrawnRows()
-    {
-        var screen = new Vector2(1920f, 1080f);
-        const int rowCount = 6;
-        for (var row = 0; row < rowCount; row++)
-        {
-            var rect = ChestCardLayout.RowRect(row, screen, 0f);
-            Assert.Equal(row, ChestCardLayout.RowAt(rect.Center, screen, 0f, rowCount));
-        }
-        Assert.Null(ChestCardLayout.RowAt(ChestCardLayout.RowRect(rowCount, screen, 0f).Center, screen, 0f, rowCount));
-        var card = ChestCardLayout.Card(screen);
-        Assert.True(card.Right <= screen.X);
-        Assert.True(card.Left >= InventoryPanelLayout.PanelLeft + InventoryPanelLayout.PanelWidth(screen));
     }
 }

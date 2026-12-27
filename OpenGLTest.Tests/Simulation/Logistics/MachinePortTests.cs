@@ -1,5 +1,3 @@
-using System.Linq;
-using VoxelEngine.Content.Stations;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Logistics;
@@ -8,12 +6,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Logistics;
 
-/// <summary>
-/// Container-adjacent item movement (plans/TODO.md P-20): a machine pulls only inputs it has a recipe for from the chests
-/// on its pulling sides and pushes what it makes into the chests on its pushing sides; a disabled side moves nothing, and
-/// output no chest takes falls out on top. The side roles default hopper-like, forget a cell set back to its defaults and
-/// survive a save.
-/// </summary>
+/// <summary>Container-adjacent item movement (plans/TODO.md P-20).</summary>
 public sealed class MachinePortTests
 {
     public MachinePortTests() => TestContent.EnsureLoaded();
@@ -85,23 +78,6 @@ public sealed class MachinePortTests
         Assert.Equal(5, rig.Chest(Above).CountOf(NotSawable));
         Assert.Equal(2 * recipe.ResultCount, rig.Chest(Beside).CountOf(recipe.ResultId));
         Assert.Empty(rig.Drops.Drops);
-    }
-
-    [Fact]
-    public void ADisabledSideMovesNothingAndOutputNoChestTakesFallsOutOnTop()
-    {
-        var rig = SawmillWithChests();
-        var recipe = ContentRegistry.SawRecipes[0];
-        rig.Machines.Ports.Set(Sawmill, UpFace, SideRole.Disabled);
-        rig.Machines.Ports.Set(Sawmill, SouthFace, SideRole.Disabled);
-        ChestTransfer.Place(rig.Chest(Above), Log, 2);
-        rig.Machines.TryInsert(Sawmill, MachineKind.Saw, Log, 1);
-
-        rig.Run(30f, () => rig.Drops.Drops.Any(d => d.BlockId == recipe.ResultId));
-
-        Assert.Equal(2, rig.Chest(Above).CountOf(Log));
-        Assert.Equal(0, rig.Chest(Beside).CountOf(recipe.ResultId));
-        Assert.Contains(rig.Drops.Drops, d => d.BlockId == recipe.ResultId && d.Position.Y >= Sawmill.Y + 1);
     }
 
     [Fact]

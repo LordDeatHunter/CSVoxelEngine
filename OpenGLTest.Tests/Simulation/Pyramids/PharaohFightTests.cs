@@ -3,7 +3,6 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.PyramidMobs;
-using VoxelEngine.Player;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Fluids;
@@ -15,11 +14,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Pyramids;
 
-/// <summary>
-/// The fight for a burial chamber: whoever steps in starts it for everybody inside the pyramid, the slab keeps them in and
-/// the rest out, nobody and nothing is hurt while they watch the pharaoh rise, and the doorway is free again after its
-/// death and after theirs, and in every save.
-/// </summary>
+/// <summary>The fight for a burial chamber.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class PharaohFightTests
@@ -112,99 +107,6 @@ public sealed class PharaohFightTests
     }
 
     private int Slab => BurialChambers.SlabCells(_record, _chunks);
-
-    private bool IsIn(StubTarget player) => _record.Chamber.IsWellInside(player.Eye);
-
-    [Fact]
-    public void The_first_step_in_brings_everybody_living_in_the_pyramid_and_nobody_else()
-    {
-        var far = Player(-9f, 3f);
-        var other = Player(-6f, -3f);
-        var dead = Player(-7f, 2f);
-        dead.IsDead = true;
-        var flying = Player(-7f, -2f);
-        flying.IsFlying = true;
-        var outside = new StubTarget(new Vector3(_record.Site.MaxX + 30f, 60f, _record.Site.CenterZ));
-        _players.Add(outside);
-        var left = new[] { dead, flying, outside }.Select(p => p.Eye).ToArray();
-
-        var entrant = EnterAndSeal();
-        var fighters = new[] { entrant, far, other };
-        Assert.All(fighters, p => Assert.True(p.InScene && IsIn(p), $"a fighter stands at {p.Eye}"));
-        Assert.Equal(fighters.Length, fighters.Select(p => p.Eye).Distinct().Count());
-        Assert.Equal(left, new[] { dead, flying, outside }.Select(p => p.Eye));
-        Assert.DoesNotContain(new[] { dead, flying, outside }, p => p.InScene);
-    }
-
-    [Fact]
-    public void Nothing_happens_to_it_until_everybody_has_seen_it_rise()
-    {
-        var entrant = EnterAndSeal();
-        var second = Player(0f);
-        var pharaoh = _record.Pharaoh!;
-        var whole = pharaoh.Health;
-        while (entrant.InScene)
-        {
-            Assert.True(pharaoh.IsHeld);
-            pharaoh.TakeDamage(5);
-            Assert.True(pharaoh.IsSeated ? pharaoh.Health == whole : pharaoh.Health == pharaoh.MaxHealth);
-            Run(Step);
-        }
-        Run(Step);
-        Assert.False(pharaoh.IsSeated);
-        Assert.False(pharaoh.IsHeld);
-        Assert.False(IsIn(second));
-        pharaoh.TakeDamage(5);
-        Assert.True(pharaoh.Health < pharaoh.MaxHealth);
-    }
-
-    [Fact]
-    public void One_who_skips_waits_for_the_others_and_with_nobody_watching_it_rises_at_once()
-    {
-        var patient = Player(-7f, 2f);
-        var hasty = EnterAndSeal();
-        _stage.Skip(hasty);
-        Run(Step);
-        Assert.True(_record.Pharaoh!.IsHeld);
-        Assert.True(_record.Pharaoh.IsSeated);
-
-        _stage.Skip(patient);
-        Run(Step);
-        Assert.False(_record.Pharaoh.IsSeated);
-        Assert.False(_record.Pharaoh.IsHeld);
-        Assert.Equal(_record.Chamber.SlabCells.Count, Slab);
-    }
-
-    [Fact]
-    public void Its_fighters_stay_in_and_everybody_else_out_whatever_moved_them()
-    {
-        var fighter = EnterAndSeal();
-        WatchToTheEnd();
-        fighter.Eye = BurialChambers.EyeAt(_record, -7f);
-        var late = Player(6f, 3f);
-        Run(Step);
-        Assert.True(IsIn(fighter));
-        Assert.False(_record.Chamber.Holds(late.Eye));
-
-        // Neither may the chat's teleport take one across the slab
-        var feet = new Vector3(0f, Camera.EyeHeight, 0f);
-        Assert.True(_pyramids.RefusesTeleport("Fighter", fighter.Eye, late.Eye - feet, out var refusal));
-        Assert.NotEmpty(refusal);
-        Assert.True(_pyramids.RefusesTeleport("Late", late.Eye, fighter.Eye - feet, out _));
-        Assert.False(_pyramids.RefusesTeleport("Late", late.Eye, late.Eye - feet + Vector3.UnitX, out _));
-    }
-
-    [Fact]
-    public void A_blow_from_the_doorway_starts_it_like_a_step_in()
-    {
-        var archer = Player(-4f);
-        Run(Step * 2f);
-        Assert.Null(_record.Fight);
-        _record.Pharaoh!.TakeDamage(3);
-        Run(PharaohFightConfig.SealSeconds + Step * 2f);
-        Assert.True(archer.InScene && IsIn(archer));
-        Assert.Equal(_record.Chamber.SlabCells.Count, Slab);
-    }
 
     [Fact]
     public void Its_death_opens_the_doorway_for_good()

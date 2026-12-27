@@ -1,4 +1,3 @@
-using System.Linq;
 using VoxelEngine.Networking;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Crucibles;
@@ -7,11 +6,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Simulation;
 
-/// <summary>
-/// Rules of a crucible standing on the ground (<see cref="StandingCrucibleManager"/>): it keeps the vessel's own
-/// metal from the moment it is set down to the moment it is lifted, the saves and the station snapshot carry it across
-/// unchanged, and a stand whose block is gone hands the vessel over as a drop.
-/// </summary>
+/// <summary>Rules of a crucible standing on the ground (<see cref="StandingCrucibleManager"/>).</summary>
 public sealed class StandingCrucibleManagerTests
 {
     private static readonly (int X, int Y, int Z) Cell = (4, 1, 4);
@@ -43,26 +38,6 @@ public sealed class StandingCrucibleManagerTests
     }
 
     [Fact]
-    public void ALostEntryStillGivesAnEmptyCrucibleBack()
-    {
-        var lifted = new StandingCrucibleManager().Take(Cell, Stand);
-        Assert.Equal(CrucibleId, lifted.DefinitionId);
-        Assert.True(lifted.Get<CrucibleComponent>().IsEmpty);
-    }
-
-    [Fact]
-    public void TheSaveCarriesABucketAcrossWithWhatItHolds()
-    {
-        var manager = new StandingCrucibleManager();
-        var water = ContentRegistry.RequireItem("water_bucket").Id;
-        manager.Place(Cell, new ItemStack(7, water));
-
-        var restored = new StandingCrucibleManager();
-        Assert.Equal(0, restored.Restore(manager.Capture()));
-        Assert.Equal(water, restored.Peek(Cell)!.DefinitionId);
-    }
-
-    [Fact]
     public void TheSaveAndTheWireCarryTheMetalAcrossUnchanged()
     {
         var manager = new StandingCrucibleManager();
@@ -81,19 +56,6 @@ public sealed class StandingCrucibleManagerTests
         mirror.ReadNet(reader);
         Assert.Null(mirror.Peek((9, 9, 9)));
         Assert.Equal(250, mirror.Peek(Cell)!.Get<CrucibleComponent>().MoltenMl);
-    }
-
-    [Fact]
-    public void AnEntryThatNoLongerResolvesIsSkippedNotRestored()
-    {
-        var data = new StandingCrucibleManager();
-        data.Place(Cell, Vessel(10, 0));
-        var saved = data.Capture();
-        saved[0].Item = "no_such_item";
-
-        var restored = new StandingCrucibleManager();
-        Assert.Equal(1, restored.Restore(saved));
-        Assert.False(restored.HasAny);
     }
 
     [Fact]

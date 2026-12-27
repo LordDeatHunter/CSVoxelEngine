@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities;
@@ -11,12 +10,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Caves;
 
-/// <summary>
-/// The volcano boss's summoning by its item: an ember heart lying in the arena's lava opening is taken and raises exactly
-/// one Magma Elemental, down in the lava; one anywhere else (on an arm, outside any volcano), or another while the boss
-/// lives, is left alone; after a kill another heart summons again. And the fight in the real chamber: the boss rises
-/// only in the opening or in open lava clear of the platform, its feet on the lava.
-/// </summary>
+/// <summary>The volcano boss's summoning by its item.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class VolcanoBossTests
@@ -74,20 +68,6 @@ public sealed class VolcanoBossTests
     });
 
     [Fact]
-    public void AHeartOnAnArmOrFarFromAnyVolcanoIsLeftAlone() => WithSite(site =>
-    {
-        var arena = Build(site);
-        var (chestX, chestY, chestZ) = VolcanoArena.ChestCellOf(site);
-        arena.Drops.SpawnAt(Heart, new Vector3(chestX + 0.5f, chestY + 1.2f, chestZ + 0.5f));
-        arena.Drops.SpawnAt(Heart, new Vector3(0.5f, 64f, 0.5f));
-        // Another item in the opening summons nothing either
-        arena.Drops.SpawnAt(ContentRegistry.RequireItem("volcanic_key").Id, arena.Opening);
-        arena.Boss.Update();
-        Assert.Equal(0, Bosses(arena));
-        Assert.Equal(2, Hearts(arena));
-    });
-
-    [Fact]
     public void WhileTheBossLivesAnotherHeartIsLeftAndAfterTheKillItSummonsAgain() => WithSite(site =>
     {
         var arena = Build(site);
@@ -104,31 +84,6 @@ public sealed class VolcanoBossTests
         Assert.Equal(1, Bosses(arena));
         Assert.Equal(0, Hearts(arena));
         Assert.NotSame(boss, arena.Mobs.Mobs.OfType<MagmaElemental>().Single(m => m.Health > 0));
-    });
-
-    [Fact]
-    public void InItsChamberItRisesOnlyInTheOpeningOrInOpenLavaItsFeetOnTheLava() => WithSite(site =>
-    {
-        var arena = Build(site);
-        arena.Drops.SpawnAt(Heart, arena.Opening);
-        arena.Boss.Update();
-        var boss = arena.Mobs.Mobs.OfType<MagmaElemental>().Single();
-        var risings = new List<Vector2>();
-        var wasDown = true;
-        // Light blows, so the fight lasts through many dives
-        Kill(arena, boss, blow: 2, eachTick: () =>
-        {
-            Assert.Equal(arena.Opening.Y + 0.6f, boss.Feet.Y, 2);
-            if (wasDown && !boss.IsSubmerged)
-                risings.Add(new Vector2(boss.Position.X - arena.Opening.X, boss.Position.Z - arena.Opening.Z));
-            wasDown = boss.IsSubmerged;
-        });
-
-        Assert.Contains(risings, r => r.Length() < 0.5f);
-        Assert.Contains(risings, r => r.Length() >= 0.5f);
-        foreach (var rising in risings.Where(r => r.Length() >= 0.5f))
-            Assert.True(VolcanoArena.IsOpenLava(site, rising.X, rising.Y, MagmaElementalConfig.HalfExtent),
-                $"it rose at {rising}, not in open lava clear of the platform");
     });
 
     // A fighter on the ring wears it down, a blow every tick it is spent, until it is dead

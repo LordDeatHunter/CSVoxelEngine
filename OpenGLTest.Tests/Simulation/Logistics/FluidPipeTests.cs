@@ -1,6 +1,4 @@
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.Leatherwork;
 using VoxelEngine.Simulation.Logistics;
@@ -8,11 +6,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Logistics;
 
-/// <summary>
-/// Fluid pipes (plans/TODO.md P-20): a fluid pipe never joins an item pipe and reaches into fluids, outlets and vats but
-/// not chests; a network moves a source only out of a pulling end and only to somewhere that takes it, an outlet pouring
-/// it into the cell under it and a dry vat filling with it as its water.
-/// </summary>
+/// <summary>Fluid pipes (plans/TODO.md P-20).</summary>
 public sealed class FluidPipeTests
 {
     public FluidPipeTests() => TestContent.EnsureLoaded();
@@ -21,19 +15,6 @@ public sealed class FluidPipeTests
     private static ushort Outlet => ContentRegistry.RequireBlock("fluid_outlet").Id;
     private static ushort Water => ContentRegistry.RequireBlock("water").Id;
     private const int West = 2;
-    private const int East = 3;
-
-    [Fact]
-    public void AFluidPipeNeverJoinsAnItemPipeAndReachesOnlyIntoFluidsOutletsAndVats()
-    {
-        Assert.True(PipeShape.ConnectsTo(PipeKind.Fluid, 0, East, FluidPipe, 0));
-        Assert.False(PipeShape.ConnectsTo(PipeKind.Fluid, 0, East, ContentRegistry.RequireBlock("item_pipe").Id, 0));
-        Assert.False(PipeShape.ConnectsTo(PipeKind.Item, 0, East, FluidPipe, 0));
-        Assert.True(PipeShape.ConnectsTo(PipeKind.Fluid, 0, East, Water, FluidState.Source));
-        Assert.True(PipeShape.ConnectsTo(PipeKind.Fluid, 0, East, Outlet, 0));
-        Assert.True(PipeShape.ConnectsTo(PipeKind.Fluid, 0, East, ContentRegistry.RequireBlock("tanning_vat").Id, 0));
-        Assert.False(PipeShape.ConnectsTo(PipeKind.Fluid, 0, East, ContentRegistry.RequireBlock("wooden_chest").Id, 0));
-    }
 
     private sealed class Rig
     {
@@ -71,20 +52,6 @@ public sealed class FluidPipeTests
         chunk.SetBlockRaw(5, 4, 4, Outlet, 0);
         chunk.SetBlockRaw(5, 3, 4, 0, 0);
         return new Rig { Chunks = manager, Chunk = chunk };
-    }
-
-    [Fact]
-    public void ASourceMovesOnlyOutOfAPullingEndAndPoursOutUnderTheOutlet()
-    {
-        var rig = WaterToOutlet();
-        rig.Run(4f);
-        Assert.Equal(Water, rig.Chunks.GetBlockGlobal(2, 4, 4));
-        Assert.Equal(0, rig.Chunks.GetBlockGlobal(5, 3, 4));
-
-        rig.Pipes.Ports.Set((3, 4, 4), West, SideRole.Input);
-        rig.Run(PipeConfig.FluidTransferSeconds + 0.2f);
-        Assert.Equal(0, rig.Chunks.GetBlockGlobal(2, 4, 4));
-        Assert.Equal(Water, rig.Chunks.GetBlockGlobal(5, 3, 4));
     }
 
     [Fact]

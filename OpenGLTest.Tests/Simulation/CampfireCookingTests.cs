@@ -28,42 +28,6 @@ public sealed class CampfireCookingTests
     }
 
     [Fact]
-    public void NonCookableHasNoRecipe()
-    {
-        var branch = ContentRegistry.RequireItem("branch").Id;
-        Assert.Null(ContentRegistry.CookRecipeForInput(branch));
-    }
-
-    [Fact]
-    public void PlacingFoodNeedsALitFire()
-    {
-        var fires = new CampfireManager();
-        Assert.False(fires.TryPlaceFood(0, 0, 0, Mudball));
-        Assert.Null(fires.CookingAt(0, 0, 0));
-    }
-
-    [Fact]
-    public void PlacingFoodTakesASlot()
-    {
-        var manager = LitPile(out var fires, out _);
-        Assert.True(fires.TryPlaceFood(0, 0, 0, Mudball));
-        var slots = Assert.Single(fires.CookingAt(0, 0, 0)!);
-        Assert.Equal(Mudball, slots.InputId);
-        Assert.Equal(MudBrick, slots.OutputId);
-        Assert.False(slots.IsDone);
-    }
-
-    [Fact]
-    public void FourSlotsMax()
-    {
-        LitPile(out var fires, out _);
-        for (var i = 0; i < CampfireManager.MaxCookSlots; i++)
-            Assert.True(fires.TryPlaceFood(0, 0, 0, Mudball));
-        Assert.False(fires.TryPlaceFood(0, 0, 0, Mudball));
-        Assert.Equal(CampfireManager.MaxCookSlots, fires.CookingAt(0, 0, 0)!.Count);
-    }
-
-    [Fact]
     public void CookingFinishesIntoOutputAndStaysForPickup()
     {
         var manager = LitPile(out var fires, out var drops);

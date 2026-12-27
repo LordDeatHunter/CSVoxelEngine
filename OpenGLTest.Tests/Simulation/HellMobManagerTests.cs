@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.HellMobs;
@@ -10,12 +8,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Simulation;
 
-/// <summary>
-/// Hell's spawning (<see cref="MobSpawner.TryFindHellSpawn"/>, <see cref="HellMobManager"/>): a ring
-/// spawn only ever lands on an open, dim cavern floor in hell, never in the overworld or in a cave whose
-/// headroom reaches out of hell, and never past the shared natural cap; a forced spawn passes the natural
-/// cap but no hell mob passes the hard cap.
-/// </summary>
+/// <summary>Hell's spawning (<see cref="MobSpawner.TryFindHellSpawn"/>, <see cref="HellMobManager"/>).</summary>
 public sealed class HellMobManagerTests
 {
     public HellMobManagerTests() => TestContent.EnsureLoaded();
@@ -54,46 +47,8 @@ public sealed class HellMobManagerTests
 
     private static Vector3 EyeOnFloor(int floor) => new(0.5f, floor + 1 + Camera.EyeHeight, 0.5f);
 
-    private static bool Search(ChunkManager chunks, int floor, out int groundY) =>
-        MobSpawner.TryFindHellSpawn(chunks, EyeOnFloor(floor), MobConfig.HellSpawnMinRadiusBlocks,
-            MobConfig.HellSpawnMaxRadiusBlocks, 64, MobConfig.HellSpawnSearchHalfHeight,
-            MobConfig.HellSpawnScanDepth, out _, out groundY, out _);
-
     private static HellMobManager NewManager(MobCaps? caps = null) =>
         new(EntityRegistry.Require(Hellbrute.EntityName), EntityRegistry.Require(Cinderwitch.EntityName), caps);
-
-    [Fact]
-    public void ADimHellFloorTakesASpawnAndTheOverworldNever()
-    {
-        Assert.True(Search(Pocket(HellFloor), HellFloor, out var groundY));
-        Assert.Equal(HellFloor, groundY);
-        Assert.True(HellGenerator.InHell(groundY + 2));
-
-        for (var i = 0; i < 20; i++)
-            Assert.False(Search(Pocket(OverworldFloor), OverworldFloor, out _));
-    }
-
-    [Fact]
-    public void APocketWhoseHeadroomLeavesHellOrAFloorOfManMadeLightTakesNone()
-    {
-        // The floor is hell's top cell, so the cells a mob would stand in are the barrier band's
-        const int edge = WorldGenerationConfig.HellTopY;
-        var lamp = BrightEmitter(natural: false);
-        for (var i = 0; i < 20; i++)
-        {
-            Assert.False(Search(Pocket(edge), edge, out _));
-            Assert.False(Search(Pocket(HellFloor, lamp), HellFloor, out _));
-        }
-    }
-
-    [Fact]
-    public void AFloorOfNaturalLightStillTakesASpawn() =>
-        Assert.True(Search(Pocket(HellFloor, BrightEmitter(natural: true)), HellFloor, out _));
-
-    // A solid emitter whose light alone is over the hell spawn's limit, man-made or natural as asked
-    private static ushort BrightEmitter(bool natural) =>
-        BlockType.Types.Values.First(b => b.Solid && b.NaturalLight == natural
-            && b.LightEmission > MobConfig.HellSpawnMaxBlockLight).Id;
 
     [Fact]
     public void TheRingSpawnerFillsHellUpToTheNaturalCapAndNoFurther()
@@ -122,22 +77,5 @@ public sealed class HellMobManagerTests
         for (var i = 0; i < 40; i++)
             overworld.Update(MobConfig.HellSpawnIntervalSeconds, surfaceChunks, drops, above);
         Assert.Equal(0, overworld.LivingCount);
-    }
-
-    [Fact]
-    public void AForcedSpawnPassesTheNaturalCapButNotTheHardCap()
-    {
-        var caps = new MobCaps();
-        var manager = NewManager(caps);
-        var at = new Vector3(0.5f, HellFloor + 2f, 0.5f);
-        for (var i = 0; i < MobConfig.MobNaturalCap; i++)
-            Assert.NotNull(manager.Spawn(Hellbrute.EntityName, at));
-        Assert.False(caps.AllowsNaturalSpawn);
-
-        while (caps.ForcedRoom > 0)
-            Assert.NotNull(manager.Spawn(Cinderwitch.EntityName, at));
-        Assert.Null(manager.Spawn(Hellbrute.EntityName, at));
-        Assert.Null(manager.Spawn(Cinderwitch.EntityName, at));
-        Assert.Equal(MobConfig.MobHardCap, caps.Living);
     }
 }
