@@ -418,9 +418,10 @@ internal sealed class ClientSession
                         if (face > 3) throw new System.IO.InvalidDataException($"tap hole on side {face}");
                         tapHole = (tx, ty, tz, face);
                     }
+                    var milkedId = reader.ReadInt();
                     remoteScratch.Add(new RemotePlayerSnapshot(id, name, eye, yaw, pitch, flags, action, actionSeq,
                         VoxelEngine.Player.ArmorLook.FromWire(worn), heldId, heldLit, offhandId, offhandLit, dead, effects,
-                        heldBait, heldMolten, heldFill, pourCell, ledge, staff, grapple, tapHole, hookId, gliderId));
+                        heldBait, heldMolten, heldFill, pourCell, ledge, staff, grapple, tapHole, hookId, gliderId, milkedId));
                 }
                 w.ClientMirror.SyncRemotePlayers(remoteScratch, netPlayerId);
                 break;

@@ -806,8 +806,11 @@ public static class NetFraming
     /// older client would show it running out to every side.
     /// 224: the sky manta, the cloud sheep and the shrine fox (<see cref="NetEntityKind.SkyManta"/>,
     /// <see cref="NetEntityKind.CloudSheep"/>, <see cref="NetEntityKind.ShrineFox"/>) join the animals; an older peer would
-    /// not know their kinds.</summary>
-    public const int ProtocolVersion = 224;
+    /// not know their kinds.
+    /// 225: the buffalo and the cow (<see cref="NetEntityKind.Buffalo"/>, <see cref="NetEntityKind.Cow"/>) join the
+    /// animals, a tamed animal's bond carries how full its store of milk is, and the player list the animal somebody is
+    /// milking; an older peer would misread both.</summary>
+    public const int ProtocolVersion = 225;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

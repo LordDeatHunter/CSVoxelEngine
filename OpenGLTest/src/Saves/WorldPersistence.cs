@@ -394,6 +394,7 @@ internal sealed class WorldPersistence
         spawned.RestoreState(mob.Health ?? spawned.MaxHealth, mob.Facing ?? 0f, ToVector(mob.Velocity));
         if (mob.Tame is { } tame && spawned is Animal animal)
             animal.RestoreBond(tame.Owner ?? "", tame.SaddleCount(), tame.Stay);
+        if (mob.Milk is { } milk) (spawned as Animal)?.Milk?.Restore(milk);
         if (mob.Habit is { } habit) (spawned as Animal)?.RestoreHabit(habit);
         if (mob.Dps is { } dps && spawned is TrainingDummy dummy) dummy.Meter.Hold(dps);
         return spawned;

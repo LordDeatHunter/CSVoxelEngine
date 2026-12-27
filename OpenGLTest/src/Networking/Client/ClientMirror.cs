@@ -913,6 +913,7 @@ internal sealed class ClientMirror
                 entry.HeldBait, entry.HeldMolten, entry.HeldFill, entry.PourCell, _world.Casting, entry.Ledge);
             remote.SetStaff(entry.Staff);
             remote.SetTap(entry.TapHole, _chunkManager);
+            remote.SetMilking(entry.MilkedId != 0 ? _netMobs.GetValueOrDefault(entry.MilkedId) as Animal : null);
             // A hook thrown whooshes from the thrower, and one biting thunks into its block
             var hookBefore = remote.SetGrapple(entry.Grapple, entry.HookId);
             if (hookBefore == GrappleState.Idle && entry.Grapple.State == GrappleState.Flying)

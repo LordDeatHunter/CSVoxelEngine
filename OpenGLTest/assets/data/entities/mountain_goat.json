@@ -9,6 +9,7 @@
   "model": "assets/models/entity/mountain_goat.bbmodel",
   // Held to a bucket once tame (Simulation/Milking): how much one holds, the seconds an empty one takes to fill again, how
   // fast it runs, and where its teats are in the model (units, 16 a block)
+  "milk": { "liquid": "milk", "capacityMl": 500, "refillSeconds": 360, "flowMlPerSecond": 100, "udder": [0, 8, 1.5] },
   // Bark off the taiga's spruces (an axe splits a log on a stump), an apple or barley: somebody holding one out may come
   // near it, and each one fed has this chance to tame it
   "tame": { "items": ["item/bark", "item/apple", "item/barley"], "chance": 0.34 }

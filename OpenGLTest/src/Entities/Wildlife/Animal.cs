@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities.Milking;
 using VoxelEngine.Entities.Posing;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Networking;
@@ -35,6 +36,7 @@ public abstract class Animal : RealmMob
     protected Animal(EntityType type, Vector3 position, float moveSpeed, bool spawnIn, FlightTuning? flight = null)
         : base(type, position, moveSpeed, spawnIn, flight)
     {
+        if (type.Milk != null) Milk = new MilkStore(type.Milk);
         if (Animation.HasClip(SleepClip))
             _sleep = new AnimalSleep(Roll(WildlifeConfig.SleepNightFactorMin, WildlifeConfig.SleepNightFactorMax));
     }
@@ -185,6 +187,23 @@ public abstract class Animal : RealmMob
     /// <summary>Whether it follows its owner from so far back that it runs to catch up (<see cref="PetFollow"/>).</summary>
     protected bool IsHurryingHome => Bond is { Following: true, Hurrying: true };
 
+    /// <summary>The milk it has left, null for a kind that gives none.</summary>
+    public MilkStore? Milk { get; }
+
+    /// <summary>Whether it stands still for somebody milking it: it neither strolls nor lies down meanwhile.</summary>
+    public bool IsBeingMilked => Milk is { IsDrawn: true };
+
+    /// <summary>Where its teats are in the world as it stands (<see cref="MilkSpec.Udder"/>).</summary>
+    public Vector3 UdderPoint
+    {
+        get
+        {
+            var at = (Milk?.Spec.Udder ?? Vector3.Zero) * BodyScale;
+            var right = new Vector3(-Forward.Z, 0f, Forward.X);
+            return Position + new Vector3(0f, at.Y - BodyHalfHeight, 0f) + right * at.X - Forward * at.Z;
+        }
+    }
+
     /// <summary>Starts the calm a feeding buys a wild animal (<see cref="TamingConfig.FedCalmSeconds"/>).</summary>
     public void NoteFed() => _fedCalmSeconds = TamingConfig.FedCalmSeconds;
 
@@ -195,6 +214,7 @@ public abstract class Animal : RealmMob
         _souredSeconds = MathF.Max(0f, _souredSeconds - deltaTime);
         // Nobody steering it, it gets its breath back as if standing (a driven mount's is its rider's side's to tick)
         if (!IsDriven) Stamina?.Tick(deltaTime, MountEffort.Resting);
+        Milk?.Refill(deltaTime);
     }
 
     /// <summary>Tames it to the player keyed <paramref name="owner"/> (<see cref="TameBond.Owner"/>): from now on it heeds
@@ -225,6 +245,7 @@ public abstract class Animal : RealmMob
             return;
         }
         (Bond ??= new TameBond("")).Mirror(net);
+        Milk?.Restore(net.Milk * Milk.Spec.CapacityMl);
         if (!IsCarriedHere) Stamina?.Mirror(net.Stamina, (net.Flags & TameBond.ExhaustedBit) != 0);
     }
 

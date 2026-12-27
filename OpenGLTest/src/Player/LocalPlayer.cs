@@ -411,10 +411,12 @@ internal sealed class LocalPlayer
         Player.SetPour(pouring, pourEnd);
         // A held right-click tapping a rubber tree holds the sap extractor to the hole (ReachPose)
         var tap = Simulation.Tapping.TapDrips.LocalHole(_world);
-        Player.SetTap(tap != null, tap is { } hole
+        // and one milking holds the bucket out under the udder
+        var milked = _world.RightClick.MilkedIntoOffhand ? null : Simulation.Milking.MilkStream.LocalAnimal(_world);
+        Player.SetTap(tap != null || milked != null, tap is { } hole
             ? Content.Shapes.TapHoles.HolePoint(hole.X, hole.Y, hole.Z, hole.Face,
                 _world.GetChunkManager().GetStateGlobal(hole.X, hole.Y, hole.Z))
-            : default);
+            : milked?.UdderPoint ?? default);
         // A disabled offhand (a two-handed item in the main hand) is drawn empty
         _offhandId = Inventory.OffhandUsable ? Inventory.OffhandId : (ushort)0;
         HasOffhand = _offhandId != 0 && Inventory.OffhandCount > 0;

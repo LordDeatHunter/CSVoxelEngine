@@ -106,6 +106,7 @@ public sealed class GameServer : IDisposable
         _chat = new ServerChat(_state, _broadcasts);
         _sessions = new PlayerSessions(_state, _chat, worldName, seed);
         _sessions.ClientRemoved = _streaming.RemoveClient;
+        _sessions.EntityIdOf = _broadcasts.KnownIdOf;
         _waystones = new WaystoneSessions(_state);
         _intents = new IntentReplay(_state, _waystones);
         _chests = new ChestSessions(_state);

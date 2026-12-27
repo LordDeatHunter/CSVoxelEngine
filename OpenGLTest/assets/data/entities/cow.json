@@ -11,6 +11,7 @@
   "model": "assets/models/entity/cow.bbmodel",
   // Held to a bucket once tame (Simulation/Milking): how much one holds, the seconds an empty one takes to fill again, how
   // fast it runs, and where its teats are in the model (units, 16 a block)
+  "milk": { "liquid": "milk", "capacityMl": 1000, "refillSeconds": 480, "flowMlPerSecond": 125, "udder": [0, 7, 4.6] },
   // Grain, which grows wild on its own meadows (loot/wild_wheat.json, wild_barley.json); each one fed has this chance to
   // tame it (Entities/Taming, entities.md "Taming and mounts")
   "tame": { "items": ["item/wheat", "item/barley"], "chance": 0.34 }

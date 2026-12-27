@@ -191,7 +191,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     {
         if (mob.Bond is not { } bond) return base.WanderGoalOf(mob, targets, deltaTime, chunks);
         // A rider sits on it with nobody steering: it waits where it was left
-        if (bond.Ridden) return null;
+        if (bond.Ridden || mob.IsBeingMilked) return null;
         return PetFollow.Goal(mob, PetFollow.OwnerOf(bond, mob.Position, targets));
     }
 

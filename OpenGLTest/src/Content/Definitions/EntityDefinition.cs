@@ -180,6 +180,20 @@ public sealed class EntityDefinition
     /// <summary>How the kind carries a rider (<see cref="Entities.EntityType.Mount"/>).</summary>
     public MountDefinition? Mount { get; set; }
 
+    /// <summary>What the kind gives when it is milked (<see cref="Entities.EntityType.Milk"/>).</summary>
+    public MilkDefinition? Milk { get; set; }
+
+    /// <summary>The <c>milk</c> object: the cold molten material it gives, how much one animal holds, how many seconds an
+    /// empty one takes to fill, how fast it runs and where the teats are (model units, 16 a block).</summary>
+    public sealed class MilkDefinition
+    {
+        public string? Liquid { get; set; }
+        public int? CapacityMl { get; set; }
+        public float? RefillSeconds { get; set; }
+        public float? FlowMlPerSecond { get; set; }
+        public float[]? Udder { get; set; }
+    }
+
     public sealed class TameDefinition
     {
         public JsonElement? Items { get; set; }

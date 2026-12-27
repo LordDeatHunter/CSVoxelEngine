@@ -11,6 +11,7 @@
   "model": "assets/models/entity/buffalo.bbmodel",
   // Held to a bucket once tame (Simulation/Milking): how much one holds, the seconds an empty one takes to fill again, how
   // fast it runs, and where its teats are in the model (units, 16 a block)
+  "milk": { "liquid": "milk", "capacityMl": 1500, "refillSeconds": 720, "flowMlPerSecond": 125, "udder": [0, 8, 5.8] },
   // Dry twigs, all the tundra has to chew on (its dead shrubs drop them), or grain brought from elsewhere
   "tame": { "items": ["item/branch", "item/wheat", "item/barley"], "chance": 0.2 }
 }

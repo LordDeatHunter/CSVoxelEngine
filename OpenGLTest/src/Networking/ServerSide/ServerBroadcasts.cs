@@ -91,7 +91,8 @@ internal sealed class ServerBroadcasts
         for (var i = 0; i < seats; i++) riders[i] = bond.RiderAt(i);
         var stamina = animal.Stamina;
         var flags = (byte)(bond.NetFlags | (stamina?.IsExhausted == true ? Entities.Taming.TameBond.ExhaustedBit : 0));
-        return new NetBond(flags, ownerId, (byte)bond.Saddles, riders, stamina?.Fraction ?? 1f, bond.Owner);
+        return new NetBond(flags, ownerId, (byte)bond.Saddles, riders, stamina?.Fraction ?? 1f, bond.Owner,
+            animal.Milk?.Share ?? 1f);
     }
 
     internal void BroadcastEntities()
@@ -266,6 +267,9 @@ internal sealed class ServerBroadcasts
         _state.Broadcast(writer.ToArray());
         PruneEntityIds();
     }
+
+    /// <summary>The wire id <paramref name="entity"/> went out under in the newest entity broadcast, 0 for none.</summary>
+    internal int KnownIdOf(object? entity) => entity == null ? 0 : _entityIds.GetValueOrDefault(entity);
 
     private int IdFor(object entity)
     {
