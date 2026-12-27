@@ -246,7 +246,11 @@ replacement.
 - [ ] **Swords and blades** — `<metal>_sword.png` and `<metal>_sword_head.png` for iron, steel, tin, lead, silver, gold,
   bronze and magmasteel, and `hot_steel_sword_head.png`. Keep the blade alone the same blade as the sword's.
 - [ ] **Metal daggers** — `<metal>_dagger.png` for copper, tin, lead, bronze, silver, gold, iron, steel and
-  magmasteel, and `hot_steel_dagger.png` (glowing to the end of its grip). One shape, so they read as one family.
+  magmasteel. One shape, so they read as one family.
+- [ ] **Dagger heads** — `<metal>_dagger_head.png` for the same metals but iron, and `hot_steel_dagger_head.png`: your
+  `iron_dagger_head.png` (final art, not a placeholder) recolored shade for shade. Keep each the same blade as its dagger's.
+- [ ] **Vulcanite dagger head** — `vulcanite_dagger_head.png` (32x32), placed by hand, no script: the blade of your
+  `vulcanite_dagger.png` with a short tang, in that sprite's own colors. Keep it the karambit's blade.
 
 ### Vulcanite (the heads and the sword)
 

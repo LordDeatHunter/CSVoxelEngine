@@ -106,9 +106,10 @@ script from the same constants.
 **Nothing is crafted from a molten metal's ingot.** An ingot is a storage form (cast in `mold_ingot`, melts back
 to the same ml) and no crafting recipe takes one (`MetalworksRecipeTests.NoCraftingRecipeTakesAnIngotOfAMoltenMetal`).
 Metal reaches an item by being cast (iron, never molten, by being forged on the anvil instead): the heads (pickaxe, axe, sword), the ring (`copper_ring`, `tin_ring`, `bronze_ring`,
-200 ml each, one `mold_ring` for all three metals), the daggers of the molten tool metals (`<metal>_dagger` in copper, tin,
-lead, bronze, silver and gold, cast whole in `mold_dagger`, 200 ml; the iron, vulcanite and magmasteel ones are forged whole of two
-pieces of their metal, steel's as `hot_steel_dagger`, which is quenched) and `bronze_hammer_head` (`mold_hammer`, bronze only, 400 ml; the `bronze_hammer` is that head + branch + 2 vines) and
+200 ml each, one `mold_ring` for all three metals), the dagger heads of the molten tool metals (`<metal>_dagger_head` in copper, tin,
+lead, bronze, silver and gold, cast in `mold_dagger`, 200 ml; the iron, vulcanite and magmasteel ones are forged of two
+pieces of their metal, steel's as `hot_steel_dagger_head`, which is quenched; each is hafted like a sword head, head + branch +
+2 vines, and no mold or anvil makes a finished blade) and `bronze_hammer_head` (`mold_hammer`, bronze only, 400 ml; the `bronze_hammer` is that head + branch + 2 vines) and
 `bronze_saw_blade` (`mold_saw`, bronze only, 300 ml, its silhouette `mold_saw.png` from `tools/generate-handsaw-sprites.py`;
 the `bronze_handsaw` is that blade + branch + 2 vines, no durability: it is set on a workbench, see "Workbench upgrades"). The ring doubles as the
 generic metal part for everything else made of copper, tin or bronze: the bronze armor (cap 5, tunic 8, pants 7, boots 4,
@@ -291,7 +292,7 @@ and drops a hematite chunk (the `hematite_ore` item), which the quern crushes in
 crafting recipe takes (`IronChainTests.NoCraftingRecipeTakesABloomItIsForgedOnTheAnvil`; there is no wrought iron): blooms
 are stacked on the anvil and forged there (`recipes/forge/`, each recipe hammered out in its own `hits`, every bloom leaving
 one `slag`) into the heads (`iron_pickaxe_head` 3, `iron_axe_head` 3,
-`iron_sword_head` 4), `iron_chain` (three from two blooms), which with blooms beside it as plates hammers into the
+`iron_sword_head` 4, `iron_dagger_head` 2), `iron_chain` (three from two blooms), which with blooms beside it as plates hammers into the
 five-piece iron armor set (`sets/iron.json`, see "Chain armor"), `iron_ring` (2), `iron_plate` (1, see "Metal plates") and `iron_striker` (1, crafted
 with a flint into the `flint_and_steel`, the firestarter's upgrade). The tools are still crafted
 from a forged head (`iron_pickaxe`, `iron_axe`, `iron_sword`, each head + branch + 2 vine). The `iron_pickaxe` (power 3, above bronze's 2.5; in the
@@ -313,7 +314,7 @@ progresses in the band and runs back under it, never losing a bloom. An empty ha
 `KilnData.Carburize` and sent at the end of each kiln record (protocol 78; the retort as `KilnData.Retort`, absent in a
 save from before parts and then counted fitted, and the record's last byte, protocol 154); the furnace's bars show the heat, the pair
 under way and the steel blooms waiting (`StationBars.Kiln`). The anvil forges a steel bloom (`recipes/forge/hot_steel_*`,
-iron's bloom counts, more hits) into a **hot** part: the three heads, a coil of `hot_steel_chain` (two blooms, quenched into
+iron's bloom counts, more hits) into a **hot** part: the tool and blade heads, a coil of `hot_steel_chain` (two blooms, quenched into
 two `steel_chain`, the steel armor's chain, see "Chain armor"), and the Arc B material,
 two `hot_steel_gear` from two blooms, two `hot_steel_spring` from one and a `hot_steel_saw_blade` from one (plans/TODO.md
 P-43; the steel-tier machines of `P-21` build on the quenched `steel_gear`, `steel_spring` and `steel_saw_blade`, see

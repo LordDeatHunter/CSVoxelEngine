@@ -1,13 +1,14 @@
 """Draws the metal blades' item sprites: the large swords and their unhafted blades (42x42) in iron, steel, tin, lead, silver,
-gold, bronze and magmasteel, the daggers (32x32) in those and copper, and the hot steel blade and dagger.
-Hand-placed shapes, no noise and no source sprite (listed in USER_TODO.md).
+gold, bronze and magmasteel, the daggers and their unhafted blades (32x32) in those and copper, and the two blades in hot
+steel. Hand-placed shapes, no noise and no source sprite (listed in USER_TODO.md). The iron dagger's blade alone is the
+user's own drawing, which its map reproduces exactly.
 
 One drawing in every metal: a dark iron guard and pommel, a leather grip, the metal's own gem (a dagger's plain guard is of its
-metal, and one still hot glows to the end of its grip), and a blade shaded as a
-flattened diamond, a bright ridge down the middle with a lit face over it and a shaded one under it, crossed by slanted
-glints that swap from bright to dark at the ridge, as reflections do on two faces that lean apart. The blade alone is the
-sword's, moved, so forging one and hafting it shows the same piece of metal. The copper and cinder swords and the Bleeding
-Edge are drawings of their own and are not written, nor are the vulcanite karambit and the daggers of bone, claw and stone.
+metal), and a blade shaded as a flattened diamond, a bright ridge down the middle with a lit face over it and a shaded one
+under it, crossed by slanted glints that swap from bright to dark at the ridge, as reflections do on two faces that lean
+apart. A blade alone is its weapon's, moved, so making one and hafting it shows the same piece of metal. The copper and
+cinder swords and the Bleeding Edge are drawings of their own and are not written, nor are the vulcanite karambit, its blade
+and the daggers of bone, claw and stone.
 
 Run from the repo root:
     python -I tools/generate-blade-sprites.py           (writes the sprites)
@@ -45,7 +46,7 @@ GEMS = {
     "magmasteel": "181014 2e1a1c 4e221e 802e1c",
 }
 
-# The metals whose sword is drawn elsewhere, so only their dagger is written
+# The metals whose sword is drawn elsewhere, so only their dagger and its blade are written
 DAGGER_ONLY = ("copper",)
 
 # 0-5 the guard's and pommel's dark iron, a-e the leather grip
@@ -178,11 +179,48 @@ DAGGER = (
     "................................",
 )
 
-# Where a map's blade lies: a texel is x - y + the first along it and x + y - the second across it. The blade alone keeps the
-# sword's own count, so both are shaded alike
+# The dagger's blade with the tang the grip hides, its shades placed by hand
+DAGGER_BLADE = (
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "...................####.........",
+    "..................#####.........",
+    ".................######.........",
+    "................#######.........",
+    "...............#######..........",
+    "..............#######...........",
+    ".............#######............",
+    "............#######.............",
+    "...........#######..............",
+    "...........######...............",
+    "...........BECCA................",
+    "..........BEBBA.................",
+    ".........BCB....................",
+    ".........BB.....................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+)
+
+# Where a map's blade lies: a texel is x - y + the first along it and x + y - the second across it. A blade alone keeps its
+# weapon's own count, so both are shaded alike
 SWORD_AXIS = (41, 41)
 BLADE_AXIS = (54, 40)
 DAGGER_AXIS = (31, 31)
+DAGGER_BLADE_AXIS = (39, 31)
 
 # Where the glints cross a blade, as (middle, reach) along it: bright and dark on the lit face, bright and dark on the shaded
 # one; then how far out its ground edges start
@@ -214,8 +252,6 @@ def draw(rows, metal, axis, glints):
     shades = art.ramp(METALS[metal])
     swatches = dict(HILT)
     swatches.update(zip("ABCDEFG", shades))
-    if metal.startswith("hot_"):
-        swatches.update(zip("abcde", shades))
     if metal in GEMS:
         swatches.update(art.keyed("ghij", GEMS[metal]))
 
@@ -245,7 +281,9 @@ def outputs():
         result.append((os.path.join(art.ITEMS, name + ".png"), image))
 
     for metal in METALS:
-        add(metal + "_dagger", draw(DAGGER, metal, DAGGER_AXIS, DAGGER_GLINTS))
+        add(metal + "_dagger_head", draw(DAGGER_BLADE, metal, DAGGER_BLADE_AXIS, DAGGER_GLINTS))
+        if not metal.startswith("hot_"):
+            add(metal + "_dagger", draw(DAGGER, metal, DAGGER_AXIS, DAGGER_GLINTS))
         if metal in DAGGER_ONLY:
             continue
         add(metal + "_sword_head", draw(BLADE, metal, BLADE_AXIS, SWORD_GLINTS))

@@ -1,5 +1,5 @@
 {
-  // Silver Dagger: cast whole (recipes/cast/silver_dagger.json). A quick two-phase slice,
+  // Silver Dagger: hafted from its cast head (recipes/silver_dagger.json). A quick two-phase slice,
   // lighter than its metal's sword. Placeholder sprite from tools/generate-blade-sprites.py (USER_TODO.md).
   "name": "Silver Dagger",
   "texture": "assets/textures/items/silver_dagger.png",

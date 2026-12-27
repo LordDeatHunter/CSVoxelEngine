@@ -1,6 +1,6 @@
 {
-  // Vulcanite Dagger: hammered out whole on the anvil (recipes/forge/vulcanite_dagger.json). A quick two-phase slice,
-  // lighter than its metal's sword. Placeholder sprite from tools/generate-blade-sprites.py (USER_TODO.md).
+  // Vulcanite Dagger: hafted from its forged head (recipes/vulcanite_dagger.json). A quick two-phase slice,
+  // lighter than its metal's sword. The sprite is hand-drawn: a karambit, not the other daggers' blade.
   "name": "Vulcanite Dagger",
   "texture": "assets/textures/items/vulcanite_dagger.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.4 },

@@ -1,5 +1,5 @@
 {
-  // Lead Dagger: cast whole (recipes/cast/lead_dagger.json). A quick two-phase slice,
+  // Lead Dagger: hafted from its cast head (recipes/lead_dagger.json). A quick two-phase slice,
   // lighter than its metal's sword. Placeholder sprite from tools/generate-blade-sprites.py (USER_TODO.md).
   "name": "Lead Dagger",
   "texture": "assets/textures/items/lead_dagger.png",
