@@ -1,0 +1,7 @@
+{
+  // A raw roof tile fired in a lit kiln's bake chamber; the skystone in the clay turns it slate blue.
+  "input": "item/raw_roof_tile",
+  "result": "item/roof_tile",
+  "count": 1,
+  "cookSeconds": 5
+}

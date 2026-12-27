@@ -1,0 +1,19 @@
+{
+    // block/cube_column lying along Z: the end tile on the north and south faces, the side tile's grain (which runs up
+    // the tile) turned to follow the length.
+    "textures": { "particle": "#side" },
+    "elements": [
+        {
+            "from": [0, 0, 0],
+            "to": [16, 16, 16],
+            "faces": {
+                "down":  { "uv": [0, 0, 16, 16], "texture": "#side", "cullface": "down" },
+                "up":    { "uv": [0, 0, 16, 16], "texture": "#side", "cullface": "up" },
+                "north": { "uv": [0, 0, 16, 16], "texture": "#end",  "cullface": "north" },
+                "south": { "uv": [0, 0, 16, 16], "texture": "#end",  "cullface": "south" },
+                "west":  { "uv": [0, 0, 16, 16], "rotation": 90, "texture": "#side", "cullface": "west" },
+                "east":  { "uv": [0, 0, 16, 16], "rotation": 90, "texture": "#side", "cullface": "east" }
+            }
+        }
+    ]
+}

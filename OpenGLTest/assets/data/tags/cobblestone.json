@@ -1,0 +1,5 @@
+{
+  // Rough building stone: what a recipe that takes cobblestone accepts. The sky islands' skystone breaks into cobble of its
+  // own, which serves wherever cobblestone does.
+  "items": ["block/cobblestone", "block/cobbled_skystone"]
+}

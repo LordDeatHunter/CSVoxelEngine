@@ -1734,6 +1734,31 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ABellIsRungByTheServerAndEveryClientSeesTheStroke()
+    {
+        using var ringer = Connect("Ringer");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(ringer.Server!.Value.Spawn);
+        var bell = BlockType.Types.Values.First(t => t.IsBell).Id;
+        SetCell(arena.Front + Vector3.UnitY, ContentRegistry.RequireBlock("stone").Id);
+        SetCell(arena.Front, bell);
+        var key = ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z);
+
+        Assert.True(AwaitResult(ringer, SendWorld(ringer, WorldIntent.Use(arena.Eye, arena.AimAtFront, arena.Front))),
+            "the ring was refused");
+        var (id, struck) = CellAt(arena.Front);
+        Assert.Equal(bell, id);
+        Assert.NotEqual(0, struck);
+
+        // The stroke itself is what the watcher is sent, so its side can swing and sound the same bell
+        var inbox = InboxOf(watcher);
+        bool Seen() => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == key && c.Id == bell && c.State == struck);
+        var sw = Stopwatch.StartNew();
+        while (!Seen() && sw.Elapsed.TotalSeconds < 10) Tick(0.05);
+        Assert.True(Seen(), "the watcher never saw the bell struck");
+    }
+
+    [Fact]
     public void ARemotePlayerDisengagesAClutchAndEveryClientSeesTheRunCut()
     {
         using var fitter = Connect("Fitter");

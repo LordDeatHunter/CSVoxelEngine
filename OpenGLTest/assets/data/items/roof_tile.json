@@ -1,0 +1,6 @@
+{
+  // A fired roof tile, slate blue from the skystone in its clay (recipes/slate_roof_tiles.json).
+  "name": "Roof Tile",
+  "insertSfx": "insert_stone",
+  "texture": "assets/textures/items/roof_tile.png"
+}

@@ -1,0 +1,9 @@
+{
+  "result": "block/slate_roof_tiles",
+  "station": "block/workbench",
+  "count": 2,
+  "ingredients": [
+    { "item": "item/roof_tile", "count": 4 },
+    { "item": "block/windcedar_planks", "count": 1 }
+  ]
+}

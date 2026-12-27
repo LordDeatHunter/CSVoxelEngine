@@ -1,0 +1,8 @@
+{
+  // The shared leaves table plus the rare cone that plants a windcedar
+  "pools": [
+    { "rolls": 1, "chance": 0.025, "entries": [ { "item": "item/vine" } ] },
+    { "rolls": 1, "chance": 0.025, "entries": [ { "item": "item/branch" } ] },
+    { "rolls": 1, "chance": 0.05, "entries": [ { "item": "item/windcedar_cone" } ] }
+  ]
+}

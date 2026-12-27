@@ -1,0 +1,10 @@
+{
+  // The sky people's coursed masonry, a tall and a low course in turn; a slab holds one of each.
+  // Slab, stairs and wall: block_families/sky_building.json. Tile from tools/generate-sky-stone-tiles.py (placeholder, USER_TODO.md).
+  "name": "Skystone Bricks",
+  "model": { "parent": "block/cube_all", "textures": { "all": "skystone_bricks" } },
+  "sfx": "hit_rock",
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

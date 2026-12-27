@@ -132,14 +132,45 @@ public sealed class LogPlacementTests
     }
 
     [Fact]
+    public void ASquaredTimberRunsOutOfTheWallItIsPlacedAgainstWithItsEndsAcrossTheAxis()
+    {
+        var timbers = BlockType.Types.Values.Where(t => t is { AxisFromFace: true, StageCount: > 0 }).ToArray();
+        Assert.NotEmpty(timbers);
+        foreach (var timber in timbers)
+        foreach (var look in Looks)
+        foreach (var normal in Flat.Append(Vector3.UnitY).Append(-Vector3.UnitY))
+        {
+            var model = timber.ModelForState(Place(timber, normal, look))!;
+            var end = timber.FaceTiles[4];
+            Assert.NotEqual(end, timber.FaceTiles[0]);
+            foreach (var quad in model.Quads)
+            {
+                var acrossAxis = MathF.Abs(Vector3.Dot(Chunk.CubeFaces[quad.Face].normal, normal)) > 0.5f;
+                Assert.Equal(acrossAxis, quad.Tile == end);
+                // The grain runs up the side tile: along the axis the texture's V changes, across it U
+                if (acrossAxis) continue;
+                for (var i = 0; i < 4; i++)
+                {
+                    var j = (i + 1) % 4;
+                    var alongAxis = MathF.Abs(Vector3.Dot(quad.Positions[j] - quad.Positions[i], normal)) > 0.5f;
+                    Assert.Equal(alongAxis, MathF.Abs(quad.Uvs[j].Y - quad.Uvs[i].Y) > 0.5f);
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void AnAxisFromFaceBlockNeedsAnAxisToTurn()
     {
         const string path = "data/blocks/x.json";
         var definition = new BlockDefinition { AxisFromFace = true };
-        Assert.True(BlockSchemaParser.ParseAxisFromFace(definition, BlockRenderer.TreeWood, false, path));
-        Assert.True(BlockSchemaParser.ParseAxisFromFace(definition, BlockRenderer.Model, true, path));
-        Assert.False(BlockSchemaParser.ParseAxisFromFace(new BlockDefinition(), BlockRenderer.Model, false, path));
+        Assert.True(BlockSchemaParser.ParseAxisFromFace(definition, BlockRenderer.TreeWood, false, 0, path));
+        Assert.True(BlockSchemaParser.ParseAxisFromFace(definition, BlockRenderer.Model, true, 0, path));
+        Assert.True(BlockSchemaParser.ParseAxisFromFace(definition, BlockRenderer.Model, false, 3, path));
+        Assert.Throws<InvalidOperationException>(() =>
+            BlockSchemaParser.ParseAxisFromFace(definition, BlockRenderer.Model, false, 2, path));
+        Assert.False(BlockSchemaParser.ParseAxisFromFace(new BlockDefinition(), BlockRenderer.Model, false, 0, path));
         Assert.Contains(path, Assert.Throws<InvalidOperationException>(() =>
-            BlockSchemaParser.ParseAxisFromFace(definition, BlockRenderer.Model, false, path)).Message);
+            BlockSchemaParser.ParseAxisFromFace(definition, BlockRenderer.Model, false, 0, path)).Message);
     }
 }

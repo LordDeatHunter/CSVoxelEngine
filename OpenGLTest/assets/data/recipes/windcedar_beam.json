@@ -1,0 +1,9 @@
+{
+  "result": "block/windcedar_beam",
+  "station": "block/workbench",
+  "upgrade": "saw",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/windcedar_log", "count": 1 }
+  ]
+}

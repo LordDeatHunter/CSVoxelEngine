@@ -218,6 +218,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   the reach rule for either that singleplayer and the server share
         ChestLids.cs           # GL-free: which chests stand open (at least one viewer) and what each lid plays (open,
                                #   close, the locked wobble), the viewed cells on the wire (the end of StationState)
+      Bells/                   # the bells a right-click rings
+        BellState.cs           # GL-free: a bell's state byte, the last stroke's push and the bit that turns over with each
+        BellSwing.cs           # one bell mid-swing as drawn: cell, id, lean, and its matrix about the hook
+        BellSwings.cs          # GL-free: the bells mid-swing on this side, SwingingCells, the Rung event and the final remesh
       Doors/                   # the swinging doors
         DoorSwings.cs          # GL-free: the doors that are mid-swing (started by the toggle and by a server's block
                                #   change), their eased progress, the reverse midway, SwingingCells and the final remesh

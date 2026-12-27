@@ -397,6 +397,42 @@ public sealed class ClientIntentFlowTests : IDisposable
     }
 
     [Fact]
+    public void AClientsBellSwingsOnceForAStrokeTheServerMade()
+    {
+        var (fx, fy, fz) = ConnectInPocket();
+        var bell = BlockType.Types.Values.First(t => t.IsBell).Id;
+        var cell = new Vector3(fx + 2, fy + 1, fz);
+        SetServerCell(fx + 2, fy + 2, fz, Dirt);
+        SetServerCell(fx + 2, fy + 1, fz, bell);
+
+        var standing = new Vector3(fx + 0.5f, fy + Camera.EyeHeight + 0.01f, fz + 0.5f);
+        var toBell = cell + new Vector3(0.5f) - standing;
+        var pitch = MathF.Atan2(toBell.Y, new Vector2(toBell.X, toBell.Z).Length()) * 180f / MathF.PI;
+        _client!.Camera.TestTeleport(standing, 0f, pitch);
+        var sw = Stopwatch.StartNew();
+        while (ClientCell(cell) != bell && sw.Elapsed.TotalSeconds < 30)
+            Frame();
+        Assert.Equal(bell, ClientCell(cell));
+
+        var heard = 0;
+        _client.BellSwings.Rung += _ => heard++;
+        Assert.True(_client.RightClick.TryUseSelected(World.InteractionReach));
+        // The click alone moves nothing here: the server has not struck it yet
+        Assert.Equal(0, heard);
+
+        sw.Restart();
+        while (heard == 0 && sw.Elapsed.TotalSeconds < 15)
+            Frame();
+        Assert.Equal(1, heard);
+        Frame();
+        Assert.Contains(_client.BellSwings.Active, swing => swing.Cell == cell);
+        Assert.NotEqual(0, ServerCell(cell).State);
+        for (var i = 0; i < 20; i++)
+            Frame();
+        Assert.Equal(1, heard);
+    }
+
+    [Fact]
     public void TheClientsOwnMiningAndPlacingAreReplayedByTheServer()
     {
         var (fx, fy, fz) = ConnectInPocket();

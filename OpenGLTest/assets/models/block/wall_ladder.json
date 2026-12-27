@@ -1,0 +1,74 @@
+{
+    // Side uvs are written mirrored across the tile and top and bottom ones flipped, as ModelBaker reads them.
+    // A ladder standing against the wall on its south (+Z) side, authored facing north like block/wall_torch: two
+    // rails and four rungs, bound where they cross. The engine turns it to the other three facings.
+    "textures": { "particle": "#ladder" },
+    "elements": [
+        {
+            "from": [2, 0, 14],
+            "to": [4, 16, 16],
+            "faces": {
+                "north": { "texture": "#ladder" },
+                "west": { "uv": [12, 0, 14, 16], "texture": "#ladder" },
+                "east": { "uv": [12, 0, 14, 16], "texture": "#ladder" },
+                "up": { "uv": [2, 11, 4, 13], "texture": "#ladder", "cullface": "up" },
+                "down": { "uv": [2, 11, 4, 13], "texture": "#ladder", "cullface": "down" }
+            }
+        },
+        {
+            "from": [12, 0, 14],
+            "to": [14, 16, 16],
+            "faces": {
+                "north": { "texture": "#ladder" },
+                "west": { "uv": [12, 0, 14, 16], "texture": "#ladder" },
+                "east": { "uv": [12, 0, 14, 16], "texture": "#ladder" },
+                "up": { "uv": [2, 11, 4, 13], "texture": "#ladder", "cullface": "up" },
+                "down": { "uv": [2, 11, 4, 13], "texture": "#ladder", "cullface": "down" }
+            }
+        },
+        {
+            "from": [1, 13, 14.5],
+            "to": [15, 14.5, 15.5],
+            "faces": {
+                "north": { "uv": [1, 1.5, 15, 3], "texture": "#ladder" },
+                "up": { "uv": [5, 14, 11, 14.5], "texture": "#ladder" },
+                "down": { "uv": [5, 13, 11, 13.5], "texture": "#ladder" },
+                "west": { "uv": [9, 1.5, 10, 3], "texture": "#ladder" },
+                "east": { "uv": [9, 1.5, 10, 3], "texture": "#ladder" }
+            }
+        },
+        {
+            "from": [1, 9, 14.5],
+            "to": [15, 10.5, 15.5],
+            "faces": {
+                "north": { "uv": [1, 5.5, 15, 7], "texture": "#ladder" },
+                "up": { "uv": [5, 10, 11, 10.5], "texture": "#ladder" },
+                "down": { "uv": [5, 9, 11, 9.5], "texture": "#ladder" },
+                "west": { "uv": [9, 5.5, 10, 7], "texture": "#ladder" },
+                "east": { "uv": [9, 5.5, 10, 7], "texture": "#ladder" }
+            }
+        },
+        {
+            "from": [1, 5, 14.5],
+            "to": [15, 6.5, 15.5],
+            "faces": {
+                "north": { "uv": [1, 9.5, 15, 11], "texture": "#ladder" },
+                "up": { "uv": [5, 6, 11, 6.5], "texture": "#ladder" },
+                "down": { "uv": [5, 5, 11, 5.5], "texture": "#ladder" },
+                "west": { "uv": [9, 9.5, 10, 11], "texture": "#ladder" },
+                "east": { "uv": [9, 9.5, 10, 11], "texture": "#ladder" }
+            }
+        },
+        {
+            "from": [1, 1, 14.5],
+            "to": [15, 2.5, 15.5],
+            "faces": {
+                "north": { "uv": [1, 13.5, 15, 15], "texture": "#ladder" },
+                "up": { "uv": [5, 2, 11, 2.5], "texture": "#ladder" },
+                "down": { "uv": [5, 1, 11, 1.5], "texture": "#ladder" },
+                "west": { "uv": [9, 13.5, 10, 15], "texture": "#ladder" },
+                "east": { "uv": [9, 13.5, 10, 15], "texture": "#ladder" }
+            }
+        }
+    ]
+}

@@ -1,0 +1,54 @@
+{
+    // Side uvs are written mirrored across the tile and top and bottom ones flipped, as ModelBaker reads them.
+    // The edge of a roof climbing north: from the foot of a stair one cell up and in, the tiles run out flatter and
+    // flatter and the outer end turns up again, closed by a row of round caps.
+    "textures": { "particle": "#tiles", "tiles": "slate_roof_tiles", "caps": "slate_roof_eave", "under": "windcedar_planks" },
+    "elements": [
+        {
+            "from": [0, 10, 0],
+            "to": [16, 16, 5],
+            "faces": {
+                "up": { "uv": [0, 11, 16, 16], "texture": "#tiles" },
+                "down": { "uv": [0, 11, 16, 16], "texture": "#under" },
+                "west": { "uv": [11, 0, 16, 6], "texture": "#tiles", "cullface": "west" },
+                "east": { "uv": [11, 0, 16, 6], "texture": "#tiles", "cullface": "east" },
+                "south": { "uv": [0, 2, 16, 8], "texture": "#tiles" },
+                "north": { "uv": [0, 0, 16, 6], "texture": "#tiles", "cullface": "north" }
+            }
+        },
+        {
+            "from": [0, 7, 5],
+            "to": [16, 12, 10],
+            "faces": {
+                "up": { "uv": [0, 6, 16, 11], "texture": "#tiles" },
+                "down": { "uv": [0, 6, 16, 11], "texture": "#under" },
+                "west": { "uv": [6, 4, 11, 9], "texture": "#tiles", "cullface": "west" },
+                "east": { "uv": [6, 4, 11, 9], "texture": "#tiles", "cullface": "east" },
+                "south": { "uv": [0, 3, 16, 8], "texture": "#tiles" }
+            }
+        },
+        {
+            "from": [0, 5, 10],
+            "to": [16, 10, 13],
+            "faces": {
+                "up": { "uv": [0, 3, 16, 6], "texture": "#tiles" },
+                "down": { "uv": [0, 3, 16, 6], "texture": "#under" },
+                "west": { "uv": [3, 6, 6, 11], "texture": "#tiles", "cullface": "west" },
+                "east": { "uv": [3, 6, 6, 11], "texture": "#tiles", "cullface": "east" },
+                "south": { "uv": [0, 3, 16, 8], "texture": "#tiles" }
+            }
+        },
+        {
+            "from": [0, 5, 13],
+            "to": [16, 13, 16],
+            "faces": {
+                "up": { "uv": [0, 0, 16, 3], "texture": "#tiles" },
+                "down": { "uv": [0, 0, 16, 3], "texture": "#under" },
+                "west": { "uv": [0, 3, 3, 11], "texture": "#tiles", "cullface": "west" },
+                "east": { "uv": [0, 3, 3, 11], "texture": "#tiles", "cullface": "east" },
+                "south": { "uv": [0, 0, 16, 8], "texture": "#caps", "cullface": "south" },
+                "north": { "uv": [0, 5, 16, 8], "texture": "#tiles" }
+            }
+        }
+    ]
+}

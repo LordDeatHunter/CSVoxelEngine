@@ -15,8 +15,8 @@ public sealed class CraftingTests
         // The quern's cobblestone on hand, so only the branch below decides whether it is craftable
         var quern = ContentRegistry.RecipeByName("quern")!;
         foreach (var ingredient in quern.Ingredients)
-            if (BlockType.ById[ingredient.Id] != null)
-                inventory.Add(ingredient.Id, ingredient.Count, autoEquip: false);
+            if (BlockType.ById[ingredient.AcceptedIds[0]] != null)
+                inventory.Add(ingredient.AcceptedIds[0], ingredient.Count, autoEquip: false);
         var baseline = inventory.Craftable();
         var flint = ContentRegistry.RequireItem("flint").Id;
         var branch = ContentRegistry.RequireItem("branch").Id;

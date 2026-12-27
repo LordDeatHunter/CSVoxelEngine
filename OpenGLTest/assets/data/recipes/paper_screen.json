@@ -1,0 +1,10 @@
+{
+  "result": "block/paper_screen",
+  "station": "block/workbench",
+  "upgrade": "saw",
+  "count": 8,
+  "ingredients": [
+    { "item": "item/papyrus_paper", "count": 4 },
+    { "item": "block/windcedar_planks", "count": 2 }
+  ]
+}

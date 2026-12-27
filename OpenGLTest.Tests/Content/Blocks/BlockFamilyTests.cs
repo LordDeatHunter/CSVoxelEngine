@@ -12,7 +12,8 @@ namespace VoxelEngine.Tests.Content.Blocks;
 /// <summary>
 /// The block families (<see cref="BlockFamilyExpander"/>): every part made for a rock wears that rock's own tile and
 /// nothing else, sounds, digs and drops like the rock, is softer than it, and keeps the part's shape; the plain stone
-/// set keeps the names older worlds saved.
+/// set keeps the names older worlds saved. The parts of a building set are blocks a player builds with: as hard as their
+/// block, and mined whole.
 /// </summary>
 public sealed class BlockFamilyTests
 {
@@ -75,6 +76,30 @@ public sealed class BlockFamilyTests
         foreach (var rock in new[] { "sandstone", "frost_stone" })
             Assert.Equal(rock + "_stalactite",
                 BlockType.ById[CaveFormationGenerator.HangingPart(ContentRegistry.RequireBlock(rock).Id, FormationPart.Tip)]!.Name);
+    }
+
+    [Fact]
+    public void ABuildingSetsPartsAreTheirBlockInAnotherShapeAndGiveThemselvesBack()
+    {
+        var set = ContentRegistry.BlockFamilies["sky_building"];
+        Assert.NotEmpty(set.Rocks);
+        foreach (var id in set.Rocks)
+        {
+            var whole = BlockType.ById[id]!;
+            var parts = new[] { "slab", "stairs", "wall" }
+                .Where(key => set.TryGetPart(id, key, out _))
+                .Select(key => { set.TryGetPart(id, key, out var part); return BlockType.ById[part]!; }).ToArray();
+            Assert.NotEmpty(parts);
+            foreach (var part in parts)
+            {
+                Assert.Equal(whole.FaceTiles.Distinct(), part.BakedModel!.Quads.Select(q => q.Tile).Distinct());
+                Assert.Equal((whole.Sfx, whole.RequiresTool, whole.Hardness), (part.Sfx, part.RequiresTool, part.Hardness));
+                Assert.Equal(whole.MiningTools, part.MiningTools);
+                Assert.True(part.HasItem);
+                Assert.Equal([part.Id], Drops(part));
+                Assert.Contains(ContentRegistry.Recipes, r => r.ResultId == part.Id && r.Ingredients.Any(i => i.Accepts(id)));
+            }
+        }
     }
 
     // What mining a block yields with one fixed roll: its table's, else the block itself

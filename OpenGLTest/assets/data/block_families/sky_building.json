@@ -1,0 +1,47 @@
+{
+  // The sky people's building set: slabs, stairs and walls of the blocks below, each wearing its block's own tile and
+  // taking its sound, tool, tier and hardness. A part is a block the player builds with, so mining it gives it back
+  // (dropsItself). The shapes are the cobblestone set's (cobblestone_slab, _stairs, _wall). A new block is one line
+  // in "rocks", with the parts it comes in.
+  "template": {
+    // A partial block must not darken the floor around it the way a full cube would
+    "castsAO": false
+  },
+  "textures": ["bottom", "top", "side", "texture"],
+  "dropsItself": true,
+  "parts": {
+    "slab": {
+      "label": "Slab",
+      "model": "block/slab",
+      "collidesByHitbox": true,
+      "hitbox": { "min": [0, 0, 0], "max": [1, 0.5, 1] }
+    },
+    "stairs": {
+      // Climbs the way the placing player looks
+      "label": "Stairs",
+      "model": "block/stairs",
+      "facing": "horizontal",
+      "facingFromLook": true,
+      "collidesByHitbox": true,
+      "hitbox": [
+        { "min": [0, 0, 0], "max": [1, 0.5, 1] },
+        { "min": [0, 0.5, 0], "max": [1, 1, 0.5] }
+      ]
+    },
+    "wall": {
+      "label": "Wall",
+      "model": "block/wall_inventory",
+      "renderer": "pane",
+      "pane": { "post": 8, "arm": 6 },
+      // Stacked walls fuse: no buried caps between a pillar and the pillar above it
+      "cullSelf": true
+    }
+  },
+  "rocks": [
+    { "rock": "cobbled_skystone" },
+    { "rock": "skystone_bricks", "label": "Skystone Brick" },
+    { "rock": "skystone_tiles", "label": "Skystone Tile", "parts": ["slab"] },
+    { "rock": "windcedar_planks", "label": "Windcedar Plank", "parts": ["slab", "stairs"] },
+    { "rock": "slate_roof_tiles", "label": "Slate Roof", "parts": ["slab", "stairs"] }
+  ]
+}

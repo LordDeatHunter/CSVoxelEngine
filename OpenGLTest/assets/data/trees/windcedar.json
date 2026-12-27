@@ -1,0 +1,20 @@
+{
+  // A tall sky island cedar: a straight pale trunk, bare low down, then level arms in tiers three or four rows apart,
+  // each ending in a flat pad of needles, shorter toward the top, so the crown reads as separate layers. No worldgen
+  // block: it is planted by a palette or a cone (item/windcedar_cone), never by the biome tables.
+  "wood": "block/windcedar_log",
+  "leaves": "block/windcedar_leaves",
+  "growth": {
+    "logic": "tiered",
+    "signalEnergy": 21,
+    "upProbability": 1,
+    "lowestBranchHeight": 4,
+    "maturitySteps": [170, 210],
+    "tiers": {
+      "gap": [3, 4], "arms": [2, 3], "maxArm": 6, "spread": 0.29, "twigChance": 0.25, "heightVariation": 0.25
+    }
+  },
+  "thickness": { "tipPx": 1, "pipeExponent": 1.6, "maxPx": 16, "girthProfile": [[0, 2.4], [0.3, 1.6], [1, 1.0]] },
+  "leafCluster": { "shape": "pad", "radius": 2, "hydration": 5, "tipMaxPx": 3 },
+  "features": [ { "type": "roots", "depth": 3 }, { "type": "root_flares", "depth": 2 } ]
+}
