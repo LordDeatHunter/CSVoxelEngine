@@ -47,10 +47,18 @@ the treasury opens behind him. The [khopesh](/game/items/pharaohs_khopesh) lies 
 
 It never comes by itself. Use a [dragonfly wing](/game/items/dragonfly_wing) anywhere in the desert to call it.
 
-- The plated body takes little damage. Hit the **head** and the **tail**.
+- While it hunts, the plated body takes little damage. Hit the **head** and the **tail**.
+- Every so often it rises out of the sand and **stands** there with its plates open. That is your chance: every part of it takes more
+  than full damage, and touching it does not hurt. It fights back from there:
+  - it spews venom: run round it, close by, and stay out of the pools;
+  - it retches up scarabs;
+  - it bows down along a marked strip: step aside, and it lies dazed for a moment;
+  - stay far away and it lobs venom at you.
+- Hurt it badly in one stand and it reels.
+- When the ground goes quiet over a marked spot, it is about to come up there.
 - The tail slam is stopped only by a shield. Jump the shockwave.
-- It leaps, spits sand, raises ridges, opens quicksand and calls scarabs.
-- Enraged, it coils round you: leave through the gap before the ring closes.
+- It leaps, spits sand, raises ridges, opens quicksand and leaps onto whoever is near it.
+- Enraged, it calls scarabs and coils round you: leave through the gap before the ring closes.
 
 It always drops six to ten [fangs](/game/items/sandworm_fang) for the [fang dagger](/game/items/fang_dagger), half the time
 the [wormscale tunic](/game/items/wormscale_tunic), and sometimes the [Lodestone Charm](/game/items/magnet_charm).
