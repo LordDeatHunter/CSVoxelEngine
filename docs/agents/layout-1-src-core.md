@@ -564,6 +564,9 @@ OpenGLTest/
                                #   one, how much a hole holds and how fast it refills
         BlockLinkResolver.cs   # the cross-block references (hardening, freezesTo/meltsTo, multiblock, wall block, upper half,
                                #   pickAs, randomTick target/becomes), queued per file and resolved once all load
+        FloodedBlocks.cs       # the blocks a fluid stands in and runs through (JSON `floods`): what a cell holds to a fluid (See), and
+                               #   flooding or drying one (TryFill)
+        FloodedTwinExpander.cs # makes the flooded twin's definition of every block with `floods`
         RandomTickKind.cs      # a block's random tick behavior (randomTick.behavior): none, grassSpread, soak, growDown,
                                #   farmland, ripen
         StageFieldRules.cs     # a block JSON's stages (2..MaxStages models), the one a placement starts in and harvest (loot, ripe, reset) rules
@@ -683,6 +686,7 @@ OpenGLTest/
         PaneShape.cs           # the pane renderer's shape: which neighbors get an arm,
                                #   post/arm boxes, the cached hitboxes per arm mask
         SnowShape.cs           # state-aware hitbox shape of layered snow
+        WheelShape.cs          # a big water wheel's cells: hub and rim places per axis, which hub a cell names, the disc's boxes
         TreeWoodShape.cs       # the one tree_wood shape rule: which cells connect (parent
                                #   edges, never detached wood), node and tube hitboxes,
                                #   body overlap and the beveled pixel-rim boxes (RimBoxes)

@@ -707,7 +707,7 @@ planks and two copper plates; drawn standing still by the chunk) joins like a sh
 `Build` gives every cell a shift, a power of that ratio of the key cell's speed (`PowerNetworks.ShiftAcross`,
 `PowerNetwork.RatioOf`/`SpeedOf`), and a loop whose gearboxes bring it back at another speed, or a shift past `MaxShift`,
 **jams** the network (`PowerNetwork.Jammed`). The **load model** is Create's: every running source (a crank while its
-spin lasts, a wheel in water) adds its `capacity`, every machine its `draw` times its ratio (and a quern at the end of a spinning
+spin lasts, a wheel with water in its rim) adds its `capacity`, every machine its `draw` times its ratio (and a quern at the end of a spinning
 block `PowerConfig.QuernDraw`), and a network whose draw is over its capacity **stalls**: it stands still, as a
 jammed one does, until a source is added or a machine taken off (`PowerManager.RunSources`). A source's output is taken
 back to the key cell's side of the gearboxes before the strongest one wins. The look-at label of a machine says so
@@ -718,8 +718,8 @@ draws 4, the sawmill 8, the mechanical bellows 2; the windmill carries 12, the s
 `PowerManager` (`World.Power`) rescans the loaded chunks whose palette holds a power block every `SweepSeconds` and rebuilds
 the networks, so no edit path needs a hook. On the authoritative side a right-click on a `hand_crank` (`BlockInteractions.
 TryTurnCrank`, so a client's `Use` intent turns it on the server) starts its spin over: its network turns at its output
-scaled by the spin left, running down to still over `CrankSpinSeconds`; a `water_wheel` turns at its output while water (a
-fluid that does not glow) touches it below or beside; a `windmill` (a bronze gear, a shaft, eight planks and two bronze plates; its sails
+scaled by the spin left, running down to still over `CrankSpinSeconds`; a `water_wheel` turns at its output while water
+stands in or runs through its rim (`PowerManager.WaterRunsThrough`, see "The water wheel" below); a `windmill` (a bronze gear, a shaft, eight planks and two bronze plates; its sails
 reach two cells round the hub, so its model is far bigger than its cell and it collides as a plain cube) turns at its
 output scaled by the wind (`PowerManager.WindStrength`: 0 while anything solid stands in the disc of
 `PowerConfig.WindmillSweepRadius` round its hub across its axis, else from `WindmillCalmShare` at sea level up to all of
@@ -746,6 +746,26 @@ rotation ends, and stands still where it is when the block does. A turn by hand 
 is over. The quern's own snapshot carries its turn by hand and its speed (version 221), and a client's driven top eases
 toward the server's angle (`QuernTests`, `StationNetCodecTests`). `PowerTests`, the crank, quern and clutch cases in `GameServerTests`;
 `visual-examples/power.json` (`VOXEL_TIME=147`, with the gearbox, stall and clutch labels).
+
+**The water wheel** (`water_wheel`, `water_wheel_rim`) is a disc one cell thick and three across: a hub, the power block that
+joins its networks, and a rim block in each of the eight cells round it (`wheelRim`, `WheelShape`: a rim cell's state is
+the axis and its place, so it names its hub with no search). Water flows into, through and out of every one of its cells as
+through air (`floods`, `FloodedBlocks`: see the block schema in `content-blocks-items.md`), and the wheel turns while **any
+rim cell** holds water, a source, flowing or falling; water beside, below or only in the hub's own cell does nothing, more
+of it changes nothing, and lava and oil stop at the wheel. The hub's model is the whole wheel, one turning part drawn from
+the hub's cell (`tools/generate-water-wheel-model.py`), so the rim draws nothing itself. `Interaction/Wheels/` holds its
+edit paths: `WheelEdits.TryPlace` fills nine cells or refuses with a toast (each must be air, water or what a placed block
+takes over, free of bodies, falling cubes, tracks and garden rules), each cell keeping its water; `TakeDown` (from
+`BlockEditor.RemoveBlock`) takes the whole wheel with any cell for one item, `WheelCells.TryClearRest` does it for a blast,
+and both leave the water at its level. `WheelEdits.Update` sweeps the loaded wheels every `PowerConfig.SweepSeconds` on
+the authoritative side: a hub with **no** rim (a one-cell wheel of an older save, or one a scenario sets down raw) grows
+its rim where all eight cells are loaded and free, waits while only a body is in the way, and else drops as its item; a
+wheel a raw writer took a cell of comes down for one item, and a rim whose hub is gone for none. With a wheel in hand the
+nine cells it would fill are outlined, red where something is in the way (`BlockPlacer.WheelPreview`,
+`GhostPass.RenderCells`). The look-at label, outline and pop cover the whole wheel from any cell (`WholeBlock`,
+`BlockPopGeometry`, turned as it stands), and the cracks draw on its drum. A bucket neither fills from nor pours into its
+cells. A refused prediction is corrected `WheelShape.Reach` cells round its target. `WheelEditsTests`,
+`FloodedWheelTests`, `PowerTests`, `GameServerTests.AWaterWheelPlacedInWaterTurns...`; `visual-examples/water-wheel.json`.
 
 **Powered machines** (`Simulation/Power/MachineManager`, `World.Machines`, tuning `MachineConfig`, plans/TODO.md P-21) are
 power blocks of kind `machine` with a `machine` (`"crush" | "saw" | "bellows" | "assemble" | "drive"`, `MachineKind`; a `drive` is the railway's track drive, which `MachineManager` skips: carts read it, see "Drives and buffers" in railway.md) and, for a stamp mill or a

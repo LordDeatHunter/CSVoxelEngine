@@ -134,6 +134,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   carries, for Inventory.NearStations; the card's "at a Workbench with a saw" (Where)
       Ghosts/                  # GhostCell (missing, done, wrong), GhostLook (none, outline, block), GhostSpot, MultiblockGhost: the
                                #   structure a held book shows in the world, GL-free
+      Wheels/                  # the big water wheels: WheelCells (GL-free: which cells of a wheel stand, what one may stand in, a
+                               #   blast's clear of the rest) and WheelEdits (World component: place, take down, preview, the
+                               #   sweep that grows or drops an old one)
       Upgrades/                # a crafting station's upgrades (a saw, the King's Jaw on a workbench)
         StationUpgrades.cs     # GL-free: which upgrade an item sets, the last one set, the state with one set or taken off
         StationUpgradeInteraction.cs # BlockInteractions component: a right-click sets an upgrade on both halves, refuses

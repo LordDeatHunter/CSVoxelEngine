@@ -31,7 +31,7 @@ The sources:
 | Source | Turns while | Capacity |
 |---|---|---|
 | [Hand crank](/game/blocks/hand_crank) | you right-click it; each turn runs down to still over a few seconds | 4 |
-| [Water wheel](/game/blocks/water_wheel) | water touches it, beside or below | 8 |
+| [Water wheel](/game/blocks/water_wheel) | water stands in or runs through its rim; it is three blocks across and stands in the water, and water only beside or below it does nothing | 8 |
 | [Windmill](/game/blocks/windmill) | nothing solid stands in its sails' sweep; the higher above the sea, the harder it turns | 12 |
 | [Steam engine](/game/blocks/steam_engine) | it touches a lit, watered [boiler](/game/structures/boiler) | 32 |
 
