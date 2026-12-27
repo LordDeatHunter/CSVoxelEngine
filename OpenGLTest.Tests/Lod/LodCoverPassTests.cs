@@ -73,6 +73,22 @@ public sealed class LodCoverPassTests
     }
 
     [Fact]
+    public void LandHighOverTheCameraDrawsAndHidesAsTheCameraClimbsToIt()
+    {
+        var (set, pass) = Pass();
+        var region = Region(0, 0, 0);
+        Add(set, region);
+        var chunks = new ChunkManager(null!);
+
+        // The real chunks end in a sphere, so this far under the land nothing else would show it
+        pass.UpdateCoverFlags(chunks, new Vector3(1, -StreamingConfig.ChunkRadius - 1, 1));
+        Assert.Equal(region.Groups.Length, Drawn(region).Count);
+
+        pass.UpdateCoverFlags(chunks, new Vector3(1, 0, 1));
+        Assert.Empty(Drawn(region));
+    }
+
+    [Fact]
     public void AChunkThatShowsInFullHidesTheGroupInItsPlace()
     {
         var (set, pass) = Pass();
@@ -126,7 +142,7 @@ public sealed class LodCoverPassTests
         var rng = new Random(3);
         var (set, pass) = Pass();
         var chunks = new ChunkManager(null!);
-        var (camX, camZ) = (0, 0);
+        var (camX, camY, camZ) = (0, 0, 0);
         var empty = new ChunkMeshData([], [], [], [], false);
 
         void ToggleRegion()
@@ -154,7 +170,8 @@ public sealed class LodCoverPassTests
             if (set.Regions.TryGetValue(finer, out var child) && child.IsFadedIn) return false;
             var (cx, cz) = (region.X * span + g.Ci, region.Z * span + g.Cj);
             var distSq = (cx - camX) * (cx - camX) + (cz - camZ) * (cz - camZ);
-            if (distSq <= LodConfig.NearHideChunks * LodConfig.NearHideChunks) return false;
+            var up = g.Cy - camY;
+            if (distSq + up * up <= LodConfig.NearHideChunks * LodConfig.NearHideChunks) return false;
             const int reach = StreamingConfig.ChunkRadius + 1;
             return distSq > reach * reach
                    || !(chunks.Chunks.TryGetValue(new Vector3(cx, g.Cy, cz), out var chunk) && chunk.IsShownInFull);
@@ -164,18 +181,19 @@ public sealed class LodCoverPassTests
         for (var i = 0; i < 400; i++) ToggleChunk();
         for (var step = 0; step < 400; step++)
         {
-            switch (rng.Next(5))
+            switch (rng.Next(6))
             {
                 case 0: ToggleRegion(); break;
                 case 1: set.AdvanceFades(LodRegion.MAX_LIFETIME * rng.NextDouble()); break;
                 case 2: (camX, camZ) = (camX + rng.Next(-1, 2), camZ + rng.Next(-1, 2)); break;
                 case 3: ToggleChunk(); break;
+                case 4: camY += rng.Next(-3, 4); break;
                 default:
                     for (var i = 0; i < 8; i++) ToggleChunk();
                     break;
             }
 
-            pass.UpdateCoverFlags(chunks, Column(camX, camZ));
+            pass.UpdateCoverFlags(chunks, new Vector3(camX, camY, camZ));
             foreach (var region in set.RegionList)
             {
                 var drawn = Drawn(region);

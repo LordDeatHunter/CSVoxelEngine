@@ -37,8 +37,8 @@ public static class LodConfig
     public const int GroupColumns = 32;
 
     /// <summary>
-    /// No far LOD draws within this many chunk columns of the camera (horizontally), whatever has loaded: right next
-    /// to the player only the real chunks ever show, at spawn and after a teleport too.
+    /// No far LOD draws within this many chunks of the camera's, up and down too, whatever has loaded: right next to the
+    /// player only the real chunks ever show, at spawn and after a teleport too.
     /// </summary>
     public const int NearHideChunks = 6;
 
