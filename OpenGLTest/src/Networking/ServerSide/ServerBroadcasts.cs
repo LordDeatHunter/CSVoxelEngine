@@ -91,7 +91,8 @@ internal sealed class ServerBroadcasts
         for (var i = 0; i < seats; i++) riders[i] = bond.RiderAt(i);
         var stamina = animal.Stamina;
         var flags = (byte)(bond.NetFlags | (stamina?.IsExhausted == true ? Entities.Taming.TameBond.ExhaustedBit : 0));
-        return new NetBond(flags, ownerId, (byte)bond.Saddles, riders, stamina?.Fraction ?? 1f, bond.Owner);
+        return new NetBond(flags, ownerId, (byte)bond.Saddles, riders, stamina?.Fraction ?? 1f, bond.Owner,
+            animal.Milk?.Share ?? 1f);
     }
 
     internal void BroadcastEntities()
@@ -215,9 +216,11 @@ internal sealed class ServerBroadcasts
         for (var i = 0; i < drops.Count; i++)
         {
             var drop = drops[i];
-            // A stuck drop sends what it is stuck in and, in the velocity field, the heading of its tip
-            NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.Drop, IdFor(drop), drop.Position, 0f, drop.Count, (int)drop.Stick,
-                drop.BlockId, drop.IsStuck ? drop.StuckHeading : drop.Velocity, Instance: drop.Instance == null ? null
+            // A stuck drop sends what it is stuck in and, in the velocity field, the heading of its tip; one a pet carries
+            // goes as a loose drop moving with the pet
+            NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.Drop, IdFor(drop), drop.Position, 0f, drop.Count,
+                (int)(drop.IsCarried ? DropStick.None : drop.Stick), drop.BlockId,
+                drop.IsStuck ? drop.StuckHeading : drop.IsCarried ? drop.Host!.Velocity : drop.Velocity, Instance: drop.Instance == null ? null
                     : VoxelEngine.UI.InventoryPanel.InventorySaveCodec.ExportInstance(drop.Instance, new List<string>())));
         }
 
@@ -266,6 +269,9 @@ internal sealed class ServerBroadcasts
         _state.Broadcast(writer.ToArray());
         PruneEntityIds();
     }
+
+    /// <summary>The wire id <paramref name="entity"/> went out under in the newest entity broadcast, 0 for none.</summary>
+    internal int KnownIdOf(object? entity) => entity == null ? 0 : _entityIds.GetValueOrDefault(entity);
 
     private int IdFor(object entity)
     {

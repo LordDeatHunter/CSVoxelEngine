@@ -10,7 +10,8 @@ namespace VoxelEngine.WorldGen.Sky.Ground;
 /// over bare rock, and a column in the middle of a steep slope is rock altogether. The meadow's undergrowth follows
 /// <see cref="SkyWoods"/>: ferns, bushes and grass under the trees, a sea of grass with clumps of mixed flowers in the
 /// open. The plants are the surface's own, which take the color of the turf under them. The frost highland keeps its ferns
-/// and a rare sapphire outcrop, the balancing stones their gravel (<see cref="SkyGravel"/>).
+/// and a rare sapphire outcrop, the balancing stones their gravel (<see cref="SkyGravel"/>). The sky's wild harvest
+/// (<see cref="SkyHarvest"/>) comes before the other plants, and its pods hang where no vine does.
 /// </summary>
 internal static class SkyCover
 {
@@ -42,7 +43,8 @@ internal static class SkyCover
     {
         var biome = SkyBiomes.OfColumn(island, x, z);
         var palette = SkyBiomes.PaletteOfColumn(island, x, z);
-        var dress = new SkyDress(palette.Top, palette.Soil, SoilUnder(slope), palette.Core, Vine: SkyFlora.VineLength(palette, x, z));
+        var dress = new SkyDress(palette.Top, palette.Soil, SoilUnder(slope), palette.Core, Vine: SkyFlora.VineLength(palette, x, z),
+            Hung: SkyHarvest.HangsPod(x, z) ? SkyHarvest.LanternPod : BlockType.Air);
         if (water > top)
         {
             // No pad lies on water that runs
@@ -57,7 +59,7 @@ internal static class SkyCover
         {
             return SkyFlora.IsSparkle(palette, x, z)
                 ? dress with { Top = palette.Sparkle }
-                : dress with { Plant = SkyFlora.PlantAt(palette, x, z) };
+                : dress with { Plant = SkyHarvest.PlantAt(x, z) is not BlockType.Air and var wild ? wild : SkyFlora.PlantAt(palette, x, z) };
         }
 
         var plant = PlantAt(island, x, z);
@@ -81,6 +83,7 @@ internal static class SkyCover
     // The meadow's plant over the turf of column (x, z), or air
     private static ushort PlantAt(in SkyIsland island, int x, int z)
     {
+        if (SkyHarvest.PlantAt(x, z) is not BlockType.Air and var wild) return wild;
         var hash = SkyBiomes.Hash(x, z, PlantSalt);
         var roll = SplitMix64.Unit(hash, 0);
         var kind = SkyBiomes.Hash(x, z, KindSalt);

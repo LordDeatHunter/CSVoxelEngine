@@ -23,6 +23,7 @@ public sealed class StationHitboxTests
     [InlineData("leather_table")]
     [InlineData("spell_table")]
     [InlineData("tanning_vat")]
+    [InlineData("windcedar_drying_rack")]
     [InlineData("workbench")]
     [InlineData("workbench_side")]
     public void AStationsOutlineFollowsItsModel(string name)

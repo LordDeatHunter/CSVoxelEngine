@@ -192,6 +192,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Sandworms/                 # the sandworm's chain, brain and pose, its melee through the real punch path, that it never idles
                                #   (SandwormNeverIdlesTests), that a swing lands where it is aimed (SandwormSwingTests), its later moves
                                #   (SandwormSetPiecesTests), its living body and its death (SandwormShowTests)
+    Taming/                    # TamingTests (food, saddles, seats, staying, parking, the bond), CompanionTests (the pet mouse: undying,
+                               #   fetching and what it leaves, staying, catching up, a wild one's bait)
+    Wildlife/                  # the animals of the wild, a file per kind or group; LivestockTests: the food lure, a wronged grazer or buffalo
     Hazards/                   # what stands fire, what water hurts, the way round harm (mirrors src/Entities/Hazards);
                                #   HazardSteeringCostProbe prints what that costs
     Slimes/                    # slime sizes, hops, knockback, split and merge (mirrors src/Entities/Slimes)
@@ -201,7 +204,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   shader file compiles for Vulkan, every GL call has its counterpart, uniform writes,
                                #   the pipelines remembered between runs
   Interaction/                 # raycast and targeting, mining and the right-tool rule (RightToolTests), a wide trunk's row (ChopRowTests), what a held
-                               #   button works on with mobs about (MiningHoldTests), whom a click goes to
+                               #   button works on with mobs about (MiningHoldTests), a cheese salted, ripened and cut (CheeseTests), whom a click goes to
                                #   (SwingAimTests; through the real click path, CrosshairClickTests), combat and the slice combo,
                                #   placement (a garden block's: GardenBlockPlacementTests), support, doors and stairs, multiblocks, the selection
                                #   outline, the bow's shot (BowShotTests), the stray on the move (AimSpreadTests), the slingshot's ammo, damage and fork hold (SlingshotTests), the cobweb and its blade and fall flags
@@ -266,6 +269,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (a client's volcano or pyramid map read, marked and spent on the server: MapServerTests;
                                #   a remote player feeding and stirring an alembic, mirrored with the orb table, and presses on its screen judged: ArcanaWorksServerTests;
                                #   everybody's look told before the first list naming them, broken ones refused: PlayerLookServerTests;
+                               #   a client milking a cow others see run dry, a wild one answering, a pet mouse's catch: LivestockServerTests;
                                #   a sign's writing reaching the other clients, one from out of reach refused: SignServerTests;
                                #   a mill nobody touched seen turning by a client that joins: SkyHomeServerTests;
                                #   a gift in a garden statue's hands reaching the others and a late joiner: StatueServerTests;
@@ -345,6 +349,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   only on wet farmland, dry or covered farmland reverts, picked cotton regrows)
                                #   rubber tapping (TapManagerTests: holes only on mature trunk wood, draining conserves ml,
                                #   full or foreign vessels refuse, refill never overfills, felling forgets the hole, the cast)
+                               #   milking (MilkingManagerTests: conserves ml, ends and holds, refills, the save)
     Charcoal/                  # the charcoal pile (CharcoalPileTests: lit only covered but for one gap, whole logs only, the
                                #   size limit, smoldered through to charred logs, opened to burn and ash, the save, frozen unloaded)
     Fire/                      # block fires: FireRulesTests (reach, spread and douse chances, tame fires), BlockFireTests (the
@@ -373,6 +378,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   placed for real smelting only while steamed, its pause when full, the save (ArcanaWorksWorldTests); the orb table: one
                                #   press one orb, run dry and gone on with, into a pipe or popped out, nothing made or lost
                                #   (OrbTableWorldTests); ArcanaWorksRig (both standing in a live world)
+    Drying/                    # the drying rack: pegs, each on its own clock, the roof's pause, drops, save, wire
     Leatherwork/               # the tanning vat: water, bark and batch rules, the pause, the finish, collect, sweep, save, wire
     WorkStations/              # the work station on the anvil and the fleshing beam: stack, offer, pick or auto-pick, hits,
                                #   a result waiting for its collect item, sweep, save, wire; the pool station (PoolStationTests)
@@ -617,12 +623,15 @@ tools/                                # asset generators: models, animation clip
                                       #   palette swaps of dirt, stone and grass; refuses an unmapped color; USER_TODO.md
   generate-balancing-stones-art.py    # pale and raked gravel, weathered skystone, the dwarf pine's log and leaves; USER_TODO.md
   calm-sky-flora-tiles.py             # one-time palette swap that calmed the sky oak, crystal and apple leaves and the crystal log
+  generate-livestock-models.py        # deterministic cow and buffalo .bbmodels (rigs, clips, embedded skins)
+  generate-livestock-item-sprites.py  # deterministic beef, buffalo meat, milk bucket and cheese icons, and the cheese and milk tiles
   sky_building_kit.py                 # the sky people's shared ramps (stone, timber, bark, slate, plaster, paper, bronze) and tile helpers
   generate-sky-stone-tiles.py         # cobbled skystone, skystone bricks, carved skystone and skystone tiles; USER_TODO.md
   generate-windcedar-art.py           # the windcedar's log, leaves, planks, beam, door, ladder, carved panel and cone; USER_TODO.md
   generate-sky-home-art.py            # slate roof, eave, plaster, framed plaster, paper screen and lantern, straw mat, bronze bell,
                                       #   roof tile items; USER_TODO.md
   generate-sky-furniture.py           # the sky homes' hearth, kettle, table, ware, quilt tiles and chest skin; USER_TODO.md
+  generate-sky-harvest-art.py         # foxtail millet, tea bush, lantern pod tiles and the icons of what they become; USER_TODO.md
   build-sky-homes.py                  # draws the sky people's structure templates (data/structures/sky_*.json)
   generate-sky-fauna-models.py        # deterministic sky_manta, cloud_sheep and shrine_fox .bbmodels (rigs, clips, embedded skins) and the manta's and fox's glow layers
   generate-sky-fauna-item-sprites.py  # deterministic cloud_wool, raw_mutton and cooked_mutton icons

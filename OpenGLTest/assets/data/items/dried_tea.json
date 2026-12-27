@@ -1,0 +1,8 @@
+{
+  // Tea leaves off a drying rack: what every tea is brewed from, on a kettle hearth.
+  // Placeholder sprite (tools/generate-sky-harvest-art.py, USER_TODO.md).
+  "name": "Dried Tea",
+  "description": "Brew it on a kettle hearth.",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/dried_tea.png"
+}

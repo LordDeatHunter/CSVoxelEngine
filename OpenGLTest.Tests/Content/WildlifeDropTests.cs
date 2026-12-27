@@ -22,9 +22,10 @@ public sealed class WildlifeDropTests
         foreach (var name in WildlifeSpecies.Names)
         {
             var table = EntityRegistry.Require(name).LootTable;
-            // A critter may drop nothing (a firefly, a butterfly: most do); every other animal drops something of its
-            // own, and whatever anything drops is an item
-            if (table == null && WildlifeSpecies.IsCritter(WildlifeSpecies.KindOf(name)!.Value)) continue;
+            var kind = WildlifeSpecies.KindOf(name)!.Value;
+            // A critter may drop nothing (a firefly, a butterfly: most do), nor does the shrine fox, which vanishes when hurt and
+            // gives through its cache; every other animal drops something of its own, and whatever anything drops is an item
+            if (table == null && (WildlifeSpecies.IsCritter(kind) || kind == WildlifeKind.ShrineFox)) continue;
             Assert.True(table != null, $"{name} has no loot table");
             var drops = table!.AllEntries().Where(e => !e.IsEmpty).ToArray();
             Assert.NotEmpty(drops);

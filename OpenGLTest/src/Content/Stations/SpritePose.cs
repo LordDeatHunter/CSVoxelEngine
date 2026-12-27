@@ -50,6 +50,13 @@ public static class SpritePose
         Matrix4x4.CreateRotationX(-MathF.PI / 2f) * Matrix4x4.CreateRotationY(yaw);
 
     /// <summary>
+    /// Hangs an upright sprite by its bottom edge, its top down (a bundle tied by the stems), then yaws it about world Y.
+    /// The sprite stays centered: a caller moves it half its size under the point it hangs from.
+    /// </summary>
+    public static Matrix4x4 HungByTheStem(float yaw) =>
+        Matrix4x4.CreateRotationZ(MathF.PI) * Matrix4x4.CreateRotationY(yaw);
+
+    /// <summary>
     /// Turns an upright sprite face-down (its front face toward -Y), then yaws it about world Y.
     /// With <paramref name="yaw"/> = 0 the image bottom points to -Z, so yawing by
     /// <c>atan2(x, z)</c> of a cell-local offset turns the bottom toward the cell's center

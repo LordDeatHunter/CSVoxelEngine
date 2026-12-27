@@ -22,6 +22,7 @@ internal sealed class HangingGrove
 
     private static readonly ushort SkyVine = ContentRegistry.RequireBlock("sky_vine").Id;
     private static readonly ushort HangingMoss = ContentRegistry.RequireBlock("hanging_moss").Id;
+    private static readonly ushort Bellflower = ContentRegistry.RequireBlock("amber_bellflower").Id;
     private static readonly ushort GlowVine = ContentRegistry.RequireBlock("glowfruit_vine").Id;
     private static readonly ushort Turf = ContentRegistry.RequireBlock("sky_grass").Id;
     private static readonly ushort GlowMoss = ContentRegistry.RequireBlock("glow_moss").Id;
@@ -250,7 +251,7 @@ internal sealed class HangingGrove
             // A beard of vines and a pod or two under it
             if (LowestOf(x, ledge.Y, z) is not { } under || !_space.IsOpen(x, under - 1, z)) continue;
             roll = SplitMix64.Unit(hash, 1);
-            if (roll < 0.1f) Hang(x, under - 1, z, GrovePods.Block, 1);
+            if (roll < 0.1f) Hang(x, under - 1, z, SkyHarvest.LanternPod, 1);
             else if (roll < 0.45f) Hang(x, under - 1, z, roll < 0.3f ? SkyVine : HangingMoss, 2 + (int)(SplitMix64.Unit(hash, 2) * 7f));
         }
     }
@@ -390,7 +391,7 @@ internal sealed class HangingGrove
             if (hash % SkyWonderConfig.GroveLampRate == 0)
             {
                 var lamp = (hash >> 20) % 5;
-                if (lamp < 2) Hang(x, hull - 1, z, GrovePods.Block, 1);
+                if (lamp < 2) Hang(x, hull - 1, z, Bellflower, 1);
                 else Hang(x, hull - 1, z, GlowVine, 1 + (int)lamp);
                 continue;
             }
@@ -410,7 +411,8 @@ internal sealed class HangingGrove
         foreach (var cell in boughs)
         {
             var hash = SkyBiomes.Hash(cell.X, cell.Z, KindSalt ^ (ulong)(uint)cell.Y);
-            if (hash % 9 == 0) Hang(cell.X, cell.Y - 1, cell.Z, GrovePods.Block, 1);
+            // Pods glow but light nothing, so every other one is a bellflower
+            if (hash % 9 == 0) Hang(cell.X, cell.Y - 1, cell.Z, hash % 2 == 0 ? Bellflower : SkyHarvest.LanternPod, 1);
             else Hang(cell.X, cell.Y - 1, cell.Z, _frost || hash % 3 != 0 ? SkyVine : HangingMoss, 1 + (int)((hash >> 16) % 5));
         }
     }

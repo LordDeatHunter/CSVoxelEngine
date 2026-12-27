@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities.Milking;
 using VoxelEngine.Entities.Posing;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Networking;
@@ -35,6 +36,7 @@ public abstract class Animal : RealmMob
     protected Animal(EntityType type, Vector3 position, float moveSpeed, bool spawnIn, FlightTuning? flight = null)
         : base(type, position, moveSpeed, spawnIn, flight)
     {
+        if (type.Milk != null) Milk = new MilkStore(type.Milk);
         if (Animation.HasClip(SleepClip))
             _sleep = new AnimalSleep(Roll(WildlifeConfig.SleepNightFactorMin, WildlifeConfig.SleepNightFactorMax));
     }
@@ -103,6 +105,25 @@ public abstract class Animal : RealmMob
     /// <summary>Whether a player tamed it.</summary>
     public bool IsTamed => Bond != null;
 
+    /// <summary>Whether nothing can hurt it: a tamed companion (<see cref="TameSpec.Companion"/>). It counts as ambient
+    /// (<see cref="IsAmbient"/>), so no blow, missile, spell, trap or hazard finds it, but the crosshair still names it.</summary>
+    public bool IsUndying => IsTamed && Type.Tame is { Companion: true };
+
+    /// <inheritdoc />
+    public override bool IsAmbient => base.IsAmbient || IsUndying;
+
+    /// <inheritdoc />
+    public override bool IsLabeledUnharmed => IsUndying;
+
+    /// <inheritdoc />
+    protected override bool ShedsEffects => IsUndying;
+
+    /// <inheritdoc />
+    public override void Slay()
+    {
+        if (!IsUndying) base.Slay();
+    }
+
     /// <summary>Whether it wears a saddle.</summary>
     public bool IsSaddled => Bond is { Saddled: true };
 
@@ -131,6 +152,77 @@ public abstract class Animal : RealmMob
     /// <summary>Whether it was hurt lately, which makes a wild one deaf to the food it is shown (it is no lure then).</summary>
     public bool IsSoured => _souredSeconds > 0f;
 
+    /// <summary>
+    /// Whether <paramref name="target"/> wins it over with food for now: it holds out one of the kind's foods
+    /// (<see cref="EntityType.Tame"/>), or the animal was fed a moment ago, and it was not hurt lately
+    /// (<see cref="IsSoured"/>). A lured walker comes up to the holder (<see cref="LureMove"/>), a lured dragonfly hovers in
+    /// front of them instead of biting.
+    /// </summary>
+    public bool IsLuredBy(IMobTarget target) =>
+        !IsSoured && (IsFedCalm || Type.Tame?.Accepts(target.HeldItem) == true);
+
+    /// <summary>Whether anybody within <see cref="TamingConfig.LureRangeBlocks"/> holds out its food, a player no hit can
+    /// hurt included.</summary>
+    protected bool IsCalledByFood(IReadOnlyList<IMobTarget> targets)
+    {
+        if (IsSoured || Type.Tame is not { } tame) return false;
+        for (var i = 0; i < targets.Count; i++)
+            if (!targets[i].IsDead && tame.Accepts(targets[i].HeldItem)
+                && Vector3.DistanceSquared(targets[i].Eye, Position)
+                <= TamingConfig.LureRangeBlocks * TamingConfig.LureRangeBlocks)
+                return true;
+        return false;
+    }
+
+    /// <summary>A lured walker's move: up to the food (<paramref name="toward"/> it, <paramref name="dist"/> blocks
+    /// off), stopping an arm's length short of whoever holds it.</summary>
+    protected Vector3 LureMove(float dist, Vector3 toward) =>
+        dist > TamingConfig.LureStopBlocks + BodyHalfWidth ? toward : Vector3.Zero;
+
+    /// <summary>
+    /// Somebody standing at <paramref name="from"/> wronged it: a blow, or hands on a wild one's udder. It wakes, turns
+    /// away from the food it is shown for a while (<see cref="IsSoured"/>) and answers in its kind's own way
+    /// (<see cref="OnWronged"/>: a grazer bolts, a buffalo charges them). A tamed one takes it. Authoritative side.
+    /// </summary>
+    public void Resent(Vector3 from)
+    {
+        if (IsTamed || IsDying) return;
+        WakeUp();
+        _souredSeconds = TamingConfig.ProvokedSeconds;
+        _fedCalmSeconds = 0f;
+        OnWronged(from);
+    }
+
+    /// <summary>How a wild one answers a wrong done by somebody at <paramref name="from"/> (<see cref="Resent"/>). Nothing
+    /// by default.</summary>
+    protected virtual void OnWronged(Vector3 from)
+    {
+    }
+
+    /// <summary>The one it is after whoever else is nearer (who wronged a buffalo), or null to take whom the shared notice
+    /// rule picks.</summary>
+    public virtual IMobTarget? Quarry => null;
+
+    /// <summary>Whether it follows its owner from so far back that it runs to catch up (<see cref="PetFollow"/>).</summary>
+    protected bool IsHurryingHome => Bond is { Following: true, Hurrying: true };
+
+    /// <summary>Its food lying on the ground that a wild one is on its way to (<see cref="GroundBait"/>), null for none.</summary>
+    public ItemDrop? Bait { get; set; }
+
+    /// <summary>The milk it has left, null for a kind that gives none.</summary>
+    public MilkStore? Milk { get; }
+
+    /// <summary>Whether it stands still for somebody milking it: it neither strolls nor lies down meanwhile.</summary>
+    public bool IsBeingMilked => Milk is { IsDrawn: true };
+
+    /// <summary>Where its teats are in the world as it stands (<see cref="MilkSpec.Udder"/>).</summary>
+    public Vector3 UdderPoint(float across = 0f)
+    {
+        var at = (Milk?.Spec.Udder ?? Vector3.Zero) * BodyScale;
+        var right = new Vector3(-Forward.Z, 0f, Forward.X);
+        return Position + new Vector3(0f, at.Y - BodyHalfHeight, 0f) + right * (at.X + across) - Forward * at.Z;
+    }
+
     /// <summary>Starts the calm a feeding buys a wild animal (<see cref="TamingConfig.FedCalmSeconds"/>).</summary>
     public void NoteFed() => _fedCalmSeconds = TamingConfig.FedCalmSeconds;
 
@@ -141,6 +233,7 @@ public abstract class Animal : RealmMob
         _souredSeconds = MathF.Max(0f, _souredSeconds - deltaTime);
         // Nobody steering it, it gets its breath back as if standing (a driven mount's is its rider's side's to tick)
         if (!IsDriven) Stamina?.Tick(deltaTime, MountEffort.Resting);
+        Milk?.Refill(deltaTime);
     }
 
     /// <summary>Tames it to the player keyed <paramref name="owner"/> (<see cref="TameBond.Owner"/>): from now on it heeds
@@ -171,6 +264,7 @@ public abstract class Animal : RealmMob
             return;
         }
         (Bond ??= new TameBond("")).Mirror(net);
+        Milk?.Restore(net.Milk * Milk.Spec.CapacityMl);
         if (!IsCarriedHere) Stamina?.Mirror(net.Stamina, (net.Flags & TameBond.ExhaustedBit) != 0);
     }
 

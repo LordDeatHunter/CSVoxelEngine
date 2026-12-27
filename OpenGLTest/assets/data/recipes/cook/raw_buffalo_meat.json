@@ -1,0 +1,7 @@
+{
+  // Raw Buffalo Meat roasted on a lit campfire.
+  "input": "item/raw_buffalo_meat",
+  "result": "item/cooked_buffalo_meat",
+  "count": 1,
+  "cookSeconds": 10
+}

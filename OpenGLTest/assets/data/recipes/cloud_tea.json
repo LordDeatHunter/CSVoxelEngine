@@ -1,0 +1,9 @@
+{
+  // One bundle of dried tea makes a cup
+  "result": "item/cloud_tea",
+  "station": "block/kettle_hearth",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/dried_tea", "count": 1 }
+  ]
+}

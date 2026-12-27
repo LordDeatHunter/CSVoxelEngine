@@ -1,10 +1,10 @@
 {
   "name": "Iron Bucket",
-  "description": "Right-click a fluid source to scoop it up, or the ground to set it down. It carries molten metal too: right-click a furnace or a faucet to fill it. The handle keeps your hands cool.",
+  "description": "Right-click a fluid source to scoop it up, or the ground to set it down. It carries molten metal too: right-click a furnace or a faucet to fill it. Hold it to a tame cow, buffalo or goat to milk it. The handle keeps your hands cool.",
   "standsAs": "block/bucket_stand",
   "texture": "assets/textures/items/iron_bucket.png",
   "use": { "action": "pickup_fluid", "fluid": "block/water", "result": "item/water_bucket" },
   // A liquid that is no world fluid fills it by the ml: it turns into that liquid's bucket (a vessel by the ml,
   // LiquidVessels), and back into this one once poured empty. "hot" is every molten metal without a form of its own
-  "liquidForms": { "latex": "item/latex_bucket", "hot": "item/molten_bucket" }
+  "liquidForms": { "latex": "item/latex_bucket", "milk": "item/milk_bucket", "hot": "item/molten_bucket" }
 }

@@ -2,6 +2,7 @@ using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Effects.Climate;
+using VoxelEngine.Simulation.Weathering;
 using VoxelEngine.Weather;
 using VoxelEngine.WorldGen;
 
@@ -104,17 +105,9 @@ public static class FireRules
 
     /// <summary>Whether nothing over the cell keeps the rain off it: no solid block but leaves, which drip, up to the
     /// clouds. An unloaded cell on the way counts as a roof.</summary>
-    public static bool OpenToSky(ChunkManager chunks, int x, int y, int z)
-    {
-        var top = Math.Min(y + RoofSearch, WorldGenerationConfig.CloudSlabBottomY - 1);
-        if (y >= WorldGenerationConfig.CloudSlabBottomY) return false;
-        for (var above = y + 1; above <= top; above++)
-        {
-            if (!chunks.TryGetCell(x, above, z, out var id, out _)) return above > y + Chunk.Size;
-            if (id != 0 && BlockType.IsSolid(id) && !TreeGenerator.IsLeaf(id)) return false;
-        }
-        return true;
-    }
+    public static bool OpenToSky(ChunkManager chunks, int x, int y, int z) =>
+        y < WorldGenerationConfig.CloudSlabBottomY
+        && Roofs.IsOpen(chunks, x, y, z, RoofSearch, WorldGenerationConfig.CloudSlabBottomY - 1);
 
     /// <summary>Whether water (never lava or oil) lies on or beside the cell, which puts a fire out at once.</summary>
     public static bool Wet(ChunkManager chunks, int x, int y, int z)

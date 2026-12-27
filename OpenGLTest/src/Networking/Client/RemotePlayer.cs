@@ -3,6 +3,7 @@ using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Magic.Channels;
@@ -26,7 +27,8 @@ namespace VoxelEngine.Networking.Client;
 /// (<paramref name="PourCell"/>, null when it pours into none) and its ledge hold (<paramref name="Ledge"/>,
 /// <c>LedgeClimb.ToWire</c>: 0 for none, else the wall's axis and the climb's progress) and its grappling hook
 /// (<paramref name="Grapple"/>) and the item it is (<paramref name="HookId"/>, 0 while none is out) and the glider it holds
-/// open (<paramref name="GliderId"/>, 0 for none).</summary>
+/// open (<paramref name="GliderId"/>, 0 for none) and the wire id of the animal they are milking
+/// (<paramref name="MilkedId"/>, 0 for none).</summary>
 public readonly record struct RemotePlayerSnapshot(int Id, string Name, Vector3 Eye, float Yaw, float Pitch,
     NetPlayerFlags Flags = NetPlayerFlags.None, NetPlayerAction Action = NetPlayerAction.None, byte ActionSeq = 0,
     ArmorLook? Armor = null, ushort HeldId = 0, bool HeldLit = false, ushort OffhandId = 0, bool OffhandLit = false,
@@ -34,7 +36,7 @@ public readonly record struct RemotePlayerSnapshot(int Id, string Name, Vector3 
     byte OffhandMolten = 0, float OffhandFill = 0f,
     (int X, int Y, int Z)? PourCell = null, byte Ledge = 0, StaffLook Staff = default,
     GrappleLook Grapple = default, (int X, int Y, int Z, int Face)? TapHole = null, ushort HookId = 0,
-    ushort GliderId = 0);
+    ushort GliderId = 0, int MilkedId = 0);
 
 /// <summary>
 /// A player connected to the same server, as the client sees them: a target pose from the last
@@ -201,6 +203,18 @@ public sealed class RemotePlayer
             ? Content.Shapes.TapHoles.HolePoint(h.X, h.Y, h.Z, h.Face, chunks.GetStateGlobal(h.X, h.Y, h.Z))
             : default);
     }
+
+    /// <summary>The animal whose milk runs into their bucket right now, null for none.</summary>
+    public Animal? MilkedAnimal { get; private set; }
+
+    /// <summary>Adopts the animal the server says they are milking: the right arm holds the bucket out under it. Call after
+    /// <see cref="SetTap"/>, which drives the same arm.</summary>
+    public void SetMilking(Animal? animal)
+    {
+        MilkedAnimal = animal;
+        if (animal != null) Model.SetTap(true, animal.UdderPoint());
+    }
+
     public bool HeldLit { get; private set; }
 
     /// <summary>The item in this player's left hand and whether it gives off light.</summary>

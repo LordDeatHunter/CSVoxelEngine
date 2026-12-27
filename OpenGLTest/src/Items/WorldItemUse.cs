@@ -5,6 +5,7 @@ using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
+using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Farming;
 using VoxelEngine.Interaction;
 using VoxelEngine.Juice;
@@ -17,6 +18,7 @@ using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Maps;
 using VoxelEngine.Simulation.Waystones;
+using VoxelEngine.Status;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Features;
@@ -429,6 +431,21 @@ internal sealed class WorldItemUse : IItemUseWorld
             return true;
         }
         return false;
+    }
+
+    bool IItemUseWorld.Drink(DrinkProfile drink)
+    {
+        // Same ownership as Heal, but an effect is only ever put on by the authoritative side
+        var server = _serverMode ? ActiveServerPlayer() : null;
+        if (_serverMode && server == null) return false;
+        var health = server?.Status ?? _health;
+        var immune = server?.IsImmune ?? Camera.IsImmune;
+        var effect = StatusEffectRegistry.Require(drink.Effect);
+        if (immune || health.IsDead || health.Effects.IsActive(effect)) return false;
+        if (_clientMode) return true;
+        if (!StatusEffects.Apply(health, immune, drink.Effect, drink.Seconds / effect.DurationSeconds)) return false;
+        if (server != null) server.StatusDirty = true;
+        return true;
     }
 
     bool IItemUseWorld.Grow(Vector3 cell)

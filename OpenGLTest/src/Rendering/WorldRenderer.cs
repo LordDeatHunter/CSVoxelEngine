@@ -323,11 +323,12 @@ internal sealed class WorldRenderer
         renderManager.Stations.RenderQuerns(Camera, _querns);
         renderManager.Stations.PowerParts.Render(Camera, PartScene);
         renderManager.Stations.StumpLogs.Render(Camera, _world.Stumps);
+        renderManager.Stations.MilkJets.Render(Camera, _world.MilkStream.Jets, (float)Now);
         renderManager.Stations.RenderIngotPiles(Camera, _world.IngotPiles);
         renderManager.Stations.RenderBonePiles(Camera, _world.Towers);
         renderManager.Stations.RenderKilns(Camera, _kilns);
         renderManager.Stations.RenderStandingCrucibles(Camera, _world.StandingCrucibles);
-        renderManager.Smithing.RenderSmithing(Camera, _world.Smithing);
+        renderManager.Smithing.RenderSmithing(Camera, _world.Smithing, _chunkManager);
         renderManager.Stations.RenderCastings(Camera, _casting);
         renderManager.Stations.ArcanaWorks.Render(Camera, _world.Works, (float)Now);
         renderManager.Stations.GardenPanels.Render(Camera, _world.Gardens, _world.Puzzles, _chunkManager);

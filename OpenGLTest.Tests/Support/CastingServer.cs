@@ -40,11 +40,17 @@ internal sealed class CastingServer : IDisposable
         public readonly HashSet<SpellBodyShape> ShapesShown = [];
         public readonly List<SpellBodyView> Bodies = [];
         public uint EffectMask;
+
+        // The newest station snapshot, as it came
+        public byte[]? Stations;
         public readonly Dictionary<string, uint> ListedEffects = new();
         public readonly Dictionary<string, NetPlayerAction> ListedActions = new();
 
         /// <summary>The glider each listed player holds open in the newest player list (an item id, 0 for none), by name.</summary>
         public readonly Dictionary<string, ushort> ListedGlider = new();
+
+        /// <summary>The wire id of the animal each listed player milks in the newest player list (0 for none), by name.</summary>
+        public readonly Dictionary<string, int> ListedMilked = new();
 
         /// <summary>How many <see cref="NetMessage.GlideRefused"/> messages arrived.</summary>
         public int GlideRefusals;
@@ -165,6 +171,7 @@ internal sealed class CastingServer : IDisposable
                             inbox.ListedStaff[listed.Name] = listed.Staff;
                             inbox.ListedEffects[listed.Name] = listed.Effects;
                             inbox.ListedGlider[listed.Name] = listed.Glider;
+                            inbox.ListedMilked[listed.Name] = listed.Milked;
                             if (listed.Action != NetPlayerAction.None) inbox.ListedActions[listed.Name] = listed.Action;
                         }
                         break;
@@ -199,6 +206,9 @@ internal sealed class CastingServer : IDisposable
                         var damaged = new List<BlockDamageCodec.Cell>();
                         BlockDamageCodec.Read(reader, damaged);
                         inbox.BlockDamage.AddRange(damaged);
+                        break;
+                    case NetMessage.StationState:
+                        inbox.Stations = payload;
                         break;
                     case NetMessage.SpellBodies:
                         SpellBodiesCodec.Read(reader, inbox.Bodies);

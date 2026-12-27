@@ -1,0 +1,10 @@
+{
+  // Dried tea steeped with a lantern pod
+  "result": "item/pod_cordial",
+  "station": "block/kettle_hearth",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/dried_tea", "count": 1 },
+    { "item": "item/lantern_pod", "count": 1 }
+  ]
+}

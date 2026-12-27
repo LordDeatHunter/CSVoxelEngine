@@ -1,0 +1,38 @@
+{
+  // A low round cheese, an octagon of three boxes; blocks/fresh_cheese.json and cheese_wheel.json name its tiles, and
+  // their hitboxes follow its boxes. cheese_cut_1..3.json are the same one with a quarter fewer each.
+  "textures": { "particle": "#side", "top": "cheese_rind", "side": "cheese_rind_side", "cut": "cheese_cut" },
+  "elements": [
+    {
+      "from": [3, 0, 5], "to": [13, 7, 11],
+      "faces": {
+        "up": {"texture": "#top", "uv": [3, 5, 13, 11]},
+        "down": {"texture": "#top", "uv": [3, 5, 13, 11]},
+        "south": {"texture": "#side", "uv": [3, 9, 13, 16]},
+        "north": {"texture": "#side", "uv": [3, 9, 13, 16]},
+        "west": {"texture": "#side", "uv": [5, 9, 11, 16]},
+        "east": {"texture": "#side", "uv": [5, 9, 11, 16]}
+      }
+    },
+    {
+      "from": [5, 0, 3], "to": [11, 7, 5],
+      "faces": {
+        "up": {"texture": "#top", "uv": [5, 3, 11, 5]},
+        "down": {"texture": "#top", "uv": [5, 3, 11, 5]},
+        "north": {"texture": "#side", "uv": [5, 9, 11, 16]},
+        "west": {"texture": "#side", "uv": [3, 9, 5, 16]},
+        "east": {"texture": "#side", "uv": [3, 9, 5, 16]}
+      }
+    },
+    {
+      "from": [5, 0, 11], "to": [11, 7, 13],
+      "faces": {
+        "up": {"texture": "#top", "uv": [5, 11, 11, 13]},
+        "down": {"texture": "#top", "uv": [5, 11, 11, 13]},
+        "south": {"texture": "#side", "uv": [5, 9, 11, 16]},
+        "west": {"texture": "#side", "uv": [11, 9, 13, 16]},
+        "east": {"texture": "#side", "uv": [11, 9, 13, 16]}
+      }
+    }
+  ]
+}

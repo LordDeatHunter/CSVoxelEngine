@@ -602,6 +602,20 @@ public sealed class ItemDefinition
     /// </summary>
     public float? RestoresMana { get; set; }
 
+    /// <summary>What a drink gives, <c>{"effect": "verdant", "seconds": 30}</c>; required by, and only legal with,
+    /// <c>use.action: "drink"</c> (<see cref="DrinkParser"/>).</summary>
+    public DrinkDefinition? Drink { get; set; }
+
+    /// <summary>The <c>drink</c> object.</summary>
+    public sealed class DrinkDefinition
+    {
+        /// <summary>File name of the status effect it gives.</summary>
+        public string? Effect { get; set; }
+
+        /// <summary>Seconds the effect lasts, above 0 and at most four times the effect's own duration.</summary>
+        public float? Seconds { get; set; }
+    }
+
     /// <summary>
     /// The health one use restores, 1 or more; only legal with <c>use.action: "heal"</c>, where leaving it
     /// out heals the bandage's amount (<c>PlayerConfig.BandageHealAmount</c>).

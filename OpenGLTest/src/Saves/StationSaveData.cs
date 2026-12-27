@@ -44,6 +44,9 @@ public sealed class StationSaveData
     /// <summary>The tanning vats with something in them.</summary>
     public List<VatData>? Vats { get; set; }
 
+    /// <summary>The drying racks with something hanging on them.</summary>
+    public List<RackData>? Racks { get; set; }
+
     /// <summary>The chests that have been used (a never-opened ruin chest is not here and re-rolls from its seed).</summary>
     public List<ChestData>? Chests { get; set; }
 
@@ -615,6 +618,19 @@ public sealed class StationSaveData
 
         /// <summary>Finished result waiting to be collected.</summary>
         public int Leather { get; set; }
+    }
+
+    /// <summary>One drying rack with something hanging on it.</summary>
+    public sealed class RackData
+    {
+        public int[]? Cell { get; set; }
+        public string? Block { get; set; }
+
+        /// <summary>What was hung on each peg, by content name; null for a bare one.</summary>
+        public string?[]? Hung { get; set; }
+
+        /// <summary>Seconds each has dried.</summary>
+        public float[]? Seconds { get; set; }
     }
 
     /// <summary>One mold cell holding a pour, its recipe named by mold block and material.</summary>

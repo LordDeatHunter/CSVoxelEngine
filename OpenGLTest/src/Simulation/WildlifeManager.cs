@@ -157,12 +157,19 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             return -1;
         }
         var picked = mob.PickTarget(targets, deltaTime, chunks);
+        // One that knows who wronged it goes for them, however near somebody else stands
+        if (mob.Quarry is { IsDead: false, IsImmune: false } quarry && !mob.IsBlinded)
+            for (var i = 0; i < targets.Count; i++)
+                if (ReferenceEquals(targets[i], quarry)) return i;
         return picked >= 0 && mob.Ignores(targets[picked]) ? -1 : picked;
     }
 
     /// <summary>Takes a tamed animal that left every player's play out of the world whole (the world keeps its save
     /// data until a player comes near again, <c>WorldPersistence</c>); null keeps it simulated where it is.</summary>
     public Action<Animal>? ParkTamed { get; set; }
+
+    /// <summary>What brings a companion left behind back to its owner.</summary>
+    internal CompanionCatchUp CatchUp { get; } = new();
 
     /// <inheritdoc />
     protected override bool TickCarried(Animal mob, float deltaTime)
@@ -185,9 +192,10 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     protected override Vector3? WanderGoalOf(Animal mob, IReadOnlyList<IMobTarget> targets, float deltaTime,
         ChunkManager chunks)
     {
-        if (mob.Bond is not { } bond) return base.WanderGoalOf(mob, targets, deltaTime, chunks);
+        if (mob.Bond is not { } bond) return mob.Bait?.Position ?? base.WanderGoalOf(mob, targets, deltaTime, chunks);
+        if (mob.IsUndying) return PetRoam.Goal(mob, PetFollow.OwnerOf(bond, mob.Position, targets), deltaTime, chunks);
         // A rider sits on it with nobody steering: it waits where it was left
-        if (bond.Ridden) return null;
+        if (bond.Ridden || mob.IsBeingMilked) return null;
         return PetFollow.Goal(mob, PetFollow.OwnerOf(bond, mob.Position, targets));
     }
 
@@ -268,6 +276,9 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         _night = night;
 
         SendThieves(drops);
+        GroundBait.Update(Mobs, drops, PlaySound);
+        PetFetching.Update(deltaTime, Mobs, drops, targets);
+        CatchUp.Update(deltaTime, Mobs, targets, chunks);
         SquashUnderfoot(targets);
         TouchBarefoot(targets);
         UpdateMobs(deltaTime, chunks, drops, targets, debris, WildlifeConfig.DespawnRadiusBlocks);

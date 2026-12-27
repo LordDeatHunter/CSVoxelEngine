@@ -25,6 +25,16 @@ Grind the grain into [flour](/game/items/flour) in a [quern](/game/blocks/quern)
   [waystone scrolls](/game/waystones#waystone-scrolls).
 - **Palms** carry clusters of [dates](/game/items/date), and the sky's orchards [apples](/game/items/apple).
 
+### The sky's harvest
+
+- **Foxtail millet** grows wild on the sky's meadow islands and in the beds of the sky people's homes. It is farmed like wheat;
+  roast it into a [millet cake](/game/items/millet_cake).
+- **Tea bushes** grow on the sky islands too. Pick the pale tips, hang them on a
+  [drying rack](/game/blocks/windcedar_drying_rack) under the open sky, and brew the dried leaves on a
+  [kettle hearth](/game/blocks/kettle_hearth) into [cloud tea](/game/items/cloud_tea), which mends you while you stand still.
+- **Lantern pods** hang under the islands and grow back after picking. Eat them, steam them into
+  [dumplings](/game/items/pod_dumpling), or steep one with tea for a [cordial](/game/items/pod_cordial) that breaks a fall.
+
 ## Fishing
 
 The [fishing rod](/game/items/fishing_rod) takes two branches, three spider silk and a bone at a workbench.
@@ -40,17 +50,41 @@ Lakes hold trout and catfish, and the sea salmon, cod and tuna. Cook them like m
 
 ## Taming
 
-Two creatures can be tamed. Hold out their food and right-click them with it; every feeding is a chance.
+Several creatures can be tamed. Hold out their food and right-click them with it; every feeding is a chance.
 
 | Animal | Food | Lives | As a mount |
 |---|---|---|---|
 | [Camel](/game/mobs/camel) | [dates](/game/items/date) | desert | runs, jumps, seats two |
+| [Cow](/game/mobs/cow) | [wheat](/game/items/wheat) or [barley](/game/items/barley) | forest, steppe | no, but it gives milk |
+| [Buffalo](/game/mobs/buffalo) | [branches](/game/items/branch), wheat or barley | tundra | no, but it gives the most milk |
+| [Mountain goat](/game/mobs/mountain_goat) | [bark](/game/items/bark), an [apple](/game/items/apple) or barley | mountains, taiga | no, but it gives a little milk |
+| [Mouse](/game/mobs/mouse) | [cheese](/game/items/cheese) | forest, taiga, steppe, savanna | no, but it fetches |
 | [Dragonfly](/game/mobs/dragonfly) | any raw meat of a land animal | by water in warm and wet land, all over the jungle | flies, seats one |
 
 A wild dragonfly bites, but it hovers in front of you and leaves you be while you hold meat out to it.
 
 A tame animal stays where it is. Right-click it with an empty hand to tell it to follow or to stay. Its food heals it, your
 own blows do not hurt it, and it never disappears.
+
+Cows, buffaloes, goats and mice walk up to you while you hold out their food. Hit one and it wants nothing from you for a
+while; a buffalo charges.
+
+### Milking and cheese
+
+Hold a bucket, wooden or iron, to a tame cow, buffalo or goat and keep the right button down: milk runs until you let go, the
+bucket is full or the animal is dry. Its milk comes back over the next minutes. Do not try it on a wild one.
+
+1. Pour a full bucket of milk into a [casting basin](/game/blocks/casting_basin). It sets into a
+   [fresh cheese](/game/blocks/fresh_cheese).
+2. Set the cheese down anywhere and rub it with [salt](/game/items/salt).
+3. Leave it. In a few minutes it ripens into a [cheese wheel](/game/blocks/cheese_wheel).
+4. Cut the wheel with a knife: four wedges of [cheese](/game/items/cheese).
+
+### A pet mouse
+
+Mice bolt from everybody, but not from cheese: hold some out, or drop a piece and wait. A tame mouse cannot be hurt by
+anything. Told to follow, it runs about near you and brings you what lies around. It leaves alone what you threw away and what
+lies by other players.
 
 ### Riding
 

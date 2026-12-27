@@ -1351,6 +1351,91 @@ def _(i, k):
     return patch("", layers, seed=661 + i, master=[hp(70), rev(0.16, 0.08, 260)])
 
 
+# ---------------------------------------------------------------- cow and buffalo
+# A moo is a dark, slow swell: three throats a little apart (one an octave down) in the muzzle's own resonances, nearly all of
+# it under 1.2 kHz, rising into the call and sagging as the breath gives out. A single bright buzz read as an error
+# buzzer, a fast jitter in its pitch as a fly; the judge hears "moo" and "cattle" in this one
+MUZZLE = [(230, 1.6, 3), (640, 2.2, 0), (1150, 3, -8), (2400, 4, -16)]
+
+
+def moo(at, hz, ms, gain, peak=1.5, id="moo"):
+    glide = [(0, -5), (ms * 0.2, -1), (ms * 0.5, peak), (ms * 0.8, 0), (ms, -7)]
+    amp = env([(0, 0), (ms * 0.15, 0.5), (ms * 0.4, 1), (ms * 0.75, 0.75), (ms, 0)], "linear")
+    mouth = {"type": "formant", "shift_semitones": 0, "mix": 0.85, "bands": [{"hz": h, "q": q, "gain_db": db} for h, q, db in MUZZLE]}
+    return [L(f"{id}{at}_{n}", {"type": "osc", "shape": "saw", "hz": {"random": {"rate_hz": 9, "depth": hz * 0.01}, "base": hz},
+                                "pitch_semitones": env([(t, v + apart) for t, v in glide], "linear")},
+              amp, gain + down, [shaper(4), mouth, lp(1200), {"type": "gain", "db": {"random": {"rate_hz": 17, "depth": 2.5}, "base": 0}}],
+              start=at, seed=5 + n) for n, (apart, down) in enumerate(((0, 0), (0.18, -5), (-12, -9)))] + [
+        L(f"{id}{at}_air", noise("pink"), amp, gain - 14, [mouth, lp(1800)], start=at)]
+
+
+@group("cow_hit", 3, -17)
+def _(i, k):
+    # A struck cow: one short, loud, startled bellow
+    return patch("", moo(0, 188 + 10 * k, 620 + 40 * i, 0, peak=3), seed=1201 + i, master=[hp(60), rev(0.14, 0.07, 220)])
+
+
+@group("cow_death", 2, -17)
+def _(i, k):
+    # A long bellow that runs out of breath, then the body going down
+    fall = 1450 + 60 * i
+    return patch("", moo(0, 176 + 8 * k, 800, 0, peak=2.5) + moo(720, 146 + 8 * k, 900, -2, peak=0, id="last") + [
+        thud(190, 170, -4, "fall", start=fall), L("fallslap", noise("pink"), env([(0, 1), (42, 0)]), -10, [bp(620, 0.9)], start=fall),
+    ], seed=1211 + i, master=[hp(60), rev(0.18, 0.1, 320)])
+
+
+@group("cow_ambient", 3, -21)
+def _(i, k):
+    # A cow with nothing to complain about: one long moo
+    return patch("", moo(0, [170, 184, 158][i], [1400, 1150, 1650][i], 0), seed=1221 + i, master=[hp(60), rev(0.16, 0.08, 300)])
+
+
+# A buffalo grunts more than it lows. Its voice is the dire boar's recorded grunts, slowed to a chest twice as deep, as
+# the moss boar's is: a synthesized one read as a zap
+def grumble(clip, at, down, gain):
+    return L(f"grumble{at}", {"type": "sample", "file": f"../../OpenGLTest/assets/sfx/dire_boar_ambient_{clip}.wav", "pitch_semitones": down},
+             gain=gain, start=at, fx=[shaper(4)])
+
+
+def snort_out(at, ms, gain):
+    """Air blown hard through wet nostrils."""
+    return L(f"snort{at}", noise("pink"), env([(0, 0), (25, 1), (ms * 0.5, 0.5), (ms, 0)]), gain, [bp(780, 0.8), flutter(34, 11)], start=at)
+
+
+@group("buffalo_hit", 3, -17)
+def _(i, k):
+    # Struck: a deep, angry grunt and the breath blown out after it
+    return patch("", [grumble([5, 3, 1][i], 0, -6 - i * 0.5, 0), snort_out(260 + 20 * i, 260, -11)], seed=1231 + i,
+                 master=[hp(45), rev(0.14, 0.07, 240)])
+
+
+@group("buffalo_death", 2, -16)
+def _(i, k):
+    fall = 1500 + 60 * i
+    return patch("", [grumble(5 - i, 0, -6, 0), grumble(1 + i, 560, -9, -2), thud(150, 240, -1, "fall", start=fall),
+                      L("fallslap", noise("pink"), env([(0, 1), (60, 0)]), -8, [bp(480, 0.8)], start=fall)], seed=1241 + i,
+                 master=[hp(45), rev(0.2, 0.1, 380)])
+
+
+@group("buffalo_ambient", 3, -21)
+def _(i, k):
+    # Grumbling at the snow: one or two slow grunts, or one and a snort
+    second = [grumble(4, 620, -9, -3), snort_out(640, 320, -12), grumble(3, 700, -8, -4)][i]
+    return patch("", [grumble([5, 2, 1][i], 0, -8, 0), second], seed=1251 + i, master=[hp(45), rev(0.16, 0.08, 280)])
+
+
+@group("milk_squirt", 3, -23)
+def _(i, k):
+    # One pull: a thin jet hissing against the pail's side and into what is in it already
+    return patch("", [
+        L("jet", noise("pink"), env([(0, 0), (35, 1), (150, 0.7), (270 + 20 * i, 0)], "linear"), 0,
+          [bp(env([(0, 2600 + 200 * k), (270, 1700 + 150 * k)]), 1.1), flutter(48, 5)]),
+        L("froth", parts("bubble", env([(0, 120), (120, 420), (300, 0)]), (900, 3600), (4, 16), chirp=5, jitter=12),
+          env([(0, 0), (60, 1), (330, 0)], "linear"), -5),
+        L("pail", noise("pink"), env([(0, 0), (30, 1), (230, 0)], "linear"), -7, [bp(620 + 60 * k, 2.2)]),
+    ], seed=1261 + i, master=[hp(280), rev(0.12, 0.06, 160)])
+
+
 # ---------------------------------------------------------------- garden bosses
 # The Old Bloom is wood and wet leaves: it creaks, tears and moans through a hollow stalk. The Antlered One is a stag as
 # big as a house: a red deer's rough, falling roar rather than an elk's bugle, since any call that climbs in pitch read

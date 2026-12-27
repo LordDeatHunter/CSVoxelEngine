@@ -497,9 +497,12 @@ public abstract class Mob
     /// <summary>Whether a block over its head smothers it; not a body that moves through the ground.</summary>
     protected virtual bool Suffocates => !IsAmbient;
 
+    /// <summary>Whether no status effect ever stays on it. False by default.</summary>
+    protected virtual bool ShedsEffects => false;
+
     private void UpdateEffects(float deltaTime)
     {
-        if (IsDying)
+        if (IsDying || ShedsEffects)
         {
             Effects.Clear();
             return;
@@ -618,7 +621,10 @@ public abstract class Mob
     /// <summary>Whether this is an ambient critter (<see cref="EntityType.Ambient"/>): it takes no damage, no
     /// swing, throw or spell finds it, and it shows no healthbar. Derived from the kind's data, so a client
     /// mirror agrees with the server without anything on the wire.</summary>
-    public bool IsAmbient => Type.Ambient;
+    public virtual bool IsAmbient => Type.Ambient;
+
+    /// <summary>Whether the crosshair names it although no blow can find it (an unkillable pet). False by default.</summary>
+    public virtual bool IsLabeledUnharmed => false;
 
     /// <summary>Whether this is a thing rather than a creature (<see cref="EntityType.Fixture"/>, the training dummy):
     /// hitting it earns nothing (no quest credit, no life steal, no combat for the striker), <c>/killmobs</c> passes it
@@ -705,7 +711,7 @@ public abstract class Mob
 
     /// <summary>Kills the mob outright (<c>/killmobs</c>), past anything that turns a blow aside (a submerged magma
     /// elemental) and without the split a hit can cause; the owner drops the loot as for any kill.</summary>
-    public void Slay()
+    public virtual void Slay()
     {
         if (IsDying || IsDead) return;
         Health = 0;

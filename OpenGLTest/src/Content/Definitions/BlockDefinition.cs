@@ -655,6 +655,34 @@ public sealed class BlockDefinition
     /// <see cref="Stages"/>.</summary>
     public HarvestDefinition? Harvest { get; set; }
 
+    /// <summary>The boxes of each of the <see cref="Stages"/>, one <c>hitbox</c> per stage, for a block whose stages differ
+    /// in shape (a cut cheese). Omitted means <see cref="Hitbox"/> in every stage.</summary>
+    public JsonElement[]? StageHitboxes { get; set; }
+
+    /// <summary>What a right-click with an item or a tool does to a cell (<see cref="StageWorkDefinition"/>); needs
+    /// <see cref="Stages"/>.</summary>
+    public StageWorkDefinition? StageWork { get; set; }
+
+    /// <summary>The <c>stageWork</c> object (<see cref="Blocks.StageWorkProfile"/>): a right-click moves the cell one stage
+    /// on, and past the last one the block is gone.</summary>
+    public sealed class StageWorkDefinition
+    {
+        /// <summary>The item that works it, one spent each time; exactly one of this and <see cref="Tool"/>.</summary>
+        public string? Item { get; set; }
+
+        /// <summary>The item tag whose tools work it, never spent.</summary>
+        public string? Tool { get; set; }
+
+        /// <summary>The only stage it can be worked in; omitted, every stage.</summary>
+        public int? Stage { get; set; }
+
+        /// <summary>The item each working gives; optional.</summary>
+        public string? Gives { get; set; }
+
+        /// <summary>The sound group of a working; omitted, the item's insert sound or the block's hit sound.</summary>
+        public string? Sfx { get; set; }
+    }
+
     /// <summary>The block a hoe turns this one into (dirt and grass into farmland); omitted means a hoe does nothing.</summary>
     public string? TillsTo { get; set; }
 
@@ -720,6 +748,10 @@ public sealed class BlockDefinition
     /// result over time. Only legal on a plain model block.</summary>
     public TanningDefinition? Tanning { get; set; }
 
+    /// <summary>Marks the block as a drying rack: things hang on its pegs and dry in the open
+    /// (<see cref="Stations.DryingParser"/>). Only legal on a plain model block with a horizontal facing.</summary>
+    public DryingDefinition? Drying { get; set; }
+
     /// <summary>Marks the block as an arcana work: <c>{"kind": "alembic" | "orb_table", "tier": 1}</c>
     /// (<see cref="Stations.ArcanaWorkParser"/>). Only legal on a model block; an alembic needs an upper half.</summary>
     public ArcanaWorkDefinition? ArcanaWork { get; set; }
@@ -732,6 +764,31 @@ public sealed class BlockDefinition
 
         /// <summary>1 or 2; default 1.</summary>
         public int? Tier { get; set; }
+    }
+
+    /// <summary>The <c>"drying"</c> object: <c>{"dries": [{"input": "item/tea_leaves", "result": "item/dried_tea",
+    /// "seconds": 90}], "pegs": [[4, 13, 4], ...]}</c>.</summary>
+    public sealed class DryingDefinition
+    {
+        /// <summary>What the rack dries; required, at least one.</summary>
+        public List<DriesDefinition>? Dries { get; set; }
+
+        /// <summary>Where each thing hangs, <c>[x, y, z]</c> in 0..16 model units, authored facing north: the point its stem
+        /// is tied to. One thing a peg, 1..16 pegs; required.</summary>
+        public float[][]? Pegs { get; set; }
+    }
+
+    /// <summary>One entry of <c>drying.dries</c>.</summary>
+    public sealed class DriesDefinition
+    {
+        /// <summary>The item hung up; required, not another entry's.</summary>
+        public string? Input { get; set; }
+
+        /// <summary>What it dries into, one for one; required.</summary>
+        public string? Result { get; set; }
+
+        /// <summary>Seconds it hangs in the open until it is dry; required, above 0.</summary>
+        public float? Seconds { get; set; }
     }
 
     /// <summary>The <c>"tanning"</c> object: <c>{"input": "item/salted_hide", "result": "item/leather", "count": 2,
@@ -1410,7 +1467,8 @@ public sealed class BlockDefinition
     /// what each behavior reads from <see cref="Target"/> and <see cref="Becomes"/>.</summary>
     public sealed class RandomTickDefinition
     {
-        /// <summary><c>"grassSpread"</c> | <c>"soak"</c> | <c>"growDown"</c> | <c>"farmland"</c> | <c>"ripen"</c>.</summary>
+        /// <summary><c>"grassSpread"</c> | <c>"soak"</c> | <c>"growDown"</c> | <c>"farmland"</c> | <c>"ripen"</c> |
+        /// <c>"melt"</c> | <c>"age"</c>.</summary>
         public string? Behavior { get; set; }
 
         /// <summary>The block the behavior acts on or reacts to: the dirt grass spreads onto, the

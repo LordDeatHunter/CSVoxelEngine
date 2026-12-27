@@ -41,13 +41,16 @@ public sealed class BuildingBlockTests
     // A garden statue's boxes hold the figure the statue pass draws, not the block's own model
     private static bool IsStatue(BlockType type) => GardenPalette.IsStatue(type.Id) || type.Id == GardenPalette.StatueUpper;
 
+    // A water wheel is drawn whole by its hub, over cells whose boxes are cut per cell (WheelShape)
+    private static bool IsDrawnPastItsCell(BlockType type) => type.WheelRimId != 0;
+
     [Fact]
     public void EveryShapeCollidingModelIsDrawnExactlyToItsBoxes()
     {
         var checkedAny = false;
         foreach (var type in BlockType.Types.Values)
         {
-            if (!type.CollidesByHitbox || type.Renderer != BlockRenderer.Model || IsStatue(type)) continue;
+            if (!type.CollidesByHitbox || type.Renderer != BlockRenderer.Model || IsStatue(type) || IsDrawnPastItsCell(type)) continue;
             checkedAny = true;
             var boxes = type.RotatedHitboxes ?? [type.Hitboxes];
             var models = Shapes(type, boxes.Length);
@@ -83,7 +86,7 @@ public sealed class BuildingBlockTests
         // box reaches into air the model leaves empty), on every facing
         foreach (var type in BlockType.Types.Values)
         {
-            if (!type.CollidesByHitbox || type.Renderer != BlockRenderer.Model || IsStatue(type)) continue;
+            if (!type.CollidesByHitbox || type.Renderer != BlockRenderer.Model || IsStatue(type) || IsDrawnPastItsCell(type)) continue;
             var boxes = type.RotatedHitboxes ?? [type.Hitboxes];
             var models = Shapes(type, boxes.Length);
             for (var facing = 0; facing < models.Length; facing++)

@@ -808,8 +808,12 @@ public static class NetFraming
     /// heating in its fire; a player entry also carries what the vessel in the offhand holds.
     /// 227: the sky manta, the cloud sheep and the shrine fox (<see cref="NetEntityKind.SkyManta"/>,
     /// <see cref="NetEntityKind.CloudSheep"/>, <see cref="NetEntityKind.ShrineFox"/>) join the animals; an older peer would
-    /// not know their kinds.</summary>
-    public const int ProtocolVersion = 227;
+    /// not know their kinds.
+    /// 228: the buffalo and the cow (<see cref="NetEntityKind.Buffalo"/>, <see cref="NetEntityKind.Cow"/>) join the
+    /// animals, a tamed animal's bond carries how full its store of milk is, and the player list the animal somebody is
+    /// milking; an older peer would misread both.
+    /// 229: the sky's harvest and the drying rack: its row in the stations a peer is sent; an older peer would misread it.</summary>
+    public const int ProtocolVersion = 229;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

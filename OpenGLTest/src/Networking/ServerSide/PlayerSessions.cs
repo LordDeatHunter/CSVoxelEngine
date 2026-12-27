@@ -28,6 +28,8 @@ internal sealed class PlayerSessions
 
     private readonly List<ClientConnection> _idleScratch = [];
     internal Action<ClientConnection>? ClientRemoved;
+    // The wire id the newest entity broadcast gave an animal, 0 for none
+    internal Func<object?, int>? EntityIdOf;
     // Raised once a player is gone from the tables (their group sees them offline)
     internal Action<ServerPlayer>? PlayerLeft;
 
@@ -617,6 +619,8 @@ internal sealed class PlayerSessions
                 StationNetCodec.WriteCell(writer, hole.X, hole.Y, hole.Z);
                 writer.Write((byte)hole.Face);
             }
+            // The animal it is milking, under the id the entity broadcast gave it (0 for none)
+            writer.Write(EntityIdOf?.Invoke(_state.World.Milkings.FlowingAnimalOf(player.Context)) ?? 0);
         }
         _state.Broadcast(writer.ToArray());
     }

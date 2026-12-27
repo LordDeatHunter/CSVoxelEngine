@@ -1,0 +1,9 @@
+{
+  // Two poles on two trestles
+  "result": "block/windcedar_drying_rack",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/windcedar_planks", "count": 3 }
+  ]
+}

@@ -99,6 +99,12 @@ public sealed class RandomTickFieldTests
                     Assert.NotNull(type.Harvest);
                     Assert.Equal(0, type.RandomTickTargetId);
                     break;
+                case RandomTickKind.Age:
+                    // Its first stage waits for a hand, so something has to move it out of there
+                    Assert.NotNull(type.StageWork);
+                    Assert.NotEqual(0, type.RandomTickBecomesId);
+                    Assert.Equal(0, type.RandomTickTargetId);
+                    break;
                 case RandomTickKind.Melt:
                     Assert.True(type.StackMax >= 2 || type.MeltsToId != 0, $"{type.Name} melts with nothing to melt");
                     Assert.Equal(0, type.RandomTickTargetId);

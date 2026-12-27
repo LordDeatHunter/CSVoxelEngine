@@ -32,6 +32,8 @@ public sealed class BurnRulesTests
             if (type.Unbreakable || BlockType.SiteLockedById[type.Id] || BlockType.IsFluid(type.Id)
                 || type.Renderer is BlockRenderer.Multiblock or BlockRenderer.MultiblockPart)
                 continue;
+            // Nor does fire take what stands in water: the twin a block becomes there has no file of its own
+            if (type.Name.EndsWith(FloodedBlocks.TwinSuffix)) continue;
             // Anything else of wood that does not burn says so in its own file
             var file = Path.Combine(blocks, type.Name + ".json");
             Assert.True(File.Exists(file) && Regex.IsMatch(File.ReadAllText(file), "\"flammable\"\\s*:\\s*false"),

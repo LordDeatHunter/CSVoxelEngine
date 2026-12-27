@@ -113,6 +113,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       AlloyRules.cs            # GL-free vessel rules: which metals may share a vessel (CanMix: one in a crucible, any in a
                                #   smeltery), which melts next (NextToMelt), molten full sets -> the alloy, most sets first (Resolve)
       CampfireManager.cs       # block-entity registry for campfires: lit branch piles with a per-branch burn timer
+      Milking/                 # milking an animal, namespace VoxelEngine.Simulation.Milking (see "Milking" in entities.md)
+        MilkingManager.cs      # the running milkings: a held bucket fills from the animal while the aim stays on it
+        MilkInteraction.cs     # the bucket's right-click: starts one, wrongs a wild animal or shows one warning
+        MilkingRules.cs        # the animal under a player's crosshair, asked alike by the click, the milking and the stream
+        MilkJet.cs             # one pull's jet: how far down it has fallen, or its tail once it is cut off
+        MilkStream.cs          # what everybody sees and hears of it: the jet of milk at each pull and its sound
+        MilkClick.cs, MilkText.cs # what that click did; its warnings
       Tapping/                 # rubber tapping, namespace VoxelEngine.Simulation.Tapping (see "Rubber trees and tapping" in trees.md)
         TapManager.cs          # the drained holes (latex left per cell, refilled each frame, saved and on the wire) and the running
                                #   taps: a held sap extractor drains its hole into the offhand container while the aim stays on it
@@ -239,6 +246,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       KilnSnapshots.cs         # the kiln registry's stations.json and StationState shape (Capture, Restore, Write, Read)
       KilnManager.cs           # kiln block entities keyed by anchor: fuel, ignition, the crucible
                                #   slot and its melt loop, plus the multiblock integrity sweep
+      Drying/                  # the drying rack, namespace VoxelEngine.Simulation.Drying (see "Drying rack")
+        DryingAir.cs           # what the air at a rack does: Dry, Roofed or Wet
+        DryingRackManager.cs   # racks keyed by cell: the right-click, the drying tick, the sweep, save and wire
+        DryingReadout.cs       # GL-free look-at line and bar of a rack
+        DryingRules.cs         # GL-free: the air at a rack, and each peg drying on its own clock
+        RackPeg.cs             # what hangs on one peg and for how long
+        RackState.cs           # one rack: its block, profile and pegs; what each peg holds now
+        RackUse.cs             # what a right-click did to the hand
       Leatherwork/             # the tanning vat, namespace VoxelEngine.Simulation.Leatherwork (see "Leatherworking")
       Logistics/               # item movement (P-20): SideRole (disabled, input, output, both), SideRoles (six side roles per
                                #   cell with a store's defaults, saved and on the station snapshot), PipeNetworks (the pipe
@@ -283,10 +298,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GrowDown.cs            # growDown: a vine grows into the air below its strand, up to VineMaxHangLength
         FarmlandTick.cs        # farmland: moisture stage, grow the crop on wet farmland, dry bare or covered reverts to dirt
         Ripen.cs               # ripen: a harvestable plant (cotton) grows one stage back toward ripe
+        Age.cs                 # age: a worked staged block (a salted cheese) ripens a stage per tick into its becomes
         Melt.cs                # melt: heat in reach takes snow a layer at a time and ice to air; warm snow thaws in the sun
       Weathering/              # what the weather and heat do to blocks, namespace VoxelEngine.Simulation.Weathering (see "Random ticks")
         WeatherDraw.cs         # the weather's own random draw of column tops near the players, beside the random tick
         IWeatherDrawBehavior.cs # what the weather does to a drawn column top (Active, Chance, Visit)
+        Roofs.cs               # whether anything over a cell keeps the weather off it (block fires, drying racks)
         Snowfall.cs            # the draw's snowfall: a first layer on a top that carries snow, a snow cell grows, cap and drift
         ColumnTops.cs          # the exposed top of a column from under the clouds down, air chunks skipped by palette; none
                                #   on a column that stands into the clouds
@@ -1136,6 +1153,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         SkyOrchards.cs         # which meadow islands are floating orchards, and their pool and curb columns
         SkyFlora.cs            # an island column's sparkle top, the plant over it and the vine under it: part of the
                                #   one column rule BlockAt and the stamp share
+        SkyHarvest.cs          # wild millet, tea bushes and lantern pods, asked by SkyCover at an island column's two ends
         SkyLandmasses.cs       # the great sky landmasses: sites, the warped elliptical coast, the per-plate column rule,
                                #   the zone influence, the plates under a Legacy island's disc (TryFindPlates) and whether an
                                #   organic island stands too close to its land (Crowds)
@@ -1210,7 +1228,6 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           HangingGrove.cs      # the grove: the way down and its ledges, the trees, the roots, the vines
           GroveSpace.cs        # the open air it grows in, and the same air upside down for its trees
           NearbyLand.cs        # the islands about a growth, collected once for its many columns
-          GrovePods.cs         # the one place that names the groves' pod
           FallDigger.cs        # digs the pond and the stream's bed to the rim
           SkySpill.cs          # that bed: the stream's columns and the lanes it leaves the land in
           SkyFall.cs           # lays the stream and the fall that frays into spray

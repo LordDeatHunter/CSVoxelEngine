@@ -170,7 +170,8 @@ and has no block: `assets/data/molten/<name>.json` declares a `MoltenMaterial` a
 then. `ContentRegistry.MoltenMaterialByName` / `MoltenMaterialById` are the lookups.
 
 **Cold liquids.** An optional `"hot": false` (default true, `MoltenMaterial.Hot`) makes a material a cold liquid:
-`latex` (milky, drained from rubber trees, see "Rubber trees and tapping" in `trees.md`) is the one shipped. It neither
+`latex` (milky, drained from rubber trees, see "Rubber trees and tapping" in `trees.md`) and `milk` (see "Milking" in
+`entities.md`) are the shipped ones. It neither
 glows nor hisses: its pool, pour stream and cast are lit by the world like any surface (`StationPasses.LiquidLight`).
 No melt recipe makes it, so it never comes out of a kiln, smeltery, faucet or alloy furnace, and a cold cast is exempt
 from the melt-back rule: a rubber bar never melts back (`MetalworksRecipeTests`). It rides in any vessel, the latex
@@ -181,6 +182,13 @@ a mold exactly as from a crucible: `recipes/cast/rubber_bar.json` sets 100 ml of
 recipes for early gear (slingshot, goggles, grippy gloves, clutch, fluid and gas pipes, each with more output or a
 cheaper second ingredient than the original) and is a required part of the mechanical bellows (its diaphragm). A
 minecart can trade one of its iron plates for a rubber bar (`minecart_from_rubber`, its tires).
+
+**Cheese.** Milk is cast like latex: a bucket poured into a casting basin (1000 ml) sets in 45 s into a `fresh_cheese`
+(`recipes/cast/fresh_cheese.json`; the basin's bar says "setting" for a cold liquid). Set down and rubbed with salt
+(`stageWork`), the cheese ages by itself on random ticks through three stages, some four minutes in all, into a
+`cheese_wheel`; unsalted it stays fresh for good, and broken early it comes back fresh with the salt lost. A knife cuts the wheel
+into four wedges (`item/cheese`, food); a cut wheel broken gives the wedges left (`loot/cheese_wheel.json`), a whole one itself.
+`CheeseTests`; `visual-examples/cheese.json`.
 
 **Plastic (temporary).** Until oil is refined (plans/TODO.md), `recipes/plastic_bar_from_oil.json` turns an
 `oil_bucket` (scooped from a desert oil pool, see "Oil pools" in `biomes.md`) and any coal into four `plastic_bar`s at
@@ -1091,6 +1099,18 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
   splitting drops the vat's tannin, every leather piece is cut from the vat's leather, no crafting recipe takes a hide at
   any stage, and both leather stations' knife is crafted without iron), `TanningVatTests` (one bath kind a batch, its own bark share and time, its kind's save and wire), `LeatherWorksWorldTests`;
   `IronChainTests.EveryWorkRecipeIsReachableFromTheRawWorld` covers every station folder.
+
+**Drying rack** (`windcedar_drying_rack`, three windcedar planks; `src/Simulation/Drying/`, declared by the `drying` object in
+`content-blocks-items.md`; the igloos' `drying_rack` is only a decoration). A right-click hangs one held thing the rack dries on
+the first bare of its six pegs; otherwise any hand takes the dry ones off, and an empty one the fresh when none is dry
+(`BlockInteractions.TryRackInteract`, `DryingRackManager.TryUse`). Every peg dries on its own clock (`DryingRules.Step`, tea
+leaves in 90 s) while the rack stands **in the open** (`DryingRules.AirAt`, looked at once a second): no solid block but leaves
+within `DryingConfig.RoofSearch` cells over it (`Roofs.IsOpen`, which `FireRules.OpenToSky` shares) and no rain or snow falling
+on it, which never happens above the clouds. A pause loses nothing. The rack ticks with the works
+(`SmithingStations.Racks`, given the world's weather), saves as `Racks` in `stations.json`, rides the `StationState` frame after
+the vats and drops what hangs on it when its block goes. `SmithingPasses.DrawRack` hangs each peg's sprite by the stem
+(`SpritePose.HungByTheStem`), the fresh item until it is dry and then its result; the look-at line and bar are `DryingReadout`,
+which also says what keeps it from drying. Tests: `DryingRackTests`, `SkyHarvestChainTests`, the loopback `DryingRackServerTests`.
 
 **The alloy furnace** (`alloy_furnace` / `alloy_furnace_part`, `multiblock.size` 3) is the second
 kiln and the **smeltery** (PR-5): a 3x3x3 hollow shell of `alloy_bricks` (two fire bricks each,

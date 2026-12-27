@@ -39,6 +39,7 @@ public static class NetEntityCodec
         for (var i = 0; i < seats; i++) writer.Write(entity.Bond.Riders![i]);
         writer.Write(entity.Bond.Stamina);
         writer.Write(entity.Bond.OwnerName ?? "");
+        writer.Write(entity.Bond.Milk);
     }
 
     /// <summary>Reads one entry written by <see cref="Write"/>.</summary>
@@ -64,7 +65,7 @@ public static class NetEntityCodec
     }
 
     // A tamed animal's bond after its flags: owner, saddles, a rider per seat (at most MountSpec.MaxSeats), stamina,
-    // the owner's name
+    // the owner's name, its milk
     private static NetBond ReadBond(PacketReader reader, byte flags)
     {
         var owner = reader.ReadInt();
@@ -74,7 +75,7 @@ public static class NetEntityCodec
             throw new System.IO.InvalidDataException($"a tame bond with {seats} seats");
         var riders = new int[seats];
         for (var i = 0; i < seats; i++) riders[i] = reader.ReadInt();
-        return new NetBond(flags, owner, saddles, riders, reader.ReadFloat(), reader.ReadString());
+        return new NetBond(flags, owner, saddles, riders, reader.ReadFloat(), reader.ReadString(), reader.ReadFloat());
     }
 
     /// <summary>Whether a kind's <see cref="NetEntity.ItemId"/> is a block or item id rather than mob data.</summary>

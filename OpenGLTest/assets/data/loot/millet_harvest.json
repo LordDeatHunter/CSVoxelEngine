@@ -1,0 +1,7 @@
+{
+  // Ripe foxtail millet picked by hand or by a scythe (Farming/CropHarvest): its heads, now and then a spare seed
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/millet", "count": { "min": 1, "max": 2 } } ] },
+    { "chance": 0.4, "rolls": 1, "entries": [ { "item": "item/millet_seeds", "count": 1 } ] }
+  ]
+}

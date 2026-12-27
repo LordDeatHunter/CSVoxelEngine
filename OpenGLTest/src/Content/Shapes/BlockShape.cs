@@ -14,7 +14,7 @@ namespace VoxelEngine.Content.Shapes;
 /// a shaped multiblock cell its piece of the structure (<see cref="MultiblockBoxes"/>), a big wheel's cell its piece of
 /// the disc (<see cref="WheelShape"/>),
 /// a facing block its facing (<see cref="BlockType.RotatedHitboxes"/>, plus the open bit of an
-/// openable block, <see cref="DoorState"/>), and everything else its
+/// openable block, <see cref="DoorState"/>), a staged one its stage (<see cref="BlockType.StageHitboxes"/>), and everything else its
 /// registered <see cref="BlockType.Hitboxes"/>. Only thin and beveled tree wood allocate.
 /// </summary>
 public static class BlockShape
@@ -44,7 +44,8 @@ public static class BlockShape
     {
         if (WheelShape.IsWheelCell(id)) return WheelShape.BoxesOf(id, state);
         if (BlockType.ById[id] is not { } type) return FullCube;
-        return type.RotatedHitboxes is { } rotated ? rotated[BlockType.ShapeIndex(state, rotated.Length)] : type.Hitboxes;
+        if (type.RotatedHitboxes is { } rotated) return rotated[BlockType.ShapeIndex(state, rotated.Length)];
+        return type.StageHitboxes is { } staged ? staged[System.Math.Min((int)state, staged.Length - 1)] : type.Hitboxes;
     }
 
     /// <summary>

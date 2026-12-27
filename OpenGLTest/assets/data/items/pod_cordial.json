@@ -1,0 +1,10 @@
+{
+  // Tea steeped with a lantern pod (recipes/pod_cordial.json): a short featherfall (effects/featherfall.json), long enough
+  // for one leap to the island below.
+  // Placeholder sprite (tools/generate-sky-harvest-art.py, USER_TODO.md).
+  "name": "Pod Cordial",
+  "description": "Hold right-click to drink it. For a short while a fall does not hurt.",
+  "texture": "assets/textures/items/pod_cordial.png",
+  "use": { "action": "drink", "seconds": 1.2 },
+  "drink": { "effect": "featherfall", "seconds": 15 }
+}

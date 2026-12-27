@@ -133,6 +133,13 @@ public static class AudioConfig
     public const float CamelGroanMinSeconds = 12f;
     public const float CamelGroanMaxSeconds = 34f;
 
+    // --- Cow and buffalo ---
+    // A cow or a buffalo within this many blocks of the camera can be heard
+    public const float CattleCallRangeBlocks = 28f;
+    // Seconds between ambient calls are drawn uniformly from this range
+    public const float CattleCallMinSeconds = 14f;
+    public const float CattleCallMaxSeconds = 40f;
+
     // --- Boar grunt ---
     // A boar or dire boar within this many blocks of the camera can be heard grunting
     public const float BoarGruntRangeBlocks = 24f;

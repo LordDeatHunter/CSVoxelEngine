@@ -19,6 +19,13 @@ public static class TamingConfig
     /// <summary>How far in front of a player's eye a lured flyer holds itself, in blocks.</summary>
     public const float LureHoldBlocks = 2.6f;
 
+    /// <summary>From how far off a wild walker comes for its food in a player's hand, in blocks.</summary>
+    public const float LureRangeBlocks = 10f;
+
+    /// <summary>How far from the holder a lured walker stops, past its own half width, in blocks (the camera's reach to feed
+    /// it is longer).</summary>
+    public const float LureStopBlocks = 1.6f;
+
     // --- Following ---
     /// <summary>A following animal sets off after its owner once it is this far away, in blocks (horizontally).</summary>
     public const float FollowStartBlocks = 6f;
@@ -26,6 +33,8 @@ public static class TamingConfig
     /// <summary>It stops this close to its owner, in blocks.</summary>
     public const float FollowStopBlocks = 3f;
 
+    /// <summary>A follower this far behind runs, until it is back within <see cref="FollowStartBlocks"/>, in blocks.</summary>
+    public const float FollowRunBlocks = 10f;
 
     /// <summary>
     /// A tamed animal left out of every player's play is set aside with its save data instead of fading out; it comes

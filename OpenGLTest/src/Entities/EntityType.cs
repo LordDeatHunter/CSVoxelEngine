@@ -193,6 +193,9 @@ public sealed class EntityType
     /// <summary>What tames the kind (the entity file's <c>tame</c>), or null for a kind never tamed.</summary>
     public Taming.TameSpec? Tame { get; init; }
 
+    /// <summary>What the kind gives when it is milked (the entity file's <c>milk</c>), or null for a kind without.</summary>
+    public Milking.MilkSpec? Milk { get; init; }
+
     /// <summary>How the kind carries a rider (the entity file's <c>mount</c>), or null for one nobody rides.</summary>
     public Taming.MountSpec? Mount { get; init; }
 }

@@ -46,6 +46,7 @@ internal sealed class RightClickAction
         Stump = new Simulation.Stumps.StumpInteraction(world, clientMode);
         Statue = new Simulation.Garden.StatueInteraction(world, clientMode);
         Tap = new Simulation.Tapping.TapInteraction(world, clientMode);
+        Milk = new Simulation.Milking.MilkInteraction(world, clientMode);
         Taming = new Entities.Taming.TamingInteraction(world, clientMode);
         Dummy = new DummyInteraction(world, clientMode);
         Shear = new ShearInteraction(world, clientMode);
@@ -64,6 +65,9 @@ internal sealed class RightClickAction
 
     /// <summary>The right-click of a sap extractor on a tap hole.</summary>
     internal Simulation.Tapping.TapInteraction Tap { get; }
+
+    /// <summary>The right-click of a bucket on an animal that gives milk.</summary>
+    internal Simulation.Milking.MilkInteraction Milk { get; }
 
     /// <summary>The sneaking right-click that takes a training dummy back.</summary>
     internal DummyInteraction Dummy { get; }
@@ -160,8 +164,13 @@ internal sealed class RightClickAction
             PourHoldCell = Interactions.LastPourCell;
         if (outcome == RightClickOutcome.Tap)
             TapHole = Tap.LastHole;
-        // A refused tap warns once a press: a held button repeating it would only repeat the warning
-        if (outcome == RightClickOutcome.TapRefused) IsHoldSpent = true;
+        if (outcome == RightClickOutcome.Milk)
+        {
+            MilkedAnimal = Milk.LastAnimal;
+            MilkedIntoOffhand = LastUseOffhand;
+        }
+        // A refused tap or milking warns once a press: a held button repeating it would only repeat the warning
+        if (outcome is RightClickOutcome.TapRefused or RightClickOutcome.MilkRefused) IsHoldSpent = true;
         // A charge that just began is no use yet: its completion runs the click again, and that one raises the intent
         if (outcome is RightClickOutcome.UseCharge or RightClickOutcome.CastCharge) return true;
         // A connected client predicted the click; the server replays it for this player. A
@@ -197,6 +206,14 @@ internal sealed class RightClickAction
     /// input holds the click instead of repeating it.</summary>
     internal (int X, int Y, int Z, int Face)? TapHole { get; private set; }
 
+    /// <summary>The animal the local player's held right-click is milking: set by the press that started it
+    /// (<see cref="RightClickOutcome.Milk"/>) and cleared when the button is let go. While it is set the input holds the
+    /// click instead of repeating it.</summary>
+    internal Entities.Wildlife.Animal? MilkedAnimal { get; private set; }
+
+    /// <summary>Whether the container that milk runs into is in the offhand.</summary>
+    internal bool MilkedIntoOffhand { get; private set; }
+
     /// <summary>
     /// Whether the right button, still down, has done all it may until it is let go: a finished timed use emptied the hand
     /// (the last shard lit a kiln, and a repeat with the bare hand would lift the crucible back out of it), or a shard went
@@ -222,6 +239,7 @@ internal sealed class RightClickAction
         {
             PourHoldCell = null;
             TapHole = null;
+            MilkedAnimal = null;
             // Letting go ends a held channel, here at once and on the server by the same release
             var channeled = local.Channel.IsHeld;
             local.Channel.Stop();
@@ -294,6 +312,17 @@ internal sealed class RightClickAction
             case true:
                 Camera.NotifyPlayerAction();
                 break;
+        }
+
+        // A bucket held to an udder, before the animal takes the click as a word to stay
+        switch (Milk.TryUse(player, maxDistance))
+        {
+            case Simulation.Milking.MilkClick.Started:
+                outcome = RightClickOutcome.Milk;
+                return true;
+            case Simulation.Milking.MilkClick.Refused:
+                outcome = RightClickOutcome.MilkRefused;
+                return true;
         }
 
         // A dummy taken back, a sheep shorn, or an animal under the crosshair takes the click first: its food, a saddle,
@@ -381,12 +410,14 @@ internal sealed class RightClickAction
                                                   || Interactions.TryKilnInteract(maxDistance, player) || Interactions.TryBloomeryInteract(maxDistance, player)
                                                   || Interactions.Upgrades.TryUse(maxDistance, player)
                                                   || Interactions.TryWorkStationInteract(maxDistance, player) || Interactions.TryVatInteract(maxDistance, player)
+                                                  || Interactions.TryRackInteract(maxDistance, player)
                                                   || Interactions.TryCastInteract(maxDistance, player)
                                                   || Interactions.Smeltery.TryFaucet(maxDistance, player)
                                                   || Interactions.Quench.TryQuench(maxDistance, player)
                                                   || Interactions.TryStandVessel(maxDistance, player)
                                                   || Interactions.Fittings.TryBuild(maxDistance, player)
                                                   || Interactions.Harvest.TryHarvest(maxDistance, player)
+                                                  || Interactions.StageWork.TryUse(maxDistance, player)
                                                   || Interactions.TryToggleOpenable(maxDistance, player))
         {
             // A pour is the crucible's own lowering, never a punch

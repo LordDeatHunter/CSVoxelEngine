@@ -37,6 +37,11 @@ internal sealed class StubItemUseWorld : IItemUseWorld
 
     public bool RestoreMana(float share) => Mana.TryRestore(share);
 
+    /// <summary>What <see cref="Drink"/> answers.</summary>
+    public bool Drinks { get; set; } = true;
+
+    public bool Drink(DrinkProfile drink) => Drinks;
+
     /// <summary>What <see cref="DiscoverWaystone"/> answers.</summary>
     public bool DiscoversWaystone { get; set; }
 

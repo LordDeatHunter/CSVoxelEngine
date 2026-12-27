@@ -11,7 +11,8 @@ namespace VoxelEngine.Entities.Wildlife;
 /// when one comes within <see cref="WildlifeConfig.DeerFleeRangeBlocks"/> or hurts it, and runs for
 /// <see cref="WildlifeConfig.DeerFleeSeconds"/> at <see cref="WildlifeConfig.DeerRunSpeed"/>, veering off
 /// the straight line away so a herd scatters. Left alone it wanders and grazes, and a kin whose tuning has a
-/// <see cref="GrazerTuning.RestShare"/> (the camel) sometimes lies down to rest instead. Main thread only.
+/// <see cref="GrazerTuning.RestShare"/> (the camel, the cow) sometimes lies down to rest instead. One whose kind can be
+/// tamed comes for its food instead of watching or bolting (<see cref="Animal.IsLuredBy"/>). Main thread only.
 /// </summary>
 public sealed class Deer : Animal
 {
@@ -43,6 +44,9 @@ public sealed class Deer : Animal
     /// <inheritdoc cref="EntityName" />
     public const string CamelName = "camel";
 
+    /// <inheritdoc cref="EntityName" />
+    public const string CowName = "cow";
+
     private readonly WildlifeKind _kind;
     private readonly GrazerTuning _tuning;
 
@@ -53,7 +57,7 @@ public sealed class Deer : Animal
     }
 
     /// <summary>One of the deer's kin (<paramref name="kind"/>: the deer, the mountain goat, the snow hare, the
-    /// penguin, the camel) with its body center at <paramref name="position"/>.</summary>
+    /// penguin, the camel, the cow) with its body center at <paramref name="position"/>.</summary>
     public Deer(EntityType type, Vector3 position, WildlifeKind kind, bool spawnIn = true)
         : base(type, position, TuningOf(kind).WalkSpeed, spawnIn)
     {
@@ -69,6 +73,7 @@ public sealed class Deer : Animal
         WildlifeKind.SnowHare => WildlifeConfig.HareTuning,
         WildlifeKind.Penguin => WildlifeConfig.PenguinTuning,
         WildlifeKind.Camel => WildlifeConfig.CamelTuning,
+        WildlifeKind.Cow => WildlifeConfig.CowTuning,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "not one of the deer's kin"),
     };
 
@@ -92,7 +97,7 @@ public sealed class Deer : Animal
 
     /// <inheritdoc />
     protected override float GroundSpeedFactor =>
-        IsFleeing ? _tuning.RunSpeed / _tuning.WalkSpeed : 1f;
+        IsFleeing || IsHurryingHome ? _tuning.RunSpeed / _tuning.WalkSpeed : 1f;
 
     /// <inheritdoc />
     protected override string RunClip => GallopClip;
@@ -128,7 +133,7 @@ public sealed class Deer : Animal
     /// <inheritdoc />
     public override bool Heeds(IReadOnlyList<IMobTarget> targets) =>
         !IsTamed && (IsFleeing || NearestThreatSquared(targets)
-            <= _tuning.AlertRangeBlocks * _tuning.AlertRangeBlocks);
+            <= _tuning.AlertRangeBlocks * _tuning.AlertRangeBlocks || IsCalledByFood(targets));
 
     /// <summary>Throws, naming the model file, unless the model is a four-legged rig on the humanoid group
     /// names with idle, walk, run, graze and alert clips.</summary>
@@ -148,6 +153,9 @@ public sealed class Deer : Animal
     }
 
     /// <inheritdoc />
+    protected override void OnWronged(Vector3 from) => Bolt();
+
+    /// <inheritdoc />
     protected override void OnTamed()
     {
         _fleeSeconds = 0f;
@@ -161,6 +169,7 @@ public sealed class Deer : Animal
     /// <inheritdoc />
     protected override Vector3 Decide(float dist, Vector3 toward, ChunkManager chunks, IMobTarget target)
     {
+        if (!IsFleeing && IsLuredBy(target)) return LureMove(dist, toward);
         if (dist <= _tuning.FleeRangeBlocks) Bolt();
         if (IsFleeing)
         {

@@ -176,7 +176,7 @@ the scorpion), `small_hit`/`small_death` (small animals, birds, frogs, lizards),
 shark), `rock_mob_hit`/`rock_mob_death` (the shardling, magmaborn and cloud golem), `fire_mob_hit`/`fire_mob_death`
 (the fire wisp, the magma elemental), `hit_metal`/`break_metal` (the cinder knight), the Skeleton King's own `skeleton_king_hit` (he dies with the skeletons' `skeleton_death`), the Lost Garden's own (`statue_*`, `thornling_*`, `spitter_*`, `moss_boar_*`, `spore_*`) and `hit_plant`/`break_plant` (the
 corpse bloom, the sporeling); the tumbleweed snaps like dry sticks (`brush_hit`/`brush_death`); the goblin, slime, skeleton, boar, dire boar, crow, duck (`duck_hit`/`duck_death`, quacks) and camel
-(`camel_hit`/`camel_death`, gurgling groans) keep their own clips. A new mob
+(`camel_hit`/`camel_death`, gurgling groans), cow and buffalo (`cow_*`, `buffalo_*`) keep their own clips. A new mob
 needs no C# for its sounds. A platform mob's optional `landedOnSfx` (`EntityType.LandedOnSfx`) is the group a body
 landing on it plays in place of a block's landing sound, already under a hop (`LandingSfx.PlatformVolume`,
 `AudioConfig.LandPlatformMinDropBlocks`): the sky jellyfish's `jelly_bounce`. A mob's own landing from a height plays
@@ -683,7 +683,8 @@ take a new species from it instead of naming it; adding one means a class (or a 
   on the surface (`MobSpawner.TryFindSurfaceSpawn`, leaning toward its heading like every ring), picks the species
   for the column's biome and whether surface water is near (`WildlifeSpawnRules.Pick` over
   `MobSpawner.SurfaceBiomeAt` and `IsNearSurfaceWater`: deer in forest, taiga and steppe; boars in forest, taiga and
-  savanna; the rare dire boar in forest and taiga; camels in the desert, sparsely on dry sand and far more often by its
+  savanna; the rare dire boar in forest and taiga; cows in forest and steppe and buffaloes on the tundra, both in small
+  herds; mountain goats on every mountain and, fewer, on the taiga's ordinary ground (two rules of one species); camels in the desert, sparsely on dry sand and far more often by its
   water, two rules of one species whose weights add up beside water (there is no oasis tag: an oasis is a desert column with
   surface water near); the scorchback and the fire salamander on Charred land only; crows on any land; dragonflies only at the waterside; crabs only on a beach, a rule's `Beach` flag: `MobSpawner.IsBeach`, sand or gravel in the `TerrainGenerator.IsBeachHeight` band with surface water near). A **mountain column** (`WildlifeSpawnRules.IsHighland`: ground at
   or above `TerrainGenerator.MountainRockHeight`, where the biome's cover gives way to bare rock and snow) hosts only
@@ -757,10 +758,14 @@ take a new species from it instead of naming it; adding one means a class (or a 
 - **Deer** (`Deer`): watches a player inside `DeerAlertRangeBlocks` (its `alert` clip once), bolts from one inside
   `DeerFleeRangeBlocks` or one that hurts it for `DeerFleeSeconds` at `DeerRunSpeed`, veering so a herd scatters;
   grazes when left alone. It never attacks.
-- **Boar and dire boar** (`Boar`): ignores everyone, however close, until hurt, then plays `threat` once and charges in its run, goring at the `gore`
+- **Boar, dire boar and buffalo** (`Boar`, each with a `ChargerTuning`): ignores everyone, however close, until hurt, then plays `threat` once and charges in its run, goring at the `gore`
   clip's `impact` whoever is in `InGoreReach` (billed by the manager, never an immune target). Its anger lasts
   `BoarAngerSeconds` past its last sight of the target. The dire boar is the same class oversized and is provoked
-  by anyone it notices within `DireBoarNoticeRangeBlocks`.
+  by anyone it notices within `DireBoarNoticeRangeBlocks`. All three go for whoever hurt them (`Boar.Quarry`, taken from
+  `Animal.Resent` ahead of the nearest player). The **buffalo** (`buffalo.json`, `WildlifeConfig.BuffaloTuning`) is the
+  tundra's big shaggy grazer: hit, or milked while wild, it charges, and since its tuning holds no grudge
+  (`HoldsGrudge: false`) it calms down when its anger seconds are out however near its culprit stands. It drops
+  `raw_buffalo_meat` and hides, can be tamed and gives the most milk; `buffalo_ambient` is its grumble.
   Hits and kills play `boar_hit`/`boar_death` (`dire_boar_*` for the dire one), and `WildlifeCalls` grunts
   `boar_ambient`/`dire_boar_ambient` every `BoarGruntMinSeconds`..`Max` from the nearest one within `BoarGruntRangeBlocks`.
 - **Crab** (`Crab`, `WildlifeConfig.Crab*`): the beach's scuttler, neutral like an ordinary boar: it ignores everyone
@@ -889,11 +894,13 @@ take a new species from it instead of naming it; adding one means a class (or a 
   `visual-examples/wildlife.json` (`VOXEL_TIME=147`) films a herd calm, then reacting to a player on foot, and
   `visual-examples/wildlife-flyers.json` the crows aloft and resting and a dragonfly coming in.
 
-**The deer's kin** (`Deer` runs five species, each with a `GrazerTuning` in `WildlifeConfig`: size, walk, run, jump,
+**The deer's kin** (`Deer` runs six species, each with a `GrazerTuning` in `WildlifeConfig`: size, walk, run, jump,
 shove, alert and flee ranges; Blockbench models on the deer's clip contract `idle`/`walk`/`run`/`graze`/`alert`,
 with `sleep`). All keep the deer's habits: watch from the alert range, bolt inside the flee range, graze between.
-The **mountain goat** (hp 16, `raw_goat` and a hide) lives on mountain columns only, in every land (a
-`HighlandOnly` spawn rule) and jumps like a climber; the **snow hare** (hp 8, `raw_hare`, drawn at scale 0.6) in the
+The **mountain goat** (hp 16, `raw_goat` and a hide) lives on mountain columns in every land (a
+`HighlandOnly` spawn rule) and on ordinary ground in the taiga (a second rule of a lower weight), and jumps like a climber;
+the **cow** (`cow.json`, `WildlifeConfig.CowTuning`) grazes the forest and the steppe in small herds, lets anybody walk up
+(no flee range), bolts only when hurt or milked while wild, and often lies down by day; it drops `raw_beef` and hides; the **snow hare** (hp 8, `raw_hare`, drawn at scale 0.6) in the
 taiga and the tundra; the **penguin** (hp 10, feathers, scale 0.85) on the tundra's shores (`NearWater`), its `run`
 clip a belly slide with both tapered flippers extended. The **camel** (hp 30, `camel.json`, `WildlifeConfig.CamelTuning`)
 is the desert's: a dromedary 2.1 blocks to the hump, calm (it watches only from 7 blocks and bolts from 3.5, or when hurt),
@@ -1033,7 +1040,7 @@ bolting; the climb is unfilmed).
 ### Taming and mounts
 
 **Taming is data** (`Entities/Taming/`, `TamingConfig`). An entity file's `tame` object names the food and the odds,
-`{ "items": "item/date" | "#raw_meat" | [...], "chance": 0..1 }` (`TamingParser.ParseTame` into `EntityType.Tame`, a
+`{ "items": "item/date" | "#raw_meat" | [...], "chance": 0..1, "companion"?, "eatsOffGround"? }` (`TamingParser.ParseTame` into `EntityType.Tame`, a
 `TameSpec`; a `#name` entry is an item tag), and its `mount` object makes it a mount, `{ "kind": "ground" | "flying",
 "seat": [x, y, z] (model units, the seat top, unanimated) or "seats": [[x, y, z], ...] (front first, up to
 `MountSpec.MaxSeats`, one saddle for them all), "speed" (a ground mount's run), "walk" (its pace without Shift, default `speed`),
@@ -1083,7 +1090,8 @@ player may treat as theirs), whether it is saddled, staying and the rider of eac
 target, never flees), shrugs off every player's blow with a flinch (`MobStrikes.StrikeMob`: a misclick from the saddle
 or a stranger's spite never hurts it, and it never strikes back), and stays where it is (`TameBond.Staying`, set when it is
 tamed; a staying flyer comes down and sits, `FlyingAnimal.HoldsPerch`) until its owner tells it to follow (`PetFollow`:
-off past `FollowStartBlocks`, stops within `FollowStopBlocks`). It never teleports by itself: `/tamed summon` (operators,
+off past `FollowStartBlocks`, stops within `FollowStopBlocks`, at a run past `FollowRunBlocks`). It never teleports by itself (a
+companion does, below): `/tamed summon` (operators,
 `TamedSummon`) brings every animal of the player's, those in play and those set aside (`WorldPersistence.RecallParked`),
 onto free ground (`StandingSpot`) around it, but for one somebody rides. It is kept
 (`Mob.IsKept`): never faded or despawned, and left out of the natural caps (`IMobPopulation.LivingKept`, still counted
@@ -1094,6 +1102,48 @@ once its chunk is loaded and a player is within `ParkedReturnBlocks`. Every sadd
 torso (`Animal.SaddlePartOf`), all shrunk to nothing by `Animal.PosePartsAt` unless it is saddled, so they hide in the
 world, the shadow pass and DevStudio alike. A save keeps a count (`TameData.Saddles`; an older file's `Saddled`
 reads as one, `TameData.SaddleCount`): a camel saved with two, from when each seat took its own, gives both back.
+
+**A walker's lure.** A wild cow, goat, buffalo or mouse comes for its food in a player's hand from
+`TamingConfig.LureRangeBlocks` away and stops an arm's length short (`Animal.IsLuredBy`, `IsCalledByFood`, `LureMove`), a
+creative player's included, instead of watching or bolting. **Wronged** (`Animal.Resent`: a blow, `MobStrikes.StrikeMob`, or
+hands on a wild one's udder) it is soured for `ProvokedSeconds`, deaf to food, and answers in its own way (`OnWronged`: a
+grazer bolts, a buffalo charges). Foods: the cow takes
+wheat or barley, the buffalo the tundra's dry branches or either grain, the goat bark, an apple or barley, the mouse cheese; `LivestockTests`.
+
+**Milking** (`Entities/Milking/`, `Simulation/Milking/`, `MilkingConfig`). An entity file's `milk` object, `{ "liquid": a molten
+material, "capacityMl", "refillSeconds", "flowMlPerSecond", "udder": [x, y, z] (model units) }` (`MilkParser` into
+`EntityType.Milk`), gives the kind a `MilkStore` (`Animal.Milk`: starts full, refills by itself, dry under `DryBelowMl`). A
+right-click with a vessel that takes the liquid (`LiquidVessels.Judge`; buckets do through their `liquidForms`) on such an
+animal (`MilkInteraction`, ahead of the taming click) starts a milking on a tamed one of the player's own or their group's,
+and wrongs a wild one, which gives nothing; a dry animal, a full vessel and somebody else's animal refuse with a toast. It is
+held like a tap: `MilkingManager` runs milk into the vessel at the kind's rate while the button is down, the same vessel in the
+same hand and the aim on the animal, holds while the aim is off it, and ends with the button, a full vessel or an empty
+animal, which stands still meanwhile (`Animal.IsBeingMilked`). A crouched click never milks (it sets the bucket down). The arm
+reaches for the udder like a tapper's, `MilkStream` runs a thin jet at each pull (`MilkJet`, drawn by `MilkJetPass`) and plays `milk_squirt`, and the look label of a tamed
+animal shows its milk as a bar. The milk left is saved (`MobData.Milk`) and rides the bond to every client; no code names a
+species. `MilkingManagerTests`, `LivestockServerTests`; `visual-examples/milking.json`.
+
+**Companions** (`TameSpec.Companion`, the entity file's `tame.companion`; the pet **mouse**, tamed with cheese). Livestock and
+mounts walk at heel; a companion lives round its owner:
+- *Nothing hurts it.* `Animal.IsUndying` makes it ambient (`Mob.IsAmbient`), so no blow, missile, spell, trap, blast or falling
+  block finds it, no hazard bites, effects never stay (`Mob.ShedsEffects`) and `Slay` does nothing. The crosshair still names it
+  (`Mob.IsLabeledUnharmed`), without a health bar.
+- *It roams* (`PetRoam`, in place of `PetFollow`): strolls round its owner, and runs back when further off than
+  `CompanionConfig.RoamBlocks`. An empty hand tells it to stay or follow like any pet (it stays until first told to follow).
+- *It fetches* (`PetFetching`, `FetchErrand` on its bond): it runs to the nearest drop within `FetchRangeBlocks` of its owner, takes
+  the whole `ItemDrop` in its mouth (`ItemDrop.CarryBy`, `DropStick.Carried`: it rides the pet, nobody can take it, it never
+  ages out or merges) and lays it at the owner's feet, where they collect it as always. `PetFetching.IsWanted` leaves what is
+  still falling, fresh, in the owner's own reach or near another player, and everything `ItemDrop.LaidDown`: what a player threw
+  out of their pack, what a full pack left over, and what a pet has laid down once, so a full pack makes no loop. The flag
+  survives a merge and a save. A drop it cannot get to within `FetchPatienceSeconds` it leaves alone for a while.
+- *What it carries is never lost*: the drop stays an entry of the `DropManager`. Told to stay, its owner gone, or itself set
+  aside (`DropManager.ReleaseOrphans`), it falls where it is; a save writes it as a loose drop.
+- *It is never left behind* (`CompanionCatchUp`): told to follow and further off than `CatchUpBlocks`, or out of its range for
+  `StrandedSeconds`, it turns up on free ground by its owner; one set aside with its chunk is called back the same way
+  (`WorldPersistence.RecallParked`, companions only).
+- *A wild one's bait* (`tame.eatsOffGround`, `GroundBait`): it comes for its food lying on the ground, eats one and is calm for
+  `FedCalmSeconds`, long enough to walk up and feed it by hand, which alone can tame it.
+`CompanionTests`, `LivestockServerTests`; `visual-examples/pet-mouse.json`.
 
 **The dragonfly's lure.** A wild dragonfly whose target holds out one of its foods, or that was fed within
 `FedCalmSeconds`, hovers `LureHoldBlocks` in front of the holder's eye and never bites (`Dragonfly.IsLuredBy`), so it can
@@ -1158,7 +1208,7 @@ near. Withdrawn is bit 0 of its `Posture`, so a client's mirror hides with it. T
 hit point, and the snails and crabs are small enough to squash. `CritterTests`; `visual-examples/shell-critters.json`.
 
 **Skittish critters** (`SkittishCritter`, one class over four species, each with a `SkittishTuning` in
-`WildlifeConfig`; Blockbench models, `USER_TODO.md`): the **mouse** (forest, taiga, steppe, savanna, any hour), the
+`WildlifeConfig`; Blockbench models, `USER_TODO.md`): the **mouse** (forest, taiga, steppe, savanna, any hour; cheese calls its flight off and tames it, see "Taming and mounts"), the
 **lizard** (desert and savanna days), the **grasshopper** (steppe, savanna and forest days) and the **jerboa**
 (desert nights). The mouse and the lizard are the size of a small mob (too big to squash), still of one hit point. The last two are
 **hoppers** (`SkittishTuning.HopSpeed` above 0, `SkittishCritter.Hops`): one never walks, it stands still on the

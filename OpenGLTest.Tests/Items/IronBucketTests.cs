@@ -54,11 +54,12 @@ public sealed class IronBucketTests
     }
 
     [Fact]
-    public void TheWoodenBucketTakesNoneOfThem()
+    public void TheWoodenBucketTakesMilkAloneOfThem()
     {
         var wooden = ContentRegistry.RequireItem("wooden_bucket");
-        Assert.All(ContentRegistry.MoltenMaterials,
-            m => Assert.Equal(VesselVerdict.NoContainer, LiquidVessels.Judge(wooden, null, m.Id, out _, out _)));
+        var milk = ContentRegistry.MoltenMaterialByName("milk")!.Id;
+        Assert.All(ContentRegistry.MoltenMaterials, m => Assert.Equal(
+            m.Id == milk ? VesselVerdict.Takes : VesselVerdict.NoContainer, LiquidVessels.Judge(wooden, null, m.Id, out _, out _)));
     }
 
     [Fact]

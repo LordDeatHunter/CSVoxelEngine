@@ -470,7 +470,9 @@ the round `sky_lodge`, the three-tiered `sky_hall`, four small homes (`sky_home_
 `sky_cliff_house`, the `sky_pavilion` with its bell, the `sky_gate`, and a hamlet's `sky_garden`, `sky_yard` and
 `sky_lantern`. The way in is on the south side. Beside the usual fields one names its `foot` (the block built down to the land
 under every solid cell of `footLayer`, default the lowest) and its `entrance` (`[x, z]`, the column its path begins at), kept
-in `HomeSpec`. Every home holds a `sky_home_chest`; the hall and the cliff house a `sky_heirloom_chest`, and two more are
+in `HomeSpec`. The beds of `sky_garden` and `_gardener` grow foxtail millet and tea beside a little wheat and barley, each
+with a drying rack under the open sky (`SkyHomeBuildingTests` holds every rack to that, or it would never dry anything). The
+tea house's `sky_tea_chest` always holds dried tea (`loot/sky_tea.json`). Every other home holds a `sky_home_chest`; the hall and the cliff house a `sky_heirloom_chest`, and two more are
 hidden: under the carved tile behind the hall's hearth and under the stone below the bell. The mill is the only powered
 set: a windmill, a shaft and a quern, found running because `PowerManager` sweeps loaded chunks.
 
@@ -521,8 +523,9 @@ its `Hang` below, which every query for a box's islands counts in.
   authoritative side.
 - **Grove** (`HangingGrove`): trees of the surface's species grown in the mirrored air (`GroveSpace.Mirror`), their links turned over,
   so felling and leaf decay treat them as any tree; great roots, curtains of climbable vines, lights. A root climbs over the rim with
-  strands beside it down to a ledge, and root bridges with steps of at most a block lead on from ledge to ledge. `GrovePods` names
-  the pod: `hanging_lantern_pod` where the content has it, else the amber bellflower.
+  strands beside it down to a ledge, and root bridges with steps of at most a block lead on from ledge to ledge.
+  Its pods are the wild harvest's own (`SkyHarvest.LanternPod`), so they are picked and ripen again;
+  they light nothing, which bellflowers and glowfruit do.
 - **Waterfall** (`FallDigger`, `SkyFall`): the pond stands at the lowest ground round it, the stream's bed never climbs, and of
   the places tried the one with the longest free drop wins. The pond is ordinary water, stream and fall are `skyfall`, a still
   fluid that frays (`flow.frays`): nothing spreads, whatever is broken beside it. The fall ends `FallClearance` blocks over any
@@ -531,6 +534,13 @@ its `Hang` below, which every query for a box's islands counts in.
 `/locate hollow_island`, `hanging_grove` and `sky_waterfall` (`SkyWonderSites`, the distance counted in height too) land in the
 mouth, on the first ledge and on the bank beside the lip. Tests: `SkyWonderTests`; `visual-examples/sky-wonders.json` films all three
 (`VOXEL_TIME=294`, and 1494 for the night in the hollow).
+
+### The sky's wild harvest
+
+`SkyHarvest` (tuning `SkyHarvestConfig`, Dynamic worlds only) is asked by `SkyCover` at two cells of an island column: over
+turf (never bare rock, gravel or water), before the other plants, for a clump of `wild_millet` (centers in the meadow) or a knot of `tea_bush` (any
+biome), both `PlantClumps`; and right under a bottom where no vine hangs, for a `hanging_lantern_pod` on one column in `PodRate`.
+What the plants give: "The sky's harvest" in `content-blocks-items.md`. Tests: `SkyHarvestTests`.
 
 ### Buried dungeons
 

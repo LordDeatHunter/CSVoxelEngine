@@ -12,7 +12,7 @@
     "d": "skystone_tiles",
     "e": {"block": "skystone_bricks_stairs", "facing": "north"},
     "f": "windcedar_beam",
-    "g": {"block": "sky_home_chest", "facing": "south"},
+    "g": {"block": "sky_tea_chest", "facing": "south"},
     "h": "clay_urn",
     "i": "provision_barrel",
     "j": "windcedar_fence",

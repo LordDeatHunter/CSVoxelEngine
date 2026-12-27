@@ -1,0 +1,18 @@
+{
+  "name": "Cow",
+  "description": "Grazes in the forests and on the steppe, and lets anybody walk up to it. Wheat wins it over, and a tamed one can be milked.",
+  "hitSfx": "cow_hit",
+  "deathSfx": "cow_death",
+  // The calmest of the deer's kin (Deer, WildlifeConfig.CowTuning): it lets a player walk right up to it and bolts only
+  // when it is hurt or a wild one is milked
+  "attitude": "neutral",
+  "hp": 30,
+  "loot": "cow",
+  "model": "assets/models/entity/cow.bbmodel",
+  // Held to a bucket once tame (Simulation/Milking): how much one holds, the seconds an empty one takes to fill again, how
+  // fast it runs, and where its teats are in the model (units, 16 a block)
+  "milk": { "liquid": "milk", "capacityMl": 1000, "refillSeconds": 480, "flowMlPerSecond": 125, "udder": [0, 7, 4.6] },
+  // Grain, which grows wild on its own meadows (loot/wild_wheat.json, wild_barley.json); each one fed has this chance to
+  // tame it (Entities/Taming, entities.md "Taming and mounts")
+  "tame": { "items": ["item/wheat", "item/barley"], "chance": 0.34 }
+}

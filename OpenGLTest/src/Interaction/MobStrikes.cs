@@ -84,6 +84,7 @@ internal sealed class MobStrikes
         var landed = mob.HitsTaken != hits;
         if (landed)
         {
+            (mob as Entities.Wildlife.Animal)?.Resent(from);
             // The killing blow credits the striker's quests
             if (wasAlive && mob.IsDead)
             {

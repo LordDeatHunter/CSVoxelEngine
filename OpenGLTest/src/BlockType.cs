@@ -655,6 +655,10 @@ public sealed record BlockType
     /// (<see cref="Simulation.Leatherwork.TanningVatManager"/>).</summary>
     public TanningProfile? Tanning { get; init; }
 
+    /// <summary>The drying rack profile of this block (its <c>drying</c> object), or null when it is no rack
+    /// (<see cref="Simulation.Drying.DryingRackManager"/>).</summary>
+    public DryingProfile? Drying { get; init; }
+
     /// <summary>The arcana work this block is (its <c>arcanaWork</c> object: an alembic's lower half or an orb table), or
     /// null (<see cref="Simulation.Arcana.ArcanaWorks"/>).</summary>
     public ArcanaWorkProfile? ArcanaWork { get; init; }
@@ -1101,6 +1105,13 @@ public sealed record BlockType
 
     /// <summary>What harvesting a ripe cell yields and leaves (<c>harvest</c>), or null.</summary>
     public HarvestProfile? Harvest { get; init; }
+
+    /// <summary>What a right-click with an item or a tool does to a cell of it (<c>stageWork</c>), or null.</summary>
+    public StageWorkProfile? StageWork { get; init; }
+
+    /// <summary>The boxes of each stage (<c>stageHitboxes</c>), a stage past the last taking the last; null when
+    /// <see cref="Hitboxes"/> fits them all.</summary>
+    public BlockHitbox[][]? StageHitboxes { get; init; }
 
     /// <summary>The block a hoe turns this one into (<c>tillsTo</c>: dirt and grass into farmland), or 0.</summary>
     public ushort TillsToId { get; internal set; }

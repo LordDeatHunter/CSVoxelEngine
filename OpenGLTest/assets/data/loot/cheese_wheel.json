@@ -1,0 +1,9 @@
+{
+  // Cheese Wheel: whole it drops itself; its stage counts the wedges cut off, and a cut one drops those left
+  "pools": [
+    { "state": 0, "rolls": 1, "entries": [ { "item": "block/cheese_wheel" } ] },
+    { "state": 1, "rolls": 1, "entries": [ { "item": "item/cheese", "count": { "min": 3, "max": 3 } } ] },
+    { "state": 2, "rolls": 1, "entries": [ { "item": "item/cheese", "count": { "min": 2, "max": 2 } } ] },
+    { "state": 3, "rolls": 1, "entries": [ { "item": "item/cheese" } ] }
+  ]
+}

@@ -6,18 +6,23 @@ using VoxelEngine.Chunks;
 namespace VoxelEngine.Entities.Wildlife;
 
 /// <summary>
-/// The boar, and its oversized cousin the dire boar: neutral until provoked. A boar roots about and
-/// ignores everyone, however close, until it is hurt. Provoked, it paws the ground once (its <c>threat</c> clip), then charges
-/// in its run and gores at the <see cref="ImpactEvent"/> of its <c>gore</c> clip, which the manager bills to
-/// whoever is still in reach (<see cref="TryTakeStrike"/>, <see cref="InGoreReach"/>). Its anger outlasts
-/// its last sight of the target by <see cref="WildlifeConfig.BoarAngerSeconds"/>. The dire boar is provoked
-/// by anyone it notices within <see cref="WildlifeConfig.DireBoarNoticeRangeBlocks"/>. Main thread only.
+/// The boar and its kin, each with its own <see cref="ChargerTuning"/>: the oversized dire boar and the tundra's buffalo.
+/// Neutral until provoked: one roots about and
+/// ignores everyone, however close, until it is wronged (hurt, or milked while wild, <see cref="Animal.Resent"/>).
+/// Provoked, it paws the ground once (its <c>threat</c> clip), then charges whoever did it (the nearest player it
+/// notices when it cannot tell) in its run and gores at the <see cref="ImpactEvent"/> of its <c>gore</c> clip, which the
+/// manager bills to whoever is still in reach (<see cref="TryTakeStrike"/>, <see cref="InGoreReach"/>). Its anger
+/// outlasts its last sight of the target by <see cref="ChargerTuning.AngerSeconds"/>, or just lasts that long for one
+/// that holds no grudge (the buffalo). The dire boar is provoked by anyone it notices within
+/// <see cref="ChargerTuning.NoticeRangeBlocks"/>. A tamed one is never provoked. Main thread only.
 /// </summary>
 public sealed class Boar : Animal
 {
-    /// <summary>The entity file names (<c>assets/data/entities/boar.json</c>, <c>dire_boar.json</c>).</summary>
+    /// <summary>The entity file names (<c>assets/data/entities/boar.json</c>, <c>dire_boar.json</c>,
+    /// <c>buffalo.json</c>).</summary>
     public const string EntityName = "boar";
     public const string DireEntityName = "dire_boar";
+    public const string BuffaloName = "buffalo";
 
     public const string GoreClip = "gore";
     public const string ThreatClip = "threat";
@@ -32,19 +37,35 @@ public sealed class Boar : Animal
     private const int ThreatAction = 1;
     private const int RootAction = 2;
 
+    private readonly WildlifeKind _kind;
+    private readonly ChargerTuning _tuning;
     private float _anger;
     private bool _threatened;
+    private Vector3? _wrongedFrom;
+    private IMobTarget? _offender;
     private float _goreCooldown;
     private float _rootIn = Roll(WildlifeConfig.BoarRootMinSeconds, WildlifeConfig.BoarRootMaxSeconds);
 
-    public Boar(EntityType type, Vector3 position, bool dire, bool spawnIn = true)
-        : base(type, position, dire ? WildlifeConfig.DireBoarWalkSpeed : WildlifeConfig.BoarWalkSpeed, spawnIn)
+    /// <summary>One of the boar's kin (<paramref name="kind"/>: the boar, the dire boar, the buffalo) with its body
+    /// center at <paramref name="position"/>.</summary>
+    public Boar(EntityType type, Vector3 position, WildlifeKind kind, bool spawnIn = true)
+        : base(type, position, TuningOf(kind).WalkSpeed, spawnIn)
     {
-        IsDire = dire;
+        _kind = kind;
+        _tuning = TuningOf(kind);
     }
 
+    /// <summary>The numbers of <paramref name="kind"/> (<see cref="WildlifeConfig"/>).</summary>
+    public static ChargerTuning TuningOf(WildlifeKind kind) => kind switch
+    {
+        WildlifeKind.Boar => WildlifeConfig.BoarTuning,
+        WildlifeKind.DireBoar => WildlifeConfig.DireBoarTuning,
+        WildlifeKind.Buffalo => WildlifeConfig.BuffaloTuning,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "not one of the boar's kin"),
+    };
+
     /// <summary>Whether this is the dire boar.</summary>
-    public bool IsDire { get; }
+    public bool IsDire => _kind == WildlifeKind.DireBoar;
 
     /// <summary>Whether the boar is angry: it charges whoever it reacts to.</summary>
     public bool IsProvoked => _anger > 0f;
@@ -54,31 +75,32 @@ public sealed class Boar : Animal
     public override bool ShowsHealthbar => IsDire || IsProvoked || base.ShowsHealthbar;
 
     /// <inheritdoc />
-    public override WildlifeKind Kind => IsDire ? WildlifeKind.DireBoar : WildlifeKind.Boar;
+    public override WildlifeKind Kind => _kind;
 
     /// <inheritdoc />
-    protected override float BaseBodyHeight => IsDire ? WildlifeConfig.DireBoarHeight : WildlifeConfig.BoarHeight;
+    protected override float BaseBodyHeight => _tuning.Height / Type.Scale;
 
     /// <inheritdoc />
-    protected override float BaseBodyHalfWidth => IsDire ? WildlifeConfig.DireBoarHalfExtent : WildlifeConfig.BoarHalfExtent;
+    protected override float BaseBodyHalfWidth => _tuning.HalfExtent / Type.Scale;
 
     /// <inheritdoc />
-    public override float ShoveSpeed => IsDire ? WildlifeConfig.DireBoarShoveSpeed : WildlifeConfig.BoarShoveSpeed;
+    public override float ShoveSpeed => _tuning.ShoveSpeed;
 
     /// <inheritdoc />
-    protected override float WalkSpeed => IsDire ? WildlifeConfig.DireBoarWalkSpeed : WildlifeConfig.BoarWalkSpeed;
+    protected override float WalkSpeed => _tuning.WalkSpeed;
 
     /// <inheritdoc />
     protected override float JumpSpeed => WildlifeConfig.BoarJumpSpeed;
 
     /// <inheritdoc />
-    protected override float GroundSpeedFactor => IsProvoked && _threatened ? RunSpeed / WalkSpeed : 1f;
+    protected override float GroundSpeedFactor =>
+        IsProvoked && _threatened || IsHurryingHome ? RunSpeed / WalkSpeed : 1f;
 
     /// <inheritdoc />
     protected override string RunClip => ChargeClip;
 
     /// <inheritdoc />
-    protected override float RunSpeed => IsDire ? WildlifeConfig.DireBoarChargeSpeed : WildlifeConfig.BoarChargeSpeed;
+    protected override float RunSpeed => _tuning.ChargeSpeed;
 
     /// <inheritdoc />
     public override string AttackClip => GoreClip;
@@ -105,18 +127,16 @@ public sealed class Boar : Animal
     protected override bool RestsEasy => base.RestsEasy && !IsProvoked;
 
     /// <summary>How far the tusks reach from the body center.</summary>
-    public float GoreReach => IsDire ? WildlifeConfig.DireBoarGoreReach : WildlifeConfig.BoarGoreReach;
+    public float GoreReach => _tuning.GoreReach;
 
     /// <inheritdoc />
-    public override int StrikeDamage => IsDire ? WildlifeConfig.DireBoarGoreDamage : WildlifeConfig.BoarGoreDamage;
+    public override int StrikeDamage => _tuning.GoreDamage;
 
     /// <inheritdoc />
-    public override float StrikeKnockbackSpeed =>
-        IsDire ? WildlifeConfig.DireBoarKnockbackSpeed : WildlifeConfig.BoarKnockbackSpeed;
+    public override float StrikeKnockbackSpeed => _tuning.KnockbackSpeed;
 
     /// <inheritdoc />
-    public override float StrikeKnockbackLift =>
-        IsDire ? WildlifeConfig.DireBoarKnockbackLift : WildlifeConfig.BoarKnockbackLift;
+    public override float StrikeKnockbackLift => _tuning.KnockbackLift;
 
     /// <inheritdoc />
     public override bool StrikeReaches(Vector3 eye) => InGoreReach(Position, eye, GoreReach);
@@ -138,17 +158,56 @@ public sealed class Boar : Animal
     /// <inheritdoc />
     public override bool Heeds(IReadOnlyList<IMobTarget> targets)
     {
-        if (IsProvoked) return true;
-        if (!IsDire) return false;
-        var range = WildlifeConfig.DireBoarNoticeRangeBlocks;
-        return NearestThreatSquared(targets) <= range * range;
+        if (IsProvoked)
+        {
+            FindOffender(targets);
+            return true;
+        }
+        if (IsCalledByFood(targets)) return true;
+        var range = _tuning.NoticeRangeBlocks;
+        return range > 0f && NearestThreatSquared(targets) <= range * range;
+    }
+
+    /// <inheritdoc />
+    public override IMobTarget? Quarry => IsProvoked ? _offender : null;
+
+    // Whoever stands nearest to where the wrong came from did it
+    private void FindOffender(IReadOnlyList<IMobTarget> targets)
+    {
+        if (_wrongedFrom is not { } from) return;
+        _wrongedFrom = null;
+        _offender = null;
+        var nearest = float.PositiveInfinity;
+        for (var i = 0; i < targets.Count; i++)
+        {
+            var distance = Vector3.DistanceSquared(targets[i].Eye, from);
+            if (distance >= nearest) continue;
+            nearest = distance;
+            _offender = targets[i];
+        }
     }
 
     /// <inheritdoc />
     public override void TakeDamage(int amount)
     {
         base.TakeDamage(amount);
-        if (amount > 0) Provoke();
+        // A tamed one never turns on its people
+        if (amount > 0 && !IsTamed) Provoke();
+    }
+
+    /// <inheritdoc />
+    protected override void OnWronged(Vector3 from)
+    {
+        _wrongedFrom = from;
+        Provoke();
+    }
+
+    /// <inheritdoc />
+    protected override void OnTamed()
+    {
+        _anger = 0f;
+        _offender = null;
+        Animation.CutAction();
     }
 
     /// <inheritdoc />
@@ -161,8 +220,13 @@ public sealed class Boar : Animal
     /// <inheritdoc />
     protected override Vector3 Decide(float dist, Vector3 toward, ChunkManager chunks, IMobTarget target)
     {
-        // Only a dire boar heeds anyone unprovoked (Heeds), and noticing them is what angers it
-        if (!IsProvoked) Provoke();
+        if (!IsProvoked)
+        {
+            if (IsLuredBy(target)) return LureMove(dist, toward);
+            if (_tuning.NoticeRangeBlocks <= 0f) return Vector3.Zero;
+            // Noticing them is what angers a dire boar
+            Provoke();
+        }
 
         if (!_threatened)
         {
@@ -172,8 +236,8 @@ public sealed class Boar : Animal
             return Vector3.Zero;
         }
 
-        // Its anger holds for as long as it can see whom it is after
-        if (SeesTarget(EyePoint, target, chunks)) _anger = WildlifeConfig.BoarAngerSeconds;
+        // A grudge holds for as long as it can see whom it is after
+        if (_tuning.HoldsGrudge && SeesTarget(EyePoint, target, chunks)) _anger = _tuning.AngerSeconds;
         if (!InGoreReach(Position, target.Eye, GoreReach)) return toward;
         if (_goreCooldown > 0f) return Vector3.Zero;
 
@@ -185,7 +249,7 @@ public sealed class Boar : Animal
     /// <inheritdoc />
     protected override void IdleTick(float deltaTime)
     {
-        if (IsProvoked) return;
+        if (IsProvoked || Bond is { Following: true }) return;
         _rootIn -= deltaTime;
         if (_rootIn > 0f || !IsGrounded || Animation.IsActionPlaying) return;
         _rootIn = Roll(WildlifeConfig.BoarRootMinSeconds, WildlifeConfig.BoarRootMaxSeconds);
@@ -193,12 +257,12 @@ public sealed class Boar : Animal
     }
 
     /// <inheritdoc />
-    public override bool TryTakeStrike() => Animation.ConsumeEvent(ImpactEvent);
+    public override bool TryTakeStrike() => !IsTamed && Animation.ConsumeEvent(ImpactEvent);
 
     // Makes it angry; a boar that was calm owes its threat display again
     private void Provoke()
     {
         if (!IsProvoked) _threatened = false;
-        _anger = WildlifeConfig.BoarAngerSeconds;
+        _anger = _tuning.AngerSeconds;
     }
 }

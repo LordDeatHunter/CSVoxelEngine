@@ -66,6 +66,7 @@ internal sealed class BlockInteractions
         Fittings = new StationFittingInteraction(world, chunkManager, kilns, () => Edits);
         SideConfig = new SideConfigInteraction(world, chunkManager, WriteCellState);
         Arcana = new ArcanaWorksInteraction(world, chunkManager);
+        StageWork = new StageWorkInteraction(world, chunkManager, WriteCellState, Give);
         Bells = new BellInteraction(world, chunkManager, WriteCellState);
         Harvest = new CropHarvest(chunkManager, dropManager, WriteCellState, world.IsClientMode,
             (at, exceptPlayerId) => world.Sounds.PlayAt(SfxLibrary.HarvestGroup, at + new Vector3(0.5f), exceptPlayerId));
@@ -76,6 +77,9 @@ internal sealed class BlockInteractions
 
     /// <summary>Picking ripe crops and cotton by hand or with a scythe.</summary>
     internal CropHarvest Harvest { get; }
+
+    /// <summary>Working a staged block by hand: salting a fresh cheese, cutting a wheel.</summary>
+    internal StageWorkInteraction StageWork { get; }
 
     /// <summary>The wrench's side configuration of pipes and machines.</summary>
     internal SideConfigInteraction SideConfig { get; }
@@ -633,6 +637,28 @@ internal sealed class BlockInteractions
         }
         if (use.Consume && !player.IsCreative)
             inventory.ConsumeSelected();
+        Give(inventory, use.GiveId, use.GiveCount, cell);
+        return true;
+    }
+
+    /// <summary>
+    /// Right-click on a drying rack (<see cref="Simulation.Drying.DryingRackManager.TryUse"/>): a thing it dries is hung up, the
+    /// dry ones come off into the inventory. On a click the rack refuses the click falls through unclaimed. Returns whether
+    /// the click belonged to the rack.
+    /// </summary>
+    internal bool TryRackInteract(float maxDistance, PlayerContext player)
+    {
+        if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
+        var (x, y, z) = hit.BlockCell();
+        var cell = new Vector3(x, y, z);
+        var racks = _world.Smithing.Racks;
+        if (!_chunkManager.TryGetCell(x, y, z, out var id, out _) || !racks.Ensure(cell, id)) return false;
+
+        var inventory = player.Inventory;
+        var held = inventory.HeldItem;
+        if (!racks.TryUse(cell, held?.Id ?? 0, out var use)) return false;
+        if (use.Consume) SoundInsert(held, cell, player);
+        if (use.Consume && !player.IsCreative) inventory.ConsumeSelected();
         Give(inventory, use.GiveId, use.GiveCount, cell);
         return true;
     }

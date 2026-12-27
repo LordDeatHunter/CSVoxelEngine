@@ -143,14 +143,6 @@ public sealed class Dragonfly : FlyingAnimal
         Fly(wander, chasing: false, (wander == null ? 1f : MobConfig.MobWanderSpeedFactor) * MoveFactor, deltaTime, chunks);
     }
 
-    /// <summary>
-    /// Whether <paramref name="target"/> holds it off with food: it holds out one of the dragonfly's foods
-    /// (<see cref="EntityType.Tame"/>), or the dragonfly was fed a moment ago, and it was not hurt lately
-    /// (<see cref="Animal.IsSoured"/>). A lured dragonfly hovers in front of the holder instead of biting.
-    /// </summary>
-    public bool IsLuredBy(IMobTarget target) =>
-        !IsSoured && (IsFedCalm || Type.Tame?.Accepts(target.HeldItem) == true);
-
     /// <summary>Where a lured dragonfly holds itself: <see cref="TamingConfig.LureHoldBlocks"/> in front of the
     /// holder's eye, level with it, on the line between them.</summary>
     public Vector3 LureSpot(IMobTarget target)

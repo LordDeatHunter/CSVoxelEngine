@@ -35,7 +35,7 @@ public static class ItemUseSounds
     public static string? DefaultFor(ItemUseAction action) => action switch
     {
         ItemUseAction.Heal => EatGroup,
-        ItemUseAction.RestoreMana => DrinkGroup,
+        ItemUseAction.RestoreMana or ItemUseAction.Drink => DrinkGroup,
         ItemUseAction.PickupFluid => BucketFillGroup,
         ItemUseAction.PlaceFluid => BucketPourGroup,
         ItemUseAction.Till => TillGroup,

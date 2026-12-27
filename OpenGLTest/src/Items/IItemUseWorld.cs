@@ -150,6 +150,11 @@ public interface IItemUseWorld
     /// mana draught); false at a full pool, so the use is never spent for nothing.</summary>
     bool RestoreMana(float share);
 
+    /// <summary>Gives the player the use runs for the drink's status effect; false while they still have it or while
+    /// they are dead or immune, so the use is never spent for nothing. A client only predicts the answer: its effects
+    /// are the server's mirror.</summary>
+    bool Drink(DrinkProfile drink);
+
     /// <summary>
     /// Grows what the targeted cell is (ash): the tree it belongs to by a few pulses
     /// (<see cref="SimulationConfig.AshGrowthPulses"/>), through the same reactive growth

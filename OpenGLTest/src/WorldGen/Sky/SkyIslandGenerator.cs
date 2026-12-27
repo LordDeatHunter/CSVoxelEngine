@@ -210,7 +210,7 @@ public static class SkyIslandGenerator
     private static void StampDressed(ushort[] blocks, in SkyDress dress, int x, int z, int bottom, int top, int water,
         int worldX0, int worldY0, int worldZ0, int yMin, int yMax)
     {
-        var lo = Math.Max(yMin, bottom - dress.Vine - worldY0);
+        var lo = Math.Max(yMin, bottom - dress.Hangs - worldY0);
         var hi = Math.Min(yMax, Math.Max(top, water) + SkyDress.Headroom - worldY0);
         for (var y = lo; y <= hi; y++)
         {

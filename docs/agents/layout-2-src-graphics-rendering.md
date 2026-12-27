@@ -67,6 +67,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ArcanaWorksOutlet.cs     # the arcana works' drops, sounds and item pipes in the world (IArcanaWorksOutlet)
       OrbTableInteraction.cs   # a player at an orb table: put an orb on, open the screen, judge and apply each press on it
       OrbTableMove.cs, OrbTableAction.cs # one press on the orb table's screen: pick, infuse, stop, put or take orbs
+      StageWorkInteraction.cs  # the right-click that works a staged block by hand (salt on a cheese, a knife on a wheel)
       ShearInteraction.cs      # the right-click with a knife that shears a cloud sheep
       DummyInteraction.cs      # the sneaking right-click that takes a training dummy back
       SignInteraction.cs       # the empty hand's right-click on a sign, which opens it to write
@@ -186,6 +187,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       GrowItem.cs              # ash: grows the tree the targeted cell belongs to by a few pulses, or the unripe crop it holds by a few stages
       GuardProfile.cs          # how an item guards (JSON guard): stamina per block, raise time, heavy blows, sound
       HeavyProfile.cs          # a sword's charged heavy blow (JSON heavy): charge time, damage factor, stamina cost
+      DrinkItem.cs             # a drink (drink): gives its status effect, spent once, refused while the effect is on
+      DrinkProfile.cs          # what a drink gives: effect and seconds
       HealItem.cs              # restores health (a bandage): heals the player the use
                                #   runs for by PlayerConfig.BandageHealAmount
       IgniteItem.cs            # strikes a spark at the aimed block: a dry TNT block primes, a fully built firepit lights
@@ -1025,7 +1028,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   and the assumed blade (SliceTrailSystem.AssumedBlade) while a remote player swings
         SmithingPasses.cs      # the works' draws: a bloomery's charge in the throat, fuel bed, blooms and
                                #   heat glow (BloomeryLayout), the stack and waiting results on a work station (anvil,
-                               #   fleshing beam, leather table), a pool station's lump becoming its piece (ClayShaping), and a tanning vat's liquid, hides and leather; uses
+                               #   fleshing beam, leather table), a pool station's lump becoming its piece (ClayShaping), a tanning vat's liquid, hides and leather, and what hangs on a drying rack; uses
                                #   StationPasses' meshes, ember quad and vat liquids
         PoolBowl.cs            # the inside of a crucible or bucket a molten pool is drawn in
         StationPasses.cs       # the station passes ride inside entityPass: RenderCampfireCooking,
@@ -1035,6 +1038,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   fuel lying flat) and RenderCastings (the pouring liquid
                                #   dissolving into the cast, drawn at CastingRenderer.ResultSize
                                #   — the pocket's width — not drop size)
+        MilkJetPass.cs         # the jets of milk under animals being milked: the station pass's liquid stream, thin
         StumpLogPass.cs        # the logs standing on stumps: a whole log is its block cube, a log being split
                                #   its two SplitLogHalf meshes (built on first sight, owned here), leaning apart
       Atmosphere/              # the sky dome and the cloud layer: their passes, GL-free twins and the cloud-shadow map

@@ -55,7 +55,8 @@ public sealed class GrainChainTests
         // Food eaten as found: no recipe of any kind makes it (an apple off its tree)
         var made = ContentRegistry.CookRecipes.Select(r => r.ResultId)
             .Concat(ContentRegistry.BakeRecipes.Select(r => r.ResultId))
-            .Concat(ContentRegistry.Recipes.Select(r => r.ResultId)).ToHashSet();
+            .Concat(ContentRegistry.Recipes.Select(r => r.ResultId))
+            .Concat(BlockType.Types.Values.Select(t => t.StageWork?.GivesId ?? 0)).ToHashSet();
         var found = ItemRegistry.All.OfType<HealItem>().Where(i => !made.Contains(i.Id)).ToList();
         Assert.NotEmpty(found);
         foreach (var wetting in Wettings)

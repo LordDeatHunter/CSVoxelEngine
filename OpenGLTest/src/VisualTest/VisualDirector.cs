@@ -18,6 +18,7 @@ using VoxelEngine.Networking;
 using VoxelEngine.Player;
 using VoxelEngine.Settings;
 using VoxelEngine.Simulation.Chests;
+using VoxelEngine.Simulation.Drying;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Status;
 using VoxelEngine.UI;
@@ -466,6 +467,12 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "vat":
                 BuildVat(step);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} vat at {step.Pos}");
+                Advance();
+                break;
+
+            case "rack":
+                BuildRack(step);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} rack at {step.Pos}");
                 Advance();
                 break;
 
@@ -1026,6 +1033,25 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         state.Leather = Math.Clamp(step.Fuel, 0, profile.ResultCap);
         state.InputId = state.Hides + state.Leather > 0 ? profile.First.InputId : (ushort)0;
         state.Progress = Math.Clamp(step.Heat, 0f, 0.99f) * profile.First.Seconds;
+    }
+
+    // A drying rack at the step's cell with the step's count of its first recipe hung on it, the first "fuel" of them dry
+    private void BuildRack(VisualStep step)
+    {
+        var type = ContentRegistry.RequireBlock(step.Block!);
+        if (type.Drying is not { } profile)
+            throw new InvalidOperationException($"Step {_step + 1} hangs things on '{step.Block}', which is no drying rack.");
+        var cell = step.Pos!.Value;
+        var chunks = world.GetChunkManager();
+        var chunk = chunks.ChunkAt((int)cell.X, (int)cell.Y, (int)cell.Z)
+            ?? throw new InvalidOperationException($"Step {_step + 1} builds at {cell}, which is not in a loaded chunk.");
+        chunk.PlaceBlockAt(cell, type.Id, chunks, 0);
+        var racks = world.Smithing.Racks;
+        racks.Ensure(cell, type.Id);
+        var state = racks.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
+        var recipe = profile.Recipes[0];
+        for (var i = 0; i < state.Pegs.Length; i++)
+            state.Pegs[i] = i < step.Count ? new RackPeg(recipe.InputId, i < step.Fuel ? recipe.Seconds : 0f) : default;
     }
 
     private void ApplyEffect(VisualStep step)

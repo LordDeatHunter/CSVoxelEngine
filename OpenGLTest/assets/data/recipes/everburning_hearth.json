@@ -4,7 +4,7 @@
   "count": 1,
   "ingredients": [
     { "item": "block/skystone_bricks", "count": 4 },
-    { "item": "item/coal", "count": 4 },
+    { "tag": "coals", "count": 4 },
     { "item": "item/ember_shard", "count": 1 }
   ]
 }

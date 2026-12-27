@@ -10,4 +10,7 @@ public enum DropStick
     Terrain = 1,
     /// <summary>In the mob it hit: it rides the body and nobody can take it until the mob dies.</summary>
     Body = 2,
+    /// <summary>In a pet's mouth, on the way to its owner (<see cref="ItemDrop.CarryBy"/>): it rides the pet whole and
+    /// nobody can take it until it is laid down. On the wire it goes as a loose one that moves.</summary>
+    Carried = 3,
 }

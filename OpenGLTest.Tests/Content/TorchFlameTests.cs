@@ -49,12 +49,18 @@ public sealed class TorchFlameTests
         Assert.NotEmpty(flaming);
         foreach (var type in flaming)
         {
+            // Its flame burns under the kettle that hangs over it
+            if (type.Name == "kettle_hearth") continue;
             var facings = type.HasHorizontalFacing ? 4 : 1;
             for (var facing = 0; facing < facings; facing++)
             {
                 var model = type.RotatedModels?[facing] ?? type.BakedModel!;
-                var top = model.Quads.SelectMany(q => q.Positions).MaxBy(p => p.Y);
                 var flame = type.FlamePointAt((byte)facing)!.Value;
+                // The point of the head nearest the flame: a stick's tip, or somewhere along a hearth's log
+                var points = model.Quads.SelectMany(q => q.Positions).ToArray();
+                var height = points.Max(p => p.Y);
+                var head = points.Where(p => p.Y >= height - 1e-4f).ToArray();
+                var top = Vector3.Clamp(flame, head.Aggregate(Vector3.Min), head.Aggregate(Vector3.Max));
                 // Over the head, never inside the stick, and within a pixel and a half of it
                 Assert.True(flame.Y >= top.Y, $"{type.Name} facing {facing}: the flame is below its model's top");
                 Assert.True(Vector3.Distance(flame, top) < 1.5f / 16f + 1f / 16f,

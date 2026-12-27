@@ -620,7 +620,8 @@ def potter():
 
 
 def crops(b, x0, x1, z0, z1, water, kinds):
-    """A bed of wet farmland round a channel along x, a crop to each row, its growth uneven."""
+    """A bed of wet farmland round a channel along x, a crop to each row, its growth uneven. A tea bush has its fresh tips
+    up (stage 0) or is picked (1); a crop counts up to ripe at 3."""
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
             if z == water:
@@ -628,7 +629,8 @@ def crops(b, x0, x1, z0, z1, water, kinds):
                 b.put(x, 0, z, AIR)
                 continue
             b.put(x, -1, z, ("farmland", 1))
-            b.put(x, 0, z, (kinds[(z - z0) % len(kinds)], 3 - (x * 7 + z * 5) % 5 // 3))
+            kind, behind = kinds[(z - z0) % len(kinds)], (x * 7 + z * 5) % 5 // 3
+            b.put(x, 0, z, (kind, behind if kind == "tea_bush" else 3 - behind))
 
 
 def gardener():
@@ -645,8 +647,10 @@ def gardener():
     for x in (6, 10):
         b.put(x, 0, 15, BRICK)
         b.put(x, 1, 15, STOOD)
-    crops(b, 2, 5, 10, 14, 12, ["wheat_crop", "wheat_crop", "", "barley_crop", "barley_crop"])
-    crops(b, 11, 14, 10, 14, 12, ["barley_crop", "wheat_crop", "", "wheat_crop", "barley_crop"])
+    crops(b, 2, 5, 10, 14, 12, ["millet_crop", "millet_crop", "", "tea_bush", "tea_bush"])
+    crops(b, 11, 14, 10, 14, 12, ["tea_bush", "wheat_crop", "", "millet_crop", "millet_crop"])
+    # Beside the beds, out from under the eaves, where the sky can dry what hangs on it
+    b.put(6, 0, 12, ("windcedar_drying_rack", E))
     # The house
     b.box(x0, x1, -1, -1, z0, z1, BRICK)
     b.box(x0 + 1, x1 - 1, -1, -1, z0 + 1, z1 - 1, PLANK)
@@ -736,7 +740,7 @@ def tea_house():
             b.put(c + dx + (s if dz else 0), 0, c + dz + (s if dx else 0), ("straw_mat", way))
     for dx, dz, way in [(-1, 1, S), (1, 1, S), (0, 2, S)]:
         b.put(c + dx, 0, c + dz, ("straw_mat", way))
-    b.put(x0 + 1, 0, z0 + 1, ("sky_home_chest", S))
+    b.put(x0 + 1, 0, z0 + 1, ("sky_tea_chest", S))
     b.put(x0 + 2, 0, z0 + 1, "clay_urn")
     b.put(x0 + 1, 0, z0 + 2, "clay_pot")
     b.put(x1 - 1, 0, z0 + 1, "provision_barrel")
@@ -907,7 +911,8 @@ def garden():
     for x, z in [(0, 0), (8, 0), (0, 8), (8, 8), (2, 8), (6, 8)]:
         b.put(x, 0, z, BRICK + "_wall")
     b.put(2, 1, 8, STOOD)
-    crops(b, 1, 7, 1, 6, 4, ["barley_crop", "wheat_crop", "wheat_crop", "", "barley_crop", "wheat_crop"])
+    crops(b, 1, 7, 1, 6, 4, ["tea_bush", "millet_crop", "millet_crop", "", "barley_crop", "millet_crop"])
+    b.put(1, 0, 7, ("windcedar_drying_rack", S))
     b.entrance = (4, 9)
     return b
 

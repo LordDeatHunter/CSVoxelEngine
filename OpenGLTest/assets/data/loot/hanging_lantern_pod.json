@@ -1,0 +1,7 @@
+{
+  // A ripe lantern pod off its stalk: one, now and then two grown together
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/lantern_pod", "count": 1 } ] },
+    { "chance": 0.25, "rolls": 1, "entries": [ { "item": "item/lantern_pod", "count": 1 } ] }
+  ]
+}

@@ -185,6 +185,22 @@
       "growth": 8,
       "earth": 4
     },
+    "wild_millet": {
+      "growth": 8,
+      "air": 4
+    },
+    "millet_crop": {
+      "growth": 12,
+      "air": 4
+    },
+    "tea_bush": {
+      "growth": 12,
+      "air": 4
+    },
+    "hanging_lantern_pod": {
+      "growth": 8,
+      "light": 4
+    },
     "wheat_crop": {
       "growth": 12,
       "air": 4
