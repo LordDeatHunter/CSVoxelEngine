@@ -5,6 +5,7 @@ using VoxelEngine.Content.Recipes;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Smithing;
 using Xunit;
 
