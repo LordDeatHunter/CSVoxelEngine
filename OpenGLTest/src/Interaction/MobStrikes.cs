@@ -44,10 +44,12 @@ internal sealed class MobStrikes
     /// that player's worn undead bonus raises a blow against an undead mob. A landed blow also sprays
     /// <paramref name="shrapnel"/>, the payload the weapon path resolved from the held item and the striker's
     /// gear; it stays empty for a thrown item, a spell and a fragment's own hit, so shrapnel never cascades.
-    /// The blade it was struck with (<paramref name="weapon"/>) puts its <c>onHit</c> effect on the mob, and so do the
+    /// The blade it was struck with (<paramref name="weapon"/>), or the tool a punch is thrown with, puts its <c>onHit</c>
+    /// effect on the mob, and so do the
     /// worn gloves of an empty-handed punch (<paramref name="fists"/>, <see cref="UI.InventoryPanel.Equipment.BareFists"/>),
     /// whose undead share also raises a blow against an undead mob. The item that dealt the blow (<paramref name="tool"/>:
-    /// held or thrown) is measured against what bites this kind harder (<see cref="EntityType.ToolFactor"/>).
+    /// held or thrown) is measured against what bites this kind harder (<see cref="EntityType.ToolFactor"/>), and one that
+    /// leaves frostburn strikes a kind weak to frost harder (<see cref="Combat.VersusFrost"/>).
     /// <paramref name="at"/> is the point of the body it lands on, when the caller knows it (a swing's aim point, where a
     /// missile struck): a long body takes it on that part.
     /// Returns whether the mob's pool accepted the blow.</summary>
@@ -78,6 +80,7 @@ internal sealed class MobStrikes
         var wasAlive = !mob.IsDead;
         var toolFactor = mob.Type.ToolFactor(tool);
         damage = Combat.VersusTool(damage, toolFactor);
+        damage = Combat.VersusFrost(damage, mob.IsWeakToFrost, (tool ?? weapon)?.OnHit, fists?.OnHit);
         if (mob.IsUndead && fists != null) damage += fists.UndeadDamage;
         damage = Combat.VersusUndead(damage, mob.IsUndead, striker?.Gear?.Stats.UndeadDamage ?? 0f);
         mob.TakeDamage(at is { } point ? mob.ScaleBlow(damage, from, point) : mob.ScaleDamage(damage, from));
@@ -95,9 +98,10 @@ internal sealed class MobStrikes
             if (!mob.IsFixture) striker?.NoteCombat();
             // Worn gear's on-hit passives (a client never strikes a mob: its mobs are mirrors)
             GearPassives.OnHit(striker, mob, Random.Shared.NextSingle);
-            // The blade's own on-hit effects, each rolled on its own (a cinder sword sets its target alight)
-            // and a bare fist's gloves' (magmasteel knuckles singe what they punch)
-            if (weapon != null) ApplyOnHit(mob, weapon.OnHit);
+            // The blade's own on-hit effects, each rolled on its own (a cinder sword sets its target alight), those of
+            // the tool a punch is thrown with (a rimesteel pickaxe) and a bare fist's gloves' (magmasteel knuckles singe
+            // what they punch)
+            if ((weapon ?? (blow == MobBlow.Melee ? tool : null)) is { } struckWith) ApplyOnHit(mob, struckWith.OnHit);
             if (fists != null) ApplyOnHit(mob, fists.OnHit);
             if (!shrapnel.IsEmpty) _world.Shrapnel.Burst(mob, shrapnel, striker);
             // A skin that carries an effect (a dart frog's) gives it to a bare hand: gloves keep it off, as a blade does

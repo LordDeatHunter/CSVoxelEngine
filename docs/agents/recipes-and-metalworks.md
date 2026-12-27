@@ -107,7 +107,7 @@ script from the same constants.
 to the same ml) and no crafting recipe takes one (`MetalworksRecipeTests.NoCraftingRecipeTakesAnIngotOfAMoltenMetal`).
 Metal reaches an item by being cast (iron, never molten, by being forged on the anvil instead): the heads (pickaxe, axe, sword), the ring (`copper_ring`, `tin_ring`, `bronze_ring`,
 200 ml each, one `mold_ring` for all three metals), the dagger heads of the molten tool metals (`<metal>_dagger_head` in copper, tin,
-lead, bronze, silver and gold, cast in `mold_dagger`, 200 ml; the iron, vulcanite and magmasteel ones are forged of two
+lead, bronze, silver and gold, cast in `mold_dagger`, 200 ml; the iron, steel, rimesteel, vulcanite and magmasteel ones are forged of two
 pieces of their metal; each is hafted like a sword head, head + branch +
 2 vines, and no mold or anvil makes a finished blade) and `bronze_hammer_head` (`mold_hammer`, bronze only, 400 ml; the `bronze_hammer` is that head + branch + 2 vines) and
 `bronze_saw_blade` (`mold_saw`, bronze only, 300 ml, its silhouette `mold_saw.png` from `tools/generate-handsaw-sprites.py`;
@@ -244,7 +244,7 @@ The ladder is the reference for every later number. The player has 100 HP and ar
 | 4 | jungle, then the sandworm | bronze with good trinkets (or the pharaoh's khopesh), up to silver |
 | 5 | frozen wasteland | centipede leather (armor about iron's, warm) and an iron weapon |
 | 6 | scorchlands, hell | steel or rimesteel and cooling |
-| 7 | volcano dungeon, Magma Elemental | rimesteel and a steel or vulcanite weapon |
+| 7 | volcano dungeon, Magma Elemental | rimesteel and a steel, rimesteel or vulcanite weapon (rimesteel's is the best against him) |
 | 8 | sky islands | magmasteel |
 
 The taiga is easy on top only: what lies under it keeps its tier, so its frostburn ore still takes an iron pickaxe, and the
@@ -254,12 +254,12 @@ yeti of one of its few lived-in igloos is zone 5's. The pyramid's retort is foun
 and takes about eight to ten of its own to kill the player; one kit below loses the trade clearly (fewer hits to die,
 more blows to kill), two below falls in a few blows; a kit above is comfortable; a boss takes 60-120 s of hitting with
 its zone's kit. The armor sets total (pieces and set bonus) leather 12, lead 16, bronze 22, silver 27, iron 34, steel 44
-and magmasteel 58; the swords run tin 9, copper 11, lead 12, bronze 15, silver 18, iron 22, steel 27, vulcanite
+and magmasteel 58; the swords run tin 9, copper 11, lead 12, bronze 15, silver 18, iron 22, steel 27, rimesteel 29, vulcanite
 (`bleeding_edge`) 32, magmasteel 38, with the daggers flint 6, obsidian 7, crab claw 7.5 and copper 10 (a small step, a very
 small one, then metal's larger one, both a hit and a second: `ProgressionLadderTests`) and the other metals' each under its own
-sword (gold 7, tin 8, lead 10.5, bronze 13, silver 16, iron 19, steel 23, vulcanite 28, magmasteel 33), the bows bow 10, webshot 12 and the antler bow (magmasteel tier) 22 for each of its two
+sword (gold 7, tin 8, lead 10.5, bronze 13, silver 16, iron 19, steel 23, rimesteel 25, vulcanite 28, magmasteel 33), the bows bow 10, webshot 12 and the antler bow (magmasteel tier) 22 for each of its two
 arrows, so a draw of it is worth an average magmasteel swing (`BowShotTests`), and every tier's pickaxe and axe clearing hardness
-at least 15% faster than the one below (an ore breaks in 1-3 s with the weakest pickaxe that mines it). Mobs scale on
+at least 15% faster than the one below (rimesteel's stand halfway between steel's and vulcanite's instead; an ore breaks in 1-3 s with the weakest pickaxe that mines it). Mobs scale on
 top of their base by depth (`CaveDifficulty`), hell layer (`LayerDifficulty`), sky zone (`SkyDifficulty`) and the
 regional ladder (`RegionDanger`, whose biome tiers follow this table; a native kind names its `homeTier`, see
 `entities.md`).
@@ -396,6 +396,20 @@ drops `frostburn_shard`; 3 shards hammer into `refined_frostburn` on the anvil (
 `ClimateProtectionTests.RimesteelSitsAboveSteelAndUnderMagmasteel`); 4 `refined_frostburn` and a leather make the
 `rime_amulet` (accessory, full cooling in the scorch, half in the deep heat). `FrostburnGeneratorTests` hold where the
 ore may lie.
+
+**The rimesteel tools**: the ingot also forges into the seven heads (`rimesteel_sword_head` and `_hammer_head` 4,
+`_pickaxe_head`, `_axe_head` and `_scythe_head` 3, `_dagger_head` and `_hoe_head` 2, in fewer blows than steel's), hafted
+like every metal's. Damage, power (3.75, the hammer 3.25) and pace lie between steel's and vulcanite's, and since no block asks for more
+than power 3 they open exactly what steel's open. Every one has an `onHit` of `frostburn` (sword 20%, scythe 15%, dagger 12% as it
+strikes more often, the punching tools 8%), all at scale 0.2: 1.6 s, less than the effect's 2 s tick, so one proc slows and
+only a chain of them bites. That keeps the share of max health it takes small on every boss. What is weak to frost (the Magma
+Elemental) also takes `MobConfig.FrostBlowFactor` (1.25) of the blow itself from anything whose `onHit` names frostburn, held or
+thrown, bare rimesteel gloves included (`Combat.VersusFrost`, in `MobStrikes.StrikeMob`, whether or not the effect takes). The gloves' own
+frostburn is a bare fist's only, so it never adds to a weapon's. With the full set the sword needs 60 s of
+hitting for him where the Bleeding Edge needs 77 and a magmasteel sword 65 (in his simulated fight, crust and dives included, about
+105, 140 and 120); against every other boss it stays under magmasteel's.
+`RimesteelTierTests` holds the open blocks, the harder blow and his kill time. Sprites: `tools/generate-blade-sprites.py` (sword, dagger) and
+`tools/generate-rimesteel-tool-sprites.py` (USER_TODO.md); `visual-examples/rimesteel-tools.json` (`VOXEL_TIME=147`) films the set.
 
 **Chain armor.** Every metal armor piece is hammered on the anvil, never crafted in the pack: a stack of its metal's
 chain with a second input beside it (`extra`, see "Work stations"). The chain comes off the anvil in batches
@@ -686,8 +700,8 @@ is no wrought iron: the bloom is the forge metal.
   metal (any item a `recipes/forge/` recipe takes, `ContentRegistry.IsWorkInput("forge", id)`: ingots, chain, blooms,
   vulcanite shards and refined vulcanite) stacks on it, with a chain armor piece's lining or plates beside the stack, a
   right-click with a member of the `hammer` tag (the `copper_hammer`, a blow every 3.5 s, and the `bronze_hammer`,
-  bronze-headed, `tool.hitDelayMs` 2500, so there is no spamming; the iron, steel, vulcanite and magmasteel hammers are the same tool with a
-  shorter delay, their heads forged from 4 blooms, steel blooms, refined vulcanite or magmasteel ingots) opens its recipe list, and the hammer's hits forge the pick, dropping
+  bronze-headed, `tool.hitDelayMs` 2500, so there is no spamming; the iron, steel, rimesteel, vulcanite and magmasteel hammers are the same tool with a
+  shorter delay, their heads forged from 4 blooms, steel blooms, rimesteel ingots, refined vulcanite or magmasteel ingots) opens its recipe list, and the hammer's hits forge the pick, dropping
   its result and `byproduct` (a bloom's slag, one per bloom) on top of the anvil. Recipes are data
   (`recipes/forge/<result>.json`, see the top of this file), so another solid metal plugs in with its own files.
 - **Persistence and the wire.** The bloomeries save into `stations.json` (`Bloomeries`) beside the work stations

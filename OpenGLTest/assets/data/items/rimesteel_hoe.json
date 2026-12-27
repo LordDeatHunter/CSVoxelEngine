@@ -1,0 +1,17 @@
+{
+  // Rimesteel Hoe: its head forged at the anvil, hafted in recipes/rimesteel_hoe.json. Tills like the primitive hoe; its
+  // metal sets how fast and for how long. Its hits can leave a short frostburn, and what is weak
+  // to frost takes a harder blow from it (Combat.VersusFrost).
+  // Placeholder sprite from tools/generate-rimesteel-tool-sprites.py (USER_TODO.md).
+  "name": "Rimesteel Hoe",
+  "description": "Right-click dirt or grass to turn it into farmland.",
+  "texture": "assets/textures/items/rimesteel_hoe.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "blockDamage": 5.9,
+  "entityDamage": 6.4,
+  "tool": { "power": 3.75, "hitDelayMs": 195 },
+  "durability": 390,
+  "useDelay": 0.11,
+  "use": { "action": "till" },
+  "onHit": { "trigger": "on_hit", "effect": "frostburn", "chance": 0.08, "scale": 0.2 }
+}

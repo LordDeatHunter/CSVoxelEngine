@@ -1,5 +1,5 @@
 """Draws the metal blades' item sprites: the large swords and their unhafted blades (42x42) in iron, steel, tin, lead, silver,
-gold, bronze and magmasteel, the daggers and their unhafted blades (32x32) in those and copper.
+gold, bronze, rimesteel and magmasteel, the daggers and their unhafted blades (32x32) in those and copper.
 Hand-placed shapes, no noise and no source sprite (listed in USER_TODO.md). The iron dagger's blade alone is the
 user's own drawing, which its map reproduces exactly.
 
@@ -11,7 +11,8 @@ cinder swords and the Bleeding Edge are drawings of their own and are not writte
 and the daggers of bone, claw and stone.
 
 Run from the repo root:
-    python -I tools/generate-blade-sprites.py           (writes the sprites)
+    python -I tools/generate-blade-sprites.py           (writes the sprites that do not exist yet)
+    python -I tools/generate-blade-sprites.py tin lead  (writes those metals' again, over what is there)
     python -I tools/generate-blade-sprites.py --check   (exit 1 if any file differs)
 """
 import os
@@ -30,6 +31,7 @@ METALS = {
     "gold": "5e3a0c 8f5f12 bd861c dcaa28 f0c840 fae27a fff6b8",
     "bronze": "311309 55300f 7f541e a57029 c98d3d e3b061 f5d48c",
     "copper": "3f0d08 731c08 9f3a10 c65c1c e8803a f7a65c ffd49a",
+    "rimesteel": "1c2236 364e6c 56789a 86acc8 a4cfe4 baeafa eafaff",
     "magmasteel": "241318 4e1c1e 802e1c b0431f d9661f f79a3c ffe0a0",
 }
 
@@ -42,6 +44,7 @@ GEMS = {
     "silver": "5a606c bac0ca bac0ca dce0e8",
     "gold": "6e460a dcaa28 dcaa28 f6d250",
     "bronze": "253a5e 3c5e8b 9a6826 bb8536",
+    "rimesteel": "1c2236 364e6c 56789a 86e4fa",
     "magmasteel": "181014 2e1a1c 4e221e 802e1c",
 }
 
@@ -273,13 +276,13 @@ def draw(rows, metal, axis, glints):
     return image
 
 
-def outputs():
+def outputs(metals):
     result = []
 
     def add(name, image):
         result.append((os.path.join(art.ITEMS, name + ".png"), image))
 
-    for metal in METALS:
+    for metal in metals:
         add(metal + "_dagger_head", draw(DAGGER_BLADE, metal, DAGGER_BLADE_AXIS, DAGGER_GLINTS))
         add(metal + "_dagger", draw(DAGGER, metal, DAGGER_AXIS, DAGGER_GLINTS))
         if metal in DAGGER_ONLY:
@@ -291,4 +294,12 @@ def outputs():
 
 
 if __name__ == "__main__":
-    sys.exit(art.run(outputs(), sys.argv[1:]))
+    named = [arg for arg in sys.argv[1:] if not arg.startswith("-")]
+    unknown = [metal for metal in named if metal not in METALS]
+    if unknown:
+        sys.exit("unknown metal: " + ", ".join(unknown))
+    sprites = outputs(named or METALS)
+    # Unless its metal is named, a sprite that is there may be a hand-made one by now and is left alone
+    if not named and "--check" not in sys.argv:
+        sprites = [(path, image) for path, image in sprites if not os.path.exists(path)]
+    sys.exit(art.run(sprites, sys.argv[1:]))

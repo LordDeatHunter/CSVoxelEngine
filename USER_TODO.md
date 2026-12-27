@@ -250,13 +250,13 @@ transparency around the shape.
 ### Large swords and daggers
 
 Made by `tools/generate-blade-sprites.py` (blade and hilt picked by the user from drafts): one drawing in a ramp per metal,
-the swords 42x42 (their own canvas), the daggers 32x32. Re-running overwrites them (`--check` compares), so drop a metal from the script with its
-replacement.
+the swords 42x42 (their own canvas), the daggers 32x32. Re-running writes only missing files; naming a metal overwrites that metal's
+(`--check` compares), so drop a metal from the script with its replacement.
 
 - [ ] **Swords and blades** — `<metal>_sword.png` and `<metal>_sword_head.png` for iron, steel, tin, lead, silver, gold,
-  bronze and magmasteel. Keep the blade alone the same blade as the sword's.
-- [ ] **Metal daggers** — `<metal>_dagger.png` for copper, tin, lead, bronze, silver, gold, iron, steel and
-  magmasteel. One shape, so they read as one family.
+  bronze, rimesteel and magmasteel. Keep the blade alone the same blade as the sword's.
+- [ ] **Metal daggers** — `<metal>_dagger.png` for copper, tin, lead, bronze, silver, gold, iron, steel,
+  rimesteel and magmasteel. One shape, so they read as one family.
 - [ ] **Dagger heads** — `<metal>_dagger_head.png` for the same metals but iron: your
   `iron_dagger_head.png` (final art, not a placeholder) recolored shade for shade. Keep each the same blade as its dagger's.
 - [ ] **Vulcanite dagger head** — `vulcanite_dagger_head.png` (32x32), placed by hand, no script: the blade of your
@@ -315,6 +315,10 @@ replaced entry from its `SPRITES` list with the replacement.
 - [ ] **Hammers above bronze** — `items/{iron,steel,magmasteel}_hammer.png`, their and vulcanite's `_hammer_head.png`,
   made by `tools/generate-hammer-sprites.py` (the bronze hammer's seven head shades
   swapped for each metal's ramp, the haft kept; re-running puts the placeholders back, `--check` compares).
+- [ ] **Rimesteel tools** — `items/rimesteel_{pickaxe,axe,hoe,scythe,hammer}.png` and their `_head.png` (32x32), made by
+  `tools/generate-rimesteel-tool-sprites.py`: steel's silhouettes (the hammer's head your vulcanite one's) with a shading of their
+  own in the rimesteel ingot's pale blue. Keep them apart from steel, silver and iron at a glance; re-running overwrites them, so
+  drop a tool from the script with its replacement.
 - [ ] **Sandworm uniques** — `items/wormscale_tunic.png`.
 - [ ] **Volcano map** — `items/volcano_map.png` from `tools/generate-volcano-map-art.py`: the tower map's parchment
   (read from `tower_map.png`) with its edge scorched and a basalt cone with a glowing vent and a lava run over the middle.

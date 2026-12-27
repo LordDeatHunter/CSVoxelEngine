@@ -103,6 +103,11 @@ public static class MobConfig
     /// frostburn (the Magma Elemental).</summary>
     public const float WeaknessDamageFactor = 2f;
 
+    /// <summary>How many times as hard a weapon that leaves frostburn strikes a kind weak to it (<c>Combat.VersusFrost</c>).
+    /// Far under <see cref="WeaknessDamageFactor"/>, since every blow gets it and the doubled ticks come on top: together
+    /// they keep the Magma Elemental's fight within a boss's time (<c>RimesteelTierTests</c>).</summary>
+    public const float FrostBlowFactor = 1.25f;
+
     // --- Mob loot toss (MobLoot) ---
     // A killed mob's every dropped item leaves its body with this toss on top of a drop's own small
     // pop: a random horizontal heading at MinSpeed..MaxSpeed blocks per second plus Lift upward, so

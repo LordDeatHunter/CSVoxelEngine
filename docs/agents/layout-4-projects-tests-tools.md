@@ -705,9 +705,11 @@ tools/                                # asset generators: models, animation clip
                                       #   cinnabar ore tile's eight shades; USER_TODO.md
   generate-gear-recipes-sprites.py    # deterministic placeholder copper_hammer and copper_hammer_head:
                                       #   palette swaps of the bronze hammer onto fixed ramps; USER_TODO.md
-  generate-blade-sprites.py           # the eight large swords sharing one drawing (iron, steel, tin, lead, silver, gold, bronze,
-                                      #   magmasteel) and their blades, those metals' and copper's daggers and dagger heads,
-                                      #   a ramp per metal; USER_TODO.md; --check
+  generate-blade-sprites.py           # the nine large swords sharing one drawing (iron, steel, tin, lead, silver, gold, bronze,
+                                      #   rimesteel, magmasteel) and their blades, those metals' and copper's daggers and dagger heads,
+                                      #   a ramp per metal; writes only missing files unless metals are named; USER_TODO.md; --check
+  generate-rimesteel-tool-sprites.py  # the rimesteel pickaxe, axe, hoe, scythe and hammer and their heads: steel's and vulcanite's
+                                      #   silhouettes shaded in rimesteel's ramp; USER_TODO.md; --check
   generate-progression-sprites.py     # original galena, argentite, gold, cassiterite and cinnabar tiles and available ore items,
                                       #   plus five-shade swaps for progression gear and materials
   progression_art_common.py           # shared by the progression overhaul's art scripts below: texture paths, hex ramps,

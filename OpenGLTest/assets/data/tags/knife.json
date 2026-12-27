@@ -1,7 +1,7 @@
 {
   // Knives: the tool of the fleshing beam and the leather table (their blocks' "workstation" tool).
   "items": ["item/flint_knife", "item/copper_dagger", "item/tin_dagger", "item/lead_dagger", "item/bronze_dagger",
-    "item/silver_dagger", "item/gold_dagger", "item/iron_dagger", "item/steel_dagger", "item/vulcanite_dagger",
+    "item/silver_dagger", "item/gold_dagger", "item/iron_dagger", "item/steel_dagger", "item/rimesteel_dagger", "item/vulcanite_dagger",
     "item/magmasteel_dagger", "item/obsidian_dagger", "item/fang_dagger", "item/brood_dagger",
     "item/yeti_claw_dagger", "item/sharp_crab_claw"]
 }

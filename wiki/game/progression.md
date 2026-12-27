@@ -108,7 +108,7 @@ one kit below, you lose the trade.
 | Jungle, then the [sandworm](/game/bosses#sandworm) | bronze with good trinkets, up to silver |
 | Frozen wasteland | centipede leather and an iron weapon |
 | Charred land, [hell](/game/layers) | steel or rimesteel, and something that cools you |
-| A volcano's dungeon | rimesteel with a steel or vulcanite weapon |
+| A volcano's dungeon | rimesteel with a steel, vulcanite or (best against its boss) rimesteel weapon |
 | [Sky islands](/game/layers#sky) | magmasteel |
 
 The desert and the snow also ask for [clothes](/game/survival#heat-and-cold), and the [bosses](/game/bosses) have a page of

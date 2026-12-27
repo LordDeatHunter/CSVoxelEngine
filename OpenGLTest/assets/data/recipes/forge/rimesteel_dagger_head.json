@@ -1,0 +1,9 @@
+{
+  // A dagger head, drawn out of two rimesteel ingots on the anvil, in fewer blows than steel's and more than magmasteel's;
+  // hafted in recipes/rimesteel_dagger.json.
+  "input": "item/rimesteel_ingot",
+  "inputCount": 2,
+  "result": "item/rimesteel_dagger_head",
+  "count": 1,
+  "hits": 5
+}
