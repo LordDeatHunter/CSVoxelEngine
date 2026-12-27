@@ -9,6 +9,7 @@ using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Sky.Islands;
 using VoxelEngine.WorldGen.Sky.Wonders;
+using VoxelEngine.WorldGen.Sky.Wonders.Platforms;
 using VoxelEngine.WorldGen.Trees.Shape;
 using Xunit;
 
@@ -17,14 +18,14 @@ namespace VoxelEngine.Tests.WorldGen.Sky.Wonders;
 /// <summary>
 /// The strange islands of a Dynamic world: each kind is there and each island carries one; what one carries is the same
 /// after a cache reset and in the chunks; a hollow can be entered from the open sky; nothing in a grove hovers and its vines
-/// and ledges bear a player; a fall's water is held by its bed, ends clear of the land under it and never moves; and none of
-/// them meets a home of the sky people.
+/// and ledges bear a player; every platform hangs from the rock and is climbed down to from the land; a fall's water
+/// is held by its bed, ends clear of the land under it and never moves; and none of them meets a home of the sky people.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class SkyWonderTests : IDisposable
 {
-    private static readonly SkyIslandFeature[] Wonders = [SkyIslandFeature.Hollow, SkyIslandFeature.Grove, SkyIslandFeature.Falls];
+    private static readonly SkyIslandFeature[] Wonders = [SkyIslandFeature.Hollow, SkyIslandFeature.Grove, SkyIslandFeature.Falls, SkyIslandFeature.Platform];
 
     public SkyWonderTests()
     {
@@ -140,6 +141,54 @@ public sealed class SkyWonderTests : IDisposable
                     foreach (var next in Around(at.X, at.Y, at.Z)) reached.Push(next);
             Assert.True(solid.Count == 0, $"{solid.Count} of {total} cells hover under ({plan.X}, {plan.Y}, {plan.Z}), one at {solid.FirstOrDefault()}");
         }
+    }
+
+    [Fact]
+    public void EveryPlatformHangsFromTheRockAndIsReachedFromTheLandWithoutAFall()
+    {
+        foreach (var plan in Islands(SkyIslandFeature.Platform, 2))
+        {
+            var cells = SkyGrowths.Of(plan).All().ToDictionary(c => (c.X, c.Y, c.Z), c => c.Block);
+            foreach (var ((x, y, z), block) in cells)
+                if (BlockType.IsClimbable(block))
+                    Assert.True(BlockType.IsSolid(CellAt(x, y + 1, z)) || BlockType.IsClimbable(CellAt(x, y + 1, z)), $"a loose strand at ({x}, {y}, {z})");
+
+            foreach (var site in plan.Body.Platforms!)
+            {
+                var tied = cells.Count(c => BlockType.IsClimbable(c.Value) && Math.Abs(c.Key.X - site.X) <= 7 && Math.Abs(c.Key.Z - site.Z) <= 7
+                                            && c.Key.Y > site.Y && BlockType.IsSolid(SkyIslandGenerator.BlockAt(c.Key.X, c.Key.Y + 1, c.Key.Z)));
+                Assert.True(tied >= 3, $"the {site.Style} at ({site.X}, {site.Y}, {site.Z}) hangs by {tied} strands");
+                Assert.True(IsClimbedDownTo(site), $"no way down to the {site.Style} at ({site.X}, {site.Y}, {site.Z})");
+            }
+        }
+    }
+
+    // A walk from the land behind the head of the way: a step up or down a block at a time, and any length of a strand
+    private static bool IsClimbedDownTo(HangingSite site)
+    {
+        var (x, z) = site.Column(site.WayU - (site.ByRim ? 5 : 0), site.WayV + (site.ByRim ? 0 : 2));
+        var y = site.WayTop + 3;
+        while (!BlockType.IsSolid(CellAt(x, y - 1, z)) && y > site.WayTop - 3) y--;
+        var open = new Queue<(int X, int Y, int Z)>([(x, y, z)]);
+        var seen = new HashSet<(int, int, int)>(open);
+        while (open.TryDequeue(out var at))
+        {
+            if (at.Y == site.Y + 1 && site.Column(site.WayU, site.WayV) == (at.X, at.Z)) return true;
+            var climbs = BlockType.IsClimbable(CellAt(at.X, at.Y, at.Z));
+            foreach (var (nx, ny, nz) in ((int X, int Y, int Z)[])[(at.X + 1, at.Y, at.Z), (at.X - 1, at.Y, at.Z), (at.X, at.Y, at.Z + 1), (at.X, at.Y, at.Z - 1),
+                         (at.X + 1, at.Y + 1, at.Z), (at.X - 1, at.Y + 1, at.Z), (at.X, at.Y + 1, at.Z + 1), (at.X, at.Y + 1, at.Z - 1),
+                         (at.X + 1, at.Y - 1, at.Z), (at.X - 1, at.Y - 1, at.Z), (at.X, at.Y - 1, at.Z + 1), (at.X, at.Y - 1, at.Z - 1),
+                         (at.X, at.Y + 1, at.Z), (at.X, at.Y - 1, at.Z)])
+            {
+                // Straight up only on a strand, and nowhere but onto footing or a strand
+                if ((nx, nz) == (at.X, at.Z) && ny > at.Y && !climbs || Math.Max(Math.Abs(nx - site.X), Math.Abs(nz - site.Z)) > 24) continue;
+                if (!BlockType.IsSolid(CellAt(nx, ny - 1, nz)) && !BlockType.IsClimbable(CellAt(nx, ny, nz))) continue;
+                if (BlockType.IsSolid(CellAt(nx, ny, nz)) || BlockType.IsSolid(CellAt(nx, ny + 1, nz))) continue;
+                if (seen.Add((nx, ny, nz))) open.Enqueue((nx, ny, nz));
+            }
+        }
+
+        return false;
     }
 
     private static IEnumerable<(int X, int Y, int Z)> Around(int x, int y, int z)

@@ -468,6 +468,7 @@ OpenGLTest/
       SkyGroundConfig.cs       # a Dynamic world's sky ground: soil and flanks, woods, trees, plants, ponds, balancing stones
       SkyCaveConfig.cs         # the caves in the large sky islands: which have them, the rock kept, kinds, openings, what is in them
       SkyWonderConfig.cs       # the strange islands: how often, the hollow's room and garden, the grove, the waterfall
+      HangingPlatformConfig.cs # the platforms hung under islands: how often, tries, strand and climb limits, wear, chests, calm
       SkyHomeConfig.cs         # the sky people's homes: cells, shares, tries, foot and path limits, the hamlet, the foxes' draw
       SkyHarvestConfig.cs      # the sky's wild harvest: millet and tea clumps, lantern pods
       SkyIslandConfig.cs       # the sky layer's worldgen (L-12): island zones (Zone*: cells, sizes, tiers, gap),

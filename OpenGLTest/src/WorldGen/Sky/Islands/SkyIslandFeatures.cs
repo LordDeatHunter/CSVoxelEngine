@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.WorldGen.Sky.Ground;
 using VoxelEngine.WorldGen.Sky.Wonders;
+using VoxelEngine.WorldGen.Sky.Wonders.Platforms;
 using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.WorldGen.Sky.Islands;
@@ -37,7 +38,8 @@ internal static class SkyIslandFeatures
             return size >= SkyWonderConfig.GroveMinReach ? SkyIslandFeature.Grove : SkyIslandFeature.None;
         roll -= SkyWonderConfig.GroveChance;
         if (roll < SkyWonderConfig.FallsChance) return SkyIslandFeature.Falls;
-        return SkyIslandFeature.None;
+        roll -= SkyWonderConfig.FallsChance;
+        return roll < HangingPlatformConfig.Chance && size >= HangingPlatformConfig.MinReach ? SkyIslandFeature.Platform : SkyIslandFeature.None;
     }
 
     /// <summary>How far a feature may hang under its island's land.</summary>
@@ -45,6 +47,7 @@ internal static class SkyIslandFeatures
     {
         SkyIslandFeature.Grove => SkyWonderConfig.GroveHang,
         SkyIslandFeature.Falls => SkyWonderConfig.FallMaxLength,
+        SkyIslandFeature.Platform => HangingPlatformConfig.Hang,
         _ => 0,
     };
 
@@ -57,6 +60,7 @@ internal static class SkyIslandFeatures
         SkyIslandFeature.Hollow => HollowCarver.TryCarve(plan, land) ?? land,
         SkyIslandFeature.Grove => BuildGrove(plan, land),
         SkyIslandFeature.Falls => FallDigger.TryDig(plan, land) ?? land,
+        SkyIslandFeature.Platform => HangingSiteSearch.TryHang(plan, land) ?? land,
         _ => SkyPonds.TryDig(plan, land) ?? land,
     };
 

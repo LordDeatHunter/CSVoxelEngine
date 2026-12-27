@@ -1238,11 +1238,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           SkyCellMask.cs       # the cells of a body while it is built, one bit each
           SkyIslandPockets.cs  # scoops the pockets out of the underside and the low flanks
           SkyPocket.cs         # one pocket's shape
-          SkyIslandBody.cs     # the built land: every column's spans, the feature, the level spots asked for
+          SkyIslandBody.cs     # the built land: every column's spans, the feature, its platforms' places, the level spots asked for
           SkyIslandBodies.cs   # the cache of built bodies
           SkySpan.cs           # one run of cells of a column, with the water on it
           SkySpanParts.cs      # the biggest connected piece of a set of spans, all that is kept of a body
-          SkyIslandFeature.cs  # what an island carries: None, Lake, Orchard, Hollow, Grove, Falls
+          SkyIslandFeature.cs  # what an island carries: None, Lake, Orchard, Hollow, Grove, Falls, Platform
           SkyIslandFeatures.cs # the feature roll and how each is built into the finished land
           SkyIslandGround.cs   # the queries for what stands on or hangs under an island: TryFindLevel, TryUnderside
         Wonders/               # the strange islands (see "Strange islands"), namespace VoxelEngine.WorldGen.Sky.Wonders
@@ -1259,6 +1259,21 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           FallDigger.cs        # digs the pond and the stream's bed to the rim
           SkySpill.cs          # that bed: the stream's columns and the lanes it leaves the land in
           SkyFall.cs           # lays the stream and the fall that frays into spray
+          Platforms/           # the platforms hung under islands, namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms
+            HangingStyle.cs    # the nine designs
+            HangingMeasure.cs  # a floor's half sizes, the air over it and the lane of its way, by design and hash
+            HangingSite.cs     # one platform's place: floor, turn, way down; its own (u, v) and the room it keeps
+            HangingSiteSearch.cs # finds the places on the finished land and digs the shafts
+            HangingPlatforms.cs  # builds an island's platforms into its growth; KeepsClear, IsNear
+            PlatformKit.cs     # lays cells in (u, v): lanes, strands up to the rock, corners, trimmed vines
+            PlatformBlocks.cs  # the blocks they are built of
+            PlatformWay.cs     # the jetty and gallows with the landing, or the well head over a shaft
+            PlatformRoof.cs    # the hipped slate roof
+            PlatformGoods.cs   # rails, stores, benches, chests, flower beds
+            WoodenPlatforms.cs # the plank deck, the mooring with its crane, the two tiers, the lookout
+            BrokenPlatform.cs  # the deck that lost a corner and sags
+            StonePlatforms.cs  # the terrace and the round dais
+            RoofedPlatforms.cs # the tea pavilion and the hut
         Caves/                 # the caves in the large islands (see "Sky caves"), namespace VoxelEngine.WorldGen.Sky.Caves
           SkyCaveCarver.cs     # the roll, and the carving: chambers, ways, mouths, holes in roof and belly, pools
           SkyCaveRock.cs       # what rock a cave may take, on a lattice, and how far a mouth has to the open sky

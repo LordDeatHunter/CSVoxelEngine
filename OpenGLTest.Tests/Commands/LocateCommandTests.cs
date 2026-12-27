@@ -214,7 +214,8 @@ public sealed class LocateCommandTests
         var feet = new Vector3(0.5f, 500f, 0.5f);
         foreach (var ask in new Func<IWorldSource?, (string Text, ChatLink? Link)>[]
                  {
-                     map => LocateCommand.HollowIsland(feet, map), map => LocateCommand.HangingGrove(feet, map), map => LocateCommand.SkyWaterfall(feet, map)
+                     map => LocateCommand.HollowIsland(feet, map), map => LocateCommand.HangingGrove(feet, map), map => LocateCommand.SkyWaterfall(feet, map),
+                     map => LocateCommand.HangingPlatform(feet, map)
                  })
         {
             WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
