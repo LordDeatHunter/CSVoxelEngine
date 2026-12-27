@@ -113,7 +113,7 @@ public sealed class SkyGroundTests : IDisposable
     /// <summary>Every island column of the chunk column with the cells of each island over it, top down.</summary>
     private static IEnumerable<(int X, int Z, int[] Cells)> IslandColumns(int chunkX, int chunkZ)
     {
-        Span<(int Bottom, int Top)> spans = stackalloc (int, int)[SkyIslands.MaxIslandsPerBox];
+        Span<(int Bottom, int Top)> spans = stackalloc (int, int)[SkyIslandGenerator.MaxSpans];
         var columns = new List<(int, int, int[])>();
         for (var lx = 0; lx < Chunk.Size; lx++)
         for (var lz = 0; lz < Chunk.Size; lz++)

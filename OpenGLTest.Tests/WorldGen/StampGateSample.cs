@@ -207,7 +207,7 @@ internal static class StampGateSample
         for (var dz = -ring; dz <= ring; dz++)
         {
             if (Math.Max(Math.Abs(dx), Math.Abs(dz)) != ring) continue;
-            if (SkyIslands.TryGetIsland(gx0 + dx, gz0 + dz, out var island))
+            if (LegacySkyIslands.TryGetIsland(gx0 + dx, gz0 + dz, out var island))
                 return ((int)MathF.Floor(island.CenterX) >> Chunk.SizeShift, (int)MathF.Floor(island.CenterZ) >> Chunk.SizeShift);
         }
 

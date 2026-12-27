@@ -27,7 +27,7 @@ public sealed class SkyOrchardTests
         for (var ring = 0; ring < 200 && found.Count < want; ring++)
         for (var gx = -ring; gx <= ring; gx++)
         for (var gz = -ring; gz <= ring; gz++)
-            if (Math.Max(Math.Abs(gx), Math.Abs(gz)) == ring && found.Count < want && SkyIslands.TryGetIsland(gx, gz, out var island)
+            if (Math.Max(Math.Abs(gx), Math.Abs(gz)) == ring && found.Count < want && LegacySkyIslands.TryGetIsland(gx, gz, out var island)
                 && keep(island))
                 found.Add(island);
         Assert.True(found.Count > 0, "no island found");
