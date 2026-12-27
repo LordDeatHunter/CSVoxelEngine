@@ -132,7 +132,7 @@ at 2, the charred land's scorchbacks, salamanders and wisps at 3), whose own num
 twice at home. The place's tier (`RegionDanger.TierAt`) is a pure 0..3, the highest of the distance
 from the origin (0 inside `RegionStarterRadiusBlocks`, 1, 2 past `RegionMidRadiusBlocks`, 3 past
 `RegionFarRadiusBlocks`), the biome (`RegionDanger.BiomeTier`, following the progression ladder in
-`recipes-and-metalworks.md`, "Progression pacing": the desert 1, the jungle and the taiga 2, the frozen and charred lands
+`recipes-and-metalworks.md`, "Progression pacing": the desert and the taiga 1, the jungle 2, the frozen and charred lands
 3, every other 0) and the depth (any cave 1, from cave difficulty tier
 `RegionDeepCaveTier` 2, within `RegionBarrierMarginBlocks` of the barrier 3; read through `CaveDifficulty.TierAt`, so the
 caves keep one scale). The tier scales `Mob.MaxHealth` and every blow the managers bill (`Mob.DangerDamage`) by
@@ -574,7 +574,7 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   petals (`Guard_n`), a crown of seven petals (`Petal_n`) and lantern tendrils; a dead heart's part gives way to its dark
   twin (`HeartDead_n`). The stag stands about 9 blocks to the tops of the trees it has for antlers (`AntlerR/L`), its front
   bark and stone, its rump an open glowing wound: the weak side. Both rigs also hold the things their attacks raise.
-- **Magma Elemental** (`MagmaElemental`, `magma_elemental.json`, hp 5000, `fireProof`): the volcano
+- **Magma Elemental** (`MagmaElemental`, `magma_elemental.json`, hp 4300, `fireProof`, weak to frost): the volcano
   dungeon's living-magma boss (see "Volcano dungeon mobs" in `realm-mobs.md`), about 6 blocks tall on a 3-block foot of melt (`foot_1..3`, three more tiers of the skirt, each wider and a little turned, the last widest where the lava cuts it, their sides cut from the skirt's own plates; and `waist_core`, which closes the joint of waist and skirt in a lean; both built by `tools/build-magma-elemental-foot.py`; the rig is drawn `StandRise` over
   the lava, so the foot reaches down into it), legless: a molten column on a flared, stepped foot, a plated chest with a glowing core, a basalt-framed head and long clawed arms.
   y = 0 is the lava surface and the model has no puddle of its own: it stands in the real lava, its base reaching 8 px
@@ -631,8 +631,8 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   owns one leg pair as children, `LegR<n>` and `LegL<n>` with a `...Lower`, shaped like a crawler leg (along X,
   the knee straight out from the hip) for `LegIk`; a clip-driven centipede plays `walk`, a traveling wave whose
   pairs step 0.14 of a cycle apart. Clips: `idle`, `walk`, `bite` with `impact`, `hurt` and `death`.
-- **The jungle at zone 3 (PR-11, retuned to the ladder 2026-12-23).** The jungle is made for full bronze and a bronze
-  weapon (see "Progression pacing" in `recipes-and-metalworks.md`): its natives carry `homeTier` 2, the centipede
+- **The jungle at zone 4 (PR-11, after the pyramid since 2026-12-27).** The jungle is made for bronze with good trinkets, up
+  to silver (see "Progression pacing" in `recipes-and-metalworks.md`): its natives carry `homeTier` 2, the centipede
   (hp 120, bite 41) and the corpse bloom (hp 96, burst 36, a 12 s cloud) sit there, and two predators join the jungle's spawn table (`WildlifeSpawnRules`):
   - **Jungle Stalker** (`JungleStalker`, `jungle_stalker.json`, hp 102, `WildlifeConfig.Stalker*`): a big cat that hunts
     whoever comes within its notice range. It creeps up with no health bar (`ShowsHealthbar` waits for `IsRevealed`:
@@ -840,8 +840,8 @@ take a new species from it instead of naming it; adding one means a class (or a 
   - `FireWispTests` (leash, guard range, the bolt's burn, the truce and its end, the trail schema),
     `FireWispSpawnTests`; `visual-examples/fire-mobs.json`. Known gaps: no sounds (`plans/TODO.md`); with a
     friend standing nearer than a trespasser the wisp minds neither (it is handed the nearest target only).
-- **Frost mobs** (the Frozen wasteland mostly, the Taiga a little: each has a `Frozen` and a much lighter `Taiga`
-  rule, `Highland: true`; all three are made for zone 5, `homeTier` 3, `ZoneLadderTests` `[5]`). Their ranged and
+- **Frost mobs** (the Frozen wasteland's alone, one `Frozen` rule each, `Highland: true`; the Taiga is walked in leather and
+  has none but the yeti of a lived-in igloo; all three are made for zone 5, `homeTier` 3, `ZoneLadderTests` `[5]`). Their ranged and
   area attacks are `FrostAttacks`, a `WildlifeManager` component that reads the animals' clip events, flies two
   `MobMissiles` lists (`Boulders`, `FrostBolts`, drawn and mirrored through `ThrowAction` like every mob missile) and
   chills through `IMobTarget.Chill` (the local player's `ClimateExposure`, a `ServerPlayer`'s own gauge), so the

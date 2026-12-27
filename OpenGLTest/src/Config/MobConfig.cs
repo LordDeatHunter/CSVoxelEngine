@@ -99,7 +99,8 @@ public static class MobConfig
     public const float MobSuffocationDamageShare = 0.05f;
 
     /// <summary>How many times as hard a status effect a mob kind is weak to (its entity file's <c>weakTo</c>: the
-    /// mummies' and the pharaoh's <c>burning</c>) bites, and a water spell hits a kind water hurts.</summary>
+    /// mummies' and the pharaoh's <c>burning</c>) bites, a water spell hits a kind water hurts and a frost spell one weak to
+    /// frostburn (the Magma Elemental).</summary>
     public const float WeaknessDamageFactor = 2f;
 
     // --- Mob loot toss (MobLoot) ---
@@ -888,7 +889,7 @@ public static class MobConfig
     // --- The regional danger ladder (RegionDanger, PR-12): the surface's goblins, slimes and wild
     // animals are tougher the farther from the world's origin, in the later biomes and the deeper they spawn. Tier 0 is
     // the starter ring (within RegionStarterRadiusBlocks of the origin on the surface); tier 1 the rest of the near world,
-    // the desert and the shallow caves; tier 2 past RegionMidRadiusBlocks, the jungle, the taiga and the deep caves; tier
+    // the desert, the taiga and the shallow caves; tier 2 past RegionMidRadiusBlocks, the jungle and the deep caves; tier
     // 3 past RegionFarRadiusBlocks, the frozen wastes, the charred land and near the barrier. A biome's native kinds name
     // their homeTier and are raised only past it. A tier scales health and damage by 1 + tier * RegionDangerPerTier,
     // gentle, so the distance never pushes an early zone's mobs past the kit that zone is made for. ---

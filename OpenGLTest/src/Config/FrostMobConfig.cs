@@ -4,14 +4,13 @@ namespace VoxelEngine.Config;
 /// The frost lands' lesser hunters beside the yeti (<see cref="YetiConfig"/>): the frost stalker, a pale cat that hunts
 /// in packs in the open (<c>JungleStalker</c> on <c>StalkerTuning.Frost</c>), and the frost wisp, a small spirit that
 /// follows a player, drains their warmth from close by and casts chilling bolts (<c>FrostWisp</c>). Both are made for
-/// zone 5's kit (centipede leather and an iron weapon) and live mostly on the frozen wasteland.
+/// zone 5's kit (centipede leather and an iron weapon) and live on the frozen wasteland alone.
 /// </summary>
 public static class FrostMobConfig
 {
     // --- Frost stalker: quicker to spring and to come back than the jungle's, never hidden, and its bite leaves
     // frostburn. A pack of StalkerGroupMin..Max spawns together ---
     public const float StalkerFrozenSpawnWeight = 2.6f;
-    public const float StalkerTaigaSpawnWeight = 0.4f;
     public const int StalkerGroupMin = 2;
     public const int StalkerGroupMax = 3;
     public const float StalkerHeight = 1.3f;
@@ -42,7 +41,6 @@ public static class FrostMobConfig
     // WispDrainRadiusBlocks of it loses warmth at WispDrainPerSecond of the gauge. Hurt, it stays angry for
     // WispAngerSeconds ---
     public const float WispFrozenSpawnWeight = 2.2f;
-    public const float WispTaigaSpawnWeight = 0.35f;
     public const int WispGroupMin = 1;
     public const int WispGroupMax = 3;
     public const float WispHeight = 0.9f;

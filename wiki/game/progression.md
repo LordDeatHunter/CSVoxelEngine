@@ -103,10 +103,10 @@ one kit below, you lose the trade.
 |---|---|
 | Around the spawn, forests | whatever you have |
 | Desert, with mummies at night | a flint, obsidian or crab-claw dagger and some leather |
-| [Battle tower](/game/battle-tower) | full leather and one of those daggers |
-| Jungle | full bronze and a bronze weapon |
-| Sandworm, desert pyramid | bronze with good trinkets, up to silver |
-| Taiga, then the frozen wasteland | centipede leather and an iron weapon |
+| [Battle tower](/game/battle-tower), taiga | full leather and one of those daggers |
+| [Desert pyramid](/game/places#desert-pyramid) and its [pharaoh](/game/bosses#pharaoh) | full bronze and a bronze weapon |
+| Jungle, then the [sandworm](/game/bosses#sandworm) | bronze with good trinkets, up to silver |
+| Frozen wasteland | centipede leather and an iron weapon |
 | Charred land, [hell](/game/layers) | steel or rimesteel, and something that cools you |
 | A volcano's dungeon | rimesteel with a steel or vulcanite weapon |
 | [Sky islands](/game/layers#sky) | magmasteel |
@@ -122,8 +122,8 @@ that applies counts.
 | Step | Distance from the world's center | Land | Depth |
 |---|---|---|---|
 | 0 | within about 600 blocks | forest, steppe, savanna and the rest | the surface |
-| 1 | farther out | desert | any cave |
-| 2 | past about 1500 blocks | jungle, taiga | the deep caves |
+| 1 | farther out | desert, taiga | any cave |
+| 2 | past about 1500 blocks | jungle | the deep caves |
 | 3 | past about 2500 blocks | frozen, Charred | just above the barrier |
 
 A land's own creatures are already made for it and are not raised twice. Cave, hell, sky and tower mobs and the bosses

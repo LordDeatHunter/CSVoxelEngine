@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Status;
 using Xunit;
 
 namespace VoxelEngine.Tests.Entities.CaveMobs;
@@ -53,6 +55,18 @@ public sealed class MagmaFightTests
         awake.UntilVulnerable();
         awake.Strike(20);
         Assert.True(awake.Boss.Health < awake.Boss.MaxHealth);
+    }
+
+    [Fact]
+    public void FrostburnBitesItHarderThanOtherHarmThroughItsCrust()
+    {
+        var rig = new MagmaFightRig(1, MagmaFightRig.FighterAt(5f, 0f));
+        rig.UntilVulnerable();
+        var frost = StatusEffectRegistry.Require(Mob.FrostEffect);
+        Assert.True(StatusEffects.Apply(rig.Boss, frost.Name));
+        var before = rig.Boss.Health;
+        Assert.True(rig.RunUntil(() => rig.Boss.Health < before, frost.TickSeconds + 1f), "the cold never bit");
+        Assert.True(before - rig.Boss.Health > StatusEffectSet.DamagePerTick(frost.DamageShare, rig.Boss.MaxHealth));
     }
 
     [Fact]

@@ -101,11 +101,16 @@ internal sealed class FormWorld
     }
 
     /// <summary>What a hit of <paramref name="cast"/> on <paramref name="mob"/> is multiplied by: an undead one takes
-    /// what the tuning says (glow), every meal the cast has eaten adds its share (devour), and a spell of water hits a mob
-    /// water hurts <see cref="MobConfig.WeaknessDamageFactor"/> times as hard.</summary>
+    /// what the tuning says (glow), every meal the cast has eaten adds its share (devour), and a spell of water on a mob
+    /// water hurts, or of frost on one weak to it, hits <see cref="MobConfig.WeaknessDamageFactor"/> times as hard.</summary>
     public static float DamageFactor(FormCast cast, Mob mob) =>
-        DamageFactor(cast.Traits.Tuning, cast.Meals, mob.IsUndead)
-        * (cast.Traits.Wets && mob.Harm.Water ? MobConfig.WeaknessDamageFactor : 1f);
+        DamageFactor(cast.Traits.Tuning, cast.Meals, mob.IsUndead) * WeaknessFactor(cast.Traits, mob);
+
+    /// <summary>What a spell of <paramref name="traits"/> is multiplied by on <paramref name="mob"/> for the water or
+    /// the frost in it.</summary>
+    public static float WeaknessFactor(SpellTraits traits, Mob mob) =>
+        (traits.Wets && mob.Harm.Water) || (mob.IsWeakToFrost && traits.Leaves(Mob.FrostEffect))
+            ? MobConfig.WeaknessDamageFactor : 1f;
 
     /// <summary>What a hit is multiplied by under <paramref name="tuning"/> after <paramref name="meals"/> meals, on an
     /// <paramref name="undead"/> mob or not.</summary>

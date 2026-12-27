@@ -97,6 +97,9 @@ Cross-references inside the docs such as `see "Chunk drawing" below` name a sect
   run it on the authoritative side, put what a client needs on the wire (or derive it from what is already there), and
   add a loopback `GameServerTests`/`NetworkEntitySyncTests` case. Do not ship a feature with a new "known gap" in
   `multiplayer.md` (see "Multiple players and chat").
+- **Machines cost more and more** (the user's rule). Each step up the machine ladder takes far more material than the one before
+  it, until a late machine would take insanely long to pay for by hand and only the machines and automation before it make it
+  reasonable. Hold every new or changed machine recipe to that, and never let a machine need what only itself can make.
 - **Tuning constants** live in `src/Config/` classes; animation curves in `MathUtils`.
 - **Release builds only** (SDK 10 / C# 14, see above). The working tree is **CRLF**: use the `crlf-safe-edit` skill for any
   scripted or bulk edit.

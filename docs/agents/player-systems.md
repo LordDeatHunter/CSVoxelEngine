@@ -1034,8 +1034,8 @@ visually (see "DevStudio" in `dev-tools.md`).
 The **Metalworks** branch (page `metalworks`) follows the station chain (the `campfire` quest in Survival, then the potter's table, the kiln, fire bricks and
 coke, the smeltery and its faucet, the bloomery and bellows, the anvil and steel, one `build` quest per structure), each
 gated furnace behind the quest for its found part along the ladder: `skeletons` (the tower) -> `alloy_crucible` ->
-`alloy_furnace` -> `bronze` -> `bronze_kit` -> `masters_tuyere` (the jungle) -> `bloomery` -> `iron`, and `iron` ->
-`sealed_retort` (the pyramid) -> `steel_bloom`; `anvil` follows `bronze`, `chain_mail` (bronze chain and a bronze tunic)
+`alloy_furnace` -> `bronze` -> `bronze_kit` -> `masters_tuyere` (the jungle) -> `bloomery` -> `iron`, and `bronze_kit` ->
+`sealed_retort` (the pyramid, before the jungle), which with `iron` leads to `steel_bloom`; `anvil` follows `bronze`, `chain_mail` (bronze chain and a bronze tunic)
 the anvil, and `trip_hammer` the water wheel and the anvil. The **Leatherworking** branch (the same page, `labels/leatherworking.json`)
 the four leather steps, its `leather` quest a parent of the bellows, and `centipede_leather` (obtain it and cut a
 centipede tunic) after the tanning vat. The **Machines** branch (page `machines`, `labels/machines.json`) leaves the bronze kit for the handsaw, sets it on a workbench

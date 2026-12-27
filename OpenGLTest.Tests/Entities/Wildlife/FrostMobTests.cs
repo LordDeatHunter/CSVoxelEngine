@@ -49,12 +49,12 @@ public sealed class FrostMobTests
     [Theory]
     [InlineData(WildlifeKind.FrostStalker)]
     [InlineData(WildlifeKind.FrostWisp)]
-    public void TheyLiveOnTheFrozenWastelandFarMoreThanInTheTaigaAndNowhereElse(WildlifeKind kind)
+    public void TheyLiveOnTheFrozenWastelandAloneAndNotInTheTaiga(WildlifeKind kind)
     {
-        Assert.True(Weight(kind, Biome.Frozen) > Weight(kind, Biome.Taiga) * 2f);
-        Assert.True(Weight(kind, Biome.Taiga) > 0f);
+        // Made for a kit far past the leather the taiga is walked in
+        Assert.True(Weight(kind, Biome.Frozen) > 0f);
         foreach (var biome in Enum.GetValues<Biome>())
-            if (biome is not (Biome.Frozen or Biome.Taiga)) Assert.Equal(0f, Weight(kind, biome));
+            if (biome != Biome.Frozen) Assert.Equal(0f, Weight(kind, biome));
     }
 
     [Fact]

@@ -145,13 +145,10 @@ public static class WildlifeSpawnRules
         new(WildlifeKind.KingCrab, KingCrabConfig.SpawnWeight,
             [Biome.Forest, Biome.Desert, Biome.Taiga, Biome.Steppe, Biome.Savanna, Biome.Jungle], NearWater: true,
             Beach: true),
-        // The frost lands' hunters: many on the frozen wasteland, few in the taiga
+        // The frost lands' hunters: the frozen wasteland's alone, since the taiga is walked in leather (the ladder's zone 2)
         new(WildlifeKind.Yeti, YetiConfig.FrozenSpawnWeight, [Biome.Frozen], Highland: true),
-        new(WildlifeKind.Yeti, YetiConfig.TaigaSpawnWeight, [Biome.Taiga], Highland: true),
         new(WildlifeKind.FrostStalker, FrostMobConfig.StalkerFrozenSpawnWeight, [Biome.Frozen], Highland: true),
-        new(WildlifeKind.FrostStalker, FrostMobConfig.StalkerTaigaSpawnWeight, [Biome.Taiga], Highland: true),
         new(WildlifeKind.FrostWisp, FrostMobConfig.WispFrozenSpawnWeight, [Biome.Frozen], Highland: true),
-        new(WildlifeKind.FrostWisp, FrostMobConfig.WispTaigaSpawnWeight, [Biome.Taiga], Highland: true),
         // The desert's scavenger arrives by day; the caves' giant scarab walks the sand by night
         new(WildlifeKind.Vulture, VultureConfig.SpawnWeight, [Biome.Desert], Hours: CritterHours.Day),
         new(WildlifeKind.GiantScarab, GiantScarabConfig.SurfaceSpawnWeight, [Biome.Desert], Hours: CritterHours.Night),

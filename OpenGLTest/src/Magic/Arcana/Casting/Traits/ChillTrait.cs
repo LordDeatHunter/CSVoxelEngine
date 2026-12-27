@@ -1,5 +1,6 @@
 using System.Numerics;
 using VoxelEngine.Content.StatusEffects;
+using VoxelEngine.Entities;
 using VoxelEngine.Magic.Arcana.Casting.Self;
 using VoxelEngine.Status;
 
@@ -11,7 +12,7 @@ namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 internal sealed class ChillTrait : ISpellTrait
 {
     /// <summary>The status effect a chill leaves.</summary>
-    public const string Effect = "frostburn";
+    public const string Effect = Mob.FrostEffect;
 
     public string Id => "chill";
 

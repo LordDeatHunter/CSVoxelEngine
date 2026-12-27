@@ -3,8 +3,11 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Hazards;
 using VoxelEngine.Magic;
+using VoxelEngine.Magic.Arcana;
+using VoxelEngine.Magic.Arcana.Casting;
 using VoxelEngine.Magic.Arcana.Casting.Forces;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
@@ -80,6 +83,24 @@ public sealed class ElementWeaknessTests : IDisposable
         var soaked = StatusEffectRegistry.Require(MobWater.SoakedEffect);
         _s.TickUntil(() => _s.InboxOf(_client).Entities.Any(e => (e.Effects & soaked.Bit) != 0),
             "the client saw the magmaborn soaked");
+    }
+
+    [Fact]
+    public void FrostHitsTheMagmaElementalHarderAndNoOtherElementDoes()
+    {
+        SpellTraits Spell(string heart)
+        {
+            Assert.True(SpellCircle.TryParse($"{heart}:_,_,_,_", out var circle));
+            Assert.True(CircleCompiler.TryCompile(circle, out var reading, out _));
+            return SpellTraits.Of(reading);
+        }
+
+        var boss = Lone(MagmaElemental.EntityName);
+        var yeti = Lone("yeti");
+        Assert.True(FormWorld.WeaknessFactor(Spell("frost"), boss) > 1f);
+        Assert.Equal(1f, FormWorld.WeaknessFactor(Spell("frost"), yeti));
+        Assert.Equal(1f, FormWorld.WeaknessFactor(Spell("water"), boss));
+        Assert.Equal(1f, FormWorld.WeaknessFactor(Spell("blood"), boss));
     }
 
     [Fact]

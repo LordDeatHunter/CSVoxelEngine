@@ -10,10 +10,9 @@ namespace VoxelEngine.Config;
 /// </summary>
 public static class YetiConfig
 {
-    // --- Spawning: a wildlife land rule each for its two biomes (WildlifeSpawnRules.All); many in the frozen
-    // wasteland, few in the taiga. It hunts alone or with one mate (GroupMin..GroupMax) ---
+    // --- Spawning: one wildlife land rule (WildlifeSpawnRules.All), the frozen wasteland's; in the taiga one lives
+    // only in an igloo. It hunts alone or with one mate (GroupMin..GroupMax) ---
     public const float FrozenSpawnWeight = 2.2f;
-    public const float TaigaSpawnWeight = 0.35f;
     public const int GroupMin = 1;
     public const int GroupMax = 2;
 

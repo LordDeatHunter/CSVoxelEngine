@@ -7,7 +7,7 @@
   "deathSfx": "dire_boar_death",
   // The frost lands' three-meter brute, zone 5's common hostile mob (Yeti, YetiConfig): it roars (which builds the
   // cold gauge), swipes, slams the ground for a shock ring and lobs boulders. Hunts alone or in pairs, day and night,
-  // many on the frozen wasteland and few in the taiga (WildlifeSpawnRules); some live in igloos.
+  // on the frozen wasteland (WildlifeSpawnRules); some live in igloos.
   // Model and skin from tools/generate-yeti-model.py (USER_TODO.md).
   "blood": { "color": [150, 20, 20] },
   // Its numbers are made for the frozen wasteland's danger tier (RegionDanger), which does not raise it again

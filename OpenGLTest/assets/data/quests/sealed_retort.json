@@ -3,8 +3,8 @@
   "description": "Steel is carburized in a Sealed Retort fitted into the alloy furnace. The pharaoh's treasury under a desert pyramid keeps one.",
   "icon": "item/sealed_retort",
   "page": "metalworks",
-  "pos": [24, 7],
-  "parents": ["iron"],
+  "pos": [19, 8.5],
+  "parents": ["bronze_kit"],
   "requirements": [
     { "type": "obtain", "item": "item/sealed_retort" }
   ]

@@ -53,6 +53,15 @@ internal sealed class SpellTraits
         }
     }
 
+    /// <summary>Whether a trait of the spell leaves the status effect <paramref name="effect"/> on a mob
+    /// (<see cref="ISpellTrait.MobEffect"/>), the strongest or not.</summary>
+    public bool Leaves(string effect)
+    {
+        foreach (var (trait, _) in _bound)
+            if (trait.MobEffect == effect) return true;
+        return false;
+    }
+
     /// <summary>The traits of <paramref name="reading"/>, strongest first as the reading lists them.</summary>
     public static SpellTraits Of(SpellReading reading)
     {

@@ -218,8 +218,8 @@ under the torso) checked at startup (each kind's `ValidateContent` over `EntityC
   brute: in `CaveMagmabornMeleeReach` and off its cooldown it plays `melee`, and at its `impact` every non-immune target still
   in reach takes `MeleeDamage`, a heavy knockback and `burning` (`CaveMagmabornBurnScale`). A player barely shoves it.
   It stands in lava unhurt and water is what hurts it (`weakTo: ["soaked"]`, `MobWater`): it steams and hisses in a pool or
-  a stream and dies of it in a few seconds, and a water spell hits it double and leaves it dripping. The cinder knight and
-  the Magma Elemental have no such weakness.
+  a stream and dies of it in a few seconds, and a water spell hits it double and leaves it dripping. The cinder knight has
+  no such weakness, and the Magma Elemental's is frost.
 - **The depth tier** (`CaveDifficulty`, GL-free): 0 at or above `WorldGenerationConfig.CaveEchoBottomY`, one more per
   `MobConfig.CaveDifficultyBandBlocks` below it, clamped to `CaveMaxTier`; `1 + tier * CaveDifficultyPerTier`, capped at
   `CaveDifficultyMaxMultiplier`, scales the pool and damage through `LayerDifficulty.ScaleBy`. It is fixed at spawn
@@ -290,7 +290,8 @@ shardling's cast with a wider wind-up to clear its hood.
   in the item byte and `ClientMirror`'s reconcile, saves by kind name with the tier, DevStudio's ENTITIES tab (tier 0).
   Tests: `VolcanoDungeonMobTests`, `VolcanoGarrisonsTests`, `CaveMobTests` (the shared bases).
   `visual-examples/volcano-shaft.json` films the guards in their halls.
-- **The Magma Elemental** (`magma_elemental.json`, hp 5000, `fireProof`; never scaled:
+- **The Magma Elemental** (`magma_elemental.json`, hp 4300, `fireProof`, `weakTo` frostburn: its ticks bite double and go
+  through the crust, and a frost spell's own hit is doubled too, `FormWorld.WeaknessFactor`, `SpellStages`; never scaled:
   `CaveMobManager` builds it at tier 0) is the dungeon's boss, a `CaveMob` that lives in the chamber's lava and never
   walks. Its tuning is `Config/MagmaElementalConfig`. Three classes share the job:
   - **The body** (`MagmaElemental`, the same on both sides): its seventeen clips are all counted with the attacks

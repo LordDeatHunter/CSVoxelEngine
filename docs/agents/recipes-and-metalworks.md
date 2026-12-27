@@ -239,13 +239,16 @@ The ladder is the reference for every later number. The player has 100 HP and ar
 |---|---|---|
 | 0 | spawn, forest | bare hands to flint knife |
 | 1 | desert surface (mummies at night) | flint, obsidian or crab dagger, some leather |
-| 2 | battle tower, Skeleton King | full leather and a primitive dagger (flint, obsidian, crab); hard but fair |
-| 3 | jungle | full bronze and a bronze weapon |
-| 4 | sandworm, desert pyramid | bronze with good trinkets, up to silver |
-| 5 | taiga, then the frozen wasteland | centipede leather (armor about iron's, warm) and an iron weapon |
+| 2 | battle tower, Skeleton King; beside it the taiga's surface | full leather and a primitive dagger (flint, obsidian, crab); hard but fair |
+| 3 | desert pyramid, Pharaoh | full bronze and a bronze weapon |
+| 4 | jungle, then the sandworm | bronze with good trinkets (or the pharaoh's khopesh), up to silver |
+| 5 | frozen wasteland | centipede leather (armor about iron's, warm) and an iron weapon |
 | 6 | scorchlands, hell | steel or rimesteel and cooling |
 | 7 | volcano dungeon, Magma Elemental | rimesteel and a steel or vulcanite weapon |
 | 8 | sky islands | magmasteel |
+
+The taiga is easy on top only: what lies under it keeps its tier, so its frostburn ore still takes an iron pickaxe, and the
+yeti of one of its few lived-in igloos is zone 5's. The pyramid's retort is found before the iron it makes into steel.
 
 "Made for" means that against its kit a zone's common hostile mob survives about four to six of the player's blows
 and takes about eight to ten of its own to kill the player; one kit below loses the trade clearly (fewer hits to die,

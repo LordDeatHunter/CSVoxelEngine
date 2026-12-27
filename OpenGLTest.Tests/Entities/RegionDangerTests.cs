@@ -61,12 +61,13 @@ public sealed class RegionDangerTests
     public void TheBiomeTiersFollowTheProgressionLadder()
     {
         int Tier(Biome biome) => RegionDanger.BiomeTier(biome);
-        // spawn and forest, then the desert (before the tower), the jungle, the taiga, the frozen wastes and the hot lands
+        // spawn and forest, then the desert and the taiga (before and beside the tower), the jungle, the frozen wastes and the hot lands
         Assert.Equal(0, Tier(Biome.Forest));
         Assert.True(Tier(Biome.Desert) > Tier(Biome.Forest));
         Assert.True(Tier(Biome.Jungle) > Tier(Biome.Desert));
         Assert.True(Tier(Biome.Frozen) > Tier(Biome.Taiga));
-        Assert.True(Tier(Biome.Taiga) >= Tier(Biome.Jungle));
+        Assert.True(Tier(Biome.Taiga) > Tier(Biome.Forest));
+        Assert.True(Tier(Biome.Taiga) < Tier(Biome.Jungle));
         Assert.True(Tier(Biome.Charred) >= Tier(Biome.Frozen));
         Assert.All(Enum.GetValues<Biome>(), biome => Assert.InRange(Tier(biome), 0, RegionDanger.MaxTier));
     }

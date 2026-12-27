@@ -10,7 +10,7 @@ namespace VoxelEngine.Entities;
 /// and wild animals are where they spawn, as a tier 0..3 from three things, the highest winning. Distance from the
 /// world's origin on the ground (the starter ring is 0, then 1, 2 past <see cref="MobConfig.RegionMidRadiusBlocks"/>, 3
 /// past <see cref="MobConfig.RegionFarRadiusBlocks"/>); the biome, by where the progression ladder puts it (the desert
-/// 1, the jungle and the taiga 2, the frozen wastes and the charred land 3); and depth, read from the cave
+/// and the taiga 1, the jungle 2, the frozen wastes and the charred land 3); and depth, read from the cave
 /// difficulty tier (<see cref="CaveDifficulty.TierAt"/>, so the caves' own scale is the one rule): any cave is at least
 /// 1, a deep one (<see cref="MobConfig.RegionDeepCaveTier"/>) 2 and the band above the barrier 3. A kind native to a
 /// dangerous biome names the tier its own numbers are made for (<see cref="EntityType.HomeTier"/>) and is raised only
@@ -45,12 +45,12 @@ public static class RegionDanger
     /// <summary>The tier of the biome over the spot.</summary>
     public static int BiomeTier(Vector3 position) => BiomeTier(TerrainGenerator.BiomeAt(position.X, position.Z));
 
-    /// <summary>The tier of <paramref name="biome"/>, following the progression ladder: the desert (before the tower) 1,
-    /// the jungle and the taiga 2, the frozen wastes and the charred land 3, every other 0.</summary>
+    /// <summary>The tier of <paramref name="biome"/>, following the progression ladder: the desert (before the tower)
+    /// and the taiga (beside it) 1, the jungle 2, the frozen wastes and the charred land 3, every other 0.</summary>
     public static int BiomeTier(Biome biome) => biome switch
     {
-        Biome.Desert => 1,
-        Biome.Jungle or Biome.Taiga => 2,
+        Biome.Desert or Biome.Taiga => 1,
+        Biome.Jungle => 2,
         Biome.Frozen or Biome.Charred => 3,
         _ => 0,
     };

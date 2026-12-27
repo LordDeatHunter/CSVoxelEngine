@@ -205,6 +205,8 @@ internal sealed class SpellStages
             _world.Strikes.Glance(mob, from, held: stats.Channeled);
             return true;
         }
+        if (mob.IsWeakToFrost && element.Effect == Mob.FrostEffect)
+            damage = (int)MathF.Round(damage * MobConfig.WeaknessDamageFactor);
         _world.Strikes.StrikeMob(mob, damage, from, run.Caster.Health);
         if (element.Effect != null)
             StatusEffects.Apply(mob, element.Effect, stats.EffectFactor);

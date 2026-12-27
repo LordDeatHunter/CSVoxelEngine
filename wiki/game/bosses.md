@@ -11,7 +11,7 @@ certain kit: see [where to go in what](/game/progression#where-to-go-in-what).
 | [Sandworm](#sandworm) | 1450 | desert, when called | sandworm fangs |
 | [Old Bloom](#old-bloom) | 3600 | Lost Garden | living staff, magmasteel |
 | [Antlered One](#antlered-one) | 4200 | Lost Garden | antler bow, magmasteel |
-| [Magma Elemental](#magma-elemental) | 5000 | volcano dungeon | magmasteel |
+| [Magma Elemental](#magma-elemental) | 4300 | volcano dungeon | magmasteel |
 
 ## Forest Ent
 
@@ -63,6 +63,7 @@ Throw an [ember heart](/game/items/ember_heart) into the lava in the middle of t
 [volcano dungeon](/game/places#volcano-dungeon).
 
 - Its crust takes little damage until it slumps, spent. Strike then.
+- **Frost** bites it twice as hard, crust or no crust: frost spells and anything that leaves frostburn.
 - It dives into the lava and rises where a ring marks the ground.
 - It breaks parts of the arena away as the fight goes through its three phases. The core, the walks and the gallery hold.
 

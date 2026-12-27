@@ -51,12 +51,11 @@ public sealed class YetiTests
         .Sum(r => r.Weight);
 
     [Fact]
-    public void ItLivesOnTheFrozenWastelandMoreThanInTheTaigaAndNowhereElse()
+    public void ItRoamsTheFrozenWastelandAlone()
     {
-        Assert.True(Weight(Biome.Frozen) > Weight(Biome.Taiga) * 2f, "the wasteland should hold far more yetis");
-        Assert.True(Weight(Biome.Taiga) > 0f, "a few should roam the taiga");
+        Assert.True(Weight(Biome.Frozen) > 0f);
         foreach (var biome in Enum.GetValues<Biome>())
-            if (biome is not (Biome.Frozen or Biome.Taiga)) Assert.Equal(0f, Weight(biome));
+            if (biome != Biome.Frozen) Assert.Equal(0f, Weight(biome));
     }
 
     [Fact]

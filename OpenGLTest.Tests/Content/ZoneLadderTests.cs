@@ -54,8 +54,8 @@ public sealed class ZoneLadderTests
         Kit.Of("spawn: flint knife", "flint_knife"),
         Kit.Of("desert: dagger, some leather", "obsidian_dagger", "leather_cap", "leather_tunic"),
         Kit.Of("tower: full leather, dagger", "obsidian_dagger", Set("leather")),
-        Kit.Of("jungle: bronze", "bronze_sword", Set("bronze")),
-        Kit.Of("sandworm: silver", "silver_sword", Set("silver")),
+        Kit.Of("pyramid: bronze", "bronze_sword", Set("bronze")),
+        Kit.Of("jungle, sandworm: silver", "silver_sword", Set("silver")),
         KitOrStandIn("frost: centipede leather, iron sword", "iron_sword", "centipede",
             () => Kit.Of("frost: iron (centipede stand-in)", "iron_sword", Set("iron"))),
         Kit.Of("hell: steel", "steel_sword", Set("steel")),
@@ -63,8 +63,8 @@ public sealed class ZoneLadderTests
         Kit.Of("sky: magmasteel", "magmasteel_sword", Set("magmasteel")),
     ];
 
-    /// <summary>Each zone's common hostile mobs as they meet the player there (zone 4 has none of its own yet: the
-    /// pyramid brings them).</summary>
+    /// <summary>Each zone's common hostile mobs as they meet the player there (zone 3, the pyramid's, comes
+    /// with the pharaoh's rework).</summary>
     private static Dictionary<int, Foe[]> Foes() => new()
     {
         [0] = [Foe.Of("goblin", MobConfig.GoblinMeleeDamage, MobConfig.GoblinMeleeCooldownSeconds)],
@@ -75,7 +75,7 @@ public sealed class ZoneLadderTests
             Foe.Of("giant_scarab", GiantScarabConfig.SnapDamage, GiantScarabConfig.SnapCooldownSeconds),
         ],
         [2] = [Foe.Of("skeleton_warrior", MobConfig.SkeletonMeleeDamage, MobConfig.SkeletonMeleeCooldownSeconds)],
-        [3] = [Foe.Of("centipede", WildlifeConfig.CentipedeBiteDamage, WildlifeConfig.CentipedeBiteCooldownSeconds)],
+        [4] = [Foe.Of("centipede", WildlifeConfig.CentipedeBiteDamage, WildlifeConfig.CentipedeBiteCooldownSeconds)],
         [5] =
         [
             Foe.Of("yeti", YetiConfig.SwipeDamage, YetiConfig.SwipeCooldownSeconds),

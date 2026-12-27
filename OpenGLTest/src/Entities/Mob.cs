@@ -65,6 +65,13 @@ public abstract class Mob
         Water: Type.WeakTo.Contains(MobWater.SoakedEffect),
         Thorns: !IsAmbient && !Type.ThornProof);
 
+    /// <summary>The status effect of deep cold: what frost spells, frost bites and rimesteel gloves leave.</summary>
+    public const string FrostEffect = "frostburn";
+
+    /// <summary>Whether frost bites this kind harder (its <c>weakTo</c> names <see cref="FrostEffect"/>): the effect's
+    /// ticks and a frost spell's own hit.</summary>
+    public bool IsWeakToFrost => Type.WeakTo.Contains(FrostEffect);
+
     /// <summary>Whether this mob flies (<see cref="RiggedMob.Fly"/>): no gravity, no fall damage, no ledge
     /// caution, a 3D wander goal and a 3D knock. Fixed by its kind, so nothing about it rides the wire.</summary>
     public virtual bool Flies => false;

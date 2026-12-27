@@ -37,11 +37,11 @@ public sealed class ProgressionReachabilityTests
         ["hideout_stash"] = 0,
         ["tower_treasure"] = 2,
         ["skeleton_king"] = 2,
-        ["ruin_underground_jungle"] = 3,
-        ["jungle_stalker"] = 3,
-        ["centipede"] = 3,
+        ["ruin_underground_jungle"] = 4,
+        ["jungle_stalker"] = 4,
+        ["centipede"] = 4,
         ["forge_vault"] = 4,
-        ["pyramid_treasury"] = 4,
+        ["pyramid_treasury"] = 3,
         ["garden_room"] = 8,
         ["garden_treasury"] = 8,
     };
@@ -51,7 +51,7 @@ public sealed class ProgressionReachabilityTests
 
     private const int TowerZone = 2;
 
-    // The zone each gated metal's kit is made for (ZoneLadderTests.Kits): bronze the jungle, iron the frost lands
+    // The zone each gated metal's kit is made for (ZoneLadderTests.Kits): bronze the pyramid, iron the frost lands
     // (with the centipede set), steel hell
     private static readonly (string Metal, int Zone)[] KitZones = [("bronze_ingot", 3), ("bloom", 5), ("steel_bloom", 6)];
 

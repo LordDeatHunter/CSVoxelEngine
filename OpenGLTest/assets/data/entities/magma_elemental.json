@@ -1,15 +1,16 @@
 {
   "name": "Magma Elemental",
   "description": "Living magma from the heart of a volcano. It dives under the lava and surfaces somewhere else.",
-  "lore": "Throw an ember heart into the lava in the middle of the arena and it answers. It cannot be burned, and it is safe while it is under the surface. The marks it leaves on the ground show where it strikes next.",
+  "lore": "Throw an ember heart into the lava in the middle of the arena and it answers. It cannot be burned, but frost bites it twice as hard, straight through its crust. It is safe while it is under the surface. The marks it leaves on the ground show where it strikes next.",
   "hitSfx": "fire_mob_hit",
   "deathSfx": "fire_mob_death",
   "music": "magma_elemental",
   // The volcano dungeon's living-magma boss (MagmaElemental), summoned by an ember heart thrown into the arena's lava
   // opening (VolcanoBoss): it rises out of the chamber's lava, attacks, dives back under and surfaces elsewhere. Its pool
-  // is never scaled.
-  "hp": 5000,
+  // is never scaled. Weak to frost: frostburn, and a frost spell's own hit (MagmaElemental, FormWorld, SpellStages).
+  "hp": 4300,
   "fireProof": true,
+  "weakTo": ["frostburn"],
   "loot": "magma_elemental",
   "emissive": 1.0,
   "model": "assets/models/entity/magma_elemental.bbmodel"
