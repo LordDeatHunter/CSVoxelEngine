@@ -6,7 +6,7 @@ namespace VoxelEngine.WorldGen.Features.Underground;
 /// Tin ore veins: commoner than malachite, in a shallower and wider world-Y band
 /// (<see cref="WorldGenerationConfig.TinMinY"/>..<see cref="WorldGenerationConfig.TinMaxY"/>),
 /// a <see cref="BandedOre"/> on a noise of its own over stone only, richer in the desert echo (the frozen echo lost its
-/// extra tin to the frostburn ore, <see cref="FrostburnGenerator"/>).
+/// extra tin to the frostburn ore, <see cref="BiomeOres.Frostburn"/>).
 /// </summary>
 public static class TinGenerator
 {

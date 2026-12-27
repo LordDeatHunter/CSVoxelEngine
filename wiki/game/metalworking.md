@@ -214,6 +214,10 @@ blowing and hammering of this chain.
   [sword](/game/items/rimesteel_sword) to the [hammer](/game/items/rimesteel_hammer), a step above steel's. Their hits can leave a
   short frostburn that slows what they strike, the sword and dagger most often, and they hit the
   [Magma Elemental](/game/bosses#magma-elemental) extra hard. They mine nothing that steel cannot.
+- **Nickel**: [pentlandite](/game/blocks/pentlandite_ore) lies thick under the frozen wasteland and thinly under the taiga, and
+  only a steel pickaxe or better digs it. It is crushed, washed, melted and cast like copper, and hammers into
+  [plates](/game/items/nickel_plate). It makes no tools: it is the metal of the electric machines.
+- **Gold** ore opens to the same pickaxe.
 - **Vulcanite**: three shards of [vulcanite ore](/game/blocks/vulcanite_ore) hammer into
   [refined vulcanite](/game/items/refined_vulcanite), for a pickaxe, an axe, a hammer and the
   [Bleeding Edge](/game/items/bleeding_edge), its sword. There is no vulcanite armor.

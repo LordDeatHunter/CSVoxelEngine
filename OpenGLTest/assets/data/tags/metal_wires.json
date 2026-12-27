@@ -1,4 +1,4 @@
 {
   // Every metal's wire (recipes/<metal>_wire.json by hand, recipes/cutter by machine): one for each of metal_plates
-  "items": ["item/copper_wire", "item/tin_wire", "item/lead_wire", "item/silver_wire", "item/gold_wire", "item/bronze_wire", "item/pewter_wire", "item/electrum_wire", "item/sterling_wire", "item/iron_wire", "item/steel_wire", "item/rimesteel_wire", "item/magmasteel_wire", "item/vulcanite_wire"]
+  "items": ["item/copper_wire", "item/tin_wire", "item/lead_wire", "item/silver_wire", "item/gold_wire", "item/nickel_wire", "item/bronze_wire", "item/pewter_wire", "item/electrum_wire", "item/sterling_wire", "item/iron_wire", "item/steel_wire", "item/rimesteel_wire", "item/magmasteel_wire", "item/vulcanite_wire"]
 }

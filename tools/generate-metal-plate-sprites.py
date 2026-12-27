@@ -23,6 +23,7 @@ METALS = {
     "lead": "2c303c 393e4c 464c5c 555c6d 646c7e 848c9e a8b0c0",
     "silver": "5a606c 727a88 8c94a0 a4aab6 bac0ca dce0e8 f8faff",
     "gold": "6e460a 8e5a0c aa7814 c68c18 dcaa28 f6d250 fff096",
+    "nickel": "45413a 5c5850 787468 959185 bab6a9 d9d6ca f7f5ec",
     "bronze": "311309 45240e 5f3c15 906023 b37b2f cf9c49 f0c468",
     "pewter": "464a48 565c58 686e6a 7a827a 8c928c acb2aa ccd0c8",
     "electrum": "786028 8e7c3a aa9246 bcaa5e d4be6e ecdc96 fcf2c4",

@@ -266,6 +266,21 @@ public static class StructureLocator
     }
 
     /// <summary>
+    /// The desert salt flat nearest column (<paramref name="x"/>, <paramref name="z"/>) among the cells within
+    /// <paramref name="maxRings"/> rings of its own (<see cref="Desert.SaltFlats.TryFindNearest"/>), or false when none of them
+    /// holds one (every world but a Dynamic one): the middle of its pan, which is also the landing.
+    /// </summary>
+    public static bool TryFindSaltFlat(int x, int z, int maxRings, out StructureLocation location)
+    {
+        location = default;
+        if (!Desert.SaltFlats.TryFindNearest(x, z, maxRings, out var site)) return false;
+        var dx = (double)site.X - x;
+        var dz = (double)site.Z - z;
+        location = new StructureLocation(site.X, site.Level + 1, site.Z, site.X, site.Level + 1, site.Z, Math.Sqrt(dx * dx + dz * dz));
+        return true;
+    }
+
+    /// <summary>
     /// The jungle grove nearest column (<paramref name="x"/>, <paramref name="z"/>) among the grove cells within
     /// <paramref name="maxRings"/> rings of that column's own, or false when none of them holds one (every world but a
     /// Dynamic one). The location is the cavern's center on its floor; the landing hovers a few cells over it, clear of

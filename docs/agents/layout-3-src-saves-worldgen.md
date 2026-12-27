@@ -306,6 +306,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GrassSpread.cs         # grassSpread: covered grass dies to dirt, else greens one exposed dirt of its 18-neighborhood
         Soak.cs                # soak: dirt under water with enough water around turns to mud
         GrowDown.cs            # growDown: a vine grows into the air below its strand, up to VineMaxHangLength
+        GrowCrust.cs           # growCrust: a salt flat now and then grows a lithium crust in the empty cell over it, spread thin
         FarmlandTick.cs        # farmland: moisture stage, grow the crop on wet farmland, dry bare or covered reverts to dirt
         Ripen.cs               # ripen: a harvestable plant (cotton) grows one stage back toward ripe
         Melt.cs                # melt: heat in reach takes snow a layer at a time and ice to air; warm snow thaws in the sun
@@ -1127,6 +1128,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         DesertSkeletons.cs     # hashed large skeletons on dead sand: spine, rib arcs, skull, stamped into air
         OilPools.cs            # the deep desert's oil pools: the cached BowlPool site per cell, the clearances, Meets, /locate's search
         OilPoolDressing.cs     # an oil pool's tar_sand bed and ragged rim, and the bone pile or dead shrub on a few rims
+        SaltFlats.cs           # the desert's salt flats: the cached site per cell, Meets, /locate's search, the stamp of pan and crusts
+        SaltFlat.cs            # one flat: its lobed outline, level, bank slope and the fit to the ground
+        DesertLandmarks.cs     # what the oil pools and the salt flats keep off: spawn, big features, oases, springs, wells, ruins, skeletons
       Hell/                    # the realm under the barrier band, namespace VoxelEngine.WorldGen.Hell
         HellGenerator.cs       # hell's endless layers: cavern pockets over hellrock slabs on a 3D lattice noise (seed
                                #   offset 163), pools ponding the floors' dips, the biome skins (Classify over the
@@ -1601,8 +1605,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           BandedOre.cs         # one ore in an absolute world-Y band of stone on the OreNoiseLattice field of its own noise,
                                #   cave-biome richness; HasOre equals Stamp (tin and the LayeredOres use it)
           LayeredOres.cs       # the progression deposits (fireclay, seed offset 190), each a BandedOre, Dynamic worlds only
-          FrostburnGenerator.cs # frostburn ore: stone under a taiga or frozen wasteland column only, Dynamic only, richer under
-                               #   the frozen wasteland (it replaced tin's FrozenEcho extra; see "Frostburn and rimesteel")
+          BiomeOre.cs          # one ore in a world-Y band of stone under columns of its own surface biomes only, a threshold for
+                               #   each; HasOre, given the column's biome, equals Stamp
+          BiomeOres.cs         # the ores of single lands, each a BiomeOre, Dynamic only: frostburn (seed offset 194) and nickel
+                               #   (246) under the taiga and, richer, the frozen wasteland, graphite (247) under the scorchlands
           TinGenerator.cs      # cassiterite ore veins: commoner than malachite, in the TinMinY..TinMaxY world-Y band, a BandedOre (seed offset 144)
           VulcaniteGenerator.cs # vulcanite ore veins over basalt only (the barrier band, the Magma Caverns), denser by the lava
                                 #   (LavaProximity lowers the OreNoiseLattice threshold; seed offset 186)
@@ -1618,7 +1624,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   Exceeds point query bit for bit
           OreHostScan.cs       # one host scan of a chunk's stone and sandstone rows per lattice cell, shared by the
                                #   vein ores (PERF G14): each builds its mask from it, the cells it wrote are rescanned
-          OreVeins.cs          # the overworld vein pass: malachite, coal, hematite, tin, LayeredOres over one
+          OreVeins.cs          # the overworld vein pass: malachite, coal, hematite, tin, LayeredOres, BiomeOres over one
                                #   OreHostScan, output equal to each deposit's own Stamp in order
           UndergroundPoolGenerator.cs # still cave pools on carved floors
       Trees/                   # the tree growth engine (see "Trees")

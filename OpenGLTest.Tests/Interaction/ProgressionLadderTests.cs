@@ -136,6 +136,12 @@ public sealed class ProgressionLadderTests
         Assert.True(Mining.CanMine(BlockOf("hematite_ore"), ItemOf("lead_pickaxe")));
         Assert.False(Mining.CanMine(BlockOf("argentite_ore"), ItemOf("lead_pickaxe")));
         Assert.True(Mining.CanMine(BlockOf("argentite_ore"), ItemOf("bronze_pickaxe")));
+        // Gold and nickel wait for steel
+        foreach (var ore in new[] { "gold_ore", "pentlandite_ore" })
+        {
+            Assert.False(Mining.CanMine(BlockOf(ore), ItemOf("iron_pickaxe")));
+            Assert.True(Mining.CanMine(BlockOf(ore), ItemOf("steel_pickaxe")));
+        }
     }
 
     [Fact]

@@ -264,6 +264,8 @@ internal static class ChunkTerrainFill
             if (lowerBoundY <= column.MaxHeight && lowerBoundY + Size > column.MinHeight)
                 LavaPoolCrust.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         }
+        // A desert salt flat's pan and its crusts, before the flora, which keeps to the sand
+        SaltFlats.Stamp(blocks, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.Mud);
 
         // After the sea: flooded cells are water, not air, so only dry cave floors pond lava

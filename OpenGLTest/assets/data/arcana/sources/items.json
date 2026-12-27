@@ -630,6 +630,11 @@
       "metal": 12,
       "light": 4
     },
+    "nickel_ingot": {
+      "metal": 12,
+      "storm": 4,
+      "frost": 4
+    },
     "electrum_ingot": {
       "metal": 12,
       "light": 4,
@@ -739,6 +744,13 @@
     },
     "silver_flecks": {
       "metal": 4
+    },
+    "crushed_nickel": {
+      "metal": 8,
+      "earth": 4
+    },
+    "washed_nickel": {
+      "metal": 12
     },
     "crushed_gold": {
       "metal": 8,
@@ -1027,6 +1039,16 @@
       "earth": 8,
       "fire": 4,
       "air": 4
+    },
+    "lithium_salt": {
+      "earth": 4,
+      "storm": 8,
+      "light": 4
+    },
+    "graphite": {
+      "earth": 8,
+      "storm": 4,
+      "void": 4
     },
     // Charcoal is listed rather than derived from its log: smoldering turns wood's growth into fire
     "charcoal": {

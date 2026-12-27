@@ -1,13 +1,14 @@
 {
   // Gold Ore: gold ore (LayeredOres, PR-2). Drops a chunk the quern crushes into crushed
-  // gold, which melts. Placeholder tile (tools/generate-progression-sprites.py, USER_TODO.md).
+  // gold, which melts. The deepest of the cast metals: only the steel pickaxe and up dig it.
+  // Placeholder tile (tools/generate-progression-sprites.py, USER_TODO.md).
   "name": "Gold Ore",
   "model": { "parent": "block/cube_all", "textures": { "all": "gold_ore" } },
   "rocks": "gold_ore_rocks",
   "material": { "metallic": 0.5, "roughness": 0.3, "normalStrength": 1.0 },
   "sfx": "hit_rock",
-  "hardness": 16,
+  "hardness": 36,
   "requiresTool": true,
-  "tools": { "pickaxe": 2 },
+  "tools": { "pickaxe": 3.5 },
   "loot": "gold_ore"
 }

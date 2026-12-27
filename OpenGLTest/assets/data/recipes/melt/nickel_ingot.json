@@ -1,0 +1,6 @@
+{
+  // Mass conservation: a cast melts back into exactly what it took (recipes/cast/nickel_ingot.json).
+  "input": "item/nickel_ingot",
+  "fluid": "nickel",
+  "amountMl": 100
+}

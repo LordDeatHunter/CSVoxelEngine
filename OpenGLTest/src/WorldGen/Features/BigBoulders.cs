@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Uplands;
@@ -115,6 +116,7 @@ internal static class BigBoulders
             || RangeSites.IsRangeNear(x, z, reach)
             || CenoteGenerator.IsNear(x, z)
             || DesertSinkholes.IsNear(x, z)
+            || SaltFlats.Meets(x - reach, z - reach, x + reach, z + reach)
             || JungleShafts.IntersectsDisc(x, z, reach))
             return BoulderSite.None;
         return BoulderShape.Build(hash, x, z, biome);

@@ -679,6 +679,7 @@ public static class TerrainGenerator
         var oases = OasisGenerator.Meets(minX, minZ, maxX, maxZ);
         var springs = WorldFeatureConfig.HotSpringsEnabled && HotSpringGenerator.Meets(minX, minZ, maxX, maxZ);
         var oilPools = OilPools.Meets(minX, minZ, maxX, maxZ);
+        var saltFlats = SaltFlats.Meets(minX, minZ, maxX, maxZ);
         var earthPillars = EarthPillars.MayReachChunk(chunkX, chunkZ);
         var pyramids = PyramidPlacement.MayReachChunk(chunkX, chunkZ);
         var ergCore = TerrainErg.IsCore(chunkX, chunkZ);
@@ -799,6 +800,12 @@ public static class TerrainGenerator
                         lavaPool[i] = false;
                         oilPool[i] = true;
                     }
+                }
+                // A salt flat levels its pan and slopes the sand round it, under the same guard
+                else if (saltFlats && SaltFlats.TryGetSite((int)worldX, (int)worldZ, out var flat))
+                {
+                    poolGuard = true;
+                    heightF = flat.ShapeColumn((int)worldX, (int)worldZ, heightF);
                 }
 
                 // A wild massif's tarn (WildMassifs): the height term already dug its bowl and raised its moraine lip, so
@@ -1010,7 +1017,7 @@ public static class TerrainGenerator
                 // Nor under an oasis's lush ground, where it would drain the pond or pit the green ring
                 entrance[i] *= 1f - oasisLush;
                 if (onPyramid) entrance[i] = 0f;
-                // Nor in a hot spring's or an oil pool's footprint, where it would drain the bowl or breach its bank
+                // Nor in a hot spring's, an oil pool's or a salt flat's footprint, where it would drain the bowl or pit the pan
                 if (poolGuard) entrance[i] = 0f;
                 // Nor through a craggy range's path or the lip over a hollow
                 if (crag.OnLedge || crag.Hollow) entrance[i] = 0f;

@@ -75,7 +75,7 @@ below).
 
 - The [ore washer](/game/blocks/ore_washer) needs water against it, or piped to it. It rinses crushed ore into washed
   ore, which melts into half as much metal again as crushed ore, and sifts out flecks of the metal the ore carries:
-  copper gives tin, tin copper, lead silver, silver lead, gold silver. Iron is not washed
+  copper gives tin, tin copper, lead silver, silver lead, gold silver, nickel copper. Iron is not washed
   ([ore washing](/game/reference/crafting#ore-washing)).
 - The [stamp mill](/game/structures/stamp_mill), a 2×2×2 structure of stamp mill frames, crushes everything the quern does ([crushing recipes](/game/reference/crafting#crushing)), a unit a second, for
   8 power. It is also the only thing that mixes [black powder](/game/items/black_powder), from three

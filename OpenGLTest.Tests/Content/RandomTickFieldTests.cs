@@ -29,6 +29,7 @@ public sealed class RandomTickFieldTests
         { "farmland", "water", null, true },
         { "ripen", "dirt", null, true },
         { "melt", null, "water", false },
+        { "growCrust", null, null, false },
     };
 
     [Theory]
@@ -102,6 +103,10 @@ public sealed class RandomTickFieldTests
                 case RandomTickKind.Melt:
                     Assert.True(type.StackMax >= 2 || type.MeltsToId != 0, $"{type.Name} melts with nothing to melt");
                     Assert.Equal(0, type.RandomTickTargetId);
+                    break;
+                case RandomTickKind.GrowCrust:
+                    Assert.NotEqual(0, type.RandomTickBecomesId);
+                    Assert.False(BlockType.IsSolid(type.RandomTickBecomesId), $"{type.Name}'s crust would lift who stands on it");
                     break;
                 default:
                     Assert.NotEqual(0, type.RandomTickTargetId);

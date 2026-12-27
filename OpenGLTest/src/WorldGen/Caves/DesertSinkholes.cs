@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Water;
@@ -359,7 +360,8 @@ internal static class DesertSinkholes
         var x = (cellX << Shift) + Reach + (int)(SplitMix64.Mix(hash + 1) % span);
         var z = (cellZ << Shift) + Reach + (int)(SplitMix64.Mix(hash + 2) % span);
         if (TerrainGenerator.BiomeAt(x, z) != Biome.Desert) return null;
-        if (FeatureExclusion.IntersectsDisc(x, z, Reach)) return null;
+        if (FeatureExclusion.IntersectsDisc(x, z, Reach)
+            || SaltFlats.Meets(x - Reach, z - Reach, x + Reach, z + Reach)) return null;
         var probe = new WaterfallProbe();
         var ground = probe.Height(x, z);
         if (!probe.IsDry(x, z)) return null;

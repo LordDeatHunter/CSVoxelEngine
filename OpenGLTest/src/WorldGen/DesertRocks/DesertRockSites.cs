@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Water;
@@ -132,7 +133,7 @@ internal static class DesertRockSites
     }
 
     // The whole box misses the spawn clearing, the erg and the volcano guards, the anomalies, the water features, the
-    // oases and the desert sinkholes
+    // oases, the salt flats and the desert sinkholes
     private static bool Clear(DesertRockSite site)
     {
         var (minX, minZ, maxX, maxZ) = site.Box;
@@ -146,6 +147,7 @@ internal static class DesertRockSites
             || WaterfallSites.Meets(minX, minZ, maxX, maxZ))
             return false;
         if (WorldFeatureConfig.HotSpringsEnabled && HotSpringGenerator.Meets(minX, minZ, maxX, maxZ)) return false;
+        if (SaltFlats.Meets(minX, minZ, maxX, maxZ)) return false;
         var halfX = (maxX - minX) / 2;
         var halfZ = (maxZ - minZ) / 2;
         var radius = (int)MathF.Ceiling(MathF.Sqrt(halfX * halfX + halfZ * halfZ)) + DesertRockConfig.OasisGap;

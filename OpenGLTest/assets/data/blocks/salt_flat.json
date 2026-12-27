@@ -1,0 +1,16 @@
+{
+  // Salt Flat: the cracked white pan of a small dry lake in the desert (SaltFlats), dead level, two blocks deep. While it
+  // lies open to the air it slowly grows lithium crusts (randomTick growCrust, GrowCrust), so a scraped pan is worth coming
+  // back to. Dug up it gives plain salt, never itself, so the pan cannot be carried home. Tile from
+  // tools/generate-electric-ore-art.py.
+  "sfx": "hit_sand",
+  "stepSfx": "step_sand",
+  "footprintVisibility": 0.3,
+  "footprintPersistence": 60,
+  "name": "Salt Flat",
+  "model": { "parent": "block/cube_all", "textures": { "all": "salt_flat" } },
+  "tools": { "pickaxe": 0 },
+  "hardness": 4,
+  "pebbleWeight": 0,
+  "randomTick": { "behavior": "growCrust", "becomes": "lithium_crust" }
+}

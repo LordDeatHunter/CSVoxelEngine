@@ -1,0 +1,41 @@
+{
+  // Three low slabs of crust grown over each other, the thickest turned a little; block/lithium_crust.json's hitboxes follow
+  // them. No undersides: it always lies on the ground.
+  "textures": { "particle": "#crust", "crust": "lithium_crust" },
+  "elements": [
+    {
+      "from": [2, 0, 3],
+      "to": [13, 1, 14],
+      "faces": {
+        "up": { "uv": [2, 3, 13, 14], "texture": "#crust" },
+        "north": { "uv": [3, 15, 14, 16], "texture": "#crust" },
+        "south": { "uv": [2, 15, 13, 16], "texture": "#crust" },
+        "west": { "uv": [3, 15, 14, 16], "texture": "#crust" },
+        "east": { "uv": [2, 15, 13, 16], "texture": "#crust" }
+      }
+    },
+    {
+      "from": [9, 0, 1],
+      "to": [15, 1.5, 8],
+      "faces": {
+        "up": { "uv": [9, 1, 15, 8], "texture": "#crust" },
+        "north": { "uv": [1, 14.5, 7, 16], "texture": "#crust" },
+        "south": { "uv": [9, 14.5, 15, 16], "texture": "#crust" },
+        "west": { "uv": [1, 14.5, 8, 16], "texture": "#crust" },
+        "east": { "uv": [8, 14.5, 15, 16], "texture": "#crust" }
+      }
+    },
+    {
+      "from": [4, 0, 5],
+      "to": [11, 2.5, 12],
+      "rotation": { "origin": [7.5, 0, 8.5], "axis": "y", "angle": 22.5 },
+      "faces": {
+        "up": { "uv": [4, 5, 11, 12], "texture": "#crust" },
+        "north": { "uv": [5, 13.5, 12, 16], "texture": "#crust" },
+        "south": { "uv": [4, 13.5, 11, 16], "texture": "#crust" },
+        "west": { "uv": [5, 13.5, 12, 16], "texture": "#crust" },
+        "east": { "uv": [4, 13.5, 11, 16], "texture": "#crust" }
+      }
+    }
+  ]
+}

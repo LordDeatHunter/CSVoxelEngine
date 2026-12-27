@@ -515,7 +515,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   tableland stair, mask zeros, real treads and the desert risers' strata; BigBoulderTests
                                #   the Legacy gate, firm ground, cross-border identity, trunk clearance and purity; SulfurDepositsTests the
                                #   scorchlands' and hell's sulfur share
-      Underground/             # coal, malachite, hematite, tin, frostburn, vulcanite, the barrier, gravel pockets, cave life, hot springs (HotSpringTests: shore, sizes, sulfur floor, purity, Meets) (mirrors src/WorldGen/Features/Underground)
+      Underground/             # coal, malachite, hematite, tin, the biome ores (BiomeOreTests: frostburn, nickel, graphite), vulcanite, the barrier, gravel pockets, cave life, hot springs (HotSpringTests: shore, sizes, sulfur floor, purity, Meets) (mirrors src/WorldGen/Features/Underground)
     Caves/                     # the cave biomes: point query equals stamp, the map, bands, determinism, safe palettes,
                                #   the desert sinkholes (DesertSinkholeTests: desert only, open shaft, no hanging sand, seams),
                                #   the cave shape and worm factor, the ore richness, the exclusive ores, and the spot
@@ -537,7 +537,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Coast/                     # the sea cliffs: the Legacy and spawn identity, a sheer face on the ocean line, pure
                                #   sites, every kind's opening and still water against the point twin, the grotto glow,
                                #   the clearing and the tree footing (SeaCliffTests; mirrors src/WorldGen/Coast)
-    Desert/                    # DesertZonesTests: zones pure and seeded, dead sand bare, lively cover, red ground, ridges, skeletons; OilPoolTests: held, level, flush, clear, one pool per column, findable (mirrors src/WorldGen/Desert)
+    Desert/                    # DesertZonesTests: zones pure and seeded, dead sand bare, lively cover, red ground, ridges, skeletons; OilPoolTests: held, level, flush, clear, one pool per column, findable; SaltFlatTests: level, no step at the bank, crusted (mirrors src/WorldGen/Desert)
     Hell/                      # the hell caverns, biomes, palette and flora (mirrors src/WorldGen/Hell)
     Water/                     # big water (mirrors src/WorldGen/Water): BigWaterShapeTests (grade 0 is the ordinary
                                #   river, big rivers wider and deeper, Legacy unchanged, pond islands dry in water),
@@ -650,6 +650,8 @@ tools/                                # asset generators: models, animation clip
   generate-charcoal-heap-tiles.py     # placeholder side and end tiles of the charred log a charcoal pile leaves; USER_TODO.md
   generate-mineral-art.py             # the sulfur, saltpeter and magnetite tiles and the sulfur, saltpeter, magnetite pebble,
                                       #   charcoal and black powder sprites; an argument writes a 1x/8x contact sheet
+  generate-electric-ore-art.py        # the pentlandite, graphite, salt flat and lithium crust tiles and the nickel chunk, crushed
+                                      #   nickel, graphite and lithium salt sprites; an argument writes a contact sheet; USER_TODO.md
   generate-skeleton-model.py          # deterministic skeleton (lanky archer with its bow) and skeleton_warrior (shorter,
                                       #   bulkier, empty handed: its dagger is the held item) .bbmodels (rigs from proportions,
                                       #   shared clips) and palette skins on the hell script's machinery;

@@ -1081,7 +1081,7 @@ public sealed record BlockType
     public ushort RandomTickTargetId { get; internal set; }
 
     /// <summary>The block a random tick turns this one into (<c>randomTick.becomes</c>: covered grass's
-    /// dirt, soaked dirt's mud), or 0.</summary>
+    /// dirt, soaked dirt's mud) or, over a salt flat, the crust it grows; 0 for none.</summary>
     public ushort RandomTickBecomesId { get; internal set; }
 
     /// <summary>The model of each growth stage (<c>stages</c>), picked by the state byte (<see cref="ModelForState"/>,

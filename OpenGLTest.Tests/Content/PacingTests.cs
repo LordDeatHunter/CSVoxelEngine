@@ -6,6 +6,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
 using VoxelEngine.UI.InventoryPanel;
+using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Features.Underground;
 using Xunit;
 
@@ -45,6 +46,7 @@ public sealed class PacingTests
         ["hematite_ore"] = (HematiteGenerator.HasOre, WorldGenerationConfig.HematiteMaxY),
         ["argentite_ore"] = ((x, y, z) => LayeredOres.Silver.HasOre(x, y, z), WorldGenerationConfig.SilverMaxY),
         ["gold_ore"] = ((x, y, z) => LayeredOres.Gold.HasOre(x, y, z), WorldGenerationConfig.GoldMaxY),
+        ["pentlandite_ore"] = ((x, y, z) => BiomeOres.Nickel.HasOre(x, y, z, Biome.Frozen), 0),
     };
 
     // Cells dug per ore chunk found, by ore id

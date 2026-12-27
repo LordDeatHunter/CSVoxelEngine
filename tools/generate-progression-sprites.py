@@ -28,6 +28,10 @@ RAMPS = {
     "pewter": ((70, 74, 72), (104, 110, 106), (140, 146, 140), (172, 178, 170), (204, 208, 200)),
     "sterling": ((100, 98, 100), (150, 148, 150), (196, 194, 194), (228, 226, 224), (252, 250, 246)),
     "electrum": ((120, 96, 40), (170, 146, 70), (212, 190, 110), (236, 220, 150), (252, 242, 196)),
+    # A warm silver, a shade yellower than sterling
+    "nickel": ((84, 80, 73), (130, 126, 116), (174, 170, 158), (209, 206, 194), (243, 241, 231)),
+    "nickel_pile": ((62, 59, 53), (92, 88, 80), (120, 116, 106), (149, 145, 133), (185, 181, 168), (214, 211, 199),
+                    (246, 244, 235)),
     "steel": ((40, 46, 56), (68, 78, 92), (104, 116, 132), (146, 158, 174), (196, 206, 220)),
 }
 
@@ -41,6 +45,11 @@ for _metal in ("lead", "silver", "gold", "pewter", "sterling", "electrum"):
         (ITEMS, _metal + "_ingot", ITEMS, "tin_ingot", "all", _metal),
         (ITEMS, _metal + "_ring", ITEMS, "tin_ring", "all", _metal),
     )
+# Nickel is the machines' metal: an ingot and its pile tile, no ring and no tools
+SPRITES += (
+    (ITEMS, "nickel_ingot", ITEMS, "tin_ingot", "all", "nickel"),
+    (BLOCKS, "nickel_ingot_block", BLOCKS, "tin_ingot_block", "all", "nickel_pile"),
+)
 for _metal in ("lead", "silver", "gold"):
     SPRITES += (
         (ITEMS, _metal + "_pickaxe_head", ITEMS, "tin_pickaxe_head", "all", _metal),
@@ -48,13 +57,13 @@ for _metal in ("lead", "silver", "gold"):
         (ITEMS, _metal + "_pickaxe", ITEMS, "tin_pickaxe", "cool", _metal),
         (ITEMS, _metal + "_axe", ITEMS, "tin_axe", "cool", _metal),
     )
-# Steel: the tool heads and the tools, all recolored from iron's
+# Steel: the tool heads and the pickaxe, recolored from iron's (the steel axe is not among them:
+# iron's has been redrawn since, and it keeps its own drawing)
 for _part in ("pickaxe_head", "axe_head"):
     SPRITES += (
         (ITEMS, "steel_" + _part, ITEMS, "iron_" + _part, "all", "steel"),
     )
-for _tool in ("pickaxe", "axe"):
-    SPRITES += ((ITEMS, "steel_" + _tool, ITEMS, "iron_" + _tool, "cool", "steel"),)
+SPRITES += ((ITEMS, "steel_pickaxe", ITEMS, "iron_pickaxe", "cool", "steel"),)
 
 
 def _paeth(a, b, c):

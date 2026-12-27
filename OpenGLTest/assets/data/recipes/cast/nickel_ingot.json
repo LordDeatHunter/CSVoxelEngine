@@ -1,0 +1,8 @@
+{
+  "mold": "block/fired_mold_ingot",
+  "fluid": "nickel",
+  "amountMl": 100,
+  "coolSeconds": 2,
+  "result": "item/nickel_ingot",
+  "count": 1
+}

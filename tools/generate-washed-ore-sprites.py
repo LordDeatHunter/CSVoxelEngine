@@ -13,7 +13,7 @@ import sys
 from PIL import Image
 
 ITEMS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "OpenGLTest", "assets", "textures", "items")
-WASHED = ["copper", "tin", "lead", "silver", "gold"]
+WASHED = ["copper", "tin", "lead", "silver", "gold", "nickel"]
 FLECKS = ["copper", "tin", "lead", "silver"]
 
 

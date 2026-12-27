@@ -117,6 +117,16 @@
       "water": 4,
       "time": 4
     },
+    "salt_flat": {
+      "earth": 8,
+      "water": 4,
+      "hunger": 4
+    },
+    "lithium_crust": {
+      "earth": 4,
+      "storm": 8,
+      "light": 4
+    },
     "rock_salt": {
       "earth": 8,
       "water": 4,
@@ -276,6 +286,16 @@
       "earth": 12,
       "metal": 12,
       "echo": 4
+    },
+    "pentlandite_ore": {
+      "earth": 8,
+      "metal": 16,
+      "storm": 4
+    },
+    "graphite_ore": {
+      "earth": 12,
+      "void": 4,
+      "storm": 4
     },
     "tattered_canvas": {
       "air": 8,
