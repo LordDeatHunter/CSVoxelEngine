@@ -691,7 +691,7 @@ tools/                                # asset generators: models, animation clip
   generate-metal-chain-sprites.py     # one chain pattern in eight metal palettes including hot steel; --check
   generate-railway-art.py             # the railway's placeholder art: track and cart skins, item sprites, drive and buffer
                                       #   tiles, the track piece and minecart bbmodels (see USER_TODO.md)
-  generate-metal-plate-sprites.py     # the hand-drawn plate repainted in each metal's seven swatches (hot steel too); --check
+  generate-metal-plate-sprites.py     # the hand-drawn plate (calm banded face, bright rim) repainted in each metal's swatches (hot steel too); --check
   generate-progression-loot-sprites.py # deterministic placeholder station part (master's
                                       #   tuyere), yeti fur and claw, mummy wrap, pharaoh's khopesh; USER_TODO.md; --check
   generate-progression-block-tiles.py # full-block frostburn crystals, igloo and pyramid tiles (bricks, carved

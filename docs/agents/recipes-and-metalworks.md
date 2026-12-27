@@ -133,7 +133,7 @@ vat, the wrench and the bucket. `ProgressionReachabilityTests` holds the rules: 
 a power block other than the shaft, a pipe or outlet, an arcana work, a boiler, or the block such a structure is
 stacked from) takes a plate, nothing on the way to a plate takes one, the first power's plates are of a metal open
 from the start, and the trip hammer stands by the iron stage. Sprites: `tools/generate-metal-plate-sprites.py` (one
-hand-drawn plate, seven swatches a metal); `visual-examples/metal-plates.json` (`VOXEL_TIME=147`) films them in the
+hand-drawn plate, seven swatches a metal and two tones mixed from them); `visual-examples/metal-plates.json` (`VOXEL_TIME=147`) films them in the
 pack, the anvil's list for a bronze stack and a copper plate hammered out. Plates derive their aspects from their metal like every worked part
 (see "What carries which aspects" in `arcana.md`).
 
