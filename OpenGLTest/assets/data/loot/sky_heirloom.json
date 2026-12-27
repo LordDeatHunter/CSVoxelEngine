@@ -1,0 +1,39 @@
+{
+  // What the sky people kept for the next generation (blocks/sky_heirloom_chest.json): a household's stores and an heirloom
+  // for certain.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "table": "sky_home" }
+      ]
+    },
+    {
+      "rolls": { "min": 1, "max": 2 },
+      "entries": [
+        { "item": "item/electrum_ingot", "weight": 3, "count": { "min": 2, "max": 4 } },
+        { "item": "item/steel_plate", "weight": 3, "count": { "min": 2, "max": 4 } },
+        { "item": "block/sapphire_crystal", "weight": 3, "count": { "min": 2, "max": 4 } },
+        { "item": "item/cloud_shard", "weight": 3, "count": { "min": 3, "max": 6 } },
+        { "item": "item/orb_air", "weight": 1 },
+        { "item": "item/orb_light", "weight": 1 }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/feather_charm", "weight": 2, "rarity": { "min": "rare", "max": "legendary" } },
+        { "item": "item/focus_ring", "weight": 2, "rarity": { "min": "rare", "max": "legendary" } },
+        { "item": "item/reserve_charm", "weight": 2, "rarity": { "min": "rare", "max": "legendary" } },
+        { "table": "rings_arcane", "weight": 3 }
+      ]
+    },
+    {
+      "chance": 0.2,
+      "rolls": 1,
+      "entries": [
+        { "item": "item/lost_garden_map", "weight": 1 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "result": "block/bronze_kettle",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/bronze_plate", "count": 3 }
+  ]
+}

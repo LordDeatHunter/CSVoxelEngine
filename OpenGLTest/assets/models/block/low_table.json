@@ -1,0 +1,61 @@
+{
+  // A table for people who sit on the floor: tables side by side join into a longer one.
+  "textures": {"particle": "#top", "top": "lacquer_table", "wood": "windcedar_beam_side"},
+  "elements": [
+    {
+      "from": [1, 0, 1], "to": [3, 5, 3],
+      "faces": {
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "east": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "down": {"texture": "#wood", "cullface": "down"}
+      }
+    },
+    {
+      "from": [1, 0, 13], "to": [3, 5, 15],
+      "faces": {
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "east": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "down": {"texture": "#wood", "cullface": "down"}
+      }
+    },
+    {
+      "from": [13, 0, 1], "to": [15, 5, 3],
+      "faces": {
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "east": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "down": {"texture": "#wood", "cullface": "down"}
+      }
+    },
+    {
+      "from": [13, 0, 13], "to": [15, 5, 15],
+      "faces": {
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "east": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "down": {"texture": "#wood", "cullface": "down"}
+      }
+    },
+    {
+      "from": [0, 5, 0], "to": [16, 7, 16],
+      "faces": {
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "east": {"texture": "#wood"},
+        "up": {"texture": "#top"},
+        "down": {"texture": "#wood"}
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  // Two boards of jars, bowls and rolled papers on a wall; its front looks back at the placing player. Decoration.
+  // Tiles from tools/generate-sky-furniture.py (placeholder, USER_TODO.md).
+  "name": "Windcedar Shelf",
+  "model": "block/windcedar_shelf",
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "hardness": 3,
+  "sfx": "hit_wood",
+  "flammable": { "kindling": true },
+  "castsAO": false,
+  "occludes": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0, 0.125, 0.5], "max": [1, 0.21875, 1] },
+    { "min": [0, 0.59375, 0.5], "max": [1, 0.6875, 1] },
+    { "min": [0.0625, 0, 0.8125], "max": [0.15625, 0.125, 1] },
+    { "min": [0.84375, 0, 0.8125], "max": [0.9375, 0.125, 1] },
+    { "min": [0.0625, 0.21875, 0.90625], "max": [0.15625, 0.59375, 1] },
+    { "min": [0.84375, 0.21875, 0.90625], "max": [0.9375, 0.59375, 1] },
+    { "min": [0.1875, 0.21875, 0.59375], "max": [0.4375, 0.5, 0.84375] },
+    { "min": [0.23438, 0.5, 0.64062], "max": [0.39062, 0.54688, 0.79688] },
+    { "min": [0.5, 0.21875, 0.625], "max": [0.65625, 0.375, 0.78125] },
+    { "min": [0.67188, 0.21875, 0.60938], "max": [0.82812, 0.3125, 0.76562] },
+    { "min": [0.59375, 0.6875, 0.59375], "max": [0.84375, 0.9375, 0.84375] },
+    { "min": [0.64062, 0.9375, 0.64062], "max": [0.79688, 0.98438, 0.79688] },
+    { "min": [0.125, 0.6875, 0.5625], "max": [0.23438, 0.79688, 0.9375] },
+    { "min": [0.25, 0.6875, 0.59375], "max": [0.35938, 0.79688, 0.96875] },
+    { "min": [0.1875, 0.79688, 0.57812], "max": [0.29688, 0.90625, 0.95312] }
+  ]
+}

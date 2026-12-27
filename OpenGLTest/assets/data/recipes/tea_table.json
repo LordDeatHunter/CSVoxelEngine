@@ -1,0 +1,9 @@
+{
+  "result": "block/tea_table",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/low_table", "count": 1 },
+    { "item": "item/mudball", "count": 2 }
+  ]
+}

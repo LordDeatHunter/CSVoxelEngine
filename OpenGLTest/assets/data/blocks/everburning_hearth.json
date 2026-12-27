@@ -1,0 +1,28 @@
+{
+  // The hearth of a sky home: coals that never burn down in a low ring of stone. Light, warmth and a small flame, no cooking.
+  // Tiles from tools/generate-sky-furniture.py (placeholder, USER_TODO.md).
+  "name": "Everburning Hearth",
+  "lore": "Nobody has fed it for longer than the roof has stood, and it has not noticed.",
+  "model": "block/everburning_hearth",
+  "hardness": 4,
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "emissive": { "strength": 1.6, "tiles": ["hearth_embers"] },
+  "light": { "emission": 14, "color": [255, 204, 136], "natural": true },
+  // Coals that never burn down warm a body nearby against the cold (ClimateProbe)
+  "warms": { "radius": 5 },
+  "flame": [8, 6.5, 8],
+  "castsAO": false,
+  "occludes": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0, 0, 0], "max": [1, 0.25, 0.1875] },
+    { "min": [0, 0, 0.8125], "max": [1, 0.25, 1] },
+    { "min": [0, 0, 0.1875], "max": [0.1875, 0.25, 0.8125] },
+    { "min": [0.8125, 0, 0.1875], "max": [1, 0.25, 0.8125] },
+    { "min": [0.1875, 0, 0.1875], "max": [0.8125, 0.15625, 0.8125] },
+    { "min": [0.21875, 0.15625, 0.42188], "max": [0.78125, 0.26562, 0.54688] },
+    { "min": [0.42188, 0.26562, 0.23438], "max": [0.53125, 0.35938, 0.76562] }
+  ]
+}

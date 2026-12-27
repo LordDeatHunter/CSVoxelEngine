@@ -1,0 +1,9 @@
+{
+  "result": "block/sky_quilt_pillow",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/sky_quilt", "count": 1 },
+    { "item": "item/feather", "count": 2 }
+  ]
+}
