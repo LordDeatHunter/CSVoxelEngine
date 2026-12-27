@@ -67,7 +67,7 @@ no layers and no blending, is the other. A mob is drawn from **one pose a frame*
 casters, the entity pass and the water mirror share it. A mob that poses its parts its own way overrides `PosePartsAt`
 (or `PoseParts`). A mob out of the view is never posed: `RigSkeleton.Reach` bounds how far any part can get from the feet
 over every clip, and `RiggedMob.DrawRadius` grows it by the body effect, so one that can draw farther out must override
-`PoseReach`. `RigSkeletonTests`. A chest's lid is posed that way (`ChestModel`, see "Chest model and lid").
+`PoseReach`. A chest's lid is posed that way (`ChestModel`, see "Chest model and lid").
 
 The goblin's **content contract** is enforced at startup by `Goblin.ValidateContent`, which the
 `GoblinManager` constructor calls. The model must provide:
@@ -91,7 +91,7 @@ Two drives:
   it is and goes on from there; axle stubs, the saw blade, the washer's reel, the engine's flywheel, beam, piston and
   valve rod and the gear plates use it.
 - **work**: the machine's work cycle 0..1, `MachineMotion` (`Simulation/Power/`, one per `MachineManager`, both on
-  the server and in a client's mirror; `MachineMotionTests`). `MachineManager.WorkCycle` is the real cycle when the
+  the server and in a client's mirror). `MachineManager.WorkCycle` is the real cycle when the
   machine really works, the same rule on both sides from mirrored state: a bellows always (its stroke clock), a trip
   hammer while the station under it has work its stack pays for, an assembler while a recipe is picked (a client
   cannot see the chests, so it strokes whether or not they hold the ingredients), a stamp mill, sawmill or washer
@@ -196,7 +196,7 @@ overshoot or jiggle.
   come up one after another, rise gently with a slight sway (no gravity, no bounce, no wind drift) and fade as they
   climb, over one faint soft green glow (`HealGlow`) that swells and is gone within the moment. For the healed player's
   own first-person view the pluses stand farther out beside the look, from chest height up, the arc before the look
-  kept empty and no glow, so they rise through the edges of the view (`HealAuraTests`).
+  kept empty and no glow, so they rise through the edges of the view.
 - **Bow draw** (`UsePose.Bow`, `BowPose`): an item whose `use.pose` is `bow` (the `bow`, the `webshot_bow` and the `slingshot`; all two-handed, `hands: 2`; the slingshot is a `bow.fork`, held upright with its fork facing the shooter by `BowString.HeldFork` instead of the edge-on, bending bow below, the bands from its prong tips to the pouch drawn by the same string code; DevStudio `DEV_STUDIO_SELECT=slingshot` with the `BOW` mode shows it) is always held in the left hand and shot like an archer shoots while the timed use charges. **The pose is the body's own: first person shows the very same hold from the eye, with no first-person targets, turn, scale or shoulder cheats** (only the string is thinned there, `BowString.Thickness`); a rule the tests hold (`FirstPersonShowsTheVeryHoldTheBodyHasFromOutside`). What first person adds is where the whole body stands: it is tipped about the eye with the look as the bow comes up (`BowPose.FirstPersonTip`, applied to the root in `BodyPartMatrices`; nothing without a back offset, so outside views, other players and the shadow are untouched), so the arms and the bow keep the low right corner they have at a level look at every pitch instead of crossing the view on a steep look up (`ARaisedBowIsHeldInTheSamePlaceOfTheFirstPersonViewAtEveryPitch`, `ARaisedBowsArmsStayBelowTheCrosshairInFirstPerson`; `visual-examples/bow-pitch.json` films it). At rest the selected bow is carried by the left arm (`PlayerModel.HoldingBow`, set beside `HoldingLantern` by `LocalPlayer`, `RemotePlayer` and DevStudio; the smoothed `BowCarry` moves the carrying pose from the right arm to the left through `PlayerModel.LeftCarryShoulder`/`RightCarryShoulder` and the elbow twins, which `PoseBuilder` and `FlightPose` read; `BowPose.CarryShoulder`/`CarryElbow`): the hand low before the hip, the arm nearly straight, the right arm hanging free. The bow's `display` rotation is not used in the hand (only its scale): `BowString.Held` puts its grip (`BowProfile.Grip`) on the left fist (`HeldItemPose.BowFist`) and at rest lays it low across the front of the body, nearly ready, the upper limb out to the right and up, the string toward the body (`CarryChord`/`CarryBelly`); the draw's weight turns it upright on the aim, canted a little, its limbs out along the aim, squashed along the chord and deepened across it by the tension (a sprite cannot bend, so this is the flex). `HeldItemPose.BowMatrix` is the one definition the game and DevStudio share. In the draw the body turns side-on, the left (bow) shoulder leading (`BowPose.RootTwist` for the hips and `TorsoTwist` for the waist, added to the mods in `BodyPartMatrices` with the head turned back by the same amount so it keeps looking down the arrow). Both fists are put on the arrow's line by a two-bone solve (`ArmSolver.Reach`, laid over the arm frames by `BowPose.ApplyArm`; `BodyPartMatrices.BowArm` picks the bow slot, mirrored while the offhand acts): `BowPose.Hands` gives the bow hand out along the aim from the anchor (`JawAnchor`: back past the corner of the jaw, under the ear; bent before the chest as the bow comes up, pushed out nearly straight at full draw) and the string hand `Pull` of the way back from the string (a `BraceHeight` behind the grip) to that anchor, the elbow high and behind; the targets are worked out in the world from the head's eye and brought into the torso's space, so they hold whatever the torso does and at any look pitch. The weights are functions of the use charge: `BodyWeight` (the bow up, the hand on the string) rises over the first third, `Pull` starts a little before that ends, `DrawWeight` is how closely the nock follows the string hand and `Tension` how hard the bow is bent. It holds at full draw and, when the button is let go (`PlayerModel.CancelUseCharge` from a real draw), the string snaps straight within `BowPose.SnapShare` of `ReleaseSeconds`, the string hand slips back past the anchor (the follow-through), the bow rocks forward about its grip (`Kick`) and only then do the arms come down; the camera narrows with the draw like a throw's charge (`Camera.ThrowCharge` is fed `Player.BowCharge`). The string is drawn by code (`BowString`, `PlayerPasses.DrawBowString`): two lit rods of the bow's `string.color` from the limb tips to the nock, which sits midway between the tips at rest and follows the string hand's fist by `DrawWeight`, and while drawn the ammo lies nocked from the nock across the bow just above the grip (`BowString.ArrowRest`, `BowString.NockedArrow`; each arrow of a volley bow, side by side, `NockedOffset`), as the shape and at the size it will fly (the arrow's 3D model). DevStudio's `BOW` mode (which draws the string and the nocked arrow too) and the `draw`/`nock`/`halfdraw`/`loose`/`shoot` player ops show it (`nock` and `halfdraw` hold the draw with the hand just on the string and half pulled); `visual-examples/bow.json` films the rest, the draw in all three views, a shot in flight and the arrow stuck in a wall.
 - **Ledge hang and climb** (`Player/Posing/LedgePose.cs`, the gameplay is "Ledge climbing" in `player-systems.md`): `PlayerModel.SetLedge(progress, wallYaw)` (null for none) holds the pose; `LedgePose` follows the progress with a short damp and blends the whole pose in and out (`Blend`, `LedgeConfig.PoseBlendRate`). Both hands sit on the top edge in body space (`HandOnEdge`: down the body as it rises, back toward the chest as it goes over), solved onto it by `BodyPartMatrices` with the arm IK the pour uses; the legs hang a little bent, the right knee steps up onto the edge in the rise's second half and the left follows over the top, and the torso leans into the wall then over it and straightens on top. The body faces the held wall (`WallYaw`: `LedgeGrip.WallYaw` locally, the wire byte's axis on a remote, DevStudio's body yaw in the preview), so the look turns freely; `PlayerModel.DrawnBodyYaw` turns it from the free yaw to the wall by `Blend`, so it turns back without a snap after letting go. The head faces the wall too, level whatever the torso's lean (`BodyPartMatrices`), with only a slight tilt toward the view (`HeadTiltYaw`, `HeadTiltPitch`: a sine of the view's angle off the wall, so a view turned right round never flips it from one side to the other), and in orbit the body's own yaw is held on the wall rather than turned by W (`PlayerPhysics`); the held items are hidden past `HidesHeld`. The same progress poses the local player in F5 and every remote player (from the `PlayerList` ledge byte). DevStudio mode `ledge` loops hang, half a climb, the slide back and a full climb (`PlayerPreviewState.LedgeProgressAt`).
 - **Codex Arcana** (`Player/Posing/BookPose.cs`, `PlayerModel.Book`, tuning in `BookConfig`): while the book is the held item
@@ -205,9 +205,9 @@ overshoot or jiggle.
   A book in the offhand slot is the same pose mirrored onto the left hand (`BookPose.InLeftHand`); with one in each hand only the main hand's is drawn. `Scanning` raises it toward
   the eyes, `TurnPage` flips a page from right to left over `PageTurnSeconds`, `Flourish(color)` starts the learned
   burst, and every `CornerLiftEverySeconds` a page corner lifts and settles. A remote player gets the same from the
-  held item id and `NetPlayerAction.BookScan`/`BookLower`/`BookPage`/`BookLearned` (`RemotePlayerAnimationTests`).
+  held item id and `NetPlayerAction.BookScan`/`BookLower`/`BookPage`/`BookLearned`.
   DevStudio's `BOOK` mode (`DEV_STUDIO_PLAYER_ANIM=book`) previews it.
-- **Crucible pour** (`Player/Posing/PourPose.cs`, tuning in `PourConfig`): while a held crucible's pour into a mold runs (see "Casting" in `recipes-and-metalworks.md`) the pourer brings it down over the mold and tips it. One progress (`PlayerModel.PourProgress`, set going by `PlayerModel.SetPour(pouring, target)`) runs up over `PourConfig.LowerSeconds` while the pour shows and back down when it stops, so letting go plays the same motion in reverse; `PourPose.Lower`, `Tip` and `Stream` are staged `MathUtils.SmoothStep` shares of it (it comes down over the first `TipStart`, tips after, and the stream runs once the tip passes `StreamStart`). The body bows by `Lower` (`PourPose.ApplyBody` in `PoseBuilder.Finish`: torso lean, hip and knee bend, a small sink), and the right arm is put on a hold point `HoldHeight` over the mold by a two-bone solve (`BodyPartMatrices.PourArm` -> `PourPose.HandTarget`, never further than `ReachShare` of the arm, -> `PourPose.ApplyArm` with `ArmSolver.Reach`). The held crucible is its placed bowl model (`modelInHand`), and `PourPose.Tipped` carries it level on the palm (only its yaw and the place of its bottom are kept from the hand, so the metal lies flat whatever the wrist or the first-person view pitch, like a hanging lantern) and tips it on the palm toward the mold by up to `TipDegrees`, past level; the molten pool inside fades as it tips and the stream (`StationPasses.DrawPourStream`, square molten columns in `StreamSegments` pieces, the mold's metal color) falls from the lip facing the mold along `PourPose.StreamPoint` (level out of the lip, dropping with the square of the way, a small sway) onto the mold's pocket surface (`PourView.EndOf`). The local player shows it from `PourView.LocalPouring` (its held right-click's `RightClickAction.PourHoldCell` still aimed at, the mold still taking metal and the crucible holding it), so a client's crucible comes down on the press; a remote player from the player list's pour cell (`RemotePlayer.PourCell`, the server's `CastingManager.FlowingCellOf`). DevStudio's POUR mode (`PlayerPreviewState.Pour`: held, then let go, over a mold `PourMoldOffset` ahead of the feet) shows the body and the tipped bowl without the stream; `visual-examples/crucible-pour.json` (`VOXEL_TIME=147`) films it in the world, first person and third. `PourPoseTests` holds the staging, the reverse, the bow, the level carry, the tip on the palm and the reach.
+- **Crucible pour** (`Player/Posing/PourPose.cs`, tuning in `PourConfig`): while a held crucible's pour into a mold runs (see "Casting" in `recipes-and-metalworks.md`) the pourer brings it down over the mold and tips it. One progress (`PlayerModel.PourProgress`, set going by `PlayerModel.SetPour(pouring, target)`) runs up over `PourConfig.LowerSeconds` while the pour shows and back down when it stops, so letting go plays the same motion in reverse; `PourPose.Lower`, `Tip` and `Stream` are staged `MathUtils.SmoothStep` shares of it (it comes down over the first `TipStart`, tips after, and the stream runs once the tip passes `StreamStart`). The body bows by `Lower` (`PourPose.ApplyBody` in `PoseBuilder.Finish`: torso lean, hip and knee bend, a small sink), and the right arm is put on a hold point `HoldHeight` over the mold by a two-bone solve (`BodyPartMatrices.PourArm` -> `PourPose.HandTarget`, never further than `ReachShare` of the arm, -> `PourPose.ApplyArm` with `ArmSolver.Reach`). The held crucible is its placed bowl model (`modelInHand`), and `PourPose.Tipped` carries it level on the palm (only its yaw and the place of its bottom are kept from the hand, so the metal lies flat whatever the wrist or the first-person view pitch, like a hanging lantern) and tips it on the palm toward the mold by up to `TipDegrees`, past level; the molten pool inside fades as it tips and the stream (`StationPasses.DrawPourStream`, square molten columns in `StreamSegments` pieces, the mold's metal color) falls from the lip facing the mold along `PourPose.StreamPoint` (level out of the lip, dropping with the square of the way, a small sway) onto the mold's pocket surface (`PourView.EndOf`). The local player shows it from `PourView.LocalPouring` (its held right-click's `RightClickAction.PourHoldCell` still aimed at, the mold still taking metal and the crucible holding it), so a client's crucible comes down on the press; a remote player from the player list's pour cell (`RemotePlayer.PourCell`, the server's `CastingManager.FlowingCellOf`). DevStudio's POUR mode (`PlayerPreviewState.Pour`: held, then let go, over a mold `PourMoldOffset` ahead of the feet) shows the body and the tipped bowl without the stream; `visual-examples/crucible-pour.json` (`VOXEL_TIME=147`) films it in the world, first person and third.
 - **Glider** (`Player/Posing/GlidePose.cs`, the gameplay is "Glider" in `player-systems.md`): `PlayerModel.SetGlide(open, bank, speedShare)` holds the pose, eased in and out. Both fists sit overhead on the leaf's grips (`HandAt`, rolled with the bank), put there by the arm solve the ledge uses (`BodyPartMatrices`' `HoldArm`), the legs trail behind and the body leans forward by the speed, with a slow sway. The glider's model hangs between the fists as posed (`PlayerModel.GetGliderMatrix`, `LeafFrame`: unfurling with an overshoot, banked, its nose after half the look's pitch) and is drawn by `GliderPass` for the local and the remote players, with a shadow for the local one. Nothing else is drawn in the hands meanwhile (`PlayerModel.HidesHeld`, shared with the ledge). A remote player's bank and speed come from its mirrored look and motion.
 - **Sap tap** (`Player/Posing/ReachPose.cs`, shared with the grappling hook's arm): while a sap extractor drains a tap hole (see "Rubber trees and tapping" in `trees.md`) `PlayerModel.SetTap(tapping, holePoint)` eases the right arm toward the hole (`BodyPartMatrices.TapReach`), holding the extractor's tapered end against the bark. The local player shows it from `TapDrips.LocalHole` (singleplayer: `TapManager.FlowingHoleOf`; a client: its held click's `RightClickAction.TapHole` while still aimed at), a remote player from the player list's tap hole (`RemotePlayer.SetTap`). DevStudio's TAP mode (`PlayerPreviewState.Tap`, a hole `TapHoleOffset` ahead of the feet); `visual-examples/rubber-tapping.json` films it first person and from the shoulder.
 - **Axe split** (`SwordSwing.AxeSplit`, `PlayerModel.StartAxeSplit`): an axe blow on a log standing on a stump plays the finisher's overhead shape (`SwordMotion.AxeSplit`, the chop's pose at `StumpConfig.SplitSwingSeconds`, a slow blow) and the split lands at its impact share (`LeftClickAction.UpdateSplit`). DevStudio's `AXE SPLIT` mode and the `player` op's `axesplit` action show it; `visual-examples/stump.json` films the whole split.
@@ -281,9 +281,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   right, and put the difference from the JSON values into those constants; the sliders keep showing the JSON
   values (what SAVE TO JSON writes), since the offset is the pose's, not the item's. The yaw part mirrors for the
   return swing and the roll does not: for a display yaw of -90 that makes the return's blade the exact mirror image
-  of the first swing's (`PlayerModelTests.TheDrawnBladeLeadsAheadOfTheForearmThroughTheCutAndTheReturnSwingIsItsMirrorImage`,
-  which measures the item as drawn: the blade sprite's tip is its (1, 1, 0) diagonal and its edge the (1, -1, 0) one,
-  both through `DisplayMatrix(offset)` and the hand anchor).
+  of the first swing's.
   The **shoulder socket** (`LimbFrames.ShoulderSocketInward`, 0.09) slides the joint in toward the torso as an arm lifts off
   hanging (`LimbFrames.SocketWeight`), so a raised arm stays seated on the body instead of hinging on a point 0.1 outside it
   with a gap; the punch IK includes it. `SliceImpactProgress` (where the damage lands) is the middle of the strike. Filmed by
@@ -313,18 +311,18 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   impact is on screen while a wind-up may rise out of the frame and a follow-through may leave it. Each
   swing's damage lands at its own `Impact`, which the hit-stop holds at. DevStudio's CUT, B-CUT and CHOP
   modes and `visual-examples/animations-sword.json` (`VOXEL_TIME=147`, the three swings from the shoulder camera,
-  then the cut and the chop in first person) show them; `PlayerModelTests` holds the shapes (the cut comes down
+  then the cut and the chop in first person) show them. The shapes: the cut comes down
   from high right to low left, the back cut rises the other way, the chop goes over the head and straight down
   the middle with the blade pointed down at the end, the chop sinks and folds the body further than a cut, no
-  swing snaps at either end, every shoulder stays on the torso) and `HitStopTests` the hold.
-- **Grip and leading edge** (`HeldItemPose.SpriteSpace`, `BladeHold`, the item's `blade` in `content-blocks-items.md`): a blade's sprite is drawn about its `grip` texel (the middle of its handle), so `display.translation` is where the grip sits in the hand and every display rotation, swing offset and guard turn pivots in the fist instead of about the sprite's center; all blades share one translation, so a dagger is gripped exactly like a sword. The same sprite-space matrix carries a `flipped` hold (a half turn about the blade's length, the sprite's (1, 1) diagonal through the grip: the cinder sword, the brood and the fang dagger, edge forward at rest) and the **wrist turn** for a single-edged blade: every swing names the side of a blade held at rest that leads its blow (`BladeSwingFrame.LeadingEdge`: the slice, its return, the cut and the back cut lead with the sprite's right side, the chop and the heavy blow with its left), and when the edge as held (`BladeHold.HeldEdge`) is the other side `HeldItemPose.EdgeTwist` turns the blade half round about its length by the swing's `Stroke`, in over the wind-up and out over the recovery, so it never snaps (a flipped blade whose edge then matches is not turned, so there is no double flip). The main hand only; first person, the shoulder camera, remote players (the trail too uses the remote's held item when it is a blade, `SliceTrailSystem.SwungBlade`), DevStudio and a mob's `held` (grip and flip, no swing) all go through it. The slice trail runs off the sharp side (`SliceTrail.BladePoint` with `Edge`, `ParticleConfig.SliceTrailEdgeOffset`). `BladeHoldTests` hold it: every slice and sword item has a grip, held at the same spot of the fist, which stays there through every swing; each single-edged blade's edge leads at the impact of each of its swings, both ways, and its trail runs ahead of the blade's middle; a flipped hold swaps the sides and keeps the grip and the tip.
+  swing snaps at either end, every shoulder stays on the torso.
+- **Grip and leading edge** (`HeldItemPose.SpriteSpace`, `BladeHold`, the item's `blade` in `content-blocks-items.md`): a blade's sprite is drawn about its `grip` texel (the middle of its handle), so `display.translation` is where the grip sits in the hand and every display rotation, swing offset and guard turn pivots in the fist instead of about the sprite's center; all blades share one translation, so a dagger is gripped exactly like a sword. The same sprite-space matrix carries a `flipped` hold (a half turn about the blade's length, the sprite's (1, 1) diagonal through the grip: the cinder sword, the brood and the fang dagger, edge forward at rest) and the **wrist turn** for a single-edged blade: every swing names the side of a blade held at rest that leads its blow (`BladeSwingFrame.LeadingEdge`: the slice, its return, the cut and the back cut lead with the sprite's right side, the chop and the heavy blow with its left), and when the edge as held (`BladeHold.HeldEdge`) is the other side `HeldItemPose.EdgeTwist` turns the blade half round about its length by the swing's `Stroke`, in over the wind-up and out over the recovery, so it never snaps (a flipped blade whose edge then matches is not turned, so there is no double flip). The main hand only; first person, the shoulder camera, remote players (the trail too uses the remote's held item when it is a blade, `SliceTrailSystem.SwungBlade`), DevStudio and a mob's `held` (grip and flip, no swing) all go through it. The slice trail runs off the sharp side (`SliceTrail.BladePoint` with `Edge`, `ParticleConfig.SliceTrailEdgeOffset`). The rule: every slice and sword item has a grip, held at the same spot of the fist, which stays there through every swing; each single-edged blade's edge leads at the impact of each of its swings, both ways, and its trail runs ahead of the blade's middle; a flipped hold swaps the sides and keeps the grip and the tip.
 - **The neck in first person** (`Player/Posing/NeckClearance.cs`): the head is not drawn there, so the torso's open top must
   never be in the frame. `Shift` takes the posed torso and the view that draws it and answers how far back the torso and the legs
   must stand for no corner of that top (a tunic's collar counted) to rise over the frame's bottom edge, at least
   `PlayerModel.FirstPersonBodyBack`; `Apply` moves those parts only, so the arms and what they hold stay where the pose puts
   them. So a pose that brings the shoulders up to the eye (`PlayerModel.FirstPersonBack` 0: the open book, a lantern) or leans
   the body needs no rule of its own. `PlayerPasses` and DevStudio's first person apply it; the shadow, the mirror and the
-  shoulder view do not. `NeckClearanceTests` sweeps poses, pitches and fields of view; `visual-examples/look-down.json` films it.
+  shoulder view do not. `visual-examples/look-down.json` films it.
 - **Attachment** (`PlayerModel.GetPartMatrix`, its body in `Posing/BodyPartMatrices`): the neck and both shoulders are children of the **torso
   frame** (hip-origin, turning with the torso's lean, twist and roll), so a limb can never come off the body
   or sink into it; only the legs and the pelvis hang off the root. While a tuned pose is showing (the slice
@@ -337,8 +335,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   The same held-item transform drives both cameras, remote players and DevStudio. On top of that a
   reaching arm **pulls its shoulder** a little toward where it reaches (`ShoulderReach.PullTarget`, spring-smoothed so a
   thrust or release trails and settles, at most `MaxShoulderPullBlocks` = 0.08) and the torso leans toward the
-  pulled side. `PlayerModelJuiceTests.TheShouldersAndTheNeckStayOnTheTorsoThroughEveryAnimation` runs every
-  debugger mode and asserts that no shoulder or neck is ever farther off its place on the torso than the pull bound.
+  pulled side.
 - **Swim stroke animation**: `PlayerModel` runs the physics' stroke clock (`SwimStrokeProgress`, started
   by `TriggerSwimStroke` on every stroke, paddle or boost; a remote model with `AutoSwimStroke` starts its own while
   it moves, its climb or dive counted too since swimming follows the look): the arms
@@ -354,8 +351,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   in over the swim pose through `MathUtils.Damp` and back out during a stroke (a floater swimming off
   strokes in the swim pose) or once the body stops floating. `LocalPlayer.UpdatePlayerModel` feeds the swim
   pose only from `Float` up (a wader walks with no water pose) and `floating` in `Float`. DevStudio's
-  `SURFACE` mode (`DEV_STUDIO_PLAYER_ANIM=surface`) previews it, `SurfaceFloatPoseTests`
-  locks it down and `visual-examples/water-depth.json` (`VOXEL_TIME=147`) films a poured puddle (wade),
+  `SURFACE` mode (`DEV_STUDIO_PLAYER_ANIM=surface`) previews it and `visual-examples/water-depth.json` (`VOXEL_TIME=147`) films a poured puddle (wade),
   the deep sea's float, a stroke hop and a dive (swim) from the shoulder camera.
 - **Riding** (`Posing/RidePose.cs`, `PlayerModel.SetRide`): a rider sits astride, thighs forward and spread down the
   mount's sides (`BodyPartMatrices` rolls each thigh out by `RidePose.LegSpread`), knees bent and both hands forward
@@ -394,7 +390,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   toward `ThrowZoom.TargetDegrees` (narrower with the eased charge, 0 with none) through an
   under-damped `Spring`, so a release or cancel springs back with a small wide overshoot, clamped at
   half the zoom. Singleplayer and a client alike (it reads only the local arm);
-  `visual-examples/throw-zoom.json` films it, `ThrowZoomTests` locks it down.
+  `visual-examples/throw-zoom.json` films it.
 - **Hit-stop** (`SwingHitStop`, `HitStop*` knobs): a punch or slice that connects
   (`LeftClickAction.UpdatePunch`/`UpdateSlice`; on a client the *predicted* connect, a mob the swing goes to by
   `Combat.GatherTargets`, since the server's verdict comes too late) calls
@@ -430,14 +426,12 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   pile) draws no pop. A two-cell block (`TallBlock`: a door, a workbench, a sarcophagus) pops as one object: the other half's
   cell geometry joins the popping cell's and both grow about their shared middle, and the crack overlay draws
   `WholeBlock.BoxesAt`, the cell's boxes followed by the other half's (the outline: "One outline round a whole object" in
-  `rendering.md`). `BlockPopGeometryTests` holds the
-  rules: every poppable block's pop at rest is its cell's chunk mesh, and a two-cell block's is both cells' from either half.
+  `rendering.md`).
 - **Mob hit sparks.** A punch, slice or throw that connects throws pale chips from the wound point
   on top of the floating damage number.
   The wound also spurts **gore** (`BlockDebrisSystem.Gore`, `JuiceConfig.Gore*`): droplets of the kind's `blood` (its entity file:
   omitted is red, `"none"` sprays nothing (skeletons, the Skeleton King), `{"color": [r, g, b]}` sRGB 0..255 (bluish for the
-  spiders and scorpion, yellow-green for the dragonfly, and the slime's green with `"size": 2.5`, an optional multiplier on each droplet (`EntityType.BloodSizeScale`, `EntityLoader.ParseBloodSize`; default 1)); `EntityType.BloodColor`, parsed by `EntityLoader.ParseBlood`,
-  `EntityBloodTests`) out the far side of the blow, more on a kill. A **small body bleeds less** (`GoreAmount`): the
+  spiders and scorpion, yellow-green for the dragonfly, and the slime's green with `"size": 2.5`, an optional multiplier on each droplet (`EntityType.BloodSizeScale`, `EntityLoader.ParseBloodSize`; default 1)); `EntityType.BloodColor`, parsed by `EntityLoader.ParseBlood`) out the far side of the blow, more on a kill. A **small body bleeds less** (`GoreAmount`): the
   `JuiceConfig` counts and sizes (the hit, the kill, the spill and the death burst's chips) are those of a body
   `GoreFullBodyHeight` tall or taller, and a shorter one sheds its share of them (at least `GoreMinScale`, always
   one), each smaller by the square root of that share, so a beetle leaves a speck.
@@ -446,7 +440,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   a client's mirrors too), are spawned with a rest (`BlockDebrisSystem.Gore`'s `lingerSeconds`,
   `BlockDebris.Rests`): a tapered bead stops on first impact and spreads into one of three randomly oriented, alpha-cut splat shapes
   (`BlockDebris.Flat`, `ModelMatrix`, `DrawTint`, drawn by `ObjectPasses`), for about `JuiceConfig.GoreLingerSeconds`
-  past the corpse before it fades; a bloodless kind (`"blood": "none"`) leaves none. `GoreLingerTests`;
+  past the corpse before it fades; a bloodless kind (`"blood": "none"`) leaves none.
   `visual-examples/gore.json` films a goblin's and a spider's stains outlasting their corpses and fading.
 - **Drop landing bounce.** A drop that lands hops back up once or twice, damped by `BounceDamping`,
   so a pickup reads as physical.
@@ -465,7 +459,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   `NetPickupFxRangeBlocks` (`PickupFx` message 97, protocol 143, `PickupFxCodec`), the collector's own included
   since a client never predicts a pickup; the client plays the sparkle and the positional `item_pickup` sound
   (`DropPickup.Play`). `visual-examples/pickup-sparkle.json` (`VOXEL_TIME=147`) films gold, copper, coal and
-  cobblestone pickups. `PickupSparkleTests`, `PickupFxCodecTests`,
+  cobblestone pickups. `PickupFxCodecTests`,
   `GameServerTests.ACollectedDropSparklesOnEveryNearbyClientTheCollectorsIncluded`.
 - **Ground dust** (`GroundDust`, owned by `World`; cosmetic, so never on a server): a landing kicks
   up chips of the block under the feet (`GroundDust.TryFindSurface`: the feet's own cell if it holds
@@ -504,44 +498,41 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   shrinks away after about a second. Leaves, swaying plants, crossed sheets, pebbles and loose piles keep the small chips
   (`BlockDebrisSystem.Burst` with `BlockDebrisOnBreak`), as does every mining hit. `MaxLivePieces` caps them all, a blast shows
   `BlastPieces` in all from a random share of its blocks, and many breaks in one frame share out their pieces. The first frames of
-  a world break a few unseen blocks (`WarmUp`), so the runtime has compiled the path before a first blast. Tests:
-  `BlockCrumblesTests`; film: `visual-examples/block-crumble.json`.
+  a world break a few unseen blocks (`WarmUp`), so the runtime has compiled the path before a first blast. Film: `visual-examples/block-crumble.json`.
 - **World-event effects** (cosmetic: singleplayer and a client, never a headless server). A TNT blast
   shakes the local camera (`AmbientEffects.ShakeForBlast`): `ShakeFalloff.Trauma` is `BlastShakeStrength` inside
   `TntManager.BlastRadius`, falls off as radius / distance and eases to zero at `BlastShakeRangeBlocks`,
   never growing with distance. Singleplayer reads the centers `TntManager.Blasts` reports for the frame;
   a client, which never ticks TNT, takes a primed-TNT mirror leaving the server's snapshot with its
   locally burnt fuse within `BlastMirrorFuseSlackSeconds` as the blast (the server drops a cube only when
-  it detonates). Tests: `BlastEffectTests`. A sand or gravel cube that settles throws a skirt of its
+  it detonates). A sand or gravel cube that settles throws a skirt of its
   own chips (`GroundDust.LandBlock` -> `BlockDebrisSystem.Skirt`, which starts each chip just outside
   the cell's sides so none spawns inside the solid block), sized by `LandingDust.FallingBlockCount` /
   `FallingBlockSpeed` from the fall (`FallingBlock.FallBlocks`, from the highest point the cube
   reached; none under `FallingBlockDustMinFallBlocks`, none under water): singleplayer reads
   `FallingBlockManager.Landings` (each cube written back as a block that frame), and a client puffs
   where a `BlockChanges` entry turns a cell into a `falls` block beside a falling-cube mirror of that
-  block in the newest or previous snapshot, as if it fell `FallingBlockDustClientFallBlocks`
-  (`FallingBlockDustTests`). Lava hardening gives off steam: `FluidManager.HardenedCells` lists every
+  block in the newest or previous snapshot, as if it fell `FallingBlockDustClientFallBlocks`. Lava hardening gives off steam: `FluidManager.HardenedCells` lists every
   cell contact hardening turned solid in the frame (the touching rule and a flow arriving hardened),
   and `AmbientEffects.PuffSteam` puffs `SteamPuffSmoke` pale `FireParticleKind.Steam` particles (drawn blended
   like smoke, lighter, quicker and briefer) off the top of each through `FireParticleSystem.Puff` on
   the campfire instance, at most `SteamPuffMaxCellsPerFrame` cells within `FireParticleRadius` a frame,
   since a waking cave pocket hardens dozens a frame far below; a client puffs where a `BlockChanges`
-  entry turns a fluid into its own `hardensTo` block (a flow crusting against lava is missed there)
-  (`SteamPuffTests`). The cloud boots' air jump poofs: `AmbientEffects.AirJumpPoof` plays the `poof` group
+  entry turns a fluid into its own `hardensTo` block (a flow crusting against lava is missed there). The cloud boots' air jump poofs: `AmbientEffects.AirJumpPoof` plays the `poof` group
   (`SfxLibrary.PoofGroup`, `assets/sfx/poof.wav`; centered for the local player, positional for another) and puffs
   `AirJumpPoofCount` white `FireParticleKind.Cloud` particles out from under the feet through `FireParticleSystem.Puff`
   on the campfire instance: each is flung flat (`AirJumpPoofLift` of its speed up or down at most) at
   `AirJumpPoofMinSpeed`..`MaxSpeed`, braked by an exponential `AirJumpPoofDrag` (the only fire particle with drag) and
   shrinks to nothing over its `AirJumpPoofLifetime`, so the ring stops about a block and a half out. `LocalPlayer` fires
   it when `Camera.AirJumpCount` moves; another player's comes as `NetPlayerAction.AirJump` (see "World sounds")
-  (`AirJumpPoofTests`, `visual-examples/air-jump-poof.json`). A felled tree hitting the ground thuds: `TopplingTree.TryTakeLanding` is true
+  (`visual-examples/air-jump-poof.json`). A felled tree hitting the ground thuds: `TopplingTree.TryTakeLanding` is true
   exactly once, on the update its first hard impact lands (or it comes to rest), and `BlockEditor.ThudTree` then takes the cells the blocks
   are in (`TopplingTree.GatherLanded`, the cells `TakeDrops` drops at), bursts
   `LeafParticleBurstThud` leaves off the landed canopy, kicks the ground's dust up under at most
   `TreeThudDustPoints` points of the landed trunk (`GroundDust.TreeThud`) and shakes the camera by its
   distance to the trunk (`ShakeFalloff`, `TreeThudShakeStrength` scaled by the wood that fell over
   `TreeThudFullWoodCells`). Singleplayer only: a server skips it, and a client sees no toppling tree
-  at all (`TreeThudTests`). Anything that enters or leaves water splashes: every body keeps a
+  at all. Anything that enters or leaves water splashes: every body keeps a
   `WaterSplashTracker` (the player's in `AmbientEffects`, a field on `Mob`, `ItemDrop`, `ThrownProjectile`,
   `FallingBlock` and `PrimedTnt`), which `AmbientEffects.UpdateSplashes` steps each frame through
   `WaterSplash.Track` from the body's lowest point (the player by `Camera.IsInWater`, the rest by that
@@ -553,9 +544,9 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   `MathUtils.ImpactStrength` to `WaterSplashFullSpeed`, the count scaled by the body: a mob by its width,
   drops and projectiles `WaterSplashSmallScale`, cubes `WaterSplashCubeScale`) size a ring of pale
   `WaterSplashColor` `DebrisLook.Color` droplets (`BlockDebrisSystem.Splash`) thrown up from the water
-  top of the column crossed (`ChunkManager.GetFluidColumnTopGlobal`), never off lava. Every crossing (even one too gentle for droplets) also starts a **ripple** (`RippleSystem`, owned by `AmbientEffects.Ripples`; rule `WaterRipple`, GL-free: the leading edge runs out at a near-steady speed (`RippleSteadyShare`) over a life, a reach and a peak slope that grow with `WaterSplash.Strength`, the slope thinning with the square root of the spread (`SpreadShare`) and fading to nothing at the end, the wavelength shorter for a small body). Nothing is drawn for it: the water shader tilts its own normal by the ripple's slope, so the mirror, the refraction, the fresnel and the sun glints bend in rings (see "Water rendering": `RippleField` packs the `RippleShaded` ripples nearest the eye into `uRippleShape`/`uRippleWave`, `RippleWave` is the GL-free twin of the wave packet: calm ahead of the edge, a train of `RippleTrainWaves` waves behind it that shorten toward the back and whose crests run forward through it, calm again in the middle); only water tops within `RippleLevelTolerance` of the crossing's level take it, so a ring stops at the shore and never climbs a ledge; `ParticleConfig.Ripple*`; `WaterRippleTests`, `visual-examples/water-ripples.json` at `VOXEL_TIME=147`). A client splashes
+  top of the column crossed (`ChunkManager.GetFluidColumnTopGlobal`), never off lava. Every crossing (even one too gentle for droplets) also starts a **ripple** (`RippleSystem`, owned by `AmbientEffects.Ripples`; rule `WaterRipple`, GL-free: the leading edge runs out at a near-steady speed (`RippleSteadyShare`) over a life, a reach and a peak slope that grow with `WaterSplash.Strength`, the slope thinning with the square root of the spread (`SpreadShare`) and fading to nothing at the end, the wavelength shorter for a small body). Nothing is drawn for it: the water shader tilts its own normal by the ripple's slope, so the mirror, the refraction, the fresnel and the sun glints bend in rings (see "Water rendering": `RippleField` packs the `RippleShaded` ripples nearest the eye into `uRippleShape`/`uRippleWave`, `RippleWave` is the GL-free twin of the wave packet: calm ahead of the edge, a train of `RippleTrainWaves` waves behind it that shorten toward the back and whose crests run forward through it, calm again in the middle); only water tops within `RippleLevelTolerance` of the crossing's level take it, so a ring stops at the shore and never climbs a ledge; `ParticleConfig.Ripple*`; `visual-examples/water-ripples.json` at `VOXEL_TIME=147`). A client splashes
   its own player, the mob mirrors and the primed-TNT mirrors (all persist across snapshots); its drops and
-  falling cubes are rebuilt every snapshot, so they never splash there (`WaterSplashTests`). Torch
+  falling cubes are rebuilt every snapshot, so they never splash there. Torch
   heads burn: the mesher records the chunk-local point of every block with a JSON `flame` (turned to the
   cell's facing) in `ChunkMeshData.FlamePoints` beside `HotFluidVents`, kept on `Chunk.FlamePoints` by
   `UpdateMesh` and dropped by `Chunk.MarkMeshedHeadless`, since a server never draws one; each frame
@@ -564,7 +555,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   `FireParticleSystem` (`TorchEmberPerSecond`, `TorchSmokePerSecond`, no spawn offset, the spawn scatter
   `TorchFlameJitter` and the particle scale `TorchFlameScale`, both constructor parameters, the scale
   shrinking a `FireParticle`'s size, life, speed and sway), drawn after the lava batch. No point lights:
-  the torch's own block light lights it (`TorchFlameTests`; `visual-examples/torches.json` at
+  the torch's own block light lights it (`visual-examples/torches.json` at
   `VOXEL_TIME=1494` ends on close shots of a floor and a wall torch).
   Each lit station and torch has one anchored billboard, independent of the drifting particle ring.
   Goblin torches join the small torch batch and keep their warm point lights. Lava only sheds loose particles.
@@ -588,8 +579,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   is in `WaterPhase.Float`, so others see the surface float (`PlayerModel.Update`'s `floating`); the
   client now sets `Swimming` only from `Float` up, so a wader walks for everyone. No protocol version
   moved: the server stores the flags byte raw and rebroadcasts it, and no reader rejects an unknown
-  bit, so an older client just poses the swim (`GameServerTests.TheCosmeticFloatingFlagReachesTheOtherClientsUntouched`,
-  `RemotePlayerAnimationTests`).
+  bit, so an older client just poses the swim (`GameServerTests.TheCosmeticFloatingFlagReachesTheOtherClientsUntouched`).
 - **HUD feedback** (GL-free state fed once a frame from what the HUD already shows, so singleplayer and a
   client's mirrored inventory and health behave alike): `HotbarNameFade` shows the selected item's name
   over the hearts after a slot or item switch, `HotbarPickupPop` bumps a slot whose count rises (never a
@@ -604,7 +594,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   knockback direction, so a goblin stone from 12 blocks points right, which the nearest-mob direction
   `LocalPlayer.NotifyPlayerHurt` gives `AddHitKick` would not) and, on a client, by `Camera.AddDamageDirection` from
   a `PlayerStatus` knockback that came with lost health; a fall or lava tick has no direction and shows
-  none. `visual-examples/damage-arc.json` films it, `DamageDirectionTests` locks it down.
+  none. `visual-examples/damage-arc.json` films it.
   **Surfacing droplets** are a fourth term of the same pass (`uDroplets`, `uDropletTime`,
   `uDropletSeed`): when the eye comes up out of water (not lava), hashed drops with a dark rim and a
   glint dot the screen, the bigger ones slide down leaving thin trails, and all fade out over
@@ -612,7 +602,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   the frame's final eye state in `Camera.RefreshEyeWaterState` (the one the underwater tint reads, so
   the shoulder camera's eye counts), aged in `UpdateHeadMotion`, cleared the moment the eye is back
   under, and given a new seed per surfacing; the drop positions, sizes and slides are hashed in the
-  shader. `visual-examples/surfacing-droplets.json` films it, `SurfacingDropletsTests` locks it down.
+  shader. `visual-examples/surfacing-droplets.json` films it.
 - **Slice trail** (`Particles/SliceTrail*`): a blade swing (the obsidian dagger's slice and its return,
   the iron sword's cut, back cut and chop) leaves a glowing, curved crescent behind the blade tip that
   fades out within `SliceTrailLifeSeconds`, in first person and in the shoulder view. The tip and an
@@ -643,9 +633,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   item with that attack pattern (`SliceTrailSystem.AssumedBlade` over `ItemRegistry.FindByAttack`). The
   DevStudio's trail is fed per fixed step, so a scrub rebuilds it (see "Build and run").
   `visual-examples/slice-trail.json` (`VOXEL_TIME=147`, using the `player` op's `slicereturn` action)
-  films every swing; `SliceTrailTests`, `SliceTrailRibbonTests`, `SliceTrailGlowTests`,
-  `SliceTrailSystemTests`, `SliceTrailContentTests` and `ServerWorldTests.AServerModeWorldFeedsNoSliceTrail`
-  lock it down.
+  films every swing.
 - **Floating damage numbers**: a landed hit floats its damage over the mob (`World.DamageNumbers`, a
   fixed `DamageNumberPool` of `DamageNumberCapacity` that replaces its oldest number when full),
   drawn by `DamageNumberRenderer` right after the healthbars with their billboard shader and the HUD's

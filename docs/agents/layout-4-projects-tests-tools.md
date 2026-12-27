@@ -84,515 +84,73 @@ OpenGLTest.WikiExport/                # headless exporter for the wiki (wiki/): 
                                       #   per pulse up to maturity
   TreeStepDiff.cs                     # the cells (wood, leaf or other: vines) to write and remove between
                                       #   two steps, and Apply (the replay)
-OpenGLTest.Tests/                     # xUnit tests, headless (no window); a test sits beside the area
-                                      #   of the code it tests (by the type under test), a probe beside
-                                      #   the area it probes, a helper of several areas in Support/;
+OpenGLTest.Tests/                     # xUnit tests, headless (no window), only for what would really hurt (the functional-tests
+                                      #   skill's bar); a test sits beside the area of the code it tests (by the type under
+                                      #   test), a probe beside the area it probes, a helper of several areas in Support/;
                                       #   namespaces mirror the test folders (VoxelEngine.Tests.<folder>)
   VoxelEngine.Tests.csproj            # the test project (references the game, the server and DevStudio)
   GlobalUsings.cs                     # VoxelEngine.Core, VoxelEngine.Chunks, VoxelEngine.Content and VoxelEngine.Tests.Support
-  Support/                     # cross-area fixtures: CastingServer (a loopback server on a flat floor with mages, mobs
-                               #   and what each client was sent), BurialChambers (a pyramid whose chamber lies on a flat floor),
-                               #   PlayerListRecord (a NetMessage.PlayerList read as the loopback tests need it),
-                               #   TestContent (the headless content load, and
-                               #   SwapIn/RestoreReal for the registry-swap tests), SyntheticContentRoot (a
-                               #   temp asset root with N extra stone copies, so ids pass 255), TestInventory (a pre-stocked Inventory),
-                               #   DropListExtensions (a drop list read as the items in its piles), RecordingArcanaOutlet (what the arcana works drop),
-                               #   TestProcessQos (opts the test process out of Windows' background throttling, which starved chunk generation),
-                               #   MeshTestWorld, MobTestWorld, ShoreTestWorld (a land half by a water half), FlatWorldSource, FlatMap (5x5 flat chunk columns for a fight), LodTestRegions (recorded far-LOD columns), StampedTree,
-                               #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, StillMob, TestGardens (real and made-up Lost Gardens), TestWheels (a whole water wheel, its rim dry or flooded), SkyZoneFinder (sky zones under the seed),
-                               #   the stand-and-trade combat model: Kit (a worn kit and weapon), Foe (a mob's health, hit
-                               #   and pace) and CombatModel (hits to die, blows to kill, the edge between them),
-                               #   GeneratedCells (generated chunks on demand for the waterfall tests' cell reads),
-                               #   ChunkColumnRings (chunk columns nearest ring first, for the worldgen site searches),
-                               #   SyntheticGear (gear items with made-up abilities and modifiers), TowerSiteFixture
-                               #   (synthetic tower sites of any radius, floor count and turn), CaveTestWorld,
-                               #   CoplanarFaces (the faces of posed parts that would z-fight),
-                               #   UiFonts (the two UI fonts baked headlessly, for label-fit tests)
-                               #   (a carved, evenly lit cave for the cave spawn searches), StorageCells (cells with
-                               #   N distinct ids and the smallest-storage rule, for the save and net codec tests),
-                               #   RecordingCommandHost and RecordingCommandPlayer (a headless command world),
-                               #   RawOreCost (an item's ore chunks and processing steps, walked back through the recipes),
-                               #   ChestStates (a chest cell state as generation writes it, tier and seal),
-                               #   ChunkUnloads (runs an unload, spread over frames, to its end)
-                               #   and the six [CollectionDefinition]s (ContentRegistrySwapCollection
-                               #   runs the tests that swap the registry, LeafStyleCollection and
-                               #   GameSettingsCollection the ones that set the leaf style and the settings)
-  Audio/                       # the sfx library, the ambience clips and scheduler, and the rain loop
-  Commands/                    # the command trees: branch order, rights over a subtree, the answers, every game
-                               #   command (CommandDispatcherTests), completion (CommandSuggestionTests) and the
-                               #   linked /locate answer (LocateCommandTests)
-  Chunks/                      # chunk storage, keys and map, the chunk manager and its mesh scheduling, the
-                               #   column cache, fluid surfaces, lava vents, EntityLight; the replay probes
-    MeshApplyRecoveryTests.cs  # interrupted applies preserve queued tails and return each owned buffer once
-    Meshing/                   # greedy and per-voxel meshing, smooth light, the light volume,
-                               #   opaque-roof edit and restore lighting, plant sway, face clusters (crystals, ore rocks), cell batches, the shadow caster range;
-                               #   the mesh-cost probe (with the caster range's index share);
-                               #   controlled registered glow-moss block-light propagation through a sealed water channel
+  Support/                     # cross-area fixtures: TestContent (the headless content load, and SwapIn/RestoreReal for the
+                               #   registry-swap tests), SyntheticContentRoot (a temp asset root with N extra stone copies, so ids
+                               #   pass 255), TestInventory, CastingServer (a loopback server on a flat floor with mages, mobs and
+                               #   what each client was sent), TestProcessQos (opts the test process out of Windows' background
+                               #   throttling, which starved chunk generation); small worlds: MeshTestWorld, MobTestWorld,
+                               #   ShoreTestWorld, CaveTestWorld, FlatWorldSource, FlatMap, BurialChambers, TestGardens, TestWheels,
+                               #   TowerSiteFixture, TreeWorldgenFixture, StampedTree, WideTreeSpecies, LodTestRegions, SkyIsle,
+                               #   SkyZoneFinder, GeneratedCells; the combat model Kit, Foe and CombatModel; stubs and records:
+                               #   StubTarget, StillMob, StubFireHost, RecordingArcanaOutlet, RecordingCommandHost and
+                               #   RecordingCommandPlayer, PlayerListRecord, DropListExtensions, StorageCells, ChestStates,
+                               #   QuestFixtures, SyntheticGear, RawOreCost, CoplanarFaces; and the [CollectionDefinition]s:
+                               #   WorldgenSeedCollection, WorldgenShapeCacheCollection, ContentRegistrySwapCollection,
+                               #   GameSettingsCollection, MapScannerCollection
+  Audio/                       # which world sounds a server queues for its clients
+  Commands/                    # the command dispatcher: rights, branches, answers
+  Chunks/                      # chunk storage and its palettes, keys, the chunk manager, the column cache, the cell journal, mesh
+                               #   scheduling, deferred remeshes and interrupted mesh applies
+    Meshing/                   # greedy meshing against the per-voxel build, light; MeshBuildCostProbe
     Sources/                   # the generated and imported world sources
-    Streaming/                 # the generation workers, the scan frontier, the streaming foci
-  Content/                     # the registry and its baked tables (a spent fluid bucket's empty bucket: CraftRemainderTests): blocks, models, shapes (panes,
-                               #   tree wood, multiblocks), the Lost Garden's blocks as a player's (GardenBlockContentTests), loot, recipes, kiln and molds, spell parts and
-                               #   recipes, status effects and the status block flags, the tower lock blocks, the
-                               #   pacing relations (PacingTests: digging per kit, chain steps, boss margins; ZoneLadderTests: each
-                               #   zone's mobs against its kit, the kit below and two below; ProgressionReachabilityTests:
-                               #   every recipe, drop and furnace part walked from an empty pack by zone, and every machine built
-                               #   from a metal plate; HotMetalTests: every forge input has a hot form; ChainArmorTests:
-                               #   armor from chain with a second input, each set's blows), the volcano
-                               #   map's underground-only chests (VolcanoMapLootTests), the pyramid map's drop outside pyramids only
-                               #   (PyramidMapLootTests), the forest ent's drops being an oak's (ForestEntLootTests) (flat); Models/ holds the held models' tips, glow masks and a
-                               #   blossom's petals (HeldPetalTests);
-                               #   Blocks/ holds the per-id tables and WideIdRegistryTests (a registry past
-                               #   the byte range, meshed, saved and streamed)
-                               #   ColumnCacheGenerationTests compares material-query gating with the legacy column fill
-    Arcana/                    # the arcana loader's refusals, the sources (every thing carries, every aspect learnable,
-                               #   no recipe loop gains), ArcanaCoverageReport (the coverage helper the report prints)
-  Core/                        # the Core utilities and the src-root types (World lifecycle, WorldSeed, WorldLoadGate);
-                               #   OpenSimplex2BatchTests: the AVX2 noise twin equals the scalar noise bit for bit;
-                               #   pending saved-entity admission and teardown (WorldLifecycleTests.NullEntityAdmission)
-  Effects/                     # mirrors src/Effects: one folder per sub-domain of shader twins
-    Tower/                     # the trembling tower: when it begins, grows and stops, dust off its own stone (TowerTremorTests)
-    Fire/                      # BlockFireGeometryTests: char on every face, flames on sides and top only, sized by the face,
-                               #   the spark on its face, the box for an undrawn block, the ember budget
-    Flora/                     # plants leaning away from bodies: the lean and which vertices take it (FloraPushTests), who
-                               #   counts, the nearest and the easing (FloraPushFieldTests)
-    Climate/                   # the biome tint field and its chunk, LOD, pop and texture consumers
-    Lighting/                  # the campfire flicker and the block-light tint code
-    Post/                      # bloom, biome grade, contact AO, eye adaptation, godrays, sun dazzle, lens flare, underwater wobble
-    Sky/                       # aurora, silver lining, moon, moonlight, sky palette, stars, glare, wind, the cave
-                               #   biome atmosphere (CaveClimateTests)
-    Surfaces/                  # emissive, forcefield (at rest and struck), glass, grass, ice, lava, leaf and ore twins, the snow sparkle shader term
-    Water/                     # deep-water fog, the waterline fresnel, sun glitter, the shore foam shader term
-  Entities/                    # the Mob base and the shared mob rules (caps, targets, notice, interest, fall,
-                               #   lava, ledge, loot, body separation, only hostiles as champions), clips and the animator, drops, projectiles,
-                               #   damage numbers
-    GardenMobs/                # the Lost Garden mobs: a bloom's faces, shutting and rooting, hiding, the packed pose and the save,
-                               #   the boar's charge, dodge, stun and harrying, the spore's height band and bolt
-    Goblins/                   # goblin AI, aim and stones, flee, dodge, pack alert,
-                               #   torches, cave spawns, the chieftain, the content contract (mirrors src/Entities/Goblins)
-    Dummies/                   # the training dummy: DamageMeterTests (the bout rule), TrainingDummyTests (never dies, moves or
-                               #   despawns, its save); the loopback is Networking/ServerSide/TrainingDummyServerTests
-    HellMobs/                  # hell mob contracts, layer difficulty, brute blow, caster cast and bolt burn
-    SkyMobs/                   # sky mob contracts, zone difficulty, the flyer's hover, the golem's shockwave and
-                               #   ledge caution, the galeraptor's duel rules (GaleraptorDuelTests)
-    CaveMobs/                  # cave mob contracts, the depth tier and its scaling, the shard band, each attack's event
-    Crawlers/                  # the leg contract and solver, climbing a cliff, rounding a ledge, the knock off a wall,
-                               #   footholds, the wire stance, the cave spawn share, the venom bite, the slowing web;
-                               #   the scorpion's sting, pinch, venom spit and desert-only spawns; a stuck crawler's
-                               #   leap and path, every path step a crawler move, the leap's arc (CrawlerNavigationTests)
-    Ents/                      # the forest ent headless (EntFightRig): asleep until struck, announced blows, near and far attacks,
-                               #   its shieldable arm, rage, leash and the way back to a tree: EntFightTests; the oak it passes
-                               #   for, its bare trunk, its room, its mesh parts and its tint: EntOakTests
-    GardenMobs/                # the garden bosses headless (GardenFightRig): hearts and petals, damage by side, a charge into a
-                               #   pillar, the marks' warnings and what they cover, called mobs, the sweep's arms, a dead heart's
-                               #   rocks, wake, reset, defeat
-    PyramidMobs/               # the mummy's rise, lunge, fire weakness, day leave and sinking; the pharaoh's seat, rise, combo,
-                               #   summons, curse, stagger, mask phase, scaling and boss bar
-    TowerMobs/                 # the skeleton's contract, bow band and line of sight, melee, undead, the ambient rattle's timer and range gate; the
-                               #   Skeleton King's contract, leash, shockwave and volley fan, its brain's phases and choices
-    Sandworms/                 # the sandworm's chain, brain and pose, its melee through the real punch path, that it never idles
-                               #   (SandwormNeverIdlesTests), that a swing lands where it is aimed (SandwormSwingTests), its later moves
-                               #   (SandwormSetPiecesTests), its living body and its death (SandwormShowTests)
-    Taming/                    # TamingTests (food, saddles, seats, staying, parking, the bond), CompanionTests (the pet mouse: undying,
-                               #   fetching and what it leaves, staying, catching up, a wild one's bait)
-    Wildlife/                  # the animals of the wild, a file per kind or group; LivestockTests: the food lure, a wronged grazer or buffalo
-    Hazards/                   # what stands fire, what water hurts, the way round harm (mirrors src/Entities/Hazards);
-                               #   HazardSteeringCostProbe prints what that costs
-    Slimes/                    # slime sizes, hops, knockback, split and merge (mirrors src/Entities/Slimes)
-  Farming/                     # FarmingTests: tilling needs an open top, seeds only on farmland, harvest by hand and by
-                               #   scythe resets the stage and drops the yield, a crop pops with its farmland, cotton picking
-  Graphics/                    # shader defines and the chunk-draw shader guard, cutout mips, tile materials; Vulkan/: every
-                               #   shader file compiles for Vulkan, every GL call has its counterpart, uniform writes,
-                               #   the pipelines remembered between runs
-  Interaction/                 # raycast and targeting, mining and the right-tool rule (RightToolTests), a wide trunk's row (ChopRowTests), what a held
-                               #   button works on with mobs about (MiningHoldTests), a cheese salted, ripened on its timer and cut (CheeseTests, CheeseServerTests over the wire), whom a click goes to
-                               #   (SwingAimTests; through the real click path, CrosshairClickTests), combat and the slice combo,
-                               #   placement (a garden block's: GardenBlockPlacementTests), support, doors and stairs, multiblocks, the selection
-                               #   outline, the bow's shot (BowShotTests), the stray on the move (AimSpreadTests), the slingshot's ammo, damage and fork hold (SlingshotTests), the cobweb and its blade and fall flags
-                               #   (CobwebTests), the rope's climb, chain and flags (RopeTests), signs (SignTests), the potter's table
-                               #   (PotteryWorldTests), a structure built around its found part (StationFittingWorldTests), a blade's on-hit
-                               #   effects (OnHitEffectsTests), the two-cell sarcophagus (SarcophagusTests: placing, breaking across a chunk border,
-                               #   the lock on either half, old worlds' loose halves joined); its own helper
-                               #   SupportTestWorld
-  DevStudio/                   # the OpenGLTest.DevStudio project: the timeline, the
-                               #   preview states (the machines' and the arcana works' among them), the sections and their search, the display editor and its JSON writer, the quest editor
-                               #   and the quest writer
-  Items/                       # item uses (acorn, firestarter, heal, grow-tree,
-                               #   timed use, a map's read: PlaceMapItemTests), the staff slot binding and the hierarchy;
-                               #   its own helper StubItemUseWorld
-  Juice/                       # game-feel rules: blast shake, damage direction and fringe,
-                               #   hit-stop, the vignette, pops, FOV and tilt, droplets, tool shatter
-  Lod/                         # (Cells/: the real-block cell rules, the store's disk round trip, the scanner, a re-read
-                               #   chunk reporting only the levels it changed) the region
-                               #   mesher (a placed wall reads as its block, waits for every column, culled faces, fluid
-                               #   sheets, groups), the cover pass (nothing near the camera, one of chunk and levels per
-                               #   chunk volume), the ladder of cell sizes (each a real band, none skipped), draw order, buffer pool, an incomplete region waiting for its last column;
-                               #   LodMeshDensityProbe, a measurement harness printing real regions' vertex budget;
-                               #   Distant/: the outermost ring's tiles, scanner, regions and where it may draw;
-                               #   Cells/LodScanCostProbe, the scanner's ms per column and a hash of every recorded cell
-  Magic/                       # (Arcana/StaffFavoriteTests: which spells a staff's favorite aspect favors, and that a cast goes by it;
-                               #   Arcana/Casting/SpellFormsTests: the form and trait registries, the bodies' wire form;
-                               #   FormRulesTests, TraitRulesTests: a rule per form and per trait on a CastingServer;
-                               #   SpellChargeTests: the charge rule, its wire forms, every shape drawn; FieldFormsTests and FieldTraitsTests: the
-                               #   field forms' and their traits' rules; SteeringTraitsTests: seek, phase and bounce change
-                               #   every flying and ground form, and each lands where it ends; ElementWeaknessTests: fire glances off hell mobs, water
-                               #   scalds a magmaborn; Self/SelfHeartRulesTests and SelfTraitRulesTests: each
-                               #   heart's and trait's rule on yourself, and every heart with every orb cast on yourself)
-                               #   the cast rules, pacing and held-staff lookup, a refused cast told once a hold
-                               #   (CastRefusalNoticeTests), a self cast's wrap in first person (Sprites/SelfWrapsTests),
-                               #   the spell effects (bolt flight,
-                               #   (Book/: the Codex Arcana's scan rules, hold clock, page and sketch, look label, prompt,
-                               #   cards and codecs, BookScanRulesTests)
-                               #   impact rules, the element impacts on a server world), the stages (beam, aura,
-                               #   burst, chain, payload, the hit budget, what a server announces), channeled spells, reagent costs,
-                               #   the sparks, the cast
-                               #   feedback and a client's preview bolt; Beams/ (flash, ribbon, flare), Tip/ (the staff
-                               #   tip and its twin, the aim rule), Channels/ (the held channel, the staff look's wire
-                               #   form, the followed beam of a client); its own helper StaffFixture
-    Arcana/                    # the circle compile (turn and mirror invariance, cancel and fuse, never throws, cost
-                               #   order), the study, the bind and orb rules, the arcana saves
-  Map/                         # the map's layer rule and switch hold, the column scan (plants seen through, fluid depth, unexplored,
-                               #   cave rock, relief), the tracker (rescans on a remesh, keeps an explored tile, drops a left cave
-                               #   slice, the roof probe), the layer change (MapRevealTests: start, growth, a change midway, the cuts) and the pins
-                               #   (attitude, a mob's heading, waypoints); FakeMapCells is their world
-    Markers/                   # the compass's pick: the nearest of each kind, every player, hidden kinds, the panel's list
-    Waypoints/                 # the waypoint book (a shared one taken once, the one death waypoint, the cap, restore) and the
-                               #   bounds on a shared one
-  Networking/                  # protocol and codecs (the chat line's link and waypoint: ChatMessageCodecTests), end-to-end chunk and
-                               #   imported-world streaming
-    Client/                    # client streaming, the mesh gate, the join gate (loopback), predictions and intent flow, the entity
-                               #   mirror, remote players, worldgen isolation
-    Hosting/                   # the shared server launch's refusals (locked, old format, port in use) leave nothing live or
-                               #   locked, a hosted world serves its host over loopback and releases the world on Stop,
-                               #   the LAN address pick (HostingTests); the hosted world's 60 Hz pacing (HostTickPacerTests)
-    ServerSide/                # the server player and its status (the eye's cave biome: ServerPlayerCaveBiomeTests),
-                               #   the frost mobs' attacks, missiles, cold and hits reaching a client (FrostLandsServerTests),
-                               #   movement and intent rules, operators, the loopback GameServer and the server-mode World
-                               #   (a client's volcano or pyramid map read, marked and spent on the server: MapServerTests;
-                               #   a remote player feeding and stirring an alembic, mirrored with the orb table, and presses on its screen judged: ArcanaWorksServerTests;
-                               #   everybody's look told before the first list naming them, broken ones refused: PlayerLookServerTests;
-                               #   a client milking a cow others see run dry, a wild one answering, a pet mouse's catch: LivestockServerTests;
-                               #   a sign's writing reaching the other clients, one from out of reach refused: SignServerTests;
-                               #   a mill nobody touched seen turning by a client that joins: SkyHomeServerTests;
-                               #   a gift in a garden statue's hands reaching the others and a late joiner: StatueServerTests;
-                               #   clients solving a Lost Garden's flowers, channels and path, everybody told: GardenPuzzleServerTests;
-                               #   a client's petrified key off its pedestal and into the waterfall: GardenWaterfallServerTests;
-                               #   the Codex Arcana's scans judged for two clients, the study sent to its owner: BookScanServerTests;
-                               #   the vine whip's strike, an open glider, the antler bow's volley and the living staff's price: GardenRewardServerTests;
-                               #   a garden's key, gate and scene for those inside, near and skipping: GardenGateServerTests;
-                               #   a tower's last scene for two viewers and a late joiner, its shots' clear view: TowerSceneServerTests;
-                               #   what a player placed in a locked dungeon broken by another, its own blocks kept: PlacedSiteBlockServerTests;
-                               #   a garden's boss raised for a client and its death conquering the garden for it: GardenBossServerTests;
-                               #   a forest ent asleep, struck and slain as a client is told of it: ForestEntServerTests;
-                               #   the fight for a burial chamber with several players: PharaohFightServerTests;
-                               #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
-                               #   a circle bound on the server, a refused bind, a held spray seen by a second client and
-                               #   a first cast told to the caster alone: SpellCircleServerTests;
-                               #   a self cast landing on the server, mirrored by the caster's client and seen by a
-                               #   watcher, and a charge on yourself: SelfCastServerTests;
-                               #   a client mirroring a smoldering charcoal pile and its end, and a stamp mill's mix: CharcoalServerTests;
-                               #   a thrown, a ground and a held form seen by a second client and a charge the server
-                               #   times: FormsALoopbackTests;
-                               #   field forms hurting a mob and shown to a watcher in their shapes, a bubble, a starved
-                               #   maw, a single repeat and a pulse's shattering: FieldFormsServerTests;
-                               #   a body in the way of a placed block, a head stuck in a block and sand landing on a
-                               #   player and a mob: EntityBlockServerTests;
-                               #   Q over the open panel throwing a listed item: ListedThrowServerTests;
-                               #   two players' hits adding up on one block, its damage kept, told and forgotten, a wide trunk's row, and an
-                               #   empty server standing still: SharedBreakServerTests);
-                               #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded
-                               #   column change invalidating their transfers
-  Particles/                   # every particle system and the dust, splash and pop emitters, the heal aura (HealAuraTests);
-                               #   Sprites/: the sprite particles and a bow's shot by its draw
-    Crumble/                   # a broken block's pieces: they fill it at first, stay out of the terrain, end in time and
-                               #   under the cap (BlockCrumblesTests), in a small stone-floored area (CrumbleWorld)
-    Collapse/                  # a defeated tower's collapse show: its rule, thrown blocks burst and never write a cell
-                               #   (TowerCollapseEffectsTests)
-    LavaStirs/                 # a lava stir's weight, the store that ages the ones left behind, the packing and the
-                               #   array size both shader stages declare (LavaStirTests)
-    Heave/                     # the king's slam heave: only exposed ground in the radius, the ripple, the settle, no write; a running mound
-  Player/                      # the authored body's joints in every pose (PlayerBodyTests), camera, physics, water phases and
-                               #   swimming, health and fall tracking, suffocation (SuffocationTests),
-                               #   the player model, creative, sprint, stamina, the guard, the ledge climb and its hands, the glider and the
-                               #   server's check of it (GlideTests), the saved-player restore,
-                               #   the bow string's geometry (BowStringTests), pick grip and recovery (PickaxeMotionTests),
-                               #   eating reach and once-per-bite crumbs (EatingPoseTests), the bandage wrap's rest-to-rest
-                               #   motion, winding, strip growth, heal cue, unwind and re-press (WrapPoseTests)
-    Scenes/                    # a scene's camera: ends by itself, changes the view only in the black (SceneCameraTests)
-    Climate/                   # the climate: gauges, threshold, hits, slowdown, zones, the probe (hot water's warmth and its
-                               #   afterglow), protection, the frost crystals' easing, melt and flash (FrostVignetteTests)
-  Railway/                     # the track rules (TrackPlannerTests: straight and arc spans, arc length, every limit, bridged
-                               #   gaps, joins without a gap or kink, switches, freed cells), the cart motion (CartMotionTests:
-                               #   energy, no runaway, friction, frame-rate independence, switches and steering, track ends,
-                               #   drives, unloaded chunks, the rider's push), a client's smooth mirror (CartMirrorTests), the save
-                               #   (RailSavesTests), taking up one section of a span (TrackCutTests) and the blows it takes, by a
-                               #   pickaxe only (TrackMiningTests); the loopback
-                               #   RailServerTests (laying, two riders, a shared chest cart) sit in Networking/ServerSide/
-  Quests/                      # the quest log's unlock, progress, obtain-on-gain and save rules; the toast queue; the spell
-                               #   circles' learn, bind, discover and selfcast requirements and the shipped path to a first cast (QuestCircleTests)
-  Rendering/                   # render-pass gates: GPU timing, reflection reuse, shadow cascades, the texture-unit cache,
-                               #   the Hi-Z occlusion twins (HizOcclusionTests), the Auto render scale (AutoRenderScaleTests)
-    Atmosphere/                # cloud copies, cover, interior and shadow
-    Geometry/                  # the geometry allocator and the LOD pool; every block meshes to quads in order (QuadIndicesTests); the mesh list pool's threading and cap (MeshBufferPoolTests); the geometry-layout probe; the block pop is its cell's chunk mesh
-    Actors/                    # an alembic's drawn gas easing: snap on first sight, frame-rate independent, linear blend (GasLayerEaseTests)
-    Overlays/                  # healthbars, text batching, the HUD text cache; Climate/: the frost layout's clear center, reach and growth (FrostLayoutTests)
-    ScreenSpace/               # the half-res target
-  Saves/                       # codecs and stores of world, chunk, player, entity
-                               #   and server saves, names, seed parsing, world sources; the explored map's save
-                               #   (MapSaveTests: round trip, damaged file, cave never saved, a world hands it to the next), the waypoints'
-                               #   files (WaypointKeeperTests: per world, per server),
-                               #   entity numeric-field admission (EntitySaveNumericAdmissionTests)
-  Settings/                    # the recommended-preset rule (never higher on a weaker machine, the integrated cap,
-                               #   software and unknown hardware, the GPU kind from real strings) and the presets
-                               #   (apply every option, Custom after an edit, first start vs a saved file, Reset), the
-                               #   VOXEL_GRAPHICS override's token order and rejects (GraphicsOverrideTests), the renderer a start picks
-  Simulation/                  # the main-thread simulations: fluids (hot water: HotWaterTests; oil beside water and lava: OilFluidTests; water through a water wheel's cells: FloodedWheelTests), falling blocks and what they land on (FallingBlockStrikeTests), leaf decay, tree growth
-                               #   and felling, saplings, the stations, drops, the mob managers and spawning; the random
-                               #   tick (RandomTickTests: grass spread and die-back, vine growth and its cap, the clock;
-                               #   MudTests: dirt soaking to mud on its tick; FarmlandTickTests: moisture reach, crops grow
-                               #   only on wet farmland, dry or covered farmland reverts, picked cotton regrows)
-                               #   rubber tapping (TapManagerTests: holes only on mature trunk wood, draining conserves ml,
-                               #   full or foreign vessels refuse, refill never overfills, felling forgets the hole, the cast)
-                               #   milking (MilkingManagerTests: conserves ml, ends and holds, refills, the save)
-    Charcoal/                  # the charcoal pile (CharcoalPileTests: lit only covered but for one gap, whole logs only, the
-                               #   size limit, smoldered through to charred logs, opened to burn and ash, the save, frozen unloaded)
-    Fire/                      # block fires: FireRulesTests (reach, spread and douse chances, tame fires), BlockFireTests (the
-                               #   burning set on a bare chunk: strike, spark, spread, vigor, caps, water, TNT, a standing trunk,
-                               #   mirror, snapshot, save), BlockFireWorldTests (ash, a chest's content, a felled trunk, rain);
-                               #   beside them Content/BurnRulesTests (no wooden block forgotten, the `flammable` forms),
-                               #   Networking/BlockFireCodecTests and ServerSide/BlockFireServerTests (the loopback: a client
-                               #   sees a fire start, spread and end, a joiner is sent it, a burnt chest, a burning player),
-                               #   with Support/StubFireHost recording what a fire asks of the world
-    Camps/                     # goblin camps: the fire first, torch-bearing goblins round it, one a dark night
-    Dungeons/                  # a dungeon's sleepers (DungeonSleepersTests: laid down near a player only, woken by a
-                               #   player close but not sneaking, the ambush and pack alarm, the chest alarm, a killed
-                               #   one's bed spent while a despawned one's lays another, every bed's kind can lie down;
-                               #   DungeonDiscoveryTests: marked once near a mapped kind, never an unmapped one, the marks
-                               #   through the save and the snapshot; Readouts/DungeonReadersTests: what the HUD strip is told
-                               #   of each dungeon, no hidden mummy, silent in a place that is done)
-    Caves/                     # the cave spawn filter and rules, the cave mob manager (spawns by biome, tier, caps, attacks), the desert's
-                               #   mummies by night against its scorpions by day (DesertSurfaceSpawnTests)
-    SpawnBoosts/               # the spawn boosts: the rows and the clock (SpawnBoostClockTests: only in place, per player,
-                               #   none for the immune, headroom), the wildlife's on a shore (ShoreBoostTests: the place
-                               #   judge, crab beach, own headroom past a full budget, the hard cap, lake and sea fish)
-    Ents/                      # the forest ents' sites: one tree asleep near a player, set aside, a slain one gone for good
-    Dens/                      # the living den: hatching, trampled and nearby sac bursts, the broodmother's rise,
-                               #   cooldown and its save, the den's spider spawns, the webshot bow's temporary webs
-    Arcana/                    # the arcana works: the glass's layers, its stir (fuse, cancel, torn: GasColumnTests), an alembic
-                               #   placed for real smelting only while steamed, its pause when full, the save (ArcanaWorksWorldTests); the orb table: one
-                               #   press one orb, run dry and gone on with, into a pipe or popped out, nothing made or lost
-                               #   (OrbTableWorldTests); ArcanaWorksRig (both standing in a live world)
-    Drying/                    # the drying rack: pegs, each on its own clock, the roof's pause, drops, save, wire
-    Leatherwork/               # the tanning vat: water, bark and batch rules, the pause, the finish, collect, sweep, save, wire
-    WorkStations/              # the work station on the anvil and the fleshing beam: stack, offer, pick or auto-pick, hits,
-                               #   a result waiting for its collect item, sweep, save, wire; the pool station (PoolStationTests)
-    Chests/                    # chests, tower chests, the underground ruin chests' cave biome tables (CaveChestTests) and
-                               #   the lid: open while viewed, the wobble, the model's facing, no chunk quads (ChestLidTests),
-                               #   the magnifying glass's gold and dimmed chests (ChestFilterTests)
-    Garden/                    # what wakes a hidden garden mob and what does not, the pack's call, the garrison's cap
-    Scenes/                    # who a scene takes and when each is given back (SceneStageTests)
-    Pyramids/                  # the pyramid manager: lock and conquest, saves, traps hurting mobs, sarcophagi waking,
-                               #   natural spawns refused inside (PyramidManagerTests); the fight for the burial chamber and its
-                               #   scene's clear views (PharaohFightTests, PharaohSceneShotsTests)
-    Garden/                    # GardenManagerTests: the lock and the placing rule in a real world too, the save, a client's copy,
-                               #   discovery; GardenNatureTests: no animal placed or drifting in; GardenStatuesTests: giving, sealing, turning,
-                               #   one rubble a statue once, the save and the wire; StatuePoseTests: the wrists turn thumbs outward,
-                               #   mirrored, the palms under a gift; Puzzles/: LivePuzzleTests (right and wrong
-                               #   answers, state round trips), GardenPuzzlesTests (finished rooms, save, wire, conquest, a
-                               #   client's water beside its server's), ChannelFlowTests (the channels' water on its way);
-                               #   Restoration/PetrifiedRestorerTests: each thing back to what it was, one at a time, still water;
-                               #   GardenProgressTests: any order of rooms and keys; GardenPlayTests: key gates, fights, scenes,
-                               #   the save, the scene's camera; GardenLifeTests: who is posted in which room, a hall's boss raised,
-                               #   let go and beaten
-    Tower/                     # the skeleton manager: forced spawn and the hard cap, no natural spawn, rake, arrows,
-                               #   despawn reports; the floor locks (TowerRulesTests, SkeletonPileManagerTests,
-                               #   TowerBlockWriterTests, TowerManagerTests, TowerManagerSaveTests: stations.json); the
-                               #   altar and the king (TowerAltarTests, TowerAltarWorldTests, SkeletonKingManagerTests);
-                               #   the end of the forcefield before the collapse (TowerDomeFallTests);
-                               #   the collapse (TowerCollapseTests) and its cost probe (TowerCollapseCostProbe)
-    Maps/                      # the tower, volcano, pyramid and lost garden maps' marks (PlaceMarkingTests: the next place out, conquered towers
-                               #   skipped and forgotten, a read in a world spends on success, refused and kept, the save)
-    Waystones/                 # waystone names, the registry's discovery, rename, lost and save rules; the teleport rule,
-                               #   the arrival search, the realm tag and a trip in a headless world
-  Status/                      # the status effect set, the Apply API, the speed factors and the block rule and writer
-  UI/                          # the canvas, settings, scroll lists, text wrap, the rarity style table and the
-                               #   rarity chrome twin (RarityStyleTests, RarityChromeTests)
-    AmountMenu/                # the "how many?" popup's count clamps, typing and slider, and its place on the canvas (AmountMenuViewTests)
-    Riding/                    # the mount's HUD card stays on screen, in the hotbar's band and clear of every slot (MountCardLayoutTests)
-    Dungeons/                  # the dungeon strip: pieces cracking in turn, its layout clear of the other HUD at every scale
-    Hud/                       # chat (its log layout and link hit-test: ChatLogLayoutTests), clock, compass, hit marker,
-                               #   hotbar feedback, toasts, tooltips, the look label, screenshot paths, the liquid bars (LiquidBarTests)
-    InventoryPanel/            # the inventory and its save shape, the [E] panel layout, crafting cards, the creative catalog, search
-                               #   and its scope, the tab counts, the right-click equip
-    Menus/                     # main and pause menus, the loading screen and its mosaic reveal (LoadingMosaicTests), text fields (digits-only), the HOST page's
-                               #   port check, refusals and new-world-then-host; Character/ (the character page's rules, its pieces' colors, its scars and its geometry)
-    Guide/                     # the Field Guide: GuideCatalogTests (what is listed and counted), DiscoveryTests (each source, scans, saves,
-                               #   notices), GuideLoreTests, GuidePageTests (hit test, scrolling, bars, unknown things unnamed);
-                               #   Magic/Book/HeldBookTests, Interaction/MultiblockGhostTests,
-                               #   Rendering/Geometry/GhostBlockGeometryTests, the loopback FieldGuideServerTests
-    BookMenuTests.cs           # the Codex Arcana's menu: every control hit at its middle, scroll clamps, what an aspect's page
-                               #   may tell at each stage
-    Circle/                    # the circle screen: the draft's rules and the bind question, layout hit-tests on every
-                               #   canvas, the note (missing iff a bind is refused, a hint that gives nothing away)
-    OrbTable/                  # the orb table's screen: layout hit-tests on every canvas, pick order, INFUSE's reasons, the shelf
-    Waystone/                  # the waystone screen's page rules, rows and layout hit-tests
-    Waypoints/                 # the waypoint popup's and list's page rules, search, two-click delete and layout hit-tests
-    QuestBookLayoutTests.cs    # the quest book's zoom about the pointer, drag-to-pan and visible-only hit test
-    QuestBookPagesTests.cs     # the pages: gateways lead both ways, a view per page, tallies that add up, the new lamp
-    QuestTrackerTests.cs       # equipping replaces, locked quests refuse, completion unequips
-    CompassPanelTests.cs       # the compass's panel: a row flips its kind alone, a click beside it closes, the rows fit
-    MapLayoutTests.cs          # the map's world <-> canvas round trip and north-up axes, the minimap's rim clamp (both shapes),
-                               #   the screen's buttons, zoom about the pointer, pan-stops-following and CENTER
-  VisualTest/                  # scenario parsing and ops, PNG capture
-  WorldGen/                    # terrain, biomes, lakes, ravines, clouds, the generational
-                               #   cache, the tree front end and batches, worldgen stats,
-                               #   the worldgen cost probe and the stage-timer tests; RingFillProbe (opt-in,
-                               #   VOXEL_RING_PROBE=1) fills chunk spheres on the workers' thread count from cold caches
-                               #   and prints wall, CPU, allocation and an output hash; SharedCacheBuildsTests pin the
-                               #   workers' shared cache misses; WorldGenProfileIdentityTests
-                               #   compare real column/chunk output to frozen EA identity fixture;
-                               #   DynamicClimateOceanTests cover bounded spatial scale, basin, shore and ecotones;
-                               #   S2aTerrainTests cover actual Dynamic shelf/canyon columns, water and reset behavior;
-                               #   S2MaterialsTests cover generated bare-arid rock bands and material boundaries
-                               #   S3aTerrainTests cover connected sand cores, generated sand, outside-root feature exclusion and dune faces;
-                               #   DynamicIslandReliefTests cover the island profile's budget cap and the near-shore thinning;
-                               #   FunkyTerrainTests cover the funky terrain's zero-weight identity, determinism, band
-                               #   bounds, water and Legacy gates, rarity, the speckle tidy, the cover-based fill with
-                               #   its stone underside, the cleanup (floaters, deep hollows), drips and cave-stamp tops
-                               #   FunkyLandmarkSpacingTests: spires and arches avoid funky patches, arches keep
-                               #   SpireGap from spire clusters and anomalies LandmarkGap from both
-    Arches/                    # MegaArchTests: sizes span small to huge with the large ones rarer, water or grassland
-                               #   away from spawn, the roof joined to the floor through its pillars, the arches open
-                               #   (water at the waterline), every hollow near the sky, no carver or pocket in a pillar,
-                               #   chunk sides keep every arch cell (no seam), determinism, Legacy none; per-site
-                               #   variety (full-turn headings, wandering legs, uneven radii and gaps, span crowns, top
-                               #   profiles, spire legs at either end), every span open, legs on the bed, vines only on
-                               #   mild moist sites hanging from rock into air
-    DesertRocks/               # DesertRockTests: every kind turns up, only in the desert; spawn, oases, anomalies and
-                               #   towers clear; nothing floats; arches open under the crown; hollows roofed and open
-                               #   to the sky; several sandstone strata and no stone; determinism; prints cost and poses
-    Monoliths/                 # MonolithTests: groups only on their land, rarer than the pillars, clear of the spawn,
-                               #   the other landmarks (and the anomalies clear of them) and towers; wide, dry, a level
-                               #   green crown; seam-free across chunk sides; a function of the seed
-    Anomalies/                 # AnomalyTests: every kind turns up on its own land (desert bare, none on Charred,
-                               #   wetland or Legacy), spawn and towers clear, each kind's shape on the real columns,
-                               #   chunk sides keep every form cell, no small floater or sealed hollow, determinism;
-                               #   prints frequencies, cost and scenario poses; SinkholeTests: a desert pit is
-                               #   sandstone through, a pit elsewhere keeps plain stone, uneven floor, determinism
-    Frost/                     # FrostTerrainTests: the frost shape only on Frozen land (never Legacy), mountain zones
-                               #   rougher than the plains and the massifs stepped, cracks in the heightmap and never
-                               #   beside water, determinism
-    Scorch/                    # ScorchTests: every anomaly kind appears in the Charred province and none outside it
-                               #   (nor in Legacy), almost no plain stretch, determinism, forms keep every cell across
-                               #   chunk sides, no small floating mass, generated lava walled in; prints cost and spots
-    Spires/                    # SpireTests: rare clusters in grassland and hill country, a fall only by a river or
-                               #   lake, a sealed spring in the horn's tip over a falling sheet into the water, poured
-                               #   off an overhang and already settled, chunk sides keep every form cell (no seam),
-                               #   water clear under an overhang, raised heights, determinism, Legacy none
-    Ranges/                    # ExtremeRangesTests: absent on Legacy, at the spawn and past the coast; the climb stays
-                               #   between land and summit and under the ceiling; rare but present; a steep rise out of
-                               #   low land; bare rock without funk; no hanging water; a pure function of position and seed.
-                               #   RockTowersTests: none on Legacy or at the spawn, the identity off a tower, firm land, both
-                               #   kinds, a sheer bare wall and a green karst top, order-independent samples.
-                               #   WildMassifsTests: none on Legacy or at the spawn, the identity off a massif, no sea, several
-                               #   biomes, horns far over their foothills within a short run, concave profiles, a walled-in tarn,
-                               #   order-independent samples.
-                               #   CraggyRangesTests: none on Legacy or at the spawn, the identity off a range, off sea, desert
-                               #   and river channels, order-independent, no chunk seam, a ledge to climb by single steps on
-                               #   every range, hollows under a solid roof, no floating rock (LooseRock).
-                               #   TrailRangesTests: none on Legacy or at the spawn, a great summit over the clouds and under
-                               #   the sky's, only a great range takes a craggy one's place, a trail walked by single steps from
-                               #   foot to near the top with headroom, a thick roof, nothing loose, nothing in the way, no cloud
-                               #   in the rock, no tree over the clouds, order-independent.
-                               #   Uplands/FootShelfTests: the same gates, raise only, gathered at the ranges' feet, walked up
-                               #   from the grassy sides and walled on the other
-                               #   bounds, water and Legacy gates, rarity, the speckle tidy and the cover-based fill;
-                               #   WetlandTests cover the Legacy gate, the mangrove's coast, the shape identity, shallow
-                               #   pools without dry pits and mangrove roots that all end on the ground
-    Features/                  # every feature generator (mirrors src/WorldGen/Features); TablelandTests cover the
-                               #   tableland stair, mask zeros, real treads and the desert risers' strata; BigBoulderTests
-                               #   the Legacy gate, firm ground, cross-border identity, trunk clearance and purity; SulfurDepositsTests the
-                               #   scorchlands' and hell's sulfur share
-      Underground/             # coal, malachite, hematite, tin, frostburn, vulcanite, the barrier, gravel pockets, cave life, hot springs (HotSpringTests: shore, sizes, sulfur floor, purity, Meets) (mirrors src/WorldGen/Features/Underground)
-    Caves/                     # the cave biomes: point query equals stamp, the map, bands, determinism, safe palettes,
-                               #   the desert sinkholes (DesertSinkholeTests: desert only, open shaft, no hanging sand, seams),
-                               #   the cave shape and worm factor, the ore richness, the exclusive ores, and the spot
-                               #   finder behind cave-biomes.json, the eye probe (EyeCaveBiomeProbeTests), the cave
-                               #   dressing's rules and its spot finder (CaveDressingTests, CaveDressingSpotTests), the saltpeter and
-                               #   magnetite (CaveMineralsTests), the
-                               #   cave floor crates' rules (CaveCratesTests) and their counts and spots over three seeds
-                               #   with the outposts' ore crates (CrateSpotTests, a process of its own), the
-                               #   jungle groves (JungleGroveTests) (mirrors
-                               #   the cave chambers (ChamberRuleTests: every band holds them, links and passage ends,
-                               #   nothing near the barrier, standing floors, none in Legacy) and their landform rules (ChamberLandformTests)
-                               #   src/WorldGen/Caves)
-    Chambers/                  # what reads the chamber caves (ChamberNeighborTests: carve equals the point query across
-                               #   seams, generation order, links both ways and air reaching the joined room, ground to
-                               #   stand on, the barrier, sealed rooms, the sea) on the ChamberRegion fixture (finished
-                               #   chunks round a chamber with its chamber-air mask)
-    Coast/                     # shore kinds per climate, low cliffs, offshore feature sites, shapes and stamp
-                               #   (mirrors src/WorldGen/Coast)
-    Coast/                     # the sea cliffs: the Legacy and spawn identity, a sheer face on the ocean line, pure
-                               #   sites, every kind's opening and still water against the point twin, the grotto glow,
-                               #   the clearing and the tree footing (SeaCliffTests; mirrors src/WorldGen/Coast)
-    Desert/                    # DesertZonesTests: zones pure and seeded, dead sand bare, lively cover, red ground, ridges, skeletons; OilPoolTests: held, level, flush, clear, one pool per column, findable (mirrors src/WorldGen/Desert)
-    Hell/                      # the hell caverns, biomes, palette and flora (mirrors src/WorldGen/Hell)
-    Water/                     # big water (mirrors src/WorldGen/Water): BigWaterShapeTests (grade 0 is the ordinary
-                               #   river, big rivers wider and deeper, Legacy unchanged, pond islands dry in water),
-                               #   WaterfallTests (sealed spring over a falling column, already settled under the fluid
-                               #   simulation, streamed cell for cell, no tree roots in a fall, Legacy none, determinism),
-                               #   WindingLakeTests (sea-level water behind its banks, no pond or great lake inside, the
-                               #   flank only lowers and stays continuous, islets and braid islands dry, Legacy/spawn kept),
-                               #   RiverMouthTests (a river at the coast line reaches the sea over several seeds, beaches
-                               #   stand elsewhere, raised rivers down before the coast, Legacy kept)
-    Sky/                       # the solid cloud patches, the cloud sea, the sky islands, the sky biomes and their
-                               #   flora, the sky's own ground (SkyGroundTests, and what stands on it, SkyGroundFeatureTests), the sky people's homes
-                               #   (Homes/SkyHomesTests: placement, paths, clearances; Homes/SkyHomeBuildingTests: every room reached), the storeys
-                               #   (SkyStoreyTests), the cloud batches (SkyCloudBatchTests), a Dynamic world's
-                               #   organic islands (OrganicIslandTests), the strange ones among them (Wonders/SkyWonderTests: a hollow is open and
-                               #   lit, nothing in a grove hovers, a fall is held by its bed and never moves) and a Legacy world's sky kept exactly
-                               #   (LegacySkyIdentityTests against the embedded LegacySkyIdentity.csv)
-    Outposts/                  # the abandoned outposts: a pure site under its cover, posts, ropes and lanterns held
-                               #   across chunk seams, its ore crates of the depth's ores on solid floor off the lanes,
-                               #   none in a Legacy world (OutpostTests)
-    RailTunnels/               # the underground railways: links agree from either end, outposts connect or hold their
-                               #   waystone, generated spans join inside the limits, every span has room and ground, the
-                               #   stage's cost, network numbers over seeds (RailNetworkTests, RailTunnelStampTests)
-    Ents/                      # where the forest ents stand: pure, in the forest, clear of trees and structures; /locate ent
-    Dens/                      # the spider dens: a pure site, the cavern's dressing and heart chest, the cracks open
-                               #   past the shell, the point lookup (mirrors src/WorldGen/Dens)
-    Structures/                # templates, the ruins and their waystone satellites, the battle towers (TowerShellTests:
-                               #   stair, landings, the door and roof seal flood fills (the parapet and the forcefield
-                               #   dome), the closed doors; TowerPlacementTests: rarity,
-                               #   point query equals stamp, generated chunks, every floor's piles; TowerLightsTests: the
-                               #   lights in the walls), the /locate search
-                               #   (StructureLocatorTests: exactly the nearest, the ring cap, the landing), the loot chest seal
-                               #   (LootChestSealTests: a generated tower's chests are sealed), the buried dungeons
-                               #   (Dungeons/DungeonTests: bad files refused, heart first, floors, cover, the way in never into
-                               #   the heart, the unbroken rope, the open walkable tunnel to its mouth, an outpost's linked
-                               #   shaft roped to its floor and never walling its hall, stamp equals point query), the sky
-                               #   citadels (Citadels/SkyCitadelTests: keep and towers in reach, the slope, a walkable deck
-                               #   with head room, the vault, stamp equals point query) (mirrors src/WorldGen/Structures)
-    Pyramids/                  # PyramidLayoutTests: the main path open, every room reachable, the treasury behind the seal,
-                               #   sealed rooms behind one layer of mineable plug, purity, mobs on floor, one retort, the
-                               #   chunk stamp equal to the point query across every seam; PyramidWaystoneTests: one
-                               #   waystone a pyramid, whole in one chunk, in sight of the doorway, walked round two wide,
-                               #   a landing looking the way in; PyramidNeighborsTests: no ruin, crypt, outpost, station
-                               #   or den in or under a real pyramid
-    Garden/                    # GardenLayoutTests: hill or island over every space, one tree, every key order solvable;
-                               #   GardenCellsTests: whole locked walls, a walk to every room, no dark turf; GardenReliefTests: level puzzle floors, free doorways;
-                               #   GardenWorldTests:
-                               #   chunk stamp equal to the point query, one waystone, no ruin or citadel on a garden;
-                               #   Statues/: StatueBodyTests (gaze and drawn head agree), StatuePuzzleTests (both layouts in
-                               #   every room, no statue hides anything); Puzzles/GardenFurnitureTests: every room furnished, no
-                               #   kind twice without need, hints reached first, answers right; Puzzles/FloorPuzzleTests: gifts,
-                               #   channels, path and climb can be done, nobody stuck in a pit; Puzzles/WaterfallTests: the pool
-                               #   held in, stone beyond the ring, the key in reach
-    Trees/                     # the tree growth engine, flat over src's Trees/Shape, Logics and Features
-    Volcanoes/                 # pure Charred classifier, cone/caldera/deep-shaft/chamber geometry and content/profile controls;
-                               #   real cave-lake fluid rejection/cache lifecycle
-    Ocean/                     # the archipelago shelf; S6a pure/natural rock controls; sediments, formation stamps and caps;
-                               #   habitat classifier, floor materials and coral mound rules; habitat floor and
-                               #   mound stamps on registered blocks; kelp and seagrass
+    Streaming/                 # the generation workers and the scan frontier
+  Content/                     # the content loads and cross-references, every recipe chain and multiblock, progression reachability
+                               #   (every item can be had from an empty pack), quests; Arcana/, Blocks/ (wide ids, per-id tables),
+                               #   Models/, Structures/
+  Core/                        # the world lifecycle, load gate and seed, voxel coordinates, the batched noise;
+                               #   TestIsolationTraitTests keeps the seed collection and its trait in step
+  DevStudio/                   # what DevStudio writes back to disk (quests, display blocks), a machine preview's state
+  Entities/                    # shared mob rules (caps, targets, restore, drops, projectiles) and one folder per family: CaveMobs/,
+                               #   Crawlers/, Dummies/, Ents/, GardenMobs/, Goblins/, Hazards/, PyramidMobs/, Sandworms/, Slimes/,
+                               #   Taming/, TowerMobs/, Wildlife/; *FightRig are the boss fights' stages
+  Farming/                     # crops
+  Graphics/                    # the chunk draw shader's contract, whole models; Vulkan/ (every GL entry point the game calls has its
+                               #   Vulkan twin, the GLSL translation)
+  Interaction/                 # a player's clicks on a small world: mining, placing, doors, buckets, stations, multiblocks, signs;
+                               #   Outlines/, Wheels/; SupportTestWorld is the small world
+  Items/                       # item uses, gear rules, ingot piles
+  Lod/                         # the far LOD's mesher and cells
+  Magic/                       # casts, channels, costs; Arcana/ (study, circles, binding, saves, Casting/ the forms, traits and the
+                               #   self cast), Book/, Channels/
+  Map/                         # the waypoint book
+  Networking/                  # every wire codec (round trip, truncated and hostile input), chunk and LOD streaming
+    Client/                    # the client's prediction, mirrors, join and mesh gates; NetworkEntitySyncTests
+    Hosting/                   # hosting from the menu, the host's tick pace
+    ServerSide/                # server authority over loopback TCP: GameServerTests and one class per feature a client can ask
+                               #   for; movement and intent validation; StationFeedTests: every station reaches every client
+  Particles/Crumble/           # CrumbleWorld, a host for block chips
+  Player/                      # the body's movement, breath, health, mana, stamina, guard, grapple, climb, glide; Climate/, Look/,
+                               #   Riding/
+  Quests/                      # the quest log, unlocks and circles
+  Railway/                     # track laying and cutting, carts, saves
+  Rendering/                   # the Hi-Z cull's twin; Geometry/ (the geometry allocator, mesh buffer pool, ghost blocks)
+  Saves/                       # every save codec, old saves, in-flight writes, the world store and names
+  Settings/                    # the renderer choice
+  Simulation/                  # the main-thread simulations: fluids, gravity, fire, leaf decay, random ticks, drops, kilns, casting,
+                               #   managers of mobs; a folder per feature: Arcana/, Caves/, Charcoal/, Chests/, Dens/, Drying/,
+                               #   Dungeons/, Ents/, Fire/, Fishing/, Fluids/, Garden/, Igloos/, Leatherwork/, Logistics/, Maps/,
+                               #   Power/, Pyramids/, Scenes/, Smithing/, Tower/, Weathering/
+  UI/                          # the inventory's moves and rooms, settings, menus, the guide's discoveries, waystones, waypoints
+  VisualTest/                  # every shipped visual scenario parses
+  Weather/                     # weather
+  WorldGen/                    # determinism, chunk seams, stamp gates, the Legacy profiles frozen against LegacyEa201Identity.csv and
+                               #   Sky/LegacySkyIdentity.csv, one folder per feature as in src; RingFillProbe, WorldgenCostProbe
 USER_TODO.md                          # placeholder art list: every stand-in asset an agent added, its generator and
                                       #   what a replacement must keep (see "Placeholder art" under "Content")
 tools/                                # asset generators: models, animation clips, sounds and the wiki scenarios, each

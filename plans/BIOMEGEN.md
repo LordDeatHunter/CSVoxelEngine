@@ -4,6 +4,9 @@
 
 ## Status
 
+Tests cited by name here may be gone: the 2026-12-27 test cleanup kept only what a bug would really hurt
+(`git log -S <name> -- OpenGLTest.Tests` finds a removed one).
+
 Audience: another model that will modify biome generation. The Reference section documents what
 exists **today**: where each rule lives, every tuning constant, what depends on it, and the traps.
 Paths are relative to the repo root; code is under `OpenGLTest/src/`. Read `docs/agents/biomes.md` ("Biomes",

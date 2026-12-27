@@ -4,6 +4,9 @@
 
 ## Status
 
+Tests cited by name here may be gone: the 2026-12-27 test cleanup kept only what a bug would really hurt
+(`git log -S <name> -- OpenGLTest.Tests` finds a removed one).
+
 Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and the early C#/R# ids code
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;

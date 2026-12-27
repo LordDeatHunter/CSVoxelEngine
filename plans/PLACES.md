@@ -64,6 +64,4 @@ Nothing.
   `TowerPlacementTests.TheGeneratedChunksHoldEveryTowerCell` (a tower chest's seal bit), `WorldGenProfileIdentityTests.LegacyGenerationMatchesFrozenEaMaster`,
   `ChunkSaveStoreTests` (two `wholeFile: True` cases),
   `TreeWorldgenTests.EveryStampedWoodCellCarriesAGraphState`, `UnbreakableTests.AFelledTreeLeavesItStanding`.
-  `GroundCoverLifecycleTests.AFlowWashesOutWorldgenPlantsWithoutLootButAPlayerPlacedOneDropsIt` failed once under load and
-  passes alone.
 - `tools/generate-map-icons.py --check` already differs on `tower_map.png` (likely hand-edited); do not re-run it.

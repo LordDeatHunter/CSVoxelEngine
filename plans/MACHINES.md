@@ -59,4 +59,4 @@ Nothing.
 - The lathe was folded into the sawmill on purpose (the sawmill works every saw recipe).
 - Tiers as built: wooden gear (needs the bronze handsaw) for the crank, water wheel, gearbox and clutch; bronze gear for
   the windmill and ore washer; forged iron for the stamp mill and the boiler plating; forged steel for the
-  sawmill, trip hammer, assembler and steam engine. `MachineTierTests` holds the line.
+  sawmill, trip hammer, assembler and steam engine.

@@ -24,7 +24,7 @@ record Vulkan commands. So a new pass is written once, against `GL`, with these 
 - Passes begin at their first draw and clears fold into them (`RenderPasses`); a pass that samples the image it renders to
   (the soft water edge) goes through `FeedbackLoops`. DevStudio always runs on OpenGL.
 
-**Water rendering** lives in the shared world shader plus two extra passes, the planar mirror (`ReflectionPass.RenderReflection`) and the scene copy. Just before `TerrainPasses.RenderWorldTranslucent` draws, `RenderTargets.CopyScene` snapshots the HDR scene target's color and depth (see "Linear lighting" below; the color copy is `Rgba16f`, like the reflection mirror) into two textures on units 3 and 4 (`CopyTexSubImage2D` from the bound HDR FBO — the water pass depth-tests while sampling, so it cannot read the target directly), skipped while the last sight query saw no water pixel (`WaterSight`, dry eye only; `uWaterSceneStale` then keeps near water to its far look for the frames its first pixels show); the water fragment then composes its own look out of them: a refracted lookup offset along the analytic wave normal, Beer-Lambert absorption over the water's measured thickness (`WaterAbsorb`) plus in-scattered `WaterScatter`, and a Schlick fresnel mix into the planar reflection. Where that view-ray depth thins below `WaterFoamWidthBlocks` (a wall, a bank, a thin trickle) a pale **shore foam** band is mixed over the composed surface in linear light, lit by the shared opaque `light` term and fogged with it, broken up by a value-noise field the ripple phases jiggle and `FlowFoam` (the same two-phase flow map) carries downstream; top faces only, never from below or with the eye submerged, faded out by 160 blocks. The width must stay under a full cell's surface less the swell (`WaterFoamTests`), so open water over a block floor never foams; being screen-space, only contacts the depth copy sees foam (the camera-facing side of a block; a wall seen straight down shows none). `visual-examples/water-foam.json` frames liquid shores at `VOXEL_TIME` 360 and 147. Flowing water carries its baked flow into that normal (`FlowWaveNormal`: a bounded two-phase flow map that scrolls the ripples downstream and stretches them along the flow, identical to `WaveNormal` when the flow is zero), and falling side faces add fast vertical streaks; generated rivers and lakes are all source cells, so they bake no flow and stay still until the simulation makes them flow (`visual-examples/flow-water.json`, `VOXEL_TIME=147`, pours some). The mirror plane itself is the single `RenderManager.WaterPlaneY` at sea level, so a lake whose surface stands above it reflects against that plane rather than its own - an accepted approximation, since only one plane can be mirrored per frame. Seen from below — decided per fragment from the face normal (`fromBehind` in `test-fragment.glsl`), never from the sea plane, since a pond stands above it — the surface is a softened Snell window (see "The view from under water" below): the same scene copy shows through it distorted by the wave normal, the inside fresnel is kept only in part past the critical angle and mixes in a screen-space mirror of the water body below, and the planar mirror is never sampled from that side; `ReflectionReuse.MirrorApplies` also skips rendering it whenever `Camera.IsEyeInWater`, and the sky dome (`SkyRenderer`) and the sun disc stay dry in water (lava still fades the dome via `FrameLighting.SkyTintAmount`, eased through its `_lavaT`) so the window shows real sky. World, cloud and sky fog share `SkySample`, duplicated verbatim in `sky-fragment.glsl`, `test-fragment.glsl` and `cloud-fragment.glsl`, with `SkyPalette.Sample` as the tested C# reference, so change all four together. The dome is a vertical gradient: `SkyPalette.Compute` mixes the `SkyConfig` night and day colors by the dayness, separately for the zenith (`DaySkyZenith`, a deep blue) and the horizon (`DaySkyHorizon`, paler), then pulls each toward the dusk orange (`SkyDuskMix` at the horizon, the smaller `SkyDuskZenithMix` overhead, so the sky above stays blue at sunset); `SkySample` blends horizon to zenith over `SkyHorizonBand` of view elevation and is the same at every azimuth apart from the sunset glow. `SkyHazeStrength` is 0, so a fully fogged fragment is exactly the horizon color (`SkyPaletteTests` hold the gradient's rules). The reflection pass now also draws the sun disc and the cloud layer into the mirror, and both it and the scene copies are skipped whenever `TerrainPasses.CullWater` (one frustum pass a frame, feeding the water pass its draw lists) found no water on screen — glass shares the translucent mesh, so `Chunk.HasWaterMesh` is the flag that decides, not `HasTranslucentMesh`. Oil and lava draw their own surfaces and never sample the mirror, so the mirror keys on `Chunk.HasMirrorMesh` (`ChunkMeshData.HasMirror`: a fluid quad of a `BlockType.IsWater` fluid; `TerrainPasses.NearMirrorVisible`) while the scene copies still run for any near fluid (oil's brown edge reads the depth behind it): an oil pool alone in view cost about 0.7 ms a frame before the split, about 0.25 ms after (`MeshingTests`). The frustum only says water *could* show, so the mirror also needs a pixel of it to have survived the depth test lately: `TerrainPasses` brackets the translucent chunk and the nearer LOD water draws (the sheets wholly past `WaterFancyFarBlocks` never sample the mirror, so they draw before it) with an any-samples-passed query (a ring of `ChunkDrawBatch.Slots + 2`, drained oldest first in `CullWater` without ever waiting) and the GL-free `WaterSight` keeps the rules (visible until a query lands, the latest answer of the current epoch wins, a frame without near water or a world teardown starts a new epoch so an older answer cannot hide water). While it says hidden the mirror is skipped with `uWaterSsrMode` 2, so water coming into view during the few frames its answer takes still reflects something; glass shares the query and only keeps the mirror alive. A pond under a jungle canopy otherwise re-rendered the whole world (21-34 ms on a T1000) every frame for zero visible pixels (PERF F26). The scene copy stays on the frustum gate: a stale copy would refract the wrong frame. In the temporal reuse, a rigged mob shorter than `WaterRenderConfig.ReflectionStirMinBodyHeight` (critters, rats, bats) is drawn in the mirror but left out of the entity-motion signal (`ReflectionReuse.StirsMirror`), since a meadow's butterflies otherwise forced a refresh every frame. The mirror's opaque chunk and LOD lists skip anything whose top (`Chunk.WorldMax.Y`, `LodRegion.YMax`) plus `ReflectionCull.TopMarginBlocks` (a multiblock's overhang, two blocks for the 3x3x3 furnace, plus the shader's sway and wave lift) lies below the plane, since its clip would discard every fragment. Opaque faces that look into water are flagged by the mesher in bit 3 of `Vertex.Normal` (bits 0-2 stay the face index, bit 5 is the leaf-sway flag, bits 6-7 the low bits of the block-light tint code) and get the animated Voronoi caustic net; bit 4 is the biome-tint flag (see "Biome-tinted grass and leaves" below). The world fragment darkens a submerged face's albedo by `WetDarken` once, before the light multiply, and only at or below that face's own baked surface (`step(fWorldPos.y, fWaterSurfaceY)`; the caustics stop at the same line), so a dry face beside water — a beach top, a bank wall over the waterline — is never darkened or tinted; ore tiles (a non-zero `material.metallic`) are excluded. `SurfaceFresnel` is the GL-free twin (`Schlick`, `WetWeight`). While the eye is submerged, `UnderwaterRaysRenderer` adds one full-screen ray-march for sun shafts, composited in display space (the upsample reads the HDR target it draws into, adds the shafts to the encoded scene with the pre-SH-10 sRGB sun color and strength, clips at 1 and decodes), since the same add in linear light lost the glare toward the sun. Both measure depth from the **local** water surface, never the sea plane: the caustics from the surface baked into each submerged face's vertex (`Vertex.WaterSurface`, read as `fWaterSurfaceY`), the rays from `Camera.EyeWaterSurfaceY` (`ChunkManager.GetFluidColumnTopGlobal` over the eye's column), so a pond above sea level gets both — only the planar mirror still uses the sea plane. The rays are why the shadow map keeps rendering underwater (`FrameLighting.ShadowStrengthDry`, the strength before the underwater fade) even though the world diffuse no longer uses it. **Depth convention**: `Camera.GetProjectionMatrix` comes from `System.Numerics`, which is Direct3D-style (clip depth 0..1), so window depth is *not* the GL -1..1 mapping — never write a near/far linearization. Reconstruct a world position by inverting the very matrix that wrote the depth (`uInvViewProj`), and compare raw depth values directly for "which is nearer". **Splash ripples** are part of that normal, not a draw of their own: on a top face inside the fancy band the fragment adds `RippleGradient(fWorldPos)` to the wave normal's slope before anything reads it, so the mirror lookup, the refraction offset, the fresnel, the sun highlight and the glitter all bend with the rings. `RippleGradient` sums, over `uRippleCount` ripples (`uRippleShape` = center x, surface y, center z, leading edge radius; `uRippleWave` = peak slope, wavelength, seed, phase; `MaxRipples` 16 == `ParticleConfig.RippleShaded`), the radial slope `RippleSlopeAt` of a wave packet trailing the leading edge (`RippleEnvelope`; `uRippleTrain` = train length, lead, rise, chirp from `ParticleConfig`, set once by `RippleUniforms.Init`; GL-free twin `RippleWave`), skipping a ripple whose reach or level (`uRippleLevel`) the fragment is outside of, so a count of 0 costs nothing. `RippleField.Pack` (called from `Program.OnRender` before `BeginFrame`) keeps the ripples nearest the eye and `RippleUniforms.Apply` (from `ApplyFrameUniformsTo`) uploads them to both world programs; the far cheap path and side faces take none. See "Animation" for the ripple rule itself (`WaterRipple`). `visual-examples/water.json` (run it with `VOXEL_TIME=360`) frames the shallows, the grazing surface, deep water from height and the underwater shots, including the surface seen from below in the sea and in a pond above sea level (a liquid one — a frozen pond has an ice lid, not a water top face).
+**Water rendering** lives in the shared world shader plus two extra passes, the planar mirror (`ReflectionPass.RenderReflection`) and the scene copy. Just before `TerrainPasses.RenderWorldTranslucent` draws, `RenderTargets.CopyScene` snapshots the HDR scene target's color and depth (see "Linear lighting" below; the color copy is `Rgba16f`, like the reflection mirror) into two textures on units 3 and 4 (`CopyTexSubImage2D` from the bound HDR FBO — the water pass depth-tests while sampling, so it cannot read the target directly), skipped while the last sight query saw no water pixel (`WaterSight`, dry eye only; `uWaterSceneStale` then keeps near water to its far look for the frames its first pixels show); the water fragment then composes its own look out of them: a refracted lookup offset along the analytic wave normal, Beer-Lambert absorption over the water's measured thickness (`WaterAbsorb`) plus in-scattered `WaterScatter`, and a Schlick fresnel mix into the planar reflection. Where that view-ray depth thins below `WaterFoamWidthBlocks` (a wall, a bank, a thin trickle) a pale **shore foam** band is mixed over the composed surface in linear light, lit by the shared opaque `light` term and fogged with it, broken up by a value-noise field the ripple phases jiggle and `FlowFoam` (the same two-phase flow map) carries downstream; top faces only, never from below or with the eye submerged, faded out by 160 blocks. The width must stay under a full cell's surface less the swell, so open water over a block floor never foams; being screen-space, only contacts the depth copy sees foam (the camera-facing side of a block; a wall seen straight down shows none). `visual-examples/water-foam.json` frames liquid shores at `VOXEL_TIME` 360 and 147. Flowing water carries its baked flow into that normal (`FlowWaveNormal`: a bounded two-phase flow map that scrolls the ripples downstream and stretches them along the flow, identical to `WaveNormal` when the flow is zero), and falling side faces add fast vertical streaks; generated rivers and lakes are all source cells, so they bake no flow and stay still until the simulation makes them flow (`visual-examples/flow-water.json`, `VOXEL_TIME=147`, pours some). The mirror plane itself is the single `RenderManager.WaterPlaneY` at sea level, so a lake whose surface stands above it reflects against that plane rather than its own - an accepted approximation, since only one plane can be mirrored per frame. Seen from below — decided per fragment from the face normal (`fromBehind` in `test-fragment.glsl`), never from the sea plane, since a pond stands above it — the surface is a softened Snell window (see "The view from under water" below): the same scene copy shows through it distorted by the wave normal, the inside fresnel is kept only in part past the critical angle and mixes in a screen-space mirror of the water body below, and the planar mirror is never sampled from that side; `ReflectionReuse.MirrorApplies` also skips rendering it whenever `Camera.IsEyeInWater`, and the sky dome (`SkyRenderer`) and the sun disc stay dry in water (lava still fades the dome via `FrameLighting.SkyTintAmount`, eased through its `_lavaT`) so the window shows real sky. World, cloud and sky fog share `SkySample`, duplicated verbatim in `sky-fragment.glsl`, `test-fragment.glsl` and `cloud-fragment.glsl`, with `SkyPalette.Sample` as the tested C# reference, so change all four together. The dome is a vertical gradient: `SkyPalette.Compute` mixes the `SkyConfig` night and day colors by the dayness, separately for the zenith (`DaySkyZenith`, a deep blue) and the horizon (`DaySkyHorizon`, paler), then pulls each toward the dusk orange (`SkyDuskMix` at the horizon, the smaller `SkyDuskZenithMix` overhead, so the sky above stays blue at sunset); `SkySample` blends horizon to zenith over `SkyHorizonBand` of view elevation and is the same at every azimuth apart from the sunset glow. `SkyHazeStrength` is 0, so a fully fogged fragment is exactly the horizon color. The reflection pass now also draws the sun disc and the cloud layer into the mirror, and both it and the scene copies are skipped whenever `TerrainPasses.CullWater` (one frustum pass a frame, feeding the water pass its draw lists) found no water on screen — glass shares the translucent mesh, so `Chunk.HasWaterMesh` is the flag that decides, not `HasTranslucentMesh`. Oil and lava draw their own surfaces and never sample the mirror, so the mirror keys on `Chunk.HasMirrorMesh` (`ChunkMeshData.HasMirror`: a fluid quad of a `BlockType.IsWater` fluid; `TerrainPasses.NearMirrorVisible`) while the scene copies still run for any near fluid (oil's brown edge reads the depth behind it): an oil pool alone in view cost about 0.7 ms a frame before the split, about 0.25 ms after (`MeshingTests`). The frustum only says water *could* show, so the mirror also needs a pixel of it to have survived the depth test lately: `TerrainPasses` brackets the translucent chunk and the nearer LOD water draws (the sheets wholly past `WaterFancyFarBlocks` never sample the mirror, so they draw before it) with an any-samples-passed query (a ring of `ChunkDrawBatch.Slots + 2`, drained oldest first in `CullWater` without ever waiting) and the GL-free `WaterSight` keeps the rules (visible until a query lands, the latest answer of the current epoch wins, a frame without near water or a world teardown starts a new epoch so an older answer cannot hide water). While it says hidden the mirror is skipped with `uWaterSsrMode` 2, so water coming into view during the few frames its answer takes still reflects something; glass shares the query and only keeps the mirror alive. A pond under a jungle canopy otherwise re-rendered the whole world (21-34 ms on a T1000) every frame for zero visible pixels (PERF F26). The scene copy stays on the frustum gate: a stale copy would refract the wrong frame. In the temporal reuse, a rigged mob shorter than `WaterRenderConfig.ReflectionStirMinBodyHeight` (critters, rats, bats) is drawn in the mirror but left out of the entity-motion signal (`ReflectionReuse.StirsMirror`), since a meadow's butterflies otherwise forced a refresh every frame. The mirror's opaque chunk and LOD lists skip anything whose top (`Chunk.WorldMax.Y`, `LodRegion.YMax`) plus `ReflectionCull.TopMarginBlocks` (a multiblock's overhang, two blocks for the 3x3x3 furnace, plus the shader's sway and wave lift) lies below the plane, since its clip would discard every fragment. Opaque faces that look into water are flagged by the mesher in bit 3 of `Vertex.Normal` (bits 0-2 stay the face index, bit 5 is the leaf-sway flag, bits 6-7 the low bits of the block-light tint code) and get the animated Voronoi caustic net; bit 4 is the biome-tint flag (see "Biome-tinted grass and leaves" below). The world fragment darkens a submerged face's albedo by `WetDarken` once, before the light multiply, and only at or below that face's own baked surface (`step(fWorldPos.y, fWaterSurfaceY)`; the caustics stop at the same line), so a dry face beside water — a beach top, a bank wall over the waterline — is never darkened or tinted; ore tiles (a non-zero `material.metallic`) are excluded. `SurfaceFresnel` is the GL-free twin (`Schlick`, `WetWeight`). While the eye is submerged, `UnderwaterRaysRenderer` adds one full-screen ray-march for sun shafts, composited in display space (the upsample reads the HDR target it draws into, adds the shafts to the encoded scene with the pre-SH-10 sRGB sun color and strength, clips at 1 and decodes), since the same add in linear light lost the glare toward the sun. Both measure depth from the **local** water surface, never the sea plane: the caustics from the surface baked into each submerged face's vertex (`Vertex.WaterSurface`, read as `fWaterSurfaceY`), the rays from `Camera.EyeWaterSurfaceY` (`ChunkManager.GetFluidColumnTopGlobal` over the eye's column), so a pond above sea level gets both — only the planar mirror still uses the sea plane. The rays are why the shadow map keeps rendering underwater (`FrameLighting.ShadowStrengthDry`, the strength before the underwater fade) even though the world diffuse no longer uses it. **Depth convention**: `Camera.GetProjectionMatrix` comes from `System.Numerics`, which is Direct3D-style (clip depth 0..1), so window depth is *not* the GL -1..1 mapping — never write a near/far linearization. Reconstruct a world position by inverting the very matrix that wrote the depth (`uInvViewProj`), and compare raw depth values directly for "which is nearer". **Splash ripples** are part of that normal, not a draw of their own: on a top face inside the fancy band the fragment adds `RippleGradient(fWorldPos)` to the wave normal's slope before anything reads it, so the mirror lookup, the refraction offset, the fresnel, the sun highlight and the glitter all bend with the rings. `RippleGradient` sums, over `uRippleCount` ripples (`uRippleShape` = center x, surface y, center z, leading edge radius; `uRippleWave` = peak slope, wavelength, seed, phase; `MaxRipples` 16 == `ParticleConfig.RippleShaded`), the radial slope `RippleSlopeAt` of a wave packet trailing the leading edge (`RippleEnvelope`; `uRippleTrain` = train length, lead, rise, chirp from `ParticleConfig`, set once by `RippleUniforms.Init`; GL-free twin `RippleWave`), skipping a ripple whose reach or level (`uRippleLevel`) the fragment is outside of, so a count of 0 costs nothing. `RippleField.Pack` (called from `Program.OnRender` before `BeginFrame`) keeps the ripples nearest the eye and `RippleUniforms.Apply` (from `ApplyFrameUniformsTo`) uploads them to both world programs; the far cheap path and side faces take none. See "Animation" for the ripple rule itself (`WaterRipple`). `visual-examples/water.json` (run it with `VOXEL_TIME=360`) frames the shallows, the grazing surface, deep water from height and the underwater shots, including the surface seen from below in the sea and in a pond above sea level (a liquid one — a frozen pond has an ice lid, not a water top face).
 
 **The view from under water.** A submerged eye must still read the world above, so the underside of
 the surface is not the physical Snell window (a full mirror past ~48.6 degrees, which left a swimmer a
@@ -56,15 +56,14 @@ The sky dome stays dry above the horizon, but below it a submerged eye can only 
 water, so `sky-fragment.glsl` fades the dome under the horizon to the level-ray fog color
 (`uSkyWaterBelow`, `FrameLighting.SkyWaterBelow`): that is what shows past the edge of the drawn
 seabed. `visual-examples/underwater-view.json` (`VOXEL_TIME=147`) frames the sea level in four
-directions, up and down, and a pond; `UnderwaterViewTests` holds the rules.
+directions, up and down, and a pond.
 
 **Underwater ambience.** `Particles/UnderwaterAmbience` (run from `AmbientEffects.UpdateBubbles`, so never on a
 server) fills the water around a submerged eye through the bubble billboards (`BubbleProfile`: `Exhale`,
 `Vent`, `Mote`): marine snow, faint sinking motes spawned in a box around the eye at a rate scaled by
 `Camera.EyeOpenWater` (none in a pond), and vents, one hashed column per `ParticleConfig.VentCellBlocks` cell
 at `VentChance` (a pure hash of cell and seed, `TryGetVent`), each in reach letting a stream of faster,
-longer-lived bubbles off the first solid cell under the water there. Cosmetic: no block, no wire
-(`UnderwaterAmbienceTests`).
+longer-lived bubbles off the first solid cell under the water there. Cosmetic: no block, no wire.
 
 **Deep-water darkness.** The underwater fog darkens and loses red the deeper the eye is below its
 own water surface: `RenderManager.BeginFrame` reads the depth as `Camera.EyeWaterSurfaceY` minus the
@@ -74,7 +73,7 @@ world fragment multiplies the wet fog color by `1 - uDeepWaterDim` (`WetFogColor
 the underside mirror's miss color (which stands in for the open water below) the same way.
 The curve is `DeepWaterFogMaxDim * (1 - exp(-loss * depth / DeepWaterFogScaleBlocks))` per channel
 with `DeepWaterFogLoss` ordered red first, so it is zero at the surface, never decreasing, takes red
-first and never goes pitch black (`DeepWaterFogTests`). `visual-examples/deep-water.json`
+first and never goes pitch black. `visual-examples/deep-water.json`
 (`VOXEL_TIME=147`) frames the warm sea at 1.5, 5.5 and 9 blocks down and a frozen deep basin at 3 and
 26.
 
@@ -88,8 +87,7 @@ re-rolls its facet `WaterGlitterRate` times a second on its own phase and fades 
 roll, so they dance without popping; added as `WaterGlitterStrength` times the direct sun, gated by
 the shadow and skylight, a risen sun and a fade between `WaterGlitterFadeNearBlocks` and
 `WaterGlitterFadeFarBlocks`, top faces only, never from below (`fromBehind`) nor with the eye
-underwater. `WaterGlitter` is the GL-free twin (`Sparkle`, `Life`, `Spot`, `Gate`;
-`WaterGlitterTests`); `uWaterGlitter` 0 switches it off. `visual-examples/water-glitter.json`
+underwater. `WaterGlitter` is the GL-free twin (`Sparkle`, `Life`, `Spot`, `Gate`); `uWaterGlitter` 0 switches it off. `visual-examples/water-glitter.json`
 (`VOXEL_TIME=360`) frames the reflection path over the warm sea twice 0.3 s apart, away from the sun
 and from below.
 
@@ -177,7 +175,7 @@ sun. Clouds hide them: the dome samples the cloud-shadow map (unit 8) cell by ce
 ray (`CloudCoverAlongRay`), since the drawn clouds alone cover at their opacity. The mirror pass
 redraws the dome, so the stars reflect, and the Snell window shows them. GL-free twins:
 `StarField` (cells, hash, star placement) and `CloudCover` (the cover along a ray); keep them in step
-with the shader (`StarFieldTests`, `CloudCoverTests`). `visual-examples/night-sky.json` (`VOXEL_TIME`
+with the shader. `visual-examples/night-sky.json` (`VOXEL_TIME`
 700, 450, 147, and 350 for the glare) frames them.
 
 **Shooting stars.** A rare streak across the night dome, added in the dome `main` right after the stars
@@ -189,7 +187,7 @@ only ever reads one slot, and the chance and life-window tests come before any t
 `ShootingStarArcDegrees` along a great circle through a hashed point of the upper sky (`ShootingStarMin/MaxSinElevation`)
 in a hashed heading, a tail of `ShootingStarTrailDegrees` fading quadratically behind it, a pixel-relative
 gaussian across, eased in and out over its life. It stays fixed in world directions. GL-free twin
-`ShootingStar` (`ShootingStarTests`); `visual-examples/shooting-stars.json` (`VOXEL_TIME=600`).
+`ShootingStar`; `visual-examples/shooting-stars.json` (`VOXEL_TIME=600`).
 
 **Sun glare.** A wide, faint glow around the sun, added in the same dome `main` (`uGlareColor` times
 `cos(angle to the sun)^SunGlareExponent`, `SunGlare.Radial`). Its strength is computed once a frame
@@ -206,7 +204,7 @@ ever carries it.
 the horizon, at sunset and sunrise alike: zero at and above `SkyGlowAboveSunElevation` (the plain day
 sky) and at and below `SkyGlowBelowSunElevation` (the afterglow gone), peaking at
 `SkyGlowPeakSunElevation`. The world and cloud fog sample the same band, so fogged terrain toward
-the sun melts into it. `SkyPaletteTests` holds the rules; `visual-examples/sunset-glow.json`
+the sun melts into it. `visual-examples/sunset-glow.json`
 (`VOXEL_TIME` 430, 147, 1030) frames it.
 
 **Cloud silver lining.** Thin cloud edges near the sun light up: `cloud-fragment.glsl` adds the
@@ -217,7 +215,7 @@ volume, read cell by cell from the cloud-shadow coverage map on unit 8 like the 
 so `CloudRenderer` now takes that unit). The frame's strength is `CloudSilverLining.Strength` of the
 sun's elevation (zero at and below the horizon), set on `CloudRenderer.SilverLining` by
 `FrameLighting.SetLighting`; the lobe and thinness are computed only where the lobe is non-zero.
-GL-free twin `CloudSilverLining` (`CloudSilverLiningTests`); `visual-examples/cloud-silver-lining.json`
+GL-free twin `CloudSilverLining`; `visual-examples/cloud-silver-lining.json`
 (`VOXEL_TIME` 343, 400, 147) frames it.
 
 **Inside a cloud.** Entering a drawn cloud (the shader layer, never the cloud blocks) hides the layer and veils the
@@ -238,8 +236,8 @@ clouds do. The veil is the mist pass's second layer (see "Mist" below); any othe
 are padded**: `CloudField.LevelY` puts the drawn floor `CloudFacePadBlocks` below `CloudHeight` and every layer
 boundary that much above its whole-block height, so no cloud face shares a plane with a block face (it z-fought with
 blocks at 160 and 168); the copy cull boxes use `CloudField.DrawnThickness`. The star cover, the silver lining and the
-godrays still read the nominal heights, a fraction of a block off. `CloudInteriorTests`, `MistVeilTests`,
-`CloudTests.NoFlatCloudFaceLiesOnABlockFace`; `visual-examples/cloud-mist.json` (`VOXEL_TIME=147`) films a cloud from
+godrays still read the nominal heights, a fraction of a block off.
+`visual-examples/cloud-mist.json` (`VOXEL_TIME=147`) films a cloud from
 below, at its edge, inside, inside looking up and from above, and stone rows on the old z-fight planes from below and
 above. Through the veil's last few percent the cloud blocks (around y 200) still show faintly; they are blocks, not the
 layer.
@@ -255,8 +253,7 @@ shades the phase over it: each disc point gets a sphere normal and is lit where 
 the moon is below the horizon, day 0 (a new world's first night) is full and the cycle is
 `MoonCycleDays` long. It fades in and out with the stars (`MoonPhase.Visibility` =
 `StarField.Visibility`) and out in lava, and the dome hides the stars behind its disc (`uMoonMask`,
-`SkyDomeFrame.MoonVisibility`). `MoonPhaseTests` (the phase never changes in view, the shaded share
-matches `IlluminatedFraction`, waxing lit on the right); `visual-examples/moon.json` (`VOXEL_TIME`
+`SkyDomeFrame.MoonVisibility`). `visual-examples/moon.json` (`VOXEL_TIME`
 700 full, 3100 last quarter, 4300 crescent, 5500 new, 7900 first quarter) frames it.
 
 **Moonlight.** At night the moon is the world's **key light**: `FrameLighting.SunDir` (what
@@ -272,7 +269,7 @@ handover never pops: the sun's light eases out below the horizon (`Moonlight.Sun
 removes the old night floor that lit the world from under the ground) and the moon's eases in from
 the switch, both zero there. The switch sits at or below `SkyGlowBelowSunElevation`, because the
 world and cloud `SkySample` copies read `uSunDir`: with no glow left, the key light's direction
-changes nothing in the fog. The night ambient is a touch bluer. `MoonlightTests`;
+changes nothing in the fog. The night ambient is a touch bluer.
 `visual-examples/moonlight.json` (`VOXEL_TIME` 455 the handover, 950 a low moon, 700, 5450 a new moon).
 
 **Aurora.** Slow green and violet curtains in the night dome, seen only from cold lands:
@@ -286,7 +283,7 @@ ramped over `AuroraColdStart..AuroraColdFull`, times `StarField.Visibility`. The
 `EyeClimate.TryAt` over `RenderManager.LightSource.ColumnSource` (the stored corner climate of the
 eye's column, bilinear like the biome tint, read back through `EyeClimate.Coldness`), never from
 worldgen noise, so a client reads its server's climate; an unknown column eases it out. The mirror
-redraws the dome, so it reflects, and the Snell window shows it. `AuroraTests`;
+redraws the dome, so it reflects, and the Snell window shows it.
 `visual-examples/aurora.json` (`VOXEL_TIME` 1494) films it over a frozen plain and back at the
 temperate origin, where it has faded out.
 
@@ -297,7 +294,7 @@ faster `EyeAdaptToLightRate` while it falls) toward `EyeAdaptation.Target` of th
 eye's cell (`EntityLight.Sample(LightSource, camera.Position)`, sky and block light, no GPU readback):
 exactly 1 once the brighter of the two reaches `EyeAdaptFullLight` (open sky at any hour, a lamp-lit
 room), up to `EyeAdaptMaxExposure` in total darkness. An unknown cell reads as open sky.
-`EyeAdaptationTests`; `visual-examples/eye-adaptation.json` (`VOXEL_TIME` 147) films a dark tunnel on
+`visual-examples/eye-adaptation.json` (`VOXEL_TIME` 147) films a dark tunnel on
 arrival and adapted, then the over-bright step back outside settling within a couple of seconds.
 
 **Realm layer fog.** The eye's height colors the sky around it: below the barrier
@@ -322,7 +319,7 @@ as `uRealmGlow` (`FrameLighting.RealmGlow`, `RenderManager`) and added to every 
 glowing blocks still stand out. It has no GL-free twin beyond that one function. **The sky's floor**: skylight only comes
 from above, so an island's underside gets `uSkyFloor` (`LayerClimate.SkyFloor`, `SkyConfig.SkyFloorColor` of the frame's ambient, so
 it is dark at night) times `SkyFloorShare` (GLSL and `LayerClimate`): by the lit fragment's own height, 0 at and under the cloud
-slab and full from the islands' bottom up, and only where `fSun` fails. Chunks and the far LOD share the shader and so match. `LayerClimateTests`;
+slab and full from the islands' bottom up, and only where `fSun` fails. Chunks and the far LOD share the shader and so match.
 `visual-examples/layers-fog.json`, `hell-glow.json` (`VOXEL_TIME=147`).
 
 **Cave biome atmosphere (CB-3).** The cave biome at the eye (see "Cave biomes") colors the fog around it:
@@ -347,7 +344,7 @@ hell and in the sky, so the atmosphere is zero there. Each biome also drifts mot
 (`CaveClimate.Motes`, a `ParticleLook` each, `AmbientEffects.UpdateCaveMotes`: embers in the magma deep, the sprite
 particles `crystal_mote` and `fungal_spore` in crystal and fungal caves, steam in a frozen echo, smoke dust in a desert echo; paced by a
 debt and capped at `ParticleConfig.CaveMoteMaxPerFrame`, singleplayer and a client, never a server).
-`CaveClimateTests`, `EyeCaveBiomeProbeTests`, `ServerPlayerCaveBiomeTests`, the cave byte in
+Tests: the cave byte in
 `NetworkProtocolTests`; `visual-examples/cave-biomes.json` (`VOXEL_TIME=147`, each biome's fog and motes, with its
 mob idle in the three sub-biomes).
 
@@ -367,8 +364,8 @@ fire particle kind or a sprite particle alike (`ParticleLook`, `ParticleEmitter`
 (`ChargedShotTrails`, look per bow in `bow.fullDraw`, about 50 sprites alive a full-draw shot; `ShotIntensity` thins, fades,
 shrinks and tightens it by `ThrownProjectile.Draw` along a smooth curve that stops at `ParticleConfig.ShotPartialMost` just
 under the full draw, the ring and the chips coming in only over `ShotRingFrom`), the tower altar (`AltarRitualEffects`,
-see `tower-and-bosses.md`), cave motes, `iron_skin`, `static_charge` and the drift seed. `SpriteParticleTests`,
-`ChargedShotTrailsTests`; `visual-examples/charged-shots.json`.
+see `tower-and-bosses.md`), cave motes, `iron_skin`, `static_charge` and the drift seed.
+`visual-examples/charged-shots.json`.
 
 **Surface biome atmosphere.** Each surface biome has its own air (`SurfaceClimate`, `Effects/Sky/`, GL-free; one
 `SurfaceAtmosphere` per biome in `AtmosphereConfig`): a sky hue its zenith and horizon move toward at their own
@@ -388,7 +385,7 @@ on the cave motes' emitter and the campfire `FireParticleSystem`): pollen over t
 dry lands by day, ash over the Charred province at any hour (`FireParticleKind.Pollen`/`Dust`/`Ash`, tuning
 `ParticleConfig.SurfaceMote*`, `Pollen/Dust/AshPerSecond`), carried on the wind and only in the open air over their
 column's terrain, none while the eye is in a cave biome; cosmetic, singleplayer and a client from its mirrored biome.
-`SurfaceAtmosphereTests`; `visual-examples/biome-atmosphere.json` (`VOXEL_TIME=147`, each biome under a forced clear
+`visual-examples/biome-atmosphere.json` (`VOXEL_TIME=147`, each biome under a forced clear
 sky).
 
 **Mist.** The near-player mist is one full-screen pass (`MistRenderer`, `mist-fragment.glsl`, GL-free twin
@@ -401,7 +398,7 @@ weather's: rain, snow, dust and the mist weather's ground layer) lies on `BaseY`
 fills the valleys below it, capped (`MistBelowBaseCap`, a valley seen from a peak fills without going solid); the rest
 (a biome's own ground mist and the overcast's) lies on the lower of `BaseY` and the ray's end, so from a hill the ray
 crosses the clear air over a valley and only its end runs through the mist on the floor, never mistier than level
-ground at the same distance (`SurfaceAtmosphereTests`). Clear for the first `MistStartBlocks`,
+ground at the same distance. Clear for the first `MistStartBlocks`,
 never more than `MistMaxAmount` of a pixel, sky pixels read as `MistSkyDistanceBlocks` away, and glowing toward the
 sun (`MistSunScatter`). `EyeAtmosphere.MistFor` sums the biome's ground mist and the weather's (below) into one
 `MistParams`, its color the sky's decoded horizon moved toward each source's hue by its share of the density; none
@@ -452,7 +449,7 @@ rain over random columns within `RainRippleRadiusBlocks` of the eye, follows eac
 first cell `StopsRain` holds and, when that is water (not lava), starts a small splash ripple there
 (`RippleSystem.Spawn`, `RainRippleStrength`/`RainRippleScale`); `AmbientEffects.UpdateRainRipples`, called from
 `Program.OnRender` with the eye's local rain, runs it in singleplayer and on each client from the mirrored weather,
-never on a server (`RainRipplesTests`, `visual-examples/rain-ripples.json` at `VOXEL_TIME=147`). `WeatherTests`, `SurfaceAtmosphereTests`, the weather cases in
+never on a server (`visual-examples/rain-ripples.json` at `VOXEL_TIME=147`). `WeatherTests`, the weather cases in
 `GameServerTests` and `NetworkProtocolTests`; `visual-examples/weather.json` (`VOXEL_TIME=147`: clear, overcast, rain,
 storm, under a canopy, snow, a dust storm, above the cloud slab and at the sky islands); `visual-examples/mist.json`
 (`VOXEL_TIME=147`: `/mist` 0, 0.5 and 1, a full mist from above the trees, 0.7 just after sunrise, then `auto`). The rain is heard too:
@@ -460,7 +457,7 @@ storm, under a canopy, snow, a dust storm, above the cloud slab and at the sky i
 hell), fades it out over `RainFadeDepthBlocks` below the top of the eye's column (`FrameLighting.EyeDepthBelowGround`)
 and through the cloud slab, and muffles it with a low-pass that follows the sky light at the eye
 (`FrameLighting.EyeSkyLight`, faded under water; `RainMuffledCutoffHz..RainOpenCutoffHz`), so a roof or a cave mouth
-dulls it before depth silences it (`RainAmbienceTests`). `Audio/GlideWind` is the wind past an
+dulls it before depth silences it. `Audio/GlideWind` is the wind past an
 open glider, a loop of its own (`ambience/glide_wind.wav`) that grows louder and brighter with the speed (`AudioConfig.Wind*`). Thunder is not in yet (`TODO.md`).
 
 **Biome color grade.** The post pass multiplies the finished, anti-aliased display image by
@@ -469,11 +466,10 @@ open glider, a loop of its own (`ambience/glide_wind.wav`) that grows louder and
 weighting) and cool where it is cold enough for snow (`BiomeGradeColdStart..ColdFull`), each channel
 moving at most `BiomeGradeStrength`; exactly neutral across the temperate band. `FrameLighting.Grade`
 eases toward it (`BiomeGradeEaseRate`) and back to neutral over an unknown column, so a client
-without its column yet never guesses. `BiomeGradeTests`; `visual-examples/biome-grade.json`
+without its column yet never guesses. `visual-examples/biome-grade.json`
 (`VOXEL_TIME` 147) compares the daytime sky over the origin, a deep desert and a frozen plain.
 
-**Display grade.** Right after the biome grade the post pass's `Grade` (C# twin `Tonemap.Grade`,
-`DisplayGradeTests`) lays a fixed look over the finished display image, a handful of ALU ops a pixel: a contrast
+**Display grade.** Right after the biome grade the post pass's `Grade` (C# twin `Tonemap.Grade`) lays a fixed look over the finished display image, a handful of ALU ops a pixel: a contrast
 S-curve on the luma (`PostProcessConfig.GradeContrast`, a mix toward a smoothstep) added to all three channels alike,
 so grays stay gray and black and white stay put; then a vibrance boost that pushes each channel away from the luma by
 up to `GradeVibrance`, scaled by one minus the color's chroma (max - min: muted greens and browns gain most, a fully
@@ -490,7 +486,7 @@ center (`DisplayBilinear`, after FXAA, before the grade), by `uDamageFringe` tim
 of the screen height. The strength is `DamageFringe.Strength` of the vignette's own damage flash
 (`PlayerHealth.DamageFlash`, which `WorldRenderer.Render` now hands to `ScreenPasses.RenderPostProcess`), so
 it lasts only the first `DamageFringeSeconds` of the flash; a client mirrors the flash with its health.
-`DamageFringeTests`; `visual-examples/damage-fringe.json` (`VOXEL_TIME` 147).
+`visual-examples/damage-fringe.json` (`VOXEL_TIME` 147).
 
 **Underwater wobble.** With the eye under water (`PostEffects.Underwater`, the eased underwater amount
 the world shader's `uUnderwater` also carries, 0 in lava) the post pass moves the point each pixel
@@ -498,7 +494,7 @@ shows by `UnderwaterWobble.Offset` (two slow waves across the screen, up to
 `UnderwaterWobbleScreenShare` of its height) and hands that point to FXAA, so every tap reads around
 the swayed coordinate; a no-edge pixel then returns its bilinear color at the point rather than the
 nearest texel, so the sway never steps a whole pixel. The clock is wrapped on the CPU at the waves'
-common period (`UnderwaterWobble.WrapTime`), so it never jumps. `UnderwaterWobbleTests`;
+common period (`UnderwaterWobble.WrapTime`), so it never jumps.
 `visual-examples/underwater-wobble.json` (`VOXEL_TIME` 147).
 
 **Godrays.** Light shafts through trees, clouds and gaps in dry air when the sun is in view:
@@ -519,7 +515,7 @@ within `GodraysFacingDegrees`, strongest for a sun near `GodraysPeakElevation` a
 that overhead, zero at and below the horizon, dimmed by the eased cloud over the sun's disc and
 zero under water (where the underwater shafts take over); the pass is also skipped while the
 shadow passes do not run. Cost on the dev GPU at 1080p: about 0.35 ms GPU (under 0.8 ms worst)
-and 0.02-0.05 ms CPU while active, nothing otherwise. `GodraysTests`;
+and 0.02-0.05 ms CPU while active, nothing otherwise.
 `visual-examples/godrays.json` (`VOXEL_TIME` 395, 425, 147, with `VOXEL_DEBUG=1` for the cost).
 
 **Sun dazzle.** The blinding bloom of looking straight at the sun. Where the sun glare above is a faint
@@ -541,7 +537,7 @@ linear sun disc color, so a setting sun dazzles dimmer and redder: full within `
 of the sun, zero `SunDazzleFacingDegrees` from it, scaled by the disc's own visibility (gone below the
 horizon, in hell and in lava) and zero under water. Cost on the dev GPU at 1080p: the `godPass` row
 read about 0.41 ms GPU and 0.01 ms CPU with the godrays and the dazzle both drawing (the godrays alone
-about 0.35), nothing otherwise. `SunDazzleTests`;
+about 0.35), nothing otherwise.
 `visual-examples/sun-dazzle.json` (`VOXEL_TIME` 395, 418).
 
 **Lens flare.** The row of tinted circles a lens throws across the picture with the sun in view: warm
@@ -559,7 +555,7 @@ under a dim sun), so its color still reads over a bright sky or a white cloud, w
 washed out to white. The frame's strength is `LensFlare.Intensity` (set by `FrameLighting.SetLighting`):
 zero within `LensFlareStartDegrees` of the sun, where the circles would all sit on it and the dazzle
 takes over, full from `LensFlareFullDegrees` to `LensFlareFadeDegrees`, zero `LensFlareGoneDegrees` from
-it, and like the dazzle gone with the disc and under water. `LensFlareTests`;
+it, and like the dazzle gone with the disc and under water.
 `visual-examples/sun-dazzle.json` (`off_sun` over the sky, `flare_across` over the forest).
 
 **Bloom and the glow buffer.** Emissive light blooms; nothing else does. The HDR target carries a
@@ -587,14 +583,14 @@ HDR color through the color-only FBO at `Bloom.CompositeWeight` (the strength ov
 mip 0 ends up holding one copy of the glow per level), so the tonemap and eye adaptation see it like any
 other light. The strength is the **Bloom** setting (`GameSettings.Bloom`, default
 `PostProcessConfig.BloomStrength`, graphics page); at 0 the pass and every glow write are skipped. Twin
-`Bloom` (`BloomTests`). Cost on the dev GPU at 1080p: the `bloomPass` row reads about 0.15 ms GPU.
+`Bloom`. Cost on the dev GPU at 1080p: the `bloomPass` row reads about 0.15 ms GPU.
 `visual-examples/bloom.json` (written by `tools/generate-bloom-scenario.py`,
 run at `VOXEL_TIME` 1494 and 147) builds an obsidian stage in the sky with `setblock` (plus a lit kiln and bloomery behind it) and films it with
 the scenario `bloom` op toggling the setting for before/after pairs.
 
 **Emissive textures.** A glowing texel adds its own linear color times its mask times a strength to the
 lit color, whatever light falls on it, and the same amount is its glow (`test-fragment.glsl`, just before
-the fog; twin `EmissiveTerm`, `EmissiveTermTests`); never on water or lava, whose own glow is above. The
+the fog; twin `EmissiveTerm`); never on water or lava, whose own glow is above. The
 source is `uEmissiveMode`: **1** the tile table, the chunk program's only mode - the tile's strength is the
 fourth float of its `uTileMaterials` entry (`TileMaterial.Emissive`, from the block's `emissive` JSON, see
 "The material atlas") and its mask the same slice of `uEmissiveAtlas` (`TextureAtlas.BuildEmissive` over
@@ -616,7 +612,7 @@ plain program the glow color is the texel times the vertex color, so a molten po
 under `HeatLook`, which replaces the lit color by a glow picked from the texel's own brightness (dull red, orange, yellow),
 with a slow per-texel shimmer and a share of the metal's hue, and blooms at `PostProcessConfig.HotMetalEmissive`. The same
 GLSL block stands in `test-fragment.glsl` (mode 3) and `ui-fragment.glsl` (`uHot`, set per icon by `UIRenderer.SetHot`); twin
-`Effects/Surfaces/HeatLook`, `HeatLookTests`. `ItemMeshCache` uploads a hot form's texture apart from the cold one's and
+`Effects/Surfaces/HeatLook`. `ItemMeshCache` uploads a hot form's texture apart from the cold one's and
 registers it with `EmissiveTextures.RegisterHot`, so every world draw of it is hot with nothing said at the draw site; an ingot
 carried as its block model samples the atlas and is told by `RenderManager.HotDraw`. A hot piece in a hand or on the ground is a
 dim point light (`FireLight.HotMetal`, `AmbientEffects.LightCells`). `visual-examples/hot-metal.json`.
@@ -657,7 +653,7 @@ the root stays and a two-cell plant bends as one; inside the body the lean shrin
 pressed down instead. It does not read `uSwayStrength`. Hanging plants and cells in a column of their own kind (kelp) get no
 code, nor does a plant block without `sway` (the Lost Garden's, the petrified ones, cactus). `ChunkOccupancy` and
 `FrustumLanes`' margin count the lean; a cached far shadow map shows it late, as it does the sway. Constants:
-`FloraPushConfig`. `FloraPushTests`, `FloraPushFieldTests`; `visual-examples/flora-push.json` (the `florapush` op) films
+`FloraPushConfig`. `visual-examples/flora-push.json` (the `florapush` op) films
 every level.
 
 **Contact AO (SH-28).** A cheap screen-space contact AO darkens the crevices the baked vertex AO
@@ -690,7 +686,7 @@ skips the pass entirely.
 vertex shade through `ChunkFaceTables.AoBrightness`, a linear ramp from `LightingConfig.VertexAoFloor` to 1.
 The shade multiplies all of the face's light (sun, sky and torch), so the darkest level must never be 0: before the
 floor, a face with all four corners enclosed (the floor of a 1x1 shaft dug straight down) rendered pitch black
-however much light reached its cell. `ShadeLutTests` locks the rule.
+however much light reached its cell.
 
 **Rarity chrome.** An item's rarity dresses its [E] list rows, its chest card rows and its hover
 tooltip. `ui-fragment.glsl` has a `uChrome` mode with five vec4 uniforms (`uChromeBox`, `uChromeColor`,
@@ -707,7 +703,7 @@ the stars twinkle out of step. `RarityStyle.Of` maps a rarity to `Rarities.Color
 wash, Rare adds the glow and the sheen, Epic the pulse, Legendary the sparkles. The time curves (the sweep, the
 pulse, the twinkle phase) run on the CPU on the world's lighting clock; the shader does only the spatial work.
 `RarityChrome` is the GL-free twin (`For` packs the uniforms, `Shade` is the fragment): the formula, not the bits,
-since GPU `sin` differs, so `RarityChromeTests` asserts relations (see the shader-sync row). A dimmed row (an
+since GPU `sin` differs (see the shader-sync row). A dimmed row (an
 uncraftable recipe) draws it at `DimOpacity`; the row's accent bar stays its status (equipped, ready, a recipe
 hit) on top. `visual-examples/inventory-rarity.json` (`VOXEL_TIME=147`) films every tier.
 
@@ -724,7 +720,7 @@ the bar stood before a drain and closes on the fill (`LiquidBar.StepGhost`). A f
 (`LiquidBar.EdgeStrength`). `LiquidBar` (GL-free) packs the uniforms in `For` and owns every time curve (the scroll
 offsets, wrapped at the noise period so they stay small, the pulse, the phase); the shader does only the spatial work
 and has no C# port of its fragment. A `LiquidBarStyle` is a bar's colors and breath: `HudRenderer` holds the mana,
-stamina and exhausted-stamina ones. `LiquidBarTests`; `visual-examples/stamina.json` (`VOXEL_TIME=147`).
+stamina and exhausted-stamina ones. `visual-examples/stamina.json` (`VOXEL_TIME=147`).
 
 **Pixel bevel.** Every panel, button, chip, field and scrollbar is a pixel-bevel box: `ui-fragment.glsl`'s `uBevel`
 mode (`uBevelBox` size, pixel size and chamfer; `uBevelShape` outline and band widths; five colors) with the same
@@ -749,7 +745,7 @@ with a dark shade of its accent while on (the wrench's roles). A button's
 label is the display font shrunk to fit, then the body font, and only then cut (a dense tool panel, DevStudio's,
 asks for the body font outright so a row of buttons reads in one face). Page titles and section headers carry an
 item or block icon beside them, named in one table (`HeaderIcons`, resolved through the content registry; a name that
-no longer resolves just draws no icon, and `HeaderIconsTests` catches it). `Bevel` is the GL-free twin (`Classify`, `Shade`, `For`); `BevelTests` locks the rules.
+no longer resolves just draws no icon). `Bevel` is the GL-free twin (`Classify`, `Shade`, `For`).
 
 **UI text.** The UI has two faces (`UiFont`): kongtext for titles, buttons, tabs and counts and the narrower Pixel
 Operator (CC0, `assets/fonts/PixelOperator.ttf`) for body text, which fits about half again as many characters.
@@ -776,7 +772,7 @@ scroll glides (`SmoothScroll`: the wheel, a track click and a reveal ease its ta
 the draw and the hit-test both read the shown offset, so a click mid-glide hits the row under it). A clicked row that is
 only partly in view, and a keyboard-highlighted search hit, glide just far enough to show whole. Keyboard navigation
 of the lists is out of scope. Layout rules are locked by GL-free layout and fit tests (no overflow at the narrowest panel,
-hit-tests equal draw rects, `WidgetLayoutTests`, `CraftCardLayoutTests`, `ListMotionTests`),
+hit-tests equal draw rects),
 and the look by `visual-examples/inventory-ui.json` at `VOXEL_TIME=147` (see "VOXEL_SCRIPT" in `dev-tools.md`), filmed
 before and after a UI change; a standalone UI preview tool was ruled out in favor of those scenario ops, which use the
 real renderer.
@@ -797,7 +793,7 @@ under it). See "Map and minimap" in `player-systems.md`.
 outline holds steady at full and the crack overlay stays readable; the face highlight (`uDisplayMix`
 1) never pulses. The outline beams draw with back faces culled, so each pixel blends exactly one
 face of a beam: with both faces blended an alpha `a` read as `1-(1-a)^2` and the breath all but
-vanished. `SelectionPulseTests`, `visual-examples/selection-pulse.json` (`VOXEL_TIME=147`).
+vanished. `visual-examples/selection-pulse.json` (`VOXEL_TIME=147`).
 
 **One outline round a whole object.** Whatever fills several cells is outlined as one shape, with no line where two of its
 cells or boxes meet (`Interaction/Outlines/OutlineShape`, GL-free): the edges of the union of all its boxes
@@ -812,7 +808,7 @@ beam along any segment), since its boxes are strips nobody sees. It is drawn in 
   stood there are left out (`HiddenLines`), or a waystone's many boxes read as a cage. A one-cell block has no such preview, nor
   is it shown while a held book shows a structure.
 
-`OutlineShapeTests`, `HiddenLinesTests`, `PlacementPlanTests`, `visual-examples/joint-outline.json` (`VOXEL_TIME=147`).
+`OutlineShapeTests`, `visual-examples/joint-outline.json` (`VOXEL_TIME=147`).
 
 **The outline over water and glass.** The face highlight, the cracks and the pops draw before the translucent pass, which
 refracts and absorbs them with the block they lie on. The outline must not: drawn there it ended up in the scene copy, and
@@ -829,7 +825,7 @@ outline stands on the true cell, the one the click hits, so the refracted block 
 **Warm sun, cool shade.** The day's direct sun (`LightingConfig.DaySunSrgb`) is warm and the sky ambient
 (`DayAmbientSrgb`, the hemispheric fill below) a brighter, cool blue, so a sunlit face reads warm and a face in shade
 keeps its own green or brown, cooled, instead of a muddy gray; `FrameLighting.SetLighting` mixes them with their night
-ends (`NightSunSrgb`, `NightAmbientSrgb`) by the dayness and decodes them (`DaylightSplitTests` hold the split).
+ends (`NightSunSrgb`, `NightAmbientSrgb`) by the dayness and decodes them.
 
 **Sealed-room ambient.** Ambient is skylight bounce and nothing else: the world fragment scales the
 hemispheric ambient, the ore and water sky mirrors, the forcefield film and the falling-leaf light by
@@ -837,8 +833,7 @@ hemispheric ambient, the ore and water sky mirrors, the forcefield film and the 
 tower or cave, `fSun` 0) is lit by torch, point and emissive light alone: no sky or ambient term follows the solar
 clock (local lights keep their own variation, e.g. the block-light flicker). Before, a 12 % floor multiplied the day-varying `uAmbient`, so sealed rooms brightened by day.
 Outdoors and under real openings the gate is the baked skylight gradient, which still follows the clock.
-GL-free twin `SkyAmbient` (`SkyAmbientTests`: the composed color at `fSun` 0 is the local light for every
-day palette, and no shader keeps the old floor).
+GL-free twin `SkyAmbient`.
 Verified in-game with `visual-examples/sealed-room.json` (a 9x6x9 `tower_bricks` shell, `coversSky`: by `ChunkLighting`'s seeding rule sun is seeded at every
 air cell at or above the terrain height unless a `coversSky` block covers it, so an ordinary roof does not
 seal a room above the heightmap; the scenario writes with `setblock`, the player placement path was not traced or run),
@@ -855,7 +850,7 @@ sky 0. A roof of ordinary blocks over open terrain keeps its sun seeds (only `co
 `BlockPlacer` share `PlaceBlockAt`, so this is not a scenario artifact), and widening sky coverage was not part of this change. A
 fragment with partial skylight is now slightly darker than before, since the floor is gone. The sea-level planar mirror reads
 the sky, so a sealed fragment loses that local reflection, while local water and SSR still work. Distant fog and the local
-flicker can still follow the clock. `SkyAmbientTests` is arithmetic on the C# twin plus a literal source guard (brittle by design);
+flicker can still follow the clock. No test covers it;
 the in-game evidence is a manual GPU A/B (`sealed-room.json`), not an automated GPU regression, and the twin is kept in step with
 the shader by hand.
 
@@ -868,7 +863,7 @@ sun and dry eyes. Whether sunlight reaches the leaf from behind is the shadow ma
 `LeafBacklightReachBlocks` toward the sun from it with the sun as the normal (the faces the eye sees
 from the dark side read as self-shadowed at their own position), so a crown's thin, sunlit rim
 lights up while leaves deep in its own shadow stay dark; the shadow pass is untouched.
-`LeafBacklight.Weight` is the GL-free twin (`LeafBacklightTests`); `uLeafBacklight` 0 (the
+`LeafBacklight.Weight` is the GL-free twin; `uLeafBacklight` 0 (the
 DevStudio) switches it off. `visual-examples/leaf-backlight.json` (`VOXEL_TIME=1100`, a morning
 sun behind an oak crown).
 
@@ -878,8 +873,7 @@ position less `uWindOffset` — the very offset the sway samples its gust wave a
 stage now declares too — weights it by the sway's own gust (`0.6 + 0.4 sin(...)`) and brightens the
 grass by `GrassShimmerStrength` of its own light, so the bands darken with shade and night. Bands
 are `GrassShimmerWavelengthBlocks` apart and fade out between `GrassShimmerFadeNearBlocks` and
-`GrassShimmerFadeFarBlocks`. `GrassShimmer` is the GL-free twin (its gust is `Wind.Gust`;
-`GrassShimmerTests`: banded, carried exactly by the gust offset, faded, grass tops only);
+`GrassShimmerFadeFarBlocks`. `GrassShimmer` is the GL-free twin (its gust is `Wind.Gust`: banded, carried exactly by the gust offset, faded, grass tops only);
 `uGrassShimmer` 0 switches it off. `visual-examples/grass-shimmer.json` (`VOXEL_TIME=147`, three
 shots of one meadow 0.7 s apart).
 
@@ -896,8 +890,7 @@ low sun along the wind draws them strongest, as at dusk on a real dune field; a 
 and strong patches. Static (no wind animation). The shader takes up to four tiles as `uSandRippleLayers`
 (`SandRipple.Layers`, -1 for an empty slot), each with how far a slice may lie from it (`uSandRippleReach`,
 `SandRipple.Reach`), so the ripples run on over what sand lays on its neighbors ("Top spread" in `meshing-and-chunks.md`). Fades out between `SandRippleFadeNearBlocks` and
-`SandRippleFadeFarBlocks`. `SandRipple` is the GL-free twin (`SandRippleTests`: across the wind, asymmetric,
-texel-stepped, sun-lit windward sides and shaded lees, fade, the tile slots); `uSandRipple` 0 (the DevStudio)
+`SandRippleFadeFarBlocks`. `SandRipple` is the GL-free twin; `uSandRipple` 0 (the DevStudio)
 switches it off. `visual-examples/desert-dunes.json` (`VOXEL_TIME=780`, a low sun).
 
 **Lava glow pulse.** Lava is the fluid path's `isLava` (a water-flagged quad on the lava tile,
@@ -906,7 +899,7 @@ glow is multiplied by `1 + LavaPulseStrength * (2 * field - 1)`, where the field
 is two octaves of the shader's `ValueNoise` drifting slowly against each other, so broad patches of
 the surface brighten and dim over seconds on top of the existing fast sine pulse; applied in linear
 light, the dim phase reaches the clipped molten texels too. `LavaPulse` is the GL-free twin (its
-`Hash12`/`ValueNoise` are float ports of the shader's; `LavaPulseTests`: bounded, identity at zero
+`Hash12`/`ValueNoise` are float ports of the shader's: bounded, identity at zero
 strength, smooth, slow); `uLavaPulse` 0 (the DevStudio) switches it off. `lava.json` ends with
 two shots of the pool 2.5 s apart (`pulse_a`, `pulse_b`).
 
@@ -929,8 +922,7 @@ viewer), and what shows lava without the shader passes its color through it: `Ma
 as `LavaGlow.ShownLinear` of its first frame's mean. `tools/generate-lava-texture.py` writes `lava.png`,
 `lava.aseprite` (two layers: `melt`, the Worley plates and veins, and `rocks`, the floating crust laid over it)
 and `lava_still.png` (one block of melt in display colors, which the molten metals tint and draw without the
-glow); it draws in display colors and solves the glow backwards for the stored ones. `LavaGlowTests`: the twin,
-every frame shown orange and never a yellow sheet, no jump between frames or at the loop's end, the map color.
+glow); it draws in display colors and solves the glow backwards for the stored ones.
 **Lava patches.** A 4-block repeat still lines up into a grid from high above, so `LavaLookup` varies the lake over
 many blocks: a still heat field (`LavaHeatField`, value noise a dozen blocks across) cools the higher-ranked bright
 plates one palette step in a cool patch and heats the lower-ranked dark ones in a hot patch, and `LavaRockShare`
@@ -939,8 +931,7 @@ plates and rocks change, never a wash: the sheet's alpha is not opacity but a ke
 which never changes; then a band each for bright plates, dark plates and rocks, the rank counted up from the band's
 first value), read unfiltered with `texelFetch`, and the change is added to the filtered color so far lava keeps its
 mips. `LavaLookup` returns alpha 1. The ramp the plates step along is the generator's stored palette (`LAVA_RAMP`).
-`LavaPatches` is the GL-free twin (`LavaPatchesTests`: an even lake changes nothing, veins and rocks never change
-color, more plates change the further from even, every texel carries a key and all crust is a rock's). No extra
+`LavaPatches` is the GL-free twin. No extra
 atlas layers; two texel reads per lava fragment, up to two more on a sunk rock; no measurable frame cost on the
 48x48 lake. The wiki plays the exporter's copy of the sheet in display colors (`SheetExporter`).
 `visual-examples/lava-lake.json` (`VOXEL_TIME=147` or `1494`: a 48x48 lake, a fall and the boss in it) and
@@ -963,8 +954,7 @@ with two copies half a cycle apart of which each texel shows one (no blending); 
 value-noise clumps that ride the drag, plates of crust (`LavaStirCrustColor`/`LavaStirCrustDarkColor`) and tears of
 `LavaStirHotColor` that glow and bloom, all three from the lava tile's own palette, stored as the tile stores them (they are mixed in before the glow); and the heave's slope joins
 `LavaWaveSlope` for the catch-light. Constants: `SurfaceShadingConfig.LavaStir*`; what the boss feeds it:
-`JuiceConfig.MagmaStir*` (see "Volcano dungeon mobs" in `realm-mobs.md`). `LavaStirTests` covers the weight, the store,
-the packing and the array size both stages declare; `visual-examples/volcano-boss-lava.json` (`VOXEL_TIME=294`) films it.
+`JuiceConfig.MagmaStir*` (see "Volcano dungeon mobs" in `realm-mobs.md`). `visual-examples/volcano-boss-lava.json` (`VOXEL_TIME=294`) films it.
 
 **Oil surface.** Oil is the fluid path's `isOil` (a water-flagged quad on the oil tile, `uOilLayer`, in both stages).
 The vertex stage gives it only a slow, low swell (`OilWaveHeight`, well under the water wave's lift, so
@@ -1012,8 +1002,7 @@ of the reflected ray blended to `uFogColor` by `uFogWet` and dimmed by skylight.
 alone would vanish under glass's low tile alpha, so the sky is folded into the blend: the fragment
 writes alpha `a + F - aF` (`glassAlpha`, which replaces `texAlpha` at the end) and color
 `(c a (1 - F) + sky F) / alpha`, which straight-alpha blended over any background is exactly the
-plain glass composite mixed toward the sky by F. `GlassSheen` is the GL-free twin (`GlassSheenTests`
-proves that identity); `uGlassSheen` 0 (the DevStudio) switches it off.
+plain glass composite mixed toward the sky by F. `GlassSheen` is the GL-free twin; `uGlassSheen` 0 (the DevStudio) switches it off.
 `visual-examples/glass-sheen.json` (`VOXEL_TIME=147`) places glass and panes on the frozen plain and
 frames them head-on, grazing and from above.
 
@@ -1030,9 +1019,7 @@ rim that grows with the cube of `1 - |V.N|` (`.y`), a honeycomb in each face's o
 on the shader's `ValueNoise` (`.z`), and a narrow band forever climbing the dome (`.w`); the honeycomb and the band fade
 out over `uForcefieldFade` before a cell turns subpixel, so a far dome is only the film and its rim. The
 tuning is `SurfaceShadingConfig.Forcefield*`; the shape literals (the lattice, the edge width, the
-flicker and band rates) are written in both the shader and `ForcefieldShimmer`, its GL-free twin
-(`ForcefieldShimmerTests`: faintest head-on, the background always dominates, the honeycomb repeats, the
-film moves, nothing but the film far away). `uForcefield` 0 (the DevStudio) leaves the plain
+flicker and band rates) are written in both the shader and `ForcefieldShimmer`, its GL-free twin. `uForcefield` 0 (the DevStudio) leaves the plain
 placeholder tile. Like glass it writes depth, so particles behind the dome are hidden.
 `visual-examples/tower-dome.json` (`VOXEL_TIME=147`, and 1494 for night) films it.
 When the altar's beam strikes the dome ("The forcefield's end" in `tower-and-bosses.md`) `ForcefieldStruck` adds to the

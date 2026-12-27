@@ -144,7 +144,7 @@ is the test double), `WorldSourceLodTests` (a supplied column's far LOD follows 
 biome, stored climate and dirt depth; an unsupplied one stays byte-identical),
 `ColumnFileCodecTests`, `ImportedMapSourceTests` (an exported generated region fills exactly like
 worldgen, an absent or damaged chunk is air, a corrupt column file or a missing folder is refused),
-`WorldSourcesTests` and the `source` rule in `WorldStoreTests`, and `ImportedWorldStreamingTests`
+the `source` rule in `WorldStoreTests`, and `ImportedWorldStreamingTests`
 (over a loopback server, an imported world is played and settles its spawn on the map, and a bare
 client `ChunkManager` receives its chunk, column and far LOD without generating anything; an
 edited imported chunk is saved and wins on reload while unsaved chunks still come from the map).
@@ -318,7 +318,7 @@ itself, as does version 205, the planter and basin of the root channels, whose w
 `GardenPuzzles.UpdateMirror`), and version 208, the deal of keys and gates and the
 nooks that all solve the hidden wall), and `DungeonReadout` (version 213: what the HUD's dungeon strip tells one player of
 the dungeon they are in, or that they are in none, `DungeonReadoutCodec`; `DungeonSessions` works it out per player a few times
-a second, since a client has no seed to find dungeons by, and sends it when it changed; `DungeonReadoutServerTests`). Version 206 adds no frame either: it changes how much each inventory tab holds, by which both
+a second, since a client has no seed to find dungeons by, and sends it when it changed). Version 206 adds no frame either: it changes how much each inventory tab holds, by which both
 sides judge a pickup and a craft (see "Pools, tabs and room" in `player-systems.md`). The intent protocol came with version 3: a client
 never writes a cell (the old raw `BlockEdit` is retired and refused), every intent carries a
 per-player sequence id, and `InventoryState` carries the id of the newest intent it reflects.
@@ -513,7 +513,7 @@ low-pass at `UnderwaterCutoffHz` and `UnderwaterGain` (`SfxMixer.Muffle`, eased 
 `UnderwaterSmoothingSeconds` so a change never clicks), and the 3D voices get OpenAL's EFX low-pass as their direct
 filter (`SpatialVoices.SetMuffle`: `UnderwaterMuffle.Gain`/`GainHf`; a device without EFX logs once and stays dry).
 The interface's sounds play on the mixer's own dry bus (`SfxManager.PlayUi`) and are never muffled; a menu clears the
-muffle (`ClearUnderwater`). `UnderwaterMuffleTests` holds the rule. A server-mode `World` plays nothing and
+muffle (`ClearUnderwater`). A server-mode `World` plays nothing and
 queues each `PlayAt` as a `SoundEvent` (at most `NetworkConfig.NetSoundEventsPerBroadcast` between broadcasts);
 `ServerBroadcasts.BroadcastSounds`, every `Pump`, sends each player the queued sounds within `SfxRangeBlocks` of it that
 were not made for it (`SoundEventCodec.SelectFor`) as one `SoundEvents` frame, and the client plays them where they
@@ -818,7 +818,7 @@ knockback lift, a fall and standing idle never trip them; a body a platform mob 
 (`MobPlatforms.Supports`, a sky jellyfish's bell, see "Sky jellyfish" in `entities.md`) counts as standing, so riding
 one up is no hover and spends no rise budget, and landing on one is cushioned (`MovementRulesTests` asserts the
 relations against `PlayerPhysics`' own constants, and that a wearer's one air hop is taken and a second rejected, a bunny hop,
-a queued lift and a slime-block bounce are legal; `ServerPlayerLandingTests` that only a landing reports its drop (which works a bellows), never a take-off, a teleport or flight;
+a queued lift and a slime-block bounce are legal;
 `GameServerTests.AWearersDoubleJumpIsNeverCorrectedButASecondAirHopIs` over loopback, with immediate and delayed delivery).
 The loopback jump fixture advances the world and server clock once per analytic trajectory sample; extra transport pumps
 use zero elapsed time and assert that the processed state gap equals the sample interval. Advancing the clock again while
@@ -871,7 +871,7 @@ sent. `PlacedSiteBlockServerTests`, `ChunkNetworkCaptureTests`.
 broken, by a player or a blast, rather than eaten by a fire, a fluid or the world. The server's `BlockCrumbles` shows nothing and only notes the
 cells; `ServerBroadcasts.DrainCellJournal` takes the notes as it resolves the journal. Before writing a batch, `ClientMirror`
 has `BlockCrumbles.ShowBroken` break those blocks from the geometry they still have, away from the nearest player in reach, or as a blast when there
-are many. A cell the client broke itself is already clear and shows nothing twice. `NetCellChangeCodecTests`, `BlockCrumblesTests`,
+are many. A cell the client broke itself is already clear and shows nothing twice. `NetCellChangeCodecTests`,
 `GameServerTests.ABreakReachesEveryClientMarkedAsOneAndAPlainEditDoesNot`.
 
 **Aging blocks (version 233).** The works in the station snapshot end with the timers of the aging blocks (a salted cheese:
@@ -927,7 +927,7 @@ client at join and whenever `GardenStatues.Version` moved (`StatueSessions`, `Se
 are few; the client (`GardenStatues.Replace`) puts every other statue back as carved, turns the heads and trembles along by
 itself, and keeps what names a garden it has not heard of until the station snapshot brings it. Where statues stand is never
 sent (the site tells). Giving and taking are the `Use` intent, not predicted; a break is an ordinary journaled cell, from which
-`ClientMirror` starts the show. Tests: `StatueServerTests`, `GardenStatuesTests`.
+`ClientMirror` starts the show. Tests: `GardenStatuesTests`.
 
 **Gliding (version 192).** `PlayerState` ends with one byte, whether the client's glider is open, sent at once whenever that changes, so the server knows it before any click made after. `PlayerSessions` judges it once the state's move is (`GlideClaim.Judge`), before the fall is observed: it needs a glider worn by a living body on foot, not flying (`ServerPlayer.WornGlider`) and out of water, health no lower than at the report before (a blow folds it, whatever the client says), half of `GlideConfig.ReopenSeconds` since the last fold, never over the lowest point of its glide so far (`ServerRiseSlackBlocks` of jitter) and a drop the glider allows: its steepest sink with a little slack plus one catch of a fall (`ServerCatchBlocks`), so a modified client that falls and calls it a glide runs out of its claim and pays for the landing. A refused report is answered with `GlideRefused` (113, no payload). While accepted it holds the fall (`ObserveAcceptedState`), counts as `ServerPlayer.HandsTaken` (which `IntentReplay` refuses the hand intents by, with the ledge) and a client gone silent sinks no faster than its glider (`ApplyStaleGravity`). The move itself passes the ordinary rubberband: it always goes down, so it is no hover. Each `PlayerList` entry carries, right after the hook's look, the item id of the hook thrown and of the glider held open (0 for none), which `RemotePlayer.SetGrapple`/`SetGlider` turn into the models and the pose; the bank and speed are derived from the mirrored look and motion.
 
@@ -936,7 +936,7 @@ sent (the site tells). Giving and taking are the `Use` intent, not predicted; a 
 **Field Guide (protocol 214).** The inventory snapshot carries the creatures its player hit (`InventoryData.Creatures`, entity
 file names) beside the known ids, noted on the server by `PlayerHealth.NoteStruck` and, for a book scan, by `ScanDiscovery`
 (which the client predicts; a refused scan sends the inventory back with the study, so the page shuts again); the client's pages and its "New ..." line
-read its mirror. The structure a book outlines in the world (`World.Ghost`) is never sent. `FieldGuideServerTests`.
+read its mirror. The structure a book outlines in the world (`World.Ghost`) is never sent.
 **Groups (protocol 99).** Players form groups on a server (`ServerSide/PlayerGroups`, saved as the world folder's
 `groups.json` by `ServerSide/GroupSessions`): anyone may create one, which gets a 6-character invite code
 (`PlayerGroups.CodeAlphabet`, no look-alike characters), and anyone who knows the code joins it; a player is in at most
@@ -1022,8 +1022,8 @@ player's chunks unload), with `InventoryIntentTests`,
 visible face, the respawn intent), `ClientPredictionTests`, `StationNetCodecTests`,
 `NetworkProtocolTests` (the status and correction payloads), `FallTrackerTests`,
 `ServerPlayerStatusTests`, `MovementRulesTests`, `OperatorListTests`, `MobTargetTests`,
-`StreamingFocusTests`, `ChunkManagerTests.UnloadKeepsAChunkInsideAnyFocusRadius` and
-`ChunkGenerationWorkerTests.TwoFociAreBothServed` for the GL-free rules.
+`ChunkManagerTests.UnloadKeepsAChunkInsideAnyFocusRadius`
+for the GL-free rules.
 
 **The client** (`OpenGLTest/src/Networking/Client/NetworkClient.cs`) connects on a background thread from
 `ClientSession.BeginConnect` (the CONNECT click records `PendingWork.Connect` and presents the
@@ -1146,12 +1146,12 @@ strikes, the thud and leaf burst only, and its chunks stay on the standing tree'
 whether its cells come before or after the fell (see "Trees", `FellRemesh`); the loot arrives as the server's drops
 (`GameServerTests.AFelledTreeReachesEveryClientWithItsBlocksPivotAndDirection`). The whole fall runs in fixed ticks that
 never drop time (`TopplingTree.Update`), so every client's copy comes to rest where the server's did, whatever its frame
-rate (`TreeThudTests.AFellComesToRestTheSameWayWhateverTheFrameRate`).
+rate.
 `ApplyNetworkBlockChanges` writes through its own `ChunkCellCache` (the singleplayer simulation's rule), then rebuilds
 each chunk the batch touches once (`AddTouchedChunks`: the cell's chunk and the ones across a border it sits on), plus
 the light reach (`MarkLightDirty`, one box per chunk) only of the cells whose swap `ChangesLightOrShadow` flags, so a
 remote lamp, roof edit or lava front relights the edge and corner chunks while settling water or a growing crop
-rebuilds only the chunks it is in or borders (`ClientIntentFlowTests.AClientRelightsOnlyForASwapThatChangesLight`), and registers
+rebuilds only the chunks it is in or borders, and registers
 an arriving quern
 (`QuernManager.Ensure`). `ChunkManager.ApplyStreamedChunk` does not queue streamed chunks on the
 worldgen water-wake queue, and a client world disables `FluidManager` and `LeafDecayManager`
@@ -1236,7 +1236,7 @@ sender's own chat line, whose text says it all in words ("shared a waypoint: Hom
 and a log without cards show), and the `ChatMessage` ends with the waypoint itself. A client reading a waypoint that
 `TryClean` refuses drops the frame as malformed. `ChatLogLayout` gives such a line a card (`ChatLogCard`) under its heading,
 `ChatRenderer.WaypointAt` is the click's hit test, and taking one is the clicking client's own business: nothing goes back.
-`ChatMessageCodecTests`, `ChatLogLayoutTests`, `GameServerTests.ASharedWaypointReachesEveryClientCleanedAndAnImpossibleOneNobody`.
+`ChatMessageCodecTests`, `GameServerTests.ASharedWaypointReachesEveryClientCleanedAndAnImpossibleOneNobody`.
 
 **Commands** are trees declared with a builder (`OpenGLTest/src/Commands/`, GL-free, tested): `Cmd.Literal` starts a
 word and `Arg.*` an argument (a word from a list, an int range, a number, `x y z` coordinates with `~` relative to the
@@ -1305,7 +1305,7 @@ instantly (its start sends a cosmetic `UseCharge` intent, protocol 98, which the
 `NetPlayerAction.UseCharge`/`UseChargeOffhand` when that hand holds a timed-use item, and
 watchers derive food bites, sounds and crumbs from the acting hand's item and charge time without particle packets.
 `RemotePlayer` holds the use pose for the item's `use.seconds` or until the next action, a bow at full draw until its
-release, `RemotePlayerAnimationTests`). **Remote timed uses**: a use let go early is told to the server as the
+release). **Remote timed uses**: a use let go early is told to the server as the
 zero-charge `Shoot` intent a lowered bow sends, whatever the item (`RightClickAction.CancelUseCharge`), so watchers get
 `NetPlayerAction.BowLowered` and end the pose there; a hand that no longer holds the item, or death, ends it on the
 watcher's side without word. A bandage (`UsePose.Wrap`) wound to its end holds its last pull and is completed only by

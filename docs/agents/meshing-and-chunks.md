@@ -77,8 +77,7 @@ rim was removed because it tinted grazing foliage teal. The one exception is the
 not part of the material system: the snow block's tile (`uSnowLayer`, its `Top`, set in
 `InitWorldProgram`; `uSnowSparkle` 0 switches it off, as in the DevStudio) gets a separate term
 (`SnowGlint`): a `SnowSparkleDensity` share of texels, hashed (`Pcg3d`) from the texel's place on
-the face's own plane in texture-pixel space (`SnowTexels` must equal the tile size,
-`SnowSparkleTests`), carries a random cosine-weighted facet, and its whole texel flashes with
+the face's own plane in texture-pixel space (`SnowTexels` must equal the tile size), carries a random cosine-weighted facet, and its whole texel flashes with
 `SnowSparkleStrength` of the sun while the eye/sun half vector lines up with it, so glints move with
 the camera. Gated by skylight, a thresholded shadow and cloud shadow (no dimmed glints in a shadow
 the low sun has faded), the sun on the face's side, distance (gone by 36 blocks) and a grazing view.
@@ -94,7 +93,7 @@ light and gated by skylight, the shadow and cloud shadow and the sun on the face
 see-through (its tile alpha is partial, see "Translucent solids"), so like the glass sheen the sky
 is folded into the blend (`iceAlpha = a + F - aF`, the color as `GlassSheen.Color`) and the
 highlight is divided by that alpha, so both show at full strength over what the ice lets through. Twin
-`IceGlint` (`SheenWeight`, `Highlight`; `IceGlintTests`); `visual-examples/ice-glint.json` at
+`IceGlint` (`SheenWeight`, `Highlight`); `visual-examples/ice-glint.json` at
 `VOXEL_TIME=405` places a patch of ice on the frozen plain and frames the highlight, the grazing
 sheen and an overhead view.
 
@@ -110,7 +109,7 @@ its center, then dark (`OreGlintLevel` in the shader holds the frame brightness 
 `OreGlintStrength` times the direct sun in the ore's hue leaned `OreGlintWhiteMix` toward white. Gated like the snow glint by skylight, a thresholded
 shadow and cloud shadow and the sun on the face's side, and faded out between
 `OreGlintFadeNearBlocks` and `OreGlintFadeFarBlocks`, so ore in a cave (no skylight) never glints.
-Twin `OreGlint` (`IsGrain`, `Cycle`, `Frame`, `Level`, `Gate`; `OreGlintTests`); `uOreGlint` 0
+Twin `OreGlint` (`IsGrain`, `Cycle`, `Frame`, `Level`, `Gate`); `uOreGlint` 0
 switches it off. `visual-examples/ore-glint.json` (`VOXEL_TIME=147`) sets coal, malachite and
 obsidian floating in the open air above the frozen plain and takes eight shots 0.15 s apart.
 
@@ -191,7 +190,7 @@ for a thin cell, `TreeWoodEmitter.EmitRimWood`'s stair-stepped `TreeWoodShape.Ri
 pixel-rim trunk shell — pebbles, fluids, any model with cropped or rotated UVs); its full, shaded,
 culled cube faces use the same corner rule, and the procedural emitters (tree wood, pebbles, branch
 piles, snow layers) bilinearly interpolate the smooth corner light
-of the cell face they sample (`FaceLight`, flat where that face's front neighbor occludes). A snow layer drops a side facing an opaque cube or snow at least as deep, and a full stack's top under an opaque cube or more snow (`StackEmitter.SnowFaceHidden`, `SnowLayerCullingTests`); its bottom draws, at any depth, only over a cell that does not occlude (ice, glass, leaves), so the snow on a frozen lake still covers the ice seen from below.
+of the cell face they sample (`FaceLight`, flat where that face's front neighbor occludes). A snow layer drops a side facing an opaque cube or snow at least as deep, and a full stack's top under an opaque cube or more snow (`StackEmitter.SnowFaceHidden`); its bottom draws, at any depth, only over a cell that does not occlude (ice, glass, leaves), so the snow on a frozen lake still covers the ice seen from below.
 
 **Translucent solids.** A `translucent` block (glass, ice, the forcefield) meshes into the blended
 lists with the fluids and draws in the sorted translucent pass, which writes depth, keeps both faces
@@ -206,14 +205,13 @@ untouched), so a frozen lake's water surface draws before its ice lid and the ic
 over it instead of hiding it by depth. `cullSelf` hides the faces between two cells of the same
 block; ice against water keeps both its face and the water's. Under water the surface's Snell window
 still samples the scene copy taken before this pass, so ice seen from below shows only what lies
-past it (the snow cover, the sky). `TranslucentSolidMeshTests`; `visual-examples/ice-translucent.json`
+past it (the snow cover, the sky). `visual-examples/ice-translucent.json`
 (`VOXEL_TIME=147`) films a snow-capped frozen lake with a cleared patch, the frost ice spikes and a
 placed ice block beside stone.
 Fluids average each corner over the same own/dx/dz/diagonal cells `CornerHeight` reads, with a
 blocked cell replaced by the brightest open one, an order-independent rule so neighboring fluid
 cells agree at every shared corner. `GenerateMeshData(manager, greedy: false)` is the test seam;
-`GreedyMeshingTests` rasterizes both outputs into unit cell faces and requires them to be equal
-(`SmoothLightTests` locks down the light rules themselves). Because a merge never crosses a
+`GreedyMeshingTests` rasterizes both outputs into unit cell faces and requires them to be equal. Because a merge never crosses a
 lighting or AO difference, this world's rough noise terrain and leaf canopies only give ~15-20 %
 fewer vertices (`plans/PERF.md` item 11), not the 5-10× of flat worlds; smooth light left that
 almost untouched (+0.2 % vertices over eight sampled surface and cave chunks, mesh-build time
@@ -255,7 +253,7 @@ so a roof above that ceiling can leave a tall room's lower chunk sunlit. An all-
 and a missing edge or corner neighbor reads as air: a build that lit with one absent sets `Chunk.LitWithMissingNeighbor`, and
 `ChunkManager.MarkNeighborsDirtyOnArrival` (both arrival paths, `QueueChunk` and `ApplyStreamedChunk`) re-dirties such a
 neighbor when a chunk that is not all air arrives, or a tower ceiling in a late diagonal chunk would leave a
-sunlit patch on the floor under it for good. `LightFloodTests`, `TowerInteriorLightTests`, `LateNeighborRelightTests`.
+sunlit patch on the floor under it for good. `LightFloodTests`.
 
 **Leaf fringe.** A leaf block with a `fringe` tile (`BlockType.HasFringe`/`FringeTile`, resolved in
 `ModelBakeSteps.ResolveFringes`) grows an X of two crossed fins out of every face that looks out of the canopy (`LeafFringe.Grows`: the
@@ -266,7 +264,7 @@ never share a plane), roots behind the face, sticks a hashed height out of it an
 from both sides and wearing a sparse tile of loose clumps, so the crown's outline breaks up into tufts
 (`visual-examples/leaf-fringe.json`). It never merges: the greedy pass emits
 it from the face's keying step with the face's own decoded corner values, and the per-voxel replay right after the face's
-quad, so both paths agree (`LeafFringeTests`). It sways and takes the leaves' biome tint (sampled at the face's corners)
+quad, so both paths agree. It sways and takes the leaves' biome tint (sampled at the face's corners)
 and is an alpha-tested tile in `BlockType.CutoutTiles`. A felled crown (`CellBatchMesher`) carries it too.
 
 **Grass skirt.** A turf block with a `skirt` tile (`BlockType.HasSkirt`/`SkirtTile`, resolved in
@@ -280,7 +278,7 @@ fringe, and its slice is one of `BlockType.FringeLayers`: it lies in the *fins* 
 Distance** option leaves it off far chunks too, and the Fast **Leaves** style hangs none at all, like the fringe
 (`LeafStyle.GrowsFringe`). The tile covers the top 18 of 32 rows (`GrassSkirtLength`,
 `tools/generate-grass-skirt-texture.py`; the untinted turfs' blades and sheets are that art in their own colors,
-`tools/generate-turf-sheets.py`). A slab or stair of turf has neither blades nor a spread. `GrassSkirtTests`; `visual-examples/grass-skirt.json`.
+`tools/generate-turf-sheets.py`). A slab or stair of turf has neither blades nor a spread. `visual-examples/grass-skirt.json`.
 
 **Top spread.** A block with an `edgeSheet` (`EdgeSheets`, `BlockType.Spreads`/`SpreadTiles`,
 `ModelBakeSteps.ResolveSpreads`; the turfs, sand, gravel, cobblestone, oak planks) creeps onto the tops of the blocks
@@ -297,7 +295,7 @@ each the overlays, lowest rank first, with the quarter's very vertices, which wi
 quarters it has texels in (`TextureAtlas.TileQuarters`), as an empty quarter would bleed the tile's other edge in where
 the sampler repeats it. The overlays are the *spread* part of the mesh (see "Shadow caster range"): a chunk farther than
 `SurfaceShadingConfig.TopSpreadReachBlocks` (96), or than the Leaf Fringe Distance, leaves them off
-(`FringeDistance.SpreadReach`). At 1080p they are plain at 64 blocks and gone past 112. `TopSpreadTests`;
+(`FringeDistance.SpreadReach`). At 1080p they are plain at 64 blocks and gone past 112.
 `visual-examples/top-spread.json`.
 
 **Face clusters: crystals and ore rocks.** A block with a `crystals` or a `rocks` tile (`BlockType.Cluster`, a `ClusterShape`,
@@ -331,13 +329,13 @@ pieces are rolled by `ClusterGrowth`).
   clusters. In the whole load sphere they were a third of all chunk geometry (2.27 -> 3.33 GB at the `perf-bench` spot), nearly
   all of it in caves nobody was near. The scheduler sets `Chunk.GrowsClusters` when it starts a build, the greedy pass reports
   what it left out (`ChunkMeshData.LeftOutClusters`), and such a chunk is queued again when a focus crosses a chunk border and
-  comes within reach. A chunk left behind keeps its clusters until something else remeshes it. `ClusterReachTests`.
+  comes within reach. A chunk left behind keeps its clusters until something else remeshes it.
 
 Crystals take about 30 quads an open face against a leaf fringe's four, which their rarity pays for: they are accents in
 cave walls, geodes and hell ceilings, never a whole terrain layer. Ores are all over the cave walls, so rocks take 13, 18 or
 23 (the big rock 8, each other one 5), 16.75 on average: 40% of the faces carry two, 45% three and 15% four. To make them
 cheaper drop the smallest rock first (`RockFourthShare`, then `RockThirdShare`). The stone around an ore merges as before,
-and so do the ore's own cube faces. `FaceClusterTests`; `visual-examples/ore-rocks.json` (`VOXEL_TIME=147` and `1494`)
+and so do the ore's own cube faces. `visual-examples/ore-rocks.json` (`VOXEL_TIME=147` and `1494`)
 films every ore in a wall, alone and up close, covered faces, the pop and the item, `ore-rocks-cave.json` two natural caves;
 `visual-examples/crystal-clusters.json` (`VOXEL_TIME=147` and `1494`) films single blocks, a vein, covered faces, a
 neighbor being broken, the pop, the item and a crystal cave.
@@ -356,7 +354,7 @@ static the mesh threads read).
 
 A change remeshes every loaded chunk whose palette may hold a fringe leaf, and those that may hold turf, with the chunks around
 them, when the change turns the skirts and spread on or off (`ChunkManager.RemeshFoliage`); a build already in
-flight meshes again. Client-side only: the server meshes nothing. `LeafStyleTests`; `visual-examples/fancy-leaves.json` (the
+flight meshes again. Client-side only: the server meshes nothing. `visual-examples/fancy-leaves.json` (the
 `fancyleaves` scenario op) films an oak and a forest in all three. With a style that grows the fringe, the **Leaf Fringe
 Distance** option draws the fins only on chunks within its reach (see "Shadow caster range");
 `visual-examples/fringe-distance.json` (the `fringedistance` op) films and times every level.
@@ -409,11 +407,10 @@ evaluates no noise and a multiplayer client tints from the server's streamed cli
 to `SkyGrassColorFrost` by the sky frost weight (`SkyBiomeField.FrostWeight`, see "Sky biomes" in
 `content-blocks-items.md`), stored the same way as `ColumnData.CornerSkyFrost` and `ColumnTerrain.SkyFrost`, written by
 the column file (version 2) and the network column (protocol 171), so it is pure at both ends and continuous across
-chunk and biome borders (`SkyGrassTintTests`, `StreamedTerrainMeshTests.SkyGrassInTheBlendMeshesOnAClientAsOnTheServer`).
+chunk and biome borders.
 `FieldsAt`/`LatticeTints` still evaluate `Climate` directly (the felled tree's arbitrary origin, the
 far LOD); the stored value is the same call at the same int-to-float lattice arguments, so both are
-the same bits, which `BiomeTintTests.TheStoredCornerClimateReproducesTheDirectLatticeEvaluation`
-pins. Because
+the same bits. Because
 it is a function of the vertex *position*, not of the cell, the greedy key is unchanged and a
 merge never splits (a merged quad interpolates per triangle on the GPU where the field is bilinear;
 over 16 blocks of a field with a wavelength of thousands that cross term is far below a byte step,
@@ -455,18 +452,13 @@ default is written in `RenderManager.InitWorldProgram`, which binds the program 
 `worldShader.Use()` and is reset to white straight after the debris draw for the plain
 draws that follow (the chunk program has no such uniform). `visual-examples/grass-tint.json` (run with `VOXEL_TIME=147`) frames the forest
 toward the desert edge, a grass rise, a broadleaf crown, the LOD meet, the taiga spruce, a mining
-pop next to the default hotbar icon and a felled tree. Tests: `BiomeTintTests` (field continuity,
-the palette range Gain can reach, climate vs biome classification), `BiomeTintMeshTests` (both mesh
-paths, overlay order, no merge fragmentation, the field override, leaves keep sway),
-`BiomeTintLodTests` (the LOD matches the chunk mesher's field),
-`BiomeTintTextureTests` (the tiles are gray at the Gain's gray and keep their source holes),
-`BiomeTintDebrisTests`, `BlockPopGeometryTests`, `TopplingTreeTintTests` and the `biomeTint` rules in `ContentTests`.
+pop next to the default hotbar icon and a felled tree. Tests: the `biomeTint` rules in `ContentTests`.
 
 **Chunk drawing.** Chunks do not own `Mesh` objects. `Chunk.UpdateMesh` uploads its vertex
 lists into the two `ChunkGeometryPool`s owned by `RenderManager` (opaque and translucent:
 one `BufferStorage` VBO + VAO each, allocated by `GeometryAllocator`, a first-fit free list
 with coalescing in units of 64 vertices. No indices are uploaded: every mesh is quads in order
-(`QuadIndices`, which `QuadIndicesTests` holds every block to), so each pool draws all its slices through one index buffer
+(`QuadIndices`, for every block), so each pool draws all its slices through one index buffer
 as long as its largest mesh, and a pass that reorders quads has to move their vertices. The vertex buffer grows in place where the driver has `GL_ARB_sparse_buffer`
 (`SparseBufferPages`: it reserves `SparseReserveFactor` times the starting size and a grow commits the next
 `SparseStepUnits`, 32 MB of vertices, so nothing is copied and the VAO keeps its buffer; the startup line `Chunk geometry
@@ -507,7 +499,7 @@ go the same way, so a collapse's hundred cubes and 512 chips are a draw per bloc
 sway blocks of `test-vertex.glsl` and `shadow-vertex.glsl` must stay byte-identical — a
 `TO_WORLD(p)` macro is what lets them be, and `ChunkDrawShaderTests` guards the sway block and
 its weight decode (both read `vColor.a` at location 1). The `FloraPush` function and its call are held in step the same
-way (`FloraPushTests`).
+way.
 
 **Back faces.** The camera's opaque chunk pass (`TerrainPasses.DrawOpaqueRun`) culls back faces: every chunk quad
 is wound to face out of its block, so from inside the rock a cave wall or the surface's top is not drawn from behind.
@@ -525,7 +517,7 @@ faces away from every eye at or below it, and a -axis face mirrors that) and eve
 draws as before. The camera tests its `RenderEye` (the view matrix adds the head bob and shake, which the box test's
 one-block margin covers); the mirror tests the mirrored eye, since a face turned away from it is never the first thing
 a reflected ray meets on the closed solid surface. Exact: a left-out face drew no pixel. A chunk's draw order changes
-only by the runs it leaves out. `ShadowCasterMeshTests` locks that each bucket holds its own direction and that every
+only by the runs it leaves out. Each bucket holds its own direction, and every
 quad a run leaves out is a solid face turned away from the eye; measured at the perf-lab worldgen pose, `worldPass`
 10.74 -> 10.28 GPU ms (PERF.md F38). The shadow cascades keep their caster range whole: the same buckets on the merged
 caster quads, left out by the sun's direction, saved under 0.1 ms there.
@@ -558,9 +550,9 @@ lies farther than the reach from the camera's eye draws its camera, mirror and s
 mirror culls no faces, so it draws only the first windings (the second would redraw the same fragments). Moving the
 fins to the tail changes the camera's draw order only among a chunk's own quads, which matters only for exactly
 equal-depth fragments. A grazing view over a forest stacks fins many layers deep at mid distance: at 128 blocks the
-camera pass at such a pose fell 23.7 -> 12.0 GPU ms (PERF.md F36). `ShadowCasterMeshTests` locks that the camera
-range is the plain build, that the shadow range covers the same solid area per plane and the same other quads, and
-that a far chunk's ranges leave out exactly the fins (`FringeDistanceTests` the reach rule);
+camera pass at such a pose fell 23.7 -> 12.0 GPU ms (PERF.md F36). The camera
+range is the plain build, the shadow range covers the same solid area per plane and the same other quads, and
+a far chunk's ranges leave out exactly the fins;
 `MeshBuildCostProbe` prints the range's index share. Measured on the T1000 (PERF.md F34): near-cascade indices a frame
 at the perf-lab worldgen pose down 47% (3.9 M -> 2.0 M), and the frame identical in-process with either range within
 the re-render noise. `ShadowPass.DrawChunkCasters` hands the
@@ -574,7 +566,6 @@ beside the list, written by `ChunkRenderLists.SyncRenderable` on every mesh chan
 test eight rows at a time (`FrustumLanes`, `ShadowCasterCull.MayShadowReceivers`), so only a drawn chunk's object is touched.
 Anything new a pass tests of every chunk belongs in a column there. The fade-in is separate: `ChunkRenderLists.AdvanceFades` moves
 `Chunk.lifetime` of the chunks still fading only, once a frame before `RenderWorld`, on screen or not (the LOD cover waits for it).
-`ChunkCullTableTests`.
 
 **Cave cull.** Every mesh build also records the chunk's face-to-face visibility set (`ChunkVisibility.Compute`, a
 flood fill over its open, non-occluding cells: bit `a * 6 + b` when one open run touches faces a and b; all-air chunks
@@ -597,8 +588,7 @@ flood says (an unmeshed, unloaded, all-air or enclosed chunk, the load radius's 
 `Chunk.LightBorder` of the lowest terrain of its 3x3 columns (`IColumnSource.TryPeek`, which never generates a column on
 the main thread; unknown terrain counts as sky). With it false (deep caves, the hell) `WorldRenderer.Render` skips the
 sun shadow pass and the LOD pass, which runs after the cull now. The shadow cascades and the mirror are not cave-culled (a hidden chunk can still cast onto a visible one),
-and the LOD cover still counts every meshed chunk. `PostProcessConfig.ChunkCaveCullEnabled` switches it off;
-`ChunkVisibilityGraphTests`.
+and the LOD cover still counts every meshed chunk. `PostProcessConfig.ChunkCaveCullEnabled` switches it off.
 
 **Draw order of the opaque scene.** `WorldRenderer.Render` draws the chunks, then the far LOD (`RenderLod`), then the sky
 (`SkyPasses.RenderSceneSky`, depth-tested at the far plane), so hidden far terrain and sky cost no shading. The LOD keeps the

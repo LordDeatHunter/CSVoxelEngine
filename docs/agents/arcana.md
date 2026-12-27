@@ -132,8 +132,7 @@ A thing's value is decided in this order:
    or `kind` (block, item, fluid, light, flammable, tool, gear), with `aspects`. A family value also seeds the
    derivation, so things made from a family member derive from it. A multiblock part takes its anchor's value.
 
-Bosses and rare mobs, and moments like the full moon, carry greater aspects. `ArcanaCoverageReport` (test helper,
-printed by `ArcanaSourceTests.CoverageReport`) lists every obtainable thing's origin, the things without aspects, and
+Bosses and rare mobs, and moments like the full moon, carry greater aspects. `ArcanaCoverageReport` (test helper) lists every obtainable thing's origin, the things without aspects, and
 each aspect's normal and greater carriers next to what learning needs.
 
 ## Study
@@ -392,7 +391,7 @@ end and leaving its reach. Every press is an `OrbTableMove`, applied by `OrbTabl
 intent; nothing is predicted, so every viewer shows the server's table. It draws with the circle screen's kit
 (`ArcaneScreenKit`, `UI/Widgets/TableArtLayout`); its art (`assets/textures/arcana/orb_table/`) is a placeholder from
 `tools/generate-orb-table-screen-art.py`. Filming: scenario op `orbtable`, `visual-examples/arcana-works.json`, `orb-table-gases.json` (the gases' marks).
-`OrbTableLayoutTests`, `OrbTableViewTests`, `ArcanaWorksServerTests`.
+`ArcanaWorksServerTests`.
 
 **The models** (`alembic.json`, `alembic_upper.json`, `orb_table.json`) are the spell table's furniture: oak foot and
 posts, `station_brass` trim, slate friezes and dials with teal inlays (tiles: `tools/generate-arcana-works-tiles.py`). Each
@@ -440,7 +439,7 @@ fits every window size and UI scale; the text grows with it), the words `CircleN
   says the spell's name, what a pair fuses into, or a number. Once `ArcanaStudy.KnowsSpell` holds, it shows the name
   (the player's own, if renamed), the description, each trait with its strength and the numbers. Under either,
   `CircleNotes.Missing` names everything a bind still lacks (aspect not learned, no orb of it, staff too weak, no
-  such slot); it is empty exactly when `CircleBinding.TryBind` would accept (`CircleNotesTests`).
+  such slot); it is empty exactly when `CircleBinding.TryBind` would accept.
 - **BIND** (Enter) sends `InventoryIntent.BindCircle`; over a slot that already holds a spell it asks once
   (`CircleScreenView.PressBind`, the button reads REPLACE) and any change drops the question. **CLEAR** (Delete)
   unbinds the slot (`ClearStaffSlot`, which now clears a circle too). E, Escape, the pause menu, death and a change of
@@ -450,7 +449,7 @@ A slot holds an old rune spell or a circle, never both: `HeldCircles.TryBind` un
 `HeldStaff.TryBind` a circle. Slots beyond the staff's `arcana.spells` cannot take a circle. The art
 (`assets/textures/arcana/circle/`) is a placeholder written by `tools/generate-circle-screen-art.py`. Filming:
 scenario ops `circle`, `learn`, `orb`, `bind` (see `dev-tools.md`), `visual-examples/spell-circle.json`.
-`CircleScreenViewTests`, `CircleScreenLayoutTests`, `CircleNotesTests`.
+`CircleScreenViewTests`.
 
 ## Casting a circle
 
@@ -573,8 +572,8 @@ the client's own prediction of the server's rule, so a client tells the same.
 Tuning lives in `CircleCastConfig`, `FormFlightConfig` and `FieldFormsConfig` (the forms), `TraitEffectConfig` and
 `FieldTraitsConfig` (the traits) and `SpellChargeConfig`. Filming: `channel` with `"circle"` and `"charge"` (see
 `dev-tools.md`), `visual-examples/spell-forms.json`, `forms-a.json`, `forms-b.json` (`VOXEL_TIME=147`) and
-`forms-b-glow.json` (`VOXEL_TIME=1494`). `SpellFormsTests`, `FormRulesTests`, `TraitRulesTests` (with every trait on
-every form), `FieldFormsTests`, `FieldTraitsTests`, `SpellChargeTests`, `SpellCircleServerTests` (the bind on a server, a
+`forms-b-glow.json` (`VOXEL_TIME=1494`). `SpellFormsTests`, `TraitRulesTests` (with every trait on
+every form), `SpellChargeTests`, `SpellCircleServerTests` (the bind on a server, a
 refused bind, a held spray that hurts a mob and is listed for a second client, the discovery told to the caster alone),
 `FormsALoopbackTests` (a thrown, a ground and a held form on a server with a watching client, and the charge the server
 times) and `FieldFormsServerTests` (a thrown singularity, a slam and a held glowing spray hurt a mob and are shown to a
@@ -595,7 +594,7 @@ more, discovered once; a pulse shatters generated glass and leaves placed glass)
    `Forces/PhaseRay`, `BoltBody.Reflect`, `BodySweep.Move` with the face normal), a ground run takes a `Forces/RunWill`,
    and it calls `FormWorld.Land` once where it ends. A trait that truly has nothing to do on it goes in
    `ISpellForm.AddsNothing`, which the circle's text then says; a trait that does something else on it than its verb
-   says names that in `ISpellForm.Verbs`. `SteeringTraitsTests` and `CircleCompilerTests` hold every form to this.
+   says names that in `ISpellForm.Verbs`. `CircleCompilerTests` hold every form to this.
 5. Put its numbers in `CircleCastConfig`, add a row to `SpellFormsTests` if it has a rule of its own, and film it with
    a `channel` step in `visual-examples/spell-forms.json`.
 
@@ -606,7 +605,6 @@ more, discovered once; a pulse shatters generated glass and leaves placed glass)
    equal to the row's id. Override only what it needs: `Tune` (shape `FormTuning` once per cast), `OnMob` (a mob was
    hit; the damage is already dealt), `MobEffect` (the status effect `OnMob` applies) or `OnCell` (a cell was touched). The strength is in the hit.
 3. Change blocks only through `FormWorld.React` and the status-effect block flags, never a block id.
-   `SpellFormsTests.EveryTraitClassAnswersToATraitTheContentHas` fails a class with no data row.
 
 ## Casting on yourself
 
@@ -685,8 +683,7 @@ a blood trade cost health.
 `SelfWraps` winds the heart's sprite strip up around the body from the feet over `WrapSeconds`, following it, its
 and for the viewer's own body in first person only its low turns and, above the chest, the pieces that pass beside the
 view under the eye (`SelfWraps.Piece` with the facing `SpellFeedback.Locate` gives; `SelfCastConfig.WrapAimClearCos`,
-`WrapSideCos`, `WrapFirstPersonTop`), so a few cross the screen's lower corners and none covers the aim
-(`SelfWrapsTests`). The ping (`SpellFxKind.Ping`): a spark ring
+`WrapSideCos`, `WrapFirstPersonTop`), so a few cross the screen's lower corners and none covers the aim. The ping (`SpellFxKind.Ping`): a spark ring
 for everyone, and for its target alone `EchoPings` marks the ores and mobs within its reach (capped at
 `PingScanCap`) for `PingSeconds`, drawn through stone by the depthless sprite pass (`SpellSpriteRenderer.Render(...,
 throughWalls)`). Lasting effects show as the other effects do: the HUD icon row, the status particles and the body tint

@@ -37,8 +37,8 @@ clips: idle, walk, `melee` (an `impact` event), `shoot` (a `release` event), `gu
   flank, back or ranged blow land, and breaks on a heavy one (the `guard_break` clip, `StaggerSeconds` of stagger in
   which every blow lands `GuardStaggerDamageFactor` harder). The `guard` clip follows the state (`ShowGuard`, cut when it
   lowers), and the state rides `NetEntity.Guard` (`MobGuard.NetFlags`, protocol 89) to a client's mirror
-  (`Mob.MirrorGuard`). `MobGuardTests`; `visual-examples/warrior-guard.json` (`VOXEL_TIME=147`).
-- **Behavior** (loot bones and sometimes arrows; the warrior's own table `loot/skeleton_warrior.json` adds a 5% chance at the `copper_dagger` item it carries, a `slice` weapon, `CopperDaggerLootTests`): in `MobConfig.SkeletonMeleeReach` and off its cooldown it strikes (the
+  (`Mob.MirrorGuard`). `visual-examples/warrior-guard.json` (`VOXEL_TIME=147`).
+- **Behavior** (loot bones and sometimes arrows; the warrior's own table `loot/skeleton_warrior.json` adds a 5% chance at the `copper_dagger` item it carries, a `slice` weapon): in `MobConfig.SkeletonMeleeReach` and off its cooldown it strikes (the
   `melee` clip), and at its `impact` the manager bills `MeleeDamage` with `MeleeKnockbackSpeed` to every non-immune
   target still in reach with no block in between (`Skeleton.MeleeLands`: `InMeleeReach` and `MobTargets.MeleeLineClear`, a
   segment from its center to the chest, so neither a wall nor a diagonal corner lets a blow through; the strike only
@@ -86,20 +86,20 @@ clips: idle, walk, `melee` (an `impact` event), `shoot` (a `release` event), `gu
   pile, the floor empty after it idled away, one of it risen again at full health (a spent pile raises only owed
   skeletons), then the king's slam and its bone shrapnel from the shoulder and from above.
 - **Undead**: `IsUndead` is true, so `MobStrikes.StrikeMob` adds the striker's `undeadDamage` gear stat
-  (`Combat.VersusUndead`) to every blow on it (`UndeadStrikeTests`).
+  (`Combat.VersusUndead`) to every blow on it.
 - **Two attack clips over one count**: `AttackVariants` 2 (0 the rake, 1 the shot), so a mirror plays the right clip
   from the replicated count (see "A mirror's attack clip").
 - **Plumbing**: `World.Skeletons`, `MobDirector` (update, damage billing, status block actions, `RefreshMobs`, the
   `spawn` op name `skeleton`), `ThrowAction` (the arrows), `MobPasses.RenderMobs` and the
   near shadow cascade (`ShadowPass.RenderShadows`' `skeletons`), `entities.json` by kind name, the
   `EntityList` kind (protocol 25) and `ClientMirror`'s reconcile, and DevStudio's ENTITIES tab. Tests:
-  `SkeletonTests`, `SkeletonManagerTests`, `UndeadStrikeTests`, the realm round trip in
-  `WorldLifecycleTests.EntitiesRoundTripThroughSaveAndReload`, `RealmMobMirrorTests`,
+  `SkeletonTests`, `SkeletonManagerTests`, the realm round trip in
+  `WorldLifecycleTests.EntitiesRoundTripThroughSaveAndReload`,
   `NetworkEntitySyncTests.ASkeletonMirrorTakesItsLookFromTheSnapshotAndIsReplacedWhenTheLookDiffers` and the loopback
   `GameServerTests.SkeletonsReachTheClientsEntityListByKindWithTheirLook` (role and outfit); the variants'
   rules in `SkeletonTests` (a warrior never draws a bow and stabs harder, an archer backs away, an archer behind a
   pillar walks around it to a clear line and shoots, the look byte round trip, armor softening, the outfit rolls by
-  role) and `SkeletonManagerTests.OrdinarySpawnsAreHalfArchersAndHalfWarriorsEachOfItsOwnKind`.
+  role).
   `visual-examples/skeletons.json` (`VOXEL_TIME=147`) films them idle, shooting and raking in an open forest clearing;
   `visual-examples/skeleton-vantage.json` (same time) films an archer stepping out from behind a stone pillar to shoot.
 - The arrows reach clients like every projectile (see `multiplayer.md`).
@@ -151,7 +151,7 @@ cave mobs) came after it.
   floor's closed door. They are walls like the bricks (unbreakable, no item, `coversSky`), so the seals, the ruin and the
   rings' tests treat them alike, and their light is `natural`, so it neither keeps mobs away nor changes what spawns.
   A chunk saved before they existed keeps its plain bricks (nothing re-stamps it) and `TowerCollapse.ForSite` accepts the
-  brick where the generator now has a light, so an older tower still crumbles whole. Tests: `TowerLightsTests`,
+  brick where the generator now has a light, so an older tower still crumbles whole. Tests:
   `TowerCollapseTests`.
 - **The sealed roof**: the parapet stands `TowerParapetHeight` (4) over the roof slab, solid but for its merlon layer, and
   a forcefield dome closes it: `TowerDome` (GL-free, pure) is half a spheroid standing on that merlon layer, as wide as the
@@ -164,15 +164,12 @@ cave mobs) came after it.
   as a faint shimmering film ("Forcefield shimmer" under "Rendering"). `TowerSite.TopY` is the dome's apex (or the altar
   dressing, if ever taller) and `TowerPlacement.MaxHeightAboveGround` counts the dome, so the stamp band, the chunk range,
   `TopReaching`, the cloud-slab rule and the collapse scan all include it. The king's death ends it ("The forcefield's
-  end" below); `TowerCollapseEffects.ShowsCollapse` skips a translucent block, so its cells go with no chips. Tests: `TowerShellTests.TheParapetAndTheDomeSealTheRoofFromTheOutside` and
-  `EveryAltarDressingStaysUnderTheDomeAtEveryTurn` (a flood fill over the generated tower with every breakable cell and
-  pile gone), `TowerPlacementTests.TheDomesForcefieldStopsBodiesButLetsTheSunOntoTheRoof`;
+  end" below); `TowerCollapseEffects.ShowsCollapse` skips a translucent block, so its cells go with no chips.
   `visual-examples/tower-dome.json` films it. Known gap: a tower in chunks saved before the dome keeps its low parapet and
   open roof there (a tower half saved and half regenerated has part of a dome).
 - **No surface spawns in a footprint**: `MobSpawner.TryFindSurfaceSpawn` refuses a ring column inside a tower's footprint
   box (`TowerPlacement.Meets`, a cached site verdict, gated by `TowersEnabled` and skipped for a column a world source
   supplies), since the dark ground floor would otherwise take slimes and goblins; the tower's skeletons own it.
-  `TowerFootprintSpawnTests`.
 - **Two worldgen-only, unbreakable blocks** (`hasItem: false`, `loot: "none"`), both from the single tower cell function,
   so the point query still equals the stamp. `tower_door` (a solid, cutout, `cullSelf` portcullis `cube_all` that passes
   light) fills the headroom over the two door half-steps of every floor (`TowerSite.DoorCells(k)`, stamped by
@@ -208,7 +205,7 @@ cave mobs) came after it.
   door, so the floor opens only once every pile has been raised and beaten. The room left over is kept on the tower
   (`TowerRecord.LivingRoom`) for the king: a summon is clamped to it (`SkeletonKingManager.SummonRoom`, wired by
   `MobDirector` to `TowerManager.TakeSummonRoom`) and what does not fit is skipped, not queued. All of it runs on the
-  authoritative side and a client only mirrors the skeletons (`TowerRulesTests`, `SkeletonPileManagerTests`,
+  authoritative side and a client only mirrors the skeletons (`SkeletonPileManagerTests`,
   `GameServerTests.ATowerKeepsSixSkeletonsAliveForOnePlayerAndRoomForMoreWhenASecondComes`, two clients). **Opening a chest alarms the nearby piles** (`TowerManager.AlarmPilesNear`, called where the chest
   opens: `ChestInput.Open` in singleplayer, `ChestSessions.OnOpen` on the server): every unraised pile on the chest's awake
   floor within `SkeletonChestAlarmBlocks` is `PileState.Alarmed` (never saved) and raises as soon as there is room, ignoring
@@ -229,8 +226,7 @@ cave mobs) came after it.
   reported through `TakeReleased`, so its floor owes it like a leashed one and the piles raise it again, a fresh
   skeleton at full health, for the next target. The door count never drops (it moves from living to owed in one
   frame). An unbound skeleton (a scenario's, a king's summon) has no pile and keeps only the shared despawns. Authoritative
-  only: a client's mirror just sees it die. `SkeletonManagerTests` and
-  `TowerManagerTests.AnIdleBoundSkeletonCrumblesBackToItsPileAndRisesAgainAtFullHealth`.
+  only: a client's mirror just sees it die. `SkeletonManagerTests`.
 - **The door rule** (`TowerRules.DoorMayOpen`): door `k` opens once door `k - 1` is open (always for `k = 0`), every pile of
   floor `k` is depleted and **alive = living + owed + pending** is 0, where living counts the tagged skeletons in the
   manager, and pending the floor's tagged entries still waiting in the save restore
@@ -254,7 +250,7 @@ cave mobs) came after it.
 - **Scenario**: the `towerclear` op (`World.ClearTowerFloor`) clears a floor at once and the `towerdefeat` op
   (`World.DefeatTower`, `TowerManager.DefeatAt`) marks the king killed, so the real collapse runs;
   `visual-examples/battle-tower.json` (`VOXEL_TIME=147`) films the tower, the piles, a sealed and an opened door, floor 1
-  as it stands and then with three torches, floor 0 under its own lights alone, a wall light and the stair's light up close, and the ruin from outside, inside and above. Tests: `TowerLockBlockTests`, `TowerShellTests`, `TowerPlacementTests`, `TowerRulesTests`,
+  as it stands and then with three torches, floor 0 under its own lights alone, a wall light and the stair's light up close, and the ruin from outside, inside and above. Tests: `TowerShellTests`, `TowerPlacementTests`,
   `SkeletonPileManagerTests`, `TowerBlockWriterTests`, `TowerManagerTests`, `TowerManagerSaveTests`,
   `StationNetCodecTests`, the skeleton despawn cases of `SkeletonManagerTests`, the bound skeleton in
   `WorldLifecycleTests` and the loopback `GameServerTests.AClientSeesATowerDoorOpenOnceItsFloorIsCleared`.
@@ -314,7 +310,7 @@ cave mobs) came after it.
   saw: a flash, a ring and a wave over the roof, souls let go and the tablets broken, once; a king already up when the tower comes
   into view is not greeted. The clock is `RitualLeft` where it counts and the side's own on a mirror (which hears only the state),
   so a client who arrives mid-ritual sees it from its start and the burst still falls on the King. At most about 110 sprites at
-  once. `AltarRitualTests`; `visual-examples/altar-ritual.json`.
+  once. `visual-examples/altar-ritual.json`.
 - **Settling** (`TowerManager.SettleAltars(kings, pendingKing)`, after every `UpdateAltars` and right before the stations
   capture): over Ritual and Awake records, the tower's `SkeletonKingManager.StatusFor(key)` (a `KingStatus`) decides. A
   king at `Health <= 0` (Killed, dead or dying) marks the tower **Defeated the same frame**, before its death has played,
@@ -330,8 +326,7 @@ cave mobs) came after it.
   kill gives one) and the King's Jaw (`item/kings_jaw`, its own pool, dropped by nothing else: the workbench upgrade the
   equipment and accessory recipes need, see "Workbench upgrades" in recipes-and-metalworks.md), half the time the bone
   charm or the crystal staff too, then bones, iron blooms, bronze ingots and,
-  half the time, a sapphire crystal or mana draughts;
-  `SkeletonKingLootTests`) is a `SkeletonKing`
+  half the time, a sapphire crystal or mana draughts) is a `SkeletonKing`
   (`Entities/TowerMobs/`), a `RealmMob` with `IsBoss` and `IsUndead` true (the `undeadDamage` stat applies) and no floating
   healthbar. Its model and skin come from `tools/generate-skeleton-king-model.py` (deterministic, `--check`, using the hell mob
   generator for tapered meshes and skin layout, with the skeleton generator's shared bone and gem palettes).
@@ -358,7 +353,7 @@ cave mobs) came after it.
   server) and a camera jolt by distance: every full-cube ground cell with no full cube over it within
   `JuiceConfig.SlamHeaveRadiusBlocks` pops up and settles back, later and lower the farther it stands, so the ring ripples
   out; `ObjectPasses.RenderGroundHeave` draws a raised, biome-tinted copy of each block (`BlockDebrisSystem.TintAt`) and no
-  cell, body, save or wire ever sees it (`GroundHeaveTests`). The volley is a **burst** (`BoneBurst`): from the clip's
+  cell, body, save or wire ever sees it. The volley is a **burst** (`BoneBurst`): from the clip's
   release `SkeletonKingBurstBones` `bone` projectiles (more when enraged) leave the hand one after another over
   `SkeletonKingBurstSeconds` (`SkeletonKing.TryTakeBurstBone`, a dying king's burst stops), each the aimed throw strayed
   at random within `SkeletonKingBurstSpreadDegrees`, `SkeletonKingBurstPitchDegrees` and `SkeletonKingBurstSpeedJitter`
@@ -388,7 +383,7 @@ cave mobs) came after it.
   (`BoneRain`, seeded by the attack count, so a mirror marks the same) are red ground marks for `SkeletonKingRainDelaySeconds`,
   then a bone falls straight onto each (`MobMissiles`). A client's mirror starts both from its own clip events
   (`AnimateMirror`), for their looks only (`AmbientEffects.KingHazardLooks`). The ward rides the king's item field above its
-  phase byte (`SkeletonKing.NetWardBit`, protocol 101: `PackNet`/`MirrorNet`), so a client's mirror sheds its ward chips too. `SkeletonKingMechanicsTests`; `visual-examples/skeleton-king-phases.json` (`VOXEL_TIME=147`) films the ward, an
+  phase byte (`SkeletonKing.NetWardBit`, protocol 101: `PackNet`/`MirrorNet`), so a client's mirror sheds its ward chips too. `visual-examples/skeleton-king-phases.json` (`VOXEL_TIME=147`) films the ward, an
   eruption and a rain, and `visual-examples/skeleton-king-telegraphs.json` (`VOXEL_TIME=147`) films the fight from over
   the roof through all three phases (the wind-ups, their marked ground and the one-, two- and three-line rises).
 - **The rework (CB-8)**: the fight is meant to be read and dodged, not tanked.
@@ -409,7 +404,7 @@ cave mobs) came after it.
   after `SkeletonKingCageDelaySeconds` (`BillCage`). The second form opens with a **roar** (on the invoke clip:
   `RoarVariant`) that pushes every target near it away unhurt, and adds the **whirlwind** (`whirl` clip, `WhirlVariant`):
   a crouch, then a low sweep all round at its impact that every grounded target in `SkeletonKingWhirlRadius` takes (a
-  jump clears it). Nine variants ride the attack count. `SkeletonKingBrainTests`, `SkeletonKingTests`,
+  jump clears it). Nine variants ride the attack count. `SkeletonKingTests`,
   `SkeletonKingManagerTests` (`AShieldThatBlocksTheBludgeonStaggersTheKing`).
 - **Wind-up tells**: every attack holds a readable pose with a small shiver before its event
   (`tools/generate-skeleton-king-model.py`): the slam raises the club two-handed straight over the crown, the summon
@@ -427,7 +422,7 @@ cave mobs) came after it.
   unburst rest, every cage and rain spot), each filling in from its origin as its blow nears (`GroundMark.Fill01`).
   Ground marks are a boss's: `BossGroundMarks.Collect` asks `Mob.IsBoss` (the mobs with a boss bar) before it hands a mob
   to its collector (`KingGroundMarks`, `MagmaGroundMarks`, `GardenGroundMarks`), so an ordinary mob, however large its
-  attack, is read from its wind-up pose alone (`BossGroundMarksTests`). The one other use of the decal is the look of an
+  attack, is read from its wind-up pose alone. The one other use of the decal is the look of an
   impact, a yeti's frost ring (`YetiShockRing`).
   `GroundMarkMesh` tessellates them and `GroundMarkRenderer` (`ground-mark-*.glsl`, `JuiceConfig.GroundMark*`) draws them
   alpha-blended over the ground before the water pass (`WorldRenderer`). The continuous border stays on the hit
@@ -437,10 +432,7 @@ cave mobs) came after it.
   Marks clear the peak of the cosmetic ground tremble. Full raised blocks still occlude them. Every attack's **wind-up** plays `SkeletonKingWindupFactor` times as
   long as authored (`SkeletonKing.WindupFactorOf` through `RealmMob.StartAttack`/`MirrorAttackCount` into
   `EntityAnimator.Play`'s wind-up factor, which slows a clip only up to its first event), on the server and a client's
-  mirror alike, and `TelegraphLeft` stretches with it. Cosmetic marks, no wire change. Tests:
-  `SkeletonKingTests.AWindUpMarksWhereItLandsUntilTheBlowAndARiseMarksOneLinePerPhase`, the rise cases of
-  `SkeletonKingMechanicsTests`, `GroundHeaveTests`, `GroundMarkTests` (the cone and disc cover exactly what the blow hits)
-  and `EntityAnimatorTests.AWindupFactorDelaysTheBlowByItsFactorAndLeavesTheRestAsAuthored`.
+  mirror alike, and `TelegraphLeft` stretches with it. Cosmetic marks, no wire change.
 - **The boss bar** comes from `BossSelection.Nearest` over `World.Mobs` (`MobDirector.RefreshMobs` adds the kings), in
   singleplayer and from a client's mirrors alike, limited by the king's `Mob.BossBarRange`
   (`SkeletonKingBossBarRangeBlocks`; the sandworm's is unlimited). A boss with several pools (`Mob.BossBarParts`, the Old
@@ -455,12 +447,12 @@ cave mobs) came after it.
   (`SkeletonKingManager.SpawnMirror`, no leash, no summons).
 - **Scenario and tests (BT-6)**: the `altar` op (`World.UseAltar` plus its toast); `visual-examples/skeleton-king.json`
   (`VOXEL_TIME=147`) clears the default tower's floors with `towerclear`, then films the altar, the ritual, the rise, the
-  boss bar, the slam, the volley and a summon. Tests: `TowerAltarTests`, `TowerAltarWorldTests`, `SkeletonKingBrainTests`,
+  boss bar, the slam, the volley and a summon. Tests: `TowerAltarTests`, `TowerAltarWorldTests`,
   `SkeletonKingTests` (the burst's scatter and timing), `SkeletonKingManagerTests` (the slam's shrapnel: `ASlamThrowsBoneShrapnel`,
   `ASlamShardFliesThroughTheKingAndASkeletonAndHurtsOnlyTheTarget`,
-  `ASlamShardPassesThroughAJumpingTargetAndHitsAGroundedOne`), the altar cases of `TowerPlacementTests`, `TowerLockBlockTests`,
-  `TowerManagerSaveTests` and `StationNetCodecTests`, `BossSelectionTests.ABossBarRespectsItsRange`, the king in
-  `WorldLifecycleTests`, `NetworkEntitySyncTests` and `UndeadStrikeTests`, `VisualScenarioTests.AnAltarStepParsesItsCell`
+  `ASlamShardPassesThroughAJumpingTargetAndHitsAGroundedOne`), the altar cases of `TowerPlacementTests`,
+  `TowerManagerSaveTests` and `StationNetCodecTests`, the king in
+  `WorldLifecycleTests`, `NetworkEntitySyncTests`
   and the loopback `GameServerTests.AClientRaisesTheSkeletonKingFromAClearedTowersAltar` and
   `ASealedAltarRaisesNothingForAClient`.
 - **Known gaps (BT-6)**: tower chunks saved before
@@ -494,7 +486,7 @@ cave mobs) came after it.
   edge and the ceilings over a player inside, `tower_rumble` rolls and whoever stands on or near it is shaken, all growing
   to the end. It goes by the clock and not by a viewer's scene, so one who skips sees and feels it sooner. No block changes
   before `EndSeconds`. `visual-examples/tower-cinematic.json` films it from the king's death to the collapse. Tests:
-  `TowerDomeFallTests`, `ForcefieldDissolveTests`, `TowerTremorTests` and the loopback `TowerSceneServerTests`. Known gap: the shader shows one
+  the loopback `TowerSceneServerTests`. Known gap: the shader shows one
   struck dome and one trembling tower at a time, the nearest.
 - **Collapse (BT-8)**: once it has trembled out the tower falls into a ruin. `TowerManager.Update` polls
   `TowerRules.CollapseDue` (Defeated, `IsDueToFall`, not done) every frame after the door/pile sweep, so a live defeat and one restored
@@ -549,12 +541,10 @@ cave mobs) came after it.
   `trauma * dt / 0.7` a frame never builds up). Singleplayer feeds it from the
   writer's `replaced` hook, a client from the cells its journal brings (`ClientMirror.ApplyNetworkBlockChanges`, against
   its mirrored tower records), so the same rule plays the same show with no wire of its own;
-  `visual-examples/tower-collapse.json` (`VOXEL_TIME=147`) films it, `tower-ruin-biomes.json` the ruins of a desert and a taiga tower. Tests: `TowerRuinTests`, `TowerCollapseTests` (top-down,
+  `visual-examples/tower-collapse.json` (`VOXEL_TIME=147`) films it, `tower-ruin-biomes.json` the ruins of a desert and a taiga tower. Tests: `TowerCollapseTests` (top-down,
   the per-frame cap, unloaded cells waiting, the save round trip, done is permanent, no body entombed), the
-  `TryReplace` and spill cases of `TowerBlockWriterTests`, `TowerRulesTests.ACollapseIsDueOnlyForADefeatedTowerThatHasTrembledOutAndHasNotFinished`,
-  the collapse cases of `TowerManagerSaveTests`, `TowerAltarTests.ADefeatedTowerStartsCollapsingAndAnUndefeatedOneNever` and
-  `TowerCollapseEffectsTests` (the show's rule, only a cell open on its outer side throws a block, a thrown block always
-  ends in a burst and never writes a cell).
+  `TryReplace` and spill cases of `TowerBlockWriterTests`,
+  the collapse cases of `TowerManagerSaveTests`.
   **Known gaps**: desert and frost towers fall to
   stone rubble too; a storeless world (a `VOXEL_SCRIPT` run) forgets a ruined chunk on unload, so it regenerates intact; a
   crash between a chunk's save and `stations.json` saying Done can leave an intact part never redone; a late-loading,
@@ -613,15 +603,15 @@ the ground marks, their wire, the roots and boulders posed from them and the cue
 - **Balance**: its pool and blows are a fair hard fight in copper-tier gear (leather armor, a copper sword or axe). Hit without
   a pause it falls to a copper sword in about 40 s and to a copper axe in about 19 s, the tool for the job.
 - **Reward**: always the **Heartwood Cudgel** (a copper-tier blade; a hit may root its target, `onHit` with a `chance`),
-  oak logs, planks, bark and acorns, nothing past what an oak gives (`ForestEntLootTests`); the quest `forest_ent` on "Starting out".
+  oak logs, planks, bark and acorns, nothing past what an oak gives; the quest `forest_ent` on "Starting out".
 - **Show**: `EntEffects` (`Particles/Collapse/`), from struck marks and cues, on singleplayer and a client. Sounds `ent_creak`,
   `ent_split`, `ent_roar`, `ent_rustle`, `ent_hit`, `ent_death` (`tools/sfx-patches/`). It has no music of its own.
 - **Model**: `tools/generate-forest-ent-model.py`: the clips `dormant`, `rise`, `settle`, `idle`, `walk`, the attacks, `rage`,
   `hurt` and `death`, with `Root_1..16` and `Boulder_1..12` (its acorns), which cap how many marks it can show. Its rest
   pose is the bare trunk with the tells: DevStudio's `dormant` shows that, not the oak the game draws over it.
 - **Wire** (protocol 208): `NetEntityKind.ForestEnt`, state in the item field (`GardenBoss.PackNet`), marks as `GardenMark` entries.
-- `EntFightTests`, `EntOakTests`, `EntityFoliageTests`, `EntGroveTests`, `EntSitesTests`, `ForestEntServerTests`, cases in `NetworkEntitySyncTests` and
-  `ZoneLadderTests`; `visual-examples/forest-ent.json`, `forest-ent-disguise.json` (asleep among grown oaks from 8, 20 and 50
+- `EntFightTests`, `EntGroveTests`, `EntSitesTests`, `ForestEntServerTests`, cases in `NetworkEntitySyncTests` and
+  `visual-examples/forest-ent.json`, `forest-ent-disguise.json` (asleep among grown oaks from 8, 20 and 50
   blocks, day and dusk) and `forest-ent-disguise-cold.json` (two other climates), all with `VOXEL_TIME=147`.
 
 ### Sandworm
@@ -635,7 +625,7 @@ the sand is simply not there to hit.
 
 - **Content.** `assets/data/entities/sandworm.json` (hp 1450, `hitSfx`/`deathSfx`, loot `sandworm`: half the time the
   `wormscale_tunic` (chest armor a step over iron's, immune to slowness), plus always the fangs the `fang_dagger` (a slice that
-  leaves venom) is crafted from, which nothing else in the game drops (`ChampionLootTests`), sandstone and a chance of the magnet
+  leaves venom) is crafted from, which nothing else in the game drops, sandstone and a chance of the magnet
   charm) and its Blockbench project `sandworm.bbmodel`, generated by `tools/generate-sandworm-model.py` (also the skin and the
   `sandworm_fang` sprite; `--check`). The eyeless `Head` carries a lip with fixed teeth, the inner tooth ring `Jaw` and six
   `Petal0..5`, lobes that shut over the mouth in a bud and fold back about their hinges. `Body` repeats along the chain, with
@@ -654,7 +644,7 @@ the sand is simply not there to hit.
   `Contact` (chomp, slide) and `SurfacePoint`/`SurfaceYaw`, the point and yaw its set piece is laid out from.
 - **It never idles.** A target right over it, or one that hovers out of reach, is prowled round (`ProwlRadiusBlocks`) rather than
   waited for, and a move that keeps the head in place (`SandwormMove.Stands`) starts only after `RoamBetweenStandsSeconds` of real
-  travel. `SandwormNeverIdlesTests` walks it against still, circling, hovering and lost targets.
+  travel.
 - **Its moves** (`Entities/Sandworms/Moves/`, one class each, asked in the order of `SandwormBrain._moves` on a dig step; range,
   chance and cooldown gate each, `Order` forces one for a test or a scenario). Every one is warned of in its own way:
   - *Tail slam* (`TailSlamMove`): by the tail as a dash ends or a dive goes under. The tail rises over the marked spot for
@@ -682,7 +672,7 @@ the sand is simply not there to hit.
   of the body under the crosshair, else the drawn point nearest to it (`Mob.AimPoints`, `Combat.GatherTargets`, `SwingTarget`),
   and that very point decides the damage: head and tail take a blow whole, a plated body segment `BodyDamageShare` of it
   (`BodyDamageShareEnraged` in the second phase) with sparks (`LastDeflect`). On a server a swing may also land where a segment
-  was within the last `TrailSeconds`, since a player strikes the body it was sent a trip ago. `SandwormSwingTests`.
+  was within the last `TrailSeconds`, since a player strikes the body it was sent a trip ago.
 - **The mob** (`Sandworm : Mob`): `Position` is the head. The hooks for a body of many parts are in `entities.md` ("Bodies of many
   parts").
 - **The manager** (`SandwormManager`, joins `MobCaps`, not a `RealmMobManager`): picks the nearest target within
@@ -697,7 +687,7 @@ the sand is simply not there to hit.
   `SandwormPulse` (GL-free): waves of muscle run down the body, slow at rest and fast as it swims, a lump of sand climbs its throat
   before a spit, a ripple runs out both ways from a blow, and the petals and inner teeth shut in a wind-up and gape with the blow. The
   second phase flushes it (`BodyTint`). Its **death** (`SandwormPosture.Die`, `DeathSeconds`): wherever it was struck down it rears for
-  a last roar, drops flat, and falls in on itself segment by segment from the tail on. `SandwormShowTests`, `SandwormPoseTests`.
+  a last roar, drops flat, and falls in on itself segment by segment from the tail on.
 - **Show and sounds.** `Particles/Sandworms/SandwormEffects` (never on a server) reads only the phase, its clock and the signals: a
   mound of raised ground blocks runs along over a head that swims under the sand (`GroundHeave.Swell`, higher the nearer the
   surface) with the earthquake (camera trauma by distance), sand churns where a blow will land, bursts where it breaks out, lands,
@@ -709,9 +699,7 @@ the sand is simply not there to hit.
   each snapshot (`SandwormChain.Set`) and dragged on between. A `SandwormTarget` entry with the same id carries the set piece's
   point, its yaw and the nearness in thousandths, from which `SandwormMirror` lays out the same ridge, ring, slam and mounds; the pools
   are `NetEntityKind.Quicksand` entries. The scarabs are ordinary mobs.
-- **Tests.** Beside those named: `SandwormChainTests`, `SandwormBrainTests`, `SandwormMeleeTests`, `SandwormMechanicsTests` (spit,
-  shockwave, rage), `SandwormFuryTests` (fury, ridge), `SandwormSlamAndRingTests`, `SandwormSetPiecesTests` (call, leap,
-  quicksand, coil), `SandwormBroodTests`, `SandwormManagerTests`, `SummonItemTests`, the mirrors in `NetworkEntitySyncTests`, the save
+- **Tests.** Beside those named: `SandwormBrainTests`, `SandwormManagerTests`, `SummonItemTests`, the mirrors in `NetworkEntitySyncTests`, the save
   round trip in `WorldLifecycleTests` and the loopbacks in `GameServerTests`. Scenarios, all with `VOXEL_TIME=147`:
   `visual-examples/sandworm-revamp.json` (every move in turn, the rage and the death, by the `sandworm` op), `sandworm.json` (an
   encounter as it comes) and `sandworm-ring.json` (a circle and a ring from above).

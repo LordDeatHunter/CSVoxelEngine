@@ -6,7 +6,7 @@ The mob base, shared mob rules, the slime and the goblin.
 
 Entities (mobs) are data-driven like blocks: `assets/data/entities/<name>.json` gives a display
 `name`, a `description` and an optional `lore` for its page in the Field Guide and the Codex Arcana (every kind a player
-can hit needs a description, `GuideCatalogTests`), an `hp` pool (optional: an entity with none has no health pool, `EntityType.MaxHealth` 0,
+can hit needs a description), an `hp` pool (optional: an entity with none has no health pool, `EntityType.MaxHealth` 0,
 and the `Mob` constructor refuses it), an optional `loot` table rolled on death, an optional `fireProof`
 (`EntityType.FireProof`: fire of any kind does nothing to it, see "Fire and water" below; it implies `burning` in `immune` and `lavaProof`; every creature of hell or made of fire sets it), an optional `lavaProof`
 (`EntityType.LavaProof`: lava alone never burns it; the training dummy), an optional `thornProof` (`EntityType.ThornProof`: a block whose `contactDamage` has `hurtsMobs`, i.e. thorns, neither hurts it nor gives it its effect; every Lost Garden mob and boss sets it), an optional `weakTo` list of status effects that bite it `MobConfig.WeaknessDamageFactor` times as hard (`EntityType.WeakTo`, read by `Mob`'s effect tick; names checked against the loaded effects like `immune`; the mummy's and the pharaoh's `burning`; the magmaborn's `soaked`, which makes water itself hurt it), an optional `toolDamage` map of item tag to factor on every blow dealt with such an item (`EntityType.ToolFactor`, applied in `MobStrikes.StrikeMob`; tags checked against the loaded tags; with `toolSfx`, the sound of a favored blow; the forest ent's `axe` 3.5), an optional `foliage` (`EntityType.Foliage`, `FoliagePaint`: `paint`, the sRGB green its skin's leaves are painted in, and `parts`, the model groups that are all leaves, drawn in the foliage tint of the column the mob stands in; refused on `variants`; the forest ent's), an optional `arrowProof` (`EntityType.ArrowProof`: a bow's plain arrow glances off unhurt, `ThrowAction.GlancesOff`) and `effectProof` (`EntityType.EffectProof`: a spell led by an effect in `immune` does no damage either, `Mob.ShrugsOff`; both the woken statue's), an optional `ambient` (`EntityType.Ambient`, `Mob.IsAmbient`: pure ambience, see "Critters"; refused with a `loot` table), an optional `fixture` (`EntityType.Fixture`, `Mob.IsFixture`: a thing players set up that only counts as a mob to be hit, see "Training dummy"), an optional `miniboss` (`EntityType.IsMiniboss`, see "Minibosses" below), an optional `platform`
@@ -89,8 +89,7 @@ the species' own land rules give it (so a crab only on a beach, a King Crab only
 never past the hard cap). Every boosted mob is marked `RealmMob.IsBoosted` and is left out of the natural and
 wildlife budgets (`IMobPopulation.LivingBoosted`, subtracted in `MobCaps.LivingOf`), so a full beach neither takes the
 other animals' room nor is starved by it; the hard cap still counts it. The mark is authoritative only: a restored or
-mirrored mob is never boosted, and a restored crowd counts toward the budget until it despawns (`SpawnBoostClockTests`,
-`ShoreBoostTests`). The numbers came from `SpawnBoostCensus` (opt-in, `VOXEL_SPAWN_CENSUS=1`: the default seed's real
+mirrored mob is never boosted, and a restored crowd counts toward the budget until it despawns. The numbers came from `SpawnBoostCensus` (opt-in, `VOXEL_SPAWN_CENSUS=1`: the default seed's real
 beach, lake shore, ocean and den, crowds and refill times with the boosts off and on); `visual-examples/shore-life.json`
 films the crab beach, the lake's fish and the King Crab.
 **Minibosses** (an entity file's `miniboss`, `EntityType.IsMiniboss`: the dire boar, the goblin chieftain, the
@@ -99,7 +98,7 @@ by `MobDirector.Update`) is past `MobConfig.MinibossGraceSeconds` (the first 36 
 no living miniboss of any kind stands within `MinibossSpacingBlocks` (`IMobPopulation.HasMinibossWithin`,
 `MobCaps.AnyMinibossWithin`). The wildlife picker skips a refused dire boar, a refused chieftain roam spawns a plain
 pack, and a refused natural camp pitches without its chieftain; forced spawns (scenarios, saves) never ask.
-**Spawn pacing** keeps a moving player in company (`SpawnPacingTests`). Every ring spawner's timer runs
+**Spawn pacing** keeps a moving player in company. Every ring spawner's timer runs
 faster the emptier the world is (`MobCaps.SpawnHaste`: 1 at the natural cap, up to 1 + `MobSpawnRefillHaste`
 with nothing alive). A ring search starts from a `SpawnOrigin` (a target's eye and velocity,
 `SpawnOrigin.Of`; a plain position converts to one at rest), and around a target moving at
@@ -139,7 +138,7 @@ caves keep one scale). The tier scales `Mob.MaxHealth` and every blow the manage
 `RegionDanger.Multiplier`. Cave, hell, sky, tower and boss mobs keep their own scaling.
 
 **Champions** (CB-6; they replace the elites). Any hostile kind but a boss may spawn a champion (a kind whose `attitude` is not hostile, every neutral animal
-and critter, never rolls one: `RegionDanger.MayBeChampion` inside `Mob`'s roll, `ChampionAttitudeTests`): a surface
+and critter, never rolls one: `RegionDanger.MayBeChampion` inside `Mob`'s roll): a surface
 spawn in `ApplyRegionDanger` at `RegionDanger.ChampionChance(tier)` (`ChampionChanceBase` plus `ChampionChancePerTier`
 a tier), a natural cave, hell, sky or tower spawn (the cave and hell `SpawnOnFloor`, the sky `SpawnOnIsland`, a skeleton
 pile's `TrySpawn`) through `Mob.RollChampion` at `ChampionRealmChance`; a forced or scenario spawn never rolls
@@ -165,7 +164,7 @@ once more, then `ChampionLootTiers` (`data/loot/champion/tiers.json`, a folder t
 after the quests): `chance` of one roll from the table of the highest age tier its killer reached (the strike that killed
 it records the killer's quest log, `Mob.KillerQuests`; no killer, or none of the tier quests, is the first tier), and for
 each boss quest the killer completed its bonus table at its own chance. The tables are `loot/champion_t*.json` and
-`loot/champion_bonus_*.json` (`ChampionLootTests`).
+`loot/champion_bonus_*.json`.
 
 **Mob sounds** are data: an entity file's `hitSfx` and `deathSfx` name the groups a landed hit and a killing one
 play (`EntityType.HitSfx`/`DeathSfx`, read through `Mob.HitSoundGroup`/`DeathSoundGroup` by
@@ -188,7 +187,7 @@ none). `Audio/BossMusic` plays the track of the nearest boss that fights within 
 (`BossSelection.MusicNear`), from its start, and fades it out once that boss is dead, asleep or far; the Music slider sets its
 loudness. While music plays (`BossMusic.IsPlaying`; from a track's start until no boss fights and it fades out) the day and night clips and
 the rain fade to silence and none starts, then they fade back in (`MusicDuck`, `AudioConfig.MusicDuckOutSeconds`/`InSeconds`; only their
-volume moves, so a clip runs on unheard; `MusicDuckTests`, `AmbienceTests`): another source of music joins the signal in
+volume moves, so a clip runs on unheard): another source of music joins the signal in
 `WorldAmbience.UpdateMusic`. The glider's wind stays. Every client picks it from the bosses it mirrors, so nothing goes over the wire. The six bosses each have their own
 track, named after their entity file: `old_bloom` (a sour waltz), `antlered_one` (a hunt in six-eight), `skeleton_king` (organ
 and Dies irae, then a dance of bones), `pharaoh` (a procession in D hijaz), `magma_elemental` (low brass grinding three and
@@ -196,8 +195,7 @@ three and two) and `sandworm` (seven eighths). They are scores for recorded CC0 
 `tools/sfx-patches/make_music.py`. A track is an .mp3 that runs on past
 its loop's end, with the loop's exact length in `tracks.json` (`MusicLibrary`): `MusicLoop` jumps back by that length, which
 hides the silence an encoder puts first. Both files come from `tools/sfx-patches/music/<track>.json` through `render.py`
-(README.md there). It is decoded in the background as soon as its boss is there, asleep, seated or still out of range (`MusicNear` then names it as not fighting), and kept. `MusicLoopTests`,
-`BossSelectionTests`.
+(README.md there). It is decoded in the background as soon as its boss is there, asleep, seated or still out of range (`MusicNear` then names it as not fighting), and kept.
 
 **Shared mob rules** live once in `Mob` (or a GL-free helper beside it), so each manager applies them
 with one call, and they run only in the authoritative simulation (singleplayer and the server; a
@@ -205,12 +203,11 @@ client's mirrors are advanced by `Mob.AnimateMirror` alone). **Fall damage**: ev
 physics reports (`Mob.NoteLanding`, which also feeds the landing dust) bills `MobFallDamage.Damage`
 over the drop its impact speed implies: free up to `Mob.SafeFallBlocks` (`MobSafeFallBlocks`; a slime
 adds its own hop's apex, so its hops never hurt it), then `MobFallDamagePerBlockShare` of the mob's
-full health (at least 1) per whole block past it, and nothing when the feet were in water
-(`MobFallDamageTests`). **Lava**: each manager calls `Mob.UpdateHazards` right after the mob's own
+full health (at least 1) per whole block past it, and nothing when the feet were in water. **Lava**: each manager calls `Mob.UpdateHazards` right after the mob's own
 update; a body box touching a burning fluid (`MobLava.BodyInLava`, sharing the cell test
 `BurningFluid.AnyInBox` with `PlayerBodyProbe.InLava`) takes `MobLava.DamagePerTick` (`MobLavaDamageShare` of its full health, at
 least 1) every `MobLavaTickSeconds` with the hit flash, leaving it clears the partial tick, and a
-death it causes rolls the loot as usual (`MobLavaTests`). **Fire and water**: what of the world hurts a mob is one answer,
+death it causes rolls the loot as usual. **Fire and water**: what of the world hurts a mob is one answer,
 `Mob.Harm` (`MobHarm`: lava, fire, water, thorns), read by the hazards that bill it (`MobHazards`, one per mob in
 `src/Entities/Hazards/`) and by the ground it keeps out of. `Mob.IsFireProof` (the kind's `fireProof`, or a champion's
 fireproof trait) is the one question every source of fire asks: lava, block fires and campfires through `Harm`, the
@@ -224,8 +221,8 @@ kind. A kind whose `weakTo` names `soaked` (`MobHarm.Water`; the magmaborn) is h
 any water, standing or flowing, loses `MobWaterDamageShare` every `MobWaterTickSeconds`; a spell with a trait that `Wets`
 (soak) hits it `WeaknessDamageFactor` times as hard and leaves it `soaked`, which costs `MobSoakedDamageShare` every
 `MobSoakedTickSeconds` until it dries. Rain does nothing. The steam and the hiss (`WaterScaldEffects`) are read off the mob's place and
-its effects on every side that draws, so nothing of them is on the wire (`FireProofMobTests`, `MobWaterTests`,
-`ElementWeaknessTests`; `visual-examples/magmaborn-water.json`). **Suffocation**: the same call takes
+its effects on every side that draws, so nothing of them is on the wire
+(`visual-examples/magmaborn-water.json`). **Suffocation**: the same call takes
 `MobSuffocationDamageShare` of its health every `MobSuffocationTickSeconds` off a mob whose head (`Mob.BreathPoint`; the
 middle of a crawler) is stuck in a block (`BodyCollision.HeadStuck`); ambient critters and bodies that move through the
 ground (`Mob.Suffocates`: the sandworm, the Magma Elemental, the garden bosses) are exempt (`SuffocationTests`). `visual-examples/mob-hazards.json`
@@ -235,8 +232,7 @@ living mobs whose body boxes overlap apart along the shallower horizontal axis, 
 a wall blocks it; a pushed body slides through `BoxSweep` (`Mob.Nudge`), so no pack can stack in one
 silhouette and no push enters a solid cell. A pair is left with only a hair of overlap
 (`MobSeparation.TouchOverlap`), so `SlimeMerge` still sees two slimes as touching. A dying mob and a
-boss are left alone, and a pair that only meets at different heights is not pushed
-(`MobSeparationTests`). Pairs resolve in index order; the pair test reads flat copies of the bodies
+boss are left alone, and a pair that only meets at different heights is not pushed. Pairs resolve in index order; the pair test reads flat copies of the bodies
 (centers re-read after each push), so the O(n^2) scan touches no virtual property. **Despawn fade**: a mob past every target's
 despawn radius is not removed outright; the manager calls `Mob.BeginDying` without rolling any loot,
 so it plays its death pose and is dropped once that has run, and like any dying mob it leaves
@@ -244,13 +240,13 @@ so it plays its death pose and is dropped once that has run, and like any dying 
 `MobTargetTests`). **Loot toss**: every item a killed mob drops (its table's rolls, a goblin's carried
 flint) is spawned with `DropManager.SpawnAt`'s toss set to `MobLoot.RandomToss()`, a random outward
 heading at `MobLootTossMinSpeed..MaxSpeed` plus `MobLootTossLift` on top of the drop's own pop, so
-the loot arcs out of the body (`MobLootTests`). **Notice range**: `MobTargets.Nearest` only picks a
+the loot arcs out of the body. **Notice range**: `MobTargets.Nearest` only picks a
 target within its `MobTargets.NoticeRadius`, the kind's `Mob.NoticeRadiusBlocks` (`MobNoticeRadiusBlocks` unless a
 kind overrides it: the galeraptor's is shorter) horizontally, times
 `MobSneakNoticeFactor` while the target sneaks (`IMobTarget.IsSneaking`: the camera's own crouch, a
 `ServerPlayer`'s cosmetic `NetPlayerFlags.Sneaking`, untrusted but only ever helping the one who
 claims it); a target past it is neither chased nor faced, though despawning still measures every
-target (`MobNoticeTests`). **Interest**: each manager picks the chased target through
+target. **Interest**: each manager picks the chased target through
 `Mob.PickTarget`, which runs the mob's `MobInterest`: every `MobSightCheckSeconds` it takes the nearest noticed
 target whose eye it sees from `Mob.SightOrigin` (`MobTargets.NearestSeen`, `BlockRaycaster.SegmentHitsBlock`), so a
 player behind a wall is never taken up and a farther one in sight goes first. A held target that hides is chased for
@@ -272,7 +268,7 @@ finding a block whose `BlockType.ManMadeEmission` (its emission, 0 when natural)
 the limit, or one of the world's burning stations (`ChunkManager.ManMadePointLights`, the point lights
 that are not voxel light: `StationPointLights` over the campfires, kilns and bloomeries, set
 by `World`; null on a test world) treated as a torch (`MobSpawner.StationLightEmission`). The cave,
-sky and hell searches use the same rule (`TorchSafeSpawnTests`). The surface search and `TryScanFloor` also refuse a
+sky and hell searches use the same rule. The surface search and `TryScanFloor` also refuse a
 floor that would hurt an ordinary mob: lava, fire, a lit campfire or thorns on it (`HarmProbe.IsHarmfulGround`). A mob
 that is out and about keeps off such ground and off long drops by itself (see "Keeping out of harm").
 
@@ -320,7 +316,7 @@ stands on (at most `CombatConfig.AimFloorStep` over its feet, anything higher is
 `CombatConfig.AimFloorMargin` of its body. A mob right under the crosshair is struck even when its aim point is hidden
 or outside the cone (`Mob.RayMeetsBody`). A sweep that goes to one mob takes every other one it reaches along; a cone
 takes only those the crosshair leaves it. Blocks that do not block sight (plants) and fluids never shield a mob
-(`SwingAimTests`, `CrosshairClickTests`, `CrosshairClickServerTests`; `visual-examples/aim-behind-rock.json`).
+(`visual-examples/aim-behind-rock.json`).
 `Mining.EntityDamage` is the bare-hand baseline (1) an item
 overrides with its `entityDamage` (primitive tools 2, copper tools 5, obsidian dagger 7). The obsidian
 blade (`attack: "slice"`) instead swings a two-phase sweep (`BladeAttack.UpdateSlice` + `SliceCombo`): each
@@ -354,20 +350,20 @@ the blow to the share it can still pay. Only a full charge breaks a mob's guard 
 before it reached the top finishes rising first, so nothing pops and the blow lands no sooner than its wind-up allows. A
 switched item or a raised guard lowers it unstruck. A hold let go before the blade went up starts the chain over at the
 cut, or does nothing while a swing still plays. The chain starts over at the cut after a heavy blow too
-(`BladeAttackTests`; `visual-examples/sword-early-release.json`). On the server `BladeCharge` caps the share a client
+(`visual-examples/sword-early-release.json`). On the server `BladeCharge` caps the share a client
 claims (see "Attack" in `multiplayer.md`). A slice blade's `swingSeconds` sets its own swing
 length (`Combat.SliceSeconds`; the daggers swing quicker than the shared `PlayerModel.SliceDuration`), which the
 animation, the server's pacing and `WeaponPace` all read (`HeavyAttackTests`; DevStudio's `heavy` mode). A mob mid-attack (`Mob.IsMidAttack`: a rigged mob's attack or throw clip is playing) takes the damage but no shove, so a hit never knocks it out of reach of its own swing.
 
 A larger slime is pushed less: every shove (a punch, a slice, a grounded player walking into it) is
 divided by its body scale (`SlimeSize.ShoveSpeed`, applied in `Slime.Shove`), while a split child's
-launch (`Slime.Pop`) is not (`SlimeKnockbackTests`). A larger slime also hops higher and farther after
+launch (`Slime.Pop`) is not. A larger slime also hops higher and farther after
 a longer crouch: the hop's vertical and horizontal launch speeds and the crouch time are the size-1
 ones times the body scale to `SlimeHopLiftExponent`, `SlimeHopReachExponent` and
 `SlimeHopWindupExponent` (`SlimeSize.HopLift`/`HopReach`/`WindupScale`, read by `Slime.HopVelocity`
-and the squash spring's windup; `SlimeHopTests`). The largest size (`SlimeMaxSize`, 4) is the rare
+and the squash spring's windup). The largest size (`SlimeMaxSize`, 4) is the rare
 **giant**: `SlimeSize.Roll` takes the last step into it with only `SlimeMaxSizeChanceFactor` of the
-usual threshold, so it is rarer than the size below it in every light (`GiantSlimeTests`), and it
+usual threshold, so it is rarer than the size below it in every light, and it
 splits into that size like any other; `visual-examples/slime-sizes.json` stands it beside the other
 three. **Slime sounds**: a hop plays `slime_jump` (a random clip of `slime_jump_1`/`_2`) through `SlimeManager.PlaySound` at the slime (set where the slimes are simulated: singleplayer plays it, a server sends it to the players near it, and a client's mirrors never sound, see "World sounds"); a landing plays `slime_land`; a landed hit plays `slime_hit` and a killing one `slime_death`, through the slime's `HitSoundGroup`/`DeathSoundGroup`. **Cave slimes**: slimes also spawn on dark cave floors in the same ring
 (`MobSpawner.TryFindCaveSpawn`, any biome): each try scans a column down from a random height within
@@ -377,7 +373,7 @@ its column's surface, its standing cell has at most `SlimeCaveMaxSkyLight` sky l
 published light snapshot reads as full sun) and it is not torch-lit. `SlimeManager.TryFindSpawn`
 searches caves first for a player standing underground and the surface first otherwise, each falling
 back to the other, and the size roll treats a cave spawn as underground (night chance); this makes the
-"surface-only ring never finds such a spot" note above out of date (`CaveSlimeTests`). **Slime
+"surface-only ring never finds such a spot" note above out of date. **Slime
 merge**, the split's inverse: after its main loop `SlimeManager.Update` merges every pair of living,
 same-sized slimes below the largest whose bodies touch and which have both lived
 `SlimeMergeCooldownSeconds` (`SlimeMerge.CanMerge` over `Mob.AgeSeconds`, so a split's children never
@@ -385,7 +381,7 @@ merge straight back): both vanish without loot and one slime of the next size po
 lower feet (only where its body fits), a forced spawn the hard cap always has room for since the pair
 leaves first, carrying the pair's share of their pools (`SlimeMerge.MergedHealth`). Each slime merges
 at most once an update; only the authoritative simulation merges, and a client sees the pair leave
-its snapshot (playing their death pop) and the merged slime arrive (`SlimeMergeTests`).
+its snapshot (playing their death pop) and the merged slime arrive.
 
 The second entity is the **goblin** (`Goblin` + `Simulation/GoblinManager.cs`, owned by `World`), a short
 forest raider that throws the flint it carries and then closes for a club swing. It spawns like the
@@ -422,9 +418,7 @@ stones never pile up as pickups. The rules:
 The launch velocity comes from **`GoblinAim.TryLaunchVelocity`**, the low arc of the exact ballistic
 solve under `ThrownProjectile.Gravity`. Always pass that constant, never a second gravity. It is an alias of `BodyMotion.Gravity`, the one gravity every loose body (drops, primed TNT, falling blocks, debris, goblins, slimes) falls under. The level
 range of a stone is `v²/g` (`GoblinStoneSpeed` 20 against gravity 28 gives about 14.3 blocks). The
-throw band must stay inside it, with margin for a chest-height target and the semi-implicit Euler drop.
-`GoblinAimTests` locks that relation down, so retuning the speed or the band cannot silently make edge
-throws fall short. An out-of-range target still gets a 45-degree maximum-range toss toward it. Every
+throw band must stay inside it, with margin for a chest-height target and the semi-implicit Euler drop. An out-of-range target still gets a 45-degree maximum-range toss toward it. Every
 goblin number lives under `MobConfig.Goblin*`.
 
 **Leading a moving target.** Every ranged mob (goblin, skeleton archer, cinderwitch, shardling) owns an
@@ -436,29 +430,26 @@ player jiggling left and right is shot where they stand. `GoblinAim.TryLeadVeloc
 against aim point (the flight is measured to the led point), and an airborne target (a jump, a fall) follows
 the player's parabola down to the ground the tracker probed under it (`LedgeProbe.GroundBelow`, at most
 `RangedAimFloorScanBlocks` down); a flyer's vertical speed is not led. The Skeleton King's volley is not led.
-`AimLeadTests` holds the rules.
 
 A goblin's life has more rules than its AI. **Flee**: below `GoblinFleeHealthShare` (a quarter) of
 its pool it turns and runs from the player at `GoblinFleeSpeedFactor` of its walk, never throwing or
-swinging (`Goblin.IsFleeing`, `GoblinFleeTests`). **Scavenge**: a live goblin with ammo room joins
+swinging (`Goblin.IsFleeing`). **Scavenge**: a live goblin with ammo room joins
 the world's drop pass as a `DropCollector` that takes only flint (`GoblinManager.AppendCollectors`,
 `AwardScavenged`, capped at `GoblinStoneMax`; a flint that no longer fits after a batch is returned
-to the world, and a client's mirrors never scavenge)
-(`GoblinScavengeTests`). **Dodge**: a charged throw (at least `GoblinDodgeChargeThreshold`) aimed at
+to the world, and a client's mirrors never scavenge). **Dodge**: a charged throw (at least `GoblinDodgeChargeThreshold`) aimed at
 a goblin inside `GoblinDodgeConeDegrees` and within `GoblinDodgeRangeBlocks` makes it sidestep out of
-the line while the aim holds, its side fixed at spawn (`GoblinManager.IsAimedAt`, `Goblin.Decide`;
-`GoblinDodgeTests`). **Pack alert**: a goblin that notices a player alerts every other goblin within
+the line while the aim holds, its side fixed at spawn (`GoblinManager.IsAimedAt`, `Goblin.Decide`). **Pack alert**: a goblin that notices a player alerts every other goblin within
 `GoblinPackAlertRadiusBlocks`, which skip their first-throw delay so the pack throws together
-(`Goblin.TakeJustNoticed`/`AlertPack`, `GoblinManager.AlertPackAround`; `GoblinPackAlertTests`). **Pack
+(`Goblin.TakeJustNoticed`/`AlertPack`, `GoblinManager.AlertPackAround`). **Pack
 spawning**: a ring spawn rolls one to `GoblinPackMaxSize` goblins, the rest landing within
 `GoblinPackSpawnRadiusBlocks` of the found cell, each re-checked against the shared natural cap
-(`GoblinManager.TryFindPackMate`; `GoblinPackSpawnTests`). **Torches**: a spawn may carry up to
+(`GoblinManager.TryFindPackMate`). **Torches**: a spawn may carry up to
 `GoblinTorchMaxCount` torches (a roll whose chance is small by day, larger at night and highest
 underground), equips one while it is dark (drawn at the off hand's `ArmL` anchor through
 `BodyEffect`, its flame point joining `World.FireCells` for light and embers), and drops the carried
 torches on death with the flint; the count is saved (`MobData.Torches`) and sent (the mob
-`NetEntity.ItemId` field) (`GoblinTorches`, `GoblinTorchTests`). **A notice pip**: a "!" billboard
-pops over a goblin's head the moment it first spots a player (`GoblinNoticePipTests`).
+`NetEntity.ItemId` field) (`GoblinTorches`). **A notice pip**: a "!" billboard
+pops over a goblin's head the moment it first spots a player.
 
 **Goblin camps** (`Simulation/Camps/GoblinCamps.cs`, owned by `MobDirector`, ticked after the goblins on authoritative
 worlds only; tuning `MobConfig.GoblinCamp*`): once the night is dark enough (`GoblinCampNightFactor` of
@@ -474,7 +465,7 @@ every spot round it), each carrying a torch, lit at night, led by the camp's **g
 about the fire (`Mob.WanderAnchor`:
 its wander goals are picked round the fire instead of where it stands) until one notices a player and the pack joins in.
 The anchor is not saved and the camp keeps no record: after a reload, or once the goblins despawn, the fire is just a
-campfire. The `goblincamp` scenario op pitches one at once (`MobDirector.PitchGoblinCamp`); `GoblinCampTests`;
+campfire. The `goblincamp` scenario op pitches one at once (`MobDirector.PitchGoblinCamp`);
 `visual-examples/goblin-camp.json` (`VOXEL_TIME=1494`).
 
 **Goblin chieftain** (CB-12; `assets/data/entities/goblin_chieftain.json`, `Goblin.IsChieftain`): a
@@ -489,7 +480,7 @@ pitches one first, on a ring spot by the fire (`GoblinCamps.PitchChieftain`, `Go
 `ChieftainCenter`); a night surface pack spawn is led by one instead, with `GoblinChieftainEscortMin..Max` goblins, at
 `GoblinChieftainRoamChance` while none lives and its `GoblinChieftainRoamCooldownSeconds` is out
 (`GoblinManager.RollsChieftainRoam`). It shows the goblin healthbar, may roll a champion, is saved by its kind name and
-travels as `NetEntityKind.GoblinChieftain` (protocol 91). `GoblinChieftainTests`.
+travels as `NetEntityKind.GoblinChieftain` (protocol 91).
 
 **Sleepers** (a goblin hideout's goblins and chieftains, see "Buried dungeons" in `layers-and-structures.md`). A
 `RiggedMob` whose model authors a `sleep` clip (`RiggedMob.SleepClip`; both goblin rigs, from
@@ -516,9 +507,8 @@ such model down as a mirror would. `DungeonSleepersTests`, `NetworkEntitySyncTes
 Every mob shares three more hazards. **Fall damage**: `Mob.NoteLanding` bills `MobFallDamage.Damage`
 over the drop its impact speed implies — free up to `Mob.SafeFallBlocks` (plus a slime's own hop
 peak), then `MobFallDamagePerBlockShare` of the pool per whole block, nothing when the feet were in
-water (`MobFallDamageTests`). **Lava**: `Mob.UpdateHazards` with `MobLava.BodyInLava` deals a pool
-share every `MobLavaTickSeconds` with the hit flash, a death it causes rolling loot as usual
-(`MobLavaTests`). **Drops and harm ahead**: the next section.
+water. **Lava**: `Mob.UpdateHazards` with `MobLava.BodyInLava` deals a pool
+share every `MobLavaTickSeconds` with the hit flash, a death it causes rolling loot as usual. **Drops and harm ahead**: the next section.
 
 ### Keeping out of harm
 
@@ -549,7 +539,7 @@ clients mirror the bodies. Other water closes nothing: mobs float and do not dro
   crawler's path skips harmful footholds (see "Getting unstuck" in `realm-mobs.md`). A ridden mount goes where its
   rider steers.
 
-Tests: `HazardAvoidanceTests`, `LedgeCautionTests`; cost: `HazardSteeringCostProbe`; scenario
+Tests: `HazardAvoidanceTests`; scenario
 `visual-examples/hazard-avoidance.json`.
 
 ### Modeled, not wired
@@ -624,7 +614,7 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   any of them** (`OverlapsBox`, `RayMeetsBody`, `AimPointFrom` test every joint), on the one health pool. On the wire its posture
   byte is the face the head holds (`CrawlDrive.SurfaceIndex`) and its yaw the heading's angle on that face
   (protocol 67). DevStudio shows the clips on the straight body. Legs are clip-driven; solved legs are `P-63`.
-  Tests: `CentipedeSpineTests`, `JungleWildlifeTests`. `visual-examples/centipede-turn.json` films the body through
+  Tests: `JungleWildlifeTests`. `visual-examples/centipede-turn.json` films the body through
   a turn, `centipede-climb.json` a climb up a pillar (both `VOXEL_TIME=147`). Model: `Head` (with `MandibleL/R`, `AntennaL/R` > `...Tip`),
   `Segment1..10` front to back and `Tail` (with `TailProngL/R`), all top-level, each group's origin on the body's
   axis at the part's joint or center, 6 units apart, so the chain places every part by its origin. Each segment
@@ -648,7 +638,7 @@ no rest rotations, so parts the clips fold lie flat along an axis.
     puddle (`WildlifeManager.Puddles`, authoritative only) that envenoms whoever stands in it every pulse while it lasts,
     and breathes the bloom's miasma (`AmbientEffects.UpdateBloomClouds`).
   The spitter inflates its throat sac on the jaw track before release. Both rigs and skins come from `tools/generate-jungle-mob-models.py` (on the critter generator), network
-  kinds 31 and 32 (protocol 81). `JunglePredatorTests`; `visual-examples/jungle-predators.json` (`VOXEL_TIME=147`).
+  kinds 31 and 32 (protocol 81). `visual-examples/jungle-predators.json` (`VOXEL_TIME=147`).
 
 ### Wildlife
 
@@ -670,7 +660,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
   shallower than that it stands on the bottom and wades. Every walking `RiggedMob` (goblins and the realms' mobs too),
   the slimes, the crawlers off a wall and a ridden ground mount share the one share. `RestingDepth` is 0, on top of the
   water, for a flyer that came down (the duck), a dead swimmer and the water strider. Pressed against a bank it jumps
-  out. A client mirrors the server's height. `FloatDepthTests`; `visual-examples/mob-float.json` (`VOXEL_TIME=147`).
+  out. A client mirrors the server's height. `visual-examples/mob-float.json` (`VOXEL_TIME=147`).
 - **Budget.** Animals fill their own cap beside the hostile one (`IMobPopulation.IsWildlife`, `MobCaps.WildlifeCap`:
   `WildlifeConfig.WildlifeCap` per player, scaled like the natural cap, with its own `WildlifeSpawnHaste`), so a herd
   never takes an enemy's place nor the other way round; both still count toward the one hard cap. The critters among
@@ -722,7 +712,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
   animal wants to lie down as if drowsy, on the same rules (at ease, undisturbed, roused by a blow or a step near,
   which also ends the nap), and gets up when it is over; a grazer whose `GrazerTuning.RestShare` is above 0 (the camel)
   naps for `GrazerRestMin..MaxSeconds` in that share of its idle habits instead of grazing. A mirror needs nothing new:
-  a nap rides the same asleep bit. `AnimalSleepTests`; `visual-examples/wildlife-sleep.json` (`VOXEL_TIME=840`, dusk).
+  a nap rides the same asleep bit. `visual-examples/wildlife-sleep.json` (`VOXEL_TIME=840`, dusk).
 - **Strikes.** Every attack lands through one shape: `Animal.TryTakeStrike` (the clip's `impact` event) and
   `StrikeReaches`, which the manager bills to each non-immune target with the species' `StrikeDamage` and
   knockback.
@@ -785,7 +775,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
   of that point takes `SlamDamage` and a hard shove (`MobTargets.InShockwave`), so backing off or jumping clears it.
   The attack count's variant (pinch, threaten, slam) drives a mirror's clips. It drops 2-4 `crab_claw` and one
   `sharp_crab_claw`, its drop alone: a knife (`tags/knife.json`) that slices a hair harder than the obsidian dagger
-  and well softer than the copper one. `KingCrabTests`; `visual-examples/shore-life.json`.
+  and well softer than the copper one. `visual-examples/shore-life.json`.
 - **Scorchback** (`Scorchback`): the Charred province's plated beast, neutral until hurt, `fireProof`. Its embedded 384x384 skin follows the hinged basalt plates. The horn and ears retract with `Horns`
   when the body curls. Calm it wanders and basks (its `bask` clip). Any blow makes it angry for `ScorchbackAngerSeconds`
   (renewed while it sees its target) and it curls up, seen or not: the `curl` clip, then the `ball` clip as its
@@ -799,14 +789,14 @@ take a new species from it instead of naming it; adding one means a class (or a 
   itself at the target on one arc, bouncing on until its bounces, time or speed run out. **Only that lunge
   deals damage**: while `Animal.IsRamming`, `WildlifeManager.Ram` bills `StrikeDamage` and the knockback to every
   non-immune player its body touches and every other mob of the world it overlaps (the `bystanders` list the
-  corpse bloom uses), each once per lunge (`TryClaimRamHit`) and never another scorchback. `ScorchbackTests`;
+  corpse bloom uses), each once per lunge (`TryClaimRamHit`) and never another scorchback.
   `visual-examples/scorchback.json` (`VOXEL_TIME=147`). It sounds with the default `mob_hit`/`mob_death`; its roll, lunge and bask have no sound yet (`plans/TODO.md`).
 - **Fire salamander** (`FireSalamander`, `fire_salamander.json`, `WildlifeConfig.Salamander*`): the Charred
   province's low, sprawling lizard, black with molten blotches (`emissive`), neutral, `fireProof`. Calm it strolls and basks (its `bask` clip) and heeds nobody, however close (`Heeds` is its anger
   alone). A blow makes it angry for `SalamanderAngerSeconds` past its last sight of its target: it rears and hisses
   once (`threat`), then runs its attacker down in its `run` gait (`SalamanderRunSpeed`) and bites at the `bite`
   clip's `impact` whoever is in `InBiteReach`, setting them `burning` (`Animal.StrikeEffect`). The tapered tail and articulated legs use a custom
-  embedded skin with a mask from `tools/generate-emissive-masks.py`. `FireSalamanderTests`; `visual-examples/fire-mobs.json`
+  embedded skin with a mask from `tools/generate-emissive-masks.py`. `visual-examples/fire-mobs.json`
   (`VOXEL_TIME=147`). Its hits and death are the small animals' groups; its hiss has no sound yet (`plans/TODO.md`).
 - **Fire wisp** (`FireWisp`, `fire_wisp.json`, `WildlifeConfig.Wisp*`): a flame spirit that keeps to the lava it
   rose from, hostile on its own ground only, `fireProof`, glowing whole (`emissive`). A
@@ -837,11 +827,11 @@ take a new species from it instead of naming it; adding one means a class (or a 
     cell with air over it (live cells only: a lake, a cave pool, poured lava; never in hell) and raises one
     `WispSpawnLiftBlocks` over it, unless `WispMaxPerPool` already keep homes within `WispCrowdRadiusBlocks`.
   - The wisp has a custom embedded skin. Regenerate its glow mask with `tools/generate-emissive-masks.py`.
-  - `FireWispTests` (leash, guard range, the bolt's burn, the truce and its end, the trail schema),
-    `FireWispSpawnTests`; `visual-examples/fire-mobs.json`. Known gaps: no sounds (`plans/TODO.md`); with a
+  -
+    `visual-examples/fire-mobs.json`. Known gaps: no sounds (`plans/TODO.md`); with a
     friend standing nearer than a trespasser the wisp minds neither (it is handed the nearest target only).
 - **Frost mobs** (the Frozen wasteland's alone, one `Frozen` rule each, `Highland: true`; the Taiga is walked in leather and
-  has none but the yeti of a lived-in igloo; all three are made for zone 5, `homeTier` 3, `ZoneLadderTests` `[5]`). Their ranged and
+  has none but the yeti of a lived-in igloo; all three are made for zone 5, `homeTier` 3). Their ranged and
   area attacks are `FrostAttacks`, a `WildlifeManager` component that reads the animals' clip events, flies two
   `MobMissiles` lists (`Boulders`, `FrostBolts`, drawn and mirrored through `ThrowAction` like every mob missile) and
   chills through `IMobTarget.Chill` (the local player's `ClimateExposure`, a `ServerPlayer`'s own gauge), so the
@@ -871,8 +861,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
     wisps add up). Drops frostburn shards.
   - The stalker's skin, the wisp's embedded skin and glow mask and the bolt sprite are repaints by
     `tools/generate-frost-lands-art.py` (`USER_TODO.md`).
-  - `YetiTests`, `FrostMobTests`, `FrostLandsServerTests` (loopback: the attacks, the boulder, the bolt, the cold and
-    one hit reach a client); `visual-examples/yeti-scale.json`, `yeti-ranged.json`, `yeti-melee.json`,
+  - `visual-examples/yeti-scale.json`, `yeti-ranged.json`, `yeti-melee.json`,
     `frost-mobs.json`, `frost-mobs-hunt.json`. Known gaps: borrowed sounds (the dire boar's voice for the yeti and
     the stalker, the fire mobs' for the wisp, `land_stone`/`break_stone` for the slam and the boulder). Wanted:
     yeti roar, hurt, death and slam thud, a boulder's ice shatter, a stalker snarl, a wisp hum and bolt.
@@ -914,7 +903,7 @@ Its hits and death play `camel_hit`/`camel_death` and `WildlifeCalls` groans `ca
 `WildlifeDropTests`; `visual-examples/deer-kin.json`.
 
 **Steps.** The small animals (rats, skittish critters, squirrel, crab, fire salamander, venom spitter, frogs) jump a
-one-block step at the shared `MobConfig.StepJumpSpeed` (`WildlifeStepTests`).
+one-block step at the shared `MobConfig.StepJumpSpeed`.
 
 **Rats** (`Rat`, two hostile species; `cave_rat.json` hp 12, `plague_rat.json` hp 24 and larger; `WildlifeConfig.Rat*`).
 A rat **harries**: it notices whoever a hit could hurt within `RatNoticeRangeBlocks`, runs in at `RatRunSpeed`, bites
@@ -926,7 +915,7 @@ wire kind, saves, mirror) but spawn like hostiles: `RatSpawnChance` of the wildl
 underground search a dark, torch-safe cave floor of any cave biome (`WildlifeManager.TrySpawnRats`) for a pack of
 `RatPackMin..Max`, each rat only while the hostile caps have room at its spot; from cave depth tier `PlagueRatMinTier` down,
 `PlagueRatChance` of the packs are led by a plague rat or are one alone (`Simulation/RatPack`). Living rats fill the
-hostile caps, not the animals' budget (**Budget** above), and an idle one far from everybody fades out. `RatTests`; `visual-examples/rats.json`.
+hostile caps, not the animals' budget (**Budget** above), and an idle one far from everybody fades out. `visual-examples/rats.json`.
 
 **The shy birds** (`Bird`, one class over four species, each with a `BirdTuning` in `WildlifeConfig`; Blockbench
 models with embedded skins). Their wings sweep back along the sides at rest. The same pose starts takeoff and
@@ -942,7 +931,7 @@ flee range (within `BirdAlarmRangeBlocks` for `BirdAlarmSeconds` after a blow), 
 `Bird.FleeGoal`: `BirdFleeLeadBlocks` straight away, above their head, at `BirdFleeSpeedFactor`. **Item thieves** are
 one rule now (`IItemThief`, `PrizeErrand`): the manager's `SendThieves`/`TakeLoot` serve the crow and any bird whose
 tuning has a thief range (the seagull) alike; a hurt thief drops its errand. The owl keeps no hours (it is about by
-day too) and its head does not follow the player. `BirdTests`; `visual-examples/birds.json`.
+day too) and its head does not follow the player. `visual-examples/birds.json`.
 
 **The vulture** (`Vulture`, a `FlyingAnimal` of the desert's days, neutral; `vulture.json` hp 16, `VultureConfig`,
 in ones to threes). It is a scavenger with three interests, briefed every tick by `Simulation/Scavenging` (owned by
@@ -977,7 +966,7 @@ nobody, runs out or stalls on a wall leaves it **winded** (`daze`, hits count `W
 `ShellHalfAngleDegrees` of its facing counts only `ShellFrontShare` (`ShellCovers`, `ScaleDamage`); from behind or the
 side, from below its feet or while it is winded it takes the hit in full. One a sandworm called (`IsSummoned`,
 `WildlifeManager.SummonScarab`) hunts by day too, drops nothing, is never saved and digs in again (`Dismiss`) with its worm. It drops bones (no shell item: no recipe has a
-place for one yet). `ZoneLadderTests` holds it in the desert surface zone's band by its snap. A mirror shows the tell,
+place for one yet). A mirror shows the tell,
 the charge's run and the burrow from the counted actions and its moving body.
 
 **Small flyers** (critters that never land: `FlyingAnimal.Perches` false; Blockbench models, `USER_TODO.md`).
@@ -994,7 +983,7 @@ life size, so it can be seen (`scale` and `Hummingbird*` in `WildlifeConfig` go 
 `NectarDwell*`, then darts over the next flower in bloom, a block whose file says `nectar` (`BlockType.Nectar`:
 flower, desert flower, cactus flower, ember bloom), never the one it just left when there is another, or with none
 about to some point near it. The **wind seed** (`WindSeed`, the sky's Meadow islands, groups) only drifts. Its four tuft groups carry radiating filaments and down.
-`SmallFlyerTests`; `visual-examples/small-flyers.json`.
+`visual-examples/small-flyers.json`.
 
 **The water strider** (`WaterStrider`, a critter of fresh water: forest, taiga, steppe, savanna and jungle ponds,
 lakes and rivers, never the sea) stands on the water (a tiny floating walker) and skates in jerks: a stroke of
@@ -1002,7 +991,7 @@ lakes and rivers, never the sea) stands on the water (a tiny floating walker) an
 (`WaterStrider.WaterAhead`), so it never leaves it. It has no land rule (`WildlifeSpecies.LivesOnWater`):
 `WaterTurnChance` of the surface critter turns look for a water column near the target
 (`MobSpawner.TryFindWaterSpawn`) and place a group of `CritterSpawnRules.WaterSurface`'s species on water tops.
-`WaterSurfaceTests` (the duck's too); no scenario films these two yet (no open water at the known coordinates).
+No scenario films these two yet (no open water at the known coordinates).
 
 **The earthworm** (`Earthworm`, a critter no spawn turn picks): mining a block whose file says `worms`
 (`BlockType.Worms`: dirt, grass) turns one up in the hole for `EarthwormChance` of them, when solid ground lies
@@ -1021,7 +1010,7 @@ faster, it is a blow (`IsRamming`, the scorchback's rule): the first player or m
 `TumbleweedDamageMin..Max` and the weed breaks on it. Broken, by that or by a hand, it drops 1-2 `branch` items; a
 hand's blow plays its `brush_death` snap (see "Mob sounds"), and so does breaking on a body it rams (`Animal.BreaksOnRam`:
 the ram is not a strike, so `WildlifeManager` plays it through its `PlaySound` hook, which a server sends on).
-`EarthAndWindTests`; `visual-examples/earth-and-wind.json`.
+`visual-examples/earth-and-wind.json`.
 
 **The squirrel** (`Squirrel`, forest and taiga days, a critter drawn at scale 0.8) is the **trunk climber**
 (`TrunkClimb`, the reusable rules). Whoever a hit could hurt within `SquirrelSpookRangeBlocks` spooks it for
@@ -1034,7 +1023,7 @@ clings while the fright lasts and `SquirrelClingMin..MaxSeconds` after, then com
 goes from behind it (`Holds`) drops it. On the trunk is bit 0 of its posture, so a mirror plays the climb. A fresh
 fright rolls `SquirrelAcornChance` for an acorn, at most once per `SquirrelAcornCooldownSeconds`
 (`Squirrel.TakeAcorn`; `WildlifeManager.DropAcorns` drops the item). It does not sit on branches, and it climbs
-anything drawn as tree wood. `SquirrelTests`; `visual-examples/squirrel.json` (the squirrels on the ground and
+anything drawn as tree wood. `visual-examples/squirrel.json` (the squirrels on the ground and
 bolting; the climb is unfilmed).
 
 ### Taming and mounts
@@ -1117,7 +1106,7 @@ saved, and reaches clients as `TameBond.SettledBit` in the bond (protocol 231). 
 creative player's included, instead of watching or bolting. **Wronged** (`Animal.Resent`: a blow, `MobStrikes.StrikeMob`, or
 hands on a wild one's udder) it is soured for `ProvokedSeconds`, deaf to food, and answers in its own way (`OnWronged`: a
 grazer bolts, a buffalo charges). Foods: the cow takes
-wheat or barley, the buffalo the tundra's dry branches or either grain, the goat bark, an apple or barley, the mouse cheese; `LivestockTests`.
+wheat or barley, the buffalo the tundra's dry branches or either grain, the goat bark, an apple or barley, the mouse cheese.
 
 **Milking** (`Entities/Milking/`, `Simulation/Milking/`, `MilkingConfig`). An entity file's `milk` object, `{ "liquid": a molten
 material, "capacityMl", "refillSeconds", "flowMlPerSecond", "udder": [x, y, z] (model units) }` (`MilkParser` into
@@ -1130,7 +1119,7 @@ same hand and the aim on the animal, holds while the aim is off it, and ends wit
 animal, which stands still meanwhile (`Animal.IsBeingMilked`). A crouched click never milks (it sets the bucket down). The arm
 reaches for the udder like a tapper's, `MilkStream` runs a thin jet at each pull (`MilkJet`, drawn by `MilkJetPass`) and plays `milk_squirt`, and the look label of a tamed
 animal shows its milk as a bar. The milk left is saved (`MobData.Milk`) and rides the bond to every client; no code names a
-species. `MilkingManagerTests`, `LivestockServerTests`; `visual-examples/milking.json`.
+species. `MilkingManagerTests`, `visual-examples/milking.json`.
 
 **Companions** (`TameSpec.Companion`, the entity file's `tame.companion`; the pet **mouse**, tamed with cheese). Livestock and
 mounts walk at heel; a companion lives round its owner:
@@ -1152,7 +1141,7 @@ mounts walk at heel; a companion lives round its owner:
   (`WorldPersistence.RecallParked`, companions only).
 - *A wild one's bait* (`tame.eatsOffGround`, `GroundBait`): it comes for its food lying on the ground, eats one and is calm for
   `FedCalmSeconds`, long enough to walk up and feed it by hand, which alone can tame it.
-`CompanionTests`, `LivestockServerTests`; `visual-examples/pet-mouse.json`.
+`CompanionTests`, `visual-examples/pet-mouse.json`.
 
 **The dragonfly's lure.** A wild dragonfly whose target holds out one of its foods, or that was fed within
 `FedCalmSeconds`, hovers `LureHoldBlocks` in front of the holder's eye and never bites (`Dragonfly.IsLuredBy`), so it can
@@ -1277,7 +1266,7 @@ chain with a phase lag per joint.
   until it died). Beached it is a walker under gravity that plays its `flop` (a fish hops toward the nearest water
   within `FlopWaterSearchBlocks` at `FlopTowardWaterSpeed`, `SwimDepth.NearestWater`, at random with none near; `Flop*`
   in `WildlifeConfig`) and loses `BeachedDamage` every `BeachedDamageIntervalSeconds`; a dying swimmer is a walker too,
-  so it floats belly-up. `Animal.Posture` carries a darting bit and a beached bit (`SeaLifeTests`, `FishShallowsTests`).
+  so it floats belly-up. `Animal.Posture` carries a darting bit and a beached bit (`SeaLifeTests`).
   All of this runs in the authoritative tick; a client mirrors the position and the posture bits. `visual-examples/fish-shallows.json`
   (`VOXEL_TIME=147`) films cod on a lake's one-deep shelf and one on its shore swimming out to the deeper water.
 - **Spawning.** `WildlifeManager.UpdateSpawning` rolls `SeaSpawnChance` of its turns for the sea first when surface water
@@ -1439,9 +1428,9 @@ glow layers: `tools/generate-sky-fauna-models.py`.
   the sky's turn points it at the player (`FoxPlace.Around`). It searches with `TryFindSkySpawn`, so a place off the
   sky islands needs its own ground search there.
 - **Walkers** go nose first too: the sheep and the fox turn at a limited rate, walk the way they point (`Animal.NoseFirst`)
-  and keep their facing while they are in the air. `NoseFirstTests` holds all three to it.
+  and keep their facing while they are in the air.
 - A mirror gets every counted clip from the attack count and the sit, the float, the wool and the glide from the
-  posture byte. `SkyMantaTests`, `CloudSheepTests`, `ShrineFoxTests` (on `Support/SkyIsle`), `ShearServerTests`;
+  posture byte. `CloudSheepTests`, `ShrineFoxTests` (on `Support/SkyIsle`), `ShearServerTests`;
   `visual-examples/sky-fauna.json` (`VOXEL_TIME=147`) films all three. Known gap: no sounds of their own (they borrow
   the shared hit and death sounds; the shearing plays `equip`, the digging `hit_grass`).
 
@@ -1468,5 +1457,5 @@ sign on its chest. It is a mob so that every blow, throw, spell and effect tick 
   loaded. A client's is a mirror (`NetEntityKind.TrainingDummy`, see `NetEntity` for its fields): it floats the difference in
   total damage between two snapshots and rocks with the push it was sent.
 
-Tests: `DamageMeterTests`, `TrainingDummyTests`, `TrainingDummyServerTests`. `visual-examples/training-dummy.json`
+Tests: `TrainingDummyTests`. `visual-examples/training-dummy.json`
 (`VOXEL_TIME=147`) films it placed, struck, rocking and holding its number.
