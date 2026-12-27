@@ -80,7 +80,7 @@ while; a buffalo charges.
 Hold a bucket, wooden or iron, to a tame cow, buffalo or goat and keep the right button down: milk runs until you let go, the
 bucket is full or the animal is dry. Its milk comes back over the next minutes. Do not try it on a wild one.
 
-Hold right-click with a milk bucket to drink a quarter of a bucket, which heals a little. One press is one drink, and a bucket
+Hold right-click with a milk bucket to drink a tenth of a bucket, which heals a little. One press is one drink, and a bucket
 with less than that in it is only good for pouring.
 
 1. Pour a full bucket of milk into a [casting basin](/game/blocks/casting_basin). It sets into a
