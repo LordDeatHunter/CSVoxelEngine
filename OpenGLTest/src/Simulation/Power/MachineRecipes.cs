@@ -78,10 +78,11 @@ public static class MachineRecipes
             case MachineKind.Crush:
                 return ContentRegistry.CrushRecipes.Select(MachineRecipe.From).ToList();
             case MachineKind.Assemble:
-                // Every workbench recipe a plain workbench crafts (an upgrade's recipes need the upgrade itself; the
-                // saw's are a machine of their own)
+                // Every workbench recipe a plain workbench crafts, and those of an upgrade whose tool the assembler wears
+                // in its chests (the wirecutter); the others need the bench itself, and the saw's are a machine of their own
                 return ContentRegistry.Recipes
-                    .Where(r => r.NeedsStation && BlockType.ById[r.StationId]?.Name == AssemblerStation && !r.NeedsUpgrade)
+                    .Where(r => r.NeedsStation && BlockType.ById[r.StationId]?.Name == AssemblerStation
+                        && (r.Upgrade == null || r.Upgrade.Assembler))
                     .Select(MachineRecipe.Whole)
                     .ToList();
             case MachineKind.Wash:

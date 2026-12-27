@@ -232,7 +232,7 @@ internal sealed class InventoryPanelInput
         // Only a playing world has a panel; while loading, SuppressLook belongs to the World
         if (ActiveWorld is not { IsPlaying: true } world) return;
         var opening = open && !inventoryView.IsOpen;
-        if (opening) world.LocalPlayer.ScanCraftingStations(world.GetChunkManager());
+        if (opening) world.LocalPlayer.ScanCraftingStations();
         if (open != inventoryView.IsOpen) Program.PlayUi(open ? SfxLibrary.UiOpenGroup : SfxLibrary.UiCloseGroup);
         inventoryView.IsOpen = open;
         if (!open)

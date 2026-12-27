@@ -491,6 +491,10 @@ public sealed class BlockDefinition
         /// <summary>A two-cell station's side half's model while it carries this; optional, only with
         /// <c>sideHalf</c>.</summary>
         public JsonElement SideModel { get; set; }
+
+        /// <summary>Whether an assembler works the recipes that name this upgrade too, wearing the tool in its chests
+        /// instead of one on a station; default false.</summary>
+        public bool? Assembler { get; set; }
     }
 
     /// <summary>

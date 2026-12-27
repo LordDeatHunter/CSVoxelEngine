@@ -24,6 +24,9 @@ public enum RightClickOutcome
     Container,
     /// <summary>A crafting station (a workbench) took it: a local player opens the [E] panel on its crafting page.</summary>
     Workbench,
+    /// <summary>A crouched click on a crafting station that takes upgrades: the local player opens its window of tools
+    /// (<see cref="RightClickAction.LastStationToolsCell"/>).</summary>
+    StationTools,
     /// <summary>A waystone took it: a local player discovers it and opens the waystone screen (<see cref="RightClickAction.LastWaystoneCell"/>).</summary>
     Waystone,
     /// <summary>A smithing hammer on an anvil holding a metal stack took it: a local player opens the anvil's recipe list

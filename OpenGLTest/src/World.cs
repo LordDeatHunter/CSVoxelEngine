@@ -817,6 +817,7 @@ public class World
             if (!serverMode)
                 WormEffects = new SandwormEffects(this, _debris, _chunkManager, Ambient.Heave);
             _dropManager.InstanceLoot = (id, cell) => Lanterns.DropRemoved(id, cell, _dropManager);
+            _dropManager.UpgradeLoot = (id, cell, state, upgrade) => Interactions?.Upgrades.TakeLoot(id, cell, state, upgrade);
             Crumbles = new BlockCrumbles(_chunkManager, _debris, () => Camera.Position, serverMode);
             _tntManager.Crumbles = Crumbles;
             Edits = new BlockEditor(this, _chunkManager, _debris, _dropManager, _campfires, _querns, _kilns, _casting,
@@ -1369,6 +1370,9 @@ public class World
     /// <summary>The ingots resting in ingot piles (authoritative on a server and in singleplayer, a mirror on a client).</summary>
     public Simulation.Ingots.IngotPileManager IngotPiles { get; } = new();
 
+    /// <summary>The tools lying on the crafting stations (authoritative on a server and in singleplayer, a mirror on a client).</summary>
+    public Simulation.WorkStations.StationToolManager StationTools { get; } = new();
+
     /// <summary>What is written on the signs (authoritative on a server and in singleplayer, a mirror on a client).</summary>
     public Simulation.Signs.SignManager Signs { get; } = new();
 
@@ -1598,7 +1602,7 @@ public class World
     /// <summary>Writes the server-owned stations. A placed lantern is not one: its cell's block says whether it burns.</summary>
     public void WriteStations(PacketWriter writer) => StationNetCodec.WriteWorld(writer,
         _campfires, _querns, _kilns, _casting, _smithing, _towers, ChestLids, Stumps, StandingCrucibles, IngotPiles,
-        Power, Machines, Pipes.Ports, FluidPipes.Ports, Works, Pyramids, Gardens, CharcoalPiles, Taps);
+        Power, Machines, Pipes.Ports, FluidPipes.Ports, Works, Pyramids, Gardens, CharcoalPiles, Taps, StationTools);
 
     /// <summary>The lit log piles smoldering into charcoal.</summary>
     public Simulation.Charcoal.CharcoalPileManager CharcoalPiles { get; } = new();
@@ -1653,7 +1657,7 @@ public class World
         _chunkManager.Update(Focus.Chunks);
         UpdateLod(deltaTime);
         LocalPlayer.ApplyGear(simulatesMana: false);
-        LocalPlayer.UpdateCraftingStations((float)deltaTime, _chunkManager);
+        LocalPlayer.UpdateCraftingStations((float)deltaTime);
         // A waystone trip the server landed stays put until this side's chunks there are in
         WaystoneTravel.Update(deltaTime);
         TempWebs.Update((float)deltaTime, null);
@@ -1830,7 +1834,7 @@ public class World
 
         FrameProfiler.Begin(ProfileSection.Player);
         LocalPlayer.UpdateArrival(_chunkManager, deltaTime);
-        LocalPlayer.UpdateCraftingStations((float)deltaTime, _chunkManager);
+        LocalPlayer.UpdateCraftingStations((float)deltaTime);
         // A waystone traveler stays over its destination until it has loaded
         WaystoneTravel.Update(deltaTime);
         FrameProfiler.End(ProfileSection.Player);
@@ -1912,6 +1916,7 @@ public class World
         Stumps.Update((float)deltaTime, _chunkManager, _dropManager);
         IngotPiles.Update(_chunkManager, _dropManager);
         Signs.Update(_chunkManager);
+        StationTools.Update(_chunkManager);
         _generatedIngots.Update((float)deltaTime, _chunkManager, IngotPiles, Director.RefreshTargets());
         StandingCrucibles.Update(_chunkManager, _dropManager);
         _chests.Update(_chunkManager, _dropManager);

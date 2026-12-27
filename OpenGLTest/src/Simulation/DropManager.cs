@@ -7,6 +7,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Content.Recipes;
+using VoxelEngine.Content.Stations;
 using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
@@ -44,6 +45,10 @@ public class DropManager
 
     /// <summary>An instance-owning block entity claims its loot before ordinary id-only rolls (blasts/support pops).</summary>
     internal Func<ushort, Vector3, bool>? InstanceLoot { get; set; }
+
+    /// <summary>The tool a broken station carried as an upgrade, with its wear, given the station, the broken cell and its
+    /// state; null for one nobody recorded, which drops as the upgrade's plain item.</summary>
+    internal Func<ushort, Vector3, byte, StationUpgrade, ItemStack?>? UpgradeLoot { get; set; }
 
     /// <summary>Takes <paramref name="drop"/> out of the world uncollected, a pile whole; false if it is gone.</summary>
     public bool Remove(ItemDrop drop) => _drops.Remove(drop);
@@ -312,8 +317,9 @@ public class DropManager
     /// With <paramref name="crush"/> (a hammer broke it) the block drops as the quern would grind it: the block's own crush
     /// recipe's result when the quern takes the block (stone into its pebbles, cobblestone into gravel), else its rolled
     /// loot with every id a quern recipe takes ground into that recipe's result (an ore chunk, <see cref="Crush"/>).
-    /// A crafting station also drops the item of every upgrade its state byte says it carries (a saw on a workbench), so
-    /// every break path (a hand, a blast, a support or fluid pop) hands them back with it.
+    /// A crafting station also drops the tool of every upgrade its state byte says it carries, as worn as it is (a saw on a
+    /// workbench, <see cref="UpgradeLoot"/>), so every break path (a hand, a blast, a support or fluid pop) hands them back
+    /// with it.
     /// </summary>
     /// <remarks>A structure's fitted part comes back through <see cref="SpawnFitting"/>, which its break paths call.</remarks>
     public void SpawnLoot(ushort blockId, Vector3 blockPosition, int count = 0, int secondary = 0, byte state = 0,
@@ -322,7 +328,13 @@ public class DropManager
         if (InstanceLoot?.Invoke(blockId, blockPosition) == true) return;
         _loot.Clear();
         foreach (var upgrade in BlockType.ById[blockId]?.Upgrades ?? [])
-            if (upgrade.IsSet(state)) _loot.Add(upgrade.ItemId);
+        {
+            if (!upgrade.IsSet(state)) continue;
+            var tool = UpgradeLoot?.Invoke(blockId, blockPosition, state, upgrade);
+            if (tool != null && Inventory.IsInstanceKind(tool.DefinitionId))
+                SpawnInstance(tool, blockPosition + new Vector3(0.5f));
+            else _loot.Add(tool?.DefinitionId ?? upgrade.ItemId);
+        }
         if (crush && ContentRegistry.CrushRecipeForInput(blockId) is { } whole)
         {
             SpawnAll(_loot, blockPosition);

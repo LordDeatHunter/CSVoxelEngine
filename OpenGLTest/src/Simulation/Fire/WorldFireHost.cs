@@ -42,7 +42,7 @@ internal sealed class WorldFireHost : IFireHost
     {
         var cell = new Vector3(x, y, z);
         var type = BlockType.ById[id];
-        var whole = profile.Spills || (type is { Upgrades.Length: > 0 } && StationUpgrades.LastSet(type.Upgrades, state) != null);
+        var whole = profile.Spills || (type != null && StationUpgrades.AnySet(type.Upgrades, state));
         // What it held up tips away from a point beside it, any side
         var angle = Random.Shared.NextSingle() * MathF.Tau;
         _nobody.Eye = cell + new Vector3(0.5f + MathF.Cos(angle), 0.5f, 0.5f + MathF.Sin(angle));

@@ -160,11 +160,12 @@ public sealed class CraftingSession
         return false;
     }
 
-    /// <summary>Copies the player could afford from raw pools, ignoring the reservation.</summary>
+    /// <summary>Copies the player could afford from raw pools, ignoring the reservation, as far as the station's tool
+    /// lasts.</summary>
     public int MaxAffordable(Inventory inventory)
     {
         if (Recipe == null) return 0;
-        var max = int.MaxValue;
+        var max = inventory.NearTools.UsesLeft(Recipe);
         foreach (var ingredient in Recipe.Ingredients)
         {
             max = Math.Min(max, InventoryCrafting.AvailableFor(inventory, ingredient) / Math.Max(1, ingredient.Units));
@@ -209,6 +210,8 @@ public sealed class CraftingSession
         }
         if (MissingReserved(inventory) is var missing and not 0) return $"Not enough {Inventory.DisplayName(missing)} anymore";
         if (!HasRoom(inventory)) return "No room for the result";
+        if (inventory.NearTools.UsesLeft(Recipe) is var uses && uses <= Batch)
+            return $"Ready — craft {uses}x, then the tool breaks";
         var total = Recipe.ResultCount * Batch;
         return Batch > 1 ? $"Ready — craft {Batch}x for {total} {Inventory.DisplayName(Recipe.ResultId)}"
             : $"Ready — craft {total} {Inventory.DisplayName(Recipe.ResultId)}";
@@ -217,18 +220,19 @@ public sealed class CraftingSession
     /// <summary>
     /// Runs the craft through the inventory, consuming exactly the fed members. On success the
     /// reservation is reduced by what was spent (the member picks stay), so another press
-    /// crafts again once re-fed. Returns false when not ready, consuming nothing.
+    /// crafts again once re-fed. A batch stops where the station's tool breaks. Returns false when not ready, consuming nothing.
     /// </summary>
     public bool Craft(Inventory inventory)
     {
         if (!IsReady(inventory) || Recipe == null) return false;
         var recipe = Recipe;
+        var crafts = Math.Min(Batch, inventory.NearTools.UsesLeft(recipe));
         var fed = new Dictionary<int, FedEntry>(_fed);
-        var ok = inventory.TryCraft(recipe, Batch, (index, _) => fed[index].MemberId);
+        var ok = inventory.TryCraft(recipe, crafts, (index, _) => fed[index].MemberId);
         if (!ok) return false;
         foreach (var (index, entry) in fed)
         {
-            var left = entry.Count - recipe.Ingredients[index].Units * Batch;
+            var left = entry.Count - recipe.Ingredients[index].Units * crafts;
             if (left <= 0) _fed.Remove(index);
             else _fed[index] = entry with { Count = left };
         }

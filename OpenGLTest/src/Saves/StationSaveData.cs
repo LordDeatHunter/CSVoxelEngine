@@ -83,6 +83,19 @@ public sealed class StationSaveData
         public List<string>? Ingots { get; set; }
     }
 
+    /// <summary>The tools lying on the crafting stations.</summary>
+    public List<StationToolsData>? StationTools { get; set; }
+
+    /// <summary>One crafting station's tools, keyed by its main cell (see
+    /// <see cref="Simulation.WorkStations.StationToolManager"/>).</summary>
+    public sealed class StationToolsData
+    {
+        public int[]? Cell { get; set; }
+
+        /// <summary>Each tool with its wear, by the name of the upgrade it is there.</summary>
+        public Dictionary<string, PlayerSaveData.ToolData?>? Tools { get; set; }
+    }
+
     /// <summary>The written signs.</summary>
     public List<SignData>? Signs { get; set; }
 

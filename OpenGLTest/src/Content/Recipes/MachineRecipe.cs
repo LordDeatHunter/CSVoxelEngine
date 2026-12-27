@@ -17,9 +17,15 @@ public sealed record MachineRecipe(string Name, IReadOnlyList<ushort> InputIds, 
     public IReadOnlyList<CraftingRecipe.Ingredient>? Ingredients { get; init; }
 
     /// <summary>A crafting recipe as a whole: every ingredient it takes, crafted from chests rather than held as a stack
-    /// (it takes no stack, <see cref="InputIds"/> empty).</summary>
+    /// (it takes no stack, <see cref="InputIds"/> empty). The tool of the upgrade it names, if any, is worn in those chests
+    /// like an ingredient (<see cref="Stations.StationUpgrade.WornIngredient"/>).</summary>
     public static MachineRecipe Whole(CraftingRecipe recipe) =>
-        new(recipe.Name, [], 0, recipe.ResultId, recipe.ResultCount, []) { Ingredients = recipe.Ingredients };
+        new(recipe.Name, [], 0, recipe.ResultId, recipe.ResultCount, [])
+        {
+            Ingredients = recipe.Upgrade is { } upgrade
+                ? [.. recipe.Ingredients, upgrade.WornIngredient]
+                : recipe.Ingredients,
+        };
 
     /// <summary>The parts of a mix the machine holds side by side, each in a stack of its own, and how many of each a unit
     /// takes (black powder's saltpeter, sulfur and charcoal; the first is <see cref="InputIds"/>' one id); null for a

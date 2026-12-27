@@ -89,7 +89,7 @@ internal sealed class IntentReplay
                 default:
                     // A station-made craft is judged by the stations round the player in the server's own world
                     if (intent.Action == NetInventoryAction.Craft)
-                        CraftingStations.Refresh(player.Inventory.NearStations, _state.World.GetChunkManager(), player.Position);
+                        _state.World.Interactions.Upgrades.RefreshNear(player.Inventory, player.Position);
                     accepted = InventoryIntentRules.Apply(player.Inventory, intent, player.Creative);
                     if (accepted && intent.Action == NetInventoryAction.BindCircle) player.Quests.OnCircleBound();
                     break;
@@ -299,6 +299,8 @@ internal sealed class IntentReplay
                 return BookScanReplay.Cancel(player);
             case NetIntentKind.OrbTable:
                 return _state.World.Interactions.Arcana.OrbTable.Apply((intent.X, intent.Y, intent.Z), context, intent.TableMove);
+            case NetIntentKind.TakeStationTool:
+                return _state.World.Interactions.Upgrades.TryTake((intent.X, intent.Y, intent.Z), intent.Slot, context);
             case NetIntentKind.PickRecipe:
                 return SideConfigInteraction.IsWrench(player.Inventory.HeldItem)
                        && Vector3.Distance(intent.Eye, intent.Cell + new Vector3(0.5f)) <= World.InteractionReach + 1f

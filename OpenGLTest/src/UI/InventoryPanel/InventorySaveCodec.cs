@@ -262,6 +262,7 @@ public static class InventorySaveCodec
         ImportStore(data.Misc, InventoryCategory.Misc, inventory.Misc, dropped);
         ImportTools(inventory, data, dropped);
         MigrateLanterns(inventory, data.Blocks);
+        MigrateStackedTools(inventory, data.Misc);
         inventory.Equipment.Restore(data.Equipped);
         MarkOwned(inventory);
         ImportHotbar(inventory, data);
@@ -310,7 +311,7 @@ public static class InventorySaveCodec
         foreach (var entry in entries)
         {
             if (entry == null) continue;
-            if (SaveNames.TryResolve(entry.Name, out var legacy) && LanternState.IsLantern(legacy)) continue;
+            if (SaveNames.TryResolve(entry.Name, out var legacy) && (LanternState.IsLantern(legacy) || WasStacked(legacy))) continue;
             if (!SaveNames.TryResolve(entry.Name, out var id) || Inventory.CategoryOf(id) != category)
             {
                 dropped.Add(entry.Name ?? "(no name)");
@@ -353,6 +354,20 @@ public static class InventorySaveCodec
         foreach (var entry in entries)
             if (entry != null && SaveNames.TryResolve(entry.Name, out var id) && LanternState.IsLantern(id))
                 for (var i = 0; i < Math.Clamp(entry.Count ?? 0, 0, Inventory.BlockCapacity); i++)
+                    inventory.Tools.Add(new ItemStack(inventory.AllocateInstanceId(), id));
+    }
+
+    /// <summary>Whether <paramref name="id"/> is an item with durability, which an older save may hold as a plain stack
+    /// from before it wore (the handsaw): each unit comes back as an unworn instance.</summary>
+    internal static bool WasStacked(ushort id) =>
+        ItemRegistry.TryGet(id) is { MaxDurability: > 0, StorageCategory: InventoryCategory.Tools };
+
+    private static void MigrateStackedTools(Inventory inventory, List<PlayerSaveData.StackData>? entries)
+    {
+        if (entries == null) return;
+        foreach (var entry in entries)
+            if (entry != null && SaveNames.TryResolve(entry.Name, out var id) && WasStacked(id))
+                for (var i = 0; i < Math.Clamp(entry.Count ?? 0, 0, Inventory.MiscCapacity); i++)
                     inventory.Tools.Add(new ItemStack(inventory.AllocateInstanceId(), id));
     }
 
@@ -478,9 +493,9 @@ public static class InventorySaveCodec
                    && !inventory.Equipment.IsEquipped(instance)
                 ? new HotbarSlot(true, 0, instance)
                 : HotbarSlot.Empty;
-        if (SaveNames.TryResolve(slot.Name, out var lanternId) && LanternState.IsLantern(lanternId)
-            && inventory.Tools.FirstOrDefault(t => t.DefinitionId == lanternId) is { } lantern)
-            return new HotbarSlot(true, 0, lantern.InstanceId);
+        if (SaveNames.TryResolve(slot.Name, out var stackedId) && (LanternState.IsLantern(stackedId) || WasStacked(stackedId))
+            && inventory.Tools.FirstOrDefault(t => t.DefinitionId == stackedId) is { } unstacked)
+            return new HotbarSlot(true, 0, unstacked.InstanceId);
         if (SaveNames.TryResolve(slot.Name, out var id) && inventory.StoreOf(id) != null
             && inventory.CountFor(id) > 0)
             return new HotbarSlot(false, id, 0);

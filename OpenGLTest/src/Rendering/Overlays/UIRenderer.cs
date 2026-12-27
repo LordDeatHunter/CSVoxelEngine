@@ -14,6 +14,7 @@ using VoxelEngine.Rendering.Overlays.Climate;
 using VoxelEngine.Rendering.Overlays.Fishing;
 using VoxelEngine.Rendering.Overlays.Menus;
 using VoxelEngine.Rendering.Overlays.Navigation;
+using VoxelEngine.Rendering.Overlays.Stations;
 using VoxelEngine.Rendering.Overlays.Widgets;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Widgets;
@@ -182,6 +183,8 @@ public class UIRenderer : IDisposable
     internal SideConfigRenderer SideConfig { get; }
     /// <summary>The orb table's screen.</summary>
     internal OrbTableScreenRenderer OrbTable { get; }
+    /// <summary>A crafting station's window of tools.</summary>
+    internal StationToolsRenderer StationTools { get; }
     /// <summary>The sign's edit screen.</summary>
     internal SignRenderer Sign { get; }
     /// <summary>The magnifying glass's search screen.</summary>
@@ -364,6 +367,7 @@ public class UIRenderer : IDisposable
         FishingBar = new FishingBarRenderer(this);
         SideConfig = new SideConfigRenderer(this);
         OrbTable = new OrbTableScreenRenderer(gl, this);
+        StationTools = new StationToolsRenderer(this);
         Sign = new SignRenderer(this);
         ChestFilter = new ChestFilterRenderer(this);
         AmountMenu = new AmountMenuRenderer(this);

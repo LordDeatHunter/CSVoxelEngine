@@ -78,6 +78,7 @@ internal sealed class GameplayInput
         Forge = new ForgeInput(inputManager, renderManager, session);
         SideConfig = new SideConfigInput(inputManager, renderManager, session);
         OrbTable = new OrbTableInput(inputManager, renderManager, session, panelInput);
+        StationTools = new StationToolsInput(inputManager, renderManager, session);
         Sign = new SignInput(inputManager, renderManager, session);
         ChestFilter = new ChestFilterInput(inputManager, renderManager, session);
         CompassPanel = new CompassPanelInput(inputManager, renderManager);
@@ -101,6 +102,9 @@ internal sealed class GameplayInput
 
     /// <summary>The orb table's screen, opened by a right-click on an orb table with no orb in hand that goes on it.</summary>
     internal OrbTableInput OrbTable { get; }
+
+    /// <summary>A crafting station's window of tools, opened by a crouched right-click on it.</summary>
+    internal StationToolsInput StationTools { get; }
 
     /// <summary>The sign's edit screen, opened by an empty hand's right-click on a sign.</summary>
     internal SignInput Sign { get; }
@@ -135,7 +139,7 @@ internal sealed class GameplayInput
     /// the rod's bait menu, the quest book or the map screen is open.</summary>
     /// <summary>Whether a screen that owns the mouse is up.</summary>
     internal bool PanelOpen => inventoryView.IsOpen || arcanaInput.IsOpen || waystoneInput.IsOpen || Forge.IsOpen
-                              || SideConfig.IsOpen || OrbTable.IsOpen || CompassPanel.IsOpen || TypingScreenUp || Fishing.MenuOpen || Book.MenuOpen || QuestBook.IsOpen || Map.IsOpen;
+                              || SideConfig.IsOpen || OrbTable.IsOpen || StationTools.IsOpen || CompassPanel.IsOpen || TypingScreenUp || Fishing.MenuOpen || Book.MenuOpen || QuestBook.IsOpen || Map.IsOpen;
 
     // Whether Enter or "/" may open the chat: from play, or over the map or the quest book, which only draw under it (not
     // while a field over them is typing). Any other panel owns the keyboard.
@@ -224,6 +228,7 @@ internal sealed class GameplayInput
         Forge.Close();
         SideConfig.Close();
         OrbTable.Close();
+        StationTools.Close();
         Sign.Close();
         ChestFilter.Close();
         CompassPanel.Close();
@@ -423,6 +428,8 @@ internal sealed class GameplayInput
                 SideConfig.Close();
             else if (OrbTable.IsOpen)
                 OrbTable.Back();
+            else if (StationTools.IsOpen)
+                StationTools.Close();
             else if (Fishing.MenuOpen)
                 Fishing.CloseMenu();
             else if (Book.MenuOpen)
@@ -494,6 +501,8 @@ internal sealed class GameplayInput
                 SideConfig.Close();
             else if (OrbTable.IsOpen)
                 OrbTable.Back();
+            else if (StationTools.IsOpen)
+                StationTools.Close();
             else if (Fishing.MenuOpen)
                 Fishing.CloseMenu();
             else if (Book.MenuOpen)
@@ -659,6 +668,9 @@ internal sealed class GameplayInput
                 // An orb table opens its screen
                 if (outcome == RightClickOutcome.OrbTable && rightPressed)
                     OrbTable.Open(w, w.RightClick.LastOrbTableCell);
+                // A crouched click on a workbench opens the window of the tools on it
+                if (outcome == RightClickOutcome.StationTools && rightPressed)
+                    StationTools.Open(w, w.RightClick.LastStationToolsCell);
                 // An empty hand on a sign opens it to write
                 if (outcome == RightClickOutcome.Sign && rightPressed)
                     Sign.Open(w, w.RightClick.LastSignCell);
@@ -726,6 +738,7 @@ internal sealed class GameplayInput
             Forge.Close(recapture: false);
             SideConfig.Close(recapture: false);
             OrbTable.Close(recapture: false);
+            StationTools.Close(recapture: false);
             Sign.Close(recapture: false);
             ChestFilter.Close(recapture: false);
             CompassPanel.Close(recapture: false);
@@ -735,6 +748,7 @@ internal sealed class GameplayInput
         Forge.Update(w);
         SideConfig.Update(w);
         OrbTable.Update(w);
+        StationTools.Update(w);
         Sign.Update(w);
         ChestFilter.Update(w);
         CompassPanel.Update(w);
