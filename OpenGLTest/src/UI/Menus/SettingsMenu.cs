@@ -135,6 +135,8 @@ public static class SettingsRows
             () => GameSettings.ContactAo, v => GameSettings.ContactAo = v),
         new SliderRow("Graphics", "Leaf Sway", 0f, LeafSwayMax, 2, "",
             () => GameSettings.LeafSway, v => GameSettings.LeafSway = v),
+        new OptionsRow("Graphics", "Plants Move Away", FloraPushLevels.Names,
+            () => GameSettings.FloraPush, v => GameSettings.FloraPush = v),
         new SliderRow("Graphics", "Sun Size", SunSizeMin, SunSizeMax, 1, "deg",
             () => GameSettings.SunSize, v => GameSettings.SunSize = v),
         new SliderRow("Graphics", "Sun Glow", 0f, SunGlowMax, 2, "",

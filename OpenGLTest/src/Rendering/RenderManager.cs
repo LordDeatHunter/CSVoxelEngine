@@ -6,6 +6,7 @@ using Silk.NET.Maths;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Arcana;
+using VoxelEngine.Effects.Flora;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Effects.Sky;
 using VoxelEngine.Effects.Surfaces;
@@ -471,6 +472,9 @@ public class RenderManager : IDisposable
 
     /// <summary>This frame's lava disturbances, packed for the world programs (<see cref="LavaStirUniforms"/>).</summary>
     internal LavaStirField LavaStirs { get; } = new();
+
+    /// <summary>This frame's bodies that push plants aside, for the world and shadow programs (<see cref="FloraPushUniforms"/>).</summary>
+    internal FloraPushField FloraPush { get; } = new();
 
     /// <summary>This frame's struck forcefield, for the world programs (<see cref="ForcefieldUniforms"/>).</summary>
     internal ForcefieldHit StruckForcefield { get; set; } = ForcefieldHit.None;
@@ -1196,6 +1200,7 @@ public class RenderManager : IDisposable
         program.SetUniform("uWaterCausticStrength", GameSettings.WaterCaustics);
         RippleUniforms.Apply(program, WaterRipples);
         LavaStirUniforms.Apply(program, LavaStirs);
+        FloraPushUniforms.Apply(program, FloraPush);
         ForcefieldUniforms.Apply(program, StruckForcefield);
         TremblingTower.Apply(program);
         program.SetUniform("uLightViewProj", _nearShadow.ViewProj);

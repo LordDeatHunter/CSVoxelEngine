@@ -931,6 +931,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   CopyScene snapshots the frame's color/depth to units 3/4
                                #   for the water pass's refraction (see Water rendering above)
       ForcefieldUniforms.cs    # uploads the forcefield film's look and the hit that dissolves it to a world program's uForcefield* uniforms
+      FloraPushUniforms.cs     # uploads the bodies that push plants (FloraPushField) to a world or shadow program's uFloraPush* uniforms
       LavaStirUniforms.cs      # uploads the lava stirs (LavaStirField) and their look to a world program's uLavaStir* uniforms
       RippleUniforms.cs        # uploads the splash ripples (RippleField) and their wave packet to a world program's uRipple* uniforms
       ShadowCascade.cs         # one sun shadow cascade: radius, map size, depth FBO/texture, texel-stepped center (StepCenter) and light view-proj;

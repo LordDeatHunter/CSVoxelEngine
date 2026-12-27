@@ -80,6 +80,8 @@ public struct Vertex
     /// below this, so a pond above sea level measures from its own surface. Also keeps the
     /// struct at 32 bytes.
     /// <para>On a vertex with face code 6 it holds the normal (<see cref="SetModelNormal"/>), which only a dry one has.</para>
+    /// <para>On a vertex of a plant that bends (<see cref="IsRooted"/>) it holds the plant's <see cref="StemCode"/>; such a
+    /// face is never submerged.</para>
     /// <para>On a fluid quad (alpha byte 254) the same ushort instead carries the flow code
     /// (<see cref="EncodeWaterFlow"/>), one per vertex, i.e. per top corner of the cell
     /// (<see cref="FluidFlow.Corner"/>); 0 means still. That is safe because the shader reads the
@@ -214,6 +216,11 @@ public struct Vertex
 
     /// <summary><see cref="Normal"/> bit 5: the leaf-wave shader sways this vertex.</summary>
     public readonly bool IsSwaying => (Normal & SwayBit) != 0;
+
+    /// <summary>The vertex belongs to a plant that stands in the ground and leans away from bodies (<c>FloraPush</c> in the
+    /// vertex shaders): it sways, is not submerged and its <see cref="WaterSurface"/> holds a <see cref="StemCode"/>. A
+    /// canopy leaf sways too, but a dry one has nothing there and a submerged one the flag.</summary>
+    public readonly bool IsRooted => (Normal & (SwayBit | SubmergedBit)) == SwayBit && WaterSurface != 0;
 
     /// <summary>
     /// How far the wind moves this vertex, 0..1: on a swaying vertex (<see cref="IsSwaying"/>) the

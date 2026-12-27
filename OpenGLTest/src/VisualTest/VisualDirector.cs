@@ -555,6 +555,13 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "florapush":
+                // The Plants Move Away setting for this run only (never saved)
+                GameSettings.FloraPush = Math.Clamp(step.Tier, 0, FloraPushLevels.Names.Length - 1);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} florapush {FloraPushLevels.Names[GameSettings.FloraPush]}");
+                Advance();
+                break;
+
             case "guiscale":
             {
                 // In memory only: the UI pass picks it up on its next frame

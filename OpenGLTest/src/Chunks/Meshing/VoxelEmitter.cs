@@ -325,6 +325,12 @@ internal ref struct VoxelEmitter
         // Canopy leaves and plants ride the wind in the vertex shader; everything else stays
         // planted. A rooted plant's per-vertex weight rides the alpha byte (ModelVertexAlpha).
         var sway = type.Sway ? 1f : 0f;
+        // A plant standing in the ground also leans away from bodies, by its stem (StemCode). One that hangs does not, nor
+        // does one in a column of its own kind (kelp): each of its cells would lean by itself and tear the column
+        var stemHeight = type is { SwaysFromRoot: true, SupportAbove: false }
+                         && padded[pIdx + FaceNeighborDelta[4]] != blockId && padded[pIdx + FaceNeighborDelta[5]] != blockId
+            ? type.SwayTopY - type.SwayBaseY
+            : 0f;
         var lightBase = LightIdx(x, y, z);
         var quads = model.Quads;
         // A sub-cell model block (a cross-shaped plant) can be climate-tinted on every quad, in the color of the turf
@@ -386,7 +392,7 @@ internal ref struct VoxelEmitter
                 // A neighbor that would read as black light is exactly one that occludes,
                 // and that face is already gone, so no fallback is needed here.
                 lightCell = lightBase + LightFaceDelta[cullFace];
-                submerged = BlockType.HoldsFluid(neighbor);
+                submerged = stemHeight == 0f && BlockType.HoldsFluid(neighbor);
                 // The water surface the caustics measure depth from: this face's own body
                 // of water, resolved exactly as the greedy pass keys it
                 if (submerged)
@@ -423,7 +429,7 @@ internal ref struct VoxelEmitter
                 {
                     var vertex = new Vertex(basePos + positions[j], 255, 255, 255,
                         ChunkMesher.ModelVertexAlpha(type, positions[j].Y), uvs[j], quad.Tile,
-                        sun, block, lit, sway, submerged, waterSurface, flatTint);
+                        sun, block, lit, sway, submerged, StemCode.Word(positions[j], stemHeight, waterSurface), flatTint);
                     dstVertices.Add(modelTint is { } palette ? ChunkMesher.ApplyModelTint(vertex, fields.Field(palette)) : vertex);
                 }
             }
@@ -490,7 +496,7 @@ internal ref struct VoxelEmitter
 
                     var vertex = new Vertex(basePos + positions[j], shade, shade, shade,
                         ChunkMesher.ModelVertexAlpha(type, positions[j].Y), uvs[j], quad.Tile,
-                        vSun, vBlock, normal, sway, submerged, waterSurface, vTint);
+                        vSun, vBlock, normal, sway, submerged, StemCode.Word(positions[j], stemHeight, waterSurface), vTint);
                     dstVertices.Add(modelTint is { } palette ? ChunkMesher.ApplyModelTint(vertex, fields.Field(palette)) : vertex);
                     (tShade[j], tSun[j], tBlock[j], tTint[j]) = (shade, vSun, vBlock, vTint);
                 }
@@ -504,7 +510,7 @@ internal ref struct VoxelEmitter
                 {
                     var vertex = new Vertex(basePos + positions[j], shade, shade, shade,
                         ChunkMesher.ModelVertexAlpha(type, positions[j].Y), uvs[j], quad.Tile,
-                        sun, block, normal, sway, submerged, waterSurface, flatTint);
+                        sun, block, normal, sway, submerged, StemCode.Word(positions[j], stemHeight, waterSurface), flatTint);
                     dstVertices.Add(modelTint is { } palette ? ChunkMesher.ApplyModelTint(vertex, fields.Field(palette)) : vertex);
                 }
             }

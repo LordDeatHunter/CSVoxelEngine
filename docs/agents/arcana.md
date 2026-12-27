@@ -476,7 +476,7 @@ the client's own prediction of the server's rule, so a client tells the same.
   drops falling off the arc and a crown of the splash strip and spray where it lands, all computed from the clock),
   `GustForm` (air: one wide short blast that
   shoves mobs, drops and arrows, with a `GustBody` crescent sweeping out that tears chips off the plants and the
-  ground under its front where frames are drawn, `Shapes/GustSweep`; the sway takes no local push, so torn grass and
+  ground under its front where frames are drawn, `Shapes/GustSweep`; only bodies push plants aside, so torn grass and
   dust show the gust instead), `VinesForm` (growth: a `VineRunBody` creeps
   along the ground, branches, holds the mobs it reaches and leaves `VineBody` runners that wither), `ChainForm`
   (storm: instant, an `ArcBody` to what the aim meets and on through `ChainJumps`, farther through water, wet mobs and
