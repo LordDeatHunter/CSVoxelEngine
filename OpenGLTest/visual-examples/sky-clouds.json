@@ -6,9 +6,9 @@
   // middle of the sky, level and down, and from under the islands up.
   "steps": [
     { "op": "fly", "on": true },
-    { "op": "teleport", "pos": [-193.5, 798.5, 42.5], "yaw": 45, "pitch": 0 },
+    { "op": "teleport", "pos": [-103.5, 797.5, 42.5], "yaw": 135, "pitch": 0 },
     { "op": "wait", "seconds": 30 },
-    { "op": "teleport", "pos": [-193.5, 798.5, 42.5], "yaw": 45, "pitch": 0 },
+    { "op": "teleport", "pos": [-103.5, 797.5, 42.5], "yaw": 135, "pitch": 0 },
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "worm_level", "hideHud": true },
     { "op": "teleport", "pos": [-148.5, 765.5, 126.5], "yaw": -90, "pitch": 38 },

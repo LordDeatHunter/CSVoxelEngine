@@ -145,7 +145,7 @@ public static class SkyCloudBatches
             var capY = lowestTop - 1 - SkyIslandConfig.CloudNestTopClearance;
             var waistY = MathF.Min(island.BaseY - 0.5f * (island.BaseY - plan.Body.LowY), capY - 1f);
             if (capY < plan.Body.LowY + 2 || capY >= slotBottom + SlotHeight) continue;
-            var collar = LobedCumulus.Grow(CloudForm.Collar, island.CenterX, waistY, island.CenterZ, radius, 1f,
+            var collar = LobedCumulus.Grow(CloudForm.Collar, island.CenterX, waistY, island.CenterZ, radius, SkyIslandConfig.CloudNestMainShare,
                 SkyIslandConfig.CloudNestFlatness, capY, hash);
             if (collar.Bounds.MinY < slotBottom) continue;
             if (RuinPlacement.TryFindSkySite(island, out _, out _, out _, out _, out _)

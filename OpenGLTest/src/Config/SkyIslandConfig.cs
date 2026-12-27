@@ -499,8 +499,10 @@ public static class SkyIslandConfig
     /// <summary>How flat a lobe is: its vertical radius over its horizontal one.</summary>
     public const float CloudLobeFlatness = 0.6f;
 
-    /// <summary>The same of a collar, a wide shallow bowl.</summary>
+    /// <summary>The same of a collar, a wide shallow bowl, and the share of its radius its main lobe takes: the rest is left
+    /// to the smaller lobes that break up its outline.</summary>
     public const float CloudNestFlatness = 0.4f;
+    public const float CloudNestMainShare = 0.74f;
 
     /// <summary>The chance a cell's slot first tries to wrap one of its small islands in a cloud collar.</summary>
     public const float CloudNestChance = 0.25f;

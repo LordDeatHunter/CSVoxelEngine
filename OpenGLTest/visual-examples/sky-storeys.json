@@ -1,26 +1,26 @@
 {
   // The sky from where a player stands: islands of every size above, level with and below each other. Run from OpenGLTest/
   // with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-storeys.json; shots land in visual/sky-storeys/. Default seed.
-  // From the ground of a wide flat island (-186, 853, 212): level, up, down. Hovering between islands at y 640: level, up, down.
+  // From the ground of a cluster island (-116, 530, -28), level and up, and from the back of the arch (-32, 672, 244). Hovering between islands at y 640: level, up, down.
   // From the coast of the high landmass (-15, 866, 735): out and down. Low over the origin and near the sky's top, and the
   // [M] map at both.
   "steps": [
     { "op": "fly", "on": true },
-    { "op": "teleport", "pos": [-198.5, 855.6, 256.5], "yaw": -140, "pitch": 5 },
+    { "op": "teleport", "pos": [-114.5, 535.7, -47.5], "yaw": 240, "pitch": 6 },
     { "op": "wait", "seconds": 30 },
-    { "op": "teleport", "pos": [-198.5, 855.6, 256.5], "yaw": -140, "pitch": 5 },
+    { "op": "teleport", "pos": [-114.5, 535.7, -47.5], "yaw": 240, "pitch": 6 },
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "ground_level", "hideHud": true },
-    { "op": "teleport", "pos": [-198.5, 855.6, 256.5], "yaw": -140, "pitch": 50 },
+    { "op": "teleport", "pos": [-114.5, 535.7, -47.5], "yaw": 240, "pitch": 48 },
     { "op": "wait", "seconds": 1 },
-    { "op": "teleport", "pos": [-198.5, 855.6, 256.5], "yaw": -140, "pitch": 50 },
+    { "op": "teleport", "pos": [-114.5, 535.7, -47.5], "yaw": 240, "pitch": 48 },
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "ground_up", "hideHud": true },
-    { "op": "teleport", "pos": [-198.5, 855.6, 256.5], "yaw": 40, "pitch": -18 },
-    { "op": "wait", "seconds": 1 },
-    { "op": "teleport", "pos": [-198.5, 855.6, 256.5], "yaw": 40, "pitch": -18 },
+    { "op": "teleport", "pos": [-36.5, 697.7, 244.5], "yaw": 158, "pitch": -8 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "teleport", "pos": [-36.5, 697.7, 244.5], "yaw": 158, "pitch": -8 },
     { "op": "wait", "seconds": 0.6 },
-    { "op": "screenshot", "name": "ground_down", "hideHud": true },
+    { "op": "screenshot", "name": "on_the_arch", "hideHud": true },
     { "op": "teleport", "pos": [40.5, 640.5, 40.5], "yaw": -60, "pitch": -4 },
     { "op": "wait", "seconds": 25 },
     { "op": "teleport", "pos": [40.5, 640.5, 40.5], "yaw": -60, "pitch": -4 },
