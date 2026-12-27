@@ -1,7 +1,7 @@
 {
   // Fresh Cheese: what a bucket of milk sets into in a casting basin (recipes/cast/fresh_cheese.json). Stage 0 waits; salt
-  // rubbed in (stageWork) starts it aging, and from then on its random ticks (age, about a minute and a half each) take it
-  // through stages 1 to 3 and into a cheese wheel. Broken early it comes back fresh, the salt lost.
+  // rubbed in (stageWork) starts its timer (aging), which takes it through stages 1 to 3, a third of the time each, and into a
+  // cheese wheel. Broken early it comes back fresh, the salt lost.
   "name": "Fresh Cheese",
   "description": "Set it down and rub it with salt. Left alone it ages into a cheese wheel.",
   "sfx": "hit_snow",
@@ -14,7 +14,7 @@
   ],
   "stageNames": ["Fresh Cheese", "Salted Cheese", "Aging Cheese", "Nearly Ripe Cheese"],
   "stageWork": { "item": "item/salt", "stage": 0 },
-  "randomTick": { "behavior": "age", "becomes": "block/cheese_wheel" },
+  "aging": { "seconds": 240, "becomes": "block/cheese_wheel" },
   "hardness": 0.6,
   "castsAO": false,
   "collidesByHitbox": true,

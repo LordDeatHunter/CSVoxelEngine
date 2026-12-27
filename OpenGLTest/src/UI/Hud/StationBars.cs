@@ -173,6 +173,10 @@ public static class StationBars
             ? [new StationBar("Tanning", TanningRules.Progress01(state, bath), StationBarKind.Progress)]
             : null;
 
+    /// <summary>The bar of an aging block (a salted cheese): how far it has aged, or null when it does not.</summary>
+    public static List<StationBar>? Aging(float? progress01) =>
+        progress01 is { } progress ? [new StationBar("Aging", progress, StationBarKind.Progress)] : null;
+
     /// <summary>The bar of a work station with a recipe picked: how far it has been worked.</summary>
     public static List<StationBar>? WorkStation(WorkStationManager.State? state) =>
         state?.Selected is { } recipe

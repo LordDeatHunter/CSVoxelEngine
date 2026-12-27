@@ -581,8 +581,10 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             }
 
             case "tickspeed":
-                // The random tick and the weather draw this many times faster, for a scenario that films a snowfall
+                // The random tick, the weather draw and the aging blocks this many times faster, for a scenario that films
+                // a snowfall or a cheese ripening
                 world.RandomTicks.Speed = step.Scale;
+                world.Smithing.Aging.Speed = step.Scale;
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} tickspeed {step.Scale}");
                 Advance();
                 break;

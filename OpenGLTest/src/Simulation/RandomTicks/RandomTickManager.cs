@@ -88,7 +88,6 @@ public sealed class RandomTickManager
         var farmland = new FarmlandTick();
         var ripen = new Ripen();
         var melt = new Melt();
-        var age = new Age();
         var ticking = new List<char>();
         foreach (var type in BlockType.Types.Values)
         {
@@ -99,7 +98,6 @@ public sealed class RandomTickManager
                 RandomTickKind.GrowDown => growDown,
                 RandomTickKind.Farmland => farmland,
                 RandomTickKind.Ripen => ripen,
-                RandomTickKind.Age => age,
                 RandomTickKind.Melt => (IRandomTickBehavior)melt,
                 _ => null,
             };
@@ -132,6 +130,15 @@ public sealed class RandomTickManager
             _next = (_next + 1) % RadiusOffsets.Length;
         }
         _weatherDraw.Update(passes, _cells, foci, inputs);
+        _cells.FlushDirty();
+    }
+
+    /// <summary>Turns one cell into <paramref name="id"/> with <paramref name="state"/> outside the draw, through the same
+    /// edit path as a tick's change (<see cref="RandomTickCells.Replace"/>): a block that aged (<see cref="Aging.AgingManager"/>).</summary>
+    internal void Replace(ChunkManager chunks, (int X, int Y, int Z) cell, ushort id, byte state)
+    {
+        _cells.BeginFrame(chunks);
+        _cells.Replace(cell.X, cell.Y, cell.Z, id, state);
         _cells.FlushDirty();
     }
 

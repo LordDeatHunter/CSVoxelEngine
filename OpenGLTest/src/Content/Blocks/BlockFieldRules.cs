@@ -509,17 +509,9 @@ internal static class BlockFieldRules
             "farmland" => RandomTickKind.Farmland,
             "ripen" => RandomTickKind.Ripen,
             "melt" => RandomTickKind.Melt,
-            "age" => RandomTickKind.Age,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has randomTick.behavior '{tick.Behavior}'; expected grassSpread, soak, growDown, farmland, ripen, melt or age."),
+                $"Block '{path}' has randomTick.behavior '{tick.Behavior}'; expected grassSpread, soak, growDown, farmland, ripen or melt."),
         };
-        if (kind == RandomTickKind.Age)
-        {
-            if (tick.Becomes == null || tick.Target != null || definition.StageWork == null)
-                throw new InvalidOperationException(
-                    $"Block '{path}' ages by random tick; that takes a randomTick.becomes, no target, and a stageWork to start it.");
-            return kind;
-        }
         var linked = kind is not (RandomTickKind.GrowDown or RandomTickKind.Ripen or RandomTickKind.Melt);
         if (linked && (tick.Target == null || tick.Becomes == null))
             throw new InvalidOperationException(

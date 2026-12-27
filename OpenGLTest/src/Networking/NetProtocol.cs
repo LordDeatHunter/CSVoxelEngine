@@ -818,8 +818,10 @@ public static class NetFraming
     /// 231: a tamed animal's bond says whether it has settled where it stays
     /// (<see cref="Entities.Taming.TameBond.SettledBit"/>); an older client would show it standing.
     /// 232: a cell change's placed mark is a byte of marks, with one for a block that was broken
-    /// (<see cref="NetCellChange.Broken"/>); an older peer would read a broken cell as a placed one.</summary>
-    public const int ProtocolVersion = 232;
+    /// (<see cref="NetCellChange.Broken"/>); an older peer would read a broken cell as a placed one.
+    /// 233: the stations a peer is sent end their works with the timers of the aging blocks
+    /// (<see cref="Simulation.Aging.AgingManager"/>); an older peer would misread what follows.</summary>
+    public const int ProtocolVersion = 233;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

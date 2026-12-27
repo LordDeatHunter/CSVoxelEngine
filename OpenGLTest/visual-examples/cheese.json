@@ -1,7 +1,8 @@
 {
   // Milk to cheese (docs/agents/recipes-and-metalworks.md, "Cheese"): VOXEL_TIME=147, about two minutes, on a flat test world.
   // pouring, setting, set: a bucket of milk in a casting basin; stages: every stage of the cheese and the wheel, from both sides;
-  // salted, ripe, cut_*: one cheese salted, aged on fast random ticks and cut with a knife.
+  // salted, aging, ripe, cut_*: one cheese salted, aged on a fast timer (its bar under the crosshair) and cut with a knife,
+  // a wedge with the right button and one with the left.
   "testWorld": { "floor": { } },
   "output": "visual/cheese",
   "steps": [
@@ -44,7 +45,9 @@
     { "op": "wait", "seconds": 0.4 },
     { "op": "screenshot", "name": "salted" },
     { "op": "tickspeed", "scale": 60 },
-    { "op": "wait", "seconds": 12 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "aging" },
+    { "op": "wait", "seconds": 4 },
     { "op": "tickspeed", "scale": 1 },
     { "op": "screenshot", "name": "ripe" },
     { "op": "give", "block": "item/flint_knife" },
@@ -52,8 +55,7 @@
     { "op": "player", "action": "use" },
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "cut_1" },
-    { "op": "player", "action": "use" },
-    { "op": "wait", "seconds": 0.6 },
+    { "op": "swing", "seconds": 0.6 },
     { "op": "screenshot", "name": "cut_2" },
     { "op": "give", "block": "item/cheese" },
     { "op": "look", "pitch": 0 },

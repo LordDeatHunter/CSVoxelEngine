@@ -6,7 +6,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Interaction;
 
 /// <summary>A held left button belongs to what it met first: mining goes on whatever mob comes past the aim, and a press
-/// that met a mob fights before it mines.</summary>
+/// that met a mob fights before it mines. A knife on a cheese wheel cuts once a press.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class MiningHoldTests : IDisposable
@@ -69,6 +69,28 @@ public sealed class MiningHoldTests : IDisposable
         Hold(1, holding: false);
         Hold(1);
         Assert.False(_world.LeftClick.IsBreaking);
+    }
+
+    [Fact]
+    public void AKnifeCutsOneWedgeOffACheeseAPressHoweverLongItIsHeld()
+    {
+        var wheel = ContentRegistry.RequireBlock("cheese_wheel");
+        var chunks = _world.GetChunkManager();
+        var chunk = chunks.ChunkAt(0, 300, -3)!;
+        chunk.ClearBlockAt(new Vector3(0f, 300f, -3f));
+        Assert.True(chunk.PlaceBlockAt(new Vector3(0f, 300f, -3f), wheel.Id, chunks));
+        _world.Camera.TestTeleport(_eye with { X = 0.35f }, yaw: -90f, pitch: -6f);
+        var knife = ContentRegistry.RequireItem("flint_knife");
+        Assert.True(_world.Inventory.Add(knife.Id));
+        Assert.True(_world.Inventory.PickBlock(knife.Id));
+
+        for (var cut = 1; cut <= wheel.StageCount; cut++)
+        {
+            Hold(60);
+            Assert.Equal(cut, _world.Inventory.CountFor(wheel.StageWork!.GivesId));
+            Hold(1, holding: false);
+        }
+        Assert.Equal(0, chunks.GetBlockGlobal(0, 300, -3));
     }
 
     [Fact]

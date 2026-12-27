@@ -874,6 +874,10 @@ has `BlockCrumbles.ShowBroken` break those blocks from the geometry they still h
 are many. A cell the client broke itself is already clear and shows nothing twice. `NetCellChangeCodecTests`, `BlockCrumblesTests`,
 `GameServerTests.ABreakReachesEveryClientMarkedAsOneAndAPlainEditDoesNot`.
 
+**Aging blocks (version 233).** The works in the station snapshot end with the timers of the aging blocks (a salted cheese:
+its cell, block and seconds, `AgingManager.WriteNet`), after the drying racks; a client only shows them. A knife's left-click on a
+cheese wheel is a `Hammer` intent, which the server runs as the wheel's `stageWork`. `CheeseServerTests`.
+
 **The battle tower's last scene (version 200).** Each tower in `StationState` carries the clock of its end (a float in
 `TowerSceneConfig.ClockStepSeconds` steps, negative for none), so a client that joins in the middle shows the beam, the dissolving
 film and the trembling tower where they are; the dome's cells go through the block journal, the shots through `Scene`. `TowerSceneServerTests`,

@@ -67,7 +67,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ArcanaWorksOutlet.cs     # the arcana works' drops, sounds and item pipes in the world (IArcanaWorksOutlet)
       OrbTableInteraction.cs   # a player at an orb table: put an orb on, open the screen, judge and apply each press on it
       OrbTableMove.cs, OrbTableAction.cs # one press on the orb table's screen: pick, infuse, stop, put or take orbs
-      StageWorkInteraction.cs  # the right-click that works a staged block by hand (salt on a cheese, a knife on a wheel)
+      StageWorkInteraction.cs  # the click that works a staged block by hand (salt on a cheese, a knife on a wheel)
       ShearInteraction.cs      # the right-click with a knife that shears a cloud sheep
       DummyInteraction.cs      # the sneaking right-click that takes a training dummy back
       SignInteraction.cs       # the empty hand's right-click on a sign, which opens it to write

@@ -3,10 +3,10 @@ using VoxelEngine.Items;
 namespace VoxelEngine.Content.Blocks;
 
 /// <summary>
-/// What a right-click with the right thing in hand does to a cell of a staged block (its JSON <c>stageWork</c>,
+/// What a click with the right thing in hand does to a cell of a staged block (its JSON <c>stageWork</c>,
 /// <see cref="BlockType.StageWork"/>): it moves the cell one stage on, and past the last stage the block is gone. The
 /// thing is an <c>item</c>, of which one is spent (salt rubbed into a fresh cheese), or a tool of a <c>tool</c> tag, which
-/// is not (a knife cutting a wheel). <see cref="Interaction.StageWorkInteraction"/> runs it.
+/// is not and works it with either button (a knife cutting a wheel). <see cref="Interaction.StageWorkInteraction"/> runs it.
 /// </summary>
 /// <param name="ItemId">The item that works it and is spent, 0 when a tool does.</param>
 /// <param name="ToolTag">The item tag whose members work it, null when an item does.</param>

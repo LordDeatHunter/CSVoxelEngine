@@ -218,7 +218,7 @@ public sealed record BlockType
     internal static bool[] FallsById = new bool[256];
 
     // The blocks the palette sweeps look for (PaletteSweep): every power block, every part of a multiblock whose anchor
-    // is one, every pipe, every lantern (LanternManager). A chunk holding one joins its map's sweep index (ChunkMap.Swept) as the id is written
+    // is one, every pipe, every lantern (LanternManager), every aging block (AgingManager). A chunk holding one joins its map's sweep index (ChunkMap.Swept) as the id is written
     internal static bool[] SweptById = new bool[256];
 
     /// <summary>String id: the block's file name under <c>assets/data/blocks</c>.</summary>
@@ -1106,8 +1106,13 @@ public sealed record BlockType
     /// <summary>What harvesting a ripe cell yields and leaves (<c>harvest</c>), or null.</summary>
     public HarvestProfile? Harvest { get; init; }
 
-    /// <summary>What a right-click with an item or a tool does to a cell of it (<c>stageWork</c>), or null.</summary>
+    /// <summary>What a right-click with an item, or either click with a tool, does to a cell of it (<c>stageWork</c>), or
+    /// null.</summary>
     public StageWorkProfile? StageWork { get; init; }
+
+    /// <summary>How a cell of it ages on a timer once it was worked out of its first stage (<c>aging</c>), or null
+    /// (<see cref="Simulation.Aging.AgingManager"/>).</summary>
+    public AgingProfile? Aging { get; init; }
 
     /// <summary>The boxes of each stage (<c>stageHitboxes</c>), a stage past the last taking the last; null when
     /// <see cref="Hitboxes"/> fits them all.</summary>

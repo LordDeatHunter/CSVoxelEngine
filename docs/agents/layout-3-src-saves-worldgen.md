@@ -248,6 +248,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       KilnSnapshots.cs         # the kiln registry's stations.json and StationState shape (Capture, Restore, Write, Read)
       KilnManager.cs           # kiln block entities keyed by anchor: fuel, ignition, the crucible
                                #   slot and its melt loop, plus the multiblock integrity sweep
+      Aging/                   # blocks that age on a timer, namespace VoxelEngine.Simulation.Aging (see "Cheese")
+        AgingManager.cs        # timers keyed by cell (a salted cheese): the stages, what it becomes, the sweep, save and wire
       Drying/                  # the drying rack, namespace VoxelEngine.Simulation.Drying (see "Drying rack")
         DryingAir.cs           # what the air at a rack does: Dry, Roofed or Wet
         DryingRackManager.cs   # racks keyed by cell: the right-click, the drying tick, the sweep, save and wire
@@ -300,7 +302,6 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GrowDown.cs            # growDown: a vine grows into the air below its strand, up to VineMaxHangLength
         FarmlandTick.cs        # farmland: moisture stage, grow the crop on wet farmland, dry bare or covered reverts to dirt
         Ripen.cs               # ripen: a harvestable plant (cotton) grows one stage back toward ripe
-        Age.cs                 # age: a worked staged block (a salted cheese) ripens a stage per tick into its becomes
         Melt.cs                # melt: heat in reach takes snow a layer at a time and ice to air; warm snow thaws in the sun
       Weathering/              # what the weather and heat do to blocks, namespace VoxelEngine.Simulation.Weathering (see "Random ticks")
         WeatherDraw.cs         # the weather's own random draw of column tops near the players, beside the random tick

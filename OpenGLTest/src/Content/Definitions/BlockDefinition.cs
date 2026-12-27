@@ -659,11 +659,25 @@ public sealed class BlockDefinition
     /// in shape (a cut cheese). Omitted means <see cref="Hitbox"/> in every stage.</summary>
     public JsonElement[]? StageHitboxes { get; set; }
 
-    /// <summary>What a right-click with an item or a tool does to a cell (<see cref="StageWorkDefinition"/>); needs
+    /// <summary>What a right-click with an item, or either click with a tool, does to a cell (<see cref="StageWorkDefinition"/>); needs
     /// <see cref="Stages"/>.</summary>
     public StageWorkDefinition? StageWork { get; set; }
 
-    /// <summary>The <c>stageWork</c> object (<see cref="Blocks.StageWorkProfile"/>): a right-click moves the cell one stage
+    /// <summary>How a cell ages by itself on a timer once it was worked out of its first stage
+    /// (<see cref="AgingDefinition"/>); needs <see cref="Stages"/> and <see cref="StageWork"/>.</summary>
+    public AgingDefinition? Aging { get; set; }
+
+    /// <summary>The <c>aging</c> object (<see cref="Blocks.AgingProfile"/>).</summary>
+    public sealed class AgingDefinition
+    {
+        /// <summary>Seconds from the second stage's start until it is done; the stages share them evenly.</summary>
+        public float? Seconds { get; set; }
+
+        /// <summary>The block it turns into.</summary>
+        public string? Becomes { get; set; }
+    }
+
+    /// <summary>The <c>stageWork</c> object (<see cref="Blocks.StageWorkProfile"/>): a click moves the cell one stage
     /// on, and past the last one the block is gone.</summary>
     public sealed class StageWorkDefinition
     {
@@ -1468,7 +1482,7 @@ public sealed class BlockDefinition
     public sealed class RandomTickDefinition
     {
         /// <summary><c>"grassSpread"</c> | <c>"soak"</c> | <c>"growDown"</c> | <c>"farmland"</c> | <c>"ripen"</c> |
-        /// <c>"melt"</c> | <c>"age"</c>.</summary>
+        /// <c>"melt"</c>.</summary>
         public string? Behavior { get; set; }
 
         /// <summary>The block the behavior acts on or reacts to: the dirt grass spreads onto, the

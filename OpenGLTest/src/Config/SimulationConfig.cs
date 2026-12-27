@@ -193,6 +193,10 @@ public static class SimulationConfig
     public const int RandomTickChunkRadius = 8;
     public const int RandomTickChunkRadiusSq = RandomTickChunkRadius * RandomTickChunkRadius;
 
+    /// <summary>Seconds between two looks for aging blocks no timer runs for (<see cref="Simulation.Aging.AgingManager"/>:
+    /// one from a save older than the timers).</summary>
+    public const float AgingSweepSeconds = 2f;
+
     // Dirt (randomTick "soak") with its target fluid directly above it and at least this many cells of
     // it in its 26-neighborhood (faces, edges and corners alike) turns to mud on its random tick
     public const int MudWaterNeighbors = 2;

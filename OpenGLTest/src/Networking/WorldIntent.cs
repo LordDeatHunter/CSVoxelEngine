@@ -236,7 +236,7 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.Respawn"/>: nothing beyond the eye and aim.</item>
 /// <item><see cref="NetIntentKind.Cast"/>: the staff's spell slot (<see cref="Slot"/>) and whether it is cast on the
 /// caster (<see cref="Material"/> 1, <see cref="OnSelf"/>).</item>
-/// <item><see cref="NetIntentKind.Hammer"/>: the anvil's cell.</item>
+/// <item><see cref="NetIntentKind.Hammer"/>: the cell of the anvil, or of the block a tool works by stages.</item>
 /// <item><see cref="NetIntentKind.Waystone"/>: the destination waystone's cell.</item>
 /// <item><see cref="NetIntentKind.Forge"/>: the anvil's cell and the forge recipe's result id (<see cref="Recipe"/>).</item>
 /// <item><see cref="NetIntentKind.SelectMetal"/>: a smeltery cell and the picked molten material (<see cref="Material"/>).</item>

@@ -599,7 +599,8 @@ OpenGLTest/
                                #   farmland, ripen, melt, age
         StageFieldRules.cs     # a block JSON's stages (2..MaxStages models), the one a placement starts in, harvest (loot, ripe, reset), stageWork
                                #   and per-stage hitbox rules
-        StageWorkProfile.cs    # what a right-click with an item or tool does to a staged block: which stage, what it gives, its sound
+        AgingProfile.cs        # how a staged block ages on a timer once worked: its seconds, the stage at a time, what it becomes
+        StageWorkProfile.cs    # what a click with an item or tool does to a staged block: which stage, what it gives, its sound
         HarvestProfile.cs      # a staged block's harvest: its loot, the ripe and reset stages, the next stage toward ripe
         BlockLoader.cs         # data/blocks -> BlockType and the per-id tables: LoadBlocks, BuildType and RegisterTables
         BlockFamilyExpander.cs # data/block_families -> a block definition per rock and part (template + part + the rock's

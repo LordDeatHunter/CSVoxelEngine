@@ -185,9 +185,10 @@ minecart can trade one of its iron plates for a rubber bar (`minecart_from_rubbe
 
 **Cheese.** Milk is cast like latex: a bucket poured into a casting basin (1000 ml) sets in 45 s into a `fresh_cheese`
 (`recipes/cast/fresh_cheese.json`; the basin's bar says "setting" for a cold liquid). Set down and rubbed with salt
-(`stageWork`), the cheese ages by itself on random ticks through three stages, some four minutes in all, into a
+(`stageWork`), the cheese ages by itself on a timer (`aging`, 240 s, `Simulation/Aging/AgingManager`: a bar under the
+crosshair, saved in `stations.json`, waiting while its chunk is unloaded like a tanning vat) through three stages into a
 `cheese_wheel`; unsalted it stays fresh for good, and broken early it comes back fresh with the salt lost. A knife cuts the wheel
-into four wedges (`item/cheese`, food); a cut wheel broken gives the wedges left (`loot/cheese_wheel.json`), a whole one itself.
+(either button, one wedge a press) into four wedges (`item/cheese`, food); a cut wheel broken gives the wedges left (`loot/cheese_wheel.json`), a whole one itself.
 `CheeseTests`; `visual-examples/cheese.json`.
 
 **Plastic (temporary).** Until oil is refined (plans/TODO.md), `recipes/plastic_bar_from_oil.json` turns an

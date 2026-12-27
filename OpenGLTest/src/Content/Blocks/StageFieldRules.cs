@@ -89,9 +89,27 @@ internal static class StageFieldRules
             work.Sfx);
     }
 
-    /// <summary>Checks, once the tags are loaded, that every <c>stageWork.tool</c> names one.</summary>
+    /// <summary>The block's <c>aging</c>, or null: a positive time and what the block turns into, on a block whose
+    /// <c>stageWork</c> takes it out of its first stage and which has a stage to age in after that.</summary>
+    internal static AgingProfile? ParseAging(BlockDefinition definition, int stageCount, string path)
+    {
+        if (definition.Aging is not { } aging) return null;
+        if (stageCount < 2 || definition.StageWork == null)
+            throw new InvalidOperationException($"Block '{path}' ages without a second stage to age in and a stageWork to start it.");
+        if (aging.Seconds is not { } seconds || !float.IsFinite(seconds) || seconds <= 0f)
+            throw new InvalidOperationException($"Block '{path}' has aging.seconds {aging.Seconds}; expected above 0.");
+        if (aging.Becomes == null || !ContentFiles.TryResolve(aging.Becomes, out var becomes))
+            throw new InvalidOperationException($"Block '{path}' names aging.becomes '{aging.Becomes}', which is not a registered block.");
+        return new AgingProfile(seconds, becomes);
+    }
+
+    /// <summary>Checks, once the blocks and tags are loaded, that every <c>stageWork.tool</c> names a tag and every
+    /// <c>aging.becomes</c> another block.</summary>
     internal static void ValidateStageWork()
     {
+        foreach (var type in BlockType.ById)
+            if (type?.Aging is { } aging && (aging.BecomesId == type.Id || BlockType.ById[aging.BecomesId] == null))
+                throw new InvalidOperationException($"Block '{type.Name}' has an aging.becomes that is not another block.");
         foreach (var type in BlockType.ById)
             if (type?.StageWork?.ToolTag is { } tag && !ContentRegistry.Tags.ContainsKey(tag))
                 throw new InvalidOperationException($"Block '{type.Name}' has stageWork.tool '{tag}', which is not a loaded tag.");
