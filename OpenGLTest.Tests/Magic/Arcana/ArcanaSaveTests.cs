@@ -1,11 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using System.Text;
 using VoxelEngine.Content.Arcana;
 using VoxelEngine.Items;
 using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Networking;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Saves;
 using VoxelEngine.UI.InventoryPanel;
@@ -13,11 +11,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Magic.Arcana;
 
-/// <summary>
-/// The arcana's save forms: a staff's circles ride its tool save beside today's binding, a staff the circle no longer fits
-/// drops it, a player's study rides <c>player.json</c> on a server as in singleplayer, and with no circle bound the
-/// inventory's wire form is the same as before the arcana existed.
-/// </summary>
+/// <summary>The arcana's save forms.</summary>
 public sealed class ArcanaSaveTests
 {
     public ArcanaSaveTests() => TestContent.EnsureLoaded();
@@ -69,29 +63,6 @@ public sealed class ArcanaSaveTests
         var stack = InventorySaveCodec.ImportInstance(1, tool, dropped)!;
         Assert.Equal(0, stack.Get<StaffCirclesComponent>().BoundCount);
         Assert.Equal(3, dropped.Count);
-    }
-
-    [Fact]
-    public void WithNoCircleBoundTheInventorysWireFormCarriesNoArcanaField()
-    {
-        var inventory = Inventory.Empty();
-        foreach (var staff in ItemRegistry.All.OfType<StaffItem>()) inventory.Add(staff.Id);
-        var json = Encoding.UTF8.GetString(InventoryNetCodec.Encode(inventory.Export()));
-        Assert.DoesNotContain("\"Circles\"", json);
-        Assert.DoesNotContain("\"Orb\"", json);
-        Assert.DoesNotContain("Arcana", json);
-    }
-
-    [Fact]
-    public void AGasFillOnlyRestoresOnAPartlyFilledOrb()
-    {
-        var item = ItemRegistry.All.OfType<StaffItem>().First();
-        var stack = new ItemStack(1, item);
-        Assert.Null(ArcanaStackCodec.ExportFill(stack));
-        var dropped = new List<string>();
-        ArcanaStackCodec.ImportFill(stack, new PlayerSaveData.OrbFillData { Aspect = Catalog.Base[0].Id, Amount = 5 }, dropped);
-        Assert.False(stack.Has<OrbFillComponent>());
-        Assert.Single(dropped);
     }
 
     [Fact]

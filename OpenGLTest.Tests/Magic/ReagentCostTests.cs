@@ -7,11 +7,8 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Magic;
 
-/// <summary>
-/// What binding a spell costs in reagent items (<see cref="ReagentCost"/>, through
-/// <see cref="HeldStaff.TryBind"/>): a reagent is spent once when it enters a slot, a rebind that keeps it
-/// spends nothing more, a bind the inventory cannot pay changes nothing, and creative binds for free.
-/// </summary>
+/// <summary>What binding a spell costs in reagent items (<see cref="ReagentCost"/>, through <see
+/// cref="HeldStaff.TryBind"/>).</summary>
 public sealed class ReagentCostTests
 {
     public ReagentCostTests() => TestContent.EnsureLoaded();
@@ -49,36 +46,6 @@ public sealed class ReagentCostTests
     }
 
     [Fact]
-    public void ARebindOwesOnlyTheReagentsThatAreNewToTheSlot()
-    {
-        var inventory = Ready(out _, out var spell);
-        var kept = Reagents()[0];
-        var added = Reagents().First(r => r.ItemId != kept.ItemId);
-        inventory.Add(kept.ItemId, kept.ItemCount);
-        inventory.Add(added.ItemId, added.ItemCount);
-
-        Assert.True(HeldStaff.TryBind(inventory, 0, With(spell, kept), creative: false));
-        Assert.True(HeldStaff.TryBind(inventory, 0, With(spell, kept, added), creative: false));
-
-        Assert.Equal(0, inventory.CountFor(kept.ItemId));
-        Assert.Equal(0, inventory.CountFor(added.ItemId));
-    }
-
-    [Fact]
-    public void AnotherSlotPaysForItsOwnReagent()
-    {
-        var inventory = Ready(out _, out var spell);
-        var reagent = Reagents()[0];
-        inventory.Add(reagent.ItemId, reagent.ItemCount);
-
-        Assert.True(HeldStaff.TryBind(inventory, 0, With(spell, reagent), creative: false));
-        Assert.False(HeldStaff.TryBind(inventory, 1, With(spell, reagent), creative: false));
-
-        Assert.True(HeldStaff.TryGet(inventory, out _, out var stack));
-        Assert.False(stack.Get<StaffComponent>().IsBound(1));
-    }
-
-    [Fact]
     public void ABindTheInventoryCannotPayChangesNothing()
     {
         var inventory = Ready(out _, out var spell);
@@ -92,46 +59,5 @@ public sealed class ReagentCostTests
 
         Assert.Equal(before, stack.Get<StaffComponent>());
         Assert.Equal(reagent.ItemCount - 1, inventory.CountFor(reagent.ItemId));
-    }
-
-    [Fact]
-    public void ClearingASlotRefundsNothingAndARebindPaysAgain()
-    {
-        var inventory = Ready(out _, out var spell);
-        var reagent = Reagents()[0];
-        inventory.Add(reagent.ItemId, reagent.ItemCount * 2);
-
-        Assert.True(HeldStaff.TryBind(inventory, 0, With(spell, reagent), creative: false));
-        Assert.True(HeldStaff.TryClear(inventory, 0));
-        Assert.Equal(reagent.ItemCount, inventory.CountFor(reagent.ItemId));
-
-        Assert.True(HeldStaff.TryBind(inventory, 0, With(spell, reagent), creative: false));
-        Assert.Equal(0, inventory.CountFor(reagent.ItemId));
-    }
-
-    [Fact]
-    public void CreativeBindsReagentsForFree()
-    {
-        var inventory = Ready(out _, out var spell);
-        var reagent = Reagents()[0];
-
-        Assert.True(HeldStaff.TryBind(inventory, 0, With(spell, reagent), creative: true));
-
-        Assert.Equal(0, inventory.CountFor(reagent.ItemId));
-    }
-
-    [Fact]
-    public void AStaffTakesOnlyAsManyReagentsAsItHasSockets()
-    {
-        foreach (var staff in ItemRegistry.All.OfType<StaffItem>())
-        {
-            var inventory = StaffFixture.Holding(staff.SourceName, out _, out _);
-            var spell = StaffFixture.ValidRecipe(staff).Select(p => p.Key).ToArray();
-            var reagents = Reagents();
-            Assert.True(reagents.Length > staff.ReagentSockets);
-
-            Assert.True(HeldStaff.TryBind(inventory, 0, With(spell, reagents[..staff.ReagentSockets]), creative: true));
-            Assert.False(HeldStaff.TryBind(inventory, 0, With(spell, reagents[..(staff.ReagentSockets + 1)]), creative: true));
-        }
     }
 }

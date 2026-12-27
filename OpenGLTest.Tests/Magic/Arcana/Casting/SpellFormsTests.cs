@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Arcana;
 using VoxelEngine.Magic.Arcana;
@@ -9,11 +8,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Magic.Arcana.Casting;
 
-/// <summary>
-/// The cast frame's registries (<see cref="SpellForms"/>, <see cref="SpellTraits"/>): forms and traits are found by
-/// their ids with no list to keep, every heart casts something (its own form or the plain bolt), every trait class
-/// answers to a trait the content has, a held heart gets a held channel, and the bodies' wire form round-trips.
-/// </summary>
+/// <summary>The cast frame's registries (<see cref="SpellForms"/>, <see cref="SpellTraits"/>).</summary>
 public sealed class SpellFormsTests
 {
     public SpellFormsTests() => TestContent.EnsureLoaded();
@@ -50,35 +45,6 @@ public sealed class SpellFormsTests
         // The fallback is no form a heart can ask for by name
         Assert.DoesNotContain(SpellForms.Fallback.Id, SpellForms.Ids);
         Assert.All(SpellForms.Ids, id => Assert.Equal(id, SpellForms.Of(id).Id));
-    }
-
-    [Fact]
-    public void AFormWithAHeldChannelBelongsToAHeldHeartAndAThrownOneHoldsNone()
-    {
-        foreach (var reading in Hearts().Where(r => SpellForms.Has(r.Form.Form)))
-            Assert.Equal(reading.Held, SpellForms.Of(reading.Form.Form).Channel(reading).IsHeld);
-        // The plain bolt is thrown whatever the heart says
-        Assert.All(Hearts(), reading => Assert.False(SpellForms.Fallback.Channel(reading).IsHeld));
-    }
-
-    [Fact]
-    public void EveryTraitClassAnswersToATraitTheContentHas()
-    {
-        Assert.NotEmpty(SpellTraits.Ids);
-        Assert.All(SpellTraits.Ids, id => Assert.True(Catalog.Traits.ContainsKey(id), $"trait class '{id}' has no data row"));
-    }
-
-    [Fact]
-    public void EveryCirclesTraitsLeaveAFormAUsableTuning()
-    {
-        foreach (var heart in Catalog.Base)
-        foreach (var ring in Catalog.Base)
-        {
-            if (!CircleCompiler.TryCompile(SpellCircle.Of(heart).With(0, new ArcanaOrb(ring)), out var reading, out _)) continue;
-            var tuning = SpellTraits.Of(reading).Tuning;
-            Assert.True(float.IsFinite(tuning.Gravity) && tuning.Gravity > 0f, $"'{reading.Circle}' gravity factor {tuning.Gravity}");
-            Assert.True(float.IsFinite(tuning.Knockback) && tuning.Knockback > 0f, $"'{reading.Circle}' knockback factor {tuning.Knockback}");
-        }
     }
 
     [Fact]

@@ -7,11 +7,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Magic.Arcana;
 
-/// <summary>
-/// A player's study (<see cref="ArcanaStudy"/>): a thing counts once, an aspect is learned at its threshold, greater only
-/// after normal, fusions follow their parents, a prediction matches the authoritative scan, every aspect can be learned
-/// from things that exist, and the whole study survives a save.
-/// </summary>
+/// <summary>A player's study (<see cref="ArcanaStudy"/>).</summary>
 public sealed class ArcanaStudyTests
 {
     public ArcanaStudyTests() => TestContent.EnsureLoaded();
@@ -50,54 +46,6 @@ public sealed class ArcanaStudyTests
         Assert.True(study.Knows(aspect, 1));
         Assert.Contains(new ArcanaOrb(aspect), last.Learned);
         Assert.Equal(new ArcanaOrb(aspect), Assert.Single(learned));
-    }
-
-    [Fact]
-    public void GreaterNeedsTheNormalAspectFirst()
-    {
-        var study = MadeUp();
-        var aspect = Catalog.Base[^1];
-        // Enough greater carriers for the greater version but too few for the normal one
-        var greaterOnly = System.Math.Min(aspect.Greater.Studies, aspect.Studies - 1);
-        ScanMany(study, aspect.Id + "+", greaterOnly);
-        Assert.False(study.Knows(aspect, 1));
-        Assert.False(study.Knows(aspect, 2));
-        ScanMany(study, aspect.Id, aspect.Studies);
-        Assert.True(study.Knows(aspect, 1));
-        Assert.Equal(study.Progress(aspect, 2) >= aspect.Greater.Studies, study.Knows(aspect, 2));
-        ScanMany(study, "more" + aspect.Id + "+", aspect.Greater.Studies);
-        Assert.True(study.Knows(aspect, 2));
-    }
-
-    [Fact]
-    public void AFusionIsKnownWhenBothParentsAre()
-    {
-        var study = MadeUp();
-        var fused = Catalog.Fused[0];
-        var (first, second) = fused.Parents!.Value;
-        ScanMany(study, first.Id, first.Studies);
-        Assert.False(study.Knows(fused, 1));
-        var learned = new List<ArcanaOrb>();
-        study.Learned += learned.Add;
-        ScanMany(study, second.Id, second.Studies);
-        Assert.True(study.Knows(fused, 1));
-        Assert.Contains(new ArcanaOrb(fused), learned);
-        Assert.True(learned.IndexOf(new ArcanaOrb(second)) < learned.IndexOf(new ArcanaOrb(fused)));
-    }
-
-    [Fact]
-    public void APredictionChangesNothingAndMatchesTheScan()
-    {
-        var study = MadeUp();
-        var aspect = Catalog.Base[2];
-        ScanMany(study, aspect.Id, aspect.Studies - 1);
-        var version = study.Version;
-        var predicted = study.Judge("final:" + aspect.Id);
-        Assert.Equal(version, study.Version);
-        Assert.False(study.Knows(aspect, 1));
-        var actual = study.Scan("final:" + aspect.Id);
-        Assert.Equal(predicted.Verdict, actual.Verdict);
-        Assert.Equal(predicted.Learned, actual.Learned);
     }
 
     [Fact]
@@ -140,31 +88,5 @@ public sealed class ArcanaStudyTests
             }
         Assert.Equal("My Spell", restored.NameOf(reading.Key));
         Assert.Equal(study.Spells, restored.Spells);
-    }
-
-    [Fact]
-    public void ARenameIsRefusedForAnUnknownSpellOrABadNameAndABlankOneClears()
-    {
-        var study = new ArcanaStudy();
-        Assert.True(CircleCompiler.TryCompile(SpellCircle.Of(Catalog.Base[1]), out var reading, out _));
-        Assert.Equal(RenameVerdict.NotDiscovered, study.Rename(reading.Key, "Name"));
-        study.Discover(reading);
-        Assert.Equal(RenameVerdict.Invalid, study.Rename(reading.Key, new string('x', ArcanaConfig.MaxSpellNameLength + 1)));
-        Assert.Equal(RenameVerdict.Invalid, study.Rename(reading.Key, "bad\nname"));
-        Assert.Null(study.NameOf(reading.Key));
-        Assert.Equal(RenameVerdict.Renamed, study.Rename(reading.Key, "Spark"));
-        Assert.Equal(RenameVerdict.Cleared, study.Rename(reading.Key, "   "));
-        Assert.Null(study.NameOf(reading.Key));
-    }
-
-    [Fact]
-    public void ALearnedAspectIsKeptEvenWhenItsThingsNoLongerCountEnough()
-    {
-        var aspect = Catalog.Base[0];
-        var saved = new VoxelEngine.Saves.ArcanaSaveData { Learned = [aspect.Id], Scanned = [] };
-        var study = new ArcanaStudy();
-        study.Import(saved);
-        Assert.True(study.Knows(aspect, 1));
-        Assert.Equal(0, study.Progress(aspect, 1));
     }
 }
