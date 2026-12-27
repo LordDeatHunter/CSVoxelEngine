@@ -67,7 +67,7 @@ public static class CloudSheepConfig
     public const int MaxNearby = 7;
     public const float NearbyRadiusBlocks = 90f;
     public const float CrowdRadiusBlocks = 45f;
-    public const float SpawnMinRadiusBlocks = 24f;
+    public const float SpawnMinRadiusBlocks = 18f;
     public const float SpawnMaxRadiusBlocks = 64f;
     public const int SpawnTries = 12;
     public const int SpotsPerTurn = 10;
@@ -77,5 +77,5 @@ public static class CloudSheepConfig
     public const int RoomRings = 3;
     public const int RoomStepBlocks = 4;
     public const int RoomStepHeight = 4;
-    public const float RoomShare = 0.8f;
+    public const float RoomShare = 0.7f;
 }
