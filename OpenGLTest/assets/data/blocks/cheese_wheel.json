@@ -1,0 +1,49 @@
+{
+  // Cheese Wheel: an aged cheese (fresh_cheese.json). A knife cuts a wedge off it at each right-click (stageWork); its
+  // stage counts the wedges gone, and the fourth takes the last of it. A whole wheel broken comes back whole, a cut one as
+  // the wedges left (loot/cheese_wheel.json).
+  "name": "Cheese Wheel",
+  "description": "Set it down and right-click it with a knife to cut wedges of cheese.",
+  "sfx": "hit_wood",
+  "model": { "parent": "block/cheese", "textures": { "top": "cheese_rind", "side": "cheese_rind_side" } },
+  "stages": [
+    { "parent": "block/cheese", "textures": { "top": "cheese_rind", "side": "cheese_rind_side" } },
+    { "parent": "block/cheese_cut_1" },
+    { "parent": "block/cheese_cut_2" },
+    { "parent": "block/cheese_cut_3" }
+  ],
+  "stageWork": { "tool": "knife", "gives": "item/cheese", "sfx": "leather_done" },
+  "hardness": 0.8,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.1875, 0, 0.3125], "max": [0.8125, 0.4375, 0.6875] },
+    { "min": [0.3125, 0, 0.1875], "max": [0.6875, 0.4375, 0.3125] },
+    { "min": [0.3125, 0, 0.6875], "max": [0.6875, 0.4375, 0.8125] }
+  ],
+  "stageHitboxes": [
+    [
+      { "min": [0.1875, 0, 0.3125], "max": [0.8125, 0.4375, 0.6875] },
+      { "min": [0.3125, 0, 0.1875], "max": [0.6875, 0.4375, 0.3125] },
+      { "min": [0.3125, 0, 0.6875], "max": [0.6875, 0.4375, 0.8125] }
+    ],
+    [
+      { "min": [0.5, 0, 0.3125], "max": [0.8125, 0.4375, 0.5] },
+      { "min": [0.5, 0, 0.1875], "max": [0.6875, 0.4375, 0.3125] },
+      { "min": [0.5, 0, 0.5], "max": [0.8125, 0.4375, 0.6875] },
+      { "min": [0.5, 0, 0.6875], "max": [0.6875, 0.4375, 0.8125] },
+      { "min": [0.1875, 0, 0.5], "max": [0.5, 0.4375, 0.6875] },
+      { "min": [0.3125, 0, 0.6875], "max": [0.5, 0.4375, 0.8125] }
+    ],
+    [
+      { "min": [0.5, 0, 0.5], "max": [0.8125, 0.4375, 0.6875] },
+      { "min": [0.5, 0, 0.6875], "max": [0.6875, 0.4375, 0.8125] },
+      { "min": [0.1875, 0, 0.5], "max": [0.5, 0.4375, 0.6875] },
+      { "min": [0.3125, 0, 0.6875], "max": [0.5, 0.4375, 0.8125] }
+    ],
+    [
+      { "min": [0.1875, 0, 0.5], "max": [0.5, 0.4375, 0.6875] },
+      { "min": [0.3125, 0, 0.6875], "max": [0.5, 0.4375, 0.8125] }
+    ]
+  ]
+}

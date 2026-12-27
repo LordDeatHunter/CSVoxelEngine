@@ -88,6 +88,7 @@ public sealed class RandomTickManager
         var farmland = new FarmlandTick();
         var ripen = new Ripen();
         var melt = new Melt();
+        var age = new Age();
         var ticking = new List<char>();
         foreach (var type in BlockType.Types.Values)
         {
@@ -98,6 +99,7 @@ public sealed class RandomTickManager
                 RandomTickKind.GrowDown => growDown,
                 RandomTickKind.Farmland => farmland,
                 RandomTickKind.Ripen => ripen,
+                RandomTickKind.Age => age,
                 RandomTickKind.Melt => (IRandomTickBehavior)melt,
                 _ => null,
             };

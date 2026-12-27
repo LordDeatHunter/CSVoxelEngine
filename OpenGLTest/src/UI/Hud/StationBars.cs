@@ -258,7 +258,9 @@ public static class StationBars
     {
         var label = $"{MetalName(cast.Recipe.MaterialId)} {cast.FilledMl}/{cast.Recipe.AmountMl}ml";
         if (cast.Done) return new StationBar($"{label}, ready", 1f, StationBarKind.Done);
-        if (cast.Cooling) return new StationBar($"{label}, cooling", cast.Cool01, StationBarKind.Progress);
+        // A cold liquid (latex, milk) has no heat to lose: it sets
+        var hot = ContentRegistry.MoltenMaterialById(cast.Recipe.MaterialId) is not { Hot: false };
+        if (cast.Cooling) return new StationBar($"{label}, {(hot ? "cooling" : "setting")}", cast.Cool01, StationBarKind.Progress);
         return new StationBar(label, cast.Fill01, StationBarKind.Progress);
     }
 

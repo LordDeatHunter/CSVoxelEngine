@@ -286,6 +286,8 @@ internal static class BlockLoader
             PlacedStage = StageFieldRules.ParsePlacedStage(definition, stageCount, path),
             StageFromLook = StageFieldRules.ParseStageFromLook(definition, stageCount, path),
             Harvest = StageFieldRules.ParseHarvest(definition, stageCount, path),
+            StageWork = StageFieldRules.ParseStageWork(definition, stageCount, path),
+            StageHitboxes = StageFieldRules.ParseStageHitboxes(definition, stageCount, path),
             HasHorizontalFacing = horizontalFacing,
             FacingFromLook = facingFromLook,
             FacesViewer = facesViewer,

@@ -170,6 +170,7 @@ public static class ContentRegistry
         BlockFamilyExpander.Publish(families);
         PublishBlockItems();
         TagLoader.LoadTags(Path.Combine(assetsRoot, "data", "tags"));
+        StageFieldRules.ValidateStageWork();
         RecipeLoader.LoadRecipes(Path.Combine(assetsRoot, "data", "recipes"));
         foreach (var recipe in Recipes)
             if (recipe.NeedsStation) StationIds.Add(recipe.StationId);

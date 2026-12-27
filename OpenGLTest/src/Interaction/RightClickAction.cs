@@ -386,6 +386,7 @@ internal sealed class RightClickAction
                                                   || Interactions.TryStandVessel(maxDistance, player)
                                                   || Interactions.Fittings.TryBuild(maxDistance, player)
                                                   || Interactions.Harvest.TryHarvest(maxDistance, player)
+                                                  || Interactions.StageWork.TryUse(maxDistance, player)
                                                   || Interactions.TryToggleOpenable(maxDistance, player))
         {
             // A pour is the crucible's own lowering, never a punch

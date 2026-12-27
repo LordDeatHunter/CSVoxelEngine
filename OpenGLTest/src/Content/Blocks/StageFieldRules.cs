@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.Content.Definitions;
+using VoxelEngine.Content.Shapes;
 
 namespace VoxelEngine.Content.Blocks;
 
@@ -61,6 +62,44 @@ internal static class StageFieldRules
                 $"Block '{path}' sets stageFromLook with {stageCount} stages; its first four are the block's quarter turns.");
         return true;
     }
+
+    /// <summary>The block's <c>stageHitboxes</c>, or null: the boxes of every one of its stages.</summary>
+    internal static BlockHitbox[][]? ParseStageHitboxes(BlockDefinition definition, int stageCount, string path)
+    {
+        if (definition.StageHitboxes is not { } staged) return null;
+        if (stageCount == 0 || staged.Length != stageCount)
+            throw new InvalidOperationException(
+                $"Block '{path}' has {staged.Length} stageHitboxes for {stageCount} stages; expected one hitbox per stage.");
+        return Array.ConvertAll(staged, boxes => BlockSchemaParser.ParseHitboxes(boxes, path)
+            ?? throw new InvalidOperationException($"Block '{path}' has an empty entry in stageHitboxes."));
+    }
+
+    /// <summary>The block's <c>stageWork</c>, or null: an item or a tool tag (loaded later, <c>ValidateStageWork</c>), and a
+    /// stage of the block.</summary>
+    internal static StageWorkProfile? ParseStageWork(BlockDefinition definition, int stageCount, string path)
+    {
+        if (definition.StageWork is not { } work) return null;
+        if (stageCount == 0)
+            throw new InvalidOperationException($"Block '{path}' sets stageWork without stages; a working moves the cell a stage on.");
+        if (work.Item == null == (work.Tool == null))
+            throw new InvalidOperationException($"Block '{path}' has a stageWork that names not exactly one of item and tool.");
+        if (work.Stage is { } stage && (stage < 0 || stage >= stageCount))
+            throw new InvalidOperationException($"Block '{path}' has stageWork.stage {stage}; expected 0..{stageCount - 1}.");
+        return new StageWorkProfile(ItemOf(work.Item, "item", path), work.Tool, (byte?)work.Stage, ItemOf(work.Gives, "gives", path),
+            work.Sfx);
+    }
+
+    /// <summary>Checks, once the tags are loaded, that every <c>stageWork.tool</c> names one.</summary>
+    internal static void ValidateStageWork()
+    {
+        foreach (var type in BlockType.ById)
+            if (type?.StageWork?.ToolTag is { } tag && !ContentRegistry.Tags.ContainsKey(tag))
+                throw new InvalidOperationException($"Block '{type.Name}' has stageWork.tool '{tag}', which is not a loaded tag.");
+    }
+
+    private static ushort ItemOf(string? name, string field, string path) => name == null ? (ushort)0
+        : ContentFiles.TryResolve(name, out var id) ? id
+        : throw new InvalidOperationException($"Block '{path}' names stageWork.{field} '{name}', which is neither a block nor an item.");
 
     /// <summary>The block's <c>harvest</c>, or null: a loot table that exists and two different stages of the block.</summary>
     internal static HarvestProfile? ParseHarvest(BlockDefinition definition, int stageCount, string path)

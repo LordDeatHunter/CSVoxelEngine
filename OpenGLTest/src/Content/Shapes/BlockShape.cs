@@ -12,7 +12,7 @@ namespace VoxelEngine.Content.Shapes;
 /// (<see cref="PipeShape"/>),
 /// a shaped multiblock cell its piece of the structure (<see cref="MultiblockBoxes"/>),
 /// a facing block its facing (<see cref="BlockType.RotatedHitboxes"/>, plus the open bit of an
-/// openable block, <see cref="DoorState"/>), and everything else its
+/// openable block, <see cref="DoorState"/>), a staged one its stage (<see cref="BlockType.StageHitboxes"/>), and everything else its
 /// registered <see cref="BlockType.Hitboxes"/>. Only thin and beveled tree wood allocate.
 /// </summary>
 public static class BlockShape
@@ -35,6 +35,8 @@ public static class BlockShape
             return MultiblockBoxes.At(type, chunks.GetStateGlobal(x, y, z)) ?? type.Hitboxes;
         if (type.RotatedHitboxes is { } rotated)
             return rotated[BlockType.ShapeIndex(chunks.GetStateGlobal(x, y, z), rotated.Length)];
+        if (type.StageHitboxes is { } staged)
+            return staged[System.Math.Min((int)chunks.GetStateGlobal(x, y, z), staged.Length - 1)];
         return type.Hitboxes;
     }
 

@@ -1045,6 +1045,13 @@ public sealed record BlockType
     /// <summary>What harvesting a ripe cell yields and leaves (<c>harvest</c>), or null.</summary>
     public HarvestProfile? Harvest { get; init; }
 
+    /// <summary>What a right-click with an item or a tool does to a cell of it (<c>stageWork</c>), or null.</summary>
+    public StageWorkProfile? StageWork { get; init; }
+
+    /// <summary>The boxes of each stage (<c>stageHitboxes</c>), a stage past the last taking the last; null when
+    /// <see cref="Hitboxes"/> fits them all.</summary>
+    public BlockHitbox[][]? StageHitboxes { get; init; }
+
     /// <summary>The block a hoe turns this one into (<c>tillsTo</c>: dirt and grass into farmland), or 0.</summary>
     public ushort TillsToId { get; internal set; }
 

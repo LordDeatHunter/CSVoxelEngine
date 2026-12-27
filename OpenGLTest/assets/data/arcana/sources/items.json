@@ -167,6 +167,19 @@
       "air": 4,
       "mirror": 4
     },
+    "milk_bucket": {
+      "growth": 12,
+      "water": 8,
+      "metal": 8
+    },
+    "wooden_milk_bucket": {
+      "growth": 16,
+      "water": 8
+    },
+    "cheese": {
+      "growth": 12,
+      "time": 8
+    },
     "latex_bucket": {
       "water": 12,
       "growth": 8,
