@@ -856,8 +856,9 @@ public class Inventory
     /// </summary>
     public bool MarkKnown(ushort id)
     {
+        var isNew = _known.Add(id);
         _known.Add(HotMetals.ColdOf(id));
-        return _known.Add(id);
+        return isNew;
     }
 
     /// <summary>

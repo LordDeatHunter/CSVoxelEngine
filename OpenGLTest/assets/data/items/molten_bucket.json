@@ -7,6 +7,6 @@
   "standsAs": "block/bucket_stand_molten",
   "texture": "assets/textures/items/iron_bucket.png",
   "fluidLayer": { "liquid": "copper" },
-  "emissive": 1.2,
+  "emissive": 0.6,
   "crucible": { "capacityMl": 1000, "handle": true, "emptyForm": "item/iron_bucket" }
 }

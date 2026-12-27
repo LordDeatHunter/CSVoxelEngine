@@ -199,7 +199,8 @@ transparency around the shape.
 
 ### Drops
 
-- [ ] **Bloom** — `bloom.png`. The bloomery output.
+- [ ] **Blooms** — `items/bloom.png` and `steel_bloom.png`, drawn by hand pixel by pixel: a slag-pitted lump of raw iron with
+  hammered faces, and the denser, bluer steel one. Two runner-up designs each are in `OpenGLTest/visual/hot-metal/blooms.png`.
 
 - [ ] **Spider silk and scorpion stinger** — `spider_silk.png`, `scorpion_stinger.png`.
 - [ ] **Wildlife drops** — `raw_boar_meat.png`, `cooked_boar_meat.png`, `hide.png`, `feather.png`, `boar_tusk.png`, `dire_tusk.png`.
@@ -302,7 +303,7 @@ replaced entry from its `SPRITES` list with the replacement.
 - [ ] **Lead and silver armor** — `items/<metal>_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png`.
 - [ ] **Steel armor** — Review the steel cap, tunic, pants, boots and gloves.
 
-- [ ] **Steel** — `items/steel_bloom.png`, the finished parts `items/steel_pickaxe_head.png`, `_axe_head`,
+- [ ] **Steel** — the finished parts `items/steel_pickaxe_head.png`, `_axe_head`,
   and the tools `steel_pickaxe.png`, `_axe` (iron's, recolored blue-gray).
 - [ ] **Hammers above bronze** — `items/{iron,steel,magmasteel}_hammer.png`, their and vulcanite's `_hammer_head.png`,
   made by `tools/generate-hammer-sprites.py` (the bronze hammer's seven head shades

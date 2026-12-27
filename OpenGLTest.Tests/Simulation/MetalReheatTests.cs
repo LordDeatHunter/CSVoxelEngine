@@ -109,20 +109,24 @@ public sealed class MetalReheatTests
         Assert.Equal([HotMetals.HotOf(Meltable)], output);
     }
 
-    [Fact]
-    public void APipeFeedsColdMetalInAndTakesHotMetalOut()
+    // A kiln that bakes heats metal in its bake chamber, by that chamber's ports; the others have ports of their own for it
+    [Theory]
+    [InlineData(true, StationPort.Bake, StationPort.Baked)]
+    [InlineData(false, StationPort.Heat, StationPort.Heated)]
+    public void APipeFeedsColdMetalInAndTakesHotMetalOut(bool bakes, StationPort into, StationPort from)
     {
-        var kiln = BlockType.Types.Values.First(t => t.Kiln is { ReheatCap: > 0, IsVessel: false });
+        var kiln = BlockType.Types.Values.First(t => t.Kiln is { ReheatCap: > 0 } k && k.BakeCap > 0 == bakes);
         var (chunks, kilns) = BuiltKiln(kiln);
         var ports = new StationPorts(kilns, new SmithingStations(), new CampfireManager(), new QuernManager(), new CastingManager());
-        Assert.Contains(StationPort.Heat, StationPortCatalog.PortsOf(kiln.Id));
-        Assert.Equal(3, ports.Insert(Anchor, StationPort.Heat, NeverMelts, 3));
+        Assert.Contains(into, StationPortCatalog.PortsOf(kiln.Id));
+        Assert.Contains(from, StationPortCatalog.PortsOf(kiln.Id));
+        Assert.Equal(3, ports.Insert(Anchor, into, NeverMelts, 3));
         Assert.True(kilns.TryAddFuel(Anchor, FuelFor(kiln.Kiln!.FuelTag)));
         Assert.True(kilns.Ignite(Anchor));
         for (var t = 0f; t < HeatConfig.ReheatSeconds * 3f + 1f; t += 0.25f) kilns.Update(0.25f, chunks, new DropManager());
 
         var output = new List<ushort>();
-        Assert.True(ports.Extract(Anchor, StationPort.Heated, output));
+        Assert.True(ports.Extract(Anchor, from, output));
         Assert.Equal(Enumerable.Repeat(HotMetals.HotOf(NeverMelts), 3), output);
     }
 }

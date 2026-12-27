@@ -19,7 +19,7 @@ public sealed class CreativeCatalogTests
     public void EntriesHoldExactlyEveryItemListedInTheirTab(InventoryCategory category)
     {
         var expected = ItemRegistry.All
-            .Where(i => InventoryTabs.TabOf(i.Id) == category)
+            .Where(i => InventoryTabs.TabOf(i.Id) == category && !HotMetals.IsHot(i.Id))
             .Select(i => i.Id)
             .ToHashSet();
 

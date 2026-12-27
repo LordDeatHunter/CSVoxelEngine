@@ -123,7 +123,7 @@ public sealed class SteelChainTests
         carb.Spill(spilled, profile);
         Assert.Equal(3, spilled.Count(id => id == profile.InputId));
         Assert.Equal(2, spilled.Count(id => id == profile.CarburizerId));
-        Assert.Equal(1, spilled.Count(id => id == profile.ResultId));
+        Assert.Equal(1, spilled.Count(id => id == HotMetals.HotOf(profile.ResultId)));
         Assert.Equal(1, spilled.Count(id => id == profile.Fitting!.ItemId));
         Assert.True(carb.IsEmpty);
         Assert.False(carb.Fitted);

@@ -48,8 +48,7 @@ for _metal in ("lead", "silver", "gold"):
         (ITEMS, _metal + "_pickaxe", ITEMS, "tin_pickaxe", "cool", _metal),
         (ITEMS, _metal + "_axe", ITEMS, "tin_axe", "cool", _metal),
     )
-# Steel: the bloom, the tool heads and the tools, all recolored from iron's
-SPRITES += ((ITEMS, "steel_bloom", ITEMS, "bloom", "all", "steel"),)
+# Steel: the tool heads and the tools, all recolored from iron's
 for _part in ("pickaxe_head", "axe_head"):
     SPRITES += (
         (ITEMS, "steel_" + _part, ITEMS, "iron_" + _part, "all", "steel"),
