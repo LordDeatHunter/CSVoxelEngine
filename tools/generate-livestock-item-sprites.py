@@ -1,6 +1,6 @@
 """Generate the art of the livestock's goods, all 32x32, under OpenGLTest/assets/textures:
 
-    items/   raw_beef, cooked_beef, raw_buffalo_meat, cooked_buffalo_meat, cheese
+    items/   raw_beef, cooked_beef, raw_buffalo_meat, cooked_buffalo_meat, cheese, dried_meat
     blocks/  milk_still, fresh_cheese, fresh_cheese_side, aging_cheese, aging_cheese_side, cheese_rind, cheese_rind_side,
              cheese_cut
 
@@ -33,6 +33,8 @@ RAW = ramp("451222 6e1d30 97303c bb4a4b d6716a")
 DARK_RAW = ramp("33101f 541a2a 762636 983b42 b85a55")
 COOKED = ramp("33180f 552b1a 7a4325 9c5e34 bd8048")
 DARK_COOKED = ramp("29140f 452318 643621 824d2d a26b3e")
+DRIED = ramp("240e10 3f1718 5a221f 773127 95452f b5623f")
+DRIED_FAT = ramp("a8795a cfa67c")
 FAT = ramp("b58a78 dbb59f f3dcc6")
 CRUST = ramp("7e4c26 ad763d d6a35e")
 BONE = ramp("6b5548 a8947c d6c7a6 f1e8d0")
@@ -241,6 +243,37 @@ def cut(x, y):
     return pick(CHEESE, 3.2 + (soft(x, y, 31, 8) - 0.5) * 1.8 + (-0.8 if noise(x // 3, y, 32) > 0.92 else 0))
 
 
+def strip(top, bottom, half, wave, seed):
+    """One curled strip of dried meat: a lit left edge, long dark fibers and a rim of dried fat broken along the right."""
+    pixels = {}
+    for y in range(top, bottom + 1):
+        v = (y - top) / (bottom - top)
+        middle, width = wave(v), half * min(1.0, 0.55 + 2.4 * min(v, 1.06 - v))
+        left, right = round(middle - width), round(middle + width)
+        turn = wave(v + 0.02) - wave(v - 0.02)
+        for x in range(left, right + 1):
+            u = (x - left) / max(1, right - left)
+            # Where the strip curls toward the light it is a shade brighter
+            tone = 2.6 - 2.0 * u + (0.6 if turn < -0.02 else -0.3)
+            if x == left and v < 0.9:
+                tone += 1.0
+            # Two fibers follow the curl, each let go for a stretch
+            for n, at in enumerate((0.36, 0.68)):
+                if x == left + round(at * (right - left)) and noise(n, y // 5, seed) > 0.25:
+                    tone -= 1.5
+            pixels[x, y] = pick(DRIED[1:], tone)
+        if noise(3, y // 4, seed) > 0.45 and 0.1 < v < 0.9:
+            pixels[right, y] = DRIED_FAT[1 if y % 4 else 0]
+    return outlined(pixels, DRIED[0])
+
+
+def jerky():
+    """Two curled strips of dried meat, one before the other."""
+    pixels = strip(3, 25, 3.6, lambda v: 21.6 + 2.6 * math.sin(v * 6.4 + 0.4), 51)
+    pixels.update(strip(5, 28, 4.0, lambda v: 10.8 + 2.8 * math.sin(v * 6.0 + 2.6), 64))
+    return pixels
+
+
 def write(folder, name, pixels):
     image = Image.new("RGBA", (SIZE, SIZE))
     for spot, color in pixels.items():
@@ -255,6 +288,7 @@ if __name__ == "__main__":
     write("items", "raw_buffalo_meat", rib(DARK_RAW, FAT))
     write("items", "cooked_buffalo_meat", rib(DARK_COOKED, CRUST))
     write("items", "cheese", wedge())
+    write("items", "dried_meat", jerky())
     write("blocks", "milk_still", tile(milk))
     write("blocks", "fresh_cheese", tile(curd_top))
     write("blocks", "fresh_cheese_side", tile(curd_side))

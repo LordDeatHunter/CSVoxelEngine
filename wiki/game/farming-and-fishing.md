@@ -34,6 +34,8 @@ Grind the grain into [flour](/game/items/flour) in a [quern](/game/blocks/quern)
 - **Tea bushes** grow on the sky islands too. Pick the pale tips, hang them on a
   [drying rack](/game/blocks/windcedar_drying_rack) under the open sky, and brew the dried leaves on a
   [kettle hearth](/game/blocks/kettle_hearth) into [cloud tea](/game/items/cloud_tea), which mends you while you stand still.
+- The same rack turns any raw meat of a land animal into [dried meat](/game/items/dried_meat) in two minutes: it heals less than
+  a cooked cut but is eaten much faster.
 - **Lantern pods** hang under the islands and grow back after picking. Eat them, steam them into
   [dumplings](/game/items/pod_dumpling), or steep one with tea for a [cordial](/game/items/pod_cordial) that breaks a fall.
 

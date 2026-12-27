@@ -630,7 +630,7 @@ tools/                                # asset generators: models, animation clip
   generate-balancing-stones-art.py    # pale and raked gravel, weathered skystone, the dwarf pine's log and leaves; USER_TODO.md
   calm-sky-flora-tiles.py             # one-time palette swap that calmed the sky oak, crystal and apple leaves and the crystal log
   generate-livestock-models.py        # deterministic cow and buffalo .bbmodels (rigs, clips, embedded skins)
-  generate-livestock-item-sprites.py  # deterministic beef, buffalo meat, milk bucket and cheese icons, and the cheese and milk tiles
+  generate-livestock-item-sprites.py  # deterministic beef, buffalo meat, dried meat, milk bucket and cheese icons, and the cheese and milk tiles
   sky_building_kit.py                 # the sky people's shared ramps (stone, timber, bark, slate, plaster, paper, bronze) and tile helpers
   generate-sky-stone-tiles.py         # cobbled skystone, skystone bricks, carved skystone and skystone tiles; USER_TODO.md
   generate-windcedar-art.py           # the windcedar's log, leaves, planks, beam, door, ladder, carved panel and cone; USER_TODO.md

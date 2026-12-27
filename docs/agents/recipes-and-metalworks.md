@@ -1218,7 +1218,7 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
 `content-blocks-items.md`; the igloos' `drying_rack` is only a decoration). A right-click hangs one held thing the rack dries on
 the first bare of its six pegs; otherwise any hand takes the dry ones off, and an empty one the fresh when none is dry
 (`BlockInteractions.TryRackInteract`, `DryingRackManager.TryUse`). Every peg dries on its own clock (`DryingRules.Step`, tea
-leaves in 90 s) while the rack stands **in the open** (`DryingRules.AirAt`, looked at once a second): no solid block but leaves
+leaves in 90 s, each raw meat of `tags/raw_meat.json` into the one `dried_meat` in 120 s) while the rack stands **in the open** (`DryingRules.AirAt`, looked at once a second): no solid block but leaves
 within `DryingConfig.RoofSearch` cells over it (`Roofs.IsOpen`, which `FireRules.OpenToSky` shares) and no rain or snow falling
 on it, which never happens above the clouds. A pause loses nothing. The rack ticks with the works
 (`SmithingStations.Racks`, given the world's weather), saves as `Racks` in `stations.json`, rides the `StationState` frame after

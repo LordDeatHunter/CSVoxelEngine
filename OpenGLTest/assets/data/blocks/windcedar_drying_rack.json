@@ -1,9 +1,9 @@
 {
-  // The sky people's drying rack (Simulation/Drying): a right-click hangs one tea sprig on a bare peg, a minute and a half
-  // of open sky dries it, and a right-click takes the dry ones off. Pegs are where each thing's stem is tied, along the
+  // The sky people's drying rack (Simulation/Drying): a right-click hangs one tea sprig or raw meat on a bare peg, a
+  // minute and a half (meat two minutes) of open sky dries it, and a right-click takes the dry ones off. Pegs are where each thing's stem is tied, along the
   // two poles of models/block/windcedar_drying_rack.json. The igloos' drying_rack is only a decoration.
   "name": "Windcedar Drying Rack",
-  "description": "Hang fresh tea leaves on it under the open sky to dry them.",
+  "description": "Hang fresh tea leaves or raw meat on it under the open sky to dry them.",
   "model": { "parent": "block/windcedar_drying_rack", "textures": { "wood": "windcedar_planks", "pole": "windcedar_beam_side", "end": "windcedar_beam_end" } },
   "facing": "horizontal",
   "facingFromLook": true,
@@ -16,7 +16,17 @@
   "collidesByHitbox": true,
   "drying": {
     "dries": [
-      { "input": "item/tea_leaves", "result": "item/dried_tea", "seconds": 90 }
+      { "input": "item/tea_leaves", "result": "item/dried_tea", "seconds": 90 },
+      // Every raw meat of tags/raw_meat.json
+      { "input": "item/raw_venison", "result": "item/dried_meat", "seconds": 120 },
+      { "input": "item/raw_boar_meat", "result": "item/dried_meat", "seconds": 120 },
+      { "input": "item/raw_goat", "result": "item/dried_meat", "seconds": 120 },
+      { "input": "item/raw_hare", "result": "item/dried_meat", "seconds": 120 },
+      { "input": "item/raw_duck", "result": "item/dried_meat", "seconds": 120 },
+      { "input": "item/raw_camel", "result": "item/dried_meat", "seconds": 120 },
+      { "input": "item/raw_mutton", "result": "item/dried_meat", "seconds": 120 },
+      { "input": "item/raw_beef", "result": "item/dried_meat", "seconds": 120 },
+      { "input": "item/raw_buffalo_meat", "result": "item/dried_meat", "seconds": 120 }
     ],
     "pegs": [[4, 14.25, 4], [8, 14.25, 4], [12, 14.25, 4], [4, 14.25, 12], [8, 14.25, 12], [12, 14.25, 12]]
   },

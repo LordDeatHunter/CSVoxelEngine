@@ -865,6 +865,7 @@ hangs under leaves or stone, ripe and aglow in stage 0, so worldgen only places 
 | `lantern_pod` | picked | heals 6 raw, like a date |
 | `pod_dumpling` | 2 millet and a pod, `kettle_hearth` | heals 32: a little over bread, among the common cooked meats |
 | `cloud_tea` | 1 `dried_tea` (off a drying rack), `kettle_hearth` | `verdant` for 30 s: a point every 1.5 s while standing still |
+| `dried_meat` | any raw land meat, on a drying rack | heals 22 in 0.8 s: less than the cooked meats, eaten faster |
 | `pod_cordial` | `dried_tea` and a pod, `kettle_hearth` | `featherfall` for 15 s |
 
 The kettle hearth is a crafting station by being named in those recipes (`station`), nothing more. Tests:

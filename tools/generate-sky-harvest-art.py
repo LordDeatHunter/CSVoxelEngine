@@ -38,7 +38,6 @@ DOUGH = ramp("7a5a52", "a88577", "cdb09a", "e6d2b8", "f6ead4", "fff8e8")
 CUP = ramp("2f4a5e", "4f7288", "7a9fae", "a9c8cd", "d3e6e2", "f2f9f2")
 GREENTEA = ramp("5c7a35", "88a748", "b6cb67", "dbe597")
 CORAL = ramp("9a3a38", "cc6246", "ea9457", "f8c47c")
-STEAM = ramp("b9cfd8", "dcebee")
 
 
 class Tile:
@@ -531,23 +530,13 @@ def vessel(t, r, cx, rim_y, rx, ry, depth, foot, drink):
     t.stamp(b.outlined())
 
 
-def steam(t, x, y, h, phase):
-    for i in range(h):
-        px = x + math.sin(i * 0.8 + phase) * 1.3
-        t.put(px, y - i, STEAM, 1)
-        if i % 3:
-            t.put(px + 1, y - i, STEAM, 0)
-
-
 def cloud_tea():
     t = Tile()
-    steam(t, 12, 11, 8, 0.4)
-    steam(t, 19, 11, 9, 2.2)
-    vessel(t, CUP, 16, 16, 11, 3.8, 13, 5.5, GREENTEA)
+    vessel(t, CUP, 16, 12, 11, 3.8, 13, 5.5, GREENTEA)
     # a painted cloud on the cup and a leaf afloat
-    for x, y in ((13, 22), (14, 22), (12, 23), (15, 23), (16, 23), (11, 24), (17, 24), (12, 25), (13, 25), (14, 25), (15, 25), (16, 25)):
+    for x, y in ((13, 18), (14, 18), (12, 19), (15, 19), (16, 19), (11, 20), (17, 20), (12, 21), (13, 21), (14, 21), (15, 21), (16, 21)):
         t.put(x, y, CUP, 1)
-    leaf(t, TEA, 14, 16.8, -8, 6, 1.1, light=0.6)
+    leaf(t, TEA, 14, 12.8, -8, 6, 1.1, light=0.6)
     return t
 
 

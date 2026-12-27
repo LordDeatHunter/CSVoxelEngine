@@ -900,7 +900,7 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   Keep the bone names the clips key, the clip names (the buffalo's `gore` with its `impact` event), the body sizes in
   `WildlifeConfig.CowTuning`/`BuffaloTuning` and the udder where the entity files' `milk.udder` says. Their voices
   (`cow_*`, `buffalo_*`, `milk_squirt_*`) are synthesized from `tools/sfx-patches/`.
-- [ ] **Dairy and beef** — item icons (32x32) `cheese.png`, `raw_beef.png`,
+- [ ] **Dairy, beef and dried meat** — item icons (32x32) `cheese.png`, `dried_meat.png` (hangs upside down on the rack), `raw_beef.png`,
   `cooked_beef.png`, `raw_buffalo_meat.png`, `cooked_buffalo_meat.png`, and the block tiles `fresh_cheese`, `aging_cheese`,
   `cheese_rind` (each with a `_side`), `cheese_cut` and `milk_still` (32x32), from `tools/generate-livestock-item-sprites.py`.
   The cheese models (`models/block/cheese*.json`) crop the side tiles to their lower 7 of 16 units.
