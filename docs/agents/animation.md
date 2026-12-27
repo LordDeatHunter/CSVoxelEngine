@@ -490,6 +490,21 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   is linear light) whose opacity holds then fades (`FootprintRules.Alpha`) per the block's `footprintVisibility` and
   `footprintPersistence`; alternating feet mirror the sprite, the oldest print goes past `FootprintConfig.Max`, and a
   print is dropped when its supporting block changes. `visual-examples/footprints.json` films a trail.
+- **A broken block crumbles** (`Particles/Crumble/`, `World.Crumbles`, tuning `CrumbleConfig`): every break
+  (`BlockEditor.RemoveBlock`, a TNT blast, another player's break on a client) calls `BlockCrumbles` with the block as it
+  stood. `BlockPieces` takes the cell's own chunk geometry, never a rebuilt look: `CellMesher.TryMeshAlone` (no neighbors, so
+  the hidden sides are there too), `TryMesh` for what joins its neighbors (thin wood, panes, fences, beams, pipes), and the static model for
+  what another pass draws (a chest, a machine). `BlockCutter` halves its solid boxes (`PieceSolids`) into uneven pieces on the
+  texel grid, clips every face to each and closes the cuts with the block's own tile, a level cut with its underside; so
+  the pieces fill the block exactly at first. Glass stays open (`PieceBody.Shell`) and ice is a closed lump
+  (`PieceBody.Volume`), both blended by `CrumblePasses`. Each `CrumblePiece` moves as a `RigidBox`: impulses at its corners and at the terrain's
+  edges against the open sides of the solid boxes near it (`SolidBox`), asleep once flat and still; pieces do not touch
+  each other. It is pushed away from the breaker, or out of the open side when dug out of a mass (`VentSpeed`), and
+  shrinks away after about a second. Leaves, swaying plants, crossed sheets, pebbles and loose piles keep the small chips
+  (`BlockDebrisSystem.Burst` with `BlockDebrisOnBreak`), as does every mining hit. `MaxLivePieces` caps them all, a blast shows
+  `BlastPieces` in all from a random share of its blocks, and many breaks in one frame share out their pieces. The first frames of
+  a world break a few unseen blocks (`WarmUp`), so the runtime has compiled the path before a first blast. Tests:
+  `BlockCrumblesTests`; film: `visual-examples/block-crumble.json`.
 - **World-event effects** (cosmetic: singleplayer and a client, never a headless server). A TNT blast
   shakes the local camera (`AmbientEffects.ShakeForBlast`): `ShakeFalloff.Trauma` is `BlastShakeStrength` inside
   `TntManager.BlastRadius`, falls off as radius / distance and eases to zero at `BlastShakeRangeBlocks`,

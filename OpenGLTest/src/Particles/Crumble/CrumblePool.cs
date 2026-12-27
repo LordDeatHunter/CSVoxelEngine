@@ -44,6 +44,13 @@ internal sealed class CrumblePool
         cutter.Clear();
     }
 
+    /// <summary>Drops every piece.</summary>
+    internal void Clear()
+    {
+        _bursts.Clear();
+        LiveCount = 0;
+    }
+
     /// <summary>Moves every piece on and drops the ones that are gone.</summary>
     internal void Update(float deltaTime, ChunkManager chunks)
     {

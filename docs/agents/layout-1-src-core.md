@@ -201,7 +201,8 @@ OpenGLTest/
         CellBatchMesher.cs     # GL-free: meshes any TreeCell set with the real chunk mesher over scratch chunks
                                #   at their real positions inside an empty ring (DevStudio's TREES tab)
         CellMesher.cs          # GL-free: one cell's geometry exactly as its chunk draws it (the same resolve, padded snapshot
-                               #   and VoxelEmitter, with its neighbors), cell-local; what the mining and placement pop draws
+                               #   and VoxelEmitter, with its neighbors), cell-local; what the mining and placement pop draws,
+                               #   or the block alone in the open (TryMeshAlone), what a broken one is cut from
         ChunkFaceTables.cs     # the mesher's per-face tables (neighbor/AO deltas, the AO neighbor table AONeighbors,
                                #   ShadeLut, SmoothLightDivisor) and the shared corner/UV helpers (BoxFaceCorners,
                                #   TiledUv, CropUv, VertexAO)
@@ -356,6 +357,7 @@ OpenGLTest/
       SeaCliffConfig.cs        # the sea cliffs: region, plateau and foot, lean, notch and roughness, rubble, rock bands,
                                #   site cells, kind shares and each kind's sizes, the grotto glow
       DummyConfig.cs           # the training dummy: body, bout, wobble spring, sign text sizes and range
+      CrumbleConfig.cs         # broken blocks' pieces: count and size, caps, life, launch, blast, bounce and friction
       FootprintConfig.cs       # footprints: default visibility and persistence, fade share, cap, print size and tint
       AudioConfig.cs           # ambience clip folders, volume, gaps and outdoor gate; the rain loop's fades and muffle; the sfx volume
       BlinkConfig.cs           # a character's blink: the gaps, how long the lids are half down and shut, the double ones

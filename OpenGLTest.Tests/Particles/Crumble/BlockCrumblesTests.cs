@@ -60,6 +60,19 @@ public sealed class BlockCrumblesTests
         }
     }
 
+    [Theory]
+    [InlineData("torch")]
+    [InlineData("burning_lantern")]
+    [InlineData("glass_pane")]
+    public void AThinThingBreaksInPiecesNoBiggerThanItself(string block)
+    {
+        var world = new CrumbleWorld();
+        world.Put(Cell, Id(block));
+        world.Break(Cell);
+        Assert.NotEmpty(world.Pieces);
+        Assert.InRange(VolumeOf(world.Pieces), 0f, 0.5f);
+    }
+
     [Fact]
     public void AWholeTrunkBreaksAsTheCubeItIs()
     {

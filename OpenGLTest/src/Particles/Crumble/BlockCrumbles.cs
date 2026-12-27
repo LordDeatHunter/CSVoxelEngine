@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content;
 using VoxelEngine.Effects.Climate;
 using VoxelEngine.Interaction;
 using VoxelEngine.Juice;
@@ -23,12 +24,16 @@ internal sealed class BlockCrumbles(ChunkManager chunks, BlockDebrisSystem debri
 {
     // More cells than this broken in one batch from the server went up in a blast
     private const int BlastCells = 24;
+    // Unseen breaks, one a frame, as a world opens: past the 30 calls after which the runtime optimizes a method
+    private const int WarmUps = 40;
 
     private readonly Random _random = random ?? new Random();
     private readonly BlockPieces _pieces = new();
     private readonly CrumblePool _pool = new();
     private readonly HashSet<(int X, int Y, int Z)> _broken = [];
     private readonly List<(Vector3 Cell, ushort Id, byte State)> _blast = [];
+    private readonly CrumblePool _unseen = new();
+    private int _warmUpsLeft = WarmUps;
 
     /// <summary>The live pieces.</summary>
     internal CrumblePool Pool => _pool;
@@ -125,8 +130,20 @@ internal sealed class BlockCrumbles(ChunkManager chunks, BlockDebrisSystem debri
     internal void Update(float deltaTime)
     {
         if (serverMode) return;
+        if (_warmUpsLeft > 0) WarmUp();
         _broken.Clear();
         _pool.Update(deltaTime, chunks);
+    }
+
+    // Breaks a block nobody sees, once the eye's column is there: a session's first break would otherwise compile the
+    // whole path in its frame, which a TNT blast shows as a hitch. Grass and glass between them take every branch of it
+    private void WarmUp()
+    {
+        var id = ContentRegistry.RequireBlock(_warmUpsLeft % 2 == 0 ? "grass" : "glass").Id;
+        if (!_pieces.TryCutAlone(chunks, eye().Floor(), id, 0, CrumbleConfig.BlastPiecesPerBlock, _random)) return;
+        _unseen.Add(_pieces.Cutter, _ => Spun(Vector3.Zero), _random);
+        _unseen.Update(CrumbleConfig.StepSeconds, chunks);
+        if (--_warmUpsLeft == 0) _unseen.Clear();
     }
 
     // Away from the breaker where that is open, and out of the hole when most of the cell's sides are not

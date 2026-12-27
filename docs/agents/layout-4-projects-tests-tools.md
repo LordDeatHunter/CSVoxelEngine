@@ -303,6 +303,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   column change invalidating their transfers
   Particles/                   # every particle system and the dust, splash and pop emitters, the heal aura (HealAuraTests);
                                #   Sprites/: the sprite particles and a bow's shot by its draw
+    Crumble/                   # a broken block's pieces: they fill it at first, stay out of the terrain, end in time and
+                               #   under the cap (BlockCrumblesTests), in a small stone-floored area (CrumbleWorld)
     Collapse/                  # a defeated tower's collapse show: its rule, thrown blocks burst and never write a cell
                                #   (TowerCollapseEffectsTests)
     LavaStirs/                 # a lava stir's weight, the store that ages the ones left behind, the packing and the

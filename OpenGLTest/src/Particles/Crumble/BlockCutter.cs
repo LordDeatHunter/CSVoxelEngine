@@ -52,8 +52,8 @@ internal sealed class BlockCutter
     /// <summary>
     /// Cuts the cell-local geometry (<paramref name="vertices"/>, <paramref name="indices"/>) of the block at
     /// <paramref name="origin"/>, whose shape is meant to be <paramref name="shape"/>, into about
-    /// <paramref name="cubePieces"/> pieces for a whole cube's volume and fewer for less. Returns whether the shape was
-    /// solid boxes, which the pieces then fill.
+    /// <paramref name="cubePieces"/> pieces for a whole cube's volume and fewer for less. Returns whether it has a body to
+    /// break: solid boxes, which the pieces then fill, or any model closed all round, unlike a plant's crossed sheets.
     /// </summary>
     internal bool Cut(List<Vertex> vertices, List<uint> indices, ReadOnlySpan<BlockHitbox> shape, Vector3 origin,
         PieceBody body, int cubePieces, Random random)
@@ -80,7 +80,16 @@ internal sealed class BlockCutter
             foreach (var piece in _boxes)
                 AddPiece(piece, box, solid, body, origin);
         }
-        return solid;
+        return solid || IsClosed();
+    }
+
+    // Whether faces look out of it on all sides but one at most (what it hangs from or stands on)
+    private bool IsClosed()
+    {
+        var sides = 0u;
+        foreach (var face in _faces)
+            if (face.Side >= 0) sides |= 1u << face.Side;
+        return BitOperations.PopCount(sides) >= 5;
     }
 
     private static float Volume(in BlockHitbox box) => box.Size.X * box.Size.Y * box.Size.Z;

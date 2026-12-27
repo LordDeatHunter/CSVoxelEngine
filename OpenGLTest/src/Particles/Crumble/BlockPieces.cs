@@ -93,9 +93,7 @@ internal sealed class BlockPieces
             { Translucent: true } => PieceBody.Shell,
             _ => PieceBody.Opaque,
         };
-        var solid = Cutter.Cut(_vertices, _indices, boxes, cell, body, count, random);
-        // Crossed sheets nothing can stand on (a mushroom, a cobweb) have no body to break
-        if (solid || BlockType.IsSolid(id)) return Cutter.Pieces.Count > before.Item1;
+        if (Cutter.Cut(_vertices, _indices, boxes, cell, body, count, random)) return Cutter.Pieces.Count > before.Item1;
         Cutter.CutBack(before.Item1, before.Item2, before.Item3);
         return false;
     }

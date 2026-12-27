@@ -436,7 +436,8 @@ all bake the tint into their rgb. The felled tree is meshed by the real chunk me
 every chunk uses its own `BiomeTint.FieldsFor` and a falling canopy keeps the climate it stood in. Its optional `columns`
 argument tints from another `IColumnSource` than worldgen: the forest ent's oak passes the world's (`EntOakMesh`).
 The mining pop is the cell's own chunk geometry (`BlockPopGeometry` over `CellMesher`), so its tint
-is baked into its rgb exactly like the chunk's. The break debris is a standalone copy drawn at many
+is baked into its rgb exactly like the chunk's, and so do the pieces a broken block crumbles into
+(`CellMesher.TryMeshAlone`, see "A broken block crumbles" in `animation.md`). The mining chips are a standalone copy drawn at many
 cells from cached geometry, so it wears the `BiomeTint` tiles (`BlockCubeEmitter.EmitCube`'s
 `biomeTint` argument; `BlockCubeCache.GetTinted`/`BuildTintedCube`, one cached debris mesh per
 block; a `modelTint` plant's debris is its own model with every quad
