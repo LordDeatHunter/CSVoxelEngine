@@ -63,9 +63,23 @@ internal static class TamingParser
         var flies = kind == MountKind.Flying;
         if (flies && (mount.Climb ?? 0f) <= 0f || flies && (mount.Ceiling ?? 0f) <= 0f)
             throw new InvalidOperationException($"Entity '{path}' flies as a mount without a climb and a ceiling above 0.");
+        if (!flies && (mount.Turn != null || mount.OpenSky != null) || mount.Turn is <= 0f)
+            throw new InvalidOperationException($"Entity '{path}' has a mount.turn or mount.openSky that is no flyer's.");
+        if (mount.View is { Length: not 2 })
+            throw new InvalidOperationException($"Entity '{path}' has a mount.view that is not two numbers.");
+        var pose = mount.Pose?.Trim().ToLowerInvariant() switch
+        {
+            null => flies ? RiderPose.Leaning : RiderPose.Astride,
+            "astride" => RiderPose.Astride,
+            "leaning" => RiderPose.Leaning,
+            "flat" => RiderPose.Flat,
+            _ => throw new InvalidOperationException($"Entity '{path}' has mount.pose '{mount.Pose}'; expected astride, leaning or flat."),
+        };
 
         return new MountSpec(kind, seats, speed, walk, mount.Jump ?? 0f, mount.Climb ?? 0f, mount.StepUp ?? 0f,
-            Math.Clamp(mount.Swim ?? 0.5f, 0f, 1f), mount.Ceiling ?? 0f, ParseStamina(mount.Stamina, path));
+            Math.Clamp(mount.Swim ?? 0.5f, 0f, 1f), mount.Ceiling ?? 0f, ParseStamina(mount.Stamina, path),
+            pose, MathUtils.ToRadians(mount.Turn ?? 0f), mount.OpenSky ?? false,
+            mount.View is { } view ? new Vector2(view[0], view[1]) : Vector2.Zero);
     }
 
     // The seats: a list of them, or the single seat of a one-rider mount

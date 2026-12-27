@@ -197,7 +197,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         if (mob.IsUndying) return PetRoam.Goal(mob, PetFollow.OwnerOf(bond, mob.Position, targets), deltaTime, chunks);
         // A rider sits on it with nobody steering: it waits where it was left
         if (bond.Ridden || mob.IsBeingMilked) return null;
-        return PetFollow.Goal(mob, PetFollow.OwnerOf(bond, mob.Position, targets));
+        return mob.FollowGoal(PetFollow.OwnerOf(bond, mob.Position, targets));
     }
 
     /// <inheritdoc />

@@ -31,6 +31,8 @@ internal sealed class ShoulderRig
     private const float ShoulderAimDistance = 10f;
     // Lateral glide rate for the shoulder<->orbit side offset, same ballpark as the F5 glide.
     private const float OrbitSideRate = 8f;
+    // How fast the rig draws back for a big mount and in again after it
+    private const float MountPullRate = 4f;
 
     private bool _f5WasPressed;
     private Vector3 _shoulderOffset = Vector3.Zero;
@@ -38,6 +40,8 @@ internal sealed class ShoulderRig
     // Linear 0..1 timer behind ShoulderBlend; toggling mid-glide reverses smoothly.
     // Orbit body facing (degrees) plus its smoothed lateral rig offset, both glided.
     private float _shoulderSide = ShoulderSideOffset;
+    // How much further back (X) and higher (Y) it stands for the mount ridden (MountSpec.ViewPull)
+    private Vector2 _mountPull;
     // A scenario's own framing of the shoulder camera (TestFrameFromSide); null for the player's
     private (float Back, float Height, float Side, float AimDistance)? _testFraming;
 
@@ -96,6 +100,9 @@ internal sealed class ShoulderRig
     internal void UpdateShoulderOffset(ChunkManager chunkManager, float deltaTime)
     {
         var forward = _owner.GetForwardVector();
+        var pull = _owner.Ride?.Spec.ViewPull ?? Vector2.Zero;
+        _mountPull = new Vector2(MathUtils.Damp(_mountPull.X, pull.X, MountPullRate, deltaTime),
+            MathUtils.Damp(_mountPull.Y, pull.Y, MountPullRate, deltaTime));
         if (!IsShoulderSurf && ShoulderBlendT <= 0f)
         {
             _shoulderOffset = Vector3.Zero;
@@ -107,7 +114,8 @@ internal sealed class ShoulderRig
         _shoulderSide = MathUtils.Damp(_shoulderSide,
             Mode == CameraMode.Shoulder ? ShoulderSideOffset : 0f, OrbitSideRate, deltaTime);
         var right = Vector3.Normalize(Vector3.Cross(forward, Vector3.UnitY));
-        var desired = -forward * ShoulderBackDist + Vector3.UnitY * ShoulderHeightOffset + right * _shoulderSide;
+        var desired = -forward * (ShoulderBackDist + _mountPull.X) + Vector3.UnitY * (ShoulderHeightOffset + _mountPull.Y)
+                      + right * _shoulderSide;
         var aimDistance = ShoulderAimDistance;
         if (_testFraming is { } framing)
         {

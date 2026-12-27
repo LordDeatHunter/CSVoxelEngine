@@ -54,6 +54,9 @@ internal sealed class RideSession
     /// the look only, never the ride.</summary>
     public Vector3 Sway { get; private set; }
 
+    /// <summary>How the seat is turned from its rest with the mount's body this frame; the look only.</summary>
+    public Quaternion Tilt { get; private set; } = Quaternion.Identity;
+
     /// <summary>The mount's motion state (its feet, facing and footing) while the player steers.</summary>
     public MountMotion Motion => _motion;
 
@@ -94,7 +97,8 @@ internal sealed class RideSession
             Sit(camera);
         // The view rig as on foot: no bob of the rider's own, the F5 camera pulled back from the seat
         camera.UpdateHeadMotion(deltaTime, 0f, false, false, sprintHeld: false, strafe: 0f);
-        Sway = MountSway.SeatOffset(Mount, Spec, Seat);
+        Sway = MountSway.SeatOffset(Mount, Spec, Seat, out var tilt);
+        Tilt = tilt;
         camera.LiftView(Sway.Y);
         camera.UpdateShoulderOffset(chunks, deltaTime);
         camera.RefreshEyeWaterState(chunks);

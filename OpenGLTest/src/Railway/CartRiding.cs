@@ -161,8 +161,8 @@ internal sealed class CartRiding(RailwaySystem rail, World world, bool clientMod
         {
             if (rail.Carts.RiddenBy(remote.Id) is not { } cart) continue;
             var pose = cart.PoseAt(rail.Carts.Blend);
-            remote.Ride((pose.Position + new Vector3(0f, RailConfig.SeatEyeHeight, 0f), MountKind.Ground,
-                CartSeat.BodyYawOf(pose.Forward), Vector3.Zero));
+            remote.Ride((pose.Position + new Vector3(0f, RailConfig.SeatEyeHeight, 0f), RiderPose.Astride,
+                CartSeat.BodyYawOf(pose.Forward), Vector3.Zero, Quaternion.Identity));
         }
     }
 

@@ -1,6 +1,7 @@
 {
   "name": "Sky Manta",
-  "description": "A gentle giant that circles in the open air between the sky islands with one or two of its kind.",
+  "description": "A gentle giant that circles in the open air between the sky islands with one or two of its kind. Jellyfish gel can tame it.",
+  "lore": "Hold out jellyfish gel and one leaves its circle to hang in the air beside you. Feed it until it trusts you and give it a saddle for each of you: it carries two, fast and in wide turns, wherever its nose points. Above the clouds nothing holds it down, below them it stays near the ground. It never lands, so get off where there is ground under it.",
   "hitSfx": "fish_hit",
   "deathSfx": "fish_hit",
   // Ten blocks from wing tip to wing tip: it glides round and round between the islands, harms nobody and drifts away
@@ -9,5 +10,16 @@
   "attitude": "neutral",
   "hp": 320,
   "loot": "sky_manta",
-  "model": "assets/models/entity/sky_manta.bbmodel"
+  "model": "assets/models/entity/sky_manta.bbmodel",
+  // Held out, the gel of the jellyfish that drift in the same sky calls it down beside the holder (SkyManta)
+  "tame": { "items": "item/jellyfish_gel", "chance": 0.25 },
+  // A glider: it flies where its nose points, which comes round to the rider's look at "turn" degrees a second at most, and
+  // it never lands. Over the clouds it has no ceiling, under them "ceiling" blocks over the ground. Only climbing tires it;
+  // out of breath it sinks gently and hovers over whatever ground it meets. "view" draws the shoulder camera back from its
+  // broad body. The rider sits flat on the back
+  "mount": {
+    "kind": "flying", "seats": [[0, 16, 0], [0, 15, 14.5]], "speed": 17, "climb": 6, "ceiling": 12,
+    "turn": 65, "openSky": true, "pose": "flat", "view": [4, 1.6],
+    "stamina": { "max": 100, "climb": 9, "regen": 30, "airRegen": 10 }
+  }
 }

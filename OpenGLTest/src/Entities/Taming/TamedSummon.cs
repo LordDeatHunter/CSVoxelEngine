@@ -2,7 +2,6 @@ using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Player.Riding;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
 
@@ -10,7 +9,7 @@ namespace VoxelEngine.Entities.Taming;
 
 /// <summary>
 /// <c>/tamed summon</c>: brings every tamed animal of a player's to it, those in play and those set aside far away
-/// (<see cref="WorldPersistence.RecallParked"/>), each onto free ground of its own around the player. One somebody rides
+/// (<see cref="WorldPersistence.RecallParked"/>), each onto free ground (or, for one that never lands, into free air) of its own around the player. One somebody rides
 /// stays with its rider. Authoritative side; main thread only.
 /// </summary>
 internal sealed class TamedSummon(WildlifeManager wildlife, WorldPersistence persistence, ChunkManager chunks)
@@ -51,8 +50,7 @@ internal sealed class TamedSummon(WildlifeManager wildlife, WorldPersistence per
     {
         var angle = index * MathF.Tau / PerRing;
         var distance = (animal.BodyHalfWidth + 1f) * (1 + index / PerRing) + 0.5f;
-        var half = new Vector3(animal.BodyHalfWidth, animal.BodyHalfHeight, animal.BodyHalfWidth);
-        if (!StandingSpot.TryFind(feet, distance, new Vector3(MathF.Cos(angle), 0f, MathF.Sin(angle)), half, chunks, out var spot))
+        if (animal.PlaceBeside(feet, new Vector3(MathF.Cos(angle), 0f, MathF.Sin(angle)), distance, chunks) is not { } spot)
             return false;
         animal.TeleportTo(spot);
         return true;

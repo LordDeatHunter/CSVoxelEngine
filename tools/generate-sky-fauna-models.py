@@ -7,7 +7,9 @@
 
 Sky manta: Torso > WingR > WingMidR > WingTipR > StreamerR and the left twins, Torso > HornR, HornL, and
 Torso > Tail > Tail2 > Tail3 > Tail4. It is 166 px from tip to tip and about 150 from its horns to the end of its tail,
-modeled gliding level at the height of its body's center. Clips: idle, fly, glide, roll, hurt, death, spawn.
+modeled gliding level at the height of its body's center. Clips: idle, fly, glide, roll, hurt, death, spawn. Its two seats
+are Torso > saddle (a cloth across the back, a low seat with a grip in front, a collar before the wings that holds it) and
+Torso > saddle2 (a second pad behind it); the riders sit at (0, 16, 0) and (0, 15, 14.5).
 
 Cloud sheep: the humanoid groups of a four-legged animal (ArmR > ArmLowerR and so on), Torso > Head > HeadWool, and
 Torso > Fleece with everything a pair of shears takes off. Clips: idle, walk, run, float, sleep, graze, alert, hop,
@@ -20,6 +22,7 @@ Run from the repo root: python -I tools/generate-sky-fauna-models.py
 """
 import importlib.util
 import math
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -28,6 +31,9 @@ mob = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(mob)
 kit, ramp, hash2, grid, pick = mob.kit, mob.ramp, mob.hash2, mob.grid, mob.pick
 Clip, swing, frame, octagon = mob.Clip, mob.swing, mob.frame, mob.octagon
+# The saddles' leather, cloth and bronze; that script imports its kit by name
+sys.path.insert(0, str(HERE))
+tack = mob.load("generate-saddle-art")
 
 
 def still(clip, *bones):
@@ -252,7 +258,108 @@ def manta():
     rig.loft("tail4", "Tail4", [rope(88, 0.55), rope(98, 0.4)], tail_skin)
     for s in (1, -1):
         rig.plate("kite", "Tail4", [(0, y + 0.3, 92), (5.0 * s, y + 0.3, 99), (0, y + 0.3, 112)], 0.25, leaf_skin, axis=1)
+    manta_saddles(rig)
     return rig
+
+
+def hull_at(z):
+    """The hull's half width, height over its middle and depth under it at a length."""
+    for a, b in zip(HULL, HULL[1:]):
+        if z <= b[0]:
+            u = (z - a[0]) / (b[0] - a[0])
+            return [a[i] + (b[i] - a[i]) * u for i in (1, 2, 3)]
+
+
+def back_at(x, z, over=0.0):
+    """The point over the back at a distance from the spine, that far off the hide."""
+    wide, top, _ = hull_at(z)
+    share = abs(x) / wide
+    rise = 1 - share / 0.62 * 0.28 if share <= 0.62 else 0.72 * (1 - share) / 0.38
+    return [x, MANTA_Y + top * rise + over, z]
+
+
+CLOTH_HALF = 10.0
+
+
+def saddle_cloth(front, back):
+    """The camel's cloth for a back that lies flat: plain ribs along the middle, and toward each side a row of diamonds
+    between two dark lines and a bright hem."""
+    def paint(t):
+        if t.ny < 0.3:
+            return tack.CLOTH[1 if t.ny > -0.5 else 0]
+        row, b = math.floor((CLOTH_HALF - abs(t.px)) * 2), math.floor(t.pz * 2)
+        ends = min(math.floor((t.pz - front) * 2), math.floor((back - t.pz) * 2))
+        if row <= 0 or ends <= 0:
+            return tack.TRIM[1 if (b if row <= 0 else math.floor(t.px * 2)) % 3 else 0]
+        if row == 1 or ends == 1 or row in (9, 12):
+            return tack.CLOTH[0]
+        if 2 <= row <= 8:
+            reach = abs(b % 8 - 4) + abs(row - 5)
+            return tack.TRIM[2] if reach == 0 else tack.TRIM[1] if reach == 3 else tack.CLOTH[1] if reach > 3 else tack.CLOTH[3]
+        if row in (10, 11):
+            return tack.CLOTH[4 if row == 11 else 3]
+        return pick(tack.CLOTH, 2 + (b % 6 == 0) - (b % 6 == 3))
+    return paint
+
+
+def saddle_strap(t):
+    """Hide with a lit edge toward the head and a dark one behind."""
+    if t.ny < -0.5:
+        return tack.LEATHER[1]
+    edge = min(t.y, t.h - 1 - t.y) if t.h < t.w else min(t.x, t.w - 1 - t.x)
+    return tack.LEATHER[2 if edge == 0 else 4 if t.ny > 0.4 else 3]
+
+
+def saddle_blanket(rig, bone, front, back):
+    def ring(z):
+        # Bent where the back is, along it and across, so no hide comes through
+        bend = min(CLOTH_HALF - 0.4, hull_at(z)[0] * 0.62)
+        across = (-CLOTH_HALF, -bend, 0.0, bend, CLOTH_HALF)
+        return [back_at(x, z, 0.55) for x in across] + [back_at(x, z, 0.1) for x in reversed(across)]
+
+    stops = [front, *(station[0] for station in HULL if front < station[0] < back), back]
+    rig.loft(bone + "_blanket", bone, [ring(z) for z in stops], saddle_cloth(front, back))
+
+
+def saddle_pad(rig, bone, rings):
+    """rings, front to back: (z, half width at the foot, half width at the top, top y)."""
+    rig.loft(bone + "_seat", bone, [[[-foot, back_at(foot, z)[1], z], [-foot * 0.96, high - 0.7, z], [-top, high, z],
+                                     [top, high, z], [foot * 0.96, high - 0.7, z], [foot, back_at(foot, z)[1], z]]
+                                    for z, foot, top, high in rings], tack.seat)
+
+
+def manta_saddles(rig):
+    rig.bone("saddle", (0, 14.0, 0), "Torso")
+    saddle_blanket(rig, "saddle", -6.5, 6.8)
+    saddle_pad(rig, "saddle", [(-4.4, 2.6, 1.6, 16.9), (-2.8, 3.3, 2.1, 16.2), (0.0, 3.7, 2.4, 16.0), (2.8, 3.6, 2.4, 16.3),
+                               (4.6, 3.0, 2.0, 17.2)])
+    rig.box("saddle_cantle", "saddle", (-2.3, 16.3, 3.9), (2.3, 18.6, 4.9), tack.leather(3), turn=(20, 0, 0), top=0.72)
+    # The grip: two bronze posts and a leather bar to hold on to
+    for side, name in ((1, "right"), (-1, "left")):
+        rig.box("saddle_post_" + name, "saddle", (side * 1.1 - 0.4, 15.4, -5.4), (side * 1.1 + 0.4, 18.4, -4.6), tack.bronze)
+        # A strap runs from the seat to the collar, over the shoulder
+        rig.loft("saddle_strap_" + name, "saddle",
+                 [[back_at(side * (x - 0.8), z, 0.6), back_at(side * (x + 0.8), z, 0.6), back_at(side * (x + 0.8), z, 0.05),
+                   back_at(side * (x - 0.8), z, 0.05)] for x, z in ((4.0, -5.6), (5.4, -11.0), (6.6, -17.0), (7.4, -24.5))],
+                 saddle_strap)
+        x, height, z = back_at(side * 7.4, -24.7, 0.9)
+        rig.box("saddle_ring_" + name, "saddle", (x - 1.0, height - 0.9, z - 1.0), (x + 1.0, height + 0.1, z + 1.0), tack.buckle)
+    rig.box("saddle_grip", "saddle", (-1.8, 18.0, -5.6), (1.8, 19.0, -4.4), tack.leather(2))
+
+    def collar(z):
+        wide, top, bottom = hull_at(z)
+        return [hull_ring(z, wide + 0.55, top + 0.55, bottom + 0.55), hull_ring(z, wide - 0.2, top - 0.2, bottom - 0.2)]
+
+    # The collar goes all round the body between the eyes and the wings
+    (outer, inner), (outer2, inner2) = collar(-25.3), collar(-24.1)
+    rig.loft("saddle_collar", "saddle", [[outer[i % 8], outer2[i % 8], inner2[i % 8], inner[i % 8]] for i in range(9)],
+             saddle_strap, caps=(False, False))
+
+    rig.bone("saddle2", (0, 12.8, 14), "Torso")
+    saddle_blanket(rig, "saddle2", 7.4, 19.0)
+    saddle_pad(rig, "saddle2", [(10.2, 2.9, 2.0, 15.5), (12.0, 3.4, 2.3, 15.1), (14.5, 3.6, 2.4, 15.0), (16.6, 3.3, 2.2, 15.4),
+                                (17.8, 2.8, 1.9, 16.0)])
+    rig.box("saddle2_cantle", "saddle2", (-2.1, 15.2, 17.2), (2.1, 17.2, 18.1), tack.leather(3), turn=(20, 0, 0), top=0.72)
 
 
 def wingbeat(clip, length, reach, steps=16, base=0.0):

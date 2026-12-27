@@ -849,10 +849,11 @@ public sealed class ServerPlayer : IMobTarget
         return true;
     }
 
-    /// <summary>The player as its save file records it (no lighting clock: that is the world's).</summary>
-    public PlayerSaveData Capture() => new()
+    /// <summary>The player as its save file records it (no lighting clock: that is the world's), its eye at
+    /// <paramref name="at"/> when that is not where it is (a rider is saved on its feet).</summary>
+    public PlayerSaveData Capture(Vector3? at = null) => new()
     {
-        Position = [Position.X, Position.Y, Position.Z],
+        Position = [(at ?? Position).X, (at ?? Position).Y, (at ?? Position).Z],
         Yaw = Yaw,
         Pitch = Pitch,
         Creative = Creative,

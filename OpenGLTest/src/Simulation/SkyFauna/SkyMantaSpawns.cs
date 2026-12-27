@@ -18,7 +18,8 @@ internal static class SkyMantaSpawns
     /// <summary>One try round <paramref name="target"/>: true when a group appeared.</summary>
     public static bool TrySpawnGroup(WildlifeManager wildlife, ChunkManager chunks, IMobTarget target)
     {
-        if (SkyFaunaSpawner.CountNear(wildlife.Mobs, WildlifeKind.SkyManta, target.Eye, SkyMantaConfig.CrowdRadiusBlocks)
+        if (SkyFaunaSpawner.CountNear(wildlife.Mobs, WildlifeKind.SkyManta, target.Eye, SkyMantaConfig.CrowdRadiusBlocks,
+                kept: false)
             >= SkyMantaConfig.FewNearby) return false;
         if (!TryFindCircle(chunks, target, out var circle)) return false;
 
@@ -31,7 +32,7 @@ internal static class SkyMantaSpawns
             if (n > 0 && !IsOpenRing(chunks, own)) break;
             if (wildlife.SpawnNaturally(SkyManta.EntityName, own.At(angle - n * SkyMantaConfig.MateLagRadians)) is not SkyManta manta)
                 break;
-            manta.Join(own);
+            manta.Join(own, n);
             placed++;
         }
         return placed > 0;
