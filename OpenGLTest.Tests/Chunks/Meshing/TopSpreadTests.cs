@@ -92,6 +92,20 @@ public sealed class TopSpreadTests : IDisposable
             Assert.Empty(Overlays(greedy, (Turf + Vector3.UnitX, "stone"), (Turf + new Vector3(covered, 1, 0), "stone")));
     }
 
+    [Theory]
+    [InlineData("cobblestone_slab", false)]
+    [InlineData("glass", false)]
+    [InlineData("oak_leaves", false)]
+    [InlineData("wooden_chest", false)]
+    [InlineData("tall_grass", true)]
+    [InlineData("torch", true)]
+    public void OnlyASolidBlockOnTopKeepsABlockFromSpreading(string above, bool spreads)
+    {
+        foreach (var greedy in new[] { true, false })
+        foreach (var d in new[] { Vector3.UnitX, Vector3.UnitX + Vector3.UnitZ })
+            Assert.Equal(spreads, Overlays(greedy, (Turf + d, "stone"), (Turf + Vector3.UnitY, above)).Count > 0);
+    }
+
     [Fact]
     public void OfTwoBlocksThatSpreadTheHigherRankLiesOnTheOther()
     {

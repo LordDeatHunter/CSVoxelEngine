@@ -13,7 +13,7 @@ namespace VoxelEngine.Chunks.Meshing;
 /// Blocks spreading onto the tops of the blocks beside them (<see cref="BlockType.Spreads"/>: turf, sand, planks): the top
 /// of a plain opaque cube wears the tile that lies there on the neighbor's sheet (<see cref="BlockType.SpreadTiles"/>), a
 /// strip along every edge it shares with one and a corner where it only touches one diagonally, so the drawing runs on.
-/// Of two such blocks the one of the higher <see cref="BlockType.SpreadRank"/> lies on the other. The receiving block
+/// Of two such blocks the one of the higher <see cref="BlockType.SpreadRank"/> lies on the other, and one with a solid block on it spreads nowhere. The receiving block
 /// emits it, lit with its own top's corner values. Such a top is cut into quarters, and what lies on a quarter has the
 /// quarter's very corners, so at identical depth it wins under Lequal like a grass side's overlay. A tile goes only onto
 /// the quarters it has texels in (<see cref="TextureAtlas.TileQuarters"/>): where it is empty it would still bleed its
@@ -150,11 +150,12 @@ internal static class TopSpread
         indexOffset += 4;
     }
 
-    // The block at that offset that spreads onto one of this rank, its top open, or null
+    // The block at that offset that spreads onto one of this rank, or null. A solid block on it holds it down, be it a
+    // slab, a chest or glass; a plant or a torch does not
     private static BlockType? SpreaderAt(ushort[] padded, int pIdx, int dx, int dz, int rank)
     {
         var at = pIdx + dx * PaddedSq + dz;
-        return BlockType.ById[padded[at]] is { } other && other.SpreadRank > rank && !BlockType.Occludes(padded[at + Padded])
+        return BlockType.ById[padded[at]] is { } other && other.SpreadRank > rank && !BlockType.IsSolid(padded[at + Padded])
             ? other
             : null;
     }

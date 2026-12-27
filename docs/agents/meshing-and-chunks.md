@@ -289,7 +289,7 @@ texture's own name and the others as `<name>_left`, `_top`, `_bottom_right` and 
 where it stands. Of two blocks with a sheet the higher `spreadRank` lies on the other (planks 50, turf 40, sand 30, gravel
 20, cobblestone 10), equal ranks keep off each other, and a block without a sheet takes every one. The receiving block
 emits it, so a chunk border needs nothing special. `TopSpread.Takes` allows only the open, dry top of a plain opaque cube,
-and none in the Fast **Leaves** style; a block under a full block does not spread. Such a top never merges: both mesh
+and none in the Fast **Leaves** style; a block with a solid block on it (`BlockType.IsSolid`: a slab, a chest, glass, not a plant or a torch) spreads nowhere. Such a top never merges: both mesh
 paths emit it as four quarters (solid faces like any other top, so the shadow pass still draws the merged one) and over
 each the overlays, lowest rank first, with the quarter's very vertices, which win at equal depth under Lequal. (A lift off the face showed the block below along the roots.) A tile goes only onto the
 quarters it has texels in (`TextureAtlas.TileQuarters`), as an empty quarter would bleed the tile's other edge in where
