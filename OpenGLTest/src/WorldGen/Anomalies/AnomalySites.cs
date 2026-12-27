@@ -216,7 +216,7 @@ internal static class AnomalySites
         // The box's half diagonal reaches every corner, so a range is kept off the whole of it
         var half = 0.5f * MathF.Sqrt((float)(maxX - minX) * (maxX - minX) + (float)(maxZ - minZ) * (maxZ - minZ));
         return !FeatureExclusion.Intersects(minX, minZ, maxX, maxZ)
-               && !CraggyRanges.IsNear(0.5f * (minX + maxX), 0.5f * (minZ + maxZ), half)
+               && !RangeSites.IsRangeNear(0.5f * (minX + maxX), 0.5f * (minZ + maxZ), half)
                && !SpireSites.Meets(minX - gap, minZ - gap, maxX + gap, maxZ + gap)
                && !SpireFalls.Meets(minX, minZ, maxX, maxZ)
                && !MegaArchSites.Meets(minX - gap, minZ - gap, maxX + gap, maxZ + gap)

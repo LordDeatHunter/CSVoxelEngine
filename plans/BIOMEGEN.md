@@ -38,6 +38,8 @@ and sloping deck, per-span rise and soffit, five top profiles, a spire leg at ei
 sites (documented under "Mega arches" in `docs/agents/biomes.md`, §11).
 Also done: the craggy ranges, the common mountains with ledge paths and hollows, and the foot shelves round them (§6
 "Craggy ranges", invariant 26).
+Also done: the great ranges, twice as high and through the clouds, and the mountain trails, carved and extruding (§6
+"Trailed ranges", invariant 27).
 Last updated 2026-12-27.
 
 ## In progress
@@ -683,6 +685,10 @@ common mountains of non-desert land and the flat grass shelves at their feet. In
 wild massifs and the shelf term follows the lifted land; `CraggyHollows` opens the hollows in `Compute`. Full description:
 `docs/agents/biomes.md` "Craggy ranges" and "Foot shelves".
 
+**Trailed ranges (`WorldGen/Ranges/TrailRanges.cs`, Dynamic only).** The great ranges (ceiling Y 286) and the mid ranges with
+their walkable trails share the craggy ranges' place in the height term (`RangeSites.Sample`); `TrailPaving` dresses the
+floors in the chunk fill. Full description: `docs/agents/biomes.md` "Trailed ranges".
+
 #### Surface/soil blocks (`ColumnCache.GenerateColumn`)
 | Biome | Top | Soil | Notes |
 |---|---|---|---|
@@ -876,7 +882,8 @@ Noise seed offsets: ReliefNoise 153, MountainSpineNoise 154, MountainRangeCellWa
   crag, summit; ExtremeRangeConfig), RockTowers 541-544 (region, wobble, crown, apron gravel; RockTowerConfig),
   WildMassifs 621-622 (footprint warp, crag roughness; WildMassifConfig, salt "WMAS"),
   CraggyRanges 631-634 (outline warp, form, ribs, ledges; CraggyRangeConfig, salt "CRAG"; the foot shelves have only
-  hash salts, "SHLF" and "SHL1".."SHL3"),
+  hash salts, "SHLF" and "SHL1".."SHL3"), TrailShape 635 (the rock and floor patches of a trail; TrailRangeConfig,
+  salts 0x47525FCA great and "MRNG" mid),
   `SulfurDeposits`' scorchland patches take 225, the sand pockets 226, and the next free noise offset is 227 (227-229 stay free)
 Hash salts (no noise, SplitMix64.Hash(cell, Seed ^ salt), so a new one re-lays nothing else):
   ruins 0x5E7A-0x5E7D (RuinPlacement, one per kind), waystone satellites 0x5E7E (WaystonePlacement),
@@ -1250,6 +1257,10 @@ Grep `Biome\.` to confirm; at time of writing:
    clearance, the lakes' climate prospects and `WildFreeLandHeight`; a shelf's reads `ShelfFreeLandHeight`. A ledge's grade
    and a shelf's skirt stay under one block per block. The hollow pass only removes rock below a solid roof and never
    changes a height (`CraggyRangesTests`, `FootShelfTests`).
+27. **A trail is walkable and the clouds stay out of the rock.** Every trailed range has a trail from its foot to near its
+   summit by single steps with room over it, whatever else worldgen lays there. Only a great range stands over the relief
+   ceiling, and it stays under the sky's cloud sea; a craggy range without one in its place is bit for bit the same. The
+   verdicts ask in one direction: craggy spots, great, craggy, mid (`TrailRangesTests`).
 
 ---------------------------------------------------------------------------------------------------
 
@@ -1509,6 +1520,10 @@ unchanged); 23 of 300 random chunk columns changed.
   (about 4 % of land) and under a foot shelf, and the features that keep off a range vanish from there; the lifted land's
   chance rose from 0.7 to 0.85 with them, which adds blocks elsewhere. A saved world shows seams at the edge of its saved
   chunks there. Any change to a `CraggyRangeConfig` or `FootShelfConfig` cell, salt, offset or shape number re-lays them.
+* **Trailed ranges re-lay their footprints.** The great and mid ranges, the craggy ranges a great one replaces and the
+  features that keep off them change existing Dynamic seeds there, with the same seams. The great salt was picked so the
+  default seed keeps its best known craggy ranges. Any change to a `TrailRangeConfig` cell, salt, try count or trail number
+  re-lays them.
 * **Rock towers re-lay their footprints.** Existing Dynamic seeds regenerate unmodified chunks under a tower (about 2 %
   of land) with the tower, so a saved world shows a cliff at the edge of its edited chunks there; the tree thinning round
   a tower changes the trees there too. Any change to a `RockTowerConfig` frequency, threshold, cell size, salt or offset

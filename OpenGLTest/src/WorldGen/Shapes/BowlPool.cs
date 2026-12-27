@@ -109,7 +109,7 @@ public sealed class BowlPool
             if (!IsDryLand(cx, cz)) return Verdict.Refused;
             var ground = (int)TerrainGenerator.LandHeight(cx, cz, out _, out _, out _, out _);
             high = Math.Max(high, ground);
-            if (!IsFluid(cx, cz) && TouchesFluid(cx, cz))
+            if (!IsFluid(cx, cz) && MeetsFluid(cx, cz))
                 lowRim = Math.Min(lowRim, ground);
         }
         if (lowRim == int.MaxValue) return Verdict.Refused;
@@ -140,6 +140,9 @@ public sealed class BowlPool
     /// <summary>Whether the column (x, z) holds the pool's fluid: inside an outline.</summary>
     public bool IsFluid(int x, int z) => Past(x, z) < 0f;
 
+    private bool MeetsFluid(int x, int z) =>
+        IsFluid(x - 1, z) || IsFluid(x + 1, z) || IsFluid(x, z - 1) || IsFluid(x, z + 1);
+
     /// <summary>
     /// The column's carved height: inside an outline the bowl's floor (raising a dip and cutting a rise alike, so the
     /// fluid is never deeper than the bowl), on the bank the lower of the ground and the bank rising from the fluid's edge
@@ -154,16 +157,12 @@ public sealed class BowlPool
             return MathF.Min(MathF.Floor(Floor(x, z)), Level - 1);
         if (past >= BankWidth)
             return ground;
-        // The bank reads the same jittered edge as the fluid, so no column next to it starts partway up it
-        var bank = Level + MathF.Floor(_shape.BankSlope * past);
-        // An outline's step past a corner can start a neighbor of the fluid two up the bank, which high ground then shows as
-        // a wall round the shore. Dynamic only: a Legacy world's pools stay as they were
-        if (bank > Level + 1 && WorldSeed.Profile == WorldGenProfile.Dynamic && TouchesFluid(x, z)) bank = Level + 1;
-        return MathF.Min(ground, bank);
+        // The bank reads the same jittered edge as the fluid, so no column next to it starts partway up it, and where the
+        // jitter throws a shore column out by two it still rises by a single step (Legacy worlds keep that step)
+        var rise = MathF.Floor(_shape.BankSlope * past);
+        if (rise > 1f && WorldSeed.Profile == WorldGenProfile.Dynamic && MeetsFluid(x, z)) rise = 1f;
+        return MathF.Min(ground, Level + rise);
     }
-
-    private bool TouchesFluid(int x, int z) =>
-        IsFluid(x - 1, z) || IsFluid(x + 1, z) || IsFluid(x, z - 1) || IsFluid(x, z + 1);
 
     /// <summary>The bowl's floor height at a fluid column: <see cref="Level"/> less the deeper bowl's depth there.</summary>
     private float Floor(int x, int z)

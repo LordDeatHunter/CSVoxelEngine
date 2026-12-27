@@ -45,7 +45,10 @@ internal sealed class CraggyRangeSite(float x, float z, float headingX, float he
     internal CraggyLedge[] Ledges { get; init; } = [];
 
     /// <summary>The farthest a column of the range can lie from its middle, the outline's warp included.</summary>
-    internal float Reach => ReachOf(HalfLength, Width);
+    internal float Reach => ReachOf(HalfLength, Width) + ExtraReach;
+
+    /// <summary>What a crest line bent further than <see cref="CraggyRangeConfig.MaxBend"/> adds to the reach.</summary>
+    internal float ExtraReach { get; init; }
 
     internal static float ReachOf(float halfLength, float width) =>
         halfLength + width * (1f + CraggyRangeConfig.WidthVariation) + CraggyRangeConfig.MaxBend * 0.5f

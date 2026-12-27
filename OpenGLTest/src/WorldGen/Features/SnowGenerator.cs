@@ -93,16 +93,17 @@ public static class SnowGenerator
 
     // The climate's cold raised by altitude, before the Charred heat
     private static float AltitudeCold(float x, float z, int height) =>
-        MathF.Max(TerrainGenerator.ColdWeight(x, z), AltitudeRamp(height));
+        MathF.Max(TerrainGenerator.ColdWeight(x, z), AltitudeRamp(x, z, height));
 
-    // 0 at or under the rock line, rising to 1 at the full-snow height: the cold altitude alone brings
-    private static float AltitudeRamp(int height)
+    // 0 at or under the rock line, rising to 1 at the full-snow height: the cold altitude alone brings. Both lines stand
+    // higher on a great range (TrailRanges), whose flanks show bare rock before the snow
+    private static float AltitudeRamp(float x, float z, int height)
     {
         var rock = TerrainGenerator.MountainRockHeight;
         if (height <= rock) return 0f;
         var fullSnow = WorldSeed.Profile == WorldGenProfile.Dynamic
             ? WorldGenerationConfig.DynamicMountainSnowFullHeight : WorldGenerationConfig.MountainSnowFullHeight;
-        return MathUtils.Clamp01((height - rock) / (fullSnow - rock));
+        return MathUtils.Clamp01((height - TrailRanges.SnowLift(x, z) - rock) / (fullSnow - rock));
     }
 
     /// <summary>
@@ -133,7 +134,7 @@ public static class SnowGenerator
     // The cold altitude alone brings an inland water column, with the Charred heat like ColdWeightAt
     private static float AltitudeOnlyCold(float x, float z, int height)
     {
-        var cold = AltitudeRamp(height);
+        var cold = AltitudeRamp(x, z, height);
         return cold <= WorldGenerationConfig.PackIceColdStart ? cold : cold * (1f - CharredHeat(x, z));
     }
 
@@ -248,8 +249,8 @@ public static class SnowGenerator
                 if ((uint)groundSnowLy >= Chunk.Size) continue;
                 if (blocks[Chunk.Idx(x, groundSnowLy, z)] != BlockType.Air) continue;
                 if (!HasSnow(worldX, worldZ, ColdWeightAt(worldX, worldZ, height))) continue;
-                // A wild massif's steepest faces shed their snow in patches, so the rock shows through
-                if (WildMassifs.ShedsSnow(worldX, worldZ)) continue;
+                // A wild massif's and a trailed range's steepest faces shed their snow in patches, so the rock shows through
+                if (RangeSites.ShedsSnow(worldX, worldZ)) continue;
                 // No snow settles on a lava lake's warm obsidian shore, nor on a hot spring's bank
                 if (LavaPoolCrust.IsShore(column, x, z, worldX0, worldZ0)) continue;
                 if (springs && HotSpringGenerator.IsSite(worldX, worldZ)) continue;

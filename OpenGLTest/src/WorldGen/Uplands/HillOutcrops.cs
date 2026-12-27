@@ -143,7 +143,7 @@ internal static class HillOutcrops
         // A rock shaped for a slope would hang off a lifted block's steep wall
         if (LiftedLand.CrossesRim(x, z, Reach)) return OutcropSite.None;
         // Nor on a craggy range, whose ledges it would block
-        if (CraggyRanges.IsNear(x, z, Reach)) return OutcropSite.None;
+        if (RangeSites.IsRangeNear(x, z, Reach)) return OutcropSite.None;
 
         var groundY = HeightAt(x, z);
         if (TerrainGenerator.IsWaterColumn(x, z, groundY)) return OutcropSite.None;

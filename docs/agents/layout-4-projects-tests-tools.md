@@ -483,7 +483,11 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   order-independent samples.
                                #   CraggyRangesTests: none on Legacy or at the spawn, the identity off a range, off sea, desert
                                #   and river channels, order-independent, no chunk seam, a ledge to climb by single steps on
-                               #   every range, hollows under a solid roof, no floating rock.
+                               #   every range, hollows under a solid roof, no floating rock (LooseRock).
+                               #   TrailRangesTests: none on Legacy or at the spawn, a great summit over the clouds and under
+                               #   the sky's, only a great range takes a craggy one's place, a trail walked by single steps from
+                               #   foot to near the top with headroom, a thick roof, nothing loose, nothing in the way, no cloud
+                               #   in the rock, no tree over the clouds, order-independent.
                                #   Uplands/FootShelfTests: the same gates, raise only, gathered at the ranges' feet, walked up
                                #   from the grassy sides and walled on the other
                                #   bounds, water and Legacy gates, rarity, the speckle tidy and the cover-based fill;

@@ -465,7 +465,7 @@ public static class TerrainGenerator
         forestHeight = wildColumn.Apply(forestHeight);
         // Craggy ranges (Ranges) lift the same profile next: the common mountains, their ledges and hollow floors included.
         // They stand off the sea, deserts, wetlands and river channels by their own gate; the identity off every range
-        craggy = wild ? CraggyRanges.Sample(worldX, worldZ, new CraggyClimate(MathF.Max(oceanWeight, preOceanWeight),
+        craggy = wild ? RangeSites.Sample(worldX, worldZ, forestHeight, new CraggyClimate(MathF.Max(oceanWeight, preOceanWeight),
             desertWeight, wetland, biome)) : default;
         forestHeight = craggy.Apply(forestHeight);
         var heightF = forestHeight;
@@ -560,7 +560,7 @@ public static class TerrainGenerator
         if (lonePeaks && knolls) heightF = WindingLakes.Carve(worldX, worldZ, heightF);
 
         return WorldSeed.Profile == WorldGenProfile.Dynamic
-            ? MathF.Min(heightF, WorldGenerationConfig.DynamicReliefCeilingHeight) : heightF;
+            ? MathF.Min(heightF, craggy.Ceiling) : heightF;
     }
 
     /// <summary>
@@ -661,8 +661,7 @@ public static class TerrainGenerator
         float[]? cliffStrength = null;
         float[]? cliffOcean = null;
         ScorchSurface[]? scorchCover = null;
-        CraggyColumn[]? craggy = null;
-        bool[]? onCraggy = null;
+        var ranges = new RangeColumns(count);
         CrackWaterMemo? crackWater = null;
         var beforeScorch = int.MaxValue;
 
@@ -863,7 +862,7 @@ public static class TerrainGenerator
                 // A ramp bank or a shallow-sea stack cannot lift a Dynamic column past the
                 // terrain ceiling after the forest profile has already been bounded.
                 if (WorldSeed.Profile == WorldGenProfile.Dynamic)
-                    height = Math.Min(height, (int)WorldGenerationConfig.DynamicReliefCeilingHeight);
+                    height = Math.Min(height, (int)crag.Ceiling);
 
                 // A great lake's guard 1 maps to the threshold, so a ravine has no cut at the lake's
                 // outline or across its river ramp's bank zone, and tapers in across the guard band
@@ -1015,8 +1014,7 @@ public static class TerrainGenerator
                 if (poolGuard) entrance[i] = 0f;
                 // Nor through a craggy range's path or the lip over a hollow
                 if (crag.OnLedge || crag.Hollow) entrance[i] = 0f;
-                if (crag.Fade >= 1f) (onCraggy ??= new bool[count])[i] = true;
-                if (crag.Hollow && !waterfall) (craggy ??= new CraggyColumn[count])[i] = crag;
+                ranges.Add(i, crag, waterfall);
 
                 intensity[i] = TerrainNoise.IntensityNoise.GetNoise(worldX, worldZ) * WorldGenerationConfig.CaveIntensityRange;
                 biomes[i] = BiomeClassifier.DitherBiome(worldX, worldZ, biome, oceanWeight, desertWeight);
@@ -1063,7 +1061,7 @@ public static class TerrainGenerator
             funky = KarstIsletColumns.Apply(chunkX, chunkZ, heights, bed, waterLevel, dirtDepth, biomes, funky);
         // And the craggy ranges' hollows, after every pass that cleans or folds into the bands: they only take rock out from
         // under heights the height term already gave
-        funky = CraggyHollows.Apply(chunkX, chunkZ, craggy, heights, funky);
+        funky = CraggyHollows.Apply(chunkX, chunkZ, ranges.Hollowed, heights, funky);
         // Last, the desert sinkholes drop the columns they open to the sky, so the sun lights their shafts; their
         // verdicts measure the probe columns (waterfalls false), which skip this step and so cannot recurse
         if (waterfalls) DesertSinkholes.LowerColumns(chunkX, chunkZ, heights);
@@ -1073,7 +1071,7 @@ public static class TerrainGenerator
 
         return new ColumnData(heights, dirtDepth, entrance, intensity, biomes, bed, waterLevel,
             cornerWarmth, cornerWetness, oasis, lavaPool, land, funky, shore, seaCliffs, scorchCover, cornerSkyFrost,
-            oilPool, onCraggy);
+            oilPool, ranges.OnRange) { Trails = ranges.Trails };
     }
 
     /// <summary>

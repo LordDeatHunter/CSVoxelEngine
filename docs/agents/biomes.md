@@ -1324,8 +1324,39 @@ a roof of at least `HollowMinRoof`, and leaves out any column that does not reac
 the far LOD and every probe, and nothing floats. **Surface**: past `BareSlope` the flank is bare gray rock with
 the biome's bands far apart (`CliffStrata`, the arid ones too) and little rock salt (`RockSaltThreshold`), gentler ground keeps `GreenSoil` up to `GreenTopHeight`, and trees grow `TreeLineLift` higher there;
 no ravine, canyon, cave entrance or funky terrain opens on a range. **Exclusion**: other landforms, ponds and lakes ask
-`RangeSites.IsNear` (wild massifs and craggy ranges together) or `CraggyRanges.IsNear`. On the default seed about 90 ranges
-within ±10000 cover about 4 % of the land. `CraggyRangesTests`; `visual-examples/craggy-mountains.json` (`VOXEL_TIME=147`).
+`RangeSites.IsNear` (wild massifs, craggy and trailed ranges together) or `RangeSites.IsRangeNear` (without the massifs). On
+the default seed about 70 ranges within ±10000 (about 90 where no great range takes a place). `CraggyRangesTests`;
+`visual-examples/craggy-mountains.json` (`VOXEL_TIME=147`).
+
+**Trailed ranges: great ranges and mountain trails** (`WorldGen/Ranges/Trail*.cs`, `RangeTrail.cs`, `RangeColumns.cs`, tuning
+`TrailRangeConfig`, switch `TrailRange`, Dynamic only). Two more classes of range with the craggy body (`CraggyRanges.FlankOf`,
+`Dress`, `CraggyHollows`) under skylines of their own (an even ridge, one horn, twin summits, a stepped climb;
+`TrailRangeVerdict.Skyline`), each a `TrailRangeTier` on a lattice of its own (`TrailRangeLattice`: a cache of bodies, one of
+settled sites, a per-thread window). **Great** ranges rise 190 to 236 blocks, about twice a craggy one, through the block clouds
+up to their own ceiling (`CeilingHeight` 286, just under the sky's cloud sea at 290, so a summit is still overworld for the map,
+the climate and the spawns); **mid** ranges are craggy-sized. About one range in five is great.
+- **Who stands where.** A great range tries `FreeSpotTries` spots clear of every craggy range, and only then takes the place of
+  the craggy ranges it would run into (`TrailRanges.TakesPlaceOf`; the cell stays empty). All others are bit for bit what they
+  would be without it. A mid range keeps off both. `CraggyRanges.IsSpotNear` asks over the craggy spots before that choice, so the
+  verdicts never ask in a circle. Feet may meet: whichever lifts the column higher owns it, a trail keeps its floor (`RangeSites.Sample`).
+- **The trail.** Every site has one, or it is dropped. `TrailWalk` walks the smooth face (`CraggyRanges.SmoothRise`) from the foot
+  round its contour at `MinGrade..MaxGrade` to `GoalShare` of the summit's rise, doubling back in a switchback where a leg ends and
+  trying other turns where that leads nowhere; `TrailTracer` lays the line, moves it into the face or out of it by stretch
+  (`TrailStretches`: carved, plain, extruding), rounds the switchbacks, clamps the grade under one block per block and refuses
+  kinks and legs that come too close. So a trail is walkable by construction: 3 to 5 wide, single steps, no gap.
+- **The rock round it** (`TrailShape`): a carved stretch has at least `Headroom` rows under a roof of at least `MinRoof` that grows
+  out of the flank and leans over the drop side; an extruding one stands on a shoulder that falls away gently; the drop side now
+  and then keeps a low broken rim. The room under a roof is opened by the same band pass as the hollows (`CraggyHollows`), and no
+  hollow opens within `HollowGap` of a trail. `TrailPaving` lays the floor in frayed patches: cobble, mossy cobble, gravel, stone
+  and a little grass; frost stone and gravel in the cold; a little red cobble and ochre clay between the gravel and cobble in dry land; nothing green over
+  `BareTrailHeight`. Trees, boulders, ruins, plants and snow keep off it (`FeatureExclusion`, `TrailRanges.HasTrailIn`), and so
+  does the cave dressing's loam.
+- **High up.** Over `GreenRise` the gentle ground is bare as well, in every biome. The altitude's snow begins `SnowLift` higher on
+  a great range (`WarmSnowLift` over a warm or dry climate), so a band of bare rock lies under the white, and steep faces shed it.
+  The block clouds thin out and part round the rock (`TrailRanges.CloudGap`). No tree or structure stands over the clouds
+  (`SurfaceClearance`).
+
+`TrailRangesTests`; `visual-examples/great-ranges.json` (`VOXEL_TIME=147`).
 
 Dynamic deserts add a low-frequency erg field only where desert weight is positive. In its
 support, wind-aligned dunes have a long gentle stoss rise and a shorter steep slip face;

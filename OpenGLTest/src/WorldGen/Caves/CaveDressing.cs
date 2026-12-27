@@ -5,6 +5,7 @@ using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.Content;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Volcanoes;
 
 namespace VoxelEngine.WorldGen.Caves;
@@ -110,7 +111,9 @@ public static class CaveDressing
             var vineRate = !BiomeTraits.HangsCaveVines(surface) ? 0
                 : surface == Biome.Jungle ? CaveLifeConfig.VineJungleRate : CaveLifeConfig.VineRate;
             int wx = worldX0 + x, wz = worldZ0 + z;
-            var loamDepth = soil
+            // The rock round a mountain trail's carved room stays bare
+            var trail = column.Trails is { } trails && trails.FloorAt(ci, out _) != TrailFloor.None;
+            var loamDepth = soil && !trail
                 ? CaveLifeConfig.LoamDepth + (int)(HellBiomes.Hash(wx, 0, wz, LoamSalt) % (CaveLifeConfig.LoamDepthJitter + 1))
                 : 0;
 

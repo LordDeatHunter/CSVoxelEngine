@@ -282,7 +282,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         WeatherDraw.cs         # the weather's own random draw of column tops near the players, beside the random tick
         IWeatherDrawBehavior.cs # what the weather does to a drawn column top (Active, Chance, Visit)
         Snowfall.cs            # the draw's snowfall: a first layer on a top that carries snow, a snow cell grows, cap and drift
-        ColumnTops.cs          # the exposed top of a column from under the clouds down, air chunks skipped by palette
+        ColumnTops.cs          # the exposed top of a column from under the clouds down, air chunks skipped by palette; none
+                               #   on a column that stands into the clouds
         SnowCover.cs           # where snow lies: CarriesSnow/ShedsSnow, SnowfallAt (LocalWeather), CapAt, IsCold
         HeatField.cs           # the heat reaching a cell from warms blocks and lit fires: falloff, palette skip, wall line test
         WeatheringInputs.cs    # this frame's weather, daylight and lit fire cells, handed by World to the random tick
@@ -1302,8 +1303,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         ArchRib.cs             # a roughened rib swept over half an ellipse from foot to foot (the desert arches)
         RockBore.cs            # a hollow: flat floor, rounded roof, flared mouths, rough walls (tunnels, alcoves)
         WaveSwell.cs           # summed rounded domes less a winding trough: the wave rock's surface
-      Ranges/                  # the extreme ranges, the rock towers, the wild massifs and the craggy ranges (see Biomes,
-                               #   "Extreme ranges", "Rock towers", "Wild massifs", "Craggy ranges")
+      Ranges/                  # the extreme ranges, the rock towers, the wild massifs, the craggy and the trailed ranges (see
+                               #   Biomes, "Extreme ranges", "Rock towers", "Wild massifs", "Craggy ranges", "Trailed ranges")
         ExtremeRanges.cs       # the 0..1 range profile (region, warped spine, wall, dome, crests), the summit, Apply
                                #   (the stepped climb), the bare-rock, scree-foot and funky-share rules
         RockTowers.cs          # the tower sites (cached verdicts, per-thread window), Apply, the bare/scree/kind sample,
@@ -1315,9 +1316,23 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         CraggyRanges.cs        # the craggy range sites (cached verdicts, per-thread window): body, ribs, ledges, Sample, IsNear
         CraggyRangeSite.cs     # one craggy range: its bent crest line, summits, widths and ledges
         CraggyRangeVerdict.cs  # where a craggy range may stand: the spots tried and the land each must keep off
-        CraggyColumn.cs        # a range's share of a column: target, fade, bare, ledge, hollow; Apply
-        CraggyHollows.cs       # the band pass that opens the hollows under the ledges, always below a solid roof
-        RangeSites.cs          # IsNear over the wild massifs and the craggy ranges, for the features that keep off both
+        CraggyColumn.cs        # a range's share of a column: target, fade, bare, ledge, hollow, trail floor; Apply
+        CraggyHollows.cs       # the band pass that opens the hollows under the ledges and the rooms over carved trails, always
+                               #   below a solid roof
+        RangeSites.cs          # the hashed mountains as one: IsNear, IsRangeNear, the craggy or trailed Sample, ShedsSnow
+        RangeColumns.cs        # what the ranges leave in one chunk column: on a range, hollowed, trail floors
+        TrailRanges.cs         # the great and mid ranges: Sample, IsNear, TakesPlaceOf, HasTrailIn, snow line, cloud gap
+        TrailRangeTier.cs      # one class of trailed range: its lattice, size, ceiling, teeth
+        TrailRangeLattice.cs   # a class's hashed cells: cached bodies and sites, per-thread window, At, IsNear, Crowds
+        TrailRangeVerdict.cs   # where a body may stand, its skyline, which of two neighbors stands, its trails
+        TrailRangeSite.cs      # one trailed range: a craggy body and its trails
+        RangeTrail.cs          # a trail's middle line and the lookup of its nearest point
+        TrailWalk.cs           # the walk up the smooth face: legs, switchbacks, going back where one leads nowhere
+        TrailTracer.cs         # lays a walk out as a trail: moved in or out, rounded, smoothed, graded, checked
+        TrailStretches.cs      # which stretches are carved, plain or extruding, and where a rim stands
+        TrailShape.cs          # the rock round a trail at one column: floor, wall, shoulder, roof, rim
+        TrailRows.cs           # the trail floors of one chunk column
+        TrailPaving.cs         # the floors' patches of cobble, gravel, stone and grass, by biome and height
       Coast/                   # the sea cliffs (see Biomes, "Sea cliffs"; Dynamic only)
         SeaCliffs.cs           # the region mask, the cliff height profile (Shape), the headland hook, face distance
         SeaCliffSite.cs        # one site: kind, coast point, inland direction, sizes, side, skylight; Along, Across

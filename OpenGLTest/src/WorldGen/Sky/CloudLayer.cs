@@ -8,12 +8,14 @@ namespace VoxelEngine.WorldGen.Sky;
 /// cloud sea (<see cref="CloudSeaGenerator"/>): a column holds cloud where a coherent 2D cover noise is
 /// above <see cref="Threshold"/>; how far above sets its thickness, one cell at the edge up to the whole
 /// band from <see cref="CoreValue"/> on, roughened by a finer noise that also lifts the top, so the cloud is
-/// a flat-bottomed, unevenly domed slab. A pure function of (x, z) and the noises' seed:
+/// a flat-bottomed, unevenly domed slab. Where <c>gapAt</c> rises toward 1 (a great range's rock standing through the
+/// layer) the cover falls away with it. A pure function of (x, z) and the noises' seed:
 /// <see cref="TryGetColumn"/> is the one rule the stamp and the point query share. Immutable, so it is
 /// safe on every generation worker; a reseed builds a new one.
 /// </summary>
 internal sealed class CloudLayer(
-    int bottomY, int topY, FastNoiseLite cover, FastNoiseLite detail, float threshold, float coreValue)
+    int bottomY, int topY, FastNoiseLite cover, FastNoiseLite detail, float threshold, float coreValue,
+    Func<float, float, float>? gapAt = null)
 {
     /// <summary>Lowest cell of the band.</summary>
     internal int BottomY { get; } = bottomY;
@@ -40,6 +42,12 @@ internal sealed class CloudLayer(
         top = -1;
         var value = cover.GetNoise(x, z);
         if (value <= Threshold) return false;
+        // Where something stands through the layer, the cloud thins to its edge and ends before it
+        if (gapAt is not null && gapAt(x, z) is > 0f and var gap)
+        {
+            value -= gap * (1f - Threshold);
+            if (gap >= 1f || value <= Threshold) return false;
+        }
 
         var strength = MathF.Min(1f, (value - Threshold) / (CoreValue - Threshold));
         var lift = 0.5f * (detail.GetNoise(x, z) + 1f);
