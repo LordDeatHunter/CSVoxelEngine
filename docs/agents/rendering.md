@@ -989,6 +989,16 @@ streaks and foam included, with a block at the end of the water branch: a milky 
 drifting swirls on a pool and bands running down with the streaks on a fall. Constants `SurfaceShadingConfig.Restoring*`; it
 has no GL-free twin, being look alone. `visual-examples/garden-falls.json` films it.
 
+**Fraying falls.** A fluid with `flow.frays` (`skyfall`, the falls over the rims of the sky islands) thins on its way down until
+nothing is left. A falling cell's level bits say how thin it is; `FluidEmitter` draws its sides alone, packs that cell's
+thinness into the upper corners and the next cell's into the lower ones (`Vertex.EncodeWaterVeil`: bit 15 of the flow code, read
+by the vertex shader as `fWaterFlow.z` 2 to 3), and draws a face between two cells of the fall where the one before is much
+thinner, so whole water shows through the spray's holes. The fragment shader cuts the holes (`discard`) before it shades any
+water, by streaks of noise that run down with the fall, and mixes the rest toward foam. The far LOD draws the sides too, its only
+fluid sides (`LodVoxelMesher.EmitFalls`): its cells hold no state, so the thinness comes from how far down the run a cell lies
+(`SkyFall.ThinnessAt`), and `LodCellRules` keeps a cell with two such blocks. `FallSpray` puffs mist at the lip and the ends
+(`Chunk.SprayVents`).
+
 **Glass sheen.** Glass blocks and panes share the glass tile (`uGlassLayer`) and draw blended in the
 translucent pass; at a graze they mirror the sky. The weight is `GlassSheenStrength` times the
 Schlick fresnel of `|V.N|` (a face seen from inside the cube reads the same), the sky is `SkySample`

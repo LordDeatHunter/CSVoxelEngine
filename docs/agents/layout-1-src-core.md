@@ -456,6 +456,7 @@ OpenGLTest/
       SignConfig.cs            # signs: lines, characters, the most kept, how far and how big the writing draws
       SkyIslandBodyConfig.cs   # a Dynamic world's organic sky islands: size tiers, spacing, body noises, lakes, caches
       SkyGroundConfig.cs       # a Dynamic world's sky ground: soil and flanks, woods, trees, plants, ponds, balancing stones
+      SkyWonderConfig.cs       # the strange islands: how often, the hollow's room and garden, the grove, the waterfall
       SkyHomeConfig.cs         # the sky people's homes: cells, shares, tries, foot and path limits, the hamlet, the foxes' draw
       SkyIslandConfig.cs       # the sky layer's worldgen (L-12): island zones (Zone*: cells, sizes, tiers, gap),
                                #   Legacy islands (Island*: cells, radii, dome, taper, stalactites, the flora headroom),

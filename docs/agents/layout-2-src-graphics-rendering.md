@@ -634,6 +634,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ParticleLook.cs          # one name for a fire particle kind or a sprite particle (an effect's particle, an item's flightTrail)
       ParticleEmitter.cs       # puffs a ParticleLook into the system that draws it
       FireParticleRenderer.cs  # batches flame anchors and free particle billboards
+      FallSpray.cs             # the mist at the lip and the end of a fraying fall, and its murmur
       FireParticleSystem.cs    # animated flame anchors and the ring of drifting particles
       HealAura.cs              # the named heal aura: green pluses rising in a ring round a healed body and a faint glow; the
                                #   own first-person view keeps the middle clear

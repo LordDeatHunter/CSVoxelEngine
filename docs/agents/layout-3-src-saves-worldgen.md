@@ -1195,9 +1195,24 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           SkyIslandBody.cs     # the built land: every column's spans, the feature, the level spots asked for
           SkyIslandBodies.cs   # the cache of built bodies
           SkySpan.cs           # one run of cells of a column, with the water on it
-          SkyIslandFeature.cs  # what an island carries: None, Lake, Orchard
+          SkySpanParts.cs      # the biggest connected piece of a set of spans, all that is kept of a body
+          SkyIslandFeature.cs  # what an island carries: None, Lake, Orchard, Hollow, Grove, Falls
           SkyIslandFeatures.cs # the feature roll and how each is built into the finished land
           SkyIslandGround.cs   # the queries for what stands on or hangs under an island: TryFindLevel, TryUnderside
+        Wonders/               # the strange islands (see "Strange islands"), namespace VoxelEngine.WorldGen.Sky.Wonders
+          SkyGrowths.cs        # what a strange island carries beside its land: cached, point query and stamp
+          SkyGrowth.cs         # one island's cells, sorted by chunk, and their box
+          SkyWonderSites.cs    # the nearest island with a feature and where a visitor lands on it (/locate)
+          HollowCarver.cs      # carves a hollow's room, mouth, roof and belly holes and pool out of the land
+          SkyRoom.cs           # the carved room: floor and ceiling per column, middle, mouth
+          HollowFloor.cs       # what a room's floor wears
+          HollowGarden.cs      # what hangs from its ceiling, and the hidden chest
+          HangingGrove.cs      # the grove: the way down and its ledges, the trees, the roots, the vines
+          GroveSpace.cs        # the open air it grows in, and the same air upside down for its trees
+          GrovePods.cs         # the one place that names the groves' pod
+          FallDigger.cs        # digs the pond and the stream's bed to the rim
+          SkySpill.cs          # that bed: the stream's columns and the lanes it leaves the land in
+          SkyFall.cs           # lays the stream and the fall that frays into spray
         Homes/                 # the sky people's homes (see "The sky people's homes"), namespace VoxelEngine.WorldGen.Sky.Homes
           SkyHomes.cs          # one lone site and one hamlet per cell, cached: CellAt, Covers, Meets, TryFindNearest, the stamp
           SkyLoneHomes.cs      # the search for a cell's one home, cliff house or pavilion with its gate

@@ -70,7 +70,7 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   `plans/BIOMEGEN.md`.
 - **Visual checks** (each with `VOXEL_TIME=147`): `barrier.json`, `cave-biomes.json`, `cave-mobs.json`, `hell.json`, `hell-flora.json`,
   `hell-mobs.json`, `layers-fog.json`, `clouds-solid.json`, `sky-islands.json`, `sky-density.json`, `sky-chaos.json`,
-  `sky-biomes.json`, `sky-ground.json`, `sky-mobs.json`, and `waystones.json` (a waystone structure in each realm); `sky-look.json`
+  `sky-biomes.json`, `sky-ground.json`, `sky-wonders.json`, `sky-mobs.json`, and `waystones.json` (a waystone structure in each realm); `sky-look.json`
   (`VOXEL_TIME=280`, the sky ground's green-to-frost blend) and `sky-look-light.json` (870 sunset, 1470 night).
 
 ### Spider dens
@@ -496,6 +496,41 @@ only islands and other structures, never flora, so nothing asks in a circle.
 tried at a pavilion or gate near the player first (`FoxPlace.TryAtShrine`). Tests: `SkyHomesTests`, `SkyHomeBuildingTests` (every
 chest, hearth and bed reached on foot), `SkyHomeServerTests`, a `StampGateTests` row. `visual-examples/sky-homes.json` films
 every building on a test stage, `sky-hamlet.json` the ones in the world.
+
+### Strange islands
+
+The reason to climb up there: an island that is **hollow**, one with a **grove hanging** under it, one whose pond **spills over
+the rim**. `WorldGen/Sky/Wonders/` (tuning `SkyWonderConfig`), Dynamic worlds only. Each is a feature of an organic island
+(`SkyIslandFeature.Hollow/Grove/Falls`, see "Sky islands" in `content-blocks-items.md`), so an island has at most one and none
+stands on an island with a home, a citadel, an orchard or a lake; one that rolls a sky ruin refuses it too. Of the islands of
+reach 32 and more about one in eight is hollow and one in eight bears a grove; about one in six of the islands with water on top
+spills it.
+
+**Land first, growth after.** What changes the land goes into the body like any feature (`SkyIslandFeatures.Build`): the room of
+a hollow and its openings, the pond and the bed of the stream. Everything else, plants, trees, roots, ledges, water, is a
+`SkyGrowth`: a list of cells built whole from the finished land on first use, cached by `SkyGrowths` and stamped right after the
+islands over anything not solid. The order is what keeps it from asking in a circle: a body reads only plans, a growth may read
+the bodies of other islands, and the homes and clouds may read growths. A growth stays inside its plan's `Radius` in plan and
+its `Hang` below, which every query for a box's islands counts in.
+
+- **Hollow** (`HollowCarver`): a room of a few fused ellipses with a level floor, a flared mouth through the flank (never longer than
+  `MouthMaxLength`, or it is a tunnel), often a hole in the roof that lets a shaft of light down, sometimes one through the
+  belly, and a pool. `SkyRoom` keeps its floor and ceiling, `HollowFloor` dresses it (turf, glowing moss, ferns, mushrooms; in the frost
+  its own plants), `HollowGarden` hangs vines, glowing fruit and bellflowers and at `CacheChance` hides a `sky_heirloom_chest`
+  behind ferns and vines at the wall farthest from the mouth. A chest is a generated block like any other, so its loot rolls on the
+  authoritative side.
+- **Grove** (`HangingGrove`): trees of the surface's species grown in the mirrored air (`GroveSpace.Mirror`), their links turned over,
+  so felling and leaf decay treat them as any tree; great roots, curtains of climbable vines, lights. A root climbs over the rim with
+  strands beside it down to a ledge, and root bridges with steps of at most a block lead on from ledge to ledge. `GrovePods` names
+  the pod: `hanging_lantern_pod` where the content has it, else the amber bellflower.
+- **Waterfall** (`FallDigger`, `SkyFall`): the pond stands at the lowest ground round it, the stream's bed never climbs, and of
+  the places tried the one with the longest free drop wins. The pond is ordinary water, stream and fall are `skyfall`, a still
+  fluid that frays (`flow.frays`): nothing spreads, whatever is broken beside it. The fall ends `FallClearance` blocks over any
+  land below. Its look is in "Fraying falls" in `rendering.md`.
+
+`/locate hollow_island`, `hanging_grove` and `sky_waterfall` (`SkyWonderSites`, the distance counted in height too) land in the
+mouth, on the first ledge and on the bank beside the lip. Tests: `SkyWonderTests`; `visual-examples/sky-wonders.json` films all three
+(`VOXEL_TIME=294`, and 1494 for the night in the hollow).
 
 ### Buried dungeons
 
