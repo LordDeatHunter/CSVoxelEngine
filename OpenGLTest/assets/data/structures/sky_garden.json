@@ -1,0 +1,55 @@
+{
+  // A hamlet's growing bed: crops to both sides of a channel inside a rail.
+  // Drawn by tools/build-sky-homes.py.
+  "kind": "skyHome",
+  "groundLayer": 1,
+  "foot": "cobbled_skystone",
+  "entrance": [4, 9],
+  "palette": {
+    "a": "cobbled_skystone",
+    "b": {"block": "farmland", "stage": 1},
+    "c": "water",
+    "d": "skystone_bricks_wall",
+    "e": "windcedar_fence",
+    "f": {"block": "barley_crop", "stage": 3},
+    "g": {"block": "barley_crop", "stage": 2},
+    "h": {"block": "wheat_crop", "stage": 3},
+    "i": {"block": "wheat_crop", "stage": 2},
+    "j": {"block": "paper_lantern", "stage": 1}
+  },
+  "layers": [
+    [
+      "aaaaaaaaa",
+      "abbbbbbba",
+      "abbbbbbba",
+      "abbbbbbba",
+      "accccccca",
+      "abbbbbbba",
+      "abbbbbbba",
+      "aaaaaaaaa",
+      "aaaaaaaaa"
+    ],
+    [
+      "deeeeeeed",
+      "efgfgffge",
+      "ehihihhie",
+      "ehihihhie",
+      "e.......e",
+      "efgfgffge",
+      "ehihihhie",
+      "e       e",
+      "ded...ded"
+    ],
+    [
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "         ",
+      "  j      "
+    ]
+  ]
+}

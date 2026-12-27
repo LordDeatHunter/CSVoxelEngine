@@ -152,6 +152,16 @@ Traps:
 
 ### Measured baselines
 
+#### 2026-12-27 The sky's ground (branch sky-ground, a busy shared desktop, rough)
+
+Seed 1337, Dynamic, Release, against the organic islands below.
+
+- **Worldgen**, the same sky volume at chunks (-60, -70), (3, 3), (40, -28) and the frost and stones at (28, 190), mean per chunk: first
+  fill 0.107/0.040/0.025/0.048 -> 0.150/0.046/0.035/0.096 ms, again 0.031/0.010/0.010/0.015 -> 0.040/0.011/0.012/0.024 ms (a pair run back to
+  back; an earlier one agreed). The balancing stones cost the most: their gravel asks the ground three blocks away.
+- **Frame** (RTX 3070, `VOXEL_TIME=147`, two interleaved pairs) over the thickest wood, (-1660, 540, 1700) yaw 45 pitch -30: GPU 3.4 -> 5.4 and
+  3.4 -> 5.7 ms. It is foliage: the same view held hardly a tree before. A cell bears at most `SkyGroundConfig.TreeTries` trees.
+
 #### 2026-12-27 Organic sky islands (branch sky-shape, a busy shared desktop, rough)
 
 Default seed, Dynamic, Release, before (the disc islands) and after builds interleaved twice.

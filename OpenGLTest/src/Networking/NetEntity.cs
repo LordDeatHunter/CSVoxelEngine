@@ -275,7 +275,7 @@ public readonly record struct NetCellChange(int X, int Y, int Z, ushort Id, byte
 /// player id of its owner (0 when the owner is offline), how many saddles it wears, the rider of each seat (front first,
 /// 0 for an empty seat), its stamina as a share of its pool, its owner's name, online or not (empty for anybody's),
 /// which tells a client whether its own group may ride it, and the milk it has left as a share of what it holds (protocol
-/// 225; 1 for a kind that gives none). A client finds the mount it rides itself, and the one
+/// 228; 1 for a kind that gives none). A client finds the mount it rides itself, and the one
 /// each other player rides, from these.</summary>
 public readonly record struct NetBond(byte Flags, int OwnerId, byte Saddles, int[]? Riders, float Stamina,
     string? OwnerName = null, float Milk = 1f)

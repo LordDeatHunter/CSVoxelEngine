@@ -1173,6 +1173,8 @@ public class RenderManager : IDisposable
         // Derived here, not in FrameLighting.SetLighting, which returns early on every dry frame
         program.SetUniform("uGroundAmbient", GroundAmbientOf(Lighting.Ambient));
         program.SetUniform("uRealmGlow", Lighting.RealmGlow);
+        program.SetUniform("uSkyFloor", Lighting.SkyFloor);
+        program.SetUniform("uSkyFloorRise", LayerClimate.SkyFloorRise);
         program.SetUniformArray3(locBlockLightPalette, _blockLightPalette);
         program.SetUniform("uTorchIntensity", TorchIntensity);
         program.SetUniform("uFogColor", Lighting.FogColor);
@@ -1183,6 +1185,7 @@ public class RenderManager : IDisposable
         program.SetUniform("uSkyHorizon", Lighting.Sky.Horizon);
         program.SetUniform("uSkyGlow", Lighting.Sky.Glow);
         program.SetUniform("uSkyShape", SkyPalette.Shape);
+        program.SetUniform("uSkyDeep", Lighting.Sky.Deep);
         program.SetUniform("uFogWet", Lighting.FogWet);
         program.SetUniform("uCameraPos", Lighting.CameraPos);
         program.SetUniform("uNumPointLights", Lighting.PointCount);

@@ -21,7 +21,8 @@ namespace VoxelEngine.Tests.WorldGen.Sky;
 [Trait("Isolation", "Seed")]
 public sealed class SkyBiomeTests : IDisposable
 {
-    private static readonly SkyBiome[] AllBiomes = Enum.GetValues<SkyBiome>();
+    // The biomes of a Legacy world's sky, the one these rules are about; the balancing stones are SkyGroundTests'
+    private static readonly SkyBiome[] AllBiomes = [SkyBiome.Meadow, SkyBiome.FrostHighland];
 
     public SkyBiomeTests()
     {
@@ -76,7 +77,7 @@ public sealed class SkyBiomeTests : IDisposable
         var r = (int)MathF.Ceiling(island.Radius);
         for (var cx = SkyTrees.CellOf((int)island.CenterX - r); cx <= SkyTrees.CellOf((int)island.CenterX + r); cx++)
         for (var cz = SkyTrees.CellOf((int)island.CenterZ - r); cz <= SkyTrees.CellOf((int)island.CenterZ + r); cz++)
-            if (SkyTrees.TreeOf(cx, cz) is { } tree)
+            foreach (var tree in SkyTrees.TreesOf(cx, cz))
                 trees.Add((tree, cx, cz));
         return trees;
     }
@@ -260,8 +261,7 @@ public sealed class SkyBiomeTests : IDisposable
 
             // A pure function of its cell: regrown from nothing after the cache is dropped, it matches
             WorldSeed.Apply(WorldSeed.Default);
-            var regrown = SkyTrees.TreeOf(cx, cz);
-            Assert.NotNull(regrown);
+            var regrown = Assert.Single(SkyTrees.TreesOf(cx, cz));
             Assert.NotSame(tree, regrown);
             Assert.Equal(tree.Cells, regrown.Cells);
         }

@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Sky;
 using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen;
@@ -91,7 +92,7 @@ public sealed class WorldgenStageTimerTests
     }
 
     [Fact]
-    public void EveryStageIsMarkedOnceOnAFilledChunkAndOnlyTheColumnsOnASkyChunk()
+    public void EveryStageIsMarkedOnceOnAFilledChunkAndOnlyTheColumnsAboveTheSky()
     {
         var timer = new WorldgenStageTimer();
         var stages = Enum.GetValues<WorldgenStageTimer.Stage>();
@@ -104,11 +105,12 @@ public sealed class WorldgenStageTimerTests
         }
 
         timer.Clear();
-        Generate(new Vector3(0, 64, 0), timer);
+        var skyTop = Math.Max(SkyIslandGenerator.WriteBand().Max, SkyCloudBatches.WriteBand().Max);
+        Generate(new Vector3(0, (skyTop >> Chunk.SizeShift) + 1, 0), timer);
         foreach (var s in stages)
         {
             var expected = s == WorldgenStageTimer.Stage.Columns ? 1 : 0;
-            Assert.True(timer.MarksOf(s) == expected, $"{s} marked {timer.MarksOf(s)} times on a sky chunk");
+            Assert.True(timer.MarksOf(s) == expected, $"{s} marked {timer.MarksOf(s)} times on a chunk above the sky");
         }
     }
 }

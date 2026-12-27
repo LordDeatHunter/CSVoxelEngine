@@ -1,0 +1,194 @@
+{
+  // block/everburning_hearth with a kettle on an iron trivet over the coals in place of the logs.
+  "textures": {"particle": "#curb", "curb": "hearth_curb", "embers": "hearth_embers", "kettle": "bronze_kettle", "lid": "bronze_kettle_top", "iron": "bloomery_band"},
+  "elements": [
+    {
+      "from": [0, 0, 0], "to": [16, 4, 3],
+      "faces": {
+        "north": {"texture": "#curb"},
+        "south": {"texture": "#curb"},
+        "west": {"texture": "#curb"},
+        "east": {"texture": "#curb"},
+        "up": {"texture": "#curb"},
+        "down": {"texture": "#curb", "cullface": "down"}
+      }
+    },
+    {
+      "from": [0, 0, 13], "to": [16, 4, 16],
+      "faces": {
+        "north": {"texture": "#curb"},
+        "south": {"texture": "#curb"},
+        "west": {"texture": "#curb"},
+        "east": {"texture": "#curb"},
+        "up": {"texture": "#curb"},
+        "down": {"texture": "#curb", "cullface": "down"}
+      }
+    },
+    {
+      "from": [0, 0, 3], "to": [3, 4, 13],
+      "faces": {
+        "west": {"texture": "#curb"},
+        "east": {"texture": "#curb"},
+        "up": {"texture": "#curb"},
+        "down": {"texture": "#curb", "cullface": "down"}
+      }
+    },
+    {
+      "from": [13, 0, 3], "to": [16, 4, 13],
+      "faces": {
+        "west": {"texture": "#curb"},
+        "east": {"texture": "#curb"},
+        "up": {"texture": "#curb"},
+        "down": {"texture": "#curb", "cullface": "down"}
+      }
+    },
+    {
+      "from": [3, 0, 3], "to": [13, 2.5, 13],
+      "faces": {
+        "up": {"texture": "#embers"},
+        "down": {"texture": "#curb", "cullface": "down"}
+      }
+    },
+    {
+      "from": [3.75, 2.5, 3.75], "to": [4.75, 7.25, 4.75],
+      "faces": {
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "west": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "up": {"texture": "#iron"},
+        "down": {"texture": "#iron"}
+      }
+    },
+    {
+      "from": [3.75, 2.5, 11.25], "to": [4.75, 7.25, 12.25],
+      "faces": {
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "west": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "up": {"texture": "#iron"},
+        "down": {"texture": "#iron"}
+      }
+    },
+    {
+      "from": [11.25, 2.5, 3.75], "to": [12.25, 7.25, 4.75],
+      "faces": {
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "west": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "up": {"texture": "#iron"},
+        "down": {"texture": "#iron"}
+      }
+    },
+    {
+      "from": [11.25, 2.5, 11.25], "to": [12.25, 7.25, 12.25],
+      "faces": {
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "west": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "up": {"texture": "#iron"},
+        "down": {"texture": "#iron"}
+      }
+    },
+    {
+      "from": [3.75, 7.25, 3.75], "to": [12.25, 8, 12.25],
+      "faces": {
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "west": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "up": {"texture": "#iron"},
+        "down": {"texture": "#iron"}
+      }
+    },
+    {
+      "from": [4.5, 8, 4.5], "to": [11.5, 12.5, 11.5],
+      "faces": {
+        "north": {"texture": "#kettle"},
+        "south": {"texture": "#kettle"},
+        "west": {"texture": "#kettle"},
+        "east": {"texture": "#kettle"},
+        "up": {"texture": "#lid"},
+        "down": {"texture": "#kettle"}
+      }
+    },
+    {
+      "from": [5.5, 12.5, 5.5], "to": [10.5, 13.5, 10.5],
+      "faces": {
+        "north": {"texture": "#kettle"},
+        "south": {"texture": "#kettle"},
+        "west": {"texture": "#kettle"},
+        "east": {"texture": "#kettle"},
+        "up": {"texture": "#lid"}
+      }
+    },
+    {
+      "from": [7.25, 13.5, 7.25], "to": [8.75, 14.5, 8.75],
+      "faces": {
+        "north": {"texture": "#kettle"},
+        "south": {"texture": "#kettle"},
+        "west": {"texture": "#kettle"},
+        "east": {"texture": "#kettle"},
+        "up": {"texture": "#kettle"}
+      }
+    },
+    {
+      "from": [11.5, 9.5, 7.25], "to": [13, 11, 8.75],
+      "faces": {
+        "north": {"texture": "#kettle"},
+        "south": {"texture": "#kettle"},
+        "west": {"texture": "#kettle"},
+        "east": {"texture": "#kettle"},
+        "up": {"texture": "#kettle"},
+        "down": {"texture": "#kettle"}
+      }
+    },
+    {
+      "from": [12.5, 11, 7.25], "to": [13.75, 12.75, 8.75],
+      "faces": {
+        "north": {"texture": "#kettle"},
+        "south": {"texture": "#kettle"},
+        "west": {"texture": "#kettle"},
+        "east": {"texture": "#kettle"},
+        "up": {"texture": "#kettle"},
+        "down": {"texture": "#kettle"}
+      }
+    },
+    {
+      "from": [4.75, 12.5, 7.5], "to": [5.5, 15.5, 8.5],
+      "faces": {
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "west": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "up": {"texture": "#iron"},
+        "down": {"texture": "#iron"}
+      }
+    },
+    {
+      "from": [10.5, 12.5, 7.5], "to": [11.25, 15.5, 8.5],
+      "faces": {
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "west": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "up": {"texture": "#iron"},
+        "down": {"texture": "#iron"}
+      }
+    },
+    {
+      "from": [4.75, 15.5, 7.5], "to": [11.25, 16, 8.5],
+      "faces": {
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "west": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "up": {"texture": "#iron"},
+        "down": {"texture": "#iron"}
+      }
+    }
+  ]
+}

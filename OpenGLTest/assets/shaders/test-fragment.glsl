@@ -173,6 +173,10 @@ uniform vec3 uGroundAmbient;
 // Light a realm layer gives every fragment whatever the sky reaches (hell's ember glow, LayerClimate.HellGlow):
 // zero everywhere else
 uniform vec3 uRealmGlow;
+// The light the hazy air of the sky realm throws back under its islands, and the height it starts at (x) and
+// one over the blocks it comes in over (y): zero below, so the surface and its caves never see it
+uniform vec3 uSkyFloor;
+uniform vec2 uSkyFloorRise;
 // The block-light color arrives per vertex (test-vertex.glsl, decoded from the palette)
 in vec3 fBlockTint;
 uniform float uTorchIntensity;
@@ -185,6 +189,7 @@ uniform vec3 uSkyZenith;
 uniform vec3 uSkyHorizon;
 uniform vec3 uSkyGlow;
 uniform vec4 uSkyShape;       // x horizon band, y haze width, z haze strength, w glow exponent
+uniform vec4 uSkyDeep;        // rgb the color far below the horizon, a its share there: 0 but among the sky islands
 // 0 dry, 1 fully underwater/in lava: blends the dome-sampled fog back to the flat uFogColor.
 uniform float uFogWet;
 // Deep-water darkness (DeepWaterFog): how much the wet fog color is dimmed per channel with the
@@ -413,7 +418,8 @@ vec3 SkySample(vec3 dir)
     float band = smoothstep(0.0, uSkyShape.x, e);
     float lobe = pow(max(az, 0.0), uSkyShape.w) * (1.0 - band);
     float haze = uSkyShape.z * (1.0 - smoothstep(0.0, uSkyShape.y, e));
-    return mix(uSkyHorizon * (1.0 + haze), uSkyZenith, band) + uSkyGlow * lobe;
+    vec3 low = mix(uSkyHorizon * (1.0 + haze), uSkyDeep.rgb, uSkyDeep.a * smoothstep(0.0, 0.7, -dir.y));
+    return mix(low, uSkyZenith, band) + uSkyGlow * lobe;
 }
 
 // A short world-space reflection march against the scene copies (units 3/4): from P along R,
@@ -1097,6 +1103,14 @@ float Schlick(float cosT) {
 // daylight bounce and is lit by torch, point and emissive light alone (twin: SkyAmbient.Gate).
 float SkyGate(float sun) { return clamp(sun, 0.0, 1.0); }
 
+// The sky realm's own ambient floor where the skylight does not reach, a little stronger from below, where the bright
+// haze and the clouds lie. By the fragment's height, not the eye's. Twin: LayerClimate.SkyFloorShare.
+float SkyFloorShare(float y, float sun, float up)
+{
+    float rise = clamp((y - uSkyFloorRise.x) * uSkyFloorRise.y, 0.0, 1.0);
+    return rise * rise * (3.0 - 2.0 * rise) * (1.0 - SkyGate(sun)) * (1.0 - 0.18 * up);
+}
+
 void main() {
     // The reflection pass clips everything below the sea surface out of the mirror.
     if (fWorldPos.y < uClipY) discard;
@@ -1216,7 +1230,8 @@ void main() {
     // Hemispheric ambient: floors face the sky, while ceilings and overhangs see the warm,
     // darker bounce off the ground; side faces get the average of the two.
     vec3 hemi = mix(uGroundAmbient, uAmbient, 0.5 + 0.5 * N.y);
-    vec3 light = hemi * SkyGate(fSun) + max(sun, torch + pl) + uRealmGlow;
+    vec3 light = hemi * SkyGate(fSun) + max(sun, torch + pl) + uRealmGlow
+        + uSkyFloor * SkyFloorShare(fWorldPos.y, fSun, N.y);
     // The reflective tiles (the ores) carry their own sheen, so the wet and rim terms skip them
     // rather than stacking a second fresnel on top. fLayer is flat: this resolves per quad.
     bool oreTile = !isWater && uMaterialCount > 0 && int(fLayer) < uMaterialCount

@@ -1,0 +1,9 @@
+{
+  "result": "block/kettle_hearth",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/everburning_hearth", "count": 1 },
+    { "item": "block/bronze_kettle", "count": 1 }
+  ]
+}

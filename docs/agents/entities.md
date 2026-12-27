@@ -1379,7 +1379,8 @@ glow layers: `tools/generate-sky-fauna-models.py`.
 - **Spawning** (`Simulation/SkyFauna/SkyFaunaSpawner`, owned by `WildlifeManager`). A wildlife spawn turn for a player in
   the sky band (`MobSpawner.InSkyBand`) is the sky's alone, and goes to the first that has something to do: a group of
   mantas while fewer than `FewNearby` are within `CrowdRadiusBlocks` of the player; a shrine fox when its own clock is up
-  (counted in sky turns, `FirstMin..MaxSeconds`, then `NextMin..MaxSeconds`); a herd of sheep with `HerdChance`; else a
+  (counted in sky turns, `FirstMin..MaxSeconds`, then `NextMin..MaxSeconds`), at a bell pavilion or gate of the sky people
+  within `SkyHomeConfig.FoxDrawRadius` before anywhere else (`FoxPlace.TryAtShrine`); a herd of sheep with `HerdChance`; else a
   sky jellyfish. Most island ground is near an edge, so a herd and a fox look at several spots a turn (`SpotsPerTurn`)
   for one with room, or one a trail starts from. Every one is placed through the wildlife budget and the crowd cap (`WildlifeManager.SpawnNaturally`),
   and island ground is only ever found through `MobSpawner.TryFindSkySpawn` and `TryScanFloor`.

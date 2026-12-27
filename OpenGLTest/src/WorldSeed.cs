@@ -22,6 +22,7 @@ using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.RailTunnels;
 using VoxelEngine.WorldGen.Sky;
+using VoxelEngine.WorldGen.Sky.Ground;
 using VoxelEngine.WorldGen.Sky.Islands;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Structures;
@@ -33,6 +34,7 @@ using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Water;
 using VoxelEngine.WorldGen.Structures.Dungeons;
+using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Structures.Citadels;
 using VoxelEngine.WorldGen.Wetlands;
 
@@ -157,6 +159,9 @@ public static class WorldSeed
         CloudSeaGenerator.Reseed();
         SkyIslands.Reseed();
         SkyBiomeField.Reseed();
+        SkyWoods.Reseed();
+        SkyCover.Reseed();
+        SkyGravel.Reseed();
         LavaGenerator.Reseed();
         PebbleGenerator.Reseed();
         SnowGenerator.Reseed();
@@ -201,8 +206,11 @@ public static class WorldSeed
         SkyIslandSites.ResetCache();
         SkyIslandBodies.ResetCache();
         SkyCitadels.ResetCache();
+        SkyHomes.ResetCache();
         SkyCloudBatches.ResetCache();
         SkyTrees.ResetCache();
+        SkyPonds.ResetCache();
+        BalancingStones.ResetCache();
         TowerPlacement.ResetCache();
         WorldGen.Igloos.IglooSites.ResetCache();
         WorldGen.Ents.EntSites.ResetCache();

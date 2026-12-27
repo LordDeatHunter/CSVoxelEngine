@@ -29,11 +29,23 @@ public sealed class StructureDefinition
     /// <summary>Index of the layer whose cells sit on the anchor's floor level (default 0): the layers under it are dug in.</summary>
     public int? GroundLayer { get; set; }
 
-    /// <summary>Palette key to a block name, or to an object <c>{"block": name, "facing": north|south|west|east}</c>.</summary>
+    /// <summary>Palette key to a block name, or to an object <c>{"block": name, "facing": north|south|west|east}</c> or
+    /// <c>{"block": name, "stage": n}</c>; one cell of a multiblock is
+    /// <c>{"block": anchor, "facing": side its opening looks to, "cell": [x, y, z]}</c>, the cell counted from its lowest corner.</summary>
     public Dictionary<string, JsonElement>? Palette { get; set; }
 
     /// <summary>The layers, bottom first.</summary>
     public string[][]? Layers { get; set; }
+
+    /// <summary>Sky home only: <c>[x, z]</c>, the column its path begins at, right outside its way in on the south side;
+    /// omitted for a building without a path.</summary>
+    public int[]? Entrance { get; set; }
+
+    /// <summary>Sky home only: the block built down to the land under every solid cell of <see cref="FootLayer"/>.</summary>
+    public string? Foot { get; set; }
+
+    /// <summary>Sky home only: the layer its foot is built under (default 0, the lowest).</summary>
+    public int? FootLayer { get; set; }
 
     /// <summary>Room only: the room set it belongs to (a layout joins rooms of one set).</summary>
     public string? Set { get; set; }

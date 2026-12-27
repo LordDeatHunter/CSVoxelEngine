@@ -342,7 +342,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         SkyFaunaSpawner.cs     # the sky's wildlife turn: mantas, the fox's clock, a herd, else a jellyfish
         SkyMantaSpawns.cs      # a group of mantas on an open ring between the islands
         CloudSheepHerds.cs     # a herd's spawn on a roomy meadow, its middle, its fear of galeraptors, scares passed on
-        FoxPlace.cs            # a place a shrine fox may appear round, and the try to put one there
+        FoxPlace.cs            # a place a shrine fox may appear round (the player, or a bell pavilion or gate near them), and the try to put one there
         FoxCaches.cs           # lays and fills the chest a fox dug up, through the full edit path
       SpawnBoosts/             # the spawn boosts (see "Spawn boosts"), namespace VoxelEngine.Simulation.SpawnBoosts
         SpawnPlace.cs          # the places a player can stand in that a boost keys on (flags: shore, ocean, sandy shore, spider den)
@@ -1134,7 +1134,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   the stamp share; into air only
         CloudSeaGenerator.cs   # the thick, nearly continuous cloud sea under the islands (290..301): a CloudLayer
                                #   over a broad cover noise (seed 172) and a detail noise (seed 173)
-        SkyBiome.cs            # the sky biomes (L-13): Meadow, FrostHighland; apart from the surface Biome enum
+        SkyBiome.cs            # the sky biomes (L-13): Meadow, FrostHighland, BalancingStones; apart from the surface Biome enum
         SkyBiomeField.cs       # the content-free sky biome noise (seed 174) and its smoothstepped frost weight, which the
                                #   sky grass's tint and a landmass's flora read; TerrainGenerator stores it per column
         SkyBiomes.cs           # the sky biome at a column (an island takes its center's, a landmass blends per column) and
@@ -1167,7 +1167,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   13 sky-band chunks (exact: column, island list and SkyIslands.Generation must match)
         SkyIslandPalette.cs    # what a sky biome builds its islands of: top, soil, core, the sparkle, plants, vine
                                #   rate and tree species
-        SkyTrees.cs            # sky trees: one per 16x16 cell rooted on an island's plain top (a cell a lake island
+        SkyTrees.cs            # sky trees per 16x16 cell and storey (Dynamic: Ground/SkyStands); Legacy: one rooted on an island's plain top (a cell a lake island
                                #   crosses retries its root point while it misses the land), a pure function grown
                                #   in a SkyTreeSpace and cached (the twelfth GenerationalCache), stamped after the islands
         SkyTreeSpace.cs        # the ITreeSpace a sky tree grows in: its own cell's columns, the band's open sky only,
@@ -1180,6 +1180,17 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         SkyStoreys.cs          # the sky's storeys: the first band and the overlapping upper bands over it,
                                #   the landmass sets, the storey of a height (OfHeight); Live is 1 in a Legacy world
         SkyZone.cs             # the zone at a point: weight, tier (bigger is rarer; L-15 spawns by it), radius, center
+        Ground/                # what a Dynamic world's islands wear and bear (see "What stands on the sky's ground")
+          SkyCover.cs          # the one rule of a column: turf, thin soil or bare rock, and the plant over it
+          SkyDress.cs          # that rule's answer, and the block it means at each height
+          SkySlope.cs          # the farthest drop and rise from a column to its neighbors
+          SkyWoods.cs          # the woods and windcedar noises (seeds 241, 242): how wooded a spot is, which tree it bears
+          SkyStands.cs         # the trees of one cell, grown one round the other and round the stones
+          SkyPonds.cs          # ponds dug into level meadow, sealed all round; cached per landmass cell
+          SkyGravel.cs         # raked gravel, its rings and lines, and the neglect (seed 245) that undoes it
+          BalancingStones.cs   # where the balancing stones stand: at most one per cell and storey, cached and stamped
+          BalancingStone.cs    # one stone: its middle, its foot and its cells
+          StoneCarver.cs       # its shape: a boulder on a point, a stack, standing stones or an arch
         Islands/               # a Dynamic world's organic islands (see "Sky islands")
           SkyIslandSites.cs    # where they stand: a 3D cell grid per size tier, bigger tiers and lower hashes first; cached
           SkyIslandPlan.cs     # one island before it is built: place, form, lobes, tubes, drums, bounds, feature roll
@@ -1195,6 +1206,19 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           SkyIslandFeature.cs  # what an island carries: None, Lake, Orchard
           SkyIslandFeatures.cs # the feature roll and how each is built into the finished land
           SkyIslandGround.cs   # the queries for what stands on or hangs under an island: TryFindLevel, TryUnderside
+        Homes/                 # the sky people's homes (see "The sky people's homes"), namespace VoxelEngine.WorldGen.Sky.Homes
+          SkyHomes.cs          # one lone site and one hamlet per cell, cached: CellAt, Covers, Meets, TryFindNearest, the stamp
+          SkyLoneHomes.cs      # the search for a cell's one home, cliff house or pavilion with its gate
+          SkyHamlets.cs        # the search for a cell's hamlet: the yard, the gate and pavilion, homes, beds, lanterns
+          SkyCliffHouses.cs    # the rims a cliff house can hang from
+          SkyHomeSearch.cs     # what the searches share: usable islands, what a site keeps clear of, the gate before a pavilion
+          SkyHomeBuilder.cs    # stands templates on the land and lays graded paths with stairs
+          SkyHomeLand.cs       # one island's bare top and rock, and the other islands about it
+          SkyHomeSite.cs       # a finished site: buildings, paths, bounds; CellAt, Covers
+          SkyHomeSiteKind.cs   # Home, Shrine, Hamlet
+          SkyHomePath.cs       # one paved column: height, paving, stair
+          SkyHomePaving.cs     # what paths and yards are laid with
+          SkyHomeTemplates.cs  # the templates by their part in a site
       WorldgenStats.cs         # lock-free worldgen timing from the generation workers,
                                #   drained once a second by FrameProfiler
       WormCarver.cs            # worm-carved tunnels: per-XZ-cell deterministic paths, cached, carved sphere by sphere
@@ -1412,7 +1436,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         RuinPlacement.cs       # the ruins of the four realms on hashed cells, and the realm site rules satellites share
         StructureLocation.cs   # where StructureLocator found a structure: its center and ground floor, the landing beside it,
                                #   the distance
-        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings), pyramid, Lost Garden, den, outpost, railway station, grove or oil pool from worldgen,
+        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings), pyramid, Lost Garden, sky home or hamlet, den, outpost, railway station, grove or oil pool from worldgen,
                                #   exact by roll distance, and the landing beside it; pure, never on a client
         StructureSearches.cs   # runs structure searches on the thread pool, completed on the main thread (World.Searches)
         StructureStamper.cs    # writes a template part inside one chunk, clipped at its border and to a y window; WriteCell,

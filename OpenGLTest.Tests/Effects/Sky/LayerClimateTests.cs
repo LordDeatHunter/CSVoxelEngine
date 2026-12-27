@@ -167,5 +167,48 @@ public sealed class LayerClimateTests
         Assert.True(full.X < 0.5f);
     }
 
+    [Fact]
+    public void TheSkysFloorLightsOnlyWhatNoSkylightReachesHighOverTheSurface()
+    {
+        // Nothing at any height the surface, its caves or hell lie at, however dark
+        for (var y = -400f; y <= WorldGenerationConfig.CloudSlabTopY; y += 7f)
+            Assert.Equal(0f, LayerClimate.SkyFloorShare(y, 0f, -1f));
+
+        var previous = 0f;
+        for (float y = WorldGenerationConfig.CloudSlabTopY; y <= WorldGenerationConfig.SkyIslandTopY; y += 1f)
+        {
+            var share = LayerClimate.SkyFloorShare(y, 0f, -1f);
+            Assert.True(share >= previous && share - previous < 0.2f, $"the floor steps from {previous} to {share} at {y}");
+            previous = share;
+        }
+
+        var hull = LayerClimate.SkyFloorShare(WorldGenerationConfig.SkyIslandBottomY, 0f, -1f);
+        Assert.True(hull > 0f);
+        Assert.Equal(previous, hull);
+        // Where the sky reaches, its own light is all there is; a face looking down catches more than one looking up
+        Assert.Equal(0f, LayerClimate.SkyFloorShare(WorldGenerationConfig.SkyIslandTopY, 1f, 1f));
+        Assert.True(LayerClimate.SkyFloorShare(WorldGenerationConfig.SkyIslandTopY, 0f, 1f) < hull);
+
+        // It is a share of the frame's ambient: dark at night, never as bright as the open air
+        Assert.Equal(Vector3.Zero, LayerClimate.SkyFloor(Vector3.Zero));
+        Assert.True(Luma(LayerClimate.SkyFloor(Vector3.One) * hull) < 1f);
+    }
+
+    [Fact]
+    public void TheSkyDeepensDownwardAloftAndNowhereElse()
+    {
+        var sun = Vector3.Normalize(new Vector3(0.4f, 0.8f, 0.1f));
+        var level = Vector3.UnitX;
+        var down = -Vector3.UnitY;
+        var day = SkyPalette.Compute(1f, 0f);
+        Assert.Equal(day.Sample(level, sun), day.Sample(down, sun));
+        var hell = LayerClimate.Apply(day, 1f, 1f);
+        Assert.Equal(hell.Sample(level, sun), hell.Sample(down, sun));
+
+        var aloft = LayerClimate.Apply(day, 1f, 0f);
+        Assert.True(Luma(aloft.Sample(down, sun)) < Luma(aloft.Sample(level, sun)), "the gaps between the islands are as pale as the horizon");
+        Assert.Equal(LayerClimate.Apply(day, 1f, 0f).Horizon, aloft.Sample(level, sun));
+    }
+
     private static float Luma(Vector3 c) => 0.3f * c.X + 0.59f * c.Y + 0.11f * c.Z;
 }

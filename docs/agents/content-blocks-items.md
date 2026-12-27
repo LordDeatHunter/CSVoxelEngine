@@ -496,6 +496,11 @@ timber, slate-blue roof tiles; art from `tools/generate-sky-stone-tiles.py`, `ge
   leans one way seen from the front and the other way when placed from a quarter turn on.
 - **Fittings:** `paper_screen` (a `pane` that lets light through), `paper_lantern` (`hangsOrStands`, always lit, no fuel),
   `straw_mat` (`block/floor_mat`) and the bell.
+- **Furniture** (`tools/generate-sky-furniture.py`): `everburning_hearth` (a fire that needs no fuel and never goes out;
+  light, warmth and a flame, it cooks nothing), `bronze_kettle` and `kettle_hearth` (the kettle on the fire), `low_table` and
+  `tea_table`, `windcedar_shelf` (its boards face the room, back to the wall), a floor bed of `sky_quilt` and
+  `sky_quilt_pillow` (furniture: nobody sleeps through the night in it), and the `sky_home_chest` (`loot/sky_home.json`).
+  The same chest as `sky_heirloom_chest` (`loot/sky_heirloom.json`, better) stands only in worldgen's homes and has no recipe.
 
 **The bronze bell** (`bronze_bell`, cast from bronze, `bell: true`, hung with `support: "above"`): a right-click rings it
 whatever is in hand, and that is all it does. The authoritative side writes the stroke into the state byte (`BellState`: the
@@ -719,7 +724,8 @@ neighborhood scan every chunk pays (plans/PERF.md). `SkyIslandTests`, `StampGate
 density over the origin, open sky, a zone core and rim and a continent's coast).
 
 **Sky biomes** (`L-13`; `WorldGen/Sky/SkyBiome.cs`, `SkyBiomes.cs`, `SkyFlora.cs`, `SkyTrees.cs`,
-`SkyTreeSpace.cs`, `SkyBiomeField.cs`) are two, `SkyBiome.Meadow` and `SkyBiome.FrostHighland`, an enum of their own like
+`SkyTreeSpace.cs`, `SkyBiomeField.cs`) are `SkyBiome.Meadow`, `SkyBiome.FrostHighland` and, in a Dynamic world only,
+the smaller `SkyBiome.BalancingStones`, an enum of their own like
 `HellBiome` (never the surface `Biome`). `SkyBiomeField` (content-free, so `TerrainGenerator.Compute` can read it) holds
 a coherent two-octave 2D noise (seed offset 174, `SkyBiomeFrequency`, regions about a zone across): `SkyBiomes.At(x, z)`
 cuts it at `SkyFrostMinValue`, and `SkyBiomeField.FrostWeight` smoothsteps it over `SkyFrostMinValue
@@ -728,12 +734,35 @@ takes the biome at its center (`SkyBiomes.OfIsland`), so every island wears one 
 it; a landmass changes biome per column (`SkyBiomes.OfColumn`): in a Legacy world at the hard cut, in a Dynamic one
 where a salted column hash falls under the frost weight, so the frost flora thins out across the band instead of
 starting at a line (`SkyGroundTests.ALandmassThinsItsFrostFloraOutAcrossTheBlendInsteadOfStartingAtALine`).
+**What stands on the sky's ground** (Dynamic worlds only; `WorldGen/Sky/Ground/`, every number in `SkyGroundConfig`).
+`SkyCover.Of(island, x, z, top, water, slope)` is the one rule for a column: it returns a `SkyDress` (top, soil depth, core,
+plant, vine) which `SkyIslandGenerator.BlockAt` and the stamp both read, so the point query equals the stamp. A check that
+keeps plants off a spot belongs there (`SkyFlora.BlockAt` is the Legacy rule), one that keeps trees off it in
+`SkyTreeSpace.IsFree`, which the balancing stones ask too.
+- **Flanks**: `SkySlope` is the farthest drop and rise to the four neighbors. Two blocks of soil on level ground, one at a
+  step, none where the land falls `RockDrop` or more; a column that also has land rising beside it is bare skystone. An edge
+  keeps its turf, which hangs over the lip.
+- **Woods and plains**: `SkyWoods.At` (a noise, raised on big organic islands) is 0 on a plain and 1 in a wood. It decides the
+  undergrowth (ferns, tall ferns, bushes) against tall grass and mixed flower clumps, and the trees: `SkyStands` tries several roots
+  per 16-block cell, on turf only, each tree grown round those before it and round the stones, so `SkyTrees.TreesOf` returns an
+  array. The second tree is the `windcedar`, by a noise of its own. Small islands are plainer.
+- **Ponds**: `SkyPonds` digs them into level meadow, at most one per organic island (never one that rolls a ruin, a lake or an
+  orchard) and per `PondCellBlocks` cell of a landmass; the whole ring round the water is checked, so none spills.
+- **Balancing stones** (`SkyBiomeField.StonesWeight`, about a seventh of the islands): `SkyGravel` lays `raked_gravel` where the ground is level,
+  in rings round a stone and in straight lines elsewhere, washed out or taken back by turf where nobody tended it; turf holds the
+  knolls. `BalancingStones` puts at most one stone in a `StoneCellBlocks` cell: a boulder on a point, a stack, standing stones or an arch of
+  `weathered_skystone` (`StoneCarver`), stamped after the islands and before the trees. The tree is the crooked `dwarf_pine`. A
+  landmass with a Lost Garden, and an island that rolled a lake or an orchard, never turns into this biome. A hoe rakes `pale_gravel` and turns the
+  lines a step with each further use (`tillsTo`); every raked block drops `pale_gravel`.
+`SkyGroundTests`, `SkyGroundFeatureTests`; `visual-examples/sky-ground.json` (`VOXEL_TIME=147`, and 860 for the evening).
 **The sky's own ground** (Dynamic worlds only; `SkyBiomes.OnSkyGround`, so a Legacy world stays byte-identical with
-the palettes below): every palette's top, soil and core become `sky_grass` over `skysoil` over `skystone`, and its tall
-grass `sky_tall_grass`, in both biomes, the frost highland keeping its sparkle, ferns, vines and crystal trees. The one
+the palettes below): every palette's top, soil and core become `sky_grass` over `skysoil` over `skystone`, the frost
+highland keeping its sparkle, ferns, vines and crystal trees. What a column wears and what stands on it is
+`WorldGen/Sky/Ground/`, see "What stands on the sky's ground" below. The one
 `sky_grass` changes color instead of being two blocks: it is `biomeTint` palette `sky` (see "Biome-tinted grass and
-leaves" in `meshing-and-chunks.md`), sea green in the meadow to the ice blue of `frost_grass` in the frost, following
-the frost weight, and `sky_tall_grass` is the tall grass with `modelTint: "sky"`. `skystone` drops
+leaves" in `meshing-and-chunks.md`), a muted mint in the meadow to a cold gray-blue in the frost, following
+the frost weight; the normal grass, fern and bush take its color where they stand on it. `sky_tall_grass` (the tall grass
+with `modelTint: "sky"`) stays in the content, but worldgen no longer plants it. `skystone` drops
 `cobbled_skystone` (see "The sky people's set") and crushes to stone pebbles; `skysoil` is dirt (tills, soaks to mud, worms, footprints) and `sky_grass`
 spreads over it and drops it. They join the tags that list stone and soil: `stone` (the stone-brick and overgrown-stone
 recipes and the `stone_age` quest's break count), `soil` (sapling ground, `TreeGrowthWriter.IsSaplingGround`),
@@ -747,8 +776,8 @@ its plants, vine rate and tree species with its chance: the **meadow** is grass 
 tall grass and flowers (`MeadowPlantRate`), sparse vines and the broad `sky_oak` (`sky_oak_log` wearing the
 oak's bark, `sky_oak_leaves`); the **frost highland** is `frost_grass` (frosted turf) over `permafrost`
 over `frost_stone`, one top cell in `FrostCrystalRate` a `sapphire_crystal` outcrop, `frost_fern`s, thicker
-vines and the `crystal_tree` (`crystal_log` under a cone of `crystal_leaves`, cutout, glowing pale cyan at
-7 in a sixth palette slot). The small flora is part of the island's one column rule (`SkyFlora.BlockAt`,
+vines and the `crystal_tree` (`crystal_log` under a cone of `crystal_leaves`, cutout, glowing a faint pale cyan at
+3 in a sixth palette slot). The small flora is part of the island's one column rule (`SkyFlora.BlockAt`,
 read by `SkyIslandGenerator.BlockAt` and the stamp alike, so the point query still equals the stamp): the
 sparkle top, a plant over a plain top cell (one in `PlantRate`, picked by a salted column hash,
 `SkyBiomes.Hash`), and a `sky_vine` of 1..`SkyVineMaxLength` cells straight down from the column's bottom

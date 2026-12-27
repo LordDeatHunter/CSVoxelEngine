@@ -11,7 +11,8 @@ namespace VoxelEngine.Simulation.SkyFauna;
 /// <summary>
 /// The peaceful life of the sky islands: takes the wildlife's spawn turns whose player stands in the sky band
 /// (<see cref="TakeTurn"/>). A turn goes to the first that has something to do: mantas where the sky round the player is
-/// empty of them (<see cref="SkyMantaSpawns"/>), a shrine fox when its rare clock is up (<see cref="FoxPlace"/>), a herd
+/// empty of them (<see cref="SkyMantaSpawns"/>), a shrine fox when its rare clock is up, at a bell pavilion or gate if one is near
+/// (<see cref="FoxPlace"/>), a herd
 /// of cloud sheep by chance (<see cref="CloudSheepHerds"/>), else a sky jellyfish. Every animal is placed through
 /// <see cref="WildlifeManager.SpawnNaturally"/>, under the wildlife budget. Main thread only.
 /// </summary>
@@ -28,7 +29,8 @@ internal sealed class SkyFaunaSpawner(WildlifeManager wildlife)
         _foxIn -= WildlifeConfig.SpawnIntervalSeconds;
         if (_foxIn <= 0f && wildlife.Runs(WildlifeKind.ShrineFox))
         {
-            var fox = FoxPlace.Around(target).TrySpawn(wildlife, chunks);
+            var fox = FoxPlace.TryAtShrine(target, out var shrine) ? shrine.TrySpawn(wildlife, chunks) : null;
+            fox ??= FoxPlace.Around(target).TrySpawn(wildlife, chunks);
             _foxIn = fox == null
                 ? ShrineFoxConfig.RetrySeconds
                 : Roll(ShrineFoxConfig.NextMinSeconds, ShrineFoxConfig.NextMaxSeconds);

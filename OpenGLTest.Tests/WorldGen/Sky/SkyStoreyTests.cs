@@ -5,6 +5,7 @@ using System.Numerics;
 using VoxelEngine.Lod.Cells;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Sky;
+using VoxelEngine.WorldGen.Sky.Ground;
 using VoxelEngine.WorldGen.Structures;
 using Xunit;
 
@@ -150,15 +151,19 @@ public sealed class SkyStoreyTests
     }, seeds: 1);
 
     // What the sky holds at a cell high over every column's ground: a sky tree's cell of any storey over the flora,
-    // else the island point query
+    // or a balancing stone's, else the island point query
     private static ushort ExpectedSky(int x, int y, int z)
     {
         var island = SkyIslandGenerator.BlockAt(x, y, z);
+        if (BlockType.IsSolid(island)) return island;
         for (var storey = 0; storey < SkyStoreys.Count; storey++)
         {
-            var tree = SkyTrees.TreeOf(SkyTrees.CellOf(x), SkyTrees.CellOf(z), storey);
-            if (tree == null || y < tree.MinY || y > tree.MaxY || BlockType.IsSolid(island)) continue;
+            foreach (var tree in SkyTrees.TreesOf(SkyTrees.CellOf(x), SkyTrees.CellOf(z), storey))
             foreach (var cell in tree.Cells)
+                if (cell.X == x && cell.Y == y && cell.Z == z)
+                    return cell.Block;
+            if (BalancingStones.StoneOf(BalancingStones.CellOf(x), BalancingStones.CellOf(z), storey) is not { } stone) continue;
+            foreach (var cell in stone.Cells)
                 if (cell.X == x && cell.Y == y && cell.Z == z)
                     return cell.Block;
         }

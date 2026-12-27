@@ -5,6 +5,7 @@ using VoxelEngine.Chunks.Sources;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Pyramids;
+using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Volcanoes;
 
 namespace VoxelEngine.WorldGen.Structures;
@@ -132,6 +133,23 @@ public static class StructureLocator
         var dz = (double)site.CenterZ - z;
         location = new StructureLocation(site.CenterX, site.Ground + 1, site.CenterZ, doorX, doorY, doorZ,
             Math.Sqrt(dx * dx + dz * dz));
+        return true;
+    }
+
+    /// <summary>
+    /// The sky people's site of <paramref name="kind"/> nearest column (<paramref name="x"/>, <paramref name="z"/>) within
+    /// <paramref name="maxRings"/> of its cells (<see cref="SkyHomes.TryFindNearest"/>; only the Dynamic profile has them):
+    /// where its path begins, which is the landing too. One an imported map in <paramref name="source"/> covers is skipped.
+    /// </summary>
+    public static bool TryFindSkyHome(SkyHomeSiteKind kind, int x, int z, int maxRings, out StructureLocation location,
+        IWorldSource? source = null)
+    {
+        location = default;
+        if (!SkyHomes.TryFindNearest(kind, x, z, maxRings, out var site,
+                source == null ? null : s => Covers(source, s.MinX, s.MinZ, s.MaxX, s.MaxZ))) return false;
+        var dx = (double)site.X - x;
+        var dz = (double)site.Z - z;
+        location = new StructureLocation(site.X, site.Y + 1, site.Z, site.X, site.Y + 1, site.Z, Math.Sqrt(dx * dx + dz * dz));
         return true;
     }
 

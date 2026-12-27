@@ -369,7 +369,9 @@ gets one stone at the origin at sea level to stand on), `padBlock`, `biome`, `fa
 off in a void), `naturalMobs` (default false: `MobCaps.NaturalSpawns` goes off and the scenario's `spawn`
 steps are the only mobs) and `shapes`, stamped in order (a later one wins a cell): `{ "shape": "box", "block",
 "min": [x, y, z], "max": [x, y, z] }`, `{ "shape": "sphere", "block", "center": [x, y, z], "radius" }` and
-`{ "shape": "cylinder", "block", "center": [x, z], "y": [y0, y1], "radius" }`; `"block": "air"` carves, and an optional `"state"` is the cells' state byte (a stair's facing, a beam's axis). Each
+`{ "shape": "cylinder", "block", "center": [x, z], "y": [y0, y1], "radius" }`; `"block": "air"` carves, and an optional `"state"` is the cells' state byte (a stair's facing, a beam's axis).
+`structures` stamps structure templates over the shapes: `{ "name", "pos": [x, y, z], "turns": 0-3 }`, `pos` the lowest
+north-west corner of the template's box. Each
 column reports its topmost solid cell and topmost fluid cell as its height and water level, so the ground snap,
 the fluid wake and the far LOD read the test world, and a `water` box dug into the floor lies still like a lake
 (keep the floor deeper than the pool, or its bed is the void and it drains). The floor sits at sea level

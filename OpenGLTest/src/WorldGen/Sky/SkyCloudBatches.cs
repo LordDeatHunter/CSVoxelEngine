@@ -6,6 +6,7 @@ using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Shapes;
 using VoxelEngine.WorldGen.Sky.Islands;
 using VoxelEngine.WorldGen.Structures;
+using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Structures.Citadels;
 
 namespace VoxelEngine.WorldGen.Sky;
@@ -186,7 +187,8 @@ public static class SkyCloudBatches
             SkyIslands.Reach(island, out var low, out var high);
             if (high + StructureRegistry.MaxSize + Gap >= minY && low - Gap <= maxY) return false;
         }
-        return !SkyCitadels.Meets(minX - Gap, minY - Gap, minZ - Gap, maxX + Gap, maxY + Gap, maxZ + Gap);
+        return !SkyCitadels.Meets(minX - Gap, minY - Gap, minZ - Gap, maxX + Gap, maxY + Gap, maxZ + Gap)
+               && !SkyHomes.Meets(minX - Gap, minY - Gap, minZ - Gap, maxX + Gap, maxY + Gap, maxZ + Gap);
     }
 
     // Whether the cloud keeps the gap from an organic island: from its land and the trees over it puff by puff and column by
