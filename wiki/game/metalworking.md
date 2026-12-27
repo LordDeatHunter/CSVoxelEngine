@@ -115,8 +115,12 @@ Bronze casts the [bronze hammer](/game/items/bronze_hammer)'s head and the bronz
 A workbench grows with what you set on it. Right-click it with the [bronze handsaw](/game/items/bronze_handsaw) and the saw
 lies on the bench: from then on that bench saws logs into planks and cuts the slabs, stairs, doors, trapdoors, fences,
 shafts, wooden gears and the wooden shield (*quest: Saw Bench*); until then, planks come from splitting logs on a stump.
-The Skeleton King's jaw clamped to a bench lets it make fine gear (see [the battle tower](/game/battle-tower)). Crouch
-and right-click with an empty hand to take the last thing back; breaking the bench drops everything on it.
+The Skeleton King's jaw clamped to a bench lets it make fine gear (see [the battle tower](/game/battle-tower)). A
+[wirecutter](/game/items/wirecutter) on the bench cuts [wire](/game/machines).
+
+Every craft wears the saw or the wirecutter it uses by one, and one that runs out breaks and leaves the bench; the jaw never
+wears. Crouch and right-click the bench to see the tools on it and click one to take it back with the uses it has left.
+Breaking the bench drops everything on it.
 
 ## 6. The coke oven
 
@@ -173,7 +177,7 @@ iron heads become tools like the others, and the iron pickaxe is the one that br
 
 **Plates are machinery.** One ingot (or bloom) hammers flat into one [plate](/game/items/copper_plate) in eight blows. Every
 metal has a plate, and every [machine](/game/machines), pipe, boiler and metal chest is built from them; copper plates
-start the first, the hand crank. A [wirecutter](/game/items/wirecutter) snips a plate into wire at the workbench.
+start the first, the hand crank. A [wirecutter](/game/items/wirecutter) laid on a workbench snips a plate into wire.
 
 **Armor is chain.** Every metal armor piece is hammered from its metal's chain: two ingots (or blooms) hammer into three
 lengths of [chain](/game/items/bronze_chain) at a time, and a piece takes a stack of chain with a little lining laid

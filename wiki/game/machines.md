@@ -92,8 +92,8 @@ below).
 
 *Quests: Snip, Wound Up, Clean Cut*
 
-A [wirecutter](/game/items/wirecutter) at a workbench snips any metal plate into two wires of that metal. The recipe does
-not use the wirecutter up: each plate wears one of its 128 uses, and it breaks when they run out.
+Right-click a workbench with a [wirecutter](/game/items/wirecutter) to lay it there, and that bench snips any metal plate
+into two wires of that metal. Each plate wears one of the wirecutter's 128 uses, and it breaks when they run out.
 
 - The [spring coiler](/game/blocks/spring_coiler) winds two wires into a spring of the same metal. It is the only way to
   make one, and one hand crank is enough to turn it. The cutter and every machine after it need springs.
@@ -166,7 +166,7 @@ the molds at its other ends, no faucet needed.
 The [assembler](/game/blocks/assembler) holds nothing of its own: pick a plain workbench recipe for it with the wrench
 (none that needs a saw or the King's Jaw on the bench) and, once
 a stroke, it crafts it from the chests on its pulling sides, pushing the result out like a stamp mill. For a recipe that
-needs a wirecutter, leave one in the chest: it wears down there as it would in your hands.
+needs a wirecutter, leave one in the chest: it wears down there as it would on a bench.
 
 <RecipeCard kind="craft" id="item_pipe" />
 <RecipeCard kind="craft" id="wrench" />

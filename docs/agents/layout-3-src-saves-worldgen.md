@@ -289,6 +289,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   back, the recipes Offered), the picked recipe (TrySelect, or the only one offered) and its
                                #   tool hits (gated by the tool's gap), results waiting for their collect item, save and wire
         WorkHitPulses.cs       # cosmetic: when each station was last hit, read off its state as it is drawn (the stack's jolt)
+        StationToolManager.cs  # the tools lying on the crafting stations with their wear, keyed by main cell and upgrade: put,
+                               #   take, wear, the sweep of what the state bits no longer say, save and wire
       LeafDecay/               # leaf decay and the orphaned-wood crumble, namespace VoxelEngine.Simulation.LeafDecay
         LeafDecayManager.cs    # the composition root and facade: the scheduled cells, the tick and its slicing,
                                #   ScheduleAround/ScheduleBox from every edit path, TickLeaf/TickWood and the removal
@@ -604,6 +606,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       Sign/                    # the sign's edit screen, GL-free: SignView (fields, focused line, alignment), SignLayout
       SideConfig/              # the wrench's side configuration panel, GL-free: SideConfigView, SideConfigLayout (rows, toggles,
                                #   role buttons, CLOSE, HitAt), SideConfigHitKind
+      StationTools/            # a crafting station's window of tools, GL-free: StationToolsView, StationToolSlot (an upgrade and the
+                               #   tool there), StationToolsLayout (panel, slots, CLOSE, SlotAt)
       Fishing/                 # fishing's UI, GL-free (see "Fishing" in player-systems.md; FishingInput drives it)
         BaitMenuView.cs        # the bait menu's state: open flag, the baits held, the hook's bait, hover, the transition
         BaitMenuLayout.cs      # the bait menu's geometry: panel, title, the hook line, bait cards, TAKE OFF, CLOSE; HitAt
