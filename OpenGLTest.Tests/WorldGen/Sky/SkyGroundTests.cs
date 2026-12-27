@@ -3,14 +3,16 @@ using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Sky;
+using VoxelEngine.WorldGen.Sky.Ground;
 using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Sky;
 
 /// <summary>
-/// The sky's own ground (sky-look): in a Dynamic world every island column, in both sky biomes and across the band
-/// where the frost weight eases, is sky grass (or its sparkle) over skysoil over skystone; a Legacy world never builds
-/// an island of them; and a landmass's frost flora thins out across the band instead of starting at a line.
+/// The sky's own ground: in a Dynamic world every island column, in both great sky biomes and across the band where the
+/// frost weight eases, is sky grass (or its sparkle) over a little skysoil over skystone, and bare rock where the land falls
+/// away beside it; a Legacy world never builds an island of them; and a landmass's frost flora thins out across the band
+/// instead of starting at a line.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -135,33 +137,36 @@ public sealed class SkyGroundTests : IDisposable
     }
 
     [Fact]
-    public void EveryIslandColumnIsSkyGrassOverSkysoilOverSkystoneOnBothSidesOfTheBlend()
+    public void TurfOverThinSoilOverSkystoneAndBareRockWhereTheFlankWouldShowTheSoil()
     {
-        var sparkles = 0;
+        int sparkles = 0, turf = 0, steep = 0;
         var seen = new HashSet<Side>();
         foreach (var (chunkX, chunkZ, side) in IslandChunkColumns(4))
-        foreach (var (x, z, cells) in IslandColumns(chunkX, chunkZ))
+        for (var x = chunkX << Chunk.SizeShift; x < (chunkX + 1) << Chunk.SizeShift; x++)
+        for (var z = chunkZ << Chunk.SizeShift; z < (chunkZ + 1) << Chunk.SizeShift; z++)
         {
+            if (!SkyIslandGenerator.TryGetColumn(x, z, out var island, out var bottom, out var top)) continue;
+            if (SkyBiomes.OfColumn(island, x, z) == SkyBiome.BalancingStones) continue;
             seen.Add(side);
-            // A lake island's water stands over its top; the island starts at the first solid cell
-            var top = Array.FindIndex(cells, id => !BlockType.IsFluid((ushort)id));
-            Assert.True(top >= 0, $"the island at ({x}, {z}) is all water");
-            var surface = (ushort)cells[top];
-            if (surface != _skyGrass)
+            var surface = SkyIslandGenerator.BlockAt(x, top, z);
+            if (surface == _skyGrass) turf++;
+            else if (surface == SkyBiomes.Palette(SkyBiome.FrostHighland).Sparkle) sparkles++;
+            else Assert.True(surface == _skystone || surface == _skysoil, $"({x}, {top}, {z}) is {BlockType.ById[surface]!.Name}");
+
+            var y = top - 1;
+            while (y >= bottom && SkyIslandGenerator.BlockAt(x, y, z) == _skysoil) y--;
+            Assert.True(top - 1 - y <= SkyGroundConfig.SoilDepth, $"{top - 1 - y} blocks of soil under ({x}, {z})");
+            if (SkySlope.Of(island, x, z, top).Drop >= SkyGroundConfig.RockDrop)
             {
-                Assert.Equal(SkyBiomes.Palette(SkyBiome.FrostHighland).Sparkle, surface);
-                sparkles++;
+                steep++;
+                Assert.Equal(top - 1, y);
             }
 
-            for (var i = top + 1; i < cells.Length; i++)
-            {
-                var expected = i - top <= SkyIslandConfig.IslandSoilDepth ? _skysoil : _skystone;
-                Assert.True(cells[i] == expected,
-                    $"({x}, {z}) {i - top} under the top holds {BlockType.ById[cells[i]]!.Name}, not {BlockType.ById[expected]!.Name}");
-            }
+            for (; y >= bottom; y--) Assert.Equal(_skystone, SkyIslandGenerator.BlockAt(x, y, z));
         }
 
         Assert.Equal(3, seen.Count);
+        Assert.True(turf > 0 && steep > 0, $"{turf} columns of turf, {steep} steep ones");
         Assert.True(sparkles > 0, "no crystal outcrop on any frosty island");
     }
 
@@ -191,6 +196,7 @@ public sealed class SkyGroundTests : IDisposable
             var x = (chunkX << Chunk.SizeShift) + lx;
             var z = (chunkZ << Chunk.SizeShift) + lz;
             if (!SkyIslandGenerator.TryGetColumn(x, z, out var island, out _, out _) || !island.IsLandmass) continue;
+            if (SkyBiomes.OfColumn(island, x, z) == SkyBiome.BalancingStones) continue;
             var weight = SkyBiomeField.FrostWeight(x, z);
             var frost = SkyBiomes.OfColumn(island, x, z) == SkyBiome.FrostHighland;
             // Deep on either side the column is its side's biome outright

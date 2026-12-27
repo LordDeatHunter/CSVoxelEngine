@@ -306,7 +306,7 @@ internal static class SkyIslandBuilder
             maxZ = Math.Max(maxZ, column % side);
         }
 
-        var biome = SkyBiomes.At(plan.X + 0.5f, plan.Z + 0.5f);
+        var biome = SkyBiomes.OfPlan(plan);
         if (maxX < 0) return new SkyIslandBody(x0, z0, 0, 0, [0], [], biome);
         int sizeX = maxX - minX + 1, sizeZ = maxZ - minZ + 1;
         var trimmed = new int[sizeX * sizeZ + 1];

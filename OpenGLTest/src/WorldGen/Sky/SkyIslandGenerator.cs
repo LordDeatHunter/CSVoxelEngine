@@ -2,6 +2,7 @@ using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Sky.Ground;
 using VoxelEngine.WorldGen.Sky.Islands;
 
 namespace VoxelEngine.WorldGen.Sky;
@@ -12,7 +13,8 @@ namespace VoxelEngine.WorldGen.Sky;
 /// (<see cref="SkyIslandBody"/>) and may hold several spans, land under an overhang or an arch; a Legacy world's island's
 /// from its shape (<see cref="SkyIslandShapes"/>), a landmass's from its plates (<see cref="SkyLandmasses"/>). All are built
 /// of its sky biome's <see cref="SkyIslandPalette"/> (<see cref="SkyBiomes.OfColumn"/>), with that biome's
-/// sparkle, plants and vines (<see cref="SkyFlora"/>). A pure function of position and the seed: a chunk
+/// sparkle, plants and vines (<see cref="SkyFlora"/>); a Dynamic world's column takes its dress from its slope and place too
+/// (<see cref="SkyCover"/>). A pure function of position and the seed: a chunk
 /// collects the few islands that reach it once and asks
 /// <see cref="TryGetColumn(in SkyIsland, int, int, out int, out int)"/> per column, the very rule
 /// <see cref="BlockAt"/> asks, so the point query equals the stamp bit for bit across chunk seams, and a chunk
@@ -34,7 +36,7 @@ public static class SkyIslandGenerator
     /// <summary>
     /// <see cref="TryGetColumn(in SkyIsland, int, int, out int, out int)"/>, and the highest water cell over the column:
     /// <paramref name="top"/> itself but over a lake island's basin, whose cells over the top up to it are its lake
-    /// (<see cref="SkyIslandShape.Lake"/>).
+    /// (<see cref="SkyIslandShape.Lake"/>), and over the pond of a Dynamic world's landmass (<see cref="SkyPonds"/>).
     /// </summary>
     public static bool TryGetColumn(in SkyIsland island, int x, int z, out int bottom, out int top, out int water)
     {
@@ -47,7 +49,7 @@ public static class SkyIslandGenerator
 
         if (!island.IsLandmass) return SkyIslandShapes.TryGetColumn(island, x, z, out bottom, out top, out water);
         var held = SkyLandmasses.TryGetColumn(island, x, z, out bottom, out top);
-        water = top;
+        water = held && SkyIslands.Organic ? SkyPonds.ShapeColumn(island, x, z, ref top) : top;
         return held;
     }
 
@@ -55,7 +57,7 @@ public static class SkyIslandGenerator
     public const int MaxSpans = SkyIslands.MaxIslandsPerBox * SkyIslandBodyConfig.MaxSpansPerColumn;
 
     /// <summary>The water the lakes are made of.</summary>
-    private static readonly ushort WaterBlock = ContentRegistry.RequireBlock("water").Id;
+    internal static readonly ushort WaterBlock = ContentRegistry.RequireBlock("water").Id;
 
     /// <summary>The highest island cells of column (x, z): false in open sky. Collects the column's islands
     /// itself, so it is a plain point query, slower than a chunk's stamp.</summary>
@@ -121,7 +123,7 @@ public static class SkyIslandGenerator
             {
                 foreach (ref readonly var span in plan.Body.At(x, z))
                 {
-                    var land = ColumnBlock(SkyBiomes.PaletteOfColumn(islands[k], x, z), x, y, z, span.Bottom, span.Top, span.Water);
+                    var land = SpanBlock(islands[k], x, y, z, span.Bottom, span.Top, span.Water);
                     if (land != BlockType.Air) return land;
                 }
 
@@ -129,12 +131,17 @@ public static class SkyIslandGenerator
             }
 
             if (!TryGetColumn(islands[k], x, z, out var bottom, out var top, out var water)) continue;
-            var block = ColumnBlock(SkyBiomes.PaletteOfColumn(islands[k], x, z), x, y, z, bottom, top, water);
+            var block = SpanBlock(islands[k], x, y, z, bottom, top, water);
             if (block != BlockType.Air) return block;
         }
 
         return BlockType.Air;
     }
+
+    // One cell of one span of an island's column (x, z)
+    private static ushort SpanBlock(in SkyIsland island, int x, int y, int z, int bottom, int top, int water) => SkyBiomes.OnSkyGround
+        ? SkyCover.Of(island, x, z, top, water, SkySlope.Of(island, x, z, top)).BlockAt(y, bottom, top, water)
+        : ColumnBlock(SkyBiomes.PaletteOfColumn(island, x, z), x, y, z, bottom, top, water);
 
     /// <summary>Writes the islands into the air cells of the chunk whose minimum corner is
     /// (worldX0, worldY0, worldZ0).</summary>
@@ -163,8 +170,14 @@ public static class SkyIslandGenerator
 
             for (var x = 0; x < Chunk.Size; x++)
             for (var z = 0; z < Chunk.Size; z++)
-                if (shapes.TryGet(k, x, z, out var bottom, out var top, out var water))
+            {
+                if (!shapes.TryGet(k, x, z, out var bottom, out var top, out var water)) continue;
+                if (!SkyBiomes.OnSkyGround)
                     StampColumn(blocks, islands[k], x, z, bottom, top, water, worldX0, worldY0, worldZ0, yMin, yMax);
+                else if (Reaches(bottom, top, water, worldY0 + yMin, worldY0 + yMax))
+                    StampDressed(blocks, SkyCover.Of(islands[k], worldX0 + x, worldZ0 + z, top, water, SkySlope.Of(shapes, k, x, z, top)),
+                        x, z, bottom, top, water, worldY0, yMin, yMax);
+            }
         }
     }
 
@@ -175,15 +188,35 @@ public static class SkyIslandGenerator
         for (var wx = Math.Max(worldX0, body.MinX); wx <= Math.Min(worldX0 + Chunk.Size - 1, body.MaxX); wx++)
         for (var wz = Math.Max(worldZ0, body.MinZ); wz <= Math.Min(worldZ0 + Chunk.Size - 1, body.MaxZ); wz++)
             foreach (ref readonly var span in body.At(wx, wz))
-                StampColumn(blocks, island, wx - worldX0, wz - worldZ0, span.Bottom, span.Top, span.Water, worldX0, worldY0, worldZ0,
-                    yMin, yMax);
+                if (Reaches(span.Bottom, span.Top, span.Water, worldY0 + yMin, worldY0 + yMax))
+                    StampDressed(blocks, SkyCover.Of(island, wx, wz, span.Top, span.Water, SkySlope.Of(body, wx, wz, span.Top)),
+                        wx - worldX0, wz - worldZ0, span.Bottom, span.Top, span.Water, worldY0, yMin, yMax);
+    }
+
+    // Whether a span with its longest vine and its highest plant reaches into world rows lo..hi
+    private static bool Reaches(int bottom, int top, int water, int lo, int hi) =>
+        bottom - SkyIslandConfig.SkyVineMaxLength <= hi && Math.Max(top, water) + SkyDress.Headroom >= lo;
+
+    // Writes one span of one column of a Dynamic world's island into the chunk's air, dressed
+    private static void StampDressed(ushort[] blocks, in SkyDress dress, int x, int z, int bottom, int top, int water, int worldY0,
+        int yMin, int yMax)
+    {
+        var lo = Math.Max(yMin, bottom - dress.Vine - worldY0);
+        var hi = Math.Min(yMax, Math.Max(top, water) + SkyDress.Headroom - worldY0);
+        for (var y = lo; y <= hi; y++)
+        {
+            var i = Chunk.Idx(x, y, z);
+            if (blocks[i] != BlockType.Air) continue;
+            var block = dress.BlockAt(worldY0 + y, bottom, top, water);
+            if (block != BlockType.Air) blocks[i] = block;
+        }
     }
 
     /// <summary>Every world y <see cref="Stamp"/> can write: the island band, every storey's.</summary>
     internal static StampBand WriteBand() =>
         new(WorldGenerationConfig.SkyIslandBottomY, WorldGenerationConfig.SkyIslandTopY);
 
-    /// <summary>Writes one span of one column of an island into the chunk's air: its body, the plant over its top
+    /// <summary>Writes one span of one column of a Legacy world's island into the chunk's air: its body, the plant over its top
     /// and the longest vine under it, between the local rows <paramref name="yMin"/> and <paramref name="yMax"/>.</summary>
     private static void StampColumn(ushort[] blocks, in SkyIsland island, int x, int z, int bottom, int top, int water,
         int worldX0, int worldY0, int worldZ0, int yMin, int yMax)

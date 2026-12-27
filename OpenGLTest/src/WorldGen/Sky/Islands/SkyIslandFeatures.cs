@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using VoxelEngine.WorldGen.Sky.Ground;
 
 namespace VoxelEngine.WorldGen.Sky.Islands;
 
@@ -27,12 +28,13 @@ internal static class SkyIslandFeatures
         return SkyIslandFeature.None;
     }
 
-    /// <summary>The land with the plan's feature built in, or the land itself where it has none or refuses it.</summary>
+    /// <summary>The land with the plan's feature built in, or the land itself where it has none or refuses it; land that rolled
+    /// none may hold a pond (<see cref="SkyPonds"/>), which is no feature.</summary>
     internal static SkyIslandBody Build(SkyIslandPlan plan, SkyIslandBody land) => plan.Rolled switch
     {
         SkyIslandFeature.Lake => BuildLake(plan, land) ?? land,
         SkyIslandFeature.Orchard => BuildOrchard(plan, land) ?? land,
-        _ => land,
+        _ => SkyPonds.TryDig(plan, land) ?? land,
     };
 
     // A square pool sunk into a level spot of a meadow, its surface level with the middle and a curb at least as high

@@ -56,6 +56,9 @@ internal static class MeadowFlowers
     /// <summary>The flower block the kind field picks at (x, z), whether or not a flower grows there.</summary>
     internal static ushort KindAt(int x, int z) => Kinds[KindIndex(_kindField.GetNoise(x, z), Kinds.Length)];
 
+    /// <summary>The share of columns a clump at (x, z) grows a flower in, whatever the ground there.</summary>
+    internal static float ClumpShareAt(int x, int z) => ClumpShare(_clumpField.GetNoise(x, z));
+
     /// <summary>
     /// The share of columns a clump grows a flower in at a clump-field value of <paramref name="field"/>:
     /// none at or below <see cref="GroundCoverConfig.FlowerClumpThreshold"/>, the edge share just above it,
@@ -76,7 +79,7 @@ internal static class MeadowFlowers
     {
         // Open forest and steppe only (an oasis grows its own flowers, OasisFlora)
         if (biome is not (Biome.Forest or Biome.Steppe)) return BlockType.Air;
-        var share = ClumpShare(_clumpField.GetNoise(x, z));
+        var share = ClumpShareAt(x, z);
         if (share <= 0f || FeatureExclusion.Intersects(x, z, x, z)) return BlockType.Air;
         share *= MathUtils.SmoothStep(GroundCoverConfig.FlowerOpennessMin, GroundCoverConfig.FlowerOpennessFull,
             TerrainGenerator.ForestOpenness(x, z));

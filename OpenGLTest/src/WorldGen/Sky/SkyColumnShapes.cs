@@ -13,7 +13,9 @@ namespace VoxelEngine.WorldGen.Sky;
 /// </summary>
 internal sealed class SkyColumnShapes
 {
-    private const int Columns = Chunk.Size * Chunk.Size;
+    // The chunk's columns and one more all round it, which a column at its edge asks for its slope
+    private const int Side = Chunk.Size + 2;
+    private const int Columns = Side * Side;
 
     [ThreadStatic] private static SkyColumnShapes? t_last;
 
@@ -44,11 +46,11 @@ internal sealed class SkyColumnShapes
     }
 
     /// <summary>The cells of island <paramref name="k"/> of the list in local column (<paramref name="x"/>,
-    /// <paramref name="z"/>), as <see cref="SkyIslandGenerator.TryGetColumn(in SkyIsland, int, int, out int, out int, out int)"/>
+    /// <paramref name="z"/>), each -1 to the chunk's size, as <see cref="SkyIslandGenerator.TryGetColumn(in SkyIsland, int, int, out int, out int, out int)"/>
     /// answers them.</summary>
     internal bool TryGet(int k, int x, int z, out int bottom, out int top, out int water)
     {
-        var i = k * Columns + ((x << Chunk.SizeShift) | z);
+        var i = k * Columns + (x + 1) * Side + z + 1;
         switch (_state[i])
         {
             case 1:
