@@ -1,6 +1,6 @@
 {
   "title": "Sowing Season",
-  "description": "Craft wild wheat or barley into seeds and plant them on farmland. A ripe crop gives back grain and now and then a seed.",
+  "description": "Craft wild wheat or barley into seeds, or pick ripe cotton until it gives some, and plant them on farmland. A ripe crop gives its harvest and now and then a seed.",
   "icon": "item/wheat_seeds",
   "page": "starting_out",
   "pos": [8, 0],
@@ -8,6 +8,7 @@
   "anyOf": true,
   "requirements": [
     { "type": "place", "block": "wheat_crop", "count": 4 },
-    { "type": "place", "block": "barley_crop", "count": 4 }
+    { "type": "place", "block": "barley_crop", "count": 4 },
+    { "type": "place", "block": "cotton_crop", "count": 4 }
   ]
 }

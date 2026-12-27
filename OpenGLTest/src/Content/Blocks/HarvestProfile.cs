@@ -5,8 +5,9 @@ namespace VoxelEngine.Content.Blocks;
 /// <summary>
 /// What harvesting a cell of a block does (its JSON <c>harvest</c>, <see cref="BlockType.Harvest"/>): a cell whose state
 /// byte is the <see cref="Ripe"/> stage yields <see cref="Loot"/> and goes back to the <see cref="Reset"/> stage, the
-/// block itself staying put. A crop ripens upward (reset below ripe, its farmland grows it a stage at a time); a cotton
-/// plant regrows back down to its ripe stage 0 (reset above ripe). <see cref="Farming.CropHarvest"/> runs it.
+/// block itself staying put. A crop ripens upward (reset below ripe, its farmland grows it a stage at a time); a wild
+/// cotton plant regrows back down to its ripe stage 0 (reset above ripe); farmed cotton does both, up from its seedling and
+/// back down from its picked stage. <see cref="Farming.CropHarvest"/> runs it.
 /// </summary>
 public sealed record HarvestProfile(LootTable Loot, byte Ripe, byte Reset)
 {

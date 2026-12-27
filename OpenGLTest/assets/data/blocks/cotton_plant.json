@@ -1,7 +1,8 @@
 {
   // Cotton Plant: wild in the savanna (CottonGenerator). Stage 0 is in boll; a right-click or a scythe picks it
-  // (harvest: 1-2 cotton, Farming/CropHarvest) and leaves it at stage 1, its burrs open and empty, which its random
-  // tick (ripen) grows back to stage 0. Breaking a plant in boll drops the cotton, a picked one nothing.
+  // (harvest: 1-2 cotton and sometimes a seed, Farming/CropHarvest) and leaves it at stage 1, its burrs
+  // open and empty, which its random tick (ripen) grows back to stage 0. Breaking a plant in boll drops the same, a picked one nothing.
+  // The seeds plant cotton_crop.json, the farmed one.
   "name": "Cotton Plant",
   "sfx": "hit_plant",
   "model": {

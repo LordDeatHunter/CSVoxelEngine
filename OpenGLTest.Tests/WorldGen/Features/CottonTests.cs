@@ -9,7 +9,7 @@ using Xunit;
 namespace VoxelEngine.Tests.WorldGen.Features;
 
 /// <summary>
-/// Wild cotton: the plant breaks into cotton, the generator places it only on dry grass inside its
+/// Wild cotton: the plant breaks into cotton and sometimes its seeds, the generator places it only on dry grass inside its
 /// clumps in the savanna, and those clumps stay clear of the dithered sand border.
 /// The clump pattern itself is <see cref="PlantClumpTests"/>.
 /// </summary>
@@ -20,17 +20,21 @@ public sealed class CottonTests
     private static BlockType CottonPlant => ContentRegistry.RequireBlock("cotton_plant");
 
     [Fact]
-    public void BreakingACottonPlantAlwaysYieldsCottonAndNothingElse()
+    public void BreakingACottonPlantAlwaysYieldsCottonAndOnlySometimesSeeds()
     {
         var cotton = ContentRegistry.RequireItem("cotton").Id;
+        var seeds = ContentRegistry.RequireItem("cotton_seeds").Id;
         var into = new List<ushort>();
+        var seeded = 0;
         for (var i = 0; i < 200; i++)
         {
             into.Clear();
             DropManager.RollLoot(CottonPlant.Id, new LootContext(3 + i, 40, -7), into);
-            Assert.NotEmpty(into);
-            Assert.All(into, id => Assert.Equal(cotton, id));
+            Assert.Contains(cotton, into);
+            Assert.All(into, id => Assert.True(id == cotton || id == seeds));
+            if (into.Contains(seeds)) seeded++;
         }
+        Assert.InRange(seeded, 1, 199);
     }
 
     /// <summary>The surface chunks over every gated cotton clump near the origin.</summary>

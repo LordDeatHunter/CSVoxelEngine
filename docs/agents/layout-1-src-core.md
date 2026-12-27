@@ -1326,7 +1326,7 @@ OpenGLTest/
     Farming/                   # farming, namespace VoxelEngine.Farming: tilling, farmland moisture, crops, harvest
       Tilling.cs               # GL-free: what a hoe makes of a cell (tillsTo, an open top, the plant over it) and its stage
       TillItem.cs              # the hoe (use.action "till"): till the aimed cell, wear the hoe, its use delay
-      PlantCropItem.cs         # seeds (use.action "plant_crop"): plant the crop on its farmland in its reset stage
+      PlantCropItem.cs         # seeds (use.action "plant_crop"): plant the crop on its farmland in its first stage
       FarmlandMoisture.cs      # GL-free: wet while water stands within FarmlandWaterReach, same level or one above
       CropHarvest.cs           # the right-click and scythe harvest of a ripe staged block: loot (authoritative), reset stage
 ```
