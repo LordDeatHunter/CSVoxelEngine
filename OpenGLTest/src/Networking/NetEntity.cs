@@ -150,8 +150,8 @@ public enum NetEntityKind : byte
     // The forest ent (the item field its state, GardenBoss.PackNet); its ground marks go as GardenMark entries too
     ForestEnt = 93,
 
-    // A pool of quicksand a sandworm left (not a mob): its center, and the seconds it has left in thousandths in the
-    // health field
+    // A pool of quicksand or venom a sandworm left (not a mob): its center, the seconds it has left in thousandths in the
+    // health field and which of the two it is (SandwormPoolKind) in the ammo field
     Quicksand = 94,
 
     // One mark of a pharaoh's fight, sharing its boss's id (NetPharaohMark)
@@ -182,8 +182,9 @@ public enum NetEntityKind : byte
 /// center and <see cref="Ammo"/> its chain index (from 1), so every client draws the server's body and drags it on after
 /// the head between snapshots. While it digs toward a surfacing point, and through every set piece, a
 /// <see cref="NetEntityKind.SandwormTarget"/> entry with the worm's id follows its head: <see cref="Position"/> the
-/// point, <see cref="Yaw"/> the yaw a set piece is laid out by (a ridge's line, a ring's gap) and <see cref="Health"/> how
-/// near the blow is in thousandths (the sand telegraph).
+/// point, <see cref="Yaw"/> the yaw a set piece is laid out by (a ridge's line, a ring's gap), <see cref="Health"/> how
+/// near the blow is in thousandths (the sand telegraph) and <see cref="Velocity"/> how far from there the point a standing
+/// worm lobs its venom at is.
 /// A garden boss puts its state in <see cref="ItemId"/> (<c>GardenBoss.PackNet</c>) and each of its live ground marks
 /// follows it as a <see cref="NetEntityKind.GardenMark"/> entry with its id (<see cref="NetGardenMark"/>); the Old Bloom,
 /// rooted for life, puts its three hearts' health in <see cref="Velocity"/> (<c>GardenBoss.NetVector</c>).

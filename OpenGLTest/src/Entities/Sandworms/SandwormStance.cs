@@ -6,5 +6,5 @@ namespace VoxelEngine.Entities.Sandworms;
 /// <param name="Phase">The worm's phase.</param>
 /// <param name="Seconds">How long it has been in it.</param>
 /// <param name="Facing">The head's yaw.</param>
-/// <param name="Point">The ground point its set piece is laid out from.</param>
+/// <param name="Point">The ground point its set piece is laid out from; a standing worm's root.</param>
 internal readonly record struct SandwormStance(SandwormPhase Phase, float Seconds, float Facing, Vector3 Point);

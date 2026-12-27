@@ -123,6 +123,8 @@ internal sealed class ThrowAction
         {
             AddProjectiles(_sandworms.Spits);
             AddProjectiles(_sandworms.Globs);
+            AddProjectiles(_sandworms.VenomGobs);
+            AddProjectiles(_sandworms.VenomGlobs);
         }
         if (_wildlife != null)
         {

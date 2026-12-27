@@ -3,11 +3,11 @@ using System.Numerics;
 
 namespace VoxelEngine.Entities.Sandworms.Moves;
 
-/// <summary>The call: the worm rears up out of the sand, drums and roars, and a few giant scarabs dig themselves out of
-/// the mounds it marked round its target (<see cref="ScarabMounds"/>, <see cref="TryTake"/>). Only while the last brood is
-/// all but gone (<see cref="SandwormBrain.CanCall"/>). The moment its rage starts it rears and roars whatever became of the
-/// last brood, with no scarabs when they may not come.</summary>
-internal sealed class CallMove() : SandwormMove(SandwormConfig.CallFirstSeconds)
+/// <summary>The call, which opens the second phase and comes at no other time (<see cref="SandwormBrain.Enraged"/> orders
+/// it): the worm rears up out of the sand, drums and roars, and a few giant scarabs dig themselves out of the mounds it marked
+/// round its target (<see cref="ScarabMounds"/>, <see cref="TryTake"/>), none while more than a few of the last brood live
+/// (<see cref="SandwormBrain.CanCall"/>).</summary>
+internal sealed class CallMove() : SandwormMove(0f)
 {
     private bool _brood;
     private bool _came;
@@ -28,8 +28,7 @@ internal sealed class CallMove() : SandwormMove(SandwormConfig.CallFirstSeconds)
     public override SandwormPhase Phase => SandwormPhase.Call;
 
     /// <inheritdoc />
-    public override bool Wants(SandwormBrain brain, in SandwormSenses senses, Vector3 target, float distance) =>
-        brain.CanCall && distance <= SandwormConfig.CallMaxRange;
+    public override bool Wants(SandwormBrain brain, in SandwormSenses senses, Vector3 target, float distance) => false;
 
     /// <inheritdoc />
     public override void Begin(SandwormBrain brain, in SandwormSenses senses, Vector3 target)
@@ -55,8 +54,6 @@ internal sealed class CallMove() : SandwormMove(SandwormConfig.CallFirstSeconds)
                 ScarabMounds.Collect(brain.SurfacePoint, brain.SurfaceYaw, brain.Bursts);
             }
         }
-        if (brain.PhaseSeconds < SandwormConfig.CallSeconds) return false;
-        Rest(brain, SandwormConfig.CallCooldownSeconds, SandwormConfig.CallCooldownMinSeconds);
-        return true;
+        return brain.PhaseSeconds >= SandwormConfig.CallSeconds;
     }
 }

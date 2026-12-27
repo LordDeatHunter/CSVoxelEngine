@@ -20,6 +20,14 @@ public static class ScarabMounds
         return center + new Vector3(MathF.Sin(angle), 0f, MathF.Cos(angle)) * radius;
     }
 
+    /// <summary>The ground point the standing worm, rooted at <paramref name="root"/> and facing <paramref name="yaw"/>,
+    /// retches scarab <paramref name="index"/> at (<see cref="SandwormPhase.Brood"/>): a fan before it.</summary>
+    public static Vector3 BroodSpot(Vector3 root, float yaw, int index)
+    {
+        var angle = yaw + MathUtils.ToRadians((index - (SandwormStandConfig.BroodScarabs - 1) * 0.5f) * SandwormStandConfig.BroodFanDegrees);
+        return root + new Vector3(MathF.Sin(angle), 0f, MathF.Cos(angle)) * SandwormStandConfig.BroodReach;
+    }
+
     /// <summary>Appends every mound to <paramref name="into"/>.</summary>
     public static void Collect(Vector3 center, float yaw, List<Vector3> into)
     {

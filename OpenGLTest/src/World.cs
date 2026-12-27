@@ -815,7 +815,7 @@ public class World
                 _falling, _tntManager, _mobs, _projectiles, serverMode, _campfires, _kilns, _goblins);
             if (!serverMode) _fallSpray = new FallSpray(_chunkManager, _fire, Sounds);
             if (!serverMode)
-                WormEffects = new SandwormEffects(this, _debris, _chunkManager, Ambient.Heave);
+                WormEffects = new SandwormEffects(this, _debris, _chunkManager, Ambient.Heave, Ambient.Sprites);
             _dropManager.InstanceLoot = (id, cell) => Lanterns.DropRemoved(id, cell, _dropManager);
             _dropManager.UpgradeLoot = (id, cell, state, upgrade) => Interactions?.Upgrades.TakeLoot(id, cell, state, upgrade);
             Crumbles = new BlockCrumbles(_chunkManager, _debris, () => Camera.Position, serverMode);

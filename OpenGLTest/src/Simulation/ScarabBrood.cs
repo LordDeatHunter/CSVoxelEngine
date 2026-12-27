@@ -9,8 +9,8 @@ namespace VoxelEngine.Simulation;
 
 /// <summary>
 /// The giant scarabs a sandworm called out of the sand (<see cref="GiantScarab.IsSummoned"/>): they come out of the mounds
-/// the worm marked, no more come while hardly any of the last lot is dead, and they all dig in again once the worm is dead
-/// or gone. Authoritative side, main thread only.
+/// the worm marked, or out of its mouth while it stands (<see cref="Retch"/>), no more come while hardly any of the last lot
+/// is dead, and they all dig in again once the worm is dead or gone. Authoritative side, main thread only.
 /// </summary>
 internal sealed class ScarabBrood
 {
@@ -42,6 +42,17 @@ internal sealed class ScarabBrood
             if (!TryFindSand(chunks, mound, out var feet)) continue;
             if (Summon(feet + new Vector3(0f, GiantScarabConfig.Height * 0.5f + 0.01f, 0f)) is { } scarab) _scarabs.Add(scarab);
         }
+    }
+
+    /// <summary>One scarab leaves the mouth at <paramref name="lips"/> for <paramref name="spot"/>; none when there is a wall in
+    /// the way right there.</summary>
+    public void Retch(Vector3 lips, Vector3 spot, ChunkManager chunks)
+    {
+        var (x, y, z) = lips.BlockCell();
+        if (Summon == null || !chunks.TryGetCell(x, y, z, out var cell, out _) || cell != BlockType.Air) return;
+        if (Summon(lips) is not { } scarab) return;
+        scarab.Impel(BodyMotion.Lob(spot - lips, SandwormStandConfig.BroodFlightSeconds));
+        _scarabs.Add(scarab);
     }
 
     /// <summary>Sends every scarab left back into the sand.</summary>

@@ -36,6 +36,9 @@ internal sealed class SandwormMirror
     /// <summary>The server's <see cref="SandwormBrain.SurfaceYaw"/>.</summary>
     public float SurfaceYaw { get; private set; }
 
+    /// <summary>The server's <see cref="SandwormBrain.AimPoint"/>.</summary>
+    public Vector3 AimPoint { get; private set; }
+
     /// <summary>The server's <see cref="SandwormBrain.Telegraph"/>.</summary>
     public float Telegraph { get; private set; }
 
@@ -54,9 +57,10 @@ internal sealed class SandwormMirror
         _entered = true;
     }
 
-    /// <summary>Takes the point and yaw the server sent, and how near the blow is (0..1).</summary>
-    public void TakeTarget(Vector3 point, float yaw, float telegraph)
+    /// <summary>Takes the point and yaw the server sent, how near the blow is (0..1) and the far point it aims at.</summary>
+    public void TakeTarget(Vector3 point, float yaw, float telegraph, Vector3 aim)
     {
+        AimPoint = aim;
         SurfacePoint = point;
         SurfaceYaw = yaw;
         Telegraph = telegraph;

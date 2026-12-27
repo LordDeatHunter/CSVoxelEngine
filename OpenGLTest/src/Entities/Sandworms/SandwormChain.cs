@@ -123,6 +123,14 @@ public sealed class SandwormChain
         Follow(_points[0]);
     }
 
+    /// <summary>Moves every segment behind the head <paramref name="share"/> of the way to where <paramref name="body"/> has it
+    /// (<see cref="SandwormColumn.Collect"/>).</summary>
+    public void Take(ReadOnlySpan<Vector3> body, float share)
+    {
+        for (var i = 1; i < _points.Length; i++) _points[i] = Vector3.Lerp(_points[i], body[i], share);
+        Follow(_points[0]);
+    }
+
     /// <summary>Moves every segment <paramref name="share"/> of the way to lying on the sand behind the one ahead, along the
     /// way it lies already; one that hangs or stands straight under it goes back from <paramref name="yaw"/>.</summary>
     public void LieDown(float yaw, ReadOnlySpan<float> ground, float share)

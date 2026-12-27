@@ -14,7 +14,8 @@ internal sealed class SandwormTrail
     // Bit i: segment i was drawn in that pose
     private readonly int[] _drawn;
     private float _untilNext;
-    private int _next;
+    // The pose kept last
+    private int _last;
 
     public SandwormTrail()
     {
@@ -23,21 +24,24 @@ internal sealed class SandwormTrail
         _drawn = new int[SandwormConfig.TrailPoses];
     }
 
-    /// <summary>Keeps the body's pose now and then; <paramref name="ground"/> is the sand's height under each segment and
+    /// <summary>Keeps the body's pose now and then, and a segment that comes out between two of them at once, so none is drawn
+    /// too briefly to be kept; <paramref name="ground"/> is the sand's height under each segment and
     /// <paramref name="visible"/> which of them are drawn.</summary>
     public void Note(SandwormChain chain, ReadOnlySpan<float> ground, ReadOnlySpan<bool> visible, float deltaTime)
     {
         _untilNext -= deltaTime;
-        if (_untilNext > 0f) return;
-        _untilNext = SandwormConfig.TrailSeconds / _poses.Length;
-        var drawn = 0;
+        if (_untilNext <= 0f)
+        {
+            _untilNext = SandwormConfig.TrailSeconds / _poses.Length;
+            _last = (_last + 1) % _poses.Length;
+            _drawn[_last] = 0;
+        }
         for (var i = 0; i < chain.Count; i++)
         {
-            _poses[_next][i] = chain[i] with { Y = MathF.Max(chain[i].Y, ground[i] + SandwormConfig.AimOverSandBlocks) };
-            if (visible[i]) drawn |= 1 << i;
+            if (!visible[i] || (_drawn[_last] & (1 << i)) != 0) continue;
+            _poses[_last][i] = chain[i] with { Y = MathF.Max(chain[i].Y, ground[i] + SandwormConfig.AimOverSandBlocks) };
+            _drawn[_last] |= 1 << i;
         }
-        _drawn[_next] = drawn;
-        _next = (_next + 1) % _poses.Length;
     }
 
     /// <summary>Appends every point a blow could have been aimed at to <paramref name="into"/> from

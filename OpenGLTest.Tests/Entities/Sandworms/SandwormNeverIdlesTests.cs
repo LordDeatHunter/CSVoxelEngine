@@ -9,6 +9,7 @@ namespace VoxelEngine.Tests.Entities.Sandworms;
 /// <summary>
 /// A worm that has somebody to hunt never seems stuck: over every kind of ground and against every way of running it is
 /// always going somewhere, or in the middle of a move whose length is bounded, and nothing of it is left hanging in the air.
+/// Only its stand is exempt, which is meant to keep it in place (<see cref="SandwormStandTests"/>).
 /// </summary>
 public sealed class SandwormNeverIdlesTests
 {
@@ -75,6 +76,7 @@ public sealed class SandwormNeverIdlesTests
             {
                 var target = TargetAt(behavior, time, (x, z) => GroundAt(ground, x, z).SurfaceY);
                 worm.Update(Dt, target, (x, z) => GroundAt(ground, x, z));
+                if (SandwormColumn.Holds(worm.Phase)) (still, anchor) = (0f, worm.Position);
                 still = Vector3.Distance(worm.Position, anchor) > 1.5f ? 0f : still + Dt;
                 if (still <= 0f) anchor = worm.Position;
                 Assert.True(still < IdleLimitSeconds,

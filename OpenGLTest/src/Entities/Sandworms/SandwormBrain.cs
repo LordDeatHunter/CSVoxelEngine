@@ -6,62 +6,6 @@ using VoxelEngine.Entities.Sandworms.Moves;
 
 namespace VoxelEngine.Entities.Sandworms;
 
-/// <summary>What the worm is doing; the brain moves between these.</summary>
-public enum SandwormPhase
-{
-    /// <summary>Summoned: rumbling in place, underground, before it starts to hunt.</summary>
-    Thump,
-
-    /// <summary>Burrowed and hunting: tunnels toward the target and locks a point to surface at.</summary>
-    Dig,
-
-    /// <summary>Erupting from the sand, head first, upward.</summary>
-    Breach,
-
-    /// <summary>Airborne, steering toward the target; at the apex it picks a dive or a slide.</summary>
-    Air,
-
-    /// <summary>Sliding along the surface, half in the sand, charging the target with a slow turn.</summary>
-    Dash,
-
-    /// <summary>Sinking away for good; <see cref="SandwormBrain.IsFinished"/> once it is under.</summary>
-    Retreat,
-
-    /// <summary>Head up over the sand at range, lobbing sand blasts at the target (<see cref="SandwormBrain.TakeSpit"/>).</summary>
-    Spit,
-
-    /// <summary>Burrowed, driving a ridge of sand along the ground at its target (<see cref="SandRidge"/>) and swimming
-    /// under its front.</summary>
-    Ridge,
-
-    /// <summary>Its tail rises over a target by the body after a dash or a dive, then slams down
-    /// (<see cref="SandwormBrain.TakeTailSlam"/>). The phase number is what a client is sent, so a new phase goes
-    /// last.</summary>
-    TailSlam,
-
-    /// <summary>Enraged, circling its target under the sand before the ring.</summary>
-    Circle,
-
-    /// <summary>Still circling under the sand while a ring of eruptions with one gap closes in on where its target
-    /// stood (<see cref="SandRing"/>).</summary>
-    Ring,
-
-    /// <summary>Reared up out of the sand, drumming and roaring, while giant scarabs dig themselves out of the mounds round
-    /// its target (<see cref="ScarabMounds"/>).</summary>
-    Call,
-
-    /// <summary>Its head drawn up, then its whole body thrown in one arc at the marked spot its target runs to, where it goes
-    /// back under.</summary>
-    Leap,
-
-    /// <summary>Its head up, swelling, then heaving a glob that turns the sand it lands on soft
-    /// (<see cref="QuicksandPool"/>).</summary>
-    Quicksand,
-
-    /// <summary>On the sand, its body a wall round its target that goes round and draws in.</summary>
-    Coil,
-}
-
 /// <summary>What the head's contact does to a target it overlaps.</summary>
 public enum SandwormContact
 {
@@ -87,8 +31,10 @@ public readonly record struct SandwormSenses(Vector3 Head, Vector3? Target, floa
 /// The sandworm's behavior as a pure state machine (plans/SANDWORM.md): thump, dig toward the target under
 /// the sand, breach under it, fly, then either dive and dig again or slide and dash, and retreat when nobody
 /// is left. From a dig it may start one of its set pieces (<see cref="SandwormMove"/>, one class each under
-/// <c>Moves/</c>), tried in the order of its list. It never idles while it has somebody to hunt: two pieces that keep the
-/// head in place always have <see cref="SandwormConfig.RoamBetweenStandsSeconds"/> of travel between them, a breach
+/// <c>Moves/</c>), the one it did longest ago first, and every so often it stands (<see cref="StandMove"/>). The hunt has a
+/// beat: a few blows in a row, then a wide circle to breathe (<see cref="SandwormStandConfig.PressureMoves"/>), and a hush
+/// over the marked spot before every breach. But for the stand it never idles while it has somebody to hunt: two pieces that
+/// keep the head in place always have <see cref="SandwormConfig.RoamBetweenStandsSeconds"/> of travel between them, a breach
 /// leaps as hard as its depth asks, and a worm that lost its target prowls round where it last was until it gives up.
 /// <see cref="Enraged"/> (set by the manager from its health) a dive breaches again at once at the target and the dash
 /// turns faster (PR-10). It owns only the head's motion (<see cref="Velocity"/> and <see cref="Heading"/>) and the signals
@@ -103,11 +49,16 @@ public sealed class SandwormBrain
     private bool _lastWasSlide;
     private float _idleSeconds;
     private Vector3? _lastSeen;
-    private float _prowlAngle;
     private int _chainLeft = SandwormConfig.EnragedChainBreaches;
     private Vector3? _diveImpact;
 
+    // The blows since the last breather, and the seconds of the one it takes now
+    private int _pressed;
+    private float _breather;
+    private float _hush;
+
     private readonly TailSlamMove _slam = new();
+    private readonly StandMove _stand;
     private readonly EncircleMove _encircle = new();
     private readonly CoilMove _coil = new();
     private readonly CallMove _call = new();
@@ -115,8 +66,9 @@ public sealed class SandwormBrain
     private readonly QuicksandMove _quicksand = new();
     private readonly SpitMove _spit = new();
     private readonly RidgeMove _ridge = new();
-    // Every set piece, in the order a dig tries them
-    private readonly SandwormMove[] _moves;
+    // Every set piece in the order a dig tries them: the slam, which only a body just come to rest can do, the stand, then
+    // the others, the one used last at the end
+    private readonly List<SandwormMove> _moves;
     private SandwormMove? _move;
     // Seconds since the last piece that kept the head in place
     private float _roamSeconds = SandwormConfig.RoamBetweenStandsSeconds;
@@ -191,6 +143,19 @@ public sealed class SandwormBrain
     /// <see cref="SurfacePoint"/> (<see cref="ScarabMounds"/>).</summary>
     public bool TakeCall() => _call.TryTake();
 
+    /// <summary>Moves the venom the standing worm let go this frame to <paramref name="into"/>.</summary>
+    public void TakeVenom(List<VenomShot> into) => _stand.TakeVenom(into);
+
+    /// <summary>Moves the ground points the standing worm retched a scarab at this frame to <paramref name="into"/>.</summary>
+    public void TakeBrood(List<Vector3> into) => _stand.TakeBrood(into);
+
+    /// <summary>Whether the standing worm came down along its strip this frame, once: from <see cref="SurfacePoint"/> along
+    /// <see cref="SurfaceYaw"/>.</summary>
+    public bool TakeBow() => _stand.TryTakeBow();
+
+    /// <summary>The worm lost <paramref name="share"/> of its whole health since the last step.</summary>
+    public void NoteHurt(float share) => _stand.NoteHurt(share);
+
     /// <summary>Moves the ground points it heaved a glob of quicksand at this frame to <paramref name="into"/>.</summary>
     public void TakeGlobs(List<Vector3> into) => _quicksand.Take(into);
 
@@ -209,7 +174,8 @@ public sealed class SandwormBrain
     {
         Heading = heading;
         _roll = roll;
-        _moves = [_slam, _encircle, _coil, _call, _leap, _quicksand, _spit, _ridge];
+        _stand = new StandMove(roll);
+        _moves = [_slam, _stand, _encircle, _coil, _call, _leap, _quicksand, _spit, _ridge];
     }
 
     /// <summary>The next uniform 0..1 roll.</summary>
@@ -247,6 +213,10 @@ public sealed class SandwormBrain
     /// <summary>The yaw a set piece is laid out by (radians, like <see cref="Heading"/>): a ridge's line, a ring's
     /// gap.</summary>
     public float SurfaceYaw { get; private set; }
+
+    /// <summary>The far ground point a standing worm aims at (<see cref="SandwormPhase.Lob"/>), its root being the
+    /// <see cref="SurfacePoint"/>; a client is sent it beside that.</summary>
+    public Vector3 AimPoint { get; internal set; }
 
     /// <summary>True once the worm has sunk away after retreating and should be removed.</summary>
     public bool IsFinished { get; private set; }
@@ -290,7 +260,9 @@ public sealed class SandwormBrain
             if (!_move.Step(this, dt, senses)) return;
             var over = _move;
             EnterDig();
-            over.After(this, senses);
+            if (over != _stand) NotePressure();
+            // Nothing leads on past a stand that is due
+            if (!_stand.IsReady) over.After(this, senses);
             return;
         }
         _hunted |= Phase != SandwormPhase.Thump;
@@ -349,6 +321,10 @@ public sealed class SandwormBrain
     /// <summary>The body just came to rest on the sand: the dig that starts may begin with a tail slam.</summary>
     internal void PrimeSlam() => _slam.Prime();
 
+    /// <summary>Takes the head <paramref name="share"/> of the way to <paramref name="goal"/>, wherever the sand is.</summary>
+    internal void DriveHead(in SandwormSenses senses, Vector3 goal, float share, float dt) =>
+        Velocity = dt <= 0f ? Vector3.Zero : (goal - senses.Head) * (share / dt);
+
     /// <summary>Swims under the sand along the unit ground direction <paramref name="direction"/> at
     /// <paramref name="speed"/>, the head <paramref name="height"/> blocks over the sand (under it by default).</summary>
     internal void Swim(in SandwormSenses senses, Vector3 direction, float speed, float dt,
@@ -389,9 +365,18 @@ public sealed class SandwormBrain
         return away.LengthSquared() > 1e-6f ? MathF.Atan2(away.X, away.Z) : Heading;
     }
 
+    // One more blow of the string; after the last of it the worm takes a breath
+    private void NotePressure()
+    {
+        if (++_pressed < (Enraged ? SandwormStandConfig.PressureMovesEnraged : SandwormStandConfig.PressureMoves)) return;
+        _pressed = 0;
+        _breather = Enraged ? SandwormStandConfig.BreatherEnragedSeconds : SandwormStandConfig.BreatherSeconds;
+    }
+
     private void EnterDig()
     {
         HasLockedPoint = false;
+        _hush = 0f;
         _idleSeconds = 0f;
         _move = null;
         foreach (var move in _moves) move.Arm();
@@ -421,6 +406,13 @@ public sealed class SandwormBrain
             move.Begin(this, senses, target);
             return;
         }
+        if (!HasLockedPoint && _breather > 0f)
+        {
+            _breather -= dt;
+            Shake = 1f - MathUtils.Clamp01(targetDistance / SandwormConfig.ShakeRangeBlocks);
+            SwimRound(senses, target, SandwormStandConfig.BreatherRadius, Furious(SandwormConfig.DigSpeed, SandwormConfig.DigSpeedMax), dt);
+            return;
+        }
         // Until the last few blocks it digs toward where the target is going, re-aimed every frame; only then does it
         // lock the breach point, just ahead of a running target
         var digSpeed = Furious(SandwormConfig.DigSpeed, SandwormConfig.DigSpeedMax);
@@ -437,11 +429,21 @@ public sealed class SandwormBrain
 
         if (goalDistance <= SandwormConfig.BreachTriggerBlocks)
         {
+            // Right under the marked spot everything goes quiet for a moment, the warning that it comes up now
+            if (!HasLockedPoint) LockOn(senses, target);
+            _hush += dt;
+            Telegraph = 1f;
+            Shake = 0f;
+            if (_hush < Furious(SandwormStandConfig.HushSeconds, SandwormStandConfig.HushMinSeconds))
+            {
+                SwimTo(senses, LockedPoint, digSpeed, dt);
+                return;
+            }
             // As hard as the depth asks, so a breach from deep under a rise clears it all the same
             Velocity = new Vector3(0f, LaunchSpeed(senses.GroundY + SandwormConfig.BreachRiseBlocks - senses.Head.Y), 0f);
             HasLockedPoint = false;
             Telegraph = 0f;
-            Shake = 0f;
+            _stand.NoteBreach();
             Enter(SandwormPhase.Breach);
             return;
         }
@@ -453,6 +455,17 @@ public sealed class SandwormBrain
     /// cooldown.</summary>
     internal void Order(SandwormPhase phase) => _ordered = phase;
 
+    /// <summary>Makes the move that begins in <paramref name="phase"/> the next one, unless another one was ordered.</summary>
+    internal void FollowWith(SandwormPhase phase) => _ordered ??= phase;
+
+    /// <summary>What a worm that stands already was ordered to do there, once; null for nothing.</summary>
+    internal SandwormPhase? TakeStandOrder()
+    {
+        if (_ordered is not { } ordered || !SandwormColumn.Holds(ordered)) return null;
+        _ordered = null;
+        return ordered;
+    }
+
     // The one ordered, else the first set piece that is ready and wants to be used, if any
     private SandwormMove? PickMove(in SandwormSenses senses, Vector3 target, float distance)
     {
@@ -461,25 +474,40 @@ public sealed class SandwormBrain
             if (move.Stands && _roamSeconds < SandwormConfig.RoamBetweenStandsSeconds) continue;
             if (_ordered != null)
             {
-                if (move.Phase != _ordered) continue;
+                if (!move.Answers(_ordered.Value)) continue;
                 _ordered = null;
                 return move;
             }
-            if (move.IsReady && move.Wants(this, senses, target, distance)) return move;
+            // While it takes its breath only what cannot wait
+            if (_breather > 0f && move != _slam && move != _stand) continue;
+            if (move.IsReady && move.Wants(this, senses, target, distance)) return Used(move);
         }
         return null;
+    }
+
+    // A set piece goes to the end of the list once it is used, so the others get their turn before it comes again
+    private SandwormMove Used(SandwormMove move)
+    {
+        if (move == _slam || move == _stand) return move;
+        _moves.Remove(move);
+        _moves.Add(move);
+        return move;
     }
 
     // Nobody to hunt: round and round where the last one was, until it gives up
     private void Prowl(float dt, in SandwormSenses senses)
     {
         _lastSeen ??= senses.Head;
-        if (_idleSeconds <= 0f) _prowlAngle = YawRound(_lastSeen.Value, senses.Head);
         _idleSeconds += dt;
-        _prowlAngle += SandwormConfig.ProwlSpeed / SandwormConfig.ProwlRadiusBlocks * dt;
-        SwimTo(senses, _lastSeen.Value + new Vector3(MathF.Sin(_prowlAngle), 0f, MathF.Cos(_prowlAngle)) * SandwormConfig.ProwlRadiusBlocks,
-            SandwormConfig.DigSpeed, dt);
+        SwimRound(senses, _lastSeen.Value, SandwormConfig.ProwlRadiusBlocks, SandwormConfig.ProwlSpeed, dt);
         if (_idleSeconds >= SandwormConfig.RetreatAfterSeconds) BeginRetreat();
+    }
+
+    // Along a circle round center, from wherever it is
+    private void SwimRound(in SandwormSenses senses, Vector3 center, float radius, float speed, float dt)
+    {
+        var yaw = YawRound(center, senses.Head) + 0.5f;
+        SwimTo(senses, center + new Vector3(MathF.Sin(yaw), 0f, MathF.Cos(yaw)) * radius, speed, dt);
     }
 
     /// <summary>Sets the point it will surface at: just ahead of where the target is going.</summary>
@@ -524,6 +552,7 @@ public sealed class SandwormBrain
         Velocity = new Vector3(horizontal.X, vy, horizontal.Z);
 
         if (!_planned) return;
+        if (diving) MarkLanding(senses);
         if (_slidePlanned)
         {
             if (senses.Head.Y <= senses.GroundY + SandwormConfig.SlideHeightBlocks) Enter(SandwormPhase.Dash);
@@ -534,15 +563,26 @@ public sealed class SandwormBrain
         NoteDive(new Vector3(senses.Head.X, senses.GroundY, senses.Head.Z));
         EnterDig();
         PrimeSlam();
+        NotePressure();
         // Enraged, a dive locks onto where the target is going at once and breaches again, up to EnragedChainBreaches
-        // times in a row; then a dive digs as usual and the chain is ready again
-        if (Enraged && _chainLeft > 0 && senses.Target is { } prey)
+        // times in a row; then, or once a stand is due, a dive digs as usual and the chain is ready again
+        if (Enraged && _chainLeft > 0 && !_stand.IsReady && senses.Target is { } prey)
         {
             LockOn(senses, prey);
             _chainLeft--;
         }
         else
             _chainLeft = SandwormConfig.EnragedChainBreaches;
+    }
+
+    // Where a dive will go under, as it slows over the ground, and how near that is
+    private void MarkLanding(in SandwormSenses senses)
+    {
+        var height = MathF.Max(0f, senses.Head.Y - senses.GroundY);
+        var seconds = MathF.Sqrt(2f * height / (BodyMotion.Gravity + SandwormConfig.DiveAcceleration));
+        var slide = (1f - MathF.Exp(-SandwormConfig.AirSteerRate * seconds)) / SandwormConfig.AirSteerRate;
+        MarkSurface(new Vector3(senses.Head.X + Velocity.X * slide, senses.GroundY, senses.Head.Z + Velocity.Z * slide), Heading);
+        Telegraph = MathF.Max(0.01f, 1f - MathUtils.Clamp01(height / SandwormConfig.BreachRiseBlocks));
     }
 
     private void Plan()
@@ -572,6 +612,7 @@ public sealed class SandwormBrain
         if (PhaseSeconds < SandwormConfig.DashMaxSeconds && senses.OnSand) return;
         EnterDig();
         PrimeSlam();
+        NotePressure();
     }
 
     // Down until the whole body is under the sand, so it never vanishes in the open
@@ -590,7 +631,9 @@ public sealed class SandwormBrain
     /// <summary><paramref name="v"/> on the ground plane.</summary>
     internal static Vector3 Horizontal(Vector3 v) => new(v.X, 0f, v.Z);
 
-    private static float TurnToward(float current, float target, float maxStep)
+    /// <summary><paramref name="current"/> (radians) turned toward <paramref name="target"/> the short way by at most
+    /// <paramref name="maxStep"/>.</summary>
+    internal static float TurnToward(float current, float target, float maxStep)
     {
         var delta = target - current;
         delta -= MathF.Round(delta / (2f * MathF.PI)) * 2f * MathF.PI;

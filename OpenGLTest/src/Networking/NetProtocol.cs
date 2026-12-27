@@ -830,8 +830,11 @@ public static class NetFraming
     /// liquid fuel in its tank; an older peer would misread both.
     /// 238: the works end with the tools on the crafting stations
     /// (<see cref="Simulation.WorkStations.StationToolManager"/>), and a click in a station's window takes one off
-    /// (<see cref="NetIntentKind.TakeStationTool"/>); an older peer would misread the first and refuse the second.</summary>
-    public const int ProtocolVersion = 238;
+    /// (<see cref="NetIntentKind.TakeStationTool"/>); an older peer would misread the first and refuse the second.
+    /// 241: the sandworm's stand. Its phases follow the coil's, its <see cref="NetEntityKind.SandwormTarget"/> entry carries
+    /// the spot it lobs its venom at and comes with a dive too, and a <see cref="NetEntityKind.Quicksand"/> entry says
+    /// whether it is a pool of venom; an older client would show a worm at rest.</summary>
+    public const int ProtocolVersion = 241;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

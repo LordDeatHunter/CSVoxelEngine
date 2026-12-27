@@ -598,7 +598,7 @@ public abstract class Mob
     public virtual Vector3? AimPointFrom(Vector3 from) => IsAmbient ? null : Position;
 
     /// <summary>The most points <see cref="AimPoints"/> gives.</summary>
-    public const int MaxAimPoints = 64;
+    public const int MaxAimPoints = 96;
 
     /// <summary>
     /// Every point a swing from <paramref name="from"/> along the crosshair's unit <paramref name="direction"/> may land

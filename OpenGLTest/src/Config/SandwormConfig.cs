@@ -284,7 +284,7 @@ public static class SandwormConfig
     /// <summary>On a server a swing also lands on the body as it was up to this long ago (SandwormTrail), kept as this many
     /// poses: about what a player sees behind the server.</summary>
     public const float TrailSeconds = 0.3f;
-    public const int TrailPoses = 3;
+    public const int TrailPoses = 5;
 
     /// <summary>The share of a blow's damage that lands on a plated body segment instead of the head or the tail, calm and
     /// enraged (the plates have cracked).</summary>
@@ -375,15 +375,12 @@ public static class SandwormConfig
     public const float RingCooldownSeconds = 14f;
     public const float RingCooldownMinSeconds = 9f;
 
-    /// <summary>The call: from a dig at a target within CallMaxRange, first after CallFirstSeconds of the hunt, the head rears
+    /// <summary>The call that opens the second phase: the head rears
     /// CallHeadHeight over the sand (easing at CallRiseRate), drums until CallRoarSeconds, roars, and at CallEmergeSeconds
     /// CallScarabs giant scarabs dig themselves out of the mounds marked CallMinRadius and CallMaxRadius round its target
     /// (CallMoundRadius wide, on the sand up to CallMoundSearch blocks over or under the worm's own surface). It
-    /// digs on at CallSeconds. None while more than CallLeftOver of its last brood live; its cooldown falls from
-    /// CallCooldownSeconds to CallCooldownMinSeconds with the worm's fury. The neck rises over RearSeconds, bent
+    /// digs on at CallSeconds. None while more than CallLeftOver of its last brood live. The neck rises over RearSeconds, bent
     /// RearPitchDegrees down behind the head and RearBendDegrees more each segment.</summary>
-    public const float CallMaxRange = 26f;
-    public const float CallFirstSeconds = 13f;
     public const float CallHeadHeight = 5.5f;
     public const float CallRiseRate = 5f;
     public const float CallRoarSeconds = 1.1f;
@@ -395,8 +392,6 @@ public static class SandwormConfig
     public const float CallMaxRadius = 8.5f;
     public const float CallMoundRadius = 1.1f;
     public const int CallMoundSearch = 4;
-    public const float CallCooldownSeconds = 28f;
-    public const float CallCooldownMinSeconds = 20f;
     public const float RearSeconds = 0.6f;
     public const float RearPitchDegrees = 15f;
     public const float RearBendDegrees = 32f;
