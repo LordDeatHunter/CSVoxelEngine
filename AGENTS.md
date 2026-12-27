@@ -95,7 +95,7 @@ Cross-references inside the docs such as `see "Chunk drawing" below` name a sect
 - **Every new feature is multiplayer compatible.** Whatever a feature changes or shows (cells, entities, effects,
   animations, UI state, sounds) must reach every client from the server and look the same there as in singleplayer:
   run it on the authoritative side, put what a client needs on the wire (or derive it from what is already there), and
-  add a loopback `GameServerTests`/`NetworkEntitySyncTests` case. Do not ship a feature with a new "known gap" in
+  add a loopback `GameServerTests`/`NetworkEntitySyncTests` case only where client and server could disagree in a way that hurts. Do not ship a feature with a new "known gap" in
   `multiplayer.md` (see "Multiple players and chat").
 - **Machines cost more and more** (the user's rule). Each step up the machine ladder takes far more material than the one before
   it, until a late machine would take insanely long to pay for by hand and only the machines and automation before it make it
@@ -105,6 +105,10 @@ Cross-references inside the docs such as `see "Chunk drawing" below` name a sect
 - **Tuning constants** live in `src/Config/` classes; animation curves in `MathUtils`.
 - **Release builds only** (SDK 10 / C# 14, see above). The working tree is **CRLF**: use the `crlf-safe-edit` skill for any
   scripted or bulk edit.
+- **Few tests, only for what matters** (the user's rule: "only make tests for critical and important stuff"). Tests grew to more than half
+  the project and slow every build. Add one only where a bug would really hurt: lost or duplicated items, broken saves, client and
+  server disagreeing, worldgen seams, races, a player stuck, content out of reach, the one core rule of a feature. Most changes need
+  none; a feature gets a handful of small fast ones, never one per detail, look, layout, text or number.
 - **Tests assert rules, not constants** (`functional-tests` skill). Verify visible changes with a `VOXEL_SCRIPT` scenario
   (`visual-verify` skill).
 - Placeholder art is recorded in `USER_TODO.md` in the same change; plans live in `plans/` (`plan-docs` skill).
@@ -206,5 +210,5 @@ Three tiers, cheapest that fits (details in `.claude/workflows/README.md`): **di
 - XML doc comments (`/// <summary>`) on classes and non-obvious public methods; brief `//` comments explaining *why* for tricky logic. Match the existing density — the code is moderately commented.
 - **New blocks go in JSON, not C#.** When a block has to behave differently, prefer a new data flag on `BlockDefinition`/`BlockType` that every call site reads over another per-id branch in gameplay code — the point of the content registry is that `World`, `TntManager` and the mesher ask "what does this block do?" instead of "which block is this?".
 - `FastNoiseLite.cs` is vendored third-party code — do not reformat or refactor it.
-- xUnit tests live in `OpenGLTest.Tests/` — run `dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release`. They cover headless logic and simulated gameplay without a window (fixture: `Support/TestContent.cs`); add a test with every feature instead of a throwaway script — but only when there is a *rule* to lock down. A test must assert behavior (a gate, a formula, a state transition, an invariant that survives content tuning), never a constant, a layout number, a content literal or a starting-stock/seed count (`Assert.Equal(1, inventory holds one converter)` is exactly as pointless as pinning a block's hardness) — see the `functional-tests` skill's ban list for the full rule and rewrite table. Verify feel-in-game by running the game and using the `X` debug overlay (FPS, position, grounded state). Watch the console for chunk generation errors — worker threads catch and log exceptions rather than crashing.
+- xUnit tests live in `OpenGLTest.Tests/` — run `dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release`. They cover headless logic and simulated gameplay without a window (fixture: `Support/TestContent.cs`); add a test only for something critical (see "Few tests, only for what matters"), and only when there is a *rule* to lock down. A test must assert behavior (a gate, a formula, a state transition, an invariant that survives content tuning), never a constant, a layout number, a content literal or a starting-stock/seed count (`Assert.Equal(1, inventory holds one converter)` is exactly as pointless as pinning a block's hardness) — see the `functional-tests` skill's ban list for the full rule and rewrite table. Verify feel-in-game by running the game and using the `X` debug overlay (FPS, position, grounded state). Watch the console for chunk generation errors — worker threads catch and log exceptions rather than crashing.
 - Branch naming follows feature work off `master` (current work is on `worldgen`). Commit messages are short imperative sentences ("Add block placement", "Fix performance").
