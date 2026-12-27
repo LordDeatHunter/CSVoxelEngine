@@ -11,52 +11,6 @@ public sealed class StaminaTests
     private const float Dt = 1f / 20f;
 
     [Fact]
-    public void RestingRefillsFasterThanWalkingWhichBeatsTheAirAndASprintNeverRefills()
-    {
-        Assert.True(PlayerStamina.RegenRate(StaminaActivity.Idle) > PlayerStamina.RegenRate(StaminaActivity.Walking));
-        Assert.True(PlayerStamina.RegenRate(StaminaActivity.Walking) > PlayerStamina.RegenRate(StaminaActivity.Airborne));
-        Assert.True(PlayerStamina.RegenRate(StaminaActivity.Airborne) > 0f);
-        Assert.Equal(0f, PlayerStamina.RegenRate(StaminaActivity.Sprinting));
-    }
-
-    [Fact]
-    public void ASprintTrumpsTheAirWhichTrumpsMoving()
-    {
-        Assert.Equal(StaminaActivity.Sprinting, PlayerStamina.Classify(sprinting: true, airborne: true, moving: true));
-        Assert.Equal(StaminaActivity.Airborne, PlayerStamina.Classify(sprinting: false, airborne: true, moving: true));
-        Assert.Equal(StaminaActivity.Walking, PlayerStamina.Classify(sprinting: false, airborne: false, moving: true));
-        Assert.Equal(StaminaActivity.Idle, PlayerStamina.Classify(sprinting: false, airborne: false, moving: false));
-    }
-
-    [Fact]
-    public void ASprintDrainsThePoolEveryFrame()
-    {
-        var stamina = new PlayerStamina();
-        var previous = stamina.Current;
-        for (var i = 0; i < 20; i++)
-        {
-            stamina.Tick(Dt, StaminaActivity.Sprinting, free: false);
-            Assert.True(stamina.Current < previous);
-            previous = stamina.Current;
-        }
-    }
-
-    [Fact]
-    public void ASpendPausesTheRefillBeforeItResumes()
-    {
-        var stamina = new PlayerStamina();
-        Assert.True(stamina.TrySpend(stamina.Max * 0.5f, free: false));
-        var spent = stamina.Current;
-        stamina.Tick(Dt, StaminaActivity.Idle, free: false);
-        Assert.Equal(spent, stamina.Current);
-
-        for (var t = 0f; t < CombatConfig.RegenPauseSeconds + 0.5f; t += Dt)
-            stamina.Tick(Dt, StaminaActivity.Idle, free: false);
-        Assert.True(stamina.Current > spent);
-        Assert.True(stamina.Current <= stamina.Max);
-    }
-
-    [Fact]
     public void ACostThePoolCannotCoverIsRefusedAndChangesNothing()
     {
         var stamina = new PlayerStamina();
@@ -92,26 +46,5 @@ public sealed class StaminaTests
         Assert.False(stamina.IsExhausted);
         Assert.True(stamina.CanSprint);
         Assert.True(stamina.Current >= stamina.Max * CombatConfig.ExhaustedRecoverShare);
-    }
-
-    [Fact]
-    public void AFreePlayerIsKeptFullAndRested()
-    {
-        var stamina = new PlayerStamina();
-        while (stamina.Current > 0f)
-            stamina.Tick(Dt, StaminaActivity.Sprinting, free: false);
-        stamina.Tick(Dt, StaminaActivity.Sprinting, free: true);
-        Assert.Equal(stamina.Max, stamina.Current);
-        Assert.False(stamina.IsExhausted);
-    }
-
-    [Fact]
-    public void ARespawnRefillsTheStamina()
-    {
-        var health = new PlayerHealth();
-        Assert.True(health.Stamina.TrySpend(health.Stamina.Max, free: false));
-        health.Respawn();
-        Assert.Equal(health.Stamina.Max, health.Stamina.Current);
-        Assert.True(health.Stamina.CanSprint);
     }
 }

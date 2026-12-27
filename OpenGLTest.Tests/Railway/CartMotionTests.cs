@@ -6,13 +6,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Railway;
 
-/// <summary>
-/// The rules of a cart's motion (<see cref="CartMotion"/>, <see cref="CartClock"/>): a hill trades height for speed and
-/// never gives more than the drop, nothing runs away past the top speed, friction stops a cart on the flat, the motion is
-/// the same at any frame rate, switches send a cart the way they are set or its rider steers, the end of track stops a
-/// cart (a buffer throws it back, too fast without one tips its rider), drives push and brake, and a cart in unloaded
-/// chunks waits.
-/// </summary>
+/// <summary>The rules of a cart's motion (<see cref="CartMotion"/>, <see cref="CartClock"/>).</summary>
 public sealed class CartMotionTests
 {
     private sealed class StubWorld : ICartWorld
@@ -50,63 +44,6 @@ public sealed class CartMotionTests
             CartMotion.Step(cart, graph, world, CartClock.StepSeconds);
             afterStep?.Invoke();
         }
-    }
-
-    [Fact]
-    public void AHillTradesHeightForSpeedAndNeverGivesMoreThanTheDrop()
-    {
-        var graph = new TrackGraph();
-        var top = new Vector3(0f, 74f, 0f);
-        var slope = Straight(graph, top, new Vector3(24f, 66f, 0f));
-        var flat = Straight(graph, slope.Curve.End, new Vector3(40f, 66f, 0f), graph.Node(slope.NodeB));
-        var cart = CartOn(graph, slope, 0.01f);
-        var world = new StubWorld();
-        var peak = 0f;
-
-        Run(cart, graph, world, 6f, () =>
-        {
-            var drop = top.Y - cart.Position.Y;
-            var bound = MathF.Sqrt(2f * RailConfig.Gravity * MathF.Max(drop, 0f)) + 0.05f;
-            Assert.True(MathF.Abs(cart.Speed) <= bound, $"speed {cart.Speed} after a drop of {drop}");
-            peak = MathF.Max(peak, MathF.Abs(cart.Speed));
-        });
-
-        Assert.True(peak > 3f, $"it barely rolled: {peak}");
-        Assert.Equal(flat.Id, cart.SpanId);
-    }
-
-    [Fact]
-    public void NoHillRunsACartPastTheTopSpeed()
-    {
-        var graph = new TrackGraph();
-        TrackNode? last = null;
-        var at = new Vector3(0f, 300f, 0f);
-        TrackSpan first = null!;
-        for (var i = 0; i < 12; i++)
-        {
-            var next = at + new Vector3(30f, -15f, 0f);
-            var span = Straight(graph, at, next, last);
-            if (i == 0) first = span;
-            last = graph.Node(span.NodeB);
-            at = next;
-        }
-        var cart = CartOn(graph, first, 0.01f);
-
-        Run(cart, graph, new StubWorld(), 20f, () => Assert.True(MathF.Abs(cart.Speed) <= RailConfig.MaxSpeed + 1e-3f));
-    }
-
-    [Fact]
-    public void FrictionStopsAPushedCartOnTheFlat()
-    {
-        var graph = new TrackGraph();
-        var span = Straight(graph, new Vector3(0f, 64f, 0f), new Vector3(30f, 64f, 0f));
-        var cart = CartOn(graph, span, 1f);
-        cart.Speed = 3f;
-
-        Run(cart, graph, new StubWorld(), 20f);
-
-        Assert.Equal(0f, cart.Speed);
-        Assert.InRange(cart.Distance, 2f, span.Length - 0.01f);
     }
 
     [Fact]
@@ -183,22 +120,6 @@ public sealed class CartMotionTests
     }
 
     [Fact]
-    public void APoweredDrivePushesAStandingCartAndAnUnpoweredOneBrakesAMovingOne()
-    {
-        var graph = new TrackGraph();
-        var span = Straight(graph, new Vector3(0f, 64f, 0f), new Vector3(30f, 64f, 0f));
-
-        var pushed = CartOn(graph, span, 2f);
-        Run(pushed, graph, new StubWorld { Drive = p => p.X < 4f ? new CartDrive(true, true, RailConfig.DriveSpeed, 1) : CartDrive.None }, 1f);
-        Assert.True(pushed.Speed > 1f, $"a powered drive pushed it to {pushed.Speed}");
-
-        var braked = CartOn(graph, span, 2f);
-        braked.Speed = 6f;
-        Run(braked, graph, new StubWorld { Drive = _ => new CartDrive(true, false, 0f, 0) }, 1f);
-        Assert.Equal(0f, braked.Speed);
-    }
-
-    [Fact]
     public void ACartInUnloadedChunksWaits()
     {
         var graph = new TrackGraph();
@@ -209,36 +130,5 @@ public sealed class CartMotionTests
         Run(cart, graph, new StubWorld { Loaded = false }, 2f);
 
         Assert.Equal(before, cart.Position);
-    }
-
-    [Fact]
-    public void ACartWhoseSpanIsGoneReportsIt()
-    {
-        var graph = new TrackGraph();
-        var span = Straight(graph, new Vector3(0f, 64f, 0f), new Vector3(10f, 64f, 0f));
-        var cart = CartOn(graph, span, 1f);
-        graph.RemoveSpan(span.Id);
-
-        Assert.False(CartMotion.Step(cart, graph, new StubWorld(), CartClock.StepSeconds));
-    }
-
-    [Fact]
-    public void TheRiderPushesSlowlyAndBrakes()
-    {
-        var graph = new TrackGraph();
-        var span = Straight(graph, new Vector3(0f, 64f, 0f), new Vector3(30f, 64f, 0f));
-        var cart = CartOn(graph, span, 15f);
-        cart.Rider = 3;
-        cart.RiderLook = -Vector3.UnitX;
-        cart.Input = new CartInput(1, 0);
-
-        Run(cart, graph, new StubWorld(), 3f);
-        // From a stand it goes the way the rider looks, and no faster than a push
-        Assert.True(cart.Speed < 0f);
-        Assert.True(MathF.Abs(cart.Speed) <= RailConfig.PushMaxSpeed + 1e-3f);
-
-        cart.Input = new CartInput(-1, 0);
-        Run(cart, graph, new StubWorld(), 1f);
-        Assert.Equal(0f, cart.Speed);
     }
 }

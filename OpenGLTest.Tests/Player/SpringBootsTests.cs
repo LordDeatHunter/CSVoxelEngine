@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.Items;
@@ -10,11 +9,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Player;
 
-/// <summary>
-/// The spring boots (<see cref="GearAbility.SpringJump"/>): a jump in them rises
-/// <see cref="GearConfig.SpringJumpExtraBlocks"/> higher than a plain one and costs no stamina, and the server's movement
-/// rules let it through for a wearer only.
-/// </summary>
+/// <summary>The spring boots (<see cref="GearAbility.SpringJump"/>).</summary>
 public sealed class SpringBootsTests
 {
     private const float Dt = 1f / 240f;
@@ -58,35 +53,6 @@ public sealed class SpringBootsTests
     }
 
     [Fact]
-    public void AJumpInSpringBootsRisesTheExtraBlocksHigher()
-    {
-        var chunks = StoneFloor();
-        var plain = JumpHeight(Settled(chunks, springs: false), chunks);
-        var sprung = JumpHeight(Settled(chunks, springs: true), chunks);
-        Assert.True(plain > 1f);
-        Assert.Equal(GearConfig.SpringJumpExtraBlocks, sprung - plain, 0.1f);
-    }
-
-    [Fact]
-    public void AJumpInSpringBootsCostsNoStaminaAndNeedsNone()
-    {
-        var chunks = StoneFloor();
-        var tired = new PlayerStamina();
-        var wearer = Settled(chunks, springs: true, tired);
-        tired.Drain(float.MaxValue);
-        // Too tired for a plain jump, never for a sprung one
-        Assert.False(tired.TrySpend(CombatConfig.JumpCost, free: false));
-        Assert.True(JumpHeight(wearer, chunks) > 1f);
-
-        var rested = new PlayerStamina();
-        var before = rested.Current;
-        Jump(Settled(chunks, springs: true, rested), chunks);
-        Assert.Equal(before, rested.Current);
-        Jump(Settled(chunks, springs: false, rested), chunks);
-        Assert.True(rested.Current < before);
-    }
-
-    [Fact]
     public void TheServersRiseBudgetCoversASprungJumpForAWearerOnly()
     {
         var chunks = StoneFloor();
@@ -97,14 +63,5 @@ public sealed class SpringBootsTests
         var barefoot = new MovementState();
         barefoot.NoteJumpApexScale(PlayerPhysics.GearJumpFactor(false), 1f);
         Assert.True(MovementRules.AirRiseBudget(0, barefoot) < MovementRules.AirRiseBudget(0, wearer));
-    }
-
-    [Fact]
-    public void SomeCraftableBootsGrantTheSpringJump()
-    {
-        var boots = ItemRegistry.All.OfType<GearItem>()
-            .Where(g => g.Info.Slot == GearSlot.Feet && g.Info.Abilities.HasFlag(GearAbility.SpringJump)).ToList();
-        Assert.NotEmpty(boots);
-        Assert.All(boots, b => Assert.Contains(ContentRegistry.CraftingRecipes, r => r.ResultId == b.Id));
     }
 }

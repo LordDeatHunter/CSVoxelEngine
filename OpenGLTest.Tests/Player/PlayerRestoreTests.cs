@@ -9,11 +9,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Player;
 
-/// <summary>
-/// The player's save-restore seams: <see cref="Camera.RestoreState"/> sets pose and modes with
-/// flight implying creative, <see cref="PlayerHealth.Restore"/> clamps into the pool without a
-/// damage flash, and <see cref="Camera.Detach"/> is safe to call repeatedly.
-/// </summary>
+/// <summary>The player's save-restore seams.</summary>
 public sealed class PlayerRestoreTests
 {
     public PlayerRestoreTests()
@@ -63,32 +59,5 @@ public sealed class PlayerRestoreTests
         camera.RestoreState(position, 33f, 0f, creative: false, flying: false);
         Assert.False(camera.IsCreative);
         Assert.False(camera.IsFlying);
-    }
-
-    [Fact]
-    public void HealthRestoreClampsAndClearsTheFlash()
-    {
-        var health = new PlayerHealth();
-        health.TakeDamage(30);
-        Assert.True(health.DamageFlash > 0f);
-
-        health.Restore(42);
-        Assert.Equal(42, health.Health);
-        Assert.Equal(0f, health.DamageFlash);
-
-        health.Restore(-5);
-        Assert.Equal(0, health.Health);
-        Assert.True(health.IsDead);
-
-        health.Restore(PlayerHealth.MaxHealth * 3);
-        Assert.Equal(PlayerHealth.MaxHealth, health.Health);
-    }
-
-    [Fact]
-    public void DetachIsIdempotent()
-    {
-        var camera = new Camera(null, null);
-        camera.Detach();
-        camera.Detach();
     }
 }

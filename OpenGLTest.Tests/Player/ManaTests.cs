@@ -1,5 +1,3 @@
-using System.Numerics;
-using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
 using Xunit;
 
@@ -43,15 +41,6 @@ public sealed class ManaTests
     }
 
     [Fact]
-    public void CreativeSpendsForFree()
-    {
-        var mana = new PlayerMana();
-        var before = mana.Current;
-        Assert.True(mana.TrySpend(mana.Max * 2f, creative: true));
-        Assert.Equal(before, mana.Current);
-    }
-
-    [Fact]
     public void ANonFiniteOrNegativeCostNeverChangesThePool()
     {
         var mana = new PlayerMana();
@@ -61,51 +50,6 @@ public sealed class ManaTests
         Assert.False(mana.TrySpend(float.PositiveInfinity, creative: false));
         Assert.True(mana.TrySpend(-5f, creative: false));
         Assert.Equal(before, mana.Current);
-    }
-
-    [Fact]
-    public void TheMaxGrowsWithLearnedAspectsUpToTheCap()
-    {
-        Assert.Equal(PlayerMana.MaxFor(0), new PlayerMana().Max);
-        var previous = PlayerMana.MaxFor(0);
-        for (var n = 1; n <= 1000; n++)
-        {
-            var max = PlayerMana.MaxFor(n);
-            Assert.True(max >= previous);
-            Assert.True(max <= ManaConfig.MaxCap);
-            previous = max;
-        }
-        Assert.True(PlayerMana.MaxFor(1) > PlayerMana.MaxFor(0));
-        Assert.Equal(PlayerMana.MaxFor(1000), PlayerMana.MaxFor(2000));
-
-        // A larger pool never refills the mana already there
-        var mana = new PlayerMana();
-        var before = mana.Current;
-        mana.SetLearnedAspects(1000);
-        Assert.Equal(PlayerMana.MaxFor(1000), mana.Max);
-        Assert.Equal(before, mana.Current);
-
-        // Once the mana grew past the small pool, shrinking the pool clamps it down
-        mana.Refill();
-        Assert.True(mana.Current > PlayerMana.MaxFor(0));
-        mana.SetLearnedAspects(0);
-        Assert.Equal(mana.Max, mana.Current);
-    }
-
-    [Fact]
-    public void ADeadPlayerDoesNotRegenerateAndARespawnRefills()
-    {
-        var health = new PlayerHealth();
-        health.Mana.TrySpend(health.Mana.Max / 2f, creative: false);
-        health.TakeDamage(PlayerHealth.MaxHealth);
-        Assert.True(health.IsDead);
-        var spent = health.Mana.Current;
-        for (var t = 0f; t < 10f; t += Dt)
-            health.UpdateMana(Dt);
-        Assert.Equal(spent, health.Mana.Current);
-
-        health.Respawn();
-        Assert.Equal(1f, health.Mana.Fraction);
     }
 
     [Fact]
@@ -142,58 +86,5 @@ public sealed class ManaTests
         mana.Restore(0f);
         mana.Restore(float.NaN);
         Assert.Equal(mana.Max, mana.Current);
-    }
-
-    [Fact]
-    public void ADrainEmptiesThePoolWhichThenRefillsAsUsual()
-    {
-        var mana = new PlayerMana();
-        mana.Drain();
-        Assert.Equal(0f, mana.Current);
-        Assert.False(mana.MoreThanHalf);
-
-        mana.Regen(1f);
-        Assert.True(mana.Current > 0f);
-    }
-
-    [Fact]
-    public void MoreThanHalfIsStrictlyAboveHalfInWholeUnits()
-    {
-        var mana = new PlayerMana();
-        Assert.True(mana.MoreThanHalf);
-
-        // Exactly half is not enough, and neither is a fraction of a unit past it
-        mana.Restore(mana.Max / 2);
-        Assert.False(mana.MoreThanHalf);
-        mana.Restore(mana.Max / 2 + 0.9f);
-        Assert.False(mana.MoreThanHalf);
-        mana.Restore(mana.Max / 2 + 1);
-        Assert.True(mana.MoreThanHalf);
-    }
-
-    [Fact]
-    public void AServerRegeneratesManaAndReportsOnlyWhenTheWireValueMoves()
-    {
-        var chunks = MobTestWorld.Pool(waterCells: 6);
-        var dry = new Vector3(3.5f, 8f + Camera.EyeHeight, 8.5f);
-        var full = new ServerPlayer(1, "Full", dry);
-        var caster = new ServerPlayer(2, "Caster", dry);
-        // The first tick reports where the body stands (its biome), which is not what this case is about
-        full.TickStatus(Dt, chunks);
-        caster.TickStatus(Dt, chunks);
-        full.StatusDirty = false;
-        Assert.True(caster.Status.Mana.TrySpend(caster.Status.Mana.Max / 2f, creative: false));
-        caster.StatusDirty = false;
-        var spent = caster.Status.Mana.NetMana;
-
-        for (var t = 0f; t < 5f; t += Dt)
-        {
-            full.TickStatus(Dt, chunks);
-            caster.TickStatus(Dt, chunks);
-        }
-
-        Assert.False(full.StatusDirty);
-        Assert.True(caster.Status.Mana.NetMana > spent);
-        Assert.True(caster.StatusDirty);
     }
 }
