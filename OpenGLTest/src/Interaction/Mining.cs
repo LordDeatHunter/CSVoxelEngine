@@ -212,7 +212,7 @@ public static class Mining
     private static bool Refused(BlockType block, Item? held, byte state)
     {
         // A scythe mines nothing at all: what it cuts, its finished swing reaps (ScytheSweep)
-        if (held?.Sweep != null) return true;
+        if (held?.Attack == AttackPattern.Scythe) return true;
         if (!block.RequiresTool || block.Tools is not { Count: > 0 } tools) return false;
         // Thin tree wood (a baby tree, a twig) is punchable by hand: its thickness lives in the state byte
         if (block.Renderer == BlockRenderer.TreeWood && WoodState.Thickness(state) <= block.HandMaxThickness) return false;

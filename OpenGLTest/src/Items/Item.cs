@@ -222,6 +222,10 @@ public abstract class Item
     /// <c>onHit</c>); empty for most items. Only a blade or a tool may name any.</summary>
     public IReadOnlyList<GearPassive> OnHit { get; internal init; } = [];
 
+    /// <summary>Whether a landed hit with this blade kills outright (its JSON <c>slays</c>), ruled on by
+    /// <see cref="Interaction.MobStrikes.StrikeMob"/>.</summary>
+    public bool Slays { get; internal init; }
+
     /// <summary>Damage one left-click hit removes from a block's hardness; the bare-hand
     /// baseline by default.</summary>
     public float BlockDamage { get; internal init; } = Mining.DefaultBlockDamage;
@@ -280,7 +284,7 @@ public abstract class Item
     public float? Reach { get; internal init; }
 
     /// <summary>A scythe's sweep (JSON <c>sweep</c>), or null: breaking a block of its tag breaks the tagged blocks around
-    /// it too (<see cref="Interaction.ScytheSweep"/>).</summary>
+    /// it too (<see cref="Interaction.ScytheSweep"/>). A scythe without one only strikes.</summary>
     public SweepProfile? Sweep { get; internal init; }
 
     /// <summary>A bow's shot and string (JSON <c>bow</c>), or null: releasing its draw shoots its ammo
@@ -511,6 +515,7 @@ public abstract class Item
         TrailColor = spec.TrailColor;
         Shrapnel = spec.Shrapnel;
         OnHit = spec.OnHit ?? [];
+        Slays = spec.Slays;
         BlockDamage = spec.BlockDamage;
         EntityDamage = spec.EntityDamage;
         ThrowDamage = spec.ThrowDamage;

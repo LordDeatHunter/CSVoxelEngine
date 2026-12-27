@@ -2,6 +2,8 @@ using System;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Entities;
+using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
@@ -90,6 +92,26 @@ public sealed class ScytheSweepTests : IDisposable
             else Assert.Equal(grass, id);
             Assert.Equal(turf, _world.IdAt(cx + dx, y - 1, cz + dz));
         }
+    }
+
+    [Fact]
+    public void TheDeathScytheKillsWhatNoBlowCanHurtButCutsNothing()
+    {
+        var cobweb = Block("cobweb");
+        var (cx, cz) = (8, 8);
+        var y = Meadow(cx, cz, 1, cobweb);
+        Hold("death_scythe");
+        var world = _world!.World;
+        Assert.Equal(0, world.ReapFor(_world.Player.Context, new Vector3(cx, y, cz)));
+        world.LeftClick.SwordFor(_world.Player.Context, SwordSwing.ScytheReap, 0f);
+        Assert.Equal(cobweb, _world.IdAt(cx, y, cz));
+
+        // Asleep in its lava, far over the threshold of its next phase
+        var boss = new MagmaElemental(EntityRegistry.Require(MagmaElemental.EntityName), new Vector3(cx, y + 2, cz), 0);
+        var from = boss.Position + Vector3.UnitX * 3f;
+        Assert.False(world.Strikes.StrikeMob(boss, 1000, from, weapon: ContentRegistry.RequireItem("iron_scythe")));
+        Assert.True(world.Strikes.StrikeMob(boss, 1, from, weapon: ContentRegistry.RequireItem("death_scythe")));
+        Assert.True(boss.IsDead);
     }
 
     [Fact]
@@ -189,7 +211,6 @@ public sealed class ScytheSweepTests : IDisposable
         var pairs = 0;
         foreach (var scythe in ItemRegistry.All.Where(item => item.Attack == AttackPattern.Scythe))
         {
-            Assert.NotNull(scythe.Sweep);
             var swordName = scythe.SourceName.Replace("_scythe", "_sword");
             if (ItemRegistry.All.FirstOrDefault(item => item.SourceName == swordName) is not { } sword) continue;
             pairs++;

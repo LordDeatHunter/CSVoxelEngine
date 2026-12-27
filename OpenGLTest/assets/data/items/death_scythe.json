@@ -1,0 +1,11 @@
+{
+  // Death Scythe: a creative-only cheat; no recipe, loot or trade makes it. One slow sweep like any scythe's that kills whatever
+  // it hits ("slays", Interaction/MobStrikes). It has no "sweep", so it reaps nothing, and like every scythe it mines nothing.
+  "name": "Death Scythe",
+  "description": "Kills anything in one hit.",
+  "texture": "assets/textures/items/death_scythe.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "attack": "scythe",
+  "slays": true,
+  "guide": false
+}

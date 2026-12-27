@@ -50,9 +50,11 @@ public static class Combat
     /// the crosshair rests on its body. The crosshair decides whom the click goes to (<see cref="SwingAim"/>): behind the
     /// block it rests on, no mob is struck, though it shows past the block's edge. A sweep that goes to one mob takes
     /// every other one it reaches along; a click that goes to none leaves the list empty, and the block gets it.
+    /// A <paramref name="weapon"/> that slays also finds the critters no other blow does (<see cref="CanStrike"/>), after
+    /// every other mob, so they never take a place in a sweep from one.
     /// </summary>
     internal static void GatherTargets(IReadOnlyList<Mob> mobs, Vector3 origin, Vector3 direction, bool cone, float reach,
-        ChunkManager chunks, List<SwingTarget> targets)
+        ChunkManager chunks, List<SwingTarget> targets, Item? weapon = null)
     {
         targets.Clear();
         if (mobs.Count == 0) return;
@@ -62,14 +64,22 @@ public static class Combat
         foreach (var mob in mobs)
         {
             var count = mob.AimPoints(origin, direction, points);
+            if (count == 0 && mob.IsAmbient && CanStrike(mob, weapon)) points[count++] = mob.Position;
             if (count == 0 || !TryReach(mob, points[..count], aim, origin, direction, cone, reach, chunks, out var target,
                     out var grants)) continue;
             granted |= grants;
             targets.Add(target);
         }
         if (!granted) targets.Clear();
-        targets.Sort(static (a, b) => a.Distance.CompareTo(b.Distance));
+        targets.Sort(static (a, b) => a.Mob.IsAmbient != b.Mob.IsAmbient
+            ? a.Mob.IsAmbient.CompareTo(b.Mob.IsAmbient)
+            : a.Distance.CompareTo(b.Distance));
     }
+
+    /// <summary>Whether a blow with <paramref name="weapon"/> can land on <paramref name="mob"/> at all: an ambient critter
+    /// only feels a weapon that slays (<see cref="Item.Slays"/>), and a tamed companion not even that.</summary>
+    internal static bool CanStrike(Mob mob, Item? weapon) =>
+        !mob.IsAmbient || (weapon?.Slays == true && !mob.IsLabeledUnharmed);
 
     // The first of the mob's aim points the swing reaches, one the crosshair leaves the click to before one it does not
     private static bool TryReach(Mob mob, ReadOnlySpan<Vector3> points, in SwingAim aim, Vector3 origin, Vector3 direction,

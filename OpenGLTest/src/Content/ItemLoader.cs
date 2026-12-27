@@ -176,10 +176,11 @@ internal static class ItemLoader
                 _ => throw new InvalidOperationException(
                     $"Item '{path}' has unknown attack '{definition.Attack}'; expected punch, slice, sword or scythe."),
             };
-            // A scythe is its sweep: the swing cuts it, and nothing else may carry one
-            if ((attack == AttackPattern.Scythe) != (definition.Sweep != null))
-                throw new InvalidOperationException(
-                    $"Item '{path}' needs both attack scythe and a sweep, or neither.");
+            // Only a scythe's swing cuts a sweep; a scythe without one strikes and reaps nothing
+            if (definition.Sweep != null && attack != AttackPattern.Scythe)
+                throw new InvalidOperationException($"Item '{path}' has a sweep, which needs attack scythe.");
+            if (definition.Slays && attack == AttackPattern.Punch)
+                throw new InvalidOperationException($"Item '{path}' sets slays, which needs attack slice, sword or scythe.");
             var trailColor = ParseTrail(definition.Trail, attack, path);
             var shrapnel = ParseShrapnel(definition.Shrapnel, attack, path);
             var onHit = ParseOnHit(definition.OnHit, attack, definition.Tool != null, path);
@@ -315,7 +316,8 @@ internal static class ItemLoader
                 BindsToId: ResolveUseTarget(definition.BindsTo, "bindsTo", path),
                 OnlyItsFluid: ParseOnlyFluid(use, action, path),
                 Petrified: PetrifiedParser.Parse(definition.Petrified, target => ResolveUseTarget(target, "petrified.item", path), path),
-                ToolsTab: definition.ToolsTab);
+                ToolsTab: definition.ToolsTab,
+                Slays: definition.Slays);
             types[id] = ItemFactory.Create(name, spec);
             if (HotMetals.SpecOf(spec) is not { } hot) continue;
             types[hot.Id] = ItemFactory.Create(hot.SourceName, hot);
