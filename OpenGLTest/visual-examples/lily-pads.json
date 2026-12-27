@@ -4,7 +4,8 @@
   // Shots land in visual/lily-pads/. A small pond (dirt bank, water cells, a 6x6 patch of pads on its surface) is
   // built high in the air by setblock, seen from above; then the survival player walks off the bank onto the pads
   // (it stands on them, not in the water) and, dropped into the water beside the patch, swims into the pads, which
-  // break (the shots show the patch before and after).
+  // break (the shots show the patch before and after). Last it falls eleven blocks onto one pad: through it, into the
+  // water, unhurt (the hearts are in the shot), and that pad alone is gone.
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
@@ -303,6 +304,12 @@
     { "op": "screenshot", "name": "swimming-into-pads", "hideHud": true },
     { "op": "walk", "keys": ["W"], "seconds": 1.5 },
     { "op": "wait", "seconds": 0.5 },
-    { "op": "screenshot", "name": "pads-broken-behind", "hideHud": true }
+    { "op": "screenshot", "name": "pads-broken-behind", "hideHud": true },
+    { "op": "setblock", "pos": [3, 102, 5], "block": "lily_pad" },
+    { "op": "teleport", "pos": [3.5, 113.7, 5.5], "yaw": 0, "pitch": -60 },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "falling" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "fell-through" }
   ]
 }

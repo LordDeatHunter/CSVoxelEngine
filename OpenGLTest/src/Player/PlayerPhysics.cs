@@ -591,6 +591,12 @@ internal sealed class PlayerPhysics
         var feetBefore = camera.Position.Y - EyeHeight;
         var afterY = BodyCollision.MoveOnAxis(camera.Position, frameMovement.Y, 1, chunkManager, out var collidedY);
         camera.SetPosition(afterY);
+        // A fall from high up goes through a lily pad into the water; the pad breaks where the world is authoritative
+        if (collidedY && frameMovement.Y < 0f && LilyPads.Plunge(chunkManager, camera.Position, -_verticalVelocity) is { } plunged)
+        {
+            camera.SetPosition(plunged);
+            collidedY = false;
+        }
         // A swimmer surfacing gently (Space, no sprint) under a lily pad that stops its rise is pulled up onto it
         if (swimming && collidedY && frameMovement.Y > 0f && spaceDown && !camera.SprintHeld
             && LilyPads.ClimbOnto(chunkManager, camera.Position) is { } onPad)

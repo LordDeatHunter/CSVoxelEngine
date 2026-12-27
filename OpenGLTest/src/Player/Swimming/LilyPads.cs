@@ -9,7 +9,8 @@ namespace VoxelEngine.Player.Swimming;
 /// The GL-free lily pad rules, shared by singleplayer, the server and the physics (a block that sets
 /// <see cref="BlockType.SwimBreaks"/>): a pad is a thin floor on the water (it collides by its hitbox, see
 /// <see cref="BodyCollision.BodyCollides"/>), except to a body whose feet are <see cref="LilyPadConfig.SwimThroughDepth"/>
-/// under its bottom face, which swims through it. <see cref="CellsToBreak"/> says which pads such a swimmer breaks
+/// under its bottom face, which swims through it, and a body that falls on it hard, which <see cref="Plunge"/> puts there.
+/// <see cref="CellsToBreak"/> says which pads such a swimmer breaks
 /// and <see cref="ClimbOnto"/> lifts a gently surfacing one onto a pad it is stuck under.
 /// </summary>
 internal static class LilyPads
@@ -24,14 +25,32 @@ internal static class LilyPads
     /// <paramref name="previousEye"/>, must be <paramref name="swimming"/> and overlap the pad; a body standing on top
     /// (feet at the pad's top) never does. The one rule that decides climbing against breaking: a body that is
     /// <b>rising</b> (gaining <see cref="LilyPadConfig.RiseEpsilon"/> or more) without <paramref name="sprinting"/> is
-    /// surfacing gently and spares the pad; swimming level or down into it, or surfacing with sprint, breaks it.
+    /// surfacing gently and spares the pad; swimming level or down into it, or surfacing with sprint, breaks it. A body that
+    /// came down breaks the pads anywhere on its way, however far it fell since the last state.
     /// </summary>
     internal static void CellsToBreak(ChunkManager chunks, Vector3 previousEye, Vector3 eye, bool swimming, bool sprinting,
         List<(int X, int Y, int Z)> cells)
     {
         if (!swimming) return;
         if (!sprinting && eye.Y - previousEye.Y > LilyPadConfig.RiseEpsilon) return;
-        Overlapping(chunks, eye, cells);
+        Overlapping(chunks, eye, cells, Math.Clamp(previousEye.Y - eye.Y, 0f, LilyPadConfig.PlungeSweepBlocks));
+    }
+
+    /// <summary>
+    /// Where a body (eye <paramref name="eye"/>) that a pad has just stopped falling at <paramref name="fallSpeed"/> goes on:
+    /// in the water under the pad, whose cell <see cref="CellsToBreak"/> then takes. Null when it came down gently, no pad is
+    /// under its feet, or something else (the bank it half stands on, a pad laid on the ground) holds it up.
+    /// </summary>
+    internal static Vector3? Plunge(ChunkManager chunks, Vector3 eye, float fallSpeed)
+    {
+        if (fallSpeed < LilyPadConfig.PlungeMinSpeed) return null;
+        var cells = new List<(int X, int Y, int Z)>(4);
+        Overlapping(chunks, eye with { Y = eye.Y - BoxSweep.StepSize }, cells);
+        if (cells.Count == 0) return null;
+        var lowest = int.MaxValue;
+        foreach (var (_, y, _) in cells) lowest = Math.Min(lowest, y);
+        var under = eye with { Y = lowest - LilyPadConfig.SwimThroughDepth - 0.001f + Camera.EyeHeight };
+        return under.Y >= eye.Y || BodyCollision.BodyCollides(under, chunks) || !PlayerBodyProbe.InWater(under, chunks) ? null : under;
     }
 
     /// <summary>
@@ -50,12 +69,12 @@ internal static class LilyPads
         return BodyCollision.BodyCollides(lifted, chunks) ? null : lifted;
     }
 
-    // The pad cells whose slab the body box overlaps
-    private static void Overlapping(ChunkManager chunks, Vector3 eye, List<(int X, int Y, int Z)> cells)
+    // The pad cells whose slab the body box overlaps, the box drawn up by what it came down
+    private static void Overlapping(ChunkManager chunks, Vector3 eye, List<(int X, int Y, int Z)> cells, float descent = 0f)
     {
         var feetY = eye.Y - Camera.EyeHeight;
         var min = new Vector3(eye.X - PlayerPhysics.PlayerRadius, feetY, eye.Z - PlayerPhysics.PlayerRadius);
-        var max = new Vector3(eye.X + PlayerPhysics.PlayerRadius, feetY + PlayerPhysics.PlayerHeight,
+        var max = new Vector3(eye.X + PlayerPhysics.PlayerRadius, feetY + PlayerPhysics.PlayerHeight + descent,
             eye.Z + PlayerPhysics.PlayerRadius);
         VoxelCoords.CellRange(min, max, out var minX, out var minY, out var minZ, out var maxX, out var maxY, out var maxZ);
         for (var x = minX; x <= maxX; x++)

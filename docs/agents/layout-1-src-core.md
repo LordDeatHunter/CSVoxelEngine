@@ -512,7 +512,7 @@ OpenGLTest/
                                #   melt reach, the sun's thaw
       StreamingConfig.cs       # view radius, per-frame mesh, dirty and scan budgets, thread counts, LOD build and
                                #   upload budgets, loading budgets and gate
-      LilyPadConfig.cs         # lily pads: how far under a pad a body passes through it, the rise that spares it
+      LilyPadConfig.cs         # lily pads: how far under a pad a body passes through it, the rise that spares it, the fall that goes through
       LedgeConfig.cs           # the ledge climb: grab reach and facing, hang height, climb and slide speeds, drains, server slack
       GardenConfig.cs          # the Lost Gardens: how often and where, the plate, the hill, the tree, the floors' depths, the boss hall,
                                #   light spacing, the nooks and puzzles, how one is found

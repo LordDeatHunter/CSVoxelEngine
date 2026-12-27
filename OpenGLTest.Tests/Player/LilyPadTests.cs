@@ -88,6 +88,26 @@ public sealed class LilyPadTests
         Assert.Equal(breaks, cells.Contains((5, 5, 7)));
     }
 
+    [Theory]
+    [InlineData(1f, false)]
+    [InlineData(6f, true)]
+    public void AFallFromHighUpGoesThroughAPadIntoTheWaterAndBreaksIt(float drop, bool through)
+    {
+        var manager = Pond(out _);
+        var camera = new Camera(null, null);
+        camera.TestTeleport(EyeAt(5.5f, 5.0625f + drop, 7.5f), yaw: 0f, pitch: 0f);
+        var keys = new ScriptedKeyboard();
+        var cells = new List<(int X, int Y, int Z)>();
+        for (var i = 0; i < 40; i++)
+        {
+            var before = camera.Position;
+            camera.Update(Dt, keys, manager);
+            LilyPads.CellsToBreak(manager, before, camera.Position, PlayerBodyProbe.InWater(camera.Position, manager), false, cells);
+        }
+        Assert.Equal(through, cells.Contains((5, 5, 7)));
+        Assert.Equal(through, camera.IsInWater);
+    }
+
     [Fact]
     public void ABodyThatIsNotSwimmingOrStandsOnTopBreaksNothing()
     {
