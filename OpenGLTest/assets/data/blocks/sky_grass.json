@@ -23,6 +23,8 @@
   },
   // Longer blades hanging off the top edge at an angle, over every open side (GrassSkirt)
   "skirt": "sky_grass_side_long_textureless",
+  // The same turf creeping onto the tops of the blocks beside it (GrassSpread)
+  "spreadCorner": "grass_corner_textureless",
   "loot": "sky_grass",
   // Earth that worms live in: mining it now and then turns up an earthworm (Earthworm)
   "worms": true,

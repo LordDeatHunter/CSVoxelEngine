@@ -12,7 +12,8 @@ namespace VoxelEngine.Chunks.Meshing;
 /// like a solid block, and flags the remaining faces <see cref="Vertex.OpaqueFoliageAlpha"/> so the
 /// world fragment fills their holes with the leaf color (as it does for far LOD crowns) instead of
 /// showing the now hollow crown through them. <see cref="Balanced"/> is that closed crown with the fancy fins kept, so
-/// its outline stays bushy. The blades hanging off turf (<see cref="GrassSkirt"/>) come and go with the fins
+/// its outline stays bushy. The blades hanging off turf (<see cref="GrassSkirt"/>) and the turf on the blocks beside it
+/// (<see cref="GrassSpread"/>) come and go with the fins
 /// (<see cref="GrowsFringe"/>). Client-side only: the style changes the mesh, never a cell.
 /// Changing it takes a remesh of every chunk that holds what it changes (<see cref="Apply"/>).
 /// </summary>
@@ -32,7 +33,8 @@ public static class LeafStyle
         set => _current = value;
     }
 
-    /// <summary>Whether this style grows the loose greenery: the leaf fringe fins and the grass skirts (any but fast).</summary>
+    /// <summary>Whether this style grows the loose greenery: the leaf fringe fins, the grass skirts and the spreading turf
+    /// (any but fast).</summary>
     internal static bool GrowsFringe => Current != Fast;
 
     /// <summary>The style an on/off fancy leaves switch stands for (old settings files, <c>fancyleaves=on|off</c>).</summary>

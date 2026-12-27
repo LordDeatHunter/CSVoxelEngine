@@ -280,6 +280,19 @@ Distance** option leaves it off far chunks too, and the Fast **Leaves** style ha
 (`LeafStyle.GrowsFringe`). The tile covers the top 18 of 32 rows (`GrassSkirtLength`,
 `tools/generate-grass-skirt-texture.py`). `GrassSkirtTests`; `visual-examples/grass-skirt.json`.
 
+**Grass spread.** Turf with a `spreadCorner` tile (`BlockType.SpreadsTurf`/`SpreadCornerTile`,
+`ModelBakeSteps.ResolveSpreads`; grass and sky grass) creeps onto the tops of the blocks beside it at its own height
+(`GrassSpread`): the turf's side overlay lying flat along every shared edge, roots at the edge, and the corner tile on a
+block that only touches turf diagonally. The receiving block emits it, so a chunk border needs nothing special.
+`GrassSpread.Takes` allows only the open, dry top of a plain opaque cube that is no turf, and none in the Fast **Leaves**
+style; turf under a full block does not spread. Such a top never merges: both mesh paths emit it as four quarters, each
+followed by the overlays with the quarter's very vertices, which win at equal depth under Lequal. (A lift off the face
+showed the block below along the roots, and an overlay over the whole block bled the roots in at its far edge, where the
+tile repeats.) The overlays are the *spread* part of the mesh (see "Shadow caster range"): a chunk farther than
+`SurfaceShadingConfig.GrassSpreadReachBlocks` (96), or than the Leaf Fringe Distance, leaves them off
+(`FringeDistance.SpreadReach`). At 1080p they are plain at 64 blocks and gone past 112. `GrassSpreadTests`;
+`visual-examples/grass-spread.json`.
+
 **Face clusters: crystals and ore rocks.** A block with a `crystals` or a `rocks` tile (`BlockType.Cluster`, a `ClusterShape`,
 and `ClusterTile`, resolved in `ModelBakeSteps.ResolveClusters`) grows a cluster out of every open face (`FaceCluster`; its
 pieces are rolled by `ClusterGrowth`).
@@ -326,16 +339,16 @@ neighbor being broken, the pop, the item and a crystal cave.
 Fancy, Medium and Low Fast), which `MenuInput.SyncWindowSettings` hands to the mesher as `LeafStyle.Current` (a volatile
 static the mesh threads read).
 - **Fancy** (the default): the fringe, and every leaf-vs-leaf face open.
-- **Fast**: no fringe (`LeafFringe.Grows`) and no grass skirts (`GrassSkirt.Hangs`), and a closed crown: `LeafStyle.Hides` culls a fringe leaf's face against another
+- **Fast**: no fringe (`LeafFringe.Grows`) and no grass skirts (`GrassSkirt.Hangs`) or spread (`GrassSpread.Takes`), and a closed crown: `LeafStyle.Hides` culls a fringe leaf's face against another
   fringe leaf in both mesh paths, like a solid block, and `LeafStyle.FaceAlpha` gives every remaining leaf face
   `Vertex.OpaqueFoliageAlpha`, the far LOD's opaque-foliage flag, so `test-fragment.glsl`'s `lodLeaves` path fills the texture
   holes with the leaf color (gray times the biome tint, or `uLodLeafColor` on an untinted species) instead of showing the
   hollow crown through them. The shadow pass still cuts the holes.
-- **Balanced**: the closed crown of Fast with the fringe and grass skirts of Fancy, so the outline stays bushy. A style that instead kept the
+- **Balanced**: the closed crown of Fast with the fringe, grass skirts and spread of Fancy, so the outline stays bushy. A style that instead kept the
   outer leaves open and closed only the leaves behind them gained nothing (`plans/PERF.md`, F76 under Ruled out).
 
-A change remeshes every loaded chunk whose palette may hold a fringe leaf, and those that may hold skirted turf when the change
-turns the skirts on or off (`ChunkManager.RemeshFoliage`); a build already in
+A change remeshes every loaded chunk whose palette may hold a fringe leaf, and those that may hold turf, with the chunks around
+them, when the change turns the skirts and spread on or off (`ChunkManager.RemeshFoliage`); a build already in
 flight meshes again. Client-side only: the server meshes nothing. `LeafStyleTests`; `visual-examples/fancy-leaves.json` (the
 `fancyleaves` scenario op) films an oak and a forest in all three. With a style that grows the fringe, the **Leaf Fringe
 Distance** option draws the fins only on chunks within its reach (see "Shadow caster range");
@@ -509,8 +522,8 @@ caster quads, left out by the sun's direction, saved under 0.1 ms there.
 **Shadow caster range.** The shadow cascades draw a depth-only range of each chunk's opaque slice, not its camera
 mesh (`ShadowCasterMesh`, built off the main thread by the mesh scheduler's builds, `GenerateMeshData(..., shadowCasters:
 true)`; the tests and the felled-tree cell batches keep the plain build). The opaque list is laid out
-`[solid | moved | rest | fins | casters]` and `Chunk.IndexRanges` (`ChunkIndexRanges`, from
-`ChunkMeshData.CasterIndexStart`/`CasterIndexCount`/`FinIndexStart`/`FinIndexCount`) says which ranges each pass draws:
+`[solid | moved | rest | fins | spread | casters]` and `Chunk.IndexRanges` (`ChunkIndexRanges`, from
+`ChunkMeshData.CasterIndexStart`/`CasterIndexCount`/`FinIndexStart`/`FinIndexCount`/`SpreadIndexCount`) says which ranges each pass draws:
 the camera everything before the casters, the cascades the rest onward (`ShadowRanges`: the rest, then the fins' second
 windings and the casters, two commands a chunk when it has fins). *Solid* holds the visible greedy
 quads of every solid caster face, `BlockType.SolidCasterFaces` (`ModelBakeSteps.ResolveSolidCasterFaces`: a non-swaying,
@@ -525,7 +538,9 @@ opaque slice, no sway, its four corners a rectangle's: tree wood's node boxes, t
 `ShadowCasterMesh.CoalesceRectangles` joins with another sharing a whole edge in the same plane and face (along one axis,
 then the other), each joined group becoming one more caster quad. *Fins* are the leaf fringe fins (`LeafFringe`) and the grass skirts (`GrassSkirt`): a twin pair on a
 fringe slice (`BlockType.IsFringeLayer`) leaves the rest for this part, every pair's first winding, then every pair's
-second, in build order, so they are the camera range's tail. That is what the **Leaf Fringe Distance** option
+second, in build order, near the camera range's tail. *Spread* is the turf overlays (`GrassSpread.IsOverlay`), the tail
+itself: only the camera draws them by distance, the mirror never (they lie on tops), and the cascades take them along
+with the fins, where they write no new depth. The fins are what the **Leaf Fringe Distance** option
 (`FringeDistance`, `GameSettings.FringeDistance`: 32, 64, 128 blocks or All; High 64, Ultra All) cuts: a chunk whose box
 lies farther than the reach from the camera's eye draws its camera, mirror and shadow ranges without the fins
 (`FringeDistance.ShowsFins`, read every frame, so nothing remeshes), its crowns keeping their fancy cutout faces. The

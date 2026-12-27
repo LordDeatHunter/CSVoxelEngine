@@ -103,7 +103,7 @@ internal static class ChunkMesher
         var planeRows = scratch.PlaneRows;
         // The build's resolved 3x3 column terrain, for a submerged face's water surface
         var columns = scratch.Columns;
-        // The corner values of a face something grows on, decoded from its key parts (see LeafFringe, GrassSkirt, FaceCluster)
+        // The corner values of a face something grows on, decoded from its key parts (see LeafFringe, GrassSkirt, FaceCluster, GrassSpread)
         Span<byte> fShade = stackalloc byte[4];
         Span<float> fSun = stackalloc float[4];
         Span<float> fBlock = stackalloc float[4];
@@ -167,7 +167,9 @@ internal static class ChunkMesher
                     if (neighbor == id && faceType.CullSelf) continue;
                     // The closed leaf styles close the crown: a leaf face against another leaf is inside it
                     if (LeafStyle.Hides(faceType, neighbor)) continue;
-                    if (casters != null && (faceType.SolidCasterFaces >> f & 1) != 0)
+                    // Turf lies on this top: its quarters stand among the other quads and cast for themselves
+                    var spread = GrassSpread.Takes(faceType, f, padded, pIdx);
+                    if (casters != null && !spread && (faceType.SolidCasterFaces >> f & 1) != 0)
                     {
                         casters.Rows[row] |= (ushort)(1 << col);
                         anyCaster = true;
@@ -199,7 +201,7 @@ internal static class ChunkMesher
                         scratch.LeftOutClusters = true;
                         clustered = false;
                     }
-                    if (fringed || skirted || clustered)
+                    if (fringed || skirted || clustered || spread)
                     {
                         for (var j = 0; j < 4; j++)
                         {
@@ -214,12 +216,18 @@ internal static class ChunkMesher
                         else if (skirted)
                             GrassSkirt.Emit(vertices, indices, ref indexOffset, faceType, f, x, y, z,
                                 fShade, fSun, fBlock, fTint, in fields);
-                        else
+                        else if (clustered)
                             FaceCluster.Emit(vertices, indices, ref indexOffset, faceType, f, new Vector3(x, y, z),
                                 chunkBaseX + x, chunkBaseY + y, chunkBaseZ + z, fShade, fSun, fBlock, fTint,
                                 BlockType.HoldsFluid(neighbor)
                                     ? WaterSurfaceCodes.BakedWaterSurface(padded, paddedState, pIdx + faceDelta, chunkBaseY, columns)
                                     : (ushort)0);
+                    }
+                    if (spread)
+                    {
+                        GrassSpread.EmitTop(vertices, indices, ref indexOffset, faceType, padded, pIdx, x, y, z,
+                            fShade, fSun, fBlock, fTint, in fields);
+                        continue;
                     }
 
                     // Key layout: see GreedyKey. The light travels in a parallel 48-bit key: four

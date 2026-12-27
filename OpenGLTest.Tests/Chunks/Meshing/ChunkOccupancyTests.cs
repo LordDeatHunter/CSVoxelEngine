@@ -31,7 +31,7 @@ public sealed class ChunkOccupancyTests
         for (var trial = 0; trial < 12; trial++)
         {
             var eye = center.WorldMin + new Vector3(rng.Next(-30, 46), rng.Next(-30, 46), rng.Next(-30, 46));
-            var runs = ranges.FacingRuns(ranges.CameraIndexCount(fins: true), eye, center.WorldMin, firsts, counts);
+            var runs = ranges.FacingRuns(ranges.CameraIndexCount(fins: true, spread: true), eye, center.WorldMin, firsts, counts);
             for (var r = 0; r < runs; r++)
             {
                 var boxes = Marked(mesh.Occupancy, mesh.Occupancy.MaskOf(firsts[r], counts[r], ranges.SolidEnds));

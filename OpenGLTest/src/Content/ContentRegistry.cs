@@ -399,6 +399,7 @@ public static class ContentRegistry
         ModelBakeSteps.ResolveModelTints();
         ModelBakeSteps.ResolveFringes();
         ModelBakeSteps.ResolveSkirts();
+        ModelBakeSteps.ResolveSpreads();
         ModelBakeSteps.ResolveClusters();
         ModelBakeSteps.ResolveSplitFaces();
         ModelBakeSteps.ResolveTapHoleTiles();

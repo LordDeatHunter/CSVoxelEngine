@@ -501,14 +501,24 @@ internal ref struct VoxelEmitter
                 }
             }
 
-            dstIndices.Add(dstOffset + 0);
-            dstIndices.Add(dstOffset + 1);
-            dstIndices.Add(dstOffset + 2);
-            dstIndices.Add(dstOffset + 0);
-            dstIndices.Add(dstOffset + 2);
-            dstIndices.Add(dstOffset + 3);
+            if (quad.IsFullFace && GrassSpread.Takes(type, face, padded, pIdx))
+            {
+                // Turf lies on this top, which then goes in as quarters (its corners were kept above)
+                dstVertices.RemoveRange(dstVertices.Count - 4, 4);
+                GrassSpread.EmitTop(dstVertices, dstIndices, ref dstOffset, type, padded, pIdx, x, y, z,
+                    tShade, tSun, tBlock, tTint, in fields);
+            }
+            else
+            {
+                dstIndices.Add(dstOffset + 0);
+                dstIndices.Add(dstOffset + 1);
+                dstIndices.Add(dstOffset + 2);
+                dstIndices.Add(dstOffset + 0);
+                dstIndices.Add(dstOffset + 2);
+                dstIndices.Add(dstOffset + 3);
 
-            dstOffset += 4;
+                dstOffset += 4;
+            }
 
             // An untinted fringe block (a plain cube, so this was a full face with its corners kept
             // above): the fringe follows the face's quad, as the greedy pass orders them

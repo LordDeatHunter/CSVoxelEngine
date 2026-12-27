@@ -18,6 +18,8 @@
   },
   // Longer blades hanging off the top edge at an angle, over every open side (GrassSkirt)
   "skirt": "grass_side_long_textureless",
+  // The same turf creeping onto the tops of the blocks beside it (GrassSpread)
+  "spreadCorner": "grass_corner_textureless",
   "pebbleWeight": 0.3,
   "loot": "grass",
   "pebbles": { "pile": "block/stone_pebble_pile", "weight": 0.4 },

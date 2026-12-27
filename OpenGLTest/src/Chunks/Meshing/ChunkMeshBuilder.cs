@@ -328,10 +328,10 @@ internal static class ChunkMeshBuilder
 
         if (emitter.TVertices != null) DrawGreedyBlendedLast(emitter.TVertices, greedyBlended);
 
-        int casterIndexStart = 0, casterIndexCount = 0, finIndexStart = 0, finIndexCount = 0;
+        int casterIndexStart = 0, casterIndexCount = 0, finIndexStart = 0, finIndexCount = 0, spreadIndexCount = 0;
         var (vertices, indices) = casters != null
             ? casters.Compose(pool, emitter.Vertices, emitter.Indices, out casterIndexStart, out casterIndexCount,
-                out finIndexStart, out finIndexCount)
+                out finIndexStart, out finIndexCount, out spreadIndexCount)
             : pool.TakeBuilt(emitter.Vertices, emitter.Indices);
         var solidFaceEnds = casters?.SolidFaceEnds ?? default;
         return new ChunkMeshData(vertices, indices, emitter.TVertices ?? new List<Vertex>(),
@@ -339,7 +339,7 @@ internal static class ChunkMeshBuilder
         {
             HasMirror = emitter.HasMirror,
             CasterIndexStart = casterIndexStart, CasterIndexCount = casterIndexCount,
-            FinIndexStart = finIndexStart, FinIndexCount = finIndexCount,
+            FinIndexStart = finIndexStart, FinIndexCount = finIndexCount, SpreadIndexCount = spreadIndexCount,
             SolidFaceEnds = solidFaceEnds,
             Occupancy = ChunkOccupancy.Of(CollectionsMarshal.AsSpan(vertices), CollectionsMarshal.AsSpan(indices),
                 indices.Count - casterIndexCount, solidFaceEnds),

@@ -12,12 +12,13 @@ namespace VoxelEngine.Chunks.Meshing;
 /// <summary>
 /// Per-thread builder of a chunk's depth-only shadow caster mesh, filled by the greedy pass
 /// (<see cref="ChunkMesher.EmitGreedyFaces"/>) and laid out by <see cref="Compose"/> as one opaque list
-/// <c>[solid | moved | rest | fins | casters]</c>:
+/// <c>[solid | moved | rest | fins | spread | casters]</c>:
 /// the visible quads of every solid caster face (<see cref="BlockType.SolidCasterFaces"/>) first, then every other
-/// opaque quad, the leaf fringe fins (<see cref="LeafFringe"/>) last of them, then this builder's merged quads. The
+/// opaque quad, the leaf fringe fins (<see cref="LeafFringe"/>) and the turf overlays (<see cref="GrassSpread"/>) last of
+/// them, then this builder's merged quads. The
 /// camera and mirror draw everything before the casters, the shadow cascades the rest onward, so a caster face is drawn
-/// once in each; a chunk past the leaf fringe distance stops its camera range before the fins
-/// (<see cref="FringeDistance"/>).
+/// once in each; a chunk past the turf's reach stops its camera range before the spread, one past the leaf fringe
+/// distance before the fins (<see cref="FringeDistance"/>).
 /// A depth map sees none of what splits the visible greedy merge (texture, tint, AO, light), so the solid faces
 /// of one face slice merge as a single bit plane into far fewer quads; their alpha test passes on every texel
 /// (the tile is fully opaque), so the map is the same as the visible quads would write. The build never awaits,
@@ -124,7 +125,7 @@ internal sealed class ShadowCasterMesh
     }
 
     /// <summary>
-    /// Lays the build out as <c>[solid | moved | rest | fins | casters]</c> in pooled lists of the right size class, every
+    /// Lays the build out as <c>[solid | moved | rest | fins | spread | casters]</c> in pooled lists of the right size class, every
     /// part's indices rebased to its place. The rest is the build scratch pair
     /// <paramref name="restVertices"/>/<paramref name="restIndices"/>, which goes back to <paramref name="pool"/>; the
     /// moved quads are the rest's quads the shadow range does without, still drawn in build order before the rest:
@@ -136,12 +137,13 @@ internal sealed class ShadowCasterMesh
     /// fringe slice, <see cref="BlockType.IsFringeLayer"/>) leave the rest for the fins part, every pair's first quads
     /// then every pair's second, starting at <paramref name="finIndexStart"/> and <paramref name="finIndexCount"/> long,
     /// so the fins are one tail of the camera range a far chunk leaves off, the mirror (which draws both windings) can
-    /// stop after the first halves, and the shadow range takes the second halves just before the casters. The indices
-    /// are 32-bit, so every part fits however dense the chunk.
+    /// stop after the first halves, and the shadow range takes the second halves on to the casters. The turf overlays
+    /// (<see cref="GrassSpread.IsOverlay"/>) leave the rest too, for the <paramref name="spreadIndexCount"/> indices after
+    /// the fins, still behind the tops they lie on. The indices are 32-bit, so every part fits however dense the chunk.
     /// </summary>
     internal (List<Vertex> Vertices, List<uint> Indices) Compose(MeshBufferPool pool,
         List<Vertex> restVertices, List<uint> restIndices, out int casterIndexStart, out int casterIndexCount,
-        out int finIndexStart, out int finIndexCount)
+        out int finIndexStart, out int finIndexCount, out int spreadIndexCount)
     {
         var solidCount = SolidVertices.Count;
         var restCount = restVertices.Count;
@@ -155,6 +157,8 @@ internal sealed class ShadowCasterMesh
         var fins = _fins;
         moved.Clear();
         fins.Clear();
+        var spread = _spread;
+        spread.Clear();
         if (restIndexCount == quads * 6 && OwnQuads(restIdx))
         {
             if (_movedFlags.Length < quads) _movedFlags = new bool[Math.Max(quads, _movedFlags.Length * 2)];
@@ -169,7 +173,11 @@ internal sealed class ShadowCasterMesh
             CoalesceRectangles(rest, restIdx, flags);
             for (var q = 0; q < quads; q++)
             {
-                if (!flags[q]) continue;
+                if (!flags[q])
+                {
+                    if (GrassSpread.IsOverlay(rest[q * 4])) spread.Add(q);
+                    continue;
+                }
                 // A twin pair's first quad on a fringe slice: the pair is a fin (a twin is never coalesced)
                 if (q + 1 < quads && BlockType.IsFringeLayer(rest[q * 4].Layer))
                     fins.Add(q++);
@@ -190,7 +198,8 @@ internal sealed class ShadowCasterMesh
         // goes over whole, whatever its layout
         var shadowStart = indices.Count + moved.Count * 6;
         finIndexCount = fins.Count * 12;
-        if (moved.Count == 0 && fins.Count == 0)
+        spreadIndexCount = spread.Count * 6;
+        if (moved.Count == 0 && fins.Count == 0 && spread.Count == 0)
         {
             vertices.AddRange(rest);
             AddRebased(indices, restIdx, solidCount);
@@ -199,7 +208,7 @@ internal sealed class ShadowCasterMesh
         {
             foreach (var q in moved)
                 AddQuad(vertices, indices, rest, restIdx, q);
-            int nextMoved = 0, nextFin = 0;
+            int nextMoved = 0, nextFin = 0, nextSpread = 0;
             for (var q = 0; q < quads; q++)
             {
                 if (nextMoved < moved.Count && moved[nextMoved] == q)
@@ -213,14 +222,21 @@ internal sealed class ShadowCasterMesh
                     q++;
                     continue;
                 }
+                if (nextSpread < spread.Count && spread[nextSpread] == q)
+                {
+                    nextSpread++;
+                    continue;
+                }
                 AddQuad(vertices, indices, rest, restIdx, q);
             }
             foreach (var q in fins)
                 AddQuad(vertices, indices, rest, restIdx, q);
             foreach (var q in fins)
                 AddQuad(vertices, indices, rest, restIdx, q + 1);
+            foreach (var q in spread)
+                AddQuad(vertices, indices, rest, restIdx, q);
         }
-        finIndexStart = indices.Count - finIndexCount;
+        finIndexStart = indices.Count - spreadIndexCount - finIndexCount;
         pool.ReturnBuildScratch(restVertices, restIndices);
 
         vertices.AddRange(CollectionsMarshal.AsSpan(_casterVertices));
@@ -236,6 +252,9 @@ internal sealed class ShadowCasterMesh
 
     // The first quad of every leaf fringe fin's twin pair, which Compose lays out as the fins part, ascending
     private readonly List<int> _fins = new();
+
+    // The turf overlays, which Compose lays out behind the fins, ascending
+    private readonly List<int> _spread = new();
     private bool[] _movedFlags = [];
 
     // One solid axis-aligned rectangle of CoalesceRectangles: its face, its plane along the face's axis, its extent

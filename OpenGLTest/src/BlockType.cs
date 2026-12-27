@@ -482,6 +482,13 @@ public sealed record BlockType
     /// <summary>Atlas slice of the hanging blades; meaningful only when <see cref="HasSkirt"/>.</summary>
     public ushort SkirtTile { get; internal set; }
 
+    /// <summary>Whether the block's turf spreads onto the tops of the blocks beside it (<c>GrassSpread</c>). Set in
+    /// <c>ModelBakeSteps.ResolveSpreads</c>.</summary>
+    public bool SpreadsTurf { get; internal set; }
+
+    /// <summary>Atlas slice of the spread's corner; meaningful only when <see cref="SpreadsTurf"/>.</summary>
+    public ushort SpreadCornerTile { get; internal set; }
+
     /// <summary>What grows out of the block's open faces (<c>FaceCluster</c>): the spikes of a crystal, the rocks of an ore
     /// or, for most blocks, nothing. Set in <c>ModelBakeSteps.ResolveClusters</c>.</summary>
     public ClusterShape Cluster { get; internal set; }
@@ -508,6 +515,13 @@ public sealed record BlockType
     // One flag per atlas slice: whether some block wears it as its FringeTile or SkirtTile. Set in
     // ModelBakeSteps.ResolveFringes and ResolveSkirts.
     internal static bool[] FringeLayers { get; set; } = [];
+
+    // One flag per atlas slice: whether turf wears it lying on the block beside it, its side overlay or its
+    // SpreadCornerTile. Set in ModelBakeSteps.ResolveSpreads.
+    internal static bool[] SpreadLayers { get; set; } = [];
+
+    /// <summary>Whether atlas slice <paramref name="layer"/> is a tile some turf spreads (<see cref="SpreadsTurf"/>).</summary>
+    internal static bool IsSpreadLayer(ushort layer) => layer < SpreadLayers.Length && SpreadLayers[layer];
 
     /// <summary>Whether atlas slice <paramref name="layer"/> is some block's <see cref="FringeTile"/> or
     /// <see cref="SkirtTile"/>, so a quad on it is a leaf fringe fin or a grass skirt (<c>ShadowCasterMesh.Compose</c> lays those out as their own range).</summary>
@@ -1090,7 +1104,7 @@ public sealed record BlockType
     /// <summary>
     /// Every atlas slice a <see cref="Cutout"/> block samples (its baked quads' tiles plus its
     /// <see cref="FaceTiles"/>) plus every alpha-tested <see cref="BiomeTint"/> tile (an overlay,
-    /// or a cutout block's tinted replacement), every <see cref="FringeTile"/> and every <see cref="SkirtTile"/>, distinct and ascending: the slices whose mips
+    /// or a cutout block's tinted replacement), every <see cref="FringeTile"/>, <see cref="SkirtTile"/> and <see cref="SpreadCornerTile"/>, distinct and ascending: the slices whose mips
     /// <see cref="CutoutMipmap"/> rebuilds so alpha-tested coverage survives minification.
     /// Must be called after <c>ContentRegistry.BakeModels</c>, which is what fills the tiles.
     /// </summary>
@@ -1118,6 +1132,7 @@ public sealed record BlockType
         {
             if (type is { HasFringe: true }) tiles.Add(type.FringeTile);
             if (type is { HasSkirt: true }) tiles.Add(type.SkirtTile);
+            if (type is { SpreadsTurf: true }) tiles.Add(type.SpreadCornerTile);
         }
         return [.. tiles];
     }

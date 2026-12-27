@@ -229,6 +229,7 @@ OpenGLTest/
         LeafStyle.cs           # the Leaves setting as the mesher reads it: fast and balanced cull leaf-vs-leaf and fill holes, only fast grows no fringe
         LeafFringe.cs          # the bushy canopy outline: the sparse quad in front of a fringe leaf block's outward faces, shared by both mesh paths
         GrassSkirt.cs          # the long blades hanging off a turf block's open sides: which sides, and the sloped quad both mesh paths emit
+        GrassSpread.cs         # turf lying on the tops of the blocks beside it: which tops take it, and their quarters and overlays for both mesh paths
         FaceCluster.cs         # what grows out of a block's open faces (a gem's crystals, an ore's rocks): which faces grow it, its
                                #   emission for both mesh paths, and the item model's quads
         ClusterFrame.cs        # one side of a cell as the right-handed space its cluster grows in
@@ -236,12 +237,12 @@ OpenGLTest/
         ClusterPiece.cs        # one spike (a tapering shaft with a point) or rock (a squat frustum with a flat top), facet by facet
         ClusterShape.cs        # none, spikes or rocks
         ClusterReach.cs        # which chunks mesh their crystals and ore rocks: those near a focus; the bare ones are remembered and built again when one comes near
-        FringeDistance.cs      # the Leaf Fringe Distance option's levels and rule: a chunk draws its fins while its box is within reach of the eye
+        FringeDistance.cs      # the Leaf Fringe Distance option's levels and rule: a chunk draws its fins while its box is within reach of the eye, its spreading turf within a shorter one
         GreedyKey.cs           # the greedy pass's packed face key (id 0-15, AO 16-23, submerged 24, water surface 25-31): Pack, WithSurface and the decoders
         HotWaterCells.cs       # the mesher's hot-water reader: the padded snapshot plus the heaters (heatsWater blocks) within reach in the chunk below
         MeshScratch.cs         # per-thread scratch buffers of a mesh build: the greedy pass, the neighborhood, the columns, the face corners
         ShadowCasterMesh.cs    # the depth-only shadow caster range: solid cube faces merged ignoring texture/AO/light, solid
-                               #   sub-cell rectangles (tree wood, snow) coalesced, two-sided twins drawn once; the fins laid out as the camera range's tail
+                               #   sub-cell rectangles (tree wood, snow) coalesced, two-sided twins drawn once; the fins, then the spreading turf laid out as the camera range's tail
         BeamEmitter.cs         # a timber beam cell from the padded snapshot: body along its axis + a stub to each beam pointing at it
         PipeEmitter.cs         # a pipe cell from the padded snapshot: core + an arm per connection, capped except into a joined pipe or an opaque cube
         PaneEmitter.cs         # a pane cell from the padded snapshot: post + arms, no face between

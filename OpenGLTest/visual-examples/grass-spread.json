@@ -1,0 +1,47 @@
+{
+  // Turf spreading onto the blocks beside it (GrassSpread), in a test world: run from OpenGLTest/ with VOXEL_TIME=147 and
+  // Leaves on Fancy or Balanced (Fast spreads none). Shots land in visual/grass-spread/. The floor is cobblestone.
+  //   1 block     - one grass block: a strip on each of its four neighbors, a corner on each diagonal one
+  //   2 shapes    - an L of grass (inner and outer corners), two blocks touching diagonally, sky grass at the left
+  //   3 materials - cobblestone, planks, sand and dirt set into a lawn; no green line across the middle of a block, no gap
+  //                 at the roots
+  //   4 near      - the same patches 64 blocks off: the edges are still ragged
+  //   5 far       - 112 blocks off, past SurfaceShadingConfig.GrassSpreadReachBlocks: straight edges, no visible difference
+  "testWorld": {
+    "floor": { "top": 0, "block": "cobblestone", "fill": "stone", "thickness": 4 },
+    "pad": false,
+    "shapes": [
+      { "shape": "box", "block": "grass", "min": [4, 0, 4], "max": [4, 0, 4] },
+      { "shape": "box", "block": "grass", "min": [10, 0, 3], "max": [13, 0, 5] },
+      { "shape": "box", "block": "grass", "min": [10, 0, 6], "max": [11, 0, 8] },
+      { "shape": "box", "block": "grass", "min": [15, 0, 7], "max": [15, 0, 7] },
+      { "shape": "box", "block": "grass", "min": [16, 0, 8], "max": [16, 0, 8] },
+      { "shape": "box", "block": "sky_grass", "min": [20, 0, 4], "max": [21, 0, 5] },
+      { "shape": "box", "block": "grass", "min": [2, 0, 14], "max": [20, 0, 24] },
+      { "shape": "box", "block": "dirt", "min": [4, 0, 16], "max": [6, 0, 22] },
+      { "shape": "box", "block": "sand", "min": [8, 0, 16], "max": [10, 0, 22] },
+      { "shape": "box", "block": "oak_planks", "min": [12, 0, 16], "max": [12, 0, 22] },
+      { "shape": "box", "block": "cobblestone", "min": [14, 0, 16], "max": [18, 0, 18] },
+      { "shape": "box", "block": "grass", "min": [15, 1, 20], "max": [18, 1, 22] }
+    ]
+  },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [4.5, 2.2, 1.6], "yaw": 90, "pitch": -40 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "teleport", "pos": [12.5, 2.6, 0.2], "yaw": 90, "pitch": -34 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "teleport", "pos": [11, 5, 10.5], "yaw": 90, "pitch": -35 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "teleport", "pos": [11, 30, -50], "yaw": 90, "pitch": -26 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "teleport", "pos": [11, 30, -98], "yaw": 90, "pitch": -16 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "hideHud": true }
+  ]
+}

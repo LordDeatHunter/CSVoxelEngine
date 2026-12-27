@@ -206,6 +206,37 @@ internal static class ModelBakeSteps
     }
 
     /// <summary>
+    /// Resolves each turf block's <c>spreadCorner</c> tile (<see cref="BlockType.SpreadCornerTile"/>). Along a shared edge
+    /// <c>GrassSpread</c> draws the side's tinted overlay, so the block must have one: run it after
+    /// <see cref="ResolveBiomeTints"/>.
+    /// </summary>
+    internal static void ResolveSpreads()
+    {
+        var spreadLayers = new bool[TextureAtlas.TileNames.Count];
+        foreach (var (id, definition) in ContentRegistry.BlockDefinitions)
+        {
+            if (definition.SpreadCorner is not { } tile) continue;
+            var type = BlockType.ById[id]!;
+            if (type.BiomeTint is not { } tint || !tint.IsOverlay(0))
+                throw new InvalidOperationException($"Block '{type.Name}' declares a spreadCorner but no biomeTint side overlay to spread.");
+
+            try
+            {
+                type.SpreadCornerTile = TextureAtlas.TileOf(tile);
+            }
+            catch (KeyNotFoundException e)
+            {
+                throw new InvalidOperationException(
+                    $"Block '{type.Name}' spreadCorner names texture '{tile}', which is not an atlas tile.", e);
+            }
+
+            type.SpreadsTurf = true;
+            spreadLayers[type.SpreadCornerTile] = spreadLayers[tint.Tinted[0]] = true;
+        }
+        BlockType.SpreadLayers = spreadLayers;
+    }
+
+    /// <summary>
     /// Resolves what grows out of each block's open faces (<see cref="BlockType.Cluster"/>): its <c>crystals</c> or its
     /// <c>rocks</c> tile. Both mesh paths emit the cluster beside a plain cube face into the opaque pool, so the block must
     /// bake greedy and be opaque. Needs the greedy flag settled by the bake loop.

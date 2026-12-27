@@ -662,18 +662,24 @@ public class ChunkManager
     public void MarkDirty(Vector3 pos) => _meshScheduler.MarkDirty(pos);
 
     /// <summary>Re-dirties every loaded chunk that may hold canopy leaves, and with <paramref name="turf"/> any that
-    /// may hold a block with a grass skirt, after <see cref="LeafStyle.Current"/> changed; the rest keep their meshes. A build already in flight keeps its entry, so it meshes again.
+    /// may hold turf (<see cref="GrassSkirt"/>) and the chunks around it, which it spreads onto (<see cref="GrassSpread"/>), after <see cref="LeafStyle.Current"/> changed; the rest keep their meshes. A build already in flight keeps its entry, so it meshes again.
     /// Returns how many chunks were marked.</summary>
     public int RemeshFoliage(bool turf)
     {
-        var marked = 0;
+        var marked = new HashSet<long>();
         foreach (var (key, chunk) in Chunks.Packed)
         {
-            if (!LeafStyle.MayHoldFoliage(chunk.Storage.IdSpan, turf)) continue;
-            _meshScheduler.MarkDirtyKey(key);
-            marked++;
+            if (LeafStyle.MayHoldFoliage(chunk.Storage.IdSpan, turf: false)) marked.Add(key);
+            if (!turf || !LeafStyle.MayHoldFoliage(chunk.Storage.IdSpan, turf: true)) continue;
+            for (var dx = -1; dx <= 1; dx++)
+            for (var dz = -1; dz <= 1; dz++)
+            {
+                var beside = ChunkKey.Pack(chunk.Position + new Vector3(dx, 0, dz));
+                if (Chunks.ContainsPacked(beside)) marked.Add(beside);
+            }
         }
-        return marked;
+        foreach (var key in marked) _meshScheduler.MarkDirtyKey(key);
+        return marked.Count;
     }
 
     /// <inheritdoc cref="ChunkMeshScheduler.MarkEditDirty"/>

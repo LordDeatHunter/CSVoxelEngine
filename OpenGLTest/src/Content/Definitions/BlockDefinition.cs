@@ -324,6 +324,13 @@ public sealed class BlockDefinition
     public string? Skirt { get; set; }
 
     /// <summary>
+    /// Atlas tile of the corner a turf block spreads onto the top of a block it touches diagonally (<c>GrassSpread</c>);
+    /// along a shared edge it spreads its side overlay, so its <see cref="BiomeTint"/> must have one. A gray cutout tile, the
+    /// turf at its bottom right.
+    /// </summary>
+    public string? SpreadCorner { get; set; }
+
+    /// <summary>
     /// Atlas tile of the crystals that grow out of the block's open faces (<c>FaceCluster</c>): four strips of
     /// facet shades, drawn by <c>tools/generate-crystals.py</c>. Only legal on an opaque block that bakes as a
     /// plain greedy cube. The tile shares the block's <see cref="Material"/> and <see cref="Emissive"/>.
