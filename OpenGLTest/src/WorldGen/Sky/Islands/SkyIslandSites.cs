@@ -71,7 +71,7 @@ internal static class SkyIslandSites
     {
         var hash = SplitMix64.Mix(SplitMix64.Hash(cell.X, cell.Z, WorldGenerationConfig.Seed ^ (Salt + cell.Tier))
                                   + (ulong)(cell.Y + 1) * 0x9E3779B97F4A7C15UL);
-        if (SplitMix64.Unit(hash, 0) >= SkyIslandBodyConfig.CellChance[cell.Tier]) return null;
+        if (SplitMix64.Unit(hash, 0) >= ChanceIn(cell)) return null;
 
         var plan = SkyIslandForms.Lay(hash, cell.Tier);
         var side = SkyIslandBodyConfig.CellBlocks[cell.Tier];
@@ -92,6 +92,15 @@ internal static class SkyIslandSites
         }
 
         return null;
+    }
+
+    // Rarer toward the top of the sky (SkyIslandBodyConfig.ThinFromY)
+    private static float ChanceIn(Cell cell)
+    {
+        const float span = WorldGenerationConfig.SkyIslandTopY - SkyIslandBodyConfig.ThinFromY;
+        var middle = WorldGenerationConfig.SkyIslandBottomY + (cell.Y + 0.5f) * SkyIslandBodyConfig.CellHeight[cell.Tier];
+        var high = Math.Clamp((middle - SkyIslandBodyConfig.ThinFromY) / span, 0f, 1f);
+        return SkyIslandBodyConfig.CellChance[cell.Tier] * (1f - high * (1f - SkyIslandBodyConfig.TopChanceShare));
     }
 
     private static bool CrowdsABigger(SkyIslandPlan plan)

@@ -530,7 +530,8 @@ Legacy sky with a fixture. `SkyIslands` is the facade over both and over the lan
 `CollectIslands`, and an organic `SkyIsland` carries its `Plan`.
 
 *Organic islands.* `SkyIslandSites` cuts the sky's whole volume into 3D cells, one grid per size **tier** (great, middle,
-small: `CellBlocks`, `CellHeight`, `MinReach`/`MaxReach`), each cell rolling one island. An island tries `PlaceTries`
+small: `CellBlocks`, `CellHeight`, `MinReach`/`MaxReach`), each cell rolling one island (`CellChance`, which falls over
+`ThinFromY` to `TopChanceShare` of itself at the top of the sky: every island in view costs frame time). An island tries `PlaceTries`
 places in its cell for one clear of every bigger tier's island and of the landmasses' real columns
 (`SkyLandmasses.Crowds`), then gives way to a lower-hash island of its own tier; two neighbors keep the mean of the space
 they rolled (`MinSpace..MaxSpace`, in all three dimensions, measured between the drums round their parts,
@@ -661,7 +662,7 @@ Sky trees and citadels are per storey (cache keys and salts + 0x100 x storey), r
 A mob's zone and tier (`SkyIslands.ZoneAt(x, y, z)`, `SkyDifficulty.TierAt`) are those of the storey at its height
 (`SkyStoreys.OfHeight`). `SkyStoreyTests` (bands, clearance, seams, islands seen overhead from first-band island tops
 and above and below from the middle of the sky, high landmasses rarer with height, the far scanner's rows, Legacy);
-`visual-examples/sky-storeys.json` (`VOXEL_TIME=147`: looking up from four first-band islands, the middle and the top).
+`visual-examples/sky-storeys.json` (`VOXEL_TIME=147`: from land, from between the islands and from the top).
 
 **The cloud sea** (`CloudSeaGenerator`, offsets 172-173) is a second, thick `CloudLayer` of the same
 `cloud_block` in `CloudSeaBottomY..CloudSeaTopY` (290..301, from `SkyConfig.SkyCloudSeaHeight` and

@@ -220,7 +220,7 @@ public static class WorldFeatureConfig
     public const float RuinHellChance = 0.35f;
     public const float RuinSkyChance = 0.2f;
     // The same on a Dynamic world's organic islands: there are far more of them, and nearly each has level ground
-    public const float RuinOrganicIslandChance = 0.043f;
+    public const float RuinOrganicIslandChance = 0.06f;
     // The share of sky ruins that keep their loot chest (the rest stand with the chest left out)
     public const float RuinSkyChestChance = 0.25f;
     // The largest ground step across a surface ruin footprint, and across a sky island top under one

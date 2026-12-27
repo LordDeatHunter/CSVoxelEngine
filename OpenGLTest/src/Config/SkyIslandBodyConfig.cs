@@ -28,6 +28,12 @@ public static class SkyIslandBodyConfig
     /// <summary>The chance a tier's cell rolls an island at all.</summary>
     public static readonly float[] CellChance = [0.95f, 0.95f, 0.5f];
 
+    /// <summary>Over this height the islands grow rarer toward the sky's top, where <see cref="TopChanceShare"/> of the
+    /// cells' chance is left: the highest land is the farthest from every place players stand, and costs as much to
+    /// draw.</summary>
+    public const int ThinFromY = 640;
+    public const float TopChanceShare = 0.4f;
+
     /// <summary>How many places in its cell an island tries before it gives up to the bigger islands and the
     /// landmasses round it.</summary>
     public const int PlaceTries = 4;
