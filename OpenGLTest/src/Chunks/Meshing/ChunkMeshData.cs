@@ -78,7 +78,7 @@ public record ChunkMeshData(List<Vertex> Vertices, List<uint> Indices,
     /// no caster range, or a mesh too big to reorder, whose fins then stay among the other quads).</summary>
     public int FinIndexCount { get; init; }
 
-    /// <summary>How many indices the turf overlays (<see cref="GrassSpread"/>) hold, the very tail of the camera range right
+    /// <summary>How many indices the turf overlays (<see cref="TopSpread"/>) hold, the very tail of the camera range right
     /// before the caster quads; 0 in the same cases as <see cref="FinIndexCount"/>.</summary>
     public int SpreadIndexCount { get; init; }
 

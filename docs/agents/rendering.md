@@ -855,7 +855,8 @@ across the wind, like the ripples on a dune: the world fragment snaps its positi
 ripple's tilted sides (how far the sun lies upwind, gated by `fSun`, the shadow and the sun's intensity), so a
 low sun along the wind draws them strongest, as at dusk on a real dune field; a second `ValueNoise` sets calm
 and strong patches. Static (no wind animation). The shader takes up to four tiles as `uSandRippleLayers`
-(`SandRipple.Layers`, -1 for an empty slot). Fades out between `SandRippleFadeNearBlocks` and
+(`SandRipple.Layers`, -1 for an empty slot), each with how far a slice may lie from it (`uSandRippleReach`,
+`SandRipple.Reach`), so the ripples run on over what sand lays on its neighbors ("Top spread" in `meshing-and-chunks.md`). Fades out between `SandRippleFadeNearBlocks` and
 `SandRippleFadeFarBlocks`. `SandRipple` is the GL-free twin (`SandRippleTests`: across the wind, asymmetric,
 texel-stepped, sun-lit windward sides and shaded lees, fade, the tile slots); `uSandRipple` 0 (the DevStudio)
 switches it off. `visual-examples/desert-dunes.json` (`VOXEL_TIME=780`, a low sun).

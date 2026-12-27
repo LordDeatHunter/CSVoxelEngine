@@ -6,7 +6,7 @@ using VoxelEngine.Graphics;
 namespace VoxelEngine.WikiExport;
 
 /// <summary>Writes the block tiles no texture file holds as such: the painted icon tiles (<see cref="PaintedTiles"/>) and
-/// each turf sheet's own top (<see cref="TurfSheets"/>), under the names the block models use.</summary>
+/// each edge sheet's own top (<see cref="EdgeSheets"/>), under the names the block models use.</summary>
 public static class MadeTileExporter
 {
     /// <summary>Writes <c>&lt;tile&gt;.png</c> into <paramref name="outDir"/> for each, made from the textures in
@@ -15,7 +15,7 @@ public static class MadeTileExporter
     {
         var tiles = TextureAtlas.Decode(blocksDir);
         var (width, height) = (TextureAtlas.TileWidth, TextureAtlas.TileHeight);
-        string[] names = [.. PaintedTiles.All.Select(t => t.Name), .. TurfSheets.All];
+        string[] names = [.. PaintedTiles.All.Select(t => t.Name), .. EdgeSheets.All];
         foreach (var name in names)
         {
             var rows = new byte[width * height * 4];

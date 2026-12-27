@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Content;
 
 namespace VoxelEngine.Effects.Surfaces;
 
@@ -41,6 +42,21 @@ public static class SandRipple
         var slots = new[] { -1f, -1f, -1f, -1f };
         tiles.CopyTo(slots, 0);
         return new Vector4(slots[0], slots[1], slots[2], slots[3]);
+    }
+
+    /// <summary>
+    /// The shader's <c>uSandRippleReach</c>: how far a slice may lie from its slot in <see cref="Layers"/> and still be
+    /// that tile. A half for a plain tile; for the middle one of an <see cref="EdgeSheets"/> sheet as far as the sheet's
+    /// other tiles lie, so the ripples run on over what the sand lays on its neighbors.
+    /// </summary>
+    public static Vector4 Reach(IEnumerable<BlockType> blocks)
+    {
+        var layers = Layers(blocks);
+        var sheets = blocks.Where(b => b is { WindRipples: true, Spreads: true }).Select(b => (float)b.Top).ToHashSet();
+        var reach = new Vector4(0.5f);
+        for (var i = 0; i < MaxLayers; i++)
+            if (sheets.Contains(layers[i])) reach[i] += EdgeSheets.Cells * EdgeSheets.Cells / 2;
+        return reach;
     }
 
     /// <summary>Whether a face carries ripples: a ripple tile's up face, never a swaying plant.</summary>

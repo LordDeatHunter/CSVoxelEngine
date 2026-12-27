@@ -90,6 +90,7 @@ uniform float uGrassShimmerFadeFar;
 // direction and the distance fade window.
 uniform float uSandRipple;
 uniform vec4 uSandRippleLayers;
+uniform vec4 uSandRippleReach; // how far a slice may lie from each of those and still be that tile (a sheet's nine)
 uniform vec4 uSandRippleShape;
 uniform vec2 uSandRippleWind;
 uniform vec2 uSandRippleFade;
@@ -1377,7 +1378,7 @@ void main() {
     // strongest and the night and shadows leave only the faint crest term. Static. GL-free twin:
     // SandRipple.
     if (uSandRipple > 0.0 && !isWater && fSwayFlag < 0.5 && N.y > 0.5
-        && any(lessThan(abs(vec4(float(fLayer)) - uSandRippleLayers), vec4(0.5)))) {
+        && any(lessThan(abs(vec4(float(fLayer)) - uSandRippleLayers), uSandRippleReach))) {
         float fade = 1.0 - smoothstep(uSandRippleFade.x, uSandRippleFade.y, dist);
         if (fade > 0.0) {
             vec2 p = (floor(fWorldPos.xz * SnowTexels) + 0.5) / SnowTexels;

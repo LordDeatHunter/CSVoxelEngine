@@ -501,11 +501,11 @@ internal ref struct VoxelEmitter
                 }
             }
 
-            if (quad.IsFullFace && GrassSpread.Takes(type, face, padded, pIdx))
+            if (quad.IsFullFace && TopSpread.Takes(type, face, padded, pIdx))
             {
                 // Turf lies on this top, which then goes in as quarters (its corners were kept above)
                 dstVertices.RemoveRange(dstVertices.Count - 4, 4);
-                GrassSpread.EmitTop(dstVertices, dstIndices, ref dstOffset, type, padded, pIdx, x, y, z,
+                TopSpread.EmitTop(dstVertices, dstIndices, ref dstOffset, dstVertices, dstIndices, ref dstOffset, type, padded, pIdx, x, y, z,
                     tShade, tSun, tBlock, tTint, in fields);
             }
             else

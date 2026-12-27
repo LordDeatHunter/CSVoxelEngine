@@ -1,5 +1,8 @@
 {
   "name": "Gravel",
+  // The texture is 3x3 tiles: the tile itself and around it what lies on the blocks beside it (TopSpread)
+  "edgeSheet": "gravel",
+  "spreadRank": 20,
   "model": { "parent": "block/cube_all", "textures": { "all": "gravel" } },
   "sfx": "hit_gravel",
   "stepSfx": "step_gravel",

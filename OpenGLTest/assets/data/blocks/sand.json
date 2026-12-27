@@ -4,6 +4,9 @@
   "footprintVisibility": 0.6,
   "footprintPersistence": 60,
   "name": "Sand",
+  // The texture is 3x3 tiles: the tile itself and around it what lies on the blocks beside it (TopSpread)
+  "edgeSheet": "sand",
+  "spreadRank": 30,
   "model": { "parent": "block/cube_all", "textures": { "all": "sand" } },
   "pebbleWeight": 0,
   "hardness": 2.5,

@@ -206,24 +206,24 @@ internal static class ModelBakeSteps
     }
 
     /// <summary>
-    /// Resolves the tiles each block with a <c>turfSheet</c> spreads (<see cref="BlockType.SpreadTiles"/>). Its palette
-    /// colors them, so the block must have a biome tint: run it after <see cref="ResolveBiomeTints"/>.
+    /// Resolves the tiles each block with an <c>edgeSheet</c> spreads (<see cref="BlockType.SpreadTiles"/>) and its rank.
     /// </summary>
     internal static void ResolveSpreads()
     {
         var spreadLayers = new bool[TextureAtlas.TileNames.Count];
         foreach (var (id, definition) in ContentRegistry.BlockDefinitions)
         {
-            if (definition.TurfSheet is not { } sheet) continue;
             var type = BlockType.ById[id]!;
-            if (type.BiomeTint == null)
-                throw new InvalidOperationException($"Block '{type.Name}' declares a turfSheet but no biomeTint to color it.");
+            if ((definition.EdgeSheet != null) != (definition.SpreadRank is > 0))
+                throw new InvalidOperationException($"Block '{type.Name}' needs both an edgeSheet and a spreadRank above 0, or neither.");
+            if (definition.EdgeSheet is not { } sheet) continue;
 
+            type.SpreadRank = definition.SpreadRank!.Value;
             type.SpreadTiles = new ushort[9];
             for (var dx = -1; dx <= 1; dx++)
             for (var dz = -1; dz <= 1; dz++)
             {
-                var tile = TextureAtlas.TileOf(TurfSheets.TileToward(sheet, dx, dz));
+                var tile = TextureAtlas.TileOf(EdgeSheets.TileToward(sheet, dx, dz));
                 type.SpreadTiles[BlockType.SpreadIndex(dx, dz)] = tile;
                 spreadLayers[tile] |= dx != 0 || dz != 0;
             }

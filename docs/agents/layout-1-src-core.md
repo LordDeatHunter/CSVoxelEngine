@@ -229,7 +229,7 @@ OpenGLTest/
         LeafStyle.cs           # the Leaves setting as the mesher reads it: fast and balanced cull leaf-vs-leaf and fill holes, only fast grows no fringe
         LeafFringe.cs          # the bushy canopy outline: the sparse quad in front of a fringe leaf block's outward faces, shared by both mesh paths
         GrassSkirt.cs          # the long blades hanging off a turf block's open sides: which sides, and the sloped quad both mesh paths emit
-        GrassSpread.cs         # turf lying on the tops of the blocks beside it: which tops take it, and their quarters and overlays for both mesh paths
+        TopSpread.cs           # blocks lying on the tops of the blocks beside them: which tops take it, and their quarters and overlays for both mesh paths
         FaceCluster.cs         # what grows out of a block's open faces (a gem's crystals, an ore's rocks): which faces grow it, its
                                #   emission for both mesh paths, and the item model's quads
         ClusterFrame.cs        # one side of a cell as the right-handed space its cluster grows in
@@ -545,7 +545,7 @@ OpenGLTest/
       ContentFiles.cs          # the one JsonSerializerOptions, JSON file listing and reading, name -> id resolution
       HotMetals.cs             # the hot form of every metal piece, made at load: cold <-> hot ids, the reheat recipes
       PaintedTiles.cs          # the colored icon tiles made at load from a biome tint's gray ones (`paints`, `itemColor`)
-      TurfSheets.cs            # the 3x3 turf textures (`turfSheet`) and the atlas names of their tiles
+      EdgeSheets.cs            # the 3x3 block textures (`edgeSheet`) and the atlas names of their tiles
       EntityLoader.cs          # data/entities -> EntityRegistry (hp, loot table, the parsed .bbmodel, the held item)
       TamingParser.cs          # an entity file's "tame" and "mount" objects -> TameSpec and MountSpec
       ItemLoader.cs            # data/items -> ItemRegistry (use, tool, display, spritesheet); the item-use check
