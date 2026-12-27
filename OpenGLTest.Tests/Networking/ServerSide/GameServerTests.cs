@@ -1691,27 +1691,32 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
-    public void AClientCutsWireAtAWorkbenchAndItsCutterWearsOnTheServerAndInItsMirror()
+    public void AClientsCraftWearsTheBenchsToolAndOnlyOneOfTwoClientsTakesItOff()
     {
         using var smith = Connect("Smith");
+        using var rival = Connect("Rival");
         var arena = PrepareArena(smith.Server!.Value.Spawn);
-        SetCell(arena.Front, ContentRegistry.RequireBlock("workbench").Id);
-        var recipe = ContentRegistry.CraftingRecipes.First(r => r.Ingredients.Any(i => i.IsTool));
-        var tool = recipe.Ingredients.Single(i => i.IsTool);
+        var bench = ContentRegistry.RequireBlock("workbench");
+        var upgrade = bench.Upgrades.First(u => u.Assembler);
+        SetCell(arena.Front, bench.Id, upgrade.StateBit);
+        var recipe = ContentRegistry.CraftingRecipes.First(r => r.Upgrade == upgrade);
         var members = recipe.Ingredients.Select(i => i.AcceptedIds[0]).ToArray();
         foreach (var (ingredient, id) in recipe.Ingredients.Zip(members)) GrantAsSurvival(smith, id, ingredient.Count);
-        static int Uses(Inventory pack, ushort id) =>
-            pack.Tools.Single(t => t.DefinitionId == id).Get<DurabilityComponent>().UsesLeft;
-        var before = Uses(PlayerOf(smith).Inventory, tool.AcceptedIds[0]);
+        var cell = arena.Front.BlockCell();
+        var unworn = _world.StationTools.ToolAt(cell, upgrade).Get<DurabilityComponent>().UsesLeft;
 
         Tick(0.5);
         SendIntent(smith, InventoryIntent.Craft(recipe.Name, 1, members));
-        var mirror = AwaitInventory(smith);
-        foreach (var pack in new[] { PlayerOf(smith).Inventory, mirror })
-        {
-            Assert.Equal(recipe.ResultCount, pack.CountFor(recipe.ResultId));
-            Assert.Equal(before - tool.Wear, Uses(pack, tool.AcceptedIds[0]));
-        }
+        Assert.Equal(recipe.ResultCount, AwaitInventory(smith).CountFor(recipe.ResultId));
+
+        // Both click it in their windows: one gets it, as worn as it is, and the other is refused
+        var first = SendWorld(smith, WorldIntent.TakeStationTool(arena.Eye, arena.AimAtFront, cell, upgrade.Index));
+        var second = SendWorld(rival, WorldIntent.TakeStationTool(arena.Eye, arena.AimAtFront, cell, upgrade.Index));
+        Assert.True(AwaitResult(smith, first) ^ AwaitResult(rival, second));
+        Assert.False(upgrade.IsSet(CellAt(arena.Front).State));
+        var tool = Assert.Single(PlayerOf(smith).Inventory.Tools.Concat(PlayerOf(rival).Inventory.Tools),
+            t => t.DefinitionId == upgrade.ItemId);
+        Assert.Equal(unworn - 1, tool.Get<DurabilityComponent>().UsesLeft);
     }
 
     [Fact]

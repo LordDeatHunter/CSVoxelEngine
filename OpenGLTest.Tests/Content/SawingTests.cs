@@ -11,8 +11,8 @@ namespace VoxelEngine.Tests.Content;
 
 /// <summary>
 /// Sawing (a recipe naming the workbench's <c>saw</c> upgrade): it crafts only beside a workbench that carries a saw,
-/// never by hand and never with a saw merely carried; any saw sets the upgrade; the handsaw has nothing to wear out but a
-/// worn one in an old save still loads; and a log sawn gives what its stump split gives.
+/// never by hand and never with a saw merely carried; any saw sets the upgrade; handsaws an old save
+/// holds as a plain stack come back as unworn ones; and a log sawn gives what its stump split gives.
 /// </summary>
 public sealed class SawingTests
 {
@@ -54,14 +54,24 @@ public sealed class SawingTests
     }
 
     [Fact]
-    public void AWornHandsawFromAnOldSaveStillLoads()
+    public void HandsawsStackedInAnOldSaveComeBackAsUnwornOnes()
     {
-        var dropped = new List<string>();
-        var saved = new PlayerSaveData.ToolData { Name = SaveNames.NameOf(Saw), UsesLeft = 3, MaxUses = 128 };
-        var restored = InventorySaveCodec.ImportInstance(7, saved, dropped);
-        Assert.NotNull(restored);
-        Assert.Empty(dropped);
-        Assert.Equal(Saw, restored!.DefinitionId);
+        var name = SaveNames.NameOf(Saw);
+        var inventory = Inventory.Empty();
+        inventory.Import(new PlayerSaveData.InventoryData
+        {
+            Misc = [new PlayerSaveData.StackData { Name = name, Count = 2 }],
+            Hotbar = [new PlayerSaveData.HotbarSlotData { IsTool = false, Name = name }],
+        });
+        Assert.Equal(2, inventory.CountFor(Saw));
+        Assert.All(inventory.Tools, saw => Assert.Equal(1f, saw.DurabilityFraction));
+        Assert.Equal(Saw, inventory.IdAt(0));
+
+        var chest = ChestSaveCodec.Import(new StationSaveData.ChestData
+        {
+            SlotCount = 4, Slots = [new StationSaveData.ChestSlotData { Slot = 1, Name = name, Count = 2 }],
+        }, [])!;
+        Assert.Equal(2, chest.CountOf(Saw));
     }
 
     [Fact]

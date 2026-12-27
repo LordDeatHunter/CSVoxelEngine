@@ -5,6 +5,8 @@ using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
 using VoxelEngine.Player;
+using VoxelEngine.Saves;
+using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
@@ -12,9 +14,9 @@ namespace VoxelEngine.Tests.Interaction;
 
 /// <summary>
 /// A workbench's upgrades (<see cref="StationUpgrade"/>): a right-click with an upgrade's item sets it on both halves and
-/// spends one (creative spends nothing), a copy already there is refused for free, a crouched empty hand takes back the
-/// last listed one set, a plain click still places against the bench, breaking either half drops every upgrade with the
-/// bench, each half shows only the upgrades it carries, and a recipe naming an upgrade crafts only near a bench that
+/// spends one (creative spends nothing), a copy already there is refused for free, its tool keeps the wear of every craft
+/// through the window's take, a break and a save, a plain click still opens the bench, breaking either half drops every
+/// upgrade with the bench, each half shows only the upgrades it carries, and a recipe naming an upgrade crafts only near a bench that
 /// carries it itself.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -67,18 +69,6 @@ public sealed class WorkbenchUpgradeTests : IDisposable
         Assert.True(_world.Player.Inventory.PickBlock(id));
     }
 
-    private void EmptyHand()
-    {
-        var inventory = _world.Player.Inventory;
-        for (var i = 0; i < Inventory.SlotCount; i++)
-        {
-            if (inventory.IdAt(i) != 0) continue;
-            inventory.Select(i);
-            return;
-        }
-        Assert.Fail("no empty hotbar slot");
-    }
-
     // A right-click aimed at the top of the cell, which a bench's hitbox covers wall to wall
     private bool Click(Vector3 cell, bool sneaking = false, bool creative = false)
     {
@@ -105,6 +95,7 @@ public sealed class WorkbenchUpgradeTests : IDisposable
         Assert.Equal(1, _world.Player.Inventory.CountFor(First.ItemId));
 
         // The second is refused: the click is claimed, nothing spent, nothing changed
+        Assert.True(_world.Player.Inventory.PickBlock(First.ItemId));
         Assert.True(Click(new Vector3(x, _y, 6)));
         Assert.Equal(state, _world.StateAt(x, _y, 6));
         Assert.Equal(1, _world.Player.Inventory.CountFor(First.ItemId));
@@ -120,33 +111,90 @@ public sealed class WorkbenchUpgradeTests : IDisposable
         Assert.Equal(1, _world.Player.Inventory.CountFor(Last.ItemId));
     }
 
-    [Fact]
-    public void ACrouchedEmptyHandTakesBackTheLastListedUpgradeFirst()
+    // Takes the first upgrade off as a click in the bench's window does, into a pack of its own
+    private bool Take(Vector3 cell, Inventory pack)
     {
-        var x = PlaceBench(8, 6, (byte)(First.StateBit | Last.StateBit));
+        var eye = new Vector3(8.5f, _y + Camera.EyeHeight, 8.5f);
+        return _world.World.Interactions.Upgrades.TryTake(cell.BlockCell(), First.Index, new PlayerContext(pack) { Eye = eye });
+    }
+
+    private static int UsesOf(ItemStack tool) => tool.Get<DurabilityComponent>().UsesLeft;
+
+    [Fact]
+    public void AToolKeepsItsWearOnTheBenchInTheWindowAndInTheDrop()
+    {
+        var x = PlaceBench(8, 6);
         var cell = new Vector3(x, _y, 6);
-        EmptyHand();
+        var inventory = _world.Player.Inventory;
+        Hold(First.ItemId);
+        var held = inventory.GetToolStack(inventory.SelectedToolInstance)!;
+        held.Damage(UsesOf(held) - 5);
+        Assert.True(Click(cell));
 
-        // An uncrouched empty hand changes nothing
-        Click(cell);
-        Assert.True(First.IsSet(_world.StateAt(x, _y, 6)) && Last.IsSet(_world.StateAt(x, _y, 6)));
+        // Two crafts beside the bench wear it by two
+        var recipe = RecipeFor(First);
+        foreach (var ingredient in recipe.Ingredients) inventory.Add(ingredient.Id, ingredient.Count * 2);
+        _world.World.Interactions.Upgrades.RefreshNear(inventory, _world.Player.Position);
+        Assert.True(inventory.TryCraft(recipe, 2, null));
 
-        Assert.True(Click(cell, sneaking: true));
-        var state = _world.StateAt(x, _y, 6);
-        Assert.False(Last.IsSet(state));
-        Assert.True(First.IsSet(state));
-        Assert.Equal(1, _world.Player.Inventory.CountFor(Last.ItemId));
+        // A full pack takes nothing and the tool stays; the first with room takes it, worn, and the next finds none
+        var full = Inventory.Empty();
+        while (full.CanAccept(First.ItemId)) full.Add(First.ItemId);
+        Assert.False(Take(cell, full));
+        Assert.True(First.IsSet(_world.StateAt(x, _y, 6)));
+        var pack = Inventory.Empty();
+        Assert.True(Take(SideOf(x, 6), pack));
+        Assert.Equal(3, UsesOf(Assert.Single(pack.Tools)));
+        Assert.False(Take(cell, Inventory.Empty()));
         var side = SideOf(x, 6);
-        Assert.Equal(state, _world.StateAt((int)side.X, _y, (int)side.Z));
+        Assert.Equal(0, (_world.StateAt(x, _y, 6) | _world.StateAt((int)side.X, _y, (int)side.Z)) & ~3);
 
-        EmptyHand();
-        Assert.True(Click(cell, sneaking: true));
-        Assert.Equal(0, _world.StateAt(x, _y, 6) & ~3);
-        Assert.Equal(1, _world.Player.Inventory.CountFor(First.ItemId));
+        // Set again, a break of the other half drops it as worn
+        Assert.True(inventory.AddInstance(pack.Tools.Single()));
+        Assert.True(inventory.PickBlock(First.ItemId));
+        Assert.True(Click(cell));
+        var before = _world.World.Drops.Count;
+        Assert.True(_world.Break((int)side.X, _y, (int)side.Z));
+        var drop = Assert.Single(_world.World.Drops.Skip(before), d => d.BlockId == First.ItemId);
+        Assert.Equal(3, UsesOf(drop.Instance!));
+    }
 
-        // A bare bench gives nothing back and leaves the click to the rest of the chain
-        EmptyHand();
-        Assert.False(Click(cell, sneaking: true));
+    [Fact]
+    public void ABatchStopsAtTheCraftThatBreaksTheToolWhichLeavesTheBench()
+    {
+        var x = PlaceBench(8, 6, First.StateBit);
+        var inventory = _world.Player.Inventory;
+        var tool = new ItemStack(0, First.ItemId);
+        tool.Damage(UsesOf(tool) - 2);
+        _world.World.StationTools.Put((x, _y, 6), First, tool);
+        var recipe = RecipeFor(First);
+        foreach (var ingredient in recipe.Ingredients) inventory.Add(ingredient.Id, ingredient.Count * 3);
+        _world.World.Interactions.Upgrades.RefreshNear(inventory, _world.Player.Position);
+
+        var before = inventory.CountFor(recipe.ResultId);
+        Assert.True(inventory.TryCraft(recipe, 3, null));
+        Assert.Equal(before + recipe.ResultCount * 2, inventory.CountFor(recipe.ResultId));
+        Assert.False(First.IsSet(_world.StateAt(x, _y, 6)));
+        Assert.False(inventory.TryCraft(recipe));
+    }
+
+    [Fact]
+    public void ASavedToolComesBackWithItsWearAndABenchFromBeforeToolsWereKeptHasAnUnwornOne()
+    {
+        var tools = new StationToolManager();
+        var worn = new ItemStack(0, First.ItemId);
+        worn.Damage(3);
+        tools.Put((1, 2, 3), First, worn);
+        var saved = StationSaveCodec.TryParse(StationSaveCodec.ToBytes(new StationSaveData { StationTools = tools.Capture() }))!;
+
+        var restored = new StationToolManager();
+        Assert.Equal(0, restored.Restore(saved.StationTools));
+        Assert.Equal(UsesOf(worn), UsesOf(restored.ToolAt((1, 2, 3), First)));
+
+        var x = PlaceBench(8, 6, First.StateBit);
+        var pack = Inventory.Empty();
+        Assert.True(Take(new Vector3(x, _y, 6), pack));
+        Assert.Equal(UsesOf(new ItemStack(0, First.ItemId)), UsesOf(Assert.Single(pack.Tools)));
     }
 
     [Fact]
