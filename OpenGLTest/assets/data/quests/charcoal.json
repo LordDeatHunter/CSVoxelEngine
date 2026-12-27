@@ -1,6 +1,6 @@
 {
   "title": "Coal from Wood",
-  "description": "Stack logs into a pile and cover every side of it with dirt, sand, gravel or clay. Strike a fire starter on a log through one last gap, then close it: the pile smolders for a few minutes, smoke seeping through the earth, and leaves about a charcoal a log. Opened too soon, it burns to ash. Charcoal burns like coal. A kiln's bake chamber chars a log at a time too, slowly.",
+  "description": "Stack logs into a pile and cover every side of it with dirt, sand, gravel or clay. Strike a fire starter on a log through one last gap, then close it: the pile smolders for a few minutes, smoke seeping through the earth, and leaves about a charcoal a log. Opened too soon, it burns to ash. Charcoal burns like coal. Later a coke oven does it faster.",
   "icon": "item/charcoal",
   "page": "starting_out",
   "pos": [4, 4],

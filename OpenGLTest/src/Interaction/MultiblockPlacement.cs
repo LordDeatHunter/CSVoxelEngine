@@ -5,19 +5,21 @@ using VoxelEngine.Content.Shapes;
 namespace VoxelEngine.Interaction;
 
 /// <summary>
-/// GL-free search for the cubic volume (<c>size</c> cells along every edge) a right-click meant,
+/// GL-free search for the build a right-click meant, given the structure's pattern,
 /// shared by the converter item's world hook and the tests.
 ///
 /// <para>
-/// The clicked cell lies on the volume's front face, and the volume always extends <b>into</b>
-/// the face that was hit (away from the player). Which of the volumes whose front face holds that
-/// cell is taken is decided in screen terms, "right" being the player's screen-right when looking
+/// The clicked cell is a block of the structure with nothing of the structure before the face that was hit, and the
+/// volume extends <b>into</b> that face (away from the player). In a cube that is a cell of the front layer; a shape with
+/// steps or gaps can be clicked on a deeper one too, the shallowest reading taken first. Which of the volumes that hold the
+/// cell is taken is decided in
+/// screen terms, "right" being the player's screen-right when looking
 /// at the face and "down" the opposite of screen-up: the volume reaching farthest right wins, and
 /// among those the one reaching farthest down. For a 2x2x2 that is the order right-down,
 /// right-up, left-down, left-up over the four volumes the clicked corner belongs to. The first
-/// candidate whose cells are all the source block wins, so building a neat cube and clicking any
-/// of its front cells always converts that cube. A cell inside the volume, touching none of its
-/// faces (<see cref="Multiblock.IsInterior"/>), may be air instead, so a hollow shell qualifies.
+/// candidate whose every cell holds what the pattern asks for wins, so building the structure and clicking any
+/// of its front cells always converts it. The inside of a cube may be air instead, so a hollow shell qualifies; a cell
+/// that is no part of the structure may hold anything, unless the pattern wants it empty.
 /// </para>
 /// <para>
 /// The structure's opening ends up facing the player: on a side face that is the hit normal
@@ -28,14 +30,14 @@ namespace VoxelEngine.Interaction;
 public static class MultiblockPlacement
 {
     /// <summary>
-    /// Finds the <paramref name="size"/>-cell volume a click on <paramref name="clickedCell"/>'s
+    /// Finds the build of <paramref name="pattern"/> a click on <paramref name="clickedCell"/>'s
     /// <paramref name="hitNormal"/> face means, reading the world through
-    /// <paramref name="blockAt"/> (an unloaded cell must read as air, i.e. never
-    /// <paramref name="sourceId"/>). Returns the volume's minimum corner as
+    /// <paramref name="blockAt"/> (an unloaded cell must read as air, i.e. never a block of the pattern).
+    /// Returns the cell its anchor goes into as
     /// <paramref name="anchor"/> and the facing of the structure's front (an engine face index
-    /// 0..3), or false when no candidate is built entirely from <paramref name="sourceId"/>.
+    /// 0..3), or false when no candidate is built entirely as the pattern asks.
     /// </summary>
-    public static bool TryFindVolume(Func<int, int, int, ushort> blockAt, ushort sourceId, int size,
+    public static bool TryFindVolume(Func<int, int, int, ushort> blockAt, MultiblockPattern pattern,
         Vector3 clickedCell, Vector3 hitNormal, Vector3 viewForward, out Vector3 anchor, out int facing)
     {
         anchor = Vector3.Zero;
@@ -58,58 +60,59 @@ public static class MultiblockPlacement
             facing = MultiblockShape.FacingOf(-horizontal);
         }
 
-        if (facing < 0 || !MultiblockShape.IsValidSize(size)) return false;
+        if (facing < 0) return false;
 
         var right = Vector3.Cross(screenUp, normal);
         var depth = -normal;
+        var extent = pattern.SizeAt(facing).Extent;
+        var (rights, ups, deeps) = (Along(extent, right), Along(extent, screenUp), Along(extent, depth));
         var (clickX, clickY, clickZ) = VoxelCoords.BlockCellOf(clickedCell);
 
-        // A candidate's front face spans right steps rightStart..rightStart + size - 1 and up
-        // steps upStart..upStart + size - 1 from the clicked cell: rightmost first, then lowest
-        for (var rightStart = 0; rightStart > -size; rightStart--)
-        for (var upStart = 1 - size; upStart <= 0; upStart++)
+        // Where in the volume the clicked cell is: `deep` cells behind its face, `left` from its left edge, `below` from
+        // its lower one. A volume reaching farther right or down holds the cell nearer its left or its upper edge
+        for (var deep = 0; deep < deeps; deep++)
+        for (var left = 0; left < rights; left++)
+        for (var below = ups - 1; below >= 0; below--)
         {
-            if (TryCandidate(blockAt, sourceId, size, clickX, clickY, clickZ,
-                    right * rightStart, screenUp * upStart, right, screenUp, depth, out anchor))
-                return true;
+            var (x, y, z) = VoxelCoords.BlockCellOf(
+                FromEdge(right, left, rights) + FromEdge(screenUp, below, ups) + FromEdge(depth, deep, deeps));
+            if (pattern.PartAt(facing, x, y, z) == null || CoversFace(pattern, facing, x, y, z, normal)
+                || !Holds(blockAt, pattern, facing, clickX - x, clickY - y, clickZ - z))
+                continue;
+            var (ax, ay, az) = pattern.AnchorAt(facing);
+            anchor = new Vector3(clickX - x + ax, clickY - y + ay, clickZ - z + az);
+            return true;
         }
 
         facing = -1;
         return false;
     }
 
-    /// <summary>Whether the candidate volume whose front face starts at the clicked cell moved
-    /// by <paramref name="rightOrigin"/> + <paramref name="upOrigin"/> is all source block (or air
-    /// inside it); its minimum corner on every axis (whatever the facing) is the anchor.</summary>
-    private static bool TryCandidate(Func<int, int, int, ushort> blockAt, ushort sourceId, int size,
-        int clickX, int clickY, int clickZ, Vector3 rightOrigin, Vector3 upOrigin,
-        Vector3 right, Vector3 up, Vector3 depth, out Vector3 anchor)
+    // Whether the pattern has a cell of the structure right before the face, so the face could not have been clicked
+    private static bool CoversFace(MultiblockPattern pattern, int facing, int x, int y, int z, Vector3 normal) =>
+        pattern.PartAt(facing, x + (int)normal.X, y + (int)normal.Y, z + (int)normal.Z) != null;
+
+    // Whether the volume whose low corner is the cell given holds what the pattern asks for in every cell
+    private static bool Holds(Func<int, int, int, ushort> blockAt, MultiblockPattern pattern, int facing, int x, int y, int z)
     {
-        anchor = Vector3.Zero;
-        var minX = int.MaxValue;
-        var minY = int.MaxValue;
-        var minZ = int.MaxValue;
-
-        for (var a = 0; a < size; a++)
-        for (var b = 0; b < size; b++)
-        for (var k = 0; k < size; k++)
+        var (ax, ay, az) = pattern.AnchorAt(facing);
+        foreach (var part in pattern.CellsAt(facing))
         {
-            var offset = rightOrigin + upOrigin + right * a + up * b + depth * k;
-            var x = clickX + (int)MathF.Round(offset.X);
-            var y = clickY + (int)MathF.Round(offset.Y);
-            var z = clickZ + (int)MathF.Round(offset.Z);
-
-            var id = blockAt(x, y, z);
-            if (id != sourceId && !(id == 0 && Multiblock.IsInterior(a, b, k, size))) return false;
-
-            if (x < minX) minX = x;
-            if (y < minY) minY = y;
-            if (z < minZ) minZ = z;
+            var id = blockAt(x + ax + part.X, y + ay + part.Y, z + az + part.Z);
+            if (id != part.Cell.Id && !(id == BlockType.Air && part.Cell.Optional)) return false;
         }
-
-        anchor = new Vector3(minX, minY, minZ);
+        foreach (var (dx, dy, dz) in pattern.EmptiesAt(facing))
+            if (blockAt(x + ax + dx, y + ay + dy, z + az + dz) != BlockType.Air)
+                return false;
         return true;
     }
+
+    // How many cells the volume has along a unit axis, whichever way it points
+    private static int Along(Vector3 extent, Vector3 axis) => (int)MathF.Round(MathF.Abs(Vector3.Dot(extent, axis)));
+
+    // The offset, from the volume's low side, of the cell `step` cells along the axis from the side it starts at
+    private static Vector3 FromEdge(Vector3 axis, int step, int cells) =>
+        axis.X + axis.Y + axis.Z > 0f ? axis * step : -axis * (cells - 1 - step);
 
     /// <summary>The unit axis a vector points most strongly along.</summary>
     private static Vector3 SnapToAxis(Vector3 v)

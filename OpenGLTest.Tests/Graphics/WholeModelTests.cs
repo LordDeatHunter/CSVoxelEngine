@@ -22,7 +22,7 @@ public sealed class WholeModelTests
     [Fact]
     public void MachineAndStationFacesKeepTheBlockTextureScale()
     {
-        var stations = Baked().Where(t => t.Power != null || t.MultiblockSize > 0 || t.IsBellows ||
+        var stations = Baked().Where(t => t.Power != null || t.Multiblock != null || t.IsBellows ||
             t.Renderer == BlockRenderer.Quern || t.WorkStation != null || t.Tanning != null || t.IsFaucet ||
             t.SpellBuilder || t.SideHalfId != 0);
         Assert.NotEmpty(stations);
@@ -108,7 +108,7 @@ public sealed class WholeModelTests
     [Fact]
     public void AMultiblockIsDrawnWholeInsideOneCell()
     {
-        var anchors = Baked().Where(t => t.MultiblockSize > 1).ToArray();
+        var anchors = Baked().Where(t => t.Multiblock != null).ToArray();
         Assert.NotEmpty(anchors);
         foreach (var anchor in anchors)
         {
@@ -121,7 +121,7 @@ public sealed class WholeModelTests
     [Fact]
     public void AShapeSpunInPlaceTurnsAboutTheMiddleOfWhatIsDrawn()
     {
-        foreach (var type in Baked().Where(t => t.MultiblockSize <= 1))
+        foreach (var type in Baked().Where(t => t.Multiblock == null))
         {
             var whole = BlockCubeCache.WholeModel(type, visualCenter: true);
             var (min, max) = Bounds(whole.Quads);

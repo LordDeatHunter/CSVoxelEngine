@@ -49,21 +49,21 @@ public static class SteamSupply
     private static SteamReach OfBoiler(ChunkManager chunks, KilnManager kilns, (int X, int Y, int Z) cell,
         Func<(int X, int Y, int Z), bool> pipedWater)
     {
-        if (!Multiblock.TryResolveAnchor(chunks, cell.X, cell.Y, cell.Z, out var anchor, out _, out var type)
+        if (!Multiblock.TryResolveAnchor(chunks, cell.X, cell.Y, cell.Z, out var anchor, out var facing, out var type)
             || type?.Kiln is not { Boiler: true })
             return SteamReach.NoBoiler;
         if (kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z) is not { Lit: true }) return SteamReach.Unlit;
-        return Watered(chunks, anchor, type, pipedWater) ? SteamReach.Steams : SteamReach.Dry;
+        return Watered(chunks, anchor, facing, type, pipedWater) ? SteamReach.Steams : SteamReach.Dry;
     }
 
     // Water against any cell of the boiler from outside it, or piped to one
-    private static bool Watered(ChunkManager chunks, Vector3 anchor, BlockType boiler,
+    private static bool Watered(ChunkManager chunks, Vector3 anchor, int facing, BlockType boiler,
         Func<(int X, int Y, int Z), bool> pipedWater)
     {
         var (ax, ay, az) = ((int)anchor.X, (int)anchor.Y, (int)anchor.Z);
-        foreach (var (ox, oy, oz) in Multiblock.Offsets(boiler.MultiblockSize))
+        foreach (var part in boiler.Multiblock!.CellsAt(facing))
         {
-            var cell = (ax + ox, ay + oy, az + oz);
+            var cell = (ax + part.X, ay + part.Y, az + part.Z);
             if (pipedWater(cell)) return true;
             foreach (var (dx, dy, dz) in Logistics.SideRoles.Faces)
             {

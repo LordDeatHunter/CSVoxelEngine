@@ -1,0 +1,9 @@
+{
+  // A log charred: a charcoal each, as a covered pile leaves at best.
+  "tag": "log",
+  "inputCount": 1,
+  "result": "item/charcoal",
+  "count": 1,
+  "seconds": 2,
+  "liquidMl": 125
+}

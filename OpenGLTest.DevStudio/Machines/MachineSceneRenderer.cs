@@ -54,7 +54,7 @@ internal sealed class MachineSceneRenderer : IDisposable
         }
 
         _scene.BindWorldTextures();
-        var corner = new Vector3(-state.Size * 0.5f, state.Lift, -state.Size * 0.5f);
+        var corner = state.OwnCell + new Vector3(-state.Size.X * 0.5f, state.Lift, -state.Size.Z * 0.5f);
         var stand = Matrix4x4.CreateTranslation(corner);
         if (_body != null) _scene.Draw(_body, stand, viewProj);
         for (var i = 0; i < _parts.Length; i++)

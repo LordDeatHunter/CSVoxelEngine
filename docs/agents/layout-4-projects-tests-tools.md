@@ -106,6 +106,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   ChunkColumnRings (chunk columns nearest ring first, for the worldgen site searches),
                                #   SyntheticGear (gear items with made-up abilities and modifiers), TowerSiteFixture
                                #   (synthetic tower sites of any radius, floor count and turn), CaveTestWorld,
+                               #   CubeCells (a cube multiblock's cells, worked out apart from its pattern),
                                #   CoplanarFaces (the faces of posed parts that would z-fight),
                                #   UiFonts (the two UI fonts baked headlessly, for label-fit tests)
                                #   (a carved, evenly lit cave for the cave spawn searches), StorageCells (cells with
@@ -643,6 +644,8 @@ tools/                                # asset generators: models, animation clip
                                       #   machinery; it never writes the painted skins or sprites; --check
   generate-desert-fauna-models.py     # deterministic vulture and giant_scarab .bbmodels (rigs, clips, embedded skins) on
                                       #   mob_rig_kit; USER_TODO.md
+  generate-coke-oven-art.py           # the coke oven's tiles, fire bricks, bronze plating, treated planks, creosote; USER_TODO.md
+  generate-coke-oven-model.py         # models/block/coke_oven.json, the 2x4x2 tower (CokeOvenLayout mirrors its spots)
   generate-charcoal-heap-tiles.py     # placeholder side and end tiles of the charred log a charcoal pile leaves; USER_TODO.md
   generate-mineral-art.py             # the sulfur, saltpeter and magnetite tiles and the sulfur, saltpeter, magnetite pebble,
                                       #   charcoal and black powder sprites; an argument writes a 1x/8x contact sheet

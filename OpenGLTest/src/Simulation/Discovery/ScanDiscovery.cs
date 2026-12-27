@@ -1,7 +1,6 @@
 using System.Linq;
 using VoxelEngine.Content.Arcana;
 using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
 using VoxelEngine.Saves;
@@ -44,7 +43,7 @@ internal static class ScanDiscovery
     {
         if (BlockType.ById[id] is not { } block) return id;
         if (block.MultiblockAnchorId != 0) return block.MultiblockAnchorId;
-        if (block.HasItem || MultiblockPattern.Of(block) != null) return id;
+        if (block.HasItem || block.Multiblock != null) return id;
         if (block.ItemBlockId != 0) return block.ItemBlockId;
         foreach (var item in ItemRegistry.All)
             if (IsSetDownAs(item, block)) return item.Id;

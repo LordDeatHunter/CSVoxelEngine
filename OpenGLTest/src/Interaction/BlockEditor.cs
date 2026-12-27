@@ -172,7 +172,7 @@ internal sealed class BlockEditor
         // Mining any cell of a multiblock takes the whole structure apart instead of leaving
         // invisible part cells standing (see RevertMultiblock)
         else if (Multiblock.IsMultiblockCell(brokenId))
-            RevertMultiblock(blockPos, brokenId, chunk, dropsLoot);
+            RevertMultiblock(blockPos, brokenId, brokenState, chunk, dropsLoot);
         // Either half of a door takes the other down with it and drops the door once (see
         // RemoveTallBlock)
         else if (TallBlock.TryGetPartner(brokenId, brokenState, blockPos, out var partnerCell, out var partnerId))
@@ -438,42 +438,38 @@ internal sealed class BlockEditor
     }
 
     /// <summary>
-    /// Converts the volume (the anchor's size) of <paramref name="sourceId"/> that the clicked face belongs
-    /// to into the <paramref name="anchorId"/> multiblock, opening toward the player
+    /// Converts the build of <paramref name="anchorType"/>'s pattern that the clicked face belongs
+    /// to into that multiblock, opening toward the player
     /// (see <see cref="MultiblockPlacement.TryFindVolume"/>). The clicked cell's chunk remeshes
     /// synchronously so the click frame already shows the structure; the rest of the touched
-    /// chunks rebuild asynchronously, exactly as a felled tree's do. A source block built into the
-    /// volume's interior (<see cref="Multiblock.IsInterior"/>) is handed back as a drop in front of
-    /// the clicked face, since a revert leaves the interior empty. Returns whether a volume was
+    /// chunks rebuild asynchronously, exactly as a felled tree's do. A block built into the inside of a cube
+    /// (<see cref="MultiblockPattern.Cell.Optional"/>) is handed back as a drop in front of
+    /// the clicked face, since a revert leaves the inside empty. Returns whether a build was
     /// converted.
     /// </summary>
-    internal bool TryConvertMultiblock(Vector3 hitCell, Vector3 hitNormal, ushort sourceId, ushort anchorId,
-        Vector3 viewDirection)
+    internal bool TryConvertMultiblock(Vector3 hitCell, Vector3 hitNormal, BlockType anchorType, Vector3 viewDirection)
     {
-        if (BlockType.ById[anchorId] is not { } anchorType) return false;
-        if (!MultiblockPlacement.TryFindVolume(_chunkManager.GetBlockGlobal, sourceId, anchorType.MultiblockSize, hitCell,
-                hitNormal, viewDirection, out var anchor, out var facing))
+        if (anchorType.Multiblock is not { } pattern
+            || !MultiblockPlacement.TryFindVolume(_chunkManager.GetBlockGlobal, pattern, hitCell, hitNormal, viewDirection,
+                out var anchor, out var facing))
             return false;
 
         // A live falling cube owns its cell: never bury one inside the structure
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(anchorType.MultiblockSize))
+        foreach (var cell in pattern.CellsAt(facing))
         {
-            if (_falling.OverlapsAny((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz))
+            if (_falling.OverlapsAny((int)anchor.X + cell.X, (int)anchor.Y + cell.Y, (int)anchor.Z + cell.Z))
                 return false;
         }
 
         // A client's convert is a prediction and drops nothing; the server hands the brick back
         if (!_clientMode)
         {
-            var size = anchorType.MultiblockSize;
-            var interior = 0;
-            foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
+            foreach (var cell in pattern.CellsAt(facing))
             {
-                if (Multiblock.IsInterior(dx, dy, dz, size)
-                    && _chunkManager.GetBlockGlobal((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz) == sourceId)
-                    interior++;
+                if (cell.Cell.Optional
+                    && _chunkManager.GetBlockGlobal((int)anchor.X + cell.X, (int)anchor.Y + cell.Y, (int)anchor.Z + cell.Z) == cell.Cell.Id)
+                    _dropManager.Spawn(cell.Cell.Id, hitCell + hitNormal);
             }
-            _dropManager.Spawn(sourceId, hitCell + hitNormal, interior);
         }
 
         var touchedChunks = new HashSet<Vector3>();
@@ -489,38 +485,29 @@ internal sealed class BlockEditor
         OnMultiblockConverted(anchor, facing, anchorType);
         // A client forwards every cell (the anchor and its parts, each with the facing and
         // offset in its state byte), so the server holds the same structure
-        RaiseBlockEditedMultiblock(anchor, anchorType);
+        foreach (var cell in pattern.CellsAt(facing))
+            RaiseBlockEdited(anchor + cell.Offset);
         return true;
-    }
-
-    /// <summary><see cref="RaiseBlockEdited"/> over every cell of the structure at
-    /// <paramref name="anchor"/>.</summary>
-    private void RaiseBlockEditedMultiblock(Vector3 anchor, BlockType anchorType)
-    {
-        if (BlockEdited == null)
-            return;
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(anchorType.MultiblockSize))
-            RaiseBlockEdited(anchor + new Vector3(dx, dy, dz));
     }
 
     /// <summary>
     /// Mining any cell of a multiblock takes the whole structure down: the other cells go
-    /// back to the source block in one batch and the mined cell rolls the structure's loot when
-    /// <paramref name="dropsLoot"/> (not for a creative break, and never on a client, whose break
+    /// back to their own blocks in one batch and the mined cell rolls the structure's loot (the block the cell was
+    /// built from, for a structure without a loot table) when <paramref name="dropsLoot"/> (not for a creative break, and never on a client, whose break
     /// is a prediction). An orphaned cell (its anchor already blasted away) just pops on its own.
     /// </summary>
-    private void RevertMultiblock(Vector3 blockPos, ushort brokenId, Chunk chunk, bool dropsLoot)
+    private void RevertMultiblock(Vector3 blockPos, ushort brokenId, byte brokenState, Chunk chunk, bool dropsLoot)
     {
         if (!Multiblock.TryResolveAnchor(_chunkManager, (int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z,
-                out var anchor, out _, out var anchorType) || anchorType == null)
+                out var anchor, out var facing, out var anchorType) || anchorType == null)
         {
             if (chunk.RemoveBlockAt(blockPos, _chunkManager) && dropsLoot)
-                _dropManager.SpawnLoot(brokenId, blockPos);
+                _dropManager.SpawnLoot(brokenId, blockPos, state: brokenState);
             return;
         }
 
         var touchedChunks = new HashSet<Vector3>();
-        Multiblock.Revert(_chunkManager, anchor, anchorType, blockPos, touchedChunks);
+        Multiblock.Revert(_chunkManager, anchor, facing, anchorType, blockPos, touchedChunks);
 
         _chunkManager.ImmediateRemeshWithBorders(VoxelCoords.ChunkPosOf(blockPos), blockPos);
         foreach (var chunkPos in touchedChunks)
@@ -531,16 +518,16 @@ internal sealed class BlockEditor
 
         if (dropsLoot)
         {
-            _dropManager.SpawnLoot(brokenId, blockPos);
+            _dropManager.SpawnLoot(brokenId, blockPos, state: brokenState);
             _dropManager.SpawnFitting(anchorType.Id, blockPos);
         }
 
         OnMultiblockBroken(anchor, anchorType, blockPos);
-        // The other cells went back to the source block: a client forwards them too, or
+        // The other cells went back to their blocks: a client forwards them too, or
         // the server would keep invisible part cells standing (RemoveBlock reports the mined one)
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(anchorType.MultiblockSize))
+        foreach (var placed in anchorType.Multiblock!.CellsAt(facing))
         {
-            var cell = anchor + new Vector3(dx, dy, dz);
+            var cell = anchor + placed.Offset;
             if (cell != blockPos)
                 RaiseBlockEdited(cell);
         }
@@ -583,6 +570,8 @@ internal sealed class BlockEditor
             _kilns.Ensure(anchor, facing, anchorType.Id);
         if (anchorType.Bloomery != null)
             _world.Smithing.Bloomeries.Ensure(anchor, facing, anchorType.Id);
+        if (anchorType.CokeOven != null)
+            _world.Smithing.CokeOvens.Ensure(anchor, facing, anchorType.Id);
     }
 
     /// <summary>Runs right after a structure came down, so the managers that owned it can hand
@@ -595,6 +584,8 @@ internal sealed class BlockEditor
             _kilns.NotifyBlockRemoved(anchor, blockPos, _clientMode ? null : _dropManager);
         if (anchorType.Bloomery != null)
             _world.Smithing.Bloomeries.NotifyBlockRemoved(anchor, blockPos, _clientMode ? null : _dropManager);
+        if (anchorType.CokeOven != null)
+            _world.Smithing.CokeOvens.NotifyBlockRemoved(anchor, blockPos, _clientMode ? null : _dropManager);
     }
 
     // Scratch for ThudTree: the landed blocks, split into canopy and trunk

@@ -164,9 +164,9 @@ public sealed class MachinePreviewStateTests
                 Assert.NotEmpty(state.Embers);
                 Assert.All(state.Embers, bed =>
                 {
-                    Assert.InRange(bed.Center.X, 0f, state.Size);
-                    Assert.InRange(bed.Center.Y, 0f, state.Size);
-                    Assert.InRange(bed.Center.Z, 0f, state.Size);
+                    Assert.InRange(bed.Center.X, 0f, (float)state.Size.X);
+                    Assert.InRange(bed.Center.Y, 0f, (float)state.Size.Y);
+                    Assert.InRange(bed.Center.Z, 0f, (float)state.Size.Z);
                     Assert.True(bed.Alpha > 0f);
                 });
             }

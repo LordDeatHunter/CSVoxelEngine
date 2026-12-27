@@ -754,6 +754,10 @@ public sealed class BlockDefinition
     /// <see cref="Kiln"/>.</summary>
     public BloomeryDefinition? Bloomery { get; set; }
 
+    /// <summary>Marks a multiblock anchor as a coke oven (dry-burns a sealed batch) and sizes it. Only legal on the
+    /// <c>"multiblock"</c> renderer, and never together with <see cref="Kiln"/> or <see cref="Bloomery"/>.</summary>
+    public CokeOvenDefinition? CokeOven { get; set; }
+
     /// <summary>Marks the block as a work station (an anvil, a fleshing beam, a leather table): a stack of one input
     /// lies on it and its tool works a recipe from its folder out of the stack. Only legal on a plain model block.</summary>
     public WorkStationDefinition? Workstation { get; set; }
@@ -1126,9 +1130,9 @@ public sealed class BlockDefinition
     }
 
     /// <summary>
-    /// The two other blocks a multiblock anchor is tied to (the invisible cells that fill the
-    /// rest of its volume, and the plain block the structure is built from and reverts to) and
-    /// the volume's edge length.
+    /// What a multiblock anchor is built from: the block that fills the rest of its cells once it stands (invisible, the
+    /// anchor draws the whole structure), and the plain blocks it is built of and reverts to, either a cube of one
+    /// (<see cref="Source"/>, <see cref="Size"/>) or any shape of any blocks (<see cref="Layers"/>, <see cref="Key"/>).
     /// </summary>
     public sealed class MultiblockDefinition
     {
@@ -1136,20 +1140,31 @@ public sealed class BlockDefinition
         /// <c>"multiblock_part"</c> renderer.</summary>
         public string? Part { get; set; }
 
-        /// <summary>Plain block the volume is built from, and what each cell turns back
-        /// into when the structure is broken, e.g. <c>"block/mud_bricks"</c>.</summary>
+        /// <summary>Plain block a cube is built from, and what each cell turns back
+        /// into when the structure is broken, e.g. <c>"block/mud_bricks"</c>. Not with <see cref="Layers"/>.</summary>
         public string? Source { get; set; }
 
-        /// <summary>Edge length of the cubic volume in cells, 2..4; default 2 (the kiln). The
+        /// <summary>Edge length of the cube in cells, 2..4; default 2 (the kiln). The
         /// model is authored in 0..16 * size model units.</summary>
         public int? Size { get; set; }
 
-        /// <summary>The structure's shape when it is not the whole cubic volume: one <c>{min, max}</c> box or an
-        /// array of them in volume cell space (0..size), authored with the front on north like the model. Every
-        /// cell of the volume must hold a piece of it. Omitted, every cell is a full cube.</summary>
+        /// <summary>
+        /// A structure of any shape, drawn from the ground up: each layer its rows from the front (north) back, each row
+        /// its cells from west to east, the way the model and the boxes are authored and a structure template is drawn.
+        /// A letter is a block of <see cref="Key"/>, a space a cell that is no part of the structure and is left alone,
+        /// and a dot one that must be air for it to form. At most 4 cells a side.
+        /// </summary>
+        public string[][]? Layers { get; set; }
+
+        /// <summary>The block each letter of <see cref="Layers"/> stands for: <c>{"S": "block/stone_bricks"}</c>.</summary>
+        public Dictionary<string, string>? Key { get; set; }
+
+        /// <summary>The structure's shape when it does not fill its cells: one <c>{min, max}</c> box or an
+        /// array of them in volume cell space, authored with the front on north like the model. Every
+        /// cell of the structure must hold a piece of it, and no other cell may. Omitted, every cell is a full cube.</summary>
         public JsonElement Boxes { get; set; }
 
-        /// <summary>A found part the structure needs: the source blocks only become it when a right-click fits this
+        /// <summary>A found part the structure needs: the blocks only become it when a right-click fits this
         /// item into the finished shell, and breaking it hands the item back. Omitted, a bare hand builds it.</summary>
         public FittingDefinition? Fitting { get; set; }
     }
@@ -1212,6 +1227,13 @@ public sealed class BlockDefinition
         /// crucible).</summary>
         public int? VesselMl { get; set; }
 
+        /// <summary>A cold molten material with <c>burnSeconds</c> its fire also burns, out of a tank of its own that a
+        /// fluid pipe or a bucket fills. Needs <see cref="LiquidMl"/>.</summary>
+        public string? Liquid { get; set; }
+
+        /// <summary>Milliliters of <see cref="Liquid"/> the tank holds, 1..60000.</summary>
+        public int? LiquidMl { get; set; }
+
         /// <summary>How a smeltery carburizes iron blooms into steel; null when it does not.</summary>
         public CarburizeDefinition? Carburize { get; set; }
     }
@@ -1230,6 +1252,26 @@ public sealed class BlockDefinition
         /// <summary>A found part the carburizer needs fitted (a right-click with it on the smeltery) before anything
         /// packs into it; optional.</summary>
         public FittingDefinition? Fitting { get; set; }
+    }
+
+    /// <summary>The <c>"cokeOven"</c> object of a coke oven anchor; every field is required
+    /// (<see cref="Stations.CokeOvenProfile"/>).</summary>
+    public sealed class CokeOvenDefinition
+    {
+        /// <summary>Charges of one recipe a batch holds, 1..64.</summary>
+        public int LoadCap { get; set; }
+
+        /// <summary>Units of fuel the firebox holds, 1..64.</summary>
+        public int FuelCap { get; set; }
+
+        /// <summary>Seconds of fire every batch takes on top of its charges.</summary>
+        public float KindleSeconds { get; set; }
+
+        /// <summary>The cold molten material its batches sweat out.</summary>
+        public string? Liquid { get; set; }
+
+        /// <summary>Milliliters of it the trough holds, 1..60000.</summary>
+        public int TankMl { get; set; }
     }
 
     /// <summary>The <c>"bloomery"</c> object of a bloomery anchor: <c>{"oreCap": 4, "fuelCap": 4}</c>, both

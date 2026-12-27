@@ -72,6 +72,10 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
             if (StationPasses.InView(frustum, anchor, StationDisplayConfig.StructureReach))
                 DrawBloomery(anchor, facing, state, viewProj, ref atlasBound);
 
+        foreach (var (anchor, state) in smithing.CokeOvens.View())
+            if (StationPasses.InView(frustum, anchor, StationDisplayConfig.StructureReach))
+                DrawCokeOven(anchor, state, viewProj, ref atlasBound);
+
         var now = owner.Lighting.Time;
         foreach (var (cell, state) in smithing.WorkStations.View())
             DrawWorkStation(cell, state, now, frustum, viewProj, ref atlasBound);
@@ -132,6 +136,35 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
             BloomeryLayout.ToWorld(anchor, facing, BloomeryLayout.HeatingLocal), yaw, PieceSize, light, viewProj, ref atlasBound);
         DrawPile(state.Heating.ResultId, state.Heating.ResultCount, 1f,
             BloomeryLayout.ToWorld(anchor, facing, BloomeryLayout.HeatedLocal), yaw, PieceSize, light, viewProj, ref atlasBound);
+    }
+
+    // The embers and the stored fuel in the firebox and the creosote in the trough; the chamber is shut
+    private void DrawCokeOven(Vector3 anchor, CokeOvenState state, Matrix4x4 viewProj, ref bool atlasBound)
+    {
+        var yaw = KilnRenderer.OpeningYaw(state.Facing);
+        if (state.Lit || state.LiquidMl > 0) stations.BindAtlas(ref atlasBound);
+        if (state.Lit)
+            stations.DrawEmberBed(CokeOvenLayout.ToWorld(anchor, state.Facing, CokeOvenLayout.EmberLocal), CokeOvenLayout.EmberSize,
+                yaw, 1f, viewProj);
+        if (state.LiquidMl > 0)
+            stations.DrawLiquidSurface(CokeOvenLayout.ToWorld(anchor, state.Facing,
+                    CokeOvenLayout.LiquidLocal(state.LiquidMl / (float)Math.Max(1, state.Profile.TankMl))),
+                CokeOvenLayout.TroughSize, yaw, state.Profile.LiquidId, viewProj);
+
+        if (state.Fuel <= 0 || !StationFuel.IsSolid(state.FuelItemId)
+            || stations.BindStationMesh(state.FuelItemId, ref atlasBound) is not { } mesh)
+            return;
+        var light = owner.LightAt(CokeOvenLayout.ToWorld(anchor, state.Facing, CokeOvenLayout.MouthLocal));
+        var isItem = ItemRegistry.IsItem(state.FuelItemId);
+        var orient = isItem ? SpritePose.LyingFaceUp(yaw) : Matrix4x4.CreateRotationY(yaw);
+        var lift = isItem ? SpritePose.RestingLift(PieceSize) : PieceSize * 0.5f;
+        for (var i = 0; i < state.Fuel; i++)
+        {
+            var at = CokeOvenLayout.ToWorld(anchor, state.Facing, CokeOvenLayout.FuelLocal(i, lift * 2f)) + new Vector3(0f, lift, 0f);
+            var placed = Matrix4x4.CreateScale(PieceSize) * orient * Matrix4x4.CreateTranslation(at);
+            owner.SetDrawUniforms(placed, placed * viewProj, 1f, light);
+            mesh.Render();
+        }
     }
 
     // The stored fuel as a bed on the hearth floor (BloomeryLayout.FuelSlotLocal): sprites lie face-up on it,

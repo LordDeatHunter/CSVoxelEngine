@@ -310,9 +310,9 @@ internal static class StructureLoader
             _ => throw new InvalidOperationException(fail($"has facing '{facingName}'; expected north, south, west, east or up."))
         };
         if (volumeCell == null) return (id, (byte)state, true);
-        var size = type.MultiblockSize;
-        if (type.Renderer != BlockRenderer.Multiblock || state > 3 || volumeCell.Length != 3 || volumeCell.Any(o => o < 0 || o >= size))
-            throw new InvalidOperationException(fail($"gives '{blockName}' a cell outside its volume, or it is no multiblock (palette '{key}')."));
+        if (type.Multiblock is not { } pattern || state > 3 || volumeCell.Length != 3
+            || pattern.PartAt(state, volumeCell[0], volumeCell[1], volumeCell[2]) == null)
+            throw new InvalidOperationException(fail($"gives '{blockName}' a cell that is none of its structure, or it is no multiblock (palette '{key}')."));
         var cell = StructureTurn.VolumeCell(type, state, volumeCell[0], volumeCell[1], volumeCell[2]);
         return (StructureCell.BlockOf(cell), StructureCell.StateOf(cell), true);
     }

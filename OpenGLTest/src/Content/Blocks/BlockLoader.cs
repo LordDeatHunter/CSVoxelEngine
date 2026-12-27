@@ -108,7 +108,8 @@ internal static class BlockLoader
         var paneProfile = BlockFieldRules.ParsePane(definition, renderer, path);
         var pipeKind = BlockFieldRules.ParsePipe(definition, renderer, path);
         BlockFieldRules.ValidateMultiblock(definition, renderer, path);
-        var multiblockSize = BlockSchemaParser.ParseMultiblockSize(definition.Multiblock, path);
+        var multiblockPlan = BlockSchemaParser.ParseMultiblockPlan(definition.Multiblock, path);
+        var hearthEdge = BlockSchemaParser.HearthEdge(definition, multiblockPlan, path);
         BlockFieldRules.ValidateStatusFlags(definition, path);
         BlockFieldRules.ValidateUnbreakable(definition, renderer, path);
         BlockFieldRules.ValidateCoversSky(definition, renderer, path);
@@ -233,13 +234,13 @@ internal static class BlockLoader
             Renderer = renderer,
             Pane = paneProfile,
             Pipe = pipeKind,
-            MultiblockSize = multiblockSize,
-            MultiblockCellBoxes = BlockSchemaParser.ParseMultiblockBoxes(definition.Multiblock, multiblockSize, path),
+            MultiblockCellBoxes = BlockSchemaParser.ParseMultiblockBoxes(definition.Multiblock, multiblockPlan, path),
             MultiblockFitting = BlockSchemaParser.ParseFitting(definition.Multiblock?.Fitting, "multiblock.fitting", path),
-            Kiln = BlockSchemaParser.ParseKiln(definition.Kiln, path, multiblockSize),
+            Kiln = BlockSchemaParser.ParseKiln(definition.Kiln, path, hearthEdge),
             // A multiblock anchor turns about the axis across its opening, which its facing already names
             Power = BlockSchemaParser.ParsePower(definition.Power, axisFromFace || renderer == BlockRenderer.Multiblock, path),
-            Bloomery = BlockSchemaParser.ParseBloomery(definition.Bloomery, multiblockSize, path),
+            Bloomery = BlockSchemaParser.ParseBloomery(definition.Bloomery, hearthEdge, path),
+            CokeOven = BlockSchemaParser.ParseCokeOven(definition.CokeOven, multiblockPlan, path),
             WorkStation = BlockSchemaParser.ParseWorkStation(definition.Workstation, renderer, path,
                 BlockSounds.PlaceGroupFor(ResolveSfx(path, definition.Sfx, warn: false))),
             Tanning = BlockSchemaParser.ParseTanning(definition.Tanning, renderer, path),

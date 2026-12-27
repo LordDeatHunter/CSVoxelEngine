@@ -627,6 +627,7 @@ OpenGLTest/
         OneOrManyConverter.cs  # reads a field holding one object or an array of them as an array (a blade's onHit)
         AlloyRecipeDefinition.cs # JSON shape of assets/data/recipes/alloy/<name>.json: result + parts
         CastRecipeDefinition.cs # (fired mold, material) -> result + cooling
+        DryBurnRecipeDefinition.cs # JSON shape of assets/data/recipes/dry_burn/<name>.json
         CookRecipeDefinition.cs # JSON shape of assets/data/recipes/cook/<name>.json
         CrushRecipeDefinition.cs # JSON shape of assets/data/recipes/crush/<name>.json (and quench, with its sfx)
         EntityDefinition.cs    # JSON shape of assets/data/entities/<name>.json
@@ -686,6 +687,8 @@ OpenGLTest/
       Recipes/                 # compiled craft, cook, crush, melt, cast, alloy and forge recipes
         AlloyRecipe.cs         # one alloy: a set of molten parts (material, ml) -> the same ml of the result
         CastRecipe.cs          # (fired mold, material) -> result + cooling
+        DryBurnLoader.cs       # loads recipes/dry_burn into the coke oven's recipes and ties the ovens to their liquid
+        DryBurnRecipe.cs       # one compiled dry-burn recipe: a charge, its product, seconds and ml of liquid
         CookRecipe.cs          # one compiled campfire recipe: raw input, cooked result and seconds on the fire
         CraftingRecipe.cs      # one compiled crafting recipe: what it makes and what one craft consumes
         CrushRecipe.cs         # one compiled quern recipe: crushable input and the crushed result
@@ -707,8 +710,12 @@ OpenGLTest/
                                #   (UVs cropped, not squashed) and closed with the hitboxes' section in the splitFace tile
         MultiblockBoxes.cs     # a shaped multiblock's `multiblock.boxes` turned to each facing and cut up per
                                #   cell (Build), and the piece a cell's state byte names (At)
-        MultiblockPattern.cs   # how a multiblock is built, read off its anchor: every cell's block by layer, the counts
-        MultiblockShape.cs     # a multiblock volume's geometry at any size (2..4): rotating a point,
+        MultiblockPattern.cs   # how a multiblock is built, every structure rule's one source: each cell's block, the
+                               #   anchor's place and the cells turned to a facing, the counts, one structure inside another
+        MultiblockPlan.cs      # the same as an anchor's JSON writes it, by block name: a cube or drawn layers and a key
+        MultiblockCellKind.cs  # what a pattern says of a cell: a block, a cube's inside, must be empty, not part of it
+        VolumeSize.cs          # a multiblock volume's cells along each axis, turned to a facing; cell indices
+        MultiblockShape.cs     # a multiblock volume's geometry (sides of up to 4): rotating a point,
                                #   a direction or a whole baked model to a facing; the legal sizes
         PaneProfile.cs         # one pane block's dimensions (its "pane" JSON): post and
                                #   arm widths, the rails an arm fills, interned; its boxes
@@ -804,6 +811,8 @@ OpenGLTest/
         BloomeryLayout.cs      # the bloomery model's tapping arch and throat and where its fuel bed, blooms, ore
                                #   charge (ChargeStack), fire, glow and smoke lie; ToWorld onto a facing
         BloomeryProfile.cs     # a bloomery anchor's compiled `bloomery` object (caps, item ids, tuyere cells and IsTuyere)
+        CokeOvenLayout.cs      # the coke oven model's firebox, embers, trough and vent; ToWorld onto a facing
+        CokeOvenProfile.cs     # a coke oven anchor's compiled `cokeOven` object
         KilnLayout.cs          # one kiln model's opening (the stove's one cell, the kiln's, the furnace's) and its bowl (HasBowl), fire, fuel rows (FuelSlotLocal), ember bed,
                                #   flue and mouth spots, per structure size (Kiln 2, Furnace 3, ForSize), and
                                #   ToWorld onto a facing

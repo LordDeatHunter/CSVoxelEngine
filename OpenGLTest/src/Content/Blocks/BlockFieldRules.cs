@@ -109,9 +109,12 @@ internal static class BlockFieldRules
         if (definition.Bloomery != null && renderer != BlockRenderer.Multiblock)
             throw new InvalidOperationException(
                 $"Block '{path}' declares a bloomery object without renderer \"multiblock\"; only a multiblock anchor can be a bloomery.");
-        if (definition.Bloomery != null && definition.Kiln != null)
+        if (definition.CokeOven != null && renderer != BlockRenderer.Multiblock)
             throw new InvalidOperationException(
-                $"Block '{path}' declares both a kiln and a bloomery object; a structure is one or the other.");
+                $"Block '{path}' declares a cokeOven object without renderer \"multiblock\"; only a multiblock anchor can be a coke oven.");
+        if ((definition.Bloomery != null ? 1 : 0) + (definition.Kiln != null ? 1 : 0) + (definition.CokeOven != null ? 1 : 0) > 1)
+            throw new InvalidOperationException(
+                $"Block '{path}' declares more than one of kiln, bloomery and cokeOven; a structure is one of them.");
         if (!isMultiblock) return;
 
         if (definition.HasItem ?? true)

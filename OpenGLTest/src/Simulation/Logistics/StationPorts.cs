@@ -72,6 +72,9 @@ public sealed class StationPorts(
             case StationPort.Bloom:
                 smithing.Bloomeries.TryCollect(anchor, output);
                 break;
+            case StationPort.Charred:
+                smithing.CokeOvens.TryCollect(anchor, output);
+                break;
             case StationPort.Cooked:
                 output.AddRange(campfires.CollectFinished(x, y, z));
                 break;
@@ -102,8 +105,14 @@ public sealed class StationPorts(
         var (x, y, z) = ((int)anchor.X, (int)anchor.Y, (int)anchor.Z);
         switch (port)
         {
-            case StationPort.Fuel when ItemRegistry.TryGet(id) is { } fuel:
-                return kilns.StateAt(x, y, z) != null ? kilns.TryAddFuel(anchor, fuel) : smithing.Bloomeries.TryAddFuel(anchor, fuel);
+            // Never a bucket of liquid: nobody is there to take the empty one back
+            case StationPort.Fuel when ItemRegistry.TryGet(id) is { LiquidId: 0 } fuel:
+                if (kilns.StateAt(x, y, z) != null) return kilns.TryAddFuel(anchor, fuel);
+                return smithing.CokeOvens.StateAt(anchor) != null
+                    ? smithing.CokeOvens.TryAddFuel(anchor, fuel)
+                    : smithing.Bloomeries.TryAddFuel(anchor, fuel);
+            case StationPort.Char:
+                return smithing.CokeOvens.TryLoad(anchor, id);
             case StationPort.Melt:
                 return kilns.TryInsertMelt(anchor, id);
             case StationPort.Bake:

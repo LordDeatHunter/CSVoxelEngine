@@ -607,16 +607,12 @@ public sealed record BlockType
     /// every block is loaded, since the part's own file may come later alphabetically.</summary>
     public ushort MultiblockPartId { get; internal set; }
 
-    /// <summary>Plain block this multiblock is built from and reverts to (mud bricks for the
-    /// kiln), or 0 when the block is not a multiblock anchor.</summary>
-    public ushort MultiblockSourceId { get; internal set; }
+    /// <summary>What this multiblock anchor's structure is built of, cell by cell (its <c>multiblock</c> object), which
+    /// every structure rule and the turn of its model read; null when the block is not a multiblock anchor. Resolved with
+    /// <see cref="MultiblockPartId"/>.</summary>
+    public MultiblockPattern? Multiblock { get; internal set; }
 
-    /// <summary>Edge length in cells of this multiblock anchor's cubic volume (its
-    /// <c>multiblock.size</c>, 2 for the kiln), which every structure rule and the model's
-    /// rotation center read; 0 when the block is not a multiblock anchor.</summary>
-    public int MultiblockSize { get; init; }
-
-    /// <summary>The found part this multiblock anchor needs fitted before its source blocks become it (the alloy
+    /// <summary>The found part this multiblock anchor needs fitted before its blocks become it (the alloy
     /// furnace's crucible, the bloomery's tuyere): conversion takes it from the hand and a revert hands it back. Null when
     /// a bare hand builds it.</summary>
     public StationFitting? MultiblockFitting { get; init; }
@@ -642,6 +638,10 @@ public sealed record BlockType
     /// <summary>The bloomery profile of this multiblock anchor (its <c>bloomery</c> object), or null when it is not a
     /// bloomery. Only ever set on a <see cref="BlockRenderer.Multiblock"/> block.</summary>
     public BloomeryProfile? Bloomery { get; init; }
+
+    /// <summary>The coke oven profile of this multiblock anchor (its <c>cokeOven</c> object), or null when it is no coke
+    /// oven.</summary>
+    public CokeOvenProfile? CokeOven { get; init; }
 
     /// <summary>The work station profile of this block (its <c>workstation</c> object: an anvil, a fleshing beam, a
     /// leather table), or null when it is none (<see cref="Simulation.WorkStations.WorkStationManager"/>).</summary>

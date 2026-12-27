@@ -8,6 +8,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Entities;
+using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Juice;
 using VoxelEngine.UI.InventoryPanel;
@@ -280,7 +281,12 @@ public class DropManager
             return;
         }
 
-        if (type.LootTable == null) into.Add(blockId);
+        if (type.LootTable == null)
+        {
+            // A cell of a structure gives back the block it was built from, unless its loot says otherwise
+            var dropped = Multiblock.IsMultiblockCell(blockId) ? Multiblock.SourceOf(blockId, context.State) : blockId;
+            if (dropped != BlockType.Air) into.Add(dropped);
+        }
         else type.LootTable.Roll(context, into);
 
         if (type.Harvest is { } harvest && harvest.IsRipe(context.State))

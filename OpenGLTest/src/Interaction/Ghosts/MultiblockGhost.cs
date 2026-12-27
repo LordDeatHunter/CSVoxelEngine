@@ -66,15 +66,18 @@ public sealed class MultiblockGhost
     public IEnumerable<GhostSpot> Cells(Func<int, int, int, (ushort Id, byte State)> blockAt)
     {
         if (Pattern is not { } pattern || Corner is not { } corner) yield break;
-        foreach (var (right, up, back) in pattern.Offsets())
+        foreach (var (right, up, back) in pattern.Steps())
         {
+            var wanted = pattern.CellAt(right, up, back);
+            if (wanted.Kind == MultiblockCellKind.Outside) continue;
             // Right of a player who looks along the way back
             var x = corner.X - _back.Z * right + _back.X * back;
             var z = corner.Z + _back.X * right + _back.Z * back;
             var y = corner.Y + up;
             var (id, state) = blockAt(x, y, z);
-            var wanted = pattern.CellAt(right, up, back);
             var stands = Judge(pattern, wanted, id, state);
+            // A cell that has to stay empty is only shown while something is in it
+            if (wanted.Kind == MultiblockCellKind.Empty && stands == GhostCell.Done) continue;
             yield return new GhostSpot((x, y, z), wanted.Id, stands, LookOf(stands, id));
         }
     }
@@ -90,9 +93,11 @@ public sealed class MultiblockGhost
     }
 
     /// <summary>How a cell that holds block <paramref name="id"/> stands against what the build wants there. The finished
-    /// structure's own cells are done, and what a placed block would replace (water, grass) counts as empty.</summary>
+    /// structure's own cells are done, and what a placed block would replace (water, grass) counts as empty where a block
+    /// is wanted; a cell that must stay empty has to be air.</summary>
     public static GhostCell Judge(MultiblockPattern pattern, MultiblockPattern.Cell wanted, ushort id, byte state)
     {
+        if (wanted.Kind == MultiblockCellKind.Empty) return id == BlockType.Air ? GhostCell.Done : GhostCell.Wrong;
         if (id == wanted.Id || id == pattern.Anchor.Id || id == pattern.Anchor.MultiblockPartId) return GhostCell.Done;
         if (id == BlockType.Air && wanted.Optional) return GhostCell.Done;
         return id == BlockType.Air || BlockType.IsFluid(id) || BlockType.IsReplaceableByPlacement(id, state)

@@ -172,7 +172,7 @@ public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null
         foreach (var (cell, id) in PaletteSweep.CellsHolding(chunks, PowerIds))
         {
             if (!chunks.TryGetCell(cell.X, cell.Y, cell.Z, out _, out var state)) continue;
-            if (BlockType.ById[id]!.Power is { } own && BlockType.ById[id]!.MultiblockSize == 0)
+            if (BlockType.ById[id]!.Power is { } own && BlockType.ById[id]!.Multiblock == null)
             {
                 _cells[cell] = new PowerCell(cell, id, own, PowerNetworks.AxisOf(state),
                     FloodedBlocks.OwnState(id, state));

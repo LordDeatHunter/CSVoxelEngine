@@ -892,6 +892,11 @@ wire recipes lengthened. A tool a recipe wears is worn by the server's craft and
 `GameServerTests.ARemotePlayerFeedsAWireMachineAndEveryClientSeesItWork`,
 `GameServerTests.AClientCutsWireAtAWorkbenchAndItsCutterWearsOnTheServerAndInItsMirror`.
 
+**The coke ovens (version 237).** The works in the station snapshot end with the coke ovens (`CokeOvenSnapshots.Write`: load, fuel,
+fire, progress, products and creosote), after the aging blocks, and each kiln's record carries the ml in its tank after its fuel
+seconds (a boiler's creosote). A client runs no batch; its bars and label read the mirror.
+`GameServerTests.ARemotePlayerBuildsLoadsLightsAndEmptiesACokeOvenAndEveryClientSeesIt`.
+
 **The battle tower's last scene (version 200).** Each tower in `StationState` carries the clock of its end (a float in
 `TowerSceneConfig.ClockStepSeconds` steps, negative for none), so a client that joins in the middle shows the beam, the dissolving
 film and the trembling tower where they are; the dome's cells go through the block journal, the shots through `Scene`. `TowerSceneServerTests`,

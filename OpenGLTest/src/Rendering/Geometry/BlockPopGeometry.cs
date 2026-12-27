@@ -85,7 +85,7 @@ internal sealed class BlockPopGeometry
             return false;
 
         var shape = BlockType.ShapeIndex(state, type.RotatedModels?.Length ?? 1);
-        var placement = PartPose.Placement(shape, 1f);
+        var placement = PartPose.Placement(shape, VolumeSize.Cube(1));
         var turn = power?.NetworkAt(hub) is { } network ? network.Angle * network.RatioOf(hub) : 0f;
         var quads = Array.ConvertAll(model.Quads, quad =>
         {

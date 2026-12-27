@@ -1,0 +1,9 @@
+{
+  // Sawdust packed tight enough to char instead of flaring up.
+  "input": "item/sawdust",
+  "inputCount": 8,
+  "result": "item/charcoal",
+  "count": 1,
+  "seconds": 2,
+  "liquidMl": 50
+}

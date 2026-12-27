@@ -6,7 +6,7 @@ Track is not made of blocks. It runs freely over the ground in curves and slopes
 
 | Part | Made of (at a workbench) |
 |---|---|
-| 16 [rails](/game/items/rail) | two iron plates and two oak planks |
+| 24 [rails](/game/items/rail) | two iron plates and two [treated planks](/game/blocks/treated_planks) (oak planks soaked in creosote from a [coke oven](/game/structures/coke_oven)) |
 | [Buffer stop](/game/blocks/buffer_stop) | four planks and an iron plate |
 | [Track drive](/game/blocks/track_drive) | a shaft, eight iron plates, two iron springs and two planks |
 

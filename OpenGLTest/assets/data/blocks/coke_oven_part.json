@@ -1,0 +1,16 @@
+{
+  // One of the fifteen non-anchor cells of a coke oven: never meshed (the anchor's model covers the volume), a solid cell
+  // that collides and raycasts by its piece of the anchor's multiblock.boxes and hides no neighbor's face. Mining it
+  // drops the block that cell was built from and gives the others theirs back.
+  "name": "Coke Oven",
+  "model": { "parent": "block/cube_all", "textures": { "all": "fire_bricks" } },
+  "renderer": "multiblock_part",
+  "hasItem": false,
+  "hardness": 5,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "sfx": "hit_rock",
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true }
+}

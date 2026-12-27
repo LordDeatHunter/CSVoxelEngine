@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using VoxelEngine.Content.Shapes;
 
 namespace VoxelEngine.UI.Guide;
 
@@ -34,22 +35,22 @@ internal readonly record struct PlanPose(float Yaw, float Pitch)
 
     /// <summary>The structure's space to a plan of size <paramref name="room"/> about its middle, y still up. The scale is
     /// the same for every pose, and no pose takes a block out of the room.</summary>
-    public Matrix4x4 Fit(Vector2 room, int size) =>
-        Matrix4x4.CreateScale(MathF.Min(room.X, room.Y) / (size * MathF.Sqrt(3f)))
+    public Matrix4x4 Fit(Vector2 room, VolumeSize size) =>
+        Matrix4x4.CreateScale(MathF.Min(room.X, room.Y) / size.Extent.Length())
         * Matrix4x4.CreateRotationY(Yaw) * Matrix4x4.CreateRotationX(Pitch);
 
     /// <summary>The middle of the cell that many steps right, up and back from the front bottom left corner.</summary>
-    public static Vector3 CellCenter(int right, int up, int back, int size)
+    public static Vector3 CellCenter(int right, int up, int back, VolumeSize size)
     {
-        var middle = (size - 1) * 0.5f;
-        return new Vector3(right - middle, up - middle, middle - back);
+        var middle = (size.Extent - Vector3.One) * 0.5f;
+        return new Vector3(right - middle.X, up - middle.Y, middle.Z - back);
     }
 
     /// <summary>A unit square laid on the ground along the front, as its mark.</summary>
-    public static Matrix4x4 FrontMark(int size) =>
-        Matrix4x4.CreateScale(size * MarkWidth, MarkDepth, 1f) * Matrix4x4.CreateRotationX(-MathF.PI * 0.5f)
-        * Matrix4x4.CreateTranslation(0f, -size * 0.5f, size * 0.5f + MarkGap + MarkDepth * 0.5f);
+    public static Matrix4x4 FrontMark(VolumeSize size) =>
+        Matrix4x4.CreateScale(size.X * MarkWidth, MarkDepth, 1f) * Matrix4x4.CreateRotationX(-MathF.PI * 0.5f)
+        * Matrix4x4.CreateTranslation(0f, -size.Y * 0.5f, size.Z * 0.5f + MarkGap + MarkDepth * 0.5f);
 
     /// <summary>The middle of the mark's outer edge, which its name is written under.</summary>
-    public static Vector3 FrontFoot(int size) => new(0f, -size * 0.5f, size * 0.5f + MarkGap + MarkDepth);
+    public static Vector3 FrontFoot(VolumeSize size) => new(0f, -size.Y * 0.5f, size.Z * 0.5f + MarkGap + MarkDepth);
 }

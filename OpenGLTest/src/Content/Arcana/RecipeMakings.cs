@@ -22,6 +22,8 @@ internal static class RecipeMakings
                 [(r.ResultId, r.ResultCount)]));
         foreach (var r in ContentRegistry.CookRecipes.Concat(ContentRegistry.BakeRecipes))
             list.Add(Single(r.Name, r.InputId, 1, [(r.ResultId, r.ResultCount)]));
+        foreach (var r in ContentRegistry.DryBurnRecipes)
+            list.Add(Single(r.Name, r.InputId, r.InputCount, [(r.ResultId, r.ResultCount)]));
         foreach (var r in ContentRegistry.CrushRecipes.Concat(ContentRegistry.QuenchRecipes)
                      .Concat(ContentRegistry.MachineOnlyRecipes))
             list.Add(new AspectMaking(r.Name,

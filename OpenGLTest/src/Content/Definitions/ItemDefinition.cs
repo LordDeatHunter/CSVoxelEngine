@@ -399,6 +399,23 @@ public sealed class ItemDefinition
     /// </summary>
     public Dictionary<string, string>? LiquidForms { get; set; }
 
+    /// <summary>A whole container of a cold liquid (a creosote bucket): it has no levels, so whatever takes the liquid takes
+    /// all of it and hands the empty container back. It burns as long as its liquid does.</summary>
+    public HoldsDefinition? Holds { get; set; }
+
+    /// <summary>The <c>holds</c> object; every field is required.</summary>
+    public sealed class HoldsDefinition
+    {
+        /// <summary>The cold molten material, by file name.</summary>
+        public string? Liquid { get; set; }
+
+        /// <summary>Milliliters of it, 1..10000.</summary>
+        public int Ml { get; set; }
+
+        /// <summary>The empty container, e.g. <c>item/iron_bucket</c>.</summary>
+        public string? Emptied { get; set; }
+    }
+
     /// <summary>What a filled bucket shows over its sprite (<see cref="Items.FluidLayer"/>); omitted for everything else.</summary>
     public FluidLayerDefinition? FluidLayer { get; set; }
 

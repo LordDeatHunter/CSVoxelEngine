@@ -288,7 +288,8 @@ internal static class ItemLoader
                 SpriteInHand: definition.SpriteInHand,
                 ModelOnlyInHand: definition.ModelOnlyInHand,
                 ModelInHand: definition.ModelInHand,
-                Single: definition.Single,
+                // A bucket turns into its empty self, which only an item with an instance can
+                Single: definition.Single || definition.Holds != null,
                 Rail: ParseRail(definition.Rail, path),
                 ThrowChargeNeeded: throwChargeNeeded,
                 ThrowSticks: definition.ThrowSticks,

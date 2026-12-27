@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Content.Shapes;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
 using VoxelEngine.UI.Guide;
@@ -69,8 +70,8 @@ public sealed class GuidePageTests
             Assert.Equal(GuideHitKind.ShowInWorld, Hit(GuideLayout.ShowButton(canvas).Center).Kind);
             Assert.Equal(GuideHitKind.Notes, Hit(GuideLayout.NotesButton(canvas).Center).Kind);
             Assert.Equal(GuideHitKind.Plan, Hit(GuideLayout.Plan(canvas).Center).Kind);
-            for (var layer = 0; layer < pattern.Size; layer++)
-                Assert.Equal(new GuideHit(GuideHitKind.Slider, layer), Hit(GuideLayout.Knob(canvas, layer, pattern.Size).Center));
+            for (var layer = 0; layer < pattern.Size.Y; layer++)
+                Assert.Equal(new GuideHit(GuideHitKind.Slider, layer), Hit(GuideLayout.Knob(canvas, layer, pattern.Size.Y).Center));
         }
     }
 
@@ -108,11 +109,11 @@ public sealed class GuidePageTests
         Assert.Equal(0, view.Row);
         view.Choose(view.Listed[0]);
         // It opens with every layer shown
-        Assert.Equal(view.Chosen!.Pattern!.Size - 1, view.Layer);
+        Assert.Equal(view.Chosen!.Pattern!.Size.Y - 1, view.Layer);
         view.Scroll(right, canvas, -100);
         Assert.Equal(0, view.Layer);
         view.Scroll(right, canvas, 100);
-        Assert.Equal(view.Chosen!.Pattern!.Size - 1, view.Layer);
+        Assert.Equal(view.Chosen!.Pattern!.Size.Y - 1, view.Layer);
     }
 
     [Fact]
@@ -128,13 +129,13 @@ public sealed class GuidePageTests
             foreach (var size in tops)
             {
                 var toRoom = pose.Fit(room, size);
-                foreach (var x in (int[])[0, size - 1])
-                foreach (var y in (int[])[0, size - 1])
-                foreach (var z in (int[])[0, size - 1])
+                foreach (var x in (int[])[0, size.X - 1])
+                foreach (var y in (int[])[0, size.Y - 1])
+                foreach (var z in (int[])[0, size.Z - 1])
                 {
                     // The build's own corner beyond the middle of its corner cell
                     var center = PlanPose.CellCenter(x, y, z, size);
-                    var corner = Vector3.Transform(center * (size / (size - 1f)), toRoom);
+                    var corner = Vector3.Transform(center + new Vector3(MathF.Sign(center.X), MathF.Sign(center.Y), MathF.Sign(center.Z)) * 0.5f, toRoom);
                     Assert.True(MathF.Abs(corner.X) <= room.X * 0.5f + 0.01f && MathF.Abs(corner.Y) <= room.Y * 0.5f + 0.01f, $"{pose}: {corner}");
                 }
                 Assert.True(Vector3.TransformNormal(Vector3.UnitY, toRoom).Z > 0f);
@@ -147,11 +148,11 @@ public sealed class GuidePageTests
     {
         var room = new Vector2(100f);
         // Toward the reader is +z, and the first row of a structure is its front
-        float Depth(PlanPose pose, int back) => Vector3.Transform(PlanPose.CellCenter(0, 0, back, 2), pose.Fit(room, 2)).Z;
+        float Depth(PlanPose pose, int back) => Vector3.Transform(PlanPose.CellCenter(0, 0, back, VolumeSize.Cube(2)), pose.Fit(room, VolumeSize.Cube(2))).Z;
         Assert.True(PlanPose.Start.ShowsFront);
         Assert.True(Depth(PlanPose.Start, 0) > Depth(PlanPose.Start, 1));
 
-        float FrontX(PlanPose pose) => Vector3.Transform(PlanPose.FrontFoot(2), pose.Fit(room, 2)).X;
+        float FrontX(PlanPose pose) => Vector3.Transform(PlanPose.FrontFoot(VolumeSize.Cube(2)), pose.Fit(room, VolumeSize.Cube(2))).X;
         Assert.True(FrontX(PlanPose.Start.Dragged(new Vector2(4f, 0f))) > FrontX(PlanPose.Start));
         Assert.True(FrontX(PlanPose.Start.Dragged(new Vector2(-4f, 0f))) < FrontX(PlanPose.Start));
     }

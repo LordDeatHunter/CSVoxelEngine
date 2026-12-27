@@ -1,0 +1,11 @@
+{
+  "title": "Tall Order",
+  "description": "Build a coke oven: a square of four stone bricks, two squares of fire brick blocks on it and a square of bronze plating on top. Right-click it with an empty hand. Fire bricks make the fire brick blocks, bronze plates off the anvil the plating.",
+  "icon": "coke_oven",
+  "page": "metalworks",
+  "pos": [10.5, 9],
+  "parents": ["bronze_kit", "fire_bricks"],
+  "requirements": [
+    { "type": "build", "block": "coke_oven" }
+  ]
+}

@@ -443,7 +443,7 @@ internal sealed class StationPasses : IDisposable
             DrawBakeStack(state.Bake.ResultId, state.Bake.ResultCount, layout.ToWorld(anchor, facing, layout.BakeLocal(baked: true)),
                 KilnRenderer.OpeningYaw(facing), light, viewProj, ref atlasBound);
 
-            if (state.Fuel <= 0 || state.FuelItemId == 0) continue;
+            if (state.Fuel <= 0 || state.FuelItemId == 0 || !StationFuel.IsSolid(state.FuelItemId)) continue;
 
             var fuelIsItem = ItemRegistry.IsItem(state.FuelItemId);
             var fuelMesh = BindStationMesh(state.FuelItemId, ref atlasBound);
@@ -515,6 +515,17 @@ internal sealed class StationPasses : IDisposable
         var liquid = Matrix4x4.CreateScale(pool.Width) * Matrix4x4.CreateTranslation(0f, pool.HeightAt(fill01), 0f) * bowl;
         _owner.SetDrawUniforms(liquid, liquid * viewProj, alpha, LiquidLight(molten, bowl.Translation));
         MoltenQuad(molten).Render();
+    }
+
+    /// <summary>Draws the flat surface of a liquid lying in a station's trough: <paramref name="size"/> across x and z of
+    /// the station's frame, turned by <paramref name="yaw"/> about its center <paramref name="at"/>. The world atlas must
+    /// be bound.</summary>
+    internal void DrawLiquidSurface(Vector3 at, Vector2 size, float yaw, byte material, Matrix4x4 viewProj)
+    {
+        if (ContentRegistry.MoltenMaterialById(material) is not { } liquid) return;
+        var surface = Matrix4x4.CreateScale(size.X, 1f, size.Y) * Matrix4x4.CreateRotationY(yaw) * Matrix4x4.CreateTranslation(at);
+        _owner.SetDrawUniforms(surface, surface * viewProj, 1f, LiquidLight(liquid, at + new Vector3(0f, 0.5f, 0f)));
+        MoltenQuad(liquid).Render();
     }
 
     // Molten metal is its own light source; a cold liquid (latex) is lit by the world like anything else

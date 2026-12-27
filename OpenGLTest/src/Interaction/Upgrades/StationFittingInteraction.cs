@@ -3,6 +3,7 @@ using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Content.Shapes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
@@ -25,8 +26,8 @@ internal sealed class StationFittingInteraction(World world, ChunkManager chunks
     Func<BlockEditor> edits)
 {
     /// <summary>
-    /// A right-click that builds a structure: every multiblock anchor is tried in id order with its own source block and
-    /// size, and the first whose volume the aimed cell belongs to and whose part (or none, for a bare hand) is in hand is
+    /// A right-click that builds a structure: every multiblock anchor is tried in id order with its own pattern,
+    /// and the first whose build the aimed cell belongs to and whose part (or none, for a bare hand) is in hand is
     /// converted, the part spent (creative spends nothing). A bare hand on a finished shell whose structure needs a part
     /// claims the click and shows that part's hint. False otherwise.
     /// </summary>
@@ -38,16 +39,16 @@ internal sealed class StationFittingInteraction(World world, ChunkManager chunks
         StationFitting? missing = null;
         foreach (var type in BlockType.ById)
         {
-            if (type is not { Renderer: BlockRenderer.Multiblock }) continue;
+            if (type?.Multiblock is not { } pattern) continue;
             var fitting = type.MultiblockFitting;
             if (held?.Id != fitting?.ItemId)
             {
                 // The shell stands but its part is not in the hand: an empty hand is told where to find it
-                if (held == null && fitting != null && missing == null && IsShell(type, cell, normal, player))
+                if (held == null && fitting != null && missing == null && IsShell(pattern, cell, normal, player))
                     missing = fitting;
                 continue;
             }
-            if (!edits().TryConvertMultiblock(cell, normal, type.MultiblockSourceId, type.Id, player.ViewDirection)) continue;
+            if (!edits().TryConvertMultiblock(cell, normal, type, player.ViewDirection)) continue;
             if (held != null)
             {
                 SoundInsert(held, cell, player);
@@ -92,10 +93,9 @@ internal sealed class StationFittingInteraction(World world, ChunkManager chunks
         return true;
     }
 
-    // Whether the aimed cell belongs to a finished shell of the structure's source block
-    private bool IsShell(BlockType type, Vector3 cell, Vector3 normal, PlayerContext player) =>
-        MultiblockPlacement.TryFindVolume(chunks.GetBlockGlobal, type.MultiblockSourceId, type.MultiblockSize, cell,
-            normal, player.ViewDirection, out _, out _);
+    // Whether the aimed cell belongs to a finished build of the structure
+    private bool IsShell(MultiblockPattern pattern, Vector3 cell, Vector3 normal, PlayerContext player) =>
+        MultiblockPlacement.TryFindVolume(chunks.GetBlockGlobal, pattern, cell, normal, player.ViewDirection, out _, out _);
 
     // Only the player's own screen hears of it: a server replaying the click has no one to tell
     private void Hint(PlayerContext player, string text)

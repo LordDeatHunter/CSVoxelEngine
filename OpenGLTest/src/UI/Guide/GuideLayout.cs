@@ -94,7 +94,7 @@ internal static class GuideLayout
         if (view.ShowsNotes) return default;
         var track = Slider(canvas);
         var reach = new UiRect(track.Center, track.Size + new Vector2(8f, 9f) * BookMenuLayout.Scale(canvas));
-        if (reach.Contains(point)) return new GuideHit(GuideHitKind.Slider, LayerAt(canvas, point.X, pattern.Size));
+        if (reach.Contains(point)) return new GuideHit(GuideHitKind.Slider, LayerAt(canvas, point.X, pattern.Size.Y));
         return Plan(canvas).Contains(point) ? new GuideHit(GuideHitKind.Plan) : default;
     }
 }

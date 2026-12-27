@@ -1,0 +1,9 @@
+{
+  "result": "block/treated_planks_slab",
+  "station": "block/workbench",
+  "upgrade": "saw",
+  "count": 2,
+  "ingredients": [
+    { "item": "block/treated_planks", "count": 1 }
+  ]
+}

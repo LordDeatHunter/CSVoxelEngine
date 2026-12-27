@@ -19,7 +19,7 @@ vine and strike the pile with it (it catches only now and then; the iron-struck
 **Charcoal** (*quest: Coal from Wood*) burns like coal, and needs no mine. Stack whole logs, cover every side of the pile
 with dirt, sand, gravel or clay, strike a fire starter on a log through one last gap and close it. The pile smolders for a
 few minutes, with smoke seeping through the earth, and leaves about a [charcoal](/game/items/charcoal) a log. Opened too
-soon, it catches fire and falls to ash. A kiln's bake chamber also chars logs, one at a time and slowly.
+soon, it catches fire and falls to ash. A [coke oven](#_6-the-coke-oven) later does it faster.
 
 Right-click a lit pile with something cookable in hand and it bakes on the fire. That is where the first ceramics come
 from:
@@ -73,17 +73,16 @@ cools into a block of [glass](/game/blocks/glass).
 **Lead** (*quest: Heavy Metal*): [galena](/game/blocks/galena_ore) lies deeper and needs a copper pickaxe. It is
 kiln-cast like copper, and the lead pickaxe is the first that can mine hematite, the iron ore.
 
-## 4. Fire bricks and coke
+## 4. Fire bricks
 
-*Quests: Pale Clay, Trial by Fire, Cooking Coal*
+*Quests: Pale Clay, Trial by Fire*
 
 The later furnaces need a brick that survives more heat. [Fireclay](/game/blocks/fireclay) lies in pale blobs in the
 stone between y −4 and −64 and digs out by hand into four [fireclay balls](/game/items/fireclay_ball); two press into
 two [raw fire bricks](/game/items/fireclay_brick_raw).
 
 Beside the kiln's hearth is a **bake chamber**. Right-click raw fire bricks into it and they fire into
-[fire bricks](/game/items/fire_brick) while the kiln burns. [Coal](/game/items/coal) bakes there into
-[coke](/game/items/coke), the bloomery's fuel, and so does charcoal: load either **while sneaking**, since a plain click feeds it to the fire.
+[fire bricks](/game/items/fire_brick) while the kiln burns.
 Collect what is baked with an empty hand.
 
 ## 5. The alloy furnace
@@ -119,7 +118,30 @@ shafts, wooden gears and the wooden shield (*quest: Saw Bench*); until then, pla
 The Skeleton King's jaw clamped to a bench lets it make fine gear (see [the battle tower](/game/battle-tower)). Crouch
 and right-click with an empty hand to take the last thing back; breaking the bench drops everything on it.
 
-## 6. The bloomery and iron
+## 6. The coke oven
+
+*Quests: Tall Order, Cooking Coal, Tar and Timber*
+
+The bloomery burns nothing but [coke](/game/items/coke), and only a [coke oven](/game/structures/coke_oven) makes it: coal
+or charcoal charred in a chamber shut away from the air. The oven is a tower two blocks wide, two deep and four high:
+
+1. four [stone bricks](/game/blocks/stone_bricks) at the bottom, the firebox;
+2. eight [fire brick blocks](/game/blocks/fire_bricks) in two layers on it, the chamber;
+3. four [bronze plating](/game/blocks/bronze_plating) on top, from bronze plates forged on the [anvil](#_8-the-anvil).
+
+Right-click it with an empty hand to finish it. Any fuel goes in the firebox at the bottom, and coal, charcoal or logs in
+the chamber above it; crouch to load all that fits. Light it, and the whole batch chars together, so a full oven costs
+little more fire than a single lump. Logs come out as charcoal, faster than from a covered pile.
+
+What sweats out of the batch gathers in the trough as **creosote**. Draw it with an empty bucket, wooden or iron. A
+bucket turns oak planks into [treated planks](/game/blocks/treated_planks), which never burn and carry the
+[railway](/game/railway), dips a bundle of torches without any coal, or keeps a kiln burning for minutes. The bucket
+always comes back.
+
+<RecipeCard kind="dry_burn" id="coal" />
+<RecipeCard kind="dry_burn" id="log" />
+
+## 7. The bloomery and iron
 
 *Quests: Master's Tuyere, Bloomery, Hot Air, Iron Will*
 
@@ -137,7 +159,7 @@ Iron never melts; it is smelted solid into a bloom.
    it (the farther you fall, the harder it blows). Too cold a fire slowly loses its progress; there is no too hot.
 5. Collect the [blooms](/game/items/bloom) from the arch with an empty hand.
 
-## 7. The anvil
+## 8. The anvil
 
 *Quests: Hammer Time, Flat Out, Chain Mail, Forged in Fire, Heavy Hitter, Strike a Light*
 
@@ -160,7 +182,7 @@ for iron, [centipede leather](/game/leatherworking#centipede-leather) for steel 
 work by hand. A [trip hammer](/game/blocks/trip_hammer) on a water wheel strikes for you, three times as fast as a
 bronze hammer, and once it has finished one chain it keeps making chain from whatever a pipe feeds the anvil.
 
-## 8. Steel
+## 9. Steel
 
 *Quests: Sealed Retort, Carbon and Iron, Tempered, Nerves of Steel*
 
@@ -177,7 +199,7 @@ Steel is iron carburized in the smeltery:
 Steel also makes the gears, wire and [springs](/game/machines#_3-wire-and-springs) of the later [machines](/game/machines), which take over the crushing, sawing,
 blowing and hammering of this chain.
 
-## 9. Past steel
+## 10. Past steel
 
 *Quest: Cold Fire*
 

@@ -1936,18 +1936,18 @@ public sealed class GameServerTests : IDisposable
         using var builder = Connect("Builder");
         using var watcher = Connect("Watcher");
         var arena = PrepareArena(builder.Server!.Value.Spawn);
-        var bloomery = BlockType.Types.Values.First(t => t.MultiblockFitting != null && t.MultiblockSize == 2);
+        var bloomery = BlockType.Types.Values.First(t => t.MultiblockFitting != null && t.CubeSize() == 2);
         // The cube's -X face at eye height ahead
         for (var dx = 0; dx < 2; dx++)
         for (var dy = 0; dy < 2; dy++)
         for (var dz = 0; dz < 2; dz++)
-            SetCell(arena.Front + new Vector3(dx, dy - 1, dz), bloomery.MultiblockSourceId);
+            SetCell(arena.Front + new Vector3(dx, dy - 1, dz), bloomery.CubeSource());
         var aim = Vector3.Normalize(arena.Front + new Vector3(0f, 0.5f, 0.5f) - arena.Eye);
 
         // Bare-handed the shell stays bricks
         SendWorld(builder, WorldIntent.Use(arena.Eye, aim, arena.Front));
         PumpFor(0.2);
-        Assert.Equal(bloomery.MultiblockSourceId, CellAt(arena.Front).Id);
+        Assert.Equal(bloomery.CubeSource(), CellAt(arena.Front).Id);
 
         var part = bloomery.MultiblockFitting!.ItemId;
         GrantAsSurvival(builder, part, 1);
@@ -1962,6 +1962,73 @@ public sealed class GameServerTests : IDisposable
         var sw = Stopwatch.StartNew();
         while (!Seen() && sw.Elapsed.TotalSeconds < 10) Tick(0.01);
         Assert.True(Seen(), "the watcher never saw the structure");
+    }
+
+    [Fact]
+    public void ARemotePlayerBuildsLoadsLightsAndEmptiesACokeOvenAndEveryClientSeesIt()
+    {
+        using var collier = Connect("Collier");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(collier.Server!.Value.Spawn);
+        var type = BlockType.Types.Values.Single(t => t.CokeOven != null);
+        // The tower stands on the floor with its opening toward the player, its cells at eye height the chamber
+        const int west = 2;
+        var origin = arena.Front - Vector3.UnitY;
+        var (ax, ay, az) = type.Multiblock!.AnchorAt(west);
+        var anchor = origin + new Vector3(ax, ay, az);
+        foreach (var cell in type.Multiblock.CellsAt(west)) SetCell(anchor + cell.Offset, cell.Cell.Id);
+        var chamber = Vector3.Normalize(arena.Front + new Vector3(0f, 0.5f, 0.5f) - arena.Eye);
+        var firebox = Vector3.Normalize(origin + new Vector3(0f, 0.8f, 0.5f) - arena.Eye);
+        bool Use(Vector3 aim, Vector3 cell) => AwaitResult(collier, SendWorld(collier, WorldIntent.Use(arena.Eye, aim, cell)));
+
+        Assert.True(Use(chamber, arena.Front), "building the oven was refused");
+        Assert.Equal(type.Id, CellAt(anchor).Id);
+
+        var coal = ContentRegistry.RequireItem("coal").Id;
+        var recipe = ContentRegistry.DryBurnRecipeForInput(coal)!;
+        GrantAsSurvival(collier, coal, 2 * recipe.InputCount + 1);
+        Assert.True(Use(chamber, arena.Front), "loading was refused");
+        Assert.True(Use(firebox, origin), "feeding the firebox was refused");
+        var state = _world.Smithing.CokeOvens.StateAt(anchor)!;
+        Assert.Equal((recipe.InputCount, 1), (state.Load, state.Fuel));
+
+        // Struck and burnt to the end; the fire itself is the simulation's
+        Assert.True(_world.Smithing.CokeOvens.Ignite(anchor));
+        Assert.True(Seen(o => o.Lit && o.Load == recipe.InputCount), "the watcher never saw the oven burn");
+        state.Progress = state.BatchSeconds - 0.01f;
+        Assert.True(Seen(o => o.ResultId == recipe.ResultId && o.ResultCount == recipe.ResultCount && o.LiquidMl == recipe.LiquidMl),
+            "the watcher never saw the coke");
+
+        // Emptied with a bare hand
+        var player = PlayerOf(collier);
+        player.Inventory.Remove(coal, player.Inventory.CountFor(coal));
+        Assert.True(Use(chamber, arena.Front), "collecting was refused");
+        Assert.Equal(recipe.ResultCount, player.Inventory.CountFor(recipe.ResultId));
+        Assert.True(Seen(o => o.ResultCount == 0), "the watcher never saw the oven emptied");
+
+        bool Seen(Func<CokeOvenState, bool> holds)
+        {
+            var sw = Stopwatch.StartNew();
+            while (sw.Elapsed.TotalSeconds < 10)
+            {
+                Tick(0.05);
+                if (InboxOf(watcher).Stations is not { } snapshot) continue;
+                var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+                try
+                {
+                    mirror.GetChunkManager().Headless = true;
+                    using var reader = new PacketReader(snapshot);
+                    Assert.Equal(NetMessage.StationState, reader.Message);
+                    mirror.ClientMirror.ApplyNetworkStations(reader);
+                    if (mirror.Smithing.CokeOvens.StateAt(anchor) is { } oven && holds(oven)) return true;
+                }
+                finally
+                {
+                    mirror.SaveAndDispose();
+                }
+            }
+            return false;
+        }
     }
 
     [Fact]
@@ -3777,7 +3844,7 @@ public sealed class GameServerTests : IDisposable
         var bloomery = ContentRegistry.RequireBlock("bloomery");
         // The player's own floor cell becomes the bellows; the bloomery stands where one of its tuyeres meets it
         var bellows = arena.FloorBelow;
-        var size = bloomery.MultiblockSize;
+        var size = bloomery.CubeSize();
         var tuyere = Enumerable.Range(-1, size + 2)
             .SelectMany(dx => Enumerable.Range(-1, size + 2).Select(dz => (dx, 0, dz)))
             .First(d => bloomery.Bloomery!.IsTuyere(d, 0, size));

@@ -173,12 +173,12 @@ public sealed class ProgressionReachabilityTests
         ingredient.AcceptedIds.Any(id => ContentRegistry.IsInTag(Plates, id));
 
     // Machinery by its own block data, as the item it is built as: whatever turns or is turned (every power block but
-    // the plain shaft), a pipe or a pipe's outlet, an arcana work and a boiler; a structure counts as the block it is
-    // stacked from
+    // the plain shaft), a pipe or a pipe's outlet, an arcana work and a boiler; a structure counts as the blocks it is
+    // built of
     private static IEnumerable<ushort> Machinery() => BlockType.Types.Values
         .Where(t => t.Power is { Kind: not PowerKind.Shaft } || t.Pipe != PipeKind.None || t.FluidOutlet
             || t.ArcanaWork != null || t.Kiln is { Boiler: true })
-        .Select(t => t.MultiblockSourceId != 0 ? t.MultiblockSourceId : t.Id).Distinct();
+        .SelectMany(t => t.Multiblock?.Materials.Select(m => m.Id) ?? [t.Id]).Distinct();
 
     private static IEnumerable<ushort> Fittings() => BlockType.Types.Values
         .SelectMany(t => new[] { t.MultiblockFitting?.ItemId ?? 0, t.Kiln?.Carburize?.Fitting?.ItemId ?? 0 })
@@ -201,6 +201,8 @@ public sealed class ProgressionReachabilityTests
         made.UnionWith(ContentRegistry.CrushRecipes.SelectMany(r => r.Outputs.Select(o => o.Id)));
         made.UnionWith(ContentRegistry.CoilRecipes.Concat(ContentRegistry.CutterRecipes).Select(r => r.ResultId));
         made.UnionWith(ContentRegistry.BakeRecipes.Select(r => r.ResultId));
+        made.UnionWith(ContentRegistry.DryBurnRecipes.Select(r => r.ResultId));
+        made.UnionWith(ItemRegistry.All.Where(i => i.LiquidId != 0).Select(i => i.Id));
         made.UnionWith(ContentRegistry.CastRecipesList.Select(r => r.ResultId));
         foreach (var type in BlockType.Types.Values)
         {
@@ -208,7 +210,7 @@ public sealed class ProgressionReachabilityTests
             if (type.Kiln?.Carburize is { } carburize) made.Add(carburize.ResultId);
             if (type.Tanning is { } tanning) made.UnionWith(tanning.Baths.Select(b => b.ResultId));
             if (type.Drying is { } drying) made.UnionWith(drying.Recipes.Select(r => r.ResultId));
-            if (type.MultiblockSourceId != 0) made.Add(type.Id);
+            if (type.Multiblock != null) made.Add(type.Id);
             if (type.StageWork is { GivesId: not 0 } work) made.Add(work.GivesId);
             if (type.Aging is { } aging) made.Add(aging.BecomesId);
         }
@@ -257,9 +259,9 @@ public sealed class ProgressionReachabilityTests
         do
         {
             grew = false;
-            // A furnace built around a found part stands once its bricks and its part are both reached
-            foreach (var type in blocks.Where(t => t.MultiblockSourceId != 0))
-                grew |= Offer(type.Id, Max(Z(type.MultiblockSourceId), Z(type.MultiblockFitting?.ItemId ?? 0)));
+            // A structure stands once every block it is built of and its found part are reached
+            foreach (var type in blocks.Where(t => t.Multiblock != null))
+                grew |= Offer(type.Id, Max(type.Multiblock!.Materials.Max(m => Z(m.Id)), Z(type.MultiblockFitting?.ItemId ?? 0)));
 
             var melter = AnyOf(blocks.Where(t => t.Kiln is { Boiler: false } k && (k.IsVessel || k.HoldsCrucible)).Select(t => t.Id));
             var alloyer = AnyOf(blocks.Where(t => t.Kiln is { CanAlloy: true }).Select(t => t.Id));
@@ -303,6 +305,15 @@ public sealed class ProgressionReachabilityTests
             }
             foreach (var recipe in ContentRegistry.BakeRecipes)
                 grew |= Offer(recipe.ResultId, Max(baker, Z(recipe.InputId)));
+            var oven = AnyOf(blocks.Where(t => t.CokeOven != null).Select(t => t.Id));
+            foreach (var recipe in ContentRegistry.DryBurnRecipes)
+            {
+                var at = Max(oven, Z(recipe.InputId));
+                grew |= Offer(recipe.ResultId, at);
+                // What it sweats out is drawn with an empty bucket
+                foreach (var bucket in ItemRegistry.All.Where(i => recipe.LiquidMl > 0 && i.LiquidId == recipe.LiquidId && i.LiquidId != 0))
+                    grew |= Offer(bucket.Id, Max(at, Z(bucket.LiquidEmptiedId)));
+            }
             foreach (var recipe in ContentRegistry.MeltRecipes)
                 grew |= OfferMolten(recipe.MaterialId, Max(melter, Z(recipe.InputId)));
             foreach (var alloy in ContentRegistry.AlloyRecipes)

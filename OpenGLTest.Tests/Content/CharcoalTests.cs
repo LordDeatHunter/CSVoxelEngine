@@ -39,10 +39,10 @@ public sealed class CharcoalTests
             .Where(x => x.i.AcceptedIds.Contains(Coal.Id)).ToList();
         Assert.NotEmpty(takers);
         Assert.All(takers, x => Assert.True(x.i.AcceptedIds.Contains(Charcoal.Id), $"{x.Name} takes coal but not charcoal"));
-        // The bake chamber's, the campfire's and the machines' own recipes likewise
-        var coked = ContentRegistry.BakeRecipeForInput(Coal.Id);
+        // The coke oven's, the campfire's and the machines' own recipes likewise
+        var coked = ContentRegistry.DryBurnRecipeForInput(Coal.Id);
         Assert.NotNull(coked);
-        Assert.Equal(coked.ResultId, ContentRegistry.BakeRecipeForInput(Charcoal.Id)?.ResultId);
+        Assert.Equal(coked.ResultId, ContentRegistry.DryBurnRecipeForInput(Charcoal.Id)?.ResultId);
         foreach (var cook in ContentRegistry.CookRecipes.Where(c => c.InputId == Coal.Id))
             Assert.Contains(ContentRegistry.CookRecipes, c => c.InputId == Charcoal.Id && c.ResultId == cook.ResultId);
         foreach (var crush in ContentRegistry.CrushRecipes.Where(c => c.Ingredients.Any(i => i.Id == Coal.Id)))
@@ -63,11 +63,13 @@ public sealed class CharcoalTests
     }
 
     [Fact]
-    public void EveryLogCharsIntoCharcoalInTheBakeChamber()
+    public void EveryLogCharsIntoCharcoalInTheCokeOvenAndNoKilnMakesEitherFuel()
     {
         var logs = ContentRegistry.Tags["log"];
         Assert.NotEmpty(logs);
         foreach (var log in logs)
-            Assert.Equal(Charcoal.Id, ContentRegistry.BakeRecipeForInput(log)?.ResultId);
+            Assert.Equal(Charcoal.Id, ContentRegistry.DryBurnRecipeForInput(log)?.ResultId);
+        var dryBurnt = ContentRegistry.DryBurnRecipes.Select(r => r.ResultId).ToHashSet();
+        Assert.DoesNotContain(ContentRegistry.BakeRecipes, r => dryBurnt.Contains(r.ResultId));
     }
 }

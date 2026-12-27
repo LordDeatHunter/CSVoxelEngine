@@ -1,0 +1,12 @@
+{
+  // A fence of treated planks, like oak_fence.json. No fire catches on it.
+  "name": "Treated Fence",
+  "model": { "parent": "block/fence_inventory", "textures": { "texture": "treated_planks" } },
+  "renderer": "pane",
+  "pane": { "post": 4, "arm": 2, "rails": [[6, 9], [12, 15]] },
+  "hardness": 6,
+  "sfx": "hit_wood",
+  "flammable": false,
+  "cullSelf": true,
+  "castsAO": false
+}

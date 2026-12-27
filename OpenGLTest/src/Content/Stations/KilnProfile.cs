@@ -68,6 +68,15 @@ public sealed record KilnProfile(int FuelCap, float MeltSpeed, bool CanAlloy)
     /// (<c>Simulation.Power.SteamSupply</c>).</summary>
     public bool Boiler { get; init; }
 
+    /// <summary>The cold liquid its fire also burns, out of a tank of its own (<c>liquid</c>, a boiler's creosote), or null.</summary>
+    public string? LiquidName { get; init; }
+
+    /// <summary>Milliliters of <see cref="LiquidName"/> the tank holds (<c>liquidMl</c>); 0 without one.</summary>
+    public int LiquidCapMl { get; init; }
+
+    /// <summary>The id of <see cref="LiquidName"/>, set once the molten materials are loaded; 0 without one.</summary>
+    public byte LiquidId { get; internal set; }
+
     /// <summary>How it carburizes iron blooms into steel (<c>carburize</c>), or null when it does not.</summary>
     public CarburizeProfile? Carburize { get; init; }
 

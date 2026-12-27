@@ -7,7 +7,7 @@ import { buildStructure } from './viewer3d'
 
 const props = defineProps<{ id: string }>()
 const st = ref<any>(null)
-const sourceName = ref('')
+const names = ref<Record<string, string>>({})
 const host = ref<HTMLDivElement>()
 const shown = ref(1)
 const status = ref('')
@@ -20,11 +20,11 @@ onMounted(async () => {
   st.value = (await get('structures'))[props.id]
   if (!st.value) return
   const blocks = await get('blocks')
-  sourceName.value = blocks[st.value.source]?.name ?? st.value.source
-  shown.value = st.value.size
+  names.value = Object.fromEntries(st.value.materials.map((m: any) => [m.block, blocks[m.block]?.name ?? m.block]))
+  shown.value = st.value.layers.length
   await nextTick()
   try {
-    const r = await buildStructure(host.value!, blocks[st.value.source], st.value.layers, withBase('/assets'))
+    const r = await buildStructure(host.value!, blocks, st.value.layers, withBase('/assets'))
     if (gone) { r.dispose(); return }
     dispose = r.dispose
     setLayers = r.setLayers
@@ -41,8 +41,8 @@ function onLayers() { setLayers?.(shown.value) }
   <template v-if="st">
     <h2 id="layer-by-layer">Layer by layer</h2>
     <div ref="host" class="sv-3d" />
-    <label class="sv-slider">Top layer: {{ shown }} of {{ st.size }}
-      <input v-model.number="shown" type="range" min="1" :max="st.size" step="1" @input="onLayers" />
+    <label class="sv-slider">Top layer: {{ shown }} of {{ st.layers.length }}
+      <input v-model.number="shown" type="range" min="1" :max="st.layers.length" step="1" @input="onLayers" />
     </label>
     <p v-if="status" class="sv-hint">{{ status }}</p>
     <p class="sv-hint">Drag the slider to build the structure up layer by layer.</p>
@@ -50,9 +50,9 @@ function onLayers() { setLayers?.(shown.value) }
     <table>
       <thead><tr><th>Block</th><th>Count</th></tr></thead>
       <tbody>
-        <tr>
-          <td><a :href="withBase(`/game/blocks/${st.source}`)">{{ sourceName }}</a></td>
-          <td>{{ st.required }}<span v-if="st.optional"> (+{{ st.optional }} optional centre)</span></td>
+        <tr v-for="m in st.materials" :key="m.block">
+          <td><a :href="withBase(`/game/blocks/${m.block}`)">{{ names[m.block] }}</a></td>
+          <td>{{ m.required }}<span v-if="m.optional"> (+{{ m.optional }} optional centre)</span></td>
         </tr>
       </tbody>
     </table>

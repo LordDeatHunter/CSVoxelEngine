@@ -83,8 +83,19 @@ public abstract class Item
 
     /// <summary>What a unit of this item leaves in the crafter's inventory when a craft spends it: a full fluid bucket
     /// (<see cref="ItemUseAction.PlaceFluid"/>) leaves the empty one its pour turns it into (<see cref="UseResultId"/>),
-    /// since only the fluid goes into the craft; 0 for everything else (<see cref="InventoryCrafting"/>).</summary>
-    public ushort CraftRemainderId => UseAction == ItemUseAction.PlaceFluid ? UseResultId : (ushort)0;
+    /// since only the fluid goes into the craft, and so does a whole bucket of liquid (<see cref="LiquidEmptiedId"/>); 0
+    /// for everything else (<see cref="InventoryCrafting"/>).</summary>
+    public ushort CraftRemainderId => UseAction == ItemUseAction.PlaceFluid ? UseResultId : LiquidEmptiedId;
+
+    /// <summary>The cold molten material a whole container of it holds (<c>holds</c>, a creosote bucket); 0 for
+    /// everything else. Such a container is full or it is another item.</summary>
+    public byte LiquidId { get; internal set; }
+
+    /// <summary>Milliliters of <see cref="LiquidId"/> in it.</summary>
+    public int LiquidMl { get; internal set; }
+
+    /// <summary>The item it is once its liquid is spent.</summary>
+    public ushort LiquidEmptiedId { get; internal set; }
 
     /// <summary>
     /// Stackable block id an ignite/place_stack use works on (firepit block for
@@ -99,7 +110,7 @@ public abstract class Item
     public int MaxDurability { get; internal init; }
 
     /// <summary>Seconds one unit of this item keeps a kiln lit (coal 60); 0 = not a fuel.</summary>
-    public float FuelSeconds { get; internal init; }
+    public float FuelSeconds { get; internal set; }
 
     /// <summary>Sound group played at a station this item is put into (a hearth, a quern, an anvil, a vat): the
     /// item's <c>insertSfx</c>, else a block's by its material and any other item's by whether it burns

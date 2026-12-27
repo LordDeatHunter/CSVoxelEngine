@@ -1,0 +1,4 @@
+{
+  // Every bucket of creosote, whichever bucket it is in
+  "items": ["item/creosote_bucket", "item/wooden_creosote_bucket"]
+}

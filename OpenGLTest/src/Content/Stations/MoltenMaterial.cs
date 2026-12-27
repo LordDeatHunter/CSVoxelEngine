@@ -13,8 +13,9 @@ namespace VoxelEngine.Content.Stations;
 public sealed class MoltenMaterial
 {
     public MoltenMaterial(byte id, string name, string displayName, string textureName, Rgba color, IReadOnlyList<Rgba> ramp,
-        bool hot = true)
+        bool hot = true, float burnSeconds = 0f)
     {
+        BurnSeconds = burnSeconds;
         Ramp = ramp;
         Hot = hot;
         Id = id;
@@ -50,6 +51,9 @@ public sealed class MoltenMaterial
     /// a hot material goes into a kiln or a smeltery. A cold liquid (latex) is lit like the world, never mixes with
     /// another material in a vessel and needs no heatproof one (<see cref="VoxelEngine.Items.LiquidVessels"/>).</summary>
     public bool Hot { get; }
+
+    /// <summary>Seconds a liter of it (a full bucket) keeps a fire going (<c>burnSeconds</c>); 0 does not burn.</summary>
+    public float BurnSeconds { get; }
 
     /// <summary>
     /// Atlas slice of <see cref="TextureName"/>, resolved in

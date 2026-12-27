@@ -78,4 +78,10 @@ public enum StationPort : byte
 
     /// <summary>The hot metal waiting there (out).</summary>
     Heated,
+
+    /// <summary>A coke oven's chamber (in).</summary>
+    Char,
+
+    /// <summary>What a coke oven's batch left (out); its liquid leaves by a fluid pipe.</summary>
+    Charred,
 }

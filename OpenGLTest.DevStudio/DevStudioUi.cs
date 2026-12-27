@@ -407,7 +407,7 @@ internal sealed class DevStudioUi
         var note = machines.Work is { } work
             ? work.Orb is { } orb ? $"{orb.Amount} units in the orb" : $"{work.GasUnits} units of gas"
             : machines.PartCount > 0 ? $"{machines.PartCount} moving parts"
-            : $"{machines.Size}x{machines.Size}x{machines.Size} blocks";
+            : $"{machines.Size} blocks";
         StudioWidgets.Caption(ui, note, left, SubtitleY, ContentWidth);
     }
 

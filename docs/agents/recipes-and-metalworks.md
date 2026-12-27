@@ -582,13 +582,13 @@ anywhere drops what hangs below, through mining's recursive pop and, with this c
 `HellFloraTests`; `visual-examples/hell-flora.json` (`VOXEL_TIME=147`) frames the Fungal Grove and the
 Ashlands.
 
-**Fireclay, fire bricks and coke** (PR-3, PR-4) are the refractory and the hot fuel of the later
+**Fireclay, fire bricks and charcoal** (PR-3, PR-4) are the refractory and the fuel of the later
 works. `fireclay` (`LayeredOres.Fireclay`, a `BandedOre` in the `FireclayMinY..FireclayMaxY` band of stone, Dynamic
 worlds only, see "Worldgen") drops four `fireclay_ball`s; two press into two `fireclay_brick_raw`, which a kiln's **bake
 chamber** fires into a `fire_brick`. The alloy furnace's `alloy_bricks` are two fire bricks and the bloomery's
 `bloomery_bricks` two fire bricks and two of the `cobblestone` tag (`KilnBakeTests.TheFurnaceAndBloomeryShellsAreMadeOfABakedMaterial`).
-Coal and charcoal bake into `coke` the same way (`bake/coal.json`, the `coals` tag). **Charcoal** (`item/charcoal`) is coal
-from wood: a log charred in a covered pile ("Charcoal piles" below) or baked in the chamber. It burns as long as coal and
+Coke is the coke oven's alone (see "The coke oven"). **Charcoal** (`item/charcoal`) is coal
+from wood: a log charred in a covered pile ("Charcoal piles" below) or, faster, in a coke oven. It burns as long as coal and
 goes wherever coal goes, through data alone: the `coals` tag (the torch takes `{ "tag": "coals" }`), `furnace_fuel` and
 `lantern_fuel` (`CharcoalTests`: every recipe, hearth and lantern that takes coal takes charcoal). **Fuel per structure**: a `kiln` or `bloomery` object may name a `fuels` item tag
 (`KilnProfile.FuelTag`, `BloomeryProfile.FuelTag`, checked once tags load by `RecipeLoader.LoadWorkRecipes`), and its
@@ -606,21 +606,56 @@ Windcedar logs go through the saw (`saw/windcedar_log.json`) like any log.
 **The bake chamber** (`Simulation/KilnBakeChamber.cs`, `KilnState.Bake`) is a kiln's second slot, there when its
 profile's `bakeCap` is above 0 (the mud brick kiln's 8). `recipes/bake/<input>.json` share the campfire's schema
 (`{input, result, count, cookSeconds}`, `CookRecipe`, `ContentRegistry.BakeRecipes`/`BakeRecipeForInput`, one per input;
-a `tag` in place of `input` compiles one recipe per member, so `bake/log.json` chars every whole log into one charcoal,
-slower per log than a pile). Whatever a campfire cooks (`recipes/cook`: meat and fish, cobbled stone, raw molds, mudballs) also
+a `tag` in place of `input` compiles one recipe per member). Whatever a campfire cooks (`recipes/cook`: meat and fish, cobbled stone, raw molds, mudballs) also
 bakes in the chamber, into the same result in `KilnConfig.CampfireTimeShare` of the time, without a file of its own
 (`RecipeLoader.BakeWhatCampfiresCook`); a `recipes/bake` file for the input takes its place.
 It holds up to `bakeCap` units of one input, bakes them one at a time while the kiln is lit (a dead fire pauses the unit,
 never resets it) and keeps the results until collected; a load whose result would mix with a different waiting result is
 refused. Right-click: an empty hand collects the waiting results before it lifts the crucible out, an item that melts goes
 into a crucible standing in the hearth first (the only way sand turns into glass: molten, poured into the casting
-basin), and otherwise a bake input loads the chamber, but one that also burns (coal) only while sneaking, so a
-plain click still feeds the hearth. A broken kiln
+basin), and otherwise a bake input loads the chamber, but one that also burns only while sneaking, so a
+plain click still feeds the hearth. An input whose recipe is gone (coal in a kiln saved before the coke oven) stays put and
+comes back out to an empty hand (`KilnBakeChamber.TryCollect`). A broken kiln
 drops what the chamber held, unbaked and baked. It saves with the kiln (`KilnData.Bake*`), rides the end of each kiln
 record on the wire (protocol 76) and shows in the kiln's bars (`StationBars.Kiln`). Its charges are drawn on the
 hearth floor beside the bowl (`StationPasses.DrawBakeStack` at `KilnLayout.BakeLocal`): the waiting input stacked on
 one side, the baked results on the other, up to `KilnRenderer.MaxBakeShown` each; `visual-examples/kiln-bake.json`
 films both (the kiln op's `bake` loads raw fire bricks). `KilnBakeTests`.
+
+**The coke oven** (`coke_oven` / `coke_oven_part`, `CokeOvenManager`, `World.Smithing.CokeOvens`) dry-burns: it is the only
+place that makes coke, and the fast way to charcoal. A tower 2x2 and 4 high, the first structure of mixed blocks: four
+`stone_bricks` (the firebox, its arch in front), eight `fire_bricks` (the block of four fire brick items) and four
+`bronze_plating` (bronze plates from the anvil) on top, so nothing in it needs iron or coke. Its anchor's `cokeOven` object is
+`{"loadCap", "fuelCap", "kindleSeconds", "liquid", "tankMl"}` (`CokeOvenProfile`); where its fire, fuel, trough and vent lie
+is `CokeOvenLayout`, mirroring `models/block/coke_oven.json` (`tools/generate-coke-oven-model.py`).
+- **Recipes**: `recipes/dry_burn/<name>.json`, `{"input" or "tag", "inputCount", "result", "count", "seconds", "liquidMl"}`
+  (`DryBurnRecipe`, `DryBurnLoader`, one an input; the liquid is the oven's). Coal and charcoal give coke, logs, branches,
+  bark and sawdust charcoal. No planks: a log saws into sixteen, so any plank recipe would beat the log's.
+- **The batch** (`CokeOvenState`, GL-free): up to `loadCap` charges of one recipe char together. A batch owes
+  `kindleSeconds` plus the recipe's `seconds` a charge, so a full oven is much cheaper than a single lump, and a load added
+  to a burning batch lengthens it. A dead fire pauses it. Products come out all at once and block the next load; units short of a charge
+  stay. The firebox burns any fuel and takes its next unit only while the chamber holds a charge. What the trough has no room
+  for burns off, never holding the batch back. A full oven must beat a covered pile of as many logs and give no less charcoal
+  (`CokeOvenTests`).
+- **Clicks** (`Interaction/CokeOvenInteraction`): a click loads one charge or one fuel, a crouched one all that fits (`TryFillWithBlocks` runs
+  before the crouched placement, so logs go in instead of being set down against it). What both
+  burns and chars (coal) goes by the cell pointed at: the bottom layer is the firebox, the rest the chamber. An empty hand
+  takes the products, or the raw load of an oven that is out. An empty bucket draws a whole bucket of creosote or none.
+- **Pipes**: item pipes work its Load, Fuel and Charred ports; a fluid pipe pulls its creosote into a boiler (below).
+- It saves in `StationSaveData.CokeOvens`, rides the end of the works in the station snapshot (protocol 237,
+  `CokeOvenSnapshots`), warms, lights, smokes from its vent and reverts like a bloomery. A broken one drops its load, fuel and
+  products and loses its creosote. `visual-examples/coke-oven.json` (`VOXEL_TIME=147`).
+
+**Creosote** (`molten/creosote.json`) is a cold molten material like latex and milk, so it has no fluid block: buckets, tanks
+and pipes count it in ml. Its `burnSeconds` (seconds a liter) makes it a fuel. `creosote_bucket` and
+`wooden_creosote_bucket` are **whole** containers: the item's `holds` object (`{"liquid", "ml", "emptied"}`, `Item.LiquidId`,
+`VesselLinkResolver`) says what is in it and what it is once spent. Such a bucket has no levels, so a craft can take it as an
+ingredient (`tags/creosote_buckets`) and hand the empty one back (`Item.CraftRemainderId`), and it burns in any hearth without a
+`fuels` tag, the empty bucket staying in the hand; a hearth that breaks never drops one (`StationFuel.IsSolid`). What it is for: `treated_planks`
+and their slab, stairs and fence (`"flammable": false`, so fire neither catches nor spreads on them), rails, 24 torches a
+bucket, a long fire in a kiln, and the **boiler**: its `kiln.liquid`/`liquidMl` give it a tank (`KilnState.LiquidMl`, saved
+and on the wire) that a bucket fills whole and `FluidPipeManager.MoveLiquid` by up to `PipeConfig.LiquidMlPerTransfer` a
+transfer. The fire takes solid fuel first, then sips of `KilnConfig.LiquidSipMl`.
 
 **Charcoal piles** (`Simulation/Charcoal/`, `World.CharcoalPiles`, tuning `CharcoalConfig`). Stack whole
 logs (the `log` tag, a full-cube state: a placed log or a full-girth trunk cell, never a branch or twig;
@@ -968,7 +1003,8 @@ of the first stack in its chest that another end takes, and hands them to the de
 Items move at once, nothing travels inside a pipe. **Stations** are containers too: every station with an inventory has
 **ports** by what its block is (`StationPortCatalog`, GL-free, `StationPort`; a multiblock part has its anchor's): a kiln
 (the mud brick kiln, the alloy furnace) its Fuel and Melt and, by its profile, Bake/Baked,
-Carburizer/Steel and Heat/Heated (cold metal in, hot metal out), a bloomery Ore, Fuel, Bloom and Heat/Heated, a campfire Food and Cooked, a quern Grind and Output, a tanning vat
+Carburizer/Steel and Heat/Heated (cold metal in, hot metal out), a bloomery Ore, Fuel, Bloom and Heat/Heated, a coke oven Load, Fuel and
+Charred (no port takes a bucket of liquid, since nobody could take the empty one back), a campfire Food and Cooked, a quern Grind and Output, a tanning vat
 Hides, Tannin and Leather, a work station Stack and Output (and Extra, the second input beside the stack, when a recipe
 of its folder takes one; appended last, since ports save by index), a stump Output, a cast mold or basin Cast, an
 alembic Smelt, an orb table Orbs and Filled.
@@ -1033,6 +1069,7 @@ the metal its faucets would pour (`KilnManager.PourMaterial`) into every deliver
 pace, drawn with no stream, the mold's pool rising as it fills), which rides the cast's own snapshot
 (`SmelteryWorldTests.AFluidPipePullingFromItPoursItsMetalIntoAMoldAtTheOtherEndWithNoStream`;
 `visual-examples/smeltery.json`'s `pipe_pour`). A crucible kiln has no drain, so only the smeltery pours down a pipe.
+A pulling end in a coke oven moves its creosote into a boiler the same way, straight from tank to tank.
 
 **Work stations** (`Simulation/WorkStations/WorkStationManager`, namespace `VoxelEngine.Simulation.WorkStations`) are
 one mechanic behind the anvil, the fleshing beam, the leather table and the potter's table: any plain model block with a

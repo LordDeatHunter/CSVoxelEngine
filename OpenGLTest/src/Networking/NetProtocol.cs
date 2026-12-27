@@ -825,8 +825,10 @@ public static class NetFraming
     /// whether its ward is up; an older client would misname its moves and see none of them coming.
     /// 235: the spring coiler and the cutter (<see cref="Content.Stations.MachineKind.Coil"/>,
     /// <see cref="Content.Stations.MachineKind.Cut"/>) hold a stack and a picked recipe among the machines, and an
-    /// assembler's picks count the wire recipes; an older peer would pick another recipe or drop the machine.</summary>
-    public const int ProtocolVersion = 235;
+    /// assembler's picks count the wire recipes; an older peer would pick another recipe or drop the machine.
+    /// 237: the works end with the coke ovens (<see cref="Simulation.Smithing.CokeOvenManager"/>) and a kiln carries the
+    /// liquid fuel in its tank; an older peer would misread both.</summary>
+    public const int ProtocolVersion = 237;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

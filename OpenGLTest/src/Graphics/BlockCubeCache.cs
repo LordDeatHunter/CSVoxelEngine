@@ -95,8 +95,8 @@ public class BlockCubeCache : IDisposable
         bool visualCenter = false)
     {
         var model = type.BakedModel!;
-        if (type.Renderer == BlockRenderer.Multiblock)
-            return (model.Quads, 1f / type.MultiblockSize, new Vector3(type.MultiblockSize / 2f));
+        if (type.Multiblock is { } pattern)
+            return (model.Quads, 1f / pattern.Size.Largest, pattern.Size.Extent / 2f);
 
         if (type.UpperHalfId != 0 && BlockType.ById[type.UpperHalfId]?.BakedModel is { } upper)
         {

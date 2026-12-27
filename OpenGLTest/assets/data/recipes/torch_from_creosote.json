@@ -1,0 +1,9 @@
+{
+  // Branches dipped in creosote: a bucket makes a bundle and no coal goes into it. The bucket comes back.
+  "result": "block/torch",
+  "count": 24,
+  "ingredients": [
+    { "item": "item/branch", "count": 4 },
+    { "tag": "creosote_buckets", "count": 1 }
+  ]
+}

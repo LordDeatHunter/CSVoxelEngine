@@ -1005,7 +1005,7 @@ nameless: a bare "?" node with no icon and "???" for its title in the details pa
 anyParentDone`, and unlocks with both, `QuestRevealTests`), `anyOf` (default false; true completes the
 quest once any one requirement is met instead of all) and `requirements`, each `{ "type": obtain|craft|break|place|build|kill|learn|bind|discover|selfcast,
 "item"|"block"|"entity": name, "count": n }` (count default 1; a `build` names a multiblock anchor block,
-`mud_brick_kiln`, `alloy_furnace` or `bloomery`, the loader refusing any other block; `learn`, `bind`, `discover` and `selfcast` are the spell circles' and take only a count: a learn reads how many base aspects the player's `ArcanaStudy` knows and a discover how many spells it has first cast, both reread when the study gains one and when the quest unlocks, a bind counts each bind the authoritative side accepted, `QuestLog.OnCircleBound`, and a selfcast each accepted cast on yourself, `QuestLog.OnSelfCast`; the `circle_*` quests lead from the Codex Arcana through an alembic and an orb to a first cast and on to a first cast on yourself (`circle_self`), `QuestCircleTests`). An obtain or craft requirement may name a `tag` (a
+such as `mud_brick_kiln`, `alloy_furnace`, `coke_oven` or `bloomery`, the loader refusing any other block; `learn`, `bind`, `discover` and `selfcast` are the spell circles' and take only a count: a learn reads how many base aspects the player's `ArcanaStudy` knows and a discover how many spells it has first cast, both reread when the study gains one and when the quest unlocks, a bind counts each bind the authoritative side accepted, `QuestLog.OnCircleBound`, and a selfcast each accepted cast on yourself, `QuestLog.OnSelfCast`; the `circle_*` quests lead from the Codex Arcana through an alembic and an orb to a first cast and on to a first cast on yourself (`circle_self`), `QuestCircleTests`). An obtain or craft requirement may name a `tag` (a
 `data/tags` file, optional `label` for its display name) instead of an `item`: any member counts and an obtain sums the held
 counts across them (`copper_tin_casts` for the first-pour quest). The loader refuses, naming the file, a duplicate or blank id, an unknown or repeated parent, a parent cycle, an unknown or
 missing page, a gateway to the quest's own page, a parent that does not stand on the quest's own page, an unknown
@@ -1034,7 +1034,7 @@ visually (see "DevStudio" in `dev-tools.md`).
 The **Metalworks** branch (page `metalworks`) follows the station chain (the `campfire` quest in Survival, then the potter's table, the kiln, fire bricks and
 coke, the smeltery and its faucet, the bloomery and bellows, the anvil and steel, one `build` quest per structure), each
 gated furnace behind the quest for its found part along the ladder: `skeletons` (the tower) -> `alloy_crucible` ->
-`alloy_furnace` -> `bronze` -> `bronze_kit` -> `masters_tuyere` (the jungle) -> `bloomery` -> `iron`, and `bronze_kit` ->
+`alloy_furnace` -> `bronze` -> `bronze_kit` -> `masters_tuyere` (the jungle) and `coke_oven` -> `coke` -> `bloomery` -> `iron`, and `bronze_kit` ->
 `sealed_retort` (the pyramid, before the jungle), which with `iron` leads to `steel_bloom`; `anvil` follows `bronze`, `chain_mail` (bronze chain and a bronze tunic)
 the anvil, and `trip_hammer` the water wheel and the anvil. The **Leatherworking** branch (the same page, `labels/leatherworking.json`)
 the four leather steps, its `leather` quest a parent of the bellows, and `centipede_leather` (obtain it and cut a
@@ -1130,7 +1130,7 @@ shows the same pages.
   watches the sets and toasts "New: Stone", "New creature: Deer" or "New structure to build: Bloomery".
 - **What is listed** (`GuideCatalog`, `GuideEntry`): the four `GuideSection`s, sorted by name. Blocks and items are what the
   creative catalog shows (`InventoryTabs.TabOf`) minus what its JSON keeps out (`"guide": false`, and loot chests); creatures
-  are every kind but `ambient` and `fixture` ones; multiblocks are every anchor block (`MultiblockPattern.Of`). The totals are
+  are every kind but `ambient` and `fixture` ones; multiblocks are every anchor block (`BlockType.Multiblock`). The totals are
   these lists' lengths. An unknown thing is counted and never named, except multiblocks, which are listed gray.
 - **An entry's page** (`GuideNotes.Describe`): the tooltip's text, equipment's numbers as bars (`GuideStats`, each against the
   best known thing of the same kind, so a bar never hints at what is still to be found), how it is made and which creatures

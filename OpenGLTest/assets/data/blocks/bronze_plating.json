@@ -1,0 +1,11 @@
+{
+  // Bronze sheet over a frame: two plates to a block (recipes/bronze_plating.json). Four of them cap a coke oven
+  // (blocks/coke_oven.json), and they are a building block too. tools/generate-coke-oven-art.py draws it.
+  "name": "Bronze Plating",
+  "description": "Four of them cap a coke oven.",
+  "model": { "parent": "block/cube_all", "textures": { "all": "bronze_plating" } },
+  "sfx": "hit_metal",
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

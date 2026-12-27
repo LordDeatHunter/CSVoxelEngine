@@ -1,0 +1,9 @@
+{
+  // A bundle of branches makes a lump.
+  "input": "item/branch",
+  "inputCount": 8,
+  "result": "item/charcoal",
+  "count": 1,
+  "seconds": 2,
+  "liquidMl": 50
+}

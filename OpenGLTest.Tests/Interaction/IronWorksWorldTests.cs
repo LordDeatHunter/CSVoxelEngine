@@ -37,13 +37,12 @@ public sealed class IronWorksWorldTests : IDisposable
         _world = new SupportTestWorld();
         var anchor = new Vector3(2, _world.Top + 1, 2);
         _world.Load(3, _world.Top + 2, 3);
-        var size = Bloomery.MultiblockSize;
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(size))
-            _world.Set((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz, Bloomery.MultiblockSourceId);
+        var size = Bloomery.CubeSize();
+        foreach (var (dx, dy, dz) in CubeCells.Offsets(size))
+            _world.Set((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz, Bloomery.CubeSource());
 
         var clicked = anchor + new Vector3(0, 0, size - 1);
-        Assert.True(_world.World.Edits.TryConvertMultiblock(clicked, Vector3.UnitZ, Bloomery.MultiblockSourceId,
-            Bloomery.Id, -Vector3.UnitZ));
+        Assert.True(_world.World.Edits.TryConvertMultiblock(clicked, Vector3.UnitZ, Bloomery, -Vector3.UnitZ));
         return anchor;
     }
 
@@ -60,7 +59,7 @@ public sealed class IronWorksWorldTests : IDisposable
         Assert.True(bloomeries.TryAddOre(anchor, profile.OreId));
         Assert.True(bloomeries.TryAddFuel(anchor, ContentRegistry.RequireItem("coke")));
 
-        var mined = anchor + new Vector3(Bloomery.MultiblockSize - 1, 0, Bloomery.MultiblockSize - 1);
+        var mined = anchor + new Vector3(Bloomery.CubeSize() - 1, 0, Bloomery.CubeSize() - 1);
         Assert.True(_world.Break((int)mined.X, (int)mined.Y, (int)mined.Z));
 
         Assert.Null(bloomeries.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z));
@@ -79,7 +78,7 @@ public sealed class IronWorksWorldTests : IDisposable
         Assert.True(bloomeries.Ignite(anchor));
 
         // A bellows on the first tuyere cell of the structure as it was built
-        var size = Bloomery.MultiblockSize;
+        var size = Bloomery.CubeSize();
         var tuyere = Enumerable.Range(-1, size + 2)
             .SelectMany(dx => Enumerable.Range(-1, size + 2).Select(dz => (dx, dz)))
             .Select(d => (d.dx, 0, d.dz))

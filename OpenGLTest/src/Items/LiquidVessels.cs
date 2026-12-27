@@ -89,6 +89,17 @@ public static class LiquidVessels
         inventory.MorphTool(stack.InstanceId, stack.Item.VesselEmptyFormId);
     }
 
+    /// <summary>What <paramref name="empty"/> turns into when a whole container of <paramref name="liquid"/> is drawn with it
+    /// (an iron bucket's creosote bucket, <see cref="Item.LiquidEmptiedId"/>), or null when it takes none.</summary>
+    public static Item? FilledWith(Item empty, byte liquid)
+    {
+        if (liquid == 0) return null;
+        foreach (var item in ItemRegistry.All)
+            if (item.LiquidId == liquid && item.LiquidEmptiedId == empty.Id)
+                return item;
+        return null;
+    }
+
     /// <summary>The item that stands on the ground as block <paramref name="blockId"/> (<see cref="Item.StandsAsId"/>), or null.</summary>
     public static Item? StandingAs(ushort blockId)
     {
@@ -106,7 +117,7 @@ public static class LiquidVessels
     {
         var item = vessel.Item;
         if (item.StandsAsId == 0) return false;
-        if (item.UseAction == ItemUseAction.PlaceFluid || item.VesselEmptyFormId != 0) return sneaking;
+        if (item.UseAction == ItemUseAction.PlaceFluid || item.VesselEmptyFormId != 0 || item.LiquidId != 0) return sneaking;
         return item.CrucibleCapacityMl == 0 || MayStandAsCrucible(item.Id, vessel.Get<CrucibleComponent>());
     }
 

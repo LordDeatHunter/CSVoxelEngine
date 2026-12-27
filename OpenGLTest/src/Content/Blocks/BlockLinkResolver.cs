@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Items;
@@ -18,7 +19,7 @@ internal sealed class BlockLinkResolver
     private readonly List<(ushort Id, string? FreezesTo, string? MeltsTo, string Path)> _status = [];
     private readonly List<(ushort Id, string Fluid, string Path)> _submerged = [];
     private readonly List<(ushort Id, string? Target, string? Becomes, string Path)> _randomTick = [];
-    private readonly List<(ushort Id, string? Part, string? Source, string Path)> _multiblock = [];
+    private readonly List<(ushort Id, BlockDefinition.MultiblockDefinition Definition, string Path)> _multiblock = [];
     private readonly List<(ushort Id, string Wall, string Path)> _wall = [];
     private readonly List<(ushort Id, string? Lit, string Path)> _lantern = [];
     private readonly List<(ushort Id, BlockDefinition.FloodsDefinition Floods, string DryName, string Path)> _floods = [];
@@ -47,7 +48,7 @@ internal sealed class BlockLinkResolver
         if (definition.RandomTick is { } tick)
             _randomTick.Add((id, tick.Target, tick.Becomes, path));
         if (definition.Multiblock != null)
-            _multiblock.Add((id, definition.Multiblock.Part, definition.Multiblock.Source, path));
+            _multiblock.Add((id, definition.Multiblock, path));
         if (definition is { Floods: { } floods, FloodedTwinOf: { } dryName })
             _floods.Add((id, floods, dryName, path));
         if (definition.WheelRim != null)
@@ -149,12 +150,14 @@ internal sealed class BlockLinkResolver
                 throw new InvalidOperationException($"Block '{pendingPath}' names itself in randomTick.becomes.");
         }
 
-        // An anchor's part and source blocks may not exist yet while the anchor's own file is read.
-        foreach (var (pendingId, part, source, pendingPath) in _multiblock)
+        // An anchor's part and the blocks it is built of may not exist yet while the anchor's own file is read.
+        foreach (var (pendingId, multiblock, pendingPath) in _multiblock)
         {
             var type = types[pendingId];
+            var part = multiblock.Part;
             type.MultiblockPartId = ResolveMultiblockPart(part, pendingPath);
-            type.MultiblockSourceId = ResolveMultiblockSource(source, pendingPath, pendingId);
+            type.Multiblock = new MultiblockPattern(type, BlockSchemaParser.ParseMultiblockPlan(multiblock, pendingPath)!,
+                name => ResolveMultiblockSource(name, pendingPath, pendingId));
 
             var partType = types[type.MultiblockPartId];
             if (partType.MultiblockAnchorId != 0)
@@ -170,6 +173,8 @@ internal sealed class BlockLinkResolver
                 BlockType.CollidesByHitboxById[cell.Id] = cell.Solid;
             }
         }
+
+        RefuseNestedMultiblocks(types);
 
         // A torch's wall block (wall_torch) loads after the torch itself.
         foreach (var (pendingId, wall, pendingPath) in _wall)
@@ -309,7 +314,22 @@ internal sealed class BlockLinkResolver
     }
 
     /// <summary>
-    /// Resolves a multiblock anchor's <c>multiblock.part</c>: the block that fills the seven
+    /// Refuses two structures one of which is built whole inside the other
+    /// (<see cref="MultiblockPattern.FitsInside"/>): a click on the bigger one's blocks could form the smaller. They may
+    /// share blocks otherwise, so a structure can be made of ordinary building blocks.
+    /// </summary>
+    private static void RefuseNestedMultiblocks(Dictionary<ushort, BlockType> types)
+    {
+        var patterns = types.Values.Select(t => t.Multiblock).OfType<MultiblockPattern>().ToList();
+        foreach (var small in patterns)
+        foreach (var big in patterns)
+            if (small != big && small.FitsInside(big))
+                throw new InvalidOperationException(
+                    $"The multiblock '{small.Anchor.Name}' fits whole inside '{big.Anchor.Name}'; a click on the finished blocks could mean either.");
+    }
+
+    /// <summary>
+    /// Resolves a multiblock anchor's <c>multiblock.part</c>: the block that fills the
     /// non-anchor cells, which must itself use the part renderer (nothing else draws nothing).
     /// </summary>
     private static ushort ResolveMultiblockPart(string? name, string path)
@@ -326,22 +346,22 @@ internal sealed class BlockLinkResolver
     }
 
     /// <summary>
-    /// Resolves a multiblock anchor's <c>multiblock.source</c>: the plain block the structure is
-    /// built from and reverts to, which must not itself be part of a multiblock nor unbreakable.
+    /// Resolves a block a multiblock is built of (<c>multiblock.source</c> or one of <c>multiblock.key</c>): the plain block
+    /// its cell reverts to, which must not itself be part of a multiblock nor unbreakable.
     /// </summary>
     private static ushort ResolveMultiblockSource(string? name, string path, ushort ownerId)
     {
         if (name == null)
-            throw new InvalidOperationException($"Block '{path}' names no multiblock.source.");
+            throw new InvalidOperationException($"Block '{path}' names no block to build its multiblock of (multiblock.source, or one of multiblock.key).");
         if (!ContentFiles.TryResolve(name, out var id) || id == BlockType.Air || ItemRegistry.IsItem(id))
             throw new InvalidOperationException(
-                $"Block '{path}' names '{name}' in multiblock.source, which is not a registered block.");
+                $"Block '{path}' names '{name}' as a block of its multiblock, which is not a registered block.");
         if (id == ownerId || BlockType.ById[id]!.Renderer is BlockRenderer.Multiblock or BlockRenderer.MultiblockPart)
             throw new InvalidOperationException(
-                $"Block '{path}' names '{name}' in multiblock.source, which is itself a multiblock cell; a structure is built from a plain block.");
+                $"Block '{path}' names '{name}' as a block of its multiblock, which is itself a multiblock cell; a structure is built from a plain block.");
         if (BlockType.ById[id]!.Unbreakable)
             throw new InvalidOperationException(
-                $"Block '{path}' names '{name}' in multiblock.source, which is unbreakable; converting would overwrite it.");
+                $"Block '{path}' names '{name}' as a block of its multiblock, which is unbreakable; converting would overwrite it.");
         return id;
     }
 

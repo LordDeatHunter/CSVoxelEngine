@@ -64,6 +64,7 @@ internal sealed class BlockInteractions
         Upgrades = new StationUpgradeInteraction(world, chunkManager, WriteCellState,
             (inventory, item, cell) => Give(inventory, item, 1, cell));
         Fittings = new StationFittingInteraction(world, chunkManager, kilns, () => Edits);
+        CokeOvens = new CokeOvenInteraction(world, chunkManager, GiveAll);
         SideConfig = new SideConfigInteraction(world, chunkManager, WriteCellState);
         Arcana = new ArcanaWorksInteraction(world, chunkManager);
         StageWork = new StageWorkInteraction(world, chunkManager, WriteCellState, Give);
@@ -95,6 +96,9 @@ internal sealed class BlockInteractions
 
     /// <summary>Building a structure by hand and fitting the found parts the furnaces need.</summary>
     internal StationFittingInteraction Fittings { get; }
+
+    /// <summary>Loading, feeding, emptying and tapping a coke oven.</summary>
+    internal CokeOvenInteraction CokeOvens { get; }
 
     /// <summary>The smeltery's metal list and faucet clicks.</summary>
     internal SmelteryInteractions Smeltery { get; }
@@ -346,7 +350,7 @@ internal sealed class BlockInteractions
         facing = 0;
         type = null;
         if (!_chunkManager.TryGetCell(x, y, z, out var id, out var state)
-            || BlockType.ById[id] is not { Kiln: not null, MultiblockSize: 0 } stove)
+            || BlockType.ById[id] is not { Kiln: not null, Multiblock: null } stove)
             return false;
         facing = state & 3;
         type = stove;
@@ -448,6 +452,22 @@ internal sealed class BlockInteractions
         if (KilnBakeChamber.RecipeFor(held.Id) != null && (player.IsSneaking || held.FuelSeconds <= 0f)
             && _kilns.TryLoadBake(anchor, held.Id))
         {
+            SoundInsert(held, new Vector3(hx, hy, hz), player);
+            if (!player.IsCreative)
+                SpendStationInput(inventory);
+            return true;
+        }
+
+        // A boiler takes a bucket of the liquid it burns into its tank, whole or not at all
+        if (held.LiquidId != 0 && _kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z) is { } hearth
+            && hearth.Profile.LiquidId == held.LiquidId)
+        {
+            if (hearth.Profile.LiquidCapMl - hearth.LiquidMl < held.LiquidMl)
+            {
+                if (player.Camera != null) _world.Toast.Show("The tank has no room for a whole bucket");
+                return true;
+            }
+            _kilns.AddLiquid(anchor, held.LiquidId, held.LiquidMl);
             SoundInsert(held, new Vector3(hx, hy, hz), player);
             if (!player.IsCreative)
                 SpendStationInput(inventory);
@@ -717,11 +737,12 @@ internal sealed class BlockInteractions
 
     /// <summary>Makes sure the work station block at <paramref name="cell"/> is tracked and gives its profile. False
     /// when the cell is no work station.</summary>
-    /// <summary>Makes sure the station the cell belongs to is tracked (a kiln, a bloomery, a tanning vat or a work station,
+    /// <summary>Makes sure the station the cell belongs to is tracked (a kiln, a bloomery, a coke oven, a tanning vat or a work station,
     /// each tracked on its first use otherwise), so a pipe can work its ports before anyone touched it.</summary>
     internal void TrackStationAt((int X, int Y, int Z) cell)
     {
-        if (TryTrackKilnAt(cell.X, cell.Y, cell.Z, out _) || TryTrackBloomeryAt(cell.X, cell.Y, cell.Z, out _)) return;
+        if (TryTrackKilnAt(cell.X, cell.Y, cell.Z, out _) || TryTrackBloomeryAt(cell.X, cell.Y, cell.Z, out _)
+            || CokeOvens.TryTrackAt(cell.X, cell.Y, cell.Z, out _)) return;
         var at = new Vector3(cell.X, cell.Y, cell.Z);
         if (TryTrackWorkStationAt(at, out _)) return;
         if (!_chunkManager.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _)) return;
@@ -972,7 +993,9 @@ internal sealed class BlockInteractions
         var instance = inventory.SelectedToolInstance;
         if (instance > 0)
         {
-            inventory.RemoveTool(instance);
+            // A bucket of liquid is only emptied
+            if (inventory.GetToolStack(instance) is { Item.LiquidEmptiedId: not 0 and var emptied }) inventory.MorphTool(instance, emptied);
+            else inventory.RemoveTool(instance);
             return;
         }
 

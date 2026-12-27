@@ -9,7 +9,7 @@ using VoxelEngine.Simulation.Smithing;
 namespace VoxelEngine.Particles;
 
 /// <summary>
-/// What a lit kiln, alloy furnace or bloomery throws out of its top: a steady thread of smoke and a few embers
+/// What a lit kiln, alloy furnace, coke oven or bloomery throws out of its top: a steady thread of smoke and a few embers
 /// from the flue (<see cref="KilnManager.FlueCells"/>, <see cref="BloomeryManager.FlueCells"/>), and a burst of
 /// sparks out of a bloomery's throat whenever its heat jumps, which is what a landing on its bellows (or lighting
 /// it) does. The burst reads the heat alone, so it plays the same on a client's mirror, with nothing on the wire.
@@ -17,6 +17,7 @@ namespace VoxelEngine.Particles;
 /// while it stands open. Cosmetic only; main thread.
 /// </summary>
 internal sealed class FurnaceEffects(FireParticleSystem fire, KilnManager kilns, BloomeryManager bloomeries,
+    CokeOvenManager ovens,
     CharcoalPileManager piles)
 {
     private float _pileSmokeDebt;
@@ -54,6 +55,7 @@ internal sealed class FurnaceEffects(FireParticleSystem fire, KilnManager kilns,
         {
             Smoke(kilns.FlueCells, smoke, embers, eye, reach);
             Smoke(bloomeries.FlueCells, smoke, embers, eye, reach);
+            Smoke(ovens.FlueCells, smoke, embers, eye, reach);
         }
 
         SeepSmoke(deltaTime, eye, reach);

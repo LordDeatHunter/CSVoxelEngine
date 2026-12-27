@@ -53,13 +53,13 @@ public static class WholeBlock
             var (hx, hy, hz) = WheelCells.HubAt(chunks, (x, y, z));
             return OutlineShape.OfWheel(WheelShape.AxisOf(id, chunks.GetStateGlobal(x, y, z)), new Vector3(hx, hy, hz) - cell);
         }
-        if (!Multiblock.TryResolveAnchor(chunks, x, y, z, out var anchor, out _, out var type))
+        if (!Multiblock.TryResolveAnchor(chunks, x, y, z, out var anchor, out var facing, out var type))
             return OutlineShape.Of(boxes ?? BoxesAt(chunks, id, x, y, z));
 
         List<BlockHitbox> all = [];
-        foreach (var (dx, dy, dz) in Multiblock.Offsets(type!.MultiblockSize))
+        foreach (var placed in type!.Multiblock!.CellsAt(facing))
         {
-            var part = anchor + new Vector3(dx, dy, dz);
+            var part = anchor + placed.Offset;
             var (px, py, pz) = part.BlockCell();
             // A part a blast took is no longer there to outline
             if (!Multiblock.IsMultiblockCell(chunks.GetBlockGlobal(px, py, pz))) continue;

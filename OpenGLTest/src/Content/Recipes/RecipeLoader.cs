@@ -293,10 +293,13 @@ internal static class RecipeLoader
                 $"Molten material '{path}' has an invalid color component; expected 0..255.");
         }
 
+        if (definition.BurnSeconds is { } burn && !(burn is >= 1f and <= 3600f))
+            throw new InvalidOperationException($"Molten material '{path}' has burnSeconds {burn}; expected 1..3600.");
+
         var color = new Rgba((byte)definition.Color[0], (byte)definition.Color[1], (byte)definition.Color[2]);
         return new MoltenMaterial(
             (byte)(ContentRegistry.MoltenMaterialsList.Count + 1), name, definition.Name ?? name, definition.Texture!, color,
-            Items.FluidLayer.ParseRamp(definition.Ramp ?? [], path), definition.Hot ?? true);
+            Items.FluidLayer.ParseRamp(definition.Ramp ?? [], path), definition.Hot ?? true, definition.BurnSeconds ?? 0f);
     }
 
     /// <summary>Whether a molten material is a metal: every hot one that does not say otherwise.</summary>
