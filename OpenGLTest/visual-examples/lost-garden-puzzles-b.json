@@ -1,10 +1,10 @@
 {
-  // Five more puzzles of the Lost Garden: run with VOXEL_SCRIPT=visual-examples/lost-garden-puzzles-b.json VOXEL_TIME=147
+  // Four more puzzles of the Lost Garden: run with VOXEL_SCRIPT=visual-examples/lost-garden-puzzles-b.json VOXEL_TIME=147
   // from OpenGLTest/. Shots land in visual/lost-garden-puzzles-b/. Every garden step goes to the garden nearest the camera
   // that has a puzzle of its kind, on any seed (Dynamic); the long waits are for a garden not loaded yet. Each kind is filmed
   // with its mural (channels and the climb have none), unsolved, after a wrong move and solved: the holding statues given an
-  // apple nobody wants, then what they want; a tuft that hides nothing, then the button; one channel turned, then the water
-  // run through; a tile of the leaf floor that gives way under the camera, then the way walked (a garden with the path on
+  // apple nobody wants, then what they want (the watching ones: garden-watching-statues.json); one channel turned, then the
+  // water run through; a tile of the leaf floor that gives way under the camera, then the way walked (a garden with the path on
   // its first floor, where it is at most eleven tiles long; the steps past its end stay on its last); the climb from its
   // floor and from its last ledge, which solves it. The path and the ledge need the camera to stand, so it does not fly there.
   "output": "visual/lost-garden-puzzles-b",
@@ -31,24 +31,6 @@
     { "op": "garden", "at": "puzzle", "kind": "holding" },
     { "op": "wait", "seconds": 1 },
     { "op": "screenshot", "name": "holding-solved" },
-
-    { "op": "garden", "at": "hint", "kind": "watching" },
-    { "op": "wait", "seconds": 30 },
-    { "op": "screenshot", "name": "watching-mural" },
-    { "op": "garden", "at": "puzzle", "kind": "watching" },
-    { "op": "wait", "seconds": 4 },
-    { "op": "screenshot", "name": "watching-room" },
-    { "op": "garden", "at": "piece", "kind": "watching", "index": 1 },
-    { "op": "wait", "seconds": 1 },
-    { "op": "player", "action": "use" },
-    { "op": "wait", "seconds": 0.3 },
-    { "op": "screenshot", "name": "watching-wrong-tuft" },
-    { "op": "garden", "at": "piece", "kind": "watching", "index": 0 },
-    { "op": "wait", "seconds": 1 },
-    { "op": "screenshot", "name": "watching-right-tuft" },
-    { "op": "player", "action": "use" },
-    { "op": "wait", "seconds": 0.6 },
-    { "op": "screenshot", "name": "watching-button" },
 
     { "op": "garden", "at": "puzzle", "kind": "channels" },
     { "op": "wait", "seconds": 30 },

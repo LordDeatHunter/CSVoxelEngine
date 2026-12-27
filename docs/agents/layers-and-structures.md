@@ -852,11 +852,15 @@ bench and never before a nook's patch (a room without such a place goes without)
   hook, or the journal on a client). It is asked of the cells and not remembered: one in an unloaded chunk crumbles when that
   loads, one farther than `ShowBlocks` from everybody at once and unseen.
 - *Two puzzles' layouts.* `HoldingStatues.Lay(layout, room, hash)`: three statues under a moon, a sun and a star and `Wanted`,
-  three different `Offerings` (plants of one block). `WatchingStatues.Lay(...)`: three or four whose gazes cross at `Button`
-  (`garden_button_hidden`, a stone button under a tuft; `garden_button` is the bare one) and `Tufts` that hide nothing
-  (`garden_tuft`). Every gaze meets the button past the other statues, two cross at `ClearAngle` or more, and no cell but the
-  button's own neighbors lies within `ClearOfGazes` of all of them. It is null in a few nine by nine rooms with four doorways
-  or more. The kinds `StatueGifts` and `WatchedButton` host them.
+  three different `Offerings` (plants of one block). `WatchingStatues.Lay(...)`: three or four whose gazes cross at `Button`,
+  with `Decoys` that look just like it (all `garden_button`) and `Tufts` between them (`garden_tuft`).
+  Every gaze meets the button past the other statues, two cross at `ClearAngle` or more, and no cell but the
+  button's own neighbors, so no decoy either, lies within `ClearOfGazes` of all of them. Up to three to five decoys by the
+  room's size, as far from each other and the button as leaves three, never fewer than `LeastDecoys`; a cramped room lays them
+  nearer its walls, statues and doorways (`DecoysOf`) rather than lose the puzzle. The decoys come from a random stream of
+  their own, after the statues and the button. **Which rooms the puzzle fits, its statues and its button must stay as they
+  are**: another answer of `Fits` deals the puzzles of saved gardens anew. It is null in a few nine by nine rooms with four
+  doorways or more. The kinds `StatueGifts` and `WatchedButton` host them.
 
 What changed is saved (`StationSaveData.GardenStatues`) and sent (see "Garden statues" in `multiplayer.md`), tuning
 `Config/GardenStatueConfig`. The DevStudio's STATUES tab poses the figure, `visual-examples/garden-statues.json` films it.
@@ -915,7 +919,7 @@ keeps a `GardenRecord` per garden a player came near.
   three of any kind for a key, one or two small ones for a puzzle or a waterfall, only spores where things are counted, none on the safe path
   or the climb), on free ground (`GardenSpots`). One that was beaten
   stays gone, one let go because everybody left comes back, a finished room gets none; rest and fight rooms,
-  hubs and halls have none. The thornlings of a failed flower puzzle are its own as well. `GardenHalls` raises the hall's boss (`BossOf`) once somebody is within `BossRaiseBlocks` and lets it
+  hubs and halls have none. The thornlings a wrong flower or a decoy button calls are its own as well. `GardenHalls` raises the hall's boss (`BossOf`) once somebody is within `BossRaiseBlocks` and lets it
   go beyond `BossLetGoBlocks`; its death conquers the garden, which opens the treasury. Neither body is ever saved: both are raised
   again after a load, but the beaten posts of unfinished rooms and a fighting boss's wounds are (`GardenData.Beaten`,
   `BossWounds`). All of it is asked on the authoritative side and needs loaded chunks.
@@ -971,7 +975,7 @@ always the kind that `TakesTallRoom`. The waterfall is not in that pool: it furn
   bytes, the same in a save and on the wire; empty means as laid out, and a moment's state (a flower's sulk) stays out. A wrong
   try only ever sets it back to its start. A look only changes a block's state unless `MayReplace` allows another block, and a
   solid one never closes round a body. A piece that is a statue is used whenever `GardenStatues.Used` is raised for it;
-  `IPuzzleStage` tells what one holds and seals its hands, and hides and wakes thornlings.
+  `IPuzzleStage` tells what one holds and seals its hands, and hides, wakes and lets go of thornlings.
 - **`GardenPuzzles`** (`World.Puzzles`, ticked after the gardens) wakes them lazily, runs those within `PuzzleRadiusBlocks` of a
   player, and reports a solved room to `RoomsOf(record)`, an `IGardenRooms` (`FinishRoom`, `IsFinished`), as often as that
   forgets it: the garden's `GardenProgress`, which opens the gates behind it.
@@ -995,7 +999,12 @@ always the kind that `TakesTallRoom`. The waterfall is not in that pool: it furn
   floor has some that are all in reach.
 - **Holding statues** (`StatueGifts`): each statue wants the plant its mural shows beside its sign. `GiftCopies` of each wanted
   plant grow along the walls of places reached before the room. A wrong gift can be taken back; three right ones seal the
-  hands. **Watching statues** (`WatchedButton`): press the tuft all of them stare at; the others only rustle.
+  hands. **Watching statues** (`WatchedButton`): press the button all of them stare at.
+  Every button goes in with the same click; the right one stays in. A decoy calls two or three thornlings out of the free ground
+  round it (hidden first, awake after `DecoyTellSeconds`) and comes up after `DecoyDownSeconds`. It calls no more while one of
+  its last lives, they drop no loot (`GardenMob.DropsLoot`; the flowers' do), and a solved room lets go of any still hidden. A
+  garden saved before the decoys has a `garden_button_hidden` in the right cell and tufts or nothing in the others:
+  `LiveWatchedButton.MayReplace` lets the buttons take their places the first time somebody is near.
 - **Root channels** (`RootChannels`, rule in `ChannelGrid`): a grid of tiles, three by three on floor 1 and up to five by four
   on floor 2, between a spring and a withered root. A click turns one a quarter, a crouched one back. Laid from a random way,
   so it can always be solved, and never solved at first; no mural. The spring's one outlet looks at the first row; the root
@@ -1056,10 +1065,10 @@ wire), `StatueServerTests`, `GardenFurnitureTests` (every
 room furnished, no kind twice without need, hints reached first, the mural's order and the census right, nooks all alike, one easy to see where a puzzle asks), `FloorPuzzleTests`
 (channels, path, climb and gifts can be done, one outlet to the spring, nothing growing by the root, nobody stuck in a pit), `ChannelFlowTests` (the water's order, draining, any frame length), `ChannelWaterTests` (drawn in its groove), `WaterfallTests` (the pool held in, stone beyond the ring, the petrified key before every gate a key or a puzzle opens, the
 restored one in reach), `LivePuzzleTests`, `GardenPuzzlesTests`, `PetrifiedRestorerTests` (one at a time, only in this water),
-`GardenPuzzleServerTests` (clients solving flowers, channels and the path, a wall opened in another room), `GardenWaterfallServerTests` (a client throwing the key in gives the floor its key), `GardenManagerTests`,
+`GardenPuzzleServerTests` (clients solving flowers, buttons, channels and the path, a wall opened in another room), `GardenWaterfallServerTests` (a client throwing the key in gives the floor its key), `GardenManagerTests`,
 `GardenProgressTests` (any order of rooms and keys), `GardenDealUpgradeTests` (an older save never locks a floor), `GardenPlayTests` (gates, fights, scenes, the save),
 `GardenGateServerTests` (loopback) and `GameServerTests.AConqueredGarden...` / `AGardensProgress...`.
 `visual-examples/lost-garden.json` films the place, `lost-garden-puzzles.json` and `lost-garden-puzzles-b.json` the
-puzzles, `garden-channels.json` the root channels dry, turning, filling and solved, `garden-falls.json` the waterfall and everything petrified, `lost-garden-gates.json` every gate, a key, a fight and the scene.
+puzzles, `garden-watching-statues.json` the buttons and what a decoy calls, `garden-channels.json` the root channels dry, turning, filling and solved, `garden-falls.json` the waterfall and everything petrified, `lost-garden-gates.json` every gate, a key, a fight and the scene.
 
 Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.

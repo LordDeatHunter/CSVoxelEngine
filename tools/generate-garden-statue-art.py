@@ -2,7 +2,7 @@
 
 Writes 32x32 tiles to OpenGLTest/assets/textures/blocks/:
   plinth    garden_plinth_top, garden_plinth_side and the side with a sign let into it, garden_plinth_{moon,sun,star}
-  button    garden_button (a stone plate), garden_tuft (cutout: the grass that hides one, and grows without one)
+  button    garden_button (a stone plate with a knob: models/block/garden_button.json), garden_tuft (cutout: the grass round it)
 The plinth is cut from the figure's own stone (tools/garden_stone.py), so the two read as one piece; only
 the lowest ten rows of a side show (models/block/garden_statue_plinth.json). Small fixed palettes, separated ramps, hard
 pixels, every texel from a fixed rule. Run from the repo root:
@@ -126,18 +126,23 @@ def plinth_sign(colors, rows):
 
 
 def button():
-    """A stone plate: a rounded rim, a sunk ring and an amber eye in the raised middle; only the middle half shows."""
-    tile = rock.Relief(15, 0.7)
+    """A stone plate from above, 24 texels wide, with a groove round the 12 of the knob and an amber eye in that. The knob's
+    sides are the four rows at the top of the tile, the plate's the last two."""
+    tile = rock.Relief(15, 0.3)
 
     def amount(x, y):
         reach = max(abs(x - 15.5), abs(y - 15.5))
-        return 1.5 if 6 < reach < 8 else -1.8 if 4 < reach < 6 else 1.0 if reach < 4 else 0
+        return 0.9 if 10 < reach < 12 else -2.0 if 6 < reach < 8 else 0.9 if 4 < reach < 6 else 0
     px = tile.carve(amount).texels()
-    for y in range(13, 19):
-        for x in range(13, 19):
+    for y in range(11, 21):
+        for x in range(11, 21):
             d = math.hypot(x - 15.5, y - 15.5)
-            if d < 2.6:
-                px[y][x] = STONE[0] if d > 2.2 else AMBER[0 if x + y > 32 else 3 if x + y < 30 else 2]
+            if d < 4:
+                lit = x + y - 31
+                px[y][x] = STONE[1] if d > 3.2 else AMBER[3 if lit < -2 else 2 if lit < 2 else 1]
+    for y, tone in ((0, 5), (1, 4), (2, 3), (3, 1), (30, 4), (31, 2)):
+        for x in range(N):
+            px[y][x] = STONE[tone - (rnd(31, x // 3, y) < 0.3)]
     return px
 
 

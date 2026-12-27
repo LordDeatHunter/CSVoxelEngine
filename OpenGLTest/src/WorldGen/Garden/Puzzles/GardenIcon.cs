@@ -50,8 +50,8 @@ public enum GardenIcon : byte
     Poppy,
     Cornflower,
     Rose,
-    /// <summary>A tuft of grass with something under it.</summary>
-    Tuft,
+    /// <summary>A stone button on the floor.</summary>
+    Button,
     /// <summary>The leaf floor from above: a tile that holds, one that does not, where to start, and nothing.</summary>
     SafeTile,
     LooseTile,

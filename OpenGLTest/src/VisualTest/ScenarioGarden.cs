@@ -19,13 +19,14 @@ namespace VoxelEngine.VisualTest;
 internal static class ScenarioGarden
 {
     /// <summary>What the step's <c>at</c> may name: three views from outside, a space of a floor or a room of one purpose, a
-    /// gate or one of a kind, a statue, or a puzzle's room, a stand before or on one of its pieces, or its mural; or a stand
+    /// gate or one of a kind, a statue, or a puzzle's room, a stand before or on one of its pieces, its mural, or behind a watching
+    /// statue; or a stand
     /// close to the boss in the hall of the nearest garden that holds the Old Bloom or the Antlered One.</summary>
     internal static readonly string[] Places =
     [
         "air", "hill", "mouth", "entrance", "hub", "hall", "room", "stair", "gate", "approach", "bosshall", "treasury",
         "keyroom", "puzzleroom", "fightroom", "restroom", "keygate", "puzzlegate", "fightgate", "symbolgate",
-        "statue", "puzzle", "piece", "onpiece", "hint", "bloomhall", "staghall",
+        "statue", "puzzle", "piece", "onpiece", "hint", "gaze", "bloomhall", "staghall",
     ];
 
     /// <summary>What the step's <c>kind</c> may name: a kind of puzzle, or the waterfall that hides a key.</summary>
@@ -40,13 +41,13 @@ internal static class ScenarioGarden
     /// <summary>The eye and the look, in degrees, of the place: a view of the hill from the open air, or a stand in the
     /// <paramref name="index"/>th space (or before the gate) of that kind on <paramref name="floor"/>, looking across
     /// it. For the first puzzle of <paramref name="kind"/> (any without one) on the floor, or on either with floor 0: its
-    /// room, a stand before or on its <paramref name="index"/>th piece in the order that solves it, or before its mural,
-    /// in the nearest garden that has such a puzzle.</summary>
+    /// room, a stand before or on its <paramref name="index"/>th piece in the order that solves it, before its mural, or past the
+    /// head of its statue <paramref name="index"/> to where that looks, in the nearest garden that has such a puzzle.</summary>
     internal static (Vector3 Eye, float Yaw, float Pitch) Stand(Vector3 from, string place, int floor, int index, string? kind)
     {
         var site = Nearest(from, place switch
         {
-            "puzzle" or "piece" or "onpiece" or "hint" => s => HasPuzzle(s, kind, floor),
+            "puzzle" or "piece" or "onpiece" or "hint" or "gaze" => s => HasPuzzle(s, kind, floor),
             "bloomhall" => s => s.Layout.Boss != GardenBossKind.Antlered,
             "staghall" => s => s.Layout.Boss == GardenBossKind.Antlered,
             _ => null,
@@ -61,6 +62,7 @@ internal static class ScenarioGarden
             "piece" => BeforePiece(site, PuzzleOf(site, kind, floor), index),
             "onpiece" => OnPiece(site, PuzzleOf(site, kind, floor), index),
             "hint" => BeforeHint(site, PuzzleOf(site, kind, floor)),
+            "gaze" => BehindStatue(site, PuzzleOf(site, kind, floor), index),
             "bloomhall" or "staghall" => BeforeBoss(site),
             _ when place.EndsWith("gate", StringComparison.Ordinal) => BeforeGate(site, FindGate(site, place, floor, index)),
             _ => InSpace(site, FindSpace(site, place, floor, index)),
@@ -227,6 +229,24 @@ internal static class ScenarioGarden
                    ?? throw new InvalidOperationException($"The garden step found no statue {index} on floor {floor}.");
         var front = StatueBody.Forward(spot.Yaw, 0f) * 3f;
         return Look(site, (spot.U + (int)MathF.Round(front.X), spot.V + (int)MathF.Round(front.Z)), spot.Y, (spot.U, spot.V), spot.Y + 1);
+    }
+
+    // At the back of a watching statue, over its shoulder, the look along its gaze
+    private static (Vector3 Eye, float Yaw, float Pitch) BehindStatue(GardenSite site, GardenPuzzleRoom puzzle, int index)
+    {
+        var spot = site.Statues.Where(s => puzzle.Room.Holds(s.U, s.Y, s.V)).ElementAtOrDefault(index)
+                   ?? throw new InvalidOperationException($"The garden step found no statue {index} in the room of {puzzle.Kind.Name}.");
+        var (origin, look) = StatueBody.Gaze(new Vector3(spot.U, spot.Y, spot.V), spot.Yaw, spot.HeadYaw, spot.HeadPitch);
+        var side = Vector3.Normalize(Vector3.Cross(look, Vector3.UnitY));
+        var eye = origin - Vector3.Normalize(look with { Y = 0f }) * 1.1f + side * 0.45f + new Vector3(0f, 0.35f, 0f);
+        var (x, z) = site.ToWorld(0, 0);
+        var (dx, dz) = (site.DirectionToWorld(1, 0), site.DirectionToWorld(0, 1));
+        Vector3 World(Vector3 local) => new(x + 0.5f + local.X * dx.Item1 + local.Z * dz.Item1, local.Y,
+            z + 0.5f + local.X * dx.Item2 + local.Z * dz.Item2);
+        var at = puzzle.Pieces[puzzle.Answer[0]][0];
+        var (from, to) = (World(eye), World(new Vector3(at.U, at.Y, at.V)));
+        var way = Vector3.Normalize(to - from);
+        return (from, MathUtils.ToDegrees(MathF.Atan2(way.Z, way.X)), MathUtils.ToDegrees(MathF.Asin(way.Y)));
     }
 
     // Above the fight and near enough to wake what sleeps in the middle

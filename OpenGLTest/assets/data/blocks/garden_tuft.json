@@ -1,6 +1,6 @@
 {
-  // A tuft of the Lost Garden's own grass, hiding nothing: it grows round a garden_button_hidden so that one does not stand
-  // alone. Placeholder art (USER_TODO.md).
+  // A tuft of the Lost Garden's own grass: it grows on the floor of the watching statues, clear of their buttons.
+  // Placeholder art (USER_TODO.md).
   "name": "Grass Tuft",
   "model": { "parent": "block/cross", "textures": { "cross": "garden_tuft" } },
   "sfx": "hit_plant",

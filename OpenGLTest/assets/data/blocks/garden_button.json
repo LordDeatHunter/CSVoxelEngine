@@ -1,8 +1,11 @@
 {
-  // The button of a Lost Garden puzzle, pressed and laid bare (WatchingStatues). Site-locked until the garden is
-  // conquered. Generated only: it gives the pebble it is (loot/garden_button.json). Placeholder art (USER_TODO.md).
+  // A button of the watching statues (WorldGen/Garden/Statues/WatchingStatues): the one they look at and its decoys are the
+  // same block. Its knob sinks when it is pressed (stage 1); a decoy's comes up again by itself
+  // (Simulation/Garden/Puzzles/LiveWatchedButton). Site-locked until the garden is conquered. Generated only: it gives the
+  // pebble it is (loot/garden_button.json). Placeholder art (USER_TODO.md).
   "name": "Stone Button",
-  "model": { "parent": "block/garden_button" },
+  "model": "block/garden_button",
+  "stages": [ "block/garden_button", "block/garden_button_down" ],
   "sfx": "hit_rock",
   "hardness": 1.5,
   "solid": false,
@@ -12,5 +15,5 @@
   "hasItem": false,
   "loot": "garden_button",
   "siteLocked": true,
-  "hitbox": { "min": [0.25, 0, 0.25], "max": [0.75, 0.0625, 0.75] }
+  "hitbox": { "min": [0.125, 0, 0.125], "max": [0.875, 0.1875, 0.875] }
 }

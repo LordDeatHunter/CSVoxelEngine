@@ -1,0 +1,31 @@
+{
+    // block/garden_button pressed: the knob sunk nearly level with the plate
+    "textures": {
+        "particle": "#button",
+        "button": "garden_button"
+    },
+    "elements": [
+        {
+            "from": [2, 0, 2],
+            "to": [14, 1, 14],
+            "faces": {
+                "north": { "texture": "#button", "uv": [2, 15, 14, 16] },
+                "south": { "texture": "#button", "uv": [2, 15, 14, 16] },
+                "west": { "texture": "#button", "uv": [2, 15, 14, 16] },
+                "east": { "texture": "#button", "uv": [2, 15, 14, 16] },
+                "up": { "texture": "#button", "uv": [2, 2, 14, 14] }
+            }
+        },
+        {
+            "from": [5, 1, 5],
+            "to": [11, 1.5, 11],
+            "faces": {
+                "north": { "texture": "#button", "uv": [5, 0, 11, 0.5] },
+                "south": { "texture": "#button", "uv": [5, 0, 11, 0.5] },
+                "west": { "texture": "#button", "uv": [5, 0, 11, 0.5] },
+                "east": { "texture": "#button", "uv": [5, 0, 11, 0.5] },
+                "up": { "texture": "#button", "uv": [5, 5, 11, 11] }
+            }
+        }
+    ]
+}

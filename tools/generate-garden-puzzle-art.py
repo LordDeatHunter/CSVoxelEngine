@@ -362,7 +362,8 @@ ICONS = [lambda color=color: icons.blossom(color).image() for color in icons.BLO
         icons.clover, icons.lily, icons.statue, icons.cracked_wall, icons.chest, icons.pickaxe, icons.torch, icons.eye,
         icons.any_flower, *(lambda number=number: icons.digit(number) for number in range(10)), icons.moon, icons.sun, icons.star,
         icons.honey_mushrooms, icons.glow_mushroom)
-] + [lambda name=name: plant_icon(name) for name in ("buttercup", "poppy", "cornflower", "rose", "garden_tuft")] + [lambda: square_icon("garden_leaf_tile_lit"), lambda: square_icon("garden_leaf_tile_withering", sunk=True),
+] + [lambda name=name: plant_icon(name) for name in ("buttercup", "poppy", "cornflower", "rose")] + [
+     lambda: icons.button().image(), lambda: square_icon("garden_leaf_tile_lit"), lambda: square_icon("garden_leaf_tile_withering", sunk=True),
      lambda: icons.footprints().image(), lambda: Tile().image()]
 
 

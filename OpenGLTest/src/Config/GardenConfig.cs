@@ -107,6 +107,13 @@ public static class GardenConfig
     public const float FlowerSulkSeconds = 0.7f;
     /// <summary>Seconds a pulled stone stays down before it springs back.</summary>
     public const float PullStoneSeconds = 0.5f;
+    /// <summary>Seconds a wrong button of the watching statues stays down, and until what it calls comes out of the
+    /// ground.</summary>
+    public const float DecoyDownSeconds = 2.4f;
+    public const float DecoyTellSeconds = 0.9f;
+    /// <summary>The fewest and the most thornlings a wrong button calls.</summary>
+    public const int LeastDecoyThornlings = 2;
+    public const int MostDecoyThornlings = 3;
     /// <summary>Seconds between two looks at a hidden wall's patch.</summary>
     public const float PatchLookSeconds = 0.25f;
     /// <summary>How many of each plant the holding statues want grow where they are reached first.</summary>
