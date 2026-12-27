@@ -1,11 +1,13 @@
 {
+  // The machine ladder (docs/agents/recipes-and-metalworks.md, "The machine ladder"): each step costs clearly more metal
+  // than the one before it.
   "result": "block/water_wheel",
   "station": "block/workbench",
   "count": 1,
   "ingredients": [
-    { "item": "item/wooden_gear", "count": 2 },
-    { "item": "block/shaft", "count": 1 },
-    { "item": "block/oak_planks", "count": 16 },
-    { "item": "item/copper_plate", "count": 2 }
+    { "item": "item/wooden_gear", "count": 4 },
+    { "item": "block/shaft", "count": 2 },
+    { "item": "block/oak_planks", "count": 24 },
+    { "item": "item/copper_plate", "count": 8 }
   ]
 }

@@ -3,7 +3,7 @@
   "station": "block/workbench",
   "count": 8,
   "ingredients": [
-    { "item": "item/iron_plate", "count": 3 },
+    { "item": "item/iron_plate", "count": 4 },
     { "item": "block/glass", "count": 1 }
   ]
 }

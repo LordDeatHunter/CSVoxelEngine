@@ -1,10 +1,13 @@
 {
-  // Two forged iron plates bind planks and cobble into two frames: the stamp mill (eight frames) is an iron-tier machine.
+  // The machine ladder (docs/agents/recipes-and-metalworks.md, "The machine ladder"): each step costs clearly more metal
+  // than the one before it.
+  // Eight of these build one stamp mill: count the finished machine.
   "result": "block/stamp_mill_frame",
   "station": "block/workbench",
-  "count": 2,
+  "count": 1,
   "ingredients": [
-    { "item": "item/iron_plate", "count": 2 },
+    { "item": "item/iron_plate", "count": 10 },
+    { "item": "item/iron_spring", "count": 2 },
     { "item": "block/oak_planks", "count": 2 },
     { "tag": "cobblestone", "count": 2 }
   ]

@@ -6,7 +6,7 @@
   "ingredients": [
     { "item": "block/shaft", "count": 2 },
     { "item": "item/wooden_gear", "count": 1 },
-    { "item": "item/copper_plate", "count": 1 },
+    { "item": "item/copper_plate", "count": 2 },
     { "item": "item/rubber_bar", "count": 1 }
   ]
 }

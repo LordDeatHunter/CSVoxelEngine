@@ -1,9 +1,13 @@
 {
+  // The machine ladder (docs/agents/recipes-and-metalworks.md, "The machine ladder"): each step costs clearly more metal
+  // than the one before it.
+  // Eight of these build one boiler, which a steam engine needs: count both together.
   "result": "block/boiler_plating",
   "station": "block/workbench",
   "count": 1,
   "ingredients": [
-    { "item": "item/iron_plate", "count": 2 },
-    { "item": "item/fire_brick", "count": 2 }
+    { "item": "item/iron_plate", "count": 12 },
+    { "item": "item/copper_wire", "count": 8 },
+    { "item": "item/fire_brick", "count": 4 }
   ]
 }

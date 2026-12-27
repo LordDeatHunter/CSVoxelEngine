@@ -1,11 +1,14 @@
 {
+  // The machine ladder (docs/agents/recipes-and-metalworks.md, "The machine ladder"): each step costs clearly more metal
+  // than the one before it.
+  // The first: light enough to hammer by hand.
   "result": "block/hand_crank",
   "station": "block/workbench",
   "count": 1,
   "ingredients": [
     { "item": "item/wooden_gear", "count": 1 },
     { "item": "block/shaft", "count": 1 },
-    { "item": "block/oak_planks", "count": 2 },
-    { "item": "item/copper_plate", "count": 1 }
+    { "item": "block/oak_planks", "count": 4 },
+    { "item": "item/copper_plate", "count": 3 }
   ]
 }
