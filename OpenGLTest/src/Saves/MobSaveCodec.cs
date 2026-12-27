@@ -39,6 +39,7 @@ internal static class MobSaveCodec
             }
             : null,
         Dps = mob is TrainingDummy { Meter.Dps: > 0f } dummy ? dummy.Meter.Dps : null,
+        Habit = (mob as Animal)?.SavedHabit,
         DayLeave = mob is Mummy { DayLeave: > 0f } mummy ? mummy.DayLeave : null,
         Garden = mob is GardenMob { State: var state }
             ? new EntitySaveData.GardenData

@@ -52,6 +52,9 @@ public abstract class RiggedMob : Mob
 
     private Vector3 _velocity;
     private bool _inWater;
+
+    /// <summary>Whether it is off the ground and out of the water: nothing to push off or turn on.</summary>
+    protected bool IsAirborne => !IsGrounded && !_inWater;
     // How fast the fluid at the feet lets the body move (BlockType.SwimSpeedOf: 1 dry or in water, under 1 in lava or oil)
     private float _fluidSwim = 1f;
     private float _lean;

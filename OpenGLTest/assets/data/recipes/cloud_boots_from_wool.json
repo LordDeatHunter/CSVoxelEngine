@@ -1,0 +1,12 @@
+{
+  // Boots lined with cloud wool need half the shards
+  "result": "item/cloud_boots",
+  "station": "block/workbench",
+  "upgrade": "jaw",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/iron_boots", "count": 1 },
+    { "item": "item/cloud_shard", "count": 2 },
+    { "item": "item/cloud_wool", "count": 4 }
+  ]
+}

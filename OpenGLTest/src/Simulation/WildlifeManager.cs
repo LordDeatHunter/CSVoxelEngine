@@ -8,10 +8,12 @@ using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
+using VoxelEngine.Entities.Wildlife.Sky;
 using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Caves;
+using VoxelEngine.Simulation.SkyFauna;
 using VoxelEngine.Simulation.SpawnBoosts;
 using VoxelEngine.Status;
 
@@ -50,6 +52,10 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     // The critters among the species spawn on a clock and under a budget of their own
     private readonly CritterSpawner _critters;
 
+    // What lives among the sky islands: whose the spawn turns up there are, and what the cloud sheep do together
+    private readonly SkyFaunaSpawner _sky;
+    private readonly CloudSheepHerds _herds = new();
+
     // The spawn boosts of the species it runs, per player
     private readonly WildlifeBoosts _boosts;
 
@@ -82,6 +88,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         _bystanders = bystanders;
         _critters = new CritterSpawner(this, Caps);
         _boosts = new WildlifeBoosts(this, Caps);
+        _sky = new SkyFaunaSpawner(this);
         _frost = new FrostAttacks(Hit);
         foreach (var type in types)
         {
@@ -197,6 +204,10 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     /// <inheritdoc />
     protected override void DropWorn(Animal mob, DropManager drops)
     {
+        // A sheep shorn a while ago has no wool to leave
+        if (mob is CloudSheep { IsWoolly: true })
+            drops.SpawnAt(ContentRegistry.RequireItem(CloudSheep.WoolItem).Id, mob.Position,
+                count: Random.Shared.Next(CloudSheepConfig.WoolMin, CloudSheepConfig.WoolMax + 1));
         if (mob.Bond is not { Saddles: > 0 and var saddles }) return;
         if (_saddleItem == 0) _saddleItem = ContentRegistry.RequireItem(MountItems.SaddleItem).Id;
         drops.SpawnAt(_saddleItem, mob.Position, count: saddles);
@@ -266,6 +277,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         _frost.Update(deltaTime, chunks, targets, Mobs, _types[(int)WildlifeKind.Yeti]?.DisplayName,
             _types[(int)WildlifeKind.FrostWisp]?.DisplayName);
         RallyFlocks(targets);
+        _herds.Update(deltaTime, Mobs, _bystanders ?? Mobs);
         TakeLoot(drops);
         Scavenging.Update(deltaTime, _bystanders ?? Mobs, Mobs, targets);
         UpdateSpawning(deltaTime, chunks, targets);
@@ -550,7 +562,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         // Among the sky islands the turn is the sky's: the land far below is nobody's to see
         if (MobSpawner.InSkyBand(MathUtils.FloorToInt(target.Eye.Y - Camera.EyeHeight)))
         {
-            TrySpawnSkyJellyfish(chunks, target);
+            _sky.TakeTurn(chunks, target);
             return;
         }
 
@@ -718,42 +730,6 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         var wisp = SpawnNaturally(FireWisp.EntityName, center);
         wisp?.ApplyRegionDanger(Random.Shared);
         return wisp != null;
-    }
-
-    // A turn of the sky: one island top of the jellyfish's ring (found like a sky mob's: inside an island zone,
-    // unlit), and a sky jellyfish in the open air over it, unless enough of them already drift about there
-    private void TrySpawnSkyJellyfish(ChunkManager chunks, IMobTarget target)
-    {
-        if (_types[(int)WildlifeKind.SkyJellyfish] == null) return;
-        if (!MobSpawner.TryFindSkySpawn(chunks, SpawnOrigin.Of(target), WildlifeConfig.SkyJellySpawnMinRadiusBlocks,
-                WildlifeConfig.SkyJellySpawnMaxRadiusBlocks, WildlifeConfig.SkyJellySpawnTries,
-                WildlifeConfig.SkyJellySpawnSearchHalfHeight, WildlifeConfig.SkyJellySpawnScanDepth,
-                out var x, out var groundY, out var z))
-            return;
-
-        var lift = MathUtils.Lerp(WildlifeConfig.SkyJellySpawnLiftMinBlocks, WildlifeConfig.SkyJellySpawnLiftMaxBlocks,
-            Random.Shared.NextSingle());
-        var half = new Vector3(WildlifeConfig.SkyJellyHalfExtent, WildlifeConfig.SkyJellyHeight * 0.5f,
-            WildlifeConfig.SkyJellyHalfExtent);
-        var center = new Vector3(x + 0.5f, groundY + 1f + lift + half.Y, z + 0.5f);
-        if (SkyJellyfishAround(target.Eye) >= WildlifeConfig.SkyJellyMaxNearby) return;
-        if (BoxSweep.IsColliding(center, half, chunks)) return;
-        SpawnNaturally(SkyJellyfish.EntityName, center);
-    }
-
-    // How many living sky jellyfish drift within their crowd radius of a player, horizontally
-    private int SkyJellyfishAround(Vector3 eye)
-    {
-        var count = 0;
-        var rangeSquared = WildlifeConfig.SkyJellyCrowdRadiusBlocks * WildlifeConfig.SkyJellyCrowdRadiusBlocks;
-        foreach (var mob in Mobs)
-        {
-            if (mob is not SkyJellyfish { IsDying: false }) continue;
-            var dx = mob.Position.X - eye.X;
-            var dz = mob.Position.Z - eye.Z;
-            if (dx * dx + dz * dz <= rangeSquared) count++;
-        }
-        return count;
     }
 
     // How many living fire wisps keep the lava around a spot

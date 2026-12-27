@@ -1,0 +1,10 @@
+{
+  "name": "Cloud Sheep",
+  "description": "A calm grazer of the sky islands. A knife or dagger shears its fleece, which grows back, and carries it safely down when it falls.",
+  // Small herds on the islands' meadows: shorn with any item of the "knife" tag, afraid of galeraptors alone, never hurt by
+  // a fall (CloudSheep, CloudSheepConfig). The wool of a killed one is dropped by its fleece, not by its loot table.
+  "attitude": "neutral",
+  "hp": 18,
+  "loot": "cloud_sheep",
+  "model": "assets/models/entity/cloud_sheep.bbmodel"
+}

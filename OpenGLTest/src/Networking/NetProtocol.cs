@@ -805,8 +805,11 @@ public static class NetFraming
     /// 223: a garden boss's shockwave mark may cover a sector and start away from its middle (the Antlered One's kick); an
     /// older client would show it running out to every side.
     /// 226: hot metal. Every metal piece has a hot form among the content ids and a bloomery's snapshot carries the metal
-    /// heating in its fire; a player entry also carries what the vessel in the offhand holds.</summary>
-    public const int ProtocolVersion = 226;
+    /// heating in its fire; a player entry also carries what the vessel in the offhand holds.
+    /// 227: the sky manta, the cloud sheep and the shrine fox (<see cref="NetEntityKind.SkyManta"/>,
+    /// <see cref="NetEntityKind.CloudSheep"/>, <see cref="NetEntityKind.ShrineFox"/>) join the animals; an older peer would
+    /// not know their kinds.</summary>
+    public const int ProtocolVersion = 227;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

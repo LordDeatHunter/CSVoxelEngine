@@ -28,6 +28,7 @@ using VoxelEngine.Simulation.Ents;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.Garden.Restoration;
+using VoxelEngine.Simulation.SkyFauna;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Status;
 
@@ -56,6 +57,7 @@ internal sealed class MobDirector
     private readonly PetrifiedRestorer? _restorer;
     private readonly HotMetalQuench? _quench;
     private readonly VolcanoDeck? _volcanoDeck;
+    private readonly FoxCaches? _foxCaches;
     private readonly SkeletonManager? _skeletons;
     private readonly SkeletonKingManager? _kings;
     private readonly SandwormManager? _sandworms;
@@ -113,6 +115,8 @@ internal sealed class MobDirector
         }
         // Its heavy blows break pieces of the arena's deck, and they grow back, through the full edit path
         if (caveMobs != null && !clientMode) _volcanoDeck = new VolcanoDeck(caveMobs, world.RandomTicks.Cells, dropManager);
+        // What a shrine fox digs up is laid through the same path, and its chest filled there and then
+        if (wildlife != null && !clientMode) _foxCaches = new FoxCaches(world.RandomTicks.Cells, world.Chests);
         _skeletons = skeletons;
         _kings = kings;
         // The king's summons share their tower's living limit with its piles
@@ -247,6 +251,7 @@ internal sealed class MobDirector
             _wildlife.Update((float)deltaTime, _chunkManager, _dropManager, _mobTargets, _serverMode ? null : _debris,
                 DayCycle.NightFactor(LightingTime));
             BillLocalPlayer(_wildlife.DamageDealtThisFrame);
+            _foxCaches?.Update(_wildlife.Mobs, _chunkManager, _wildlife.PlaySound);
             // A lived-in igloo's yeti stands by its fire once someone comes near
             _world.Igloos?.Update((float)deltaTime, _chunkManager, _mobTargets, LightingTime);
         }

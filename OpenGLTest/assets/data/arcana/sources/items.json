@@ -42,6 +42,10 @@
       "light": 8,
       "storm": 4
     },
+    "cloud_wool": {
+      "air": 12,
+      "growth": 4
+    },
     "cloud_shard": {
       "air": 16,
       "gravity": 12,

@@ -329,6 +329,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   and biome (the ocean's, fresh water's)
       Scavenging.cs            # the carrion list (fresh kills, bites left) and each vulture's brief: its carrion, whom it watches, whether it is crowded
       GiantScarabSpawns.cs     # GL-free: the giant scarab's share of a cave turn, its desert cave floor search, the night surface's room
+      SkyFauna/                # the sky islands' animals (see "The sky islands' animals"), namespace VoxelEngine.Simulation.SkyFauna
+        SkyFaunaSpawner.cs     # the sky's wildlife turn: mantas, the fox's clock, a herd, else a jellyfish
+        SkyMantaSpawns.cs      # a group of mantas on an open ring between the islands
+        CloudSheepHerds.cs     # a herd's spawn on a roomy meadow, its middle, its fear of galeraptors, scares passed on
+        FoxPlace.cs            # a place a shrine fox may appear round, and the try to put one there
+        FoxCaches.cs           # lays and fills the chest a fox dug up, through the full edit path
       SpawnBoosts/             # the spawn boosts (see "Spawn boosts"), namespace VoxelEngine.Simulation.SpawnBoosts
         SpawnPlace.cs          # the places a player can stand in that a boost keys on (flags: shore, ocean, sandy shore, spider den)
         SpawnBoostRule.cs      # GL-free: one boost's row: places, kinds, interval, headroom, ring, tries, group

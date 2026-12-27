@@ -79,7 +79,7 @@ public abstract class Animal : RealmMob
     public override void TakeDamage(int amount)
     {
         base.TakeDamage(amount);
-        if (amount > 0 && _sleep != null && _sleep.Rouse()) ApplySleep();
+        if (amount > 0) WakeUp();
         // A blow sours a wild one on the food it is shown, and ends the calm a feeding bought
         if (amount <= 0 || IsTamed) return;
         _souredSeconds = TamingConfig.ProvokedSeconds;
@@ -211,6 +211,32 @@ public abstract class Animal : RealmMob
         if (!IsRidden) base.Shove(direction, speed);
     }
 
+    /// <summary>A walker's <paramref name="move"/> of this frame made along its nose, so it never slides sideways or
+    /// backward: its facing comes round to where it was just turned at no more than <see cref="NoseTurnRate"/> (and not at
+    /// all in the air, with nothing to turn on), and it walks the way it then points, slower the further it still has to
+    /// turn. <see cref="KeepNose"/> ends the frame.</summary>
+    protected Vector3 NoseFirst(Vector3 move, float deltaTime)
+    {
+        if (_nose is { } nose)
+        {
+            var turn = IsAirborne ? 0f : NoseTurnRate * deltaTime;
+            Facing = nose + Math.Clamp(MathF.IEEERemainder(Facing - nose, MathF.Tau), -turn, turn);
+        }
+        var length = move.Length();
+        if (length < 1e-4f) return Vector3.Zero;
+        return Forward * MathF.Max(SlowestTurnShare, Vector3.Dot(move, Forward) / length) * length;
+    }
+
+    /// <summary>Remembers the facing the frame ended with (a detour round harm turns it too) for the next
+    /// <see cref="NoseFirst"/>.</summary>
+    protected void KeepNose() => _nose = Facing;
+
+    private float? _nose;
+
+    // Radians a second: well under what the walk's velocity takes to follow (RiggedMob.MoveAccel)
+    private const float NoseTurnRate = 5.5f;
+    private const float SlowestTurnShare = 0.3f;
+
     /// <summary>A frame of a ridden animal: its clocks, clips and lean, never its AI.</summary>
     public void TickRidden(float deltaTime)
     {
@@ -236,8 +262,8 @@ public abstract class Animal : RealmMob
                 parts[saddle] = Matrix4x4.CreateScale(HiddenPartScale) * parts[saddle];
     }
 
-    // A part hidden by shrinking it about its pivot: far under a pixel, never degenerate
-    private const float HiddenPartScale = 1e-4f;
+    /// <summary>The scale that hides a part by shrinking it about its pivot: far under a pixel, never degenerate.</summary>
+    protected const float HiddenPartScale = 1e-4f;
 
     private bool IsDisturbedBy(IReadOnlyList<IMobTarget> targets)
     {
@@ -270,6 +296,25 @@ public abstract class Animal : RealmMob
     /// <paramref name="blendSeconds"/>: idle and walk by default (a walker then finds its run by itself).</summary>
     protected virtual void ApplyAwakeGait(float blendSeconds) =>
         Animation.SetGait(EntityAnimator.IdleClip, EntityAnimator.WalkClip, WalkSpeed, blendSeconds);
+
+    /// <summary>Whether something other than a player it heeds keeps it on its feet (a sheep running from a raptor), so
+    /// being drowsy does not stop it. False by default.</summary>
+    protected virtual bool IsStartled => false;
+
+    /// <summary>Gets it up at once, if it sleeps.</summary>
+    protected void WakeUp()
+    {
+        if (_sleep != null && _sleep.Rouse()) ApplySleep();
+    }
+
+    /// <summary>The one number of its own a save keeps for its species (the seconds until a shorn sheep's fleece is
+    /// back), or null for none.</summary>
+    internal virtual int? SavedHabit => null;
+
+    /// <summary>Puts back the <see cref="SavedHabit"/> a save recorded. Nothing by default.</summary>
+    internal virtual void RestoreHabit(int saved)
+    {
+    }
 
     /// <summary>Which species this is.</summary>
     public abstract WildlifeKind Kind { get; }
@@ -418,7 +463,7 @@ public abstract class Animal : RealmMob
     {
         // Asleep it lies where it is; drowsy (or wanting a nap) with nobody to mind it stops its stroll and its
         // habits, so it comes to rest and can lie down
-        if (IsAsleep || ((IsDrowsy || IsNapping) && target == null && !IsDying))
+        if (IsAsleep || ((IsDrowsy || IsNapping) && target == null && !IsStartled && !IsDying))
         {
             base.Locomote(Vector3.Zero, null, null, deltaTime, chunks);
             return;

@@ -1,0 +1,8 @@
+{
+  // Cloud wool pressed into a pad: a bandage without cotton
+  "result": "item/bandage",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/cloud_wool", "count": 2 }
+  ]
+}

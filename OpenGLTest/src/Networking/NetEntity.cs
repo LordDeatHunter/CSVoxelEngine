@@ -94,6 +94,9 @@ public enum NetEntityKind : byte
     FrostWisp = 192,
     Vulture = 193,
     GiantScarab = 194,
+    SkyManta = 195,
+    CloudSheep = 196,
+    ShrineFox = 197,
 
     // The crawlers
     Spider = 64,

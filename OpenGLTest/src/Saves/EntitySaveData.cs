@@ -113,6 +113,10 @@ public sealed class EntitySaveData
         /// left, which the day takes at once.</summary>
         public float? DayLeave { get; set; }
 
+        /// <summary>The number a wild animal's species keeps (<see cref="Entities.Wildlife.Animal.SavedHabit"/>); absent for
+        /// one with nothing to tell and for every other mob.</summary>
+        public int? Habit { get; set; }
+
         /// <summary>How a Lost Garden mob was placed (<see cref="Entities.GardenMobs.GardenMobState"/>); absent for every
         /// other mob.</summary>
         public GardenData? Garden { get; set; }

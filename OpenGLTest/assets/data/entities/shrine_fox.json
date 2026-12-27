@@ -1,0 +1,9 @@
+{
+  "name": "Shrine Fox",
+  "description": "A pale fox that watches from afar. Follow it without a blow and it leads the way to something it buried.",
+  // Rare and quiet: it leads whoever follows it, in stages, to a cache it digs up, and vanishes when it is hurt
+  // (ShrineFox, ShrineFoxConfig). It carries nothing: what it gives is in the cache (loot/fox_cache.json).
+  "attitude": "neutral",
+  "hp": 40,
+  "model": "assets/models/entity/shrine_fox.bbmodel"
+}

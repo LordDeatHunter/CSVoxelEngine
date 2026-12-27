@@ -192,8 +192,8 @@ Both models' rigs and clips come from `tools/generate-sky-mob-models.py`
 - A client's mirror plays the dive and the slam with the server (see "A mirror's attack clip" under "Hell
   mobs").
 - Known gaps: the slam's shockwave hits players only (no mobs, no blocks); `cloud_shard` has no use yet; the overworld's hostile ring spawners still spawn on the ground far below a
-  player standing on an island (the wildlife spawner does not: its turn there raises a sky jellyfish, see
-  "Sky jellyfish" in `entities.md`).
+  player standing on an island (the wildlife spawner does not: its turn there is the sky's own, see
+  "The sky islands' animals" in `entities.md`).
 
 ### Cave mobs
 

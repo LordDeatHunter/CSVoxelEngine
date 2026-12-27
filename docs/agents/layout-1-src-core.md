@@ -442,6 +442,9 @@ OpenGLTest/
       GardenMobConfig.cs       # the Lost Garden's room mobs: cap and despawn, then per kind body, wake radius, blows, shots,
                                #   charge, drift, and the chips and shakes of their show
       GiantScarabConfig.cs     # the giant scarab: body, snap, horn charge and its throw, the shell's arc, cave and night surface spawns
+      SkyMantaConfig.cs        # the sky manta: body, circles and a group's spacing, beats and glides, bank, flight when hurt, spawns
+      CloudSheepConfig.cs      # the cloud sheep: body, bounds, the slow fall, fear, herd, wool and its regrowth, herd spawns
+      ShrineFoxConfig.cs       # the shrine fox: watching, stages, the cache, its trail, its spawn clock and ring
       VultureConfig.cs         # the vulture: soaring flight, carrion and how long it lasts, whom it watches and dives at, its blows
       SandwormConfig.cs        # the sandworm boss: chain, burrow, breach, air and dash numbers, contact, the sand and quake effects
       ShrapnelConfig.cs        # the bone shrapnel: the charm's weaker default burst, the factor a worn charm raises a
@@ -1106,7 +1109,6 @@ OpenGLTest/
         ClipPose.cs            # one clip sampled at one time as a pose, no layers (a chest's lid); default = rest
         SquashPose.cs          # a pose with one bone squashed over it, its children kept their size (a sky jellyfish's bell)
         ChainFollow.cs         # GL-free: the follow-the-leader step of a body chain with its bend limit (sandworm)
-      SkyMobs/                 # the sky islands' mobs (see "Sky mobs"): the shared base, the two kinds, the zone difficulty
       Taming/                  # taming and mounts (see "Taming and mounts"): TameSpec and MountSpec (an entity file's tame and mount,
                                #   its seats), MountStaminaSpec, MountStamina and MountEffort (a mount's stamina and what it costs),
                                #   TameBond (owner, saddles, stay, a rider per seat, the net flags), Taming (what a click on an
@@ -1134,6 +1136,14 @@ OpenGLTest/
                                #   bases), Firefly (the glowing flies: firefly night swarms and hell's ember fly), Butterfly (day flutterer), Beetle (the beetles: beetle, scarab, cinder beetle, dung beetle, ladybug), Frog (the frog and the dart frog, whose skin is a touch effect)
                                #   (waterside hopper), ShellCritter (snail, crystal snail, hermit crab, skull crab: withdraw into the shell while somebody is near), SkittishCritter and SkittishTuning (mouse, lizard, grasshopper, jerboa: bolt from whoever comes near), Moth (four species on one rig: moth, ember moth, frost moth, ash moth), LightLure (the
                                #   reusable light-drawn flight: the nearest glow in sight, circled), CritterHours (any / day / night, and the night-factor rule)
+        Sky/                   # the sky islands' animals (see "The sky islands' animals"), namespace VoxelEngine.Entities.Wildlife.Sky
+          SkyManta.cs          # the gliding giant: follows its circle, beats, glides, rolls, banks; leaves when hurt
+          MantaCircle.cs       # GL-free: a circle in the air, a mate's own one, the spot at an angle
+          CloudSheep.cs        # the woolly grazer: fear, bounds, the slow fall, the fleece and its regrowth
+          ShrineFox.cs         # the leading fox: its errand from watching to vanishing
+          FoxMood.cs           # what the fox is about
+          FoxTrail.cs          # GL-free: the walkable way over its island to the cell of the cache
+      SkyMobs/                 # the sky islands' mobs (see "Sky mobs"): the shared base, the two kinds, the zone difficulty
         SkyMob.cs              # abstract sky mob (a RealmMob): the zone tier it spawned in and its tier-scaled pool
         Galeraptor.cs          # the dueling flyer: FlightTuning and the RaptorPhase machine (swoop, opening, volley, gust, boulder)
         RaptorPhase.cs         # the galeraptor's phases (hover ... boulder fall), their wire values

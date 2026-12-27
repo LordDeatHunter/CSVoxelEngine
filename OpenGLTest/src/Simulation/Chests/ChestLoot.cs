@@ -32,11 +32,17 @@ public static class ChestLoot
     /// with no table (an ordinary chest) or a chest generation did not seal (a placed one) is an empty state. Overflow
     /// past the chest's slots is lost.
     /// </summary>
-    public static ChestState Materialize(ChestProfile profile, byte state, int x, int y, int z, int worldSeed)
+    public static ChestState Materialize(ChestProfile profile, byte state, int x, int y, int z, int worldSeed) =>
+        Materialize(profile.Slots, profile.TableFor(state), x, y, z, worldSeed);
+
+    /// <summary>
+    /// Rolls the loot table named <paramref name="tableName"/> into a fresh state of <paramref name="slots"/> slots for the
+    /// chest at the cell, on the same seed; null or an unknown table is an empty state.
+    /// </summary>
+    public static ChestState Materialize(int slots, string? tableName, int x, int y, int z, int worldSeed)
     {
-        var chest = new ChestState(profile.Slots);
-        if (profile.TableFor(state) is not { } tableName || ContentRegistry.LootTableFor(tableName) is not { } table)
-            return chest;
+        var chest = new ChestState(slots);
+        if (tableName == null || ContentRegistry.LootTableFor(tableName) is not { } table) return chest;
 
         var seed = SeedFor(x, y, z, worldSeed);
         var random = new Random(unchecked((int)(seed ^ (seed >> 32))));

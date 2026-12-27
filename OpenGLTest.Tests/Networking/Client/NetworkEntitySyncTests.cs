@@ -18,6 +18,7 @@ using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Entities.Wildlife;
+using VoxelEngine.Entities.Wildlife.Sky;
 using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
@@ -770,6 +771,65 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.True(scarab.IsBurrowing);
         for (var i = 0; i < 180; i++) scarab.AnimateMirror((float)Dt);
         Assert.True(scarab.HasStrayed);
+    }
+
+    // A client world, and one entry of it for an animal at rest: its actions counted, its posture in the item field
+    private NetEntity SkyEntry(NetEntityKind kind, int actions, byte posture)
+    {
+        if (_world == null)
+        {
+            WorldSeed.Apply(WorldSeed.Default);
+            _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+            _world.GetChunkManager().Headless = true;
+        }
+        return new NetEntity(kind, 61, new Vector3(4f, 60f, 4f), 0f, 10, actions, posture, Vector3.Zero);
+    }
+
+    [Fact]
+    public void ASkyMantaMirrorsItsGlideAndItsRollFromTheSnapshot()
+    {
+        var entry = SkyEntry(NetEntityKind.SkyManta, 0, 0);
+        _world!.ClientMirror.ApplyNetworkEntities([entry]);
+        var manta = Assert.IsType<SkyManta>(Assert.Single(_world.Wildlife));
+        Assert.False(manta.IsGliding);
+
+        _world.ClientMirror.ApplyNetworkEntities([SkyEntry(NetEntityKind.SkyManta, 1, manta.PostureShowing(SkyManta.GlideClip))]);
+        Assert.True(manta.IsGliding);
+        Assert.True(manta.Animation.IsPlaying(SkyManta.RollClip));
+    }
+
+    [Fact]
+    public void ACloudSheepMirrorsItsMissingFleeceAndItsHopFromTheSnapshot()
+    {
+        var shorn = new CloudSheep(EntityRegistry.Require(CloudSheep.EntityName), Vector3.Zero, spawnIn: false);
+        Assert.True(shorn.TryShear());
+        var entry = SkyEntry(NetEntityKind.CloudSheep, 0, 0);
+        _world!.ClientMirror.ApplyNetworkEntities([entry]);
+        var sheep = Assert.IsType<CloudSheep>(Assert.Single(_world.Wildlife));
+        Assert.True(sheep.IsWoolly);
+
+        // The shudder is a counted clip and the bare body its posture, so every client sees it shorn
+        _world.ClientMirror.ApplyNetworkEntities([SkyEntry(NetEntityKind.CloudSheep, shorn.AttackCount, shorn.NetPosture)]);
+        Assert.True(sheep.Animation.IsPlaying(CloudSheep.ShornClip));
+        Assert.False(sheep.IsWoolly);
+    }
+
+    [Fact]
+    public void AShrineFoxMirrorsItsSitAndItsDiggingFromTheSnapshot()
+    {
+        var entry = SkyEntry(NetEntityKind.ShrineFox, 0, 0);
+        _world!.ClientMirror.ApplyNetworkEntities([entry]);
+        var fox = Assert.IsType<ShrineFox>(Assert.Single(_world.Wildlife));
+        var dig = Enumerable.Range(1, 6).First(n => fox.AttackClipFor(n) == ShrineFox.DigClip);
+
+        _world.ClientMirror.ApplyNetworkEntities([SkyEntry(NetEntityKind.ShrineFox, 0, fox.PostureShowing(ShrineFox.SitClip))]);
+        Assert.True(fox.IsSitting);
+        _world.ClientMirror.ApplyNetworkEntities([SkyEntry(NetEntityKind.ShrineFox, dig, 0)]);
+        Assert.False(fox.IsSitting);
+        Assert.True(fox.Animation.IsPlaying(ShrineFox.DigClip));
+        // The cache is the server's to lay: a mirror only shows the paws
+        for (var i = 0; i < 300; i++) fox.AnimateMirror((float)Dt);
+        Assert.False(fox.TryTakeUnearthed(out _));
     }
 
     [Fact]

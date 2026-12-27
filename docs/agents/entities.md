@@ -1307,8 +1307,7 @@ nobody (`Heeds` is false) and hurts nobody. Numbers: `SkyJelly*` in `WildlifeCon
   a rider stands on does not move. `RiggedMob.PosePartsAt(skeleton, root, parts)` is the pose on any root (what
   `PoseParts` and DevStudio call). DevStudio offers a platform kind the `landing` mode
   (`EntityPreviewState.LandingMode`: one landing every `LandingPeriod`).
-- **Spawning.** A wildlife spawn turn for a player standing in the sky band (`MobSpawner.InSkyBand`) is the sky's
-  alone (`WildlifeManager.TrySpawnSkyJellyfish`; no land, sea or wisp search for the ground far below):
+- **Spawning.** A turn of the sky (see "The sky islands' animals") that nothing else took:
   `MobSpawner.TryFindSkySpawn` finds an island top in a zone like a sky mob's, and one jellyfish appears
   `SkyJellySpawnLiftMin..MaxBlocks` over it, unless `SkyJellyMaxNearby` already drift within
   `SkyJellyCrowdRadiusBlocks` of that player. No regional danger is rolled for it.
@@ -1320,6 +1319,71 @@ nobody (`Heeds` is false) and hurts nobody. Numbers: `SkyJelly*` in `WildlifeCon
   on it does not dip its body (the wobble is drawn only), and only the viewer's own landing wobbles it (another
   player's is never told to a client; mobs do not stand on platforms); its hurt health bar is drawn at the top of
   the bell, where a rider stands.
+
+### The sky islands' animals
+
+`Entities/Wildlife/Sky/`: the sky manta, the cloud sheep and the shrine fox, three wildlife species (kinds 67-69, wire
+195-197) that never hurt anybody. Numbers: `SkyMantaConfig`, `CloudSheepConfig`, `ShrineFoxConfig`. Models and their
+glow layers: `tools/generate-sky-fauna-models.py`.
+
+- **Spawning** (`Simulation/SkyFauna/SkyFaunaSpawner`, owned by `WildlifeManager`). A wildlife spawn turn for a player in
+  the sky band (`MobSpawner.InSkyBand`) is the sky's alone, and goes to the first that has something to do: a group of
+  mantas while fewer than `FewNearby` are within `CrowdRadiusBlocks` of the player; a shrine fox when its own clock is up
+  (counted in sky turns, `FirstMin..MaxSeconds`, then `NextMin..MaxSeconds`); a herd of sheep with `HerdChance`; else a
+  sky jellyfish. Most island ground is near an edge, so a herd and a fox look at several spots a turn (`SpotsPerTurn`)
+  for one with room, or one a trail starts from. Every one is placed through the wildlife budget and the crowd cap (`WildlifeManager.SpawnNaturally`),
+  and island ground is only ever found through `MobSpawner.TryFindSkySpawn` and `TryScanFloor`.
+- **Sky manta** (`SkyManta`, a flyer that never lands, hp 320, about 10 blocks across the wings; only the body between
+  them is solid to a hit). Two or three share a `MantaCircle`: each mate flies its own, wider, higher and
+  `MateLagRadians` further back, all at the same turns a second, so the group keeps its shape. It steers for the spot
+  `CircleLeadRadians` further round. **Nose first**: only its heading is steered (`SkyManta.FlyAlongNose`: at most
+  `MaxTurnRate`, eased in and out) and its velocity is always along that heading, instead of the shared `RiggedMob.Fly`,
+  whose nose and velocity turn each on its own; and it never `Wanders`, since the shared stroll turns the nose to a random
+  point (`RiggedMob.WanderMove`) whatever the kind's own `Locomote` flies to; it looks `LookBlocks` ahead and turns round what is solid, slows and stops rather
+  than slides against it, and no shove or nudge moves it. The spawner takes a circle only where its whole ring is loaded and empty
+  (`SkyMantaSpawns.IsOpenRing`). It heeds nobody; hurt, it drifts off and up from the nearest player for `AwaySeconds`
+  and then circles where that brought it. Long wingbeats (`fly`) take turns with a glide (`glide`, posture bit 0), and
+  now and then it turns over once (`roll`, its one counted action). The bank and the pitch along its climb are drawn only
+  (`AnimateCosmetics`), read from how its facing and height change, so a mirror banks by itself. The circle is not saved:
+  a restored one takes a fresh circle beside it (`MantaCircle.Beside`).
+- **Cloud sheep** (`CloudSheep`, hp 18, herds of `HerdMin..Max` on a sky meadow with room round it,
+  `CloudSheepHerds.HasRoom`). It lets a player walk up to it. `CloudSheepHerds.Update` tells each sheep the middle of the
+  others (`Mob.WanderAnchor`), lifts its head at a galeraptor within `RaptorAlertBlocks` and sends it running from one within
+  `RaptorFleeBlocks`, asleep or not; a scare, a blow's too, takes the sheep within `PanicBlocks` along, once. Running it
+  bounds (`hop`), but only with ground ahead along the way it really runs, and the shared ledge caution keeps it on its island. In the air it never
+  falls faster than `FallSpeed` and paddles (`float`, posture bit 0), so no fall hurts it.
+  **Wool**: there are no shears, so a right-click with any item of the `knife` tag (the flint knife, every dagger)
+  shears a whole fleece (`Interaction/ShearInteraction`, `CloudSheep.TryShear`): `WoolMin..Max` `cloud_wool` fall beside it,
+  and the sheep holds no grudge. Bare at first, it is whole again after `RegrowSeconds`;
+  posture bits 1-4 carry how much is missing (`WoolScale` draws it) and the seconds left are saved
+  (`MobData.Habit`, `Animal.SavedHabit`). Killed, it drops `raw_mutton` from its loot table, and wool only while its fleece
+  is whole (`WildlifeManager.DropWorn`). Cloud wool makes bandages (`bandage_from_wool.json`) and halves the shards of the
+  cloud boots (`cloud_boots_from_wool.json`).
+- **Shrine fox** (`ShrineFox`, hp 40, no loot, `FoxMood`). It sits facing whoever is within `WatchRangeBlocks`. Somebody
+  within `ApproachBlocks` (less for one who sneaks), a creative player too, sends it off along its trail:
+  `FoxTrail.Find` walks out over the ground it can step on, so the trail stays on its island, and ends
+  `TrailMin..MaxSteps` away (nearer on small ground) beside a cell of natural earth nobody placed, the most sheltered of
+  those drawn. The trail keeps clear of whoever sent the fox off (`TrailClearBlocks`): through them it would only be
+  shoved back. It trots `StageMin..MaxSteps` cells, looks back (`look_back`), sits until its follower is within
+  `FollowBlocks` and goes on; left alone for `GiveUpSeconds` it only watches again and goes on from there. A trot swings
+  wide of the trail's corners, so it goes on from the nearest of the next `TrailLookAhead` steps on its own level and
+  never turns back for a missed one; it slows to `CornerPace` where the trail bends, climbs or drops. Held up for
+  `StuckSeconds` (somebody in its way, a new wall) it looks for another trail from there, `MaxDetours` times a stage
+  before it slips away. At the end it digs (`dig`), sits by the cache for `GuardSeconds`, trots off and vanishes
+  (`vanish`, then `HasStrayed`). With nothing to lead to it just slips away. Hurt, it bolts for `BoltSeconds` and is
+  gone. A saved fox remembers only that its cache is dug (`Habit` 1).
+  **The cache**: the `unearth` event hands the cell to `FoxCaches` (ticked by `MobDirector` on the authoritative side), which
+  puts a `ruin_chest_sky` there through `RandomTickCells.Replace` (the full edit path, journaled to clients), marks it player
+  placed so it is never sealed as worldgen's, and fills it at once from `loot/fox_cache.json` (`ChestManager.Fill`).
+  **Placing one elsewhere**: `FoxPlace(origin, minRadius, maxRadius).TrySpawn(wildlife, chunks)` is the whole spawn rule;
+  the sky's turn points it at the player (`FoxPlace.Around`). It searches with `TryFindSkySpawn`, so a place off the
+  sky islands needs its own ground search there.
+- **Walkers** go nose first too: the sheep and the fox turn at a limited rate, walk the way they point (`Animal.NoseFirst`)
+  and keep their facing while they are in the air. `NoseFirstTests` holds all three to it.
+- A mirror gets every counted clip from the attack count and the sit, the float, the wool and the glide from the
+  posture byte. `SkyMantaTests`, `CloudSheepTests`, `ShrineFoxTests` (on `Support/SkyIsle`), `ShearServerTests`;
+  `visual-examples/sky-fauna.json` (`VOXEL_TIME=147`) films all three. Known gap: no sounds of their own (they borrow
+  the shared hit and death sounds; the shearing plays `equip`, the digging `hit_grass`).
 
 ### Training dummy
 

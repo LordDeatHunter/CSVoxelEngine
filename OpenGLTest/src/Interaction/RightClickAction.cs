@@ -48,6 +48,7 @@ internal sealed class RightClickAction
         Tap = new Simulation.Tapping.TapInteraction(world, clientMode);
         Taming = new Entities.Taming.TamingInteraction(world, clientMode);
         Dummy = new DummyInteraction(world, clientMode);
+        Shear = new ShearInteraction(world, clientMode);
         Charge = new ChargeCasting(world, clientMode);
     }
 
@@ -66,6 +67,9 @@ internal sealed class RightClickAction
 
     /// <summary>The sneaking right-click that takes a training dummy back.</summary>
     internal DummyInteraction Dummy { get; }
+
+    /// <summary>The right-click of a knife on a woolly cloud sheep.</summary>
+    internal ShearInteraction Shear { get; }
 
     /// <summary>The right-click on an animal: feeding, saddling, stay and follow, mounting.</summary>
     internal Entities.Taming.TamingInteraction Taming { get; }
@@ -149,7 +153,7 @@ internal sealed class RightClickAction
         if (outcome == RightClickOutcome.Station && Taming.LastUse is MobUseKind.Saddle or MobUseKind.Unsaddle
                 or MobUseKind.RefuseRidden or MobUseKind.Mount)
             IsHoldSpent = true;
-        if (outcome == RightClickOutcome.Station && Dummy.Taken) IsHoldSpent = true;
+        if (outcome == RightClickOutcome.Station && (Dummy.Taken || Shear.Claimed)) IsHoldSpent = true;
         // Nor does a statue give straight back what it was just given
         if (Statue.Claimed) IsHoldSpent = true;
         if (outcome == RightClickOutcome.Pour)
@@ -292,9 +296,9 @@ internal sealed class RightClickAction
                 break;
         }
 
-        // A dummy taken back, or an animal under the crosshair, takes the click first: its food, a saddle, a word to
-        // stay, a ride
-        if (Dummy.TryTake(player, maxDistance) || Taming.TryUse(player, maxDistance))
+        // A dummy taken back, a sheep shorn, or an animal under the crosshair takes the click first: its food, a saddle,
+        // a word to stay, a ride
+        if (Dummy.TryTake(player, maxDistance) || Shear.TryShear(player, maxDistance) || Taming.TryUse(player, maxDistance))
         {
             outcome = RightClickOutcome.Station;
             return true;

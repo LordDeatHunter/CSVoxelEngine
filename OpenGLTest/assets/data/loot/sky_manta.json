@@ -1,0 +1,6 @@
+{
+  // Little for so big an animal: a shard of the cloud it flies in.
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/cloud_shard", "weight": 1, "count": { "min": 1, "max": 2 } } ] }
+  ]
+}
