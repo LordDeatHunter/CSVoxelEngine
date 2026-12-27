@@ -122,7 +122,7 @@ internal sealed class BlockEditor
     /// broadcasts what it did.
     /// </summary>
     /// <param name="pickedUp">Whether what the block was worth is already in a hand (a stand picked up, the last wedge cut
-    /// off a wheel): it drops nothing and makes no break sound.</param>
+    /// off a wheel): it goes whole, with no pieces, drop or break sound.</param>
     /// <param name="predicted">Whether <paramref name="player"/>'s own client already showed (and sounded) this
     /// break, as it does for its own mining; false for a break the world made on their behalf (a burst egg sac).</param>
     /// <param name="burnt">Whether a fire took the block (<c>WorldFireHost</c>): the block itself drops nothing
@@ -150,7 +150,7 @@ internal sealed class BlockEditor
         // debris, no hooks, no BlockEdited
         if (_chunkManager.IsUnbreakableAt(brokenId, (int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z)) return;
 
-        if (!burnt)
+        if (!pickedUp && !burnt)
             _world.Crumbles.Break(blockPos, brokenId, brokenState, player.Eye);
         // The break's own pop, on top of the last mining hit; the breaking player's client already played its prediction
         if (!pickedUp && !burnt && BlockType.BreakSfxOf(brokenId) is { } breakSfx)

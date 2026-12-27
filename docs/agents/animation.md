@@ -492,7 +492,8 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   print is dropped when its supporting block changes. `visual-examples/footprints.json` films a trail.
 - **A broken block crumbles** (`Particles/Crumble/`, `World.Crumbles`, tuning `CrumbleConfig`): every break
   (`BlockEditor.RemoveBlock`, a TNT blast, another player's break on a client) calls `BlockCrumbles` with the block as it
-  stood. `BlockPieces` takes the cell's own chunk geometry, never a rebuilt look: `CellMesher.TryMeshAlone` (no neighbors, so
+  stood; one picked up whole (`pickedUp`: a standing bucket or crucible, a lantern, the last ingot or cheese wedge) does not.
+  `BlockPieces` takes the cell's own chunk geometry, never a rebuilt look: `CellMesher.TryMeshAlone` (no neighbors, so
   the hidden sides are there too), `TryMesh` for what joins its neighbors (thin wood, panes, fences, beams, pipes), and the static model for
   what another pass draws (a chest, a machine). `BlockCutter` halves its solid boxes (`PieceSolids`) into uneven pieces on the
   texel grid, clips every face to each and closes the cuts with the block's own tile, a level cut with its underside; so

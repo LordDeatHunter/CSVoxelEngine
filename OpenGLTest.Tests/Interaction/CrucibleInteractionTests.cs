@@ -124,6 +124,24 @@ public sealed class CrucibleInteractionTests : IDisposable
     }
 
     [Fact]
+    public void AStandingCrucibleFallsApartWhenBrokenButNotWhenLifted()
+    {
+        _world.Load(8, _world.Top, 8);
+        var (x, y, z) = Stand;
+        // The world is a server: what it marks as broken is what its clients show falling apart
+        var crumbles = _world.World.Crumbles;
+
+        StandCrucibleAt(x, y, z, Full);
+        Assert.True(Click(new Vector3(x + 0.5f, y + 0.25f, z + 0.5f), out _));
+        Assert.Equal(0, _world.IdAt(x, y, z));
+        Assert.False(crumbles.TakeBroken(x, y, z));
+
+        StandCrucibleAt(x, y, z, Full);
+        _world.World.Edits.RemoveBlock(new Vector3(x, y, z), _world.Player.Context);
+        Assert.True(crumbles.TakeBroken(x, y, z));
+    }
+
+    [Fact]
     public void ALiftedBlockLandsInTheHandWithoutMovingTheSelection()
     {
         var inventory = _world.Player.Inventory;
