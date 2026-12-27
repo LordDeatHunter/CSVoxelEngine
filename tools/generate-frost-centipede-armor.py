@@ -33,7 +33,7 @@ BODY = {"Head": ((0, 22, 0), (-3.4, 22, -3.4), (3.4, 28.8, 3.4)),
 SLOTS = {"cap": ("Head",), "tunic": ("Torso", "UpperArm*"), "pants": ("Thigh*",), "boots": ("Shin*",),
          "gloves": ("Forearm*",)}
 
-STEEL = ramp("3d4a5e 5f7088 8598ad a9bccd cddbe6 eef5fa")
+STEEL = ramp("1d3140 345a6e 588da3 94c6d3 d5f2f6 ffffff")
 VEIN = ramp("1d5f9e 3d9ad6 86d4f5")
 PLATE = ramp("2a1014 471a1c 6a2a24 8a3c2c a8553a")
 AMBER = ramp("8a4a12 c47a1c eaa83a f7d57a")

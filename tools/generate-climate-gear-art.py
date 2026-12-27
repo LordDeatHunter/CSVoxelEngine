@@ -12,7 +12,7 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "OpenGLTest", "assets")
 
 # Dark to light
-RIMESTEEL = [(30, 38, 54), (54, 70, 94), (88, 112, 140), (134, 166, 192), (186, 214, 232), (234, 248, 255)]
+RIMESTEEL = [(29, 49, 64), (52, 90, 110), (88, 141, 163), (148, 198, 211), (213, 242, 246), (255, 255, 255)]
 
 
 def luma(c):

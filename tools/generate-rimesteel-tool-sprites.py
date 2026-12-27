@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import progression_art_common as art  # noqa: E402
 
 # a b (the outline, darkest at the bottom), c (shade, dark line), d e (the face), f (lit), g (the shine's rim)
-METAL = art.keyed("abcdefg", "1c2236 364e6c 56789a 86acc8 a4cfe4 baeafa eafaff")
+METAL = art.keyed("abcdefg", "1d3140 345a6e 588da3 94c6d3 b5dce5 d5f2f6 ffffff")
 HAFT = art.keyed("0123", "211919 3a2a22 523a2a 6f5134")
 
 # '#' the metal, 0-3 the haft

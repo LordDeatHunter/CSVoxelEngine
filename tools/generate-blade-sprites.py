@@ -31,7 +31,7 @@ METALS = {
     "gold": "5e3a0c 8f5f12 bd861c dcaa28 f0c840 fae27a fff6b8",
     "bronze": "311309 55300f 7f541e a57029 c98d3d e3b061 f5d48c",
     "copper": "3f0d08 731c08 9f3a10 c65c1c e8803a f7a65c ffd49a",
-    "rimesteel": "1c2236 364e6c 56789a 86acc8 a4cfe4 baeafa eafaff",
+    "rimesteel": "1d3140 345a6e 588da3 94c6d3 b5dce5 d5f2f6 ffffff",
     "magmasteel": "241318 4e1c1e 802e1c b0431f d9661f f79a3c ffe0a0",
 }
 
@@ -44,7 +44,7 @@ GEMS = {
     "silver": "5a606c bac0ca bac0ca dce0e8",
     "gold": "6e460a dcaa28 dcaa28 f6d250",
     "bronze": "253a5e 3c5e8b 9a6826 bb8536",
-    "rimesteel": "1c2236 364e6c 56789a 86e4fa",
+    "rimesteel": "1d3140 345a6e 588da3 86e4fa",
     "magmasteel": "181014 2e1a1c 4e221e 802e1c",
 }
 

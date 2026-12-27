@@ -20,7 +20,7 @@ METALS = {
     "silver": "5a606c 8c94a0 bac0ca dce0e8 f8faff",
     "iron": "202020 4c4c4c 7d7d7d a1a1a1 eaeaea",
     "steel": "151c27 344456 647d90 88a0ae d9e3de",
-    "rimesteel": "1c2236 3a475e 5c6e86 86e4fa e4fcff",
+    "rimesteel": "1d3140 345a6e 588da3 94c6d3 d5f2f6",
     "magmasteel": "181014 4e221e 802e1c c45424 faa048",
 }
 

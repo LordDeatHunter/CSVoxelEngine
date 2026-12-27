@@ -23,7 +23,7 @@ import progression_art_common as art  # noqa: E402
 
 # Darkest first: violet-black, deep violet-blue, blue, azure, icy cyan, cyan-white.
 FROST = art.ramp("16103c 2a1c7a 2c4cd0 3a9cf0 86e4fa e4fcff")
-PALE_STEEL = art.ramp("1c2236 3a475e 5c6e86 8296ac a8bccc c8d8e2 e2eef2 f8fdff")
+PALE_STEEL = art.ramp("1d3140 345a6e 467488 588da3 94c6d3 b5dce5 d5f2f6 ffffff")
 STRAPS = art.ramp("16103c 201a5c 2a1c7a 2c4cd0 3a9cf0 86e4fa e4fcff")
 INK = FROST[0]
 RIM = art.rgba("3c2cc0")   # the violet-blue edge of a burning crack
