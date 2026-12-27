@@ -43,8 +43,8 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   every tree cell over a carpet of flowers, round a square irrigation pool `OrchardPoolHalf` wide on level ground, its level the
   middle column's top and ringed by a curb raised to it. `SkyOrchardTests`;
   `visual-examples/sky-orchards.json` (`VOXEL_TIME=147`) films an orchard and a lake island.
-- **Look**: "Realm layer fog" (`Effects/Sky/LayerClimate.cs`: red fog and no sky in hell, a deeper blue
-  aloft, read by `FrameLighting` with no shader change). Hell is lit by a dim ember glow on every surface
+- **Look**: "Realm layer fog" (`Effects/Sky/LayerClimate.cs`: red fog and no sky in hell, a pale cyan
+  haze aloft that deepens downward, and a floor of light under the islands). Hell is lit by a dim ember glow on every surface
   (`LayerClimate.HellGlow`, the world shader's `uRealmGlow`), and over it by lava and its glowing blocks, in
   the ember and fungal teal block-light colors; the sky's `crystal_leaves` add pale cyan (six of the eight
   `BlockLightPalette` slots used).
@@ -65,12 +65,12 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   budget; entities take no id. Status effects: 3 of the 8 slots (`burning`, `frostburn`, `spore`). Seed offsets
   162 (barrier ramps), 163 (hell caverns), 164 and 165 (hell biomes and pools), 166 and 167 (cloud patches),
   168 to 171 (sky zones and islands), 172 and 173 (cloud sea), 174 (sky biomes), 175 to 178 (sky landmasses),
-  221 to 223 (landmass plates and Legacy island lobes), 227 to 229 (organic islands), 234 to 237 (Dynamic plate land), 179 to 181
+  221 to 223 (landmass plates and Legacy island lobes), 227 to 229 (organic islands), 234 to 237 (Dynamic plate land), 241 to 245 (the sky's woods, windcedars, balancing stones, plain grass and neglect), 179 to 181
   (cave biomes), 182 (cave shape scale), 183 to 185 (cave ores) and 224 (hell halls); the whole table is in
   `plans/BIOMEGEN.md`.
 - **Visual checks** (each with `VOXEL_TIME=147`): `barrier.json`, `cave-biomes.json`, `cave-mobs.json`, `hell.json`, `hell-flora.json`,
   `hell-mobs.json`, `layers-fog.json`, `clouds-solid.json`, `sky-islands.json`, `sky-density.json`, `sky-chaos.json`,
-  `sky-biomes.json`, `sky-mobs.json`, and `waystones.json` (a waystone structure in each realm); `sky-look.json`
+  `sky-biomes.json`, `sky-ground.json`, `sky-mobs.json`, and `waystones.json` (a waystone structure in each realm); `sky-look.json`
   (`VOXEL_TIME=280`, the sky ground's green-to-frost blend) and `sky-look-light.json` (870 sunset, 1470 night).
 
 ### Spider dens
@@ -491,7 +491,7 @@ the yard from the height of their own land (`HamletMaxRise`), beds and lantern p
 holds the landing, with rock behind the back wall (`CliffBackShare`) and only air under and before the room.
 
 **One rule.** `SkyHomeSite.CellAt` answers the stamp and any point query: a building's own cell, else its foot, else the path.
-`SkyHomes.Covers` keeps plants, vines (`SkyFlora`) and trees (`SkyTreeSpace`) out, `SkyHomes.Meets` the clouds. The sites read
+`SkyHomes.Covers` keeps plants, vines (`SkyIslandGenerator`) and trees and balancing stones (`SkyTreeSpace`) out, `SkyHomes.Meets` the clouds. The sites read
 only islands and other structures, never flora, so nothing asks in a circle.
 
 `/locate sky_home` and `/locate sky_hamlet` (`StructureLocator.TryFindSkyHome`) land on the path and in the yard. A shrine fox is
@@ -501,8 +501,8 @@ every building on a test stage, `sky-hamlet.json` the ones in the world.
 
 ### The sky's wild harvest
 
-`SkyHarvest` (tuning `SkyHarvestConfig`, Dynamic worlds only) is asked by `SkyFlora` at two cells of an island column: over a
-plain top, before the palette's own plants, for a clump of `wild_millet` (centers in the meadow) or a knot of `tea_bush` (either
+`SkyHarvest` (tuning `SkyHarvestConfig`, Dynamic worlds only) is asked by `SkyCover` at two cells of an island column: over
+turf (never bare rock, gravel or water), before the other plants, for a clump of `wild_millet` (centers in the meadow) or a knot of `tea_bush` (any
 biome), both `PlantClumps`; and right under a bottom where no vine hangs, for a `hanging_lantern_pod` on one column in `PodRate`.
 What the plants give: "The sky's harvest" in `content-blocks-items.md`. Tests: `SkyHarvestTests`.
 

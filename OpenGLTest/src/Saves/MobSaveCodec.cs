@@ -38,6 +38,7 @@ internal static class MobSaveCodec
                 Owner = bond.Owner, Saddled = bond.Saddled, Saddles = bond.Saddles, Stay = bond.Staying,
             }
             : null,
+        Milk = mob is Animal { Milk: { IsFull: false } milk } ? milk.LeftMl : null,
         Dps = mob is TrainingDummy { Meter.Dps: > 0f } dummy ? dummy.Meter.Dps : null,
         Habit = (mob as Animal)?.SavedHabit,
         DayLeave = mob is Mummy { DayLeave: > 0f } mummy ? mummy.DayLeave : null,

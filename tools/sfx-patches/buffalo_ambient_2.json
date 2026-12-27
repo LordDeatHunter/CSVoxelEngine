@@ -1,0 +1,94 @@
+{
+  "name": "buffalo_ambient_2",
+  "seed": 1252,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "grumble0",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_2.wav",
+        "pitch_semitones": -8
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        }
+      ]
+    },
+    {
+      "id": "snort640",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -12,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 780,
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 34,
+              "depth": 11
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            25,
+            1
+          ],
+          [
+            160.0,
+            0.5
+          ],
+          [
+            320,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 640
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 45,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.16,
+        "decay_ms": 280,
+        "mix": 0.08,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -21,
+      "peak_db": -1
+    }
+  }
+}

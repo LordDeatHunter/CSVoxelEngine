@@ -153,6 +153,17 @@ public static class WildlifeConfig
     public const float CamelOasisSpawnWeight = 10f;
     public const int CamelGroupMin = 1;
     public const int CamelGroupMax = 3;
+
+    // The cow: the calmest of them, of the forest's clearings and the steppe, in small herds. It lets a player walk right
+    // up to it (no flee range) and bolts only when it is hurt or a wild one is milked; it often lies down by day.
+    public static readonly GrazerTuning CowTuning = new(1.55f, 0.5f, 1.7f, 8.5f, 8f, 1.2f, 4f, 0f, RestShare: 0.3f);
+    public const float CowSpawnWeight = 3.5f;
+    public const int CowGroupMin = 2;
+    public const int CowGroupMax = 4;
+
+    // The mountain goat of the taiga's ordinary ground, fewer than on the bare mountains it keeps to elsewhere
+    public const float GoatTaigaSpawnWeight = 2.5f;
+
     public const float GrazerRestMinSeconds = 20f;
     public const float GrazerRestMaxSeconds = 50f;
 
@@ -192,7 +203,7 @@ public static class WildlifeConfig
     public const float ScorchbackBaskMinSeconds = 10f;
     public const float ScorchbackBaskMaxSeconds = 24f;
 
-    // --- Boar and dire boar (Boar) ---
+    // --- Boar, dire boar and buffalo (Boar) ---
     // A boar minds its own rooting (every BoarRootMin..MaxSeconds), however close a player comes, until it
     // is hurt. Then it paws the ground (its threat clip)
     // and charges at BoarChargeSpeed, goring whoever is within BoarGoreReach at the clip's impact for
@@ -224,6 +235,21 @@ public static class WildlifeConfig
     public const int DireBoarGoreDamage = 32;
     public const float DireBoarKnockbackSpeed = 13f;
     public const float DireBoarKnockbackLift = 6f;
+
+    // A tuning is: height, half width, walk, charge, shove, gore reach, damage, knockback and its lift, anger seconds
+    public static readonly ChargerTuning BoarTuning = new(BoarHeight, BoarHalfExtent, BoarWalkSpeed, BoarChargeSpeed,
+        BoarShoveSpeed, BoarGoreReach, BoarGoreDamage, BoarKnockbackSpeed, BoarKnockbackLift, BoarAngerSeconds);
+    public static readonly ChargerTuning DireBoarTuning = new(DireBoarHeight, DireBoarHalfExtent, DireBoarWalkSpeed,
+        DireBoarChargeSpeed, DireBoarShoveSpeed, DireBoarGoreReach, DireBoarGoreDamage, DireBoarKnockbackSpeed,
+        DireBoarKnockbackLift, BoarAngerSeconds, NoticeRangeBlocks: DireBoarNoticeRangeBlocks);
+
+    // The buffalo: the tundra's big shaggy grazer, in small herds. Wronged (hurt, or milked while wild) it charges whoever
+    // did it, slower than a sprinting player, and calms down after its anger seconds however near they are.
+    public static readonly ChargerTuning BuffaloTuning = new(1.95f, 0.7f, 1.6f, 9f, 0.6f, 2.3f, 18, 12f, 6f, 9f,
+        HoldsGrudge: false);
+    public const float BuffaloSpawnWeight = 3.5f;
+    public const int BuffaloGroupMin = 2;
+    public const int BuffaloGroupMax = 4;
 
     // --- Crab (Crab) ---
     // A crab wanders the beach sand and ignores everyone until it is hurt. Provoked, it raises its claws once,

@@ -19,6 +19,14 @@
       "earth": 12,
       "air": 4
     },
+    "weathered_skystone": {
+      "earth": 12,
+      "air": 8
+    },
+    "pale_gravel": {
+      "earth": 6,
+      "air": 4
+    },
     "cobbled_skystone": {
       "earth": 12,
       "air": 4

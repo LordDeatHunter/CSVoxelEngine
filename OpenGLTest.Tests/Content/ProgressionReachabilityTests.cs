@@ -207,6 +207,8 @@ public sealed class ProgressionReachabilityTests
             if (type.Tanning is { } tanning) made.UnionWith(tanning.Baths.Select(b => b.ResultId));
             if (type.Drying is { } drying) made.UnionWith(drying.Recipes.Select(r => r.ResultId));
             if (type.MultiblockSourceId != 0) made.Add(type.Id);
+            if (type.StageWork is { GivesId: not 0 } work) made.Add(work.GivesId);
+            if (type.RandomTick == RandomTickKind.Age) made.Add(type.RandomTickBecomesId);
         }
         return made;
     }
@@ -299,6 +301,16 @@ public sealed class ProgressionReachabilityTests
             // A tree's sap is drained from its wood with an extractor in hand and a vessel in the offhand
             foreach (var type in blocks.Where(t => t.TapHole != null))
                 grew |= OfferMolten(type.TapHole!.MaterialId, Max(Z(type.Id), AnyOf(tappers), AnyOf(vessels)));
+            // An animal is milked into a vessel; what it takes to tame one is at hand
+            foreach (var type in VoxelEngine.Entities.EntityRegistry.ByName.Values.Where(t => t is { Milk: not null, Tame: not null }))
+                grew |= OfferMolten(type.Milk!.MaterialId, AnyOf(vessels));
+            foreach (var type in blocks.Where(t => t.StageWork != null))
+            {
+                var work = type.StageWork!;
+                var at = Max(Z(type.Id), work.ToolTag is { } tag ? AnyOf(ContentRegistry.Tags[tag]) : Z(work.ItemId));
+                if (work.GivesId != 0) grew |= Offer(work.GivesId, at);
+                if (type.RandomTick == RandomTickKind.Age) grew |= Offer(type.RandomTickBecomesId, at);
+            }
             foreach (var cast in ContentRegistry.CastRecipesList)
                 grew |= Offer(cast.ResultId, Max(Z(cast.MoldId), M(cast.MaterialId)));
             foreach (var type in blocks)

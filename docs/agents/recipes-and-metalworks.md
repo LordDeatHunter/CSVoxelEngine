@@ -170,7 +170,8 @@ and has no block: `assets/data/molten/<name>.json` declares a `MoltenMaterial` a
 then. `ContentRegistry.MoltenMaterialByName` / `MoltenMaterialById` are the lookups.
 
 **Cold liquids.** An optional `"hot": false` (default true, `MoltenMaterial.Hot`) makes a material a cold liquid:
-`latex` (milky, drained from rubber trees, see "Rubber trees and tapping" in `trees.md`) is the one shipped. It neither
+`latex` (milky, drained from rubber trees, see "Rubber trees and tapping" in `trees.md`) and `milk` (see "Milking" in
+`entities.md`) are the shipped ones. It neither
 glows nor hisses: its pool, pour stream and cast are lit by the world like any surface (`StationPasses.LiquidLight`).
 No melt recipe makes it, so it never comes out of a kiln, smeltery, faucet or alloy furnace, and a cold cast is exempt
 from the melt-back rule: a rubber bar never melts back (`MetalworksRecipeTests`). It rides in any vessel, the latex
@@ -181,6 +182,13 @@ a mold exactly as from a crucible: `recipes/cast/rubber_bar.json` sets 100 ml of
 recipes for early gear (slingshot, goggles, grippy gloves, clutch, fluid and gas pipes, each with more output or a
 cheaper second ingredient than the original) and is a required part of the mechanical bellows (its diaphragm). A
 minecart can trade one of its iron plates for a rubber bar (`minecart_from_rubber`, its tires).
+
+**Cheese.** Milk is cast like latex: a bucket poured into a casting basin (1000 ml) sets in 45 s into a `fresh_cheese`
+(`recipes/cast/fresh_cheese.json`; the basin's bar says "setting" for a cold liquid). Set down and rubbed with salt
+(`stageWork`), the cheese ages by itself on random ticks through three stages, some four minutes in all, into a
+`cheese_wheel`; unsalted it stays fresh for good, and broken early it comes back fresh with the salt lost. A knife cuts the wheel
+into four wedges (`item/cheese`, food); a cut wheel broken gives the wedges left (`loot/cheese_wheel.json`), a whole one itself.
+`CheeseTests`; `visual-examples/cheese.json`.
 
 **Plastic (temporary).** Until oil is refined (plans/TODO.md), `recipes/plastic_bar_from_oil.json` turns an
 `oil_bucket` (scooped from a desert oil pool, see "Oil pools" in `biomes.md`) and any coal into four `plastic_bar`s at

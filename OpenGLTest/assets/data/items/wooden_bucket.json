@@ -1,8 +1,9 @@
 {
   "name": "Wooden Bucket",
-  "description": "Right-click a water source to scoop it up, or the ground to set it down. It carries nothing but water.",
+  "description": "Right-click a water source to scoop it up, or the ground to set it down. Hold it to a tame cow, buffalo or goat to milk it. It carries nothing but water and milk.",
   "standsAs": "block/wooden_bucket_stand",
   "texture": "assets/textures/items/wooden_bucket.png",
-  // The bucket before iron: water only, and no liquid by the ml (no liquidForms)
-  "use": { "action": "pickup_fluid", "fluid": "block/water", "result": "item/wooden_water_bucket", "onlyFluid": true }
+  // The bucket before iron: of the fluids water only, and of the liquids by the ml milk only
+  "use": { "action": "pickup_fluid", "fluid": "block/water", "result": "item/wooden_water_bucket", "onlyFluid": true },
+  "liquidForms": { "milk": "item/wooden_milk_bucket" }
 }

@@ -323,6 +323,7 @@ internal sealed class WorldRenderer
         renderManager.Stations.RenderQuerns(Camera, _querns);
         renderManager.Stations.PowerParts.Render(Camera, PartScene);
         renderManager.Stations.StumpLogs.Render(Camera, _world.Stumps);
+        renderManager.Stations.MilkJets.Render(Camera, _world.MilkStream.Jets, (float)Now);
         renderManager.Stations.RenderIngotPiles(Camera, _world.IngotPiles);
         renderManager.Stations.RenderBonePiles(Camera, _world.Towers);
         renderManager.Stations.RenderKilns(Camera, _kilns);

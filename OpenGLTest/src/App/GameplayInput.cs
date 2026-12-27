@@ -582,6 +582,9 @@ internal sealed class GameplayInput
             // And a tap: latex runs for as long as the button stays down on the hole
             case true when w.RightClick.TapHole != null:
                 break;
+            // And a milking, for as long as it stays down on the animal
+            case true when w.RightClick.MilkedAnimal != null:
+                break;
             // Nor does a hold whose use emptied the hand go on with whatever a bare hand would do there
             case true when w.RightClick.IsHoldSpent:
                 break;

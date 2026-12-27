@@ -1,5 +1,4 @@
 using VoxelEngine.Content;
-using VoxelEngine.WorldGen.Sky.Homes;
 
 namespace VoxelEngine.WorldGen.Sky;
 
@@ -11,8 +10,7 @@ namespace VoxelEngine.WorldGen.Sky;
 /// top cell in <see cref="SkyIslandPalette.PlantRate"/> holds a plant in the cell over it; and one underside
 /// column in <see cref="SkyIslandPalette.VineRate"/> hangs a vine of 1 to
 /// <see cref="SkyIslandConfig.SkyVineMaxLength"/> cells straight down from its bottom cell, so every vine
-/// cell hangs from the island or the vine cell over it. The sky's wild harvest (<see cref="SkyHarvest"/>) comes before
-/// the palette's plants and hangs where no vine does. None of it grows in a home of the sky people. Trees are separate (<see cref="SkyTrees"/>): they
+/// cell hangs from the island or the vine cell over it. Trees are separate (<see cref="SkyTrees"/>): they
 /// grow over this and may replace a plant.
 /// </summary>
 internal static class SkyFlora
@@ -35,10 +33,8 @@ internal static class SkyFlora
     {
         if (y >= bottom && y <= top)
             return y == top && IsSparkle(palette, x, z) ? palette.Sparkle : palette.BlockAt(y, top);
-        var flora = y == top + 1 ? PlantAt(palette, x, z)
-            : y < bottom && y >= bottom - VineLength(palette, x, z) ? VineBlock
-            : y == bottom - 1 && SkyHarvest.HangsPod(x, z) ? SkyHarvest.LanternPod : BlockType.Air;
-        return flora != BlockType.Air && SkyHomes.Covers(x, y, z) ? BlockType.Air : flora;
+        if (y == top + 1) return PlantAt(palette, x, z);
+        return y < bottom && y >= bottom - VineLength(palette, x, z) ? VineBlock : BlockType.Air;
     }
 
     /// <summary>Whether the top cell of column (x, z) is the palette's sparkle.</summary>
@@ -49,7 +45,6 @@ internal static class SkyFlora
     internal static ushort PlantAt(SkyIslandPalette palette, int x, int z)
     {
         if (palette.Plants.Length == 0 || IsSparkle(palette, x, z)) return BlockType.Air;
-        if (SkyHarvest.PlantAt(x, z) is not BlockType.Air and var wild) return wild;
         if (SkyBiomes.Hash(x, z, PlantSalt) % (ulong)palette.PlantRate != 0) return BlockType.Air;
         return palette.Plants[(int)(SkyBiomes.Hash(x, z, PlantPickSalt) % (ulong)palette.Plants.Length)];
     }

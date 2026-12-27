@@ -405,7 +405,7 @@ is continuous across chunk borders. The lattice climate is stored per column:
 `ColumnTerrain`; `TryFieldsFor`/`TryCellTint` for any `IColumnSource`, false when a streamed corner
 column is missing; `FieldsFor`/`CellTint` are those over `WorldgenColumnSource`), so a build
 evaluates no noise and a multiplayer client tints from the server's streamed climate. The **sky** palette
-(`sky_grass`, `sky_tall_grass`) reads no climate: `BiomeTint.SkySrgb` lerps `SurfaceShadingConfig.SkyGrassColorMeadow`
+(`sky_grass`, `sky_tall_grass`, and the plants that stand on sky grass) reads no climate: `BiomeTint.SkySrgb` lerps `SurfaceShadingConfig.SkyGrassColorMeadow`
 to `SkyGrassColorFrost` by the sky frost weight (`SkyBiomeField.FrostWeight`, see "Sky biomes" in
 `content-blocks-items.md`), stored the same way as `ColumnData.CornerSkyFrost` and `ColumnTerrain.SkyFrost`, written by
 the column file (version 2) and the network column (protocol 171), so it is pure at both ends and continuous across

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen;
@@ -83,8 +84,7 @@ public sealed class SkyIslandTests
     /// <summary>The block of the sky tree rooted in the cell's tree cell at (x, y, z), or air.</summary>
     private static ushort SkyTreeCell(int x, int y, int z)
     {
-        var tree = SkyTrees.TreeOf(SkyTrees.CellOf(x), SkyTrees.CellOf(z));
-        if (tree == null || y < tree.MinY || y > tree.MaxY) return BlockType.Air;
+        foreach (var tree in SkyTrees.TreesOf(SkyTrees.CellOf(x), SkyTrees.CellOf(z)))
         foreach (var cell in tree.Cells)
             if (cell.X == x && cell.Y == y && cell.Z == z)
                 return cell.Block;
@@ -394,8 +394,7 @@ public sealed class SkyIslandTests
             }
 
             // No sky tree roots under the water
-            var tree = SkyTrees.TreeOf(SkyTrees.CellOf(x), SkyTrees.CellOf(z));
-            Assert.False(tree != null && tree.X == x && tree.Z == z, $"a sky tree roots in the lake at ({x}, {z})");
+            Assert.False(SkyTrees.TreesOf(SkyTrees.CellOf(x), SkyTrees.CellOf(z)).Any(tree => tree.X == x && tree.Z == z), $"a sky tree roots in the lake at ({x}, {z})");
         }
 
         Assert.True(water > 0, $"the lake island {island} holds no water");

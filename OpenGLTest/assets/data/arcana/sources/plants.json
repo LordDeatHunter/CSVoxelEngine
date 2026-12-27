@@ -258,6 +258,14 @@
       "light": 12,
       "mirror": 8
     },
+    "dwarf_pine_log": {
+      "growth": 12,
+      "air": 4
+    },
+    "dwarf_pine_leaves": {
+      "growth": 8,
+      "air": 4
+    },
     "crystal_leaves": {
       "growth": 8,
       "light": 8,

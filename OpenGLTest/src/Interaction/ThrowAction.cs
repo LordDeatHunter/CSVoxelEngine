@@ -256,7 +256,7 @@ internal sealed class ThrowAction
             var stack = inventory.GetToolStack(instance);
             if (stack == null) return false;
             _dropManager.SpawnInstance(stack, eye + forward * .6f,
-                forward * 4f + Vector3.UnitY * 1.5f, PlayerConfig.ThrownPickupDelaySeconds);
+                forward * 4f + Vector3.UnitY * 1.5f, PlayerConfig.ThrownPickupDelaySeconds, laidDown: true);
             _dropManager.Drops[^1].ThrownFrom = inventory;
             inventory.RemoveTool(instance);
             return true;
@@ -265,7 +265,7 @@ internal sealed class ThrowAction
         // Spent first, so only what really left the pool drops, as one pile
         var units = inventory.Remove(id, count);
         _dropManager.SpawnAt(id, eye + forward * 0.6f, forward * 4f + Vector3.UnitY * 1.5f,
-            PlayerConfig.ThrownPickupDelaySeconds, units);
+            PlayerConfig.ThrownPickupDelaySeconds, units, laidDown: true);
         if (units <= 0) return false;
         _dropManager.Drops[^1].ThrownFrom = inventory;
         return true;

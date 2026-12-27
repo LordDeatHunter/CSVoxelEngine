@@ -203,7 +203,7 @@ blowing and hammering of this chain.
   a coal at the workbench into four [plastic bars](/game/items/plastic_bar), which stand in for glass in pipes, lanterns and
   compasses, and for silk on a fishing rod.
 
-A [wooden bucket](/game/items/wooden_bucket) (three planks and two vines) carries water long before the iron one.
+A [wooden bucket](/game/items/wooden_bucket) (three planks and two vines) carries water, and milk, long before the iron one.
 
 ## Carrying molten metal
 

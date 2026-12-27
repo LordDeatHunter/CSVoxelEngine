@@ -136,6 +136,9 @@ public class World
     private readonly Simulation.Tapping.TapDrips _tapDrips = new();
     private readonly GroundDust _dust = new();
 
+    /// <summary>The milk running on this screen.</summary>
+    internal Simulation.Milking.MilkStream MilkStream { get; } = new();
+
     /// <summary>The subtle footsteps of the player and the walking mobs.</summary>
     internal Footsteps Footsteps { get; } = new();
 
@@ -906,7 +909,11 @@ public class World
                 _kings, _sandworms, _health, serverMode, savedPlayer, savedEntities, _campfires, _querns, _kilns, _casting, savedStations,
                 new InFlightSaves(_tntManager, _falling, Throws.Thrown, _toppling));
             // A tamed animal out of every player's play is set aside whole, never faded (a client mirrors only)
-            if (!clientMode && _wildlife != null) _wildlife.ParkTamed = Persistence.Park;
+            if (!clientMode && _wildlife != null)
+            {
+                _wildlife.ParkTamed = Persistence.Park;
+                _wildlife.CatchUp.Recall = (key, at) => Persistence.RecallParked(key, at, companionsOnly: true);
+            }
             Pickup = new DropPickup(this, _dropManager, _chunkManager, _goblins, _fire, serverMode, clientMode);
             WaystoneTravel = new WaystoneTravel(Camera, LocalPlayer, _chunkManager);
             // Status effects convert cells only where the world is authoritative: a client's effects
@@ -1346,6 +1353,9 @@ public class World
     /// of the holes on a client).</summary>
     public Simulation.Tapping.TapManager Taps { get; } = new();
 
+    /// <summary>The milkings under way (authoritative on a server and in singleplayer, empty on a client).</summary>
+    public Simulation.Milking.MilkingManager Milkings { get; } = new();
+
     /// <summary>The ingots resting in ingot piles (authoritative on a server and in singleplayer, a mirror on a client).</summary>
     public Simulation.Ingots.IngotPileManager IngotPiles { get; } = new();
 
@@ -1681,6 +1691,7 @@ public class World
         Statues.Animate((float)deltaTime);
         Taps.Animate((float)deltaTime, _chunkManager);
         _tapDrips.Update((float)deltaTime, this);
+        MilkStream.Update((float)deltaTime, this);
         ChestLids.Update((float)deltaTime, ChestPanel.OpenCell);
         // A client holds no chest contents: its server sends the matches
         ChestFilter.Update((float)deltaTime, Inventory, chests: null, _chunkManager, Camera.Position);
@@ -1920,7 +1931,9 @@ public class World
         // local player's context stands for the rest
         _casting.Update((float)deltaTime, _chunkManager, _dropManager, LocalPlayer.LocalContext(), InteractionReach, _kilns);
         Taps.Update((float)deltaTime, _chunkManager, LocalPlayer.LocalContext(), InteractionReach);
+        Milkings.Update((float)deltaTime, _mobs, _chunkManager, LocalPlayer.LocalContext());
         if (!_serverMode) _tapDrips.Update((float)deltaTime, this);
+        if (!_serverMode) MilkStream.Update((float)deltaTime, this);
         Ambient.GatherStationFires((float)deltaTime);
         Ambient.AddGoblinTorches();
         // The lighting clock (window time plus VOXEL_TIME), so the smoke blows the way the leaves lean

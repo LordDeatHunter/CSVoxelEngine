@@ -113,6 +113,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       AlloyRules.cs            # GL-free vessel rules: which metals may share a vessel (CanMix: one in a crucible, any in a
                                #   smeltery), which melts next (NextToMelt), molten full sets -> the alloy, most sets first (Resolve)
       CampfireManager.cs       # block-entity registry for campfires: lit branch piles with a per-branch burn timer
+      Milking/                 # milking an animal, namespace VoxelEngine.Simulation.Milking (see "Milking" in entities.md)
+        MilkingManager.cs      # the running milkings: a held bucket fills from the animal while the aim stays on it
+        MilkInteraction.cs     # the bucket's right-click: starts one, wrongs a wild animal or shows one warning
+        MilkingRules.cs        # the animal under a player's crosshair, asked alike by the click, the milking and the stream
+        MilkJet.cs             # one pull's jet: how far down it has fallen, or its tail once it is cut off
+        MilkStream.cs          # what everybody sees and hears of it: the jet of milk at each pull and its sound
+        MilkClick.cs, MilkText.cs # what that click did; its warnings
       Tapping/                 # rubber tapping, namespace VoxelEngine.Simulation.Tapping (see "Rubber trees and tapping" in trees.md)
         TapManager.cs          # the drained holes (latex left per cell, refilled each frame, saved and on the wire) and the running
                                #   taps: a held sap extractor drains its hole into the offhand container while the aim stays on it
@@ -291,6 +298,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GrowDown.cs            # growDown: a vine grows into the air below its strand, up to VineMaxHangLength
         FarmlandTick.cs        # farmland: moisture stage, grow the crop on wet farmland, dry bare or covered reverts to dirt
         Ripen.cs               # ripen: a harvestable plant (cotton) grows one stage back toward ripe
+        Age.cs                 # age: a worked staged block (a salted cheese) ripens a stage per tick into its becomes
         Melt.cs                # melt: heat in reach takes snow a layer at a time and ice to air; warm snow thaws in the sun
       Weathering/              # what the weather and heat do to blocks, namespace VoxelEngine.Simulation.Weathering (see "Random ticks")
         WeatherDraw.cs         # the weather's own random draw of column tops near the players, beside the random tick
@@ -1135,7 +1143,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   the stamp share; into air only
         CloudSeaGenerator.cs   # the thick, nearly continuous cloud sea under the islands (290..301): a CloudLayer
                                #   over a broad cover noise (seed 172) and a detail noise (seed 173)
-        SkyBiome.cs            # the sky biomes (L-13): Meadow, FrostHighland; apart from the surface Biome enum
+        SkyBiome.cs            # the sky biomes (L-13): Meadow, FrostHighland, BalancingStones; apart from the surface Biome enum
         SkyBiomeField.cs       # the content-free sky biome noise (seed 174) and its smoothstepped frost weight, which the
                                #   sky grass's tint and a landmass's flora read; TerrainGenerator stores it per column
         SkyBiomes.cs           # the sky biome at a column (an island takes its center's, a landmass blends per column) and
@@ -1145,7 +1153,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         SkyOrchards.cs         # which meadow islands are floating orchards, and their pool and curb columns
         SkyFlora.cs            # an island column's sparkle top, the plant over it and the vine under it: part of the
                                #   one column rule BlockAt and the stamp share
-        SkyHarvest.cs          # wild millet, tea bushes and lantern pods, asked by SkyFlora at an island column's two ends
+        SkyHarvest.cs          # wild millet, tea bushes and lantern pods, asked by SkyCover at an island column's two ends
         SkyLandmasses.cs       # the great sky landmasses: sites, the warped elliptical coast, the per-plate column rule,
                                #   the zone influence, the plates under a Legacy island's disc (TryFindPlates) and whether an
                                #   organic island stands too close to its land (Crowds)
@@ -1169,7 +1177,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   13 sky-band chunks (exact: column, island list and SkyIslands.Generation must match)
         SkyIslandPalette.cs    # what a sky biome builds its islands of: top, soil, core, the sparkle, plants, vine
                                #   rate and tree species
-        SkyTrees.cs            # sky trees: one per 16x16 cell rooted on an island's plain top (a cell a lake island
+        SkyTrees.cs            # sky trees per 16x16 cell and storey (Dynamic: Ground/SkyStands); Legacy: one rooted on an island's plain top (a cell a lake island
                                #   crosses retries its root point while it misses the land), a pure function grown
                                #   in a SkyTreeSpace and cached (the twelfth GenerationalCache), stamped after the islands
         SkyTreeSpace.cs        # the ITreeSpace a sky tree grows in: its own cell's columns, the band's open sky only,
@@ -1182,6 +1190,17 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         SkyStoreys.cs          # the sky's storeys: the first band and the overlapping upper bands over it,
                                #   the landmass sets, the storey of a height (OfHeight); Live is 1 in a Legacy world
         SkyZone.cs             # the zone at a point: weight, tier (bigger is rarer; L-15 spawns by it), radius, center
+        Ground/                # what a Dynamic world's islands wear and bear (see "What stands on the sky's ground")
+          SkyCover.cs          # the one rule of a column: turf, thin soil or bare rock, and the plant over it
+          SkyDress.cs          # that rule's answer, and the block it means at each height
+          SkySlope.cs          # the farthest drop and rise from a column to its neighbors
+          SkyWoods.cs          # the woods and windcedar noises (seeds 241, 242): how wooded a spot is, which tree it bears
+          SkyStands.cs         # the trees of one cell, grown one round the other and round the stones
+          SkyPonds.cs          # ponds dug into level meadow, sealed all round; cached per landmass cell
+          SkyGravel.cs         # raked gravel, its rings and lines, and the neglect (seed 245) that undoes it
+          BalancingStones.cs   # where the balancing stones stand: at most one per cell and storey, cached and stamped
+          BalancingStone.cs    # one stone: its middle, its foot and its cells
+          StoneCarver.cs       # its shape: a boulder on a point, a stack, standing stones or an arch
         Islands/               # a Dynamic world's organic islands (see "Sky islands")
           SkyIslandSites.cs    # where they stand: a 3D cell grid per size tier, bigger tiers and lower hashes first; cached
           SkyIslandPlan.cs     # one island before it is built: place, form, lobes, tubes, drums, bounds, feature roll

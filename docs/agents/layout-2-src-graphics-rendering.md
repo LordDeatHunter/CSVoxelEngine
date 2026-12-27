@@ -67,6 +67,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ArcanaWorksOutlet.cs     # the arcana works' drops, sounds and item pipes in the world (IArcanaWorksOutlet)
       OrbTableInteraction.cs   # a player at an orb table: put an orb on, open the screen, judge and apply each press on it
       OrbTableMove.cs, OrbTableAction.cs # one press on the orb table's screen: pick, infuse, stop, put or take orbs
+      StageWorkInteraction.cs  # the right-click that works a staged block by hand (salt on a cheese, a knife on a wheel)
       ShearInteraction.cs      # the right-click with a knife that shears a cloud sheep
       DummyInteraction.cs      # the sneaking right-click that takes a training dummy back
       SignInteraction.cs       # the empty hand's right-click on a sign, which opens it to write
@@ -1036,6 +1037,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   fuel lying flat) and RenderCastings (the pouring liquid
                                #   dissolving into the cast, drawn at CastingRenderer.ResultSize
                                #   — the pocket's width — not drop size)
+        MilkJetPass.cs         # the jets of milk under animals being milked: the station pass's liquid stream, thin
         StumpLogPass.cs        # the logs standing on stumps: a whole log is its block cube, a log being split
                                #   its two SplitLogHalf meshes (built on first sight, owned here), leaning apart
       Atmosphere/              # the sky dome and the cloud layer: their passes, GL-free twins and the cloud-shadow map

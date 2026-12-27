@@ -305,7 +305,7 @@ internal sealed class WorldPersistence
                     drop.Age ?? 0f, drop.PickupDelay)
                 : _dropManager.SpawnRestored(id, position, ToVector(drop.Velocity), drop.Age ?? 0f,
                     drop.Instance == null ? null : InventorySaveCodec.ImportInstance(0, drop.Instance, new List<string>()),
-                    drop.PickupDelay, drop.Count ?? 1);
+                    drop.PickupDelay, drop.Count ?? 1, drop.LaidDown ?? false);
             if (!restored)
                 (dropped ??= []).Add($"drop '{drop.Item}'");
             _pendingDrops.RemoveAt(i);
@@ -363,15 +363,18 @@ internal sealed class WorldPersistence
     internal void Park(Animal animal) => _pendingMobs.Add(MobSaveCodec.Capture(animal, null));
 
     /// <summary>Brings every tamed animal set aside that the player keyed <paramref name="key"/> owns back into the world at
-    /// <paramref name="at"/> at once, each with where it was set aside. One the hard mob cap keeps out goes on waiting.</summary>
-    internal List<(Animal Animal, Vector3 Was)> RecallParked(string key, Vector3 at)
+    /// <paramref name="at"/> at once, each with where it was set aside. One the hard mob cap keeps out goes on waiting.
+    /// <paramref name="companionsOnly"/> leaves out those told to stay and the kinds that are no companions
+    /// (<see cref="TameSpec.Companion"/>).</summary>
+    internal List<(Animal Animal, Vector3 Was)> RecallParked(string key, Vector3 at, bool companionsOnly = false)
     {
         var recalled = new List<(Animal, Vector3)>();
         for (var i = _pendingMobs.Count - 1; i >= 0; i--)
         {
             var mob = _pendingMobs[i];
             if (mob.Tame is not { } tame || mob.Type is not { } name || mob.Position is not { Length: 3 }
-                || !TameBond.Owns(tame.Owner ?? "", key) || EntityRegistry.TryGet(name) == null || !KnowsKind(name)
+                || !TameBond.Owns(tame.Owner ?? "", key) || EntityRegistry.TryGet(name) is not { } type || !KnowsKind(name)
+                || companionsOnly && (tame.Stay || type.Tame is not { Companion: true })
                 || RestoreMob(name, at, mob) is not Animal animal) continue;
             _pendingMobs.RemoveAt(i);
             recalled.Add((animal, SavedBodyCenter(mob)));
@@ -394,6 +397,7 @@ internal sealed class WorldPersistence
         spawned.RestoreState(mob.Health ?? spawned.MaxHealth, mob.Facing ?? 0f, ToVector(mob.Velocity));
         if (mob.Tame is { } tame && spawned is Animal animal)
             animal.RestoreBond(tame.Owner ?? "", tame.SaddleCount(), tame.Stay);
+        if (mob.Milk is { } milk) (spawned as Animal)?.Milk?.Restore(milk);
         if (mob.Habit is { } habit) (spawned as Animal)?.RestoreHabit(habit);
         if (mob.Dps is { } dps && spawned is TrainingDummy dummy) dummy.Meter.Hold(dps);
         return spawned;
@@ -666,6 +670,7 @@ internal sealed class WorldPersistence
                 Age = drop.Age,
                 PickupDelay = drop.PickupDelay,
                 Count = drop.Count > 1 ? drop.Count : null,
+                LaidDown = drop.LaidDown ? true : null,
                 Stuck = drop.Stick == DropStick.Terrain ? [drop.StuckHeading.X, drop.StuckHeading.Y, drop.StuckHeading.Z] : null
             });
         }

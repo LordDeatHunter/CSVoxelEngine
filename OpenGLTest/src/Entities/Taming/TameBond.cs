@@ -43,6 +43,12 @@ public sealed class TameBond(string owner)
     /// <summary>Whether it is on its way after its owner (<see cref="PetFollow.Goal"/>); not saved.</summary>
     public bool Following { get; set; }
 
+    /// <summary>Whether it is far enough behind its owner to run after them; not saved.</summary>
+    public bool Hurrying { get; set; }
+
+    /// <summary>The drop a companion is after or carries (<see cref="PetFetching"/>); not saved, the drop itself is.</summary>
+    public FetchErrand Errand { get; } = new();
+
     /// <summary>Whether somebody sits in any seat.</summary>
     public bool Ridden => Array.IndexOf(_taken, true) >= 0;
 
@@ -54,7 +60,6 @@ public sealed class TameBond(string owner)
 
     /// <summary>The connected player id of its owner as a server last named it (0: unknown, offline or singleplayer).</summary>
     public int OwnerId { get; set; }
-
 
     /// <summary>Whether seat <paramref name="seat"/> has a rider.</summary>
     public bool IsTaken(int seat) => seat >= 0 && seat < _taken.Length && _taken[seat];

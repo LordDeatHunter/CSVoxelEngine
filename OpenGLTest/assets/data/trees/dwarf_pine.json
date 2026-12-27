@@ -1,0 +1,16 @@
+{
+  // The crooked dwarf pine of the sky's balancing stones: a short trunk that is as likely to turn aside as to climb, a few
+  // bent limbs and flat dark pads. No worldgen block: SkyStands plants it from the biome's palette (SkyBiomes).
+  "wood": "block/dwarf_pine_log",
+  "leaves": "block/dwarf_pine_leaves",
+  "growth": {
+    "logic": "oak",
+    "signalEnergy": 7,
+    "upProbability": 1,
+    "lowestBranchHeight": 1,
+    "maturitySteps": [14, 24]
+  },
+  "thickness": { "tipPx": 2, "pipeExponent": 1.5, "maxPx": 14, "girthProfile": [[0, 2.2], [0.5, 1.6], [1, 1.0]] },
+  "leafCluster": { "shape": "pad", "radius": 2, "hydration": 4, "tipMaxPx": 4, "fullRadiusPx": 8 },
+  "features": [ { "type": "roots", "depth": 2 } ]
+}

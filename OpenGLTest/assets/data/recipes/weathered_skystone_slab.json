@@ -1,0 +1,9 @@
+{
+  "result": "block/weathered_skystone_slab",
+  "station": "block/workbench",
+  "upgrade": "saw",
+  "count": 2,
+  "ingredients": [
+    { "item": "block/weathered_skystone", "count": 1 }
+  ]
+}

@@ -577,7 +577,8 @@ internal sealed class MobDirector
         {
             if (mob.IsDead || mob.IsFixture || !selector.Matches(mob.Type.Name, mob.Position)) continue;
             mob.Slay();
-            killed++;
+            // A pet nothing can hurt is still there
+            if (mob.IsDead) killed++;
         }
         return killed;
     }

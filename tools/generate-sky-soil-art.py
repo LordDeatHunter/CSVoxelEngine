@@ -4,9 +4,9 @@ Every tile is a palette swap of a regular tile, texel for texel, one new color p
 
   blocks/skysoil.png                      dirt.png in a dull gray taupe, its pebbles in skystone's cool gray
   blocks/skystone.png                     stone.png in a cool blue-green gray
-  blocks/sky_grass_top_textureless.png    grass_top_textureless.png's 3x3 sheet, gray with a brighter top step
+  blocks/sky_grass_top_textureless.png    grass_top_textureless.png's 3x3 sheet, gray with softer steps
   blocks/sky_grass_side_long_textureless.png  grass_side_long_textureless.png (the hanging skirt), the same gray steps
-  blocks/sky_grass_top.png                the gray top at the meadow end's sea green (icons, drops, held block)
+  blocks/sky_grass_top.png                the gray top at the meadow end's muted mint (icons, drops, held block)
   blocks/sky_grass_side.png               skysoil under the fringe at the same green
 
 The gray tiles average sRGB 98 (SurfaceShadingConfig.BiomeTintTextureGray, BiomeTintTextureTests) and the
@@ -34,12 +34,12 @@ SKYSTONE = {
     0x565656: 0x4B5D5C, 0x656565: 0x586B6B, 0x797979: 0x687C7C, 0x909090: 0x7A8F8F, 0x9C9C9C: 0x86999A,
 }
 
-# grass_top_textureless.png / grass_side_long_textureless.png: four grays each; the top step lifted so the frost end glints
-SKY_GRASS_TOP = {0x575757: 0x535353, 0x606060: 0x5E5E5E, 0x6C6C6C: 0x6C6C6C, 0x7A7A7A: 0x848484}
-SKY_GRASS_SIDE = {0x4E4E4E: 0x4C4C4C, 0x606060: 0x5E5E5E, 0x6C6C6C: 0x6C6C6C, 0x7A7A7A: 0x848484}
+# grass_top_textureless.png / grass_side_long_textureless.png: four grays each, drawn closer together so a wide turf stays calm
+SKY_GRASS_TOP = {0x575757: 0x5C5C5C, 0x606060: 0x616161, 0x6C6C6C: 0x676767, 0x7A7A7A: 0x6E6E6E}
+SKY_GRASS_SIDE = {0x4E4E4E: 0x555555, 0x606060: 0x616161, 0x6C6C6C: 0x676767, 0x7A7A7A: 0x6E6E6E}
 
 # SurfaceShadingConfig.SkyGrassColorMeadow and BiomeTintTextureGray: keep in step with the C# constants
-MEADOW = (70, 118, 88)
+MEADOW = (78, 114, 91)
 TINT_GRAY = 98
 
 

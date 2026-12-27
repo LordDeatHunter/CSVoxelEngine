@@ -38,6 +38,9 @@ internal sealed class TamingInteraction(World world, bool clientMode)
     /// the owner's group, online or not.</summary>
     public bool MaySteer(TameBond bond, PlayerContext player) => bond.IsOwnedBy(KeyOf(player)) || InGroup(bond, player);
 
+    /// <summary>Whether <paramref name="player"/> may milk the animal of <paramref name="bond"/>: whoever may steer it.</summary>
+    public bool MayHandle(TameBond bond, PlayerContext player) => MaySteer(bond, player);
+
     /// <summary>What the newest <see cref="TryUse"/> decided (<see cref="MobUseKind.None"/> when it found no animal). A
     /// held button must not repeat a saddle going on or off, or a ride: the input stops the hold on those.</summary>
     public MobUseKind LastUse { get; private set; }

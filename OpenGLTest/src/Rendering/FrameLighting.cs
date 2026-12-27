@@ -220,6 +220,9 @@ internal sealed class FrameLighting
     /// <summary>The linear light the eye's realm layer gives every fragment, sky or no sky: hell's ember glow
     /// (<see cref="LayerClimate.HellGlow"/>), zero above it.</summary>
     internal Vector3 RealmGlow => LayerClimate.HellGlow(_hellT);
+
+    /// <summary>The linear light the sky realm gives the undersides of its islands (<see cref="LayerClimate.SkyFloor"/>).</summary>
+    internal Vector3 SkyFloor => LayerClimate.SkyFloor(_ambient);
     internal Vector3 FogColor => _fogColor;
     internal Vector3 SkyColor => _skyColor;
     internal SkyPalette Sky => _sky;
@@ -448,6 +451,7 @@ internal sealed class FrameLighting
             Zenith = ColorSpace.SrgbToLinear(_sky.Zenith),
             Horizon = ColorSpace.SrgbToLinear(_sky.Horizon),
             Glow = ColorSpace.SrgbToLinear(_sky.Glow),
+            Deep = new Vector4(ColorSpace.SrgbToLinear(new Vector3(_sky.Deep.X, _sky.Deep.Y, _sky.Deep.Z)), _sky.Deep.W),
         };
         // The stars twinkle on the lighting clock, wrapped hourly so the float keeps its
         // precision, and turn about +Z with the sun; their cloud cover follows the drawn clouds' drift

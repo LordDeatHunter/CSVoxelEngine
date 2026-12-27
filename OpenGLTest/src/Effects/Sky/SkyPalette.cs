@@ -15,6 +15,14 @@ namespace VoxelEngine.Effects.Sky;
 /// </summary>
 public readonly record struct SkyPalette(Vector3 Zenith, Vector3 Horizon, Vector3 Glow)
 {
+    // How far down (the sine of the angle under the horizon) the deep color is in full
+    private const float DeepSpan = 0.7f;
+
+    /// <summary>What the dome turns to under the horizon: a color (XYZ) and how much of it straight down (W). No share, the
+    /// default, keeps the horizon's color all the way down; among the sky islands, where the gaps between them show it, it is
+    /// a deeper blue (<see cref="LayerClimate.Apply"/>), so the depth reads.</summary>
+    public Vector4 Deep { get; init; }
+
     /// <summary>
     /// Builds the palette from <paramref name="dayness"/> (0 night, 1 full day) and
     /// <paramref name="duskAmount"/> (1 with the sun on the horizon, 0 well away from it): the
@@ -67,7 +75,7 @@ public readonly record struct SkyPalette(Vector3 Zenith, Vector3 Horizon, Vector
     /// <summary>
     /// The dome color in direction <paramref name="dir"/> (need not be normalized in XZ, but
     /// its Y must be the sine of the elevation). Every downward direction clamps to the
-    /// horizon at the same azimuth, which is what keeps fogged terrain seamless against the sky.
+    /// horizon at the same azimuth, turned toward <see cref="Deep"/> where that has a share, which is what keeps fogged terrain seamless against the sky.
     /// Twin copies: sky-fragment.glsl, test-fragment.glsl, cloud-fragment.glsl (SkySample) -
     /// change all four together.
     /// </summary>
@@ -81,6 +89,8 @@ public readonly record struct SkyPalette(Vector3 Zenith, Vector3 Horizon, Vector
         var band = MathUtils.SmoothStep(0f, shape.X, e);
         var lobe = MathF.Pow(MathF.Max(az, 0f), shape.W) * (1f - band);
         var haze = shape.Z * (1f - MathUtils.SmoothStep(0f, shape.Y, e));
-        return Vector3.Lerp(Horizon * (1f + haze), Zenith, band) + Glow * lobe;
+        var low = Vector3.Lerp(Horizon * (1f + haze), new Vector3(Deep.X, Deep.Y, Deep.Z),
+            Deep.W * MathUtils.SmoothStep(0f, DeepSpan, -dir.Y));
+        return Vector3.Lerp(low, Zenith, band) + Glow * lobe;
     }
 }

@@ -41,7 +41,7 @@ internal static class TamingParser
         }
         if (items.Count == 0 && tags.Count == 0)
             throw new InvalidOperationException($"Entity '{path}' has a tame block without items.");
-        return new TameSpec(items, tags, chance);
+        return new TameSpec(items, tags, chance, tame.Companion ?? false, tame.EatsOffGround ?? false);
     }
 
     public static MountSpec? ParseMount(EntityDefinition.MountDefinition? mount, string path)

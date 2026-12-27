@@ -83,4 +83,13 @@ public enum RightClickOutcome
     /// <summary>A sap extractor in hand was refused (no container, a full or foreign one, no hole, a dry hole, a young
     /// tree): the warning shows once, and the held button repeats nothing until it is let go.</summary>
     TapRefused,
+
+    /// <summary>A bucket in hand started milking a tamed animal (<see cref="Simulation.Milking.MilkInteraction"/>): the milk
+    /// runs for as long as the button stays held on it, so the local player holds the click there instead of repeating
+    /// it, and nobody sees a punch.</summary>
+    Milk,
+
+    /// <summary>A bucket in hand was refused by an animal (wild, dry, somebody else's) or is full: the warning shows once,
+    /// and the held button repeats nothing until it is let go.</summary>
+    MilkRefused,
 }

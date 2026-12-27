@@ -5,7 +5,7 @@ namespace VoxelEngine.WorldGen.Sky;
 
 /// <summary>
 /// What the sky people harvest, growing wild: clumps of wild millet on the meadow islands, knots of tea bushes on any, and
-/// lantern pods under the islands' undersides. A pure function of the column and the seed, asked by <see cref="SkyFlora"/>
+/// lantern pods under the islands' undersides. A pure function of the column and the seed, asked by <see cref="Ground.SkyCover"/>
 /// for the one cell over an island's top and the one under its bottom. Dynamic worlds only: a Legacy world has none.
 /// </summary>
 internal static class SkyHarvest
@@ -25,7 +25,6 @@ internal static class SkyHarvest
     /// <summary>The wild plant over the top of island column (x, z), or air.</summary>
     internal static ushort PlantAt(int x, int z)
     {
-        if (!SkyBiomes.OnSkyGround) return BlockType.Air;
         var seed = WorldGenerationConfig.Seed;
         if (PlantClumps.TryGetMember(Tea, seed, x, z, null, out _, out _)) return TeaBush;
         return PlantClumps.TryGetMember(Millet, seed, x, z, static (cx, cz) => SkyBiomes.At(cx, cz) == SkyBiome.Meadow, out _, out _)
@@ -35,5 +34,5 @@ internal static class SkyHarvest
 
     /// <summary>Whether a lantern pod hangs right under the bottom of island column (x, z), where no vine does.</summary>
     internal static bool HangsPod(int x, int z) =>
-        SkyBiomes.OnSkyGround && SkyBiomes.Hash(x, z, PodSalt) % SkyHarvestConfig.PodRate == 0;
+        SkyBiomes.Hash(x, z, PodSalt) % SkyHarvestConfig.PodRate == 0;
 }

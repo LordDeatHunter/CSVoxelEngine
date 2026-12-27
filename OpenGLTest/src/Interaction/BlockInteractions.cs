@@ -66,6 +66,7 @@ internal sealed class BlockInteractions
         Fittings = new StationFittingInteraction(world, chunkManager, kilns, () => Edits);
         SideConfig = new SideConfigInteraction(world, chunkManager, WriteCellState);
         Arcana = new ArcanaWorksInteraction(world, chunkManager);
+        StageWork = new StageWorkInteraction(world, chunkManager, WriteCellState, Give);
         Bells = new BellInteraction(world, chunkManager, WriteCellState);
         Harvest = new CropHarvest(chunkManager, dropManager, WriteCellState, world.IsClientMode,
             (at, exceptPlayerId) => world.Sounds.PlayAt(SfxLibrary.HarvestGroup, at + new Vector3(0.5f), exceptPlayerId));
@@ -76,6 +77,9 @@ internal sealed class BlockInteractions
 
     /// <summary>Picking ripe crops and cotton by hand or with a scythe.</summary>
     internal CropHarvest Harvest { get; }
+
+    /// <summary>Working a staged block by hand: salting a fresh cheese, cutting a wheel.</summary>
+    internal StageWorkInteraction StageWork { get; }
 
     /// <summary>The wrench's side configuration of pipes and machines.</summary>
     internal SideConfigInteraction SideConfig { get; }

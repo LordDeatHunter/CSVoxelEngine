@@ -325,7 +325,7 @@ public static class RuinPlacement
     }
 
     /// <summary>The island top under <paramref name="template"/> centered on (x, z): false unless every footprint column is an
-    /// island column within <see cref="WorldFeatureConfig.RuinSkyMaxStep"/> of the center's top, in an organic island's water
+    /// island column within <see cref="WorldFeatureConfig.RuinSkyMaxStep"/> of the center's top, in a Dynamic world's water
     /// and on a Legacy world's lake island, whose middle is its lake; false too where a Lost Garden's plate is.</summary>
     internal static bool TrySkyTop(in SkyIsland island, StructureTemplate template, int x, int z, out int top)
     {
@@ -333,7 +333,7 @@ public static class RuinPlacement
         if (island.Shape == SkyIslandShape.Lake) return false;
         if (island.IsLandmass && GardenPlacement.Covers(island, x, z, template.Half)) return false;
         if (!SkyIslandGenerator.TryGetColumn(island, x, z, out _, out top)) return false;
-        var dryOnly = island.Plan != null;
+        var dryOnly = SkyIslands.Organic;
         var half = template.Half;
         for (var dx = -half; dx <= half; dx++)
         for (var dz = -half; dz <= half; dz++)

@@ -1,0 +1,26 @@
+{
+  // Fresh Cheese: what a bucket of milk sets into in a casting basin (recipes/cast/fresh_cheese.json). Stage 0 waits; salt
+  // rubbed in (stageWork) starts it aging, and from then on its random ticks (age, about a minute and a half each) take it
+  // through stages 1 to 3 and into a cheese wheel. Broken early it comes back fresh, the salt lost.
+  "name": "Fresh Cheese",
+  "description": "Set it down and rub it with salt. Left alone it ages into a cheese wheel.",
+  "sfx": "hit_snow",
+  "model": { "parent": "block/cheese", "textures": { "top": "fresh_cheese", "side": "fresh_cheese_side" } },
+  "stages": [
+    { "parent": "block/cheese", "textures": { "top": "fresh_cheese", "side": "fresh_cheese_side" } },
+    { "parent": "block/cheese", "textures": { "top": "aging_cheese", "side": "fresh_cheese_side" } },
+    { "parent": "block/cheese", "textures": { "top": "aging_cheese", "side": "aging_cheese_side" } },
+    { "parent": "block/cheese", "textures": { "top": "cheese_rind", "side": "aging_cheese_side" } }
+  ],
+  "stageNames": ["Fresh Cheese", "Salted Cheese", "Aging Cheese", "Nearly Ripe Cheese"],
+  "stageWork": { "item": "item/salt", "stage": 0 },
+  "randomTick": { "behavior": "age", "becomes": "block/cheese_wheel" },
+  "hardness": 0.6,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.1875, 0, 0.3125], "max": [0.8125, 0.4375, 0.6875] },
+    { "min": [0.3125, 0, 0.1875], "max": [0.6875, 0.4375, 0.3125] },
+    { "min": [0.3125, 0, 0.6875], "max": [0.6875, 0.4375, 0.8125] }
+  ]
+}

@@ -2,6 +2,7 @@ using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Garden;
+using VoxelEngine.WorldGen.Sky.Ground;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
 
@@ -22,7 +23,8 @@ namespace VoxelEngine.WorldGen.Sky;
 /// (<see cref="SkyStoreys"/>) has its own trees: a cell roots at most one per storey, on that storey's islands only and
 /// inside its band (in a Dynamic world, whose islands stand at any height, the land whose top belongs to the storey,
 /// <see cref="SkyStoreys.OfHeight"/>), the first band's with the salt and the roll they always had, so the storeys over it move none of its
-/// trees.
+/// trees. That is a Legacy world's rule; a Dynamic world's cell roots several trees, its woods and its lone ones
+/// (<see cref="SkyStands"/>), and everything else here is the same.
 /// </summary>
 internal static class SkyTrees
 {
@@ -31,13 +33,13 @@ internal static class SkyTrees
     private const int RootSpan = CellBlocks - 2 * Margin;
     private const int Salt = 0x534B5452; // "SKTR"
 
-    private static readonly GenerationalCache<(int X, int Z, int Storey), TreeBatches.TreeShape?> Cache =
+    private static readonly GenerationalCache<(int X, int Z, int Storey), TreeBatches.TreeShape[]> Cache =
         new(WorldGenerationConfig.SkyTreeCacheCapacity, WorldGenerationConfig.SkyTreeCacheGenerations);
 
     // A static field, not a lambda at the call site: a closure would allocate on every call (see
     // TreeBatches.BuildShapeFor)
-    private static readonly Func<(int X, int Z, int Storey), TreeBatches.TreeShape?> BuildFor =
-        static key => Build(key.X, key.Z, key.Storey);
+    private static readonly Func<(int X, int Z, int Storey), TreeBatches.TreeShape[]> BuildFor =
+        static key => BuildCell(key.X, key.Z, key.Storey);
 
     static SkyTrees()
     {
@@ -53,8 +55,8 @@ internal static class SkyTrees
     /// <summary>Which tree cell world column coordinate <paramref name="v"/> lies in.</summary>
     internal static int CellOf(int v) => (int)Math.Floor((double)v / CellBlocks);
 
-    /// <summary>The tree of <paramref name="storey"/> rooted in cell (cellX, cellZ), or null.</summary>
-    internal static TreeBatches.TreeShape? TreeOf(int cellX, int cellZ, int storey = 0) =>
+    /// <summary>The trees of <paramref name="storey"/> rooted in cell (cellX, cellZ): at most one in a Legacy world.</summary>
+    internal static TreeBatches.TreeShape[] TreesOf(int cellX, int cellZ, int storey = 0) =>
         Cache.GetOrAdd((cellX, cellZ, storey), BuildFor);
 
     /// <summary>
@@ -89,9 +91,9 @@ internal static class SkyTrees
         var yTop = worldY0 + Chunk.Size - 1;
         for (var cx = CellOf(worldX0); cx <= CellOf(worldX0 + Chunk.Size - 1); cx++)
         for (var cz = CellOf(worldZ0); cz <= CellOf(worldZ0 + Chunk.Size - 1); cz++)
+        foreach (var tree in TreesOf(cx, cz, storey))
         {
-            var tree = TreeOf(cx, cz, storey);
-            if (tree == null || tree.MaxY < worldY0 || tree.MinY > yTop) continue;
+            if (tree.MaxY < worldY0 || tree.MinY > yTop) continue;
 
             foreach (var cell in tree.Cells)
             {
@@ -109,13 +111,19 @@ internal static class SkyTrees
     /// <summary>Every world y <see cref="Stamp"/> can write: the island band (the tree space never leaves it).</summary>
     internal static StampBand WriteBand() => SkyIslandGenerator.WriteBand();
 
-    /// <summary>The cache's factory: the tree of one cell and storey, or null. An upper storey's roll takes a salt of
-    /// its own.</summary>
-    private static TreeBatches.TreeShape? Build(int cellX, int cellZ, int storey)
+    /// <summary>The cache's factory: the trees of one cell and storey. An upper storey's roll takes a salt of its own.</summary>
+    private static TreeBatches.TreeShape[] BuildCell(int cellX, int cellZ, int storey)
     {
         var hash = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ (Salt + 0x100 * storey));
         var x0 = cellX * CellBlocks;
         var z0 = cellZ * CellBlocks;
+        if (SkyBiomes.OnSkyGround) return SkyStands.Grow(x0, z0, storey, hash);
+        return Build(x0, z0, storey, hash) is { } tree ? [tree] : [];
+    }
+
+    // A Legacy world's one tree of a cell, or null
+    private static TreeBatches.TreeShape? Build(int x0, int z0, int storey, ulong hash)
+    {
         // The root point, and while it misses (under water, or in open sky) in a cell a lake island crosses, a few more
         // hashed points, so a lake island's thin rim ring is wooded nearly cell by cell; any other cell keeps its one point
         int x = 0, z = 0, top = -1;
@@ -135,11 +143,7 @@ internal static class SkyTrees
         if (SkyFlora.IsSparkle(palette, x, z)) return null;
 
         var start = System.Diagnostics.Stopwatch.GetTimestamp();
-        var (minY, maxY) = SkyIslands.Organic
-            ? (top, Math.Min(WorldGenerationConfig.SkyIslandTopY, top + SkyIslandConfig.SkyTreeRows))
-            : (SkyStoreys.Bottom(storey), SkyStoreys.Top(storey));
-        var space = new SkyTreeSpace(x0, z0, CellBlocks, minY, maxY);
-        if (!space.IsFree(x, top + 1, z)) return null;
+        var space = new SkyTreeSpace(x0, z0, CellBlocks, SkyStoreys.Bottom(storey), SkyStoreys.Top(storey));
         var graph = TreeGrower.GrowToMaturity(species, x, top + 1, z, space);
         var cells = TreeRasterizer.Rasterize(graph, species, space, out var woodCount).ToArray();
         WorldgenStats.AddGrow(System.Diagnostics.Stopwatch.GetTimestamp() - start);
@@ -154,14 +158,14 @@ internal static class SkyTrees
         var count = SkyIslands.CollectIslands(x0, z0, x0 + CellBlocks - 1, z0 + CellBlocks - 1, islands,
             SkyStoreys.Bottom(storey), SkyStoreys.Top(storey));
         for (var k = 0; k < count; k++)
-            if ((islands[k].Plan != null || islands[k].Storey == storey) && islands[k].HasLake) return true;
+            if (islands[k].Storey == storey && islands[k].HasLake) return true;
         return false;
     }
 
     /// <summary>The island of <paramref name="storey"/> a tree in column (x, z) roots on and its top there: where the
     /// storey's land stacks, islands or the spans of one, the 0..1 <paramref name="roll"/> picks one of them, so land under
     /// an overhang grows trees too. False in open sky and under a lake's water.</summary>
-    private static bool TryPickRootIsland(int x, int z, int storey, float roll, out SkyIsland island, out int top)
+    internal static bool TryPickRootIsland(int x, int z, int storey, float roll, out SkyIsland island, out int top)
     {
         var buffer = new SkyIslandBuffer();
         Span<SkyIsland> islands = buffer;

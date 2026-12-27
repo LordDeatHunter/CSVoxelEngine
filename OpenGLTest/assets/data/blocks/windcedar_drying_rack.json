@@ -20,6 +20,6 @@
     ],
     "pegs": [[4, 14.25, 4], [8, 14.25, 4], [12, 14.25, 4], [4, 14.25, 12], [8, 14.25, 12], [12, 14.25, 12]]
   },
-  // One box whose edges run along the posts and the poles, so a click on what hangs inside the frame is a click on the rack
-  "hitbox": { "min": [0.03125, 0, 0.1875], "max": [0.96875, 1, 0.8125] }
+  // One box round the posts and the poles, so a click on what hangs inside the frame is a click on the rack
+  "hitbox": { "min": [0, 0, 0.1875], "max": [1, 1, 0.8125] }
 }

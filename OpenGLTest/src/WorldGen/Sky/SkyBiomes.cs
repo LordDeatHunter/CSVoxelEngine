@@ -1,5 +1,7 @@
 using System;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.Garden;
+using VoxelEngine.WorldGen.Sky.Islands;
 using VoxelEngine.WorldGen.Trees;
 
 namespace VoxelEngine.WorldGen.Sky;
@@ -14,7 +16,9 @@ namespace VoxelEngine.WorldGen.Sky;
 /// A Dynamic world builds every island of the sky's own ground in both biomes: <c>sky_grass</c> over <c>skysoil</c>
 /// over <c>skystone</c>, the grass tinted from green to ice blue by <see cref="SkyBiomeField.FrostWeight"/>, so only
 /// the flora tells the biomes apart, and a landmass's columns in the band where the weight eases pick the frost flora
-/// by a hash under it (<see cref="OfColumn"/>), so the crystals, ferns and crystal trees thin out across it. A Legacy
+/// by a hash under it (<see cref="OfColumn"/>), so the crystals, ferns and crystal trees thin out across it. A third
+/// biome, the balancing stones, lies over both where its own noise is high. What grows on the ground is
+/// <see cref="Ground.SkyCover"/>'s rule there, the palettes only its blocks. A Legacy
 /// world keeps the pre-change palettes (grass, dirt and stone; frosted turf, permafrost and frost stone) and the hard
 /// cut, byte for byte.
 /// </para>
@@ -23,6 +27,7 @@ public static class SkyBiomes
 {
     // Salt of the hash a landmass column in the blend band compares with its frost weight
     private const ulong FrostDitherSalt = 0x534B4644UL;
+    private const ulong StonesDitherSalt = 0x534B5344UL;
 
     private static readonly SkyIslandPalette[] LegacyPalettes;
     private static readonly SkyIslandPalette LegacyLakePalette;
@@ -48,6 +53,8 @@ public static class SkyBiomes
             Plants: [Block("frost_fern")], PlantRate: SkyIslandConfig.FrostPlantRate,
             VineRate: SkyIslandConfig.FrostVineRate,
             Tree: TreeSpeciesRegistry.Require("crystal_tree"), TreeChance: SkyIslandConfig.FrostTreeChance);
+        // A Legacy world has no balancing stones; its table only has to be as long as the enum
+        LegacyPalettes[(int)SkyBiome.BalancingStones] = LegacyPalettes[(int)SkyBiome.Meadow];
         // A lake island is always a meadow, whatever the sky's climate there, its rim lusher: flowers and bushes among the
         // tall grass, a tree in nearly every cell
         var meadow = LegacyPalettes[(int)SkyBiome.Meadow];
@@ -62,18 +69,24 @@ public static class SkyBiomes
             Tree = TreeSpeciesRegistry.Require("apple_tree"), TreeChance = SkyIslandConfig.OrchardTreeChance,
         };
 
-        // The same palettes on the sky's own ground, their tall grass the sky-tinted one
-        var tallGrass = Block("tall_grass");
-        var skyTallGrass = Block("sky_tall_grass");
+        // The same palettes on the sky's own ground
         var skyGrass = Block("sky_grass");
         var skysoil = Block("skysoil");
         var skystone = Block("skystone");
         SkyIslandPalette OnSkyGround(SkyIslandPalette palette) => palette with
         {
-            Top = skyGrass, Soil = skysoil, Core = skystone,
-            Plants = Array.ConvertAll(palette.Plants, plant => plant == tallGrass ? skyTallGrass : plant),
+            Top = skyGrass, Soil = skysoil, Core = skystone, SoilDepth = SkyGroundConfig.SoilDepth,
         };
         SkyGroundPalettes = Array.ConvertAll(LegacyPalettes, OnSkyGround);
+        SkyGroundPalettes[(int)SkyBiome.FrostHighland] = SkyGroundPalettes[(int)SkyBiome.FrostHighland] with
+        {
+            SparkleRate = SkyGroundConfig.FrostCrystalRate, PlantRate = SkyGroundConfig.FrostPlantRate,
+            Plants = [Block("frost_fern"), Block("tall_grass"), Block("tall_grass")],
+        };
+        SkyGroundPalettes[(int)SkyBiome.BalancingStones] = SkyGroundPalettes[(int)SkyBiome.Meadow] with
+        {
+            Top = Block("pale_gravel"), Soil = Block("pale_gravel"), Tree = TreeSpeciesRegistry.Require("dwarf_pine"),
+        };
         SkyGroundLakePalette = OnSkyGround(LegacyLakePalette);
         SkyGroundOrchardPalette = OnSkyGround(LegacyOrchardPalette);
     }
@@ -82,7 +95,14 @@ public static class SkyBiomes
     public static bool OnSkyGround => WorldSeed.Profile == WorldGenProfile.Dynamic;
 
     /// <summary>The sky biome at column (x, z).</summary>
-    public static SkyBiome At(float x, float z) => SkyBiomeField.At(x, z);
+    public static SkyBiome At(float x, float z) =>
+        OnSkyGround && SkyBiomeField.StonesWeight(x, z) >= 0.5f ? SkyBiome.BalancingStones : SkyBiomeField.At(x, z);
+
+    /// <summary>The biome an organic island takes as it is built: its middle's, but an island that rolled a lake or an orchard
+    /// stays a meadow or a frost highland among the balancing stones too, so neither is lost to them.</summary>
+    internal static SkyBiome OfPlan(SkyIslandPlan plan) => plan.Rolled == SkyIslandFeature.None
+        ? At(plan.X + 0.5f, plan.Z + 0.5f)
+        : SkyBiomeField.At(plan.X + 0.5f, plan.Z + 0.5f);
 
     /// <summary>The biome <paramref name="island"/> wears: the one at its center.</summary>
     public static SkyBiome OfIsland(in SkyIsland island) => island.Plan?.Body.Biome ?? At(island.CenterX, island.CenterZ);
@@ -90,14 +110,20 @@ public static class SkyBiomes
     /// <summary>The biome of column (x, z) of <paramref name="island"/>: an ordinary island wears its center's biome
     /// whole, a landmass changes biome across its length with the noise. On the sky's own ground a landmass column
     /// where the frost weight eases is frost highland where a column hash falls under the weight, so its flora thins
-    /// out across the band; the weight is exactly 0 or 1 outside it, where this is the plain cut.</summary>
+    /// out across the band; the weight is exactly 0 or 1 outside it, where this is the plain cut. The balancing stones start
+    /// in a narrow band of their own, and never on a landmass with a Lost Garden.</summary>
     public static SkyBiome OfColumn(in SkyIsland island, float x, float z)
     {
         if (!island.IsLandmass) return OfIsland(island);
         if (!OnSkyGround) return At(x, z);
-        var roll = (Hash((int)MathF.Floor(x), (int)MathF.Floor(z), FrostDitherSalt) >> 40) / (float)(1UL << 24);
-        return roll < SkyBiomeField.FrostWeight(x, z) ? SkyBiome.FrostHighland : SkyBiome.Meadow;
+        int column = (int)MathF.Floor(x), row = (int)MathF.Floor(z);
+        var stones = SkyBiomeField.StonesWeight(x, z);
+        if (stones > 0f && Roll(column, row, StonesDitherSalt) < stones && !GardenPlacement.TryOnLandmass(island, out _))
+            return SkyBiome.BalancingStones;
+        return Roll(column, row, FrostDitherSalt) < SkyBiomeField.FrostWeight(x, z) ? SkyBiome.FrostHighland : SkyBiome.Meadow;
     }
+
+    private static float Roll(int x, int z, ulong salt) => (Hash(x, z, salt) >> 40) / (float)(1UL << 24);
 
     /// <summary>The palette of <paramref name="biome"/> in this world.</summary>
     public static SkyIslandPalette Palette(SkyBiome biome) => (OnSkyGround ? SkyGroundPalettes : LegacyPalettes)[(int)biome];

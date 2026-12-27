@@ -10,6 +10,8 @@
   "floods": { "fluid": "block/water", "states": 24 },
   "hardness": 5,
   "sfx": "hit_wood",
+  // The hub burns for the whole wheel
+  "flammable": false,
   "occludes": false,
   "castsAO": false,
   "collidesByHitbox": true,

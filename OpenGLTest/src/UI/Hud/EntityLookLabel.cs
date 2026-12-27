@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
 
 namespace VoxelEngine.UI.Hud;
@@ -33,7 +34,7 @@ public static class EntityLookLabel
         Mob? best = null;
         foreach (var mob in mobs)
         {
-            if (mob.IsConcealed || (needsAimPoint && mob.AimPointFrom(origin) is null)) continue;
+            if (mob.IsConcealed || (needsAimPoint && !mob.IsLabeledUnharmed && mob.AimPointFrom(origin) is null)) continue;
             if (!mob.RayMeetsBody(origin, direction, nearest, margin, out var t)) continue;
             nearest = t;
             best = mob;
@@ -55,18 +56,30 @@ public static class EntityLookLabel
         {
             Text = mob.LabelName,
             Detail = Detail(mob),
-            Bars = mob.IsFixture ? null : [HealthBar(mob)],
+            Bars = BarsOf(mob),
             Effects = mob.Effects.Mask,
         };
     }
 
     /// <summary>How the mob treats a player, the line under its name: a boss reads "Boss", else its kind's attitude,
-    /// followed by a champion's trait. A dummy says how to take it back instead, and shows no health.</summary>
+    /// followed by a champion's trait. A tamed animal says whether it stays or follows, and a dummy how to take it back.</summary>
     public static string Detail(Mob mob)
     {
         if (mob.IsFixture) return "Sneak + right-click to take it back";
+        if (mob is Animal { Bond: { } bond }) return bond.Staying ? "Tame - staying" : "Tame - following";
         var attitude = mob.IsBoss ? "Boss" : mob.Type.Attitude == EntityAttitude.Neutral ? "Neutral" : "Hostile";
         return mob.Trait == ChampionTrait.None ? attitude : $"{attitude} - {mob.Trait}";
+    }
+
+    // Health for whatever can lose it, and the milk a tamed animal has left
+    private static List<StationBar>? BarsOf(Mob mob)
+    {
+        var bars = new List<StationBar>(2);
+        if (!mob.IsFixture && !mob.IsLabeledUnharmed) bars.Add(HealthBar(mob));
+        if (mob is Animal { IsTamed: true, Milk: { } milk })
+            bars.Add(new StationBar(milk.IsDry ? "No milk for now" : $"Milk {(int)milk.LeftMl} / {milk.Spec.CapacityMl}ml",
+                milk.Share, StationBarKind.Progress));
+        return bars.Count > 0 ? bars : null;
     }
 
     /// <summary>The health bar: "Health current / max", filled by the share left (never below empty).</summary>

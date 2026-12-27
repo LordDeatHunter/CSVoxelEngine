@@ -655,6 +655,34 @@ public sealed class BlockDefinition
     /// <see cref="Stages"/>.</summary>
     public HarvestDefinition? Harvest { get; set; }
 
+    /// <summary>The boxes of each of the <see cref="Stages"/>, one <c>hitbox</c> per stage, for a block whose stages differ
+    /// in shape (a cut cheese). Omitted means <see cref="Hitbox"/> in every stage.</summary>
+    public JsonElement[]? StageHitboxes { get; set; }
+
+    /// <summary>What a right-click with an item or a tool does to a cell (<see cref="StageWorkDefinition"/>); needs
+    /// <see cref="Stages"/>.</summary>
+    public StageWorkDefinition? StageWork { get; set; }
+
+    /// <summary>The <c>stageWork</c> object (<see cref="Blocks.StageWorkProfile"/>): a right-click moves the cell one stage
+    /// on, and past the last one the block is gone.</summary>
+    public sealed class StageWorkDefinition
+    {
+        /// <summary>The item that works it, one spent each time; exactly one of this and <see cref="Tool"/>.</summary>
+        public string? Item { get; set; }
+
+        /// <summary>The item tag whose tools work it, never spent.</summary>
+        public string? Tool { get; set; }
+
+        /// <summary>The only stage it can be worked in; omitted, every stage.</summary>
+        public int? Stage { get; set; }
+
+        /// <summary>The item each working gives; optional.</summary>
+        public string? Gives { get; set; }
+
+        /// <summary>The sound group of a working; omitted, the item's insert sound or the block's hit sound.</summary>
+        public string? Sfx { get; set; }
+    }
+
     /// <summary>The block a hoe turns this one into (dirt and grass into farmland); omitted means a hoe does nothing.</summary>
     public string? TillsTo { get; set; }
 
@@ -1434,7 +1462,8 @@ public sealed class BlockDefinition
     /// what each behavior reads from <see cref="Target"/> and <see cref="Becomes"/>.</summary>
     public sealed class RandomTickDefinition
     {
-        /// <summary><c>"grassSpread"</c> | <c>"soak"</c> | <c>"growDown"</c> | <c>"farmland"</c> | <c>"ripen"</c>.</summary>
+        /// <summary><c>"grassSpread"</c> | <c>"soak"</c> | <c>"growDown"</c> | <c>"farmland"</c> | <c>"ripen"</c> |
+        /// <c>"melt"</c> | <c>"age"</c>.</summary>
         public string? Behavior { get; set; }
 
         /// <summary>The block the behavior acts on or reacts to: the dirt grass spreads onto, the

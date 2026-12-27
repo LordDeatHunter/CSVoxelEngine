@@ -7,7 +7,8 @@ namespace VoxelEngine.Entities.Taming;
 /// <summary>
 /// Where a tamed animal goes with nobody to react to: nowhere while it stays, as it does until told otherwise (it stands,
 /// or a flyer sits down); told to follow, after its owner once they are <see cref="TamingConfig.FollowStartBlocks"/> away,
-/// until it is within <see cref="TamingConfig.FollowStopBlocks"/>. It always goes on foot or wing: one left behind waits
+/// until it is within <see cref="TamingConfig.FollowStopBlocks"/>, at a run while they are further off than
+/// <see cref="TamingConfig.FollowRunBlocks"/>. It always goes on foot or wing: one left behind waits
 /// where it is until its owner comes back or summons it (<see cref="TamedSummon"/>). GL-free; main thread only.
 /// </summary>
 public static class PetFollow
@@ -47,9 +48,10 @@ public static class PetFollow
         var distance = HorizontalDistance(animal.Position, owner.Eye);
         if (distance >= TamingConfig.FollowStartBlocks) bond.Following = true;
         else if (distance <= TamingConfig.FollowStopBlocks) bond.Following = false;
+        if (distance >= TamingConfig.FollowRunBlocks) bond.Hurrying = true;
+        else if (distance <= TamingConfig.FollowStartBlocks) bond.Hurrying = false;
         return bond.Following ? owner.Eye with { Y = owner.Eye.Y - Player.Camera.EyeHeight } : null;
     }
-
 
     private static float HorizontalDistance(Vector3 a, Vector3 b)
     {

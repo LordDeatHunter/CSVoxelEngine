@@ -1,0 +1,10 @@
+{
+  // Milk, squeezed from a tamed cow, buffalo or goat (the entity files' "milk", Simulation/Milking). A cold liquid like
+  // latex: it rides in a bucket by the ml. A full bucket poured into a casting basin sets into a fresh cheese
+  // (recipes/cast/fresh_cheese.json).
+  "name": "Milk",
+  "texture": "milk_still",
+  "color": [255, 252, 240],
+  "ramp": [[169, 179, 196], [205, 213, 223], [230, 235, 238], [248, 249, 246]],
+  "hot": false
+}

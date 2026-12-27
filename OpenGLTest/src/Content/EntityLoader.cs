@@ -111,6 +111,7 @@ internal static class EntityLoader
                 Guard = guard,
                 Foliage = ParseFoliage(definition.Foliage, path, parsed),
                 Tame = TamingParser.ParseTame(definition.Tame, path),
+                Milk = MilkParser.Parse(definition.Milk, path),
                 Mount = TamingParser.ParseMount(definition.Mount, path),
             };
         }
@@ -323,6 +324,7 @@ internal static class EntityLoader
             ArrowProof = definition.ArrowProof,
             EffectProof = definition.EffectProof,
             Tame = TamingParser.ParseTame(definition.Tame, path),
+            Milk = MilkParser.Parse(definition.Milk, path),
             Mount = TamingParser.ParseMount(definition.Mount, path),
         };
     }

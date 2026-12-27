@@ -205,6 +205,7 @@ public sealed class CloudRenderer : IDisposable
         _shader.SetUniform("uSkyHorizon", sky.Horizon);
         _shader.SetUniform("uSkyGlow", sky.Glow);
         _shader.SetUniform("uSkyShape", SkyPalette.Shape);
+        _shader.SetUniform("uSkyDeep", sky.Deep);
         _shader.SetUniform("uFogWet", fogWet);
         _shader.SetUniform("uScene", sceneUnit);
         _shader.SetUniform("uSilverStrength", SilverLining);

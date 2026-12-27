@@ -327,6 +327,15 @@ public static class SfxLibrary
     /// <summary>Group played ambiently from time to time by a camel near the camera: a low, gurgling groan.</summary>
     public const string CamelAmbientGroup = "camel_ambient";
 
+    /// <summary>One pull at an udder: a jet of milk into the pail.</summary>
+    public const string MilkSquirtGroup = "milk_squirt";
+
+    /// <summary>Group played ambiently from time to time by a cow near the camera: a moo.</summary>
+    public const string CowAmbientGroup = "cow_ambient";
+
+    /// <summary>Group played ambiently from time to time by a buffalo near the camera: a deep grumble.</summary>
+    public const string BuffaloAmbientGroup = "buffalo_ambient";
+
     /// <summary>Group played ambiently from time to time by a boar near the camera.</summary>
     public const string BoarAmbientGroup = "boar_ambient";
 

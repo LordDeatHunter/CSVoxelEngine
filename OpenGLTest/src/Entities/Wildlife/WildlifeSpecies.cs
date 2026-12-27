@@ -79,6 +79,8 @@ public enum WildlifeKind : byte
     SkyManta = 67,
     CloudSheep = 68,
     ShrineFox = 69,
+    Buffalo = 70,
+    Cow = 71,
 }
 
 /// <summary>
@@ -94,10 +96,8 @@ public static class WildlifeSpecies
     [
         new(Deer.EntityName, (t, p, s) => new Deer(t, p, s), Deer.ValidateContent,
             WildlifeConfig.DeerHeight, WildlifeConfig.DeerHalfExtent),
-        new(Boar.EntityName, (t, p, s) => new Boar(t, p, dire: false, s), Boar.ValidateContent,
-            WildlifeConfig.BoarHeight, WildlifeConfig.BoarHalfExtent),
-        new(Boar.DireEntityName, (t, p, s) => new Boar(t, p, dire: true, s), Boar.ValidateContent,
-            WildlifeConfig.DireBoarHeight, WildlifeConfig.DireBoarHalfExtent),
+        Charger(Boar.EntityName, WildlifeKind.Boar),
+        Charger(Boar.DireEntityName, WildlifeKind.DireBoar),
         new(Crow.EntityName, (t, p, s) => new Crow(t, p, s), Crow.ValidateContent,
             WildlifeConfig.CrowHeight, WildlifeConfig.CrowHalfExtent, Flies: true),
         new(Dragonfly.EntityName, (t, p, s) => new Dragonfly(t, p, s), Dragonfly.ValidateContent,
@@ -207,7 +207,13 @@ public static class WildlifeSpecies
             CloudSheepConfig.Height, CloudSheepConfig.HalfExtent),
         new(ShrineFox.EntityName, (t, p, s) => new ShrineFox(t, p, s), ShrineFox.ValidateContent,
             ShrineFoxConfig.Height, ShrineFoxConfig.HalfExtent),
+        Charger(Boar.BuffaloName, WildlifeKind.Buffalo, WildlifeConfig.BuffaloGroupMin, WildlifeConfig.BuffaloGroupMax),
+        Grazer(Deer.CowName, WildlifeKind.Cow, WildlifeConfig.CowGroupMin, WildlifeConfig.CowGroupMax),
     ];
+
+    private static WildlifeSpeciesInfo Charger(string name, WildlifeKind kind, int groupMin = 1, int groupMax = 1) =>
+        new(name, (t, p, s) => new Boar(t, p, kind, s), Boar.ValidateContent,
+            Boar.TuningOf(kind).Height, Boar.TuningOf(kind).HalfExtent, GroupMin: groupMin, GroupMax: groupMax);
 
     private static WildlifeSpeciesInfo BatKin(string name, WildlifeKind kind, CritterHours hours, int groupMin,
         int groupMax) =>
