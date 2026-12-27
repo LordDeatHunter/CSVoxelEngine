@@ -54,6 +54,9 @@ public sealed class TamingTests
     [Theory]
     [InlineData(Deer.CamelName)]
     [InlineData(Dragonfly.EntityName)]
+    [InlineData(Deer.CowName)]
+    [InlineData(Deer.GoatName)]
+    [InlineData(Boar.BuffaloName)]
     public void OnlyItsOwnFoodTamesAnAnimal(string name)
     {
         var animal = Standing(NewManager(), name);
