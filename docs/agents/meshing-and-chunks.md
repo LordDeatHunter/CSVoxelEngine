@@ -268,6 +268,17 @@ it from the face's keying step with the face's own decoded corner values, and th
 quad, so both paths agree (`LeafFringeTests`). It sways and takes the leaves' biome tint (sampled at the face's corners)
 and is an alpha-tested tile in `BlockType.CutoutTiles`. A felled crown (`CellBatchMesher`) carries it too.
 
+**Grass skirt.** A turf block with a `skirt` tile (`BlockType.HasSkirt`/`SkirtTile`, resolved in
+`ModelBakeSteps.ResolveSkirts`; grass and sky grass) hangs one quad of long blades in front of each open side
+(`GrassSkirt`): hinged on the block's top edge, swung out `SurfaceShadingConfig.GrassSkirtDegrees`, over the ordinary side
+texture, which stays. `GrassSkirt.Hangs` leaves a side bare when its neighbor closes the upper half of it
+(`BlockShape.ClosesUpperSide`: any full cube including glass and leaves, a stair's back, a top slab, a door panel against
+it) or holds a fluid. It takes the side's corner light and AO and the block's biome tint, but its own slope as normal
+(`Vertex.SetModelNormal`), so it is lit between the top and the side. Both mesh paths emit it right after the face, like the
+fringe, and its slice is one of `BlockType.FringeLayers`: it lies in the *fins* part of the mesh, so the **Leaf Fringe
+Distance** option leaves it off far chunks too. The tile covers the top 18 of 32 rows (`GrassSkirtLength`,
+`tools/generate-grass-skirt-texture.py`). `GrassSkirtTests`; `visual-examples/grass-skirt.json`.
+
 **Face clusters: crystals and ore rocks.** A block with a `crystals` or a `rocks` tile (`BlockType.Cluster`, a `ClusterShape`,
 and `ClusterTile`, resolved in `ModelBakeSteps.ResolveClusters`) grows a cluster out of every open face (`FaceCluster`; its
 pieces are rolled by `ClusterGrowth`).
@@ -510,7 +521,7 @@ a cross plant's two sides; same positions, UVs, slice and sway: the depth pass c
 same depth, and the first still draws before it in the camera order), and every solid axis-aligned rectangle (fully
 opaque slice, no sway, its four corners a rectangle's: tree wood's node boxes, tubes and rim shells, snow layers) that
 `ShadowCasterMesh.CoalesceRectangles` joins with another sharing a whole edge in the same plane and face (along one axis,
-then the other), each joined group becoming one more caster quad. *Fins* are the leaf fringe fins (`LeafFringe`): a twin pair on a
+then the other), each joined group becoming one more caster quad. *Fins* are the leaf fringe fins (`LeafFringe`) and the grass skirts (`GrassSkirt`): a twin pair on a
 fringe slice (`BlockType.IsFringeLayer`) leaves the rest for this part, every pair's first winding, then every pair's
 second, in build order, so they are the camera range's tail. That is what the **Leaf Fringe Distance** option
 (`FringeDistance`, `GameSettings.FringeDistance`: 32, 64, 128 blocks or All; High 64, Ultra All) cuts: a chunk whose box

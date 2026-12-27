@@ -475,6 +475,13 @@ public sealed record BlockType
     /// <summary>Atlas slice of the sparse fringe tile; meaningful only when <see cref="HasFringe"/>.</summary>
     public ushort FringeTile { get; internal set; }
 
+    /// <summary>Whether long blades hang off the block's top edge in front of its open sides (<see cref="SkirtTile"/>,
+    /// <c>GrassSkirt</c>). Set in <c>ModelBakeSteps.ResolveSkirts</c>.</summary>
+    public bool HasSkirt { get; internal set; }
+
+    /// <summary>Atlas slice of the hanging blades; meaningful only when <see cref="HasSkirt"/>.</summary>
+    public ushort SkirtTile { get; internal set; }
+
     /// <summary>What grows out of the block's open faces (<c>FaceCluster</c>): the spikes of a crystal, the rocks of an ore
     /// or, for most blocks, nothing. Set in <c>ModelBakeSteps.ResolveClusters</c>.</summary>
     public ClusterShape Cluster { get; internal set; }
@@ -498,11 +505,12 @@ public sealed record BlockType
     /// passes. Set with <see cref="SolidCasterFaces"/>.</summary>
     internal static ushort SolidCasterTile { get; set; }
 
-    // One flag per atlas slice: whether some block wears it as its FringeTile. Set in ModelBakeSteps.ResolveFringes.
+    // One flag per atlas slice: whether some block wears it as its FringeTile or SkirtTile. Set in
+    // ModelBakeSteps.ResolveFringes and ResolveSkirts.
     internal static bool[] FringeLayers { get; set; } = [];
 
-    /// <summary>Whether atlas slice <paramref name="layer"/> is some block's <see cref="FringeTile"/>, so a quad on it
-    /// is a leaf fringe fin (<c>ShadowCasterMesh.Compose</c> lays those out as their own range).</summary>
+    /// <summary>Whether atlas slice <paramref name="layer"/> is some block's <see cref="FringeTile"/> or
+    /// <see cref="SkirtTile"/>, so a quad on it is a leaf fringe fin or a grass skirt (<c>ShadowCasterMesh.Compose</c> lays those out as their own range).</summary>
     internal static bool IsFringeLayer(ushort layer) => layer < FringeLayers.Length && FringeLayers[layer];
 
     /// <summary>
@@ -1082,7 +1090,7 @@ public sealed record BlockType
     /// <summary>
     /// Every atlas slice a <see cref="Cutout"/> block samples (its baked quads' tiles plus its
     /// <see cref="FaceTiles"/>) plus every alpha-tested <see cref="BiomeTint"/> tile (an overlay,
-    /// or a cutout block's tinted replacement) and every <see cref="FringeTile"/>, distinct and ascending: the slices whose mips
+    /// or a cutout block's tinted replacement), every <see cref="FringeTile"/> and every <see cref="SkirtTile"/>, distinct and ascending: the slices whose mips
     /// <see cref="CutoutMipmap"/> rebuilds so alpha-tested coverage survives minification.
     /// Must be called after <c>ContentRegistry.BakeModels</c>, which is what fills the tiles.
     /// </summary>
@@ -1105,10 +1113,12 @@ public sealed record BlockType
                     tiles.Add(bt.Tinted[f]);
         }
 
-        // A leaf fringe is all holes and clumps
+        // A leaf fringe is all holes and clumps, and a grass skirt ends in loose blades
         foreach (var type in ById)
-            if (type is { HasFringe: true })
-                tiles.Add(type.FringeTile);
+        {
+            if (type is { HasFringe: true }) tiles.Add(type.FringeTile);
+            if (type is { HasSkirt: true }) tiles.Add(type.SkirtTile);
+        }
         return [.. tiles];
     }
 

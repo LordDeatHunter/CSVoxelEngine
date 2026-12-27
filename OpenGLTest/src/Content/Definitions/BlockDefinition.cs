@@ -317,6 +317,13 @@ public sealed class BlockDefinition
     public string? Fringe { get; set; }
 
     /// <summary>
+    /// Atlas tile of a turf block's skirt: long blades that hang off the block's top edge at an angle, in front of
+    /// each open side (<c>GrassSkirt</c>). Only legal beside a <see cref="BiomeTint"/>, whose palette colors it, so
+    /// name a gray cutout tile.
+    /// </summary>
+    public string? Skirt { get; set; }
+
+    /// <summary>
     /// Atlas tile of the crystals that grow out of the block's open faces (<c>FaceCluster</c>): four strips of
     /// facet shades, drawn by <c>tools/generate-crystals.py</c>. Only legal on an opaque block that bakes as a
     /// plain greedy cube. The tile shares the block's <see cref="Material"/> and <see cref="Emissive"/>.

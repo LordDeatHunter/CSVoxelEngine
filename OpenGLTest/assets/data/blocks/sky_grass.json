@@ -21,6 +21,8 @@
       "side": { "base": "skysoil", "overlay": "sky_grass_side_textureless" }
     }
   },
+  // Longer blades hanging off the top edge at an angle, over every open side (GrassSkirt)
+  "skirt": "sky_grass_side_long_textureless",
   "loot": "sky_grass",
   // Earth that worms live in: mining it now and then turns up an earthworm (Earthworm)
   "worms": true,

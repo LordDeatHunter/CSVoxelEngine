@@ -228,6 +228,7 @@ OpenGLTest/
         FluidEmitter.cs        # a fluid cell's surface and side quads: order-independent corner heights, corner light, per-corner flow codes
         LeafStyle.cs           # the Leaves setting as the mesher reads it: fast and balanced cull leaf-vs-leaf and fill holes, only fast grows no fringe
         LeafFringe.cs          # the bushy canopy outline: the sparse quad in front of a fringe leaf block's outward faces, shared by both mesh paths
+        GrassSkirt.cs          # the long blades hanging off a turf block's open sides: which sides, and the sloped quad both mesh paths emit
         FaceCluster.cs         # what grows out of a block's open faces (a gem's crystals, an ore's rocks): which faces grow it, its
                                #   emission for both mesh paths, and the item model's quads
         ClusterFrame.cs        # one side of a cell as the right-handed space its cluster grows in

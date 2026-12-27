@@ -1,3 +1,4 @@
+using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Interaction;
@@ -55,6 +56,43 @@ public static class BlockShape
         {
             if (box.Min.Y <= 0f && box.Min.X <= 0f && box.Min.Z <= 0f && box.Max.X >= 1f && box.Max.Z >= 1f)
                 return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Whether the block <paramref name="id"/> with <paramref name="state"/> closes the upper half of the cell side it
+    /// turns against <paramref name="normal"/>, the outward normal of the horizontal neighbor face it touches: a full
+    /// cube, a stair's back, a top slab, a door panel lying on that side. A bottom slab, a fence, a plant and a fluid
+    /// leave it open. Reads only the cell's own id and state, so the mesh threads can ask it of a snapshot.
+    /// </summary>
+    internal static bool ClosesUpperSide(ushort id, byte state, Vector3 normal)
+    {
+        if (!BlockType.IsSolidCell(id, state)) return false;
+        if (BlockType.HoldsFullFace(id, state)) return true;
+        var type = BlockType.ById[id]!;
+        if (type.Renderer == BlockRenderer.SnowLayers) return state >= type.StackMax;
+        BlockHitbox[] boxes;
+        if (type.Renderer is BlockRenderer.Multiblock or BlockRenderer.MultiblockPart)
+            boxes = MultiblockBoxes.At(type, state) ?? type.Hitboxes;
+        else if (type.Renderer != BlockRenderer.Model)
+            return false;
+        else
+            boxes = type.RotatedHitboxes is { } rotated
+                ? rotated[BlockType.ShapeIndex(state, rotated.Length)]
+                : type.Hitboxes;
+
+        foreach (var box in boxes)
+        {
+            if (box.Min.Y > 0.5f || box.Max.Y < 1f) continue;
+            var across = normal.X != 0f
+                ? box.Min.Z <= 0f && box.Max.Z >= 1f
+                : box.Min.X <= 0f && box.Max.X >= 1f;
+            var touches = normal.X > 0f ? box.Min.X <= 0f
+                : normal.X < 0f ? box.Max.X >= 1f
+                : normal.Z > 0f ? box.Min.Z <= 0f
+                : box.Max.Z >= 1f;
+            if (across && touches) return true;
         }
         return false;
     }

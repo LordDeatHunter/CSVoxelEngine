@@ -177,6 +177,35 @@ internal static class ModelBakeSteps
     }
 
     /// <summary>
+    /// Resolves each block's <c>skirt</c> tile (<see cref="BlockType.SkirtTile"/>). The skirt takes the color of the
+    /// block's biome tint and both mesh paths emit it beside the tinted side, so the block must have one. Its slice joins
+    /// <see cref="BlockType.FringeLayers"/>: run it after <see cref="ResolveBiomeTints"/> and <see cref="ResolveFringes"/>.
+    /// </summary>
+    internal static void ResolveSkirts()
+    {
+        foreach (var (id, definition) in ContentRegistry.BlockDefinitions)
+        {
+            if (definition.Skirt is not { } tile) continue;
+            var type = BlockType.ById[id]!;
+            if (type.BiomeTint == null)
+                throw new InvalidOperationException($"Block '{type.Name}' declares a skirt but no biomeTint to color it.");
+
+            try
+            {
+                type.SkirtTile = TextureAtlas.TileOf(tile);
+            }
+            catch (KeyNotFoundException e)
+            {
+                throw new InvalidOperationException(
+                    $"Block '{type.Name}' skirt names texture '{tile}', which is not an atlas tile.", e);
+            }
+
+            type.HasSkirt = true;
+            BlockType.FringeLayers[type.SkirtTile] = true;
+        }
+    }
+
+    /// <summary>
     /// Resolves what grows out of each block's open faces (<see cref="BlockType.Cluster"/>): its <c>crystals</c> or its
     /// <c>rocks</c> tile. Both mesh paths emit the cluster beside a plain cube face into the opaque pool, so the block must
     /// bake greedy and be opaque. Needs the greedy flag settled by the bake loop.

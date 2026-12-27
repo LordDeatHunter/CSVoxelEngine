@@ -102,12 +102,19 @@ internal static class LeafFringe
                 type.Sway ? 1f : 0f, tint: lightTint[c], biomeTint: tint != null);
         }
 
-        // Front side 0-1-2-3, back side the same corners wound 0-3-2-1, each its own four vertices
-        // so every quad stays four consecutive vertices
+        EmitBothSides(vertices, indices, ref indexOffset, fin);
+    }
+
+    /// <summary>Emits a quad to be seen from both sides (the chunk pass culls back faces): the front side 0-1-2-3, then
+    /// the back side, the same corners wound 0-3-2-1, each its own four vertices so every quad stays four consecutive
+    /// vertices. The pair is the twin <see cref="ShadowCasterMesh.Compose"/> looks for.</summary>
+    internal static void EmitBothSides(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
+        ReadOnlySpan<Vertex> quad)
+    {
         for (var side = 0; side < 2; side++)
         {
             for (var j = 0; j < 4; j++)
-                vertices.Add(fin[side == 0 ? j : (4 - j) & 3]);
+                vertices.Add(quad[side == 0 ? j : (4 - j) & 3]);
             indices.Add(indexOffset + 0);
             indices.Add(indexOffset + 1);
             indices.Add(indexOffset + 2);
