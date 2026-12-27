@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Entities.BossMarks;
 using VoxelEngine.Particles.Telegraphs;
 
 namespace VoxelEngine.Entities.GardenMobs;
@@ -26,7 +27,7 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// <param name="Left">The seconds still to go.</param>
 /// <param name="Run">The last seconds, in which it does its work; 0 for one that strikes at its end.</param>
 public readonly record struct GardenMark(int Id, GardenMarkKind Kind, Vector3 Origin, float Yaw, float Inner, float Outer,
-    float HalfAngle, float Total, float Left, float Run)
+    float HalfAngle, float Total, float Left, float Run) : IBossMark<GardenMark>
 {
     /// <summary>Whether the outline is a strip rather than a sector.</summary>
     public bool IsStrip => Kind is GardenMarkKind.RootSpoke or GardenMarkKind.Charge;
@@ -39,20 +40,23 @@ public readonly record struct GardenMark(int Id, GardenMarkKind Kind, Vector3 Or
     public Vector3 Forward => new(MathF.Cos(Yaw), 0f, MathF.Sin(Yaw));
 
     /// <summary>How far its warning has run, 0..1.</summary>
-    public float Lead01 => Total - Run <= 0f ? 1f : Math.Clamp((Total - Left) / (Total - Run), 0f, 1f);
+    public float Lead01 => MarkClock.Lead01(Total, Left, Run);
 
     /// <summary>How far its work has run, 0..1; 0 while it still warns.</summary>
-    public float Run01 => Run <= 0f ? 0f : Math.Clamp(1f - Left / Run, 0f, 1f);
+    public float Run01 => MarkClock.Run01(Left, Run);
 
     /// <summary>Whether its warning is over and it does its work.</summary>
-    public bool IsRunning => Run > 0f && Left < Run;
+    public bool IsRunning => MarkClock.IsRunning(Left, Run);
 
     /// <summary>The middle of the ground it covers: where its burst plays.</summary>
     public Vector3 Center => IsStrip
         ? Origin + Forward * (Outer * 0.5f)
         : Origin + Forward * (HalfAngle >= MathF.PI ? 0f : (Inner + Outer) * 0.5f);
 
-    /// <summary>The same mark <paramref name="seconds"/> later.</summary>
+    /// <inheritdoc />
+    public GardenMark Numbered(int id) => this with { Id = id };
+
+    /// <inheritdoc />
     public GardenMark After(float seconds) => this with { Left = Left - seconds };
 
     /// <summary>How far from <see cref="Origin"/> a wave's crest is.</summary>

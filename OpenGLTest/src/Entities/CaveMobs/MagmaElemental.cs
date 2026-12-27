@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities.BossMarks;
 using VoxelEngine.Entities.Posing;
 
 namespace VoxelEngine.Entities.CaveMobs;
@@ -50,18 +51,10 @@ public sealed class MagmaElemental : CaveMob
         "spit", "slump", "enrage", "lance", "barrage", "geyser",
     ];
 
-    // A mirror takes a mark that left the wire with at most this long to run as struck, else as called off
-    private const float MirrorStruckSeconds = 0.35f;
-
-    // Cues and struck marks nobody takes (a headless server has no show) are dropped past this many
-    private const int MaxPending = 64;
-
-    private readonly List<MagmaMark> _marks = [];
-    private readonly List<MagmaMark> _struck = [];
-    private readonly List<MagmaCue> _cues = [];
+    private readonly MarkLedger<MagmaMark> _marks = new();
+    private readonly PendingList<MagmaCue> _cues = new();
     private float _surface;
     private bool _arenaKnown;
-    private int _nextMarkId = 1;
     private float _windupTotal;
     private float _windupLeft;
     private float? _mirrorCenterY;
@@ -103,7 +96,7 @@ public sealed class MagmaElemental : CaveMob
     internal MagmaFight? Fight { get; private set; }
 
     /// <summary>The ground its attacks are about to strike, laid by the fight or taken from the wire.</summary>
-    public IReadOnlyList<MagmaMark> Marks => _marks;
+    public IReadOnlyList<MagmaMark> Marks => _marks.Live;
 
     /// <inheritdoc />
     public override bool IsBoss => !Dormant;
@@ -310,88 +303,29 @@ public sealed class MagmaElemental : CaveMob
         Dormant = (packed & DormantBit) != 0;
     }
 
-    /// <summary>
-    /// A client's mirror takes the server's live marks whole. One it held that is no longer listed has struck when its
-    /// clock had all but run out (<see cref="TryTakeStruck"/> then reports it for its burst) and was called off otherwise.
-    /// </summary>
-    public void MirrorMarks(IReadOnlyList<MagmaMark> live)
-    {
-        foreach (var held in _marks)
-        {
-            if (held.Left > MirrorStruckSeconds || Listed(live, held.Id)) continue;
-            Report(held);
-        }
-        _marks.Clear();
-        _marks.AddRange(live);
-    }
-
-    private static bool Listed(IReadOnlyList<MagmaMark> marks, int id)
-    {
-        for (var i = 0; i < marks.Count; i++)
-            if (marks[i].Id == id) return true;
-        return false;
-    }
+    /// <summary>A client's mirror takes the server's live marks whole (<see cref="MarkLedger{TMark}.Mirror"/>).</summary>
+    public void MirrorMarks(IReadOnlyList<MagmaMark> live) => _marks.Mirror(live);
 
     // --- Marks ---
 
     /// <summary>Lays <paramref name="mark"/> down under the next free id and returns that id.</summary>
-    internal int Lay(MagmaMark mark)
-    {
-        var id = _nextMarkId;
-        _nextMarkId = _nextMarkId >= 0xFFF ? 1 : _nextMarkId + 1;
-        _marks.Add(mark with { Id = id });
-        return id;
-    }
+    internal int Lay(MagmaMark mark) => _marks.Lay(mark);
 
     /// <summary>Calls every mark off: nothing strikes and nothing bursts.</summary>
     internal void ClearMarks() => _marks.Clear();
 
     /// <summary>Runs every mark's clock on by <paramref name="seconds"/>; the ones that ran out leave the list into
     /// <paramref name="struck"/>, for the fight to bill, and are reported for their burst.</summary>
-    internal void RunMarks(float seconds, List<MagmaMark> struck)
-    {
-        for (var i = 0; i < _marks.Count; i++)
-        {
-            _marks[i] = _marks[i].After(seconds);
-            if (_marks[i].Left > 0f) continue;
-            struck.Add(_marks[i]);
-            Report(_marks[i]);
-            _marks.RemoveAt(i--);
-        }
-    }
-
-    private void Report(MagmaMark mark)
-    {
-        if (_struck.Count >= MaxPending) _struck.Clear();
-        _struck.Add(mark);
-    }
+    internal void RunMarks(float seconds, List<MagmaMark> struck) => _marks.Run(seconds, struck);
 
     /// <summary>True once per mark that struck, with the mark: its burst's cue, on the authoritative world and on a
     /// client's mirror alike.</summary>
-    public bool TryTakeStruck(out MagmaMark mark)
-    {
-        mark = default;
-        if (_struck.Count == 0) return false;
-        mark = _struck[^1];
-        _struck.RemoveAt(_struck.Count - 1);
-        return true;
-    }
+    public bool TryTakeStruck(out MagmaMark mark) => _marks.TryTakeStruck(out mark);
 
     /// <summary>True once per moment of its clips the show answers (<see cref="MagmaCue"/>), on both sides.</summary>
-    public bool TryTakeCue(out MagmaCue cue)
-    {
-        cue = default;
-        if (_cues.Count == 0) return false;
-        cue = _cues[^1];
-        _cues.RemoveAt(_cues.Count - 1);
-        return true;
-    }
+    public bool TryTakeCue(out MagmaCue cue) => _cues.TryTake(out cue);
 
-    private void Cue(MagmaCue cue)
-    {
-        if (_cues.Count >= MaxPending) _cues.Clear();
-        _cues.Add(cue);
-    }
+    private void Cue(MagmaCue cue) => _cues.Add(cue);
 
     // --- Looks ---
 
@@ -485,8 +419,7 @@ public sealed class MagmaElemental : CaveMob
         }
         Position = new Vector3(Position.X, _surface + BodyHeight * 0.5f, Position.Z);
         if (IsDying) _marks.Clear();
-        for (var i = 0; i < _marks.Count; i++)
-            _marks[i] = _marks[i] with { Left = MathF.Max(0f, _marks[i].Left - deltaTime) };
+        _marks.Coast(deltaTime);
     }
 
     // --- The authoritative frame ---
