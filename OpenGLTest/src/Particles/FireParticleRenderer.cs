@@ -89,6 +89,9 @@ public sealed class FireParticleRenderer : IDisposable
         }
         var embers = OrderForDraw(_kinds.AsSpan(0, loose), _depths.AsSpan(0, loose), _order.AsSpan(0, loose));
 
+        // The fog has the brightness of the hour, which the mist of a fall takes: nothing else here lights it
+        var hour = ColorSpace.LinearToSrgb(MathUtils.Clamp01(MathF.Max(fogColor.X, MathF.Max(fogColor.Y, fogColor.Z))));
+
         for (var slot = 0; slot < count; slot++)
         {
             var p = slot < anchors ? null : particles[_order[slot - anchors]];
@@ -100,6 +103,7 @@ public sealed class FireParticleRenderer : IDisposable
             var alpha = (byte)(MathUtils.Clamp01(p?.Alpha ?? 1f) * 255f + 0.5f);
             var (r, g, b) = p?.Color ?? ((byte)255, (byte)255, (byte)255);
             var kind = p?.Kind ?? FireParticleKind.Flame;
+            if (kind == FireParticleKind.Mist) (r, g, b) = ((byte)(r * hour), (byte)(g * hour), (byte)(b * hour));
             // Sun and Block are normalized bytes. Six shape codes (fifths, which fire-particle-vertex.glsl turns
             // back into 0..5) and a loop phase (a glint's frame) fit without clipping.
             var shape = kind switch
@@ -111,8 +115,9 @@ public sealed class FireParticleRenderer : IDisposable
                 FireParticleKind.Heal => 1f,
                 _ => 0f,
             };
-            // A glint's frame (0..2) rides the phase channel, decoded by fire-particle-fragment.glsl
-            var phase = kind == FireParticleKind.Glint ? p!.GlintFrame / 3f : 0f;
+            // A glint's frame (0..2) rides the phase channel, decoded by fire-particle-fragment.glsl; a fall's mist, whiter than
+            // the sky behind it, sets it whole
+            var phase = kind switch { FireParticleKind.Glint => p!.GlintFrame / 3f, FireParticleKind.Mist => 1f, _ => 0f };
             if (kind == FireParticleKind.Flame)
             {
                 // Stationary neighbors flicker out of step. Moving sources keep a continuous phase.

@@ -324,7 +324,7 @@ public static class ParticleConfig
     public const float FallMistSpeed = 0.5f;
     public const float FallMistSize = 0.9f;
     public const float FallMistGrow = 0.5f;
-    public const float FallMistAlpha = 0.42f;
+    public const float FallMistAlpha = 0.5f;
     public const float FallMurmurSeconds = 3f;
     public const float FallMurmurVolume = 0.45f;
 

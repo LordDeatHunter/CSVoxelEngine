@@ -111,7 +111,8 @@ void main() {
             // Steam, status effects and other motes keep their soft falloff.
             alpha *= 1.0 - smoothstep(0.35, 1.0, length(fUv - 0.5) * 2.0);
         }
-        col = mix(uFogColor, SrgbToLinear(fTint.rgb) * 0.6, visibility);
+        // The mist of a sky fall (phase 1) stays white against the sky
+        col = mix(uFogColor, SrgbToLinear(fTint.rgb) * mix(0.6, 1.1, fPhase), visibility);
     }
     if (alpha < 0.01) discard;
     FragColor = vec4(col, alpha);

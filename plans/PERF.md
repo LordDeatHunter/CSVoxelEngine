@@ -152,6 +152,15 @@ Traps:
 
 ### Measured baselines
 
+#### 2026-12-27 The strange sky islands (branch sky-wonders, a busy shared desktop, rough)
+
+Seed 1337, Dynamic, Release, headless, against the parent commit, two interleaved pairs.
+
+- **Worldgen**, 40 x 40 chunk columns round the origin over 20 rows of the sky (32,000 chunks on one thread): the best of five rounds 104/102 ->
+  114/113 us a chunk, the first round (cold code and caches) 265/255 -> 265/251.
+- **Per island**: the body build as before (about 2 ms in the mean; a hollow one 4.2, a spilling one 3.0, a grove 3.2). What it carries is
+  built once, on first use, and cached: a hollow's garden 0.4 ms, a grove 16 ms, a fall 0.2 ms.
+
 #### 2026-12-27 The sky's ground (branch sky-ground, a busy shared desktop, rough)
 
 Seed 1337, Dynamic, Release, against the organic islands below.

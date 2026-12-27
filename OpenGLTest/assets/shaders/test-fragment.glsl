@@ -1596,8 +1596,8 @@ void main() {
             // Snapped to texels near by, and with the fine strands left out where they would only shimmer
             vec3 q = dist < 64.0 ? (floor(fWorldPos * SnowTexels + 0.001) + 0.5) / SnowTexels : fWorldPos;
             if (fNormal.y > 0.5) {
-                // The lip, where the stream breaks into foam before it goes over
-                white = smoothstep(0.38, 0.6, FoamField(q.xz * 1.6, uTime * 4.0)) * 0.85;
+                // The lip, where the stream breaks into ever more foam before it goes over
+                white = smoothstep(0.38, 0.6, FoamField(q.xz * 1.6, uTime * 4.0) - thin * 0.45) * 0.85;
             } else {
                 float across = abs(fNormal.x) > 0.5 ? q.z : q.x;
                 float run = q.y + uTime * uWaterFallScroll * 1.6;

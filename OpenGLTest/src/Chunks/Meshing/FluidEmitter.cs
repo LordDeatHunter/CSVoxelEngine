@@ -69,15 +69,17 @@ internal static class FluidEmitter
         var flowComputed = false;
         var anyFlow = false;
 
-        // The lip of such a fall, the last cell of its stream, foams (a whole veil on its flat top)
-        var lip = BlockType.IsFrayingFluid(padded[pIdx]) && !FluidState.IsFalling(paddedState[pIdx])
-                                                         && padded[pIdx + ChunkFaceTables.FaceNeighborDelta[5]] == padded[pIdx];
+        // The stream of such a fall breaks into foam toward its lip: a veil on its flat top, whole at the corners the lip touches
+        var foams = BlockType.IsFrayingFluid(padded[pIdx]) && !FluidState.IsFalling(paddedState[pIdx])
+                                                           && (IsLip(padded, paddedState, pIdx) || IsLip(padded, paddedState, pIdx - PaddedSq)
+                                                               || IsLip(padded, paddedState, pIdx + PaddedSq) || IsLip(padded, paddedState, pIdx - 1)
+                                                               || IsLip(padded, paddedState, pIdx + 1));
 
         // A cell of a fraying fall: its thinness runs from its own at the top to the next cell's at the bottom, and it has
         // sides alone, since a flat sheet would close the spray off above and below
         var frays = BlockType.IsFrayingFluid(padded[pIdx]) && FluidState.IsFalling(paddedState[pIdx]);
         var veil = FluidState.Level(paddedState[pIdx]);
-        ushort veilTop = Vertex.EncodeWaterVeil(0f), veilBottom = veilTop;
+        ushort veilTop = 0, veilBottom = 0;
         if (frays)
         {
             var under = pIdx + ChunkFaceTables.FaceNeighborDelta[5];
@@ -125,7 +127,17 @@ internal static class FluidEmitter
                 ChunkFaceTables.CropUv(face, a), ChunkFaceTables.CropUv(face, b), ChunkFaceTables.CropUv(face, c), ChunkFaceTables.CropUv(face, d), tile,
                 ChunkFaceTables.ShadeLut[(face << 2) | 3], light, 254);
 
-            if (frays || lip)
+            if (foams)
+            {
+                var span = CollectionsMarshal.AsSpan(vertices);
+                span[^4].WaterSurface = FoamAt(padded, paddedState, pIdx, a);
+                span[^3].WaterSurface = FoamAt(padded, paddedState, pIdx, b);
+                span[^2].WaterSurface = FoamAt(padded, paddedState, pIdx, c);
+                span[^1].WaterSurface = FoamAt(padded, paddedState, pIdx, d);
+                continue;
+            }
+
+            if (frays)
             {
                 var span = CollectionsMarshal.AsSpan(vertices);
                 span[^4].WaterSurface = a.Y > 0f ? veilTop : veilBottom;
@@ -205,6 +217,20 @@ internal static class FluidEmitter
             state = paddedState[q];
             return true;
         }
+    }
+
+    // Whether a cell is the last of a fraying fall's stream, right over the fall
+    private static bool IsLip(ushort[] padded, byte[] paddedState, int at) =>
+        BlockType.IsFrayingFluid(padded[at]) && !FluidState.IsFalling(paddedState[at])
+                                             && padded[at + ChunkFaceTables.FaceNeighborDelta[5]] == padded[at];
+
+    // The veil at a corner of a stream's cell: whole where one of the four cells round it is the lip, else none
+    private static ushort FoamAt(ushort[] padded, byte[] paddedState, int pIdx, Vector3 corner)
+    {
+        int dx = corner.X > 0f ? PaddedSq : -PaddedSq, dz = corner.Z > 0f ? 1 : -1;
+        var whole = IsLip(padded, paddedState, pIdx) || IsLip(padded, paddedState, pIdx + dx) || IsLip(padded, paddedState, pIdx + dz)
+                    || IsLip(padded, paddedState, pIdx + dx + dz);
+        return Vertex.EncodeWaterVeil(whole ? 0f : 1f);
     }
 
     internal static int FluidCornerPick(Vector3 corner, int l00, int l01, int l10, int l11) =>

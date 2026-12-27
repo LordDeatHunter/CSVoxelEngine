@@ -154,11 +154,13 @@ public sealed class OrganicIslandTests
         foreach (var island in islands)
         {
             var body = island.Plan!.Body;
+            // The stream of an island that spills is a fluid that never moves, and leaves the land on purpose
+            var stream = (body.Spill?.Stream ?? []).Select(c => (c.X, c.Z)).ToHashSet();
             for (var x = body.MinX; x <= body.MaxX; x++)
             for (var z = body.MinZ; z <= body.MaxZ; z++)
                 foreach (ref readonly var span in body.At(x, z))
                 {
-                    if (span.Water == span.Top) continue;
+                    if (span.Water == span.Top || stream.Contains((x, z))) continue;
                     wet++;
                     foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
                         for (var y = span.Top + 1; y <= span.Water; y++)
