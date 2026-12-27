@@ -28,6 +28,7 @@ uniform vec3 uSkyZenith;
 uniform vec3 uSkyHorizon;
 uniform vec3 uSkyGlow;        // dusk-scaled on the CPU: zero at noon and at night
 uniform vec4 uSkyShape;       // x horizon band, y haze width, z haze strength, w glow exponent
+uniform vec4 uSkyDeep;        // rgb the color far below the horizon, a its share there: 0 but among the sky islands
 uniform float uFogWet;        // 1 underwater/in lava: fog falls back to the flat tinted uFogColor
 uniform sampler2D uScene;     // the target being drawn into (HDR scene, or the mirror)
 
@@ -57,7 +58,8 @@ vec3 SkySample(vec3 dir)
     float band = smoothstep(0.0, uSkyShape.x, e);
     float lobe = pow(max(az, 0.0), uSkyShape.w) * (1.0 - band);
     float haze = uSkyShape.z * (1.0 - smoothstep(0.0, uSkyShape.y, e));
-    return mix(uSkyHorizon * (1.0 + haze), uSkyZenith, band) + uSkyGlow * lobe;
+    vec3 low = mix(uSkyHorizon * (1.0 + haze), uSkyDeep.rgb, uSkyDeep.a * smoothstep(0.0, 0.7, -dir.y));
+    return mix(low, uSkyZenith, band) + uSkyGlow * lobe;
 }
 
 // Exact piecewise sRGB encode, the twin of ColorSpace.LinearToSrgb (and post-fragment.glsl's).

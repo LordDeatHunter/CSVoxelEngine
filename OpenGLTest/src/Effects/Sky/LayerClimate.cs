@@ -8,11 +8,11 @@ namespace VoxelEngine.Effects.Sky;
 /// How the realm layers color the sky and the fog around the eye, GL-free: under
 /// the barrier band, in hell, the sky palette (which the dome, the world fog and the clear color all
 /// sample) turns to <see cref="SkyConfig.HellFogColor"/> and the fog closes in; above the solid cloud
-/// slab it shifts toward a slightly deeper, brighter blue, fully so at the sky islands. Both amounts
+/// slab it shifts toward a pale, hazy cyan, fully so at the sky islands, deeper toward the ground. Both amounts
 /// are targets of the eye's height, ramped so crossing a boundary never pops, and eased in time like
 /// the underwater and lava eye states (<see cref="Ease"/>). <c>FrameLighting</c> applies them
-/// once a frame to the sRGB palette before it is decoded, so no shader changes: every
-/// <c>SkySample</c> copy reads the shifted palette through its usual uniforms.
+/// once a frame to the sRGB palette before it is decoded, so every <c>SkySample</c> copy reads the shifted palette through
+/// its usual uniforms. The sky's ambient floor (<see cref="SkyFloor"/>) alone goes by the lit surface's height.
 /// </summary>
 public static class LayerClimate
 {
@@ -54,6 +54,23 @@ public static class LayerClimate
     /// </summary>
     public static Vector3 HellGlow(float hell) => HellGlowLinear * MathUtils.Clamp01(hell);
 
+    /// <summary>The linear light the sky realm throws on what no skylight reaches, before <see cref="SkyFloorShare"/>: a
+    /// share of the frame's <paramref name="ambient"/>, so a hull is dark blue-gray rock by day and dark at night.</summary>
+    public static Vector3 SkyFloor(Vector3 ambient) => ambient * SkyConfig.SkyFloorColor;
+
+    /// <summary>The height the sky floor starts at and one over the blocks it comes in over: the cloud slab's top to the sky
+    /// islands' bottom, so nothing on the surface or under it ever sees it. The shader's <c>uSkyFloorRise</c>.</summary>
+    public static readonly Vector2 SkyFloorRise = new(WorldGenerationConfig.CloudSlabTopY,
+        1f / (WorldGenerationConfig.SkyIslandBottomY - WorldGenerationConfig.CloudSlabTopY));
+
+    /// <summary>
+    /// How much of the sky floor a surface at height <paramref name="y"/> gets: none at and below the cloud slab, all of it
+    /// from the islands' bottom up, only where the skylight <paramref name="sun"/> (0..1) fails, and a little more on a face
+    /// looking down (<paramref name="up"/>, its normal's Y). Reference of <c>SkyFloorShare</c> in test-fragment.glsl.
+    /// </summary>
+    public static float SkyFloorShare(float y, float sun, float up) =>
+        MathUtils.SmoothStep(MathUtils.Clamp01((y - SkyFloorRise.X) * SkyFloorRise.Y)) * (1f - MathUtils.Clamp01(sun)) * (1f - 0.18f * up);
+
     /// <summary>Eases an amount toward its <paramref name="target"/> over <paramref name="dt"/>
     /// seconds (<see cref="SkyConfig.LayerFogEaseRate"/>), never past it.</summary>
     public static float Ease(float current, float target, float dt) =>
@@ -63,7 +80,8 @@ public static class LayerClimate
     /// The sRGB <paramref name="palette"/> with the altitude shift (<paramref name="altitude"/>, a
     /// per-channel multiply by <see cref="SkyConfig.SkyAltitudeTint"/>, so night stays dark, then the haze: each color
     /// paled toward its own brightest channel, the horizon by <see cref="SkyConfig.SkyAltitudeHorizonHaze"/> and the
-    /// zenith by <see cref="SkyConfig.SkyAltitudeZenithHaze"/>) and then
+    /// zenith by <see cref="SkyConfig.SkyAltitudeZenithHaze"/>, and under the horizon a deeper blue than the horizon's own,
+    /// <see cref="SkyConfig.SkyAltitudeDeepTint"/>) and then
     /// the hell tint (<paramref name="hell"/>: zenith and horizon toward
     /// <see cref="SkyConfig.HellFogColor"/>, the sunset glow out). Both 0 leaves it unchanged.
     /// </summary>
@@ -74,10 +92,11 @@ public static class LayerClimate
         var zenith = Haze(Vector3.Min(palette.Zenith * tint, Vector3.One), altitude * SkyConfig.SkyAltitudeZenithHaze);
         var horizon = Haze(Vector3.Min(palette.Horizon * tint, Vector3.One), altitude * SkyConfig.SkyAltitudeHorizonHaze);
         hell = MathUtils.Clamp01(hell);
+        var deepShare = altitude * (1f - hell);
         return new SkyPalette(
             Vector3.Lerp(zenith, SkyConfig.HellFogColor, hell),
             Vector3.Lerp(horizon, SkyConfig.HellFogColor, hell),
-            palette.Glow * (1f - hell));
+            palette.Glow * (1f - hell)) { Deep = deepShare > 0f ? new Vector4(horizon * SkyConfig.SkyAltitudeDeepTint, deepShare) : Vector4.Zero };
     }
 
     // A color paled by amount toward the gray of its brightest channel: never brighter, so a night sky stays dark

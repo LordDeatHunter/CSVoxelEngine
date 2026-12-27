@@ -81,7 +81,10 @@ public static class CaveClimate
         return new SkyPalette(
             Vector3.Lerp(palette.Zenith, a.FogColorSrgb, s),
             Vector3.Lerp(palette.Horizon, a.FogColorSrgb, s),
-            palette.Glow * (1f - s));
+            palette.Glow * (1f - s))
+        {
+            Deep = palette.Deep with { W = palette.Deep.W * (1f - s) },
+        };
     }
 
     /// <summary>The fog's near distance: <paramref name="dryNear"/> moved toward the cave's by the strength.</summary>

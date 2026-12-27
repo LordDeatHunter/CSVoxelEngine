@@ -244,16 +244,24 @@ public static class SkyConfig
     public const float HellFogFarBlocks = 170f;
 
     /// <summary>Per-channel factor the sky palette is multiplied by at full altitude (the eye at the sky
-    /// islands, ramped in from the cloud slab's top): a slightly deeper, brighter blue that keeps a
-    /// night sky dark.</summary>
-    public static readonly System.Numerics.Vector3 SkyAltitudeTint = new(0.82f, 0.93f, 1.1f);
+    /// islands, ramped in from the cloud slab's top): a turn toward cyan that keeps a night sky
+    /// dark.</summary>
+    public static readonly System.Numerics.Vector3 SkyAltitudeTint = new(0.95f, 1.1f, 1.05f);
 
     /// <summary>How far (0..1) the horizon color is paled toward its own brightness at full altitude: the haze the
     /// far islands fade into, pale by day and dark by night with no color of its own.</summary>
-    public const float SkyAltitudeHorizonHaze = 0.6f;
+    public const float SkyAltitudeHorizonHaze = 0.5f;
 
     /// <summary>The same paling overhead, less, so the zenith stays blue but islands high above fade into a softer one.</summary>
-    public const float SkyAltitudeZenithHaze = 0.3f;
+    public const float SkyAltitudeZenithHaze = 0.42f;
+
+    /// <summary>Per-channel factor on the hazed horizon color that gives the color straight down at full altitude: a soft, deeper
+    /// blue in the gaps between the islands instead of the pale haze all the way.</summary>
+    public static readonly System.Numerics.Vector3 SkyAltitudeDeepTint = new(0.7f, 0.84f, 0.92f);
+
+    /// <summary>Linear share of the ambient light the sky realm throws on what no skylight reaches (LayerClimate.SkyFloor):
+    /// the undersides of the islands read as dark blue-gray rock with their texture, never black.</summary>
+    public static readonly System.Numerics.Vector3 SkyFloorColor = new(0.66f, 0.58f, 0.54f);
 
     /// <summary>The world fog's near distance at full altitude, in blocks: among the islands the air is hazy, so the
     /// islands of the far storeys and the far view fade instead of standing crisp to the horizon.</summary>

@@ -15,6 +15,7 @@ uniform vec3 uSkyZenith;
 uniform vec3 uSkyHorizon;
 uniform vec3 uSkyGlow;        // dusk-scaled on the CPU: zero at noon and at night
 uniform vec4 uSkyShape;       // x horizon band, y haze width, z haze strength, w glow exponent
+uniform vec4 uSkyDeep;        // rgb the color far below the horizon, a its share there: 0 but among the sky islands
 uniform vec3 uSunDir;
 uniform vec3 uSkyTint;        // what the dome fades toward in lava
 uniform float uSkyTintAmount;
@@ -101,7 +102,8 @@ vec3 SkySample(vec3 dir)
     float band = smoothstep(0.0, uSkyShape.x, e);
     float lobe = pow(max(az, 0.0), uSkyShape.w) * (1.0 - band);
     float haze = uSkyShape.z * (1.0 - smoothstep(0.0, uSkyShape.y, e));
-    return mix(uSkyHorizon * (1.0 + haze), uSkyZenith, band) + uSkyGlow * lobe;
+    vec3 low = mix(uSkyHorizon * (1.0 + haze), uSkyDeep.rgb, uSkyDeep.a * smoothstep(0.0, 0.7, -dir.y));
+    return mix(low, uSkyZenith, band) + uSkyGlow * lobe;
 }
 
 // Integer hash (lowbias32); twin of StarField.Hash.

@@ -106,6 +106,7 @@ public sealed class SkyRenderer : IDisposable
         _shader.SetUniform("uSkyHorizon", sky.Horizon);
         _shader.SetUniform("uSkyGlow", sky.Glow);
         _shader.SetUniform("uSkyShape", SkyPalette.Shape);
+        _shader.SetUniform("uSkyDeep", sky.Deep);
         _shader.SetUniform("uSunDir", sunDir);
         _shader.SetUniform("uSkyTint", tint);
         _shader.SetUniform("uSkyTintAmount", tintAmount);
