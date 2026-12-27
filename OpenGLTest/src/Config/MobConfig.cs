@@ -438,7 +438,10 @@ public static class MobConfig
     // 1 + tier * SkyDifficultyPerTier (SkyDifficulty) and its pack: SkyPackExtraPerTier more mobs per tier,
     // up to SkyPackMaxSize. Only a big zone spawns the golem, as SkyBruiserShare of its spawns; a galeraptor
     // appears SkyFlyerSpawnLiftMin..Max blocks over the island top it was found on.
+    // Within SkyHomeCalmRadiusBlocks of anything the sky people built, only SkyHomeSpawnShare of the turns spawn.
     public const float SkySpawnIntervalSeconds = 18f;
+    public const float SkyHomeCalmRadiusBlocks = 32f;
+    public const float SkyHomeSpawnShare = 0.3f;
     public const float SkySpawnMinRadiusBlocks = 24f;
     public const float SkySpawnMaxRadiusBlocks = 48f;
     public const int SkySpawnTries = 16;

@@ -135,6 +135,25 @@ public static class SkyHomes
         }
     }
 
+    /// <summary>Whether any site of the generated world comes within <paramref name="radius"/> of <paramref name="at"/> on
+    /// every axis. Reads finished sites only, like <see cref="TryFindShrineNear"/>.</summary>
+    internal static bool IsNear(Vector3 at, float radius)
+    {
+        if (!Live) return false;
+        var (minX, minY, minZ) = (at - new Vector3(radius)).BlockCell();
+        var (maxX, maxY, maxZ) = (at + new Vector3(radius)).BlockCell();
+        return Any(Homes, SkyHomeConfig.HomeCellBlocks) || Any(Hamlets, SkyHomeConfig.HamletCellBlocks);
+
+        bool Any(GenerationalCache<(int X, int Z), SkyHomeSite?> sites, int blocks)
+        {
+            for (var cx = CellOf(minX, blocks); cx <= CellOf(maxX, blocks); cx++)
+            for (var cz = CellOf(minZ, blocks); cz <= CellOf(maxZ, blocks); cz++)
+                if (sites.TryPeek((cx, cz), out var site) && site?.Meets(minX, minY, minZ, maxX, maxY, maxZ) == true)
+                    return true;
+            return false;
+        }
+    }
+
     /// <summary>Every world y a site can write: the sky's band.</summary>
     internal static StampBand WriteBand() => SkyIslandGenerator.WriteBand();
 

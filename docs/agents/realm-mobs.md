@@ -179,7 +179,8 @@ Both models' rigs and clips come from `tools/generate-sky-mob-models.py`
   and those hold no mobs) and not torch-lit. A golem stands on it; a galeraptor
   appears in open air `SkyFlyerSpawnLiftMin..Max` blocks over it. The overworld's surface and cave searches
   never land on an island (the surface search reads the terrain heightmap, the cave search wants a floor under
-  its column's surface). Despawn and the shared hazards work as for the other mobs.
+  its column's surface). Within `SkyHomeCalmRadiusBlocks` of a home, hamlet or shrine of the sky people
+  (`SkyHomes.IsNear`) only `SkyHomeSpawnShare` of the ring's turns spawn. Despawn and the shared hazards work as for the other mobs.
 - **Plumbing**: `World.SkyMobs`, `MobDirector` (update, damage billing, `RefreshMobs`, the `spawn` op names
   `galeraptor`/`cloudgolem`, exact feet with `[x, y, z]`), `MobPasses.RenderMobs` and the near shadow
   cascade, `entities.json` by kind name, the `EntityList` kinds (protocol 18) and `ClientMirror`'s reconcile,

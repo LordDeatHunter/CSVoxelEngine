@@ -6,6 +6,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
+using VoxelEngine.WorldGen.Sky.Homes;
 
 namespace VoxelEngine.Simulation;
 
@@ -140,6 +141,9 @@ public sealed class SkyMobManager : RealmMobManager<SkyMob>
 
         var eye = target.Eye;
         if (!MobSpawner.InSkyBand(MathUtils.FloorToInt(eye.Y - Camera.EyeHeight))) return;
+        // A player looking round the sky people's homes is mostly left in peace
+        if (SkyHomes.IsNear(eye, MobConfig.SkyHomeCalmRadiusBlocks) && Random.Shared.NextSingle() >= MobConfig.SkyHomeSpawnShare)
+            return;
 
         if (!MobSpawner.TryFindSkySpawn(chunks, SpawnOrigin.Of(target), MobConfig.SkySpawnMinRadiusBlocks,
                 MobConfig.SkySpawnMaxRadiusBlocks, MobConfig.SkySpawnTries, MobConfig.SkySpawnSearchHalfHeight,
