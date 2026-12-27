@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using VoxelEngine.WorldGen.Sky.Caves;
 using VoxelEngine.WorldGen.Sky.Wonders;
 
 namespace VoxelEngine.WorldGen.Sky.Islands;
@@ -20,12 +21,12 @@ public sealed class SkyIslandBody
 
     internal SkyIslandBody(int x0, int z0, int sizeX, int sizeZ, int[] first, SkySpan[] spans, SkyBiome biome,
         SkyIslandFeature feature = SkyIslandFeature.None, int featureX = 0, int featureZ = 0, SkyRoom? room = null,
-        SkySpill? spill = null)
+        SkySpill? spill = null, SkyCaves? caves = null)
     {
         (_x0, _z0, _sizeX, _sizeZ, _first, _spans) = (x0, z0, sizeX, sizeZ, first, spans);
         Biome = biome;
         (Feature, FeatureX, FeatureZ) = (feature, featureX, featureZ);
-        (Room, Spill) = (room, spill);
+        (Room, Spill, Caves) = (room, spill, caves);
         LowY = int.MaxValue;
         HighY = int.MinValue;
         foreach (var span in spans)
@@ -50,6 +51,9 @@ public sealed class SkyIslandBody
 
     /// <summary>The outlet of an island whose pond spills over its rim, null on any other.</summary>
     internal SkySpill? Spill { get; }
+
+    /// <summary>The caves in a large island, whatever feature it carries, null in one without.</summary>
+    internal SkyCaves? Caves { get; }
 
     /// <summary>The lowest and the highest cell of the island, its water included and its flora aside.</summary>
     public int LowY { get; }
@@ -95,6 +99,20 @@ public sealed class SkyIslandBody
     internal SkyIslandBody Carved(SkyIslandFeature feature, int featureX, int featureZ, SkyRoom room,
         Dictionary<(int X, int Z), SkySpan[]> columns)
     {
+        var (first, spans) = Replaced(columns);
+        return new SkyIslandBody(_x0, _z0, _sizeX, _sizeZ, first, spans, Biome, feature, featureX, featureZ, room);
+    }
+
+    /// <summary>The same island, its feature kept, with every span of some columns replaced (<paramref name="columns"/>, bottom
+    /// up) and <paramref name="caves"/> in it; what the change cut off from the biggest part of it is dropped.</summary>
+    internal SkyIslandBody WithCaves(SkyCaves caves, Dictionary<(int X, int Z), SkySpan[]> columns)
+    {
+        var (first, spans) = Replaced(columns);
+        return new SkyIslandBody(_x0, _z0, _sizeX, _sizeZ, first, spans, Biome, Feature, FeatureX, FeatureZ, Room, Spill, caves);
+    }
+
+    private (int[] First, SkySpan[] Spans) Replaced(Dictionary<(int X, int Z), SkySpan[]> columns)
+    {
         var first = new int[_sizeX * _sizeZ + 1];
         var spans = new List<SkySpan>(_spans.Length + columns.Count);
         for (var i = 0; i < _sizeX * _sizeZ; i++)
@@ -106,7 +124,7 @@ public sealed class SkyIslandBody
 
         first[^1] = spans.Count;
         SkySpanParts.KeepLargest(_sizeX, _sizeZ, first, ref spans);
-        return new SkyIslandBody(_x0, _z0, _sizeX, _sizeZ, first, spans.ToArray(), Biome, feature, featureX, featureZ, room);
+        return (first, spans.ToArray());
     }
 
     // The level spots asked for so far: a structure asks for its own again in every chunk it reaches

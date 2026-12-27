@@ -164,7 +164,7 @@ internal static class SkyTrees
 
     /// <summary>The island of <paramref name="storey"/> a tree in column (x, z) roots on and its top there: where the
     /// storey's land stacks, islands or the spans of one, the 0..1 <paramref name="roll"/> picks one of them, so land under
-    /// an overhang grows trees too. False in open sky and under a lake's water.</summary>
+    /// an overhang grows trees too, but no cave does. False in open sky and under a lake's water.</summary>
     internal static bool TryPickRootIsland(int x, int z, int storey, float roll, out SkyIsland island, out int top)
     {
         var buffer = new SkyIslandBuffer();
@@ -177,7 +177,8 @@ internal static class SkyTrees
             if (islands[k].Plan is { } plan)
             {
                 foreach (ref readonly var span in plan.Body.At(x, z))
-                    if (span.Water == span.Top && SkyStoreys.OfHeight(span.Top) == storey) land[holding++] = (k, span.Top);
+                    if (span.Water == span.Top && SkyStoreys.OfHeight(span.Top) == storey && plan.Body.Caves?.IsFloor(x, z, span.Top) != true)
+                        land[holding++] = (k, span.Top);
             }
             else if (SkyIslandGenerator.TryGetColumn(islands[k], x, z, out _, out var columnTop, out var water)
                      && (islands[k].IsLandmass && SkyIslands.Organic ? SkyStoreys.OfHeight(columnTop) : islands[k].Storey) == storey)

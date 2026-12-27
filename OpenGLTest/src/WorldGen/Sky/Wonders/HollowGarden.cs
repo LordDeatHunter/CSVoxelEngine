@@ -109,7 +109,7 @@ internal static class HollowGarden
             if (!IsDryFloor(body, room, x, z) || room.CeilingAt(x, z) - room.FloorAt(x, z) - 1 < 3) continue;
             float dx = x - room.Mouth.X, dz = z - room.Mouth.Z;
             var distance = dx * dx + dz * dz;
-            if (distance <= farthest || FacingFromWall(body, room, x, z) is not { } facing) continue;
+            if (distance <= farthest || FacingFromWall(body, x, room.FloorAt(x, z) + 1, z) is not { } facing) continue;
             (best, farthest) = ((x, z, facing), distance);
         }
 
@@ -139,10 +139,10 @@ internal static class HollowGarden
         return false;
     }
 
-    // The engine face a chest with a wall behind it looks out of (0 -Z, 1 +Z, 2 -X, 3 +X), or null away from the walls
-    private static int? FacingFromWall(SkyIslandBody body, SkyRoom room, int x, int z)
+    /// <summary>The engine face a chest at (x, row, z) with a wall behind it looks out of (0 -Z, 1 +Z, 2 -X, 3 +X), or null away
+    /// from the walls.</summary>
+    internal static int? FacingFromWall(SkyIslandBody body, int x, int row, int z)
     {
-        int row = room.FloorAt(x, z) + 1;
         if (IsRock(body, x, z + 1, row) && !IsRock(body, x, z - 1, row)) return 0;
         if (IsRock(body, x, z - 1, row) && !IsRock(body, x, z + 1, row)) return 1;
         if (IsRock(body, x + 1, z, row) && !IsRock(body, x - 1, z, row)) return 2;
@@ -150,7 +150,8 @@ internal static class HollowGarden
         return null;
     }
 
-    private static bool IsRock(SkyIslandBody body, int x, int z, int y)
+    /// <summary>Whether the cell is the island's rock or soil.</summary>
+    internal static bool IsRock(SkyIslandBody body, int x, int z, int y)
     {
         foreach (ref readonly var span in body.At(x, z))
             if (y >= span.Bottom && y <= span.Top) return true;

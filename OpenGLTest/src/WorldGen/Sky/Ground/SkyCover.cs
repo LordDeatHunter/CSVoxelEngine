@@ -1,5 +1,6 @@
 using VoxelEngine.Content;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Sky.Caves;
 using VoxelEngine.WorldGen.Sky.Wonders;
 
 namespace VoxelEngine.WorldGen.Sky.Ground;
@@ -45,6 +46,7 @@ internal static class SkyCover
         var palette = SkyBiomes.PaletteOfColumn(island, x, z);
         var dress = new SkyDress(palette.Top, palette.Soil, SoilUnder(slope), palette.Core, Vine: SkyFlora.VineLength(palette, x, z),
             Hung: SkyHarvest.HangsPod(x, z) ? SkyHarvest.LanternPod : BlockType.Air);
+        if (island.Plan?.Body.Caves is { } caves && caves.IsFloor(x, z, top)) return SkyCaveFloor.Dress(caves, biome, x, z, top, water, dress);
         if (water > top)
         {
             // No pad lies on water that runs

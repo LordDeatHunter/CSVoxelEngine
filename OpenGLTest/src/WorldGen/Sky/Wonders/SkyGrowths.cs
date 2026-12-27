@@ -1,14 +1,15 @@
 using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Sky.Caves;
 using VoxelEngine.WorldGen.Sky.Islands;
 using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.WorldGen.Sky.Wonders;
 
 /// <summary>
-/// The <see cref="SkyGrowth"/> of every strange island, built whole on first use from its finished land, cached, and stamped
-/// part by part by each chunk it crosses, so it is the same whichever chunk asks. It is built after the bodies and may read
+/// The <see cref="SkyGrowth"/> of every strange island and of the caves in a large one, built whole on first use from its
+/// finished land, cached, and stamped part by part by each chunk it crosses, so it is the same whichever chunk asks. It is built after the bodies and may read
 /// those of other islands; no body ever reads a growth. A pure function of the island. Dynamic worlds only.
 /// </summary>
 internal static class SkyGrowths
@@ -16,7 +17,11 @@ internal static class SkyGrowths
     private static readonly GenerationalCache<SkyIslandPlan, SkyGrowth> Cache =
         new(SkyWonderConfig.GrowthCacheCapacity, SkyWonderConfig.GrowthCacheGenerations);
 
-    private static readonly Func<SkyIslandPlan, SkyGrowth> BuildFor = static plan => plan.Body.Feature switch
+    private static readonly Func<SkyIslandPlan, SkyGrowth> BuildFor = static plan => plan.Body.Caves is { } caves
+        ? OfFeature(plan).With(SkyCaveGarden.Grow(plan, caves))
+        : OfFeature(plan);
+
+    private static SkyGrowth OfFeature(SkyIslandPlan plan) => plan.Body.Feature switch
     {
         SkyIslandFeature.Hollow => HollowGarden.Grow(plan),
         SkyIslandFeature.Grove => HangingGrove.Grow(plan),
@@ -32,7 +37,9 @@ internal static class SkyGrowths
 
     /// <inheritdoc cref="Of(in SkyIsland)" />
     internal static SkyGrowth Of(SkyIslandPlan plan) =>
-        plan.Rolled is SkyIslandFeature.Hollow or SkyIslandFeature.Grove or SkyIslandFeature.Falls ? Cache.GetOrAdd(plan, BuildFor) : SkyGrowth.None;
+        plan.Rolled is SkyIslandFeature.Hollow or SkyIslandFeature.Grove or SkyIslandFeature.Falls || SkyCaveCarver.Rolls(plan)
+            ? Cache.GetOrAdd(plan, BuildFor)
+            : SkyGrowth.None;
 
     /// <summary>The cell the growths write at (x, y, z), or air: what <see cref="Stamp"/> puts there where no land is.</summary>
     internal static ushort BlockAt(int x, int y, int z, out byte state)

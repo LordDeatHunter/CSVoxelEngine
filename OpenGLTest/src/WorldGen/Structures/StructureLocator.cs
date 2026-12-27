@@ -5,6 +5,7 @@ using VoxelEngine.Chunks.Sources;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Pyramids;
+using VoxelEngine.WorldGen.Sky.Caves;
 using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Sky.Islands;
 using VoxelEngine.WorldGen.Sky.Wonders;
@@ -168,9 +169,26 @@ public static class StructureLocator
         if (SkyWonderSites.TryFindNearest(feature, x, y, z, SkyWonderConfig.LocateBlocks, source == null ? null
                 : p => Covers(source, p.X - p.Radius, p.Z - p.Radius, p.X + p.Radius, p.Z + p.Radius)) is not { } plan
             || SkyWonderSites.LandingOn(plan) is not { } at) return false;
-        double dx = at.X - x, dy = at.Y - y, dz = at.Z - z;
-        location = new StructureLocation(at.X, at.Y, at.Z, at.X, at.Y, at.Z, Math.Sqrt(dx * dx + dy * dy + dz * dz));
+        location = SkyLocation(at, x, y, z);
         return true;
+    }
+
+    /// <summary><see cref="TryFindSkyWonder"/> for the nearest sky island with caves in it (<see cref="SkyCaveSites.TryFindNearest"/>),
+    /// landing just inside a mouth.</summary>
+    internal static bool TryFindSkyCave(int x, int y, int z, out StructureLocation location, IWorldSource? source = null)
+    {
+        location = default;
+        if (SkyCaveSites.TryFindNearest(x, y, z, source == null ? null
+                : p => Covers(source, p.X - p.Radius, p.Z - p.Radius, p.X + p.Radius, p.Z + p.Radius)) is not { } plan) return false;
+        location = SkyLocation(plan.Body.Caves!.Landing, x, y, z);
+        return true;
+    }
+
+    // A spot in the sky that is its own landing, its distance counted in height too
+    private static StructureLocation SkyLocation((int X, int Y, int Z) at, int x, int y, int z)
+    {
+        double dx = at.X - x, dy = at.Y - y, dz = at.Z - z;
+        return new StructureLocation(at.X, at.Y, at.Z, at.X, at.Y, at.Z, Math.Sqrt(dx * dx + dy * dy + dz * dz));
     }
 
     /// <summary>

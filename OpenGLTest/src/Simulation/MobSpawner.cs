@@ -11,6 +11,7 @@ using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Sky;
+using VoxelEngine.WorldGen.Sky.Caves;
 using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.Simulation;
@@ -346,7 +347,8 @@ public static class MobSpawner
     /// (<see cref="InSkyBand"/>), so neither the cloud sea under the islands nor the overworld or hell is ever
     /// found, a cloud's soft top is not ground (<see cref="BlockType.SoftLandingAt"/>), the column must lie inside an island zone of the storey at the floor's height
     /// (<see cref="SkyIslands.ZoneAt(float, float, float)"/>), and no man-made light may
-    /// light the standing cell (<see cref="IsLitByManMadeLight(ChunkManager, int, int, int)"/>). On success <paramref name="groundY"/> is the
+    /// light the standing cell (<see cref="IsLitByManMadeLight(ChunkManager, int, int, int)"/>). The caves in the islands are no
+    /// island top (<see cref="SkyCaveSites.Holds"/>): nothing of the sky spawns in one. On success <paramref name="groundY"/> is the
     /// island top's Y.
     /// </summary>
     public static bool TryFindSkySpawn(ChunkManager chunks, SpawnOrigin origin, float minRadius,
@@ -360,6 +362,7 @@ public static class MobSpawner
             if (!TryScanFloor(chunks, x, top, z, scanDepth, out var y)) continue;
             if (!InSkyBand(y) || !InSkyBand(y + 2) || OnSoftFloor(chunks, x, y, z)) continue;
             if (!SkyIslands.ZoneAt(x + 0.5f, y + 1, z + 0.5f).InZone || IsLitByManMadeLight(chunks, x, y + 1, z)) continue;
+            if (SkyCaveSites.Holds(x, y + 1, z)) continue;
 
             groundY = y;
             return true;
