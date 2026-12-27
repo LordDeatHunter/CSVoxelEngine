@@ -26,7 +26,7 @@ public static class ShrineFoxConfig
     // --- Leading ---
     // A stage is StageMin..MaxSteps cells of the trail; then it looks back and sits until its follower is within
     // FollowBlocks. Nobody within for GiveUpSeconds, or its follower farther than LostBlocks, and it only watches again.
-    // Blocked for StuckSeconds it looks for another trail, MaxDetours times before it gives up and slips away.
+    // Blocked for StuckSeconds it looks for another trail, MaxDetours times a stage before it gives up and slips away.
     public const int StageMinSteps = 7;
     public const int StageMaxSteps = 11;
     public const float FollowBlocks = 7.5f;
@@ -35,6 +35,14 @@ public static class ShrineFoxConfig
     public const float StuckSeconds = 1.2f;
     public const int MaxDetours = 4;
     public const float ArriveBlocks = 0.45f;
+
+    // Of the next TrailLookAhead steps it goes on from the nearest one within SameLevelBlocks of its feet's height
+    public const int TrailLookAhead = 4;
+    public const float SameLevelBlocks = 0.6f;
+
+    // The share of its trot it keeps where the trail bends, climbs or drops within CornerLookSteps
+    public const float CornerPace = 0.5f;
+    public const int CornerLookSteps = 2;
 
     // --- The cache ---
     // Beside the hidden spot it waits for its follower within DigWatchBlocks before it digs, sits by what it dug up for

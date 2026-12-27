@@ -44,7 +44,10 @@ internal sealed class FoxTrail
     /// </summary>
     public static FoxTrail? Find(ChunkManager chunks, (int X, int Y, int Z) start, Random random, Vector3? visitor = null)
     {
-        if (!CanStand(chunks, start.X, start.Y, start.Z)) return null;
+        // Its middle may hang over the edge of the block it stands on
+        for (var drop = 0; !CanStand(chunks, start.X, start.Y, start.Z); drop++, start.Y--)
+            if (drop == ShrineFoxConfig.TrailDropBlocks)
+                return null;
         if (visitor is not { } eye) return Search(chunks, start, random, Vector3.Zero, 0f);
         var clear = Math.Clamp(Distance(start, eye) - 1f, ShrineFoxConfig.TrailMinClearBlocks, ShrineFoxConfig.TrailClearBlocks);
         return Search(chunks, start, random, eye, clear) ?? Search(chunks, start, random, eye, 0f);

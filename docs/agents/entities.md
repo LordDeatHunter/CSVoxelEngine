@@ -1360,15 +1360,18 @@ glow layers: `tools/generate-sky-fauna-models.py`.
   is whole (`WildlifeManager.DropWorn`). Cloud wool makes bandages (`bandage_from_wool.json`) and halves the shards of the
   cloud boots (`cloud_boots_from_wool.json`).
 - **Shrine fox** (`ShrineFox`, hp 40, no loot, `FoxMood`). It sits facing whoever is within `WatchRangeBlocks`. Somebody
-  within `ApproachBlocks` (less for one who sneaks), a creative player too, sends it off along its trail: `FoxTrail.Find`
-  walks out over the ground it can step on, so the trail stays on its island, and ends `TrailMin..MaxSteps` away (nearer
-  on small ground) beside a cell of natural earth nobody placed, the most sheltered of those drawn. The trail keeps clear of
-  whoever sent the fox off (`TrailClearBlocks`): through them it would only be shoved back. It trots
-  `StageMin..MaxSteps` cells, looks back (`look_back`), sits until its follower is within `FollowBlocks` and goes on; left
-  alone for `GiveUpSeconds` it only watches again and goes on from there. Held up for `StuckSeconds`
-  (somebody in its way, a new wall) it looks for another trail from there, `MaxDetours` times before it slips away. At the end it digs (`dig`), sits by the cache for
-  `GuardSeconds`, trots off and vanishes (`vanish`, then `HasStrayed`). With nothing to lead to it just slips away. Hurt, it
-  bolts for `BoltSeconds` and is gone. A saved fox remembers only that its cache is dug (`Habit` 1).
+  within `ApproachBlocks` (less for one who sneaks), a creative player too, sends it off along its trail:
+  `FoxTrail.Find` walks out over the ground it can step on, so the trail stays on its island, and ends
+  `TrailMin..MaxSteps` away (nearer on small ground) beside a cell of natural earth nobody placed, the most sheltered of
+  those drawn. The trail keeps clear of whoever sent the fox off (`TrailClearBlocks`): through them it would only be
+  shoved back. It trots `StageMin..MaxSteps` cells, looks back (`look_back`), sits until its follower is within
+  `FollowBlocks` and goes on; left alone for `GiveUpSeconds` it only watches again and goes on from there. A trot swings
+  wide of the trail's corners, so it goes on from the nearest of the next `TrailLookAhead` steps on its own level and
+  never turns back for a missed one; it slows to `CornerPace` where the trail bends, climbs or drops. Held up for
+  `StuckSeconds` (somebody in its way, a new wall) it looks for another trail from there, `MaxDetours` times a stage
+  before it slips away. At the end it digs (`dig`), sits by the cache for `GuardSeconds`, trots off and vanishes
+  (`vanish`, then `HasStrayed`). With nothing to lead to it just slips away. Hurt, it bolts for `BoltSeconds` and is
+  gone. A saved fox remembers only that its cache is dug (`Habit` 1).
   **The cache**: the `unearth` event hands the cell to `FoxCaches` (ticked by `MobDirector` on the authoritative side), which
   puts a `ruin_chest_sky` there through `RandomTickCells.Replace` (the full edit path, journaled to clients), marks it player
   placed so it is never sealed as worldgen's, and fills it at once from `loot/fox_cache.json` (`ChestManager.Fill`).

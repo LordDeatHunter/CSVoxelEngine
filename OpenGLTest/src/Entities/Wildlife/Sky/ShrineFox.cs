@@ -297,8 +297,10 @@ public sealed class ShrineFox : Animal
     // Toward the next cell of its trail, until the stage is walked
     private Vector3 FollowTrail(float deltaTime, ChunkManager chunks)
     {
+        SkipPassedSteps();
         if (_step >= _stageEnd)
         {
+            _detours = 0;
             Enter(FoxMood.Waiting);
             // At the very end there is nothing to look back from: it turns to the spot
             if (_step < _trail!.Steps.Count) StartAttack(LookBackAction);
@@ -320,7 +322,7 @@ public sealed class ShrineFox : Animal
         // and gives the errand up when there is none or it was held up too often
         _stuckFor = distance < _nearestYet - 0.05f ? 0f : _stuckFor + deltaTime;
         _nearestYet = MathF.Min(_nearestYet, distance);
-        if (_stuckFor >= ShrineFoxConfig.StuckSeconds)
+        if (_stuckFor >= ShrineFoxConfig.StuckSeconds && IsGrounded)
         {
             var other = _detours++ < ShrineFoxConfig.MaxDetours
                 ? FoxTrail.Find(chunks, FeetCell(), Random.Shared, _visitor)
@@ -336,7 +338,41 @@ public sealed class ShrineFox : Animal
             return Vector3.Zero;
         }
         FaceYaw(YawOf(to), deltaTime);
-        return to / distance;
+        return to / distance * (IsStraightAhead() ? 1f : ShrineFoxConfig.CornerPace);
+    }
+
+    // Whether the trail runs level and without a bend over the next steps
+    private bool IsStraightAhead()
+    {
+        var steps = _trail!.Steps;
+        for (var i = Math.Max(1, _step); i < Math.Min(steps.Count - 1, _step + ShrineFoxConfig.CornerLookSteps); i++)
+        {
+            var (before, at, after) = (steps[i - 1], steps[i], steps[i + 1]);
+            if (before.Y != at.Y || at.Y != after.Y || at.X - before.X != after.X - at.X || at.Z - before.Z != after.Z - at.Z)
+                return false;
+        }
+        return true;
+    }
+
+    // At a trot it swings wide of the trail's corners: it goes on from the step it is nearest to on its own level, and
+    // never turns back for one it has passed
+    private void SkipPassedSteps()
+    {
+        var nearest = _step;
+        var nearestSquared = float.PositiveInfinity;
+        for (var i = _step; i < Math.Min(_stageEnd, _step + ShrineFoxConfig.TrailLookAhead); i++)
+        {
+            var to = FoxTrail.FloorOf(_trail!.Steps[i]) - Feet;
+            if (i > _step && MathF.Abs(to.Y) > ShrineFoxConfig.SameLevelBlocks) continue;
+            var squared = to.X * to.X + to.Z * to.Z;
+            if (squared >= nearestSquared) continue;
+            nearestSquared = squared;
+            nearest = i;
+        }
+        if (nearest == _step) return;
+        _step = nearest;
+        _stuckFor = 0f;
+        _nearestYet = float.PositiveInfinity;
     }
 
     private void Wait(float deltaTime)
