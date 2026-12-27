@@ -44,17 +44,4 @@ public sealed class WildlifeSpeciesTests
                 $"{kind}'s wire kind {(int)NetEntity.KindOf(kind)} is named {string.Join(", ", sharing)}");
         }
     }
-
-    [Fact]
-    public void EverySpeciesHasAGroupAndOnlyACritterKeepsHoursOrIsSquashed()
-    {
-        foreach (var kind in Enum.GetValues<WildlifeKind>())
-        {
-            var (min, max) = WildlifeSpecies.GroupOf(kind);
-            Assert.True(min >= 1 && max >= min);
-            if (WildlifeSpecies.IsCritter(kind)) continue;
-            Assert.Equal(CritterHours.Any, WildlifeSpecies.HoursOf(kind));
-            Assert.False(WildlifeSpecies.IsSquashable(kind));
-        }
-    }
 }

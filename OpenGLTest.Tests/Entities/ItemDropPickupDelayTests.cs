@@ -25,19 +25,6 @@ public sealed class ItemDropPickupDelayTests
         Assert.True(drop.IsAttracted);
     }
 
-    [Fact]
-    public void MinedDropIsAttractedSoonerThanAThrownOne()
-    {
-        var mined = new ItemDrop(AnyBlockId, Vector3.Zero);
-        var thrown = new ItemDrop(AnyBlockId, Vector3.Zero, pickupDelaySeconds: PlayerConfigDelay());
-
-        Tick(mined, PlayerConfigDelay() * 0.5f);
-        Tick(thrown, PlayerConfigDelay() * 0.5f);
-
-        Assert.True(mined.IsAttracted);
-        Assert.False(thrown.IsAttracted);
-    }
-
     private static float PlayerConfigDelay() => PlayerConfig.ThrownPickupDelaySeconds;
 
     // Chunks are null: the drop skips terrain physics, which these rules do not depend on

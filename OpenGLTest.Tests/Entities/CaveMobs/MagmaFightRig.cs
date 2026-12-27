@@ -50,8 +50,6 @@ internal sealed class MagmaFightRig
     public static StubTarget FighterAt(float dx, float dz) =>
         new(StubTarget.EyeAt(Center + new Vector3(dx, 0f, dz)));
 
-    public static Vector3 FeetOf(IMobTarget target) => target.Eye - new Vector3(0f, VoxelEngine.Player.Camera.EyeHeight, 0f);
-
     public void Tick() => Mobs.Update(Step, _chunks, Drops, _targets);
 
     /// <summary>Ticks until <paramref name="done"/> or <paramref name="seconds"/> ran out; whether it was reached.</summary>

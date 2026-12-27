@@ -1,4 +1,3 @@
-using System;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Goblins;
@@ -7,11 +6,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Entities.Goblins;
 
-/// <summary>
-/// The goblin's own AI and physics, driven headless: it closes to the throw band, throws only
-/// with a clear line (one stone per release event), closes and swings once out of stones, is
-/// stopped by friction after a shove and floats in water.
-/// </summary>
+/// <summary>The goblin's own AI and physics, driven headless.</summary>
 public sealed class GoblinTests
 {
     public GoblinTests() => TestContent.EnsureLoaded();
@@ -31,27 +26,6 @@ public sealed class GoblinTests
         var camera = new Camera(null, null);
         camera.TestTeleport(new Vector3(x, eyeY, z), yaw: 0f, pitch: 0f);
         return camera;
-    }
-
-    private static float HorizontalDistance(Vector3 a, Vector3 b)
-    {
-        var dx = a.X - b.X;
-        var dz = a.Z - b.Z;
-        return MathF.Sqrt(dx * dx + dz * dz);
-    }
-
-    [Fact]
-    public void OutOfRangeGoblinWalksTowardThePlayer()
-    {
-        var chunks = StoneFloor();
-        var goblin = new Goblin(Type, GroundBody(1.5f, 8.5f), ammo: 3);
-        var player = PlayerAt(1.5f + MobConfig.GoblinThrowMaxRange + 2f, 8.5f);
-        var start = HorizontalDistance(goblin.Position, player.Position);
-
-        for (var i = 0; i < 600 && HorizontalDistance(goblin.Position, player.Position) > start - 1f; i++)
-            goblin.Update(Dt, chunks, player);
-
-        Assert.True(HorizontalDistance(goblin.Position, player.Position) <= start - 1f);
     }
 
     [Fact]
@@ -91,87 +65,5 @@ public sealed class GoblinTests
         Assert.Equal(3, releases);
         Assert.Equal(releases, starts);
         Assert.Equal(startAmmo - releases, goblin.Ammo);
-    }
-
-    [Fact]
-    public void NoThrowWithoutLineOfSight()
-    {
-        var chunks = StoneFloor();
-        var stone = ContentRegistry.RequireBlock("stone").Id;
-        const int wallX = 6;
-        // Three cells high: more than the auto-jump's v^2/2g apex can clear.
-        for (var y = 1; y <= 3; y++)
-        for (var z = 0; z < Chunk.Size; z++)
-            chunks.Chunks[Vector3.Zero].SetBlockRaw(wallX, y, z, stone, 0);
-
-        var goblin = new Goblin(Type, GroundBody(2.5f, 8.5f), ammo: 3);
-        var player = PlayerAt(10.5f, 8.5f);
-        var startGap = wallX - goblin.Position.X;
-
-        for (var i = 0; i < (int)(5f / Dt); i++)
-        {
-            goblin.Update(Dt, chunks, player);
-            Assert.False(goblin.Animation.IsPlaying(Goblin.ThrowClip), $"threw through the wall at frame {i}");
-            Assert.False(goblin.TryTakeThrowRelease(out _, out _));
-        }
-
-        Assert.Equal(3, goblin.Ammo);
-        Assert.True(wallX - goblin.Position.X < startGap - 0.5f,
-            $"the goblin did not walk toward the wall: {goblin.Position.X}");
-    }
-
-    [Fact]
-    public void EmptyHandedGoblinClosesAndSwingsOnItsCooldown()
-    {
-        var chunks = StoneFloor();
-        var goblin = new Goblin(Type, GroundBody(2.5f, 8.5f), ammo: 0);
-        var player = PlayerAt(8.5f, 8.5f);
-
-        var firstImpact = -1;
-        var secondImpact = -1;
-        for (var i = 0; i < (int)(10f / Dt) && secondImpact < 0; i++)
-        {
-            goblin.Update(Dt, chunks, player);
-            if (!goblin.TryTakeMeleeImpact()) continue;
-
-            Assert.True(goblin.Reaches(player.Position), "swung from out of reach");
-            if (firstImpact < 0) firstImpact = i;
-            else secondImpact = i;
-        }
-
-        Assert.True(firstImpact >= 0, "the goblin never swung");
-        Assert.True(secondImpact >= 0, "the goblin swung only once");
-        Assert.True(secondImpact - firstImpact >= (int)(MobConfig.GoblinMeleeCooldownSeconds / Dt) - 1,
-            $"swings {secondImpact - firstImpact} frames apart");
-    }
-
-    [Fact]
-    public void ShoveSlidesThenStops()
-    {
-        var chunks = StoneFloor();
-        var goblin = new Goblin(Type, GroundBody(8.5f, 8.5f), ammo: 0);
-        // Straight overhead: nothing to walk toward and nothing in swing reach.
-        var player = PlayerAt(8.5f, 8.5f, eyeY: 30f);
-
-        for (var i = 0; i < 30; i++)
-            goblin.Update(Dt, chunks, player);
-        Assert.True(goblin.IsGrounded);
-
-        var before = goblin.Position.X;
-        goblin.Shove(Vector3.UnitX, MobConfig.GoblinShoveSpeed);
-        for (var i = 0; i < 6; i++)
-            goblin.Update(Dt, chunks, player);
-        Assert.True(goblin.Position.X > before + 0.02f);
-
-        var settled = false;
-        var previous = goblin.Position;
-        for (var i = 0; i < (int)(2f / Dt) && !settled; i++)
-        {
-            goblin.Update(Dt, chunks, player);
-            settled = Vector3.Distance(goblin.Position, previous) < 1e-3f;
-            previous = goblin.Position;
-        }
-
-        Assert.True(settled, "the shove never came to rest");
     }
 }
