@@ -229,6 +229,18 @@ public sealed class EntityDefinition
         public float? StepUp { get; set; }
         public float? Swim { get; set; }
         public float? Ceiling { get; set; }
+
+        /// <summary>A flyer that glides nose first turns at most this many degrees a second and never lands.</summary>
+        public float? Turn { get; set; }
+
+        /// <summary>Whether a flyer's ceiling ends over the clouds.</summary>
+        public bool? OpenSky { get; set; }
+
+        /// <summary><c>astride</c> (a ground mount's default), <c>leaning</c> (a flyer's) or <c>flat</c>.</summary>
+        public string? Pose { get; set; }
+
+        /// <summary>How much further back and higher the shoulder camera stands, in blocks: two numbers.</summary>
+        public float[]? View { get; set; }
     }
 
     /// <summary>A mount's <c>stamina</c> object (<see cref="Entities.Taming.MountStaminaSpec"/>).</summary>

@@ -1,3 +1,4 @@
+using System.Numerics;
 using VoxelEngine.Networking.ServerSide;
 
 namespace VoxelEngine.Saves;
@@ -19,11 +20,11 @@ public static class ServerPlayerSaves
     public static PlayerSaveData? Load(ChunkSaveStore? store, string name) =>
         PlayerSaveReader.Read(store, FileNameFor(name));
 
-    /// <summary>Queues the player's file; does nothing without a store.</summary>
-    public static void Save(ChunkSaveStore? store, ServerPlayer player)
+    /// <summary>Queues the player's file, with its eye at <paramref name="at"/> if given; does nothing without a store.</summary>
+    public static void Save(ChunkSaveStore? store, ServerPlayer player, Vector3? at = null)
     {
         if (store == null)
             return;
-        store.EnqueueFile(FileNameFor(player.Name), PlayerSaveCodec.ToBytes(player.Capture()));
+        store.EnqueueFile(FileNameFor(player.Name), PlayerSaveCodec.ToBytes(player.Capture(at)));
     }
 }

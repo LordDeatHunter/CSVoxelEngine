@@ -30,14 +30,24 @@ public enum MountKind : byte
 /// <param name="SwimFactor">A walker's share of its speed afloat.</param>
 /// <param name="CeilingBlocks">How high over the ground below it a flyer can climb, in blocks.</param>
 /// <param name="Stamina">What its sprints, jumps and climbs cost and how fast it recovers.</param>
+/// <param name="Pose">How its riders sit.</param>
+/// <param name="TurnRate">A gliding flyer's fastest turn, in radians a second; 0 for a mount that goes any way at once.</param>
+/// <param name="OpenSky">Whether its ceiling ends over the clouds (<see cref="TamingConfig.OpenSkyY"/>).</param>
+/// <param name="ViewPull">How much further back (X) and higher (Y) the shoulder camera stands behind a rider of so big a
+/// body, in blocks.</param>
 public sealed record MountSpec(MountKind Kind, IReadOnlyList<Vector3> Seats, float Speed, float WalkSpeed, float JumpSpeed,
-    float ClimbSpeed, float StepUp, float SwimFactor, float CeilingBlocks, MountStaminaSpec Stamina)
+    float ClimbSpeed, float StepUp, float SwimFactor, float CeilingBlocks, MountStaminaSpec Stamina, RiderPose Pose,
+    float TurnRate = 0f, bool OpenSky = false, Vector2 ViewPull = default)
 {
     /// <summary>The most seats a mount may have (<see cref="TameBond"/> keeps a rider per seat).</summary>
     public const int MaxSeats = 4;
 
     /// <summary>Whether the mount flies.</summary>
     public bool Flies => Kind == MountKind.Flying;
+
+    /// <summary>Whether it is a flyer that only goes where its nose points, comes round in wide turns and never lands: it
+    /// hovers, so its riders get off onto the ground beside or under it.</summary>
+    public bool Glides => TurnRate > 0f;
 
     /// <summary>The front seat, whose rider steers.</summary>
     public Vector3 Seat => Seats[0];

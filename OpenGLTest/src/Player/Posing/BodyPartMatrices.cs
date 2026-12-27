@@ -42,7 +42,7 @@ internal sealed class BodyPartMatrices
 
     /// <summary>The body of <see cref="PlayerModel.GetSkirtDrape"/>.</summary>
     internal SkirtDrape GetSkirtDrape(float pitchDeg) => SkirtDrape.Over(_model.GetPose(pitchDeg), _model.Ride.LegSpread,
-        LegYaw(BodyMods()), _model.Ride.Blend, -_model.AirVelocity * _model.AirBlend);
+        LegYaw(BodyMods()), _model.Ride.Blend, -_model.AirVelocity * _model.AirBlend, _model.Ride.LegSplay);
 
     /// <summary>The body of <see cref="PlayerModel.GetPartMatrix"/>.</summary>
     internal Matrix4x4 GetPartMatrix(string part, Vector3 eyePos, float yawDeg, float pitchDeg, float backOffset = 0f)
@@ -90,6 +90,12 @@ internal sealed class BodyPartMatrices
             local *= DodgeMotion.BodyLean(_model.DodgeProgress, _model.DodgeDirection);
         var root = local * Matrix4x4.CreateRotationY(yawRad + mods.RootYaw) * Matrix4x4.CreateTranslation(feet + new Vector3(0f, pose.Bob, 0f))
             * bowTip;
+        // Sitting flat on a mount the whole body tips with it about the hips
+        if (_model.Ride.Tilt is { IsIdentity: false } tilt)
+        {
+            var hips = feet + new Vector3(0f, pelvisY + pose.Bob, 0f);
+            root *= Matrix4x4.CreateTranslation(-hips) * Matrix4x4.CreateFromQuaternion(tilt) * Matrix4x4.CreateTranslation(hips);
+        }
         var swingAxis = Vector3.UnitX;
 
         // The torso frame: hip-origin, so it turns about the hips. The neck and both shoulders are its
@@ -300,6 +306,7 @@ internal sealed class BodyPartMatrices
         Matrix4x4 Thigh(Vector3 pivot, float hip) =>
             Matrix4x4.CreateFromAxisAngle(swingAxis, hip)
             * Matrix4x4.CreateRotationZ(MathF.Sign(pivot.X) * _model.Ride.LegSpread)
+            * Matrix4x4.CreateRotationY(-MathF.Sign(pivot.X) * _model.Ride.LegSplay)
             * Matrix4x4.CreateRotationY(LegYaw(mods))
             * Matrix4x4.CreateTranslation(pivot) * root;
 

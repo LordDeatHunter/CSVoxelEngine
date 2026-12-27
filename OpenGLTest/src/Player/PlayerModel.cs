@@ -332,10 +332,11 @@ public class PlayerModel
     /// </summary>
     public void SetLedge(float? progress, float wallYaw, float lookYaw) => Ledge.Set(progress, wallYaw, lookYaw);
 
-    /// <summary>Sets the kind of mount the body sits on (<see cref="RidePose"/>), null on foot, the yaw (degrees) it
+    /// <summary>Sets how the body sits on its mount (<see cref="RidePose"/>), null on foot, the yaw (degrees) it
     /// faces, which the seated body turns to, and how far its seat swayed off its rest place (blocks), which the body
-    /// moves with.</summary>
-    public void SetRide(Entities.Taming.MountKind? kind, float seatYaw, Vector3 sway) => Ride.Set(kind, seatYaw, sway);
+    /// moves with, and how that seat is turned from its rest (null: not at all).</summary>
+    public void SetRide(Entities.Taming.RiderPose? pose, float seatYaw, Vector3 sway, Quaternion? tilt = null) =>
+        Ride.Set(pose, seatYaw, sway, tilt ?? Quaternion.Identity);
 
     /// <summary>Sets the grappling hook the left arm reaches along the rope toward (<see cref="ReachPose"/>): whether
     /// one is out, and where it is in the world.</summary>

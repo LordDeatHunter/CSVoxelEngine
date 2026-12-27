@@ -95,8 +95,7 @@ public static class MountMoveRules
         if (rise > spec.ClimbSpeed * TamingConfig.SpeedSlackFactor * gapSeconds + TamingConfig.RiseSlackBlocks)
             return MoveVerdict.Rejected;
         // Over its ceiling it may only come down
-        var height = MountMotion.HeightOverGround(feet, spec.CeilingBlocks, chunks);
-        return rise > 1e-3f && height > spec.CeilingBlocks + TamingConfig.CeilingSlackBlocks
+        return rise > 1e-3f && MountMotion.IsOverCeiling(spec, feet, TamingConfig.CeilingSlackBlocks, chunks)
             ? MoveVerdict.Rejected
             : MoveVerdict.Accepted;
     }

@@ -111,6 +111,41 @@ public static class TamingConfig
     /// <summary>A flying mount's ease back down once over its ceiling, in blocks a second.</summary>
     public const float CeilingSinkSpeed = 2f;
 
+    // --- A mount that glides nose first (MountSpec.Glides) ---
+    /// <summary>How much of the way still to turn it turns in a second, up to its <c>turn</c>.</summary>
+    public const float GlideTurnGain = 2.2f;
+
+    /// <summary>How fast a turn builds up and dies down, per second.</summary>
+    public const float GlideTurnEaseRate = 3f;
+
+    /// <summary>The share of its speed it keeps with its nose across the way its rider looks.</summary>
+    public const float GlideTurnPace = 0.4f;
+
+    /// <summary>How fast it gathers speed, slows with S held and coasts to a hover when let go, per second.</summary>
+    public const float GlideAccelRate = 0.9f, GlideBrakeRate = 2.2f, GlideCoastRate = 0.7f;
+
+    /// <summary>How fast its climb follows its rider, per second.</summary>
+    public const float GlideClimbRate = 2.5f;
+
+    /// <summary>A look this close to the horizon (its sine) flies level, so a straight flight costs no breath.</summary>
+    public const float GlideLevelLook = 0.06f;
+
+    /// <summary>The most it makes along something solid it grazes, in blocks a second.</summary>
+    public const float GlideScrapeSpeed = 5f;
+
+    /// <summary>It keeps its belly this far over the ground, looking this far ahead, in blocks: its wings beat below it.</summary>
+    public const float GlideClearanceBlocks = 1.3f, GlideLookAheadBlocks = 3f;
+
+    /// <summary>Slower than this it hovers and gets its breath back as if it rested, in blocks a second.</summary>
+    public const float GlideRestSpeed = 1f;
+
+    /// <summary>How far down its riders get off onto the ground under it, in blocks.</summary>
+    public const int GlideDismountDropBlocks = 6;
+
+    /// <summary>From here up a mount with <c>openSky</c> has no ceiling: over the clouds, which no peak and its ceiling
+    /// over that peak reach, so it lifts nobody from the surface to the sky.</summary>
+    public const float OpenSkyY = WorldGenerationConfig.CloudSlabTopY;
+
     /// <summary>How far above its seat a rider's body reaches (the hips to the top of the head), in blocks.</summary>
     public const float RiderAboveSeat = 1.05f;
 
@@ -144,6 +179,10 @@ public static class TamingConfig
 
     /// <summary>Blocks a flying mount may be judged over its ceiling before a further rise is refused.</summary>
     public const float CeilingSlackBlocks = 1.5f;
+
+    /// <summary>A server's correction this many seconds of a mount's top speed away still moves the mount rather than
+    /// ending the ride: what it flies while the correction is on its way.</summary>
+    public const float CorrectionSeconds = 0.6f;
 
     /// <summary>How far a mount whose ridden box starts wedged (the rider's height over it reaching into a ledge its
     /// own body cleared) is lifted to the first free height, blocks; past it the mount stays where it is.</summary>

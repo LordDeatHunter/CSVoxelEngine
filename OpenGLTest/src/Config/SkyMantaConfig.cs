@@ -64,6 +64,74 @@ public static class SkyMantaConfig
     public const float AwaySpeedFactor = 1.6f;
     public const float AwayRiseBlocks = 8f;
 
+    // --- Lured, tamed and ridden ---
+    // Food within LureNoticeBlocks calls a wild one off its circle. Wary, it holds WaryHoldBlocks from the holder and
+    // WaryRiseBlocks over their feet, its nose weaving WaryWeaveRadians to either side of them, and takes a new place once
+    // they are nearer than WaryNearBlocks or further than WaryFarBlocks; then, hungry, it comes in (TamingConfig has the
+    // stages' times). Rushed, it is off as from a blow, for SpookAwaySeconds.
+    public const float LureNoticeBlocks = 48f;
+    public const float SpookAwaySeconds = 4f;
+    public const float WaryHoldBlocks = 12f;
+    public const float WaryNearBlocks = 7f;
+    public const float WaryFarBlocks = 20f;
+    public const float WaryRiseBlocks = 3f;
+    public const float WaryWeaveRadians = 0.3f;
+    public const float WaryWeaveSeconds = 9f;
+    public const float WaryPace = 0.8f;
+    public const float HungryPace = 1.5f;
+    // The circle it takes up again when the food is put away lies this much higher
+    public const float LeaveLureRiseBlocks = 8f;
+
+    // Beside somebody it hovers HoverBesideBlocks from them with its middle HoverRiseBlocks over their feet, so its horns
+    // and wings stay clear of them and they reach it, and keeps that place while they are HoverNear..FarBlocks from it. Mates
+    // take places MateHoverRadians apart.
+    public const float HoverBesideBlocks = 4.3f;
+    public const float HoverRiseBlocks = 1.9f;
+    public const float HoverNearBlocks = 1.5f;
+    public const float HoverFarBlocks = 5.2f;
+    public const float HoverRetrySeconds = 1f;
+    public const float MateHoverRadians = 2.1f;
+    // It comes in from ApproachRiseBlocks higher while it is still ApproachBlocks away
+    public const float ApproachBlocks = 10f;
+    public const float ApproachRiseBlocks = 3f;
+
+    // Toward a place to hover at it brakes over BrakeBlocks, is there within ArriveBlocks and sets off again once it is
+    // DriftBlocks off it, climbing at most HoverClimbSpeed. Nearer than TightBlocks it passes where only its body fits, and
+    // never slows under TightPace for want of room.
+    public const float BrakeBlocks = 6f;
+    public const float ArriveBlocks = 0.6f;
+    public const float DriftBlocks = 1.8f;
+    public const float HoverClimbSpeed = 3f;
+    public const float TightBlocks = 8f;
+    public const float TightRoomBlocks = 0.3f;
+    public const float TightPace = 0.25f;
+
+    // Told to stay it comes down to HoverRiseBlocks over ground within StayGroundBlocks, else it stays at its height.
+    // Following, it circles FollowRiseBlocks over its owner at FollowRadiusBlocks, up to FollowMaxPace times as fast to
+    // catch up with one FollowFarBlocks away, and keeps FollowClearanceBlocks over the ground. An owner who crouches or
+    // holds its food or a saddle calls it down beside them for CalledSeconds, and it waits WaitSeconds after a ride.
+    public const float StayGroundBlocks = 8f;
+    public const float FollowRadiusBlocks = 14f;
+    public const float FollowRiseBlocks = 9f;
+    public const float FollowLeadRadians = 0.6f;
+    public const float FollowFarBlocks = 45f;
+    public const float FollowMaxPace = 3.2f;
+    public const float FollowClearanceBlocks = 5f;
+    public const float CalledSeconds = 12f;
+    public const float WaitSeconds = 20f;
+
+    // Faster than FastGait, and until it is slower than FastGaitFall, its wingbeats are timed for FastGaitSpeed. Ridden it
+    // holds its wings out once it is faster than RideGlideSpeed and not climbing over RideBeatClimb, with RideBeatSeconds of
+    // beating between, and banks RideBankPerTurnRate.
+    public const float FastGait = 7f;
+    public const float FastGaitFall = 5.5f;
+    public const float FastGaitSpeed = 12f;
+    public const float RideGlideSpeed = 9f;
+    public const float RideBeatClimb = 0.8f;
+    public const float RideBeatSeconds = 3f;
+    public const float RideBankPerTurnRate = 0.65f;
+    public const float MaxPitchRadians = 0.55f;
+
     // --- Spawning ---
     // A group of GroupMin..Max comes when fewer than FewNearby mantas are within CrowdRadiusBlocks of the player: its
     // circle's middle lies in the ring SpawnMin..MaxRadiusBlocks round them, SpawnDrop under to SpawnRise over their

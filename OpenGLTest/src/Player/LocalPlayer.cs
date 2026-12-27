@@ -441,10 +441,12 @@ internal sealed class LocalPlayer
         var supported = Camera.IsGrounded || Camera.IsFlying || waterPhase >= WaterPhase.Float || climbing
                         || ledge.IsActive;
         Player.SetLedge(ledge.IsActive ? ledge.Progress : null, ledge.Grip.WallYaw, Camera.Yaw);
-        if (Camera.Seat is { } seat) Player.SetRide(Entities.Taming.MountKind.Ground, seat.Yaw, Vector3.Zero);
-        else
-            Player.SetRide(Camera.Ride?.Spec.Kind, Camera.Ride is { } ride ? RidePose.YawOf(ride.Mount.Facing) : 0f,
-                Camera.Ride?.Sway ?? Vector3.Zero);
+        if (Camera.Seat is { } seat) Player.SetRide(Entities.Taming.RiderPose.Astride, seat.Yaw, Vector3.Zero);
+        else if (Camera.Ride is { } ride)
+            // The view does not roll with the mount, so neither does the body seen from its own eye
+            Player.SetRide(ride.Spec.Pose, RidePose.YawOf(ride.Mount.Facing), ride.Sway,
+                Quaternion.Slerp(Quaternion.Identity, ride.Tilt, Camera.ShoulderBlend));
+        else Player.SetRide(null, 0f, Vector3.Zero);
         // A ledge caught grips it with a leathery creak (the others hear it from the hold's report, ClientMirror)
         if (ledge.GrabCount != _lastLedgeGrabs && !_serverMode)
             _world.Sounds.Play(SfxLibrary.EquipGroup, LedgeConfig.GrabVolume);

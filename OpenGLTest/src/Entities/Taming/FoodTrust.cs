@@ -150,7 +150,7 @@ public sealed class FoodTrust(TameSpec spec)
     // Whether it can see one of its foods in the target's hand from here, walls aside
     private bool Shows(Animal animal, IMobTarget target) =>
         spec.Accepts(target.HeldItem)
-        && MobTargets.Notices(target, animal.Position, MobConfig.MobNoticeRadiusBlocks)
+        && MobTargets.Notices(target, animal.Position, MathF.Max(MobConfig.MobNoticeRadiusBlocks, animal.LureRange))
         && Vector3.DistanceSquared(target.Eye, animal.Position) <= animal.LureRange * animal.LureRange;
 
     private IMobTarget? NearestHolder(Animal animal, IReadOnlyList<IMobTarget> targets, ChunkManager chunks)

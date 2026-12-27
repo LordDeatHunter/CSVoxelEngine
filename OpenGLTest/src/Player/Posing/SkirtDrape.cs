@@ -19,7 +19,7 @@ namespace VoxelEngine.Player.Posing;
 /// <param name="Seat">How far the wearer is seated on a mount, 0..1: the back then lies spread over it.</param>
 /// <param name="Billow">How far the air of a fall lifts the hem, all round.</param>
 internal readonly record struct SkirtDrape(float LeftHip, float RightHip, float LeftShin, float RightShin, float Spread,
-    float LegYaw, float Seat, float Billow)
+    float LegYaw, float Seat, float Billow, float Splay)
 {
     /// <summary>The body part a skirt's cloth is modeled in. The player's own body has no such part.</summary>
     public const string Part = "Skirt";
@@ -43,9 +43,9 @@ internal readonly record struct SkirtDrape(float LeftHip, float RightHip, float 
     private const float MostBillow = 0.3f;
 
     /// <summary>The cloth over a body in <paramref name="pose"/>, falling at <paramref name="fall"/> blocks per second.</summary>
-    internal static SkirtDrape Over(in PlayerModel.Pose pose, float spread, float legYaw, float seat, float fall) =>
+    internal static SkirtDrape Over(in PlayerModel.Pose pose, float spread, float legYaw, float seat, float fall, float splay = 0f) =>
         new(pose.LeftHip, pose.RightHip, pose.LeftHip + pose.LeftKnee, pose.RightHip + pose.RightKnee, spread, legYaw, seat,
-            MathUtils.SmoothStep(MathUtils.Clamp01(fall / FullFall)) * MostBillow);
+            MathUtils.SmoothStep(MathUtils.Clamp01(fall / FullFall)) * MostBillow, splay);
 
     /// <summary>Where <paramref name="rest"/>, a point of the cloth modeled over straight legs, is now. Both are in blocks from the
     /// middle of the hips. <paramref name="hipX"/> is how far each leg's joint is to its side of it, and
@@ -71,7 +71,7 @@ internal readonly record struct SkirtDrape(float LeftHip, float RightHip, float 
         var point = new Vector3(rest.X + (right ? aside : -aside), place.X, place.Y);
 
         // Turned out and round with the leg it lies over, and half way between them over the middle
-        if (Spread == 0f && LegYaw == 0f) return point;
+        if (Spread == 0f && LegYaw == 0f && Splay == 0f) return point;
         var toRight = MathUtils.Clamp01(0.5f + rest.X / (2f * hipX));
         point = Vector3.Lerp(WithLeg(point, -hipX), WithLeg(point, hipX), toRight);
         // Turned legs stand one before the other in the middle: the cloth clears the outer one
@@ -82,7 +82,7 @@ internal readonly record struct SkirtDrape(float LeftHip, float RightHip, float 
     private Vector3 WithLeg(Vector3 point, float hipX)
     {
         var joint = new Vector3(hipX, 0f, 0f);
-        var turn = Matrix4x4.CreateRotationZ(MathF.Sign(hipX) * Spread) * Matrix4x4.CreateRotationY(LegYaw);
+        var turn = Matrix4x4.CreateRotationZ(MathF.Sign(hipX) * Spread) * Matrix4x4.CreateRotationY(LegYaw - MathF.Sign(hipX) * Splay);
         return Vector3.Transform(point - joint, turn) + joint;
     }
 

@@ -82,4 +82,31 @@ public sealed class MountMirrorTests : IDisposable
         Assert.False(_world.Rides.LocalRiding);
         Assert.False(camel.IsCarriedHere);
     }
+
+    [Fact]
+    public void ARiderOfAMountThatNeverLandsStaysOnOverTheVoidAndGetsOffOntoGroundUnderIt()
+    {
+        var chunks = _world.GetChunkManager().Chunks;
+        for (var cx = -1; cx <= 1; cx++)
+        for (var cz = -1; cz <= 1; cz++)
+            chunks[new Vector3(cx, 1, cz)] = new Chunk(null!, new Vector3(cx, 1, cz), generateBlockData: false) { IsBlockDataReady = true };
+        var center = new Vector3(8.5f, Chunk.Size + 12f, 8.5f);
+        _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntity.KindOf(WildlifeKind.SkyManta), 3, center, 0f, 40, 0, 0,
+            Vector3.Zero, Bond: new NetBond(Ridden, Self, 1, [Self, 0], 1f))], Self);
+        _world.Rides.UpdateLocal(1f / 60f, playerDead: false);
+
+        _world.Camera.Ride!.WantsOff = true;
+        _world.Rides.UpdateLocal(1f / 60f, playerDead: false);
+        Assert.True(_world.Rides.LocalRiding, "it dropped its rider into the void");
+
+        // An island four blocks under it, no wider than its body
+        const int top = Chunk.Size + 6;
+        for (var x = 7; x <= 10; x++)
+        for (var z = 7; z <= 10; z++)
+            chunks[new Vector3(0, 1, 0)].SetBlockRaw(x, top & Chunk.SizeMask, z, ContentRegistry.RequireBlock("stone").Id, 0);
+        _world.Camera.Ride!.WantsOff = true;
+        _world.Rides.UpdateLocal(1f / 60f, playerDead: false);
+        Assert.False(_world.Rides.LocalRiding);
+        Assert.InRange(_world.Camera.Position.Y, top + 1f, top + 3f);
+    }
 }

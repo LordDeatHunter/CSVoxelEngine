@@ -6,6 +6,7 @@ using VoxelEngine.Entities.Milking;
 using VoxelEngine.Entities.Posing;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Networking;
+using VoxelEngine.Player.Riding;
 
 namespace VoxelEngine.Entities.Wildlife;
 
@@ -381,8 +382,22 @@ public abstract class Animal : RealmMob
         if (!IsCarriedHere) Stamina?.Mirror(net.Stamina, (net.Flags & TameBond.ExhaustedBit) != 0);
     }
 
+    /// <summary>Where the ride on it that is out over the open void began, for a mount that never lands
+    /// (<see cref="MountSpec.Glides"/>); null once its riders got off onto ground.</summary>
+    public RideStart? RideStart { get; set; }
+
+    /// <summary>The point it heads for while <paramref name="owner"/> (null: not in play) is who it may follow
+    /// (<see cref="PetFollow.Goal"/>).</summary>
+    public virtual Vector3? FollowGoal(IMobTarget? owner) => PetFollow.Goal(this, owner);
+
+    /// <summary>A free place for its body center near the player whose feet are at <paramref name="feet"/>, at least
+    /// <paramref name="distance"/> blocks off, the unit direction <paramref name="toward"/> first, or null for none: on the
+    /// ground by default.</summary>
+    public virtual Vector3? PlaceBeside(Vector3 feet, Vector3 toward, float distance, ChunkManager chunks) =>
+        StandingSpot.TryFind(feet, distance, toward, HalfExtents, chunks, out var spot) ? spot : null;
+
     /// <summary>Puts it at <paramref name="center"/> at once, at rest (a tamed animal summoned by its owner).</summary>
-    public void TeleportTo(Vector3 center)
+    public virtual void TeleportTo(Vector3 center)
     {
         Position = center;
         SetVelocity(Vector3.Zero);

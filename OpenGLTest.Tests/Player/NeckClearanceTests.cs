@@ -30,7 +30,7 @@ public sealed class NeckClearanceTests
         ["lantern"] = m => m.HoldingItem = m.HoldingLantern = true,
         ["lantern left"] = m => m.HoldingOffhand = m.HoldingOffhandLantern = true,
         ["shield"] = m => m.SetGuard(1f, true),
-        ["riding"] = m => m.SetRide(MountKind.Ground, Yaw, Vector3.Zero),
+        ["riding"] = m => m.SetRide(RiderPose.Astride, Yaw, Vector3.Zero),
         ["gliding"] = m => m.SetGlide(true, 0.5f, 1f),
         ["bow"] = m =>
         {

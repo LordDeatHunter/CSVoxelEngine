@@ -1056,8 +1056,13 @@ bolting; the climb is unfilmed).
 "jump", "stepUp", "swim" (0..1), for a flyer "climb" and "ceiling", and "stamina": { "max", "sprint" (per second of a
 run), "jump" (per jump), "climb" (per second of a flyer's climb), "regen" (per second standing or walking), "airRegen"
 (per second moving otherwise, default regen / 3) } }` (`ParseMount` into `EntityType.Mount`, a `MountSpec` with a
-`MountStaminaSpec`). The camel has two seats, the dragonfly one. The camel takes dates (`item/date`) and the dragonfly
-any land animal's raw meat (`tags/raw_meat.json`, no fish). Nothing in the code names a species.
+`MountStaminaSpec`). A flyer may add "turn" (degrees a second: it **glides**, `MountSpec.Glides`: it goes only where its nose
+points and never lands) and "openSky" (its ceiling ends at `TamingConfig.OpenSkyY`, over the clouds; under them the soft
+cloud blocks are no ground to it, so it still lifts nobody from the surface to the sky); any mount "pose" (`astride`,
+`leaning` or `flat`, a `RiderPose`) and "view" (how much further back and up the shoulder camera stands). The camel and the
+sky manta have two seats, the dragonfly one. The camel takes dates (`item/date`), the dragonfly
+any land animal's raw meat (`tags/raw_meat.json`, no fish) and the sky manta `item/jellyfish_gel`, which the sky jellyfish in
+the same air drop. Nothing in the code names a species.
 
 **A right-click on an animal** runs first in the right-click chain (`TamingInteraction.TryUse`, the animal under the
 crosshair within `TamingConfig.MountReachBlocks`, `EntityLookLabel.Pick`), and `Taming.Decide` says what it does:
@@ -1089,10 +1094,18 @@ gives a ridden mount no wander goal); it moves up by getting off and on again.
 a jump costs `jump`, a flyer's climb `climb` per second; it comes back at `regen` standing or walking and `airRegen`
 otherwise, after `TamingConfig.StaminaRegenPauseSeconds`. Empty, the mount is exhausted until it has
 `StaminaRecoverShare` back: a walker drops to its walk and cannot run or jump, a flyer cannot rise and sinks at
-`ExhaustedSinkSpeed` until it lands, never dropping its rider (`MountMotion.Step`). Whoever simulates the ride decides
+`ExhaustedSinkSpeed` until it lands (a glider until it has only its wings' room left under it), never dropping its rider
+(`MountMotion.Step`). Whoever simulates the ride decides
 it, like the player's own stamina: singleplayer, or the front rider's client, which reports it at the end of its
 `PlayerState` (`Rides.ReportStamina`, ignored from anybody but the front rider); the server sends it in the bond and
 every other client mirrors it. Unridden, the authoritative side rests it (`Animal.TickBond`).
+
+**A mount that never lands** (the sky manta). It is reached where it hovers, and its riders get off onto ground beside or up to
+`GlideDismountDropBlocks` under it (`Rides.FindSpot`); with none there the dismount is refused with a toast. Since that can
+leave riders over the void when the game ends, a ride remembers where it began (`Animal.RideStart`, until somebody got off
+onto ground): a rider saved or disconnecting out there stands where they got on (`Rides.StandingEye`), the mount is saved
+where it was then (`Rides.SavedCenter`), and one left out there with nobody steering, a rider behind included, flies back to
+that place by itself.
 
 **The bond** (`TameBond`, `Animal.Bond`): its owner's key (a connected player's name; empty in singleplayer, which any
 player may treat as theirs), whether it is saddled, staying and the rider of each seat. A tamed animal heeds no player (`Heeds` false, never a
@@ -1102,7 +1115,7 @@ tamed; a staying flyer comes down and sits, `FlyingAnimal.HoldsPerch`) until its
 off past `FollowStartBlocks`, stops within `FollowStopBlocks`, at a run past `FollowRunBlocks`). It never teleports by itself (a
 companion does, below): `/tamed summon` (operators,
 `TamedSummon`) brings every animal of the player's, those in play and those set aside (`WorldPersistence.RecallParked`),
-onto free ground (`StandingSpot`) around it, but for one somebody rides. It is kept
+onto free ground (`StandingSpot`; `Animal.PlaceBeside`, a glider into free air) around it, but for one somebody rides. It is kept
 (`Mob.IsKept`): never faded or despawned, and left out of the natural caps (`IMobPopulation.LivingKept`, still counted
 by the hard cap). Out of every player's play, or over a chunk that unloaded, it is set aside whole
 (`WildlifeManager.ParkTamed` -> `WorldPersistence.Park`, a pending save entry that is never discarded) and comes back
@@ -1426,11 +1439,20 @@ glow layers: `tools/generate-sky-fauna-models.py`.
   whose nose and velocity turn each on its own; and it never `Wanders`, since the shared stroll turns the nose to a random
   point (`RiggedMob.WanderMove`) whatever the kind's own `Locomote` flies to; it looks `LookBlocks` ahead and turns round what is solid, slows and stops rather
   than slides against it, and no shove or nudge moves it. The spawner takes a circle only where its whole ring is loaded and empty
-  (`SkyMantaSpawns.IsOpenRing`). It heeds nobody; hurt, it drifts off and up from the nearest player for `AwaySeconds`
+  (`SkyMantaSpawns.IsOpenRing`), counting only wild ones as company. Hurt, it drifts off and up from the nearest player for `AwaySeconds`
   and then circles where that brought it. Long wingbeats (`fly`) take turns with a glide (`glide`, posture bit 0), and
   now and then it turns over once (`roll`, its one counted action). The bank and the pitch along its climb are drawn only
   (`AnimateCosmetics`), read from how its facing and height change, so a mirror banks by itself. The circle is not saved:
-  a restored one takes a fresh circle beside it (`MantaCircle.Beside`).
+  a restored one takes a fresh circle beside it (`MantaCircle.Beside`). **Lured:** its food held out within `LureNoticeBlocks`
+  calls it off its circle (`Heeds` picks the holder itself, a creative one too). `HoldWary` glides to a place
+  `WaryHoldBlocks` off and hangs there, its nose weaving about the holder; `ComeHungry` comes in and hovers low beside them
+  (`MantaHover.Find`: in sight and in reach, past an island's edge or over the ground, room for the wings first), mates
+  `MateHoverRadians` apart. Which one runs is its `FoodMood`, wary or hungry; rushed while wary, it is off for
+  `SpookAwaySeconds` as from a blow. The food gone, it takes a fresh circle
+  higher up. **Tamed** (`Keep`): it stays by hovering in place, `HoverRiseBlocks` over ground within `StayGroundBlocks`; it
+  follows by circling over its owner, faster the further they are, and comes down beside one who crouches or holds its food or
+  a saddle; it waits `WaitSeconds` after a ride. **Ridden** its wings and bank go by its motion on every side
+  (`TickWings`), whatever the posture byte says.
 - **Cloud sheep** (`CloudSheep`, hp 18, herds of `HerdMin..Max` on a sky meadow with room round it,
   `CloudSheepHerds.HasRoom`). It lets a player walk up to it. `CloudSheepHerds.Update` tells each sheep the middle of the
   others (`Mob.WanderAnchor`), lifts its head at a galeraptor within `RaptorAlertBlocks` and sends it running from one within
@@ -1467,7 +1489,7 @@ glow layers: `tools/generate-sky-fauna-models.py`.
   and keep their facing while they are in the air. `NoseFirstTests` holds all three to it.
 - A mirror gets every counted clip from the attack count and the sit, the float, the wool and the glide from the
   posture byte. `SkyMantaTests`, `CloudSheepTests`, `ShrineFoxTests` (on `Support/SkyIsle`), `ShearServerTests`;
-  `visual-examples/sky-fauna.json` (`VOXEL_TIME=147`) films all three. Known gap: no sounds of their own (they borrow
+  `visual-examples/sky-fauna.json` (`VOXEL_TIME=147`) films all three, `manta-riding.json` the manta lured and ridden. Known gap: no sounds of their own (they borrow
   the shared hit and death sounds; the shearing plays `equip`, the digging `hit_grass`).
 
 ### Training dummy

@@ -65,14 +65,14 @@ internal sealed class SkyFaunaSpawner(WildlifeManager wildlife)
     }
 
     /// <summary>How many living animals of <paramref name="kind"/> are within <paramref name="radius"/> of
-    /// <paramref name="at"/>, horizontally.</summary>
-    internal static int CountNear(IReadOnlyList<Animal> animals, WildlifeKind kind, Vector3 at, float radius)
+    /// <paramref name="at"/>, horizontally; without <paramref name="kept"/> those somebody tamed do not count.</summary>
+    internal static int CountNear(IReadOnlyList<Animal> animals, WildlifeKind kind, Vector3 at, float radius, bool kept = true)
     {
         var count = 0;
         for (var i = 0; i < animals.Count; i++)
         {
             var animal = animals[i];
-            if (animal.IsDying || animal.Kind != kind) continue;
+            if (animal.IsDying || animal.Kind != kind || (!kept && animal.IsKept)) continue;
             var dx = animal.Position.X - at.X;
             var dz = animal.Position.Z - at.Z;
             if (dx * dx + dz * dz <= radius * radius) count++;

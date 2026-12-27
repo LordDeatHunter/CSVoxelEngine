@@ -361,7 +361,16 @@ internal sealed class WorldPersistence
 
     /// <summary>Sets a tamed animal that left every player's play aside, whole, as a pending saved entry: it is saved with
     /// the world and comes back once a player is near it again (<see cref="RestorePendingEntities"/>), never discarded.</summary>
-    internal void Park(Animal animal) => _pendingMobs.Add(MobSaveCodec.Capture(animal, null));
+    internal void Park(Animal animal) => _pendingMobs.Add(CaptureAnimal(animal));
+
+    // An animal's save data; a mount out over the open void is saved where its ride began (Rides.SavedCenter)
+    private EntitySaveData.MobData CaptureAnimal(Animal animal)
+    {
+        var data = MobSaveCodec.Capture(animal, null);
+        var at = _world.Rides.SavedCenter(animal);
+        data.Position = [at.X, at.Y, at.Z];
+        return data;
+    }
 
     /// <summary>Brings every tamed animal set aside that the player keyed <paramref name="key"/> owns back into the world at
     /// <paramref name="at"/> at once, each with where it was set aside. One the hard mob cap keeps out goes on waiting.
@@ -627,7 +636,7 @@ internal sealed class WorldPersistence
         mobs.AddRange(from t in SkyMobs where !t.IsDead select MobSaveCodec.Capture(t, null, tier: t.Tier));
         // The scarabs a sandworm called are its brood of the moment: the restored worm calls new ones
         mobs.AddRange(from t in _world.Wildlife where !t.IsDead && t is not GiantScarab { IsSummoned: true }
-            select MobSaveCodec.Capture(t, null));
+            select CaptureAnimal(t));
         // A pharaoh is not saved: its pyramid raises it fresh on its throne when a player comes back
         mobs.AddRange(from t in CaveMobs where !t.IsDead && t is not Pharaoh
             select MobSaveCodec.Capture(t, null, tier: t.Tier));

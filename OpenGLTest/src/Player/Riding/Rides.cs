@@ -54,6 +54,7 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
         if (clientMode || animal.Type.Mount is not { } spec || animal.Bond is not { Saddled: true } bond) return false;
         var seat = Taming.SeatFor(bond, spec, world.RightClick.Taming.MaySteer(bond, player));
         if (seat < 0) return false;
+        var start = new RideStart(animal.Position, player.Eye);
         if (Vector3.Distance(player.Eye, animal.Position) > TamingConfig.MountReachBlocks + animal.BodyHalfExtent) return false;
         if (player.Camera is { } camera)
         {
@@ -71,6 +72,7 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
             rider.Position = MountMotion.SeatEye(spec, seat, animal.Feet, animal.Facing);
             rider.ResetFall();
         }
+        if (spec.Glides && seat == 0) animal.RideStart = start;
         world.Sounds.PlayAt("swoosh", animal.Position);
         return true;
     }
@@ -97,7 +99,8 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
         }
         if (!ride.WantsOff) return;
         ride.WantsOff = false;
-        if (!End(ride, place: true, force: false)) world.Toast.Show("No room to get off here");
+        if (!End(ride, place: true, force: false))
+            world.Toast.Show(ride.Spec.Glides ? "No ground here to get off onto" : "No room to get off here");
     }
 
     /// <summary>Takes the local player off its mount where it sits, for a move somewhere else; nothing on foot.</summary>
@@ -110,7 +113,8 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
     /// is a teleport, which ends the ride at the next frame.</summary>
     public void ApplyCorrection(Vector3 eye)
     {
-        if (Camera.Ride is { } ride && Vector3.Distance(eye, ride.LastEye) <= TeleportBlocks)
+        if (Camera.Ride is { } ride
+            && Vector3.Distance(eye, ride.LastEye) <= TeleportBlocks + ride.Spec.Speed * TamingConfig.CorrectionSeconds)
         {
             ride.Correct(Camera, eye);
             return;
@@ -119,9 +123,21 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
     }
 
     /// <summary>Where the local player is saved: its eye, or for a rider a free spot beside the mount (the ride itself
-    /// is not saved, so a world opened again finds the player on its feet).</summary>
+    /// is not saved, so a world opened again finds the player on its feet), and over the open void where it got on.</summary>
     public Vector3 StandingEye() =>
-        Camera.Ride is { } ride ? FindSpot(ride.Mount, ride.Spec) ?? OnTop(ride.Mount, ride.Spec) : Camera.Position;
+        Camera.Ride is { } ride ? StandingEye(ride.Mount, ride.Spec) : Camera.Position;
+
+    /// <summary>Where connected player <paramref name="player"/> is saved: like <see cref="StandingEye()"/>.</summary>
+    public Vector3 StandingEye(ServerPlayer player) =>
+        _serverRides.TryGetValue(player.Id, out var ride) ? StandingEye(ride.Mount, ride.Spec) : player.Position;
+
+    private Vector3 StandingEye(Animal mount, MountSpec spec) =>
+        FindSpot(mount, spec) ?? mount.RideStart?.Eye ?? OnTop(mount, spec);
+
+    /// <summary>Where <paramref name="animal"/> is saved: where it is, or where its ride began for one that flew out over
+    /// the void, where nobody could reach it again.</summary>
+    public Vector3 SavedCenter(Animal animal) =>
+        animal is { RideStart: { } start, Type.Mount: { } spec } && FindSpot(animal, spec) == null ? start.Center : animal.Position;
 
     private void Begin(Camera camera, Animal animal, MountSpec spec, int seat)
     {
@@ -143,7 +159,11 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
         var mount = ride.Mount;
         if (place)
         {
-            if (FindSpot(mount, ride.Spec) is { } spot) Camera.SetPosition(spot);
+            if (FindSpot(mount, ride.Spec) is { } spot)
+            {
+                Camera.SetPosition(spot);
+                mount.RideStart = null;
+            }
             else if (!force) return false;
             else Camera.SetPosition(OnTop(mount, ride.Spec));
         }
@@ -193,8 +213,8 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
         {
             var mount = MountOf(remote.Id, out var seat);
             remote.Ride(mount is { Type.Mount: { } spec }
-                ? (MountMotion.SeatEye(spec, seat, mount.Feet, mount.Facing), spec.Kind, RidePose.YawOf(mount.Facing),
-                    MountSway.SeatOffset(mount, spec, seat))
+                ? (MountMotion.SeatEye(spec, seat, mount.Feet, mount.Facing), spec.Pose, RidePose.YawOf(mount.Facing),
+                    MountSway.SeatOffset(mount, spec, seat, out var tilt), tilt)
                 : null);
         }
     }
@@ -260,7 +280,7 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
         var step = feet - mount.Feet;
         var velocity = gapSeconds > 1e-3f ? step / gapSeconds : Vector3.Zero;
         var look = Vector3Utils.FromYawPitch(yaw, 0f);
-        var backing = velocity.X * look.X + velocity.Z * look.Z < -0.1f;
+        var backing = !ride.Spec.Glides && velocity.X * look.X + velocity.Z * look.Z < -0.1f;
         var facing = MountMotion.FacingAfter(mount.Facing, new Vector2(velocity.X, velocity.Z), backing);
         mount.Carry(feet + new Vector3(0f, mount.BodyHeight * 0.5f, 0f), velocity, facing,
             MountMoveRules.Stands(ride.Spec, mount.BodyHalfExtent, feet, chunks));
@@ -280,15 +300,18 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
     }
 
     /// <summary>Takes connected player <paramref name="playerId"/> off its mount and stands it beside it (its intent,
-    /// or the server's own end of the ride); false when it rides nothing. Whoever else sits on the mount stays.</summary>
-    public bool Dismount(int playerId)
+    /// or the server's own end of the ride); false when it rides nothing. Whoever else sits on the mount stays. One who
+    /// is <paramref name="leaving"/> the game over the open void is put back where the ride began.</summary>
+    public bool Dismount(int playerId, bool leaving = false)
     {
         if (!_serverRides.Remove(playerId, out var ride)) return false;
         ride.Mount.Bond?.Unseat(ride.Seat);
         if (ServerPlayer(playerId) is not { } rider) return true;
         rider.Riding = false;
+        var spot = FindSpot(ride.Mount, ride.Spec);
         if (!rider.IsDead)
-            rider.Position = (FindSpot(ride.Mount, ride.Spec) ?? OnTop(ride.Mount, ride.Spec));
+            rider.Position = spot ?? (leaving ? StandingEye(ride.Mount, ride.Spec) : OnTop(ride.Mount, ride.Spec));
+        if (spot != null) ride.Mount.RideStart = null;
         rider.ResetFall();
         return true;
     }
@@ -327,8 +350,13 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
     private Vector3? FindSpot(Animal mount, MountSpec spec)
     {
         var side = new Vector3(System.MathF.Cos(mount.Facing), 0f, -System.MathF.Sin(mount.Facing));
-        if (!StandingSpot.TryFind(mount.Feet, mount.BodyHalfExtent + PlayerPhysics.PlayerRadius + 0.3f, side, StandingHalf,
-                world.GetChunkManager(), out var center))
+        var chunks = world.GetChunkManager();
+        var beside = mount.BodyHalfExtent + PlayerPhysics.PlayerRadius + 0.3f;
+        // One that never lands sets its rider down on the ground under it too
+        if (!(spec.Glides
+                ? StandingSpot.TryFind(mount.Feet, beside, side, StandingHalf, chunks, out var center, TamingConfig.GlideDismountDropBlocks)
+                  || StandingSpot.TryFind(mount.Feet, 0f, side, StandingHalf, chunks, out center, TamingConfig.GlideDismountDropBlocks)
+                : StandingSpot.TryFind(mount.Feet, beside, side, StandingHalf, chunks, out center)))
             return null;
         return center + new Vector3(0f, Camera.EyeHeight - StandingHalf.Y, 0f);
     }

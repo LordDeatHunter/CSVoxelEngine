@@ -526,7 +526,7 @@ internal sealed class PlayerSessions
     internal void SaveAllPlayers()
     {
         foreach (var player in _state.PlayerList)
-            ServerPlayerSaves.Save(_state.World.SaveStore, player);
+            ServerPlayerSaves.Save(_state.World.SaveStore, player, _state.World.Rides.StandingEye(player));
     }
 
     /// <summary>
@@ -634,7 +634,7 @@ internal sealed class PlayerSessions
         if (!_state.Clients.Remove(client.Id))
             return;
         // A rider leaving is stood beside its mount first, so it is saved on the ground and the mount is free
-        _state.World.Rides.Dismount(client.Id);
+        _state.World.Rides.Dismount(client.Id, leaving: true);
         _state.World.Railway.Forget(client.Id);
         if (_state.Players.Remove(client.Id, out var player))
         {

@@ -5,6 +5,7 @@ using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
+using VoxelEngine.Entities.Wildlife.Sky;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Riding;
@@ -174,6 +175,50 @@ public sealed class RidingTests
         var state = new MountJudgeState();
         var high = new Vector3(8f, 1f + spec.CeilingBlocks + 2f, 8f);
         Assert.Equal(MoveVerdict.Rejected, MountMoveRules.Judge(high, high + new Vector3(0f, 0.5f, 0f), 0.1f, spec, halfWidth, chunks, state));
+    }
+
+    [Fact]
+    public void AGliderComesRoundInAWideTurnTheServerAcceptsAndHasACeilingOnlyUnderTheClouds()
+    {
+        var chunks = OpenGround();
+        var spec = SpecOf(SkyManta.EntityName);
+        var (halfWidth, height) = BodyOf(SkyManta.EntityName);
+        var state = new MountJudgeState();
+
+        // Flat out to the north, then the rider looks right behind
+        var motion = new MountMotion(spec, halfWidth, height, new Vector3(8f, 6f, 8f), 0f);
+        var judged = motion.Feet;
+        var around = 0f;
+        for (var f = 1; f <= 600; f++)
+        {
+            var before = (motion.Feet, motion.Facing);
+            var look = Vector3.Normalize(new Vector3(0.05f, 0f, f < 240 ? -1f : 1f));
+            motion.Step(new RideInput(1f, 0f, look, false, false, false), Dt, chunks);
+            var moved = motion.Feet - before.Feet;
+            Assert.True(MathF.Abs(motion.Facing - before.Facing) <= spec.TurnRate * Dt * 1.01f, "it spun round");
+            if (f > 60)
+            {
+                var nose = new Vector2(-MathF.Sin(motion.Facing), -MathF.Cos(motion.Facing));
+                Assert.True(Vector2.Dot(Vector2.Normalize(new Vector2(moved.X, moved.Z)), nose) > 0.999f, "it slid off its nose");
+            }
+            if (f >= 240) around += MathF.Abs(motion.Facing - before.Facing);
+            if (f % FramesPerState != 0) continue;
+            Assert.Equal(MoveVerdict.Accepted, MountMoveRules.Judge(judged, motion.Feet, FramesPerState * Dt, spec, halfWidth, chunks, state));
+            judged = motion.Feet;
+        }
+        Assert.True(around > 2.5f, $"it only turned {around} radians");
+
+        // Climbing with fresh wings all the way: held near the ground, free in the open sky
+        var low = new MountMotion(spec, halfWidth, height, new Vector3(8f, 6f, 8f), 0f);
+        var high = new MountMotion(spec, halfWidth, height, new Vector3(8f, TamingConfig.OpenSkyY + 1f, 8f), 0f);
+        var up = new RideInput(0f, 0f, -Vector3.UnitZ, true, false, false);
+        for (var f = 0; f < 600; f++)
+        {
+            low.Step(up, Dt, chunks);
+            high.Step(up, Dt, chunks);
+        }
+        Assert.True(low.Feet.Y < 1f + spec.CeilingBlocks + TamingConfig.CeilingSlackBlocks, $"it climbed to {low.Feet.Y}");
+        Assert.True(high.Feet.Y > TamingConfig.OpenSkyY + spec.CeilingBlocks * 2f, $"it was held at {high.Feet.Y}");
     }
 
     [Fact]

@@ -104,6 +104,42 @@ public sealed class SkyMantaTests
     }
 
     [Fact]
+    public void ItsFoodBringsItWithinReachOfWhoeverStandsOnAnIslandAndPutAwayItCirclesAgain()
+    {
+        var isle = new SkyIsle().Lay(-6, -6, 6, 6);
+        var manager = NewManager();
+        var drops = new DropManager();
+        var circle = new MantaCircle(new Vector3(0f, 34f, -6f), SkyMantaConfig.CircleRadiusMinBlocks);
+        var manta = On(manager, circle, 0f);
+        var eye = new Vector3(0.5f, SkyIsle.FeetY + VoxelEngine.Player.Camera.EyeHeight, 0.5f);
+        var holder = new StubTarget(eye) { HeldItem = ContentRegistry.RequireItem("jellyfish_gel").Id };
+
+        for (var t = 0f; t < 45f; t += Dt) manager.Update(Dt, isle.Chunks, drops, [holder]);
+        for (var t = 0f; t < 5f; t += Dt)
+        {
+            manager.Update(Dt, isle.Chunks, drops, [holder]);
+            var way = manta.Position - eye;
+            Assert.True(way.Length() < TamingConfig.MountReachBlocks, $"it hangs {way.Length()} blocks off at {manta.Position}");
+            Assert.True(new Vector2(way.X, way.Z).Length() > SkyMantaConfig.HalfExtent + 0.5f, "it hangs in whoever feeds it");
+        }
+
+        // Tamed, it stays right there, where it can be saddled
+        holder.HeldItem = 0;
+        manta.Tame("");
+        for (var t = 0f; t < 10f; t += Dt) manager.Update(Dt, isle.Chunks, drops, [holder]);
+        Assert.True(Vector3.Distance(manta.Position, eye) < TamingConfig.MountReachBlocks, $"it strayed to {manta.Position}");
+
+        // A wild one goes back to circling
+        var wild = On(manager, circle, 2f);
+        holder.HeldItem = ContentRegistry.RequireItem("jellyfish_gel").Id;
+        for (var t = 0f; t < 5f; t += Dt) manager.Update(Dt, isle.Chunks, drops, [holder]);
+        Assert.Null(wild.Circle);
+        holder.HeldItem = 0;
+        for (var t = 0f; t < TamingConfig.FoodGraceSeconds + 0.5f; t += Dt) manager.Update(Dt, isle.Chunks, drops, [holder]);
+        Assert.NotNull(wild.Circle);
+    }
+
+    [Fact]
     public void ItBanksIntoItsTurnAndNeverPastItsLimit()
     {
         // Facing grows to the left, and a left turn dips the left wing

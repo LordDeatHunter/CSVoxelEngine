@@ -52,7 +52,7 @@ public sealed class PlayerBodyTests
             m.StartUseCharge(UsePose.Eat);
             m.UpdateUseCharge(0.5f);
         }, m => m.Update(Dt, 0f)),
-        ["ride"] = (m => m.SetRide(MountKind.Ground, -90f, Vector3.Zero), m => m.Update(Dt, 0f)),
+        ["ride"] = (m => m.SetRide(RiderPose.Astride, -90f, Vector3.Zero), m => m.Update(Dt, 0f)),
     };
 
     public static TheoryData<string> MotionNames => [.. Motions.Keys];

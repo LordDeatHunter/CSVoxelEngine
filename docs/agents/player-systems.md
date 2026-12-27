@@ -298,11 +298,14 @@ blocks, jumps on Space and swims slowly, floating
 near the surface (`swim`). A flyer (the dragonfly) flies where the camera points, Space climbs and Shift dives, it
 hovers when no key is held, may not rise past `ceiling` blocks over the ground below it (it sinks back down,
 `TamingConfig.CeilingSinkSpeed`) and lands when it reaches the ground; climbing costs stamina; its takeoff and
-landing play the flyer's own clips (`FlyingAnimal.OnCarried`). Ctrl (sneak) gets off, onto a free spot beside the
+landing play the flyer's own clips (`FlyingAnimal.OnCarried`). A flyer that glides (`MountSpec.Glides`, the sky manta;
+`MountMotion.StepGlide`) turns its nose toward the look at its own `turn` at most and flies only along it, slower through a
+hard turn; it gathers speed slowly, S brakes, let go it coasts to a hover, and it holds `GlideClearanceBlocks` over the ground
+instead of landing. The shoulder camera draws back by the mount's `view` (`ShoulderRig`). Ctrl (sneak) gets off, onto a free spot beside the
 mount (`StandingSpot`, the sides first), or stays on with a toast when there is none; a hint toast names the keys
 when the ride begins. The rider takes no fall damage and does not drown or suffocate from the mount's moves; it can
 still attack, use and eat. The ride ends cleanly when either dies, the mount is gone, the player teleports more than
-a few blocks (waystone, `/tp`, respawn) or disconnects; a save writes the rider standing beside its mount
+a few blocks, and the way its mount makes in `CorrectionSeconds` (waystone, `/tp`, respawn) or disconnects; a save writes the rider standing beside its mount
 (`Rides.StandingEye`), never the ride. The pose is `RidePose` (see "Entity animation" in animation.md). While riding,
 either seat, a card in the hotbar's band left of the offhand slot shows the mount's icon, name, health and stamina
 (`UI/Riding/MountCardLayout`, `MountVitals`, `Rendering/Overlays/Riding/MountCardRenderer`, the player's liquid bars;
