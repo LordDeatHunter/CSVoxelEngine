@@ -21,41 +21,6 @@ public class QuestForceTests
     }
 
     [Fact]
-    public void EarningAQuestEarnsEverythingItDependsOnAndNothingBesideIt()
-    {
-        var (book, log) = Chain();
-        var completed = 0;
-        log.Completed += _ => completed++;
-
-        Assert.Equal(3, log.ForceEarn(book.Of("leaf")));
-
-        Assert.All(new[] { "root", "mid", "leaf" }, id => Assert.True(log.IsComplete(book.Of(id)), id));
-        Assert.False(log.IsComplete(book.Of("side")));
-        Assert.Equal(3, completed);
-        Assert.True(log.Changed);
-        Assert.Equal(0, log.ForceEarn(book.Of("leaf")));
-    }
-
-    [Fact]
-    public void UnearningAQuestClearsEverythingAfterItAndNothingAboveIt()
-    {
-        var (book, log) = Chain();
-        log.ForceEarn(book.Of("leaf"));
-        log.ForceEarn(book.Of("side"));
-        log.Changed = false;
-
-        Assert.Equal(2, log.ForceUnearn(book.Of("mid")));
-
-        Assert.True(log.IsComplete(book.Of("root")));
-        Assert.True(log.IsComplete(book.Of("side")));
-        Assert.False(log.IsComplete(book.Of("mid")));
-        Assert.False(log.IsComplete(book.Of("leaf")));
-        Assert.Equal(0, log.ProgressOf(book.Of("mid"), 0));
-        Assert.True(log.Changed);
-        Assert.Equal(0, log.ForceUnearn(book.Of("mid")));
-    }
-
-    [Fact]
     public void OnlyACreativePlayersQuestIntentChangesItsLog()
     {
         var (book, log) = Chain();

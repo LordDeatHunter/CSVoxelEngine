@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Entities;
-using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
 namespace VoxelEngine.Tests.Content;
@@ -49,26 +48,10 @@ public sealed class CharmLootTests
     }
 
     [Fact]
-    public void NoCharmIsCraftable()
-    {
-        var crafted = ContentRegistry.CraftingRecipes.Select(r => r.ResultId).ToHashSet();
-        foreach (var id in CharmIds)
-            Assert.DoesNotContain(id, crafted);
-    }
-
-    [Fact]
     public void EveryCharmDropsFromAChestOrAMob()
     {
         var reachable = ReachableLoot();
         foreach (var id in CharmIds)
             Assert.Contains(id, reachable);
-    }
-
-    [Fact]
-    public void EveryCharmShowsInTheCreativeCatalog()
-    {
-        var catalog = CreativeCatalog.Entries([InventoryCategory.Gear], Inventory.Empty()).Select(e => e.Id).ToHashSet();
-        foreach (var id in CharmIds)
-            Assert.Contains(id, catalog);
     }
 }

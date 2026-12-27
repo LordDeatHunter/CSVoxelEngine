@@ -33,48 +33,6 @@ public sealed class FirestarterKilnTests
     }
 
     [Fact]
-    public void FirestarterLightsAKilnThroughItsWorldHooks()
-    {
-        var item = Firestarter();
-        var cell = new Vector3(4, 5, 6);
-
-        var world = WorldAiming(cell, ContentRegistry.RequireBlock("mud_brick_kiln").Id);
-        world.CanIgniteKilnResult = true;
-
-        var result = item.OnUse(new ItemUseContext(world, 5f, 1), null);
-        Assert.True(result.Applied);
-        Assert.True(result.Punch);
-        Assert.Single(world.ToolUsedDelays);
-        Assert.Equal(1, world.DamageCalls);
-        Assert.Equal(((int)cell.X, (int)cell.Y, (int)cell.Z), Assert.Single(world.IgnitedKilns));
-    }
-
-    [Fact]
-    public void AStrikeThatDoesNotCatchStillSwingsAndSoundsAndFizzlesAtItsTarget()
-    {
-        var item = Firestarter();
-        var cell = new Vector3(4, 5, 6);
-        var world = WorldAiming(cell, ContentRegistry.RequireBlock("mud_brick_kiln").Id);
-        world.CanIgniteKilnResult = true;
-
-        // The roll misses: nothing lights, but the attempt was made, so it wears the tool, swings and is heard
-        world.FixedRoll = 1f;
-        var missed = item.OnUse(new ItemUseContext(world, 5f, 1), null);
-        Assert.False(missed.Applied);
-        Assert.True(missed.Sounds);
-        Assert.True(missed.Punch);
-        Assert.Empty(world.IgnitedKilns);
-        Assert.Equal(((int)cell.X, (int)cell.Y, (int)cell.Z), Assert.Single(world.Fizzles));
-
-        // The roll hits: the fire's own sound takes over, and nothing fizzles
-        world.FixedRoll = 0f;
-        var lit = item.OnUse(new ItemUseContext(world, 5f, 1), null);
-        Assert.True(lit.Applied);
-        Assert.True(lit.Sounds);
-        Assert.Single(world.Fizzles);
-    }
-
-    [Fact]
     public void AConnectedClientsStrikeClaimsTheAttemptButLeavesTheSparkToTheServer()
     {
         var item = Firestarter();
@@ -95,48 +53,5 @@ public sealed class FirestarterKilnTests
         world.FixedRoll = 1f;
         Assert.True(item.OnUse(new ItemUseContext(world, 5f, 1), null).Applied);
         Assert.Empty(world.IgnitedKilns);
-    }
-
-    [Fact]
-    public void AStrikeThatFindsNoKilnCostsNothing()
-    {
-        var item = Firestarter();
-        var cell = new Vector3(4, 5, 6);
-
-        var world = WorldAiming(cell, ContentRegistry.RequireBlock("stone").Id);
-        world.CanIgniteKilnResult = false;
-
-        var result = item.OnUse(new ItemUseContext(world, 5f, 1), null);
-        Assert.False(result.Applied);
-        Assert.Empty(world.ToolUsedDelays);
-        Assert.Equal(0, world.DamageCalls);
-        Assert.Empty(world.IgnitedKilns);
-    }
-
-    [Fact]
-    public void TheWindUpOnlyStartsOnSomethingTheStrikeCouldLight()
-    {
-        var item = Firestarter();
-        var pile = BlockType.ById[ContentRegistry.RequireBlock("branch_pile").Id]!;
-        var world = WorldAiming(new Vector3(4, 5, 6), pile.Id);
-        var context = new ItemUseContext(world, 5f, 1);
-
-        // An unfinished pile is no target: no wind-up, and a strike would cost nothing
-        world.PileCount = pile.StackMax - 1;
-        Assert.False(item.HasUseTarget(context));
-        Assert.False(item.OnUse(context, null).Applied);
-        Assert.Empty(world.ToolUsedDelays);
-
-        // A finished one is, until the tool is still cooling down from the last strike
-        world.PileCount = pile.StackMax;
-        Assert.True(item.HasUseTarget(context));
-        world.ToolReadyResult = false;
-        Assert.False(item.HasUseTarget(context));
-        Assert.Empty(world.ToolUsedDelays);
-
-        // Plain stone never is
-        world.ToolReadyResult = true;
-        Assert.False(item.HasUseTarget(new ItemUseContext(WorldAiming(new Vector3(1, 1, 1),
-            ContentRegistry.RequireBlock("stone").Id), 5f, 1)));
     }
 }

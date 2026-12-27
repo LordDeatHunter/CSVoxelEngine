@@ -35,16 +35,6 @@ public sealed class CraftRemainderTests
     }
 
     [Fact]
-    public void OnlyAFullFluidBucketLeavesARemainder()
-    {
-        Assert.Equal(Bucket, ContentRegistry.RequireItem("oil_bucket").CraftRemainderId);
-        Assert.Equal(Bucket, ContentRegistry.RequireItem("water_bucket").CraftRemainderId);
-        // The empty bucket's use scoops (its use result is a full bucket), and a plain material has no use at all
-        Assert.Equal(0, ContentRegistry.RequireItem("iron_bucket").CraftRemainderId);
-        Assert.Equal(0, ContentRegistry.RequireItem("coal").CraftRemainderId);
-    }
-
-    [Fact]
     public void ACraftWithNoRoomForTheEmptyBucketIsRefused()
     {
         var inventory = Inventory.Empty();

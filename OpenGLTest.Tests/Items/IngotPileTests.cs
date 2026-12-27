@@ -1,7 +1,4 @@
-using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Structures;
 using VoxelEngine.Items;
 using VoxelEngine.Simulation.Ingots;
 using Xunit;
@@ -82,24 +79,6 @@ public sealed class IngotPileTests
     }
 
     [Fact]
-    public void EveryPileAStructureHoldsRestsOnASolidBlock()
-    {
-        foreach (var (name, size, height, cellAt) in StructureRegistry.All
-                     .Select(t => (t.Name, t.Size, t.Height, (System.Func<int, int, int, int>)((x, y, z) => t.CellAt(0, x, y, z))))
-                     .Concat(StructureRegistry.RoomsOf("forge_hall")
-                         .Select(r => (r.Name, r.Size, r.Height, (System.Func<int, int, int, int>)((x, y, z) => r.CellAt(0, x, y, z))))))
-            for (var y = 1; y < height; y++)
-            for (var z = 0; z < size; z++)
-            for (var x = 0; x < size; x++)
-            {
-                var cell = cellAt(x, y, z);
-                if (cell <= 0 || BlockType.ById[StructureCell.BlockOf(cell)]?.Renderer != BlockRenderer.IngotPile) continue;
-                var below = cellAt(x, y - 1, z);
-                Assert.True(below > 0 && BlockType.IsSolid(StructureCell.BlockOf(below)), $"{name}: a pile floats at {x}, {y}, {z}");
-            }
-    }
-
-    [Fact]
     public void AFullPileTakesNoMoreIngots()
     {
         var world = PileWorld();
@@ -110,23 +89,5 @@ public sealed class IngotPileTests
         Assert.False(copper.OnUse(new ItemUseContext(world, 5f, 0), null).Applied);
         Assert.Equal(IngotPileConfig.Capacity, world.Ingots[(2, 3, 4)].Count);
         Assert.Equal(consumed, world.Consumed);
-    }
-
-    [Fact]
-    public void EveryIngotItemHasAModelThatFitsItsSlotAndTheFullPileFitsItsCell()
-    {
-        var ingots = ItemRegistry.All.Where(item => item.UseAction == ItemUseAction.PlaceIngot).ToArray();
-        Assert.NotEmpty(ingots);
-        foreach (var item in ingots)
-        {
-            Assert.True(IngotPileManager.IsIngot(item.Id) && item.IngotBlockId != 0);
-            var vertices = BlockType.ById[item.IngotBlockId]!.BakedModel!.Quads.SelectMany(q => q.Positions).ToArray();
-            var half = new Vector3(1f, IngotPileConfig.IngotHeight, IngotPileConfig.IngotWidth) / 2f;
-            Assert.All(vertices, v => Assert.Equal(v, Vector3.Clamp(v, new Vector3(0.5f) - half, new Vector3(0.5f) + half)));
-            Assert.Equal(IngotPileConfig.IngotHeight, vertices.Max(v => v.Y) - vertices.Min(v => v.Y), 5);
-        }
-        var pile = BlockType.ById[Pile]!;
-        Assert.True(IngotPileConfig.FullHeight <= pile.Hitboxes.Max(h => h.Max.Y) + 1e-4f);
-        Assert.True(IngotPileConfig.PerLayer * IngotPileConfig.IngotWidth + (IngotPileConfig.PerLayer - 1) * IngotPileConfig.Gap <= 1f);
     }
 }

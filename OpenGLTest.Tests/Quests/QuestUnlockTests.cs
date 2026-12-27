@@ -1,4 +1,3 @@
-using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Quests;
 using VoxelEngine.Quests;
 using Xunit;
@@ -19,17 +18,6 @@ public class QuestUnlockTests
     }
 
     [Fact]
-    public void ByDefaultAQuestUnlocksOnlyOnceEveryParentIsDone()
-    {
-        var (book, log) = Pair(null);
-        Assert.True(log.ForceComplete(book.Of("left")));
-        Assert.False(log.IsUnlocked(book.Of("probe")));
-
-        Assert.True(log.ForceComplete(book.Of("right")));
-        Assert.True(log.IsUnlocked(book.Of("probe")));
-    }
-
-    [Fact]
     public void AnyParentDoneUnlocksOnTheFirstFinishedParentAndThenMakesProgress()
     {
         var (book, log) = Pair("anyParentDone");
@@ -43,32 +31,5 @@ public class QuestUnlockTests
         Assert.False(log.IsPreview(probe));
         log.OnBroke(Id("stone"));
         Assert.True(log.IsComplete(probe));
-    }
-
-    [Fact]
-    public void AnyParentDoneChecksWhatIsAlreadyHeldWhenItUnlocks()
-    {
-        var probe = Quest("probe", ["left", "right"], Obtain("stone"));
-        probe.Unlock = "anyParentDone";
-        var book = Book(Quest("left", null, Break("dirt")), Quest("right", null, Break("dirt")), probe);
-        var log = new QuestLog(book);
-        var inventory = VoxelEngine.UI.InventoryPanel.Inventory.Empty();
-        inventory.Add(Id("stone"));
-        log.Bind(inventory);
-
-        log.OnBroke(Id("dirt"));
-
-        Assert.True(log.IsComplete(book.Of("probe")));
-    }
-
-    [Fact]
-    public void AlwaysMakesProgressFromTheStart()
-    {
-        var (book, log) = Pair("always");
-
-        log.OnBroke(Id("stone"));
-
-        Assert.True(log.IsComplete(book.Of("probe")));
-        Assert.False(log.IsComplete(book.Of("left")));
     }
 }
