@@ -12,6 +12,7 @@ using VoxelEngine.Commands;
 using VoxelEngine.Commands.Definitions;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Dungeons;
+using VoxelEngine.Content.Quests;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Content.StatusEffects;
@@ -6060,6 +6061,31 @@ public sealed class GameServerTests : IDisposable
 
         Assert.Equal(1, PlayerOf(baker).Inventory.CountFor(recipe.InputId));
         Assert.Equal(before + recipe.ResultCount, PlayerOf(baker).Inventory.CountFor(recipe.ResultId));
+    }
+
+    [Fact]
+    public void AHotStackARemotePlayerThrowsIntoWaterCoolsWholeOnTheServerAndCountsAsTheirQuench()
+    {
+        using var smith = Connect("Smith");
+        var arena = PrepareArena(smith.Server!.Value.Spawn);
+        var log = PlayerOf(smith).Quests;
+        var quest = log.Book.Quests.First(q => q.Requirements.Any(r => r.Kind == QuestRequirementKind.Quench));
+        var cold = quest.Requirements.First(r => r.Kind == QuestRequirementKind.Quench).Id;
+        var hot = HotMetals.HotOf(cold);
+        var water = ContentRegistry.RequireBlock("water").Id;
+        for (var dx = -1; dx <= 1; dx++)
+        for (var dz = -1; dz <= 1; dz++)
+            SetCell(arena.FloorAhead + new Vector3(dx, 0f, dz), water, 0);
+        foreach (var parent in quest.Parents) log.ForceEarn(log.Book.Quests[parent]);
+        GrantAsSurvival(smith, hot, 3);
+        _world.Sounds.ClearPending();
+
+        Assert.True(_world.Throws.ThrowItem(hot, 0, 3, arena.FloorAhead + new Vector3(0.5f, 1.6f, 0.5f), Vector3.Zero, PlayerOf(smith).Inventory));
+        for (var i = 0; i < 100 && _world.Drops.All(d => d.BlockId != cold); i++) Tick(0.02);
+
+        Assert.DoesNotContain(_world.Drops, d => d.BlockId == hot);
+        Assert.Equal(3, _world.Drops.Where(d => d.BlockId == cold).Sum(d => d.Count));
+        Assert.True(log.IsComplete(quest), "the quench quest did not count the cooled heads");
     }
 
     [Fact]

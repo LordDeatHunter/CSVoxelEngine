@@ -172,7 +172,7 @@ Steel is iron carburized in the smeltery:
    fire in the heat band by jumping on it. Each bloom-and-coke pair becomes a [steel bloom](/game/items/steel_bloom); a
    cold fire runs the work back but never loses a bloom.
 3. Forge the steel blooms on the anvil into a hot part: a head, or a coil of steel chain for the armor.
-4. Right-click water with the hot part to quench it into the finished piece, then haft the heads into tools.
+4. Throw the hot part into water ([Q]) to quench it into the finished piece, then haft the heads into tools.
 
 Steel also makes the gears and springs of the later [machines](/game/machines), which take over the crushing, sawing,
 blowing and hammering of this chain.

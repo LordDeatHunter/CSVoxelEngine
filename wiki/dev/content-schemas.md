@@ -49,7 +49,7 @@ Gear carries an `equip` object: `slot`, `armor`, `modifiers`, `set`, `abilities`
 | Shape, Cut | `recipes/shape/`, `recipes/cut/<result>.json` | `{ input, inputCount, result, count, hits }` (clay by hand, leather on the leather table) |
 | Scrape | `recipes/scrape/<result>.json` | the same with `collectWith`, the item that takes the result off the fleshing beam |
 | Saw, Wash | `recipes/saw/`, `recipes/wash/<input>.json` | `{ input, result, count, byproducts: [{ item, count }] }` |
-| Quench | `recipes/quench/<input>.json` | `{ input, result, count, sfx }` (a hot part, or flour, right-clicked on water; `sfx` replaces the hiss) |
+| Quench | `recipes/quench/<input>.json` | `{ input, result, count, sfx }` (flour, right-clicked on water; `sfx` replaces the hiss; hot metal needs no recipe, it is thrown in) |
 
 A kiln block's `kiln` object holds its station data: `fuelCap`, `meltSpeed`, `canAlloy`, an optional `fuels` tag, and
 for a smeltery `vesselMl` (it holds the metal itself, no crucible) and `carburize` (`{ input, carburizer, result,

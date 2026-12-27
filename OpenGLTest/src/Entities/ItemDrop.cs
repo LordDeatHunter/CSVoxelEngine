@@ -60,7 +60,14 @@ public class ItemDrop
     private const float PickupDelaySeconds = 0.4f;
 
     /// <summary>Block or item id this drop collects as (see <see cref="ItemRegistry.IsItem"/>).</summary>
-    public ushort BlockId { get; }
+    public ushort BlockId { get; private set; }
+
+    /// <summary>The inventory a player threw this drop out of, or null: whom <see cref="Simulation.HotMetalQuench"/> credits.</summary>
+    internal UI.InventoryPanel.Inventory? ThrownFrom { get; set; }
+
+    /// <summary>Water took the heat out of this hot metal: the whole pile is <paramref name="coldId"/> from here on, where it
+    /// lies and as it moves.</summary>
+    internal void CoolInto(ushort coldId) => BlockId = coldId;
 
     /// <summary>
     /// How many of <see cref="BlockId"/> this one drop carries: a pile. A throw or a spill of several of one item spawns
@@ -97,6 +104,7 @@ public class ItemDrop
     {
         var wait = MathF.Max(_pickupDelay - _age, other._pickupDelay - other._age);
         Count += other.Count;
+        ThrownFrom ??= other.ThrownFrom;
         _age = MathF.Min(_age, other._age);
         _pickupDelay = _age + MathF.Max(0f, wait);
     }

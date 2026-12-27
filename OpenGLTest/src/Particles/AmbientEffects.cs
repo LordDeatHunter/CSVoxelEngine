@@ -74,6 +74,7 @@ internal sealed class AmbientEffects
     private readonly GardenMobEffects? _gardenMobs;
     // The steam and hiss of a mob water hurts; null on a headless server
     private readonly WaterScaldEffects? _scalds;
+    private readonly HotMetalQuenchEffects? _quenches;
 
     private Camera Camera => _world.Camera;
 
@@ -110,7 +111,11 @@ internal sealed class AmbientEffects
         if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager, Heave);
         if (!serverMode) _ents = new EntEffects(world, debris, chunkManager, Heave);
         if (!serverMode) _gardenMobs = new GardenMobEffects(world, debris);
-        if (!serverMode) _scalds = new WaterScaldEffects(world, chunkManager, fire);
+        if (!serverMode)
+        {
+            _scalds = new WaterScaldEffects(world, chunkManager, fire);
+            _quenches = new HotMetalQuenchEffects(world, chunkManager, fire, debris);
+        }
     }
 
     /// <summary>The sprite particles of every effect here, drawn by <see cref="Rendering.WorldRenderer"/>.</summary>
@@ -295,7 +300,7 @@ internal sealed class AmbientEffects
     /// of the eye, nearest first and at most <see cref="StatusEffectConfig.MaxParticleEmitters"/> of them,
     /// puffs each of its effects' particle kind (a burning mob's embers) on the campfire particle
     /// instance at about <see cref="StatusEffectConfig.ParticlesPerSecond"/> a second. A mob water is hurting steams
-    /// and hisses too (<see cref="WaterScaldEffects"/>). Cosmetic: singleplayer and a client, never a headless server.
+    /// and hisses too (<see cref="WaterScaldEffects"/>), hot metal in water boils it (<see cref="HotMetalQuenchEffects"/>). Cosmetic: singleplayer and a client, never a headless server.
     /// </summary>
     internal void UpdateStatusParticles(float deltaTime)
     {
@@ -304,6 +309,7 @@ internal sealed class AmbientEffects
         var eye = Camera.RenderEye;
         const float reach = ParticleConfig.FireParticleRadius * ParticleConfig.FireParticleRadius;
         _scalds?.Update(deltaTime, _mobs, eye);
+        _quenches?.Update(deltaTime, eye);
         _statusEmitters.Clear();
         for (var i = 0; i < _mobs.Count; i++)
         {

@@ -1047,7 +1047,8 @@ The rules are `QuestLog`'s (GL-free, one per player; `QuestLogTests`):
 - `craft` counts results through `Inventory.Crafted` (the crafting list's `TryCraft`), and directly through
   `QuestLog.OnCrafted` the last hit of any work station (`BlockInteractions.WorkStationHit`'s `quests`, passed by
   `LeftClickAction` and the server's `IntentReplay.HammerFor`: a forged head, a scraped hide, a cut leather piece) and flour
-  wetted into dough (`QuenchInteraction`); `build` counts a hand-pressed multiblock (`TryConvertMultiblockByHand` ->
+  wetted into dough (`QuenchInteraction`); `quench` counts the cold pieces of hot metal the player threw into water
+  (`HotMetalQuench` -> `QuestLog.OnQuenched`); `build` counts a hand-pressed multiblock (`TryConvertMultiblockByHand` ->
   `QuestLog.OnBuilt`, the anchor id); `break` counts the mined cell only (`LeftClickAction.BreakMined`, `World.BreakBlockFor` on a server; never the
   torches and pebbles it held up); `place` counts the selected block (before a wall mount renames it) in
   `BlockPlacer.PlaceAgainstFace` and the item-use path (`WorldItemUse`); `kill` credits the striker of the blow that takes a

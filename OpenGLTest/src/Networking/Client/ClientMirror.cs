@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
@@ -380,6 +381,8 @@ internal sealed class ClientMirror
             var count = Math.Max(1, netEntity.Health);
             if (_netDrops.TryGetValue(netEntity.Id, out var existing))
             {
+                // Hot metal that cooled in water stays the drop it was, which is what its steam is told by
+                if (HotMetals.IsHot(existing.BlockId) && HotMetals.ColdOf(existing.BlockId) == itemId) existing.CoolInto(itemId);
                 if (existing.BlockId == itemId && existing.Stick == stick && stick == DropStick.None)
                 {
                     existing.MirrorSetState(netEntity.Position, netEntity.Velocity);

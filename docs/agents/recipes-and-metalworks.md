@@ -338,7 +338,10 @@ enter and leave a station:
   ports. Metal that melts goes into a crucible standing in the hearth (or the alloy furnace's own melt) first, and a
   bloom into a working carburizer; a campfire is too weak;
 - melting and carburizing take a hot piece like a cold one.
-Hot metal never cools by itself. It is left out of the creative list, the item search and the guide
+Hot metal never cools by itself: only a **dropped** pile that touches water does (`HotMetalQuench`, authoritative, any fluid whose
+`flow.wets`), whole and in place, so its network id stays (`ItemDrop.CoolInto`) and every client tells from the drop itself that it
+boils (`HotMetalQuenchEffects`: steam, spitting droplets, sparks). The hiss is `SfxLibrary.QuenchGroup`. The thrower
+(`ItemDrop.ThrownFrom`) is credited for a `quench` quest. Right-clicking water does nothing to it. `HotMetalQuenchTests`. It is left out of the creative list, the item search and the guide
 (`give item/hot_<name>` works), and carries its cold form's aspects. A held one counts for an `obtain` quest and a forged
 one for a `craft` quest of the cold piece (`QuestLog`). `HotMetalTests`.
 

@@ -188,7 +188,7 @@ for (const { id, file } of listJson(path.join(rdir, 'bake'))) {
   const d = readJson(file)
   recipes.push({ kind: 'bake', id, count: d.count ?? 1, seconds: d.cookSeconds, outputs: [R(d.result)], inputs: recipeInputs(d, R).map((i) => i.ref) })
 }
-// A hot part from the anvil, finished by right-clicking water with it
+// What a right-click on water wets (flour)
 for (const { id, file } of listJson(path.join(rdir, 'quench'))) {
   const d = readJson(file)
   recipes.push({ kind: 'quench', id, count: d.count ?? 1, outputs: [R(d.result)], inputs: [R(d.input)] })
@@ -444,7 +444,7 @@ iron blooms and coke, and each bloom packed with a coke turns into a steel bloom
 while the fire is in the bloomery's heat band. Keep it there with a [Bellows](/game/blocks/bellows) against one of the
 two tuyeres (the cell beside the middle of either side wall, at the floor); a cold fire runs the work back, but never
 loses a bloom. Collect the steel blooms with an empty hand, forge them on an [anvil](/game/blocks/anvil) into hot parts
-and finish each by right-clicking water with it (see [quenching](/game/reference/crafting#quenching)).`],
+and finish each by throwing it into water, which cools it.`],
   bloomery: ['Smelting', `Right-click crushed iron and coke (it burns nothing else) into it: the ore piles up in the open throat on top of the stack and the fuel beds
 down on the hearth inside the tapping arch in front. Light it with a firestarter. The fire cools on its own; to keep it
 hot, set a [Bellows](/game/blocks/bellows) against one of the two clay nozzles low on the side walls (the tuyeres) and
@@ -611,7 +611,7 @@ const kindText = {
   alloy: ['Alloys', 'Only made in the [alloy furnace](/game/structures/alloy_furnace), on its own: whenever its molten metals make a full set of the parts, they become the same total amount of the result. A metal can be part of several alloys; the one with the most full sets goes first.'],
   carburize: ['Carburizing', 'Iron blooms packed with coke in a lit [alloy furnace](/game/structures/alloy_furnace), kept in the heat band with a bellows at a tuyere, become steel blooms.'],
   forge: ['Anvil', 'Stack the metal on an [anvil](/game/blocks/anvil), pick the recipe with a smithing hammer (right-click), then hammer it out (left-click) in the given number of hits. Iron is forged straight from blooms, each leaving a slag; steel parts come off the anvil hot.'],
-  quench: ['Quenching', 'Right-click water with a hot part from the anvil to harden it into the finished one.'],
+  quench: ['Wetting', 'Right-click water with it in hand.'],
   scrape: ['Fleshing beam', 'Stack hides on a [fleshing beam](/game/blocks/fleshing_beam) and work them with a knife; the scraped hide waits on the beam until salt takes it off (see [leatherworking](/game/leatherworking)).'],
   cut: ['Leather table', 'Stack leather on a [leather table](/game/blocks/leather_table), pick a pattern with a knife and cut it out (see [leatherworking](/game/leatherworking)).'],
   shape: ["Potter's table", "Load a [potter's table](/game/blocks/potters_table) with mudballs, pick the piece with an empty hand (right-click), then hold the left button to shape it in the given number of hits. A raw piece right-clicked back onto the table returns its mudballs."]
