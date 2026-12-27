@@ -157,7 +157,8 @@ Traps:
 Seed 1337, Dynamic, Release, against the organic islands below.
 
 - **Worldgen**, the same sky volume at chunks (-60, -70), (3, 3), (40, -28) and the frost and stones at (28, 190), mean per chunk: first
-  fill 0.122/0.046/0.030/0.048 -> 0.144/0.049/0.036/0.073 ms, again 0.035/0.012/0.010/0.017 -> 0.026/0.011/0.011/0.023 ms (one run each).
+  fill 0.107/0.040/0.025/0.048 -> 0.150/0.046/0.035/0.096 ms, again 0.031/0.010/0.010/0.015 -> 0.040/0.011/0.012/0.024 ms (a pair run back to
+  back; an earlier one agreed). The balancing stones cost the most: their gravel asks the ground three blocks away.
 - **Frame** (RTX 3070, `VOXEL_TIME=147`, two interleaved pairs) over the thickest wood, (-1660, 540, 1700) yaw 45 pitch -30: GPU 3.4 -> 5.4 and
   3.4 -> 5.7 ms. It is foliage: the same view held hardly a tree before. A cell bears at most `SkyGroundConfig.TreeTries` trees.
 
