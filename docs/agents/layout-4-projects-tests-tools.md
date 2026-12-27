@@ -534,8 +534,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   stand elsewhere, raised rivers down before the coast, Legacy kept)
     Sky/                       # the solid cloud patches, the cloud sea, the sky islands, the sky biomes and their
                                #   flora, the sky's own ground (SkyGroundTests; mirrors src/WorldGen/Sky), the storeys
-                               #   (SkyStoreyTests), the cloud batches (SkyCloudBatchTests) and the first band kept exactly (SkyBandIdentityTests against the
-                               #   embedded SkyBandIdentity.csv, taken before the storeys)
+                               #   (SkyStoreyTests), the cloud batches (SkyCloudBatchTests), a Dynamic world's
+                               #   organic islands (OrganicIslandTests) and a Legacy world's sky kept exactly
+                               #   (LegacySkyIdentityTests against the embedded LegacySkyIdentity.csv)
     Outposts/                  # the abandoned outposts: a pure site under its cover, posts, ropes and lanterns held
                                #   across chunk seams, its ore crates of the depth's ores on solid floor off the lanes,
                                #   none in a Legacy world (OutpostTests)

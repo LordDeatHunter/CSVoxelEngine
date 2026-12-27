@@ -35,7 +35,7 @@ public sealed class SkyIslandTests
         for (var gz = -ring; gz <= ring; gz++)
         {
             if (Math.Max(Math.Abs(gx), Math.Abs(gz)) != ring) continue;
-            if (SkyIslands.TryGetIsland(gx, gz, out var island)) found.Add(island);
+            if (LegacySkyIslands.TryGetIsland(gx, gz, out var island)) found.Add(island);
         }
 
         Assert.NotEmpty(found);
@@ -173,7 +173,7 @@ public sealed class SkyIslandTests
         for (var gx = -cells; gx <= cells; gx++)
         for (var gz = -cells; gz <= cells; gz++)
         {
-            var accepted = SkyIslands.TryGetIsland(gx, gz, out var island);
+            var accepted = LegacySkyIslands.TryGetIsland(gx, gz, out var island);
             if (accepted && !SkyIslands.ZoneAt(island.CenterX, island.CenterZ).InZone) outside++;
 
             var zone = SkyIslands.ZoneAt((gx + 0.5f) * SkyIslandConfig.IslandCellBlocks,
@@ -219,7 +219,7 @@ public sealed class SkyIslandTests
         const int Several = 3;
         const float ServedShare = 0.85f;
 
-        Span<SkyIsland> into = stackalloc SkyIsland[256];
+        Span<SkyIsland> into = new SkyIsland[256];
         int points = 0, served = 0;
         for (var x = -3000; x <= 3000; x += SkyIslandConfig.IslandCellBlocks)
         for (var z = -3000; z <= 3000; z += SkyIslandConfig.IslandCellBlocks)
@@ -267,7 +267,7 @@ public sealed class SkyIslandTests
         Assert.True(nearest < float.MaxValue, "no landmass near the origin");
         origins.Add(landmassCenter);
 
-        Span<SkyIsland> into = stackalloc SkyIsland[4 * SkyIslands.MaxIslandsPerBox];
+        Span<SkyIsland> into = new SkyIsland[4 * SkyIslands.MaxIslandsPerBox];
         var most = 0;
         foreach (var (ox, oz) in origins)
         for (var x0 = ox - 1024; x0 < ox + 1024; x0 += 2 * Chunk.Size)
@@ -407,9 +407,9 @@ public sealed class SkyIslandTests
         int openSky = 0, crumbs = 0;
         for (var gx = -40; gx <= 40; gx++)
         for (var gz = -40; gz <= 40; gz++)
-        for (var layer = 0; layer < SkyIslands.Layers; layer++)
+        for (var layer = 0; layer < LegacySkyIslands.Layers; layer++)
         {
-            if (!SkyIslands.TryGetIsland(gx, gz, out var island, layer)) continue;
+            if (!LegacySkyIslands.TryGetIsland(gx, gz, out var island, layer)) continue;
 
             var small = island.Radius < SkyIslandConfig.IslandShapeMinRadius;
             if (!SkyLandmasses.TryFindInfluence(island.CenterX, island.CenterZ, out _, out var weight))
@@ -515,7 +515,7 @@ public sealed class SkyIslandTests
         var y0 = (island.BaseY >> Chunk.SizeShift) * Chunk.Size;
 
         // The union: every island reaching the 32-wide box, each column asked once over that list
-        Span<SkyIsland> union = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
+        Span<SkyIsland> union = new SkyIsland[SkyIslands.MaxIslandsPerBox];
         var count = SkyIslands.CollectIslands(x0 - Chunk.Size, z0, x0 + Chunk.Size - 1, z0 + Chunk.Size - 1, union);
         Assert.True(count > 0);
 
@@ -660,7 +660,7 @@ public sealed class SkyIslandTests
 
     private static SkyIsland[] Collect((int X, int Z) box)
     {
-        Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
+        Span<SkyIsland> islands = new SkyIsland[SkyIslands.MaxIslandsPerBox];
         var count = SkyIslands.CollectIslands(box.X, box.Z, box.X + Chunk.Size - 1, box.Z + Chunk.Size - 1, islands);
         return islands[..count].ToArray();
     }
@@ -671,7 +671,7 @@ public sealed class SkyIslandTests
         var set = new HashSet<(int, int, int)>();
         for (var gx = -20; gx <= 20; gx++)
         for (var gz = -20; gz <= 20; gz++)
-            if (SkyIslands.TryGetIsland(gx, gz, out var island))
+            if (LegacySkyIslands.TryGetIsland(gx, gz, out var island))
                 set.Add(((int)island.CenterX, island.BaseY, (int)island.CenterZ));
         for (var x = 0; x < 256; x += 8)
         for (var z = 0; z < 256; z += 8)

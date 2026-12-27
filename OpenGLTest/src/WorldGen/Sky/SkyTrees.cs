@@ -20,7 +20,8 @@ namespace VoxelEngine.WorldGen.Sky;
 /// (<see cref="GenerationalCache{TKey, TValue}"/>, a pure function of its key) and every chunk it crosses
 /// stamps the part inside itself, so a tree is the same whichever chunk stamps it. Every storey of the sky
 /// (<see cref="SkyStoreys"/>) has its own trees: a cell roots at most one per storey, on that storey's islands only and
-/// inside its band, the first band's with the salt and the roll they always had, so the storeys over it move none of its
+/// inside its band (in a Dynamic world, whose islands stand at any height, the land whose top belongs to the storey,
+/// <see cref="SkyStoreys.OfHeight"/>), the first band's with the salt and the roll they always had, so the storeys over it move none of its
 /// trees.
 /// </summary>
 internal static class SkyTrees
@@ -65,16 +66,19 @@ internal static class SkyTrees
     internal static void Stamp(ushort[] blocks, ref byte[]? state, int worldX0, int worldY0, int worldZ0)
     {
         if (!WriteBand().Reaches(worldY0)) return;
-        // A chunk no island reaches holds no tree root
-        if (SkyIslands.CollectIslands(worldX0, worldZ0, worldX0 + Chunk.Size - 1, worldZ0 + Chunk.Size - 1,
-                stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox], worldY0, worldY0 + Chunk.Size - 1) == 0)
+        // A chunk no island reaches, and none under it by a tree's height, holds no part of a tree
+        var buffer = new SkyIslandBuffer();
+        if (SkyIslands.CollectIslands(worldX0, worldZ0, worldX0 + Chunk.Size - 1, worldZ0 + Chunk.Size - 1, buffer, worldY0 - SkyIslandConfig.SkyTreeRows,
+                worldY0 + Chunk.Size - 1) == 0)
             return;
 
         var yTop = worldY0 + Chunk.Size - 1;
         var live = SkyStoreys.Live;
         for (var storey = 0; storey < live; storey++)
         {
-            if (SkyStoreys.Top(storey) < worldY0 || SkyStoreys.Bottom(storey) > yTop) continue;
+            // An organic island's tree roots in its storey and may grow out of it
+            var headroom = SkyIslands.Organic ? SkyIslandConfig.SkyTreeRows : 0;
+            if (SkyStoreys.Top(storey) + headroom < worldY0 || SkyStoreys.Bottom(storey) > yTop) continue;
             StampStorey(blocks, ref state, worldX0, worldY0, worldZ0, storey);
         }
     }
@@ -131,7 +135,10 @@ internal static class SkyTrees
         if (SkyFlora.IsSparkle(palette, x, z)) return null;
 
         var start = System.Diagnostics.Stopwatch.GetTimestamp();
-        var space = new SkyTreeSpace(x0, z0, CellBlocks, storey);
+        var (minY, maxY) = SkyIslands.Organic
+            ? (top, Math.Min(WorldGenerationConfig.SkyIslandTopY, top + SkyIslandConfig.SkyTreeRows))
+            : (SkyStoreys.Bottom(storey), SkyStoreys.Top(storey));
+        var space = new SkyTreeSpace(x0, z0, CellBlocks, minY, maxY);
         var graph = TreeGrower.GrowToMaturity(species, x, top + 1, z, space);
         var cells = TreeRasterizer.Rasterize(graph, species, space, out var woodCount).ToArray();
         WorldgenStats.AddGrow(System.Diagnostics.Stopwatch.GetTimestamp() - start);
@@ -141,31 +148,48 @@ internal static class SkyTrees
     // Whether a lake island of the storey reaches into the tree cell whose west-north corner is (x0, z0)
     private static bool CrossesLake(int x0, int z0, int storey)
     {
-        Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
+        var buffer = new SkyIslandBuffer();
+        Span<SkyIsland> islands = buffer;
         var count = SkyIslands.CollectIslands(x0, z0, x0 + CellBlocks - 1, z0 + CellBlocks - 1, islands,
             SkyStoreys.Bottom(storey), SkyStoreys.Top(storey));
         for (var k = 0; k < count; k++)
-            if (islands[k].Storey == storey && islands[k].Shape == SkyIslandShape.Lake) return true;
+            if ((islands[k].Plan != null || islands[k].Storey == storey) && islands[k].HasLake) return true;
         return false;
     }
 
     /// <summary>The island of <paramref name="storey"/> a tree in column (x, z) roots on and its top there: where the
-    /// storey's islands stack, the 0..1 <paramref name="roll"/> picks one of them, so land under an overhang grows trees
-    /// too. False in open sky and under a lake's water.</summary>
+    /// storey's land stacks, islands or the spans of one, the 0..1 <paramref name="roll"/> picks one of them, so land under
+    /// an overhang grows trees too. False in open sky and under a lake's water.</summary>
     private static bool TryPickRootIsland(int x, int z, int storey, float roll, out SkyIsland island, out int top)
     {
-        Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
+        var buffer = new SkyIslandBuffer();
+        Span<SkyIsland> islands = buffer;
         var count = SkyIslands.CollectIslands(x, z, x, z, islands, SkyStoreys.Bottom(storey), SkyStoreys.Top(storey));
+        Span<(int Island, int Top)> land = stackalloc (int, int)[SkyIslandGenerator.MaxSpans];
         var holding = 0;
         for (var k = 0; k < count; k++)
-            if (islands[k].Storey == storey && SkyIslandGenerator.TryGetColumn(islands[k], x, z, out _, out _))
-                islands[holding++] = islands[k];
+        {
+            if (islands[k].Plan is { } plan)
+            {
+                foreach (ref readonly var span in plan.Body.At(x, z))
+                    if (span.Water == span.Top && SkyStoreys.OfHeight(span.Top) == storey) land[holding++] = (k, span.Top);
+            }
+            else if (SkyIslandGenerator.TryGetColumn(islands[k], x, z, out _, out var columnTop, out var water)
+                     && (islands[k].IsLandmass && SkyIslands.Organic ? SkyStoreys.OfHeight(columnTop) : islands[k].Storey) == storey)
+            {
+                land[holding++] = (k, water == columnTop ? columnTop : Flooded);
+            }
+        }
 
         island = default;
         top = -1;
         if (holding == 0) return false;
 
-        island = islands[(int)(roll * holding)];
-        return SkyIslandGenerator.TryGetColumn(island, x, z, out _, out top, out var water) && water == top;
+        var (picked, rootTop) = land[(int)(roll * holding)];
+        (island, top) = (islands[picked], rootTop);
+        return rootTop != Flooded;
     }
+
+    // The top of a column that holds water: nothing roots there
+    private const int Flooded = -1;
 }

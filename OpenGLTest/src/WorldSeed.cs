@@ -22,6 +22,7 @@ using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.RailTunnels;
 using VoxelEngine.WorldGen.Sky;
+using VoxelEngine.WorldGen.Sky.Islands;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -197,6 +198,8 @@ public static class WorldSeed
         HotSpringGenerator.ResetCache();
         OilPools.ResetCache();
         GardenPlacement.ResetCache();
+        SkyIslandSites.ResetCache();
+        SkyIslandBodies.ResetCache();
         SkyCitadels.ResetCache();
         SkyCloudBatches.ResetCache();
         SkyTrees.ResetCache();

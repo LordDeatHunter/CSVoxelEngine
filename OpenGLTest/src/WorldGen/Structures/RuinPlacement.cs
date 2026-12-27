@@ -14,6 +14,7 @@ using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Sky;
+using VoxelEngine.WorldGen.Sky.Islands;
 
 namespace VoxelEngine.WorldGen.Structures;
 
@@ -272,7 +273,8 @@ public static class RuinPlacement
     public static void StampSky(ushort[] blocks, ref byte[]? state, int worldX0, int worldY0, int worldZ0)
     {
         if (StructureRegistry.Of(StructureKind.Sky).Count == 0) return;
-        Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
+        var buffer = new SkyIslandBuffer();
+        Span<SkyIsland> islands = buffer;
         var count = CollectIslandsReaching(worldX0, worldY0, worldZ0, islands);
         for (var k = 0; k < count; k++)
         {
@@ -294,14 +296,17 @@ public static class RuinPlacement
     private static bool SkyRuinKeepsChest(in SkyIsland island) =>
         SplitMix64.Unit(SkyHash(island), 5) < WorldFeatureConfig.RuinSkyChestChance;
 
-    /// <summary>The hash an island's ruin rolls from: its center column and the seed.</summary>
+    /// <summary>The hash an island's ruin rolls from: an organic island's own roll, else its center column and the seed.</summary>
     internal static ulong SkyHash(in SkyIsland island) =>
+        island.Plan is { } plan ? SplitMix64.Mix(plan.Hash ^ SkySalt) :
         SplitMix64.Hash((int)MathF.Floor(island.CenterX), (int)MathF.Floor(island.CenterZ), WorldGenerationConfig.Seed ^ SkySalt);
 
     /// <summary>Whether the island's hash passes the sky ruin chance (the cheap first test of <see cref="TryFindSkySite"/>).</summary>
-    internal static bool SkyRuinRolls(ulong hash) => SplitMix64.Unit(hash, 0) < WorldFeatureConfig.RuinSkyChance;
+    internal static bool SkyRuinRolls(in SkyIsland island, ulong hash) => SplitMix64.Unit(hash, 0)
+        < (island.Plan != null ? WorldFeatureConfig.RuinOrganicIslandChance : WorldFeatureConfig.RuinSkyChance);
 
-    /// <summary>The ruin an island holds, centered on its center column: false when its roll fails or its top is not level
+    /// <summary>The ruin an island holds, on a level spot of an organic island
+    /// (<see cref="SkyIslandGround.TryFindLevel"/>), else centered on its center column: false when its roll fails or its top is not level
     /// across the whole footprint (every column an island column, within <see cref="WorldFeatureConfig.RuinSkyMaxStep"/>).</summary>
     internal static bool TryFindSkySite(in SkyIsland island, out StructureTemplate template, out int turns, out int x,
         out int z, out int top)
@@ -312,26 +317,29 @@ public static class RuinPlacement
         z = (int)MathF.Floor(island.CenterZ);
         var hash = SkyHash(island);
         turns = TurnsOf(hash);
-        if (!SkyRuinRolls(hash)) return false;
-        return StructureRegistry.TryPick(StructureKind.Sky, null, SplitMix64.Unit(hash, 4), out template)
-               && TrySkyTop(island, template, x, z, out top);
+        if (!SkyRuinRolls(island, hash)) return false;
+        if (!StructureRegistry.TryPick(StructureKind.Sky, null, SplitMix64.Unit(hash, 4), out template)) return false;
+        return island.Plan != null
+            ? SkyIslandGround.TryFindLevel(island, template.Half, WorldFeatureConfig.RuinSkyMaxStep, hash, out x, out z, out top)
+            : TrySkyTop(island, template, x, z, out top);
     }
 
     /// <summary>The island top under <paramref name="template"/> centered on (x, z): false unless every footprint column is an
-    /// island column within <see cref="WorldFeatureConfig.RuinSkyMaxStep"/> of the center's top, and on a lake island,
-    /// whose middle is its lake; false too where a Lost Garden's plate is.</summary>
+    /// island column within <see cref="WorldFeatureConfig.RuinSkyMaxStep"/> of the center's top, in an organic island's water
+    /// and on a Legacy world's lake island, whose middle is its lake; false too where a Lost Garden's plate is.</summary>
     internal static bool TrySkyTop(in SkyIsland island, StructureTemplate template, int x, int z, out int top)
     {
         top = 0;
         if (island.Shape == SkyIslandShape.Lake) return false;
         if (island.IsLandmass && GardenPlacement.Covers(island, x, z, template.Half)) return false;
         if (!SkyIslandGenerator.TryGetColumn(island, x, z, out _, out top)) return false;
+        var dryOnly = island.Plan != null;
         var half = template.Half;
         for (var dx = -half; dx <= half; dx++)
         for (var dz = -half; dz <= half; dz++)
         {
-            if (!SkyIslandGenerator.TryGetColumn(island, x + dx, z + dz, out _, out var columnTop)
-                || Math.Abs(columnTop - top) > WorldFeatureConfig.RuinSkyMaxStep)
+            if (!SkyIslandGenerator.TryGetColumn(island, x + dx, z + dz, out _, out var columnTop, out var water)
+                || Math.Abs(columnTop - top) > WorldFeatureConfig.RuinSkyMaxStep || (dryOnly && water != columnTop))
                 return false;
         }
         return true;
@@ -341,7 +349,8 @@ public static class RuinPlacement
     /// Lets a test (or any reader of the island point query) set aside the cells a structure owns.</summary>
     internal static bool SkyRuinOwns(int x, int y, int z)
     {
-        Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
+        var buffer = new SkyIslandBuffer();
+        Span<SkyIsland> islands = buffer;
         var count = SkyIslands.CollectIslands(x, z, x, z, islands);
         for (var k = 0; k < count; k++)
         {

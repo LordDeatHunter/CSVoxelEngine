@@ -152,6 +152,19 @@ Traps:
 
 ### Measured baselines
 
+#### 2026-12-27 Organic sky islands (branch sky-shape, a busy shared desktop, rough)
+
+Default seed, Dynamic, Release, before (the disc islands) and after builds interleaved twice.
+
+- **Worldgen**, the whole sky volume over 12 x 12 chunk columns at chunks (-60, -70), (3, 3) and (40, -28), mean per chunk (the after
+  column is the better of two runs, one was loaded): first fill 0.065/0.048/0.038 -> 0.029/0.024/0.022 ms, again 0.044/0.041/0.039 ->
+  0.013/0.013/0.011 ms, with about four times the solid cells. An island's body is built once (mean 1.6 ms, great ones 7.8) and read by
+  every chunk, where a disc's columns were worked out in each. `WorldgenCostProbe.DynamicSkyVolumeCost` measures the same.
+- **Frame** (RTX 3070, Ultra, `VOXEL_TIME=147`, median of eight seconds): over the landmass at (-600, 520, 770) 2.31 -> 2.67 ms (433 -> 375
+  fps, one pair), between islands at (-200, 700, 200) 1.09 -> 1.80 ms (915 -> 555 fps, two equal pairs). All of it is GPU time and follows the
+  land in view (54 -> 192 chunks drawn between the islands, where the old view was nearly empty sky): `lodPass` +0.24 ms, `shadowNear`
+  +0.22, `worldPass` +0.15. Thinning the islands over y 640 (`SkyIslandBodyConfig.ThinFromY`) had taken it from 2.12 to 1.80 ms.
+
 #### 2026-12-25 OpenGL against Vulkan (dev desktop, branch vulkan-backend)
 
 RTX 3070 (driver 621.47), i5-12600KF, 1920x1080, High, VSync off, `VOXEL_TIME=147`, Release on .NET 10, `tools/perf-bench.py`, 4 interleaved

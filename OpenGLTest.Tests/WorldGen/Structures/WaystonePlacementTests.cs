@@ -172,7 +172,7 @@ public sealed class WaystonePlacementTests
         for (var gx = -60; gx < 60 && found < 3; gx++)
         for (var gz = -60; gz < 60 && found < 3; gz++)
         {
-            if (!SkyIslands.TryGetIsland(gx, gz, out var island)) continue;
+            if (!LegacySkyIslands.TryGetIsland(gx, gz, out var island)) continue;
             if (!WaystonePlacement.TryFindSky(island, out var ruin, out var waystone)) continue;
             found++;
             Assert.True(WaystonePlacement.TryFindSky(island, out var r, out var w));

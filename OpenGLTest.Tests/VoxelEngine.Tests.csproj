@@ -21,7 +21,7 @@
 
     <ItemGroup>
         <EmbeddedResource Include="WorldGen/LegacyEa201Identity.csv" />
-        <EmbeddedResource Include="WorldGen/Sky/SkyBandIdentity.csv" />
+        <EmbeddedResource Include="WorldGen/Sky/LegacySkyIdentity.csv" />
     </ItemGroup>
 
 </Project>

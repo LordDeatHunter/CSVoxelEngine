@@ -228,16 +228,6 @@ public static class SkyIslandConfig
     /// lowest and the highest step lies in two storeys and no empty layer shows between them.</summary>
     public const int UpperStoreyStep = 120;
 
-    /// <summary>The ordinary island layers of the first upper storey: more than the others, because the heights just
-    /// over the first band lie in that storey alone.</summary>
-    public const int LowUpperIslandLayers = 3;
-
-    /// <summary>The ordinary island layers of every other upper storey.</summary>
-    public const int UpperIslandLayers = 2;
-
-    /// <summary>The crumb layers (rolled only round a landmass of the storey's heights) of every upper storey.</summary>
-    public const int UpperCrumbLayers = 2;
-
     /// <summary>The share of landmass cells that roll a high landmass over the first band (salt "SKYH"); its base height
     /// is skewed low (<see cref="HighLandmassHeightSkew"/>), so the big land grows rarer the higher one climbs.</summary>
     public const float HighLandmassChance = 0.45f;
@@ -245,8 +235,8 @@ public static class SkyIslandConfig
     /// <summary>The exponent on the 0..1 roll of a high landmass's base over its band: over 1 keeps most low.</summary>
     public const float HighLandmassHeightSkew = 1.6f;
 
-    /// <summary>How far a high landmass's base may lie outside an upper storey's band and still gather that storey's
-    /// crumbs and denser islands round it.</summary>
+    /// <summary>How far a high landmass's base may lie outside an upper storey's band and still be that storey's
+    /// mob zone.</summary>
     public const int HighLandmassStoreySlack = 40;
 
     // --- Landmasses: great floating continents, one hashed candidate per big cell (SkyLandmasses) ---
@@ -256,6 +246,9 @@ public static class SkyIslandConfig
 
     /// <summary>Chance a landmass cell rolls a candidate.</summary>
     public const float LandmassChance = 1f;
+
+    /// <summary>The same in a Dynamic world, whose organic islands fill the sky between: the great land is rarer.</summary>
+    public const float DynamicLandmassChance = 0.75f;
 
     /// <summary>Skew of the landmass size roll toward small.</summary>
     public const float LandmassSizeSkew = 1.0f;
@@ -373,6 +366,26 @@ public static class SkyIslandConfig
     /// <summary>Share of the plate spacing over which a plate's underside thickens to its full keel.</summary>
     public const float PlateKeelRampShare = 0.4f;
 
+    // --- A Dynamic world's plates (SkyPlateLand): rounded hulls under rolling, uneven tops ---
+
+    /// <summary>The blocks in from a plate's rim over which its hull rounds down to its depth, as a share of its landmass's
+    /// plate spacing.</summary>
+    public const float HullRampShare = 0.42f;
+
+    /// <summary>The share of a hull's depth that its lumps take away at the most, and their wavelength's frequency.</summary>
+    public const float HullLumpShare = 0.5f;
+    public const float HullLumpFrequency = 1f / 85f;
+
+    /// <summary>The blocks in from a rim over which the land rounds up to its height.</summary>
+    public const float LandShoulderBlocks = 16f;
+
+    /// <summary>The share of a plate's relief that lies in broad hills, the rest in knolls, and the knolls' frequency.</summary>
+    public const float LandHillShare = 0.66f;
+    public const float LandKnollFrequency = 1f / 34f;
+
+    /// <summary>Over this value of its own slow noise a patch of a plate's underside carries stalactites.</summary>
+    public const float HullDripThreshold = 0.62f;
+
     // --- Sky biomes (L-13): meadow and frost highland, by a coherent 2D noise at the island's center ---
 
     /// <summary>Frequency of the sky biome noise: regions hundreds of blocks across, about a zone's size.</summary>
@@ -413,6 +426,9 @@ public static class SkyIslandConfig
     /// <summary>How far inside its cell's sides a sky tree's root stands.</summary>
     public const int SkyTreeCellMargin = 4;
 
+    /// <summary>The rows over its root a tree of a Dynamic world's island may grow in.</summary>
+    public const int SkyTreeRows = 48;
+
     /// <summary>The chance a meadow tree cell roots a sky oak.</summary>
     public const float MeadowTreeChance = 0.45f;
 
@@ -439,7 +455,7 @@ public static class SkyIslandConfig
     /// <summary>Frequency of the noise that roughens the sea's top.</summary>
     public const float CloudSeaDetailFrequency = 1f / 18f;
 
-    // --- Cloud batches: bounded chunky cumulus between the islands (SkyCloudBatches, Dynamic only) ---
+    // --- Cloud batches: bounded puffy clouds between the islands (SkyCloudBatches, Dynamic only) ---
 
     /// <summary>Master switch for the cloud batches.</summary>
     public const bool CloudBatchesEnabled = true;
@@ -455,9 +471,20 @@ public static class SkyIslandConfig
     public const int CloudBatchSlotHeight = 130;
 
     /// <summary>The chance a cell's slot holds a free batch.</summary>
-    public const float CloudBatchChance = 0.3f;
+    public const float CloudBatchChance = 0.25f;
 
-    /// <summary>Smallest and largest horizontal radius of a free batch (12 to 70 blocks across).</summary>
+    /// <summary>How many places in its cell and slot a free cloud tries.</summary>
+    public const int CloudBatchTries = 4;
+
+    /// <summary>The share of the free clouds that are worms, the least and most length of one along its path and the least
+    /// and most thickness of its puffs, in blocks.</summary>
+    public const float CloudWormShare = 0.2f;
+    public const float CloudWormMinLength = 20f;
+    public const float CloudWormMaxLength = 60f;
+    public const float CloudWormMinThickness = 3f;
+    public const float CloudWormMaxThickness = 7f;
+
+    /// <summary>Smallest and largest horizontal radius of a free lobed cloud (12 to 70 blocks across).</summary>
     public const float CloudBatchMinRadius = 6f;
 
     /// <inheritdoc cref="CloudBatchMinRadius"/>
@@ -470,13 +497,18 @@ public static class SkyIslandConfig
     public const int CloudBatchGap = 6;
 
     /// <summary>How flat a lobe is: its vertical radius over its horizontal one.</summary>
-    public const float CloudLobeFlatness = 0.7f;
+    public const float CloudLobeFlatness = 0.6f;
+
+    /// <summary>The same of a collar, a wide shallow bowl, and the share of its radius its main lobe takes: the rest is left
+    /// to the smaller lobes that break up its outline.</summary>
+    public const float CloudNestFlatness = 0.4f;
+    public const float CloudNestMainShare = 0.74f;
 
     /// <summary>The chance a cell's slot first tries to wrap one of its small islands in a cloud collar.</summary>
     public const float CloudNestChance = 0.25f;
 
     /// <summary>Largest nominal radius of an island a collar may wrap.</summary>
-    public const float CloudNestMaxIslandRadius = 16f;
+    public const float CloudNestMaxIslandRadius = 18f;
 
     /// <summary>How far a collar reaches past its island's nominal radius, at least and at most.</summary>
     public const float CloudNestMinMargin = 5f;

@@ -219,6 +219,8 @@ public static class WorldFeatureConfig
     public const float RuinUndergroundChance = 0.3f;
     public const float RuinHellChance = 0.35f;
     public const float RuinSkyChance = 0.2f;
+    // The same on a Dynamic world's organic islands: there are far more of them, and nearly each has level ground
+    public const float RuinOrganicIslandChance = 0.06f;
     // The share of sky ruins that keep their loot chest (the rest stand with the chest left out)
     public const float RuinSkyChestChance = 0.25f;
     // The largest ground step across a surface ruin footprint, and across a sky island top under one
@@ -310,6 +312,8 @@ public static class WorldFeatureConfig
     public static readonly bool CitadelsEnabled = WorldgenSwitches.IsOn("Citadels");
     public const int CitadelCellShift = 10;
     public const float CitadelChance = 0.7f;
+    // The same per storey of a Dynamic world, whose close islands nearly always hold a site
+    public const float CitadelDynamicChance = 0.09f;
     // How far from the cell's rolled point the keep's island may lie, and how far from the keep a tower's island
     public const int CitadelSearchRadius = 160;
     public const int CitadelLinkMaxDistance = 150;

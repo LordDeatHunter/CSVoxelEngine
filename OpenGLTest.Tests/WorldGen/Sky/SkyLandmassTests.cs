@@ -38,7 +38,7 @@ public sealed class SkyLandmassTests
         var found = new List<SkyIsland>();
         for (var gx = cx - span; gx <= cx + span; gx++)
         for (var gz = cz - span; gz <= cz + span; gz++)
-            if (SkyIslands.TryGetIsland(gx, gz, out var island)) found.Add(island);
+            if (LegacySkyIslands.TryGetIsland(gx, gz, out var island)) found.Add(island);
         return found;
     }
 
@@ -178,7 +178,7 @@ public sealed class SkyLandmassTests
     public void AStackedColumnStampsWhatThePointQuerySays()
     {
         var landmass = Biggest();
-        Span<(int Bottom, int Top)> spans = stackalloc (int Bottom, int Top)[SkyIslands.MaxIslandsPerBox];
+        Span<(int Bottom, int Top)> spans = stackalloc (int Bottom, int Top)[SkyIslandGenerator.MaxSpans];
         foreach (var island in IslandsAround(landmass))
         {
             var x = (int)island.CenterX;
@@ -224,7 +224,7 @@ public sealed class SkyLandmassTests
         for (var gx = cx - span; gx <= cx + span; gx++)
         for (var gz = cz - span; gz <= cz + span; gz++)
         {
-            if (!SkyIslands.TryGetIsland(gx, gz, out var island)) continue;
+            if (!LegacySkyIslands.TryGetIsland(gx, gz, out var island)) continue;
             var dx = island.CenterX - landmass.CenterX;
             var dz = island.CenterZ - landmass.CenterZ;
             if (dx * dx + dz * dz < (landmass.Radius + fringe) * (landmass.Radius + fringe)
