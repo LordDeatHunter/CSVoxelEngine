@@ -609,6 +609,13 @@ the ground marks, their wire, the roots and boulders posed from them and the cue
   loaded and nothing stands where its trunk goes; one asleep with nobody within `SetAsideBlocks` is set aside (`ForestEntManager.Park`). A slain one's cell is kept in
   `stations.json` (`StationSaveData.Ents`) and its site stays empty for good. An awake one is not saved: it is a whole tree after
   a reload. `/locate ent` (`StructureLocator.TryFindEnt`) lands before its face and passes over slain ones.
+- **Planted**: a **suspicious acorn** (`suspicious_acorn`, `use.action: "summon"`; one in five of the acorns a frightened
+  squirrel drops, `WildlifeConfig.SquirrelSuspiciousShare`) grows one on the aimed soil cell (`ForestEntManager.CanPlantAt`: the
+  `soil` tag, a block of room round the body, the trunk's column free of all but leaves up to `CrownTop`, no other ent within
+  `PlantApartBlocks`; not in the Lost Garden). It is `Sprouting` for `SproutSeconds`, asleep and unhurt, its oak scaled up from
+  the foot (`Grown`, `EntOakPasses.GrowthOf`), then wakes by itself. Sprouting is a bit of its packed stance; a mirror runs the
+  clock itself. It has no site, so its death is not remembered and, asleep again with nobody near, it is gone.
+  `visual-examples/suspicious-acorn.json`.
 - **Axes**: an entity file's `toolDamage` maps an item tag to a factor on every blow dealt with such an item (punch, blade,
   thrown), applied in `MobStrikes.StrikeMob` (`EntityType.ToolFactor`), so singleplayer and a server agree. A factor above 1
   also plays the file's `toolSfx` and knocks chips of the mob's `blood` color off it (`JuiceConfig.ToolChip*`; the striker's

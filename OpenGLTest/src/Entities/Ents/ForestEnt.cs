@@ -33,6 +33,7 @@ public sealed class ForestEnt : GardenBoss
     private const float GaitSwitchSeconds = 0.5f;
 
     private const int RagingBit = 1;
+    private const int SproutingBit = 2;
 
     // The clip of each move, in EntMove's order
     private static readonly string[] Clips = ["rise", "settle", "slam", "sweep", "grasp", "shake", "stomp", "rage"];
@@ -45,6 +46,9 @@ public sealed class ForestEnt : GardenBoss
     ];
 
     private static readonly Vector3 RageLinear = ColorSpace.SrgbToLinear(JuiceConfig.GardenRageColor);
+
+    // How long it has been growing out of the acorn it was planted as
+    private float _sprouted;
 
     // Long past, for a mirror that first sees it in the middle of a fight
     private float _sinceMove = float.MaxValue;
@@ -83,6 +87,13 @@ public sealed class ForestEnt : GardenBoss
     /// bar.</summary>
     public bool IsChanging => Animation.IsPlaying(ClipOf(EntMove.Rise)) || Move == EntMove.Settle;
 
+    /// <summary>Whether it is still growing out of the ground, from an acorn somebody planted (<see cref="Sprout"/>). It is
+    /// asleep meanwhile, but nothing wakes it before it is grown; then it wakes by itself.</summary>
+    public bool Sprouting { get; private set; }
+
+    /// <summary>How much of its oak has grown, 0 to 1; 1 for one nobody planted.</summary>
+    public float Grown => Sprouting ? MathUtils.Clamp01(_sprouted / ForestEntConfig.SproutSeconds) : 1f;
+
     /// <summary>Whether it is drawn as the oak it passes for rather than as itself.</summary>
     public bool StandsAsOak => Dormant;
 
@@ -106,7 +117,7 @@ public sealed class ForestEnt : GardenBoss
         1f - MathUtils.SmoothStep(ForestEntConfig.CrownFallFrom, ForestEntConfig.CrownFallTo, risen);
 
     /// <summary>As an oak it shows only what gives it away; the tree itself is drawn from blocks.</summary>
-    public override bool ShowsPart(string part) => !StandsAsOak || part is TellFacePart or TellRootPart;
+    public override bool ShowsPart(string part) => !StandsAsOak || (!Sprouting && part is TellFacePart or TellRootPart);
 
     /// <summary>The clip of <paramref name="move"/>.</summary>
     public static string ClipOf(EntMove move) => Clips[(int)move];
@@ -165,6 +176,17 @@ public sealed class ForestEnt : GardenBoss
         HomeYaw = yaw;
         GoHome();
     }
+
+    /// <summary>Has it grow from nothing on its place, to wake as soon as it is a whole tree.</summary>
+    internal void Sprout()
+    {
+        Sprouting = true;
+        _sprouted = 0f;
+        Cue(GardenBossCue.Sprout);
+    }
+
+    /// <summary>Ends its growing, for its fight to wake it.</summary>
+    internal void FinishSprouting() => Sprouting = false;
 
     /// <summary>Stands it on its place as it sleeps there.</summary>
     internal void GoHome()
@@ -262,6 +284,7 @@ public sealed class ForestEnt : GardenBoss
     /// <summary>Slain in its sleep it falls as itself, not as the oak it passes for, which would only be gone.</summary>
     public override void Slay()
     {
+        FinishSprouting();
         if (Dormant) Wake(1);
         base.Slay();
     }
@@ -269,10 +292,16 @@ public sealed class ForestEnt : GardenBoss
     // --- The wire ---
 
     /// <inheritdoc />
-    protected override int PackStance() => Raging ? RagingBit : 0;
+    protected override int PackStance() => (Raging ? RagingBit : 0) | (Sprouting ? SproutingBit : 0);
 
     /// <inheritdoc />
-    protected override void MirrorStance(int stance) => Raging = (stance & RagingBit) != 0;
+    protected override void MirrorStance(int stance)
+    {
+        Raging = (stance & RagingBit) != 0;
+        var sprouting = (stance & SproutingBit) != 0;
+        if (sprouting && !Sprouting) Sprout();
+        else if (!sprouting) FinishSprouting();
+    }
 
     /// <inheritdoc />
     protected override int StanceShowing(string clip) => 0;
@@ -296,6 +325,7 @@ public sealed class ForestEnt : GardenBoss
     protected override void TickCooldowns(float scaledDelta)
     {
         _sinceMove += scaledDelta;
+        _sprouted += scaledDelta;
         base.TickCooldowns(scaledDelta);
     }
 
@@ -303,6 +333,7 @@ public sealed class ForestEnt : GardenBoss
     public override void AnimateMirror(float deltaTime)
     {
         _sinceMove += deltaTime;
+        _sprouted += deltaTime;
         base.AnimateMirror(deltaTime);
     }
 

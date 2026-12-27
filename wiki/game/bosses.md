@@ -24,7 +24,8 @@ An oak that is not one: it has two knots over a crooked split, and creaks when t
   it is badly hurt it rages.
 
 It always drops the [Heartwood Cudgel](/game/items/heartwood_cudgel), with logs, planks, bark and acorns. A slain ent does
-not come back.
+not come back, but you can grow another: a squirrel you startle sometimes drops a
+[suspicious acorn](/game/items/suspicious_acorn). Plant it on open soil and an ent shoots up on the spot, awake.
 
 ## Pharaoh
 

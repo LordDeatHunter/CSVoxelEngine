@@ -19,7 +19,7 @@ namespace VoxelEngine.Rendering.Actors;
 /// <summary>
 /// The oaks the sleeping forest ents pass for (<see cref="EntOak"/>), drawn with the block atlas like a felled tree, for the
 /// camera, the near shadow map and the water mirror. While an ent wakes or settles only the leaves are drawn, shrunk into
-/// the crown of its rig (<see cref="ForestEnt.CrownShare"/>). An oak is meshed on a worker and again when the leaf style or
+/// the crown of its rig (<see cref="ForestEnt.CrownShare"/>); a planted one grows from its foot (<see cref="ForestEnt.Grown"/>). An oak is meshed on a worker and again when the leaf style or
 /// what stands in its crown changes; until its first mesh is in, it is not drawn. Render thread only.
 /// </summary>
 internal sealed class EntOakPasses(GL gl, RenderManager owner) : IDisposable
@@ -160,13 +160,23 @@ internal sealed class EntOakPasses(GL gl, RenderManager owner) : IDisposable
             if (share <= 0f) continue;
             // Lit where the rig is, so what gives it away does not stand out of the bark
             var litAt = ent.Position;
-            if (ent.StandsAsOak) Add(oak.Wood, Matrix4x4.CreateTranslation(oak.Origin), litAt, frustum);
-            var crown = Matrix4x4.CreateScale(share, CrownMiddle) * Matrix4x4.CreateTranslation(oak.Origin);
+            var stand = GrowthOf(ent) * Matrix4x4.CreateTranslation(oak.Origin);
+            if (ent.StandsAsOak) Add(oak.Wood, stand, litAt, frustum);
+            var crown = Matrix4x4.CreateScale(share, CrownMiddle) * stand;
             Add(oak.Leaves, crown, litAt, frustum);
             if (FringeDistance.ShowsFins(oak.Origin - new Vector3(Chunk.Size * 0.5f, 0f, Chunk.Size * 0.5f), eye, reach))
                 Add(oak.Fins, crown, litAt, frustum);
         }
         return _pieces;
+    }
+
+    // A planted one shoots up from its foot, thin at first, and springs a little past its height before it settles
+    private static Matrix4x4 GrowthOf(ForestEnt ent)
+    {
+        if (!ent.Sprouting) return Matrix4x4.Identity;
+        var tall = MathF.Max(0.02f, MathUtils.EaseOutBack(ent.Grown, 0.7f));
+        return Matrix4x4.CreateScale(tall * MathUtils.Lerp(0.45f, 1f, MathUtils.SmoothStep(ent.Grown)), tall,
+            tall * MathUtils.Lerp(0.45f, 1f, MathUtils.SmoothStep(ent.Grown)));
     }
 
     private void Add(Mesh? mesh, in Matrix4x4 model, Vector3 litAt, in Frustum frustum)

@@ -51,6 +51,14 @@ public static class ForestEntConfig
     /// <summary>One asleep this far from everybody is set aside, to be raised again.</summary>
     public const float SetAsideBlocks = 176f;
 
+    // --- One grown from a suspicious acorn (ForestEntManager.Plant) ---
+
+    /// <summary>How long the oak takes to shoot up; then it wakes.</summary>
+    public const float SproutSeconds = 3.2f;
+
+    /// <summary>None takes root nearer another ent than this.</summary>
+    public const float PlantApartBlocks = 6f;
+
     // --- The body ---
 
     /// <summary>The body it walks and is struck by: its trunk, low enough to pass under an oak's branches.</summary>

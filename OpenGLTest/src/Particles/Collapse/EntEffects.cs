@@ -41,6 +41,7 @@ internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkMan
             while (ent.TryTakeStruck(out var mark)) Burst(mark, eye);
             while (ent.TryTakeCue(out var cue)) Play(cue, ent, eye);
             if (!leaves) continue;
+            if (ent.Sprouting) Grow(ent);
             for (var m = 0; m < ent.Marks.Count; m++) Trickle(ent.Marks[m]);
         }
     }
@@ -58,6 +59,14 @@ internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkMan
             world.Sounds.PlayAt(SfxLibrary.EntCreakGroup, ents[i].Position);
             return;
         }
+    }
+
+    // Soil worked loose round the foot of one that is growing, and leaves shaken out of its rising crown
+    private void Grow(ForestEnt ent)
+    {
+        Ground(ent.Feet + new Vector3(Spread(1f), 0f, Spread(1f)), 2, 2.4f);
+        var crown = ent.Grown * ForestEntConfig.CrownTop * 0.6f;
+        Chips(ent.Feet + new Vector3(Spread(ent.Grown * 4f), crown, Spread(ent.Grown * 4f)), _leavesId, 2, 1.4f);
     }
 
     // A few leaves out of the air over an acorn's mark until it is on its way
@@ -120,6 +129,13 @@ internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkMan
         var crown = ent.Feet + new Vector3(0f, ent.BodyHalfHeight * 2.4f, 0f);
         switch (cue)
         {
+            // The acorn bursts and the trunk shoots out of the ground
+            case GardenBossCue.Sprout:
+                Ground(ent.Feet, 18, 3.6f);
+                Shake(JuiceConfig.GardenRootShake, ent.Feet, eye);
+                world.Sounds.PlayAt(SfxLibrary.RootBurstGroup, ent.Feet);
+                world.Sounds.PlayAt(SfxLibrary.EntCreakGroup, ent.Feet);
+                return;
             // The bark splits over its face
             case GardenBossCue.Peel:
                 Chips(face, _barkId, 16, 2.6f);

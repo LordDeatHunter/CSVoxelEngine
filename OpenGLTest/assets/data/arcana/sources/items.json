@@ -148,6 +148,11 @@
       "growth": 12,
       "time": 4
     },
+    "suspicious_acorn": {
+      "growth": 12,
+      "soul": 8,
+      "time": 4
+    },
     "windcedar_cone": {
       "growth": 12,
       "air": 8

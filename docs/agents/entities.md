@@ -1040,7 +1040,8 @@ bolts straight away), and within reach of the bark it leaves the physics: it is 
 clings while the fright lasts and `SquirrelClingMin..MaxSeconds` after, then comes down (`AtFoot`). A trunk that
 goes from behind it (`Holds`) drops it. On the trunk is bit 0 of its posture, so a mirror plays the climb. A fresh
 fright rolls `SquirrelAcornChance` for an acorn, at most once per `SquirrelAcornCooldownSeconds`
-(`Squirrel.TakeAcorn`; `WildlifeManager.DropAcorns` drops the item). It does not sit on branches, and it climbs
+(`Squirrel.TakeAcorn`; `WildlifeManager.DropAcorns` drops the item, `SquirrelSuspiciousShare` of them a suspicious acorn,
+which grows a forest ent). It does not sit on branches, and it climbs
 anything drawn as tree wood. `SquirrelTests`; `visual-examples/squirrel.json` (the squirrels on the ground and
 bolting; the climb is unfilmed).
 

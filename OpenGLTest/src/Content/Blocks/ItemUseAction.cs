@@ -88,9 +88,9 @@ public enum ItemUseAction
     Drink,
 
     /// <summary>
-    /// Wakes the boss named by the item's <c>use.entity</c> at the aimed cell (a dragonfly wing, <see cref="SummonItem"/>),
-    /// spending one unit. Refused, and not spent, where the boss cannot be summoned (outside the desert, or one
-    /// is already alive).
+    /// Wakes the boss named by the item's <c>use.entity</c> at the aimed cell (a dragonfly wing, a suspicious acorn,
+    /// <see cref="SummonItem"/>), spending one unit. Refused, and not spent, where the boss cannot be summoned (the worm
+    /// outside the desert or with one alive, the ent off soil or without room for a tree).
     /// </summary>
     Summon,
 

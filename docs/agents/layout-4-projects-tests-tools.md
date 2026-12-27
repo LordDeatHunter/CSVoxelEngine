@@ -903,6 +903,7 @@ tools/                                # asset generators: models, animation clip
   generate-king-crab-model.py         # deterministic king_crab .bbmodel (the crab's rig, three blocks across, with its clips
                                       #   plus slam and guard), legs posed by two-bone IK; USER_TODO.md
   generate-flour-sprite.py            # placeholder flour sprite: an open cloth sack heaped with flour; USER_TODO.md
+  generate-suspicious-acorn-sprite.py # placeholder: the acorn with the forest ent's knots and split on it; USER_TODO.md
   generate-dough-sprite.py            # placeholder dough sprite: a pale slumped ball with a folded seam; USER_TODO.md
   generate-bread-sprite.py            # placeholder bread sprite: a golden scored loaf; USER_TODO.md
   generate-stone-pebble-art.py        # placeholder pebble sprites and cobbled tiles of each stone and the flint pile's tile,

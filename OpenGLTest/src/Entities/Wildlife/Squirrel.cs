@@ -28,6 +28,10 @@ public sealed class Squirrel(EntityType type, Vector3 position, bool spawnIn = t
     /// <summary>The item a fright shakes out of it.</summary>
     public const string AcornItem = "acorn";
 
+    /// <summary>What <see cref="WildlifeConfig.SquirrelSuspiciousShare"/> of those acorns are instead: one that grows a
+    /// forest ent.</summary>
+    public const string SuspiciousAcornItem = "suspicious_acorn";
+
     private const byte OnTrunkBit = 1;
 
     private enum Stage : byte

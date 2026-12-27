@@ -145,16 +145,18 @@ public sealed class SquirrelTests
         var player = new StubTarget(StubTarget.EyeAt(new Vector3(9.5f, 1f, 8.5f)));
         for (var t = 0f; t < 0.2f; t += Dt) manager.Update(Dt, chunks, drops, [player]);
 
-        var acorn = ContentRegistry.RequireItem(Squirrel.AcornItem).Id;
-        var shaken = drops.Drops.CountOf(acorn);
+        // An acorn is a plain one or, now and then, a suspicious one
+        ushort[] acorns = [ContentRegistry.RequireItem(Squirrel.AcornItem).Id, ContentRegistry.RequireItem(Squirrel.SuspiciousAcornItem).Id];
+        int Acorns() => acorns.Sum(drops.Drops.CountOf);
+        var shaken = Acorns();
         Assert.InRange(shaken, 1, count - 1);
-        Assert.All(drops.Drops, drop => Assert.Equal(acorn, drop.BlockId));
+        Assert.All(drops.Drops, drop => Assert.Contains(drop.BlockId, acorns));
 
         player.Eye = StubTarget.EyeAt(new Vector3(-14.5f, 1f, -14.5f));
         for (var t = 0f; t < WildlifeConfig.SquirrelSpookSeconds + 1f; t += Dt) manager.Update(Dt, chunks, drops, [player]);
         var first = squirrels.First(squirrel => manager.Mobs.Contains(squirrel));
         player.Eye = StubTarget.EyeAt(first.Position + new Vector3(1f, 0f, 0f));
         for (var t = 0f; t < 0.2f; t += Dt) manager.Update(Dt, chunks, drops, [player]);
-        Assert.Equal(shaken, drops.Drops.CountOf(acorn));
+        Assert.Equal(shaken, Acorns());
     }
 }

@@ -6,8 +6,9 @@ namespace VoxelEngine.Items;
 
 /// <summary>
 /// Wakes the boss named by <see cref="Item.UseEntityName"/> at the aimed cell, or where the user stands when nothing is
-/// aimed at (the dragonfly wing's sandworm), spending one unit from its own stack (creative uses it without spending it).
-/// Refused, and not spent, where the boss cannot be summoned (outside the desert, or one is alive already). On a server the
+/// aimed at (the dragonfly wing's sandworm, the forest ent a suspicious acorn grows), spending one unit from its own stack (creative uses it without spending it).
+/// Refused, and not spent, where the boss cannot be summoned (for the worm outside the desert or with one alive already, for
+/// the ent off soil or without the room for a tree). On a server the
 /// Use intent summons for the sending player; a client only predicts the same rule.
 /// </summary>
 public class SummonItem : Item

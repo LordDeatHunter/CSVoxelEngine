@@ -67,6 +67,29 @@ public sealed class EntGroveTests
     }
 
     [Fact]
+    public void AnAcornOnOpenSoilGrowsATreeNothingHurtsThatThenWakesByItself()
+    {
+        var fixture = new Fixture();
+        var planter = At(6f);
+        var (x, z) = (Site.X + 3, Site.Z);
+        // No room under a roof
+        fixture.Chunks.SetBlock(x, 8, z, ContentRegistry.RequireBlock("cobblestone").Id);
+        Assert.Null(fixture.Ents.Plant(fixture.Chunks, x, 0, z, [planter]));
+        fixture.Chunks.SetBlock(x, 8, z, BlockType.Air);
+
+        var ent = fixture.Ents.Plant(fixture.Chunks, x, 0, z, [planter])!;
+        Assert.False(fixture.Ents.CanPlantAt(fixture.Chunks, x, 0, z));
+        fixture.Update(planter, 0f);
+        ent.TakeDamage(ent.ScaleDamage(50, planter.Eye));
+        fixture.Update(planter, 0f);
+        Assert.True(ent.Dormant && ent.Sprouting);
+        Assert.Equal(ent.MaxHealth, ent.Health);
+
+        for (var t = 0f; t < ForestEntConfig.SproutSeconds + 1f; t += 0.05f) fixture.Update(planter, 0f);
+        Assert.False(ent.Dormant || ent.Sprouting);
+    }
+
+    [Fact]
     public void NobodyNearRaisesNoneAndOneLeftAsleepIsSetAsideAndRaisedAgain()
     {
         var fixture = new Fixture();

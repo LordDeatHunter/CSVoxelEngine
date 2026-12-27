@@ -9,6 +9,7 @@ using VoxelEngine.Effects.Sky;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Dummies;
+using VoxelEngine.Entities.Ents;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.PyramidMobs;
@@ -699,16 +700,25 @@ internal sealed class MobDirector
 
     /// <summary>Whether the boss <paramref name="entity"/> could be woken from <paramref name="cell"/> now
     /// (the summon item's rule, the same a client predicts).</summary>
-    internal bool CanSummonBoss(string entity, Vector3 cell) =>
-        _sandworms != null && string.Equals(entity, Sandworm.EntityName, StringComparison.OrdinalIgnoreCase)
-        && _sandworms.CanSummonAt(_chunkManager, (int)cell.X, (int)cell.Y, (int)cell.Z);
+    internal bool CanSummonBoss(string entity, Vector3 cell)
+    {
+        var (x, y, z) = ((int)cell.X, (int)cell.Y, (int)cell.Z);
+        if (string.Equals(entity, ForestEnt.EntityName, StringComparison.OrdinalIgnoreCase))
+            return _world.ForestEntManager?.CanPlantAt(_chunkManager, x, y, z) == true;
+        return _sandworms != null && string.Equals(entity, Sandworm.EntityName, StringComparison.OrdinalIgnoreCase)
+               && _sandworms.CanSummonAt(_chunkManager, x, y, z);
+    }
 
     /// <summary>Wakes the boss <paramref name="entity"/> from <paramref name="cell"/> when it can be
     /// (authoritative worlds only); false when refused.</summary>
     internal bool SummonBoss(string entity, Vector3 cell)
     {
         if (!CanSummonBoss(entity, cell)) return false;
-        if (_sandworms!.Summon(_chunkManager, (int)cell.X, (int)cell.Y, (int)cell.Z) == null) return false;
+        var (x, y, z) = ((int)cell.X, (int)cell.Y, (int)cell.Z);
+        Mob? boss = string.Equals(entity, ForestEnt.EntityName, StringComparison.OrdinalIgnoreCase)
+            ? _world.ForestEntManager!.Plant(_chunkManager, x, y, z, _siteTargets)
+            : _sandworms!.Summon(_chunkManager, x, y, z);
+        if (boss == null) return false;
         RefreshMobs();
         return true;
     }

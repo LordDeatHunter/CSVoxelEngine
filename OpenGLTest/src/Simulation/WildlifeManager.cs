@@ -388,12 +388,11 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         foreach (var mob in Mobs)
         {
             if (mob is not Squirrel squirrel || !squirrel.TakeAcorn()) continue;
-            if (_acornItem == 0) _acornItem = ContentRegistry.RequireItem(Squirrel.AcornItem).Id;
-            drops.SpawnAt(_acornItem, squirrel.Position);
+            var suspicious = Random.Shared.NextSingle() < WildlifeConfig.SquirrelSuspiciousShare;
+            drops.SpawnAt(ContentRegistry.RequireItem(suspicious ? Squirrel.SuspiciousAcornItem : Squirrel.AcornItem).Id,
+                squirrel.Position);
         }
     }
-
-    private ushort _acornItem;
 
     // A thief that reached its prize flies off with one of it, leaving the rest of a pile
     private void TakeLoot(DropManager drops)

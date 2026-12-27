@@ -36,4 +36,7 @@ public enum GardenBossCue : byte
 
     /// <summary>Dying, the whole body comes down.</summary>
     Fall,
+
+    /// <summary>A planted ent breaks out of the ground and starts to grow.</summary>
+    Sprout,
 }

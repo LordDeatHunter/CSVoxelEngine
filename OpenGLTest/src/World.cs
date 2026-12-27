@@ -1043,7 +1043,7 @@ public class World
     }
 
     /// <summary>Whether the boss <paramref name="entity"/> could be woken from <paramref name="cell"/>
-    /// now: the world is playing and the summon rule holds (desert, none alive). A client judges the
+    /// now: the world is playing and that boss's summon rule holds (<see cref="Items.SummonItem"/>). A client judges the
     /// same rule to predict the server's answer.</summary>
     public bool CanSummonBoss(string entity, Vector3 cell) => IsPlaying && Director.CanSummonBoss(entity, cell);
 

@@ -855,7 +855,8 @@ public static class WildlifeConfig
     // (a column of TrunkMinHeightBlocks of tree wood), and within SquirrelTrunkReachBlocks of the bark goes up it at
     // SquirrelClimbSpeed, at most SquirrelClimbBlocks, clinging TrunkClingGapBlocks off the bark. Once the fright is
     // over it clings SquirrelClingMin..MaxSeconds more and comes down. SquirrelAcornChance of the frights shake an
-    // acorn out of it, at most one roll per SquirrelAcornCooldownSeconds.
+    // acorn out of it, at most one roll per SquirrelAcornCooldownSeconds; SquirrelSuspiciousShare of the acorns are
+    // suspicious ones, which grow a forest ent.
     public const float SquirrelHeight = 0.3f;
     public const float SquirrelHalfExtent = 0.16f;
     public const float SquirrelWalkSpeed = 1.8f;
@@ -869,6 +870,7 @@ public static class WildlifeConfig
     public const float SquirrelClingMaxSeconds = 8f;
     public const float SquirrelAcornChance = 0.25f;
     public const float SquirrelAcornCooldownSeconds = 30f;
+    public const float SquirrelSuspiciousShare = 0.2f;
     public const float SquirrelSpawnWeight = 2f;
     public const int SquirrelGroupMin = 1;
     public const int SquirrelGroupMax = 2;

@@ -66,7 +66,8 @@ internal sealed class EntFight(ForestEnt ent)
 
         if (ent.Dormant)
         {
-            if (!ent.Provoked) return;
+            if (ent.Sprouting ? ent.Grown < 1f : !ent.Provoked) return;
+            ent.FinishSprouting();
             ent.Wake(Math.Max(1, _fighters.Count));
             _empty = 0f;
             _wavesLeft = 0;
