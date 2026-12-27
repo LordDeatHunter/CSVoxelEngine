@@ -160,17 +160,33 @@ internal sealed class SkyCaveRock
         return false;
     }
 
+    // Whether an opening's way with its floor at (x, y, z), at its widest there, would cut the bed or the bank of any water
+    private bool LetsWaterOut(int x, int y, int z)
+    {
+        if (!_hasWater) return false;
+        const int reach = SkyCaveConfig.OpeningWaterGap;
+        var roof = y + (int)SkyCaveConfig.MouthHeight + SkyCaveConfig.Roof;
+        for (var dx = -reach; dx <= reach; dx++)
+        for (var dz = -reach; dz <= reach; dz++)
+        {
+            var runs = _stream.Contains((x + dx, z + dz));
+            foreach (ref readonly var span in _land.At(x + dx, z + dz))
+                if ((runs || span.Water > span.Top) && span.Water >= y && span.Top <= roof) return true;
+        }
+
+        return false;
+    }
+
     /// <summary>How many blocks from a floor at (x, y, z) along a direction the rock ends at open sky: 0 where it runs on for
     /// longer than a mouth may, ends in a gully or passes close under water.</summary>
     internal int ToFlank(int x, int y, int z, float dx, float dz)
     {
-        const int roofed = (int)SkyCaveConfig.MouthHeight + SkyCaveConfig.Roof;
         var length = 0;
         for (var i = 1; i <= SkyCaveConfig.FlankMaxLength && length == 0; i++)
         {
             int px = x + (int)MathF.Round(dx * i), pz = z + (int)MathF.Round(dz * i);
             if (IsOpen(px, pz, y + 1, y + 4)) length = i;
-            else if (!IsRock(px, pz, y, y + roofed) && IsWet(px, pz, 4)) return 0;
+            else if (LetsWaterOut(px, y, pz)) return 0;
         }
 
         if (length == 0) return 0;
@@ -196,7 +212,7 @@ internal sealed class SkyCaveRock
         {
             int px = x + (int)MathF.Round(dx * i), pz = z + (int)MathF.Round(dz * i);
             var floor = y + slope * i;
-            if (!_land.TryTop(px, pz, out var span) || span.Bottom > floor - SkyCaveConfig.Base) return 0;
+            if (!_land.TryTop(px, pz, out var span) || span.Bottom > floor - SkyCaveConfig.Base || LetsWaterOut(px, (int)floor, pz)) return 0;
             if (span.Top > floor + 0.5f) continue;
             if (span.Top < floor - 1.6f || IsWet(px, pz, 6)) return 0;
             for (var ahead = 1; ahead <= 5; ahead++)

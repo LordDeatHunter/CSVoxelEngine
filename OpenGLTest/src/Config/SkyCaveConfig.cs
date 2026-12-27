@@ -80,6 +80,9 @@ public static class SkyCaveConfig
     public const float MouthFlare = 1.6f;
     public const float MouthHeight = 7f;
 
+    /// <summary>The columns between the middle of an opening's way and any water at its height: past the widest one's wall.</summary>
+    public const int OpeningWaterGap = 8;
+
     /// <summary>The most rock a hole through the belly or the roof goes through, and least and most radius of one.</summary>
     public const int ShaftMaxLength = 26;
     public const float ShaftMinRadius = 1.7f;
