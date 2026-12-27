@@ -1,0 +1,12 @@
+{
+  "title": "Live Wire",
+  "description": "Set a wire connector on the dynamo and another on a pole or a wall. Right-click one with copper wire, then the other, at most ten blocks apart. Bare wire shocks whoever comes near, so hang it high. A lamp tells you at a glance how the supply is doing.",
+  "icon": "wire_connector",
+  "page": "machines",
+  "pos": [17.5, 0.5],
+  "parents": ["dynamo"],
+  "requirements": [
+    { "type": "craft", "item": "wire_connector" },
+    { "type": "craft", "item": "electric_lamp" }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "title": "No Smoke",
+  "description": "Build a 2x2x2 cube of fire bricks, set two nickel coils on the ground along one side of it and right-click it with a bare hand. It melts, bakes and heats like a kiln, only faster, and never asks for coal.",
+  "icon": "nickel_coils",
+  "page": "machines",
+  "pos": [19.5, 2],
+  "parents": ["wiring"],
+  "requirements": [
+    { "type": "build", "block": "electric_furnace" }
+  ]
+}

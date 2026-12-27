@@ -1,0 +1,11 @@
+{
+  "title": "Rubber Gloves Off",
+  "description": "An assembler coats wire in rubber. It carries as much and never shocks anyone, so it can run where people and animals walk.",
+  "icon": "item/insulated_copper_wire",
+  "page": "machines",
+  "pos": [17.5, 2.5],
+  "parents": ["wiring", "assembler"],
+  "requirements": [
+    { "type": "obtain", "item": "item/insulated_copper_wire" }
+  ]
+}

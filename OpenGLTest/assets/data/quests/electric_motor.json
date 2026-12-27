@@ -1,0 +1,11 @@
+{
+  "title": "Power Anywhere",
+  "description": "An electric motor turns shafts wherever a wire reaches, far from water, wind or steam. Some power is lost on the way, so it never pays to feed a dynamo from one.",
+  "icon": "electric_motor",
+  "page": "machines",
+  "pos": [19.5, -1],
+  "parents": ["wiring"],
+  "requirements": [
+    { "type": "craft", "item": "electric_motor" }
+  ]
+}
