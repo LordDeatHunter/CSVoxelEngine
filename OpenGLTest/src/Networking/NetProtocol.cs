@@ -814,8 +814,10 @@ public static class NetFraming
     /// milking; an older peer would misread both.
     /// 229: the sky's harvest and the drying rack: its row in the stations a peer is sent; an older peer would misread it.
     /// 230: the far LOD's outermost ring (<see cref="LodRegion.DistantLevel"/>), whose groups are four chunks wide, and
-    /// region groups that hold one direction each; an older peer would refuse or misread the regions.</summary>
-    public const int ProtocolVersion = 230;
+    /// region groups that hold one direction each; an older peer would refuse or misread the regions.
+    /// 232: a cell change's placed mark is a byte of marks, with one for a block that was broken
+    /// (<see cref="NetCellChange.Broken"/>); an older peer would read a broken cell as a placed one.</summary>
+    public const int ProtocolVersion = 232;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

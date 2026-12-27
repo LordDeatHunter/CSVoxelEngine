@@ -207,6 +207,8 @@ internal sealed class ClientMirror
     /// </summary>
     internal void ApplyNetworkBlockChanges(IReadOnlyList<NetCellChange> changes)
     {
+        // The broken blocks come apart from the geometry they still have
+        if (_clientMode) _world.Crumbles.ShowBroken(changes, _remotePlayers);
         _netCells.BeginFrame(_chunkManager);
         _netHardened.Clear();
         foreach (var change in changes)

@@ -8,6 +8,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Interaction.Wheels;
 using VoxelEngine.Juice;
 using VoxelEngine.Particles;
+using VoxelEngine.Particles.Crumble;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.WorldGen;
@@ -53,6 +54,9 @@ public class TntManager(Random? random = null)
     /// <summary>Raised with the cube's center whenever a fuse is lit here (<see cref="Spawn"/>): the world hisses
     /// there. Never raised for a client's mirrored cubes.</summary>
     public Action<Vector3>? Lit { get; set; }
+
+    /// <summary>Shows the blocks a blast takes falling apart; null (a bare simulation) shows nothing.</summary>
+    internal BlockCrumbles? Crumbles { get; set; }
 
     /// <summary>
     /// Primes a cube at the center of the cell the block occupied. The cube carries
@@ -194,14 +198,14 @@ public class TntManager(Random? random = null)
     /// Unbreakable blocks are left standing too.
     /// </summary>
     private void Detonate(Vector3 center, ChunkManager chunks, DropManager drops,
-        FluidManager fluids, FallingBlockManager falling, LeafParticleSystem? leaves = null,
-        LeafDecayManager? leafDecay = null)
+        FluidManager fluids, FallingBlockManager falling, LeafParticleSystem? leaves, LeafDecayManager? leafDecay)
     {
         _blasts.Add(center);
         var radius = BlastRadius;
         var radiusSq = radius * radius;
         var touchedChunks = new HashSet<Vector3>();
         List<(Vector3 Cell, ushort Id)>? blastedLeaves = null;
+        List<(Vector3 Cell, ushort Id, byte State)> broken = [];
         List<Vector3>? clearedPartners = null;
 
         var min = (center - new Vector3(radius)).Floor();
@@ -226,7 +230,8 @@ public class TntManager(Random? random = null)
 
             // The blast clears the state byte with the block, so a player-built pile's
             // count is read first or its loot falls back to the worldgen hash.
-            var removedState = chunks.GetStateGlobal(x, y, z);
+            var standingState = chunks.GetStateGlobal(x, y, z);
+            var removedState = standingState;
             var removed = chunk.ClearBlockAt(new Vector3(x, y, z));
             if (removed == 0) continue;
 
@@ -264,8 +269,11 @@ public class TntManager(Random? random = null)
                 // Deferred: the live list is being iterated further up the call stack. The cube is
                 // flung like everything else the blast reaches
                 _pendingSpawns.Add((cellCenter, removed, BlastImpulse.At(center, cellCenter, radius)));
+                continue;
             }
-            else if (dropped != 0 && (placed || _random.NextSingle() < TntConfig.BlastDropChance))
+
+            broken.Add((new Vector3(x, y, z), removed, standingState));
+            if (dropped != 0 && (placed || _random.NextSingle() < TntConfig.BlastDropChance))
             {
                 // Same loot a mined block would leave (stone drops its pebbles): always for a player's build, and for the
                 // share of the ground a blast does not scatter
@@ -327,6 +335,7 @@ public class TntManager(Random? random = null)
         // the box by its own reach
         leafDecay?.ScheduleBox(min, max);
 
+        Crumbles?.Blast(broken, center, radius);
         if (blastedLeaves != null)
             leaves?.BurstCells(blastedLeaves, ParticleConfig.LeafParticleBurstBlast, columns: chunks.ColumnSource);
     }

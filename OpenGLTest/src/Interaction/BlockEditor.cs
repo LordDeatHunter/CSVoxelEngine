@@ -151,8 +151,7 @@ internal sealed class BlockEditor
         if (_chunkManager.IsUnbreakableAt(brokenId, (int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z)) return;
 
         if (!burnt)
-            _debris.Burst(blockPos, brokenId, ParticleConfig.BlockDebrisOnBreak,
-                columns: _chunkManager.ColumnSource, plantPalette: PlantTint.PaletteAt(_chunkManager, blockPos, brokenId));
+            _world.Crumbles.Break(blockPos, brokenId, brokenState, player.Eye);
         // The break's own pop, on top of the last mining hit; the breaking player's client already played its prediction
         if (!pickedUp && !burnt && BlockType.BreakSfxOf(brokenId) is { } breakSfx)
             _world.Sounds.PlayAt(breakSfx, blockPos + new Vector3(0.5f), predicted ? player.PlayerId : 0);

@@ -143,6 +143,19 @@ public class Mesh : IDisposable
         }
     }
 
+    /// <summary>Draws one instance, whose record is <paramref name="baseInstance"/>, of <paramref name="count"/> of the
+    /// mesh's indices from <paramref name="first"/> on.</summary>
+    internal void RenderRange(int first, int count, uint baseInstance)
+    {
+        _gl.BindVertexArray(_vao);
+        var indexSize = _indexType == DrawElementsType.UnsignedInt ? sizeof(uint) : sizeof(ushort);
+        unsafe
+        {
+            _gl.DrawElementsInstancedBaseInstance(PrimitiveType.Triangles, (uint)count, _indexType,
+                (void*)(first * indexSize), 1, baseInstance);
+        }
+    }
+
     public void Dispose()
     {
         _gl.DeleteBuffer(_vbo);

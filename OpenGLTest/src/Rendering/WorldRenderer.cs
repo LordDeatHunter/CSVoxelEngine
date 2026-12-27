@@ -363,6 +363,7 @@ internal sealed class WorldRenderer
         FrameProfiler.Begin(ProfileSection.EntityPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.EntityPass);
         renderManager.Objects.RenderBlockDebris(Camera, _debris.Debris);
+        renderManager.Crumble.Render(Camera, _world.Crumbles.Pool.Bursts);
         if (_world.CollapseEffects is { } collapse)
             renderManager.Objects.RenderCollapseDebris(Camera, collapse.Debris);
         renderManager.Objects.RenderGroundHeave(Camera, _world.Ambient.Heave);
