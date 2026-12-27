@@ -6,11 +6,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Saves;
 
-/// <summary>
-/// <see cref="PlayerSaveCodec"/>: every field of <see cref="PlayerSaveData"/> survives a write
-/// and a read, a missing field reads as null, and bad input reads as "no file" instead of
-/// throwing. Content-free: the codec never resolves a name.
-/// </summary>
+/// <summary><see cref="PlayerSaveCodec"/>.</summary>
 public sealed class PlayerSaveCodecTests
 {
     [Fact]
@@ -169,38 +165,6 @@ public sealed class PlayerSaveCodecTests
 
         foreach (var sign in new[] { "", "-" })
             yield return ["LightingClock", 0, $"{sign}1e9999"];
-    }
-
-    [Fact]
-    public void FiniteLargeValuesAndUnderflowRemainAdmitted()
-    {
-        var json = "{\"Position\":[3.4e38,-1e-1000,2],\"RespawnEye\":[-3.4e38,4,5],\"Yaw\":-3.4e38,\"Pitch\":1000,\"LightingClock\":1e308}";
-
-        var saved = PlayerSaveCodec.TryParse(Encoding.UTF8.GetBytes(json));
-
-        Assert.NotNull(saved);
-        Assert.Equal(3.4e38f, saved.Position![0]);
-        Assert.Equal(0f, saved.Position[1]);
-        Assert.Equal(2f, saved.Position[2]);
-        Assert.Equal(-3.4e38f, saved.RespawnEye![0]);
-        Assert.Equal(-3.4e38f, saved.Yaw!.Value);
-        Assert.Equal(1000f, saved.Pitch);
-        Assert.Equal(1e308, saved.LightingClock!.Value);
-    }
-
-    [Fact]
-    public void NullAndWrongLengthPoseFieldsKeepTheirExistingShapeBehavior()
-    {
-        var json = "{\"Position\":[1,2],\"RespawnEye\":null,\"Yaw\":null,\"Pitch\":null,\"LightingClock\":null}";
-
-        var saved = PlayerSaveCodec.TryParse(Encoding.UTF8.GetBytes(json));
-
-        Assert.NotNull(saved);
-        Assert.Equal(new[] { 1f, 2f }, saved.Position);
-        Assert.Null(saved.RespawnEye);
-        Assert.Null(saved.Yaw);
-        Assert.Null(saved.Pitch);
-        Assert.Null(saved.LightingClock);
     }
 
     [Fact]

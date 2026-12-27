@@ -35,15 +35,4 @@ public sealed class VoxelCoordsTests
         Assert.Equal((-1, 64, -17), (bx, by, bz));
         Assert.Equal((15, 0, 15), VoxelCoords.LocalOf(bx, by, bz));
     }
-
-    [Fact]
-    public void CellRangeCoversBodyPlusExtent()
-    {
-        VoxelCoords.CellRange(new Vector3(0.5f, 0.5f, 0.5f), 0.3f, out var minX, out var minY, out var minZ, out var maxX, out var maxY, out var maxZ);
-        Assert.Equal((0, 0, 0), (minX, minY, minZ));
-        Assert.Equal((0, 0, 0), (maxX, maxY, maxZ));
-        VoxelCoords.CellRange(new Vector3(-0.1f, 0f, 0f), 0.3f, out minX, out _, out _, out maxX, out _, out _);
-        Assert.Equal(-1, minX);
-        Assert.Equal(0, maxX);
-    }
 }

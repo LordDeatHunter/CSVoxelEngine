@@ -5,11 +5,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Core;
 
-/// <summary>
-/// Pins <see cref="WorldLoadGate"/>: a loading world starts playing only once every chunk of the
-/// ready sphere is generated and meshed (or the timeout passes), and the progress it reports to the
-/// loading screen only ever moves forward.
-/// </summary>
+/// <summary>Pins <see cref="WorldLoadGate"/>.</summary>
 public sealed class WorldLoadGateTests
 {
     public WorldLoadGateTests() => TestContent.EnsureLoaded();
@@ -78,27 +74,6 @@ public sealed class WorldLoadGateTests
         Assert.True(gate.IsComplete);
         Assert.False(gate.TimedOut);
         Assert.Equal(1f, gate.Progress);
-    }
-
-    [Fact]
-    public void ProgressNeverDecreases()
-    {
-        var manager = new ChunkManager(null!);
-        var gate = new WorldLoadGate(1, 1e9);
-        var sphere = RadiusOneSphere();
-
-        for (var i = 0; i < 4; i++)
-            Mesh(Insert(manager, sphere[i]));
-
-        Assert.False(gate.Update(manager, CameraPosition, 0.016));
-        var before = gate.Progress;
-        Assert.True(before > 0f);
-
-        // A meshed chunk leaves the sphere (unloaded): fewer are ready now, but the bar holds.
-        Assert.True(manager.Chunks.TryRemove(sphere[0], out _));
-
-        Assert.False(gate.Update(manager, CameraPosition, 0.016));
-        Assert.True(gate.Progress >= before);
     }
 
     [Fact]

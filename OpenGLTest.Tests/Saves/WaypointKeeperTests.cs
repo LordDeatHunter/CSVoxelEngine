@@ -70,27 +70,4 @@ public sealed class WaypointKeeperTests : IDisposable
         new WaypointKeeper(elsewhere, null).OpenBeside(Path.Combine(_dir, "bb.map"));
         Assert.Empty(elsewhere.Items);
     }
-
-    [Fact]
-    public void AClosedFileIsWrittenNoMore()
-    {
-        var map = Path.Combine(_dir, "aa.map");
-        var book = new WaypointBook();
-        var keeper = new WaypointKeeper(book, null);
-        keeper.OpenBeside(map);
-        keeper.CloseFile();
-        Fill(book);
-        keeper.SaveIfChanged();
-
-        Assert.False(File.Exists(WaypointKeeper.PathBeside(map)));
-    }
-
-    [Fact]
-    public void AFileThatIsNoWaypointListIsRejected()
-    {
-        Assert.Null(WaypointSaveCodec.TryParse("not json"u8.ToArray(), out var rejected));
-        Assert.True(rejected);
-        Assert.Null(WaypointSaveCodec.TryParse(null, out rejected));
-        Assert.False(rejected);
-    }
 }

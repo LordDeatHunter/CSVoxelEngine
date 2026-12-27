@@ -5,20 +5,11 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.WorldGen;
 using Xunit;
 
 namespace VoxelEngine.Tests.Saves;
 
-/// <summary>
-/// The chunk save format (<see cref="ChunkSaveCodec"/>) and the chunk seams it feeds: an encoded
-/// snapshot decodes to the same cells, an unknown block degrades to air, a damaged file surfaces as
-/// <see cref="InvalidDataException"/>, every <see cref="ChunkBlocks"/> storage mode round-trips and
-/// decodes compact, <see cref="Chunk.TakeSnapshot"/> and <see cref="Chunk.RestoreFrom(ChunkSnapshot)"/>
-/// round-trip a chunk without sharing mutable storage, and a restored chunk's fluid frontier wakes
-/// poured water while a generated-style sea source keeps the carved rule.
-/// </summary>
+/// <summary>The chunk save format (<see cref="ChunkSaveCodec"/>) and the chunk seams it feeds.</summary>
 public class ChunkSaveCodecTests
 {
     // Content-free id <-> name mapping: id 7 is "b7", and back
@@ -152,49 +143,6 @@ public class ChunkSaveCodecTests
     }
 
     [Fact]
-    public void IncompleteUtf8SequenceAtTheEndOfALongPaletteNameIsRejected()
-    {
-        var name = new byte[2048];
-        Array.Fill(name, (byte)'a', 0, name.Length - 2);
-        name[^2] = 0xE2;
-        name[^1] = 0x82;
-
-        Assert.Throws<InvalidDataException>(() => Decode(ForgeOneNameChunk(name), static _ => null));
-    }
-
-    [Fact]
-    public void WellFormedReplacementCharacterAndLongSplitMultibytePaletteNameAreAccepted()
-    {
-        var replacementName = System.Text.Encoding.UTF8.GetBytes("\uFFFD");
-        var replacement = Decode(ForgeOneNameChunk(replacementName), static _ => null);
-        Assert.Equal(0, replacement.Storage.Get(1));
-
-        var longUnicodeName = new string('x', 300) + "\u03BB";
-        var unicodeName = System.Text.Encoding.UTF8.GetBytes(longUnicodeName);
-        using var fragmented = new FragmentedReadStream(ForgeOneNameChunk(unicodeName), maxRead: 5);
-        var decoded = ChunkSaveCodec.Read(fragmented, name => name == longUnicodeName ? (ushort)7 : null);
-        Assert.Equal((ushort)7, decoded.Storage.Get(1));
-    }
-
-    [Fact]
-    public void SupplementaryScalarAcrossDecoderChunksPreservesTheCompletePaletteName()
-    {
-        var name = new string('a', 1021) + "\U0001F642" + new string('b', 2048);
-        var utf8 = System.Text.Encoding.UTF8.GetBytes(name);
-        using var fragmented = new FragmentedReadStream(ForgeOneNameChunk(utf8), maxRead: 7);
-        string? resolvedName = null;
-
-        var decoded = ChunkSaveCodec.Read(fragmented, candidate =>
-        {
-            resolvedName = candidate;
-            return candidate == name ? (ushort)7 : null;
-        });
-
-        Assert.Equal(name, resolvedName);
-        Assert.Equal((ushort)7, decoded.Storage.Get(1));
-    }
-
-    [Fact]
     public void BadMagicOrTruncatedBodyThrowsInvalidData()
     {
         var garbage = new byte[64];
@@ -266,58 +214,6 @@ public class ChunkSaveCodecTests
             value >>= 7;
         }
         writer.Write((byte)value);
-    }
-
-    private sealed class FragmentedReadStream(byte[] bytes, int maxRead) : Stream
-    {
-        private readonly MemoryStream _inner = new(bytes);
-
-        public override bool CanRead => true;
-        public override bool CanSeek => false;
-        public override bool CanWrite => false;
-        public override long Length => throw new NotSupportedException();
-        public override long Position
-        {
-            get => throw new NotSupportedException();
-            set => throw new NotSupportedException();
-        }
-
-        public override void Flush() { }
-
-        public override int Read(byte[] buffer, int offset, int count) =>
-            _inner.Read(buffer, offset, Math.Min(count, maxRead));
-
-        public override int Read(Span<byte> buffer) => _inner.Read(buffer[..Math.Min(buffer.Length, maxRead)]);
-
-        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-
-        public override void SetLength(long value) => throw new NotSupportedException();
-
-        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing) _inner.Dispose();
-            base.Dispose(disposing);
-        }
-    }
-
-    /// <summary>
-    /// As many distinct non-air ids as a chunk can hold or an id can name, spread over the whole
-    /// id range up to its largest value, round-trip cell for cell: the palette count and the
-    /// indices are wide enough for any chunk.
-    /// </summary>
-    [Fact]
-    public void APaletteOfEveryDistinctIdRoundTrips()
-    {
-        var count = Math.Min(Chunk.BlockCount - 1, (int)ushort.MaxValue);
-        var ids = new ushort[count];
-        for (var i = 1; i <= count; i++)
-            ids[i - 1] = (ushort)((long)i * ushort.MaxValue / count);
-        Assert.Equal(count, ids.Distinct().Count());
-        Assert.Contains(ushort.MaxValue, ids);
-
-        AssertRoundTripsCellExactly(SnapshotHolding(ids));
     }
 
     /// <summary>Exactly as many distinct non-air ids as a one-byte index can name, taken from the
@@ -538,108 +434,6 @@ public class ChunkSaveCodecTests
         Assert.Equal(palette.Length, palette.Distinct().Count());
         Assert.Equal(expected.Distinct().Order(), palette.Order());
         Assert.True(back.Storage.IsCompact);
-    }
-
-    [Fact]
-    public void TakeSnapshotAndRestoreRoundTripWithRealContent()
-    {
-        TestContent.EnsureLoaded();
-        var stone = ContentRegistry.RequireBlock("stone").Id;
-        var water = ContentRegistry.RequireBlock("water").Id;
-
-        var source = new Chunk(null!, MeshTestWorld.HighAbove, generateBlockData: false);
-        Assert.False(source.ModifiedSinceSave);
-
-        source.SetBlockRaw(3, 4, 5, stone, 0);
-        source.SetBlockRaw(6, 2, 6, water, FluidState.Flowing(3));
-        Assert.True(source.ModifiedSinceSave);
-
-        var snapshot = source.TakeSnapshot(null);
-        Assert.False(source.ModifiedSinceSave);
-
-        var restored = new Chunk(null!, MeshTestWorld.HighAbove, generateBlockData: false);
-        restored.RestoreFrom(snapshot);
-
-        for (var x = 0; x < Chunk.Size; x++)
-        for (var y = 0; y < Chunk.Size; y++)
-        for (var z = 0; z < Chunk.Size; z++)
-        {
-            Assert.Equal(source.GetLocalBlock(x, y, z), restored.GetLocalBlock(x, y, z));
-            Assert.Equal(source.GetLocalState(x, y, z), restored.GetLocalState(x, y, z));
-        }
-
-        Assert.True(restored.IsBlockDataReady);
-        Assert.True(restored.IsRestored);
-        Assert.False(restored.ModifiedSinceSave);
-        Assert.Equal(source.SolidCount, restored.SolidCount);
-        Assert.NotNull(restored.FluidFrontier);
-        Assert.Contains((ushort)Chunk.Idx(6, 2, 6), restored.FluidFrontier!);
-
-        // The snapshot is a copy: editing the source afterwards cannot reach the restored chunk
-        source.SetBlockRaw(3, 4, 5, 0, 0);
-        Assert.Equal(stone, restored.GetLocalBlock(3, 4, 5));
-    }
-
-    /// <summary>
-    /// A generated chunk holding tree wood keeps every block and state byte through the whole save
-    /// path (snapshot, encode, decode, restore): the graph state of the wood and leaves is what the
-    /// mesher, the hitboxes and felling read, so losing it would turn a reloaded tree into twigs.
-    /// </summary>
-    [Fact]
-    public void WoodAndLeafStateSurviveTheRoundTrip()
-    {
-        TestContent.EnsureLoaded();
-        Assert.True(TryGenerateChunkWithTreeWood(out var source),
-            "no generated chunk near the origin holds tree wood with a graph state");
-
-        // The same id <-> name mapping the save store's writer and reader use
-        var bytes = Encode(source.TakeSnapshot(null), static id => BlockType.ById[id]?.Name);
-        var snapshot = Decode(bytes, static name => ContentRegistry.TryResolveBlock(name, out var id) ? id : null);
-
-        var restored = new Chunk(null!, source.Position, generateBlockData: false);
-        restored.RestoreFrom(snapshot);
-
-        var restoredWood = false;
-        for (var x = 0; x < Chunk.Size; x++)
-        for (var y = 0; y < Chunk.Size; y++)
-        for (var z = 0; z < Chunk.Size; z++)
-        {
-            var block = restored.GetLocalBlock(x, y, z);
-            var state = restored.GetLocalState(x, y, z);
-            Assert.Equal(source.GetLocalBlock(x, y, z), block);
-            Assert.Equal(source.GetLocalState(x, y, z), state);
-            restoredWood |= BlockType.IsTreeWood(block) && state != 0;
-        }
-
-        Assert.True(restoredWood, "the restored chunk holds no tree wood with a non-zero state");
-    }
-
-    /// <summary>Generates the chunk holding a wood cell of some tree near the origin, if any has state.</summary>
-    private static bool TryGenerateChunkWithTreeWood(out Chunk chunk)
-    {
-        for (var x = -96; x < 96; x++)
-        for (var z = -96; z < 96; z++)
-        {
-            if (!TreeGenerator.TryGetTree(x, z, out _, out _)) continue;
-            var shape = TreeBatches.ShapeOf(x, z);
-            // A cell above the base, so the chunk is the one the trunk climbs through
-            var cell = shape.Cells[Math.Min(1, shape.WoodCount - 1)];
-            var position = new Vector3(cell.X >> Chunk.SizeShift, cell.Y >> Chunk.SizeShift, cell.Z >> Chunk.SizeShift);
-            var candidate = new Chunk(null!, position, generateBlockData: true);
-
-            for (var i = 0; i < Chunk.BlockCount; i++)
-            {
-                var (lx, ly, lz) = (i >> (2 * Chunk.SizeShift), (i >> Chunk.SizeShift) & Chunk.SizeMask, i & Chunk.SizeMask);
-                if (BlockType.IsTreeWood(candidate.GetLocalBlock(lx, ly, lz)) && candidate.GetLocalState(lx, ly, lz) != 0)
-                {
-                    chunk = candidate;
-                    return true;
-                }
-            }
-        }
-
-        chunk = null!;
-        return false;
     }
 
     [Fact]

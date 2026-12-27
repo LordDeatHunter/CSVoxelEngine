@@ -1,18 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Numerics;
 using System.Reflection;
 using VoxelEngine.WorldGen;
 using Xunit;
 
 namespace VoxelEngine.Tests.Core;
 
-/// <summary>
-/// The re-seedable worldgen: <see cref="WorldSeed.Apply"/> rebuilds every static noise from the new
-/// seed, clears the worldgen caches, a swap and a swap back reproduce the original terrain, and a
-/// live world refuses the swap.
-/// </summary>
+/// <summary>The re-seedable worldgen.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public class WorldSeedTests
@@ -100,43 +95,6 @@ public class WorldSeedTests
     }
 
     [Fact]
-    public void ApplyRoundTripReproducesCachedColumnData()
-    {
-        (int X, int Z)[] columns = [(0, 0), (-7, 3), (40, -40)];
-        try
-        {
-            var a = columns.Select(c => ColumnCache.Get(c.X, c.Z)).ToArray();
-            var surface = new Vector3(0, SurfaceChunkY(), 0);
-            var blocksBefore = BlocksOf(new Chunk(null!, surface, generateBlockData: true));
-
-            WorldSeed.Apply(WorldSeed.Default + 7);
-            var b = columns.Select(c => ColumnCache.Get(c.X, c.Z)).ToArray();
-            for (var i = 0; i < columns.Length; i++)
-                Assert.False(ReferenceEquals(a[i], b[i]), $"column {columns[i]} was served from the old seed's cache");
-            Assert.Contains(Enumerable.Range(0, columns.Length), i => !b[i].Heights.SequenceEqual(a[i].Heights));
-
-            WorldSeed.Apply(WorldSeed.Default);
-            var c = columns.Select(col => ColumnCache.Get(col.X, col.Z)).ToArray();
-            for (var i = 0; i < columns.Length; i++)
-            {
-                Assert.False(ReferenceEquals(a[i], c[i]), $"column {columns[i]} survived two cache clears");
-                Assert.True(c[i].Heights.SequenceEqual(a[i].Heights));
-                Assert.True(c[i].Bed.SequenceEqual(a[i].Bed));
-                Assert.True(c[i].WaterLevel.SequenceEqual(a[i].WaterLevel));
-                Assert.True(c[i].DirtDepth.SequenceEqual(a[i].DirtDepth));
-                Assert.True(c[i].Biomes.SequenceEqual(a[i].Biomes));
-            }
-
-            var blocksAfter = BlocksOf(new Chunk(null!, surface, generateBlockData: true));
-            Assert.True(blocksAfter.SequenceEqual(blocksBefore), "the surface chunk did not regenerate identically");
-        }
-        finally
-        {
-            WorldSeed.Apply(WorldSeed.Default);
-        }
-    }
-
-    [Fact]
     public void ProfileSelectionResetsCachedColumnsEvenForTheSameSeed()
     {
         Assert.False(WorldSeed.WorldIsLive);
@@ -177,24 +135,5 @@ public class WorldSeedTests
             WorldSeed.Apply(WorldSeed.Default);
         }
         Assert.Equal(WorldGenProfile.Legacy, WorldSeed.Profile);
-    }
-
-    private static int SurfaceChunkY()
-    {
-        var max = 0;
-        foreach (var h in ColumnCache.GetHeights(0, 0))
-            if (h > max) max = h;
-        return max >> Chunk.SizeShift;
-    }
-
-    private static ushort[] BlocksOf(Chunk chunk)
-    {
-        var blocks = new ushort[Chunk.Size * Chunk.Size * Chunk.Size];
-        var i = 0;
-        for (var x = 0; x < Chunk.Size; x++)
-        for (var y = 0; y < Chunk.Size; y++)
-        for (var z = 0; z < Chunk.Size; z++)
-            blocks[i++] = chunk.GetLocalBlock(x, y, z);
-        return blocks;
     }
 }

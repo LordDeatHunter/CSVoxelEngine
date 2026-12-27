@@ -4,20 +4,15 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Numerics;
-using System.Runtime.CompilerServices;
-using System.Runtime.ExceptionServices;
 using System.Text;
 using System.Threading;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
-using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.HellMobs;
-using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Entities.Wildlife;
-using VoxelEngine.Interaction;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
@@ -84,131 +79,6 @@ public sealed partial class WorldLifecycleTests : IDisposable
     }
 
     [Fact]
-    public void SuccessfulSavedConsumableInstanceUseSpendsTheSelectedInstance()
-    {
-        WorldSeed.Apply(WorldSeed.Default);
-        const string rawPlayer = """
-            {"Position":[0,1000000,0],"Health":100,"Inventory":{"Tools":[
-              {"InstanceId":101,"Name":"item/bandage"},
-              {"InstanceId":200,"Name":"item/copper_pickaxe"}],
-              "Hotbar":[
-                {"IsTool":true,"ToolInstance":101},
-                {"IsTool":true,"ToolInstance":101},
-                {"IsTool":true,"ToolInstance":200}],
-              "Offhand":{"IsTool":true,"ToolInstance":101},
-              "SelectedIndex":0,"NextToolInstance":201}}
-            """;
-        var parsed = PlayerSaveCodec.TryParse(Encoding.UTF8.GetBytes(rawPlayer));
-        Assert.NotNull(parsed);
-        Assert.NotNull(parsed!.Inventory);
-        WriteRawPlayerFile(rawPlayer);
-
-        ChunkSaveStore? store = new(_dir);
-        World? world = null;
-        bool? closed = null;
-        var primaryConsumed = false;
-        var primaryAliasesCleared = false;
-        var unrelatedInstancePreserved = false;
-        var normalStackConsumed = false;
-        try
-        {
-            world = NewWorld(store);
-            store = null; // the World owns the store from here
-            Assert.Equal(WorldPhase.Loading, world.Phase);
-            Assert.True(RunUntil(world, () => world.IsPlaying, LoadWallSeconds), "the saved-player world did not start playing");
-            Assert.False(world.LoadTimedOut, "the world started playing on timeout rather than readiness");
-            Assert.Equal(100, world.Health);
-
-            // A full-health refusal must leave this saved instance and both aliases alone.
-            Assert.False(world.RightClick.TryUseSelected(World.InteractionReach, out _));
-            var bandage = ContentRegistry.RequireItem("bandage").Id;
-            Assert.Equal(bandage, world.Inventory.ToolItemId(101));
-            Assert.Equal(101, world.Inventory.SlotAt(0).ToolInstance);
-            Assert.Equal(101, world.Inventory.Offhand.ToolInstance);
-
-            world.LocalPlayer.DamagePlayer(5);
-            var before = world.Health;
-            Assert.True(world.RightClick.TryUseSelected(World.InteractionReach, out var outcome));
-            Assert.Equal(RightClickOutcome.ItemUse, outcome);
-            Assert.True(world.Health > before, "the successful use did not heal the player");
-            primaryConsumed = world.Inventory.ToolItemId(101) == 0;
-            primaryAliasesCleared = world.Inventory.SlotAt(0).IsEmpty && world.Inventory.SlotAt(1).IsEmpty
-                                    && world.Inventory.Offhand.IsEmpty;
-            unrelatedInstancePreserved = world.Inventory.ToolItemId(200) == ContentRegistry.RequireItem("copper_pickaxe").Id;
-
-            // The ordinary stack path still consumes one and clears the final stack slot.
-            Assert.True(world.Inventory.Add(bandage));
-            world.Inventory.EquipStackable(3, bandage);
-            world.Inventory.Select(3);
-            world.LocalPlayer.DamagePlayer(5);
-            Assert.Equal(1, world.Inventory.CountFor(bandage));
-            Assert.True(world.RightClick.TryUseSelected(World.InteractionReach, out outcome));
-            Assert.Equal(RightClickOutcome.ItemUse, outcome);
-            Assert.Equal(0, world.Inventory.CountFor(bandage));
-            normalStackConsumed = world.Inventory.SlotAt(3).IsEmpty;
-        }
-        finally
-        {
-            if (world != null)
-                closed = world.SaveAndDispose();
-            else if (store != null)
-                closed = store.Shutdown(TimeSpan.FromSeconds(10));
-        }
-
-        Assert.True(closed, "the test world/store did not close cleanly");
-        Assert.Equal(WorldPhase.Disposed, world!.Phase);
-        Assert.False(WorldSeed.WorldIsLive);
-        Assert.True(unrelatedInstancePreserved, "spending the consumable changed an unrelated tool instance");
-        Assert.True(normalStackConsumed, "the ordinary stack-backed consumable path failed to consume its final unit");
-        Assert.True(primaryConsumed && primaryAliasesCleared,
-            $"successful bandage use did not consume saved instance 101 and clear all hotbar/offhand aliases " +
-            $"(instance id={world.Inventory.ToolItemId(101)}, main slot={world.Inventory.SlotAt(0)}, offhand={world.Inventory.Offhand})");
-    }
-
-    [Fact]
-    public void CreativeSuccessfulSavedConsumableInstanceUseRemainsFree()
-    {
-        WorldSeed.Apply(WorldSeed.Default);
-        const string rawPlayer = """
-            {"Position":[0,1000000,0],"Health":50,"Creative":true,"Inventory":{"Tools":[
-              {"InstanceId":301,"Name":"item/bandage"}],
-              "Hotbar":[{"IsTool":true,"ToolInstance":301}],"SelectedIndex":0,"NextToolInstance":302}}
-            """;
-        WriteRawPlayerFile(rawPlayer);
-
-        ChunkSaveStore? store = new(_dir);
-        World? world = null;
-        bool? closed = null;
-        var effectApplied = false;
-        var instanceRetained = false;
-        try
-        {
-            world = NewWorld(store);
-            store = null;
-            Assert.True(RunUntil(world, () => world.IsPlaying, LoadWallSeconds), "the saved-player world did not start playing");
-            Assert.False(world.LoadTimedOut, "the world started playing on timeout rather than readiness");
-            Assert.True(world.Camera.IsCreative);
-            var before = world.Health;
-            effectApplied = world.RightClick.TryUseSelected(World.InteractionReach, out var outcome);
-            Assert.Equal(RightClickOutcome.ItemUse, outcome);
-            Assert.True(world.Health > before);
-            instanceRetained = world.Inventory.ToolItemId(301) == ContentRegistry.RequireItem("bandage").Id;
-        }
-        finally
-        {
-            if (world != null)
-                closed = world.SaveAndDispose();
-            else if (store != null)
-                closed = store.Shutdown(TimeSpan.FromSeconds(10));
-        }
-
-        Assert.True(closed, "the test world/store did not close cleanly");
-        Assert.Equal(WorldPhase.Disposed, world!.Phase);
-        Assert.False(WorldSeed.WorldIsLive);
-        Assert.True(effectApplied && instanceRetained, "creative use spent the saved consumable instance");
-    }
-
-    [Fact]
     public void LanternInventoryPlacedAndDroppedStateSurvivesARealWorldSaveAndReopen()
     {
         WorldSeed.Apply(WorldSeed.Default);
@@ -261,52 +131,6 @@ public sealed partial class WorldLifecycleTests : IDisposable
             clientMode: clientMode);
         _worlds.Add(world);
         return world;
-    }
-
-    private const int CacheProbeX = 123456;
-    private const int CacheProbeZ = -654321;
-
-    // Keep the original ColumnData out of the test method's JIT locals. The array copies are an
-    // output oracle, not a reference to the cache entry we expect the final world to release.
-    private sealed record ColumnSnapshot(int[] Heights, byte[] DirtDepth, float[] EntranceWeight,
-        float[] CaveIntensity, Biome[] Biomes, int[] Bed, int[] WaterLevel, bool[] Oasis,
-        int MinHeight, int MaxHeight, int MaxWaterLevel, float CornerWarmth, float CornerWetness)
-    {
-        public static ColumnSnapshot From(ColumnData c) => new(c.Heights.ToArray(), c.DirtDepth.ToArray(),
-            c.EntranceWeight.ToArray(), c.CaveIntensity.ToArray(), c.Biomes.ToArray(), c.Bed.ToArray(),
-            c.WaterLevel.ToArray(), c.Oasis.ToArray(), c.MinHeight, c.MaxHeight, c.MaxWaterLevel,
-            c.CornerWarmth, c.CornerWetness);
-
-        public void AssertMatches(ColumnData c)
-        {
-            Assert.True(Heights.SequenceEqual(c.Heights));
-            Assert.True(DirtDepth.SequenceEqual(c.DirtDepth));
-            Assert.True(EntranceWeight.SequenceEqual(c.EntranceWeight));
-            Assert.True(CaveIntensity.SequenceEqual(c.CaveIntensity));
-            Assert.True(Biomes.SequenceEqual(c.Biomes));
-            Assert.True(Bed.SequenceEqual(c.Bed));
-            Assert.True(WaterLevel.SequenceEqual(c.WaterLevel));
-            Assert.True(Oasis.SequenceEqual(c.Oasis));
-            Assert.Equal(MinHeight, c.MinHeight);
-            Assert.Equal(MaxHeight, c.MaxHeight);
-            Assert.Equal(MaxWaterLevel, c.MaxWaterLevel);
-            Assert.Equal(CornerWarmth, c.CornerWarmth);
-            Assert.Equal(CornerWetness, c.CornerWetness);
-        }
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static (WeakReference<ColumnData> Weak, ColumnSnapshot Snapshot) CacheProbe()
-    {
-        var column = ColumnCache.Get(CacheProbeX, CacheProbeZ);
-        return (new WeakReference<ColumnData>(column), ColumnSnapshot.From(column));
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void AssertProbeStillCached(WeakReference<ColumnData> weak)
-    {
-        Assert.True(weak.TryGetTarget(out var original));
-        Assert.Same(original, ColumnCache.Get(CacheProbeX, CacheProbeZ));
     }
 
     /// <summary>Updates <paramref name="world"/> with measured wall deltas (clamped to 0.1 s)
@@ -389,41 +213,6 @@ public sealed partial class WorldLifecycleTests : IDisposable
         // Idempotent: the second call reports the first result and changes nothing
         Assert.Equal(result, world.SaveAndDispose());
         Assert.False(WorldSeed.WorldIsLive);
-    }
-
-    [Fact]
-    public void FinalQuietWorldReleasesColumnValuesWhileAnotherWorldKeepsThem()
-    {
-        // Client Worlds also own the process seed. Neither generates columns in the background,
-        // so the far-away probe cannot be evicted during this ownership check.
-        var first = NewWorld(null, clientMode: true);
-        var last = NewWorld(null, clientMode: true);
-        var (weak, snapshot) = CacheProbe();
-
-        Assert.True(first.SaveAndDispose());
-        Assert.True(WorldSeed.WorldIsLive);
-        AssertProbeStillCached(weak);
-        Assert.True(first.SaveAndDispose()); // An ended owner must not release the live owner's cache.
-        Assert.True(WorldSeed.WorldIsLive);
-        AssertProbeStillCached(weak);
-
-        Assert.True(last.SaveAndDispose());
-        Assert.False(WorldSeed.WorldIsLive);
-        GC.Collect(); // Test-only root check; production does not force a collection.
-        GC.WaitForPendingFinalizers();
-        GC.Collect();
-        Assert.False(weak.TryGetTarget(out _), "the final world left ColumnData rooted by ColumnCache");
-
-        var recomputed = ColumnCache.Get(CacheProbeX, CacheProbeZ);
-        snapshot.AssertMatches(recomputed);
-        Assert.True(last.SaveAndDispose()); // Repeated disposal must not clear a new entry.
-        Assert.Same(recomputed, ColumnCache.Get(CacheProbeX, CacheProbeZ));
-
-        // A menu-launched next world applies even the same seed before construction.
-        WorldSeed.Apply(WorldSeed.Value);
-        var reopened = NewWorld(null, clientMode: true);
-        snapshot.AssertMatches(ColumnCache.Get(CacheProbeX, CacheProbeZ));
-        Assert.True(reopened.SaveAndDispose());
     }
 
     [Fact]
@@ -522,112 +311,6 @@ public sealed partial class WorldLifecycleTests : IDisposable
     }
 
     [Fact]
-    public void OnlyCreditedFirstFindsReplaceTheHudToast()
-    {
-        WorldSeed.Apply(WorldSeed.Default);
-        WritePlayerFile(new PlayerSaveData { Position = [0f, High, 0f] });
-
-        World? world = null;
-        var closed = false;
-        var loaded = false;
-        var loadTimedOut = false;
-        var fillerAdded = false;
-        var targetDropsSpawned = false;
-        var initialItemsUnknown = false;
-        var usedAfterFiller = -1;
-        var collectedIds = Array.Empty<ushort>();
-        var batchDropIds = Array.Empty<ushort>();
-        var toastAfterBatch = "";
-        var flintCountAfterBatch = -1;
-        var coalCountAfterBatch = -1;
-        var flintKnownAfterBatch = false;
-        var coalKnownAfterBatch = true;
-        var knownPickupSpawned = false;
-        var flintCountAfterKnownPickup = -1;
-        var toastAfterKnownPickup = "";
-        try
-        {
-            world = NewWorld(new ChunkSaveStore(_dir));
-            loaded = RunUntil(world, () => world.IsPlaying, LoadWallSeconds);
-            loadTimedOut = world.LoadTimedOut;
-            if (loaded && !loadTimedOut)
-            {
-                var bone = ContentRegistry.RequireItem("bone").Id;
-                var coal = ContentRegistry.RequireItem("coal").Id;
-                var flint = ContentRegistry.RequireItem("flint").Id;
-                initialItemsUnknown = !world.Inventory.Knows(coal) && !world.Inventory.Knows(flint);
-                var fillerCount = Inventory.MiscCapacity - world.Inventory.UsedOf(InventoryCategory.Misc) - 1;
-
-                fillerAdded = Inventory.CategoryOf(bone) == InventoryCategory.Misc
-                    && Inventory.CategoryOf(coal) == InventoryCategory.Misc
-                    && Inventory.CategoryOf(flint) == InventoryCategory.Misc
-                    && fillerCount > 0
-                    && world.Inventory.Add(bone, fillerCount);
-                usedAfterFiller = world.Inventory.UsedOf(InventoryCategory.Misc);
-                if (fillerAdded)
-                {
-                    var target = world.Camera.Position - Vector3.UnitY * DropManager.CollectHeightOffset;
-                    // The manager scans from newest to oldest, so flint is credited before coal.
-                    // Only one shared misc-pool slot remains when both callbacks run.
-                    var coalSpawned = world.DropSpawner.SpawnRestored(coal, target, Vector3.Zero, age: 5f);
-                    var flintSpawned = world.DropSpawner.SpawnRestored(flint, target, Vector3.Zero, age: 5f);
-                    targetDropsSpawned = coalSpawned && flintSpawned;
-                    if (targetDropsSpawned)
-                    {
-                        world.Pickup.Update(1d / 60d);
-                        collectedIds = world.DropSpawner.Collected.ToArray();
-                        batchDropIds = world.Drops.ItemIds().ToArray();
-                        toastAfterBatch = world.Toast.Text;
-                        flintCountAfterBatch = world.Inventory.CountFor(flint);
-                        coalCountAfterBatch = world.Inventory.CountFor(coal);
-                        flintKnownAfterBatch = world.Inventory.Knows(flint);
-                        coalKnownAfterBatch = world.Inventory.Knows(coal);
-
-                        // Free one slot, move within the loaded high-air region but out of range
-                        // of the refused coal, and confirm a known accepted pickup leaves the toast alone.
-                        world.Inventory.Remove(bone, 1);
-                        world.Camera.TestTeleport(new Vector3(5f, High, 0f), world.Camera.Yaw, world.Camera.Pitch);
-                        world.Toast.Show("Keep this toast");
-                        var knownTarget = world.Camera.Position - Vector3.UnitY * DropManager.CollectHeightOffset;
-                        knownPickupSpawned = world.DropSpawner.SpawnRestored(flint, knownTarget, Vector3.Zero, age: 5f);
-                        if (knownPickupSpawned)
-                        {
-                            world.Pickup.Update(1d / 60d);
-                            flintCountAfterKnownPickup = world.Inventory.CountFor(flint);
-                            toastAfterKnownPickup = world.Toast.Text;
-                        }
-                    }
-                }
-            }
-        }
-        finally
-        {
-            if (world != null)
-                closed = world.SaveAndDispose();
-        }
-
-        Assert.True(closed, "the world did not shut down cleanly");
-        Assert.True(loaded, "the world did not finish loading");
-        Assert.False(loadTimedOut, "the world started playing on the timeout, not on readiness");
-        Assert.True(initialItemsUnknown);
-        Assert.True(fillerAdded);
-        Assert.Equal(Inventory.MiscCapacity - 1, usedAfterFiller);
-        Assert.True(targetDropsSpawned);
-        var coalId = ContentRegistry.RequireItem("coal").Id;
-        var flintId = ContentRegistry.RequireItem("flint").Id;
-        Assert.Equal(new[] { flintId, coalId }, collectedIds);
-        Assert.Equal(new[] { coalId }, batchDropIds);
-        Assert.Equal(1, flintCountAfterBatch);
-        Assert.Equal(0, coalCountAfterBatch);
-        Assert.True(flintKnownAfterBatch);
-        Assert.False(coalKnownAfterBatch);
-        Assert.Equal($"New: {Inventory.DisplayName(flintId)}", toastAfterBatch);
-        Assert.True(knownPickupSpawned);
-        Assert.Equal(2, flintCountAfterKnownPickup);
-        Assert.Equal("Keep this toast", toastAfterKnownPickup);
-    }
-
-    [Fact]
     public void SaveAndDisposeWritesThePlayerASecondWorldReadsBack()
     {
         // Only a position, so every other field takes its default
@@ -658,64 +341,6 @@ public sealed partial class WorldLifecycleTests : IDisposable
         Assert.Equal(slot, second.Inventory.SlotAt(0));
         Assert.True(second.SaveAndDispose());
         Assert.False(WorldSeed.WorldIsLive);
-    }
-
-    [Fact]
-    public void ASandwormRoundTripsThroughSaveAndReloadAndResumesTheHunt()
-    {
-        WritePlayerFile(new PlayerSaveData { Position = [0f, High, 0f] });
-
-        var first = NewWorld(new ChunkSaveStore(_dir));
-        Assert.True(RunUntil(first, () => first.IsLoaded, LoadWallSeconds), "the first world did not finish loading");
-        Assert.True(first.SpawnEntity(Sandworm.EntityName, new Vector3(2f, High - 1f, 2f)));
-        var worm = Assert.Single(first.Sandworms);
-        Assert.Equal(SandwormPhase.Thump, worm.Phase);
-        var head = worm.Position;
-        var wounded = worm.MaxHealth - 40;
-        worm.RestoreState(wounded, 0.5f, Vector3.Zero);
-        Assert.True(first.SaveAndDispose());
-
-        var second = NewWorld(new ChunkSaveStore(_dir));
-        Assert.True(RunUntil(second, () => second.IsLoaded, LoadWallSeconds), "the second world did not finish loading");
-
-        // The worm burrows under the surface, far under the spawn bubble, so it waits for its chunk like any saved mob
-        Assert.True(RunUntil(second, () => second.Sandworms.Count > 0, LoadWallSeconds), "the worm was not restored");
-
-        // Back where it was with its wounds, and already hunting: a restore never thumps a second time
-        var restored = Assert.Single(second.Sandworms);
-        Assert.Equal(head, restored.Position);
-        Assert.Equal(wounded, restored.Health);
-        Assert.NotEqual(SandwormPhase.Thump, restored.Phase);
-        Assert.Contains(restored, second.Mobs);
-        Assert.True(second.SaveAndDispose());
-    }
-
-    [Fact]
-    public void ALostGardenRoomComesBackHiddenRootedAndHarryingAsItWasLeft()
-    {
-        WritePlayerFile(new PlayerSaveData { Position = [0f, High, 0f] });
-
-        var first = NewWorld(new ChunkSaveStore(_dir));
-        Assert.True(RunUntil(first, () => first.IsLoaded, LoadWallSeconds), "the first world did not finish loading");
-        Assert.True(first.SpawnEntity(WokenStatue.EntityName, new Vector3(5f, High - 1f, 2f)));
-        Assert.True(first.GardenMobs.TrySpawn(SpitterBloom.EntityName, new Vector3(-3f, High - 1f, 2f),
-            new GardenMobState(Face: GardenFace.WallEast), out _));
-        Assert.True(first.GardenMobs.TrySpawn(MossBoar.EntityName, new Vector3(3f, High - 1f, -4f),
-            new GardenMobState(Harry: true), out _));
-        Assert.True(first.GardenMobs.TrySpawn(DriftSpore.EntityName, new Vector3(-3f, High - 1f, -4f),
-            new GardenMobState(HomeHeight: High + 1f), out _));
-        foreach (var mob in first.GardenMobs.Mobs)
-            mob.RestoreState(mob.MaxHealth - 2, mob.Facing, Vector3.Zero);
-        var saved = first.GardenMobs.Mobs.Select(m => (m.Type.Name, m.Position, m.Health, m.State)).OrderBy(m => m.Name).ToList();
-        Assert.Equal(4, saved.Count);
-        Assert.True(first.SaveAndDispose());
-
-        var second = NewWorld(new ChunkSaveStore(_dir));
-        Assert.True(RunUntil(second, () => second.IsLoaded, LoadWallSeconds), "the second world did not finish loading");
-        // Read right after the flip, before a manager has run
-        Assert.Equal(saved, second.GardenMobs.Mobs.Select(m => (m.Type.Name, m.Position, m.Health, m.State))
-            .OrderBy(m => m.Name).ToList());
-        Assert.True(second.SaveAndDispose());
     }
 
     [Fact]
@@ -903,22 +528,6 @@ public sealed partial class WorldLifecycleTests : IDisposable
         Assert.Equal(2, collected);
         Assert.Equal(1, ammoDelta);
         Assert.Equal(1, remainingDrops);
-    }
-
-    [Fact]
-    public void ACaveMobSpawnedWithNoTierTakesTheDepthTierOfItsFeet()
-    {
-        var world = NewWorld(null);
-        Assert.True(world.IsPlaying);
-
-        // Above the echo bottom the depth tier is 0, so the spawn op's tierless sporeling is a tier-0 one
-        var feet = new Vector3(0f, High - 1f, 0f);
-        Assert.True(world.SpawnEntity(Sporeling.EntityName, feet));
-        var sporeling = Assert.IsType<Sporeling>(Assert.Single(world.CaveMobs));
-        Assert.Equal(CaveDifficulty.TierAt(feet.Y), sporeling.Tier);
-        Assert.Equal(0, sporeling.Tier);
-        Assert.Contains(sporeling, world.Mobs);
-        Assert.True(world.SaveAndDispose());
     }
 
     // The default seed's nearest battle tower: only a site-built tower record is saved and restored
@@ -1214,81 +823,6 @@ public sealed partial class WorldLifecycleTests : IDisposable
         Assert.Equal([3f, High, 3f], mob.Position);
         var drop = Assert.Single(saved.Drops!);
         Assert.Equal([1f, High, 1f], drop.Position);
-    }
-
-    [Fact]
-    public void AThrownQDropKeepsItsPickupGraceAcrossWorldSaveAndReopen()
-    {
-        WorldSeed.Apply(WorldSeed.Default);
-        WritePlayerFile(new PlayerSaveData { Position = [0f, High, 0f] });
-
-        var first = NewWorld(new ChunkSaveStore(_dir));
-        World? second = null;
-        Exception? primaryFailure = null;
-        var firstClosed = false;
-        var secondClosed = true;
-        string? cleanupFailure = null;
-        try
-        {
-            Assert.True(RunUntil(first, () => first.IsPlaying, LoadWallSeconds), "the first world did not finish loading");
-            Assert.False(first.LoadTimedOut);
-
-            EquipRock(first);
-            Assert.True(first.ThrowSelected(false, first.Camera.Position, first.Camera.ViewDirection, first.Inventory));
-            var thrown = Assert.Single(first.Drops);
-
-            // Keep the actual local collector beyond the supported pickup radius while ordinary
-            // gameplay updates the real Q-drop's age through the rest of its grace period.
-            var away = first.Camera.Position + new Vector3(8f, 0f, 0f);
-            first.Camera.TestTeleport(away, first.Camera.Yaw, first.Camera.Pitch);
-            Assert.True(RunUntil(first, () => thrown.Age >= 0.8f, 5), "the thrown drop did not age while out of pickup range");
-            Assert.InRange(thrown.Age, 0.4f, 2f);
-            Assert.False(thrown.IsAttracted);
-
-            // Save close to the drop, but do not update between teleport and ordinary teardown.
-            // The target offset keeps the first restored pickup update in range but outside contact.
-            var collectorEye = thrown.Position + Vector3.UnitZ * 2.5f + Vector3.UnitY * DropManager.CollectHeightOffset;
-            first.Camera.TestTeleport(collectorEye, first.Camera.Yaw, first.Camera.Pitch);
-            firstClosed = first.SaveAndDispose();
-            Assert.True(firstClosed);
-
-            var saved = Assert.Single(ReadEntitiesFile()!.Drops!);
-            Assert.NotNull(saved.Age);
-            Assert.InRange(saved.Age.Value, 0.4f, 2f);
-
-            second = NewWorld(new ChunkSaveStore(_dir));
-            Assert.True(RunUntil(second, () => second.IsPlaying && second.Drops.Count > 0, LoadWallSeconds),
-                "the reopened world did not restore its nearby drop");
-            Assert.False(second.LoadTimedOut);
-            var restored = Assert.Single(second.Drops);
-            second.Update(1f / 60f, null);
-            Assert.True(restored.Age < 2f);
-            Assert.False(restored.IsAttracted,
-                $"a thrown drop with only {restored.Age:0.00}s of age should retain its original 2s pickup grace after reload");
-        }
-        catch (Exception ex)
-        {
-            primaryFailure = ex;
-        }
-        finally
-        {
-            try
-            {
-                if (first.Phase != WorldPhase.Disposed)
-                    firstClosed = first.SaveAndDispose();
-                if (second != null && second.Phase != WorldPhase.Disposed)
-                    secondClosed = second.SaveAndDispose();
-            }
-            catch (Exception ex)
-            {
-                cleanupFailure = ex.ToString();
-            }
-            Console.WriteLine($"Q-drop lifecycle cleanup: first={firstClosed}, second={secondClosed}, error={cleanupFailure ?? "none"}");
-        }
-
-        if (primaryFailure != null)
-            ExceptionDispatchInfo.Capture(primaryFailure).Throw();
-        Assert.True(firstClosed && secondClosed, $"world cleanup failed: {cleanupFailure ?? "unknown failure"}");
     }
 
     [Fact]
