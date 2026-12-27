@@ -4,23 +4,78 @@
   "duration": "auto",
   "layers": [
     {
-      "id": "crash",
+      "id": "crack0",
       "source": {
-        "type": "modal",
-        "material": "glass",
-        "size": 0.38,
-        "damping": 0.3,
-        "mode_count": 48,
-        "strike": {
-          "hardness": 1.0,
-          "position": 0.28
-        }
+        "type": "noise",
+        "color": "white"
       },
-      "gain_db": -2,
-      "fx": []
+      "gain_db": 4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 11000,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            9,
+            0.25
+          ],
+          [
+            34,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
     },
     {
-      "id": "burst",
+      "id": "snap0",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1120.0,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            22,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "crack1",
       "source": {
         "type": "noise",
         "color": "white"
@@ -29,9 +84,16 @@
       "fx": [
         {
           "type": "filter",
-          "mode": "bandpass",
-          "hz": 4300.0,
-          "q": 0.5,
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 11000,
+          "q": 0.707,
           "slope": 12
         }
       ],
@@ -39,50 +101,138 @@
         "env": [
           [
             0,
-            0
-          ],
-          [
-            1.5,
             1
           ],
           [
-            30,
-            0.4
+            9,
+            0.25
           ],
           [
-            130,
+            34,
             0
           ]
         ],
         "curve": "exp"
-      }
+      },
+      "start_ms": 7
     },
     {
-      "id": "crunch",
+      "id": "snap1",
       "source": {
         "type": "noise",
-        "color": "crackle",
-        "density_hz": {
-          "env": [
-            [
-              0,
-              5000
-            ],
-            [
-              320,
-              400
-            ]
-          ],
-          "curve": "exp"
-        }
+        "color": "pink"
       },
-      "gain_db": -3,
+      "gain_db": 1,
       "fx": [
         {
           "type": "filter",
           "mode": "bandpass",
-          "hz": 5200,
-          "q": 0.5,
+          "hz": 1120.0,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            22,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 7
+    },
+    {
+      "id": "crack2",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 11000,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            9,
+            0.25
+          ],
+          [
+            34,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 62
+    },
+    {
+      "id": "snap2",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1120.0,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            22,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 62
+    },
+    {
+      "id": "thud",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 7,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 270.0,
+          "q": 0.6,
           "slope": 12
         }
       ],
@@ -97,7 +247,7 @@
             1
           ],
           [
-            340,
+            85,
             0
           ]
         ],
@@ -105,75 +255,50 @@
       }
     },
     {
-      "id": "shard150",
+      "id": "sheet",
       "source": {
-        "type": "modal",
-        "material": "glass",
-        "size": 0.26,
-        "damping": 0.45,
-        "mode_count": 24,
-        "strike": {
-          "hardness": 0.95,
-          "position": 0.28
+        "type": "noise",
+        "color": "crackle",
+        "density_hz": {
+          "env": [
+            [
+              0,
+              7000
+            ],
+            [
+              210,
+              900
+            ]
+          ],
+          "curve": "exp"
         }
       },
-      "gain_db": -6,
-      "fx": [],
-      "start_ms": 150
-    },
-    {
-      "id": "shard235",
-      "source": {
-        "type": "modal",
-        "material": "glass",
-        "size": 0.34,
-        "damping": 0.45,
-        "mode_count": 24,
-        "strike": {
-          "hardness": 0.95,
-          "position": 0.28
+      "gain_db": -1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 4500.0,
+          "q": 0.5,
+          "slope": 12
         }
-      },
-      "gain_db": -8,
-      "fx": [],
-      "start_ms": 235
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            210,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
     },
     {
-      "id": "shard306",
-      "source": {
-        "type": "modal",
-        "material": "glass",
-        "size": 0.22,
-        "damping": 0.45,
-        "mode_count": 24,
-        "strike": {
-          "hardness": 0.95,
-          "position": 0.28
-        }
-      },
-      "gain_db": -10,
-      "fx": [],
-      "start_ms": 306
-    },
-    {
-      "id": "shard430",
-      "source": {
-        "type": "modal",
-        "material": "glass",
-        "size": 0.3,
-        "damping": 0.45,
-        "mode_count": 24,
-        "strike": {
-          "hardness": 0.95,
-          "position": 0.28
-        }
-      },
-      "gain_db": -13,
-      "fx": [],
-      "start_ms": 430
-    },
-    {
-      "id": "shards",
+      "id": "burst",
       "source": {
         "type": "particles",
         "kind": "burst",
@@ -181,29 +306,617 @@
           "env": [
             [
               0,
-              1200
+              2600
             ],
             [
-              90,
-              500
-            ],
-            [
-              480,
-              0.5
+              270,
+              312.0
             ]
           ],
           "curve": "exp"
         },
         "hz": [
-          2200,
-          8000
+          2300,
+          10500
+        ],
+        "decay_ms": [
+          1,
+          9
+        ],
+        "q": 2.5,
+        "gain_jitter_db": 16,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": 0,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            270,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 2
+    },
+    {
+      "id": "burst_ring",
+      "source": {
+        "type": "particles",
+        "kind": "ping",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              1300.0
+            ],
+            [
+              270,
+              208.0
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          2300,
+          10500
+        ],
+        "decay_ms": [
+          6,
+          34
+        ],
+        "q": 3,
+        "gain_jitter_db": 20,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": 1,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            405.0,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 2
+    },
+    {
+      "id": "fall0",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              1100
+            ],
+            [
+              65,
+              132.0
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          3000,
+          11000
+        ],
+        "decay_ms": [
+          1,
+          9
+        ],
+        "q": 2.5,
+        "gain_jitter_db": 16,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -7,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            65,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 240
+    },
+    {
+      "id": "fall0_ring",
+      "source": {
+        "type": "particles",
+        "kind": "ping",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              550.0
+            ],
+            [
+              65,
+              88.0
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          3000,
+          11000
+        ],
+        "decay_ms": [
+          6,
+          34
+        ],
+        "q": 3,
+        "gain_jitter_db": 20,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -6,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            97.5,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 240
+    },
+    {
+      "id": "fall1",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              1100
+            ],
+            [
+              65,
+              132.0
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          2400,
+          9000
+        ],
+        "decay_ms": [
+          1,
+          9
+        ],
+        "q": 2.5,
+        "gain_jitter_db": 16,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -5,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            65,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 300
+    },
+    {
+      "id": "fall1_ring",
+      "source": {
+        "type": "particles",
+        "kind": "ping",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              550.0
+            ],
+            [
+              65,
+              88.0
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          2400,
+          9000
+        ],
+        "decay_ms": [
+          6,
+          34
+        ],
+        "q": 3,
+        "gain_jitter_db": 20,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -4,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            97.5,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 300
+    },
+    {
+      "id": "fall2",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              1100
+            ],
+            [
+              55,
+              132.0
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          3600,
+          12500
+        ],
+        "decay_ms": [
+          1,
+          9
+        ],
+        "q": 2.5,
+        "gain_jitter_db": 16,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -10,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            55,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 372
+    },
+    {
+      "id": "fall2_ring",
+      "source": {
+        "type": "particles",
+        "kind": "ping",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              550.0
+            ],
+            [
+              55,
+              88.0
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          3600,
+          12500
+        ],
+        "decay_ms": [
+          6,
+          34
+        ],
+        "q": 3,
+        "gain_jitter_db": 20,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -9,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            82.5,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 372
+    },
+    {
+      "id": "fall3",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              1100
+            ],
+            [
+              95,
+              132.0
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          2500,
+          9500
+        ],
+        "decay_ms": [
+          1,
+          9
+        ],
+        "q": 2.5,
+        "gain_jitter_db": 16,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -8,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            95,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 446
+    },
+    {
+      "id": "fall3_ring",
+      "source": {
+        "type": "particles",
+        "kind": "ping",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              550.0
+            ],
+            [
+              95,
+              88.0
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          2500,
+          9500
+        ],
+        "decay_ms": [
+          6,
+          34
+        ],
+        "q": 3,
+        "gain_jitter_db": 20,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -7,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            142.5,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 446
+    },
+    {
+      "id": "fall4",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              1100
+            ],
+            [
+              75,
+              132.0
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          3400,
+          12000
+        ],
+        "decay_ms": [
+          1,
+          9
+        ],
+        "q": 2.5,
+        "gain_jitter_db": 16,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -15,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            75,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 640
+    },
+    {
+      "id": "fall4_ring",
+      "source": {
+        "type": "particles",
+        "kind": "ping",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              550.0
+            ],
+            [
+              75,
+              88.0
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          3400,
+          12000
+        ],
+        "decay_ms": [
+          6,
+          34
+        ],
+        "q": 3,
+        "gain_jitter_db": 20,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -14,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            112.5,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 640
+    },
+    {
+      "id": "skitter",
+      "source": {
+        "type": "particles",
+        "kind": "ping",
+        "rate_hz": {
+          "env": [
+            [
+              60,
+              260
+            ],
+            [
+              400,
+              110
+            ],
+            [
+              820,
+              14
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          2600,
+          10500
         ],
         "decay_ms": [
           3,
-          18
+          22
         ],
-        "q": 7,
-        "gain_jitter_db": 14,
+        "q": 3,
+        "gain_jitter_db": 18,
         "chirp_semitones": 0,
         "regularity": 0,
         "spread": 0.6
@@ -217,63 +930,15 @@
             0
           ],
           [
-            2,
+            60,
             1
           ],
           [
-            300,
+            400,
             0.6
           ],
           [
-            540,
-            0
-          ]
-        ],
-        "curve": "linear"
-      }
-    },
-    {
-      "id": "tinkle",
-      "source": {
-        "type": "particles",
-        "kind": "ping",
-        "rate_hz": {
-          "env": [
-            [
-              40,
-              140
-            ],
-            [
-              500,
-              0.5
-            ]
-          ],
-          "curve": "exp"
-        },
-        "hz": [
-          2800,
-          7500
-        ],
-        "decay_ms": [
-          6,
-          40
-        ],
-        "q": 3,
-        "gain_jitter_db": 16,
-        "chirp_semitones": 0,
-        "regularity": 0,
-        "spread": 0.6
-      },
-      "gain_db": -11,
-      "fx": [],
-      "amp": {
-        "env": [
-          [
-            0,
-            1
-          ],
-          [
-            540,
+            840,
             0
           ]
         ],
@@ -285,14 +950,14 @@
     "fx": [
       {
         "type": "shaper",
-        "drive_db": 4,
+        "drive_db": 5,
         "curve": "tanh"
       },
       {
         "type": "reverb",
-        "size": 0.2,
-        "decay_ms": 380,
-        "mix": 0.1,
+        "size": 0.12,
+        "decay_ms": 200,
+        "mix": 0.05,
         "damping": 0.5
       }
     ],

@@ -96,6 +96,11 @@ noise puffs (leather under strain, a board taking weight); it has no resonator b
 made it a drum. `feet(...)` and `settle()` build a landing: two feet a few hundredths apart and the clothes and the
 weight catching up after them, which is what keeps a landing from being one dry hit.
 
+`shards(...)` is a handful of broken glass landing: noise puffs and slivers whose pitches are scattered from 2 to 12 kHz and
+whose decay ends within 34 ms. A pane breaking (`break_glass`) is two or three cracks, a dense sheet of those and more
+handfuls at uneven times (`PANES`, one row a take). Do not build it from `modal` `glass` bodies or longer pings: a few
+partials that ring past 50 ms are a chime, which is what the first glass break was.
+
 `friction` (sfxer's stick-slip source) is anything rubbed or ground: slips of one surface catching on another and
 letting go, in clusters, with no hiss between them. The quern's grind is that through `stone_body(...)`, the stones'
 own resonances as a `resonator` with explicit `modes`, and its only noise is the rumble under 250 Hz. A scrape made of

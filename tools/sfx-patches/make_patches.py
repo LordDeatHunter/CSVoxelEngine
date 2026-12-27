@@ -241,21 +241,50 @@ def _(i, k):
     ], seed=101 + i, master=[shaper(6), rev(0.18, 0.09, 300)])
 
 
+def shards(id, at, ms, gain, hz=(2400, 11000), rate=1100):
+    """A handful of glass landing at once: a crunch of noise puffs and, under it, slivers that ring for a
+    hundredth or three of a second. Scattered pitches and no decay past 34 ms, so it is glass and no one piece is a note."""
+    fall = env([(0, 1), (ms, 0)])
+    return [
+        L(id, parts("burst", env([(0, rate), (ms, rate * 0.12)]), hz, (1, 9), q=2.5, jitter=16), fall, gain, start=at),
+        L(id + "_ring", parts("ping", env([(0, rate * 0.5), (ms, rate * 0.08)]), hz, (6, 34), jitter=20),
+          env([(0, 1), (ms * 1.5, 0)]), gain + 1, start=at),
+    ]
+
+
+# A pane goes in its own way each time: when it cracks (ms, gain), how long the sheet takes to come apart, and where the
+# pieces land after it (ms, length, gain, lowest and highest pitch)
+PANES = [
+    {"cracks": [(0, 0), (13, -5)], "sheet": 150,
+     "falls": [(128, 75, -5, 2600, 9500), (205, 60, -8, 3400, 12000), (262, 95, -6, 2200, 8500), (395, 70, -10, 3000, 11000),
+               (520, 75, -14, 3600, 12000)]},
+    {"cracks": [(0, -3), (24, 0), (41, -7)], "sheet": 110,
+     "falls": [(170, 110, -4, 2300, 9000), (318, 55, -9, 3800, 12500), (352, 90, -7, 2600, 10000), (560, 70, -13, 3200, 11000)]},
+    {"cracks": [(0, 0), (7, -4), (62, -4)], "sheet": 210,
+     "falls": [(240, 65, -7, 3000, 11000), (300, 65, -5, 2400, 9000), (372, 55, -10, 3600, 12500), (446, 95, -8, 2500, 9500),
+               (640, 75, -15, 3400, 12000)]},
+]
+
+
 @group("break_glass", 3, -17)
 def _(i, k):
-    # After CC0 references (freesound 540451, 566448): the energy sits at 2-8 kHz (centroid ~5 kHz, little above
-    # 10 kHz), it is part tonal, and shards land again and again over the half second after the crash
-    shard = lambda at, size, gain: L(f"shard{at}", modal("glass", size, 0.95, 0.45, modes=24), gain=gain, start=at)
-    return patch("", [
-        L("crash", modal("glass", 0.42 + 0.04 * k, 1.0, 0.3, modes=48), gain=-2),
-        L("burst", noise(), env([(0, 0), (1.5, 1), (30, 0.4), (130, 0)]), 0, [bp(4600 + 300 * k, 0.5)]),
-        L("crunch", noise("crackle", env([(0, 5000), (320, 400)])), env([(0, 0), (2, 1), (340, 0)]), -3, [bp(5200, 0.5)]),
-        shard(120 + 15 * i, 0.26, -6), shard(215 + 10 * i, 0.34, -8), shard(330 - 12 * i, 0.22, -10), shard(430, 0.3, -13),
-        L("shards", parts("burst", env([(0, 1200), (90, 500), (480, 0)]), (2200, 8000), (3, 18), q=7, jitter=14),
-          env([(0, 0), (2, 1), (300, 0.6), (540, 0)], "linear"), -4),
-        L("tinkle", parts("ping", env([(40, 140), (500, 0)]), (2800, 7500), (6, 40), jitter=16),
-          env([(0, 1), (540, 0)], "linear"), -11),
-    ], seed=111 + i, master=[shaper(4), rev(0.2, 0.1, 380)])
+    # A window pane smashed, not a glass touched: long-ringing `modal` glass bodies made the first one a chime. The crack is
+    # broadband with the pane giving way under it, then a sheet of slivers too dense to count, then handfuls landing at
+    # uneven times, and no partial lasts past a few hundredths of a second. The spectrum follows the CC0 references
+    # (freesound 540451, 566448): most of it at 2-8 kHz, little above 12 kHz
+    pane = PANES[i]
+    layers = []
+    for n, (at, gain) in enumerate(pane["cracks"]):
+        layers += [L(f"crack{n}", noise(), env([(0, 1), (9, 0.25), (34, 0)]), gain + 4, [hp(900), lp(11000)], start=at),
+                   L(f"snap{n}", noise("pink"), env([(0, 1), (22, 0)]), gain + 5, [bp(1250 + 130 * k, 0.8)], start=at)]
+    layers += [thud(290 + 20 * k, 85, 7),
+               L("sheet", noise("crackle", env([(0, 7000), (pane["sheet"], 900)])), env([(0, 1), (pane["sheet"], 0)]), -1, [bp(4800 + 300 * k, 0.5)])]
+    layers += shards("burst", 2, pane["sheet"] + 60, 0, (2300, 10500), 2600)
+    for n, (at, ms, gain, low, high) in enumerate(pane["falls"]):
+        layers += shards(f"fall{n}", at, ms, gain, (low, high))
+    layers.append(L("skitter", parts("ping", env([(60, 260), (400, 110), (820, 14)]), (2600, 10500), (3, 22), jitter=18),
+                    env([(0, 0), (60, 1), (400, 0.6), (840, 0)], "linear"), -4))
+    return patch("", layers, seed=111 + i, master=[shaper(5), rev(0.12, 0.05, 200)])
 
 
 @group("break_plant", 3, -22)
