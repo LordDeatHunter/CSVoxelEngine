@@ -58,18 +58,6 @@ internal static class TestGardens
         return site;
     }
 
-    /// <summary>Every garden of the applied seed on the landmasses within <paramref name="rings"/> cells of the origin.</summary>
-    internal static List<GardenSite> Near(int rings)
-    {
-        var sites = new List<GardenSite>();
-        for (var cx = -rings; cx <= rings; cx++)
-        for (var cz = -rings; cz <= rings; cz++)
-        for (var set = SkyStoreys.FirstLandmasses; set <= SkyStoreys.HighLandmasses; set++)
-            if (GardenPlacement.TryGetSite(cx, cz, set, out var site))
-                sites.Add(site);
-        return sites;
-    }
-
     /// <summary><paramref name="count"/> made-up gardens spread over the applied seed's noise.</summary>
     internal static IEnumerable<GardenSite> MadeUp(int count)
     {

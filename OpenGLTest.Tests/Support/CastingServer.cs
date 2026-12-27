@@ -290,10 +290,6 @@ internal sealed class CastingServer : IDisposable
         return (client, mage);
     }
 
-    /// <summary>The point <paramref name="ahead"/> blocks along +X of the player's eye, at chest height over the floor.</summary>
-    public Vector3 Ahead(ServerPlayer player, float ahead, float aside = 0f) =>
-        new(player.Position.X + ahead, FloorY + 1.5f, player.Position.Z + aside);
-
     public void Send(NetworkClient client, WorldIntent intent)
     {
         using var writer = new PacketWriter(NetMessage.WorldIntent);
@@ -319,7 +315,4 @@ internal sealed class CastingServer : IDisposable
 
     /// <summary>Kills every mob, so the next one set down is the only one.</summary>
     public void ClearMobs() => World.KillMobs(MobSelector.All);
-
-    /// <summary>The bodies of <paramref name="shape"/> now alive on the server.</summary>
-    public List<SpellBody> BodiesOf(SpellBodyShape shape) => Bodies.Where(b => b.Shape == shape).ToList();
 }

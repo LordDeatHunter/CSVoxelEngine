@@ -1,6 +1,5 @@
 using System.Numerics;
 using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Player;
 using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Tests.Support;
@@ -9,7 +8,7 @@ namespace VoxelEngine.Tests.Support;
 /// A headless shore: over chunk columns -3..3 on both axes, a flat land of one block up to <see cref="LandTop"/> for
 /// chunk x up to 0 (block x up to 15) and water from a bed at <see cref="BedTop"/> up to the sea level beside it, both
 /// halves of one biome; the world source says so, so the spawn searches, the beach test and the shore judge read it as
-/// worldgen would. <see cref="PlayerEye"/> stands on the land a few blocks from the water.
+/// worldgen would. <c>PlayerEye</c> stands on the land a few blocks from the water.
 /// </summary>
 internal static class ShoreTestWorld
 {
@@ -18,12 +17,6 @@ internal static class ShoreTestWorld
 
     /// <summary>The water's bed; water fills the cells above it up to the sea level.</summary>
     public const int BedTop = -7;
-
-    /// <summary>The last land column (block x); the water starts at the next.</summary>
-    public const int ShoreX = 15;
-
-    /// <summary>The eye of a player standing on the land, a few blocks from the water.</summary>
-    public static Vector3 PlayerEye => new(ShoreX - 5.5f, LandTop + 1 + Camera.EyeHeight, 0.5f);
 
     /// <summary>The shore of <paramref name="land"/> (sand for a beach) beside water, both of <paramref name="biome"/>
     /// (<see cref="Biome.Ocean"/> water is the sea, any other a lake).</summary>

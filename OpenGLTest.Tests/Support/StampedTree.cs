@@ -173,29 +173,6 @@ internal sealed class StampedTree
         return new StampedTree { Species = species, Graph = graph, Chunks = chunks, Wood = wood, Leaves = leaves };
     }
 
-    /// <summary>
-    /// The young step of a species' crown scaling: the smallest pulse count whose flat-ground,
-    /// feature-free graph has a live tip other than the root while its
-    /// <see cref="LeafCluster.ClusterRadius(TreeSpecies, TreeGraph)"/> is still below the full
-    /// <see cref="TreeSpecies.LeafRadius"/>. Null when no step up to maturity has one.
-    /// </summary>
-    internal static int? YoungStep(TreeSpecies species, int seed, int rootX, int rootY, int rootZ)
-    {
-        var space = new VirtualTreeSpace((_, _) => rootY - 1);
-        var maturity = TreeGrower.MaturityStepsAt(species, rootX, rootY, rootZ, seed);
-        for (var steps = 1; steps <= maturity; steps++)
-        {
-            var graph = TreeGrower.GrowSteps(species, rootX, rootY, rootZ, space, seed, steps, applyFeatures: false);
-            if (LeafCluster.ClusterRadius(species, graph) >= species.LeafRadius)
-                continue;
-            for (var i = 1; i < graph.Count; i++)
-                if (LeafCluster.IsLiveTip(graph, species, i))
-                    return steps;
-        }
-
-        return null;
-    }
-
     /// <summary>Node indices of the subtree under <paramref name="node"/>, itself included.</summary>
     internal static HashSet<int> SubtreeOf(TreeGraph graph, int node)
     {

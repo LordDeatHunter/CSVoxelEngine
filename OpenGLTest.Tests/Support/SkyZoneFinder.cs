@@ -29,26 +29,6 @@ internal static class SkyZoneFinder
         throw new InvalidOperationException("no sky zone matched");
     }
 
-    /// <summary>A point from which every column within <paramref name="clear"/> blocks lies outside every zone.</summary>
-    public static Vector2 OpenSky(float clear)
-    {
-        for (var ring = 0; ring < MaxRings; ring++)
-        foreach (var (x, z) in Ring(ring))
-        {
-            if (IsOpen(x, z, clear)) return new Vector2(x, z);
-        }
-        throw new InvalidOperationException("no open sky found");
-    }
-
-    private static bool IsOpen(float x, float z, float clear)
-    {
-        for (var dx = -clear; dx <= clear; dx += 8f)
-        for (var dz = -clear; dz <= clear; dz += 8f)
-            if (SkyIslands.ZoneAt(x + dx, z + dz).InZone)
-                return false;
-        return true;
-    }
-
     // The points of the square ring `ring` steps out from the origin
     private static IEnumerable<(float X, float Z)> Ring(int ring)
     {

@@ -59,39 +59,6 @@ internal static class WideTreeSpecies
         };
     }
 
-    /// <summary>
-    /// <paramref name="baseSpecies"/> copied field for field with only the crown-scaling knobs
-    /// (<see cref="TreeSpecies.LeafMinRadius"/>, <see cref="TreeSpecies.LeafFullRadiusPx"/>) replaced.
-    /// Never registered; its block ids are the base species' own.
-    /// </summary>
-    internal static TreeSpecies WithLeafScaling(TreeSpecies baseSpecies, int minRadius, int fullRadiusPx) => new()
-    {
-        Name = baseSpecies.Name + "_scaled",
-        WoodId = baseSpecies.WoodId,
-        LeavesId = baseSpecies.LeavesId,
-        Logic = baseSpecies.Logic,
-        SignalEnergy = baseSpecies.SignalEnergy,
-        UpProbability = baseSpecies.UpProbability,
-        LowestBranchHeight = baseSpecies.LowestBranchHeight,
-        MaturityStepsMin = baseSpecies.MaturityStepsMin,
-        MaturityStepsMax = baseSpecies.MaturityStepsMax,
-        TipPx = baseSpecies.TipPx,
-        PipeExponent = baseSpecies.PipeExponent,
-        MaxPx = baseSpecies.MaxPx,
-        GirthProfile = baseSpecies.GirthProfile,
-        TrunkShape = baseSpecies.TrunkShape,
-        Rim = baseSpecies.Rim,
-        LeafShape = baseSpecies.LeafShape,
-        LeafRadius = baseSpecies.LeafRadius,
-        LeafHydration = baseSpecies.LeafHydration,
-        LeafSpire = baseSpecies.LeafSpire,
-        TipMaxPx = baseSpecies.TipMaxPx,
-        LeafMinRadius = minRadius,
-        LeafFullRadiusPx = fullRadiusPx,
-        Features = baseSpecies.Features,
-        Worldgen = baseSpecies.Worldgen,
-    };
-
     /// <summary>The first leafy worldgen species (ordinal name order) on the plain branching logic
     /// (<see cref="OakGrowthLogic"/>), so a species with a shape logic of its own never reshapes the fixtures.</summary>
     public static TreeSpecies LeafyBase => StampedTree.WorldgenSpecies.First(s => s.HasLeaves && s.Logic is OakGrowthLogic);

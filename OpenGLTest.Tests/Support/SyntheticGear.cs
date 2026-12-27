@@ -4,7 +4,6 @@ using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Items;
-using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
 namespace VoxelEngine.Tests.Support;
@@ -35,13 +34,5 @@ internal static class SyntheticGear
             Vector3.Zero, Vector3.Zero, 1f, false, 0.5f, 300f, AttackPattern.Punch, 0.5f, 1f, null, "synthetic",
             Equip: info);
         return Assert.IsType<GearItem>(ItemFactory.Create("synthetic", spec));
-    }
-
-    /// <summary>Adds one instance of <paramref name="gear"/> to <paramref name="inventory"/> and returns its
-    /// instance id.</summary>
-    public static int Own(Inventory inventory, GearItem gear)
-    {
-        Assert.True(inventory.AddInstance(new ItemStack(1, gear)));
-        return inventory.GearEntries().Last().InstanceId;
     }
 }
