@@ -1,5 +1,5 @@
 {
-  // Frostburn veins in stone (FrostburnGenerator): only under the taiga (scarce) and the frozen wasteland (clearly more),
+  // Frostburn veins in stone (BiomeOres.Frostburn): only under the taiga (scarce) and the frozen wasteland (clearly more),
   // Dynamic worlds only. The cooling metal: its shards forge into refined frostburn (recipes/forge/refined_frostburn.json).
   // Gated like the iron tier: only the iron pickaxe and up dig it. Tile from tools/generate-progression-block-tiles.py.
   "name": "Frostburn Ore",

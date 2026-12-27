@@ -114,6 +114,8 @@ the other while still being faster together.
   fire mirror to carry it.
 - [ ] **`P-34` · Electronics & circuits** — P3, L.
   Circuit-board tier sitting above `P-22`; gates electric machines and control systems.
+  `item/graphite` (electrodes, motor brushes) and `item/lithium_salt` (batteries) are in the world and no recipe takes
+  them yet.
 - [ ] **`P-35` · Robotics & drones** — P3, XL.
   Mobile automation: drones for mining/farming/defense, and golem-style workers (`P-54`).
 - [ ] **`P-36` · Space, stations & other worlds** — P3, XL.

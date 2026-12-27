@@ -497,7 +497,7 @@ internal static class BlockFieldRules
     /// The <c>randomTick.behavior</c> name as a <see cref="RandomTickKind"/>, checking which other
     /// <c>randomTick</c> fields that behavior needs (its block links resolve later, in
     /// <see cref="BlockLinkResolver"/>): <c>grassSpread</c>, <c>soak</c> and <c>farmland</c> need a <c>target</c> and a
-    /// <c>becomes</c>, <c>growDown</c> and <c>ripen</c> neither. <c>growDown</c> only fits a block hanging from the cell
+    /// <c>becomes</c>, <c>growCrust</c> a <c>becomes</c> alone, <c>growDown</c> and <c>ripen</c> neither. <c>growDown</c> only fits a block hanging from the cell
     /// above (<c>support: "above"</c>), so each cell it grows is held by the one before; <c>farmland</c> keeps its
     /// moisture as its stage (dry 0, wet 1), so it needs two <c>stages</c>; <c>ripen</c> grows a <c>harvest</c> back.
     /// </summary>
@@ -512,9 +512,17 @@ internal static class BlockFieldRules
             "farmland" => RandomTickKind.Farmland,
             "ripen" => RandomTickKind.Ripen,
             "melt" => RandomTickKind.Melt,
+            "growCrust" => RandomTickKind.GrowCrust,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has randomTick.behavior '{tick.Behavior}'; expected grassSpread, soak, growDown, farmland, ripen or melt."),
+                $"Block '{path}' has randomTick.behavior '{tick.Behavior}'; expected grassSpread, soak, growDown, farmland, ripen, melt or growCrust."),
         };
+        if (kind == RandomTickKind.GrowCrust)
+        {
+            if (tick.Target != null || tick.Becomes == null)
+                throw new InvalidOperationException(
+                    $"Block '{path}' grows a crust by random tick; that takes a randomTick.becomes and no randomTick.target.");
+            return kind;
+        }
         var linked = kind is not (RandomTickKind.GrowDown or RandomTickKind.Ripen or RandomTickKind.Melt);
         if (linked && (tick.Target == null || tick.Becomes == null))
             throw new InvalidOperationException(

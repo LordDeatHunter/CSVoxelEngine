@@ -205,6 +205,12 @@ public static class SimulationConfig
     // a strand already this many cells long stops, so a vine over a chasm never reaches the floor
     public const int VineMaxHangLength = 16;
 
+    // A salt flat (randomTick "growCrust") grows a crust on this share of a cell's random ticks, and only with at most this
+    // many crusts in the eight cells round it: with a pan's two to five hundred cells, a crust or two a minute while a
+    // player is near, so one scraped bare has its worldgen share again after about half an hour
+    public const float CrustGrowChance = 1f / 150f;
+    public const int CrustMaxNeighbors = 1;
+
     // The farthest over itself a block may heat water (its JSON "heatsWater", HotWater): the mesher sees one chunk under
     // its own, so it must stay under a chunk's height
     public const int HeatsWaterReachLimit = 8;

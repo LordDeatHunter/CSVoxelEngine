@@ -638,16 +638,33 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const int TinMinY = -96;
     public const int TinMaxY = 64;
 
-    // --- Frostburn ore (FrostburnGenerator) ---
+    // --- Frostburn ore (BiomeOres.Frostburn) ---
     // The cooling metal, the one resource the cold lands keep underground (it replaced tin's richer frozen echo): stone
     // under a taiga or frozen wasteland column only, Dynamic worlds only. Scarce under the taiga (the plain threshold),
     // clearly more under the frozen wasteland (the shift). From near the surface down past the iron depths. First
-    // guesses, measured relationally in FrostburnGeneratorTests.
+    // guesses, measured relationally in BiomeOreTests.
     public const float FrostburnFrequency = 1f / 16f;
     public const float FrostburnThreshold = 0.88f;
     public const float FrostburnFrozenShift = -0.04f;
     public const int FrostburnMinY = -160;
     public const int FrostburnMaxY = 40;
+
+    // --- Nickel ore (BiomeOres.Nickel) ---
+    // The electric machines' metal, mined by the hundred: as thick under the frozen wasteland as the common ores are
+    // elsewhere, about a quarter of that under the taiga (the plain threshold), nowhere else, Dynamic worlds only. From the
+    // hills' caves down past the iron depths. Measured per biome in "Nickel, graphite and lithium" (recipes-and-metalworks.md).
+    public const float NickelFrequency = 1f / 18f;
+    public const float NickelThreshold = 0.89f;
+    public const float NickelFrozenShift = -0.06f;
+    public const int NickelMinY = -160;
+    public const int NickelMaxY = 72;
+
+    // --- Graphite (BiomeOres.Graphite) ---
+    // Flaky seams in the scorchlands' rock and nowhere else, Dynamic worlds only, down to where the charred stone ends.
+    public const float GraphiteFrequency = 1f / 16f;
+    public const float GraphiteThreshold = 0.86f;
+    public const int GraphiteMinY = CaveEchoBottomY;
+    public const int GraphiteMaxY = 72;
 
     // --- Fireclay (LayeredOres.Fireclay) ---
     // The kiln's refractory clay: common blobs from a few blocks under sea level down to the iron depths, so it turns

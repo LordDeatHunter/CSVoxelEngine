@@ -32,8 +32,10 @@ ORES = {
     "frostburn": "202044 2c3264 354b87 4066a5 5089c2 69b2d9 95dbe9",
     "galena": "242432 343447 47495e 5c6079 777e96 959eb4 b6bfd1",
     "gold": "473134 644332 856034 a87b35 ca9a3c e6b848 f7d76b",
+    "graphite": "1c1e24 292c34 393d47 4c515c 646a76 828994 a6adb6",
     "hematite": "121620 1a1f2b 232937 28333f 35444f 35444f a56376",
     "malachite": "172c26 193a31 124b38 14644a 208964 27a377 4fc08f",
+    "pentlandite": "2f2620 4e3f2e 75603f 98804f b59c65 cfb985 eadcb4",
     "vulcanite": "290f22 501838 501838 762438 762438 c94149 ed6b5e",
 }
 # Grains of a second mineral, a dark and a light shade

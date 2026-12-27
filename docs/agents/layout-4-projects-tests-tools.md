@@ -205,6 +205,8 @@ tools/                                # asset generators: models, animation clip
   generate-charcoal-heap-tiles.py     # placeholder side and end tiles of the charred log a charcoal pile leaves; USER_TODO.md
   generate-mineral-art.py             # the sulfur, saltpeter and magnetite tiles and the sulfur, saltpeter, magnetite pebble,
                                       #   charcoal and black powder sprites; an argument writes a 1x/8x contact sheet
+  generate-electric-ore-art.py        # the pentlandite, graphite, salt flat and lithium crust tiles and the nickel chunk, crushed
+                                      #   nickel, graphite and lithium salt sprites; an argument writes a contact sheet; USER_TODO.md
   generate-skeleton-model.py          # deterministic skeleton (lanky archer with its bow) and skeleton_warrior (shorter,
                                       #   bulkier, empty handed: its dagger is the held item) .bbmodels (rigs from proportions,
                                       #   shared clips) and palette skins on the hell script's machinery;

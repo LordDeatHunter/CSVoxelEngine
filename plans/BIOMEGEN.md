@@ -890,7 +890,7 @@ Noise seed offsets: ReliefNoise 153, MountainSpineNoise 154, MountainRangeCellWa
   `SulfurDeposits`' scorchland patches take 225, the sand pockets 226, the organic
   sky islands 227-229 and 238 (SkyIslandBuilder: bend, roughness, both 3D, relief, knolls), the Dynamic landmass plates 234-237 (SkyPlateLand:
   hills, knolls, hull lumps, patches), the sky's ground 241-245 (SkyWoods: woods, windcedars; SkyBiomeField: balancing stones;
-  SkyCover: plain grass; SkyGravel: neglect), and the next free noise offset is 246
+  SkyCover: plain grass; SkyGravel: neglect), `BiomeOres` nickel 246 and graphite 247, and the next free noise offset is 248
 Hash salts (no noise, SplitMix64.Hash(cell, Seed ^ salt), so a new one re-lays nothing else):
   ruins 0x5E7A-0x5E7D (RuinPlacement, one per kind), waystone satellites 0x5E7E (WaystonePlacement),
   battle towers 0x5E7F (TowerPlacement, cell 1536; BT-2), tower ruin 0x5E80 (TowerRuin, BT-8),

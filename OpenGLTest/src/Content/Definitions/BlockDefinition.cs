@@ -1537,14 +1537,15 @@ public sealed class BlockDefinition
     public sealed class RandomTickDefinition
     {
         /// <summary><c>"grassSpread"</c> | <c>"soak"</c> | <c>"growDown"</c> | <c>"farmland"</c> | <c>"ripen"</c> |
-        /// <c>"melt"</c>.</summary>
+        /// <c>"melt"</c> | <c>"growCrust"</c>.</summary>
         public string? Behavior { get; set; }
 
         /// <summary>The block the behavior acts on or reacts to: the dirt grass spreads onto, the
         /// fluid that soaks dirt.</summary>
         public string? Target { get; set; }
 
-        /// <summary>The block this cell turns into: covered grass's dirt, soaked dirt's mud.</summary>
+        /// <summary>The block this cell turns into: covered grass's dirt, soaked dirt's mud; for a salt
+        /// flat, the crust that forms over it.</summary>
         public string? Becomes { get; set; }
     }
 }

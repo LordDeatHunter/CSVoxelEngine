@@ -147,7 +147,7 @@ public static class WorldSeed
         HematiteGenerator.Reseed();
         TinGenerator.Reseed();
         LayeredOres.Reseed();
-        FrostburnGenerator.Reseed();
+        BiomeOres.Reseed();
         RockSaltGenerator.Reseed();
         VulcaniteGenerator.Reseed();
         SulfurDeposits.Reseed();
@@ -205,6 +205,7 @@ public static class WorldSeed
         MeteorGenerator.ResetCache();
         HotSpringGenerator.ResetCache();
         OilPools.ResetCache();
+        SaltFlats.ResetCache();
         GardenPlacement.ResetCache();
         SkyIslandSites.ResetCache();
         SkyIslandBodies.ResetCache();

@@ -15,6 +15,7 @@ steps than the one before it. Bronze is a matter of an hour or two, and iron of 
 | Silver | 2.75 | 18 | 27 | crushed, melted, cast |
 | Iron | 3 | 22 | 34 | crushed, smelted to blooms in the bloomery, forged on the anvil |
 | Steel | 3.5 | 27 | 44 | blooms carburized with coke in the alloy furnace, forged hot, quenched |
+| Nickel | — | — | — | crushed, melted, cast; for machines, not tools |
 | Rimesteel | — | — | 51 | steel blooms and refined frostburn on the anvil; keeps you cool |
 | Vulcanite | 4 | 32 | — | shards from the ore by hell's lava, forged on the anvil |
 | Magmasteel | 4 | 38 | 58 | ingots found in a volcano's dungeon and dropped by the great bosses |
@@ -26,7 +27,8 @@ steps than the one before it. Bronze is a matter of an hour or two, and iron of 
 Armor takes its points straight off every blow, so a set matters most against many small hits. Falls, lava and cacti go
 mostly through it.
 
-**Gold** is a jewelry metal: its tools are weak (tier 1.5, an 8-damage sword) but quick, and there is no gold armor.
+**Gold** is a jewelry metal: its tools are weak (tier 1.5, an 8-damage sword) but quick, and there is no gold armor. Its ore wants
+a steel pickaxe; until then, gold is what you find in chests.
 
 ### Before metal
 
@@ -48,7 +50,9 @@ mine it.
 | [Argentite](/game/blocks/argentite_ore) | silver | at or below y −56, richer in crystal caves | 2.5 (bronze) |
 | [Frostburn ore](/game/blocks/frostburn_ore) | rimesteel | between y 40 and −160, only under the taiga and, more often, the frozen wasteland | 3 (iron) |
 | [Vulcanite ore](/game/blocks/vulcanite_ore) | vulcanite | veins in basalt: in the barrier and in hell, thickest by the lava | 3 (iron) |
-| [Gold ore](/game/blocks/gold_ore) | gold | at or below y −72, richer in the magma-touched deep | 2 (copper) |
+| [Gold ore](/game/blocks/gold_ore) | gold | at or below y −72, richer in the magma-touched deep | 3.5 (steel) |
+| [Pentlandite ore](/game/blocks/pentlandite_ore) | nickel | between y 72 and −160, common under the frozen wasteland, scarcer under the taiga, nowhere else | 3.5 (steel) |
+| [Graphite ore](/game/blocks/graphite_ore) | graphite | between y 72 and −200, only under Charred land | 3 (iron) |
 | [Fireclay](/game/blocks/fireclay) | fire bricks | pale clay blobs between y −4 and −64 | nothing (it is soft) |
 | [Coal](/game/blocks/coal_ore) | fuel, coke | in stone underground | 1 |
 
@@ -57,7 +61,7 @@ Ore chunks are ground in a [quern](/game/blocks/quern) before they melt or smelt
 The deep caves hold three more, each in its own [cave biome](/game/biomes#underground):
 [amethyst](/game/blocks/amethyst_crystal), [jade](/game/blocks/jade_crystal) (both need a copper pickaxe) and
 [cinnabar](/game/blocks/cinnabar_ore) (iron). [Saltpeter](/game/blocks/saltpeter_crust) crusts caves under the desert,
-steppe and savanna, [sulfur](/game/blocks/sulfur_block) lies on Charred land, and loose magnetite pebbles, the needle of
+steppe and savanna, [lithium salt](/game/items/lithium_salt) lies on the desert's salt flats, [sulfur](/game/blocks/sulfur_block) lies on Charred land, and loose magnetite pebbles, the needle of
 every [compass](/game/items/compass), lie on deep cave floors.
 
 ## The chain of stations

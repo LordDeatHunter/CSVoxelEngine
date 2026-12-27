@@ -1755,6 +1755,22 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   column east of the nearest pool. Over seeds Default, 4242, 90210 and 777 the nearest pool from a desert's middle was
   a median 400 blocks away (at most 923), against 174 (436) for an oasis. `OilPoolTests` locks the hold, the level,
   the flush rim, the clearances and that every column of a pool finds the same pool.
+- **Salt flats** (`Desert/SaltFlats`, `Desert/SaltFlat`, tuning `SaltFlatConfig`, switch `SaltFlats`): rare small pans of
+  cracked white `salt_flat` in the deep desert, Dynamic only, at most one per 2^`CellShift`-block cell (chance `Chance`,
+  salt 0x5A17), cached per cell and reset in `WorldSeed.Apply`. The center is drawn far enough inside its cell that a
+  footprint never leaves it, so a column asks one cell. The pan lies inside a lobed, jittered outline, dead level at the mean
+  of its ground; in the `BankWidth` ring round it the ground is held within `BankSlope` a block of the level, from above and
+  below, and a site stands only where every column of the footprint already lies within that at the ring's edge, so nothing
+  steps (it shrinks to `MinRadius` before it gives up; a cell
+  tries `Tries` spots, since most of a desert is too steep). It keeps off what the oil pools do (`DesertLandmarks.Crowd`) and off
+  the pools themselves; desert rocks, sinkholes, big boulders and every tree keep off it (`SaltFlats.Meets`), the desert flora
+  because it wants sand. `TerrainGenerator.Compute` levels the columns (no ravine or cave mouth in the footprint) and
+  `SaltFlats.Stamp` lays the salt `Depth` deep, for the far LOD too, with a `lithium_crust` on `CrustChance` of the columns.
+  The pan grows the crusts back (`randomTick` `growCrust`, "Random ticks" in `architecture-and-worldgen.md`). Dug up it gives
+  plain salt and never itself, so lithium is always fetched from the desert. `/locate salt_flat` lands on the pan. In seed 1337, 36 of
+  168 desert cells within 5,000 blocks hold one, of 160 to 530 blocks of salt with 16 to 70 crusts; the nearest to the spawn
+  is at (404, 11, 178).
+  `SaltFlatTests` holds the level, the bank and the crusts.
 - **Oases** (`OasisGenerator`, `OasisFlora`, tuning `WorldFeatureConfig.Oasis*`): a mini-biome in the deep desert,
   at most one per 128-block cell (chance `OasisChance`, salt 0x0A51) and never within two footprints of an earlier
   site, clear of the `FeatureExclusion` footprints and the volcanoes, and (Dynamic) never on a coast: a site whose

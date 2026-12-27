@@ -309,7 +309,7 @@ OpenGLTest/
       Definitions/             # one class per command with its Register: HelpCommand, TeleportCommand (LineTo, the /tp a link
                                #   suggests), GiveCommand, SpawnCommand (LookSpawnPoint), TimeCommand, WeatherCommand, MistCommand, GameModeCommand, FlyCommand, KillCommand,
                                #   KillMobsCommand (/killmobs, alias /butcher), TamedCommand (/tamed summon),
-                               #   LocateCommand (Tower, Volcano, Pyramid, Den, Ent, Grove, Outpost, Railway, BasaltRuin, OilPool, Garden, SkyHome, SkyHamlet: the linked /locate answers), ConquerCommand (/conquer lost_garden), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
+                               #   LocateCommand (Tower, Volcano, Pyramid, Den, Ent, Grove, Outpost, Railway, BasaltRuin, OilPool, SaltFlat, Garden, SkyHome, SkyHamlet: the linked /locate answers), ConquerCommand (/conquer lost_garden), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
                                #   multiplayer-only), SayCommand (/say, the server's own chat line), StopCommand (/stop, /quit: the server's terminal only)
     Config/                    # every tuning constant, one static class per domain (all const or static
                                #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
@@ -533,6 +533,7 @@ OpenGLTest/
                                #   glass, wet albedo, lava, oil), biome tint palette, LOD sky exposure, leaf sway
       DesertConfig.cs          # the desert life zones (life field, dead/lively ramps), dune ridges, red ground, lively cover and skeletons
       OilPoolConfig.cs         # the desert oil pools: cell, chance, clearances, the bowl's shape, the tar stain and rim dressing
+      SaltFlatConfig.cs        # the desert salt flats: cell, chance, the pan's size and bank, the share of columns with a lithium crust
       ChamberConfig.cs         # the cave chambers: site grid, chance by depth, dome sizes, links, passage sizes, field
                                #   warp/detail/roll
       ChamberFormConfig.cs     # the chamber landforms: themes per size, forms per area, clear floor, pillar proportions
@@ -602,7 +603,7 @@ OpenGLTest/
                                #   flooding or drying one (TryFill)
         FloodedTwinExpander.cs # makes the flooded twin's definition of every block with `floods`
         RandomTickKind.cs      # a block's random tick behavior (randomTick.behavior): none, grassSpread, soak, growDown,
-                               #   farmland, ripen, melt, age
+                               #   farmland, ripen, melt, growCrust
         StageFieldRules.cs     # a block JSON's stages (2..MaxStages models), the one a placement starts in, harvest (loot, ripe, reset), stageWork
                                #   and per-stage hitbox rules
         AgingProfile.cs        # how a staged block ages on a timer once worked: its seconds, the stage at a time, what it becomes

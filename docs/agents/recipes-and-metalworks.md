@@ -340,7 +340,7 @@ worlds only (see "Saves from before the progression rework" in `launch-and-saves
 **Lead, silver and gold** (`PR-1`, `PR-2`) are kiln-cast like copper and tin. Their ores lie in
 world-Y bands of stone (`LayeredOres`, `BandedOre`, Dynamic worlds only): `galena_ore` (lead, under `LeadMaxY`, copper
 pickaxe and up), `argentite_ore` (silver, under `SilverMaxY`, bronze pickaxe and up) and `gold_ore` (gold, under
-`GoldMaxY`, copper and up), each deeper and rarer than the metal below it on the ladder, iron's `HematiteMaxY` between
+`GoldMaxY`, steel and up: nothing on the road to steel takes gold), each deeper and rarer than the metal below it on the ladder, iron's `HematiteMaxY` between
 lead and silver. Each ore drops a chunk the
 quern crushes into `crushed_<metal>` (100 ml). Each metal casts an ingot (100 ml, with its ingot pile face
 `<metal>_ingot_block`), a ring and the pickaxe, axe and sword heads (200 ml each) in the shared molds, crafted into
@@ -442,19 +442,40 @@ faster than vulcanite's). The ingot and tool placeholders come from `tools/gener
 the sword and its blade from `tools/generate-blade-sprites.py` (USER_TODO.md).
 
 **Frostburn and rimesteel** (the climate's cooling metal, see "Climate protection" in player-systems.md). `frostburn_ore`
-(`FrostburnGenerator`, Dynamic worlds only) lies only in stone under a taiga or frozen wasteland column, scarce under the
+(`BiomeOres.Frostburn`, Dynamic worlds only) lies only in stone under a taiga or frozen wasteland column, scarce under the
 taiga and clearly more under the frozen wasteland, from near the surface down past the iron depths (`Frostburn*` in
 `WorldGenerationConfig`); it replaced tin's extra share in the FrozenEcho caves. It needs an iron pickaxe (power 3) and
 drops `frostburn_shard`; 3 shards hammer into `refined_frostburn` on the anvil (a plain item). On the anvil 4
 `steel_bloom` with 1 `refined_frostburn` beside them make 4 `rimesteel_ingot`, hammered into `rimesteel_chain` and then the five `rimesteel_*` pieces
 (`sets/rimesteel.json`, between steel and magmasteel in armor and health, full cooling as a set); 4 `refined_frostburn` and a leather make the
-`rime_amulet` (accessory, full cooling in the scorch, half in the deep heat). `FrostburnGeneratorTests` hold where the
+`rime_amulet` (accessory, full cooling in the scorch, half in the deep heat). `BiomeOreTests` hold where the
 ore may lie.
+
+**Nickel, graphite and lithium** (what the electric machines are made from, each fetched from a land of its own; Dynamic
+worlds only). `pentlandite_ore` (`BiomeOres.Nickel`, `Nickel*` in `WorldGenerationConfig`) lies in the stone under the frozen
+wasteland, about as common there as lead is everywhere, and a bit over a quarter as thick under the taiga. It needs the steel pickaxe
+(power 3.5), the same stage as the wasteland's rimesteel, and takes the cast metals' way: chunk, `crushed_nickel`,
+`washed_nickel` (with copper flecks), a cast `nickel_ingot`, then plate, wire and spring; no ring, tools or armor, its bulk use is
+the machines'. `graphite_ore` (`BiomeOres.Graphite`) lies under the scorchlands alone, needs an iron pickaxe and drops
+`graphite` itself. `lithium_salt` is scraped off the desert's salt flats, by hand or sooner with a pickaxe (there is no
+shovel), and grows back (see "Salt flats" in `biomes.md`). No recipe takes graphite or lithium yet; their descriptions say
+what they are for. Ore blocks per 1000 chunk columns (seed 1337, 32 columns of each land, 2026-12-28), in thousands:
+
+| Land | Pentlandite | Graphite | Gold | Hematite |
+|---|---|---|---|---|
+| Frozen wasteland | 443 | 0 | 270 | 741 |
+| Taiga | 122 | 0 | 279 | 694 |
+| Scorchlands | 0 | 298 | 285 | 822 |
+| Desert, forest | under 6 (at a border) | under 2 (at a border) | 292, 322 | 792, 825 |
+
+`BiomeOreTests` hold where the ores
+may lie. Sprites: `tools/generate-electric-ore-art.py` and the other metals' generators (USER_TODO.md);
+`visual-examples/electric-ores.json` films them.
 
 **The rimesteel tools**: the ingot also forges into the seven heads (`rimesteel_sword_head` and `_hammer_head` 4,
 `_pickaxe_head`, `_axe_head` and `_scythe_head` 3, `_dagger_head` and `_hoe_head` 2, in fewer blows than steel's), hafted
-like every metal's. Damage, power (3.75, the hammer 3.25) and pace lie between steel's and vulcanite's, and since no block asks for more
-than power 3 they open exactly what steel's open. Every one has an `onHit` of `frostburn` (sword 20%, scythe 15%, dagger 12% as it
+like every metal's. Damage, power (3.75, the hammer 3.25) and pace lie between steel's and vulcanite's, and since no block asks for a power
+between theirs and steel's (gold and nickel ore ask for the steel pickaxe's own 3.5) they open exactly what steel's open. Every one has an `onHit` of `frostburn` (sword 20%, scythe 15%, dagger 12% as it
 strikes more often, the punching tools 8%), all at scale 0.2: 1.6 s, less than the effect's 2 s tick, so one proc slows and
 only a chain of them bites. That keeps the share of max health it takes small on every boss. What is weak to frost (the Magma
 Elemental) also takes `MobConfig.FrostBlowFactor` (1.25) of the blow itself from anything whose `onHit` names frostburn, held or

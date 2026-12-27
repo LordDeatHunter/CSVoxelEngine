@@ -49,11 +49,11 @@
 - [ ] **Armor models** — Review the individual wearable models and skeleton outfits in `assets/models/armor/`.
 
 - [ ] **Wire, springs and the wirecutter** — `items/<metal>_wire.png` and `items/<metal>_spring.png` (one drawing each,
-  repainted in the plates' ramps for all fourteen metals, the steel spring's old stand-in replaced), `items/wirecutter.png`
+  repainted in the plates' ramps for all fifteen metals, the steel spring's old stand-in replaced), `items/wirecutter.png`
   and the spring coiler's `blocks/wound_wire.png` come from `tools/generate-wire-sprites.py`; the models
   `models/block/spring_coiler.json` and `cutter.json` are hand-written boxes over the other machines' tiles. Redraw or
   remodel what you want better, and drop what you replace from the script.
-- [ ] **Washed ores** — `items/washed_<copper|tin|lead|silver|gold>.png` (the crushed sprite with clean glints) and
+- [ ] **Washed ores** — `items/washed_<copper|tin|lead|silver|gold|nickel>.png` (the crushed sprite with clean glints) and
   `items/<copper|tin|lead|silver>_flecks.png` (a pinch of grains in the crushed colors) are placeholders from
   `tools/generate-washed-ore-sprites.py`. Delete the script once hand-drawn art replaces them.
 - [ ] **Ground cover** — `tools/generate-ground-cover-art.py` draws `blocks/poppy.png`, `buttercup.png` and `cornflower.png` (three-head flower clumps), `sunflower_bottom.png`/`sunflower_top.png` (the two-tall sunflower's leafy stem and head) and `cliff_vine.png` (hanging strands in four grays, tinted by the grass color; keep its mean gray near 98) from fixed palettes. Draw real ones (32x32, small palettes) and delete the script.
@@ -310,7 +310,7 @@ replaced entry from its `SPRITES` list with the replacement.
   `items/crushed_lead.png`, `crushed_silver.png`, `crushed_gold.png` (tin's, recolored).
 - [ ] **Lead, silver and gold tools** — `items/<metal>_pickaxe.png`, `_axe.png` and their `_head` sprites
   for lead, silver and gold (tin's, the metal recolored, the haft kept).
-- [ ] **Ingot and ring icons** — `items/<metal>_ingot.png` and `items/<metal>_ring.png` for lead, silver, gold, pewter, sterling and electrum (tin’s, recolored). The decorative gold block still uses the placeholder gold tile.
+- [ ] **Ingot and ring icons** — `items/<metal>_ingot.png` and `items/<metal>_ring.png` for lead, silver, gold, pewter, sterling and electrum (tin’s, recolored); nickel has the ingot (`items/nickel_ingot.png`) and its pile tile `blocks/nickel_ingot_block.png`. The decorative gold block still uses the placeholder gold tile.
 - [ ] **Lead and silver armor** — `items/<metal>_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png`.
 - [ ] **Steel armor** — Review the steel cap, tunic, pants, boots and gloves.
 
@@ -791,7 +791,7 @@ brightest on the lit edges.
   opaque, in four strips of 8 texels (lit, half lit, half dark, in shadow) with the tip at the top; only the middle four to
   six texels of a strip show. When all of these are redrawn by hand, delete the generator in the same change.
 - [ ] **Ore rocks** — `blocks/<ore>_ore_rocks.png` for argentite, cassiterite, cinnabar, coal, frostburn, galena, gold,
-  hematite, malachite and vulcanite, and frostburn's glow mask of the same name, from `tools/generate-ore-rocks.py`: the faces
+  graphite, hematite, malachite, pentlandite and vulcanite, and frostburn's glow mask of the same name, from `tools/generate-ore-rocks.py`: the faces
   of the flat-topped rocks sitting in those ores. Keep them 32x32 and fully opaque: the upper half is two 16x16 patches of a
   rock's flat top (lit, and one shade darker), of which only the middle 13 texels show, the lower half four strips of 8 texels
   (lit, half lit, half dark, in shadow) with the top's edge in their first row. Delete the generator in the same change.
@@ -855,6 +855,12 @@ leaves); how strongly each glows is the block's `emissive` JSON.
   `tools/generate-mineral-art.py` (an output path as its argument writes a 1x/8x contact sheet). Drawn to final quality
   but by a script: charcoal must keep reading apart from `items/coal.png` (a brown-gray stick with grain and broken
   ends, not a black lump). Their blocks and items are added by other changes.
+- [ ] **Nickel, graphite and lithium** — `blocks/pentlandite_ore.png` (bronze-yellow crystals in the stone tile's rock),
+  `blocks/graphite_ore.png`, `blocks/salt_flat.png`, `blocks/lithium_crust.png` (32x32, opaque, tileable on both axes; the crust's
+  model `models/block/lithium_crust.json` crops its tile onto three low slabs) and `items/pentlandite_ore.png`,
+  `items/crushed_nickel.png`, `items/graphite.png`, `items/lithium_salt.png` (32x32, a dark outline of their own hue), all from
+  `tools/generate-electric-ore-art.py`. Keep pentlandite duller than gold and graphite grayer than coal. Drop what you
+  replace from the script's `ART`.
 - [ ] **Charred log** — `blocks/charcoal_heap_side.png` and `blocks/charcoal_heap_top.png` (32x32, opaque, tileable on
   both axes; a `cube_column` like a log), the block every log of a smoldered charcoal pile turns into. Placeholder art
   written by `tools/generate-charcoal-heap-tiles.py` (seven charcoal shades: cracked black grain on the side, cracked

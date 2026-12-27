@@ -1,0 +1,7 @@
+{
+  // Molten nickel: the lava tile, tinted a warm silver.
+  "name": "Molten Nickel",
+  "texture": "lava_still",
+  "color": [214, 204, 180],
+  "ramp": [[108, 96, 74], [156, 144, 116], [196, 186, 158], [230, 224, 202]]
+}

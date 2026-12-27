@@ -15,17 +15,17 @@ namespace VoxelEngine.Commands.Definitions;
 
 /// <summary>
 /// <c>/locate tower</c>, <c>/locate volcano</c>, <c>/locate pyramid</c>, <c>/locate den</c>, <c>/locate igloo</c>,
-/// <c>/locate ent</c>, <c>/locate oil</c>, <c>/locate basalt_ruin</c>, <c>/locate lost_garden</c>,
+/// <c>/locate ent</c>, <c>/locate oil</c>, <c>/locate salt_flat</c>, <c>/locate basalt_ruin</c>, <c>/locate lost_garden</c>,
 /// <c>/locate sky_home</c>, <c>/locate sky_hamlet</c>, <c>/locate hollow_island</c>, <c>/locate sky_cave</c>, <c>/locate hanging_grove</c> and
 /// <c>/locate sky_waterfall</c>: the nearest battle tower, volcano, desert
-/// pyramid, spider den, igloo, sleeping forest ent, desert oil pool, basalt ruin, Lost Garden, sky home, sky hamlet, strange sky island or cave in one, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
+/// pyramid, spider den, igloo, sleeping forest ent, desert oil pool, desert salt flat, basalt ruin, Lost Garden, sky home, sky hamlet, strange sky island or cave in one, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
 /// it (<see cref="Tower"/>, <see cref="Volcano"/>, <see cref="Pyramid"/>, <see cref="Den"/>, <see cref="BasaltRuin"/>). Reads worldgen, so
 /// it runs where the seed is: singleplayer, or the server for a connected player, searched from that player's eye.
 /// </summary>
 public static class LocateCommand
 {
     public static void Register(CommandDispatcher dispatcher) => dispatcher.Register(
-        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, desert pyramid, spider den, igloo, sleeping forest ent, oil pool, basalt ruin, Lost Garden, sky home, sky hamlet, hollow island, sky cave, hanging grove or sky waterfall")
+        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, desert pyramid, spider den, igloo, sleeping forest ent, oil pool, salt flat, basalt ruin, Lost Garden, sky home, sky hamlet, hollow island, sky cave, hanging grove or sky waterfall")
             .Then(Cmd.Literal("tower").Executes(c =>
             {
                 var (text, link) = Tower(c.Self.Feet, c.Source.Host.Towers, c.Source.Host.WorldSource);
@@ -118,6 +118,11 @@ public static class LocateCommand
             .Then(Cmd.Literal("oil").Executes(c =>
             {
                 var (text, link) = OilPool(c.Self.Feet);
+                c.Reply(text, link);
+            }))
+            .Then(Cmd.Literal("salt_flat").Executes(c =>
+            {
+                var (text, link) = SaltFlat(c.Self.Feet);
                 c.Reply(text, link);
             }))
             .Then(Cmd.Literal("basalt_ruin").Executes(c =>
@@ -322,6 +327,20 @@ public static class LocateCommand
             return (string.Create(CultureInfo.InvariantCulture,
                 $"No oil pool within {OilPoolConfig.LocateRings << OilPoolConfig.CellShift} blocks"), null);
         return Found("Nearest oil pool at ", found);
+    }
+
+    /// <summary>
+    /// The answer for a search from <paramref name="feet"/>: the nearest desert salt flat within
+    /// <see cref="SaltFlatConfig.LocateRings"/> cells (<see cref="StructureLocator.TryFindSaltFlat"/>), its middle linked to a
+    /// teleport onto it, or a line with no link when none is found.
+    /// </summary>
+    public static (string Text, ChatLink? Link) SaltFlat(Vector3 feet)
+    {
+        if (!StructureLocator.TryFindSaltFlat((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z), SaltFlatConfig.LocateRings,
+                out var found))
+            return (string.Create(CultureInfo.InvariantCulture,
+                $"No salt flat within {SaltFlatConfig.LocateRings << SaltFlatConfig.CellShift} blocks"), null);
+        return Found("Nearest salt flat at ", found);
     }
 
     /// <summary>

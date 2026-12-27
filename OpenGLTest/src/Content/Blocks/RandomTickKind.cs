@@ -35,4 +35,8 @@ public enum RandomTickKind : byte
     /// sooner; a stacked block (snow) loses a layer, a <c>meltsTo</c> block (ice) goes as a broken one does, and
     /// snow out of the cold also thaws slowly in the sun (<c>Melt</c>).</summary>
     Melt,
+
+    /// <summary>A salt pan: now and then a <c>becomes</c> crust forms in the empty cell over it, spread thin
+    /// (<c>GrowCrust</c>).</summary>
+    GrowCrust,
 }

@@ -42,7 +42,7 @@ The warm coast's swamp: bare mud and shallow water where mangroves wade on their
 
 ## Charred
 
-A volcanic province of charred stone, ash and shallow cinder, with leafless charred trees. Its ponds, lakes and rivers are lava rather than water, banked with obsidian, no snow ever lies on it, and [sulfur](/game/blocks/sulfur_block) crusts the ground in patches. Its heart is wrecked land: shattered plateaus, fissures, craters, ridges, sinkholes, ash dunes and leaning shards of obsidian. The [heat](/game/survival#heat-and-cold) hurts without something that cools you, and a [volcano](/game/places#volcano-dungeon) can rise out of it. The **scorchback** and the **fire salamander** live here, and fire wisps rise over its lava lakes.
+A volcanic province of charred stone, ash and shallow cinder, with leafless charred trees. Its ponds, lakes and rivers are lava rather than water, banked with obsidian, no snow ever lies on it, and [sulfur](/game/blocks/sulfur_block) crusts the ground in patches, with seams of [graphite](/game/blocks/graphite_ore) in the rock below. Its heart is wrecked land: shattered plateaus, fissures, craters, ridges, sinkholes, ash dunes and leaning shards of obsidian. The [heat](/game/survival#heat-and-cold) hurts without something that cools you, and a [volcano](/game/places#volcano-dungeon) can rise out of it. The **scorchback** and the **fire salamander** live here, and fire wisps rise over its lava lakes.
 
 <ShotGallery slugs="charred" hero />
 
@@ -66,6 +66,7 @@ Dunes of sand over sandstone. No surface water gathers here, and ponds close on 
 - **Lively stretches** have red sand, tall saguaros, barrel cacti, agaves, desert shrubs and wildflowers in patches of one color.
 - **Oases** are ponds under palms. Some palms carry [dates](/game/items/date), and [papyrus](/game/items/papyrus) grows in the shallows. Wells stand here and there too.
 - **Oil** lies in small black pools between the dunes, deep in the desert.
+- **Salt flats**, small level pans of cracked white [salt](/game/blocks/salt_flat), lie here and there between the dunes. Thin pink crusts on them are [lithium salt](/game/items/lithium_salt): scrape them off by hand, or sooner with a pickaxe, and they slowly grow back while you are near.
 
 Camels wander the sand and can be [tamed](/game/farming-and-fishing#taming). Scorpions hunt by day and [mummies](/game/mobs/mummy) climb out of the sand at night, now and then with a map to a [pyramid](/game/places#desert-pyramid). The [sandworm](/game/bosses#sandworm) comes only when it is called.
 
@@ -79,7 +80,7 @@ A snowy spruce wood, with snow on the ground and dusted over the canopy. A calm 
 
 ## Frozen wasteland
 
-Permafrost and frost stone under the snow, with sparse dead shrubs, leafless snags and ice spikes. Rough plains are split by deep cracks and broken by spiky ranges and blocky massifs. The [cold](/game/survival#heat-and-cold) never lets up without warm clothes or a fire, down in the caves as well. [Igloos](/game/places#igloos) stand on it, blue [frostburn ore](/game/blocks/frostburn_ore) glows in the stone, and frost stalkers, frost wisps and [yetis](/game/mobs/yeti) live here.
+Permafrost and frost stone under the snow, with sparse dead shrubs, leafless snags and ice spikes. Rough plains are split by deep cracks and broken by spiky ranges and blocky massifs. The [cold](/game/survival#heat-and-cold) never lets up without warm clothes or a fire, down in the caves as well. [Igloos](/game/places#igloos) stand on it, blue [frostburn ore](/game/blocks/frostburn_ore) glows in the stone, bronze-yellow [pentlandite](/game/blocks/pentlandite_ore), the ore of nickel, lies thick beside it, and frost stalkers, frost wisps and [yetis](/game/mobs/yeti) live here.
 
 <ShotGallery slugs="frozen,tundra" />
 
@@ -133,7 +134,7 @@ Hostile mobs sometimes spawn as a [champion](/game/progression#champions). Anima
 
 ## Underground
 
-Caves come as large rooms and winding tunnels, with rare entrances to the surface. Ores (coal, malachite, tin, lead, hematite, silver and gold, each in its own band of depth; see [Metals and progression](/game/progression)), fireclay, gravel and sand pockets, geodes, glow mushrooms, stalactites, underground pools, hot springs and deep lava pockets are all found in the rock. Under frozen and desert land the upper caves echo the surface, in frost stone over permafrost or in sandstone.
+Caves come as large rooms and winding tunnels, with rare entrances to the surface. Ores (coal, malachite, tin, lead, hematite, silver and gold, each in its own band of depth, and a few that lie under one land only; see [Metals and progression](/game/progression)), fireclay, gravel and sand pockets, geodes, glow mushrooms, stalactites, underground pools, hot springs and deep lava pockets are all found in the rock. Under frozen and desert land the upper caves echo the surface, in frost stone over permafrost or in sandstone.
 
 The largest caves are **chambers**, great rooms joined by passages, more of them the deeper you go. Now and then the desert opens into a round **sinkhole** that drops into the caves below.
 
