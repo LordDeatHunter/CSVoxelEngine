@@ -78,9 +78,8 @@ public sealed class BigBoulderTests
                 {
                     var id = world.BlockAt(site.X[i], site.Y[i], site.Z[i]);
                     if (id == site.Block[i]) continue;
-                    // Only a branch's wood keeps its cell above the ground; under it a cave or a buried mineshaft may dig
-                    // the boulder's foot away
-                    Assert.True(!site.AboveGround[i] || BlockType.IsTreeWood(id),
+                    // Only a branch's wood above the ground, or a cave's air or a fluid under it, keeps its cell
+                    Assert.True(site.AboveGround[i] ? BlockType.IsTreeWood(id) : id == BlockType.Air || BlockType.IsFluid(id),
                         $"cell {site.X[i]},{site.Y[i]},{site.Z[i]} holds {BlockType.ById[id]?.Name} instead of {BlockType.ById[site.Block[i]]?.Name}");
                 }
                 if (crossing >= 6) break;

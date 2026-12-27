@@ -76,6 +76,7 @@ internal sealed class CastingServer : IDisposable
     }
 
     private readonly Dictionary<NetworkClient, Inbox> _inboxes = new(ReferenceEqualityComparer.Instance);
+    private readonly IDisposable _timer = TestProcessQos.FineTimer();
 
     public CastingServer()
     {
@@ -103,6 +104,7 @@ internal sealed class CastingServer : IDisposable
 
     public void Dispose()
     {
+        _timer.Dispose();
         Server.Dispose();
         World.SaveAndDispose();
         try
