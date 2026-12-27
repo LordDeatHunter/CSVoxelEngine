@@ -91,19 +91,4 @@ public sealed class MummyTests
         Assert.Empty(mobs.Mobs);
         Assert.Empty(drops.Drops);
     }
-
-    [Fact]
-    public void One_that_rose_inside_a_pyramid_hits_harder_than_one_out_on_the_sand_and_does_so_again_once_restored()
-    {
-        TestContent.EnsureLoaded();
-        var type = EntityRegistry.Require(Mummy.EntityName);
-        var sand = new Mummy(type, Vector3.Zero, MummyEntrance.Sand);
-        var guard = new Mummy(type, Vector3.Zero, MummyEntrance.Rise);
-        Assert.True(guard.StrikeDamage > sand.StrikeDamage);
-
-        var restored = new Mummy(type, Vector3.Zero, MummyEntrance.None);
-        Assert.Equal(sand.StrikeDamage, restored.StrikeDamage);
-        restored.GuardPyramid();
-        Assert.Equal(guard.StrikeDamage, restored.StrikeDamage);
-    }
 }

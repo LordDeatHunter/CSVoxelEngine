@@ -6,7 +6,6 @@ using VoxelEngine.Entities.PyramidMobs;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
-using VoxelEngine.Status;
 
 namespace VoxelEngine.Tests.Support;
 
@@ -59,9 +58,9 @@ internal sealed class PharaohHall
     }
 
     /// <summary>Somebody new standing in the hall, <paramref name="up"/> blocks over its floor.</summary>
-    public StubTarget Join(float along, float across, float up = 0f, bool effects = false)
+    public StubTarget Join(float along, float across, float up = 0f)
     {
-        var target = new StubTarget(EyeAt(along, across, up)) { Effects = effects ? new StatusEffectSet() : null };
+        var target = new StubTarget(EyeAt(along, across, up));
         Targets.Add(target);
         return target;
     }
@@ -83,13 +82,5 @@ internal sealed class PharaohHall
             if (each?.Invoke() == true) return true;
         }
         return false;
-    }
-
-    /// <summary>A blow of <paramref name="damage"/> from a point, billed as the world bills one; what it did.</summary>
-    public int Shoot(int damage, Vector3 from)
-    {
-        var before = Pharaoh.Health;
-        Pharaoh.TakeDamage(Pharaoh.ScaleDamage(damage, from));
-        return before - Pharaoh.Health;
     }
 }
