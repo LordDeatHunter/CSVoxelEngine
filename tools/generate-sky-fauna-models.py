@@ -324,7 +324,8 @@ def manta_clips():
 
 # ==== the cloud sheep ================================================================================
 
-CLOUD = ramp("7484ab 93a3c6 b3c1dc d0dbec e6eef7 f9fbfd")
+# No shade past the 210s: the noon sun would clip it, and the whole back would go one flat white
+CLOUD = ramp("5a6a94 7485b0 90a1c7 a9b8d6 bccae2 d0daeb")
 COAT = ramp("8790a8 a6aec1 c2c8d6 d9dde6")
 FACE = ramp("141626 212538 31374f 454d69 626b88")
 HOOF = ramp("0f101b 1b1e2e")
@@ -346,10 +347,9 @@ def fleece(low, high, seed=0):
         col = (a + (row % 2) * 3 + hash2(row, 3, seed) % 2) % 6
         lift = (t.py - low) / (high - low)
         tone = 1 + round(3.2 * max(0.0, min(1.0, lift)))
-        if t.ny < -0.5:
+        # The sun lights the top by itself: a step more there would leave its curls no shade to stand out in
+        if abs(t.ny) > 0.5:
             tone -= 1
-        elif t.ny > 0.7:
-            tone += 1
         step = b % 4
         if step == 0 and col in (1, 2, 3):
             tone += 1
@@ -609,7 +609,7 @@ def sheep_clips():
 
 # ==== the shrine fox =================================================================================
 
-FUR = ramp("85879f a9abbf cbcddb e4e5ec f7f6f3")
+FUR = ramp("70728e 9496ad b4b6c9 cbccd8 dedcda")
 VERMILION = ramp("6e1f2c a83238 d3553f ec8a63")
 SOCK = ramp("4a4d68 666a88 8488a4")
 FLAME = ramp("7cc4ef a9e1fa e2f8ff")
