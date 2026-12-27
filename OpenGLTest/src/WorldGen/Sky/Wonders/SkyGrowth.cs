@@ -7,7 +7,8 @@ namespace VoxelEngine.WorldGen.Sky.Wonders;
 
 /// <summary>
 /// Everything a strange island carries beside its land (<see cref="SkyGrowths"/>): the plants and the chest of a hollow, the
-/// trees, roots and vines of a grove, the stream and the fall of one that spills. Sorted by chunk, so a stamp reads its own
+/// trees, roots and vines of a grove, the stream and the fall of one that spills, what grows in the caves of a large
+/// one. Sorted by chunk, so a stamp reads its own
 /// cells alone. Immutable.
 /// </summary>
 internal sealed class SkyGrowth
@@ -36,6 +37,23 @@ internal sealed class SkyGrowth
     }
 
     internal int Count { get; }
+
+    /// <summary>This growth with the cells of <paramref name="other"/> that it leaves free.</summary>
+    internal SkyGrowth With(SkyGrowth other)
+    {
+        if (Count == 0) return other;
+        var taken = new HashSet<(int, int, int)>(Count);
+        var cells = new List<TreeCell>(Count + other.Count);
+        foreach (var cell in All())
+        {
+            taken.Add((cell.X, cell.Y, cell.Z));
+            cells.Add(cell);
+        }
+
+        foreach (var cell in other.All())
+            if (!taken.Contains((cell.X, cell.Y, cell.Z))) cells.Add(cell);
+        return new SkyGrowth(cells, Landing);
+    }
 
     /// <summary>The cell of a visitor's feet on the first ledge of a grove, null elsewhere.</summary>
     internal (int X, int Y, int Z)? Landing { get; }

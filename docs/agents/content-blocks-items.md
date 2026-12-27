@@ -615,7 +615,9 @@ see "Strange islands" in `layers-and-structures.md`) is rolled with the plan
 a lake whose shore would leak (`Sealed`), an orchard off the meadow or without level ground for its pool. **To add a feature**
 give it a value, a band of the roll and a case in `Build` (it gets the built body and returns a changed one,
 `SkyIslandBody.With`, or `Carved` where it hollows the land); one that hangs under the land says how far in `HangOf`; one that
-reshapes the body before it is built belongs in `SkyIslandForms` as lobes and hollow tubes. **What stands on or hangs under an island asks `SkyIslandGround`**: `TryFindLevel(island, half, maxStep, roll, ...)` picks
+reshapes the body before it is built belongs in `SkyIslandForms` as lobes and hollow tubes. **Caves** are no feature: `SkyIslandBodies`
+carves them last, into the finished land of a large island whatever it carries (`SkyCaveCarver`, "Sky caves" in
+`layers-and-structures.md`). **What stands on or hangs under an island asks `SkyIslandGround`**: `TryFindLevel(island, half, maxStep, roll, ...)` picks
 a dry, level square under open sky (sky ruins, citadels and orchard pools use it; the spots are kept with the body), and
 `TryUnderside(island, x, z, out bottom)` gives the cell something hangs from. `OrganicIslandTests`;
 `visual-examples/sky-chaos.json`, `sky-giants.json` and `sky-storeys.json` (`VOXEL_TIME=147`).

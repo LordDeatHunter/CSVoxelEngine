@@ -174,7 +174,8 @@ Both models' rigs and clips come from `tools/generate-sky-mob-models.py`
   (`MobSpawner.InSkyBand`, `SkyIslandBottomY..SkyIslandTopY`) only, `MobSpawner.TryFindSkySpawn` scans ring
   columns for an island top: solid ground under two clear dry cells, all three in the band (so never the cloud
   sea, the overworld or hell), inside an island zone (islands also float in the open sky outside every zone,
-  and those hold no mobs) and not torch-lit. A golem stands on it; a galeraptor
+  and those hold no mobs), not in a cave of one (`SkyCaveSites.Holds`: no kind of the sky, critters, foxes and jellyfish
+  included, spawns under an island's roof) and not torch-lit. A golem stands on it, where the air is clear to its full height; a galeraptor
   appears in open air `SkyFlyerSpawnLiftMin..Max` blocks over it. The overworld's surface and cave searches
   never land on an island (the surface search reads the terrain heightmap, the cave search wants a floor under
   its column's surface). Within `SkyHomeCalmRadiusBlocks` of a home, hamlet or shrine of the sky people

@@ -172,7 +172,8 @@ public sealed class SkyMobManager : RealmMobManager<SkyMob>
         var kind = SkyDifficulty.KindFor(tier, Random.Shared.NextSingle());
         if (kind == Cloudgolem.EntityName)
         {
-            if (_bruteType != null)
+            // Two clear cells are all the search asked for, and a golem is taller: under a low roof it would stand in rock
+            if (_bruteType != null && OpenAirAbove(chunks, x, y, z, y + 1 + MobConfig.CloudgolemHeight))
                 Spawn(kind, new Vector3(x + 0.5f, y + 1 + MobConfig.CloudgolemHeight * 0.5f, z + 0.5f))?.RollChampion(Random.Shared);
             return;
         }

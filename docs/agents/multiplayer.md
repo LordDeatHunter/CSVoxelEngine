@@ -1298,7 +1298,7 @@ clear | auto` (holds the mist weather at that strength for everyone until `auto`
 the same way),
 `/gamemode survival|creative [target]`, `/fly [on|off [target]]`, `/firespread [on|off]` (whether block fires spread, for the world and saved; without a word it answers which), `/kill [target]`, `/killmobs all | <radius> | <entity> [radius]` (alias `/butcher`; kills the
 living mobs `MobSelector` picks, around the source's feet, through `ICommandHost.KillMobs` -> `MobDirector.KillMobs`,
-which `Mob.Slay`s each so its manager drops the loot and syncs the death as for any kill), `/tamed summon` (brings the player's tamed animals to it, `TamedSummon`), `/locate tower|volcano|den|igloo|ent|grove|outpost|railway|oil|basalt_ruin|lost_garden|sky_home|sky_hamlet|hollow_island|hanging_grove|sky_waterfall`, `/conquer lost_garden` (conquers the garden
+which `Mob.Slay`s each so its manager drops the loot and syncs the death as for any kill), `/tamed summon` (brings the player's tamed animals to it, `TamedSummon`), `/locate tower|volcano|den|igloo|ent|grove|outpost|railway|oil|basalt_ruin|lost_garden|sky_home|sky_hamlet|hollow_island|sky_cave|hanging_grove|sky_waterfall`, `/conquer lost_garden` (conquers the garden
 the player stands by, `ICommandHost.ConquerGarden`) and `/op <name>`
 / `/deop <name>` (any name, online or not, `Arg.PlayerName`), `/say <text>` (the rest of the line, `Arg.Text`, to everyone as `ChatKind.Server`: violet
 with a `[Server]` prefix; multiplayer only) and `/stop` (alias `/quit`; the dedicated server's terminal only, `CommandPermission.Console`), all but `/help` and `/seed` operator-only. A root marked

@@ -70,7 +70,7 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   `plans/BIOMEGEN.md`.
 - **Visual checks** (each with `VOXEL_TIME=147`): `barrier.json`, `cave-biomes.json`, `cave-mobs.json`, `hell.json`, `hell-flora.json`,
   `hell-mobs.json`, `layers-fog.json`, `clouds-solid.json`, `sky-islands.json`, `sky-density.json`, `sky-chaos.json`, `sky-giants.json`,
-  `sky-biomes.json`, `sky-ground.json`, `sky-wonders.json`, `sky-mobs.json`, and `waystones.json` (a waystone structure in each realm); `sky-look.json`
+  `sky-biomes.json`, `sky-ground.json`, `sky-wonders.json`, `sky-caves.json`, `sky-mobs.json`, and `waystones.json` (a waystone structure in each realm); `sky-look.json`
   (`VOXEL_TIME=280`, the sky ground's green-to-frost blend) and `sky-look-light.json` (870 sunset, 1470 night).
 
 ### Spider dens
@@ -533,6 +533,29 @@ its `Hang` below, which every query for a box's islands counts in.
 `/locate hollow_island`, `hanging_grove` and `sky_waterfall` (`SkyWonderSites`, the distance counted in height too) land in the
 mouth, on the first ledge and on the bank beside the lip. Tests: `SkyWonderTests`; `visual-examples/sky-wonders.json` films all three
 (`VOXEL_TIME=294`, and 1494 for the night in the hollow).
+
+### Sky caves
+
+Most great islands and some of the middle ones have caves, `WorldGen/Sky/Caves/` (tuning `SkyCaveConfig`), Dynamic worlds only.
+They are no feature: `SkyIslandBodies` carves them last (`SkyCaveCarver.Carve`), out of the finished land, whatever that carries, so
+all sizes are asked of the built body and none is assumed. `Body.Caves` (`SkyCaves`) keeps every floor and ceiling.
+
+- **What rock they take** (`SkyCaveRock`): a lattice of the places a floor may lie at, with `Base` rock under it and `Roof` over its
+  headroom, the biggest joined part of it. The final cut (`SkyCaveCuts.Split`) keeps `Roof` over every cave but at an opening, so
+  whatever stands on the island keeps its ground, and no way out comes near water. An island too thin has no caves.
+- **The system**: one to three chambers by reach, set far apart and at different depths, joined by winding ways
+  (`SkyCavePaths`), with mouths in the flank, often a way that climbs out onto the land, a hole in the belly (not where something
+  hangs under the island) and one in the roof. By hash and biome it is a `WindTube`, a `Fissure` (high, narrow, closing upward), a
+  `Cavern` (low and wide, with pillars) or a `CrystalPocket`; a chamber of another kind may be a pocket. **Every floor is walked before
+  the caves are kept** (`SkyCaveWalk`): a chamber not reached from the mouth in steps of a block refuses them, and another
+  try is made (`Attempts`).
+- **What is in them**: `SkyCaveFloor` dresses the floor (turf where daylight reaches in, bare skystone with rubble, gravel or smooth stone, glowing
+  moss, ice and frost stone in the frost highland) and `SkyCaveGarden`, a `SkyGrowth` joined to the feature's, hangs vines and
+  a few lights, sets sapphire in the pockets and at `CacheChance` a `sky_heirloom_chest` in the deepest chamber. Pools stand
+  at the lowest floor round them. Sapphire is the only gem: the sky has no ore.
+- **Nothing spawns in them**: "Spawning" of the sky mobs in `realm-mobs.md`. No tree roots on a cave's floor either.
+
+`/locate sky_cave` lands just inside a mouth. Tests: `SkyCaveTests`; `visual-examples/sky-caves.json` films them.
 
 ### The sky's wild harvest
 

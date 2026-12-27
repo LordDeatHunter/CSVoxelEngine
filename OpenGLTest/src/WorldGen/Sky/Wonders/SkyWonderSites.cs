@@ -13,7 +13,13 @@ internal static class SkyWonderSites
 {
     /// <summary>The nearest island with <paramref name="feature"/> within <paramref name="reach"/> blocks in plan that
     /// <paramref name="skip"/> does not pass over, or null (every world but a Dynamic one).</summary>
-    internal static SkyIslandPlan? TryFindNearest(SkyIslandFeature feature, int x, int y, int z, int reach, Func<SkyIslandPlan, bool>? skip = null)
+    internal static SkyIslandPlan? TryFindNearest(SkyIslandFeature feature, int x, int y, int z, int reach, Func<SkyIslandPlan, bool>? skip = null) =>
+        TryFindNearest(plan => plan.Rolled == feature, plan => plan.Body.Feature == feature && LandingOn(plan) != null, x, y, z, reach, skip);
+
+    /// <summary>The nearest island of the two bigger tiers that <paramref name="rolled"/> takes by its plan and then
+    /// <paramref name="holds"/> by its built land, the nearest first.</summary>
+    internal static SkyIslandPlan? TryFindNearest(Func<SkyIslandPlan, bool> rolled, Func<SkyIslandPlan, bool> holds, int x, int y, int z, int reach,
+        Func<SkyIslandPlan, bool>? skip)
     {
         if (!SkyBiomes.OnSkyGround) return null;
         var found = new List<(double Distance, SkyIslandPlan Plan)>();
@@ -23,13 +29,13 @@ internal static class SkyWonderSites
             for (var cx = (int)Math.Floor((x - reach) / (double)side); cx <= (x + reach) / (double)side; cx++)
             for (var cz = (int)Math.Floor((z - reach) / (double)side); cz <= (z + reach) / (double)side; cz++)
             for (var cy = 0; cy < SkyIslandSites.Rows(tier); cy++)
-                if (SkyIslandSites.At(cx, cy, cz, tier) is { } plan && plan.Rolled == feature)
+                if (SkyIslandSites.At(cx, cy, cz, tier) is { } plan && rolled(plan))
                     found.Add((SquareTo(plan, x, y, z), plan));
         }
 
         found.Sort(static (a, b) => a.Distance != b.Distance ? a.Distance.CompareTo(b.Distance) : a.Plan.Hash.CompareTo(b.Plan.Hash));
         foreach (var (_, plan) in found)
-            if (plan.Body.Feature == feature && skip?.Invoke(plan) != true && LandingOn(plan) != null) return plan;
+            if (skip?.Invoke(plan) != true && holds(plan)) return plan;
         return null;
     }
 
