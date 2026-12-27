@@ -2304,6 +2304,169 @@ def _(i, k):
     ], seed=1319, master=[shaper(4), rev(0.52, 0.22, 1700)])
 
 
+# ---------------------------------------------------------------- the pharaoh's fight
+SAND_BED = lambda id, at, ms, gain, low=(900, 5200): L(id, parts("burst", env([(0, 60), (ms * 0.4, 620), (ms, 0)]), low, (1, 7), q=1.6, jitter=14),
+                                                      env([(0, 0.2), (ms * 0.4, 1), (ms, 0)], "linear"), gain, start=at)
+
+
+@group("khopesh_sweep", 2, -18)
+def _(i, k):
+    # A long bronze sickle through dry air: a broad low rush, the edge singing after it, cloth dragged along
+    return patch("", [swing("blade", 0, 340, 320, 1500 + 160 * k, 0), swing("edge", 60, 260, 1500, 4600, -9),
+                      L("ring", modal("metal", 0.5, 0.35, 0.5, hz=640 + 40 * k, modes=18), gain=-17, start=110),
+                      L("cloth", noise("pink"), env([(0, 0), (120, 1), (420, 0)], "linear"), -8, [bp(620, 0.8), flutter(17, 6)])],
+                 seed=1401 + i, master=[hp(80), shaper(3), rev(0.34, 0.13, 700)])
+
+
+@group("khopesh_throw", 1, -17)
+def _(i, k):
+    # Let go flat and spinning: a chop at every turn, fading as it goes out and swelling as it comes home
+    ms = 1700
+    turns = {"type": "gain", "db": {"lfo": {"hz": 9, "depth": -16, "shape": "sine"}, "base": 0}}
+    away = env([(0, 1), (750, 0.35), (1050, 0.35), (ms - 60, 1), (ms, 0)], "linear")
+    return patch("", [swing("let_go", 0, 240, 420, 1900, 0),
+                      L("spin", noise("pink"), away, 0, [bp(env([(0, 1500), (750, 820), (ms, 1700)]), 1.1), turns]),
+                      L("edge", noise(), away, -13, [bp(env([(0, 4200), (750, 2600), (ms, 4600)]), 1.6), turns]),
+                      L("catch", modal("metal", 0.42, 0.6, 0.6, modes=22), gain=-7, start=ms - 20), thud(330, 70, -7, "palm", ms - 20)],
+                 seed=1411, master=[hp(90), shaper(3), rev(0.36, 0.13, 800)])
+
+
+@group("sand_dissolve", 1, -17)
+def _(i, k):
+    # A body lets go of its shape: bandages slacken, then all of it pours down and runs off over the floor
+    return patch("", [L("sigh", noise("pink"), env([(0, 0), (90, 1), (360, 0)], "linear"), -5, [bp(env([(0, 900), (360, 320)]), 1.2), flutter(23, 6)]),
+                      L("pour", noise(), env([(0, 0), (160, 1), (420, 0.7), (1150, 0)], "linear"), -3, [bp(env([(0, 1500), (300, 3000), (1150, 1100)]), 0.7), flutter(31, 4)]),
+                      SAND_BED("grains", 40, 1150, -2), thud(170, 160, -3, "slump", 120),
+                      L("run", noise("brown"), env([(0, 0), (260, 1), (1000, 0)], "linear"), -4, [hp(90), lp(420, slope=24), flutter(12, 5)], start=140)],
+                 seed=1421, master=[shaper(3), rev(0.34, 0.14, 800)])
+
+
+@group("sand_form", 1, -16)
+def _(i, k):
+    # The same backward and faster: grains rush together out of the floor and set with a dry clap
+    return patch("", [L("rush", noise(), env([(0, 0), (330, 1), (380, 0)], "linear"), -1, [bp(env([(0, 700), (360, 3600)]), 0.8), flutter(29, 4)]),
+                      SAND_BED("grains", 0, 420, -2, (1200, 5600)), thud(210, 150, 1, "set", 340),
+                      L("clap", noise("pink"), env([(0, 0), (4, 1), (130, 0)]), -2, [bp(760, 0.7)], start=345),
+                      SAND_BED("shed", 360, 700, -8)], seed=1427, master=[shaper(4), rev(0.36, 0.15, 850)])
+
+
+@group("crook_cast", 1, -16)
+def _(i, k):
+    # A hook of light flung the length of the hall and hauled home: a cracking rush out, a hollow tone bending back
+    return patch("", [swing("cast", 0, 260, 380, 2400, 1), L("snap", noise(), env([(0, 1), (30, 0)]), -5, [bp(1900, 0.8)], start=150),
+                      L("ghost", {"type": "osc", "shape": "triangle", "hz": 196, "unison": 5, "detune_cents": 24,
+                                  "pitch_semitones": env([(0, 7), (170, 0), (700, -5)], "linear")}, env([(0, 0), (60, 1), (300, 0.6), (820, 0)], "linear"), -7,
+                        [lp(1500), flutter(19, 5)], start=120),
+                      L("haul", noise("pink"), env([(0, 0), (260, 1), (560, 0)], "linear"), -3, [bp(env([(0, 520), (300, 1500), (560, 700)]), 1.1), flutter(27, 5)], start=300)],
+                 seed=1433, master=[hp(70), shaper(4), rev(0.5, 0.2, 1200)])
+
+
+@group("curse_cast", 2, -18)
+def _(i, k):
+    # Something rotten breathed out of the crook: a hiss with a throat in it and wet green bubbles after
+    mouth = {"type": "formant", "mix": 0.85, "bands": [{"hz": 420 + 40 * k, "q": 5, "gain_db": 0}, {"hz": 980, "q": 5, "gain_db": -4}, {"hz": 2300, "q": 6, "gain_db": -10}]}
+    return patch("", [L("breath", noise("pink"), env([(0, 0), (50, 1), (520, 0)], "linear"), 0, [mouth, flutter(33, 7)]),
+                      swing("throw", 0, 240, 300, 1300, -4),
+                      L("moan", {"type": "osc", "shape": "saw", "hz": 98 + 7 * k, "unison": 3, "detune_cents": 30, "pitch_semitones": env([(0, 3), (500, -4)], "linear")},
+                        env([(0, 0), (60, 1), (520, 0)], "linear"), -8, [lp(900), mouth, flutter(24, 6)]),
+                      L("rot", parts("bubble", env([(0, 90), (500, 0)]), (240, 900), (10, 40), chirp=-4, jitter=12), env([(0, 1), (560, 0)], "linear"), -8, start=60)],
+                 seed=1441 + i, master=[hp(60), shaper(4), rev(0.44, 0.18, 1000)])
+
+
+@group("obelisk_rise", 2, -16)
+def _(i, k):
+    # A pillar of granite driven up through a stone floor: the floor breaks, the shaft drags past it, chips rain
+    return patch("", [thud(125 + 12 * k, 300, 2), L("break", modal("stone", 0.9, 0.85, 0.35, modes=34), gain=0),
+                      L("drag", {"type": "friction", "rate_hz": 360 + 40 * k, "roughness": 1, "grain_ms": [0.4, 2], "cascade": 0.6, "gain_jitter_db": 11},
+                        env([(0, 0), (30, 1), (260, 0.8), (420, 0)], "linear"), -2, [hp(130), lp(2100), flutter(17, 4)]),
+                      L("stop", modal("stone", 0.98, 0.5, 0.5, modes=26), gain=-6, start=240),
+                      L("rain", parts("burst", env([(0, 420), (260, 240), (1000, 0)]), (520, 3900), (3, 24), q=3), env([(0, 0.8), (1050, 0)], "linear"), -6, start=60)],
+                 seed=1451 + i, master=[shaper(6), hp(48), rev(0.44, 0.18, 1100)])
+
+
+@group("sun_beam", 1, -21)
+def _(i, k):
+    # A ray of sunlight as solid as a bar: it strikes up and hums, a warm fifth with a sizzle where it lies on the stone
+    burn = env([(0, 0), (60, 1), (500, 0.6), (4500, 0.55), (5100, 0)], "linear")
+    ray = lambda st, gain: L(f"ray{st}", {"type": "osc", "shape": "saw", "hz": round(110 * 2 ** (st / 12), 2), "unison": 5, "detune_cents": 16,
+                                          "pitch_semitones": env([(0, 5), (200, 0), (4500, 0), (5100, -3)], "linear")}, burn, gain,
+                             [lp(env([(0, 5200), (500, 1500), (5100, 500)])), flutter(9, 2)])
+    return patch("", [ray(0, 0), ray(7, -5), ray(19, -13), L("sizzle", noise(), burn, -14, [bp(4200, 0.9), flutter(38, 6)])],
+                 seed=1457, master=[hp(60), rev(0.4, 0.16, 900)])
+
+
+@group("scarab_swarm", 2, -20)
+def _(i, k):
+    # Hundreds of hard little feet and wing cases over stone, in waves
+    crowd = env([(0, 0), (220, 1), (900, 0.85), (1500, 0)], "linear")
+    return patch("", [L("feet", parts("burst", 520, (1700, 5200), (1, 5), q=4, jitter=13), crowd, 0, [flutter(8 + 2 * k, 6)]),
+                      L("shells", parts("burst", 120, (700, 1900), (4, 14), q=6, jitter=12), crowd, -5),
+                      L("wings", noise("pink"), crowd, -9, [bp(420 + 60 * k, 3), flutter(47, 9)])],
+                 seed=1461 + i, master=[hp(180), rev(0.24, 0.1, 420)])
+
+
+@group("sand_storm", 2, -17)
+def _(i, k):
+    # One gust of a storm shut up in a hall: a wall of wind leaning in and off again with sand hissing along the stone
+    gust = env([(0, 0), (900, 1), (1500, 0.8), (2700, 0)], "linear")
+    return patch("", [L("wind", noise("pink"), gust, 0, [bp(env([(0, 260), (1000, 620 + 80 * k), (2700, 280)]), 1.0), flutter(6, 4)]),
+                      L("howl", noise("pink"), gust, -8, [bp(env([(0, 520), (1100, 980 + 120 * k), (2700, 560)]), 7), flutter(5, 3)]),
+                      L("body", noise("brown"), gust, -3, [hp(50), lp(210, slope=24), flutter(9, 4)]),
+                      L("sand", noise(), gust, -10, [bp(env([(0, 2600), (1000, 5200), (2700, 3000)]), 0.8), flutter(23, 6)]),
+                      SAND_BED("grit", 100, 2500, -12, (2200, 7000))], seed=1471 + i, master=[shaper(3), rev(0.4, 0.14, 900)])
+
+
+@group("sun_charge", 1, -19)
+def _(i, k):
+    # The disc under the ceiling draws light in for two and a half seconds; the flare cuts it off
+    full = 2400
+    swell = env([(0, 0), (300, 0.12), (1500, 0.42), (full - 30, 1), (full, 0)], "linear")
+    tone = lambda st, gain: L(f"tone{st}", {"type": "osc", "shape": "saw", "hz": round(110 * 2 ** (st / 12), 2), "unison": 7, "detune_cents": 18,
+                                            "pitch_semitones": env([(0, 0), (full, 5)], "linear")}, swell, gain, [lp(env([(0, 300), (full, 3600)]))])
+    return patch("", [tone(0, 0), tone(7, -5), tone(12, -9), modes("gold", BRONZE, -14, 220, 0.6),
+                      L("air", noise("pink"), swell, -8, [bp(env([(0, 420), (full, 4200)]), 1.4), flutter(15, 4)])],
+                 seed=1481, master=[hp(55), rev(0.46, 0.18, 900)])
+
+
+@group("sun_flare", 1, -14)
+def _(i, k):
+    # All of it at once: a blow of light on stone, the hall ringing like a struck gong, dust seared off the floor
+    return patch("", [thud(140, 340, 1), L("flash", noise(), env([(0, 0), (4, 1), (420, 0)]), 0, [bp(env([(0, 5200), (420, 700)]), 0.6)]),
+                      modes("gong", BRONZE, -3, 165, 1.0), L("roar", noise("brown"), env([(0, 0), (10, 1), (900, 0)]), -1, [hp(50), lp(520, slope=24), flutter(21, 5)]),
+                      L("sear", noise("pink"), env([(0, 0), (120, 1), (1200, 0)], "linear"), -10, [bp(3600, 0.8), flutter(36, 7)], start=60)],
+                 seed=1487, master=[shaper(6), rev(0.55, 0.24, 1700)])
+
+
+@group("sand_ward", 1, -17)
+def _(i, k):
+    # Sand drawn up off the floor into a turning wall
+    turn = {"type": "gain", "db": {"lfo": {"hz": 3.2, "depth": -8, "shape": "sine"}, "base": 0}}
+    rise = env([(0, 0), (520, 1), (1100, 0.7), (1900, 0)], "linear")
+    return patch("", [L("wall", noise(), rise, 0, [bp(env([(0, 700), (600, 2300), (1900, 1300)]), 0.8), turn]), L("deep", noise("brown"), rise, -2, [hp(60), lp(300, slope=24), turn]),
+                      SAND_BED("grains", 0, 1700, -4), modes("collar", BRONZE, -16, 494, 0.6)], seed=1493, master=[shaper(3), rev(0.4, 0.16, 900)])
+
+
+@group("mask_crack", 1, -15)
+def _(i, k):
+    # Beaten gold gives way: a split that runs, the plate torn off ringing and gone across the floor
+    return patch("", [L("split", modal("metal", 0.62, 0.95, 0.35, modes=30), gain=0), L("snap", noise(), env([(0, 1), (24, 0)]), -3, [bp(2600, 0.8)]),
+                      L("tear", {"type": "friction", "rate_hz": 240, "roughness": 1, "grain_ms": [0.6, 3], "cascade": 0.5, "gain_jitter_db": 10}, env([(0, 0), (20, 1), (260, 0)], "linear"), -4, [bp(1500, 0.7)], start=30),
+                      L("drop", modal("metal", 0.4, 0.7, 0.4, modes=24), gain=-7, start=560), L("skip", modal("metal", 0.38, 0.5, 0.4, modes=20), gain=-12, start=760)],
+                 seed=1499, master=[shaper(5), hp(110), rev(0.46, 0.18, 1200)])
+
+
+@group("pharaoh_scream", 1, -14)
+def _(i, k):
+    # The dead face behind the mask: the dry rattle of his rise torn wide open, high and long, the dust shaken off the walls
+    throat = [(520, 4, 0), (1180, 5, -1), (2700, 6, -7)]
+    chest = {"type": "formant", "mix": 0.9, "bands": [{"hz": hz, "q": q, "gain_db": db} for hz, q, db in throat]}
+    swell = env([(0, 0), (90, 1), (800, 0.85), (1350, 0)], "linear")
+    return patch("", voice("howl", 176, 1350, [(0, -7), (170, 4), (800, 2), (1350, -10)], throat, 0, 1, rough=0.2, breath=2, tilt=3600, drive=10) + [
+                      L("rattle", {"type": "friction", "rate_hz": 58, "roughness": 1, "grain_ms": [3, 10], "cascade": 0.25, "gain_jitter_db": 7}, swell, -9, [hp(120), chest]),
+                      L("breath", noise("pink"), swell, 0, [chest, flutter(27, 7)]), L("low", noise("brown"), swell, -5, [bp(170, 1.4), flutter(23, 6)]),
+                      thud(150, 240, -2), SAND_BED("dust", 200, 1500, -11)], seed=1511, master=[shaper(6), rev(0.55, 0.24, 1700)])
+
+
 # ---------------------------------------------------------------- the battle tower's end
 D3 = 146.83  # the altar's note; the film above it sings the same chord
 

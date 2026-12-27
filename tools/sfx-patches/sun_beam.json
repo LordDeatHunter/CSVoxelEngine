@@ -1,0 +1,357 @@
+{
+  "name": "sun_beam",
+  "seed": 1457,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "ray0",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": 110.0,
+        "unison": 5,
+        "detune_cents": 16,
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              5
+            ],
+            [
+              200,
+              0
+            ],
+            [
+              4500,
+              0
+            ],
+            [
+              5100,
+              -3
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                5200
+              ],
+              [
+                500,
+                1500
+              ],
+              [
+                5100,
+                500
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 9,
+              "depth": 2
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            60,
+            1
+          ],
+          [
+            500,
+            0.6
+          ],
+          [
+            4500,
+            0.55
+          ],
+          [
+            5100,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "ray7",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": 164.81,
+        "unison": 5,
+        "detune_cents": 16,
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              5
+            ],
+            [
+              200,
+              0
+            ],
+            [
+              4500,
+              0
+            ],
+            [
+              5100,
+              -3
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                5200
+              ],
+              [
+                500,
+                1500
+              ],
+              [
+                5100,
+                500
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 9,
+              "depth": 2
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            60,
+            1
+          ],
+          [
+            500,
+            0.6
+          ],
+          [
+            4500,
+            0.55
+          ],
+          [
+            5100,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "ray19",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": 329.63,
+        "unison": 5,
+        "detune_cents": 16,
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              5
+            ],
+            [
+              200,
+              0
+            ],
+            [
+              4500,
+              0
+            ],
+            [
+              5100,
+              -3
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": -13,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                5200
+              ],
+              [
+                500,
+                1500
+              ],
+              [
+                5100,
+                500
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 9,
+              "depth": 2
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            60,
+            1
+          ],
+          [
+            500,
+            0.6
+          ],
+          [
+            4500,
+            0.55
+          ],
+          [
+            5100,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "sizzle",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -14,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 4200,
+          "q": 0.9,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 38,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            60,
+            1
+          ],
+          [
+            500,
+            0.6
+          ],
+          [
+            4500,
+            0.55
+          ],
+          [
+            5100,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 60,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.4,
+        "decay_ms": 900,
+        "mix": 0.16,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -21,
+      "peak_db": -1
+    }
+  }
+}
