@@ -7,15 +7,20 @@ using VoxelEngine.Content.Shapes;
 using VoxelEngine.Data;
 using VoxelEngine.Graphics;
 using VoxelEngine.Interaction;
+using VoxelEngine.Interaction.Ghosts;
+using VoxelEngine.Interaction.Outlines;
+using VoxelEngine.Interaction.Planning;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Geometry;
+using VoxelEngine.Rendering.Overlays.Book;
 
 namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
 /// The targeted block's overlays in the selection pass: the mining and placement pop (the
 /// cell's own chunk geometry redrawn grown out of the terrain), the breathing selection outline with its
-/// display-space face highlight, and the block-breaking crack overlay. Owns the outline, face
+/// display-space face highlight, the outline of what a block of several cells in hand would fill, and the block-breaking
+/// crack overlay. Owns the outline, face
 /// and pop buffers it draws from; the programs and the crack sprite stay owned by
 /// <see cref="RenderManager"/>. Render thread only.
 /// </summary>
@@ -27,18 +32,21 @@ internal sealed class SelectionPasses : IDisposable
     private uint outlineVao;
     private uint outlineVbo;
     private uint outlineEbo;
-    // Room for this many beams; a block's union outline stays well under it (12 edges per box,
+    // Room for this many beams; an object's outline and a preview's stay well under it (12 edges per box,
     // minus every seam), and a longer outline is cut off rather than overrun the buffer.
-    private const int MaxOutlineBeams = 256;
+    private const int MaxOutlineBeams = 512;
+    // How far an outline stands off what it is round, over both sides together, so it never z-fights it
+    private const float OutlinePad = 0.01f;
     private readonly Vector3[] _outlineVertices = new Vector3[MaxOutlineBeams * SelectionOutlineMesh.CornersPerBeam];
-    private readonly List<HitboxUnionEdges.Segment> _outlineSegments = [];
-    // The outlines built this frame and not drawn yet (RenderQueuedOutlines): first beam, beam count, pulse depth
-    private readonly List<(int FirstBeam, int Beams, float PulseDepth)> _queuedOutlines = [];
+    // The outlines built this frame and not drawn yet (RenderQueuedOutlines)
+    private readonly List<(int FirstBeam, int Beams, Vector3 Color, float Opacity, float PulseDepth)> _queuedOutlines = [];
     private int _queuedBeams;
-    // What _outlineSegments and _faceRegion were built from: both are pure functions of it, so a still target (every
-    // frame the crosshair rests on a block) reuses them instead of rebuilding and allocating them each frame
-    private readonly List<BlockHitbox> _outlineBoxes = [];
-    private float _outlinePad = float.NaN;
+    // A still target (every frame the crosshair rests on a block) reuses its outline and face region
+    private readonly OutlineCache _selectionOutline = new();
+    private readonly OutlineCache _previewOutline = new();
+    private readonly List<HitboxUnionEdges.Segment> _previewLines = [];
+    // What _faceRegion was built from
+    private readonly List<BlockHitbox> _faceBoxes = [];
     private List<int> _faceRegion = [];
     private int _faceRegionHit = -1;
     private Vector3 _faceRegionNormal;
@@ -95,25 +103,40 @@ internal sealed class SelectionPasses : IDisposable
 
     /// <summary>
     /// Draws the targeted block's face highlight and queues its outline for <see cref="RenderQueuedOutlines"/>, which
-    /// draws it after the translucent pass. The block's hitboxes outline as one
-    /// merged shape; the highlight lands on the hit box's face. <paramref name="grow"/> is the
+    /// draws it after the translucent pass. <paramref name="outline"/> is the whole object's
+    /// (<see cref="WholeBlock.OutlineAt"/>; none asks for <paramref name="boxes"/> as one merged shape); the highlight lands
+    /// on the hit box's face. <paramref name="grow"/> is the
     /// block's current pop growth so the highlight tracks it while mining. The outline breathes
     /// (<see cref="SelectionPulse"/>) unless <paramref name="mining"/>, which holds it steady so the
     /// crack overlay stays readable.
     /// </summary>
     internal void RenderBlockSelection(Camera camera, Vector3 blockPosition, Vector3 hitNormal, float grow = 0f,
-        ushort blockId = 0, int hitBoxIndex = 0, BlockHitbox[]? boxes = null, bool mining = false)
+        ushort blockId = 0, int hitBoxIndex = 0, BlockHitbox[]? boxes = null, OutlineShape? outline = null, bool mining = false)
     {
         boxes ??= BlockType.ById[blockId]?.Hitboxes ?? [BlockHitbox.FullCube];
-        QueueOutline(camera, blockPosition, grow, boxes, mining);
+        // Full at the top of each breath: SelectionPulse dips it to SelectionPulseMinOpacity
+        QueueOutline(camera, blockPosition, _selectionOutline.SegmentsOf(outline ?? OutlineShape.Of(boxes), OutlinePad + grow),
+            SelectionOutlineColor, 1f, SelectionPulse.Depth(mining));
         RenderFaceHighlight(camera, blockPosition, hitNormal, grow, hitBoxIndex, boxes);
     }
 
-    /// <summary>Whether <see cref="RenderBlockSelection"/> queued an outline this frame.</summary>
+    /// <summary>Queues the one outline round everything <paramref name="plan"/> would fill, pale where it fits and red where
+    /// it does not, in the colors a held book's structure has them. Only the lines that would show with the object standing
+    /// there are drawn (<see cref="HiddenLines"/>).</summary>
+    internal void QueuePreview(Camera camera, PlacementPlan plan)
+    {
+        var (color, opacity) = GhostPass.LookOf(plan.Fits ? GhostCell.Missing : GhostCell.Wrong);
+        var outline = plan.Outline();
+        HiddenLines.Remove(_previewOutline.SegmentsOf(outline, OutlinePad), outline.Boxes, camera.RenderEye - plan.Main.Cell, _previewLines);
+        QueueOutline(camera, plan.Main.Cell, _previewLines, color, opacity,
+            SelectionPulse.Depth(mining: false));
+    }
+
+    /// <summary>Whether <see cref="RenderBlockSelection"/> or <see cref="QueuePreview"/> queued an outline this frame.</summary>
     internal bool HasQueuedOutlines => _queuedOutlines.Count > 0;
 
     /// <summary>
-    /// Draws the outlines <see cref="RenderBlockSelection"/> queued this frame and empties the queue. It runs after the
+    /// Draws the outlines queued this frame (<see cref="HasQueuedOutlines"/>) and empties the queue. It runs after the
     /// translucent pass, so water, glass and ice never blend, refract or absorb over the outline. The water writes
     /// depth, so with <paramref name="sceneDepthFresh"/> (the translucent pass copied the scene's depth just before it
     /// drew, <see cref="TerrainPasses.CopiedSceneDepth"/>) the GL depth test is off and selection-fragment.glsl tests each
@@ -129,10 +152,6 @@ internal sealed class SelectionPasses : IDisposable
         _gl.DepthMask(false);
         _gl.Enable(EnableCap.Blend);
         _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
-        // sRGB-authored outline colors, decoded: the selection draws into the linear HDR target
-        _owner.SelectionShader.SetUniform("uColor", SelectionOutlineColor);
-        // Full at the top of each breath: SelectionPulse dips it to SelectionPulseMinOpacity
-        _owner.SelectionShader.SetUniform("uOpacity", 1f);
         _owner.SelectionShader.SetUniform("uDisplayMix", 0);
         _owner.SelectionShader.SetUniform("uTime", Lighting.Time);
         _owner.SelectionShader.SetUniform("uPulsePeriod", HudConfig.SelectionPulsePeriodSeconds);
@@ -155,8 +174,11 @@ internal sealed class SelectionPasses : IDisposable
         // Every queued outline in one upload from the buffer's start: the Vulkan renderer refills a streaming buffer no other way
         _gl.BindBuffer(BufferTargetARB.ArrayBuffer, outlineVbo);
         _gl.BufferSubData<Vector3>(BufferTargetARB.ArrayBuffer, 0, _outlineVertices.AsSpan(0, _queuedBeams * SelectionOutlineMesh.CornersPerBeam));
-        foreach (var (firstBeam, beams, pulseDepth) in _queuedOutlines)
+        foreach (var (firstBeam, beams, color, opacity, pulseDepth) in _queuedOutlines)
         {
+            // sRGB-authored outline colors, decoded: the selection draws into the linear HDR target
+            _owner.SelectionShader.SetUniform("uColor", color);
+            _owner.SelectionShader.SetUniform("uOpacity", opacity);
             _owner.SelectionShader.SetUniform("uPulseDepth", pulseDepth);
             unsafe
             {
@@ -179,26 +201,13 @@ internal sealed class SelectionPasses : IDisposable
         _queuedBeams = 0;
     }
 
-    // Builds the outline of boxes around blockPosition into the outline vertices after the beams already queued this
+    // Builds an outline local to blockPosition into the outline vertices after the beams already queued this
     // frame, for RenderQueuedOutlines to draw
-    private void QueueOutline(Camera camera, Vector3 blockPosition, float grow, BlockHitbox[] boxes, bool mining)
+    private void QueueOutline(Camera camera, Vector3 blockPosition, List<HitboxUnionEdges.Segment> segments, Vector3 color,
+        float opacity, float pulseDepth)
     {
-        // The outline inflates a hair past the grown box so it never z-fights the block
-        // The boxes outline as one shape: no lines on the seams between overlapping boxes
-        var sameBoxes = boxes.AsSpan().SequenceEqual(CollectionsMarshal.AsSpan(_outlineBoxes));
-        if (!sameBoxes)
-        {
-            _outlineBoxes.Clear();
-            _outlineBoxes.AddRange(boxes);
-            _faceRegionHit = -1;
-        }
-        if (!sameBoxes || _outlinePad != 0.01f + grow)
-        {
-            _outlinePad = 0.01f + grow;
-            HitboxUnionEdges.Build(boxes, _outlinePad, _outlineSegments);
-        }
         var first = _queuedBeams;
-        var beams = Math.Min(_outlineSegments.Count, MaxOutlineBeams - first);
+        var beams = Math.Min(segments.Count, MaxOutlineBeams - first);
         if (beams <= 0) return;
         // Thickness grows with distance so the beams keep roughly the same on-screen width
         var thickness = MathF.Max(HudConfig.SelectionOutlineMinThickness,
@@ -208,11 +217,11 @@ internal sealed class SelectionPasses : IDisposable
         const int corners = SelectionOutlineMesh.CornersPerBeam;
         for (var i = 0; i < beams; i++)
         {
-            var s = _outlineSegments[i];
+            var s = segments[i];
             SelectionOutlineMesh.BuildBeam(blockPosition + s.From, blockPosition + s.To, thickness,
                 _outlineVertices.AsSpan((first + i) * corners, corners));
         }
-        _queuedOutlines.Add((first, beams, SelectionPulse.Depth(mining)));
+        _queuedOutlines.Add((first, beams, color, opacity, pulseDepth));
         _queuedBeams += beams;
     }
 
@@ -228,8 +237,11 @@ internal sealed class SelectionPasses : IDisposable
         var viewProj = camera.GetViewProjection();
         _gl.DepthMask(false);
         var hit = Math.Clamp(hitBoxIndex, 0, boxes.Length - 1);
-        if (hit != _faceRegionHit || hitNormal != _faceRegionNormal)
+        if (hit != _faceRegionHit || hitNormal != _faceRegionNormal
+                                  || !boxes.AsSpan().SequenceEqual(CollectionsMarshal.AsSpan(_faceBoxes)))
         {
+            _faceBoxes.Clear();
+            _faceBoxes.AddRange(boxes);
             _faceRegion = HitboxFaceRegion.Connected(boxes, hit, hitNormal);
             _faceRegionHit = hit;
             _faceRegionNormal = hitNormal;

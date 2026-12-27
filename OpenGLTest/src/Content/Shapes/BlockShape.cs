@@ -34,10 +34,16 @@ public static class BlockShape
         if (type.Renderer == BlockRenderer.Pipe) return PipeShape.GetBoxesAt(chunks, x, y, z);
         if (type.Renderer is BlockRenderer.Multiblock or BlockRenderer.MultiblockPart)
             return MultiblockBoxes.At(type, chunks.GetStateGlobal(x, y, z)) ?? type.Hitboxes;
-        if (WheelShape.IsWheelCell(id)) return WheelShape.BoxesOf(id, chunks.GetStateGlobal(x, y, z));
-        if (type.RotatedHitboxes is { } rotated)
-            return rotated[BlockType.ShapeIndex(chunks.GetStateGlobal(x, y, z), rotated.Length)];
-        return type.Hitboxes;
+        return BoxesOf(id, chunks.GetStateGlobal(x, y, z));
+    }
+
+    /// <summary>Cell-local boxes of block <paramref name="id"/> in <paramref name="state"/> wherever it stands, for a block
+    /// whose shape reads no neighbor: what <see cref="BoxesAt"/> gives it, and what one not placed yet will have.</summary>
+    public static BlockHitbox[] BoxesOf(ushort id, byte state)
+    {
+        if (WheelShape.IsWheelCell(id)) return WheelShape.BoxesOf(id, state);
+        if (BlockType.ById[id] is not { } type) return FullCube;
+        return type.RotatedHitboxes is { } rotated ? rotated[BlockType.ShapeIndex(state, rotated.Length)] : type.Hitboxes;
     }
 
     /// <summary>

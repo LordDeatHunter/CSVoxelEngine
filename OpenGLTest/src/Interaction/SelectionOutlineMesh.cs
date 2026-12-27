@@ -14,6 +14,8 @@ namespace VoxelEngine.Interaction;
 public static class SelectionOutlineMesh
 {
     private const int BeamCount = 12;
+    // How far a segment may stray from its axis and still count as lying along it
+    private const float AxisSlack = 1e-5f;
     /// <summary>Corners of one beam.</summary>
     public const int CornersPerBeam = 8;
     /// <summary>Indices of one beam: 12 triangles.</summary>
@@ -104,12 +106,19 @@ public static class SelectionOutlineMesh
     }
 
     /// <summary>
-    /// Writes the <see cref="CornersPerBeam"/> corners of one beam centered on the axis-aligned
+    /// Writes the <see cref="CornersPerBeam"/> corners of one beam centered on the
     /// segment <paramref name="from"/>..<paramref name="to"/>, grown by half of
-    /// <paramref name="thickness"/> on every side (so a beam's end covers its corner).
+    /// <paramref name="thickness"/> on every side (so a beam's end covers its corner). A segment along no axis (a piece of
+    /// a wheel's round outline) gets a beam turned along it.
     /// </summary>
     public static void BuildBeam(Vector3 from, Vector3 to, float thickness, Span<Vector3> corners)
     {
+        var run = Vector3.Abs(to - from);
+        if (run.X + run.Y + run.Z - MathF.Max(run.X, MathF.Max(run.Y, run.Z)) > AxisSlack)
+        {
+            BuildTurnedBeam(from, to, thickness * 0.5f, corners);
+            return;
+        }
         var half = new Vector3(thickness * 0.5f);
         var lo = Vector3.Min(from, to) - half;
         var hi = Vector3.Max(from, to) + half;
@@ -120,5 +129,16 @@ public static class SelectionOutlineMesh
                 (corner & 2) == 0 ? lo.Y : hi.Y,
                 (corner & 4) == 0 ? lo.Z : hi.Z);
         }
+    }
+
+    // The same box in the segment's own right-handed frame, so its faces still wind outward
+    private static void BuildTurnedBeam(Vector3 from, Vector3 to, float half, Span<Vector3> corners)
+    {
+        var along = Vector3.Normalize(to - from);
+        var side = Vector3.Normalize(Vector3.Cross(MathF.Abs(along.Y) < 0.9f ? Vector3.UnitY : Vector3.UnitX, along));
+        var up = Vector3.Cross(along, side);
+        for (var corner = 0; corner < CornersPerBeam; corner++)
+            corners[corner] = ((corner & 1) == 0 ? from - along * half : to + along * half)
+                              + side * ((corner & 2) == 0 ? -half : half) + up * ((corner & 4) == 0 ? -half : half);
     }
 }

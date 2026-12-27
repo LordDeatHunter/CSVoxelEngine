@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Shapes;
+using VoxelEngine.Interaction.Outlines;
 using VoxelEngine.Interaction.Wheels;
 
 namespace VoxelEngine.Interaction;
@@ -40,10 +41,39 @@ public static class WholeBlock
     }
 
     /// <summary>
+    /// The one outline of the whole object the cell (x, y, z), holding <paramref name="id"/>, belongs to, local to that cell
+    /// and the same from every cell of it: a formed multiblock by the boxes of all its cells, a big wheel by its round
+    /// disc, anything else by <see cref="BoxesAt"/> (<paramref name="boxes"/>, when the caller has them already).
+    /// </summary>
+    public static OutlineShape OutlineAt(ChunkManager chunks, ushort id, int x, int y, int z, BlockHitbox[]? boxes = null)
+    {
+        var cell = new Vector3(x, y, z);
+        if (WheelShape.IsWheelCell(id))
+        {
+            var (hx, hy, hz) = WheelCells.HubAt(chunks, (x, y, z));
+            return OutlineShape.OfWheel(WheelShape.AxisOf(id, chunks.GetStateGlobal(x, y, z)), new Vector3(hx, hy, hz) - cell);
+        }
+        if (!Multiblock.TryResolveAnchor(chunks, x, y, z, out var anchor, out _, out var type))
+            return OutlineShape.Of(boxes ?? BoxesAt(chunks, id, x, y, z));
+
+        List<BlockHitbox> all = [];
+        foreach (var (dx, dy, dz) in Multiblock.Offsets(type!.MultiblockSize))
+        {
+            var part = anchor + new Vector3(dx, dy, dz);
+            var (px, py, pz) = part.BlockCell();
+            // A part a blast took is no longer there to outline
+            if (!Multiblock.IsMultiblockCell(chunks.GetBlockGlobal(px, py, pz))) continue;
+            foreach (var box in BlockShape.BoxesAt(chunks.GetBlockGlobal(px, py, pz), chunks, px, py, pz))
+                all.Add(new BlockHitbox(box.Min + part - cell, box.Max + part - cell));
+        }
+        return OutlineShape.Of([.. all]);
+    }
+
+    /// <summary>
     /// The boxes of the whole object the cell (x, y, z), holding <paramref name="id"/>, belongs to, local to that cell:
     /// its own (<see cref="BlockShape.BoxesAt"/>), then, for a half of a two-cell block, the other half's where they
-    /// stand, or for a cell of a big wheel every other cell's of it, so the outline, the crack overlay and the pop cover it all. The cell's own boxes come first, so an index into
-    /// them stays valid.
+    /// stand, or for a cell of a big wheel every other cell's of it, so the face highlight, the crack overlay and the pop cover it
+    /// all. The cell's own boxes come first, so an index into them stays valid.
     /// </summary>
     public static BlockHitbox[] BoxesAt(ChunkManager chunks, ushort id, int x, int y, int z)
     {

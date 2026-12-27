@@ -9,7 +9,6 @@ using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
-using VoxelEngine.Interaction.Ghosts;
 using VoxelEngine.Interaction.Wheels;
 using VoxelEngine.Items;
 using VoxelEngine.Lod;
@@ -421,8 +420,11 @@ internal sealed class WorldRenderer
                 else if (!LeftClick.Rails.IsAimed)
                 {
                     var selectedId = Edits.BlockIdAt(LeftClick.SelectedBlockPosition);
+                    var selectedBoxes = HitboxesAt(LeftClick.SelectedBlockPosition, selectedId);
+                    var (sx, sy, sz) = LeftClick.SelectedBlockPosition.BlockCell();
                     renderManager.Selection.RenderBlockSelection(Camera, LeftClick.SelectedBlockPosition, LeftClick.SelectedFaceNormal, popGrow,
-                        selectedId, LeftClick.SelectedBoxIndex, HitboxesAt(LeftClick.SelectedBlockPosition, selectedId), mining: LeftClick.IsBreaking);
+                        selectedId, LeftClick.SelectedBoxIndex, selectedBoxes,
+                        WholeBlock.OutlineAt(_chunkManager, selectedId, sx, sy, sz, selectedBoxes), LeftClick.IsBreaking);
                 }
 
                 // A chopped natural trunk shows its progress as the eaten face instead of the crack overlay
@@ -470,9 +472,10 @@ internal sealed class WorldRenderer
         var channelsWait = renderManager.Channels.GatherWater(Camera, _world.ChannelEffects);
         // The outlined cells of a held book's structure draw with the selection outline, after the translucent pass
         var showGhost = _world.Ghost.Corner != null && Magic.Book.HeldBook.IsAnyInHands(_world.Inventory);
-        // ...as do the nine cells the water wheel in hand would fill, when no such book shows its own
-        List<GhostSpot> wheel = showGhost || Camera.Scene.IsViewing ? [] : [.. Placer.WheelPreview()];
-        var outlinesWait = showGhost || wheel.Count > 0 || renderManager.Selection.HasQueuedOutlines;
+        // ...as does the outline of what a door, a workbench or a water wheel in hand would fill, when no such book shows
+        // its own
+        if (!showGhost && !Camera.Scene.IsViewing && Placer.Preview() is { } plan) renderManager.Selection.QueuePreview(Camera, plan);
+        var outlinesWait = showGhost || renderManager.Selection.HasQueuedOutlines;
         renderManager.Terrain.RenderWorldTranslucent(Camera, outlinesWait, channelsWait);
         renderManager.Channels.RenderWater(Camera);
         SetGlow(renderManager, false);
@@ -491,8 +494,6 @@ internal sealed class WorldRenderer
             if (showGhost)
                 renderManager.Ghost.Render(_world.Ghost, Camera, renderManager.Terrain.CopiedSceneDepth, BlockAt,
                     _chunkManager.ColumnSource);
-            else if (wheel.Count > 0)
-                renderManager.Ghost.RenderCells(wheel, Camera, renderManager.Terrain.CopiedSceneDepth);
             renderManager.GpuTimer.EndGpuPass(ProfileSection.SelectPass);
             FrameProfiler.End(ProfileSection.SelectPass);
         }
@@ -771,7 +772,7 @@ internal sealed class WorldRenderer
     }
 
     /// <summary>
-    /// Hitboxes for the outline (and, wheels aside, the break overlay): the cell's drawn shape resolved
+    /// Hitboxes for the face highlight (and, wheels aside, the break overlay): the cell's drawn shape resolved
     /// from the live world exactly as the raycast aims at it (see <see cref="BlockShape"/>).
     /// </summary>
     private BlockHitbox[] HitboxesAt(Vector3 blockPos, ushort blockId) =>

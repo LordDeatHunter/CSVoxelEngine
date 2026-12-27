@@ -754,15 +754,15 @@ through air (`floods`, `FloodedBlocks`: see the block schema in `content-blocks-
 rim cell** holds water, a source, flowing or falling; water beside, below or only in the hub's own cell does nothing, more
 of it changes nothing, and lava and oil stop at the wheel. The hub's model is the whole wheel, one turning part drawn from
 the hub's cell (`tools/generate-water-wheel-model.py`), so the rim draws nothing itself. `Interaction/Wheels/` holds its
-edit paths: `WheelEdits.TryPlace` fills nine cells or refuses with a toast (each must be air, water or what a placed block
+edit paths: `WheelEdits.Plan` plans nine cells or a refusal with its toast (each must be air, water or what a placed block
 takes over, free of bodies, falling cubes, tracks and garden rules), each cell keeping its water; `TakeDown` (from
 `BlockEditor.RemoveBlock`) takes the whole wheel with any cell for one item, `WheelCells.TryClearRest` does it for a blast,
 and both leave the water at its level. `WheelEdits.Update` sweeps the loaded wheels every `PowerConfig.SweepSeconds` on
 the authoritative side: a hub with **no** rim (a one-cell wheel of an older save, or one a scenario sets down raw) grows
 its rim where all eight cells are loaded and free, waits while only a body is in the way, and else drops as its item; a
-wheel a raw writer took a cell of comes down for one item, and a rim whose hub is gone for none. With a wheel in hand the
-nine cells it would fill are outlined, red where something is in the way (`BlockPlacer.WheelPreview`,
-`GhostPass.RenderCells`). The look-at label, outline and pop cover the whole wheel from any cell (`WholeBlock`,
+wheel a raw writer took a cell of comes down for one item, and a rim whose hub is gone for none. With a wheel in hand
+the round outline of the one it would place shows, red where something is in the way ("One outline round a whole object" in
+`rendering.md`). The look-at label, outline and pop cover the whole wheel from any cell (`WholeBlock`,
 `BlockPopGeometry`, turned as it stands), and the cracks draw on its drum. A bucket neither fills from nor pours into its
 cells. A refused prediction is corrected `WheelShape.Reach` cells round its target. `WheelEditsTests`,
 `FloodedWheelTests`, `PowerTests`, `GameServerTests.AWaterWheelPlacedInWaterTurns...`; `visual-examples/water-wheel.json`.

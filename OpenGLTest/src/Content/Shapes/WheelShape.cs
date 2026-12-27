@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Interaction;
 
@@ -34,6 +35,11 @@ public static class WheelShape
     private const float AxleHalf = 0.15625f;
     private const float StripWidth = 0.25f;
     private const float DrumHalf = 0.21875f;
+
+    // The outline's two rings: round the paddle tips and as far apart as the paddles are wide, in this many straight pieces
+    private const float RingRadius = 1.46f;
+    private const float RingHalfDepth = 0.4f;
+    private const int RingPieces = 32;
 
     // [axis][place], the hub's own boxes last
     private static readonly BlockHitbox[][][] Boxes = BuildBoxes();
@@ -85,6 +91,25 @@ public static class WheelShape
     /// that a turn never moves.</summary>
     public static BlockHitbox DrumOf(ushort id, byte state) =>
         Box(AxisOf(id, state), 0.5f - DrumHalf, 0.5f + DrumHalf, 0.5f - DrumHalf, 0.5f + DrumHalf, HalfThickness);
+
+    /// <summary>
+    /// The outline of a whole wheel turning about <paramref name="axis"/>, local to its hub's cell: a ring round each of the
+    /// disc's two faces, grown by <paramref name="grow"/> on every side. It stands for the boxes' own edges, which are
+    /// strips no wheel shows.
+    /// </summary>
+    public static IEnumerable<(Vector3 From, Vector3 To)> Rings(int axis, float grow)
+    {
+        for (var face = -1; face <= 1; face += 2)
+        for (var piece = 0; piece < RingPieces; piece++)
+            yield return (OnRing(axis, face, piece, grow), OnRing(axis, face, piece + 1, grow));
+    }
+
+    private static Vector3 OnRing(int axis, int face, int piece, float grow)
+    {
+        var (sin, cos) = MathF.SinCos(MathF.Tau * (piece % RingPieces) / RingPieces);
+        float a = 0.5f + (RingRadius + grow) * sin, b = 0.5f + (RingRadius + grow) * cos, c = 0.5f + face * (RingHalfDepth + grow);
+        return axis switch { 0 => new(c, a, b), 1 => new(a, c, b), _ => new(a, b, c) };
+    }
 
     // The cell a and b steps from another across the axis: y and z for x, x and z for y, x and y for z
     private static (int X, int Y, int Z) Across((int X, int Y, int Z) cell, int axis, int a, int b) => axis switch

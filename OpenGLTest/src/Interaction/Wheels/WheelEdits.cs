@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Shapes;
-using VoxelEngine.Interaction.Ghosts;
+using VoxelEngine.Interaction.Planning;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
@@ -20,7 +20,7 @@ namespace VoxelEngine.Interaction.Wheels;
 /// edit hooks of a block edit. Owned by <see cref="World"/>; main thread only.
 /// </summary>
 internal sealed class WheelEdits(World world, ChunkManager chunks, FallingBlockManager falling, FluidManager fluids,
-    LeafDecayManager leafDecay, DropManager drops, bool clientMode, bool serverMode)
+    LeafDecayManager leafDecay, DropManager drops, bool clientMode)
 {
     private const string NoRoomText = "A water wheel needs 3 by 3 free blocks";
     private const string InTheWayText = "Something stands in the wheel's way";
@@ -41,39 +41,28 @@ internal sealed class WheelEdits(World world, ChunkManager chunks, FallingBlockM
     }
 
     /// <summary>
-    /// Places the wheel <paramref name="hubId"/> with its hub in <paramref name="hubCell"/>, turned as
-    /// <paramref name="state"/> says, or refuses it whole and tells the local player why.
+    /// What placing the wheel <paramref name="hubId"/> with its hub in <paramref name="hubCell"/>, turned as
+    /// <paramref name="state"/> says, would write: its nine cells, or why it is refused whole.
     /// </summary>
-    internal bool TryPlace(Vector3 hubCell, ushort hubId, byte state)
+    internal PlacementPlan Plan(Vector3 hubCell, ushort hubId, byte state)
     {
+        List<PlannedCell> cells = [];
         var worst = Obstacle.None;
-        foreach (var (cell, id, _) in CellsOf(hubCell.BlockCell(), hubId, state))
+        foreach (var (cell, id, own) in CellsOf(hubCell.BlockCell(), hubId, state))
         {
-            var obstacle = ObstacleIn(cell, id);
-            if (obstacle == Obstacle.None) continue;
-            worst = obstacle;
-            if (obstacle == Obstacle.Block) break;
+            cells.Add(new PlannedCell(new Vector3(cell.X, cell.Y, cell.Z), id, own));
+            if (worst != Obstacle.Block && ObstacleIn(cell, id) is var obstacle and not Obstacle.None) worst = obstacle;
         }
-        if (worst != Obstacle.None)
+        return new PlacementPlan(cells, worst == Obstacle.None, worst switch
         {
-            if (!serverMode) world.Toast.Show(worst == Obstacle.Block ? NoRoomText : InTheWayText);
-            return false;
-        }
-
-        Put(hubCell.BlockCell(), hubId, state, skipHub: false);
-        return true;
+            Obstacle.Block => NoRoomText,
+            Obstacle.Body => InTheWayText,
+            _ => null,
+        });
     }
 
-    /// <summary>
-    /// The cells a placement of the wheel <paramref name="hubId"/> into <paramref name="hubCell"/> would fill, each free or
-    /// in the way, for the preview.
-    /// </summary>
-    internal IEnumerable<GhostSpot> Preview(Vector3 hubCell, ushort hubId, byte state)
-    {
-        foreach (var (cell, id, _) in CellsOf(hubCell.BlockCell(), hubId, state))
-            yield return new GhostSpot(cell, id, ObstacleIn(cell, id) == Obstacle.None ? GhostCell.Missing : GhostCell.Wrong,
-                GhostLook.Outline);
-    }
+    /// <summary>Puts down the wheel a plan (<see cref="Plan"/>) that fits describes.</summary>
+    internal void Place(PlacementPlan plan) => Put(plan.Main.Cell.BlockCell(), plan.Main.Id, plan.Main.State, skipHub: false);
 
     /// <summary>
     /// Takes down the whole wheel the cell <paramref name="cell"/> belongs to, whichever cell that is, for

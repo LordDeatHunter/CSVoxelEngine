@@ -418,10 +418,10 @@ openable facing blocks. The lower half uses `block/door_closed` and `block/door_
 `block/door_window_closed` and `block/door_window_open` with a sill and jambs around the tile's transparent
 16 by 18 texel opening. Shut, the door is a 3 px panel
 across the side of the cell nearest the placer; open, swung a quarter turn about its left-hand
-hinge into the cell. `BlockPlacer.PlaceBlockAtFace` checks the upper cell (`CanPlaceUpperHalf`: loaded,
-free for a placement, no falling cube or player body) before writing the lower half, then writes
-the upper half with the same state (`PlaceUpperHalf`, with the fluid, leaf-decay and
-`BlockEdited` hooks); `BlockEditor.RemoveBlock` hands either half to `RemoveTallBlock`, which drops the
+hinge into the cell. `PlacementPlanner.Plan` works out every cell a placement fills and whether it may (the upper cell:
+loaded, free for a placement, no falling cube or player body); `BlockPlacer.PlaceBlockAtFace` writes what it planned, whole
+or not at all, each cell with the fluid, leaf-decay and `BlockEdited` hooks, and the outline of a held door shows the same
+plan ("One outline round a whole object" in `rendering.md`); `BlockEditor.RemoveBlock` hands either half to `RemoveTallBlock`, which drops the
 lower half once and clears the partner through the hooks mining runs (fluid, leaf decay,
 `PopUnsupportedAround`, a falls block above it, `BlockEdited`), the multiblock revert in
 miniature; `BlockInteractions.TryToggleOpenable` writes the clicked half's new state to its partner too. Both
@@ -430,7 +430,7 @@ halves set `"hinge": "side"` in their `open` object (`BlockType.SideHinged`): th
 that follow the plain eight (`HorizontalFacing.MirrorModel`/`MirrorBoxes`, sixteen shapes). `DoubleDoor` (GL-free)
 owns the **double door**: a door's latch side is the cell beside its free edge, and two doors are a pair when each
 stands on the other's latch side with the same facing and opposite hinges; nothing is stored, the pair is read off
-the state bytes, so breaking one leaves a working single door. `BlockPlacer.PlaceBlockAtFace` asks
+the state bytes, so breaking one leaves a working single door. `PlacementPlanner.Plan` asks
 `DoubleDoor.PlacedState`: a door placed on a single same-facing door's latch side takes the opposite hinge and that
 door's open bit; beside its hinge, beside a door facing another way or beside an already paired door it is a plain
 left-hinged door. The toggle writes the new open bit to all four cells of a pair, each keeping its own hinge.
