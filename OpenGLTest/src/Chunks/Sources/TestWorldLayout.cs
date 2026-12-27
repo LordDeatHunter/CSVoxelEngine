@@ -55,11 +55,14 @@ public sealed class TestWorldLayout
     /// <summary>The shapes, stamped in order over the floor and the pad: a later one wins a shared cell.</summary>
     public IReadOnlyList<TestWorldShape> Shapes { get; init; } = [];
 
+    /// <summary>The structure templates, stamped in order over the shapes.</summary>
+    public IReadOnlyList<TestWorldStructure> Structures { get; init; } = [];
+
     /// <summary>
     /// Parses a <c>testWorld</c> object: <c>floor</c> (an object with optional <c>top</c>, <c>block</c>,
     /// <c>fill</c> and <c>thickness</c>, or omitted for a void), <c>pad</c> (<c>[x, y, z]</c> or false; by default
     /// one stone at (0, <see cref="DefaultPadY"/>, 0) in a void and none over a floor), <c>padBlock</c>,
-    /// <c>biome</c>, <c>farLod</c>, <c>naturalMobs</c> and <c>shapes</c>. Throws
+    /// <c>biome</c>, <c>farLod</c>, <c>naturalMobs</c>, <c>shapes</c> and <c>structures</c>. Throws
     /// <see cref="InvalidOperationException"/> naming the bad field.
     /// </summary>
     public static TestWorldLayout Parse(JsonElement element)
@@ -102,6 +105,16 @@ public sealed class TestWorldLayout
                 shapes.Add(ParseShape(shape, $"testWorld.shapes[{index++}]"));
         }
 
+        var structures = new List<TestWorldStructure>();
+        if (element.TryGetProperty("structures", out var structuresElement))
+        {
+            if (structuresElement.ValueKind != JsonValueKind.Array)
+                throw new InvalidOperationException("'testWorld.structures' must be an array.");
+            var index = 0;
+            foreach (var structure in structuresElement.EnumerateArray())
+                structures.Add(ParseStructure(structure, $"testWorld.structures[{index++}]"));
+        }
+
         return new TestWorldLayout
         {
             FloorTop = floorTop,
@@ -114,7 +127,19 @@ public sealed class TestWorldLayout
             FarLod = ReadBool(element, "farLod", "testWorld") ?? floorTop != null,
             NaturalMobs = ReadBool(element, "naturalMobs", "testWorld") ?? false,
             Shapes = shapes,
+            Structures = structures,
         };
+    }
+
+    private static TestWorldStructure ParseStructure(JsonElement element, string context)
+    {
+        if (element.ValueKind != JsonValueKind.Object)
+            throw new InvalidOperationException($"'{context}' must be an object.");
+        var name = ReadString(element, "name", context)
+                   ?? throw new InvalidOperationException($"'{context}' needs 'name'.");
+        var turns = ReadInt(element, "turns", context) ?? 0;
+        if (turns is < 0 or > 3) throw new InvalidOperationException($"'{context}.turns' must be 0 to 3.");
+        return new TestWorldStructure(name, ReadCell(Require(element, "pos", context), context + ".pos"), turns);
     }
 
     private static TestWorldShape ParseShape(JsonElement element, string context)

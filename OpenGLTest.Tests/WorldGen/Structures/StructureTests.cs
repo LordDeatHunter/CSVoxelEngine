@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Text.Json;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Structures;
+using VoxelEngine.Interaction;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Structures;
@@ -91,7 +93,7 @@ public sealed class StructureTests
 
         // North-west corner, facing north: one turn puts it in the north-east corner facing east
         Assert.Equal(StructureCell.Pack(stair, 0), template.CellAt(0, 0, 0, 0));
-        Assert.Equal(StructureCell.Pack(stair, StructureTemplate.TurnedFacing[0]), template.CellAt(1, 2, 0, 0));
+        Assert.Equal(StructureCell.Pack(stair, StructureTurn.Facing[0]), template.CellAt(1, 2, 0, 0));
         // The facing walks north, east, south, west across the turns
         var seen = new[] { 0, 1, 2, 3 }.Select(turns => FacingOf(template, turns, stair)).ToArray();
         Assert.Equal(4, seen.Distinct().Count());
@@ -107,6 +109,68 @@ public sealed class StructureTests
             if (cell >= 0 && StructureCell.BlockOf(cell) == stair) return StructureCell.StateOf(cell) & 3;
         }
         throw new InvalidOperationException("the stair vanished");
+    }
+
+    [Fact]
+    public void ABeamStillRunsAlongItsWallAfterEveryTurn()
+    {
+        var beam = ContentRegistry.RequireBlock("windcedar_beam");
+        var alongX = Placement.LogState(beam, Vector3.UnitX);
+        var alongZ = Placement.LogState(beam, Vector3.UnitZ);
+        var def = Definition([["bbb", "...", "p.."]]);
+        def.Palette!["b"] = Json($"{{\"block\": \"windcedar_beam\", \"stage\": {alongX}}}");
+        def.Palette!["p"] = Json("\"windcedar_beam\"");
+        var template = StructureLoader.Compile("test", def, "test.json");
+        for (var turns = 0; turns < 4; turns++)
+        {
+            var lying = Enumerable.Range(0, 9).Select(i => (X: i % 3, Z: i / 3, Cell: template.CellAt(turns, i % 3, 0, i / 3)))
+                .Where(c => StructureCell.BlockOf(c.Cell) == beam.Id).ToArray();
+            var posts = lying.Where(c => StructureCell.StateOf(c.Cell) == 0).ToArray();
+            Assert.Single(posts);
+            var row = lying.Except(posts).ToArray();
+            Assert.Equal(3, row.Length);
+            var runsAlongX = row.All(c => c.Z == row[0].Z);
+            Assert.All(row, c => Assert.Equal(runsAlongX ? alongX : alongZ, StructureCell.StateOf(c.Cell)));
+        }
+    }
+
+    [Fact]
+    public void ABraceLeansTheSameWayFromOutsideAfterEveryTurn()
+    {
+        var plaster = ContentRegistry.RequireBlock("framed_plaster_diagonal");
+        for (byte stage = 0; stage < plaster.StageCount; stage++)
+        {
+            var def = Definition([["f"]]);
+            def.Palette!["f"] = Json($"{{\"block\": \"framed_plaster_diagonal\", \"stage\": {stage}}}");
+            var template = StructureLoader.Compile("test", def, "test.json");
+            // The wall looks north at first: the side it shows walks north, east, south, west with the turns
+            byte side = 0;
+            var shown = SideTile(plaster, stage, side);
+            for (var turns = 1; turns < 4; turns++)
+            {
+                side = StructureTurn.Facing[side];
+                Assert.Equal(shown, SideTile(plaster, StructureCell.StateOf(template.CellAt(turns, 0, 0, 0)), side));
+            }
+        }
+    }
+
+    private static int SideTile(BlockType type, byte stage, byte side) =>
+        type.StageModels![stage].Quads.Single(quad => quad.Face == side).Tile;
+
+    [Fact]
+    public void AStageThatIsAQuarterTurnTurnsAndKeepsItsOtherLook()
+    {
+        // A root channel: four turns dry, the same four with water in it
+        var channel = ContentRegistry.RequireBlock("garden_channel_bend");
+        for (byte stage = 0; stage < channel.StageCount; stage++)
+        {
+            var def = Definition([["c"]]);
+            def.Palette!["c"] = Json($"{{\"block\": \"garden_channel_bend\", \"stage\": {stage}}}");
+            var template = StructureLoader.Compile("test", def, "test.json");
+            var states = Enumerable.Range(0, 4).Select(turns => (int)StructureCell.StateOf(template.CellAt(turns, 0, 0, 0))).ToArray();
+            Assert.Equal(4, states.Distinct().Count());
+            Assert.All(states, state => Assert.Equal(stage / 4, state / 4));
+        }
     }
 
     [Fact]
