@@ -9,7 +9,7 @@ Every tile is a palette swap of a regular tile, texel for texel, one new color p
   blocks/sky_grass_top.png                the gray top at the meadow end's muted mint (icons, drops, held block)
   blocks/sky_grass_side.png               skysoil under the fringe at the same green
 
-The gray tiles average sRGB 98 (SurfaceShadingConfig.BiomeTintTextureGray, BiomeTintTextureTests) and the
+The gray tiles average sRGB 98 (SurfaceShadingConfig.BiomeTintTextureGray) and the
 colored ones are what the chunk shader makes of them at the meadow end (SurfaceShadingConfig.SkyGrassColorMeadow),
 so an icon matches the grass it was mined from on a green island.
 
