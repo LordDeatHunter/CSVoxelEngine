@@ -1,0 +1,23 @@
+{
+  // The third cell of a utility pole. Placed and taken down with the rest (utility_pole.json).
+  "name": "Utility Pole",
+  "model": "block/utility_pole_middle",
+  "facing": "horizontal",
+  "hasItem": false,
+  "pickAs": "block/utility_pole",
+  "loot": "none",
+  "needsSupport": true,
+  "supportBlock": "block/utility_pole_lower",
+  "breaksHolder": true,
+  "flowResistant": true,
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hardness": 2,
+  "sfx": "hit_wood",
+  "hitbox": [
+    { "min": [0.34375, 0, 0.34375], "max": [0.65625, 1, 0.65625] },
+    { "min": [0.15625, 0.25, 0.46875], "max": [0.34375, 0.3125, 0.53125] },
+    { "min": [0.65625, 0.75, 0.46875], "max": [0.84375, 0.8125, 0.53125] }
+  ]
+}

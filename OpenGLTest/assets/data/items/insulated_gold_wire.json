@@ -1,0 +1,8 @@
+{
+  // Gold wire in a coat of rubber, which only an assembler puts on it (recipes/assemble). Sprite from
+  // tools/generate-electric-art.py.
+  "name": "Insulated Gold Wire",
+  "description": "Hangs between wire connectors like the bare wire and carries as much, but never shocks anyone. Only an assembler coats it.",
+  "texture": "assets/textures/items/insulated_gold_wire.png",
+  "wire": { "flow": 1536, "insulated": true, "strand": "assets/textures/wires/rubber.png" }
+}

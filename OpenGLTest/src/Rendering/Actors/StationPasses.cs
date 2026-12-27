@@ -52,6 +52,7 @@ internal sealed class StationPasses : IDisposable
     // The glowing coals on a lit hearth: one flat quad wearing the ember tile, built on first sight. A kiln, an
     // alloy furnace and a bloomery (SmithingPasses) all draw it, scaled to their hearth.
     private Mesh? _emberQuad;
+    private Mesh? _elementQuad;
 
     // A tanning vat's liquid: the still-water tile (plain water) and the mud tile (the brown tanning liquor, once a
     // batch tans; tinting the blue water brown only darkens it to black), each one flat quad built on first sight.
@@ -349,15 +350,22 @@ internal sealed class StationPasses : IDisposable
     /// </summary>
     internal void DrawEmberBed(Vector3 center, Vector2 size, float yaw, float alpha, Matrix4x4 viewProj)
     {
-        _emberQuad ??= Primitives.CreateFlatQuad(_gl, Rgba.FromFloat(1f, 1f, 1f, 1f),
-            UvRect.Tile(TextureAtlas.TileOf("ember_bed")));
+        _emberQuad ??= GlowQuad("ember_bed");
+        DrawGlowBed(_emberQuad, center, size, yaw, alpha, viewProj);
+    }
+
+    private Mesh GlowQuad(string tile) =>
+        Primitives.CreateFlatQuad(_gl, Rgba.FromFloat(1f, 1f, 1f, 1f), UvRect.Tile(TextureAtlas.TileOf(tile)));
+
+    private void DrawGlowBed(Mesh quad, Vector3 center, Vector2 size, float yaw, float alpha, Matrix4x4 viewProj)
+    {
         var (columns, rows) = KilnRenderer.EmberGrid(size);
         for (var row = 0; row < rows; row++)
         for (var column = 0; column < columns; column++)
         {
             var model = KilnRenderer.EmberTile(center, size, yaw, column, row);
             _owner.SetDrawUniforms(model, model * viewProj, alpha, EntityLightSample.SelfLit);
-            _emberQuad.Render();
+            quad.Render();
         }
     }
 
@@ -392,8 +400,14 @@ internal sealed class StationPasses : IDisposable
             var light = _owner.LightAt(layout.ToWorld(anchor, facing, layout.MouthLocal));
 
             if (state.Lit)
-                DrawEmberBed(layout.ToWorld(anchor, facing, layout.EmberLocal), layout.EmberSize,
+            {
+                // An electric furnace glows by the coils in its floor, not by embers
+                var bed = state.Profile.Electric
+                    ? _elementQuad ??= GlowQuad("heating_element_hot")
+                    : _emberQuad ??= GlowQuad("ember_bed");
+                DrawGlowBed(bed, layout.ToWorld(anchor, facing, layout.EmberLocal), layout.EmberSize,
                     KilnRenderer.OpeningYaw(facing), 1f, viewProj);
+            }
 
             // A smeltery's own basin is drawn as the crucible bowl on its pedestal
             if (KilnManager.HoldsMetal(state))
@@ -706,6 +720,7 @@ internal sealed class StationPasses : IDisposable
         _crucibleMesh?.Dispose();
         _bonePileMesh?.Dispose();
         _emberQuad?.Dispose();
+        _elementQuad?.Dispose();
         _vatWater?.Dispose();
         _vatLiquor?.Dispose();
         foreach (var quad in _moltenQuads.Values)

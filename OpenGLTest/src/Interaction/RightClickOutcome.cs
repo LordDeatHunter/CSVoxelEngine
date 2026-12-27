@@ -78,6 +78,10 @@ public enum RightClickOutcome
     /// once a press (<see cref="Railway.RailClicks.TryUse"/>).</summary>
     Rail,
 
+    /// <summary>The electric wires took it (<see cref="Electricity.WireClicks"/>): a wire taken hold of, hung or let go, or one cut
+    /// down. It happens once a press, and what it asks of the server is an intent of its own.</summary>
+    Wire,
+
     /// <summary>A sap extractor in hand started a tap on a tap hole (<see cref="Simulation.Tapping.TapInteraction"/>): latex
     /// runs for as long as the button stays held on that hole, so the local player holds the click there instead of
     /// repeating it, and nobody sees a punch.</summary>

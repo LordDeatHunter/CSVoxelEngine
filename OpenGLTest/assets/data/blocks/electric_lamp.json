@@ -1,0 +1,22 @@
+{
+  // An electric lamp (docs/agents/electricity.md): stands off any face, floor, wall or ceiling, and is a node of its network
+  // itself, with a terminal for two wires. This is the dark one; "levels" are the lit ones it becomes as its supply allows,
+  // a few steps with slack between them, so a wavering supply never relights the chunk every tick (LevelGauge).
+  "name": "Electric Lamp",
+  "description": "Bright light from a wire, on a floor, a wall or a ceiling. Two wires fit on it, so lamps can be strung in a row.",
+  "lore": "It dims when power is short, long before anything stops. Watch the lamps and you will know how the dynamo is doing.",
+  "model": "block/electric_lamp_off",
+  "facing": "any",
+  "needsSupport": true,
+  "flowResistant": true,
+  "electric": { "kind": "lamp", "wires": 2, "attach": [[13.5, 3.5, 8]], "draw": 1, "levels": ["block/electric_lamp_dim", "block/electric_lamp_half", "block/electric_lamp_bright"] },
+  "solid": false,
+  "castsAO": false,
+  "hardness": 0.5,
+  "sfx": "hit_glass",
+  "hitbox": [
+    { "min": [0.25, 0, 0.25], "max": [0.75, 0.125, 0.75] },
+    { "min": [0.25, 0.125, 0.25], "max": [0.75, 0.75, 0.75] },
+    { "min": [0.75, 0, 0.40625], "max": [0.9375, 0.21875, 0.59375] }
+  ]
+}

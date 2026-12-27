@@ -486,6 +486,8 @@ OpenGLTest/
       CrateConfig.cs           # the crates worldgen leaves underground: the cave floor chance, the boost near an
                                #   outpost, stacks and askew lids, the depth tiers of the mix, the outposts' ore crates
       JungleGroveConfig.cs     # the jungle groves: cell and chance, cavern size and depth, pond, plants, vines, trees
+      ElectricConfig.cs        # the electric networks: a wire's reach, sag and cost, the sweep and balance paces, the shock,
+                               #   the lamps' levels
       RailConfig.cs            # the railway: gravity along track, friction and drag, top speed, pushes and brakes, drives,
                                #   end-of-track tipping and buffers, the seat, cart hits and the chest cart's slots
       PowerConfig.cs           # the power networks: turns a second, a crank's spin, the sweep pace, the longest network
@@ -712,6 +714,7 @@ OpenGLTest/
         BlockShape.cs          # the one live-world box resolver (raycast, outline, pop,
                                #   shape collision): tree wood, snow, pane, facing, plain
         BreakOverlayUv.cs      # cell-space crop of the block-breaking crack sprite for one hitbox face
+        FaceMount.cs           # a block mounted on any face (facing: any): the state byte's face, its turned points and boxes
         HorizontalFacing.cs    # quarter turns about a footprint's center: points, boxes,
                                #   baked models (multiblocks at their size, facing blocks at 1)
         SplitLogHalf.cs        # one half of a log split on a stump: the baked model cropped to its side of the cut
@@ -828,6 +831,7 @@ OpenGLTest/
                                #   clutch; a source's output and capacity; a machine's kind, seconds and draw)
         HandStationKind.cs     # what a station a hand or a shaft turns does: grind (quern), spin (spinning wheel), weave (loom)
         MachineKind.cs         # what a powered machine does: crush, saw, bellows
+        ElectricProfile.cs, ElectricKind.cs, ElectricParser.cs  # a block's compiled `electric` object (see electricity.md)
         KilnProfile.cs         # a kiln anchor's compiled `kiln` object: fuel cap, melt speed (MeltSeconds), can-alloy,
                                #   fuels tag, bake cap and the Layout of its multiblock size
         MoltenMaterial.cs      # a molten metal: id, tile, tint
@@ -1016,6 +1020,21 @@ OpenGLTest/
                                #   the shared Schlick helper the ore path reads
         UnderwaterPath.cs      # the wet share of a submerged eye's view ray: the fog charges only the water part
         WaterGlitter.cs        # GL-free twin of the sun glitter on water: mirror lobe, sparkle life and spot, gate
+    Electricity/               # the electric networks and their hanging wires (see electricity.md); GL-free
+      ElectricitySystem.cs     # World.Electricity: the wires, networks, batteries, shocks and clicks; hanging, cutting, falling
+      WireGraph.cs, WireSpan.cs, WireCurve.cs  # every wire with its lookups; one wire; the sagging line all of them share
+      WireRules.cs, WirePlan.cs, WireVerdict.cs  # whether a wire may be hung, its cost, and the reason it may not
+      WireClicks.cs, WireLook.cs  # the local player's right-clicks and ghost; the look-at label of both
+      WireWatch.cs             # cell writes where a wire is tied (CellWriteHook.Track): the wires that lost a connector
+      WireShock.cs             # bodies near live bare wires get the electrocuted effect
+      WireChange.cs            # a journal entry the server streams to its clients
+      ElectricManager.cs       # finds, joins and balances the loaded networks; the lamps' and gauges' levels; the mirror
+      ElectricNetworks.cs, ElectricNetwork.cs, ElectricNode.cs  # splitting blocks into networks, one network's balance, a node
+      BatteryCharges.cs, ChargeComponent.cs  # what each battery holds, by cell and on its item
+      LevelGauge.cs            # a share to one of a few levels, with slack
+      ElectricReading.cs, ElectricReadout.cs, ElectricText.cs  # a network's numbers, the look-at label, the tooltip
+      Net/                     # WireNetCodec and WireSessions (the server's journal pump, a column's wires)
+      Saves/                   # ElectricSaveData (stations.json's Electricity) and ElectricSaves
     Entities/                  # mobs (the Mob base and the shared GL-free mob rules; the goblin, the hell mobs and the slime below), item drops, projectiles,
                                #   primed TNT, falling blocks, damage numbers, the entity animator and clips
       AnimationClip.cs         # GL-free Blockbench keyframe clip: per-bone rotation/position/scale

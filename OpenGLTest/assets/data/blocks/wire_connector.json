@@ -1,0 +1,22 @@
+{
+  // A wire connector (docs/agents/electricity.md): stands on any face of any solid block, authored standing on a floor
+  // (facing "any"), and joins the electric machine it stands on to the wires hung from it. The model and its hitbox:
+  // tools/generate-electric-models.py.
+  "name": "Wire Connector",
+  "description": "Stands on any face of any block. On an electric machine it joins that machine to its wires. Right-click it with wire, then a second connector, to hang the wire.",
+  "lore": "Six wires fit on one, none longer than ten blocks. Crouch to set one on a machine that opens when you click it. Bare wire bites whoever comes near while the power runs: hang it high, or have an assembler coat it in rubber.",
+  "model": "block/wire_connector",
+  "facing": "any",
+  "needsSupport": true,
+  "flowResistant": true,
+  "electric": { "kind": "connector", "wires": 6, "attach": [[8, 7, 8]] },
+  "solid": false,
+  "castsAO": false,
+  "hardness": 0.5,
+  "sfx": "hit_metal",
+  "hitbox": [
+    { "min": [0.28125, 0, 0.28125], "max": [0.71875, 0.125, 0.71875] },
+    { "min": [0.34375, 0.125, 0.34375], "max": [0.65625, 0.3125, 0.65625] },
+    { "min": [0.4375, 0.3125, 0.4375], "max": [0.5625, 0.46875, 0.5625] }
+  ]
+}

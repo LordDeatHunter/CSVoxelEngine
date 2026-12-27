@@ -195,6 +195,7 @@ public sealed class ProgressionReachabilityTests
     {
         var made = new HashSet<ushort>();
         made.UnionWith(ContentRegistry.CraftingRecipes.Select(r => r.ResultId));
+        made.UnionWith(ContentRegistry.AssemblyRecipes.Select(r => r.ResultId));
         made.UnionWith(ContentRegistry.WorkRecipes.Select(r => r.ResultId));
         made.UnionWith(ContentRegistry.WorkRecipes.Where(r => r.ByproductId != 0).Select(r => r.ByproductId));
         made.UnionWith(ContentRegistry.QuenchRecipes.Select(r => r.ResultId));
@@ -311,6 +312,9 @@ public sealed class ProgressionReachabilityTests
                 foreach (var recipe in ContentRegistry.HandStationRecipes(kind))
                     grew |= Offer(recipe.ResultId, Max(station, Z(recipe.InputId)));
             }
+            var assembler = AnyOf(blocks.Where(t => t.Power?.Machine == MachineKind.Assemble).Select(t => t.Id));
+            foreach (var recipe in ContentRegistry.AssemblyRecipes)
+                grew |= Offer(recipe.ResultId, recipe.Ingredients.Select(i => AnyOf(i.AcceptedIds)).Append(assembler).Max());
             foreach (var recipe in ContentRegistry.BakeRecipes)
                 grew |= Offer(recipe.ResultId, Max(baker, Z(recipe.InputId)));
             var ovens = blocks.Where(t => t.CokeOven != null).ToList();

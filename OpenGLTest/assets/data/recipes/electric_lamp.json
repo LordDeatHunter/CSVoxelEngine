@@ -1,0 +1,12 @@
+{
+  // Laid by the dozen, so it stays cheap
+  "result": "block/electric_lamp",
+  "station": "block/workbench",
+  "count": 2,
+  "ingredients": [
+    { "item": "block/glass", "count": 1 },
+    { "item": "item/nickel_wire", "count": 1 },
+    { "item": "item/copper_wire", "count": 2 },
+    { "item": "item/iron_plate", "count": 1 }
+  ]
+}

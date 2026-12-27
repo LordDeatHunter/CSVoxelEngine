@@ -1,7 +1,7 @@
 {
-  // Lithium salt, scraped off a desert salt flat (lithium_crust), where it grows back. No recipe takes it yet: it is for
-  // batteries (plans/TODO.md P-34). Sprite from tools/generate-electric-ore-art.py.
+  // Lithium salt, scraped off a desert salt flat (lithium_crust), where it grows back. The lithium battery is made of it
+  // (recipes/lithium_battery.json). Sprite from tools/generate-electric-ore-art.py.
   "name": "Lithium Salt",
-  "description": "Pale pink crystals scraped off a desert salt flat, where they slowly grow back. The stuff of batteries to come.",
+  "description": "Pale pink crystals scraped off a desert salt flat, where they slowly grow back. The stuff of the better batteries.",
   "texture": "assets/textures/items/lithium_salt.png"
 }

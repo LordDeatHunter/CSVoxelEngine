@@ -1,0 +1,27 @@
+{
+  // A dynamo (docs/agents/electricity.md): a machine on a shaft network that turns its power into electricity, "supply"
+  // kilowatts at speed 1, more with the speed and less when the network is overloaded. It loads the shafts by "draw" like
+  // any machine. Placed like a shaft. Drawn spinning by the power pass.
+  "name": "Dynamo",
+  "description": "Turned by a shaft, it makes electricity: the faster the shaft, the more. Set a wire connector on it.",
+  "lore": "Copper wound on iron, spun between two lodestones. Nobody who built the first one could say why it works, only that it stops the moment the shaft does. A steam engine turns two of them.",
+  "model": "block/dynamo",
+  "facing": "horizontal",
+  "axisFromFace": true,
+  "power": { "kind": "machine", "machine": "dynamo", "draw": 16 },
+  "electric": { "kind": "dynamo", "supply": 8 },
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hardness": 6,
+  "sfx": "hit_metal",
+  "hitbox": [
+    { "min": [0.0625, 0, 0.09375], "max": [0.9375, 0.15625, 0.90625] },
+    { "min": [0.0625, 0.15625, 0.21875], "max": [0.25, 0.78125, 0.78125] },
+    { "min": [0.75, 0.15625, 0.21875], "max": [0.9375, 0.78125, 0.78125] },
+    { "min": [0.25, 0.15625, 0.21875], "max": [0.75, 0.25, 0.78125] },
+    { "min": [0.28125, 0.15625, 0], "max": [0.71875, 0.75, 1] },
+    { "min": [0.0625, 0.75, 0.375], "max": [0.9375, 0.9375, 0.625] },
+    { "min": [0.375, 0.90625, 0.375], "max": [0.625, 1, 0.625] }
+  ]
+}

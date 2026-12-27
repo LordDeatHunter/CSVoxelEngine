@@ -1,0 +1,11 @@
+{
+  "title": "Saved for Later",
+  "description": "A battery takes what the dynamos make to spare and gives it back when they fall short. It keeps its charge when you carry it.",
+  "icon": "battery",
+  "page": "machines",
+  "pos": [19.5, 0.5],
+  "parents": ["wiring"],
+  "requirements": [
+    { "type": "craft", "item": "battery" }
+  ]
+}

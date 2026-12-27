@@ -240,6 +240,12 @@ for (const kind of ['forge', 'scrape', 'cut', 'shape']) {
     })
   }
 }
+// What only the assembler makes (insulated wire)
+for (const { id, file } of listJson(path.join(rdir, 'assemble'))) {
+  const d = readJson(file)
+  const ingredients = recipeInputs(d, R)
+  recipes.push({ kind: 'assemble', id, count: d.count ?? 1, outputs: [R(d.result)], inputs: ingredients.map((i) => i.ref), ingredients })
+}
 // Powered machine recipes: the sawmill's logs, the ore washer's crushed ore, the spring coiler's wire and the cutter's
 // plates, a unit at a time; and the spinning wheel's and the loom's, which a hand turns too
 for (const [kind, folder] of [['saw', 'saw'], ['wash', 'wash'], ['coil', 'coil'], ['machinecut', 'cutter'], ['spin', 'spin'], ['weave', 'weave']]) {
@@ -639,6 +645,7 @@ const kindText = {
   saw: ['Sawmill', 'A powered [sawmill](/game/blocks/sawmill) cuts logs into planks and sawdust, a unit at a time. Pick any other woodworking recipe for it with the [wrench](/game/items/wrench); see the [machines guide](/game/machines).'],
   wash: ['Ore washing', 'A powered [ore washer](/game/blocks/ore_washer) with water against it rinses crushed ore into washed ore, which melts into more metal, and sifts out flecks of the trace metal the ore carries.'],
   coil: ['Spring coiling', 'A powered [spring coiler](/game/blocks/spring_coiler) winds wire into springs of the same metal. Nothing else makes a spring.'],
+  assemble: ['Assembling', 'Only a powered [assembler](/game/blocks/assembler) makes these, from the chests around it. Pick the recipe with the [wrench](/game/items/wrench).'],
   machinecut: ['Cutter', 'A powered [cutter](/game/blocks/cutter) gets twice as much wire out of a plate as a [wirecutter](/game/items/wirecutter) in your hand, and wastes less glass, papyrus and cloth. It also cuts every stone slab, stair and panel a workbench with a saw would.'],
   spin: ['Spinning', 'On a [spinning wheel](/game/blocks/spinning_wheel), two turns a ball of yarn, by hand or by the end of a spinning block against it.'],
   weave: ['Weaving', 'On a [loom](/game/blocks/loom), four turns a fabric, by hand or by the end of a spinning block against it.'],

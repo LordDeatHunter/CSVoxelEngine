@@ -403,6 +403,9 @@ public class RenderManager : IDisposable
     /// <summary>The track, the carts and the ghost of the next span (<see cref="RailPasses"/>).</summary>
     internal RailPasses Rails { get; private set; }
 
+    /// <summary>The electric wires and the one the player would hang next (<see cref="WirePasses"/>).</summary>
+    internal WirePasses Wires { get; private set; }
+
     /// <summary>The figures of the garden's statues, standing and falling to pieces (<see cref="StatuePasses"/>).</summary>
     internal StatuePasses Statues { get; private set; }
 
@@ -735,6 +738,7 @@ public class RenderManager : IDisposable
         Mobs = new MobPasses(gl, this);
         Chests = new ChestPasses(gl, this);
         Rails = new RailPasses(gl, this);
+        Wires = new WirePasses(gl, this);
         Statues = new StatuePasses(gl, this);
         EntOaks = new EntOakPasses(gl, this);
         Doors = new DoorPasses(gl, this);
@@ -1396,6 +1400,7 @@ public class RenderManager : IDisposable
         Players.Dispose();
         Chests.Dispose();
         Rails.Dispose();
+        Wires.Dispose();
         Statues.Dispose();
         EntOaks.Dispose();
         Doors.Dispose();

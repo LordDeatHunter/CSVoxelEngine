@@ -1,0 +1,27 @@
+{
+  // An electric motor (docs/agents/electricity.md): a power source for a shaft network, turned by the electric network it
+  // is wired to: "draw" kilowatts under full load, a tenth of it idling, and slower when power is short. It always gives
+  // less than the dynamo that feeds it took, so the two never run each other. Placed like a shaft.
+  "name": "Electric Motor",
+  "description": "Turns a shaft network with electricity, wherever a wire reaches. Set a wire connector on it.",
+  "lore": "A dynamo run backward. Some of the power is lost as heat on the way in and some on the way out, so a motor turning its own dynamo only winds down.",
+  "model": "block/electric_motor",
+  "facing": "horizontal",
+  "axisFromFace": true,
+  "power": { "kind": "motor", "output": 2, "capacity": 14 },
+  "electric": { "kind": "motor", "draw": 24 },
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hardness": 6,
+  "sfx": "hit_metal",
+  "hitbox": [
+    { "min": [0.09375, 0, 0.125], "max": [0.90625, 0.09375, 0.875] },
+    { "min": [0.1875, 0.09375, 0.21875], "max": [0.8125, 0.1875, 0.78125] },
+    { "min": [0.125, 0.28125, 0.1875], "max": [0.875, 0.71875, 0.8125] },
+    { "min": [0.21875, 0.1875, 0.1875], "max": [0.78125, 0.8125, 0.8125] },
+    { "min": [0.25, 0.25, 0.0625], "max": [0.75, 0.75, 0.9375] },
+    { "min": [0.3125, 0.3125, 0], "max": [0.6875, 0.6875, 1] },
+    { "min": [0.3125, 0.8125, 0.3125], "max": [0.6875, 1, 0.6875] }
+  ]
+}

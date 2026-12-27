@@ -177,6 +177,50 @@ needs a wirecutter, leave one in the chest: it wears down there as it would on a
 
 A [track drive](/game/blocks/track_drive) on a network pushes [minecarts](/game/railway) along its rails for 4 power.
 
+## 7. Electricity
+
+*Quests: Spark, Live Wire, Rubber Gloves Off, Power Anywhere, Saved for Later, No Smoke*
+
+Past the steam engine, power no longer needs a shaft to travel. A [dynamo](/game/blocks/dynamo) on a shaft turns its
+motion into electricity, more of it the faster it turns, and wires carry it on. Every electric machine takes a lot of
+[nickel](/game/items/nickel_ingot).
+
+**Hanging a wire.** Set a [wire connector](/game/blocks/wire_connector) on any face of a machine, a wall or a ceiling, or
+raise a [utility pole](/game/blocks/utility_pole), four blocks tall. Right-click one with a wire in hand and look at the
+next: a ghost shows how the wire will hang, red with the reason when it is over ten blocks long or a block is in the way.
+Right-click again to hang it. It costs a wire for every two blocks; six wires fit on a connector. Crouch and click, or put
+the wire away, to let go. A [wirecutter](/game/items/wirecutter) takes a wire down and gives it back.
+
+| Wire | Carries |
+|---|---|
+| Copper | 256 kW |
+| Sterling silver | 896 kW |
+| Silver | 1024 kW |
+| Gold | 1536 kW |
+| Electrum | 2048 kW |
+
+Lead, tin, iron and steel conduct too poorly to be strung.
+
+**Bare wires shock.** While the network has power, any player or animal within about a block of a bare wire is hurt again
+and again until it moves away. Hang wires high, or have an [assembler](/game/blocks/assembler) coat them in rubber: insulated
+wire is safe to touch.
+
+| Block | What it does | Power |
+|---|---|---|
+| [Dynamo](/game/blocks/dynamo) | loads its shaft with 16 | gives 8 kW at speed 1 |
+| [Electric motor](/game/blocks/electric_motor) | turns shafts like a water wheel anywhere a wire reaches | takes up to 24 kW |
+| [Battery](/game/blocks/battery) | stores what is left over and gives it back; keeps its charge when you carry it | 4800 kJ, 16 kW |
+| [Lithium battery](/game/blocks/lithium_battery) | a better battery, never required | 19200 kJ, 32 kW |
+| [Electric furnace](/game/structures/electric_furnace) | everything a [kiln](/game/structures/mud_brick_kiln) does, three times as fast and without fuel | takes 16 kW |
+| [Electric lamp](/game/blocks/electric_lamp) | light, on a floor, a wall or a ceiling | takes 1 kW |
+
+Ask for more than the sources give and everything slows down together: motors turn slower, furnaces heat slower and lamps
+dim. Nothing burns out. Look at any electric block to read its supply and demand.
+
+<RecipeCard kind="craft" id="dynamo" />
+<RecipeCard kind="craft" id="wire_connector" />
+<RecipeCard kind="assemble" id="insulated_copper_wire" />
+
 ## In multiplayer
 
 Machines, networks, side roles and recipe picks all run on the server. Every player sees the same shafts turning at the

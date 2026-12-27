@@ -8,6 +8,7 @@ using VoxelEngine.Content.Arcana;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Effects.Climate;
+using VoxelEngine.Electricity;
 using VoxelEngine.Interaction.Wheels;
 using VoxelEngine.Entities.Guarding;
 using VoxelEngine.Entities;
@@ -220,6 +221,7 @@ internal sealed class LeftClickAction
     /// the held item can mine it, and the cell, state byte and voxel light the profiler's debug
     /// lines read. A mob the crosshair ray rests on takes the label instead (<see cref="EntityLookLabel.Pick"/>, from the
     /// head along the selection ray's aim): a block nearer on the ray hides the mob and a mob in front of a block wins.
+    /// A wire being hung or under a wirecutter's aim owns it too (<see cref="WireLook"/>).
     /// While a span of track is being laid its ghost owns the label: the rails it costs, or the one reason it is refused
     /// (red, as an unmineable block reads). Laid track nearer than the block names itself, red without a pickaxe in hand.
     /// </summary>
@@ -230,6 +232,7 @@ internal sealed class LeftClickAction
             if (_world.Railway.Ghost is { } ghost)
                 return new LookLabelState(ghost.Ok ? $"Lay track: {ghost.Rails} rails" : ghost.Reason, Known: true,
                     Mineable: ghost.Ok, ghost.Curve.End, 0, 0, default);
+            if (WireLook.Of(_world, HeldItem()) is { } wire) return wire;
             if (EntityLookLabel.Pick(_mobs, Camera.AimEye, _selectedAimDirection, World.InteractionReach, _chunkManager)
                 is { } mob)
                 return EntityLookLabel.For(mob, _chunkManager, BossSelection.Shown(_mobs, Camera.Position)) with
@@ -252,7 +255,7 @@ internal sealed class LeftClickAction
             return new LookLabelState(state.Text, state.Known, mineable, _selectedBlockPosition,
                 blockId, _chunkManager.GetStateGlobal(x, y, z),
                 EntityLight.Sample(_chunkManager, _selectedBlockPosition),
-                IronWorksDetail(blockId, anchorPos, x, y, z) ?? _world.Towers.Detail(blockId, x, y, z)
+                ElectricReadout.Detail(_world, blockId, (x, y, z)) ?? IronWorksDetail(blockId, anchorPos, x, y, z) ?? _world.Towers.Detail(blockId, x, y, z)
                 ?? (_world.CharcoalPiles.PileTouching((x, y, z)) is { } pile ? CharcoalPileReadout.Detail(pile) : null),
                 StationBarsAt(blockId, anchorPos, x, y, z)
                 ?? (_world.CharcoalPiles.PileTouching((x, y, z)) is { } charring ? CharcoalPileReadout.Bars(charring) : null),
@@ -272,6 +275,7 @@ internal sealed class LeftClickAction
             return StationBars.Campfire(_world.Campfires, x, y, z, _chunkManager.GetStateGlobal(x, y, z), type.StackMax);
         if (type.HandStation != null) return StationBars.Quern(_world.Querns.StateAt(x, y, z));
         if (type.CrucibleStand) return StationBars.StandingCrucible(_world.StandingCrucibles.Peek((x, y, z)));
+        if (BatteryCharges.ProfileOf(blockId) != null) return ElectricReadout.Bars(_world, blockId, (x, y, z));
         if (type.Kiln != null) return StationBars.Kiln(_world.Kilns.StateAt(ax, ay, az));
         if (type.IsFaucet)
             return StationBars.Faucet(_world.Interactions.Smeltery.FurnaceOfFaucet(new Vector3(x, y, z), out var furnace)

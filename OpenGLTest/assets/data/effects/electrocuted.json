@@ -1,0 +1,12 @@
+{
+  // Too near a live bare wire (Electricity/WireShock): laid on again as long as the body stays within reach, so it ends a
+  // moment after it steps away. A small hit twice a second.
+  "name": "Electrocuted",
+  "durationSeconds": 0.75,
+  "tickSeconds": 0.5,
+  "damageShare": 0.03,
+  "tint": [255, 226, 120],
+  "particle": "static_arc",
+  "icon": "assets/textures/ui/effect_electrocuted.png",
+  "deathMessage": "was electrocuted"
+}

@@ -1,0 +1,26 @@
+{
+  // Electric lamp, half: a bulb in a wire cage on a nickel foot, authored standing on a floor and turned to its face. Written by tools/generate-electric-models.py (change it there).
+  "textures": {"particle": "nickel_sheet", "sheet": "nickel_sheet", "ceramic": "insulator", "steel": "mill_steel", "brass": "alloy_band", "bulb": "electric_bulb_half"},
+  "elements": [
+    {"from": [4, 0, 4], "to": [12, 1, 12], "faces": {"north": {"texture": "#sheet"}, "south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}}},
+    {"from": [5.5, 1, 5.5], "to": [10.5, 2, 10.5], "faces": {"north": {"texture": "#ceramic"}, "south": {"texture": "#ceramic"}, "west": {"texture": "#ceramic"}, "east": {"texture": "#ceramic"}, "up": {"texture": "#ceramic"}}},
+    {"from": [6.5, 2, 6.5], "to": [9.5, 3.5, 9.5], "faces": {"north": {"texture": "#brass"}, "south": {"texture": "#brass"}, "west": {"texture": "#brass"}, "east": {"texture": "#brass"}}},
+    {"from": [5, 3.5, 5], "to": [11, 10, 11], "faces": {"north": {"texture": "#bulb"}, "south": {"texture": "#bulb"}, "west": {"texture": "#bulb"}, "east": {"texture": "#bulb"}, "up": {"texture": "#bulb"}, "down": {"texture": "#bulb"}}},
+    {"from": [6, 10, 6], "to": [10, 11, 10], "faces": {"north": {"texture": "#bulb"}, "south": {"texture": "#bulb"}, "west": {"texture": "#bulb"}, "east": {"texture": "#bulb"}, "up": {"texture": "#bulb"}}},
+    {"from": [4, 1, 4], "to": [4.5, 12, 4.5], "faces": {"north": {"texture": "#steel"}, "south": {"texture": "#steel"}, "west": {"texture": "#steel"}, "east": {"texture": "#steel"}, "up": {"texture": "#steel"}}},
+    {"from": [11.5, 1, 4], "to": [12.0, 12, 4.5], "faces": {"north": {"texture": "#steel"}, "south": {"texture": "#steel"}, "west": {"texture": "#steel"}, "east": {"texture": "#steel"}, "up": {"texture": "#steel"}}},
+    {"from": [4, 1, 11.5], "to": [4.5, 12, 12.0], "faces": {"north": {"texture": "#steel"}, "south": {"texture": "#steel"}, "west": {"texture": "#steel"}, "east": {"texture": "#steel"}, "up": {"texture": "#steel"}}},
+    {"from": [11.5, 1, 11.5], "to": [12.0, 12, 12.0], "faces": {"north": {"texture": "#steel"}, "south": {"texture": "#steel"}, "west": {"texture": "#steel"}, "east": {"texture": "#steel"}, "up": {"texture": "#steel"}}},
+    {"from": [4.5, 6.5, 4], "to": [11.5, 7, 4.5], "faces": {"north": {"texture": "#steel"}, "south": {"texture": "#steel"}, "up": {"texture": "#steel"}, "down": {"texture": "#steel"}}},
+    {"from": [4.5, 6.5, 11.5], "to": [11.5, 7, 12], "faces": {"north": {"texture": "#steel"}, "south": {"texture": "#steel"}, "up": {"texture": "#steel"}, "down": {"texture": "#steel"}}},
+    {"from": [4, 6.5, 4.5], "to": [4.5, 7, 11.5], "faces": {"west": {"texture": "#steel"}, "east": {"texture": "#steel"}, "up": {"texture": "#steel"}, "down": {"texture": "#steel"}}},
+    {"from": [11.5, 6.5, 4.5], "to": [12, 7, 11.5], "faces": {"west": {"texture": "#steel"}, "east": {"texture": "#steel"}, "up": {"texture": "#steel"}, "down": {"texture": "#steel"}}},
+    {"from": [4.5, 11.5, 4], "to": [11.5, 12, 4.5], "faces": {"north": {"texture": "#steel"}, "south": {"texture": "#steel"}, "up": {"texture": "#steel"}, "down": {"texture": "#steel"}}},
+    {"from": [4.5, 11.5, 11.5], "to": [11.5, 12, 12], "faces": {"north": {"texture": "#steel"}, "south": {"texture": "#steel"}, "up": {"texture": "#steel"}, "down": {"texture": "#steel"}}},
+    {"from": [4, 11.5, 4.5], "to": [4.5, 12, 11.5], "faces": {"west": {"texture": "#steel"}, "east": {"texture": "#steel"}, "up": {"texture": "#steel"}, "down": {"texture": "#steel"}}},
+    {"from": [11.5, 11.5, 4.5], "to": [12, 12, 11.5], "faces": {"west": {"texture": "#steel"}, "east": {"texture": "#steel"}, "up": {"texture": "#steel"}, "down": {"texture": "#steel"}}},
+    {"from": [12, 0, 6.5], "to": [15, 1, 9.5], "faces": {"north": {"texture": "#sheet"}, "south": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}}},
+    {"from": [12.5, 1, 7], "to": [14.5, 2.5, 9], "faces": {"north": {"texture": "#ceramic"}, "south": {"texture": "#ceramic"}, "west": {"texture": "#ceramic"}, "east": {"texture": "#ceramic"}, "up": {"texture": "#ceramic"}}},
+    {"from": [13, 2.5, 7.5], "to": [14, 3.5, 8.5], "faces": {"north": {"texture": "#brass"}, "south": {"texture": "#brass"}, "west": {"texture": "#brass"}, "east": {"texture": "#brass"}, "up": {"texture": "#brass"}}}
+  ]
+}

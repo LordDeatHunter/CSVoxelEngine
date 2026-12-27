@@ -354,6 +354,11 @@ public sealed class BlockDefinition
     /// </summary>
     public string? Rocks { get; set; }
 
+    /// <summary>The blocks a placement stacks on this one, bottom to top (a utility pole's upper parts), all or none
+    /// placed. Each names the one below it in <c>supportBlock</c> and sets <c>breaksHolder</c>, so the whole comes down
+    /// from any cell.</summary>
+    public string[]? Raises { get; set; }
+
     /// <summary>Whether mining this <see cref="SupportBlock"/> dependent also breaks the holder under it, so a
     /// two-cell plant comes down whole from either cell (the tall fern's top). Only legal with
     /// <c>supportBlock</c>.</summary>
@@ -371,7 +376,9 @@ public sealed class BlockDefinition
     /// (north -Z = 0, south +Z = 1, west -X = 2, east +X = 3): its model and hitbox are authored
     /// with the front on north and pre-turned to all four (see <see cref="HorizontalFacing"/>).
     /// Only on the <c>model</c> renderer, never with a fluid, falls or stackMax (each owns the
-    /// state byte). Omitted means the block has no facing.
+    /// state byte). <c>"any"</c> marks a block mounted on any of the six faces of its holder (a wire connector), authored
+    /// standing on a floor (<see cref="Shapes.FaceMount"/>); it needs <c>needsSupport</c>. Omitted means the block has no
+    /// facing.
     /// </summary>
     public string? Facing { get; set; }
 
@@ -741,6 +748,9 @@ public sealed class BlockDefinition
     /// the power pass, never by the chunk.
     /// </summary>
     public PowerDefinition? Power { get; set; }
+
+    /// <summary>What the block does in an electric network (<see cref="Stations.ElectricParser"/>).</summary>
+    public ElectricDefinition? Electric { get; set; }
 
     /// <summary>The <c>power</c> object of a power block.</summary>
     public sealed class PowerDefinition
@@ -1216,6 +1226,9 @@ public sealed class BlockDefinition
 
         /// <summary>Multiplier on the melt pace, above 0 and at most 8. Default 1.</summary>
         public float? MeltSpeed { get; set; }
+
+        /// <summary>Multiplier on the pace of the bake chamber, above 0 and at most 8. Default 1.</summary>
+        public float? BakeSpeed { get; set; }
 
         /// <summary>Whether the kiln may hold two metals and alloy them. Default false.</summary>
         public bool? CanAlloy { get; set; }

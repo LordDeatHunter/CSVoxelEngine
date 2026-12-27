@@ -73,6 +73,10 @@ public static class ContentRegistry
     /// <summary>The loaded block families by file name (<see cref="BlockFamilyExpander"/>).</summary>
     public static readonly Dictionary<string, BlockFamily> BlockFamilies = new(StringComparer.Ordinal);
     internal static readonly List<CraftingRecipe> Recipes = [];
+
+    /// <summary>What only an assembler makes (<c>recipes/assemble</c>, the crafting schema): no bench and no hand works
+    /// these (insulated wire).</summary>
+    internal static readonly List<CraftingRecipe> AssemblyRecipes = [];
     internal static readonly List<CookRecipe> CookRecipes = [];
 
     /// <summary>Kiln bake recipes, baked in a lit kiln's bake chamber: <c>recipes/bake</c> (the campfire's schema), then
@@ -198,7 +202,8 @@ public static class ContentRegistry
         PublishBlockItems();
         TagLoader.LoadTags(Path.Combine(assetsRoot, "data", "tags"));
         StageFieldRules.ValidateStageWork();
-        RecipeLoader.LoadRecipes(Path.Combine(assetsRoot, "data", "recipes"));
+        RecipeLoader.LoadRecipes(Path.Combine(assetsRoot, "data", "recipes"), Recipes);
+        RecipeLoader.LoadRecipes(Path.Combine(assetsRoot, "data", "recipes", "assemble"), AssemblyRecipes);
         foreach (var recipe in Recipes)
             if (recipe.NeedsStation) StationIds.Add(recipe.StationId);
         RecipeLoader.LoadCookRecipes(Path.Combine(assetsRoot, "data", "recipes", "cook"), CookRecipes, "Cook");
@@ -391,6 +396,13 @@ public static class ContentRegistry
                             .. HorizontalFacing.RotateModels(HorizontalFacing.MirrorModel(open)),
                         ];
                 }
+            }
+
+            // A block mounted on any face is authored standing on a floor
+            if (type.FacesAny)
+            {
+                ModelBakeSteps.ValidateFacingBake(type, baked);
+                type.RotatedModels = FaceMount.TurnModels(baked);
             }
 
             // A station's upgrades (a saw on a workbench) show in the shapes after its four facings, picked by the
@@ -722,6 +734,7 @@ public static class ContentRegistry
         LootTables.Clear();
         Tags.Clear();
         Recipes.Clear();
+        AssemblyRecipes.Clear();
         StationIds.Clear();
         CookRecipes.Clear();
         BakeRecipes.Clear();

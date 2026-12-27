@@ -1,0 +1,24 @@
+{
+  // Electric motor: a finned barrel on two feet with a fan behind its grille and a terminal box on top. Written by tools/generate-electric-models.py (change it there).
+  "textures": {"particle": "nickel_sheet", "sheet": "nickel_sheet", "fins": "nickel_fins", "ceramic": "insulator", "steel": "mill_steel", "brass": "alloy_band", "gear": "machine_pinions", "iron": "boiler_plating"},
+  "parts": {"rotor": {}},
+  "elements": [
+    {"from": [1.5, 0, 2], "to": [6, 1.5, 14], "faces": {"north": {"texture": "#sheet"}, "south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}, "down": {"texture": "#sheet"}}},
+    {"from": [10, 0, 2], "to": [14.5, 1.5, 14], "faces": {"north": {"texture": "#sheet"}, "south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}, "down": {"texture": "#sheet"}}},
+    {"from": [3, 1.5, 3.5], "to": [13, 3, 12.5], "faces": {"north": {"texture": "#sheet"}, "south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}}},
+    {"from": [2, 4.5, 3], "to": [14, 11.5, 13], "faces": {"north": {"texture": "#fins"}, "south": {"texture": "#fins"}, "west": {"texture": "#fins"}, "east": {"texture": "#fins"}, "up": {"texture": "#fins"}, "down": {"texture": "#fins"}}},
+    {"from": [3.5, 3, 3], "to": [12.5, 13, 13], "faces": {"north": {"texture": "#fins"}, "south": {"texture": "#fins"}, "west": {"texture": "#fins"}, "east": {"texture": "#fins"}, "up": {"texture": "#fins"}, "down": {"texture": "#fins"}}},
+    {"from": [4, 4, 1], "to": [12, 12, 3], "faces": {"north": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}, "down": {"texture": "#sheet"}}},
+    {"from": [4, 4, 13], "to": [12, 5, 15], "faces": {"south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}, "down": {"texture": "#sheet"}}},
+    {"from": [4, 11, 13], "to": [12, 12, 15], "faces": {"south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}, "down": {"texture": "#sheet"}}},
+    {"from": [4, 5, 13], "to": [5, 11, 15], "faces": {"south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}}},
+    {"from": [11, 5, 13], "to": [12, 11, 15], "faces": {"south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}}},
+    {"from": [5, 13, 5], "to": [11, 15, 11], "faces": {"north": {"texture": "#sheet"}, "south": {"texture": "#sheet"}, "west": {"texture": "#sheet"}, "east": {"texture": "#sheet"}, "up": {"texture": "#sheet"}}},
+    {"from": [6, 15, 6], "to": [10, 16, 10], "faces": {"north": {"texture": "#ceramic"}, "south": {"texture": "#ceramic"}, "west": {"texture": "#ceramic"}, "east": {"texture": "#ceramic"}, "up": {"texture": "#ceramic"}}},
+    {"from": [5.5, 7.5, 13.25], "to": [10.5, 8.5, 14.5], "part": "rotor", "faces": {"north": {"texture": "#brass"}, "south": {"texture": "#brass"}, "west": {"texture": "#brass"}, "east": {"texture": "#brass"}, "up": {"texture": "#brass"}, "down": {"texture": "#brass"}}},
+    {"from": [7.5, 5.5, 13.25], "to": [8.5, 10.5, 14.5], "part": "rotor", "faces": {"north": {"texture": "#brass"}, "south": {"texture": "#brass"}, "west": {"texture": "#brass"}, "east": {"texture": "#brass"}, "up": {"texture": "#brass"}, "down": {"texture": "#brass"}}},
+    {"from": [7, 7, 13], "to": [9, 9, 15], "part": "rotor", "faces": {"west": {"texture": "#steel"}, "east": {"texture": "#steel"}, "up": {"texture": "#steel"}, "down": {"texture": "#steel"}}},
+    {"from": [5, 5, 0], "to": [11, 11, 1], "part": "rotor", "faces": {"north": {"texture": "#gear", "uv": [8, 8, 14, 14]}, "west": {"texture": "#iron"}, "east": {"texture": "#iron"}, "up": {"texture": "#iron"}, "down": {"texture": "#iron"}}},
+    {"from": [5, 5, 15], "to": [11, 11, 16], "part": "rotor", "faces": {"south": {"texture": "#gear", "uv": [8, 8, 14, 14]}, "west": {"texture": "#iron"}, "east": {"texture": "#iron"}, "up": {"texture": "#iron"}, "down": {"texture": "#iron"}}}
+  ]
+}

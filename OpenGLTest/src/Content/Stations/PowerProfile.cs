@@ -34,6 +34,10 @@ public enum PowerKind : byte
     /// along the axis toward it, another hub or a machine on all six sides, whatever its own axis
     /// (<c>PowerNetworks.Joins</c>), at the same speed. Stands still in the chunk.</summary>
     Hub,
+
+    /// <summary>A source its electric network turns (an electric motor, <see cref="ElectricKind.Motor"/>), slower when that
+    /// network is short.</summary>
+    Motor,
 }
 
 /// <summary>
@@ -49,12 +53,13 @@ public enum PowerKind : byte
 public sealed record PowerProfile(PowerKind Kind, float Output, MachineKind Machine = MachineKind.None, float Seconds = 0f,
     float Capacity = 0f, float Draw = 0f)
 {
-    /// <summary>Whether it drives its network on its own (a crank, a water wheel, a windmill).</summary>
-    public bool IsSource => Kind is PowerKind.Crank or PowerKind.WaterWheel or PowerKind.Windmill or PowerKind.SteamEngine;
+    /// <summary>Whether it drives its network on its own (a crank, a water wheel, a windmill, a steam engine, a motor).</summary>
+    public bool IsSource => Kind is PowerKind.Crank or PowerKind.WaterWheel or PowerKind.Windmill or PowerKind.SteamEngine
+        or PowerKind.Motor;
 
-    /// <summary>Whether the whole block is a rotor (everything but a machine, a gearbox and a hub): its end drives a
+    /// <summary>Whether the whole block is a rotor (everything but a machine, a gearbox, a hub and a motor): its end drives a
     /// quern, and its icon is fitted to a slot about its axle.</summary>
-    public bool Spins => Kind is not (PowerKind.Machine or PowerKind.Gearbox or PowerKind.Hub);
+    public bool Spins => Kind is not (PowerKind.Machine or PowerKind.Gearbox or PowerKind.Hub or PowerKind.Motor);
 
     /// <summary>The largest output a source may give.</summary>
     public const float MaxOutput = 4f;

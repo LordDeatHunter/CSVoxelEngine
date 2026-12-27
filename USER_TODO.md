@@ -17,6 +17,16 @@
   not opacity) and the four melt colors of `LAVA_RAMP`; `lava_still.png` 32x32,
   tiling alone, in display colors. Hand edits are lost on a re-run of the generator: retire it then.
 
+- [ ] **Electricity** — tiles `blocks/{nickel_sheet,nickel_fins,nickel_coils,insulator,machine_magnet,lead_sheet,utility_pole,
+  battery_case,lithium_case,battery_gauge,lithium_gauge,heating_element,heating_element_hot}.png`, the bulbs
+  `blocks/electric_bulb_{off,dim,half,bright}.png` with their `blocks_emissive/` twins, the strands
+  `textures/wires/*.png` (tile along x) and the icon `ui/effect_electrocuted.png`, all from
+  `tools/generate-electric-art.py`; the models `models/block/{wire_connector,utility_pole*,dynamo,electric_motor,
+  electric_furnace,battery_0..4,lithium_battery_0..4,electric_lamp_*}.json` from `tools/generate-electric-models.py`. A
+  replacement keeps the dynamo's and motor's turning parts on their part, the wire points where the blocks' `electric.attach`
+  says, one gauge step a battery model, and the furnace's opening and bed where `KilnLayout.Electric` has them. Retire the
+  generators then.
+
 - [ ] **Water wheel** — `models/block/water_wheel.json`, the three-block wheel, written by
   `tools/generate-water-wheel-model.py` from existing tiles (`mill_beam`, `oak_planks`, `alloy_band`,
   `bloomery_tuyere`), no new art. A replacement keeps: front facing north, turning about z through [8, 8, 8], every element
@@ -24,6 +34,9 @@
   wheel's own cells. Retire the generator then.
 
 ## Items
+
+- [ ] **Insulated wires** — `items/insulated_{copper,silver,sterling,gold,electrum}_wire.png` from
+  `tools/generate-electric-art.py`. A replacement keeps the metal readable at the cut end of the rubber.
 
 - [ ] **Arid strata** — `blocks/ochre_clay.png`.
 

@@ -81,6 +81,8 @@ public static class ItemFactory
         bool ModelInHand = false,
         bool Single = false,
         RailRole Rail = RailRole.None,
+        WireProfile? Wire = null,
+        bool CutsWire = false,
         float ThrowChargeNeeded = 0f,
         bool ThrowSticks = false,
         bool ShotOnly = false,

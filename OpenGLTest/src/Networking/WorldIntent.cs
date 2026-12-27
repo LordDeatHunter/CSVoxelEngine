@@ -201,6 +201,16 @@ public enum NetIntentKind : byte
     /// that the tool is still there (<see cref="Interaction.Upgrades.StationUpgradeInteraction.TryTake"/>); nothing is
     /// predicted, so the cells reach every client as any change does and the tool by the inventory snapshot.</summary>
     TakeStationTool = 41,
+
+    /// <summary>A click with a wire in hand on the second connector (protocol 243): hang a wire from the connector in the
+    /// intent's cell to the one its <see cref="WorldIntent.Normal"/> many cells on, of the item it names
+    /// (<see cref="WorldIntent.Recipe"/>). The server judges the way, the reach and the pack
+    /// (<see cref="Electricity.ElectricitySystem.Hang"/>); nothing is predicted. Edits no cell.</summary>
+    WireHang = 42,
+
+    /// <summary>A click with a wirecutter on a wire (protocol 243): take it down, its id in
+    /// <see cref="WorldIntent.Slot"/> (<see cref="Electricity.ElectricitySystem.Cut"/>). Edits no cell.</summary>
+    WireCut = 43,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -272,6 +282,9 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.OrbTable"/>: the table's cell and the move (<see cref="TableMove"/>): its action
 /// (<see cref="Material"/>), orb item (<see cref="Recipe"/>) and value (<see cref="Slot"/>).</item>
 /// <item><see cref="NetIntentKind.TakeStationTool"/>: the station's cell and the upgrade's row (<see cref="Slot"/>).</item>
+/// <item><see cref="NetIntentKind.WireHang"/>: the first connector's cell, the cells from it to the second
+/// (<see cref="Normal"/>) and the wire item (<see cref="Recipe"/>).</item>
+/// <item><see cref="NetIntentKind.WireCut"/>: the wire's id (<see cref="Slot"/>).</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -296,7 +309,7 @@ public readonly record struct WorldIntent(
     /// <summary>The cell the intent names, as a floored world position.</summary>
     public Vector3 Cell => new(X, Y, Z);
 
-    /// <summary>The face normal a placement names.</summary>
+    /// <summary>The face normal a placement names, or the cells between the two connectors of a wire.</summary>
     public Vector3 Normal => new(NormalX, NormalY, NormalZ);
 
     /// <summary>Whether the intent can change cells, so the server answers it with the cells'
@@ -309,7 +322,7 @@ public readonly record struct WorldIntent(
     public bool PredictsInventory =>
         Kind is NetIntentKind.Place or NetIntentKind.Use or NetIntentKind.Throw or NetIntentKind.Forge
             or NetIntentKind.Shoot or NetIntentKind.FishBait or NetIntentKind.OrbTable
-            or NetIntentKind.TakeStationTool;
+            or NetIntentKind.TakeStationTool or NetIntentKind.WireHang or NetIntentKind.WireCut;
 
     /// <summary>Whether the intent may only be sent at the edit rate
     /// (<see cref="NetworkConfig.NetEditIntentsPerSecond"/>). A cast draws one edit token too, as a
@@ -322,7 +335,7 @@ public readonly record struct WorldIntent(
             or NetIntentKind.FishCast or NetIntentKind.FishReel or NetIntentKind.FishBait
             or NetIntentKind.ScanComplete or NetIntentKind.ChargeRelease
             or NetIntentKind.RailStrike or NetIntentKind.MapTeleport or NetIntentKind.OrbTable
-            or NetIntentKind.TakeStationTool;
+            or NetIntentKind.TakeStationTool or NetIntentKind.WireHang or NetIntentKind.WireCut;
 
     public static WorldIntent BreakStart(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakStart, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
@@ -475,6 +488,14 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent TakeStationTool(Vector3 eye, Vector3 direction, (int X, int Y, int Z) cell, int upgrade) =>
         new(NetIntentKind.TakeStationTool, eye, direction, cell.X, cell.Y, cell.Z, HasCell: true, Slot: upgrade);
+
+    public static WorldIntent WireHang(Vector3 eye, Vector3 direction, (int X, int Y, int Z) start, (int X, int Y, int Z) end,
+        ushort itemId) =>
+        new(NetIntentKind.WireHang, eye, direction, start.X, start.Y, start.Z, HasCell: true, NormalX: (sbyte)(end.X - start.X),
+            NormalY: (sbyte)(end.Y - start.Y), NormalZ: (sbyte)(end.Z - start.Z), Recipe: itemId);
+
+    public static WorldIntent WireCut(Vector3 eye, Vector3 direction, int spanId) =>
+        new(NetIntentKind.WireCut, eye, direction, Slot: spanId);
 
     /// <summary>The move an <see cref="NetIntentKind.OrbTable"/> intent makes.</summary>
     public Interaction.OrbTableMove TableMove => new((Interaction.OrbTableAction)Material, Recipe, Slot);

@@ -10,15 +10,17 @@ using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Content.Recipes;
 
-/// <summary>Loads <c>data/recipes</c> (crafting), <c>recipes/cook</c>, <c>recipes/bake</c>, <c>recipes/crush</c>, <c>recipes/quench</c>, <c>data/molten</c>, <c>recipes/melt</c>, <c>recipes/cast</c>, <c>recipes/alloy</c> and <c>recipes/forge</c> into the compiled lists <see cref="ContentRegistry"/> serves; a missing folder is no recipes.</summary>
+/// <summary>Loads <c>data/recipes</c> (crafting), <c>recipes/assemble</c>, <c>recipes/cook</c>, <c>recipes/bake</c>, <c>recipes/crush</c>, <c>recipes/quench</c>, <c>data/molten</c>, <c>recipes/melt</c>, <c>recipes/cast</c>, <c>recipes/alloy</c> and <c>recipes/forge</c> into the compiled lists <see cref="ContentRegistry"/> serves; a missing folder is no recipes.</summary>
 internal static class RecipeLoader
 {
-    internal static void LoadRecipes(string folder)
+    /// <summary>Loads the crafting recipes (<c>data/recipes</c>) or, in the same schema, what only an assembler makes
+    /// (<c>recipes/assemble</c>) into <paramref name="target"/>.</summary>
+    internal static void LoadRecipes(string folder, List<CraftingRecipe> target)
     {
         StationUpgradeParser.ValidateTags();
         if (!Directory.Exists(folder)) return;
         foreach (var (name, path) in ContentFiles.JsonFilesIn(folder))
-            ContentRegistry.Recipes.Add(CompileRecipe(name, ContentFiles.ReadJson<RecipeDefinition>(path), path));
+            target.Add(CompileRecipe(name, ContentFiles.ReadJson<RecipeDefinition>(path), path));
     }
 
     /// <summary>Loads campfire (<c>recipes/cook</c>) or kiln bake (<c>recipes/bake</c>) recipes, which share one schema,

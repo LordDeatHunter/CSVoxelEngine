@@ -297,6 +297,8 @@ internal static class ItemLoader
                 // A bucket turns into its empty self, which only an item with an instance can
                 Single: definition.Single || definition.Holds != null,
                 Rail: ParseRail(definition.Rail, path),
+                Wire: WireParser.Parse(definition.Wire, path),
+                CutsWire: definition.CutsWire,
                 ThrowChargeNeeded: throwChargeNeeded,
                 ThrowSticks: definition.ThrowSticks,
                 ShotOnly: definition.ShotOnly,

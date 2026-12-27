@@ -17,6 +17,7 @@ using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Player;
+using VoxelEngine.Electricity.Saves;
 using VoxelEngine.Railway.Saves;
 using VoxelEngine.Saves.Waypoints;
 using VoxelEngine.Simulation;
@@ -734,6 +735,8 @@ internal sealed class WorldPersistence
         _world.EntGrove?.Restore(saved.Ents);
         _world.TempWebs.Restore(saved.TempWebs);
         skipped += RailSaves.Restore(saved.Railway, _world.Railway.Graph, _world.Railway.Carts, _world.Railway.Generated);
+        skipped += ElectricSaves.Restore(saved.Electricity, _world.Electricity.Graph, _world.Electricity.Batteries);
+        _world.Electricity.JudgeAll();
         if (skipped > 0)
             Log.Warn($"Station save: dropped {skipped} invalid or unresolvable saved station entr{(skipped == 1 ? "y" : "ies")}");
     }
@@ -778,6 +781,7 @@ internal sealed class WorldPersistence
             GardenPuzzles = _world.Puzzles.Save(),
             CharcoalPiles = _world.CharcoalPiles.Capture(),
             Railway = RailSaves.Capture(_world.Railway.Graph, _world.Railway.Carts, _world.Railway.Generated),
+            Electricity = ElectricSaves.Capture(_world.Electricity.Graph, _world.Electricity.Batteries),
             BlockFires = Simulation.Fire.FireSaves.Capture(_world.Fires),
             FireSpreadOff = !_world.Fires.SpreadEnabled,
         };

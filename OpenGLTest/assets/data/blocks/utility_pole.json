@@ -1,0 +1,22 @@
+{
+  // A utility pole (docs/agents/electricity.md): four cells of creosoted trunk placed as one (raises), whose head is a
+  // wire connector. Each upper cell stands on the one below it and takes it down with it, so the pole comes down whole,
+  // and only this one drops the item. Turned along the look, its crossarm across it.
+  "name": "Utility Pole",
+  "description": "Four blocks tall. Its crossarm holds six wires clear of heads and beasts. Right-click the crossarm with wire to hang it.",
+  "lore": "Creosote keeps the wet out of the wood. Stand them no more than ten blocks apart, measured from insulator to insulator, and leave a little for a slope.",
+  "model": "block/utility_pole",
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "raises": ["block/utility_pole_lower", "block/utility_pole_upper", "block/utility_pole_top"],
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hardness": 2,
+  "sfx": "hit_wood",
+  "hitbox": [
+    { "min": [0.28125, 0, 0.28125], "max": [0.71875, 0.1875, 0.71875] },
+    { "min": [0.3125, 0.625, 0.3125], "max": [0.6875, 0.6875, 0.6875] },
+    { "min": [0.34375, 0.1875, 0.34375], "max": [0.65625, 1, 0.65625] }
+  ]
+}

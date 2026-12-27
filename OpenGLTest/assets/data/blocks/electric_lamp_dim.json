@@ -1,0 +1,23 @@
+{
+  // The electric lamp at its dim level (electric_lamp.json, which names it): never held, and it drops the lamp.
+  "name": "Electric Lamp",
+  "model": "block/electric_lamp_dim",
+  "facing": "any",
+  "needsSupport": true,
+  "flowResistant": true,
+  "electric": { "kind": "lamp", "wires": 2, "attach": [[13.5, 3.5, 8]], "draw": 1 },
+  "light": { "emission": 6 },
+  "emissive": { "strength": 0.6, "tiles": ["electric_bulb_dim"] },
+  "hasItem": false,
+  "pickAs": "block/electric_lamp",
+  "loot": "electric_lamp",
+  "solid": false,
+  "castsAO": false,
+  "hardness": 0.5,
+  "sfx": "hit_glass",
+  "hitbox": [
+    { "min": [0.25, 0, 0.25], "max": [0.75, 0.125, 0.75] },
+    { "min": [0.25, 0.125, 0.25], "max": [0.75, 0.75, 0.75] },
+    { "min": [0.75, 0, 0.40625], "max": [0.9375, 0.21875, 0.59375] }
+  ]
+}

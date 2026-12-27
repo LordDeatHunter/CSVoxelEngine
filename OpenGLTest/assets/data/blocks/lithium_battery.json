@@ -1,0 +1,22 @@
+{
+  // A lithium battery, the optional better one (docs/agents/electricity.md). Its charge (kilojoules) lives in BatteryCharges and rides its item; the state byte is its stage, what the sight
+  // glass on each side shows.
+  "name": "Lithium Battery",
+  "description": "Holds four times what a lead-acid battery does and gives it twice as fast. It keeps its charge when you pick it up.",
+  "lore": "The salt of the dry lakes holds a charge like nothing else. Nothing you build needs one; it only saves you a wall of lead.",
+  "model": "block/lithium_battery_0",
+  "stages": ["block/lithium_battery_0", "block/lithium_battery_1", "block/lithium_battery_2", "block/lithium_battery_3", "block/lithium_battery_4"],
+  "electric": { "kind": "battery", "capacity": 19200, "rate": 32, "keeps": 0.9 },
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hardness": 4,
+  "sfx": "hit_metal",
+  "hitbox": [
+    { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.84375, 0.9375] },
+    { "min": [0.03125, 0.0625, 0.40625], "max": [0.96875, 0.6875, 0.59375] },
+    { "min": [0.40625, 0.0625, 0.03125], "max": [0.59375, 0.6875, 0.96875] },
+    { "min": [0.25, 0.84375, 0.40625], "max": [0.75, 0.90625, 0.59375] },
+    { "min": [0.375, 0.90625, 0.375], "max": [0.625, 1, 0.625] }
+  ]
+}

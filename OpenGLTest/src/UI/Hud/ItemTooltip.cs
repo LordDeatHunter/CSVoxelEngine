@@ -8,6 +8,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Data;
+using VoxelEngine.Electricity;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Overlays;
 using VoxelEngine.UI.InventoryPanel;
@@ -35,10 +36,11 @@ public static class ItemTooltip
         new(anchor, Lines(id, stack, worn, out var colors), colors, Rarities.Of(id, stack),
             BarFraction(id, stack));
 
-    // A lantern's fuel left, or how full a crucible is; null for an item with no bar
+    // A lantern's fuel left, a battery's charge, or how full a crucible is; null for an item with no bar
     private static float? BarFraction(ushort id, ItemStack? stack)
     {
         if (LanternState.IsLantern(id)) return LanternState.Of(stack)?.Fraction ?? 0f;
+        if (BatteryCharges.ProfileOf(id) is { } battery) return BatteryCharges.Of(stack) / battery.Capacity;
         if (ItemRegistry.TryGet(id) is not { CrucibleCapacityMl: > 0 } vessel) return null;
         var contents = stack?.Get<CrucibleComponent>() ?? default;
         return MathUtils.Clamp01(contents.TotalMl / (float)vessel.CrucibleCapacityMl);
@@ -66,6 +68,7 @@ public static class ItemTooltip
                 var fuel = LanternState.Of(stack);
                 lines.Add(fuel?.Endless == true ? "Everfuel" : $"Fuel {fuel?.Remaining ?? 0f:0.#} s");
             }
+            if (block.Electric is { } electric) ElectricText.AddLines(lines, electric, stack);
             lines.Add($"Hardness {block.Hardness:0.#}");
             if (block.MiningTools.Count > 0) lines.Add($"Best tool: {ToolList(block.MiningTools)}");
             if (block.LightEmission > 0) lines.Add($"Light {block.LightEmission}");
@@ -78,6 +81,7 @@ public static class ItemTooltip
         var kind = item.IsTool ? "Tool" : "Item";
         lines.Add(style.HasChrome ? $"{Rarities.Label(rarity)} {kind}" : kind);
         AddDescription(lines, colors, item.Description);
+        if (item.Wire is { } wire) ElectricText.AddLines(lines, wire);
         AddMiningLines(lines, item);
         if (item.EntityDamage > Mining.DefaultEntityDamage) lines.Add($"Damage {item.EntityDamage}");
         if (item.Bow is { } bow) lines.Add(BowDamageLine(bow));

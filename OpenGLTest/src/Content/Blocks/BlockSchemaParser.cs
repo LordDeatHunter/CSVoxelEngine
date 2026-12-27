@@ -159,8 +159,9 @@ internal static class BlockSchemaParser
         {
             null => false,
             "horizontal" => true,
+            "any" => ParseFacesAny(definition, renderer, needsSupport, path),
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has unknown facing '{definition.Facing}'; expected horizontal."),
+                $"Block '{path}' has unknown facing '{definition.Facing}'; expected horizontal or any."),
         };
         switch (facing)
         {
@@ -187,6 +188,18 @@ internal static class BlockSchemaParser
             throw new InvalidOperationException(
                 $"Block '{path}' sets support: \"attached\" without facing: \"horizontal\"; the attached face is the one behind its front.");
         return (facing, attached);
+    }
+
+    // A block mounted on any face (facing: "any") keeps that face in its state byte and is held by the cell behind it, so
+    // nothing else may own the byte or name its holder. It is no horizontal facing block, hence the false.
+    private static bool ParseFacesAny(BlockDefinition definition, BlockRenderer renderer, bool needsSupport, string path)
+    {
+        if (renderer != BlockRenderer.Model || !needsSupport || definition.Support != null || definition.SupportBlock != null
+            || definition.Stages != null || definition.Open != null || definition.StackMax != null || definition.Fluid == true
+            || definition.Falls == true || definition.WallBlock != null || definition.Lantern)
+            throw new InvalidOperationException(
+                $"Block '{path}' sets facing: \"any\"; it takes a plain model block with needsSupport whose state byte and holder nothing else names.");
+        return false;
     }
 
     /// <summary>
@@ -307,6 +320,8 @@ internal static class BlockSchemaParser
     internal static int HearthEdge(BlockDefinition definition, MultiblockPlan? plan, string path)
     {
         if (plan == null || (definition.Kiln == null && definition.Bloomery == null)) return 0;
+        // The electric furnace is a hearth with a cabinet beside it, and has a layout of its own
+        if (definition.Electric != null && plan.Size == KilnLayout.Electric.Volume) return KilnLayout.Electric.VolumeSize;
         if (plan.Size != VolumeSize.Cube(plan.Size.X))
             throw new InvalidOperationException(
                 $"Block '{path}' is a kiln or a bloomery of {plan.Size} cells, but their layouts are cubes.");
@@ -362,8 +377,9 @@ internal static class BlockSchemaParser
             "gearbox" => PowerKind.Gearbox,
             "clutch" => PowerKind.Clutch,
             "hub" => PowerKind.Hub,
+            "motor" => PowerKind.Motor,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has power.kind '{definition.Kind}'; expected shaft, crank, water_wheel, windmill, steam_engine, machine, gearbox, clutch or hub."),
+                $"Block '{path}' has power.kind '{definition.Kind}'; expected shaft, crank, water_wheel, windmill, steam_engine, machine, gearbox, clutch, hub or motor."),
         };
         var profile = new PowerProfile(kind, definition.Output ?? 0f, ParseMachine(definition, kind, path),
             definition.Seconds ?? 0f, definition.Capacity ?? 0f, definition.Draw ?? 0f);
@@ -413,8 +429,9 @@ internal static class BlockSchemaParser
             "drive" => MachineKind.Drive,
             "coil" => MachineKind.Coil,
             "cut" => MachineKind.Cut,
+            "dynamo" => MachineKind.Dynamo,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has power.machine '{definition.Machine}'; expected crush, saw, bellows, wash, hammer, assemble, drive, coil or cut."),
+                $"Block '{path}' has power.machine '{definition.Machine}'; expected crush, saw, bellows, wash, hammer, assemble, drive, coil, cut or dynamo."),
         };
     }
 
@@ -434,6 +451,9 @@ internal static class BlockSchemaParser
         {
             throw new InvalidOperationException($"Block '{path}' has a kiln object with {e.Message}", e);
         }
+        var bakeSpeed = definition.BakeSpeed ?? 1f;
+        if (!(bakeSpeed > 0f && bakeSpeed <= KilnProfile.MaxMeltSpeed))
+            throw new InvalidOperationException($"Block '{path}' has kiln.bakeSpeed {bakeSpeed}; expected above 0 and at most {KilnProfile.MaxMeltSpeed}.");
         var bakeCap = definition.BakeCap ?? 0;
         if (bakeCap is < 0 or > KilnProfile.MaxFuelCap)
             throw new InvalidOperationException($"Block '{path}' has kiln.bakeCap {bakeCap}; expected 0..{KilnProfile.MaxFuelCap}.");
@@ -445,7 +465,7 @@ internal static class BlockSchemaParser
                 $"Block '{path}' has a kiln whose canAlloy and vesselMl disagree: an alloying kiln is a smeltery, its own vessel, and only it is.");
         profile = profile with
         {
-            FuelTag = definition.Fuels, BakeCap = bakeCap, ReheatCap = ParseReheatCap(definition.ReheatCap, path), VesselMl = vesselMl, Boiler = definition.Boiler ?? false,
+            FuelTag = definition.Fuels, BakeSpeed = bakeSpeed, BakeCap = bakeCap, ReheatCap = ParseReheatCap(definition.ReheatCap, path), VesselMl = vesselMl, Boiler = definition.Boiler ?? false,
             Carburize = ParseCarburize(definition.Carburize, profile.CanAlloy, multiblockSize, path),
             LiquidName = definition.Liquid, LiquidCapMl = definition.LiquidMl ?? 0,
         };

@@ -69,7 +69,7 @@ turns a structure's page over; `show` presses SHOW IN WORLD or STOP SHOWING; `fi
 outline's corner; `meet` notes creature `"item"` as hit. `visual-examples/field-guide.json` (`VOXEL_TIME=147`, a flat test
 world) films them all in both books.
 
-The railway's ops (`track`, `cart`, `ride`, `cartspeed`, `railturn`; `visual-examples/railway.json`, `railway-breaking.json`, `railway-night.json` and `railway-chest-cart.json`) are listed in railway.md. `passenger` (`{ "op": "passenger", "entity": "camel" }`) seats a stand-in rider, drawn as a remote player, in the first
+The railway's ops (`track`, `cart`, `ride`, `cartspeed`, `railturn`; `visual-examples/railway.json`, `railway-breaking.json`, `railway-night.json` and `railway-chest-cart.json`) are listed in railway.md, the electric networks' (`wire`, `charge`; `visual-examples/electricity.json`) in electricity.md. `passenger` (`{ "op": "passenger", "entity": "camel" }`) seats a stand-in rider, drawn as a remote player, in the first
 free seat behind the front of the nearest ridden mount of that kind (`World.AddStandIn`), for a two-rider shot in
 singleplayer. `tickspeed` (`{ "op": "tickspeed", "scale": 30 }`) runs the random tick, the weather draw and the aging blocks that many times
 faster (`RandomTickManager.Speed`, `AgingManager.Speed`; 0 holds them still, 1 is play), so a snowfall or a melt can be filmed in seconds;

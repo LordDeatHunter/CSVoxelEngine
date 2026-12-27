@@ -701,6 +701,26 @@ public sealed class ItemDefinition
     /// down on it (<see cref="Items.Item.Rail"/>).</summary>
     public string? Rail { get; set; }
 
+    /// <summary>How the item is strung between electric connectors (<see cref="Items.WireProfile"/>); a metal that conducts
+    /// poorly has none.</summary>
+    public WireDefinition? Wire { get; set; }
+
+    /// <summary>Whether a right-click with the item takes a strung wire down (the wirecutter).</summary>
+    public bool CutsWire { get; set; }
+
+    /// <summary>The <c>wire</c> object's fields.</summary>
+    public sealed class WireDefinition
+    {
+        /// <summary>The most power it carries, in kilowatts.</summary>
+        public float Flow { get; set; }
+
+        /// <summary>Whether it is covered and never shocks.</summary>
+        public bool Insulated { get; set; }
+
+        /// <summary>The strand's texture, a path under the assets folder.</summary>
+        public string? Strand { get; set; }
+    }
+
     /// <summary>
     /// Optional Blockbench project (a path like <see cref="Texture"/>, e.g.
     /// <c>assets/models/item/javelin.bbmodel</c>) the item is drawn as in the world: in a hand, thrown and

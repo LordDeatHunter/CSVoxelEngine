@@ -118,7 +118,7 @@ internal sealed class RailPasses : IDisposable
         else if (rail.NextStart is { } start) AddStart(start, viewProj);
         foreach (var cart in rail.Carts.Carts)
             AddCart(cart, rail.Carts.Blend, frustum, viewProj);
-        Draw();
+        _batch.DrawOnSkins(_owner);
     }
 
     /// <summary>
@@ -314,23 +314,6 @@ internal sealed class RailPasses : IDisposable
             Model = model, Mvp = model * viewProj, LightAlpha = new Vector4(light.Sun, light.Block, light.Tint, 1f),
             StatusTint = tint,
         });
-
-    private void Draw()
-    {
-        if (_batch.GroupCount == 0) return;
-        _owner.WorldShader.Use();
-        _owner.BindEntityTextures(mirror: false);
-        _owner.SetInstanced(true);
-        _owner.SetDrawEmissive(false);
-        for (var i = 0; i < _batch.GroupCount; i++)
-        {
-            _owner.Units.BindUnit(0, TextureTarget.Texture2DArray, _batch.StateOf(i).Texture);
-            _batch.DrawGroup(i, _owner.EntityInstances);
-        }
-        _owner.SetInstanced(false);
-        _batch.Clear();
-        _owner.BindEntityTextures(mirror: false);
-    }
 
     /// <summary>Frees the meshes and the skins.</summary>
     public void Dispose()

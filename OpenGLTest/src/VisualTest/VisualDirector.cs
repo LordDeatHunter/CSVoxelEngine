@@ -408,6 +408,18 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "wire":
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} wire: "
+                              + ScenarioWires.Hang(world, step.Pos!.Value, step.To!.Value, step.Block!));
+                Advance();
+                break;
+
+            case "charge":
+                ScenarioWires.Charge(world, step.Pos!.Value, step.Scale);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} charge {step.Pos} to {step.Scale:0%}");
+                Advance();
+                break;
+
             case "cart":
                 ScenarioRails.PlaceCart(world, step.Pos!.Value, step.Mode == "chest" ? Railway.Carts.CartKind.Chest : Railway.Carts.CartKind.Plain);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} cart near {step.Pos}");

@@ -56,6 +56,12 @@ public sealed record KilnLayout(
     Vector3 FlueLocal,
     bool HasBowl = true)
 {
+    /// <summary>Cells the structure reaches past the hearth's cube on its east side.</summary>
+    public int SideCells { get; init; }
+
+    /// <summary>The whole volume the structure fills.</summary>
+    public VolumeSize Volume => new(VolumeSize + SideCells, VolumeSize, VolumeSize);
+
     /// <summary>The mud brick kiln: a mouth x 8..24, y 4..19, z 0..20 between two piers, and the flue on top of
     /// its dome.</summary>
     public static readonly KilnLayout Kiln = new(
@@ -116,7 +122,16 @@ public sealed record KilnLayout(
         FlueLocal: new Vector3(0.5f, 14f / 16f, 0.5f),
         HasBowl: false);
 
-    /// <summary>Every layout a kiln may have, smallest first.</summary>
+    /// <summary>The electric furnace: a hearth like the <see cref="Kiln"/>'s with a one-cell deep-set cabinet of coils on
+    /// its east side, 3 cells wide, 2 high and 2 deep.</summary>
+    public static readonly KilnLayout Electric = Kiln with
+    {
+        SideCells = 1,
+        // The glowing coils cover the whole floor
+        EmberMin = new Vector2(8f / 16f, 2f / 16f),
+    };
+
+    /// <summary>Every layout a cube kiln may have, smallest first.</summary>
     public static readonly KilnLayout[] All = [Stove, Kiln, Furnace];
 
     /// <summary>The layout of a kiln whose volume is <paramref name="size"/> cells along every
@@ -178,5 +193,5 @@ public sealed record KilnLayout(
     /// cell (the volume's minimum corner) is <paramref name="anchor"/> and which faces
     /// <paramref name="facing"/>.</summary>
     public Vector3 ToWorld(Vector3 anchor, int facing, Vector3 local) =>
-        anchor + MultiblockShape.RotatePoint(local, facing, VolumeSize);
+        anchor + MultiblockShape.RotatePoint(local, facing, Volume);
 }

@@ -5,7 +5,7 @@ using VoxelEngine.Content.Recipes;
 namespace VoxelEngine.Content.Arcana;
 
 /// <summary>
-/// Every loaded recipe of every station as an <see cref="AspectMaking"/>, in load order: crafting, cooking, baking,
+/// Every loaded recipe of every station as an <see cref="AspectMaking"/>, in load order: crafting, assembling, cooking, baking,
 /// crushing, quenching, sawing, washing, coiling, cutting, spinning, weaving, the work stations, melting, casting and alloying. Read once at load by
 /// <see cref="ArcanaSourceLoader"/>; the no-gain test walks the same list.
 /// </summary>
@@ -14,7 +14,7 @@ internal static class RecipeMakings
     internal static List<AspectMaking> All()
     {
         var list = new List<AspectMaking>();
-        foreach (var r in ContentRegistry.Recipes)
+        foreach (var r in ContentRegistry.Recipes.Concat(ContentRegistry.AssemblyRecipes))
             list.Add(new AspectMaking(r.Name,
                 r.Ingredients.Where(i => !i.IsTool)
                     .Select(i => new AspectMaking.Input(i.AcceptedIds.Select(id => (int)id).ToArray(), i.Count))

@@ -1,0 +1,10 @@
+{
+  // Laid by the dozen, so it stays cheap
+  "result": "block/wire_connector",
+  "station": "block/workbench",
+  "count": 4,
+  "ingredients": [
+    { "item": "item/iron_plate", "count": 1 },
+    { "item": "item/fire_brick", "count": 2 }
+  ]
+}

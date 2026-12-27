@@ -149,7 +149,7 @@ internal sealed class RightClickAction
         if (igniter && outcome == RightClickOutcome.Station) IsHoldSpent = true;
         if (outcome == RightClickOutcome.ItemUse && endsHold) IsHoldSpent = true;
         // Track is laid a click at a time: a held button repeating it would end the span where it starts
-        if (outcome == RightClickOutcome.Rail) IsHoldSpent = true;
+        if (outcome is RightClickOutcome.Rail or RightClickOutcome.Wire) IsHoldSpent = true;
         // A cast on yourself is one cast a press, even of a held heart: a held button does not stream it
         if (outcome is RightClickOutcome.Cast or RightClickOutcome.CastCharge && _castOnSelf) IsHoldSpent = true;
         // A saddle on or off, or a seat taken, happens once a press: a held button repeating it would put the saddle
@@ -180,6 +180,10 @@ internal sealed class RightClickAction
 
         if (outcome == RightClickOutcome.Place)
             _world.RaiseIntent(WorldIntent.Place(Camera.AimEye, Camera.LastAimDirection, Placer.LastPlaceHit, Placer.LastPlaceNormal));
+        else if (outcome == RightClickOutcome.Wire)
+        {
+            if (_world.Electricity.Clicks.TakeIntent() is { } wire) _world.RaiseIntent(wire);
+        }
         else if (outcome == RightClickOutcome.Cast)
             _world.RaiseIntent(WorldIntent.Cast(Camera.AimEye, Camera.LastAimDirection, _castSlot, _castOnSelf));
         else
@@ -339,6 +343,13 @@ internal sealed class RightClickAction
         if (_world.Railway.Clicks.TryUse(player, maxDistance))
         {
             outcome = RightClickOutcome.Rail;
+            return true;
+        }
+
+        // A wire or a wirecutter in hand, on a connector or a wire
+        if (_world.Electricity.Clicks.TryUse(player, maxDistance))
+        {
+            outcome = RightClickOutcome.Wire;
             return true;
         }
 

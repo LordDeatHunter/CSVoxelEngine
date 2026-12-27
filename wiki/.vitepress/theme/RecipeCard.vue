@@ -21,6 +21,7 @@ const STATIONS: Record<string, { label: string; block?: string }> = {
   machinecut: { label: 'Cutter', block: 'cutter' },
   spin: { label: 'Spinning wheel', block: 'spinning_wheel' },
   weave: { label: 'Loom', block: 'loom' },
+  assemble: { label: 'Assembler', block: 'assembler' },
   bake: { label: 'Bake chamber', block: 'mud_brick_kiln' },
   dry_burn: { label: 'Coke oven', block: 'coke_oven' },
   melt: { label: 'Kiln', block: 'mud_brick_kiln' },
@@ -45,7 +46,7 @@ const inputs = computed<Slot[]>(() => {
   const r = recipe.value
   if (!r) return []
   switch (props.kind) {
-    case 'craft': case 'crush': case 'dry_burn': return r.ingredients.map((i: any) => ({ target: i.ref, count: i.count }))
+    case 'craft': case 'assemble': case 'crush': case 'dry_burn': return r.ingredients.map((i: any) => ({ target: i.ref, count: i.count }))
     case 'cast': return [{ target: r.inputs[0] }, { target: r.inputs[1], ml: r.ml }]
     case 'alloy': return r.parts.map((p: any) => ({ target: `fluid/${p.fluid}`, ml: p.ml }))
     case 'forge': case 'scrape': case 'cut': case 'shape': case 'saw': case 'wash': case 'coil': case 'machinecut': case 'spin': case 'weave': return [{ target: r.inputs[0], count: r.inputCount }]
@@ -138,6 +139,7 @@ onMounted(async () => {
 .rc[data-kind='machinecut'] { --accent: #6f8796; }
 .rc[data-kind='spin'] { --accent: #c2ab84; }
 .rc[data-kind='weave'] { --accent: #a48a66; }
+.rc[data-kind='assemble'] { --accent: #5f8a6a; }
 .rc[data-kind='scrape'], .rc[data-kind='cut'] { --accent: #9a6a43; }
 .rc[data-kind='shape'] { --accent: #8a6a52; }
 .rc-head {

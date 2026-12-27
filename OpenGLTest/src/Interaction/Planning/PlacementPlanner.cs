@@ -61,6 +61,14 @@ internal sealed class PlacementPlanner(World world, ChunkManager chunks, Falling
             cells.Add(new(place + Vector3.UnitY, upperId, Placement.PlacedStageOf(upperId, state)));
             fits = fits && PartnerFits(place + Vector3.UnitY, upperId);
         }
+        // A pole raises its upper parts over itself, each facing as it does, or nothing is placed or spent
+        var above = place;
+        foreach (var part in type?.RaisesIds ?? [])
+        {
+            above += Vector3.UnitY;
+            cells.Add(new(above, part, BlockType.ById[part]!.HasHorizontalFacing ? state : (byte)0));
+            fits = fits && PartnerFits(above, part);
+        }
         // A wide block's side half goes to the placer's right (a long block's behind it, away from the placer); with
         // only the opposite cell free the main half moves there so the side half takes the aimed cell; with neither,
         // nothing is placed or spent

@@ -830,6 +830,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       ScenarioStatues.cs       # the statue op: a garden statue stood anywhere, posed and holding
       ScenarioRails.cs         # the track, cart, ride and cartspeed ops: spans laid by the player's rules (an embankment
                                #   built under them on request), carts set and ridden
+      ScenarioWires.cs         # the wire and charge ops: a wire hung by the player's rules, a battery filled
       ScenarioChannel.cs       # a scenario's channel op: the right button held while the look sweeps, frames saved in a row
       VisualScenario.cs        # a scripted in-game run:
                                #   teleport/look/wait/walk/mine/place/fly/give/spawn/grow/damage/effect/screenshot
