@@ -1,10 +1,10 @@
 {
-  // Skystone rubbed smooth with sand
+  // Skystone rubbed smooth with sand, one for one: more would make stone out of sand, which stone is ground into
   "result": "block/weathered_skystone",
   "station": "block/workbench",
-  "count": 4,
+  "count": 1,
   "ingredients": [
-    { "item": "block/skystone", "count": 4 },
+    { "item": "block/skystone", "count": 1 },
     { "item": "block/sand", "count": 1 }
   ]
 }
