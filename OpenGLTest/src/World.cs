@@ -30,6 +30,7 @@ using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Interaction;
+using VoxelEngine.Interaction.Wheels;
 using VoxelEngine.Items;
 using VoxelEngine.Lod;
 using VoxelEngine.Magic;
@@ -881,6 +882,7 @@ public class World
             LeftClick = new LeftClickAction(this, _chunkManager, _debris, _leaves, _hitMarker, _mobs, clientMode);
             Placer = new BlockPlacer(this, _chunkManager, _falling, _querns, _fluidManager, _leafDecay, _debris,
                 clientMode, serverMode);
+            Wheels = new WheelEdits(this, _chunkManager, _falling, _fluidManager, _leafDecay, _dropManager, clientMode, serverMode);
             Throws = new ThrowAction(this, _chunkManager, _dropManager, _goblins, _hellMobs, _caveMobs, _skeletons, _kings,
                 _sandworms, _wildlife, _mobs, _projectiles, clientMode, serverMode ? null : _leaves, _skyMobs);
             DoorSwings = new DoorSwings(_chunkManager);
@@ -1589,6 +1591,9 @@ public class World
     /// <summary>The integrity sweep of the machine structures (a stamp mill): a blasted one reverts to its source block.</summary>
     public MachineStructures MachineStructureSweep { get; } = new();
 
+    /// <summary>The edits of the big wheels: placed whole, taken down whole, and an old one made whole.</summary>
+    internal WheelEdits Wheels { get; }
+
     public MachineManager Machines { get; }
 
     /// <summary>The item pipes (plans/TODO.md P-20) that carry items between chests and machines.</summary>
@@ -1860,6 +1865,7 @@ public class World
         _campfires.Update((float)deltaTime, _chunkManager, _dropManager);
         Power.Update((float)deltaTime, _chunkManager, authoritative: true);
         MachineStructureSweep.Update((float)deltaTime, _chunkManager);
+        Wheels.Update((float)deltaTime);
         _querns.Update((float)deltaTime, _chunkManager, _dropManager, Power);
         Machines.Update((float)deltaTime, _chunkManager, Power, _dropManager, _chests, Pipes, PumpBellowsAt);
         Pipes.Update((float)deltaTime, _chunkManager, _chests, Machines, _dropManager);

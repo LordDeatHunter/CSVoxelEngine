@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using VoxelEngine.Content.Shapes;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
 
@@ -50,13 +51,14 @@ internal static class ArcanaSourceLoader
             else if (family[id] is { } fromFamily)
                 Set(id, fromFamily, SourceOrigin.Family);
         }
-        // A multiblock's other cells answer like its anchor
+        // A multiblock's other cells answer like its anchor, and every cell of a big wheel, dry or flooded, like its hub
         foreach (var type in BlockType.Types.Values)
-            if (type.MultiblockAnchorId != 0 && byId[type.Id] == null)
-            {
-                byId[type.Id] = byId[type.MultiblockAnchorId];
-                origins[type.Id] = origins[type.MultiblockAnchorId];
-            }
+        {
+            var whole = WheelShape.IsWheelCell(type.Id) ? WheelShape.HubBlockOf(type.Id) : type.MultiblockAnchorId;
+            if (whole == 0 || byId[type.Id] != null) continue;
+            byId[type.Id] = byId[whole];
+            origins[type.Id] = origins[whole];
+        }
 
         var moments = catalog.Moments.ToDictionary(m => m.Key, m => m.Value.Aspects.ToArray(), StringComparer.Ordinal);
         return new ArcanaSourceTable(byId, origins, mobs, moments);

@@ -97,6 +97,14 @@ public static class MapColors
             if (BurningFluid.Is((ushort)id)) color[id] = LavaGlow.ShownLinear(color[id]);
         }
 
+        // A block with fluid in its cell is that fluid from above (a flooded water wheel in a river)
+        for (var id = 0; id < blocks.Length; id++)
+        {
+            if (!FloodedBlocks.IsFlooded((ushort)id)) continue;
+            var fluid = BlockType.SubmergedInById[id];
+            (color[id], kind[id], palette[id]) = (color[fluid], kind[fluid], palette[fluid]);
+        }
+
         _color = color;
         _kind = kind;
         _palette = palette;

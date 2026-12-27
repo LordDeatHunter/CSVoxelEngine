@@ -7,6 +7,7 @@ using System.Threading;
 using VoxelEngine.Chunks.Culling;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Chunks.Sources;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Data;
 using VoxelEngine.Effects.Climate;
 using VoxelEngine.Effects.Lighting;
@@ -594,7 +595,7 @@ public class Chunk : IDisposable
         chunkManager.Wear.Clear((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z);
         chunkManager.ImmediateRemeshWithBorders(Position, worldPos);
         chunkManager.MarkEditDirty(worldPos, existing, BlockType.Air, Position);
-        WriteHook?.Report((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z, left, 0);
+        WriteHook?.Report((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z, left.Id, left.State);
         return true;
     }
 
@@ -656,7 +657,7 @@ public class Chunk : IDisposable
         var removed = _blocks.Get(i);
         if (removed == 0 || BlockType.IsUnbreakable(removed)) return 0;
         var left = ClearCell(i);
-        WriteHook?.Report((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z, left, 0);
+        WriteHook?.Report((int)worldPos.X, (int)worldPos.Y, (int)worldPos.Z, left.Id, left.State);
         return removed;
     }
 
@@ -687,23 +688,23 @@ public class Chunk : IDisposable
         TryLocal(worldPos, out var x, out var y, out var z) ? SetBlockRaw(x, y, z, id, state) : (ushort)0;
 
     // RemoveBlockAt's and ClearBlockAt's write once their guards passed (a breakable non-air cell).
-    // A submerged plant leaves a source of its fluid behind instead of air (BlockType.SubmergedInId);
-    // the id left in the cell is returned for the write hook.
-    private ushort ClearCell(int i)
+    // A submerged plant leaves a source of its fluid behind instead of air (BlockType.SubmergedInId), a flooded
+    // block its fluid at the level it stands at (FloodedBlocks); what is left in the cell is returned for the write hook.
+    private (ushort Id, byte State) ClearCell(int i)
     {
-        var left = BlockType.SubmergedInById[_blocks.Get(i)];
+        var id = _blocks.Get(i);
+        var left = BlockType.SubmergedInById[id];
+        byte level = 0;
+        if (FloodedBlocks.IsFlooded(id))
+        {
+            level = _state?[i] ?? 0;
+            FloodedBlocks.See(ref id, ref level);
+        }
         WriteId(i, left);
         if (left == 0) _solidCount--;
-        ClearState(i);
+        if (_state != null) _state[i] = level;
         MarkModified();
-        return left;
-    }
-
-    /// <summary>Zeroes one cell's state byte. Every write that is not a fluid write goes
-    /// through here, so a stale level can never outlive the water that owned it.</summary>
-    private void ClearState(int index)
-    {
-        if (_state != null) _state[index] = 0;
+        return (left, level);
     }
 
     /// <summary>

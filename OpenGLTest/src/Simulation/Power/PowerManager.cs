@@ -4,8 +4,10 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Content.Shapes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
+using VoxelEngine.Interaction.Wheels;
 using VoxelEngine.Networking;
 
 namespace VoxelEngine.Simulation.Power;
@@ -15,8 +17,8 @@ namespace VoxelEngine.Simulation.Power;
 /// loaded chunks whose palette holds a power block and rebuilds the networks (<see cref="PowerNetworks"/>), so no edit path
 /// needs a hook of its own. The authoritative side (singleplayer, the server) runs the sources: a hand crank a player
 /// turned (<see cref="Crank"/>) spins its network up to its output and runs down over
-/// <see cref="PowerConfig.CrankSpinSeconds"/>, a water wheel turns at its output while water touches it below or beside, a
-/// windmill at its output scaled by the wind (<see cref="WindStrength"/>), and a network turns at its strongest source, unless its machines draw more than its running sources' capacity
+/// <see cref="PowerConfig.CrankSpinSeconds"/>, a water wheel turns at its output while water stands in or runs through its
+/// rim (<see cref="WaterRunsThrough"/>), a windmill at its output scaled by the wind (<see cref="WindStrength"/>), and a network turns at its strongest source, unless its machines draw more than its running sources' capacity
 /// (stalled) or its gearboxes disagree (jammed): then it stands still. A client builds the same networks from its
 /// mirrored cells and takes only each network's speed, capacity and stall from the server (<see cref="WriteNet"/>/
 /// <see cref="ReadNet"/>, by the network's key at the end of the station snapshot). Both sides turn each network's angle
@@ -172,7 +174,8 @@ public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null
             if (!chunks.TryGetCell(cell.X, cell.Y, cell.Z, out _, out var state)) continue;
             if (BlockType.ById[id]!.Power is { } own && BlockType.ById[id]!.MultiblockSize == 0)
             {
-                _cells[cell] = new PowerCell(cell, id, own, PowerNetworks.AxisOf(state), state);
+                _cells[cell] = new PowerCell(cell, id, own, PowerNetworks.AxisOf(state),
+                    FloodedBlocks.OwnState(id, state));
                 continue;
             }
             // A cell of a machine structure: the anchor's profile and axis (its facing), under the anchor's name
@@ -216,7 +219,7 @@ public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null
     }
 
     // A network carries the summed capacity of its running sources (a crank while its spin lasts, a water wheel while
-    // water touches it) and would turn at its strongest source, each source's output taken back to the key cell's side of
+    // water is in its rim) and would turn at its strongest source, each source's output taken back to the key cell's side of
     // the gearboxes; it stands still when its draw is over that capacity (stalled) or its gearboxes jam it
     private void RunSources(PowerNetwork network, ChunkManager chunks)
     {
@@ -231,7 +234,7 @@ public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null
                                    * MathUtils.Clamp01(_crankLeft.GetValueOrDefault(cell.Cell) / PowerConfig.CrankSpinSeconds),
                 PowerKind.Windmill => cell.Profile.Output * WindStrength(chunks, cell),
                 PowerKind.SteamEngine => steam?.Invoke(cell.Cell) == true ? cell.Profile.Output : 0f,
-                _ => WaterTouches(chunks, cell.Cell) ? cell.Profile.Output : 0f,
+                _ => WaterRunsThrough(chunks, cell) ? cell.Profile.Output : 0f,
             };
             if (output <= 0f) continue;
             capacity += cell.Profile.Capacity;
@@ -268,14 +271,18 @@ public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null
         return PowerConfig.WindmillCalmShare + (1f - PowerConfig.WindmillCalmShare) * height;
     }
 
-    // Water (BlockType.IsWater: never lava or oil) in the cell below or one beside
-    private static bool WaterTouches(ChunkManager chunks, (int X, int Y, int Z) cell)
+    /// <summary>
+    /// Whether water stands in or runs through a water wheel: in at least one of the rim cells round its hub
+    /// (<paramref name="wheel"/>), still or flowing. Water beside or below the disc never counts, nor does the hub's own
+    /// cell, and more of it changes nothing.
+    /// </summary>
+    public static bool WaterRunsThrough(ChunkManager chunks, PowerCell wheel)
     {
-        foreach (var (dx, dy, dz) in new[] { (0, -1, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1) })
-        {
-            if (!chunks.TryGetCell(cell.X + dx, cell.Y + dy, cell.Z + dz, out var id, out _)) continue;
-            if (BlockType.IsWater(id)) return true;
-        }
+        if (BlockType.ById[wheel.Id] is not { WheelRimId: not 0 } hub) return false;
+        foreach (var (cell, own) in WheelShape.RimOf(wheel.Cell, wheel.Axis))
+            if (WheelCells.IsRim(chunks, hub, cell, own, out var id) && FloodedBlocks.IsFlooded(id)
+                                                                     && BlockType.IsWater(BlockType.SubmergedInById[id]))
+                return true;
         return false;
     }
 }

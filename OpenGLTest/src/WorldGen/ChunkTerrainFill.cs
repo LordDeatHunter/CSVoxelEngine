@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Arches;
@@ -1016,14 +1017,18 @@ internal static class ChunkTerrainFill
         for (var z = 0; z < Size; z++)
         {
             var i = Idx(x, y, z);
-            if (!BlockType.IsFluid(blocks[i])) continue;
+            if (!FluidWakeRules.HoldsFlow(blocks[i])) continue;
+            // A flooded wheel's state byte holds the level under its own state
+            var id = blocks[i];
+            var level = chunk.GetLocalState(x, y, z);
+            FloodedBlocks.See(ref id, ref level);
 
             var fluidY = lowerBoundY + y;
             var column2D = (x << SizeShift) | z;
             var fluidHeight = column.Heights[column2D];
             var fluidWaterLevel = column.WaterLevel[column2D];
 
-            var exposed = !FluidState.IsSource(chunk.GetLocalState(x, y, z))
+            var exposed = !FluidState.IsSource(level)
                           || (x > 0 && IsWakeTarget(blocks, column, lowerBoundY, x - 1, y, z, fluidY, fluidHeight, fluidWaterLevel))
                           || (x < SizeMask && IsWakeTarget(blocks, column, lowerBoundY, x + 1, y, z, fluidY, fluidHeight, fluidWaterLevel))
                           || (z > 0 && IsWakeTarget(blocks, column, lowerBoundY, x, y, z - 1, fluidY, fluidHeight, fluidWaterLevel))

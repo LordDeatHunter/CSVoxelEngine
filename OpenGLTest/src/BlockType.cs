@@ -187,6 +187,12 @@ public sealed record BlockType
     internal static byte[] HeatsWaterById = new byte[256];
     // The fluid a submerged plant's cell holds (kelp in water); zero for every other block
     internal static ushort[] SubmergedInById = new ushort[256];
+    // A block a fluid stands in and flows through (its JSON floods, FloodedBlocks): the fluid it takes, how many state
+    // values are its own, and the two ids it is, dry and flooded; zero for every other block
+    internal static ushort[] FloodFluidById = new ushort[256];
+    internal static byte[] FloodStatesById = new byte[256];
+    internal static ushort[] FloodedIdById = new ushort[256];
+    internal static ushort[] DryIdById = new ushort[256];
 
     // Blocks no gameplay path may remove (IsUnbreakable); only Chunk.CollapseWriteAt replaces one
     internal static bool[] UnbreakableById = new bool[256];
@@ -915,6 +921,14 @@ public sealed record BlockType
     /// <summary>Whether this half's pair lies along its facing, the side half behind the front (a sarcophagus), instead
     /// of across it (a workbench); set on both halves. See <see cref="TallBlock.SideOffset"/>.</summary>
     public bool SideHalfBehind { get; internal set; }
+
+    /// <summary>The dry rim block of the big wheel whose hub this is (a water wheel, dry or flooded), or 0; see
+    /// <see cref="WheelShape"/>.</summary>
+    public ushort WheelRimId { get; internal set; }
+
+    /// <summary>The dry hub block of the big wheel whose rim cell this is (dry or flooded), or 0; see
+    /// <see cref="WheelShape"/>.</summary>
+    public ushort WheelHubId { get; internal set; }
 
     /// <summary>The block whose item this one is picked as (a wall torch picks its torch, a burning lantern its lantern), or 0
     /// when it is picked as itself; see <see cref="PickId"/>.</summary>

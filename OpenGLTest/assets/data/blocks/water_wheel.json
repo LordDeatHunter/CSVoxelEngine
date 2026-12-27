@@ -1,32 +1,25 @@
 {
-  // A water wheel (plans/TODO.md P-19): turns its network at its output while water touches it below or beside, the
-  // steady source. Made at a workbench from two wooden gears, a shaft and eight oak planks.
+  // A water wheel (plans/TODO.md P-19): turns its network at its output while water stands in or runs through its rim, the
+  // steady source. Three blocks across and one thick: this block is the hub, and water_wheel_rim fills the eight cells
+  // round it (placed and broken as one). Made at a workbench from two wooden gears, a shaft and oak planks.
   "name": "Water Wheel",
-  "description": "A steady power source while water touches it below or beside.",
+  "description": "Three blocks across. A steady power source while water stands in or runs through its rim; water beside or below it does nothing.",
   "model": "block/water_wheel",
   "facing": "horizontal",
   // Upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about
   "axisFromFace": true,
   "power": { "kind": "water_wheel", "output": 1.5, "capacity": 8 },
+  "wheelRim": "block/water_wheel_rim",
+  // Water runs through its cells as if they were empty; its own state is its turned shape
+  "floods": { "fluid": "block/water", "states": 8 },
   "hardness": 5,
   "sfx": "hit_wood",
   "occludes": false,
   "castsAO": false,
+  // The round disc it is met and aimed at by is cut up per cell in WheelShape
   "collidesByHitbox": true,
   "hitbox": [
-    { "min": [0.375, 0.375, 0], "max": [0.625, 0.625, 1] },
-    { "min": [0.328125, 0.328125, 0.25], "max": [0.671875, 0.671875, 0.75] },
-    { "min": [0.4375, 0.625, 0.375], "max": [0.5625, 0.9375, 0.625] },
-    { "min": [0.0625, 0.4375, 0.375], "max": [0.375, 0.5625, 0.625] },
-    { "min": [0.4375, 0.0625, 0.375], "max": [0.5625, 0.375, 0.625] },
-    { "min": [0.625, 0.4375, 0.375], "max": [0.9375, 0.5625, 0.625] },
-    { "min": [0.34375, 0.90625, 0.21875], "max": [0.65625, 0.96875, 0.78125] },
-    { "min": [0.03125, 0.34375, 0.21875], "max": [0.09375, 0.65625, 0.78125] },
-    { "min": [0.34375, 0.03125, 0.21875], "max": [0.65625, 0.09375, 0.78125] },
-    { "min": [0.90625, 0.34375, 0.21875], "max": [0.96875, 0.65625, 0.78125] },
-    { "min": [0.06910681, 0.06910681, 0.234375], "max": [0.44475728, 0.44475728, 0.765625] },
-    { "min": [0.06910681, 0.55524272, 0.234375], "max": [0.44475728, 0.93089319, 0.765625] },
-    { "min": [0.55524272, 0.06910681, 0.234375], "max": [0.93089319, 0.44475728, 0.765625] },
-    { "min": [0.55524272, 0.55524272, 0.234375], "max": [0.93089319, 0.93089319, 0.765625] }
+    { "min": [0, 0, 0.125], "max": [1, 1, 0.875] },
+    { "min": [0.34375, 0.34375, 0], "max": [0.65625, 0.65625, 1] }
   ]
 }

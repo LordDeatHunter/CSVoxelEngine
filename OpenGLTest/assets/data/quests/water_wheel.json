@@ -1,6 +1,6 @@
 {
   "title": "Running Water",
-  "description": "A water wheel turns for as long as water touches it, beside or below. Twice the crank's capacity, and it never tires.",
+  "description": "Three blocks across, a water wheel stands in the water and turns for as long as some is in its rim, still or flowing. Water beside or below it does nothing. Twice the crank's capacity, and it never tires.",
   "icon": "water_wheel",
   "page": "machines",
   "pos": [5, 2.5],

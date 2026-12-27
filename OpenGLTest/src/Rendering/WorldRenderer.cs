@@ -9,6 +9,8 @@ using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
+using VoxelEngine.Interaction.Ghosts;
+using VoxelEngine.Interaction.Wheels;
 using VoxelEngine.Items;
 using VoxelEngine.Lod;
 using VoxelEngine.Map;
@@ -426,7 +428,7 @@ internal sealed class WorldRenderer
                 // A chopped natural trunk shows its progress as the eaten face instead of the crack overlay
                 if (LeftClick.IsBreaking && !LeftClick.ShowsEatenFace)
                     renderManager.Selection.RenderBlockBreaking(Camera, LeftClick.BreakingBlockPosition, LeftClick.BreakProgress, popGrow, LeftClick.BreakingBlockId,
-                        HitboxesAt(LeftClick.BreakingBlockPosition, LeftClick.BreakingBlockId));
+                        CrackBoxesAt(LeftClick.BreakingBlockPosition, LeftClick.BreakingBlockId));
             }
 
             // A just-placed block pops in; skipped while that same cell is the one being mined,
@@ -468,7 +470,9 @@ internal sealed class WorldRenderer
         var channelsWait = renderManager.Channels.GatherWater(Camera, _world.ChannelEffects);
         // The outlined cells of a held book's structure draw with the selection outline, after the translucent pass
         var showGhost = _world.Ghost.Corner != null && Magic.Book.HeldBook.IsAnyInHands(_world.Inventory);
-        var outlinesWait = showGhost || renderManager.Selection.HasQueuedOutlines;
+        // ...as do the nine cells the water wheel in hand would fill, when no such book shows its own
+        List<GhostSpot> wheel = showGhost || Camera.Scene.IsViewing ? [] : [.. Placer.WheelPreview()];
+        var outlinesWait = showGhost || wheel.Count > 0 || renderManager.Selection.HasQueuedOutlines;
         renderManager.Terrain.RenderWorldTranslucent(Camera, outlinesWait, channelsWait);
         renderManager.Channels.RenderWater(Camera);
         SetGlow(renderManager, false);
@@ -487,6 +491,8 @@ internal sealed class WorldRenderer
             if (showGhost)
                 renderManager.Ghost.Render(_world.Ghost, Camera, renderManager.Terrain.CopiedSceneDepth, BlockAt,
                     _chunkManager.ColumnSource);
+            else if (wheel.Count > 0)
+                renderManager.Ghost.RenderCells(wheel, Camera, renderManager.Terrain.CopiedSceneDepth);
             renderManager.GpuTimer.EndGpuPass(ProfileSection.SelectPass);
             FrameProfiler.End(ProfileSection.SelectPass);
         }
@@ -729,7 +735,7 @@ internal sealed class WorldRenderer
     // The pop of the cell at blockPos, still holding blockId, grown by grow: the cell's own chunk geometry
     private void RenderPop(RenderManager renderManager, Vector3 blockPos, ushort blockId, float grow)
     {
-        if (_pop.TryBuild(_chunkManager, blockPos, blockId, grow))
+        if (_pop.TryBuild(_chunkManager, blockPos, blockId, grow, _world.Power))
             renderManager.Selection.RenderBlockPop(Camera, _pop.Vertices, _pop.Indices, blockPos);
     }
 
@@ -748,12 +754,24 @@ internal sealed class WorldRenderer
             var hardness = Mining.HardnessOf(id, state);
             if (hardness > 0f)
                 renderManager.Selection.RenderBlockBreaking(Camera, cell, worn.Damage / hardness, blockId: id,
-                    boxes: HitboxesAt(cell, id));
+                    boxes: CrackBoxesAt(cell, id));
         }
     }
 
+    // The boxes the cracks are drawn on: the block's, but only the drum in the middle of a big wheel, whose own boxes are
+    // the round disc it is met by, spokes, gaps and all
+    private BlockHitbox[] CrackBoxesAt(Vector3 blockPos, ushort blockId)
+    {
+        if (!WheelShape.IsWheelCell(blockId)) return HitboxesAt(blockPos, blockId);
+        var cell = blockPos.BlockCell();
+        var hub = WheelCells.HubAt(_chunkManager, cell);
+        var apart = new Vector3(hub.X - cell.X, hub.Y - cell.Y, hub.Z - cell.Z);
+        var drum = WheelShape.DrumOf(blockId, _chunkManager.GetStateGlobal(cell.X, cell.Y, cell.Z));
+        return [new BlockHitbox(drum.Min + apart, drum.Max + apart)];
+    }
+
     /// <summary>
-    /// Hitboxes for the outline and the break overlay: the cell's drawn shape resolved
+    /// Hitboxes for the outline (and, wheels aside, the break overlay): the cell's drawn shape resolved
     /// from the live world exactly as the raycast aims at it (see <see cref="BlockShape"/>).
     /// </summary>
     private BlockHitbox[] HitboxesAt(Vector3 blockPos, ushort blockId) =>

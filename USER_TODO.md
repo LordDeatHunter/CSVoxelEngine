@@ -17,6 +17,12 @@
   not opacity; `LavaPatchesTests` checks it) and the four melt colors of `LAVA_RAMP`; `lava_still.png` 32x32,
   tiling alone, in display colors. Hand edits are lost on a re-run of the generator: retire it then.
 
+- [ ] **Water wheel** — `models/block/water_wheel.json`, the three-block wheel, written by
+  `tools/generate-water-wheel-model.py` from existing tiles (`mill_beam`, `oak_planks`, `alloy_band`,
+  `bloomery_tuyere`), no new art. A replacement keeps: front facing north, turning about z through [8, 8, 8], every element
+  on the `rotor` part, and nothing further than 24 from the axle or out of 0..16 in z, so a turning paddle stays in the
+  wheel's own cells. Retire the generator then.
+
 ## Items
 
 - [ ] **Arid strata** — `blocks/ochre_clay.png`.

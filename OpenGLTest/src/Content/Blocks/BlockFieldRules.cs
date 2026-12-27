@@ -54,8 +54,9 @@ internal static class BlockFieldRules
             "pane" => BlockRenderer.Pane,
             "beam" => BlockRenderer.Beam,
             "pipe" => BlockRenderer.Pipe,
+            "wheel_rim" => BlockRenderer.WheelRim,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has unknown renderer '{definition.Renderer}'; expected model, tree_wood, pebbles, branch_pile, ingot_pile, snow_layers, fluid, quern, multiblock, multiblock_part, pane, beam or pipe."),
+                $"Block '{path}' has unknown renderer '{definition.Renderer}'; expected model, tree_wood, pebbles, branch_pile, ingot_pile, snow_layers, fluid, quern, multiblock, multiblock_part, pane, beam, pipe or wheel_rim."),
         };
 
     /// <summary>The pipe kind of a <c>pipe</c> block (<see cref="PipeKind.None"/> for every other renderer), refusing a

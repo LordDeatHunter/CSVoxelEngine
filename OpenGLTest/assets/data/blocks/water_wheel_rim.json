@@ -1,0 +1,18 @@
+{
+  // One of the eight cells round a water wheel's hub (water_wheel). It draws nothing, since the hub's model covers the
+  // whole wheel; its model is only the chips it breaks into. Its state is the wheel's axis and its place round the hub.
+  "name": "Water Wheel",
+  "model": { "parent": "block/cube_all", "textures": { "all": "oak_planks" } },
+  "renderer": "wheel_rim",
+  "hasItem": false,
+  "pickAs": "block/water_wheel",
+  "loot": "none",
+  "floods": { "fluid": "block/water", "states": 24 },
+  "hardness": 5,
+  "sfx": "hit_wood",
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0, 0, 0.125], "max": [1, 1, 0.875] },
+  "light": { "passes": true }
+}

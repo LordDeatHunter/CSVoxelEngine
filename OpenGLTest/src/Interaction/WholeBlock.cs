@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Shapes;
+using VoxelEngine.Interaction.Wheels;
 
 namespace VoxelEngine.Interaction;
 
@@ -15,12 +17,14 @@ public static class WholeBlock
     /// <summary>
     /// The id of the object the cell (x, y, z) belongs to: a multiblock's anchor for any of its cells (with
     /// <paramref name="anchor"/> its anchor cell, which is only set for a multiblock), the lower half for either
-    /// half of a two-cell block, and the cell's own block for anything else.
+    /// half of a two-cell block, the hub for any cell of a big wheel, and the cell's own block for anything else.
     /// </summary>
     public static ushort IdAt(ChunkManager chunks, int x, int y, int z, out Vector3 anchor) =>
         Multiblock.TryResolveAnchor(chunks, x, y, z, out anchor, out _, out var anchorType)
             ? anchorType!.Id
-            : TallBlock.LowerOf(chunks.GetBlockGlobal(x, y, z));
+            : chunks.GetBlockGlobal(x, y, z) is var id && WheelShape.IsWheelCell(id)
+                ? WheelShape.HubBlockOf(id)
+                : TallBlock.LowerOf(id);
 
     /// <summary>
     /// The other half of the two-cell block (<see cref="TallBlock"/>) whose half stands in the cell (x, y, z), when it
@@ -38,12 +42,24 @@ public static class WholeBlock
     /// <summary>
     /// The boxes of the whole object the cell (x, y, z), holding <paramref name="id"/>, belongs to, local to that cell:
     /// its own (<see cref="BlockShape.BoxesAt"/>), then, for a half of a two-cell block, the other half's where they
-    /// stand, so the outline, the crack overlay and the pop cover both. The cell's own boxes come first, so an index into
+    /// stand, or for a cell of a big wheel every other cell's of it, so the outline, the crack overlay and the pop cover it all. The cell's own boxes come first, so an index into
     /// them stays valid.
     /// </summary>
     public static BlockHitbox[] BoxesAt(ChunkManager chunks, ushort id, int x, int y, int z)
     {
         var own = BlockShape.BoxesAt(id, chunks, x, y, z);
+        if (WheelShape.IsWheelCell(id))
+        {
+            List<BlockHitbox> disc = [.. own];
+            foreach (var cell in WheelCells.OthersOf(chunks, id, chunks.GetStateGlobal(x, y, z), new Vector3(x, y, z), out _))
+            {
+                var (cx, cy, cz) = cell.BlockCell();
+                var apart = cell - new Vector3(x, y, z);
+                foreach (var box in BlockShape.BoxesAt(chunks.GetBlockGlobal(cx, cy, cz), chunks, cx, cy, cz))
+                    disc.Add(new BlockHitbox(box.Min + apart, box.Max + apart));
+            }
+            return [.. disc];
+        }
         if (!TryGetOtherHalf(chunks, x, y, z, out var other, out var otherId)) return own;
         var offset = other - new Vector3(x, y, z);
         var theirs = BlockShape.BoxesAt(otherId, chunks, (int)other.X, (int)other.Y, (int)other.Z);

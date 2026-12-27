@@ -5,6 +5,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Content.Shapes;
 using VoxelEngine.Entities;
 using VoxelEngine.Juice;
 using VoxelEngine.Particles;
@@ -174,6 +175,9 @@ internal sealed class BlockEditor
         // RemoveTallBlock)
         else if (TallBlock.TryGetPartner(brokenId, brokenState, blockPos, out var partnerCell, out var partnerId))
             RemoveTallBlock(blockPos, brokenId, brokenState, partnerCell, partnerId, chunk, dropsLoot, player);
+        // Any cell of a big wheel takes the whole wheel down and drops it once
+        else if (WheelShape.IsWheelCell(brokenId))
+            _world.Wheels.TakeDown(blockPos, brokenId, brokenState, dropsLoot, player);
         // Everything else rolls its loot table, but only once a block was actually cleared
         else if (Simulation.Lanterns.LanternState.IsLantern(brokenId))
         {
@@ -276,7 +280,7 @@ internal sealed class BlockEditor
     /// <see cref="RemoveBlock"/>, so it rolls its loot and its own dependents are checked in turn.
     /// Nothing pops while the cell still holds something solid.
     /// </summary>
-    private void PopUnsupportedAround(Vector3 holder, PlayerContext player)
+    internal void PopUnsupportedAround(Vector3 holder, PlayerContext player)
     {
         if (BlockType.IsSolid(BlockIdAt(holder))) return;
         for (var face = 0; face < 6; face++)

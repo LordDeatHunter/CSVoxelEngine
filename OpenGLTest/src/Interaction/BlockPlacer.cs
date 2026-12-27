@@ -4,6 +4,8 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Entities;
+using VoxelEngine.Interaction.Ghosts;
+using VoxelEngine.Interaction.Wheels;
 using VoxelEngine.Juice;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.ServerSide;
@@ -242,7 +244,7 @@ internal sealed class BlockPlacer
     /// players; elsewhere the local one and, on a client, the others it is shown), any mob's but an ambient critter's, or
     /// primed TNT.
     /// </summary>
-    private bool BodyBlocksPlacement(Vector3 cell)
+    internal bool BodyBlocksPlacement(Vector3 cell)
     {
         if (_serverMode)
         {
@@ -301,6 +303,14 @@ internal sealed class BlockPlacer
             return false;
 
         if (RefusedByGarden(placePos, blockId)) return false;
+
+        // A big wheel fills nine cells or none (WheelEdits, which checks and hooks each of them)
+        if (BlockType.ById[blockId] is { WheelRimId: not 0 })
+        {
+            if (!_world.Wheels.TryPlace(placePos, blockId, state)) return false;
+            StartPlacePop(placePos, blockId);
+            return true;
+        }
 
         // A flame water puts out (a torch) is never set into water or any other fluid
         if (BlockType.IsDoused(blockId) && BlockType.IsFluid(Edits.BlockIdAt(placePos)))
@@ -380,12 +390,38 @@ internal sealed class BlockPlacer
         if (sideId != 0)
             PlacePartner(sideCell, sideId, state);
 
-        // The placement pop: the block appears a little too big and settles into its cell
-        // (rendered in the select pass); the upper half of a door rides along with its lower
-        _placePopElapsed = 0f;
-        _placePopPosition = placePos;
-        _placePopId = blockId;
+        StartPlacePop(placePos, blockId);
         return true;
+    }
+
+    // The placement pop: the block appears a little too big and settles into its cell
+    // (rendered in the select pass); the upper half of a door rides along with its lower
+    private void StartPlacePop(Vector3 cell, ushort blockId)
+    {
+        _placePopElapsed = 0f;
+        _placePopPosition = cell;
+        _placePopId = blockId;
+    }
+
+    /// <summary>
+    /// The cells the big wheel in the local player's hand would fill where they aim (<see cref="WheelEdits.Preview"/>), by the
+    /// very target a placement would take; empty with nothing in reach or anything else in hand.
+    /// </summary>
+    internal IEnumerable<GhostSpot> WheelPreview()
+    {
+        var inventory = _world.Inventory;
+        if (!IsPlaying || !inventory.CanPlaceSelected || BlockType.ById[inventory.SelectedBlockId] is not { WheelRimId: not 0 } wheel)
+            return [];
+        Vector3 hit, normal;
+        if (LeftClick.BridgeCell is { } bridge) (hit, normal) = (bridge - LeftClick.BridgeFace, LeftClick.BridgeFace);
+        else if (LeftClick.HasSelectedBlock) (hit, normal) = (LeftClick.SelectedBlockPosition, LeftClick.SelectedFaceNormal);
+        else return [];
+
+        var cell = Placement.TargetCell(hit, normal, Edits.BlockIdAt(hit),
+            _chunkManager.GetStateGlobal((int)hit.X, (int)hit.Y, (int)hit.Z), wheel.Id);
+        return Placement.TryMount(wheel.Id, 0, normal, cell == hit, Camera.LastAimDirection, out var id, out var state)
+            ? _world.Wheels.Preview(cell, id, state)
+            : [];
     }
 
     /// <summary>Whether the Lost Garden holding <paramref name="cell"/> refuses <paramref name="blockId"/> there

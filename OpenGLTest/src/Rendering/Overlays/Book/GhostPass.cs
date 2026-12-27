@@ -14,7 +14,8 @@ namespace VoxelEngine.Rendering.Overlays.Book;
 /// <see cref="GhostLook"/>. An outlined one is the twelve beams of its edges (<see cref="SelectionOutlineMesh"/>), pale
 /// where a block is still missing, green and quiet where the right one stands and red where another is in the way, with
 /// the selection outline's program and in its place in the frame, after the translucent pass. The missing blocks of a
-/// fixed one are drawn as themselves (<see cref="GhostBlocks"/>), after the clouds. Render thread only.
+/// fixed one are drawn as themselves (<see cref="GhostBlocks"/>), after the clouds. The cells a water wheel in hand would
+/// fill are outlined the same way (<see cref="RenderCells"/>). Render thread only.
 /// </summary>
 internal sealed class GhostPass : IDisposable
 {
@@ -84,6 +85,22 @@ internal sealed class GhostPass : IDisposable
         _cells.Clear();
         _cells.AddRange(ghost.Cells(blockAt));
         _showsBlocks = ghost.Corner is { } corner && _blocks.Update(_cells, corner, columns);
+        DrawOutlines(camera, sceneDepthFresh, ghost.IsFixed);
+    }
+
+    /// <summary>Draws the outlines of <paramref name="cells"/> alone, as <see cref="Render"/> draws a structure's that
+    /// still follows the look: the cells a placement would fill, pale where they are free and red where something is in the
+    /// way.</summary>
+    internal void RenderCells(IReadOnlyList<GhostSpot> cells, Camera camera, bool sceneDepthFresh)
+    {
+        _cells.Clear();
+        _cells.AddRange(cells);
+        _showsBlocks = false;
+        DrawOutlines(camera, sceneDepthFresh, isFixed: false);
+    }
+
+    private void DrawOutlines(Camera camera, bool sceneDepthFresh, bool isFixed)
+    {
         Span<int> counts = stackalloc int[DrawOrder.Length];
         var built = 0;
         for (var i = 0; i < DrawOrder.Length; i++) built += counts[i] = Build(DrawOrder[i], built, camera);
@@ -113,7 +130,7 @@ internal sealed class GhostPass : IDisposable
         _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
         _gl.BufferSubData<Vector3>(BufferTargetARB.ArrayBuffer, 0, _vertices.AsSpan(0, built * SelectionOutlineMesh.VertexCount));
         var first = 0;
-        for (var i = 0; i < DrawOrder.Length; first += counts[i++]) Draw(DrawOrder[i], first, counts[i], ghost.IsFixed);
+        for (var i = 0; i < DrawOrder.Length; first += counts[i++]) Draw(DrawOrder[i], first, counts[i], isFixed);
         _gl.Disable(EnableCap.CullFace);
         _gl.BindVertexArray(0);
         if (sceneDepthFresh)

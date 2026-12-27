@@ -51,9 +51,7 @@ public sealed class StampMillWorldTests : IDisposable
         var part = (anchor.X + 1, anchor.Y + 1, anchor.Z + 1);
         const byte alongX = 2;
         _world.Set(part.Item1 + 1, part.Item2, part.Item3, ContentRegistry.RequireBlock("shaft").Id, alongX);
-        _world.Set(part.Item1 + 2, part.Item2, part.Item3, ContentRegistry.RequireBlock("water_wheel").Id, alongX);
-        _world.Set(part.Item1 + 2, part.Item2 - 1, part.Item3, ContentRegistry.RequireBlock("water").Id,
-            VoxelEngine.Simulation.Fluids.FluidState.Source);
+        TestWheels.Raise(_world.Set, (part.Item1 + 2, part.Item2, part.Item3), alongX, inWater: true);
         world.Power.Update(PowerConfig.SweepSeconds, _world.Manager, authoritative: true);
         world.Power.Update(0.05f, _world.Manager, authoritative: true);
         var machine = Assert.Single(world.Power.Machines());

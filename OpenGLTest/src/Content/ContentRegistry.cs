@@ -138,14 +138,16 @@ public static class ContentRegistry
         var itemFiles = ContentFiles.JsonFilesIn(Path.Combine(assetsRoot, "data", "items"));
         // The blocks the families make for each of their rocks take ids like any file
         var families = BlockFamilyExpander.Expand(Path.Combine(assetsRoot, "data", "block_families"), blockFiles);
+        // ...as do the flooded twins of the blocks a fluid stands in
+        List<BlockFamilyExpander.Made> made = [.. families.Blocks, .. FloodedTwinExpander.Expand(blockFiles)];
 
         // 0 is air, so blocks and items share the remaining ids; the per-id tables are sized to
         // exactly this many before any loader writes one. ushort.MaxValue is never assigned: it is the
         // wire's "the server has no such id" (WireIds.NotOnServer)
-        var total = 1 + blockFiles.Count + families.Blocks.Count + itemFiles.Count;
+        var total = 1 + blockFiles.Count + made.Count + itemFiles.Count;
         if (total > ushort.MaxValue)
             throw new InvalidOperationException(
-                $"{blockFiles.Count + families.Blocks.Count} blocks + {itemFiles.Count} items exceed the {ushort.MaxValue - 1} ids a block or item id can hold.");
+                $"{blockFiles.Count + made.Count} blocks + {itemFiles.Count} items exceed the {ushort.MaxValue - 1} ids a block or item id can hold.");
         BlockTables.Allocate(total);
 
         var nextId = 1;
@@ -155,8 +157,8 @@ public static class ContentRegistry
                 throw new InvalidOperationException($"'{path}' may not be named 'air': id 0 is reserved for empty cells.");
             BlockIds[name] = (ushort)nextId++;
         }
-        foreach (var made in families.Blocks)
-            BlockIds[made.Name] = (ushort)nextId++;
+        foreach (var block in made)
+            BlockIds[block.Name] = (ushort)nextId++;
 
         foreach (var (name, _) in itemFiles)
             ItemIds[name] = (ushort)nextId++;
@@ -166,7 +168,7 @@ public static class ContentRegistry
         ItemLoader.LoadItems(itemFiles);
         LootTableCompiler.LoadLootTables(Path.Combine(assetsRoot, "data", "loot"));
         BlockFamilyExpander.ResolveLoot(families);
-        BlockLoader.LoadBlocks(blockFiles, families.Blocks);
+        BlockLoader.LoadBlocks(blockFiles, made);
         BlockFamilyExpander.Publish(families);
         PublishBlockItems();
         TagLoader.LoadTags(Path.Combine(assetsRoot, "data", "tags"));
