@@ -22,8 +22,6 @@ public sealed class BubbleParticleSystem
 
     public IReadOnlyList<BubbleParticle> Particles => _particles;
 
-    internal void AddForTest(BubbleParticle particle) => _particles.Add(particle);
-
     /// <summary>
     /// A swim stroke lets out a few bubbles from the head. Call once a frame, before
     /// <see cref="Update"/>, with the swimmer's stroke counter (<see cref="Camera.SwimStrokeCount"/>):

@@ -142,16 +142,6 @@ public sealed class GoblinManager : IMobPopulation
     /// <summary>Stones in flight; drawn and mirrored like the player's own throws.</summary>
     public IReadOnlyList<ThrownProjectile> Stones => _stones;
 
-    /// <summary>Test seam: launches a stone as if <paramref name="owner"/> had thrown it, so a
-    /// test can fly one at a mob without driving the whole throw clip.</summary>
-    internal ThrownProjectile TestThrowStone(Goblin owner, Vector3 origin, Vector3 velocity)
-    {
-        var stone = new ThrownProjectile(_flintId, origin, velocity, 0f, 1f);
-        _stones.Add(stone);
-        _stoneOwners.Add(owner);
-        return stone;
-    }
-
     /// <summary>
     /// Appends one <see cref="DropCollector"/> per living goblin with ammo room: it takes only
     /// flint, which the world's drop pass flies in like a player's pickup. The order is kept so

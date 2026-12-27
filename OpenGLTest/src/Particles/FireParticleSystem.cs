@@ -71,8 +71,6 @@ public sealed class FireParticleSystem
 
     public IReadOnlyList<FireParticle> Particles => _particles;
 
-    internal void AddForTest(FireParticle particle) => _particles.Add(particle);
-
     /// <summary>Adds one ready-made particle (an effect that places its own, like <see cref="HealAura"/>), evicting
     /// the oldest past the cap like any spawn.</summary>
     internal void Add(FireParticle particle)

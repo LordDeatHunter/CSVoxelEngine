@@ -20,9 +20,6 @@ public class LeafParticleSystem
 
     public IReadOnlyList<LeafParticle> Particles => _particles;
 
-    /// <summary>Test seam: injects particles without going through the spawn rules.</summary>
-    internal void AddForTest(LeafParticle particle) => _particles.Add(particle);
-
     /// <summary>
     /// Shakes <paramref name="count"/> leaves loose around <paramref name="cell"/>: one burst
     /// per disturbed canopy cell (a mined leaf or log). <paramref name="blockId"/> is the block

@@ -1,5 +1,4 @@
 using System;
-using System.Threading;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Desert;
 
@@ -11,13 +10,6 @@ internal static class TerrainErg
     private static readonly GenerationalCache<(int X, int Z), bool> CoreCache =
         new(WorldGenerationConfig.ErgCoreCacheCapacity, WorldGenerationConfig.ErgCoreCacheGenerations);
     private static readonly Func<(int X, int Z), bool> BuildCoreFor = static key => BuildCore(key.X, key.Z);
-    internal static volatile bool ReadCountsEnabled;
-    private static long _coreBuilds;
-    private static long _storedBiomeReads;
-
-    /// <summary>Diagnostic misses and classifier reads, not part of the core verdict.</summary>
-    internal static (long Builds, long Biomes) CoreReadCounts =>
-        (Volatile.Read(ref _coreBuilds), Volatile.Read(ref _storedBiomeReads));
 
     internal static void ResetCache()
     {
@@ -85,7 +77,6 @@ internal static class TerrainErg
 
     private static bool BuildCore(int chunkX, int chunkZ)
     {
-        if (ReadCountsEnabled) Interlocked.Increment(ref _coreBuilds);
         var x0 = chunkX << Chunk.SizeShift;
         var z0 = chunkZ << Chunk.SizeShift;
         BiomeClassifier.BiomeWeights(x0 + Chunk.Size / 2, z0 + Chunk.Size / 2,
@@ -95,7 +86,6 @@ internal static class TerrainErg
         for (var x = x0; x < x0 + Chunk.Size; x++)
         for (var z = z0; z < z0 + Chunk.Size; z++)
         {
-            if (ReadCountsEnabled) Interlocked.Increment(ref _storedBiomeReads);
             var biome = BiomeClassifier.BiomeWeights(x, z, out var ocean, out var desertWeight);
             if (BiomeClassifier.DitherBiome(x, z, biome, ocean, desertWeight) != Biome.Desert)
                 return false;

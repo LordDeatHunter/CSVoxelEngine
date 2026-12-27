@@ -163,10 +163,6 @@ public sealed class SkeletonKingManager : RealmMobManager<SkeletonKing>
         _chunks = null;
     }
 
-    /// <summary>Test seam: raises one summon wave from <paramref name="king"/> as if its summon event fired.</summary>
-    internal void TestSummon(SkeletonKing king, SkeletonManager minions, ChunkManager chunks) =>
-        Summon(king, minions, chunks);
-
     /// <summary>Test seam: launches one slam shard from <paramref name="origin"/> along <paramref name="velocity"/>,
     /// exactly as a slam's burst does.</summary>
     internal ThrownProjectile TestLaunchShard(Vector3 origin, Vector3 velocity) => LaunchShard(origin, velocity);

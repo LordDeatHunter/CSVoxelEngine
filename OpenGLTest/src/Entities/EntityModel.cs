@@ -69,13 +69,6 @@ public sealed class EntityModel
                 $"Entity model '{path}' has no texture; add a 'textures' entry pointing at its skin.");
     }
 
-    /// <summary>The model-space boxes of the baked cubes, in build order (test seam).</summary>
-    internal IEnumerable<(Vector3 Min, Vector3 Max)> BakedBoxes()
-    {
-        foreach (var cube in _part.Cubes)
-            yield return (cube.Min, cube.Max);
-    }
-
     private static Vector3 CubeMin(BbmodelPart part, BbmodelCube cube) => cube.Min + part.Pivot;
 
     private static Vector3 CubeMax(BbmodelPart part, BbmodelCube cube) => cube.Max + part.Pivot;

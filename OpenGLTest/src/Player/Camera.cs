@@ -425,38 +425,11 @@ public class Camera : IMobTarget
     }
 
     /// <summary>
-    /// Test seam: orbits the camera without touching the player body, simulating a mouse
-    /// drag in orbit mode headlessly. Pitch is clamped exactly like the mouse look.
-    /// </summary>
-    public void TestSetCameraLook(float yaw, float pitch)
-    {
-        Yaw = yaw;
-        Pitch = MathUtils.ClampPitch(pitch);
-    }
-
-    /// <summary>
     /// Sets the projection aspect ratio. The window's FramebufferResize handler calls this and
     /// nothing else, so a test exercising the real resize mutation path calls the same method
     /// the game does rather than mimicking it (PERF_TODO R7).
     /// </summary>
     internal void SetAspectRatio(float aspect) => _aspectRatio = aspect;
-
-    /// <summary>Test seam: sets one view-state field in isolation, so a fact can prove that
-    /// <see cref="GetViewProjection"/>'s cache key really contains it. Nothing in the game
-    /// calls this; Update() owns all of these fields during play.</summary>
-    internal void TestSetViewState(float? fov = null, float? roll = null, float? bobHeight = null,
-        float? bobStrafe = null, Vector3? shoulderOffset = null, Vector3? shoulderViewDir = null,
-        Vector3? shakeOffset = null, float? shakeRoll = null)
-    {
-        if (fov.HasValue) _head.CurrentFov = fov.Value;
-        if (roll.HasValue) _head.Roll = roll.Value;
-        if (bobHeight.HasValue) _head.BobHeight = bobHeight.Value;
-        if (bobStrafe.HasValue) _head.BobStrafe = bobStrafe.Value;
-        if (shoulderOffset.HasValue) _shoulder.ShoulderOffset = shoulderOffset.Value;
-        if (shoulderViewDir.HasValue) _shoulder.ShoulderViewDir = shoulderViewDir.Value;
-        if (shakeOffset.HasValue) _physics.Shake.SetOffset(shakeOffset.Value);
-        if (shakeRoll.HasValue) _physics.Shake.SetRoll(shakeRoll.Value);
-    }
 
     /// <summary>
     /// Tells orbit mode the player just interacted (mine/place/use click): the body turns

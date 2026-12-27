@@ -62,14 +62,6 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     /// <summary>The carrion the world's kills leave, and what it tells the vultures.</summary>
     public Scavenging Scavenging { get; } = new();
 
-    /// <summary>Test seam: where a player stands for the spawn boosts; null judges the world round them
-    /// (<see cref="SpawnPlaces.Judge"/>).</summary>
-    internal Func<IMobTarget, SpawnPlace>? Places
-    {
-        get => _boosts.Places;
-        set => _boosts.Places = value;
-    }
-
     /// <summary>Plays a sound group at a position (set by <c>World</c> where the animals are simulated: singleplayer,
     /// and a server, which sends it to the players near it); a body that breaks on what it rams (a tumbleweed) calls
     /// it with its death sound. Null on a client, whose mirrors hear the server's.</summary>

@@ -65,10 +65,6 @@ public sealed class HellMobManager : RealmMobManager<HellMob>
         return null;
     }
 
-    /// <summary>Test seam: launches a bolt as if a caster had thrown it, carrying <paramref name="damage"/>.</summary>
-    internal ThrownProjectile TestLaunchBolt(Vector3 origin, Vector3 velocity, int damage) =>
-        _bolts.Launch(_boltItemId, origin, velocity, damage);
-
     /// <summary>
     /// Ticks every hell mob and bolt against <paramref name="targets"/> (each mob chasing its noticed
     /// target, <see cref="Mob.PickTarget"/>), then the ring spawner. <paramref name="embers"/>, when given

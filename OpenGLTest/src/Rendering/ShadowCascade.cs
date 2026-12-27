@@ -45,9 +45,6 @@ internal sealed class ShadowCascade(float radiusBlocks, int mapSize)
     public uint DepthTex { get; private set; }
     public Matrix4x4 ViewProj { get; private set; } = Matrix4x4.Identity;
 
-    /// <summary>The current, texel-stepped box center (for tests).</summary>
-    internal Vector3 Center => _center;
-
     /// <summary>World size of one shadow texel across the box.</summary>
     public float WorldTexel => 2f * RadiusBlocks / MapSize;
 

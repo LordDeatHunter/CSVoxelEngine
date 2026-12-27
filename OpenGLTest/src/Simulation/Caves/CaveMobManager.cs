@@ -280,10 +280,6 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         _ => _spiderType,
     };
 
-    /// <summary>Test seam: launches a shard as if a shardling had thrown it, carrying <paramref name="damage"/>.</summary>
-    internal ThrownProjectile TestLaunchShard(Vector3 origin, Vector3 velocity, int damage) =>
-        _shards.Launch(_shardItemId, origin, velocity, damage);
-
     /// <summary>Ticks every cave mob and shard against <paramref name="targets"/> (each mob chasing its noticed
     /// target, <see cref="Mob.PickTarget"/>), then the ring spawners; <paramref name="night"/> (0..1, the lighting
     /// clock's) opens the surface to the odd spider.</summary>
