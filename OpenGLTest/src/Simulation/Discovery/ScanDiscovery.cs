@@ -1,7 +1,6 @@
 using System.Linq;
 using VoxelEngine.Content.Arcana;
 using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Shapes;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
 using VoxelEngine.Saves;

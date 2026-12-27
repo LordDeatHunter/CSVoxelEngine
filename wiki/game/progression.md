@@ -20,7 +20,7 @@ steps than the one before it. Bronze is a matter of an hour or two, and iron of 
 | Magmasteel | 4 | 38 | 58 | ingots found in a volcano's dungeon and dropped by the great bosses |
 
 "Full armor set" counts all five pieces and the set's bonus. Every metal armor piece is hammered from chain on the
-[anvil](/game/metalworking#_7-the-anvil). Before metal there is [leather](/game/leatherworking) (12), and
+[anvil](/game/metalworking#_8-the-anvil). Before metal there is [leather](/game/leatherworking) (12), and
 [centipede leather](/game/leatherworking#centipede-leather) stands beside iron.
 
 Armor takes its points straight off every blow, so a set matters most against many small hits. Falls, lava and cacti go
@@ -66,23 +66,25 @@ every [compass](/game/items/compass), lie on deep cave floors.
 [Leatherworking](/game/leatherworking) the leather the bellows needs.
 
 1. **Kiln** ([mud brick kiln](/game/structures/mud_brick_kiln)): melts tin and copper in a crucible for casting, and its
-   bake chamber fires raw fire bricks into [fire bricks](/game/items/fire_brick) and coal or charcoal
-   into [coke](/game/items/coke).
+   bake chamber fires raw fire bricks into [fire bricks](/game/items/fire_brick).
 2. **Alloy furnace** ([a smeltery](/game/structures/alloy_furnace), built from fire bricks
    round an [alloy crucible](/game/items/alloy_crucible) from the battle tower): metals go straight in, it
    makes bronze, pewter, sterling and electrum on its own, you pick the metal to pour, and a [faucet](/game/blocks/faucet)
    on its side pours it into the mold underneath.
-3. **Bloomery** ([bloomery](/game/structures/bloomery), fire bricks and cobblestone round a
+3. **Coke oven** ([a tower](/game/structures/coke_oven) of stone bricks, fire brick blocks and bronze plating): the only
+   thing that turns coal or charcoal into [coke](/game/items/coke). It chars logs into charcoal too, and sweats out
+   creosote.
+4. **Bloomery** ([bloomery](/game/structures/bloomery), fire bricks and cobblestone round a
    [master's tuyere](/game/items/masters_tuyere) from the jungle, burns coke): smelts crushed iron
    into blooms, kept hot with a [bellows](/game/blocks/bellows).
-4. **Anvil** ([anvil](/game/blocks/anvil)): forges blooms into iron heads and armor, a bloom for every chunk of ore the
+5. **Anvil** ([anvil](/game/blocks/anvil)): forges blooms into iron heads and armor, a bloom for every chunk of ore the
    matching bronze piece takes.
-5. **Steel**: once a [sealed retort](/game/items/sealed_retort) from a desert pyramid is fitted, blooms packed with coke in
+6. **Steel**: once a [sealed retort](/game/items/sealed_retort) from a desert pyramid is fitted, blooms packed with coke in
    the alloy furnace, with a bellows at its tuyere, become steel blooms; the anvil
    forges them into hot parts, and right-clicking water with a hot part hardens it.
 6. **Machines** ([machines](/game/machines)): from bronze on, cranks, water wheels, windmills and steam turn querns,
    ore washers, sawmills and trip hammers, and pipes feed them and the stations above. Each machine is built from
-   [plates](/game/metalworking#_7-the-anvil) of its tier's metal: copper, then bronze, iron and steel.
+   [plates](/game/metalworking#_8-the-anvil) of its tier's metal: copper, then bronze, iron and steel.
 
 | Alloy | Parts |
 |---|---|

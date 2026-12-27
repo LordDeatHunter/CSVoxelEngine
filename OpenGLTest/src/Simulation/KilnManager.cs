@@ -77,6 +77,10 @@ public sealed class KilnManager
         /// <summary>Seconds one stored unit burns for.</summary>
         public float FuelSeconds;
 
+        /// <summary>Milliliters of liquid fuel in the tank (<see cref="KilnProfile.LiquidCapMl"/>), burnt once no
+        /// <see cref="Fuel"/> unit is left.</summary>
+        public int LiquidMl;
+
         /// <summary>Whether the kiln is burning right now.</summary>
         public bool Lit;
 
@@ -168,11 +172,45 @@ public sealed class KilnManager
         if (!_kilns.TryGetValue(KeyOf(anchor), out var state)) return false;
         if (!StationFuel.Accepts(state.Profile.FuelTag, fuel)) return false;
         if (state.Fuel >= state.Profile.FuelCap) return false;
-        if (state.FuelItemId != 0 && state.FuelItemId != fuel.Id) return false;
+        if (state.Fuel > 0 && state.FuelItemId != fuel.Id) return false;
 
         state.FuelItemId = fuel.Id;
         state.FuelSeconds = fuel.FuelSeconds;
         state.Fuel++;
+        return true;
+    }
+
+    /// <summary>Pours up to <paramref name="ml"/> of <paramref name="liquid"/> into the tank of the hearth at
+    /// <paramref name="anchor"/> and returns how much it took: none when it burns no such liquid.</summary>
+    public int AddLiquid(Vector3 anchor, byte liquid, int ml)
+    {
+        if (liquid == 0 || !_kilns.TryGetValue(KeyOf(anchor), out var state) || state.Profile.LiquidId != liquid) return 0;
+        var taken = Math.Clamp(ml, 0, Math.Max(0, state.Profile.LiquidCapMl - state.LiquidMl));
+        state.LiquidMl += taken;
+        return taken;
+    }
+
+    // Seconds of fire in an amount of the liquid the hearth burns
+    private static float LiquidSeconds(KilnState state, int ml) =>
+        ml > 0 && ContentRegistry.MoltenMaterialById(state.Profile.LiquidId) is { } liquid ? liquid.BurnSeconds * ml / 1000f : 0f;
+
+    /// <summary>Seconds a lit kiln still burns on everything it holds.</summary>
+    public static float BurnSecondsLeft(KilnState state) =>
+        state.BurnLeft + state.Fuel * state.FuelSeconds + LiquidSeconds(state, state.LiquidMl);
+
+    // Puts the next unit of fuel, else the next sip of liquid, on the fire; false when there is neither
+    private static bool Stoke(KilnState state)
+    {
+        if (state.Fuel > 0)
+        {
+            state.Fuel--;
+            state.BurnLeft += state.FuelSeconds;
+            return true;
+        }
+        var sip = Math.Min(KilnConfig.LiquidSipMl, state.LiquidMl);
+        if (sip <= 0) return false;
+        state.LiquidMl -= sip;
+        state.BurnLeft += LiquidSeconds(state, sip);
         return true;
     }
 
@@ -411,7 +449,7 @@ public sealed class KilnManager
 
     /// <summary>Whether a strike would light this kiln: tracked, unlit and holding fuel.</summary>
     public bool CanIgnite(Vector3 anchor) =>
-        _kilns.TryGetValue(KeyOf(anchor), out var state) && !state.Lit && state.Fuel > 0;
+        _kilns.TryGetValue(KeyOf(anchor), out var state) && !state.Lit && (state.Fuel > 0 || state.LiquidMl > 0);
 
     /// <summary>Lights the kiln, spending the first unit of its fuel right away.</summary>
     public bool Ignite(Vector3 anchor)
@@ -419,9 +457,9 @@ public sealed class KilnManager
         if (!CanIgnite(anchor)) return false;
 
         var state = _kilns[KeyOf(anchor)];
-        state.Fuel--;
         state.Lit = true;
-        state.BurnLeft = state.FuelSeconds;
+        state.BurnLeft = 0f;
+        Stoke(state);
         if (state.Profile.Carburize != null) state.Carburizer.Ignite();
         RefreshCells();
         return true;
@@ -502,18 +540,11 @@ public sealed class KilnManager
             state.BurnLeft -= deltaTime;
             while (state.BurnLeft <= 0f)
             {
-                if (state.Fuel > 0)
-                {
-                    state.Fuel--;
-                    state.BurnLeft += state.FuelSeconds;
-                }
-                else
-                {
-                    state.Lit = false;
-                    state.BurnLeft = 0f;
-                    changed = true;
-                    break;
-                }
+                if (Stoke(state)) continue;
+                state.Lit = false;
+                state.BurnLeft = 0f;
+                changed = true;
+                break;
             }
         }
 
@@ -583,7 +614,7 @@ public sealed class KilnManager
 
     private static void SpawnFuel(KilnState state, Vector3 cell, DropManager? drops)
     {
-        if (drops == null || state.Fuel <= 0 || state.FuelItemId == 0) return;
+        if (drops == null || state.Fuel <= 0 || state.FuelItemId == 0 || !StationFuel.IsSolid(state.FuelItemId)) return;
         drops.Spawn(state.FuelItemId, cell, state.Fuel);
         state.Fuel = 0;
     }

@@ -10,6 +10,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.Leatherwork;
+using VoxelEngine.Simulation.Smithing;
 
 namespace VoxelEngine.Simulation.Logistics;
 
@@ -23,11 +24,12 @@ namespace VoxelEngine.Simulation.Logistics;
 /// (they run the fluid, leaf-decay, save and network hooks), so every client sees the cells change. Molten metal rides
 /// the same pipes: a pulling end in a smeltery (a kiln that is its own vessel) holding molten metal starts a pour of the
 /// metal its faucets would pour into every delivering end's cast mold or basin that casts it, at a faucet's pace
-/// (<see cref="CastingManager.TryStartFaucetPour"/>, drawn with no stream); the metal never becomes a cell. Built without
+/// (<see cref="CastingManager.TryStartFaucetPour"/>, drawn with no stream); the metal never becomes a cell. A pulling
+/// end in a coke oven moves its creosote by the ml into the tank of a boiler at a delivering end. Built without
 /// <paramref name="kilns"/> and <paramref name="casting"/> (a test's), it pours no metal. Authoritative side only; main
 /// thread only.
 /// </summary>
-public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? casting = null)
+public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? casting = null, CokeOvenManager? ovens = null)
 {
     private readonly PipeSweep _sweep = new(PipeKind.Fluid, PipeConfig.FluidTransferSeconds);
 
@@ -53,6 +55,7 @@ public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? 
         var takers = ends.Where(e => Ports.Pushes(e.Pipe, e.Face)).ToList();
         if (takers.Count == 0) return;
         PourMolten(ends, takers, chunks);
+        MoveLiquid(ends, takers, chunks);
         foreach (var giver in ends.Where(e => Ports.Pulls(e.Pipe, e.Face)))
         {
             var (gx, gy, gz) = giver.Target;
@@ -90,6 +93,31 @@ public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? 
                 var mold = chunks.GetBlockGlobal(mx, my, mz);
                 if (!ContentRegistry.IsCastMold(mold) || casting.StateAt(mx, my, mz) is { Pouring: true }) continue;
                 casting.TryStartFaucetPour(new Vector3(mx, my, mz), mold, anchor, material, stream: false);
+            }
+        }
+    }
+
+    // Every pulling end in a coke oven gives one delivering end's hearth the liquid it burns
+    private void MoveLiquid(List<PipeEnd> ends, List<PipeEnd> takers, ChunkManager chunks)
+    {
+        if (kilns == null || ovens is not { HasAny: true }) return;
+        foreach (var giver in ends.Where(e => Ports.Pulls(e.Pipe, e.Face)))
+        {
+            var (gx, gy, gz) = giver.Target;
+            if (!Multiblock.TryResolveAnchor(chunks, gx, gy, gz, out var from, out _, out _)
+                || ovens.StateAt(from) is not { LiquidMl: > 0 } oven)
+                continue;
+            for (var i = 0; i < takers.Count; i++)
+            {
+                var (tx, ty, tz) = takers[(i + _sweep.Turn) % takers.Count].Target;
+                if (!Multiblock.TryResolveAnchor(chunks, tx, ty, tz, out var to, out var facing, out var type)
+                    || type?.Kiln is not { LiquidCapMl: > 0 })
+                    continue;
+                kilns.Ensure(to, facing, type.Id);
+                var moved = kilns.AddLiquid(to, oven.Profile.LiquidId, Math.Min(oven.LiquidMl, PipeConfig.LiquidMlPerTransfer));
+                if (moved == 0) continue;
+                ovens.Drain(from, moved);
+                break;
             }
         }
     }

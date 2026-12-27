@@ -820,8 +820,10 @@ public static class NetFraming
     /// 232: a cell change's placed mark is a byte of marks, with one for a block that was broken
     /// (<see cref="NetCellChange.Broken"/>); an older peer would read a broken cell as a placed one.
     /// 233: the stations a peer is sent end their works with the timers of the aging blocks
-    /// (<see cref="Simulation.Aging.AgingManager"/>); an older peer would misread what follows.</summary>
-    public const int ProtocolVersion = 233;
+    /// (<see cref="Simulation.Aging.AgingManager"/>); an older peer would misread what follows.
+    /// 237: the works end with the coke ovens (<see cref="Simulation.Smithing.CokeOvenManager"/>) and a kiln carries the
+    /// liquid fuel in its tank; an older peer would misread both.</summary>
+    public const int ProtocolVersion = 237;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -23,4 +23,7 @@ public sealed class MoltenMaterialDefinition
     /// <summary>Whether it is a metal, so what a mold makes of it comes out glowing (<c>HotMetals</c>). Default: whether it
     /// is hot; <c>false</c> for molten glass.</summary>
     public bool? Metal { get; set; }
+
+    /// <summary>Seconds a liter of it keeps a fire going, 1..3600. Default: it does not burn.</summary>
+    public float? BurnSeconds { get; set; }
 }

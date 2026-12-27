@@ -7,7 +7,7 @@ namespace VoxelEngine.Player.Climate;
 /// <summary>
 /// What an authoritative <see cref="World"/> hands every player's <see cref="ClimateProbe"/> (singleplayer's
 /// <c>LocalPlayer</c> and the server's <c>PlayerSessions</c> read the same rule): the sky (night is the sun under the
-/// horizon, the precipitation and the storm the weather's) and the lit fire cells (campfires, kilns and alloy furnaces, bloomeries).
+/// horizon, the precipitation and the storm the weather's) and the lit fire cells (campfires, kilns and alloy furnaces, bloomeries, coke ovens).
 /// </summary>
 public static class ClimateSurroundings
 {
@@ -17,5 +17,6 @@ public static class ClimateSurroundings
 
     /// <summary>The lit fire cells of <paramref name="world"/>, each list live (read, never kept).</summary>
     public static IReadOnlyList<IReadOnlyList<Vector3>> FiresOf(World world) =>
-        [world.Campfires.LitCells, world.Kilns.LitCells, world.Smithing.Bloomeries.LitCells, world.Fires.HeatCells];
+        [world.Campfires.LitCells, world.Kilns.LitCells, world.Smithing.Bloomeries.LitCells, world.Smithing.CokeOvens.LitCells,
+            world.Fires.HeatCells];
 }

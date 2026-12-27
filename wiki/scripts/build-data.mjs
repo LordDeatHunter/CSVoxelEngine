@@ -191,6 +191,12 @@ for (const { id, file } of listJson(path.join(rdir, 'bake'))) {
   const d = readJson(file)
   recipes.push({ kind: 'bake', id, count: d.count ?? 1, seconds: d.cookSeconds, outputs: [R(d.result)], inputs: recipeInputs(d, R).map((i) => i.ref) })
 }
+// The coke oven: whole charges char together, and each sweats out some creosote
+for (const { id, file } of listJson(path.join(rdir, 'dry_burn'))) {
+  const d = readJson(file)
+  const ingredients = recipeInputs({ ingredients: [{ item: d.input, tag: d.tag, count: d.inputCount }] }, R)
+  recipes.push({ kind: 'dry_burn', id, count: d.count ?? 1, seconds: d.seconds, ml: d.liquidMl ?? 0, outputs: [R(d.result)], inputs: ingredients.map((i) => i.ref), ingredients })
+}
 // What a right-click on water wets (flour)
 for (const { id, file } of listJson(path.join(rdir, 'quench'))) {
   const d = readJson(file)
@@ -432,8 +438,7 @@ the crucible with anything that melts, and light the kiln with a firestarter. A 
 its hearth and smokes from the flue on top of its dome. It keeps a crucible to one metal at a time (see the
 [melting recipes](/game/reference/crafting#melting)).
 
-Beside the hearth is a bake chamber: right-click a raw fire brick into it, or coal or charcoal while sneaking (a plain
-click feeds it to the fire), and it bakes while the kiln burns, into fire bricks or coke. It also bakes everything a
+Beside the hearth is a bake chamber: right-click a raw fire brick into it and it bakes while the kiln burns. It also bakes everything a
 campfire does: food, raw molds, crucibles and casting basins. Collect them with an empty hand (see
 [baking](/game/reference/crafting#baking)).`],
   alloy_furnace: ['The smeltery', `The alloy furnace is a smeltery: it needs no crucible, because it is its own vessel. Right-click coal into the
@@ -463,6 +468,17 @@ faster); there is no such thing as too hot. The top piece of the pile shrinks as
 pile up at the front of the arch: collect them with an empty hand and forge them on an [anvil](/game/blocks/anvil):
 stack them, pick a recipe with a smithing hammer, then hammer it out (see the
 [anvil recipes](/game/reference/crafting#anvil)).`],
+  coke_oven: ['Dry burning', `Shut away from the air, coal chars into [coke](/game/items/coke) and wood into [charcoal](/game/items/charcoal), and
+nothing else in the game makes coke. Right-click any fuel into the firebox (the bottom layer) and the batch into the
+chamber (anywhere above it); crouch to put in all that fits. Light it with a firestarter. The oven takes a while to heat
+through and then a few seconds a charge, so a full one is worth far more than its fire, and beats a covered pile of as
+many logs. If the fuel runs out the batch waits. Take the coke or charcoal with an empty hand (see
+[dry burning](/game/reference/crafting#dry-burning)).
+
+What the batch sweats out runs down the pipe into the trough as creosote. Draw it with an empty
+[iron](/game/items/iron_bucket) or [wooden bucket](/game/items/wooden_bucket), a whole bucket at a time, or pull it into
+a [boiler](/game/structures/boiler) with a [fluid pipe](/game/blocks/fluid_pipe). A full trough never stops the oven: the
+rest burns off. Item pipes load it (Load, Fuel) and empty it (Charred).`],
   stamp_mill: ['Crushing', `A stamp mill is a powered crusher that works every unit you put in it, a unit a second at full speed, for 8 power. A turning shaft's end against any of its
 cells drives it (see the [machines guide](/game/machines)). Right-click ore into any cell, or pipe it in, and it crushes it
 by the [crushing recipes](/game/reference/crafting#crushing); the results come out over the whole structure, or into the
@@ -470,7 +486,8 @@ chests and pipes against it.`],
   boiler: ['Raising steam', `The boiler is a kiln of its own: right-click fuel into it (or pipe it into its Fuel port) and light it with a
 firestarter. Lit, with water against any of its cells or brought to one by a [fluid pipe](/game/blocks/fluid_pipe), it
 steams a [Steam Engine](/game/blocks/steam_engine) set against it, the strongest power source (see the
-[machines guide](/game/machines)). The water is never used up.`]
+[machines guide](/game/machines)). The water is never used up. Its fire also burns creosote, out of a tank that a bucket or a
+fluid pipe pulling from a [coke oven](/game/structures/coke_oven) fills.`]
 }
 
 const sizeText = (st) => st.size.join('×')
@@ -620,7 +637,8 @@ const kindText = {
   crush: ['Crushing', 'Crushing in a [quern](/game/blocks/quern), turned by hand or by the end of a spinning block (a shaft, a wheel, a crank) against it. A powered [stamp mill](/game/structures/stamp_mill) works the same recipes on its own, and is the only one that mixes black powder.'],
   saw: ['Sawmill', 'A powered [sawmill](/game/blocks/sawmill) cuts logs into planks and sawdust, a unit at a time. Pick any other woodworking recipe for it with the [wrench](/game/items/wrench); see the [machines guide](/game/machines).'],
   wash: ['Ore washing', 'A powered [ore washer](/game/blocks/ore_washer) with water against it rinses crushed ore into washed ore, which melts into more metal, and sifts out flecks of the trace metal the ore carries.'],
-  bake: ['Baking', 'Load the item into the bake chamber of a lit [kiln](/game/structures/mud_brick_kiln) (coal, charcoal and logs while sneaking, or they feed the fire); it bakes while the fire burns. The chamber also bakes everything a [campfire](#campfire-cooking) does.'],
+  bake: ['Baking', 'Load the item into the bake chamber of a lit [kiln](/game/structures/mud_brick_kiln) and it bakes while the fire burns. The chamber also bakes everything a [campfire](#campfire-cooking) does.'],
+  dry_burn: ['Dry burning', 'Only in a [coke oven](/game/structures/coke_oven): load up to sixteen charges of one kind over a fire and they char together. A batch takes 40 seconds and then the time below for each charge.'],
   melt: ['Melting', 'Put the item in a crucible inside a lit kiln, or straight into a lit [alloy furnace](/game/structures/alloy_furnace).'],
   cast: ['Casting', 'Pour molten metal from a crucible, or from the alloy furnace through a [faucet](/game/blocks/faucet), into a fired mold.'],
   alloy: ['Alloys', 'Only made in the [alloy furnace](/game/structures/alloy_furnace), on its own: whenever its molten metals make a full set of the parts, they become the same total amount of the result. A metal can be part of several alloys; the one with the most full sets goes first.'],

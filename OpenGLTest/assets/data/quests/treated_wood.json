@@ -1,0 +1,11 @@
+{
+  "title": "Tar and Timber",
+  "description": "A coke oven sweats creosote into its trough. Draw a bucket of it and soak oak planks: fire can not catch on treated wood, and rails are laid on it. A bucket also dips a bundle of torches or keeps a kiln burning, and comes back empty.",
+  "icon": "treated_planks",
+  "page": "metalworks",
+  "pos": [8.5, 10.75],
+  "parents": ["coke_oven"],
+  "requirements": [
+    { "type": "craft", "item": "treated_planks", "count": 8 }
+  ]
+}

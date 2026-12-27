@@ -1,0 +1,9 @@
+{
+  // Charcoal coked like coal. Its tar left it when it was wood.
+  "input": "item/charcoal",
+  "inputCount": 1,
+  "result": "item/coke",
+  "count": 1,
+  "seconds": 3,
+  "liquidMl": 0
+}

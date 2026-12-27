@@ -55,9 +55,10 @@ public static class StationBars
         var burning = kiln.FuelSeconds > 0f && kiln.Lit ? Math.Clamp(kiln.BurnLeft / kiln.FuelSeconds, 0f, 1f) : 0f;
         var bars = new List<StationBar>
         {
-            new(kiln.Lit ? $"Fuel {Clock(kiln.Fuel * kiln.FuelSeconds + kiln.BurnLeft)}" : $"Fuel {kiln.Fuel}/{cap}",
+            new(kiln.Lit ? $"Fuel {Clock(KilnManager.BurnSecondsLeft(kiln))}" : $"Fuel {kiln.Fuel}/{cap}",
                 (kiln.Fuel + burning) / cap, StationBarKind.Fuel),
         };
+        if (kiln.Profile.LiquidCapMl > 0) bars.Add(TankBar(kiln.Profile.LiquidId, kiln.LiquidMl, kiln.Profile.LiquidCapMl));
         AddBake(bars, kiln.Bake);
         if (kiln.Profile.IsVessel)
         {
@@ -126,7 +127,7 @@ public static class StationBars
     private static void AddBake(List<StationBar> bars, KilnBakeChamber bake)
     {
         if (bake.InputCount > 0)
-            bars.Add(new StationBar($"{(HotMetals.CanHeat(bake.InputId) ? "Heating" : "Baking")} {Inventory.DisplayName(bake.InputId)} x{bake.InputCount}", bake.Progress01,
+            bars.Add(new StationBar($"{(bake.Recipe == null ? "Take out" : HotMetals.CanHeat(bake.InputId) ? "Heating" : "Baking")} {Inventory.DisplayName(bake.InputId)} x{bake.InputCount}", bake.Progress01,
                 StationBarKind.Progress));
         if (bake.ResultCount > 0)
             bars.Add(new StationBar($"{Inventory.DisplayName(bake.ResultId)} x{bake.ResultCount} ready", 1f, StationBarKind.Done));
@@ -147,6 +148,37 @@ public static class StationBars
         AddBake(bars, state.Heating);
         return bars;
     }
+
+    /// <summary>The bars of a coke oven: its fire, the batch (or what it lacks for one), what waits to be collected and the
+    /// liquid in its trough.</summary>
+    public static List<StationBar>? CokeOven(CokeOvenState? oven)
+    {
+        if (oven == null) return null;
+        var cap = Math.Max(1, oven.Profile.FuelCap);
+        var burning = oven is { Lit: true, FuelSeconds: > 0f } ? Math.Clamp(oven.BurnLeft / oven.FuelSeconds, 0f, 1f) : 0f;
+        var bars = new List<StationBar>
+        {
+            new(oven.Lit ? $"Fuel {Clock(oven.Fuel * oven.FuelSeconds + oven.BurnLeft)}" : $"Fuel {oven.Fuel}/{cap}",
+                (oven.Fuel + burning) / cap, StationBarKind.Fuel),
+        };
+        if (oven.Load > 0)
+        {
+            var load = $"{Inventory.DisplayName(oven.InputId)} x{oven.Load}";
+            bars.Add(new StationBar(oven switch
+            {
+                { Charges: 0, Recipe: { } recipe } => $"{load}, needs {recipe.InputCount}",
+                { Lit: true } => $"{load}, {Clock(oven.BatchSeconds - oven.Progress)} left",
+                _ => load,
+            }, oven.Progress01, StationBarKind.Progress));
+        }
+        if (oven.ResultCount > 0)
+            bars.Add(new StationBar($"{Inventory.DisplayName(oven.ResultId)} x{oven.ResultCount} ready", 1f, StationBarKind.Done));
+        bars.Add(TankBar(oven.Profile.LiquidId, oven.LiquidMl, oven.Profile.TankMl));
+        return bars;
+    }
+
+    private static StationBar TankBar(byte liquid, int ml, int capMl) =>
+        new($"{MetalName(liquid)} {ml}/{capMl} ml", ml / (float)Math.Max(1, capMl), StationBarKind.Progress);
 
     /// <summary>The bars of a vessel standing on the ground that holds liquid by the ml: how full it is, then one bar per
     /// liquid (its molten ml, and what is still unmelted). Null for a bucket, whose name says what is in it.</summary>

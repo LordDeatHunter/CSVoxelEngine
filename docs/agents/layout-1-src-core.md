@@ -626,6 +626,7 @@ OpenGLTest/
         OneOrManyConverter.cs  # reads a field holding one object or an array of them as an array (a blade's onHit)
         AlloyRecipeDefinition.cs # JSON shape of assets/data/recipes/alloy/<name>.json: result + parts
         CastRecipeDefinition.cs # (fired mold, material) -> result + cooling
+        DryBurnRecipeDefinition.cs # JSON shape of assets/data/recipes/dry_burn/<name>.json
         CookRecipeDefinition.cs # JSON shape of assets/data/recipes/cook/<name>.json
         CrushRecipeDefinition.cs # JSON shape of assets/data/recipes/crush/<name>.json (and quench, with its sfx)
         EntityDefinition.cs    # JSON shape of assets/data/entities/<name>.json
@@ -685,6 +686,8 @@ OpenGLTest/
       Recipes/                 # compiled craft, cook, crush, melt, cast, alloy and forge recipes
         AlloyRecipe.cs         # one alloy: a set of molten parts (material, ml) -> the same ml of the result
         CastRecipe.cs          # (fired mold, material) -> result + cooling
+        DryBurnLoader.cs       # loads recipes/dry_burn into the coke oven's recipes and ties the ovens to their liquid
+        DryBurnRecipe.cs       # one compiled dry-burn recipe: a charge, its product, seconds and ml of liquid
         CookRecipe.cs          # one compiled campfire recipe: raw input, cooked result and seconds on the fire
         CraftingRecipe.cs      # one compiled crafting recipe: what it makes and what one craft consumes
         CrushRecipe.cs         # one compiled quern recipe: crushable input and the crushed result
@@ -807,6 +810,8 @@ OpenGLTest/
         BloomeryLayout.cs      # the bloomery model's tapping arch and throat and where its fuel bed, blooms, ore
                                #   charge (ChargeStack), fire, glow and smoke lie; ToWorld onto a facing
         BloomeryProfile.cs     # a bloomery anchor's compiled `bloomery` object (caps, item ids, tuyere cells and IsTuyere)
+        CokeOvenLayout.cs      # the coke oven model's firebox, embers, trough and vent; ToWorld onto a facing
+        CokeOvenProfile.cs     # a coke oven anchor's compiled `cokeOven` object
         KilnLayout.cs          # one kiln model's opening (the stove's one cell, the kiln's, the furnace's) and its bowl (HasBowl), fire, fuel rows (FuelSlotLocal), ember bed,
                                #   flue and mouth spots, per structure size (Kiln 2, Furnace 3, ForSize), and
                                #   ToWorld onto a facing

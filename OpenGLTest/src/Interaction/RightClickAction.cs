@@ -351,6 +351,14 @@ internal sealed class RightClickAction
             return true;
         }
 
+        // Logs go into a coke oven by the armful, before the crouched placement would set one down against it
+        if (Interactions.CokeOvens.TryFillWithBlocks(maxDistance, player))
+        {
+            LocalPlayer.PunchSwing();
+            outcome = RightClickOutcome.Station;
+            return true;
+        }
+
         // A crouched click with a block in hand places it against whatever is aimed at and never works the block there,
         // so a chest goes on top of a machine, a chest or a door
         if (player.IsSneaking && player.Inventory.HeldItem is BlockItem)
@@ -408,6 +416,7 @@ internal sealed class RightClickAction
                                                   || Interactions.TryQuernInteract(maxDistance, player)
                                                   || Interactions.TryTakeStandingCrucible(maxDistance, player) || Interactions.TryTakeIngot(maxDistance, player)
                                                   || Interactions.TryKilnInteract(maxDistance, player) || Interactions.TryBloomeryInteract(maxDistance, player)
+                                                  || Interactions.CokeOvens.TryUse(maxDistance, player)
                                                   || Interactions.Upgrades.TryUse(maxDistance, player)
                                                   || Interactions.TryWorkStationInteract(maxDistance, player) || Interactions.TryVatInteract(maxDistance, player)
                                                   || Interactions.TryRackInteract(maxDistance, player)

@@ -28,12 +28,12 @@ public sealed class SteelChainTests
         ContentRegistry.WorkRecipes.Where(r => r.InputId == Profile.ResultId && r.ExtraId == 0).ToList();
 
     [Fact]
-    public void TheSmelteryCarburizesTheBloomeriesBloomWithABakedFuel()
+    public void TheSmelteryCarburizesTheBloomeriesBloomWithADryBurntFuel()
     {
         var profile = Profile;
         var bloomery = BlockType.Types.Values.Single(t => t.Bloomery != null).Bloomery!;
         Assert.Equal(bloomery.BloomId, profile.InputId);
-        Assert.Contains(ContentRegistry.BakeRecipes, r => r.ResultId == profile.CarburizerId);
+        Assert.Contains(ContentRegistry.DryBurnRecipes, r => r.ResultId == profile.CarburizerId);
         // The carburizer's result is the only way to the steel bloom, which nothing crafts
         Assert.Null(ContentRegistry.RecipeForResult(profile.ResultId));
         Assert.Null(ContentRegistry.WorkRecipeForResult(profile.ResultId));

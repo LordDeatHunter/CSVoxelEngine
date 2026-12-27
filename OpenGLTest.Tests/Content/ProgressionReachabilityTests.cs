@@ -199,6 +199,8 @@ public sealed class ProgressionReachabilityTests
         made.UnionWith(ContentRegistry.QuenchRecipes.Select(r => r.ResultId));
         made.UnionWith(ContentRegistry.CrushRecipes.SelectMany(r => r.Outputs.Select(o => o.Id)));
         made.UnionWith(ContentRegistry.BakeRecipes.Select(r => r.ResultId));
+        made.UnionWith(ContentRegistry.DryBurnRecipes.Select(r => r.ResultId));
+        made.UnionWith(ItemRegistry.All.Where(i => i.LiquidId != 0).Select(i => i.Id));
         made.UnionWith(ContentRegistry.CastRecipesList.Select(r => r.ResultId));
         foreach (var type in BlockType.Types.Values)
         {
@@ -294,6 +296,15 @@ public sealed class ProgressionReachabilityTests
             }
             foreach (var recipe in ContentRegistry.BakeRecipes)
                 grew |= Offer(recipe.ResultId, Max(baker, Z(recipe.InputId)));
+            var oven = AnyOf(blocks.Where(t => t.CokeOven != null).Select(t => t.Id));
+            foreach (var recipe in ContentRegistry.DryBurnRecipes)
+            {
+                var at = Max(oven, Z(recipe.InputId));
+                grew |= Offer(recipe.ResultId, at);
+                // What it sweats out is drawn with an empty bucket
+                foreach (var bucket in ItemRegistry.All.Where(i => recipe.LiquidMl > 0 && i.LiquidId == recipe.LiquidId && i.LiquidId != 0))
+                    grew |= Offer(bucket.Id, Max(at, Z(bucket.LiquidEmptiedId)));
+            }
             foreach (var recipe in ContentRegistry.MeltRecipes)
                 grew |= OfferMolten(recipe.MaterialId, Max(melter, Z(recipe.InputId)));
             foreach (var alloy in ContentRegistry.AlloyRecipes)

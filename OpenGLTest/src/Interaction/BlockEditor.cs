@@ -570,6 +570,8 @@ internal sealed class BlockEditor
             _kilns.Ensure(anchor, facing, anchorType.Id);
         if (anchorType.Bloomery != null)
             _world.Smithing.Bloomeries.Ensure(anchor, facing, anchorType.Id);
+        if (anchorType.CokeOven != null)
+            _world.Smithing.CokeOvens.Ensure(anchor, facing, anchorType.Id);
     }
 
     /// <summary>Runs right after a structure came down, so the managers that owned it can hand
@@ -582,6 +584,8 @@ internal sealed class BlockEditor
             _kilns.NotifyBlockRemoved(anchor, blockPos, _clientMode ? null : _dropManager);
         if (anchorType.Bloomery != null)
             _world.Smithing.Bloomeries.NotifyBlockRemoved(anchor, blockPos, _clientMode ? null : _dropManager);
+        if (anchorType.CokeOven != null)
+            _world.Smithing.CokeOvens.NotifyBlockRemoved(anchor, blockPos, _clientMode ? null : _dropManager);
     }
 
     // Scratch for ThudTree: the landed blocks, split into canopy and trunk

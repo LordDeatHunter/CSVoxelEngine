@@ -1,0 +1,9 @@
+{
+  // Coal coked.
+  "input": "item/coal",
+  "inputCount": 1,
+  "result": "item/coke",
+  "count": 1,
+  "seconds": 3,
+  "liquidMl": 50
+}

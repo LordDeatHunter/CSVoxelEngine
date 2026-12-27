@@ -718,7 +718,7 @@ public class World
             _chunkManager.Burning = Fires;
             _chunkManager.Campfires = _campfires;
             _chunkManager.HazardSearches = new HazardBudget();
-            _chunkManager.ManMadePointLights = new StationPointLights(_campfires, _kilns, _smithing.Bloomeries);
+            _chunkManager.ManMadePointLights = new StationPointLights(_campfires, _kilns, _smithing);
             if (serverMode)
             {
                 // No local player on a server: hover the camera (creative and flying, so mobs
@@ -795,7 +795,7 @@ public class World
                 ForestEntManager = new ForestEntManager(entType, _mobCaps);
             // The per-job components: each only stores its references here and reads this world lazily
             Strikes = new MobStrikes(this, _debris, Sounds, serverMode);
-            FluidPipes = new FluidPipeManager(_kilns, _casting);
+            FluidPipes = new FluidPipeManager(_kilns, _casting, _smithing.CokeOvens);
             Power = new PowerManager(cell => SteamSupply.Steams(_chunkManager, _kilns, cell,
                 at => FluidPipes.SuppliesWater(_chunkManager, at)));
             // A trip hammer's stroke is a hand's hammer hit on the work station under it, its gap the stroke's own length;

@@ -1,0 +1,9 @@
+{
+  // Bark, a poor load, but it is full of tar.
+  "input": "item/bark",
+  "inputCount": 8,
+  "result": "item/charcoal",
+  "count": 1,
+  "seconds": 2,
+  "liquidMl": 100
+}

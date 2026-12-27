@@ -24,12 +24,15 @@ internal static class VesselLinkResolver
 
     private static readonly List<(ushort Id, string Block, string Path)> Standing = [];
 
+    private static readonly List<(ushort Id, ItemDefinition.HoldsDefinition Holds, string Path)> Whole = [];
+
     /// <summary>Forgets every noted item, for a fresh content load.</summary>
     internal static void Clear()
     {
         Pending.Clear();
         Standing.Clear();
         Layers.Clear();
+        Whole.Clear();
     }
 
     /// <summary>Notes item <paramref name="id"/>'s vessel fields for <see cref="Resolve"/>.</summary>
@@ -37,6 +40,7 @@ internal static class VesselLinkResolver
     {
         if (definition.StandsAs != null) Standing.Add((id, definition.StandsAs, path));
         if (definition.FluidLayer != null) Layers.Add((id, definition.FluidLayer, path));
+        if (definition.Holds != null) Whole.Add((id, definition.Holds, path));
         var crucible = definition.Crucible;
         if (crucible == null && (definition.LiquidForms?.Count ?? 0) == 0) return;
         if (crucible != null && definition.LiquidForms != null)
@@ -51,6 +55,7 @@ internal static class VesselLinkResolver
     {
         ResolveStanding();
         ResolveLayers();
+        ResolveWhole();
         foreach (var type in BlockType.ById)
         {
             if (type?.TapHole is not { } hole) continue;
@@ -100,6 +105,22 @@ internal static class VesselLinkResolver
                     throw new InvalidOperationException(
                         $"Item '{path}' turns into '{form.SourceName}', which must be a crucible with a handle and emptyForm naming this item, heatproof for a hot material.");
             }
+        }
+    }
+
+    private static void ResolveWhole()
+    {
+        foreach (var (id, holds, path) in Whole)
+        {
+            if (ContentRegistry.MoltenMaterialByName(holds.Liquid ?? "") is not { Hot: false } liquid)
+                throw new InvalidOperationException($"Item '{path}' holds liquid '{holds.Liquid}', which is no cold molten material.");
+            if (holds.Ml is < 1 or > 10000)
+                throw new InvalidOperationException($"Item '{path}' holds {holds.Ml} ml; expected 1..10000.");
+            var item = ItemRegistry.ById[id];
+            item.LiquidId = liquid.Id;
+            item.LiquidMl = holds.Ml;
+            item.LiquidEmptiedId = ResolveItem(holds.Emptied ?? "", "holds.emptied", path);
+            item.FuelSeconds = liquid.BurnSeconds * holds.Ml / 1000f;
         }
     }
 

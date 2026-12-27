@@ -2,7 +2,7 @@
   // A boiler (plans/TODO.md P-19): a 2x2x2 structure of boiler_plating converted by a bare-hand right-click, a kiln of
   // its own that burns fuel (by hand or by pipe into its Fuel port) once lit; lit, with water against any of its cells or
   // piped to one, it steams a steam engine against it, and an alembic against it or at the end of a gas pipe
-  // (SteamSupply).
+  // (SteamSupply). Its fire also burns creosote, out of a tank a fluid pipe from a coke oven or a bucket fills.
   "name": "Boiler",
   "description": "Turns water and fuel into steam for a steam engine or an alembic.",
   "lore": "Fire below, water against any of its sides or through a pipe. While it has both it steams, and the steam costs nothing more, whether it drives one engine or a row of alembics.",
@@ -26,7 +26,7 @@
       { "min": [1.890625, 0.6875, 0.875], "max": [1.984375, 1.1875, 1.0625] }
     ]
   },
-  "kiln": { "fuelCap": 16, "fuels": "furnace_fuel", "boiler": true },
+  "kiln": { "fuelCap": 16, "fuels": "furnace_fuel", "boiler": true, "liquid": "creosote", "liquidMl": 4000 },
   "hasItem": false,
   "hardness": 6,
   "requiresTool": true,

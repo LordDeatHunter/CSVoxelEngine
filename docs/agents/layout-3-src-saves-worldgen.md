@@ -278,8 +278,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         BloomeryManager.cs     # bloomeries keyed by anchor: ore, fuel, heat, smelting, bellows presses at the tuyeres, the
                                #   integrity sweep, save and wire
         BloomeryRules.cs       # GL-free heat model: the band, decay, progress rate (backward when cold), landing heat
-        SmithingReadout.cs     # GL-free look-at status lines of a bloomery, a work station and a tanning vat
-        SmithingStations.cs    # the bloomeries, work stations and vats as one unit (World.Smithing): update, save, wire, and
+        CokeOvenManager.cs     # coke ovens keyed by anchor: fuel, load, products, creosote, the integrity sweep
+        CokeOvenSnapshots.cs   # their save rows and their part of the station snapshot
+        CokeOvenState.cs       # one oven's contents and the batch rules
+        SmithingReadout.cs     # GL-free look-at status lines of a bloomery, a coke oven, a work station and a tanning vat
+        SmithingStations.cs    # the bloomeries, coke ovens, work stations and vats as one unit (World.Smithing): update, save, wire, and
                                #   Select (a recipe pick)
       WorkStations/            # the work station, namespace VoxelEngine.Simulation.WorkStations (see "Work stations")
         WorkStationManager.cs  # anvils, fleshing beams and leather tables keyed by cell: a stack of one input (stack, take

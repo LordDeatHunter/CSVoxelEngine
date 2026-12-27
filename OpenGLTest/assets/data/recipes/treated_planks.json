@@ -1,0 +1,9 @@
+{
+  // One bucket of creosote soaks a stack of planks; the bucket comes back.
+  "result": "block/treated_planks",
+  "count": 8,
+  "ingredients": [
+    { "item": "block/oak_planks", "count": 8 },
+    { "tag": "creosote_buckets", "count": 1 }
+  ]
+}

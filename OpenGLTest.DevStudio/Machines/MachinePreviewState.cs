@@ -139,6 +139,8 @@ public sealed class MachinePreviewState : IPreviewDriver
             var yaw = KilnRenderer.OpeningYaw(Shape);
             if (type.Kiln is { Layout: var layout })
                 return [new EmberBed(layout.ToWorld(Vector3.Zero, Shape, layout.EmberLocal), layout.EmberSize, yaw, 1f)];
+            if (type.CokeOven != null)
+                return [new EmberBed(CokeOvenLayout.ToWorld(Vector3.Zero, Shape, CokeOvenLayout.EmberLocal), CokeOvenLayout.EmberSize, yaw, 1f)];
             // At full heat, as well-pumped bellows keep it
             var glow = BloomeryRules.GlowAlpha(1f);
             return
@@ -168,7 +170,7 @@ public sealed class MachinePreviewState : IPreviewDriver
         Work = type.ArcanaWork is { } work ? new ArcanaWorkPreview(work.Kind) : null;
         Modes = Work != null ? Work.Modes
             : PartCount > 0 ? PartModes
-            : type.Kiln != null || type.Bloomery != null ? HearthModes
+            : type.Kiln != null || type.Bloomery != null || type.CokeOven != null ? HearthModes
             : StillModes;
         // The mode stays from one block to the next where both have it
         if (!Modes.Contains(Mode)) Mode = Modes[0];

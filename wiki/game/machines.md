@@ -3,7 +3,7 @@
 Past bronze, the work that wore your arms out can turn by itself. A **power source** spins **shafts**, the shafts carry
 the turn to **machines**, and **pipes** move what the machines need and make between chests, machines and the stations
 of [From fire to steel](/game/metalworking). Every machine is put together at a [workbench](/game/blocks/workbench), from
-[plates](/game/metalworking#_7-the-anvil) hammered on the anvil.
+[plates](/game/metalworking#_8-the-anvil) hammered on the anvil.
 
 The quest book ([P]) follows this page on its **Primitive machines** page; each section below names its quests.
 
@@ -97,7 +97,8 @@ to cool them.
   every stroke, so nobody has to jump on it.
 - The [boiler](/game/structures/boiler) is a 2×2×2 structure of boiler plating that burns fuel like a kiln. Lit, with water
   against it or piped to it, it steams a [steam engine](/game/blocks/steam_engine) set against it, the strongest source.
-  The water is never used up.
+  The water is never used up. A fluid pipe pulling from a [coke oven](/game/structures/coke_oven) keeps its fire fed with
+  creosote.
 
 <RecipeCard kind="forge" id="steel_gear" />
 <RecipeCard kind="craft" id="sawmill" />
@@ -120,6 +121,7 @@ cycles through them:
 | Station | Ports |
 |---|---|
 | Kiln, smeltery, boiler | Fuel, Melt, Bake / Baked, Carburizer / Steel |
+| Coke oven | Load, Fuel, Charred |
 | Bloomery | Ore, Fuel, Bloom |
 | Campfire | Food, Cooked |
 | Quern | Grind |

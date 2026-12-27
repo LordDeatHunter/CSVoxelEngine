@@ -33,6 +33,7 @@ internal static class KilnSnapshots
                 Fuel = state.Fuel,
                 FuelItem = SaveNames.NameOf(state.FuelItemId),
                 FuelSeconds = state.FuelSeconds,
+                LiquidMl = state.LiquidMl,
                 Lit = state.Lit,
                 BurnLeft = state.BurnLeft,
                 Crucible = state.HasCrucible ? SaveNames.NameOf(state.CrucibleItemId) : null,
@@ -82,6 +83,7 @@ internal static class KilnSnapshots
                 Facing = data.Facing,
                 Fuel = data.Fuel,
                 FuelSeconds = data.FuelSeconds,
+                LiquidMl = Math.Clamp(data.LiquidMl, 0, KilnManager.ProfileOf(anchor).LiquidCapMl),
                 Lit = data.Lit,
                 BurnLeft = data.BurnLeft,
                 MeltLeft = data.MeltLeft,
@@ -177,6 +179,7 @@ internal static class KilnSnapshots
             writer.Write((byte)state.Fuel);
             writer.WriteId(state.FuelItemId);
             writer.Write(state.FuelSeconds);
+            writer.Write((ushort)state.LiquidMl);
             writer.Write(state.Lit);
             writer.Write(state.BurnLeft);
             writer.Write(state.HasCrucible);
@@ -213,6 +216,7 @@ internal static class KilnSnapshots
                 Fuel = reader.ReadByte(),
                 FuelItemId = BlockTables.RequireAssigned(reader.ReadId()),
                 FuelSeconds = StationNetCodec.ReadFinite(reader),
+                LiquidMl = reader.ReadUInt16(),
                 Lit = reader.ReadBool(),
                 BurnLeft = StationNetCodec.ReadFinite(reader),
                 HasCrucible = reader.ReadBool(),

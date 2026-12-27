@@ -1,0 +1,42 @@
+{
+  // The coke oven: a tower 2x2 and 4 high, built bottom to top from stone bricks (the firebox, its mouth on north), two
+  // layers of fire brick blocks (the closed chamber) and bronze plating (the cap with its hatch), and converted in place
+  // like every structure. This cell, the first of the pattern, is the anchor and carries the model
+  // (tools/generate-coke-oven-model.py); the other fifteen hold coke_oven_part, and taking one down gives every cell its
+  // own block back. CokeOvenManager runs it: any fuel burns in the firebox, a batch dry-burns in the chamber above
+  // (recipes/dry_burn), and what the batch sweats out runs into the trough as creosote.
+  "name": "Coke Oven",
+  "description": "Dry-burns a sealed batch: coal into coke, logs into charcoal. The fire goes in below, the batch above, and creosote runs into the trough.",
+  "lore": "Shut the air out and heat drives off everything in coal or wood but the carbon. A full batch chars as one, so a full oven is quicker than a covered pile of as many logs. Crouch as you load it to put in all that fits. The tar that sweats out drips down the pipe into the trough: draw it with an empty bucket, or pull it out with a fluid pipe. A full trough never stops the oven, the rest burns off.",
+  "model": "block/coke_oven",
+  "renderer": "multiblock",
+  "multiblock": {
+    "part": "block/coke_oven_part",
+    "key": { "S": "block/stone_bricks", "F": "block/fire_bricks", "B": "block/bronze_plating" },
+    "layers": [["SS", "SS"], ["FF", "FF"], ["FF", "FF"], ["BB", "BB"]],
+    // Plinth, firebox, trough, the two steps of the shaft, the cap, its hatch, the vent and the creosote pipe
+    "boxes": [
+      { "min": [0, 0, 0], "max": [2, 0.1875, 2] },
+      { "min": [0.3125, 0.1875, 0.125], "max": [1.9375, 1.0625, 1.875] },
+      { "min": [0, 0.1875, 0.5], "max": [0.3125, 0.8125, 1.5] },
+      { "min": [0.1875, 1.0625, 0.1875], "max": [1.8125, 2.125, 1.8125] },
+      { "min": [0.3125, 2.125, 0.3125], "max": [1.6875, 2.9375, 1.6875] },
+      { "min": [0.21875, 2.9375, 0.21875], "max": [1.78125, 3.3125, 1.78125] },
+      { "min": [0.4375, 3.3125, 0.4375], "max": [1.5625, 3.5, 1.5625] },
+      { "min": [0.625, 3.5, 0.5], "max": [1.25, 3.6875, 1.125] },
+      { "min": [1.1875, 3.3125, 1.1875], "max": [1.6875, 4, 1.6875] },
+      { "min": [0.0625, 0.8125, 0.875], "max": [0.25, 3.28125, 1.125] }
+    ]
+  },
+  // The batch is up to loadCap charges of one recipe, burnt together: kindleSeconds and then the recipe's seconds a charge
+  "cokeOven": { "loadCap": 16, "fuelCap": 8, "kindleSeconds": 40, "liquid": "creosote", "tankMl": 4000 },
+  "hasItem": false,
+  "hardness": 5,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "sfx": "hit_rock",
+  // The shape stands inside its cells, so no cell hides a neighbor's face or darkens the ground around it
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true }
+}

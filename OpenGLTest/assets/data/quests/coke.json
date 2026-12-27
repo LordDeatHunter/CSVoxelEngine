@@ -1,10 +1,10 @@
 {
   "title": "Cooking Coal",
-  "description": "Bake coal or charcoal into coke in the kiln's bake chamber (sneak as you load it, or it feeds the fire). The bloomery burns nothing else.",
+  "description": "Put fuel in the coke oven's firebox and coal or charcoal in the chamber above it, then light it. A batch chars all at once, so fill it: crouch to load all that fits. The bloomery burns nothing but coke.",
   "icon": "item/coke",
   "page": "metalworks",
-  "pos": [6, 10.5],
-  "parents": ["kiln"],
+  "pos": [10.5, 10.75],
+  "parents": ["coke_oven"],
   "requirements": [
     { "type": "obtain", "item": "item/coke", "count": 4 }
   ]

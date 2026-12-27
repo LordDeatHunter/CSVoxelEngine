@@ -91,6 +91,9 @@ public static class ContentRegistry
     /// <summary>The ore washer's recipes (<c>recipes/wash</c>, the quern's schema with byproducts): crushed ore into washed
     /// ore and a trace's flecks.</summary>
     internal static readonly List<CrushRecipe> WashRecipes = [];
+
+    /// <summary>The coke oven's recipes (<c>recipes/dry_burn</c>), one an input.</summary>
+    internal static readonly List<DryBurnRecipe> DryBurnRecipesList = [];
     internal static readonly List<MoltenMaterial> MoltenMaterialsList = [];
     internal static readonly List<MeltRecipe> MeltRecipes = [];
     internal static readonly List<CastRecipe> CastRecipes = [];
@@ -187,11 +190,13 @@ public static class ContentRegistry
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "quench"), QuenchRecipes, "Quench");
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "saw"), SawRecipes, "Saw");
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "wash"), WashRecipes, "Wash");
+        DryBurnLoader.Load(Path.Combine(assetsRoot, "data", "recipes", "dry_burn"));
         RecipeLoader.LoadMoltenMaterials(Path.Combine(assetsRoot, "data", "molten"));
         RecipeLoader.LoadMeltRecipes(Path.Combine(assetsRoot, "data", "recipes", "melt"));
         RecipeLoader.LoadCastRecipes(Path.Combine(assetsRoot, "data", "recipes", "cast"));
         RecipeLoader.LoadAlloyRecipes(Path.Combine(assetsRoot, "data", "recipes", "alloy"));
         VesselLinkResolver.Resolve();
+        DryBurnLoader.ResolveLiquids();
         RecipeLoader.LoadWorkRecipes(Path.Combine(assetsRoot, "data", "recipes"));
         MeltSalvage.AddRecipes();
         EntityLoader.LoadEntities(assetsRoot);
@@ -536,6 +541,17 @@ public static class ContentRegistry
         return null;
     }
 
+    /// <summary>Every dry-burn recipe of the coke oven.</summary>
+    public static IReadOnlyList<DryBurnRecipe> DryBurnRecipes => DryBurnRecipesList;
+
+    /// <summary>The coke oven's recipe taking this id, or null when it does not dry-burn.</summary>
+    public static DryBurnRecipe? DryBurnRecipeForInput(ushort id)
+    {
+        foreach (var recipe in DryBurnRecipesList)
+            if (recipe.InputId == id) return recipe;
+        return null;
+    }
+
     /// <summary>The item that stands for a molten material in a list (a smeltery's metal cards): the one that melts into
     /// it named <c>*_ingot</c>, else the first that melts into it, else 0.</summary>
     public static ushort IconOfMaterial(byte materialId)
@@ -673,6 +689,7 @@ public static class ContentRegistry
         QuenchRecipes.Clear();
         SawRecipes.Clear();
         WashRecipes.Clear();
+        DryBurnRecipesList.Clear();
         MoltenMaterialsList.Clear();
         MeltRecipes.Clear();
         CastRecipes.Clear();

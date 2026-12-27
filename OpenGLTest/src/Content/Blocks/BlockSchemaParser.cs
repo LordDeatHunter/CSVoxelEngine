@@ -445,7 +445,11 @@ internal static class BlockSchemaParser
         {
             FuelTag = definition.Fuels, BakeCap = bakeCap, ReheatCap = ParseReheatCap(definition.ReheatCap, path), VesselMl = vesselMl, Boiler = definition.Boiler ?? false,
             Carburize = ParseCarburize(definition.Carburize, profile.CanAlloy, multiblockSize, path),
+            LiquidName = definition.Liquid, LiquidCapMl = definition.LiquidMl ?? 0,
         };
+        if ((profile.LiquidName == null) != (profile.LiquidCapMl == 0) || profile.LiquidCapMl is < 0 or > CokeOvenProfile.MaxTankMl)
+            throw new InvalidOperationException(
+                $"Block '{path}' has kiln.liquid '{definition.Liquid}' and kiln.liquidMl {definition.LiquidMl}; a tank needs both, 1..{CokeOvenProfile.MaxTankMl} ml.");
 
         // A kiln that is no multiblock is a one-cell stove
         if (multiblockSize == 0) return profile with { Layout = KilnLayout.Stove };
@@ -521,6 +525,24 @@ internal static class BlockSchemaParser
         catch (ArgumentException e)
         {
             throw new InvalidOperationException($"Block '{path}' has a bloomery object with {e.Message}", e);
+        }
+    }
+
+    /// <summary>Reads a coke oven anchor's <c>cokeOven</c> object into its <see cref="CokeOvenProfile"/>; anything it
+    /// refuses, or a structure its model does not fit, throws naming the file. Null for a block that is no coke
+    /// oven.</summary>
+    internal static CokeOvenProfile? ParseCokeOven(BlockDefinition.CokeOvenDefinition? definition, MultiblockPlan? plan, string path)
+    {
+        if (definition == null) return null;
+        if (plan?.Size != CokeOvenLayout.Volume)
+            throw new InvalidOperationException($"Block '{path}' is a coke oven of {plan?.Size} cells, but its layout is {CokeOvenLayout.Volume}.");
+        try
+        {
+            return CokeOvenProfile.Create(definition.LoadCap, definition.FuelCap, definition.KindleSeconds, definition.Liquid, definition.TankMl);
+        }
+        catch (ArgumentException e)
+        {
+            throw new InvalidOperationException($"Block '{path}' has a cokeOven object with {e.Message}", e);
         }
     }
 

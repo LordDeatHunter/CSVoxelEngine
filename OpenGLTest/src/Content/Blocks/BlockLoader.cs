@@ -240,6 +240,7 @@ internal static class BlockLoader
             // A multiblock anchor turns about the axis across its opening, which its facing already names
             Power = BlockSchemaParser.ParsePower(definition.Power, axisFromFace || renderer == BlockRenderer.Multiblock, path),
             Bloomery = BlockSchemaParser.ParseBloomery(definition.Bloomery, hearthEdge, path),
+            CokeOven = BlockSchemaParser.ParseCokeOven(definition.CokeOven, multiblockPlan, path),
             WorkStation = BlockSchemaParser.ParseWorkStation(definition.Workstation, renderer, path,
                 BlockSounds.PlaceGroupFor(ResolveSfx(path, definition.Sfx, warn: false))),
             Tanning = BlockSchemaParser.ParseTanning(definition.Tanning, renderer, path),

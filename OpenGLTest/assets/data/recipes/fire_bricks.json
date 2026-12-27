@@ -1,0 +1,7 @@
+{
+  "result": "block/fire_bricks",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/fire_brick", "count": 4 }
+  ]
+}

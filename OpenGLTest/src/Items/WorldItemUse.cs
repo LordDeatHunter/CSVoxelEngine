@@ -336,11 +336,13 @@ internal sealed class WorldItemUse : IItemUseWorld
     bool IItemUseWorld.CanIgniteKiln(int x, int y, int z) =>
         Interactions.TryTrackKilnAt(x, y, z, out var anchor) && _kilns.CanIgnite(anchor)
         || Interactions.TryTrackBloomeryAt(x, y, z, out var bloomery) && _world.Smithing.Bloomeries.CanIgnite(bloomery)
+        || Interactions.CokeOvens.TryTrackAt(x, y, z, out var oven) && _world.Smithing.CokeOvens.CanIgnite(oven)
         || _world.CharcoalPiles.CanIgnite(_chunkManager, (x, y, z));
 
     bool IItemUseWorld.IgniteKiln(int x, int y, int z) =>
         Kindled(Interactions.TryTrackKilnAt(x, y, z, out var anchor) && _kilns.Ignite(anchor)
             || Interactions.TryTrackBloomeryAt(x, y, z, out var bloomery) && _world.Smithing.Bloomeries.Ignite(bloomery)
+            || Interactions.CokeOvens.TryTrackAt(x, y, z, out var oven) && _world.Smithing.CokeOvens.Ignite(oven)
             || _world.CharcoalPiles.Ignite(_chunkManager, (x, y, z)),
             x, y, z);
 

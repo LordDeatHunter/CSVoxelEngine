@@ -12,4 +12,8 @@ public static class StationFuel
     /// (null takes any fuel).</summary>
     public static bool Accepts(string? fuelTag, Item fuel) =>
         fuel.FuelSeconds > 0f && (fuelTag == null || ContentRegistry.IsInTag(fuelTag, fuel.Id));
+
+    /// <summary>Whether a stored unit of <paramref name="fuelId"/> lies in the hearth as itself, to be seen and to drop when
+    /// the hearth breaks. A bucket of liquid does not: it went back to the player when it was poured in.</summary>
+    public static bool IsSolid(ushort fuelId) => ItemRegistry.TryGet(fuelId) is not { LiquidId: not 0 };
 }

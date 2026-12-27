@@ -754,6 +754,10 @@ public sealed class BlockDefinition
     /// <see cref="Kiln"/>.</summary>
     public BloomeryDefinition? Bloomery { get; set; }
 
+    /// <summary>Marks a multiblock anchor as a coke oven (dry-burns a sealed batch) and sizes it. Only legal on the
+    /// <c>"multiblock"</c> renderer, and never together with <see cref="Kiln"/> or <see cref="Bloomery"/>.</summary>
+    public CokeOvenDefinition? CokeOven { get; set; }
+
     /// <summary>Marks the block as a work station (an anvil, a fleshing beam, a leather table): a stack of one input
     /// lies on it and its tool works a recipe from its folder out of the stack. Only legal on a plain model block.</summary>
     public WorkStationDefinition? Workstation { get; set; }
@@ -1223,6 +1227,13 @@ public sealed class BlockDefinition
         /// crucible).</summary>
         public int? VesselMl { get; set; }
 
+        /// <summary>A cold molten material with <c>burnSeconds</c> its fire also burns, out of a tank of its own that a
+        /// fluid pipe or a bucket fills. Needs <see cref="LiquidMl"/>.</summary>
+        public string? Liquid { get; set; }
+
+        /// <summary>Milliliters of <see cref="Liquid"/> the tank holds, 1..60000.</summary>
+        public int? LiquidMl { get; set; }
+
         /// <summary>How a smeltery carburizes iron blooms into steel; null when it does not.</summary>
         public CarburizeDefinition? Carburize { get; set; }
     }
@@ -1241,6 +1252,26 @@ public sealed class BlockDefinition
         /// <summary>A found part the carburizer needs fitted (a right-click with it on the smeltery) before anything
         /// packs into it; optional.</summary>
         public FittingDefinition? Fitting { get; set; }
+    }
+
+    /// <summary>The <c>"cokeOven"</c> object of a coke oven anchor; every field is required
+    /// (<see cref="Stations.CokeOvenProfile"/>).</summary>
+    public sealed class CokeOvenDefinition
+    {
+        /// <summary>Charges of one recipe a batch holds, 1..64.</summary>
+        public int LoadCap { get; set; }
+
+        /// <summary>Units of fuel the firebox holds, 1..64.</summary>
+        public int FuelCap { get; set; }
+
+        /// <summary>Seconds of fire every batch takes on top of its charges.</summary>
+        public float KindleSeconds { get; set; }
+
+        /// <summary>The cold molten material its batches sweat out.</summary>
+        public string? Liquid { get; set; }
+
+        /// <summary>Milliliters of it the trough holds, 1..60000.</summary>
+        public int TankMl { get; set; }
     }
 
     /// <summary>The <c>"bloomery"</c> object of a bloomery anchor: <c>{"oreCap": 4, "fuelCap": 4}</c>, both

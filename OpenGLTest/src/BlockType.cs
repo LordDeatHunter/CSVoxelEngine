@@ -639,6 +639,10 @@ public sealed record BlockType
     /// bloomery. Only ever set on a <see cref="BlockRenderer.Multiblock"/> block.</summary>
     public BloomeryProfile? Bloomery { get; init; }
 
+    /// <summary>The coke oven profile of this multiblock anchor (its <c>cokeOven</c> object), or null when it is no coke
+    /// oven.</summary>
+    public CokeOvenProfile? CokeOven { get; init; }
+
     /// <summary>The work station profile of this block (its <c>workstation</c> object: an anvil, a fleshing beam, a
     /// leather table), or null when it is none (<see cref="Simulation.WorkStations.WorkStationManager"/>).</summary>
     public WorkStationProfile? WorkStation { get; init; }

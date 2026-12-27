@@ -41,8 +41,8 @@ public static class PipeShape
 
     /// <summary>Whether block <paramref name="id"/> is a container a <paramref name="kind"/> pipe reaches into: for an item
     /// pipe a chest, a stamp mill, a sawmill or any station with a port (<see cref="StationPortCatalog"/>); for a fluid pipe a
-    /// fluid, a fluid outlet, a tanning vat, an ore washer, a smeltery (a kiln that is its own vessel) or a boiler (any of
-    /// either's cells), or a cast mold or basin; for a gas pipe an alembic (either half), an orb table or a boiler (any of its
+    /// fluid, a fluid outlet, a tanning vat, an ore washer, a smeltery (a kiln that is its own vessel), a coke oven or a boiler
+    /// (any of their cells), or a cast mold or basin; for a gas pipe an alembic (either half), an orb table or a boiler (any of its
     /// cells), whose steam it carries (<c>SteamPipes</c>).</summary>
     public static bool IsPort(PipeKind kind, ushort id) => BlockType.ById[id] is { } type && kind switch
     {
@@ -50,7 +50,7 @@ public static class PipeShape
                          || StationPortCatalog.PortsOf(id).Count > 0,
         PipeKind.Fluid => type.Fluid || type.FluidOutlet || type.Tanning != null || ContentRegistry.IsCastMold(id)
                           || type.Power?.Machine == MachineKind.Wash
-                          || AnchorOf(type)?.Kiln is { IsVessel: true } || IsBoiler(id),
+                          || AnchorOf(type)?.Kiln is { IsVessel: true } || AnchorOf(type)?.CokeOven != null || IsBoiler(id),
         PipeKind.Gas => ArcanaWorkProfile.Of(id) != null || IsBoiler(id),
         _ => false,
     };

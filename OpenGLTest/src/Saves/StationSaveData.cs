@@ -38,6 +38,9 @@ public sealed class StationSaveData
     /// <summary>The bloomeries (iron smelters), keyed by anchor cell.</summary>
     public List<BloomeryData>? Bloomeries { get; set; }
 
+    /// <summary>The coke ovens, keyed by anchor cell.</summary>
+    public List<CokeOvenData>? CokeOvens { get; set; }
+
     /// <summary>The work stations (anvils, fleshing beams, leather tables) with something lying on them.</summary>
     public List<AnvilData>? Anvils { get; set; }
 
@@ -515,6 +518,9 @@ public sealed class StationSaveData
         /// <summary>A smeltery's carburizer as [blooms, coke, finished steel blooms], null when empty.</summary>
         public int[]? Carburize { get; set; }
         public float CarburizeProgress { get; set; }
+
+        /// <summary>Milliliters of liquid fuel in a boiler's tank.</summary>
+        public int LiquidMl { get; set; }
         public float CarburizeHeat { get; set; }
 
         /// <summary>Whether a carburizing smeltery's part (the sealed retort) is fitted; absent in a save from before
@@ -554,6 +560,29 @@ public sealed class StationSaveData
 
         /// <summary>How many of <see cref="Heated"/> wait.</summary>
         public int HeatedCount { get; set; }
+    }
+
+    /// <summary>One coke oven, keyed by its anchor cell.</summary>
+    public sealed class CokeOvenData
+    {
+        public int[]? Cell { get; set; }
+        public string? Anchor { get; set; }
+        public int Facing { get; set; }
+
+        /// <summary>What the chamber holds, by content name; absent when empty.</summary>
+        public string? Input { get; set; }
+        public int Load { get; set; }
+        public string? FuelItem { get; set; }
+        public int Fuel { get; set; }
+        public float FuelSeconds { get; set; }
+        public bool Lit { get; set; }
+        public float BurnLeft { get; set; }
+        public float Progress { get; set; }
+
+        /// <summary>What a finished batch left, by content name; absent when nothing waits.</summary>
+        public string? Result { get; set; }
+        public int ResultCount { get; set; }
+        public int LiquidMl { get; set; }
     }
 
     /// <summary>One work station (an anvil, a fleshing beam, a leather table) with something on it. The class and its

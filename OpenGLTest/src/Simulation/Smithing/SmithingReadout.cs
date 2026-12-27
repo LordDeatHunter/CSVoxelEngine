@@ -35,6 +35,15 @@ public static class SmithingReadout
         return BloomeryManager.HasWork(state) && state.Fuel > 0 ? text + "   (strike to light)" : text;
     }
 
+    /// <summary>The status line of a coke oven: what to do with it next.</summary>
+    public static string CokeOven(CokeOvenState state)
+    {
+        if (state.Lit) return state.Charges > 0 ? $"Dry-burning {(int)(state.Progress01 * 100f)}%" : "Burning out";
+        if (state.ResultCount > 0) return $"{Inventory.DisplayName(state.ResultId)} x{state.ResultCount} - empty hand collects";
+        if (state.Charges == 0) return "Load coal or wood above, fuel below";
+        return state.Fuel == 0 ? "Needs fuel in the firebox" : "Strike to light";
+    }
+
     /// <summary>The status line of a tanning vat: the waiting result, the batch's progress or what it lacks, or what
     /// it holds while no batch is in; null when it holds nothing.</summary>
     public static string? Vat(TanningVatManager.VatState state)

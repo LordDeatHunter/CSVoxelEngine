@@ -278,6 +278,7 @@ internal sealed class LeftClickAction
                 ? _world.Kilns.StateAt((int)furnace.X, (int)furnace.Y, (int)furnace.Z)
                 : null);
         if (type.Bloomery != null) return StationBars.Bloomery(_world.Smithing.Bloomeries.StateAt(ax, ay, az));
+        if (type.CokeOven != null) return StationBars.CokeOven(_world.Smithing.CokeOvens.StateAt(anchor));
         if (type.WorkStation != null) return StationBars.WorkStation(_world.Smithing.WorkStations.StateAt(x, y, z));
         if (type.Tanning != null) return StationBars.Vat(_world.Smithing.Vats.StateAt(x, y, z));
         if (type.Drying != null) return DryingReadout.Bars(_world.Smithing.Racks.StateAt(x, y, z));
@@ -300,13 +301,14 @@ internal sealed class LeftClickAction
         return 0;
     }
 
-    // The status line of the arcana work, bloomery, work station, tanning vat, drying rack, machine or quern under the crosshair, null for anything else
+    // The status line of the arcana work, bloomery, coke oven, work station, tanning vat, drying rack, machine or quern under the crosshair, null for anything else
     private string? IronWorksDetail(ushort blockId, Vector3 anchor, int x, int y, int z)
     {
         var type = BlockType.ById[blockId];
         if (ArcanaWorkProfile.Of(blockId) != null) return ArcanaWorksReadout.Detail(_world.Works, _chunkManager, blockId, (x, y, z));
         if (type?.Bloomery != null && _world.Smithing.Bloomeries.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z) is { } bloomery)
             return SmithingReadout.Bloomery(bloomery);
+        if (type?.CokeOven != null && _world.Smithing.CokeOvens.StateAt(anchor) is { } oven) return SmithingReadout.CokeOven(oven);
         if (type?.WorkStation != null && _world.Smithing.WorkStations.StateAt(x, y, z) is { } station)
             return SmithingReadout.WorkStation(station);
         if (type?.Tanning != null && _world.Smithing.Vats.StateAt(x, y, z) is { } vat)

@@ -168,6 +168,25 @@ public sealed class KilnBakeTests
     }
 
     [Fact]
+    public void ALoadNoRecipeBakesAnymoreComesBackOutOfAnOldKiln()
+    {
+        var anchor = new Vector3(2, 2, 2);
+        var (manager, kilns, drops) = ConvertedKiln(anchor);
+        Light(kilns, anchor, FullHearth(kilns, anchor));
+        // Coal half baked into coke by a kiln from before the coke oven
+        var bake = kilns.StateAt(2, 2, 2)!.Bake;
+        var coal = ContentRegistry.RequireItem("coal").Id;
+        (bake.InputId, bake.InputCount, bake.BakeLeft) = (coal, 3, 5f);
+
+        kilns.Update(30f, manager, drops);
+
+        var output = new List<ushort>();
+        Assert.True(kilns.TryCollectBake(anchor, output));
+        Assert.Equal(Enumerable.Repeat(coal, 3), output);
+        Assert.Equal(0, bake.InputCount);
+    }
+
+    [Fact]
     public void AStructureThatNamesItsFuelsBurnsNothingElse()
     {
         var fueled = BlockType.Types.Values.Where(t => t.Kiln?.FuelTag != null).ToList();

@@ -7,7 +7,7 @@ namespace VoxelEngine.Simulation;
 
 /// <summary>
 /// A kiln's bake chamber (<c>recipes/bake</c>): beside the crucible a lit kiln bakes solid charges, raw fire bricks into
-/// fire bricks and coal into coke. It holds up to the profile's <see cref="Content.Stations.KilnProfile.BakeCap"/>
+/// fire bricks. It holds up to the profile's <see cref="Content.Stations.KilnProfile.BakeCap"/>
 /// units of one input, bakes them one at a time while the kiln burns (pausing, never losing progress, when it goes out)
 /// and keeps what it baked until it is collected; a load whose result would mix with a different waiting result is
 /// refused. A cold metal piece loaded here comes out as its hot form (<see cref="HotMetals.ReheatRecipeFor"/>); a smeltery
@@ -85,11 +85,18 @@ public sealed class KilnBakeChamber
         }
     }
 
-    /// <summary>Hands every waiting result to <paramref name="output"/> (one id per unit) and empties it. False when
-    /// nothing waits.</summary>
+    /// <summary>Hands every waiting result to <paramref name="output"/> (one id per unit) and empties it, and so an input
+    /// nothing here bakes anymore (coal loaded before coke moved to the coke oven). False when nothing waits.</summary>
     public bool TryCollect(List<ushort> output)
     {
-        if (ResultCount <= 0) return false;
+        var stranded = InputCount > 0 && Recipe == null;
+        if (stranded)
+        {
+            for (var i = 0; i < InputCount; i++)
+                output.Add(InputId);
+            (InputId, InputCount, BakeLeft) = (0, 0, 0f);
+        }
+        if (ResultCount <= 0) return stranded;
         for (var i = 0; i < ResultCount; i++)
             output.Add(ResultId);
         ResultCount = 0;
