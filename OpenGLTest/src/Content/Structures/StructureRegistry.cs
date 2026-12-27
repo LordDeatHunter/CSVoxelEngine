@@ -16,6 +16,9 @@ public static class StructureRegistry
     /// inside their structure's own extent, never through the placements' chunk reach.</summary>
     public const int MaxRoomSize = 33;
 
+    /// <summary>The largest footprint edge a sky home may have: <c>SkyHomes</c> knows its sites' own reach.</summary>
+    public const int MaxHomeSize = 25;
+
     /// <summary>The tallest a template may be.</summary>
     public const int MaxHeight = 24;
 

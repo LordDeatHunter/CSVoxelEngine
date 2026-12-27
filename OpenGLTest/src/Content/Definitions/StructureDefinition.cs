@@ -29,7 +29,9 @@ public sealed class StructureDefinition
     /// <summary>Index of the layer whose cells sit on the anchor's floor level (default 0): the layers under it are dug in.</summary>
     public int? GroundLayer { get; set; }
 
-    /// <summary>Palette key to a block name, or to an object <c>{"block": name, "facing": north|south|west|east}</c>.</summary>
+    /// <summary>Palette key to a block name, or to an object <c>{"block": name, "facing": north|south|west|east}</c> or
+    /// <c>{"block": name, "stage": n}</c>; one cell of a multiblock is
+    /// <c>{"block": anchor, "facing": side its opening looks to, "cell": [x, y, z]}</c>, the cell counted from its lowest corner.</summary>
     public Dictionary<string, JsonElement>? Palette { get; set; }
 
     /// <summary>The layers, bottom first.</summary>

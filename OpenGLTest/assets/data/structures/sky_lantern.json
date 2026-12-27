@@ -1,0 +1,26 @@
+{
+  // A lantern on a stone post, along a hamlet's paths.
+  // Drawn by tools/build-sky-homes.py.
+  "kind": "skyHome",
+  "groundLayer": 1,
+  "palette": {
+    "a": "skystone_bricks",
+    "b": "skystone_bricks_wall",
+    "c": "windcedar_fence",
+    "d": {"block": "paper_lantern", "stage": 1}
+  },
+  "layers": [
+    [
+      "a"
+    ],
+    [
+      "b"
+    ],
+    [
+      "c"
+    ],
+    [
+      "d"
+    ]
+  ]
+}
