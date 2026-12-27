@@ -217,6 +217,15 @@ Release, warm, default seed, `TerrainGenerator.Compute(waterfalls: false)` over 
 The crack water guard (`FrostCracks.ClearOfWater`, a 9x9 square of `WaterLevelAt` per crack column) cost +60% sampled
 per column; the per-chunk `CrackWaterMemo` brought it down to the +9%.
 
+#### 2026-12-27 Great range and trail column cost (headless, branch craggy-mountains, a busy shared desktop)
+
+Warm `TerrainGenerator.Compute` over 14x14 chunk columns (the best of 25 passes, since other sessions loaded the machine),
+seed 1337 Dynamic, before and after builds interleaved three times, best run of each: on a craggy range at (540, -4760)
+1.22 -> 1.27 ms per column, off the ranges 1.35 -> 1.38 ms at (-4000, 5000) and 1.28 -> 1.30 ms at (2000, -9000), on the
+great range at (-180, -1160) 0.98 -> 0.97 ms: +2 to 4 % off it, nothing on it. The verdicts are the real work and run once
+per cached cell: all 400 great cells within +-10000 took about 2 s for the bodies and 2.6 s with their trails, some 0.1 s
+for a range that stands.
+
 #### 2026-12-27 Craggy range column cost (headless, branch craggy-mountains, shared desktop)
 
 Warm `TerrainGenerator.Compute` over 14x14 chunk columns (median of 25 passes), seed 1337 Dynamic, before and after builds

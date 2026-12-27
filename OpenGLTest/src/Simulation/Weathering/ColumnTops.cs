@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.WorldGen.Sky;
 
 namespace VoxelEngine.Simulation.Weathering;
 
@@ -9,7 +10,8 @@ namespace VoxelEngine.Simulation.Weathering;
 /// scanning the air: from under the cloud slab (<see cref="WorldGenerationConfig.CloudSlabBottomY"/>, where weather
 /// falls from) or the highest loaded chunk of the column if that is lower, down through whole chunks of air at one
 /// palette read each, to the first non-air cell. A column it cannot judge (a chunk on the way not loaded, or a highest
-/// loaded chunk that is not all air, so what stands over it is unknown) has no top. Main thread only.
+/// loaded chunk that is not all air, so what stands over it is unknown) has no top, and neither has one that reaches into
+/// the clouds (a great mountain range), where no weather falls. Main thread only.
 /// </summary>
 public static class ColumnTops
 {
@@ -38,9 +40,11 @@ public static class ColumnTops
         // Under the cloud chunk the highest loaded chunk must be all air, or something unseen may stand over the column
         if (cy < CloudChunkY && !IsAir(chunk)) return false;
 
-        var startY = cy == CloudChunkY ? WorldGenerationConfig.CloudSlabBottomY - 1 : int.MaxValue;
         var lx = x & Chunk.SizeMask;
         var lz = z & Chunk.SizeMask;
+        if (cy == CloudChunkY && ReachesClouds(chunk, lx, lz)) return false;
+
+        var startY = cy == CloudChunkY ? WorldGenerationConfig.CloudSlabBottomY - 1 : int.MaxValue;
         for (var floor = focusChunkY - depthChunks; cy >= floor; cy--)
         {
             if (!TryChunk(chunks, cx, cy, cz, out chunk)) return false;
@@ -63,6 +67,18 @@ public static class ColumnTops
     /// column there has a top.</summary>
     public static bool IsLoaded(ChunkManager chunks, int cx, int cz, int focusChunkY) =>
         TryChunk(chunks, cx, Math.Min(focusChunkY, CloudChunkY), cz, out _);
+
+    // Whether anything but cloud stands in the clouds' rows, or right under them
+    private static bool ReachesClouds(Chunk chunk, int lx, int lz)
+    {
+        const int baseY = CloudChunkY << Chunk.SizeShift;
+        for (var ly = WorldGenerationConfig.CloudSlabBottomY - 1 - baseY; ly < Chunk.Size; ly++)
+        {
+            var id = chunk.GetLocalBlock(lx, ly, lz);
+            if (id != BlockType.Air && id != CloudPatchGenerator.CloudBlock) return true;
+        }
+        return false;
+    }
 
     private static bool TryChunk(ChunkManager chunks, int cx, int cy, int cz, out Chunk chunk) =>
         chunks.Chunks.TryGetValue(new Vector3(cx, cy, cz), out chunk!) && chunk.IsBlockDataReady;

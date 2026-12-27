@@ -67,9 +67,9 @@ public sealed class LiftedLandTests(ITestOutputHelper output)
                 if (!RangeSites.IsNear(x, z, UplandsConfig.LiftedLandMaxRadius)) off++;
             }
             Assert.True(off > 0 && on > 0);
-            // A regular sight, not a rarity: a fair share of the sampled land is lifted
+            // A regular sight, not a rarity: a fair share of the sampled land is lifted, beside the ranges that took some of it
             output.WriteLine($"lifted samples {on} of {on + off}");
-            Assert.True(on * 100 > (on + off), "more than one sample in a hundred lies on a lifted block");
+            Assert.True(on * 200 > on + off, "more than one sample in two hundred lies on a lifted block");
         });
     }
 

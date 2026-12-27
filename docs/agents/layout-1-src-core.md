@@ -344,6 +344,8 @@ OpenGLTest/
                                #   exponent and spacing, lobing, warp, crags, terraces, fade, bare and snow-shed slopes, tarn
       CraggyRangeConfig.cs     # the craggy ranges: seed offsets and salt, cell and chance, body, cross section, ribs, ledge
                                #   paths, hollows, bare slope and green tops
+      TrailRangeConfig.cs      # the great and mid ranges: salts, cells and chances, bodies, summit ceiling, trail walk and grades,
+                               #   carved and extruding stretches, roof, rim, snow line and cloud gap
       FootShelfConfig.cs       # the foot shelves: cell, chances near a range and elsewhere, size, wall, grassy skirt, boulders
       SeaCliffConfig.cs        # the sea cliffs: region, plateau and foot, lean, notch and roughness, rubble, rock bands,
                                #   site cells, kind shares and each kind's sizes, the grotto glow

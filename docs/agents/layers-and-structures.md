@@ -15,7 +15,8 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   -530..-570, between patchy ramps); hell from `HellTopY` (-601) down forever in layers (`HellLayers`) 96 blocks tall at the top and 16
   taller each layer down to 192, each a cavern pocket over a 16-block hellrock slab; above the Legacy peak ceiling
   (`ReliefCeilingHeight` 148), the Dynamic terrain ceiling (186) and the drawn cloud layer (160),
-  the solid cloud slab `CloudSlabBottomY..CloudSlabTopY` (198..203); the cloud sea
+  the solid cloud slab `CloudSlabBottomY..CloudSlabTopY` (198..203), which only the great ranges pierce (ceiling 286, see
+  "Trailed ranges" in `biomes.md`); the cloud sea
   (`SkyConfig.SkyCloudSeaHeight`, `SkyCloudSeaThickness`: 290..301); the sky islands
   `SkyIslandBottomY..SkyIslandTopY` (320..1120: the first band to 520, then in a Dynamic world four overlapping
   storeys up to 1120, see "Sky storeys"), tuned in `SkyIslandConfig`: islands of several shapes that stack over one

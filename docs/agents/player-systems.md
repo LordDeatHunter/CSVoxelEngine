@@ -90,7 +90,7 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   hundreds of blocks overhead, and up high it shows the high islands; each tier keeps its own explored tiles (a tier
   change is a slice move, so it follows at once); elsewhere a roof over the head (`MapTracker.IsRoofed`: an occluding block
   within `RoofProbeCells` above the eye, so leaves and glass never count) means a cave slice and open ground the surface
-  (from under the solid cloud slab, which sits above the relief ceiling). A slice's top is a little above the head,
+  (from under the sky's cloud sea, over the highest summit; the scanner looks through the block clouds). A slice's top is a little above the head,
   snapped up to `CaveSliceStep`. `MapLayerSelector` holds a kind change for `LayerSwitchSeconds`, so a doorway or cave
   mouth never flickers. `MapLayerTests`.
 - **The layer change.** On the minimap a new layer (any kind, slice or sky tier, either way) grows over the old one as a

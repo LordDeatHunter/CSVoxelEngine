@@ -486,8 +486,8 @@ and falling blocks see the whole cell (`SinkBlockTests`, `MovementRulesTests.ABo
 both driven through the real `cloud_block`).
 
 **Solid clouds** (`cloud_block`, `WorldGen/Sky/CloudPatchGenerator.cs`) are real blocks
-in the sky band `CloudSlabBottomY..CloudSlabTopY` (198..203), above every peak (`ReliefCeilingHeight`
-148) and the drawn cloud layer (160). The block is a `translucent`, `cullSelf` glass-like cube (drawn in
+in the sky band `CloudSlabBottomY..CloudSlabTopY` (198..203), above every peak but the great ranges, round which the patches
+part (`TrailRanges.CloudGap`), and the drawn cloud layer (160). The block is a `translucent`, `cullSelf` glass-like cube (drawn in
 the sorted translucent pass, no shadow, no AO, light passes) with `softLanding` and `sink: 0.5`, so a
 fall onto it is free and the player sinks half a block into its top cell and stands there; hardness 1,
 it breaks by hand and drops itself, so mining through a patch drops the player out of it. Its tile is a soft white mottle whose alpha is about 0.7. Worldgen lays patches where a 2D

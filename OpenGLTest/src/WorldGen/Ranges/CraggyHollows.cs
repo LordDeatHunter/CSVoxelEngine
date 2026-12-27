@@ -171,6 +171,15 @@ internal static class CraggyHollows
         return open;
     }
 
+    // The cells to open under a column's top: the room over a roofed trail, or its range's hollows
+    private static UInt128 OpenCells(in CraggyColumn range, int x, int z, int height, out int foot)
+    {
+        foot = range.TrailRow;
+        if (range.RoofedTo > 0) return ((UInt128.One << (range.RoofedTo - foot)) - UInt128.One) << 1;
+        return range.OwnCeiling > 0f ? TrailRanges.HollowCells(x, z, range.Gate, height, out foot)
+            : CraggyRanges.HollowCells(x, z, range.Gate, height, out foot);
+    }
+
     /// <summary>
     /// Takes the hollows out of one chunk column's bands (<see cref="FunkyColumns"/>), given the range column at each cell
     /// (<paramref name="craggy"/>, null when none is hollowed): <paramref name="funky"/> itself, its arrays extended in
@@ -191,7 +200,7 @@ internal static class CraggyHollows
             if (!craggy[i].Hollow || solid[i] != UInt128.Zero || heights[i] != (int)craggy[i].Target) continue;
             var x = chunkX * Chunk.Size + (i >> Chunk.SizeShift);
             var z = chunkZ * Chunk.Size + (i & Chunk.SizeMask);
-            var open = CraggyRanges.HollowCells(x, z, craggy[i].Gate, heights[i], out var foot);
+            var open = OpenCells(craggy[i], x, z, heights[i], out var foot);
             if (open == UInt128.Zero) continue;
             var rows = heights[i] - foot + 1;
             bandBase[i] = foot;

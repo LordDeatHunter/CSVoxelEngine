@@ -20,7 +20,8 @@ internal static class CraggyRangeVerdict
                 out var hash, out _, out _, out _))
             return null;
         for (var t = 0; t < CraggyRangeConfig.SpotTries; t++)
-            if (TryBuild(cell, SplitMix64.Mix(hash + (ulong)t * 0x9E3779B97F4A7C15UL)) is { } site) return site;
+            if (TryBuild(cell, SplitMix64.Mix(hash + (ulong)t * 0x9E3779B97F4A7C15UL)) is { } site)
+                return site;
         return null;
     }
 
@@ -62,7 +63,7 @@ internal static class CraggyRangeVerdict
                 var (fx, fz) = site.CrestPoint(site.KnotAlong(k), side * 0.8f * width);
                 if (ExtremeRanges.Profile(fx, fz, BiomeClassifier.PreIslandOceanWeight(fx, fz)) > 0f) return null;
             }
-            ground[k] = Ground(site, k, px, pz);
+            ground[k] = Ground(site, k);
         }
 
         // The skyline: one main summit, the other knots anywhere between a saddle and nearly as high
@@ -80,8 +81,9 @@ internal static class CraggyRangeVerdict
     }
 
     // The mean land across the body at a knot, so the range stands on its own ground rather than on one hill of it
-    private static float Ground(CraggyRangeSite site, int k, float px, float pz)
+    internal static float Ground(CraggyRangeSite site, int k)
     {
+        var (px, pz) = site.CrestPoint(site.KnotAlong(k));
         var (ax, az) = site.CrestPoint(site.KnotAlong(k), 0.6f * site.Width);
         var (bx, bz) = site.CrestPoint(site.KnotAlong(k), -0.6f * site.Width);
         return (TerrainGenerator.WildFreeLandHeight(px, pz) + TerrainGenerator.WildFreeLandHeight(ax, az)
@@ -90,7 +92,7 @@ internal static class CraggyRangeVerdict
 
     // Ledges evenly spread up the flank, each off its place by a share of the gap and slanting the other way from the one
     // under it, so they draw apart, meet and cross
-    private static CraggyLedge[] Ledges(ulong hash, float halfLength, float height)
+    internal static CraggyLedge[] Ledges(ulong hash, float halfLength, float height)
     {
         var count = CraggyRangeConfig.MinLedges + (int)(SplitMix64.Unit(hash, 20)
             * (CraggyRangeConfig.MaxLedges - CraggyRangeConfig.MinLedges + 1));
@@ -113,7 +115,7 @@ internal static class CraggyRangeVerdict
 
     // Whether the crest line may cross (x, z): land off the sea, a desert, a wetland and the Charred province, its body
     // clear of the other ranges, of a rock tower and of every place a winding lake may lie
-    private static bool HoldsRange(float x, float z, float body)
+    internal static bool HoldsRange(float x, float z, float body)
     {
         var preOcean = BiomeClassifier.PreIslandOceanWeight(x, z);
         if (preOcean > 0f) return false;
