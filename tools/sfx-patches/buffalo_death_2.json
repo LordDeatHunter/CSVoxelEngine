@@ -1,0 +1,128 @@
+{
+  "name": "buffalo_death_2",
+  "seed": 1242,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "grumble0",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_4.wav",
+        "pitch_semitones": -6
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        }
+      ]
+    },
+    {
+      "id": "grumble560",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_2.wav",
+        "pitch_semitones": -9
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        }
+      ],
+      "start_ms": 560
+    },
+    {
+      "id": "fall",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 150,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            240,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 1560
+    },
+    {
+      "id": "fallslap",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 480,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 1560
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 45,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.2,
+        "decay_ms": 380,
+        "mix": 0.1,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -16,
+      "peak_db": -1
+    }
+  }
+}
