@@ -53,6 +53,9 @@ public static class SfxLibrary
     /// <summary>Group played where TNT blasts.</summary>
     public const string ExplosionGroup = "explosion";
 
+    /// <summary>Group played where a bell is struck.</summary>
+    public const string BellGroup = "bronze_bell";
+
     /// <summary>Group played when a door starts to swing open.</summary>
     public const string DoorOpenGroup = "door_open";
 

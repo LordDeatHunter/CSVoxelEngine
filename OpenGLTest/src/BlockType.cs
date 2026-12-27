@@ -636,6 +636,11 @@ public sealed record BlockType
     /// drawn by the pass that moves it, so it never joins the greedy pass.</summary>
     public bool MovesInPlace { get; init; }
 
+    /// <summary>Whether this block is a bell (its <c>bell</c> flag): a right-click strikes it
+    /// (<see cref="Interaction.BellInteraction"/>) and it swings and sounds on every side
+    /// (<see cref="Simulation.Bells.BellSwings"/>).</summary>
+    public bool IsBell { get; init; }
+
     /// <summary>Whether this block shuts a doorway while a fight lasts (its <c>fightSeal</c> flag): while it moves it is out of
     /// the chunk mesh (<see cref="ChunkManager.SwingingCells"/>), so it never joins the greedy pass, and no save holds one
     /// (<see cref="Chunks.FightSealFilter"/>).</summary>
@@ -819,6 +824,10 @@ public sealed record BlockType
     /// <see cref="BlockSupport.TryChainEnd"/>.</summary>
     public bool HangsFromItself { get; init; }
 
+    /// <summary>Whether a <see cref="SupportAbove"/> block also stands on a floor (its <c>hangsOrStands</c>, and every
+    /// lantern): state bit 0 set stands on the cell below, clear hangs from the cell above.</summary>
+    public bool HangsOrStands { get; init; }
+
     /// <summary>The block's support family (<c>supportKin</c>): any block of the same family in its support cell holds
     /// it, so a formation's parts chain; see <see cref="BlockSupport.CanHold"/>. Null for none.</summary>
     public string? SupportKin { get; init; }
@@ -847,7 +856,7 @@ public sealed record BlockType
     /// <summary>With <see cref="FacingFromLook"/>, the front faces the placing player rather than along the look (a chest).</summary>
     public bool FacesViewer { get; init; }
 
-    /// <summary>Whether a placement picks this log's axis from the face it is placed against (<c>axisFromFace</c>): upright on a
+    /// <summary>Whether a placement picks this log's (or squared timber's) axis from the face it is placed against (<c>axisFromFace</c>): upright on a
     /// floor or ceiling, otherwise lying along the wall's normal. See <see cref="Placement.TryMount(ushort, byte, System.Numerics.Vector3, bool, System.Numerics.Vector3, out ushort, out byte)"/>.</summary>
     public bool AxisFromFace { get; init; }
 

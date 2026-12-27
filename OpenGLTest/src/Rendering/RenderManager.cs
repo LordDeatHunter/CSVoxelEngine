@@ -407,6 +407,9 @@ public class RenderManager : IDisposable
     /// <summary>The swinging doors' draws: each door that is mid-swing as one turning panel.</summary>
     internal DoorPasses Doors { get; private set; }
 
+    /// <summary>The struck bells' draws: each bell that is swinging.</summary>
+    internal BellPasses Bells { get; private set; }
+
     /// <summary>The Lost Gardens' draws: gates and vines that move, and the small keys.</summary>
     internal GardenPass Garden { get; private set; }
 
@@ -727,6 +730,7 @@ public class RenderManager : IDisposable
         Statues = new StatuePasses(gl, this);
         EntOaks = new EntOakPasses(gl, this);
         Doors = new DoorPasses(gl, this);
+        Bells = new BellPasses(gl, this);
         Garden = new GardenPass(gl, this);
         Channels = new ChannelPass(gl, this);
         SealSlab = new SealSlabPass(gl, this);
@@ -1367,6 +1371,7 @@ public class RenderManager : IDisposable
         Statues.Dispose();
         EntOaks.Dispose();
         Doors.Dispose();
+        Bells.Dispose();
         Garden.Dispose();
         Channels.Dispose();
         SealSlab.Dispose();

@@ -223,6 +223,9 @@ internal sealed class ClientMirror
             // A door someone else opened or shut swings here too (before the write, like the local toggle)
             if (id == change.Id && DoorState.IsOpen(state) != DoorState.IsOpen(change.State))
                 _world.DoorSwings.Start(change.X, change.Y, change.Z, id, change.State);
+            // ...and a bell's new state is a stroke
+            if (id == change.Id)
+                _world.BellSwings.Start((change.X, change.Y, change.Z), id, change.State);
             _netCells.Write(change.X, change.Y, change.Z, change.Id, change.State, remesh: true);
             // A temporary web starts (or ends) its drawn spread as its cell arrives
             _world.TempWebs.NoteCell(change.X, change.Y, change.Z, change.Id, change.State);

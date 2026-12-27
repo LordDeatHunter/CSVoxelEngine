@@ -255,7 +255,7 @@ internal sealed class WorldRenderer
                 skeletonKings: _world.SkeletonKings, caveMobs: _world.CaveMobs, gardenBosses: _world.GardenBosses, forestEnts: _world.ForestEnts,
                 gardenMobs: _world.GardenMobs.Mobs, wildlife: _world.Wildlife, dummies: _world.Dummies.All,
                 chestChunks: _chunkManager.ChestChunks, chestLids: _world.ChestLids,
-                doorSwings: _world.DoorSwings.Active, parts: PartScene);
+                doorSwings: _world.DoorSwings.Active, bellSwings: _world.BellSwings.Active, parts: PartScene);
 
         FrameProfiler.Begin(ProfileSection.Reflection);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.Reflection);
@@ -334,6 +334,7 @@ internal sealed class WorldRenderer
         renderManager.Rails.Render(Camera, _world.Railway, LeftClick.Rails.Mark, Now);
         renderManager.Statues.Render(Camera);
         renderManager.Doors.RenderDoors(Camera, _world.DoorSwings.Active);
+        renderManager.Bells.Render(Camera, _world.BellSwings.Active);
         renderManager.Garden.Render(Camera, _world.GardenEffects);
         renderManager.Channels.Render(Camera, _world.ChannelEffects, (float)Now);
         renderManager.SealSlab.Render(Camera, _world.ChamberSeals);

@@ -15,7 +15,7 @@ namespace VoxelEngine.Content.Blocks;
 /// the rock's own file, named the rock's prefix plus the part key. Runs in three steps around the registry's load:
 /// <see cref="Expand"/> before the ids are handed out (the made blocks take ids like any file), <see cref="ResolveLoot"/>
 /// once the loot tables are loaded (a part drops what mining its rock drops: the rock's table, or the rock itself
-/// through a table made here), and <see cref="Publish"/> once the blocks are loaded.
+/// through a table made here; a family whose parts drop themselves is left alone), and <see cref="Publish"/> once the blocks are loaded.
 /// </summary>
 internal static class BlockFamilyExpander
 {
@@ -32,7 +32,7 @@ internal static class BlockFamilyExpander
     };
 
     // Rock fields a part copies as they are
-    private static readonly string[] CopiedFields = ["sfx", "requiresTool", "tools", "material", "emissive"];
+    private static readonly string[] CopiedFields = ["sfx", "requiresTool", "tools", "material", "emissive", "flammable"];
 
     /// <summary>Reads every family and makes its blocks' definitions from <paramref name="blockFiles"/>' rocks.</summary>
     internal static Expansion Expand(string folder, List<(string Name, string Path)> blockFiles)
@@ -47,8 +47,8 @@ internal static class BlockFamilyExpander
         {
             var definition = ContentFiles.ReadJson<BlockFamilyDefinition>(path);
             if (definition.Template is null || definition.Parts is not { Count: > 0 } || definition.Rocks is not { Count: > 0 }
-                || string.IsNullOrEmpty(definition.Texture))
-                throw new InvalidOperationException($"Block family '{path}' needs a template, a texture, parts and rocks.");
+                || definition.Textures is not { Length: > 0 })
+                throw new InvalidOperationException($"Block family '{path}' needs a template, textures, parts and rocks.");
             families[family] = definition;
 
             foreach (var rock in definition.Rocks)
@@ -59,8 +59,11 @@ internal static class BlockFamilyExpander
                 var tile = RockTile(rockNode, rockPath);
                 var label = rock.Label ?? rockNode["name"]?.GetValue<string>() ?? rock.Rock;
                 var prefix = rock.Prefix ?? rock.Rock + "_";
+                if (rock.Parts?.FirstOrDefault(key => !definition.Parts.ContainsKey(key)) is { } unknown)
+                    throw new InvalidOperationException($"Block family '{path}' gives '{rock.Rock}' the part '{unknown}', which it does not have.");
                 foreach (var (key, part) in definition.Parts)
                 {
+                    if (rock.Parts is { } wanted && !wanted.Contains(key)) continue;
                     var name = prefix + key;
                     if (!names.Add(name))
                         throw new InvalidOperationException($"Block family '{path}' makes '{name}', which already exists.");
@@ -83,7 +86,7 @@ internal static class BlockFamilyExpander
     {
         foreach (var block in expansion.Blocks)
         {
-            if (block.Definition.Loot is not null) continue;
+            if (block.Definition.Loot is not null || expansion.Families[block.Family].DropsItself == true) continue;
             if (ContentRegistry.LootTables.ContainsKey(block.Rock))
             {
                 block.Definition.Loot = block.Rock;
@@ -135,16 +138,14 @@ internal static class BlockFamilyExpander
             throw new InvalidOperationException($"Block family '{path}' part '{key}' names no model.");
 
         node["name"] = string.IsNullOrEmpty(label) ? partLabel ?? key : $"{label} {partLabel ?? key}";
-        node["model"] = new JsonObject
-        {
-            ["parent"] = model,
-            ["textures"] = new JsonObject { [definition.Texture!] = tile },
-        };
+        var textures = new JsonObject();
+        foreach (var variable in definition.Textures!) textures[variable] = tile;
+        node["model"] = new JsonObject { ["parent"] = model, ["textures"] = textures };
         foreach (var field in CopiedFields)
             if (rock[field] is { } value) node[field] = value.DeepClone();
         var hardness = rock["hardness"]?.GetValue<float>() ?? BlockType.DefaultHardness;
         node["hardness"] = hardness * (definition.HardnessShare ?? 1f);
-        if (rock["loot"] is { } loot) node["loot"] = loot.DeepClone();
+        if (definition.DropsItself != true && rock["loot"] is { } loot) node["loot"] = loot.DeepClone();
         return node;
     }
 
