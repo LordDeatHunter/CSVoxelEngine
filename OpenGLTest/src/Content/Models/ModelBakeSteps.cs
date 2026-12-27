@@ -206,32 +206,27 @@ internal static class ModelBakeSteps
     }
 
     /// <summary>
-    /// Resolves each turf block's <c>spreadCorner</c> tile (<see cref="BlockType.SpreadCornerTile"/>). Along a shared edge
-    /// <c>GrassSpread</c> draws the side's tinted overlay, so the block must have one: run it after
-    /// <see cref="ResolveBiomeTints"/>.
+    /// Resolves the tiles each block with a <c>turfSheet</c> spreads (<see cref="BlockType.SpreadTiles"/>). Its palette
+    /// colors them, so the block must have a biome tint: run it after <see cref="ResolveBiomeTints"/>.
     /// </summary>
     internal static void ResolveSpreads()
     {
         var spreadLayers = new bool[TextureAtlas.TileNames.Count];
         foreach (var (id, definition) in ContentRegistry.BlockDefinitions)
         {
-            if (definition.SpreadCorner is not { } tile) continue;
+            if (definition.TurfSheet is not { } sheet) continue;
             var type = BlockType.ById[id]!;
-            if (type.BiomeTint is not { } tint || !tint.IsOverlay(0))
-                throw new InvalidOperationException($"Block '{type.Name}' declares a spreadCorner but no biomeTint side overlay to spread.");
+            if (type.BiomeTint == null)
+                throw new InvalidOperationException($"Block '{type.Name}' declares a turfSheet but no biomeTint to color it.");
 
-            try
+            type.SpreadTiles = new ushort[9];
+            for (var dx = -1; dx <= 1; dx++)
+            for (var dz = -1; dz <= 1; dz++)
             {
-                type.SpreadCornerTile = TextureAtlas.TileOf(tile);
+                var tile = TextureAtlas.TileOf(TurfSheets.TileToward(sheet, dx, dz));
+                type.SpreadTiles[BlockType.SpreadIndex(dx, dz)] = tile;
+                spreadLayers[tile] |= dx != 0 || dz != 0;
             }
-            catch (KeyNotFoundException e)
-            {
-                throw new InvalidOperationException(
-                    $"Block '{type.Name}' spreadCorner names texture '{tile}', which is not an atlas tile.", e);
-            }
-
-            type.SpreadsTurf = true;
-            spreadLayers[type.SpreadCornerTile] = spreadLayers[tint.Tinted[0]] = true;
         }
         BlockType.SpreadLayers = spreadLayers;
     }

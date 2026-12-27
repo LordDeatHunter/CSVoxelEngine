@@ -482,12 +482,16 @@ public sealed record BlockType
     /// <summary>Atlas slice of the hanging blades; meaningful only when <see cref="HasSkirt"/>.</summary>
     public ushort SkirtTile { get; internal set; }
 
-    /// <summary>Whether the block's turf spreads onto the tops of the blocks beside it (<c>GrassSpread</c>). Set in
-    /// <c>ModelBakeSteps.ResolveSpreads</c>.</summary>
-    public bool SpreadsTurf { get; internal set; }
+    /// <summary>Whether the block's turf spreads onto the tops of the blocks beside it (<c>GrassSpread</c>).</summary>
+    public bool SpreadsTurf => SpreadTiles.Length > 0;
 
-    /// <summary>Atlas slice of the spread's corner; meaningful only when <see cref="SpreadsTurf"/>.</summary>
-    public ushort SpreadCornerTile { get; internal set; }
+    /// <summary>Atlas slices of the turf's sheet (<see cref="TurfSheets"/>) by <see cref="SpreadIndex"/>: what a block wears
+    /// that has this turf in that direction, the turf's own top in the middle. Empty for a block that spreads none. Set in
+    /// <c>ModelBakeSteps.ResolveSpreads</c>.</summary>
+    public ushort[] SpreadTiles { get; internal set; } = [];
+
+    /// <summary>Where <see cref="SpreadTiles"/> holds the tile of a block with the turf that way (-1, 0 or 1 each).</summary>
+    internal static int SpreadIndex(int turfX, int turfZ) => (turfX + 1) * 3 + turfZ + 1;
 
     /// <summary>What grows out of the block's open faces (<c>FaceCluster</c>): the spikes of a crystal, the rocks of an ore
     /// or, for most blocks, nothing. Set in <c>ModelBakeSteps.ResolveClusters</c>.</summary>
@@ -516,8 +520,8 @@ public sealed record BlockType
     // ModelBakeSteps.ResolveFringes and ResolveSkirts.
     internal static bool[] FringeLayers { get; set; } = [];
 
-    // One flag per atlas slice: whether turf wears it lying on the block beside it, its side overlay or its
-    // SpreadCornerTile. Set in ModelBakeSteps.ResolveSpreads.
+    // One flag per atlas slice: whether turf lays it on the block beside it (SpreadTiles but the middle one). Set in
+    // ModelBakeSteps.ResolveSpreads.
     internal static bool[] SpreadLayers { get; set; } = [];
 
     /// <summary>Whether atlas slice <paramref name="layer"/> is a tile some turf spreads (<see cref="SpreadsTurf"/>).</summary>
@@ -1104,7 +1108,7 @@ public sealed record BlockType
     /// <summary>
     /// Every atlas slice a <see cref="Cutout"/> block samples (its baked quads' tiles plus its
     /// <see cref="FaceTiles"/>) plus every alpha-tested <see cref="BiomeTint"/> tile (an overlay,
-    /// or a cutout block's tinted replacement), every <see cref="FringeTile"/>, <see cref="SkirtTile"/> and <see cref="SpreadCornerTile"/>, distinct and ascending: the slices whose mips
+    /// or a cutout block's tinted replacement), every <see cref="FringeTile"/>, <see cref="SkirtTile"/> and spread tile (<see cref="SpreadTiles"/>), distinct and ascending: the slices whose mips
     /// <see cref="CutoutMipmap"/> rebuilds so alpha-tested coverage survives minification.
     /// Must be called after <c>ContentRegistry.BakeModels</c>, which is what fills the tiles.
     /// </summary>
@@ -1132,7 +1136,9 @@ public sealed record BlockType
         {
             if (type is { HasFringe: true }) tiles.Add(type.FringeTile);
             if (type is { HasSkirt: true }) tiles.Add(type.SkirtTile);
-            if (type is { SpreadsTurf: true }) tiles.Add(type.SpreadCornerTile);
+            if (type != null)
+                foreach (var tile in type.SpreadTiles)
+                    if (IsSpreadLayer(tile)) tiles.Add(tile);
         }
         return [.. tiles];
     }

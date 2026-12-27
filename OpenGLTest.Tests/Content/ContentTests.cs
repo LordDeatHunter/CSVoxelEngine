@@ -92,7 +92,8 @@ public sealed class ContentTests
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToArray();
         var extraFrames = TextureSheetRegistry.All.Sum(sheet => sheet.LayerCount - 1);
-        Assert.Equal(files.Length + extraFrames, TextureAtlas.LayerCount);
+        var turfCells = TurfSheets.All.Count * (TurfSheets.Cells * TurfSheets.Cells - 1);
+        Assert.Equal(files.Length + extraFrames + turfCells + PaintedTiles.All.Count, TextureAtlas.LayerCount);
         Assert.Equal(Array.IndexOf(TextureAtlas.TileNames.ToArray(), "stone"), TextureAtlas.TileOf("stone"));
         Assert.Equal(TextureAtlas.TileOf("grass_top"), ContentRegistry.RequireBlock("grass").FaceTiles[4]);
         Assert.Equal(TextureAtlas.TileOf("grass_side"), ContentRegistry.RequireBlock("grass").FaceTiles[0]);
@@ -145,6 +146,35 @@ public sealed class ContentTests
     }
 
     [Fact]
+    public void APaintedTileIsTheGrayOneInColorOverItsBase()
+    {
+        var tiles = TextureAtlas.Decode(System.IO.Path.Combine(TestContent.FindAssetsRoot(), "textures", "blocks"));
+        Assert.NotEmpty(PaintedTiles.All);
+        foreach (var painted in PaintedTiles.All)
+        {
+            var (made, gray) = (tiles[painted.Name], tiles[painted.Gray]);
+            for (var i = 0; i < made.Length; i += 4)
+            {
+                Assert.Equal(255, made[i + 3]);
+                if (gray[i + 3] == 0) Assert.Equal(tiles[painted.Base!].AsSpan(i, 4), made.AsSpan(i, 4));
+                else Assert.True(made[i + 1] > made[i] && made[i + 1] > made[i + 2], $"'{painted.Name}' texel {i / 4} is not green");
+            }
+        }
+    }
+
+    [Fact]
+    public void APaintedTileNeedsAColorAndSomethingBelowACutout()
+    {
+        void Rejects(float[]? color, BlockDefinition.BiomeTintFaceDefinition face) =>
+            Assert.Throws<InvalidOperationException>(() => PaintedTiles.Collect(
+                new BlockDefinition.BiomeTintDefinition { ItemColor = color, Faces = new() { ["up"] = face } }, "x.json"));
+        Rejects(null, new() { Tile = "a", Paints = "x" });
+        Rejects([1f, 2f], new() { Tile = "a", Paints = "x" });
+        Rejects([1f, 2f, 256f], new() { Tile = "a", Paints = "x" });
+        Rejects([1f, 2f, 3f], new() { Overlay = "a", Paints = "x" });
+    }
+
+    [Fact]
     public void BiomeTintResolvesReplacementsAndOverlays()
     {
         var grass = ContentRegistry.RequireBlock("grass");
@@ -160,7 +190,7 @@ public sealed class ContentTests
         {
             Assert.True(bt.IsOverlay(f));
             Assert.Equal(TextureAtlas.TileOf("dirt"), bt.Base[f]);
-            Assert.Equal(TextureAtlas.TileOf("grass_side_textureless"), bt.Tinted[f]);
+            Assert.Equal(TextureAtlas.TileOf("grass_top_textureless_bottom"), bt.Tinted[f]);
         }
 
         // A face the file does not name is drawn exactly as the model says.

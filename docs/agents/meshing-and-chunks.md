@@ -280,10 +280,13 @@ Distance** option leaves it off far chunks too, and the Fast **Leaves** style ha
 (`LeafStyle.GrowsFringe`). The tile covers the top 18 of 32 rows (`GrassSkirtLength`,
 `tools/generate-grass-skirt-texture.py`). `GrassSkirtTests`; `visual-examples/grass-skirt.json`.
 
-**Grass spread.** Turf with a `spreadCorner` tile (`BlockType.SpreadsTurf`/`SpreadCornerTile`,
+**Grass spread.** Turf with a `turfSheet` (`TurfSheets`, `BlockType.SpreadsTurf`/`SpreadTiles`,
 `ModelBakeSteps.ResolveSpreads`; grass and sky grass) creeps onto the tops of the blocks beside it at its own height
-(`GrassSpread`): the turf's side overlay lying flat along every shared edge, roots at the edge, and the corner tile on a
-block that only touches turf diagonally. The receiving block emits it, so a chunk border needs nothing special.
+(`GrassSpread`). The sheet is one drawing of 3 by 3 tiles seen from above, +X to the right and +Z to the top like any up
+face: the turf's top in the middle, the strips that lie along its four edges, and the corners for a block that only
+touches turf diagonally. The atlas cuts it into nine tiles, the middle one under the texture's own name and the others
+as `<name>_left`, `_top`, `_bottom_right` and so on; a block wears the one that lies where it stands from the turf.
+The receiving block emits it, so a chunk border needs nothing special.
 `GrassSpread.Takes` allows only the open, dry top of a plain opaque cube that is no turf, and none in the Fast **Leaves**
 style; turf under a full block does not spread. Such a top never merges: both mesh paths emit it as four quarters, each
 followed by the overlays with the quarter's very vertices, which win at equal depth under Lequal. (A lift off the face
@@ -357,13 +360,15 @@ Distance** option draws the fins only on chunks within its reach (see "Shadow ca
 **Biome-tinted grass and leaves.** Grass and every species' leaves (`oak_leaves`, `spruce_leaves`,
 `baobab_leaves`, `stone_pine_leaves`, all on the `foliage` palette) take their color from the
 climate at their position, Minecraft style, while `FaceTiles` keep the default colored tiles, so
-inventory icons, item drops and the held block never change. It is block data: a `biomeTint`
+inventory icons, item drops and the held block never change. A face entry's `paints` names such a colored tile and
+needs no texture for it: the atlas makes it at load from the gray one in the tint's `itemColor` (`PaintedTiles`; the
+grass block's `grass_top` and `grass_side`). It is block data: a `biomeTint`
 object on the block JSON (`BlockDefinition.BiomeTintDefinition`) names a `palette` (`grass`, the
 default, `foliage`, or `sky`, the sky grass's, see below) and a `faces` map keyed by face name (`north`..`down`, or the shorthands
 `side` and `all`). A face entry is either `{ "tile" }`, a tinted tile drawn *instead of* the
 model's face (one quad; the leaves use it on every face), or `{ "overlay", "base"? }`, a tinted
 cutout tile drawn *over* the face with `base` optionally replacing the untinted tile beneath (the
-grass side: a `dirt` base, then `grass_side_textureless`). `ModelBakeSteps.ResolveBiomeTints`
+grass side: a `dirt` base, then the turf sheet's bottom tile `grass_top_textureless_bottom`). `ModelBakeSteps.ResolveBiomeTints`
 resolves it in `ContentRegistry.BakeModels` into `BlockType.BiomeTint` (`Content/Blocks/BiomeTintFaces.cs`: `Palette` plus
 per-face `Base`/`Tinted` tiles, `NoTile` where a face has none) and throws naming the file unless
 the block `BakesGreedy` and is not translucent, so both mesh paths can treat every tinted face as a

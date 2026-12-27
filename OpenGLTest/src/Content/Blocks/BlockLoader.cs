@@ -61,6 +61,7 @@ internal static class BlockLoader
             {
                 var (palette, faces) = BiomeTintFaces.Expand(definition.BiomeTint, path);
                 ContentRegistry.BiomeTintPending.Add((id, palette, faces, path));
+                PaintedTiles.Collect(definition.BiomeTint, path);
             }
 
             if (definition.ModelTint != null)
@@ -74,6 +75,7 @@ internal static class BlockLoader
             RegisterTables(type, stackSolidAt);
             if (definition.Spritesheet != null)
                 TextureSheetRegistry.Add(BlockSchemaParser.ParseSpritesheet(definition.Spritesheet, path));
+            if (definition.TurfSheet != null) TurfSheets.Add(definition.TurfSheet, path);
         }
 
         links.Resolve(types);

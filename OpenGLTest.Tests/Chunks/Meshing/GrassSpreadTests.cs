@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Data;
+using VoxelEngine.Graphics;
 using Xunit;
 
 namespace VoxelEngine.Tests.Chunks.Meshing;
@@ -22,7 +23,7 @@ public sealed class GrassSpreadTests : IDisposable
 
     public void Dispose() => LeafStyle.Current = LeafStyle.Fancy;
 
-    private static BlockType Grass => BlockType.Types.Values.First(t => t.SpreadsTurf);
+    private static BlockType Grass => ContentRegistry.RequireBlock("grass");
 
     // The overlay quads of a chunk holding these cells
     private static List<Vertex[]> Overlays(bool greedy, params (Vector3 Cell, string Block)[] cells)
@@ -54,16 +55,18 @@ public sealed class GrassSpreadTests : IDisposable
         {
             var on = overlays.Where(q => (Middle(q) - new Vector3(0, 1, 0)).Floor() == Turf + d).ToList();
             var corner = d.X != 0 && d.Z != 0;
+            // Seen from above with +Z up, the block lies where its tile does on the sheet
+            var tile = TextureAtlas.TileOf("grass_top_textureless" + (d.Z > 0 ? "_top" : d.Z < 0 ? "_bottom" : "")
+                                                                   + (d.X > 0 ? "_right" : d.X < 0 ? "_left" : ""));
             // A strip lies on both quarters along the edge, a corner on the one quarter that touches the turf
             Assert.Equal(corner ? 1 : 2, on.Count);
             Assert.All(on.SelectMany(q => q), v =>
             {
-                Assert.Equal(corner ? Grass.SpreadCornerTile : Grass.BiomeTint!.Tinted[0], v.Layer);
+                Assert.Equal(tile, v.Layer);
                 Assert.True(v.IsBiomeTinted);
                 Assert.Equal(Turf.Y + 1f, v.Position.Y);
-                var gap = Vector3.Abs(v.Position - (Turf + new Vector3(0.5f))) - new Vector3(0.5f);
-                if (!corner) Assert.Equal(MathF.Max(gap.X, gap.Z), v.Uv.Y, 4);
-                else Assert.Equal((1f - gap.X, 1f - gap.Z), (v.Uv.X, v.Uv.Y));
+                var local = v.Position - (Turf + d);
+                Assert.Equal((local.X, 1f - local.Z), (v.Uv.X, v.Uv.Y));
             });
         }
         Assert.Equal(12, overlays.Count);

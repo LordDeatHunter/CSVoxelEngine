@@ -9,9 +9,9 @@ using static VoxelEngine.Chunks.Chunk;
 namespace VoxelEngine.Chunks.Meshing;
 
 /// <summary>
-/// Turf spreading onto the blocks beside it (<see cref="BlockType.SpreadsTurf"/>): on the top of a plain opaque cube, a
-/// strip of the turf's side overlay along every edge it shares with turf, roots at the edge and blades pointing away, and
-/// a corner tile (<see cref="BlockType.SpreadCornerTile"/>) where it only touches turf diagonally. The receiving block
+/// Turf spreading onto the blocks beside it (<see cref="BlockType.SpreadsTurf"/>): the top of a plain opaque cube wears
+/// the tile that lies there on the turf's sheet (<see cref="BlockType.SpreadTiles"/>), a strip along every edge it shares
+/// with turf and a corner where it only touches turf diagonally, so the drawing runs on from the turf. The receiving block
 /// emits it, lit with its own top's corner values and colored by the turf's palette. Such a top is cut into quarters, and
 /// what lies on a quarter has the quarter's very corners, so at identical depth it wins under Lequal like a grass side's
 /// overlay. A strip ends halfway across, where its tile is empty: drawn over the whole block it would end where the tile
@@ -72,25 +72,20 @@ internal static class GrassSpread
             }
             AddQuad(vertices, indices, ref indexOffset, quad);
 
-            var besideX = TurfAt(padded, pIdx, dx, 0);
-            var besideZ = TurfAt(padded, pIdx, 0, dz);
-            // A strip along either edge covers the corner already
-            var diagonal = besideX == null && besideZ == null ? TurfAt(padded, pIdx, dx, dz) : null;
-            for (var side = 0; side < 3; side++)
+            // The turf along x, along z and, as a strip along either edge covers the corner already, only then across it
+            var strips = false;
+            for (var way = 0; way < 3; way++)
             {
-                if ((side == 0 ? besideX : side == 1 ? besideZ : diagonal) is not { } turf) continue;
+                var (turfX, turfZ) = way switch { 0 => (dx, 0), 1 => (0, dz), _ => (dx, dz) };
+                if (way == 2 && strips || TurfAt(padded, pIdx, turfX, turfZ) is not { } turf) continue;
+                strips = true;
                 var field = fields.Field(turf.BiomeTint!.Palette);
+                var tile = turf.SpreadTiles[BlockType.SpreadIndex(turfX, turfZ)];
                 for (var j = 0; j < 4; j++)
                 {
                     var local = QuarterCorner(dx, dz, j);
-                    // How far from the turf along each axis
-                    var fromX = dx > 0 ? 1f - local.X : local.X;
-                    var fromZ = dz > 0 ? 1f - local.Z : local.Z;
-                    // A strip's tile has its roots along the top edge, the corner's grows out of its bottom right corner
-                    var uv = side == 0 ? new Vector2(local.Z, fromX)
-                        : side == 1 ? new Vector2(local.X, fromZ) : new Vector2(1f - fromX, 1f - fromZ);
                     BiomeTint.Shade(qShade[j], field.Sample(x + local.X, z + local.Z), out var r, out var g, out var b);
-                    quad[j] = new Vertex(cell + local, r, g, b, 255, uv, side == 2 ? turf.SpreadCornerTile : turf.BiomeTint.Tinted[0],
+                    quad[j] = new Vertex(cell + local, r, g, b, 255, ChunkFaceTables.CropUv(Up, local), tile,
                         qSun[j], qBlock[j], CubeFaces[Up].normal, tint: qTint[j], biomeTint: true);
                 }
                 AddQuad(vertices, indices, ref indexOffset, quad);

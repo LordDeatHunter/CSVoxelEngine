@@ -75,8 +75,10 @@ OpenGLTest.WikiExport/                # headless exporter for the wiki (wiki/): 
                                       #   diffs; CI runs it before the wiki build (`dotnet run --project
                                       #   OpenGLTest.WikiExport -- <treesDir> [<sheetsDir>]`); also writes the lava
                                       #   spritesheet in the colors the game shows
-  Program.cs                          # content load, then TreeExporter.WriteAll, SheetExporter.WriteAll and BucketSpriteExporter.WriteAll
+  Program.cs                          # content load, then TreeExporter.WriteAll, SheetExporter.WriteAll, BucketSpriteExporter.WriteAll and
+                                      #   MadeTileExporter.WriteAll
   BucketSpriteExporter.cs             # every filled bucket's sprite with its liquid laid over it (the wiki's item pictures)
+  MadeTileExporter.cs                 # the block tiles made at load: the painted icon tiles and each turf sheet's top
   SheetExporter.cs                    # a burning fluid's spritesheet through LavaGlow, opaque (the wiki's lava page)
   TreeExporter.cs                     # GrowSteps/CellsAt (the engine calls) and the per-species JSON writer: one step
                                       #   per pulse up to maturity

@@ -323,12 +323,10 @@ public sealed class BlockDefinition
     /// </summary>
     public string? Skirt { get; set; }
 
-    /// <summary>
-    /// Atlas tile of the corner a turf block spreads onto the top of a block it touches diagonally (<c>GrassSpread</c>);
-    /// along a shared edge it spreads its side overlay, so its <see cref="BiomeTint"/> must have one. A gray cutout tile, the
-    /// turf at its bottom right.
-    /// </summary>
-    public string? SpreadCorner { get; set; }
+    /// <summary>The turf's texture as a sheet of 3 by 3 tiles (<see cref="TurfSheets"/>): its top in the middle and around
+    /// it what it lays on the tops of the blocks beside it (<c>GrassSpread</c>), cut out and gray like the top. Needs a
+    /// <see cref="BiomeTint"/>, whose palette colors it; that names the sheet's tiles for the block's own faces.</summary>
+    public string? TurfSheet { get; set; }
 
     /// <summary>
     /// Atlas tile of the crystals that grow out of the block's open faces (<c>FaceCluster</c>): four strips of
@@ -1183,6 +1181,10 @@ public sealed class BlockDefinition
         /// only once, shorthands included.
         /// </summary>
         public Dictionary<string, BiomeTintFaceDefinition>? Faces { get; set; }
+
+        /// <summary>The sRGB color, 0..255 per channel, of the faces' <see cref="BiomeTintFaceDefinition.Paints"/>
+        /// tiles.</summary>
+        public float[]? ItemColor { get; set; }
     }
 
     /// <summary>
@@ -1201,6 +1203,11 @@ public sealed class BlockDefinition
         /// <summary>A tinted cutout tile drawn <em>over</em> the face (two coplanar quads: the
         /// untinted base, then this).</summary>
         public string? Overlay { get; set; }
+
+        /// <summary>Names a tile made of this face in the block's <see cref="BiomeTintDefinition.ItemColor"/>, for its
+        /// model to wear on icons, drops and the held block (<see cref="PaintedTiles"/>). Omitted, the model names a
+        /// colored texture.</summary>
+        public string? Paints { get; set; }
     }
 
     /// <summary>Voxel light behavior of a block.</summary>

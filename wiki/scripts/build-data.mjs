@@ -275,6 +275,9 @@ const copyDir = (rel) => {
   })
 }
 copyDir('textures/blocks')
+// The tiles the game makes at load (the grass block's), which the .NET exporter wrote like the filled buckets below
+if (fs.existsSync(path.join(outData, 'sheets/blocks')))
+  fs.cpSync(path.join(outData, 'sheets/blocks'), path.join(outAssets, 'textures/blocks'), { recursive: true })
 copyDir('textures/items')
 if (fs.existsSync(path.join(outData, 'sheets/items')))
   fs.cpSync(path.join(outData, 'sheets/items'), path.join(outAssets, 'textures/items'), { recursive: true })

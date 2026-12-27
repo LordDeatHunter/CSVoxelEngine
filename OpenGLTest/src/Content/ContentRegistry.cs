@@ -687,6 +687,8 @@ public static class ContentRegistry
         BlockDefinitions.Clear();
         BlockFamilies.Clear();
         TextureSheetRegistry.Reset();
+        TurfSheets.Reset();
+        PaintedTiles.Reset();
         BiomeTintPending.Clear();
         ModelTintPending.Clear();
         SfxGroups = new Dictionary<string, IReadOnlyList<string>>();

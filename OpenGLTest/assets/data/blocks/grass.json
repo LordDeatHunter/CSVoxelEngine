@@ -10,16 +10,19 @@
     "parent": "block/cube_bottom_top",
     "textures": { "top": "grass_top", "bottom": "dirt", "side": "grass_side" }
   },
+  // The model's grass_top and grass_side have no file: they are the gray tiles painted in itemColor, for the icon, the
+  // drop and the held block
   "biomeTint": {
+    "itemColor": [63, 133, 71],
     "faces": {
-      "up": { "tile": "grass_top_textureless" },
-      "side": { "base": "dirt", "overlay": "grass_side_textureless" }
+      "up": { "tile": "grass_top_textureless", "paints": "grass_top" },
+      "side": { "base": "dirt", "overlay": "grass_top_textureless_bottom", "paints": "grass_side" }
     }
   },
   // Longer blades hanging off the top edge at an angle, over every open side (GrassSkirt)
   "skirt": "grass_side_long_textureless",
-  // The same turf creeping onto the tops of the blocks beside it (GrassSpread)
-  "spreadCorner": "grass_corner_textureless",
+  // The top and, around it, the same turf creeping onto the tops of the blocks beside it (GrassSpread), 3x3 tiles
+  "turfSheet": "grass_top_textureless",
   "pebbleWeight": 0.3,
   "loot": "grass",
   "pebbles": { "pile": "block/stone_pebble_pile", "weight": 0.4 },
