@@ -240,9 +240,10 @@ internal sealed class LodFarScanner
     }
 
     /// <summary>
-    /// The chunk rows over the first band (bit 0 the row just over <paramref name="firstHi"/>) that an island reaching column (<paramref name="cx"/>, <paramref name="cz"/>) can write in, its trees, ruins and
-    /// flora included (<see cref="SkyIslands.Reach"/>, with a structure's height of room over it), and the rows a cloud
-    /// batch over the first band fills (<see cref="SkyCloudBatches"/>).
+    /// The chunk rows over the first band (bit 0 the row just over <paramref name="firstHi"/>) that an island reaching
+    /// column (<paramref name="cx"/>, <paramref name="cz"/>) can write in, its trees, ruins and flora included
+    /// (<see cref="SkyIslands.Reach"/>, with a structure's height of room over it), and the rows a cloud batch over the
+    /// first band fills (<see cref="SkyCloudBatches"/>).
     /// </summary>
     internal static ulong UpperSkyRows(int cx, int cz, int firstHi)
     {

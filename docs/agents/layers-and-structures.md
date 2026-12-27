@@ -451,7 +451,8 @@ toward their middles; `citadel_chest`s (the sky ruin chest's skin, `loot/ruin_ci
 and the keep's dais holds the `citadel_vault_chest` (`loot/citadel_vault`): always the **Windwalker's Pendant**, an
 epic-to-legendary accessory (move speed, more mana) found nowhere else. `SkyCitadels.CellAt` is the one cell rule the stamp
 and any point query share (a building's footprint is its own, then the bridges, clipped to the sky's band). Cached per cell;
-seven stand within about 5,000 blocks of spawn, the nearest with its keep at (156, -658); `SkyCitadelTests`, a
+on the default seed 40 stand within about 5,000 blocks of spawn, counting every storey, the nearest in the first band with its keep at
+(264, 402, -2698); `SkyCitadelTests`, a
 `StampGateTests` row; `visual-examples/sky-citadel.json` (`VOXEL_TIME=147`) films the keep, a bridge and the vault.
 
 ### Buried dungeons

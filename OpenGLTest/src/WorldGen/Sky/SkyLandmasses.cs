@@ -149,10 +149,10 @@ internal static class SkyLandmasses
         TryFindInfluence(x, z, 0, out landmass, out weight);
 
     /// <summary>
-    /// <see cref="TryFindInfluence(float, float, out SkyIsland, out float)"/> for the islands of <paramref name="storey"/>:
+    /// <see cref="TryFindInfluence(float, float, out SkyIsland, out float)"/> for the mob zones of <paramref name="storey"/>:
     /// the first band's landmasses for the first band, for an upper storey the high landmasses whose base lies in its band
-    /// or within <see cref="SkyIslandConfig.HighLandmassStoreySlack"/> of it, so a storey's crumbs and denser islands
-    /// gather round the land at its own heights.
+    /// or within <see cref="SkyIslandConfig.HighLandmassStoreySlack"/> of it, so a storey's zones
+    /// lie on the land at its own heights.
     /// </summary>
     internal static bool TryFindInfluence(float x, float z, int storey, out SkyIsland landmass, out float weight)
     {

@@ -11,8 +11,9 @@ namespace VoxelEngine.Lod;
 /// not loaded, meshed and faded in, and (c) no faded-in finer region covers its column. So exactly one of the chunks
 /// and the three levels shows per chunk volume, levels never overlap, and nothing but real chunks shows next to the
 /// player. Each rule has its own cause, and only the regions a cause reaches are decided again: the camera's chunk moved
-/// (the regions near it; those next to it alone when it only rose or sank), a chunk began or stopped showing in full (<see cref="MeshedChunkWindow.ChangedWithin"/>), or a
-/// region or one of its finer children came, went or faded in (<see cref="LodRegion.CoverDue"/>). Main thread only;
+/// (the regions near it; those next to it alone when it only rose or sank), a chunk began or stopped showing in full
+/// (<see cref="MeshedChunkWindow.ChangedWithin"/>), or a region or one of its finer children came, went or faded in
+/// (<see cref="LodRegion.CoverDue"/>). Main thread only;
 /// <see cref="LodManager.Update"/> runs it last. Headless-safe.
 /// </summary>
 internal sealed class LodCoverPass(LodRegionSet regionSet)

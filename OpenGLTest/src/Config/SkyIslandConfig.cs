@@ -235,8 +235,8 @@ public static class SkyIslandConfig
     /// <summary>The exponent on the 0..1 roll of a high landmass's base over its band: over 1 keeps most low.</summary>
     public const float HighLandmassHeightSkew = 1.6f;
 
-    /// <summary>How far a high landmass's base may lie outside an upper storey's band and still gather that storey's
-    /// crumbs and denser islands round it.</summary>
+    /// <summary>How far a high landmass's base may lie outside an upper storey's band and still be that storey's
+    /// mob zone.</summary>
     public const int HighLandmassStoreySlack = 40;
 
     // --- Landmasses: great floating continents, one hashed candidate per big cell (SkyLandmasses) ---
