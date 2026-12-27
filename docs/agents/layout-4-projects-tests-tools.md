@@ -187,6 +187,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Sandworms/                 # the sandworm's chain, brain and pose, its melee through the real punch path, that it never idles
                                #   (SandwormNeverIdlesTests), that a swing lands where it is aimed (SandwormSwingTests), its later moves
                                #   (SandwormSetPiecesTests), its living body and its death (SandwormShowTests)
+    Taming/                    # TamingTests (food, saddles, seats, staying, parking, the bond), CompanionTests (the pet mouse: undying,
+                               #   fetching and what it leaves, staying, catching up, a wild one's bait)
+    Wildlife/                  # the animals of the wild, a file per kind or group; LivestockTests: the food lure, a wronged grazer or buffalo
     Hazards/                   # what stands fire, what water hurts, the way round harm (mirrors src/Entities/Hazards);
                                #   HazardSteeringCostProbe prints what that costs
     Slimes/                    # slime sizes, hops, knockback, split and merge (mirrors src/Entities/Slimes)
@@ -196,7 +199,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   shader file compiles for Vulkan, every GL call has its counterpart, uniform writes,
                                #   the pipelines remembered between runs
   Interaction/                 # raycast and targeting, mining and the right-tool rule (RightToolTests), a wide trunk's row (ChopRowTests), what a held
-                               #   button works on with mobs about (MiningHoldTests), whom a click goes to
+                               #   button works on with mobs about (MiningHoldTests), a cheese salted, ripened and cut (CheeseTests), whom a click goes to
                                #   (SwingAimTests; through the real click path, CrosshairClickTests), combat and the slice combo,
                                #   placement (a garden block's: GardenBlockPlacementTests), support, doors and stairs, multiblocks, the selection
                                #   outline, the bow's shot (BowShotTests), the stray on the move (AimSpreadTests), the slingshot's ammo, damage and fork hold (SlingshotTests), the cobweb and its blade and fall flags
@@ -339,6 +342,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   only on wet farmland, dry or covered farmland reverts, picked cotton regrows)
                                #   rubber tapping (TapManagerTests: holes only on mature trunk wood, draining conserves ml,
                                #   full or foreign vessels refuse, refill never overfills, felling forgets the hole, the cast)
+                               #   milking (MilkingManagerTests: conserves ml, ends and holds, refills, the save)
     Charcoal/                  # the charcoal pile (CharcoalPileTests: lit only covered but for one gap, whole logs only, the
                                #   size limit, smoldered through to charred logs, opened to burn and ash, the save, frozen unloaded)
     Fire/                      # block fires: FireRulesTests (reach, spread and douse chances, tame fires), BlockFireTests (the
@@ -597,6 +601,8 @@ tools/                                # asset generators: models, animation clip
                                       #   ember_shard sprite; its header pins the rig and clip contract, --check
   generate-sky-soil-art.py            # skysoil, skystone and the sky grass tiles (gray tint tiles and colored icons) as
                                       #   palette swaps of dirt, stone and grass; refuses an unmapped color; USER_TODO.md
+  generate-livestock-models.py        # deterministic cow and buffalo .bbmodels (rigs, clips, embedded skins)
+  generate-livestock-item-sprites.py  # deterministic beef, buffalo meat, milk bucket and cheese icons, and the cheese and milk tiles
   generate-sky-fauna-models.py        # deterministic sky_manta, cloud_sheep and shrine_fox .bbmodels (rigs, clips, embedded skins) and the manta's and fox's glow layers
   generate-sky-fauna-item-sprites.py  # deterministic cloud_wool, raw_mutton and cooked_mutton icons
   generate-sky-mob-models.py          # deterministic galeraptor/cloudgolem .bbmodel (rig + clips) on the hell script's

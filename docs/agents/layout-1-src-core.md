@@ -410,6 +410,8 @@ OpenGLTest/
                                #   the caps, rain's douse and spread factors, the spark, and the look's budgets (lights, embers, draw reach)
       CharcoalConfig.cs        # the charcoal pile: size and gap limits, smolder, grace and burn times, check cadence, smoke
       TntConfig.cs             # TNT blasts: the chance a natural cell's loot survives a blast
+      MilkingConfig.cs         # milking: the reach, the dry line, the spurts of the stream
+      CompanionConfig.cs       # the pet mouse: how far it roams and fetches, whose drops it leaves, catching up, its bait
       TappingConfig.cs         # rubber tapping: the drain rate, the dry line a hole must refill past, the drips, their sound, the spout
       MineralConfig.cs         # the black-powder minerals: saltpeter patches (dry caves), magnetite batches (deep caves), sulfur crusts,
                                #   mounds and hell pockets
@@ -540,6 +542,7 @@ OpenGLTest/
       ContentFiles.cs          # the one JsonSerializerOptions, JSON file listing and reading, name -> id resolution
       EntityLoader.cs          # data/entities -> EntityRegistry (hp, loot table, the parsed .bbmodel, the held item)
       TamingParser.cs          # an entity file's "tame" and "mount" objects -> TameSpec and MountSpec
+      MilkParser.cs            # an entity file's "milk" object -> MilkSpec
       ItemLoader.cs            # data/items -> ItemRegistry (use, tool, display, spritesheet); the item-use check
       BowParser.cs             # an item's bow object -> BowProfile (ammo, speed, damage, the string's tips in sprite texels,
                                #   a volley's arrows, spread and pin)
@@ -568,8 +571,10 @@ OpenGLTest/
         BlockLinkResolver.cs   # the cross-block references (hardening, freezesTo/meltsTo, multiblock, wall block, upper half,
                                #   pickAs, randomTick target/becomes), queued per file and resolved once all load
         RandomTickKind.cs      # a block's random tick behavior (randomTick.behavior): none, grassSpread, soak, growDown,
-                               #   farmland, ripen
-        StageFieldRules.cs     # a block JSON's stages (2..MaxStages models), the one a placement starts in and harvest (loot, ripe, reset) rules
+                               #   farmland, ripen, melt, age
+        StageFieldRules.cs     # a block JSON's stages (2..MaxStages models), the one a placement starts in, harvest (loot, ripe, reset), stageWork
+                               #   and per-stage hitbox rules
+        StageWorkProfile.cs    # what a right-click with an item or tool does to a staged block: which stage, what it gives, its sound
         HarvestProfile.cs      # a staged block's harvest: its loot, the ripe and reset stages, the next stage toward ripe
         BlockLoader.cs         # data/blocks -> BlockType and the per-id tables: LoadBlocks, BuildType and RegisterTables
         BlockFamilyExpander.cs # data/block_families -> a block definition per rock and part (template + part + the rock's
@@ -981,7 +986,7 @@ OpenGLTest/
       IMobTarget.cs            # what a mob chases and hurts: eye, immunity, TakeHit (Camera, ServerPlayer), which says whether it landed
       HitKind.cs               # what kind of blow a mob hit is (melee, heavy, projectile, area): what a guard can turn
       ItemDrop.cs              # a pile of one collectable (Count) left behind by mining: usually a block, sometimes a pure item (see Item); also a stuck throw
-      DropStick.cs             # what a thrown item that stays where it landed is stuck in (none, terrain, a mob's body)
+      DropStick.cs             # what a thrown item that stays where it landed is stuck in (none, terrain, a mob's body), or that a pet carries it
       FloatDepth.cs            # GL-free: how deep a floating walker sits in the water, and the fluid surface over its feet
       LedgeProbe.cs            # GL-free: the drop to the first ground in a column, and whether a mob takes it
       EntityContract.cs        # the startup checks of a clip-animated kind's model: the humanoid groups, a clip,
@@ -1095,11 +1100,14 @@ OpenGLTest/
                                #   its seats), MountStaminaSpec, MountStamina and MountEffort (a mount's stamina and what it costs),
                                #   TameBond (owner, saddles, stay, a rider per seat, the net flags), Taming (what a click on an
                                #   animal does, the seat a rider gets, one feeding), TamingInteraction (the right-click on an animal,
-                               #   the crouched unsaddle), PetFollow (stay or follow the owner), TamedSummon (/tamed summon), MountItems (the saddle's item name)
-      Wildlife/                # the animals of the wild (see "Wildlife"): WildlifeSpecies and WildlifeSpeciesInfo (the one table, a row per species), Animal (heeding, idle habits, gaits, sleep), Deer and GrazerTuning (the deer and its kin: mountain goat, snow hare, penguin), Rat (the hostile cave rat and plague rat: run in, bite, back off), Bird and BirdTuning (the shy birds: owl, seagull, parrot, and the duck, which floats; they flee), IItemThief and PrizeErrand (the item thieves' shared errand: crow, seagull), PerchSearch (the tree-top and open-water perch searches), WaterStrider (the skater of the water's surface), Squirrel and TrunkClimb (the trunk climber and its rules), Earthworm (turned up by mined earth, leashed to its patch), Tumbleweed (the ball the wind rolls, a blow in a storm), Bat (the bat and the roosting cave bat), Hummingbird and NectarVisit (the flower round), Vulture (the desert's scavenger: wheels over carrion and the badly hurt, feeds, dives), GiantScarab (the desert caves' charger: tell, horn charge, shell in front, the burrow at morning), WindSeed (the sky meadows' drifter),
+                               #   the crouched unsaddle), PetFollow (stay or follow the owner), a companion's
+                               #   PetRoam (round its owner), PetFetching and FetchErrand (drops brought to the owner) and CompanionCatchUp
+                               #   (never left behind), GroundBait (a wild one eats its food off the ground), TamedSummon (/tamed summon), MountItems (the saddle's item name)
+      Milking/                 # what a kind gives when milked (MilkSpec) and the milk one animal has left (MilkStore)
+      Wildlife/                # the animals of the wild (see "Wildlife"): WildlifeSpecies and WildlifeSpeciesInfo (the one table, a row per species), Animal (heeding, idle habits, gaits, sleep), Deer and GrazerTuning (the deer and its kin: mountain goat, snow hare, penguin, camel, cow), Rat (the hostile cave rat and plague rat: run in, bite, back off), Bird and BirdTuning (the shy birds: owl, seagull, parrot, and the duck, which floats; they flee), IItemThief and PrizeErrand (the item thieves' shared errand: crow, seagull), PerchSearch (the tree-top and open-water perch searches), WaterStrider (the skater of the water's surface), Squirrel and TrunkClimb (the trunk climber and its rules), Earthworm (turned up by mined earth, leashed to its patch), Tumbleweed (the ball the wind rolls, a blow in a storm), Bat (the bat and the roosting cave bat), Hummingbird and NectarVisit (the flower round), Vulture (the desert's scavenger: wheels over carrion and the badly hurt, feeds, dives), GiantScarab (the desert caves' charger: tell, horn charge, shell in front, the burrow at morning), WindSeed (the sky meadows' drifter),
                                #   AnimalSleep (one animal's bedtime, drowsiness and startled wake-ups, GL-free), the
                                #   WildlifeSpecies table, Deer (watches, bolts, grazes), Boar (neutral until
-                               #   hurt, then charges and gores; the dire boar is the same class oversized), Crab (beach
+                               #   hurt, then charges and gores; the dire boar and the buffalo are the same class by ChargerTuning), Crab (beach
                                #   scuttler: neutral until hurt, then raises its claws and pinches), KingCrab (the beach
                                #   miniboss: threatens, pinches, a telegraphed slam, claws up guard its front), FlyingAnimal
                                #   (lands, rests, takes off; posture for mirrors), Crow (flock pest: swoops, pecks, caws),

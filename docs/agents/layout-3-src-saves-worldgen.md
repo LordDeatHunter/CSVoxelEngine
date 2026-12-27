@@ -112,6 +112,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       AlloyRules.cs            # GL-free vessel rules: which metals may share a vessel (CanMix: one in a crucible, any in a
                                #   smeltery), which melts next (NextToMelt), molten full sets -> the alloy, most sets first (Resolve)
       CampfireManager.cs       # block-entity registry for campfires: lit branch piles with a per-branch burn timer
+      Milking/                 # milking an animal, namespace VoxelEngine.Simulation.Milking (see "Milking" in entities.md)
+        MilkingManager.cs      # the running milkings: a held bucket fills from the animal while the aim stays on it
+        MilkInteraction.cs     # the bucket's right-click: starts one, wrongs a wild animal or shows one warning
+        MilkingRules.cs        # the animal under a player's crosshair, asked alike by the click, the milking and the stream
+        MilkStream.cs          # what everybody sees and hears of it: the spurts of milk and their sound
+        MilkClick.cs, MilkText.cs # what that click did; its warnings
       Tapping/                 # rubber tapping, namespace VoxelEngine.Simulation.Tapping (see "Rubber trees and tapping" in trees.md)
         TapManager.cs          # the drained holes (latex left per cell, refilled each frame, saved and on the wire) and the running
                                #   taps: a held sap extractor drains its hole into the offhand container while the aim stays on it
@@ -277,6 +283,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         GrowDown.cs            # growDown: a vine grows into the air below its strand, up to VineMaxHangLength
         FarmlandTick.cs        # farmland: moisture stage, grow the crop on wet farmland, dry bare or covered reverts to dirt
         Ripen.cs               # ripen: a harvestable plant (cotton) grows one stage back toward ripe
+        Age.cs                 # age: a worked staged block (a salted cheese) ripens a stage per tick into its becomes
         Melt.cs                # melt: heat in reach takes snow a layer at a time and ice to air; warm snow thaws in the sun
       Weathering/              # what the weather and heat do to blocks, namespace VoxelEngine.Simulation.Weathering (see "Random ticks")
         WeatherDraw.cs         # the weather's own random draw of column tops near the players, beside the random tick
