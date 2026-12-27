@@ -73,9 +73,9 @@ public sealed class EntGroveTests
         var planter = At(6f);
         var (x, z) = (Site.X + 3, Site.Z);
         // No room under a roof
-        fixture.Chunks.SetBlock(x, 8, z, ContentRegistry.RequireBlock("cobblestone").Id);
+        fixture.Chunks.ChunkAt(x, 8, z)!.SetBlockRaw(x, 8, z, ContentRegistry.RequireBlock("cobblestone").Id, 0);
         Assert.Null(fixture.Ents.Plant(fixture.Chunks, x, 0, z, [planter]));
-        fixture.Chunks.SetBlock(x, 8, z, BlockType.Air);
+        fixture.Chunks.ChunkAt(x, 8, z)!.SetBlockRaw(x, 8, z, BlockType.Air, 0);
 
         var ent = fixture.Ents.Plant(fixture.Chunks, x, 0, z, [planter])!;
         Assert.False(fixture.Ents.CanPlantAt(fixture.Chunks, x, 0, z));
