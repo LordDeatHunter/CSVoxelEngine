@@ -1,0 +1,25 @@
+{
+  // A cutter: cuts what it holds by recipes/cutter (plates into twice the wire a hand gets, glass into panes, paper,
+  // bandages) and by every saw bench recipe of a block that is not wood (stone slabs, stairs, panels), one unit every
+  // "seconds" at speed 1 (MachineManager). Wood is the sawmill's. Right-click puts a stack in; anything else takes it back.
+  // Placed like a shaft.
+  "name": "Cutter",
+  "description": "While powered, cuts plates into wire, glass into panes, and stone into slabs and stairs. It gets more out of a plate than a wirecutter.",
+  "model": "block/cutter",
+  "facing": "horizontal",
+  "axisFromFace": true,
+  "power": { "kind": "machine", "machine": "cut", "seconds": 1, "draw": 6 },
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.03125, 0, 0.03125], "max": [0.96875, 0.28125, 0.96875] },
+    { "min": [0.09375, 0.28125, 0], "max": [0.90625, 0.625, 1] },
+    { "min": [0.046875, 0.625, 0.046875], "max": [0.953125, 0.6875, 0.953125] },
+    { "min": [0.0625, 0.6875, 0.390625], "max": [0.9375, 1, 0.609375] },
+    { "min": [0.125, 0.6875, 0.1875], "max": [0.875, 0.828125, 0.28125] },
+    { "min": [0.125, 0.6875, 0.71875], "max": [0.875, 0.828125, 0.8125] }
+  ],
+  "hardness": 6,
+  "sfx": "hit_metal"
+}

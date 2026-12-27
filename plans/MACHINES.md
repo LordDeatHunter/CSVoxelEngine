@@ -38,7 +38,7 @@ Nothing.
   item its recipe names cannot leave by pipe, and the trip hammer needs a recipe picked by hand unless the stack offers
   one; a crucible kiln has no drain, so only the smeltery pours down a pipe.
 - [ ] **`MA-7` Assembler feed.** P3, S. It crafts only out of the chests on its pulling sides (pipes feed those chests),
-  needs a picked recipe (auto does nothing) and ignores items with their own wear.
+  needs a picked recipe (auto does nothing) and ignores items with their own wear, but for the tool a recipe wears.
 - [ ] **`MA-8` Loopback coverage.** P3, S. The molten pour, the windmill, the washer, the stamp mill, the trip hammer and
   the steam engine ride existing snapshot data and have no loopback case of their own.
 
@@ -57,6 +57,8 @@ Nothing.
 ## Reference
 
 - The lathe was folded into the sawmill on purpose (the sawmill works every saw recipe).
+- Costs climb along one ladder ("The machine ladder" in `docs/agents/recipes-and-metalworks.md`, `MachineLadderTests`): place
+  a new machine on it before writing its recipe.
 - Tiers as built: wooden gear (needs the bronze handsaw) for the crank, water wheel, gearbox and clutch; bronze gear for
-  the windmill and ore washer; forged iron for the stamp mill and the boiler plating; forged steel for the
-  sawmill, trip hammer, assembler and steam engine. `MachineTierTests` holds the line.
+  the windmill, ore washer, trip hammer, spring coiler and cutter; forged iron for the stamp mill and the boiler plating; forged steel for the
+  sawmill, mechanical bellows, assembler and steam engine. `MachineTierTests` holds the line.

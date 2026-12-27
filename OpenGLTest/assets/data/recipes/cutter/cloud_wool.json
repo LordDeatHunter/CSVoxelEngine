@@ -1,0 +1,7 @@
+{
+  // Cloud wool cut into strips with less waste than by hand (recipes/bandage_from_wool.json)
+  "input": "item/cloud_wool",
+  "inputCount": 4,
+  "result": "item/bandage",
+  "count": 3
+}

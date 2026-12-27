@@ -30,14 +30,22 @@ public enum MachineKind : byte
     /// <summary>Drives the carts on the track beside it (<c>Railway.RailWorld</c>): while its network turns it pushes them
     /// along, standing still it brakes them.</summary>
     Drive,
+
+    /// <summary>Winds wire into springs by the spring coiler's recipes (<c>recipes/coil</c>): the only way to a spring.</summary>
+    Coil,
+
+    /// <summary>Cuts its input by the cutter's recipes (<c>recipes/cutter</c>: plates into wire, glass into panes) and by
+    /// every saw bench recipe of one block that is not wood (stone into slabs and stairs).</summary>
+    Cut,
 }
 
 /// <summary>The rules every machine kind shares.</summary>
 public static class MachineKinds
 {
     /// <summary>Whether a <paramref name="kind"/> machine holds a stack of input it works into results (a stamp mill, a
-    /// sawmill, an ore washer; not a bellows): it takes items by hand and by pipe, and has recipes and side roles.</summary>
-    public static bool HoldsInput(MachineKind kind) => kind is MachineKind.Crush or MachineKind.Saw or MachineKind.Wash;
+    /// sawmill, an ore washer, a spring coiler, a cutter; not a bellows): it takes items by hand and by pipe, and has recipes and side roles.</summary>
+    public static bool HoldsInput(MachineKind kind) => kind is MachineKind.Crush or MachineKind.Saw or MachineKind.Wash
+        or MachineKind.Coil or MachineKind.Cut;
 
     /// <summary>Whether a <paramref name="kind"/> machine works recipes its player picks with the wrench and has side roles
     /// (the machines that hold a stack, and the assembler, which crafts from the chests against it).</summary>

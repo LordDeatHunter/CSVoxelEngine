@@ -6,7 +6,7 @@
     { "item": "item/wooden_gear", "count": 3 },
     { "item": "block/shaft", "count": 1 },
     { "item": "block/oak_planks", "count": 4 },
-    { "item": "item/copper_plate", "count": 2 },
+    { "item": "item/copper_plate", "count": 4 },
     // Lodestones in the hub's coupling hold every stub to one speed
     { "item": "item/magnetite_pebble", "count": 2 }
   ]

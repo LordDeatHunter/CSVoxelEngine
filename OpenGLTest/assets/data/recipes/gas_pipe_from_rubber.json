@@ -4,7 +4,7 @@
   "station": "block/workbench",
   "count": 12,
   "ingredients": [
-    { "item": "item/copper_plate", "count": 3 },
+    { "item": "item/copper_plate", "count": 4 },
     { "item": "item/rubber_bar", "count": 1 }
   ]
 }

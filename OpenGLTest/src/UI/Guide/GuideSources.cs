@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Content;
+using VoxelEngine.Content.Recipes;
 using VoxelEngine.Entities;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -19,9 +20,10 @@ public static class GuideSources
         var lines = new List<string>();
         if (ContentRegistry.RecipeForResult(id) is { } recipe)
         {
-            var parts = recipe.Ingredients.Select(i => (Name: i.IsTag ? $"any {i.Tag}" : NameOf(i.Id, inventory), i.Count));
+            var parts = PartsOf(recipe.Ingredients.Where(i => !i.IsTool), inventory);
+            var tools = PartsOf(recipe.Ingredients.Where(i => i.IsTool), inventory);
             var where = recipe.NeedsStation ? $"Made at a {Inventory.DisplayName(recipe.StationId)}" : "Made by hand";
-            lines.Add($"{where} from {Parts(parts)}.");
+            lines.Add($"{where} from {Parts(parts)}{(tools.Count > 0 ? $", with {Parts(tools)}" : "")}.");
         }
         if (ContentRegistry.WorkRecipeForResult(id) is { } work)
         {
@@ -46,6 +48,10 @@ public static class GuideSources
         if (known.Count == 0) return hidden == 1 ? "Leaves something you have not held yet." : $"Leaves {hidden} things you have not held yet.";
         return $"Leaves: {string.Join(", ", known)}{(hidden > 0 ? $" and {hidden} more" : "")}.";
     }
+
+    private static List<(string? Name, int Count)> PartsOf(IEnumerable<CraftingRecipe.Ingredient> ingredients,
+        Inventory inventory) =>
+        ingredients.Select(i => (i.IsTag ? $"any {i.Tag}" : NameOf(i.Id, inventory), i.Count)).ToList();
 
     private static string? NameOf(ushort id, Inventory inventory) => inventory.Knows(id) ? Inventory.DisplayName(id) : null;
 

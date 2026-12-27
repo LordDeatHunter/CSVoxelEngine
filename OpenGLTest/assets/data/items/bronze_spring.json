@@ -1,0 +1,6 @@
+{
+  // Bronze Spring: bronze wire wound by a spring coiler (recipes/coil/bronze_wire.json), the only way to one. Sprite from
+  // tools/generate-wire-sprites.py.
+  "name": "Bronze Spring",
+  "texture": "assets/textures/items/bronze_spring.png"
+}

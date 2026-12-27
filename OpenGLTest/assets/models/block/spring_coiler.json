@@ -1,0 +1,302 @@
+{
+  // Spring coiler: a wire spool, a turning arbor with the spring on it and a carriage that lays the turns. Front faces north (-Z).
+  "textures": {
+    "wood": "mill_beam",
+    "oak": "oak_planks",
+    "brass": "alloy_band",
+    "steel": "mill_steel",
+    "iron": "boiler_plating",
+    "wire": "wound_wire",
+    "gear": "machine_pinions"
+  },
+  "parts": {
+    "axle": {},
+    "mandrel": { "ratio": 3, "drive": "work" },
+    "spool": { "origin": [2.9, 8, 8], "ratio": 1, "drive": "work" },
+    "guide": { "motion": "slide", "axis": "z", "travel": 6, "drive": "work", "curve": "crank" }
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1], "to": [15, 3, 15],
+      "faces": {
+        "west": { "texture": "#wood" },
+        "east": { "texture": "#wood" },
+        "down": { "texture": "#wood" },
+        "north": { "texture": "#wood" },
+        "south": { "texture": "#wood" }
+      }
+    },
+    {
+      "from": [0.5, 3, 0.5], "to": [15.5, 4.5, 15.5],
+      "faces": {
+        "west": { "texture": "#brass" },
+        "east": { "texture": "#brass" },
+        "down": { "texture": "#brass" },
+        "up": { "texture": "#brass" },
+        "north": { "texture": "#brass" },
+        "south": { "texture": "#brass" }
+      }
+    },
+    {
+      "from": [4.5, 4.5, 1], "to": [11.5, 12, 3.5],
+      "faces": {
+        "west": { "texture": "#oak" },
+        "east": { "texture": "#oak" },
+        "north": { "texture": "#oak" },
+        "south": { "texture": "#oak" }
+      }
+    },
+    {
+      "from": [4, 12, 0.75], "to": [12, 13.5, 3.75],
+      "faces": {
+        "west": { "texture": "#brass" },
+        "east": { "texture": "#brass" },
+        "down": { "texture": "#brass" },
+        "up": { "texture": "#brass" },
+        "north": { "texture": "#brass" },
+        "south": { "texture": "#brass" }
+      }
+    },
+    {
+      "from": [4.5, 4.5, 12.5], "to": [11.5, 12, 15],
+      "faces": {
+        "west": { "texture": "#oak" },
+        "east": { "texture": "#oak" },
+        "north": { "texture": "#oak" },
+        "south": { "texture": "#oak" }
+      }
+    },
+    {
+      "from": [4, 12, 12.25], "to": [12, 13.5, 15.25],
+      "faces": {
+        "west": { "texture": "#brass" },
+        "east": { "texture": "#brass" },
+        "down": { "texture": "#brass" },
+        "up": { "texture": "#brass" },
+        "north": { "texture": "#brass" },
+        "south": { "texture": "#brass" }
+      }
+    },
+    {
+      "from": [12, 4.5, 1.5], "to": [14, 8, 3.5],
+      "faces": {
+        "west": { "texture": "#wood" },
+        "east": { "texture": "#wood" },
+        "up": { "texture": "#wood" },
+        "north": { "texture": "#wood" },
+        "south": { "texture": "#wood" }
+      }
+    },
+    {
+      "from": [12, 4.5, 12.5], "to": [14, 8, 14.5],
+      "faces": {
+        "west": { "texture": "#wood" },
+        "east": { "texture": "#wood" },
+        "up": { "texture": "#wood" },
+        "north": { "texture": "#wood" },
+        "south": { "texture": "#wood" }
+      }
+    },
+    {
+      "from": [12.5, 6, 3.5], "to": [13.5, 7, 12.5],
+      "faces": {
+        "west": { "texture": "#steel" },
+        "east": { "texture": "#steel" },
+        "down": { "texture": "#steel" },
+        "up": { "texture": "#steel" }
+      }
+    },
+    {
+      "from": [2.3, 4.5, 2.75], "to": [3.5, 9, 3.5],
+      "faces": {
+        "west": { "texture": "#steel" },
+        "east": { "texture": "#steel" },
+        "up": { "texture": "#steel" },
+        "north": { "texture": "#steel" },
+        "south": { "texture": "#steel" }
+      }
+    },
+    {
+      "from": [2.3, 4.5, 12.5], "to": [3.5, 9, 13.25],
+      "faces": {
+        "west": { "texture": "#steel" },
+        "east": { "texture": "#steel" },
+        "up": { "texture": "#steel" },
+        "north": { "texture": "#steel" },
+        "south": { "texture": "#steel" }
+      }
+    },
+    {
+      "from": [5, 5, 0], "to": [11, 11, 1],
+      "part": "axle",
+      "faces": {
+        "west": { "texture": "#iron" },
+        "east": { "texture": "#iron" },
+        "down": { "texture": "#iron" },
+        "up": { "texture": "#iron" },
+        "north": { "texture": "#gear", "uv": [10, 8, 16, 14] }
+      }
+    },
+    {
+      "from": [5, 5, 15], "to": [11, 11, 16],
+      "part": "axle",
+      "faces": {
+        "west": { "texture": "#iron" },
+        "east": { "texture": "#iron" },
+        "down": { "texture": "#iron" },
+        "up": { "texture": "#iron" },
+        "south": { "texture": "#gear", "uv": [10, 8, 16, 14] }
+      }
+    },
+    {
+      "from": [7, 7, 3.5], "to": [9, 9, 12.5],
+      "part": "mandrel",
+      "faces": {
+        "west": { "texture": "#steel" },
+        "east": { "texture": "#steel" },
+        "down": { "texture": "#steel" },
+        "up": { "texture": "#steel" }
+      }
+    },
+    {
+      "from": [6, 6, 5.25], "to": [10, 10, 6],
+      "part": "mandrel",
+      "faces": {
+        "west": { "texture": "#wire" },
+        "east": { "texture": "#wire" },
+        "down": { "texture": "#wire" },
+        "up": { "texture": "#wire" },
+        "north": { "texture": "#wire" },
+        "south": { "texture": "#wire" }
+      }
+    },
+    {
+      "from": [6, 6, 6.5], "to": [10, 10, 7.25],
+      "part": "mandrel",
+      "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 22.5 },
+      "faces": {
+        "west": { "texture": "#wire" },
+        "east": { "texture": "#wire" },
+        "down": { "texture": "#wire" },
+        "up": { "texture": "#wire" },
+        "north": { "texture": "#wire" },
+        "south": { "texture": "#wire" }
+      }
+    },
+    {
+      "from": [6, 6, 7.75], "to": [10, 10, 8.5],
+      "part": "mandrel",
+      "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 45 },
+      "faces": {
+        "west": { "texture": "#wire" },
+        "east": { "texture": "#wire" },
+        "down": { "texture": "#wire" },
+        "up": { "texture": "#wire" },
+        "north": { "texture": "#wire" },
+        "south": { "texture": "#wire" }
+      }
+    },
+    {
+      "from": [6, 6, 9], "to": [10, 10, 9.75],
+      "part": "mandrel",
+      "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": -22.5 },
+      "faces": {
+        "west": { "texture": "#wire" },
+        "east": { "texture": "#wire" },
+        "down": { "texture": "#wire" },
+        "up": { "texture": "#wire" },
+        "north": { "texture": "#wire" },
+        "south": { "texture": "#wire" }
+      }
+    },
+    {
+      "from": [6, 6, 10.25], "to": [10, 10, 11],
+      "part": "mandrel",
+      "faces": {
+        "west": { "texture": "#wire" },
+        "east": { "texture": "#wire" },
+        "down": { "texture": "#wire" },
+        "up": { "texture": "#wire" },
+        "north": { "texture": "#wire" },
+        "south": { "texture": "#wire" }
+      }
+    },
+    {
+      "from": [1.5, 6.6, 5], "to": [4.3, 9.4, 11],
+      "part": "spool",
+      "faces": {
+        "west": { "texture": "#wire" },
+        "east": { "texture": "#wire" },
+        "down": { "texture": "#wire", "rotation": 90 },
+        "up": { "texture": "#wire", "rotation": 90 }
+      }
+    },
+    {
+      "from": [1, 6.1, 4], "to": [4.8, 9.9, 5],
+      "part": "spool",
+      "faces": {
+        "west": { "texture": "#oak" },
+        "east": { "texture": "#oak" },
+        "down": { "texture": "#oak" },
+        "up": { "texture": "#oak" },
+        "north": { "texture": "#oak" },
+        "south": { "texture": "#oak" }
+      }
+    },
+    {
+      "from": [1, 6.1, 11], "to": [4.8, 9.9, 12],
+      "part": "spool",
+      "faces": {
+        "west": { "texture": "#oak" },
+        "east": { "texture": "#oak" },
+        "down": { "texture": "#oak" },
+        "up": { "texture": "#oak" },
+        "north": { "texture": "#oak" },
+        "south": { "texture": "#oak" }
+      }
+    },
+    {
+      "from": [2.4, 7.5, 3.5], "to": [3.4, 8.5, 4],
+      "part": "spool",
+      "faces": {
+        "west": { "texture": "#steel" },
+        "east": { "texture": "#steel" },
+        "down": { "texture": "#steel" },
+        "up": { "texture": "#steel" }
+      }
+    },
+    {
+      "from": [2.4, 7.5, 12], "to": [3.4, 8.5, 12.5],
+      "part": "spool",
+      "faces": {
+        "west": { "texture": "#steel" },
+        "east": { "texture": "#steel" },
+        "down": { "texture": "#steel" },
+        "up": { "texture": "#steel" }
+      }
+    },
+    {
+      "from": [11.75, 5.25, 4], "to": [14.25, 8.5, 6],
+      "part": "guide",
+      "faces": {
+        "west": { "texture": "#brass" },
+        "east": { "texture": "#brass" },
+        "down": { "texture": "#brass" },
+        "up": { "texture": "#brass" },
+        "north": { "texture": "#brass" },
+        "south": { "texture": "#brass" }
+      }
+    },
+    {
+      "from": [10.95, 7.5, 4.5], "to": [11.75, 8.5, 5.5],
+      "part": "guide",
+      "faces": {
+        "west": { "texture": "#steel" },
+        "down": { "texture": "#steel" },
+        "up": { "texture": "#steel" },
+        "north": { "texture": "#steel" },
+        "south": { "texture": "#steel" }
+      }
+    }
+  ]
+}

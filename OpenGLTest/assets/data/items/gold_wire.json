@@ -1,0 +1,6 @@
+{
+  // Gold Wire: a gold plate cut into lengths, by hand with a wirecutter at a workbench (recipes/gold_wire.json) or by a cutter,
+  // which gets more out of the plate (recipes/cutter/gold_plate.json). Sprite from tools/generate-wire-sprites.py.
+  "name": "Gold Wire",
+  "texture": "assets/textures/items/gold_wire.png"
+}

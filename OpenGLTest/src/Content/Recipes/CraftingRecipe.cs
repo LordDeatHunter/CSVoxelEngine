@@ -26,7 +26,7 @@ public sealed class CraftingRecipe
     /// <summary>How many of the result one craft adds.</summary>
     public int ResultCount { get; }
 
-    /// <summary>What one craft consumes.</summary>
+    /// <summary>What one craft consumes, and the tools it wears.</summary>
     public Ingredient[] Ingredients { get; }
 
     /// <summary>The block the crafter must stand near (a workbench), or 0 for a craft made anywhere by hand.</summary>
@@ -52,10 +52,18 @@ public sealed class CraftingRecipe
     /// One consumed ingredient: either a single id (<see cref="IsTag"/> false) or a named tag
     /// whose <see cref="MemberIds"/> the player picks from at craft time (e.g. "any log").
     /// Tags resolve through <see cref="ContentRegistry"/> like loot entries do — no per-id
-    /// branches at the call sites.
+    /// branches at the call sites. One with a <see cref="Wear"/> is a tool that stays: a craft spends that many uses of
+    /// its durability, over as many instances as it takes, and one that runs out breaks.
     /// </summary>
-    public readonly record struct Ingredient(ushort Id, int Count, string? Tag = null, ushort[]? MemberIds = null)
+    public readonly record struct Ingredient(ushort Id, int Count, string? Tag = null, ushort[]? MemberIds = null,
+        int Wear = 0)
     {
+        /// <summary>Whether the ingredient is a tool the craft wears instead of consuming.</summary>
+        public bool IsTool => Wear > 0;
+
+        /// <summary>What one craft takes of it, in the unit its stock is counted in: items, or uses of a tool.</summary>
+        public int Units => IsTool ? Wear : Count;
+
         /// <summary>Whether this ingredient accepts any member of <see cref="Tag"/>.</summary>
         public bool IsTag => Tag != null;
 

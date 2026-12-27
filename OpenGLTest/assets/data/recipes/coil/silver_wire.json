@@ -1,0 +1,6 @@
+{
+  // A spring coiler winds two lengths of wire into a spring
+  "input": "item/silver_wire",
+  "inputCount": 2,
+  "result": "item/silver_spring"
+}

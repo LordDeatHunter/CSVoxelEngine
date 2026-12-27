@@ -1,13 +1,16 @@
 {
+  // The machine ladder (docs/agents/recipes-and-metalworks.md, "The machine ladder"): each step costs clearly more metal
+  // than the one before it.
   "result": "block/mechanical_bellows",
   "station": "block/workbench",
   "count": 1,
   "ingredients": [
     { "item": "block/bellows", "count": 1 },
-    { "item": "item/steel_spring", "count": 1 },
-    { "item": "block/shaft", "count": 1 },
-    { "item": "item/steel_plate", "count": 2 },
+    { "item": "item/steel_spring", "count": 32 },
+    { "item": "item/steel_gear", "count": 12 },
+    { "item": "block/shaft", "count": 2 },
+    { "item": "item/steel_plate", "count": 112 },
     // The bag's rubber diaphragm: an old leather bag would not stand the machine's pace
-    { "item": "item/rubber_bar", "count": 1 }
+    { "item": "item/rubber_bar", "count": 8 }
   ]
 }

@@ -421,7 +421,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Dungeons/                  # the dungeon strip: pieces cracking in turn, its layout clear of the other HUD at every scale
     Hud/                       # chat (its log layout and link hit-test: ChatLogLayoutTests), clock, compass, hit marker,
                                #   hotbar feedback, toasts, tooltips, the look label, screenshot paths, the liquid bars (LiquidBarTests)
-    InventoryPanel/            # the inventory and its save shape, the [E] panel layout, crafting cards, the creative catalog, search
+    InventoryPanel/            # the inventory and its save shape, the [E] panel layout, crafting cards, the creative catalog, a tool a recipe wears (WornToolCraftTests), search
                                #   and its scope, the tab counts, the right-click equip
     Menus/                     # main and pause menus, the loading screen and its mosaic reveal (LoadingMosaicTests), text fields (digits-only), the HOST page's
                                #   port check, refusals and new-world-then-host; Character/ (the character page's rules, its pieces' colors, its scars and its geometry)
@@ -726,6 +726,8 @@ tools/                                # asset generators: models, animation clip
   generate-railway-art.py             # the railway's placeholder art: track and cart skins, item sprites, drive and buffer
                                       #   tiles, the track piece and minecart bbmodels (see USER_TODO.md)
   generate-metal-plate-sprites.py     # the hand-drawn plate (calm banded face, bright rim) repainted in each metal's swatches; --check
+  generate-wire-sprites.py            # the wire and spring of every plate metal in the plate's ramp, the wirecutter and the wound
+                                      #   wire tile; USER_TODO.md; --check
   generate-progression-loot-sprites.py # deterministic placeholder station part (master's
                                       #   tuyere), yeti fur and claw, mummy wrap, pharaoh's khopesh; USER_TODO.md; --check
   generate-progression-block-tiles.py # full-block frostburn crystals, igloo and pyramid tiles (bricks, carved

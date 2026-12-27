@@ -8,7 +8,7 @@ Track is not made of blocks. It runs freely over the ground in curves and slopes
 |---|---|
 | 16 [rails](/game/items/rail) | two iron plates and two oak planks |
 | [Buffer stop](/game/blocks/buffer_stop) | four planks and an iron plate |
-| [Track drive](/game/blocks/track_drive) | a shaft, three iron plates and two planks |
+| [Track drive](/game/blocks/track_drive) | a shaft, eight iron plates, two iron springs and two planks |
 
 1. With rails in hand, right-click the ground where the track should start. It leaves the way you look.
 2. Look at where it should end. A ghost shows the track: green if it can be built, red with the reason if not, and the

@@ -12,7 +12,8 @@ namespace VoxelEngine.Tests.Content;
 
 /// <summary>
 /// No dead ends, walked from an empty pack: every way the shipped content makes an item (crafting at its station and
-/// upgrade, the work stations with their tool, second input and collect item, quenching, the quern, the kiln's bake,
+/// upgrade, the work stations with their tool, second input and collect item, quenching, the quern, the spring coiler
+/// and the cutter, the kiln's bake,
 /// melting and alloying, tapping a tree's sap into a vessel, casting, the bloomery, the smeltery's carburizer, the
 /// tanning vat's baths) and every loot table
 /// that drops one, each table at the zone of the ladder it is found in (0 spawn ... 8 the sky, as
@@ -198,6 +199,7 @@ public sealed class ProgressionReachabilityTests
         made.UnionWith(ContentRegistry.WorkRecipes.Where(r => r.ByproductId != 0).Select(r => r.ByproductId));
         made.UnionWith(ContentRegistry.QuenchRecipes.Select(r => r.ResultId));
         made.UnionWith(ContentRegistry.CrushRecipes.SelectMany(r => r.Outputs.Select(o => o.Id)));
+        made.UnionWith(ContentRegistry.CoilRecipes.Concat(ContentRegistry.CutterRecipes).Select(r => r.ResultId));
         made.UnionWith(ContentRegistry.BakeRecipes.Select(r => r.ResultId));
         made.UnionWith(ContentRegistry.CastRecipesList.Select(r => r.ResultId));
         foreach (var type in BlockType.Types.Values)
@@ -291,6 +293,13 @@ public sealed class ProgressionReachabilityTests
                 if (recipe.MachineOnly) at = Max(at, crusher);
                 foreach (var (id, _) in recipe.Outputs)
                     grew |= Offer(id, at);
+            }
+            foreach (var (kind, recipes) in new[]
+                         { (MachineKind.Coil, ContentRegistry.CoilRecipes), (MachineKind.Cut, ContentRegistry.CutterRecipes) })
+            {
+                var machine = AnyOf(blocks.Where(t => t.Power?.Machine == kind).Select(t => t.Id));
+                foreach (var recipe in recipes)
+                    grew |= Offer(recipe.ResultId, Max(machine, Z(recipe.InputId)));
             }
             foreach (var recipe in ContentRegistry.BakeRecipes)
                 grew |= Offer(recipe.ResultId, Max(baker, Z(recipe.InputId)));

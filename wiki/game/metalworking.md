@@ -151,7 +151,7 @@ iron heads become tools like the others, and the iron pickaxe is the one that br
 
 **Plates are machinery.** One ingot (or bloom) hammers flat into one [plate](/game/items/copper_plate) in eight blows. Every
 metal has a plate, and every [machine](/game/machines), pipe, boiler and metal chest is built from them; copper plates
-start the first, the hand crank.
+start the first, the hand crank. A [wirecutter](/game/items/wirecutter) snips a plate into wire at the workbench.
 
 **Armor is chain.** Every metal armor piece is hammered from its metal's chain: two ingots (or blooms) hammer into three
 lengths of [chain](/game/items/bronze_chain) at a time, and a piece takes a stack of chain with a little lining laid
@@ -174,7 +174,7 @@ Steel is iron carburized in the smeltery:
 3. Forge the steel blooms on the anvil into a hot part: a head, or a coil of steel chain for the armor.
 4. Throw the hot part into water ([Q]) to quench it into the finished piece, then haft the heads into tools.
 
-Steel also makes the gears and springs of the later [machines](/game/machines), which take over the crushing, sawing,
+Steel also makes the gears, wire and [springs](/game/machines#_3-wire-and-springs) of the later [machines](/game/machines), which take over the crushing, sawing,
 blowing and hammering of this chain.
 
 ## 9. Past steel

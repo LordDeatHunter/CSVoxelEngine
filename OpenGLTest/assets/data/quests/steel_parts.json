@@ -1,6 +1,6 @@
 {
   "title": "Springs and Cogs",
-  "description": "Forge steel gears and springs from hot steel blooms on the anvil and throw them into water to cool: the parts of every steel machine.",
+  "description": "Forge steel gears from hot steel blooms on the anvil and throw them into water to cool. Cut steel plates into wire and wind it in a spring coiler for the springs: the parts of every steel machine.",
   "icon": "item/steel_gear",
   "page": "metalworks",
   "pos": [25, 5],

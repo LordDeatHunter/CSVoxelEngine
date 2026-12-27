@@ -1,0 +1,15 @@
+{
+  // The machine ladder (docs/agents/recipes-and-metalworks.md, "The machine ladder"): each step costs clearly more metal
+  // than the one before it.
+  // It takes wire but no spring: only it makes those.
+  "result": "block/spring_coiler",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/bronze_gear", "count": 6 },
+    { "item": "block/shaft", "count": 2 },
+    { "item": "block/oak_planks", "count": 8 },
+    { "item": "item/bronze_plate", "count": 28 },
+    { "item": "item/copper_wire", "count": 16 }
+  ]
+}

@@ -1,11 +1,15 @@
 {
+  // The machine ladder (docs/agents/recipes-and-metalworks.md, "The machine ladder"): each step costs clearly more metal
+  // than the one before it.
+  // The last step, with its boiler: out of reach without the machines before it.
   "result": "block/steam_engine",
   "station": "block/workbench",
   "count": 1,
   "ingredients": [
-    { "item": "item/steel_gear", "count": 2 },
-    { "item": "item/steel_spring", "count": 2 },
-    { "item": "block/shaft", "count": 1 },
-    { "item": "item/steel_plate", "count": 8 }
+    { "item": "item/steel_gear", "count": 36 },
+    { "item": "item/steel_spring", "count": 48 },
+    { "item": "item/copper_wire", "count": 192 },
+    { "item": "block/shaft", "count": 4 },
+    { "item": "item/steel_plate", "count": 224 }
   ]
 }

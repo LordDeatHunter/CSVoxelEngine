@@ -66,7 +66,9 @@ internal sealed class CraftCardLayoutCache(TextMeasure measureHead, TextMeasure 
             var ing = recipe.Ingredients[i];
             var name = ing.IsTag ? $"Any {ing.Tag}" : Inventory.DisplayName(ing.Id);
             // Double space deliberate, as the card has always drawn it.
-            labels[i] = $"{i + 1}. {name}  x{ing.Count}/craft";
+            labels[i] = ing.IsTool
+                ? $"{i + 1}. {name}  wears {ing.Wear}/craft"
+                : $"{i + 1}. {name}  x{ing.Count}/craft";
         }
 
         _current = CraftCardLayout.Build(screen, recipe, title, makes, labels, status, _batchLabelWidth,

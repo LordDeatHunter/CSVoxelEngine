@@ -1,0 +1,10 @@
+{
+  // A plate snipped into wire by hand: the wirecutter stays and wears one use (an assembler wears the one in its chest)
+  "result": "item/vulcanite_wire",
+  "count": 2,
+  "station": "block/workbench",
+  "ingredients": [
+    { "item": "item/vulcanite_plate", "count": 1 },
+    { "item": "item/wirecutter", "wear": 1 }
+  ]
+}

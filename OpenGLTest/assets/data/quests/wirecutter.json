@@ -1,0 +1,11 @@
+{
+  "title": "Snip",
+  "description": "Two bronze plates and a pair of planks make a wirecutter. At a workbench it snips a metal plate into two wires; the cutter stays and wears a little with every plate.",
+  "icon": "item/wirecutter",
+  "page": "machines",
+  "pos": [7.5, -3.5],
+  "parents": ["hand_crank"],
+  "requirements": [
+    { "type": "craft", "item": "item/wirecutter" }
+  ]
+}

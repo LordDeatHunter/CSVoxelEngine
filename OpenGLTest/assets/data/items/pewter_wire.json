@@ -1,0 +1,6 @@
+{
+  // Pewter Wire: a pewter plate cut into lengths, by hand with a wirecutter at a workbench (recipes/pewter_wire.json) or by a cutter,
+  // which gets more out of the plate (recipes/cutter/pewter_plate.json). Sprite from tools/generate-wire-sprites.py.
+  "name": "Pewter Wire",
+  "texture": "assets/textures/items/pewter_wire.png"
+}

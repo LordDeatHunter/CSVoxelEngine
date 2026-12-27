@@ -9,7 +9,7 @@ export function refKey(ref, hasBlock, hasItem) {
 /** What a recipe file takes, as { ref, count } rows: its `ingredients`, its one `tag` or its one `input`. */
 export function recipeInputs(d, resolve) {
   return (d.ingredients ?? [{ item: d.input, tag: d.tag }])
-    .map((i) => ({ ref: i.tag ? 'tag/' + i.tag : resolve(i.item), count: i.count ?? 1 }))
+    .map((i) => ({ ref: i.tag ? 'tag/' + i.tag : resolve(i.item), count: i.count ?? 1, ...(i.wear ? { wear: i.wear } : {}) }))
 }
 
 /** `tagMembers` maps a tag to its member refs: a recipe that takes a tag is used in by every member. */

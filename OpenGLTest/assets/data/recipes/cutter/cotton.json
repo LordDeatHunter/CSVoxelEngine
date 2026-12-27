@@ -1,0 +1,7 @@
+{
+  // Cotton cut into strips with less waste than by hand (recipes/bandage.json)
+  "input": "item/cotton",
+  "inputCount": 4,
+  "result": "item/bandage",
+  "count": 3
+}

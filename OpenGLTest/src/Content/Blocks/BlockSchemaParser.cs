@@ -357,9 +357,9 @@ internal static class BlockSchemaParser
             throw new InvalidOperationException($"Block '{path}' gives power.output, but only a crank, a water wheel or a windmill gives power.");
         var works = MachineKinds.HasRecipes(profile.Machine) || profile.Machine == MachineKind.Hammer;
         if (works && !(profile.Seconds > 0f))
-            throw new InvalidOperationException($"Block '{path}' has power.seconds {definition.Seconds}; a stamp mill or a sawmill takes above 0.");
+            throw new InvalidOperationException($"Block '{path}' has power.seconds {definition.Seconds}; a machine that works units takes above 0.");
         if (!works && definition.Seconds != null)
-            throw new InvalidOperationException($"Block '{path}' gives power.seconds, but only a crush or saw machine works units.");
+            throw new InvalidOperationException($"Block '{path}' gives power.seconds, but the machine works no units.");
         return profile;
     }
 
@@ -393,8 +393,10 @@ internal static class BlockSchemaParser
             "hammer" => MachineKind.Hammer,
             "assemble" => MachineKind.Assemble,
             "drive" => MachineKind.Drive,
+            "coil" => MachineKind.Coil,
+            "cut" => MachineKind.Cut,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has power.machine '{definition.Machine}'; expected crush, saw, bellows, wash, hammer, assemble or drive."),
+                $"Block '{path}' has power.machine '{definition.Machine}'; expected crush, saw, bellows, wash, hammer, assemble, drive, coil or cut."),
         };
     }
 

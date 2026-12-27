@@ -7,8 +7,8 @@ namespace VoxelEngine.Tests.Support;
 
 /// <summary>
 /// How many mined ore chunks an item costs, by ore, walked back through the shipped recipes: crafting, the anvil, the
-/// quench (an anvil recipe's second input too), the smeltery's carburizer, the bloomery, casting (molten metal by the ml, an alloy by its parts) and the
-/// quern, with the steps the chain takes. A raw ore is any quern input; anything that comes from no ore (wood, leather,
+/// quench (an anvil recipe's second input too), the smeltery's carburizer, the bloomery, casting (molten metal by the ml, an alloy by its parts), the
+/// spring coiler (its wire cut by hand, as a player without a cutter must) and the quern, with the steps the chain takes. A raw ore is any quern input; anything that comes from no ore (wood, leather,
 /// coke) costs nothing. A test fixture for the pacing relations (PR-13).
 /// </summary>
 public sealed class RawOreCost
@@ -75,12 +75,19 @@ public sealed class RawOreCost
         }
         if (ContentRegistry.CastRecipesList.FirstOrDefault(r => r.ResultId == id) is { } cast)
             return PerMl(cast.MaterialId).Times((double)cast.AmountMl / cast.ResultCount).Via("cast");
-        if (ContentRegistry.RecipeForResult(id) is not { } recipe) return Cost.None;
+        if (ContentRegistry.RecipeForResult(id) is not { } recipe)
+            return ContentRegistry.CoilRecipes.FirstOrDefault(r => r.ResultId == id) is { } coil
+                ? Of(coil.InputId).Times((double)coil.Ingredients[0].Count / coil.ResultCount).Via("coil")
+                : Cost.None;
         var total = Cost.None;
         foreach (var ingredient in recipe.Ingredients)
         {
-            var cheapest = ingredient.AcceptedIds.Select(Of).MinBy(c => c.Total) ?? Cost.None;
-            total = total.Plus(cheapest.Times(ingredient.Count));
+            // A tool the recipe only wears costs the share of it one craft wears off
+            var (cheapest, takes) = ingredient.AcceptedIds
+                .Select(i => (Cost: Of(i), Takes: ingredient.IsTool
+                    ? (double)ingredient.Wear / ItemRegistry.TryGet(i)!.MaxDurability : ingredient.Count))
+                .MinBy(c => c.Cost.Total * c.Takes);
+            total = total.Plus(cheapest.Times(takes));
         }
         return total.Times(1.0 / recipe.ResultCount).Via("craft");
     }

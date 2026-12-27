@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using VoxelEngine.Items;
 
 namespace VoxelEngine.Content.Recipes;
 
 /// <summary>
 /// The melt recipes nobody writes: every item crafted or worked from a molten metal's forms (a tool from its cast head,
-/// a plate from an ingot, armor from chain) melts back into exactly the metal its recipe took, worn or not, and its wood
+/// a plate from an ingot, armor from chain, a machine's wire and springs) melts back into exactly the metal its recipe took, worn or not, and its wood
 /// and leather burn away. An item made several ways gives the least of them, so no detour through another recipe gains
 /// metal; one that mixes two materials, or can be made without any, does not melt. Placed blocks stay out of it. Runs
 /// once every recipe is loaded.
@@ -51,7 +52,7 @@ internal sealed class MeltSalvage
         {
             if (recipe.ResultId != id) continue;
             var parts = new List<(Metal, int)>();
-            foreach (var ingredient in recipe.Ingredients)
+            foreach (var ingredient in recipe.Ingredients.Where(i => !i.IsTool))
                 parts.Add((LeastOf(ingredient.AcceptedIds), ingredient.Count));
             least = Lesser(least, PerUnit(parts, recipe.ResultCount));
         }
@@ -62,6 +63,10 @@ internal sealed class MeltSalvage
             if (recipe.ExtraId != 0) parts.Add((Of(recipe.ExtraId), recipe.ExtraCount));
             least = Lesser(least, PerUnit(parts, recipe.ResultCount));
         }
+        foreach (var recipe in ContentRegistry.MachineOnlyRecipes)
+            if (recipe.ResultId == id)
+                least = Lesser(least, PerUnit(
+                    recipe.Ingredients.Select(i => (Of(i.Id), i.Count)).ToList(), recipe.ResultCount));
         return least ?? default;
     }
 

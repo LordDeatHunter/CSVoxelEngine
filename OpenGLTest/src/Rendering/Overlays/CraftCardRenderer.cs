@@ -217,7 +217,7 @@ internal sealed class CraftCardRenderer
             var minus = layout.IngMinusCenter(i, scroll);
             var plus = layout.IngPlusCenter(i, scroll);
             using (_ui.UseFont(UiFont.Body))
-                _ui.DrawTextCenteredY(_ui.FitText($"{fed.Count} / {need} fed", _ui.CountScale, layout.FedTextWidth(i, scroll)),
+                _ui.DrawTextCenteredY(_ui.FitText($"{fed.Count} / {need} {(recipe.Ingredients[i].IsTool ? "uses" : "fed")}", _ui.CountScale, layout.FedTextWidth(i, scroll)),
                     layout.FedTextLeft(i, scroll), fedIcon.Y, _ui.CountScale,
                     fed.Count >= need ? ReadyGreen : Rgba.White);
             // An ingredient only one item fits feeds itself, so it has no steppers

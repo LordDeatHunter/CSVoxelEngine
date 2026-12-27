@@ -3,8 +3,9 @@
   "station": "block/workbench",
   "count": 1,
   "ingredients": [
-    { "item": "item/bronze_plate", "count": 6 },
-    { "item": "block/glass", "count": 3 },
+    { "item": "item/bronze_plate", "count": 16 },
+    { "item": "item/copper_wire", "count": 8 },
+    { "item": "block/glass", "count": 4 },
     { "item": "block/sapphire_crystal", "count": 1 }
   ]
 }

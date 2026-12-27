@@ -1,0 +1,12 @@
+{
+  "title": "Wound Up",
+  "description": "No hammer makes a spring. A spring coiler winds two wires of any metal into one, and a single hand crank can turn it. Every bigger machine from here on asks for springs.",
+  "icon": "spring_coiler",
+  "page": "machines",
+  "pos": [9.5, -3.5],
+  "parents": ["wirecutter"],
+  "requirements": [
+    { "type": "craft", "item": "spring_coiler" },
+    { "type": "obtain", "item": "item/bronze_spring" }
+  ]
+}

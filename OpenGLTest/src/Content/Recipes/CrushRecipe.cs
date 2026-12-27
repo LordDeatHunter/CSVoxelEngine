@@ -4,7 +4,8 @@ using System.Linq;
 namespace VoxelEngine.Content.Recipes;
 
 /// <summary>One compiled one-step conversion: a quern recipe (crushable input and the crushed result), or a water
-/// quench recipe (a hot forged part and the finished one, <c>recipes/quench</c>). A machine-only crush may take a mix
+/// quench recipe (a hot forged part and the finished one, <c>recipes/quench</c>), or what a machine's own folder makes of
+/// its input (a sawmill, an ore washer, a spring coiler, a cutter). A machine-only crush may take a mix
 /// (<see cref="Ingredients"/>: black powder from saltpeter, sulfur and charcoal).</summary>
 public sealed class CrushRecipe
 {

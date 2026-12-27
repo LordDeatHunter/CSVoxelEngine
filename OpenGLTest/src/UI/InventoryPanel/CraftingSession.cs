@@ -9,7 +9,8 @@ namespace VoxelEngine.UI.InventoryPanel;
 /// The crafting tab's working state: which recipe is open, how many copies are wanted, and
 /// what the player has "fed" into each ingredient slot. Fed items are only a reservation —
 /// nothing leaves the pools until <see cref="Craft"/> runs. An ingredient only one item fits is
-/// fed by itself (<see cref="AutoFeed"/>); the player only picks where there is a choice. Switching
+/// fed by itself (<see cref="AutoFeed"/>); the player only picks where there is a choice. A tool the recipe wears is fed
+/// in uses, not items (<see cref="CraftingRecipe.Ingredient.Units"/>). Switching
 /// recipes clears the reservation; closing the panel does too.
 /// </summary>
 public sealed class CraftingSession
@@ -29,7 +30,7 @@ public sealed class CraftingSession
 
     /// <summary>Units of one craft this slot needs at the current batch.</summary>
     public int NeedAt(int index) =>
-        Recipe == null ? 0 : Recipe.Ingredients[index].Count * Batch;
+        Recipe == null ? 0 : Recipe.Ingredients[index].Units * Batch;
 
     /// <summary>
     /// Opens a recipe, clearing any previous reservation. Opening the already-open recipe
@@ -166,10 +167,7 @@ public sealed class CraftingSession
         var max = int.MaxValue;
         foreach (var ingredient in Recipe.Ingredients)
         {
-            var available = 0;
-            foreach (var id in ingredient.AcceptedIds)
-                available += inventory.CountFor(id);
-            max = Math.Min(max, available / Math.Max(1, ingredient.Count));
+            max = Math.Min(max, InventoryCrafting.AvailableFor(inventory, ingredient) / Math.Max(1, ingredient.Units));
         }
         if (Inventory.RoomOf(Recipe.ResultId) is { } room)
         {
@@ -190,11 +188,7 @@ public sealed class CraftingSession
         {
             if (FedAt(i).Count < NeedAt(i)) return false;
         }
-        foreach (var (member, reserved) in ReservedTotals())
-        {
-            if (inventory.CountFor(member) < reserved) return false;
-        }
-        return HasRoom(inventory);
+        return MissingReserved(inventory) == 0 && HasRoom(inventory);
     }
 
     /// <summary>One line for under the [CRAFT] button: what is missing, or what is ready.</summary>
@@ -207,17 +201,13 @@ public sealed class CraftingSession
             var need = NeedAt(i);
             var fed = FedAt(i);
             if (fed.Count >= need) continue;
-            var name = FedName(i);
-            var owned = OwnedFor(i, inventory);
+            var name = Recipe.Ingredients[i].IsTool ? $"uses of {FedName(i)}" : FedName(i);
+            var owned = InventoryCrafting.AvailableFor(inventory, Recipe.Ingredients[i]);
             if (owned < need)
                 return $"Need {need - owned} more {name} ({owned}/{need} on hand)";
             return $"Feed {need - fed.Count} more {name} ({fed.Count}/{need} fed)";
         }
-        foreach (var (member, reserved) in ReservedTotals())
-        {
-            if (inventory.CountFor(member) < reserved)
-                return $"Not enough {Inventory.DisplayName(member)} anymore";
-        }
+        if (MissingReserved(inventory) is var missing and not 0) return $"Not enough {Inventory.DisplayName(missing)} anymore";
         if (!HasRoom(inventory)) return "No room for the result";
         var total = Recipe.ResultCount * Batch;
         return Batch > 1 ? $"Ready — craft {Batch}x for {total} {Inventory.DisplayName(Recipe.ResultId)}"
@@ -238,7 +228,7 @@ public sealed class CraftingSession
         if (!ok) return false;
         foreach (var (index, entry) in fed)
         {
-            var left = entry.Count - recipe.Ingredients[index].Count * Batch;
+            var left = entry.Count - recipe.Ingredients[index].Units * Batch;
             if (left <= 0) _fed.Remove(index);
             else _fed[index] = entry with { Count = left };
         }
@@ -248,18 +238,9 @@ public sealed class CraftingSession
     private ushort FirstStockedMember(CraftingRecipe.Ingredient ingredient, Inventory inventory)
     {
         foreach (var id in ingredient.AcceptedIds)
-            if (inventory.CountFor(id) > 0)
+            if (InventoryCrafting.StockOf(inventory, ingredient, id) > 0)
                 return id;
         return ingredient.AcceptedIds.Length > 0 ? ingredient.AcceptedIds[0] : (ushort)0;
-    }
-
-    private int OwnedFor(int index, Inventory inventory)
-    {
-        if (Recipe == null) return 0;
-        var total = 0;
-        foreach (var id in Recipe.Ingredients[index].AcceptedIds)
-            total += inventory.CountFor(id);
-        return total;
     }
 
     private string FedName(int index)
@@ -278,18 +259,21 @@ public sealed class CraftingSession
         foreach (var (index, fed) in _fed)
             if (index != exceptIndex && fed.MemberId == member)
                 reservedElsewhere += fed.Count;
-        return Math.Max(0, inventory.CountFor(member) - reservedElsewhere);
+        return Math.Max(0, InventoryCrafting.StockOf(inventory, Recipe!.Ingredients[exceptIndex], member) - reservedElsewhere);
     }
 
-    private Dictionary<ushort, int> ReservedTotals()
+    // The first fed member the stock no longer covers, all its slots' reservations together, or 0 for none
+    private ushort MissingReserved(Inventory inventory)
     {
         var totals = new Dictionary<ushort, int>();
-        foreach (var (_, fed) in _fed)
+        foreach (var (index, fed) in _fed)
         {
             if (fed.MemberId == 0 || fed.Count <= 0) continue;
-            totals[fed.MemberId] = totals.GetValueOrDefault(fed.MemberId) + fed.Count;
+            var total = totals.GetValueOrDefault(fed.MemberId) + fed.Count;
+            if (InventoryCrafting.StockOf(inventory, Recipe!.Ingredients[index], fed.MemberId) < total) return fed.MemberId;
+            totals[fed.MemberId] = total;
         }
-        return totals;
+        return 0;
     }
 
     // Whether the fed members leave room for the batch's results

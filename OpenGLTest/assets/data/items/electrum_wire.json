@@ -1,0 +1,6 @@
+{
+  // Electrum Wire: a electrum plate cut into lengths, by hand with a wirecutter at a workbench (recipes/electrum_wire.json) or by a cutter,
+  // which gets more out of the plate (recipes/cutter/electrum_plate.json). Sprite from tools/generate-wire-sprites.py.
+  "name": "Electrum Wire",
+  "texture": "assets/textures/items/electrum_wire.png"
+}
