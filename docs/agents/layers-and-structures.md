@@ -352,7 +352,9 @@ unopened roll the same table and nothing reads worldgen at open time (`CaveChest
 path and the straddle path through `StampHellRuins`) stand on the first solid pocket floor scanning down from a hashed row,
 per layer, with the whole footprint level and clear above, and their cells stay inside their layer. **Sky** ruins (`RuinsSky`,
 inside `StampSky` after the sky trees) take at most one per island, on its center top when the top is within
-`RuinSkyMaxStep` of level across the footprint. Every placement has a band (`SurfaceBand`, `UndergroundBand`, `SkyBand`, hell
+`RuinSkyMaxStep` of level across the footprint. The one sky ruin is `sky_ruin` (a small skystone house's back wall, rafters and
+a scrap of roof over its `ruin_chest_sky`, which is always there; it replaced the hovering `crystal_ring` and `cloud_pavilion`): its floor lies
+flush in the top of its center column over as many foundation layers as the ground may step (`groundLayer` 3), so no part of it hangs in the air. Every placement has a band (`SurfaceBand`, `UndergroundBand`, `SkyBand`, hell
 `HellGenerator.WriteBand`) and a `StampGateTests` row; `StructureTests` holds the template, seam and site rules, and `visual-examples/ruins.json` (`VOXEL_TIME=147`) frames a surface ruin. A new ruin is a JSON file. Two more kinds, `towerFloor` and `towerAltar`, are never ruins: they dress a battle
 tower's rooms and roof (`TowerGenerator`), and the loader holds them to an odd size, `groundLayer` 0,
 no satellite or waystone, at most a floor's or the altar's height, and an empty altar cell at the altar template's center;

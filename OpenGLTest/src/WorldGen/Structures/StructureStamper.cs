@@ -35,14 +35,14 @@ public static class StructureStamper
     /// Writes the cells of <paramref name="template"/>, turned <paramref name="turns"/> quarter turns clockwise, whose west-north
     /// bottom corner sits at (<paramref name="originX"/>, <paramref name="originY"/>, <paramref name="originZ"/>), into the chunk
     /// whose minimum corner is (<paramref name="worldX0"/>, <paramref name="worldY0"/>, <paramref name="worldZ0"/>). A cell
-    /// outside <paramref name="minY"/>..<paramref name="maxY"/> is skipped. A chest cell is left empty when
-    /// <paramref name="keepChests"/> is false. With <paramref name="chestBiomes"/> (the chunk's cave biome map), a tiered chest
+    /// outside <paramref name="minY"/>..<paramref name="maxY"/> is skipped. With
+    /// <paramref name="chestBiomes"/> (the chunk's cave biome map), a tiered chest
     /// (<see cref="ChestProfile.TierTables"/>) takes its own cell's cave biome as its tier, OR'd onto its facing in state bits
     /// 2-6 (<see cref="ChestProfile.TierState"/>), so the loot it rolls follows the cave it stands in; without one every
     /// chest keeps the template's state. Returns whether anything was written.
     /// </summary>
     public static bool Stamp(ushort[] blocks, ref byte[]? state, int worldX0, int worldY0, int worldZ0,
-        StructureTemplate template, int turns, int originX, int originY, int originZ, int minY, int maxY, bool keepChests = true,
+        StructureTemplate template, int turns, int originX, int originY, int originZ, int minY, int maxY,
         CaveBiomeMap? chestBiomes = null)
     {
         var size = template.Size;
@@ -71,13 +71,6 @@ public static class StructureStamper
             }
 
             var id = StructureCell.BlockOf(cell);
-            if (!keepChests && id != BlockType.Air && BlockType.ById[id].Chest != null)
-            {
-                blocks[index] = 0;
-                if (state != null) state[index] = 0;
-                wrote = true;
-                continue;
-            }
             var cellState = StructureCell.StateOf(cell);
             if (chestBiomes != null && id != BlockType.Air && BlockType.ById[id].Chest is { TierTables: not null })
                 cellState |= ChestProfile.TierState(chestBiomes.Cells[index]);

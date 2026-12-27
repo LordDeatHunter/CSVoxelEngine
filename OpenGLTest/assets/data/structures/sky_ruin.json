@@ -1,0 +1,93 @@
+{
+  // What is left of a small skystone house: its back wall with a window, two rafters and a scrap of roof, and the chest that
+  // was kept under them. The only sky ruin. Its lowest two layers are a foundation under the floor, as deep as the ground
+  // may step across a site (WorldFeatureConfig.RuinSkyMaxStep), so it always stands on the land.
+  "kind": "sky",
+  "weight": 1,
+  "groundLayer": 3,
+  "palette": {
+    "b": "skystone_bricks",
+    "w": "weathered_skystone",
+    "c": "cobbled_skystone",
+    "t": "skystone_tiles",
+    "s": "skystone_bricks_slab",
+    "S": "cobbled_skystone_slab",
+    "j": { "block": "windcedar_beam", "stage": 1 },
+    "r": "slate_roof_tiles_slab",
+    "C": { "block": "ruin_chest_sky", "facing": "south" }
+  },
+  "layers": [
+    [
+      " cccc  ",
+      "cccccc ",
+      "ccccccc",
+      "ccccccc",
+      "ccccccc",
+      " ccccc ",
+      "  ccc  "
+    ],
+    [
+      " cccc  ",
+      "cccccc ",
+      "ccccccc",
+      "ccccccc",
+      "ccccccc",
+      " ccccc ",
+      "  ccc  "
+    ],
+    [
+      " wbbb  ",
+      "wbttbw ",
+      "btttttb",
+      "bttcttb",
+      "bttttcw",
+      " wtttw ",
+      "  wtw  "
+    ],
+    [
+      " bbbb  ",
+      "b..C.w ",
+      "b.....b",
+      "w.....s",
+      "b....S.",
+      " s...w ",
+      "  ...  "
+    ],
+    [
+      " bwbb  ",
+      "b....b ",
+      "w.....b",
+      "b......",
+      "s......",
+      " ....b ",
+      "  ...  "
+    ],
+    [
+      " b.bb  ",
+      "b....s ",
+      "b......",
+      "s......",
+      ".......",
+      " ....b ",
+      "  ...  "
+    ],
+    [
+      " bbbb  ",
+      "w.j.j. ",
+      "s...j..",
+      ".......",
+      ".......",
+      " ....s ",
+      "  ...  "
+    ],
+    [
+      " s.ws  ",
+      "srr... ",
+      ".......",
+      ".......",
+      ".......",
+      " ..... ",
+      "  ...  "
+    ]
+  ]
+}

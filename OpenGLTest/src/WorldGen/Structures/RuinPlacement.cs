@@ -281,7 +281,7 @@ public static class RuinPlacement
             if (!TryFindSkySite(islands[k], out var template, out var turns, out var x, out var z, out var top)) continue;
             StructureStamper.Stamp(blocks, ref state, worldX0, worldY0, worldZ0, template, turns,
                 StructureStamper.OriginOf(x, template), top + 1 - template.GroundLayer, StructureStamper.OriginOf(z, template),
-                int.MinValue, int.MaxValue, SkyRuinKeepsChest(islands[k]));
+                int.MinValue, int.MaxValue);
         }
     }
 
@@ -291,10 +291,6 @@ public static class RuinPlacement
     internal static int CollectIslandsReaching(int worldX0, int worldY0, int worldZ0, Span<SkyIsland> into) =>
         SkyIslands.CollectIslands(worldX0 - Reach, worldZ0 - Reach, worldX0 + Chunk.Size - 1 + Reach,
             worldZ0 + Chunk.Size - 1 + Reach, into, worldY0 - StructureRegistry.MaxSize, worldY0 + Chunk.Size - 1);
-
-    // Most sky ruins stand without their chest: a hashed roll per island, one salt away from the ruin's own rolls
-    private static bool SkyRuinKeepsChest(in SkyIsland island) =>
-        SplitMix64.Unit(SkyHash(island), 5) < WorldFeatureConfig.RuinSkyChestChance;
 
     /// <summary>The hash an island's ruin rolls from: an organic island's own roll, else its center column and the seed.</summary>
     internal static ulong SkyHash(in SkyIsland island) =>

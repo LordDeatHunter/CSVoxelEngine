@@ -221,11 +221,9 @@ public static class WorldFeatureConfig
     public const float RuinSkyChance = 0.2f;
     // The same on a Dynamic world's organic islands: there are far more of them, and nearly each has level ground
     public const float RuinOrganicIslandChance = 0.06f;
-    // The share of sky ruins that keep their loot chest (the rest stand with the chest left out)
-    public const float RuinSkyChestChance = 0.25f;
     // The largest ground step across a surface ruin footprint, and across a sky island top under one
     public const int RuinSurfaceMaxStep = 2;
-    public const int RuinSkyMaxStep = 2;
+    public const int RuinSkyMaxStep = 2; // sky_ruin.json lays as many foundation layers under its floor
     // Rock an underground room keeps between its roof and the ground over its center
     public const int RuinUndergroundCover = 16;
 
