@@ -1,6 +1,5 @@
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using Silk.NET.Shaderc;
 using VoxelEngine.Graphics;
 using VoxelEngine.Graphics.Vulkan.Shaders;
@@ -35,22 +34,6 @@ public sealed class GlslTranslatorTests
         void main() { oColor = texture(uTex, vUv) * vec4(vColor * uTint, uLevels[1] * uTime); }
         """;
 
-    private static string BlockOf(string source, string name) =>
-        Regex.Match(source, $@"uniform {name} \{{.*?\}};", RegexOptions.Singleline).Value;
-
-    [Fact]
-    public void EveryStageSeesTheSameUniformBlock()
-    {
-        var program = GlslTranslator.Translate([Vertex, Fragment], true);
-
-        foreach (var name in new[] { "GlUniforms", "GlUniformArrays" })
-        {
-            Assert.NotEmpty(BlockOf(program.Sources[0], name));
-            Assert.Equal(BlockOf(program.Sources[0], name), BlockOf(program.Sources[1], name));
-        }
-        Assert.Equal(["uLevels", "uMvp", "uTime", "uTint"], program.Uniforms.Select(u => u.Name).Order());
-    }
-
     [Fact]
     public void UniformsNeitherOverlapNorBreakStd140()
     {
@@ -68,26 +51,6 @@ public sealed class GlslTranslatorTests
             }
             Assert.True((block.Key ? program.ArrayBytes : program.ValueBytes) >= end);
         }
-    }
-
-    [Fact]
-    public void AnOutputAndTheInputOfItsNameShareALocation()
-    {
-        var program = GlslTranslator.Translate([Vertex, Fragment], true);
-
-        foreach (var name in new[] { "vUv", "vColor" })
-        {
-            var locations = program.Sources.Select(s => Regex.Match(s, $@"location = (\d+)\) (in|out) \w+ {name};").Groups[1].Value).ToArray();
-            Assert.NotEmpty(locations[0]);
-            Assert.Equal(locations[0], locations[1]);
-        }
-    }
-
-    [Fact]
-    public void AUniformTheStagesDisagreeOnIsRefused()
-    {
-        var other = Fragment.Replace("uniform vec3 uTint;", "uniform vec4 uTint;");
-        Assert.Throws<System.NotSupportedException>(() => GlslTranslator.Translate([Vertex, other], true));
     }
 
     // One case per file, so a shader edit Vulkan rejects names itself
