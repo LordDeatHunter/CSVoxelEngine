@@ -10,83 +10,83 @@
         "modes": [
           {
             "hz": 116.5,
-            "gain_db": -5,
+            "gain_db": -7,
             "decay_ms": 13000
           },
           {
-            "hz": 117.0,
-            "gain_db": -9,
+            "hz": 116.9,
+            "gain_db": -16,
             "decay_ms": 11700.0
           },
           {
             "hz": 233.0,
-            "gain_db": -3,
-            "decay_ms": 10000
+            "gain_db": -5,
+            "decay_ms": 9000
           },
           {
-            "hz": 233.8,
-            "gain_db": -7,
-            "decay_ms": 9000.0
+            "hz": 233.6,
+            "gain_db": -14,
+            "decay_ms": 8100.0
           },
           {
             "hz": 277.3,
-            "gain_db": -4,
-            "decay_ms": 7500
+            "gain_db": -1,
+            "decay_ms": 9000
           },
           {
-            "hz": 278.4,
-            "gain_db": -8,
-            "decay_ms": 6750.0
+            "hz": 278.0,
+            "gain_db": -10,
+            "decay_ms": 8100.0
           },
           {
             "hz": 349.5,
-            "gain_db": -9,
+            "gain_db": -12,
             "decay_ms": 5000
           },
           {
             "hz": 466.0,
             "gain_db": 0,
-            "decay_ms": 6000
+            "decay_ms": 7000
           },
           {
-            "hz": 467.4,
-            "gain_db": -4,
-            "decay_ms": 5400.0
+            "hz": 466.9,
+            "gain_db": -9,
+            "decay_ms": 6300.0
           },
           {
             "hz": 584.8,
-            "gain_db": -8,
-            "decay_ms": 3200
+            "gain_db": -9,
+            "decay_ms": 3600
           },
           {
             "hz": 619.8,
-            "gain_db": -9,
+            "gain_db": -10,
+            "decay_ms": 3200
+          },
+          {
+            "hz": 699.0,
+            "gain_db": -2,
+            "decay_ms": 4200
+          },
+          {
+            "hz": 971.6,
+            "gain_db": -4,
             "decay_ms": 2800
           },
           {
-            "hz": 701.3,
-            "gain_db": -5,
-            "decay_ms": 3000
-          },
-          {
-            "hz": 955.3,
+            "hz": 1265.2,
             "gain_db": -7,
-            "decay_ms": 2000
+            "decay_ms": 1900
           },
           {
-            "hz": 1234.9,
-            "gain_db": -11,
+            "hz": 1584.4,
+            "gain_db": -10,
             "decay_ms": 1300
           },
           {
-            "hz": 1561.1,
-            "gain_db": -14,
-            "decay_ms": 900
-          },
-          {
             "hz": 1910.6,
-            "gain_db": -17,
-            "decay_ms": 600
+            "gain_db": -13,
+            "decay_ms": 900
           }
         ]
       },
