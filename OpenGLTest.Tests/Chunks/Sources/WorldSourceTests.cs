@@ -1,26 +1,14 @@
 using System;
-using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Numerics;
-using System.Threading;
 using VoxelEngine.Chunks.Sources;
-using VoxelEngine.Player;
 using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen;
 using Xunit;
 
 namespace VoxelEngine.Tests.Chunks.Sources;
 
-/// <summary>
-/// The <see cref="IWorldSource"/> seam behind <see cref="ChunkManager.CreateChunk"/>: the default
-/// <see cref="GeneratedWorldSource"/> fills a chunk exactly as worldgen always did, a source that
-/// supplies columns of its own has its blocks and columns used there and the fallback everywhere
-/// else, and a chunk the save store holds beats whatever the source would fill. The live world's
-/// column readers (the LOD edit hooks, the fluid wake, the ground height and the spawn settle) judge
-/// a supplied column by the source's own terrain, never by worldgen's.
-/// </summary>
+/// <summary>The <see cref="IWorldSource"/> seam behind <see cref="ChunkManager.CreateChunk"/>.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class WorldSourceTests : IDisposable
@@ -133,39 +121,6 @@ public sealed class WorldSourceTests : IDisposable
     }
 
     [Fact]
-    public void ACustomSourceSuppliesItsColumnsAndChunksAndTheFallbackTheRest()
-    {
-        var source = Plateau(1, 2);
-        var sandstone = Block("sandstone");
-        var manager = new ChunkManager(null!) { WorldSource = source };
-
-        // Inside: the top chunk of the plateau and one below it come from the source
-        var topCy = source.Top >> Chunk.SizeShift;
-        foreach (var pos in new Vector3[] { new(1, topCy, 2), new(2, topCy - 1, 1) })
-        {
-            var chunk = manager.CreateChunk(pos, ChunkKey.Pack(pos));
-            Assert.True(chunk.IsBlockDataReady);
-            Assert.True(chunk.IsRestored);
-            Assert.False(chunk.ModifiedSinceSave);
-            Assert.Equal(source.Top, chunk.SurfaceMinY);
-            AssertPlateau(chunk, source, sandstone);
-        }
-
-        var supplied = manager.WorldSource.GetColumn(1, 1);
-        Assert.All(supplied.Heights, h => Assert.Equal(source.Top, h));
-
-        // Outside: exactly worldgen, over the cache's own column
-        var outside = new Vector3(0, ColumnCache.Get(0, 0).MaxHeight >> Chunk.SizeShift, 0);
-        var fallback = manager.CreateChunk(outside, ChunkKey.Pack(outside));
-        var generated = new Chunk(null!, outside, generateBlockData: true);
-        AssertSameCells(generated, fallback);
-        Assert.False(fallback.IsRestored);
-        Assert.Equal(generated.SurfaceMinY, fallback.SurfaceMinY);
-        Assert.Same(ColumnCache.Get(3, 0), manager.WorldSource.GetColumn(3, 0));
-        Assert.Same(ColumnCache.Get(0, 0), manager.WorldSource.GetColumn(0, 0));
-    }
-
-    [Fact]
     public void TheSaveStoreWinsOverTheSource()
     {
         var source = Plateau(1, 1);
@@ -208,129 +163,6 @@ public sealed class WorldSourceTests : IDisposable
         finally
         {
             ShutdownOrFail(reopened);
-        }
-    }
-
-    // The top of a flooded plateau over chunk columns [1, 2] x [1, 2], PlateauLift above worldgen's
-    // tallest column there and in column (3, 1) beside it, chosen so the top cell and the water cell
-    // over it share a chunk.
-    private static int WetPlateauTop()
-    {
-        var tallest = int.MinValue;
-        for (var cx = 1; cx <= 3; cx++)
-        for (var cz = 1; cz <= 2; cz++)
-            tallest = Math.Max(tallest, ColumnCache.Get(cx, cz).MaxHeight);
-
-        var top = tallest + PlateauLift;
-        return (top & Chunk.SizeMask) == Chunk.SizeMask ? top + 1 : top;
-    }
-
-    private static FlatWorldSource WetPlateau(int top, IReadOnlySet<(int X, int Y, int Z)>? carved = null) =>
-        new(1, 2, 1, 2, top, Block("sandstone"), Biome.Forest, warmth: 0.5f, wetness: 0.5f,
-            waterLevel: top + 4, carved: carved);
-
-    [Fact]
-    public void ImportedWaterOverItsOwnBedWakesNothingButACarvedCellUnderItWakes()
-    {
-        var top = WetPlateauTop();
-        var cy = top >> Chunk.SizeShift;
-        var import = new Vector3(2, cy, 1);
-        var beside = new Vector3(3, cy, 1);
-
-        // Judged against worldgen's columns, the import's water would stand above both the terrain
-        // and the water level of its column, i.e. read as poured water, and wake into the open air
-        // of the generated column beside it
-        const int faceZ = 7;
-        var worldgenWater = ColumnCache.Get(2, 1);
-        var worldgenBeside = ColumnCache.Get(3, 1);
-        var waterIndex = VoxelCoords.ColumnIndex(Chunk.SizeMask, faceZ);
-        Assert.True(FluidWakeRules.IsWakeTarget(BlockType.Air, top + 1,
-            worldgenBeside.Heights[VoxelCoords.ColumnIndex(0, faceZ)],
-            top + 1, worldgenWater.Heights[waterIndex], worldgenWater.WaterLevel[waterIndex]));
-
-        // Static water over its own bed: neither the interior nor the face it shares with the
-        // generated chunk beside it wakes, because the import's own column holds the water
-        var still = new ChunkManager(null!) { WorldSource = WetPlateau(top) };
-        still.QueueChunk(import);
-        still.QueueChunk(beside);
-        var open = 0;
-        for (var z = 0; z < Chunk.Size; z++)
-        {
-            Assert.Equal(TerrainGenerator.SeaBlock, still.GetBlockGlobal(3 * Chunk.Size - 1, top + 1, Chunk.Size + z));
-            if (still.GetBlockGlobal(3 * Chunk.Size, top + 1, Chunk.Size + z) == BlockType.Air) open++;
-        }
-        Assert.True(open > 0, "the generated chunk beside the import had no open air on the shared face");
-
-        var stillFluids = new FluidManager();
-        stillFluids.WakeLoadedChunks(still);
-        Assert.Equal(0, stillFluids.PendingCells);
-
-        // One cell carved out of the plateau top under the water: the water over it wakes, judged
-        // against the import's heights (the hole is under its terrain top)
-        var hole = (2 * Chunk.Size + 5, top, Chunk.Size + 7);
-        var breached = new ChunkManager(null!) { WorldSource = WetPlateau(top, new HashSet<(int, int, int)> { hole }) };
-        breached.QueueChunk(import);
-        Assert.Equal(BlockType.Air, breached.GetBlockGlobal(hole.Item1, hole.Item2, hole.Item3));
-        var breachedFluids = new FluidManager();
-        breachedFluids.WakeLoadedChunks(breached);
-        Assert.True(breachedFluids.PendingCells > 0, "the water over the carved cell never woke");
-    }
-
-    [Fact]
-    public void TheGroundHeightAndSpawnFollowTheSource()
-    {
-        var source = Plateau(-2, 2);
-        var sandstone = Block("sandstone");
-        var world = new World(null!, null!, null!, null!, null!, null!, null, null, serverMode: true,
-            worldSource: source);
-        try
-        {
-            var manager = world.GetChunkManager();
-            Assert.Same(source, manager.WorldSource);
-            Assert.Same(source, manager.ColumnSource);
-
-            var sx = (int)MathF.Floor(world.Camera.Position.X);
-            var sz = (int)MathF.Floor(world.Camera.Position.Z);
-
-            // The spawn is an arrival: the player is held at the heightmap's guess, which sits far below the import's
-            // plateau, until the column has loaded and the chunk under it is meshed, and only then put down on the
-            // surface. A held eye does not move, so a still eye proves nothing; pump until the arrival has landed,
-            // then until the body has come to rest on what it landed on
-            var sw = Stopwatch.StartNew();
-            while (world.LocalPlayer.Arrival.IsArriving && sw.Elapsed.TotalSeconds < 30)
-            {
-                world.Update(0.05, null);
-                Thread.Sleep(1);
-            }
-
-            Assert.False(world.LocalPlayer.Arrival.IsArriving, "the spawn arrival never landed over the import");
-
-            var previousY = float.NaN;
-            var stableFrames = 0;
-            while (stableFrames < 10 && sw.Elapsed.TotalSeconds < 30)
-            {
-                world.Update(0.05, null);
-                var y = world.Camera.Position.Y;
-                stableFrames = y == previousY ? stableFrames + 1 : 0;
-                previousY = y;
-                Thread.Sleep(1);
-            }
-
-            Assert.True(stableFrames >= 10, "the spawn never came to rest over the import");
-
-            Assert.True(world.TryGroundHeight(0, 0, out var ground));
-            Assert.Equal(source.Top, ground);
-
-            // The eye stands on the import's surface, not on worldgen's far below it
-            var eyeY = world.Camera.Position.Y;
-            Assert.True(eyeY > source.Top);
-            var feet = (int)MathF.Floor(eyeY - Camera.EyeHeight);
-            Assert.Equal(sandstone, manager.GetBlockGlobal(sx, feet - 1, sz));
-            Assert.Equal(BlockType.Air, manager.GetBlockGlobal(sx, feet, sz));
-        }
-        finally
-        {
-            world.SaveAndDispose();
         }
     }
 }

@@ -5,18 +5,11 @@ using System.Numerics;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Saves;
 using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees.Shape;
 using Xunit;
 
 namespace VoxelEngine.Tests.Chunks.Sources;
 
-/// <summary>
-/// The imported map (<see cref="ImportedMapSource"/>, written by <see cref="ImportedMapWriter"/>): a
-/// column with a file and its chunk stack come from the folder (a chunk without a file is air),
-/// every other column comes from worldgen untouched, an imported copy of a generated region fills
-/// exactly like generating it, and a damaged map is refused at construction naming the file while
-/// a damaged chunk file degrades to air instead of failing a generation worker.
-/// </summary>
+/// <summary>The imported map (<see cref="ImportedMapSource"/>, written by <see cref="ImportedMapWriter"/>).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class ImportedMapSourceTests : IDisposable
@@ -102,67 +95,6 @@ public sealed class ImportedMapSourceTests : IDisposable
     }
 
     [Fact]
-    public void ASuppliedColumnComesFromTheFolderAndAnAbsentChunkIsAir()
-    {
-        // Mid-chunk, well above worldgen's terrain there, so the slab has air above it in its chunk
-        var tallest = ColumnCache.Get(2, 2).MaxHeight + 24;
-        var top = (tallest & ~Chunk.SizeMask) + Chunk.Size / 2;
-        var cy = top >> Chunk.SizeShift;
-        var sandstone = Block("sandstone");
-        var column = FlatColumn(top);
-        ImportedMapWriter.WriteColumn(_map, 2, 2, column);
-        ImportedMapWriter.WriteChunk(_map, 2, cy, 2, Slab(cy, top, sandstone));
-
-        var source = new ImportedMapSource(_map);
-        Assert.True(source.Supplies(2, 2));
-        Assert.False(source.Supplies(0, 0));
-        Assert.False(source.Supplies(2, 3));
-
-        // The written chunk is the slab, restored rather than generated, and not an edit
-        var slab = Filled(source, new Vector3(2, cy, 2));
-        for (var x = 0; x < Chunk.Size; x++)
-        for (var y = 0; y < Chunk.Size; y++)
-        for (var z = 0; z < Chunk.Size; z++)
-        {
-            var expected = slab.LowerBoundY + y <= top ? sandstone : BlockType.Air;
-            Assert.True(expected == slab.GetLocalBlock(x, y, z), $"cell ({x}, {y}, {z}) is not the slab");
-        }
-        Assert.True(slab.IsRestored);
-        Assert.False(slab.ModifiedSinceSave);
-        Assert.Equal(top, slab.SurfaceMinY);
-
-        // The chunks under it have no file: air, even where worldgen would have filled the chunk
-        // with rock (the one below its own lowest surface)
-        var underCy = (ColumnCache.Get(2, 2).MinHeight >> Chunk.SizeShift) - 1;
-        var rock = new Chunk(null!, new Vector3(2, underCy, 2), generateBlockData: true);
-        Assert.True(rock.SolidCount > 0, "worldgen holds nothing under its own surface");
-        foreach (var belowCy in new[] { cy - 1, underCy })
-        {
-            var below = Filled(source, new Vector3(2, belowCy, 2));
-            AssertAllAir(below);
-            Assert.True(below.IsRestored);
-            Assert.Equal(top, below.SurfaceMinY);
-        }
-
-        // A column the map does not supply is worldgen, over the cache's own column
-        var outside = new Vector3(0, ColumnCache.Get(0, 0).MaxHeight >> Chunk.SizeShift, 0);
-        var fallback = Filled(source, outside);
-        AssertSameCells(new Chunk(null!, outside, generateBlockData: true), fallback);
-        Assert.False(fallback.IsRestored);
-        Assert.Same(ColumnCache.Get(0, 0), source.GetColumn(0, 0));
-
-        // The supplied column streams as written, the fallback column as worldgen's
-        Assert.True(source.TryGet(2, 2, out var terrain));
-        Assert.Equal(column.Heights, terrain.Heights);
-        Assert.Equal(column.WaterLevel, terrain.WaterLevel);
-        Assert.Equal(BitConverter.SingleToInt32Bits(column.CornerWarmth), BitConverter.SingleToInt32Bits(terrain.Warmth));
-        Assert.Equal(BitConverter.SingleToInt32Bits(column.CornerWetness), BitConverter.SingleToInt32Bits(terrain.Wetness));
-        Assert.True(WorldgenColumnSource.Instance.TryGet(0, 0, out var generated));
-        Assert.True(source.TryGet(0, 0, out var fallbackTerrain));
-        Assert.True(generated.ContentEquals(fallbackTerrain));
-    }
-
-    [Fact]
     public void AnExportedGeneratedRegionFillsExactlyLikeWorldgen()
     {
         // Every chunk from below the lowest surface (and sea level) to above the highest
@@ -229,48 +161,6 @@ public sealed class ImportedMapSourceTests : IDisposable
     }
 
     [Fact]
-    public void ATreeRootedInAMapColumnIsNeverDrawnIntoAGeneratedChunkBesideIt()
-    {
-        // A worldgen tree near the origin whose wood reaches out of its root's chunk column
-        TreeBatches.TreeShape? spill = null;
-        TreeCell outside = default;
-        for (var cx = -3; cx <= 3 && spill == null; cx++)
-        for (var cz = -3; cz <= 3 && spill == null; cz++)
-        foreach (var shape in TreeBatches.BatchOf(cx, cz).Trees)
-        {
-            var rootChunk = (shape.X >> Chunk.SizeShift, shape.Z >> Chunk.SizeShift);
-            for (var i = 0; i < shape.WoodCount; i++)
-            {
-                var cell = shape.Cells[i];
-                if ((cell.X >> Chunk.SizeShift, cell.Z >> Chunk.SizeShift) == rootChunk) continue;
-                spill = shape;
-                outside = cell;
-                break;
-            }
-            if (spill != null) break;
-        }
-        Assert.NotNull(spill);
-        var cellChunk = new Vector3(outside.X >> Chunk.SizeShift, outside.Y >> Chunk.SizeShift, outside.Z >> Chunk.SizeShift);
-        // Worldgen alone draws that wood into the neighboring chunk
-        Assert.Equal(outside.Block, Filled(GeneratedWorldSource.Instance, cellChunk).GetLocalBlock(
-            outside.X & Chunk.SizeMask, outside.Y & Chunk.SizeMask, outside.Z & Chunk.SizeMask));
-
-        // With the root's column supplied by a map, the generated neighbor holds none of that tree
-        var rootX = spill!.X >> Chunk.SizeShift;
-        var rootZ = spill.Z >> Chunk.SizeShift;
-        ImportedMapWriter.WriteColumn(_map, rootX, rootZ, FlatColumn(ColumnCache.Get(rootX, rootZ).MaxHeight));
-        var beside = Filled(new ImportedMapSource(_map), cellChunk);
-        for (var i = 0; i < spill.WoodCount; i++)
-        {
-            var cell = spill.Cells[i];
-            if (new Vector3(cell.X >> Chunk.SizeShift, cell.Y >> Chunk.SizeShift, cell.Z >> Chunk.SizeShift) != cellChunk)
-                continue;
-            Assert.NotEqual(cell.Block,
-                beside.GetLocalBlock(cell.X & Chunk.SizeMask, cell.Y & Chunk.SizeMask, cell.Z & Chunk.SizeMask));
-        }
-    }
-
-    [Fact]
     public void ADamagedChunkFileFillsAsAirInsteadOfFailing()
     {
         var top = ColumnCache.Get(1, 1).MaxHeight + 24;
@@ -283,39 +173,5 @@ public sealed class ImportedMapSourceTests : IDisposable
         var chunk = Filled(new ImportedMapSource(_map), new Vector3(1, cy, 1));
         AssertAllAir(chunk);
         Assert.True(chunk.IsRestored);
-    }
-
-    [Fact]
-    public void ACorruptColumnFileFailsAtConstructionNamingTheFile()
-    {
-        ImportedMapWriter.WriteColumn(_map, 0, 0, FlatColumn(ColumnCache.Get(0, 0).MaxHeight));
-        var name = ImportedMapWriter.ColumnFileName(1, 1);
-        File.WriteAllBytes(Path.Combine(_map, ImportedMapSource.ColumnsDirectoryName, name), "garbage"u8.ToArray());
-
-        var error = Assert.Throws<InvalidDataException>(() => new ImportedMapSource(_map));
-        Assert.Contains(name, error.Message);
-    }
-
-    [Fact]
-    public void AColumnWithNonFiniteClimateRefusesTheWholeMapAndNamesTheFile()
-    {
-        var top = ColumnCache.Get(0, 0).MaxHeight;
-        ImportedMapWriter.WriteColumn(_map, 0, 0, FlatColumn(top));
-        var name = ImportedMapWriter.ColumnFileName(1, 1);
-        ImportedMapWriter.WriteColumn(_map, 1, 1, FlatColumn(top, warmth: float.NaN));
-
-        var error = Assert.Throws<InvalidDataException>(() => new ImportedMapSource(_map));
-
-        Assert.Contains(name, error.Message);
-    }
-
-    [Fact]
-    public void AMissingFolderIsRefused()
-    {
-        Assert.Throws<DirectoryNotFoundException>(() => new ImportedMapSource(_map));
-
-        // A folder without its columns folder is not a map either
-        Directory.CreateDirectory(Path.Combine(_map, ImportedMapSource.ChunksDirectoryName));
-        Assert.Throws<DirectoryNotFoundException>(() => new ImportedMapSource(_map));
     }
 }

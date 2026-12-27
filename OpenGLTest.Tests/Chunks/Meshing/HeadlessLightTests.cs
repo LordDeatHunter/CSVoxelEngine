@@ -1,5 +1,3 @@
-using System.Numerics;
-using VoxelEngine.Chunks.Meshing;
 using Xunit;
 
 namespace VoxelEngine.Tests.Chunks.Meshing;

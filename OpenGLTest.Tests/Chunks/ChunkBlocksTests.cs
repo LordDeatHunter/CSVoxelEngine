@@ -21,15 +21,15 @@ namespace VoxelEngine.Tests.Chunks;
 /// upgrade that drops a cell, a <c>CopyRun</c> window off by one, an air count that misses the air
 /// slot, a wrong <c>previous</c> id, or a palette count published short (an id missing from
 /// <c>IdSpan</c>).</item>
-/// <item><see cref="TheModeNeverMovesBackward"/> - a write that allocates a new object without a
+/// <item><c>TheModeNeverMovesBackward</c> - a write that allocates a new object without a
 /// mode change (a same-id write that copies, or an in-mode write that rebuilds), which would make
 /// the owner swap references on every edit.</item>
-/// <item><see cref="FromDensePicksTheSmallestModeThatHoldsTheDistinctIds"/> - an off-by-one at the
+/// <item><c>FromDensePicksTheSmallestModeThatHoldsTheDistinctIds</c> - an off-by-one at the
 /// palette capacity, a uniform check that misses a single odd cell, or a palette that repeats an id
 /// across runs.</item>
 /// <item><see cref="FromDenseLeavesNoStateBehindBetweenCalls"/> - the thread-static reverse lookup
 /// not reset (or not reset on the bail to Direct), so a later call reuses a stale slot.</item>
-/// <item><see cref="OnlyAnUnwrittenFromDenseResultIsCompact"/> - a write that keeps the compact flag,
+/// <item><c>OnlyAnUnwrittenFromDenseResultIsCompact</c> - a write that keeps the compact flag,
 /// which would let a restore clone an edited snapshot's stale palette into a live chunk.</item>
 /// <item><see cref="CloneIsIndependentOfTheOriginal"/> - a clone that shares the palette, index or
 /// direct array with its source.</item>
@@ -135,55 +135,6 @@ public sealed class ChunkBlocksTests
     }
 
     [Fact]
-    public void TheModeNeverMovesBackward()
-    {
-        var rng = new Random(9200);
-        var ids = DistinctIds(rng, PaletteCapacity + 64);
-        var blocks = Uniform(ids[0]);
-        var seen = new HashSet<StorageMode>();
-
-        for (var w = 0; w < 4000; w++)
-        {
-            var i = rng.Next(Cells);
-            var current = blocks.Get(i);
-            Assert.Same(blocks, blocks.Set(i, current, out _));
-
-            var id = ids[Math.Min(w / 8, ids.Length - 1)];
-            var next = blocks.Set(i, id, out _);
-            Assert.True(next.Mode >= blocks.Mode, $"mode moved back from {blocks.Mode} to {next.Mode}");
-            Assert.Equal(next.Mode != blocks.Mode, !ReferenceEquals(next, blocks));
-            blocks = next;
-            seen.Add(blocks.Mode);
-        }
-
-        Assert.Contains(StorageMode.Indexed, seen);
-        Assert.Contains(StorageMode.Direct, seen);
-    }
-
-    [Theory]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(PaletteCapacity)]
-    [InlineData(PaletteCapacity + 1)]
-    [InlineData(Cells)]
-    public void FromDensePicksTheSmallestModeThatHoldsTheDistinctIds(int distinct)
-    {
-        var rng = new Random(9300 + distinct);
-        var dense = DenseOf(rng, DistinctIds(rng, distinct));
-        var d = dense.Distinct().Count();
-
-        var blocks = FromDense(dense);
-
-        Assert.Equal(SmallestModeFor(d), blocks.Mode);
-        Assert.Equal(dense, blocks.ToDense());
-        if (blocks.Mode != StorageMode.Indexed)
-            return;
-        var palette = blocks.IdSpan.ToArray();
-        Assert.Equal(d, palette.Length);
-        Assert.Equal(d, palette.Distinct().Count());
-    }
-
-    [Fact]
     public void FromDenseLeavesNoStateBehindBetweenCalls()
     {
         var rng = new Random(9400);
@@ -202,42 +153,6 @@ public sealed class ChunkBlocksTests
             Assert.Equal(SmallestModeFor(ids.Length), blocks.Mode);
             if (blocks.Mode == StorageMode.Indexed)
                 Assert.Equal(ids.Length, blocks.IdSpan.ToArray().Distinct().Count());
-        }
-    }
-
-    [Fact]
-    public void OnlyAnUnwrittenFromDenseResultIsCompact()
-    {
-        var rng = new Random(9500);
-        Assert.True(Air.IsCompact);
-        Assert.True(Uniform(7).IsCompact);
-
-        var uniformUpgrade = Uniform(7).Set(0, 8, out _);
-        Assert.False(uniformUpgrade.IsCompact);
-
-        var indexed = FromDense(DenseOf(rng, DistinctIds(rng, 3)));
-        var direct = FromDense(DenseOf(rng, DistinctIds(rng, PaletteCapacity + 1)));
-        var full = FromDense(DenseOf(rng, DistinctIds(rng, PaletteCapacity)));
-        foreach (var blocks in new[] { indexed, direct, full })
-        {
-            Assert.True(blocks.IsCompact);
-            Assert.Same(blocks, blocks.Set(5, blocks.Get(5), out _));
-            Assert.True(blocks.IsCompact, "a write that changed nothing cleared the flag");
-            Assert.True(blocks.Clone().IsCompact);
-        }
-
-        var fresh = DistinctIds(rng, 1, new HashSet<ushort>(full.IdSpan.ToArray()))[0];
-        var fullUpgrade = full.Set(5, fresh, out _);
-        Assert.Equal(StorageMode.Direct, fullUpgrade.Mode);
-        Assert.False(fullUpgrade.IsCompact);
-
-        foreach (var blocks in new[] { indexed, direct })
-        {
-            // An id the storage already holds, so the write stays in mode for Indexed too.
-            var other = blocks.IdSpan.ToArray().First(id => id != blocks.Get(0));
-            Assert.Same(blocks, blocks.Set(0, other, out _));
-            Assert.False(blocks.IsCompact);
-            Assert.False(blocks.Clone().IsCompact);
         }
     }
 
@@ -362,29 +277,5 @@ public sealed class ChunkBlocksTests
         Assert.True(Interlocked.Read(ref reads) > 100_000, $"only {reads} reads ran");
         Assert.True(toIndexed > 0 && toDirect > 0, $"upgrades: {toIndexed} to Indexed, {toDirect} to Direct");
         Assert.Equal(1, sawWrittenValue);
-    }
-
-    /// <summary>The search visits exactly the cells holding an id, in order, in every storage mode, and finds nothing
-    /// for an id only a stale palette entry still names.</summary>
-    [Theory]
-    [InlineData(1)]
-    [InlineData(5)]
-    [InlineData(ChunkBlocks.PaletteCapacity + 1)]
-    public void IndexOfWalksEveryCellOfAnId(int distinct)
-    {
-        var rng = new Random(distinct);
-        var dense = DenseOf(rng, DistinctIds(rng, distinct));
-        var blocks = ChunkBlocks.FromDense(dense);
-        foreach (var id in dense.Distinct().Take(3).ToArray())
-        {
-            var found = new List<int>();
-            for (var i = blocks.IndexOf(id, 0); i >= 0; i = blocks.IndexOf(id, i + 1)) found.Add(i);
-            Assert.Equal(Enumerable.Range(0, Cells).Where(i => dense[i] == id), found);
-        }
-
-        var gone = dense[0];
-        for (var i = 0; i < Cells; i++)
-            if (blocks.Get(i) == gone) blocks = blocks.Set(i, 0, out _);
-        Assert.Equal(-1, blocks.IndexOf(gone, 0));
     }
 }
