@@ -23,7 +23,8 @@ the exact-byte water/opaque-foliage flags only ever see non-swaying vertices; th
 canopy leaf, which keeps `Vertex.OpaqueFoliageAlpha` (253), sways at full weight and hands the flag on, see "Leaf fringe";
 252, `Vertex.OneSidedAlpha`, flags a one-sided translucent face, see "Translucent solids"), the `ushort Layer` at 28 (attribute location 7, an integer attribute) and the `ushort
 WaterSurface` at 30 (attribute location 8, also integer): the baked water surface over a
-submerged face in quarter blocks (`Vertex.EncodeWaterSurface`, 0 on dry terrain). On a dry vertex whose normal is off the
+submerged face in quarter blocks (`Vertex.EncodeWaterSurface`, 0 on dry terrain). On a dry swaying vertex of a plant
+that stands in the ground it holds the plant's `StemCode` (`Vertex.IsRooted`, see "Plants move away" in `rendering.md`). On a dry vertex whose normal is off the
 axes (a sloped entity model's face, a facet of a crystal or an ore rock), face code 6 repurposes
 that word for the two bytes of an octahedral normal. `Vertex.SetModelNormal` packs the direction and
 `test-vertex.glsl` unfolds it, in the chunk programs too, with a tangent frame to match. Axis-aligned normals keep codes 0–5. The mesher
@@ -501,7 +502,8 @@ fence wait is what frees the slot. The falling cubes and the break, dust and spl
 go the same way, so a collapse's hundred cubes and 512 chips are a draw per block. The wave and
 sway blocks of `test-vertex.glsl` and `shadow-vertex.glsl` must stay byte-identical — a
 `TO_WORLD(p)` macro is what lets them be, and `ChunkDrawShaderTests` guards the sway block and
-its weight decode (both read `vColor.a` at location 1).
+its weight decode (both read `vColor.a` at location 1). The `FloraPush` function and its call are held in step the same
+way (`FloraPushTests`).
 
 **Back faces.** The camera's opaque chunk pass (`TerrainPasses.DrawOpaqueRun`) culls back faces: every chunk quad
 is wound to face out of its block, so from inside the rock a cave wall or the surface's top is not drawn from behind.
@@ -607,7 +609,7 @@ adds its whole front-to-back run in one `BeginPass` but draws it as consecutive
 `ChunkOcclusionCuller.Cull` builds a half-resolution max-depth pyramid (R32F, its storage padded to a power of
 two, only the texels covering the frame written, four levels a dispatch; `hiz-build-compute.glsl`, twin `HizPyramid`) from the HDR depth the LOD and the earlier segments
 wrote, then `hiz-cull-compute.glsl` (twin `HizOcclusion`) tests every later command: the bounds of the chunk's own
-geometry (`ChunkOccupancy`, made by the mesh worker, sway included and packed into the command's `ChunkInfo` record; opaque
+geometry (`ChunkOccupancy`, made by the mesh worker, sway and a body's push on plants included and packed into the command's `ChunkInfo` record; opaque
 vertices have no waves), cut into `PostProcessConfig.ChunkOcclusionSubBoxes` cubed sub-boxes (`HizOcclusion.SubBox`). Only
 the sub-boxes the command's 64-bit mask marks as holding geometry of its index run are tested (one mask per face bucket and
 one for the rest, `ChunkOccupancy.MaskOf`), each projected with the very

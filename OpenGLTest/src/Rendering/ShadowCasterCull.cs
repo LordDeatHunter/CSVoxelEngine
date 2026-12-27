@@ -89,7 +89,8 @@ internal sealed class ShadowCasterCull
     /// <summary>
     /// How far a caster's drawn vertices can reach past its recorded box: a multiblock anchor's
     /// model past its cell (<see cref="ReflectionCull.MeshOverhangBlocks"/>, applied on
-    /// every side though it only reaches toward +X, +Y and +Z, which is conservative) plus the sway.
+    /// every side though it only reaches toward +X, +Y and +Z, which is conservative) plus the sway. A plant pushed aside
+    /// (<see cref="Effects.Flora.FloraPush"/>) stays within that overhang, which no plant's own model uses up.
     /// </summary>
     internal const float CasterReachBlocks = ReflectionCull.MeshOverhangBlocks + SwayReachBlocks;
 
