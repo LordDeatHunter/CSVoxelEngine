@@ -237,10 +237,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         DoorSwings.cs          # GL-free: the doors that are mid-swing (started by the toggle and by a server's block
                                #   change), their eased progress, the reverse midway, SwingingCells and the final remesh
         DoorSwing.cs           # one door mid-swing as reported each tick: lower cell, id, target state, how open, done
-        DoorSwingShape.cs      # GL-free geometry: the shut panel turned about its hinge pin (PanelMatrix, shared by the
-                               #   draw and the push) and the shove a body in the panel's way gets (TryPush)
-        DoorPush.cs            # moves the local player, the mobs and the drops out of a swinging door's way through
-                               #   their own collision, and squeezes a pinned player out of the arrived panel
+        DoorSwingShape.cs      # GL-free geometry: the shut panel turned about its hinge pin (PanelMatrix, for the
+                               #   draw) and the box the panel comes to rest in (RestingBox)
+        DoorPush.cs            # moves the local player, the mobs and the drops out of the place a swinging door comes to
+                               #   rest in, the shortest free way; the turning panel itself moves nobody
+        DoorOccupancy.cs       # whether somebody still stands in an arrived door, which stays passable until they are out
       HellMobManager.cs        # the hell mobs: AI tick, the brute's blow at its impact, the casters' fire bolts
                                #   (MobMissiles; damage + burning), loot, despawn, the hell-only ring spawn (packs by layer)
       KilnBakeChamber.cs       # a kiln's bake chamber (and a bloomery's, for metal): loads one bake input or cold metal up to the cap, bakes it while lit, keeps the results

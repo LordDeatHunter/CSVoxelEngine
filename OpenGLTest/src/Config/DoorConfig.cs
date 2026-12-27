@@ -6,7 +6,7 @@ public static class DoorConfig
     /// <summary>How long a door takes to swing fully open or shut, in seconds.</summary>
     public const float SwingSeconds = 0.32f;
 
-    /// <summary>The farthest a swinging panel moves a body it touches in one tick, in blocks: above what the
-    /// panel's tip travels in a slow frame, and small enough that no shove ever carries a body through a wall.</summary>
-    public const float MaxPushBlocks = 0.3f;
+    /// <summary>The farthest a body standing where the door will rest is moved in one tick of the swing, in blocks: a quick
+    /// step aside rather than a jump. What is left when the door arrives is moved at once.</summary>
+    public const float MaxPushBlocks = 0.05f;
 }

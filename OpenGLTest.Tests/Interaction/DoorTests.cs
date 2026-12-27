@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Interaction;
+using VoxelEngine.Player;
 using VoxelEngine.Simulation.Doors;
 using Xunit;
 
@@ -14,7 +15,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// and drops one door, and a click on either half swings both. Two doors whose free edges meet form a double
 /// door (<see cref="DoubleDoor"/>): the second one hangs mirrored and a click on either swings both. A toggled
 /// door swings (<see cref="DoorSwings"/>): its panel turns from one set of boxes onto the other, its cells leave
-/// the block collision meanwhile and it moves the bodies in its way.
+/// the block collision meanwhile and it moves the bodies standing where it comes to rest.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -405,45 +406,43 @@ public sealed class DoorTests : IDisposable
     }
 
     [Fact]
-    public void AShuttingDoorSweepsABodyOutOfItsDoorway()
+    public void ADoorMovesOnlyWhoStandsWhereItComesToRestAndNeverTrapsAnyone()
     {
         _world = new SupportTestWorld();
         var door = Door();
         _world.Load(8, _world.Top, 8);
         var (x, y, z) = PlaceDoor(door.Id, 4, 8, 0);
-        var swings = _world.World.DoorSwings;
+        var (chunks, swings) = (_world.Manager, _world.World.DoorSwings);
         const float dt = 1f / 60f;
         ClickBoxes(x, y, z);
         for (var i = 0; i < 600 && (swings.Active.Count > 0 || i == 0); i++)
             swings.Update(dt);
+        swings.Release([], []);
 
-        // A body standing in the open doorway, right where the shut panel stands
-        var half = new Vector3(0.25f, 0.4f, 0.25f);
+        // One body in the open doorway right where the shut panel stands, one only in the panel's way there
+        var half = new Vector3(0.2f, 0.4f, 0.2f);
         var shut = Bounds(door.RotatedHitboxes![BlockType.ShapeIndex(DoorState.Encode(0, false), door.RotatedHitboxes.Length)]);
-        var body = new Vector3(x + 0.5f, y + half.Y + 0.01f, z + (shut.Min.Z + shut.Max.Z) * 0.5f);
-        Assert.False(BoxSweep.IsColliding(body, half, _world.Manager));
+        var pushed = new Vector3(x + 0.5f, y + half.Y + 0.01f, z + (shut.Min.Z + shut.Max.Z) * 0.5f);
+        var passed = pushed with { Z = z + (shut.Min.Z > 0.5f ? shut.Min.Z - half.Z - 0.05f : shut.Max.Z + half.Z + 0.05f) };
+        // And a player nobody makes room for
+        var pinned = new StubTarget(new Vector3(pushed.X, y + 0.01f + Camera.EyeHeight, pushed.Z));
 
         ClickBoxes(x, y, z);
-        var moved = false;
         for (var i = 0; i < 600; i++)
         {
             swings.Update(dt);
+            swings.Release([pinned], []);
             if (swings.Active.Count == 0) break;
-            // While the door swings its cell has no boxes: only the panel moves the body, through the block sweep
-            if (!DoorSwingShape.TryPush(swings.Active[0], body, half.X, body.Y - half.Y, body.Y + half.Y, out var delta))
-                continue;
-            Assert.True(delta.Length() <= DoorConfig.MaxPushBlocks + 1e-4f);
-            Assert.Equal(0f, delta.Y);
-            body = BoxSweep.MoveOnAxis(body, delta.X, 0, half, _world.Manager, out _);
-            body = BoxSweep.MoveOnAxis(body, delta.Z, 2, half, _world.Manager, out _);
-            moved = true;
+            Assert.False(DoorPush.TryStep(swings.Active[0], passed, half, chunks, out _));
+            if (DoorPush.TryStep(swings.Active[0], pushed, half, chunks, out var step)) pushed += step;
         }
 
-        // The panel is a block again, and the body is clear of it
-        Assert.True(moved);
+        // The door has arrived, but is not solid before the player in it has walked out
         Assert.Empty(swings.Active);
-        Assert.False(DoorState.IsOpen(_world.StateAt(x, y, z)));
-        Assert.False(BoxSweep.IsColliding(body, half, _world.Manager));
+        Assert.False(BodyCollision.BodyCollides(pinned.Eye, chunks));
+        swings.Release([], []);
+        Assert.True(BodyCollision.BodyCollides(pinned.Eye, chunks));
+        Assert.False(BoxSweep.IsColliding(pushed, half, chunks));
     }
 
     [Fact]

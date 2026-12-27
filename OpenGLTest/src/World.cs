@@ -1713,8 +1713,9 @@ public class World
         ChestFilter.Update((float)deltaTime, Inventory, chests: null, _chunkManager, Camera.Position);
         // A client owns its own body, so its doors move it; the mobs and drops are the server's to move
         DoorSwings.Update((float)deltaTime);
-        BellSwings.Update((float)deltaTime);
         DoorPush.PushPlayer(DoorSwings.Active, Camera, _chunkManager);
+        DoorSwings.Release(Director.RefreshTargets(), Mobs);
+        BellSwings.Update((float)deltaTime);
         _slimes?.AnimateMirrors((float)deltaTime, _debris);
         _goblins?.AnimateMirrors((float)deltaTime, _debris, _chunkManager, DayCycle.NightFactor(LightingTime));
         _hellMobs?.AnimateMirrors((float)deltaTime, _debris);
@@ -1924,13 +1925,14 @@ public class World
         Lanterns.UpdateHeld((float)deltaTime, this, _serverMode);
         ChestLids.Update((float)deltaTime, ChestPanel.OpenCell);
         ChestFilter.Update((float)deltaTime, Inventory, _chests, _chunkManager, Camera.Position);
-        // A swinging door moves what stands in its way: the mobs and drops here, and the local body (a server's
+        // A door moves whoever stands where it comes to rest: the mobs and drops here, and the local body (a server's
         // players move their own, each on its client)
         DoorSwings.Update((float)deltaTime);
-        BellSwings.Update((float)deltaTime);
         DoorPush.PushBodies(DoorSwings.Active, Mobs, _dropManager.Drops, _chunkManager);
         if (!_serverMode)
             DoorPush.PushPlayer(DoorSwings.Active, Camera, _chunkManager);
+        DoorSwings.Release(Director.RefreshTargets(), Mobs);
+        BellSwings.Update((float)deltaTime);
         _waystones.Update(_chunkManager);
         Searches.Poll();
         _kilns.Update((float)deltaTime, _chunkManager, _dropManager);

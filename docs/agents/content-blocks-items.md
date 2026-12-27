@@ -465,13 +465,13 @@ panel stands. While it swings, the door's two cells are in `ChunkManager.Swingin
 (the write's own remesh already does), `BodyCollision.BodyCollides` and `BoxSweep` skip their boxes, and
 `DoorPasses` draws both halves as one panel from the shut models turned by `DoorSwingShape.PanelMatrix`, a quarter
 turn about a pin half a panel thickness in from the hinge-side end, which lands exactly on the open boxes (entity
-pass and near shadow cascade). `DoorPush` moves what stands in the way with the same matrix
-(`DoorSwingShape.TryPush`: a body touching the face the panel leads with is carried clear of it, at most
-`DoorConfig.MaxPushBlocks` a tick, through its own collision): the local player on singleplayer and on each client
-(positions are client-owned), the mobs (`Mob.Nudge`) and drops (`ItemDrop.Nudge`) on the authoritative side. The tick
-after the panel arrives the cells go back to the chunk with one remesh; on that last tick a body on either side is
-cleared and a pinned player is squeezed out of the boxes (`BodyCollision.PushOutOfBox`), so a door never traps
-anyone. A door broken or unloaded mid-swing ends its swing at once. Trapdoors still flip. A blast
+pass and near shadow cascade). The turning panel passes through every body. `DoorPush`
+moves only those standing where the door comes to rest (`DoorSwingShape.RestingBox`): out of that box the shortest free way, at
+most `DoorConfig.MaxPushBlocks` a tick and the rest as the door arrives, the local player on singleplayer and on each client
+(positions are client-owned), the mobs (`Mob.Nudge`) and drops (`ItemDrop.Nudge`) on the authoritative side. The tick after the
+panel arrives the cells go back to the chunk with one remesh. A player or mob with no free side stays in the panel, and the
+door stays passable (`ChunkManager.OccupiedDoors`, `DoorSwings.Release`, `DoorOccupancy`) until they have walked out, so a door
+never traps anyone; a drop does not hold it. A door broken or unloaded mid-swing ends its swing at once. Trapdoors still flip. A blast
 clears cells without these hooks, so it can leave one half standing (like a multiblock without
 a sweep); breaking that orphan drops the door as usual. **Standalone renders** of any multi-cell block come from one
 place, `BlockCubeCache.WholeModel` (GL-free): `Get` (icons, held item, drops, every floating copy) and `GetLookAt` (the

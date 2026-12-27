@@ -106,6 +106,14 @@ public class ChunkManager
     /// panel (see <see cref="Chunks.SwingingCells"/>).</summary>
     public SwingingCells SwingingCells { get; } = new();
 
+    /// <summary>The cells of the doors that have arrived with somebody standing in them: drawn as ever, but passable until
+    /// they have stepped out (<c>DoorSwings.Release</c>).</summary>
+    public SwingingCells OccupiedDoors { get; } = new();
+
+    /// <summary>Whether the openable block in the cell lets every body through right now: it is mid-swing, or somebody
+    /// stands in it.</summary>
+    public bool IsDoorPassable(int x, int y, int z) => SwingingCells.Contains(x, y, z) || OccupiedDoors.Contains(x, y, z);
+
     /// <inheritdoc cref="ChunkRenderLists.MeshVersion"/>
     public int MeshVersion => _renderLists.MeshVersion;
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 
 namespace VoxelEngine.Simulation.Doors;
@@ -10,10 +11,11 @@ namespace VoxelEngine.Simulation.Doors;
 /// The side-hinged doors that are swinging (<see cref="BlockType.SideHinged"/>). The state byte flips at once, as it
 /// always did; this only carries the quarter second in between: while a door swings, its two cells sit in
 /// <see cref="ChunkManager.SwingingCells"/> (out of the chunk mesh and out of the block collision), the panel is
-/// drawn turning (<c>DoorPasses</c>) and it moves the bodies in its way (<see cref="DoorPush"/>), then the cells go
-/// back to the chunk with one remesh. A swing reversed midway turns back from where the panel stands. Every side
-/// runs it from the state flips it sees (the toggle, or a server's block change on a client), so it is never saved
-/// or sent. GL-free; main thread only.
+/// drawn turning (<c>DoorPasses</c>), then the cells go back to the chunk with one remesh. The turning panel passes
+/// through every body; only those standing where it comes to rest are moved aside (<see cref="DoorPush"/>), and one
+/// that could not be can still walk out before the door is solid again (<see cref="Release"/>). A swing reversed
+/// midway turns back from where the panel stands. Every side runs it from the state flips it sees (the toggle, or a
+/// server's block change on a client), so it is never saved or sent. GL-free; main thread only.
 /// </summary>
 public sealed class DoorSwings(ChunkManager chunks)
 {
@@ -21,6 +23,8 @@ public sealed class DoorSwings(ChunkManager chunks)
     private readonly List<DoorSwing> _active = [];
     // Scratch: the doors to end, then the doors to advance, so no pass edits the table it walks
     private readonly List<(int X, int Y, int Z)> _keys = [];
+    // The arrived doors that wait for whoever stands in them, by lower cell
+    private readonly List<(int X, int Y, int Z)> _held = [];
 
     /// <summary>Raised when a door really starts to swing (<see cref="Start"/>), with the middle of the door and
     /// whether it opens: each side sounds the doors it sees.</summary>
@@ -72,7 +76,10 @@ public sealed class DoorSwings(ChunkManager chunks)
                 _keys.Add(key);
         }
         foreach (var key in _keys)
+        {
+            Hold(key);
             End(key);
+        }
 
         _keys.Clear();
         _keys.AddRange(_swings.Keys);
@@ -87,6 +94,30 @@ public sealed class DoorSwings(ChunkManager chunks)
                 DoorState.IsOpen(state) ? turned : 1f - turned, progress >= 1f));
         }
         _keys.Clear();
+    }
+
+    /// <summary>
+    /// Makes every arrived door solid again that nobody stands in. Call it each tick after <see cref="Update"/>, before
+    /// any body moves, with the players this side moves or judges and the mobs it knows.
+    /// </summary>
+    internal void Release(IReadOnlyList<IMobTarget> players, IReadOnlyList<Mob> mobs)
+    {
+        for (var i = _held.Count - 1; i >= 0; i--)
+        {
+            var (x, y, z) = _held[i];
+            // Swinging again: its next arrival holds it anew
+            if (!_swings.ContainsKey((x, y, z)) && DoorOccupancy.IsOccupied(x, y, z, chunks, players, mobs)) continue;
+            _held.RemoveAt(i);
+            chunks.OccupiedDoors.Remove(x, y, z);
+            chunks.OccupiedDoors.Remove(x, y + 1, z);
+        }
+    }
+
+    private void Hold((int X, int Y, int Z) key)
+    {
+        if (!_held.Contains(key)) _held.Add(key);
+        chunks.OccupiedDoors.Add(key.X, key.Y, key.Z);
+        chunks.OccupiedDoors.Add(key.X, key.Y + 1, key.Z);
     }
 
     // Hands a door's two cells back to the chunk mesh and the block collision

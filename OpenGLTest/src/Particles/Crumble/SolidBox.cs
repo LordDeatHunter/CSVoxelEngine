@@ -33,7 +33,7 @@ internal readonly record struct SolidBox(Vector3 Min, Vector3 Max, int Open)
                 into.Add(new SolidBox(cell, cell + Vector3.One, OpenSides(chunks, x, y, z)));
                 continue;
             }
-            if (BlockType.OpenableById[id] && chunks.SwingingCells.Contains(x, y, z)) continue;
+            if (BlockType.OpenableById[id] && chunks.IsDoorPassable(x, y, z)) continue;
             foreach (var box in BlockShape.BoxesAt(id, chunks, x, y, z))
                 into.Add(new SolidBox(cell + box.Min, cell + box.Max, AllOpen));
         }

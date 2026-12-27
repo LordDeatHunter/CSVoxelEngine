@@ -334,7 +334,7 @@ public class ItemDrop
     internal WaterSplashTracker Splash { get; } = new();
 
     /// <summary>Slides the drop horizontally by <paramref name="delta"/> through the shared block sweep, so the
-    /// swinging door that moves it can never push it into a solid cell.</summary>
+    /// door that arrives on it can never push it into a solid cell.</summary>
     internal void Nudge(Vector3 delta, ChunkManager chunks)
     {
         if (IsStuck || IsCarried) return;

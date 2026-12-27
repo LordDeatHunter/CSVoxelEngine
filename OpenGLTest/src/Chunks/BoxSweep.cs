@@ -16,8 +16,7 @@ namespace VoxelEngine.Chunks;
 /// door and is stopped by a shut one, and tree wood's and a collidesByHitbox block's, which are their drawn
 /// shape (a thin branch's node and tubes, a mold's slab), so a perched crow stands on the limb itself; a caller that must rest on whole cells (a falling cube, which turns
 /// back into a block where it lands) passes <c>wholeCells</c> and keeps every solid cell full. A door that is
-/// mid-swing (<see cref="ChunkManager.SwingingCells"/>) has no boxes at all: its moving panel shoves the bodies
-/// instead (<c>DoorPush</c>).
+/// mid-swing, or that somebody still stands in (<see cref="ChunkManager.IsDoorPassable"/>), has no boxes at all.
 /// The player's body is not a solid box (<c>BodyCollision.BodyCollides</c>), so it keeps its own
 /// sweep and shares only <see cref="StepSize"/> and <see cref="OffsetAxis"/>. Main thread.
 /// </summary>
@@ -104,7 +103,7 @@ internal static class BoxSweep
             if (wholeCells) return true;
             if (BlockType.OpenableById[id])
             {
-                if (!chunks.SwingingCells.Contains(x, y, z) && TreeWoodShape.OverlapsShape(id, chunks, x, y, z, min, max))
+                if (!chunks.IsDoorPassable(x, y, z) && TreeWoodShape.OverlapsShape(id, chunks, x, y, z, min, max))
                     return true;
                 continue;
             }
