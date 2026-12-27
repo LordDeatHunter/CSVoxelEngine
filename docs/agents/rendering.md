@@ -359,7 +359,7 @@ the world's 32 texels a block) and `assets/data/particles/<name>.json` (`SpriteP
 matter the dark dims, `tints`), read by `SpriteParticleRegistry` before the items and effects, which refuses a bad one by
 file. `SpriteParticleSystem` (`Particles/Sprites/`, owned by `AmbientEffects.Sprites`) keeps the live ones (`Puff`, `Throw`,
 `Lay` flat in the world, `Draw` in along a `SpiralPath`) and the ones an effect holds up for a single frame (`Show`): at most
-`ParticleConfig.SpriteParticleMax` (384) and `SpriteParticleHeldMax` (128). They are drawn by a second `SpellSpriteRenderer`
+`ParticleConfig.SpriteParticleMax` (640) and `SpriteParticleHeldMax` (128). They are drawn by a second `SpellSpriteRenderer`
 over their own strips (`ISpriteStrips`: `SpriteParticleStrips` beside the spells' `SpellStripSet`), two draw calls a frame, so
 there is no shader or Vulkan entry of their own; all strips are one array of about 210 64x64 layers (3.5 MB). Content names a
 fire particle kind or a sprite particle alike (`ParticleLook`, `ParticleEmitter`): a status effect's `particle`, an item's

@@ -99,7 +99,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   DropListExtensions (a drop list read as the items in its piles), RecordingArcanaOutlet (what the arcana works drop),
                                #   TestProcessQos (opts the test process out of Windows' background throttling, which starved chunk generation),
                                #   MeshTestWorld, MobTestWorld, ShoreTestWorld (a land half by a water half), FlatWorldSource, FlatMap (5x5 flat chunk columns for a fight), LodTestRegions (recorded far-LOD columns), StampedTree,
-                               #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, StillMob, TestGardens (real and made-up Lost Gardens), TestWheels (a whole water wheel, its rim dry or flooded), SkyZoneFinder (sky zones under the seed),
+                               #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, PharaohHall (a burial hall with a risen pharaoh), StillMob, TestGardens (real and made-up Lost Gardens), TestWheels (a whole water wheel, its rim dry or flooded), SkyZoneFinder (sky zones under the seed),
                                #   the stand-and-trade combat model: Kit (a worn kit and weapon), Foe (a mob's health, hit
                                #   and pace) and CombatModel (hits to die, blows to kill, the edge between them),
                                #   GeneratedCells (generated chunks on demand for the waterfall tests' cell reads),
@@ -185,8 +185,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     GardenMobs/                # the garden bosses headless (GardenFightRig): hearts and petals, damage by side, a charge into a
                                #   pillar, the marks' warnings and what they cover, called mobs, the sweep's arms, a dead heart's
                                #   rocks, wake, reset, defeat
-    PyramidMobs/               # the mummy's rise, lunge, fire weakness, day leave and sinking; the pharaoh's seat, rise, combo,
-                               #   summons, curse, stagger, mask phase, scaling and boss bar
+    PyramidMobs/               # the mummy's rise, lunge, fire weakness, day leave and sinking; the pharaoh's seat, rise,
+                               #   scaling and boss bar; that no place in his hall is a shelter, his rage can be lived through and nothing of
+                               #   his fight is left behind (PharaohRulesTests)
     TowerMobs/                 # the skeleton's contract, bow band and line of sight, melee, undead, the ambient rattle's timer and range gate; the
                                #   Skeleton King's contract, leash, shockwave and volley fan, its brain's phases and choices
     Sandworms/                 # the sandworm's chain, brain and pose, its melee through the real punch path, that it never idles
@@ -847,8 +848,10 @@ tools/                                # asset generators: models, animation clip
                                       #   and its emissive mask; USER_TODO.md
   generate-mummy-model.py             # deterministic mummy .bbmodel (hanging linen strip bones, one glowing eye, eight clips) and its
                                       #   emissive mask; USER_TODO.md
-  generate-pharaoh-model.py           # deterministic pharaoh .bbmodel (khopesh, crook, a mask shard that breaks off, eleven clips with
+  generate-pharaoh-model.py           # deterministic pharaoh .bbmodel (khopesh, crook, a mask shard that breaks off, twenty clips with
                                       #   the throne pair) and its emissive mask; USER_TODO.md
+  pharaoh_props.py                    # the props of his fight, hidden parts of that model: obelisks, scarabs, sun disc, crook's hook; not run by itself
+  generate-pharaoh-fight-sprites.py   # placeholder cursed orb (item and glow mask) and the sand, sun and curse particles; USER_TODO.md
   player_hair_kit.py                  # on top of lowpoly_kit for the player's hair: locks and tubes along a path, the shell on the skull,
                                       #   the strand paint, the check for coplanar faces; writes nothing
   generate-player-long-hair.py        # deterministic long hairstyles (models/player/hair/ and data/look/hair/); USER_TODO.md

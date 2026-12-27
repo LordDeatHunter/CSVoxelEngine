@@ -854,6 +854,14 @@ server decides either way, so a click before the first snapshot of a garden is r
 scene's, those brought in get a `PlayerCorrection` that also turns them, and the slab is ordinary cell changes, from which
 each client plays its slide (`ChamberSealEffects`). `PharaohFightServerTests`.
 
+**The pharaoh's fight (version 234).** Run on the server alone (`PharaohCombat`). Each live mark follows its pharaoh as a
+`PharaohMark` entry (95) sharing its id (`NetPharaohMark`), `Pharaoh.PackNet` gained the bit of its ward, and the cursed orbs are
+missiles like any mob's (item `cursed_orb`). From the marks and the clip the client draws the decals, poses the obelisks,
+scarabs, disc, hook and thrown khopesh, and plays the sand, light, shakes and sounds; between snapshots a mark runs on by
+itself. The entries of every boss's marks share one layout (`NetBossMark`) and one way into the mirror
+(`ClientMirror.ApplyBossMarks`, `MarkLedger.Mirror`): one that leaves the list with its time up was struck, one that leaves
+early was called off. `NetPharaohMarkTests`, `PharaohFightServerTests.ItsFightReachesTheClient...`.
+
 **Lost Garden gates (version 193) and scenes (version 198).** `GardenShow` (114, `GardenNetCodec`: the garden's key, a kind, the doorway's or
 space's index, the player who took a key) goes at once to every player within `GardenPlayConfig.ShowRadiusBlocks`
 (`ServerSide/GardenSessions`), so all see a gate move at the same moment and before its cells go; a player who comes later
@@ -895,7 +903,7 @@ each side runs (`GardenMobServerTests`).
 **The Magma Elemental's fight (version 150).** Its `EntityList` entry carries its fight state in the item field
 (`MagmaElemental.PackNet`: phase, spent, shielded, dormant) and its attack count names one of seventeen clips; each live
 ground mark follows it as a `MagmaMark` entry sharing its id (`NetMagmaMark`: origin, bearing, size, the time left and
-the whole run). `ClientMirror.ApplyMagmaMarks` hands each mirror exactly the marks its snapshot lists, so the telegraphs,
+the whole run). `ClientMirror.ApplyBossMarks` hands each mirror exactly the marks its snapshot lists, so the telegraphs,
 the wake and the bursts a client sees are the server's (see "Volcano dungeon mobs" in `realm-mobs.md`).
 
 **The forest ent (version 208).** A `ForestEnt` entry is a garden boss's: the same item field (its one stance bit: raging),
@@ -907,7 +915,7 @@ on a client instead of dying.
 (version 203), a bit per covering leaf that flips with every blow it shrugs off (version 208); stuck, charging, raging and a
 counter of blows on its back) and its attack count names its clip. The Old Bloom never moves, so its velocity field carries
 its three hearts' health (`GardenBoss.NetVector`). Each live ground mark follows as a `GardenMark` entry sharing the boss's
-id (`NetGardenMark`); `ClientMirror.ApplyGardenMarks` hands each mirror exactly the listed ones, from which it draws the
+id (`NetGardenMark`); `ClientMirror.ApplyBossMarks` hands each mirror exactly the listed ones, from which it draws the
 decals, poses the roots, boulders and vines (a mark an arm), flies the Antlered One's leap (version 208: the arc of its
 landing's mark and the entry's velocity, not the snapshot glide), raises the floor along a wave (since version 223 over
 its mark's sector, from its inner radius on: the kick's) and plays the bursts

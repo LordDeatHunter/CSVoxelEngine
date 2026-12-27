@@ -1,7 +1,7 @@
 {
   // The pharaoh's fight and what its death opens (seed 1337, Dynamic): the burial chamber of the pyramid at cell (-1, -7),
-  // the floor refusing a pickaxe, the pharaoh standing up in its scene (pyramid-pharaoh-rise.json films that) once a survival player is in, its combo, the mask cracking
-  // past half health, its death, and the same floor then giving way. Run with VOXEL_TIME=147.
+  // the floor refusing a pickaxe, the pharaoh standing up in its scene (pyramid-pharaoh-rise.json films that) once
+  // a survival player is in, its first move, the mask cracking past half health, its death, and the same floor then giving way. Run with VOXEL_TIME=147.
   "steps": [
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [-964.5, 72.5, -7700.5], "yaw": -90, "pitch": -10 },
@@ -27,15 +27,15 @@
     { "op": "wait", "seconds": 4.0 },
     { "op": "screenshot", "name": "approach" },
     { "op": "wait", "seconds": 1.0 },
-    { "op": "screenshot", "name": "combo" },
-    { "op": "damage", "amount": 470 },
+    { "op": "screenshot", "name": "first-move" },
+    { "op": "damage", "amount": 700 },
     { "op": "wait", "seconds": 0.9 },
     { "op": "screenshot", "name": "phase-crack" },
     { "op": "wait", "seconds": 0.7 },
     { "op": "screenshot", "name": "phase-burst" },
     { "op": "wait", "seconds": 2.5 },
     { "op": "screenshot", "name": "maskless" },
-    { "op": "damage", "amount": 600 },
+    { "op": "damage", "amount": 1300 },
     { "op": "wait", "seconds": 1.0 },
     { "op": "screenshot", "name": "death" },
     { "op": "wait", "seconds": 3.0 },

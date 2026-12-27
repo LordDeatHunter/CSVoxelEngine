@@ -397,6 +397,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   spider on the surface and the desert's scorpions; the volcano dungeon's kinds and bolts
         CaveSurfaceSpawns.cs   # the cave mobs that come up to the surface, each on its own timer under the natural cap:
                                #   the night spider, the desert's scorpions and its mummies, which it also sinks by day
+        PharaohCurses.cs       # the pharaohs' cursed orbs in flight: the ones that turn after somebody, stopped by obelisks, gone with him
         VolcanoShaftSpawns.cs  # who spawns in a volcano's dungeon: InComplex, a hall's guards by post and tier, the hall a
                                #   target rouses
         VolcanoGarrisons.cs    # which halls have been roused and how long each stays quiet

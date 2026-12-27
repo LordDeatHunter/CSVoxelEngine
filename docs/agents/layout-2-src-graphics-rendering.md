@@ -469,8 +469,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       NetCellChangeCodec.cs    # one BlockChanges/BlockCorrection cell on the wire (the server writes, the client reads)
       NetEntity.cs             # NetEntityKind/NetEntity (ItemId: a drop's, TNT's or falling block's id, or a goblin's
                                #   torches or a skeleton's role and outfit) and NetCellChange
+      NetBossMark.cs           # the EntityList entry every boss's ground mark shares: number and kind, outline, clock
       NetMagmaMark.cs          # a Magma Elemental's ground mark as an EntityList entry sharing its boss's id
       NetGardenMark.cs         # a garden boss's ground mark, likewise
+      NetPharaohMark.cs        # a pharaoh's mark, likewise
       NetEntityCodec.cs        # one EntityList entry on the wire (the server writes, the client reads)
       NetPlayerAction.cs       # the swing a player just made, as the server rebroadcasts it in each
                                #   player list entry (with a counter that moves on every new one)
@@ -634,6 +636,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         KingGroundMarks.cs     # GL-free: a Skeleton King's marks from its Windup and its live eruptions, cages and rains
         MagmaGroundMarks.cs    # GL-free: a Magma Elemental's marks and the ring where it will surface
         GardenGroundMarks.cs   # GL-free: a garden boss's marks, standing thorns in their own color
+        PharaohGroundMarks.cs  # GL-free: a pharaoh's marks, the sun's in gold, the sand's in sand
         SandwormGroundMarks.cs # GL-free: a sandworm's set pieces, its scarabs' mounds and the pools of quicksand
         YetiShockRing.cs       # GL-free: the frost ring that runs out from a yeti's slam, the look of its impact
       BubbleParticleSystem.cs  # live underwater billboards: the exhale at the player's mouth, swim-stroke bursts, and what UnderwaterAmbience adds
@@ -706,6 +709,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         StatueCrumbleEffects.cs # World component: a garden statue breaking, its chips and jolt, fed the same two ways
         StatueBreak.cs         # one statue's figure falling to pieces: how it stood, its age, its BoneFalls
         VolcanoBossEffects.cs  # the Magma Elemental's show: a burst, jolt and sound per struck mark and clip cue, its lava stirs, glide sparks, boulder chips
+        PharaohEffects.cs      # the pharaoh's show: his sand, storm and ward, the light of sun and obelisks, the crook's line, curse wisps, a burst,
+                               #   jolt and sound per struck mark and cue
+        FloorChips.cs          # chips off whatever the floor is made of where a boss's blow lands
         GardenBossEffects.cs   # the garden bosses' show: ceiling dust, wave chips, a burst, jolt and sound per struck mark and cue
         EntEffects.cs          # the forest ents' show: a sleeper's creak, waking in soil and leaves, a burst, jolt and sound per mark and cue
       Sandworms/               # the sandworm's show (never on a server)
