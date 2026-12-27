@@ -85,7 +85,7 @@ public static class SkyBiomes
     public static SkyBiome At(float x, float z) => SkyBiomeField.At(x, z);
 
     /// <summary>The biome <paramref name="island"/> wears: the one at its center.</summary>
-    public static SkyBiome OfIsland(in SkyIsland island) => At(island.CenterX, island.CenterZ);
+    public static SkyBiome OfIsland(in SkyIsland island) => island.Plan?.Body.Biome ?? At(island.CenterX, island.CenterZ);
 
     /// <summary>The biome of column (x, z) of <paramref name="island"/>: an ordinary island wears its center's biome
     /// whole, a landmass changes biome across its length with the noise. On the sky's own ground a landmass column
@@ -93,7 +93,7 @@ public static class SkyBiomes
     /// out across the band; the weight is exactly 0 or 1 outside it, where this is the plain cut.</summary>
     public static SkyBiome OfColumn(in SkyIsland island, float x, float z)
     {
-        if (!island.IsLandmass) return At(island.CenterX, island.CenterZ);
+        if (!island.IsLandmass) return OfIsland(island);
         if (!OnSkyGround) return At(x, z);
         var roll = (Hash((int)MathF.Floor(x), (int)MathF.Floor(z), FrostDitherSalt) >> 40) / (float)(1UL << 24);
         return roll < SkyBiomeField.FrostWeight(x, z) ? SkyBiome.FrostHighland : SkyBiome.Meadow;
@@ -107,7 +107,7 @@ public static class SkyBiomes
     /// its trees and the far LOD share.</summary>
     public static SkyIslandPalette PaletteOfColumn(in SkyIsland island, float x, float z)
     {
-        if (island.Shape == SkyIslandShape.Lake) return OnSkyGround ? SkyGroundLakePalette : LegacyLakePalette;
+        if (island.HasLake) return OnSkyGround ? SkyGroundLakePalette : LegacyLakePalette;
         if (SkyOrchards.IsOrchard(island)) return OnSkyGround ? SkyGroundOrchardPalette : LegacyOrchardPalette;
         return Palette(OfColumn(island, x, z));
     }

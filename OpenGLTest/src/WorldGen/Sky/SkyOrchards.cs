@@ -1,9 +1,11 @@
 using System;
+using VoxelEngine.WorldGen.Sky.Islands;
 
 namespace VoxelEngine.WorldGen.Sky;
 
 /// <summary>
-/// The floating orchards: a share (<see cref="SkyIslandConfig.OrchardShare"/>) of the meadow's ordinary dome, mesa and
+/// The floating orchards. In a Dynamic world an island rolls one as its feature (<see cref="SkyIslandFeature.Orchard"/>),
+/// its pool on the level spot it found; in a Legacy world a share (<see cref="SkyIslandConfig.OrchardShare"/>) of the meadow's ordinary dome, mesa and
 /// terraced islands of at least <see cref="SkyIslandConfig.OrchardMinRadius"/> is an orchard, wearing the orchard palette
 /// (<see cref="SkyBiomes.PaletteOfColumn"/>: apple trees in their tree cells, a carpet of flowers) round a square irrigation
 /// pool sunk into its top at the center (<see cref="IsPool"/>, read by <see cref="SkyIslandShapes.TryGetColumn(in SkyIsland, int, int, out int, out int, out int)"/>).
@@ -16,6 +18,7 @@ public static class SkyOrchards
     /// <summary>Whether <paramref name="island"/> is an orchard.</summary>
     public static bool IsOrchard(in SkyIsland island)
     {
+        if (island.Plan is { } plan) return plan.Body.Feature == SkyIslandFeature.Orchard;
         if (island.IsLandmass || island.Radius < SkyIslandConfig.OrchardMinRadius) return false;
         if (island.Shape is not (SkyIslandShape.Dome or SkyIslandShape.Mesa or SkyIslandShape.Terraced)) return false;
         var hash = SkyBiomes.Hash((int)MathF.Floor(island.CenterX), (int)MathF.Floor(island.CenterZ), Salt);

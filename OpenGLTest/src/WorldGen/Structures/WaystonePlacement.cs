@@ -323,7 +323,8 @@ public static class WaystonePlacement
     public static void StampSky(ushort[] blocks, ref byte[]? state, int worldX0, int worldY0, int worldZ0)
     {
         if (StructureRegistry.SatellitesOf(StructureKind.Sky).Count == 0) return;
-        Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
+        var buffer = new SkyIslandBuffer();
+        Span<SkyIsland> islands = buffer;
         var count = RuinPlacement.CollectIslandsReaching(worldX0, worldY0, worldZ0, islands);
         for (var k = 0; k < count; k++)
             if (TryFindSky(islands[k], out _, out var waystone))
@@ -338,7 +339,7 @@ public static class WaystonePlacement
         ruin = waystone = default;
         var hash = RuinPlacement.SkyHash(island);
         var sat = SatelliteHash(hash);
-        if (!RuinPlacement.SkyRuinRolls(hash) || !Rolls(sat)
+        if (!RuinPlacement.SkyRuinRolls(island, hash) || !Rolls(sat)
             || !RuinPlacement.TryFindSkySite(island, out var ruinTemplate, out var ruinTurns, out var rx, out var rz, out var top))
             return false;
         ruin = new PlacedStructure(ruinTemplate, ruinTurns, rx, top + 1 - ruinTemplate.GroundLayer, rz);
@@ -346,8 +347,9 @@ public static class WaystonePlacement
         if (!StructureRegistry.TryPick(StructureKind.Sky, null, SplitMix64.Unit(sat, 4), out var template, satellite: true))
             return false;
         // The footprint stays inside the island's nominal disc on both axes, with columns of slack for the rounding of both
-        // centers, so collecting the island (for a chunk, or a single column) covers every column the footprint reaches
-        var room = Math.Min(MaxCenterDistance, island.Radius - template.Half - 2);
+        // centers, so collecting the island (for a chunk, or a single column) covers every column the footprint reaches. An
+        // organic island's ruin stands anywhere on it and every column of a footprint is its land, inside its disc already
+        var room = Math.Min(MaxCenterDistance, island.Plan is { } plan ? plan.Size : island.Radius - template.Half - 2);
         var clearance = Clearance(ruinTemplate, template);
         for (var attempt = 0; attempt < WorldFeatureConfig.WaystoneSiteTries; attempt++)
         {

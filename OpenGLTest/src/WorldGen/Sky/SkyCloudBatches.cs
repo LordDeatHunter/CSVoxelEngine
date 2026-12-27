@@ -4,6 +4,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Shapes;
+using VoxelEngine.WorldGen.Sky.Islands;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Structures.Citadels;
 
@@ -116,17 +117,17 @@ public static class SkyCloudBatches
             slotBottom, slotBottom + SlotHeight - 1);
         foreach (var island in islands)
         {
-            if (island.IsLandmass || island.Shape == SkyIslandShape.Lake || island.Radius > SkyIslandConfig.CloudNestMaxIslandRadius)
+            if (island.IsLandmass || island.Plan is not { } plan || plan.Size > SkyIslandConfig.CloudNestMaxIslandRadius || island.HasLake)
                 continue;
-            var radius = island.Radius + SkyIslandConfig.CloudNestMinMargin
+            var radius = plan.Size + SkyIslandConfig.CloudNestMinMargin
                 + (SkyIslandConfig.CloudNestMaxMargin - SkyIslandConfig.CloudNestMinMargin) * SplitMix64.Unit(hash, 2);
             // Bounds and all inside the cell (LobedCumulus.Bounds pads the radius by a cell)
             if (island.CenterX - radius - 2f < cellX * Cell || island.CenterX + radius + 2f >= cellX * Cell + Cell
                 || island.CenterZ - radius - 2f < cellZ * Cell || island.CenterZ + radius + 2f >= cellZ * Cell + Cell)
                 continue;
-            if (!TryLowestTop(island, out var lowestTop)) continue;
+            if (!TryLowestTop(plan.Body, out var lowestTop)) continue;
 
-            var baseY = island.BaseY - (int)(0.75f * island.Depth);
+            var baseY = island.BaseY - (int)(0.75f * (island.BaseY - plan.Body.LowY));
             var capY = lowestTop - 1 - SkyIslandConfig.CloudNestTopClearance;
             if (baseY < slotBottom || capY >= slotBottom + SlotHeight) continue;
             var collar = LobedCumulus.Grow(island.CenterX, island.CenterZ, baseY, radius, 1f,
@@ -141,17 +142,12 @@ public static class SkyCloudBatches
     }
 
     // The lowest top of the island's columns: a collar under it buries none of the island's surface
-    private static bool TryLowestTop(in SkyIsland island, out int lowest)
+    private static bool TryLowestTop(SkyIslandBody body, out int lowest)
     {
         lowest = int.MaxValue;
-        var reach = (int)MathF.Ceiling(island.Radius * 1.5f) + 2;
-        var x0 = (int)MathF.Floor(island.CenterX);
-        var z0 = (int)MathF.Floor(island.CenterZ);
-        for (var x = x0 - reach; x <= x0 + reach; x++)
-        for (var z = z0 - reach; z <= z0 + reach; z++)
-        {
-            if (SkyIslandGenerator.TryGetColumn(island, x, z, out _, out var top)) lowest = Math.Min(lowest, top);
-        }
+        for (var x = body.MinX; x <= body.MaxX; x++)
+        for (var z = body.MinZ; z <= body.MaxZ; z++)
+            foreach (ref readonly var span in body.At(x, z)) lowest = Math.Min(lowest, span.Top);
         return lowest != int.MaxValue;
     }
 
@@ -166,9 +162,31 @@ public static class SkyCloudBatches
         foreach (var island in islands)
         {
             if (own is { } nested && island == nested) continue;
+            if (island.Plan is { } plan)
+            {
+                if (!IsClear(cloud, island, plan.Body)) return false;
+                continue;
+            }
+
             SkyIslands.Reach(island, out var low, out var high);
             if (high + StructureRegistry.MaxSize + Gap >= minY && low - Gap <= maxY) return false;
         }
         return !SkyCitadels.Meets(minX - Gap, minY - Gap, minZ - Gap, maxX + Gap, maxY + Gap, maxZ + Gap);
+    }
+
+    // Whether the cloud's box keeps the gap from an organic island: from its land and the trees over it column by column,
+    // since such an island is close to its neighbors and leaves room beside and under it, and from the ruin on it
+    private static bool IsClear(LobedCumulus cloud, in SkyIsland island, SkyIslandBody body)
+    {
+        var (minX, minY, minZ, maxX, maxY, maxZ) = cloud.Bounds;
+        for (var x = Math.Max(minX - Gap, body.MinX); x <= Math.Min(maxX + Gap, body.MaxX); x++)
+        for (var z = Math.Max(minZ - Gap, body.MinZ); z <= Math.Min(maxZ + Gap, body.MaxZ); z++)
+            foreach (ref readonly var span in body.At(x, z))
+                if (span.Bottom - Gap <= maxY && span.Water + SkyIslandConfig.IslandFloraHeadroom + Gap >= minY) return false;
+
+        return !RuinPlacement.TryFindSkySite(island, out _, out _, out var ruinX, out var ruinZ, out var top)
+               || top - Gap > maxY || top + StructureRegistry.MaxSize + Gap < minY
+               || Math.Abs(ruinX - (minX + maxX) / 2) > (maxX - minX) / 2 + StructureRegistry.MaxSize + Gap
+               || Math.Abs(ruinZ - (minZ + maxZ) / 2) > (maxZ - minZ) / 2 + StructureRegistry.MaxSize + Gap;
     }
 }

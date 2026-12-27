@@ -8,7 +8,8 @@ namespace VoxelEngine.WorldGen.Sky;
 /// islands exactly, and <see cref="SkyIslandConfig.UpperStoreys"/> storeys over it, each
 /// <see cref="SkyIslandConfig.UpperStoreyHeight"/> tall and starting <see cref="SkyIslandConfig.UpperStoreyStep"/> over
 /// the one below, so neighboring upper storeys overlap by half and every height between the first band and the sky's
-/// top lies in one or two of them. Each storey rolls its own islands with its own hash salts (<see cref="SkyIslands"/>);
+/// top lies in one or two of them. The storeys are what the zones, the trees, the citadels and the mobs go by; a Dynamic
+/// world's organic islands stand at any height and belong to the storey of theirs (<see cref="OfHeight"/>), and
 /// the landmasses come in two sets, the first band's and the high ones spread over every upper storey
 /// (<see cref="SkyLandmasses"/>). Only a Dynamic world builds the upper storeys, so a Legacy world's sky stays the
 /// first band alone. Pure arithmetic, GL-free.
@@ -17,12 +18,6 @@ public static class SkyStoreys
 {
     /// <summary>Every storey there can be, the first band included.</summary>
     public const int Count = 1 + SkyIslandConfig.UpperStoreys;
-
-    /// <summary>Every island layer of every storey together: what <see cref="SkyIslands.MaxIslandsPerBox"/> counts.</summary>
-    public const int TotalLayers = SkyIslandConfig.IslandLayers + SkyIslandConfig.IslandCrumbLayers
-                                   + SkyIslandConfig.LowUpperIslandLayers
-                                   + (SkyIslandConfig.UpperStoreys - 1) * SkyIslandConfig.UpperIslandLayers
-                                   + SkyIslandConfig.UpperStoreys * SkyIslandConfig.UpperCrumbLayers;
 
     /// <summary>The landmass set of the first band.</summary>
     public const int FirstLandmasses = 0;
@@ -43,22 +38,7 @@ public static class SkyStoreys
         ? SkyIslandConfig.FirstStoreyTopY
         : Bottom(storey) + SkyIslandConfig.UpperStoreyHeight - 1;
 
-    /// <summary>The ordinary island layers of <paramref name="storey"/>.</summary>
-    public static int OrdinaryLayers(int storey) => storey switch
-    {
-        0 => SkyIslandConfig.IslandLayers,
-        1 => SkyIslandConfig.LowUpperIslandLayers,
-        _ => SkyIslandConfig.UpperIslandLayers,
-    };
-
-    /// <summary>Every island layer of <paramref name="storey"/>: its ordinary ones, then its crumb layers.</summary>
-    public static int Layers(int storey) =>
-        OrdinaryLayers(storey) + (storey == 0 ? SkyIslandConfig.IslandCrumbLayers : SkyIslandConfig.UpperCrumbLayers);
-
-    /// <summary>Whether the bands of storeys <paramref name="a"/> and <paramref name="b"/> share a height.</summary>
-    public static bool Overlap(int a, int b) => Bottom(a) <= Top(b) && Bottom(b) <= Top(a);
-
-    /// <summary>The landmass set whose land the islands of <paramref name="storey"/> keep clear of and gather round.</summary>
+    /// <summary>The landmass set whose land lies in <paramref name="storey"/>.</summary>
     public static int LandmassSetOf(int storey) => storey == 0 ? FirstLandmasses : HighLandmasses;
 
     /// <summary>The lowest cell a landmass of <paramref name="set"/> may occupy.</summary>

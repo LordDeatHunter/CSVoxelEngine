@@ -228,16 +228,6 @@ public static class SkyIslandConfig
     /// lowest and the highest step lies in two storeys and no empty layer shows between them.</summary>
     public const int UpperStoreyStep = 120;
 
-    /// <summary>The ordinary island layers of the first upper storey: more than the others, because the heights just
-    /// over the first band lie in that storey alone.</summary>
-    public const int LowUpperIslandLayers = 3;
-
-    /// <summary>The ordinary island layers of every other upper storey.</summary>
-    public const int UpperIslandLayers = 2;
-
-    /// <summary>The crumb layers (rolled only round a landmass of the storey's heights) of every upper storey.</summary>
-    public const int UpperCrumbLayers = 2;
-
     /// <summary>The share of landmass cells that roll a high landmass over the first band (salt "SKYH"); its base height
     /// is skewed low (<see cref="HighLandmassHeightSkew"/>), so the big land grows rarer the higher one climbs.</summary>
     public const float HighLandmassChance = 0.45f;
@@ -256,6 +246,9 @@ public static class SkyIslandConfig
 
     /// <summary>Chance a landmass cell rolls a candidate.</summary>
     public const float LandmassChance = 1f;
+
+    /// <summary>The same in a Dynamic world, whose organic islands fill the sky between: the great land is rarer.</summary>
+    public const float DynamicLandmassChance = 0.75f;
 
     /// <summary>Skew of the landmass size roll toward small.</summary>
     public const float LandmassSizeSkew = 1.0f;
@@ -373,6 +366,26 @@ public static class SkyIslandConfig
     /// <summary>Share of the plate spacing over which a plate's underside thickens to its full keel.</summary>
     public const float PlateKeelRampShare = 0.4f;
 
+    // --- A Dynamic world's plates (SkyPlateLand): rounded hulls under rolling, uneven tops ---
+
+    /// <summary>The blocks in from a plate's rim over which its hull rounds down to its depth, as a share of its landmass's
+    /// plate spacing.</summary>
+    public const float HullRampShare = 0.42f;
+
+    /// <summary>The share of a hull's depth that its lumps take away at the most, and their wavelength's frequency.</summary>
+    public const float HullLumpShare = 0.5f;
+    public const float HullLumpFrequency = 1f / 85f;
+
+    /// <summary>The blocks in from a rim over which the land rounds up to its height.</summary>
+    public const float LandShoulderBlocks = 16f;
+
+    /// <summary>The share of a plate's relief that lies in broad hills, the rest in knolls, and the knolls' frequency.</summary>
+    public const float LandHillShare = 0.66f;
+    public const float LandKnollFrequency = 1f / 34f;
+
+    /// <summary>Over this value of its own slow noise a patch of a plate's underside carries stalactites.</summary>
+    public const float HullDripThreshold = 0.62f;
+
     // --- Sky biomes (L-13): meadow and frost highland, by a coherent 2D noise at the island's center ---
 
     /// <summary>Frequency of the sky biome noise: regions hundreds of blocks across, about a zone's size.</summary>
@@ -412,6 +425,9 @@ public static class SkyIslandConfig
 
     /// <summary>How far inside its cell's sides a sky tree's root stands.</summary>
     public const int SkyTreeCellMargin = 4;
+
+    /// <summary>The rows over its root a tree of a Dynamic world's island may grow in.</summary>
+    public const int SkyTreeRows = 48;
 
     /// <summary>The chance a meadow tree cell roots a sky oak.</summary>
     public const float MeadowTreeChance = 0.45f;
@@ -455,7 +471,7 @@ public static class SkyIslandConfig
     public const int CloudBatchSlotHeight = 130;
 
     /// <summary>The chance a cell's slot holds a free batch.</summary>
-    public const float CloudBatchChance = 0.3f;
+    public const float CloudBatchChance = 0.4f;
 
     /// <summary>Smallest and largest horizontal radius of a free batch (12 to 70 blocks across).</summary>
     public const float CloudBatchMinRadius = 6f;

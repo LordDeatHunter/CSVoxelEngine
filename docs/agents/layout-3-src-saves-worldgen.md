@@ -1124,15 +1124,20 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         SkyFlora.cs            # an island column's sparkle top, the plant over it and the vine under it: part of the
                                #   one column rule BlockAt and the stamp share
         SkyLandmasses.cs       # the great sky landmasses: sites, the warped elliptical coast, the per-plate column rule,
-                               #   the zone influence and the plates under an island's disc (TryFindPlates)
+                               #   the zone influence, the plates under a Legacy island's disc (TryFindPlates) and whether an
+                               #   organic island stands too close to its land (Crowds)
         SkyPlate.cs            # a landmass's plate at one column: missing or not, border and site distance, its own base
                                #   height, hills, keel, rift, peak, terraces; its closed-form Floor and Ceiling
         SkyPlates.cs           # the Voronoi plates a landmass is shattered into (warped borders, seeds 221-222), each
                                #   plate's shape rolled from its site hash and kept inside the band
-        SkyIsland.cs           # one accepted island: center, nominal radius, base height, rise, underside depth, shape and
-                               #   variant (a landmass: aspect, turn, plate spacing); an ordinary island's Floor and Ceiling
-        SkyIslandShape.cs      # the ordinary island forms: Dome, Mesa, Spire, Crater, Terraced, Lobed, Shard
-        SkyIslandShapes.cs     # which shape an island rolls, how high and deep it makes it, and each shape's column rule
+        SkyPlateLand.cs        # a Dynamic world's plate land: rounded lumpy hulls, rolling tops (seeds 234-237)
+        SkyIsland.cs           # one accepted island: center, bounding radius, base height, its Plan (organic) or its rise,
+                               #   underside depth, shape and variant (Legacy), or its aspect, turn and plate spacing (a landmass)
+        SkyIslandBuffer.cs     # stack room for the islands of one box
+        ISkyIslandSink.cs      # what a walk over a box's islands hands them to
+        LegacySkyIslands.cs    # a Legacy world's ordinary islands, frozen: hashed cells and layers in the first band
+        SkyIslandShape.cs      # a Legacy world's island forms: Dome, Mesa, Spire, Crater, Terraced, Lobed, Shard, Lake
+        SkyIslandShapes.cs     # which shape a Legacy island rolls, how high and deep it makes it, and each shape's column rule
                                #   (lobed outline, seed 223; top profile, underside, stalactites)
         SkyIslandGenerator.cs  # the point queries (TryGetColumn the highest span, CollectSpans every stacked span, BlockAt
                                #   with the flora) and the stamp, which collects a chunk's few islands once; first island
@@ -1146,15 +1151,29 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   in a SkyTreeSpace and cached (the twelfth GenerationalCache), stamped after the islands
         SkyTreeSpace.cs        # the ITreeSpace a sky tree grows in: its own cell's columns, the band's open sky only,
                                #   clear of every stacked island's span
-        SkyIslands.cs          # where the islands are: hashed zones (ZoneAt, TryGetZone, tiers), hashed islands everywhere
-                               #   in the band in IslandLayers layers per cell (large in the open sky, crumbs round a landmass), denser inside zones, stacked clear over one another and
-                               #   over or under landmass plates (TryGetIsland, CollectIslands, MaxIslandsPerBox); the
+        SkyIslands.cs          # where the islands are: hashed zones (ZoneAt, TryGetZone, tiers) and the one list of a box's
+                               #   islands, organic or Legacy, and landmasses (CollectIslands, Reach, MaxIslandsPerBox); the
                                #   outline/top/stalactite noises
         SkyCloudBatches.cs     # the chunky cloud batches between the islands and the collars round small ones: one per
                                #   cell and slot, gap from islands and citadels, air only (Dynamic only)
-        SkyStoreys.cs          # the sky's storeys: the first band and the overlapping upper bands over it, their layers,
+        SkyStoreys.cs          # the sky's storeys: the first band and the overlapping upper bands over it,
                                #   the landmass sets, the storey of a height (OfHeight); Live is 1 in a Legacy world
         SkyZone.cs             # the zone at a point: weight, tier (bigger is rarer; L-15 spawns by it), radius, center
+        Islands/               # a Dynamic world's organic islands (see "Sky islands")
+          SkyIslandSites.cs    # where they stand: a 3D cell grid per size tier, bigger tiers and lower hashes first; cached
+          SkyIslandPlan.cs     # one island before it is built: place, form, lobes, tubes, drums, bounds, feature roll
+          SkyIslandForm.cs     # the forms: Hull, Flat, Tall, Cluster, Crescent, Pierced, Arch, Ledge, Neck, Shard
+          SkyIslandForms.cs    # the shares of the forms and how each lays out its lobes and tubes
+          SkyLobe.cs           # one lobe: an ellipse with a gentle rise and a rounded hull, tilted
+          SkyTube.cs           # a neck or arch of rock, or a hole
+          SkyDisc.cs           # the drum round one part, what the spacing is measured by
+          SkyIslandBuilder.cs  # builds the land: density on a lattice, spans, the biggest connected body (seeds 227-229, 238)
+          SkyIslandBody.cs     # the built land: every column's spans, the feature, the level spots asked for
+          SkyIslandBodies.cs   # the cache of built bodies
+          SkySpan.cs           # one run of cells of a column, with the water on it
+          SkyIslandFeature.cs  # what an island carries: None, Lake, Orchard
+          SkyIslandFeatures.cs # the feature roll and how each is built into the finished land
+          SkyIslandGround.cs   # the queries for what stands on or hangs under an island: TryFindLevel, TryUnderside
       WorldgenStats.cs         # lock-free worldgen timing from the generation workers,
                                #   drained once a second by FrameProfiler
       WormCarver.cs            # worm-carved tunnels: per-XZ-cell deterministic paths, cached, carved sphere by sphere

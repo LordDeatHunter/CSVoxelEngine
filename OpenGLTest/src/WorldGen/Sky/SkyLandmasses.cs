@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.WorldGen.Garden;
+using VoxelEngine.WorldGen.Sky.Islands;
 
 namespace VoxelEngine.WorldGen.Sky;
 
@@ -48,6 +49,7 @@ internal static class SkyLandmasses
         _hillNoise = TerrainGenerator.MakeNoise(177, SkyIslandConfig.LandmassHillFrequency, octaves: 3);
         _keelNoise = TerrainGenerator.MakeNoise(178, SkyIslandConfig.LandmassKeelFrequency);
         SkyPlates.Reseed();
+        SkyPlateLand.Reseed();
     }
 
     /// <summary>The landmass of cell (<paramref name="gx"/>, <paramref name="gz"/>) in <paramref name="set"/>
@@ -59,7 +61,8 @@ internal static class SkyLandmasses
         landmass = default;
         var high = set == SkyStoreys.HighLandmasses;
         var salt = high ? HighLandmassSalt : LandmassSalt;
-        var chance = high ? SkyIslandConfig.HighLandmassChance : SkyIslandConfig.LandmassChance;
+        var chance = high ? SkyIslandConfig.HighLandmassChance
+            : SkyIslands.Organic ? SkyIslandConfig.DynamicLandmassChance : SkyIslandConfig.LandmassChance;
         if (!TerrainSites.TryRoll(gx, gz, SkyIslandConfig.LandmassCellBlocks, salt, chance,
                 SkyIslandConfig.LandmassSizeSkew, out var hash, out var centerX, out var centerZ, out var size))
             return false;
@@ -179,18 +182,15 @@ internal static class SkyLandmasses
     }
 
     /// <summary>
-    /// The plates of any landmass of the set of <paramref name="storey"/>'s islands (<see cref="SkyStoreys.LandmassSetOf"/>)
-    /// under a disc of <paramref name="radius"/> at (x, z), as the lowest cell any of
-    /// them can reach and the highest (<see cref="SkyPlate.Floor"/>, <see cref="SkyPlate.Ceiling"/>): false over
-    /// open sky, a bay or a missing plate, where an ordinary island may drift at any height. A conservative
+    /// The plates of any of the first band's landmasses under a disc of <paramref name="radius"/> at (x, z), as the lowest
+    /// cell any of them can reach and the highest (<see cref="SkyPlate.Floor"/>, <see cref="SkyPlate.Ceiling"/>): false over
+    /// open sky, a bay or a missing plate, where a Legacy world's island may drift at any height. A conservative
     /// closed-form reject (<see cref="MayReach"/>) first, then the disc sampled on a grid of
     /// <see cref="SkyIslandConfig.LandmassClearanceSampleBlocks"/>. A plate counts wherever it lies inside the
-    /// coast, rift or not, so an island in a rift hangs clear over or under both its sides. A garden under the disc counts
-    /// whole, from under its keel to over its tree.
+    /// coast, rift or not, so an island in a rift hangs clear over or under both its sides.
     /// </summary>
-    internal static bool TryFindPlates(float x, float z, float radius, out int floor, out int ceiling, int storey = 0)
+    internal static bool TryFindPlates(float x, float z, float radius, out int floor, out int ceiling)
     {
-        var set = SkyStoreys.LandmassSetOf(storey);
         floor = int.MaxValue;
         ceiling = int.MinValue;
         var reach = SkyIslandConfig.LandmassMaxRadius + radius;
@@ -199,17 +199,12 @@ internal static class SkyLandmasses
         for (var gx = minX; gx <= maxX; gx++)
         for (var gz = minZ; gz <= maxZ; gz++)
         {
-            if (!TryGetLandmass(gx, gz, out var landmass, set)) continue;
+            if (!TryGetLandmass(gx, gz, out var landmass)) continue;
             // Every land column lies inside the bounding disc (TryGetCoastEdge culls at it)
             var dx = x - landmass.CenterX;
             var dz = z - landmass.CenterZ;
             var spacing = landmass.Radius + radius;
             if (dx * dx + dz * dz >= spacing * spacing) continue;
-            if (GardenPlacement.TryOnLandmass(landmass, out var garden) && GardenShape.IsUnder(garden, x, z, radius))
-            {
-                floor = Math.Min(floor, garden.BottomY);
-                ceiling = Math.Max(ceiling, garden.TopY);
-            }
             if (MayReach(landmass, dx, dz, radius)) SamplePlates(landmass, x, z, radius, ref floor, ref ceiling);
         }
 
@@ -236,6 +231,56 @@ internal static class SkyLandmasses
             floor = Math.Min(floor, plate.Floor);
             ceiling = Math.Max(ceiling, plate.Ceiling);
         }
+    }
+
+    /// <summary>
+    /// Whether <paramref name="plan"/> stands closer than its <see cref="SkyIslandPlan.Space"/> to the land of any landmass
+    /// of either set, a garden on it counted whole: its drums are measured against the landmass's own columns, sampled on
+    /// a grid of <see cref="SkyIslandBodyConfig.LandSampleBlocks"/>, so an island may lie in a bay, over a rift or under a
+    /// thin coast wherever the air round it is open.
+    /// </summary>
+    internal static bool Crowds(SkyIslandPlan plan)
+    {
+        var reach = SkyIslandConfig.LandmassMaxRadius + plan.Radius + plan.Space;
+        TerrainSites.CellRange(plan.X, SkyIslandConfig.LandmassCellBlocks, reach, out var minX, out var maxX);
+        TerrainSites.CellRange(plan.Z, SkyIslandConfig.LandmassCellBlocks, reach, out var minZ, out var maxZ);
+        for (var set = SkyStoreys.FirstLandmasses; set <= SkyStoreys.HighLandmasses; set++)
+        for (var gx = minX; gx <= maxX; gx++)
+        for (var gz = minZ; gz <= maxZ; gz++)
+        {
+            if (!TryGetLandmass(gx, gz, out var landmass, set)) continue;
+            Reach(landmass, out var low, out var high);
+            if (plan.Y + plan.Rise + plan.Space < low || plan.Y - plan.Drop - plan.Space > high) continue;
+            if (!MayReach(landmass, plan.X - landmass.CenterX, plan.Z - landmass.CenterZ, plan.Radius + plan.Space)) continue;
+            if (GardenPlacement.TryOnLandmass(landmass, out var garden)
+                && GardenShape.IsUnder(garden, plan.X, plan.Z, plan.Radius + plan.Space)
+                && plan.Y - plan.Drop - plan.Space <= garden.TopY && plan.Y + plan.Rise + plan.Space >= garden.BottomY)
+                return true;
+            foreach (var disc in plan.Discs)
+                if (Crowds(landmass, plan, disc)) return true;
+        }
+
+        return false;
+    }
+
+    // Whether one of the plan's drums stands too close to the landmass's columns
+    private static bool Crowds(in SkyIsland landmass, SkyIslandPlan plan, in SkyDisc disc)
+    {
+        const int step = SkyIslandBodyConfig.LandSampleBlocks;
+        var steps = (int)((disc.Radius + plan.Space) / step);
+        for (var i = -steps; i <= steps; i++)
+        for (var j = -steps; j <= steps; j++)
+        {
+            var across = MathF.Max(0f, step * MathF.Sqrt(i * i + j * j) - disc.Radius);
+            if (across >= plan.Space) continue;
+            var x = plan.X + (int)MathF.Floor(disc.X) + i * step;
+            var z = plan.Z + (int)MathF.Floor(disc.Z) + j * step;
+            if (!TryGetNaturalColumn(landmass, x, z, out _, out var bottom, out var top)) continue;
+            var over = MathF.Max(0f, MathF.Max(plan.Y + disc.Low - top, bottom - plan.Y - disc.High) - SkyIslandBodyConfig.OverheadSpace);
+            if (across * across + over * over < plan.Space * plan.Space) return true;
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -331,9 +376,15 @@ internal static class SkyLandmasses
         edge = MathF.Min(edge, plate.Border - plate.Rift);
         if (edge <= rim) return false;
 
-        var er = MathUtils.SmoothStep(0f, 1f, MathUtils.Clamp01(edge / SkyIslandConfig.LandmassTopRamp));
         // A high landmass reads its hills and keel elsewhere in the noises (the first band's read them unmoved)
         var nx = landmass.Storey == 0 ? x : x + HighNoiseOffset;
+        if (SkyIslands.Organic)
+        {
+            SkyPlateLand.Shape(plate, landmass.PlateBlocks, edge - rim, nx, z, out bottom, out top);
+            return true;
+        }
+
+        var er = MathUtils.SmoothStep(0f, 1f, MathUtils.Clamp01(edge / SkyIslandConfig.LandmassTopRamp));
         var hills = 0.5f + 0.5f * _hillNoise.GetNoise(nx, z);
         var detail = 0.5f * (SkyIslands.TopNoise.GetNoise(x, z) + 1f);
         var height = plate.Hills * (0.2f + 0.8f * hills);

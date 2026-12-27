@@ -240,21 +240,20 @@ internal sealed class LodFarScanner
     }
 
     /// <summary>
-    /// The chunk rows over the first band (bit 0 the row just over <paramref name="firstHi"/>) that an island of the
-    /// storeys over it reaching column (<paramref name="cx"/>, <paramref name="cz"/>) can write in, its trees, ruins and
+    /// The chunk rows over the first band (bit 0 the row just over <paramref name="firstHi"/>) that an island reaching column (<paramref name="cx"/>, <paramref name="cz"/>) can write in, its trees, ruins and
     /// flora included (<see cref="SkyIslands.Reach"/>, with a structure's height of room over it), and the rows a cloud
     /// batch over the first band fills (<see cref="SkyCloudBatches"/>).
     /// </summary>
     internal static ulong UpperSkyRows(int cx, int cz, int firstHi)
     {
-        Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
+        var buffer = new SkyIslandBuffer();
+        Span<SkyIsland> islands = buffer;
         var x0 = cx * Chunk.Size;
         var z0 = cz * Chunk.Size;
         var count = SkyIslands.CollectIslands(x0, z0, x0 + Chunk.Size - 1, z0 + Chunk.Size - 1, islands);
         var rows = 0UL;
         for (var k = 0; k < count; k++)
         {
-            if (islands[k].Storey == 0) continue;
             SkyIslands.Reach(islands[k], out var low, out var high);
             var from = Math.Max(firstHi + 1, FloorDiv(low));
             var to = Math.Min(firstHi + 64, FloorDiv(high + StructureRegistry.MaxSize));
