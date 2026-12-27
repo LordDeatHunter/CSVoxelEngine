@@ -30,7 +30,13 @@ internal sealed class BookMenuView
     /// <summary>The chosen aspect's id, or null for none yet.</summary>
     public string? Aspect { get; set; }
 
-    /// <summary>The inventory's item ids the study page lists.</summary>
+    /// <summary>What the study page's list is searched for.</summary>
+    public TextFieldState Search { get; } = new(GuideView.MaxSearchLength);
+
+    /// <summary>Whether the study page's search field has the keyboard.</summary>
+    public bool Searching { get; set; }
+
+    /// <summary>The inventory's item ids the study page lists: those its search finds.</summary>
     public IReadOnlyList<ushort> Items { get; set; } = [];
 
     /// <summary>The first row of <see cref="Items"/> shown.</summary>
@@ -62,6 +68,7 @@ internal sealed class BookMenuView
         IsCodex = codex;
         Tab = codex ? tab : BookMenuTab.Guide;
         Guide.Searching = false;
+        Searching = false;
         Dragged = 0;
         Renaming = false;
     }
@@ -72,6 +79,7 @@ internal sealed class BookMenuView
         Dragged = 0;
         Renaming = false;
         Guide.Searching = false;
+        Searching = false;
         Hover = null;
     }
 }

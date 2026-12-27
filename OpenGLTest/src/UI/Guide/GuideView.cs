@@ -15,7 +15,7 @@ namespace VoxelEngine.UI.Guide;
 /// </summary>
 internal sealed class GuideView
 {
-    private const int MaxSearchLength = 24;
+    internal const int MaxSearchLength = 24;
 
     private readonly GuideEntry?[] _chosen = new GuideEntry?[GuideCatalog.Sections.Count];
     private readonly (int Known, int Total)[] _counts = new (int, int)[GuideCatalog.Sections.Count];

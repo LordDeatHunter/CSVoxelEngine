@@ -22,7 +22,7 @@ namespace VoxelEngine.App;
 /// The mouse's side of text fields: a left press on a field focuses it and puts the caret under
 /// the pointer (Shift extends the selection), and holding the button drags the selection; a right press empties the field. Covers
 /// the main-menu fields (the character page's hex color among them), the chat line (the cursor is free while the chat is open), the [E] search field, the chest search,
-/// the waystone screen's rename and search fields, a sign's lines, the magnifying glass's search, the guide's, and a waypoint's name and the waypoint search over the map. The click-up focus rules stay where they were.
+/// the waystone screen's rename and search fields, a sign's lines, the magnifying glass's search, the study page's and the guide's, and a waypoint's name and the waypoint search over the map. The click-up focus rules stay where they were.
 /// Owned by Program; main thread only.
 /// </summary>
 internal sealed class FieldPointer(InputManager inputManager, RenderManager renderManager, MainMenuController menu,
@@ -96,6 +96,14 @@ internal sealed class FieldPointer(InputManager inputManager, RenderManager rend
                 if (!box.Contains(ui.ToCanvas(position))) return;
                 bookView.Guide.Searching = true;
                 Begin(bookView.Guide.Search, box.Center, box.Size, position);
+                return;
+            }
+            case AppScreen.Playing when bookView is { IsOpen: true, Tab: BookMenuTab.Study } && !pauseMenuView.IsOpen:
+            {
+                var box = BookMenuLayout.Search(ui.ScreenSize);
+                if (!box.Contains(ui.ToCanvas(position))) return;
+                bookView.Searching = true;
+                Begin(bookView.Search, box.Center, box.Size, position);
                 return;
             }
             // The amount popup owns the mouse: a press never reaches a search field behind it

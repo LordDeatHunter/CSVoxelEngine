@@ -14,9 +14,10 @@ internal static class BookMenuLists
     /// <summary>Every aspect in the page's order: the base ones, then the fused.</summary>
     public static IReadOnlyList<ArcanaAspect> Aspects(ArcanaCatalog catalog) => [.. catalog.Base, .. catalog.Fused];
 
-    /// <summary>Every distinct item and block the inventory holds, by id.</summary>
-    public static List<ushort> Items(Inventory inventory)
+    /// <summary>Every distinct item and block the inventory holds whose name holds <paramref name="search"/>, by id.</summary>
+    public static List<ushort> Items(Inventory inventory, string search)
     {
+        var wanted = search.Trim();
         var ids = new SortedSet<ushort>();
         foreach (var (id, count) in inventory.Blocks)
             if (count > 0) ids.Add(id);
@@ -24,7 +25,7 @@ internal static class BookMenuLists
             if (count > 0) ids.Add(id);
         foreach (var tool in inventory.ToolEntries()) ids.Add(tool.ItemId);
         foreach (var gear in inventory.GearEntries()) ids.Add(gear.ItemId);
-        return [.. ids];
+        return ids.Where(id => Inventory.DisplayName(id).Contains(wanted, StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
     /// <summary>The discovered spells' keys, by shown name.</summary>

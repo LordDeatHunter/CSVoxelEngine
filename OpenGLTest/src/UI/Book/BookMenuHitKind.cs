@@ -9,6 +9,8 @@ public enum BookMenuHitKind
     Close,
     /// <summary>An aspect's cell; the index is its place in the page's order (base aspects, then fused).</summary>
     Aspect,
+    /// <summary>The study page's search field.</summary>
+    Search,
     /// <summary>An item's cell on the study page; the index is its place in the shown list.</summary>
     Item,
     /// <summary>The right page of the study page, where a dragged item is dropped.</summary>

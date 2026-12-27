@@ -38,14 +38,16 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
 
     internal bool MenuOpen => Menu.IsOpen;
 
-    /// <summary>Whether a spell's name or the guide's search is being typed (the keyboard is the field's).</summary>
-    internal bool Typing => Renaming || SearchesGuide;
+    /// <summary>Whether a spell's name or a page's search is being typed (the keyboard is the field's).</summary>
+    internal bool Typing => Renaming || SearchesGuide || SearchesStudy;
 
     private bool Renaming => Menu.IsOpen && Menu.Renaming;
 
     private bool ShowsGuide => Menu.IsOpen && Menu.Tab == BookMenuTab.Guide;
 
     private bool SearchesGuide => ShowsGuide && Menu.Guide.Searching;
+
+    private bool SearchesStudy => Menu is { IsOpen: true, Tab: BookMenuTab.Study, Searching: true };
 
     private GuideInput Guide => field ??= new GuideInput(Menu.Guide, _textKeys);
 
@@ -108,7 +110,7 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
     /// <summary>Whether a left-click at <paramref name="windowPos"/> would land on something that answers it.</summary>
     internal bool OverButton(Vector2 windowPos) =>
         Menu.IsOpen && Program.ActiveWorld is { } w
-                    && (HitAt(w, windowPos).Kind is not (BookMenuHitKind.None or BookMenuHitKind.Book or BookMenuHitKind.StudyPlate)
+                    && (HitAt(w, windowPos).Kind is not (BookMenuHitKind.None or BookMenuHitKind.Book or BookMenuHitKind.StudyPlate or BookMenuHitKind.Search)
                         || ShowsGuide && Guide.HitAt(w, renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize).Kind
                             is not (GuideHitKind.None or GuideHitKind.Search or GuideHitKind.Plan));
 
@@ -117,6 +119,7 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
     {
         if (Program.ActiveWorld is not { IsPlaying: true } w || !Menu.IsOpen) return;
         var hit = HitAt(w, windowPos);
+        Menu.Searching = hit.Kind == BookMenuHitKind.Search;
         Menu.Dragged = hit.Kind == BookMenuHitKind.Item ? Menu.Items[hit.Index] : (ushort)0;
         if (ShowsGuide) Guide.Press(w, renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize);
     }
@@ -169,11 +172,12 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
         if (Menu.Tab == BookMenuTab.Spells) Menu.SpellRow = BookMenuLayout.ClampSpellRow(Menu.SpellRow - steps, Menu.Spells.Count);
     }
 
-    /// <summary>A typed character, into the rename field or the guide's search.</summary>
+    /// <summary>A typed character, into the rename field or the open page's search.</summary>
     internal void Type(char c)
     {
         if (Renaming) Menu.RenameField.TryAppend(c);
         else if (SearchesGuide) Menu.Guide.Search.TryAppend(c);
+        else if (SearchesStudy) Menu.Search.TryAppend(c);
     }
 
     /// <summary>A pressed key while a name or a search is typed: Enter ends it (and saves the name), Escape is the menu's own,
@@ -181,6 +185,11 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
     internal void HandleKey(Key key)
     {
         if (SearchesGuide) Guide.HandleKey(key);
+        if (SearchesStudy)
+        {
+            if (key is Key.Enter or Key.KeypadEnter) Menu.Searching = false;
+            else _textKeys.TryHandle(Menu.Search, key, upDownJump: true, out _);
+        }
         if (!Renaming || Program.ActiveWorld is not { IsPlaying: true } w) return;
         if (key is Key.Enter or Key.KeypadEnter) SubmitRename(w);
         else _textKeys.TryHandle(Menu.RenameField, key, upDownJump: false, out _);
@@ -279,7 +288,7 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
             Menu.Spell ??= Menu.Spells.Count > 0 ? Menu.Spells[0] : null;
         }
         if (Menu.Tab != BookMenuTab.Study) return;
-        Menu.Items = BookMenuLists.Items(w.Inventory);
+        Menu.Items = BookMenuLists.Items(w.Inventory, Menu.Search.Text);
         Menu.ItemRow = BookMenuLayout.ClampItemRow(Menu.ItemRow, Menu.Items.Count);
     }
 

@@ -611,7 +611,7 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
                     throw new InvalidOperationException($"the guide's {section} do not list '{text}' (not obtained or hit yet?).");
                 break;
             case "search":
-                book.Menu.Guide.Search.Set(text);
+                (book.Menu.Tab == BookMenuTab.Study ? book.Menu.Search : book.Menu.Guide.Search).Set(text);
                 break;
             case "layer":
                 book.Menu.Guide.ShowLayer(row - 1);

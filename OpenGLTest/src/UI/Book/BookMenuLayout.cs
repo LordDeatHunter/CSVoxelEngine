@@ -8,7 +8,7 @@ namespace VoxelEngine.UI.Book;
 /// The Codex Arcana menu's geometry, GL-free and shared by its renderer and its hit test. The open book is its
 /// background art (<see cref="ArtWidth"/> by <see cref="ArtHeight"/> texels) drawn at a whole number of canvas units
 /// per texel (<see cref="Scale"/>), and everything on it is placed in those texels: the two pages, the tabs standing
-/// over its top edge, the aspect grid, the study grid and its plate, the spell rows, the circle and the rename
+/// over its top edge, the aspect grid, the study page's search field, grid and plate, the spell rows, the circle and the rename
 /// button.
 /// </summary>
 internal static class BookMenuLayout
@@ -37,7 +37,7 @@ internal static class BookMenuLayout
     private const float Cell = 18f;
     private const float GridTop = 27f;
     private const float FusedGap = 10f;
-    private const float ItemGridTop = 33f;
+    private const float ItemGridTop = 40f;
     private const float SpellTop = 27f;
     private const float SpellRowHeight = 14f;
 
@@ -90,6 +90,9 @@ internal static class BookMenuLayout
     /// <summary>The y (texels) of the fused aspects' heading.</summary>
     public static float FusedTop(int baseCount) => GridTop + (baseCount + AspectColumns - 1) / AspectColumns * (Cell - 1f) + 1f;
 
+    /// <summary>The search field over the study grid, and in the same place over the guide's lists.</summary>
+    public static UiRect Search(Vector2 canvas) => Texels(canvas, LeftPageX, 27f, PageWidth, 11f);
+
     /// <summary>The cell of the shown item at <paramref name="slot"/> (row by row).</summary>
     public static UiRect ItemCell(Vector2 canvas, int slot) =>
         Texels(canvas, LeftPageX + 1f + slot % ItemColumns * Cell, ItemGridTop + slot / ItemColumns * (Cell - 2f), Cell, Cell - 2f);
@@ -128,6 +131,7 @@ internal static class BookMenuLayout
                     if (AspectCell(canvas, i, baseCount).Contains(point)) return new BookMenuHit(BookMenuHitKind.Aspect, i);
                 break;
             case BookMenuTab.Study:
+                if (Search(canvas).Contains(point)) return new BookMenuHit(BookMenuHitKind.Search);
                 for (var slot = 0; slot < ItemColumns * ItemRows; slot++)
                 {
                     var index = itemRow * ItemColumns + slot;

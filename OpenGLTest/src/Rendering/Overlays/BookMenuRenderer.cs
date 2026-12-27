@@ -184,9 +184,14 @@ internal sealed class BookMenuRenderer : IDisposable
     {
         var left = BookMenuLayout.LeftPage(canvas);
         Heading("Study", left);
-        Wrapped("Click a thing you carry, or drop it on the facing page. Nothing is used up.",
-            left.Left, left.Top + HeadPx + 20f, left.Size.X, SmallPx, Faded);
+        _kit.Line("Click a thing or drop it on the right", left.Left, left.Top + 10f * scale, left.Size.X, SmallPx, Faded);
+        var search = BookMenuLayout.Search(canvas);
+        _ui.TextShadowed = true;
+        _ui.DrawInputField(search.Center, search.Size, view.Search, view.Searching, "Search", time);
+        _ui.TextShadowed = false;
         var items = view.Items;
+        if (items.Count == 0)
+            Wrapped("Nothing you carry is called that.", left.Left, search.Bottom + 5f * scale, left.Size.X, BodyPx, Faded);
         var slots = BookMenuLayout.ItemColumns * BookMenuLayout.ItemRows;
         for (var slot = 0; slot < slots; slot++)
         {
@@ -220,7 +225,7 @@ internal sealed class BookMenuRenderer : IDisposable
         if (view.Studied is not { } studied)
         {
             Heading("Lay it here", page);
-            Wrapped("The book writes down what a thing carries. A thing studied once is known for good.",
+            Wrapped("The book writes down what a thing carries and uses nothing up. A thing studied once is known for good.",
                 page.Left, page.Top + HeadPx + 18f, page.Size.X, BodyPx, Faded);
             return;
         }

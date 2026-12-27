@@ -32,7 +32,7 @@ internal static class GuideLayout
     public static UiRect SectionTab(Vector2 canvas, int section) =>
         BookMenuLayout.Texels(canvas, 3f - BookMenuLayout.SideTabWidth, 16f + section * 23f, BookMenuLayout.SideTabWidth, 20f);
 
-    public static UiRect Search(Vector2 canvas) => BookMenuLayout.Texels(canvas, Left, 27f, PageWidth, 11f);
+    public static UiRect Search(Vector2 canvas) => BookMenuLayout.Search(canvas);
 
     /// <summary>How many things of a section are shown at once.</summary>
     public static int SlotsOf(GuideSection section) => section == GuideSection.Multiblocks ? StructureRows : Columns * Rows;

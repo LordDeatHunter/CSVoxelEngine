@@ -12,7 +12,7 @@ The [Codex Arcana](/game/items/codex_arcana) is made by hand from a [Field Guide
 bark and a feather.
 
 Hold it and hold right click on a block, plant or creature: the book draws it and shows the aspects it carries. Things in
-your inventory can be studied from the book's menu and are not used up. Some moments can be studied too, such as a
+your inventory can be studied from the book's menu, which has a search field, and are not used up. Some moments can be studied too, such as a
 lightning strike, an aurora or a full moon.
 
 Each new thing counts once toward every aspect it carries. After four to six different finds the aspect is learned, and each

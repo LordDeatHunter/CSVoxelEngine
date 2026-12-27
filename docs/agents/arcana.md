@@ -319,7 +319,7 @@ thing's page also shows its aspects and its deeper text; see "The Field Guide" i
 `textures/arcana/book/menu.png` drawn at a whole scale): tabs Aspects (`BookMenuLists.Aspects`, `BookAspectNotes`:
 `AspectStage` `Unknown` shows a hint only, `InProgress` its name and x of y studied, `Learned` its text, its opposite
 and fusions once the other side is learned too, and the greater version's progress), Study (the carried items in a
-grid; a click or a drag onto the facing page studies one through the same scan, nothing is spent) and Spells (the
+grid, filtered by name with the search field over it, `BookMenuView.Search`, the same field in the same place as the guide's; a click or a drag onto the facing page studies one through the same scan, nothing is spent) and Spells (the
 study's discovered spells with their circle drawn and a rename field; empty until circles are cast). What every page is
 written with (ink, headings, wrapped text, buttons) is `BookPageKit`; a book's cover colors are `BookCovers`.
 

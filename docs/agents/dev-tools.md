@@ -63,7 +63,7 @@ or `spells`; `close` shuts it; `aspect` chooses the aspect `"item"` names; `stud
 spell in `"row"` with `"text"`. `visual-examples/arcana-book.json` (`VOXEL_TIME=147`) films the book in the hand, a
 block scan frame by frame, a learned aspect, a mob scan, every menu page and the Deep Cave moment. The guide's pages, in
 either book: `guide` turns to `"page"` `blocks`, `items`, `creatures` or `multiblocks` and, with `"item"`, to that known thing's
-page (a creature by its file name); `search` types `"text"`; `layer` shows the plan up to layer `"row"` (1 on the
+page (a creature by its file name); `search` types `"text"` (into the study page's field when that page is open); `layer` shows the plan up to layer `"row"` (1 on the
 ground); `turn` drags it `"row"` texels to the right (negative: left); `notes`
 turns a structure's page over; `show` presses SHOW IN WORLD or STOP SHOWING; `fix` right-clicks the block looked at as the
 outline's corner; `meet` notes creature `"item"` as hit. `visual-examples/field-guide.json` (`VOXEL_TIME=147`, a flat test
