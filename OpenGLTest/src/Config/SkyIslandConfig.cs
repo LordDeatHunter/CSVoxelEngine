@@ -455,7 +455,7 @@ public static class SkyIslandConfig
     /// <summary>Frequency of the noise that roughens the sea's top.</summary>
     public const float CloudSeaDetailFrequency = 1f / 18f;
 
-    // --- Cloud batches: bounded chunky cumulus between the islands (SkyCloudBatches, Dynamic only) ---
+    // --- Cloud batches: bounded puffy clouds between the islands (SkyCloudBatches, Dynamic only) ---
 
     /// <summary>Master switch for the cloud batches.</summary>
     public const bool CloudBatchesEnabled = true;
@@ -471,9 +471,20 @@ public static class SkyIslandConfig
     public const int CloudBatchSlotHeight = 130;
 
     /// <summary>The chance a cell's slot holds a free batch.</summary>
-    public const float CloudBatchChance = 0.4f;
+    public const float CloudBatchChance = 0.25f;
 
-    /// <summary>Smallest and largest horizontal radius of a free batch (12 to 70 blocks across).</summary>
+    /// <summary>How many places in its cell and slot a free cloud tries.</summary>
+    public const int CloudBatchTries = 4;
+
+    /// <summary>The share of the free clouds that are worms, the least and most length of one along its path and the least
+    /// and most thickness of its puffs, in blocks.</summary>
+    public const float CloudWormShare = 0.2f;
+    public const float CloudWormMinLength = 20f;
+    public const float CloudWormMaxLength = 60f;
+    public const float CloudWormMinThickness = 3f;
+    public const float CloudWormMaxThickness = 7f;
+
+    /// <summary>Smallest and largest horizontal radius of a free lobed cloud (12 to 70 blocks across).</summary>
     public const float CloudBatchMinRadius = 6f;
 
     /// <inheritdoc cref="CloudBatchMinRadius"/>
@@ -486,13 +497,16 @@ public static class SkyIslandConfig
     public const int CloudBatchGap = 6;
 
     /// <summary>How flat a lobe is: its vertical radius over its horizontal one.</summary>
-    public const float CloudLobeFlatness = 0.7f;
+    public const float CloudLobeFlatness = 0.6f;
+
+    /// <summary>The same of a collar, a wide shallow bowl.</summary>
+    public const float CloudNestFlatness = 0.4f;
 
     /// <summary>The chance a cell's slot first tries to wrap one of its small islands in a cloud collar.</summary>
     public const float CloudNestChance = 0.25f;
 
     /// <summary>Largest nominal radius of an island a collar may wrap.</summary>
-    public const float CloudNestMaxIslandRadius = 16f;
+    public const float CloudNestMaxIslandRadius = 18f;
 
     /// <summary>How far a collar reaches past its island's nominal radius, at least and at most.</summary>
     public const float CloudNestMinMargin = 5f;

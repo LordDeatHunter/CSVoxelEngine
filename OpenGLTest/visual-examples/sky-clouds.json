@@ -1,28 +1,50 @@
 {
-  // The chunky cloud batches between the sky islands (SkyCloudBatches): from a first-band island looking out and up,
-  // a wide view from the middle of the sky, level and down onto batches and collared islands, and from under the
-  // islands' range looking up. Run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-clouds.json;
-  // shots land in visual/sky-clouds/. Default seed (Dynamic). Each spot waits 40 s for the load sphere's shell.
+  // The puffy clouds between the sky islands (SkyCloudBatches): run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-clouds.json
+  // Shots land in visual/sky-clouds/. Default seed (Dynamic): the worm cloud round (-148, 795, 87) level, from below and from
+  // above, a second one round (173, 930, 238), the collar round the small island at (47, 823, 167), then wide views from the
+  // middle of the sky, level and down, and from under the islands up.
   "steps": [
     { "op": "fly", "on": true },
-    { "op": "wait", "seconds": 15 },
-
-    { "op": "teleport", "pos": [-19.5, 408, 385.5], "yaw": -60, "pitch": 8 },
-    { "op": "wait", "seconds": 40 },
-    { "op": "screenshot", "name": "island_out", "hideHud": true },
-    { "op": "look", "yaw": 120, "pitch": 45 },
-    { "op": "wait", "seconds": 1 },
-    { "op": "screenshot", "name": "island_up", "hideHud": true },
-
-    { "op": "teleport", "pos": [-200.5, 700, 200.5], "yaw": -45, "pitch": 0 },
-    { "op": "wait", "seconds": 40 },
+    { "op": "teleport", "pos": [-193.5, 798.5, 42.5], "yaw": 45, "pitch": 0 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [-193.5, 798.5, 42.5], "yaw": 45, "pitch": 0 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "worm_level", "hideHud": true },
+    { "op": "teleport", "pos": [-148.5, 765.5, 126.5], "yaw": -90, "pitch": 38 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "teleport", "pos": [-148.5, 765.5, 126.5], "yaw": -90, "pitch": 38 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "worm_below", "hideHud": true },
+    { "op": "teleport", "pos": [-148.5, 835.5, 130.5], "yaw": -90, "pitch": -42 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "teleport", "pos": [-148.5, 835.5, 130.5], "yaw": -90, "pitch": -42 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "worm_above", "hideHud": true },
+    { "op": "teleport", "pos": [120.5, 924.5, 238.5], "yaw": 0, "pitch": 5 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "teleport", "pos": [120.5, 924.5, 238.5], "yaw": 0, "pitch": 5 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "second_worm", "hideHud": true },
+    { "op": "teleport", "pos": [-8.5, 814.5, 167.5], "yaw": 0, "pitch": 6 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "teleport", "pos": [-8.5, 814.5, 167.5], "yaw": 0, "pitch": 6 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "collar", "hideHud": true },
+    { "op": "teleport", "pos": [-200.5, 700.5, 200.5], "yaw": -45, "pitch": 0 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "teleport", "pos": [-200.5, 700.5, 200.5], "yaw": -45, "pitch": 0 },
+    { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "wide_level", "hideHud": true },
-    { "op": "look", "yaw": -45, "pitch": -40 },
+    { "op": "teleport", "pos": [-200.5, 700.5, 200.5], "yaw": -45, "pitch": -40 },
     { "op": "wait", "seconds": 1 },
+    { "op": "teleport", "pos": [-200.5, 700.5, 200.5], "yaw": -45, "pitch": -40 },
+    { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "wide_down", "hideHud": true },
-
-    { "op": "teleport", "pos": [60.5, 330, 60.5], "yaw": 30, "pitch": 60 },
-    { "op": "wait", "seconds": 40 },
+    { "op": "teleport", "pos": [60.5, 330.5, 60.5], "yaw": 30, "pitch": 60 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "teleport", "pos": [60.5, 330.5, 60.5], "yaw": 30, "pitch": 60 },
+    { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "below_up", "hideHud": true }
   ]
 }

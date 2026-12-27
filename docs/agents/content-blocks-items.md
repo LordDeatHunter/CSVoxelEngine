@@ -504,15 +504,18 @@ realms exist only in full-detail chunks), so they show within the load sphere (2
 eye). `CloudPatchTests`, `StampGateTests`; `visual-examples/clouds-solid.json` (`VOXEL_TIME=147`).
 The shape is `WorldGen/Sky/CloudLayer.cs`, which the cloud sea below shares.
 
-**Cloud batches** (`WorldGen/Sky/SkyCloudBatches.cs`, shape `WorldGen/Shapes/LobedCumulus.cs`, Dynamic only) are
-chunky cumulus of the same `cloud_block` between the sky islands, y 340 up to the islands' top: a main flattened lobe
-and 3 to 6 smaller overlapping ones cut flat at the base (a flat underside under rounded domes), 12 to 70 blocks
-across, small ones common. The sky is cut into 112-block cells and 130-block slots; each cell's slot rolls at most one
-batch (`CloudBatchChance`), which stays inside its cell and slot, so `IsCloud` asks one cached batch
+**Cloud batches** (`WorldGen/Sky/SkyCloudBatches.cs`, shape `WorldGen/Shapes/PuffCloud.cs`, Dynamic only) are puffy
+clouds of the same `cloud_block` between the sky islands, y 340 up to the islands' top. Each is a union of overlapping
+ellipsoids, rounded below as it is above, in one of two free forms: the **lobed** cloud (`LobedCumulus`: a main lobe and 3 to
+6 smaller ones at slightly different heights, 12 to 70 blocks across, small ones common) and, for `CloudWormShare` of them,
+the **worm** (`CloudWorm`: a chain of puffs 20 to 60 blocks long and 3 to 7 thick, swelling and thinning along a path that
+bends from side to side and runs nearly level, arches, sags or hangs down at one end). The sky is cut into 112-block cells and
+130-block slots; each cell's slot rolls at most one batch (`CloudBatchChance`), which tries `CloudBatchTries` places and stays
+inside its cell and slot, so `IsCloud` asks one cached batch
 (`GenerationalCache`) and the stamp equals it. A slot may first wrap one of its small islands
-(`CloudNestChance`, size up to `CloudNestMaxIslandRadius`) in a collar: a lobed cloud round its lower half whose flat top stops
+(`CloudNestChance`, size up to `CloudNestMaxIslandRadius`) in a collar: a lobed cloud round its lower half, its underside rounded, whose flat top stops
 under the island's lowest top, never round a landmass, a lake island, a ruin, a waystone or a citadel. Every batch
-keeps `CloudBatchGap` from every other island's land, column by column with the flora headroom over it (the islands lie
+keeps `CloudBatchGap` from every other island's land, puff by puff and column by column with the flora headroom over it (the islands lie
 close, so a whole island's box would leave no room for a cloud), from the ruin on it, from a landmass's whole reach and
 from every citadel's bounds, and writes only air, last in `ChunkTerrainFill.StampSky` (`Stage.CloudBatches`). A
 cloud's top is soft ground (`softLanding`), which the sky mob spawn refuses (`MobSpawner.TryFindSkySpawn`), and the far

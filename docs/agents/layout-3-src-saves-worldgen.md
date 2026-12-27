@@ -1154,7 +1154,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         SkyIslands.cs          # where the islands are: hashed zones (ZoneAt, TryGetZone, tiers) and the one list of a box's
                                #   islands, organic or Legacy, and landmasses (CollectIslands, Reach, MaxIslandsPerBox); the
                                #   outline/top/stalactite noises
-        SkyCloudBatches.cs     # the chunky cloud batches between the islands and the collars round small ones: one per
+        SkyCloudBatches.cs     # the lobed and worm clouds between the islands and the collars round small ones: one per
                                #   cell and slot, gap from islands and citadels, air only (Dynamic only)
         SkyStoreys.cs          # the sky's storeys: the first band and the overlapping upper bands over it,
                                #   the landmass sets, the storey of a height (OfHeight); Live is 1 in a Legacy world
@@ -1310,7 +1310,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         JitteredCells.cs       # a jittered Voronoi: nearest and second cell with hashes and the edge gap
         TiltedSlab.cs          # a thick plate tipped by yaw and pitch, with jagged ends and sides
         FloatingRock.cs        # a flat-domed, keeled, lobed rock mass hanging in the air
-        LobedCumulus.cs        # a chunky cumulus: overlapping flattened lobes cut flat underneath, one body
+        PuffCloud.cs           # a bounded cloud: the union of overlapping puffs, rounded above and below, one body
+        CloudPuff.cs           # one puff: an ellipsoid
+        CloudForm.cs           # Lobed, Collar or Worm
+        LobedCumulus.cs        # grows a lobed cloud: a main lobe and a few smaller ones
+        CloudWorm.cs           # grows a worm cloud: a bending chain of puffs, level, arched or hanging at one end
         HollowDome.cs          # a lobed dome shell round a hall, with an oculus, a doorway and a leveling skirt
         LobedOutline.cs        # a hashed lobed outline (three cosine lobes) and the per-column rim jitter
         BowlPool.cs            # a small pool's lobed bowl (or two): level at the lowest rim, bank, shrink-to-fit, ShapeColumn (hot springs, oil)
