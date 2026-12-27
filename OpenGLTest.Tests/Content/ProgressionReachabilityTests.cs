@@ -142,7 +142,8 @@ public sealed class ProgressionReachabilityTests
     {
         var (road, molten) = Walk(skip: Luck);
         var alloys = ContentRegistry.AlloyRecipes.Select(a => a.ResultId).ToHashSet();
-        var first = BlockType.Types.Values.Where(t => t.Power is { Kind: PowerKind.Crank or PowerKind.WaterWheel }).ToList();
+        var first = BlockType.Types.Values
+            .Where(t => t is { HasItem: true, Power.Kind: PowerKind.Crank or PowerKind.WaterWheel }).ToList();
         Assert.NotEmpty(first);
         foreach (var source in first)
         {

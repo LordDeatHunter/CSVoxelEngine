@@ -5,6 +5,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
+using VoxelEngine.Interaction.Wheels;
 using VoxelEngine.Juice;
 using VoxelEngine.Particles;
 using VoxelEngine.Simulation.Fluids;
@@ -241,6 +242,16 @@ public class TntManager(Random? random = null)
                 (clearedPartners ??= []).Add(partner);
             }
 
+            // Any cell of a big wheel takes the rest of it, wherever that stands, and what is dropped is the wheel
+            var dropped = removed;
+            if (WheelCells.TryClearRest(chunks, removed, removedState, new Vector3(x, y, z), out var rest, out var wheel))
+            {
+                foreach (var cell in rest) touchedChunks.Add(VoxelCoords.ChunkPosOf(cell));
+                (clearedPartners ??= []).AddRange(rest);
+                dropped = wheel;
+                removedState = 0;
+            }
+
             if (leaves != null && TreeGenerator.IsLeaf(removed))
             {
                 blastedLeaves ??= [];
@@ -254,11 +265,11 @@ public class TntManager(Random? random = null)
                 // flung like everything else the blast reaches
                 _pendingSpawns.Add((cellCenter, removed, BlastImpulse.At(center, cellCenter, radius)));
             }
-            else if (placed || _random.NextSingle() < TntConfig.BlastDropChance)
+            else if (dropped != 0 && (placed || _random.NextSingle() < TntConfig.BlastDropChance))
             {
                 // Same loot a mined block would leave (stone drops its pebbles): always for a player's build, and for the
                 // share of the ground a blast does not scatter
-                DropBlasted(drops, removed, removedState, new Vector3(x, y, z));
+                DropBlasted(drops, dropped, removedState, new Vector3(x, y, z));
             }
         }
 
@@ -305,6 +316,12 @@ public class TntManager(Random? random = null)
 
         // One box for the whole blast, grown by a block so the water just outside it notices
         fluids.ScheduleBox(min - Vector3.One, max + Vector3.One);
+        // ...and the water beside what came down with it further out
+        foreach (var partner in clearedPartners ?? [])
+        {
+            fluids.ScheduleAround(partner);
+            leafDecay?.ScheduleAround(partner);
+        }
 
         // The leaves of every blasted tip, and the wood orphaned by a blasted trunk: the manager grows
         // the box by its own reach

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.Content.Definitions;
+using VoxelEngine.Content.Shapes;
 using VoxelEngine.Items;
 
 namespace VoxelEngine.Content.Blocks;
@@ -20,6 +21,8 @@ internal sealed class BlockLinkResolver
     private readonly List<(ushort Id, string? Part, string? Source, string Path)> _multiblock = [];
     private readonly List<(ushort Id, string Wall, string Path)> _wall = [];
     private readonly List<(ushort Id, string? Lit, string Path)> _lantern = [];
+    private readonly List<(ushort Id, BlockDefinition.FloodsDefinition Floods, string DryName, string Path)> _floods = [];
+    private readonly List<(ushort Id, string Rim, string Path)> _wheel = [];
     private readonly List<(ushort Id, string Upper, string Path)> _upper = [];
     private readonly List<(ushort Id, string Side, bool Behind, string Path)> _side = [];
     private readonly List<(ushort Id, string Target, string Path)> _pick = [];
@@ -45,6 +48,10 @@ internal sealed class BlockLinkResolver
             _randomTick.Add((id, tick.Target, tick.Becomes, path));
         if (definition.Multiblock != null)
             _multiblock.Add((id, definition.Multiblock.Part, definition.Multiblock.Source, path));
+        if (definition is { Floods: { } floods, FloodedTwinOf: { } dryName })
+            _floods.Add((id, floods, dryName, path));
+        if (definition.WheelRim != null)
+            _wheel.Add((id, definition.WheelRim, path));
         if (definition.WallBlock != null)
             _wall.Add((id, definition.WallBlock, path));
         if (definition.LitBlock != null && !definition.Lantern)
@@ -114,6 +121,19 @@ internal sealed class BlockLinkResolver
                     $"Block '{pendingPath}' sets submergedIn but is a fluid or solid; only a non-solid plant stands inside a fluid.");
             type.SubmergedInId = ResolveFluidLink(fluid, "submergedIn", pendingPath, requireFluid: true, ownerId: pendingId);
             BlockType.SubmergedInById[pendingId] = type.SubmergedInId;
+        }
+
+        foreach (var (floodedId, floods, dryName, pendingPath) in _floods)
+            ResolveFloods(types, floodedId, floods, dryName, pendingPath);
+
+        // A wheel's hub names its rim; both blocks' flooded twins belong to the same wheel
+        foreach (var (pendingId, rim, pendingPath) in _wheel)
+        {
+            var rimId = ResolveWheelRim(rim, pendingPath, types[pendingId]);
+            types[pendingId].WheelRimId = rimId;
+            if (FloodedBlocks.IsFlooded(pendingId)) continue;
+            types[rimId].WheelHubId = pendingId;
+            types[BlockType.FloodedIdById[rimId]].WheelHubId = pendingId;
         }
 
         // A random tick's target and result may load after the block: grass loads after dirt, dirt
@@ -396,6 +416,51 @@ internal sealed class BlockLinkResolver
         if (owner.ItemBlockId != 0)
             throw new InvalidOperationException(
                 $"Block '{path}' sets pickAs but is already picked as another block through a wallBlock or upperHalf.");
+        return id;
+    }
+
+    // Ties a block and its flooded twin together (FloodedBlocks): the fluid both take, whose level shares the twin's
+    // state byte with the block's own state
+    private static void ResolveFloods(Dictionary<ushort, BlockType> types, ushort floodedId,
+        BlockDefinition.FloodsDefinition floods, string dryName, string path)
+    {
+        var dryId = ContentRegistry.BlockIds[dryName];
+        var states = floods.States ?? 1;
+        if (states < 1 || states * FloodedBlocks.FluidLevels > byte.MaxValue + 1)
+            throw new InvalidOperationException(
+                $"Block '{path}' has floods.states {states}; expected 1..{(byte.MaxValue + 1) / FloodedBlocks.FluidLevels}, since the state byte holds the fluid's level too.");
+        var flooded = types[floodedId];
+        if (flooded.Fluid || !flooded.Solid || flooded.Falls || flooded.NeedsSupport)
+            throw new InvalidOperationException(
+                $"Block '{path}' sets floods but is a fluid, falls, needs support or is not solid; a plant that stands in a fluid sets submergedIn.");
+        var fluid = ResolveFluidLink(floods.Fluid, "floods.fluid", path, requireFluid: true, ownerId: floodedId);
+        flooded.SubmergedInId = fluid;
+        BlockType.SubmergedInById[floodedId] = fluid;
+        BlockType.FloodedIdById[dryId] = floodedId;
+        BlockType.DryIdById[floodedId] = dryId;
+        foreach (var id in new[] { dryId, floodedId })
+        {
+            BlockType.FloodFluidById[id] = fluid;
+            BlockType.FloodStatesById[id] = (byte)states;
+        }
+    }
+
+    /// <summary>Resolves a hub's <c>wheelRim</c>: a registered <c>"wheel_rim"</c> block that takes the same fluid as the hub
+    /// and has a state for every one of its cells (<see cref="WheelShape.RimStates"/>).</summary>
+    private static ushort ResolveWheelRim(string name, string path, BlockType hub)
+    {
+        if (!ContentFiles.TryResolve(name, out var id) || id == BlockType.Air || ItemRegistry.IsItem(id)
+            || BlockType.ById[id]!.Renderer != BlockRenderer.WheelRim)
+            throw new InvalidOperationException(
+                $"Block '{path}' names '{name}' in wheelRim, which is not a block with renderer \"wheel_rim\".");
+        if (BlockType.ById[id]!.HasItem)
+            throw new InvalidOperationException(
+                $"Block '{path}' names '{name}' in wheelRim, which has an item; only the hub may be held.");
+        if (hub.Power == null || BlockType.FloodFluidById[hub.Id] == 0
+            || BlockType.FloodFluidById[id] != BlockType.FloodFluidById[hub.Id]
+            || BlockType.FloodStatesById[id] != WheelShape.RimStates)
+            throw new InvalidOperationException(
+                $"Block '{path}' has a wheelRim, so it needs power and floods, and its rim '{name}' the same floods.fluid with {WheelShape.RimStates} states.");
         return id;
     }
 

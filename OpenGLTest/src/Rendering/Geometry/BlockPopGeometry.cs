@@ -4,10 +4,13 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Content.Models;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Data;
 using VoxelEngine.Graphics;
 using VoxelEngine.Interaction;
+using VoxelEngine.Interaction.Wheels;
+using VoxelEngine.Simulation.Power;
 
 namespace VoxelEngine.Rendering.Geometry;
 
@@ -17,7 +20,8 @@ namespace VoxelEngine.Rendering.Geometry;
 /// geometry rather than a reconstruction of it, every block pops wearing exactly the tiles, shape, facing, tint and
 /// neighbor connections the world shows, and a new block or renderer needs no pop work at all. A two-cell block
 /// (<see cref="TallBlock"/>) pops as one: the other half's geometry joins the popping cell's and both grow about their
-/// shared middle. Rebuilt every frame
+/// shared middle, and any cell of a big wheel (<see cref="WheelShape"/>) pops as the whole wheel, turned as it stands.
+/// Rebuilt every frame
 /// it is drawn, so an edit beside the cell (a beam joining it, a chop deepening a bite) shows at once. GL-free:
 /// <c>SelectionPasses.RenderBlockPop</c> streams <see cref="Vertices"/> and <see cref="Indices"/>.
 /// </summary>
@@ -50,15 +54,52 @@ internal sealed class BlockPopGeometry
     /// draws at rest. False, with nothing to draw, when the cell holds another block now, draws nothing at all (an
     /// ingot pile, a multiblock part) or cannot be meshed yet.
     /// </summary>
-    internal bool TryBuild(ChunkManager chunks, Vector3 cell, ushort blockId, float grow)
+    /// <param name="power">The networks a wheel turns in, so a turning wheel pops as it stands; null pops it unturned.</param>
+    internal bool TryBuild(ChunkManager chunks, Vector3 cell, ushort blockId, float grow, PowerManager? power = null)
     {
         int x = (int)MathF.Floor(cell.X), y = (int)MathF.Floor(cell.Y), z = (int)MathF.Floor(cell.Z);
+        if (WheelShape.IsWheelCell(blockId))
+        {
+            if (!TryBuildWheel(chunks, (x, y, z), blockId, power)) return false;
+            Grow(Vertices, grow, new Vector3(x, y, z), WholeBlock.BoxesAt(chunks, blockId, x, y, z));
+            return true;
+        }
         if (!TryBuildCell(chunks, x, y, z, blockId, Vertices, Indices)) return false;
         // The other half of a two-cell block (a door, a workbench, a sarcophagus) pops with it, as the one object they are
         if (WholeBlock.TryGetOtherHalf(chunks, x, y, z, out var other, out var otherId)
             && TryBuildCell(chunks, (int)other.X, (int)other.Y, (int)other.Z, otherId, _otherVertices, _otherIndices))
             Append(other - new Vector3(x, y, z));
         Grow(Vertices, grow, new Vector3(x, y, z), WholeBlock.BoxesAt(chunks, blockId, x, y, z));
+        return true;
+    }
+
+    // The whole wheel a wheel's cell belongs to, local to that cell: its hub's model, turned as the part pass turns it
+    private bool TryBuildWheel(ChunkManager chunks, (int X, int Y, int Z) cell, ushort blockId, PowerManager? power)
+    {
+        Vertices.Clear();
+        Indices.Clear();
+        var hub = WheelCells.HubAt(chunks, cell);
+        if (chunks.GetBlockGlobal(cell.X, cell.Y, cell.Z) != blockId
+            || !chunks.TryGetCell(hub.X, hub.Y, hub.Z, out var hubId, out var state)
+            || BlockType.ById[hubId] is not { WheelRimId: not 0, BakedModel: { } model } type)
+            return false;
+
+        var shape = BlockType.ShapeIndex(state, type.RotatedModels?.Length ?? 1);
+        var placement = PartPose.Placement(shape, 1f);
+        var turn = power?.NetworkAt(hub) is { } network ? network.Angle * network.RatioOf(hub) : 0f;
+        var quads = Array.ConvertAll(model.Quads, quad =>
+        {
+            var pose = quad.Part < 0 ? placement : PartPose.Local(model.Parts[quad.Part], turn, 0f, PartPose.Senses(placement)) * placement;
+            var normal = Vector3.TransformNormal(quad.Normal, pose);
+            return quad with
+            {
+                Positions = Array.ConvertAll(quad.Positions, p => Vector3.Transform(p, pose)),
+                Normal = normal, Face = ModelBaker.DominantFace(normal), CullFace = -1, IsFullFace = false,
+            };
+        });
+        uint offset = 0;
+        BlockCubeEmitter.EmitModel(Vertices, Indices, ref offset, model with { Quads = quads },
+            new Vector3(hub.X - cell.X, hub.Y - cell.Y, hub.Z - cell.Z), tinted: false);
         return true;
     }
 

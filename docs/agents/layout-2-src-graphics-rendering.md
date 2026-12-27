@@ -75,7 +75,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   metal pick, a faucet's pour on and off into the mold under it
       BellInteraction.cs       # World component: the right-click that rings a bell (the authoritative side strikes, a client claims)
       BlockInteractions.cs     # World component: the campfire, quern, kiln and cast mold right-clicks, openables
-      BlockPlacer.cs           # World component: placement (PlaceBlockAtFace and its callers), the place pop,
+      BlockPlacer.cs           # World component: placement by a PlacementPlan (PlaceBlockAtFace and its callers), the place pop,
                                #   pick block, the last placement hit
       BlockRaycaster.cs        # the DDA block raycast + line-of-sight segment test, split out of Camera.cs
       BlockSupport.cs          # GL-free needsSupport rule: the cell holding a block up (below, or
@@ -117,6 +117,14 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       RightClickOutcome.cs     # what claimed a right-click: a station, a chest, the spell table, a waystone, a tower altar, the item's use, a placement or a cast
       SelectionOutlineMesh.cs  # GL-free selection outline: thin beams (no glLineWidth), one per segment
       HitboxUnionEdges.cs      # GL-free: the edge segments of the union of a block's hitboxes (no lines on seams)
+      Outlines/
+        OutlineShape.cs        # GL-free: what one whole object's outline is drawn round: its cells' boxes, or a wheel's disc
+        HiddenLines.cs         # GL-free: the parts of a preview's outline the object itself would hide from the eye
+        OutlineCache.cs        # the last outline's segments, rebuilt only when its shape or growth changes
+      Planning/
+        PlacementPlanner.cs    # the rules of one placement: which cells it fills, as what, and whether it may; writes nothing
+        PlacementPlan.cs       # GL-free: the planned cells and their joint outline, for the placement and its preview alike
+        PlannedCell.cs         # one cell of a plan: block and state byte
       SelectionPulse.cs        # GL-free twin of the outline's breathing opacity (steady while mining)
       SliceCombo.cs            # the blade's two-phase slice combo: press/click/queue/advance state
       SwordCombo.cs            # the sword's cut / back cut / chop chain: click/queue/advance state and the
@@ -131,13 +139,16 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   (a nearer block takes it; read by Combat.GatherTargets)
       SwordSwings.cs           # GL-free per-swing rules: the chain's successor, power, targets, cone vs
                                #   hemisphere, shove and hit-stop weight
-      WholeBlock.cs            # GL-free: the object a world cell belongs to (multiblock anchor, a two-cell block's lower half), for whatever names the block under the crosshair; a half's present other half and the whole object's boxes (BoxesAt) for the outline, cracks and pop
+      WholeBlock.cs            # GL-free: the object a world cell belongs to (multiblock anchor, a two-cell block's lower half), for whatever names the block under the crosshair; a half's present other half the whole object's boxes (BoxesAt) for the face highlight, cracks and pop, and its one outline (OutlineAt)
       TallBlock.cs             # GL-free two-cell block rules (a door, a waystone; a wide workbench and a long sarcophagus, SideOffset): each
                                #   half's partner cell and block, and the lower (main) half every half drops and picks as
       CraftingStations.cs      # GL-free: the crafting stations (a workbench) within reach of an eye and the upgrades each
                                #   carries, for Inventory.NearStations; the card's "at a Workbench with a saw" (Where)
       Ghosts/                  # GhostCell (missing, done, wrong), GhostLook (none, outline, block), GhostSpot, MultiblockGhost: the
                                #   structure a held book shows in the world, GL-free
+      Wheels/                  # the big water wheels: WheelCells (GL-free: which cells of a wheel stand, what one may stand in, a
+                               #   blast's clear of the rest) and WheelEdits (World component: place, take down, preview, the
+                               #   sweep that grows or drops an old one)
       Upgrades/                # a crafting station's upgrades (a saw, the King's Jaw on a workbench)
         StationUpgrades.cs     # GL-free: which upgrade an item sets, the last one set, the state with one set or taken off
         StationUpgradeInteraction.cs # BlockInteractions component: a right-click sets an upgrade on both halves, refuses
@@ -1174,8 +1185,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
           SettingsPageRenderer.cs # the shared settings page: two columns of section cards, switches, sliders, option arrows
         NoticePipRenderer.cs   # draws the "!" a goblin pops over its head the moment it first notices a player
         SelectionPasses.cs     # the mining and placement pop (RenderBlockPop), the selection's face highlight
-                               #   (RenderBlockSelection), its outline, queued there and drawn after the
-                               #   water (RenderQueuedOutlines), and the crack overlay (RenderBlockBreaking)
+                               #   (RenderBlockSelection), its outline and that of what a held door or wheel
+                               #   would fill (QueuePreview), queued and drawn after the water (RenderQueuedOutlines), and the crack overlay (RenderBlockBreaking)
         CircleScreenRenderer.cs # the circle screen (CircleScreenView at CircleScreenLayout): the orb pack, the living circle
                                #   (spokes, fusion arcs, broken arcs, pulses, shutters), the staff's slots, the note, BIND and CLEAR
         OrbTableScreenRenderer.cs # the orb table's screen (OrbTableView at OrbTableLayout): the gas tray, the cradle's gauge,

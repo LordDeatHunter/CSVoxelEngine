@@ -8,6 +8,7 @@ using VoxelEngine.Content.Arcana;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Effects.Climate;
+using VoxelEngine.Interaction.Wheels;
 using VoxelEngine.Entities.Guarding;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
@@ -321,6 +322,8 @@ internal sealed class LeftClickAction
                 recipe == null || state == null ? null : MachineManager.Missing(recipe, state),
                 unworkable: state is { Held.Count: > 0 } && recipe == null && MachineKinds.HoldsInput(power.Machine));
         }
+        // A big wheel is in its network by its hub, whichever cell is looked at
+        if (type?.WheelRimId is not (null or 0)) (x, y, z) = WheelCells.HubAt(_chunkManager, (x, y, z));
         if (type?.Power is { } block)
             return StationBars.PowerDetail(_world.Power.NetworkAt((x, y, z)), _world.Power.SpeedAt((x, y, z)),
                 block.Kind == PowerKind.Clutch

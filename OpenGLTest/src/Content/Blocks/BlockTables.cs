@@ -117,6 +117,10 @@ internal static class BlockTables
         BlockType.HeatsWaterById = new byte[idCount];
         BlockType.MaxHeatsWaterReach = 0;
         BlockType.SubmergedInById = new ushort[idCount];
+        BlockType.FloodFluidById = new ushort[idCount];
+        BlockType.FloodStatesById = new byte[idCount];
+        BlockType.FloodedIdById = new ushort[idCount];
+        BlockType.DryIdById = new ushort[idCount];
         BlockType.UnbreakableById = new bool[idCount];
         BlockType.SiteLockedById = new bool[idCount];
         BlockType.CoversSkyById = new bool[idCount];

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Simulation.Power;
@@ -190,6 +191,8 @@ public sealed class PartPoseTests
             center.SetBlockRaw(4, 4, 4, type.Id, 0);
             var mesh = center.GenerateMeshData(manager)!;
             Assert.Contains((ushort)Chunk.Idx(4, 4, 4), mesh.PartCells!);
+            // A flooded block meshes the water in its cell besides, which is no part of its model
+            if (FloodedBlocks.IsFlooded(type.Id)) continue;
             var standing = type.BakedModel!.Quads.Count(q => q.Part < 0);
             var drawn = (mesh.Vertices.Count + mesh.TranslucentVertices.Count) / 4;
             Assert.True(drawn <= standing, $"{type.Name}: {drawn} quads meshed, only {standing} stand still");

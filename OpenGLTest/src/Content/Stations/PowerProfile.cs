@@ -9,7 +9,7 @@ public enum PowerKind : byte
     /// <summary>A source a player turns by hand: each turn spins the network up, and the spin runs down.</summary>
     Crank,
 
-    /// <summary>A source that turns while water touches it.</summary>
+    /// <summary>A source that turns while water stands in or runs through its rim.</summary>
     WaterWheel,
 
     /// <summary>A source that turns while the disc its sails sweep is open air, faster the higher it stands.</summary>

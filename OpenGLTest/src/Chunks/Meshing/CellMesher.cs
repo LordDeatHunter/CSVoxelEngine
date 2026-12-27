@@ -46,6 +46,8 @@ internal sealed class CellMesher
                 return false;
             ChunkMeshBuilder.FillPaddedSnapshot(_padded, _paddedState, scratch.NeighborBlocks, scratch.NeighborStates);
             scratch.FillSecondBelow(scratch.NeighborBlocks[10]);
+            ChunkMeshBuilder.SeeThroughFlooded(_padded, _paddedState, scratch.WheelHubs);
+            scratch.WheelHubs.Clear();
 
             _blended.Clear();
             _blendedIndices.Clear();

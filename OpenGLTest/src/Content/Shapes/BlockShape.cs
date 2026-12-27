@@ -11,7 +11,8 @@ namespace VoxelEngine.Content.Shapes;
 /// the mesher draws: tree wood follows its thickness and connections (<see cref="TreeWoodShape"/>),
 /// layered snow its stack depth (<see cref="SnowShape"/>), a pane its arms (<see cref="PaneShape"/>), a pipe its arms
 /// (<see cref="PipeShape"/>),
-/// a shaped multiblock cell its piece of the structure (<see cref="MultiblockBoxes"/>),
+/// a shaped multiblock cell its piece of the structure (<see cref="MultiblockBoxes"/>), a big wheel's cell its piece of
+/// the disc (<see cref="WheelShape"/>),
 /// a facing block its facing (<see cref="BlockType.RotatedHitboxes"/>, plus the open bit of an
 /// openable block, <see cref="DoorState"/>), and everything else its
 /// registered <see cref="BlockType.Hitboxes"/>. Only thin and beveled tree wood allocate.
@@ -34,9 +35,16 @@ public static class BlockShape
         if (type.Renderer == BlockRenderer.Pipe) return PipeShape.GetBoxesAt(chunks, x, y, z);
         if (type.Renderer is BlockRenderer.Multiblock or BlockRenderer.MultiblockPart)
             return MultiblockBoxes.At(type, chunks.GetStateGlobal(x, y, z)) ?? type.Hitboxes;
-        if (type.RotatedHitboxes is { } rotated)
-            return rotated[BlockType.ShapeIndex(chunks.GetStateGlobal(x, y, z), rotated.Length)];
-        return type.Hitboxes;
+        return BoxesOf(id, chunks.GetStateGlobal(x, y, z));
+    }
+
+    /// <summary>Cell-local boxes of block <paramref name="id"/> in <paramref name="state"/> wherever it stands, for a block
+    /// whose shape reads no neighbor: what <see cref="BoxesAt"/> gives it, and what one not placed yet will have.</summary>
+    public static BlockHitbox[] BoxesOf(ushort id, byte state)
+    {
+        if (WheelShape.IsWheelCell(id)) return WheelShape.BoxesOf(id, state);
+        if (BlockType.ById[id] is not { } type) return FullCube;
+        return type.RotatedHitboxes is { } rotated ? rotated[BlockType.ShapeIndex(state, rotated.Length)] : type.Hitboxes;
     }
 
     /// <summary>

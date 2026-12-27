@@ -2,6 +2,7 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Data;
 using VoxelEngine.Rendering.Geometry;
 using static VoxelEngine.Chunks.Chunk;
@@ -67,7 +68,13 @@ internal static class ChunkMeshBuilder
         {
             // A server world draws nothing: it only needs the light its mobs, crops and spawns read
             var lightOnly = chunkManager.BuildsLightOnly;
-            if (!lightOnly) FillPaddedSnapshot(padded, paddedState, neighborBlocks, neighborStates);
+            var wheelHubs = scratch.WheelHubs;
+            wheelHubs.Clear();
+            if (!lightOnly)
+            {
+                FillPaddedSnapshot(padded, paddedState, neighborBlocks, neighborStates);
+                SeeThroughFlooded(padded, paddedState, wheelHubs);
+            }
             FillLightSnapshot(lightBlocks, neighborBlocks);
             Span<ushort> lampIds = stackalloc ushort[MaxLampIds];
             var emitterChunks = EmitterChunks(neighborBlocks, lampIds, out var lampIdCount);
@@ -97,7 +104,7 @@ internal static class ChunkMeshBuilder
             if (lightOnly)
                 return new ChunkMeshData([], [], [], [], false) { Light = light, Visibility = visibility, HasSkyLight = anySun };
             return GenerateMeshDataFromSnapshot(chunk, padded, paddedState, sunLight, blockLight, chunkManager.MeshBuffers, greedy,
-                    shadowCasters, chunkManager.ChopDamage, chunkManager.SwingingCells)
+                    shadowCasters, chunkManager.ChopDamage, chunkManager.SwingingCells, wheelHubs)
                 with { Light = light, Visibility = visibility, HasSkyLight = anySun };
         }
         finally
@@ -275,6 +282,26 @@ internal static class ChunkMeshBuilder
     }
 
     /// <summary>
+    /// Turns every cell of the snapshot that a fluid flows through (<see cref="FloodedBlocks"/>: a water wheel) into the
+    /// fluid in it, or air, so the surface, its slopes and every neighbor mesh as if the wheel were not there: no hole and
+    /// no dry box. The chunk draws nothing of a wheel; its hubs inside this chunk go into <paramref name="hubs"/>, whose
+    /// models the part pass draws (<see cref="Chunk.PartCells"/>).
+    /// </summary>
+    internal static void SeeThroughFlooded(ushort[] padded, byte[] paddedState, List<ushort> hubs)
+    {
+        for (var i = 0; i < PaddedCount; i++)
+        {
+            if (!FloodedBlocks.IsFloodable(padded[i])) continue;
+            if (BlockType.ById[padded[i]]!.WheelRimId != 0)
+            {
+                int x = i / PaddedSq - 1, y = i / Padded % Padded - 1, z = i % Padded - 1;
+                if ((uint)x < Size && (uint)y < Size && (uint)z < Size) hubs.Add((ushort)Idx(x, y, z));
+            }
+            FloodedBlocks.See(ref padded[i], ref paddedState[i]);
+        }
+    }
+
+    /// <summary>
     /// Moves the greedy pass's blended quads (the first <paramref name="greedyCount"/> vertices: ice, glass,
     /// the forcefield) behind the per-cell ones (the fluids, panes), each part in its own order. It moves the vertices,
     /// because the indices are the same pattern for every mesh (<c>QuadIndices</c>). The translucent pass writes depth and sorts only whole chunks, so inside a
@@ -299,7 +326,7 @@ internal static class ChunkMeshBuilder
     /// </summary>
     private static ChunkMeshData GenerateMeshDataFromSnapshot(Chunk chunk, ushort[] padded, byte[] paddedState,
         byte[] sunLight, byte[] blockLight, MeshBufferPool pool, bool greedy, bool shadowCasters, WoodDamage chopDamage,
-        SwingingCells swinging)
+        SwingingCells swinging, List<ushort> wheelHubs)
     {
         // The opaque lists are a pooled build scratch, copied into pooled lists of the right size at the end
         // (MeshBufferPool.TakeBuilt), which ChunkManager returns once the mesh is on the GPU. The blended lists are
@@ -346,7 +373,7 @@ internal static class ChunkMeshBuilder
                 indices.Count - casterIndexCount, solidFaceEnds),
             HotFluidVents = emitter.Vents?.ToArray(), SpringVents = emitter.SpringVents?.ToArray(),
             FlamePoints = emitter.Flames?.ToArray(), ChestCells = emitter.Chests?.ToArray(),
-            PartCells = emitter.PartCells?.ToArray(),
+            PartCells = wheelHubs.Count == 0 ? emitter.PartCells?.ToArray() : [.. emitter.PartCells ?? [], .. wheelHubs],
             LeftOutClusters = greedy && MeshScratch.Current.LeftOutClusters,
         };
     }

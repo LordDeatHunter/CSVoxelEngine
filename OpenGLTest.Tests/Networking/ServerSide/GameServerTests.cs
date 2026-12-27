@@ -3018,6 +3018,47 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void AWaterWheelPlacedInWaterTurnsAndComesDownWholeForEveryClient()
+    {
+        using var client = Connect("Builder");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(client.Server!.Value.Spawn);
+        var wheel = ContentRegistry.RequireBlock("water_wheel");
+        GrantAsSurvival(client, wheel.Id, 1);
+        // Against a wall across the aim, the disc in between, a source where one of its lower rim cells goes
+        var wall = arena.Front + Vector3.UnitX;
+        SetCell(wall, Stone);
+        SetCell(arena.Front - Vector3.UnitY, ContentRegistry.RequireBlock("water").Id);
+        var hub = ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z);
+        List<(int X, int Y, int Z)> disc = [hub, .. WheelShape.RimOf(hub, 0).Select(c => c.Cell)];
+        ushort IdAt((int X, int Y, int Z) c) => CellAt(new Vector3(c.X, c.Y, c.Z)).Id;
+
+        var inbox = InboxOf(watcher);
+        bool SeesTheServersCells() => disc.All(c =>
+            inbox.Broadcast.LastOrDefault(b => (b.X, b.Y, b.Z) == c) is var seen
+            && (seen.Id, seen.State) == CellAt(new Vector3(c.X, c.Y, c.Z)));
+        void AwaitCells(string why)
+        {
+            var sw = Stopwatch.StartNew();
+            while (!SeesTheServersCells() && sw.Elapsed.TotalSeconds < 10) Tick(0.1);
+            Assert.True(SeesTheServersCells(), why);
+        }
+
+        var seq = SendWorld(client, WorldIntent.Place(arena.Eye, arena.AimAtFront, wall, -Vector3.UnitX));
+        Assert.True(AwaitResult(client, seq), "the wheel was refused");
+        Assert.All(disc, c => Assert.True(WheelShape.IsWheelCell(IdAt(c))));
+        AwaitCells("the watcher never saw the whole wheel");
+        // The builder's own answer reaches the far side of the disc, two cells from the block it was placed against
+        Assert.All(disc, c => Assert.Contains(InboxOf(client).Corrections,
+            fix => fix.Seq == seq && (fix.Cell.X, fix.Cell.Y, fix.Cell.Z) == c));
+        Assert.True(_world.Power.SpeedAt(hub) > 0f || TickUntilTurning(hub), "the wheel stood still in the water");
+
+        Assert.True(_world.BreakBlockFor(PlayerOf(client).Context, new Vector3(disc[^1].X, disc[^1].Y, disc[^1].Z)));
+        Assert.All(disc, c => Assert.False(WheelShape.IsWheelCell(IdAt(c))));
+        AwaitCells("the watcher never saw the whole wheel come down");
+    }
+
+    [Fact]
     public void ACrouchedPlacementOnAChestPutsTheBlockOnTopForEveryClient()
     {
         using var client = Connect("Builder");

@@ -775,6 +775,21 @@ outline holds steady at full and the crack overlay stays readable; the face high
 face of a beam: with both faces blended an alpha `a` read as `1-(1-a)^2` and the breath all but
 vanished. `SelectionPulseTests`, `visual-examples/selection-pulse.json` (`VOXEL_TIME=147`).
 
+**One outline round a whole object.** Whatever fills several cells is outlined as one shape, with no line where two of its
+cells or boxes meet (`Interaction/Outlines/OutlineShape`, GL-free): the edges of the union of all its boxes
+(`HitboxUnionEdges`), or for a big water wheel two rings round its disc (`WheelShape.Rings`; `SelectionOutlineMesh` turns a
+beam along any segment), since its boxes are strips nobody sees. It is drawn in two places by `SelectionPasses`:
+- **round what stands** (`RenderBlockSelection`): `WholeBlock.OutlineAt`, the same outline from every cell of a two-cell
+  block, a formed multiblock or a wheel. The face highlight, the cracks and the pop keep to `WholeBlock.BoxesAt`;
+- **round what would stand** (`QueuePreview`): with a block of several cells in hand (`PlacementPlan.FillsSeveralCells`, read
+  from `upperHalf`, `sideHalf` and `wheelRim`, never from ids), the outline of what a click would place, pale where it fits
+  and all of it red where it does not (`GhostPass.LookOf`). `BlockPlacer.Preview` plans it with the very
+  `PlacementPlanner.Plan` the placement writes from, so the two cannot disagree. Lines the object would hide if it
+  stood there are left out (`HiddenLines`), or a waystone's many boxes read as a cage. A one-cell block has no such preview, nor
+  is it shown while a held book shows a structure.
+
+`OutlineShapeTests`, `HiddenLinesTests`, `PlacementPlanTests`, `visual-examples/joint-outline.json` (`VOXEL_TIME=147`).
+
 **The outline over water and glass.** The face highlight, the cracks and the pops draw before the translucent pass, which
 refracts and absorbs them with the block they lie on. The outline must not: drawn there it ended up in the scene copy, and
 the water composed its bent, absorbed look and its reflection over it. So `SelectionPasses.RenderBlockSelection` only queues

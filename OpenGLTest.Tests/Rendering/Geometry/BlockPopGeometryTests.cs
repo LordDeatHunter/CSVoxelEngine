@@ -36,6 +36,8 @@ public sealed class BlockPopGeometryTests
             if (type == null || type.Id == BlockType.Air || !BlockPopGeometry.CanPop(type, placing: false)) continue;
             // A block with moving parts is ABlockAnotherPassDrawsPopsAsItsStaticModel's: its chunk mesh lacks them
             if (type.BakedModel is { Parts.Length: > 0 }) continue;
+            // The chunk mesh draws a wheel's cell as the water in it: AWheelPopsWholeFromAnyOfItsCells
+            if (WheelShape.IsWheelCell(type.Id)) continue;
             foreach (var state in StatesOf(type))
                 cells.Add((type.Id, state));
         }
@@ -166,6 +168,34 @@ public sealed class BlockPopGeometryTests
         }
 
         Assert.True(checkedPairs > 0, "no two-cell block was checked");
+    }
+
+    /// <summary>A big wheel is popped as the one object it is: every one of its cells, dry or holding water, pops the same
+    /// whole wheel in the same place, and a rim cell whose hub is gone pops nothing.</summary>
+    [Fact]
+    public void AWheelPopsWholeFromAnyOfItsCells()
+    {
+        var hubId = Block("water_wheel");
+        foreach (var state in new byte[] { 0, 2, 4 })
+        {
+            var (manager, center) = MeshTestWorld.WalledArea();
+            var rim = TestWheels.Raise(center, (6, 6, 6), state, inWater: true);
+            var pop = new BlockPopGeometry();
+            Assert.True(pop.TryBuild(manager, new Vector3(6, 6, 6), hubId, 0f));
+            var whole = pop.Vertices.Select(v => v.Position).ToList();
+
+            foreach (var ((x, y, z), _) in rim)
+            {
+                Assert.True(pop.TryBuild(manager, new Vector3(x, y, z), center.GetLocalBlock(x, y, z), 0f));
+                Assert.Equal(whole.Count, pop.Vertices.Count);
+                for (var i = 0; i < whole.Count; i++)
+                    Assert.True(Vector3.Distance(whole[i], pop.Vertices[i].Position) < 1e-3f);
+            }
+
+            center.SetBlockRaw(6, 6, 6, BlockType.Air, 0);
+            foreach (var ((x, y, z), _) in rim)
+                Assert.False(pop.TryBuild(manager, new Vector3(x, y, z), center.GetLocalBlock(x, y, z), 0f));
+        }
     }
 
     private static (Vector3 Min, Vector3 Max) Bounds(BlockHitbox[] boxes, Vector3 cell)

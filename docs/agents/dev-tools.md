@@ -147,7 +147,8 @@ preview consumes their events itself. The GL-free, tested state behind the tab i
 `OpenGLTest.DevStudio/EntityPreviewState.cs`.
 
 **MACHINES** (`Machines/MachineSection`) has two tabs, each a `MachinePreviewState` (GL-free and tested) whose rows carry
-the block's icon. MACHINES lists every block whose model has moving parts (the shafts, wheels and powered machines) and
+the block's icon. MACHINES lists every block whose model has moving parts (the shafts, wheels and powered machines;
+the water wheel once, standing on its rim, never its flooded twin) and
 the arcana works, MULTIBLOCKS every block with the multiblock renderer, drawn assembled (the stamp mill is on both).
 `MachineSceneRenderer` draws the selected one as the world does. A block with parts keeps its housing still and each part
 posed by `PartPose`: RUN (the network turns and the machine works), IDLE (it turns with nothing to work, so a working

@@ -1,4 +1,5 @@
 using VoxelEngine.Chunks;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Simulation.Fluids;
@@ -13,6 +14,10 @@ internal static class FluidWakeRules
     /// agree with <see cref="FluidSpread.CanFlowInto"/> on what counts as somewhere to go.
     /// </summary>
     internal static bool IsFlowTarget(ushort id) => !BlockType.IsFluid(id) && BlockType.IsReplaceable(id);
+
+    /// <summary>Whether a loaded cell holds fluid that ticks: a fluid block, or one a fluid stands in
+    /// (<see cref="FloodedBlocks"/>).</summary>
+    internal static bool HoldsFlow(ushort id) => BlockType.IsFluid(id) || FloodedBlocks.IsFlooded(id);
 
     /// <summary>
     /// Whether a generated fluid may wake into a cell: a flow target at or below its column's
@@ -34,12 +39,13 @@ internal static class FluidWakeRules
     /// (always at or below <see cref="ColumnData.WaterLevel"/>) and generated lava (always buried,
     /// at or below <see cref="ColumnData.Heights"/>) never are. So a generated chunk wakes exactly
     /// as it did under the carved rule, and only water the player poured (brought back by a
-    /// restored chunk) wakes against any replaceable neighbor. Shared by
+    /// restored chunk) wakes against any replaceable neighbor. A dry block that fluid flows through
+    /// (<see cref="FloodedBlocks"/>) is a target like the air it is to the fluid. Shared by
     /// <see cref="Chunk.FluidFrontier"/>'s worker-thread scan and <see cref="FluidWakeScanner.WakeBorders"/>.
     /// </summary>
     internal static bool IsWakeTarget(ushort targetId, int targetY, int targetColumnHeight,
         int fluidY, int fluidColumnHeight, int fluidColumnWaterLevel) =>
-        IsFlowTarget(targetId)
+        (IsFlowTarget(targetId) || (FloodedBlocks.IsFloodable(targetId) && !FloodedBlocks.IsFlooded(targetId)))
         && (targetY <= targetColumnHeight
             || (fluidY > fluidColumnHeight && fluidY > fluidColumnWaterLevel));
 }

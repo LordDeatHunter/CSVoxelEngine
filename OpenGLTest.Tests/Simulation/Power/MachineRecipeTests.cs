@@ -62,8 +62,7 @@ public sealed class MachineRecipeTests
     {
         var (manager, chunk) = MeshTestWorld.WalledArea();
         chunk.SetBlockRaw(Cell.X, Cell.Y, Cell.Z, ContentRegistry.RequireBlock("sawmill").Id, 2);
-        chunk.SetBlockRaw(Cell.X - 1, Cell.Y, Cell.Z, ContentRegistry.RequireBlock("water_wheel").Id, 2);
-        chunk.SetBlockRaw(Cell.X - 1, Cell.Y - 1, Cell.Z, ContentRegistry.RequireBlock("water").Id, 0);
+        TestWheels.Raise(chunk, (Cell.X - 1, Cell.Y, Cell.Z), 2, inWater: true);
         var power = new PowerManager();
         power.Update(PowerConfig.SweepSeconds, manager, authoritative: true);
         return (manager, power);

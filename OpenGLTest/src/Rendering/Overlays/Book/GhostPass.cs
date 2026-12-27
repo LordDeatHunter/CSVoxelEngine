@@ -35,6 +35,10 @@ internal sealed class GhostPass : IDisposable
     // The order they are drawn in: what is in the way last, over its neighbors' shared edges
     private static readonly GhostCell[] DrawOrder = [GhostCell.Done, GhostCell.Missing, GhostCell.Wrong];
 
+    /// <summary>The linear color and opacity of an outline that says <paramref name="cell"/>, for whatever else outlines
+    /// what could stand somewhere (<see cref="SelectionPasses.QueuePreview"/>).</summary>
+    internal static (Vector3 Color, float Opacity) LookOf(GhostCell cell) => (Colors[(int)cell], Opacities[(int)cell]);
+
     private readonly GL _gl;
     private readonly RenderManager _owner;
     private readonly uint _vao;

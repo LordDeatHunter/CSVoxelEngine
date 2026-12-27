@@ -99,7 +99,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   DropListExtensions (a drop list read as the items in its piles), RecordingArcanaOutlet (what the arcana works drop),
                                #   TestProcessQos (opts the test process out of Windows' background throttling, which starved chunk generation),
                                #   MeshTestWorld, MobTestWorld, ShoreTestWorld (a land half by a water half), FlatWorldSource, FlatMap (5x5 flat chunk columns for a fight), LodTestRegions (recorded far-LOD columns), StampedTree,
-                               #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, StillMob, TestGardens (real and made-up Lost Gardens), SkyZoneFinder (sky zones under the seed),
+                               #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, StillMob, TestGardens (real and made-up Lost Gardens), TestWheels (a whole water wheel, its rim dry or flooded), SkyZoneFinder (sky zones under the seed),
                                #   the stand-and-trade combat model: Kit (a worn kit and weapon), Foe (a mob's health, hit
                                #   and pace) and CombatModel (hits to die, blows to kill, the edge between them),
                                #   GeneratedCells (generated chunks on demand for the waterfall tests' cell reads),
@@ -335,7 +335,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   software and unknown hardware, the GPU kind from real strings) and the presets
                                #   (apply every option, Custom after an edit, first start vs a saved file, Reset), the
                                #   VOXEL_GRAPHICS override's token order and rejects (GraphicsOverrideTests), the renderer a start picks
-  Simulation/                  # the main-thread simulations: fluids (hot water: HotWaterTests; oil beside water and lava: OilFluidTests), falling blocks and what they land on (FallingBlockStrikeTests), leaf decay, tree growth
+  Simulation/                  # the main-thread simulations: fluids (hot water: HotWaterTests; oil beside water and lava: OilFluidTests; water through a water wheel's cells: FloodedWheelTests), falling blocks and what they land on (FallingBlockStrikeTests), leaf decay, tree growth
                                #   and felling, saplings, the stations, drops, the mob managers and spawning; the random
                                #   tick (RandomTickTests: grass spread and die-back, vine growth and its cap, the clock;
                                #   MudTests: dirt soaking to mud on its tick; FarmlandTickTests: moisture reach, crops grow
@@ -784,6 +784,7 @@ tools/                                # asset generators: models, animation clip
   generate-magnifying-glass-art.py    # placeholder magnifying glass icon; USER_TODO.md; --check
   generate-date-art.py                # placeholder date icon and hanging_dates cross tile (7 browns, 4 oranges); USER_TODO.md; --check
   generate-tamed-map-icon.py          # placeholder tamed animal map icon (ui/map/tamed.png, a paw print); USER_TODO.md; --check
+  generate-water-wheel-model.py       # the water wheel's 3x3 model (two rims, spokes, paddles) from existing tiles
   generate-waypoint-icons.py          # placeholder waypoint, death and spawn icons (ui/map/) and the flat pencil, X and share glyphs
                                       #   (ui/icons/); USER_TODO.md; --check
   generate-wildlife-item-sprites.py   # placeholder dragonfly wing sprite; --check

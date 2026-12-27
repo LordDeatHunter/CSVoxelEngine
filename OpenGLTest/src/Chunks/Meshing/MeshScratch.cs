@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace VoxelEngine.Chunks.Meshing;
 
@@ -62,6 +63,10 @@ internal sealed class MeshScratch
     internal readonly Chunk?[] Neighbors = new Chunk?[27];
     internal readonly ChunkBlocks?[] NeighborBlocks = new ChunkBlocks?[27];
     internal readonly byte[]?[] NeighborStates = new byte[27][];
+
+    /// <summary>The wheel hubs of the chunk being built, taken out of its snapshot by
+    /// <see cref="ChunkMeshBuilder.SeeThroughFlooded"/>.</summary>
+    internal readonly List<ushort> WheelHubs = [];
 
     internal void ClearNeighbors()
     {

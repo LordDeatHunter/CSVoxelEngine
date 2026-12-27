@@ -13,7 +13,7 @@ namespace VoxelEngine.Tests.Simulation.Power;
 /// <summary>
 /// The power networks (plans/TODO.md P-19): blocks join end to end along a shared axis and never side by side or across;
 /// a network's key is its lowest cell whatever order the cells come in; a turned crank spins its network up and the spin
-/// runs down to still; a water wheel turns only while water touches it; and the speeds a server writes are what a client
+/// runs down to still; a water wheel turns only while water is in its rim; and the speeds a server writes are what a client
 /// reads back by key.
 /// </summary>
 public sealed class PowerTests
@@ -109,24 +109,54 @@ public sealed class PowerTests
         Assert.Equal(0f, last);
     }
 
-    [Fact]
-    public void AWaterWheelTurnsOnlyWhileWaterTouchesIt()
+    [Theory]
+    [InlineData(AlongX)]
+    [InlineData(AlongZ)]
+    [InlineData(Upright)]
+    public void AWaterWheelTurnsAtOneSpeedWhileAnyRimCellHoldsWater(byte state)
     {
         var (manager, chunk) = Area();
-        chunk.SetBlockRaw(2, 3, 2, Wheel.Id, AlongX);
-        chunk.SetBlockRaw(3, 3, 2, Shaft.Id, AlongX);
+        var hub = (X: 6, Y: 6, Z: 6);
+        var dry = TestWheels.Raise(chunk, hub, state, inWater: false);
         var power = new PowerManager();
-        power.Update(0.6f, manager, authoritative: true);
-        Assert.Equal(0f, power.SpeedAt((3, 3, 2)));
+        float Speed()
+        {
+            power.Update(PowerConfig.SweepSeconds, manager, authoritative: true);
+            return power.SpeedAt(hub);
+        }
+        Assert.Equal(0f, Speed());
 
-        chunk.SetBlockRaw(2, 2, 2, ContentRegistry.RequireBlock("water").Id, FluidState.Source);
-        power.Update(0.6f, manager, authoritative: true);
-        Assert.Equal(Wheel.Power!.Output, power.SpeedAt((3, 3, 2)), 3);
+        // Still, flowing or falling, in any one cell of the rim alone, and no faster in all of them
+        foreach (var level in new byte[] { FluidState.Source, 3, FluidState.Falling })
+        foreach (var (cell, own) in dry)
+        {
+            TestWheels.Fill(chunk, cell, own, level);
+            Assert.Equal(Wheel.Power!.Output, Speed(), 3);
+            TestWheels.Fill(chunk, cell, own, null);
+            Assert.Equal(0f, Speed());
+        }
+        foreach (var (cell, own) in dry) TestWheels.Fill(chunk, cell, own, FluidState.Source);
+        Assert.Equal(Wheel.Power!.Output, Speed(), 3);
+    }
 
-        // Lava is a fluid, but no water
-        chunk.SetBlockRaw(2, 2, 2, ContentRegistry.RequireBlock("lava").Id, FluidState.Source);
-        power.Update(0.6f, manager, authoritative: true);
-        Assert.Equal(0f, power.SpeedAt((3, 3, 2)));
+    [Theory]
+    [InlineData("water")]
+    [InlineData("lava")]
+    [InlineData("oil")]
+    public void FluidBesideOrBelowAWaterWheelNeverTurnsIt(string fluid)
+    {
+        var (manager, chunk) = Area();
+        var disc = TestWheels.Raise(chunk, (6, 6, 6), AlongX, inWater: false).Select(c => c.Cell).ToHashSet();
+        disc.Add((6, 6, 6));
+        // Every cell round the disc, on all sides, over and under it
+        for (var x = 5; x <= 7; x++)
+        for (var y = 4; y <= 8; y++)
+        for (var z = 4; z <= 8; z++)
+            if (!disc.Contains((x, y, z)))
+                chunk.SetBlockRaw(x, y, z, ContentRegistry.RequireBlock(fluid).Id, FluidState.Source);
+        var power = new PowerManager();
+        power.Update(PowerConfig.SweepSeconds, manager, authoritative: true);
+        Assert.Equal(0f, power.SpeedAt((6, 6, 6)));
     }
 
     [Fact]

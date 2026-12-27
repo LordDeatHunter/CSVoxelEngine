@@ -53,7 +53,7 @@ public sealed class TripHammerWorldTests : IDisposable
         const byte alongX = 2;
         _world.Set(2, y + 1, 2, ContentRegistry.RequireBlock("trip_hammer").Id, alongX);
         _world.Set(3, y + 1, 2, ContentRegistry.RequireBlock("shaft").Id, alongX);
-        _world.Set(4, y + 1, 2, ContentRegistry.RequireBlock("water_wheel").Id, alongX);
+        TestWheels.Raise(_world.Set, (4, y + 1, 2), alongX, inWater: false);
         return _world.World.Smithing.WorkStations.StateAt(2, y, 2)!;
     }
 
@@ -62,8 +62,7 @@ public sealed class TripHammerWorldTests : IDisposable
         for (var i = 0; i < count; i++) Assert.True(_world.World.Smithing.WorkStations.TryStack(Anvil, input));
     }
 
-    private void Flood() =>
-        _world.Set(4, Y, 2, ContentRegistry.RequireBlock("water").Id, VoxelEngine.Simulation.Fluids.FluidState.Source);
+    private void Flood() => TestWheels.Raise(_world.Set, (4, Y + 1, 2), 2, inWater: true);
 
     private void Run(float total)
     {

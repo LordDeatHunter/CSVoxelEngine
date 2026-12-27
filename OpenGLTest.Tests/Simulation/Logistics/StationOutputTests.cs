@@ -218,8 +218,7 @@ public sealed class StationOutputTests : IDisposable
         const byte alongX = 2;
         _world.Set(2, _y + 1, 2, ContentRegistry.RequireBlock("trip_hammer").Id, alongX);
         _world.Set(3, _y + 1, 2, ContentRegistry.RequireBlock("shaft").Id, alongX);
-        _world.Set(4, _y + 1, 2, ContentRegistry.RequireBlock("water_wheel").Id, alongX);
-        _world.Set(4, _y, 2, ContentRegistry.RequireBlock("water").Id, VoxelEngine.Simulation.Fluids.FluidState.Source);
+        TestWheels.Raise(_world.Set, (4, _y + 1, 2), alongX, inWater: true);
 
         var station = World.Smithing.WorkStations.StateAt(2, _y, 2)!;
         var seconds = ContentRegistry.RequireBlock("trip_hammer").Power!.Seconds;

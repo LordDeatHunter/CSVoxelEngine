@@ -67,7 +67,8 @@ public sealed class MachinePreviewState : IPreviewDriver
 
     private static bool Lists(MachineGroup group, BlockType type) => group == MachineGroup.Multiblocks
         ? type.Renderer == BlockRenderer.Multiblock
-        : type.BakedModel is { Parts.Length: > 0 } || type.ArcanaWork != null;
+        // The flooded twin of a wheel is the same block with water in it, not a second machine
+        : (type.BakedModel is { Parts.Length: > 0 } && !FloodedBlocks.IsFlooded(type.Id)) || type.ArcanaWork != null;
 
     /// <summary>The listed blocks, by name.</summary>
     public IReadOnlyList<BlockType> Entries { get; }
@@ -105,8 +106,14 @@ public sealed class MachinePreviewState : IPreviewDriver
     /// <summary>Cells along one side of the selected block (2 for the stamp mill).</summary>
     public int Size => Math.Max(1, Selected?.MultiblockSize ?? 1);
 
-    /// <summary>Cells from its foot to its top: a two-cell block stands taller than it is wide.</summary>
-    public int Height => UpperModel != null ? 2 : Size;
+    /// <summary>Cells from its foot to its top: a two-cell block stands taller than it is wide, and a big wheel reaches a
+    /// cell past its hub on every side.</summary>
+    public int Height => IsWheel ? 3 : UpperModel != null ? 2 : Size;
+
+    /// <summary>Cells the block's own cell is raised by, so a big wheel stands on its rim.</summary>
+    public int Lift => IsWheel ? 1 : 0;
+
+    private bool IsWheel => Selected is { WheelRimId: not 0 };
 
     /// <summary>The part of the shown shape that stands still: what the chunk draws.</summary>
     public BakedModel? ShownModel => Selected is { } type ? ShapeOf(type) : null;

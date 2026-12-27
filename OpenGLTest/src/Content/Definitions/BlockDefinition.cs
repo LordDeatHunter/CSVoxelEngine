@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using VoxelEngine.Audio;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Effects.Climate;
@@ -565,6 +566,31 @@ public sealed class BlockDefinition
     /// that fluid for the water around it, for swimmers and for the mesher, and breaking it leaves that
     /// source behind. Only on a non-fluid block; omitted means the block holds no fluid.</summary>
     public string? SubmergedIn { get; set; }
+
+    /// <summary>
+    /// Marks a solid block that a fluid stands in and flows through as if its cell were air (a water wheel):
+    /// <c>{"fluid": "block/water", "states": 8}</c>, the fluid it takes and how many values its own state byte has. The
+    /// loader makes its flooded twin, named with <see cref="Blocks.FloodedBlocks.TwinSuffix"/>, whose state byte holds the
+    /// fluid's level over the block's own state (<see cref="Blocks.FloodedBlocks"/>).
+    /// </summary>
+    public FloodsDefinition? Floods { get; set; }
+
+    /// <summary>The <c>floods</c> object.</summary>
+    public sealed class FloodsDefinition
+    {
+        public string? Fluid { get; set; }
+        public int? States { get; set; }
+    }
+
+    /// <summary>The name of the block this made definition is the flooded twin of, or null; set by the loader, never by a
+    /// file.</summary>
+    [JsonIgnore]
+    public string? FloodedTwinOf { get; set; }
+
+    /// <summary>The block of the eight rim cells around this hub (a water wheel's <c>"block/water_wheel_rim"</c>), which
+    /// makes it a wheel one cell thick and three across (<see cref="Shapes.WheelShape"/>). Only on a power block; the rim
+    /// block has the <c>"wheel_rim"</c> renderer.</summary>
+    public string? WheelRim { get; set; }
 
     public LightDefinition? Light { get; set; }
 

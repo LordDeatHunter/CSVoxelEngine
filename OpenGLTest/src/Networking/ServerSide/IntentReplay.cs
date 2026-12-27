@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Content.Shapes;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Magic;
@@ -116,7 +117,8 @@ internal sealed class IntentReplay
                            : ApplyWorldIntent(client, player, intent));
         if (intent.EditsCells && intent.HasCell
             && NetValidation.InEditReach(player.Position, intent.X, intent.Y, intent.Z, NetworkConfig.NetMaxEditReachBlocks))
-            SendCellCorrection(client, seq, intent.X, intent.Y, intent.Z, radius: 1);
+            SendCellCorrection(client, seq, intent.X, intent.Y, intent.Z,
+                radius: ReachesAWheel(player, intent) ? WheelShape.Reach : 1);
         if (intent.PredictsInventory || !accepted)
             PlayerSessions.SendInventory(client, player);
         SendIntentResult(client, seq, accepted);
@@ -637,6 +639,12 @@ internal sealed class IntentReplay
         writer.Write(accepted);
         client.Send(writer.ToArray());
     }
+
+    // Whether what the client predicted round the target may have been a big wheel, whose cells reach further from it than
+    // any other block's: one refused in its hand, or one still standing there
+    private bool ReachesAWheel(ServerPlayer player, in WorldIntent intent) =>
+        BlockType.ById[player.Inventory.SelectedBlockId] is { WheelRimId: not 0 }
+        || WheelShape.IsWheelCell(_state.World.GetChunkManager().GetBlockGlobal(intent.X, intent.Y, intent.Z));
 
     /// <summary>
     /// Sends the authoritative state of every loaded cell within <paramref name="radius"/> (on each

@@ -188,8 +188,10 @@ internal sealed class FluidSpread
             // ...and so does a flow settling against a fluid that hardens on its touch:
             // water reaching lava crusts to cobblestone too, whichever side ticks first,
             // so the outcome never depends on the schedule's iteration order
+            // (never inside a block it flows through, which a crust would swallow: there the hardening fluid
+            // hardens itself, on its own tick)
             var crust = _neighborhood.HardenedByNeighbor(x, y, z, fluid);
-            if (crust != 0)
+            if (crust != 0 && !_cells.IsFloodable(x, y, z))
             {
                 writeId = crust;
                 writeState = 0;
