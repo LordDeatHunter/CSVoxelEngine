@@ -548,8 +548,9 @@ public sealed class WildlifeTests
             var kind = WildlifeSpawnRules.Pick(Biome.Forest, false, (i + 0.5f) / rolls, _ => true)!.Value.Kind;
             counts[kind] = counts.GetValueOrDefault(kind) + 1;
         }
+        // (two of the same weight share alike, but for the rounding of the rolls)
         for (var i = 1; i < forest.Length; i++)
-            Assert.True(counts.GetValueOrDefault(forest[i].Kind) >= counts.GetValueOrDefault(forest[i - 1].Kind));
+            Assert.True(counts.GetValueOrDefault(forest[i].Kind) + (forest[i].Weight > forest[i - 1].Weight ? 0 : 1) >= counts.GetValueOrDefault(forest[i - 1].Kind));
     }
 
     [Fact]

@@ -259,7 +259,7 @@ public sealed class JungleWildlifeTests
         {
             var kind = WildlifeSpawnRules.Pick(VoxelEngine.WorldGen.Biome.Jungle, nearWater: true, i / 200f, _ => true,
                 highland: true)?.Kind;
-            Assert.True(kind is null || WildlifeSpawnRules.All.Single(r => r.Kind == kind).Highland,
+            Assert.True(kind is null || WildlifeSpawnRules.All.Any(r => r.Kind == kind && r.Highland),
                 $"{kind} spawned on a jungle peak");
         }
 

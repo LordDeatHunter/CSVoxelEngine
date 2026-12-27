@@ -30,6 +30,10 @@
       "blood": 8,
       "earth": 8
     },
+    "mob/buffalo": {
+      "earth": 12,
+      "frost": 8
+    },
     "mob/butterfly": {
       "air": 8,
       "growth": 8,
@@ -90,6 +94,10 @@
       "hunger": 12,
       "soul": 8,
       "growth+": 4
+    },
+    "mob/cow": {
+      "growth": 12,
+      "earth": 8
     },
     "mob/crab": {
       "water": 8,

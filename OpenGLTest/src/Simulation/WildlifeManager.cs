@@ -157,6 +157,10 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             return -1;
         }
         var picked = mob.PickTarget(targets, deltaTime, chunks);
+        // One that knows who wronged it goes for them, however near somebody else stands
+        if (mob.Quarry is { IsDead: false, IsImmune: false } quarry && !mob.IsBlinded)
+            for (var i = 0; i < targets.Count; i++)
+                if (ReferenceEquals(targets[i], quarry)) return i;
         return picked >= 0 && mob.Ignores(targets[picked]) ? -1 : picked;
     }
 

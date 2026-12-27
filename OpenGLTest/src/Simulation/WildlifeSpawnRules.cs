@@ -12,7 +12,7 @@ namespace VoxelEngine.Simulation;
 /// height where a biome's own cover gives way to bare rock and snow); every other one keeps to the lowland its biome
 /// actually shows, so a jungle's centipede never turns up on a bare peak that only the dithered climate calls jungle;
 /// a <see cref="HighlandOnly"/> one (a <see cref="Highland"/> species too) lives on nothing but mountain columns (the
-/// mountain goat).
+/// mountain goat, but for its second rule in the taiga).
 /// A <see cref="Beach"/> species lives only on a beach column (<see cref="MobSpawner.IsBeach"/>: sand or gravel in the
 /// shoreline band beside water). A species keeps its hours (<see cref="WildlifeSpecies.HoursOf"/>: the critters' day
 /// or night), and a rule may keep narrower <see cref="Hours"/> of its own for a species that is about at any time
@@ -72,6 +72,10 @@ public static class WildlifeSpawnRules
         new(WildlifeKind.MountainGoat, WildlifeConfig.GoatSpawnWeight,
             [Biome.Forest, Biome.Desert, Biome.Taiga, Biome.Frozen, Biome.Steppe, Biome.Savanna, Biome.Jungle],
             Highland: true, HighlandOnly: true),
+        // In the taiga it comes down to the ordinary ground too, a second rule of the species
+        new(WildlifeKind.MountainGoat, WildlifeConfig.GoatTaigaSpawnWeight, [Biome.Taiga]),
+        new(WildlifeKind.Cow, WildlifeConfig.CowSpawnWeight, [Biome.Forest, Biome.Steppe]),
+        new(WildlifeKind.Buffalo, WildlifeConfig.BuffaloSpawnWeight, [Biome.Frozen]),
         new(WildlifeKind.SnowHare, WildlifeConfig.HareSpawnWeight, [Biome.Taiga, Biome.Frozen], Highland: true),
         new(WildlifeKind.Penguin, WildlifeConfig.PenguinSpawnWeight, [Biome.Frozen], NearWater: true),
         // The camel roams the whole desert sparsely and gathers by its water (an oasis): two rules of one species,
