@@ -81,6 +81,8 @@ public sealed class ElectricityTests : IDisposable
         var (a, far, near) = (Connector(1, 4, up: 1), Connector(1 + (int)ElectricConfig.MaxWireBlocks + 1, 4, up: 1), Connector(7, 4, up: 1));
         Assert.Equal(WireVerdict.TooFar, WireRules.Plan(chunks, Electricity.Graph, a, far, Copper).Verdict);
         Assert.Equal(WireVerdict.Ok, WireRules.Plan(chunks, Electricity.Graph, a, near, Copper).Verdict);
+        // A wall at its middle, over the sag's whole depth
+        _test.Set(4, _y, 4, _test.Stone);
         _test.Set(4, _y + 1, 4, _test.Stone);
         Assert.Equal(WireVerdict.Blocked, WireRules.Plan(chunks, Electricity.Graph, a, near, Copper).Verdict);
     }
