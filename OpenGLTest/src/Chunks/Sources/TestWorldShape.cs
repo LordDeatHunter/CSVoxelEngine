@@ -32,20 +32,23 @@ public sealed class TestWorldShape
     }
 
     /// <summary>A sphere of <paramref name="radius"/> cells around <paramref name="center"/>.</summary>
-    public static TestWorldShape Sphere(string block, (int X, int Y, int Z) center, int radius) =>
+    public static TestWorldShape Sphere(string block, (int X, int Y, int Z) center, int radius, byte state = 0) =>
         new(TestWorldShapeKind.Sphere, block,
             (center.X - radius, center.Y - radius, center.Z - radius),
-            (center.X + radius, center.Y + radius, center.Z + radius));
+            (center.X + radius, center.Y + radius, center.Z + radius)) { State = state };
 
     /// <summary>A vertical cylinder of <paramref name="radius"/> cells around column (<paramref name="x"/>,
     /// <paramref name="z"/>), from <paramref name="y0"/> to <paramref name="y1"/> inclusive.</summary>
-    public static TestWorldShape Cylinder(string block, int x, int z, int y0, int y1, int radius) =>
-        new(TestWorldShapeKind.Cylinder, block, (x - radius, y0, z - radius), (x + radius, y1, z + radius));
+    public static TestWorldShape Cylinder(string block, int x, int z, int y0, int y1, int radius, byte state = 0) =>
+        new(TestWorldShapeKind.Cylinder, block, (x - radius, y0, z - radius), (x + radius, y1, z + radius)) { State = state };
 
     public TestWorldShapeKind Kind { get; }
 
     /// <summary>The content name of the block every cell of the shape holds.</summary>
     public string Block { get; }
+
+    /// <summary>The state byte every cell of the shape holds (a stair's facing, a beam's axis); 0 by default.</summary>
+    public byte State { get; init; }
 
     /// <summary>The lowest corner of the shape's bounding box, inclusive.</summary>
     public (int X, int Y, int Z) Min { get; }
