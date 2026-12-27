@@ -41,7 +41,7 @@ public sealed class LodScanCostProbe(ITestOutputHelper output)
         for (var dx = 0; dx < 6; dx++)
         for (var dz = 0; dz < 6; dz++)
         {
-            scanner.ScanColumn(px + dx, pz + dz);
+            scanner.ScanColumn(px + dx, pz + dz, () => false);
             columns++;
         }
 

@@ -80,10 +80,11 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// resident regions and never grew across four runs — but 90 % is not headroom. Occupancy
     /// runs at a steady <b>176-181 units per resident region</b> (shell plus sheet), so the 759
     /// regions the rings could then hold projected to <b>~137400 units</b>, which 131072 did not cover.
-    /// 163840 covered that projection with 19 % spare. The rings have since shrunk (PERF F27) and
-    /// the regions are meshed from real blocks, so it is now generous; LodGeometryPoolTests holds
-    /// it above every resident region at its floor, the outermost ring's left out: that one is an option, and at its
-    /// farthest (8192 blocks) the pool grows to 196608 units, in place where the driver can.
+    /// 163840 covered that projection with 19 % spare. Regions meshed from real blocks are heavier:
+    /// flying with every ring filled, the pool grows to 344064 units at 2048 blocks and 425984 at
+    /// 4096 (2026-12-27), a step at a time in place where the driver can, so it starts at what a new
+    /// world needs first. LodGeometryPoolTests holds it above every resident region at its floor, the
+    /// outermost ring's left out: that one is an option.
     /// No size makes growth impossible — every region at its level's peak shell plus a full sheet
     /// would be ~331 units each, i.e. ~251000 — so this is sized for the measured world, not the
     /// arithmetic worst case.

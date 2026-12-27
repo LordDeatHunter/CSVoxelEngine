@@ -50,7 +50,8 @@ public sealed class DistantRingTests
         focus.SetEye(Vector3.Zero);
         var tiles = new DistantTileStore(folder);
         var cells = new LodCellStore();
-        return (tiles, cells, new DistantScanner(tiles, cells, new LodColumnReader(chunks), focus, () => true) { Radius = 4 });
+        var near = new LodFarScanner(cells, chunks, focus, () => true);
+        return (tiles, cells, new DistantScanner(tiles, cells, new LodColumnReader(chunks), focus, () => true, near) { Radius = 4 });
     }
 
     private static void AssertSame(DistantTile expected, DistantTile actual)

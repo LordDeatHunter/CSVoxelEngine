@@ -24,14 +24,14 @@ namespace VoxelEngine.Lod;
 /// </summary>
 public class LodRegion : IDisposable
 {
-    // Level 0 is meshed from 2-block cells and reaches just past the full-detail chunks (256 blocks), which hide most of
-    // it once loaded; each ring doubles cell and region. The ring edges keep a cell at about the same size on screen at
-    // every handover (a 4-block cell at 320 blocks, an 8-block one at 768) instead of spending half the LOD's
-    // vertices on 2-block cells out to 512 (PERF F27)
+    // The ladder past the full-detail chunks (blocks of 1, to 256 blocks): every step doubles the cell, the region and the
+    // distance, so each size gets a band of its own, no size is ever skipped, and a cell is about 1/128 of its distance
+    // at every handover. The owner's rule: never thin a band to save vertices (PERF F27 once cut the 2-block cells to a
+    // 64-block sliver, and the land seemed to jump from 1 to 4). LodLadderTests holds it.
     public static readonly LodLevelSpec[] Levels =
     [
-        new(CellSize: 2, RegionBlocks: 64, RegionRadius: 5),  // to  320 blocks
-        new(CellSize: 4, RegionBlocks: 128, RegionRadius: 6), // to  768 blocks
+        new(CellSize: 2, RegionBlocks: 64, RegionRadius: 8),  // to  512 blocks
+        new(CellSize: 4, RegionBlocks: 128, RegionRadius: 8), // to 1024 blocks
         new(CellSize: 8, RegionBlocks: 256, RegionRadius: 8), // to 2048 blocks
         // A chunk a block, to 8192 blocks: how far it goes is the player's Far Distance option (LodManager.RadiusOf)
         new(CellSize: Chunk.Size, RegionBlocks: 512, RegionRadius: 16, GroupBlocks: 4 * Chunk.Size),

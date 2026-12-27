@@ -193,7 +193,7 @@ public class LodManager
         chunks.CellWrites.LodStale = _scanner.Enqueue;
         _scanner.Start();
         Tiles = new DistantTileStore(worldFolder);
-        _distant = new DistantScanner(Tiles, Cells, new LodColumnReader(chunks), focus, nearRingComplete);
+        _distant = new DistantScanner(Tiles, Cells, new LodColumnReader(chunks), focus, nearRingComplete, _scanner);
         DistantRadius = _distantRadius;
         _distant.Start();
     }
@@ -202,10 +202,11 @@ public class LodManager
     /// stop in time (see <see cref="LodWorkerPool.Stop"/>).</summary>
     public bool Stop()
     {
-        var scannerStopped = _scanner?.Stop() ?? true;
-        if (scannerStopped) _scanner = null;
+        // First the threads that help the scanner, so what they recorded is written with the rest
         var distantStopped = _distant?.Stop() ?? true;
         if (distantStopped) _distant = null;
+        var scannerStopped = _scanner?.Stop() ?? true;
+        if (scannerStopped) _scanner = null;
         return _workers.Stop() & scannerStopped & distantStopped;
     }
 

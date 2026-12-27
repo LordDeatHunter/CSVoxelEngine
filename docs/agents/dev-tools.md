@@ -355,6 +355,9 @@ switch). A `VOXEL_TRACE` timeline splits the big sections into zones: `world.wal
 `mobs.gather/draw/update/separate`, `lod.cover`, `map.scan`, `caves.walk`, `lanterns.sweep`, `fires.stations/lavaVents/torches`,
 `light.fence` and the `lodScan` worker. A scenario's `mark` steps name the phases; `travel` is skipped. `--scenario perf-hosted` measures hosting: a scenario with a top-level `"hosted": true` hosts a throwaway world of the default seed (`App/ScriptedHost`, in the temp folder) and plays it as the joined client, and the rows `hostWorld`, `hostNet` and `clientNet` hold the server's world, its network pump and the client's network frame (`FrameProfiler.BeginWhole` keeps the server world's own sections out of the client's rows). Keep other GPU work off the machine during a run.
 
+**Where each far-LOD size begins.** `VOXEL_LOD_TINT=1` (`Lod/LodLevelTint`) colors the levels apart: 2-block cells red, 4 yellow, 8 blue, a chunk a
+block magenta, real chunks as they are. The color is baked into the meshes, so it works on both renderers and is set for a whole run.
+
 **Worldgen minus a feature.** `VOXEL_WORLDGEN_OFF=trees,noisecaves,towers` (`Config/WorldgenSwitches`) generates the world
 without the named features, to price what each one costs a frame: the names are the `*Enabled` flags of the worldgen config
 classes without "Enabled", in any case (a class with a bare `Enabled` goes by its class name: `scorch`, `spire`). Each

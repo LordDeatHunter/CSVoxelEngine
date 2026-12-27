@@ -56,10 +56,10 @@ public static class LodConfig
     public const double RebuildIntervalSeconds = 2;
 
     /// <summary>
-    /// The outermost ring stands in for a finer one that is not built yet, but never this near the camera, in blocks: a
-    /// block as large as a chunk there would be a wall, not a view.
+    /// The outermost ring stands in for a finer one that is not built yet, but never this near the camera, in blocks: where
+    /// the 8-block cells begin, so its chunk-sized blocks are one step too coarse there and never two.
     /// </summary>
-    public const int DistantNearBlocks = 768;
+    public const int DistantNearBlocks = 1024;
 
     /// <summary>The most threads that make the outermost ring's tiles.</summary>
     public const int DistantThreads = 4;

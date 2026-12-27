@@ -225,7 +225,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   chunk reporting only the levels it changed) the region
                                #   mesher (a placed wall reads as its block, waits for every column, culled faces, fluid
                                #   sheets, groups), the cover pass (nothing near the camera, one of chunk and levels per
-                               #   chunk volume), draw order, buffer pool, an incomplete region waiting for its last column;
+                               #   chunk volume), the ladder of cell sizes (each a real band, none skipped), draw order, buffer pool, an incomplete region waiting for its last column;
                                #   LodMeshDensityProbe, a measurement harness printing real regions' vertex budget;
                                #   Distant/: the outermost ring's tiles, scanner, regions and where it may draw;
                                #   Cells/LodScanCostProbe, the scanner's ms per column and a hash of every recorded cell

@@ -16,10 +16,11 @@ namespace VoxelEngine.Lod.Distant;
 /// recorded is read from its record; any other from its loaded or saved chunks and, where there are none, the source's
 /// distant fill (<see cref="LodColumnReader"/>), many times cheaper than the real one. A column recorded again
 /// (<see cref="NoteRecorded"/>) is read into its tile every <see cref="LodConfig.DistantRefreshSeconds"/>, so what was
-/// built or dug shows from afar too. Must be stopped and joined before <see cref="WorldSeed"/> changes.
+/// built or dug shows from afar too. Near comes first: the threads record the finer rings' columns (<see cref="LodFarScanner.Help"/>)
+/// out to where a tile may stand in for them before they make any tile, and the rest once every tile is made. Must be stopped and joined before <see cref="WorldSeed"/> changes.
 /// </summary>
 internal sealed class DistantScanner(DistantTileStore tiles, LodCellStore cells, LodColumnReader reader, StreamingFocus focus,
-    Func<bool> nearRingComplete)
+    Func<bool> nearRingComplete, LodFarScanner near)
 {
     // Tiles nobody can see while standing still, since finer rings cover them, come after the ones that show
     private const float HiddenTiles = LodConfig.DistantNearBlocks / (float)(DistantTile.Columns * Chunk.Size);
@@ -120,7 +121,8 @@ internal sealed class DistantScanner(DistantTileStore tiles, LodCellStore cells,
                 }
 
                 // One thread alone while the chunks around the player still load
-                if ((index == 0 || nearRingComplete()) && MakeNext()) continue;
+                if ((index == 0 || nearRingComplete()) && (near.Help(LodFarScanner.NearColumns, IsStopping) || MakeNext()
+                    || near.Help(LodFarScanner.RadiusColumns, IsStopping))) continue;
                 _wake.Wait(LodConfig.ScannerIdleMs);
                 _wake.Reset();
             }
@@ -132,6 +134,8 @@ internal sealed class DistantScanner(DistantTileStore tiles, LodCellStore cells,
             }
         }
     }
+
+    private bool IsStopping() => _threads != null && !_running;
 
     /// <summary>Makes the nearest requested tile. Returns whether there was one.</summary>
     internal bool MakeNext()
@@ -201,7 +205,7 @@ internal sealed class DistantScanner(DistantTileStore tiles, LodCellStore cells,
         for (var i = 0; i < records.Length; i++)
         {
             var record = records[i] ?? reader.Read(x * DistantTile.Columns + i / DistantTile.Columns,
-                z * DistantTile.Columns + i % DistantTile.Columns, distant: true, () => _threads != null && !_running);
+                z * DistantTile.Columns + i % DistantTile.Columns, distant: true, IsStopping);
             if (record == null) return null;
             builder.Add(record);
         }

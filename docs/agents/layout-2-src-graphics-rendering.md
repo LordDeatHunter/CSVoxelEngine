@@ -262,6 +262,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   LodConfig.NearHideChunks, never under a chunk shown in full or a faded-in finer region)
       LodDrawRuns.cs           # a region's visible index ranges and the piece each lies in, adjacent groups merged
       LodGroup.cs              # one chunk volume's quads in one direction (or its water): column, row, face, quad count
+      LodLevelTint.cs          # VOXEL_LOD_TINT: every level in a color of its own, a dev aid
       LodLevelSpec.cs          # one LOD ring's parameters (cell size, region size, region radius, group size)
       LodManager.cs            # the far-LOD composition root: builds the components, drains changed columns into dirty
                                #   regions, unloads out-of-range regions, uploads finished builds, streamed regions, the camera

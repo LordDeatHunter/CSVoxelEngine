@@ -578,10 +578,16 @@ internal static class LodVoxelMesher
                 _yMin = Math.Min(_yMin, pos.Y);
                 _yMax = Math.Max(_yMax, pos.Y);
                 var uv = ChunkFaceTables.TiledUv(face, (pos - min) / _cell, extent);
-                if (palette is { } p)
+                if (LodLevelTint.IsOn)
                 {
-                    BiomeTint.Shade(shades[k], SampleTint(p, pos), out var r, out var g, out var bl);
+                    var (r, g, bl) = LodLevelTint.Of(_level, shades[k]);
                     vertices.Add(new Vertex(pos, r, g, bl, alpha, uv, tile, sun, 0f, normal, submerged: submerged,
+                        waterSurface: waterSurface));
+                }
+                else if (palette is { } p)
+                {
+                    BiomeTint.Shade(shades[k], SampleTint(p, pos), out var red, out var green, out var blue);
+                    vertices.Add(new Vertex(pos, red, green, blue, alpha, uv, tile, sun, 0f, normal, submerged: submerged,
                         waterSurface: waterSurface, biomeTint: true));
                 }
                 else

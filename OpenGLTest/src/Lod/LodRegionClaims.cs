@@ -187,7 +187,7 @@ internal sealed class LodRegionClaims
     ///
     /// The returned key is ALREADY registered in <c>_building</c> and the caller must hand it to
     /// <see cref="ReleaseRegion"/>. The scan is deliberately UNSHARED between workers, unlike the
-    /// chunk lattice's scan frontier (item C3): a full scan is at most some 1,200 probes (every
+    /// chunk lattice's scan frontier (item C3): a full scan is at most some 1,400 probes (every
     /// level's offsets) against that lattice's 17077, and it runs once per BUILD rather
     /// than once per probe, so it is noise beside a build costing tens of milliseconds. Concurrent
     /// callers racing on <c>_queued.TryAdd</c> is not a problem to solve here but the very thing

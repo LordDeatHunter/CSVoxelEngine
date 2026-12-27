@@ -14,7 +14,8 @@ namespace VoxelEngine.Lod.Cells;
 /// walks chunk columns nearest-first around every focus and records each one's cells in the <see cref="LodCellStore"/>
 /// (<see cref="LodColumnReader"/>), so the record is always the world's real, final blocks. Columns inside the near ring wait until its chunk workers have loaded it, so the scanner
 /// reads those instead of generating them twice. Chunks edited after their column was scanned are re-read first
-/// (<see cref="CellWriteHook.LodStale"/>). Must be stopped and joined before <see cref="WorldSeed"/> changes.
+/// (<see cref="CellWriteHook.LodStale"/>). The outermost ring's threads help with the columns past the loaded chunks
+/// (<see cref="Help"/>). Must be stopped and joined before <see cref="WorldSeed"/> changes.
 /// </summary>
 internal sealed class LodFarScanner
 {
@@ -22,6 +23,15 @@ internal sealed class LodFarScanner
     /// draw.</summary>
     internal static readonly int RadiusColumns =
         LodRegion.Levels[LodRegion.DistantLevel - 1].Columns * (LodRegion.Levels[LodRegion.DistantLevel - 1].RegionRadius + 1);
+
+    /// <summary>The reach in chunk columns of the ring before the last one: up to here a chunk-sized block may not stand in
+    /// (<see cref="LodConfig.DistantNearBlocks"/>), so nothing shows until its columns are recorded.</summary>
+    internal static readonly int NearColumns =
+        LodRegion.Levels[LodRegion.DistantLevel - 2].Columns * (LodRegion.Levels[LodRegion.DistantLevel - 2].RegionRadius + 1);
+
+    // How near a focus only this scanner's own thread reads: chunks may be loaded there, or load while a column is read,
+    // and an edit made meanwhile is only caught by the thread that also re-reads the edited chunks
+    private const int OwnColumns = StreamingConfig.ChunkRadius + 2;
 
     // Column offsets within RadiusColumns, nearest first
     private static readonly (int dx, int dz)[] SortedOffsets = BuildSortedOffsets();
@@ -38,6 +48,9 @@ internal sealed class LodFarScanner
     // lowest-priority scan on a busy machine still joins in time
     private volatile bool _stopRequested;
 
+    // Guards the cursors and the claims: the columns some thread is reading now
+    private readonly object _gate = new();
+    private readonly HashSet<(int Cx, int Cz)> _scanning = [];
     // Per focus: the first offset that may still be unscanned, reset when the focus set changes
     private Vector3[] _cursorFoci = [];
     private int[] _cursors = [];
@@ -92,7 +105,7 @@ internal sealed class LodFarScanner
                 using (TraceRecorder.Zone("lodScan"))
                 {
                     worked = RefreshStale();
-                    worked |= ScanNext();
+                    worked |= ScanNext(RadiusColumns, helping: false, () => _stopRequested);
                 }
 
                 if (sinceSave.Elapsed.TotalSeconds >= LodConfig.ScannerSaveIntervalSeconds)
@@ -130,11 +143,38 @@ internal sealed class LodFarScanner
         return any;
     }
 
-    // Scans the nearest unscanned column of the next focus in turn. Returns whether it scanned one.
-    private bool ScanNext()
+    /// <summary>Scans one more column for this scanner, on a thread of the caller's: the nearest unscanned one past the
+    /// loaded chunks, at most <paramref name="withinColumns"/> from a focus. Returns whether there was one.
+    /// <paramref name="stopped"/> gives up part-way.</summary>
+    internal bool Help(int withinColumns, Func<bool> stopped) => ScanNext(withinColumns, helping: true, stopped);
+
+    private bool ScanNext(int withinColumns, bool helping, Func<bool> stopped)
+    {
+        (int Cx, int Cz) column;
+        lock (_gate)
+        {
+            if (TakeNext(withinColumns, helping) is not { } next) return false;
+            column = next;
+            _scanning.Add(column);
+        }
+
+        try
+        {
+            ScanColumn(column.Cx, column.Cz, stopped);
+        }
+        finally
+        {
+            lock (_gate) _scanning.Remove(column);
+        }
+
+        return true;
+    }
+
+    // The nearest unscanned column of the next focus in turn
+    private (int Cx, int Cz)? TakeNext(int withinColumns, bool helping)
     {
         var foci = _focus.Chunks;
-        if (foci.Length == 0) return false;
+        if (foci.Length == 0) return null;
         if (!ReferenceEquals(foci, _cursorFoci))
         {
             _cursorFoci = foci;
@@ -145,33 +185,47 @@ internal sealed class LodFarScanner
         for (var tried = 0; tried < foci.Length; tried++)
         {
             var f = (_nextFocus + tried) % foci.Length;
-            if (!ScanNextAround((int)foci[f].X, (int)foci[f].Z, ref _cursors[f])) continue;
+            if (NextAround((int)foci[f].X, (int)foci[f].Z, ref _cursors[f], withinColumns, helping ? foci : []) is not { } next)
+                continue;
             _nextFocus = (f + 1) % foci.Length;
-            return true;
+            return next;
         }
 
-        return false;
+        return null;
     }
 
-    private bool ScanNextAround(int fx, int fz, ref int cursor)
+    // The nearest unscanned column around one focus, none a helper must leave alone for being near one of apartFrom
+    private (int Cx, int Cz)? NextAround(int fx, int fz, ref int cursor, int withinColumns, ReadOnlySpan<Vector3> apartFrom)
     {
         var nearReady = _nearRingComplete();
         for (var i = cursor; i < SortedOffsets.Length; i++)
         {
             var (dx, dz) = SortedOffsets[i];
+            if (dx * dx + dz * dz > withinColumns * withinColumns) return null;
             if (_store.TryGet(fx + dx, fz + dz, out _))
             {
                 if (i == cursor) cursor++;
                 continue;
             }
 
+            if (_scanning.Contains((fx + dx, fz + dz)) || IsNearAny(fx + dx, fz + dz, apartFrom)) continue;
+
             // Inside the near ring the chunk workers come first: a column waits until they have loaded its band, which
             // it then reads live, so the scanner keeps pace with them and never generates their chunks itself
             if (!nearReady && dx * dx + dz * dz <= StreamingConfig.ChunkRadiusSq && !_reader.BandLoaded(fx + dx, fz + dz))
                 continue;
-            ScanColumn(fx + dx, fz + dz);
-            if (i == cursor) cursor++;
-            return true;
+            return (fx + dx, fz + dz);
+        }
+
+        return null;
+    }
+
+    private static bool IsNearAny(int cx, int cz, ReadOnlySpan<Vector3> foci)
+    {
+        foreach (var focus in foci)
+        {
+            var (dx, dz) = (cx - (int)focus.X, cz - (int)focus.Z);
+            if (dx * dx + dz * dz <= OwnColumns * OwnColumns) return true;
         }
 
         return false;
@@ -179,9 +233,9 @@ internal sealed class LodFarScanner
 
     /// <summary>Records column (<paramref name="cx"/>, <paramref name="cz"/>) as <see cref="LodColumnReader.Read"/> finds
     /// it.</summary>
-    internal void ScanColumn(int cx, int cz)
+    internal void ScanColumn(int cx, int cz, Func<bool> stopped)
     {
-        if (_reader.Read(cx, cz, distant: false, () => _stopRequested) is { } record) _store.Put(record);
+        if (_reader.Read(cx, cz, distant: false, stopped) is { } record) _store.Put(record);
     }
 
     private static (int, int)[] BuildSortedOffsets()

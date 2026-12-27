@@ -187,7 +187,7 @@ public sealed class LodCellTests
         var store = new LodCellStore();
         var scanner = new LodFarScanner(store, new ChunkManager(null!) { WorldSource = source }, new StreamingFocus(),
             () => true);
-        scanner.ScanColumn(0, 0);
+        scanner.ScanColumn(0, 0, () => false);
 
         Assert.True(store.TryGet(0, 0, out var record));
         Assert.True(record.TryGetFilledRange(out _, out var highest));
@@ -210,7 +210,7 @@ public sealed class LodCellTests
         var scanner = new LodFarScanner(store, manager, new StreamingFocus(), () => true);
         manager.CellWrites.LodStale = scanner.Enqueue;
         manager.QueueChunk(new Vector3(0, 0, 0));
-        scanner.ScanColumn(0, 0);
+        scanner.ScanColumn(0, 0, () => false);
 
         var ash = Id("ash");
         Assert.True(manager.Chunks.TryGetValue(0, 0, 0, out var chunk));
@@ -221,6 +221,34 @@ public sealed class LodCellTests
 
         Assert.True(store.TryGet(0, 0, out var record));
         Assert.Equal(ash, record.Get(0)!.Get(0, 2, 2, 3));
+    }
+
+    [Fact]
+    public void AHelperRecordsEveryColumnInReachButThoseWhereChunksLoad()
+    {
+        var focus = new StreamingFocus();
+        focus.SetEye(Vector3.Zero);
+        var store = new LodCellStore();
+        var scanner = new LodFarScanner(store,
+            new ChunkManager(null!) { WorldSource = Source("""{ "floor": { "top": 0, "thickness": 4 } }""") }, focus, () => true);
+
+        const int reach = StreamingConfig.ChunkRadius + 6;
+        while (scanner.Help(reach, () => false)) { }
+
+        var recorded = 0;
+        for (var cx = -reach - 2; cx <= reach + 2; cx++)
+        for (var cz = -reach - 2; cz <= reach + 2; cz++)
+        {
+            var distSq = cx * cx + cz * cz;
+            var has = store.TryGet(cx, cz, out _);
+            if (has) recorded++;
+            // An edit there is only caught by the thread that also re-reads the edited chunks
+            if (distSq <= StreamingConfig.ChunkRadiusSq) Assert.False(has, $"({cx}, {cz}) may hold a loaded chunk");
+            if (distSq > reach * reach) Assert.False(has, $"({cx}, {cz}) is out of reach");
+            if (distSq > (reach - 2) * (reach - 2) && distSq <= reach * reach) Assert.True(has, $"({cx}, {cz}) was left out");
+        }
+
+        Assert.True(recorded > 0);
     }
 
     [Fact]

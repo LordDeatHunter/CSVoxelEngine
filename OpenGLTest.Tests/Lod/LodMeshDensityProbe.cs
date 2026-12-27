@@ -37,7 +37,7 @@ public sealed class LodMeshDensityProbe(ITestOutputHelper output)
             for (var ci = 0; ci < span; ci++)
             for (var cj = 0; cj < span; cj++)
                 if (!store.TryGet(rx * span + ci, rz * span + cj, out _))
-                    scanner.ScanColumn(rx * span + ci, rz * span + cj);
+                    scanner.ScanColumn(rx * span + ci, rz * span + cj, () => false);
 
             var sw = Stopwatch.StartNew();
             var mesh = LodVoxelMesher.Build(level, rx, rz, store, manager.WorldSource)!;
