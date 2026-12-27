@@ -41,6 +41,8 @@ public sealed class IronBucketTests
     {
         foreach (var material in ContentRegistry.MoltenMaterials)
         {
+            // A liquid with a full bucket of its own (creosote) is only ever drawn a whole bucket at a time
+            if (LiquidVessels.FilledWith(Bucket, material.Id) != null) continue;
             var (inventory, instance) = Holding(Bucket);
             Assert.Equal(100, LiquidVessels.Fill(inventory, instance, material.Id, 100));
             var filled = inventory.GetToolStack(instance)!;
