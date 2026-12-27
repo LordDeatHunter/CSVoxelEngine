@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-26 (F94-F97, the gravel cascade); on 2026-12-22 the FPS audit's entries (F57-F93, G21-G25) and every older open one were worked through on the
+and 2026-11-05). Last updated 2026-12-27 (the far land: piece culling, 8192 blocks, the even ladder); on 2026-12-22 the FPS audit's entries (F57-F93, G21-G25) and every older open one were worked through on the
 desktop: landed, ruled out with numbers, or left below because they need another machine or a new renderer.
 
 ## In progress
@@ -70,7 +70,7 @@ So the GPU is what is left, and most of it is `worldPass` (1.1 ms), then `shadow
   such frame in most plays, standing still or not, with or without a collapse. It is the price F91 names. **Hook:** find what
   survives into the older generations (`dotnet-gcdump` on a settled world) before touching GC settings again.
 - [ ] **`F97` The first block broken after launch** - P3, S. 8-14 ms in `breaking` on a release publish, 2-3 ms for every later one: first
-  use of code and assets. **Hook:** warm the break path while the world loads.
+  use of code and assets. The first frame that aims at a block is the same kind: 17-22 ms, `selectPass` 9-10 and `uiPass` 6-7 of it (2026-12-27, every run). **Hook:** warm the break path while the world loads.
 
 ### B. Worldgen, meshing and streaming
 
@@ -151,6 +151,34 @@ Traps:
 - The cave phase drifts while it runs: trust its section rows, not a change of the whole frame.
 
 ### Measured baselines
+
+#### 2026-12-27 The far land (branch far-render, RTX 3070, i5-12600KF, 1920x1080 High, Release, seed 1337)
+
+- **What the new sky cost** (the batch owner's run, OpenGL, quiet machine, 3 interleaved pairs, 52030631a -> 17f5dc8ee), fps: landmass 573 -> 427,
+  mesa 599 -> 500, between islands 661 -> 478, high up 753 -> 557, flying through the sky 631 -> 402, ground 277 -> 254 (noise). GPU bound
+  everywhere; flying, `lodPass` +0.26 ms, `worldPass` +0.25, `shadowFar` +0.15, `shadowNear` +0.08.
+- **The even ladder** (cells of 2, 4 and 8 blocks to 512, 1024 and 2048 blocks, against F27's 320, 768 and 2048), every ring filled:
+  OpenGL, 3 interleaved rounds, F27's edges at 2048 -> the ladder at 2048 -> the ladder at 4096. The ladder costs 7% on the ground and 14% in the sky.
+
+  | | frame ms | fps | 1% low | `lodPass` | `shadowFar` |
+  |---|---|---|---|---|---|
+  | Ground | 3.21 / 3.44 / 4.67 | 312 / 291 / 215 | 182 / 170 / 89 | 0.36 / 0.55 / 0.72 | 0.12 / 0.16 / 0.22 |
+  | High up | 2.76 / 3.13 / 3.77 | 362 / 319 / 265 | 214 / 195 / 171 | 0.99 / 1.35 / 1.70 | 0.05 / 0.06 / 0.07 |
+  | Flying | 3.39 / 3.88 / 4.61 | 295 / 258 / 217 | 100 / 100 / 71 | 1.03 / 1.36 / 1.68 | 0.19 / 0.26 / 0.26 |
+
+  Peak memory 5.7 / 6.1 / 6.2 GB; the LOD pool's vertices grow to 448 / 672 / 832 MB, which a 4 GB card will feel. The third column still has the
+  needless mirror (Landed results, the sight query). One later play at 4096 without it: high up 319 fps, flying 222; Vulkan 309 on the ground, 382, 262.
+- **Distance steps**, on F27's edges (OpenGL, 2 rounds, rings filled; the ladder adds the cost above to each), fps at 2048 / 4096 / 6144 / 8192:
+  landmass 322/287/267/208, high 437/357/297/227, ground 211/191/164/150, flying 318/270/226/187. 1% low: 196/147/104/38, 278/244/217/163,
+  155/136/126/115, 125/103/96/80. Peak memory 6.0/6.24/6.55/6.79 GB. Vulkan fps: 375/332/293/257, 523/422/347/290, 255/224/202/171, 363/311/268/221.
+- **Filling the outermost ring** (headless, four lowest-priority threads): 3 minutes to 4096 blocks, 7 to 6144, 12-13.5 to 8192, some 210 MB allocated a
+  tile, so a 30-53 ms collection every 7-10 s meanwhile (F96).
+- **A new world, seconds until 95% of a band shows its own size** (4096 blocks, one run each, before -> after the far threads record the near rings first):
+  2-block cells 34 -> 21, 4-block cells 135 -> 45, a chunk a block 141 -> 182. The 8-block band was not done within the 200 s watched: chunk-sized blocks,
+  one step too coarse, stand in for it from 1 to 2.5 minutes on. No cell was ever two steps too coarse. Flying at 80 blocks a second outruns the
+  generator after some 1,300 blocks and the rings go empty; the 2-block band is whole 5 s after stopping.
+- **Trap**: a bench of a new world measures how much has filled, not what the land costs (the same build read 414 and 287 fps at 4096). Fill the
+  rings first.
 
 #### 2026-12-27 The strange sky islands (branch sky-wonders, a busy shared desktop, rough)
 
@@ -584,6 +612,17 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **The far land skips what looks away or lies out of view** (2026-12-27, RTX 3070, 1920x1080 High, 17f5dc8ee against the branch at 2048 blocks on the same
+  rings, rings filled). A region's mesh is ordered by 128-block height slab and face direction (`LodPiece`), and every pass drops the pieces that cannot draw a
+  pixel. The ceiling (no LOD pass at all) was 0.9-1.4 ms, 75-93% of it vertex work. Frame time, OpenGL, 3 pairs: landmass 3.82 -> 3.11 ms (-19%),
+  high 2.68 -> 2.27 (-15%), ground 5.45 -> 4.65 (-15%), flying 3.64 -> 3.13 (-14%); Vulkan, 2 pairs: 3.37 -> 2.66, 2.37 -> 1.93, 4.88 -> 4.05, 3.27 -> 2.75.
+  `reflect` about halves. The CPU pays 0.1-0.2 ms. **Trap**: see "culling parts of a region" in `LOD.md`.
+- **Far water no longer wakes the sea mirror** (2026-12-27, RTX 3070, High at 4096). The any-pixel query that keeps the mirror alive (`WaterSight`) also
+  wrapped the far water sheets, which never sample it, so a sliver of sea on the horizon re-rendered the world: `reflect` 0.97 ms on the ground at 4096,
+  0.49 high up, now 0 in both (one play). The sheets wholly past `WaterFancyFarBlocks` draw first, outside the query.
+- **No dungeon, garden or ent site is worked out on the main thread** (2026-12-27, RTX 3070, a free flight): 315 ms of worldgen on it, the worst single stop 84 ms,
+  became 27 ms. What is left is one 26 ms column read by `LocalPlayer.UpdateHealth` after a long teleport.
 
 - **A gravel cascade no longer hitches (F94)** (2026-12-26, RTX 3070, 1920x1080 High, `gravel-cascade` with `VOXEL_SEED=639535579`: one
   block mined, a cave floor of a few hundred comes down). Every block that came loose and every one that landed rebuilt its whole chunk on
@@ -1304,6 +1343,7 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   are gone; regions are meshed from recorded real blocks, drawn exclusively of the chunks, with no per-corner AO (so
   same-block faces merge: 26-36% fewer vertices per region, `LodMeshDensityProbe`) and rings at 320/768/2048 blocks
   instead of 512/1024/2048 (a cell is about the same size on screen at each handover; 257 -> 165 resident regions).
+  **The ring edges were overruled by the owner on 2026-12-27**: 512/1024/2048 again, since a 64-block band of 2-block cells reads as a jump from 1 to 4.
   - **Measured** (Quadro T1000 Max-Q, Release, two interleaved pairs, old = d720befc): F27 shore pose 19-22 -> 49-50
     fps, GPU 46-53 -> 19-20 ms (`lodTrees` 18-21 -> 0, `lodPass` 3.5-4.4 -> 0.8-0.9, `shadowFar` 2.9-3.6 -> 0.7,
     `reflect` 7.6-8.6 -> 3.8-4.8); 170 blocks up over origin 20 -> 50 fps (`lodTrees` 26 -> 0, `lodPass` 4.1 -> 2.0).
@@ -1519,6 +1559,11 @@ and steps the far key light by under half a texel between renders).
 
 ### Ruled out (do not retry without new evidence)
 
+- Instancing or batching the plain draws of `Graphics/Mesh.cs` and the particles (2026-12-27, RTX 3070): `entityPass` is at most 0.1 ms GPU and 0.06 ms
+  CPU, the particles less. The chunks, the far land, its shadows, water and clouds are indirect already.
+- Back-face culling the far water (2026-12-27): the whole `waterPass` is 0.12-0.24 ms, and it is seen from below.
+- Merging the far land's faces across chunk columns (2026-12-27, vertex counts of 81 regions a level): 6-11% fewer vertices at 2- and 4-block cells, 10-17%
+  at 8, against a coarser handover to the real chunks and pieces that cull less.
 - Closing only the leaves deep inside a crown (the first F76, 2026-12-22, RTX 3070, 1080p High, 3 rounds): outer leaves open as in Fancy,
   every face toward a fully enclosed leaf hidden and the enclosed leaves' outer faces filled. It looked like Fancy and gained nothing (settled GPU 2.54 to 2.57 ms,
   flying 3.38 to 3.41): the inner faces are already behind the outer ones. The cost is the open outer layer, which shades several leaves a pixel.
