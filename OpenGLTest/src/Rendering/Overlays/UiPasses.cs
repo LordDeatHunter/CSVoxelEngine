@@ -28,6 +28,7 @@ using VoxelEngine.UI.Forge;
 using VoxelEngine.UI.Dungeons;
 using VoxelEngine.UI.OrbTable;
 using VoxelEngine.UI.SideConfig;
+using VoxelEngine.UI.StationTools;
 using VoxelEngine.UI.ChestFilter;
 using VoxelEngine.UI.CompassPanel;
 using VoxelEngine.UI.Sign;
@@ -91,14 +92,15 @@ internal sealed class UiPasses
         MapFrame? map = null, SideConfigView? sideConfig = null, BaitMenuView? baitMenu = null,
         FishingBarState? fishingBar = null, string[]? debugInfo = null, ClimateExposure? climate = null, SignView? sign = null,
         ChestFilterView? chestFilter = null, DungeonStrip? dungeon = null, OrbTableView? orbTable = null,
-        CompassPanelView? compassPanel = null)
+        CompassPanelView? compassPanel = null, StationToolsView? stationTools = null)
     {
         // Any panel (the [E] inventory, the circle screen, the waystone screen, the anvil's recipe list or the map
         // screen) hides the crosshair and the status row.
         var mapUp = map?.Screen.IsOpen == true;
         var panelUp = view.IsOpen || circle?.IsOpen == true || waystone?.IsOpen == true || forge?.IsOpen == true
                       || sideConfig?.IsOpen == true || baitMenu?.IsOpen == true || sign?.IsOpen == true
-                      || chestFilter?.IsOpen == true || orbTable?.IsOpen == true || compassPanel?.IsOpen == true || mapUp;
+                      || chestFilter?.IsOpen == true || orbTable?.IsOpen == true || compassPanel?.IsOpen == true
+                      || stationTools?.IsOpen == true || mapUp;
         var windowSize = new Vector2(window.Size.X, window.Size.Y);
         _owner.Ui.Begin(window.Size, window.FramebufferSize, UiCanvas.EffectiveScale(GameSettings.RequestedGuiScale, windowSize, UiCanvas.ReferenceSize));
 
@@ -300,6 +302,16 @@ internal sealed class UiPasses
         {
             orbTable.Transition.Step(orbTable.IsOpen, time);
             if (orbTable.IsOpen) DrawOrbTable(orbTable, time);
+        }
+        if (stationTools != null)
+        {
+            stationTools.Transition.Step(stationTools.IsOpen, time);
+            if (stationTools.IsOpen)
+            {
+                _owner.Ui.SetOverlay(new Vector2(0f, stationTools.Transition.SlideY), stationTools.Transition.Alpha);
+                _owner.Ui.StationTools.Draw(stationTools, time);
+                _owner.Ui.ClearOverlay();
+            }
         }
         if (sign != null)
         {

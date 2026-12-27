@@ -18,12 +18,13 @@ public sealed class AssemblerStockTests
     [Fact]
     public void ACraftTakesEverythingOrNothingAndWearsTheToolUntilItBreaks()
     {
-        var recipe = ContentRegistry.CraftingRecipes.First(r => r.Ingredients.Any(i => i.IsTool));
-        var tool = recipe.Ingredients.Single(i => i.IsTool);
-        var plate = recipe.Ingredients.Single(i => !i.IsTool);
+        var recipe = MachineRecipes.For(MachineKind.Assemble).First(r => r.Ingredients?.Any(i => i.IsTool) == true);
+        var ingredients = recipe.Ingredients!;
+        var tool = ingredients.Single(i => i.IsTool);
+        var plate = ingredients.Single(i => !i.IsTool);
         var chest = new ChestState(4);
         ChestTransfer.Place(chest, plate.AcceptedIds[0], plate.Count * 3);
-        Assert.False(AssemblerStock.TrySpend([chest], recipe.Ingredients));
+        Assert.False(AssemblerStock.TrySpend([chest], ingredients));
         Assert.Equal(plate.Count * 3, chest.CountOf(plate.AcceptedIds[0]));
 
         var pack = Inventory.Empty();
@@ -32,11 +33,11 @@ public sealed class AssemblerStockTests
         worn.Damage(worn.Get<DurabilityComponent>().UsesLeft - 2 * tool.Wear);
         var slot = chest.FirstEmpty();
         chest.Set(slot, new ChestSlot(tool.AcceptedIds[0], 1, worn));
-        Assert.True(AssemblerStock.TrySpend([chest], recipe.Ingredients));
+        Assert.True(AssemblerStock.TrySpend([chest], ingredients));
         Assert.False(chest[slot].IsEmpty);
-        Assert.True(AssemblerStock.TrySpend([chest], recipe.Ingredients));
+        Assert.True(AssemblerStock.TrySpend([chest], ingredients));
         Assert.True(chest[slot].IsEmpty);
-        Assert.False(AssemblerStock.TrySpend([chest], recipe.Ingredients));
+        Assert.False(AssemblerStock.TrySpend([chest], ingredients));
         Assert.Equal(plate.Count, chest.CountOf(plate.AcceptedIds[0]));
     }
 }

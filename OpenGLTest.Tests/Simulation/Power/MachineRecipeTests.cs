@@ -40,10 +40,11 @@ public sealed class MachineRecipeTests
     [Fact]
     public void NoMachineIsAnUngatedWayToARecipeThatNeedsAnUpgrade()
     {
-        // The assembler holds a plain workbench: every recipe it works needs no upgrade
+        // The assembler holds a plain workbench: it works no upgrade's recipe but one whose tool it wears in its chests
         var gated = ContentRegistry.Recipes.Where(r => r.NeedsUpgrade).Select(r => r.Name).ToHashSet();
         Assert.NotEmpty(gated);
-        Assert.DoesNotContain(MachineRecipes.For(MachineKind.Assemble), r => gated.Contains(r.Name));
+        Assert.DoesNotContain(MachineRecipes.For(MachineKind.Assemble),
+            r => gated.Contains(r.Name) && r.Ingredients?.Any(i => i.IsTool) != true);
 
         // The sawmill takes only the saw's own recipes and its machine folder's, never another upgrade's
         var sawn = ContentRegistry.Recipes.Where(r => r.NeedsUpgrade && r.Upgrade!.Name != "saw").Select(r => r.Name);

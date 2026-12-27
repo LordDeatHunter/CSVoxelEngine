@@ -1,0 +1,56 @@
+{
+  // The tools on a workbench: run with VOXEL_SCRIPT=visual-examples/workbench-tools.json VOXEL_TIME=147 from OpenGLTest/.
+  // Shots land in visual/workbench-tools/. On workbench.json's grass (ground 13) a flier lays the handsaw, the wirecutter
+  // and the King's Jaw on a bench with right-clicks and films it with the wirecutter alone added to the saw, then with all
+  // three (front, side and from above), then opens the bench's window: "window" as it opens, "hover" the pointer on the
+  // saw with its tooltip, "empty" the jaw taken off and the pointer on its empty slot, and "after" the bench without it.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [148.5, 16.0, 279.9], "yaw": -90, "pitch": -26 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "setblock", "pos": [148, 14, 277], "block": "workbench", "state": 1 },
+    { "op": "setblock", "pos": [149, 14, 277], "block": "workbench_side", "state": 1 },
+    { "op": "select", "slot": 1 },
+    { "op": "give", "block": "item/bronze_handsaw", "count": 1 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "place" },
+    { "op": "select", "slot": 2 },
+    { "op": "give", "block": "item/wirecutter", "count": 1 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "place" },
+    { "op": "select", "slot": 9 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "saw-and-wirecutter", "hideHud": true },
+    { "op": "select", "slot": 3 },
+    { "op": "give", "block": "item/kings_jaw", "count": 1 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "place" },
+    { "op": "select", "slot": 9 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "all-three", "hideHud": true },
+    { "op": "teleport", "pos": [151.4, 16.0, 279.4], "yaw": -145, "pitch": -28 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "all-three-side", "hideHud": true },
+    { "op": "teleport", "pos": [148.8, 17.2, 278.3], "yaw": -90, "pitch": -70 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "all-three-above", "hideHud": true },
+
+    // The window, with room in the pack for what comes off
+    { "op": "teleport", "pos": [148.5, 16.0, 279.9], "yaw": -90, "pitch": -26 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "stationtools", "action": "open", "pos": [149, 14, 277] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "window" },
+    { "op": "stationtools", "action": "hover", "slot": 1 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "hover" },
+    { "op": "stationtools", "action": "take", "slot": 2 },
+    { "op": "stationtools", "action": "hover", "slot": 2 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "empty" },
+    { "op": "stationtools", "action": "close" },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "after", "hideHud": true }
+  ]
+}

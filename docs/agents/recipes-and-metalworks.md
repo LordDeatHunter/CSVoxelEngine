@@ -41,12 +41,13 @@ most worn first, and one that runs out is gone. Everything that counts an ingred
 or uses of a tool) against `InventoryCrafting.StockOf`: the recipe list, the batch, the card ("wears 1/craft", "3 / 3 uses"),
 the craft and the server's replay of it. An assembler wears the instance in its chest alike (`AssemblerStock`). A tool puts
 no metal and no aspects into the result (`MeltSalvage`, `RecipeMakings`). The loader refuses a wear on an item without
-durability. The one such tool is the `wirecutter` (two bronze plates and two planks, 128 uses); `WornToolCraftTests`, `AssemblerStockTests`.
+durability. No shipped recipe names one: the wirecutter is a workbench upgrade, and only an assembler's wire recipes hold it
+as such an ingredient (`StationUpgrade.WornIngredient`, below); `WornToolCraftTests`, `AssemblerStockTests`.
 
 **Workbench upgrades.** A station's block lists the `upgrades` it can carry (`BlockDefinition.Upgrades`, compiled by
 `StationUpgradeParser` into `BlockType.Upgrades`, one `StationUpgrade` each: `name`, the `item` that sets it and comes
-back, an optional `tag` whose members set it too, the card's `label`, and the `model` / `sideModel` it shows on the main
-or side half); a recipe's optional `upgrade` names one (`CraftingRecipe.UpgradeIndex`, `RecipeLoader.CompileUpgrade`,
+back from an old save, an optional `tag` whose members set it too, the card's `label`, the `model` / `sideModel` it shows on
+the main or side half, and `assembler`: an assembler works its recipes too, wearing the tool in its chests); a recipe's optional `upgrade` names one (`CraftingRecipe.UpgradeIndex`, `RecipeLoader.CompileUpgrade`,
 only with a `station` that lists it). Whether a placed station carries an upgrade is one state bit beside the facing
 (`StationUpgrade.StateBit`, bits 2..7, so at most six; both halves of a two-cell station share the byte, which is
 already saved and sent, and an old bench's bits are clear, so it loads plain). `CraftingStations.Refresh` puts each near
@@ -57,23 +58,35 @@ for it while it is missing. **Setting one** (`Interaction/Upgrades/StationUpgrad
 before the work stations): a right-click on either half with an item an upgrade takes writes the bit to both halves
 through `BlockInteractions.WriteCellState` (the edit hooks: saved, journaled to every client, remeshed at once) and spends
 one (`BlockInteractions.SpendStationInput`; creative spends nothing); one already set is claimed, spends nothing and
-toasts on the clicker's own screen. A crouched empty hand takes back the upgrade listed last of those set
-(`StationUpgrades.LastSet`), the bare-handed work stations' gesture; anything else falls through and opens the crafting
-page. Breaking the station drops what it carries with its loot (`DropManager.SpawnLoot`
-reads the state byte, so a hand break of either half, a blast or a pop all return them; the side half drops nothing of
-its own; a creative break drops neither the bench nor its upgrades). Looks: `StationUpgradeModels` bakes `4 * 2^n`
-facing shapes, each upgrade combination drawing the last listed upgrade in it that shows on that half.
-The workbench lists two: **`saw`** (`item/bronze_handsaw` or any `tags/saw.json` member, lying on the main half,
+toasts on the clicker's own screen; anything else falls through and opens the crafting page. **The tool itself** (the exact
+stack, with its uses) is kept beside the block in `World.StationTools` (`Simulation/WorkStations/StationToolManager`, keyed
+by the main half's cell and the upgrade's name; saved in `stations.json`, sent with the works). The state bit alone says
+whether an upgrade is there: a tool whose bit is clear is swept away, and a bit without a tool (an older save) stands for an
+unworn one. **Wear**: a craft of a recipe naming an upgrade wears that tool by one, if it has durability, on the server and
+predicted by a client (`Inventory.NearTools`, a `NearStationTools` filled with `NearStations` by
+`StationUpgradeInteraction.RefreshNear`: of several benches in reach the most worn tool, then the first cell). A batch stops at
+the craft that breaks it, and the broken tool leaves the bench with the usual sound. **The window**
+(`App/StationToolsInput`, `UI/StationTools/`, `StationToolsRenderer`): a crouched right-click on either half that did nothing
+else (a crouched block still places, an upgrade's item still goes on) opens a slot per upgrade the station lists; a click on
+a tool takes it off, wear and all, into the inventory when it has room (`TryTake`, a `TakeStationTool` intent on a client),
+an empty slot only says what goes there. Breaking the station drops its tools as they are (`DropManager.SpawnLoot`
+reads the state byte and asks `UpgradeLoot`, so a hand break of either half, a blast or a pop all return them; the side half
+drops nothing of its own; a creative break drops neither the bench nor its upgrades). Looks: `StationUpgradeModels` bakes
+`4 * 2^n` facing shapes; an upgrade's model is the plain half's elements followed by its own, and a combination draws the
+plain half and what each upgrade in it adds.
+The workbench lists three: **`saw`** (`item/bronze_handsaw` or any `tags/saw.json` member, lying on the main half,
 `models/block/workbench_saw.json`), which the woodworking recipes name: **sawing** (`recipes/plank.json`, any `log` tag
 member into the sixteen `plank` items its stump split gives; `plank_from_hollow_log.json`, the eight of a hollow log, no
 bark), every block-to-slab and block-to-stairs recipe, the door, trapdoor, fence, support beams, shaft, wooden gear and
-wooden shield; and **`jaw`** (`item/kings_jaw`, the Skeleton King's guaranteed drop, clamped to the side half,
+wooden shield; **`jaw`** (`item/kings_jaw`, the Skeleton King's guaranteed drop, clamped to the side half,
 `models/block/workbench_side_jaw.json`), which the equipment and accessories name: cloud boots, grippy gloves, goggles,
-the focus ring, the reserve, wisp and bone charms. The handsaw has no durability (nothing wears it now; a worn one in an
-old save loads, its uses ignored). `WorkbenchUpgradeTests`, `SawingTests`, the upgrade case in `GameServerTests`,
+the focus ring, the reserve, wisp and bone charms; and **`wirecutter`** (`item/wirecutter`, two bronze plates and two planks,
+128 uses, lying on the main half's top, `models/block/workbench_wirecutter.json`), which the wire recipes name. The bronze
+handsaw has 512 uses (one stacked in a save from before it wore loads as unworn ones: `InventorySaveCodec.WasStacked`), the
+jaw never wears; a better saw needs a line in `tags/saw.json` and a durability. `WorkbenchUpgradeTests`, `SawingTests`, the upgrade case in `GameServerTests`,
 `ProgressionLadderTests` (the bench, the handsaw and the tower's kit, full leather and the primitive daggers, need no
 upgrade);
-`visual-examples/workbench-upgrades.json`.
+`visual-examples/workbench-upgrades.json`, `workbench-tools.json`.
 
 Campfire recipes in
 `recipes/cook/<name>.json` as `{ "input", "result", "count", "cookSeconds" }`
@@ -120,7 +133,7 @@ lead, bronze, silver and gold, cast in `mold_dagger`, 200 ml; the iron, steel, r
 pieces of their metal; each is hafted like a sword head, head + branch +
 2 vines, and no mold or anvil makes a finished blade) and `bronze_hammer_head` (`mold_hammer`, bronze only, 400 ml; the `bronze_hammer` is that head + branch + 2 vines) and
 `bronze_saw_blade` (`mold_saw`, bronze only, 300 ml, its silhouette `mold_saw.png` from `tools/generate-handsaw-sprites.py`;
-the `bronze_handsaw` is that blade + branch + 2 vines, no durability: it is set on a workbench, see "Workbench upgrades"). The ring doubles as the
+the `bronze_handsaw` is that blade + branch + 2 vines, 512 uses: it is set on a workbench, see "Workbench upgrades"). The ring doubles as the
 generic metal part for everything else made of copper, tin or bronze: the bronze armor (cap 5, tunic 8, pants 7, boots 4,
 gloves 4 rings), `clock` (4 copper rings and a mud brick), `lantern`,
 the `focus_ring` and `reserve_charm` (2 sterling rings and a vine; see "Lead, silver and gold").
@@ -148,7 +161,7 @@ pack, the anvil's list for a bronze stack and a copper plate hammered out. Plate
 
 **Wire and springs.** Every plate metal has a wire (`<metal>_wire`, the `metal_wires` tag) and a spring (`<metal>_spring`,
 `metal_springs`), both cold items with no hot form. By hand a plate is snipped into two wires at a workbench with a
-wirecutter (`recipes/<metal>_wire.json`, a plain workbench recipe, so an assembler works it too); a **cutter** slits it into
+wirecutter on it (`recipes/<metal>_wire.json`, `"upgrade": "wirecutter"`; an assembler works it with one in its chest); a **cutter** slits it into
 four (`recipes/cutter/<metal>_plate.json`). Two wires are wound into one spring by a **spring coiler** and by nothing else
 (`recipes/coil/<metal>_wire.json`): no anvil recipe makes one. They melt back into the least metal any way of making them
 takes, the cutter's (25 ml a wire, 50 ml a spring), so no detour gains metal (`MetalworksRecipeTests`). Sprites:
@@ -952,7 +965,7 @@ picked on the station, the only one its stack offers, or with nothing picked the
 station's Stack port and the second input's Extra port, so a chain line runs unattended without picking again
 (`TripHammerWorldTests`; `MachineTierTests` holds it to an early source's give and to at least twice a hand hammer's pace). An **assembler** (`assembler`, kind
 `assemble`) holds nothing of its own: its recipes are every
-workbench recipe a plain workbench crafts, none that needs an upgrade, so it is no way round one (`MachineRecipes.For`, `MachineRecipe.Whole` with its `Ingredients`), its
+workbench recipe a plain workbench crafts and the wire, whose wirecutter it wears in its chests, none that needs another upgrade, so it is no way round one (`MachineRecipes.For`, `MachineRecipe.Whole` with its `Ingredients`), its
 wrench picks one (`MachineKinds.HasRecipes`: it has side roles and a RECIPE grid, but takes no stack), and once a stroke
 (`seconds` at speed 1) it crafts that recipe out of the chests on its pulling sides when they hold every ingredient
 (plain stacks only, and any instance of a tool the recipe wears: "Tools a recipe wears"), pushing the result out like a stamp mill (`MachineManager.Assemble`; the label says

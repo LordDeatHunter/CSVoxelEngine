@@ -120,6 +120,10 @@ public static class WorldIntentCodec
                 writer.WriteId(intent.Recipe);
                 writer.Write(intent.Slot);
                 break;
+            case NetIntentKind.TakeStationTool:
+                WriteCell(writer, intent);
+                writer.Write((byte)intent.Slot);
+                break;
             case NetIntentKind.Dodge:
                 writer.Write((byte)intent.Dodge);
                 break;
@@ -160,7 +164,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.OrbTable)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.TakeStationTool)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -349,6 +353,14 @@ public static class WorldIntentCodec
                 if (action > (byte)Interaction.OrbTableAction.TakeFilled || value < 0)
                     throw new InvalidDataException($"bad orb table move {action}/{value}");
                 return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true, Slot: value, Recipe: id, Material: action);
+            }
+            case NetIntentKind.TakeStationTool:
+            {
+                var (x, y, z) = ReadCell(reader);
+                var upgrade = reader.ReadByte();
+                if (upgrade >= Content.Stations.StationUpgrade.MaxPerStation)
+                    throw new InvalidDataException($"bad station upgrade {upgrade}");
+                return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true, Slot: upgrade);
             }
             case NetIntentKind.PickRecipe:
             {

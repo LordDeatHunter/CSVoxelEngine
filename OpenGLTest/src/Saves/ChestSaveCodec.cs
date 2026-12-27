@@ -41,13 +41,15 @@ public static class ChestSaveCodec
     /// The chest a saved entry describes, or null for an entry with no usable cell. Slot indices are bounded by the
     /// saved slot count (itself clamped to <see cref="ChestConfig.MaxSlots"/>), counts by
     /// <see cref="ChestConfig.MaxStack"/>, and content that no longer exists is skipped and named in
-    /// <paramref name="dropped"/>.
+    /// <paramref name="dropped"/>. A stack of a tool saved before it wore (<see cref="InventorySaveCodec.WasStacked"/>)
+    /// comes back as unworn ones, one to a slot.
     /// </summary>
     public static ChestState? Import(StationSaveData.ChestData data, List<string> dropped)
     {
         var slotCount = Math.Clamp(data.SlotCount ?? 0, 1, ChestConfig.MaxSlots);
         var chest = new ChestState(slotCount);
         if (data.Slots == null) return chest;
+        var unstacked = new List<ushort>();
         foreach (var entry in data.Slots)
         {
             if (entry == null || entry.Slot is not { } index || index < 0 || index >= slotCount || !chest[index].IsEmpty)
@@ -59,6 +61,12 @@ public static class ChestSaveCodec
                     chest.Set(index, new ChestSlot(stack.DefinitionId, 1, stack));
                 continue;
             }
+            if (SaveNames.TryResolve(entry.Name, out var tool) && InventorySaveCodec.WasStacked(tool))
+            {
+                for (var i = Math.Clamp(entry.Count ?? 0, 0, ChestConfig.MaxStack); i > 0; i--)
+                    unstacked.Add(tool);
+                continue;
+            }
             if (!SaveNames.TryResolve(entry.Name, out var id) || (Inventory.IsInstanceKind(id) && !Simulation.Lanterns.LanternState.IsLantern(id))
                 || Inventory.CategoryOf(id) == null)
             {
@@ -68,6 +76,13 @@ public static class ChestSaveCodec
             var count = Math.Clamp(entry.Count ?? 0, 0, ChestConfig.MaxStack);
             if (count > 0) chest.Set(index, new ChestSlot(id, count, null));
         }
+        for (var i = 0; i < slotCount && unstacked.Count > 0; i++)
+        {
+            if (!chest[i].IsEmpty) continue;
+            chest.Set(i, new ChestSlot(unstacked[^1], 1, new ItemStack(0, unstacked[^1])));
+            unstacked.RemoveAt(unstacked.Count - 1);
+        }
+        foreach (var id in unstacked) dropped.Add($"{Inventory.DisplayName(id)} (no room)");
         return chest;
     }
 }

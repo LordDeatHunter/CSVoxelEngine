@@ -42,6 +42,8 @@ OpenGLTest/
       ChestFilterInput.cs      # the magnifying glass's chest search input (built by GameplayInput): CONFIRM, CLEAR, Enter
       SideConfigInput.cs       # the wrench's side configuration input (built by GameplayInput): open on a wrench's right-click,
                                #   role and LINKED/CUT clicks applied (and sent as a SideConfig intent when connected), closes
+      StationToolsInput.cs     # a crafting station's window of tools (built by GameplayInput): opens on its crouched right-click, a
+                               #   click takes a tool (applied or sent as TakeStationTool), closes when the station is gone or far
       FishingInput.cs          # the rod's input (built by GameplayInput): crouch + right-click opens the bait menu, a held
                                #   right-click winds up and casts, a click reels in, the reel minigame's buttons (sent as
                                #   FishCast/FishReel/FishInput/FishBait intents when connected)
@@ -837,7 +839,7 @@ OpenGLTest/
         StationUpgrade.cs      # one upgrade a crafting station carries: name, item, tag, label, models, its state bit,
                                #   the near-station key
         StationUpgradeParser.cs # compiles a block's `upgrades` list and checks their tags once tags load
-        StationUpgradeModels.cs # bakes a station's 4 * 2^n facing shapes, one look per upgrade combination and half
+        StationUpgradeModels.cs # bakes a station's 4 * 2^n facing shapes: the plain half plus what each upgrade in the combination adds
         StationPort.cs         # one slot of a station a pipe works: fuel, melt, bake/baked, carburize/steel, ore, bloom, ...
         StationPortCatalog.cs  # which ports each station block has (a part its anchor's), in or out, their names
         ArcanaWorkKind.cs, ArcanaWorkProfile.cs, ArcanaWorkParser.cs # a block's compiled `arcanaWork` object (alembic or

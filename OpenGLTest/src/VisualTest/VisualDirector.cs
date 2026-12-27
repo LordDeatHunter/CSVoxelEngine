@@ -732,6 +732,12 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "stationtools":
+                RunUi("stationtools", u => u.StationTools(step.Action!, step.Pos, step.Row - 1));
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} stationtools {step.Action}");
+                Advance();
+                break;
+
             case "orbtable":
                 RunUi("orbtable", u => u.OrbTable(step.Action!, step.Pos, step.Text, step.Row));
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} orbtable {step.Action} {step.Text}");

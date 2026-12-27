@@ -151,10 +151,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Wheels/                  # the big water wheels: WheelCells (GL-free: which cells of a wheel stand, what one may stand in, a
                                #   blast's clear of the rest) and WheelEdits (World component: place, take down, preview, the
                                #   sweep that grows or drops an old one)
-      Upgrades/                # a crafting station's upgrades (a saw, the King's Jaw on a workbench)
-        StationUpgrades.cs     # GL-free: which upgrade an item sets, the last one set, the state with one set or taken off
+      Upgrades/                # a crafting station's upgrades (a saw, a wirecutter, the King's Jaw on a workbench)
+        StationUpgrades.cs     # GL-free: which upgrade an item sets, whether any is set, the state with one set or taken off
         StationUpgradeInteraction.cs # BlockInteractions component: a right-click sets an upgrade on both halves, refuses
-                               #   a copy with a toast, a crouched empty hand takes the last back
+                               #   a copy with a toast; opens the window, takes a tool off, wears one, hands a break its loot
+        NearStationTools.cs    # GL-free: the tools a crafter's recipes would wear, one per upgrade in reach (NearStationTool)
+        NearStationTool.cs     # one of them: its station's cell, the upgrade, the crafts it has left
         CokeOvenInteraction.cs # BlockInteractions component: loading, feeding, emptying and tapping a coke oven
         StationFittingInteraction.cs # BlockInteractions component: builds a shell around its found part (a bare hand
                                #   shows the hint), fits a smeltery's retort
@@ -1237,6 +1239,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GroupRenderer.cs       # the GROUP button and the group card over the quest book and the map screen
         MapRenderer.cs         # the top-right minimap (square scissored or round via uClipCircle, pins held to the rim) and
                                #   the [M] map screen (regions, pins, the waystone and pointer readouts, the buttons)
+        Stations/              # the crafting stations' windows (namespace VoxelEngine.Rendering.Overlays.Stations)
+          StationToolsRenderer.cs # a station's tools: a slot per upgrade, durability bars, tooltips, faint icons in empty slots
         Navigation/            # finding the way (namespace VoxelEngine.Rendering.Overlays.Navigation)
           MapIconTextures.cs   # the map's icons (ui/map/<sprite>.png, loaded on first use) and how a pin draws with them
           CompassPanelRenderer.cs # the compass's panel of icon switches (CompassPanelView at CompassPanelLayout)

@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Recipes;
+using VoxelEngine.Interaction.Upgrades;
 using VoxelEngine.Items;
 using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Saves;
@@ -687,6 +688,9 @@ public class Inventory
     /// Never saved or sent; each side scans its own world.</summary>
     public HashSet<int> NearStations { get; } = [];
 
+    /// <summary>The tools on those stations that a craft naming their upgrade wears, refreshed with them.</summary>
+    public NearStationTools NearTools { get; } = new();
+
     /// <summary>The recipes the crafting page lists: all of them in creative; in survival the ones that can be crafted
     /// now, then the ones that use something on hand but still miss something (drawn gray; they open but do not craft).</summary>
     public IReadOnlyList<CraftingRecipe> ListedRecipes(bool creative) =>
@@ -716,13 +720,16 @@ public class Inventory
     /// <summary>
     /// Consumes <paramref name="batch"/> crafts and adds their results. A null
     /// <paramref name="pickMember"/> spends tag ingredients greedily across members;
-    /// otherwise each ingredient comes out of its picked member only. Returns false when
+    /// otherwise each ingredient comes out of its picked member only. A recipe that names a station's upgrade wears the
+    /// tool there by one use a craft, and a batch stops at the craft that breaks it. Returns false when
     /// the batch is not currently craftable, consuming nothing.
     /// </summary>
     public bool TryCraft(CraftingRecipe recipe, int batch,
         Func<int, CraftingRecipe.Ingredient, ushort>? pickMember)
     {
+        batch = Math.Min(batch, NearTools.UsesLeft(recipe));
         if (!InventoryCrafting.TryCraft(this, recipe, batch, pickMember)) return false;
+        NearTools.Wear(recipe, batch);
         NoteCrafted(recipe.ResultId, recipe.ResultCount * batch);
         return true;
     }

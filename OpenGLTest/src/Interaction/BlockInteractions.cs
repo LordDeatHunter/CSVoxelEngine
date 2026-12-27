@@ -61,8 +61,7 @@ internal sealed class BlockInteractions
         Smeltery = new SmelteryInteractions(world, chunkManager, kilns, casting);
         Ladle = new MetalLadle(world, kilns);
         Quench = new QuenchInteraction(world, chunkManager);
-        Upgrades = new StationUpgradeInteraction(world, chunkManager, WriteCellState,
-            (inventory, item, cell) => Give(inventory, item, 1, cell));
+        Upgrades = new StationUpgradeInteraction(world, chunkManager, WriteCellState);
         Fittings = new StationFittingInteraction(world, chunkManager, kilns, () => Edits);
         CokeOvens = new CokeOvenInteraction(world, chunkManager, GiveAll);
         SideConfig = new SideConfigInteraction(world, chunkManager, WriteCellState);

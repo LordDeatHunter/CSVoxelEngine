@@ -845,8 +845,8 @@ tools/                                # asset generators: models, animation clip
   player_shoe_kit.py                  # the shoes' and socks' lofts, texel painting by position, texture packing, .bbmodel writing and fit
                                       #   check; writes nothing
   generate-spring-boots-art.py        # placeholder spring boots art: the items/spring_boots.png icon and the worn model
-  generate-workbench-upgrade-art.py   # the King's Jaw icon, the workbench_saw and workbench_side_jaw models (the plain bench
-                                      #   halves plus elements) and their four workbench_* tiles; USER_TODO.md
+  generate-workbench-upgrade-art.py   # the King's Jaw icon, the workbench_saw, workbench_wirecutter and workbench_side_jaw models (the plain bench
+                                      #   halves plus elements) and their five workbench_* tiles; USER_TODO.md
   lowpoly_kit.py                      # shared by the fish, king crab, saddle, projectile, yeti, mummy, pharaoh and worn armor model generators:
                                       #   lofts, boxes and plates painted texel by texel, packed into one skin and saved as a .bbmodel with its
                                       #   clips and locators; writes nothing

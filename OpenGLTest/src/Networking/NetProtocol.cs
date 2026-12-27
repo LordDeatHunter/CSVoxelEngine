@@ -827,8 +827,11 @@ public static class NetFraming
     /// <see cref="Content.Stations.MachineKind.Cut"/>) hold a stack and a picked recipe among the machines, and an
     /// assembler's picks count the wire recipes; an older peer would pick another recipe or drop the machine.
     /// 237: the works end with the coke ovens (<see cref="Simulation.Smithing.CokeOvenManager"/>) and a kiln carries the
-    /// liquid fuel in its tank; an older peer would misread both.</summary>
-    public const int ProtocolVersion = 237;
+    /// liquid fuel in its tank; an older peer would misread both.
+    /// 238: the works end with the tools on the crafting stations
+    /// (<see cref="Simulation.WorkStations.StationToolManager"/>), and a click in a station's window takes one off
+    /// (<see cref="NetIntentKind.TakeStationTool"/>); an older peer would misread the first and refuse the second.</summary>
+    public const int ProtocolVersion = 238;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

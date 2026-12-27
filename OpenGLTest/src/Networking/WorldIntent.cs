@@ -195,6 +195,12 @@ public enum NetIntentKind : byte
     /// and applies it (<see cref="Interaction.OrbTableInteraction.Apply"/>); the table reaches every client on the station
     /// snapshot, the orbs moved by the inventory snapshot. Edits no cell.</summary>
     OrbTable = 40,
+
+    /// <summary>A click on a tool in a crafting station's window (protocol 238): takes the tool of one upgrade off the
+    /// station at the cell the intent names, either half, into the inventory. The server judges the reach, the room and
+    /// that the tool is still there (<see cref="Interaction.Upgrades.StationUpgradeInteraction.TryTake"/>); nothing is
+    /// predicted, so the cells reach every client as any change does and the tool by the inventory snapshot.</summary>
+    TakeStationTool = 41,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -265,6 +271,7 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.MapTeleport"/>: the column to go to, as a cell (its height is not read).</item>
 /// <item><see cref="NetIntentKind.OrbTable"/>: the table's cell and the move (<see cref="TableMove"/>): its action
 /// (<see cref="Material"/>), orb item (<see cref="Recipe"/>) and value (<see cref="Slot"/>).</item>
+/// <item><see cref="NetIntentKind.TakeStationTool"/>: the station's cell and the upgrade's row (<see cref="Slot"/>).</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -301,7 +308,8 @@ public readonly record struct WorldIntent(
     /// server answers it with an inventory snapshot.</summary>
     public bool PredictsInventory =>
         Kind is NetIntentKind.Place or NetIntentKind.Use or NetIntentKind.Throw or NetIntentKind.Forge
-            or NetIntentKind.Shoot or NetIntentKind.FishBait or NetIntentKind.OrbTable;
+            or NetIntentKind.Shoot or NetIntentKind.FishBait or NetIntentKind.OrbTable
+            or NetIntentKind.TakeStationTool;
 
     /// <summary>Whether the intent may only be sent at the edit rate
     /// (<see cref="NetworkConfig.NetEditIntentsPerSecond"/>). A cast draws one edit token too, as a
@@ -313,7 +321,8 @@ public readonly record struct WorldIntent(
             or NetIntentKind.Shoot or NetIntentKind.SideConfig or NetIntentKind.AirJump or NetIntentKind.PickRecipe
             or NetIntentKind.FishCast or NetIntentKind.FishReel or NetIntentKind.FishBait
             or NetIntentKind.ScanComplete or NetIntentKind.ChargeRelease
-            or NetIntentKind.RailStrike or NetIntentKind.MapTeleport or NetIntentKind.OrbTable;
+            or NetIntentKind.RailStrike or NetIntentKind.MapTeleport or NetIntentKind.OrbTable
+            or NetIntentKind.TakeStationTool;
 
     public static WorldIntent BreakStart(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakStart, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
@@ -463,6 +472,9 @@ public readonly record struct WorldIntent(
     public static WorldIntent OrbTable(Vector3 eye, Vector3 direction, (int X, int Y, int Z) cell, Interaction.OrbTableMove move) =>
         new(NetIntentKind.OrbTable, eye, direction, cell.X, cell.Y, cell.Z, HasCell: true, Slot: move.Value,
             Recipe: move.Id, Material: (byte)move.Action);
+
+    public static WorldIntent TakeStationTool(Vector3 eye, Vector3 direction, (int X, int Y, int Z) cell, int upgrade) =>
+        new(NetIntentKind.TakeStationTool, eye, direction, cell.X, cell.Y, cell.Z, HasCell: true, Slot: upgrade);
 
     /// <summary>The move an <see cref="NetIntentKind.OrbTable"/> intent makes.</summary>
     public Interaction.OrbTableMove TableMove => new((Interaction.OrbTableAction)Material, Recipe, Slot);

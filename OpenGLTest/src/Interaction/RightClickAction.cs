@@ -458,6 +458,13 @@ internal sealed class RightClickAction
             outcome = RightClickOutcome.Workbench;
             return true;
         }
+        // ...and, for a crouched click that did nothing else, so does the window of the tools on it
+        if (Interactions.Upgrades.TryOpen(maxDistance, player, out var stationCell))
+        {
+            LastStationToolsCell = stationCell;
+            outcome = RightClickOutcome.StationTools;
+            return true;
+        }
         // An empty hand on a sign writes on it, the local player's own business too
         if (SignInteraction.TryOpen(_world.GetChunkManager(), maxDistance, player, out var signCell))
         {
@@ -594,6 +601,10 @@ internal sealed class RightClickAction
 
     /// <summary>The smeltery cell the newest <see cref="RightClickOutcome.MetalList"/> claim named.</summary>
     internal System.Numerics.Vector3 LastMetalListCell { get; private set; }
+
+    /// <summary>The cell of the crafting station's half the newest <see cref="RightClickOutcome.StationTools"/> claim
+    /// named.</summary>
+    internal (int X, int Y, int Z) LastStationToolsCell { get; private set; }
 
     /// <summary>The cell of the sign the newest <see cref="RightClickOutcome.Sign"/> claim named.</summary>
     internal (int X, int Y, int Z) LastSignCell { get; private set; }

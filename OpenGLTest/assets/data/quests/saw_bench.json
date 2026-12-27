@@ -1,6 +1,6 @@
 {
   "title": "Saw Bench",
-  "description": "Right-click your workbench with the handsaw to lay it on the bench, then saw a log into sixteen planks there. Slabs, stairs, doors, fences, shafts, gears and the wooden shield are all cut at a workbench with a saw. Crouch and right-click with an empty hand to take it back.",
+  "description": "Right-click your workbench with the handsaw to lay it on the bench, then saw a log into sixteen planks there. Slabs, stairs, doors, fences, shafts, gears and the wooden shield are all cut at a workbench with a saw. Each cut wears the saw a little. Crouch and right-click the bench to see the tools on it and take one back.",
   "icon": "item/bronze_handsaw",
   "page": "metalworks",
   "pos": [17, 6],

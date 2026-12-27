@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Models;
+using VoxelEngine.Items;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Content.Stations;
@@ -49,20 +51,26 @@ internal static class StationUpgradeParser
                 throw new InvalidOperationException(
                     $"Block '{path}' has upgrade '{row.Name}' with a sideModel but no sideHalf to show it on.");
             upgrades[i] = new StationUpgrade(row.Name, i, itemId, row.Tag,
-                row.Label ?? Inventory.DisplayName(itemId), OptionalModel(row.Model, path, resolveModel), sideModel);
+                row.Label ?? Inventory.DisplayName(itemId), OptionalModel(row.Model, path, resolveModel), sideModel,
+                row.Assembler == true);
         }
         return upgrades;
     }
 
     /// <summary>Refuses an upgrade whose tag is not loaded or has no members, so a typo never leaves an upgrade only its
-    /// item sets. Runs after the tags.</summary>
+    /// item sets, and one an assembler works whose tool has no durability to wear there. Runs after the tags.</summary>
     internal static void ValidateTags()
     {
         foreach (var type in BlockType.Types.Values)
         foreach (var upgrade in type.Upgrades)
+        {
             if (upgrade.Tag != null && (!ContentRegistry.Tags.TryGetValue(upgrade.Tag, out var members) || members.Count == 0))
                 throw new InvalidOperationException(
                     $"Block '{type.Name}' has upgrade '{upgrade.Name}' naming tag '{upgrade.Tag}', which has no loaded members.");
+            if (upgrade.Assembler && upgrade.WornIngredient.AcceptedIds.Any(id => ItemRegistry.TryGet(id) is not { MaxDurability: > 0 }))
+                throw new InvalidOperationException(
+                    $"Block '{type.Name}' lets an assembler work upgrade '{upgrade.Name}', whose tool has no durability to wear.");
+        }
     }
 
     private static BlockModel? OptionalModel(JsonElement model, string path, Func<JsonElement, string, BlockModel> resolve) =>

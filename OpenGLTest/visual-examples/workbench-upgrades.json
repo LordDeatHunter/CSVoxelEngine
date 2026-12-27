@@ -3,8 +3,8 @@
   // Shots land in visual/workbench-upgrades/. On workbench.json's grass (ground 13) a flier sets a bench down, films it
   // plain, opens the Wooden Gear's craft card (it asks for a workbench with a saw), lays the handsaw on the bench with a
   // right-click (the main half shows it), films the card again (the saw line is gone), clamps the King's Jaw on (the side
-  // half shows it), films the bench with both from the front and the side and the Goggles card, then takes the jaw back
-  // with a crouched empty hand. Creative, so the clicks spend nothing. Every click after the first aims from the plain
+  // half shows it), films the bench with both from the front and the side and the Goggles card
+  // (workbench-tools.json films the wirecutter and the window that takes them off). Creative, so the clicks spend nothing. Every click after the first aims from the plain
   // shot's pose, whose ray meets the main half (the first click replaced tall grass, so the bench sits a cell past it).
   "steps": [
     { "op": "creative", "on": true },
@@ -83,15 +83,6 @@
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "card-with-jaw" },
     { "op": "panel", "open": false },
-    { "op": "wait", "seconds": 0.3 },
-
-    // A crouched empty hand takes the last one (the jaw) back
-    { "op": "teleport", "pos": [148.5, 15.2, 280.2], "yaw": -90, "pitch": -28 },
-    { "op": "wait", "seconds": 0.5 },
-    { "op": "select", "slot": 9 },
-    { "op": "place", "sneak": true },
-    { "op": "teleport", "pos": [148.5, 15.2, 280.2], "yaw": -90, "pitch": -28 },
-    { "op": "wait", "seconds": 1 },
-    { "op": "screenshot", "name": "jaw-taken-back", "hideHud": true }
+    { "op": "wait", "seconds": 0.3 }
   ]
 }

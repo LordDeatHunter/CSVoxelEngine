@@ -696,6 +696,10 @@ empty. Then, by kind:
   infuse or stop, put or take orbs) at the named cell, refused when that is no orb table or out of the player's reach. Orbs
   come from and go to the player's own server inventory (answered with its snapshot; what does not fit drops), the table
   reaches every client on the station snapshot. Rate-limited, edits no cell.
+- **TakeStationTool** (protocol 238) — `StationUpgradeInteraction.TryTake`: a click on a tool in a crafting station's window,
+  by the cell of either half and the upgrade's row. Refused out of reach, with no room for it in the player's server
+  inventory, or once the tool is gone, so of two players clicking it one gets it. Not predicted; the cells go out as any
+  edit and the tool comes with the inventory snapshot. Rate-limited.
 
 Every intent is answered, in order: an intent that can edit cells gets a `BlockCorrection` with
 the authoritative state of the 3x3x3 cells around its named cell (within edit reach), so whatever
@@ -888,9 +892,13 @@ cheese wheel is a `Hammer` intent, which the server runs as the wheel's `stageWo
 
 **The wire machines (version 235).** A spring coiler and a cutter ride the machines' rows of the station snapshot like a
 sawmill (what they hold, progress, pick, side roles), and a pick is an index into the kind's recipe list, which the assembler's
-wire recipes lengthened. A tool a recipe wears is worn by the server's craft and comes back in the inventory sync.
-`GameServerTests.ARemotePlayerFeedsAWireMachineAndEveryClientSeesItWork`,
-`GameServerTests.AClientCutsWireAtAWorkbenchAndItsCutterWearsOnTheServerAndInItsMirror`.
+wire recipes lengthened.
+`GameServerTests.ARemotePlayerFeedsAWireMachineAndEveryClientSeesItWork`.
+
+**The tools on a workbench (version 238).** The works in the station snapshot end with the tools lying on the crafting stations
+(`StationToolManager.WriteNet`), after the tap holes. The server's craft wears the tool and takes a broken one off the bench; the
+crafting client wears its mirror the same way and leaves the cell and the sound to the server.
+`GameServerTests.AClientsCraftWearsTheBenchsToolAndOnlyOneOfTwoClientsTakesItOff`.
 
 **The coke ovens (version 237).** The works in the station snapshot end with the coke ovens (`CokeOvenSnapshots.Write`: load, fuel,
 fire, progress, products and creosote), after the aging blocks, and each kiln's record carries the ml in its tank after its fuel

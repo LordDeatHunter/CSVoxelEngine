@@ -322,18 +322,18 @@ internal sealed class LocalPlayer
     /// <summary>Rescans the crafting stations round the local player's eye every
     /// <see cref="PlayerConfig.CraftingStationScanSeconds"/>, in singleplayer and on a client alike, so the Craft tab
     /// offers a station's recipes beside one (<see cref="CraftingStations"/>).</summary>
-    internal void UpdateCraftingStations(float deltaTime, ChunkManager chunkManager)
+    internal void UpdateCraftingStations(float deltaTime)
     {
         _stationScanClock -= deltaTime;
-        if (_stationScanClock <= 0f) ScanCraftingStations(chunkManager);
+        if (_stationScanClock <= 0f) ScanCraftingStations();
     }
 
     /// <summary>Rescans them at once: opening the [E] panel does, since a panel that pauses the world stops the
     /// clocked scan.</summary>
-    internal void ScanCraftingStations(ChunkManager chunkManager)
+    internal void ScanCraftingStations()
     {
         _stationScanClock = PlayerConfig.CraftingStationScanSeconds;
-        CraftingStations.Refresh(Inventory.NearStations, chunkManager, Camera.Position);
+        _world.Interactions.Upgrades.RefreshNear(Inventory, Camera.Position);
     }
 
     /// <summary>

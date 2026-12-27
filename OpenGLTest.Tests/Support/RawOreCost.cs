@@ -80,7 +80,9 @@ public sealed class RawOreCost
                 ? Of(coil.InputId).Times((double)coil.Ingredients[0].Count / coil.ResultCount).Via("coil")
                 : Cost.None;
         var total = Cost.None;
-        foreach (var ingredient in recipe.Ingredients)
+        // A bench's wirecutter wears like an ingredient of the wire it cuts
+        var spent = recipe.Upgrade is { Assembler: true } cutter ? recipe.Ingredients.Append(cutter.WornIngredient) : recipe.Ingredients;
+        foreach (var ingredient in spent)
         {
             // A tool the recipe only wears costs the share of it one craft wears off
             var (cheapest, takes) = ingredient.AcceptedIds

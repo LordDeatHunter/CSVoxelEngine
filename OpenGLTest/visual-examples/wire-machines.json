@@ -5,7 +5,7 @@
   // cutter by item pipe, climbs and drops into the coiler's top, and the springs leave by pipe into a chest. "line": the whole line at work;
   // "cutter_a"/"cutter_b" and "coiler_a"/"coiler_b": each machine twice, half a second apart, its parts moved on;
   // "cutter_label", "coiler_label": their look-at labels; "springs": the chest at the end. Then, out of creative, a
-  // workbench, a wirecutter and four copper plates: "card", Copper Wire on the crafting card with the wirecutter's uses.
+  // workbench with a wirecutter on it (its state bit) and four copper plates: "card", Copper Wire on the crafting card.
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
@@ -34,7 +34,7 @@
     { "op": "setblock", "pos": [149, 14, 278], "block": "item_pipe" },
     { "op": "setblock", "pos": [149, 14, 279], "block": "wooden_chest" },
     { "op": "setblock", "pos": [149, 15, 272], "block": "wooden_chest" },
-    { "op": "setblock", "pos": [153, 14, 270], "block": "workbench" },
+    { "op": "setblock", "pos": [153, 14, 270], "block": "workbench", "state": 16 },
     { "op": "wait", "seconds": 1 },
     { "op": "chestfill", "pos": [149, 15, 272], "block": "item/copper_plate", "count": 32 },
     { "op": "select", "slot": 8 },
@@ -65,7 +65,6 @@
     { "op": "screenshot", "name": "springs" },
     { "op": "chest", "open": false },
     { "op": "panel", "open": false },
-    { "op": "give", "block": "item/wirecutter", "count": 1 },
     { "op": "give", "block": "item/copper_plate", "count": 4 },
     { "op": "teleport", "pos": [153.5, 15.6, 272.5], "yaw": -90, "pitch": -30 },
     { "op": "creative", "on": false },

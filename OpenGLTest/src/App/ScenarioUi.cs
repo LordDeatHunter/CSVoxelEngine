@@ -35,7 +35,8 @@ namespace VoxelEngine.App;
 /// </summary>
 internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arcanaInput, WaystoneInput waystoneInput,
     ForgeInput forgeInput, ChatInput chatInput, QuestBookInput questBook, MapInput map, SideConfigInput sideConfig,
-    OrbTableInput orbTable, FishingInput fishing, BookInput book, CompassPanelInput compassPanel, ScenarioMenus menus)
+    OrbTableInput orbTable, FishingInput fishing, BookInput book, CompassPanelInput compassPanel, StationToolsInput stationTools,
+    ScenarioMenus menus)
     : IScenarioUi
 {
     public void Menu(string page, bool sample, string? backdrop, string? tab, float? progress, CharacterPageStep? character) =>
@@ -455,6 +456,28 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         }
         // The input's per-frame check (the wrench, the reach) runs in GameplayInput, which a scenario bypasses
         sideConfig.Update(world);
+    }
+
+    public void StationTools(string action, Vector3? cell, int slot)
+    {
+        var world = RequirePlaying("stationtools");
+        if (action == "open") stationTools.Open(world, cell!.Value.BlockCell());
+        if (!stationTools.IsOpen)
+            throw new InvalidOperationException(action == "open" ? $"{cell} is no station with tools in reach." : "no station's tools are open.");
+        var slots = stationTools.View.Slots.Count;
+        if (slot >= slots) throw new InvalidOperationException($"the station has {slots} tool slots.");
+        switch (action)
+        {
+            case "take":
+                stationTools.Take(world, slot);
+                break;
+            case "hover":
+                stationTools.Hover(slot);
+                break;
+            case "close":
+                stationTools.Close();
+                break;
+        }
     }
 
     public void OrbTable(string action, Vector3? cell, string? name, int count)

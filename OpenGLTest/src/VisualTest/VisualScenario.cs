@@ -710,6 +710,7 @@ public sealed class VisualScenario
             "fish" => ReadFish(element, index),
             "book" => ReadBook(element, index),
             "sideconfig" => ReadSideConfig(element, index),
+            "stationtools" => ReadStationTools(element, index),
             "orbtable" => ReadOrbTable(element, index),
             "chat" => ReadChat(element, index),
             "quests" => ReadQuests(element, index),
@@ -785,7 +786,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, garden, gardenplay, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, statue, statuecrumble, kiln, bloomery, anvil, hammer, vat, forge, orbtable, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, waypoint, compass, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, garden, gardenplay, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, statue, statuecrumble, kiln, bloomery, anvil, hammer, vat, forge, stationtools, orbtable, chest, chestrow, amount, chestwobble, waystone, chat, quests, map, waypoint, compass, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
         };
     }
 
@@ -1100,6 +1101,22 @@ public sealed class VisualScenario
                     : throw new InvalidOperationException($"Step {index + 1}: sideconfig pick needs a \"recipe\" name or \"auto\"."),
             },
             _ => new VisualStep { Op = "sideconfig", Action = action },
+        };
+    }
+
+    // stationtools drives a crafting station's window of tools like a player's clicks: "action" open (with "pos" [x, y, z],
+    // a cell of the station), hover and take (with "slot", 1-based) or close.
+    private static VisualStep ReadStationTools(JsonElement element, int index)
+    {
+        var action = ReadChoice(element, index, "stationtools", "action", ["open", "hover", "take", "close"]);
+        return new VisualStep
+        {
+            Op = "stationtools",
+            Action = action,
+            Pos = action == "open" ? ReadPos(element, index, "stationtools") : null,
+            Row = action is not ("hover" or "take") ? 1
+                : element.TryGetProperty("slot", out var slot) && slot.TryGetInt32(out var s) && s >= 1 ? s
+                : throw new InvalidOperationException($"Step {index} (stationtools) needs 'slot', a 1-based slot of the window."),
         };
     }
 
