@@ -185,7 +185,8 @@ internal sealed class TerrainPasses : IDisposable
 
     // Reused across frames, like _visibleChunks / _visibleRegions
     private readonly List<(Chunk chunk, float distSq)> _translucentChunks = new(256);
-    private readonly List<(LodRegion region, float distSq)> _translucentRegions = new(256);
+    // Far: every pixel of its sheet lies past WaterFancyFarBlocks, so none ever samples the mirror
+    private readonly List<(LodRegion region, float distSq, bool far)> _translucentRegions = new(256);
 
     // Whether anything the translucent pass will draw is actually water, recomputed by
     // CullWater once a frame. Glass alone does not turn the water-only passes back on.
@@ -265,7 +266,9 @@ internal sealed class TerrainPasses : IDisposable
 
             var center = (min + max) * 0.5f;
             var regionDistSq = Vector3.DistanceSquared(center, camPos);
-            _translucentRegions.Add((region, regionDistSq));
+            var dx = MathF.Max(0f, MathF.Max(min.X - camPos.X, camPos.X - max.X));
+            var dz = MathF.Max(0f, MathF.Max(min.Z - camPos.Z, camPos.Z - max.Z));
+            _translucentRegions.Add((region, regionDistSq, dx * dx + dz * dz > fancyFarSq));
             // A LOD region's translucent mesh is only ever the water sheet
             _waterVisible = true;
             if (regionDistSq <= fancyFarSq)
@@ -300,7 +303,7 @@ internal sealed class TerrainPasses : IDisposable
     internal bool CopiedSceneDepth { get; private set; }
 
     /// <summary>
-    /// Draws every fluid surface — chunk water first, then the far LOD's water sheets — in one
+    /// Draws every fluid surface — the far LOD's water sheets, chunk water, then the nearer LOD sheets — in one
     /// blended pass after the whole opaque world, so terrain, drops and TNT behind the water
     /// show through it. Depth writing stays on: water bodies are at most a couple of layers
     /// deep from any viewpoint, and writing depth is what makes the chunk-vs-LOD overlap at
@@ -334,7 +337,12 @@ internal sealed class TerrainPasses : IDisposable
         _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
         _gl.DepthMask(true);
 
-        // Brackets the chunk translucent and the LOD water draws: did any of their pixels pass the
+        // The LOD water sheets ride the same program, the same ring and the same cutout-free state the chunk water uses;
+        // only the pool VAO differs. Those past the mirror's reach first, being behind everything else, and outside the
+        // query: seen or not, they never want the mirror
+        DrawLodWater(far: true);
+
+        // Brackets the chunk translucent and the nearer LOD water draws: did any of their pixels pass the
         // depth test (see WaterSight)? Only near water feeds the mirror, so only then is it asked.
         var askSight = _nearWaterVisible;
         if (askSight)
@@ -352,23 +360,26 @@ internal sealed class TerrainPasses : IDisposable
 
         _owner.TranslucentChunks.Draw(_owner.ChunkDraws, _owner.TranslucentChunkGeometry.Vao);
 
-        // The LOD water sheets ride the same program, the same ring and the same cutout-free
-        // state the chunk water just used; only the pool VAO differs. Chunk translucent first,
-        // LOD water second, exactly as before.
-        var waterRuns = 0;
-        foreach (var (region, _) in _translucentRegions) waterRuns += region.WaterRuns.Count;
-        _owner.ChunkDraws.BeginPass(waterRuns);
-
-        foreach (var (region, _) in _translucentRegions)
-            region.AddWaterDraws(_owner.ChunkDraws, region.FadeAlpha);
-
-        _owner.TranslucentChunks.Draw(_owner.ChunkDraws, _owner.LodGeometry.Vao);
+        DrawLodWater(far: false);
 
         if (askSight)
         {
             _gl.EndQuery(QueryTarget.AnySamplesPassedConservative);
             _sightSlot = (_sightSlot + 1) % SightRing;
         }
+    }
+
+    private void DrawLodWater(bool far)
+    {
+        var runs = 0;
+        foreach (var (region, _, isFar) in _translucentRegions)
+            if (isFar == far) runs += region.WaterRuns.Count;
+        if (runs == 0) return;
+
+        _owner.ChunkDraws.BeginPass(runs);
+        foreach (var (region, _, isFar) in _translucentRegions)
+            if (isFar == far) region.AddWaterDraws(_owner.ChunkDraws, region.FadeAlpha);
+        _owner.TranslucentChunks.Draw(_owner.ChunkDraws, _owner.LodGeometry.Vao);
     }
 
     private readonly List<(LodRegion region, float distSq)> _visibleRegions = new(256);
