@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
+using VoxelEngine.Player;
 using VoxelEngine.Simulation;
 using VoxelEngine.WorldGen;
 using Xunit;
@@ -13,7 +15,8 @@ namespace VoxelEngine.Tests.Entities.Wildlife;
 /// <summary>
 /// The animals a player keeps, while still wild: each comes for its own food in a player's hand and stops short of them,
 /// and turns away from it once wronged; a wronged cow or goat bolts, a wronged buffalo goes for whoever did it however near
-/// somebody else stands, and lets it go in the end.
+/// somebody else stands, and lets it go in the end. Food wins one over in stages (<see cref="FoodTrust"/>): it bolts from
+/// whoever comes at it too fast while it is wary, forgets it once left alone, and lets a sneaking one walk up.
 /// </summary>
 public sealed class LivestockTests
 {
@@ -73,6 +76,91 @@ public sealed class LivestockTests
 
         Assert.InRange(Gap(animal, player), animal.BodyHalfExtent, TamingConfig.LureStopBlocks + 2f);
         Assert.Equal(0, player.DamageTaken);
+    }
+
+    [Theory]
+    [InlineData(Deer.CowName)]
+    [InlineData(Deer.GoatName)]
+    [InlineData(Boar.BuffaloName)]
+    [InlineData("mouse")]
+    [InlineData(Dragonfly.EntityName)]
+    public void AWaryOneBoltsFromARushAndTrustsAgainOnceLeftAlone(string name)
+    {
+        var (manager, animal) = Wild(name, 16f);
+        var chunks = Ground();
+        var player = PlayerAt(21f, 8f, FoodOf(animal));
+
+        Run(manager, chunks, [player], 0.2f);
+        Assert.Equal(FoodMood.Wary, animal.FoodMood);
+        player.Velocity = new Vector3(-PlayerPhysics.BaseSpeed, 0f, 0f);
+        Run(manager, chunks, [player], TamingConfig.SpookReactSeconds + 0.2f);
+        Assert.Equal(FoodMood.Spooked, animal.FoodMood);
+        player.Velocity = Vector3.Zero;
+        var before = Gap(animal, player);
+        Run(manager, chunks, [player], 1f);
+        Assert.True(Gap(animal, player) > before + 1f, "it should run from whoever rushed it");
+
+        // Left alone it is plainly wild again, and the food wins it over from the start
+        player.Eye += new Vector3(40f, 0f, 0f);
+        Run(manager, chunks, [player], TamingConfig.SpookCalmSeconds + 0.5f);
+        Assert.Equal(FoodMood.None, animal.FoodMood);
+        player.Eye = StubTarget.EyeAt(new Vector3(animal.Position.X + 5f, 1f, animal.Position.Z));
+        Run(manager, chunks, [player], 0.2f);
+        Assert.Equal(FoodMood.Wary, animal.FoodMood);
+        Assert.Equal(0, player.DamageTaken);
+    }
+
+    [Fact]
+    public void ASneakingHolderWinsItAndTheFoodPutAwayLosesItAfterAMoment()
+    {
+        var (manager, goat) = Wild(Deer.GoatName);
+        var chunks = Ground();
+        var food = FoodOf(goat);
+        var player = PlayerAt(16f, 8f, food);
+        var pace = PlayerPhysics.BaseSpeed * PlayerConfig.SneakSpeedFactor;
+
+        player.IsSneaking = true;
+        player.Velocity = new Vector3(-pace, 0f, 0f);
+        var drops = new DropManager();
+        for (var t = 0f; Gap(goat, player) > 3f && t < 5f; t += Dt)
+        {
+            player.Eye += player.Velocity * Dt;
+            manager.Update(Dt, chunks, drops, [player]);
+        }
+        Assert.Equal(FoodMood.Wary, goat.FoodMood);
+        player.Velocity = Vector3.Zero;
+        Run(manager, chunks, [player], TamingConfig.WarySeconds);
+        Assert.Equal(FoodMood.Hungry, goat.FoodMood);
+
+        // Hungry, it is past being scared; the food gone it bolts, though not at once
+        player.Velocity = new Vector3(-PlayerPhysics.BaseSpeed, 0f, 0f);
+        Run(manager, chunks, [player], 1f);
+        Assert.Equal(FoodMood.Hungry, goat.FoodMood);
+        player.Velocity = Vector3.Zero;
+        player.HeldItem = 0;
+        Run(manager, chunks, [player], TamingConfig.FoodGraceSeconds * 0.5f);
+        Assert.Equal(FoodMood.Hungry, goat.FoodMood);
+        Run(manager, chunks, [player], TamingConfig.FoodGraceSeconds + 1f);
+        Assert.Equal(FoodMood.None, goat.FoodMood);
+        Assert.True(Assert.IsType<Deer>(goat).IsFleeing);
+    }
+
+    [Fact]
+    public void AMouseBegsBeforeItsFoodOnAClientToo()
+    {
+        var (manager, mouse) = Wild(SkittishCritter.MouseName);
+        var mirror = Wild(SkittishCritter.MouseName).Animal;
+        var standing = mirror.Animation.LocalTransform("Torso");
+        var player = PlayerAt(11f, 8f, FoodOf(mouse));
+
+        Run(manager, Ground(), [player], TamingConfig.WarySeconds + 4f);
+        mirror.MirrorNetPosture(mouse.NetPosture);
+        for (var t = 0f; t < 1f; t += Dt) mirror.AnimateMirror(Dt);
+        Assert.NotEqual(standing, mirror.Animation.LocalTransform("Torso"));
+
+        player.HeldItem = 0;
+        Run(manager, Ground(), [player], TamingConfig.FoodGraceSeconds + 0.5f);
+        Assert.Equal(0, mouse.NetPosture);
     }
 
     [Theory]

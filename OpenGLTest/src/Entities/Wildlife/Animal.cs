@@ -28,7 +28,12 @@ public abstract class Animal : RealmMob
     /// <summary>The bit of the wire posture (<see cref="NetPosture"/>) that says a species that sleeps is asleep.</summary>
     public const byte AsleepBit = 0x80;
 
+    /// <summary>The bit of the wire posture that says a species that can be tamed pleads for the food it is shown
+    /// (<see cref="FoodTrust.IsPleading"/>).</summary>
+    public const byte PleadingBit = 0x40;
+
     private readonly AnimalSleep? _sleep;
+    private readonly FoodTrust? _trust;
     private bool _running;
 
     /// <param name="moveSpeed">The speed its walk (or fly) clip is authored at.</param>
@@ -37,6 +42,7 @@ public abstract class Animal : RealmMob
         : base(type, position, moveSpeed, spawnIn, flight)
     {
         if (type.Milk != null) Milk = new MilkStore(type.Milk);
+        if (type.Tame != null) _trust = new FoodTrust(type.Tame);
         if (Animation.HasClip(SleepClip))
             _sleep = new AnimalSleep(Roll(WildlifeConfig.SleepNightFactorMin, WildlifeConfig.SleepNightFactorMax));
     }
@@ -77,7 +83,7 @@ public abstract class Animal : RealmMob
     {
         if (_sleep == null) return;
         var called = Bond is { } bond && PetFollow.Goal(this, PetFollow.OwnerOf(bond, Position, targets)) != null;
-        if (_sleep.Tick(night, RestsEasy && !called && !IsDying, IsDisturbedBy(targets), deltaTime)) ApplyRest();
+        if (_sleep.Tick(night, RestsEasy && !called && !IsDying && FoodMood == FoodMood.None, IsDisturbedBy(targets), deltaTime)) ApplyRest();
     }
 
     /// <summary>The looping clip a tamed animal of a kind with a pose of its own stays in (a mouse up on its hind legs,
@@ -92,7 +98,11 @@ public abstract class Animal : RealmMob
     private bool WantsToSettle => Bond is { Staying: true, Ridden: false } && !IsBeingMilked && !IsDying && StayPose != null;
 
     // The clip it lies or sits still in right now, null while it is up
-    private string? RestingClip => IsAsleep ? SleepClip : Bond is { Settled: true } ? StayPose : null;
+    private string? RestingClip =>
+        IsAsleep ? SleepClip
+        : Bond is { Settled: true } ? StayPose
+        : _trust is { IsPleading: true } && Animation.HasClip(StayClip) ? StayClip
+        : null;
 
     /// <summary>
     /// One frame of a tamed animal's staying: standing still on the ground it settles into its <see cref="StayPose"/>
@@ -195,32 +205,87 @@ public abstract class Animal : RealmMob
     /// <summary>Whether it was hurt lately, which makes a wild one deaf to the food it is shown (it is no lure then).</summary>
     public bool IsSoured => _souredSeconds > 0f;
 
+    /// <summary>How a wild one stands toward the player whose food it sees (<see cref="FoodTrust"/>); one fed a moment ago
+    /// is past being wary. None for a tamed or a soured one (<see cref="IsSoured"/>). Authoritative side.</summary>
+    public FoodMood FoodMood =>
+        _trust == null || IsTamed || IsSoured ? FoodMood.None : IsFedCalm ? FoodMood.Hungry : _trust.Mood;
+
+    /// <summary>From how far off it minds its food in a player's hand, in blocks.</summary>
+    public virtual float LureRange => TamingConfig.LureRangeBlocks;
+
     /// <summary>
-    /// Whether <paramref name="target"/> wins it over with food for now: it holds out one of the kind's foods
-    /// (<see cref="EntityType.Tame"/>), or the animal was fed a moment ago, and it was not hurt lately
-    /// (<see cref="IsSoured"/>). A lured walker comes up to the holder (<see cref="LureMove"/>), a lured dragonfly hovers in
-    /// front of them instead of biting.
+    /// Whether <paramref name="target"/> wins it over with food for now: it is wary of them or hungry for what they hold
+    /// (<see cref="FoodMood"/>), or was fed a moment ago, and it was not hurt lately (<see cref="IsSoured"/>). It then neither
+    /// flees nor attacks them: a walker does what <see cref="HeedFood"/> says, a dragonfly hovers.
     /// </summary>
     public bool IsLuredBy(IMobTarget target) =>
-        !IsSoured && (IsFedCalm || Type.Tame?.Accepts(target.HeldItem) == true);
+        !IsSoured && (IsFedCalm || (FoodMood is FoodMood.Wary or FoodMood.Hungry && ReferenceEquals(_trust!.Focus, target)));
 
-    /// <summary>Whether anybody within <see cref="TamingConfig.LureRangeBlocks"/> holds out its food, a player no hit can
-    /// hurt included.</summary>
-    protected bool IsCalledByFood(IReadOnlyList<IMobTarget> targets)
+    /// <summary>Whether somebody's food, or the scare whoever held it gave it, is on its mind: a player no hit can hurt
+    /// included.</summary>
+    protected bool IsCalledByFood(IReadOnlyList<IMobTarget> targets) => FoodTargetIn(targets) >= 0;
+
+    /// <summary>Where the player its <see cref="FoodMood"/> is about stands among <paramref name="targets"/>, or -1: it
+    /// minds them however near somebody else stands.</summary>
+    public int FoodTargetIn(IReadOnlyList<IMobTarget> targets) =>
+        FoodMood == FoodMood.None ? -1 : _trust!.FocusIn(targets);
+
+    /// <summary>Whether it runs from somebody who came at it too fast (<see cref="FoodMood.Spooked"/>); far enough off it
+    /// stops and watches them.</summary>
+    protected bool IsBolting => FoodMood == FoodMood.Spooked && !_trust!.IsFarOff;
+
+    /// <inheritdoc />
+    protected override bool FacesTarget => !IsBolting;
+
+    /// <summary>
+    /// One frame of its trust in whoever holds out its food, before the manager asks whom it heeds. Returns whether it was
+    /// spooked just now. Authoritative side.
+    /// </summary>
+    public bool TickFood(IReadOnlyList<IMobTarget> targets, float deltaTime, ChunkManager chunks)
     {
-        if (IsSoured || Type.Tame is not { } tame) return false;
-        for (var i = 0; i < targets.Count; i++)
-            if (!targets[i].IsDead && tame.Accepts(targets[i].HeldItem)
-                && Vector3.DistanceSquared(targets[i].Eye, Position)
-                <= TamingConfig.LureRangeBlocks * TamingConfig.LureRangeBlocks)
-                return true;
-        return false;
+        if (_trust == null) return false;
+        var before = _trust.Mood;
+        var resting = RestingClip;
+        if (IsTamed || IsAsleep || IsDying || IsSoured) _trust.Reset();
+        else _trust.Tick(this, targets, deltaTime, chunks);
+        if (RestingClip != resting) ApplyRest();
+        if (_trust.Mood != before) OnFoodMood(_trust.Mood);
+        if (_trust.TakePlea()) Plead();
+        return _trust.Mood == FoodMood.Spooked && before != FoodMood.Spooked;
     }
 
-    /// <summary>A lured walker's move: up to the food (<paramref name="toward"/> it, <paramref name="dist"/> blocks
+    /// <summary>Called when its trust in whoever holds out its food takes another stage, to drop what it was doing (a bite)
+    /// or start what the stage looks like. Nothing by default.</summary>
+    protected virtual void OnFoodMood(FoodMood mood)
+    {
+    }
+
+    /// <summary>Called now and then while it waits before the food, for a kind without a begging pose
+    /// (<see cref="StayClip"/>) to ask for it with a habit it has. Nothing by default.</summary>
+    protected virtual void Plead()
+    {
+    }
+
+    /// <summary>A lured walker's move: none while it is wary, then up to the food (<see cref="LureMove"/>).</summary>
+    protected Vector3 HeedFood(float dist, Vector3 toward) =>
+        FoodMood == FoodMood.Wary ? Vector3.Zero : LureMove(dist, toward);
+
+    /// <summary>A hungry walker's move: up to the food (<paramref name="toward"/> it, <paramref name="dist"/> blocks
     /// off), stopping an arm's length short of whoever holds it.</summary>
-    protected Vector3 LureMove(float dist, Vector3 toward) =>
-        dist > TamingConfig.LureStopBlocks + BodyHalfWidth ? toward : Vector3.Zero;
+    protected Vector3 LureMove(float dist, Vector3 toward) => dist > LureStop ? toward : Vector3.Zero;
+
+    /// <summary>How near the holder a hungry walker stops, in blocks: a little further once it waits there, so it does not
+    /// follow every shuffle.</summary>
+    internal float LureStop =>
+        TamingConfig.LureStopBlocks + BodyHalfWidth + (_trust is { IsPleading: true } ? TamingConfig.LureSlackBlocks : 0f);
+
+    /// <summary>The move straight away from somebody <paramref name="toward"/> it, turned by <paramref name="veer"/>
+    /// radians.</summary>
+    protected static Vector3 AwayFrom(Vector3 toward, float veer = 0f)
+    {
+        var (sin, cos) = MathF.SinCos(veer);
+        return new Vector3(-(toward.X * cos - toward.Z * sin), 0f, -(toward.X * sin + toward.Z * cos));
+    }
 
     /// <summary>
     /// Somebody standing at <paramref name="from"/> wronged it: a blow, or hands on a wild one's udder. It wakes, turns
@@ -432,7 +497,8 @@ public abstract class Animal : RealmMob
 
         _running = false;
         Animation.CutAction();
-        Animation.SetGait(clip, clip, WalkSpeed, WildlifeConfig.SleepSettleSeconds);
+        Animation.SetGait(clip, clip, WalkSpeed,
+            _trust is { IsPleading: true } ? TamingConfig.PleadSettleSeconds : WildlifeConfig.SleepSettleSeconds);
     }
 
     /// <summary>Puts the locomotion pair an awake animal moves with back, faded in over
@@ -546,14 +612,30 @@ public abstract class Animal : RealmMob
     /// (a perched flyer's idle, a vulture's dive): what a preview that has no server sets (DevStudio). 0 by default.</summary>
     public virtual byte PostureShowing(string clip) => 0;
 
-    /// <summary>The byte a server broadcasts beside the animal: its <see cref="Posture"/>, and for a species that
-    /// sleeps its top bit says whether it is asleep.</summary>
-    public byte NetPosture =>
-        _sleep == null ? Posture : (byte)((Posture & ~AsleepBit) | (IsAsleep ? AsleepBit : 0));
+    /// <summary>The byte a server broadcasts beside the animal: its <see cref="Posture"/>, for a species that sleeps its top
+    /// bit says whether it is asleep, and for one that can be tamed the bit under it whether it pleads for food.</summary>
+    public byte NetPosture
+    {
+        get
+        {
+            var posture = Posture;
+            if (_sleep != null) posture = (byte)((posture & ~AsleepBit) | (IsAsleep ? AsleepBit : 0));
+            if (_trust != null) posture = (byte)((posture & ~PleadingBit) | (_trust.IsPleading ? PleadingBit : 0));
+            return posture;
+        }
+    }
 
     /// <summary>A client's mirror takes the server's <see cref="NetPosture"/>.</summary>
     public void MirrorNetPosture(byte posture)
     {
+        if (_trust != null)
+        {
+            var resting = RestingClip;
+            _trust.MirrorPleading((posture & PleadingBit) != 0);
+            if (RestingClip != resting) ApplyRest();
+            posture = (byte)(posture & ~PleadingBit);
+        }
+
         if (_sleep == null)
         {
             MirrorPosture(posture);

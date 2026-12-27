@@ -19,12 +19,56 @@ public static class TamingConfig
     /// <summary>How far in front of a player's eye a lured flyer holds itself, in blocks.</summary>
     public const float LureHoldBlocks = 2.6f;
 
-    /// <summary>From how far off a wild walker comes for its food in a player's hand, in blocks.</summary>
+    /// <summary>From how far off a wild animal minds its food in a player's hand, in blocks.</summary>
     public const float LureRangeBlocks = 10f;
 
     /// <summary>How far from the holder a lured walker stops, past its own half width, in blocks (the camera's reach to feed
     /// it is longer).</summary>
     public const float LureStopBlocks = 1.6f;
+
+    /// <summary>How much further off the holder may step before a walker waiting before them comes after them, in blocks.</summary>
+    public const float LureSlackBlocks = 0.6f;
+
+    // --- Trust in a player who holds out food (FoodTrust) ---
+    /// <summary>Seconds a wild animal shown its food stands and watches before it comes for it.</summary>
+    public const float WarySeconds = 4f;
+
+    /// <summary>A wary animal is spooked by somebody closing in faster than this, in blocks a second: between a sneak (3.2)
+    /// and a walk (8).</summary>
+    public const float SpookClosingSpeed = 4.5f;
+
+    /// <summary>From how near closing in too fast spooks it, in blocks (horizontally); further off nobody is too fast.</summary>
+    public const float SpookRangeBlocks = 7f;
+
+    /// <summary>Seconds of closing in too fast it takes: a step too many is forgiven.</summary>
+    public const float SpookReactSeconds = 0.35f;
+
+    /// <summary>How far off whoever spooked it must be for it to stop running, in blocks (horizontally).</summary>
+    public const float SpookSafeBlocks = 12f;
+
+    /// <summary>Seconds they must stay that far off before it is plainly wild again.</summary>
+    public const float SpookCalmSeconds = 2f;
+
+    /// <summary>The longest it stays spooked, in seconds, for one that cannot get away (a pen).</summary>
+    public const float SpookMostSeconds = 12f;
+
+    /// <summary>Seconds the food may be out of sight (put away, out of range) before a wary or hungry animal forgets it.</summary>
+    public const float FoodGraceSeconds = 1.5f;
+
+    /// <summary>Seconds between two pleas of an animal waiting before the food, at least and at most.</summary>
+    public const float PleadMinSeconds = 2.5f;
+
+    /// <inheritdoc cref="PleadMinSeconds" />
+    public const float PleadMaxSeconds = 4.5f;
+
+    /// <summary>Seconds it takes to get into its begging pose, for a kind that has one.</summary>
+    public const float PleadSettleSeconds = 0.35f;
+
+    /// <summary>How far a flyer waiting before the food dips and rises, in blocks, and how often a second.</summary>
+    public const float PleadBobBlocks = 0.22f;
+
+    /// <inheritdoc cref="PleadBobBlocks" />
+    public const float PleadBobHz = 0.7f;
 
     // --- Staying ---
     /// <summary>An animal settled where it stays gets up once something moves it faster than this, in blocks per second (a

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities.Taming;
 
 namespace VoxelEngine.Entities.Wildlife;
 
@@ -14,7 +15,8 @@ namespace VoxelEngine.Entities.Wildlife;
 /// manager bills to whoever is still in reach (<see cref="TryTakeStrike"/>, <see cref="InGoreReach"/>). Its anger
 /// outlasts its last sight of the target by <see cref="ChargerTuning.AngerSeconds"/>, or just lasts that long for one
 /// that holds no grudge (the buffalo). The dire boar is provoked by anyone it notices within
-/// <see cref="ChargerTuning.NoticeRangeBlocks"/>. A tamed one is never provoked. Main thread only.
+/// <see cref="ChargerTuning.NoticeRangeBlocks"/>. A tamed one is never provoked. One whose kind can be tamed (the buffalo)
+/// minds its food (<see cref="Animal.FoodMood"/>), and runs from whoever rushes it then. Main thread only.
 /// </summary>
 public sealed class Boar : Animal
 {
@@ -94,7 +96,7 @@ public sealed class Boar : Animal
 
     /// <inheritdoc />
     protected override float GroundSpeedFactor =>
-        IsProvoked && _threatened || IsHurryingHome ? RunSpeed / WalkSpeed : 1f;
+        IsProvoked && _threatened || IsBolting || IsHurryingHome ? RunSpeed / WalkSpeed : 1f;
 
     /// <inheritdoc />
     protected override string RunClip => ChargeClip;
@@ -222,7 +224,8 @@ public sealed class Boar : Animal
     {
         if (!IsProvoked)
         {
-            if (IsLuredBy(target)) return LureMove(dist, toward);
+            if (IsLuredBy(target)) return HeedFood(dist, toward);
+            if (IsBolting) return AwayFrom(toward);
             if (_tuning.NoticeRangeBlocks <= 0f) return Vector3.Zero;
             // Noticing them is what angers a dire boar
             Provoke();
@@ -254,6 +257,19 @@ public sealed class Boar : Animal
         if (_rootIn > 0f || !IsGrounded || Animation.IsActionPlaying) return;
         _rootIn = Roll(WildlifeConfig.BoarRootMinSeconds, WildlifeConfig.BoarRootMaxSeconds);
         StartAttack(RootAction);
+    }
+
+    /// <inheritdoc />
+    protected override void OnFoodMood(FoodMood mood)
+    {
+        if (mood == FoodMood.Wary && IdleActionPlaying) Animation.CutAction();
+    }
+
+    // It noses about at their feet
+    /// <inheritdoc />
+    protected override void Plead()
+    {
+        if (!Animation.IsActionPlaying) StartAttack(RootAction);
     }
 
     /// <inheritdoc />

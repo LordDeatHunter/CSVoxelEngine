@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities.Taming;
 
 namespace VoxelEngine.Entities.Wildlife;
 
@@ -12,7 +13,8 @@ namespace VoxelEngine.Entities.Wildlife;
 /// <see cref="WildlifeConfig.DeerFleeSeconds"/> at <see cref="WildlifeConfig.DeerRunSpeed"/>, veering off
 /// the straight line away so a herd scatters. Left alone it wanders and grazes, and a kin whose tuning has a
 /// <see cref="GrazerTuning.RestShare"/> (the camel, the cow) sometimes lies down to rest instead. One whose kind can be
-/// tamed comes for its food instead of watching or bolting (<see cref="Animal.IsLuredBy"/>). Main thread only.
+/// tamed minds its food instead (<see cref="Animal.FoodMood"/>): it lifts its head at it, comes for it and looks up at
+/// whoever holds it. Main thread only.
 /// </summary>
 public sealed class Deer : Animal
 {
@@ -122,7 +124,7 @@ public sealed class Deer : Animal
     protected override bool ActsThroughAction => true;
 
     /// <summary>Whether the deer is running away.</summary>
-    public bool IsFleeing => _fleeSeconds > 0f;
+    public bool IsFleeing => _fleeSeconds > 0f || IsBolting;
 
     /// <inheritdoc />
     protected override bool FacesTarget => !IsFleeing;
@@ -169,14 +171,14 @@ public sealed class Deer : Animal
     /// <inheritdoc />
     protected override Vector3 Decide(float dist, Vector3 toward, ChunkManager chunks, IMobTarget target)
     {
-        if (!IsFleeing && IsLuredBy(target)) return LureMove(dist, toward);
-        if (dist <= _tuning.FleeRangeBlocks) Bolt();
-        if (IsFleeing)
+        // Its food held out calls the flight off
+        if (IsLuredBy(target))
         {
-            // Away from the player, turned by this flight's veer
-            var (sin, cos) = MathF.SinCos(_veer);
-            return new Vector3(-(toward.X * cos - toward.Z * sin), 0f, -(toward.X * sin + toward.Z * cos));
+            _fleeSeconds = 0f;
+            return HeedFood(dist, toward);
         }
+        if (dist <= _tuning.FleeRangeBlocks) Bolt();
+        if (IsFleeing) return AwayFrom(toward, _veer);
 
         // Inside the alert range: it stands and watches, lifting its head the first time
         if (!_alerted)
@@ -202,15 +204,34 @@ public sealed class Deer : Animal
             StartAttack(GrazeAction);
     }
 
-    // Starts (or keeps up) a flight; a new one picks its own veer and drops whatever clip was playing
+    /// <inheritdoc />
+    protected override void OnFoodMood(FoodMood mood)
+    {
+        if (mood == FoodMood.Spooked) TurnTail();
+        if (mood != FoodMood.Wary) return;
+        _alerted = true;
+        StartAttack(AlertAction);
+    }
+
+    // It looks up at them
+    /// <inheritdoc />
+    protected override void Plead()
+    {
+        if (!Animation.IsActionPlaying) StartAttack(AlertAction);
+    }
+
+    // Starts (or keeps up) a flight
     private void Bolt()
     {
-        if (!IsFleeing)
-        {
-            var spread = WildlifeConfig.DeerFleeVeerDegrees * (MathF.PI / 180f);
-            _veer = (Random.Shared.NextSingle() * 2f - 1f) * spread;
-            Animation.CutAction();
-        }
+        if (!IsFleeing) TurnTail();
         _fleeSeconds = WildlifeConfig.DeerFleeSeconds;
+    }
+
+    // A new flight picks its own veer and drops whatever clip was playing
+    private void TurnTail()
+    {
+        var spread = WildlifeConfig.DeerFleeVeerDegrees * (MathF.PI / 180f);
+        _veer = (Random.Shared.NextSingle() * 2f - 1f) * spread;
+        Animation.CutAction();
     }
 }

@@ -19,7 +19,7 @@ namespace VoxelEngine.Entities.Taming;
 /// </summary>
 internal sealed class TamingInteraction(World world, bool clientMode)
 {
-    // The colors of a tame (a pink ring of hearts) and of a feeding that did not take (a small gray puff)
+    // The colors of a tame (a pink ring of hearts) and of a feeding that did not take or a scare (a small gray puff)
     private static readonly Vector3 TamedColor = new(1f, 0.45f, 0.6f);
     private static readonly Vector3 FedColor = new(0.7f, 0.7f, 0.7f);
     private const float TamedRingRadius = 0.9f;
@@ -144,10 +144,14 @@ internal sealed class TamingInteraction(World world, bool clientMode)
                 world.SpellFx.Emit(SpellFx.Impact(head, TamedColor));
                 break;
             default:
-                world.SpellFx.Emit(SpellFx.Impact(head, FedColor));
+                world.SpellFx.Emit(GrayPuff(animal));
                 break;
         }
     }
+
+    /// <summary>The small gray puff over a wild animal that ate and is still wild, or that was spooked.</summary>
+    internal static SpellFx GrayPuff(Animal animal) =>
+        SpellFx.Impact(animal.Position + new Vector3(0f, animal.BodyHalfHeight, 0f), FedColor);
 
     // A refusal: only the clicking player hears of it (a client shows its own, the server's replay shows nothing)
     private void Refuse(PlayerContext player, string text)

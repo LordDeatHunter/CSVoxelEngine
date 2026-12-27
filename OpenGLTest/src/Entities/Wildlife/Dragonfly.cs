@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities.Taming;
 
 namespace VoxelEngine.Entities.Wildlife;
 
@@ -11,7 +12,8 @@ namespace VoxelEngine.Entities.Wildlife;
 /// <see cref="WildlifeConfig.DragonflyNoticeRangeBlocks"/> is prey: it holds itself over their head and,
 /// off its cooldown with a clear line within <see cref="WildlifeConfig.DragonflyDartRangeBlocks"/>, darts at
 /// their chest in its <c>bite</c> clip, biting at the clip's <see cref="ImpactEvent"/> whoever is within
-/// <see cref="WildlifeConfig.DragonflyBiteReach"/>. Main thread only.
+/// <see cref="WildlifeConfig.DragonflyBiteReach"/>. Shown its food (<see cref="Animal.FoodMood"/>) it bites nobody: it
+/// hovers where it is, then before the holder, and darts off from one who rushes it. Main thread only.
 /// </summary>
 public sealed class Dragonfly : FlyingAnimal
 {
@@ -38,6 +40,7 @@ public sealed class Dragonfly : FlyingAnimal
         WildlifeConfig.DragonflyMinClearanceBlocks, WildlifeConfig.DragonflyBobBlocks, WildlifeConfig.DragonflyBobHz);
 
     private float _biteCooldown = WildlifeConfig.DragonflyFirstBiteDelaySeconds;
+    private float _pleadClock;
 
     public Dragonfly(EntityType type, Vector3 position, bool spawnIn = true) : base(type, position, Tuning, spawnIn)
     {
@@ -103,18 +106,36 @@ public sealed class Dragonfly : FlyingAnimal
 
     /// <inheritdoc />
     public override bool Heeds(IReadOnlyList<IMobTarget> targets) =>
-        !IsTamed && NearestThreatSquared(targets)
-        <= WildlifeConfig.DragonflyNoticeRangeBlocks * WildlifeConfig.DragonflyNoticeRangeBlocks;
+        !IsTamed && (NearestThreatSquared(targets)
+            <= WildlifeConfig.DragonflyNoticeRangeBlocks * WildlifeConfig.DragonflyNoticeRangeBlocks || IsCalledByFood(targets));
+
+    // Meat holds it off from as far as it hunts
+    /// <inheritdoc />
+    public override float LureRange => WildlifeConfig.DragonflyNoticeRangeBlocks;
+
+    // Sitting, it watches from where it sits
+    /// <inheritdoc />
+    protected override bool StaysPerchedNear(IMobTarget target) => FoodMood == FoodMood.Wary;
+
+    // The dart it was in is off
+    /// <inheritdoc />
+    protected override void OnFoodMood(FoodMood mood)
+    {
+        if (mood == FoodMood.Wary && Animation.IsPlaying(BiteClip)) Animation.CutAction();
+    }
 
     /// <inheritdoc />
-    protected override void TickCooldowns(float scaledDelta) =>
+    protected override void TickCooldowns(float scaledDelta)
+    {
         _biteCooldown = MathF.Max(0f, _biteCooldown - scaledDelta);
+        _pleadClock += scaledDelta;
+    }
 
     /// <inheritdoc />
     protected override Vector3 Decide(float dist, Vector3 toward, ChunkManager chunks, IMobTarget target)
     {
-        // Shown its food (or fed a moment ago) it hovers by and does not bite, until it is hurt
-        if (IsLuredBy(target) || IsTamed || IsPerched || _biteCooldown > 0f || dist > WildlifeConfig.DragonflyDartRangeBlocks
+        // Shown its food (or fed a moment ago, or spooked) it does not bite, until it is hurt
+        if (FoodMood != FoodMood.None || IsTamed || IsPerched || _biteCooldown > 0f || dist > WildlifeConfig.DragonflyDartRangeBlocks
             || !SeesTarget(Position, target, chunks))
             return Vector3.Zero;
 
@@ -126,9 +147,10 @@ public sealed class Dragonfly : FlyingAnimal
     /// <inheritdoc />
     protected override void FlyToward(IMobTarget? target, Vector3? wander, float deltaTime, ChunkManager chunks)
     {
-        if (target != null && IsLuredBy(target) && !Animation.IsPlaying(BiteClip))
+        if (target != null && FoodMood != FoodMood.None)
         {
-            Fly(LureSpot(target), chasing: true, MoveFactor, deltaTime, chunks);
+            var speed = IsBolting ? WildlifeConfig.DragonflyDartSpeedFactor : 1f;
+            Fly(FoodGoal(target), chasing: true, speed * MoveFactor, deltaTime, chunks);
             return;
         }
 
@@ -141,6 +163,20 @@ public sealed class Dragonfly : FlyingAnimal
         }
 
         Fly(wander, chasing: false, (wander == null ? 1f : MobConfig.MobWanderSpeedFactor) * MoveFactor, deltaTime, chunks);
+    }
+
+    // Off and up from whoever rushed it; where it is while it watches; before the food, dipping at it, once it is hungry
+    private Vector3 FoodGoal(IMobTarget target)
+    {
+        if (IsBolting)
+        {
+            var away = new Vector3(Position.X - target.Eye.X, 0f, Position.Z - target.Eye.Z);
+            away = away.LengthSquared() > 1e-4f ? Vector3.Normalize(away) : Forward;
+            return Position + away * TamingConfig.SpookSafeBlocks + Vector3.UnitY * WildlifeConfig.DragonflyHoverMaxBlocks;
+        }
+        if (FoodMood != FoodMood.Hungry) return Position;
+        var dip = MathF.Sin(_pleadClock * TamingConfig.PleadBobHz * MathF.Tau) * TamingConfig.PleadBobBlocks;
+        return LureSpot(target) + Vector3.UnitY * dip;
     }
 
     /// <summary>Where a lured dragonfly holds itself: <see cref="TamingConfig.LureHoldBlocks"/> in front of the
