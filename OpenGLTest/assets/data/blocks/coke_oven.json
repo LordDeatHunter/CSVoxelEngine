@@ -14,7 +14,8 @@
     "part": "block/coke_oven_part",
     "key": { "S": "block/stone_bricks", "F": "block/fire_bricks", "B": "block/bronze_plating" },
     "layers": [["SS", "SS"], ["FF", "FF"], ["FF", "FF"], ["BB", "BB"]],
-    // Plinth, firebox, trough, the two steps of the shaft, the cap, its hatch, the vent and the creosote pipe
+    // Plinth, firebox, trough, the two steps of the shaft, the cap, its hatch, the vent, the creosote pipe, the
+    // mouth's frame, the chamber's door and the hatch's handle
     "boxes": [
       { "min": [0, 0, 0], "max": [2, 0.1875, 2] },
       { "min": [0.3125, 0.1875, 0.125], "max": [1.9375, 1.0625, 1.875] },
@@ -25,7 +26,10 @@
       { "min": [0.4375, 3.3125, 0.4375], "max": [1.5625, 3.5, 1.5625] },
       { "min": [0.625, 3.5, 0.5], "max": [1.25, 3.6875, 1.125] },
       { "min": [1.1875, 3.3125, 1.1875], "max": [1.6875, 4, 1.6875] },
-      { "min": [0.0625, 0.8125, 0.875], "max": [0.25, 3.28125, 1.125] }
+      { "min": [0.0625, 0.8125, 0.875], "max": [0.25, 3.28125, 1.125] },
+      { "min": [0.4375, 0.1875, 0], "max": [1.5625, 0.9375, 0.125] },
+      { "min": [0.6875, 1.5, 0.03125], "max": [1.3125, 1.875, 0.1875] },
+      { "min": [0.75, 3.6875, 0.75], "max": [1.125, 3.875, 0.875] }
     ]
   },
   // The batch is up to loadCap charges of one recipe, burnt together: kindleSeconds and then the recipe's seconds a charge

@@ -4,7 +4,7 @@
   "icon": "bloomery",
   "page": "metalworks",
   "pos": [13, 10],
-  "parents": ["fire_bricks", "coke", "masters_tuyere"],
+  "parents": ["coke", "masters_tuyere"],
   "requirements": [
     { "type": "build", "block": "bloomery" }
   ]

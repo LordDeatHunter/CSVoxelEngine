@@ -268,18 +268,19 @@ public sealed class ServerPlayerTests : IDisposable
     public void AScytheSweepOwesOneHarvest()
     {
         var player = new ServerPlayer(1, "Alice", Vector3.Zero);
+        var scythe = ContentRegistry.RequireItem("iron_scythe");
         var swing = PlayerModel.SwordDuration(SwordSwing.ScytheReap);
         // No sweep, no harvest
         Assert.False(player.TryReap());
 
-        Assert.True(player.TryAttack(NetAttackKind.ScytheReap, null, 10.0, 0.0));
+        Assert.True(player.TryAttack(NetAttackKind.ScytheReap, scythe, 10.0, 0.0));
         // The harvest is cut as the sweep lands, once
         Assert.True(player.TryReap());
         Assert.False(player.TryReap());
 
         // The next sweep waits for the whole swing, and a punch in between owes nothing
-        Assert.False(player.TryAttack(NetAttackKind.ScytheReap, null, 10.0 + swing * 0.9, 0.0));
-        Assert.True(player.TryAttack(NetAttackKind.ScytheReap, null, 10.0 + swing, 0.0));
+        Assert.False(player.TryAttack(NetAttackKind.ScytheReap, scythe, 10.0 + swing * 0.9, 0.0));
+        Assert.True(player.TryAttack(NetAttackKind.ScytheReap, scythe, 10.0 + swing, 0.0));
         Assert.True(player.TryAttack(NetAttackKind.Punch, null, 10.0 + swing * 3, 0.0));
         Assert.False(player.TryReap());
     }

@@ -44,8 +44,13 @@ public sealed class MultiblockPatternTests
     private static BlockType Kiln => ContentRegistry.RequireBlock("mud_brick_kiln");
     private static readonly Vector3 Anchor = new(6, 6, 6);
 
-    private static MultiblockPattern Pattern(string shape) =>
-        new(Kiln, MultiblockPlan.Parse(Shapes[shape], Key), name => ContentRegistry.RequireBlock(name!).Id);
+    private static MultiblockPattern Pattern(string shape)
+    {
+        // A plan refuses a key entry its layers never use, so each shape gets only its own
+        var used = Key.Where(entry => Shapes[shape].SelectMany(layer => layer).Any(row => row.Contains(entry.Key)))
+            .ToDictionary(entry => entry.Key, entry => entry.Value);
+        return new(Kiln, MultiblockPlan.Parse(Shapes[shape], used), name => ContentRegistry.RequireBlock(name!).Id);
+    }
 
     // Every cell of the authored drawing as it stands in the world, turned by the same rule as the model
     private static Dictionary<(int, int, int), char> Drawn(string shape, int facing, Vector3 origin)

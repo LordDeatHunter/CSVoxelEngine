@@ -4,7 +4,7 @@
   "icon": "item/rail",
   "page": "metalworks",
   "pos": [29, 3],
-  "parents": ["forged", "treated_wood"],
+  "parents": ["forged"],
   "requirements": [
     { "type": "craft", "item": "item/rail" }
   ]
