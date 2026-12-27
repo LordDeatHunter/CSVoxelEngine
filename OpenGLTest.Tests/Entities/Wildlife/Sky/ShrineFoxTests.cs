@@ -148,6 +148,30 @@ public sealed class ShrineFoxTests
     }
 
     [Fact]
+    public void OverTerracedHillsItStillGetsToItsCache()
+    {
+        static int Rise(int x, int z) => (int)MathF.Round(3f * MathF.Sin(x * 0.35f) + 3f * MathF.Cos(z * 0.3f) - 3f);
+
+        for (var run = 0; run < 15; run++)
+        {
+            var isle = new SkyIsle();
+            for (var x = -30; x <= 30; x++)
+            for (var z = -30; z <= 30; z++)
+            for (var y = Rise(x, z) - 3; y < Rise(x, z); y++)
+                isle.Set(x, SkyIsle.FeetY + y, z, SkyIsle.Turf);
+
+            var scene = new Scene(isle, ShrineFoxConfig.ApproachBlocks - 1f);
+            scene.Run(150f, () =>
+            {
+                scene.Follow();
+                var (x, _, z) = scene.Visitor.Eye.BlockCell();
+                scene.Visitor.Eye = scene.Visitor.Eye with { Y = SkyIsle.FeetY + Rise(x, z) + 1.6f };
+            });
+            Assert.True(scene.Moods.Contains(FoxMood.Digging), $"run {run}: {scene.Story}");
+        }
+    }
+
+    [Fact]
     public void ItWatchesWhoeverKeepsTheirDistance()
     {
         var scene = new Scene(new SkyIsle().Lay(-30, -30, 30, 30), ShrineFoxConfig.ApproachBlocks + 8f);
