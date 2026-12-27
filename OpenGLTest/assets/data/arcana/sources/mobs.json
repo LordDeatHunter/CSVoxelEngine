@@ -71,6 +71,10 @@
       "soul": 12,
       "void": 8
     },
+    "mob/cloud_sheep": {
+      "air": 12,
+      "growth": 8
+    },
     "mob/cloudgolem": {
       "air": 20,
       "storm": 12,
@@ -371,6 +375,11 @@
       "time": 8,
       "metal": 8
     },
+    "mob/shrine_fox": {
+      "soul": 16,
+      "light": 8,
+      "soul+": 4
+    },
     "mob/skull_crab": {
       "soul": 8,
       "water": 8,
@@ -381,6 +390,11 @@
       "storm": 12,
       "light": 8,
       "storm+": 4
+    },
+    "mob/sky_manta": {
+      "air": 20,
+      "gravity": 12,
+      "air+": 4
     },
     "mob/slime": {
       "water": 12,

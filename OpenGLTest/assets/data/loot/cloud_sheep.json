@@ -1,0 +1,6 @@
+{
+  // Meat always. Its wool falls with it only while it wears a whole fleece (WildlifeManager.DropWorn).
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/raw_mutton", "weight": 1, "count": { "min": 1, "max": 2 } } ] }
+  ]
+}

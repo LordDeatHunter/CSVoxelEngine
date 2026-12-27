@@ -53,6 +53,15 @@ public sealed class ChestManager
             ? GetOrCreate(x, y, z, profile, cellState)
             : null;
 
+    /// <summary>Fills the chest just laid at a loaded cell from the loot table named <paramref name="tableName"/> rather
+    /// than from its block's own (a fox's cache): it then counts as used and is saved. Nothing for a cell that holds no
+    /// chest.</summary>
+    public void Fill(ChunkManager chunks, int x, int y, int z, string tableName)
+    {
+        if (TryProfileAt(chunks, x, y, z, out var profile))
+            _chests[(x, y, z)] = ChestLoot.Materialize(profile.Slots, tableName, x, y, z, WorldGenerationConfig.Seed);
+    }
+
     private ChestState GetOrCreate(int x, int y, int z, ChestProfile profile, byte cellState)
     {
         if (_chests.TryGetValue((x, y, z), out var state)) return state;

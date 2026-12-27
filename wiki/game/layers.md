@@ -53,7 +53,9 @@ Most of the sky's land is **landmasses**: huge floating plates hundreds of block
 
 <ShotGallery slugs="sky_island,sky_meadow,sky_meadow_above,sky_frost,sky_frost_above" />
 
-Its mobs are the **galeraptor**, an agile flyer that duels you with marked swoops, feather volleys, wing gusts and dropped boulders and can be struck on the ground after a missed swoop, and the **cloud golem**, a slow bruiser whose slam sends out a shockwave. They spawn only inside zones; bigger zones hold harder mobs, and only the biggest zones hold golems. The huge [sky jellyfish](/game/mobs/sky_jellyfish) drifts by and leaves you alone if you leave it alone.
+Its mobs are the **galeraptor**, an agile flyer that duels you with marked swoops, feather volleys, wing gusts and dropped boulders and can be struck on the ground after a missed swoop, and the **cloud golem**, a slow bruiser whose slam sends out a shockwave. They spawn only inside zones; bigger zones hold harder mobs, and only the biggest zones hold golems. The huge [sky jellyfish](/game/mobs/sky_jellyfish) drifts by and leaves you alone if you leave it alone, and [sky mantas](/game/mobs/sky_manta) circle between the islands in twos and threes.
+
+Herds of [cloud sheep](/game/mobs/cloud_sheep) graze the larger meadows. Right-click one with a knife or dagger to shear its wool, which grows back in a few minutes; a galeraptor sends the whole herd running. Rarely a pale [shrine fox](/game/mobs/shrine_fox) sits watching you: walk after it without hurting it, wait when it waits, and see where it leads.
 
 Two great places stand up here: [sky citadels](/game/places#sky-citadels) and, on the broadest landmasses, the
 [Lost Garden](/game/places#lost-garden).

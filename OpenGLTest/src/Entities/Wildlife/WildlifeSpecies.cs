@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Entities.Wildlife.Sky;
 
 namespace VoxelEngine.Entities.Wildlife;
 
@@ -75,6 +76,9 @@ public enum WildlifeKind : byte
     FrostWisp = 64,
     Vulture = 65,
     GiantScarab = 66,
+    SkyManta = 67,
+    CloudSheep = 68,
+    ShrineFox = 69,
 }
 
 /// <summary>
@@ -197,6 +201,12 @@ public static class WildlifeSpecies
             GroupMin: VultureConfig.GroupMin, GroupMax: VultureConfig.GroupMax),
         new(GiantScarab.EntityName, (t, p, s) => new GiantScarab(t, p, s), GiantScarab.ValidateContent,
             GiantScarabConfig.Height, GiantScarabConfig.HalfExtent, HostileCap: true),
+        new(SkyManta.EntityName, (t, p, s) => new SkyManta(t, p, s), SkyManta.ValidateContent,
+            SkyMantaConfig.Height, SkyMantaConfig.HalfExtent, Flies: true),
+        new(CloudSheep.EntityName, (t, p, s) => new CloudSheep(t, p, s), CloudSheep.ValidateContent,
+            CloudSheepConfig.Height, CloudSheepConfig.HalfExtent),
+        new(ShrineFox.EntityName, (t, p, s) => new ShrineFox(t, p, s), ShrineFox.ValidateContent,
+            ShrineFoxConfig.Height, ShrineFoxConfig.HalfExtent),
     ];
 
     private static WildlifeSpeciesInfo BatKin(string name, WildlifeKind kind, CritterHours hours, int groupMin,

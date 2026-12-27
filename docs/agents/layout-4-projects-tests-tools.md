@@ -597,6 +597,8 @@ tools/                                # asset generators: models, animation clip
                                       #   ember_shard sprite; its header pins the rig and clip contract, --check
   generate-sky-soil-art.py            # skysoil, skystone and the sky grass tiles (gray tint tiles and colored icons) as
                                       #   palette swaps of dirt, stone and grass; refuses an unmapped color; USER_TODO.md
+  generate-sky-fauna-models.py        # deterministic sky_manta, cloud_sheep and shrine_fox .bbmodels (rigs, clips, embedded skins) and the manta's and fox's glow layers
+  generate-sky-fauna-item-sprites.py  # deterministic cloud_wool, raw_mutton and cooked_mutton icons
   generate-sky-mob-models.py          # deterministic galeraptor/cloudgolem .bbmodel (rig + clips) on the hell script's
                                       #   machinery; it never writes the painted skins or sprites; --check
   generate-desert-fauna-models.py     # deterministic vulture and giant_scarab .bbmodels (rigs, clips, embedded skins) on
