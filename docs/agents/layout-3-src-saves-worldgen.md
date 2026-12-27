@@ -1209,6 +1209,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           HollowGarden.cs      # what hangs from its ceiling, and the hidden chest
           HangingGrove.cs      # the grove: the way down and its ledges, the trees, the roots, the vines
           GroveSpace.cs        # the open air it grows in, and the same air upside down for its trees
+          NearbyLand.cs        # the islands about a growth, collected once for its many columns
           GrovePods.cs         # the one place that names the groves' pod
           FallDigger.cs        # digs the pond and the stream's bed to the rim
           SkySpill.cs          # that bed: the stream's columns and the lanes it leaves the land in

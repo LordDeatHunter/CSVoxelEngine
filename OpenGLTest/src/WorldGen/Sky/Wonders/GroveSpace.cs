@@ -14,6 +14,7 @@ namespace VoxelEngine.WorldGen.Sky.Wonders;
 /// </summary>
 internal sealed class GroveSpace(SkyIslandPlan plan, int minY, int maxY)
 {
+    private readonly NearbyLand _land = new(plan.X - plan.Radius, plan.Z - plan.Radius, plan.X + plan.Radius, plan.Z + plan.Radius, minY, maxY);
     private readonly Dictionary<long, (int Bottom, int Top)[]> _columns = [];
     private readonly Dictionary<long, TreeCell> _cells = [];
     private readonly HashSet<long> _kept = [];
@@ -31,7 +32,7 @@ internal sealed class GroveSpace(SkyIslandPlan plan, int minY, int maxY)
         if (!_columns.TryGetValue(key, out var spans))
         {
             Span<(int Bottom, int Top)> found = stackalloc (int Bottom, int Top)[SkyIslandGenerator.MaxSpans];
-            spans = found[..SkyIslandGenerator.CollectSpans(x, z, found, minY, maxY)].ToArray();
+            spans = found[.._land.CollectSpans(x, z, found)].ToArray();
             _columns[key] = spans;
         }
 

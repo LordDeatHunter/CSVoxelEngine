@@ -94,11 +94,13 @@ internal static class SkyFall
         var low = Math.Max(WorldGenerationConfig.SkyIslandBottomY + 1, plan.Y - plan.Drop - plan.Hang);
         var end = low;
         Span<(int Bottom, int Top)> spans = stackalloc (int, int)[SkyIslandGenerator.MaxSpans];
+        int midX = lip.X + spill.Out.X * 2, midZ = lip.Z + spill.Out.Z * 2;
+        var land = new NearbyLand(midX - beside, midZ - beside, midX + beside, midZ + beside, low - SkyWonderConfig.FallClearance, lip.Row);
         for (var dx = -beside; dx <= beside; dx++)
         for (var dz = -beside; dz <= beside; dz++)
         {
-            int x = lip.X + spill.Out.X * 2 + dx, z = lip.Z + spill.Out.Z * 2 + dz;
-            foreach (var (bottom, top) in spans[..SkyIslandGenerator.CollectSpans(x, z, spans, low - SkyWonderConfig.FallClearance, lip.Row)])
+            int x = midX + dx, z = midZ + dz;
+            foreach (var (bottom, top) in spans[..land.CollectSpans(x, z, spans)])
                 if (top < lip.Row - 3 && !IsOwn(body, x, z, bottom)) end = Math.Max(end, top + SkyWonderConfig.FallClearance);
         }
 

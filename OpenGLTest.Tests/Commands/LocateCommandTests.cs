@@ -209,6 +209,39 @@ public sealed class LocateCommandTests
     }
 
     [Fact]
+    public void ALocateOfEachStrangeSkyIslandLinksToGroundWithRoomAndSkipsOneAnImportedMapCovers()
+    {
+        var feet = new Vector3(0.5f, 500f, 0.5f);
+        foreach (var ask in new Func<IWorldSource?, (string Text, ChatLink? Link)>[]
+                 {
+                     map => LocateCommand.HollowIsland(feet, map), map => LocateCommand.HangingGrove(feet, map), map => LocateCommand.SkyWaterfall(feet, map)
+                 })
+        {
+            WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+            try
+            {
+                var (text, link) = ask(null);
+                var at = Shown(text, link);
+                Assert.True(BlockType.IsSolid(Generated(at[0], at[1] - 1, at[2])), $"nothing underfoot: {text}");
+                Assert.False(BlockType.IsSolid(Generated(at[0], at[1], at[2])) || BlockType.IsSolid(Generated(at[0], at[1] + 1, at[2])), $"no room: {text}");
+
+                var (otherText, other) = ask(new MapCovering((cx, cz) => cx == at[0] >> Chunk.SizeShift && cz == at[2] >> Chunk.SizeShift));
+                Assert.NotEqual(at, Shown(otherText, other));
+            }
+            finally
+            {
+                WorldSeed.Apply(WorldSeed.Default);
+            }
+
+            Assert.Null(ask(null).Link);
+        }
+
+        static ushort Generated(int x, int y, int z) =>
+            new Chunk(null!, new Vector3(x >> Chunk.SizeShift, y >> Chunk.SizeShift, z >> Chunk.SizeShift), generateBlockData: true)
+                .GetLocalBlock(x & (Chunk.Size - 1), y & (Chunk.Size - 1), z & (Chunk.Size - 1));
+    }
+
+    [Fact]
     public void AWorldWithoutPyramidsSaysSoInsteadOfLocatingOne()
     {
         var (text, link) = LocateCommand.Pyramid(new Vector3(0.5f, 80f, 0.5f));

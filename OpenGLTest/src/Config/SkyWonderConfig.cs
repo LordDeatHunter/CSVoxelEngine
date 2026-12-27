@@ -85,7 +85,7 @@ public static class SkyWonderConfig
     public const float RoomVineMax = 0.34f;
 
     /// <summary>One ceiling column in this many hangs a string of glowing fruit or a bellflower.</summary>
-    public const int RoomLampRate = 38;
+    public const int RoomLampRate = 32;
 
     /// <summary>The air a ceiling's plants leave over the floor, but along the walls.</summary>
     public const int RoomHeadroom = 4;

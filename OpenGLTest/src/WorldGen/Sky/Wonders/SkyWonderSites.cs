@@ -38,7 +38,7 @@ internal static class SkyWonderSites
     internal static (int X, int Y, int Z)? LandingOn(SkyIslandPlan plan)
     {
         var body = plan.Body;
-        if (body.Room is { } room) return (room.Mouth.X, room.FloorAt(room.Mouth.X, room.Mouth.Z) is var floor && floor != SkyRoom.None ? floor + 1 : room.Mouth.Y, room.Mouth.Z);
+        if (body.Room is { } room) return InTheMouth(body, room);
         if (body.Spill is { } spill)
         {
             var half = spill.Lanes.Length / 2;
@@ -52,6 +52,20 @@ internal static class SkyWonderSites
         }
 
         return SkyGrowths.Of(plan).Landing;
+    }
+
+    // The first dry floor on the way in from the mouth: the flank may leave none right in it, and the belly may be open behind
+    private static (int X, int Y, int Z)? InTheMouth(SkyIslandBody body, SkyRoom room)
+    {
+        var steps = Math.Max(1, Math.Max(Math.Abs(room.Mouth.X - room.Middle.X), Math.Abs(room.Mouth.Z - room.Middle.Z)));
+        for (var i = 0; i <= steps; i++)
+        {
+            int x = room.Mouth.X + (room.Middle.X - room.Mouth.X) * i / steps, z = room.Mouth.Z + (room.Middle.Z - room.Mouth.Z) * i / steps;
+            foreach (ref readonly var span in body.At(x, z))
+                if (room.IsFloor(x, z, span.Top) && span.Water <= span.Top) return (x, span.Top + 1, z);
+        }
+
+        return null;
     }
 
     private static double SquareTo(SkyIslandPlan plan, int x, int y, int z)

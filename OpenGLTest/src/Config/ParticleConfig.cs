@@ -320,6 +320,11 @@ public static class ParticleConfig
     public const int FallSprayMaxVents = 48;
     public const int FallSprayMaxPuffsPerFrame = 4;
     public const float FallSpraySpread = 1.4f;
+    public const float FallMistLifetime = 3f;
+    public const float FallMistSpeed = 0.5f;
+    public const float FallMistSize = 0.9f;
+    public const float FallMistGrow = 0.5f;
+    public const float FallMistAlpha = 0.42f;
     public const float FallMurmurSeconds = 3f;
     public const float FallMurmurVolume = 0.45f;
 

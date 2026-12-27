@@ -35,7 +35,7 @@ internal sealed class FallSpray(ChunkManager chunks, FireParticleSystem particle
         var puffs = (int)_debt;
         _debt -= puffs;
         for (var i = 0; i < Math.Min(puffs, ParticleConfig.FallSprayMaxPuffsPerFrame); i++)
-            particles.Puff(_vents[Random.Shared.Next(_vents.Count)], 1, ParticleConfig.FallSpraySpread, FireParticleKind.Steam);
+            particles.Puff(_vents[Random.Shared.Next(_vents.Count)], 1, ParticleConfig.FallSpraySpread, FireParticleKind.Mist);
     }
 
     // The cells of the falls in reach that mist hangs at; the nearest of them, or null when there are none

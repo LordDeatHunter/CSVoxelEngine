@@ -34,6 +34,10 @@ public enum FireParticleKind : byte
     /// shrinking to nothing over its brief life (<see cref="JuiceConfig.AirJumpPoofCount"/>).</summary>
     Cloud,
 
+    /// <summary>A veil of the mist round a sky island's fall (<see cref="FallSpray"/>): white, large and faint, swelling as
+    /// it sinks and drifts off.</summary>
+    Mist,
+
     /// <summary>A pickup sparkle's star (<see cref="Juice.PickupSparkle"/>): a faint pixel star in its own tint, drawn
     /// additively, that grows dot -> plus -> hollow plus (<see cref="FireParticle.GlintFrame"/>) and goes out. It
     /// may wait a moment before it shows, so a burst's stars wink one after another.</summary>
@@ -74,6 +78,8 @@ public sealed class FireParticle
         FireParticleKind.Pollen or FireParticleKind.Dust or FireParticleKind.Ash =>
             ParticleConfig.SurfaceMoteAlpha * MathUtils.Clamp01(_age / (0.2f * _lifetime))
             * MathUtils.Clamp01((_lifetime - _age) / (0.3f * _lifetime)),
+        FireParticleKind.Mist => ParticleConfig.FallMistAlpha * MathUtils.Clamp01(_age / (0.25f * _lifetime))
+                                 * (1f - MathUtils.Clamp01(_age / _lifetime)),
         FireParticleKind.Cloud => JuiceConfig.AirJumpPoofAlpha
                                   * (1f - MathUtils.Clamp01(_age / _lifetime) * MathUtils.Clamp01(_age / _lifetime)),
         // Unseen while it waits its turn, then full until it fades over its last stretch
@@ -96,7 +102,7 @@ public sealed class FireParticle
         FireParticleKind.Pollen => ((byte)246, (byte)236, (byte)160),
         FireParticleKind.Dust => ((byte)200, (byte)172, (byte)124),
         FireParticleKind.Ash => ((byte)74, (byte)70, (byte)70),
-        FireParticleKind.Cloud => ((byte)248, (byte)250, (byte)255),
+        FireParticleKind.Cloud or FireParticleKind.Mist => ((byte)248, (byte)250, (byte)255),
         FireParticleKind.Glint => ((byte)255, (byte)238, (byte)170),
         // A plus is drawn in the shader's own three greens; this is their middle one
         FireParticleKind.Heal => ((byte)74, (byte)196, (byte)98),
@@ -247,6 +253,13 @@ public sealed class FireParticle
                 (rng.NextSingle() * 2f - 1f) * ParticleConfig.MiasmaDrift);
             Size = ParticleConfig.MiasmaSize * (0.7f + 0.6f * rng.NextSingle());
             _grow = ParticleConfig.MiasmaGrow;
+        }
+        else if (kind == FireParticleKind.Mist)
+        {
+            _lifetime = ParticleConfig.FallMistLifetime * (0.7f + 0.6f * rng.NextSingle());
+            _velocity = new Vector3(rng.NextSingle() * 2f - 1f, -(0.4f + rng.NextSingle()), rng.NextSingle() * 2f - 1f) * ParticleConfig.FallMistSpeed;
+            Size = ParticleConfig.FallMistSize * (0.7f + 0.6f * rng.NextSingle());
+            _grow = ParticleConfig.FallMistGrow;
         }
         else if (kind == FireParticleKind.Cloud)
         {

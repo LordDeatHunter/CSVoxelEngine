@@ -994,9 +994,10 @@ nothing is left. A falling cell's level bits say how thin it is; `FluidEmitter` 
 thinness into the upper corners and the next cell's into the lower ones (`Vertex.EncodeWaterVeil`: bit 15 of the flow code, read
 by the vertex shader as `fWaterFlow.z` 2 to 3), and draws a face between two cells of the fall where the one before is much
 thinner, so whole water shows through the spray's holes. The fragment shader cuts the holes (`discard`) before it shades any
-water, by streaks of noise that run down with the fall, and mixes the rest toward foam. The far LOD draws the sides too, its only
+water, by streaks of noise that run down with the fall, and mixes the rest toward foam, lit from behind and in the shade too, as spray
+scatters light. The top of the last cell of the stream, over the fall, carries a whole veil and foams. The far LOD draws the sides too, its only
 fluid sides (`LodVoxelMesher.EmitFalls`): its cells hold no state, so the thinness comes from how far down the run a cell lies
-(`SkyFall.ThinnessAt`), and `LodCellRules` keeps a cell with two such blocks. `FallSpray` puffs mist at the lip and the ends
+(`SkyFall.ThinnessAt`), and `LodCellRules` keeps a cell with two such blocks. `FallSpray` puffs mist (`FireParticleKind.Mist`) at the lip and the ends
 (`Chunk.SprayVents`).
 
 **Glass sheen.** Glass blocks and panes share the glass tile (`uGlassLayer`) and draw blended in the
