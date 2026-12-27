@@ -131,7 +131,7 @@ public sealed class FoundRingTests
         {
             ("catacomb_reliquary", "ruin_catacomb"), ("forge_vault", "ruin_forge_hall"), ("citadel_vault", "ruin_citadel"),
             ("hideout_stash", "ruin_hideout"), ("igloo_hoard", "igloo"), ("pyramid_treasury", "pyramid_reward"),
-            ("garden_treasury", "garden_room"),
+            ("garden_treasury", "garden_room"), ("sky_heirloom", "sky_home"),
         };
         var treasures = pairs.Select(p => p.Item1).ToHashSet();
         foreach (var table in holders.Where(t => !treasures.Contains(t.Name) && !t.Name.Contains("rings")))

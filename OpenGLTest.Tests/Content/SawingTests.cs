@@ -71,7 +71,7 @@ public sealed class SawingTests
         {
             SlotCount = 4, Slots = [new StationSaveData.ChestSlotData { Slot = 1, Name = name, Count = 2 }],
         }, [])!;
-        Assert.Equal(2, chest.CountOf(Saw));
+        Assert.Equal(2, Enumerable.Range(0, 4).Count(i => chest[i].Id == Saw && chest[i].Instance != null));
     }
 
     [Fact]
