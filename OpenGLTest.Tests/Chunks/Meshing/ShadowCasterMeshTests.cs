@@ -73,7 +73,7 @@ public sealed class ShadowCasterMeshTests
         return ranges == 2 ? quads.Concat(Quads(mesh, firstB, firstB + countB)).ToList() : quads.ToList();
     }
 
-    private static bool OnSpread(Vertex[] quad) => GrassSpread.IsOverlay(quad[0]);
+    private static bool OnSpread(Vertex[] quad) => TopSpread.IsOverlay(quad[0]);
 
     private static bool OnFringe(Vertex[] quad) => BlockType.IsFringeLayer(quad[0].Layer);
 
@@ -260,7 +260,8 @@ public sealed class ShadowCasterMeshTests
             center.SetBlockRaw(x, 4, z, blocks[(x + 2 * z) % blocks.Length], 0);
 
         var mesh = center.GenerateMeshData(manager, greedy: true, shadowCasters: true)!;
-        var shadowTops = Quads(mesh, mesh.CasterIndexStart, mesh.Indices.Count).Count(q => (q[0].Normal & 7) == 4);
+        // What the cobblestone lays on the others lies on that one quad and adds no depth
+        var shadowTops = Quads(mesh, mesh.CasterIndexStart, mesh.Indices.Count).Count(q => (q[0].Normal & 7) == 4 && !OnSpread(q));
         var cameraTops = Quads(mesh, 0, VisibleEnd(mesh)).Count(q => (q[0].Normal & 7) == 4);
         Assert.Equal(1, shadowTops);
         Assert.True(cameraTops > shadowTops);

@@ -509,11 +509,11 @@ internal ref struct VoxelEmitter
                 }
             }
 
-            if (quad.IsFullFace && GrassSpread.Takes(type, face, padded, pIdx))
+            if (quad.IsFullFace && TopSpread.Takes(type, face, padded, pIdx))
             {
                 // Turf lies on this top, which then goes in as quarters (its corners were kept above)
                 dstVertices.RemoveRange(dstVertices.Count - 4, 4);
-                GrassSpread.EmitTop(dstVertices, dstIndices, ref dstOffset, type, padded, pIdx, x, y, z,
+                TopSpread.EmitTop(dstVertices, dstIndices, ref dstOffset, dstVertices, dstIndices, ref dstOffset, type, padded, pIdx, x, y, z,
                     tShade, tSun, tBlock, tTint, in fields);
             }
             else
@@ -532,6 +532,12 @@ internal ref struct VoxelEmitter
             // above): the fringe follows the face's quad, as the greedy pass orders them
             if (type.HasFringe && quad.IsFullFace && LeafFringe.Grows(type, padded[pIdx + FaceNeighborDelta[face]]))
                 LeafFringe.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
+                    tShade, tSun, tBlock, tTint, in fields);
+
+            // An untinted turf's blades hang off its sides the same way
+            var next = pIdx + FaceNeighborDelta[face];
+            if (quad.IsFullFace && GrassSkirt.Hangs(type, face, padded[next], paddedState[next]))
+                GrassSkirt.Emit(dstVertices, dstIndices, ref dstOffset, type, face, x, y, z,
                     tShade, tSun, tBlock, tTint, in fields);
 
             // A crystal or ore block is a plain cube too, so its corners were kept the same way

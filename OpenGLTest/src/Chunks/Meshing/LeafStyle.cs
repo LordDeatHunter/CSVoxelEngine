@@ -13,7 +13,7 @@ namespace VoxelEngine.Chunks.Meshing;
 /// world fragment fills their holes with the leaf color (as it does for far LOD crowns) instead of
 /// showing the now hollow crown through them. <see cref="Balanced"/> is that closed crown with the fancy fins kept, so
 /// its outline stays bushy. The blades hanging off turf (<see cref="GrassSkirt"/>) and the turf on the blocks beside it
-/// (<see cref="GrassSpread"/>) come and go with the fins
+/// (<see cref="TopSpread"/>) come and go with the fins
 /// (<see cref="GrowsFringe"/>). Client-side only: the style changes the mesh, never a cell.
 /// Changing it takes a remesh of every chunk that holds what it changes (<see cref="Apply"/>).
 /// </summary>
@@ -72,12 +72,12 @@ public static class LeafStyle
         : Current != Fancy && type.HasFringe ? Vertex.OpaqueFoliageAlpha : (byte)255;
 
     /// <summary>Whether a chunk storage of these ids may hold a block a style change alters: canopy leaves, and with
-    /// <paramref name="turf"/> a block with a grass skirt
+    /// <paramref name="turf"/> a block with a grass skirt or one that spreads (<see cref="TopSpread"/>)
     /// (conservative: <see cref="ChunkBlocks.IdSpan"/> may list stale ids).</summary>
     internal static bool MayHoldFoliage(ReadOnlySpan<ushort> ids, bool turf)
     {
         foreach (var id in ids)
-            if (BlockType.ById[id] is { } type && (type.HasFringe || (turf && type.HasSkirt)))
+            if (BlockType.ById[id] is { } type && (type.HasFringe || (turf && (type.HasSkirt || type.Spreads))))
                 return true;
         return false;
     }

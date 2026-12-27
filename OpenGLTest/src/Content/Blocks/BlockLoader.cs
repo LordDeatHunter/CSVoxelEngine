@@ -75,7 +75,7 @@ internal static class BlockLoader
             RegisterTables(type, stackSolidAt);
             if (definition.Spritesheet != null)
                 TextureSheetRegistry.Add(BlockSchemaParser.ParseSpritesheet(definition.Spritesheet, path));
-            if (definition.TurfSheet != null) TurfSheets.Add(definition.TurfSheet, path);
+            if (definition.EdgeSheet != null) EdgeSheets.Add(definition.EdgeSheet, path);
         }
 
         links.Resolve(types);

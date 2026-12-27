@@ -488,16 +488,20 @@ public sealed record BlockType
     /// <summary>Atlas slice of the hanging blades; meaningful only when <see cref="HasSkirt"/>.</summary>
     public ushort SkirtTile { get; internal set; }
 
-    /// <summary>Whether the block's turf spreads onto the tops of the blocks beside it (<c>GrassSpread</c>).</summary>
-    public bool SpreadsTurf => SpreadTiles.Length > 0;
+    /// <summary>Whether the block spreads onto the tops of the blocks beside it (<c>TopSpread</c>).</summary>
+    public bool Spreads => SpreadTiles.Length > 0;
 
-    /// <summary>Atlas slices of the turf's sheet (<see cref="TurfSheets"/>) by <see cref="SpreadIndex"/>: what a block wears
-    /// that has this turf in that direction, the turf's own top in the middle. Empty for a block that spreads none. Set in
-    /// <c>ModelBakeSteps.ResolveSpreads</c>.</summary>
+    /// <summary>Atlas slices of the block's sheet (<see cref="EdgeSheets"/>) by <see cref="SpreadIndex"/>: what a block
+    /// wears that has this one in that direction, this one's own top in the middle. Empty for a block that spreads none.
+    /// Set in <c>ModelBakeSteps.ResolveSpreads</c>.</summary>
     public ushort[] SpreadTiles { get; internal set; } = [];
 
-    /// <summary>Where <see cref="SpreadTiles"/> holds the tile of a block with the turf that way (-1, 0 or 1 each).</summary>
-    internal static int SpreadIndex(int turfX, int turfZ) => (turfX + 1) * 3 + turfZ + 1;
+    /// <summary>Which block lies on which: one spreads only onto a block of a lower rank. 0 for a block that spreads none,
+    /// which takes every other's.</summary>
+    public int SpreadRank { get; internal set; }
+
+    /// <summary>Where <see cref="SpreadTiles"/> holds the tile of a block with this one that way (-1, 0 or 1 each).</summary>
+    internal static int SpreadIndex(int towardX, int towardZ) => (towardX + 1) * 3 + towardZ + 1;
 
     /// <summary>What grows out of the block's open faces (<c>FaceCluster</c>): the spikes of a crystal, the rocks of an ore
     /// or, for most blocks, nothing. Set in <c>ModelBakeSteps.ResolveClusters</c>.</summary>
@@ -526,11 +530,11 @@ public sealed record BlockType
     // ModelBakeSteps.ResolveFringes and ResolveSkirts.
     internal static bool[] FringeLayers { get; set; } = [];
 
-    // One flag per atlas slice: whether turf lays it on the block beside it (SpreadTiles but the middle one). Set in
+    // One flag per atlas slice: whether a block lays it on the one beside it (SpreadTiles but the middle one). Set in
     // ModelBakeSteps.ResolveSpreads.
     internal static bool[] SpreadLayers { get; set; } = [];
 
-    /// <summary>Whether atlas slice <paramref name="layer"/> is a tile some turf spreads (<see cref="SpreadsTurf"/>).</summary>
+    /// <summary>Whether atlas slice <paramref name="layer"/> is a tile some block spreads (<see cref="Spreads"/>).</summary>
     internal static bool IsSpreadLayer(ushort layer) => layer < SpreadLayers.Length && SpreadLayers[layer];
 
     /// <summary>Whether atlas slice <paramref name="layer"/> is some block's <see cref="FringeTile"/> or

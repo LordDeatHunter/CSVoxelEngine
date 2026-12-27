@@ -3,6 +3,9 @@
   // hand-authored. Softer than the log it is sawn from and mined
   // by hand like dirt, since it is a building block rather than a tree.
   "name": "Oak Planks",
+  // The texture is 3x3 tiles: the tile itself and around it what lies on the blocks beside it (TopSpread)
+  "edgeSheet": "oak_planks",
+  "spreadRank": 50,
   "model": { "parent": "block/cube_all", "textures": { "all": "oak_planks" } },
   "hardness": 6,
   "sfx": "hit_wood"

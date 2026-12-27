@@ -10,16 +10,16 @@ using Xunit;
 namespace VoxelEngine.Tests.Chunks.Meshing;
 
 /// <summary>
-/// Turf lying on the tops of the blocks beside it (<c>GrassSpread</c>): its roots along the edge a block shares with it, a
-/// corner where they only touch diagonally, nothing on a block that is no full dry open cube, the same from both mesh
-/// paths, and a tail of the camera range only near chunks draw. Runs alone: the leaf style that turns it off is process-wide.
+/// Blocks spreading onto the tops of the blocks beside them (<c>TopSpread</c>): a strip along the edge a block shares with
+/// one, a corner where they only touch diagonally, the higher rank on the lower, nothing on a block that is no full dry
+/// open cube, the same from both mesh paths, and a tail of the camera range only near chunks draw. Runs alone: the leaf style that turns it off is process-wide.
 /// </summary>
 [Collection("Leaf style")]
-public sealed class GrassSpreadTests : IDisposable
+public sealed class TopSpreadTests : IDisposable
 {
     private static readonly Vector3 Turf = new(8, 8, 8);
 
-    public GrassSpreadTests() => TestContent.EnsureLoaded();
+    public TopSpreadTests() => TestContent.EnsureLoaded();
 
     public void Dispose() => LeafStyle.Current = LeafStyle.Fancy;
 
@@ -34,7 +34,7 @@ public sealed class GrassSpreadTests : IDisposable
         center.SetBlockRaw((int)Turf.X, (int)Turf.Y, (int)Turf.Z, Grass.Id, 0);
         var mesh = center.GenerateMeshData(manager, greedy);
         Assert.NotNull(mesh);
-        return mesh.Vertices.Chunk(4).Where(q => GrassSpread.IsOverlay(q[0])).ToList();
+        return mesh.Vertices.Chunk(4).Where(q => TopSpread.IsOverlay(q[0])).ToList();
     }
 
     private static IEnumerable<Vector3> Around() =>
@@ -77,7 +77,7 @@ public sealed class GrassSpreadTests : IDisposable
     [InlineData("glass")]
     [InlineData("oak_leaves")]
     [InlineData("grass")]
-    public void OnlyAFullOpaqueBlockThatIsNoTurfTakesIt(string beside)
+    public void OnlyAFullOpaqueBlockOfALowerRankTakesIt(string beside)
     {
         foreach (var greedy in new[] { true, false })
             Assert.Empty(Overlays(greedy, (Turf + Vector3.UnitX, beside)));
@@ -90,6 +90,66 @@ public sealed class GrassSpreadTests : IDisposable
     {
         foreach (var greedy in new[] { true, false })
             Assert.Empty(Overlays(greedy, (Turf + Vector3.UnitX, "stone"), (Turf + new Vector3(covered, 1, 0), "stone")));
+    }
+
+    [Theory]
+    [InlineData("cobblestone_slab", false)]
+    [InlineData("glass", false)]
+    [InlineData("oak_leaves", false)]
+    [InlineData("wooden_chest", false)]
+    [InlineData("tall_grass", true)]
+    [InlineData("torch", true)]
+    public void OnlyASolidBlockOnTopKeepsABlockFromSpreading(string above, bool spreads)
+    {
+        foreach (var greedy in new[] { true, false })
+        foreach (var d in new[] { Vector3.UnitX, Vector3.UnitX + Vector3.UnitZ })
+            Assert.Equal(spreads, Overlays(greedy, (Turf + d, "stone"), (Turf + Vector3.UnitY, above)).Count > 0);
+    }
+
+    [Fact]
+    public void OfTwoBlocksThatSpreadTheHigherRankLiesOnTheOther()
+    {
+        string[] names = [.. ContentRegistry.BlockIds.Keys.Where(n => ContentRegistry.RequireBlock(n).Spreads)];
+        foreach (var name in names)
+        {
+            var other = ContentRegistry.RequireBlock(name);
+            var overlays = Overlays(true, (Turf + Vector3.UnitX, name));
+            if (other.SpreadRank == Grass.SpreadRank)
+            {
+                Assert.Empty(overlays);
+                continue;
+            }
+            var (upper, on) = other.SpreadRank > Grass.SpreadRank ? (other, Turf) : (Grass, Turf + Vector3.UnitX);
+            Assert.NotEmpty(overlays);
+            Assert.All(overlays, q =>
+            {
+                Assert.Contains(q[0].Layer, upper.SpreadTiles);
+                Assert.Equal(on, (Middle(q) - new Vector3(0, 1, 0)).Floor());
+            });
+        }
+    }
+
+    [Fact]
+    public void ATileLiesOnEveryQuarterItReachesAndNoOther()
+    {
+        // The planks' long ends reach past the middle of the block beside them, the grass blades do not
+        var wide = false;
+        foreach (var name in ContentRegistry.BlockIds.Keys.Where(n => ContentRegistry.RequireBlock(n) is { Spreads: true } t && t.SpreadRank != Grass.SpreadRank))
+        foreach (var d in Around())
+        {
+            var overlays = Overlays(true, (Turf + 3 * Vector3.UnitZ, name), (Turf + 3 * Vector3.UnitZ + d, "stone"))
+                .Where(q => q[0].Layer == ContentRegistry.RequireBlock(name).SpreadTiles[BlockType.SpreadIndex(-(int)d.X, -(int)d.Z)]).ToList();
+            var tile = overlays[0][0].Layer;
+            var reached = Enumerable.Range(0, 4).Count(quarter => TextureAtlas.HasTexels(tile, quarter & 1, quarter >> 1));
+            Assert.Equal(reached, overlays.Count);
+            Assert.All(overlays, q =>
+            {
+                var uv = q.Aggregate(Vector2.Zero, (sum, v) => sum + v.Uv) / 4;
+                Assert.True(TextureAtlas.HasTexels(tile, uv.X > 0.5f ? 1 : 0, uv.Y > 0.5f ? 1 : 0));
+            });
+            wide |= d.Z == 0 && reached == 4;
+        }
+        Assert.True(wide, "no block's strip reaches past the middle");
     }
 
     [Fact]
@@ -119,7 +179,7 @@ public sealed class GrassSpreadTests : IDisposable
 
         Assert.True(near > far, "the soup spread no turf");
         for (var i = 0; i < near; i += 6)
-            Assert.Equal(i >= far, GrassSpread.IsOverlay(mesh.Vertices[(int)mesh.Indices[i]]));
+            Assert.Equal(i >= far, TopSpread.IsOverlay(mesh.Vertices[(int)mesh.Indices[i]]));
     }
 
     [Fact]

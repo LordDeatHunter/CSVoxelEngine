@@ -19,9 +19,9 @@ public static class FringeDistance
     // The reach of each level in blocks, from the eye to the nearest point of a chunk's box
     private static readonly float[] Reach = [32f, 64f, 128f, float.PositiveInfinity];
 
-    /// <summary>How far a chunk draws the turf lying on its tops (<see cref="GrassSpread"/>) when its fins reach
+    /// <summary>How far a chunk draws the turf lying on its tops (<see cref="TopSpread"/>) when its fins reach
     /// <paramref name="fringeReach"/>: never farther than they do, nor than anyone can see it.</summary>
-    public static float SpreadReach(float fringeReach) => MathF.Min(fringeReach, SurfaceShadingConfig.GrassSpreadReachBlocks);
+    public static float SpreadReach(float fringeReach) => MathF.Min(fringeReach, SurfaceShadingConfig.TopSpreadReachBlocks);
 
     /// <summary>The level that draws every fin, as before the option.</summary>
     public const int All = 3;

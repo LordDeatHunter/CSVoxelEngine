@@ -14,10 +14,10 @@ namespace VoxelEngine.Chunks.Meshing;
 /// (<see cref="ChunkMesher.EmitGreedyFaces"/>) and laid out by <see cref="Compose"/> as one opaque list
 /// <c>[solid | moved | rest | fins | spread | casters]</c>:
 /// the visible quads of every solid caster face (<see cref="BlockType.SolidCasterFaces"/>) first, then every other
-/// opaque quad, the leaf fringe fins (<see cref="LeafFringe"/>) and the turf overlays (<see cref="GrassSpread"/>) last of
+/// opaque quad, the leaf fringe fins (<see cref="LeafFringe"/>) and the overlays of the top spread (<see cref="TopSpread"/>) last of
 /// them, then this builder's merged quads. The
 /// camera and mirror draw everything before the casters, the shadow cascades the rest onward, so a caster face is drawn
-/// once in each; a chunk past the turf's reach stops its camera range before the spread, one past the leaf fringe
+/// once in each; a chunk past the spread's reach stops its camera range before the spread, one past the leaf fringe
 /// distance before the fins (<see cref="FringeDistance"/>).
 /// A depth map sees none of what splits the visible greedy merge (texture, tint, AO, light), so the solid faces
 /// of one face slice merge as a single bit plane into far fewer quads; their alpha test passes on every texel
@@ -137,8 +137,8 @@ internal sealed class ShadowCasterMesh
     /// fringe slice, <see cref="BlockType.IsFringeLayer"/>) leave the rest for the fins part, every pair's first quads
     /// then every pair's second, starting at <paramref name="finIndexStart"/> and <paramref name="finIndexCount"/> long,
     /// so the fins are one tail of the camera range a far chunk leaves off, the mirror (which draws both windings) can
-    /// stop after the first halves, and the shadow range takes the second halves on to the casters. The turf overlays
-    /// (<see cref="GrassSpread.IsOverlay"/>) leave the rest too, for the <paramref name="spreadIndexCount"/> indices after
+    /// stop after the first halves, and the shadow range takes the second halves on to the casters. The spread's overlays
+    /// (<see cref="TopSpread.IsOverlay"/>) leave the rest too, for the <paramref name="spreadIndexCount"/> indices after
     /// the fins, still behind the tops they lie on. The indices are 32-bit, so every part fits however dense the chunk.
     /// </summary>
     internal (List<Vertex> Vertices, List<uint> Indices) Compose(MeshBufferPool pool,
@@ -175,7 +175,7 @@ internal sealed class ShadowCasterMesh
             {
                 if (!flags[q])
                 {
-                    if (GrassSpread.IsOverlay(rest[q * 4])) spread.Add(q);
+                    if (TopSpread.IsOverlay(rest[q * 4])) spread.Add(q);
                     continue;
                 }
                 // A twin pair's first quad on a fringe slice: the pair is a fin (a twin is never coalesced)
@@ -253,7 +253,7 @@ internal sealed class ShadowCasterMesh
     // The first quad of every leaf fringe fin's twin pair, which Compose lays out as the fins part, ascending
     private readonly List<int> _fins = new();
 
-    // The turf overlays, which Compose lays out behind the fins, ascending
+    // The top spread's overlays, which Compose lays out behind the fins, ascending
     private readonly List<int> _spread = new();
     private bool[] _movedFlags = [];
 

@@ -21,8 +21,9 @@
   },
   // Longer blades hanging off the top edge at an angle, over every open side (GrassSkirt)
   "skirt": "grass_side_long_textureless",
-  // The top and, around it, the same turf creeping onto the tops of the blocks beside it (GrassSpread), 3x3 tiles
-  "turfSheet": "grass_top_textureless",
+  // The top and, around it, the same turf creeping onto the tops of the blocks beside it (TopSpread), 3x3 tiles
+  "edgeSheet": "grass_top_textureless",
+  "spreadRank": 40, // over sand (30), gravel and cobblestone, under planks (50)
   "pebbleWeight": 0.3,
   "loot": "grass",
   "pebbles": { "pile": "block/stone_pebble_pile", "weight": 0.4 },

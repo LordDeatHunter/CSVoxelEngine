@@ -325,15 +325,20 @@ public sealed class BlockDefinition
 
     /// <summary>
     /// Atlas tile of a turf block's skirt: long blades that hang off the block's top edge at an angle, in front of
-    /// each open side (<c>GrassSkirt</c>). Only legal beside a <see cref="BiomeTint"/>, whose palette colors it, so
-    /// name a gray cutout tile.
+    /// each open side (<c>GrassSkirt</c>). A cutout tile, gray beside a <see cref="BiomeTint"/>, whose
+    /// palette then colors it.
     /// </summary>
     public string? Skirt { get; set; }
 
-    /// <summary>The turf's texture as a sheet of 3 by 3 tiles (<see cref="TurfSheets"/>): its top in the middle and around
-    /// it what it lays on the tops of the blocks beside it (<c>GrassSpread</c>), cut out and gray like the top. Needs a
-    /// <see cref="BiomeTint"/>, whose palette colors it; that names the sheet's tiles for the block's own faces.</summary>
-    public string? TurfSheet { get; set; }
+    /// <summary>The top's texture as a sheet of 3 by 3 tiles (<see cref="EdgeSheets"/>): the top in the middle and around it
+    /// what the block lays on the tops of the blocks beside it (<c>TopSpread</c>), cut out. With a <see cref="BiomeTint"/>
+    /// it is gray, and the tint names the sheet's tiles for the block's own faces. Needs a
+    /// <see cref="SpreadRank"/>.</summary>
+    public string? EdgeSheet { get; set; }
+
+    /// <summary>Which of two blocks with an <see cref="EdgeSheet"/> lies on the other: the higher rank does, and equal ones
+    /// keep off each other. Above 0; a block without a sheet takes every one.</summary>
+    public int? SpreadRank { get; set; }
 
     /// <summary>
     /// Atlas tile of the crystals that grow out of the block's open faces (<c>FaceCluster</c>): four strips of

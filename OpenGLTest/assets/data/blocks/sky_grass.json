@@ -23,8 +23,9 @@
   },
   // Longer blades hanging off the top edge at an angle, over every open side (GrassSkirt)
   "skirt": "sky_grass_side_long_textureless",
-  // The top and, around it, the same turf creeping onto the tops of the blocks beside it (GrassSpread), 3x3 tiles
-  "turfSheet": "sky_grass_top_textureless",
+  // The top and, around it, the same turf creeping onto the tops of the blocks beside it (TopSpread), 3x3 tiles
+  "edgeSheet": "sky_grass_top_textureless",
+  "spreadRank": 40, // over sand (30), gravel and cobblestone, under planks (50)
   "loot": "sky_grass",
   // Earth that worms live in: mining it now and then turns up an earthworm (Earthworm)
   "worms": true,

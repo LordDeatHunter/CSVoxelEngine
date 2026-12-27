@@ -103,7 +103,7 @@ internal static class ChunkMesher
         var planeRows = scratch.PlaneRows;
         // The build's resolved 3x3 column terrain, for a submerged face's water surface
         var columns = scratch.Columns;
-        // The corner values of a face something grows on, decoded from its key parts (see LeafFringe, GrassSkirt, FaceCluster, GrassSpread)
+        // The corner values of a face something grows on, decoded from its key parts (see LeafFringe, GrassSkirt, FaceCluster, TopSpread)
         Span<byte> fShade = stackalloc byte[4];
         Span<float> fSun = stackalloc float[4];
         Span<float> fBlock = stackalloc float[4];
@@ -167,9 +167,8 @@ internal static class ChunkMesher
                     if (neighbor == id && faceType.CullSelf) continue;
                     // The closed leaf styles close the crown: a leaf face against another leaf is inside it
                     if (LeafStyle.Hides(faceType, neighbor)) continue;
-                    // Turf lies on this top: its quarters stand among the other quads and cast for themselves
-                    var spread = GrassSpread.Takes(faceType, f, padded, pIdx);
-                    if (casters != null && !spread && (faceType.SolidCasterFaces >> f & 1) != 0)
+                    var spread = TopSpread.Takes(faceType, f, padded, pIdx);
+                    if (casters != null && (faceType.SolidCasterFaces >> f & 1) != 0)
                     {
                         casters.Rows[row] |= (ushort)(1 << col);
                         anyCaster = true;
@@ -225,8 +224,14 @@ internal static class ChunkMesher
                     }
                     if (spread)
                     {
-                        GrassSpread.EmitTop(vertices, indices, ref indexOffset, faceType, padded, pIdx, x, y, z,
-                            fShade, fSun, fBlock, fTint, in fields);
+                        // The top in quarters is still a solid face: visible quads of its own, cast by the merged one
+                        if (casters != null)
+                            TopSpread.EmitTop(casters.SolidVertices, casters.SolidIndices, ref casters.SolidIndexOffset,
+                                vertices, indices, ref indexOffset, faceType, padded, pIdx, x, y, z,
+                                fShade, fSun, fBlock, fTint, in fields);
+                        else
+                            TopSpread.EmitTop(vertices, indices, ref indexOffset, vertices, indices, ref indexOffset,
+                                faceType, padded, pIdx, x, y, z, fShade, fSun, fBlock, fTint, in fields);
                         continue;
                     }
 

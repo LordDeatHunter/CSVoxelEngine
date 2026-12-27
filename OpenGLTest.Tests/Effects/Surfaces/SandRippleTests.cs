@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Effects.Surfaces;
+using VoxelEngine.Graphics;
 using Xunit;
 
 namespace VoxelEngine.Tests.Effects.Surfaces;
@@ -36,6 +37,17 @@ public sealed class SandRippleTests
         Assert.NotEmpty(flagged);
         Assert.Equal(flagged.Order(), slots.Where(s => s >= 0f).Order());
         Assert.All(slots.Where(s => s < 0f), s => Assert.Equal(-1f, s));
+    }
+
+    [Fact]
+    public void TheRipplesRunOnOverWhatTheSandLaysOnItsNeighbors()
+    {
+        var blocks = BlockType.Types.Values;
+        var (layers, reach) = (SandRipple.Layers(blocks), SandRipple.Reach(blocks));
+        var rippled = Enumerable.Range(0, TextureAtlas.LayerCount)
+            .Where(tile => Enumerable.Range(0, SandRipple.MaxLayers).Any(i => MathF.Abs(tile - layers[i]) < reach[i])).ToHashSet();
+        var expected = blocks.Where(b => b.WindRipples).SelectMany(b => b.SpreadTiles.Append(b.Top)).Select(t => (int)t).ToHashSet();
+        Assert.Equal(expected.Order(), rippled.Order());
     }
 
     [Fact]

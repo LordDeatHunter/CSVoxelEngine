@@ -47,7 +47,7 @@ public sealed class GrassSkirtTests : IDisposable
 
     private static int SkirtsBeside(string neighbor, byte state = 0)
     {
-        var grass = SkirtBlocks()[0];
+        var grass = ContentRegistry.RequireBlock("grass");
         var beside = (Cell + Vector3.UnitX, ContentRegistry.RequireBlock(neighbor).Id, state);
         var greedy = SkirtVertices(grass, true, Cell, [beside]).Count;
         Assert.Equal(SkirtVertices(grass, false, Cell, [beside]).Count, greedy);
@@ -78,7 +78,7 @@ public sealed class GrassSkirtTests : IDisposable
                     if (local.Y > 1f - 1e-4f) Assert.Equal(0f, past, 4);
                     else Assert.InRange(past, 1e-3f, ReflectionCull.MeshOverhangBlocks);
                     Assert.InRange(local.Y, 0f, 1f + 1e-4f);
-                    Assert.True(v.IsBiomeTinted);
+                    Assert.Equal(type.BiomeTint != null, v.IsBiomeTinted);
                 });
             }
             Assert.Equal(4, sides.Count);
@@ -128,7 +128,7 @@ public sealed class GrassSkirtTests : IDisposable
     [Fact]
     public void ANeighborAcrossTheChunkBorderClosesTheSideToo()
     {
-        var grass = SkirtBlocks()[0];
+        var grass = ContentRegistry.RequireBlock("grass");
         foreach (var greedy in new[] { true, false })
         {
             var (manager, center) = MeshTestWorld.WalledArea(MeshTestWorld.HighAbove);

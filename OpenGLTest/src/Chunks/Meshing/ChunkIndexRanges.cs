@@ -6,7 +6,7 @@ namespace VoxelEngine.Chunks.Meshing;
 /// <summary>
 /// Where the parts of a chunk's opaque index list lie (<see cref="ShadowCasterMesh.Compose"/>'s
 /// <c>[solid | moved | rest | fins | spread | casters]</c>) and which index runs each chunk pass draws of it, with the chunk's
-/// leaf fringe fins and turf overlays (<see cref="GrassSpread"/>) shown or not (<see cref="FringeDistance"/>). With no fins part (<see cref="FinCount"/> 0) every
+/// leaf fringe fins and turf overlays (<see cref="TopSpread"/>) shown or not (<see cref="FringeDistance"/>). With no fins part (<see cref="FinCount"/> 0) every
 /// pass draws what it drew before the part existed. The camera and the mirror also leave out the solid part's face
 /// buckets that cannot face their eye (<see cref="FaceBucketEnds.MayFace"/>), so a chunk off to one side of the eye on
 /// an axis spares the vertex stage that axis's far-side faces.

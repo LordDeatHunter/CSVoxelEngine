@@ -269,32 +269,35 @@ quad, so both paths agree (`LeafFringeTests`). It sways and takes the leaves' bi
 and is an alpha-tested tile in `BlockType.CutoutTiles`. A felled crown (`CellBatchMesher`) carries it too.
 
 **Grass skirt.** A turf block with a `skirt` tile (`BlockType.HasSkirt`/`SkirtTile`, resolved in
-`ModelBakeSteps.ResolveSkirts`; grass and sky grass) hangs one quad of long blades in front of each open side
+`ModelBakeSteps.ResolveSkirts`; grass, sky grass, garden turf, petrified turf and frosted turf) hangs one quad of long blades in front of each open side
 (`GrassSkirt`): hinged on the block's top edge, swung out `SurfaceShadingConfig.GrassSkirtDegrees`, over the ordinary side
 texture, which stays. `GrassSkirt.Hangs` leaves a side bare when its neighbor closes the upper half of it
 (`BlockShape.ClosesUpperSide`: any full cube including glass and leaves, a stair's back, a top slab, a door panel against
-it) or holds a fluid. It takes the side's corner light and AO and the block's biome tint, but its own slope as normal
+it) or holds a fluid. It takes the side's corner light and AO and the block's biome tint if it has one, but its own slope as normal
 (`Vertex.SetModelNormal`), so it is lit between the top and the side. Both mesh paths emit it right after the face, like the
 fringe, and its slice is one of `BlockType.FringeLayers`: it lies in the *fins* part of the mesh, so the **Leaf Fringe
 Distance** option leaves it off far chunks too, and the Fast **Leaves** style hangs none at all, like the fringe
 (`LeafStyle.GrowsFringe`). The tile covers the top 18 of 32 rows (`GrassSkirtLength`,
-`tools/generate-grass-skirt-texture.py`). `GrassSkirtTests`; `visual-examples/grass-skirt.json`.
+`tools/generate-grass-skirt-texture.py`; the untinted turfs' blades and sheets are that art in their own colors,
+`tools/generate-turf-sheets.py`). A slab or stair of turf has neither blades nor a spread. `GrassSkirtTests`; `visual-examples/grass-skirt.json`.
 
-**Grass spread.** Turf with a `turfSheet` (`TurfSheets`, `BlockType.SpreadsTurf`/`SpreadTiles`,
-`ModelBakeSteps.ResolveSpreads`; grass and sky grass) creeps onto the tops of the blocks beside it at its own height
-(`GrassSpread`). The sheet is one drawing of 3 by 3 tiles seen from above, +X to the right and +Z to the top like any up
-face: the turf's top in the middle, the strips that lie along its four edges, and the corners for a block that only
-touches turf diagonally. The atlas cuts it into nine tiles, the middle one under the texture's own name and the others
-as `<name>_left`, `_top`, `_bottom_right` and so on; a block wears the one that lies where it stands from the turf.
-The receiving block emits it, so a chunk border needs nothing special.
-`GrassSpread.Takes` allows only the open, dry top of a plain opaque cube that is no turf, and none in the Fast **Leaves**
-style; turf under a full block does not spread. Such a top never merges: both mesh paths emit it as four quarters, each
-followed by the overlays with the quarter's very vertices, which win at equal depth under Lequal. (A lift off the face
-showed the block below along the roots, and an overlay over the whole block bled the roots in at its far edge, where the
-tile repeats.) The overlays are the *spread* part of the mesh (see "Shadow caster range"): a chunk farther than
-`SurfaceShadingConfig.GrassSpreadReachBlocks` (96), or than the Leaf Fringe Distance, leaves them off
-(`FringeDistance.SpreadReach`). At 1080p they are plain at 64 blocks and gone past 112. `GrassSpreadTests`;
-`visual-examples/grass-spread.json`.
+**Top spread.** A block with an `edgeSheet` (`EdgeSheets`, `BlockType.Spreads`/`SpreadTiles`,
+`ModelBakeSteps.ResolveSpreads`; the turfs, sand, gravel, cobblestone, oak planks) creeps onto the tops of the blocks
+beside it at its own height (`TopSpread`). The sheet is one drawing of 3 by 3 tiles seen from above, +X to the right and
++Z to the top like any up face: the block's top in the middle, the strips that lie along its four edges, and the corners
+for a block that only touches it diagonally. The atlas cuts it into nine consecutive tiles, the middle one under the
+texture's own name and the others as `<name>_left`, `_top`, `_bottom_right` and so on; a block wears the one that lies
+where it stands. Of two blocks with a sheet the higher `spreadRank` lies on the other (planks 50, turf 40, sand 30, gravel
+20, cobblestone 10), equal ranks keep off each other, and a block without a sheet takes every one. The receiving block
+emits it, so a chunk border needs nothing special. `TopSpread.Takes` allows only the open, dry top of a plain opaque cube,
+and none in the Fast **Leaves** style; a block with a solid block on it (`BlockType.IsSolid`: a slab, a chest, glass, not a plant or a torch) spreads nowhere. Such a top never merges: both mesh
+paths emit it as four quarters (solid faces like any other top, so the shadow pass still draws the merged one) and over
+each the overlays, lowest rank first, with the quarter's very vertices, which win at equal depth under Lequal. (A lift off the face showed the block below along the roots.) A tile goes only onto the
+quarters it has texels in (`TextureAtlas.TileQuarters`), as an empty quarter would bleed the tile's other edge in where
+the sampler repeats it. The overlays are the *spread* part of the mesh (see "Shadow caster range"): a chunk farther than
+`SurfaceShadingConfig.TopSpreadReachBlocks` (96), or than the Leaf Fringe Distance, leaves them off
+(`FringeDistance.SpreadReach`). At 1080p they are plain at 64 blocks and gone past 112. `TopSpreadTests`;
+`visual-examples/top-spread.json`.
 
 **Face clusters: crystals and ore rocks.** A block with a `crystals` or a `rocks` tile (`BlockType.Cluster`, a `ClusterShape`,
 and `ClusterTile`, resolved in `ModelBakeSteps.ResolveClusters`) grows a cluster out of every open face (`FaceCluster`; its
@@ -342,7 +345,7 @@ neighbor being broken, the pop, the item and a crystal cave.
 Fancy, Medium and Low Fast), which `MenuInput.SyncWindowSettings` hands to the mesher as `LeafStyle.Current` (a volatile
 static the mesh threads read).
 - **Fancy** (the default): the fringe, and every leaf-vs-leaf face open.
-- **Fast**: no fringe (`LeafFringe.Grows`) and no grass skirts (`GrassSkirt.Hangs`) or spread (`GrassSpread.Takes`), and a closed crown: `LeafStyle.Hides` culls a fringe leaf's face against another
+- **Fast**: no fringe (`LeafFringe.Grows`) and no grass skirts (`GrassSkirt.Hangs`) or spread (`TopSpread.Takes`), and a closed crown: `LeafStyle.Hides` culls a fringe leaf's face against another
   fringe leaf in both mesh paths, like a solid block, and `LeafStyle.FaceAlpha` gives every remaining leaf face
   `Vertex.OpaqueFoliageAlpha`, the far LOD's opaque-foliage flag, so `test-fragment.glsl`'s `lodLeaves` path fills the texture
   holes with the leaf color (gray times the biome tint, or `uLodLeafColor` on an untinted species) instead of showing the
@@ -543,7 +546,7 @@ opaque slice, no sway, its four corners a rectangle's: tree wood's node boxes, t
 `ShadowCasterMesh.CoalesceRectangles` joins with another sharing a whole edge in the same plane and face (along one axis,
 then the other), each joined group becoming one more caster quad. *Fins* are the leaf fringe fins (`LeafFringe`) and the grass skirts (`GrassSkirt`): a twin pair on a
 fringe slice (`BlockType.IsFringeLayer`) leaves the rest for this part, every pair's first winding, then every pair's
-second, in build order, near the camera range's tail. *Spread* is the turf overlays (`GrassSpread.IsOverlay`), the tail
+second, in build order, near the camera range's tail. *Spread* is the overlays of the top spread (`TopSpread.IsOverlay`), the tail
 itself: only the camera draws them by distance, the mirror never (they lie on tops), and the cascades take them along
 with the fins, where they write no new depth. The fins are what the **Leaf Fringe Distance** option
 (`FringeDistance`, `GameSettings.FringeDistance`: 32, 64, 128 blocks or All; High 64, Ultra All) cuts: a chunk whose box

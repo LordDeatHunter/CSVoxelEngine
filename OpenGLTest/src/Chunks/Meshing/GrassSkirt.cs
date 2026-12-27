@@ -11,7 +11,7 @@ namespace VoxelEngine.Chunks.Meshing;
 /// <summary>
 /// The long blades hanging off a turf block (<see cref="BlockType.HasSkirt"/>): in front of each open side, one quad that
 /// starts at the block's top edge and swings out <see cref="SurfaceShadingConfig.GrassSkirtDegrees"/> from it, over the
-/// ordinary side texture. It takes the side's own corner values and the block's biome color, is lit by its own slope,
+/// ordinary side texture. It takes the side's own corner values and the block's biome color if it has one, is lit by its own slope,
 /// is drawn from both sides and never merges. Its tile is a fringe slice (<see cref="BlockType.IsFringeLayer"/>), so <see cref="ShadowCasterMesh"/>
 /// lays it out with the leaf fringe fins and <see cref="FringeDistance"/> leaves it off far chunks. Both mesh paths call
 /// <see cref="Emit"/> with the face's own values, so their output stays identical.
@@ -45,7 +45,6 @@ internal static class GrassSkirt
     {
         var (normal, corners) = CubeFaces[f];
         var cell = new Vector3(x, y, z);
-        var field = fields.Field(type.BiomeTint!.Palette);
         // The blades lean back under the sky, so they catch more of its light than the side behind them
         var slope = Vector3.Normalize(normal * DropBlocks + Vector3.UnitY * ReachBlocks);
         Span<Vertex> quad = stackalloc Vertex[4];
@@ -61,11 +60,13 @@ internal static class GrassSkirt
             var position = cell + corner with { Y = 1f - t };
             if (!upper) position += normal * ReachBlocks;
             var facePoint = cell + corner;
-            BiomeTint.Shade(gray, field.Sample(facePoint.X, facePoint.Z), out var r, out var g, out var b);
+            var (r, g, b) = (gray, gray, gray);
+            if (type.BiomeTint is { } biome)
+                BiomeTint.Shade(gray, fields.Field(biome.Palette).Sample(facePoint.X, facePoint.Z), out r, out g, out b);
             var uv = ChunkFaceTables.CropUv(f, corner with { Y = upper ? 1f : 1f - SurfaceShadingConfig.GrassSkirtLength });
             quad[j] = new Vertex(position, r, g, b, 255, uv, type.SkirtTile,
                 sun[above] + (sun[j] - sun[above]) * t, block[above] + (block[j] - block[above]) * t, normal,
-                tint: lightTint[j], biomeTint: true);
+                tint: lightTint[j], biomeTint: type.BiomeTint != null);
             quad[j].SetModelNormal(slope);
         }
 

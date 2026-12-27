@@ -92,8 +92,8 @@ public sealed class ContentTests
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToArray();
         var extraFrames = TextureSheetRegistry.All.Sum(sheet => sheet.LayerCount - 1);
-        var turfCells = TurfSheets.All.Count * (TurfSheets.Cells * TurfSheets.Cells - 1);
-        Assert.Equal(files.Length + extraFrames + turfCells + PaintedTiles.All.Count, TextureAtlas.LayerCount);
+        var sheetCells = EdgeSheets.All.Count * (EdgeSheets.Cells * EdgeSheets.Cells - 1);
+        Assert.Equal(files.Length + extraFrames + sheetCells + PaintedTiles.All.Count, TextureAtlas.LayerCount);
         Assert.Equal(Array.IndexOf(TextureAtlas.TileNames.ToArray(), "stone"), TextureAtlas.TileOf("stone"));
         Assert.Equal(TextureAtlas.TileOf("grass_top"), ContentRegistry.RequireBlock("grass").FaceTiles[4]);
         Assert.Equal(TextureAtlas.TileOf("grass_side"), ContentRegistry.RequireBlock("grass").FaceTiles[0]);

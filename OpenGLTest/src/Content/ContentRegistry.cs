@@ -689,7 +689,7 @@ public static class ContentRegistry
         BlockDefinitions.Clear();
         BlockFamilies.Clear();
         TextureSheetRegistry.Reset();
-        TurfSheets.Reset();
+        EdgeSheets.Reset();
         PaintedTiles.Reset();
         BiomeTintPending.Clear();
         ModelTintPending.Clear();

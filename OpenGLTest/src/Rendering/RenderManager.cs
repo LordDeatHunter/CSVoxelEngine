@@ -836,6 +836,7 @@ public class RenderManager : IDisposable
         // Wind ripples on the "windRipples" tiles' up faces (SandRipple); 0 strength leaves them off
         program.SetUniform("uSandRipple", SurfaceShadingConfig.SandRippleStrength);
         program.SetUniform("uSandRippleLayers", SandRipple.Layers(BlockType.Types.Values));
+        program.SetUniform("uSandRippleReach", SandRipple.Reach(BlockType.Types.Values));
         program.SetUniform("uSandRippleShape", new Vector4(SurfaceShadingConfig.SandRippleWavelengthBlocks,
             SurfaceShadingConfig.SandRippleStossShare, SurfaceShadingConfig.SandRippleMeanderBlocks,
             SurfaceShadingConfig.SandRippleAmbientShare));
