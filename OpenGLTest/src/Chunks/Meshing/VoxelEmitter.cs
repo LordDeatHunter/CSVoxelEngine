@@ -416,12 +416,14 @@ internal ref struct VoxelEmitter
             if (!quad.Shade)
             {
                 // Minecraft's per-element "shade": false — full brightness, no face
-                // brightness and no ambient occlusion
+                // brightness and no ambient occlusion. A tinted plant takes the light of the turf it stands on too:
+                // lit by its own upright faces, it is much darker than the ground under a high sun
+                var lit = modelTint == null ? normal : Vector3.UnitY;
                 for (var j = 0; j < 4; j++)
                 {
                     var vertex = new Vertex(basePos + positions[j], 255, 255, 255,
                         ChunkMesher.ModelVertexAlpha(type, positions[j].Y), uvs[j], quad.Tile,
-                        sun, block, normal, sway, submerged, waterSurface, flatTint);
+                        sun, block, lit, sway, submerged, waterSurface, flatTint);
                     dstVertices.Add(modelTint is { } palette ? ChunkMesher.ApplyModelTint(vertex, fields.Field(palette)) : vertex);
                 }
             }
