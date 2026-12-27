@@ -106,6 +106,7 @@ public sealed class TamingTests
         camel.Tame("ana");
         // Tamed but bare: an empty hand only tells it to stay, never mounts
         Assert.Equal(MobUseKind.ToggleStay, TamingRules.Decide(camel, 0, false, false, "ana"));
+        Assert.Equal(MobUseKind.ToggleStay, TamingRules.Decide(camel, 0, false, true, "ana"));
         Assert.Equal(MobUseKind.RefuseNotYours, TamingRules.Decide(camel, saddle, true, false, "bo"));
         Assert.Equal(MobUseKind.Saddle, TamingRules.Decide(camel, saddle, true, false, "ana"));
 
@@ -185,6 +186,76 @@ public sealed class TamingTests
         Run(manager, chunks, [owner], 15f);
         var gap = new Vector2(camel.Position.X - owner.Eye.X, camel.Position.Z - owner.Eye.Z).Length();
         Assert.True(gap < TamingConfig.FollowStartBlocks, $"the camel stayed {gap} blocks from its owner");
+    }
+
+    [Theory]
+    [InlineData(Deer.CamelName)]
+    [InlineData(Deer.CowName)]
+    [InlineData(Deer.GoatName)]
+    [InlineData(Boar.BuffaloName)]
+    [InlineData(SkittishCritter.MouseName)]
+    public void AStayingAnimalSettlesInItsPoseByDayUntilItIsWanted(string name)
+    {
+        var chunks = MobTestWorld.WideFloor(ContentRegistry.RequireBlock("stone").Id);
+        var manager = NewManager();
+        var animal = Standing(manager, name, 4f, 4f);
+        var wild = Standing(manager, name, 12f, 12f);
+        var standing = animal.Animation.LocalTransform("Torso");
+        animal.Tame("");
+        var owner = PlayerAt(6f, 4f);
+
+        // Its owner beside it does not get it up, as they would wake a sleeping one
+        Run(manager, chunks, [owner], 5f);
+        Assert.True(animal.Bond!.Settled, $"the {name} never settled");
+        Assert.False(animal.IsAsleep);
+        Assert.NotEqual(standing, animal.Animation.LocalTransform("Torso"));
+        Assert.False(wild.IsAsleep);
+
+        // A mirror takes the pose from the bond alone
+        var mirror = Standing(NewManager(), name);
+        mirror.MirrorBond(new NetBond(animal.Bond.NetFlags, TameBond.SharedOwnerId, 0, null, 1f));
+        for (var t = 0f; t < 3f; t += Dt) mirror.AnimateMirror(Dt);
+        Assert.NotEqual(standing, mirror.Animation.LocalTransform("Torso"));
+
+        animal.Bond.Staying = false;
+        Run(manager, chunks, [owner], 0.1f);
+        Assert.False(animal.Bond.Settled);
+    }
+
+    [Fact]
+    public void ASettledMountGetsUpForARiderAndSettlesAgainWithoutOne()
+    {
+        var chunks = MobTestWorld.WideFloor(ContentRegistry.RequireBlock("stone").Id);
+        var manager = NewManager();
+        var camel = Standing(manager, Deer.CamelName, 4f, 4f);
+        camel.Tame("");
+        var owner = PlayerAt(6f, 4f);
+        Run(manager, chunks, [owner], 5f);
+        Assert.True(camel.Bond!.Settled);
+
+        camel.Bond.Seat(1, 0);
+        Run(manager, chunks, [owner], 0.1f);
+        Assert.False(camel.Bond.Settled, "it carried a passenger lying down");
+        camel.Bond.UnseatAll();
+        Run(manager, chunks, [owner], 5f);
+        Assert.True(camel.Bond.Settled);
+
+        // Steered, it is up from the first step
+        camel.Bond.Seat(0, 0);
+        camel.Carry(camel.Position, Vector3.Zero, 0f, true);
+        Assert.False(camel.Bond.Settled);
+    }
+
+    [Fact]
+    public void AStayingDragonflyKeepsItsPerch()
+    {
+        var chunks = MobTestWorld.WideFloor(ContentRegistry.RequireBlock("stone").Id);
+        var manager = NewManager();
+        var dragonfly = Assert.IsType<Dragonfly>(manager.Spawn(Dragonfly.EntityName, new Vector3(8f, 3f, 8f), spawnIn: false));
+        dragonfly.Tame("");
+        Run(manager, chunks, [PlayerAt(10f, 8f)], 15f);
+        Assert.True(dragonfly.IsPerched);
+        Assert.False(dragonfly.Bond!.Settled);
     }
 
     [Fact]

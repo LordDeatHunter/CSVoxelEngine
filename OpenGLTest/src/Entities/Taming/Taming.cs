@@ -28,7 +28,7 @@ public enum MobUseKind : byte
     /// mount).</summary>
     RefuseRidden,
 
-    /// <summary>An owner with an empty hand tells an unsaddled animal to stay or to follow.</summary>
+    /// <summary>An owner with an empty hand, crouched or not, tells an unsaddled animal to stay or to follow.</summary>
     ToggleStay,
 
     /// <summary>The player gets on a saddled mount (<see cref="Taming.SeatFor"/> names the seat).</summary>
@@ -94,7 +94,7 @@ public static class Taming
         // Every seat of a mount they may ride is taken
         if (inGroup && bond.Saddled) return MobUseKind.None;
         if (!owner) return held == 0 || bond.Saddled ? MobUseKind.RefuseNotYours : MobUseKind.None;
-        if (sneaking || bond.Saddled && type.Mount != null) return MobUseKind.None;
+        if (bond.Saddled && type.Mount != null) return MobUseKind.None;
         return held == 0 ? MobUseKind.ToggleStay : MobUseKind.None;
     }
 

@@ -814,8 +814,10 @@ public static class NetFraming
     /// milking; an older peer would misread both.
     /// 229: the sky's harvest and the drying rack: its row in the stations a peer is sent; an older peer would misread it.
     /// 230: the far LOD's outermost ring (<see cref="LodRegion.DistantLevel"/>), whose groups are four chunks wide, and
-    /// region groups that hold one direction each; an older peer would refuse or misread the regions.</summary>
-    public const int ProtocolVersion = 230;
+    /// region groups that hold one direction each; an older peer would refuse or misread the regions.
+    /// 231: a tamed animal's bond says whether it has settled where it stays
+    /// (<see cref="Entities.Taming.TameBond.SettledBit"/>); an older client would show it standing.</summary>
+    public const int ProtocolVersion = 231;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

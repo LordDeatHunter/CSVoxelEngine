@@ -58,9 +58,12 @@ public abstract class Animal : RealmMob
     /// <summary>Whether the animal could sleep as it is: standing still on the ground with no clip to finish, and
     /// whatever calm its species adds (not fleeing, not angry, sitting on its perch).</summary>
     protected virtual bool RestsEasy =>
-        IsGrounded && !Animation.IsActionPlaying
-        && new Vector2(Velocity.X, Velocity.Z).LengthSquared()
-        <= EntityAnimator.MovingSpeedThreshold * EntityAnimator.MovingSpeedThreshold;
+        IsGrounded && !Animation.IsActionPlaying && StandsStill;
+
+    private float HorizontalSpeedSquared => new Vector2(Velocity.X, Velocity.Z).LengthSquared();
+
+    private bool StandsStill =>
+        HorizontalSpeedSquared <= EntityAnimator.MovingSpeedThreshold * EntityAnimator.MovingSpeedThreshold;
 
     /// <summary>
     /// One frame of its sleep at <paramref name="night"/> (<c>DayCycle.NightFactor</c>, 0..1), before the
@@ -74,7 +77,47 @@ public abstract class Animal : RealmMob
     {
         if (_sleep == null) return;
         var called = Bond is { } bond && PetFollow.Goal(this, PetFollow.OwnerOf(bond, Position, targets)) != null;
-        if (_sleep.Tick(night, RestsEasy && !called && !IsDying, IsDisturbedBy(targets), deltaTime)) ApplySleep();
+        if (_sleep.Tick(night, RestsEasy && !called && !IsDying, IsDisturbedBy(targets), deltaTime)) ApplyRest();
+    }
+
+    /// <summary>The looping clip a tamed animal of a kind with a pose of its own stays in (a mouse up on its hind legs,
+    /// begging); a kind without one lies in its <see cref="SleepClip"/>.</summary>
+    public const string StayClip = "stay";
+
+    /// <summary>The clip it settles into where it was told to stay, null for a kind that just stands (or perches).</summary>
+    protected virtual string? StayPose =>
+        Animation.HasClip(StayClip) ? StayClip : Animation.HasClip(SleepClip) ? SleepClip : null;
+
+    // Told to stay, with nobody on its back or at its udder
+    private bool WantsToSettle => Bond is { Staying: true, Ridden: false } && !IsBeingMilked && !IsDying && StayPose != null;
+
+    // The clip it lies or sits still in right now, null while it is up
+    private string? RestingClip => IsAsleep ? SleepClip : Bond is { Settled: true } ? StayPose : null;
+
+    /// <summary>
+    /// One frame of a tamed animal's staying: standing still on the ground it settles into its <see cref="StayPose"/>
+    /// (whatever it was grazing at is dropped), and it is on its feet again when it is told to follow, somebody gets on or
+    /// milks it, or something moves it (a shove, a step out of a fire, the ground gone from under it). Authoritative side.
+    /// </summary>
+    public void TickStay()
+    {
+        if (Bond is not { } bond) return;
+        var settled = WantsToSettle && IsGrounded
+                      && (bond.Settled
+                          ? HorizontalSpeedSquared <= TamingConfig.StayRiseSpeed * TamingConfig.StayRiseSpeed
+                          : StandsStill && (!Animation.IsActionPlaying || IdleActionPlaying));
+        if (settled == bond.Settled) return;
+        bond.Settled = settled;
+        ApplyRest();
+    }
+
+    // Somebody rides it off: up at once, on whichever side carries it
+    private void StandUp()
+    {
+        WakeUp();
+        if (Bond is not { Settled: true } bond) return;
+        bond.Settled = false;
+        ApplyRest();
     }
 
     /// <inheritdoc />
@@ -258,12 +301,17 @@ public abstract class Animal : RealmMob
     /// saddles and riders, and the stamina of a mount this client does not ride in front (that one it ticks itself).</summary>
     public void MirrorBond(in NetBond net)
     {
+        var resting = RestingClip;
         if ((net.Flags & TameBond.TamedBit) == 0)
         {
             Bond = null;
+            if (RestingClip != resting) ApplyRest();
             return;
         }
         (Bond ??= new TameBond("")).Mirror(net);
+        // The one this side rides is up, whatever a late snapshot says
+        if (IsCarriedHere) Bond.Settled = false;
+        if (RestingClip != resting) ApplyRest();
         Milk?.Restore(net.Milk * Milk.Spec.CapacityMl);
         if (!IsCarriedHere) Stamina?.Mirror(net.Stamina, (net.Flags & TameBond.ExhaustedBit) != 0);
     }
@@ -289,6 +337,7 @@ public abstract class Animal : RealmMob
     /// clips advance once a frame in <see cref="TickRidden"/>, however often its rider moves it.</summary>
     public void Carry(Vector3 center, Vector3 velocity, float facing, bool grounded)
     {
+        StandUp();
         TakeCarriedPose(center, velocity, facing, grounded);
         ChooseGait();
         OnCarried(grounded);
@@ -371,11 +420,11 @@ public abstract class Animal : RealmMob
         return false;
     }
 
-    // Lying down takes the sleep clip as the whole locomotion pair, eased in slowly; getting up hands the
-    // pair back to the species
-    private void ApplySleep()
+    // Lying down (asleep, or staying) takes the resting clip as the whole locomotion pair, eased in slowly; getting up
+    // hands the pair back to the species
+    private void ApplyRest()
     {
-        if (!IsAsleep)
+        if (RestingClip is not { } clip)
         {
             ApplyAwakeGait(WildlifeConfig.SleepRiseSeconds);
             return;
@@ -383,7 +432,7 @@ public abstract class Animal : RealmMob
 
         _running = false;
         Animation.CutAction();
-        Animation.SetGait(SleepClip, SleepClip, WalkSpeed, WildlifeConfig.SleepSettleSeconds);
+        Animation.SetGait(clip, clip, WalkSpeed, WildlifeConfig.SleepSettleSeconds);
     }
 
     /// <summary>Puts the locomotion pair an awake animal moves with back, faded in over
@@ -398,7 +447,7 @@ public abstract class Animal : RealmMob
     /// <summary>Gets it up at once, if it sleeps.</summary>
     protected void WakeUp()
     {
-        if (_sleep != null && _sleep.Rouse()) ApplySleep();
+        if (_sleep != null && _sleep.Rouse()) ApplyRest();
     }
 
     /// <summary>The one number of its own a save keeps for its species (the seconds until a shorn sheep's fleece is
@@ -513,9 +562,9 @@ public abstract class Animal : RealmMob
 
         // Waking comes before the posture it frees, lying down after the one it settled in
         var asleep = (posture & AsleepBit) != 0;
-        if (!asleep && _sleep.Mirror(false)) ApplySleep();
+        if (!asleep && _sleep.Mirror(false)) ApplyRest();
         MirrorPosture((byte)(posture & ~AsleepBit));
-        if (asleep && _sleep.Mirror(true)) ApplySleep();
+        if (asleep && _sleep.Mirror(true)) ApplyRest();
     }
 
     /// <summary>The clip a walker moves with above its walk (a deer's or a boar's <c>run</c>), or null for
@@ -555,9 +604,9 @@ public abstract class Animal : RealmMob
     protected override void Locomote(Vector3 move, IMobTarget? target, Vector3? wander, float deltaTime,
         ChunkManager chunks)
     {
-        // Asleep it lies where it is; drowsy (or wanting a nap) with nobody to mind it stops its stroll and its
+        // Asleep, or settled where it was told to stay, it lies where it is; drowsy (or wanting a nap) with nobody to mind it stops its stroll and its
         // habits, so it comes to rest and can lie down
-        if (IsAsleep || ((IsDrowsy || IsNapping) && target == null && !IsStartled && !IsDying))
+        if (IsAsleep || WantsToSettle || ((IsDrowsy || IsNapping) && target == null && !IsStartled && !IsDying))
         {
             base.Locomote(Vector3.Zero, null, null, deltaTime, chunks);
             return;
@@ -584,7 +633,7 @@ public abstract class Animal : RealmMob
     /// </summary>
     private void ChooseGait()
     {
-        if (IsAsleep || RunClip is not { } run) return;
+        if (RestingClip != null || RunClip is not { } run) return;
 
         var velocity = Velocity;
         var speed = MathF.Sqrt(velocity.X * velocity.X + velocity.Z * velocity.Z);

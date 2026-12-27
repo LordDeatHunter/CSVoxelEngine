@@ -26,6 +26,11 @@ public static class TamingConfig
     /// it is longer).</summary>
     public const float LureStopBlocks = 1.6f;
 
+    // --- Staying ---
+    /// <summary>An animal settled where it stays gets up once something moves it faster than this, in blocks per second (a
+    /// nudge does not).</summary>
+    public const float StayRiseSpeed = 1f;
+
     // --- Following ---
     /// <summary>A following animal sets off after its owner once it is this far away, in blocks (horizontally).</summary>
     public const float FollowStartBlocks = 6f;

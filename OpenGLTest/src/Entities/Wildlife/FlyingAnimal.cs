@@ -207,6 +207,10 @@ public abstract class FlyingAnimal : Animal
         if (GroundToLandOn(chunks)) Land();
     }
 
+    // Its perch is the pose it stays in
+    /// <inheritdoc />
+    protected override string? StayPose => null;
+
     // A tamed flyer told to stay comes down at once and sits until told otherwise
     private bool HoldsPerch => Bond is { Staying: true };
 

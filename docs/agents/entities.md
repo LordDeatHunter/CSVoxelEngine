@@ -1056,7 +1056,7 @@ its food feeds a wild animal (one item spent; each feeding tames it with the spe
 ring of `SpellFx` on success and a small gray puff otherwise, the `eat` sound either way) or mends a hurt tamed one;
 a saddle goes on a tamed mount of the clicker's that wears none (refused with a toast on a wild one or
 somebody else's); a plain click with an empty hand (or with another saddle) gets on a saddled mount
-(`Taming.SeatFor`), and the owner's empty-hand click on an unsaddled pet tells it to stay or follow. **A crouched click
+(`Taming.SeatFor`), and the owner's empty-hand click on an unsaddled pet, crouched or not, tells it to stay or follow. **A crouched click
 on a saddled mount takes the saddle off whatever is in hand**, ahead of every other use of that click (a rod, a book, a
 placement, a feeding; `TamingInteraction.ClaimsSaddleClick`, which `GameplayInput` asks before the rod and the book):
 the owner's only (a toast for anybody else), never while somebody sits on it (`RefuseRidden`);
@@ -1102,6 +1102,15 @@ once its chunk is loaded and a player is within `ParkedReturnBlocks`. Every sadd
 torso (`Animal.SaddlePartOf`), all shrunk to nothing by `Animal.PosePartsAt` unless it is saddled, so they hide in the
 world, the shadow pass and DevStudio alike. A save keeps a count (`TameData.Saddles`; an older file's `Saddled`
 reads as one, `TameData.SaddleCount`): a camel saved with two, from when each seat took its own, gives both back.
+
+**Settling where it stays** (`Animal.TickStay`, `TameBond.Settled`). A tamed animal told to stay goes into its kind's resting
+pose as soon as it stands still on the ground, by day too and saddled or not: the model's looping `stay` clip where it has
+one (`Animal.StayClip`: the mouse sits up on its hind legs and begs), else its `sleep` clip (camel, cow, goat, buffalo),
+else none; a flyer keeps to its perch (`Animal.StayPose`). It is not asleep: nobody close by gets it up. It rises when told to
+follow, when somebody gets on or milks it, and when something moves it faster than `TamingConfig.StayRiseSpeed` (a hard shove, a
+step out of a fire), and settles again afterwards. The pose is the whole gait pair like the sleep's (`Animal.ApplyRest`), is not
+saved, and reaches clients as `TameBond.SettledBit` in the bond (protocol 231). DevStudio's `stay` mode shows it;
+`TamingTests`, `MountServerTests`; `visual-examples/pets-stay.json` (`VOXEL_TIME=147`).
 
 **A walker's lure.** A wild cow, goat, buffalo or mouse comes for its food in a player's hand from
 `TamingConfig.LureRangeBlocks` away and stops an arm's length short (`Animal.IsLuredBy`, `IsCalledByFood`, `LureMove`), a

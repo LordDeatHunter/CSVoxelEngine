@@ -148,6 +148,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     {
         mob.TickBond(deltaTime);
         mob.TickSleep(_night, targets, deltaTime);
+        mob.TickStay();
         mob.FeelWind(_wind, _stormy);
         mob.FeelHour(_night, deltaTime, chunks);
         // A tamed animal is nobody's prey and nobody's threat: it reacts to no player (it stays, or follows its owner)

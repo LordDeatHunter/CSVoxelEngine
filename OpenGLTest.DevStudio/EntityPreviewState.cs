@@ -162,14 +162,18 @@ public sealed class EntityPreviewState : IPreviewDriver
 
     private float RestFor(float seconds) => Replay ? seconds : float.MaxValue / 4f;
 
-    /// <summary>True for idle, walk, fly, an animal's sleep and a variant mode: no start or end of their own, so a
+    /// <summary>True for idle, walk, fly, an animal's sleep or stay and a variant mode: no start or end of their own, so a
     /// clock wraps them.</summary>
     public bool IsContinuous =>
         _variantModes
         || string.Equals(Mode, EntityAnimator.IdleClip, StringComparison.OrdinalIgnoreCase)
         || IsLocomotion(Mode)
         || IsSleep
+        || IsStay
         || Mode == SaddledMode;
+
+    // A pet's stay mode: tamed, told to stay and settled, as a client's mirror is told
+    private bool IsStay => string.Equals(Mode, Animal.StayClip, StringComparison.OrdinalIgnoreCase);
 
     // A sleep mode (an animal's night sleep, a dungeon sleeper's rest): the preview puts the real mob to sleep as a
     // client's mirror is told to, so it lies down and breathes exactly as in the game, rather than playing the clip as a
@@ -384,11 +388,14 @@ public sealed class EntityPreviewState : IPreviewDriver
         var center = crawler != null ? new Vector3(0f, crawler.BodyHalfHeight, 0f) : Vector3.Zero;
         var along = crawler != null ? -Animator.WalkReferenceSpeed : Animator.WalkReferenceSpeed;
         mob.NetworkSetState(center, 0f, mob.Health, walking ? new Vector3(0f, 0f, along) : Vector3.Zero);
-        if (mob is Animal { Type.Mount: not null } mount)
-            mount.MirrorBond(Mode == SaddledMode
+        if (mob is Animal { Type.Tame: not null } pet)
+            pet.MirrorBond(Mode == SaddledMode
                 ? new NetBond((byte)(TameBond.TamedBit | TameBond.SaddledBit), TameBond.SharedOwnerId,
                     1, null, 1f)
-                : default);
+                : IsStay
+                    ? new NetBond((byte)(TameBond.TamedBit | TameBond.StayingBit | TameBond.SettledBit),
+                        TameBond.SharedOwnerId, 0, null, 1f)
+                    : default);
         if (mob is Animal animal)
             animal.MirrorNetPosture((byte)(IsSleep
                 ? animal.PostureShowing(Mode) | Animal.AsleepBit
@@ -435,7 +442,7 @@ public sealed class EntityPreviewState : IPreviewDriver
         {
             LandingPulse(mob, dt);
         }
-        else if (!walking && !IsSleep && !stance && Mode != SaddledMode && !string.Equals(Mode, EntityAnimator.IdleClip, StringComparison.OrdinalIgnoreCase))
+        else if (!walking && !IsSleep && !IsStay && !stance && Mode != SaddledMode && !string.Equals(Mode, EntityAnimator.IdleClip, StringComparison.OrdinalIgnoreCase))
         {
             // A one-shot (throw, melee): the rest only counts down between plays, so each play ends,
             // rests RestBetweenPlays, then starts again (the first starts at once).

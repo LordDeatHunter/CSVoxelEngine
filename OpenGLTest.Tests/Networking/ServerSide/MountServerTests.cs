@@ -413,6 +413,27 @@ public sealed class MountServerTests : IDisposable
     }
 
     [Fact]
+    public void ACrouchedClickTellsABarePetToStayAndEveryoneSeesItSettle()
+    {
+        using var ana = Connect("Ana");
+        using var bo = Connect("Bo");
+        var anaPlayer = PlayerOf(ana);
+        var camel = CamelOf(anaPlayer);
+        camel.Bond!.Saddles = 0;
+        camel.Bond.Staying = false;
+        bool Shown(NetworkClient client) => _entities[client].Any(e =>
+            e.Kind == NetEntityKind.Camel && (e.Bond.Flags & TameBond.SettledBit) != 0);
+        var side = camel.Position + new Vector3(-3f, 0.6f, 0f);
+
+        anaPlayer.Position = side;
+        State(ana, side, NetPlayerFlags.Sneaking);
+        Tick(0.05);
+        ClickAt(ana, anaPlayer, camel, side);
+        TickUntil(() => camel.Bond.Staying, "the crouched click never told the camel to stay");
+        TickUntil(() => Shown(ana) && Shown(bo), "a client never saw the camel settle");
+    }
+
+    [Fact]
     public void TheFrontRidersStaminaReachesTheServerAndEveryClient()
     {
         using var ana = Connect("Ana");

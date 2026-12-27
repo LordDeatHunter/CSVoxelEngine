@@ -259,6 +259,23 @@ public sealed class EntityPreviewStateTests
     }
 
     [Fact]
+    public void APetsStayModeSettlesTheRealAnimalAndAnotherModeGetsItUp()
+    {
+        var state = new EntityPreviewState();
+        Assert.True(state.SelectByName(SkittishCritter.MouseName));
+        var mouse = Assert.IsType<SkittishCritter>(state.PreviewMob);
+
+        Assert.True(state.SetMode(Animal.StayClip));
+        Assert.True(state.IsContinuous);
+        state.Update(Dt);
+        Assert.True(mouse.Bond is { Settled: true });
+
+        Assert.True(state.SetMode(EntityAnimator.IdleClip));
+        state.Update(Dt);
+        Assert.False(mouse.IsTamed);
+    }
+
+    [Fact]
     public void SetModeRefusesUnknownModes()
     {
         var state = Goblin();

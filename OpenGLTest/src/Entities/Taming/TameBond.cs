@@ -13,7 +13,7 @@ namespace VoxelEngine.Entities.Taming;
 public sealed class TameBond(string owner)
 {
     /// <summary>The bits a server broadcasts beside a tamed animal (<see cref="NetFlags"/>).</summary>
-    public const byte TamedBit = 1, SaddledBit = 2, StayingBit = 4, RiddenBit = 8, ExhaustedBit = 16;
+    public const byte TamedBit = 1, SaddledBit = 2, StayingBit = 4, RiddenBit = 8, ExhaustedBit = 16, SettledBit = 32;
 
     private readonly bool[] _taken = new bool[MountSpec.MaxSeats];
     private readonly int[] _riders = new int[MountSpec.MaxSeats];
@@ -39,6 +39,10 @@ public sealed class TameBond(string owner)
 
     /// <summary>Whether it stays where it is, as it does until told to follow its owner.</summary>
     public bool Staying { get; set; } = true;
+
+    /// <summary>Whether it has settled down where it stays, in its kind's resting pose (<see cref="Wildlife.Animal.TickStay"/>);
+    /// not saved, a staying animal settles again.</summary>
+    public bool Settled { get; set; }
 
     /// <summary>Whether it is on its way after its owner (<see cref="PetFollow.Goal"/>); not saved.</summary>
     public bool Following { get; set; }
@@ -108,9 +112,10 @@ public sealed class TameBond(string owner)
     public static bool Owns(string owner, string key) =>
         owner.Length == 0 || key.Length == 0 || string.Equals(owner, key, StringComparison.Ordinal);
 
-    /// <summary>The bits a server broadcasts: tamed (always), saddled, staying and ridden.</summary>
+    /// <summary>The bits a server broadcasts: tamed (always), saddled, staying, settled and ridden.</summary>
     public byte NetFlags =>
-        (byte)(TamedBit | (Saddled ? SaddledBit : 0) | (Staying ? StayingBit : 0) | (Ridden ? RiddenBit : 0));
+        (byte)(TamedBit | (Saddled ? SaddledBit : 0) | (Staying ? StayingBit : 0) | (Ridden ? RiddenBit : 0)
+               | (Settled ? SettledBit : 0));
 
     /// <summary>The owner id a server sends for an animal anybody may treat as theirs (tamed in a singleplayer world).</summary>
     public const int SharedOwnerId = -1;
@@ -127,6 +132,7 @@ public sealed class TameBond(string owner)
         _mirroredOwnerName = net.OwnerName ?? "";
         Saddles = net.Saddles;
         Staying = (net.Flags & StayingBit) != 0;
+        Settled = (net.Flags & SettledBit) != 0;
         OwnerId = net.OwnerId;
         for (var i = 0; i < _taken.Length; i++)
         {
