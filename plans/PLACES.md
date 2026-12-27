@@ -7,7 +7,7 @@ Ruins, dungeons and minibiomes beyond the first batch, plus the follow-ups that 
 2026-12-02: five surface ruins and the burial barrow, the buried-dungeon engine (shaft and adit access) with the sunken
 catacombs, goblin hideout (sleepers, map marks), collapsed mineshaft (linked to outposts) and deep forge hall, cenotes,
 floating orchards, bigger lake islands and sky citadels (`docs/agents/layers-and-structures.md`, "Structure templates and
-ruins", "Buried dungeons", "Sky citadels"). Last updated 2026-12-21.
+ruins", "Buried dungeons", "Sky citadels"). Last updated 2026-12-27.
 
 ## In progress
 
@@ -38,6 +38,15 @@ Nothing.
   path (`ChunkTerrainFill.StampHell`) and `HellHalls`; the bastion can reuse `SkyCitadels`' bridge rule.
 - [ ] **`PL-9` Sky places** - P3, M. Airship wreck (a crashed hull on an island edge, its hold intact), sky beacon (a tall
   crystal-lamp spire with a cache). **Hook:** `RuinPlacement` sky templates, or a site like `SkyCitadels`.
+- [ ] **`PL-14` More sky biomes** - P3, M each. Left over from the sky overhaul of 2026-12-27, kept by the owner. Indigo grove: wide, flat umbrella
+  trees with navy leaves on dark ribbed trunks, over teal grass with pale feather plants, the crowns' undersides glowing
+  faintly at night. Amber hollows: lumpy twin-topped trees with yellow leaves, honey-colored grass, hanging seed pods that
+  glow like lanterns and can be picked. Sky reef: a coral reef without water, branching pink and orange coral trees, giant fans
+  and tubes, shell ridges, polyps that puff the player upward. The owner found the old crystal land too hard on the eyes, so
+  keep the colors muted. **Hook:** `SkyBiomes`, `SkyCover` for the ground, `SkyWoods` for the trees.
+- [ ] **`PL-15` The bells answer** - P3, M. Ringing a sky pavilion's bell makes the nearest undiscovered sky home or hamlet answer
+  with a distant bell and a beam of light, and marks it on the map. The bell rings already, nothing answers. **Hook:** the
+  bell's ring on the server, the `/locate sky_home` and `sky_hamlet` search off the main thread, the map marks.
 
 ### Follow-ups of the first batch
 
