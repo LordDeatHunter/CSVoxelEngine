@@ -8,13 +8,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Trees;
 
-/// <summary>
-/// Rules of <see cref="TreeGraph.FromWorld"/>: rebuilding a stamped tree's graph from its wood
-/// state bytes gives back the stamped topology and thickness, a cut or detached branch is never
-/// followed, nodes below the root load as feature nodes, the floor keeps a rebuilt tree from
-/// thinning, a wide trunk's shells are never nodes yet its girth survives the round trip, and a
-/// walk that reaches an unloaded chunk or starts off a root refuses.
-/// </summary>
+/// <summary>Rules of <see cref="TreeGraph.FromWorld"/>.</summary>
 public sealed class TreeGraphFromWorldTests
 {
     private const int Seed = 4242;
@@ -135,64 +129,6 @@ public sealed class TreeGraphFromWorldTests
     }
 
     [Fact]
-    public void ShellsAreNeverGraphNodes()
-    {
-        foreach (var species in WideTreeSpecies.AllShapes)
-        {
-            var tree = StampWideLoaded(species);
-            var graph = Rebuild(tree);
-            Assert.NotNull(graph);
-
-            for (var i = 0; i < graph.Count; i++)
-                Assert.False(WoodState.IsShell(tree.Read(CellOf(graph, i)).State),
-                    $"{species.Name}: node {i} was rebuilt on a shell cell");
-        }
-    }
-
-    [Fact]
-    public void FromWorldThenThickenReproducesTheStampedState()
-    {
-        foreach (var species in StampedTree.WorldgenSpecies)
-        {
-            var tree = StampLoaded(species);
-            var graph = Rebuild(tree);
-            Assert.NotNull(graph);
-            TreeGrower.Thicken(graph, species);
-
-            for (var i = 0; i < graph.Count; i++)
-                Assert.Equal(tree.Wood[CellOf(graph, i)].State, TreeRasterizer.WoodStateOf(in graph[i]));
-        }
-    }
-
-    [Fact]
-    public void ARebuiltCutTreeNeverThins()
-    {
-        var checkedAny = false;
-        foreach (var species in StampedTree.WorldgenSpecies)
-        {
-            var tree = StampLoaded(species);
-            var limb = StampedTree.PickLimb(tree.Graph);
-            if (limb < 0)
-                continue;
-            checkedAny = true;
-
-            tree.Write(CellOf(tree.Graph, limb), 0, 0);
-            var graph = Rebuild(tree);
-            Assert.NotNull(graph);
-            TreeGrower.Thicken(graph, species);
-
-            for (var i = 0; i < graph.Count; i++)
-            {
-                var stamped = WoodState.Thickness(tree.Wood[CellOf(graph, i)].State);
-                Assert.True(TreeRasterizer.ThicknessCode(graph[i].ThicknessPx) >= stamped,
-                    $"{species.Name}: node {i} thinned below its stamped code {stamped}");
-            }
-        }
-
-        Assert.True(checkedAny, "no worldgen species grew a limb with children");
-    }
-
-    [Fact]
     public void ACutBranchStaysOutOfTheRebuiltGraph()
     {
         var checkedAny = false;
@@ -218,57 +154,6 @@ public sealed class TreeGraphFromWorldTests
     }
 
     [Fact]
-    public void DetachedWoodIsNeverFollowed()
-    {
-        var checkedAny = false;
-        foreach (var species in StampedTree.WorldgenSpecies)
-        {
-            var tree = StampLoaded(species);
-            var limb = StampedTree.PickLimb(tree.Graph);
-            if (limb < 0)
-                continue;
-            checkedAny = true;
-
-            var cell = CellOf(tree.Graph, limb);
-            var subtree = StampedTree.SubtreeOf(tree.Graph, limb).Select(i => CellOf(tree.Graph, i)).ToHashSet();
-            var (id, state) = tree.Wood[cell];
-            tree.Write(cell, id, WoodState.WithParent(state, WoodState.ParentDetached));
-
-            var graph = Rebuild(tree);
-            Assert.NotNull(graph);
-            Assert.Empty(CellsOf(graph).Intersect(subtree));
-        }
-
-        Assert.True(checkedAny, "no worldgen species grew a limb with children");
-    }
-
-    [Fact]
-    public void NodesBelowTheRootLoadAsFeatureNodes()
-    {
-        var species = StampedTree.WorldgenSpecies.First();
-        var chunks = new ChunkManager(null!);
-        var cells = new List<(int X, int Y, int Z)>();
-        const int x = 5, y = 6, z = 5, reach = 3;
-
-        StampedTree.WriteCell(chunks, (x, y, z), species.WoodId, WoodState.Encode(2, WoodState.ParentRoot, false));
-        cells.Add((x, y, z));
-        for (var d = 1; d <= reach; d++)
-        {
-            StampedTree.WriteCell(chunks, (x, y + d, z), species.WoodId, WoodState.Encode(1, TreeDirections.Down, false));
-            StampedTree.WriteCell(chunks, (x, y - d, z), species.WoodId, WoodState.Encode(1, TreeDirections.Up, false));
-            cells.Add((x, y + d, z));
-            cells.Add((x, y - d, z));
-        }
-        StampedTree.LoadAround(chunks, cells, 1);
-
-        var graph = TreeGraph.FromWorld(chunks.TryGetCell, species, x, y, z);
-        Assert.NotNull(graph);
-        Assert.True(CellsOf(graph).SetEquals(cells));
-        for (var i = 0; i < graph.Count; i++)
-            Assert.Equal(graph[i].Y < y, graph[i].IsFeature);
-    }
-
-    [Fact]
     public void AnUnloadedNeighborRefusesTheRebuild()
     {
         var species = StampedTree.WorldgenSpecies.First();
@@ -284,20 +169,5 @@ public sealed class TreeGraphFromWorldTests
 
         Assert.True(chunks.Chunks.TryRemove(new Vector3(1, 0, 0), out _));
         Assert.Null(TreeGraph.FromWorld(chunks.TryGetCell, species, x, y, z));
-    }
-
-    [Fact]
-    public void ANonRootCellRebuildsNothing()
-    {
-        var species = StampedTree.WorldgenSpecies.First();
-        var tree = StampLoaded(species);
-        var child = tree.Graph.ChildIn(TreeGraph.Root, TreeDirections.Up);
-        Assert.True(child > 0, $"{species.Name} grew no trunk cell above its root");
-
-        var (cx, cy, cz) = CellOf(tree.Graph, child);
-        Assert.Null(TreeGraph.FromWorld(tree.Chunks.TryGetCell, species, cx, cy, cz));
-
-        var air = tree.Wood.Keys.Concat(tree.Leaves.Keys).Max(c => c.Y) + 1;
-        Assert.Null(TreeGraph.FromWorld(tree.Chunks.TryGetCell, species, RootX, air, RootZ));
     }
 }

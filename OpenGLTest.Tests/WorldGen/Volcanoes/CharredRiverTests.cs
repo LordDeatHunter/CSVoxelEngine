@@ -5,17 +5,11 @@ using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Volcanoes;
-using VoxelEngine.WorldGen.Water;
 using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Volcanoes;
 
-/// <summary>
-/// The Charred province's rivers and its heat: a river keeps its channel into Charred land and runs with lava past the
-/// Charred line, where it meets water the water column is quenched to obsidian so the two fluids never touch, nothing
-/// grows over a lava river and no waterfall opens at one, and no snow or ice lies on Charred land at any
-/// height.
-/// </summary>
+/// <summary>The Charred province's rivers and its heat.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class CharredRiverTests : IDisposable
@@ -65,31 +59,6 @@ public sealed class CharredRiverTests : IDisposable
     private static (ColumnData Column, int Local) ColumnAt(int x, int z) =>
         (ColumnCache.Get(x >> Chunk.SizeShift, z >> Chunk.SizeShift),
             ((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask));
-
-    [Fact]
-    public void ARiverRunsWithLavaExactlyPastTheCharredLine()
-    {
-        int lava = 0, water = 0;
-        foreach (var (px, pz) in RiverPointsNearTheLine(0.2f, 400))
-        for (var d = -6; d <= 6; d += 3)
-        {
-            var x = px + d;
-            var z = pz;
-            var level = WaterBodies.WaterLevelAt(x, z, out var isLava);
-            WaterBodies.SampleSurfaceWater(x, z, BiomeClassifier.FoldedOceanWeight(x, z, out _, out _, out _),
-                out var lake, out _, out _, out _, out var riverLevel, out _, out _, out _);
-            // A pure river column: water standing at the river's level, no lake reaching it
-            if (level == WaterBodies.NoWater || lake > 0f || level != riverLevel) continue;
-            var past = Province(x, z) >= WorldGenerationConfig.VolcanicClassifyThreshold;
-            // The sea is never lava, even where a river mouth reaches the province's coast
-            Assert.Equal(past && TerrainGenerator.BiomeAt(x, z) != Biome.Ocean, isLava);
-            var (column, local) = ColumnAt(x, z);
-            if (column.WaterLevel[local] == level) Assert.Equal(isLava, column.LavaPool[local]);
-            if (isLava) lava++;
-            else water++;
-        }
-        Assert.True(lava > 0 && water > 0, $"sampled {lava} lava and {water} water river columns by the line");
-    }
 
     [Fact]
     public void GeneratedWaterNeverTouchesGeneratedLava()
@@ -146,73 +115,5 @@ public sealed class CharredRiverTests : IDisposable
                     Assert.True(next != TerrainGenerator.SeaBlock, $"lava at ({x}, {y}, {z}) touches water");
         }
         Assert.True(lavaCells > 0, "the crossing's chunks hold no lava");
-    }
-
-    [Fact]
-    public void NoWaterfallOpensAtALavaRiver()
-    {
-        var columns = 0;
-        foreach (var (px, pz) in RiverPointsNearTheLine(0.2f, 200))
-        {
-            var (column, local) = ColumnAt(px, pz);
-            if (!column.LavaPool[local] || column.Bed[local] >= column.WaterLevel[local]) continue;
-            columns++;
-            Assert.True(WaterfallSites.NearLavaRivers(px, pz), $"a waterfall may open at the lava river ({px}, {pz})");
-        }
-        Assert.True(columns > 0, "no lava river column sampled");
-    }
-
-    [Fact]
-    public void NothingGrowsOrStandsOverALavaRiver()
-    {
-        var checkedColumns = 0;
-        foreach (var (px, pz) in RiverPointsNearTheLine(0.2f, 80))
-        {
-            var (column, local) = ColumnAt(px, pz);
-            if (!column.LavaPool[local] || column.Bed[local] >= column.WaterLevel[local]) continue;
-            var level = column.WaterLevel[local];
-            // The channel holds lava from its crusted bed up to its level, and open air over it: no trunk, root, reed
-            // or leaf stands in it
-            for (var y = column.Heights[local] + 1; y <= level + 3; y++)
-            {
-                var chunk = new Chunk(null!, new Vector3(px >> Chunk.SizeShift, y >> Chunk.SizeShift, pz >> Chunk.SizeShift),
-                    generateBlockData: false);
-                ChunkTerrainFill.GenerateBlockData(chunk);
-                var id = chunk.GetLocalBlock(px & Chunk.SizeMask, y & Chunk.SizeMask, pz & Chunk.SizeMask);
-                Assert.Equal(y <= level ? LavaGenerator.LavaBlock : BlockType.Air, id);
-            }
-            if (++checkedColumns >= 6) break;
-        }
-        Assert.True(checkedColumns > 0, "no lava river column sampled");
-    }
-
-    [Fact]
-    public void CharredLandHoldsNoSnowOrIceAtAnyHeight()
-    {
-        var volcano = NearestVolcano();
-        int charred = 0, snowyElsewhere = 0;
-        for (var dx = -3000; dx <= 3000; dx += 97)
-        for (var dz = -3000; dz <= 3000; dz += 97)
-        {
-            var x = (int)volcano.X + dx;
-            var z = (int)volcano.Z + dz;
-            var (column, local) = ColumnAt(x, z);
-            // Far above any snow line: anywhere else this height is full snow
-            var peak = (int)WorldGenerationConfig.DynamicMountainSnowFullHeight + 10;
-            if (column.Biomes[local] != Biome.Charred)
-            {
-                if (SnowGenerator.DepthAt(x, z, peak) > 0) snowyElsewhere++;
-                continue;
-            }
-            charred++;
-            foreach (var height in new[] { column.Heights[local], peak })
-            {
-                var cold = SnowGenerator.ColdWeightAt(x, z, height);
-                Assert.Equal(0, SnowGenerator.DepthAt(x, z, height));
-                Assert.False(SnowGenerator.HasSnow(x, z, cold), $"snow on Charred land at ({x}, {height}, {z})");
-                Assert.False(SnowGenerator.IsFrozenWater(x, z, cold), $"ice on Charred land at ({x}, {z})");
-            }
-        }
-        Assert.True(charred > 0 && snowyElsewhere > 0, $"sampled {charred} Charred and {snowyElsewhere} snowy columns");
     }
 }

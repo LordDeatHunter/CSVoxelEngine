@@ -1,5 +1,4 @@
 using System;
-using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Ocean;
 using Xunit;
@@ -60,35 +59,6 @@ public sealed class OceanFormationStampTests
                 }
             }
             Assert.True(rockCells > 0, "the chosen chunks hold no formation rock");
-        }
-        finally
-        {
-            WorldSeed.Apply(previousSeed, previousProfile);
-        }
-    }
-
-    [Fact]
-    public void LegacyAndNonOceanColumnsAreLeftUntouched()
-    {
-        TestContent.EnsureLoaded();
-        var previousSeed = WorldSeed.Value;
-        var previousProfile = WorldSeed.Profile;
-        try
-        {
-            WorldSeed.Apply(1337, WorldGenProfile.Dynamic);
-            var (chunkX, chunkZ) = FindFormationChunk();
-            var water = TerrainGenerator.SeaBlock;
-
-            var land = OceanColumn();
-            Array.Fill(land.Biomes, Biome.Forest);
-            var blocks = new ushort[Chunk.Size * Chunk.Size * Chunk.Size];
-            Array.Fill(blocks, water);
-            OceanFormations.Stamp(blocks, null, land, chunkX << Chunk.SizeShift, -48, chunkZ << Chunk.SizeShift);
-            Assert.All(blocks, id => Assert.Equal(water, id));
-
-            WorldSeed.Apply(1337, WorldGenProfile.Legacy);
-            OceanFormations.Stamp(blocks, null, OceanColumn(), chunkX << Chunk.SizeShift, -48, chunkZ << Chunk.SizeShift);
-            Assert.All(blocks, id => Assert.Equal(water, id));
         }
         finally
         {

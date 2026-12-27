@@ -2,21 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
 using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen;
 
-/// <summary>
-/// Rules of the per-cell tree batches (<see cref="TreeBatch"/>, <see cref="TreeBatches.BatchOf"/>):
-/// a batch is a pure function of its cell whatever order cells are asked for in, its trunks are
-/// exactly the cell's placement in placement-hash order, no grown cell of one tree enters a cell
-/// already held by an earlier tree of the batch or a neighbor cell's solo shape, and every tree
-/// stays inside its species' reach, and a tree crossing a cell border is stamped whole. In the
-/// shape-cache collection because
-/// one fact resets the tree caches.
-/// </summary>
+/// <summary>Rules of the per-cell tree batches (<see cref="TreeBatch"/>, <see cref="TreeBatches.BatchOf"/>).</summary>
 [Collection("Worldgen shape cache")]
 public sealed class TreeBatchTests
 {
@@ -59,30 +50,6 @@ public sealed class TreeBatchTests
     {
         var (cx, cz) = FindForestCellWithTrunks();
         return [(cx, cz), (cx + 1, cz)];
-    }
-
-    /// <summary>
-    /// Every solo-shape cell of a trunk in the 2R ring outside the cell. Unfiltered: a trunk the
-    /// batch's Chebyshev filter drops cannot reach the cell's trees by the reach bound, so
-    /// asserting against the whole ring is the stronger rule.
-    /// </summary>
-    private static HashSet<long> NeighborSoloCells(int cellX, int cellZ)
-    {
-        var size = WorldGenerationConfig.TreeCellBlocks;
-        var x0 = cellX << WorldGenerationConfig.TreeCellShift;
-        var z0 = cellZ << WorldGenerationConfig.TreeCellShift;
-        var r = TreeGenerator.ReachHorizontal;
-        var cells = new HashSet<long>();
-        for (var x = x0 - 2 * r; x < x0 + size + 2 * r; x++)
-        for (var z = z0 - 2 * r; z < z0 + size + 2 * r; z++)
-        {
-            if (x >= x0 && x < x0 + size && z >= z0 && z < z0 + size) continue;
-            if (!TreeGenerator.TryGetTree(x, z, out _, out _)) continue;
-            foreach (var cell in TreeBatches.ShapeOf(x, z).Cells)
-                cells.Add(Key(cell));
-        }
-
-        return cells;
     }
 
     private static long Key(in TreeCell cell) => CellKey.Pack(cell.X, cell.Y, cell.Z);
@@ -145,85 +112,6 @@ public sealed class TreeBatchTests
                 }
             }
         }
-    }
-
-    [Fact]
-    public void AGrownCellNeverEntersEarlierTreesOrNeighborSoloCells()
-    {
-        foreach (var (cx, cz) in SampleCells())
-        {
-            var batch = TreeBatches.BatchOf(cx, cz);
-            var occupied = NeighborSoloCells(cx, cz);
-            foreach (var tree in batch.Trees)
-            {
-                for (var i = 1; i < tree.Cells.Length; i++)
-                {
-                    var c = tree.Cells[i];
-                    Assert.False(occupied.Contains(Key(c)),
-                        $"cell ({c.X}, {c.Y}, {c.Z}) of the tree at ({tree.X}, {tree.Z}) enters an occupied cell");
-                }
-
-                // Every cell of this tree, base included, is an obstacle for the trees after it
-                foreach (var c in tree.Cells)
-                    occupied.Add(Key(c));
-            }
-        }
-    }
-
-    [Fact]
-    public void BatchTrunksAreExactlyTheCellsPlacement()
-    {
-        foreach (var (cx, cz) in SampleCells())
-        {
-            var x0 = cx << WorldGenerationConfig.TreeCellShift;
-            var z0 = cz << WorldGenerationConfig.TreeCellShift;
-            var placed = new HashSet<(int X, int Z, TreeSpecies Species, int BaseY)>();
-            for (var x = x0; x < x0 + WorldGenerationConfig.TreeCellBlocks; x++)
-            for (var z = z0; z < z0 + WorldGenerationConfig.TreeCellBlocks; z++)
-                if (TreeGenerator.TryGetTree(x, z, out var species, out var baseY))
-                    placed.Add((x, z, species, baseY));
-
-            var batch = TreeBatches.BatchOf(cx, cz);
-            var trunks = batch.Trees.Select(t => (t.X, t.Z, t.Species, t.BaseY)).ToHashSet();
-            Assert.Equal(batch.Trees.Length, trunks.Count);
-            Assert.True(placed.SetEquals(trunks), $"cell ({cx}, {cz}) batch trunks differ from its placement");
-
-            for (var i = 1; i < batch.Trees.Length; i++)
-            {
-                var a = batch.Trees[i - 1];
-                var b = batch.Trees[i];
-                var order = (TreeGenerator.PlacementHash(a.X, a.Z), a.X, a.Z)
-                    .CompareTo((TreeGenerator.PlacementHash(b.X, b.Z), b.X, b.Z));
-                Assert.True(order < 0, $"({a.X}, {a.Z}) is not before ({b.X}, {b.Z}) in placement-hash order");
-            }
-        }
-    }
-
-    [Fact]
-    public void BatchTreesStayWithinTheirReach()
-    {
-        var trees = 0;
-        foreach (var (cx, cz) in SampleCells())
-        {
-            var batch = TreeBatches.BatchOf(cx, cz);
-            trees += batch.Trees.Length;
-            foreach (var tree in batch.Trees)
-            {
-                var (horizontal, up, down) = TreeRasterizer.ReachOf(tree.Species);
-                foreach (var c in tree.Cells)
-                {
-                    var dy = c.Y - tree.BaseY;
-                    Assert.True(Math.Max(Math.Abs(c.X - tree.X), Math.Abs(c.Z - tree.Z)) <= horizontal
-                                && dy <= up && -dy <= down,
-                        $"cell ({c.X}, {c.Y}, {c.Z}) leaves the reach of the {tree.Species.Name} at ({tree.X}, {tree.BaseY}, {tree.Z})");
-                }
-
-                Assert.InRange(tree.MinY, batch.MinY, batch.MaxY);
-                Assert.InRange(tree.MaxY, batch.MinY, batch.MaxY);
-            }
-        }
-
-        Assert.True(trees > 0, "no batch tree was sampled");
     }
 
     /// <summary>

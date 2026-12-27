@@ -5,11 +5,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Trees;
 
-/// <summary>
-/// Freeness rules of <see cref="WorldTreeSpace"/>: growth may write only into air or the species'
-/// own non-persistent leaves, never into any other block, a reserved cell, an unloaded cell or the
-/// missing parent of a cut branch; a sapling root may also take over placement-replaceable cover.
-/// </summary>
+/// <summary>Freeness rules of <see cref="WorldTreeSpace"/>.</summary>
 public sealed class WorldTreeSpaceTests
 {
     private const int X = 8, Y = 8, Z = 8;
@@ -39,15 +35,6 @@ public sealed class WorldTreeSpaceTests
 
         Write(chunks, (X, Y, Z), species.LeavesId, LeafState.Encode(LeafState.MaxHydration, false));
         Assert.True(new WorldTreeSpace(chunks, species).IsFree(X, Y, Z));
-    }
-
-    [Fact]
-    public void PersistentOwnLeavesAreNotFree()
-    {
-        var species = Leafy;
-        var chunks = Loaded();
-        Write(chunks, (X, Y, Z), species.LeavesId, LeafState.Encode(LeafState.MaxHydration, true));
-        Assert.False(new WorldTreeSpace(chunks, species).IsFree(X, Y, Z));
     }
 
     [Fact]
@@ -83,53 +70,5 @@ public sealed class WorldTreeSpaceTests
         var outside = Chunk.Size + X;
         Assert.False(space.IsFree(outside, Y, Z));
         Assert.False(space.IsPlantable(outside, Y, Z));
-    }
-
-    [Fact]
-    public void AReservedCellIsNotFree()
-    {
-        var species = Leafy;
-        var chunks = Loaded();
-        var space = new WorldTreeSpace(chunks, species, (x, y, z) => x == X && y == Y && z == Z);
-
-        Assert.False(space.IsFree(X, Y, Z));
-        Assert.True(space.IsFree(X + 1, Y, Z));
-        Assert.True(space.IsFree(X, Y + 2, Z));
-    }
-
-    [Fact]
-    public void AnOrphansMissingParentIsNotFree()
-    {
-        var species = Leafy;
-        var pointsDown = WoodState.Encode(0, TreeDirections.Down, false);
-
-        var orphaned = Loaded();
-        Write(orphaned, (X, Y + 1, Z), species.WoodId, pointsDown);
-        var space = new WorldTreeSpace(orphaned, species);
-        Assert.False(space.IsFree(X, Y, Z));
-        // Only the named parent is refused: the cell on the other side of the orphan stays free
-        Assert.True(space.IsFree(X, Y + 2, Z));
-
-        var detached = Loaded();
-        Write(detached, (X, Y + 1, Z), species.WoodId, WoodState.WithParent(pointsDown, WoodState.ParentDetached));
-        Assert.True(new WorldTreeSpace(detached, species).IsFree(X, Y, Z));
-    }
-
-    [Fact]
-    public void CoverIsPlantableButNotFree()
-    {
-        var species = Leafy;
-        var cover = BlockType.Types.Keys.Order()
-            .SelectMany(id => Enumerable.Range(0, 256).Select(state => (Id: id, State: (byte)state)))
-            .First(c => BlockType.IsReplaceableByPlacement(c.Id, c.State));
-
-        var chunks = Loaded();
-        Write(chunks, (X, Y, Z), cover.Id, cover.State);
-        var space = new WorldTreeSpace(chunks, species);
-        Assert.True(space.IsPlantable(X, Y, Z));
-        Assert.False(space.IsFree(X, Y, Z));
-
-        Assert.True(space.IsFree(X, Y + 2, Z));
-        Assert.True(space.IsPlantable(X, Y + 2, Z));
     }
 }

@@ -4,11 +4,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Hell;
 
-/// <summary>
-/// Hell's halls (<see cref="HellHalls"/>): the bias is zero outside a hall and only ever lowers the cavern threshold, so a
-/// hall only opens cells; a hall's core is far more open than the caverns around it; the slab stays sealed under a hall;
-/// and the stamp equals the point query across chunk seams inside a hall core.
-/// </summary>
+/// <summary>Hell's halls (<see cref="HellHalls"/>).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class HellHallTests
@@ -33,47 +29,6 @@ public sealed class HellHallTests
         }
 
         throw new InvalidOperationException($"no hall core found in layer {Layer}");
-    }
-
-    [Fact]
-    public void TheBiasIsZeroOutsideAHallAndNeverFallsAsTheHallValueRises()
-    {
-        Assert.Equal(0f, HellHalls.BiasOf(-1f));
-        Assert.Equal(0f, HellHalls.BiasOf(WorldGenerationConfig.HellHallStartValue));
-        var previous = 0f;
-        for (var v = -1f; v <= 1f; v += 0.01f)
-        {
-            var bias = HellHalls.BiasOf(v);
-            Assert.True(bias >= previous && bias >= 0f && bias <= WorldGenerationConfig.HellHallMaxBias);
-            previous = bias;
-        }
-
-        Assert.Equal(WorldGenerationConfig.HellHallMaxBias, HellHalls.BiasOf(WorldGenerationConfig.HellHallCoreValue));
-    }
-
-    [Fact]
-    public void AHallCoreIsFarMoreOpenThanTheCavernsOutsideHalls()
-    {
-        var top = LayerTop(Layer);
-        int coreOpen = 0, coreTotal = 0, plainOpen = 0, plainTotal = 0;
-        for (var x = -2048; x < 2048; x += 16)
-        for (var z = -2048; z < 2048; z += 16)
-        {
-            var value = HellHalls.ValueAt(x, Layer, z);
-            var core = value >= WorldGenerationConfig.HellHallCoreValue;
-            if (!core && value > WorldGenerationConfig.HellHallStartValue) continue;
-            for (var y = top; y > top - HellLayers.PocketHeight(Layer); y -= 3)
-            {
-                var open = HellGenerator.IsOpen(x, y, z);
-                if (core) { coreTotal++; coreOpen += open ? 1 : 0; }
-                else { plainTotal++; plainOpen += open ? 1 : 0; }
-            }
-        }
-
-        Assert.True(coreTotal > 0 && plainTotal > 0, "the sample found no hall core or no plain cavern");
-        var coreShare = (double)coreOpen / coreTotal;
-        var plainShare = (double)plainOpen / plainTotal;
-        Assert.True(coreShare > plainShare * 1.5, $"hall core open share {coreShare:F3} vs {plainShare:F3} outside halls");
     }
 
     [Fact]

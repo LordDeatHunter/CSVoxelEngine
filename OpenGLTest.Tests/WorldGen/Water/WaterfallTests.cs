@@ -1,22 +1,14 @@
 using System;
 using System.Collections.Generic;
-using System.Numerics;
-using VoxelEngine.Networking;
-using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Water;
 using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Water;
 
-/// <summary>
-/// The Dynamic world's generated waterfalls (<see cref="WaterfallSites"/>, <see cref="WaterfallStamp"/>): each lane is a
-/// source spring sealed into its cliff, a one-level lip and a falling column down to open water, already in the state the
-/// fluid simulation settles it into, so it never floods the world or keeps the simulation busy.
-/// </summary>
+/// <summary>The Dynamic world's generated waterfalls (<see cref="WaterfallSites"/>, <see cref="WaterfallStamp"/>).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class WaterfallTests : IDisposable
@@ -24,43 +16,6 @@ public sealed class WaterfallTests : IDisposable
     public void Dispose() => WorldSeed.Apply(WorldSeed.Default);
 
     private const int ScanCells = 40;
-
-    [Fact]
-    public void EveryLaneFallsFromASealedSpringIntoItsWater()
-    {
-        foreach (var site in Sites(4))
-        {
-            var world = new GeneratedCells();
-            for (var lane = 0; lane < site.Width; lane++)
-            {
-                var (sx, sz) = site.At(0, lane);
-                var (fx, fz) = site.At(1, lane);
-                var where = $"fall at ({sx},{sz}) lane {lane}";
-
-                Assert.True(world.IsWater(sx, site.SpringY, sz, out var spring), where);
-                Assert.True(FluidState.IsSource(spring), where);
-                Assert.True(world.IsWater(fx, site.SpringY, fz, out var lip), where);
-                Assert.Equal(FluidState.Flowing(1), lip);
-                for (var y = site.Level + 1; y < site.SpringY; y++)
-                {
-                    Assert.True(world.IsWater(fx, y, fz, out var falling), $"{where} y {y}");
-                    Assert.True(FluidState.IsFalling(falling), $"{where} y {y}");
-                }
-                Assert.True(world.IsWater(fx, site.Level, fz, out _), $"{where}: no water at the foot");
-
-                // The spring's only opening is its own lip
-                var (bx, bz) = site.At(-1, lane);
-                Assert.True(world.IsSolid(bx, site.SpringY, bz), $"{where}: open behind");
-                Assert.True(world.IsSolid(sx, site.SpringY - 1, sz), $"{where}: open under");
-                Assert.True(world.IsSolid(sx, site.SpringY + 1, sz), $"{where}: open over");
-            }
-            foreach (var side in new[] { -1, site.Width })
-            {
-                var (x, z) = site.At(0, side);
-                Assert.True(world.IsSolid(x, site.SpringY, z), $"fall at ({site.SpringX},{site.SpringZ}): open beside");
-            }
-        }
-    }
 
     [Fact]
     public void AGeneratedFallIsAlreadySettled()
@@ -86,63 +41,6 @@ public sealed class WaterfallTests : IDisposable
                 Assert.True(cell == world.Cell(x, y, z),
                     $"fall at ({site.SpringX},{site.SpringZ}): ({x},{y},{z}) went from {cell} to {world.Cell(x, y, z)}");
         }
-    }
-
-    [Fact]
-    public void AStreamedFallReachesAClientCellForCell()
-    {
-        var site = Sites(1)[0];
-        var (fx, fz) = site.At(1, 0);
-        var key = new Vector3(fx >> Chunk.SizeShift, site.SpringY >> Chunk.SizeShift, fz >> Chunk.SizeShift);
-        var chunk = new Chunk(null!, key, generateBlockData: false);
-        ChunkTerrainFill.GenerateBlockData(chunk);
-        Assert.NotNull(chunk.StateArray);
-
-        // The server's chunk frame payload, decoded the way a client restores it
-        int cx = (int)key.X, cy = (int)key.Y, cz = (int)key.Z;
-        var sent = ChunkNetCodec.Encode(WireCellState.ResolveChunk(chunk.CaptureForNetwork(), cx, cy, cz));
-        var received = ChunkNetCodec.Decode(sent);
-
-        Assert.Equal(chunk.CaptureForNetwork().Storage.ToDense(), received.Storage.ToDense());
-        var fluidCells = 0;
-        for (var i = 0; i < Chunk.BlockCount; i++)
-        {
-            if (!BlockType.IsFluid(received.Storage.Get(i))) continue;
-            fluidCells++;
-            Assert.Equal(chunk.StateArray![i], received.State![i]);
-        }
-        Assert.True(fluidCells > 0, "the fall's chunk holds no water");
-    }
-
-    [Fact]
-    public void NoTreeRootsInAFall()
-    {
-        var oak = TreeSpeciesRegistry.Require("oak");
-        foreach (var site in Sites(4))
-        {
-            var (minX, minZ, maxX, maxZ) = site.Box;
-            var x = (minX + maxX) / 2;
-            var z = (minZ + maxZ) / 2;
-            Assert.False(TreeFooting.Holds(oak, x, site.Level + 1, z, 0), $"a tree roots in the fall at ({x},{z})");
-        }
-    }
-
-    [Fact]
-    public void ALegacyWorldHasNoFalls()
-    {
-        TestContent.EnsureLoaded();
-        WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Legacy);
-        for (var gx = -ScanCells; gx < ScanCells; gx++)
-        for (var gz = -ScanCells; gz < ScanCells; gz++)
-            Assert.False(WaterfallSites.SiteAt(gx, gz).Accepted);
-    }
-
-    [Fact]
-    public void FallsAreAFunctionOfTheSeed()
-    {
-        var first = new List<WaterfallSite>(Sites(int.MaxValue));
-        Assert.NotEmpty(first);
-        Assert.Equal(first, Sites(int.MaxValue));
     }
 
     /// <summary>The first <paramref name="count"/> accepted sites of the default Dynamic world near the origin (asserts

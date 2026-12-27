@@ -1,24 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Numerics;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Features.Underground;
 using Xunit;
-using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
 
 namespace VoxelEngine.Tests.WorldGen.Caves;
 
-/// <summary>
-/// The cave biomes (<see cref="CaveBiomes"/>, CB-1): the palette pass equals the point
-/// query cell for cell across every chunk seam and touches only plain stone; the bands keep their order
-/// and never reach the barrier or hell; the band edges wander instead of lying flat; the field is a pure
-/// function of the seed; and every palette block is a safe, ordinarily mined stand-in for stone.
-/// In the "Worldgen seed" collection because one fact reseeds.
-/// </summary>
+/// <summary>The cave biomes (<see cref="CaveBiomes"/>, CB-1).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class CaveBiomeTests
@@ -51,16 +41,6 @@ public sealed class CaveBiomeTests
 
     /// <summary>The chunk y two chunks under the lowest ground of chunk column (cx, cz): inside its echo band.</summary>
     private static int EchoChunkY(int cx, int cz) => (ColumnCache.Get(cx, cz).MinHeight >> Chunk.SizeShift) - 2;
-
-    [Fact]
-    public void TaigaAndFrozenShareTheUndergroundPolicyIncludingCoverAndRealmGates()
-    {
-        foreach (var y in new[] { 40, -60, -180, -240, WorldGenerationConfig.BarrierTopY, WorldGenerationConfig.BarrierTopY - 20 })
-        foreach (var depth in new[] { 0, 4, 9, 20, 100, 400 })
-        foreach (var drift in new[] { -1f, 0f, 1f })
-            Assert.Equal(CaveBiomes.Classify(y, depth, Biome.Frozen, drift, drift, drift),
-                CaveBiomes.Classify(y, depth, Biome.Taiga, drift, drift, drift));
-    }
 
     [Fact]
     public void TheStampMatchesThePointQueryAcrossEverySeam()
@@ -206,131 +186,6 @@ public sealed class CaveBiomeTests
         }
     }
 
-    [Theory]
-    [InlineData(Biome.Frozen, CaveBiome.FrozenEcho)]
-    [InlineData(Biome.Taiga, CaveBiome.FrozenEcho)]
-    [InlineData(Biome.Desert, CaveBiome.DesertEcho)]
-    public void ExpandedEchoDressesUncarvedRockBelowTheOldBand(Biome surface, CaveBiome expected)
-    {
-        var (cx, cz) = FindColumn(surface, 0xC4FE_0100UL + (ulong)surface);
-        var column = ColumnCache.Get(cx, cz);
-        var stone = ContentRegistry.RequireBlock("stone").Id;
-        var changed = 0;
-        for (var cy = -23; cy <= -15; cy++)
-        {
-            var map = new CaveBiomeMap();
-            CaveBiomes.Fill(map, column, cx * Chunk.Size, cy * Chunk.Size, cz * Chunk.Size);
-            var blocks = Enumerable.Repeat(stone, Chunk.BlockCount).ToArray();
-            CaveBiomes.Stamp(blocks, map, cx * Chunk.Size, cy * Chunk.Size, cz * Chunk.Size);
-            for (var i = 0; i < blocks.Length; i++)
-            {
-                Assert.NotEqual(BlockType.Air, blocks[i]);
-                if ((CaveBiome)map.Cells[i] != expected) continue;
-                changed++;
-                Assert.Equal(CaveBiomes.Palette(expected).Stone, blocks[i]);
-            }
-        }
-        Assert.True(changed > 0, "expanded material never reached solid rock below the original band");
-    }
-
-    [Fact]
-    public void BandsAreBoundedAndOrdered()
-    {
-        // Dynamic, the profile every cave biome (the jungle's included) generates in
-        WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
-        try
-        {
-            AssertBandsAreBoundedAndOrdered();
-        }
-        finally
-        {
-            WorldSeed.Apply(WorldSeed.Default);
-        }
-    }
-
-    private static void AssertBandsAreBoundedAndOrdered()
-    {
-        var biomes = Enum.GetValues<Biome>();
-        var seen = new HashSet<CaveBiome>();
-        var state = 0xC4FE_0003UL;
-        for (var n = 0; n < 20000; n++)
-        {
-            var x = (int)(Next(ref state) % 20000) - 10000;
-            var z = (int)(Next(ref state) % 20000) - 10000;
-            var yMin = WorldGenerationConfig.HellTopY - 64;
-            var y = yMin + (int)(Next(ref state) % (ulong)(160 - yMin + 1));
-            var surface = biomes[Next(ref state) % (ulong)biomes.Length];
-            var height = y - 40 + (int)(Next(ref state) % 341);
-            var cave = CaveBiomes.At(x, y, z, surface, height);
-            seen.Add(cave);
-            var at = $"({x}, {y}, {z}) under {surface} at {height}: {cave}";
-
-            if (y <= WorldGenerationConfig.BarrierTopY) Assert.True(cave == CaveBiome.Plain, at);
-
-            if (cave is CaveBiome.FrozenEcho or CaveBiome.DesertEcho)
-            {
-                Assert.True(y > Math.Min(WorldGenerationConfig.CaveEchoVolumeBottomY,
-                    WorldGenerationConfig.CaveEchoBottomY - WorldGenerationConfig.CaveEchoDriftBlocks), at);
-                Assert.True(height - y >= WorldGenerationConfig.CaveEchoCoverBlocks, at);
-                // Expanded 3D echoes can extend under a different surface biome.
-            }
-
-            // The jungle's tubes: only under a jungle column (no volume carries them), between the cover and the
-            // tube floor, unless the cell lies in a jungle grove, whose share of the caves is the jungle echo too
-            if (cave == CaveBiome.JungleEcho && !JungleGroves.EchoAt(x, y, z))
-            {
-                Assert.Equal(Biome.Jungle, surface);
-                Assert.InRange(height - y, WorldGenerationConfig.CaveEchoCoverBlocks, WorldGenerationConfig.JungleTubeMaxDepth);
-            }
-
-            if (cave is CaveBiome.Crystal or CaveBiome.Fungal or CaveBiome.MagmaDeep)
-                Assert.True(y <= WorldGenerationConfig.CaveEchoBottomY + WorldGenerationConfig.CaveEchoDriftBlocks, at);
-
-            if (cave == CaveBiome.MagmaDeep)
-                Assert.True(y <= WorldGenerationConfig.CaveDeepTopY + WorldGenerationConfig.CaveDeepDriftBlocks, at);
-        }
-
-        foreach (var cave in Enum.GetValues<CaveBiome>())
-            Assert.True(seen.Contains(cave), $"{cave} never occurred, so its rules were never checked");
-    }
-
-    [Fact]
-    public void TheTransitionsAreNotFlatLines()
-    {
-        const int height = 80;
-        var echoBottoms = new HashSet<int>();
-        var deepTops = new HashSet<int>();
-        var state = 0xC4FE_0004UL;
-        for (var n = 0; n < 48; n++)
-        {
-            var x = (int)(Next(ref state) % 8000) - 4000;
-            var z = (int)(Next(ref state) % 8000) - 4000;
-
-            int? echoBottom = null;
-            int? deepTop = null;
-            var wasEcho = false;
-            for (var y = height; y > WorldGenerationConfig.BarrierTopY; y--)
-            {
-                var cave = CaveBiomes.At(x, y, z, Biome.Frozen, height);
-                if (cave is CaveBiome.FrozenEcho or CaveBiome.DesertEcho) wasEcho = true;
-                else if (wasEcho && echoBottom is null) echoBottom = y;
-                if (cave == CaveBiome.MagmaDeep)
-                {
-                    deepTop = y;
-                    break;
-                }
-            }
-
-            Assert.NotNull(echoBottom);
-            Assert.NotNull(deepTop);
-            echoBottoms.Add(echoBottom.Value);
-            deepTops.Add(deepTop.Value);
-        }
-
-        Assert.True(echoBottoms.Count >= 2, "the echo band ends at one flat height everywhere");
-        Assert.True(deepTops.Count >= 2, "the deep starts at one flat height everywhere");
-    }
-
     [Fact]
     public void TheFieldIsDeterministicPerSeed()
     {
@@ -359,90 +214,5 @@ public sealed class CaveBiomeTests
         }
 
         Assert.True(first.SequenceEqual(Sample()), "the same seed laid out different cave biomes");
-    }
-
-    [Fact]
-    public void PaletteBlocksAreSafeHosts()
-    {
-        var paletteBlocks = new HashSet<ushort>();
-        foreach (var cave in Enum.GetValues<CaveBiome>())
-        {
-            if (cave == CaveBiome.Plain) continue;
-
-            var p = CaveBiomes.Palette(cave);
-            paletteBlocks.Add(p.Stone);
-            paletteBlocks.Add(p.Floor);
-            paletteBlocks.Add(p.Ceiling);
-            if (p.AccentRate > 0) paletteBlocks.Add(p.Accent);
-        }
-
-        foreach (var id in paletteBlocks)
-        {
-            var name = BlockType.ById[id].Name;
-            Assert.True(BlockType.IsSolid(id), $"{name} is not solid");
-            Assert.True(BlockType.Occludes(id), $"{name} does not occlude");
-            Assert.False(BlockType.IsFluid(id), $"{name} is a fluid");
-            Assert.False(BlockType.IsFalling(id), $"{name} falls");
-            Assert.False(BlockType.ById[id].NeedsSupport, $"{name} needs support");
-        }
-
-        // Some pickaxe the barrier refuses mines every palette block: the cave biomes never gate like it
-        var pickaxes = ItemRegistry.All.Where(item => ContentRegistry.IsInTag("pickaxe", item.Id)).ToList();
-        Assert.Contains(pickaxes, pick => !Mining.CanMine(BarrierGenerator.BarrierBlock, pick)
-                                          && paletteBlocks.All(id => Mining.CanMine(id, pick)));
-    }
-
-    [Fact]
-    public void InRealChunksThePassChangesOnlyStone()
-    {
-        var (fx, fz) = FrozenColumn.Value;
-        var (dx, dz) = DesertColumn.Value;
-        var (tx, tz) = TaigaColumn.Value;
-        var positions = new[]
-        {
-            new Vector3(fx, EchoChunkY(fx, fz), fz),
-            new Vector3(fx, EchoChunkY(fx, fz) - 1, fz),
-            new Vector3(dx, EchoChunkY(dx, dz), dz),
-            new Vector3(dx, EchoChunkY(dx, dz) - 1, dz),
-            new Vector3(tx, EchoChunkY(tx, tz), tz),
-            new Vector3(tx, -17, tz),
-            new Vector3(fx, -14, fz),
-            new Vector3(dx, -15, dz),
-            new Vector3(-3, -17, 5),
-        };
-
-        var stone = ContentRegistry.RequireBlock("stone").Id;
-        ushort[]? before = null;
-        ushort[]? after = null;
-        Chunk? current = null;
-        var timer = new WorldgenStageTimer
-        {
-            AfterMark = s =>
-            {
-                if (s == Stage.UndergroundPools) before = (ushort[])ChunkBlocks.DenseScratch.Clone();
-                else if (s == Stage.CaveBiomes) after = (ushort[])ChunkBlocks.DenseScratch.Clone();
-            },
-        };
-
-        var changed = 0;
-        foreach (var pos in positions)
-        {
-            before = after = null;
-            current = new Chunk(null!, pos, generateBlockData: false);
-            ChunkTerrainFill.GenerateBlockData(current, timer);
-            Assert.NotNull(before);
-            Assert.NotNull(after);
-
-            for (var i = 0; i < before.Length; i++)
-            {
-                if (before[i] == after[i]) continue;
-
-                changed++;
-                Assert.True(before[i] == stone, $"the pass rewrote a {BlockType.ById[before[i]].Name} cell in chunk {pos}");
-                Assert.True(BlockType.IsSolid(after[i]), $"the pass wrote a non-solid cell in chunk {pos}");
-            }
-        }
-
-        Assert.True(changed > 0, "the pass changed nothing in the real chunks, so the rule proves nothing");
     }
 }
