@@ -305,18 +305,8 @@ public abstract class GardenBoss : RealmMob
 
     /// <summary>How long after its clip started the event named <paramref name="eventName"/> comes; 0 when the clip has
     /// none. Only the stretch before the clip's first event plays slowed (<see cref="EntityAnimator.Play"/>).</summary>
-    protected float EventSeconds(int variant, string eventName)
-    {
-        if (Animation.Find(AttackClipOf(variant)) is not { } clip) return 0f;
-        var first = float.MaxValue;
-        var named = -1f;
-        foreach (var e in clip.Events)
-        {
-            first = MathF.Min(first, e.Time);
-            if (named < 0f && string.Equals(e.Name, eventName, StringComparison.OrdinalIgnoreCase)) named = e.Time;
-        }
-        return named < 0f ? 0f : named + first * (WindupFactorOf(variant) - 1f);
-    }
+    protected float EventSeconds(int variant, string eventName) =>
+        Animation.Find(AttackClipOf(variant))?.EventSeconds(eventName, 0, WindupFactorOf(variant)) ?? 0f;
 
     /// <summary>Whether no clip of a move is playing: the body rests on its loop.</summary>
     internal bool IsResting => !Animation.IsActionPlaying;

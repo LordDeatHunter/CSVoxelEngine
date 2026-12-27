@@ -560,6 +560,7 @@ internal sealed class WorldRenderer
         if (_world.Feedback is { } feedback)
             renderManager.Billboards.RenderSpellBeams(Camera, feedback.Beams.Active, feedback.Channels.Anchored(),
                 feedback.Flares(), Now);
+        renderManager.Billboards.RenderSpellBeams(Camera, [], _world.Ambient.BossBeams, [], Now);
         SetGlow(renderManager, false);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.EntityPass);
         FrameProfiler.End(ProfileSection.EntityPass);

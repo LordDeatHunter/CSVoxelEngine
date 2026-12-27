@@ -9,6 +9,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.PyramidMobs;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Wildlife;
@@ -348,6 +349,13 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "pharaoh":
+                // Every risen pharaoh does the named move next
+                var pharaohMove = Enum.Parse<PharaohMove>(step.Text!, ignoreCase: true);
+                foreach (var pharaoh in world.CaveMobs.OfType<Pharaoh>()) pharaoh.Combat?.Order(pharaohMove);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} pharaoh {pharaohMove}");
+                Advance();
+                break;
             case "sandworm":
                 // Every sandworm starts the named move as soon as it digs
                 var move = Enum.Parse<SandwormPhase>(step.Text!, ignoreCase: true);

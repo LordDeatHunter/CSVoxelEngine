@@ -68,9 +68,9 @@ public static class PyramidConfig
     public const int ExtraLoops = 2;
 
     // --- Traps (PyramidTraps) ---
-    /// <summary>A dart's speed and the hit it deals (raw, before armor).</summary>
+    /// <summary>A dart's speed and the hit it deals (raw: the full bronze a pyramid is made for takes 22 off it).</summary>
     public const float DartSpeed = 18f;
-    public const int DartDamage = 14;
+    public const int DartDamage = 34;
     /// <summary>Seconds between a pressure tile's press and the darts leaving the wall (the click and puff), and how long
     /// before the same row fires again.</summary>
     public const float DartTellSeconds = 0.35f;
@@ -88,10 +88,10 @@ public static class PyramidConfig
     /// between two hatch rows giving way.</summary>
     public const float SandTellSeconds = 1.6f;
     public const float SandRowSeconds = 0.9f;
-    /// <summary>The boulder: cells per second, the hit and its shove.</summary>
+    /// <summary>The boulder: cells per second, the hit (raw) and its shove.</summary>
     public const float BoulderCellsPerSecond = 6f;
     public const float BoulderTellSeconds = 1.0f;
-    public const int BoulderDamage = 38;
+    public const int BoulderDamage = 56;
     public const float BoulderKnockbackSpeed = 9f;
     /// <summary>How near (blocks) a body must come to a sarcophagus for its mummy to rise.</summary>
     public const float SarcophagusWakeBlocks = 6f;

@@ -169,6 +169,7 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
             record.Pharaoh = caveMobs.SpawnPharaoh(
                 features.ThroneFeet + new Vector3(0f, PyramidMobConfig.PharaohHeight * 0.5f + 0.01f, 0f),
                 features.ThroneFacing);
+            record.Pharaoh?.Enter(record.Chamber.Arena);
             return;
         }
 

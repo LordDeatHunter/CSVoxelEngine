@@ -178,6 +178,7 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
     {
         DamageDealtThisFrame = 0;
         FrameDelta = deltaTime;
+        FrameChunks = chunks;
         for (var i = _mobs.Count - 1; i >= 0; i--)
         {
             var mob = _mobs[i];
@@ -288,6 +289,10 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
     /// <summary>The seconds of the frame <see cref="UpdateMobs"/> is running, for attacks that last longer than
     /// their impact event (a boss's fight clock).</summary>
     protected float FrameDelta { get; private set; }
+
+    /// <summary>The world of the frame <see cref="UpdateMobs"/> is running, for attacks that ask it for more than a
+    /// target.</summary>
+    protected ChunkManager FrameChunks { get; private set; } = null!;
 
     /// <summary>How fast a player walking into a grounded <paramref name="mob"/> shoves it aside.</summary>
     protected abstract float ShoveSpeedOf(TMob mob);

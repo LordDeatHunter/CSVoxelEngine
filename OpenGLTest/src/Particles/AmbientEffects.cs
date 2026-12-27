@@ -68,6 +68,8 @@ internal sealed class AmbientEffects
     private readonly RaptorEffects? _raptors;
     // The garden bosses' roots, waves and falling boulders; null on a headless server
     private readonly GardenBossEffects? _gardenBosses;
+    // The pharaohs' sand, light and curses; null on a headless server
+    private readonly PharaohEffects? _pharaohs;
     // The forest ents' creaks, their waking and their blows; null on a headless server
     private readonly EntEffects? _ents;
     // The Lost Garden mobs' cracks, blows and shots; null on a headless server
@@ -109,6 +111,7 @@ internal sealed class AmbientEffects
         if (!serverMode) _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
         if (!serverMode) _raptors = new RaptorEffects(debris);
         if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager, Heave);
+        if (!serverMode) _pharaohs = new PharaohEffects(world, debris, chunkManager, Sprites);
         if (!serverMode) _ents = new EntEffects(world, debris, chunkManager, Heave);
         if (!serverMode) _gardenMobs = new GardenMobEffects(world, debris);
         if (!serverMode)
@@ -120,6 +123,9 @@ internal sealed class AmbientEffects
 
     /// <summary>The sprite particles of every effect here, drawn by <see cref="Rendering.WorldRenderer"/>.</summary>
     internal SpriteParticleSystem Sprites { get; }
+
+    /// <summary>The beams of light a pharaoh's fight stands in its hall, drawn with the spell beams.</summary>
+    internal IReadOnlyList<Magic.Beams.SpellBeam> BossBeams => _pharaohs?.Beams ?? [];
 
     /// <summary>Moves the sprite particles on; run before the effects that put up this frame's. Never on a server.</summary>
     internal void UpdateSprites(float deltaTime) => Sprites.Update(deltaTime, Wind.Direction(_world.LightingTime));
@@ -488,7 +494,7 @@ internal sealed class AmbientEffects
 
     /// <summary>
     /// The bosses' shows: the Magma Elemental's fight (<see cref="VolcanoBossEffects"/>), the garden bosses'
-    /// (<see cref="GardenBossEffects"/>), the forest ents' (<see cref="EntEffects"/>) and the Skeleton
+    /// (<see cref="GardenBossEffects"/>), a pharaoh's (<see cref="PharaohEffects"/>), the forest ents' (<see cref="EntEffects"/>) and the Skeleton
     /// King's, the altar ritual's (<see cref="AltarRitualEffects"/>) and each slam's, whose club,
     /// landed within <see cref="JuiceConfig.SlamHeaveEffectRangeBlocks"/> of the eye on the authoritative world or a
     /// client's mirror (<see cref="SkeletonKing.TryTakeSlamLanded"/>), heaves the ground round the strike
@@ -507,6 +513,7 @@ internal sealed class AmbientEffects
         _frost?.Update(eye);
         _raptors?.Update(deltaTime, _world.SkyMobs, eye);
         _gardenBosses?.Update(eye, deltaTime);
+        _pharaohs?.Update(eye, deltaTime);
         _ents?.Update(eye, deltaTime);
         _gardenMobs?.Update(eye);
         LavaStirs.Update(deltaTime);

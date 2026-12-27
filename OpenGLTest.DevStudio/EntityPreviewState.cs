@@ -13,6 +13,7 @@ using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.Posing;
+using VoxelEngine.Entities.PyramidMobs;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Entities.Slimes;
@@ -643,6 +644,13 @@ public sealed class EntityPreviewState : IPreviewDriver
             return FirstSeen(new AntleredOne(type, Vector3.Zero));
         if (string.Equals(type.Name, ForestEnt.EntityName, StringComparison.OrdinalIgnoreCase))
             return FirstSeen(new ForestEnt(type, Vector3.Zero));
+        if (string.Equals(type.Name, Pharaoh.EntityName, StringComparison.OrdinalIgnoreCase))
+        {
+            // Risen, as a mirror that first sees it so
+            var pharaoh = new Pharaoh(type, Vector3.Zero);
+            pharaoh.MirrorAttackCount((int)PharaohMove.Stand);
+            return pharaoh;
+        }
         if (Spider.KindOf(type.Name) is { } spider)
             return new Spider(type, Vector3.Zero, tier: 0, spider, spawnIn);
         if (string.Equals(type.Name, Scorpion.EntityName, StringComparison.OrdinalIgnoreCase))

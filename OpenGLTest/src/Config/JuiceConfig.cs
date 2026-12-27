@@ -351,6 +351,29 @@ public static class JuiceConfig
     public const float GardenLeafOut = 2.2f;
     public const float GardenLeafUp = 2.2f;
 
+    // --- The pharaoh's show (PharaohEffects, PharaohGroundMarks): the sun's marks and beams are gold, the sand's marks sandy,
+    // the crook's line curse green and scarabs burst into their shells' color. Particles go up every PharaohStepSeconds while
+    // the eye is within PharaohShowRangeBlocks; the storm throws up to PharaohStormStreaks of sand a step out to
+    // PharaohStormWidth past its eye. A beam stands PharaohBeamHeight over the floor, PharaohBeamWidth as wide as a staff's;
+    // the sun shows PharaohSunRays rays and is heard to charge its last PharaohSunChargeSeconds. Shakes fall off like the garden
+    // bosses' above. Cosmetic: singleplayer and a client, never a server. ---
+    public static readonly System.Numerics.Vector3 PharaohSunColor = new(1f, 0.74f, 0.2f);
+    public static readonly System.Numerics.Vector3 PharaohSandMarkColor = new(0.86f, 0.62f, 0.3f);
+    public static readonly System.Numerics.Vector3 PharaohCurseColor = new(0.35f, 0.85f, 0.4f);
+    public static readonly System.Numerics.Vector3 PharaohShellColor = new(0.16f, 0.32f, 0.55f);
+    public const float PharaohStepSeconds = 0.03f;
+    public const float PharaohShowRangeBlocks = 60f;
+    public const int PharaohStormStreaks = 21;
+    public const float PharaohStormWidth = 11f;
+    public const float PharaohBeamHeight = 0.5f;
+    public const float PharaohBeamWidth = 2.1f;
+    public const int PharaohSunRays = 12;
+    public const float PharaohSunChargeSeconds = 2.4f;
+    public const float PharaohCutShake = 0.1f;
+    public const float PharaohBlowShake = 0.26f;
+    public const float PharaohFlareShake = 0.5f;
+    public const float PharaohStormShake = 0.05f;
+
     // --- The forest ents' show (EntEffects), with the garden bosses' chips and shakes above: one asleep creaks every
     // EntCreakMinSeconds to EntCreakMaxSeconds while somebody is within EntCreakRangeBlocks, and a leaf falls over each
     // acorn's mark every EntLeafSeconds. Cosmetic: singleplayer and a client, never a server. ---

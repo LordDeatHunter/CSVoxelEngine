@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Structures;
+using VoxelEngine.Entities.PyramidMobs;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Riding;
 using VoxelEngine.WorldGen.Pyramids;
@@ -65,6 +66,10 @@ internal sealed class BurialChamber
         return new Vector3(x + 0.5f, _room.FloorY + 1 + up, z + 0.5f) + Inward * (along - 0.5f)
                + new Vector3(sideX, 0f, sideZ) * across;
     }
+
+    /// <summary>The hall as its pharaoh's fight sees it.</summary>
+    internal PharaohArena Arena => new(PointAt(0f, 0f, 0f), Inward, _room.U1 - _room.U0 + 1, (_room.V1 - _room.V0 + 1) * 0.5f,
+        _room.Height);
 
     /// <summary>Whether an eye is in the chamber, the shallow recess before the slab included.</summary>
     internal bool Holds(Vector3 eye)

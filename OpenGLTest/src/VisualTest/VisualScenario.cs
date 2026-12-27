@@ -477,6 +477,12 @@ public sealed class VisualScenario
                 Op = "raptor",
                 Text = ReadChoice(element, index, "raptor", "attack", ["swoop", "volley", "gust", "boulder"]),
             },
+            "pharaoh" => new VisualStep
+            {
+                Op = "pharaoh",
+                Text = ReadChoice(element, index, "pharaoh", "move",
+                    ["combo", "combospin", "summon", "curse", "sandstep", "pull", "throw", "obelisks", "scarabs", "storm", "judgment", "ward"]),
+            },
             "sandworm" => new VisualStep
             {
                 Op = "sandworm",

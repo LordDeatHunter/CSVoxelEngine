@@ -65,7 +65,7 @@ internal sealed class PharaohFight
         {
             var target = targets[i];
             if (!CanFight(target)) continue;
-            var starts = record.Chamber.IsWellInside(target.Eye) || (pharaoh.HitsTaken > 0 && record.Chamber.IsIndoors(target.Eye));
+            var starts = record.Chamber.IsWellInside(target.Eye) || (pharaoh.Provoked && record.Chamber.IsIndoors(target.Eye));
             var distance = Vector3.DistanceSquared(target.Eye, pharaoh.Position);
             if (!starts || distance >= nearest) continue;
             nearest = distance;

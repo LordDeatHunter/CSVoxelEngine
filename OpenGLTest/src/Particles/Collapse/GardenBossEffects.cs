@@ -21,6 +21,7 @@ namespace VoxelEngine.Particles.Collapse;
 /// </summary>
 internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, ChunkManager chunks, GroundHeave heave)
 {
+    private readonly FloorChips _floor = new(debris, chunks);
     private readonly ushort _stoneId = ContentRegistry.RequireBlock("stone").Id;
     // The shockwaves it has met, each with its boss and mark; Wave is null while the ground only trembles
     private readonly List<(GardenBoss Boss, int Mark, GroundWave? Wave)> _waves = [];
@@ -88,7 +89,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
             var at = mark.Origin + new Vector3(cos, 0f, sin) * mark.WaveRadius;
             if (!wave.HasReached(at)) continue;
             // Off the top of the risen block: a small chip, and every other time a slow clod of dust
-            Floor(at, 1, chip % 2 == 0 ? 2.6f : 0.8f, JuiceConfig.GardenWaveHeight);
+            _floor.Throw(at, 1, chip % 2 == 0 ? 2.6f : 0.8f, JuiceConfig.GardenWaveHeight);
         }
     }
 
@@ -165,15 +166,6 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
 
     private static float Spread(float radius) => (Random.Shared.NextSingle() * 2f - 1f) * radius * 0.7f;
 
-    // Chips of whatever the floor is made of at a point, thrown up from so far above it
-    private void Floor(Vector3 at, int chips, float speed, float above = 0f)
-    {
-        var (x, y, z) = (at - new Vector3(0f, 0.5f, 0f)).BlockCell();
-        if (!chunks.TryGetCell(x, y, z, out var id, out _) || id == BlockType.Air) id = _stoneId;
-        debris.Puff(at + new Vector3(0f, 0.15f + above, 0f), new Vector3(x, y, z), id, chips, speed, JuiceConfig.GardenChipSize,
-            Random.Shared, chunks.ColumnSource, new Vector3(0f, speed, 0f));
-    }
-
     // A struck mark's burst, by its kind
     private void Burst(in GardenMark mark, Vector3 eye)
     {
@@ -181,7 +173,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
         switch (mark.Kind)
         {
             case GardenMarkKind.RootWhip or GardenMarkKind.RootSpoke or GardenMarkKind.RootBarrage:
-                Floor(at, 9, 3.2f);
+                _floor.Throw(at, 9, 3.2f);
                 Shake(JuiceConfig.GardenRootShake, at, eye);
                 world.Sounds.PlayAt(SfxLibrary.RootBurstGroup, at);
                 return;
@@ -190,12 +182,12 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
                 world.Sounds.PlayAt(SfxLibrary.PlantGroup, at);
                 return;
             case GardenMarkKind.Slam:
-                Floor(at, 34, 5.5f);
+                _floor.Throw(at, 34, 5.5f);
                 Shake(JuiceConfig.GardenSlamShake, at, eye);
                 world.Sounds.PlayAt(SfxLibrary.GardenSlamGroup, at);
                 return;
             case GardenMarkKind.Leap:
-                Floor(at, 46, 6.5f);
+                _floor.Throw(at, 46, 6.5f);
                 Shake(JuiceConfig.GardenLandShake, at, eye);
                 world.Sounds.PlayAt(SfxLibrary.GardenSlamGroup, at);
                 return;
@@ -206,12 +198,12 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
                 world.Sounds.PlayAt(SfxLibrary.StoneGroup, at);
                 return;
             case GardenMarkKind.AntlerSweep:
-                Floor(at, 8, 3f);
+                _floor.Throw(at, 8, 3f);
                 Shake(JuiceConfig.GardenSwingShake, at, eye);
                 world.Sounds.PlayAt(SfxLibrary.AntlerSweepGroup, at);
                 return;
             case GardenMarkKind.HindKick:
-                Floor(at, 12, 4f);
+                _floor.Throw(at, 12, 4f);
                 Shake(JuiceConfig.GardenSwingShake, at, eye);
                 world.Sounds.PlayAt(SfxLibrary.StoneGroup, at);
                 return;
@@ -253,7 +245,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
                 world.Sounds.PlayAt(SfxLibrary.WoodGroup, rump);
                 return;
             case GardenBossCue.Hoof:
-                Floor(boss.Feet + boss.Heading * boss.BodyHalfExtent, 6, 2.6f);
+                _floor.Throw(boss.Feet + boss.Heading * boss.BodyHalfExtent, 6, 2.6f);
                 Shake(JuiceConfig.GardenRootShake, boss.Feet, eye);
                 world.Sounds.PlayAt(SfxLibrary.StoneGroup, boss.Feet);
                 return;
@@ -264,7 +256,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
                 world.Sounds.PlayAt(SfxLibrary.AntlerRamGroup, brow);
                 return;
             case GardenBossCue.Spring:
-                Floor(boss.Feet - boss.Heading * boss.BodyHalfExtent, 16, 3.6f);
+                _floor.Throw(boss.Feet - boss.Heading * boss.BodyHalfExtent, 16, 3.6f);
                 Shake(JuiceConfig.GardenSwingShake, boss.Feet, eye);
                 world.Sounds.PlayAt(SfxLibrary.AntleredLeapGroup, chest);
                 return;
@@ -273,7 +265,7 @@ internal sealed class GardenBossEffects(World world, BlockDebrisSystem debris, C
                 world.Sounds.PlayAt(SfxLibrary.PlantGroup, boss.Feet);
                 return;
             case GardenBossCue.Fall:
-                Floor(boss.Feet, 24, 4f);
+                _floor.Throw(boss.Feet, 24, 4f);
                 debris.Splat(boss.Feet + new Vector3(0f, 0.6f, 0f), JuiceConfig.GardenLeafColor, boss.BodyHalfExtent, 26, 4.5f, 0.18f);
                 Shake(JuiceConfig.GardenSlamShake, boss.Feet, eye);
                 world.Sounds.PlayAt(SfxLibrary.GardenFallGroup, boss.Feet);

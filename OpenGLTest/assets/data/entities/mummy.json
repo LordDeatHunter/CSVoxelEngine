@@ -6,7 +6,7 @@
   "deathSfx": "skeleton_death",
   // The desert pyramid's undead (Mummy, a MeleeBrute): slow and tough, it swings and lunges. It rises from the pyramid's
   // sarcophagi (PyramidManager) and climbs out of the desert's sand at night, sinking back by day (CaveMobManager).
-  // Undead, and weak to fire: burning bites it twice as hard. Zone 4 numbers, PyramidMobConfig
+  // Undead, and weak to fire: burning bites it twice as hard. Zone 3 numbers, PyramidMobConfig
   "blood": "none",
   "hp": 80,
   "weakTo": ["burning"],

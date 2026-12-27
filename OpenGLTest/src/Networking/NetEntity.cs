@@ -153,6 +153,9 @@ public enum NetEntityKind : byte
     // A pool of quicksand a sandworm left (not a mob): its center, and the seconds it has left in thousandths in the
     // health field
     Quicksand = 94,
+
+    // One mark of a pharaoh's fight, sharing its boss's id (NetPharaohMark)
+    PharaohMark = 95,
 }
 
 /// <summary>

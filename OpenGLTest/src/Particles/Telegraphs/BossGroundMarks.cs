@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.GardenMobs;
+using VoxelEngine.Entities.PyramidMobs;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.TowerMobs;
 
@@ -25,6 +26,7 @@ public static class BossGroundMarks
                 case MagmaElemental elemental: MagmaGroundMarks.Collect(elemental, into); break;
                 case Sandworm worm: SandwormGroundMarks.Collect(worm, into); break;
                 case GardenBoss boss: GardenGroundMarks.Collect(boss, into); break;
+                case Pharaoh pharaoh: PharaohGroundMarks.Collect(pharaoh, into); break;
             }
         }
     }
