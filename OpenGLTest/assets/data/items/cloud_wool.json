@@ -1,0 +1,6 @@
+{
+  // The fleece of a cloud sheep: shorn off with a knife (ShearInteraction) or left by a woolly one that was killed.
+  "name": "Cloud Wool",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/cloud_wool.png"
+}
