@@ -74,7 +74,7 @@ internal sealed class HangingGrove
 
     private void LayPaths()
     {
-        var count = _plan.Tier == 0 ? 3 : 2;
+        var count = _plan.Tier <= SkyIslandBodyConfig.GreatTier ? 3 : 2;
         var turn = Roll(0) * MathF.Tau;
         (int X, int Y, int Z)? heart = null;
         for (var i = 0; i < count; i++)
@@ -268,7 +268,7 @@ internal sealed class HangingGrove
     private void GrowTrees()
     {
         var most = (int)MathUtils.Lerp(SkyWonderConfig.GroveMinTrees, SkyWonderConfig.GroveMaxTrees,
-            MathUtils.Clamp01((_plan.Size - SkyWonderConfig.GroveMinReach) / (SkyIslandBodyConfig.MaxReach[0] - SkyWonderConfig.GroveMinReach)));
+            MathUtils.Clamp01((_plan.Size - SkyWonderConfig.GroveMinReach) / (SkyIslandBodyConfig.MaxReach[SkyIslandBodyConfig.GreatTier] - SkyWonderConfig.GroveMinReach)));
         var roots = new List<(int X, int Z)>();
         for (var attempt = 0; attempt < most * 8 && roots.Count < most; attempt++)
         {
@@ -318,7 +318,7 @@ internal sealed class HangingGrove
     // Great roots curling out of the hull and down, thinner to the tip
     private void CurlRoots()
     {
-        var count = (int)MathUtils.Lerp(4f, 11f, MathUtils.Clamp01(_plan.Size / SkyIslandBodyConfig.MaxReach[0]));
+        var count = (int)MathUtils.Lerp(4f, 11f, MathUtils.Clamp01(_plan.Size / SkyIslandBodyConfig.MaxReach[SkyIslandBodyConfig.GreatTier]));
         for (var i = 0; i < count; i++)
         {
             var roll = SplitMix64.Mix(_hash + (ulong)(6000 + i));

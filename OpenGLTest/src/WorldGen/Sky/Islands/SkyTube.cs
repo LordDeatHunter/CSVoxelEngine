@@ -12,17 +12,20 @@ internal readonly record struct SkyTube(float X0, float Y0, float Z0, float X1, 
 {
     private const int Pieces = 8;
 
-    /// <summary>1 on the tube's line, 0 on its surface, under 0 outside.</summary>
-    internal float DensityAt(float x, float y, float z)
+    /// <summary>The points its line runs through, what <see cref="DensityAt"/> measures from.</summary>
+    internal (float X, float Y, float Z)[] Line()
+    {
+        var pieces = Bow == 0f ? 1 : Pieces;
+        var line = new (float X, float Y, float Z)[pieces + 1];
+        for (var i = 0; i <= pieces; i++) line[i] = PointAt(i / (float)pieces);
+        return line;
+    }
+
+    /// <summary>1 on the tube's <paramref name="line"/>, 0 on its surface, under 0 outside.</summary>
+    internal float DensityAt((float X, float Y, float Z)[] line, float x, float y, float z)
     {
         var nearest = float.MaxValue;
-        var from = PointAt(0f);
-        for (var i = 1; i <= (Bow == 0f ? 1 : Pieces); i++)
-        {
-            var to = PointAt(Bow == 0f ? 1f : i / (float)Pieces);
-            nearest = MathF.Min(nearest, DistanceSquared(x, y, z, from, to));
-            from = to;
-        }
+        for (var i = 1; i < line.Length; i++) nearest = MathF.Min(nearest, DistanceSquared(x, y, z, line[i - 1], line[i]));
 
         return 1f - MathF.Sqrt(nearest) / Radius;
     }

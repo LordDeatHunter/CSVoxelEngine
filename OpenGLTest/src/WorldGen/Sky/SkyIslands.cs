@@ -28,7 +28,7 @@ public static class SkyIslands
     /// than the sky ruin box: at most 2 x 2 cells of a tier's row, or of a Legacy world's layers, reach it, plus the few
     /// landmass discs of either set. Every caller's buffer is this long (<see cref="SkyIslandBuffer"/>).
     /// </summary>
-    public const int MaxIslandsPerBox = 4 * (6 + 9 + 14) + 2 * MaxLandmassesPerBox;
+    public const int MaxIslandsPerBox = 4 * (4 + 6 + 9 + 14) + 2 * MaxLandmassesPerBox;
 
     private const int ZoneSalt = 0x534B595A; // "SKYZ"
 

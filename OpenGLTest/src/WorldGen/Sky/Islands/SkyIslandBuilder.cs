@@ -7,8 +7,8 @@ namespace VoxelEngine.WorldGen.Sky.Islands;
 /// <summary>
 /// Builds an island's land from its plan. The density of its lobes and tubes, softly joined and bent by a broad and a
 /// fine 3D noise, is taken on a lattice of <see cref="SkyIslandBodyConfig.LatticeBlocks"/> and interpolated between, so
-/// the hull comes out smooth and rounded; a cell is land where it is positive. Then the columns' runs of cells become
-/// spans, only the biggest connected body is kept (a sliver the noise cut off is dropped), and the feature is built in.
+/// the hull comes out smooth and rounded; a cell is land where it is positive. A few pockets are scooped out of the underside
+/// (<see cref="SkyIslandPockets"/>). Then the columns' runs of cells become spans, only the biggest connected body is kept (a sliver the noise cut off is dropped), and the feature is built in.
 /// Works in blocks from the island's center with noises read at a place of its own, so a body is the same wherever it
 /// stands. Pure and thread-safe; its scratch is per thread.
 /// </summary>
@@ -53,6 +53,7 @@ internal static class SkyIslandBuilder
         FillCells(scratch, wide, layers, out var words);
 
         var side = wide * Step;
+        SkyIslandPockets.Carve(plan, new SkyCellMask(scratch.Cells, side, words), -low * Step);
         var spans = CollectSpans(scratch.Cells, side, words, plan.Y + low * Step, plan, half * Step, out var first);
         SkySpanParts.KeepLargest(side, side, first, ref spans);
         return Finish(plan, plan.X - half * Step, plan.Z - half * Step, side, first, spans);
@@ -71,6 +72,10 @@ internal static class SkyIslandBuilder
         var bend = 1f / (plan.Size * SkyIslandBodyConfig.BroadWavelengthShare);
         var hills = 1f / Math.Clamp(plan.Size * 1.1f, 26f, 70f);
         var knolls = SkyIslandForms.KnollsOf(plan.Size);
+        var lobes = plan.Lobes;
+        Span<SkyLobeColumn> columns = stackalloc SkyLobeColumn[lobes.Length];
+        var lines = new (float X, float Y, float Z)[plan.Tubes.Length][];
+        for (var t = 0; t < lines.Length; t++) lines[t] = plan.Tubes[t].Line();
         var i = 0;
         for (var ix = 0; ix < across; ix++)
         for (var iz = 0; iz < across; iz++)
@@ -80,10 +85,11 @@ internal static class SkyIslandBuilder
             var hill = MathUtils.Clamp01(0.5f + 0.62f * _relief.GetNoise(ox + x * hills, oz + z * hills));
             var relief = SkyIslandPlan.MinRelief + (SkyIslandPlan.MaxRelief - SkyIslandPlan.MinRelief) * hill * hill;
             var knoll = knolls * _knolls.GetNoise(ox + x, oz + z);
+            for (var l = 0; l < lobes.Length; l++) columns[l] = lobes[l].In(x, z, relief);
             for (var iy = 0; iy < up; iy++, i++)
             {
                 float y = (iy + low) * Step;
-                var density = Parts(plan, x, y - knoll, z, relief);
+                var density = Parts(plan, columns, lines, x, y - knoll, z);
                 // Past the noise's reach nothing can turn; and the noise fades out before it, so no land leaves the bounds
                 if (density > -SkyIslandPlan.NoiseReach && density < SkyIslandBodyConfig.BroadNoise + SkyIslandBodyConfig.FineNoise)
                 {
@@ -92,28 +98,28 @@ internal static class SkyIslandBuilder
                     density += noise * MathUtils.Clamp01((density + SkyIslandPlan.NoiseReach) * 8f);
                 }
 
-                lattice[i] = Cut(plan, x, y, z, density);
+                lattice[i] = Cut(plan, lines, x, y, z, density);
             }
         }
     }
 
     // The solid parts softly joined
-    private static float Parts(SkyIslandPlan plan, float x, float y, float z, float relief)
+    private static float Parts(SkyIslandPlan plan, ReadOnlySpan<SkyLobeColumn> columns, (float X, float Y, float Z)[][] lines,
+        float x, float y, float z)
     {
         var density = -8f;
-        foreach (ref readonly var lobe in plan.Lobes.AsSpan())
-            density = Join(density, lobe.DensityAt(x, y, z, relief));
-        foreach (ref readonly var tube in plan.Tubes.AsSpan())
+        foreach (ref readonly var lobe in columns) density = Join(density, lobe.DensityAt(y));
+        for (var t = 0; t < lines.Length; t++)
             // Rock a touch over its radius, so the noise thins a neck without cutting it
-            if (!tube.Hollow) density = Join(density, tube.DensityAt(x, y, z) + 0.12f);
+            if (!plan.Tubes[t].Hollow) density = Join(density, plan.Tubes[t].DensityAt(lines[t], x, y, z) + 0.12f);
         return density;
     }
 
     // The holes taken out, whose walls the noise has no say in, and nothing left in the outermost layer of the box
-    private static float Cut(SkyIslandPlan plan, float x, float y, float z, float density)
+    private static float Cut(SkyIslandPlan plan, (float X, float Y, float Z)[][] lines, float x, float y, float z, float density)
     {
-        foreach (ref readonly var tube in plan.Tubes.AsSpan())
-            if (tube.Hollow) density = MathF.Min(density, -tube.DensityAt(x, y, z));
+        for (var t = 0; t < lines.Length; t++)
+            if (plan.Tubes[t].Hollow) density = MathF.Min(density, -plan.Tubes[t].DensityAt(lines[t], x, y, z));
         const int margin = SkyIslandPlan.Margin;
         var reach = plan.Radius - margin;
         return y > plan.Rise - margin || y < margin - plan.Drop || x * x + z * z > reach * reach ? MathF.Min(density, Outside) : density;

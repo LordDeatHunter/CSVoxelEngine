@@ -13,7 +13,7 @@ namespace VoxelEngine.WorldGen.Sky.Islands;
 /// </summary>
 internal static class SkyIslandSites
 {
-    private const int Salt = 0x534B5633; // "SKV3"; each tier adds its index
+    private const int Salt = 0x534B5632; // "SKV2"; each tier adds its index
 
     private readonly record struct Cell(int X, int Y, int Z, int Tier);
 
@@ -56,7 +56,7 @@ internal static class SkyIslandSites
         const int top = WorldGenerationConfig.SkyIslandTopY;
         var height = SkyIslandBodyConfig.CellHeight[tier];
         var up = SkyIslandForms.MaxRise(SkyIslandBodyConfig.MaxReach[tier]) + SkyIslandConfig.IslandFloraHeadroom;
-        var down = SkyIslandForms.MaxDrop(SkyIslandBodyConfig.MaxReach[tier]) + SkyIslandConfig.SkyVineMaxLength;
+        var down = SkyIslandForms.DeepestOf(tier) + SkyIslandConfig.SkyVineMaxLength;
         // An island rolled too near the band's bottom or top is moved in, out of its own row: a box such an island can
         // reach asks every row on that side
         var low = minY - up <= bottom + down ? 0 : FloorDiv(minY - up - bottom, height);
