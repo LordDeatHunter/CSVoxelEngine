@@ -1,0 +1,9 @@
+{
+  "result": "block/sky_home_chest",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/windcedar_planks", "count": 8 },
+    { "item": "item/bronze_plate", "count": 1 }
+  ]
+}

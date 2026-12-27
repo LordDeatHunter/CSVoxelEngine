@@ -1,0 +1,9 @@
+{
+  "result": "block/low_table",
+  "station": "block/workbench",
+  "count": 2,
+  "ingredients": [
+    { "item": "block/windcedar_planks", "count": 2 },
+    { "item": "item/cotton", "count": 1 }
+  ]
+}

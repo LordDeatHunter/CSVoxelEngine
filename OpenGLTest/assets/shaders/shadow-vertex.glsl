@@ -5,6 +5,7 @@ layout (location = 1) in vec4 vColor;
 layout (location = 2) in vec2 vTexCoord;
 layout (location = 5) in uint vNormalBits; // Vertex.Normal + LightTint; sway is bit 5
 layout (location = 7) in uint vLayer; // array-texture slice (Vertex.Layer)
+layout (location = 8) in uint vWaterSurface; // Vertex.WaterSurface; read for a rooted plant's StemCode alone
 
 #ifdef CHUNK_DRAW
 // Pooled chunk draws: one glMultiDrawElementsIndirect per pass, per-draw data in the ChunkInfo
@@ -33,6 +34,44 @@ uniform vec2 uWindOffset; // Wind.Offset(time, WindGustSpeed): how far the gusts
 
 out vec2 fTexCoord;
 flat out uint fLayer;
+
+// Flora push (FloraPushField): the bodies whose plants lean away from them. uFloraPushAt = middle x, feet y, middle z,
+// radius; uFloraPushBody = height, strength; uFloraPushBounds = the ground any of them reaches, lowest x and z then
+// highest; uFloraPushShape = reach past the radius, fade over a gap above or below, lean and press as shares of the
+// plant's height. Twin: FloraPush.Offset. Kept byte for byte in step between test-vertex.glsl and shadow-vertex.glsl.
+const int MaxFloraPushes = 16;
+uniform int uFloraPushCount;
+uniform vec4 uFloraPushBounds;
+uniform vec4 uFloraPushShape;
+uniform vec4 uFloraPushAt[MaxFloraPushes];
+uniform vec4 uFloraPushBody[MaxFloraPushes];
+
+// How far a rooted plant's vertex at local moves; its mesh starts at origin in the world, kept apart so nothing is lost
+// far out. code is its StemCode: the plant leans by where its stem stands, the middle of its cell, never by where the
+// vertex is.
+vec3 FloraPush(vec3 local, vec3 origin, float weight, uint code) {
+    vec2 stem = floor(local.xz + vec2(code & 31u, (code >> 5u) & 31u) / 16.0 - 1.0) + 0.5;
+    vec2 ground = origin.xz + stem;
+    if (any(lessThan(ground, uFloraPushBounds.xy)) || any(greaterThan(ground, uFloraPushBounds.zw))) return vec3(0.0);
+    float height = float(((code >> 10u) & 15u) + 1u) / 8.0;
+    float root = origin.y + local.y - height * sqrt(weight);
+    vec2 lean = vec2(0.0);
+    float press = 0.0;
+    for (int i = 0; i < uFloraPushCount; i++) {
+        vec4 body = uFloraPushAt[i];
+        vec2 away = (origin.xz - body.xz) + stem;
+        float dist = length(away);
+        if (dist >= body.w + uFloraPushShape.x) continue;
+        float gap = max(max(body.y - (root + height), root - (body.y + uFloraPushBody[i].x)), 0.0);
+        float share = (1.0 - smoothstep(body.w, body.w + uFloraPushShape.x, dist))
+            * (1.0 - smoothstep(0.0, uFloraPushShape.y, gap)) * uFloraPushBody[i].y;
+        // Inside the body the lean shrinks to nothing at its middle, so it turns over smoothly as the body passes
+        lean += away / max(dist, body.w) * share;
+        press = max(press, share);
+    }
+    lean /= max(length(lean), 1.0);
+    return vec3(lean.x * uFloraPushShape.z, -press * uFloraPushShape.w, lean.y * uFloraPushShape.z) * (weight * height);
+}
 
 void main() {
     // Bit 5 flags a swaying vertex, whose alpha is then its sway weight: uniform on canopy
@@ -64,6 +103,11 @@ void main() {
         // uWind is the downwind direction scaled by WindLean, so its length is the lean at full gust.
         displaced += (vec3(w1 * 0.055 + w2 * 0.028, (w1 + w2) * 0.018, w2 * 0.055 - w1 * 0.028)
             + vec3(uWind.x, 0.0, uWind.y)) * (vSway * uSwayStrength * gust);
+    }
+    // A plant standing in the ground (Vertex.IsRooted: it sways, is not submerged and has a StemCode) leans away from bodies
+    if (uFloraPushCount > 0 && (vNormalBits & 40u) == 32u && vWaterSurface != 0u && vSway > 0.0) {
+        // TO_WORLD is a pure translation for chunks, as for the sway
+        displaced += FloraPush(vPosition, TO_WORLD(vec3(0.0)), vSway, vWaterSurface);
     }
 #ifdef CHUNK_DRAW
     gl_Position = uViewProj * vec4(TO_WORLD(displaced), 1.0);

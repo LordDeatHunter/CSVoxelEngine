@@ -282,7 +282,7 @@ internal sealed class ReflectionPass
         _owner.SetWorldUniform("uReflViewProj", _reflViewProj);
 
         Terrain.VisibleChunks.Clear();
-        var planes = new FrustumLanes(frustum, Chunk.Size);
+        var planes = new FrustumLanes(frustum, Chunk.Size, _owner.FloraPush.LeanReach);
         for (var i = 0; i < chunks.Count; i += ChunkCullTable.Lanes)
         {
             var (x, y, z) = chunks.Corners(i);

@@ -1,0 +1,25 @@
+{
+  // A low table (low_table.json) laid with a pot and two cups. Decoration.
+  // Tiles from tools/generate-sky-furniture.py (placeholder, USER_TODO.md).
+  "name": "Tea Table",
+  "model": "block/tea_table",
+  "hardness": 3,
+  "sfx": "hit_wood",
+  "flammable": { "kindling": true },
+  "castsAO": false,
+  "occludes": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.0625, 0, 0.0625], "max": [0.1875, 0.3125, 0.1875] },
+    { "min": [0.0625, 0, 0.8125], "max": [0.1875, 0.3125, 0.9375] },
+    { "min": [0.8125, 0, 0.0625], "max": [0.9375, 0.3125, 0.1875] },
+    { "min": [0.8125, 0, 0.8125], "max": [0.9375, 0.3125, 0.9375] },
+    { "min": [0, 0.3125, 0], "max": [1, 0.4375, 1] },
+    { "min": [0.1875, 0.4375, 0.21875], "max": [0.8125, 0.46875, 0.78125] },
+    { "min": [0.25, 0.46875, 0.34375], "max": [0.5, 0.65625, 0.59375] },
+    { "min": [0.32812, 0.65625, 0.42188], "max": [0.42188, 0.70312, 0.51562] },
+    { "min": [0.5, 0.53125, 0.4375], "max": [0.57812, 0.625, 0.5] },
+    { "min": [0.625, 0.46875, 0.28125], "max": [0.75, 0.5625, 0.40625] },
+    { "min": [0.59375, 0.46875, 0.59375], "max": [0.71875, 0.5625, 0.71875] }
+  ]
+}

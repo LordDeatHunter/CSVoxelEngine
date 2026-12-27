@@ -7,21 +7,23 @@ using VoxelEngine.Simulation.Maps;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.Commands.Definitions;
 
 /// <summary>
 /// <c>/locate tower</c>, <c>/locate volcano</c>, <c>/locate pyramid</c>, <c>/locate den</c>, <c>/locate igloo</c>,
-/// <c>/locate ent</c>, <c>/locate oil</c>, <c>/locate basalt_ruin</c> and <c>/locate lost_garden</c>: the nearest battle tower, volcano, desert
-/// pyramid, spider den, igloo, sleeping forest ent, desert oil pool, basalt ruin or Lost Garden, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
+/// <c>/locate ent</c>, <c>/locate oil</c>, <c>/locate basalt_ruin</c>, <c>/locate lost_garden</c>,
+/// <c>/locate sky_home</c> and <c>/locate sky_hamlet</c>: the nearest battle tower, volcano, desert
+/// pyramid, spider den, igloo, sleeping forest ent, desert oil pool, basalt ruin, Lost Garden, sky home or sky hamlet, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
 /// it (<see cref="Tower"/>, <see cref="Volcano"/>, <see cref="Pyramid"/>, <see cref="Den"/>, <see cref="BasaltRuin"/>). Reads worldgen, so
 /// it runs where the seed is: singleplayer, or the server for a connected player, searched from that player's eye.
 /// </summary>
 public static class LocateCommand
 {
     public static void Register(CommandDispatcher dispatcher) => dispatcher.Register(
-        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, desert pyramid, spider den, igloo, sleeping forest ent, oil pool, basalt ruin or Lost Garden")
+        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, desert pyramid, spider den, igloo, sleeping forest ent, oil pool, basalt ruin, Lost Garden, sky home or sky hamlet")
             .Then(Cmd.Literal("tower").Executes(c =>
             {
                 var (text, link) = Tower(c.Self.Feet, c.Source.Host.Towers, c.Source.Host.WorldSource);
@@ -44,6 +46,18 @@ public static class LocateCommand
                 var feet = c.Self.Feet;
                 var source = c.Source.Host.WorldSource;
                 InBackground(c, SearchingGarden, () => Garden(feet, source));
+            }))
+            .Then(Cmd.Literal("sky_home").Executes(c =>
+            {
+                var feet = c.Self.Feet;
+                var source = c.Source.Host.WorldSource;
+                InBackground(c, SearchingSkyHome, () => SkyHome(feet, source));
+            }))
+            .Then(Cmd.Literal("sky_hamlet").Executes(c =>
+            {
+                var feet = c.Self.Feet;
+                var source = c.Source.Host.WorldSource;
+                InBackground(c, SearchingSkyHamlet, () => SkyHamlet(feet, source));
             }))
             .Then(Cmd.Literal("den").Executes(c =>
             {
@@ -158,6 +172,32 @@ public static class LocateCommand
             return (string.Create(CultureInfo.InvariantCulture,
                 $"No Lost Garden within {MapPlaces.RangeBlocks(MapPlace.LostGarden)} blocks"), null);
         return Found("Nearest Lost Garden at ", found);
+    }
+
+    /// <summary>The lines a background <c>/locate sky_home</c> and <c>/locate sky_hamlet</c> answer at once, before their search
+    /// is done.</summary>
+    public const string SearchingSkyHome = "Searching for the nearest sky home...";
+    public const string SearchingSkyHamlet = "Searching for the nearest sky hamlet...";
+
+    /// <summary>
+    /// The answer for a search from <paramref name="feet"/>: the nearest lone home of the sky people within
+    /// <see cref="SkyHomeConfig.HomeLocateRings"/> of its cells (<see cref="StructureLocator.TryFindSkyHome"/>), linked to a
+    /// teleport onto its path, or a line with no link when none is found (every world but a Dynamic one); one an imported
+    /// map in <paramref name="source"/> covers is skipped.
+    /// </summary>
+    public static (string Text, ChatLink? Link) SkyHome(Vector3 feet, IWorldSource? source = null) =>
+        SkySite(SkyHomeSiteKind.Home, "sky home", SkyHomeConfig.HomeLocateRings, SkyHomeConfig.HomeCellBlocks, feet, source);
+
+    /// <summary><see cref="SkyHome"/> for the nearest hamlet, linked to a teleport into its yard.</summary>
+    public static (string Text, ChatLink? Link) SkyHamlet(Vector3 feet, IWorldSource? source = null) =>
+        SkySite(SkyHomeSiteKind.Hamlet, "sky hamlet", SkyHomeConfig.HamletLocateRings, SkyHomeConfig.HamletCellBlocks, feet, source);
+
+    private static (string Text, ChatLink? Link) SkySite(SkyHomeSiteKind kind, string name, int rings, int cellBlocks, Vector3 feet,
+        IWorldSource? source)
+    {
+        if (!StructureLocator.TryFindSkyHome(kind, (int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z), rings, out var found, source))
+            return (string.Create(CultureInfo.InvariantCulture, $"No {name} within {rings * cellBlocks} blocks"), null);
+        return Found($"Nearest {name} at ", found);
     }
 
     // A cold search that builds many site verdicts (a volcano's, a pyramid's, a garden's) runs in the background where the host can,

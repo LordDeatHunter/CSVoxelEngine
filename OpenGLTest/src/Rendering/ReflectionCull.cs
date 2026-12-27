@@ -36,7 +36,7 @@ internal static class ReflectionCull
     /// most 1), times <c>uSwayStrength</c> (at most <c>SettingsRows.LeafSwayMax</c>, 2), times the
     /// gust (at most 1), so at most 0.072; <c>WaveHeight</c> peaks at 0.085, <c>LavaWaveHeight</c> at 0.088 and
     /// <c>OilWaveHeight</c> at 0.03, and all apply only to water-flagged vertices, which never
-    /// sway; the <c>uWind</c> lean moves only X and Z.
+    /// sway; the <c>uWind</c> lean moves only X and Z, and a body pushing a plant only lowers it.
     /// </summary>
     internal const float VertexLiftBlocks = 0.1f;
 

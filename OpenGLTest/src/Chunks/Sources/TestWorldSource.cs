@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Concurrent;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content;
+using VoxelEngine.Content.Structures;
 using VoxelEngine.Saves;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.Chunks.Sources;
 
@@ -31,6 +34,7 @@ public sealed class TestWorldSource : IWorldSource
     private readonly ushort _floorFill;
     private readonly ushort _padBlock;
     private readonly ushort[] _shapeBlocks;
+    private readonly StructureTemplate[] _structures;
     private readonly int _floorBottom;
     // Every column no shape or pad reaches is the same, so one instance serves them all
     private readonly ColumnData _plainColumn;
@@ -48,6 +52,7 @@ public sealed class TestWorldSource : IWorldSource
         _shapeBlocks = new ushort[layout.Shapes.Count];
         for (var i = 0; i < _shapeBlocks.Length; i++)
             _shapeBlocks[i] = Resolve(layout.Shapes[i].Block, $"shapes[{i}].block");
+        _structures = layout.Structures.Select(ResolveStructure).ToArray();
         _floorBottom = layout.FloorTop is { } top ? top - layout.FloorThickness + 1 : int.MaxValue;
         _plainColumn = BuildColumn(int.MinValue, int.MinValue);
     }
@@ -74,9 +79,18 @@ public sealed class TestWorldSource : IWorldSource
     }
 
     /// <summary>The block the layout puts at cell (<paramref name="x"/>, <paramref name="y"/>,
-    /// <paramref name="z"/>): the last shape holding it, else the pad, else the floor, else air.</summary>
+    /// <paramref name="z"/>): the last structure writing it, else the last shape holding it, else the pad, else the
+    /// floor, else air.</summary>
     public ushort BlockAt(int x, int y, int z)
     {
+        for (var i = _structures.Length - 1; i >= 0; i--)
+        {
+            var (placed, template) = (_layout.Structures[i], _structures[i]);
+            var (lx, ly, lz) = (x - placed.Origin.X, y - placed.Origin.Y, z - placed.Origin.Z);
+            if ((uint)lx >= (uint)template.Size || (uint)ly >= (uint)template.Height || (uint)lz >= (uint)template.Size) continue;
+            var cell = template.CellAt(placed.Turns, lx, ly, lz);
+            if (cell >= 0) return StructureCell.BlockOf(cell);
+        }
         var shapes = _layout.Shapes;
         for (var i = shapes.Count - 1; i >= 0; i--)
             if (shapes[i].Contains(x, y, z))
@@ -129,6 +143,15 @@ public sealed class TestWorldSource : IWorldSource
             StampShape(blocks, states, shape, _shapeBlocks[i], min, max);
         }
 
+        for (var i = 0; i < _structures.Length; i++)
+        {
+            var (placed, template) = (_layout.Structures[i], _structures[i]);
+            if (!Overlaps(placed, template, min, max)) continue;
+            blocks ??= new ushort[Chunk.BlockCount];
+            StructureStamper.Stamp(blocks, ref states, x0, y0, z0, template, placed.Turns, placed.Origin.X, placed.Origin.Y,
+                placed.Origin.Z, int.MinValue, int.MaxValue);
+        }
+
         chunk.RestoreFrom(blocks == null ? Empty : new ChunkSnapshot(blocks, states, playerPlaced: null), column);
     }
 
@@ -166,6 +189,16 @@ public sealed class TestWorldSource : IWorldSource
     private static bool InBox((int X, int Y, int Z) cell, (int X, int Y, int Z) min, (int X, int Y, int Z) max) =>
         cell.X >= min.X && cell.X <= max.X && cell.Y >= min.Y && cell.Y <= max.Y && cell.Z >= min.Z && cell.Z <= max.Z;
 
+    private static bool Overlaps(TestWorldStructure placed, StructureTemplate template, (int X, int Y, int Z) min,
+        (int X, int Y, int Z) max) =>
+        placed.Origin.X <= max.X && placed.Origin.X + template.Size > min.X
+        && placed.Origin.Y <= max.Y && placed.Origin.Y + template.Height > min.Y
+        && placed.Origin.Z <= max.Z && placed.Origin.Z + template.Size > min.Z;
+
+    private static StructureTemplate ResolveStructure(TestWorldStructure placed) =>
+        StructureRegistry.All.FirstOrDefault(template => template.Name == placed.Name)
+        ?? throw new InvalidOperationException($"'testWorld.structures' names no structure: '{placed.Name}'.");
+
     // "air" is no content block, but a shape of it carves
     private static ushort Resolve(string name, string field) =>
         string.Equals(name, "air", StringComparison.OrdinalIgnoreCase) ? BlockType.Air
@@ -180,6 +213,9 @@ public sealed class TestWorldSource : IWorldSource
         if (_layout.Pad is { } pad && InBox(pad, min, max)) return true;
         foreach (var shape in _layout.Shapes)
             if (shape.Overlaps(min, max))
+                return true;
+        for (var i = 0; i < _structures.Length; i++)
+            if (Overlaps(_layout.Structures[i], _structures[i], min, max))
                 return true;
         return false;
     }
@@ -251,6 +287,11 @@ public sealed class TestWorldSource : IWorldSource
         {
             top = Math.Max(top, shape.Max.Y);
             bottom = Math.Min(bottom, shape.Min.Y);
+        }
+        for (var i = 0; i < _structures.Length; i++)
+        {
+            top = Math.Max(top, _layout.Structures[i].Origin.Y + _structures[i].Height - 1);
+            bottom = Math.Min(bottom, _layout.Structures[i].Origin.Y);
         }
         return (top, bottom);
     }

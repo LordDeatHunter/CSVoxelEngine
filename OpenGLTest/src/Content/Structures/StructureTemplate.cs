@@ -9,17 +9,16 @@ namespace VoxelEngine.Content.Structures;
 /// </summary>
 public sealed class StructureTemplate
 {
-    /// <summary>Engine facing after one clockwise quarter turn seen from above: north to east, south to west, west to north, east to south.</summary>
-    public static readonly byte[] TurnedFacing = [3, 2, 0, 1];
-
     private readonly int[][] _turns;
 
     internal StructureTemplate(string name, StructureKind kind, bool satellite, float weight, int size, int height,
-        int groundLayer, Biome[]? biomes, int[] cells, bool[] facingCells, RoomSpec? room = null, int? maxStep = null)
+        int groundLayer, Biome[]? biomes, int[] cells, bool[] facingCells, RoomSpec? room = null, HomeSpec? home = null,
+        int? maxStep = null)
     {
         Name = name;
         MaxStep = maxStep;
         Room = room;
+        Home = home;
         Kind = kind;
         Satellite = satellite;
         Weight = weight;
@@ -73,11 +72,14 @@ public sealed class StructureTemplate
     /// <summary>Its set, doors and stairs when it is a <see cref="StructureKind.Room"/>, else null.</summary>
     public RoomSpec? Room { get; }
 
+    /// <summary>Its foot and way in when it is a <see cref="StructureKind.SkyHome"/>, else null.</summary>
+    public HomeSpec? Home { get; }
+
     /// <summary>The cell at (x, y, z) after <paramref name="turns"/> clockwise quarter turns: <see cref="StructureCell.None"/>
     /// or a packed <see cref="StructureCell"/>.</summary>
     public int CellAt(int turns, int x, int y, int z) => _turns[turns & 3][(y * Size + z) * Size + x];
 
-    // A clockwise quarter turn seen from above: (x, z) goes to (size - 1 - z, x), and a facing cell's facing turns with it
+    // A clockwise quarter turn seen from above: (x, z) goes to (size - 1 - z, x), and a cell's state turns with it
     private static int[] Turn(int[] cells, bool[] facing, int size, int height)
     {
         var result = new int[cells.Length];
@@ -86,13 +88,7 @@ public sealed class StructureTemplate
         for (var x = 0; x < size; x++)
         {
             var from = (y * size + z) * size + x;
-            var cell = cells[from];
-            if (cell >= 0 && facing[from])
-            {
-                var state = StructureCell.StateOf(cell);
-                cell = StructureCell.Pack(StructureCell.BlockOf(cell), (byte)((state & ~3) | TurnedFacing[state & 3]));
-            }
-            result[(y * size + x) * size + (size - 1 - z)] = cell;
+            result[(y * size + x) * size + (size - 1 - z)] = StructureTurn.Turned(cells[from], facing[from]);
         }
         return result;
     }

@@ -2,7 +2,9 @@ using System;
 using VoxelEngine.WorldGen;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Interaction;
 
@@ -30,7 +32,7 @@ internal static class StructureLoader
         string Fail(string why) => $"Structure '{path}' {why}";
 
         if (!Enum.TryParse<StructureKind>(d.Kind, true, out var kind))
-            throw new InvalidOperationException(Fail($"has kind '{d.Kind}'; expected surface, underground, hell, sky, towerFloor, towerAltar, room, outpost, entrance or citadel."));
+            throw new InvalidOperationException(Fail($"has kind '{d.Kind}'; expected surface, underground, hell, sky, towerFloor, towerAltar, room, outpost, entrance, citadel or skyHome."));
         var tower = kind is StructureKind.TowerFloor or StructureKind.TowerAltar;
         var weight = d.Weight ?? 1f;
         if (!float.IsFinite(weight) || weight <= 0f) throw new InvalidOperationException(Fail("needs a weight above 0."));
@@ -52,7 +54,12 @@ internal static class StructureLoader
         if (layers[0] is not { Length: > 0 } firstRows)
             throw new InvalidOperationException(Fail("has an empty first layer."));
         var size = firstRows.Length;
-        var maxSize = kind == StructureKind.Room ? StructureRegistry.MaxRoomSize : StructureRegistry.MaxSize;
+        var maxSize = kind switch
+        {
+            StructureKind.Room => StructureRegistry.MaxRoomSize,
+            StructureKind.SkyHome => StructureRegistry.MaxHomeSize,
+            _ => StructureRegistry.MaxSize,
+        };
         if (size > maxSize)
             throw new InvalidOperationException(Fail($"is {size} rows deep; expected 1..{maxSize}."));
         if (tower) ValidateTowerShape(kind, d, layers.Length, groundLayer, size, Fail);
@@ -141,8 +148,31 @@ internal static class StructureLoader
         else if (d.Set != null || d.Doors != null || d.StairsUp != null)
             throw new InvalidOperationException(Fail("has a set, doors or stairsUp but is not a room (\"kind\": \"room\")."));
 
+        HomeSpec? home = null;
+        if (kind == StructureKind.SkyHome) home = CompileHome(d, layers.Length, size, Fail);
+        else if (d.Entrance != null || d.Foot != null || d.FootLayer != null)
+            throw new InvalidOperationException(Fail("has an entrance or a foot but is not a sky home (\"kind\": \"skyHome\")."));
+
         return new StructureTemplate(name, kind, satellite, weight, size, layers.Length, groundLayer, biomes, cells, facing, room,
-            d.MaxStep);
+            home, d.MaxStep);
+    }
+
+    // A sky home names the block of its foot and the layer it stands on; its path begins in one of its own columns or the
+    // first south of them
+    private static HomeSpec CompileHome(StructureDefinition d, int height, int size, Func<string, string> fail)
+    {
+        if (d.Foot is not { } foot || !ContentRegistry.TryResolveBlock(foot, out var block))
+            throw new InvalidOperationException(fail($"has foot '{d.Foot}', which is not a block; a sky home needs one."));
+        var footLayer = d.FootLayer ?? 0;
+        if ((uint)footLayer >= height) throw new InvalidOperationException(fail("has a footLayer outside its layers."));
+        (int X, int Z)? entrance = null;
+        if (d.Entrance is { } at)
+        {
+            if (at.Length != 2 || (uint)at[0] >= size || at[1] < 0 || at[1] > size)
+                throw new InvalidOperationException(fail($"has an entrance that is not [x, z] with x in 0..{size - 1} and z in 0..{size}."));
+            entrance = (at[0], at[1]);
+        }
+        return new HomeSpec(size, entrance, block, footLayer);
     }
 
     // A room stands on its own floor (layer 0) under its own ceiling (its top layer), names its set, and opens at least one
@@ -242,12 +272,15 @@ internal static class StructureLoader
         string blockName;
         string? facingName = null;
         int? stage = null;
+        int[]? volumeCell = null;
         if (value.ValueKind == JsonValueKind.String) blockName = value.GetString() ?? "";
         else if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty("block", out var b) && b.ValueKind == JsonValueKind.String)
         {
             blockName = b.GetString() ?? "";
             if (value.TryGetProperty("facing", out var f)) facingName = f.GetString();
             if (value.TryGetProperty("stage", out var s)) stage = s.GetInt32();
+            if (value.TryGetProperty("cell", out var c))
+                volumeCell = c.EnumerateArray().Select(offset => offset.GetInt32()).ToArray();
         }
         else throw new InvalidOperationException(fail($"has palette entry '{key}' that is neither a block name nor a block object."));
 
@@ -264,7 +297,8 @@ internal static class StructureLoader
             return (id, (byte)staged, false);
         }
         if (facingName == null) return (id, 0, false);
-        if (!BlockType.ById[id]!.HasHorizontalFacing)
+        var type = BlockType.ById[id]!;
+        if (!type.HasHorizontalFacing && !(type.Renderer == BlockRenderer.Multiblock && volumeCell != null))
             throw new InvalidOperationException(fail($"gives a facing to '{blockName}', which does not face."));
         var state = facingName.ToLowerInvariant() switch
         {
@@ -275,6 +309,11 @@ internal static class StructureLoader
             "up" => Placement.UprightHollow,
             _ => throw new InvalidOperationException(fail($"has facing '{facingName}'; expected north, south, west, east or up."))
         };
-        return (id, (byte)state, true);
+        if (volumeCell == null) return (id, (byte)state, true);
+        var size = type.MultiblockSize;
+        if (type.Renderer != BlockRenderer.Multiblock || state > 3 || volumeCell.Length != 3 || volumeCell.Any(o => o < 0 || o >= size))
+            throw new InvalidOperationException(fail($"gives '{blockName}' a cell outside its volume, or it is no multiblock (palette '{key}')."));
+        var cell = StructureTurn.VolumeCell(type, state, volumeCell[0], volumeCell[1], volumeCell[2]);
+        return (StructureCell.BlockOf(cell), StructureCell.StateOf(cell), true);
     }
 }

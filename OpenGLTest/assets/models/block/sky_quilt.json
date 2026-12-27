@@ -1,0 +1,27 @@
+{
+  // A quilt lying north to south, in two halves, because a facing block's model may carry no face covering a whole cell side.
+  // The tops are turned end for end, so the tile's upper edge (the pillow) lies north.
+  "textures": {"particle": "#top", "top": "sky_quilt", "side": "sky_quilt_side"},
+  "elements": [
+    {
+      "from": [0, 0, 0], "to": [16, 3, 8],
+      "faces": {
+        "north": {"texture": "#side"},
+        "west": {"texture": "#side"},
+        "east": {"texture": "#side"},
+        "up": {"texture": "#top", "uv": [0, 16, 16, 8]},
+        "down": {"texture": "#side", "cullface": "down"}
+      }
+    },
+    {
+      "from": [0, 0, 8], "to": [16, 3, 16],
+      "faces": {
+        "south": {"texture": "#side"},
+        "west": {"texture": "#side"},
+        "east": {"texture": "#side"},
+        "up": {"texture": "#top", "uv": [0, 8, 16, 0]},
+        "down": {"texture": "#side", "cullface": "down"}
+      }
+    }
+  ]
+}

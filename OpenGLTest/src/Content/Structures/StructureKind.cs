@@ -27,5 +27,8 @@ public enum StructureKind
 
     /// <summary>A sky citadel's keep or tower (<c>SkyCitadels</c>), stood unturned on its island's top, a door in the middle of
     /// every wall for its bridges; never a ruin.</summary>
-    Citadel
+    Citadel,
+
+    /// <summary>A building of the vanished sky people (<c>SkyHomes</c>), its way in on the south side; never a ruin.</summary>
+    SkyHome
 }

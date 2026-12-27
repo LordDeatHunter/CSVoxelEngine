@@ -12,6 +12,7 @@ using VoxelEngine.UI.Hud;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Pyramids;
+using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Structures;
 using Xunit;
 
@@ -164,6 +165,42 @@ public sealed class LocateCommandTests
             if (link == null) return;
             var other = Shown(text, link);
             Assert.NotEqual((nearest.Mouth.X, nearest.Mouth.Z), (other[0], other[2]));
+        }
+        finally
+        {
+            WorldSeed.Apply(WorldSeed.Default);
+        }
+    }
+
+    [Fact]
+    public void ALocateSkyHomeAndHamletLinkToAWalkableSpotAndSkipOneAnImportedMapCovers()
+    {
+        WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+        try
+        {
+            var feet = new Vector3(0.5f, 80f, 0.5f);
+            foreach (var (kind, rings, ask) in new (SkyHomeSiteKind, int, Func<IWorldSource?, (string Text, ChatLink? Link)>)[]
+                     {
+                         (SkyHomeSiteKind.Home, SkyHomeConfig.HomeLocateRings, map => LocateCommand.SkyHome(feet, map)),
+                         (SkyHomeSiteKind.Hamlet, SkyHomeConfig.HamletLocateRings, map => LocateCommand.SkyHamlet(feet, map))
+                     })
+            {
+                Assert.True(SkyHomes.TryFindNearest(kind, 0, 0, rings, out var nearest));
+                var (text, link) = ask(null);
+                var numbers = Shown(text, link);
+                Assert.Equal((nearest.X, nearest.Z), (numbers[0], numbers[2]));
+
+                var player = _host.Add($"Self{kind}", feet);
+                GameCommands.Create().Execute(link!.Value.Command, _host.SourceFor(player));
+                var stood = ((int)MathF.Floor(player.Feet.X), (int)MathF.Floor(player.Feet.Y), (int)MathF.Floor(player.Feet.Z));
+                Assert.True(SkyHomes.CellAt(stood.Item1, stood.Item2, stood.Item3) <= 0, "the teleport ends inside a building");
+
+                var map = new MapCovering((cx, cz) => cx == nearest.MinX >> Chunk.SizeShift && cz == nearest.MinZ >> Chunk.SizeShift);
+                (text, link) = ask(map);
+                if (link == null) continue;
+                var other = Shown(text, link);
+                Assert.NotEqual((nearest.X, nearest.Z), (other[0], other[2]));
+            }
         }
         finally
         {

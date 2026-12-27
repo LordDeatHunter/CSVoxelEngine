@@ -1,0 +1,45 @@
+{
+  // The middle of a hamlet's yard: a fire in the open, a bench to each side, lanterns at the corners.
+  // Drawn by tools/build-sky-homes.py.
+  "kind": "skyHome",
+  "groundLayer": 1,
+  "foot": "cobbled_skystone",
+  "palette": {
+    "a": "skystone_tiles",
+    "b": "skystone_bricks",
+    "c": "carved_skystone",
+    "d": "skystone_bricks_wall",
+    "e": "windcedar_planks_slab",
+    "f": "everburning_hearth",
+    "g": {"block": "paper_lantern", "stage": 1}
+  },
+  "layers": [
+    [
+      " aaaaa ",
+      "abbbbba",
+      "abcccba",
+      "abcccba",
+      "abcccba",
+      "abbbbba",
+      " aaaaa "
+    ],
+    [
+      "       ",
+      " deeed ",
+      " e   e ",
+      " e f e ",
+      " e   e ",
+      " deeed ",
+      "       "
+    ],
+    [
+      "       ",
+      " g   g ",
+      "       ",
+      "       ",
+      "       ",
+      " g   g ",
+      "       "
+    ]
+  ]
+}

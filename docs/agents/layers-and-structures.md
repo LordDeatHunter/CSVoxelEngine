@@ -292,16 +292,20 @@ hearth stone worn and the claw dagger held.
 A structure is a hand-authored template under `assets/data/structures/<name>.json`, loaded after the blocks by
 `StructureLoader` into `StructureRegistry` (`Content/Structures/`; errors name the file): `kind` (`surface`, `underground`,
 `hell`, `sky`; `outpost` is a hut of an abandoned outpost, `entrance` the surface building over a buried dungeon's shaft
-(see "Buried dungeons") and `citadel` a sky citadel's keep or tower (see "Sky citadels"), none ever a ruin), `weight`, optional `biomes` (surface only), `groundLayer` (the layer standing on the anchor floor level;
+(see "Buried dungeons") and `citadel` a sky citadel's keep or tower (see "Sky citadels") and `skyHome` a building of the
+sky people (see "The sky people's homes"), none ever a ruin), `weight`, optional `biomes` (surface only), `groundLayer` (the layer standing on the anchor floor level;
 the layers under it are dug in), a `palette` (a key to a block name, or `{"block", "facing"}`, or `{"block", "stage"}` for a block with `stages`: the
-state byte the cell is written in, below the block's stage count and never with a facing) and `layers`, bottom first, each
+state byte the cell is written in, below the block's stage count and never with a facing, or `{"block": anchor, "facing", "cell": [x, y, z]}` for one cell of a
+multiblock, counted from its lowest corner) and `layers`, bottom first, each
 an array of rows north to south of palette keys west to east (a space writes nothing, `.` writes air). A footprint is square, at
-most `StructureRegistry.MaxSize` (17) wide (a `room` template `MaxRoomSize`, 33) and `MaxHeight` (24) tall. A compiled cell is an `int` packed by
+most `StructureRegistry.MaxSize` (17) wide (a `room` template `MaxRoomSize`, 33, a `skyHome` `MaxHomeSize`, 25) and `MaxHeight` (24) tall. A compiled cell is an `int` packed by
 `Content/Structures/StructureCell` (the block id in bits 0-15, the state byte in 16-23, never negative; `StructureCell.None`,
 -1, writes nothing), the one encoding the templates, `StructureStamper`, `TowerShell`, `TowerGenerator`, `TowerRuin` and
 `TowerCollapse` share; a stateless cell is the bare block id. A template precomputes its four clockwise quarter turns,
-mapping (x, z) to (size - 1 - z, x) and turning a `facing` cell low two state bits through `TurnedFacing` (the engine
-north/south/west/east order is not cyclic). Ruin loot chests are ordinary palette entries (`ruin_chest_<kind>`), so there are
+mapping (x, z) to (size - 1 - z, x) and turning each cell's state through `StructureTurn`: a facing by its table (the engine
+north/south/west/east order is not cyclic), a squared timber (`axisFromFace` stages) from along Z to along X and back, a
+block whose stages are quarter turns on to the next, a multiblock's cells about its volume. A diagonal brace of framed
+plaster keeps its stage: a full cube wears one tile on all four sides, so it leans the same way from outside on any wall. Ruin loot chests are ordinary palette entries (`ruin_chest_<kind>`), so there are
 no marker keys and no id cost. `StructureStamper.Stamp` writes a template part inside one chunk, clipped at the border and to a
 world-y window, so every chunk a footprint crosses agrees with no cross-chunk writes. In a Dynamic world it also clears any cave
 formation part from the box cells the template leaves as they are (`StructureCell.None`), so no stalactite hangs into a ruin's
@@ -454,6 +458,44 @@ and any point query share (a building's footprint is its own, then the bridges, 
 on the default seed 40 stand within about 5,000 blocks of spawn, counting every storey, the nearest in the first band with its keep at
 (264, 402, -2698); `SkyCitadelTests`, a
 `StampGateTests` row; `visual-examples/sky-citadel.json` (`VOXEL_TIME=147`) films the keep, a bridge and the vault.
+
+### The sky people's homes
+
+The people who built on the sky islands are gone, and their homes still work: a hearth burns, a windmill turns, beds
+grow. Nothing explains it and nobody lives there. `WorldGen/Sky/Homes/` (tuning `SkyHomeConfig`, stage `Homes` after the Lost Gardens, switch
+`SkyHomes`, Dynamic worlds only, cached, reset by `WorldSeed.Apply`).
+
+**Buildings** are `skyHome` templates (`structures/sky_*.json`), drawn by `tools/build-sky-homes.py`, which knows the roofs:
+the round `sky_lodge`, the three-tiered `sky_hall`, four small homes (`sky_home_mill`, `_potter`, `_gardener`, `_tea`), the
+`sky_cliff_house`, the `sky_pavilion` with its bell, the `sky_gate`, and a hamlet's `sky_garden`, `sky_yard` and
+`sky_lantern`. The way in is on the south side. Beside the usual fields one names its `foot` (the block built down to the land
+under every solid cell of `footLayer`, default the lowest) and its `entrance` (`[x, z]`, the column its path begins at), kept
+in `HomeSpec`. Every home holds a `sky_home_chest`; the hall and the cliff house a `sky_heirloom_chest`, and two more are
+hidden: under the carved tile behind the hall's hearth and under the stone below the bell. The mill is the only powered
+set: a windmill, a shaft and a quern, found running because `PowerManager` sweeps loaded chunks.
+
+**Cells.** `SkyHomes` gives every column cell of `HomeCellBlocks` one lone site (`SkyLoneHomes`: by `ShrineShare`,
+`CliffShare`, `HallShare` and `LodgeShare` a pavilion and its gate, a cliff house, a hall or a lodge first, else a small home)
+and every cell of `HamletCellBlocks` one hamlet (`SkyHamlets`), on any island at any height. A site lies whole inside its cell,
+so a column asks one cell of each kind. A search tries rolled spots on the islands in a rolled order, so nearly every cell is
+filled. `SkyHomeSearch.IsFree` keeps a site clear of ruins, waystones, citadels and gardens; islands with a lake or an orchard
+are passed over, and a lone home yields to a hamlet.
+
+**Ground.** `SkyHomeLand` reads the bare island (a landmass too), never its flora. `SkyHomeBuilder.TryStand` puts a building on
+the highest land under it, at most `MaxFoot` over the lowest, and never where land beside it is higher than its floor.
+Paths change height one block at a time with a brick stair at each climb, built up over falling land and cut into rising
+land; the first column outside a door never climbs. A hamlet is a paved yard round an open fire, a gate on one side with the pavilion beyond it, three to five homes facing
+the yard from the height of their own land (`HamletMaxRise`), beds and lantern posts. `SkyCliffHouses` walks to a rim whose top
+holds the landing, with rock behind the back wall (`CliffBackShare`) and only air under and before the room.
+
+**One rule.** `SkyHomeSite.CellAt` answers the stamp and any point query: a building's own cell, else its foot, else the path.
+`SkyHomes.Covers` keeps plants, vines (`SkyIslandGenerator`) and trees and balancing stones (`SkyTreeSpace`) out, `SkyHomes.Meets` the clouds. The sites read
+only islands and other structures, never flora, so nothing asks in a circle.
+
+`/locate sky_home` and `/locate sky_hamlet` (`StructureLocator.TryFindSkyHome`) land on the path and in the yard. A shrine fox is
+tried at a pavilion or gate near the player first (`FoxPlace.TryAtShrine`). Tests: `SkyHomesTests`, `SkyHomeBuildingTests` (every
+chest, hearth and bed reached on foot), `SkyHomeServerTests`, a `StampGateTests` row. `visual-examples/sky-homes.json` films
+every building on a test stage, `sky-hamlet.json` the ones in the world.
 
 ### Buried dungeons
 

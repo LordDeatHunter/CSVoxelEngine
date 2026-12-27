@@ -34,6 +34,7 @@ using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Water;
 using VoxelEngine.WorldGen.Structures.Dungeons;
+using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Structures.Citadels;
 using VoxelEngine.WorldGen.Wetlands;
 
@@ -205,6 +206,7 @@ public static class WorldSeed
         SkyIslandSites.ResetCache();
         SkyIslandBodies.ResetCache();
         SkyCitadels.ResetCache();
+        SkyHomes.ResetCache();
         SkyCloudBatches.ResetCache();
         SkyTrees.ResetCache();
         SkyPonds.ResetCache();

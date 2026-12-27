@@ -3,6 +3,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Sky.Ground;
+using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Sky.Islands;
 
 namespace VoxelEngine.WorldGen.Sky;
@@ -140,8 +141,16 @@ public static class SkyIslandGenerator
 
     // One cell of one span of an island's column (x, z)
     private static ushort SpanBlock(in SkyIsland island, int x, int y, int z, int bottom, int top, int water) => SkyBiomes.OnSkyGround
-        ? SkyCover.Of(island, x, z, top, water, SkySlope.Of(island, x, z, top)).BlockAt(y, bottom, top, water)
+        ? DressedBlock(SkyCover.Of(island, x, z, top, water, SkySlope.Of(island, x, z, top)), x, y, z, bottom, top, water)
         : ColumnBlock(SkyBiomes.PaletteOfColumn(island, x, z), x, y, z, bottom, top, water);
+
+    // One cell of a dressed column: no plant or vine where the sky people's homes keep clear
+    private static ushort DressedBlock(in SkyDress dress, int x, int y, int z, int bottom, int top, int water)
+    {
+        var block = dress.BlockAt(y, bottom, top, water);
+        var flora = block != BlockType.Air && (y < bottom || y > Math.Max(top, water));
+        return flora && SkyHomes.Covers(x, y, z) ? BlockType.Air : block;
+    }
 
     /// <summary>Writes the islands into the air cells of the chunk whose minimum corner is
     /// (worldX0, worldY0, worldZ0).</summary>
@@ -176,7 +185,7 @@ public static class SkyIslandGenerator
                     StampColumn(blocks, islands[k], x, z, bottom, top, water, worldX0, worldY0, worldZ0, yMin, yMax);
                 else if (Reaches(bottom, top, water, worldY0 + yMin, worldY0 + yMax))
                     StampDressed(blocks, SkyCover.Of(islands[k], worldX0 + x, worldZ0 + z, top, water, SkySlope.Of(shapes, k, x, z, top)),
-                        x, z, bottom, top, water, worldY0, yMin, yMax);
+                        x, z, bottom, top, water, worldX0, worldY0, worldZ0, yMin, yMax);
             }
         }
     }
@@ -190,7 +199,7 @@ public static class SkyIslandGenerator
             foreach (ref readonly var span in body.At(wx, wz))
                 if (Reaches(span.Bottom, span.Top, span.Water, worldY0 + yMin, worldY0 + yMax))
                     StampDressed(blocks, SkyCover.Of(island, wx, wz, span.Top, span.Water, SkySlope.Of(body, wx, wz, span.Top)),
-                        wx - worldX0, wz - worldZ0, span.Bottom, span.Top, span.Water, worldY0, yMin, yMax);
+                        wx - worldX0, wz - worldZ0, span.Bottom, span.Top, span.Water, worldX0, worldY0, worldZ0, yMin, yMax);
     }
 
     // Whether a span with its longest vine and its highest plant reaches into world rows lo..hi
@@ -198,8 +207,8 @@ public static class SkyIslandGenerator
         bottom - SkyIslandConfig.SkyVineMaxLength <= hi && Math.Max(top, water) + SkyDress.Headroom >= lo;
 
     // Writes one span of one column of a Dynamic world's island into the chunk's air, dressed
-    private static void StampDressed(ushort[] blocks, in SkyDress dress, int x, int z, int bottom, int top, int water, int worldY0,
-        int yMin, int yMax)
+    private static void StampDressed(ushort[] blocks, in SkyDress dress, int x, int z, int bottom, int top, int water,
+        int worldX0, int worldY0, int worldZ0, int yMin, int yMax)
     {
         var lo = Math.Max(yMin, bottom - dress.Vine - worldY0);
         var hi = Math.Min(yMax, Math.Max(top, water) + SkyDress.Headroom - worldY0);
@@ -207,7 +216,7 @@ public static class SkyIslandGenerator
         {
             var i = Chunk.Idx(x, y, z);
             if (blocks[i] != BlockType.Air) continue;
-            var block = dress.BlockAt(worldY0 + y, bottom, top, water);
+            var block = DressedBlock(dress, worldX0 + x, worldY0 + y, worldZ0 + z, bottom, top, water);
             if (block != BlockType.Air) blocks[i] = block;
         }
     }

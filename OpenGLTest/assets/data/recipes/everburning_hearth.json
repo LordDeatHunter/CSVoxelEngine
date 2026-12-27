@@ -1,0 +1,10 @@
+{
+  "result": "block/everburning_hearth",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/skystone_bricks", "count": 4 },
+    { "item": "item/coal", "count": 4 },
+    { "item": "item/ember_shard", "count": 1 }
+  ]
+}

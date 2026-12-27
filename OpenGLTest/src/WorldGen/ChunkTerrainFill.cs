@@ -31,6 +31,7 @@ using VoxelEngine.WorldGen.Water;
 using static VoxelEngine.Chunks.Chunk;
 using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
 using VoxelEngine.WorldGen.Structures.Dungeons;
+using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Structures.Citadels;
 using VoxelEngine.WorldGen.Wetlands;
 
@@ -848,6 +849,14 @@ internal static class ChunkTerrainFill
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.Gardens);
+
+        if (SkyHomes.Live && Admits(stampGates, SkyHomes.WriteBand(), worldY0))
+        {
+            var state = chunk.StateArray;
+            SkyHomes.Stamp(blocks, ref state, worldX0, worldY0, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.Homes);
 
         if (SkyCloudBatches.Live && Admits(stampGates, SkyCloudBatches.WriteBand(), worldY0))
             SkyCloudBatches.Stamp(blocks, worldX0, worldY0, worldZ0);

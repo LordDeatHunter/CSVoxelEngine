@@ -1,7 +1,9 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using System.Text.Json;
 using VoxelEngine.Chunks.Sources;
+using VoxelEngine.Content.Structures;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen;
 using Xunit;
@@ -62,6 +64,26 @@ public sealed class TestWorldSourceTests
         AssertFillMatchesCells(source, 0, 0, 0);
         AssertFillMatchesCells(source, 1, 0, 0);
         AssertFillMatchesCells(source, 0, -1, 0);
+    }
+
+    [Fact]
+    public void AStructureStandsTurnedOverTheShapesAndLeavesWhatItsTemplateLeaves()
+    {
+        const string gate = "sky_gate";
+        var source = new TestWorldSource(Layout($$"""
+            { "floor": { "top": 0 }, "structures": [ { "name": "{{gate}}", "pos": [3, 0, 5], "turns": 1 } ] }
+            """));
+        var template = StructureRegistry.Of(StructureKind.SkyHome).Single(t => t.Name == gate);
+        for (var x = 0; x < template.Size; x++)
+        for (var y = 0; y < template.Height; y++)
+        for (var z = 0; z < template.Size; z++)
+        {
+            var cell = template.CellAt(1, x, y, z);
+            if (cell >= 0) Assert.Equal(StructureCell.BlockOf(cell), source.BlockAt(3 + x, y, 5 + z));
+            else Assert.Equal(y == 0, source.BlockAt(3 + x, y, 5 + z) != BlockType.Air);
+        }
+        AssertFillMatchesCells(source, 0, 0, 0);
+        Assert.Throws<InvalidOperationException>(() => new TestWorldSource(Layout("""{ "structures": [ { "name": "no_such_house", "pos": [0, 0, 0] } ] }""")));
     }
 
     [Fact]

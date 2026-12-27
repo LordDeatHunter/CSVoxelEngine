@@ -50,6 +50,8 @@ public static class GameSettings
     /// <summary>The screen-space contact AO pass (<c>ScreenPasses.RenderContactAo</c>).</summary>
     public static bool ContactAo { get; set; }
     public static float LeafSway { get; set; }
+    /// <summary>Whose bodies push plants aside, a level of <see cref="FloraPushLevels"/>; read every frame.</summary>
+    public static int FloraPush { get; set; }
     public static float SunSize { get; set; }
     public static float SunGlow { get; set; }
     public static float Bloom { get; set; }
@@ -159,7 +161,7 @@ public static class GameSettings
     /// clamped like a load; values outside a row's range never come from a preset.</summary>
     public static GraphicsOptions Graphics
     {
-        get => new(Shadows, ShadowQuality, Leaves, FringeDistance, Godrays, ContactAo, LeafSway, SunSize, SunGlow, Bloom,
+        get => new(Shadows, ShadowQuality, Leaves, FringeDistance, Godrays, ContactAo, LeafSway, FloraPush, SunSize, SunGlow, Bloom,
             CloudOpacity, WaterReflections, ReflectionIndex, WaterWaves, WaterRefraction, WaterCaustics, WaterSunShafts,
             RenderScale);
         set
@@ -171,6 +173,7 @@ public static class GameSettings
             Godrays = value.Godrays;
             ContactAo = value.ContactAo;
             LeafSway = value.LeafSway;
+            FloraPush = ClampFloraPush(value.FloraPush);
             SunSize = value.SunSize;
             SunGlow = value.SunGlow;
             Bloom = value.Bloom;
@@ -205,6 +208,8 @@ public static class GameSettings
     public static readonly float[] ReflectionScales = [0.25f, 0.5f, 1f];
 
     private static int ClampLeaves(int style) => Math.Clamp(style, 0, LeafStyle.Names.Length - 1);
+
+    private static int ClampFloraPush(int level) => Math.Clamp(level, 0, FloraPushLevels.Names.Length - 1);
 
     private static int ClampFringeDistance(int level) =>
         Math.Clamp(level, 0, VoxelEngine.Chunks.Meshing.FringeDistance.Names.Length - 1);
@@ -272,6 +277,7 @@ public static class GameSettings
         if (dto.Godrays is { } godrays) Godrays = godrays;
         if (dto.ContactAo is { } contactAo) ContactAo = contactAo;
         if (dto.LeafSway is { } leafSway) LeafSway = Math.Clamp(leafSway, 0f, SettingsRows.LeafSwayMax);
+        if (dto.FloraPush is { } floraPush) FloraPush = ClampFloraPush(floraPush);
         if (dto.SunSize is { } sunSize) SunSize = Math.Clamp(sunSize, SettingsRows.SunSizeMin, SettingsRows.SunSizeMax);
         if (dto.SunGlow is { } sunGlow) SunGlow = Math.Clamp(sunGlow, 0f, SettingsRows.SunGlowMax);
         if (dto.Bloom is { } bloom) Bloom = Math.Clamp(bloom, 0f, SettingsRows.BloomMax);
@@ -341,6 +347,7 @@ public static class GameSettings
             Godrays = Godrays,
             ContactAo = ContactAo,
             LeafSway = LeafSway,
+            FloraPush = FloraPush,
             SunSize = SunSize,
             SunGlow = SunGlow,
             Bloom = Bloom,
@@ -405,6 +412,7 @@ public static class GameSettings
         public bool? Godrays { get; set; }
         public bool? ContactAo { get; set; }
         public float? LeafSway { get; set; }
+        public int? FloraPush { get; set; }
         public float? SunSize { get; set; }
         public float? SunGlow { get; set; }
         public float? Bloom { get; set; }
@@ -438,7 +446,7 @@ public static class GameSettings
         // Whether any graphics option was in the file: every settings file written since the options
         // existed holds them all, so one is enough
         internal bool HasGraphics =>
-            Shadows != null || ShadowQuality != null || Leaves != null || FancyLeaves != null || FringeDistance != null || Godrays != null || ContactAo != null || LeafSway != null
+            Shadows != null || ShadowQuality != null || Leaves != null || FancyLeaves != null || FringeDistance != null || Godrays != null || ContactAo != null || LeafSway != null || FloraPush != null
             || SunSize != null || SunGlow != null || Bloom != null || CloudOpacity != null || WaterReflections != null
             || ReflectionIndex != null || WaterWaves != null || WaterRefraction != null || WaterCaustics != null
             || WaterSunShafts != null || RenderScale != null;

@@ -641,6 +641,21 @@ gets the same lighting clock through `World.TimeOffset`, which `Program` sets fr
 leaves, smoke and clouds agree; `FrameLighting.WindDirection` exposes the unit direction for future
 rain and snow.
 
+**Plants move away.** Plants that stand in the ground (bushes, flowers, tall grass, crops, reeds) lean away from the bodies
+near them and ease back. `FloraBodies.Gather` picks who counts at the Plants Move Away level (`FloraPushLevels`): the local
+player, the `RemotePlayers`, then every living `Mob`, a client's mirrors as well, so nothing is on the wire. `FloraPushField`
+(`RenderManager.FloraPush`, updated in `Program.OnUpdate`) keeps the nearest `MaxBodies` to the eye and eases each one's
+strength in, and out again where it last stood once it is gone or was put elsewhere. `FloraPushUniforms` uploads them to
+the world and both shadow programs, where `FloraPush` (one text in `test-vertex.glsl` and `shadow-vertex.glsl`, twin
+`FloraPush.Offset`) moves only a vertex with `Vertex.IsRooted`: sway flag, not submerged and a `StemCode` in the water
+word, the way to the plant's stem and its height. The whole plant leans by where that stem stands, by its sway weight, so
+the root stays and a two-cell plant bends as one; inside the body the lean shrinks to 0 at its middle and the plant is
+pressed down instead. It does not read `uSwayStrength`. Hanging plants and cells in a column of their own kind (kelp) get no
+code, nor does a plant block without `sway` (the Lost Garden's, the petrified ones, cactus). `ChunkOccupancy` and
+`FrustumLanes`' margin count the lean; a cached far shadow map shows it late, as it does the sway. Constants:
+`FloraPushConfig`. `FloraPushTests`, `FloraPushFieldTests`; `visual-examples/flora-push.json` (the `florapush` op) films
+every level.
+
 **Contact AO (SH-28).** A cheap screen-space contact AO darkens the crevices the baked vertex AO
 cannot see — where pebbles, branch piles and other per-quad emitters meet the ground, and inner
 corners between greedy quads. `ScreenPasses.RenderContactAo` (`ContactAoRenderer`,
