@@ -814,7 +814,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   (Update, triggers, GetPose/GetPartMatrix/GetHandAnchorMatrix) over Posing/
       Riding/                  # riding a mount (see "Riding" in player-systems.md): StandingSpot (a free spot to stand near a
                                #   point: a dismount, a pet turning up beside its owner), MountMotion (GL-free mount physics:
-                               #   walk, jump, step-up, swim, flight, ceiling, landing), MountMoveRules (the server's judge of a
+                               #   walk, jump, step-up, swim, flight, the nose-first glide, ceiling, landing), MountMoveRules (the server's judge of a
                                #   rider's state), MountSway (the seat's offset as the mount's Torso and body effect move it,
                                #   for the look only), RideSession (the local ride on Camera.Ride: keys, seat, carry), Rides (World's
                                #   rides: mounting into a seat, dismounting, ending, the server's riders, the front rider's stamina
@@ -862,7 +862,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         SliceMotion.cs         # the slice swing's phase shapes as pure functions of the slice clock, and its BladeSwingFrame
         SwordMotion.cs         # the sword's cut, back cut and chop as pure functions of their clocks (one Shape
                                #   each), and their BladeSwingFrames
-        RidePose.cs            # the rider's astride pose on a ground mount and leaning one on a flyer, eased in and out
+        RidePose.cs            # the rider's astride pose on a ground mount, leaning one on a flyer and flat one on a broad back, eased in and out
         SwimPose.cs            # the swim stroke shape and the swim and surface-float leg pose
         ThrowPose.cs           # the right arm's throw and timed-use overrides
       Swimming/                # the swim rules, namespace VoxelEngine.Player.Swimming

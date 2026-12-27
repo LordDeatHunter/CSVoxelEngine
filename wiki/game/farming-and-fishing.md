@@ -66,8 +66,12 @@ Several creatures can be tamed. Hold out their food and right-click them with it
 | [Mountain goat](/game/mobs/mountain_goat) | [bark](/game/items/bark), an [apple](/game/items/apple) or barley | mountains, taiga | no, but it gives a little milk |
 | [Mouse](/game/mobs/mouse) | [cheese](/game/items/cheese) | forest, taiga, steppe, savanna | no, but it fetches |
 | [Dragonfly](/game/mobs/dragonfly) | any raw meat of a land animal | by water in warm and wet land, all over the jungle | flies, seats one |
+| [Sky manta](/game/mobs/sky_manta) | [jellyfish gel](/game/items/jellyfish_gel) | between the sky islands | flies fast in wide turns, seats two |
 
 A wild dragonfly bites, but it hovers in front of you and leaves you be while you hold meat out to it.
+
+A sky manta leaves its circle for the gel and hangs in the air beside you, within reach. It never lands: told to stay it hovers
+where it is, told to follow it circles over you. Crouch, or hold its food or a saddle, and it comes down to you.
 
 A tame animal stays where it is. Right-click it with an empty hand to tell it to follow or to stay. Its food heals it, your
 own blows do not hurt it, and it never disappears.
@@ -103,5 +107,7 @@ battle towers and volcano dungeons.
 - Right-click your animal with the saddle to put it on, and with an empty hand to get on.
 - `Left Ctrl` gets you off. A crouched right click takes the saddle back.
 - Mounts have their own stamina. A tired camel walks, and a tired dragonfly sinks until it lands.
+- A sky manta flies where its nose points, so begin a turn early. Above the clouds it goes as high as you like, below them it
+  stays near the ground. Only climbing tires it. You can get off only where there is ground beside or under it.
 - In multiplayer the members of your [group](/game/map-and-quests#groups) may ride it too. Anyone else can only sit behind
   somebody.

@@ -1155,7 +1155,7 @@ OpenGLTest/
         SquashPose.cs          # a pose with one bone squashed over it, its children kept their size (a sky jellyfish's bell)
         ChainFollow.cs         # GL-free: the follow-the-leader step of a body chain with its bend limit (sandworm)
       Taming/                  # taming and mounts (see "Taming and mounts"): TameSpec and MountSpec (an entity file's tame and mount,
-                               #   its seats), MountStaminaSpec, MountStamina and MountEffort (a mount's stamina and what it costs),
+                               #   its seats), RiderPose (how its riders sit), RideStart (where a ride on one that never lands began), MountStaminaSpec, MountStamina and MountEffort (a mount's stamina and what it costs),
                                #   TameBond (owner, saddles, stay, a rider per seat, the net flags), Taming (what a click on an
                                #   animal does, the seat a rider gets, one feeding), TamingInteraction (the right-click on an animal,
                                #   the crouched unsaddle), PetFollow (stay or follow the owner), a companion's
@@ -1185,7 +1185,8 @@ OpenGLTest/
                                #   (waterside hopper), ShellCritter (snail, crystal snail, hermit crab, skull crab: withdraw into the shell while somebody is near), SkittishCritter and SkittishTuning (mouse, lizard, grasshopper, jerboa: bolt from whoever comes near), Moth (four species on one rig: moth, ember moth, frost moth, ash moth), LightLure (the
                                #   reusable light-drawn flight: the nearest glow in sight, circled), CritterHours (any / day / night, and the night-factor rule)
         Sky/                   # the sky islands' animals (see "The sky islands' animals"), namespace VoxelEngine.Entities.Wildlife.Sky
-          SkyManta.cs          # the gliding giant: follows its circle, beats, glides, rolls, banks; leaves when hurt
+          SkyManta.cs          # the gliding giant: follows its circle, beats, glides, rolls, banks; leaves when hurt, comes to its food; tamed it hovers or follows
+          MantaHover.cs        # GL-free: where a manta hovers beside somebody
           MantaCircle.cs       # GL-free: a circle in the air, a mate's own one, the spot at an angle
           CloudSheep.cs        # the woolly grazer: fear, bounds, the slow fall, the fleece and its regrowth
           ShrineFox.cs         # the leading fox: its errand from watching to vanishing
