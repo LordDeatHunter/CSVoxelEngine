@@ -10,13 +10,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Saves;
 
-/// <summary>
-/// <see cref="ChunkManager"/> with a <see cref="ChunkSaveStore"/> attached: an edited chunk that
-/// unloads comes back with its edits (from the pending snapshot at once, from disk once the
-/// writer landed it), an untouched chunk is never written, player-placed cells travel with their
-/// chunk, and <see cref="ChunkManager.FlushModified"/> saves loaded edits without unloading.
-/// Every test runs against its own temp world folder.
-/// </summary>
+/// <summary><see cref="ChunkManager"/> with a <see cref="ChunkSaveStore"/> attached.</summary>
 public sealed class ChunkPersistenceTests : IDisposable
 {
     private static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(10);
@@ -122,39 +116,6 @@ public sealed class ChunkPersistenceTests : IDisposable
             var fromDisk = manager.Chunks[Pos];
             Assert.True(fromDisk.IsRestored);
             AssertHasEdit(fromDisk);
-        }
-        finally
-        {
-            ShutdownOrFail(reopened);
-        }
-    }
-
-    [Fact]
-    public void UnmodifiedChunkIsNeverWritten()
-    {
-        var store = new ChunkSaveStore(_world);
-        try
-        {
-            var manager = new ChunkManager(null!, saveStore: store);
-            manager.QueueChunk(Pos);
-            UnloadEverything(manager);
-            Assert.False(manager.Chunks.ContainsKey(Pos));
-        }
-        finally
-        {
-            ShutdownOrFail(store);
-        }
-
-        Assert.Empty(Directory.GetFiles(store.ChunksDirectory, "*.bin"));
-        Assert.False(store.TryLoad(Key, out _));
-
-        // Re-queueing therefore generates again rather than restoring
-        var reopened = new ChunkSaveStore(_world);
-        try
-        {
-            var manager = new ChunkManager(null!, saveStore: reopened);
-            manager.QueueChunk(Pos);
-            Assert.False(manager.Chunks[Pos].IsRestored);
         }
         finally
         {

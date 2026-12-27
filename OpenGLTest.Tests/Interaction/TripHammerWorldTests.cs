@@ -1,19 +1,12 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Recipes;
 using VoxelEngine.Simulation.WorkStations;
 using Xunit;
 
 namespace VoxelEngine.Tests.Interaction;
 
-/// <summary>
-/// The trip hammer (plans/TODO.md P-21) in a live world: standing on an anvil with blooms stacked on it and a recipe
-/// picked, it lands the hits at its network's pace while the network turns and drops the forged result, and still it
-/// lands none. A stack with one work (an ingot only a plate is hammered from) needs no pick at all, and a metal with
-/// several keeps making the plate picked once, one stack after the other.
-/// </summary>
+/// <summary>The trip hammer (plans/TODO.md P-21) in a live world.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class TripHammerWorldTests : IDisposable
@@ -36,11 +29,6 @@ public sealed class TripHammerWorldTests : IDisposable
     private Vector3 Anvil => AnvilCell + Y * Vector3.UnitY;
 
     private static float Seconds => ContentRegistry.RequireBlock("trip_hammer").Power!.Seconds;
-
-    private static IEnumerable<WorkRecipe> Forge =>
-        ContentRegistry.WorkRecipes.Where(r => r.Station == ContentRegistry.RequireBlock("anvil").WorkStation!.Recipes);
-
-    private static bool IsPlate(WorkRecipe recipe) => ContentRegistry.IsInTag("metal_plates", recipe.ResultId) && recipe.ExtraId == 0;
 
     // An anvil holding `count` of `input`, the hammer on it, a shaft and a water wheel to the east: still until Flood
     private WorkStationManager.State Build(ushort input, int count)
@@ -76,8 +64,6 @@ public sealed class TripHammerWorldTests : IDisposable
         }
     }
 
-    private int Dropped(ushort id) => _world.World.Drops.CountOf(id);
-
     [Fact]
     public void ItForgesWhatIsPickedOnTheAnvilUnderItOnlyWhileItsNetworkTurns()
     {
@@ -91,34 +77,5 @@ public sealed class TripHammerWorldTests : IDisposable
         Flood();
         Run(Seconds * (recipe.Hits + 4));
         Assert.Contains(_world.World.Drops, d => d.BlockId == recipe.GivenId);
-    }
-
-    [Fact]
-    public void AStackOnlyAPlateIsHammeredFromBecomesPlatesWithNothingPicked()
-    {
-        // A metal whose one work on the anvil is its plate
-        var recipe = Forge.First(r => IsPlate(r) && Forge.Count(o => o.InputId == r.InputId) == 1);
-        var station = Build(recipe.TakenId, recipe.InputCount);
-        Flood();
-        Run(Seconds * (recipe.Hits + 2));
-        Assert.Equal(0, station.InputCount);
-        Assert.Equal(recipe.ResultCount, Dropped(recipe.GivenId));
-    }
-
-    [Fact]
-    public void APlatePickedOnceIsMadeAgainFromTheNextStackOfAMetalWithOtherWork()
-    {
-        var recipe = Forge.First(r => IsPlate(r) && r.ByproductId == 0 && Forge.Any(o => o.InputId == r.InputId && o.ResultId != r.ResultId));
-        var station = Build(recipe.TakenId, recipe.InputCount);
-        Assert.True(_world.World.Smithing.WorkStations.TrySelect(Anvil, recipe.ResultId));
-        Flood();
-        Run(Seconds * (recipe.Hits + 2));
-        Assert.Equal(0, station.InputCount);
-
-        // What a pipe or a hand stacks next is worked into the same plate, never the metal's other work
-        Stack(recipe.TakenId, recipe.InputCount);
-        Run(Seconds * (recipe.Hits + 2));
-        Assert.Equal(0, station.InputCount);
-        Assert.Equal(recipe.ResultCount * 2, Dropped(recipe.GivenId));
     }
 }

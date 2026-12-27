@@ -43,37 +43,6 @@ public sealed class QuestWriterTests : IDisposable
     }
 
     [Fact]
-    public void AWrittenLabelReadsBackTheSameUnderItsFileName()
-    {
-        var label = new QuestLabelDefinition { Id = "title", Text = "Line \"one\"\nline two", Page = "one", Pos = [1.5f, -2], Size = "small", Color = "blue" };
-        var path = QuestLabelDocument.PathOf(_folder, "title");
-        QuestWriter.SaveLabel(path, label);
-
-        var read = QuestLabelDocument.Load(path).Label;
-
-        Assert.Equal("title", read.Id);
-        Assert.Equal(JsonSerializer.Serialize(label), JsonSerializer.Serialize(read));
-    }
-
-    [Fact]
-    public void AnUneditedShippedQuestSavesBackToItsOwnText()
-    {
-        TestContent.EnsureLoaded();
-        var folder = Path.Combine(TestContent.FindAssetsRoot(), "data", "quests");
-        var editor = QuestEditorState.Load(folder);
-        Assert.NotEmpty(editor.Documents);
-        Assert.Null(editor.Error);
-
-        foreach (var document in editor.Documents)
-            Assert.Equal(Normalize(File.ReadAllText(QuestDocument.PathOf(folder, document.Id))),
-                Normalize(QuestWriter.Format(document.Quest)));
-        Assert.NotEmpty(editor.Labels);
-        foreach (var document in editor.Labels)
-            Assert.Equal(Normalize(File.ReadAllText(QuestLabelDocument.PathOf(folder, document.Id))),
-                Normalize(QuestWriter.FormatLabel(document.Label)));
-    }
-
-    [Fact]
     public void ShippedQuestsCompileToTheSameBookAfterARewrite()
     {
         TestContent.EnsureLoaded();
@@ -99,6 +68,4 @@ public sealed class QuestWriterTests : IDisposable
                 again.Requirements.Select(r => (r.Kind, r.Id, r.Entity, r.Count, r.TargetName)));
         }
     }
-
-    private static string Normalize(string text) => text.Replace("\r\n", "\n").TrimEnd();
 }

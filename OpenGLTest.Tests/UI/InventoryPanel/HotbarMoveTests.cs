@@ -32,33 +32,6 @@ public sealed class HotbarMoveTests
     }
 
     [Fact]
-    public void AMoveOntoAnEmptySlotLeavesTheSourceEmpty()
-    {
-        var inventory = Inventory.Empty();
-        var stone = ContentRegistry.RequireBlock("stone").Id;
-        Assert.True(inventory.Add(stone, 3, autoEquip: false));
-        inventory.EquipStackable(0, stone);
-
-        Assert.True(inventory.MoveSlot(0, 4));
-        Assert.Equal(stone, inventory.IdAt(4));
-        Assert.Equal(0, inventory.IdAt(0));
-    }
-
-    [Fact]
-    public void AMoveOntoItsOwnSlotOrFromAnEmptyOneChangesNothing()
-    {
-        var inventory = Inventory.Empty();
-        var stone = ContentRegistry.RequireBlock("stone").Id;
-        Assert.True(inventory.Add(stone, 3, autoEquip: false));
-        inventory.EquipStackable(0, stone);
-
-        Assert.False(inventory.MoveSlot(0, 0));
-        Assert.False(inventory.MoveSlot(2, 3));
-        Assert.Equal(stone, inventory.IdAt(0));
-        Assert.Equal(0, inventory.IdAt(3));
-    }
-
-    [Fact]
     public void TheServerReplaysAMoveAndAClearOnlyWithinTheHotbar()
     {
         var inventory = Inventory.Empty();

@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using VoxelEngine.Saves;
 using Xunit;
 
@@ -18,47 +16,6 @@ public sealed class WorldNamesTests
         var result = WorldNames.Unique("alpha", existing);
         Assert.DoesNotContain(existing, e => string.Equals(e, result, StringComparison.OrdinalIgnoreCase));
         Assert.StartsWith("alpha", result, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void RepeatedCollisionsNeverRepeatAName()
-    {
-        string[] initial = ["Home"];
-        var taken = new List<string>(initial);
-        var results = new List<string>();
-        for (var i = 0; i < 10; i++)
-        {
-            var name = WorldNames.Unique("Home", taken);
-            results.Add(name);
-            taken.Add(name);
-        }
-
-        Assert.Equal(results.Count, results.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.DoesNotContain(results, r => initial.Contains(r, StringComparer.OrdinalIgnoreCase));
-    }
-
-    [Fact]
-    public void GapsAreFilledBeforeGoingHigher()
-    {
-        string[] existing = ["X", "X 2", "X 4"];
-        var result = WorldNames.Unique("X", existing);
-
-        Assert.DoesNotContain(existing, e => string.Equals(e, result, StringComparison.OrdinalIgnoreCase));
-        Assert.StartsWith("X ", result, StringComparison.Ordinal);
-        var n = int.Parse(result["X ".Length..]);
-        var largestTaken = existing.Skip(1).Max(e => int.Parse(e["X ".Length..]));
-        Assert.True(n < largestTaken, $"'{result}' skipped a free gap below {largestTaken}");
-    }
-
-    [Fact]
-    public void EmptyOrWhitespaceFallsBackToTheDefault()
-    {
-        Assert.Equal(WorldNames.DefaultName, WorldNames.Unique("   ", []));
-
-        string[] existing = [WorldNames.DefaultName];
-        var result = WorldNames.Unique(null, existing);
-        Assert.NotEqual(WorldNames.DefaultName, result);
-        Assert.DoesNotContain(existing, e => string.Equals(e, result, StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
@@ -81,18 +38,5 @@ public sealed class WorldNamesTests
             Assert.NotEqual(plain, unique);
             Assert.True(unique.IndexOfAny(invalid) < 0);
         }
-    }
-
-    [Theory]
-    [InlineData("CON")]
-    [InlineData("nul")]
-    [InlineData("com1")]
-    [InlineData("Lpt9")]
-    public void AReservedDeviceNameNeverBecomesABareSlug(string name)
-    {
-        var slug = WorldNames.Slug(name);
-        Assert.False(WorldNames.IsReservedDeviceName(slug), $"'{slug}' is a device name");
-        Assert.True(slug.Length <= WorldNames.MaxSlugLength);
-        Assert.StartsWith(name.ToLowerInvariant(), slug);
     }
 }

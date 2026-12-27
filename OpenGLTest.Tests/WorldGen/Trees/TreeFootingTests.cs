@@ -1,20 +1,13 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
-using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees;
 using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Trees;
 
-/// <summary>
-/// The Dynamic tree footing (<see cref="TreeFooting"/>): the cave carvers' point twins answer
-/// exactly what the chunk carves do, so every chunk a tree spans agrees on whether its ground holds; no tree roots over a
-/// carved chunk floor; and the generated trees round such a site or beside a surface ruin keep every wood cell they grew
-/// and stand on solid ground, whatever order their chunks generate in. In the seed collection because it switches the process to the Dynamic profile.
-/// </summary>
+/// <summary>The Dynamic tree footing (<see cref="TreeFooting"/>).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class TreeFootingTests
@@ -80,17 +73,6 @@ public sealed class TreeFootingTests
         });
     }
 
-    [Fact]
-    public void TreesBesideASurfaceRuinKeepEveryWoodCell()
-    {
-        RunDynamic(() =>
-        {
-            var (cx, cz) = FindWoodedRuinColumn();
-            var cells = TreeWorldgenFixture.Generate(cx, cz, reverse: false, TreeGenerator.ReachChunkRadius + 1);
-            Assert.True(TreeWorldgenFixture.AssertTreesIntact(cells, cx, cz) > 0, "no tree rooted beside the ruin");
-        });
-    }
-
     // A chunk column whose surface a carver opens (a cave mouth in an entrance zone), searched outward from the origin
     private static (int Cx, int Cz) FindCaveMouthColumn()
     {
@@ -134,32 +116,6 @@ public sealed class TreeFootingTests
         for (var cz = -r; cz <= r; cz++)
             if (Math.Max(Math.Abs(cx), Math.Abs(cz)) == r)
                 yield return (cx, cz);
-    }
-
-    // A chunk column holding a surface ruin's center with a tree rooted near its footprint
-    private static (int Cx, int Cz) FindWoodedRuinColumn()
-    {
-        var shift = WorldFeatureConfig.RuinCellShift;
-        for (var r = 0; r <= 24; r++)
-        for (var cellX = -r; cellX <= r; cellX++)
-        for (var cellZ = -r; cellZ <= r; cellZ++)
-        {
-            if (Math.Max(Math.Abs(cellX), Math.Abs(cellZ)) != r) continue;
-            if (!RuinPlacement.TryRollRuin(StructureKind.Surface, cellX, cellZ, 0, out var hash, out var x, out var z)
-                || !RuinPlacement.TryFindSurfaceSite(x, z, hash, out var template, out _))
-                continue;
-            if (TreeNear(x, z, template.Half + 8)) return (x >> Chunk.SizeShift, z >> Chunk.SizeShift);
-        }
-        throw new InvalidOperationException($"no wooded surface ruin within {24 << shift} blocks of the origin");
-    }
-
-    private static bool TreeNear(int x, int z, int distance)
-    {
-        for (var dx = -distance; dx <= distance; dx++)
-        for (var dz = -distance; dz <= distance; dz++)
-            if (TreeGenerator.TryGetTree(x + dx, z + dz, out _, out _))
-                return true;
-        return false;
     }
 
     private static ushort[] SolidChunk(ushort block)

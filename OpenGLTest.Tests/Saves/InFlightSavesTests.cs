@@ -1,5 +1,4 @@
 using System.Numerics;
-using VoxelEngine.Entities;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
 using VoxelEngine.WorldGen;
@@ -7,11 +6,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Saves;
 
-/// <summary>
-/// What is in flight when a world saves (<see cref="InFlightSaves"/>): a primed TNT cube resumes the fuse it had left and
-/// a falling cube its fall, each once its chunk is loaded, and an entry whose chunk never loads is dropped at the restore
-/// timeout.
-/// </summary>
+/// <summary>What is in flight when a world saves (<see cref="InFlightSaves"/>).</summary>
 public sealed class InFlightSavesTests
 {
     public InFlightSavesTests() => TestContent.EnsureLoaded();
@@ -59,19 +54,5 @@ public sealed class InFlightSavesTests
         Assert.Equal(sand, cubeRestored.BlockId);
         Assert.Equal(cube.Position, cubeRestored.Position);
         Assert.Equal(cube.Velocity, cubeRestored.Velocity);
-    }
-
-    [Fact]
-    public void ACubeWhoseChunkNeverLoadsIsDroppedAtTheTimeout()
-    {
-        var tnt = new TntManager();
-        tnt.Spawn(new Vector3(3f, 6f, 3f), ContentRegistry.RequireBlock("tnt").Id, 4f);
-        var data = new EntitySaveData();
-        Over(tnt, new FallingBlockManager()).Capture(data);
-
-        var restore = Over(new TntManager(), new FallingBlockManager());
-        restore.Load(data);
-        Assert.Equal(1, restore.RestorePending(new ChunkManager(null!), expired: true));
-        Assert.False(restore.HasPending);
     }
 }

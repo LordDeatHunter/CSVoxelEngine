@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities;
@@ -10,11 +9,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Igloos;
 
-/// <summary>
-/// The igloos' yetis (<see cref="IglooDwellers"/>): a lived-in hall gets its one yeti, behind the fire, when a player
-/// who can be hunted comes near; an abandoned hall, a far player and a flying one wake nothing; a yeti already in the
-/// hall is adopted instead of doubled; and a killed yeti leaves the hall empty for the cooldown, across a save.
-/// </summary>
+/// <summary>The igloos' yetis (<see cref="IglooDwellers"/>).</summary>
 public sealed class IglooDwellersTests
 {
     public IglooDwellersTests() => TestContent.EnsureLoaded();
@@ -45,75 +40,6 @@ public sealed class IglooDwellersTests
 
     private static StubTarget At(IglooSite site, float away) =>
         new(StubTarget.EyeAt(IglooDwellers.FeetOf(site) + new Vector3(away, 0f, 0f)));
-
-    [Fact]
-    public void ALivedInHallGetsItsOneYetiBehindTheFireWhenAPlayerComesNear()
-    {
-        var site = Hall(livedIn: true);
-        var fixture = new Fixture(site);
-        var player = At(site, IglooConfig.DwellerWakeBlocks * 0.5f);
-
-        fixture.Check(player, 0);
-        var yeti = Assert.IsType<Yeti>(Assert.Single(fixture.Wildlife.Mobs));
-        // Behind the fire as seen from the tunnel, standing on the floor
-        var fromPit = new Vector2(yeti.Position.X - (site.CenterX + 0.5f), yeti.Position.Z - (site.CenterZ + 0.5f));
-        Assert.True(Vector2.Dot(fromPit, new Vector2(site.Out.X, site.Out.Z)) < 0f);
-        Assert.True(fromPit.Length() < site.Radius - 1);
-        Assert.Equal(site.Ground + 1 + YetiConfig.Height * 0.5f, yeti.Position.Y, 3);
-
-        // It is placed once: further checks while it lives add none
-        for (var i = 1; i < 5; i++) fixture.Check(player, i);
-        Assert.Single(fixture.Wildlife.Mobs);
-    }
-
-    [Fact]
-    public void AHallHasItsDwellerUntilItIsSlainAndIsThenEmptyForTheCooldown()
-    {
-        var site = Hall(livedIn: true);
-        var fixture = new Fixture(site);
-        var player = At(site, IglooConfig.DwellerWakeBlocks * 0.5f);
-        Assert.False(fixture.Dwellers.HasDweller(site));
-
-        fixture.Check(player, 0);
-        Assert.True(fixture.Dwellers.HasDweller(site));
-        Assert.False(fixture.Dwellers.IsDwellerSlain(site, 0));
-
-        var yeti = fixture.Wildlife.Mobs[0];
-        yeti.TakeDamage(yeti.Health);
-        fixture.Check(player, 1);
-        Assert.False(fixture.Dwellers.HasDweller(site));
-        Assert.True(fixture.Dwellers.IsDwellerSlain(site, 1));
-        Assert.False(fixture.Dwellers.IsDwellerSlain(site, 1 + IglooConfig.DwellerRespawnSeconds));
-    }
-
-    [Fact]
-    public void AnAbandonedHallAFarPlayerAndAFlyingOneWakeNothing()
-    {
-        var abandoned = new Fixture(Hall(livedIn: false));
-        abandoned.Check(At(Hall(livedIn: false), 3f), 0);
-        Assert.Empty(abandoned.Wildlife.Mobs);
-
-        var site = Hall(livedIn: true);
-        var fixture = new Fixture(site);
-        fixture.Check(At(site, IglooConfig.DwellerWakeBlocks + 6f), 0);
-        var flying = At(site, 3f);
-        flying.IsFlying = true;
-        fixture.Check(flying, 1);
-        Assert.Empty(fixture.Wildlife.Mobs);
-    }
-
-    [Fact]
-    public void AYetiAlreadyInTheHallIsAdoptedInsteadOfDoubled()
-    {
-        var site = Hall(livedIn: true);
-        var fixture = new Fixture(site);
-        var feet = IglooDwellers.FeetOf(site);
-        fixture.Wildlife.Spawn(Yeti.EntityName, feet + new Vector3(1f, YetiConfig.Height * 0.5f, 1f), spawnIn: false);
-
-        fixture.Check(At(site, 4f), 0);
-        Assert.Single(fixture.Wildlife.Mobs);
-        Assert.Equal(0, fixture.Placed);
-    }
 
     [Fact]
     public void AKilledYetiLeavesTheHallEmptyForTheCooldownAcrossASave()

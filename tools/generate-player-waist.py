@@ -10,7 +10,7 @@ Every piece is modeled over the bare torso, whose surface is at x 4 and z 2 to e
 to the clothes that are worn (Player/Look/WaistFit), so nothing here knows of a shirt. A band is one solid block through the body,
 so no gap shows at its edge. What hangs down is in the group Skirt, which the game lays over the legs (SkirtDrape): it needs a
 row of points every unit or so and stays at least 0.4 off the legs (z 1.6). Level faces keep off the heights of the hems
-and bands of the clothes and of the body's joints (WaistFitTests names a pair that meets). Shapes and cloth are player_shirt_kit.py's.
+and bands of the clothes and of the body's joints. Shapes and cloth are player_shirt_kit.py's.
 """
 import importlib.util
 import json

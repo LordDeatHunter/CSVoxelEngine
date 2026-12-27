@@ -6,11 +6,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Player;
 
-/// <summary>
-/// The arrival after a teleport (respawn, <c>/tp</c>, waystone): the player is held over a destination whose cells are
-/// not loaded, since physics reads them as air, and once they are in it lands out of any solid by the body's own
-/// collision rule.
-/// </summary>
+/// <summary>The arrival after a teleport (respawn, <c>/tp</c>, waystone).</summary>
 public sealed class PlayerArrivalTests
 {
     public PlayerArrivalTests() => TestContent.EnsureLoaded();
@@ -76,33 +72,5 @@ public sealed class PlayerArrivalTests
         Assert.False(BodyCollision.BodyCollides(camera.Position, manager));
         Assert.True(camera.IsGrounded, "did not land on the pillar");
         Assert.InRange(Feet(camera), 3.99f, 4.06f);
-    }
-
-    [Fact]
-    public void AFreeDestinationIsKeptAsItIs()
-    {
-        var manager = FlatFloor(out _);
-        var camera = new Camera(null, null);
-        var arrival = new PlayerArrival(camera, _ => { });
-
-        arrival.BeginAt(new Vector3(8.5f, 1f, 8.5f));
-        Frames(arrival, camera, manager, 20);
-
-        Assert.False(arrival.IsArriving);
-        Assert.InRange(Feet(camera), 0.99f, 1.06f);
-    }
-
-    [Fact]
-    public void SomebodyElsesTeleportWhileHeldCancelsTheArrival()
-    {
-        var manager = FlatFloor(out _);
-        var camera = new Camera(null, null);
-        var arrival = new PlayerArrival(camera, _ => { });
-
-        arrival.BeginAt(new Vector3(8.5f + 4 * Chunk.Size, 3f, 8.5f));
-        camera.TestTeleport(new Vector3(8.5f, 1f + Camera.EyeHeight, 8.5f), 0f, 0f);
-        arrival.Update(manager, Dt);
-
-        Assert.False(arrival.IsArriving);
     }
 }

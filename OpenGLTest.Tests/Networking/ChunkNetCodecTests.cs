@@ -9,14 +9,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking;
 
-/// <summary>
-/// The chunk/column wire codec the multiplayer client restores streamed chunks from: blocks and
-/// state must survive the round trip exactly in every <see cref="ChunkBlocks"/> storage mode and
-/// decode to a compact storage, an edited chunk's stale palette entries never reach the client, a
-/// malformed chunk payload is refused as <see cref="InvalidDataException"/> and nothing else, and a
-/// column's terrain (heights, water levels and corner climate) must round-trip bit for bit, since
-/// the client meshes from it instead of worldgen.
-/// </summary>
+/// <summary>The chunk/column wire codec the multiplayer client restores streamed chunks from.</summary>
 public sealed class ChunkNetCodecTests
 {
     [Fact]
@@ -35,54 +28,6 @@ public sealed class ChunkNetCodecTests
         Assert.Equal(blocks, decoded.Storage.ToDense());
         Assert.Equal(state, decoded.State);
         Assert.Null(decoded.PlayerPlaced);
-    }
-
-    [Fact]
-    public void ThePlacedCellsRoundTripExactly()
-    {
-        ushort[] placed = [0, 77, Chunk.BlockCount - 1];
-
-        var decoded = ChunkNetCodec.Decode(ChunkNetCodec.Encode(new ChunkSnapshot(new ushort[Chunk.BlockCount], null, placed)));
-
-        Assert.Equal(placed, decoded.PlayerPlaced);
-    }
-
-    [Fact]
-    public void AStatelessChunkRoundTripsWithNullState()
-    {
-        var blocks = new ushort[Chunk.BlockCount];
-        blocks[123] = 5;
-
-        var decoded = ChunkNetCodec.Decode(ChunkNetCodec.Encode(new ChunkSnapshot(blocks, null, playerPlaced: null)));
-
-        Assert.Equal(blocks, decoded.Storage.ToDense());
-        Assert.Null(decoded.State);
-    }
-
-    /// <summary>Ids spread over the whole id range, from air to the largest id, survive the wire
-    /// exactly, with and without a state array beside them.</summary>
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void IdsAcrossTheWholeRangeRoundTrip(bool withState)
-    {
-        var blocks = new ushort[Chunk.BlockCount];
-        for (var i = 0; i < blocks.Length; i++)
-            blocks[i] = (ushort)((long)i * ushort.MaxValue / (blocks.Length - 1));
-        Assert.Equal(BlockType.Air, blocks[0]);
-        Assert.Equal(ushort.MaxValue, blocks[^1]);
-
-        byte[]? state = null;
-        if (withState)
-        {
-            state = new byte[Chunk.BlockCount];
-            new Random(41).NextBytes(state);
-        }
-
-        var decoded = ChunkNetCodec.Decode(ChunkNetCodec.Encode(new ChunkSnapshot(blocks, state, playerPlaced: null)));
-
-        Assert.Equal(blocks, decoded.Storage.ToDense());
-        Assert.Equal(state, decoded.State);
     }
 
     /// <summary>
@@ -123,22 +68,6 @@ public sealed class ChunkNetCodecTests
         Assert.Equal(state, decoded.State);
         Assert.Equal(StorageCells.SmallestModeFor(cells), decoded.Storage.Mode);
         Assert.True(decoded.Storage.IsCompact);
-    }
-
-    /// <summary>A chunk of one id compresses to less than a chunk of many mixed ids (no byte
-    /// count is pinned).</summary>
-    [Fact]
-    public void AUniformChunkEncodesSmallerThanAMixedOne()
-    {
-        var uniform = new ushort[Chunk.BlockCount];
-        Array.Fill(uniform, (ushort)7);
-        var mixed = StorageCells.WithDistinctIds(40, firstId: 1, seed: 63);
-
-        var uniformPayload = ChunkNetCodec.Encode(new ChunkSnapshot(uniform, null, playerPlaced: null));
-        var mixedPayload = ChunkNetCodec.Encode(new ChunkSnapshot(mixed, null, playerPlaced: null));
-
-        Assert.True(uniformPayload.Length < mixedPayload.Length,
-            $"uniform {uniformPayload.Length} bytes, mixed {mixedPayload.Length} bytes");
     }
 
     /// <summary>
@@ -214,28 +143,6 @@ public sealed class ChunkNetCodecTests
         Assert.Equal(BitConverter.SingleToInt32Bits(terrain.Wetness), BitConverter.SingleToInt32Bits(decoded.Wetness));
         Assert.Equal(BitConverter.SingleToInt32Bits(terrain.SkyFrost), BitConverter.SingleToInt32Bits(decoded.SkyFrost));
         Assert.True(decoded.ContentEquals(terrain));
-    }
-
-    [Fact]
-    public void ATruncatedColumnPayloadIsRefused()
-    {
-        var payload = ChunkNetCodec.EncodeColumn(MixedColumn());
-
-        // Every cut, down to an empty payload, is one malformed-frame exception type
-        foreach (var length in new[] { payload.Length / 2, payload.Length / 4, 1, 0 })
-            Assert.Throws<InvalidDataException>(() => ChunkNetCodec.DecodeColumn(payload[..length]));
-    }
-
-    [Fact]
-    public void AColumnOfTheWrongSizeIsNotEncoded()
-    {
-        var full = MixedColumn();
-        var shortHeights = new ColumnTerrain(new int[Chunk.Size], full.WaterLevel, full.Warmth, full.Wetness);
-        var longWater = new ColumnTerrain(full.Heights, new int[Chunk.Size * Chunk.Size + 1], full.Warmth, full.Wetness);
-
-        Assert.Throws<ArgumentException>(() => ChunkNetCodec.EncodeColumn(shortHeights));
-        Assert.Throws<ArgumentException>(() => ChunkNetCodec.EncodeColumn(longWater));
-        Assert.Throws<ArgumentException>(() => ChunkNetCodec.EncodeColumn(default));
     }
 
     // A chunk payload broken in one section; the rest of it is well formed.

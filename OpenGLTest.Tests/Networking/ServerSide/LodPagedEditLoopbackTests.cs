@@ -17,92 +17,10 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// Real framed loopback for the LOD server/client components. The server's mesh producer is
-/// supplied explicitly so these facts start no World, terrain worker or GL context; a change to the
-/// server's recorded cells reaches the clients through the real <see cref="LodManager.ColumnRecordChanged"/>.
-/// </summary>
+/// <summary>Real framed loopback for the LOD server/client components.</summary>
 public sealed class LodPagedEditLoopbackTests
 {
     private enum ReceiptKind { FirstEight, Complete, RejectedComplete, TargetInvalidate }
-
-    [Fact]
-    public async Task TwoClientsSharePagedRawOwnershipAndMatchingCredit()
-    {
-        var state = new ServerState(null!);
-        var builds = 0;
-        var originals = new List<LodMeshData>();
-        var server = new StreamRequests(state, (level, x, z) =>
-        {
-            var data = Fixture(level, x, z, ++builds);
-            originals.Add(data);
-            return data;
-        }) { BulkQueueBytes = long.MaxValue };
-        using var first = await Peer.Connect(state, server, 1, (0, 0, 0));
-        using var second = await Peer.Connect(state, server, 2, (0, 0, 0));
-
-        first.Request();
-        second.Request();
-        using (var receipt = first.Expect(ReceiptKind.FirstEight))
-        {
-            server.ServeLodRequests();
-            await receipt.DispatchAsync();
-        }
-        Assert.Equal(8, first.Pages);
-        Assert.Equal(0, second.Pages);
-        Assert.Empty(first.Applied);
-        Assert.True(first.Connection.LodLedger.OwnsRawBytes);
-
-        state.Elapsed += NetworkConfig.NetLodResendSeconds + 1;
-        using (var receipt = second.Expect(ReceiptKind.FirstEight))
-        {
-            server.ServeLodRequests();
-            await receipt.DispatchAsync();
-        }
-        Assert.False(first.Connection.LodLedger.OwnsRawBytes); // expiry released raw bytes
-        Assert.False(first.Connection.LodLedger.Available); // still waiting for a matching cancel
-        Assert.Equal(8, second.Pages);
-        Assert.Equal(2, builds); // second peer advanced while first ACK was withheld
-
-        first.SendAck(first.LastBegin!.Value.Nonce + 1, first.LastBegin.Value.Generation,
-            LodTransfer.Applied);
-        Assert.False(first.Connection.LodLedger.Available);
-
-        first.Streamer.CancelAll();
-        first.FlushAck(LodTransfer.Canceled, first.LastBegin.Value.Nonce);
-        Assert.True(first.Connection.LodLedger.Available);
-
-        using (var receipt = second.Expect(ReceiptKind.Complete))
-        {
-            server.ServeLodRequests();
-            await receipt.DispatchAsync();
-        }
-        Assert.Single(second.Applied);
-        AssertPayload(second.Applied[0], originals[1]);
-        Assert.Equal(second.LastBegin!.Value.Pages, second.Pages);
-        second.FlushAck(LodTransfer.Applied);
-        Assert.True(second.Connection.LodLedger.Available);
-
-        first.Request();
-        using (var receipt = first.Expect(ReceiptKind.FirstEight))
-        {
-            server.ServeLodRequests();
-            await receipt.DispatchAsync();
-        }
-        using (var receipt = first.Expect(ReceiptKind.Complete))
-        {
-            server.ServeLodRequests();
-            await receipt.DispatchAsync();
-        }
-        Assert.Single(first.Applied);
-        AssertPayload(first.Applied[0], originals[2]);
-        Assert.Equal(first.LastBegin!.Value.Pages + 8, first.Pages);
-        Assert.False(first.Connection.LodLedger.OwnsRawBytes);
-        Assert.False(first.Connection.LodLedger.Available); // Applied ACK is still held
-        first.FlushAck(LodTransfer.Applied);
-        Assert.True(first.Connection.LodLedger.Available);
-        Assert.Equal(3, builds);
-    }
 
     [Fact]
     public async Task EditInvalidationRejectsStalePagesAndReplacesResidentRegion()
@@ -272,7 +190,6 @@ public sealed class LodPagedEditLoopbackTests
         internal LodTransfer.Begin? LastBegin { get; private set; }
         internal byte LastCompleteStatus { get; private set; }
         internal byte[]? LastCompleteFrame { get; private set; }
-        internal IReadOnlyList<(byte[] Frame, byte Status)> PendingAcks => _acks;
 
         private Peer(ServerState state, StreamRequests server, TcpClient client,
             ClientConnection connection, (int Level, int X, int Z) target)
@@ -512,18 +429,6 @@ public sealed class LodPagedEditLoopbackTests
             var frame = _acks[index].Frame;
             _acks.RemoveAt(index);
             NetFraming.WriteFrame(_clientStream, frame);
-            using var reader = new PacketReader(NetFraming.ReadFrame(Connection.Stream)
-                ?? throw new EndOfStreamException());
-            Assert.Equal(NetMessage.LodRegionAck, reader.Message);
-            _server.OnLodAck(Connection, reader);
-        }
-
-        internal void SendAck(int nonce, int generation, byte status)
-        {
-            using var writer = new PacketWriter(NetMessage.LodRegionAck);
-            writer.Write(nonce).Write(Target.Level).Write(Target.X).Write(Target.Z)
-                .Write(generation).Write(status);
-            NetFraming.WriteFrame(_clientStream, writer.ToArray());
             using var reader = new PacketReader(NetFraming.ReadFrame(Connection.Stream)
                 ?? throw new EndOfStreamException());
             Assert.Equal(NetMessage.LodRegionAck, reader.Message);

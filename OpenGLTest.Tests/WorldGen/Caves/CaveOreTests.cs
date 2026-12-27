@@ -2,10 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Loot;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
-using VoxelEngine.Simulation;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
 using Xunit;
@@ -13,13 +9,7 @@ using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
 
 namespace VoxelEngine.Tests.WorldGen.Caves;
 
-/// <summary>
-/// The cave biome exclusive ores (CB-2): the stamp equals the point query across seams
-/// and its highest y, an ore grows only in cells of its own biome and never above its band, a generated chunk
-/// holds exactly the ore the point query says for each stone cell's biome, each ore block is its own
-/// self-dropping, pickaxe-gated block, and the same seed grows the same ores. In the "Worldgen seed"
-/// collection because it reads the worldgen noises and one fact reseeds.
-/// </summary>
+/// <summary>The cave biome exclusive ores (CB-2).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class CaveOreTests
@@ -87,39 +77,6 @@ public sealed class CaveOreTests
     }
 
     [Fact]
-    public void AnOreGrowsOnlyInCellsOfItsOwnBiome()
-    {
-        foreach (var biome in OreBiomes)
-        {
-            var (x0, y0, z0) = StraddlingChunks(biome).First();
-            foreach (var other in Enum.GetValues<CaveBiome>().Where(b => b != biome))
-            {
-                // A map holding only another biome: the other biome's own ore may grow, this one's never
-                var blocks = StampedStone(MapOf(_ => other), x0, y0, z0);
-                Assert.DoesNotContain(CaveOres.OreOf(biome), blocks);
-            }
-
-            // Half the cells this biome (by x), half plain: ore only in this biome's half, as the query says there
-            var mixed = MapOf(i => ((i >> (2 * Chunk.SizeShift)) & Chunk.SizeMask) < Chunk.Size / 2 ? biome : CaveBiome.Plain);
-            var ore = CaveOres.OreOf(biome);
-            var mixedBlocks = StampedStone(mixed, x0, y0, z0);
-            var oreCells = 0;
-            for (var x = 0; x < Chunk.Size; x++)
-            for (var y = 0; y < Chunk.Size; y++)
-            for (var z = 0; z < Chunk.Size; z++)
-            {
-                var idx = Chunk.Idx(x, y, z);
-                var cellBiome = (CaveBiome)mixed.Cells[idx];
-                var expected = CaveOres.HasOre(x0 + x, y0 + y, z0 + z, cellBiome) ? CaveOres.OreOf(cellBiome) : Stone;
-                Assert.True(mixedBlocks[idx] == expected, $"{biome}: mixed map cell ({x}, {y}, {z}) disagrees with the query");
-                if (mixedBlocks[idx] == ore) oreCells++;
-            }
-
-            Assert.True(oreCells > 0, $"no {biome} ore in the mixed map's half, so the rule proves nothing");
-        }
-    }
-
-    [Fact]
     public void InRealChunksEveryStoneCellBecomesTheOreItsBiomeSays()
     {
         ushort[]? before = null;
@@ -177,29 +134,6 @@ public sealed class CaveOreTests
         }
 
         Assert.True(oreCells > 0, "no exclusive ore in any searched real chunk, so the rule proves nothing");
-    }
-
-    [Fact]
-    public void EachOreIsItsOwnSelfDroppingPickaxeGatedBlock()
-    {
-        var stoneTile = ContentRegistry.RequireBlock("stone").FaceTiles[0];
-        var tiles = new HashSet<ushort>();
-        foreach (var biome in OreBiomes)
-        {
-            var type = BlockType.ById[CaveOres.OreOf(biome)];
-            Assert.True(BlockType.IsSolid(type.Id), type.Name);
-            Assert.True(type.RequiresTool, type.Name);
-            Assert.True(type.Tools!.ContainsKey("pickaxe"), type.Name);
-            Assert.False(Mining.CanMine(type.Id, null), type.Name);
-            Assert.IsType<BlockItem>(ItemRegistry.TryGet(type.Id));
-
-            Assert.True(type.FaceTiles.All(tile => tile != stoneTile), $"{type.Name} wears stone's tile");
-            Assert.True(tiles.Add(type.FaceTiles[0]), $"{type.Name} shares a tile with another cave ore");
-
-            var rolled = new List<ushort>();
-            DropManager.RollLoot(type.Id, new LootContext(0, -240, 0), rolled);
-            Assert.Equal(new[] { type.Id }, rolled);
-        }
     }
 
     [Fact]

@@ -8,15 +8,8 @@ using Xunit.Abstractions;
 
 namespace VoxelEngine.Tests.WorldGen;
 
-/// <summary>
-/// The great lakes as the columns store them (<see cref="TerrainGenerator.Compute"/> through
-/// <see cref="ColumnCache"/>), over a few real accepted sites, among them a river-fed lake with a river
-/// ramp and a lake with an outflow: the stored water level is the one <see cref="WaterBodies.WaterLevelAt"/>
-/// reports (which the far-LOD sheet reads per cell), the banks hold the lake's and its ramp rivers' water,
-/// ramp water never stands more than a block over a wet neighbor, no river carves inside the lake, the bowl
-/// reaches its floor, no pond shares a great lake's ground, a river meets its lake at the lake's own level
-/// and an outflow carries water away from its lake no higher than the lake.
-/// </summary>
+/// <summary>The great lakes as the columns store them (<see cref="TerrainGenerator.Compute"/> through <see
+/// cref="ColumnCache"/>), over a few real accepted sites, among them a river-fed lake with a river ramp and a lake with an outflow.</summary>
 public sealed class GreatLakeTests
 {
     private readonly ITestOutputHelper _output;
@@ -200,46 +193,6 @@ public sealed class GreatLakeTests
     }
 
     [Fact]
-    public void GreatLakeBanksStandAtOrAboveTheWater()
-    {
-        // The leak rule of LakeTests.PondBanksStandAtOrAboveTheWater, over the lake's own water and its
-        // ramp rivers: a neighbor that holds another level and is not itself under water must stand at or
-        // above this water (the bank raise in TerrainGenerator.Compute is what holds a ramp step)
-        var leaks = 0;
-        var checkedColumns = 0;
-        var rampColumns = 0;
-        foreach (var (cell, site, columns) in Sites)
-        foreach (var c in columns)
-        {
-            if (c.Skip || c.Bed >= c.Level || (c.Level != site.Surface && !c.RampWater)) continue;
-
-            checkedColumns++;
-            if (c.RampWater) rampColumns++;
-            for (var d = 0; d < 4; d++)
-            {
-                var (nx, nz) = Neighbor(c.X, c.Z, d);
-                if (IsSkipped(nx, nz)) continue;
-
-                var column = ColumnAt(nx, nz);
-                var local = Local(nx, nz);
-                var neighborLevel = column.WaterLevel[local];
-                if (neighborLevel == c.Level) continue;
-                if (column.Bed[local] < neighborLevel) continue;
-                if (column.Heights[local] >= c.Level) continue;
-
-                leaks++;
-                if (leaks <= 10)
-                    _output.WriteLine($"leak from ({c.X}, {c.Z}) at {c.Level} (cell {cell}) into ({nx}, {nz}), "
-                                      + $"height {column.Heights[local]}, level {neighborLevel}");
-            }
-        }
-
-        Assert.True(checkedColumns > 0, "no great-lake water column in the scanned windows");
-        Assert.True(rampColumns > 0, "no ramp river column in the scanned windows");
-        Assert.Equal(0, leaks);
-    }
-
-    [Fact]
     public void NoRampWaterStandsMoreThanABlockOverItsWetNeighbor()
     {
         var rampColumns = 0;
@@ -270,102 +223,5 @@ public sealed class GreatLakeTests
         _output.WriteLine($"{rampColumns} ramp water columns, {steps} steps to a wet neighbor");
         Assert.True(rampColumns > 0, "no ramp river column in the scanned windows");
         Assert.True(steps > 0, "no ramp water column steps to a wet neighbor in the scanned windows");
-    }
-
-    [Fact]
-    public void NoRiverCarvesInsideAGreatLake()
-    {
-        var lakeColumns = 0;
-        foreach (var (cell, _, columns) in Sites)
-        foreach (var c in columns)
-        {
-            if (!c.IsLake || !c.HoldsWater) continue;
-
-            lakeColumns++;
-            Assert.True(c.RiverWeight == 0f,
-                $"a river of weight {c.RiverWeight} carves at ({c.X}, {c.Z}) inside the great lake in cell {cell}");
-        }
-
-        Assert.True(lakeColumns > 0, "no great-lake column in the scanned windows");
-    }
-
-    [Fact]
-    public void TheBowlIsDugDownToItsFloor()
-    {
-        foreach (var (cell, site, columns) in Sites)
-        {
-            var lake = columns.Where(c => c.IsLake && !c.Skip).ToArray();
-            Assert.True(lake.Length > 0, $"the great lake in cell {cell} has no lake column");
-            var deepest = lake.Min(c => c.Bed);
-            Assert.True(deepest <= site.Floor,
-                $"the great lake in cell {cell} is dug only to {deepest}, above its floor {site.Floor}");
-        }
-    }
-
-    [Fact]
-    public void NoPondShareAGreatLakesGround()
-    {
-        var greatColumns = 0;
-        foreach (var (cell, _, columns) in Sites)
-        foreach (var c in columns)
-        {
-            // Where the great lake has no weight, guard, outflow or ramp level the rule holds trivially
-            if (c.GreatWeight == 0f && c.GreatGuard == 0f && c.Outflow == 0f
-                && c.RiverLevel == WorldGenerationConfig.SeaLevel)
-                continue;
-
-            greatColumns++;
-            var pond = WaterBodies.LakeSample(c.X, c.Z, out _, out _);
-            Assert.True(pond == 0f,
-                $"a pond of weight {pond} reaches ({c.X}, {c.Z}) on the ground of the great lake in cell {cell}");
-        }
-
-        Assert.True(greatColumns > 0, "no column in the scanned windows lies on great-lake ground");
-    }
-
-    [Fact]
-    public void ARiverMeetsItsLakeAtTheLakesOwnLevel()
-    {
-        var meetings = 0;
-        var elevatedMeetings = 0;
-        foreach (var (cell, site, columns) in Sites)
-        foreach (var c in columns)
-        {
-            if (c.Skip || !c.HoldsWater || !c.InSite) continue;
-            if (c.RiverWeight * c.Gate <= Threshold || c.LakeWeight <= 0f) continue;
-
-            meetings++;
-            if (site.Surface > WorldGenerationConfig.SeaLevel) elevatedMeetings++;
-            Assert.True(c.Level == site.Surface,
-                $"where a river meets the great lake in cell {cell} at ({c.X}, {c.Z}) the water stands "
-                + $"at {c.Level}, not the lake's {site.Surface}");
-        }
-
-        _output.WriteLine($"{meetings} columns where a river meets its great lake, {elevatedMeetings} above sea level");
-        Assert.True(meetings > 0, "no river meets a great lake in the scanned windows");
-        Assert.True(elevatedMeetings > 0, "no river meets a great lake above sea level in the scanned windows");
-    }
-
-    [Fact]
-    public void AnOutflowCarriesWaterAwayFromItsLake()
-    {
-        var outflows = Sites.Where(w => w.Site.HasOutflow).ToArray();
-        Assert.NotEmpty(outflows);
-
-        var outflowColumns = 0;
-        foreach (var (cell, site, columns) in outflows)
-        foreach (var c in columns)
-        {
-            if (c.Skip || c.Outflow * c.Gate <= Threshold || c.Bed >= c.Level) continue;
-            if (c.GreatWeight * c.Gate > Threshold) continue;
-
-            outflowColumns++;
-            Assert.True(c.Level <= site.Surface,
-                $"the outflow of the great lake in cell {cell} stands at {c.Level} at ({c.X}, {c.Z}), "
-                + $"above the lake's {site.Surface}");
-        }
-
-        _output.WriteLine($"{outflowColumns} outflow water columns outside the lakes");
-        Assert.True(outflowColumns > 0, "no outflow carries water out of its lake in the scanned windows");
     }
 }

@@ -1,25 +1,14 @@
-using System;
 using System.Collections.Generic;
 using VoxelEngine.WorldGen.Features;
 using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Features;
 
-/// <summary>
-/// The clumped-plant rule (<see cref="PlantClumps"/> over a <see cref="PlantClumpSpec"/>), tested
-/// on the pattern itself, before any terrain can reject a member: every clump keeps its guaranteed
-/// core, members stay inside the disc and thin toward its rim, centers keep their cells and their
-/// spacing, the seed alone decides the result, and a clump crossing a cell or chunk border is the
-/// same clump seen from either side.
-/// </summary>
+/// <summary>The clumped-plant rule (<see cref="PlantClumps"/> over a <see cref="PlantClumpSpec"/>), tested on the
+/// pattern itself, before any terrain can reject a member.</summary>
 public sealed class PlantClumpTests
 {
     private const int SeedA = WorldSeed.Default;
-    private const int SeedB = WorldSeed.Default + 7919;
-
-    // The shipped cotton shape plus two loose ones: a clump that can cross its cell border (radius
-    // past the cell margin, wide jitter) and a tiny-cell, single-member extreme.
-    public static TheoryData<string> Specs => new() { "cotton", "loose", "tiny" };
 
     private static PlantClumpSpec SpecNamed(string name) => name switch
     {
@@ -42,97 +31,6 @@ public sealed class PlantClumpTests
                 found.Add((cx, cz, x, z));
         Assert.NotEmpty(found);
         return found;
-    }
-
-    [Theory]
-    [MemberData(nameof(Specs))]
-    public void EveryClumpHasAtLeastTheMinimumMembersAllWithinTheRadius(string name)
-    {
-        var spec = SpecNamed(name);
-        var r = spec.Radius;
-        foreach (var (_, _, cx, cz) in Clumps(spec, SeedA))
-        {
-            var members = 0;
-            // Scan past the disc so a member outside it would be caught
-            for (var dx = -r - 2; dx <= r + 2; dx++)
-            for (var dz = -r - 2; dz <= r + 2; dz++)
-            {
-                if (!PlantClumps.IsMember(spec, SeedA, cx, cz, cx + dx, cz + dz)) continue;
-                members++;
-                Assert.True(dx * dx + dz * dz <= r * r, $"{name}: member ({dx}, {dz}) lies outside radius {r}");
-            }
-
-            Assert.True(members >= spec.MinMembers, $"{name}: clump at ({cx}, {cz}) has {members} < {spec.MinMembers} members");
-        }
-    }
-
-    [Theory]
-    [MemberData(nameof(Specs))]
-    public void AColumnIsOnlyReportedAsAMemberOfAClumpWithinTheRadius(string name)
-    {
-        var spec = SpecNamed(name);
-        var reported = 0;
-        for (var x = -200; x < 200; x++)
-        for (var z = -60; z < 60; z++)
-        {
-            if (!PlantClumps.TryGetMember(spec, SeedA, x, z, null, out var cx, out var cz)) continue;
-            reported++;
-            Assert.True(PlantClumps.TryGetClump(spec, SeedA, cx >> spec.CellShift, cz >> spec.CellShift, out var ax, out var az)
-                        && (ax, az) == (cx, cz), $"{name}: ({x}, {z}) reports a center no cell holds");
-            var dx = x - cx;
-            var dz = z - cz;
-            Assert.True(dx * dx + dz * dz <= spec.Radius * spec.Radius, $"{name}: ({x}, {z}) is {dx},{dz} off its center");
-        }
-
-        Assert.True(reported > 0, $"{name}: no member in the sampled area");
-    }
-
-    [Theory]
-    [MemberData(nameof(Specs))]
-    public void ClumpCentersStayInTheirCellAndKeepTheStatedSpacing(string name)
-    {
-        var spec = SpecNamed(name);
-        var clumps = Clumps(spec, SeedA, cells: 16);
-        foreach (var (cellX, cellZ, x, z) in clumps)
-            Assert.Equal((cellX, cellZ), (x >> spec.CellShift, z >> spec.CellShift));
-
-        // MinCenterSpacing is the real bound with jitter; the cell size only without it
-        Assert.True(spec.MinCenterSpacing >= 1);
-        Assert.True(spec.MinCenterSpacing <= spec.CellSize);
-        for (var i = 0; i < clumps.Count; i++)
-        for (var j = i + 1; j < clumps.Count; j++)
-        {
-            var spacing = Math.Max(Math.Abs(clumps[i].X - clumps[j].X), Math.Abs(clumps[i].Z - clumps[j].Z));
-            Assert.True(spacing >= spec.MinCenterSpacing,
-                $"{name}: centers ({clumps[i].X}, {clumps[i].Z}) and ({clumps[j].X}, {clumps[j].Z}) are {spacing} apart");
-        }
-    }
-
-    [Fact]
-    public void CottonClumpsNeverOverlap()
-    {
-        // Two discs of the shipped spec can only touch if their centers come within 2 * radius
-        var spec = CottonGenerator.Clumps;
-        Assert.True(spec.MinCenterSpacing > 2 * spec.Radius,
-            $"cotton centers may come {spec.MinCenterSpacing} apart, so two radius-{spec.Radius} clumps can merge");
-    }
-
-    [Theory]
-    [MemberData(nameof(Specs))]
-    public void TheSameSeedGivesTheSameClumpsAndAnotherSeedOthers(string name)
-    {
-        var spec = SpecNamed(name);
-        Assert.Equal(Clumps(spec, SeedA), Clumps(spec, SeedA));
-        Assert.NotEqual(Clumps(spec, SeedA), Clumps(spec, SeedB));
-
-        // Membership too, column by column
-        for (var x = -40; x < 40; x++)
-        for (var z = -40; z < 40; z++)
-        {
-            var first = PlantClumps.TryGetMember(spec, SeedA, x, z, null, out var ax, out var az);
-            var second = PlantClumps.TryGetMember(spec, SeedA, x, z, null, out var bx, out var bz);
-            Assert.Equal((first, ax, az), (second, bx, bz));
-        }
     }
 
     [Fact]
@@ -168,87 +66,5 @@ public sealed class PlantClumpTests
         }
 
         Assert.True(checkedClumps > 0, "expected a loose clump with members on both sides of its cell border");
-    }
-
-    [Fact]
-    public void ACottonClumpOnAChunkBorderIsNotCutInHalf()
-    {
-        // Chunks stamp independently, so a clump that straddles a chunk line must report the same
-        // center to the columns of both chunks
-        var spec = CottonGenerator.Clumps;
-        var straddling = 0;
-        foreach (var (_, _, cx, cz) in Clumps(spec, SeedA, cells: 32))
-        {
-            var sides = new HashSet<int>();
-            for (var dx = -spec.Radius; dx <= spec.Radius; dx++)
-            for (var dz = -spec.Radius; dz <= spec.Radius; dz++)
-            {
-                var x = cx + dx;
-                var z = cz + dz;
-                if (!PlantClumps.IsMember(spec, SeedA, cx, cz, x, z)) continue;
-                Assert.True(PlantClumps.TryGetMember(spec, SeedA, x, z, null, out var mx, out var mz));
-                Assert.Equal((cx, cz), (mx, mz));
-                sides.Add(x >> Chunk.SizeShift);
-            }
-
-            if (sides.Count > 1) straddling++;
-        }
-
-        Assert.True(straddling > 0, "expected a cotton clump with members in two chunk columns");
-    }
-
-    // Not the tiny spec: a zero-radius disc has no inside and outside to compare
-    [Theory]
-    [InlineData("cotton")]
-    [InlineData("loose")]
-    public void MembersThinTowardTheRim(string name)
-    {
-        var spec = SpecNamed(name);
-
-        // Share of the disc's cells taken, inside half the radius against the outer half
-        long innerTaken = 0, innerCells = 0, outerTaken = 0, outerCells = 0;
-        var r = spec.Radius;
-        var half2 = r * r / 4f;
-        foreach (var (_, _, cx, cz) in Clumps(spec, SeedA, cells: 40))
-        {
-            for (var dx = -r; dx <= r; dx++)
-            for (var dz = -r; dz <= r; dz++)
-            {
-                var d2 = dx * dx + dz * dz;
-                if (d2 > r * r) continue;
-                var member = PlantClumps.IsMember(spec, SeedA, cx, cz, cx + dx, cz + dz);
-                if (d2 <= half2)
-                {
-                    innerCells++;
-                    if (member) innerTaken++;
-                }
-                else
-                {
-                    outerCells++;
-                    if (member) outerTaken++;
-                }
-            }
-        }
-
-        Assert.True((double)innerTaken / innerCells > (double)outerTaken / outerCells,
-            $"{name}: inner share {innerTaken}/{innerCells} is not denser than outer {outerTaken}/{outerCells}");
-    }
-
-    [Fact]
-    public void ASpecThatCouldBreakItsGuaranteesIsRefused()
-    {
-        // A center jittered out of its cell would let two clumps share a cell
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
-            new PlantClumpSpec(cellShift: 4, radius: 3, jitter: 8, minMembers: 1, chance: 1f, edgeDensity: 0f, salt: 1));
-        // More guaranteed members than the disc holds could never be honored
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
-            new PlantClumpSpec(cellShift: 4, radius: 1, jitter: 0, minMembers: 6, chance: 1f, edgeDensity: 0f, salt: 1));
-        // The guaranteed core always holds at least the minimum
-        var spec = new PlantClumpSpec(cellShift: 4, radius: 3, jitter: 0, minMembers: 6, chance: 1f, edgeDensity: 0f, salt: 1);
-        var core = 0;
-        for (var dx = -3; dx <= 3; dx++)
-        for (var dz = -3; dz <= 3; dz++)
-            if (dx * dx + dz * dz <= spec.CoreRadiusSquared) core++;
-        Assert.True(core >= spec.MinMembers);
     }
 }

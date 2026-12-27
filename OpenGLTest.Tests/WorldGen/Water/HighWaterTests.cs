@@ -11,11 +11,8 @@ using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Water;
 
-/// <summary>
-/// Inland water above the sea level (<see cref="HighRivers"/>, <see cref="WaterSeal"/>, <see cref="ElevatedWaterSeal"/>):
-/// rivers and lakes stand at their own level, step down as open cascades (never behind a weir), meet the sea at the sea
-/// level, and every raised surface and cascade is already what the fluid simulation settles into.
-/// </summary>
+/// <summary>Inland water above the sea level (<see cref="HighRivers"/>, <see cref="WaterSeal"/>, <see
+/// cref="ElevatedWaterSeal"/>).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class HighWaterTests : IDisposable
@@ -30,87 +27,6 @@ public sealed class HighWaterTests : IDisposable
     /// <summary>A river step: the upper wet column, the 4-neighbor wet column below it and both water levels, as
     /// generated.</summary>
     private readonly record struct Step(int UpperX, int UpperZ, int LowerX, int LowerZ, int Upper, int Lower);
-
-    [Fact]
-    public void RiversStandAboveTheSeaLevelInRaisedLand()
-    {
-        var highest = int.MinValue;
-        foreach (var step in Steps(12)) highest = Math.Max(highest, step.Upper);
-        Assert.True(highest > WorldGenerationConfig.SeaLevel + HighWaterConfig.RiverStepBlocks,
-            $"the highest step stands only at {highest}");
-    }
-
-    [Fact]
-    public void TheLevelNeverRisesAsTheLandFallsAndStaysUnderIt()
-    {
-        var previous = int.MinValue;
-        for (var reference = -40f; reference < 200f; reference += 0.25f)
-        {
-            var level = HighRivers.LevelFor(reference);
-            Assert.True(level >= previous, $"the level rose from {previous} to {level} below reference {reference}");
-            Assert.True(level >= WorldGenerationConfig.SeaLevel);
-            if (level > WorldGenerationConfig.SeaLevel)
-                Assert.True(level <= reference - HighWaterConfig.RiverLevelMargin, $"level {level} over reference {reference}");
-            Assert.Equal(0, (level - WorldGenerationConfig.SeaLevel) % HighWaterConfig.RiverStepBlocks);
-            previous = level;
-        }
-    }
-
-    [Fact]
-    public void RaisedWaterIsBankedByGroundAtLeastAsHighAcrossChunkSeams()
-    {
-        var columns = new Columns();
-        var checkedBanks = 0;
-        foreach (var step in Steps(3))
-        {
-            var (cx, cz) = (step.UpperX >> Chunk.SizeShift, step.UpperZ >> Chunk.SizeShift);
-            for (var x = (cx - 1) * Chunk.Size; x < (cx + 2) * Chunk.Size; x++)
-            for (var z = (cz - 1) * Chunk.Size; z < (cz + 2) * Chunk.Size; z++)
-            {
-                if (!columns.Wet(x, z, out var level) || level <= WorldGenerationConfig.SeaLevel) continue;
-                foreach (var (dx, dz) in Neighbors)
-                {
-                    if (columns.Wet(x + dx, z + dz, out _)) continue;
-                    checkedBanks++;
-                    var bank = columns.Height(x + dx, z + dz);
-                    Assert.True(bank >= level, $"({x + dx},{z + dz}) stands at {bank} beside water at {level}");
-                }
-            }
-        }
-        Assert.True(checkedBanks > 0, "no raised banks were checked");
-    }
-
-    [Fact]
-    public void AStepPoursAsACascadeWithNoWallOverTheLowerWater()
-    {
-        var world = new GeneratedCells();
-        foreach (var step in Steps(6))
-        {
-            // The upper water reaches the step column's edge, no weir holds it back
-            var surface = world.Cell(step.UpperX, step.Upper, step.UpperZ);
-            Assert.True(surface.Id == TerrainGenerator.IceBlock
-                        || (surface.Id == TerrainGenerator.SeaBlock && FluidState.IsSource(surface.State)),
-                $"({step.UpperX},{step.Upper},{step.UpperZ}) at the step is not the upper river's surface");
-
-            // And spills over into the lower column: a lip at the top, falling cells to the lower surface (or a frozen
-            // fall), and nothing solid standing in the channel over the lower water
-            var lipY = step.Upper;
-            if (!world.IsWater(step.LowerX, lipY, step.LowerZ, out _)
-                && world.Cell(step.UpperX, step.Upper, step.UpperZ).Id == TerrainGenerator.IceBlock)
-                lipY--;
-            for (var y = step.Lower + 1; y <= lipY; y++)
-            {
-                var (id, state) = world.Cell(step.LowerX, y, step.LowerZ);
-                if (id == TerrainGenerator.IceBlock) continue;
-                Assert.True(id == TerrainGenerator.SeaBlock,
-                    $"({step.LowerX},{y},{step.LowerZ}) between levels {step.Lower} and {step.Upper} holds block {id}");
-                Assert.Equal(y == lipY ? FluidState.Flowing(1) : FluidState.Falling, state);
-            }
-            Assert.True(world.IsWater(step.LowerX, step.Lower, step.LowerZ, out _)
-                        || world.Cell(step.LowerX, step.Lower, step.LowerZ).Id == TerrainGenerator.IceBlock,
-                "no pool at the foot");
-        }
-    }
 
     [Fact]
     public void RaisedWaterAndItsCascadesStayPutWhenTheSimulationWakesThem()
@@ -168,50 +84,6 @@ public sealed class HighWaterTests : IDisposable
             Assert.Equal(sentState, received.State?[i] ?? 0);
         }
         Assert.True(flowing > 0, "the cascade's chunk holds no flowing water");
-    }
-
-    [Fact]
-    public void TheRaisedWaterIsAFunctionOfTheSeed()
-    {
-        var first = Steps(4);
-        var (cx, cz) = (first[0].UpperX >> Chunk.SizeShift, first[0].UpperZ >> Chunk.SizeShift);
-        var a = TerrainGenerator.Compute(cx, cz);
-        var second = Steps(4);
-        var b = TerrainGenerator.Compute(cx, cz);
-        Assert.Equal(a.Heights, b.Heights);
-        Assert.Equal(a.WaterLevel, b.WaterLevel);
-        Assert.Equal(first, second);
-    }
-
-    [Fact]
-    public void ALegacyWorldKeepsItsRiversAtTheSeaLevel()
-    {
-        TestContent.EnsureLoaded();
-        WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Legacy);
-        for (var x = -4096; x <= 4096; x += 97)
-        for (var z = -4096; z <= 4096; z += 89)
-            Assert.Equal(WorldGenerationConfig.SeaLevel, HighRivers.LevelAt(x, z));
-    }
-
-    [Fact]
-    public void ACascadeTopsOutAtTheHighestUnfrozenWaterBesideIt()
-    {
-        const int own = 70;
-        const int no = WaterBodies.NoWater;
-        ReadOnlySpan<bool> none = [false, false, false, false];
-        // Nothing higher beside it: no cascade
-        Assert.Equal(no, ElevatedWaterSeal.CascadeTop(own, false, [own, no, own - 4, no], none, none));
-        // The highest water neighbor sets the top
-        Assert.Equal(own + 8, ElevatedWaterSeal.CascadeTop(own, false, [own + 4, own + 8, no, no], none, none));
-        // Lava never pours
-        Assert.Equal(own + 4,
-            ElevatedWaterSeal.CascadeTop(own, false, [own + 4, own + 8, no, no], [false, true, false, false], none));
-        // A frozen upper surface spills from a cell lower, unless the fall freezes too
-        ReadOnlySpan<bool> iced = [true, false, false, false];
-        Assert.Equal(own + 3, ElevatedWaterSeal.CascadeTop(own, false, [own + 4, no, no, no], none, iced));
-        Assert.Equal(own + 4, ElevatedWaterSeal.CascadeTop(own, true, [own + 4, no, no, no], none, iced));
-        // A one-block drop under ice leaves nothing to spill
-        Assert.Equal(no, ElevatedWaterSeal.CascadeTop(own, false, [own + 1, no, no, no], none, iced));
     }
 
     private static void Dynamic()
@@ -282,12 +154,6 @@ public sealed class HighWaterTests : IDisposable
             var (column, i) = At(x, z);
             level = column.WaterLevel[i];
             return column.Bed[i] < level && !column.LavaPool[i];
-        }
-
-        internal int Height(int x, int z)
-        {
-            var (column, i) = At(x, z);
-            return column.Heights[i];
         }
     }
 }

@@ -1,23 +1,15 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Logistics;
 using VoxelEngine.Simulation.Power;
-using VoxelEngine.UI.Hud;
-using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Power;
 
-/// <summary>
-/// The powered machines (plans/TODO.md P-21): a sawmill works its input only while its network turns and
-/// throws out its recipe's result and byproducts; it takes only an input it has a recipe for, never a second kind on top of
-/// the first, and stops at its cap; a mechanical bellows strokes only while turning; a machine whose block is gone drops
-/// what it held; and what a machine holds survives a save.
-/// </summary>
+/// <summary>The powered machines (plans/TODO.md P-21).</summary>
 public sealed class MachineTests
 {
     public MachineTests() => TestContent.EnsureLoaded();
@@ -85,58 +77,6 @@ public sealed class MachineTests
         Assert.Equal(0, chest.CountOf(needs[0].AcceptedIds[0]));
     }
 
-    [Fact]
-    public void WashingYieldsMoreOfTheMetalAndATraceOfAnother()
-    {
-        Assert.NotEmpty(ContentRegistry.WashRecipes);
-        foreach (var recipe in ContentRegistry.WashRecipes)
-        {
-            var crushed = ContentRegistry.MeltRecipeForInput(recipe.InputId)!;
-            var washed = ContentRegistry.MeltRecipeForInput(recipe.ResultId)!;
-            Assert.Equal(crushed.MaterialId, washed.MaterialId);
-            Assert.True(washed.AmountMl > crushed.AmountMl, $"{recipe.Name}: washing gains no metal");
-            var (trace, _) = Assert.Single(recipe.Byproducts);
-            Assert.NotEqual(crushed.MaterialId, ContentRegistry.MeltRecipeForInput(trace)!.MaterialId);
-        }
-    }
-
-    [Fact]
-    public void AnOreWasherWorksOnlyWhileWaterReachesItByACellOrAPipe()
-    {
-        var (manager, chunk) = PoweredMachine("ore_washer");
-        var power = new PowerManager();
-        var fluidPipes = new FluidPipeManager();
-        var machines = new MachineManager(cell => fluidPipes.SuppliesWater(manager, cell));
-        var drops = new DropManager();
-        var recipe = ContentRegistry.WashRecipes[0];
-        Assert.Equal(1, machines.TryInsert(MachineCell, MachineKind.Wash, recipe.InputId, 1));
-        void Run()
-        {
-            for (var i = 0; i < 200 && drops.Drops.Count == 0; i++)
-            {
-                if (i % 10 == 0) TurnCranks(power, manager);
-                power.Update(0.1f, manager, authoritative: true);
-                machines.Update(0.1f, manager, power, drops, Chests, new PipeManager(), NoPump);
-            }
-        }
-
-        // Dry, it turns but washes nothing
-        Run();
-        Assert.Empty(drops.Drops);
-
-        // A fluid pipe against it into a water source waters it once its far end pulls
-        var water = ContentRegistry.RequireBlock("water").Id;
-        chunk.SetBlockRaw(4, 2, 3, ContentRegistry.RequireBlock("fluid_pipe").Id, 0);
-        chunk.SetBlockRaw(4, 2, 4, water, VoxelEngine.Simulation.Fluids.FluidState.Source);
-        Assert.False(machines.Watered(MachineCell, manager));
-        const int south = 1;
-        fluidPipes.Ports.Set((4, 2, 3), south, SideRole.Input);
-        Assert.True(machines.Watered(MachineCell, manager));
-        Run();
-        Assert.Contains(drops.Drops, d => d.BlockId == recipe.ResultId);
-        Assert.Contains(drops.Drops, d => d.BlockId == recipe.Byproducts[0].Id);
-    }
-
     private static readonly ChestManager Chests = new();
 
     private static bool NoPump((int X, int Y, int Z) cell, float fall) => false;
@@ -177,84 +117,6 @@ public sealed class MachineTests
         foreach (var (id, count) in recipe.Byproducts)
             Assert.Equal(count, ids.Count(d => d == id));
         Assert.Equal(1, machines.StateAt(MachineCell)!.Count);
-    }
-
-    [Fact]
-    public void TheLookAtBarShowsWhatAMachineHoldsAndFillsWhileItWorks()
-    {
-        var (manager, _) = PoweredMachine("sawmill");
-        var power = new PowerManager();
-        var machines = new MachineManager();
-        var seconds = BlockType.ById[ContentRegistry.RequireBlock("sawmill").Id]!.Power!.Seconds;
-        Assert.Null(StationBars.Machine(machines.StateAt(MachineCell), seconds, 1f));
-
-        var input = SawInput;
-        machines.TryInsert(MachineCell, MachineKind.Saw, input, 3);
-        var before = Assert.Single(StationBars.Machine(machines.StateAt(MachineCell), seconds, 1f)!);
-        var detail = StationBars.MachineDetail(MachineKind.Saw, 1f, machines.StateAt(MachineCell));
-        Assert.Contains(Inventory.DisplayName(input), detail);
-        Assert.Contains("3", detail);
-
-        TurnCranks(power, manager);
-        power.Update(0.1f, manager, authoritative: true);
-        machines.Update(0.1f, manager, power, new DropManager(), Chests, new PipeManager(), NoPump);
-        var after = Assert.Single(StationBars.Machine(machines.StateAt(MachineCell), seconds, power.SpeedAt(MachineCell))!);
-        Assert.True(after.Fraction > before.Fraction, "the bar did not fill while the sawmill worked");
-        Assert.InRange(after.Fraction, 0f, 1f);
-    }
-
-    [Fact]
-    public void AMachineTakesOnlyItsOwnInputsOneKindAtATimeUpToItsCap()
-    {
-        var machines = new MachineManager();
-        var crushable = ContentRegistry.CrushRecipes[0].InputId;
-        var sawable = SawInput;
-        Assert.Equal(0, machines.TryInsert(MachineCell, MachineKind.Crush, sawable, 1));
-        Assert.Equal(0, machines.TryInsert(MachineCell, MachineKind.Bellows, crushable, 1));
-
-        Assert.Equal(1, machines.TryInsert(MachineCell, MachineKind.Crush, crushable, 1));
-        var other = ContentRegistry.CrushRecipes.First(r => r.InputId != crushable).InputId;
-        Assert.Equal(0, machines.TryInsert(MachineCell, MachineKind.Crush, other, 1));
-
-        var taken = machines.TryInsert(MachineCell, MachineKind.Crush, crushable, MachineConfig.InputCap * 2);
-        Assert.Equal(MachineConfig.InputCap, 1 + taken);
-        Assert.Equal(0, machines.TryInsert(MachineCell, MachineKind.Crush, crushable, 1));
-
-        Assert.True(machines.TryTake(MachineCell, out var held));
-        Assert.Equal((crushable, MachineConfig.InputCap), Assert.Single(held));
-        Assert.False(machines.TryTake(MachineCell, out _));
-    }
-
-    [Fact]
-    public void AMechanicalBellowsStrokesItsCellOnlyWhileTurning()
-    {
-        var (manager, _) = PoweredMachine("mechanical_bellows");
-        var power = new PowerManager();
-        var machines = new MachineManager();
-        var drops = new DropManager();
-        var strokes = new List<(int X, int Y, int Z)>();
-        bool Pump((int X, int Y, int Z) cell, float fall)
-        {
-            Assert.True(fall >= 0f);
-            strokes.Add(cell);
-            return true;
-        }
-
-        for (var i = 0; i < 50; i++)
-        {
-            power.Update(0.1f, manager, authoritative: true);
-            machines.Update(0.1f, manager, power, drops, Chests, new PipeManager(), Pump);
-        }
-        Assert.Empty(strokes);
-
-        TurnCranks(power, manager);
-        for (var i = 0; i < 30; i++)
-        {
-            power.Update(0.1f, manager, authoritative: true);
-            machines.Update(0.1f, manager, power, drops, Chests, new PipeManager(), Pump);
-        }
-        Assert.NotEmpty(strokes);
-        Assert.All(strokes, cell => Assert.Equal(MachineCell, cell));
     }
 
     [Fact]

@@ -19,9 +19,6 @@ internal sealed class BoneSpikes(World world, ChunkManager chunks, ushort boneId
 {
     private readonly List<Spike> _spikes = [];
 
-    /// <summary>The spikes standing, for tests and diagnostics.</summary>
-    internal int Count => _spikes.Count;
-
     /// <summary>Plants a spike where a fragment stopped at <paramref name="position"/> heading along
     /// <paramref name="heading"/>: in the terrain it struck when it <paramref name="landed"/>, else on the first ground
     /// within <see cref="ShrapnelConfig.SpikeGroundSearchBlocks"/> under it, point down; nothing over a drop.</summary>

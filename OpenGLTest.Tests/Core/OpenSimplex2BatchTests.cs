@@ -1,5 +1,4 @@
 using System;
-using VoxelEngine.Core;
 using Xunit;
 
 namespace VoxelEngine.Tests.Core;

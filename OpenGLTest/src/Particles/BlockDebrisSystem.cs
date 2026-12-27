@@ -18,9 +18,6 @@ public class BlockDebrisSystem
 
     public IReadOnlyList<BlockDebris> Debris => _debris;
 
-    /// <summary>Test seam: injects debris without going through the spawn rules.</summary>
-    internal void AddForTest(BlockDebris debris) => _debris.Add(debris);
-
     /// <summary>
     /// Chips <paramref name="count"/> cubes off the block at <paramref name="cell"/>.
     /// Air and unknown ids spawn nothing. A biome-tinted block's chips wear the tint field at the

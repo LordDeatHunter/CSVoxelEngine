@@ -33,9 +33,9 @@ NOT_SEED = "Isolation!=Seed"
 NOT_SLOW = "Category!=Slow"
 NOT_PROBE = "Category!=Probe"
 
-# Seed-process shards: a namespace prefix each, the last shard takes the rest. Balanced on the
-# measured serial time of the collection (WorldGen holds about half of it).
-SEED_SHARDS = [["WorldGen."], ["Chunks.", "Simulation."]]
+# Seed-process shards: name prefixes each, a class goes to the first shard that names it and the last shard takes
+# the rest. Balanced on the measured serial time of the collection (the loopback server tests hold over half of it).
+SEED_SHARDS = [["Networking.ServerSide.GameServerTests"], ["Networking."], ["WorldGen."]]
 
 EVERYTHING = None  # a changed file that can affect any test: run the whole tier
 
@@ -50,7 +50,7 @@ DATA_AREAS = {
     "trees": ["Content.", "WorldGen.Trees.", "Simulation."],
     "spell": ["Content.", "Magic."],
     "aspects": ["Content.", "Magic."],
-    "effects": ["Content.", "Effects.", "Status."],
+    "effects": ["Content.", "Magic."],
     "quests": ["Content.", "Quests."],
     "structures": ["Content.", "WorldGen.Structures."],
     "dungeons": ["Content.", "WorldGen.Structures."],
@@ -68,7 +68,7 @@ def areas_for(path: str):
     if path.startswith("OpenGLTest/assets/data/"):
         return DATA_AREAS.get(parts[3], ["Content."]) if len(parts) > 4 else ["Content."]
     if path.startswith("OpenGLTest/assets/shaders/"):
-        return ["Rendering.", "Graphics.", "Effects."]
+        return ["Rendering.", "Graphics."]
     if path.startswith("OpenGLTest/assets/models/"):
         return ["Content.", "Entities.", "DevStudio."]
     if path.startswith("OpenGLTest/assets/sfx/"):
@@ -80,11 +80,9 @@ def areas_for(path: str):
     if path.startswith("OpenGLTest.Tests/") and path.endswith(".cs"):
         return test_classes_in(REPO / path)
     if path.startswith("OpenGLTest.Server/"):
-        return ["Networking.", "Server."]
+        return ["Networking."]
     if path.startswith("OpenGLTest.DevStudio/"):
         return ["DevStudio."]
-    if path.startswith("OpenGLTest.WikiExport/"):
-        return ["Wiki."]
     return []  # docs, plans, tools, art: nothing to test
 
 
@@ -139,15 +137,19 @@ def conj(*terms):
     return "&".join(f"({t})" if "|" in t else t for t in terms if t)
 
 
+def untaken(taken: list[str]):
+    return "&".join(f"FullyQualifiedName!~{NS}{p}" for p in taken)
+
+
 def plan_runs(user_filter: str, tier: list[str]):
     """(label, filter) per process: the parallel rest, plus the seed collection in shards."""
     runs = [("parallel", conj(user_filter, NOT_SEED, *tier))]
     taken = []
     for shard in SEED_SHARDS:
         names = "|".join(f"FullyQualifiedName~{NS}{p}" for p in shard)
-        runs.append((f"seed {'+'.join(p.rstrip('.') for p in shard)}", conj(user_filter, SEED, names, *tier)))
+        runs.append((f"seed {'+'.join(p.rstrip('.') for p in shard)}", conj(user_filter, SEED, names, untaken(taken), *tier)))
         taken += shard
-    rest = "&".join(f"FullyQualifiedName!~{NS}{p}" for p in taken)
+    rest = untaken(taken)
     runs.append(("seed rest", conj(user_filter, SEED, rest, *tier)))
     return runs
 

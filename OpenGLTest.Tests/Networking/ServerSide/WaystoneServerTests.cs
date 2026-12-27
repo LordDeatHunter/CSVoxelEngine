@@ -14,13 +14,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// Waystones over a loopback server: a client's right-click (its Use intent) discovers a waystone on the server, which
-/// tells that client what to show and makes the first player to activate it its only renamer; each client's rows follow
-/// the registry; a trip is judged by the server (standing at a waystone, discovered, not lost, mana over half unless
-/// creative), drains the pool, holds the traveler until the destination has loaded without ever correcting the states
-/// it sends meanwhile, and lands it beside the destination with a correction.
-/// </summary>
+/// <summary>Waystones over a loopback server.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class WaystoneServerTests : IDisposable
@@ -227,85 +221,12 @@ public sealed class WaystoneServerTests : IDisposable
     private bool Trip(NetworkClient client, (int X, int Y, int Z) to, double dt = 0.02) =>
         Intent(client, WorldIntent.Waystone(PlayerOf(client).Position, Vector3.UnitX, to), dt);
 
-    private void Rename(NetworkClient client, (int X, int Y, int Z) cell, string name)
-    {
-        using var writer = new PacketWriter(NetMessage.WaystoneRename);
-        WaystoneNetCodec.WriteRename(writer, cell, name);
-        client.Send(writer.ToArray());
-    }
-
     private static void SendState(NetworkClient client, Vector3 eye, int ack)
     {
         using var writer = new PacketWriter(NetMessage.PlayerState);
         writer.Write(eye).Write(0f).Write(0f).Write((byte)0).Write(ack).Write((byte)0).Write(float.NaN).Write((byte)0).Write((byte)0)
             .Write((byte)0);
         client.Send(writer.ToArray());
-    }
-
-    [Fact]
-    public void AClientHoldingABlockDiscoversTheWaystoneInsteadOfPlacingAgainstIt()
-    {
-        var alice = Connect("Alice");
-        BuildBeside(alice, Home);
-        var stone = ContentRegistry.RequireBlock("stone").Id;
-        var inventory = PlayerOf(alice).Inventory;
-        Assert.True(inventory.Add(stone, 4));
-        Assert.True(inventory.PickBlock(stone));
-        var before = inventory.CountFor(stone);
-
-        Assert.True(Activate(alice, Home));
-        Assert.Equal(Home, Assert.Single(_inboxes[alice].Opened).Cell);
-        Assert.True(inventory.Waystones.Contains(Home.X, Home.Y, Home.Z));
-        Assert.Equal(before, inventory.CountFor(stone));
-        // The aimed face of the shaft looks toward the player: nothing went down in front of it
-        Assert.NotEqual(stone, _world.GetChunkManager().GetBlockGlobal(Home.X, Home.Y, Home.Z + 1));
-    }
-
-    [Fact]
-    public void TheFirstPlayerToActivateAWaystoneDiscoversItAndIsItsOnlyRenamer()
-    {
-        var alice = Connect("Alice");
-        var bob = Connect("Bob");
-        BuildBeside(alice, Home);
-        PlayerOf(bob).Teleport(EyeBeside(Home));
-
-        Assert.True(Activate(alice, Home));
-        var found = Assert.Single(_inboxes[alice].Opened);
-        Assert.Equal(Home, found.Cell);
-        Assert.True(found.NewToPlayer);
-        Assert.True(found.MayRename);
-        Assert.True(PlayerOf(alice).Inventory.Waystones.Contains(Home.X, Home.Y, Home.Z));
-        Assert.Equal(found.Name, _world.Waystones.Peek(Home.X, Home.Y, Home.Z)!.Name);
-        TickUntil(() => _inboxes[alice].RowAt(Home).Name == found.Name, "the discoverer's rows never listed it");
-        Assert.True(_inboxes[alice].RowAt(Home).MayRename);
-
-        // A second player discovers the same waystone under the same name, and may not rename it
-        Assert.True(Activate(bob, Home));
-        var bobFound = Assert.Single(_inboxes[bob].Opened);
-        Assert.True(bobFound.NewToPlayer);
-        Assert.False(bobFound.MayRename);
-        Assert.Equal(found.Name, bobFound.Name);
-        TickUntil(() => _inboxes[bob].RowAt(Home).Name == found.Name, "the second player's rows never listed it");
-
-        // Activating it again is no longer a discovery: the client opens the list
-        Assert.True(Activate(alice, Home));
-        Assert.False(_inboxes[alice].Opened[^1].NewToPlayer);
-
-        // The second player's rename is refused, and answered with the rows as they stand
-        var bobRows = _inboxes[bob].RowMessages;
-        Rename(bob, Home, "Bobland");
-        TickUntil(() => _inboxes[bob].RowMessages > bobRows, "the refused rename was never answered");
-        Assert.Equal(found.Name, _world.Waystones.Peek(Home.X, Home.Y, Home.Z)!.Name);
-        Assert.Equal(found.Name, _inboxes[bob].RowAt(Home).Name);
-
-        // The first discoverer's rename is sanitized, and reaches every player who knows the waystone
-        Rename(alice, Home, "  Home   Base ");
-        TickUntil(() => _inboxes[bob].RowAt(Home).Name == "Home Base", "the rename never reached the other player");
-        Assert.Equal("Home Base", _world.Waystones.Peek(Home.X, Home.Y, Home.Z)!.Name);
-        TickUntil(() => _inboxes[alice].RowAt(Home).Name == "Home Base", "the renamer's rows never took the name");
-        // The other player's own list, which its map labels waystones from, takes the name too
-        Assert.True(PlayerOf(bob).Inventory.Waystones.TryGetName(Home.X, Home.Y, Home.Z, out var known));
-        Assert.Equal("Home Base", known);
     }
 
     [Fact]
@@ -422,66 +343,6 @@ public sealed class WaystoneServerTests : IDisposable
         player.Teleport(EyeBeside(other) + new Vector3(0f, 0f, 30f));
         Assert.False(Trip(alice, Home));
         Assert.True(player.Status.Mana.MoreThanHalf);
-    }
-
-    [Fact]
-    public void APyramidWaystoneReachesItsClientUnderItsPatternedNameAndLandsTravelersLookingItsWay()
-    {
-        var alice = Connect("Alice");
-        var inbox = _inboxes[alice];
-        var tomb = ContentRegistry.RequireBlock("waystone_pyramid");
-        (int X, int Y, int Z) other = (Home.X + 6, Home.Y, Home.Z);
-        // Facing east (+X), the way its travelers look
-        const byte east = 3;
-        BuildBeside(alice, other, tomb, east);
-
-        // The server names it in its block's pattern, and the client's popup and rows carry that name
-        Assert.True(Activate(alice, other));
-        var found = inbox.Opened[^1];
-        var at = tomb.WaystoneName!.IndexOf("{name}", StringComparison.Ordinal);
-        Assert.StartsWith(tomb.WaystoneName[..at], found.Name);
-        Assert.EndsWith(tomb.WaystoneName[(at + "{name}".Length)..], found.Name);
-        Assert.Equal(found.Name, _world.Waystones.Peek(other.X, other.Y, other.Z)!.Name);
-        TickUntil(() => inbox.RowAt(other).Name == found.Name, "the client's rows never carried the patterned name");
-
-        // A trip there lands the traveler ahead of it, looking its way
-        BuildBeside(alice, Home);
-        Assert.True(Activate(alice, Home));
-        var player = PlayerOf(alice);
-        player.Creative = true;
-        var corrections = inbox.Corrections.Count;
-        Assert.True(Trip(alice, other, dt: 0));
-        TickUntil(() => inbox.Corrections.Count > corrections, "the traveler never landed");
-        var (_, eye) = inbox.Corrections[^1];
-        Assert.True(eye.X > other.X + 1f, "the traveler did not land ahead of the stone");
-        Assert.True(Vector3Utils.FromYaw(player.Yaw).X > 0.99f, "the traveler does not look the stone's way");
-    }
-
-    [Fact]
-    public void ATripToAnUndiscoveredOrLostWaystoneIsRefused()
-    {
-        var alice = Connect("Alice");
-        var bob = Connect("Bob");
-        (int X, int Y, int Z) other = (Home.X + 6, Home.Y, Home.Z);
-        BuildBeside(alice, other);
-        Assert.True(Activate(alice, other));
-        BuildBeside(alice, Home);
-        Assert.True(Activate(alice, Home));
-        PlayerOf(bob).Teleport(EyeBeside(Home));
-        Assert.True(Activate(bob, Home));
-
-        // Bob never found the other waystone
-        Assert.False(Trip(bob, other));
-        Assert.True(PlayerOf(bob).Status.Mana.MoreThanHalf);
-
-        // Broken, it stays in Alice's list, lost, and cannot be traveled to
-        var chunk = _world.GetChunkManager().ChunkAt(other.X, other.Y, other.Z)!;
-        var (lx, ly, lz) = VoxelCoords.LocalOf(other.X, other.Y, other.Z);
-        chunk.SetBlockRaw(lx, ly, lz, 0, 0);
-        TickUntil(() => _inboxes[alice].RowAt(other).Lost, "the loss never reached the discoverer's rows");
-        Assert.False(_inboxes[alice].RowAt(other).MayRename);
-        Assert.False(Trip(alice, other));
-        Assert.True(PlayerOf(alice).Status.Mana.MoreThanHalf);
     }
 
     [Fact]

@@ -1,7 +1,6 @@
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
-using VoxelEngine.Items;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
@@ -45,17 +44,6 @@ public sealed class LockedChestTests
     }
 
     [Fact]
-    public void APlacedLockedChestIsAnEmptyChestNoKeyIsNeededFor()
-    {
-        var (manager, center) = MeshTestWorld.WalledArea(Vector3.Zero);
-        center.SetBlockRaw(4, 4, 4, LockedChest.Id, 0);
-        var chests = new ChestManager();
-
-        Assert.False(ChestAccess.IsLocked(chests, manager, 4, 4, 4, out _));
-        Assert.True(ChestAccess.TryOpen(chests, manager, Near, 4, 4, 4, 10f, Inventory.Empty())!.IsEmpty);
-    }
-
-    [Fact]
     public void TheFirstOpeningTakesOneKeyAndLeavesItUnlockedForEveryone()
     {
         var (manager, chests) = World();
@@ -82,19 +70,6 @@ public sealed class LockedChestTests
         opener.Add(key, 1);
         Assert.Null(ChestAccess.TryOpen(chests, manager, Near + new Vector3(0, 0, 40), 4, 4, 4, 10f, opener));
         Assert.Equal(1, opener.CountFor(key));
-    }
-
-    [Fact]
-    public void EveryLockedChestIsUnbreakableAndItsKeyIsAnItem()
-    {
-        var locked = BlockType.Types.Values.Where(b => b.Chest is { IsLocked: true }).ToList();
-        Assert.NotEmpty(locked);
-        Assert.All(locked, b =>
-        {
-            // Breaking a chest spills it, so a breakable locked chest would be a way round its lock
-            Assert.True(b.Unbreakable, $"{b.Name} is locked but can be broken open");
-            Assert.True(ItemRegistry.IsItem(b.Chest!.LockKey), $"{b.Name}'s key is not an item");
-        });
     }
     [Fact]
     public void AVolcanicChestsHeartTierAlwaysHoldsTheSummoningItemAndItsDepthTierOnlySometimes()

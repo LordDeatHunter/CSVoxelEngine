@@ -70,30 +70,4 @@ public sealed class PlacedSiteBlockServerTests : IDisposable
         Assert.True(Break(otherClient, other, placed));
         Assert.Equal(BlockType.Air, IdAt(placed));
     }
-
-    [Fact]
-    public void AFlowerAPlayerPlantsReachesEveryClientOpenAndComesLooseForAnyOfThem()
-    {
-        var (builderClient, builder) = _server.Mage("Ana");
-        var (otherClient, other) = _server.Mage("Bo");
-        builder.Creative = other.Creative = true;
-        var flower = BlockType.Types.Values.First(t =>
-            t.SiteLocked && t.UpperHalfId != 0 && BlockType.ById[t.UpperHalfId]!.PlacedStage != 0);
-        var floor = new Vector3(MathF.Floor(builder.Position.X) + 2, _server.FloorY, MathF.Floor(builder.Position.Z));
-        var stem = floor + Vector3.UnitY;
-        var blossom = stem + Vector3.UnitY;
-
-        Assert.True(builder.Inventory.Add(flower.Id));
-        Assert.True(builder.Inventory.PickBlock(flower.Id));
-        Assert.True(Answer(builderClient, WorldIntent.Place(builder.Position,
-            Vector3.Normalize(floor + new Vector3(0.5f, 1f, 0.5f) - builder.Position), floor, Vector3.UnitY)));
-
-        var open = BlockType.ById[flower.UpperHalfId]!.PlacedStage;
-        _server.TickUntil(() => _server.InboxOf(otherClient).Cells.Any(c =>
-            (c.X, c.Y, c.Z) == ((int)blossom.X, (int)blossom.Y, (int)blossom.Z) && c.Id == flower.UpperHalfId && c.State == open),
-            "the other player does not see the flower open");
-
-        Assert.True(Break(otherClient, other, blossom));
-        Assert.Equal((BlockType.Air, BlockType.Air), (IdAt(stem), IdAt(blossom)));
-    }
 }

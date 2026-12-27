@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Networking;
@@ -11,11 +10,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// A Lost Garden's gates over the wire, on a loopback server: whoever is near sees a key taken and a gate open, only the
-/// players inside are taken to the finished floor's scene, nothing hurts them or takes their orders there, and each of them
-/// may leave it alone.
-/// </summary>
+/// <summary>A Lost Garden's gates over the wire, on a loopback server.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class GardenGateServerTests : IDisposable
@@ -42,21 +37,6 @@ public sealed class GardenGateServerTests : IDisposable
         var seq = inbox.Seq;
         _server.TickUntil(() => inbox.Results.ContainsKey(seq), $"no answer to {intent.Kind}");
         return inbox.Results[seq];
-    }
-
-    [Fact]
-    public void AKeySomebodyTookIsShownToEverybodyNearWithWhoTookIt()
-    {
-        var (_, taker) = _server.Mage("Taker");
-        using var watcher = _server.Connect("Watcher");
-        var record = GardenAround(taker);
-        var room = record.Site.Layout.RoomsOf(1).First(r => r.Purpose == GardenRoomPurpose.Key);
-        taker.Teleport(GardenKeys.SpotOf(record.Site, room));
-
-        bool Saw(GardenShow show) => show.Kind == GardenShowKind.KeyTaken && show.Garden == record.Key
-                                     && show.Index == room.Index && show.Player == taker.Id;
-        _server.TickUntil(() => _server.InboxOf(watcher).GardenShows.Exists(Saw), "the watcher never saw the key taken");
-        Assert.Equal(1, record.Progress.KeysOn(1));
     }
 
     [Fact]

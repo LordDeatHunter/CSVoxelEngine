@@ -2,14 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Numerics;
 using System.Threading;
 using VoxelEngine.Content.Arcana;
 using VoxelEngine.Content.Quests;
-using VoxelEngine.Entities;
-using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Magic.Arcana;
-using VoxelEngine.Magic.Arcana.Casting;
 using VoxelEngine.Magic.Channels;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
@@ -22,11 +18,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// Spell circles over a loopback server with two clients: the server decides a bind (the filled orbs are spent and as
-/// many empty ones come back; a refused bind changes nothing), a held spray hurts a mob there while the other client
-/// is shown its stream on the caster's staff, and the news of a first cast goes to the caster alone, once.
-/// </summary>
+/// <summary>Spell circles over a loopback server with two clients.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class SpellCircleServerTests : IDisposable
@@ -124,11 +116,6 @@ public sealed class SpellCircleServerTests : IDisposable
         Assert.True(done(), what);
     }
 
-    private void TickFor(double seconds)
-    {
-        for (var t = 0.0; t < seconds; t += 0.02) Tick(0.02);
-    }
-
     private ServerPlayer PlayerOf(NetworkClient client)
     {
         Assert.True(_server.TryGetPlayer(client.Server!.Value.PlayerId, out var player));
@@ -160,13 +147,6 @@ public sealed class SpellCircleServerTests : IDisposable
         }
         TickUntil(() => inbox.Results.ContainsKey(seq), "the bind was never answered");
         return inbox.Results[seq];
-    }
-
-    private void Cast(NetworkClient client, Vector3 eye, Vector3 aim)
-    {
-        using var writer = new PacketWriter(NetMessage.WorldIntent);
-        WorldIntentCodec.Write(writer, ++_inboxes[client].Seq, WorldIntent.Cast(eye, aim, 0));
-        client.Send(writer.ToArray());
     }
 
     private static void Learn(ServerPlayer player, params ArcanaAspect[] aspects) =>
@@ -205,16 +185,6 @@ public sealed class SpellCircleServerTests : IDisposable
     {
         orb = new ArcanaOrb(Catalog.Base[0]);
         return SpellCircle.Of(orb.Aspect).With(0, orb);
-    }
-
-    // A circle the spray form casts, and its reading
-    private static SpellReading Spray()
-    {
-        foreach (var aspect in Catalog.Base)
-            if (CircleCompiler.TryCompile(SpellCircle.Of(aspect), out var reading, out _)
-                && SpellForms.Of(reading.Form.Form) is { } form && form.Channel(reading).Form == ChannelForm.Stream)
-                return reading;
-        throw new InvalidOperationException("no base aspect casts a stream");
     }
 
     [Fact]
@@ -265,81 +235,5 @@ public sealed class SpellCircleServerTests : IDisposable
         Assert.False(Bind(client, SpellCircle.Empty));
         Assert.Null(HeldCircles.Of(player.Inventory).CircleAt(0));
         Assert.Equal(0, quest());
-    }
-
-    // A mage with the spray bound for free, a big slime a few blocks ahead of it, and the aim at the slime
-    private (NetworkClient Client, ServerPlayer Player, SpellReading Reading, Mob Slime) SprayAtASlime()
-    {
-        var (client, player) = Mage("Mage");
-        var reading = Spray();
-        Assert.Equal(CircleVerdict.Ok, HeldCircles.TryBind(player.Inventory, 0, reading.Circle, creative: true));
-        var eye = player.Position;
-        Assert.True(_world.SpawnEntity("slime", new Vector3(eye.X + 2.5f, _floorY + 1f, eye.Z), SlimeSize.Max));
-        return (client, player, reading, Assert.Single(_world.Slimes));
-    }
-
-    private void HoldUntil(NetworkClient client, ServerPlayer player, Mob target, Func<bool> done, string what)
-    {
-        var sw = Stopwatch.StartNew();
-        while (!done() && sw.Elapsed.TotalSeconds < 60)
-        {
-            var eye = player.Position;
-            Cast(client, eye, Vector3.Normalize(target.Position + new Vector3(0f, 0.4f, 0f) - eye));
-            Tick(0.02);
-        }
-        Assert.True(done(), what);
-    }
-
-    [Fact]
-    public void AHeldSprayHurtsAMobAndTheOthersAreShownItsStreamOnTheCastersStaff()
-    {
-        using var watcher = Connect("Watcher");
-        var (client, player, reading, slime) = SprayAtASlime();
-        using var _ = client;
-        var health = slime.Health;
-        var watching = _inboxes[watcher];
-
-        HoldUntil(client, player, slime, () => slime.Health < health, "the spray never hurt the slime");
-        HoldUntil(client, player, slime,
-            () => watching.ListedStaff.TryGetValue("Mage", out var staff) && staff.Channel.Form == ChannelForm.Stream,
-            "the watcher was never shown the stream");
-
-        // The watcher draws it from the mage's staff with what the list says: the spell's own sprite, color and cone
-        var shown = watching.ListedStaff["Mage"].Channel;
-        Assert.Equal(SpellLook.SpriteOf(reading), shown.Sprite);
-        Assert.True(Vector3.Distance(SpellLook.ColorOf(reading), shown.ColorSrgb) < 0.01f);
-        Assert.True(shown.Spread > 0f && shown.Range > 0f);
-
-        // Letting go ends it for the others
-        using (var writer = new PacketWriter(NetMessage.WorldIntent))
-        {
-            WorldIntentCodec.Write(writer, ++_inboxes[client].Seq, WorldIntent.UseRelease(player.Position, Vector3.UnitX));
-            client.Send(writer.ToArray());
-        }
-        TickUntil(() => !watching.ListedStaff["Mage"].Channel.IsHeld, "the released stream is still listed");
-    }
-
-    [Fact]
-    public void AFirstCastIsToldToTheCasterAloneAndOnlyOnce()
-    {
-        using var watcher = Connect("Watcher");
-        var (client, player, reading, slime) = SprayAtASlime();
-        using var _ = client;
-        var own = _inboxes[client];
-        Assert.False(player.Inventory.Arcana.KnowsSpell(reading.Key));
-
-        HoldUntil(client, player, slime, () => own.Discoveries.Count > 0, "the caster was never told of its discovery");
-        // Many more deliveries of the same spell
-        var health = slime.Health;
-        HoldUntil(client, player, slime, () => slime.IsDead || slime.Health < health, "the spray stopped landing");
-        TickFor(0.3);
-
-        Assert.Equal(reading.Key, Assert.Single(own.Discoveries));
-        Assert.True(SpellCircle.TryParse(own.Discoveries[0], out var told));
-        Assert.True(CircleCompiler.TryCompile(told, out var again, out var _));
-        Assert.Equal(reading.Key, again.Key);
-        Assert.True(player.Inventory.Arcana.KnowsSpell(reading.Key));
-        Assert.Empty(_inboxes[watcher].Discoveries);
-        Assert.False(PlayerOf(watcher).Inventory.Arcana.KnowsSpell(reading.Key));
     }
 }

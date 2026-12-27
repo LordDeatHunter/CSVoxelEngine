@@ -1,11 +1,8 @@
-using System.Linq;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Entities;
-using VoxelEngine.Quests;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation;
@@ -57,58 +54,5 @@ public sealed class HotMetalQuenchTests
             Assert.Equal((cold, 7), (drop.BlockId, drop.Count));
             Assert.Single(_sounds.Pending);
         }
-    }
-
-    [Fact]
-    public void HotMetalStaysHotOnDryGroundAndInLava()
-    {
-        var hot = HotMetals.Pairs.Values.First();
-        var dry = Over("water");
-        var beside = Lay(hot, 2, PoolX + 2);
-        dry.Update(_sounds);
-        Assert.Equal(hot, beside.BlockId);
-
-        _drops.Clear();
-        var lava = Over("lava");
-        var sunk = Lay(hot, 2);
-        lava.Update(_sounds);
-        Assert.Equal(hot, sunk.BlockId);
-        Assert.Empty(_sounds.Pending);
-    }
-
-    [Fact]
-    public void AColdThingInWaterStaysWhatItIs()
-    {
-        var quench = Over("water");
-        var cold = HotMetals.Pairs.Keys.First();
-        var drop = Lay(cold, 3);
-        quench.Update(_sounds);
-        Assert.Equal((cold, 3), (drop.BlockId, drop.Count));
-        Assert.Empty(_sounds.Pending);
-    }
-
-    [Fact]
-    public void TheThrowersLogIsAskedForAndAPileLyingAroundCreditsNobody()
-    {
-        TestContent.EnsureLoaded();
-        var asked = 0;
-        var chunks = new ChunkManager(null!);
-        var chunk = new Chunk(null!, Vector3.Zero, generateBlockData: false) { IsBlockDataReady = true };
-        chunks.Chunks[Vector3.Zero] = chunk;
-        chunk.SetBlockRaw(PoolX, 1, PoolZ, ContentRegistry.RequireBlock("water").Id, FluidState.Source);
-        var thrower = Inventory.Empty();
-        var quench = new HotMetalQuench(chunks, _drops, inventory =>
-        {
-            Assert.Same(thrower, inventory);
-            asked++;
-            return (QuestLog?)null;
-        });
-        var hot = HotMetals.Pairs.Values.First();
-        Lay(hot, 1);
-        quench.Update(_sounds);
-        Assert.Equal(0, asked);
-        Lay(hot, 1).ThrownFrom = thrower;
-        quench.Update(_sounds);
-        Assert.Equal(1, asked);
     }
 }

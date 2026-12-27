@@ -24,20 +24,11 @@ internal static class QuestFixtures
     internal static QuestRequirementDefinition Obtain(string item, int count = 1) =>
         new() { Type = "obtain", Item = item, Count = count };
 
-    internal static QuestRequirementDefinition ObtainTag(string tag, int count = 1) =>
-        new() { Type = "obtain", Tag = tag, Count = count };
-
     internal static QuestRequirementDefinition Break(string block, int count = 1) =>
         new() { Type = "break", Block = block, Count = count };
 
     internal static QuestRequirementDefinition Craft(string item, int count = 1) =>
         new() { Type = "craft", Item = item, Count = count };
-
-    internal static QuestRequirementDefinition Kill(string entity, int count = 1) =>
-        new() { Type = "kill", Entity = entity, Count = count };
-
-    /// <summary>A spell-circle requirement (<c>learn</c>, <c>bind</c> or <c>discover</c>): a type and a count.</summary>
-    internal static QuestRequirementDefinition Circle(string type, int count = 1) => new() { Type = type, Count = count };
 
     /// <summary><paramref name="quests"/>, each as its own <c>&lt;id&gt;.json</c>, compiled.</summary>
     internal static QuestBook Book(params QuestDefinition[] quests)
@@ -57,21 +48,6 @@ internal static class QuestFixtures
         }
         else (quest.Gateways ??= [])[page] = [x, y];
         return quest;
-    }
-
-    /// <summary>A book of <paramref name="pages"/> in that order, compiled.</summary>
-    internal static QuestBook PagedBook(string[] pages, params QuestDefinition[] quests)
-    {
-        TestContent.EnsureLoaded();
-        return QuestLoader.Compile([.. quests.Select(q => (q, q.Id + ".json"))], pages:
-            [.. pages.Select((id, i) => (new QuestPageDefinition { Id = id, Name = id, Order = i, Icon = "stone" }, id + ".json"))]);
-    }
-
-    /// <summary>The shipped quest book.</summary>
-    internal static QuestBook Shipped()
-    {
-        TestContent.EnsureLoaded();
-        return QuestRegistry.Book;
     }
 
     internal static QuestType Of(this QuestBook book, string id) => book.Quests.Single(q => q.Id == id);

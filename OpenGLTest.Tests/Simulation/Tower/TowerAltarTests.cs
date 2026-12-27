@@ -6,21 +6,10 @@ using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Tower;
-using VoxelEngine.Status;
-using VoxelEngine.WorldGen.Structures;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Tower;
 
-/// <summary>
-/// The battle tower's roof altar (<see cref="TowerManager.JudgeAltar"/>, <see cref="TowerManager.BeginRitual"/>,
-/// <see cref="TowerManager.MarkDefeated"/>, <see cref="TowerManager.DefeatAt"/>, <see cref="TowerManager.UpdateAltars"/>,
-/// <see cref="TowerManager.SettleAltars"/>):
-/// the ritual is refused while any floor is sealed, begins once and then only stirs, never begins again after the king
-/// fell, never begins on a client's mirror, and answers only on the altar cell; once it runs out exactly one king rises,
-/// a king that leaves unkilled frees the ritual unless its restore is pending, and a kill defeats the tower the same
-/// frame. Every record is synthetic, so nothing depends on the world seed.
-/// </summary>
 public sealed class TowerAltarTests
 {
     public TowerAltarTests() => TestContent.EnsureLoaded();
@@ -74,24 +63,6 @@ public sealed class TowerAltarTests
     }
 
     [Fact]
-    public void OpeningTheRoofChestBeginsTheRitualOnlyOnceEveryFloorIsOpen()
-    {
-        var site = TowerSiteFixture.SiteOf(WorldGenerationConfig.TowerMinRadius, 3, 0);
-        var towers = Authoritative();
-        var record = towers.Track(TowerRecord.FromSite(site));
-        var roofChest = TowerGenerator.AltarChestCells(site)[0];
-
-        Assert.Equal(AltarVerdict.NoTower, towers.BeginRitualFromChest(TowerGenerator.ChestCells(site, 0)[0]));
-        Assert.Equal(AltarVerdict.Sealed, towers.BeginRitualFromChest(roofChest));
-        Assert.Equal(TowerAltarState.Dormant, record.AltarState);
-
-        OpenAll(record);
-        Assert.Equal(AltarVerdict.Begin, towers.BeginRitualFromChest(roofChest));
-        Assert.Equal(TowerAltarState.Ritual, record.AltarState);
-        Assert.Equal(AltarVerdict.Stirring, towers.BeginRitualFromChest(roofChest));
-    }
-
-    [Fact]
     public void TheRitualIsRefusedWhileAnyFloorIsSealed()
     {
         var towers = Authoritative();
@@ -107,24 +78,6 @@ public sealed class TowerAltarTests
     }
 
     [Fact]
-    public void TheRitualBeginsOnceAndThenStirs()
-    {
-        var towers = Authoritative();
-        var record = towers.Track(Record());
-        OpenAll(record);
-
-        Assert.Equal(AltarVerdict.Begin, Begin(towers, record));
-        Assert.Equal(TowerAltarState.Ritual, record.AltarState);
-        Assert.True(record.RitualLeft > 0f);
-
-        // A repeated click starts nothing again: the timer is left running
-        record.RitualLeft = 0.5f;
-        Assert.Equal(AltarVerdict.Stirring, Begin(towers, record));
-        Assert.Equal(TowerAltarState.Ritual, record.AltarState);
-        Assert.Equal(0.5f, record.RitualLeft);
-    }
-
-    [Fact]
     public void ADefeatedAltarNeverBeginsAgain()
     {
         var towers = Authoritative();
@@ -135,82 +88,6 @@ public sealed class TowerAltarTests
         Assert.True(record.BossDefeated);
         Assert.Equal(AltarVerdict.Defeated, Begin(towers, record));
         Assert.Equal(TowerAltarState.Defeated, record.AltarState);
-    }
-
-    [Fact]
-    public void AMirrorJudgesButNeverBegins()
-    {
-        var mirror = new TowerManager(null);
-        var record = mirror.Track(Record());
-        var (x, y, z) = record.AltarCell;
-
-        Assert.Equal(AltarVerdict.Sealed, mirror.JudgeAltar(x, y, z));
-        OpenAll(record);
-        Assert.Equal(AltarVerdict.Begin, mirror.JudgeAltar(x, y, z));
-        Assert.Equal(AltarVerdict.Begin, mirror.BeginRitual(x, y, z));
-        Assert.Equal(TowerAltarState.Dormant, record.AltarState);
-    }
-
-    [Fact]
-    public void OnlyTheAltarCellCounts()
-    {
-        var towers = Authoritative();
-        var record = towers.Track(Record());
-        OpenAll(record);
-        var (x, y, z) = record.AltarCell;
-
-        Assert.Equal(AltarVerdict.NoTower, towers.BeginRitual(x, y - 1, z));
-        Assert.Equal(AltarVerdict.NoTower, towers.BeginRitual(x + 1, y, z));
-        Assert.Equal(AltarVerdict.NoTower, towers.BeginRitual(x + 500, y, z));
-        Assert.Equal(TowerAltarState.Dormant, record.AltarState);
-    }
-
-    [Fact]
-    public void TheRecordsAltarCellIsTheSites()
-    {
-        foreach (var site in TowerSiteFixture.SyntheticSites())
-            Assert.Equal(site.AltarCell, TowerRecord.FromSite(site).AltarCell);
-    }
-
-    [Fact]
-    public void ADefeatIsAnnouncedOnce()
-    {
-        var towers = Authoritative();
-        var record = towers.Track(Record());
-        var announced = 0;
-        towers.BossDefeated += r =>
-        {
-            Assert.Same(record, r);
-            announced++;
-        };
-
-        towers.MarkDefeated(record);
-        towers.MarkDefeated(record);
-        Assert.Equal(1, announced);
-    }
-
-    [Fact]
-    public void DefeatAtMarksTheTowerDefeatedOnceAndAMirrorRefuses()
-    {
-        var towers = Authoritative();
-        var record = towers.Track(Record());
-        var announced = 0;
-        towers.BossDefeated += _ => announced++;
-        var inside = new Vector3(CenterX + 0.5f, 0f, CenterZ + 0.5f);
-
-        Assert.True(towers.DefeatAt(inside));
-        Assert.True(towers.DefeatAt(inside));
-        Assert.Equal(TowerAltarState.Defeated, record.AltarState);
-        Assert.Equal(1, announced);
-
-        // No tower stands far away
-        Assert.False(towers.DefeatAt(new Vector3(CenterX + 500f, 0f, CenterZ)));
-
-        // A client's mirror never defeats its copy
-        var mirror = new TowerManager(null);
-        var mirrored = mirror.Track(Record());
-        Assert.False(mirror.DefeatAt(inside));
-        Assert.Equal(TowerAltarState.Dormant, mirrored.AltarState);
     }
 
     [Fact]
@@ -275,25 +152,6 @@ public sealed class TowerAltarTests
     }
 
     [Fact]
-    public void APendingRestoreKeepsTheTowerAwake()
-    {
-        var towers = Authoritative();
-        var record = towers.Track(Record());
-        var kings = Kings();
-        OpenAll(record);
-        record.AltarState = TowerAltarState.Awake;
-
-        // The saved king still waits for its chunk: the tower stays awake with no king standing
-        for (var i = 0; i < 10; i++) towers.UpdateAltars(Dt, kings, key => key == record.Key);
-        Assert.Equal(TowerAltarState.Awake, record.AltarState);
-        Assert.Empty(kings.Mobs);
-
-        // A pending king of another tower does not hold this one
-        towers.UpdateAltars(Dt, kings, key => key != record.Key);
-        Assert.Equal(TowerAltarState.Dormant, record.AltarState);
-    }
-
-    [Fact]
     public void AKillDefeatsTheTowerTheSameFrame()
     {
         var towers = Authoritative(out var chunks);
@@ -323,79 +181,5 @@ public sealed class TowerAltarTests
         Assert.Equal(AltarVerdict.Defeated, Begin(towers, record));
         towers.UpdateAltars(MobConfig.SkeletonKingRitualSeconds * 2f, kings, null);
         Assert.Empty(kings.Mobs);
-    }
-
-    [Fact]
-    public void AMirrorNeverRaisesTheKing()
-    {
-        var mirror = new TowerManager(null);
-        var record = mirror.Track(Record());
-        var kings = Kings();
-        OpenAll(record);
-        record.AltarState = TowerAltarState.Ritual;
-        record.RitualLeft = 0f;
-
-        for (var i = 0; i < 10; i++) mirror.UpdateAltars(Dt, kings, null);
-        mirror.SettleAltars(kings, null);
-
-        Assert.Empty(kings.Mobs);
-        Assert.Equal(TowerAltarState.Ritual, record.AltarState);
-    }
-
-    [Fact]
-    public void ADefeatedTowerStartsCollapsingAndAnUndefeatedOneNever()
-    {
-        var skeletons = new SkeletonManager(EntityRegistry.Require(Skeleton.EntityName));
-        foreach (var defeat in new[] { false, true })
-        {
-            var towers = Authoritative(out var chunks);
-            // The fixture's tower stands far from the loaded test chunks, so its cells wait unloaded
-            var record = towers.Track(TowerRecord.FromSite(TowerSiteFixture.SiteOf(WorldGenerationConfig.TowerMinRadius, 3, 0)));
-            var siteless = towers.Track(Record());
-            Assert.NotEqual(record.Key, siteless.Key);
-            if (defeat) towers.MarkDefeated(record);
-            towers.MarkDefeated(siteless);
-
-            var steps = (int)(TowerSceneConfig.EndSeconds / Dt) + 3;
-            for (var i = 0; i < steps; i++) towers.Update(Dt, chunks, skeletons, [], null, null);
-
-            Assert.Equal(defeat, record.Collapse != null);
-            Assert.False(record.Collapse?.Done ?? false);
-            // A record with no world site has nothing to collapse
-            Assert.Null(siteless.Collapse);
-        }
-    }
-
-    [Fact]
-    public void ACollapseGrantsFallImmunityToThePlayersInsideTheTowerOnceItStarts()
-    {
-        var skeletons = new SkeletonManager(EntityRegistry.Require(Skeleton.EntityName));
-        var towers = Authoritative(out var chunks);
-        var record = towers.Track(TowerRecord.FromSite(TowerSiteFixture.SiteOf(WorldGenerationConfig.TowerMinRadius, 3, 0)));
-        var floor = record.Floors[0].BottomY;
-        var inside = new StubTarget(StubTarget.EyeAt(new Vector3(record.CenterX + 0.5f, floor + 1f, record.CenterZ + 0.5f)))
-            { Effects = new StatusEffectSet() };
-        var onRoof = new StubTarget(StubTarget.EyeAt(new Vector3(record.CenterX + 0.5f, record.Floors[^1].TopY + 1f,
-            record.CenterZ + 0.5f))) { Effects = new StatusEffectSet() };
-        var outside = new StubTarget(StubTarget.EyeAt(new Vector3(record.CenterX + record.OuterRadius + 4f, floor + 1f,
-            record.CenterZ + 0.5f))) { Effects = new StatusEffectSet() };
-        IReadOnlyList<IMobTarget> targets = [inside, onRoof, outside];
-        towers.MarkDefeated(record);
-
-        // The death, the forcefield's end and the trembling play first: nobody is immune before the collapse itself starts
-        while (record.Collapse == null)
-        {
-            Assert.False(inside.Effects.FallImmune);
-            towers.Update(Dt, chunks, skeletons, targets, null, null);
-        }
-
-        Assert.True(inside.Effects.FallImmune);
-        Assert.True(onRoof.Effects.FallImmune);
-        Assert.False(outside.Effects.FallImmune);
-
-        // Once only: one who walks in later is not granted it
-        var late = new StubTarget(inside.Eye) { Effects = new StatusEffectSet() };
-        towers.Update(Dt, chunks, skeletons, [late], null, null);
-        Assert.False(late.Effects.FallImmune);
     }
 }

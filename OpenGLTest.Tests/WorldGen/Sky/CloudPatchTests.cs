@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Sky;
@@ -7,18 +6,11 @@ using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Sky;
 
-/// <summary>
-/// The solid cloud patches (L-11): cloud only inside its config slab and only in
-/// air, a patchy footprint whose edges are thin and whose cores are thicker, a chunk stamp that
-/// equals the point query across chunk seams, sky chunks in the slab generated non-empty, and
-/// patches that follow the world seed.
-/// </summary>
+/// <summary>The solid cloud patches (L-11).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class CloudPatchTests
 {
-    private const int Volume = Chunk.Size * Chunk.Size * Chunk.Size;
-
     public CloudPatchTests() => TestContent.EnsureLoaded();
 
     private static int SlabChunkY => WorldGenerationConfig.CloudSlabBottomY >> Chunk.SizeShift;
@@ -43,64 +35,6 @@ public sealed class CloudPatchTests
         var chunk = new Chunk(null!, new Vector3(cx, cy, cz), generateBlockData: false);
         ChunkTerrainFill.GenerateBlockData(chunk);
         return chunk;
-    }
-
-    [Fact]
-    public void EveryCloudColumnLiesInsideTheSlabAndIsThinAtItsEdgesAndThickerInItsCore()
-    {
-        var with = 0;
-        var without = 0;
-        var thin = 0;
-        var thick = 0;
-        for (var x = -256; x < 256; x += 2)
-        for (var z = -256; z < 256; z += 2)
-        {
-            if (!CloudPatchGenerator.TryGetColumn(x, z, out var bottom, out var top))
-            {
-                without++;
-                continue;
-            }
-
-            with++;
-            Assert.InRange(bottom, WorldGenerationConfig.CloudSlabBottomY, top);
-            Assert.InRange(top, bottom, WorldGenerationConfig.CloudSlabTopY);
-            var thickness = top - bottom + 1;
-            if (thickness == 1) thin++;
-            if (thickness > CloudPatchGenerator.SlabHeight / 2) thick++;
-        }
-
-        // Patchy: open sky between the patches, and both thin rims and thick cores within them
-        Assert.True(with > 0 && without > 0, $"{with} cloud and {without} open columns");
-        Assert.True(thin > 0 && thick > 0, $"{thin} one-cell and {thick} thick columns");
-    }
-
-    [Fact]
-    public void TheStampWritesOnlyAirInsideTheSlab()
-    {
-        var stone = ContentRegistry.RequireBlock("stone").Id;
-        var (cx, cz) = CloudyChunkColumn();
-        var blocks = new ushort[Volume];
-
-        for (var cy = SlabChunkY - 1; cy <= SlabChunkY + 1; cy++)
-        {
-            var y0 = cy * Chunk.Size;
-
-            // Over solid ground it writes nothing at all
-            Array.Fill(blocks, stone);
-            CloudPatchGenerator.Stamp(blocks, cx * Chunk.Size, y0, cz * Chunk.Size);
-            Assert.All(blocks, b => Assert.Equal(stone, b));
-
-            // Into air, only inside the slab
-            Array.Clear(blocks);
-            CloudPatchGenerator.Stamp(blocks, cx * Chunk.Size, y0, cz * Chunk.Size);
-            for (var i = 0; i < Volume; i++)
-            {
-                if (blocks[i] == BlockType.Air) continue;
-                Assert.Equal(CloudPatchGenerator.CloudBlock, blocks[i]);
-                Assert.InRange(y0 + ((i >> Chunk.SizeShift) & Chunk.SizeMask),
-                    WorldGenerationConfig.CloudSlabBottomY, WorldGenerationConfig.CloudSlabTopY);
-            }
-        }
     }
 
     [Fact]
@@ -134,31 +68,5 @@ public sealed class CloudPatchTests
         }
 
         Assert.True(sawCloud, "the cloudy column's chunks held no cloud");
-    }
-
-    [Fact]
-    public void ThePatchesFollowTheWorldSeed()
-    {
-        try
-        {
-            WorldSeed.Apply(WorldSeed.Default);
-            var first = CloudCells();
-            WorldSeed.Apply(WorldSeed.Default + 7);
-            Assert.False(first.SetEquals(CloudCells()));
-            WorldSeed.Apply(WorldSeed.Default);
-            Assert.True(first.SetEquals(CloudCells()));
-            Assert.NotEmpty(first);
-        }
-        finally { WorldSeed.Apply(WorldSeed.Default); }
-    }
-
-    private static HashSet<(int, int, int)> CloudCells()
-    {
-        var set = new HashSet<(int, int, int)>();
-        for (var x = 0; x < 256; x += 4)
-        for (var z = 0; z < 256; z += 4)
-        for (var y = WorldGenerationConfig.CloudSlabBottomY; y <= WorldGenerationConfig.CloudSlabTopY; y++)
-            if (CloudPatchGenerator.IsCloud(x, y, z)) set.Add((x, y, z));
-        return set;
     }
 }

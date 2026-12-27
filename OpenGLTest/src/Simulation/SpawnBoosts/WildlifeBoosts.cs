@@ -30,11 +30,8 @@ public sealed class WildlifeBoosts
         _wildlife = wildlife;
         _caps = caps;
         _living = (rule, target) => _wildlife.LivingOfRuleWithin(rule, target.Eye);
-        _judge = target => Places?.Invoke(target) ?? SpawnPlaces.Judge(_chunks!, target.Eye, null);
+        _judge = target => SpawnPlaces.Judge(_chunks!, target.Eye, null);
     }
-
-    /// <summary>Test seam: where a player stands; null judges the world round them (<see cref="SpawnPlaces.Judge"/>).</summary>
-    internal Func<IMobTarget, SpawnPlace>? Places { get; set; }
 
     /// <summary>The place <paramref name="target"/> was last judged in.</summary>
     public SpawnPlace PlaceOf(IMobTarget target) => _clock.PlaceOf(target);

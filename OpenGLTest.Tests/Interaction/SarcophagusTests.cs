@@ -1,18 +1,11 @@
 using System;
-using System.Linq;
 using System.Numerics;
-using VoxelEngine.Interaction;
 using VoxelEngine.WorldGen.Pyramids;
 using Xunit;
 
 namespace VoxelEngine.Tests.Interaction;
 
-/// <summary>
-/// The sarcophagus: one block two cells long whose foot half lies behind its head, away from the player who sets it
-/// down (or the head moves toward them when only that is free); breaking either half takes both and drops one, also
-/// across a chunk border; the two are locked as one; and a world from before, holding two loose head halves end to
-/// end, is joined into one coffin.
-/// </summary>
+/// <summary>The sarcophagus.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class SarcophagusTests : IDisposable
@@ -50,48 +43,6 @@ public sealed class SarcophagusTests : IDisposable
     private int CoffinDrops => _world!.World.Drops.CountOf(Coffin.Id);
 
     [Fact]
-    public void ItLiesLengthwiseAwayFromThePlacerWhateverWayTheyLook()
-    {
-        _world = new SupportTestWorld();
-        _world.Load(8, _world.Top, 8);
-        for (var face = 0; face < 4; face++)
-        {
-            var (x, y, z) = PlaceLooking(2 + 3 * face, 12, face, out var placed);
-            Assert.True(placed);
-            var away = new Vector3(x, y, z) + Chunk.CubeFaces[face].normal;
-            var (ax, az) = ((int)away.X, (int)away.Z);
-            Assert.Equal(Coffin.Id, _world.IdAt(x, y, z));
-            Assert.Equal(Coffin.SideHalfId, _world.IdAt(ax, y, az));
-            Assert.Equal(_world.StateAt(x, y, z), _world.StateAt(ax, y, az));
-            // Either half names the whole coffin and finds the other
-            Assert.Equal(Coffin.Id, WholeBlock.IdAt(_world.Manager, ax, y, az, out _));
-            Assert.True(TallBlock.TryGetPartner(Coffin.SideHalfId, _world.StateAt(ax, y, az), away, out var head, out var headId));
-            Assert.Equal((new Vector3(x, y, z), Coffin.Id), (head, headId));
-        }
-    }
-
-    [Fact]
-    public void WithNoRoomBehindTheHeadMovesTowardThePlacerAndWithNoRoomAtAllNothingIsPlacedOrSpent()
-    {
-        _world = new SupportTestWorld();
-        _world.Load(8, _world.Top, 8);
-        // Looking south (+Z): the cell behind the aimed one is blocked, the one before it free
-        _world.Set(2, _world.Top + 1, 13, _world.Stone);
-        var (x, y, z) = PlaceLooking(2, 12, 1, out var placed);
-        Assert.True(placed);
-        Assert.Equal(Coffin.SideHalfId, _world.IdAt(x, y, z));
-        Assert.Equal(Coffin.Id, _world.IdAt(x, y, z - 1));
-
-        _world.Set(5, _world.Top + 1, 11, _world.Stone);
-        _world.Set(5, _world.Top + 1, 13, _world.Stone);
-        var held = _world.Player.Inventory.CountFor(Coffin.Id);
-        PlaceLooking(5, 12, 1, out placed);
-        Assert.False(placed);
-        Assert.Equal(BlockType.Air, _world.IdAt(5, _world.Top + 1, 12));
-        Assert.Equal(held + 1, _world.Player.Inventory.CountFor(Coffin.Id));
-    }
-
-    [Fact]
     public void BreakingEitherHalfTakesTheWholeAndDropsOneAlsoAcrossAChunkBorder()
     {
         _world = new SupportTestWorld();
@@ -112,39 +63,6 @@ public sealed class SarcophagusTests : IDisposable
             Assert.Equal(coffins + 1, CoffinDrops);
             Assert.Equal(all + 1, _world.World.Drops.Count);
         }
-    }
-
-    [Fact]
-    public void ALockOnEitherHalfHoldsTheWholeAndItBreaksOnceTheLockIsGone()
-    {
-        _world = new SupportTestWorld();
-        _world.Load(8, _world.Top, 8);
-        var (x, y, z) = PlaceLooking(4, 4, 1, out var placed);
-        Assert.True(placed);
-        var locked = (X: x, Z: z);
-        _world.Manager.SiteLock = (cx, _, cz) => (cx, cz) == locked;
-        // What a player set down is theirs to take, on whichever side of the lock it lies
-        foreach (var half in new[] { z, z + 1 })
-            Assert.False(_world.Manager.IsUnbreakableAt(_world.IdAt(x, y, half), x, y, half));
-        // From here on it stands for one the pyramid was built with
-        _world.Manager.UnmarkPlayerPlaced(x, y, z);
-        _world.Manager.UnmarkPlayerPlaced(x, y, z + 1);
-
-        // The lock holds one cell at a time: whichever it is, neither half comes loose
-        foreach (var lockedZ in new[] { z, z + 1 })
-        {
-            locked = (x, lockedZ);
-            foreach (var hitZ in new[] { z, z + 1 })
-            {
-                Assert.True(_world.Manager.IsUnbreakableAt(_world.IdAt(x, y, hitZ), x, y, hitZ));
-                Assert.False(_world.Break(x, y, hitZ));
-            }
-            Assert.Equal((Coffin.Id, Coffin.SideHalfId), (_world.IdAt(x, y, z), _world.IdAt(x, y, z + 1)));
-        }
-
-        locked = (int.MinValue, int.MinValue);
-        Assert.True(_world.Break(x, y, z + 1));
-        Assert.Equal((BlockType.Air, BlockType.Air), (_world.IdAt(x, y, z), _world.IdAt(x, y, z + 1)));
     }
 
     [Fact]

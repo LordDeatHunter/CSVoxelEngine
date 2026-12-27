@@ -41,7 +41,7 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   fruiting `apple_leaves`, red apples set into the leaf tile (its `fruitLeaves`), and `hanging_apple`s hung under those as
   its one-cell "vines"; both fruiting blocks drop the `apple`, a small heal) in nearly
   every tree cell over a carpet of flowers, round a square irrigation pool `OrchardPoolHalf` wide on level ground, its level the
-  middle column's top and ringed by a curb raised to it. `SkyOrchardTests`;
+  middle column's top and ringed by a curb raised to it.
   `visual-examples/sky-orchards.json` (`VOXEL_TIME=147`) films an orchard and a lake island.
 - **Look**: "Realm layer fog" (`Effects/Sky/LayerClimate.cs`: red fog and no sky in hell, a pale cyan
   haze aloft that deepens downward, and a floor of light under the islands). Hell is lit by a dim ember glow on every surface
@@ -167,7 +167,7 @@ sites never does), and `ChunkTerrainFill` builds the plans in reach before a chu
 (`OutpostSites.Prepare`), never from inside a stage. Only a chunk inside the site's `OutpostPlans.GalleryBand` (the
 deck under the floor, the lane, the deepest prop and rope under it) builds or reads the plan, so the chunks over and
 under an outpost never wait on it (PERF G20; `stampGates: false` digs the galleries everywhere, and
-`OutpostTests.AChunkOutsideTheGalleryBandIsTheSameWithoutThePlan` proves the two fills identical). Generated lanterns are stocked with a fragile everfuel like every
+the two fills must stay identical). Generated lanterns are stocked with a fragile everfuel like every
 structure's (see "Fragile everfuel" in `player-systems.md`), so an outpost is lit when found.
 
 **Ore crates** (`OutpostCrates`, tuning `CrateConfig`, switch `Crates`). What the miners dug stands in open boxes
@@ -182,10 +182,9 @@ timber frame, on one side lane and only on solid floor, never a bridge's deck, s
 hut's template stands one: a template names `ore_crate_coal` for "an ore crate here" and `MatchOres` turns it into the
 site's after the hut is stamped (`outpost_store` holds two beside a wooden crate stack and a provision barrel; the
 smithy holds a tool crate and the hut a wooden crate). Over three seeds an outpost holds 4 to 12 ore crates, about 15 to
-50 raw ore chunks in all (a stray one none); `CrateSpotTests` prints them. The collapsed mineshaft's rooms hold a few
+50 raw ore chunks in all (a stray one none). The collapsed mineshaft's rooms hold a few
 crates too (`mineshaft_vein` a coal and a tin crate at its face, `mineshaft_landing` a wooden crate and a barrel), and
-the goblin hideout's store a crate and a barrel. `OutpostTests.ItsOreCratesHoldTheOresOfItsDepthOnSolidFloorAndLeaveTheLanesClear`,
-`CrateContentTests`.
+the goblin hideout's store a crate and a barrel.
 `/locate outpost` (`StructureLocator.TryFindOutpost`, within `LocateRings` cells) names the nearest hall and links a
 teleport onto its floor's center. `OutpostTests` (a pure site under its cover, every post standing on something, every
 rope and lantern held, the cracks opening off the hall and never crossing a gallery's lane, none in a Legacy world), the
@@ -237,9 +236,7 @@ origin, about 15 systems (connected lines) lie within 8 cells, a system holds a 
 blocks of line, the longest several kilometers (`RailNetworkTests` prints them). The stage costs about 0.3 to 0.8 ms a
 chunk on the chunks a line crosses and nothing elsewhere; a link's plan about 0.15 to 0.3 s, only near it.
 `RailNetworkTests` (links agree from either end, every rolled outpost connects or holds its waystone, the spans of every
-column join into unbroken track inside the limits whichever order the columns are asked in), `RailTunnelStampTests`
-(every laid span has room for a cart and ground under it and its timber stands, an outpost's station gallery and
-waystone shrine, none in a Legacy world, the stage's cost), `RailServerTests` (a generated span and its cart reach a
+column join into unbroken track inside the limits whichever order the columns are asked in), `RailServerTests` (a generated span and its cart reach a
 client); `visual-examples/rail-tunnels.json` (`VOXEL_TIME=147`).
 
 ### Igloos
@@ -400,7 +397,7 @@ keep a tree cell clear of every ruin's footprint, and no new mobs come with them
 (`StructureLocator.TryFindBasaltRuin`, `BasaltRuinLocateRings` cells, the feet's own hell layer or layer 0 from above
 hell) names the nearest one, judged nearest first from the cells' rolls, and links a teleport into its first room
 (`BasaltRuinLanding`: the first inside cell out from the room's center that the collapse left clear two high over a
-standing floor). `BasaltRuinLocateTests`.
+standing floor).
 
 **Waystone satellites (W-4).** A template with `"satellite": true` is a waystone site, never a ruin: `StructureLoader` refuses
 a satellite that does not hold exactly one waystone block (a lower half; every two-cell block in a template must stand whole, its
@@ -473,7 +470,7 @@ the round `sky_lodge`, the three-tiered `sky_hall`, four small homes (`sky_home_
 `sky_lantern`. The way in is on the south side. Beside the usual fields one names its `foot` (the block built down to the land
 under every solid cell of `footLayer`, default the lowest) and its `entrance` (`[x, z]`, the column its path begins at), kept
 in `HomeSpec`. The beds of `sky_garden` and `_gardener` grow foxtail millet and tea beside a little wheat and barley, each
-with a drying rack under the open sky (`SkyHomeBuildingTests` holds every rack to that, or it would never dry anything). The
+with a drying rack under the open sky. The
 tea house's `sky_tea_chest` always holds dried tea (`loot/sky_tea.json`). Every other home holds a `sky_home_chest`; the hall and the cliff house a `sky_heirloom_chest`, and two more are
 hidden: under the carved tile behind the hall's hearth and under the stone below the bell. The mill is the only powered
 set: a windmill, a shaft and a quern, found running because `PowerManager` sweeps loaded chunks.
@@ -497,8 +494,8 @@ holds the landing, with rock behind the back wall (`CliffBackShare`) and only ai
 only islands and other structures, never flora, so nothing asks in a circle.
 
 `/locate sky_home` and `/locate sky_hamlet` (`StructureLocator.TryFindSkyHome`) land on the path and in the yard. A shrine fox is
-tried at a pavilion or gate near the player first (`FoxPlace.TryAtShrine`). Tests: `SkyHomesTests`, `SkyHomeBuildingTests` (every
-chest, hearth and bed reached on foot), `SkyHomeServerTests`, a `StampGateTests` row. `visual-examples/sky-homes.json` films
+tried at a pavilion or gate near the player first (`FoxPlace.TryAtShrine`). Tests: `SkyHomesTests`. Every
+chest, hearth and bed is reached on foot. `visual-examples/sky-homes.json` films
 every building on a test stage, `sky-hamlet.json` the ones in the world.
 
 ### Strange islands
@@ -542,7 +539,7 @@ mouth, on the first ledge and on the bank beside the lip. Tests: `SkyWonderTests
 `SkyHarvest` (tuning `SkyHarvestConfig`, Dynamic worlds only) is asked by `SkyCover` at two cells of an island column: over
 turf (never bare rock, gravel or water), before the other plants, for a clump of `wild_millet` (centers in the meadow) or a knot of `tea_bush` (any
 biome), both `PlantClumps`; and right under a bottom where no vine hangs, for a `hanging_lantern_pod` on one column in `PodRate`.
-What the plants give: "The sky's harvest" in `content-blocks-items.md`. Tests: `SkyHarvestTests`.
+What the plants give: "The sky's harvest" in `content-blocks-items.md`.
 
 ### Buried dungeons
 
@@ -644,8 +641,7 @@ clear, the footprint all desert and dry land, its apron (`ApronCheckBlocks`) mos
 site through `FeatureExclusion`, and nothing underground stands anywhere under its reach box at any depth: the underground
 ruins and their waystone crypts (`RuinPlacement.TryUndergroundOrigin`), the outposts (their whole `OutpostConfig.Reach`),
 the railway's stations and lines and the spider dens all ask `PyramidPlacement.Meets`, so the pyramid's own waystone is the
-only one in or under its box and nothing cuts into its rooms (`PyramidNeighborsTests`, over the real pyramids of several
-seeds). The order is one way. The pyramid's mass shapes the column heights, so the far LOD
+only one in or under its box and nothing cuts into its rooms. The order is one way. The pyramid's mass shapes the column heights, so the far LOD
 draws it. `PyramidShape` is the stepped mass, the gatehouse (a solid front up to the lintel behind the porch, so no ground shows in the entrance of a sunken pyramid), the dunes and the portico; `PyramidCells` the one cell function the chunk
 stamp and every point query share (the stamp tests only the rooms and links whose footprint meets the chunk;
 `PyramidLayoutTests` checks the two agree across every seam).
@@ -693,10 +689,7 @@ the lock covers the stone like the bricks while the pharaoh lives; after that a 
 record turns lost, as for every generated waystone. Teleporting out of it leaves from the dungeon's start only, and
 teleporting in lands there: it shortcuts past no trap, the pharaoh or the seal. No save keys anything to the entry hall,
 so the sarcophagus indices, trap records, main path and room order are unchanged. `PyramidFeatures.Waystone` is its lower
-cell. `PyramidWaystoneTests`: over sites of every face, buried side, size and base row, exactly one stone in the whole
-pyramid, each chunk writing a whole stone or none, locked, inside the entry hall (the main path's first room) with
-nothing between it and the doorway, a body two wide walking from the doorway round it to every doorway of the hall, and a
-traveler landing inside the hall beside or ahead of it looking the way in. `visual-examples/pyramid-entrance.json` films it.
+cell. `visual-examples/pyramid-entrance.json` films it.
 
 **The mural.** `PyramidMural` sets one painting two blocks wide and two high into the antechamber's far wall beside
 the doorway to the burial chamber, in place of that end's brazier and a plain brick clear of the opening: a sandworm rearing out of the dunes at a dragonfly, the hint that a dragonfly's wing calls
@@ -732,7 +725,7 @@ standing, opened row by row as the slab is seen to rise. It never reaches a save
 block as air (`FightSealFilter`), and the fight is not saved either, so a player who loads inside starts it again. Its
 slide, sand, dust and jolt (`Effects/Pyramid/ChamberSealEffects`, drawn by `SealSlabPass`) follow from the cell changes alone,
 on a client from the journal; its cells are in `SwingingCells` meanwhile. Tests: `PharaohFightTests`,
-`PharaohSceneShotsTests`, `PharaohFightServerTests`; film `visual-examples/pyramid-pharaoh-rise.json` (`VOXEL_TIME=147`).
+`PharaohFightServerTests`; film `visual-examples/pyramid-pharaoh-rise.json` (`VOXEL_TIME=147`).
 
 **Worlds from before the two-cell coffin** hold two head halves back to back
 in chunks generated then: `PyramidManager.JoinLooseHalves` turns the second into the foot the first time a player comes
@@ -891,8 +884,7 @@ keeps a `GardenRecord` per garden a player came near.
   of every body (hostile ring spawns through `AllowsNaturalSpawnAt`, animals, critters and boosts through
   `WildlifeManager.SpawnNaturally`, a pack's mates each). Forced spawns (garrisons, bosses, adds, restored things, a player's)
   land there. A flyer that only drifts, and any wild flying animal, is stopped at the threshold of the dungeon from outside
-  (`RiggedMob.StaysOutdoors`, `FlightSteering.KeepOutdoors`); a kept one follows its owner in, a chasing sky mob its prey
-  (`GardenNatureTests`).
+  (`RiggedMob.StaysOutdoors`, `FlightSteering.KeepOutdoors`); a kept one follows its owner in, a chasing sky mob its prey.
 - `Conquer(record)` lifts lock and rule, finishes every room, ends the fights, sends the boss and the garrisons away, raises
   `Conquered` and opens every gate still standing. The boss's death calls it (`BossDefeated`), and `/conquer lost_garden`,
   for the garden the player stands by.
@@ -1060,12 +1052,11 @@ Saved in `StationSaveData.GardenPuzzles`, sent as `NetMessage.GardenPuzzles` (se
 column before the mouth (`GardenSite.Mouth`).
 
 Tests: `GardenLayoutTests` (cover, one tree, a key for every key gate and none to spare, key orders), `GardenCellsTests` (whole locked walls, a walk to every room, no
-dark turf), `GardenWorldTests` (stamp equals point query, one waystone, nothing else on the hill), `StatueBodyTests`,
-`StatuePoseTests` (the wrists' turn, the palms under a gift),
+dark turf), `GardenWorldTests` (stamp equals point query, one waystone, nothing else on the hill),
 `StatuePuzzleTests` (gazes meet, no statue hides anything), `GardenStatuesTests` (giving, sealing, crumbling once, save and
-wire), `StatueServerTests`, `GardenFurnitureTests` (every
+wire), `GardenFurnitureTests` (every
 room furnished, no kind twice without need, hints reached first, the mural's order and the census right, nooks all alike, one easy to see where a puzzle asks), `FloorPuzzleTests`
-(channels, path, climb and gifts can be done, one outlet to the spring, nothing growing by the root, nobody stuck in a pit), `ChannelFlowTests` (the water's order, draining, any frame length), `ChannelWaterTests` (drawn in its groove), `WaterfallTests` (the pool held in, stone beyond the ring, the petrified key before every gate a key or a puzzle opens, the
+(channels, path, climb and gifts can be done, one outlet to the spring, nothing growing by the root, nobody stuck in a pit), `WaterfallTests` (the pool held in, stone beyond the ring, the petrified key before every gate a key or a puzzle opens, the
 restored one in reach), `LivePuzzleTests`, `GardenPuzzlesTests`, `PetrifiedRestorerTests` (one at a time, only in this water),
 `GardenPuzzleServerTests` (clients solving flowers, buttons, channels and the path, a wall opened in another room), `GardenWaterfallServerTests` (a client throwing the key in gives the floor its key), `GardenManagerTests`,
 `GardenProgressTests` (any order of rooms and keys), `GardenDealUpgradeTests` (an older save never locks a floor), `GardenPlayTests` (gates, fights, scenes, the save),

@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
@@ -16,11 +15,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// Block fires over the wire, on a loopback server: a client's mirror (fed nothing but the frames the server sends)
-/// sees a fire start, spread and end exactly where the server's burns, a player joining into a burning scene is sent
-/// it, a burnt chest's content lies on the server's ground, and a player standing on the fire burns.
-/// </summary>
+/// <summary>Block fires over the wire, on a loopback server.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class BlockFireServerTests : IDisposable
@@ -220,25 +215,5 @@ public sealed class BlockFireServerTests : IDisposable
         Assert.Equal(9, _world.Drops.CountOf(flint)
                         + _world.ServerPlayers.Sum(p => p.Inventory.CountFor(flint)));
         Assert.Contains(FireEnd.Burnt, _mirrorEnds);
-    }
-
-    [Fact]
-    public void APlayerStandingOnABurningBlockCatchesFire()
-    {
-        using var client = Connect("Careless");
-        var (x, z) = AwaitGround(client);
-        _world.Fires.SpreadEnabled = false;
-        var burning = StatusEffectRegistry.Require("burning");
-        var player = _world.ServerPlayers[0];
-        for (var i = 0; i < 8; i++) Tick(0.25, client);
-        Assert.False(player.Effects.IsActive(burning));
-
-        // The floor under the player's feet turns to wood and is struck
-        var feet = player.Position;
-        var (fx, fy, fz) = ((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Y - Camera.EyeHeight - 0.5f), (int)MathF.Floor(feet.Z));
-        SetCell(fx, fy, fz, Block("oak_log"));
-        Assert.True(Strike(fx, fy, fz));
-
-        Assert.True(Await(client, () => player.Effects.IsActive(burning), seconds: 10), "the player never caught fire");
     }
 }

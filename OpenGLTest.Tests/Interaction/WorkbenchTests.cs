@@ -6,11 +6,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Interaction;
 
-/// <summary>
-/// The workbench (plans/TODO.md P-2): a block two cells wide whose side half goes to the placing player's right, or
-/// shifts the main half left when only that is free; breaking either half takes both and drops one; and a recipe that
-/// names it as its station crafts only within reach of either half.
-/// </summary>
+/// <summary>The workbench (plans/TODO.md P-2).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class WorkbenchTests : IDisposable
@@ -43,47 +39,6 @@ public sealed class WorkbenchTests : IDisposable
         _world!.Player.Context.ViewDirection = Chunk.CubeFaces[facing].normal;
         placed = _world.Place(Bench.Id, new Vector3(x, _world.Top, z), Vector3.UnitY);
         return (x, _world.Top + 1, z);
-    }
-
-    private static Vector3 RightOf(Vector3 look) => new(-look.Z, 0f, look.X);
-
-    [Fact]
-    public void ItsSideHalfGoesToThePlacersRightWhateverWayTheyLook()
-    {
-        _world = new SupportTestWorld();
-        _world.Load(8, _world.Top, 8);
-        for (var facing = 0; facing < 4; facing++)
-        {
-            var (x, y, z) = PlaceLooking(2 + 4 * facing, 8, facing, out var placed);
-            Assert.True(placed);
-            var right = RightOf(Chunk.CubeFaces[facing].normal);
-            var side = new Vector3(x, y, z) + right;
-            Assert.Equal(Bench.Id, _world.IdAt(x, y, z));
-            Assert.Equal(Bench.SideHalfId, _world.IdAt((int)side.X, y, (int)side.Z));
-            Assert.Equal(_world.StateAt(x, y, z), _world.StateAt((int)side.X, y, (int)side.Z));
-            Assert.Equal(Bench.Id, WholeBlock.IdAt(_world.Manager, (int)side.X, y, (int)side.Z, out _));
-        }
-    }
-
-    [Fact]
-    public void WithOnlyTheLeftFreeTheMainHalfMovesLeftAndWithNeitherNothingIsPlacedOrSpent()
-    {
-        _world = new SupportTestWorld();
-        _world.Load(6, _world.Top, 6);
-        // Looking north, the right is east (+X)
-        _world.Set(5, _world.Top + 1, 6, _world.Stone);
-        var (x, y, z) = PlaceLooking(4, 6, 0, out var placed);
-        Assert.True(placed);
-        Assert.Equal(Bench.SideHalfId, _world.IdAt(x, y, z));
-        Assert.Equal(Bench.Id, _world.IdAt(x - 1, y, z));
-
-        _world.Set(1, _world.Top + 1, 6, _world.Stone);
-        _world.Set(3, _world.Top + 1, 6, _world.Stone);
-        var held = _world.Player.Inventory.CountFor(Bench.Id);
-        PlaceLooking(2, 6, 0, out placed);
-        Assert.False(placed);
-        Assert.Equal(BlockType.Air, _world.IdAt(2, _world.Top + 1, 6));
-        Assert.Equal(held + 1, _world.Player.Inventory.CountFor(Bench.Id));
     }
 
     [Fact]

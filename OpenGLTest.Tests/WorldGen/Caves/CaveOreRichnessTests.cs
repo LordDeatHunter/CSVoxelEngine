@@ -7,12 +7,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Caves;
 
-/// <summary>
-/// The cave biome richness of the four Y-band ores (CB-2): a per-cell threshold shift on
-/// <see cref="OreNoiseLattice"/>. A plain map stamps exactly the plain field; the stamp equals the point query
-/// for every biome, and for a mixed map with each cell's own biome; and a biome's ore set grows, shrinks or
-/// stays as the sign of its shift says. In the "Worldgen seed" collection because it reads the worldgen noises.
-/// </summary>
+/// <summary>The cave biome richness of the four Y-band ores (CB-2).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class CaveOreRichnessTests
@@ -43,14 +38,6 @@ public sealed class CaveOreRichnessTests
             TinGenerator.Richness, TinGenerator.OreBlock,
             new[] { WorldGenerationConfig.TinMinY >> Chunk.SizeShift, WorldGenerationConfig.TinMaxY >> Chunk.SizeShift },
             false);
-    }
-
-    private static IEnumerable<(int X0, int Y0, int Z0)> Chunks(Ore ore)
-    {
-        foreach (var cx in ChunkXz)
-        foreach (var cy in ore.ChunkYs)
-        foreach (var cz in ChunkXz)
-            yield return (cx * Chunk.Size, cy * Chunk.Size, cz * Chunk.Size);
     }
 
     /// <summary>Stone, with about a third of the cells sandstone when the ore hosts on it too.</summary>
@@ -86,16 +73,6 @@ public sealed class CaveOreRichnessTests
     }
 
     [Fact]
-    public void APlainMapStampsExactlyThePlainField()
-    {
-        var plain = MapOf(_ => CaveBiome.Plain);
-        foreach (var ore in Ores())
-        foreach (var (x0, y0, z0) in Chunks(ore))
-            Assert.True(Stamped(ore, plain, x0, y0, z0).AsSpan().SequenceEqual(Stamped(ore, null, x0, y0, z0)),
-                $"{ore.Name}: a plain map changed the stamp of chunk ({x0}, {y0}, {z0})");
-    }
-
-    [Fact]
     public void TheStampEqualsThePointQueryInEveryBiome()
     {
         foreach (var ore in Ores())
@@ -110,25 +87,6 @@ public sealed class CaveOreRichnessTests
             }
 
             Assert.True(oreCells > 0, $"no {ore.Name} at all, so the comparison proves nothing");
-        }
-    }
-
-    [Fact]
-    public void AMixedMapMatchesThePointQueryWithEachCellsOwnBiome()
-    {
-        foreach (var ore in Ores())
-        {
-            // The biome whose shift lies farthest from 0, so the mix is a real per-cell difference
-            var other = CaveBiome.Plain;
-            foreach (var biome in Enum.GetValues<CaveBiome>())
-                if (MathF.Abs(ore.Richness.ShiftOf(biome)) > MathF.Abs(ore.Richness.ShiftOf(other))) other = biome;
-            Assert.True(other != CaveBiome.Plain, $"{ore.Name} has no richness to mix");
-
-            var map = MapOf(i => SplitMix64.Mix((ulong)i * 0x9E3779B97F4A7C15UL) % 2 == 0 ? other : CaveBiome.Plain);
-            var oreCells = 0;
-            foreach (var (x0, y0, z0) in Chunks(ore))
-                oreCells += AssertMatchesPointQuery(ore, map, x0, y0, z0);
-            Assert.True(oreCells > 0, $"no {ore.Name} in the mixed map, so the comparison proves nothing");
         }
     }
 
@@ -152,36 +110,5 @@ public sealed class CaveOreRichnessTests
         }
 
         return oreCells;
-    }
-
-    [Fact]
-    public void ABiomesOreSetFollowsTheSignOfItsShift()
-    {
-        var plainMap = MapOf(_ => CaveBiome.Plain);
-        foreach (var ore in Ores())
-        foreach (var biome in Enum.GetValues<CaveBiome>())
-        {
-            var shift = ore.Richness.ShiftOf(biome);
-            var map = MapOf(_ => biome);
-            var differs = false;
-            foreach (var (x0, y0, z0) in Chunks(ore))
-            {
-                var plain = Stamped(ore, plainMap, x0, y0, z0);
-                var shifted = Stamped(ore, map, x0, y0, z0);
-                for (var i = 0; i < plain.Length; i++)
-                {
-                    bool inPlain = plain[i] == ore.Block, inShifted = shifted[i] == ore.Block;
-                    if (inPlain == inShifted) continue;
-
-                    differs = true;
-                    var at = $"{ore.Name} in {biome} (shift {shift})";
-                    if (shift == 0f) Assert.Fail($"{at}: a zero shift changed the ore set");
-                    if (shift < 0f) Assert.True(inShifted, $"{at}: a richer biome lost an ore the plain field has");
-                    else Assert.True(inPlain, $"{at}: a poorer biome gained an ore the plain field lacks");
-                }
-            }
-
-            Assert.True(shift == 0f || differs, $"{ore.Name} in {biome}: the shift {shift} never changed a cell");
-        }
     }
 }

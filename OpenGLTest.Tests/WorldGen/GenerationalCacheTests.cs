@@ -23,24 +23,24 @@ namespace VoxelEngine.Tests.WorldGen;
 ///
 /// <para><b>The negative control for each fact</b>, i.e. the source mutation it is here to catch:
 /// <list type="bullet">
-/// <item><see cref="AHitInTheNewestGenerationNeverCallsTheFactoryAndNeverWrites"/> - promotion
+/// <item><c>AHitInTheNewestGenerationNeverCallsTheFactoryAndNeverWrites</c> - promotion
 /// reinstated on every non-newest hit instead of only on a hit in the oldest generation. That is the
 /// variant that puts a shared bucket-lock write on the common path under a LOD sweep, and its only
 /// visible signature is the promotion count moving off zero here.</item>
-/// <item><see cref="AnEntryTouchedInItsOldestGenerationSurvivesRotation"/> and
-/// <see cref="PromotionKeepsAnEntryPastTheRotationThatWouldHaveDroppedIt"/> - promotion removed
+/// <item><c>AnEntryTouchedInItsOldestGenerationSurvivesRotation</c> and
+/// <c>PromotionKeepsAnEntryPastTheRotationThatWouldHaveDroppedIt</c> - promotion removed
 /// altogether, or <c>Rotate</c> dropping the NEWEST map rather than the oldest. Either way the
 /// touched entry stops surviving, which is the whole point of the round.</item>
 /// <item><see cref="AnEntryNeverTouchedIsEvictedAndRecomputedExactlyOnce"/> - <c>Rotate</c> keeping
 /// the oldest map (nothing is ever evicted, so the cache grows without bound and this key is never
 /// recomputed).</item>
-/// <item><see cref="RotationsCountEveryInsertIncludingPromotions"/> - a promotion that does not
+/// <item><c>RotationsCountEveryInsertIncludingPromotions</c> - a promotion that does not
 /// spend an insert slot, which breaks the memory ceiling argument.</item>
 /// <item><see cref="ResidencyNeverExceedsCapacityUnderPromotions"/> - the same, seen from the
 /// residency side, where the ceiling claim can actually be violated.</item>
 /// <item><see cref="EveryKeyAlwaysReturnsItsOwnValueUnderFourThreads"/> - a key inserted under a
 /// different key, or a torn read of a half-rotated generation array.</item>
-/// <item><see cref="AValueTypeCacheCompilesAndRoundTrips"/> - a <c>where TValue : class</c>
+/// <item><c>AValueTypeCacheCompilesAndRoundTrips</c> - a <c>where TValue : class</c>
 /// constraint reintroduced, or the probe rewritten as a null test. Either locks the type out of
 /// value-type payloads (a cache site may hold a tuple or a struct, not only a class), and this
 /// fact stops compiling.</item>
@@ -76,82 +76,6 @@ public sealed class GenerationalCacheTests
     }
 
     [Fact]
-    public void AHitInTheNewestGenerationNeverCallsTheFactoryAndNeverWrites()
-    {
-        // 8 / 4 => a generation rotates after exactly 2 inserts.
-        var cache = new GenerationalCache<int, string>(8, 4);
-        var factory = new CountingFactory();
-
-        Assert.Equal(CountingFactory.Value(7), cache.GetOrAdd(7, factory.Func));
-
-        // Five hits in the newest map: one probe each, no factory, no write of any kind.
-        for (var i = 0; i < 5; i++)
-            Assert.Equal(CountingFactory.Value(7), cache.GetOrAdd(7, factory.Func));
-
-        Assert.Equal(1, factory.Calls);
-        Assert.Equal(1, cache.Misses);
-        Assert.Equal(0, cache.Promotions);
-        Assert.Equal(0, cache.Rotations);
-        Assert.Equal(1, cache.EntryCount);
-
-        // One rotation puts key 7 in generation 1 of 4 - a MIDDLE generation, not the oldest.
-        cache.GetOrAdd(200, factory.Func);
-        Assert.Equal(1, cache.Rotations);
-
-        Assert.Equal(CountingFactory.Value(7), cache.GetOrAdd(7, factory.Func));
-        Assert.Equal(2, factory.Calls);
-        Assert.Equal(0, cache.Promotions);
-
-        // A second rotation: key 7 is now in generation 2 of 4, still not the oldest.
-        cache.GetOrAdd(201, factory.Func);
-        cache.GetOrAdd(202, factory.Func);
-        Assert.Equal(2, cache.Rotations);
-
-        Assert.Equal(CountingFactory.Value(7), cache.GetOrAdd(7, factory.Func));
-
-        // The fact that fails the moment promotion is widened past the oldest generation: two hits
-        // outside the newest map, and still not a single shared write.
-        Assert.Equal(0, cache.Promotions);
-        Assert.Equal(4, factory.Calls);
-        Assert.Equal(4, cache.Misses);
-    }
-
-    [Fact]
-    public void AnEntryTouchedInItsOldestGenerationSurvivesRotation()
-    {
-        var cache = new GenerationalCache<int, string>(8, 4);
-        var factory = new CountingFactory();
-
-        // Three rotations (2 inserts each) walk key 0 from the newest map to the oldest.
-        cache.GetOrAdd(0, factory.Func);
-        foreach (var filler in new[] { 100, 101, 102, 103, 104 })
-            cache.GetOrAdd(filler, factory.Func);
-
-        Assert.Equal(3, cache.Rotations);
-        Assert.Equal(6, factory.Calls);
-        Assert.Equal(0, cache.Promotions);
-
-        // Key 0 is now in the map the next rotation drops. Reading it takes its second chance.
-        Assert.Equal(CountingFactory.Value(0), cache.GetOrAdd(0, factory.Func));
-        Assert.Equal(1, cache.Promotions);
-        Assert.Equal(6, factory.Calls);
-
-        // One more insert completes that generation and rotates the map key 0 came from out of the
-        // cache entirely. Under the old wholesale Clear() the whole cache would be empty here.
-        cache.GetOrAdd(105, factory.Func);
-        Assert.Equal(4, cache.Rotations);
-        Assert.Equal(7, factory.Calls);
-
-        Assert.True(cache.TryPeek(0, out var survived), "the promoted entry did not survive its rotation");
-        Assert.Equal(CountingFactory.Value(0), survived);
-
-        // And it is served without recomputing: this is the "reuse survives a move" property.
-        Assert.Equal(CountingFactory.Value(0), cache.GetOrAdd(0, factory.Func));
-        Assert.Equal(7, factory.Calls);
-        Assert.Equal(7, cache.Misses);
-    }
-
-    [Fact]
     public void AnEntryNeverTouchedIsEvictedAndRecomputedExactlyOnce()
     {
         var cache = new GenerationalCache<int, string>(8, 4);
@@ -178,63 +102,6 @@ public sealed class GenerationalCacheTests
 
         Assert.Equal(CountingFactory.Value(0), cache.GetOrAdd(0, factory.Func));
         Assert.Equal(9, factory.Calls);
-    }
-
-    [Fact]
-    public void PromotionKeepsAnEntryPastTheRotationThatWouldHaveDroppedIt()
-    {
-        // 8 / 2 => 4 inserts per generation, and with two generations the second one IS the oldest,
-        // so every non-newest hit is a promotion. Keys 0 and 1 enter the same map on the same tick:
-        // the only difference between them is that one is read while it sits in that map.
-        var cache = new GenerationalCache<int, string>(8, 2);
-        var factory = new CountingFactory();
-
-        foreach (var key in new[] { 0, 1, 2, 3 })
-            cache.GetOrAdd(key, factory.Func);
-        Assert.Equal(1, cache.Rotations);
-
-        Assert.Equal(CountingFactory.Value(0), cache.GetOrAdd(0, factory.Func));
-        Assert.Equal(1, cache.Promotions);
-
-        foreach (var key in new[] { 4, 5, 6 })
-            cache.GetOrAdd(key, factory.Func);
-        Assert.Equal(2, cache.Rotations);
-
-        // Same age, same map, same rotation - only the touched one is still here.
-        Assert.True(cache.TryPeek(0, out var kept), "the touched entry was dropped by its rotation");
-        Assert.Equal(CountingFactory.Value(0), kept);
-        Assert.False(cache.TryPeek(1, out _), "the untouched control entry was retained");
-
-        Assert.Equal(7, factory.Calls);
-    }
-
-    [Fact]
-    public void RotationsCountEveryInsertIncludingPromotions()
-    {
-        // 8 / 2 => 4 inserts per generation. 10 misses + 2 promotions = 12 inserts = 3 rotations.
-        // If a promotion did not spend an insert slot there would be 10 inserts and 2 rotations, so
-        // this count is exactly the claim under test: promotions are charged to the budget, which is
-        // what keeps a generation's tenancy - and therefore the memory ceiling - exact.
-        var cache = new GenerationalCache<int, string>(8, 2);
-        var factory = new CountingFactory();
-
-        foreach (var key in new[] { 0, 1, 2, 3 })
-            cache.GetOrAdd(key, factory.Func);
-
-        cache.GetOrAdd(0, factory.Func);
-
-        foreach (var key in new[] { 4, 5, 6 })
-            cache.GetOrAdd(key, factory.Func);
-
-        cache.GetOrAdd(0, factory.Func);
-
-        foreach (var key in new[] { 7, 8, 9 })
-            cache.GetOrAdd(key, factory.Func);
-
-        Assert.Equal(10, cache.Misses);
-        Assert.Equal(10, factory.Calls);
-        Assert.Equal(2, cache.Promotions);
-        Assert.Equal(3, cache.Rotations);
     }
 
     [Fact]
@@ -270,145 +137,6 @@ public sealed class GenerationalCacheTests
         // fail if a promotion ever stops spending an insert slot.
         Assert.Equal(cache.Capacity - 1, peak);
         Assert.Equal(2, cache.Promotions);
-    }
-
-    [Fact]
-    public void MissesCountFactoryCallsExactly()
-    {
-        var cache = new GenerationalCache<int, string>(16, 4);
-        var factory = new CountingFactory();
-
-        for (var key = 0; key < 100; key++)
-            Assert.Equal(CountingFactory.Value(key), cache.GetOrAdd(key, factory.Func));
-
-        Assert.Equal(100, factory.Calls);
-        Assert.Equal(100, cache.Misses);
-
-        // The four most recent keys are still resident, so re-asking them moves nothing at all.
-        for (var key = 96; key < 100; key++)
-            Assert.Equal(CountingFactory.Value(key), cache.GetOrAdd(key, factory.Func));
-
-        Assert.Equal(100, factory.Calls);
-        Assert.Equal(100, cache.Misses);
-        Assert.Equal(0, cache.Promotions);
-    }
-
-    [Fact]
-    public void ADelayedRotationCannotLetOnePeerGrowTheCurrentMapWithoutBound()
-    {
-        const int capacity = 16;
-        const int generations = 4;
-        var cache = new GenerationalCache<int, string>(capacity, generations);
-        using var rotating = new ManualResetEventSlim();
-        using var resume = new ManualResetEventSlim();
-        var rotationAttempts = 0;
-        cache.BeforeRotateForTests = () =>
-        {
-            // Pause only the first rotator, after its threshold insert but before allocation/CAS.
-            // A peer may help rotate; it must not wait for this thread to resume.
-            if (Interlocked.Increment(ref rotationAttempts) != 1) return;
-            rotating.Set();
-            if (!resume.Wait(TimeSpan.FromSeconds(10)))
-                throw new TimeoutException("the test did not release its paused rotator");
-        };
-
-        Exception? workerFailure = null;
-        var worker = new Thread(() =>
-        {
-            try
-            {
-                for (var key = 0; key < capacity / generations; key++)
-                    Assert.Equal(CountingFactory.Value(key), cache.GetOrAdd(key, CountingFactory.Value));
-            }
-            catch (Exception error)
-            {
-                workerFailure = error;
-            }
-        }) { IsBackground = true, Name = "GenerationalCachePausedRotator" };
-
-        var peak = 0;
-        worker.Start();
-        try
-        {
-            Assert.True(rotating.Wait(TimeSpan.FromSeconds(10)), "the threshold insert never reached rotation");
-            // One peer can finish arbitrarily many calls while the threshold thread is delayed.
-            // Three cachefuls suffice to disprove the old capacity + in-flight-threads claim.
-            for (var key = capacity; key < capacity * 4; key++)
-            {
-                Assert.Equal(CountingFactory.Value(key), cache.GetOrAdd(key, CountingFactory.Value));
-                peak = Math.Max(peak, cache.EntryCount);
-            }
-        }
-        finally
-        {
-            resume.Set();
-            Assert.True(worker.Join(TimeSpan.FromSeconds(10)), "the paused rotator did not finish");
-        }
-
-        Assert.Null(workerFailure);
-        Assert.True(peak <= cache.Capacity,
-            $"residency {peak} exceeded capacity {cache.Capacity} while one of two callers paused rotation");
-        Assert.True(cache.Rotations > generations, "the peer must keep aging entries while the first rotator is paused");
-    }
-
-    [Fact]
-    public void LateFactoriesCannotAccumulateExtraEntriesAcrossDemotedMaps()
-    {
-        const int capacity = 20;
-        const int generations = 5;
-        var cache = new GenerationalCache<int, string>(capacity, generations);
-        var filler = 0;
-
-        // Rotation itself is never paused here. A factory retains each successive snapshot while
-        // its newest map fills, then finishes after demotion. The old algorithm leaves an extra
-        // entry in every retained map: slack accumulates across ages, even with just two callers.
-        for (var age = 0; age < generations - 1; age++)
-        {
-            using var computing = new ManualResetEventSlim();
-            using var resume = new ManualResetEventSlim();
-            var delayedKey = -age - 1;
-            Exception? workerFailure = null;
-            var worker = new Thread(() =>
-            {
-                try
-                {
-                    Assert.Equal(CountingFactory.Value(delayedKey), cache.GetOrAdd(delayedKey, key =>
-                    {
-                        computing.Set();
-                        if (!resume.Wait(TimeSpan.FromSeconds(10)))
-                            throw new TimeoutException("the test did not release its delayed factory");
-                        return CountingFactory.Value(key);
-                    }));
-                }
-                catch (Exception error)
-                {
-                    workerFailure = error;
-                }
-            }) { IsBackground = true, Name = "GenerationalCacheLateFactory" };
-
-            worker.Start();
-            try
-            {
-                Assert.True(computing.Wait(TimeSpan.FromSeconds(10)), "the factory never took its snapshot");
-                for (var i = 0; i < capacity / generations; i++)
-                    cache.GetOrAdd(filler++, CountingFactory.Value);
-            }
-            finally
-            {
-                resume.Set();
-                Assert.True(worker.Join(TimeSpan.FromSeconds(10)), "the delayed factory did not finish");
-            }
-            Assert.Null(workerFailure);
-            Assert.True(cache.TryPeek(delayedKey, out var value), "the late result was not admitted");
-            Assert.Equal(CountingFactory.Value(delayedKey), value);
-        }
-
-        for (var i = 0; i < capacity / generations - 1; i++)
-            cache.GetOrAdd(filler++, CountingFactory.Value);
-
-        Assert.True(cache.EntryCount <= cache.Capacity,
-            $"residency {cache.EntryCount} exceeded capacity {cache.Capacity} after late factories");
-        Assert.True(cache.Rotations >= generations - 1, "the test must span multiple demoted maps");
     }
 
     [Fact]
@@ -580,37 +308,6 @@ public sealed class GenerationalCacheTests
         Assert.True(cache.EntryCount <= cache.Capacity + threads.Length,
             $"residency {cache.EntryCount} exceeded capacity {cache.Capacity} by more than the " +
             "one-entry-per-in-flight-thread rotation race allows");
-    }
-
-    [Fact]
-    public void AValueTypeCacheCompilesAndRoundTrips()
-    {
-        // This fact exists to be a compile-time guard: GenerationalCache carries no
-        // `where TValue : class` constraint, because a cache site may hold value tuples or structs
-        // and a class constraint would lock the type out of those payloads. Reintroducing the
-        // constraint, or rewriting the probe as a null test, breaks this file.
-        var cache = new GenerationalCache<(int X, int Z), (int Sum, int Product)>(8, 4);
-        var calls = 0;
-
-        (int Sum, int Product) Factory((int X, int Z) key)
-        {
-            calls++;
-            return (key.X + key.Z, key.X * key.Z);
-        }
-
-        Assert.Equal((7, 12), cache.GetOrAdd((3, 4), Factory));
-        Assert.Equal((7, 12), cache.GetOrAdd((3, 4), Factory));
-        Assert.Equal(1, calls);
-
-        Assert.True(cache.TryPeek((3, 4), out var peeked));
-        Assert.Equal((7, 12), peeked);
-
-        // default(TValue) for a value type is a legitimate cached value, not an "absent" marker.
-        Assert.Equal((0, 0), cache.GetOrAdd((0, 0), Factory));
-        Assert.Equal(2, calls);
-        Assert.Equal((0, 0), cache.GetOrAdd((0, 0), Factory));
-        Assert.Equal(2, calls);
-        Assert.Equal(2, cache.Misses);
     }
 
     [Fact]

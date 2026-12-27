@@ -77,10 +77,6 @@ internal sealed class ArcanaWorksRig : IDisposable
     /// <summary>Presses INFUSE; whether it was taken.</summary>
     public bool Infuse() => Works.TryInfuse(World.Manager, TableCell, true);
 
-    /// <summary>The orbs there are, wherever they went: on the table, dropped and in <paramref name="elsewhere"/>.</summary>
-    public int Orbs(ArcanaOrb gas, int elsewhere = 0) => Table.EmptyCount + (Table.FillingTier > 0 ? 1 : 0) + Table.Filled.Count
-        + Outlet.CountOf(EmptyOrb) + Outlet.CountOf(FilledOrb(gas)) + Outlet.Instances.Count + elsewhere;
-
     /// <summary>The units of <paramref name="gas"/> there are: in the glass, the orb on the table and every filled orb,
     /// dropped ones and <paramref name="elsewhere"/> more included.</summary>
     public int Units(ArcanaOrb gas, int elsewhere = 0) => Alembic.Gas.AmountOf(gas)

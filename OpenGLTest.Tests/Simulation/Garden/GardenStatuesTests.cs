@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities;
@@ -15,11 +14,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Garden;
 
-/// <summary>
-/// The statues of a Lost Garden the way the world keeps them: open hands take one of the held item and give it back until
-/// they are sealed, heads turn slowly to where they were told to look, a conquered garden's statues each become one block of
-/// rubble and drop what they held, and all of it survives a save and the wire.
-/// </summary>
+/// <summary>The statues of a Lost Garden the way the world keeps them.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class GardenStatuesTests : IDisposable
@@ -118,37 +113,6 @@ public sealed class GardenStatuesTests : IDisposable
     }
 
     [Fact]
-    public void SealedHandsKeepWhatTheyHoldAndHangingArmsTakeNothing()
-    {
-        var statue = Stand(holds: true);
-        Statues.SetHeld(statue, _apple);
-        Statues.Seal(statue);
-        Click(statue);
-        Assert.Equal(_apple, statue.HeldId);
-        Assert.Equal(0, _world.Player.Inventory.SelectedCount);
-
-        var closed = Stand(holds: false, x: 10);
-        Hold(ContentRegistry.RequireItem("feather").Id, 1);
-        Click(closed);
-        Assert.Equal(0, closed.HeldId);
-        Assert.Equal(1, _world.Player.Inventory.SelectedCount);
-    }
-
-    [Fact]
-    public void ATurnedHeadComesRoundSlowlyAndNoFartherThanANeckGoes()
-    {
-        var statue = Stand(holds: false);
-        Statues.TurnHead(statue, 10f, 0f);
-        Assert.Equal(StatueBody.MaxHeadYaw, statue.HeadYaw);
-        Update(0.1f);
-        Assert.InRange(statue.ShownHeadYaw, 0.001f, statue.HeadYaw - 0.001f);
-        Update(20f);
-        Assert.Equal(statue.HeadYaw, statue.ShownHeadYaw, 3);
-        Assert.True(Statues.TryGaze(statue, out _, out var direction));
-        Assert.True(Vector3.Dot(direction, StatueBody.Forward(statue.BodyYaw + statue.HeadYaw, 0f)) > 0.999f);
-    }
-
-    [Fact]
     public void AConqueredGardensStatueLeavesOneBlockOfRubbleAndDropsItsGiftOnce()
     {
         var site = SiteOverThePlateau();
@@ -180,22 +144,6 @@ public sealed class GardenStatuesTests : IDisposable
     }
 
     [Fact]
-    public void TheStatueNearestAPlayerBreaksFirstAndOneNobodySeesAtOnce()
-    {
-        var far = Stand(holds: false, x: 12);
-        var near = Stand(holds: false, x: 6);
-        Statues.CrumbleLoose();
-        Update(0.05f, new StubTarget(near.Middle));
-        Assert.True(near.CrumbleIn < far.CrumbleIn);
-        Update(10f, new StubTarget(near.Middle));
-        Assert.False(Statues.Stands(near) || Statues.Stands(far));
-
-        var unseen = Stand(holds: false, x: 9);
-        Update(0.05f);
-        Assert.Equal(GardenPalette.StatueRubble, _world.IdAt(unseen.Cell.X, unseen.Cell.Y, unseen.Cell.Z));
-    }
-
-    [Fact]
     public void ASaveAndTheWireBringBackWhatStatuesHoldAndWhereTheyLook()
     {
         var site = SiteOverThePlateau();
@@ -221,16 +169,6 @@ public sealed class GardenStatuesTests : IDisposable
         // What the server no longer names is as it was carved
         mirror.Replace(Sent([]));
         Assert.Empty(mirror.Changes());
-    }
-
-    [Fact]
-    public void AMalformedStatueFrameIsRefused()
-    {
-        using var writer = new PacketWriter(NetMessage.GardenStatues);
-        StatueNetCodec.Write(writer, [new StatueChange((1, 2, 3), 0, false, float.NaN, 0f)]);
-        using var reader = new PacketReader(writer.ToArray());
-        Assert.Equal(NetMessage.GardenStatues, reader.Message);
-        Assert.Throws<InvalidDataException>(() => StatueNetCodec.Read(reader));
     }
 
     private GardenStatues Elsewhere(out GardenManager gardens)

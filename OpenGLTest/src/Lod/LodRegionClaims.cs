@@ -292,9 +292,6 @@ internal sealed class LodRegionClaims
     /// <summary>Drops a worker's claim on a region, making it takeable again. Idempotent.</summary>
     internal void ReleaseRegion((int Level, int X, int Z) key) => _building.TryRemove(key, out _);
 
-    /// <summary>Test seam: how many finished builds are waiting for the main thread's drain.</summary>
-    internal int PendingUploadCount => _completedMeshes.Count;
-
     /// <summary>Test seam: lets a test play the main thread's drain without a GL context.</summary>
     internal bool TryTakeCompletedMesh(out LodMeshData data) => _completedMeshes.TryDequeue(out data!);
 

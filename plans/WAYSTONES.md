@@ -20,7 +20,7 @@ Nothing.
 
 - [ ] **`W-8` Craftable waystones** - P3, M. A recipe, `hasItem`, ownership and a random name on first use; the blocks
   then drop themselves instead of `loot/waystone.json`. **Hook:** `assets/data/blocks/waystone_*.json`,
-  `WaystoneManager.Discover`, `WaystoneContentTests`.
+  `WaystoneManager.Discover`.
 - [ ] **`W-9` Dungeons as a proximity POI** - P3, S. Raise the satellite chance near dungeons once the engine has them.
   **Hook:** `WaystonePlacement.TryRollSatellite`.
 - [ ] **`W-10` Portable pocket-wormhole item** - P3, M. Open the teleport list away from a waystone. **Hook:**

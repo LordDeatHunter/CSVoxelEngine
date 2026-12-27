@@ -15,9 +15,6 @@ internal static class FishingFixture
     public static Item[] Baits => ItemRegistry.All.Where(i => i.Bait != null && Inventory.CategoryOf(i.Id) != null)
         .OrderBy(i => i.Id).ToArray();
 
-    public static Item NotBait => ItemRegistry.All.First(i => i.Bait == null && i.Rod == null
-        && Inventory.CategoryOf(i.Id) == Inventory.CategoryOf(Baits[0].Id));
-
     /// <summary>An empty inventory with a new rod in hand.</summary>
     public static Inventory HoldingRod()
     {

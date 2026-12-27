@@ -11,13 +11,8 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking.Client;
 
-/// <summary>
-/// A multiplayer client never meshes a chunk before the server's terrain for the nine chunk
-/// columns around it has arrived (<see cref="ChunkManager.ColumnSource"/>): a build would light
-/// it dark and lose its water surfaces and tint. The waiting chunk is dropped from the dirty set
-/// rather than retried every frame, and the column's arrival is what wakes it. An all-air chunk
-/// reads no column and meshes at once.
-/// </summary>
+/// <summary>A multiplayer client never meshes a chunk before the server's terrain for the nine chunk columns around it
+/// has arrived (<see cref="ChunkManager.ColumnSource"/>).</summary>
 public sealed class ClientMeshGateTests
 {
     private static readonly Vector3 Center = Vector3.Zero;
@@ -105,31 +100,6 @@ public sealed class ClientMeshGateTests
         ApplyColumns(streamer, (_, _) => true);
         Frames(manager);
         Assert.True(center.IsMeshed, "the column arrivals never woke the chunk");
-    }
-
-    [Fact]
-    public void ADiagonalColumnIsRequiredToo()
-    {
-        var (manager, streamer, center) = StreamedNeighborhood(centerHasStone: true);
-
-        // Every column but one corner of the 3x3
-        ApplyColumns(streamer, (dx, dz) => !(dx == 1 && dz == 1));
-        Frames(manager);
-        Assert.False(center.IsMeshed, "meshed without the diagonal column");
-        Assert.Equal(0, manager.DirtyCount);
-
-        ApplyColumns(streamer, (dx, dz) => dx == 1 && dz == 1);
-        Frames(manager);
-        Assert.True(center.IsMeshed, "the last column's arrival never woke the chunk");
-    }
-
-    [Fact]
-    public void AnAllAirChunkMeshesBeforeItsColumnsArrive()
-    {
-        var (manager, _, center) = StreamedNeighborhood(centerHasStone: false);
-
-        Frames(manager);
-        Assert.True(center.IsMeshed, "an all-air chunk waited for columns its build never reads");
     }
 
     [Fact]

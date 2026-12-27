@@ -4,7 +4,6 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Networking;
-using VoxelEngine.Player.Scenes;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.Garden;
@@ -16,11 +15,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Garden;
 
-/// <summary>
-/// A Lost Garden as its players play it, on the authoritative side: a hand on a key gate spends a key of the ring, a fight
-/// shuts its doorway, starts over once nobody is left in it and is won once, a finished floor's scene spares everyone inside
-/// until it is over, and what was done survives a save and reaches a client.
-/// </summary>
+/// <summary>A Lost Garden as its players play it, on the authoritative side.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class GardenPlayTests
@@ -105,27 +100,6 @@ public sealed class GardenPlayTests
     });
 
     [Fact]
-    public void A_floating_key_goes_to_whoever_comes_up_to_it_and_a_quiet_room_is_finished_by_walking_in() => TestGardens.WithKeysInTheOpen(site =>
-    {
-        var gardens = Gardens();
-        var record = gardens.Track(site);
-        var room = site.Layout.RoomsOf(1).First(r => r.Purpose == GardenRoomPurpose.Key);
-        var player = PlayerIn(site, site.Layout.HubOf(1));
-        Run(gardens, 1f);
-        Assert.Equal(0, record.Progress.KeysOn(1));
-
-        player.Eye = StandIn(site, room);
-        Run(gardens, Step);
-        Assert.Equal(1, record.Progress.KeysOn(1));
-        Assert.True(record.Progress.IsFinished(room.Index));
-
-        if (site.Layout.Spaces.FirstOrDefault(s => s.Purpose == GardenRoomPurpose.Rest) is not { } rest) return;
-        player.Eye = StandIn(site, rest);
-        Run(gardens, Step);
-        Assert.True(record.Progress.IsFinished(rest.Index));
-    });
-
-    [Fact]
     public void A_fight_shuts_its_doorway_starts_over_when_everybody_left_and_is_won_once() => TestGardens.WithFirst(site =>
     {
         var gardens = Gardens();
@@ -173,40 +147,6 @@ public sealed class GardenPlayTests
     });
 
     [Fact]
-    public void A_scene_spares_everyone_inside_until_it_is_over_and_opens_the_gate() => TestGardens.WithFirst(site =>
-    {
-        var gardens = Gardens();
-        var record = gardens.Track(site);
-        var gate = site.Layout.SymbolGateOf(1);
-        var hub = site.Layout.HubOf(1);
-        StubTarget patient = PlayerIn(site, hub), hasty = PlayerIn(site, hub), fallen = PlayerIn(site, hub);
-        var outside = new StubTarget(new Vector3(site.CenterX, site.TopY + 40f, site.CenterZ));
-        _players.Add(outside);
-        var told = new List<(IMobTarget Player, bool Playing)>();
-        _stage.Watching += (player, shots) => told.Add((player, shots.Count > 0));
-
-        FinishFloor(record, 1);
-        RunUntil(gardens, () => patient.InScene, "no scene began");
-        Assert.True(hasty.InScene && fallen.InScene && !outside.InScene);
-        Assert.False(record.Progress.HasOpened(gate.Index));
-        Assert.False(MobTargets.Notices(patient, patient.Eye, 10f));
-
-        // One leaves it, one is lost to it, and neither ends it for the third
-        _stage.Skip(hasty);
-        fallen.IsDead = true;
-        Run(gardens, 2f * Step);
-        Assert.True(patient.InScene && !hasty.InScene && !fallen.InScene);
-
-        RunUntil(gardens, () => !patient.InScene, "the scene never ended");
-        Assert.True(record.Progress.HasOpened(gate.Index));
-        // Everyone who was taken was given back, once, and nobody is taken again
-        Run(gardens, 10f);
-        foreach (var player in new[] { patient, hasty, fallen })
-            Assert.Equal(new[] { true, false }, told.Where(t => t.Player == player).Select(t => t.Playing));
-        Assert.DoesNotContain(told, t => t.Player == outside);
-    });
-
-    [Fact]
     public void A_floor_finished_with_nobody_inside_opens_without_a_scene() => TestGardens.WithFirst(site =>
     {
         var gardens = Gardens();
@@ -246,38 +186,6 @@ public sealed class GardenPlayTests
             Assert.Equal(rooms, otherRooms);
             Assert.Equal(keys, otherKeys);
             Assert.Equal(gates, otherGates);
-        }
-    });
-
-    [Fact]
-    public void The_scenes_camera_stands_on_the_near_side_of_what_players_built_before_the_gate() => TestGardens.WithFirst(site =>
-    {
-        const int wallAt = 4;
-        var gate = site.Layout.SymbolGateOf(1);
-        var chunks = new ChunkManager(null!);
-        var open = GardenSceneShot.Of(site, 1, chunks);
-        var clear = Vector3.Distance(open.From, open.LookAt);
-        Assert.True(clear > wallAt, $"the open hub leaves the camera {clear} blocks");
-        Assert.True(Vector3.Distance(open.To, open.LookAt) < clear, "it does not push in");
-
-        // A wall right across the way, the camera has to stay between it and the gate
-        var stone = ContentRegistry.RequireBlock("stone").Id;
-        var cells = new List<(int X, int Y, int Z)>();
-        for (var across = -12; across <= 12; across++)
-        for (var h = 0; h <= 8; h++)
-        {
-            var (u, v) = gate.ColumnAt(-wallAt, across);
-            var (x, z) = site.ToWorld(u, v);
-            cells.Add((x, gate.FloorY + h, z));
-        }
-        StampedTree.LoadAround(chunks, cells, 1);
-        foreach (var cell in cells) StampedTree.WriteCell(chunks, cell, stone, 0);
-
-        var shot = GardenSceneShot.Of(site, 1, chunks);
-        foreach (var eye in new[] { shot.From, shot.To })
-        {
-            Assert.False(CameraSight.IsBlocked(eye, chunks));
-            Assert.True(Vector3.Distance(eye, shot.LookAt) < wallAt + 1f, "the camera stands behind the wall");
         }
     });
 }

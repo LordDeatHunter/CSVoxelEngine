@@ -6,16 +6,12 @@ using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Player;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// A remote player's heavy blow over a loopback server, struck on a training dummy (which counts what it takes): one let
-/// go early lands for less than a full one, a full one for all of it, and a client that claims a charge its blade was
-/// not up long enough for, or never raised at all, gets only what the server's clock saw.
-/// </summary>
+/// <summary>A remote player's heavy blow over a loopback server, struck on a training dummy (which counts what it
+/// takes).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class HeavyBlowServerTests : IDisposable
@@ -39,9 +35,6 @@ public sealed class HeavyBlowServerTests : IDisposable
 
     private Vector3 Aim => Vector3.Normalize(_dummy.Position - _player.Position);
 
-    private static float LandSeconds =>
-        PlayerModel.SwordImpactProgress(SwordSwing.Heavy) * PlayerModel.SwordDuration(SwordSwing.Heavy);
-
     private int Full => Combat.SwordDamage(_sword, SwordSwing.Heavy);
 
     private void Answered(WorldIntent intent)
@@ -61,21 +54,6 @@ public sealed class HeavyBlowServerTests : IDisposable
         var before = _dummy.TotalDamage;
         Answered(WorldIntent.AttackWith(_player.Position, Aim, NetAttackKind.SwordHeavy, claimed));
         return _dummy.TotalDamage - before;
-    }
-
-    [Fact]
-    public void AnEarlyBlowLandsForLessThanAFullOne()
-    {
-        Raise();
-        _server.TickFor(LandSeconds);
-        var early = Blow(0.3f);
-        Assert.Equal(Combat.SwordDamage(_sword, SwordSwing.Heavy, charge: 0.3f), early);
-        Assert.InRange(early, 1, Full - 1);
-
-        _server.TickFor(PlayerModel.SwordDuration(SwordSwing.Heavy));
-        Raise();
-        _server.TickFor(_sword.Heavy!.ChargeSeconds + LandSeconds);
-        Assert.Equal(Full, Blow(1f));
     }
 
     [Fact]

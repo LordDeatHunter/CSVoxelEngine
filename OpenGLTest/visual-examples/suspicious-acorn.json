@@ -14,7 +14,7 @@
     {"op": "fly", "on": true},
     {"op": "teleport", "pos": [0.5, 22.62, -8.5], "yaw": 90, "pitch": -8},
     {"op": "wait", "seconds": 8},
-    {"op": "give", "item": "item/suspicious_acorn", "slot": 1},
+    {"op": "give", "block": "item/suspicious_acorn", "slot": 1},
     {"op": "select", "slot": 1},
     {"op": "wait", "seconds": 0.5},
     {"op": "screenshot", "name": "held"},

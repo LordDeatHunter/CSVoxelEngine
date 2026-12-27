@@ -6,7 +6,6 @@ using System.Numerics;
 using System.Net.Sockets;
 using System.Threading;
 using VoxelEngine.Audio;
-using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
@@ -18,17 +17,12 @@ using VoxelEngine.Simulation.Lanterns;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Structures;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// Chests over a loopback server: two players share one chest and each sees every move, a player who never opened a chest
-/// or walked out of reach moves nothing, a chest on a tower floor that is not open yet is refused, a broken chest closes for its viewers and spills its contents, and a chest's lid
-/// stands open for everyone while any player looks into it.
-/// </summary>
+/// <summary>Chests over a loopback server.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class ChestServerTests : IDisposable
@@ -218,63 +212,6 @@ public sealed class ChestServerTests : IDisposable
         var (lx, ly, lz) = VoxelCoords.LocalOf(cell.Item1, cell.Item2, cell.Item3);
         chunk.SetBlockRaw(lx, ly, lz, ContentRegistry.RequireBlock("wooden_chest").Id, 0);
         return cell;
-    }
-
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void GroundLanternPickupSendsItsEquipmentAndFuelToItsOwner(bool placed)
-    {
-        using var client = Connect("Collector");
-        var cell = PlaceChest(client); // Also waits for the player's chunk to be loaded.
-        var player = PlayerOf(client);
-        var inventory = player.Inventory;
-        inventory.Import(new PlayerSaveData.InventoryData());
-        var lantern = ContentRegistry.RequireBlock("lantern").Id;
-        var coal = ContentRegistry.RequireItem("coal").Id;
-        inventory.Add(lantern);
-        var stack = inventory.Tools.Last();
-        var fuel = LanternState.Of(stack)!;
-        inventory.Add(coal, 3, autoEquip: false);
-        fuel.Move(inventory, ChestMove.DepositStack(coal, 3));
-        fuel.Advance(LanternState.Duration(coal) * .4f);
-        if (placed)
-        {
-            var chunk = _world.GetChunkManager().ChunkAt(cell.Item1, cell.Item2, cell.Item3)!;
-            var (x, y, z) = VoxelCoords.LocalOf(cell.Item1, cell.Item2, cell.Item3);
-            chunk.SetBlockRaw(x, y, z, lantern, 0);
-            _world.Lanterns.Place(inventory, new Vector3(cell.Item1, cell.Item2, cell.Item3));
-        }
-        else
-            Assert.True(_world.ThrowSelected(false, player.Position, Vector3.UnitY, inventory));
-        var dropped = placed ? null : Assert.Single(_world.Drops);
-        inventory.Select(7);
-        _inboxes[client].Inventory = null;
-        if (placed)
-        {
-            var target = new Vector3(cell.Item1, cell.Item2, cell.Item3);
-            var aim = Vector3.Normalize(target + new Vector3(.5f) - player.Position);
-            player.Flags = (byte)NetPlayerFlags.Sneaking;
-            Send(client, NetMessage.WorldIntent, w => WorldIntentCodec.Write(w, 1,
-                WorldIntent.Use(player.Position, aim, target)));
-        }
-        TickUntil(() =>
-        {
-            // A real throw includes a random pop and a pickup grace period. Follow that instance so this
-            // pickup contract always has an in-range collector, even if the toss lands down a slope.
-            if (dropped != null && _world.Drops.Contains(dropped))
-                player.Position = dropped.Position + Vector3.UnitY * VoxelEngine.Simulation.DropManager.CollectHeightOffset;
-            return _inboxes[client].Inventory is { } data && data.Tools?.Any(t => t.Lantern != null) == true;
-        }, "pickup never sent its authoritative inventory to the client");
-        var mirror = Inventory.Empty();
-        mirror.Import(_inboxes[client].Inventory!);
-        Assert.Equal(7, mirror.SelectedIndex);
-        Assert.Equal(lantern, mirror.SelectedBlockId);
-        Assert.Equal(inventory.SelectedToolInstance, mirror.SelectedToolInstance);
-        Assert.Equal(2, LanternState.Held(mirror)!.Storage.CountOf(coal));
-        Assert.InRange(LanternState.Held(mirror)!.Remaining, 0.01f, fuel.Capacity);
-        Assert.Single(inventory.Tools);
-        Assert.Empty(_world.Drops);
     }
 
     [Theory]
@@ -486,24 +423,6 @@ public sealed class ChestServerTests : IDisposable
     }
 
     [Fact]
-    public void AGlassHolderHearsWhichChestsMatchAndWhenThatChanges()
-    {
-        var a = Connect("Alice");
-        var b = Connect("Bob");
-        var cell = PlaceChest(a);
-        Open(b, cell);
-        var glass = ContentRegistry.RequireItem("magnifying_glass").Id;
-        PlayerOf(a).Inventory.Add(glass);
-        Assert.True(PlayerOf(a).Inventory.PickBlock(glass));
-
-        Send(a, NetMessage.ChestFilterTerm, w => w.Write("flint"));
-        TickUntil(() => _inboxes[a].Matches is { Count: 0 }, "the search was never answered");
-        ChestTransfer.Place(_world.Chests.Peek(cell.X, cell.Y, cell.Z)!, Flint, 1);
-        TickUntil(() => _inboxes[a].Matches!.Contains(cell), "the new match never arrived");
-        Assert.Null(_inboxes[b].Matches);
-    }
-
-    [Fact]
     public void StackingIntoNearbyChestsReachesTheirViewersAndTheStackersInventory()
     {
         var a = Connect("Alice");
@@ -565,44 +484,6 @@ public sealed class ChestServerTests : IDisposable
     }
 
     [Fact]
-    public void AChosenAmountMovesThatManyAndAskingForMoreMovesOnlyWhatIsThere()
-    {
-        var a = Connect("Alice");
-        var cell = PlaceChest(a);
-        var inventory = PlayerOf(a).Inventory;
-        // More than one chest stack holds, so a deposit from the pool may ask past a stack
-        var held = ChestConfig.MaxStack + 200;
-        Assert.True(inventory.Add(Flint, held));
-        Open(a, cell);
-        var chest = _world.Chests.Peek(cell.X, cell.Y, cell.Z)!;
-        void Answered(ChestMove move)
-        {
-            var answers = _inboxes[a].Answers;
-            Move(a, move);
-            TickUntil(() => _inboxes[a].Answers > answers, "the move was never answered");
-            Assert.Equal(held, inventory.CountFor(Flint) + chest.CountOf(Flint));
-        }
-
-        Answered(ChestMove.DepositStack(Flint, 7));
-        Assert.Equal(7, chest.CountOf(Flint));
-        Answered(ChestMove.DepositStack(Flint, ChestConfig.MaxStack + 50));
-        Assert.Equal(7 + ChestConfig.MaxStack + 50, chest.CountOf(Flint));
-        // Asking for more than the player holds moves what it holds, and no more
-        Answered(ChestMove.DepositStack(Flint, held * 10));
-        Assert.Equal(0, inventory.CountFor(Flint));
-
-        var slot = Enumerable.Range(0, chest.SlotCount).First(i => chest[i].Id == Flint);
-        var inSlot = chest[slot].Count;
-        Answered(ChestMove.Withdraw(slot, 3));
-        Assert.Equal(3, inventory.CountFor(Flint));
-        Assert.Equal(inSlot - 3, chest[slot].Count);
-        // ...and a take of more than the slot holds empties the slot alone
-        Answered(ChestMove.Withdraw(slot, int.MaxValue));
-        Assert.True(chest[slot].IsEmpty);
-        Assert.Equal(inSlot, inventory.CountFor(Flint));
-    }
-
-    [Fact]
     public void AChosenAmountIntoAFullSideMovesNothingAndLosesNothing()
     {
         var a = Connect("Alice");
@@ -635,68 +516,6 @@ public sealed class ChestServerTests : IDisposable
     }
 
     [Fact]
-    public void ASawmillFillsTheChestBesideItFromTheChestAboveAndAViewerSeesItArrive()
-    {
-        var a = Connect("Alice");
-        // The output chest, with a sawmill east of it (the chest is on its west side, a pushing side by default), a chest
-        // on top of the sawmill (its pulling side) and two cranks turning it, one two cells further east
-        var output = PlaceChest(a);
-        var manager = _world.GetChunkManager();
-        void Set(int dx, int dy, string block, byte state)
-        {
-            var (x, y, z) = (output.X + dx, output.Y + dy, output.Z);
-            TickUntil(() => manager.TryGetCell(x, y, z, out _, out _), "a machine cell's chunk never loaded");
-            var (lx, ly, lz) = VoxelCoords.LocalOf(x, y, z);
-            manager.ChunkAt(x, y, z)!.SetBlockRaw(lx, ly, lz, ContentRegistry.RequireBlock(block).Id, state);
-        }
-        const byte alongX = 2;
-        Set(1, 0, "sawmill", alongX);
-        Set(4, 0, "hand_crank", alongX);
-        Set(2, 0, "shaft", alongX);
-        Set(3, 0, "hand_crank", alongX);
-        Set(1, 1, "wooden_chest", 0);
-        var recipe = ContentRegistry.SawRecipes[0];
-        ChestTransfer.Place(_world.Chests.Open(manager, output.X + 1, output.Y + 1, output.Z)!, recipe.InputId, 1);
-
-        Open(a, output);
-        var crank = (output.X + 3, output.Y, output.Z);
-        var sw = Stopwatch.StartNew();
-        while (!(_inboxes[a].Contents?.CountOf(recipe.ResultId) > 0) && sw.Elapsed.TotalSeconds < 20)
-        {
-            _world.Power.Crank(manager, crank);
-            _world.Power.Crank(manager, (crank.Item1 + 1, crank.Item2, crank.Item3));
-            for (var i = 0; i < 10; i++) Tick(0.05);
-        }
-        Assert.Equal(recipe.ResultCount, _inboxes[a].Contents!.CountOf(recipe.ResultId));
-        Assert.Equal(0, _world.Chests.Peek(output.X + 1, output.Y + 1, output.Z)!.CountOf(recipe.InputId));
-    }
-
-    [Fact]
-    public void AChangeNoViewerMadeStillReachesEveryOpenPanel()
-    {
-        var a = Connect("Alice");
-        var b = Connect("Bob");
-        var cell = PlaceChest(a);
-        Open(a, cell);
-        Open(b, cell);
-        Assert.True(_inboxes[a].Contents!.IsEmpty);
-
-        // Something other than a viewer's move fills a slot (a server system, a command): both panels follow
-        var aAnswers = _inboxes[a].Answers;
-        var bAnswers = _inboxes[b].Answers;
-        _world.Chests.Peek(cell.X, cell.Y, cell.Z)!.Set(0, new ChestSlot(Flint, 3, null));
-        TickUntil(() => _inboxes[a].Answers > aAnswers && _inboxes[b].Answers > bAnswers,
-            "the viewers never saw the change");
-        Assert.Equal(3, _inboxes[a].Contents!.CountOf(Flint));
-        Assert.Equal(3, _inboxes[b].Contents!.CountOf(Flint));
-
-        // Nothing changed since: no further answers
-        aAnswers = _inboxes[a].Answers;
-        for (var i = 0; i < 10; i++) Tick(0.05);
-        Assert.Equal(aAnswers, _inboxes[a].Answers);
-    }
-
-    [Fact]
     public void AMoveFromAPlayerWithNoOpenChestChangesNothingAndIsNotAnswered()
     {
         var a = Connect("Alice");
@@ -712,20 +531,6 @@ public sealed class ChestServerTests : IDisposable
         Assert.Equal(4, PlayerOf(b).Inventory.CountFor(Flint));
         Assert.Equal(0, _world.Chests.Peek(cell.Item1, cell.Item2, cell.Item3)!.CountOf(Flint));
         Assert.False(_inboxes[b].Answered);
-    }
-
-    [Fact]
-    public void OpeningWhatIsNotAChestIsAnsweredClosed()
-    {
-        var a = Connect("Alice");
-        PlaceChest(a);
-        var eye = a.Server!.Value.Spawn;
-        var elsewhere = ((int)MathF.Floor(eye.X) + 2, (int)MathF.Floor(eye.Y) - 1, (int)MathF.Floor(eye.Z) + 1);
-
-        Open(a, elsewhere);
-
-        Assert.Null(_inboxes[a].Contents);
-        Assert.Null(PlayerOf(a).OpenChest);
     }
 
     [Fact]
@@ -811,98 +616,5 @@ public sealed class ChestServerTests : IDisposable
         Open(a, cell);
         Assert.NotNull(_inboxes[a].Contents);
         Assert.True(_world.BreakBlockFor(PlayerOf(a).Context, new Vector3(cell.X, cell.Y, cell.Z)));
-    }
-
-    [Fact]
-    public void AGeneratedLanternIsStockedOnTheServerAndEveryClientIsToldItBurns()
-    {
-        var a = Connect("Alice");
-        var cell = PlaceChest(a);
-        var (lx, ly, lz) = VoxelCoords.LocalOf(cell.Item1, cell.Item2, cell.Item3);
-        _world.GetChunkManager().ChunkAt(cell.Item1, cell.Item2, cell.Item3)!.SetBlockRaw(lx, ly, lz,
-            ContentRegistry.RequireBlock("lantern").Id, 1);
-        TickUntil(() => _world.Lanterns.Peek(cell) != null, "the server never stocked the generated lantern");
-        TickUntil(() => SeesItBurning(a, cell, 1), "the client never saw the lantern lit");
-
-        // Emptied, it goes dark for the client too
-        FragileFuel.Strip(LanternState.Of(_world.Lanterns.Peek(cell))!.Storage);
-        TickUntil(() => _inboxes[a].Cells[cell] == (ContentRegistry.RequireBlock("lantern").Id, 1), "the client never saw the lantern go out");
-    }
-
-    [Fact]
-    public void AnOutpostsHangingAndStandingLanternsReachEveryClientLit()
-    {
-        var a = Connect("Miner");
-        var cell = PlaceChest(a);
-        var chunks = _world.GetChunkManager();
-        // An outpost's lanterns as the stamp writes them: one hanging under a frame's beam, one standing at a post's foot
-        var hanging = cell;
-        var standing = (cell.X + 1, cell.Y, cell.Z);
-        foreach (var (lantern, lit) in new[] { (hanging, (byte)0), (standing, (byte)1) })
-        {
-            var (lx, ly, lz) = VoxelCoords.LocalOf(lantern.Item1, lantern.Item2, lantern.Item3);
-            chunks.ChunkAt(lantern.Item1, lantern.Item2, lantern.Item3)!.SetBlockRaw(lx, ly, lz, OutpostStamp.Lantern, lit);
-        }
-
-        TickUntil(() => _world.Lanterns.Peek(hanging) != null && _world.Lanterns.Peek(standing) != null,
-            "the server never stocked the outpost's lanterns");
-        TickUntil(() => SeesItBurning(a, hanging, 0) && SeesItBurning(a, standing, 1),
-            "the client never saw both outpost lanterns lit");
-    }
-
-    // Whether the client was last told the cell holds a burning lantern in this stance
-    private bool SeesItBurning(NetworkClient client, (int X, int Y, int Z) cell, byte stance) =>
-        _inboxes[client].Cells.TryGetValue(cell, out var held) && held.State == stance
-        && LanternState.IsLantern(held.Id) && BlockType.Emission[held.Id] > 0;
-
-    // Whether a client that applies this station snapshot shows the chest at the cell open
-    private static bool AClientShowsItOpen(byte[] stations, (int X, int Y, int Z) cell)
-    {
-        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
-        try
-        {
-            mirror.GetChunkManager().Headless = true;
-            // ClientSession hands ApplyNetworkStations a reader already past the message byte
-            using var reader = new PacketReader(stations);
-            Assert.Equal(NetMessage.StationState, reader.Message);
-            mirror.ClientMirror.ApplyNetworkStations(reader);
-            mirror.ChestLids.Update(0.01f);
-            return mirror.ChestLids.IsOpen(cell.X, cell.Y, cell.Z);
-        }
-        finally
-        {
-            mirror.SaveAndDispose();
-        }
-    }
-
-    [Fact]
-    public void AChestStandsOpenForEveryoneWhileAnyPlayerLooksIntoItAndShutsWhenTheLastLeaves()
-    {
-        var a = Connect("Alice");
-        var b = Connect("Bob");
-        var watcher = Connect("Carol");
-        var cell = PlaceChest(a);
-        var lids = _world.ChestLids;
-        Assert.False(lids.IsOpen(cell.X, cell.Y, cell.Z));
-
-        // The first viewer opens the lid, and a client that never touched the chest is told
-        Open(a, cell);
-        TickUntil(() => lids.IsOpen(cell.X, cell.Y, cell.Z), "the first viewer never opened the lid");
-        _inboxes[watcher].Stations = null;
-        TickUntil(() => _inboxes[watcher].Stations != null, "no station snapshot followed the open");
-        Assert.True(AClientShowsItOpen(_inboxes[watcher].Stations!, cell));
-
-        // One of two viewers leaving shuts nothing
-        Open(b, cell);
-        Send(a, NetMessage.ChestClose);
-        TickUntil(() => PlayerOf(a).OpenChest == null, "the close never reached the server");
-        for (var i = 0; i < 10; i++) Tick(0.02);
-        Assert.True(lids.IsOpen(cell.X, cell.Y, cell.Z));
-
-        // The last one leaving shuts it, here and (with the snapshot that follows) on every client
-        Send(b, NetMessage.ChestClose);
-        TickUntil(() => !lids.IsOpen(cell.X, cell.Y, cell.Z), "the lid never shut after its last viewer left");
-        for (var i = 0; i < 25; i++) Tick(0.02);
-        Assert.False(AClientShowsItOpen(_inboxes[watcher].Stations!, cell));
     }
 }

@@ -54,7 +54,7 @@ shapes `projectile`, `orb`, `beam`, `aura` and `self`, the modifiers `power` (ra
 `range` (lengthens flight and raises cost) and `expanse` (widens radii), and the triggers `burst`, `arc`
 (a chain of 1), `fork` (a chain of 3, `advanced`) and `conduit` (the payload, `advanced`); everything else
 is tagged `basic`. An element, a shape and at most one modifier cost 20-40% of the starting pool (the
-`ManaConfig` design rule). `SpellRecipeTests`, `SpellPartLoaderTests`.
+`ManaConfig` design rule).
 
 **Designs and stages.** What a staff slot holds is a `SpellDesign`: one or more stages, each a
 `SpellRecipe`. The first stage is what the cast delivers; every later one is the payload the stage before
@@ -78,7 +78,7 @@ for one by a reagent of the slot's bound spell, refuses the bind when the invent
 items, and spends them on success. A rebind that keeps a reagent pays nothing more, clearing a slot
 refunds nothing, and creative pays nothing. Shipped: `feather` (speed, range), `slimeball` (radius),
 `crystal` (damage), `spider_silk` (+1 chain target), `ember_shard` (effect duration), `jellyfish_gel`
-(cost), `cloud_shard` (range). `ReagentCostTests`, `SpellRecipeTests`.
+(cost), `cloud_shard` (range). `ReagentCostTests`.
 
 **What a cast does (MG-5).** `Magic/SpellEffects` (owned by `World`, built only where the world is
 authoritative, so never on a client) is the `World.SpellEffect` hook: it starts a `SpellRun` (the caster,
@@ -118,8 +118,8 @@ element's `glow` share to the bloom's glow buffer, and the **flares** (`SpellFla
 `SpellBeamRibbon` and `SpellFlare.Build` narrow an end right at the camera to `SpellConfig.NearSizeShare` of its distance,
 so the staff in the first-person hand never fills the view. `visual-examples/spell-beams.json` (`VOXEL_TIME=147`) films a
 fire, a frost and a nature beam, `visual-examples/staff-beam-sweep.json` a held beam swept across the view in first
-person and from the shoulder camera. `SpellBeamsTests`. Known gaps: bolts are not saved, and a
-frostburned body over lava crusts it. `SpellImpactRulesTests`, `SpellProjectileTests`, `SpellEffectsTests`,
+person and from the shoulder camera. Known gaps: bolts are not saved, and a
+frostburned body over lava crusts it. `SpellEffectsTests`,
 `SpellStagesTests`.
 
 **The staff's tip and the aim rule.** A staff's model names the point its magic leaves: a Blockbench locator called
@@ -128,8 +128,7 @@ staff with no model the grip). `Magic/Tip/StaffTip` carries it into the world th
 with (`HeldItemPose.SpriteMatrix`), so an effect placed there sits on the drawn head in first person, from the shoulder
 camera and on a remote player: `StaffTips.Local()` for the local player, `StaffTips.Of(RemotePlayer)` for a remote one.
 The authoritative side has no drawn hand, so `StaffTip.Rest` poses a settled twin of the body (per hand, resting or
-holding a channel) from the caster's eye and look; it is close to the drawn tip, not equal (`StaffTipTests` holds it
-within the arm's own gesture), and `StaffTips.Of(PlayerContext, staff)` picks the drawn tip for the local camera and the
+holding a channel) from the caster's eye and look; it is close to the drawn tip, not equal, and `StaffTips.Of(PlayerContext, staff)` picks the drawn tip for the local camera and the
 twin for everyone else. The cast carries the tip as `SpellCast.Tip`.
 
 `SpellAim.Resolve` is the one aim rule, used by the real delivery (`SpellEffects.Fire`), a client's preview and every
@@ -137,7 +136,7 @@ drawn beam: the **target** is where a spell flown from the eye along the look st
 range), and the spell leaves the **tip toward that target**, so it lands under the crosshair with no kink. It leaves from
 just ahead of the eye along the look instead (`SpellAim.FromTip` false) when there is no tip, when the way from the eye
 to the tip is shut (the tip pokes into a wall, so nothing is cast through it), or when the way from the tip stops more
-than `SpellConfig.AimLandingSlackBlocks` short of the target (a corner the crosshair clears). `SpellAimTests`. A cast's
+than `SpellConfig.AimLandingSlackBlocks` short of the target (a corner the crosshair clears). A cast's
 burst of sparks, an announced bolt and a preview bolt start at the caster's drawn tip (`SpellFx.CasterId`, which the
 receiver resolves through `StaffTips.OfRemote`); an aura's ring stays round the caster's body.
 
@@ -198,8 +197,7 @@ For other players the server sends no per-tick beam: each `PlayerList` entry end
 (`StaffLookCodec`, protocol 151: the ready spell's color if any, then the held channel's form, color, glow and range),
 which `RemotePlayer.Staff` keeps, and their client draws the beam from the interpolated eye and look every frame. So a
 channel starts with the first list that shows it, a player who joins mid-channel sees it from their first list, and it
-ends when the list stops showing it or stops listing the caster. `HeldChannelTests`, `StaffLookCodecTests`,
-`ChannelBeamsTests`, and the loopback cases in `GameServerTests` (start, follow and stop; a mid-channel join and a
+ends when the list stops showing it or stops listing the caster. `StaffLookCodecTests`, and the loopback cases in `GameServerTests` (start, follow and stop; a mid-channel join and a
 disconnecting caster; a lapse and a slot change).
 
 ### The spell table
@@ -277,7 +275,7 @@ falling cube overlaps, and stops at `MaxBlockWritesPerPulse` per body and `MaxBl
 all. Each write is `Chunk.SetBlockRaw` (saved, journaled to clients on a server) followed by every
 edit-path hook: `UnmarkPlayerPlaced`, an asynchronous `MarkLightDirty`, `FluidManager.ScheduleAround`,
 `LeafDecayManager.ScheduleAround`, `FallingBlockManager.TryTopple` above (the far LOD re-reads the chunk through `Chunk.MarkModified`). No loot, no
-`World.BlockEdited`. `StatusEffectBlockTests`.
+`World.BlockEdited`.
 
 **Visuals.** An affected mob is tinted by `uStatusTint` (a `vec4` in `test-fragment.glsl` mixed into
 the albedo before the hit flash at `StatusEffectConfig.MobTintStrength`, zero by default and reset every
@@ -285,8 +283,7 @@ frame on the plain program, so everything else is byte-identical; a mob's draws 
 instead, see "Chunk drawing"; `MobPasses` sets it from
 `StatusEffectSet.TryGetTint`, the lowest-id tinted effect, or a champion's trait tint when none tints it) and sheds its effects' particles through the
 campfire `FireParticleSystem.Puff` (`AmbientEffects.UpdateStatusParticles`, nearest first, at most
-`MaxParticleEmitters` mobs, `ParticlesPerSecond` each, never on a server). The HUD icons are committed 16x16 art. Tests: `StatusEffectLoaderTests`, `StatusBlockFlagTests`,
-`StatusEffectSetTests`, `StatusEffectApplyTests`, `StatusEffectFactorTests`, `StatusEffectBlockTests`.
+`MaxParticleEmitters` mobs, `ParticlesPerSecond` each, never on a server). The HUD icons are committed 16x16 art.
 
 Known gaps: effects are not saved (`player.json`, `entities.json`); other players' effects are not shown
 (the `PlayerList` carries none); the player's slowdown is client-trusted (the server rubberband only
@@ -311,8 +308,7 @@ and a lighter one where the light meets it, never black, so an icon reads on the
 alike, and each has its own silhouette. They are not tinted: the color is in the file.
 Every page draws them with `AspectIconTextures.Draw(aspect, center, room)`, never by a size of its own: `AspectIconLayout`
 takes the largest whole number of window pixels per texel the room holds, on whole pixels, or the half-size picture
-(filtered on load, 16 px) where not one fits, so no texel is dropped or doubled at any GUI scale
-(`AspectIconLayoutTests`). The held book draws them in the world at three icon texels to a page texel (`BookPagePass`).
+(filtered on load, 16 px) where not one fits, so no texel is dropped or doubled at any GUI scale. The held book draws them in the world at three icon texels to a page texel (`BookPagePass`).
 
 **Orb sprites.** `assets/textures/items/orb_empty.png`, `orb_<name>.png` for all 27 names, `greater_orb_empty.png` and
 `greater_orb_<name>.png` for the 17 aspects, 32x32 each, written by `tools/generate-arcana-orbs.py`. Every orb is the

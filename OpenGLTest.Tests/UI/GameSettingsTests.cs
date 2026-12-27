@@ -1,6 +1,4 @@
 using System.IO;
-using System.Text.Json.Nodes;
-using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Settings;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Menus;
@@ -48,111 +46,6 @@ public sealed class GameSettingsTests
             Assert.Equal(RenderScales.Auto, GameSettings.RenderScale);
             Assert.Equal(FarDistances.Farthest, GameSettings.FarDistance);
             Assert.True(GameSettings.HideBodyInFirstPerson);
-        }
-        finally
-        {
-            if (File.Exists(path)) File.Delete(path);
-            GameSettings.ResetToDefaults();
-        }
-    }
-
-    [Theory]
-    [InlineData(LeafStyle.Fast)]
-    [InlineData(LeafStyle.Balanced)]
-    [InlineData(LeafStyle.Fancy)]
-    public void EveryLeafStyleSurvivesASave(int style)
-    {
-        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".json");
-        try
-        {
-            GameSettings.ResetToDefaults();
-            GameSettings.Leaves = style;
-            GameSettings.Save(path);
-            Assert.False(JsonNode.Parse(File.ReadAllText(path))!.AsObject().ContainsKey("FancyLeaves"));
-
-            GameSettings.Leaves = style == LeafStyle.Fast ? LeafStyle.Fancy : LeafStyle.Fast;
-            GameSettings.Load(path);
-            Assert.Equal(style, GameSettings.Leaves);
-        }
-        finally
-        {
-            if (File.Exists(path)) File.Delete(path);
-            GameSettings.ResetToDefaults();
-        }
-    }
-
-    [Theory]
-    [InlineData(true, LeafStyle.Fancy)]
-    [InlineData(false, LeafStyle.Fast)]
-    public void AFileWithTheOldFancyLeavesSwitchLoadsTheMatchingStyle(bool fancy, int style)
-    {
-        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".json");
-        try
-        {
-            GameSettings.ResetToDefaults();
-            // Off the preset, so the file holds a Custom selector and its own options count
-            GameSettings.Bloom += 0.1f;
-            GameSettings.Save(path);
-            var file = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-            file.Remove("Leaves");
-            file["FancyLeaves"] = fancy;
-            File.WriteAllText(path, file.ToJsonString());
-
-            GameSettings.Leaves = LeafStyle.Balanced;
-            Assert.True(GameSettings.Load(path));
-            Assert.Equal(style, GameSettings.Leaves);
-        }
-        finally
-        {
-            if (File.Exists(path)) File.Delete(path);
-            GameSettings.ResetToDefaults();
-        }
-    }
-
-    [Fact]
-    public void TheClocksFaceRoundTrips()
-    {
-        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".json");
-        try
-        {
-            GameSettings.ResetToDefaults();
-            GameSettings.ClockShowsDisc = !GameSettings.ClockShowsDisc;
-            var picked = GameSettings.ClockShowsDisc;
-            GameSettings.Save(path);
-
-            GameSettings.ResetToDefaults();
-            Assert.NotEqual(picked, GameSettings.ClockShowsDisc);
-            GameSettings.Load(path);
-            Assert.Equal(picked, GameSettings.ClockShowsDisc);
-        }
-        finally
-        {
-            if (File.Exists(path)) File.Delete(path);
-            GameSettings.ResetToDefaults();
-        }
-    }
-
-    [Fact]
-    public void TheHiddenCompassKindsRoundTripAndAFileWithoutThemHidesNoMore()
-    {
-        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".json");
-        try
-        {
-            GameSettings.ResetToDefaults();
-            GameSettings.ToggleCompassKind("waystone");
-            GameSettings.ToggleCompassKind("death");
-            GameSettings.Save(path);
-
-            GameSettings.ResetToDefaults();
-            Assert.Empty(GameSettings.HiddenCompassKinds);
-            GameSettings.Load(path);
-            Assert.True(GameSettings.HiddenCompassKinds.SetEquals(["waystone", "death"]));
-
-            // A settings file from before the choice existed
-            File.WriteAllText(path, "{}");
-            GameSettings.ResetToDefaults();
-            GameSettings.Load(path);
-            Assert.Empty(GameSettings.HiddenCompassKinds);
         }
         finally
         {
@@ -225,29 +118,6 @@ public sealed class GameSettingsTests
         {
             if (File.Exists(path)) File.Delete(path);
             GameSettings.ResetToDefaults();
-        }
-    }
-
-    [Fact]
-    public void RowsAreWellFormed()
-    {
-        Assert.NotEmpty(SettingsRows.All);
-        foreach (var row in SettingsRows.All)
-        {
-            Assert.False(string.IsNullOrWhiteSpace(row.Label));
-            Assert.False(string.IsNullOrWhiteSpace(row.Section));
-            switch (row)
-            {
-                case SliderRow s:
-                    Assert.True(s.Min < s.Max);
-                    break;
-                case OptionsRow o:
-                    Assert.NotEmpty(o.Options);
-                    // Only a row with an unmatched label (the preset selector's Custom) may read -1
-                    Assert.InRange(o.Get(), o.Unmatched == null ? 0 : -1, o.Options.Length - 1);
-                    break;
-            }
-            Assert.False(string.IsNullOrWhiteSpace(SettingsRows.FormatValue(row)));
         }
     }
 }

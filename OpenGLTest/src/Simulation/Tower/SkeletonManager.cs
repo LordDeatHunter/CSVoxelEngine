@@ -124,10 +124,6 @@ public sealed class SkeletonManager : RealmMobManager<Skeleton>
         if (mob.Floor is { } floor) _released.Add(OwedSkeleton.At(floor, mob.Position));
     }
 
-    /// <summary>Test seam: launches an arrow as if a skeleton had shot it, carrying <paramref name="damage"/>.</summary>
-    internal ThrownProjectile TestLaunchArrow(Vector3 origin, Vector3 velocity, int damage) =>
-        _arrows.Launch(_arrowItemId, origin, velocity, damage);
-
     /// <summary>
     /// Ticks every skeleton and arrow against <paramref name="targets"/> (each skeleton chasing its noticed
     /// target, <see cref="Mob.PickTarget"/>). Spawns nothing.

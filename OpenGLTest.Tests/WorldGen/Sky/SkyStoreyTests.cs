@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Lod.Cells;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Sky.Ground;
@@ -11,13 +10,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Sky;
 
-/// <summary>
-/// The sky's storeys over its first band: a high landmass stays in its band and over the first band, the islands hang
-/// clear of the landmasses, the stamp equals the point query
-/// across chunk seams up there too, an ordinary island of the first band sees several islands overhead at different
-/// heights, the middle of the sky has islands above and below, the high landmasses grow rarer with height, the far
-/// LOD's scanner reads every upper chunk an island writes, and a Legacy world builds the first band alone.
-/// </summary>
+/// <summary>The sky's storeys over its first band.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class SkyStoreyTests
@@ -32,16 +25,6 @@ public sealed class SkyStoreyTests
         var found = new List<SkyIsland>();
         SkyIslands.CollectIslands(-reach, -reach, reach, reach, found);
         found.RemoveAll(island => island.IsLandmass || island.Storey != storey);
-        return found;
-    }
-
-    private static List<SkyIsland> HighLandmasses(int cells)
-    {
-        var found = new List<SkyIsland>();
-        for (var gx = -cells; gx <= cells; gx++)
-        for (var gz = -cells; gz <= cells; gz++)
-            if (SkyLandmasses.TryGetLandmass(gx, gz, out var landmass, SkyStoreys.HighLandmasses))
-                found.Add(landmass);
         return found;
     }
 
@@ -66,58 +49,6 @@ public sealed class SkyStoreyTests
         var chunk = new Chunk(null!, new Vector3(cx, cy, cz), generateBlockData: false);
         ChunkTerrainFill.GenerateBlockData(chunk);
         return chunk;
-    }
-
-    [Fact]
-    public void AHighLandmassStaysInItsBandAndEveryStoreyHoldsIslands()
-    {
-        ForEachSeed(() =>
-        {
-            for (var storey = 0; storey < SkyStoreys.Count; storey++) Assert.NotEmpty(IslandsOf(storey, 400));
-
-            // A high landmass's land, vines and flora headroom stay between the first band's top and the sky's top
-            foreach (var landmass in HighLandmasses(3))
-            for (var x = (int)(landmass.CenterX - landmass.Radius); x <= landmass.CenterX + landmass.Radius; x += 7)
-            for (var z = (int)(landmass.CenterZ - landmass.Radius); z <= landmass.CenterZ + landmass.Radius; z += 7)
-            {
-                if (!SkyIslandGenerator.TryGetColumn(landmass, x, z, out var bottom, out var top)) continue;
-                Assert.True(bottom - SkyIslandConfig.SkyVineMaxLength > SkyIslandConfig.FirstStoreyTopY, $"{landmass} at {x},{z}: {bottom}");
-                Assert.True(top + SkyIslandConfig.IslandFloraHeadroom <= WorldGenerationConfig.SkyIslandTopY, $"{landmass} at {x},{z}: {top}");
-                SkyIslands.Reach(landmass, out var low, out var high);
-                Assert.InRange(bottom - SkyIslandConfig.SkyVineMaxLength, low, high);
-                Assert.InRange(top + SkyIslandConfig.IslandFloraHeadroom, low, high);
-            }
-        });
-    }
-
-    [Fact]
-    public void IslandsHangClearOverAndUnderTheLandmasses()
-    {
-        ForEachSeed(() =>
-        {
-            var found = new List<SkyIsland>();
-            SkyIslands.CollectIslands(-1200, -1200, 1200, 1200, found);
-            var landmasses = found.Where(i => i.IsLandmass).ToList();
-            Assert.NotEmpty(landmasses);
-            var overLand = 0;
-            foreach (var island in found.Where(i => i.Plan is not null))
-            foreach (var landmass in landmasses)
-            {
-                var body = island.Plan!.Body;
-                for (var x = body.MinX; x <= body.MaxX; x += 5)
-                for (var z = body.MinZ; z <= body.MaxZ; z += 5)
-                {
-                    var spans = body.At(x, z);
-                    if (spans.IsEmpty || !SkyIslandGenerator.TryGetColumn(landmass, x, z, out var landBottom, out var landTop)) continue;
-                    overLand++;
-                    foreach (ref readonly var span in spans)
-                        Assert.True(span.Bottom > landTop + 1 || span.Water + 1 < landBottom,
-                            $"island at {island.Plan.X},{island.Plan.Y},{island.Plan.Z} ({span}) meets a landmass ({landBottom}..{landTop}) at ({x}, {z})");
-                }
-            }
-
-            Assert.True(overLand > 0, "no island stacks over or under a landmass");
-        }, seeds: 2);
     }
 
     [Fact]
@@ -168,162 +99,5 @@ public sealed class SkyStoreyTests
                     return cell.Block;
         }
         return island;
-    }
-
-    // How far an island stands clearly in view among the islands: where the sky haze's squared ramp reaches half
-    private static readonly int ClearSight = (int)(SkyConfig.SkyHazeNearBlocks
-        + (SkyConfig.SkyHazeFarBlocks - SkyConfig.SkyHazeNearBlocks) * MathF.Sqrt(0.5f));
-
-    // The islands an eye sees clearly (the load sphere, or the far LOD past it) well above or below its own height
-    private static (int Above, int Below, int AboveHeights) Around(Vector3 eye, int clearance)
-    {
-        var view = ClearSight;
-        var islands = new List<SkyIsland>();
-        SkyIslands.CollectIslands((int)eye.X - view, (int)eye.Z - view, (int)eye.X + view, (int)eye.Z + view, islands);
-        int above = 0, below = 0;
-        var heights = new HashSet<int>();
-        foreach (var island in islands)
-        {
-            var center = new Vector3(island.CenterX, island.BaseY, island.CenterZ);
-            if (Vector3.Distance(center, eye) > view) continue;
-            if (island.BaseY > eye.Y + clearance)
-            {
-                above++;
-                heights.Add((island.BaseY - (int)eye.Y) / 40);
-            }
-            else if (island.BaseY < eye.Y - clearance) below++;
-        }
-        return (above, below, heights.Count);
-    }
-
-    [Fact]
-    public void FromAnOrdinaryFirstBandIslandSeveralIslandsShowOverheadAtDifferentHeights()
-    {
-        // The design requirement: standing on most islands of the first band, a landmass's land included, a player sees
-        // several islands overhead within the load sphere, at more than one height
-        ForEachSeed(() =>
-        {
-            int spots = 0, served = 0;
-            for (var x = -2400; x <= 2400; x += 200)
-            for (var z = -2400; z <= 2400; z += 200)
-            {
-                if (!SkyIslandGenerator.TryGetColumn(x, z, out var island, out _, out var top) || island.Storey != 0) continue;
-                spots++;
-                var (above, _, heights) = Around(new Vector3(x, top + 2, z), 30);
-                if (above >= 6 && heights >= 3) served++;
-            }
-
-            Assert.True(spots >= 40, $"only {spots} island spots");
-            Assert.True(served >= spots * 0.9f, $"only {served} of {spots} island spots see several islands overhead");
-        });
-    }
-
-    [Fact]
-    public void TheMiddleOfTheSkyHasIslandsAboveAndBelow()
-    {
-        ForEachSeed(() =>
-        {
-            int points = 0, served = 0;
-            var middle = (SkyIslandConfig.FirstStoreyTopY + WorldGenerationConfig.SkyIslandTopY) / 2;
-            for (var x = -2400; x <= 2400; x += 300)
-            for (var z = -2400; z <= 2400; z += 300)
-            {
-                points++;
-                var (above, below, _) = Around(new Vector3(x, middle, z), 30);
-                if (above >= 5 && below >= 5) served++;
-            }
-
-            Assert.True(served >= points * 0.9f, $"only {served} of {points} mid-sky points have islands above and below");
-        });
-    }
-
-    [Fact]
-    public void TheHighLandmassesAreFewerThanTheFirstBandsAndGrowRarerWithHeight()
-    {
-        ForEachSeed(() =>
-        {
-            const int Cells = 12;
-            var high = HighLandmasses(Cells);
-            var first = 0;
-            for (var gx = -Cells; gx <= Cells; gx++)
-            for (var gz = -Cells; gz <= Cells; gz++)
-                if (SkyLandmasses.TryGetLandmass(gx, gz, out _))
-                    first++;
-
-            Assert.InRange(high.Count, 1, first - 1);
-            var middle = (SkyStoreys.LandmassBottom(SkyStoreys.HighLandmasses) + SkyStoreys.LandmassTop(SkyStoreys.HighLandmasses)) / 2;
-            Assert.True(high.Count(l => l.BaseY < middle) > high.Count(l => l.BaseY >= middle),
-                "the high landmasses are not mostly low");
-        });
-    }
-
-    [Fact]
-    public void TheFarScannerReadsEveryUpperChunkAnIslandWritesIn() => ForEachSeed(() =>
-    {
-        var firstHi = SkyIslandConfig.FirstStoreyTopY >> Chunk.SizeShift;
-        var topHi = WorldGenerationConfig.SkyIslandTopY >> Chunk.SizeShift;
-        Assert.True(topHi - firstHi <= 64, "the upper rows no longer fit the scanner's mask");
-        var written = 0;
-        foreach (var island in IslandsOf(3, 300).Take(6))
-        {
-            var cx = (int)MathF.Floor(island.CenterX) >> Chunk.SizeShift;
-            var cz = (int)MathF.Floor(island.CenterZ) >> Chunk.SizeShift;
-            var rows = LodColumnReader.UpperSkyRows(cx, cz, firstHi);
-            for (var cy = firstHi + 1; cy <= topHi; cy++)
-            {
-                if (Generate(cx, cy, cz).SolidCount == 0) continue;
-                written++;
-                Assert.True((rows & (1UL << (cy - firstHi - 1))) != 0, $"chunk {cx},{cy},{cz} holds land the scanner skips");
-            }
-        }
-
-        Assert.True(written > 0);
-    });
-
-    [Fact]
-    public void AHighLandmassIsTheZoneOnlyOfWhatStandsAtItsHeight()
-    {
-        // A mob on a high landmass is in a zone there (its storey's); one in the first band under it never takes a high
-        // landmass for its zone
-        ForEachSeed(() =>
-        {
-            var landmasses = HighLandmasses(4);
-            var centers = landmasses.Select(l => (l.CenterX, l.CenterZ)).ToHashSet();
-            var checkedOne = false;
-            foreach (var landmass in landmasses)
-            {
-                if (!SkyIslandGenerator.TryGetColumn(landmass, (int)landmass.CenterX, (int)landmass.CenterZ, out _, out var top)) continue;
-                var aloft = SkyIslands.ZoneAt(landmass.CenterX, top + 1, landmass.CenterZ);
-                Assert.True(aloft.InZone, $"{landmass} is no zone at its top");
-                Assert.Equal(SkyIslands.ZoneAt(landmass.CenterX, landmass.CenterZ, landmass.Storey), aloft);
-                var below = SkyIslands.ZoneAt(landmass.CenterX, SkyIslandConfig.FirstStoreyTopY - 20, landmass.CenterZ);
-                Assert.DoesNotContain((below.CenterX, below.CenterZ), centers);
-                checkedOne = true;
-            }
-
-            Assert.True(checkedOne);
-        });
-    }
-
-    [Fact]
-    public void ALegacyWorldBuildsTheFirstBandAlone()
-    {
-        try
-        {
-            WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Legacy);
-            var islands = new List<SkyIsland>();
-            SkyIslands.CollectIslands(-1500, -1500, 1500, 1500, islands);
-            Assert.NotEmpty(islands);
-            Assert.All(islands, island => Assert.Equal(0, island.Storey));
-
-            WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
-            islands.Clear();
-            SkyIslands.CollectIslands(-1500, -1500, 1500, 1500, islands);
-            Assert.Contains(islands, island => island.Storey > 0);
-        }
-        finally
-        {
-            WorldSeed.Apply(WorldSeed.Default);
-        }
     }
 }

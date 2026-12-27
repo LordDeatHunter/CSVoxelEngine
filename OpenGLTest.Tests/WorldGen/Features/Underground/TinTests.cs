@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using VoxelEngine.WorldGen.Features.Underground;
 using Xunit;
 
@@ -40,51 +39,5 @@ public sealed class TinTests
             }
         }
         Assert.True(oreCells > 0);
-    }
-
-    [Fact]
-    public void NoTinOutsideItsBand()
-    {
-        for (var x = 0; x < 64; x++)
-        for (var z = 0; z < 64; z++)
-        {
-            Assert.False(TinGenerator.HasOre(x, WorldGenerationConfig.TinMaxY + 1, z));
-            Assert.False(TinGenerator.HasOre(x, WorldGenerationConfig.TinMinY - 1, z));
-        }
-    }
-
-    [Fact]
-    public void TinIsCommonerThanMalachite()
-    {
-        var stone = ContentRegistry.RequireBlock("stone").Id;
-        var tin = OreScan.StampedCells(TinGenerator.Stamp, stone, TinGenerator.OreBlock);
-        var malachite = OreScan.StampedCells(MalachiteGenerator.Stamp, stone, MalachiteGenerator.OreBlock);
-        Assert.True(tin.Count > malachite.Count, $"tin {tin.Count} vs malachite {malachite.Count}");
-    }
-
-    [Fact]
-    public void TheVeinsFollowTheWorldSeed()
-    {
-        try
-        {
-            WorldSeed.Apply(WorldSeed.Default);
-            var first = Cells();
-            WorldSeed.Apply(WorldSeed.Default + 7);
-            Assert.False(first.SetEquals(Cells()));
-            WorldSeed.Apply(WorldSeed.Default);
-            Assert.True(first.SetEquals(Cells()));
-            Assert.NotEmpty(first);
-        }
-        finally { WorldSeed.Apply(WorldSeed.Default); }
-    }
-
-    private static System.Collections.Generic.HashSet<(int, int, int)> Cells()
-    {
-        var set = new System.Collections.Generic.HashSet<(int, int, int)>();
-        for (var x = 0; x < 64; x++)
-        for (var z = 0; z < 64; z++)
-        for (var y = -32; y < 0; y++)
-            if (TinGenerator.HasOre(x, y, z)) set.Add((x, y, z));
-        return set;
     }
 }

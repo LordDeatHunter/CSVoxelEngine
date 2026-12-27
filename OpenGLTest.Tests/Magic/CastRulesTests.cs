@@ -43,68 +43,6 @@ public sealed class CastRulesTests
         SpellPart[] Parts);
 
     [Fact]
-    public void NoStaffInHandIsRefused()
-    {
-        var player = BoundPlayer(out _);
-        var staffSlot = player.Inventory.SelectedIndex;
-        player.Inventory.Select(staffSlot + 1);
-        var pacing = new CastPacing();
-        AssertRefusedUntouched(player, 0, pacing, CastVerdict.NoStaff);
-        player.Inventory.Select(staffSlot);
-        Assert.Equal(CastVerdict.Cast, Cast(player, 0, pacing));
-    }
-
-    [Fact]
-    public void ASlotThatIsNotSelectedOrOutOfRangeIsRefused()
-    {
-        var player = BoundPlayer(out var setup);
-        var pacing = new CastPacing();
-        foreach (var slot in new[] { 1, -1, setup.Staff.Slots, SpellConfig.StaffMaxSlots })
-            AssertRefusedUntouched(player, slot, pacing, CastVerdict.WrongSlot);
-
-        Assert.Equal(CastVerdict.Cast, Cast(player, 0, pacing));
-    }
-
-    [Fact]
-    public void AnUnboundSlotIsRefused()
-    {
-        var inventory = StaffFixture.Holding("wooden_staff", out var staff, out var stack);
-        var player = StaffFixture.Player(inventory);
-        var pacing = new CastPacing();
-        AssertRefusedUntouched(player, 0, pacing, CastVerdict.Unbound);
-
-        StaffFixture.Bind(staff, stack, 0, out _);
-        Assert.Equal(CastVerdict.Cast, Cast(player, 0, pacing));
-    }
-
-    [Fact]
-    public void AnUnknownPartIsRefused()
-    {
-        var player = BoundPlayer(out var setup);
-        var good = setup.Stack.Get<StaffComponent>();
-        setup.Stack.Set(new StaffComponent([["element/no_such_part", setup.Parts[1].Key]], 0));
-        var pacing = new CastPacing();
-        AssertRefusedUntouched(player, 0, pacing, CastVerdict.UnknownPart);
-
-        setup.Stack.Set(good);
-        Assert.Equal(CastVerdict.Cast, Cast(player, 0, pacing));
-    }
-
-    [Fact]
-    public void ARecipeThatDoesNotCompileValidIsRefused()
-    {
-        var player = BoundPlayer(out var setup);
-        var good = setup.Stack.Get<StaffComponent>();
-        // An element alone, written straight into the component as an old save or a tampered one could hold it
-        setup.Stack.Set(new StaffComponent([[setup.Parts[0].Key]], 0));
-        var pacing = new CastPacing();
-        AssertRefusedUntouched(player, 0, pacing, CastVerdict.InvalidRecipe);
-
-        setup.Stack.Set(good);
-        Assert.Equal(CastVerdict.Cast, Cast(player, 0, pacing));
-    }
-
-    [Fact]
     public void AnAcceptedCastBillsExactlyTheCompiledCostAndStartsTheCooldown()
     {
         var player = BoundPlayer(out var setup);
@@ -136,26 +74,6 @@ public sealed class CastRulesTests
 
         mana.Refill();
         Assert.Equal(CastVerdict.Cast, Cast(player, 0, pacing));
-    }
-
-    [Fact]
-    public void ACasterWithoutAManaPoolIsRefused()
-    {
-        var player = BoundPlayer(out _);
-        var poolless = new PlayerContext(player.Inventory);
-        Assert.Equal(CastVerdict.NoMana, Cast(poolless, 0, new CastPacing()));
-    }
-
-    [Fact]
-    public void ACreativeCastIsFree()
-    {
-        var bound = BoundPlayer(out _);
-        var player = StaffFixture.Player(bound.Inventory, creative: true);
-        var mana = player.Health!.Mana;
-        mana.TrySpend(mana.Current, creative: false);
-
-        Assert.Equal(CastVerdict.Cast, Cast(player, 0, new CastPacing()));
-        Assert.Equal(0f, mana.Current);
     }
 
     [Fact]

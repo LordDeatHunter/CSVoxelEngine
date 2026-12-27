@@ -13,8 +13,8 @@
   `tools/generate-lava-texture.py`, after the Magma Elemental's old puddle. A replacement keeps: the frame size and
   count `lava.json`'s `spritesheet` declares (or changes them there), every frame tiling on all four sides and the
   loop closing; `lava.png` in *stored* colors (the shader brightens red-dominant texels, see `LavaGlow`: paint in
-  the generator's stored palette, or the lake turns yellow; `LavaGlowTests` catches it); `lava.png`'s alpha as the key the shader reads (`LavaPatches`: 255 on veins, a band and rank per plate and per rock;
-  not opacity; `LavaPatchesTests` checks it) and the four melt colors of `LAVA_RAMP`; `lava_still.png` 32x32,
+  the generator's stored palette, or the lake turns yellow); `lava.png`'s alpha as the key the shader reads (`LavaPatches`: 255 on veins, a band and rank per plate and per rock;
+  not opacity) and the four melt colors of `LAVA_RAMP`; `lava_still.png` 32x32,
   tiling alone, in display colors. Hand edits are lost on a re-run of the generator: retire it then.
 
 - [ ] **Water wheel** — `models/block/water_wheel.json`, the three-block wheel, written by
@@ -232,12 +232,11 @@ transparency around the shape.
 - [ ] **Lost Garden statue figure (woken statue)** — `models/entity/garden_statue.bbmodel` (embedded 192 px skin) and `textures/entities_emissive/garden_statue.png` (the eyes), from `tools/generate-garden-mob-models.py` with `tools/garden_mob_art.py`. Any statue of the garden may use it, so a replacement keeps the player's proportions and joints (`Torso` > `Head` > `Eyes`, `Torso` > `ArmR/L` > `ForearmR/L`, `LegR/L` > `ShinR/L`), the locators `hand_r` and `hand_l` and the clips `sleep` (the statue's pose, the eyes shut), `idle`, `walk`, `wake` (`crack`, `step`), `melee` (`impact`), `slam` (`impact`), `hurt`, `death` (`crack`, `settle`) and `spawn`.
 - [ ] **Lost Garden room mobs** — `models/entity/thornling.bbmodel`, `spitter_bloom.bbmodel`, `moss_boar.bbmodel` and `drift_spore.bbmodel` with their masks under `textures/entities_emissive/`, and the seeds they shoot, `items/bloom_seed.png` and `items/drift_seed.png` (mask `items_emissive/drift_seed.png`), from the same script. Replacements keep the thornling's `Torso` > `Crown`, `ArmR/L` and `LegR/L` with `sleep` (sunk to its tuft), `wake` (`burst`), `melee` (`impact`) and `leap` (`leap`); the bloom's `Stem` > `Neck` > `Head` > `Throat` and `Petal0`..`Petal5` rooted at y = 0, the head facing -Z, with `closed`, `spit` (`release`) and `snap` (`impact`); the boar's `Torso` > `Head` > `Jaw`, `EarR/L`, `Torso` > `Tail`, `ArmR/L` > `ArmLowerR/L`, `LegR/L` > `LegLowerR/L` with `run`, `paw` (three `paw`), `stun` and `gore` (`impact`); the spore's `Torso` > `LeafR/L`, `RootA/B` and `Crown` > `Stalk`, `Fluff0`..`Fluff8` with `fly` and `spit` (`release`); and every mob's `idle`, `hurt`, `death` and `spawn`. Then delete both scripts.
 - [ ] **Lost Garden mob sounds** — sfxer patches `statue_wake`, `statue_step`, `statue_slam`, `thornling_burst`, `thornling_leap`, `spitter_spit`, `spitter_shut`, `boar_paw`, `moss_boar_bellow` (built on the `dire_boar_ambient` clips), `spore_shoot` and `spore_pop`. Hits and most deaths still use the shared `rock_mob_*`, `brush_*`, `hit_plant`/`break_plant` and `dire_boar_*` groups; the statue's swing and the boar's crash play `swoosh` and `land_stone`. Wanted: a wetter spit and a small shriek for the thornling.
-- [ ] **Player facial hair** — `models/player/beard/*.bbmodel` (embedded skins) and `models/player/beard/stubble.png` (a see-through paint in the body skin's layout), from `tools/generate-player-beards.py`. A replacement is painted in grays (160 is the chosen color), hangs its group `Head` at the player's pivot and what falls below the chin in a group `Beard` at (0, 22.6, -3.6), and leaves the mouth free (`BeardTests`).
-- [ ] **Rimesteel and centipede worn armor** — `models/armor/rimesteel_{cap,tunic,pants,boots,gloves}.bbmodel` and `models/armor/centipede_{cap,tunic,pants,boots,gloves}.bbmodel` (embedded 128 px skins), from `tools/generate-frost-centipede-armor.py`. A replacement keeps each slot's groups and the player's pivots (`ArmorModelTests`). Then delete the script.
+- [ ] **Player facial hair** — `models/player/beard/*.bbmodel` (embedded skins) and `models/player/beard/stubble.png` (a see-through paint in the body skin's layout), from `tools/generate-player-beards.py`. A replacement is painted in grays (160 is the chosen color), hangs its group `Head` at the player's pivot and what falls below the chin in a group `Beard` at (0, 22.6, -3.6), and leaves the mouth free.
+- [ ] **Rimesteel and centipede worn armor** — `models/armor/rimesteel_{cap,tunic,pants,boots,gloves}.bbmodel` and `models/armor/centipede_{cap,tunic,pants,boots,gloves}.bbmodel` (embedded 128 px skins), from `tools/generate-frost-centipede-armor.py`. A replacement keeps each slot's groups and the player's pivots. Then delete the script.
 - [ ] **Pharaoh's Mask** — the worn model `models/armor/pharaohs_mask.bbmodel` (embedded 192 px skin, four texels a unit) and the
   icon `items/pharaohs_mask.png` (32x32), both from `tools/generate-pharaohs-mask.py`. A replacement keeps the one group `Head` at
-  the player's pivot, the hood closed round the head, and everything but the lappets, the beard and the queue above y 21.6
-  (`ArmorModelTests`). Then delete the script.
+  the player's pivot, the hood closed round the head, and everything but the lappets, the beard and the queue above y 21.6. Then delete the script.
 - [ ] **Leather works** — `salt.png`, `salted_hide.png`, `leather.png`, `bark.png`, `blocks/rock_salt.png`.
 - [ ] **Bone** — `bone.png`.
 - [ ] **Duck drops** — `raw_duck.png`, `cooked_duck.png`.
@@ -588,7 +587,7 @@ fully opaque and tileable on both axes.
 
 ### Sky ground
 
-- [ ] **Skysoil, skystone, sky grass** — `blocks/skysoil.png`, `blocks/skystone.png`, `blocks/sky_grass_top.png`, `blocks/sky_grass_side.png` (colored icons) and the gray tint sheet `blocks/sky_grass_top_textureless.png` (3x3 tiles, your grass sheet's palette swap) (`tools/generate-sky-soil-art.py`: dirt, stone and grass recolored onto grayish teal ramps). Replace with hand-drawn art; keep them 32x32 (the sheet 96x96, a cutout around its middle tile), the textureless one gray around sRGB 98 (the tint gain's gray, `BiomeTintTextureTests`), then delete the generator.
+- [ ] **Skysoil, skystone, sky grass** — `blocks/skysoil.png`, `blocks/skystone.png`, `blocks/sky_grass_top.png`, `blocks/sky_grass_side.png` (colored icons) and the gray tint sheet `blocks/sky_grass_top_textureless.png` (3x3 tiles, your grass sheet's palette swap) (`tools/generate-sky-soil-art.py`: dirt, stone and grass recolored onto grayish teal ramps). Replace with hand-drawn art; keep them 32x32 (the sheet 96x96, a cutout around its middle tile), the textureless one gray around sRGB 98 (the tint gain's gray), then delete the generator.
 
 - [ ] **Balancing stones** â€” `blocks/pale_gravel.png`, `raked_gravel.png`, `raked_gravel_falling.png`, `raked_gravel_across.png`,
   `raked_gravel_rising.png`, `weathered_skystone.png`, `dwarf_pine_log_side.png`, `dwarf_pine_log_top.png`, `dwarf_pine_leaves.png`
@@ -867,7 +866,7 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `player.bbmodel`) and `<id>.bbmodel` (waistbands, pockets, loose legs, skirts; skin embedded, 4 texels a unit), all from
   `tools/generate-player-pants.py`. Repaint or reshape freely; keep gray (R = G = B) for whatever takes the player's color, 160
   being the color itself, pure blue (R = G = 0) on the same scale for the accent, and off-gray for the rest; keep the groups at the body's pivots and a skirt's cloth in the group `Skirt`
-  with its rows, its column at x = 0 and its distance off the legs (`SkirtTests`). Delete the script when a file is hand-made.
+  with its rows, its column at x = 0 and its distance off the legs. Delete the script when a file is hand-made.
 - [ ] **Player body** — `../player/player.bbmodel` and `../player/skin.png` (224x176), both from
   `tools/generate-player-body.py`. Repaint the hands, feet and the tank top and shorts at will. Keep: grays for the skin
   (160 is the skin color itself, 5 to 9 clear shades), everything else slightly off gray; a head without features; every
@@ -881,7 +880,7 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `wink_wink.png`: no white or blue texel may be left in a shut one.
 - [ ] **Player scars** — `../player/scars/<id>.png` (paints in the body skin's layout, 224x176), from
   `tools/generate-player-scars.py`. Keep: opaque grays only (160 is the skin color itself); a scar of one side on that side; a
-  texel of plain skin between scars of different places (`ScarTests`); nothing in the top seven rows of a forearm or shin, which
+  texel of plain skin between scars of different places; nothing in the top seven rows of a forearm or shin, which
   are drawn again on the joint.
 - [ ] **Player eyewear** — `../player/eyewear/<id>.bbmodel` (skins embedded, 5 texels a unit), from
   `tools/generate-player-eyewear.py`. Keep: grays for the frame or cloth, pure blues for the accent (lenses, strap, chain),

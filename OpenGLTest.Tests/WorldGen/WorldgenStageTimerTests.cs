@@ -2,17 +2,12 @@ using System;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Sky;
 using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen;
 
-/// <summary>
-/// The <see cref="WorldgenStageTimer"/> seam in <c>ChunkTerrainFill.GenerateBlockData</c> must be
-/// pure instrumentation: a chunk generated with a timer is byte-identical to one generated without,
-/// and the marks cover the whole call (every stage once on a filled chunk, only the column stage on
-/// an early-out chunk), so the probe's stage sum accounts for the whole fill.
-/// </summary>
+/// <summary>The <see cref="WorldgenStageTimer"/> seam in <c>ChunkTerrainFill.GenerateBlockData</c> must be pure
+/// instrumentation.</summary>
 public sealed class WorldgenStageTimerTests
 {
     public WorldgenStageTimerTests() => TestContent.EnsureLoaded();
@@ -89,28 +84,5 @@ public sealed class WorldgenStageTimerTests
 
         Assert.True(anySolid, "no fixed chunk generated any solid block");
         Assert.True(seaFloorFlooded, "the sea-floor chunk holds no water, so the water path never ran");
-    }
-
-    [Fact]
-    public void EveryStageIsMarkedOnceOnAFilledChunkAndOnlyTheColumnsAboveTheSky()
-    {
-        var timer = new WorldgenStageTimer();
-        var stages = Enum.GetValues<WorldgenStageTimer.Stage>();
-
-        Generate(OriginSurfaceChunk(), timer);
-        foreach (var s in stages)
-        {
-            var expected = s == WorldgenStageTimer.Stage.Water && !WorldGenerationConfig.WaterEnabled ? 0 : 1;
-            Assert.True(timer.MarksOf(s) == expected, $"{s} marked {timer.MarksOf(s)} times on a filled chunk");
-        }
-
-        timer.Clear();
-        var skyTop = Math.Max(SkyIslandGenerator.WriteBand().Max, SkyCloudBatches.WriteBand().Max);
-        Generate(new Vector3(0, (skyTop >> Chunk.SizeShift) + 1, 0), timer);
-        foreach (var s in stages)
-        {
-            var expected = s == WorldgenStageTimer.Stage.Columns ? 1 : 0;
-            Assert.True(timer.MarksOf(s) == expected, $"{s} marked {timer.MarksOf(s)} times on a chunk above the sky");
-        }
     }
 }

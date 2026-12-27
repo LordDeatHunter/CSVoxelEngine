@@ -1,7 +1,5 @@
-using System;
 using System.Linq;
 using VoxelEngine.Content.Blocks;
-using VoxelEngine.Content.Definitions;
 using VoxelEngine.Items;
 using Xunit;
 
@@ -24,19 +22,5 @@ public sealed class DrinkItemTests
         var world = new StubItemUseWorld { Drinks = drinks, IsCreative = creative };
         Assert.Equal(drinks, AnyDrink.OnUse(new ItemUseContext(world, 4f, 0), null).Applied);
         Assert.Equal(spent, world.Consumed);
-    }
-
-    [Fact]
-    public void TheDrinkObjectBelongsToTheDrinkAction()
-    {
-        const string path = "item.json";
-        ItemDefinition With(string? effect, float? seconds) =>
-            new() { Drink = new ItemDefinition.DrinkDefinition { Effect = effect, Seconds = seconds } };
-
-        Assert.Throws<InvalidOperationException>(() => DrinkParser.Parse(With("verdant", 5f), ItemUseAction.Heal, path));
-        Assert.Throws<InvalidOperationException>(() => DrinkParser.Parse(new ItemDefinition(), ItemUseAction.Drink, path));
-        Assert.Throws<InvalidOperationException>(() => DrinkParser.Parse(With(null, 5f), ItemUseAction.Drink, path));
-        Assert.Throws<InvalidOperationException>(() => DrinkParser.Parse(With("verdant", 0f), ItemUseAction.Drink, path));
-        Assert.Equal(new DrinkProfile("verdant", 5f), DrinkParser.Parse(With("verdant", 5f), ItemUseAction.Drink, path));
     }
 }

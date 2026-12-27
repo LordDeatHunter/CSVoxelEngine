@@ -173,7 +173,7 @@ clear of it, with cropped
 UVs and smooth light. A tube as wide as the node continues the node's side faces in their planes, so its walls merge
 into the node face (`TreeWoodEmitter.MergeWalls`, along the face's in-plane axis with more such tubes, and only under
 a light `FaceLight.IsLinear` says interpolates the same however the face is split): a straight limb's side is one quad
-instead of three, the same pixels (`TreeWoodMeshTests`; PERF.md F37); a full-thickness or detached cell takes the model path and culls against a
+instead of three, the same pixels; a full-thickness or detached cell takes the model path and culls against a
 same-id full cube. A wood block whose species sets `rim: "pixel"` (`BlockType.PixelRimById`, filled
 by `TreeSpeciesLoader.LoadTreeSpecies`) gets its outer shells beveled from their eight horizontal
 neighbors: `TreeWoodShape.RimCornerMask` carves a corner when neither of its two edge neighbors
@@ -216,7 +216,7 @@ plus this as the last and dearest gate). Trees grow over the heightmap, but the 
 the surface structures after it, so a tree roots only where its ground holds: no base cell of its trunk footprint (the
 widest the species grows, `BlockRadius(MaxPx)`) is flooded by the water fill (`Bed < WaterLevel` up to the base, which
 `IsWaterColumn` can call dry), no column of a dry footprint lies lower than the base's ground (a wide trunk's
-bottom shell would hang over it; the baobab's five-block trunk is the only worldgen one, `SavannaTreeTests`), no carver opens the cell under the base in a footprint column the heightmap calls ground
+bottom shell would hang over it; the baobab's five-block trunk is the only worldgen one), no carver opens the cell under the base in a footprint column the heightmap calls ground
 (`NoiseCaves.CarvesAt`, `WormCarver.CarvesAt`: exact point twins of the chunk carves, so a cell in the chunk below a
 base on a chunk floor, which the root walk cannot reach, is judged the same from every chunk), and no surface structure
 footprint meets its reach box (`SurfaceStructureFootprints`: surface ruins, their and the towers' waystones, the spawn
@@ -250,7 +250,7 @@ nothing. Tuning: `LeafDecayTickSeconds`, `MaxLeafDecayTicksPerFrame`, `MaxLeafDe
 
 **Stumps** (`TreeStump.TryFind`, `BlockEditor.LeaveStump`). Breaking the lowest log of a natural trunk (its root, never a shell of a wide trunk, and only a root at least `StumpConfig.MinRootThickness` thick, so a slim young trunk leaves none) fells everything it held up and keeps the root cell, overwritten in place by the block its log names in `wood.stump` (`BlockType.StumpId`, a block with `stump: true`); the root does not fall with the tree (the fall pivots on the cell above it), so the stump keeps that log. A cut higher up leaves the root standing as the log it is, and a wood with no `wood.stump` (a cactus) leaves no stump. A wide trunk (the baobab) is cut through at its base by taking the ring of shells and fins off the root core first (each cut fells nothing above it) and the core last: the whole trunk falls and the core stays as the stump (`TreeFellingTests.AWideTrunkCutThroughAtItsBaseFallsWholeLeavingItsStumpAndNoLeaf`, `GameServerTests.AWideTrunkFelledOnTheServerReachesEveryClientShellsAndAll`). Breaking a stump drops its log (`loot/<species>_stump.json`).
 
-**The log on a stump** (`Simulation/Stumps/`, `StumpManager`, `StumpInteraction`, `StumpConfig`). A right-click on a stump with a log item in hand (any `tree_wood` block whose `StumpId` is set, so a cactus is not one, or a block with `stumpLog` such as a hollow log, which stands upright) stands one log on it, where the aim meets the stump's top (clamped to stay on it, turned by the aim's yaw), spending one from the hand unless creative; a right-click on a stump already holding a log lifts it back into the inventory (or drops it when the pool is full); sneaking leaves the stump alone so a block can still be placed against it. An **axe** blow (`Mining.IsAxe`) splits it instead, over `BlockType.SplitHits` blows (4 by default through `wood.splitHits`, 2 for a hollow log): each blow plays the slow overhead `SwordSwing.AxeSplit`, chips the log and opens it a little more (`StumpLog.SplitHits`, saved as `hits` and sent in the snapshot; `StumpLogPass` draws the log's own model cut in two halves that move and lean apart, `StumpConfig.SplitGapPerHit`/`SplitLeanPerHit`: `SplitLogHalf` crops every quad to its half with its UVs, so the bark and end rings keep their pixel scale instead of squashing, and closes the cut with the cross-section of the block's hitboxes, the whole section of a log or the two walls of a hollow log, wearing the log's `splitFace` tile, its species' hollow-log inner wood; `SplitLogHalfTests`, `visual-examples/split-log.json`), and the last one splits it. Each blow: `LeftClickAction.UpdateStumpHit` starts the slow overhead `SwordSwing.AxeSplit` (`StumpConfig.SplitSwingSeconds`) and `UpdateSplit` lands it at the swing's impact, bursting wood chips off the stump (`ParticleConfig.StumpSplitDebris`, the log's own block as the debris) and sending the blow home; the authoritative world (`StumpInteraction.TryHit` with `split`, the server judging the held axe itself) removes the log and throws out the planks rolled from the log's `wood.split` table (`StumpConfig.SplitScatter`/`SplitLift`) as drops, and the button must be released after the last blow before it can mine the stump (`_awaitRelease`). Any other left-click blow wobbles it (`StumpManager.Wobble`, a ring-down drawn by `StumpLogPass`, `MathUtils.DampedWobble`) instead of mining the stump; the stump can only be mined bare. The state is a block-entity registry like the querns: authoritative in singleplayer and on the server, saved in `stations.json` (`stumps`), sent in the station snapshot, and swept (its log dropped) when the block stops being a stump. A connected client claims the click but changes nothing until the server's snapshot arrives; `NetIntentKind.StumpHit` carries the blow. `StumpManagerTests`; `visual-examples/stump.json`. The stump model stays inside its cell, so the flare is a 16 px base under a 14 px body, 5 px high in all.
+**The log on a stump** (`Simulation/Stumps/`, `StumpManager`, `StumpInteraction`, `StumpConfig`). A right-click on a stump with a log item in hand (any `tree_wood` block whose `StumpId` is set, so a cactus is not one, or a block with `stumpLog` such as a hollow log, which stands upright) stands one log on it, where the aim meets the stump's top (clamped to stay on it, turned by the aim's yaw), spending one from the hand unless creative; a right-click on a stump already holding a log lifts it back into the inventory (or drops it when the pool is full); sneaking leaves the stump alone so a block can still be placed against it. An **axe** blow (`Mining.IsAxe`) splits it instead, over `BlockType.SplitHits` blows (4 by default through `wood.splitHits`, 2 for a hollow log): each blow plays the slow overhead `SwordSwing.AxeSplit`, chips the log and opens it a little more (`StumpLog.SplitHits`, saved as `hits` and sent in the snapshot; `StumpLogPass` draws the log's own model cut in two halves that move and lean apart, `StumpConfig.SplitGapPerHit`/`SplitLeanPerHit`: `SplitLogHalf` crops every quad to its half with its UVs, so the bark and end rings keep their pixel scale instead of squashing, and closes the cut with the cross-section of the block's hitboxes, the whole section of a log or the two walls of a hollow log, wearing the log's `splitFace` tile, its species' hollow-log inner wood; `visual-examples/split-log.json`), and the last one splits it. Each blow: `LeftClickAction.UpdateStumpHit` starts the slow overhead `SwordSwing.AxeSplit` (`StumpConfig.SplitSwingSeconds`) and `UpdateSplit` lands it at the swing's impact, bursting wood chips off the stump (`ParticleConfig.StumpSplitDebris`, the log's own block as the debris) and sending the blow home; the authoritative world (`StumpInteraction.TryHit` with `split`, the server judging the held axe itself) removes the log and throws out the planks rolled from the log's `wood.split` table (`StumpConfig.SplitScatter`/`SplitLift`) as drops, and the button must be released after the last blow before it can mine the stump (`_awaitRelease`). Any other left-click blow wobbles it (`StumpManager.Wobble`, a ring-down drawn by `StumpLogPass`, `MathUtils.DampedWobble`) instead of mining the stump; the stump can only be mined bare. The state is a block-entity registry like the querns: authoritative in singleplayer and on the server, saved in `stations.json` (`stumps`), sent in the station snapshot, and swept (its log dropped) when the block stops being a stump. A connected client claims the click but changes nothing until the server's snapshot arrives; `NetIntentKind.StumpHit` carries the blow. `StumpManagerTests`; `visual-examples/stump.json`. The stump model stays inside its cell, so the flare is a 16 px base under a 14 px body, 5 px high in all.
 
 **Chopping a wide trunk** (`Interaction/ChopRow`). A hit on a wide trunk works on the whole row across the side the player
 faces: `ChopRow.Beside` walks both ways along the hit face (for a top or bottom hit, the side `ChopRow.FaceOf` finds from
@@ -260,7 +260,7 @@ shell. The hit's damage is divided evenly over the row, so a row of three takes 
 blocks come down together (`ChopRow.TakeDown`, the rest first and the mined one last, so a felled tree tips from it); a
 block that had taken less stays with its damage. A creative break still takes one block. The server finds and judges the
 row itself (`BreakProgress.Row`, `SharedBreaks`), and a client predicts only the shared cuts and the mined block, never the
-rest of the row breaking. `ChopRowTests`, `SharedBreakServerTests.AWideTrunksRowIsChoppedTogetherForEveryone`,
+rest of the row breaking.
 `visual-examples/chop-row.json`.
 
 **Felling** (`BlockEditor.FellWood` -> `TopplingTree.Collect`). Mining tree wood fells the cells that
@@ -290,8 +290,7 @@ on its own until the fell message claims it (the server sends a pump's cells fir
 decay, a lone log) remeshes when the grace runs out (`ClientIntentFlowTests.AClientNeverShowsAFelledTreeMissing`). A break's rebuild is a worker build too:
 the parent keeps drawing its old mesh (the loose pieces included) under its new body until both new meshes are in. Only a
 tree built with `meshed` builds a mesh at all (`!_serverMode` in `FellWood`, always in `MirrorFell`): a dedicated
-server never meshes, and the fall never reads the mesh, so the server and its clients land it identically
-(`FallingTreeMeshTests`). `visual-examples/perf-lab/fell.json` fells three mahoganies and reads the fell frame as
+server never meshes, and the fall never reads the mesh, so the server and its clients land it identically. `visual-examples/perf-lab/fell.json` fells three mahoganies and reads the fell frame as
 the profiler's `breaking` row; `visual-examples/fell-swap.json` shoots the first frames of a fell one by one (the
 tree must be on screen in every one).
 It falls as a rigid body (`FellBody`, GL-free, fixed 1/120 s substeps; `TopplingTree.Update` runs the whole tree, its
@@ -305,7 +304,7 @@ whose push and friction accumulate per contact over the solver iterations and st
 (`FellBody.SolveContacts`), so a later iteration takes back an earlier overshoot; solved one contact
 at a time without that, a 45-block giant's crown landing at ~40 b/s on many contacts left the ground
 faster than it hit it. The rebound is also capped at `TreeFellMaxReboundSpeed` however hard a block
-lands (`ForestFellTests` covers the jungle's tall trees on a floor sized to their height). The terrain is a `FellTerrain` (`FellTerrain.Of`
+lands. The terrain is a `FellTerrain` (`FellTerrain.Of`
 over the chunks, the felled cells already gone; `FellTerrain.Ground` for plain ground in tests): `Stops` is
 what the wood rests on, and standing trees' leaves and thin wood (branches, a thin trunk, never player-placed
 wood) are not in it, so a falling crown crashes through its neighbors' crowns instead of being lifted onto
@@ -313,9 +312,6 @@ them (wedged in that tangle it used to climb out at 0.45 block per substep and l
 solid but leaves, so a cut on a thin trunk still tips over the stub below it. A point that runs into the side of
 a solid column (a neighboring trunk's top block: clear one substep, deeper than a fall can sink the next) is
 not lifted onto it either.
-`ForestFellTests` fells every species alone and through nearby crowns and thin wood. It checks that no
-piece climbs, the tree comes down and the stem travels toward the fall. A separate emergent giant case
-keeps solid neighboring trunks in the fall path and checks that their contact cannot launch a piece.
 A tree standing on its stump (ground under the cut, its wood centered within `TreePinMaxLeanRadians` of straight
 up, so a leaning palm counts) starts pinned to the cut by a hinge and tips over it from a small kick. "Fall
 forward" is a rule of the pinned phase, not luck (`FellBody.DriveTip`): the body turns only around the tip
@@ -350,7 +346,7 @@ hits something; the piece nearest the cut stays the first part and keeps the pin
 and broken at most once per `TreeFellBreakSeconds`, so the workers can mesh one break before the next, and each break
 restarts the settle cap. A loose body never climbs faster than `TreeFellMaxReboundSpeed`, or a light segment would be
 flung up by the weight of the tree it left. The segments, the breaks and the scatter are pure functions of the fell, so
-clients break the tree exactly like the server. `FellBreakTests`; `visual-examples/fell-break.json` (`VOXEL_TIME=147`)
+clients break the tree exactly like the server. `visual-examples/fell-break.json` (`VOXEL_TIME=147`)
 films a fell on flat ground, one across a wall and an oak.
 
 Falling wood hurts: each update `BlockEditor.StrikeWithTree` (singleplayer and server, never a client)
@@ -416,7 +412,7 @@ still stands on the shells and falls with them, so it never floats.
 ### Rubber trees and tapping
 
 `trees/rubber_tree.json` is a Dynamic jungle species (`dynamicWeight` 0.06 beside the mahogany's 0.94, so the row's
-total and the jungle giant's share stay as they were: `DynamicJungleGiantSoloTests`). On seeds 1, 42 and 777 the
+total and the jungle giant's share stay as they were). On seeds 1, 42 and 777 the
 nearest rubber tree stood 0.6 to 2.3 thousand blocks from spawn, about as far as the nearest jungle, at 12 to 16
 trees per ten thousand jungle columns. It is a sapling-grown species like the rest (`rubber_tree_seed`, staged growth,
 felling, leaf decay, `rubber_stump`, planks on the saw, burning, far LOD, minimap and creative all come from the

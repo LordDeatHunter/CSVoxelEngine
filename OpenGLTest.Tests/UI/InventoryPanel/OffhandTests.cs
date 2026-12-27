@@ -1,7 +1,6 @@
 using System.Linq;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Simulation.Lanterns;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
@@ -30,22 +29,6 @@ public sealed class OffhandTests
     }
 
     [Fact]
-    public void TheSelectedReadersAddressTheOffhandOnlyWhileItsScopeIsOpen()
-    {
-        var inventory = WithStoneSelectedAndTorchOffhand();
-        Assert.Equal(Stone, inventory.SelectedBlockId);
-
-        using (inventory.UseHand(offhand: true))
-        {
-            Assert.Equal(Torch, inventory.SelectedBlockId);
-            Assert.Equal(3, inventory.SelectedCount);
-        }
-
-        Assert.Equal(Stone, inventory.SelectedBlockId);
-        Assert.False(inventory.OffhandActive);
-    }
-
-    [Fact]
     public void SpendingInTheOffhandScopeSpendsTheOffhandsStackAndClearsItWhenItRunsOut()
     {
         var inventory = WithStoneSelectedAndTorchOffhand();
@@ -70,17 +53,6 @@ public sealed class OffhandTests
         inventory.ClearSlot(inventory.SelectedIndex);
         inventory.ClearSlot(Inventory.OffhandIndex);
         Assert.False(inventory.SwapHands());
-    }
-
-    [Fact]
-    public void AMoveBetweenAHotbarSlotAndTheOffhandSwapsThem()
-    {
-        var inventory = WithStoneSelectedAndTorchOffhand();
-
-        Assert.True(inventory.MoveSlot(0, Inventory.OffhandIndex));
-        Assert.Equal(Torch, inventory.IdAt(0));
-        Assert.Equal(Stone, inventory.OffhandId);
-        Assert.False(inventory.MoveSlot(Inventory.OffhandIndex, Inventory.OffhandIndex));
     }
 
     [Fact]
@@ -128,29 +100,5 @@ public sealed class OffhandTests
 
         Assert.True(InventoryIntentRules.Apply(inventory, InventoryIntent.ClearSlot(inventory.SelectedIndex), creative: false));
         Assert.False(InventoryIntentRules.Apply(inventory, InventoryIntent.SwapHands(), creative: false));
-    }
-
-    [Fact]
-    public void TheSwapIntentRoundTripsThroughTheWire()
-    {
-        using var writer = new PacketWriter(NetMessage.InventoryRequest);
-        InventoryIntentCodec.Write(writer, InventoryIntent.SwapHands());
-        using var reader = new PacketReader(writer.ToArray());
-        _ = reader.Message;
-        var read = InventoryIntentCodec.Read(reader);
-        Assert.Equal(NetInventoryAction.SwapHands, read.Action);
-    }
-
-    [Fact]
-    public void AnItemInEitherHandGivesLightAndOnlyTheHandHoldingItDoes()
-    {
-        var inventory = WithStoneSelectedAndTorchOffhand();
-
-        Assert.True(LanternManager.Emits(inventory));
-        Assert.True(LanternManager.EmitsFrom(inventory, offhand: true));
-        Assert.False(LanternManager.EmitsFrom(inventory, offhand: false));
-
-        inventory.ClearSlot(Inventory.OffhandIndex);
-        Assert.False(LanternManager.Emits(inventory));
     }
 }

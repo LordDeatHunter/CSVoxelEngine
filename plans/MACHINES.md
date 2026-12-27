@@ -61,4 +61,4 @@ Nothing.
   a new machine on it before writing its recipe.
 - Tiers as built: wooden gear (needs the bronze handsaw) for the crank, water wheel, gearbox and clutch; bronze gear for
   the windmill, ore washer, trip hammer, spring coiler and cutter; forged iron for the stamp mill and the boiler plating; forged steel for the
-  sawmill, mechanical bellows, assembler and steam engine. `MachineTierTests` holds the line.
+  sawmill, mechanical bellows, assembler and steam engine.

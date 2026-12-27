@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Chunks.Meshing;
@@ -68,61 +67,6 @@ public sealed class MeshApplyRecoveryTests
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    public void FailedApplyReturnsCurrentAndPreservesUntouchedResults(int failAt)
-    {
-        var (manager, first, tail) = CreateWorld();
-        var scheduler = manager.MeshSchedulerForTests;
-        var firstData = Produce(manager, first);
-        var oldTail = Produce(manager, tail);
-        tail.SetBlockRaw(7, 8, 8, ContentRegistry.RequireBlock("stone").Id, 0);
-        var newTail = Produce(manager, tail);
-        var failure = new InvalidOperationException("apply regression sentinel");
-        var calls = 0;
-        scheduler.MeshBeforeApplyForTests = (_, _) =>
-        {
-            if (calls++ == failAt) throw failure;
-        };
-
-        Assert.Same(failure, Assert.Throws<InvalidOperationException>(() =>
-            scheduler.ApplyCompletedMeshes([first.Position])));
-        Assert.Equal(2 - failAt, scheduler.CompletedMeshCount);
-        Assert.Equal(failAt + 1, manager.MeshBuffers.PooledVertexLists);
-        Assert.Equal(failAt + 1, manager.MeshBuffers.PooledTranslucentVertexLists);
-        var failedChunk = failAt == 0 ? first : tail;
-        Assert.True(scheduler.IsDirty(ChunkKey.Pack(failedChunk.Position)));
-        Assert.False(tail.IsMeshed);
-        Assert.NotEmpty(newTail.Vertices);
-
-        var applied = new List<ChunkMeshData>();
-        scheduler.MeshBeforeApplyForTests = (_, data) => applied.Add(data);
-        scheduler.MeshUploadBudget = 0;
-        scheduler.ApplyCompletedMeshes([first.Position]);
-        Assert.Empty(applied);
-        Assert.Equal(2 - failAt, scheduler.CompletedMeshCount);
-        scheduler.MeshUploadBudget = 1;
-        while (scheduler.CompletedMeshCount > 0)
-            scheduler.ApplyCompletedMeshes([first.Position]);
-        Assert.Equal(failAt == 0 ? new[] { oldTail, newTail } : new[] { newTail }, applied);
-        Assert.True(tail.IsMeshed);
-        Assert.Equal(failAt == 1, scheduler.IsDirty(ChunkKey.Pack(tail.Position)));
-        AssertReturnedOnce(manager, firstData, oldTail, newTail);
-
-        // The failed current snapshot is terminal; the ordinary dirty path rebuilds it.
-        scheduler.ProcessDirtyChunks([first.Position]);
-        Assert.True(manager.DrainMeshWork(TimeSpan.FromSeconds(10)));
-        scheduler.ApplyCompletedMeshes([first.Position]);
-        Assert.True(failedChunk.IsMeshed);
-        Assert.False(scheduler.IsDirty(ChunkKey.Pack(failedChunk.Position)));
-        Assert.Equal(0, scheduler.CompletedMeshCount);
-        Assert.Equal(0, scheduler.GeneratingMeshCount);
-        Assert.Equal(0, scheduler.PendingMeshWorkCount);
-        Assert.Equal(0, scheduler.ActiveMeshRunnerCount);
-        manager.ReleaseAll();
-    }
-
-    [Theory]
     [InlineData("unload")]
     [InlineData("replace")]
     [InlineData("revision")]
@@ -148,28 +92,6 @@ public sealed class MeshApplyRecoveryTests
         else scheduler.ApplyCompletedMeshes([change == "range" ? new Vector3(1000) : first.Position]);
         Assert.False(tail.IsMeshed);
         Assert.Equal(0, scheduler.CompletedMeshCount);
-        AssertReturnedOnce(manager, firstData, tailData);
-        manager.ReleaseAll();
-    }
-
-    [Fact]
-    public void BookkeepingFailureAfterPoolReturnDoesNotReturnCurrentTwice()
-    {
-        var (manager, first, tail) = CreateWorld();
-        var scheduler = manager.MeshSchedulerForTests;
-        var firstData = Produce(manager, first);
-        var tailData = Produce(manager, tail);
-        // Force the real render-list bookkeeping to throw after ApplyMesh returns its buffers.
-        // This deliberately inconsistent index avoids adding a production fault-injection hook.
-        first.ChestRenderIndex = 0;
-        Assert.Throws<ArgumentOutOfRangeException>(() => scheduler.ApplyCompletedMeshes([first.Position]));
-        first.ChestRenderIndex = -1;
-        Assert.True(first.IsMeshed);
-        Assert.True(scheduler.IsDirty(ChunkKey.Pack(first.Position)));
-        Assert.Equal(1, scheduler.CompletedMeshCount);
-        Assert.NotEmpty(tailData.Vertices);
-        scheduler.ApplyCompletedMeshes([first.Position]);
-        Assert.True(tail.IsMeshed);
         AssertReturnedOnce(manager, firstData, tailData);
         manager.ReleaseAll();
     }

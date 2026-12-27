@@ -20,11 +20,6 @@ internal sealed class ViewShake
     private const float ShakeMaxOffset = 0.3f;
     private const float ShakeMaxRoll = 0.04f;
 
-    /// <summary>Test seam: sets the damage-shake view offset directly.</summary>
-    public void SetOffset(Vector3 offset) => Offset = offset;
-    /// <summary>Test seam: sets the damage-shake roll directly.</summary>
-    public void SetRoll(float roll) => Roll = roll;
-
     /// <summary>
     /// Kicks the damage shake: <paramref name="amount"/> adds to trauma (0..1, clamped),
     /// which <see cref="Update"/> decays back to still over <c>ShakeDecaySeconds</c>.

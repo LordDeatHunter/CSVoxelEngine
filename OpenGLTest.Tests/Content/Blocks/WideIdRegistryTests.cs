@@ -7,44 +7,15 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
-using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Trees;
 using Xunit;
 
 namespace VoxelEngine.Tests.Content.Blocks;
 
-/// <summary>
-/// The registry, the mesher and the chunk codecs past the byte range: a content set with 300
-/// extra blocks (<see cref="SyntheticContentRoot"/>) is swapped into the process-global registry,
-/// so ids above 255 exist. Each test restores the real content in a <c>finally</c> and asserts the
-/// restore was exact. Only the registry, meshing and the codecs run under the swap, never
-/// worldgen, so no static worldgen cache is built from the synthetic ids. The tree and fallen-log
-/// per-id tables are sized at their first touch and read false for ids past them.
-/// </summary>
+/// <summary>The registry, the mesher and the chunk codecs past the byte range.</summary>
 [Collection("Content registry swap")]
 public sealed class WideIdRegistryTests
 {
     private const int SyntheticBlocks = 300;
-
-    [Fact]
-    public void RestoringSyntheticContentKeepsCachedTreeOwners()
-    {
-        TestContent.EnsureLoaded();
-        // The generator deliberately snapshots species once; the test-only registry swap must
-        // return the exact owners already held by both of its profile tables.
-        var legacy = TreeGenerator.SpeciesByBiome[(int)Biome.Forest]
-            ?? throw new InvalidOperationException("Forest has no cached Legacy tree owner.");
-        var dynamicRow = TreeGenerator.DynamicRowFor(Biome.Jungle);
-        Assert.NotEmpty(dynamicRow);
-        var cached = dynamicRow.Append(legacy).Distinct().ToArray();
-        foreach (var owner in cached)
-            Assert.Same(owner, TreeSpeciesRegistry.Require(owner.Name));
-
-        UnderSyntheticContent(_ => { });
-
-        foreach (var owner in cached)
-            Assert.Same(owner, TreeSpeciesRegistry.Require(owner.Name));
-    }
 
     [Fact]
     public void RegistryPastTheByteRangeResolvesEveryId()

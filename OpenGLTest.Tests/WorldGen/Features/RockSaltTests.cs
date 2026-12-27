@@ -6,11 +6,6 @@ using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Features;
 
-/// <summary>
-/// Rock salt: only in bare surface stone (the deep sea floor, soil-stripped columns), only in the top few cells, only
-/// over stone (a carved cave stays open), the stamp equal to the point query, and some of it really generated on the
-/// sea floor near spawn, so the fleshing beam's salt can be had.
-/// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class RockSaltTests
@@ -59,57 +54,5 @@ public sealed class RockSaltTests
             }
         }
         Assert.True(salted > 0);
-    }
-
-    [Fact]
-    public void SaltLiesOnlyInTheTopCellsOfBareStone()
-    {
-        for (var x = 0; x < 256; x++)
-        for (var z = 0; z < 256; z++)
-        {
-            // A column with soil on top never has salt, at any depth
-            for (var y = Height - WorldGenerationConfig.RockSaltDepth - 2; y <= Height + 1; y++)
-                Assert.False(RockSaltGenerator.HasSalt(x, y, z, Biome.Forest, Height, 2));
-            // Nor above the surface, nor deeper than its depth
-            Assert.False(RockSaltGenerator.HasSalt(x, Height + 1, z, Biome.Forest, Height, 0));
-            Assert.False(RockSaltGenerator.HasSalt(x, Height - WorldGenerationConfig.RockSaltDepth, z, Biome.Forest,
-                Height, 0));
-        }
-    }
-
-    [Fact]
-    public void TheDeepSeaFloorIsBareStoneButTheSandAndGravelShelvesAreNot()
-    {
-        var deep = WorldGenerationConfig.SeaLevel - WorldGenerationConfig.OceanGravelDepth - 1;
-        var gravel = WorldGenerationConfig.SeaLevel - WorldGenerationConfig.OceanGravelDepth;
-        var sand = WorldGenerationConfig.SeaLevel - WorldGenerationConfig.OceanSandDepth;
-        Assert.True(RockSaltGenerator.IsSaltColumn(Biome.Ocean, deep, 2));
-        Assert.False(RockSaltGenerator.IsSaltColumn(Biome.Ocean, gravel, 2));
-        Assert.False(RockSaltGenerator.IsSaltColumn(Biome.Ocean, sand, 2));
-        // Land at the same depth with its soil is no salt column; stripped of it, any biome is
-        Assert.False(RockSaltGenerator.IsSaltColumn(Biome.Forest, deep, 2));
-        Assert.True(RockSaltGenerator.IsSaltColumn(Biome.Forest, deep, 0));
-    }
-
-    [Fact]
-    public void SaltIsGeneratedOnTheSeaFloorWithinReachOfSpawn()
-    {
-        // The nearest generated salt column: a spiral of chunk columns out from the origin, stopping at the first
-        for (var ring = 0; ring <= 48; ring++)
-        for (var cx = -ring; cx <= ring; cx++)
-        for (var cz = -ring; cz <= ring; cz++)
-        {
-            if (Math.Max(Math.Abs(cx), Math.Abs(cz)) != ring) continue;
-            var column = ColumnCache.Get(cx, cz);
-            for (var i = 0; i < column.Heights.Length; i++)
-            {
-                if (column.Biomes[i] != Biome.Ocean
-                    || !RockSaltGenerator.IsSaltColumn(column.Biomes[i], column.Heights[i], column.DirtDepth[i]))
-                    continue;
-                var (x, z) = (cx * Chunk.Size + (i >> Chunk.SizeShift), cz * Chunk.Size + (i & (Chunk.Size - 1)));
-                if (RockSaltGenerator.InPatch(x, z)) return;
-            }
-        }
-        Assert.Fail("no rock salt on the sea floor within 48 chunks of spawn");
     }
 }

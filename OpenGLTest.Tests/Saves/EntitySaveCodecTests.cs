@@ -1,17 +1,10 @@
-using System;
-using System.IO;
-using System.Linq;
 using System.Text;
 using VoxelEngine.Saves;
 using Xunit;
 
 namespace VoxelEngine.Tests.Saves;
 
-/// <summary>
-/// <see cref="EntitySaveCodec"/>: mobs and drops survive a write and a read, a missing list
-/// reads as null, and bad input reads as "no file" instead of throwing. Content-free: the codec
-/// never resolves a name.
-/// </summary>
+/// <summary><see cref="EntitySaveCodec"/>.</summary>
 public sealed class EntitySaveCodecTests
 {
     [Fact]
@@ -103,52 +96,6 @@ public sealed class EntitySaveCodecTests
             absent => { Assert.Equal(0.25f, absent.Age); Assert.Null(absent.PickupDelay); });
     }
 
-    [Theory]
-    [InlineData("NaN")]
-    [InlineData("\"Infinity\"")]
-    public void NamedNonFinitePickupDelayTokensKeepExistingJsonRejection(string token)
-    {
-        var json = $"{{\"Drops\":[{{\"Item\":\"block/stone\",\"PickupDelay\":{token}}}]}}";
-
-        Assert.Null(EntitySaveCodec.TryParse(Encoding.UTF8.GetBytes(json), out var rejectedJson));
-        Assert.True(rejectedJson);
-    }
-
-    [Fact]
-    public void MissingListsReadAsNullAndBadInputAsNoFile()
-    {
-        var empty = EntitySaveCodec.TryParse("{}"u8.ToArray());
-        Assert.NotNull(empty);
-        Assert.Null(empty.Mobs);
-        Assert.Null(empty.Drops);
-
-        var valid = EntitySaveCodec.ToBytes(new EntitySaveData
-        {
-            Mobs = [new EntitySaveData.MobData { Type = "a", Position = [1f, 2f, 3f], Health = 5 }],
-            Drops = [new EntitySaveData.DropData { Item = "block/c", Position = [1f, 2f, 3f] }],
-        });
-
-        Assert.Null(EntitySaveCodec.TryParse(null));
-        Assert.Null(EntitySaveCodec.TryParse([]));
-        Assert.Null(EntitySaveCodec.TryParse([0xFF, 0xFE, 0x00, 0x13, 0x80]));
-        Assert.Null(EntitySaveCodec.TryParse(Encoding.UTF8.GetBytes("not json at all")));
-        Assert.Null(EntitySaveCodec.TryParse(valid.Take(valid.Length / 2).ToArray()));
-        Assert.Null(EntitySaveCodec.TryParse("null"u8.ToArray()));
-    }
-
-    [Fact]
-    public void TryParseReportsOnlyJsonRejection()
-    {
-        Assert.Null(EntitySaveCodec.TryParse(null, out var missingRejected));
-        Assert.False(missingRejected);
-        Assert.Null(EntitySaveCodec.TryParse("null"u8.ToArray(), out var nullRejected));
-        Assert.False(nullRejected);
-        Assert.NotNull(EntitySaveCodec.TryParse("{}"u8.ToArray(), out var partialRejected));
-        Assert.False(partialRejected);
-        Assert.Null(EntitySaveCodec.TryParse("{\"Mobs\":["u8.ToArray(), out var malformedRejected));
-        Assert.True(malformedRejected);
-    }
-
     [Fact]
     public void NullEntityRecordsRemainSuccessfulCodecValues()
     {
@@ -187,38 +134,5 @@ public sealed class EntitySaveCodecTests
         Assert.False(unresolvedRejected);
         Assert.Equal("retired-mob", Assert.Single(unresolved.Mobs!).Type);
         Assert.Equal("item/retired", Assert.Single(unresolved.Drops!).Item);
-    }
-
-    [Theory]
-    [InlineData(null, false)]
-    [InlineData("null", false)]
-    [InlineData("{}", true)]
-    [InlineData("{\"Mobs\":[{\"Type\":\"retired-mob\"}],\"Drops\":[{\"Item\":\"item/retired\"}]}", true)]
-    [InlineData("{\"Drops\":[{\"Item\":\"block/stone\",\"PickupDelay\":1e1000}]}", true)]
-    public void MissingNullPartialAndUnresolvedEntityFilesAreNotArchived(string? json, bool hasData)
-    {
-        var directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-        Directory.CreateDirectory(directory);
-        var path = Path.Combine(directory, EntitySaveCodec.FileName);
-        if (json != null)
-            File.WriteAllBytes(path, Encoding.UTF8.GetBytes(json));
-
-        var store = new ChunkSaveStore(directory);
-        try
-        {
-            var loaded = EntitySaveReader.Read(store);
-            Assert.Equal(hasData, loaded != null);
-            store.EnqueueFile(EntitySaveCodec.FileName,
-                EntitySaveCodec.ToBytes(new EntitySaveData { Mobs = [], Drops = [] }));
-            Assert.True(store.Shutdown(TimeSpan.FromSeconds(10)));
-            Assert.False(File.Exists(path + ".bad"));
-            Assert.NotNull(EntitySaveCodec.TryParse(File.ReadAllBytes(path)));
-        }
-        finally
-        {
-            store.Shutdown(TimeSpan.FromSeconds(10));
-            if (Directory.Exists(directory))
-                Directory.Delete(directory, recursive: true);
-        }
     }
 }

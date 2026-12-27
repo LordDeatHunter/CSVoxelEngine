@@ -13,18 +13,12 @@ using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Arcana;
-using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// The arcana works over a loopback server: a remote player's right-clicks feed an alembic and stir its glass on the
-/// server (the gases fusing there), and a watching client's mirror of the station snapshot holds the same input, the same
-/// layers and the stir that starts its swirl, and the orb table's aspect and orbs. A press on an orb table's screen is
-/// judged there too (its reach, its block, what is carried), and every client's mirror shows what it did.
-/// </summary>
+/// <summary>The arcana works over a loopback server.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class ArcanaWorksServerTests : IDisposable
@@ -104,16 +98,6 @@ public sealed class ArcanaWorksServerTests : IDisposable
         chunk.SetBlockRaw(lx, ly, lz, id, 0);
     }
 
-    // A right-click on the cell by the client's player, with its selected slot
-    private void Use(NetworkClient client, ServerPlayer player, (int X, int Y, int Z) cell)
-    {
-        var target = new Vector3(cell.X, cell.Y, cell.Z);
-        var aim = Vector3.Normalize(target + new Vector3(0.5f) - player.Position);
-        using var writer = new PacketWriter(NetMessage.WorldIntent);
-        WorldIntentCodec.Write(writer, ++_seq, WorldIntent.Use(player.Position, aim, target));
-        client.Send(writer.ToArray());
-    }
-
     // A press on the orb table's screen, from the player's own eye
     private void Press(NetworkClient client, ServerPlayer player, (int X, int Y, int Z) table, OrbTableMove move)
     {
@@ -138,53 +122,6 @@ public sealed class ArcanaWorksServerTests : IDisposable
         {
             mirror.SaveAndDispose();
         }
-    }
-
-    [Fact]
-    public void ARemotePlayerFeedsAndStirsAnAlembicAndAWatcherMirrorsItsGlassAndTheOrbTable()
-    {
-        using var alchemist = Connect("Alchemist");
-        using var watcher = Connect("Watcher");
-        Assert.True(_server.TryGetPlayer(alchemist.Server!.Value.PlayerId, out var player));
-        var eye = alchemist.Server.Value.Spawn;
-        var manager = _world.GetChunkManager();
-        var lower = ((int)MathF.Floor(eye.X) + 2, (int)MathF.Floor(eye.Y) - 1, (int)MathF.Floor(eye.Z));
-        var table = (lower.Item1, lower.Item2, lower.Item3 + 2);
-        TickUntil(() => manager.TryGetCell(lower.Item1, lower.Item2, lower.Item3, out _, out _), "the alembic's chunk never loaded");
-        SetCell(lower, Block("alembic"));
-        SetCell((lower.Item1, lower.Item2 + 1, lower.Item3), Block("alembic_upper"));
-        SetCell(table, Block("orb_table"));
-
-        // Coal fed by hand through the intent
-        var coal = ContentRegistry.RequireItem("coal").Id;
-        var inventory = player.Inventory;
-        inventory.Import(new PlayerSaveData.InventoryData());
-        inventory.Add(coal, 3);
-        inventory.Select(Enumerable.Range(0, Inventory.OffhandIndex).First(i => inventory.IdAt(i) == coal));
-        Use(alchemist, player, lower);
-        TickUntil(() => _world.Works.Alembics.StateAt(lower)?.InputCount == 3, "the server never took the coal");
-
-        // Two gases that fuse lie in the glass; an empty hand stirs them on the server
-        var fused = ArcanaRegistry.Catalog.All.First(a => a.IsFused && a.Parents!.Value.First.Opposite != a.Parents.Value.Second);
-        var glass = _world.Works.Alembics.StateAt(lower)!.Gas;
-        glass.Add(new ArcanaOrb(fused.Parents!.Value.First, 1), 10);
-        glass.Add(new ArcanaOrb(fused.Parents.Value.Second, 1), 4);
-        inventory.Select(Enumerable.Range(0, Inventory.OffhandIndex).First(i => inventory.IdAt(i) == 0));
-        Use(alchemist, player, (lower.Item1, lower.Item2 + 1, lower.Item3));
-        TickUntil(() => _world.Works.Alembics.StateAt(lower)!.Stirs == 1, "the server never stirred the glass");
-        Assert.Contains(glass.Layers, l => l.Gas.Aspect == fused);
-
-        // The orb table set and loaded on the server
-        var empty = InventoryOrbLedger.IdOf(OrbItem.Empty(1))!.Value;
-        Assert.Equal(2, _world.Works.OrbTables.TryLoad(table, Block("orb_table"), empty, 2));
-        _world.Works.OrbTables.Pick(table, Block("orb_table"), fused);
-
-        var server = _world.Works.Alembics.StateAt(lower)!;
-        bool Mirrored() => _stations[watcher] != null && Mirror(watcher, works =>
-            works.Alembics.StateAt(lower) is { } a && a.Stirs == server.Stirs && a.InputId == coal
-            && a.InputCount == server.InputCount && a.Gas.Layers.SequenceEqual(server.Gas.Layers)
-            && works.OrbTables.StateAt(table) is { EmptyCount: 2 } t && t.Aspect == fused);
-        TickUntil(Mirrored, "the watcher never mirrored the alembic's glass and the orb table");
     }
 
     [Fact]

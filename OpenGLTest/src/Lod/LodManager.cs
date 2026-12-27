@@ -245,8 +245,6 @@ public class LodManager
     internal (int Level, int X, int Z)? ClaimNextRegion() => _claims.ClaimNextRegion();
     /// <inheritdoc cref="LodRegionClaims.ReleaseRegion"/>
     internal void ReleaseRegion((int Level, int X, int Z) key) => _claims.ReleaseRegion(key);
-    /// <inheritdoc cref="LodRegionClaims.PendingUploadCount"/>
-    internal int PendingUploadCount => _claims.PendingUploadCount;
     /// <inheritdoc cref="LodRegionClaims.TryTakeCompletedMesh"/>
     internal bool TryTakeCompletedMesh(out LodMeshData data) => _claims.TryTakeCompletedMesh(out data);
     /// <inheritdoc cref="LodRegionClaims.QueuedClaimCount"/>

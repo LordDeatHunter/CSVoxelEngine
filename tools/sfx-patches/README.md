@@ -19,8 +19,7 @@ scripts at it with `--sfxer <path>` or the `SFXER_HOME` environment variable.
    reads as a laser is a patch to rework, whatever the numbers say.
 4. Name the group from content (`sfx`, `placeSfx`, `breakSfx` on a block, `hitSfx`/`deathSfx` on an entity,
    `use.sfx` on an item; see `docs/agents/content-blocks-items.md` and "Mob sounds" in
-   `docs/agents/entities.md`) or, for a sound code plays, add a constant to `SfxLibrary`. `ContentSoundsTests`
-   fails when anything names a group with no clips.
+   `docs/agents/entities.md`) or, for a sound code plays, add a constant to `SfxLibrary`.
 
 ## Loops and music
 

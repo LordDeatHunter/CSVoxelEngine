@@ -45,9 +45,6 @@ internal sealed class BoneShrapnel
     /// <summary>The spikes standing in the ground (<see cref="BoneSpikes"/>).</summary>
     internal BoneSpikes Spikes => _spikes;
 
-    /// <summary>The fragments in flight, for tests and diagnostics.</summary>
-    internal int LiveCount => _live.Count;
-
     /// <summary>
     /// Sprays one burst of <paramref name="profile"/> out of <paramref name="source"/>: the payload the strike
     /// path resolved from the weapon and the striker's worn charm (<see cref="ShrapnelProfile.Resolve"/>).

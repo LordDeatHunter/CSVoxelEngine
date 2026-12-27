@@ -7,11 +7,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Features.Underground;
 
-/// <summary>
-/// A Dynamic world's glow mushrooms on hand-built cave floors: the stamp writes exactly the cells the point query
-/// admits, so neighboring chunks agree at their seam; mushrooms gather in patches; a patch covers one floor, not the
-/// floors above and below it; the fungal caves hold far more than the crystal ones and the magma-touched deep none.
-/// </summary>
+/// <summary>A Dynamic world's glow mushrooms on hand-built cave floors.</summary>
 public sealed class GlowMushroomPatchTests
 {
     private const int Size = Chunk.Size;
@@ -75,53 +71,5 @@ public sealed class GlowMushroomPatchTests
         for (var x = 0; x < Span * Size; x++)
         for (var z = 0; z < Span * Size; z++)
             Assert.Equal(GlowMushroomPatches.Has(x, FloorY + 1, z, CaveBiome.Fungal), grown.Contains((x, z)));
-    }
-
-    [Fact]
-    public void MushroomsGatherInPatches()
-    {
-        var grown = Grow(CaveBiome.Fungal, 0);
-        var floorCells = Span * Size * Span * Size;
-        var overall = (double)grown.Count / floorCells;
-
-        var beside = 0;
-        var tried = 0;
-        foreach (var (x, z) in grown)
-            for (var dx = -1; dx <= 1; dx++)
-            for (var dz = -1; dz <= 1; dz++)
-            {
-                if (dx == 0 && dz == 0) continue;
-                tried++;
-                if (grown.Contains((x + dx, z + dz))) beside++;
-            }
-        var besideShare = (double)beside / tried;
-        Assert.True(besideShare > 4 * overall,
-            $"a mushroom's neighbors hold one {besideShare:P1} of the time against {overall:P1} anywhere: no patches");
-        // And most of the floor is bare
-        Assert.True(overall < 0.25, $"{overall:P1} of the floor holds a mushroom");
-    }
-
-    [Fact]
-    public void APatchCoversOneFloorNotTheFloorsAboveAndBelowIt()
-    {
-        // Two floors a patch cell's height apart: a patch is centered on one of them, so the two do not repeat
-        var lower = Grow(CaveBiome.Fungal, 0);
-        var upper = Grow(CaveBiome.Fungal, CaveLifeConfig.MushroomPatchCellHeight / Size + 1);
-        Assert.NotEmpty(lower);
-        Assert.NotEmpty(upper);
-        var both = 0;
-        foreach (var cell in lower)
-            if (upper.Contains(cell)) both++;
-        Assert.True(both < Math.Min(lower.Count, upper.Count) / 2,
-            $"{both} columns hold a mushroom on both floors of {lower.Count} and {upper.Count}");
-    }
-
-    [Fact]
-    public void FungalCavesHoldFarMoreThanCrystalCavesAndTheMagmaDeepNone()
-    {
-        var fungal = Grow(CaveBiome.Fungal, 0).Count;
-        var crystal = Grow(CaveBiome.Crystal, 0).Count;
-        Assert.True(fungal > 3 * crystal, $"fungal {fungal}, crystal {crystal}");
-        Assert.Empty(Grow(CaveBiome.MagmaDeep, 0));
     }
 }

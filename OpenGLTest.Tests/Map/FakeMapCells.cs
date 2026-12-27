@@ -14,8 +14,6 @@ internal sealed class FakeMapCells : IMapCells
 
     public void Load(int chunkX, int chunkY, int chunkZ) => _loaded.Add((chunkX, chunkY, chunkZ));
 
-    public void Unload(int chunkX, int chunkY, int chunkZ) => _loaded.Remove((chunkX, chunkY, chunkZ));
-
     public void Set(int x, int y, int z, ushort id)
     {
         var chunk = (x >> Chunk.SizeShift, y >> Chunk.SizeShift, z >> Chunk.SizeShift);
@@ -24,12 +22,6 @@ internal sealed class FakeMapCells : IMapCells
         if (id == BlockType.Air) return;
         _cells[(x, y, z)] = id;
         _blocksPerChunk[chunk] = _blocksPerChunk.GetValueOrDefault(chunk) + 1;
-    }
-
-    /// <summary>Fills cells from <paramref name="bottomY"/> to <paramref name="topY"/> of one column.</summary>
-    public void Column(int x, int z, int bottomY, int topY, ushort id)
-    {
-        for (var y = bottomY; y <= topY; y++) Set(x, y, z, id);
     }
 
     public MapChunkState StateOf(int chunkX, int chunkY, int chunkZ)

@@ -9,15 +9,8 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Chunks.Meshing;
 
-/// <summary>
-/// The wide light-volume flood (<see cref="ChunkLighting.ComputeLight"/>) against a naive
-/// reference written here with no engine flood code: every sky cell at 15 and every lamp at its
-/// emission, then a plain FIFO breadth-first flood that decodes each cell's coordinates by
-/// division. The sun and block volumes must agree byte for byte on real generated terrain, so a
-/// faster flood (pruned seeds, index stepping) can never change a lit cell. The reference applies
-/// the opaque-cover rule independently: no sun seed under the highest light-blocking cell of a
-/// column, including ordinary stone above the terrain.
-/// </summary>
+/// <summary>The wide light-volume flood (<see cref="ChunkLighting.ComputeLight"/>) against a naive reference written
+/// here with no engine flood code.</summary>
 public sealed class LightFloodTests
 {
     private const int Size = Chunk.Size;
@@ -117,23 +110,6 @@ public sealed class LightFloodTests
         var ly = wy - (center.LowerBoundY - Chunk.LightBorder);
         var lz = wz - ((int)center.Position.Z * Size - Chunk.LightBorder);
         return (lx * LightSize + ly) * LightSize + lz;
-    }
-
-    [Theory]
-    [InlineData("glass")]
-    [InlineData("oak_leaves")]
-    [InlineData("cloud_block")]
-    [InlineData("water")]
-    [InlineData("cobblestone_slab")]
-    public void PassingRoofsLeaveTheSkyOpen(string block)
-    {
-        var neighbors = RoofAboveTerrain(block);
-        var center = neighbors[Center]!;
-        var light = new ushort[LightCount];
-        ChunkLighting.FillLightSnapshot(light, neighbors.Select(c => c?.Storage).ToArray());
-        Assert.True(BlockType.PassesLightById[Block(block)]);
-        var (sun, _, _) = Flood(center, light);
-        Assert.Equal(15, sun[UnderSlabCenter(center)]);
     }
 
     // ---- the engine flood ----

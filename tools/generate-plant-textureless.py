@@ -4,7 +4,7 @@ Each tile is the colored twin's (`<name>.png`) shading carried over to a fixed f
 ramp: the texel's luminance is ranked within the tile and cut at its quartiles, so the darkest
 quarter of the leaf takes the darkest gray and the brightest quarter the lightest. The alpha
 mask is the twin's exactly. The ramp is then shifted so the tile's mean gray is the flat 98 the
-tint gain is tuned for (SurfaceShadingConfig.BiomeTintTextureGray, held by BiomeTintTextureTests),
+tint gain is tuned for (SurfaceShadingConfig.BiomeTintTextureGray),
 so the tinted plant keeps its brightness against the grass while gaining the contrast the tall
 grass and grass top have.
 

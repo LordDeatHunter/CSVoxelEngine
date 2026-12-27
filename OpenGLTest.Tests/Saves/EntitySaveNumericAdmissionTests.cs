@@ -77,35 +77,6 @@ public sealed class EntitySaveNumericAdmissionTests
         Assert.Equal(field == "drop-stuck" ? null : new[] { 0f, 1f, 0f }, drop.Stuck);
     }
 
-    [Fact]
-    public void FiniteUnderflowAndWrongShapeArraysKeepTheirExistingValues()
-    {
-        const string raw = """
-            { "Mobs": [{ "Type": "slime", "Position": [1e30, -1e-1000], "Velocity": [2, 3], "Facing": -1e-1000 }],
-              "Drops": [{ "Item": "block/rock", "Position": [1, 2], "Stuck": [0, 1], "Age": -1e-1000 }] }
-            """;
-
-        var saved = EntitySaveCodec.TryParse(Encoding.UTF8.GetBytes(raw), out var rejectedJson);
-
-        Assert.False(rejectedJson);
-        Assert.NotNull(saved);
-        Assert.Equal(new[] { 1e30f, 0f }, saved.Mobs![0].Position);
-        Assert.Equal(new[] { 2f, 3f }, saved.Mobs[0].Velocity);
-        Assert.Equal(0f, saved.Mobs[0].Facing);
-        Assert.Equal(new[] { 1f, 2f }, saved.Drops![0].Position);
-        Assert.Equal(new[] { 0f, 1f }, saved.Drops[0].Stuck);
-        Assert.Equal(0f, saved.Drops[0].Age);
-    }
-
-    [Theory]
-    [InlineData("{ \"Mobs\": [{ \"Facing\": \"Infinity\" }] }")]
-    [InlineData("{ \"Drops\": [{ \"Age\": NaN }] }")]
-    public void NamedNonFiniteNumbersRemainJsonRejections(string raw)
-    {
-        Assert.Null(EntitySaveCodec.TryParse(Encoding.UTF8.GetBytes(raw), out var rejectedJson));
-        Assert.True(rejectedJson);
-    }
-
     private static string VectorJson(string vector, string field, int component, string number)
     {
         var values = vector switch

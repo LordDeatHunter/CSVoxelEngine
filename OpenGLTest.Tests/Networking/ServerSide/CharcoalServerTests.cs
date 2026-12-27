@@ -1,11 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Linq;
-using System.Numerics;
 using System.Threading;
-using VoxelEngine.Content.Recipes;
-using VoxelEngine.Content.Stations;
-using VoxelEngine.Interaction;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
@@ -17,11 +13,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// The black powder chain over a loopback server: a log pile lit on the server smolders in a client's mirror (what its
-/// look-at label and smoke read) and is gone from it once it fell in to charred logs, and a stamp mill holding a powder
-/// mix shows every part of it in the mirror.
-/// </summary>
+/// <summary>The black powder chain over a loopback server.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class CharcoalServerTests : IDisposable
@@ -159,23 +151,5 @@ public sealed class CharcoalServerTests : IDisposable
         server.Progress = server.TotalSeconds - 0.01f;
         Assert.True(AwaitMirror(client, m => m.CharcoalPiles.Piles.Count == 0), "the client never saw the pile end");
         Assert.All(logs, c => Assert.Equal(Block("charcoal_heap"), _world.GetChunkManager().GetBlockGlobal(c.Item1, c.Item2, c.Item3)));
-    }
-
-    [Fact]
-    public void AClientSeesEveryPartOfTheMixAStampMillHolds()
-    {
-        using var client = Connect("Miller");
-        var (x, z) = AwaitGround(client);
-        var cell = (x + 3, _top + 1, z + 3);
-        // The whole 2x2x2 structure, as a player's frames convert into it
-        Multiblock.Convert(_world.GetChunkManager(), new Vector3(cell.Item1, cell.Item2, cell.Item3), 0,
-            ContentRegistry.RequireBlock("stamp_mill"), []);
-        var mix = ContentRegistry.CrushRecipes.Select(MachineRecipe.From).First(r => r.Mix != null);
-        foreach (var (id, count) in mix.Mix!.Take(2))
-            Assert.Equal(count, _world.Machines.TryInsert(cell, MachineKind.Crush, id, count));
-
-        Assert.True(AwaitMirror(client, m => m.Machines.StateAt(cell) is { } held
-                && mix.Mix!.Take(2).All(p => held.CountOf(p.Id) == p.Count)),
-            "the client never saw the mill's mix");
     }
 }

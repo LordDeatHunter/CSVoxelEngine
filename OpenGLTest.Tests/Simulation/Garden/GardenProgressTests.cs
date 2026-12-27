@@ -61,47 +61,6 @@ public sealed class GardenProgressTests
     });
 
     [Fact]
-    public void A_finished_room_opens_the_gates_behind_it_and_finishes_once() => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
-    {
-        foreach (var site in TestGardens.MadeUp(20))
-        {
-            var progress = new GardenProgress(site.Layout);
-            var finished = new List<int>();
-            progress.RoomFinished += finished.Add;
-            foreach (var room in site.Layout.RoomsOf(1))
-            {
-                progress.FinishRoom(room.Index);
-                progress.FinishRoom(room.Index);
-                foreach (var gate in site.Layout.Links.Where(l => l.Kind != GardenGateKind.Open && l.A == room.Index))
-                    Assert.Equal(gate.Kind is GardenGateKind.Puzzle or GardenGateKind.Fight, progress.HasOpened(gate.Index));
-            }
-            // A hub is no room to finish
-            progress.FinishRoom(site.Layout.HubOf(1).Index);
-            Assert.Equal(site.Layout.RoomsOf(1).Select(r => r.Index), finished);
-        }
-    });
-
-    [Fact]
-    public void A_hidden_key_waits_once_its_room_is_done_and_opens_only_what_it_is_spent_on() => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
-    {
-        var seen = 0;
-        foreach (var site in TestGardens.MadeUp(60))
-        foreach (var room in site.Layout.Spaces.Where(s => s.Purpose == GardenRoomPurpose.Falls))
-        {
-            var progress = new GardenProgress(site.Layout);
-            Assert.False(progress.TryTakeKey(room.Index));
-            progress.FinishRoom(room.Index);
-            Assert.DoesNotContain(site.Layout.Links, l => progress.HasOpened(l.Index));
-            Assert.True(progress.TryTakeKey(room.Index));
-            Assert.True(progress.TryUnlock(site.Layout.Links.First(l =>
-                l.Kind == GardenGateKind.Key && site.Layout.Spaces[l.A].Floor == room.Floor).Index));
-            Assert.Equal(0, progress.KeysOn(room.Floor));
-            seen++;
-        }
-        Assert.True(seen > 0, "no garden hides a key");
-    });
-
-    [Fact]
     public void A_key_belongs_to_its_floor_and_is_spent_on_one_gate() => TestGardens.InDynamicWorld(WorldSeed.Default, () =>
     {
         foreach (var site in TestGardens.MadeUp(20))

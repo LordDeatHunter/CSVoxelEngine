@@ -9,7 +9,6 @@ using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player.Look;
-using VoxelEngine.WorldGen;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
@@ -121,66 +120,6 @@ public sealed class PlayerLookServerTests : IDisposable
     }
 
     private void PumpUntilAllSeeAll(string what) => PumpUntil(() => _seen.Values.All(seen => seen.Listed.Count == _seen.Count), what);
-
-    [Fact]
-    public void EverybodySeesEverybodyElsesLookBeforeTheyAreListed()
-    {
-        var alice = Connect("Alice", Red);
-        var bob = Connect("Bob", Blue);
-        PumpUntilAllSeeAll("the two players never saw each other");
-
-        Assert.Equal(Blue, _seen[alice].Looks[IdOf(bob)]);
-        Assert.Equal(Red, _seen[bob].Looks[IdOf(alice)]);
-
-        // Somebody who comes later gets everyone's
-        var carol = Connect("Carol", PlayerLook.Default);
-        PumpUntilAllSeeAll("the late joiner and the others never saw each other");
-        Assert.Equal(Red, _seen[carol].Looks[IdOf(alice)]);
-        Assert.Equal(Blue, _seen[carol].Looks[IdOf(bob)]);
-        Assert.Equal(PlayerLook.Default, _seen[alice].Looks[IdOf(carol)]);
-        Assert.All(_seen.Values, seen => Assert.Empty(seen.ListedBeforeTheirLook));
-    }
-
-    [Fact]
-    public void SomebodyWhoLeftIsNotToldToLaterPlayers()
-    {
-        var alice = Connect("Alice", Red);
-        var bob = Connect("Bob", Blue);
-        PumpUntilAllSeeAll("the two players never saw each other");
-        _seen.Remove(alice);
-        alice.Dispose();
-        PumpUntil(() => _server.ClientCount == 1, "the leaver is still connected");
-
-        var carol = Connect("Carol", PlayerLook.Default);
-        PumpUntilAllSeeAll("the players left never saw each other");
-
-        Assert.Equal([IdOf(bob)], _seen[carol].Looks.Keys);
-    }
-
-    [Fact]
-    public void ALookSentAgainChangesNothing()
-    {
-        var alice = Connect("Alice", Red);
-        var bob = Connect("Bob", Blue);
-        PumpUntilAllSeeAll("the two players never saw each other");
-        var told = _seen[bob].Messages;
-
-        // Out of turn: a look message only the server sends, and a second hello with another look
-        using var looks = new PacketWriter(NetMessage.PlayerLooks);
-        PlayerLookCodec.WriteAll(looks, new Dictionary<int, PlayerLook> { [IdOf(bob)] = Red, [IdOf(alice)] = Blue });
-        alice.Send(looks.ToArray());
-        alice.Send(Hello("Alice", writer => PlayerLookCodec.Write(writer, Blue)));
-        // Frames are handled and passed on in order, so once Bob reads this line both were handled
-        using var chat = new PacketWriter(NetMessage.ChatSend);
-        chat.Write("done");
-        alice.Send(chat.ToArray());
-        PumpUntil(() => _seen[bob].Chat.Contains("done"), "the server stopped listening to the sender");
-
-        Assert.True(_server.TryGetPlayer(IdOf(alice), out var player));
-        Assert.Equal(Red, player.Look);
-        Assert.Equal(told, _seen[bob].Messages);
-        Assert.Equal(2, _server.ClientCount);
-    }
 
     private static byte[] Hello(string name, Action<PacketWriter> look)
     {

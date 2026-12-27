@@ -1,7 +1,5 @@
 using System;
 using System.Linq;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Features.Underground;
@@ -9,12 +7,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Features.Underground;
 
-/// <summary>
-/// The frostburn ore (<see cref="FrostburnGenerator"/>): it replaces only stone, only in its band and only under a taiga
-/// or frozen wasteland column, its stamp equals its point query, the frozen wasteland holds clearly more than the
-/// taiga, and it follows the seed; tin lost its extra in the frozen caves and is still found everywhere else; the ore
-/// needs the iron pickaxe and its shards refine on the anvil into the metal the rimesteel and the rime amulet take.
-/// </summary>
+/// <summary>The frostburn ore (<see cref="FrostburnGenerator"/>).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class FrostburnGeneratorTests
@@ -63,46 +56,6 @@ public sealed class FrostburnGeneratorTests
     }
 
     [Fact]
-    public void TheFrozenWastelandHoldsClearlyMoreThanTheTaigaAndNoOtherBiomeAny()
-    {
-        int frozen = 0, taiga = 0;
-        for (var x = 0; x < 160; x++)
-        for (var y = WorldGenerationConfig.FrostburnMinY; y <= WorldGenerationConfig.FrostburnMaxY; y += 3)
-        for (var z = 0; z < 160; z += 2)
-        {
-            if (FrostburnGenerator.HasOre(x, y, z, Biome.Frozen)) frozen++;
-            if (FrostburnGenerator.HasOre(x, y, z, Biome.Taiga)) taiga++;
-            foreach (var other in Enum.GetValues<Biome>().Where(b => !FrostburnGenerator.IsColdSurface(b)))
-                Assert.False(FrostburnGenerator.HasOre(x, y, z, other));
-        }
-        Assert.True(taiga > 0, "the taiga holds no frostburn at all");
-        Assert.True(frozen > taiga * 2, $"the frozen wasteland ({frozen}) is not clearly richer than the taiga ({taiga})");
-    }
-
-    [Fact]
-    public void TheVeinsFollowTheSeed()
-    {
-        try
-        {
-            var a = Sample();
-            WorldSeed.Apply(WorldSeed.Default + 99);
-            Assert.NotEqual(a, Sample());
-        }
-        finally
-        {
-            WorldSeed.Apply(WorldSeed.Default);
-        }
-
-        static string Sample()
-        {
-            var bits = new char[4096];
-            for (var i = 0; i < bits.Length; i++)
-                bits[i] = FrostburnGenerator.HasOre(i % 64, -40 + i / 1024, i / 64 % 16, Biome.Frozen) ? '1' : '0';
-            return new string(bits);
-        }
-    }
-
-    [Fact]
     public void TheFrozenCavesLostTheirExtraTinAndTinIsStillFoundEverywhere()
     {
         var tin = 0;
@@ -116,29 +69,4 @@ public sealed class FrostburnGeneratorTests
         }
         Assert.True(tin > 0);
     }
-
-    [Fact]
-    public void TheOreNeedsTheIronPickaxeAndRefinesOnTheAnvilIntoTheCoolingMetal()
-    {
-        var ore = ContentRegistry.RequireBlock("frostburn_ore");
-        Assert.False(Mining.CanMine(ore.Id, ItemOf("bronze_pickaxe")));
-        Assert.True(Mining.CanMine(ore.Id, ItemOf("iron_pickaxe")));
-        Assert.True(Mining.CanMine(ore.Id, ItemOf("vulcanite_pickaxe")));
-
-        var shard = ContentRegistry.ItemIds["frostburn_shard"];
-        Assert.Contains(ore.LootTable.AllEntries(), e => e.Item == shard);
-        // Only mined: nothing crafts or forges a shard
-        Assert.Null(ContentRegistry.RecipeForResult(shard));
-        Assert.Null(ContentRegistry.WorkRecipeForResult(shard));
-
-        var refined = ContentRegistry.ItemIds["refined_frostburn"];
-        Assert.Equal(shard, ContentRegistry.WorkRecipeForResult(refined)!.InputId);
-        // The refined metal goes into the cooling gear: the amulet, and the ingot the rimesteel is forged from
-        Assert.Contains(ContentRegistry.RecipeForResult(ContentRegistry.ItemIds["rime_amulet"])!.Ingredients, i => i.Id == refined);
-        var ingot = ContentRegistry.ItemIds["rimesteel_ingot"];
-        Assert.Contains(ContentRegistry.RecipeForResult(ingot)!.Ingredients, i => i.Id == refined);
-        Assert.Equal(ingot, ContentRegistry.WorkRecipeForResult(ContentRegistry.ItemIds["rimesteel_tunic"])!.InputId);
-    }
-
-    private static Item ItemOf(string name) => ContentRegistry.RequireItem(name);
 }

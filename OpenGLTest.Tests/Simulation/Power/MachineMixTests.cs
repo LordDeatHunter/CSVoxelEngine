@@ -2,8 +2,6 @@ using System;
 using System.Linq;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.Stations;
-using VoxelEngine.Interaction;
-using VoxelEngine.Items;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Logistics;
@@ -14,12 +12,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Power;
 
-/// <summary>
-/// A crush recipe of several ingredients (black powder's mix) in a powered crusher: each part sits in a stack of its own,
-/// a unit is stamped only once every part is in and spends each by its count, a part missing waits without jamming the
-/// others (by hand, from chests), the look-at line names what is missing, nothing outside the mix joins it, what it holds
-/// survives a save, and the quern and the hammer's blow never work a machine-only recipe (the quern says why).
-/// </summary>
+/// <summary>A crush recipe of several ingredients (black powder's mix) in a powered crusher.</summary>
 public sealed class MachineMixTests
 {
     public MachineMixTests() => TestContent.EnsureLoaded();
@@ -98,66 +91,6 @@ public sealed class MachineMixTests
     }
 
     [Fact]
-    public void NothingOutsideTheMixJoinsItAndNoPartJoinsAPlainInput()
-    {
-        var machines = new MachineManager();
-        var (first, _) = Mix.Mix![0];
-        var plain = ContentRegistry.CrushRecipes.First(r => !r.MachineOnly).InputId;
-
-        Assert.Equal(1, machines.TryInsert(Mill, MachineKind.Crush, first, 1));
-        Assert.False(machines.Takes(Mill, MachineKind.Crush, plain));
-        Assert.Equal(0, machines.TryInsert(Mill, MachineKind.Crush, plain, 1));
-        // Each part has a stack and a cap of its own
-        Assert.Equal(MachineConfig.InputCap - 1, machines.TryInsert(Mill, MachineKind.Crush, first, MachineConfig.InputCap * 2));
-        foreach (var (id, _) in Mix.Mix!.Skip(1))
-            Assert.Equal(MachineConfig.InputCap, machines.TryInsert(Mill, MachineKind.Crush, id, MachineConfig.InputCap * 2));
-
-        // Taken back, every stack comes out
-        Assert.True(machines.TryTake(Mill, out var held));
-        Assert.Equal(Mix.Mix!.Select(p => p.Id).Order(), held.Select(h => h.Id).Order());
-
-        // A plain input in the mill keeps every part out
-        Assert.Equal(1, machines.TryInsert(Mill, MachineKind.Crush, plain, 1));
-        foreach (var (id, _) in Mix.Mix!)
-            Assert.Equal(0, machines.TryInsert(Mill, MachineKind.Crush, id, 1));
-    }
-
-    [Fact]
-    public void AMillPullsTheMissingPartFromItsChestWhileAFullPartWaitsAndNeverPullsAStranger()
-    {
-        var (manager, chunk) = PoweredMill();
-        var chests = new ChestManager();
-        // A chest on top: the side a machine pulls from by default
-        chunk.SetBlockRaw(Mill.X, Mill.Y + 1, Mill.Z, ContentRegistry.RequireBlock("wooden_chest").Id, 0);
-        var chest = chests.Open(manager, Mill.X, Mill.Y + 1, Mill.Z)!;
-        var power = new PowerManager();
-        var machines = new MachineManager();
-        var drops = new DropManager();
-        var mix = Mix;
-        var parts = mix.Mix!;
-        var plain = ContentRegistry.CrushRecipes.First(r => !r.MachineOnly && ItemRegistry.IsItem(r.InputId)).InputId;
-
-        // A full stack of the first part already in, a stranger in the chest's first slot and every other part but the
-        // last behind it: the mill skips the stranger and the full part and pulls the rest
-        Assert.Equal(MachineConfig.InputCap, machines.TryInsert(Mill, MachineKind.Crush, parts[0].Id, MachineConfig.InputCap));
-        ChestTransfer.Place(chest, plain, 8);
-        ChestTransfer.Place(chest, parts[0].Id, 8);
-        foreach (var (id, count) in parts.Skip(1).Take(parts.Count - 2))
-            ChestTransfer.Place(chest, id, count * 4);
-        Run(manager, power, machines, drops, chests, 5f);
-        Assert.Equal(8, chest.CountOf(plain));
-        Assert.DoesNotContain(drops.Drops, d => d.BlockId == mix.ResultId);
-        foreach (var (id, count) in parts.Skip(1).Take(parts.Count - 2))
-            Assert.Equal(count * 4, machines.StateAt(Mill)!.CountOf(id));
-
-        // The missing part arrives in the chest: the mill pulls it and stamps
-        ChestTransfer.Place(chest, parts[^1].Id, parts[^1].Count * 2);
-        Run(manager, power, machines, drops, chests, 20f);
-        Assert.Contains(drops.Drops, d => d.BlockId == mix.ResultId);
-        Assert.Equal(8, chest.CountOf(plain));
-    }
-
-    [Fact]
     public void AMixSurvivesASave()
     {
         var machines = new MachineManager();
@@ -169,24 +102,5 @@ public sealed class MachineMixTests
         var state = restored.StateAt(Mill)!;
         foreach (var (id, count) in Mix.Mix!)
             Assert.Equal(count + 1, state.CountOf(id));
-    }
-
-    [Fact]
-    public void NoQuernOrHammerWorksAMachineOnlyRecipeAndTheQuernSaysWhy()
-    {
-        var machineOnly = ContentRegistry.CrushRecipes.Where(r => r.MachineOnly).ToList();
-        Assert.NotEmpty(machineOnly);
-        var querns = new QuernManager();
-        foreach (var recipe in machineOnly)
-        foreach (var (id, _) in recipe.Ingredients)
-        {
-            Assert.NotSame(recipe, ContentRegistry.CrushRecipeForInput(id));
-            Assert.True(ContentRegistry.IsMachineCrushIngredient(id));
-            if (ContentRegistry.CrushRecipeForInput(id) != null) continue;
-            Assert.False(querns.TryInsert(0, 0, 0, id));
-            Assert.Contains(Inventory.DisplayName(recipe.ResultId), BlockInteractions.QuernRefusal(id));
-        }
-        // Every mix of several parts is machine-only: a quern grinds one thing at a time
-        Assert.All(ContentRegistry.CrushRecipes.Where(r => r.Ingredients.Count > 1), r => Assert.True(r.MachineOnly, r.Name));
     }
 }

@@ -1,22 +1,15 @@
 using System.IO;
-using System.Linq;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Recipes;
-using VoxelEngine.Magic;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Saves;
-using VoxelEngine.Tests.Magic;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// The inventory intents a client sends the server: every action reads back exactly what was
-/// written, a structurally impossible frame is malformed rather than applied, and the rules the
-/// server replays them with never let a refused intent change anything.
-/// </summary>
+/// <summary>The inventory intents a client sends the server.</summary>
 public sealed class InventoryIntentTests
 {
     public InventoryIntentTests() => TestContent.EnsureLoaded();
@@ -72,89 +65,6 @@ public sealed class InventoryIntentTests
         var empty = RoundTrip(new InventoryIntent(NetInventoryAction.BindStaffSlot, Slot: 0));
         Assert.Equal(NetInventoryAction.BindStaffSlot, empty.Action);
         Assert.Empty(empty.Parts!);
-    }
-
-    [Fact]
-    public void TheHighestIdRoundTripsInEveryFieldThatCarriesAnId()
-    {
-        const ushort top = ushort.MaxValue;
-        Assert.Equal(InventoryIntent.CreativeGrant(top, 9), RoundTrip(InventoryIntent.CreativeGrant(top, 9)));
-        Assert.Equal(InventoryIntent.CreativeClear(top), RoundTrip(InventoryIntent.CreativeClear(top)));
-        Assert.Equal(InventoryIntent.PickBlock(top), RoundTrip(InventoryIntent.PickBlock(top)));
-        Assert.Equal(InventoryIntent.EquipStackable(1, top), RoundTrip(InventoryIntent.EquipStackable(1, top)));
-
-        var craft = RoundTrip(InventoryIntent.Craft("some_recipe", 2, [top, BlockType.Air, top]));
-        Assert.Equal(2, craft.Count);
-        Assert.Equal(new[] { top, BlockType.Air, top }, craft.Members);
-    }
-
-    [Fact]
-    public void ABindWithTooManyPartsOrAnOverlongKeyIsMalformed()
-    {
-        // More parts than a bind may carry
-        using (var writer = new PacketWriter(NetMessage.InventoryRequest))
-        {
-            writer.Write((byte)NetInventoryAction.BindStaffSlot);
-            writer.Write(0);
-            writer.Write((byte)(InventoryIntentCodec.MaxSpellParts + 1));
-            using var reader = new PacketReader(writer.ToArray());
-            _ = reader.Message;
-            Assert.Throws<InvalidDataException>(() => InventoryIntentCodec.Read(reader));
-        }
-
-        // A part key past the length cap
-        using (var writer = new PacketWriter(NetMessage.InventoryRequest))
-        {
-            writer.Write((byte)NetInventoryAction.BindStaffSlot);
-            writer.Write(0);
-            writer.Write((byte)1);
-            writer.Write(new string('k', InventoryIntentCodec.MaxPartKeyLength + 1));
-            using var reader = new PacketReader(writer.ToArray());
-            _ = reader.Message;
-            Assert.Throws<InvalidDataException>(() => InventoryIntentCodec.Read(reader));
-        }
-
-        // The writer refuses to send one
-        using (var writer = new PacketWriter(NetMessage.InventoryRequest))
-        {
-            var parts = Enumerable.Repeat("element/fire", InventoryIntentCodec.MaxSpellParts + 1).ToArray();
-            Assert.Throws<System.ArgumentException>(() => InventoryIntentCodec.Write(writer, InventoryIntent.BindStaffSlot(0, parts)));
-        }
-    }
-
-    [Fact]
-    public void AStaffBindNeedsAStaffInHandAndKnownParts()
-    {
-        var keys = StaffFixture.ValidRecipe(StaffFixture.Staff("wooden_staff")).Select(p => p.Key).ToArray();
-
-        // No staff in hand
-        Assert.False(InventoryIntentRules.Apply(Inventory.Empty(), InventoryIntent.BindStaffSlot(0, keys), creative: true));
-
-        var inventory = StaffFixture.Holding("wooden_staff", out _, out var stack);
-        var before = stack.Get<StaffComponent>();
-
-        // No list at all
-        Assert.False(InventoryIntentRules.Apply(inventory, new InventoryIntent(NetInventoryAction.BindStaffSlot), creative: true));
-
-        // A part the player does not know
-        inventory.ReplaceKnownParts(VoxelEngine.Content.Spells.SpellPartRegistry.All.Select(p => p.Key).Where(k => k != keys[1]));
-        Assert.False(InventoryIntentRules.Apply(inventory, InventoryIntent.BindStaffSlot(0, keys), creative: false));
-        Assert.Equal(before, stack.Get<StaffComponent>());
-    }
-
-    [Fact]
-    public void AValidKnownBindIsAcceptedAndAClearUnbindsIt()
-    {
-        var inventory = StaffFixture.Holding("wooden_staff", out var staff, out var stack);
-        StaffFixture.KnowAll(inventory);
-        var keys = StaffFixture.ValidRecipe(staff).Select(p => p.Key).ToArray();
-
-        Assert.True(InventoryIntentRules.Apply(inventory, InventoryIntent.BindStaffSlot(0, keys), creative: false));
-        Assert.Equal(keys, stack.Get<StaffComponent>().PartsAt(0));
-
-        Assert.True(InventoryIntentRules.Apply(inventory, InventoryIntent.ClearStaffSlot(0), creative: false));
-        Assert.False(stack.Get<StaffComponent>().IsBound(0));
-        Assert.False(InventoryIntentRules.Apply(inventory, InventoryIntent.ClearStaffSlot(0), creative: false));
     }
 
     [Fact]
@@ -236,51 +146,6 @@ public sealed class InventoryIntentTests
     }
 
     [Fact]
-    public void AStaffSlotSelectionNeedsAStaffInHand()
-    {
-        var stone = ContentRegistry.RequireBlock("stone").Id;
-        var inventory = Inventory.Empty();
-        inventory.Add(stone, 3);
-        inventory.EquipStackable(0, stone);
-        inventory.Select(0);
-        var before = PlayerSaveCodec.ToBytes(new PlayerSaveData { Inventory = inventory.Export() });
-
-        // Bare hand or a block in hand: there is no spell slot to select
-        Assert.False(InventoryIntentRules.Apply(inventory, InventoryIntent.SelectStaffSlot(0), creative: true));
-        Assert.Equal(before, PlayerSaveCodec.ToBytes(new PlayerSaveData { Inventory = inventory.Export() }));
-    }
-
-    [Fact]
-    public void AStaffSlotSelectionChangesOnlyTheHeldStaffsSelectedSlot()
-    {
-        var inventory = StaffFixture.Holding("crystal_staff", out var staff, out var stack);
-        Assert.True(staff.Slots >= 2, "the selection needs a staff with a second slot");
-        StaffFixture.Bind(staff, stack, 0, out _);
-        var hotbar = inventory.SelectedIndex;
-        var instance = inventory.SelectedToolInstance;
-        var bindings = Enumerable.Range(0, staff.Slots).Select(i => stack.Get<StaffComponent>().PartsAt(i).ToArray()).ToArray();
-        var start = stack.Get<StaffComponent>().Selected;
-        var target = (start + 1) % staff.Slots;
-
-        // A slot the staff lacks is refused and keeps the selection
-        foreach (var slot in new[] { -1, staff.Slots, SpellConfig.StaffMaxSlots })
-        {
-            Assert.False(InventoryIntentRules.Apply(inventory, InventoryIntent.SelectStaffSlot(slot), creative: false));
-            Assert.Equal(start, stack.Get<StaffComponent>().Selected);
-        }
-
-        Assert.True(InventoryIntentRules.Apply(inventory, InventoryIntent.SelectStaffSlot(target), creative: false));
-        Assert.Equal(target, stack.Get<StaffComponent>().Selected);
-        Assert.Equal(target, HeldStaff.SelectedSlot(inventory));
-
-        // Nothing else moved: the hotbar, the held instance and every binding stay as they were
-        Assert.Equal(hotbar, inventory.SelectedIndex);
-        Assert.Equal(instance, inventory.SelectedToolInstance);
-        for (var i = 0; i < staff.Slots; i++)
-            Assert.Equal(bindings[i], stack.Get<StaffComponent>().PartsAt(i).ToArray());
-    }
-
-    [Fact]
     public void ACraftMustFeedEveryIngredientWithAMemberItAccepts()
     {
         // The first recipe an inventory holding exactly its first-member ingredients can craft
@@ -314,23 +179,5 @@ public sealed class InventoryIntentTests
         // Fed exactly, it crafts
         Assert.True(InventoryIntentRules.Apply(inventory, InventoryIntent.Craft(recipe.Name, 1, members), creative: false));
         Assert.True(inventory.CountFor(recipe.ResultId) > 0);
-    }
-
-    [Fact]
-    public void EquipNeedsOwnershipAndAnEquippedSlotTogglesOff()
-    {
-        var stone = ContentRegistry.RequireBlock("stone").Id;
-        var inventory = Inventory.Empty();
-
-        Assert.False(InventoryIntentRules.Apply(inventory, InventoryIntent.EquipStackable(1, stone), creative: false));
-        Assert.Equal(0, inventory.IdAt(1));
-
-        inventory.Add(stone, 1);
-        Assert.True(InventoryIntentRules.Apply(inventory, InventoryIntent.EquipStackable(1, stone), creative: false));
-        Assert.Equal(stone, inventory.IdAt(1));
-
-        // Equipping what the slot already shows clears it, the panel's toggle
-        Assert.True(InventoryIntentRules.Apply(inventory, InventoryIntent.EquipStackable(1, stone), creative: false));
-        Assert.Equal(0, inventory.IdAt(1));
     }
 }

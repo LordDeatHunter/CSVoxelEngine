@@ -36,7 +36,7 @@ and wanders instead of tracing the raw noises' smooth blobs, and the biome, the 
 snow and ice, the tint, the grade and the aurora all read the same warped sample
 (`BiomeClimateTests.EveryClimateReaderSeesTheOneSample`); never warp anywhere else. The warp is exactly
 zero at the origin, and its stretch budget is a Lipschitz bound of 2: a unit step in the world moves
-the warped sample by at most 2 (`BiomeClimateTests.TheWarpStretchesTheClimateBoundedly`), while the
+the warped sample by at most 2, while the
 desert/snow separation below is the tighter limit on how strong it may be. The warp (with
 `TemperatureFrequency` lowered to make room for it) re-laid every seed except the origin: existing
 saves regenerate their unmodified chunks under the new climate, so old worlds show seams at the edge
@@ -114,7 +114,7 @@ which rises from `CharredSnowFadeStart` to `CharredSnowFadeEnd` of the province 
 dithered Charred column is covered too), so its peaks stay bare and the snow line thins out across the fringe instead of
 stopping in a wall. All of it is Dynamic only: a Legacy world has no province. Obsidian is commoner too: a meteor crater centered in Charred land rolls
 `MeteorCharredChanceFactor` times the chance (every other crater is unchanged), and a third of its
-pebble stones are obsidian (`PebbleObsidianCharredChance`). `CharredLavaLakeTests`, `CharredRiverTests`;
+pebble stones are obsidian (`PebbleObsidianCharredChance`). `CharredRiverTests`;
 framed in `visual-examples/charred-rivers.json`. Generated lava is always walled in: `ChunkTerrainFill.FillPool` fills a
 lava column from its bed up and writes lava only into a cell `LavaPoolCrust.Holds` says is held (the cell under the
 bed cell is solid, and each side is another lava-to-be cell or, inside the chunk, a non-air block after the carvers ran,
@@ -193,17 +193,9 @@ normal and lake-probe fills; `VolcanoShape.Classify` is the one point query.
 `VolcanoSites.IntersectsOwnedBox` independently rejects underground ruin and waystone boxes
 reaching the shaft and its halls (`VolcanoShaft.Reach` round the axis) or the chamber,
 even outside a small
-surface crater guard. `VolcanoShapeTests` (the funnel only falls toward the throat), `VolcanoDeepShapeTests` (four synthetic sites, one
-per entrance side: a walk from the crater floor, half a block up or down at a time, reaches the arena's core past every
-chest, post and waystone in under 90 s of plain walking, 62 to 74 s measured, through every hall and both stairwells;
-the void is railed; open cells are sealed; chests, tiers and the one heart; the deck hangs on clear air over one flat
-lake; the breakable pieces and what stays without them; a way back up near anywhere a body is knocked in; the rising
-spots; the queries match the cells; round edges are pixel circles), `VolcanoDungeonSiteTests` (real sites of three
-seeds: rooms under the mountain's surface, the deep box, piece restoration), `Core/PixelCircleTests` and
+surface crater guard. `VolcanoDeepShapeTests` walks the shaft and seals it, `VolcanoDungeonSiteTests` reads real sites;
 `visual-examples/volcano-shaft.json` (`VOXEL_TIME=294`). `CaveLavaLakes` plans are cleared at `WorldSeed.Apply` and quiesced
 final `EndWorld`, because its seed-only cache key does not carry the profile.
-`CaveLavaLakes.PlanCacheMisses` is a read-only, monotone factory-call diagnostic used to
-verify those resets; a miss alone does not say that the hashed plan admitted a pool.
 
 The deep owned box is within the accepted cone's minimum radius. Ponds, great-lake lobes,
 oases and hot springs that could touch it are refused by their cone overlap checks.
@@ -301,8 +293,7 @@ exactly zero inside `DynamicReliefSpawnClear*` (the spawn's coast keeps its plac
 Legacy worlds (`TerrainNoise.CoastWarp` is built only for Dynamic, so Legacy coasts keep their
 bits); `CoastWarpEnabled` switches it off. It re-laid every Dynamic coast: Dynamic saves made
 before it regenerate their unmodified coastal chunks on the new shoreline, so an edited chunk near
-the sea can show a seam (the saved profile protects only Legacy worlds). Rules in
-`BiomeCoastWarpTests`; shots in `visual-examples/coast-warp.json`. Dynamic stores a coherent, low-frequency
+the sea can show a seam (the saved profile protects only Legacy worlds). Shots in `visual-examples/coast-warp.json`. Dynamic stores a coherent, low-frequency
 ecotone choice only in the column's surface biome: nearby land biomes interleave within a narrow
 decision band, while a column outside the band keeps its pure biome. Trees, grass cover, flowers
 and fallen logs select that Dynamic surface biome; Legacy retains their historical undithered
@@ -344,7 +335,7 @@ structures may still overwrite it. It
 never writes below the floor or into the deep volcanic chamber (whose top is -182), and it
 does not assume every volcano flank is non-Ocean. Generated fallback beside imported terrain
 retains the existing seam limitation; supplied chunks remain authoritative
-(`OceanFormationStampTests`, `OceanS6aPureTests`; `visual-examples/ocean-rework.json`).
+(`OceanFormationStampTests`, `visual-examples/ocean-rework.json`).
 **Shores (Dynamic only, `WorldGen/Coast/CoastShores`, tuning `CoastConfig`).** The sea's coast is no longer one
 sand shelf. Every column whose folded ocean weight lies in `ShoreWeightStart..ShoreWeightEnd` gets a `ShoreKind`
 in `TerrainGenerator.Compute`, stored with its coast's land biome in `ColumnData.Shore` (null off the band, in
@@ -382,7 +373,7 @@ ice-capped frost-stone skerries, stacks and arches; desert and savanna coasts sa
 jungle mud-rimmed islets. Every shape keeps `FeatureMargin` inside its cell and a 16-block chunk lies inside one cell,
 so a chunk reads one site; the stamp writes only air and source water above each column's floor, never a column
 whose floor is deeper than `2 * FeatureMaxDepth`, and lays snow over a cold dry top itself (the snow pass reads the
-heightmap, which the features do not change). Rules in `CoastShoreTests` and `CoastFeatureTests`; shots in
+heightmap, which the features do not change). Shots in
 `visual-examples/coasts.json` (several biomes' coasts, boat height and above) and `visual-examples/coast-features.json`
 (each feature kind and the low cliffs), both at `VOXEL_TIME=147`.
 **The sea floor's cover.** The base fill still lays the depth bands (sand, gravel, then stone), and
@@ -420,12 +411,12 @@ its floor and its four neighbors' floors are amber coral, each neighbor at the s
 higher, and all seven target cells (three stacked over the center, one over each neighbor's floor) are
 source water inside the floor's own chunk; otherwise nothing is written, so a floor in the top three
 cells of its chunk grows none. Every mound cell stands on coral or on the mound's own spine
-(`OceanHabitatTests`, `OceanHabitatStampTests`; `visual-examples/ocean-habitats.json` at
+(`visual-examples/ocean-habitats.json` at
 `VOXEL_TIME=147`, `ocean-habitats-night.json` at 1494 for the glow). After the floors,
 `OceanFormationCaps` dresses formation tops with the same field: a formation cell with open source
 water over it (across a chunk's top face that is the `IsRockAt` query, not a neighbor read), inside an
 `OceanDetailNoise` patch (`OceanFormationCapPatch`), takes its column's habitat floor material, or
-gravel where the habitat has none; sides and undersides stay rock (`OceanFormationCapTests`). Last of
+gravel where the habitat has none; sides and undersides stay rock. Last of
 the ocean stamps, `OceanFlora` plants **kelp** and **seagrass**, both submerged plants
 (`submergedIn`, see the block schema) written only into source water: kelp in noise-patched forests
 (`OceanKelpForest*`) on floors `OceanKelpMinDepth..MaxDepth` deep, a stalk of `kelp` cells stacked
@@ -434,7 +425,7 @@ from the floor whose height is the column's hash scaled by the patch strength an
 on the shallower floor. A column's plant is a pure function of position, floor depth and seed
 (`PlantHeightAt`), so a stalk crossing a chunk's top face is continued by the chunk above; a column
 carrying formations grows none, and a cell that is not source water, or does not stand on the solid
-floor or its own stalk, ends the stalk (`OceanFloraTests`; `visual-examples/ocean-flora.json`).
+floor or its own stalk, ends the stalk (`visual-examples/ocean-flora.json`).
 The forest floor is a broad swell plus a positive-only
 hill field gated by a hill-region mask (`Hill*`/`ForestBaseHeight`), so hills rise in patches with
 flats between them. A **relief layer** (`WorldGen/TerrainRelief.cs`, BIOMEGEN §6) rides
@@ -459,9 +450,7 @@ is bare stone (`ColumnCache.GenerateColumn` reads the stripped soil), so it read
 peak with snow. Every relief term is exactly neutral where the highland weight is 0 (no lift, a hill
 gain of exactly 1, no range), so land with zero weight is bit-identical to the terrain before the
 layer, except where an old out-of-highland mountain stood (those mountains are gone, so unmodified
-chunks of an old save re-lay there). `TerrainReliefTests` (neutral at zero, ranges only inside
-highlands, below the cloud layer, ranges run along their cell's direction, a continuous crossfade),
-`TerrainReliefSeedTests` (a pure function of position and seed) lock it down. **Massifs and lone peaks** (`WorldGen/TerrainPeaks.cs`, phase B) are hashed
+chunks of an old save re-lay there; `TerrainReliefSeedTests`). **Massifs and lone peaks** (`WorldGen/TerrainPeaks.cs`, phase B) are hashed
 sites rolled through the shared `TerrainSites` helper (the one lake candidates use too) and summed
 into the forest profile after the ranges (`WithMassif`, then `WithLonePeak`): a rare massif rolls an
 absolute summit (`MassifMinSummit..MaxSummit`) and rises from `ReliefLandHeight` to it with a pointed,
@@ -470,8 +459,7 @@ flat over its rim (`PeakSiteFlatness`), never on a massif; a site's acceptance n
 so nothing recurses, and its cached verdict (`MassifSiteAt`/`PeakSiteAt`) is reset by `WorldSeed.Apply`.
 Both terms are exactly zero outside their discs and inside the spawn clear, so land there is
 bit-identical, and the soft `SoftCeiling` (`ReliefCeilingHeight`, knee `ReliefCeilingKnee`) keeps any
-spur under the clouds (`TerrainPeaksTests`, `TerrainSitesTests`, the site facts in
-`TerrainReliefSeedTests`). **Islands and archipelagos**
+spur under the clouds. **Islands and archipelagos**
 (`WorldGen/TerrainIslands.cs`, phase C) rise out of deep water by lowering the ocean weight itself:
 `BiomeClassifier.BiomeWeights` takes the pre-island weight (`PreIslandOceanWeight`, the old ocean
 expression), asks `TerrainIslands.LandWeight` for an island land weight (the max of a large-island
@@ -495,8 +483,7 @@ so the continent and the coast band keep their bits). Near a coast an **offshore
 out) raises both channels' noise ramps by up to `IslandShoreThresholdLift` and scales the budget down to
 `IslandShoreRiseShare`, so the water just off a coast holds few islands, a weak one stays under water, a
 strong core still saturates into whole land, and what rises there is low; tall islands (up to about 51
-blocks on the default seeds) stand only far out. Legacy keeps its bits (no lift, no profile)
-(`DynamicIslandReliefTests`). `visual-examples/island-spikes.json` films the old towers' spots.
+blocks on the default seeds) stand only far out. Legacy keeps its bits (no lift, no profile). `visual-examples/island-spikes.json` films the old towers' spots.
 A stateless hashed **archipelago** footprint (one elongated ellipse per `ArchipelagoCellBlocks` cell,
 no cache) lowers the small channel's threshold and raises its gain, so islets string out in chains.
 `LandWeight` is exactly 0 wherever the pre-island weight is at or below `OceanShoreWeight` (checked
@@ -504,9 +491,7 @@ before any read) and inside `ReliefSpawnClear*`; `ContinentNoise` and `SampleCli
 massif or lone-peak site is accepted all-or-nothing on the pre-island weight (wholly continental, or
 wholly on saturated island land), and an island site (`TerrainSite.OnIsland`) is scaled by the island
 land weight at the column, so `BiomeWeights`, the peak terms and `LandHeight` are bit-identical on the
-continent and the coast band by construction (`TerrainIslandsTests`, the island facts of
-`TerrainPeaksTests` (`ASiteNeverStraddlesTheIslandFold`, `AnIslandSiteNeverRaisesTheShoreBandOrTheContinent`),
-`TerrainReliefSeedTests.TheIslandTermIsAPureFunctionOfPositionAndSeed`). `visual-examples/terrain-shape.json` (`VOXEL_TIME=1090`,
+continent and the coast band by construction. `visual-examples/terrain-shape.json` (`VOXEL_TIME=1090`,
 so the long run stays in daylight) films the origin valley, a highland interior, a range along and
 across, an arid plateau, a highland border, a river wash, a range crossing a cell border, a far-LOD
 vista, a massif from afar, its flank and its crown, a lone peak and a massif in the far LOD, and an
@@ -530,8 +515,8 @@ between the islets is 3..6 deep, so it takes the existing floor dressing of shal
 in warm water, coral reef and mounds (`OceanHabitats`). The deep relief (`OceanRelief`, below
 `OceanReliefMinDepth`) is absent there. `SeaStackGenerator.TopAt` skips a Dynamic stack site whose center
 carries shelf weight, since the shelf would lay a whole chain in the stacks' shallow band. Its slope back to
-the ramp is at most about 1.25 blocks per block over the deepest floor (`ArchipelagoShelfTests`;
-`visual-examples/archipelago-shelf.json` films the chain of cell (0, -4) from above, overhead, at the
+the ramp is at most about 1.25 blocks per block over the deepest floor
+(`visual-examples/archipelago-shelf.json` films the chain of cell (0, -4) from above, overhead, at the
 waterline and over its rim). A low-frequency
 For worlds saved with the **Dynamic** profile, S1b adds a warped low-frequency cordillera
 field on top of the earlier ranges, then a continuous flat-valley transfer, then a soft ceiling
@@ -634,7 +619,7 @@ site on a patch sees the raised heights (the flatness tests reject most of them)
 column; a funky chunk column's `Compute` costs about 0.2 to 0.5 ms more than plain land (2026-12-12, `PERF.md`).
 `visual-examples/funky-terrain.json` films a steppe patch from the ground (standing under an arch, under a shelf,
 round a stone mushroom) and a taiga patch; `visual-examples/funky-common.json` films the same spots before and after
-the 2026-12-13 frequency raise. Tests: `FunkyTerrainTests`; `FunkyLandmarkSpacingTests` checks that spires, arches and
+the 2026-12-13 frequency raise. Tests: `FunkyTerrainTests`. Spires, arches and
 anomalies keep their gaps and stay out of the funky patches.
 
 **Funky spires** (`WorldGen/Spires/`, tuning `SpireConfig`, Dynamic only). Rare clusters of tall sculpted rock forms rising
@@ -807,9 +792,9 @@ column that holds water, nor within `CrackWaterClearance` blocks of any (`FrostC
 the square round it has no `WaterBodies.WaterLevelAt` level and no hot spring meets it, `HotSpringGenerator.Meets`), so
 no sea, lake, river, wetland or spring can drain into one; a chunk's columns share those samples through
 `CrackWaterMemo`. `TerrainGenerator.CutDepthAt` includes the cracks (its `out crack` overload reports them alone), so a
-worldgen anomaly keeps its foot off them. Shots: `visual-examples/frost-terrain.json` (`VOXEL_TIME=147`). Tests:
-`FrostTerrainTests` (only on Frozen land and never in Legacy, mountain zones rougher than the plains and the massifs
-stepped, cracks in the heightmap and never beside water, determinism).
+worldgen anomaly keeps its foot off them. Shots: `visual-examples/frost-terrain.json` (`VOXEL_TIME=147`). The rules:
+only on Frozen land and never in Legacy, mountain zones rougher than the plains and the massifs
+stepped, cracks in the heightmap and never beside water.
 
 **Worldgen anomalies** (`WorldGen/Anomalies/`, shared shapes in `WorldGen/Shapes/`, tuning `AnomalyConfig`, Dynamic only).
 Old-alpha oddities over the rest of the world, each one big coherent form. **Where** (`AnomalySites`): one candidate per
@@ -847,7 +832,7 @@ the cave palette and before `BiomeStone` and the arid strata, turns every plain 
 within `SinkholeShellThickness` of its wall, from its top down to `SinkholeShellDepth` under the floor, to sandstone, so the
 slumped rim keeps its sand over sandstone and the ledge, the walls and the floor show no plain stone, and a loose pocket
 (gravel, sand) under the column's soil turns to sandstone too, so none hangs over the shaft; ores, the rock salt
-patches, caves and other blocks keep theirs; `SinkholeTests`, `visual-examples/desert-pits.json`); **slot canyons** (`SlotCut`: a 2.4-5 wide slot winding up to `SlotWander` off a line
+patches, caves and other blocks keep theirs; `visual-examples/desert-pits.json`); **slot canyons** (`SlotCut`: a 2.4-5 wide slot winding up to `SlotWander` off a line
 of 70-120 blocks along the first of four headings whose middle stands `SlotMinHill` over both ends, its floor ramping
 from one end's ground to the other's, so it daylights at both; `SlotBridgeChance` of them carry a **natural bridge**, a
 level `TiltedSlab` spanning the slot under the lower rim with `SlotBridgeHeadroom` under it); **mushroom rocks** (1-4
@@ -978,7 +963,7 @@ the default seed (12,000 x 12,000 blocks, every Forest/Taiga/Steppe/Savanna colu
 41% by 3 blocks or more (51% of the non-highland ones; 0.4% before the rework); about 26% carry a back hill and 9% a hump
 (15% and 3% before the 2026-12-13 raise, which widened the base crest and let the back hill and the hump ride lower on
 the tier below). The term
-costs about 73 ns a column (at most four one-octave noises). `DoubleHillTests`; `visual-examples/uplands.json` (`double_hills_*`,
+costs about 73 ns a column (at most four one-octave noises). `visual-examples/uplands.json` (`double_hills_*`,
 `stacked_hills_*`).
 
 **Earth pillars** (`WorldGen/Uplands/EarthPillars.cs`, `PillarSite.cs`, `EarthPillarStamp.cs`, tuning `UplandsConfig.EarthPillar*`,
@@ -1006,7 +991,7 @@ onto (within a block of the pillar's ground), and both alcove columns must keep 
 The back holds a `pillar_chest` (Cobwebbed Chest, the `earth_pillar` loot table) facing out with a cobweb over it, the mouth a cobweb on
 its top cell and air below, and plants on the two cells over the mouth's ground are cleared. The chest is sealed by the chunk fill like
 every generated loot chest (`LootChestSeal`), so it rolls on first open, saves and syncs like the ruin and den chests.
-`EarthPillarTests`; `visual-examples/uplands.json` (`pillar_*`).
+`visual-examples/uplands.json` (`pillar_*`).
 
 **Hill outcrops** (`WorldGen/Uplands/HillOutcrops.cs`, `OutcropShape.cs`, `OutcropSite.cs`, `HillOutcropStamp.cs`, tuning
 `UplandsConfig.HillOutcrop*`, Dynamic only). Tilted, half-buried ribs of stone (a stratum breaking the surface) and a few low
@@ -1041,9 +1026,7 @@ reads the neighborhood maximum (`ChunkTerrainFill.FeatureReachChunks` includes `
 (`HillOutcrops.IsNear`, within `HillOutcropClearance` of a site's widest reach): no tree trunk (`TreeGenerator.TryGetSite`),
 boulder (`BoulderGenerator.TryGetBoulder`) or fallen log (`FallenLogGenerator.TryGetPlacedLog`, both ends) stands there. The far
 LOD shows the real blocks. Known gap: snow does not settle on an outcrop's top (the snow pass reads the column heights).
-`HillOutcropTests` (no Legacy outcrops; biome, water, spawn and structure exclusion; every cell supported, in reach and in its
-chunk column's band; the same cells from every chunk across borders; no floating plant or trunk beside the rock; pure of
-cell and seed); `visual-examples/hill-outcrops.json` (`outcrops_*`, low shots beside single ribs on the steppe, in the forest and
+`visual-examples/hill-outcrops.json` (`outcrops_*`, low shots beside single ribs on the steppe, in the forest and
 the taiga, and one from above).
 
 **Big boulders** (`WorldGen/Features/BigBoulders.cs`, `BoulderShape.cs`, `BoulderSite.cs`, `BigBoulderStamp.cs`, tuning
@@ -1077,9 +1060,9 @@ never into wood or another stamp's block; a cell at or under it replaces the soi
 write zeroes the state byte. Its band reads the neighborhood maximum (`FeatureReachChunks` includes `BigBoulders.Reach`).
 **Clearance** (`BigBoulders.IsNear`, within `BigBoulderClearance` of any column a rock covers): no tree trunk
 (`TreeGenerator.TryGetSite`), fallen log (both ends) or small boulder stands there, so no tree grows through a boulder. The far
-LOD shows the real blocks. `BigBoulderTests` (no Legacy boulders; every cell above the ground resting on the ground or the rock,
-within burial, band and spawn clearing, no lava, no structure footprint, some giants; the same cells from every chunk across
-borders; no trunk in the kept-clear mask; pure of cell and seed); `StampGateTests` (`BigBoulders`);
+LOD shows the real blocks. Known gap: the shaft head over an abandoned outpost (`OutpostShafts`) is missing from
+`SurfaceStructureFootprints`, so it can be stamped through a boulder; `BigBoulderTests` (the same cells from every chunk across
+borders) fails on one at (-56, 10, 51) until it is there. `StampGateTests` (`BigBoulders`);
 `visual-examples/big-boulders.json` (`boulders_*`: a steppe cluster, the savanna and steppe giants, a desert sandstone rock, a
 rock in a stream and a vista over the open steppe near the spawn).
 
@@ -1112,11 +1095,7 @@ within `LiftedLandWallBand` inside a rim to `LiftedLandWallSoil`, a grass lip ov
 arid strata (`TerrainStrata.OwnsColumn`) skip a face column (`LiftedLand.OnFace`), so in the steppe and savanna it keeps
 the plain stone of the wall above it. Bare stone, the face takes the rock salt patches like any other bare column
 (`RockSaltGenerator`). `MaxReach` and the per-site reach grow by the run; the verdict's own reach (spacing, grass-land
-rim test) does not. `LiftedLandTests` (the exact identity off every block and under every fade; a regular sight; steep
-rims with a thin soil lip over a bare face at most a run wide; the batter monotone and inside its run; along a heading
-the face never rises and ends within the run; the run in its band, smooth along the outline, mixing sheer and wide
-stretches on most walls, a pure function of the point; about half the blocks tilted with the grade in the band and the
-low side still walled, the rest nearly flat; the verdict a pure function of cell and seed);
+rim test) does not.
 `visual-examples/rock-islands.json` (`lifted_*`); `visual-examples/lifted-slope.json` (steeply tilted blocks side-on,
 and one up the slope from its low side); `visual-examples/lifted-walls.json` (`wall_*`: six walls side-on at eye level
 from the ground, `VOXEL_TIME=147`).
@@ -1129,7 +1108,7 @@ middle; a third to half of the outline, facing roughly downhill, is a rough boul
 at `SkirtGrade` (under one, so the steps down to the land are single blocks). The term is `max(land, top - drop)`, after the
 lifted land: it only raises, is the land itself elsewhere, and where shelves overlap the higher one stands on the lower.
 The verdict reads `TerrainGenerator.ShelfFreeLandHeight`. On sloping ground the wall can stand up to `MaxWall`.
-`FootShelfTests`; `visual-examples/craggy-mountains.json` (`shelf_*`).
+`visual-examples/craggy-mountains.json` (`shelf_*`).
 
 **Karst islets** (`WorldGen/Karst/`, tuning `KarstConfig`, Dynamic only), after Ha Long Bay: clusters of sheer rock islets
 with green tops standing apart from the shore. **Where** (`KarstIslets`, verdicts cached per cell, reset by
@@ -1150,8 +1129,7 @@ column an islet holds whose water stands at the islet's level over its bed, and 
 sealed funky band from its floor to the cap with the notch cells open (the fill floods the lower one), soil
 `CapSoil`, and the islet's land biome, so the fill wears grass straight on the rock, the cliff strata band the walls, and
 the ground cover and map treat the top as land; `TerrainGenerator.FloraBiomeAt` returns the land biome on a sea islet,
-so trees and plants grow there. `KarstIsletTests` (every islet center dry over its water with its land biome and
-flora; the notch open over the water under rock; the same verdict after a cache reset; none in Legacy);
+so trees and plants grow there.
 `visual-examples/rock-islands.json` (`islets_*`, `islet_lake`).
 
 **Sea cliffs** (`WorldGen/Coast/`, tuning `SeaCliffConfig`, Dynamic only). Rare stretches of coast where the beach gives
@@ -1192,7 +1170,7 @@ server generates the cells. **Cost**: on cliff chunk stacks the stage takes abou
 fill, tiering off, 2026-12-12); elsewhere one region noise per coast column. `visual-examples/sea-cliffs.json`
 (`VOXEL_TIME=200`) films each kind from a boat, inside and from above. Tests: `SeaCliffTests`.
 
-**Cliff strata** (`CliffStrata`, Dynamic only, run at the end of `TerrainStrata.Stamp`, so after the carvers, ores and cave palettes). Non-arid land (not Ocean or Charred) bands its exposed rock: a bare column (soil 0: a crest above the rock line, a ravine or canyon wall) down to `StrataMaxDepth`, and a soiled column only where a cardinal neighbor's ground is at least `CliffStrataMinDrop` lower, from that ground up (a cliff face). Flat soiled ground is untouched. The band is a table lookup on `y + warp(x, z) + tilt`: one `StrataNoise` read per column scaled by `CliffStrataWarpScale`, times `CliffStrataWarpBlocks`, plus `CliffStrataTiltX/Z` per block, in `CliffStrataBandBlocks` bands; temperate land cycles stone, dirt, stone, stone, ochre clay, stone, a frozen or taiga column stone, frost stone, permafrost. Only exact plain stone (Plain cave cells) is replaced, so ores, air, fluids, soil, cave palettes and every feature keep their cells and ore counts are unchanged; the far LOD reads the real blocks, so it shows the same bands. `CliffStrataTests`; `visual-examples/cliff-strata.json`.
+**Cliff strata** (`CliffStrata`, Dynamic only, run at the end of `TerrainStrata.Stamp`, so after the carvers, ores and cave palettes). Non-arid land (not Ocean or Charred) bands its exposed rock: a bare column (soil 0: a crest above the rock line, a ravine or canyon wall) down to `StrataMaxDepth`, and a soiled column only where a cardinal neighbor's ground is at least `CliffStrataMinDrop` lower, from that ground up (a cliff face). Flat soiled ground is untouched. The band is a table lookup on `y + warp(x, z) + tilt`: one `StrataNoise` read per column scaled by `CliffStrataWarpScale`, times `CliffStrataWarpBlocks`, plus `CliffStrataTiltX/Z` per block, in `CliffStrataBandBlocks` bands; temperate land cycles stone, dirt, stone, stone, ochre clay, stone, a frozen or taiga column stone, frost stone, permafrost. Only exact plain stone (Plain cave cells) is replaced, so ores, air, fluids, soil, cave palettes and every feature keep their cells and ore counts are unchanged; the far LOD reads the real blocks, so it shows the same bands. `visual-examples/cliff-strata.json`.
 
 **Tablelands** (`TerrainShelves.TablelandMask` / `WithTablelands`, Dynamic only). A rare,
 low-frequency lowland region (`TablelandNoise`, seed offset 230, 1/1100) where the land climbs inward
@@ -1211,7 +1189,7 @@ ledge reads as a rock band and an arid one wears the strata bands; `BiomeStone` 
 Dynamic arid column (`TerrainStrata.OwnsColumn`) to the strata, so desert walls show the bands rather
 than the desert echo's sandstone. About 11 % of land carries some mask and 2.8 % a full one, in every
 land biome; outside it the land is bit-identical except for lone peaks, knolls and massifs whose rim
-samples land in it (re-judged on the terraced land). `TablelandTests`;
+samples land in it (re-judged on the terraced land).
 `visual-examples/terrain-tablelands.json` frames a forest tableland and desert badlands.
 
 **Extreme ranges** (`WorldGen/Ranges/ExtremeRanges.cs`, tuning `ExtremeRangeConfig`, Dynamic only). Rare, elongated
@@ -1237,7 +1215,7 @@ sandstone and the cliff strata band the others, and the snow rules cap it by alt
 (`ScreeProfileStart..End`) sheds gravel scree below the rock line on gentle ground (`TerrainGenerator.IsScreeCandidate`,
 `ExtremeRanges.IsFootBand`). The funky terrain is held off a range's bare body (`FunkShare`, read in `Compute` only where
 the funk is above 0), whose faces it would shred into floating lumps. The far LOD shows the real blocks. On the default
-seed about 6 % of land within ±9000 carries a bare range body. `ExtremeRangesTests`; `visual-examples/extreme-ranges.json`
+seed about 6 % of land within ±9000 carries a bare range body. `visual-examples/extreme-ranges.json`
 (`VOXEL_TIME=147`) films a snowy gray range from the plains and from its cliff foot, along its crest and down a flank, and
 an arid banded range from its foot and its crest.
 
@@ -1263,7 +1241,7 @@ keep grass and grow trees. The cliff strata band a tower's faces all the way to 
 No funky terrain on a tower (`FunkShare`), and within `MeadowBlocks` of an outline only `MeadowTreeKeep` of the tree
 candidates stand (`ClearsTree`, the tree gate), so a tower rises from open ground. On the default seed: 186 towers within
 ±7680 (145 Dolomite, 41 karst), and 2.2 % of land within ±5000 under one. Cost: one region noise read per column outside a field;
-about 1.4 us per column inside a dense field (a quarter of `LandHeight` there). `RockTowersTests`;
+about 1.4 us per column inside a dense field (a quarter of `LandHeight` there).
 `visual-examples/rock-towers.json` (`VOXEL_TIME=147`) films a snowy taiga massif, a green-meadow Dolomite group from the
 ground and the air, a jungle karst cluster and a forest karst pair.
 
@@ -1382,8 +1360,8 @@ reserves entire sand-sea cores and possible oasis footprints, and shares the fin
 with chunk generation. The inner face strips soil so the existing arid rock
 strata appear below the top. Ravines and canyons can still cut through the rock. Legacy
 saves keep their terrain recipe. In existing Dynamic worlds, saved chunks can meet new
-mesa terrain where their neighbors regenerate. `DesertMesaTests` follows a seed 1337 mesa
-across a chunk seam: one plateau height on both sides, and a filled cap of bare rock (any
+mesa terrain where their neighbors regenerate. A mesa
+keeps across a chunk seam: one plateau height on both sides, and a filled cap of bare rock (any
 solid, non-falling, pickaxe-mined block, so stone, sandstone and every strata band count)
 with nothing solid on it; `visual-examples/dynamic-desert-mesas.json` films them.
 
@@ -1400,7 +1378,7 @@ the land, so its water sits a block or two below open sandy banks between terrac
 the bottom of a walled trench; the valley shallows as the land climbs past `RiverValleyLandStart` (the
 channel fades with it, so a river dries into a wash rather than gorging a range) and yields to an
 elevated great lake (`GreatLakes.RiverValleyShield`), whose verdict reads valley-free land
-(`TerrainGenerator.ValleyFreeLandHeight`) (`RiverValleyTests`). Far from the spawn (past
+(`TerrainGenerator.ValleyFreeLandHeight`). Far from the spawn (past
 `GreatLakeSpawnClearRadius`, 1536 blocks) rare **great lakes** (`WorldGen/GreatLakes.cs`, phase D)
 spread over lobed bowls a few hundred blocks across: their surface is chosen from their rim like a
 pond's, they stand only on lake-holding ground with no ocean, desert, massif or lone peak inside and no
@@ -1429,7 +1407,7 @@ larger shapes on top of the ordinary rivers and ponds:
   islands rise out of it where the braid noise passes `BraidThreshold`: `BigRivers.BedDepth` turns negative there (up
   to `BraidCrest` over the level), so the carve lifts the column dry while its level stays the river's. The level
   itself is untouched (`HighRivers`), so seals and falls are unchanged. Legacy: every scale 1, the
-  meander the identity, no braid (`WindingLakeTests.ALegacyWorldAndTheSpawnKeepTheirLand`).
+  meander the identity, no braid.
 - **River mouths** (`RiverMouth`, the `Mouth*` constants): a river that reaches a coast runs on through the beach into
   the sea. The ocean biome begins at `OceanShoreWeight`, while its ground stands dry for some blocks more, so the channel
   is carved in ocean columns too (`WaterBodies.SeaChannel`, called in `TerrainGenerator.Compute`; it only ever lowers
@@ -1443,7 +1421,7 @@ larger shapes on top of the ordinary rivers and ponds:
   river whose mask closes inland still ends there, and a lava river still ends in its obsidian plug at the sea. Readers
   of the terrain pass the ocean weight to `RiverWeight`; the overloads without it are the inland field. The channel
   is exactly the inland one up to `MouthStart`, the climb and the raised levels change only where the ocean has weight, and
-  a Legacy world has no mouths. `RiverMouthTests`; `visual-examples/river-mouths.json`
+  a Legacy world has no mouths. `visual-examples/river-mouths.json`
   (`VOXEL_SEED=639535579`, `VOXEL_TIME=147`).
 - **Winding lakes** (`WindingLakes`, `WindingLakeSite`, `WindingLakeReach`; noises 576-578, salt `WIND`): long, narrow,
   meandering sea-level lakes in mountain valleys, after the Diablo Lake reference. One candidate per
@@ -1466,7 +1444,7 @@ larger shapes on top of the ordinary rivers and ponds:
   gorge steps down its flank (`HighRivers` reads the carved land) and its last step is sealed like any other. Where two
   footprints meet each column takes the lake whose water is nearest, so they join into one system. Ponds and great
   lakes keep off a footprint (`WindingLakes.NearFootprint`), and a ravine guard covers two guard bands past the water.
-  About one lake per 4-7 km square at the default seed. `WindingLakeTests`; filmed in
+  About one lake per 4-7 km square at the default seed. Filmed in
   `visual-examples/winding-lakes.json` (`VOXEL_TIME=294`).
 - **Pond islands** (`LakeIslands`): a pond of size at least `LakeIslandMinSize` holds, at `LakeIslandChance`, a wobbled
   dome a share of its radius across, off center, cresting `LakeIslandMinCrest..MaxCrest` over the surface. It raises the
@@ -1492,7 +1470,7 @@ larger shapes on top of the ordinary rivers and ponds:
   cliff is rarer. A cliff fall stays out of every spire cluster's box; the funky spires' own falls off a horn's tip
   (`SpireFalls`, see "Funky spires") share the slot rule (`WaterfallSites.TrySlot`) and the stamp, whose band
   (`WaterfallStamp.WriteBand`) covers both.
-`BigWaterShapeTests`, `WaterfallTests`; `visual-examples/big-water.json` (`VOXEL_TIME=294`).
+`WaterfallTests`; `visual-examples/big-water.json` (`VOXEL_TIME=294`).
 **High water** (`WorldGen/Water/HighRivers`, `WaterSeal`, `ElevatedWaterSeal`, tuning `HighWaterConfig`,
 Dynamic only with lakes and rivers on; a Legacy world keeps every river at `SeaLevel`). Inland water stands at its own
 elevation instead of the sea level, every raised surface is flat and banked, and every step pours down as an open
@@ -1545,7 +1523,7 @@ function. It freezes a cold column's surface water into a
 walkable ice lid (only the top water cell becomes `ice`; the water under it stays liquid and, under the
 semi-transparent ice, visible), lays one **layered snow** cell above the solid ground (and on the sea's
 ice deeper in the cold) and dusts the canopy tops of a cold column's trees, so a taiga or frozen
-forest reads white from above (`SnowCanopyTests`). **Which water freezes** is one verdict,
+forest reads white from above. **Which water freezes** is one verdict,
 `SnowGenerator.SurfaceFreezes(x, z, height, biome, out snowed)`, keyed on the column's stored biome
 (the sea is never dithered): the **sea** freezes by its cold over the pack-ice band below and wears
 snow only past `SeaIceSnowColdStart` (the solid sheet's start), fading in to `SeaIceSnowFullCold` through a
@@ -1553,7 +1531,7 @@ finer cut of the floe noise (`SnowsOnSeaIce`), so the frozen sea's fringe is bar
 ragged edge lies inside the ice edge; **lakes and rivers** never wear snow: a taiga's never freeze, a
 frozen tundra's freeze by the climate's cold, and any other biome's only by the altitude ramp (a mountain
 tarn), so a temperate lake never ices over where the colder taiga beside it stays open
-(`FrozenWaterTests`, `visual-examples/frozen-water.json`). Freezing is not one line but a **pack-ice band**:
+(`visual-examples/frozen-water.json`). Freezing is not one line but a **pack-ice band**:
 at or below `PackIceColdStart` water stays open, past `FreezeColdThreshold` it is a solid sheet, and
 in between a coherent floe noise (`TerrainNoise.PackIceNoise`, seed offset 152, `PackIceFrequency`,
 a wavelength of tens of blocks) decides ice or open water per column against a smoothstep of the
@@ -1561,7 +1539,7 @@ cold, so the edge breaks into floes and open leads whose ice share rises with th
 close into the sheet. `SnowGenerator.IsFrozenWater(x, z, cold)` is that band rule, a pure function of
 (x, z, seed) that `SurfaceFreezes` feeds the sea's or the lake's cold; hot springs never freeze (tested last, so
 `HotSpringGenerator.IsSite` is paid only for water that would otherwise freeze) and a spring's bank wears no snow, and open water gets no
-snow (`PackIceTests`). A snow cell's depth is drawn from `SnowGenerator.DepthAt` when its state
+snow. A snow cell's depth is drawn from `SnowGenerator.DepthAt` when its state
 byte is 0 and from the state byte when a player stacks it (`SnowShape`); each layer is 1/16 of a
 block, so a full stack is solid and partial layers are walked through (`BlockType.IsSolidCell`).
 `WorldGen/Features/IceSpikeGenerator.cs` grows occasional ice spikes on the frozen plains: a leaning cone of ice, wide at the foot and tapering to a point, with 0-3 shorter spikes crowded round it, each a `SweptForm` (the shape the scorchlands' obsidian shards use, only thinner and smaller). The cluster is rooted at one column (density roll + lowest-hash spacing) and reaches up to `IceSpikeReachBlocks` from it; a form writes only air above the writing chunk's own ground, so it never replaces terrain.
@@ -1594,7 +1572,7 @@ these plants. The same pass lays
 `DesertBonesChance`, a `bleached_skull` for `DesertSkullShare` of them, a `bone_pile` scatter otherwise),
 under the same biome, sand, air and water checks; both are worldgen-only props mined for one to three
 bones (`loot/bleached_skull.json`, `loot/bone_pile.json`). The skull is a six-element model
-(`models/block/bleached_skull.json`, one hitbox per element) facing north. `DesertFloraTests`;
+(`models/block/bleached_skull.json`, one hitbox per element) facing north.
 `visual-examples/desert-bones.json` (`VOXEL_TIME=147`).
 
 **Desert life zones** (Dynamic, `WorldGen/Desert/DesertZones`, `DesertConfig`): one pure field splits
@@ -1630,7 +1608,7 @@ excluded, it is Desert, it is dead, it is dry, it is clear, every spine column i
 and the spine's ground varies by at most `SkeletonMaxStep`. Each vertebra is a `bone_block` on its own
 ground. Every other vertebra carries face-joined rib arcs, tallest at the chest; the hash weathers a few
 rib cells away; a `bleached_skull` lies past the head. It stamps into air only, inside
-`WriteBand(nbMax)`. `DesertZonesTests`; `visual-examples/desert-dunes.json` (`VOXEL_TIME=780`).
+`WriteBand(nbMax)`. `visual-examples/desert-dunes.json` (`VOXEL_TIME=780`).
 Dynamic forest, jungle, savanna, steppe and dry Taiga also use a denser wetness-driven ground-cover
 roll (`DynamicGroundCover`): it chooses weighted grass, fern, tall fern or bush only on actual dry
 grass, with Jungle mud admitted in Jungle only. Snow-covered Taiga remains bare. A tall fern's
@@ -1660,7 +1638,7 @@ down `CliffVineMinLength..MaxLength` cells (never past the foot). The vine is a 
 "attached"` model block (`block/wall_vine`) whose state byte is its facing away from the wall, so it pops with the
 rock behind it; a wall cell inside the chunk must hold a full face, across the chunk border the neighbor's
 column fill stands in (`ColumnData.IsFilledSolid`: the heightmap, except a funky column's hollows, so no strand hangs
-beside an overhang's empty underside). `GroundCoverTests`; `visual-examples/ground-cover.json` (`VOXEL_TIME=147`).
+beside an overhang's empty underside). `visual-examples/ground-cover.json` (`VOXEL_TIME=147`).
 Wild cotton grows in **clumps** in the savanna (`CottonGenerator`: a savanna center whose desert
 weight stays under `CottonMaxDesertWeight`, where the savanna/sand dither starts, so a clump never
 lands on dithered sand), stamped after the pebbles and before the flowers and foliage. Placement is the reusable
@@ -1684,9 +1662,8 @@ lava, see **Charred**).
 
 **Scenery and landmarks** are pure per-cell functions like the rest of worldgen — each decided
 from a hash of (cell, seed) or a `PlantClumps` clump, stamped per chunk and clipped at its border,
-into air or stone only (`SceneryTests`, `PillarWellTests`,
-`GeodeMeteorTests`, `OasisTests`, `PoolCairnTests`, `PondPlantTests`, `CaveLifeTests`,
-`SpringStackTests`, `GravelPocketTests`, `SnowCanopyTests`). Each stamp also declares a conservative
+into air or stone only.
+Each stamp also declares a conservative
 `WriteBand` (a `StampBand`: the world-y range its `Stamp` can write, derived from its own code, never
 from tuning), and `ChunkTerrainFill.GenerateBlockData` skips a stamp whose band misses the chunk, so the
 output is bit-identical; a new feature stamp must add its band and its row in `StampGateTests`' feature
@@ -1716,10 +1693,7 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   species log's full-cube one with the same axe gate, so it mines in half the time; it is
   an item of its own that drops itself, and `stumpLog` lets it stand upright on a tree stump and split there in half the
   blows (2) into half the planks (`loot/hollow_log_split.json`) of a whole log. Known gap: snow does not settle on a taiga log, since the log
-  takes the cell the snow pass would cover. `HollowLogTests` (half hardness and the same gate, the
-  bark outside, the self drop, the pick, the stump split at half the blows and planks, the open shell that can be stood on, the stamped
-  facings) and `SceneryTests` (a whole stamped log in every biome that has one, turned along its
-  axis); `visual-examples/hollow-logs.json` (`VOXEL_TIME=147`) frames one in each biome.
+  takes the cell the snow pass would cover. `visual-examples/hollow-logs.json` (`VOXEL_TIME=147`) frames one in each biome.
 - **Ground sticks** (`StickGenerator`, Dynamic only, stage `Sticks` right after the pebbles, so a pebble pile keeps
   its cell, and before the flowers and the grass): a `branch_pile` of one stick, or two with `StickPairChance`, never
   more, in the air cell over the ground. One hashed roll per column: under `StickNearTreeDensity` it lies where a
@@ -1760,8 +1734,7 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   `sulfur_block` (two cells where the water is two or more deep), which is what keeps the water hot (see "Hot water"
   in `architecture-and-worldgen.md`). Every reader asks the same site: `IsSite` (the footprint: no freezing, no snow on
   the bank, no canyon water), `IsPond` (the water), and `Meets` (one box test for any feature that must keep off a
-  spring: anomalies, desert rocks, frost cracks, igloos). The far LOD shows the real blocks. `HotSpringTests` locks the
-  shore, sizes, sulfur floor, determinism and `Meets`. The bowl itself (`BowlPool.TryBuild`: the lobed outline, the
+  spring: anomalies, desert rocks, frost cracks, igloos). The far LOD shows the real blocks. The bowl itself (`BowlPool.TryBuild`: the lobed outline, the
   twin, the level at the lowest rim, the bank, the shrink-until-it-fits retry, `ShapeColumn`) is shared with the oil
   pools below; a `BowlPoolShape` carries the tuning and the refusal is the caller's.
 - **Oil pools** (`Desert/OilPools`, `Desert/OilPoolDressing`, tuning `OilPoolConfig`, switch `OilPools`): small pools
@@ -1807,7 +1780,7 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   Palms (`palm.json`, `worldgen.oasis`) are planted by the tree pass on the green ring, thinning out across it
   (`OasisGenerator.PalmShare`), never in the pond. **Camel hook:** `OasisGenerator.IsOasis(x, z)` (lushness at
   least one half; `LushnessAt` gives the 0..1 value) is the tag a spawn rule targets; it is a pure function of
-  position and seed, so the server and every client agree. `OasisTests`, a `StampGateTests` row;
+  position and seed, so the server and every client agree. 
   `visual-examples/oasis.json` (`VOXEL_TIME=200`) films the site at (275, 383), the nearest to spawn.
 - **Cenotes** (`CenoteGenerator`, Dynamic only, stage `Cenotes` after the meteors, tuning `WorldFeatureConfig.Cenote*`): a
   round sinkhole in the jungle or the savanna, one per 128-block cell at most (chance 0.8, salt 0x5E84), on dry ground whose
@@ -1877,13 +1850,12 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   insides are stamped after them and keep none. Hell's fill went from 0.24 to 0.26 ms a chunk (the hell pass 12 us,
   the rock pass 8 us); in the overworld the rock pass costs 7-60 us a chunk, and the formation stage's own figure
   includes the lava lake plans it is first to ask for (the lake stamp then finds them built: chunk totals with
-  formations on and off agree within noise). `CaveFormationHostTests` fails when a generator starts laying a rock that
-  roofs or floors a cave and has no line in the family. The parts
+  formations on and off agree within noise). The parts
   share a `supportKin` (`stalactite`, `stalagmite`), so `BlockSupport.CanHold` lets a part hang from or stand on the
   next one, and mining the rock or any part pops what it held through the usual support recursion (with loot, on
   the server for every client). Over the same 2,592 chunks the hanging lengths 1..6 came out 4,149 / 1,620 / 906 /
   601 / 405 / 265; the stamp costs about 21 us a chunk (9 us before). `CaveFormationChainTests`, `BlockFamilyTests`,
-  `CaveFormationBreakTests`, `GameServerTests.MiningAFormationsRootBringsTheWholeChainDownForEveryClient`;
+  `GameServerTests.MiningAFormationsRootBringsTheWholeChainDownForEveryClient`;
   `visual-examples/cave-formations.json`.
 - **Geodes** (`GeodeGenerator`) and **meteor craters** (`MeteorGenerator`): a hollow, crystal-lined
   sphere deep in solid stone (its `sapphire_crystal` is, like the other gems, on the reflective
@@ -1900,7 +1872,7 @@ The tuft density of the `tall_grass`/`dead_shrub` plants runs with the climate's
 (`FoliageGenerator.GrassDensityAt`, `GrassDensityDry`..`GrassDensityWet`) and every flower stands in
 an open-forest clump (`FlowerGenerator`, the `PlantClumps` rule), spread inside it at most one per
 `MeadowFlowerSpacing` square patch at a spot off the patch's last row and column, so no two flowers touch
-(`FlowerGenerator.IsSpreadSpot`) (`MeadowTests`).
+(`FlowerGenerator.IsSpreadSpot`).
 
 **Cave biomes** (`WorldGen/Caves/`, CB-1, tuning `CaveBiome*`/`CaveEcho*`/`CaveDeep*` in
 `WorldGenerationConfig`) dress the overworld's carved caves. `CaveBiome` is its own enum, never the surface `Biome`.
@@ -1944,7 +1916,7 @@ taiga's shallow caves, cave mouths and ravine walls in plain stone; now every pl
 floors) and of a desert column the desert echo's (sandstone; a bare Dynamic desert column, a wall, is left to the arid strata),
 and every plain stone cell of a Charred column down to
 `CaveEchoBottomY` becomes `charred_stone` (the province had no cave stone of its own). Only exact stone is rewritten,
-like the palette. `BiomeStoneTests`.
+like the palette.
 
 **Cave shape and ores (CB-2)**, read from the same map: crystal cells open bigger cheese rooms, fungal cells wider spaghetti
 tunnels and magma-touched cells both cheese and caverns (`CaveShape`, scaled per region by `NoiseCaves`' ninth channel), and a
@@ -1975,8 +1947,8 @@ alone. The field (`ChamberField`) smooth-mins the domes, shafts and passages (`B
 0x6C14), all five channels on a stride-4 lattice; `ChamberCaves.Carve` evaluates the field exactly only in lattice cells
 its surface can cross (`ChamberField.SureMargin`), and `CellAt` is its point twin by the same rule. In Dynamic worlds the
 noise caves' caverns are off (they merged into one flat bowl on the barrier) and every noise cave fades out over
-`CaveBarrierFadeTopY`..`CaveBarrierFadeBottomY` (`NoiseCaves.BarrierFade`, exactly 1 in Legacy). `ChamberRuleTests`;
-`visual-examples/cave-shapes.json`.
+`CaveBarrierFadeTopY`..`CaveBarrierFadeBottomY` (`NoiseCaves.BarrierFade`, exactly 1 in Legacy).
+Filmed in `visual-examples/cave-shapes.json`.
 
 **Jungle shafts** (`WorldGen/Caves/JungleShafts.cs`, Dynamic only, its own `Stage.JungleShafts` right after the worm caves
 with a `StampGateTests` row): at most one per `JungleShaftCellBlocks` cell, a hashed site kept with `JungleShaftChance` where
@@ -2071,13 +2043,10 @@ and barrels near the surface, tool and reinforced crates a growing share from `M
 fungal, jungle and frozen caves keep more barrels, the desert's more plain crates, a crystal cave more banded ones).
 One in `StackChance` carries a second crate where the cave is high enough, each is turned by its hash, and
 `AjarChance` of those that can stand open have the lid askew (never the lower crate of a stack). The ore crates belong
-to the outposts and mineshafts (see "Abandoned outposts" in `layers-and-structures.md`). `CaveCratesTests` (the rules
-on hand-built chunks), `CrateSpotTests` (counts and a spot per kind over three seeds: 1,100 to 1,260 sampled cave
-chunks held 68 to 83 crates away from an outpost and 174 round one, to 1,300 to 1,650 pots; it swaps the seed, so it
-runs in a process of its own); `visual-examples/crates.json` (`VOXEL_TIME=1494`).
+to the outposts and mineshafts (see "Abandoned outposts" in `layers-and-structures.md`). `visual-examples/crates.json` (`VOXEL_TIME=1494`).
 
-A lake plan's terrain probe skips the pass, like the other cave life. `CaveDressingTests` (rules on hand-built chunks),
-`CaveDressingSpotTests` (prints a spot per kind in generated terrain); `visual-examples/cave-dressing.json`
+A lake plan's terrain probe skips the pass, like the other cave life.
+`visual-examples/cave-dressing.json`
 (`VOXEL_TIME=147`).
 
 **Black-powder minerals** (tuning `Config/MineralConfig`, Dynamic only, switches `Saltpeter`, `Magnetite`, `Sulfur` for
@@ -2092,7 +2061,7 @@ cell with `sulfur_block` and heaps a 1-2 cell mound over the strongest patches, 
 more than 2 off), except within `SulfurLavaReach` of a lava pool, where the thresholds fall and a column outside every patch
 still crusts by its own roll (`SulfurLavaRimChance`), so every pool's rim gathers some (`Stage.Sulfur`, after the lava); in hell
 a hell-rock face beside air turns to sulfur inside a lattice pocket, more often near a layer's lava (inside the Vulcanite stage).
-A hot spring's sulfur floor is the spring's own (see "Hot springs"). `CaveMineralsTests`, `SulfurDepositsTests` (several seeds).
+A hot spring's sulfur floor is the spring's own (see "Hot springs").
 
 **Jungle groves** (`WorldGen/Caves/JungleGroves.cs`, `JungleGroveSite`, tuning `JungleGroveConfig`, Dynamic only, its own
 `Stage.JungleGroves` right after the cave dressing with a `StampGateTests` row): wide, low forested caverns deep under the
@@ -2121,10 +2090,10 @@ the roof). A grove whose axis column is water or misses its floor has none, and 
 
 Cave scenery requires solid support: neither glow mushrooms nor stalagmites stand on cave water or lava, and stalactites need solid ceilings. A drip meeting a fluid stops without adding a floating stalagmite. This keeps the new prefilled pond surfaces clear.
 
-PR13 comment319 follow-up: `visual-examples/cave-comment319.json` (`VOXEL_TIME=147`, seed 1337) films floor-level and wide views of real shallow/deep lava pits, two separate irregular desert rooms, and a deep Taiga cave. `CaveRevampSceneTests` locates these fixtures and checks still-pool containment/settling, regeneration, modified snapshot preservation and deep Taiga point/map/material agreement. `CaveShapeTests` checks outline asymmetry/variation, connected slices, ownership walls, negative chunk seams, query order and reseeding. Newly generated terrain changes; modified snapshots and save/wire formats remain unchanged.
+PR13 comment319 follow-up: `visual-examples/cave-comment319.json` (`VOXEL_TIME=147`, seed 1337) films floor-level and wide views of real shallow/deep lava pits, two separate irregular desert rooms, and a deep Taiga cave. `CaveShapeTests` checks outline asymmetry/variation, connected slices, ownership walls, negative chunk seams, query order and reseeding. Newly generated terrain changes; modified snapshots and save/wire formats remain unchanged.
 
 
-PR13 comment345 verification: `visual-examples/cave-comment345.json` (seed1337, `VOXEL_TIME=147`) retains the original corridor context and films natural shallow/deep floor depressions, two different desert rooms and close wall views. The final `shallow_open` views give a clearer shallow boundary and floor context. Only lamps are scene edits. `CaveLavaLakeTests` checks bounded spill rejection, natural support, flat closure, depth-related budgets and negative cross-chunk point/stamp/state/concurrent agreement; `CaveRevampSceneTests` verifies real settled pools, independent regeneration and modified snapshot restore. Full-suite results and any unresolved failures are retained with task e78b2b13; no save/wire change.
+PR13 comment345 verification: `visual-examples/cave-comment345.json` (seed1337, `VOXEL_TIME=147`) retains the original corridor context and films natural shallow/deep floor depressions, two different desert rooms and close wall views. The final `shallow_open` views give a clearer shallow boundary and floor context. Only lamps are scene edits. `CaveLavaLakeTests` checks bounded spill rejection, natural support, flat closure, depth-related budgets and negative cross-chunk point/stamp/state/concurrent agreement. Full-suite results and any unresolved failures are retained with task e78b2b13; no save/wire change.
 
 ## Landforms
 

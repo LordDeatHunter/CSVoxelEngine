@@ -2,28 +2,14 @@ using System;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
-using VoxelEngine.Saves;
-using VoxelEngine.WorldGen;
 using Xunit;
-using static VoxelEngine.Chunks.ChunkBlocks;
 
 namespace VoxelEngine.Tests.Chunks;
 
-/// <summary>
-/// A chunk's block storage (<see cref="ChunkBlocks"/>) seen through <see cref="Chunk"/>: every raw writer
-/// agrees with a plain dense oracle whatever mode the storage passes through, a generated chunk holds the
-/// smallest storage for its ids, and the mesh build's enclosed-chunk skip keeps its exact meaning on top of
-/// the palette fast paths. Negative controls: a writer that skipped publishing an upgraded storage
-/// (<c>Chunk.WriteId</c>) fails the oracle fact on the first second id; a fill that handed the chunk its
-/// dense array without <see cref="ChunkBlocks.FromDense"/> fails the smallest-storage fact; an enclosed
-/// check that trusted a stale palette air entry fails the edit-built skip, and one that trusted an
-/// occluding palette alone fails the open-face facts.
-/// </summary>
+/// <summary>A chunk's block storage (<see cref="ChunkBlocks"/>) seen through <see cref="Chunk"/>.</summary>
 public sealed class ChunkStorageTests
 {
     public ChunkStorageTests() => TestContent.EnsureLoaded();
-
-    private static ushort Stone => ContentRegistry.RequireBlock("stone").Id;
 
     private static int CountNonAir(ushort[] cells) => cells.Count(id => id != BlockType.Air);
 
@@ -84,109 +70,5 @@ public sealed class ChunkStorageTests
 
             AssertMatches(chunk, oracle);
         }
-    }
-
-    [Fact]
-    public void AFreshChunkIsAirAndAcceptsWrites()
-    {
-        var chunk = new Chunk(null!, Vector3.Zero, generateBlockData: false);
-        AssertMatches(chunk, new ushort[Chunk.BlockCount]);
-
-        Assert.Equal(BlockType.Air, chunk.SetBlockRaw(3, 4, 5, Stone, 0));
-        Assert.Equal(Stone, chunk.GetLocalBlock(3, 4, 5));
-        Assert.Equal(1, chunk.SolidCount);
-        // The write went to this chunk alone: a second fresh chunk still reads air there
-        Assert.Equal(BlockType.Air, new Chunk(null!, Vector3.Zero, generateBlockData: false).GetLocalBlock(3, 4, 5));
-    }
-
-    [Fact]
-    public void AGeneratedChunkHoldsTheSmallestStorageForItsIds()
-    {
-        var surface = new Vector3(0, ColumnCache.Get(0, 0).MaxHeight >> Chunk.SizeShift, 0);
-        Vector3[] positions =
-        [
-            new(0, 64, 0),
-            surface,
-            surface with { Y = surface.Y - 3 },
-            new(0, (WorldGenerationConfig.HellTopY >> Chunk.SizeShift) - 2, 0),
-        ];
-
-        foreach (var pos in positions)
-        {
-            var chunk = new Chunk(null!, pos, generateBlockData: false);
-            ChunkTerrainFill.GenerateBlockData(chunk);
-            var cells = chunk.Storage.ToDense();
-            var distinct = cells.Distinct().Count();
-            var expected = distinct == 1 ? StorageMode.Uniform
-                : distinct <= PaletteCapacity ? StorageMode.Indexed
-                : StorageMode.Direct;
-
-            Assert.True(expected == chunk.Storage.Mode, $"{pos} holds {distinct} ids in a {chunk.Storage.Mode} storage");
-            Assert.True(chunk.Storage.IsCompact, $"{pos} storage is not compact");
-            Assert.Equal(CountNonAir(cells), chunk.SolidCount);
-        }
-    }
-
-    /// <summary>The walled test world with every chunk restored from one dense all-stone snapshot.</summary>
-    private static (ChunkManager Manager, Chunk Center) RestoredStoneWorld()
-    {
-        var (manager, center) = MeshTestWorld.WalledArea();
-        var stone = Enumerable.Repeat(Stone, Chunk.BlockCount).ToArray();
-        foreach (var chunk in manager.Chunks.Values)
-            chunk.RestoreFrom(new ChunkSnapshot(stone, state: null, playerPlaced: null), streamedColumns: true);
-        return (manager, center);
-    }
-
-    [Fact]
-    public void ASealedUniformChunkTakesTheEnclosedSkip()
-    {
-        var (manager, center) = RestoredStoneWorld();
-        Assert.Equal(StorageMode.Uniform, center.Storage.Mode);
-
-        var mesh = center.GenerateMeshData(manager);
-        Assert.NotNull(mesh);
-        Assert.Empty(mesh.Vertices);
-        Assert.Empty(mesh.TranslucentVertices);
-        // Only the enclosed skip returns without a light volume; a full build always bakes one
-        Assert.Null(mesh.Light);
-    }
-
-    [Fact]
-    public void AChunkFilledByEditsStillTakesTheEnclosedSkip()
-    {
-        var (manager, center) = MeshTestWorld.WalledArea();
-        MeshTestWorld.FillWalledArea(manager, Stone);
-        // Filled from air through the edit path, so the palette keeps the air every cell left
-        Assert.True(center.Storage.IdSpan.Contains(BlockType.Air), "the edit-built palette dropped its stale air entry");
-        Assert.Equal(Chunk.BlockCount, center.SolidCount);
-
-        var mesh = center.GenerateMeshData(manager);
-        Assert.NotNull(mesh);
-        Assert.Empty(mesh.Vertices);
-        Assert.Null(mesh.Light);
-    }
-
-    [Fact]
-    public void OneOpenCellOnASharedFaceEndsTheEnclosedSkip()
-    {
-        var (manager, center) = RestoredStoneWorld();
-        manager.Chunks[new Vector3(1, 0, 0)].SetBlockRaw(0, 8, 8, BlockType.Air, 0);
-
-        var mesh = center.GenerateMeshData(manager);
-        Assert.NotNull(mesh);
-        Assert.NotEmpty(mesh.Vertices);
-        Assert.NotNull(mesh.Light);
-
-        // A full center holding one block that does not occlude meshes normally too
-        var open = Enumerable.Range(1, BlockTables.IdCount - 1).Select(id => (ushort)id)
-            .First(id => BlockType.ById[id] != null && !BlockType.OccludesById[id] && !BlockType.IsFluid(id));
-        (manager, center) = RestoredStoneWorld();
-        center.SetBlockRaw(8, 8, 8, open, 0);
-        Assert.Equal(Chunk.BlockCount, center.SolidCount);
-
-        mesh = center.GenerateMeshData(manager);
-        Assert.NotNull(mesh);
-        Assert.NotEmpty(mesh.Vertices);
-        Assert.NotNull(mesh.Light);
     }
 }

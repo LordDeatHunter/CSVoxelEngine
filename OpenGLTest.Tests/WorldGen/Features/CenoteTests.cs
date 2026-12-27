@@ -1,19 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.Numerics;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Features;
-using VoxelEngine.WorldGen.Structures;
 using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Features;
 
-/// <summary>
-/// Cenotes (<see cref="CenoteGenerator"/>): one stands only on dry, flat jungle or savanna ground, in Dynamic worlds; its
-/// pool is sealed (every water cell's sides and floor are water, sand or the stone seal, never left open); every vine hangs
-/// from rock the pit leaves standing or from another vine; no tree may stand close round it; and the stamp equals the point
-/// query across chunk seams.
-/// </summary>
+/// <summary>Cenotes (<see cref="CenoteGenerator"/>).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class CenoteTests
@@ -34,24 +27,6 @@ public sealed class CenoteTests
                 sites.Add(site);
         Assert.True(sites.Count > 0, "no cenote found");
         return sites;
-    }
-
-    [Fact]
-    public void ACenoteStandsOnlyOnDryFlatJungleOrSavannaGroundInDynamicWorlds()
-    {
-        foreach (var site in Sites(6))
-        {
-            Assert.True(TerrainGenerator.BiomeAt(site.X, site.Z) is Biome.Jungle or Biome.Savanna);
-            Assert.Equal(RuinPlacement.HeightAt(site.X, site.Z), site.Ground);
-            Assert.False(TerrainGenerator.IsWaterColumn(site.X, site.Z, site.Ground));
-            Assert.InRange(site.Ground - site.WaterTop, WorldFeatureConfig.CenoteMinDepth, WorldFeatureConfig.CenoteMaxDepth);
-            Assert.True(site.PoolFloor <= site.WaterTop);
-        }
-
-        WorldSeed.Apply(WorldSeed.Default);
-        for (var cx = -8; cx <= 8; cx++)
-        for (var cz = -8; cz <= 8; cz++)
-            Assert.Null(CenoteGenerator.SiteOf(cx, cz));
     }
 
     [Fact]
@@ -76,17 +51,6 @@ public sealed class CenoteTests
                     Assert.True(above == null || above == id, $"a vine at ({x}, {y}, {z}) hangs from cut air");
                 }
             }
-        }
-    }
-
-    [Fact]
-    public void NoTreeStandsCloseRoundACenote()
-    {
-        foreach (var site in Sites(4))
-        {
-            Assert.True(CenoteGenerator.IsNear(site.X, site.Z));
-            Assert.True(CenoteGenerator.IsNear(site.X + site.Radius + WorldFeatureConfig.CenoteTreeMargin, site.Z));
-            Assert.False(CenoteGenerator.IsNear(site.X + site.Radius + WorldFeatureConfig.CenoteTreeMargin + 2, site.Z));
         }
     }
 

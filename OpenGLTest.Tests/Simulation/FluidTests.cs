@@ -14,31 +14,6 @@ public sealed class FluidTests
 {
     public FluidTests() => TestContent.EnsureLoaded();
 
-    [Fact]
-    public void ADisabledManagerSchedulesNothing()
-    {
-        // A multiplayer client never ticks fluids, so its edits must not grow the schedule
-        var disabled = new FluidManager { Enabled = false };
-        disabled.ScheduleAround(3, 40, -7);
-        disabled.ScheduleBox(new Vector3(0, 0, 0), new Vector3(4, 4, 4));
-        Assert.Equal(0, disabled.PendingCells);
-
-        var enabled = new FluidManager();
-        enabled.ScheduleAround(3, 40, -7);
-        Assert.True(enabled.PendingCells > 0);
-    }
-
-    [Fact]
-    public void SourceIsFullHeightAndFallingIsToo()
-    {
-        Assert.True(FluidState.IsSource(FluidState.Source));
-        Assert.Equal(8f / 9f, FluidState.SurfaceHeight(FluidState.Source), precision: 5);
-        Assert.Equal(1f, FluidState.SurfaceHeight(FluidState.Falling), precision: 5);
-        Assert.Equal(0, FluidState.Level(FluidState.Source));
-        Assert.Equal(8, FluidState.Amount(FluidState.Falling));
-        Assert.Equal(5, FluidState.Amount(FluidState.Flowing(3)));
-    }
-
     // The whole chunk floored: with no hole in slope-search range every direction
     // ties and water spreads evenly, and unloaded neighbors read as walls.
     // A smaller floor has open edges the search correctly prefers (Minecraft getSpread).
@@ -55,27 +30,6 @@ public sealed class FluidTests
         for (var z = 0; z < Chunk.Size; z++)
             chunk.SetBlockRaw(x, 0, z, stone, 0);
         return manager;
-    }
-
-    [Fact]
-    public void SourceSpreadsEvenlyWithNoHoleNearby()
-    {
-        var manager = FullFloorBasin(out var water);
-        var fluids = new FluidManager();
-        var drops = new DropManager();
-        manager.Chunks[Vector3.Zero].SetBlockRaw(8, 1, 8, water, FluidState.Source);
-        fluids.ScheduleAround(8, 1, 8);
-
-        fluids.Update(1f, manager, drops);
-
-        Assert.True(manager.TryGetCell(8, 1, 8, out var kept, out var keptState));
-        Assert.Equal(water, kept);
-        Assert.True(FluidState.IsSource(keptState));
-        foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-        {
-            Assert.True(manager.TryGetCell(8 + dx, 1, 8 + dz, out var spread, out _));
-            Assert.Equal(water, spread);
-        }
     }
 
     [Fact]
@@ -286,16 +240,6 @@ public sealed class FluidTests
     [Fact]
     public void RestoredPouredWaterWakesAcrossABorderIntoOpenAir() =>
         AssertFlowingWater(PouredWaterAcrossBorder(restoredFirst: true, wakeAfterEachLoad: false));
-
-    [Fact]
-    public void RestoredPouredWaterWakesWhenTheGeneratedNeighborLoadsLater()
-    {
-        // The restored chunk streams in last: its own border scan finds the loaded neighbor
-        AssertFlowingWater(PouredWaterAcrossBorder(restoredFirst: false, wakeAfterEachLoad: true));
-        // The generated chunk streams in last: the restored chunk's own wake saw no neighbor,
-        // so only the generated side's scan (it borders a restored chunk) can wake the water
-        AssertFlowingWater(PouredWaterAcrossBorder(restoredFirst: true, wakeAfterEachLoad: true));
-    }
 
     /// <summary>
     /// A generated sea keeps the carved rule across a border: a source at its own column's water

@@ -22,9 +22,8 @@ Nothing.
 - [ ] `src/World.cs` (~1,000 lines, has a stated reason): check whether anything is still worth
   extracting; AGENTS.md names no next candidate.
 - [ ] DevStudio `DevStudioUi.cs` / `DevStudioProgram.cs` (~665 lines each): borderline.
-- [ ] Test files over 700 lines (GameServerTests, TreeGrowthTests,
-  TreeGrowerTests, GeometryAllocatorTests, MeshingTests, PlayerModelTests, LeafDecayTests): split
-  by rule area. Lower priority.
+- [ ] Test files over 700 lines (GameServerTests, NetworkEntitySyncTests, WorldLifecycleTests,
+  ChunkSaveStoreTests): thin or split by rule area. Lower priority.
 - [ ] `ChunkMeshScheduler.cs` (566) is over the ~550 target; if it grows, move the immediate-remesh
   paths out next.
 
@@ -48,7 +47,6 @@ never touch it.
   production code or a test helper?
 - [ ] `FluidWakeRules.IsCarvedFlowTarget` has no production caller: keep the rule or assert through
   `IsWakeTarget`.
-- [ ] Two dead stores in tests: `CampfireCookingTests.cs:48`, `PoolCairnTests.cs:87/88`.
 - Deliberate, leave: `ChunkTerrainFill`'s `var hasWater = false;` (const-true `WaterEnabled`).
 
 ### 3. Duplication

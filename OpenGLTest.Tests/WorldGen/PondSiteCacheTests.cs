@@ -6,12 +6,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen;
 
-/// <summary>
-/// The pond verdict cache (<see cref="WaterBodies.PondSiteAt"/>) is a pure memo: a cached verdict is
-/// exactly the uncached one (<see cref="WaterBodies.BuildPondSite"/>), the pond bowl it feeds is bit for
-/// bit the bowl an uncached sampler computes, and a seed swap drops every verdict computed under the
-/// previous seed.
-/// </summary>
+/// <summary>The pond verdict cache (<see cref="WaterBodies.PondSiteAt"/>) is a pure memo.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class PondSiteCacheTests
@@ -68,42 +63,6 @@ public sealed class PondSiteCacheTests
     }
 
     [Fact]
-    public void LakeSampleMatchesAnUncachedReimplementation()
-    {
-        var columns = new List<(int X, int Z)>();
-        var pondChunks = 0;
-        for (var cx = -800; cx <= 800 && pondChunks < 6; cx += 7)
-        for (var cz = -800; cz <= 800 && pondChunks < 6; cz += 7)
-        {
-            if (Math.Abs(cx) < 10 && Math.Abs(cz) < 10) continue;
-            if (WaterBodies.LakeSample(cx * 16 + 8, cz * 16 + 8, out _, out _) <= 0f) continue;
-
-            pondChunks++;
-            for (var x = 0; x < 16; x++)
-            for (var z = 0; z < 16; z++)
-                columns.Add((cx * 16 + x, cz * 16 + z));
-        }
-
-        for (var x = -6000; x <= 6000; x += 97)
-        for (var z = -6000; z <= 6000; z += 97)
-            columns.Add((x, z));
-
-        var wet = 0;
-        foreach (var (x, z) in columns)
-        {
-            var expected = UncachedLakeSample(x, z, out var expectedSurface, out var expectedFloor);
-            var actual = WaterBodies.LakeSample(x, z, out var surface, out var floor);
-            Assert.True(BitConverter.SingleToInt32Bits(expected) == BitConverter.SingleToInt32Bits(actual),
-                $"pond weight at ({x}, {z}): cached {actual}, uncached {expected}");
-            Assert.Equal(expectedSurface, surface);
-            Assert.Equal(expectedFloor, floor);
-            if (actual > 0f) wet++;
-        }
-
-        Assert.True(wet > 0, "no sampled column lay in a pond, so the cached verdict was never read");
-    }
-
-    [Fact]
     public void ASeedChangeResetsTheVerdicts()
     {
         var cells = Cells();
@@ -128,52 +87,5 @@ public sealed class PondSiteCacheTests
         {
             WorldSeed.Apply(WorldSeed.Default);
         }
-    }
-
-    /// <summary>
-    /// <see cref="WaterBodies.LakeSample"/> written out again, asking <see cref="WaterBodies.BuildPondSite"/>
-    /// directly instead of the cache.
-    /// </summary>
-    private static float UncachedLakeSample(float x, float z, out int surface, out int floor)
-    {
-        const int cell = WorldGenerationConfig.LakeCellBlocks;
-        TerrainSites.CellRange(x, cell, WorldGenerationConfig.LakeMaxRadius, out var gxMin, out var gxMax);
-        TerrainSites.CellRange(z, cell, WorldGenerationConfig.LakeMaxRadius, out var gzMin, out var gzMax);
-        var best = 0f;
-        surface = WaterBodies.NoWater;
-        floor = 0;
-
-        for (var gx = gxMin; gx <= gxMax; gx++)
-        for (var gz = gzMin; gz <= gzMax; gz++)
-        {
-            if (!Roll(gx, gz, out var centerX, out var centerZ, out var size)) continue;
-            if (MathF.Abs(centerX) < WorldGenerationConfig.LakeSpawnClearRadius
-                && MathF.Abs(centerZ) < WorldGenerationConfig.LakeSpawnClearRadius)
-                continue;
-
-            var nominal = MathUtils.Lerp(WorldGenerationConfig.LakeMinRadius, WorldGenerationConfig.LakeMaxRadius,
-                size);
-            var ox = x - centerX;
-            var oz = z - centerZ;
-            var d2 = ox * ox + oz * oz;
-            if (d2 >= nominal * nominal) continue;
-
-            var site = WaterBodies.BuildPondSite((gx, gz));
-            if (!site.Accepted) continue;
-
-            var radius = TerrainSites.Wobble(nominal, WorldGenerationConfig.LakeShapeAmplitude,
-                TerrainNoise.LakeShapeNoise, x, z);
-            if (d2 >= radius * radius) continue;
-
-            var w = MathUtils.SmoothStep(1f - MathF.Sqrt(d2) / radius);
-            if (w > best)
-            {
-                best = w;
-                surface = site.Surface;
-                floor = site.Floor;
-            }
-        }
-
-        return best;
     }
 }

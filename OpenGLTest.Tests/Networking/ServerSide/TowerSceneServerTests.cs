@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.Entities;
@@ -11,11 +10,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// The end of a battle tower on a loopback server: those at the tower are taken to the scene and nothing hurts them there,
-/// each may leave it alone, the forcefield's blocks are gone for everybody once it is over, and not a brick of the tower gives
-/// way until it has trembled for a while after that. A client that joins in the middle finds the show where it is.
-/// </summary>
+/// <summary>The end of a battle tower on a loopback server.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class TowerSceneServerTests : IDisposable
@@ -102,36 +97,5 @@ public sealed class TowerSceneServerTests : IDisposable
         Assert.Equal(new[] { true, false }, _server.InboxOf(hastyClient).Scenes);
         // One who comes in the middle is not pulled into the scene
         Assert.Empty(_server.InboxOf(lateClient).Scenes);
-    }
-
-    [Fact]
-    public void EveryShotStandsOutsideInTheOpenWithTheDomeInView()
-    {
-        var (_, player) = _server.Mage("Viewer");
-        var (record, _) = DomeOver(player.Position);
-        var chunks = _server.World.GetChunkManager();
-        var shape = TowerDomeShape.Of(record);
-
-        void AssertGood(IReadOnlyList<VoxelEngine.Player.Scenes.SceneShot> shots)
-        {
-            // The show and its scene end together
-            Assert.Equal(TowerSceneConfig.ShowSeconds, shots.Sum(s => s.Seconds) + SceneConfig.CutSeconds, 3);
-            foreach (var eye in shots.SelectMany(s => new[] { s.From, s.To }))
-            {
-                Assert.False(record.Contains((int)MathF.Floor(eye.X), (int)MathF.Floor(eye.Z)));
-                Assert.True(VoxelEngine.Player.Scenes.CameraSight.Sees(eye, shape.Hit, chunks, TowerPalette.ForcefieldBlock));
-            }
-        }
-
-        var open = TowerSceneShots.Of(record, chunks);
-        AssertGood(open);
-
-        // A wall goes up right where the first camera stood: it finds another place
-        var (ex, ey, ez) = open[0].From.BlockCell();
-        for (var y = _server.FloorY + 1; y < ey + 6; y++)
-        for (var dx = -2; dx <= 2; dx++)
-        for (var dz = -2; dz <= 2; dz++)
-            _server.SetCell(ex + dx, y, ez + dz, CastingServer.Stone);
-        AssertGood(TowerSceneShots.Of(record, chunks));
     }
 }

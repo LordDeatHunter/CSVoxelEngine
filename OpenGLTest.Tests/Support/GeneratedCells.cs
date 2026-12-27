@@ -22,17 +22,4 @@ internal sealed class GeneratedCells
         int lx = x & Chunk.SizeMask, ly = y & Chunk.SizeMask, lz = z & Chunk.SizeMask;
         return (chunk.GetLocalBlock(lx, ly, lz), chunk.GetLocalState(lx, ly, lz));
     }
-
-    internal bool IsWater(int x, int y, int z, out byte state)
-    {
-        var (id, s) = Cell(x, y, z);
-        state = s;
-        return id == TerrainGenerator.SeaBlock;
-    }
-
-    internal bool IsSolid(int x, int y, int z)
-    {
-        var id = Cell(x, y, z).Id;
-        return BlockType.IsSolid(id) && !BlockType.IsFluid(id);
-    }
 }

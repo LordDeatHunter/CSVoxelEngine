@@ -45,7 +45,7 @@ torso) checked at startup (`Hellbrute.ValidateContent`, `Cinderwitch.ValidateCon
 - **Plumbing**: `World.HellMobs`, `MobDirector` (update, damage billing, `RefreshMobs`, the `spawn` op names),
   `MobPasses.RenderMobs` and the near shadow cascade (no mirror: hell lies far under the water plane),
   `entities.json` by kind name, the `EntityList` kinds above and `ClientMirror`'s reconcile, and DevStudio's
-  ENTITIES tab. Tests: `HellMobTests`, `HellMobManagerTests`, the hell round trip in
+  ENTITIES tab. Tests: `HellMobManagerTests`, the hell round trip in
   `WorldLifecycleTests.EntitiesRoundTripThroughSaveAndReload`, `NetworkEntitySyncTests` and the loopback
   `GameServerTests.HellMobsReachTheClientsEntityListAndItsMirrorKeepsTheirLayerAndAttacks` (a deep, scaled
   mob keeps its scaled pool on the client, since the mirror reads its layer from where it stands).
@@ -59,7 +59,7 @@ torso) checked at startup (`Hellbrute.ValidateContent`, `Cinderwitch.ValidateCon
   `RealmMob.MirrorAttackCount`, which plays `AttackClipFor(count)` whenever the count moves (the first count it sees only
   sets it, a dying mirror keeps its death), so the mirror swings, casts, dives and slams with the server and
   falls back to its locomotion when the clip ends. Its events are never consumed there: the blows, bolts and
-  shockwaves stay the server's. `RealmMobMirrorTests`, `NetEntityCodecTests` (the entry codec,
+  shockwaves stay the server's. `NetEntityCodecTests` (the entry codec,
   `NetEntityCodec`, the server's writer and the client's reader).
 - Known gaps: a goblin's mirror still shows no throw or melee clip; the casters walk. (The bolts, like every projectile,
   reach clients as `EntityList` entries: see "Projectiles" in `multiplayer.md`.)
@@ -67,7 +67,7 @@ torso) checked at startup (`Hellbrute.ValidateContent`, `Cinderwitch.ValidateCon
 ### Flying mobs
 
 The shared mob layer can fly (`L-14`): the galeraptor (see "Sky mobs") is the shipped flyer,
-and the rules are also exercised by a test-only flyer (`FlightTests`). A `RiggedMob` kind
+and the rules are also exercised by a test-only flyer. A `RiggedMob` kind
 opts in by passing a `FlightTuning` to the base constructor (cruise and vertical speed, the
 `MathUtils.Damp` acceleration, a hover band, a minimum clearance and a bob; `Validate` refuses a misordered
 one). `Mob.Flies` follows from that, so it is a property of the kind and needs no wire bit. A flyer's update
@@ -153,9 +153,7 @@ Both models' rigs and clips come from `tools/generate-sky-mob-models.py`
   server the Galeraptor entry's item field is its phase; the client mirror takes it (`MirrorPhase`) and plays the same
   clips, and feathers and rocks
   mirror as thrown projectiles. `ValidateContent` requires every clip and event above. Zone ladder: the big-zone
-  raptor is a zone 8 foe in `ZoneLadderTests`. Tests: `GaleraptorDuelTests` (no attack lifts, a committed swoop
-  keeps its line, a miss always gives an opening in reach, the gust never pushes off an island, turns, the mirrored
-  phases), `RaptorEffectsTests`, and the loopback `GameServerTests.AClientSeesTheRaptorsSwoopFeathersAndBoulderAndIsHitOnceByEach`;
+  raptor is a zone 8 foe. Tests: the loopback `GameServerTests.AClientSeesTheRaptorsSwoopFeathersAndBoulderAndIsHitOnceByEach`;
   `visual-examples/raptor-attacks.json` films each attack and `raptor-fight-sword.json` / `raptor-fight-bow.json`
   a whole fight (`VOXEL_TIME=147`).
 - **The cloud golem** (`cloudgolem.json`, hp 230, loot cloud shards and cobblestone) is a slow ground bruiser,
@@ -184,8 +182,8 @@ Both models' rigs and clips come from `tools/generate-sky-mob-models.py`
 - **Plumbing**: `World.SkyMobs`, `MobDirector` (update, damage billing, `RefreshMobs`, the `spawn` op names
   `galeraptor`/`cloudgolem`, exact feet with `[x, y, z]`), `MobPasses.RenderMobs` and the near shadow
   cascade, `entities.json` by kind name, the `EntityList` kinds (protocol 18) and `ClientMirror`'s reconcile,
-  and DevStudio's ENTITIES tab (its `fly` mode moves the mirror like `walk`). Tests: `SkyMobTests`,
-  `SkyMobManagerTests`, the realm round trip in `WorldLifecycleTests.EntitiesRoundTripThroughSaveAndReload`,
+  and DevStudio's ENTITIES tab (its `fly` mode moves the mirror like `walk`). Tests:
+  the realm round trip in `WorldLifecycleTests.EntitiesRoundTripThroughSaveAndReload`,
   `NetworkEntitySyncTests.SkyMobsMirrorByKindAndAFlyerKeepsItsHeight` and the loopback
   `GameServerTests.SkyMobsReachTheClientsEntityListByKindAndAFlyerAtItsHeight`.
   `visual-examples/sky-mobs.json` (`VOXEL_TIME=147`) films the ring's own spawns, then both kinds on a
@@ -247,8 +245,8 @@ under the torso) checked at startup (each kind's `ValidateContent` over `EntityC
   names `shardling`/`sporeling`/`magmaborn` with the optional `tier`), `ThrowAction` (the shards), `MobPasses.RenderMobs`
   and the near shadow cascade, `entities.json` by kind name with the tier, the `EntityList` kinds (protocol 29) and
   `ClientMirror`'s reconcile (a different tier replaces the mirror), and DevStudio's ENTITIES tab (tier 0). Tests:
-  `CaveMobTests`, `CaveMobManagerTests`, `CaveSpawnFilterTests`, `CaveSpawnRulesTests`, `GoblinCaveSpawnTests`, the realm round
-  trip in `WorldLifecycleTests.EntitiesRoundTripThroughSaveAndReload`, `RealmMobMirrorTests`,
+  `CaveMobManagerTests`, the realm round
+  trip in `WorldLifecycleTests.EntitiesRoundTripThroughSaveAndReload`,
   `NetworkEntitySyncTests.ACaveMobMirrorTakesItsTierFromTheSnapshotNotWhereItIsFirstSeen` and the loopback
   `GameServerTests.CaveMobsReachTheClientsEntityListByKindAndAMirrorKeepsItsTierPool`. `visual-examples/cave-mobs.json`
   (`VOXEL_TIME=147`) films each kind at its biome's spot.
@@ -289,7 +287,7 @@ shardling's cast with a wider wind-up to clear its hood.
 - **Plumbing** as for the cave mobs: `World` hands both types to `CaveMobManager`, the `spawn` op takes `cinder_knight` and
   `ashcaller`, `MobPasses` builds their rigs, the `EntityList` kinds `CinderKnight` and `Ashcaller` (protocol 71) with the tier
   in the item byte and `ClientMirror`'s reconcile, saves by kind name with the tier, DevStudio's ENTITIES tab (tier 0).
-  Tests: `VolcanoDungeonMobTests`, `VolcanoGarrisonsTests`, `CaveMobTests` (the shared bases).
+  Tests: `VolcanoDungeonMobTests`, `VolcanoGarrisonsTests`.
   `visual-examples/volcano-shaft.json` films the guards in their halls.
 - **The Magma Elemental** (`magma_elemental.json`, hp 4300, `fireProof`, `weakTo` frostburn: its ticks bite double and go
   through the crust, a frost spell's own hit is doubled too, `FormWorld.WeaknessFactor`, `SpellStages`, and a weapon that
@@ -410,12 +408,9 @@ shardling's cast with a wider wind-up to clear its hood.
   after a kill another heart summons it again. The boss spawns directly, so the platform's no-spawn rule is the
   spawner's alone. Plumbing as for the dungeon kinds (the `EntityList` kind `MagmaElemental`, the `spawn` op name
   `magma_elemental`, DevStudio, which drives it through the mirror path so every clip shows with its wind-up stretch
-  and the `under` and `spent` loops as stances). Tests: `MagmaFightTests` and `MagmaPhrasesTests` (the rules above, on
-  `MagmaFightRig`), `MagmaRangedTests` (the ranged set strikes whoever stands still far off or on a ledge, goes for the
-  far fighter in a group, and a blow from outside the arena does nothing), `MagmaBreaksTests` (the breaking rules), `MagmaRibTests` (a fighter out on a rib: footing, marks and
-  their height), `VolcanoDeckTests` (the deck's cells in the real chamber: crack, glow, fall, the ribs with their piece,
+  and the `under` and `spent` loops as stances). Tests: `MagmaFightTests` and `VolcanoDeckTests` (the deck's cells in the real chamber: crack, glow, fall, the ribs with their piece,
   the cap, drops, the journal and the save flag, regrowth round a player's block and a body, a fight on a broken deck,
-  an unloaded chunk), `VolcanoBossTests` (summoning, and the fight in the real chamber), `VolcanoRockfallTests`,
+  an unloaded chunk), `VolcanoBossTests` (summoning, and the fight in the real chamber),
   `NetworkEntitySyncTests` and a `GameServerTests` loopback case (the mirror). `visual-examples/volcano-boss-fight.json`
   (`VOXEL_TIME=294`) films the whole fight twice a second (phase 1 from over the outer ring, phase 2 from the gallery, phase 3 and the
   deck growing back from high over the lake), `volcano-boss-lava.json` its lava from the core ring's edge and from above,
@@ -481,7 +476,7 @@ animated pivots. The giant spider has red eyes and the broodmother has green eye
   of the chest or at the foothold nearest it (refused without a block's gain). The navigator hands out the next
   foothold as the crawl's aim (into the new face for a turn in the same cell; a fall step lets go), skipping ahead to
   wherever the crawler is found, and gives the path up when it reaches no further foothold for `PathStallSeconds` or
-  the target moves `PathRetargetBlocks` from where it was planned to. Tests: `CrawlerNavigationTests`.
+  the target moves `PathRetargetBlocks` from where it was planned to.
 - **Legs** (`CrawlerRig`, `CrawlerLegs`, `LegIk`, `CrawlerPose`): the model contract is four legs a side, `LegR1..4` on
   +X and `LegL1..4` on -X, each a **top-level** group whose cubes run straight out along X from its origin (the hip),
   with a child `...Lower` whose origin (the knee) sits straight out from the hip (`Spider.ValidateContent` checks it at
@@ -551,8 +546,7 @@ they do (see "Spiders"). Its model adds claws (`ArmL/R` > `ClawL/R` > `PincerL/R
   packs of up to `CavePackMaxSize`. On the surface one try runs every `SurfaceSpawnIntervalSeconds` around a target not
   underground, always at night and with `DaySpawnChance` by day (`ScorpionSurfaces`), and is kept only on a desert
   column (`ScorpionSurfaceBiome`), at tier 0.
-- **Plumbing**: as the spiders', plus `NetEntityKind.Scorpion` 66 (protocol 40) and the `spawn` op name `scorpion`.
-  Tests: `ScorpionTests`. `visual-examples/scorpions.json` (`VOXEL_TIME=147`) films one on the deep desert.
+- **Plumbing**: as the spiders', plus `NetEntityKind.Scorpion` 66 (protocol 40) and the `spawn` op name `scorpion`. `visual-examples/scorpions.json` (`VOXEL_TIME=147`) films one on the deep desert.
 - Known gaps: the spit replays the `sting` clip and is drawn as a stinger sprite (no venom-glob clip or sprite yet);
   the tail and claws do not collide (the tail passes through a low ceiling); the stinger has no use yet;
   the numbers are first guesses.
@@ -575,8 +569,7 @@ strikes in the openings (his pool stands between the Skeleton King's and the san
   `PyramidMummyLungeDamage`) than one out on the sand, where players still wear leather.
   The surface turn (`CaveSurfaceSpawns.TryDesertTurn`, `PyramidMobRules.Surfaces`) runs at the scorpions' interval: by night
   with `NightSpawnChance`, the scorpions' daytime chance times `NightCrowdFactor` (what the night's other mobs cost it under
-  the shared caps), so as many mummies turn up on a desert night as scorpions on a desert day (`DesertSurfaceSpawnTests`
-  runs both), and by day with the small `DaySpawnChance`. Its ring starts nearer than the scorpions', as a mummy raised
+  the shared caps), so as many mummies turn up on a desert night as scorpions on a desert day, and by day with the small `DaySpawnChance`. Its ring starts nearer than the scorpions', as a mummy raised
   past its notice radius is too slow to reach anyone. By day a mummy outside every pyramid sinks away
   (`PyramidMobRules.Sinks`, `BeginSink`, without loot): one from the night at dawn, one that rose by day (or was summoned)
   after its leave (`Mummy.DayLeave`, `DayRiserStaySeconds`, saved as `DayLeave` in `entities.json`). Only the authoritative
@@ -627,7 +620,7 @@ strikes in the openings (his pool stands between the Skeleton King's and the san
   from outside the hall hurts him (`ScaleDamage`), and nothing at all while he is sand.
 - The show (`Particles/Collapse/PharaohEffects`) reads the body alone: its cues (`PharaohCue`, taken from the clips'
   events), struck marks and live marks; its beams of light are drawn with the spell beams (`AmbientEffects.BossBeams`).
-- Tests: `MummyTests`, `PharaohTests`, `PharaohRulesTests` (in `Support/PharaohHall`), `NetPharaohMarkTests`,
+- Tests: `PharaohTests`, `PharaohRulesTests` (in `Support/PharaohHall`), `NetPharaohMarkTests`,
   `NetworkEntitySyncTests.A_mummy_mirrors_...`, `PharaohFightServerTests`; films `visual-examples/pyramid-fight.json`, `pharaoh-moves.json`
   (every calm move, ordered by the `pharaoh` scenario op) and `pharaoh-rage.json` (`VOXEL_TIME=147`).
 
@@ -635,7 +628,7 @@ strikes in the openings (his pool stands between the Skeleton King's and the san
 
 The five mobs of the Lost Garden's rooms (`Entities/GardenMobs/`, tuning `Config/GardenMobConfig`), made for zone 8 (the
 magmasteel kit): the statue and the boar are worth a cloud golem each, the fragile three are weighed as the group they come
-in (`ZoneLadderTests`). All are `thornProof` and extend `GardenMob` (a `RealmMob`), run by `GardenMobManager`
+in. All are `thornProof` and extend `GardenMob` (a `RealmMob`), run by `GardenMobManager`
 (`Simulation/Garden/`, `World.GardenMobs`).
 
 **Raising a room.** Nothing spawns on its own. `TrySpawn(name, feet)` is the plain call (also the `spawn` scenario op and
@@ -676,15 +669,14 @@ pose: a bloom's face, shut petals and pitch, a boar's stance). `GardenCue`s rais
 `Particles/GardenMobEffects` (chips, shakes, sounds), so nothing cosmetic is sent. Saved with their state
 (`EntitySaveData.GardenData`). Models, skins and seeds come from `tools/generate-garden-mob-models.py`.
 
-Tests: `Entities/GardenMobs/*Tests`, `GardenMobManagerTests`, `GardenMobServerTests`,
-`WorldLifecycleTests.ALostGardenRoomComesBackHiddenRootedAndHarryingAsItWasLeft`; film `visual-examples/garden-mobs.json`
+Tests: `Entities/GardenMobs/*Tests`, `GardenMobManagerTests`, `GardenMobServerTests`; film `visual-examples/garden-mobs.json`
 (`VOXEL_TIME=147`). Existing sounds stand in for their own.
 
 ### Lost Garden bosses
 
 One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or the **Antlered One**. Tuning for both:
 `Config/GardenBossConfig`; damages: `GardenBlows`. The bodies and fights are in `Entities/GardenMobs/`, the manager in
-`Simulation/Garden/GardenBossManager`. Both are `thornProof` and made for the magmasteel kit (`ZoneLadderTests`, zone 8).
+`Simulation/Garden/GardenBossManager`. Both are `thornProof` and made for the magmasteel kit.
 
 - **The hall** is a `GardenArena`: floor middle, half widths, ceiling row and pillar boxes, plain data the dungeon hands over
   with `GardenBossManager.TryRaise(entityName, arena)`. A boss placed by hand (the `spawn` op, a test) makes its own from
@@ -705,7 +697,7 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   What comes out of the floor or off the ceiling is posed from the marks too: roots, thorns, boulders, seeds and the vines'
   links are parts of the boss's own rig (`GardenProps`, groups `Root_1`, `Root_2`...), so a boulder can only land in its disc.
 - **Damage** (`GardenBlows`): armor takes its points off each blow flat, so a blow must stand well over the magmasteel set's
-  58 to be felt; `ZoneLadderTests` holds every blow between a tenth and a half of that kit's pool (one prick of standing
+  58 to be felt; every blow stays between a tenth and a half of that kit's pool (one prick of standing
   thorns may be less; the Old Bloom's whip, quick and small, takes 58%, so two in a row kill). Of several marks that catch a
   fighter in one frame only the hardest lands (`GardenFight.Land`).
 - **The boulder fall** (`BoulderFall`), shared: a shockwave runs out over the floor (jump it), dust trickles over marked discs
@@ -764,10 +756,10 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   only the limbs: the fight carries the body.
 - **Plumbing**: `World.GardenBosses`, `World.GardenBossManager`, the `spawn` op, DevStudio's ENTITIES tab, the entity kinds
   `OldBloom`, `AntleredOne` and `GardenMark` (see "The garden bosses' fights" in `multiplayer.md`).
-- Tests: `BloomFightTests`, `AntlerFightTests`, `GardenMarkTests`, `GardenBossManagerTests`, `NetGardenMarkTests`, and cases in
-  `NetworkEntitySyncTests`, `GameServerTests` and `BossSelectionTests`. `visual-examples/garden-bosses.json`
+- Tests: `BloomFightTests`, `GardenMarkTests`, `GardenBossManagerTests`, `NetGardenMarkTests`, and cases in
+  `NetworkEntitySyncTests`, `GameServerTests`. `visual-examples/garden-bosses.json`
   (`VOXEL_TIME=147`) films both in halls of plain blocks, `garden-boss-moves.json` the leaf sway, the barrage, the wave's
-  warning ring, the leap and the kick with its wave. The wave's own rules are in `GroundHeaveTests`.
+  warning ring, the leap and the kick with its wave.
 
 ### Mob guards
 
@@ -785,4 +777,4 @@ The hellbrute’s spiked shoulder, cloud golem’s billows and cinder knight’s
 The four brutes and the shardling use `sculpt` to turn selected boxes into tapered meshes. Each shape
 specifies bottom and top scale, roll, pitch and pivot height fraction. A zero scale makes a pointed end.
 They share the fixed-palette painter in `generate-hell-mob-models.py`. Each material
-uses four adjacent shades, with overlapping ranges for related materials. Regenerate the matching skins with their realm scripts and refresh the masks with `tools/generate-emissive-masks.py`. `MobGuardTests`.
+uses four adjacent shades, with overlapping ranges for related materials. Regenerate the matching skins with their realm scripts and refresh the masks with `tools/generate-emissive-masks.py`.

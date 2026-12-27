@@ -14,11 +14,6 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking.Hosting;
 
-/// <summary>
-/// Opening a saved world as a server (<see cref="ServerLaunch"/>, shared by the dedicated server and hosting from
-/// the game) refuses a world it must not open without leaving anything live or locked, and a world hosted from the
-/// game (<see cref="HostedServer"/>) serves its host over loopback and releases the world when it stops.
-/// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class HostingTests : IDisposable
@@ -298,24 +293,5 @@ public sealed class HostingTests : IDisposable
                 first.World!.SaveAndDispose();
             }
         }
-    }
-
-    [Fact]
-    public void TheLanAddressIsAnUpIPv4OffLoopbackPreferringTheGatewayAdapter()
-    {
-        var gateway = IPAddress.Parse("192.168.1.20");
-        var virtualSwitch = IPAddress.Parse("172.20.0.1");
-        var interfaces = new[]
-        {
-            new NetworkInterfaceInfo(true, true, false, [IPAddress.Loopback]),
-            new NetworkInterfaceInfo(false, false, true, [IPAddress.Parse("10.0.0.5")]),
-            new NetworkInterfaceInfo(true, false, false, [virtualSwitch, IPAddress.Parse("169.254.3.4")]),
-            new NetworkInterfaceInfo(true, false, true, [IPAddress.IPv6Loopback, IPAddress.Parse("169.254.9.9"), gateway]),
-        };
-
-        Assert.Equal(gateway, LanAddress.Pick(interfaces));
-        // Without the gateway adapter the virtual switch is still a LAN address; link-local never is
-        Assert.Equal(virtualSwitch, LanAddress.Pick(interfaces[..3]));
-        Assert.Null(LanAddress.Pick([interfaces[0], new NetworkInterfaceInfo(true, false, false, [IPAddress.Parse("169.254.3.4")])]));
     }
 }

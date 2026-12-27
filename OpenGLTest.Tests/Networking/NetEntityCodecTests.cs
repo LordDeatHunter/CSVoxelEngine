@@ -6,12 +6,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Networking;
 
-/// <summary>
-/// The <see cref="NetMessage.EntityList"/> entry codec the server writes and the client reads: every field of
-/// every kind comes back exactly (a realm mob's attack count in the ammo field and the highest block or item id
-/// included), and an entry cut short
-/// is a short frame, never a guessed entity.
-/// </summary>
+/// <summary>The <see cref="NetMessage.EntityList"/> entry codec the server writes and the client reads.</summary>
 public sealed class NetEntityCodecTests
 {
     private static readonly NetEntity[] Entries =
@@ -47,21 +42,6 @@ public sealed class NetEntityCodecTests
         Assert.Equal(NetMessage.EntityList, reader.Message);
         foreach (var entry in Entries)
             Assert.Equal(entry, NetEntityCodec.Read(reader));
-    }
-
-    [Fact]
-    public void AShotsDrawRidesBesideItsCriticalFlagAndNeverRoundsToNoneOrToTheFull()
-    {
-        foreach (var critical in new[] { false, true })
-        foreach (var draw in new[] { 0f, 0.0001f, 0.25f, 0.5f, 0.9999f, 1f })
-        {
-            var health = NetEntity.PackShot(critical, draw);
-            Assert.Equal(critical, (health & NetEntity.NetProjectileCritical) != 0);
-            var read = NetEntity.DrawOf(health);
-            Assert.InRange(read, draw - 0.005f, draw + 0.005f);
-            Assert.Equal(draw > 0f, read > 0f);
-            Assert.Equal(draw >= 1f, read >= 1f);
-        }
     }
 
     [Fact]

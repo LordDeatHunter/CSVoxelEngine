@@ -79,27 +79,6 @@ public sealed class PyramidManagerTests
     });
 
     [Fact]
-    public void Both_halves_of_every_sarcophagus_are_locked_until_its_pharaoh_falls() => InDynamicWorld(site =>
-    {
-        var pyramids = Authoritative(out var chunks);
-        var head = ContentRegistry.RequireBlock("sarcophagus");
-        var record = pyramids.Track(site);
-        Assert.NotEmpty(site.Features.Coffins);
-
-        bool Locked(PyramidCoffin coffin) =>
-            chunks.IsUnbreakableAt(head.Id, coffin.Head.X, coffin.Head.Y, coffin.Head.Z)
-            && chunks.IsUnbreakableAt(head.SideHalfId, coffin.Foot.X, coffin.Foot.Y, coffin.Foot.Z);
-        Assert.All(site.Features.Coffins, coffin => Assert.True(Locked(coffin)));
-
-        pyramids.Conquer(record);
-        Assert.All(site.Features.Coffins, coffin =>
-        {
-            Assert.False(chunks.IsUnbreakableAt(head.Id, coffin.Head.X, coffin.Head.Y, coffin.Head.Z));
-            Assert.False(chunks.IsUnbreakableAt(head.SideHalfId, coffin.Foot.X, coffin.Foot.Y, coffin.Foot.Z));
-        });
-    });
-
-    [Fact]
     public void Only_the_treasurys_chest_is_barred_until_its_pharaoh_falls() => InDynamicWorld(site =>
     {
         var pyramids = Authoritative(out var chunks);

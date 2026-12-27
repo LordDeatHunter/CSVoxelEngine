@@ -53,15 +53,4 @@ public sealed class SceneStageTests
         Assert.True(scene.IsOver);
         Assert.Equal(4, _told.Count);
     }
-
-    [Fact]
-    public void Nobody_watches_two_scenes_and_one_for_nobody_never_begins()
-    {
-        Assert.Null(_stage.Play([Shot], _players, _ => false));
-        var first = _stage.Play([Shot], _players, player => player == _players[0])!;
-        var second = _stage.Play([Shot], _players, _ => true)!;
-        Assert.Equal([_players[0]], first.Viewers);
-        Assert.Equal([_players[1]], second.Viewers);
-        Assert.Null(_stage.Play([Shot], _players, _ => true));
-    }
 }

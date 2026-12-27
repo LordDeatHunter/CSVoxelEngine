@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Interaction;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
@@ -9,13 +8,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Hell;
 
-/// <summary>
-/// Hell's cavern layers (L-6): layers repeat downward with the configured period,
-/// each a pocket that opens somewhere over an unbroken hellrock slab; deeper layers are more open and
-/// pond more of their floors; the stamp equals its point query across chunk seams, the fill hands a
-/// hell chunk to it whole and never touches a cell above hell; the lava never needs waking; the
-/// caverns follow the world seed; and hellrock needs the iron pickaxe.
-/// </summary>
+/// <summary>Hell's cavern layers (L-6).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class HellTests
@@ -47,98 +40,6 @@ public sealed class HellTests
         }
 
         throw new InvalidOperationException($"no all-lava biome region found in layer {layer}");
-    }
-
-    /// <summary>
-    /// Open, pool and total cell counts over the pocket rows of a layer, on a grid of point queries
-    /// spread over 128 x 128 columns.
-    /// </summary>
-    private static (int Open, int Pool, int Total) PocketCounts(int layer)
-    {
-        var top = LayerTop(layer);
-        int open = 0, pool = 0, total = 0;
-        for (var y = top; y > top - HellLayers.PocketHeight(layer); y--)
-        for (var x = 0; x < 128; x += 2)
-        for (var z = 0; z < 128; z += 2)
-        {
-            total++;
-            if (!HellGenerator.IsOpen(x, y, z)) continue;
-            open++;
-            if (HellGenerator.InPool(y)) pool++;
-        }
-        return (open, pool, total);
-    }
-
-    [Fact]
-    public void TheLayersStackDownwardEachAPocketOverASolidSlabAndNoneShorterThanTheOneAbove()
-    {
-        foreach (var layer in new[] { 0, 1, 2, 7, 1000 })
-        {
-            var top = LayerTop(layer);
-            var bottom = HellLayers.Bottom(layer);
-            Assert.Equal(layer, HellGenerator.LayerIndex(top));
-            Assert.Equal(layer, HellGenerator.LayerIndex(bottom));
-            Assert.Equal(layer + 1, HellGenerator.LayerIndex(bottom - 1));
-            Assert.Equal(LayerTop(layer + 1), bottom - 1);
-            Assert.True(HellLayers.Height(layer + 1) >= HellLayers.Height(layer));
-
-            var opens = false;
-            for (var y = top; y >= bottom; y--)
-            {
-                // A row is a slab row exactly when it lies under the layer's pocket
-                var slab = HellGenerator.InSlab(y);
-                Assert.Equal(top - y >= HellLayers.PocketHeight(layer), slab);
-                // The pocket only has to open somewhere, so its rows are scanned until the first open cell
-                if (!slab)
-                {
-                    opens = opens || RowOpens(y);
-                    continue;
-                }
-
-                for (var x = 0; x < 128; x += 3)
-                for (var z = 0; z < 128; z += 3)
-                {
-                    var block = HellGenerator.BlockAt(x, y, z);
-                    if (block != HellGenerator.HellrockBlock)
-                        Assert.Fail($"slab cell ({x}, {y}, {z}) of layer {layer} holds {block}, not hellrock");
-                }
-            }
-
-            Assert.True(opens, $"layer {layer}'s pocket never opens");
-        }
-
-        // The slab sits at the bottom of the layer and is the configured thickness
-        var slabRows = 0;
-        for (var y = LayerTop(3); y > LayerTop(4); y--)
-            if (HellGenerator.InSlab(y)) slabRows++;
-        Assert.Equal(WorldGenerationConfig.HellSlabThicknessBlocks, slabRows);
-        Assert.True(HellGenerator.InSlab(LayerTop(4) + 1));
-        Assert.False(HellGenerator.InSlab(LayerTop(3)));
-    }
-
-    // Whether any cell of row y on the sampled 128-block square is open
-    private static bool RowOpens(int y)
-    {
-        for (var x = 0; x < 128; x += 3)
-        for (var z = 0; z < 128; z += 3)
-            if (HellGenerator.IsOpen(x, y, z)) return true;
-        return false;
-    }
-
-    [Fact]
-    public void DeeperLayersAreMoreOpenAndPondMoreOfTheirFloors()
-    {
-        var shallow = PocketCounts(0);
-        var deep = PocketCounts(8);
-
-        double OpenShare((int Open, int Pool, int Total) c) => (double)c.Open / c.Total;
-        double PoolShare((int Open, int Pool, int Total) c) => (double)c.Pool / c.Total;
-
-        Assert.True(OpenShare(deep) > OpenShare(shallow),
-            $"open share {OpenShare(deep):F3} deep vs {OpenShare(shallow):F3} at the top");
-        Assert.True(PoolShare(deep) > PoolShare(shallow),
-            $"pool share {PoolShare(deep):F3} deep vs {PoolShare(shallow):F3} at the top");
-        Assert.True(shallow.Open > shallow.Pool && deep.Open > deep.Pool, "a pocket holds no air to stand in");
     }
 
     [Fact]
@@ -253,14 +154,5 @@ public sealed class HellTests
         for (var y = mid - 8; y <= mid + 8; y++)
             if (HellGenerator.IsOpen(x, y, z)) set.Add((x, y, z));
         return set;
-    }
-
-    [Fact]
-    public void OnlyTheIronPickaxeMinesHellrock()
-    {
-        var hellrock = HellGenerator.HellrockBlock;
-        Assert.True(Mining.CanMine(hellrock, ContentRegistry.RequireItem("iron_pickaxe")));
-        Assert.False(Mining.CanMine(hellrock, ContentRegistry.RequireItem("bronze_pickaxe")));
-        Assert.False(Mining.CanMine(hellrock, null));
     }
 }

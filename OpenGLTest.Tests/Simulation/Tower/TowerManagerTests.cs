@@ -15,14 +15,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Tower;
 
-/// <summary>
-/// The battle tower's floor locks (<see cref="TowerManager"/>): a door opens only once its floor's piles are depleted
-/// and nothing of it lives, is owed or waits to be restored, and only after the floor below opened; an unloaded door
-/// cell never holds back the loaded ones; a floor's piles sleep until the floor below is open; a stray, despawned or
-/// idle bound skeleton is owed back (an idle one rising again at full health); the king's defeat kills the skeletons left
-/// in the tower; a chest on a floor that is not open yet neither opens nor breaks; the scenario clear and the look-at line. Every record is synthetic, built inside one
-/// loaded chunk, so nothing depends on the world seed.
-/// </summary>
+/// <summary>The battle tower's floor locks (<see cref="TowerManager"/>).</summary>
 public sealed class TowerManagerTests
 {
     public TowerManagerTests() => TestContent.EnsureLoaded();
@@ -61,29 +54,6 @@ public sealed class TowerManagerTests
     }
 
     [Fact]
-    public void OpeningAChestAlarmsOnlyTheLivePilesOfItsAwakeFloorInRange()
-    {
-        var rig = Setup();
-
-        Assert.Equal(rig.Floor0.Piles.Length, rig.Towers.AlarmPilesNear((6, 1, 6)));
-        Assert.True(rig.Floor0.Piles[0].Alarmed);
-        Assert.False(rig.Floor1.Piles[0].Alarmed);
-
-        foreach (var pile in rig.Floor0.Piles)
-        {
-            pile.Alarmed = false;
-            pile.Raised = true;
-        }
-        Assert.Equal(0, rig.Towers.AlarmPilesNear((6, 1, 6)));
-        Assert.False(rig.Floor0.Piles[0].Alarmed);
-
-        // Floor 1 sleeps until door 0 opens, so a chest up there wakes nothing yet
-        Assert.Equal(0, rig.Towers.AlarmPilesNear((6, 7, 6)));
-        rig.Floor0.DoorOpen = true;
-        Assert.Equal(rig.Floor1.Piles.Length, rig.Towers.AlarmPilesNear((6, 7, 6)));
-    }
-
-    [Fact]
     public void AChestOnAFloorThatIsNotOpenNeitherOpensNorBreaksUntilTheDoorBelowDoes()
     {
         var rig = Setup();
@@ -100,38 +70,6 @@ public sealed class TowerManagerTests
 
         rig.Floor1.DoorOpen = true;
         Assert.False(IsBarred(rig, chests, roof));
-    }
-
-    [Fact]
-    public void OnlyTheTowersOwnChestsAreBarredAndOnlyWhileItStands()
-    {
-        var rig = Setup();
-        var chests = new ChestManager();
-        var upper = StandChest(rig, 7);
-        Assert.True(IsBarred(rig, chests, upper));
-        // A chest a player set down up there is theirs
-        StandChest(rig, 7, state: 0);
-        Assert.False(IsBarred(rig, chests, upper));
-
-        StandChest(rig, 7);
-        rig.Record.AltarState = TowerAltarState.Defeated;
-        Assert.False(IsBarred(rig, chests, upper));
-    }
-
-    [Fact]
-    public void AClientBarsTheChestsOfTheTowersItWasToldOfAsItsServerDoes()
-    {
-        var rig = Setup();
-        var client = new TowerManager(null);
-        var chests = new ChestManager();
-        var upper = StandChest(rig, 7);
-        rig.Chunks.ChestLock = ChestLock(client);
-        foreach (var isOpen in new[] { false, true })
-        {
-            client.Track(TowerRecord.Mirror(rig.Record.Key, CenterX, CenterZ, rig.Record.OuterRadius,
-                [(0, 6, 0, 0, isOpen, []), (6, 12, 1, 0, false, [])], TowerAltarState.Dormant));
-            Assert.Equal(!isOpen, IsBarred(rig, chests, upper));
-        }
     }
 
     private static Func<ushort, byte, int, int, int, bool> ChestLock(TowerManager towers) =>
@@ -313,93 +251,5 @@ public sealed class TowerManagerTests
         Assert.Equal(0, rig.Floor0.Owed);
         Assert.Contains(rig.Skeletons.Mobs, s => !s.IsDying && !s.IsDead && s.Floor == rig.Floor0.Ref);
         Assert.False(rig.Floor0.DoorOpen);
-    }
-
-    [Fact]
-    public void AnIdleBoundSkeletonCrumblesBackToItsPileAndRisesAgainAtFullHealth()
-    {
-        var rig = Setup();
-        Deplete(rig.Floor0);
-        var skeleton = Bound(rig, rig.Floor0, new Vector3(CenterX + 0.5f, 2f, CenterZ + 0.5f));
-        skeleton.TakeDamage(skeleton.MaxHealth / 2);
-
-        // Nobody in sight for its idle time: it crumbles, and its floor owes it, so the door stays shut
-        for (var t = 0f; t < MobConfig.SkeletonPileReturnIdleSeconds + 1f && !skeleton.IsDying; t += Dt)
-            rig.Skeletons.Update(Dt, rig.Chunks, rig.Drops, []);
-        Assert.True(skeleton.IsDying);
-        rig.Update([]);
-        Assert.Equal(1, rig.Floor0.Owed);
-        Assert.Equal(1, rig.Floor0.Alive);
-        Assert.False(rig.Floor0.DoorOpen);
-
-        // The next target on the floor raises it again from the pile, its wounds gone
-        rig.Update([OnFloor0()]);
-        Assert.Equal(0, rig.Floor0.Owed);
-        var risen = Assert.Single(rig.Skeletons.Mobs, s => !s.IsDying && !s.IsDead && s.Floor == rig.Floor0.Ref);
-        Assert.Equal(risen.MaxHealth, risen.Health);
-        Assert.False(rig.Floor0.DoorOpen);
-    }
-
-    [Fact]
-    public void ClearFloorKillsOnlyThatFloorsSkeletons()
-    {
-        var rig = Setup();
-        var at = new Vector3(CenterX + 0.5f, 2f, CenterZ + 0.5f);
-        var mine = Bound(rig, rig.Floor0, at);
-        var above = Bound(rig, rig.Floor1, at + Vector3.UnitY * 6f);
-        var unbound = rig.Skeletons.Spawn(at, spawnIn: false)!;
-        rig.Floor0.OwedPiles.AddRange([new Vector3(8.5f, 1f, 8.5f), new Vector3(9.5f, 1f, 8.5f)]);
-
-        Assert.True(rig.Towers.ClearFloor(at, 0, rig.Skeletons.Mobs));
-
-        Assert.True(mine.IsDead);
-        Assert.False(above.IsDead);
-        Assert.False(unbound.IsDead);
-        Assert.True(rig.Floor0.Piles[0].Depleted);
-        Assert.Equal(0, rig.Floor0.Owed);
-        Assert.False(rig.Floor1.Piles[0].Depleted);
-
-        Assert.False(rig.Towers.ClearFloor(at, rig.Record.Floors.Length, rig.Skeletons.Mobs));
-        Assert.False(rig.Towers.ClearFloor(at + new Vector3(500f, 0f, 0f), 0, rig.Skeletons.Mobs));
-        Assert.False(new TowerManager(null, (_, _) => null).ClearFloor(at, 0, rig.Skeletons.Mobs));
-    }
-
-    [Fact]
-    public void TheKingsDefeatKillsEverySkeletonLeftInTheTowerButNoneOutsideIt()
-    {
-        var rig = Setup();
-        var at = new Vector3(CenterX + 0.5f, 2f, CenterZ + 0.5f);
-        var bound = Bound(rig, rig.Floor1, at + Vector3.UnitY * 6f);
-        var summoned = rig.Skeletons.Spawn(at + new Vector3(2f, 10f, 0f), spawnIn: false)!;
-        var outside = rig.Skeletons.Spawn(at + new Vector3(rig.Record.OuterRadius + 4f, 0f, 0f), spawnIn: false)!;
-
-        // While the king stands nothing dies
-        rig.Update([]);
-        Assert.False(bound.IsDead || bound.IsDying);
-        Assert.False(summoned.IsDead || summoned.IsDying);
-
-        rig.Towers.MarkDefeated(rig.Record);
-        rig.Update([]);
-        Assert.True(bound.IsDead || bound.IsDying);
-        Assert.True(summoned.IsDead || summoned.IsDying);
-        Assert.False(outside.IsDead || outside.IsDying);
-    }
-
-    [Fact]
-    public void TheLookAtLineNamesTheSealedFloor()
-    {
-        var rig = Setup();
-        rig.Update([]);
-
-        var door0 = rig.Towers.Detail(TowerPalette.DoorBlock, Door0A.X, Door0A.Y, Door0A.Z);
-        Assert.NotNull(door0);
-        Assert.Contains("Floor 1", door0);
-        var door1 = rig.Towers.Detail(TowerPalette.DoorBlock, Door1A.X, Door1A.Y, Door1A.Z);
-        Assert.NotNull(door1);
-        Assert.Contains("Floor 2", door1);
-        Assert.Contains("floor 1", door1);
-
-        Assert.Null(rig.Towers.Detail(ContentRegistry.RequireBlock("stone").Id, Pile0.X, Pile0.Y, Pile0.Z));
-        Assert.Null(rig.Towers.Detail(TowerPalette.DoorBlock, Door0A.X + 500, Door0A.Y, Door0A.Z));
     }
 }

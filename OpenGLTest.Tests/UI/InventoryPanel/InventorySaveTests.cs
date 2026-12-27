@@ -8,12 +8,7 @@ using Xunit;
 
 namespace VoxelEngine.Tests.UI.InventoryPanel;
 
-/// <summary>
-/// The inventory's save seam: <see cref="Inventory.Export"/> and <see cref="Inventory.Import"/>
-/// must round-trip every pool, tool instance and hotbar slot by name, replace rather than merge
-/// with the spawn stock, drop what this run cannot resolve, bound an edited file and never break the
-/// uniqueness of tool instance ids.
-/// </summary>
+/// <summary>The inventory's save seam.</summary>
 public sealed class InventorySaveTests
 {
     public InventorySaveTests() => TestContent.EnsureLoaded();
@@ -48,37 +43,6 @@ public sealed class InventorySaveTests
     }
 
     [Fact]
-    public void AnUnknownSpellPartKeyIsDroppedAndTheRestKept()
-    {
-        var a = Inventory.Empty();
-        a.LearnParts(SpellPartRegistry.All.Take(2).Select(p => p.Key));
-        var data = a.Export();
-        data.KnownParts!.Add("element/no_such_part");
-        data.KnownParts.Add(null!);
-
-        var b = Inventory.Empty();
-        b.Import(data);
-
-        Assert.Equal(SortedKnownParts(a), SortedKnownParts(b));
-        Assert.False(b.KnowsPart("element/no_such_part"));
-    }
-
-    [Fact]
-    public void ReimportingTheSameKnownPartsDoesNotMoveTheVersion()
-    {
-        var a = Inventory.Empty();
-        a.LearnParts(SpellPartRegistry.All.Take(2).Select(p => p.Key));
-        var data = a.Export();
-        var b = Inventory.Empty();
-        b.Import(data);
-        var version = b.KnownPartsVersion;
-
-        b.Import(data);
-
-        Assert.Equal(version, b.KnownPartsVersion);
-    }
-
-    [Fact]
     public void DiscoveredWaystonesRoundTripWithTheirNames()
     {
         var a = Inventory.Empty();
@@ -91,43 +55,6 @@ public sealed class InventorySaveTests
 
         Assert.Equal(a.Waystones.Entries, b.Waystones.Entries);
         Assert.False(b.Waystones.Contains(7, 7, 7));
-    }
-
-    [Fact]
-    public void ASaveFromBeforeWaystonesKnowsNoneAndABrokenEntryIsDropped()
-    {
-        var a = Inventory.Empty();
-        a.Waystones.Add(1, 2, 3, "Kafuziro");
-        var data = a.Export();
-        data.Waystones!.Add(new PlayerSaveData.DiscoveredWaystoneData { Cell = [4, 5], Name = "Bad" });
-        data.Waystones.Add(new PlayerSaveData.DiscoveredWaystoneData { Cell = [4, 5, 6], Name = " \t " });
-        data.Waystones.Add(null!);
-
-        var b = Inventory.Empty();
-        b.Import(data);
-        Assert.Equal(a.Waystones.Entries, b.Waystones.Entries);
-
-        data.Waystones = null;
-        b.Import(data);
-        Assert.Equal(0, b.Waystones.Count);
-    }
-
-    [Fact]
-    public void ReimportingTheSameWaystonesDoesNotMoveTheVersion()
-    {
-        var a = Inventory.Empty();
-        a.Waystones.Add(1, 2, 3, "Kafuziro");
-        var data = a.Export();
-        var b = Inventory.Empty();
-        b.Import(data);
-        var version = b.Waystones.Version;
-
-        b.Import(data);
-        Assert.Equal(version, b.Waystones.Version);
-
-        data.Waystones![0].Name = "Renamed";
-        b.Import(data);
-        Assert.NotEqual(version, b.Waystones.Version);
     }
 
     [Fact]

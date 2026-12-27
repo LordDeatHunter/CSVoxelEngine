@@ -3,7 +3,6 @@ using System.Linq;
 using System.Text;
 using VoxelEngine.Content.Arcana;
 using VoxelEngine.Entities;
-using VoxelEngine.Items;
 using VoxelEngine.Saves;
 using VoxelEngine.UI.InventoryPanel;
 

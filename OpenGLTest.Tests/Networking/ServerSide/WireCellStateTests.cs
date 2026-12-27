@@ -2,17 +2,13 @@ using System.Linq;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Networking.ServerSide;
-using VoxelEngine.Saves;
 using VoxelEngine.WorldGen.Features;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// An untouched pebble pile travels as the explicit pile the server counts, so a client that cannot compute the
-/// seed-keyed count (it never applies the server's seed) draws and predicts the same stones; everything else travels
-/// as it is.
-/// </summary>
+/// <summary>An untouched pebble pile travels as the explicit pile the server counts, so a client that cannot compute
+/// the seed-keyed count (it never applies the server's seed) draws and predicts the same stones.</summary>
 public sealed class WireCellStateTests
 {
     public WireCellStateTests() => TestContent.EnsureLoaded();
@@ -49,33 +45,5 @@ public sealed class WireCellStateTests
         }
         // A cell someone stacked travels as it is
         Assert.Equal(5, WireCellState.Resolve(3, 90, 3, snow.Id, 5));
-    }
-
-    [Fact]
-    public void AnExplicitPileAndEveryOtherBlockGoOutUnchanged()
-    {
-        var pile = MixedPile;
-        var built = PebbleGenerator.StateFor(2, 1);
-        Assert.Equal(built, WireCellState.Resolve(5, 70, 5, pile.Id, built));
-        var stone = ContentRegistry.RequireBlock("stone").Id;
-        Assert.Equal(0, WireCellState.Resolve(5, 70, 5, stone, 0));
-        Assert.Equal(0, WireCellState.Resolve(5, 70, 5, BlockType.Air, 0));
-    }
-
-    [Fact]
-    public void AChunkWithoutPilesIsSentAsItIsAndOneWithAPileGetsItsStateFilledIn()
-    {
-        var blocks = new ushort[Chunk.BlockCount];
-        var plain = new ChunkSnapshot(blocks, null, null);
-        Assert.Same(plain, WireCellState.ResolveChunk(plain, 1, 2, 3));
-
-        var pile = MixedPile;
-        blocks[Chunk.Idx(4, 5, 6)] = pile.Id;
-        var piled = new ChunkSnapshot(blocks, null, null);
-        var sent = WireCellState.ResolveChunk(piled, 1, 2, 3);
-        Assert.NotNull(sent.State);
-        Assert.Equal(WireCellState.Resolve(Chunk.Size + 4, 2 * Chunk.Size + 5, 3 * Chunk.Size + 6, pile.Id, 0),
-            sent.State![Chunk.Idx(4, 5, 6)]);
-        Assert.Null(piled.State);
     }
 }

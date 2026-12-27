@@ -14,10 +14,6 @@ namespace VoxelEngine.Tests.Support;
 /// </summary>
 internal static class TreeWorldgenFixture
 {
-    public static int HeightAt(int x, int z) =>
-        ColumnCache.GetHeights(x >> Chunk.SizeShift, z >> Chunk.SizeShift)
-            [((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask)];
-
     /// <summary>
     /// A chunk column whose 3x3 neighborhood is forest and whose center roots a tree, searched in
     /// rings outward from <paramref name="origin"/> (chunk coordinates) up to <paramref name="maxRadius"/>.

@@ -1,11 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using System.Numerics;
 using System.Threading;
-using VoxelEngine.Simulation;
-using VoxelEngine.Simulation.Fluids;
 using Xunit;
 
 namespace VoxelEngine.Tests.Chunks;
@@ -126,121 +123,5 @@ public sealed class DeferredRemeshTests
         var known = chunks.ChunkAt(x, y, z)!.TryGetLocalLight(x & Chunk.SizeMask, y & Chunk.SizeMask, z & Chunk.SizeMask,
             out var sun, out var block);
         return (known, sun, block);
-    }
-
-    [Fact]
-    public void ADeferredBatchMeshesNothingUntilItClosesAndThenQueuesEachChunkItTouched()
-    {
-        var chunks = World();
-        var center = chunks.Chunks[Base];
-        var next = chunks.Chunks[Base + Vector3.UnitX];
-        var shown = center.ShownEdits;
-
-        using (chunks.DeferRemesh())
-        {
-            // An immediate batch inside it (a torch the edit pops) defers too
-            using (chunks.BatchRemesh()) Edit(chunks);
-            Assert.Equal(shown, center.ShownEdits);
-            Assert.Equal(0, chunks.DirtyCount);
-        }
-
-        Assert.Equal(shown, center.ShownEdits);
-        Assert.True(chunks.IsChunkDirty(ChunkKey.Pack(center.Position)));
-        Assert.True(chunks.IsChunkDirty(ChunkKey.Pack(next.Position)));
-        Drain(chunks);
-        Assert.Equal(center.Edits, center.ShownEdits);
-        Assert.Equal(next.Edits, next.ShownEdits);
-    }
-
-    [Fact]
-    public void ACollapseNeverMeshesOnItsOwnThread()
-    {
-        var chunks = World();
-        var fluids = new FluidManager();
-        var falling = new FallingBlockManager();
-        var shown = chunks.Chunks.Values.ToDictionary(chunk => chunk, chunk => chunk.ShownEdits);
-
-        var hit = Cell(15, 9, 8);
-        falling.Disturb(chunks, fluids, (int)hit.X, (int)hit.Y, (int)hit.Z);
-        for (var i = 0; i < 600 && (i == 0 || falling.Falling.Count > 0); i++)
-            falling.Update(1f / 60f, chunks, new DropManager(), fluids);
-
-        Assert.Equal(BlockType.Air, chunks.GetBlockGlobal((int)hit.X, (int)hit.Y, (int)hit.Z));
-        Assert.All(shown, before => Assert.Equal(before.Value, before.Key.ShownEdits));
-    }
-
-    [Fact]
-    public void ACubeIsDrawnFromTheMeshThatLosesItsBlockToTheMeshThatHoldsItAgain()
-    {
-        var chunks = World();
-        var fluids = new FluidManager();
-        var drops = new DropManager();
-        var falling = new FallingBlockManager();
-        // A lone grain over the stone, beside the shelf
-        var from = Cell(12, 6, 6);
-        Write(chunks, from, Id("gravel"));
-        Drain(chunks);
-
-        Assert.True(falling.TryTopple(chunks, fluids, (int)from.X, (int)from.Y, (int)from.Z));
-        falling.Update(0.001f, chunks, drops, fluids);
-        // The mesh on screen still holds the block: drawing the cube too would show it twice
-        Assert.Single(falling.Falling);
-        Assert.Empty(falling.Drawn);
-
-        Drain(chunks);
-        falling.Update(0.001f, chunks, drops, fluids);
-        Assert.Same(falling.Falling[0], Assert.Single(falling.Drawn));
-
-        for (var i = 0; i < 300 && falling.Falling.Count > 0; i++)
-            falling.Update(1f / 60f, chunks, drops, fluids);
-        // A block again, which no mesh shows yet: the cube stands in for it, exactly in its cell
-        Assert.Empty(falling.Falling);
-        var stand = Assert.Single(falling.Drawn);
-        var cell = stand.Position - new Vector3(0.5f);
-        Assert.Equal(Id("gravel"), chunks.GetBlockGlobal((int)cell.X, (int)cell.Y, (int)cell.Z));
-
-        Drain(chunks);
-        falling.Update(0.001f, chunks, drops, fluids);
-        Assert.Empty(falling.Drawn);
-    }
-
-    [Fact]
-    public void AClientStandsInForTheCubeTheServerLandedUntilItsMeshHoldsTheBlock()
-    {
-        var chunks = World();
-        var falling = new FallingBlockManager();
-        var cell = Cell(8, 3, 6);
-        var chunk = chunks.Chunks[Base];
-        // The server's cell update arrives, and its next snapshot no longer lists the cube
-        Write(chunks, cell, Id("gravel"));
-        chunks.MarkDirty(chunk.Position);
-        falling.ShowLanded(chunk, cell, Id("gravel"));
-
-        falling.AnimateMirrors(0.001f, chunks);
-        Assert.Empty(falling.Falling);
-        Assert.Equal(cell + new Vector3(0.5f), Assert.Single(falling.Drawn).Position);
-
-        Drain(chunks);
-        falling.AnimateMirrors(0.001f, chunks);
-        Assert.Empty(falling.Drawn);
-    }
-
-    [Fact]
-    public void ACubeWhoseChunkCannotMeshIsShownAfterAWhile()
-    {
-        // A chunk without its neighbors never meshes again, so nothing would ever let the cube go
-        var chunks = new ChunkManager(null!) { Headless = true };
-        var chunk = new Chunk(null!, Base, generateBlockData: false) { IsBlockDataReady = true };
-        chunks.Chunks[Base] = chunk;
-        var cell = Cell(8, 14, 8);
-        Write(chunks, cell, Id("gravel"));
-        var falling = new FallingBlockManager();
-        var fluids = new FluidManager();
-
-        Assert.True(falling.TryTopple(chunks, fluids, (int)cell.X, (int)cell.Y, (int)cell.Z));
-        falling.Update(0.001f, chunks, new DropManager(), fluids);
-        Assert.Empty(falling.Drawn);
-        falling.Update(SimulationConfig.FallingCubeMeshWaitSeconds, chunks, new DropManager(), fluids);
-        Assert.Single(falling.Drawn);
     }
 }

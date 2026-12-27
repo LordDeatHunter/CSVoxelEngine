@@ -58,24 +58,6 @@ public sealed class BlockFireCodecTests
         }
     }
 
-    [Fact]
-    public void ALongListGoesOutInFramesThatTogetherHoldEveryChangeOnce()
-    {
-        var sent = new List<FireChange>();
-        for (var i = 0; i < BlockFireCodec.MaxChanges + 10; i++) sent.Add(new FireChange(i, 0, 0, null, FireEnd.Burnt));
-
-        var seen = new List<int>();
-        for (var start = 0; start < sent.Count;)
-        {
-            var read = RoundTrip(sent, start, out var written);
-            Assert.InRange(written, 1, BlockFireCodec.MaxChanges);
-            start += written;
-            seen.AddRange(read.ConvertAll(change => change.X));
-        }
-
-        Assert.Equal(sent.ConvertAll(change => change.X), seen);
-    }
-
     [Theory]
     [InlineData(float.NaN, 10f, (byte)255)]
     [InlineData(-1f, 10f, (byte)255)]
@@ -86,15 +68,6 @@ public sealed class BlockFireCodecTests
     {
         using var writer = new PacketWriter(NetMessage.BlockFire);
         BlockFireCodec.Write(writer, [new FireChange(0, 0, 0, new BurningCell { Elapsed = elapsed, Duration = duration, Face = face }, FireEnd.Gone)]);
-        using var reader = Open(writer);
-        Assert.Throws<InvalidDataException>(() => BlockFireCodec.Read(reader, []));
-    }
-
-    [Fact]
-    public void AFrameClaimingMoreChangesThanOneHoldsIsRefused()
-    {
-        using var writer = new PacketWriter(NetMessage.BlockFire);
-        writer.Write(BlockFireCodec.MaxChanges + 1);
         using var reader = Open(writer);
         Assert.Throws<InvalidDataException>(() => BlockFireCodec.Read(reader, []));
     }

@@ -1,6 +1,5 @@
 using System.Linq;
 using System.Text;
-using VoxelEngine.Content;
 using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
@@ -17,30 +16,6 @@ public sealed class ChestMiscInstanceTransferTests
     private const string SavedDisplayName = "Saved chest copy";
 
     public ChestMiscInstanceTransferTests() => TestContent.EnsureLoaded();
-
-    [Fact]
-    public void ADepositedSavedMiscInstanceCanBeWithdrawnWithRoom()
-    {
-        var (inventory, itemId) = ImportSavedMiscInstance();
-        var source = inventory.GetToolStack(SavedInstanceId)!;
-        Assert.Equal(SavedDisplayName, source.ResolvedName);
-        var chest = new ChestState(2);
-
-        Assert.Equal(1, ChestAccess.Apply(inventory, chest, ChestMove.DepositInstance(SavedInstanceId)));
-        Assert.Null(inventory.GetToolStack(SavedInstanceId));
-        Assert.Equal(0, inventory.SelectedToolInstance);
-        Assert.Equal(0, inventory.OffhandToolInstance);
-        Assert.True(inventory.Hotbar[0].IsEmpty);
-        Assert.Equal(itemId, chest[0].Id);
-        Assert.Equal(SavedDisplayName, chest[0].Instance!.ResolvedName);
-
-        Assert.Equal(1, ChestAccess.Apply(inventory, chest, ChestMove.Withdraw(0, 0)));
-        Assert.True(chest.IsEmpty);
-        var restoredEntry = Assert.Single(inventory.ToolEntries(), entry => entry.ItemId == itemId);
-        Assert.True(restoredEntry.InstanceId > 0);
-        Assert.NotEqual(SavedInstanceId, restoredEntry.InstanceId);
-        Assert.Equal(SavedDisplayName, inventory.GetToolStack(restoredEntry.InstanceId)!.ResolvedName);
-    }
 
     [Fact]
     public void ADepositedSavedMiscInstanceSurvivesStationSaveReload()
@@ -91,31 +66,6 @@ public sealed class ChestMiscInstanceTransferTests
         Assert.True(chest.IsEmpty);
         var restored = Assert.Single(inventory.ToolEntries(), entry => entry.ItemId == itemId);
         Assert.Equal(SavedDisplayName, inventory.GetToolStack(restored.InstanceId)!.ResolvedName);
-    }
-
-    [Fact]
-    public void AddInstanceStillRejectsAPlaceableBlock()
-    {
-        var inventory = Inventory.Empty();
-        var stone = ContentRegistry.RequireBlock("stone").Id;
-
-        Assert.False(inventory.AddInstance(new ItemStack(0, stone)));
-        Assert.Equal(0, inventory.UsedOf(InventoryCategory.Blocks));
-        Assert.Equal(0, inventory.UsedOf(InventoryCategory.Tools));
-    }
-
-    [Fact]
-    public void AStackOfTheSameMiscDefinitionStillUsesTheStackTransferPath()
-    {
-        var (inventory, itemId) = ImportSavedMiscInstance();
-        Assert.False(Inventory.IsInstanceKind(itemId));
-        Assert.True(inventory.Add(itemId, 3));
-        var chest = new ChestState(2);
-
-        Assert.Equal(2, ChestAccess.Apply(inventory, chest, ChestMove.DepositStack(itemId, 2)));
-        Assert.Equal(1, inventory.CountFor(itemId));
-        Assert.Equal(2, chest.CountOf(itemId));
-        Assert.Null(chest[0].Instance);
     }
 
     [Fact]

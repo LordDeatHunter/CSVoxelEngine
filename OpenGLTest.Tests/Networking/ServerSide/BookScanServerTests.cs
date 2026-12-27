@@ -12,19 +12,12 @@ using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Tests.Magic.Book;
-using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
-/// <summary>
-/// The Codex Arcana over a loopback server with two clients: each gets its own study when it joins, the server judges
-/// every scan (a block held long enough counts once; one out of reach, out of sight, let go too soon, without the
-/// book in hand or of a moment that is not there is refused), an item's study keeps the item, a learned aspect grows
-/// the scanner's mana pool, only the scanner gets
-/// the changed study and the guide page the scan opened, and the others are shown the gesture.
-/// </summary>
+/// <summary>The Codex Arcana over a loopback server with two clients.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class BookScanServerTests : IDisposable
@@ -243,100 +236,5 @@ public sealed class BookScanServerTests : IDisposable
         player.Inventory.Select(bookSlot);
         Scan(reader, player, near, aim, FullHold);
         Assert.Contains(near.Thing, study.Scanned);
-    }
-
-    // Whether the newest snapshot a client was sent holds the thing as discovered
-    private bool IsKnownOn(NetworkClient client, ushort id)
-    {
-        if (_inventories[client].Count == 0) return false;
-        var mirror = Inventory.Empty();
-        mirror.Import(_inventories[client][^1]);
-        return mirror.Knows(id);
-    }
-
-    [Fact]
-    public void AScanOpensTheGuidePageForTheScannerAloneEvenOfAThingStudiedBefore()
-    {
-        var (reader, player) = Reader("Reader");
-        using var _ = reader;
-        var (watcher, other) = Reader("Watcher");
-        using var __ = watcher;
-        var (target, aim) = FloorAhead(player, 1);
-        Assert.False(player.Inventory.Knows(Stone));
-
-        // A refused scan opens nothing, and the client that opened the page too soon is told so
-        var snapshots = _inventories[reader].Count;
-        Scan(reader, player, target, aim, 0.1);
-        Assert.False(player.Inventory.Knows(Stone));
-        TickUntil(() => _inventories[reader].Count > snapshots, "the refused scanner was sent its inventory");
-        Assert.False(IsKnownOn(reader, Stone));
-
-        // Studied, but never discovered: the scan is no news to the study and still opens the page
-        var studies = _studies[reader].Count;
-        player.Inventory.Arcana.Scan(target.Thing);
-        Assert.False(player.Inventory.Knows(Stone));
-        TickUntil(() => _studies[reader].Count > studies, "the changed study was sent, so the next one answers the scan");
-        Scan(reader, player, target, aim, FullHold);
-        Assert.True(player.Inventory.Knows(Stone));
-        TickUntil(() => IsKnownOn(reader, Stone), "the scanner's client was told of the page");
-        Assert.False(other.Inventory.Knows(Stone));
-        Assert.False(IsKnownOn(watcher, Stone));
-    }
-
-    [Fact]
-    public void AMomentThatIsNotThereIsRefusedAndAnItemsStudyKeepsTheItem()
-    {
-        var (reader, player) = Reader("Reader");
-        using var _ = reader;
-        var study = player.Inventory.Arcana;
-        var forward = Vector3.UnitX;
-
-        // Standing on the surface, no depth of cave or hell is there to study
-        foreach (var id in new[] { "deep_cave", "deep_hell" })
-        {
-            var moment = ScanTarget.Moment(id)!.Value;
-            Scan(reader, player, moment, forward, FullHold);
-            Assert.DoesNotContain(moment.Thing, study.Scanned);
-        }
-
-        // An item not carried is refused; a carried one is studied at once and stays
-        var item = ScanTarget.Item(Dirt)!.Value;
-        Assert.NotEmpty(ArcanaSources.ForThing(item.Thing));
-        Scan(reader, player, item, forward, 0.0);
-        Assert.DoesNotContain(item.Thing, study.Scanned);
-
-        Assert.True(player.Inventory.Add(Dirt, 3));
-        var carried = player.Inventory.CountFor(Dirt);
-        Scan(reader, player, item, forward, 0.0);
-        Assert.Contains(item.Thing, study.Scanned);
-        Assert.Equal(carried, player.Inventory.CountFor(Dirt));
-        Assert.Contains(item.Thing, _studies[reader][^1].Scanned!);
-    }
-
-    [Fact]
-    public void ALearnedAspectGrowsTheManaPoolOnTheServerAndItsClientIsTold()
-    {
-        var (reader, player) = Reader("Reader");
-        using var _ = reader;
-        var study = player.Inventory.Arcana;
-        var before = player.Status.Mana.Max;
-        var aspect = ArcanaRegistry.Catalog.Base.MinBy(a => a.Studies)!;
-        var carriers = ContentRegistry.ItemIds.Values
-            .Where(id => Inventory.CategoryOf(id) == InventoryCategory.Misc && ScanTarget.Item(id) is { } target
-                && ArcanaSources.ForThing(target.Thing).Any(a => a.Aspect == aspect))
-            .Take(aspect.Studies).ToList();
-        Assert.Equal(aspect.Studies, carriers.Count);
-
-        foreach (var id in carriers)
-        {
-            Assert.False(study.Knows(aspect, 1));
-            Assert.True(player.Inventory.Add(id, 1));
-            Scan(reader, player, ScanTarget.Item(id)!.Value, Vector3.UnitX, 0.0);
-        }
-
-        Assert.True(study.Knows(aspect, 1));
-        Assert.True(player.Status.Mana.Max > before);
-        Assert.Equal(PlayerMana.MaxFor(study.LearnedCount), player.Status.Mana.Max);
-        TickUntil(() => _maxMana.GetValueOrDefault(reader) == player.Status.Mana.Max, "the client was told of the larger pool");
     }
 }

@@ -35,23 +35,6 @@ internal sealed class ChamberRegion
         }
     }
 
-    /// <summary>The chunks covering a chamber's box, at most <paramref name="cap"/> chunks across each way round its
-    /// main floor center.</summary>
-    public static ChamberRegion Around(ChamberSite site, int cap)
-    {
-        var b = site.Box;
-        int cx0 = b.MinX >> Chunk.SizeShift, cx1 = b.MaxX >> Chunk.SizeShift;
-        int cy0 = b.MinY >> Chunk.SizeShift, cy1 = b.MaxY >> Chunk.SizeShift;
-        int cz0 = b.MinZ >> Chunk.SizeShift, cz1 = b.MaxZ >> Chunk.SizeShift;
-        var mx = (int)MathF.Floor(site.Main.X) >> Chunk.SizeShift;
-        var my = (int)MathF.Floor(site.Main.FloorY) >> Chunk.SizeShift;
-        var mz = (int)MathF.Floor(site.Main.Z) >> Chunk.SizeShift;
-        var half = cap / 2;
-        return new ChamberRegion(
-            (Math.Max(cx0, mx - half), Math.Max(cy0, my - 1), Math.Max(cz0, mz - half)),
-            (Math.Min(cx1, mx + half), Math.Min(cy1, my + half), Math.Min(cz1, mz + half)));
-    }
-
     /// <summary>The chamber sites within <paramref name="cellReach"/> site cells of the origin whose main floor lies in
     /// the band, the largest first.</summary>
     public static IEnumerable<ChamberSite> SitesIn(int top, int bottom, int cellReach)
@@ -89,11 +72,6 @@ internal sealed class ChamberRegion
         _chunks.TryGetValue((x >> Chunk.SizeShift, y >> Chunk.SizeShift, z >> Chunk.SizeShift), out var c)
             ? c.GetLocalState(x & Chunk.SizeMask, y & Chunk.SizeMask, z & Chunk.SizeMask)
             : (byte)0;
-
-    /// <summary>Whether the chamber caves open world cell (x, y, z).</summary>
-    public bool IsChamberAir(int x, int y, int z) =>
-        _open.TryGetValue((x >> Chunk.SizeShift, y >> Chunk.SizeShift, z >> Chunk.SizeShift), out var o)
-        && o[Chunk.Idx(x & Chunk.SizeMask, y & Chunk.SizeMask, z & Chunk.SizeMask)];
 
     private static readonly ushort StoneId = ContentRegistry.RequireBlock("stone").Id;
 

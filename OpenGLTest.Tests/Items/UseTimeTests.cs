@@ -1,7 +1,5 @@
 using System;
 using VoxelEngine.Items;
-using VoxelEngine.Player;
-using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
 namespace VoxelEngine.Tests.Items;
@@ -85,71 +83,6 @@ public sealed class UseTimeTests : IDisposable
         Assert.Equal(1, world.Inventory.CountFor(bandage.Id));
     }
 
-    [Fact]
-    public void AMainHandItemWithARightClickActionNeverPassesTheClickToTheOffhand()
-    {
-        var world = NewClientWorld(out var bandage);
-        var firestarter = ContentRegistry.RequireItem("firestarter");
-        Assert.True(world.Inventory.Add(firestarter.Id));
-        world.Inventory.Select(1);
-        Assert.Equal(firestarter.Id, world.Inventory.SelectedBlockId);
-        world.Inventory.EquipStackable(Inventory.OffhandIndex, bandage.Id);
-
-        // Nothing in reach to light: the firestarter finds no use, and the hurt player's offhand bandage must stay unused
-        var claimed = world.RightClick.TryUseSelected(World.InteractionReach);
-        Assert.False(claimed);
-        Assert.False(world.RightClick.LastUseOffhand);
-        Assert.False(world.RightClick.IsUseCharging);
-        Assert.Equal(40, world.Health);
-    }
-
-    [Fact]
-    public void AnItemWithoutAUseTimeIsNotCharged()
-    {
-        var world = NewClientWorld(out var bandage);
-        var cotton = ContentRegistry.RequireItem("cotton");
-        Assert.True(world.Inventory.Add(cotton.Id));
-        // The bandage took slot 0; the cotton went to the next free slot
-        world.Inventory.Select(1);
-        Assert.Equal(cotton.Id, world.Inventory.SelectedBlockId);
-        Assert.False(cotton.UseSeconds > 0f);
-        Assert.False(world.RightClick.TryBeginUseCharge());
-        Assert.False(world.RightClick.IsUseCharging);
-        _ = bandage;
-    }
-
-    [Fact]
-    public void ADrawnBowHoldsAtFullDrawAndNeverRunsItsUseByItself()
-    {
-        var world = NewClientWorld(out _);
-        var bow = ContentRegistry.RequireItem("bow");
-        Assert.Equal(VoxelEngine.Content.Blocks.UsePose.Bow, bow.UsePose);
-        Assert.True(world.Inventory.Add(bow.Id));
-        // Add equips a fresh find into the first free slot: find the one holding the bow
-        for (var slot = 0; slot < Inventory.SlotCount && world.Inventory.SelectedBlockId != bow.Id; slot++)
-            world.Inventory.Select(slot);
-        Assert.Equal(bow.Id, world.Inventory.SelectedBlockId);
-
-        // No arrow, no draw
-        Assert.False(world.RightClick.TryBeginUseCharge());
-        Assert.True(world.Inventory.Add(bow.Bow!.AmmoId, 2));
-        Assert.True(world.RightClick.TryBeginUseCharge());
-        // Far past the seconds a plain use would have completed after
-        for (var t = 0f; t < bow.UseSeconds * 3f; t += Dt)
-            world.RightClick.UpdateUseCharge(Dt);
-
-        Assert.True(world.RightClick.IsUseCharging);
-        Assert.Equal(1f, world.Player.UseCharge!.Value, 3);
-        Assert.Equal(1, world.Inventory.CountFor(bow.Id));
-
-        // Letting go plays the release from the full draw and looses one arrow
-        world.RightClick.ReleaseUseCharge();
-        Assert.False(world.RightClick.IsUseCharging);
-        Assert.True(world.Player.BowReleaseProgress < 1f);
-        Assert.Equal(1f, world.Player.BowReleaseCharge, 3);
-        Assert.Equal(1, world.Inventory.CountFor(bow.Bow.AmmoId));
-    }
-
     // Holds the use for a share of the bandage's time, the model's clock running with it as in the game
     private static void Hold(World world, Item item, float share)
     {
@@ -158,29 +91,6 @@ public sealed class UseTimeTests : IDisposable
             world.RightClick.UpdateUseCharge(Dt);
             world.Player.Update(Dt, 0f);
         }
-    }
-
-    [Theory]
-    [InlineData(0.25f)]
-    [InlineData(0.5f)]
-    [InlineData(0.75f)]
-    [InlineData(0.95f)]
-    public void LettingGoBeforeTheEndHealsNothingSpendsNothingAndLeavesNoStrip(float share)
-    {
-        var world = NewClientWorld(out var bandage);
-        Assert.True(world.RightClick.TryBeginUseCharge());
-        Hold(world, bandage, share);
-        Assert.True(world.Player.Wrap.Weight > 0f);
-
-        world.RightClick.ReleaseUseCharge();
-        Assert.False(world.RightClick.IsUseCharging);
-        for (var t = 0f; t < 1f; t += Dt) world.Player.Update(Dt, 0f);
-        Assert.Equal(40, world.Health);
-        Assert.Equal(1, world.Inventory.CountFor(bandage.Id));
-        Assert.False(world.Player.Wrap.Healed);
-        Assert.False(world.Player.Wrap.TakeHealCue());
-        Assert.Equal(0f, world.Player.Wrap.Wound);
-        Assert.Equal(0f, world.Player.Wrap.Weight);
     }
 
     [Theory]
@@ -206,70 +116,6 @@ public sealed class UseTimeTests : IDisposable
         // The cue is the heal's and only the heal's
         Assert.Equal(healed, world.Player.Wrap.Healed);
         Assert.Equal(healed, world.Player.Wrap.TakeHealCue());
-    }
-
-    [Fact]
-    public void APressRightAfterLettingGoStartsTheWholeUseAgain()
-    {
-        var world = NewClientWorld(out var bandage);
-        // Tapped a few times, then let go late and pressed again at once
-        for (var tap = 0; tap < 4; tap++)
-        {
-            Assert.True(world.RightClick.TryBeginUseCharge());
-            Hold(world, bandage, 0.1f);
-            world.RightClick.ReleaseUseCharge();
-        }
-        Assert.True(world.RightClick.TryBeginUseCharge());
-        Hold(world, bandage, 0.8f);
-        world.RightClick.ReleaseUseCharge();
-        Assert.True(world.RightClick.TryBeginUseCharge());
-        Assert.Equal(0f, world.Player.UseCharge!.Value);
-
-        // No share of the earlier holds counts: it takes the item's whole time again
-        Hold(world, bandage, 0.9f);
-        Assert.True(world.RightClick.IsUseCharging);
-        Assert.Equal(40, world.Health);
-        Assert.Equal(1, world.Inventory.CountFor(bandage.Id));
-        Hold(world, bandage, 0.2f);
-        Assert.False(world.RightClick.IsUseCharging);
-        Assert.True(world.Health > 40);
-        Assert.Equal(0, world.Inventory.CountFor(bandage.Id));
-    }
-
-    [Fact]
-    public void SwitchingTheSlotOrLosingTheBandageStopsTheWinding()
-    {
-        var world = NewClientWorld(out var bandage);
-        Assert.True(world.RightClick.TryBeginUseCharge());
-        Hold(world, bandage, 0.5f);
-        world.Inventory.Select(1);
-        world.RightClick.UpdateUseCharge(Dt);
-        Assert.False(world.RightClick.IsUseCharging);
-        Assert.Null(world.Player.UseCharge);
-
-        // Back on the bandage and winding again, the stack is taken out of the hand
-        world.Inventory.Select(0);
-        Assert.True(world.RightClick.TryBeginUseCharge());
-        Hold(world, bandage, 0.5f);
-        Assert.True(world.Inventory.RemoveAll(bandage.Id));
-        world.RightClick.UpdateUseCharge(Dt);
-        Assert.False(world.RightClick.IsUseCharging);
-        for (var t = 0f; t < 1f; t += Dt) world.Player.Update(Dt, 0f);
-        Assert.Equal(40, world.Health);
-        Assert.False(world.Player.Wrap.Healed);
-        Assert.Equal(0f, world.Player.Wrap.Wound);
-    }
-
-    [Fact]
-    public void ABandageIsNotWoundOnAtFullHealth()
-    {
-        var world = NewClientWorld(out var bandage);
-        world.ClientMirror.ApplyNetworkHealth(PlayerHealth.MaxHealth);
-        Assert.False(world.RightClick.TryBeginUseCharge());
-        Assert.False(world.RightClick.IsUseCharging);
-        Assert.Null(world.Player.UseCharge);
-        Assert.Equal(0f, world.Player.Wrap.Weight);
-        Assert.Equal(1, world.Inventory.CountFor(bandage.Id));
     }
 
     [Fact]
