@@ -110,12 +110,12 @@ public sealed class RandomTickTests
     public void AScrapedSaltFlatGrowsItsCrustBackAndNeverClosesOver()
     {
         var plot = new Plot();
-        var (pan, crust) = (Id("salt_flat"), Id("lithium_crust"));
+        var (pan, crust, stone) = (Id("salt_flat"), Id("lithium_crust"), Id("stone"));
         for (var x = 1; x <= 10; x++)
         for (var z = 1; z <= 10; z++)
             plot.Set(x, 8, z, pan);
         // One column lies under a block
-        plot.Set(5, 9, 5, Stone);
+        plot.Set(5, 9, 5, stone);
 
         for (var round = 0; round < 4000; round++)
         for (var x = 1; x <= 10; x++)
@@ -124,7 +124,7 @@ public sealed class RandomTickTests
 
         var crusts = Enumerable.Range(1, 10).Sum(x => Enumerable.Range(1, 10).Count(z => plot.At(x, 9, z) == crust));
         Assert.InRange(crusts, 5, 50);
-        Assert.Equal(Stone, plot.At(5, 9, 5));
+        Assert.Equal(stone, plot.At(5, 9, 5));
         Assert.Equal(pan, plot.At(1, 8, 1));
     }
 }
