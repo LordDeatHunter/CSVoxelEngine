@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Simulation;
+using VoxelEngine.WorldGen;
 using Xunit;
 
 namespace VoxelEngine.Tests.Entities.Wildlife;
@@ -40,6 +42,21 @@ public sealed class LivestockTests
     {
         var drops = new DropManager();
         for (var t = 0f; t < seconds; t += Dt) manager.Update(Dt, chunks, drops, targets);
+    }
+
+    // Every biome whose spawn roll can pick the species at noon, on ordinary ground or up in the mountains
+    private static Biome[] HomesOf(WildlifeKind kind, bool highland) => Enum.GetValues<Biome>()
+        .Where(biome => Enumerable.Range(0, 1000).Any(i =>
+            WildlifeSpawnRules.Pick(biome, nearWater: false, i / 1000f, _ => true, highland)?.Kind == kind))
+        .ToArray();
+
+    [Fact]
+    public void EachOneSpawnsInItsOwnCountryAndTheGoatComesDownOnlyInTheTaiga()
+    {
+        Assert.Equal([Biome.Forest, Biome.Steppe], HomesOf(WildlifeKind.Cow, highland: false).Order());
+        Assert.Equal([Biome.Frozen], HomesOf(WildlifeKind.Buffalo, highland: false));
+        Assert.Equal([Biome.Taiga], HomesOf(WildlifeKind.MountainGoat, highland: false));
+        Assert.True(HomesOf(WildlifeKind.MountainGoat, highland: true).Length > 1);
     }
 
     [Theory]
