@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.PyramidMobs;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
@@ -126,5 +129,46 @@ public sealed class PharaohFightServerTests : IDisposable
         _server.TickUntil(() => next.InScene && Slab(record) == record.Chamber.SlabCells.Count, "it did not start over");
         Assert.NotSame(fought, record.Pharaoh);
         Assert.Equal(record.Pharaoh!.MaxHealth, record.Pharaoh.Health);
+    }
+
+    [Fact]
+    public void ItsFightReachesTheClientWhoseMirrorShowsTheSameStateAndMarksAndNothingOnceItIsOver()
+    {
+        var (client, player) = _server.SurvivalMage("Watcher");
+        var record = PyramidRound(player);
+        player.Teleport(BurialChambers.EyeAt(record, 2.5f));
+        _server.TickUntil(() => player.InScene, "no scene began");
+        Skip(client, player);
+        var pharaoh = record.Pharaoh!;
+        List<NetEntity> Marks() => _server.InboxOf(client).Entities.FindAll(e => e.Kind == NetEntityKind.PharaohMark);
+        _server.TickUntil(() =>
+        {
+            // His blows would end the fight before the first mark is read
+            player.Status.Heal(player.Status.Max);
+            return Marks().Count > 0;
+        }, "the client never heard of a mark");
+
+        var carried = Assert.Single(_server.InboxOf(client).Entities, e => e.Kind == NetEntityKind.Pharaoh);
+        var marks = Marks();
+        Assert.All(marks, mark => Assert.Equal(carried.Id, mark.Id));
+        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        try
+        {
+            mirror.GetChunkManager().Headless = true;
+            mirror.ClientMirror.ApplyNetworkEntities([carried, .. marks]);
+            var copy = Assert.IsType<Pharaoh>(Assert.Single(mirror.CaveMobs));
+            Assert.Equal(carried.ItemId, copy.PackNet());
+            Assert.Equal(carried.Ammo, copy.AttackCount);
+            Assert.Equal(carried.Health, copy.Health);
+            // What the client draws covers the ground the server will strike
+            Assert.Equal(marks.Select(mark => NetPharaohMark.Unpack(mark)), copy.Marks);
+        }
+        finally
+        {
+            mirror.SaveAndDispose();
+        }
+
+        pharaoh.TakeDamage(int.MaxValue);
+        _server.TickUntil(() => Marks().Count == 0, "the marks outlived him");
     }
 }
