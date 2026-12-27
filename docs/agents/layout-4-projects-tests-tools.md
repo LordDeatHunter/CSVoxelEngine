@@ -552,7 +552,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (Homes/SkyHomesTests: placement, paths, clearances; Homes/SkyHomeBuildingTests: every room reached), the storeys
                                #   (SkyStoreyTests), the cloud batches (SkyCloudBatchTests), a Dynamic world's
                                #   organic islands (OrganicIslandTests), the strange ones among them (Wonders/SkyWonderTests: a hollow is open and
-                               #   lit, nothing in a grove hovers, a fall is held by its bed and never moves) and a Legacy world's sky kept exactly
+                               #   lit, nothing in a grove hovers, a platform hangs from the rock and is climbed down to, a fall is held by its bed and never moves) and a Legacy world's sky kept exactly
                                #   (LegacySkyIdentityTests against the embedded LegacySkyIdentity.csv)
     Outposts/                  # the abandoned outposts: a pure site under its cover, posts, ropes and lanterns held
                                #   across chunk seams, its ore crates of the depth's ores on solid floor off the lanes,

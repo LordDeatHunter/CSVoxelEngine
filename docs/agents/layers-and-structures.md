@@ -70,7 +70,7 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   `plans/BIOMEGEN.md`.
 - **Visual checks** (each with `VOXEL_TIME=147`): `barrier.json`, `cave-biomes.json`, `cave-mobs.json`, `hell.json`, `hell-flora.json`,
   `hell-mobs.json`, `layers-fog.json`, `clouds-solid.json`, `sky-islands.json`, `sky-density.json`, `sky-chaos.json`,
-  `sky-biomes.json`, `sky-ground.json`, `sky-wonders.json`, `sky-mobs.json`, and `waystones.json` (a waystone structure in each realm); `sky-look.json`
+  `sky-biomes.json`, `sky-ground.json`, `sky-wonders.json`, `hanging-platforms.json`, `sky-mobs.json`, and `waystones.json` (a waystone structure in each realm); `sky-look.json`
   (`VOXEL_TIME=280`, the sky ground's green-to-frost blend) and `sky-look-light.json` (870 sunset, 1470 night).
 
 ### Spider dens
@@ -504,11 +504,11 @@ every building on a test stage, `sky-hamlet.json` the ones in the world.
 ### Strange islands
 
 The reason to climb up there: an island that is **hollow**, one with a **grove hanging** under it, one whose pond **spills over
-the rim**. `WorldGen/Sky/Wonders/` (tuning `SkyWonderConfig`), Dynamic worlds only. Each is a feature of an organic island
-(`SkyIslandFeature.Hollow/Grove/Falls`, see "Sky islands" in `content-blocks-items.md`), so an island has at most one and none
+the rim**, one with **platforms** the sky people hung under it. `WorldGen/Sky/Wonders/` (tuning `SkyWonderConfig`), Dynamic worlds only. Each is a feature of an organic island
+(`SkyIslandFeature.Hollow/Grove/Falls/Platform`, see "Sky islands" in `content-blocks-items.md`), so an island has at most one and none
 stands on an island with a home, a citadel, an orchard or a lake; one that rolls a sky ruin refuses it too. Of the islands of
 reach 32 and more about one in eight is hollow and one in eight bears a grove; about one in six of the islands with water on top
-spills it.
+spills it. Of those of reach 28 (`HangingPlatformConfig.MinReach`) and more about one in seven has platforms, half of those of `SecondMinReach` two.
 
 **Land first, growth after.** What changes the land goes into the body like any feature (`SkyIslandFeatures.Build`): the room of
 a hollow and its openings, the pond and the bed of the stream. Everything else, plants, trees, roots, ledges, water, is a
@@ -532,10 +532,23 @@ its `Hang` below, which every query for a box's islands counts in.
   the places tried the one with the longest free drop wins. The pond is ordinary water, stream and fall are `skyfall`, a still
   fluid that frays (`flow.frays`): nothing spreads, whatever is broken beside it. The fall ends `FallClearance` blocks over any
   land below. Its look is in "Fraying falls" in `rendering.md`.
+- **Hanging platforms** (`Platforms/`, tuning `HangingPlatformConfig`): what the sky people built of cedar, slate and skystone brick, held by
+  ropes or chains. `HangingSiteSearch` looks on the finished land for a `HangingSite` (kept with the body, `SkyIslandBody.Platforms`): a
+  floor in the open air with rock over all four corners and at most `MaxStrand` blocks over it, and a way down. The way is a rope from a
+  jetty's gallows past the rim to a landing at the floor's edge, or one through a shaft of one column with a well head
+  (`PlatformWay`). The shaft is the only land it digs. `HangingStyle` lists the nine designs: plank deck, brick terrace with beds, tea pavilion,
+  hut with a bed, two decks joined by a stair, round dais with a fire, mooring with a crane, a broken deck, and the three by three
+  lookout where nothing bigger fits. `PlatformKit` lays the cells in the site's own (u, v); its strands climb from a post to the rock
+  they meet, so they follow whatever the underside is, and it cuts the island's vines short of what is built. Lanes (`KeepLane`) keep the
+  way in and a chest's front free. A chest stands on about two in five, the sky homes' own tables, a few the heirlooms'. Clouds and trees
+  keep out of them (`HangingPlatforms.KeepsClear`), islands below are spaced from them by the plan's `Low`, and hostile
+  sky mobs rarely spawn near them, as near a home. **To add a design**: a `HangingStyle` before `Lookout`, its size in `HangingMeasure.Of`, a
+  builder in `HangingPlatforms.Build`. A stage that builds a new body after `SkyIslandFeatures.Build` has to carry `Platforms` over.
 
-`/locate hollow_island`, `hanging_grove` and `sky_waterfall` (`SkyWonderSites`, the distance counted in height too) land in the
-mouth, on the first ledge and on the bank beside the lip. Tests: `SkyWonderTests`; `visual-examples/sky-wonders.json` films all three
-(`VOXEL_TIME=294`, and 1494 for the night in the hollow).
+`/locate hollow_island`, `hanging_grove`, `sky_waterfall` and `hanging_platform` (`SkyWonderSites`, the distance counted in height too)
+land in the mouth, on the first ledge, on the bank beside the lip and on the floor. Tests: `SkyWonderTests`;
+`visual-examples/sky-wonders.json` films the first three (`VOXEL_TIME=294`, and 1494 for the night in the hollow),
+`hanging-platforms.json` five platforms.
 
 ### The sky's wild harvest
 
