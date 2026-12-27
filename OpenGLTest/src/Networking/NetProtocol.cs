@@ -830,8 +830,10 @@ public static class NetFraming
     /// liquid fuel in its tank; an older peer would misread both.
     /// 238: the works end with the tools on the crafting stations
     /// (<see cref="Simulation.WorkStations.StationToolManager"/>), and a click in a station's window takes one off
-    /// (<see cref="NetIntentKind.TakeStationTool"/>); an older peer would misread the first and refuse the second.</summary>
-    public const int ProtocolVersion = 238;
+    /// (<see cref="NetIntentKind.TakeStationTool"/>); an older peer would misread the first and refuse the second.
+    /// 239: a bit of the posture byte of a wild animal that can be tamed says it pleads for the food it is shown
+    /// (<c>Animal.PleadingBit</c>); an older client would show it just standing.</summary>
+    public const int ProtocolVersion = 239;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

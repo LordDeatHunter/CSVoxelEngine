@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities.Taming;
 
 namespace VoxelEngine.Entities.Wildlife;
 
@@ -11,8 +12,8 @@ namespace VoxelEngine.Entities.Wildlife;
 /// the <b>jerboa</b> of the desert nights (a hopper too). One strolls about until somebody a hit could hurt comes
 /// within its <see cref="SkittishTuning.RangeBlocks"/>; then it bolts straight away from them, veering a little, at
 /// <see cref="SkittishTuning.DartFactor"/> times its walk for <see cref="WildlifeConfig.SkittishFleeSeconds"/>, and
-/// keeps bolting while they keep near; one whose food (<see cref="EntityType.Tame"/>) somebody holds out comes up to them
-/// instead. A <b>hopper</b> (<see cref="Hops"/>) never walks: on the ground it stands
+/// keeps bolting while they keep near; one whose food (<see cref="EntityType.Tame"/>) somebody holds out watches them and
+/// comes up to them instead (<see cref="Animal.FoodMood"/>). A <b>hopper</b> (<see cref="Hops"/>) never walks: on the ground it stands
 /// still, and it moves only in leaps (<see cref="Locomote"/>), its walk clip played once per leap. A client reads
 /// the dash, and a hopper's leap, from the mirrored velocity. Main thread only.
 /// </summary>
@@ -108,7 +109,7 @@ public sealed class SkittishCritter(EntityType type, Vector3 position, WildlifeK
     private float TamedRunFactor => _tuning.DartFactor / MobConfig.MobWanderSpeedFactor;
 
     /// <inheritdoc />
-    protected override bool FacesTarget => false;
+    protected override bool FacesTarget => FoodMood is FoodMood.Wary or FoodMood.Hungry;
 
     /// <inheritdoc />
     public override bool Heeds(IReadOnlyList<IMobTarget> targets) =>
@@ -132,10 +133,10 @@ public sealed class SkittishCritter(EntityType type, Vector3 position, WildlifeK
         if (IsLuredBy(target))
         {
             _fleeSeconds = 0f;
-            return LureMove(dist, toward);
+            return HeedFood(dist, toward);
         }
 
-        if (dist <= _tuning.RangeBlocks)
+        if (dist <= _tuning.RangeBlocks || IsBolting)
         {
             if (!IsFleeing)
             {
@@ -146,9 +147,7 @@ public sealed class SkittishCritter(EntityType type, Vector3 position, WildlifeK
             _fleeSeconds = WildlifeConfig.SkittishFleeSeconds;
         }
 
-        if (!IsFleeing) return Vector3.Zero;
-        var (sin, cos) = MathF.SinCos(_veer);
-        return new Vector3(-(toward.X * cos - toward.Z * sin), 0f, -(toward.X * sin + toward.Z * cos));
+        return IsFleeing ? AwayFrom(toward, _veer) : Vector3.Zero;
     }
 
     /// <summary>

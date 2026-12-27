@@ -10,6 +10,7 @@ using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Entities.Wildlife.Sky;
 using VoxelEngine.Interaction;
+using VoxelEngine.Magic;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Caves;
@@ -74,6 +75,10 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     /// and a server, which sends it to the players near it); a body that breaks on what it rams (a tumbleweed) calls
     /// it with its death sound. Null on a client, whose mirrors hear the server's.</summary>
     public Action<string, Vector3>? PlaySound { get; set; }
+
+    /// <summary>Shows an effect to everybody near it (set by <c>World</c>; null in tests): the puff over an animal somebody
+    /// spooked.</summary>
+    public Action<SpellFx>? ShowEffect { get; set; }
 
     /// <summary>
     /// Takes every wild animal among <paramref name="types"/>, validating its content first so a model missing a
@@ -147,6 +152,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     protected override int PickTarget(Animal mob, IReadOnlyList<IMobTarget> targets, float deltaTime, ChunkManager chunks)
     {
         mob.TickBond(deltaTime);
+        if (mob.TickFood(targets, deltaTime, chunks)) ShowEffect?.Invoke(TamingInteraction.GrayPuff(mob));
         mob.TickSleep(_night, targets, deltaTime);
         mob.TickStay();
         mob.FeelWind(_wind, _stormy);
@@ -162,6 +168,8 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         if (mob.Quarry is { IsDead: false, IsImmune: false } quarry && !mob.IsBlinded)
             for (var i = 0; i < targets.Count; i++)
                 if (ReferenceEquals(targets[i], quarry)) return i;
+        // And one with somebody's food on its mind minds them
+        if (!mob.IsBlinded && mob.FoodTargetIn(targets) is >= 0 and var holder) return holder;
         return picked >= 0 && mob.Ignores(targets[picked]) ? -1 : picked;
     }
 

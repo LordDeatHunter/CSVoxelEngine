@@ -895,7 +895,8 @@ take a new species from it instead of naming it; adding one means a class (or a 
   protocol 36; since protocol 142 the run starts at 128, clear of every other kind, after it had grown over the
   crawlers', the volcano mobs' and the projectile's numbers; `WildlifeSpeciesTests` refuses a shared number; the flyers and the posture byte 37, the scorchback and its stance byte 70, the fire salamander and the fire wisp 83); a mirror is spawned by its species name and removed like any
   realm mob. The byte on the wire is `Animal.NetPosture`: the species' `Posture`, and for a species that sleeps its
-  top bit (`Animal.AsleepBit`, protocol 75) says it is asleep, which `MirrorNetPosture` takes back apart. Saves
+  top bit (`Animal.AsleepBit`, protocol 75) says it is asleep, for one that can be tamed the bit under it
+  (`Animal.PleadingBit`, protocol 239) that it pleads for food, which `MirrorNetPosture` takes back apart. Saves
   capture them like the
   sky mobs and restore them settled (awake: at night they lie down again by themselves). `WildlifeTests` drives the rules headless and
   `visual-examples/wildlife.json` (`VOXEL_TIME=147`) films a herd calm, then reacting to a player on foot, and
@@ -1120,10 +1121,26 @@ step out of a fire), and settles again afterwards. The pose is the whole gait pa
 saved, and reaches clients as `TameBond.SettledBit` in the bond (protocol 231). DevStudio's `stay` mode shows it;
 `TamingTests`, `MountServerTests`; `visual-examples/pets-stay.json` (`VOXEL_TIME=147`).
 
-**A walker's lure.** A wild cow, goat, buffalo or mouse comes for its food in a player's hand from
-`TamingConfig.LureRangeBlocks` away and stops an arm's length short (`Animal.IsLuredBy`, `IsCalledByFood`, `LureMove`), a
-creative player's included, instead of watching or bolting. **Wronged** (`Animal.Resent`: a blow, `MobStrikes.StrikeMob`, or
-hands on a wild one's udder) it is soured for `ProvokedSeconds`, deaf to food, and answers in its own way (`OnWronged`: a
+**Trust in a hand with food** (`FoodTrust`, `FoodMood`, ticked by `Animal.TickFood` for every kind with a `tame` object;
+authoritative side, not saved). A wild animal that sees its food in a player's hand, a creative player's included, within its
+`Animal.LureRange` (`TamingConfig.LureRangeBlocks`; the dragonfly's is as far as it hunts) and with no block between them goes
+through stages, and the species only ask `Animal.FoodMood`:
+- *Wary* for `WarySeconds`: any attack or flight is off, it stops, faces the holder and watches (the deer's kin lift their head,
+  `alert`). The holder, or anybody else a hit could hurt, closing in faster than `SpookClosingSpeed` (over a sneak, under a walk)
+  within `SpookRangeBlocks` for `SpookReactSeconds` spooks it.
+- *Spooked*: a gray puff (`WildlifeManager.ShowEffect`) and it runs, `Animal.IsBolting` (a grazer and a mouse veer off, a buffalo
+  runs in its charge gait, a dragonfly darts up and away), until they are `SpookSafeBlocks` off; `SpookCalmSeconds` of that, or
+  `SpookMostSeconds` in all for one in a pen, and it is plainly wild and may start over.
+- *Hungry*: it comes up to the holder and stops an arm's length short (`HeedFood`, `LureMove`), past being scared, and pleads
+  (`FoodTrust.IsPleading`): the model's `stay` clip where it has one (the mouse), else `Animal.Plead` every few seconds (the
+  deer's kin look up, the buffalo noses the ground), while a dragonfly dips before the food.
+The food put away or out of range is forgotten after `FoodGraceSeconds`. One fed within `FedCalmSeconds` counts as hungry. The
+animal minds its holder however near somebody else stands (`Animal.FoodTargetIn`). Clients see the motion and the counted clips;
+only the begging pose needs a bit, `Animal.PleadingBit` of the posture byte (protocol 239). `LivestockTests`;
+`visual-examples/food-trust.json` (`VOXEL_TIME=147`).
+
+**Wronged** (`Animal.Resent`: a blow, `MobStrikes.StrikeMob`, or
+hands on a wild one's udder) an animal is soured for `ProvokedSeconds`, deaf to food, and answers in its own way (`OnWronged`: a
 grazer bolts, a buffalo charges). Foods: the cow takes
 wheat or barley, the buffalo the tundra's dry branches or either grain, the goat bark, an apple or barley, the mouse cheese; `LivestockTests`.
 
@@ -1162,8 +1179,8 @@ mounts walk at heel; a companion lives round its owner:
   `FedCalmSeconds`, long enough to walk up and feed it by hand, which alone can tame it.
 `CompanionTests`, `LivestockServerTests`; `visual-examples/pet-mouse.json`.
 
-**The dragonfly's lure.** A wild dragonfly whose target holds out one of its foods, or that was fed within
-`FedCalmSeconds`, hovers `LureHoldBlocks` in front of the holder's eye and never bites (`Dragonfly.IsLuredBy`), so it can
+**The dragonfly's lure.** A wild dragonfly hungry for the food held out to it, or fed within `FedCalmSeconds`, hovers
+`LureHoldBlocks` in front of the holder's eye (`Dragonfly.LureSpot`) and never bites, nor in any other stage of its trust, so it can
 be fed until it is tame. A blow sours it for `ProvokedSeconds` (`Animal.IsSoured`), and meat no longer holds it off.
 
 ### Critters
@@ -1225,7 +1242,7 @@ near. Withdrawn is bit 0 of its `Posture`, so a client's mirror hides with it. T
 hit point, and the snails and crabs are small enough to squash. `CritterTests`; `visual-examples/shell-critters.json`.
 
 **Skittish critters** (`SkittishCritter`, one class over four species, each with a `SkittishTuning` in
-`WildlifeConfig`; Blockbench models, `USER_TODO.md`): the **mouse** (forest, taiga, steppe, savanna, any hour; cheese calls its flight off and tames it, see "Taming and mounts"), the
+`WildlifeConfig`; Blockbench models, `USER_TODO.md`): the **mouse** (forest, taiga, steppe, savanna, any hour; cheese calls its flight off, wins it over in stages and tames it, see "Taming and mounts"), the
 **lizard** (desert and savanna days), the **grasshopper** (steppe, savanna and forest days) and the **jerboa**
 (desert nights). The mouse and the lizard are the size of a small mob (too big to squash), still of one hit point. The last two are
 **hoppers** (`SkittishTuning.HopSpeed` above 0, `SkittishCritter.Hops`): one never walks, it stands still on the

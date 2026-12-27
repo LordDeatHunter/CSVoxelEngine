@@ -758,7 +758,7 @@ public class World
             foreach (var name in WildlifeSpecies.Names)
                 if (EntityRegistry.TryGet(name) is { } animalType) animalTypes.Add(animalType);
             if (animalTypes.Count > 0)
-                _wildlife = new WildlifeManager(animalTypes, _mobCaps, _mobs);
+                _wildlife = new WildlifeManager(animalTypes, _mobCaps, _mobs) { ShowEffect = SpellFx.Emit };
             var shardlingType = EntityRegistry.TryGet(Shardling.EntityName);
             var sporelingType = EntityRegistry.TryGet(Sporeling.EntityName);
             var magmabornType = EntityRegistry.TryGet(Magmaborn.EntityName);

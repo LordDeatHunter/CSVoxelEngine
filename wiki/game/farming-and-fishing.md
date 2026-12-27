@@ -67,13 +67,16 @@ Several creatures can be tamed. Hold out their food and right-click them with it
 | [Mouse](/game/mobs/mouse) | [cheese](/game/items/cheese) | forest, taiga, steppe, savanna | no, but it fetches |
 | [Dragonfly](/game/mobs/dragonfly) | any raw meat of a land animal | by water in warm and wet land, all over the jungle | flies, seats one |
 
-A wild dragonfly bites, but it hovers in front of you and leaves you be while you hold meat out to it.
+A wild animal that sees its food in your hand stops and watches you for a few seconds. Stand still or sneak: walk or run at it
+now and it bolts, and you have to keep away for a moment before it trusts you again. Once it has made up its mind it comes up to
+you and begs, and you can move as you like. Put the food away and it soon forgets it.
+
+A wild dragonfly bites, but not while you hold meat out to it.
 
 A tame animal stays where it is. Right-click it with an empty hand to tell it to follow or to stay. Its food heals it, your
 own blows do not hurt it, and it never disappears.
 
-Cows, buffaloes, goats and mice walk up to you while you hold out their food. Hit one and it wants nothing from you for a
-while; a buffalo charges.
+Hit a wild one and it wants nothing from you for a while; a buffalo charges.
 
 ### Milking and cheese
 

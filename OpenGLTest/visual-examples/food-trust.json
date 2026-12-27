@@ -1,0 +1,62 @@
+{
+  // Food held out to a wild animal (docs/agents/entities.md, "Trust in a hand with food"): VOXEL_TIME=147, under a minute and a
+  // half, on a flat test world. goat_wary: it stops and lifts its head at the bark; goat_hungry_*: it has come up and waits;
+  // goat_spooked: a second one runs off with a gray puff after a walk straight at it; goat_sneaked: a third lets a crouched
+  // player come near; mouse_wary, mouse_begs: up on its hind legs before the cheese; mouse_gone: the cheese put away, it bolted.
+  "testWorld": { "floor": { } },
+  "output": "visual/food-trust",
+  "steps": [
+    { "op": "teleport", "pos": [0.5, 2.62, 0.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "give", "block": "item/bark", "count": 8 },
+    { "op": "spawn", "entity": "mountain_goat", "pos": [0.5, -7.5] },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "aim", "entity": "mountain_goat" },
+    { "op": "wait", "seconds": 0.05 },
+    { "op": "screenshot", "name": "goat_wary", "hideHud": true },
+    { "op": "wait", "seconds": 7 },
+    { "op": "aim", "entity": "mountain_goat" },
+    { "op": "wait", "seconds": 0.05 },
+    { "op": "screenshot", "name": "goat_hungry_0", "hideHud": true },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "goat_hungry_1", "hideHud": true },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "goat_hungry_2", "hideHud": true },
+
+    { "op": "teleport", "pos": [60.5, 2.62, 0.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "spawn", "entity": "mountain_goat", "pos": [60.5, -6] },
+    { "op": "wait", "seconds": 1 },
+    { "op": "walk", "keys": ["W"], "seconds": 0.6 },
+    { "op": "aim", "entity": "mountain_goat" },
+    { "op": "wait", "seconds": 0.05 },
+    { "op": "screenshot", "name": "goat_spooked", "hideHud": true },
+
+    { "op": "teleport", "pos": [0.5, 2.62, 60.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "spawn", "entity": "mountain_goat", "pos": [0.5, 54] },
+    { "op": "wait", "seconds": 1 },
+    { "op": "walk", "keys": ["W", "ControlLeft"], "seconds": 1.0 },
+    { "op": "aim", "entity": "mountain_goat" },
+    { "op": "wait", "seconds": 0.05 },
+    { "op": "screenshot", "name": "goat_sneaked", "hideHud": true },
+
+    { "op": "teleport", "pos": [-59.5, 2.62, 0.5], "yaw": -90, "pitch": -24 },
+    { "op": "give", "block": "item/cheese", "count": 8 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "spawn", "entity": "mouse", "pos": [-59.5, -3.5] },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "aim", "entity": "mouse" },
+    { "op": "wait", "seconds": 0.05 },
+    { "op": "screenshot", "name": "mouse_wary", "hideHud": true },
+    { "op": "wait", "seconds": 5 },
+    { "op": "aim", "entity": "mouse" },
+    { "op": "wait", "seconds": 0.05 },
+    { "op": "screenshot", "name": "mouse_begs", "hideHud": true },
+    { "op": "select", "slot": 9 },
+    { "op": "wait", "seconds": 2.2 },
+    { "op": "aim", "entity": "mouse" },
+    { "op": "wait", "seconds": 0.05 },
+    { "op": "screenshot", "name": "mouse_gone", "hideHud": true }
+  ]
+}
