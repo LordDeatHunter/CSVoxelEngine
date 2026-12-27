@@ -54,6 +54,8 @@ public static class SaveNames
         ["hot_steel_pants"] = "steel_pants",
         ["hot_steel_boots"] = "steel_boots",
         ["hot_steel_gloves"] = "steel_gloves",
+        // The dagger was forged whole for a day; its blade is a part now
+        ["hot_steel_dagger"] = "hot_steel_dagger_head",
     };
 
     // Quests that were renamed, by the id older saves still hold: crafting either book counts as crafting today's

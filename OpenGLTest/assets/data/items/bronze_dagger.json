@@ -1,5 +1,5 @@
 {
-  // Bronze Dagger: cast whole (recipes/cast/bronze_dagger.json). A quick two-phase slice,
+  // Bronze Dagger: hafted from its cast head (recipes/bronze_dagger.json). A quick two-phase slice,
   // lighter than its metal's sword. Placeholder sprite from tools/generate-blade-sprites.py (USER_TODO.md).
   "name": "Bronze Dagger",
   "texture": "assets/textures/items/bronze_dagger.png",
