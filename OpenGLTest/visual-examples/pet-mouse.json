@@ -1,7 +1,7 @@
 {
   // The pet mouse (docs/agents/entities.md, "Companions"): VOXEL_TIME=147, under a minute, on a flat test world. bait_*: a wild
   // one comes for cheese on the ground and eats it; label: a tame mouse
-  // named without a health bar; fetch_*: it runs for a pile of planks and brings it back; caught_up: beside a player who jumped 30
+  // named without a health bar; fetch_*: it runs for a pile of planks and brings it back; caught_up: beside a player who jumped 50
   // blocks off.
   "testWorld": { "floor": { } },
   "output": "visual/pet-mouse",
@@ -75,7 +75,7 @@
     { "op": "teleport", "pos": [0.5, 2.62, 0.5], "yaw": -70, "pitch": -12 },
     { "op": "wait", "seconds": 0.03 },
     { "op": "screenshot", "name": "fetch_7", "hideHud": true },
-    { "op": "teleport", "pos": [30.5, 2.62, 0.5], "yaw": -90, "pitch": -20 },
+    { "op": "teleport", "pos": [50.5, 2.62, 0.5], "yaw": -90, "pitch": -20 },
     { "op": "wait", "seconds": 4 },
     { "op": "aim", "entity": "mouse" },
     { "op": "wait", "seconds": 0.05 },

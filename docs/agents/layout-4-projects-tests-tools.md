@@ -269,6 +269,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (a client's volcano or pyramid map read, marked and spent on the server: MapServerTests;
                                #   a remote player feeding and stirring an alembic, mirrored with the orb table, and presses on its screen judged: ArcanaWorksServerTests;
                                #   everybody's look told before the first list naming them, broken ones refused: PlayerLookServerTests;
+                               #   a client milking a cow others see run dry, a wild one answering, a pet mouse's catch: LivestockServerTests;
                                #   a sign's writing reaching the other clients, one from out of reach refused: SignServerTests;
                                #   a gift in a garden statue's hands reaching the others and a late joiner: StatueServerTests;
                                #   clients solving a Lost Garden's flowers, channels and path, everybody told: GardenPuzzleServerTests;
