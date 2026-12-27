@@ -16,7 +16,8 @@ namespace VoxelEngine.Commands.Definitions;
 /// <summary>
 /// <c>/locate tower</c>, <c>/locate volcano</c>, <c>/locate pyramid</c>, <c>/locate den</c>, <c>/locate igloo</c>,
 /// <c>/locate ent</c>, <c>/locate oil</c>, <c>/locate basalt_ruin</c>, <c>/locate lost_garden</c>,
-/// <c>/locate sky_home</c>, <c>/locate sky_hamlet</c>, <c>/locate hollow_island</c>, <c>/locate hanging_grove</c> and
+/// <c>/locate sky_home</c>, <c>/locate sky_hamlet</c>, <c>/locate hollow_island</c>, <c>/locate hanging_grove</c>,
+/// <c>/locate hanging_platform</c> and
 /// <c>/locate sky_waterfall</c>: the nearest battle tower, volcano, desert
 /// pyramid, spider den, igloo, sleeping forest ent, desert oil pool, basalt ruin, Lost Garden, sky home, sky hamlet or strange sky island, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
 /// it (<see cref="Tower"/>, <see cref="Volcano"/>, <see cref="Pyramid"/>, <see cref="Den"/>, <see cref="BasaltRuin"/>). Reads worldgen, so
@@ -25,7 +26,7 @@ namespace VoxelEngine.Commands.Definitions;
 public static class LocateCommand
 {
     public static void Register(CommandDispatcher dispatcher) => dispatcher.Register(
-        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, desert pyramid, spider den, igloo, sleeping forest ent, oil pool, basalt ruin, Lost Garden, sky home, sky hamlet, hollow island, hanging grove or sky waterfall")
+        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, desert pyramid, spider den, igloo, sleeping forest ent, oil pool, basalt ruin, Lost Garden, sky home, sky hamlet, hollow island, hanging grove, hanging platform or sky waterfall")
             .Then(Cmd.Literal("tower").Executes(c =>
             {
                 var (text, link) = Tower(c.Self.Feet, c.Source.Host.Towers, c.Source.Host.WorldSource);
@@ -72,6 +73,12 @@ public static class LocateCommand
                 var feet = c.Self.Feet;
                 var source = c.Source.Host.WorldSource;
                 InBackground(c, SearchingHangingGrove, () => HangingGrove(feet, source));
+            }))
+            .Then(Cmd.Literal("hanging_platform").Executes(c =>
+            {
+                var feet = c.Self.Feet;
+                var source = c.Source.Host.WorldSource;
+                InBackground(c, SearchingHangingPlatform, () => HangingPlatform(feet, source));
             }))
             .Then(Cmd.Literal("sky_waterfall").Executes(c =>
             {
@@ -223,6 +230,7 @@ public static class LocateCommand
     /// <summary>The lines a background <c>/locate</c> of a strange sky island answers at once, before its search is done.</summary>
     public const string SearchingHollow = "Searching for the nearest hollow island...";
     public const string SearchingHangingGrove = "Searching for the nearest hanging grove...";
+    public const string SearchingHangingPlatform = "Searching for the nearest hanging platform...";
     public const string SearchingWaterfall = "Searching for the nearest sky waterfall...";
 
     /// <summary>
@@ -236,6 +244,10 @@ public static class LocateCommand
     /// <summary><see cref="HollowIsland"/> for the nearest hanging grove, linked to a teleport onto its first ledge.</summary>
     public static (string Text, ChatLink? Link) HangingGrove(Vector3 feet, IWorldSource? source = null) =>
         SkyWonder(SkyIslandFeature.Grove, "hanging grove", feet, source);
+
+    /// <summary><see cref="HollowIsland"/> for the nearest platform hung under an island, linked to a teleport onto its floor.</summary>
+    public static (string Text, ChatLink? Link) HangingPlatform(Vector3 feet, IWorldSource? source = null) =>
+        SkyWonder(SkyIslandFeature.Platform, "hanging platform", feet, source);
 
     /// <summary><see cref="HollowIsland"/> for the nearest waterfall over an island's rim, linked to a teleport onto the bank
     /// beside its lip.</summary>

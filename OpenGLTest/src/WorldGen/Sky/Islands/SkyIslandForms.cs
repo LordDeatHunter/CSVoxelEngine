@@ -294,8 +294,8 @@ internal static class SkyIslandForms
         var depth = Math.Min(MaxDrop(size), (int)MathF.Ceiling(drop + KnollsOf(size)) + SkyIslandPlan.Margin);
         // Never past the lowest an island of the tier can reach, which is what every query looks for
         var hang = Math.Min(SkyIslandFeatures.HangOf(rolled), MaxDrop(SkyIslandBodyConfig.MaxReach[tier]) - depth);
-        // The air a grove hangs in is its own; a fall takes the air it finds
-        if (rolled == SkyIslandFeature.Grove)
+        // The air a grove or a platform hangs in is its own; a fall takes the air it finds
+        if (rolled is SkyIslandFeature.Grove or SkyIslandFeature.Platform)
             for (var i = 0; i < discs.Count; i++) discs[i] = discs[i] with { Low = discs[i].Low - hang * 0.8f };
         return new SkyIslandPlan
         {

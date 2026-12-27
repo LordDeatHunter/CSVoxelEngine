@@ -25,4 +25,8 @@ public enum SkyIslandFeature
 
     /// <summary>A pond or lake that spills over the rim in a tall fall (<see cref="Wonders.FallDigger"/>).</summary>
     Falls,
+
+    /// <summary>One or two platforms the sky people built, hung from the underside on ropes and chains
+    /// (<see cref="Wonders.Platforms.HangingPlatforms"/>).</summary>
+    Platform,
 }

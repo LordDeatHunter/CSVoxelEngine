@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using VoxelEngine.WorldGen.Sky.Wonders;
+using VoxelEngine.WorldGen.Sky.Wonders.Platforms;
 
 namespace VoxelEngine.WorldGen.Sky.Islands;
 
@@ -20,12 +21,12 @@ public sealed class SkyIslandBody
 
     internal SkyIslandBody(int x0, int z0, int sizeX, int sizeZ, int[] first, SkySpan[] spans, SkyBiome biome,
         SkyIslandFeature feature = SkyIslandFeature.None, int featureX = 0, int featureZ = 0, SkyRoom? room = null,
-        SkySpill? spill = null)
+        SkySpill? spill = null, HangingSite[]? platforms = null)
     {
         (_x0, _z0, _sizeX, _sizeZ, _first, _spans) = (x0, z0, sizeX, sizeZ, first, spans);
         Biome = biome;
         (Feature, FeatureX, FeatureZ) = (feature, featureX, featureZ);
-        (Room, Spill) = (room, spill);
+        (Room, Spill, Platforms) = (room, spill, platforms);
         LowY = int.MaxValue;
         HighY = int.MinValue;
         foreach (var span in spans)
@@ -50,6 +51,9 @@ public sealed class SkyIslandBody
 
     /// <summary>The outlet of an island whose pond spills over its rim, null on any other.</summary>
     internal SkySpill? Spill { get; }
+
+    /// <summary>The places the sky people's platforms hang at under the island, null under any other.</summary>
+    internal HangingSite[]? Platforms { get; }
 
     /// <summary>The lowest and the highest cell of the island, its water included and its flora aside.</summary>
     public int LowY { get; }
@@ -107,6 +111,29 @@ public sealed class SkyIslandBody
         first[^1] = spans.Count;
         SkySpanParts.KeepLargest(_sizeX, _sizeZ, first, ref spans);
         return new SkyIslandBody(_x0, _z0, _sizeX, _sizeZ, first, spans.ToArray(), Biome, feature, featureX, featureZ, room);
+    }
+
+    /// <summary>The same island with platforms hanging at <paramref name="sites"/> and the columns of
+    /// <paramref name="shafts"/> cut out of it, each inside level land, so nothing comes loose.</summary>
+    internal SkyIslandBody Hung(HangingSite[] sites, HashSet<(int X, int Z)> shafts)
+    {
+        var first = _first;
+        var spans = _spans;
+        if (shafts.Count > 0)
+        {
+            first = new int[_first.Length];
+            var kept = new List<SkySpan>(_spans.Length);
+            for (var i = 0; i < _first.Length - 1; i++)
+            {
+                first[i] = kept.Count;
+                if (!shafts.Contains((_x0 + i / _sizeZ, _z0 + i % _sizeZ))) kept.AddRange(_spans.AsSpan(_first[i], _first[i + 1] - _first[i]));
+            }
+
+            first[^1] = kept.Count;
+            spans = kept.ToArray();
+        }
+
+        return new SkyIslandBody(_x0, _z0, _sizeX, _sizeZ, first, spans, Biome, SkyIslandFeature.Platform, sites[0].X, sites[0].Z, platforms: sites);
     }
 
     // The level spots asked for so far: a structure asks for its own again in every chunk it reaches

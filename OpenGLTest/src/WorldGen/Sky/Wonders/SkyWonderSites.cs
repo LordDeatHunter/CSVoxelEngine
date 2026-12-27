@@ -33,7 +33,7 @@ internal static class SkyWonderSites
         return null;
     }
 
-    /// <summary>The cell a visitor's feet are put in: in the mouth of a hollow, on the first ledge under a grove, on the bank
+    /// <summary>The cell a visitor's feet are put in: in the mouth of a hollow, on the first ledge under a grove, on the floor of a platform, on the bank
     /// where the water leaves the land. Null where the island carries none of them.</summary>
     internal static (int X, int Y, int Z)? LandingOn(SkyIslandPlan plan)
     {

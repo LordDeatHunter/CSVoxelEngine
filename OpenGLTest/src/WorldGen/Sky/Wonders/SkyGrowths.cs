@@ -2,6 +2,7 @@ using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Sky.Islands;
+using VoxelEngine.WorldGen.Sky.Wonders.Platforms;
 using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.WorldGen.Sky.Wonders;
@@ -21,6 +22,7 @@ internal static class SkyGrowths
         SkyIslandFeature.Hollow => HollowGarden.Grow(plan),
         SkyIslandFeature.Grove => HangingGrove.Grow(plan),
         SkyIslandFeature.Falls => SkyFall.Grow(plan),
+        SkyIslandFeature.Platform => HangingPlatforms.Grow(plan),
         _ => SkyGrowth.None,
     };
 
@@ -32,7 +34,13 @@ internal static class SkyGrowths
 
     /// <inheritdoc cref="Of(in SkyIsland)" />
     internal static SkyGrowth Of(SkyIslandPlan plan) =>
-        plan.Rolled is SkyIslandFeature.Hollow or SkyIslandFeature.Grove or SkyIslandFeature.Falls ? Cache.GetOrAdd(plan, BuildFor) : SkyGrowth.None;
+        plan.Rolled is SkyIslandFeature.Hollow or SkyIslandFeature.Grove or SkyIslandFeature.Falls or SkyIslandFeature.Platform
+            ? Cache.GetOrAdd(plan, BuildFor)
+            : SkyGrowth.None;
+
+    /// <summary>What <paramref name="plan"/> carries if it is built already, else nothing: for a question about the loaded
+    /// world, which must not build an island.</summary>
+    internal static SkyGrowth Built(SkyIslandPlan plan) => Cache.TryPeek(plan, out var growth) ? growth! : SkyGrowth.None;
 
     /// <summary>The cell the growths write at (x, y, z), or air: what <see cref="Stamp"/> puts there where no land is.</summary>
     internal static ushort BlockAt(int x, int y, int z, out byte state)

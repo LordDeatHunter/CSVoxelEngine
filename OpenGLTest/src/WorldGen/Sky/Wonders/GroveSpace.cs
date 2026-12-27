@@ -8,13 +8,15 @@ using VoxelEngine.WorldGen.Trees.Shape;
 namespace VoxelEngine.WorldGen.Sky.Wonders;
 
 /// <summary>
-/// The open air a hanging grove grows in: the cells no island holds, less what the grove has filled so far and the headroom
-/// it keeps over its paths, inside the bounds of <paramref name="plan"/>, past which no chunk looks for it. <see cref="Mirror"/> is the same air upside down, in which a tree of the surface grows as one of
+/// The open air a hanging grove grows in and a platform is hung in: the cells no island holds, less what the grove has filled
+/// so far and the headroom it keeps over its paths, inside the bounds of <paramref name="plan"/>, past which no chunk looks for
+/// it. What is built in a small part of them names the <paramref name="land"/> about that part.
+/// <see cref="Mirror"/> is the same air upside down, in which a tree of the surface grows as one of
 /// the grove. One owner, not thread-safe.
 /// </summary>
-internal sealed class GroveSpace(SkyIslandPlan plan, int minY, int maxY)
+internal sealed class GroveSpace(SkyIslandPlan plan, int minY, int maxY, NearbyLand? land = null)
 {
-    private readonly NearbyLand _land = new(plan.X - plan.Radius, plan.Z - plan.Radius, plan.X + plan.Radius, plan.Z + plan.Radius, minY, maxY);
+    private readonly NearbyLand _land = land ?? new NearbyLand(plan.X - plan.Radius, plan.Z - plan.Radius, plan.X + plan.Radius, plan.Z + plan.Radius, minY, maxY);
     private readonly Dictionary<long, (int Bottom, int Top)[]> _columns = [];
     private readonly Dictionary<long, TreeCell> _cells = [];
     private readonly HashSet<long> _kept = [];
