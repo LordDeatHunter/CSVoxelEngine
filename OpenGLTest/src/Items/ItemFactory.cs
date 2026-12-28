@@ -80,6 +80,7 @@ public static class ItemFactory
         bool SpriteInHand = false,
         bool ModelOnlyInHand = false,
         bool ModelInHand = false,
+        bool HangsInHand = false,
         bool Single = false,
         RailRole Rail = RailRole.None,
         WireProfile? Wire = null,

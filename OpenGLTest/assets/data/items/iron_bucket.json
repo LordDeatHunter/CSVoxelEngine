@@ -2,6 +2,7 @@
   "name": "Iron Bucket",
   "description": "Right-click a fluid source to scoop it up, or the ground to set it down. It carries molten metal too: right-click a furnace or a faucet to fill it. Hold it to a tame cow, buffalo or goat to milk it. The handle keeps your hands cool.",
   "standsAs": "block/bucket_stand",
+  "hangsInHand": true,
   "texture": "assets/textures/items/iron_bucket.png",
   "use": { "action": "pickup_fluid", "fluid": "block/water", "result": "item/water_bucket" },
   // A liquid that is no world fluid fills it by the ml: it turns into that liquid's bucket (a vessel by the ml,

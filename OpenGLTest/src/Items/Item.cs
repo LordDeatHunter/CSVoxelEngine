@@ -179,6 +179,15 @@ public abstract class Item
     /// JSON <c>modelInHand</c>: a crucible is carried as its bowl. The sprite stays the icon and the drop.</summary>
     public bool ModelInHand { get; internal init; }
 
+    /// <summary>Whether the copy in a player's hand is the block it stands as (<see cref="StandsAsId"/>), hung upright from
+    /// the fist by its bail, from its JSON <c>hangsInHand</c>: a bucket. The sprite stays the icon and the drop.</summary>
+    public bool HangsInHand { get; internal init; }
+
+    /// <summary>The block model the copy in a player's hand is drawn as, or null for a sprite or a
+    /// <see cref="HeldModel"/>.</summary>
+    public BakedModel? HandModel =>
+        ModelInHand ? BakedModel : HangsInHand ? BlockType.ById[StandsAsId]?.BakedModel : null;
+
     /// <summary>JSON <c>single</c>: every one is carried apart, one to a slot (a saddle), in the tools' pool, instead of
     /// stacking with its kind.</summary>
     public bool Single { get; internal init; }
@@ -554,6 +563,7 @@ public abstract class Item
         SpriteInHand = spec.SpriteInHand;
         ModelOnlyInHand = spec.ModelOnlyInHand;
         ModelInHand = spec.ModelInHand;
+        HangsInHand = spec.HangsInHand;
         Single = spec.Single;
         ToolsTab = spec.ToolsTab;
         BindsToId = spec.BindsToId;

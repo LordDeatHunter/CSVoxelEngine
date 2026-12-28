@@ -4,6 +4,7 @@
   "name": "Creosote Bucket",
   "description": "Tar from a coke oven. It soaks planks against fire and rot, dips torches, and burns for a long time in a kiln. Crouch and right-click to set it down.",
   "standsAs": "block/bucket_stand_creosote",
+  "hangsInHand": true,
   "texture": "assets/textures/items/iron_bucket.png",
   "fluidLayer": { "liquid": "creosote" },
   "holds": { "liquid": "creosote", "ml": 1000, "emptied": "item/iron_bucket" }
