@@ -3,13 +3,13 @@
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The hermit crab of hell's ashlands, which wears a skull (ShellCritter, WildlifeConfig).
-  // A critter of one hit point that withdraws into its shell when somebody comes near.
-  // Its model is authored four times too big
+  // It withdraws into its shell when somebody comes near; hurt, it comes out and pinches with a little poison.
+  // Its model is drawn at this scale
   "attitude": "neutral",
-  "hp": 1,
+  "hp": 6,
   "ambient": true,
   "fireProof": true,
-  "scale": 0.25,
+  "scale": 0.45,
   "blood": { "color": [98, 78, 76] },
   "model": "assets/models/entity/skull_crab.bbmodel"
 }

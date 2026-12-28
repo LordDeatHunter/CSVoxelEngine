@@ -701,7 +701,7 @@ public static class WildlifeConfig
     public const float CritterGroupSpreadBlocks = 3f;
     public const float CritterShoveSpeed = 0.5f;
     // A step squashes a critter of the ground no taller than CritterSquashMaxHeight (WildlifeSpecies.IsSquashable:
-    // the beetles, never a frog): the feet of a player moving at CritterSquashMinSpeed or faster (or coming down that
+    // the beetles and snails, never a frog or a shell crab): the feet of a player moving at CritterSquashMinSpeed or faster (or coming down that
     // fast), neither sneaking nor flying, over its center and within CritterSquashSlackBlocks of its height
     // (MobTargets.StepsOn).
     public const float CritterSquashMaxHeight = 0.16f;
@@ -1051,9 +1051,20 @@ public static class WildlifeConfig
     public const float SnailHeight = 0.14f;
     public const float SnailHalfExtent = 0.09f;
     public const float SnailWalkSpeed = 0.14f;
-    public const float HermitCrabHeight = 0.16f;
-    public const float HermitCrabHalfExtent = 0.11f;
-    public const float HermitCrabWalkSpeed = 0.8f;
+    // The hermit crab and the skull crab: about the mouse's size, so no step squashes them
+    public const float ShellCrabHeight = 0.3f;
+    public const float ShellCrabHalfExtent = 0.17f;
+    public const float ShellCrabWalkSpeed = 0.8f;
+
+    // A hurt skull crab comes out after whoever did it for SkullCrabAngerSeconds, at SkullCrabChaseSpeedFactor times
+    // its walk, and pinches whoever is within SkullCrabPinchReach for SkullCrabPinchDamage and SkullCrabPoisonScale
+    // of the poison effect's time, at most every SkullCrabPinchCooldownSeconds.
+    public const float SkullCrabAngerSeconds = 8f;
+    public const float SkullCrabChaseSpeedFactor = 3f;
+    public const float SkullCrabPinchReach = 0.9f;
+    public const int SkullCrabPinchDamage = 1;
+    public const float SkullCrabPinchCooldownSeconds = 1.3f;
+    public const float SkullCrabPoisonScale = 0.4f;
 
     // --- Moths (Moth: the moth, the ember moth, the frost moth, the ash moth) ---
     // One rig and body. The moth flies the surface nights and the ember moth the Charred ones, the frost moth the

@@ -1318,7 +1318,7 @@ backward, which is its model's doing alone: the body is authored facing the `Bal
 the tiny **ladybug** of the forest and jungle days. Beside the firefly: the **ember fly** of hell's MagmaCaverns, at
 any hour, in bigger swarms that rise high (`EmberFly*`). **A step squashes the tiny ones**
 (`WildlifeSpecies.IsSquashable`: a critter of the ground no taller than `CritterSquashMaxHeight`, so the beetles but
-the cinder beetle, never a frog or a flyer; `MobTargets.StepsOn`, `WildlifeManager.SquashUnderfoot`): the feet of a
+the cinder beetle and the snails, never a shell crab, a frog or a flyer; `MobTargets.StepsOn`, `WildlifeManager.SquashUnderfoot`): the feet of a
 player moving at `CritterSquashMinSpeed` or faster, or coming down that fast, over its center. Sneaking, flying or
 standing still spares it. It runs on the authoritative side, so a client sees the death like any other.
 `CritterTests`; `visual-examples/beetle-kin.json`.
@@ -1330,8 +1330,11 @@ weigh several times more on a wide beach, `Biome.Beach` in `WildlifeSpawnRules`,
 the **skull crab** of hell's Ashlands. The first critters with a habit: one **heeds** whoever a hit could hurt
 within `ShellWithdrawRangeBlocks` (never a creative or flying player), stops and holds the looping `hide` pose (set
 as its gait, so no action clip is involved), and comes out `ShellHideSeconds` after the last frame anybody was that
-near. Withdrawn is bit 0 of its `Posture`, so a client's mirror hides with it. The shell protects it from nothing: one
-hit point, and the snails and crabs are small enough to squash. `CritterTests`; `visual-examples/shell-critters.json`.
+near. Withdrawn is bit 0 of its `Posture`, so a client's mirror hides with it. The snails and the hermit crab have one
+hit point; the snails are small enough to squash, the two crabs are about the mouse's size (`ShellCrab*`) and are not.
+The **skull crab** takes a few blows, and hurt it turns on whoever did it for `SkullCrabAngerSeconds`
+(`SkullCrab*`): it chases them, up single blocks too, and pinches at the `impact` event of its `pinch` clip for a
+little damage and a short `poison`, then goes back to hiding. `CritterTests`; `visual-examples/shell-critters.json`.
 
 **Skittish critters** (`SkittishCritter`, one class over four species, each with a `SkittishTuning` in
 `WildlifeConfig`; Blockbench models, `USER_TODO.md`): the **mouse** (forest, taiga, steppe, savanna, any hour; cheese calls its flight off, wins it over in stages and tames it, see "Taming and mounts"), the

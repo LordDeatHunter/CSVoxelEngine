@@ -318,6 +318,22 @@ public abstract class Animal : RealmMob
     {
     }
 
+    /// <summary>Whoever of <paramref name="targets"/> stands nearest to <paramref name="from"/> (who a wrong came
+    /// from), or null when there is nobody.</summary>
+    protected static IMobTarget? NearestTo(IReadOnlyList<IMobTarget> targets, Vector3 from)
+    {
+        IMobTarget? nearest = null;
+        var best = float.PositiveInfinity;
+        for (var i = 0; i < targets.Count; i++)
+        {
+            var distance = Vector3.DistanceSquared(targets[i].Eye, from);
+            if (distance >= best) continue;
+            best = distance;
+            nearest = targets[i];
+        }
+        return nearest;
+    }
+
     /// <summary>The one it is after whoever else is nearer (who wronged a buffalo), or null to take whom the shared notice
     /// rule picks.</summary>
     public virtual IMobTarget? Quarry => null;
