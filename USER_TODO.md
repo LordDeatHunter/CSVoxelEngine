@@ -55,8 +55,6 @@
 
 - [ ] **Arid strata** — `blocks/soil/ochre_clay.png`.
 
-- [ ] **Red sandstone** — `blocks/stone/red_sandstone.png` is a generated 32x32 opaque stand-in. Keep the rust-colored stone seamless and distinct from ochre clay.
-
 - [ ] **Desert strata** — `blocks/stone/orange_sandstone.png`, `blocks/stone/cream_sandstone.png` and `blocks/stone/dark_red_sandstone.png` (the desert rock formations' extra beds: five-shade wavy laminae per hue with single-pixel grains). Replace with hand-drawn 32x32 opaque, seamless sandstone tiles whose hues stay distinct from `red_sandstone` and `sandstone` beside them in a band (salmon orange, pale pinkish cream, deep maroon).
 
 - [ ] **Death Scythe** — `items/weapons/death_scythe.png` is your 16x16 drawing redone at 32x32. Touch it up as you like: keep it 32x32 and in the pose of the other scythes (blade at the top, grip at the lower left), and remove the generator once you edit it.
@@ -83,7 +81,7 @@
 - [ ] **Washed ores** — `items/washed_<copper|tin|lead|silver|gold|nickel>.png` (the crushed sprite with clean glints) and
   `items/<copper|tin|lead|silver>_flecks.png` (a pinch of grains in the crushed colors) are placeholders.
 - [ ] **Ground cover** — `blocks/plants/poppy.png`, `buttercup.png` and `cornflower.png` (three-head flower clumps), `sunflower_bottom.png`/`sunflower_top.png` (the two-tall sunflower's leafy stem and head) and `cliff_vine.png` (hanging strands in four grays, tinted by the grass color; keep its mean gray near 98) from fixed palettes. Draw real ones (32x32, small palettes).
-- [ ] **Plant tint tiles** — `blocks/plants/bush_textureless.png`, `fern_textureless.png`, `tall_fern_bottom_textureless.png` and `tall_fern_top_textureless.png` are generated from their colored twins (four grays). Hand-shade them if the quartile cut reads noisy; keep the twins' alpha masks and a mean gray near 98.
+- [ ] **Bush tint tile** — `blocks/plants/bush_textureless.png` uses four grays. Hand-shade it if the quartile cut reads noisy. Keep the colored bush's alpha mask and a mean gray near 98.
 
 Paths are under `OpenGLTest/assets/textures/items/`. All sprites are 32x32 RGBA unless noted, with
 transparency around the shape.
@@ -425,9 +423,8 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator a
   leaf, yeti, chest), `bosses.png` (24x24 cells: asleep, stirring, awake, slain; rows Skeleton King, pharaoh, Magma Elemental,
   broodmother, garden boss) and `doors.png` (a lock shut and open), all from `tools/generate-dungeon-strip-art.py`. Keep the
   cell order and make whole and broken differ in outline, not only in color. Then.
-- [ ] **Lost Garden lights** — `blocks/plants/amber_bellflower.png`, `glowfruit_vine.png` (meets itself top to bottom),
-  `honey_mushroom.png` (cutouts) and `honey_mushroom_cap.png`, `_rim.png` (the pad shows its top 8 rows), `_gills.png`,
-  `_stem.png` (same generator), with glow masks for all but the gills and the stem.
+- [ ] **Lost Garden lights** — `blocks/plants/amber_bellflower.png` and `glowfruit_vine.png` (meets itself top to bottom)
+  and their glow masks.
 - [ ] **Thorns** — `blocks/garden/garden_thorns.png` and `garden_poison_thorns.png` (same generator): one tangle in two palettes,
   cutouts that go on across the cell's edges; keep the poison one's violet tips.
 - [ ] **Lost Garden statue rubble** — `blocks/garden/garden_statue_stone.png` and `garden_statue_face.png` (same generator; the
@@ -679,12 +676,6 @@ Generated over shared ramps. Replace with hand-drawn 32x32 art.
 
 - [ ] **Kelp and seagrass** — `blocks/plants/kelp.png`, `blocks/plants/seagrass.png`, `items/food/kelp.png`.
 
-### Ice
-
-- [ ] **Ice** — `blocks/soil/ice.png` keeps its old pattern for the
-  translucent pass: a deeper blue ramp with partial alpha (body ~0.4, frost streaks ~0.7). Draw a real see-through ice
-  tile (32x32, seamless, a clear low-alpha body with a few paler, more opaque cracks and streaks).
-
 ### Rock towers
 
 - [ ] **Limestone** — `blocks/stone/limestone.png` (the rock towers' pale bedded faces) is from the stone tile's values on a pale warm-gray ramp. Draw a real pale limestone
@@ -725,15 +716,12 @@ Generated over shared ramps. Replace with hand-drawn 32x32 art.
 
 ### Building
 
-- [ ] **Cloud block** — `cloud_block.png`. A soft white mottle whose alpha is about 0.7; keep the
-  alpha, since it is drawn in the translucent pass.
 - [ ] **Slime block** — `slime_block.png`. Opaque, green gel in 4x4-texel cells with rims and
   glints; tileable on both axes (greedy-merged faces repeat it).
 
 ### Coke oven
 
-- [ ] **Coke oven** - `blocks/stone/fire_bricks.png`, `bronze_plating.png`, `coke_oven_sheet.png`, `coke_oven_band.png` (its bronze
-  sheet and bands), `creosote_still.png` and `treated_planks.png`, 32x32, tileable;
+- [ ] **Coke oven** - `blocks/stone/fire_bricks.png`, `creosote_still.png` and `treated_planks.png`, 32x32, tileable;
   `models/block/coke_oven.json` from `tools/generate-coke-oven-model.py`. A replacement keeps the firebox, trough and vent
   where `CokeOvenLayout` puts them, the front on north and every element inside 32x64x32. The oven borrows the kiln's sounds.
 
@@ -952,8 +940,8 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
 - [ ] **Ostrich** — `models/entity/ostrich.bbmodel` (embedded 256 px skin), from `tools/generate-ostrich-model.py`. A replacement keeps
   the groups (`Torso` > `Neck` > `NeckUpper` > `Head`, `ArmR/L` the wings, `Tail`, `LegR/L` > `LegLowerR/L` > `ToesR/L`), the clips
   (the grazers' and `ridden`, the neck low under a rider), and the `saddle` group with its seat at (0, 29.8, -1).
-- [ ] **Ostrich items** — `items/food/raw_ostrich.png`, `cooked_ostrich.png`, `ostrich_egg.png`, `baked_ostrich_egg.png` (32x32), from
-  `tools/generate-ostrich-item-art.py`, and the egg in a hand and on the ground `models/item/ostrich_egg.bbmodel`.
+- [ ] **Ostrich meat** — `items/food/raw_ostrich.png` and `cooked_ostrich.png` (32x32) from
+  `tools/generate-ostrich-item-art.py`.
 - [ ] **Ostrich sounds** — `ostrich_ambient` (two booms and a hiss), `ostrich_hit` and `ostrich_death` are synthesized booms and hisses
   with the crow's recorded caws an octave down, from `tools/sfx-patches/`. Nobody has listened to them yet.
 - [ ] **Livestock sounds** — `cow_*`, `buffalo_*` and `milk_squirt_*` are synthesized from `tools/sfx-patches/`.
@@ -967,8 +955,7 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   pebble's.
 - [ ] **Fossils and museum pedestals** — the skeletons `raptor_skeleton`, `pterodactyl_skeleton`, `triceratops_skeleton` and `trex_skeleton`
   (`.bbmodel`, embedded skins), generated by `tools/generate-fossil-models.py`: keep one group for each part, named as its item. The parts'
-  icons (32x32, `items/<dinosaur>_<part>.png`, drawn from those models), `items/farming/bone_meal.png` and the tiles `old_bone`, `fossil` and
-  `pedestal_brass`; the plinths' models from `tools/generate-museum-pedestal-models.py`.
+  icons (32x32, `items/<dinosaur>_<part>.png`, drawn from those models), `items/farming/bone_meal.png` and the tiles `old_bone` and `fossil`; the plinths' models from `tools/generate-museum-pedestal-models.py`.
   A bone going in borrows the wood insert sound: a dull, dry knock of bone on iron would suit it.
 - [ ] **Vulture and giant scarab** — `vulture.bbmodel`, `giant_scarab.bbmodel` (embedded skins), generated by
   `tools/generate-desert-fauna-models.py`. Keep the bone names the clips key (vulture: `Torso`, `Neck`, `Head`, `Jaw`,
@@ -1056,11 +1043,11 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   alpha, and each shape's long axis where the generator puts it. `shape_jet` is a flowing loop: its frames slide the
   stream up the frame and the strip tiles along y; `shape_lance` and `shape_shard` must stay bold enough to read at
   ten blocks (a full-width head, a thick shaft; the lance is the blood arrow, so its point is soft).
-- [ ] **Sprite particles** — the 30 strips named by `assets/data/particles/*.json` in `assets/textures/particles/` (`air_*`,
+- [ ] **Sprite particles** — the 32 strips named by `assets/data/particles/*.json` in `assets/textures/particles/` (`air_*`,
   `silk_*`, `verdant_*`, `stone_burst`, `flint_chip`, `ritual_*`, `soul_*`, `bone_dust`, `crystal_mote`, `fungal_spore`,
-  `metal_glint`, `static_arc`, `drift_fluff`, `wither_dust`, `garden_petal`), all from `tools/generate-particle-sprites.py`. Replace a strip with drawn frames
+  `metal_glint`, `static_arc`, `drift_fluff`, `wither_dust`, `garden_petal`, `foam_puff`, `foam_cluster`), all from `tools/generate-particle-sprites.py`. Replace a strip with drawn frames
   and take it out of the generator. Keep: square frames side by side at 32 texels a block, no lone white pixels, grays for
-  `stone_burst` and `flint_chip` (tinted by the game), the frame counts of `ritual_rune` and `ritual_tablet` (8, one per tablet)
+  `stone_burst`, `flint_chip`, `foam_puff` and `foam_cluster` (tinted by the game), the frame counts of `ritual_rune` and `ritual_tablet` (8, one per tablet)
   and `ritual_halo` (4 drawing in, then the loop), the quarter circles of `ritual_halo` and `ritual_shock` about the frame's lower
   left corner, `soul_column` tiling upward, and streaks, wisps and `ritual_wave` heading up the frame.
 - [ ] **Spell effect strips** — `arcana/fx/<aspect>_body.png` and `<aspect>_impact.png` (17 each), `gas.png`,

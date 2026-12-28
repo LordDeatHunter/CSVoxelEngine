@@ -1015,7 +1015,8 @@ climate tint would turn cold up on the islands.
   `garden_key` is never placed: it is the model of the floating small key, over `garden_key_pedestal` (`siteLocked`) in a key
   room. `garden_emblem_bloom` and `garden_emblem_antler` (`siteLocked`) name the boss at the entrance.
 - *Lights*, dropping themselves: `amber_bellflower` (hangs, sways, 14), `glowfruit_vine` (hangs from itself, climbable, 10),
-  `honey_mushroom` (8) and `honey_mushroom_pad` (7; `bounce` on a low multi-box pad).
+  `honey_mushroom` (8) and `honey_mushroom_pad` (7; `bounce` on a low multi-box pad). The mushroom cluster, cap
+  and rim have matching glow masks. The pad uses the first eight rows of the rim tile and the crown uses the first four.
 - *Thorns*: `garden_thorns` and `garden_poison_thorns`, walked through at 0.45 speed, pricking what moves in them
   (`contactDamage` above), cut like a cobweb (`bladeFactor`, `cutBySwings`, `scythe_harvest`).
 - `garden_chest` (`garden_room` loot), `garden_treasury_chest` (`garden_treasury`) and `broken_statue` (a facing heap of

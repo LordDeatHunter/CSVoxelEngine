@@ -1048,6 +1048,21 @@ streaks and foam included, with a block at the end of the water branch: a milky 
 drifting swirls on a pool and bands running down with the streaks on a fall. Constants `SurfaceShadingConfig.Restoring*`; it
 has no GL-free twin, being look alone. `visual-examples/garden-falls.json` films it.
 
+**Waterfall foam.** Foam churns wherever moving water comes down onto flat water: under a fall, thin where a stream runs out
+on a pool, never on bare ground or open still water. The mesher finds the feet (`Chunks/Meshing/FoamFeet`: a falling or flowing
+cell that goes no further down, with a bit for each side that has open flat water before it, either beside it or one row below;
+flat is a source, a submerged plant's cell or a sky island's laid stream) and keeps them as `Chunk.FoamFeet`. It also sets the
+falling flag (`FallCode`) on the corners of flat tops a fall touches, never on a fall's own skirt. Two things read that:
+the water branch of `test-fragment.glsl` lays hard patches of white on the texel grid there (`churn`, at any distance), and
+`Particles/Foam/WaterFoam` (owned by `AmbientEffects`, tuning `WaterFoamConfig`) throws the puffs `foam_puff` and
+`foam_cluster` along each foot's edges. How many, how large and how far they go rises with the drop, which it counts up the
+column every `GatherSeconds`; far off they get fewer and larger. The puffs are gray, half see-through strips, tinted by the
+fluid as it is drawn (`DrawnColor`: the water's scatter, or the restoring water's veil, by the `restores` flag; the cave
+glow's color where the water glows) and lit by the light there: a change to the shader's water color belongs there too. They live in a `SpriteParticleSystem` of their own (`MaxPuffs`, `MaxPerSecond`),
+drawn by one more call of the sprite particles' renderer. Each client derives it all from its own chunks; nothing on a server
+or the wire. A 49-wide, 16-high fall at the cap costs about 0.5 ms a frame on a T1000. `FoamFeetTests`,
+`visual-examples/waterfall-foam.json`.
+
 **Fraying falls.** A fluid with `flow.frays` (`skyfall`, the falls over the rims of the sky islands) thins on its way down until
 nothing is left. A falling cell's level bits say how thin it is; `FluidEmitter` draws its sides alone, packs that cell's
 thinness into the upper corners and the next cell's into the lower ones (`Vertex.EncodeWaterVeil`: bit 15 of the flow code, read

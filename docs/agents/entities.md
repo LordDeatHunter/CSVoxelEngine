@@ -1017,7 +1017,8 @@ ends at its back, faster than a deer and watching and bolting from further off. 
 `TamingConfig.LureRangeBlocks`, so seeds in a sneaking player's hand are seen before it runs. Its wings are the rig's arms, and every
 step is solved from where the foot goes, the ankle bending back (`stride` in `tools/generate-ostrich-model.py`). It drops
 `raw_ostrich` (cooks into `cooked_ostrich`), feathers, now and then a hide, and every other time an `ostrich_egg`: a big item with a
-`heldModel`, baked on a campfire into one of the most filling foods. Nothing lays or hatches eggs. It booms, hisses and barks
+`heldModel`, baked on a campfire into one of the most filling foods. `tools/generate-ostrich-model.py` builds the stepped
+shell in hand and on the ground. `tools/generate-ostrich-item-art.py` draws the matching raw and baked icons. Nothing lays or hatches eggs. It booms, hisses and barks
 (`ostrich_*`); `visual-examples/ostrich.json` (`VOXEL_TIME=147`) films it all, ridden too. `raw_hare` and `raw_goat` cook on a campfire like venison. The **feather** is one shared item
 (`feather`, the former `crow_feather`: `SaveNames` resolves the old name in older saves). `WildlifeTests`,
 `WildlifeDropTests`; `visual-examples/deer-kin.json`.

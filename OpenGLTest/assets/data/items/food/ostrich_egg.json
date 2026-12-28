@@ -7,5 +7,5 @@
   "texture": "assets/textures/items/food/ostrich_egg.png",
   "heldModel": "assets/models/item/ostrich_egg.bbmodel",
   // Still twice a fist, but not in the way of the view
-  "display": { "rotation": [-30, 10, 0], "scale": 0.6 }
+  "display": { "rotation": [-20, 25, 0], "translation": [0, 0.068, 0], "scale": 0.6 }
 }

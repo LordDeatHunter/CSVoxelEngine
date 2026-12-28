@@ -15,6 +15,7 @@ using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Juice;
 using VoxelEngine.Mires;
 using VoxelEngine.Particles.Collapse;
+using VoxelEngine.Particles.Foam;
 using VoxelEngine.Particles.Heave;
 using VoxelEngine.Particles.LavaBubbles;
 using VoxelEngine.Particles.LavaStirs;
@@ -85,6 +86,7 @@ internal sealed class AmbientEffects
     // The steam and hiss of a mob water hurts; null on a headless server
     private readonly WaterScaldEffects? _scalds;
     private readonly HotMetalQuenchEffects? _quenches;
+    private readonly WaterFoam? _foam;
 
     private Camera Camera => _world.Camera;
 
@@ -130,6 +132,8 @@ internal sealed class AmbientEffects
         if (!serverMode) _gardenMobs = new GardenMobEffects(world, debris);
         if (!serverMode)
         {
+            _foam = new WaterFoam(chunkManager, SpriteBrightness,
+                () => _world.EyeCaveBiome == CaveBiome.UnderJungle ? SkyConfig.UnderJungleWaterGlowColor : null);
             _scalds = new WaterScaldEffects(world, chunkManager, fire);
             _splashes = new BodySplashes(world, chunkManager, debris, Ripples, dropManager, falling, tntManager, mobs, projectiles);
             _mires = new MireEffects(chunkManager, world.Sounds, debris);
@@ -142,6 +146,9 @@ internal sealed class AmbientEffects
     /// <summary>The sprite particles of every effect here, drawn by <see cref="Rendering.WorldRenderer"/>.</summary>
     internal SpriteParticleSystem Sprites { get; }
 
+    /// <summary>The puffs of foam where falls and streams meet flat water, drawn before <see cref="Sprites"/>.</summary>
+    internal IReadOnlyList<Magic.Sprites.SpellSprite> FoamSprites() => _foam?.Sprites() ?? [];
+
     /// <summary>The beams of light a pharaoh's fight stands in its hall, drawn with the spell beams.</summary>
     internal IReadOnlyList<Magic.Beams.SpellBeam> BossBeams => _pharaohs?.Beams ?? [];
 
@@ -149,7 +156,12 @@ internal sealed class AmbientEffects
     internal SwarmFlock? Swarms => _swarms;
 
     /// <summary>Moves the sprite particles on; run before the effects that put up this frame's. Never on a server.</summary>
-    internal void UpdateSprites(float deltaTime) => Sprites.Update(deltaTime, Wind.Direction(_world.LightingTime));
+    internal void UpdateSprites(float deltaTime)
+    {
+        var wind = Wind.Direction(_world.LightingTime);
+        Sprites.Update(deltaTime, wind);
+        _foam?.Update(deltaTime, wind, Camera.RenderEye);
+    }
 
     // The light a chip or a wisp of air shows by: the sky's by the hour, or the blocks'
     private float SpriteBrightness(Vector3 at)

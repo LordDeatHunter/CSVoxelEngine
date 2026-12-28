@@ -18,9 +18,9 @@ RAW = ramp("3a0f1f 5e1629 84203a a83145 c74a54 dd7270")
 GRILLED = ramp("2a1512 47241a 6a3821 8f532d b4753f d49c5c")
 BONE = ramp("6f5648 a88f75 d9c6a3 f4ead0")
 MARROW = {"raw": ramp("8a4550 c98a80")[0:2], "cooked": ramp("5a3a22 8f653a")[0:2]}
-SHELL = ramp("6b5542 9a8064 c0a683 dcc7a3 eeddbf faf3e0")
-WHITE = ramp("c4b394 e4d9bd f6f0de fffdf4")
-YOLK = ramp("9c4a12 cf7420 eda233 f9cb5c")
+SHELL = ramp("493034 76504a 9f7157 bf926a dbb786 ebd0a2 f9e7c3 fff7dd")
+WHITE = ramp("a07157 d5af81 efd6a5 fff5d9")
+YOLK = ramp("9f391d d75c1d f68b20 ffbb35 ffe577")
 
 
 def pick(shades, level):
@@ -82,49 +82,43 @@ def steak(meat, marrow, seared):
     return outlined(image, meat[0])
 
 
-def egg_radius(y, top=1.0, bottom=30.4):
-    """Half the width of an upright egg at a height: blunt below, narrower on top."""
-    t = (y + .5 - top) / (bottom - top)
-    return 0 if not 0 < t < 1 else 12.6 * math.sqrt(1 - (2 * t - 1) ** 2) * (.86 + .2 * t)
-
-
 def egg(baked):
+    """A broad base, narrowing shoulders and a full pixel of air outside the outline."""
     image = Image.new("RGBA", (SIZE, SIZE))
-    cut = lambda x: 11.5 + [0, -1, -2, -1, 0, 1, 0, -1, -1, 0, 1, 1][x % 12] * 1.0
-    for y in range(1, SIZE - 1):
-        for x in range(1, SIZE - 1):
-            half, dx = egg_radius(y), x + .5 - 16
-            if abs(dx) > half - .2:
-                continue
-            nx, ny = dx / 13, (y - 16.5) / 15.5
-            nz = math.sqrt(max(0, 1 - nx * nx - ny * ny))
-            light = -nx * .5 - ny * .55 + nz * .67
-            level = 1 + 4.4 * max(0, light)
-            pit = hash2(x, y, 41) % 13 == 0 and .25 < light < .93
-            shades = SHELL
-            ink = pick(shades, level - pit)
-            if baked:
-                # Scorched from below by the fire
-                if y > 25 + hash2(x // 2, 0, 5) % 3:
-                    ink = pick(SHELL, max(1, level - 2))
-                rim = cut(x)
-                if y < rim - 5.5:
+    widths = [4] * 3 + [7] * 4 + [9] * 4 + [11] * 10 + [9] * 4 + [6] * 3
+    freckles = {(7, 18), (8, 18), (8, 19), (9, 16), (12, 22), (13, 22), (14, 20),
+                (20, 6), (21, 7), (18, 8), (22, 14), (22, 15), (24, 16), (18, 24), (9, 23)}
+    # The broken shell has separate back and front edges with the white pooled between them.
+    front = (10, 11, 12, 11, 12, 13, 14, 13, 12, 12, 13, 14, 13, 12, 11, 12, 11, 10)
+    back = (9, 8, 7, 5, 6, 7, 6, 5, 6, 7, 7, 6, 5, 4, 5, 6, 8, 9)
+    for y, width in enumerate(widths, 2):
+        for x in range(16 - width, 16 + width):
+            edge = x - 16 + width
+            right = 15 + width - x
+            ledge = y in (2, 5, 9, 13) and (edge < 3 or right < 3)
+            tone = 6 if x < 12 else 5 if x < 19 else 4 if right >= 2 else 3
+            tone += ledge or y == 2
+            tone -= (y >= 21) + (y >= 23) + (y >= 27)
+            if (x, y) in freckles:
+                tone -= 2
+            if (x in (10, 11) and 9 <= y <= 12) or (x in (8, 9) and 14 <= y <= 16):
+                tone = 7
+            ink = SHELL[max(1, tone)]
+            if baked and y <= 14 and 7 <= x <= 24:
+                i = x - 7
+                if y < back[i]:
                     continue
-                if y < rim:
-                    # The open top, seen from a little above: set white round a mound of yolk
-                    yolk = math.hypot(dx / 6.2, (y - 8.6) / 3.4)
-                    if yolk < 1:
-                        ink = pick(YOLK, 3 if dx + (y - 8) * 2 < -4 else 2 if yolk < .75 else 1)
-                    else:
-                        ink = pick(WHITE, 3 if dx < -4 else 2 if dx < 6 else 1)
-                elif y < rim + 1:
-                    ink = SHELL[5]
-                elif y < rim + 2:
+                if y == front[i]:
+                    ink = SHELL[7]
+                elif y == front[i] - 1:
                     ink = SHELL[2]
+                elif y < front[i]:
+                    ink = WHITE[1 if y <= back[i] else 3 if x < 18 else 2]
+                    if 12 <= x <= 20 and 7 <= y <= 11 and (y > 7 or 14 <= x <= 18):
+                        ink = YOLK[0 if y == 11 else 1 if y == 10 or x > 19 else 2 if x > 16 else 3]
+                        if (x, y) in ((13, 8), (14, 7), (15, 7)):
+                            ink = YOLK[4]
             image.putpixel((x, y), ink)
-    if baked:
-        for x, y in ((12, 7), (13, 7), (12, 8)):
-            image.putpixel((x, y), WHITE[3])
     return outlined(image, SHELL[0])
 
 

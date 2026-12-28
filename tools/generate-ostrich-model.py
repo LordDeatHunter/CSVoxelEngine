@@ -31,7 +31,8 @@ SKIN = ramp("5f4244 80595a a0766f bd958a d6b5a5")
 DOWN = ramp("50474a 6d6162 8b7d7b a99a95 c6b9b0")
 BEAK = ramp("5d4a3c 86694b ad8a5f cfb083")
 EYE = ramp("0f0b10 3a2418 f4ecdd")
-SHELL = ramp("93795f b89d7c d3bc98 e6d5b5 f3e8cf fbf6e6")
+SHELL = ramp("875346 ae7856 ca985f dbb584 eaca9c f5dfba fbf0d3")
+
 
 # The leg at rest: the shank slants back to the ankle, the foot bone forward again to the toes
 LEG_X, HIP_Y, HIP_Z, ANKLE_Y, TOE_Y, SLANT = 3.0, 21.0, 0.5, 11.0, 1.2, 22.5
@@ -351,19 +352,26 @@ def clips():
 # ==== the egg ========================================================================================
 
 def shell(t):
-    """Thick, creamy and pitted all over; the light comes from above."""
+    """Sparse ocher pores on an ivory shell, clustered like the food icon."""
     a, b = grid(t)
-    pit = hash2(a, b, 31) % 11 == 0
-    return pick(SHELL, 3 + (t.ny > .3) + (t.ny > .8) - (t.ny < -.35) - (t.ny < -.8) - pit)
+    pit = hash2(a // 4, b // 4, 31) % 4 == 0 and (a % 4, b % 4) in ((1, 1), (2, 1), (1, 2), (3, 3))
+    tone = 4 + (t.py > 3) - (t.py < -2) - (t.py < -4) + (t.ny > .5) - (t.ny < -.5)
+    return pick(SHELL, tone - 2 * pit)
 
 
 def egg():
-    # A held model's +Y ends on the sprite's tip diagonal: turned back by as much, the egg lies upright where it is dropped
+    # The held-item transform undoes this turn when the egg stands on the ground.
     rig = kit.Rig("ostrich_egg", 128, mob.DENSITY)
     rig.bone("egg", (0, 0, 0))
-    rings = [mob.octagon((0, y, 0), r, r, cut=.58) for y, r in ((-6.6, 2.2), (-5.4, 4.0), (-3.0, 5.2), (-.4, 5.5), (2.4, 4.9), (4.9, 3.5),
-                                                      (6.4, 1.7))]
-    rig.loft("shell", "egg", [[kit.rotate(p, (0, 0, 45)) for p in ring_] for ring_ in rings], upright(shell))
+    # Each tier is a wide middle strip with successively narrower strips at the front and back.
+    for y, height, r in ((-7, 1, 3), (-6, 2, 4), (-4, 6, 5), (2, 2.5, 4), (4.5, 1.5, 3), (6, 1, 2)):
+        core = min(3, r - 1)
+        for i in range(core - r, r - core + 1):
+            z = core + abs(i)
+            z0, z1 = (-z, 1 - z) if i < 0 else (z - 1, z) if i else (-core, core)
+            width = r - abs(i)
+            rig.box("shell", "egg", (-width, y, z0), (width, y + height, z1), upright(shell),
+                    turn=(0, 0, 45), about=(0, 0, 0))
     return rig
 
 
