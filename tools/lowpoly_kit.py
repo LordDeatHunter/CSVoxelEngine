@@ -60,6 +60,13 @@ def rotate(p, degrees, origin=(0, 0, 0)):
     return [x + origin[0], y + origin[1], z + origin[2]]
 
 
+def quads(key, corners):
+    """A convex face as the triangles and quads the game's loader reads, each under a key of its own."""
+    if len(corners) <= 4:
+        return [(key, corners)]
+    return [("%s_%d" % (key, i // 2), corners[:1] + corners[i:i + 3]) for i in range(1, len(corners) - 1, 2)]
+
+
 class Rig:
     def __init__(self, name, skin, density, top=0):
         """top: the first skin row the rig may paint, for parts that share another model's skin."""
@@ -193,9 +200,10 @@ class Rig:
             elements.append({
                 "name": name, "uuid": self.id("element", index), "type": "mesh", "origin": origin, "rotation": [0, 0, 0],
                 "vertices": {str(i): [round(c, 5) for c in sub(p, origin)] for i, p in enumerate(points)},
-                "faces": {"f%d" % f: {"vertices": [str(i) for i in ids],
-                                      "uv": {str(i): [round(c, 4) for c in uv] for i, uv in zip(ids, uvs[index, f])},
-                                      "texture": 0} for f, (_, ids, _) in enumerate(faces)}})
+                "faces": {key: {"vertices": [str(i) for i, _ in piece],
+                                "uv": {str(i): [round(c, 4) for c in uv] for i, uv in piece},
+                                "texture": 0} for f, (_, ids, _) in enumerate(faces)
+                          for key, piece in quads("f%d" % f, list(zip(ids, uvs[index, f])))}})
 
         for name, bone, point in self.locators:
             members.setdefault(bone, []).append(self.id("locator", name))
