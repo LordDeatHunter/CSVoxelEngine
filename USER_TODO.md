@@ -1148,3 +1148,10 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 
 - [ ] **Footprint** - `OpenGLTest/assets/textures/particles/footprint.png`, 16x16, a placeholder boot print (white shape
   on transparent, toe at the top, drawn left-footed and mirrored for the right); `FootprintRenderer` tints it dark.
+
+## Spare sprites
+
+Finished sprites the user set aside for something later, in `tools/spare-sprites/` (nothing loads them there):
+
+- `goggles.png` (32x32, with `goggles_emissive.png`, its glow mask): black goggles with two round green lenses, first drawn for the
+  night vision visor. Not the diving goggles' icon, `OpenGLTest/assets/textures/items/goggles.png`.

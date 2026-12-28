@@ -488,6 +488,7 @@ tools/                                # asset generators: models, animation clip
   generate-ground-cover-art.py       # poppy, buttercup, cornflower, sunflower (stem and head) and gray cliff vine tiles
   generate-shrubs.py                 # foliage-tinted bush leaves and sprays, desert shrubs and dead twigs
   generate-grove-tiles.py            # moss, fungal soil, stems, caps, gills and hanging lights with matching glow masks
+  spare-sprites/                      # finished sprites set aside for later use, listed at the end of USER_TODO.md
   generate-wiki-shots.mjs             # the wiki's screenshot scenarios (visual-examples/wiki-*.json) and wiki/data/screenshots.json from one spec of poses and captions
   perf-bench.py                       # frame-time benchmark: percentiles, 1% lows, CPU/GPU bound, two builds interleaved or
                                       #   VOXEL_ARMS in one process, each difference with a confidence interval and a verdict
