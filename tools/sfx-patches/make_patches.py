@@ -1611,6 +1611,70 @@ def _(i, k):
     ], seed=1911 + i, master=[hp(42), rev(0.24, 0.12, 520)])
 
 
+@group("trex_roar", 2, -13)
+def _(i, k):
+    # The biggest throat of the jungle: the boar's and the cattle's an octave and more down, clicks run into a growl, air
+    # torn out over it, and a chest that is felt more than heard
+    return patch("", moo(0, 66 + 5 * k, 1900, -4, peak=3) + [
+        rumble(3 - i, 0, -12, 1), rumble(5, 300, -14, 1), rumble(1 + i, 800, -15, 0), rumble(4, 1250, -17, -3),
+        rattle("throat", 120, 1500, -3, 34, 20, (300, 1500)),
+        L("air", noise("pink"), env([(0, 0), (240, 1), (1300, 0.7), (2100, 0)], "linear"), -7, [bp(880, 0.6), flutter(31, 7)]),
+        L("chest", noise("brown"), env([(0, 0), (200, 1), (1500, 0.9), (2200, 0)], "linear"), 0, [bp(95, 0.8), flutter(17, 8)]),
+    ], seed=1921 + i, master=[shaper(6), hp(34), rev(0.42, 0.18, 1300)])
+
+
+@group("trex_snore", 2, -21)
+def _(i, k):
+    # In through a loose throat, out through the nose
+    return patch("", [rumble([2, 4][i], 0, -17 + 0.5 * k, -1), rattle("in", 0, 1200, -7, 15, 24, (160, 620)),
+                      L("draw", noise("pink"), env([(0, 0), (900, 1), (1300, 0)], "linear"), -10, [bp(330, 0.7), flutter(19, 8)]),
+                      snort_out(1900 + 80 * i, 900, -6),
+                      L("out", noise("brown"), env([(0, 0), (260, 1), (1200, 0)], "linear"), -4, [bp(170, 0.8)], start=1900 + 80 * i)],
+                 seed=1931 + i, master=[hp(38), rev(0.24, 0.1, 500)])
+
+
+@group("trex_stir", 2, -20)
+def _(i, k):
+    # A short questioning growl and a sniff
+    return patch("", [rumble([5, 3][i], 0, -13 + k, 0), rattle("growl", 60, 700, -5, 26, 34, (220, 900)), snort_out(900 + 50 * i, 260, -8)],
+                 seed=1941 + i, master=[hp(40), rev(0.22, 0.1, 420)])
+
+
+@group("trex_step", 3, -19)
+def _(i, k):
+    # Tons set down: a blow the ground answers low, a little earth, no ring
+    return patch("", [thud(112 + 8 * k, 120, -9), L("sole", noise("pink"), env([(0, 0), (34, 1), (210, 0)]), 1, [bp(300 + 25 * k, 0.4)]),
+                      L("ground", noise("brown"), env([(0, 0), (40, 1), (460, 0)]), 0, [hp(38), lp(170, slope=24)]),
+                      L("earth", parts("burst", env([(0, 300), (300, 0)]), (420, 3400), (4, 18), q=2), env([(0, 1), (340, 0)], "linear"), 1)],
+                 seed=1951 + i, master=[rev(0.2, 0.09, 380)])
+
+
+@group("trex_bite", 2, -16)
+def _(i, k):
+    # A lunge of breath, then the jaws shut: bone on bone and a wet close
+    shut = 90 + 10 * i
+    return patch("", [rumble([1, 4][i], 0, -9 + k, -8), L("lunge", noise("pink"), env([(0, 0), (shut, 1), (shut + 60, 0)], "linear"), -8, [bp(700, 0.7)]),
+                      L("teeth", modal("wood", 0.9, 0.8, 0.5, hz=310 + 24 * k), None, 2, start=shut),
+                      thud(150 + 10 * k, 150, 0, "jaw", start=shut),
+                      L("close", noise("pink"), env([(0, 1), (70, 0)]), -8, [bp(1500, 0.8)], start=shut)],
+                 seed=1961 + i, master=[hp(45), rev(0.18, 0.08, 300)])
+
+
+@group("trex_hit", 3, -17)
+def _(i, k):
+    return patch("", [rumble([3, 5, 1][i], 0, -11 + 0.5 * k, 0), thud(150 + 10 * k, 160, -4), rattle("snarl", 80, 420, -7, 40, 30, (260, 1200))],
+                 seed=1971 + i, master=[hp(40), rev(0.18, 0.08, 320)])
+
+
+@group("trex_death", 2, -14)
+def _(i, k):
+    # A roar that breaks and runs out before it falls; the fall itself is the slam its body makes
+    return patch("", moo(0, 60 + 4 * k, 1700, -4, peak=1) + [
+        rumble(5 - i, 0, -12, 1), rumble(1 + i, 620, -15, -1), rumble(2, 1300, -18, -4), rattle("last", 1100, 1000, -4, 28, 9, (240, 1100)),
+        L("air", noise("pink"), env([(0, 0), (140, 1), (1900, 0)], "linear"), -9, [bp(620, 0.6), flutter(23, 7)]),
+    ], seed=1981 + i, master=[shaper(5), hp(34), rev(0.36, 0.16, 1000)])
+
+
 # ---------------------------------------------------------------- garden bosses
 # The Old Bloom is wood and wet leaves: it creaks, tears and moans through a hollow stalk. The Antlered One is a stag as
 # big as a house: a red deer's rough, falling roar rather than an elk's bugle, since any call that climbs in pitch read
