@@ -1,6 +1,6 @@
 {
   // A low table (low_table.json) laid with a pot and two cups. Decoration.
-  // Tiles from tools/generate-sky-furniture.py (placeholder, USER_TODO.md).
+  // Placeholder tiles (USER_TODO.md).
   "name": "Tea Table",
   "model": "block/tea_table",
   "hardness": 3,

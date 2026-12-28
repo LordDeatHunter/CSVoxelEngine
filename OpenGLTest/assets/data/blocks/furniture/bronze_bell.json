@@ -1,7 +1,7 @@
 {
   // A big bronze bell, hung under a block. A right-click rings it: it swings away from the hand and everyone near hears it,
   // nothing more (bell; BellInteraction, BellSwings). Its state byte holds the last stroke.
-  // Tiles from tools/generate-sky-home-art.py (placeholder, USER_TODO.md), sound group bronze_bell.
+  // Placeholder tiles (USER_TODO.md), sound group bronze_bell.
   "name": "Bronze Bell",
   "description": "Right-click to ring it.",
   "model": "block/bronze_bell",

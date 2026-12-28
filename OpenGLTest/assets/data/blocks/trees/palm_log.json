@@ -1,6 +1,6 @@
 {
   // The palm's trunk: the tree_wood renderer like every log, wearing placeholder palm tiles
-  // (diamond leaf-base scars, a fibrous ring end; tools/generate-palm-tiles.py, USER_TODO.md). Its own
+  // (diamond leaf-base scars, a fibrous ring end; USER_TODO.md). Its own
   // block, so the leaf-decay and crumble rules can never confuse it with an oak.
   "name": "Palm Log",
   "model": {

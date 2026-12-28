@@ -3,7 +3,7 @@
   // wild plant is cotton_plant.json. Its wet farmland grows it 0..3: seedling, young plant, in flower, ripe in boll. A pick
   // leaves it at stage 4, its burrs open and empty, which one more growth step takes straight back to ripe
   // (HarvestProfile.NextStage). Breaking it drops its seed, and a ripe plant its harvest too.
-  // Tiles from tools/generate-cotton-crop-art.py (placeholder, USER_TODO.md); ripe and picked are the wild plant's own.
+  // Placeholder tiles (USER_TODO.md); ripe and picked are the wild plant's own.
   "sfx": "hit_plant",
   "stepSfx": "step_grass",
   "name": "Cotton",

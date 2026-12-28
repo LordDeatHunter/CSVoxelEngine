@@ -1,6 +1,6 @@
 {
   // The trunk of the windcedar (trees/windcedar.json): pale bark in long strips over a dark red heart. Tree wood, its
-  // thickness in the state byte. Tiles from tools/generate-windcedar-art.py (placeholder, USER_TODO.md).
+  // thickness in the state byte. Placeholder tiles (USER_TODO.md).
   "name": "Windcedar Log",
   "model": {
     "parent": "block/cube_column",

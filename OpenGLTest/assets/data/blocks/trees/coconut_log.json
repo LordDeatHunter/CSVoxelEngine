@@ -1,6 +1,6 @@
 {
   // The coconut palm's trunk (trees/coconut_palm.json): the tree_wood renderer, a gray bark ringed with leaf scars. Its own
-  // block, so leaf decay and crumbling never confuse it with another tree. Placeholder art (tools/generate-beach-art.py, USER_TODO.md).
+  // block, so leaf decay and crumbling never confuse it with another tree. Placeholder art (USER_TODO.md).
   "name": "Coconut Palm Log",
   "model": {
     "parent": "block/cube_column",

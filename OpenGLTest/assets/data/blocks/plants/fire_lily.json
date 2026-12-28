@@ -1,6 +1,6 @@
 {
   // An orange lily that grows in broad drifts in the jungle's river country (RiverCountryFlora).
-  // Placeholder art (tools/generate-jungle-river-art.py, USER_TODO.md).
+  // Placeholder art (USER_TODO.md).
   "name": "Fire Lily",
   "model": { "parent": "block/cross", "textures": { "cross": "fire_lily" } },
   "hardness": 0,

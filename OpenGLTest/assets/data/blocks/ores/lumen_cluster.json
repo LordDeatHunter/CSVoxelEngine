@@ -1,7 +1,6 @@
 {
   // Glowing pods hanging from the underground jungle's roof, thickest over its brighter sections (UnderJungleGround).
-  // They hang from the block above and drop themselves. Tile from tools/generate-under-jungle-art.py (placeholder,
-  // USER_TODO.md).
+  // They hang from the block above and drop themselves. Placeholder tile (USER_TODO.md).
   "name": "Lumen Cluster",
   "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "lumen_cluster" } },

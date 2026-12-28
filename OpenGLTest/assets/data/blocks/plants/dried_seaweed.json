@@ -1,5 +1,5 @@
 {
-  // Kelp dried in a line where the tide left it on a wide beach (BeachProps). Placeholder art (tools/generate-beach-art.py, USER_TODO.md).
+  // Kelp dried in a line where the tide left it on a wide beach (BeachProps). Placeholder art (USER_TODO.md).
   "name": "Dried Seaweed",
   "description": "A tangle of kelp the tide left behind.",
   "model": { "parent": "block/dried_seaweed" },

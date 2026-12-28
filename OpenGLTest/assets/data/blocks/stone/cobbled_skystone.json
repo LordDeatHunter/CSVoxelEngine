@@ -1,6 +1,6 @@
 {
   // What mined skystone breaks into (loot/skystone.json): serves wherever cobblestone does (tags/cobblestone.json).
-  // Slab, stairs and wall: block_families/sky_building.json. Tile from tools/generate-sky-stone-tiles.py (placeholder, USER_TODO.md).
+  // Slab, stairs and wall: block_families/sky_building.json. Placeholder tile (USER_TODO.md).
   "name": "Cobbled Skystone",
   "model": { "parent": "block/cube_all", "textures": { "all": "cobbled_skystone" } },
   "sfx": "hit_rock",

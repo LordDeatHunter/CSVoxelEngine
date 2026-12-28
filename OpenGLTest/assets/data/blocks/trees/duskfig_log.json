@@ -1,6 +1,6 @@
 {
   // The trunk, limbs and sprawling roots of the duskfig (trees/duskfig.json): dark blue-green bark in twisting ridges.
-  // Tree wood, its thickness in the state byte. Tiles from tools/generate-under-jungle-art.py (placeholder, USER_TODO.md).
+  // Tree wood, its thickness in the state byte. Placeholder tiles (USER_TODO.md).
   "name": "Duskfig Log",
   "model": {
     "parent": "block/cube_column",

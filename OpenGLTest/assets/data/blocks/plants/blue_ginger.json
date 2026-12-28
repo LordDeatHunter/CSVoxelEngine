@@ -1,6 +1,6 @@
 {
   // A violet-blue flower spike over broad leaves, in drifts in the jungle's river country (RiverCountryFlora).
-  // Placeholder art (tools/generate-jungle-river-art.py, USER_TODO.md).
+  // Placeholder art (USER_TODO.md).
   "name": "Blue Ginger",
   "model": { "parent": "block/cross", "textures": { "cross": "blue_ginger" } },
   "hardness": 0,

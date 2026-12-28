@@ -1,6 +1,6 @@
 {
   // A low lacquered table with a cloth down its middle. Tables side by side make a longer one. Decoration.
-  // Tiles from tools/generate-sky-furniture.py (placeholder, USER_TODO.md).
+  // Placeholder tiles (USER_TODO.md).
   "name": "Low Table",
   "model": "block/low_table",
   "hardness": 3,

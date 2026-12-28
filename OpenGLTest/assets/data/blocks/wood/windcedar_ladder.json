@@ -1,7 +1,7 @@
 {
   // A ladder on a wall: only placed against a side, a body overlapping it climbs (climbable: Space up, crouch down). Its
   // state byte is the facing away from the wall, so mining the wall drops it.
-  // Tile from tools/generate-windcedar-art.py (placeholder, USER_TODO.md).
+  // Placeholder tile (USER_TODO.md).
   "name": "Windcedar Ladder",
   "model": { "parent": "block/wall_ladder", "textures": { "ladder": "windcedar_ladder" } },
   "hardness": 2,

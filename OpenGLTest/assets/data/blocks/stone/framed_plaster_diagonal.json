@@ -2,7 +2,7 @@
   // Framed plaster (framed_plaster.json) with one brace. The way the placing player looks picks the lean: looking north
   // or east it rises to the right, looking south or west to the left, so a wall gets both from its two sides. The state
   // byte holds that look (stageFromLook: east, south, west, north).
-  // Tile from tools/generate-sky-home-art.py (placeholder, USER_TODO.md).
+  // Placeholder tile (USER_TODO.md).
   "name": "Braced Framed Plaster",
   "model": {
     "parent": "block/cube_bottom_top",

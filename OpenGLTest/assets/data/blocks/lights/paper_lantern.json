@@ -2,7 +2,7 @@
   // A paper lantern with a lamp in it that never needs feeding: hung under a block, or stood on one (hangsOrStands: state
   // bit 0 set stands). The paper alone
   // glows (textures/blocks_emissive). Its light is the yellower of the warm colors: white plaster beside it stays cream.
-  // Tile from tools/generate-sky-home-art.py (placeholder, USER_TODO.md).
+  // Placeholder tile (USER_TODO.md).
   "name": "Paper Lantern",
   "model": "block/paper_lantern_hanging",
   "stages": ["block/paper_lantern_hanging", "block/paper_lantern_standing"],

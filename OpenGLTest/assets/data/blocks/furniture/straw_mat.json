@@ -1,6 +1,6 @@
 {
   // A woven straw mat between two cloth hems, a pixel thick, lying the way the placing player looks. A thin floor: stood on
-  // at its top (collidesByHitbox). Tile from tools/generate-sky-home-art.py (placeholder, USER_TODO.md).
+  // at its top (collidesByHitbox). Placeholder tile (USER_TODO.md).
   "name": "Straw Mat",
   "model": { "parent": "block/floor_mat", "textures": { "mat": "straw_mat" } },
   "facing": "horizontal",

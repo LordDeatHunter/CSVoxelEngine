@@ -1,6 +1,6 @@
 {
   // The dark, flat needle pads of a dwarf pine (trees/dwarf_pine.json), untinted.
-  // Tiles from tools/generate-balancing-stones-art.py (placeholder, USER_TODO.md).
+  // Placeholder tiles (USER_TODO.md).
   "name": "Dwarf Pine Leaves",
   "sfx": "hit_plant",
   "model": { "parent": "block/cube_all", "textures": { "all": "dwarf_pine_leaves" } },

@@ -1,5 +1,5 @@
 {
-  // Tall seed heads over the dunes at the back of a wide beach (BeachProps). Placeholder art (tools/generate-beach-art.py, USER_TODO.md).
+  // Tall seed heads over the dunes at the back of a wide beach (BeachProps). Placeholder art (USER_TODO.md).
   "name": "Sea Oats",
   "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "sea_oats" } },

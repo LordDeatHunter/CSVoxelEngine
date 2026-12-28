@@ -1,6 +1,6 @@
 {
   // The foot of a floor bed: a quilt, lying the way the placing player looks. Decoration; nobody sleeps in it.
-  // Tiles from tools/generate-sky-furniture.py (placeholder, USER_TODO.md).
+  // Placeholder tiles (USER_TODO.md).
   "name": "Quilt",
   "model": "block/sky_quilt",
   "facing": "horizontal",

@@ -2,7 +2,7 @@
   // Faucet: set against an alloy furnace (the smeltery), a right-click starts or stops pouring the furnace's picked
   // metal (its metal list) into the cast mold or basin under it (SmelteryInteractions, CastingManager.TryStartFaucetPour).
   // Placed facing the player, so its spout points away from the furnace the player stands at.
-  // Placeholder model and tile (tools/generate-progression-sprites.py, USER_TODO.md).
+  // Placeholder model and tile (USER_TODO.md).
   "name": "Faucet",
   "description": "Set it against an alloy furnace. Right-click to pour the furnace's picked metal into the mold or basin below.",
   "model": "block/faucet",

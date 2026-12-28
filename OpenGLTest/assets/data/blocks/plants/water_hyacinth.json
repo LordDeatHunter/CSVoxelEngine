@@ -1,8 +1,7 @@
 {
   // A raft of round leaves with a violet flower spike, floating on the still edges of the jungle's rivers
   // (RiverCountryFlora) in the cell over the top water cell, like a lily pad, but nothing stands on it: a swimmer passes
-  // through. No needsSupport (water cannot hold a block up). Placeholder art (tools/generate-jungle-river-art.py,
-  // USER_TODO.md).
+  // through. No needsSupport (water cannot hold a block up). Placeholder art (USER_TODO.md).
   "name": "Water Hyacinth",
   "sfx": "hit_plant",
   "model": "block/water_hyacinth",

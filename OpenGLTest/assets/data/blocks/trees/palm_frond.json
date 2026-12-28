@@ -1,5 +1,5 @@
 {
-  // A dry frond lying under the coconut palms of a wide beach (BeachProps). Placeholder art (tools/generate-beach-art.py, USER_TODO.md).
+  // A dry frond lying under the coconut palms of a wide beach (BeachProps). Placeholder art (USER_TODO.md).
   "name": "Fallen Palm Frond",
   "description": "A dry palm leaf. It burns well.",
   "model": { "parent": "block/palm_frond" },

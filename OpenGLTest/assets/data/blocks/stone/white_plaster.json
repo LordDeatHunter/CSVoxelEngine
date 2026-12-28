@@ -1,6 +1,6 @@
 {
   // Warm white lime plaster.
-  // Tile from tools/generate-sky-home-art.py (placeholder, USER_TODO.md).
+  // Placeholder tile (USER_TODO.md).
   "name": "White Plaster",
   "model": { "parent": "block/cube_all", "textures": { "all": "white_plaster" } },
   "hardness": 5,

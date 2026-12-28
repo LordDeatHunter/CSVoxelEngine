@@ -152,7 +152,7 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   pointer at sunrise and sunset. A right-click with it in the main hand while crouching (Ctrl) switches them
   (`App/Navigation/ClockInput`). Like the compass's icons the choice is the player's own (`GameSettings.ClockShowsDisc`),
   never sent to a server: a clock in another player's hand shows the right time on the face the viewer picked. Drops show
-  the sheet's first frame. The sheets come from `tools/generate-dial-sprites.py`.
+  the sheet's first frame. The sheets come.
 - **A shared waypoint** is a chat line that carries it (`ChatMessage.Waypoint`; see "Chat" in `multiplayer.md`), drawn as a
   card under "NAME shared a waypoint": its color, name and coordinates and "Click to add". With the chat open, a click on
   the card adds it to the player's own (`WaypointInput.Take`), and a chat line says it was added, was known already (one of

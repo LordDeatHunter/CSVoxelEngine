@@ -1,6 +1,6 @@
 {
   // The gnarled trunk of a dwarf pine (trees/dwarf_pine.json), which stands among the sky's balancing stones: tree wood,
-  // its thickness in the state byte. Tiles from tools/generate-balancing-stones-art.py (placeholder, USER_TODO.md).
+  // its thickness in the state byte. Placeholder tiles (USER_TODO.md).
   "name": "Dwarf Pine Log",
   "model": { "parent": "block/cube_column", "textures": { "end": "dwarf_pine_log_top", "side": "dwarf_pine_log_side" } },
   "hardness": 16,

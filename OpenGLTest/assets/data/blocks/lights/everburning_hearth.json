@@ -1,6 +1,6 @@
 {
   // The hearth of a sky home: coals that never burn down in a low ring of stone. Light, warmth and a small flame, no cooking.
-  // Tiles from tools/generate-sky-furniture.py (placeholder, USER_TODO.md).
+  // Placeholder tiles (USER_TODO.md).
   "name": "Everburning Hearth",
   "lore": "Nobody has fed it for longer than the roof has stood, and it has not noticed.",
   "model": "block/everburning_hearth",

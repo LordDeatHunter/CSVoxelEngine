@@ -1,6 +1,6 @@
 {
   // The foot of a two-tall fan palm of the jungle's river country (RiverCountryFlora).
-  // Placeholder art (tools/generate-jungle-river-art.py, USER_TODO.md).
+  // Placeholder art (USER_TODO.md).
   "name": "Fan Palm",
   "model": { "parent": "block/rosette", "textures": { "cross": "fan_palm_bottom" } },
   "hardness": 0,

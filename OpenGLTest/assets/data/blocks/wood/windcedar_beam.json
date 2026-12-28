@@ -1,7 +1,7 @@
 {
   // A heavy squared timber, a whole cell thick, lying along any axis: upright on a floor or ceiling, or out of the wall it
   // is placed against (axisFromFace). The state byte holds the axis: upright, along Z, along X.
-  // Tiles from tools/generate-windcedar-art.py (placeholder, USER_TODO.md).
+  // Placeholder tiles (USER_TODO.md).
   "name": "Windcedar Beam",
   "model": { "parent": "block/cube_column", "textures": { "end": "windcedar_beam_end", "side": "windcedar_beam_side" } },
   "stages": [

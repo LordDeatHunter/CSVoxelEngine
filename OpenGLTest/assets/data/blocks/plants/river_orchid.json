@@ -1,7 +1,7 @@
 {
   // A pink orchid that grows in drifts in the jungle's river country (RiverCountryFlora); three steep into orchid tea
   // (recipes/orchid_tea.json).
-  // Placeholder art (tools/generate-jungle-river-art.py, USER_TODO.md).
+  // Placeholder art (USER_TODO.md).
   "name": "River Orchid",
   "description": "Steep three of them on a kettle hearth.",
   "model": { "parent": "block/cross", "textures": { "cross": "river_orchid" } },

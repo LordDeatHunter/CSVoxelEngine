@@ -1,6 +1,6 @@
 {
   // Two boards of jars, bowls and rolled papers on a wall; its front looks back at the placing player. Decoration.
-  // Tiles from tools/generate-sky-furniture.py (placeholder, USER_TODO.md).
+  // Placeholder tiles (USER_TODO.md).
   "name": "Windcedar Shelf",
   "model": "block/windcedar_shelf",
   "facing": "horizontal",

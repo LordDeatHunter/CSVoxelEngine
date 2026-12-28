@@ -1,6 +1,6 @@
 {
   // A bleached branch along the tide line of a wide beach (BeachProps); by hand it breaks up into two branches
-  // (recipes/branch_from_driftwood.json). Placeholder art (tools/generate-beach-art.py, USER_TODO.md).
+  // (recipes/branch_from_driftwood.json). Placeholder art (USER_TODO.md).
   "name": "Driftwood",
   "description": "Bleached wood off the tide line. Breaks up into branches.",
   "model": { "parent": "block/driftwood" },

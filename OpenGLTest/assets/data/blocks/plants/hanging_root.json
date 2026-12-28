@@ -1,6 +1,5 @@
 {
-  // Thin roots hanging from the underground jungle's roof (UnderJungleGround), each cell from the cell above it. Tile
-  // from tools/generate-under-jungle-art.py (placeholder, USER_TODO.md).
+  // Thin roots hanging from the underground jungle's roof (UnderJungleGround), each cell from the cell above it. Placeholder tile (USER_TODO.md).
   "name": "Hanging Roots",
   "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "hanging_root" } },

@@ -1,7 +1,7 @@
 {
   // Coconuts under a coconut palm's crown (the species' "vines", TreeRasterizer.HangVines, on about half the palms): they hang
   // from the frond over them (support "above"), so a crown that decays or is felled drops them. Knocked down by a hit, they
-  // give one or two coconuts. Placeholder art (tools/generate-beach-art.py, USER_TODO.md).
+  // give one or two coconuts. Placeholder art (USER_TODO.md).
   "name": "Hanging Coconuts",
   "sfx": "hit_wood",
   "model": { "parent": "block/hanging_coconuts" },

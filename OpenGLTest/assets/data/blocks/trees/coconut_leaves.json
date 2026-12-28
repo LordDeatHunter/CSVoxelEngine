@@ -1,5 +1,5 @@
 {
-  // The coconut palm's fronds, untinted feathered leaflets; leaf decay uses the palm's own cluster. Placeholder art (tools/generate-beach-art.py, USER_TODO.md).
+  // The coconut palm's fronds, untinted feathered leaflets; leaf decay uses the palm's own cluster. Placeholder art (USER_TODO.md).
   "name": "Coconut Palm Leaves",
   "sfx": "hit_plant",
   "model": { "parent": "block/cube_all", "textures": { "all": "coconut_leaves" } },

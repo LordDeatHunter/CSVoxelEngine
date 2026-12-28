@@ -1,6 +1,6 @@
 {
   // A clump of broad leaves on the underground jungle's floor (UnderJungleGround): arching stalks and two great blades
-  // lying out over them. Tiles from tools/generate-under-jungle-art.py (placeholder, USER_TODO.md).
+  // lying out over them. Placeholder tiles (USER_TODO.md).
   "name": "Giant Leaf",
   "sfx": "hit_plant",
   "model": { "parent": "block/giant_leaf" },

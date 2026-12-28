@@ -1,6 +1,6 @@
 {
   // Argentite: silver ore (LayeredOres, PR-2). Drops a chunk the quern crushes into crushed
-  // silver, which melts. Placeholder tile (tools/generate-progression-sprites.py, USER_TODO.md).
+  // silver, which melts. Placeholder tile (USER_TODO.md).
   "name": "Argentite",
   "model": { "parent": "block/cube_all", "textures": { "all": "argentite_ore" } },
   "rocks": "argentite_ore_rocks",

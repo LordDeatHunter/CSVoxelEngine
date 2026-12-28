@@ -1,6 +1,6 @@
 {
   // The head of a floor bed: the end of the quilt (sky_quilt.json) with its pillow, away from the placing player.
-  // Tiles from tools/generate-sky-furniture.py (placeholder, USER_TODO.md).
+  // Placeholder tiles (USER_TODO.md).
   "name": "Pillow and Quilt",
   "model": { "parent": "block/sky_quilt", "textures": { "top": "sky_quilt_pillow" } },
   "facing": "horizontal",

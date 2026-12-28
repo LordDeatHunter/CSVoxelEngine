@@ -1,5 +1,5 @@
 {
-  // A big pink-lipped shell, the rarest of a wide beach (BeachProps), a decoration. Placeholder art (tools/generate-beach-art.py, USER_TODO.md).
+  // A big pink-lipped shell, the rarest of a wide beach (BeachProps), a decoration. Placeholder art (USER_TODO.md).
   "name": "Conch Shell",
   "description": "A seashell. Pick it up by hand and set it down where you like.",
   "model": { "parent": "block/conch_shell" },

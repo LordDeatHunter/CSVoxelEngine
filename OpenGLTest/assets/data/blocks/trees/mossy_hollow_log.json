@@ -1,7 +1,7 @@
 {
   // A fallen mahogany log grown over with moss: worldgen lays a run of these on the floor of the jungle's river country
   // (FallenLogGenerator). The state byte, the model and the wall boxes are the hollow oak log's.
-  // Placeholder art (tools/generate-jungle-river-art.py, USER_TODO.md).
+  // Placeholder art (USER_TODO.md).
   "name": "Mossy Hollow Log",
   "model": {
     "parent": "block/hollow_log",

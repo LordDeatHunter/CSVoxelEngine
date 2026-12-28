@@ -1,6 +1,6 @@
 {
   // A duskfig trapdoor: the oak one's hatch (see oak_trapdoor.json for how it works) in its own tile. Two from six
-  // planks (recipes/duskfig_trapdoor.json). Tile from tools/generate-under-jungle-art.py (placeholder, USER_TODO.md).
+  // planks (recipes/duskfig_trapdoor.json). Placeholder tile (USER_TODO.md).
   "name": "Duskfig Trapdoor",
   "model": { "parent": "block/trapdoor_bottom", "textures": { "texture": "duskfig_trapdoor" } },
   "facing": "horizontal",

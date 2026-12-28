@@ -1,6 +1,6 @@
 {
   // Floor pavers in pairs, laid in turns along and across. Slab: block_families/sky_building.json.
-  // Tile from tools/generate-sky-stone-tiles.py (placeholder, USER_TODO.md).
+  // Placeholder tile (USER_TODO.md).
   "name": "Skystone Tiles",
   "model": { "parent": "block/cube_all", "textures": { "all": "skystone_tiles" } },
   "sfx": "hit_rock",

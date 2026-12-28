@@ -1,6 +1,6 @@
 {
   // A bronze kettle set down on a floor or a shelf. Decoration.
-  // Tiles from tools/generate-sky-furniture.py (placeholder, USER_TODO.md).
+  // Placeholder tiles (USER_TODO.md).
   "name": "Bronze Kettle",
   "model": "block/bronze_kettle",
   "hardness": 2,

@@ -1,5 +1,5 @@
 {
-  // A spired shell on a wide beach (BeachProps), a decoration. Placeholder art (tools/generate-beach-art.py, USER_TODO.md).
+  // A spired shell on a wide beach (BeachProps), a decoration. Placeholder art (USER_TODO.md).
   "name": "Spiral Shell",
   "description": "A seashell. Pick it up by hand and set it down where you like.",
   "model": { "parent": "block/spiral_shell" },

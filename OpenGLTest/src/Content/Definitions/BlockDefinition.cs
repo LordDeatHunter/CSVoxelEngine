@@ -354,14 +354,14 @@ public sealed class BlockDefinition
 
     /// <summary>
     /// Atlas tile of the crystals that grow out of the block's open faces (<c>FaceCluster</c>): four strips of
-    /// facet shades, drawn by <c>tools/generate-crystals.py</c>. Only legal on an opaque block that bakes as a
+    /// facet shades. Only legal on an opaque block that bakes as a
     /// plain greedy cube. The tile shares the block's <see cref="Material"/> and <see cref="Emissive"/>.
     /// </summary>
     public string? Crystals { get; set; }
 
     /// <summary>
     /// Atlas tile of the low, flat-topped rocks that sit in the block's open faces (<c>FaceCluster</c>), which every ore
-    /// has: two patches of flat top over four strips of side shades, drawn by <c>tools/generate-ore-rocks.py</c>. Bound to
+    /// has: two patches of flat top over four strips of side shades. Bound to
     /// the same rules as <see cref="Crystals"/>, and a block has one or the other.
     /// </summary>
     public string? Rocks { get; set; }

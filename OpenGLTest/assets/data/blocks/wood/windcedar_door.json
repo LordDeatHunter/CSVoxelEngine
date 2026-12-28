@@ -1,7 +1,6 @@
 {
   // A windcedar door, two cells tall: this is its lower half and its item, windcedar_door_upper.json the upper (see
-  // oak_door.json for how the two work together). Tiles from tools/generate-windcedar-art.py (placeholder,
-  // USER_TODO.md).
+  // oak_door.json for how the two work together). Placeholder tiles (USER_TODO.md).
   "name": "Windcedar Door",
   "model": { "parent": "block/door_closed", "textures": { "texture": "windcedar_door_bottom" } },
   "facing": "horizontal",

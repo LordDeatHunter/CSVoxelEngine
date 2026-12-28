@@ -1,7 +1,7 @@
 {
   // Lithium Crust: a thin, faintly pink crust of lithium salt on a desert salt flat (SaltFlats), which grows it back
   // (salt_flat.json). Scraped off by hand, sooner with a pickaxe, for its salt (loot/lithium_crust.json). The hitboxes are the
-  // three slabs of models/block/lithium_crust.json. Tile from tools/generate-electric-ore-art.py.
+  // three slabs of models/block/lithium_crust.json. Placeholder tile (USER_TODO.md).
   "name": "Lithium Crust",
   "sfx": "hit_gravel",
   "model": "block/lithium_crust",

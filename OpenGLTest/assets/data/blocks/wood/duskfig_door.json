@@ -1,6 +1,6 @@
 {
   // A duskfig door, two cells tall: this is its lower half and its item, duskfig_door_upper.json the upper (see
-  // oak_door.json for how the two work together). Tiles from tools/generate-under-jungle-art.py (placeholder, USER_TODO.md).
+  // oak_door.json for how the two work together). Placeholder tiles (USER_TODO.md).
   "name": "Duskfig Door",
   "model": { "parent": "block/door_closed", "textures": { "texture": "duskfig_door_bottom" } },
   "facing": "horizontal",

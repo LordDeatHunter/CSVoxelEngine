@@ -1,6 +1,6 @@
 {
   // Foxtail millet, the staple of the sky people: planted from millet seeds on farmland only, growing and picked by the
-  // rules every crop follows (see wheat_crop.json). Tiles from tools/generate-sky-harvest-art.py (placeholder, USER_TODO.md).
+  // rules every crop follows (see wheat_crop.json). Placeholder tiles (USER_TODO.md).
   "sfx": "hit_plant",
   "stepSfx": "step_grass",
   "name": "Foxtail Millet",

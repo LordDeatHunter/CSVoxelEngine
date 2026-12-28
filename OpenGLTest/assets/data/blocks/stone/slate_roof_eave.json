@@ -1,7 +1,7 @@
 {
   // The edge of a slate roof, one cell out from and below the lowest row of slate_roof_tiles_stairs and turned like them
   // (placed looking up the roof): a thin run of tiles whose outer end turns upward. One box for each of its steps.
-  // Corners: slate_roof_eave_corner. Tiles from tools/generate-sky-home-art.py (placeholder, USER_TODO.md).
+  // Corners: slate_roof_eave_corner. Placeholder tiles (USER_TODO.md).
   "name": "Slate Roof Eave",
   "model": "block/roof_eave",
   "facing": "horizontal",

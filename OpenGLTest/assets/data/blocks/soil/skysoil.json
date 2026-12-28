@@ -5,7 +5,7 @@
   "footprintVisibility": 0.3,
   "footprintPersistence": 15,
   // The sky islands' soil under their sky grass (SkyBiomes, Dynamic worlds): dirt in a dull taupe, and it serves
-  // wherever dirt does (tags/soil.json). Tile from tools/generate-sky-soil-art.py (placeholder, USER_TODO.md).
+  // wherever dirt does (tags/soil.json). Placeholder tile (USER_TODO.md).
   "name": "Skysoil",
   "hardness": 2.5,
   "model": { "parent": "block/cube_all", "textures": { "all": "skysoil" } },

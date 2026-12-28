@@ -1,7 +1,7 @@
 {
   // An apple hanging from an apple tree's crown on its stem (the species' "vines", TreeRasterizer.HangVines): it hangs
   // from the leaf over it (support "above"), so a crown that decays or is cut drops it. Picked by a hit, it gives one
-  // apple. Placeholder tile (tools/generate-apple-tree-tiles.py, from the apple sprite; USER_TODO.md).
+  // apple. Placeholder tile (from the apple sprite; USER_TODO.md).
   "name": "Hanging Apple",
   "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "hanging_apple" } },

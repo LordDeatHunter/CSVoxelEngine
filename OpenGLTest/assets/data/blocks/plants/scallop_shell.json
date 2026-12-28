@@ -1,5 +1,5 @@
 {
-  // A ribbed fan shell on a wide beach (BeachProps), a decoration. Placeholder art (tools/generate-beach-art.py, USER_TODO.md).
+  // A ribbed fan shell on a wide beach (BeachProps), a decoration. Placeholder art (USER_TODO.md).
   "name": "Scallop Shell",
   "description": "A seashell. Pick it up by hand and set it down where you like.",
   "model": { "parent": "block/scallop_shell" },

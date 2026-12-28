@@ -1,6 +1,6 @@
 {
   // A framed panel of windcedar with a round flower carved into it.
-  // Tile from tools/generate-windcedar-art.py (placeholder, USER_TODO.md).
+  // Placeholder tile (USER_TODO.md).
   "name": "Carved Windcedar",
   "model": { "parent": "block/cube_all", "textures": { "all": "carved_windcedar" } },
   "hardness": 6,

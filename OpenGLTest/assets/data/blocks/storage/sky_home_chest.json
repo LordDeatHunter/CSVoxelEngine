@@ -1,6 +1,6 @@
 {
   // The chest of a sky home (WorldGen/Sky/Homes), sealed by worldgen like every loot chest: it rolls "sky_home" when first opened.
-  // Tiles from tools/generate-sky-furniture.py (placeholder, USER_TODO.md).
+  // Placeholder tiles (USER_TODO.md).
   "name": "Windcedar Chest",
   "model": { "parent": "block/chest", "textures": { "front": "chest_sky_home_front", "back": "chest_sky_home_back", "left": "chest_sky_home_left", "right": "chest_sky_home_right", "bottom": "chest_sky_home_bottom", "top": "chest_sky_home_top" } },
   "facing": "horizontal",

@@ -2,8 +2,7 @@
   // Tea bush: wild on the sky islands (WorldGen/Sky/SkyHarvest) and clipped low in the beds of the sky people's homes.
   // Stage 0 has its fresh tips up; a right-click or a scythe picks them (harvest: 1-3 tea leaves) and leaves the clipped
   // bush of stage 1, whose random tick (ripen) grows them back. Broken, it gives itself, to plant elsewhere. It keeps a
-  // green of its own (no modelTint): a tint would color the pale tips too. Tiles from tools/generate-sky-harvest-art.py
-  // (placeholder, USER_TODO.md).
+  // green of its own (no modelTint): a tint would color the pale tips too. Placeholder tiles (USER_TODO.md).
   "name": "Tea Bush",
   "description": "Pick its fresh tips by hand. They grow back.",
   "sfx": "hit_plant",

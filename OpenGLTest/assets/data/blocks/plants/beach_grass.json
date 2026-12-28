@@ -1,5 +1,5 @@
 {
-  // Pale tufts binding the dunes at the back of a wide beach (BeachProps). Placeholder art (tools/generate-beach-art.py, USER_TODO.md).
+  // Pale tufts binding the dunes at the back of a wide beach (BeachProps). Placeholder art (USER_TODO.md).
   "name": "Beach Grass",
   "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "beach_grass" } },

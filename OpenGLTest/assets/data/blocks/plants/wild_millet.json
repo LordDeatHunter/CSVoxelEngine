@@ -1,6 +1,6 @@
 {
   // Wild millet: clumps on the sky's meadow islands (WorldGen/Sky/SkyHarvest). Breaking it drops millet, which crafts into
-  // seeds; a scythe reaps it (tags/scythe_harvest). Tile from tools/generate-sky-harvest-art.py (placeholder, USER_TODO.md).
+  // seeds; a scythe reaps it (tags/scythe_harvest). Placeholder tile (USER_TODO.md).
   "sfx": "hit_plant",
   "stepSfx": "step_grass",
   "name": "Wild Millet",

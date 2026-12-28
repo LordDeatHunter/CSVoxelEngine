@@ -1,6 +1,6 @@
 {
   // Framed plaster (framed_plaster.json) with two crossed braces on its four sides.
-  // Tile from tools/generate-sky-home-art.py (placeholder, USER_TODO.md).
+  // Placeholder tile (USER_TODO.md).
   "name": "Crossed Framed Plaster",
   "model": {
     "parent": "block/cube_bottom_top",

@@ -3,8 +3,7 @@
   // fluid outlets, tanning vats, ore washers, boilers, smelteries and cast molds (PipeShape); an arm set to pull (or both)
   // with the wrench scoops the fluid source it sits in, and a delivering arm hands it on, into an outlet that pours it out
   // below or a dry vat that takes it as its water (FluidPipeManager), one source a transfer; a washer or boiler on a
-  // network pulling from water counts as watered without using it up. The tile is placeholder art
-  // (tools/generate-pipe-sprites.py).
+  // network pulling from water counts as watered without using it up. The tile is placeholder art.
   "name": "Fluid Pipe",
   "description": "Carries fluid from a source to an outlet or a machine. Use a wrench to set each end to pull or push.",
   "lore": "Set one end to pull from a pool and it never runs dry. Besides outlets it feeds a tanning vat, an ore washer or a boiler, so none of them has to stand beside the water.",

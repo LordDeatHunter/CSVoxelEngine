@@ -1,6 +1,6 @@
 {
   // White plaster in a timber frame. The tile's edges carry half a timber, so framed blocks side by side (any of the
-  // four) join into one frame. Tile from tools/generate-sky-home-art.py (placeholder, USER_TODO.md).
+  // four) join into one frame. Placeholder tile (USER_TODO.md).
   "name": "Framed Plaster",
   "model": { "parent": "block/cube_all", "textures": { "all": "framed_plaster" } },
   "hardness": 5,

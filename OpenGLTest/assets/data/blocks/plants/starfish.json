@@ -1,5 +1,5 @@
 {
-  // A dried starfish by the tide line of a wide beach (BeachProps), a decoration. Placeholder art (tools/generate-beach-art.py, USER_TODO.md).
+  // A dried starfish by the tide line of a wide beach (BeachProps), a decoration. Placeholder art (USER_TODO.md).
   "name": "Starfish",
   "description": "Washed up by the tide. Set it down where you like.",
   "model": { "parent": "block/starfish" },

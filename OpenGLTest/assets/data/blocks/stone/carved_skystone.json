@@ -1,6 +1,6 @@
 {
   // A smooth block of skystone with two squared hooks cut into it, each curled into the other.
-  // Tile from tools/generate-sky-stone-tiles.py (placeholder, USER_TODO.md).
+  // Placeholder tile (USER_TODO.md).
   "name": "Carved Skystone",
   "model": { "parent": "block/cube_all", "textures": { "all": "carved_skystone" } },
   "sfx": "hit_rock",
