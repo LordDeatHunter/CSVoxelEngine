@@ -182,7 +182,7 @@ the scorpion), `small_hit`/`small_death` (small animals, birds, frogs, lizards),
 shark), `rock_mob_hit`/`rock_mob_death` (the shardling, magmaborn and cloud golem), `fire_mob_hit`/`fire_mob_death`
 (the fire wisp, the magma elemental), `hit_metal`/`break_metal` (the cinder knight), the Skeleton King's own `skeleton_king_hit` (he dies with the skeletons' `skeleton_death`), the Lost Garden's own (`statue_*`, `thornling_*`, `spitter_*`, `moss_boar_*`, `spore_*`) and `hit_plant`/`break_plant` (the
 corpse bloom, the sporeling); the tumbleweed snaps like dry sticks (`brush_hit`/`brush_death`); the goblin, slime, skeleton, boar, dire boar, crow, duck (`duck_hit`/`duck_death`, quacks) and camel
-(`camel_hit`/`camel_death`, gurgling groans), cow, buffalo (`cow_*`, `buffalo_*`) and the dinosaurs (`raptor_*`, `pterodactyl_*`, `triceratops_*`) keep their own clips. A new mob
+(`camel_hit`/`camel_death`, gurgling groans), cow, buffalo (`cow_*`, `buffalo_*`) and the dinosaurs (`jungle_raptor_*`, `pterodactyl_*`, `triceratops_*`) keep their own clips. A new mob
 needs no C# for its sounds. A platform mob's optional `landedOnSfx` (`EntityType.LandedOnSfx`) is the group a body
 landing on it plays in place of a block's landing sound, already under a hop (`LandingSfx.PlatformVolume`,
 `AudioConfig.LandPlatformMinDropBlocks`): the sky jellyfish's `jelly_bounce`. A mob's own landing from a height plays

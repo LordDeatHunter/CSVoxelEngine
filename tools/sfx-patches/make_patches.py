@@ -1512,7 +1512,7 @@ def rattle(id, at, ms, gain, low=26, high=44, hz=(420, 1700)):
     return creak(id, at, ms, gain, low, high, hz)
 
 
-@group("raptor_call", 3, -18)
+@group("jungle_raptor_call", 3, -18)
 def _(i, k):
     # Two barks, the second higher, a growl of the boar's in either, and a clicking rattle after them
     gap = 380 + 30 * i
@@ -1522,13 +1522,13 @@ def _(i, k):
                  seed=1801 + i, master=[hp(140), rev(0.24, 0.1, 420)])
 
 
-@group("raptor_hit", 3, -17)
+@group("jungle_raptor_hit", 3, -17)
 def _(i, k):
     return patch("", [caw(0, -8 + k, 0, top=4200), rumble(3, 0, 5 + k, -5), thud(260 + 20 * k, 80, -8), rattle("snarl", 150, 210, -8, 60, 90)],
                  seed=1811 + i, master=[hp(140), rev(0.12, 0.06, 200)])
 
 
-@group("raptor_death", 2, -17)
+@group("jungle_raptor_death", 2, -17)
 def _(i, k):
     fall = 1050 + 50 * i
     return patch("", [caw(0, -9 + k, 0, top=4200), rumble(5, 0, 3 + k, -4), caw(400, -13 + k, -3, top=3600), rattle("last", 620, 620, -5, 44, 12),

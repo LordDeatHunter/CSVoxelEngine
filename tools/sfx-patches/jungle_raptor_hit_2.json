@@ -1,6 +1,6 @@
 {
-  "name": "raptor_call_1",
-  "seed": 1801,
+  "name": "jungle_raptor_hit_2",
+  "seed": 1812,
   "duration": "auto",
   "layers": [
     {
@@ -8,7 +8,7 @@
       "source": {
         "type": "sample",
         "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
-        "pitch_semitones": -12.0,
+        "pitch_semitones": -7.0,
         "start_ms": 62
       },
       "gain_db": 0,
@@ -21,45 +21,20 @@
         {
           "type": "filter",
           "mode": "lowpass",
-          "hz": 3600,
+          "hz": 4200,
           "q": 0.707,
           "slope": 12
         }
       ]
-    },
-    {
-      "id": "caw380",
-      "source": {
-        "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
-        "pitch_semitones": -9.0,
-        "start_ms": 62
-      },
-      "gain_db": -1,
-      "fx": [
-        {
-          "type": "shaper",
-          "drive_db": 5,
-          "curve": "tanh"
-        },
-        {
-          "type": "filter",
-          "mode": "lowpass",
-          "hz": 3600,
-          "q": 0.707,
-          "slope": 12
-        }
-      ],
-      "start_ms": 380
     },
     {
       "id": "rumble0",
       "source": {
         "type": "sample",
         "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_3.wav",
-        "pitch_semitones": 3.0
+        "pitch_semitones": 6.0
       },
-      "gain_db": -3,
+      "gain_db": -5,
       "fx": [
         {
           "type": "shaper",
@@ -69,24 +44,41 @@
       ]
     },
     {
-      "id": "rumble380",
+      "id": "thud",
       "source": {
-        "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_1.wav",
-        "pitch_semitones": 5.0
+        "type": "noise",
+        "color": "pink"
       },
-      "gain_db": -4,
+      "gain_db": -8,
       "fx": [
         {
-          "type": "shaper",
-          "drive_db": 5,
-          "curve": "tanh"
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 280.0,
+          "q": 0.6,
+          "slope": 12
         }
       ],
-      "start_ms": 380
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            80,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
     },
     {
-      "id": "trill",
+      "id": "snarl",
       "source": {
         "type": "particles",
         "kind": "burst",
@@ -94,15 +86,15 @@
           "env": [
             [
               0,
-              30
+              60
             ],
             [
-              230.0,
-              56
+              105.0,
+              90
             ],
             [
-              460,
-              24.0
+              210,
+              48.0
             ]
           ],
           "curve": "linear"
@@ -121,7 +113,7 @@
         "regularity": 0.7,
         "spread": 0.2
       },
-      "gain_db": -3,
+      "gain_db": -8,
       "fx": [],
       "amp": {
         "env": [
@@ -130,56 +122,21 @@
             0
           ],
           [
-            69.0,
+            31.5,
             1
           ],
           [
-            322.0,
+            147.0,
             0.8
           ],
           [
-            460,
+            210,
             0
           ]
         ],
         "curve": "linear"
       },
-      "start_ms": 680
-    },
-    {
-      "id": "breath",
-      "source": {
-        "type": "noise",
-        "color": "pink"
-      },
-      "gain_db": -14,
-      "fx": [
-        {
-          "type": "filter",
-          "mode": "bandpass",
-          "hz": 1100,
-          "q": 0.8,
-          "slope": 12
-        }
-      ],
-      "amp": {
-        "env": [
-          [
-            0,
-            0
-          ],
-          [
-            60,
-            1
-          ],
-          [
-            260,
-            0
-          ]
-        ],
-        "curve": "linear"
-      },
-      "start_ms": 380
+      "start_ms": 150
     }
   ],
   "master": {
@@ -193,14 +150,14 @@
       },
       {
         "type": "reverb",
-        "size": 0.24,
-        "decay_ms": 420,
-        "mix": 0.1,
+        "size": 0.12,
+        "decay_ms": 200,
+        "mix": 0.06,
         "damping": 0.5
       }
     ],
     "normalize": {
-      "lufs": -18,
+      "lufs": -17,
       "peak_db": -1
     }
   }

@@ -809,7 +809,7 @@ one collision box.
   wears it out again. Its footfalls play `triceratops_step` over the ground's own sound (`Mob.FootfallSfx`).
 
 **Voices** go out from the side that simulates (`Animal.Voice`, taken by `WildlifeManager`), so every client hears them:
-`raptor_call`, `pterodactyl_call`, `pterodactyl_dive`, `triceratops_roar`; only the triceratops' `triceratops_ambient` is each
+`jungle_raptor_call`, `pterodactyl_call`, `pterodactyl_dive`, `triceratops_roar`; only the triceratops' `triceratops_ambient` is each
 client's own (`WildlifeCallSet`). They are synthesized in `tools/sfx-patches`.
 
 **Spawns** (`Simulation/Dinosaurs/DinosaurSpawns`, `DinosaurSpawnConfig`): a share of the underground wildlife turns looks for open,

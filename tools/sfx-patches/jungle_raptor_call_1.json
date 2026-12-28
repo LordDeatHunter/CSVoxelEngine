@@ -1,6 +1,6 @@
 {
-  "name": "raptor_call_3",
-  "seed": 1803,
+  "name": "jungle_raptor_call_1",
+  "seed": 1801,
   "duration": "auto",
   "layers": [
     {
@@ -8,7 +8,7 @@
       "source": {
         "type": "sample",
         "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
-        "pitch_semitones": -12.6,
+        "pitch_semitones": -12.0,
         "start_ms": 62
       },
       "gain_db": 0,
@@ -28,11 +28,11 @@
       ]
     },
     {
-      "id": "caw440",
+      "id": "caw380",
       "source": {
         "type": "sample",
         "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
-        "pitch_semitones": -9.6,
+        "pitch_semitones": -9.0,
         "start_ms": 62
       },
       "gain_db": -1,
@@ -50,14 +50,14 @@
           "slope": 12
         }
       ],
-      "start_ms": 440
+      "start_ms": 380
     },
     {
       "id": "rumble0",
       "source": {
         "type": "sample",
         "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_3.wav",
-        "pitch_semitones": 2.0
+        "pitch_semitones": 3.0
       },
       "gain_db": -3,
       "fx": [
@@ -69,11 +69,11 @@
       ]
     },
     {
-      "id": "rumble440",
+      "id": "rumble380",
       "source": {
         "type": "sample",
         "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_1.wav",
-        "pitch_semitones": 4.0
+        "pitch_semitones": 5.0
       },
       "gain_db": -4,
       "fx": [
@@ -83,7 +83,7 @@
           "curve": "tanh"
         }
       ],
-      "start_ms": 440
+      "start_ms": 380
     },
     {
       "id": "trill",
@@ -97,11 +97,11 @@
               30
             ],
             [
-              270.0,
+              230.0,
               56
             ],
             [
-              540,
+              460,
               24.0
             ]
           ],
@@ -130,21 +130,21 @@
             0
           ],
           [
-            81.0,
+            69.0,
             1
           ],
           [
-            378.0,
+            322.0,
             0.8
           ],
           [
-            540,
+            460,
             0
           ]
         ],
         "curve": "linear"
       },
-      "start_ms": 740
+      "start_ms": 680
     },
     {
       "id": "breath",
@@ -179,7 +179,7 @@
         ],
         "curve": "linear"
       },
-      "start_ms": 440
+      "start_ms": 380
     }
   ],
   "master": {

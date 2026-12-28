@@ -372,7 +372,7 @@ public static class SfxLibrary
     public const string BuffaloAmbientGroup = "buffalo_ambient";
 
     /// <summary>Group of a raptor's call: two rising barks and a trill, which its pack answers.</summary>
-    public const string RaptorCallGroup = "raptor_call";
+    public const string RaptorCallGroup = "jungle_raptor_call";
 
     /// <summary>Group of a pterodactyl's call from its perch or its circle: a hoarse, falling cry.</summary>
     public const string PterodactylCallGroup = "pterodactyl_call";

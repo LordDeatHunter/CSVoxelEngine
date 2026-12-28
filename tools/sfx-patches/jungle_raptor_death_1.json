@@ -1,6 +1,6 @@
 {
-  "name": "raptor_death_2",
-  "seed": 1822,
+  "name": "jungle_raptor_death_1",
+  "seed": 1821,
   "duration": "auto",
   "layers": [
     {
@@ -8,7 +8,7 @@
       "source": {
         "type": "sample",
         "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
-        "pitch_semitones": -8.0,
+        "pitch_semitones": -9.0,
         "start_ms": 62
       },
       "gain_db": 0,
@@ -32,7 +32,7 @@
       "source": {
         "type": "sample",
         "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_5.wav",
-        "pitch_semitones": 4.0
+        "pitch_semitones": 3.0
       },
       "gain_db": -4,
       "fx": [
@@ -48,7 +48,7 @@
       "source": {
         "type": "sample",
         "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
-        "pitch_semitones": -12.0,
+        "pitch_semitones": -13.0,
         "start_ms": 62
       },
       "gain_db": -3,
@@ -162,7 +162,7 @@
         ],
         "curve": "exp"
       },
-      "start_ms": 1100
+      "start_ms": 1050
     },
     {
       "id": "fallslap",
@@ -193,7 +193,7 @@
         ],
         "curve": "exp"
       },
-      "start_ms": 1100
+      "start_ms": 1050
     }
   ],
   "master": {

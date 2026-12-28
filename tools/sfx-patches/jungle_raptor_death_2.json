@@ -1,6 +1,6 @@
 {
-  "name": "raptor_call_2",
-  "seed": 1802,
+  "name": "jungle_raptor_death_2",
+  "seed": 1822,
   "duration": "auto",
   "layers": [
     {
@@ -8,7 +8,7 @@
       "source": {
         "type": "sample",
         "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
-        "pitch_semitones": -11.4,
+        "pitch_semitones": -8.0,
         "start_ms": 62
       },
       "gain_db": 0,
@@ -21,21 +21,37 @@
         {
           "type": "filter",
           "mode": "lowpass",
-          "hz": 3600,
+          "hz": 4200,
           "q": 0.707,
           "slope": 12
         }
       ]
     },
     {
-      "id": "caw410",
+      "id": "rumble0",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_5.wav",
+        "pitch_semitones": 4.0
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 5,
+          "curve": "tanh"
+        }
+      ]
+    },
+    {
+      "id": "caw400",
       "source": {
         "type": "sample",
         "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
-        "pitch_semitones": -8.4,
+        "pitch_semitones": -12.0,
         "start_ms": 62
       },
-      "gain_db": -1,
+      "gain_db": -3,
       "fx": [
         {
           "type": "shaper",
@@ -50,43 +66,10 @@
           "slope": 12
         }
       ],
-      "start_ms": 410
+      "start_ms": 400
     },
     {
-      "id": "rumble0",
-      "source": {
-        "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_3.wav",
-        "pitch_semitones": 4.0
-      },
-      "gain_db": -3,
-      "fx": [
-        {
-          "type": "shaper",
-          "drive_db": 5,
-          "curve": "tanh"
-        }
-      ]
-    },
-    {
-      "id": "rumble410",
-      "source": {
-        "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_1.wav",
-        "pitch_semitones": 6.0
-      },
-      "gain_db": -4,
-      "fx": [
-        {
-          "type": "shaper",
-          "drive_db": 5,
-          "curve": "tanh"
-        }
-      ],
-      "start_ms": 410
-    },
-    {
-      "id": "trill",
+      "id": "last",
       "source": {
         "type": "particles",
         "kind": "burst",
@@ -94,15 +77,15 @@
           "env": [
             [
               0,
-              30
+              44
             ],
             [
-              250.0,
-              56
+              310.0,
+              12
             ],
             [
-              500,
-              24.0
+              620,
+              35.2
             ]
           ],
           "curve": "linear"
@@ -121,7 +104,7 @@
         "regularity": 0.7,
         "spread": 0.2
       },
-      "gain_db": -3,
+      "gain_db": -5,
       "fx": [],
       "amp": {
         "env": [
@@ -130,35 +113,35 @@
             0
           ],
           [
-            75.0,
+            93.0,
             1
           ],
           [
-            350.0,
+            434.0,
             0.8
           ],
           [
-            500,
+            620,
             0
           ]
         ],
         "curve": "linear"
       },
-      "start_ms": 710
+      "start_ms": 620
     },
     {
-      "id": "breath",
+      "id": "fall",
       "source": {
         "type": "noise",
         "color": "pink"
       },
-      "gain_db": -14,
+      "gain_db": -4,
       "fx": [
         {
           "type": "filter",
           "mode": "bandpass",
-          "hz": 1100,
-          "q": 0.8,
+          "hz": 210,
+          "q": 0.6,
           "slope": 12
         }
       ],
@@ -169,17 +152,48 @@
             0
           ],
           [
-            60,
+            2,
             1
           ],
           [
-            260,
+            150,
             0
           ]
         ],
-        "curve": "linear"
+        "curve": "exp"
       },
-      "start_ms": 410
+      "start_ms": 1100
+    },
+    {
+      "id": "fallslap",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -10,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 680,
+          "q": 0.9,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            40,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 1100
     }
   ],
   "master": {
@@ -187,20 +201,20 @@
       {
         "type": "filter",
         "mode": "highpass",
-        "hz": 140,
+        "hz": 110,
         "q": 0.707,
         "slope": 12
       },
       {
         "type": "reverb",
-        "size": 0.24,
-        "decay_ms": 420,
-        "mix": 0.1,
+        "size": 0.18,
+        "decay_ms": 320,
+        "mix": 0.09,
         "damping": 0.5
       }
     ],
     "normalize": {
-      "lufs": -18,
+      "lufs": -17,
       "peak_db": -1
     }
   }
