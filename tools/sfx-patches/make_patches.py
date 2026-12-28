@@ -2738,73 +2738,151 @@ def _(i, k):
 
 
 # ---------------------------------------------------------------- the forest ent
+# Its first sounds were a throat made of noise and saws over a soft crackle, level for a second and a half: a drone, not
+# wood. A big tree giving way is the opposite of level: silence and strain, single snaps with an edge of a millisecond and a
+# body at 100-400 Hz, each setting off a run of small ones, and none of them evenly spaced. Soil and leaves are the game's own
+# recorded gravel and grass, his voice the dire boar's far down, under wood under strain
+TIMBER = [(112, -15, 40), (173, -8, 36), (258, -2, 30), (391, 0, 25), (610, -1, 19), (940, -3, 13), (1480, -7, 9)]
+
+
+def strain(id, at, ms, low, high, gain, tune=1.0):
+    """A trunk leaning: fibers catching and letting go, faster as the load comes on, heard through the whole log."""
+    return L(id, {"type": "friction", "rate_hz": env([(0, low), (ms * 0.7, high), (ms, low * 1.3)], "linear"), "roughness": 1,
+                  "grain_ms": [0.4, 2.2], "cascade": 0.35, "gain_jitter_db": 11},
+             env([(0, 0.15), (ms * 0.3, 0.7), (ms * 0.75, 1), (ms, 0)], "linear"), gain,
+             [{"type": "resonator", "mix": 0.85, "modes": [{"hz": round(hz * tune, 1), "gain_db": db, "decay_ms": d} for hz, db, d in TIMBER]},
+              hp(130), lp(4200), flutter(9, 5)], start=at)
+
+
+def timber(at, size, gain, run=1.0):
+    """One big fiber bundle letting go: a hard edge, the log's own knock under it and the small splinters it sets off."""
+    return [
+        L(f"edge{at}", noise(), env([(0, 0), (0.6, 1), (9 * size, 0.3), (46 * size, 0)]), gain, [bp(1900 / size, 0.45)], start=at),
+        L(f"log{at}", noise("pink"), env([(0, 0), (1.5, 1), (40 * size, 0.4), (170 * size, 0)]), gain + 3, [bp(210 / size, 0.7)], start=at),
+        L(f"run{at}", parts("burst", env([(0, 150), (60, 70), (330 * run, 2)]), (650, 3900), (2, 13), q=2, jitter=16),
+          env([(0, 0.9), (330 * run, 0)]), gain - 3, start=at + 8),
+    ]
+
+
+def clods(id, at, ms, rate, gain):
+    """Torn soil coming down: lumps, then crumbs."""
+    return L(id, parts("burst", env([(0, rate), (ms * 0.5, rate * 0.5), (ms, 1)]), (170, 1500), (5, 34), q=1.4, jitter=16),
+             env([(0, 0.6), (ms * 0.2, 1), (ms, 0)], "linear"), gain, start=at)
+
+
+def earth(at, clip, down, gain, ms=420):
+    """Ground torn open, from the recorded gravel."""
+    return recorded(f"earth{at}", f"hit_gravel_{clip}", at, down, gain, ms, [hp(45), shaper(4)], attack=2)
+
+
+def boughs(at, clip, down, gain, ms=420):
+    """A bough of leaves dragged through others, from the recorded grass."""
+    return recorded(f"boughs{at}", f"hit_grass_{clip}", at, down, gain, ms, [hp(260), lp(8500)], attack=20)
+
+
 @group("ent_creak", 2, -27)
 def _(i, k):
-    # A trunk leaning with no wind in it: one long slow give of old wood, and half a second later a short answer
+    # A trunk leaning with no wind in it: one long give that quickens and stops dead, a tick, and a short answer
     return patch("", [
-        creak("lean", 0, 1300, 0, 7 + 2 * i, 24 + 5 * i, (150, 620)),
-        creak("answer", 1500, 420, -5, 12, 30, (210, 800)),
-    ], seed=1321 + i, master=[hp(80), rev(0.3, 0.14, 700)])
+        strain("lean", 0, 1250, 9 + 2 * i, 34 + 6 * i, 0, 1 - 0.09 * i),
+        strain("answer", 1620 + 90 * i, 430, 16, 40, -5, 1.18),
+        L("tick", noise(), env([(0, 0), (0.6, 1), (26, 0)]), -9, [bp(900, 0.7)], start=1190),
+    ], seed=1321 + i, master=[hp(60), rev(0.3, 0.14, 700)])
 
 
-@group("ent_split", 1, -17)
+@group("ent_sprout", 1, -17)
 def _(i, k):
-    # Bark opening down a trunk: the strain first, then it goes from the top down in three tears, and a low breath let out
+    # Three seconds of a tree growing (ForestEntConfig.SproutSeconds): the acorn bursts and the ground heaves, then wood under a
+    # strain that climbs and snaps its way up, soil running off it, and more and more leaves opening over it
+    return patch("", timber(0, 0.8, -7) + [
+        earth(20, 1, -9, 0, 620), earth(330, 3, -11, -4, 620), earth(820, 2, -10, -8, 560),
+        clods("soil", 60, 2100, 60, -7),
+        strain("grow", 120, 2700, 12, 66, -5, 0.92), strain("higher", 900, 2000, 20, 88, -9, 1.45),
+    ] + timber(640, 0.8, -4, 0.8) + timber(1330, 0.65, -3, 0.8) + timber(1780, 0.75, -5, 0.8) + timber(2420, 1.0, 0, 1.2) + [
+        boughs(1000, 2, -3, -4, 520), boughs(1450, 4, -2, -1, 560), boughs(1850, 1, -4, 1, 560), boughs(2250, 5, -3, 3, 640), boughs(2620, 3, -5, 2, 700),
+        dry_leaves("leaves", 1200, 2100, 170, -1),
+    ], seed=1325, master=[hp(40), rev(0.32, 0.13, 800)])
+
+
+@group("ent_split", 1, -16)
+def _(i, k):
+    # Bark opening down a trunk: strain, a first snap, a breath of nothing, then it rips from top to bottom in uneven snaps
+    return patch("", [strain("load", 0, 620, 14, 70, -4)] + timber(410, 0.7, -8, 0.5) + timber(640, 1.35, 0, 1.6) + timber(735, 0.8, -5)
+                 + timber(905, 1.1, -3) + timber(1010, 0.7, -9) + timber(1240, 1.2, -6, 1.5) + [
+        splinter("rip", 660, 640, 90, -5, (500, 3600)),
+        boughs(700, 2, -5, -12, 700), clods("bark", 800, 900, 34, -12),
+    ], seed=1331, master=[hp(45), rev(0.32, 0.13, 800)])
+
+
+@group("ent_uproot", 1, -15)
+def _(i, k):
+    # Its roots come out of the ground: soil tearing in heaves, roots snapping one after another like ropes, clods raining back
     return patch("", [
-        creak("strain", 0, 520, -2, 20, 74, (170, 720)),
-        splinter("tear", 380, 260, 110, -1, (420, 3200)),
-        splinter("lower", 640, 300, 80, -4, (340, 2400)),
-        splinter("last", 980, 220, 60, -8, (300, 2000)),
-        thud(120, 260, -2, "give", start=390),
-        rustle("crown", 420, 1200, -11),
-    ] + moan(900, 78, 900, [(0, 0), (250, 2), (900, -3)], -4, id="breath"), seed=1331, master=[hp(45), shaper(4), rev(0.32, 0.14, 800)])
+        L("heave", noise("brown"), env([(0, 0), (60, 1), (420, 0.5), (1300, 0)]), -1, [bp(95, 0.7), flutter(13, 6)]),
+        earth(0, 2, -12, 2, 760), earth(210, 4, -10, 0, 700), earth(520, 1, -13, 0, 760), earth(890, 3, -11, -5, 640),
+        strain("roots", 0, 900, 24, 80, -4, 0.8),
+    ] + timber(90, 1.3, -2) + timber(270, 0.8, -6, 0.6) + timber(395, 0.95, -5, 0.6) + timber(610, 1.2, -3) + timber(780, 0.7, -8, 0.5) + [
+        clods("rain", 380, 1700, 85, -3), boughs(140, 4, -5, -9, 640),
+    ], seed=1335, master=[hp(36), rev(0.3, 0.11, 700)])
 
 
 @group("ent_roar", 2, -16)
 def _(i, k):
-    # A groan as big as the trunk it comes out of: a throat far under a stag's, wood straining all through it, its crown
-    # shaking on top
-    return patch("", bellow(0, 66 + 4 * k, 1500, [(0, -3), (350, 3), (1000, 1), (1500, -6)], 0)
-                 + moan(120, 99 + 5 * k, 1300, [(0, 0), (300, 2), (1300, -5)], -7, id="over") + [
-        L("chest", noise("brown"), env([(0, 0), (200, 1), (1200, 0.8), (1800, 0)], "linear"), -2,
-          [bp(110, 0.7), {"type": "gain", "db": {"random": {"rate_hz": 17, "depth": 9}, "base": 0}}]),
-        creak("wood", 100, 1400, -5, 26, 80, (190, 900)),
-        dry_leaves("crown", 200, 1500, 190, -13),
-    ], seed=1341 + i, master=[hp(38), rev(0.4, 0.17, 1100)])
+    # A groan as big as the trunk it comes out of: a real throat an octave and a half down that swells, breaks and falls
+    # away, the wood straining under it, snapping where it is loudest, and the crown shaken at the end
+    throat = lambda at, clip, down, gain, ms: recorded(f"throat{at}", f"dire_boar_ambient_{clip}", at, down, gain, ms, [hp(75), lp(3400), shaper(9), flutter(21, 5)], attack=70)
+    return patch("", [
+        throat(0, (2, 5)[i], -17 - i, -5, 760), throat(300, (4, 1)[i], -19 + i, 0, 1050), throat(760, (1, 3)[i], -21, -2, 1150),
+        strain("chest", 0, 1750, 22, 74 + 8 * i, -4, 0.8), strain("over", 260, 1100, 40, 104, -10, 1.6),
+        boughs(620, 1 + i, -5, -10, 700), boughs(1020, 4 + i, -6, -11, 760),
+        dry_leaves("crown", 500, 1500, 130, -7),
+    ] + timber(560 + 70 * i, 1.0, -4, 0.9) + timber(980 - 60 * i, 0.8, -5, 0.9), seed=1341 + i, master=[hp(38), rev(0.42, 0.17, 1200)])
 
 
 @group("ent_rustle", 2, -20)
 def _(i, k):
-    # A whole crown shaken: two sweeps of leaves, the boughs under them giving a little
+    # A whole crown shaken to and fro: a heavy swish each way, never two alike, loose leaves after it and one bough creaking
     return patch("", [
-        dry_leaves("shake", 0, 620, 330, 0),
-        dry_leaves("back", 420 + 40 * i, 900, 240, -3, (1100, 5600)),
-        rustle("mass", 0, 1100, -7, 2300),
-        creak("boughs", 80, 700, -7, 18, 46),
-    ], seed=1351 + i, master=[hp(140), rev(0.28, 0.12, 520)])
+        boughs(0, 1 + i, -4, 0, 460), boughs(90, 4, -7, -3, 520), boughs(360 + 30 * i, 3 - i, -3, -1, 440), boughs(450, 5, -6, -4, 560),
+        boughs(760 + 40 * i, 2 + i, -5, -5, 620),
+        dry_leaves("loose", 60, 1500, 170, -8, (1300, 6200)),
+        strain("bough", 60, 800, 16, 52, -11, 1.5),
+    ], seed=1351 + i, master=[hp(130), rev(0.26, 0.11, 520)])
 
 
 @group("ent_hit", 3, -17)
 def _(i, k):
-    # An axe into a living trunk: a dull knock with no ring, chips, and a grunt of wood behind it
+    # An axe into a living trunk: the bite's edge, a dull knock with no ring, chips, and a grunt of fibers behind it
+    return patch("", timber(0, 1.0 + 0.1 * k, 0, 0.5) + [
+        thud(150 + 12 * k, 130, -1),
+        splinter("chips", 10, 150, 90, -7, (800, 4200)),
+        strain("grunt", 50, 260, 40, 74, -9, 0.9 + 0.08 * k),
+    ], seed=1361 + i, master=[hp(55), rev(0.2, 0.09, 340)])
+
+
+@group("ent_topple", 1, -14)
+def _(i, k):
+    # The whole trunk comes down: the weight of it into soft ground, boughs breaking under it, the crown crashing after,
+    # and the leaves and clods that settle last
     return patch("", [
-        L("trunk", modal("wood", 0.92 + 0.06 * k, 0.55, 0.5, modes=22), None, -1),
-        thud(150 + 12 * k, 130, 0),
-        L("tick", noise(), env([(0, 1), (14, 0)]), -11, [bp(5400, 0.7)]),
-        splinter("chips", 6, 150, 110, -5, (700, 4200)),
-        creak("grunt", 60, 260, -6, 34, 70, (170, 640)),
-    ], seed=1361 + i, master=[hp(55), shaper(6), rev(0.2, 0.09, 340)])
+        L("ground", noise("brown"), env([(0, 0), (4, 1), (120, 0.5), (620, 0)]), 3, [bp(82, 0.6)]),
+        thud(170, 260, 1, "trunk"), earth(0, 1, -12, 0, 760), earth(130, 4, -10, -4, 640),
+    ] + timber(0, 1.6, -1, 1.4) + timber(85, 0.9, -5) + timber(190, 1.2, -5) + timber(420, 0.8, -10, 0.7) + [
+        boughs(40, 5, -7, -2, 760), boughs(180, 2, -5, -3, 700), boughs(430, 4, -6, -7, 720),
+        dry_leaves("settle", 150, 1700, 200, -8), clods("rain", 160, 1200, 60, -7),
+    ], seed=1367, master=[hp(36), rev(0.36, 0.14, 900)])
 
 
 @group("ent_death", 1, -16)
 def _(i, k):
-    # The groan runs out of breath as the trunk starts to lean, slow cracks run together, and the tree is on its way down
-    return patch("", bellow(0, 62, 1500, [(0, 2), (400, 1), (1500, -8)], 0) + [
-        creak("lean", 900, 1500, -1, 10, 90, (160, 760)),
-        splinter("cracks", 1500, 700, 70, -3, (380, 2600)),
-        splinter("go", 2200, 500, 170, 0, (360, 3200)),
-        dry_leaves("crown", 1700, 1900, 260, -6),
-    ], seed=1371, master=[hp(40), rev(0.36, 0.16, 1000)])
+    # The first second and more of its end: a last bellow that breaks and runs out of breath while snaps go off deep inside it.
+    # The fall itself is ent_split and ent_topple, played by its clip
+    throat = lambda at, clip, down, gain, ms: recorded(f"throat{at}", f"dire_boar_{clip}", at, down, gain, ms, [hp(70), lp(3000), shaper(9), flutter(17, 7)], attack=30)
+    return patch("", timber(0, 1.3, -2) + [
+        throat(40, "death_1", -16, 0, 1150), throat(620, "ambient_4", -21, -4, 1200), throat(1350, "ambient_1", -24, -9, 1100),
+        strain("give", 200, 2300, 60, 14, -5, 0.8),
+        boughs(150, 3, -6, -5, 700), dry_leaves("crown", 300, 2200, 110, -7),
+    ] + timber(430, 0.8, -4) + timber(1120, 1.1, -2) + timber(1930, 0.7, -5), seed=1371, master=[hp(38), rev(0.4, 0.17, 1200)])
 
 
 # ---------------------------------------------------------------- the Skeleton King
