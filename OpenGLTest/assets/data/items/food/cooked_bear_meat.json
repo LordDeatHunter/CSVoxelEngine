@@ -1,0 +1,8 @@
+{
+  // Bear off the campfire: a filling meal (use.action "heal" with heals; HealItem).
+  "name": "Cooked Bear Meat",
+  "description": "Hold right-click to eat it and restore some health.",
+  "texture": "assets/textures/items/food/cooked_bear_meat.png",
+  "use": { "action": "heal", "pose": "eat", "sfx": "bite_meat", "seconds": 1.6 },
+  "heals": 42
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Brown Bear",
+  "description": "The forest's heaviest animal. It minds its own business until you come near, then roars and attacks. When it rears up in a fight, step aside.",
+  "hitSfx": "bear_hit",
+  "deathSfx": "bear_death",
+  // Its warning's roar, its blows and the ground they land on sound with their clips
+  "voice": {
+    "idle": { "sfx": "bear_growl", "every": [10, 26], "range": 24 },
+    "clips": {
+      "warn": { "sfx": "bear_roar", "at": 0.24 },
+      "swipe": { "sfx": "bear_swing", "event": "impact", "at": -0.12 },
+      "slam": { "sfx": "bear_slam", "event": "impact" }
+    }
+  },
+  // Neutral until a player comes near or hurts it, then hostile after one roar (Bear on BearConfig.Brown). Tougher than
+  // the dire boar, but an ordinary animal and no miniboss. Model from tools/generate-bear-models.py (USER_TODO.md).
+  "attitude": "neutral",
+  "hp": 250,
+  "loot": "brown_bear",
+  "model": "assets/models/entity/brown_bear.bbmodel"
+}

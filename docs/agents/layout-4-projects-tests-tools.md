@@ -184,6 +184,7 @@ tools/                                # asset generators: models, animation clip
   generate-hell-mob-models.py         # deterministic hellbrute/cinderwitch .bbmodel (rig + clips) and skins, and the
                                       #   ember_shard sprite; its header pins the rig and clip contract, --check
   generate-livestock-models.py        # deterministic cow and buffalo .bbmodels (rigs, clips, embedded skins)
+  generate-bear-models.py             # deterministic brown bear and polar bear .bbmodels (rigs, clips, embedded skins)
   generate-dinosaur-models.py         # four dinosaur meshes and skins, preserving the T-rex's Blockbench tracks
                                       #   dinosaur_kit.py (shapes and eyes), dinosaur_clips.py (the other three rigs' clips)
   generate-fossil-models.py           # the four dinosaurs' skeletons for the museum pedestals, a group for each part, with their stands; USER_TODO.md

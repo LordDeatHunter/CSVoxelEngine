@@ -85,6 +85,10 @@ public static class WildlifeSpawnRules
         new(WildlifeKind.Boar, WildlifeConfig.BoarSpawnWeight,
             [Biome.Forest, Biome.Taiga, Biome.Savanna]),
         new(WildlifeKind.DireBoar, WildlifeConfig.DireBoarSpawnWeight, [Biome.Forest, Biome.Taiga]),
+        new(WildlifeKind.BrownBear, BearConfig.BrownSpawnWeight, [Biome.Forest]),
+        // The cold lands' bear is met in both, more often on the frozen wasteland: two rules of one species
+        new(WildlifeKind.PolarBear, BearConfig.PolarFrozenSpawnWeight, [Biome.Frozen], Highland: true),
+        new(WildlifeKind.PolarBear, BearConfig.PolarTaigaSpawnWeight, [Biome.Taiga]),
         new(WildlifeKind.Crow, WildlifeConfig.CrowSpawnWeight,
             [Biome.Forest, Biome.Desert, Biome.Taiga, Biome.Frozen, Biome.Steppe, Biome.Savanna, Biome.Swamp],
             Highland: true),

@@ -109,6 +109,10 @@ public enum NetEntityKind : byte
     /// <summary>The underground jungle's miniboss (protocol 268).</summary>
     TRex = 204,
 
+    /// <summary>The bears (protocol 272).</summary>
+    BrownBear = 205,
+    PolarBear = 206,
+
     // The crawlers
     Spider = 64,
     SpiderBroodmother = 65,

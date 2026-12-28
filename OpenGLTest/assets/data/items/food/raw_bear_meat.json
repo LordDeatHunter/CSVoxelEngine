@@ -1,0 +1,9 @@
+{
+  // A bear's meat (loot/brown_bear.json, loot/polar_bear.json). Inedible raw: a lit campfire cooks it
+  // (recipes/cook/raw_bear_meat.json).
+  "name": "Raw Bear Meat",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/food/raw_bear_meat.png",
+  // Raw meat on a rod's hook draws fish from further off
+  "bait": { "range": 1.5, "bite": 1.2 }
+}

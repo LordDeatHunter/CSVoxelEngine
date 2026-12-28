@@ -30,6 +30,11 @@
       "blood": 8,
       "earth": 8
     },
+    "mob/brown_bear": {
+      "blood": 16,
+      "earth": 12,
+      "growth": 4
+    },
     "mob/buffalo": {
       "earth": 12,
       "frost": 8
@@ -516,6 +521,10 @@
       "earth": 12,
       "soul": 8,
       "time": 8
+    },
+    "mob/polar_bear": {
+      "frost": 16,
+      "blood": 16
     },
     "mob/yeti": {
       "frost": 16,
