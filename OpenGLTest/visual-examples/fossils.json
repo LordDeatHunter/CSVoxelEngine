@@ -1,7 +1,7 @@
 {
   // Fossils and the museum pedestals (docs/agents/content-blocks-items.md, "Museum pedestals"): VOXEL_TIME=147, about four minutes on
   // a flat test world; once more with VOXEL_RENDERER=vulkan. Each pedestal is stacked and built by a bare right-click, its skeleton
-  // half built with a part in hand (*_half_outline: the missing bones faint) and whole; plate_*: the brass plate; refused: a block
+  // half built with a part in hand (*_half_outline: that bone faint where it would go) and whole; x_*: the crosshair's X; plate_*: the brass plate; refused: a block
   // aimed into the area; taken_out: crouch and right-click; broken_bones_drop: one that lost a block of its plinth; fossil_broken: its parts on the floor; icons_*: the items.
   // The fronts stand at z -5 and face the player in the south.
   "testWorld": { "floor": { "top": 13 } },
@@ -11,7 +11,7 @@
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [1.5, 17, 3.5], "yaw": -90, "pitch": -12 },
     { "op": "wait", "seconds": 8 },
-    // The small pedestal: stacked, built by a bare right-click, half a raptor with the rest as a faint outline, then all of it
+    // The small pedestal: stacked, built by a bare right-click, half a raptor with the part in hand faint in its place, then all of it
     { "op": "setblock", "pos": [2, 14, -5], "block": "stone_bricks" },
     { "op": "setblock", "pos": [1, 14, -5], "block": "bronze_plating" },
     { "op": "setblock", "pos": [0, 14, -5], "block": "stone_bricks" },
@@ -151,6 +151,19 @@
     { "op": "teleport", "pos": [1.5, 15.4, -3.0], "yaw": -90, "pitch": -22 },
     { "op": "wait", "seconds": 0.5 },
     { "op": "screenshot", "name": "plate_missing" },
+    // The crosshair's X: a part already in, one for a larger pedestal, and none for a part that fits
+    { "op": "give", "block": "item/raptor_skull" },
+    { "op": "teleport", "pos": [1.5, 15.6, -2.2], "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "x_in_place" },
+    { "op": "give", "block": "item/trex_skull" },
+    { "op": "teleport", "pos": [1.5, 15.6, -2.2], "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "x_wrong_size" },
+    { "op": "give", "block": "item/raptor_tail" },
+    { "op": "teleport", "pos": [1.5, 15.6, -2.2], "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "x_none_fits" },
     { "op": "give", "block": "item/raptor_tail" },
     { "op": "teleport", "pos": [1.5, 15.6, -2.2], "yaw": -90, "pitch": -30 },
     { "op": "wait", "seconds": 0.25 },
@@ -220,6 +233,11 @@
     { "op": "teleport", "pos": [12.5, 17, 1.6], "yaw": -90, "pitch": -10 },
     { "op": "wait", "seconds": 0.6 },
     { "op": "screenshot", "name": "triceratops_half_outline", "hideHud": true },
+    // And for another dinosaur than the one on it
+    { "op": "give", "block": "item/pterodactyl_skull" },
+    { "op": "teleport", "pos": [12.5, 15.6, -2.2], "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "x_other_species" },
     { "op": "give", "block": "item/triceratops_ribs" },
     { "op": "teleport", "pos": [12.5, 15.6, -2.2], "yaw": -90, "pitch": -30 },
     { "op": "wait", "seconds": 0.25 },
