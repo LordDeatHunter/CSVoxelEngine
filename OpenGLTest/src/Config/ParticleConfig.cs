@@ -205,6 +205,29 @@ public static class ParticleConfig
     /// <summary>Cap on emitting vents per frame, filled nearest chunk first so the pool beside the player always wins.</summary>
     public const int LavaVentMaxEmitters = 96;
 
+    // --- Crystal sparkles (CrystalShine) ---
+    /// <summary>Most crystal faces a chunk's mesh records for them.</summary>
+    public const int ShineFacesPerChunk = 48;
+    /// <summary>Only crystals within this distance (blocks) of the eye sparkle.</summary>
+    public const float ShineRadius = 20f;
+    /// <summary>Seconds between two gatherings of the faces in range.</summary>
+    public const float ShineGatherSeconds = 0.5f;
+    /// <summary>The nearest faces in view that share the sparkles, and how far off the view's middle (a cosine) is still in
+    /// view.</summary>
+    public const int ShineMaxFaces = 80;
+    public const float ShineViewCos = 0.5f;
+    /// <summary>Sparkles per second from each face in range, and the most from all of them together.</summary>
+    public const float ShinePerFacePerSecond = 0.3f;
+    public const float ShineMaxPerSecond = 14f;
+    /// <summary>Faces tried for one sparkle before it is skipped (behind the camera or turned away).</summary>
+    public const int ShineTries = 6;
+    /// <summary>Share of sparkles off a tip; the rest come off the edges below one.</summary>
+    public const float ShineTipShare = 0.65f;
+    /// <summary>How far (blocks) a sparkle starts toward the eye, so its own spike does not cut it.</summary>
+    public const float ShineLift = 0.08f;
+    /// <summary>Least size and opacity of a sparkle, as shares of the strip's.</summary>
+    public const float ShineSizeMin = 0.7f;
+
     // --- Torch flames (a third FireParticleSystem instance in World) ---
     // Every block with a JSON "flame" point (the torches; recorded per chunk by the mesher in
     // Chunk.FlamePoints) gives off a small flicker of embers and a thin wisp of smoke from exactly

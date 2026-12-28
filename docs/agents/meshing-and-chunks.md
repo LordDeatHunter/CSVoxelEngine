@@ -331,6 +331,11 @@ pieces are rolled by `ClusterGrowth`).
   all of it in caves nobody was near. The scheduler sets `Chunk.GrowsClusters` when it starts a build, the greedy pass reports
   what it left out (`ChunkMeshData.LeftOutClusters`), and such a chunk is queued again when a focus crosses a chunk border and
   comes within reach. A chunk left behind keeps its clusters until something else remeshes it.
+- **Sparkles** (`CrystalShine`, owned by `AmbientEffects`): every block with `crystals` glints at its spike tips and edges.
+  Both mesh paths note each face that grew spikes (`SpikeFace`, evenly thinned to `ParticleConfig.ShineFacesPerChunk` a chunk,
+  kept on `Chunk.SpikeFaces`), so a covered face or a bare far chunk has none. The nearest `ShineMaxFaces` in view share
+  the `crystal_sparkle` sprite particles, placed by growing the face's cluster again (`FaceCluster.SparklePoint`) and tinted
+  by the block's `shine`. Cosmetic: each client's own, none on a server. `visual-examples/crystal-sparkles.json`.
 
 Crystals take about 30 quads an open face against a leaf fringe's four, which their rarity pays for: they are accents in
 cave walls, geodes and hell ceilings, never a whole terrain layer. Ores are all over the cave walls, so rocks take 13, 18 or

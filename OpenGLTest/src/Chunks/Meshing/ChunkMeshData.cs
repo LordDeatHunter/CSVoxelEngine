@@ -48,6 +48,10 @@ public record ChunkMeshData(List<Vertex> Vertices, List<uint> Indices,
     /// </summary>
     public Vector3[]? FlamePoints { get; init; }
 
+    /// <summary>A sample of the faces that grew crystals (<see cref="SpikeFace"/>), which sparkle, or null when there
+    /// are none.</summary>
+    public uint[]? SpikeFaces { get; init; }
+
     /// <summary>
     /// Local <see cref="Chunk.Idx"/> indices of the chunk's chest cells, or null when there are none. A chest has
     /// no quads in the chunk mesh: the chest pass draws it from the shared chest model, so its lid can swing.

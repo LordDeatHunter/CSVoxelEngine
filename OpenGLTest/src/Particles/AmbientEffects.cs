@@ -62,6 +62,8 @@ internal sealed class AmbientEffects
     private readonly ProjectileTrails _trails;
     private readonly ChargedShotTrails _shots;
     private readonly ParticleEmitter _emitter;
+    // The sparkles off crystals; null on a headless server
+    private readonly CrystalShine? _shine;
     // The roof altars' wait, ritual and arrival; null on a headless server
     private readonly AltarRitualEffects? _ritual;
     private readonly GoblinManager? _goblins;
@@ -114,6 +116,7 @@ internal sealed class AmbientEffects
         _blockFires = new BlockFireEffects(fire, world.Fires, world.Sounds);
         Sprites = new SpriteParticleSystem { BrightnessAt = SpriteBrightness };
         _emitter = new ParticleEmitter(fire, Sprites);
+        if (!serverMode) _shine = new CrystalShine(chunkManager, Sprites);
         _trails = new ProjectileTrails(_emitter);
         _shots = new ChargedShotTrails(Sprites);
         if (!serverMode) _ritual = new AltarRitualEffects(world, Sprites);
@@ -161,6 +164,7 @@ internal sealed class AmbientEffects
         var wind = Wind.Direction(_world.LightingTime);
         Sprites.Update(deltaTime, wind);
         _foam?.Update(deltaTime, wind, Camera.RenderEye);
+        _shine?.Update(deltaTime, Camera.RenderEye, Camera.ViewDirection);
     }
 
     // The light a chip or a wisp of air shows by: the sky's by the hour, or the blocks'

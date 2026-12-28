@@ -246,6 +246,7 @@ OpenGLTest/
         ClusterPiece.cs        # one spike (a tapering shaft with a point) or rock (a squat frustum with a flat top), facet by facet
         ClusterShape.cs        # none, spikes or rocks
         ClusterReach.cs        # which chunks mesh their crystals and ore rocks: those near a focus; the bare ones are remembered and built again when one comes near
+        SpikeFace.cs           # a face that grew crystals, packed, and the per-chunk sample of them the sparkles start from
         FringeDistance.cs      # the Leaf Fringe Distance option's levels and rule: a chunk draws its fins while its box is within reach of the eye, its spreading turf within a shorter one
         GreedyKey.cs           # the greedy pass's packed face key (id 0-15, AO 16-23, submerged 24, water surface 25-31): Pack, WithSurface and the decoders
         HotWaterCells.cs       # the mesher's hot-water reader: the padded snapshot plus the heaters (heatsWater blocks) within reach in the chunk below

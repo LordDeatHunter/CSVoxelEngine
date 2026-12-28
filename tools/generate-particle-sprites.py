@@ -48,6 +48,7 @@ PALETTES = {
     "steel": ("5C6674", "8490A0", "AAB6C4", "CED8E2", "EEF3F7"),
     "arc": ("3A5CA8", "5C8CDC", "8CB8F4", "BEDCFC", "EAF6FF"),
     "chaff": ("8E8E8E", "ACACAC", "C8C8C8", "E2E2E2", "F6F6F6", "6E6E6E"),
+    "glint": ("C4C4C4", "E0E0E0", "F4F4F4", "FFFFFF", "FFFFFF"),
     "foam": ("9C9C9C", "BEBEBE", "DADADA", "EEEEEE", "FFFFFF"),
     "fluff": ("7F8A6C", "A0AB88", "C2CBA6", "DDE3C4", "F1F3E2", "66705A"),
 }
@@ -586,6 +587,23 @@ def crystal_mote(u, t, X, Y):
     return img
 
 
+# A four-pointed twinkle, white so the crystal's tint colors it: a dot, a plus, a hollow plus, its points, a dot
+SPARKLE = [
+    ("........", "........", "........", "...W....", "........", "........", "........", "........"),
+    ("........", "........", "...M....", "..MWM...", "...M....", "........", "........", "........"),
+    ("........", "...M....", "...W....", ".MW.WM..", "...W....", "...M....", "........", "........"),
+    ("...D....", "...L....", "........", "DL.W.LD.", "........", "...L....", "...D....", "........"),
+    ("........", "........", "...L....", "..L.L...", "...L....", "........", "........", "........"),
+    ("........", "........", "........", "...M....", "........", "........", "........", "........"),
+]
+
+
+def crystal_sparkle(u, t, X, Y):
+    """Drawn texel by texel (no cleaning pass: its single dots are meant)."""
+    swatch = {".": 0, "K": K, "D": D, "M": M, "L": L, "W": W}
+    return np.array([[swatch[c] for c in row] for row in SPARKLE[t]], np.uint8)
+
+
 def fungal_spore(u, t, X, Y):
     """A spore swelling: a grain, a downy ball, the ball ringed by its own seed, the shell, seeds apart."""
     img = blank(16)
@@ -814,6 +832,7 @@ STRIPS = {
     "soul_flare": (soul_flare, 64, 8, "soul"),
     "bone_dust": (bone_dust, 16, 6, "bone"),
     "crystal_mote": (crystal_mote, 16, 6, "facet"),
+    "crystal_sparkle": (crystal_sparkle, 8, 6, "glint"),
     "fungal_spore": (fungal_spore, 16, 6, "spore"),
     "metal_glint": (metal_glint, 16, 5, "steel"),
     "static_arc": (static_arc, 16, 5, "arc"),
@@ -825,6 +844,10 @@ STRIPS = {
 }
 
 
+# Strips whose lone texels are meant
+AS_DRAWN = {"crystal_sparkle"}
+
+
 def render(name):
     draw, size, frames, palette = STRIPS[name]
     swatches = np.zeros((9, 4), np.uint8)
@@ -833,7 +856,9 @@ def render(name):
     X, Y = grid(size)
     strip = np.zeros((size, size * frames, 4), np.uint8)
     for t in range(frames):
-        img = clean(draw(t / frames, t, X, Y))
+        img = draw(t / frames, t, X, Y)
+        if name not in AS_DRAWN:
+            img = clean(img)
         if img.max() >= 1 + len(PALETTES[palette]):
             raise ValueError(f"{name} uses a swatch its palette {palette} has not got")
         if not img.any():
