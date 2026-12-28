@@ -503,6 +503,8 @@ OpenGLTest/
       CrateConfig.cs           # the crates worldgen leaves underground: the cave floor chance, the boost near an
                                #   outpost, stacks and askew lids, the depth tiers of the mix, the outposts' ore crates
       UnderJungleConfig.cs     # the underground jungle: halls and ways, floor, roof, pillars, water, light, plants, trees
+      FossilConfig.cs          # the dinosaurs' bones in the rock: how often, where, whose
+      MuseumConfig.cs          # the museum pedestals: sweep, aim, plate and draw ranges, the outline, sounds, dust
       ElectricConfig.cs        # the electric networks: a wire's reach, sag and cost, the sweep and balance paces, the shock,
                                #   the lamps' levels
       RailConfig.cs            # the railway: gravity along track, friction and drag, top speed, pushes and brakes, drives,
@@ -752,6 +754,7 @@ OpenGLTest/
         VolumeSize.cs          # a multiblock volume's cells along each axis, turned to a facing; cell indices
         MultiblockShape.cs     # a multiblock volume's geometry (sides of up to 4): rotating a point,
                                #   a direction or a whole baked model to a facing; the legal sizes
+        MultiblockSlices.cs    # a long multiblock's model cut up per cell and facing, so each cell meshes its own piece
         PaneProfile.cs         # one pane block's dimensions (its "pane" JSON): post and
                                #   arm widths, the rails an arm fills, interned; its boxes
         BeamShape.cs           # the beam renderer's shape: axis from the state byte, which neighbor beams get a stub, the boxes
@@ -821,6 +824,12 @@ OpenGLTest/
         StatusEffectLoader.cs  # data/effects/*.json -> effects (id = file-name order, at most MaxKinds); Compile is pure
         StatusEffectRegistry.cs # every effect by name and id, KnownMask, published once by ContentRegistry.Load
         StatusEffectWard.cs    # what an effect does to a player's body beyond damage and slowing (a self cast's ward)
+      Fossils/                 # the museum pedestals and the dinosaurs that stand on them (see "Museum pedestals"); namespace VoxelEngine.Content.Fossils
+        PedestalProfile.cs     # a pedestal anchor's compiled `pedestal`: its space's box and block, its plate
+        PedestalParser.cs      # reads it
+        FossilDefinition.cs    # JSON shape of assets/data/fossils/<name>.json
+        FossilSkeleton.cs      # one dinosaur: parts and their bits, model groups, where it stands on its pedestal
+        FossilRegistry.cs      # all of them, by save id and by part
       Structures/              # structure templates (see "Structure templates and ruins")
         StructureCell.cs       # the packed template/tower cell: block id bits 0-15, state 16-23, None (-1) writes nothing
         HomeSpec.cs            # a skyHome template's foot (block and layer) and the column its path begins at, for its four turns

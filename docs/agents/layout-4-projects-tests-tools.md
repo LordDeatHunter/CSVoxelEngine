@@ -147,7 +147,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window), only 
   Simulation/                  # the main-thread simulations: fluids, gravity, fire, leaf decay, random ticks, drops, kilns, casting,
                                #   managers of mobs; a folder per feature: Arcana/, Caves/, Charcoal/, Chests/, Dens/, Drying/,
                                #   Dungeons/, Ents/, Fire/, Fishing/, Fluids/, Garden/, Igloos/, Leatherwork/, Logistics/, Maps/,
-                               #   Power/, Pyramids/, Scenes/, Shrines/, Smithing/, Swarms/, Tower/, Weathering/
+                               #   Museum/, Power/, Pyramids/, Scenes/, Shrines/, Smithing/, Swarms/, Tower/, Weathering/
   UI/                          # the inventory's moves and rooms, settings, menus, the guide's discoveries, waystones, waypoints
   VisualTest/                  # every shipped visual scenario parses
   Weather/                     # weather
@@ -192,6 +192,9 @@ tools/                                # asset generators: models, animation clip
                                       #   and dinosaur_clips.py (their clips) are its parts; USER_TODO.md
   generate-dinosaur-item-sprites.py   # raw and cooked dinosaur meat; USER_TODO.md
   generate-trex-item-sprites.py       # the T-rex's tooth, the jaw blade, the tooth necklace and the bleeding's drop; USER_TODO.md
+  generate-fossil-models.py           # the four dinosaurs' skeletons for the museum pedestals, a group for each part, with their stands; USER_TODO.md
+  generate-fossil-sprites.py          # the fossil parts' icons, drawn from those skeletons, bone meal, and the old bone, fossil and brass tiles; USER_TODO.md
+  generate-museum-pedestal-models.py  # models/block/{small,medium,large}_pedestal.json, cut at the cells' edges; --check
   sky_building_kit.py                 # the sky people's shared ramps (stone, timber, bark, slate, plaster, paper, bronze) and tile helpers
   generate-sky-stone-tiles.py         # cobbled skystone, skystone bricks, carved skystone and skystone tiles; USER_TODO.md
   generate-under-jungle-art.py        # the underground jungle's moss, giant leaf, roots, lampbell, lumen cluster, tar and its bubble, the duskfig's wood set and fig; USER_TODO.md

@@ -94,6 +94,16 @@ them holds gold, gems and an orb or a ring, and once in a long while a [giant ba
 The way ends at a waystone in a lower shrine that opens into the underground jungle. You can also walk in from there and use the waystone, but
 the doors to the treasure only open from the bowls' side. The walls cannot be mined before that.
 
+## Fossils
+
+Skulls and rib cages of [old bone](/game/blocks/old_bone) stick out of the floor and walls of the underground jungle. Small ones lie by some of its
+tar pits, and now and then a skull looks out of the foot of a rock formation in the desert. The two darker blocks in each are the fossil: break them with a pickaxe
+(a T-rex's needs a better one) for one or two parts of a raptor, pterodactyl, triceratops or T-rex.
+
+Set the parts on a [small](/game/structures/small_pedestal), [medium](/game/structures/medium_pedestal) or
+[large museum pedestal](/game/structures/large_pedestal) to build the skeleton, life-size. Spare parts work as bones in every recipe that takes one, and a
+quern grinds them into [bone meal](/game/items/bone_meal), which feeds plants.
+
 ## Volcano dungeon
 
 A [volcano](/game/biomes#charred)'s crater drops into a shaft, and stairs lead down through three floors: a gate hall, a

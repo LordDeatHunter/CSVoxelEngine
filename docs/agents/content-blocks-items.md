@@ -104,7 +104,7 @@ trailing commas.
 | `flame` | none | `[x, y, z]` in 0..16 model units: where a small flame burns (a torch's head, half a pixel above its stick). Authored facing north and pre-turned with a `facing` block (`BlockType.FlamePoints`, `FlamePointAt(state)`); the mesher records each cell's point in `Chunk.FlamePoints` and the world burns a flicker of embers and a wisp of smoke there (see "Animation juice"). Only on the `model` renderer |
 | `signFace` | none | `[x, y, z]` in 0..16 model units: makes the block a sign players write on (`BlockType.IsSign`), and names the middle of its writing on the front. Authored facing north like `flame`; needs `facing: "horizontal"` on the `model` renderer (`BlockSchemaParser.ParseSignFace`, `BlockType.SignFaceAt(state)`). `sign`, `wall_sign`; see "Signs" in `player-systems.md` |
 | `renderer` | `"model"` | `model` (baked quads), `tree_wood` (a grown tree's wood: its shape, thickness and tree-graph links come from the state byte, see `### Trees`; requires a `wood` object, forces `occludes` and `castsAO` off and `light.passes` on, never meshes greedy, and refuses `cutout`, `translucent`, `fluid`, `falls`, `needsSupport`, `stackMax` and `hitbox`), `pebbles`, `branch_pile`, `snow_layers`, `fluid` or `quern` (procedural emitters), `wheel_rim` (a cell round a water wheel's hub: never meshed, its model only names the chips it breaks into), `multiblock` (the anchor cell of a structure, carrying the whole volume's pre-rotated model), `multiblock_part` (one of its other cells, solid and occluding but never meshed) or `beam` (a timber beam: an 8 px square beam along the axis its state byte names, plus a same-section stub toward every neighbor beam that points at this cell, so beams join in a T or a + like tree branches, derived at mesh time by `BeamEmitter` from `BeamShape`; needs `facing: "horizontal"` and, to be placed like a log, `axisFromFace`) or `pane` (a 2 px post plus an arm toward every horizontal neighbor that is a pane or a solid full cube, derived at mesh time by `PaneEmitter` from `PaneShape`, never stored; a lone pane is just the post, as in Minecraft; the raycast, outline and body collide with the same arms through `BlockShape`; refuses `hitbox`, `fluid`, `falls`, `stackMax` and `needsSupport`, and a solid pane always collides by its arms); a fluid's, layer block's or pane's model only supplies its tile (and the pane's icon) |
-| `multiblock` | none | required on, and only legal with, `renderer: "multiblock"`: `{"part": "block/<name>", ...}` — the block filling the other cells (which must use `multiblock_part`), and what the structure is built of and reverts to, in one of two forms: a cube, `"source": "block/<name>", "size": n` (2..4, default 2, the kiln), or any shape of any blocks, `"layers": [["SS", "SS"], ...], "key": {"S": "block/<name>"}` (from the ground up, rows from the front back, cells west to east; a space is no part of the structure, a dot must be air). `BlockSchemaParser.ParseMultiblockPlan` -> `BlockType.Multiblock`; the state byte holds each offset in two bits, so no side is longer than 4 cells. The anchor and its part must both set `hasItem: false` (a structure is built, never held), and `cutout`/`translucent`/`fluid` are rejected, since both halves are ordinary opaque solids to everything but the mesher. An optional `boxes` (one `{min, max}` or an array, in volume cell space, authored facing north) gives the structure a shape that does not fill its cells: see "Multiblocks". Both default `occludes` and `light.passes` to **true** (a structure that fills its cells really does cover its neighbors; every shipped one is shaped and sets `occludes` and `castsAO` **false**), and its quads carry no cullface and are lit from the anchor's own cell, so light has to reach that cell or the whole thing renders black. The model is authored in 16 model units a cell (0..32 for a 2x2x2) with the opening on **north**, no `cullface` on any face and no face covering a whole cell plane — see `### Multiblocks` below |
+| `multiblock` | none | required on, and only legal with, `renderer: "multiblock"`: `{"part": "block/<name>", ...}` — the block filling the other cells (which must use `multiblock_part`), and what the structure is built of and reverts to, in one of two forms: a cube, `"source": "block/<name>", "size": n` (2..4, default 2, the kiln), or any shape of any blocks, `"layers": [["SS", "SS"], ...], "key": {"S": "block/<name>"}` (from the ground up, rows from the front back, cells west to east; a space is no part of the structure, a dot must be air). `BlockSchemaParser.ParseMultiblockPlan` -> `BlockType.Multiblock`; the state byte holds each offset in two bits, so no side is longer than 4 cells, but for a front of 5 to 8 with a height of at most 2 (see "Long ones" under "Multiblocks"). The anchor and its part must both set `hasItem: false` (a structure is built, never held), and `cutout`/`translucent`/`fluid` are rejected, since both halves are ordinary opaque solids to everything but the mesher. An optional `boxes` (one `{min, max}` or an array, in volume cell space, authored facing north) gives the structure a shape that does not fill its cells: see "Multiblocks". Both default `occludes` and `light.passes` to **true** (a structure that fills its cells really does cover its neighbors; every shipped one is shaped and sets `occludes` and `castsAO` **false**), and its quads carry no cullface and are lit from the anchor's own cell, so light has to reach that cell or the whole thing renders black. The model is authored in 16 model units a cell (0..32 for a 2x2x2) with the opening on **north**, no `cullface` on any face and no face covering a whole cell plane — see `### Multiblocks` below |
 | `kiln` | none | marks a multiblock anchor as a kiln, which is what gives it `KilnManager`'s fuel, ignition, crucible slot and integrity sweep, and tunes it: `{"fuelCap": n, "meltSpeed": s, "canAlloy": b, "vesselMl": n, "fuels": "<tag>", "bakeCap": n}`, every field optional (`{}` is the plain kiln). `fuelCap` 1..64 (default 4) is how many fuel units the hearth holds, `meltSpeed` above 0 and at most 8 (default 1) divides the melt interval (`KilnProfile.MeltSeconds` = `BaseMeltSeconds / meltSpeed`), `canAlloy` with `vesselMl` (both or neither) makes it a smeltery, its own vessel of that many ml that takes any metal and alloys it, `fuels` names the item tag its hearth burns (default any fuel), `bakeCap` 0..64 the units its bake chamber holds (default 0, none), `bakeSpeed` how many times as fast it bakes (default 1), `reheatCap` 0..64 the cold metal pieces it heats at a time (default 0, none; see "Hot metal") and a smeltery's `carburize` object how it makes steel blooms (`CarburizeProfile`; see "Recipes, cast molds and metalworks"). Compiled into `BlockType.Kiln` (a `KilnProfile`, null on a non-kiln) together with the `KilnLayout` of the anchor's `multiblock.size` (`KilnLayout.ForSize`: 2 is the mud brick kiln's model, 3 the alloy furnace's), so a kiln's model must follow the layout of its size and a size with no kiln layout is refused; an out-of-range value throws naming the file. Only legal on the `multiblock` renderer |
 | `faucet` | false | marks the block a smeltery's faucet: set against an alloy furnace, a right-click pours its picked metal into the cast mold under it (`BlockType.IsFaucet`, see "The alloy furnace") |
 | `bloomery` | none | marks a multiblock anchor as a bloomery (see "The bloomery and the anvil"): `{"oreCap", "fuelCap", "ore", "bloom", "slag"}` (plus an optional `fuels` tag and a `reheatCap`, as on a kiln), caps 1..64 (default 4), the three names required and resolved at load (`BloomeryProfile`, `BlockType.Bloomery`). Only on the `multiblock` renderer, never with `kiln` |
@@ -232,7 +232,8 @@ the sky people's set); a new rock is one line in a family's `rocks`.
 
 ### Multiblocks
 
-A multiblock is **a build of ordinary blocks**, any shape and any mix of them inside 4x4x4 cells, not an entity:
+A multiblock is **a build of ordinary blocks**, any shape and any mix of them inside 4x4x4 cells
+(or up to 8 long and 2 high, see "Long ones"), not an entity:
 the **anchor** holds the `multiblock` block and draws the whole structure, and every other cell of it holds its
 `multiblock_part`, which collides and raycasts but is never meshed. Everything else in the engine keeps seeing plain solid
 cells. (The user's rule: a new structure gets a shape and materials of its own, not one more cube of one block. The
@@ -269,6 +270,13 @@ also why a multiblock face may carry no `cullface` and may not cover a whole cel
 (`ModelBakeSteps.ValidateMultiblockBake`): its quads are culled against nothing and the
 per-corner AO path indexes neighbor deltas by `Chunk.CubeFaces` corner order, which rotation
 breaks, so a multiblock shades flat on every facing.
+
+**Long ones.** A structure of more than 4 cells along its front (`MultiblockPattern.IsLong`, at most `MultiblockShape.MaxLength` 8 by
+`MaxLongHeight` 2 by 4) packs its offsets the other way, `Multiblock.EncodeLongState`: facing in bits 0-1, along the authored front in 2-4, up
+in 5, across in 6-7. Always read a structure's state through its pattern (`StateOf`, `OffsetOf`, `CellOf`), never through `DecodeState`.
+One cell's chunk could be out of view, or its light another, far from the other end, so here every cell meshes **its own piece** of
+the model (`MultiblockSlices.Cut` at the bake, `BlockType.MultiblockCellModels`, `ModelForState`): no element may cross from one cell into the
+next, or lie in a cell that is none of the structure's; the load throws naming the face.
 
 **Shape.** The beehive kiln, shaft bloomery, alloy furnace, riveted boiler and stamp mill all leave
 part of their volume open. Their anchors and parts set `"occludes": false, "castsAO": false` so
@@ -336,6 +344,36 @@ gets `Simulation/Power/MachineStructures` instead, which every `PowerConfig.Swee
 part of such structures (`IsIntact`, `TryResolveAnchor`) and reverts a broken one the same way, freezing while a cell is
 unloaded. A multiblock anchor may carry a `power` object (its axis is the one across its facing): every cell of the
 structure joins its power network through the anchor (`PowerCell.Anchor`), and only the anchor works and draws.
+
+### Museum pedestals
+
+`small_pedestal` (3x1x2, a raptor), `medium_pedestal` (5x1x3, a pterodactyl or a triceratops) and `large_pedestal` (8x1x4 with its corners cut, a
+T-rex): plinths of `stone_bricks`, `oak_planks` and a `bronze_plating` plate, multiblocks like any other, whose models are written by
+`tools/generate-museum-pedestal-models.py`. The anchor's `pedestal` object (`PedestalParser` -> `PedestalProfile`, `BlockType.Pedestal`) names a
+`saveId`, the `space` block, the box `from`..`to` it fills and where the `plate` is.
+
+**The area.** Building one fills that box with `museum_space`: unseen, not solid, never aimed at, and `unbreakable`, so every way a block gets
+into a cell (placing, falling, pouring, growing, spells) finds it taken by the rule it has anyway. Hanging wires (`WireRules`) and
+tracks (`RailwaySystem.RefusalOf`) ask too. It converts only with that box empty but for plants (`MuseumPedestals.HasRoom`).
+`placementRefusal` on a block is what a player is told whose placement it refuses (`PlacementPlanner`).
+
+**What stands on it** is held in the state bytes of the box's first four cells (`MuseumPedestals`): the first has the top bit, the
+pedestal's `saveId` and its facing, the others the dinosaur's `saveId` and a bit for each part. So bones are saved, sent and mirrored as cells are:
+there is no save record, no wire message and nothing a client could disagree about, and a blast that takes the whole plinth leaves
+them. `Update` looks for loaded heads every `MuseumConfig.SweepSeconds` and, on the side that decides, takes down each whose plinth is broken; mining one
+does it at once (`TakeDown`: the space goes, every bone drops, and nothing happens while a part of it is not loaded).
+
+**Clicks** (`PedestalInteraction`, first in `RightClickAction`'s chain after the puzzles, on the plinth or into the space): a part goes in its place and
+the first locks the pedestal to its dinosaur; crouched, everything comes out, into the inventory or at the feet. A client only claims
+the click. A refusal is a toast. The knock is `BlockSounds.InsertWoodGroup`, the dust `PedestalDust`.
+
+**The dinosaurs** are `data/fossils/<name>.json` (`FossilRegistry`, `FossilSkeleton`): `saveId`, `name`, its `pedestal`, the skeleton `model` in
+`models/entity` with where it stands (`at`, `yaw`), and up to 14 `parts`, items each named as its group in the model. Never reorder the
+parts: a save counts them. The models come from `tools/generate-fossil-models.py`, on the living animals' own joints. `FossilPasses` draws them (see `rendering.md`).
+
+**The parts** are found in the rock ("Fossils" in `biomes.md`: `old_bone`, and `<dinosaur>_fossil`, whose loot is one or two of its parts and needs a
+pickaxe). Every part is in the tag `bones` with the plain bone: the recipes that took a bone take any, and the quern grinds any into two
+`bone_meal`, which feeds plants as ash does. `MuseumPedestalTests`, `visual-examples/fossils.json` (`VOXEL_TIME=147`).
 
 ### Building blocks
 

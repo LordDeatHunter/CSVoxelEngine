@@ -174,6 +174,7 @@ Deeper still, about 90 to 180 blocks down, lies the **underground jungle**: one 
 - **Dinosaurs** live here: [raptors](/game/mobs/raptor) that hunt in packs, [pterodactyls](/game/mobs/pterodactyl) that dive at whoever stands in the open, and calm [triceratops](/game/mobs/triceratops) that can be [tamed](/game/farming-and-fishing#a-triceratops).
 - Now and then a [T-rex](/game/bosses#minibosses) sleeps on open ground. Sneak past it, or wake it.
 - Black tar pools and deep mud lie in the floor. They sink you like quicksand.
+- Old skulls and rib cages stick out of its floor and walls: [fossils](/game/places#fossils).
 - Gold is a little more common here than elsewhere, as it is under the desert.
 - There is no built entrance: look for caves that break through its roof and walls.
 

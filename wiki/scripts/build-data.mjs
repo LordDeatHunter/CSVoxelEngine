@@ -475,6 +475,18 @@ faster); there is no such thing as too hot. The top piece of the pile shrinks as
 pile up at the front of the arch: collect them with an empty hand and forge them on an [anvil](/game/blocks/anvil):
 stack them, pick a recipe with a smithing hammer, then hammer it out (see the
 [anvil recipes](/game/reference/crafting#anvil)).`],
+  small_pedestal: ['Fossils', `Shows the bones of a raptor, life-size. Break the [fossils](/game/places#fossils) in the rock with a pickaxe for its parts and
+right-click each onto the pedestal, in any order. The first one settles which dinosaur it will be, and the brass plate says how many
+are missing; while you hold one of its parts the missing ones show as a faint outline. Crouch and right-click takes every bone out.
+Nothing can be built in the space over it, which must be empty when you build it. Break it and all the bones drop.`],
+  medium_pedestal: ['Fossils', `Shows the bones of a pterodactyl or a triceratops, life-size. Break the [fossils](/game/places#fossils) in the rock with a pickaxe for its parts and
+right-click each onto the pedestal, in any order. The first one settles which dinosaur it will be, and the brass plate says how many
+are missing; while you hold one of its parts the missing ones show as a faint outline. Crouch and right-click takes every bone out.
+Nothing can be built in the space over it, which must be empty when you build it. Break it and all the bones drop.`],
+  large_pedestal: ['Fossils', `Shows the bones of a T-rex, life-size. Break the [fossils](/game/places#fossils) in the rock with a pickaxe for its parts and
+right-click each onto the pedestal, in any order. The first one settles which dinosaur it will be, and the brass plate says how many
+are missing; while you hold one of its parts the missing ones show as a faint outline. Crouch and right-click takes every bone out.
+Nothing can be built in the space over it, which must be empty when you build it. Break it and all the bones drop.`],
   coke_oven: ['Dry burning', `Shut away from the air, coal chars into [coke](/game/items/coke) and wood into [charcoal](/game/items/charcoal), and
 nothing else in the game makes coke. Right-click any fuel into the firebox (the bottom layer) and the batch into the
 chamber (anywhere above it); crouch to put in all that fits. Light it with a firestarter. The oven takes a while to heat
