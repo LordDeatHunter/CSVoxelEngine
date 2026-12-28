@@ -32,6 +32,11 @@ public sealed class JungleShrineTests : IDisposable
             var foot = (site.Exit.X - site.Gate.DX, site.Exit.Y + 1, site.Exit.Z - site.Gate.DZ);
             Assert.True(Leads(site, cells, top, foot, doorsOpen: true), $"shrine {site.Key} cannot be walked");
             Assert.False(Leads(site, cells, top, foot, doorsOpen: false), $"shrine {site.Key} can be walked past its doors");
+            // The bolt the doors can be forced by is before whoever comes from below, and nobody else
+            var run = site.Pieces[0];
+            var before = run.Frame.At(0, 0, run.Size - 2);
+            Assert.True(Leads(site, cells, foot, before, doorsOpen: false), $"the bolt of shrine {site.Key} cannot be reached from below");
+            Assert.False(Leads(site, cells, top, before, doorsOpen: false), $"the bolt of shrine {site.Key} can be reached from above");
         }
     }
 
@@ -78,7 +83,7 @@ public sealed class JungleShrineTests : IDisposable
         return false;
 
         bool IsOpen(int x, int y, int z) => cells.TryGetValue((x, y, z), out var id)
-            ? id == ShrinePalette.Door ? doorsOpen : !BlockType.IsSolid(id)
+            ? id == ShrinePalette.Door || id == ShrinePalette.DoorBolt ? doorsOpen : !BlockType.IsSolid(id)
             : y >= site.Temple.Y && site.Bounds.Holds(x, y, z);
     }
 }

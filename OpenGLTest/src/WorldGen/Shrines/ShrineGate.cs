@@ -157,11 +157,12 @@ internal static class ShrineGate
             if (h == RoomHeight) canvas.Set(at, Math.Abs(u) == 7 || v == 0 ? ShrinePalette.Fret : ShrinePalette.Stone);
             else if (v >= -1)
             {
-                if (h == RoomHeight - 1) canvas.Set(at, v == 0 && u % 3 == 0 ? ShrinePalette.Carved : ShrinePalette.Stone);
+                if (h == RoomHeight - 1 && v == 0 && u % 3 == 0) ShrineCarvings.InRow(canvas, frame, u, h, v);
+                else if (h == RoomHeight - 1) canvas.Set(at, ShrinePalette.Stone);
                 else if (v == 0 && Math.Abs(u) is 3 or 6) canvas.Set(at, ShrinePalette.Pillar);
                 else canvas.Clear(at);
             }
-            else if (v == -2 && h == 2 && Math.Abs(u) is 3 or 5) canvas.Set(at, ShrinePalette.Carved);
+            else if (v == -2 && h == 2 && Math.Abs(u) is 3 or 5) ShrineCarvings.InRow(canvas, frame, u, h, v);
             else canvas.Wall(at, 0.15f);
         }
     }
@@ -193,13 +194,16 @@ internal static class ShrineGate
         {
             var edge = Math.Abs(u) == 5 || v == -1;
             if (edge && h == RoomHeight + 2) canvas.Set(frame.At(u, h, v), ShrinePalette.Fret);
-            else if (v == -1 && u % 2 == 0) canvas.Set(frame.At(u, h, v), ShrinePalette.Carved);
+            else if (v == -1 && u % 2 == 0) ShrineCarvings.InRow(canvas, frame, u, h, v);
             else canvas.Wall(frame.At(u, h, v), 0.35f);
         }
         for (var u = -3; u <= 3; u++)
         for (var h = RoomHeight + 3; h <= Top; h++)
-            if (h < Top || Math.Abs(u) <= 1)
-                canvas.Set(frame.At(u, h, -4), h == RoomHeight + 4 && u % 2 == 0 ? ShrinePalette.Carved : ShrinePalette.Fret);
+        {
+            if (h == Top && Math.Abs(u) > 1) continue;
+            if (h == RoomHeight + 4 && u % 2 == 0) ShrineCarvings.Mask(canvas, frame.At(u, h, -4), frame.DX, frame.DZ);
+            else canvas.Set(frame.At(u, h, -4), ShrinePalette.Fret);
+        }
     }
 
     /// <summary>Clears the waystone's room and its doorway and sets it out. Returns the waystone's lower cell.</summary>
@@ -222,7 +226,7 @@ internal static class ShrineGate
         foreach (var u in (ReadOnlySpan<int>)[-RoomHalf - 1, RoomHalf + 1])
         {
             canvas.Set(frame.At(u, RoomHeight - 1, v), ShrinePalette.Fret);
-            if (Math.Abs(v - StoneV) == 2) canvas.Set(frame.At(u, 2, v), ShrinePalette.Carved);
+            if (Math.Abs(v - StoneV) == 2) ShrineCarvings.Mask(canvas, frame.At(u, 2, v), -frame.DZ, frame.DX);
         }
 
         // A dais of steps, one row higher where the stone's halves would lie in two chunks

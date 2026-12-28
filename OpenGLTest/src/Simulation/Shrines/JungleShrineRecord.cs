@@ -18,7 +18,8 @@ public sealed class JungleShrineRecord
     /// <summary>The record's key: the shrine's placement cell.</summary>
     public (int CellX, int CellZ) Key => Site.Key;
 
-    /// <summary>Whether its bowls were filled right: the doors sink away for good and every block of it is mineable.</summary>
+    /// <summary>Whether its bowls were filled right or its lower door was forced: the doors sink away for
+    /// good and every block of it is mineable.</summary>
     public bool Opened { get; internal set; }
 
     /// <summary>The lairs (indices into <see cref="ShrineFeatures.Lairs"/>) whose beast has stirred.</summary>
@@ -29,6 +30,9 @@ public sealed class JungleShrineRecord
 
     /// <inheritdoc cref="DoorRow"/>
     internal float DoorSeconds { get; set; }
+
+    /// <summary>Seconds until the bolt of its lower door can be heaved again.</summary>
+    internal float HeaveSeconds { get; set; }
 
     /// <summary>The dart masks under way, by their index in <see cref="ShrineFeatures.Masks"/>.</summary>
     internal DartRows<int> Darts { get; } = new();

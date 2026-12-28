@@ -726,10 +726,18 @@ runs through.
 
 **Looks.** One to three tiers (`ShrineTempleShape`), a closed chamber or an open one on pillars, about half of them with one corner fallen in.
 Blocks: `shrine_stone` with its cracked, mossy, carved and fret kinds, stairs, slab and pillar, all craftable from stone bricks and a vine
-(recipes `shrine_*`), and `strangler_root` and vines hung over them. Tiles: `tools/generate-jungle-shrine-art.py`.
+(recipes `shrine_*`), and `strangler_root` and vines hung over them. Tiles: `tools/generate-jungle-shrine-art.py`. The carved stone has masks on
+two sides and serpents on the other two; its stage is the way it is turned (`stageFromLook`: a serpent toward whoever places it), and
+`shrine_stone_carved_mirrored` has the serpents looking the other way. `ShrineCarvings` turns every one worldgen sets, the same for all four
+facings: a mask in the middle of a row, the serpents beside it looking in to it, so the two at the foot of the stairs look at each other.
 
 **The way down.** Up to three rooms of dart masks, spikes or a nest (`ShrineRooms`), then the puzzle room, the doors, the treasure room, doors again
 and the waystone's room in the lower shrine. The doors on both sides of the treasure open together.
+
+**Forcing it from below** (`Simulation/Shrines/DoorBolt`). The middle of the lower door holds a bolt (`shrine_door_bolt`, `ShrineFeatures.Bolt`). A
+click heaves it up a notch (its stage), at most one every `HeaveSeconds`, and past the last notch the shrine opens just as the bowls open it. Only the
+lower door has one, so it is reached from the lower shrine alone. A shut door from a chunk saved before there were bolts gets one when a player comes
+into the shrine (`DoorBolt.Fit`).
 
 **The puzzle** (`ShrineNumbers`, `Simulation/Shrines/ShrineBowls`). Three offering bowls stand in a row, each under a tablet with its number (a
 dot is one, a bar is five). A click on a bowl passes one stone to the next bowl, a sneaking click to the one before. Stones never enter or leave the room and there are as
@@ -738,11 +746,11 @@ a bowl's cell was changed by anything else, the count is put right before the ne
 
 **Living side.** `JungleShrineManager` (built by `World`, ticked from `MobDirector` on authoritative worlds) keeps a `JungleShrineRecord` per
 shrine somebody came near. It passes the stones, runs the dart masks and spike tiles by the pyramids' rules (`Simulation/Traps`,
-`TrapConfig`), raises a nest's beasts once when a player comes within `WakeBlocks`, and when all bowls are right marks the shrine opened and
+`TrapConfig`), raises a nest's beasts once when a player comes within `WakeBlocks`, and when all bowls are right or the bolt is up marks the shrine opened and
 sinks its doors row by row (a chunk that was not loaded then is caught up when it is). **The lock:** every `siteLocked` block of it is
 unbreakable until then, its waystone too, which works for travelers all the same. Records are saved (`StationSaveData.JungleShrines`: opened, woken
 nests) and the opened shrines' boxes ride the station snapshot (protocol 268), kept by `OpenedSites`, which the pyramids use too. A client only
-claims the click on a bowl (`TryUse`); the server's replay of it decides, and the bowls' states come back as ordinary cells. No hostile mob
+claims the click on a bowl or the bolt (`TryUse`); the server's replay of it decides, and the bowls' and the bolt's states come back as ordinary cells. No hostile mob
 spawns inside by itself (`MobCaps.AllowsNaturalSpawnAt`), and no dinosaur within `DinosaurSpawnConfig.ShrineClearBlocks` of the lower building.
 
 **Loot.** `shrine_room` in the side rooms and `shrine_treasure` in the treasure room: gold, gems, an orb or a focus ring, a rare trinket, the
@@ -750,7 +758,8 @@ jungle's seeds and food, and one time in twenty-five the giant banana peel. Urns
 
 **Finding one.** `/locate jungle_shrine` (`StructureLocator.TryFindShrine`, in the background) and the map mark (see "Dungeon marks" in
 `player-systems.md`). Tests: `JungleShrineTests` (the way can be walked, and only through the doors; whole in its chunks),
-`JungleShrineManagerTests`. Scenario: `visual-examples/jungle-shrine.json` (`VOXEL_TIME=147`, seed 1337).
+`JungleShrineManagerTests`. Scenarios: `visual-examples/jungle-shrine.json` and
+`jungle-shrine-bolt.json` (the carved pairs and the bolt; both `VOXEL_TIME=147`, seed 1337).
 
 ### Desert pyramids
 

@@ -1,7 +1,8 @@
-"""Generates the jungle shrines' placeholder tiles and the offering bowl's models (WorldGen/Shrines, Simulation/Shrines).
+"""Generates the jungle shrines' placeholder tiles and the models of the offering bowl and the door bolt (WorldGen/Shrines, Simulation/Shrines).
 
 Writes the 32x32 tiles shrine_*.png, strangler_root.png and waystone_jungle_*.png to OpenGLTest/assets/textures/blocks and the
-bowl holding 0 to 12 stones to OpenGLTest/assets/models/block/shrine_bowl_<count>.json, and the map icon ui/map/jungle_shrine.png. Every tile is painted as a relief: a
+bowl holding 0 to 12 stones to OpenGLTest/assets/models/block/shrine_bowl_<count>.json, the bolt's notches
+to shrine_door_bolt_<notch>.json, and the map icon ui/map/jungle_shrine.png. Every tile is painted as a relief: a
 mask says what stands out, and light from the upper left picks the shade out of one fixed ramp, so the set reads as one stone.
 Only the palettes below, no blends. The emissive masks come from tools/generate-emissive-masks.py. Run from the repo root:
   python tools/generate-jungle-shrine-art.py [sheet.png]
@@ -195,8 +196,13 @@ def face(seed, mouth_open=False):
     return t
 
 
-def serpent(seed):
-    """The feathered serpent's head from the side: a ruff of feathers, a curled snout, an open jaw with its fangs."""
+def serpent(seed, mirrored_head=False):
+    """The feathered serpent's head from the side: a ruff of feathers, a curled snout, an open jaw with its fangs. It looks to
+    the right, or to the left when mirrored, lit from the upper left either way."""
+    def boxes(*rects):
+        mask = globals()["boxes"](*rects)
+        return mask[:, ::-1] if mirrored_head else mask
+
     head = boxes((8, 9, 14, 24), (8, 9, 27, 14), (24, 6, 28, 11), (8, 20, 26, 24))
     fangs = boxes((22, 15, 23, 17), (18, 15, 18, 16), (21, 18, 21, 19))
     feathers = boxes((3, 5, 6, 7), (2, 10, 6, 12), (2, 15, 6, 17), (2, 20, 6, 22), (3, 25, 6, 27), (9, 4, 11, 7),
@@ -302,6 +308,58 @@ def door(seed):
     t.paint(disc(15, 15, 4.5), 2, 2)
     t.paint(disc(14, 13.5, 2), 2, 3)
     return t
+
+
+def bolt_back(seed):
+    """The stone behind the door's bolt: the slot it is heaved up in, a notch cut for every heave."""
+    slot = boxes((12, 3, 19, 28))
+    notches = boxes(*((x, y, x + 3, y + 1) for y in range(5, 28, 4) for x in (8, 20)))
+    t = Tile(seed).carve(~(slot | notches) & boxes((2, 1, 29, 30)), depth=2)
+    t.paint(slot, 0, 0)
+    t.paint(notches, 2, 1)
+    return t
+
+
+def bolt_bar(seed):
+    """The bolt itself: a worn stone bar with a band of jade at each end, bright where hands take hold of it."""
+    t = Tile(seed).slab(0, 0, 31, 31)
+    for x in (2, 27):
+        t.paint(boxes((x, 0, x + 2, 31)), 2, 2)
+        t.paint(boxes((x, 0, x, 31)), 2, 3)
+    t.paint(boxes((9, 3, 22, 5), (9, 13, 22, 14)), 0, 6)
+    return t
+
+
+def bolt_model(notch):
+    """The door's bolt heaved `notch` notches up: a block recessed on every side, with the bar standing out of the recess."""
+    sides = ("north", "south", "west", "east")
+
+    def box(lo, hi, faces):
+        return {"from": lo, "to": hi, "faces": faces}
+
+    low = 2 + notch * 2
+    ends = {"up": {"texture": "#door", "cullface": "up"}, "down": {"texture": "#door", "cullface": "down"}}
+    bar = {"texture": "#bar", "uv": [0, 0, 16, 8]}
+    top = {"texture": "#bar", "uv": [0, 0, 16, 2]}
+    end = {"texture": "#bar", "uv": [6, 0, 8, 8]}
+
+    def across(z0, z1, front):
+        return box([1, low, z0], [15, low + 3, z1], {front: bar, "up": top, "down": top, "west": end, "east": end})
+
+    def along(x0, x1, front):
+        return box([x0, low, 1], [x1, low + 3, 15], {front: bar, "up": top, "down": top, "north": end, "south": end})
+
+    return {
+        "textures": {"particle": "shrine_door", "door": "shrine_door", "back": "shrine_door_bolt_back", "bar": "shrine_door_bolt_bar"},
+        "elements": [
+            box([0, 0, 0], [16, 1, 16], {**ends, **{side: {"texture": "#door", "uv": [0, 15, 16, 16], "cullface": side} for side in sides},
+                                         "up": {"texture": "#door"}}),
+            box([0, 15, 0], [16, 16, 16], {**ends, **{side: {"texture": "#door", "uv": [0, 0, 16, 1], "cullface": side} for side in sides},
+                                           "down": {"texture": "#door"}}),
+            box([2.5, 1, 2.5], [13.5, 15, 13.5], {side: {"texture": "#back", "uv": [0, 1, 16, 15]} for side in sides}),
+            across(0.25, 2.5, "north"), across(13.5, 15.75, "south"), along(0.25, 2.5, "west"), along(13.5, 15.75, "east"),
+        ],
+    }
 
 
 def tablet(seed, number):
@@ -414,6 +472,7 @@ def bowl_model(count):
 
 
 BOWL_STONES = 12
+BOLT_NOTCHES = 6
 TABLET_NUMBERS = range(1, 10)
 
 
@@ -465,6 +524,7 @@ def main():
         "shrine_stone_cracked": cracked(masonry(11), 5),
         "shrine_stone_face": face(31),
         "shrine_stone_serpent": serpent(37),
+        "shrine_stone_serpent_mirrored": serpent(37, mirrored_head=True),
         "shrine_stone_fret": fret(41),
         "shrine_pillar": pillar(43),
         "shrine_pillar_top": pillar_top(47),
@@ -475,6 +535,8 @@ def main():
         "shrine_spikes": spikes(59),
         "shrine_dart_mask": face(31, mouth_open=True),
         "shrine_door": door(61),
+        "shrine_door_bolt_back": bolt_back(101),
+        "shrine_door_bolt_bar": bolt_bar(103),
         "shrine_legend": legend(67),
         "shrine_pebble": pebble(71),
         "strangler_root": strangler_root(73),
@@ -489,6 +551,9 @@ def main():
     for count in range(BOWL_STONES + 1):
         text = json.dumps(bowl_model(count), indent=1)
         (MODELS / f"shrine_bowl_{count}.json").write_bytes(text.replace("\n", "\r\n").encode() + b"\r\n")
+    for notch in range(BOLT_NOTCHES):
+        text = json.dumps(bolt_model(notch), indent=1)
+        (MODELS / f"shrine_door_bolt_{notch}.json").write_bytes(text.replace("\n", "\r\n").encode() + b"\r\n")
     map_icon().save(MAP_ICON)
     print(f"wrote {len(tiles)} tiles and {BOWL_STONES + 1} bowls")
 

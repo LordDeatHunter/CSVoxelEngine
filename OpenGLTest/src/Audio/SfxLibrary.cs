@@ -141,6 +141,8 @@ public static class SfxLibrary
     // The pyramid's traps: a plate giving under a foot, a dart leaving its pipe, spikes shivering in their holes and coming
     // up, a cracked floor deciding and going, sand coming down (one row of hatches), the boulder let go and a stretch of its roll
     public const string PuzzleSolvedGroup = "garden_puzzle_solved";
+    /// <summary>A stone dragged a hand's breadth and knocking home: a garden's pull stone, a shrine's door bolt.</summary>
+    public const string GardenPullStoneGroup = "garden_pull_stone";
     public const string TrapClickGroup = "trap_click";
     public const string TrapDartGroup = "trap_dart";
     public const string TrapRattleGroup = "trap_rattle";

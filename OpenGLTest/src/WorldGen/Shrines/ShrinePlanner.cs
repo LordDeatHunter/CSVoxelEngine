@@ -73,6 +73,7 @@ internal static class ShrinePlanner
             if (piece.IsPassage) ShrineRooms.OpenPassage(canvas, piece);
         ShrineRooms.HangDoor(canvas, pieces[0], features);
         ShrineRooms.HangDoor(canvas, pieces[2], features);
+        ShrineRooms.SetBolt(canvas, pieces[0], features);
         return new JungleShrineSite(cellX, cellZ, shape, route.Temple, gate, pieces, features, canvas);
     }
 }

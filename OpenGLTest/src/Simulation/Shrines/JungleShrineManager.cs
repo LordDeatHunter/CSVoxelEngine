@@ -23,6 +23,8 @@ namespace VoxelEngine.Simulation.Shrines;
 /// <list type="bullet">
 /// <item>passes the stones of its bowls as players click them (<see cref="TryUse"/>, <see cref="ShrineBowls"/>), and when
 /// each bowl holds the number on its tablet opens the shrine for good: its doors sink away row by row;</item>
+/// <item>heaves the bolt of its lower door up a notch at a click (<see cref="DoorBolt"/>), the other way to open it, for whoever
+/// comes from below;</item>
 /// <item>runs its dart masks and spike tiles under players' steps (<c>Simulation/Traps</c>, the pyramids' rules);</item>
 /// <item>raises the beasts of a nest once, when a player first comes within <see cref="JungleShrineConfig.WakeBlocks"/>.</item>
 /// </list>
@@ -43,6 +45,8 @@ public sealed class JungleShrineManager(TowerBlockWriter? writer, CaveMobManager
     private readonly List<Mob> _nearMobs = [];
     // The stones clicked since the last frame, passed when the writer's budget is fresh, so none is ever half passed
     private readonly List<(JungleShrineRecord Record, int Bowl, bool Back)> _passes = [];
+    // The shrines whose bolt was clicked since the last frame
+    private readonly List<JungleShrineRecord> _heaves = [];
     private float _scanTimer;
 
     /// <summary>Every tracked shrine.</summary>
@@ -78,17 +82,19 @@ public sealed class JungleShrineManager(TowerBlockWriter? writer, CaveMobManager
     public bool IsOpened((int CellX, int CellZ) key) => _records.TryGetValue(key, out var record) && record.Opened;
 
     /// <summary>
-    /// A right-click of <paramref name="player"/>, claimed when it is aimed at an offering bowl of a shrine not opened yet: a
-    /// stone goes to the next bowl, sneaking to the one before. A client only claims it, and its server's replay of the
-    /// click decides.
+    /// A right-click of <paramref name="player"/>, claimed when it is aimed at an offering bowl of a shrine not opened yet
+    /// (a stone goes to the next bowl, sneaking to the one before) or at the bolt of its lower door. A client only claims
+    /// it, and its server's replay of the click decides.
     /// </summary>
     internal bool TryUse(PlayerContext player, float maxDistance, ChunkManager chunks)
     {
         if (!player.Raycast(maxDistance, chunks, out var hit, out _)) return false;
         var (x, y, z) = hit.BlockCell();
-        if (!chunks.TryGetCell(x, y, z, out var id, out _) || id != ShrinePalette.Bowl || !IsLocked(x, y, z)) return false;
-        if (writer != null && JungleShrinePlacement.TryFindHolding(x, y, z, out var site))
-            Pass(Track(site), site.Features.Bowls.IndexOf((x, y, z)), player.IsSneaking);
+        if (!chunks.TryGetCell(x, y, z, out var id, out _) || id != ShrinePalette.Bowl && id != ShrinePalette.DoorBolt
+            || !IsLocked(x, y, z)) return false;
+        if (writer == null || !JungleShrinePlacement.TryFindHolding(x, y, z, out var site)) return true;
+        if (id == ShrinePalette.DoorBolt) _heaves.Add(Track(site));
+        else Pass(Track(site), site.Features.Bowls.IndexOf((x, y, z)), player.IsSneaking);
         return true;
     }
 
@@ -105,6 +111,7 @@ public sealed class JungleShrineManager(TowerBlockWriter? writer, CaveMobManager
         if (writer == null) return;
         writer.BeginFrame();
         PassStones(chunks);
+        HeaveBolts(chunks);
         _scanTimer -= deltaTime;
         if (_scanTimer <= 0f)
         {
@@ -112,13 +119,14 @@ public sealed class JungleShrineManager(TowerBlockWriter? writer, CaveMobManager
             foreach (var target in targets)
             {
                 var (x, y, z) = target.Eye.BlockCell();
-                if (JungleShrinePlacement.TryFindHolding(x, y, z, out var site)) Track(site);
+                if (JungleShrinePlacement.TryFindHolding(x, y, z, out var site)) DoorBolt.Fit(writer, Track(site));
             }
         }
 
         _nearMobs.Clear();
         foreach (var record in _records.Values)
         {
+            record.HeaveSeconds -= deltaTime;
             SinkDoors(record, deltaTime);
             if (!AnyNear(record.Site.Bounds, targets)) continue;
             CollectMobs(record.Site.Bounds, mobs);
@@ -146,6 +154,20 @@ public sealed class JungleShrineManager(TowerBlockWriter? writer, CaveMobManager
         _passes.Clear();
     }
 
+    private void HeaveBolts(ChunkManager chunks)
+    {
+        foreach (var record in _heaves)
+        {
+            if (record.Opened || record.HeaveSeconds > 0f) continue;
+            var outcome = DoorBolt.Heave(chunks, writer!, record.Site.Features.Bolt);
+            if (outcome == DoorBolt.Outcome.Waits) continue;
+            record.HeaveSeconds = JungleShrineConfig.HeaveSeconds;
+            Sound(SfxLibrary.GardenPullStoneGroup, record.Site.Features.Bolt);
+            if (outcome == DoorBolt.Outcome.Free) Open(record);
+        }
+        _heaves.Clear();
+    }
+
     /// <summary>Opens the shrine for good: the lock lifts and its doors begin to sink.</summary>
     internal void Open(JungleShrineRecord record)
     {
@@ -168,6 +190,9 @@ public sealed class JungleShrineManager(TowerBlockWriter? writer, CaveMobManager
             {
                 var (x, y, z) = doors[door + record.DoorRow * DoorWidth + i];
                 var result = writer!.TryClear(x, y, z, ShrinePalette.Door);
+                // The bolt's cell holds plain door where the bolt was never fitted
+                if (result == TowerWriteResult.Gone && (x, y, z) == record.Site.Features.Bolt)
+                    result = writer.TryClear(x, y, z, ShrinePalette.DoorBolt);
                 settled &= result.IsSettled();
                 written |= result == TowerWriteResult.Written;
             }

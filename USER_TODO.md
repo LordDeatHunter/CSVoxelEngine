@@ -574,13 +574,16 @@ it when the last of them is hand-drawn, and never run it over a hand-edited file
 
 All from `tools/generate-jungle-shrine-art.py`; delete it when they land. 32x32, one weathered gray-green limestone ramp with moss and jade.
 
-- [ ] **Shrine stone** — `blocks/shrine_stone.png`, `_cracked`, `_mossy`, `_face` and `_serpent` (the carved block), `_fret`, and
+- [ ] **Shrine stone** — `blocks/shrine_stone.png`, `_cracked`, `_mossy`, `_face`, `_serpent` and `_serpent_mirrored` (the carved
+  blocks; the mirrored head keeps the light from the upper left), `_fret`, and
   `shrine_pillar.png` with `_top`. They tile with each other, so keep the joints where they are.
 - [ ] **Traps and floor** — `shrine_tile.png`, `shrine_pressure_tile.png`, `shrine_spike_trap.png`, `shrine_spike_trap_armed.png`,
   `shrine_spikes.png`, `shrine_dart_mask.png`. The pressure tile has to be told from the plain one at a careful look.
 - [ ] **The puzzle** — `shrine_legend.png` (says without words that a stone goes from one bowl to the next), `shrine_tablet_<number>.png`
   (a dot is one, a bar is five; easy to read), `shrine_door.png`, `shrine_pebble.png` and the models `models/block/shrine_bowl_<0..12>.json` (each stone
   stays countable from above).
+- [ ] **The door bolt** — `shrine_door_bolt_back.png`, `shrine_door_bolt_bar.png` and the models `models/block/shrine_door_bolt_<0..5>.json` (the
+  bar one notch higher in each; it has to read as something to heave up by hand).
 - [ ] **Serpent Waystone** — `waystone_jungle_stone.png`, `waystone_jungle_runes.png`, `waystone_jungle_runes_upper.png`, their emissive masks
   from `tools/generate-emissive-masks.py` (green >= 170).
 - [ ] **Strangler root** — `strangler_root.png`, hung flat on walls.
