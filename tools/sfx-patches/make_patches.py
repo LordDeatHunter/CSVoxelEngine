@@ -873,6 +873,24 @@ def _(i, k):
     return p
 
 
+@group("museum_complete", 1, -18)
+def _(i, k):
+    # A finished dinosaur: a small pleased "ta-da" on a mallet instrument - three quick notes up a major chord, then the
+    # octave struck with its third and left to ring, a soft wooden knock under the first and a little glitter on the last
+    root = 659.25  # E5
+    step = lambda id, semitones, at, gain, damp: [
+        L(id, modal("wood", 0.3, 0.55, damp, hz=round(root * 2 ** (semitones / 12), 2), modes=6), gain=gain, start=at),
+        L(id + "_ring", modal("bell", 0.15, 0.45, damp + 0.2, hz=round(2 * root * 2 ** (semitones / 12), 2), modes=5),
+          gain=gain - 9, start=at)]
+    return patch("", [
+        thud(220, 70, -12),
+        *step("do", 0, 0, -3, 0.35), *step("mi", 4, 95, -3, 0.35), *step("sol", 7, 190, -2, 0.3),
+        *step("top", 12, 330, 0, 0.1), *step("third", 16, 345, -5, 0.15),
+        L("glitter", parts("ping", env([(0, 40), (350, 0)]), (4500, 9000), (10, 40)), env([(0, 1), (420, 0)], "linear"), -22,
+          start=350),
+    ], seed=541, master=[hp(150), rev(0.2, 0.12, 450)])
+
+
 @group("waystone_travel", 1, -17)
 def _(i, k):
     # After CC0 warp and spell whooshes (freesound 735062, 876167, 683178): air that swells for half a second while
