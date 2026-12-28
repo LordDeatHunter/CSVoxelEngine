@@ -139,11 +139,9 @@ public sealed class MuseumPedestals(ChunkManager chunks, FluidManager fluids)
     /// dinosaur. False, with nothing changed, when it does not belong there or is there already.</summary>
     internal bool TrySet(Pedestal pedestal, ushort itemId)
     {
-        if (Read(pedestal.Type, pedestal.Anchor, pedestal.Facing) is not { } now || FossilRegistry.OfPart(itemId) is not { } skeleton) return false;
-        if (skeleton.PedestalId != now.Type.Id || (now.Skeleton != null && now.Skeleton != skeleton)) return false;
-        var bit = skeleton.BitOf(itemId);
-        if ((now.Bones & bit) != 0) return false;
-        WriteBones(now, skeleton.SaveId, now.Bones | bit);
+        if (Read(pedestal.Type, pedestal.Anchor, pedestal.Facing) is not { } now || FossilRegistry.OfPart(itemId) is not { } skeleton
+            || now.RefusalOf(itemId) != null) return false;
+        WriteBones(now, skeleton.SaveId, now.Bones | skeleton.BitOf(itemId));
         return true;
     }
 

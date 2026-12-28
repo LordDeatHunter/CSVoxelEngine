@@ -833,8 +833,8 @@ vanished. `visual-examples/selection-pulse.json` (`VOXEL_TIME=147`).
 
 **Museum skeletons.** `FossilPasses` draws what stands on the museum pedestals (see "Museum pedestals" in `content-blocks-items.md`) in the
 entity pass, instanced: one still mesh a part (`FossilMeshes`), a finished skeleton as a single mesh, each lit at its own middle, seen as far as
-its chunks are loaded and in the shadow maps too. With a part in hand the missing ones near by show as a faint pale body
-(`RenderMissing`, after the clouds). `PedestalPlateRenderer` writes the plates (`WorldTextBatch`).
+its chunks are loaded and in the shadow maps too. With a part in hand, each pedestal near by that would take it shows that part
+alone, faint and pale, in its place (`RenderHeld`, after the clouds). `PedestalPlateRenderer` writes the plates (`WorldTextBatch`).
 
 **One outline round a whole object.** Whatever fills several cells is outlined as one shape, with no line where two of its
 cells or boxes meet (`Interaction/Outlines/OutlineShape`, GL-free): the edges of the union of all its boxes

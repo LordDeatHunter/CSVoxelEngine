@@ -1063,7 +1063,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         SwarmPass.cs           # the insects of called swarms, instanced: the scarab, the locust and its beating wings
         StatuePasses.cs        # the garden statues' figures over their plinth blocks, what they hold, the pieces of broken ones;
                                #   Gather serves the camera and the shadow pass
-        FossilPasses.cs        # the skeletons on the museum pedestals, instanced, their shadows, and the missing bones' faint outline
+        FossilPasses.cs        # the skeletons on the museum pedestals, instanced, their shadows, and the faint preview of the part in hand
         FossilMeshes.cs        # a skeleton's meshes: one for each part and one for the whole of it
         EntOakPasses.cs        # the oaks the sleeping forest ents pass for: built on a worker, kept in step with the world and the
                                #   leaf style, drawn for the camera, the near shadow map and the mirror

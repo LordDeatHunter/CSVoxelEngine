@@ -56,6 +56,10 @@ pointer, and a step that does not open it stops the run), `type` the digits of `
 (`one`, `half`, `all`, `cancel`, `confirm`) or `wheel` it `"row"` notches; `visual-examples/amount-menu.json` films a take, a
 deposit and a Ctrl+Q throw.
 
+`panelinput` (`{ "op": "panelinput", "action": "click", "hold": "shift" }`) works the open [E] panel at the `hover` pointer through the
+handlers a player's hand reaches: `click` (with `"hold"` `shift` or `ctrl`), `press` and `release` (a drag when a `hover` between them
+moved the pointer) and `key`, the number key of the 1-based hotbar `"slot"`; `visual-examples/creative-chest.json` uses each.
+
 `book` (`{ "op": "book", "action": "hold" }`) drives the held Codex Arcana or Field Guide (it must be in hand: give it last, into the
 selected slot): `hold` and `release` press and let go of right-click as `BookHold` reads it (the hold runs from
 `LocalPlayer.UpdatePlayerModel`, so the scan fills in a scenario); `menu` opens the menu on `"page"` `aspects`, `study`
