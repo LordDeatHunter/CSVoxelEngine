@@ -295,6 +295,15 @@ internal static class ChunkTerrainFill
             SulfurDeposits.StampScorch(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.Sulfur);
 
+        // A bamboo grove's litter and culms, before the trees, so a crown at its edge keeps out of them
+        if (Admits(stampGates, BambooStamp.WriteBand(column), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            BambooStamp.Stamp(blocks, ref state, column, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.Bamboo);
+
         // Every species (cacti included) stamps here, wood and leaves with their state bytes.
         // Through a local: a ref to the volatile field is refused, and nothing else can see the
         // chunk until IsBlockDataReady flips below.

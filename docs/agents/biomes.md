@@ -1867,6 +1867,20 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   least one half; `LushnessAt` gives the 0..1 value) is the tag a spawn rule targets; it is a pure function of
   position and seed, so the server and every client agree. 
   `visual-examples/oasis.json` (`VOXEL_TIME=200`) films the site at (275, 383), the nearest to spawn.
+- **Bamboo forests** (`BambooGroves` decides where, `BambooStamp` grows them, stage `Bamboo` before the trees; Dynamic only,
+  tuning and the switch `BambooGroves` in `BambooConfig`): a mini-biome inside the jungle and the warm wet forest at its edge.
+  At most one per `CellBlocks` cell, on the first of `SiteAttempts` spots whose jungle weight, relief, dryness and
+  clearance (the `FeatureExclusion` and structure footprints, spires, arches, waterfalls, monoliths, anomalies) allow it; it
+  keeps `CellMargin` from its cell's edge, so no chunk column ever meets two. A grove is a `LobedOutline` of culms one block
+  apart at their thickest (`SparseShare..DenseShare` by a slow wave), lower and thinner toward the edge (`EdgeFade`), cut by
+  two crossing families of winding ways `PathHalfWidth` to each side and a glade in the middle, on a floor of `bamboo_litter`
+  that frays into the host's grass. `TreeGenerator.SpeciesAt` grows nothing in one. The stored biome stays the host's:
+  `BambooGroves.IsGrove(x, z)` (pure, any thread) is the tag the panda's spawn rule and the X overlay's biome name read.
+  The `bamboo` block is a culm piece whose state is its form (bare, side leaves, crown) times its place in the cell (five);
+  `needsSupport` with a `supportKin` of its own brings everything above a cut down. It splits into a branch and chars into
+  charcoal; nothing regrows it. Models and tiles: `tools/generate-bamboo-art.py`. The far LOD shows the real blocks
+  (`DistantTerrainFill` stamps it too). `BambooGroveTests`, a `StampGateTests` row; `visual-examples/bamboo-grove.json`
+  films the one of radius 35 at (-565, 252) in seed 42.
 - **Cenotes** (`CenoteGenerator`, Dynamic only, stage `Cenotes` after the meteors, tuning `WorldFeatureConfig.Cenote*`): a
   round sinkhole in the jungle or the savanna, one per 128-block cell at most (chance 0.8, salt 0x5E84), on dry ground whose
   rim ring stays within `CenoteMaxStep` of the center and clear of the `FeatureExclusion` footprints. It is cut from the
