@@ -1,0 +1,699 @@
+{
+  "name": "ostrich_ambient_2",
+  "seed": 2402,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "boom0",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 70,
+            "depth": 3.8699999999999997
+          },
+          "base": 129
+        },
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              -4
+            ],
+            [
+              50.0,
+              0
+            ],
+            [
+              175.0,
+              0
+            ],
+            [
+              250,
+              -3
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 1100,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.9,
+          "bands": [
+            {
+              "hz": 190,
+              "q": 1.4,
+              "gain_db": 4
+            },
+            {
+              "hz": 380,
+              "q": 1.8,
+              "gain_db": 0
+            },
+            {
+              "hz": 640,
+              "q": 2.4,
+              "gain_db": -7
+            },
+            {
+              "hz": 1300,
+              "q": 3,
+              "gain_db": -20
+            }
+          ]
+        },
+        {
+          "type": "shaper",
+          "drive_db": 7,
+          "curve": "tanh"
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 55,
+              "depth": 3
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            150.0,
+            0.8
+          ],
+          [
+            250,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "boom0_air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -18,
+      "fx": [
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.9,
+          "bands": [
+            {
+              "hz": 190,
+              "q": 1.4,
+              "gain_db": 4
+            },
+            {
+              "hz": 380,
+              "q": 1.8,
+              "gain_db": 0
+            },
+            {
+              "hz": 640,
+              "q": 2.4,
+              "gain_db": -7
+            },
+            {
+              "hz": 1300,
+              "q": 3,
+              "gain_db": -20
+            }
+          ]
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            150.0,
+            0.8
+          ],
+          [
+            250,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "boom390",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 70,
+            "depth": 3.96
+          },
+          "base": 132
+        },
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              -4
+            ],
+            [
+              50.0,
+              0
+            ],
+            [
+              175.0,
+              0
+            ],
+            [
+              250,
+              -3
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 1100,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.9,
+          "bands": [
+            {
+              "hz": 190,
+              "q": 1.4,
+              "gain_db": 4
+            },
+            {
+              "hz": 380,
+              "q": 1.8,
+              "gain_db": 0
+            },
+            {
+              "hz": 640,
+              "q": 2.4,
+              "gain_db": -7
+            },
+            {
+              "hz": 1300,
+              "q": 3,
+              "gain_db": -20
+            }
+          ]
+        },
+        {
+          "type": "shaper",
+          "drive_db": 7,
+          "curve": "tanh"
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 55,
+              "depth": 3
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            150.0,
+            0.8
+          ],
+          [
+            250,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 390
+    },
+    {
+      "id": "boom390_air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -18,
+      "fx": [
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.9,
+          "bands": [
+            {
+              "hz": 190,
+              "q": 1.4,
+              "gain_db": 4
+            },
+            {
+              "hz": 380,
+              "q": 1.8,
+              "gain_db": 0
+            },
+            {
+              "hz": 640,
+              "q": 2.4,
+              "gain_db": -7
+            },
+            {
+              "hz": 1300,
+              "q": 3,
+              "gain_db": -20
+            }
+          ]
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            150.0,
+            0.8
+          ],
+          [
+            250,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 390
+    },
+    {
+      "id": "boom780",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 70,
+            "depth": 4.05
+          },
+          "base": 135
+        },
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              -4
+            ],
+            [
+              50.0,
+              0
+            ],
+            [
+              175.0,
+              0
+            ],
+            [
+              250,
+              -3
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 1100,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.9,
+          "bands": [
+            {
+              "hz": 190,
+              "q": 1.4,
+              "gain_db": 4
+            },
+            {
+              "hz": 380,
+              "q": 1.8,
+              "gain_db": 0
+            },
+            {
+              "hz": 640,
+              "q": 2.4,
+              "gain_db": -7
+            },
+            {
+              "hz": 1300,
+              "q": 3,
+              "gain_db": -20
+            }
+          ]
+        },
+        {
+          "type": "shaper",
+          "drive_db": 7,
+          "curve": "tanh"
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 55,
+              "depth": 3
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            150.0,
+            0.8
+          ],
+          [
+            250,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 780
+    },
+    {
+      "id": "boom780_air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -18,
+      "fx": [
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.9,
+          "bands": [
+            {
+              "hz": 190,
+              "q": 1.4,
+              "gain_db": 4
+            },
+            {
+              "hz": 380,
+              "q": 1.8,
+              "gain_db": 0
+            },
+            {
+              "hz": 640,
+              "q": 2.4,
+              "gain_db": -7
+            },
+            {
+              "hz": 1300,
+              "q": 3,
+              "gain_db": -20
+            }
+          ]
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            150.0,
+            0.8
+          ],
+          [
+            250,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 780
+    },
+    {
+      "id": "boom1170",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 70,
+            "depth": 3.75
+          },
+          "base": 125
+        },
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              -4
+            ],
+            [
+              196.0,
+              0
+            ],
+            [
+              686.0,
+              0
+            ],
+            [
+              980,
+              -6
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 1100,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.9,
+          "bands": [
+            {
+              "hz": 190,
+              "q": 1.4,
+              "gain_db": 4
+            },
+            {
+              "hz": 380,
+              "q": 1.8,
+              "gain_db": 0
+            },
+            {
+              "hz": 640,
+              "q": 2.4,
+              "gain_db": -7
+            },
+            {
+              "hz": 1300,
+              "q": 3,
+              "gain_db": -20
+            }
+          ]
+        },
+        {
+          "type": "shaper",
+          "drive_db": 7,
+          "curve": "tanh"
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 55,
+              "depth": 3
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            588.0,
+            0.8
+          ],
+          [
+            980,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 1170
+    },
+    {
+      "id": "boom1170_air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -15,
+      "fx": [
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.9,
+          "bands": [
+            {
+              "hz": 190,
+              "q": 1.4,
+              "gain_db": 4
+            },
+            {
+              "hz": 380,
+              "q": 1.8,
+              "gain_db": 0
+            },
+            {
+              "hz": 640,
+              "q": 2.4,
+              "gain_db": -7
+            },
+            {
+              "hz": 1300,
+              "q": 3,
+              "gain_db": -20
+            }
+          ]
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            588.0,
+            0.8
+          ],
+          [
+            980,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 1170
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 60,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.34,
+        "decay_ms": 620,
+        "mix": 0.12,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -21,
+      "peak_db": -1
+    }
+  }
+}

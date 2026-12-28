@@ -17,7 +17,7 @@ Swoosh - https://freesound.org/people/Brsjak/sounds/482880/
 84526__andreas-mustola__0005-crystal-lamp-with-swing-front_Cleaned - https://freesound.org/people/dheming/sounds/198298/
 
 ## Crows
-(also re-pitched into the voices of the vulture and the galeraptor)
+(also re-pitched into the voices of the vulture, the galeraptor and the ostrich)
 https://freesound.org/people/qubodup/sounds/813115/
 https://freesound.org/people/qubodup/sounds/813114/
 https://freesound.org/people/Jofae/sounds/361470/
