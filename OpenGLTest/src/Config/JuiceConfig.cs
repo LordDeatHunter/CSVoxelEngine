@@ -379,11 +379,14 @@ public static class JuiceConfig
 
     // --- The forest ents' show (EntEffects), with the garden bosses' chips and shakes above: one asleep creaks every
     // EntCreakMinSeconds to EntCreakMaxSeconds while somebody is within EntCreakRangeBlocks, and a leaf falls over each
-    // acorn's mark every EntLeafSeconds. Cosmetic: singleplayer and a client, never a server. ---
+    // acorn's mark every EntLeafSeconds; each block its waking crown sheds flies apart in EntShedChips. Cosmetic:
+    // singleplayer and a client, never a server. ---
     public const float EntCreakMinSeconds = 9f;
     public const float EntCreakMaxSeconds = 18f;
     public const float EntCreakRangeBlocks = 12f;
     public const float EntLeafSeconds = 0.09f;
+    public const int EntShedChips = 3;
+    public const float EntShedChipSize = 0.17f;
 
     // --- The Magma Elemental's show (VolcanoBossEffects, MagmaGroundMarks). Its telegraphs are ground marks in the
     // blow color (TelegraphBlowColor); the ring where it will surface is MagmaSurfacingColor, dark against the lava.

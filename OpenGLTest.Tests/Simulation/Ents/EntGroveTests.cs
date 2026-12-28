@@ -43,7 +43,7 @@ public sealed class EntGroveTests
         public void Kill(ForestEnt ent, IMobTarget target)
         {
             ent.Slay();
-            for (var i = 0; i < 200 && Ents.Mobs.Count > 0; i++) Update(target, 0f);
+            for (var t = 0f; t < EntDeathConfig.Seconds + 1f && Ents.Mobs.Count > 0; t += 0.05f) Update(target, 0f);
         }
     }
 

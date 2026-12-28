@@ -122,7 +122,7 @@ internal sealed class AmbientEffects
         if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager, Heave, Sprites);
         if (!serverMode) _pharaohs = new PharaohEffects(world, debris, chunkManager, Sprites);
         if (!serverMode) _swarms = new SwarmFlock(world, chunkManager, Sprites);
-        if (!serverMode) _ents = new EntEffects(world, debris, chunkManager, Heave);
+        if (!serverMode) _ents = new EntEffects(world, debris, chunkManager, Heave, Sprites);
         if (!serverMode) _gardenMobs = new GardenMobEffects(world, debris);
         if (!serverMode)
         {

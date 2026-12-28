@@ -874,8 +874,11 @@ public static class NetFraming
     /// 267: all of the above.
     /// 268: the jungle shrines somebody opened (<see cref="Simulation.Shrines.JungleShrineManager"/>) in the station snapshot,
     /// after the Lost Gardens; an older peer would misread the stations behind them.
-    /// 269: the T-rex (<see cref="NetEntityKind.TRex"/>) joins the wildlife kinds; an older client would drop it.</summary>
-    public const int ProtocolVersion = 269;
+    /// 269: the T-rex (<see cref="NetEntityKind.TRex"/>) joins the wildlife kinds; an older client would drop it.
+    /// 270: the forest ent has three more moves (<see cref="Entities.Ents.EntMove"/>), so its attack count goes round a longer
+    /// list of clips, and a mark kind of its own (<see cref="Entities.GardenMobs.GardenMarkKind.Topple"/>); an older client would
+    /// play the wrong ones.</summary>
+    public const int ProtocolVersion = 270;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

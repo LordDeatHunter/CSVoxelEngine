@@ -8,18 +8,25 @@ using VoxelEngine.Entities.Ents;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Juice;
 using VoxelEngine.Particles.Heave;
+using VoxelEngine.Particles.Sprites;
 
 namespace VoxelEngine.Particles.Collapse;
 
 /// <summary>
 /// The cosmetic show of the forest ents (<see cref="ForestEnt"/>), played from what a body itself reports, so the
 /// authoritative world and a client's mirror show the same with no wire of its own: now and then one asleep creaks, for
-/// whoever stands close enough to wonder; it wakes in torn soil, bark and leaves; leaves trickle down where an acorn will
+/// whoever stands close enough to wonder; it wakes in torn soil and bark, every block of its oak's crown bursting into leaves as
+/// it comes off (<see cref="ForestEnt.Crown"/>); leaves trickle down where an acorn will
 /// land; and every blow bursts by its kind, with a jolt by the camera's distance and a sound. The roots and acorns
 /// themselves are parts of its rig (<see cref="GardenProps"/>). Never built on a headless server. Main thread only.
 /// </summary>
-internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkManager chunks, GroundHeave heave)
+internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkManager chunks, GroundHeave heave,
+    SpriteParticleSystem sprites)
 {
+    private readonly GardenBossDeaths _deaths = new(world, chunks, sprites);
+    private readonly BossWaves _waves = new(chunks, heave, new FloorChips(debris, chunks));
+    // How far the crown of each waking or settling one had come off last frame
+    private readonly Dictionary<ForestEnt, int> _shed = [];
     private readonly ushort _soilId = ContentRegistry.RequireBlock("dirt").Id;
     private readonly ushort _barkId = ContentRegistry.RequireBlock("oak_log").Id;
     private readonly ushort _leavesId = ContentRegistry.RequireBlock("oak_leaves").Id;
@@ -30,7 +37,13 @@ internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkMan
     internal void Update(Vector3 eye, float deltaTime)
     {
         var ents = world.ForestEnts;
-        if (ents.Count == 0) return;
+        _waves.End(ents);
+        _deaths.Forget(ents);
+        if (ents.Count == 0)
+        {
+            _shed.Clear();
+            return;
+        }
         Creak(ents, eye, deltaTime);
         _leafDebt += deltaTime;
         var leaves = _leafDebt >= JuiceConfig.EntLeafSeconds;
@@ -39,10 +52,35 @@ internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkMan
         {
             var ent = ents[i];
             while (ent.TryTakeStruck(out var mark)) Burst(mark, eye);
+            _deaths.Update(ent, eye, deltaTime);
             while (ent.TryTakeCue(out var cue)) Play(cue, ent, eye);
-            if (!leaves) continue;
-            if (ent.Sprouting) Grow(ent);
-            for (var m = 0; m < ent.Marks.Count; m++) Trickle(ent.Marks[m]);
+            Shed(ent);
+            for (var m = 0; m < ent.Marks.Count; m++)
+            {
+                if (ent.Marks[m].Kind == GardenMarkKind.Shockwave) _waves.Run(ent, ent.Marks[m], eye, leaves);
+                else if (leaves) Trickle(ent.Marks[m]);
+            }
+            if (leaves && ent.Sprouting) Grow(ent);
+        }
+    }
+
+    // Every block of the oak's crown that came off since the last frame goes in chips of itself; one that closes again only
+    // rustles into place
+    private void Shed(ForestEnt ent)
+    {
+        var now = ent.IsChanging ? ent.ShedStage : 0;
+        var before = _shed.GetValueOrDefault(ent);
+        if (now == before) return;
+        _shed[ent] = now;
+        if (!ent.IsChanging) return;
+        var crown = ent.Crown;
+        var (from, to) = (EntOak.ShedBy(Math.Min(before, now), crown.Count), EntOak.ShedBy(Math.Max(before, now), crown.Count));
+        var chips = now > before ? JuiceConfig.EntShedChips : 1;
+        for (var i = from; i < to; i++)
+        {
+            var cell = new Vector3(crown[i].X, crown[i].Y, crown[i].Z);
+            debris.Puff(cell + new Vector3(0.5f), cell, crown[i].Block, chips, 1.6f, JuiceConfig.EntShedChipSize, Random.Shared,
+                chunks.ColumnSource);
         }
     }
 
@@ -103,6 +141,13 @@ internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkMan
                 Shake(JuiceConfig.GardenSlamShake, at, eye);
                 world.Sounds.PlayAt(SfxLibrary.GardenSlamGroup, at);
                 return;
+            // The whole trunk
+            case GardenMarkKind.Topple:
+                for (var along = 1f; along < mark.Outer; along += 1.5f) Ground(mark.Origin + mark.Forward * along, 12, 4.5f);
+                heave.Raise(chunks, at);
+                Shake(JuiceConfig.GardenLandShake, at, eye);
+                world.Sounds.PlayAt(SfxLibrary.EntToppleGroup, at);
+                return;
             case GardenMarkKind.AntlerSweep:
                 Ground(at, 8, 3f);
                 Shake(JuiceConfig.GardenSwingShake, at, eye);
@@ -133,8 +178,7 @@ internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkMan
             case GardenBossCue.Sprout:
                 Ground(ent.Feet, 18, 3.6f);
                 Shake(JuiceConfig.GardenRootShake, ent.Feet, eye);
-                world.Sounds.PlayAt(SfxLibrary.RootBurstGroup, ent.Feet);
-                world.Sounds.PlayAt(SfxLibrary.EntCreakGroup, ent.Feet);
+                world.Sounds.PlayAt(SfxLibrary.EntSproutGroup, ent.Feet);
                 return;
             // The bark splits over its face
             case GardenBossCue.Peel:
@@ -149,7 +193,7 @@ internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkMan
                 Chips(crown, _leavesId, 24, 4f);
                 heave.Raise(chunks, ent.Feet);
                 Shake(JuiceConfig.GardenRoarShake, ent.Feet, eye);
-                world.Sounds.PlayAt(SfxLibrary.RootBurstGroup, ent.Feet);
+                world.Sounds.PlayAt(SfxLibrary.EntUprootGroup, ent.Feet);
                 return;
             case GardenBossCue.Roar:
                 Chips(crown, _leavesId, 18, 5f);
@@ -164,6 +208,13 @@ internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkMan
                 Chips(crown, _leavesId, 30, 4.5f);
                 world.Sounds.PlayAt(SfxLibrary.EntRustleGroup, crown);
                 return;
+            // Dying, it catches itself on a hand
+            case GardenBossCue.Ram:
+                Ground(ent.Feet + ent.Heading * 1.4f, 20, 3.6f);
+                Chips(face, _barkId, 14, 3f);
+                Shake(JuiceConfig.GardenSwingShake, ent.Feet, eye);
+                world.Sounds.PlayAt(SfxLibrary.EntSplitGroup, face, volume: 0.7f);
+                return;
             case GardenBossCue.Wilt:
                 Chips(crown, _leavesId, 22, 2.2f);
                 world.Sounds.PlayAt(SfxLibrary.EntRustleGroup, crown);
@@ -173,7 +224,7 @@ internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkMan
                 Chips(ent.Feet + new Vector3(0f, 0.6f, 0f), _leavesId, 30, 4.5f);
                 Chips(ent.Feet + new Vector3(0f, 0.6f, 0f), _barkId, 16, 4f);
                 Shake(JuiceConfig.GardenSlamShake, ent.Feet, eye);
-                world.Sounds.PlayAt(SfxLibrary.GardenFallGroup, ent.Feet);
+                world.Sounds.PlayAt(SfxLibrary.EntToppleGroup, ent.Feet);
                 return;
         }
     }

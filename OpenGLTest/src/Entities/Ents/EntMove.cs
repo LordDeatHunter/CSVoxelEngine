@@ -27,4 +27,13 @@ public enum EntMove
 
     /// <summary>It roars at half its health, and is faster from then on.</summary>
     Rage,
+
+    /// <summary>It lets its whole trunk fall forward, and lies there a moment before it gets up.</summary>
+    Topple,
+
+    /// <summary>Both fists pound the ground, twice, and each time a wave runs out through it.</summary>
+    Quake,
+
+    /// <summary>Raging, its other arm comes back round right after a slam.</summary>
+    Backhand,
 }

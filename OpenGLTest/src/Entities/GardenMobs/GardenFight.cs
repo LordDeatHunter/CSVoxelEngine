@@ -15,8 +15,6 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// </summary>
 internal abstract class GardenFight(GardenBoss body, GardenArena arena)
 {
-    // A fighter's own width past the band a wave or a vine draws
-    private const float BodySlack = 0.3f;
 
     private readonly List<IMobTarget> _fighters = [];
     private readonly List<GardenMark> _struck = [];
@@ -189,7 +187,7 @@ internal abstract class GardenFight(GardenBoss body, GardenArena arena)
         {
             var reached = now.Kind switch
             {
-                GardenMarkKind.Shockwave => FeetCaught(fighter) && WavePassed(was, now, Flat(fighter)),
+                GardenMarkKind.Shockwave => now.WaveCaught(was, FeetOf(fighter), arena.Floor.Y, fighter.IsGrounded),
                 GardenMarkKind.VineSweep => FeetCaught(fighter) && VinePassed(was, now, Flat(fighter)),
                 GardenMarkKind.Charge => InBand(fighter) && now.Covers(fighter.Eye) && RunOver(Flat(fighter)),
                 _ => false,
@@ -208,20 +206,12 @@ internal abstract class GardenFight(GardenBoss body, GardenArena arena)
         return false;
     }
 
-    private static bool WavePassed(in GardenMark was, in GardenMark now, Vector2 at)
-    {
-        var distance = Vector2.Distance(at, new Vector2(now.Origin.X, now.Origin.Z));
-        const float slack = GardenBossConfig.ShockwaveHalfWidth + BodySlack;
-        return distance >= was.WaveRadius - slack && distance <= now.WaveRadius + slack
-            && now.Covers(new Vector3(at.X, now.Origin.Y, at.Y));
-    }
-
     private static bool VinePassed(in GardenMark was, in GardenMark now, Vector2 at)
     {
         var offset = at - new Vector2(now.Origin.X, now.Origin.Z);
         var distance = offset.Length();
-        if (distance < now.Inner || distance > now.Outer + BodySlack) return false;
-        var slack = BodySlack / distance;
+        if (distance < now.Inner || distance > now.Outer + GardenBossConfig.BodySlack) return false;
+        var slack = GardenBossConfig.BodySlack / distance;
         var from = was.VineAngle(distance) - slack;
         var swept = now.VineAngle(distance) + slack - from;
         var ahead = (AngleOf(offset) - from) % MathF.Tau;

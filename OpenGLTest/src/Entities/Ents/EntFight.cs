@@ -12,8 +12,9 @@ namespace VoxelEngine.Entities.Ents;
 /// The <see cref="ForestEnt"/>'s fight, on the authoritative side only (singleplayer and the server), out in the open: it
 /// sleeps until somebody strikes it, then follows whoever is within <see cref="ForestEntConfig.FightRadius"/> of its place,
 /// never farther from it than its leash. Somebody near gets an arm, brought down or swung round, or a stomp that sends root
-/// lines out; somebody who keeps away, and now and then everybody, gets roots under their feet or acorns on their heads.
-/// Under half its health it rages: faster, with more of everything. Nobody left, it walks back, roots itself and is whole
+/// lines out, or both fists in the ground and two waves to jump; somebody who keeps away, and now and then everybody, gets
+/// roots under their feet, acorns on their heads or, within its length, the whole trunk, after which it lies open a moment.
+/// Under half its health it rages: faster, with more of everything, and a slam is followed by the other arm. Nobody left, it walks back, roots itself and is whole
 /// again. Every blow is a <see cref="GardenMark"/> on the ground as it lies there, announced before it strikes; no attack
 /// starts while one of another still waits. It bills nothing itself: each <see cref="Update"/> leaves the frame's
 /// <see cref="Blows"/> for the manager, at most one a fighter. GL-free.
@@ -26,9 +27,13 @@ internal sealed class EntFight(ForestEnt ent)
     private const float ArrivedBlocks = 0.5f;
     // How far past the walking distance a fighter must be for it to set out again
     private const float SetOutSlack = 0.6f;
+    // A wave this near its start, in seconds, belongs to the blow that just landed
+    private const float WaveStartSlack = 0.1f;
 
     private readonly List<IMobTarget> _fighters = [];
     private readonly List<GardenMark> _struck = [];
+    // Whom each running wave has already caught
+    private readonly List<(int Mark, IMobTarget Target)> _caught = [];
     private Stage _stage;
     private EntMove _planned;
     private IMobTarget? _focus;
@@ -61,8 +66,10 @@ internal sealed class EntFight(ForestEnt ent)
     public void Update(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets)
     {
         Blows.Clear();
+        // Slain in its sleep it only stands up to die
+        if (ent.IsDoomed) return;
         Gather(targets);
-        RunMarks(deltaTime);
+        RunMarks(deltaTime, chunks);
 
         if (ent.Dormant)
         {
@@ -106,6 +113,12 @@ internal sealed class EntFight(ForestEnt ent)
 
             case Stage.Acting:
                 if (!ent.IsResting || _wavesLeft > 0) return;
+                if (ent is { Raging: true, Move: EntMove.Slam } && _fighters.Count > 0)
+                {
+                    // The other arm, at whoever got round the first
+                    Aim(EntMove.Backhand, ForestEntConfig.FollowUpSquareSeconds);
+                    return;
+                }
                 _stage = Stage.Stalking;
                 _timer = ForestEntConfig.AttackGapSeconds[Pace];
                 return;
@@ -228,13 +241,34 @@ internal sealed class EntFight(ForestEnt ent)
     {
         var far = distance > ForestEntConfig.ArmReach || ++_nearTurn % ForestEntConfig.NearCycle == 0;
         var off = MathF.Abs(MathF.IEEERemainder(ent.YawTo(at) - ent.Facing, MathF.Tau));
-        if (far) _planned = _farTurn++ % 2 == 0 ? EntMove.Grasp : EntMove.Shake;
-        else if (off > MathUtils.ToRadians(ForestEntConfig.BehindDegrees)) _planned = EntMove.Stomp;
-        else _planned = (_nearTurn % ForestEntConfig.NearCycle) switch { 1 => EntMove.Slam, 2 => EntMove.Sweep, _ => EntMove.Stomp };
+        EntMove next;
+        if (far)
+            next = (_farTurn++ % 3) switch
+            {
+                0 => EntMove.Grasp,
+                1 when distance <= ForestEntConfig.ToppleReach => EntMove.Topple,
+                _ => EntMove.Shake,
+            };
+        else if (off > MathUtils.ToRadians(ForestEntConfig.BehindDegrees)) next = EntMove.Stomp;
+        else
+            next = (_nearTurn % ForestEntConfig.NearCycle) switch
+            {
+                1 => EntMove.Slam,
+                2 => EntMove.Sweep,
+                3 => EntMove.Quake,
+                _ => EntMove.Stomp,
+            };
+        // Only its arms and its fall need it to face anybody
+        Aim(next, next is EntMove.Slam or EntMove.Sweep or EntMove.Topple ? ForestEntConfig.SquareSeconds : 0f);
+    }
+
+    // Turns toward its fighter for at most so long, then does it
+    private void Aim(EntMove move, float seconds)
+    {
+        _planned = move;
         ent.Stride = Vector2.Zero;
         _stage = Stage.Squaring;
-        // Only its arms need it to face anybody
-        _timer = _planned is EntMove.Slam or EntMove.Sweep ? ForestEntConfig.SquareSeconds : 0f;
+        _timer = seconds;
     }
 
     // Struck where it stands, marked from the start of its wind-up
@@ -252,7 +286,7 @@ internal sealed class EntFight(ForestEnt ent)
                 ent.Lay(GardenMark.Disc(GardenMarkKind.Slam, GroundAt(under, ent.Feet.Y, chunks) ?? At(under, ent.Feet.Y),
                     ForestEntConfig.SlamRadius, impact));
                 return;
-            case EntMove.Sweep:
+            case EntMove.Sweep or EntMove.Backhand:
                 ent.Lay(GardenMark.Sector(GardenMarkKind.AntlerSweep, ent.Feet, yaw, ForestEntConfig.SweepReach,
                     MathUtils.ToRadians(ForestEntConfig.SweepHalfAngleDegrees), impact));
                 return;
@@ -260,6 +294,18 @@ internal sealed class EntFight(ForestEnt ent)
                 ent.Lay(GardenMark.Disc(GardenMarkKind.Slam, ent.Feet, ForestEntConfig.StompRadius, impact));
                 var lines = ForestEntConfig.StompLines[Pace];
                 for (var line = 0; line < lines; line++) LayRootLine(yaw + MathF.Tau * line / lines, impact, chunks);
+                return;
+            case EntMove.Topple:
+                ent.Lay(GardenMark.Topple(ent.Feet, yaw, ForestEntConfig.ToppleLength, ForestEntConfig.ToppleHalfWidth, impact));
+                return;
+            case EntMove.Quake:
+                var pounded = ent.Ground + heading * ForestEntConfig.QuakeAhead;
+                var floor = GroundAt(pounded, ent.Feet.Y, chunks) ?? At(pounded, ent.Feet.Y);
+                foreach (var pound in (ReadOnlySpan<float>)[impact, ent.SecondsTo(move, ForestEnt.PoundEvent)])
+                {
+                    ent.Lay(GardenMark.Disc(GardenMarkKind.Slam, floor, ForestEntConfig.QuakeRadius, pound));
+                    ent.Lay(GardenMark.Wave(floor, 0f, MathF.PI, ForestEntConfig.QuakeRadius, ForestEntConfig.QuakeReach[Pace], pound));
+                }
                 return;
             case EntMove.Grasp:
                 _wavesLeft = ForestEntConfig.GraspWaves[Pace];
@@ -322,13 +368,46 @@ internal sealed class EntFight(ForestEnt ent)
 
     // --- Strikes ---
 
-    private void RunMarks(float deltaTime)
+    private void RunMarks(float deltaTime, ChunkManager chunks)
     {
+        foreach (var mark in ent.Marks)
+            if (mark.Kind == GardenMarkKind.Shockwave && mark.Left - deltaTime < mark.Run) Pass(mark, mark.After(deltaTime), chunks);
+
         _struck.Clear();
         ent.RunMarks(deltaTime, _struck);
         foreach (var mark in _struck)
+        {
+            _caught.RemoveAll(caught => caught.Mark == mark.Id);
+            if (!mark.StrikesAtEnd) continue;
+            foreach (var fighter in _fighters)
+                if (mark.Covers(fighter.Eye) && InBand(mark, fighter))
+                {
+                    Land(mark, fighter);
+                    if (mark.Kind == GardenMarkKind.Slam) SpareStartingWaves(fighter);
+                }
+        }
+    }
+
+    // Whoever the fists themselves hit does not get the wave they start on top
+    private void SpareStartingWaves(IMobTarget fighter)
+    {
+        foreach (var mark in ent.Marks)
+            if (mark.Kind == GardenMarkKind.Shockwave && mark.Left <= mark.Run + WaveStartSlack) _caught.Add((mark.Id, fighter));
+    }
+
+    // A wave catches each fighter once, by the ground they stand on: out here it is not level
+    private void Pass(in GardenMark was, in GardenMark now, ChunkManager chunks)
+    {
         foreach (var fighter in _fighters)
-            if (mark.Covers(fighter.Eye) && InBand(mark, fighter)) Land(mark, fighter);
+        {
+            var feet = FeetOf(fighter);
+            var floor = GroundAt(Flat(fighter), feet.Y, chunks)?.Y ?? now.Origin.Y;
+            var id = now.Id;
+            if (!InBand(now, fighter) || !now.WaveCaught(was, feet, floor, fighter.IsGrounded)
+                || _caught.Exists(caught => caught.Mark == id && ReferenceEquals(caught.Target, fighter))) continue;
+            _caught.Add((id, fighter));
+            Land(now, fighter);
+        }
     }
 
     // Whether a fighter's feet are near enough the height of the marked ground
@@ -342,7 +421,7 @@ internal sealed class EntFight(ForestEnt ent)
     private void Land(in GardenMark mark, IMobTarget fighter)
     {
         var (damage, kind, speed, lift) = EntBlows.Of(mark.Kind);
-        var from = mark.Kind == GardenMarkKind.AntlerSweep ? ent.Position : mark.Center;
+        var from = mark.Kind is GardenMarkKind.AntlerSweep or GardenMarkKind.Topple ? ent.Position : mark.Center;
         var blow = new GardenBlow(fighter, damage, kind, from, speed, lift);
         var landed = Blows.FindIndex(other => ReferenceEquals(other.Target, fighter));
         if (landed < 0) Blows.Add(blow);

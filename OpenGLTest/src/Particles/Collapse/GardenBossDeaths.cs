@@ -5,6 +5,7 @@ using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Ents;
 using VoxelEngine.Entities.GardenMobs;
 using VoxelEngine.Entities.GardenMobs.Deaths;
 using VoxelEngine.Entities.Posing;
@@ -19,7 +20,8 @@ namespace VoxelEngine.Particles.Collapse;
 /// (<see cref="RiggedMob.DecayOf"/>). The Old Bloom sheds dry flakes while it withers and blows off as dust of its own faded
 /// colors, each grain from the very rim the dissolve has reached, winding slowly outward. The Antlered One is planted with
 /// grass and flowers, light gathers in its antlers, the spirit that gets up (<see cref="StagAfterlife"/>) sheds motes and
-/// lights the hall, and the body comes apart into leaves and petals. All of it follows from how long the body has been dead,
+/// lights the hall, and the body comes apart into leaves and petals. The forest ent, out in the open, sheds its autumn leaves,
+/// is grown over with moss and falls to crumbs and leaves. All of it follows from how long the body has been dead,
 /// so the authoritative world and a mirror show the same. Never built on a headless server. Main thread only.
 /// </summary>
 internal sealed class GardenBossDeaths(World world, ChunkManager chunks, SpriteParticleSystem sprites)
@@ -66,6 +68,7 @@ internal sealed class GardenBossDeaths(World world, ChunkManager chunks, SpriteP
 
         if (boss is OldBloom) WitherAway(boss, state, before, age, steps);
         else if (boss is AntleredOne stag) Overgrow(stag, state, eye, before, age, steps);
+        else if (boss is ForestEnt ent) ReturnToForest(ent, state, before, age, steps);
     }
 
     /// <summary>Forgets the bodies that are no longer among <paramref name="bosses"/>.</summary>
@@ -214,6 +217,43 @@ internal sealed class GardenBossDeaths(World world, ChunkManager chunks, SpriteP
             if (room > most + 1f) (best, most) = (yaw, room);
         }
         return best;
+    }
+
+    // --- The forest ent ---
+
+    private void ReturnToForest(ForestEnt ent, State state, float before, float age, int steps)
+    {
+        if (Passed(EntDeathConfig.LeafFallFrom + 1.4f, before, age)) world.Sounds.PlayAt(SfxLibrary.EntRustleGroup, ent.Position, volume: 0.6f);
+        if (Passed(EntDeathConfig.EyesOutFrom, before, age)) world.Sounds.PlayAt(SfxLibrary.EntCreakGroup, ent.Feet);
+        if (Passed(EntDeathConfig.MossFrom + 0.3f, before, age)) world.Sounds.PlayAt(SfxLibrary.GardenRustleGroup, ent.Feet);
+        if (Passed(EntDeathConfig.DissolveFrom, before, age)) world.Sounds.PlayAt(SfxLibrary.SandDissolveGroup, ent.Feet, volume: 0.7f);
+
+        for (var step = 0; step < steps; step++)
+        {
+            if (age >= EntDeathConfig.LeafFallFrom && age < EntDeathConfig.LeafFallTo)
+                for (var n = Due(state, 0, EntDeathConfig.LeavesPerSecond); n > 0; n--) LetGo(ent, state);
+            if (age < EntDeathConfig.DissolveFrom) continue;
+            for (var n = Due(state, 1, EntDeathConfig.CrumbsPerSecond); n > 0; n--)
+            {
+                if (!TryPickRim(ent, state, out var point, out var decay)) continue;
+                if (Roll < 0.3f) Shed(point);
+                else sprites.Throw(Dust, point.At, point.Normal * 0.4f + new Vector3(0f, 0.3f, 0f),
+                    ColorSpace.LinearToSrgb(decay.Withered(point.Linear)), size: 0.8f + 0.6f * Roll);
+            }
+        }
+    }
+
+    // One of the leaves its crown has left sails off
+    private void LetGo(ForestEnt ent, State state)
+    {
+        for (var tries = 0; tries < PickTries; tries++)
+        {
+            if (!state.Surface.TryPick(Random.Shared, ent.LastPose, out var point)
+                || !EntDecay.IsLeaves(state.Surface.Skeleton.Names[point.Part])) continue;
+            sprites.Throw(Petal, point.At, point.Normal * 0.6f + new Vector3(0f, 0.3f, 0f),
+                EntDeathConfig.LeafColors[Random.Shared.Next(EntDeathConfig.LeafColors.Length)], size: 1.3f + 0.5f * Roll);
+            return;
+        }
     }
 
     // --- Helpers ---

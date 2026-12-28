@@ -199,15 +199,15 @@ class Rig(garden.Rig):
 
 
 CLUMP = ("clump_x", "clump_y", "clump_z")
+TUFT = ("tuft_x", "tuft_y", "tuft_z")
 SIDES = (("R", 1), ("L", -1))
 LEGS = (("FR", 1, -1), ("FL", -1, -1), ("BR", 1, 1), ("BL", -1, 1))
 
 
-def add_clump(rig, bone, x, y, z):
-    """A clump of leaves five blocks across about the middle of block (x, y, z): one oak branch's."""
-    cx, cy, cz = x * BLOCK, y * BLOCK + 8, z * BLOCK
-    for name, half in zip(CLUMP, ((40, 24, 24), (24, 40, 24), (24, 24, 40))):
-        rig.box(name, bone, [c - h for c, h in zip((cx, cy, cz), half)], [c + h for c, h in zip((cx, cy, cz), half)], leaves)
+def add_clump(rig, names, bone, middle, long, thick):
+    """A clump of leaves about a point, in three boxes. No clip ever scales one: its texels stay the size of the blocks'."""
+    for name, half in zip(names, ((long, thick, thick), (thick, long, thick), (thick, thick, long))):
+        rig.box(name, bone, [c - h for c, h in zip(middle, half)], [c + h for c, h in zip(middle, half)], leaves)
 
 
 def build():
@@ -282,18 +282,20 @@ def build():
                  [((24.5 + dx * 0.8) * s, 137, dz * 0.8, 1.9), ((24.5 + dx * 1.6) * s, 137 + long * 0.55, dz * 1.5, 1.5),
                   ((24.5 + dx * 1.5) * s, 137 + long, dz * 1.4 - curl, 0.3)], garden.bark(60 + n, lift=1), square=True)
 
-    # The crown: one clump painted, the rest laid down again. The boughs carry their own, which fall as it wakes
+    # The crown it has awake: one clump and one tuft painted, the rest laid down again. Asleep the oak's own crown closes over
+    # them, and none of their faces lies on a block's
     rig.bone("Crown", (0, 92, 0), "Body")
-    add_clump(rig, "Crown", 0, 8, 0)
-    rig.echo(CLUMP, "Crown", (0, -1, 2))
-    rig.echo(CLUMP, "Crown", (1, -1, -2))
+    add_clump(rig, CLUMP, "Crown", (0, 114, 0), 20, 12)
+    rig.echo(CLUMP, "Crown", (0, -0.5, 1))
+    rig.echo(CLUMP, "Crown", (0.5, -0.5, -1))
+    rig.echo(CLUMP, "Crown", (-0.875, -0.6875, 0.125))
     for side, s in SIDES:
         rig.bone("LeavesArm" + side, (28 * s, 100, 0), "Arm" + side)
-        rig.bone("LeavesHand" + side, (25 * s, 128, 0), "Fore" + side)
-    rig.echo(CLUMP, "LeavesArmR", (2, -2, 0))
-    rig.echo(CLUMP, "LeavesArmL", (-2, -1, -1))
-    rig.echo(CLUMP, "LeavesHandR", (2, 0, 1))
-    rig.echo(CLUMP, "LeavesHandL", (-2, 1, 0))
+    # The shoulders' hang behind them: the arms down, one farther ahead lies over its eyes
+    add_clump(rig, TUFT, "LeavesArmR", (28, 102, 3), 11, 7)
+    rig.echo(TUFT, "LeavesArmR", (-0.6875, -1.0625, 0.5625))
+    rig.echo(TUFT, "LeavesArmL", (-3.5, -0.125, 0.125))
+    rig.echo(TUFT, "LeavesArmL", (-2.9375, -1.0, 0.6875))
 
     garden.add_root(rig, 16)
     add_acorns(rig, 12)
@@ -345,11 +347,9 @@ def hips(up=0.0, x=0.0, z=0.0, turn=(0, 0, 0)):
 AWAKE = {**hips(), **legs(), **arms(), "Body": (-3, 0, 0), "FaceR": (0, -118, 0), "FaceL": (0, 118, 0), "Crown": ((0, 0, 0), (0, -9, 3)),
          "Jaw": (0, 0, 0)}
 ASLEEP = {bone: STILL for bone in AWAKE}
-# What grows and what falls as it wakes: (asleep, awake). Asleep its leaves are the real oak's, which shrink into these as
-# they grow (ForestEnt.CrownShare)
-SIZES = {"Eyes": (0.02, 1), "Brow": (0.02, 1), "Jaw": (0.02, 1), "FaceR": (1, 0.86), "FaceL": (1, 0.86), "TellFace": (1, 0.02),
-         "Crown": (0.02, 0.5), "LeavesArmR": (0.02, 0.24), "LeavesArmL": (0.02, 0.28), "LeavesHandR": (0.02, 0.02),
-         "LeavesHandL": (0.02, 0.02)}
+# What grows and what falls as it wakes: (asleep, awake). Its leaves are not among them: they hang in the real oak's crown,
+# which comes off round them block by block (ForestEnt.ShedStage)
+SIZES = {"Eyes": (0.02, 1), "Brow": (0.02, 1), "Jaw": (0.02, 1), "FaceR": (1, 0.86), "FaceL": (1, 0.86), "TellFace": (1, 0.02)}
 
 
 def pose(clip, *stops, base=AWAKE):
@@ -372,9 +372,8 @@ def sizes(clip, *stops):
 
 
 def grown(clip, waking=True):
-    """The order in which it wakes, or the other way round falls asleep: the bark opens, the face grows, the crown shrinks."""
-    spans = {"TellFace": (0.02, 0.08), "FaceR": (0.05, 0.16), "FaceL": (0.05, 0.16), "Eyes": (0.12, 0.2), "Brow": (0.12, 0.27), "Jaw": (0.14, 0.3),
-             "Crown": (0.12, 0.3), "LeavesArmR": (0.12, 0.3), "LeavesArmL": (0.14, 0.32), "LeavesHandR": (0.24, 0.44), "LeavesHandL": (0.26, 0.46)}
+    """The order in which it wakes, or the other way round falls asleep: the bark opens, the face grows."""
+    spans = {"TellFace": (0.02, 0.08), "FaceR": (0.05, 0.16), "FaceL": (0.05, 0.16), "Eyes": (0.12, 0.2), "Brow": (0.12, 0.27), "Jaw": (0.14, 0.3)}
     for bone, (asleep, awake) in SIZES.items():
         start, end = (s * clip.length for s in spans[bone])
         keys = [(0, asleep), (start, asleep), (end, awake), (clip.length, awake)]
@@ -482,6 +481,37 @@ def clips():
     pose(stomp, (0, {}), (0.7, reared), (0.9, reared), (1.05, landed), (1.35, landed), (2.0, {}))
     sizes(stomp)
 
+    # It rears up, tips over its front roots and comes down full length, lies there open to every axe, and pushes itself up
+    topple = made["topple"] = Clip(3.5).event(1.35, "impact")
+    reach = arms(down=22, forward=-8, bend=4, fold=6)
+    down = {**arms(down=30, forward=16, bend=10, fold=12), **legs(out=14, knee=-8), **hips(up=-15), "Body": (3, 0, 0), "Jaw": (-14, 0, 0)}
+    pose(topple, (0, {}), (0.55, {**reach, "Body": (18, 0, 4), **hips(up=5, z=5), "Frame": (7, 0, 0), "Jaw": (-26, 0, 0)}),
+         (0.95, {**reach, "Body": (15, 0, -4), **hips(up=6, z=3), "Frame": (3, 0, -2), "Jaw": (-30, 0, 0)}),
+         (1.18, {**reach, "Body": (3, 0, 0), **hips(up=0), "Frame": ((-34, 0, 0), (0, 3, 0))}),
+         (1.35, {**down, "Frame": ((-88, 0, 0), (0, 10, 0))}), (1.47, {**down, "Frame": ((-82, 0, 1), (0, 11, 0))}),
+         (1.6, {**down, "Frame": ((-88, 0, 0), (0, 10, 0))}), (2.35, {**down, "Body": (1, 0, 2), "Frame": ((-88, 0, 0), (0, 10, 0))}),
+         (2.75, {**arms(down=96, forward=60, bend=30, fold=20), **legs(out=30, knee=-24), **hips(up=-10), "Body": (12, 0, -4), "Frame": ((-58, 0, 0), (0, 8, 0))}),
+         (3.15, {**arms(down=118, forward=44, bend=26, fold=30), **legs(out=34, knee=-26), **hips(up=-8), "Body": (-18, 0, 3), "Frame": ((-12, 0, 0), (0, 2, 0))}),
+         (3.5, {}), base={**AWAKE, "Frame": STILL})
+    sizes(topple)
+
+    # Both fists over its head and into the ground, and once more
+    quake = made["quake"] = Clip(2.9).event(1.1, "impact").event(1.95, "pound")
+    raised = {**arms(down=16, forward=-22, bend=-6, fold=6), "Body": (17, 0, 0), **hips(up=5), "Jaw": (-24, 0, 0), "Crown": ((8, 0, 0), (0, -9, 3))}
+    struck = {**arms(down=136, forward=54, bend=0, fold=20), "Body": (-37, 0, 0), **hips(up=-13), **legs(out=36, knee=-28), "Crown": ((-10, 0, 0), (0, -9, 3))}
+    pose(quake, (0, {}), (0.6, raised), (0.95, {**raised, "Body": (20, 0, 0)}), (1.1, struck), (1.3, struck),
+         (1.65, {**raised, "Body": (13, 0, 4)}), (1.8, {**raised, "Body": (16, 0, 4)}), (1.95, struck), (2.3, struck), (2.9, {}))
+    sizes(quake)
+
+    # The left arm back round, the way the sweep came
+    back = made["backhand"] = Clip(1.6).event(0.76, "lash", hard=False).event(0.9, "impact", hard=False)
+    pose(back, (0, {}), (0.55, {**arm("L", down=66, forward=-14, bend=4, fold=14), "Body": (-4, 54, 4), **hips(up=-3, turn=(0, 12, 0)), **arm("R", forward=40)}),
+         (0.74, {**arm("L", down=66, forward=-18, bend=4, fold=14), "Body": (-4, 60, 5), **hips(up=-3, turn=(0, 14, 0)), **arm("R", forward=42)}),
+         (0.9, {**arm("L", down=76, forward=34, bend=4, fold=14), "Body": (-10, -6, -3), **hips(up=-5), **arm("R", forward=10)}),
+         (1.07, {**arm("L", down=78, forward=52, bend=8, fold=16), "Body": (-8, -58, -5), **hips(up=-4, turn=(0, -12, 0)), **arm("R", forward=-24)}),
+         (1.6, {}))
+    sizes(back)
+
     rage = made["rage"] = Clip(2.4).event(0.8, "roar")
     wide = {**arms(down=62, forward=-14, bend=22, fold=28), "Body": (17, 0, 0), **hips(up=4), "Jaw": (-32, 0, 0), "Crown": ((10, 0, 0), (0, -9, 3))}
     pose(rage, (0, {}), (0.55, {**arms(down=122, forward=48, bend=60), "Body": (-24, 0, 0), **hips(up=-8), "Jaw": (0, 0, 0)}), (0.8, wide),
@@ -491,17 +521,26 @@ def clips():
     hurt = made["hurt"] = Clip(0.3)
     garden.act(hurt, {}, (0, {}), (0.08, {"Body": (2.5, 0, -3), "Crown": (4, 0, -5)}), (0.18, {"Body": (-1, 0, 2), "Crown": (-2, 0, 3)}), (0.3, {}))
 
-    # A root gives, it catches itself on a hand, and then the whole tree comes down on its back
-    death = made["death"] = Clip(4.4).event(0.9, "wilt", hard=False).event(2.0, "wilt", hard=False).event(3.1, "fall")
+    # The blow goes through it; a root gives and it catches itself on a hand; it gets up once more and stands swaying, its
+    # arms hanging; then the whole tree goes over on its back, slowly and all at once, and settles. What becomes of the body
+    # after that is EntDecay's
+    death = made["death"] = (Clip(5.6).event(0.35, "wilt", hard=False).event(1.0, "knee").event(2.3, "wilt", hard=False).event(4.1, "fall"))
+    kneel = {**hips(up=-10), **leg("FR", 44, -46), **arm("R", down=128, forward=54, bend=4, fold=20), **arm("L", down=108, forward=-6, bend=16, fold=24)}
+    hang = arms(down=126, forward=-4, bend=8, fold=22)
     limp = {**arms(down=100, forward=-20, bend=10, fold=20), **legs(out=16, knee=-10), "Jaw": (-28, 0, 0)}
     lying = {**limp, **hips(up=-16), "Body": (4, 0, 3), "Crown": ((12, 0, 0), (0, -9, 3))}
-    pose(death, (0, {}), (0.3, {"Body": (16, 0, 8), "Jaw": (-30, 0, 0), **arms(down=80, forward=0)}),
-         (0.9, {"Body": (-22, 0, -10), **hips(up=-9), **leg("FR", 44, -46), **arm("R", down=128, forward=52, bend=4, fold=20)}),
-         (1.6, {"Body": (-18, 0, -8), **hips(up=-8), **leg("FR", 44, -46), **arm("R", down=128, forward=50, bend=6, fold=20), "Jaw": (-20, 0, 0)}),
-         (2.2, {"Body": (12, 0, 4), **hips(up=-2), **arms(down=70, forward=-10), "Frame": (6, 0, 0), "Jaw": (-30, 0, 0)}),
-         (3.1, {**lying, "Frame": ((86, 0, 4), (0, 7, 0))}), (3.3, {**lying, "Frame": ((81, 0, 4), (0, 8, 0))}),
-         (3.5, {**lying, "Frame": ((86, 0, 4), (0, 7, 0))}), (4.4, {**lying, "Frame": ((86, 0, 4), (0, 5, 0))}), base={**AWAKE, "Frame": STILL})
-    sizes(death, (0, 1), (4.4, 1))
+    pose(death, (0, {}), (0.22, {"Body": (19, 6, 9), "Jaw": (-32, 0, 0), **hips(up=2), **arms(down=74, forward=-10), "Crown": ((12, 0, 6), (0, -9, 3))}),
+         (0.6, {"Body": (4, -4, -4), "Jaw": (-24, 0, 0), **hips(up=-1), **arms(down=100, forward=20)}),
+         (1.0, {**kneel, "Body": (-26, 0, -12), "Jaw": (-14, 0, 0), "Crown": ((-10, 0, -6), (0, -9, 3))}),
+         (1.2, {**kneel, "Body": (-21, 0, -9), "Jaw": (-18, 0, 0)}), (1.75, {**kneel, "Body": (-24, 0, -10), "Jaw": (-10, 0, 0)}),
+         (2.35, {**hang, "Body": (6, 0, 5), **hips(up=0), "Jaw": (-30, 0, 0), "Frame": (2, 0, 1)}),
+         (2.8, {**hang, "Body": (10, 0, -6), **hips(up=-1), "Jaw": (-24, 0, 0), "Frame": (4, 0, -3)}),
+         (3.2, {**hang, "Body": (12, 0, 3), **hips(up=-2), "Jaw": (-26, 0, 0), "Frame": (11, 0, 1)}),
+         (3.65, {**arms(down=84, forward=16, bend=14, fold=20), "Body": (10, 0, 4), **hips(up=-5), "Jaw": (-28, 0, 0), "Frame": ((33, 0, 3), (0, 2, 0))}),
+         (4.1, {**lying, "Frame": ((88, 0, 4), (0, 7, 0))}), (4.28, {**lying, "Frame": ((81, 0, 4), (0, 9, 0))}),
+         (4.46, {**lying, "Frame": ((88, 0, 4), (0, 7, 0))}), (4.6, {**lying, "Frame": ((86, 0, 4), (0, 7, 0))}),
+         (5.6, {**lying, **arms(down=106, forward=-24, bend=4, fold=12), "Jaw": (-20, 0, 0), "Frame": ((87, 0, 4), (0, 5, 0))}), base={**AWAKE, "Frame": STILL})
+    sizes(death)
     return made
 
 
