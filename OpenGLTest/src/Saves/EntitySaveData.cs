@@ -161,6 +161,9 @@ public sealed class EntitySaveData
 
         public bool Stay { get; set; }
 
+        /// <summary>The chests it carries with what they hold (their cell unused); absent for one that carries none.</summary>
+        public StationSaveData.ChestData? Chests { get; set; }
+
         /// <summary>The saddles it wears, from a save of either age.</summary>
         public int SaddleCount() => Saddles ?? (Saddled ? 1 : 0);
     }

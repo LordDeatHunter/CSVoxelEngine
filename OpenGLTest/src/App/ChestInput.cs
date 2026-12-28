@@ -1,5 +1,6 @@
 using System.Numerics;
 using Silk.NET.Input;
+using VoxelEngine.Entities.Taming;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
 using VoxelEngine.Railway;
@@ -90,6 +91,18 @@ internal sealed class ChestInput
 
     private const string ChestCartTitle = "Chest Minecart";
 
+    /// <summary>Opens the chests <paramref name="chestId"/> a tamed mount carries (<see cref="TameBond.ChestId"/>) for the
+    /// local player in the same panel: in singleplayer when it is in reach, connected once the server answers.</summary>
+    internal void OpenMount(World world, int chestId)
+    {
+        if (MountChests.Find(world.Wildlife, chestId) is not { } mount) return;
+        var target = ChestTarget.OfMount(chestId);
+        ChestState? contents = null;
+        if (!Connected && (contents = ChestTargets.TryOpen(world, target, world.Camera.Position, world.Inventory)) == null)
+            return;
+        Show(world, target, $"{mount.LabelName}'s Chests", contents);
+    }
+
     private void Show(World world, ChestTarget target, string title, ChestState? contents)
     {
         panel.SetInventoryOpen(true);
@@ -135,9 +148,12 @@ internal sealed class ChestInput
         if (Connected)
         {
             // A client holds no chest state: it closes on its own only what it sees leave reach (a chest block, or the
-            // cart its mirror draws) and the server's closed answer covers the rest
+            // cart or mount its mirror draws) and the server's closed answer covers the rest
             var target = view.Target;
-            var outOfReach = target.IsCart
+            var outOfReach = target.IsMount
+                ? MountChests.Find(world.Wildlife, target.MountId) is not { } mount
+                    || !MountChests.InReach(mount, world.Camera.Position, World.InteractionReach)
+                : target.IsCart
                 ? world.Railway.Carts.Find(target.CartId) is not { } cart
                     || !RailwaySystem.CartChestInReach(world.Camera.Position, cart.Position, World.InteractionReach)
                 : !ChestAccess.InReach(world.Camera.Position, target.X, target.Y, target.Z, World.InteractionReach);

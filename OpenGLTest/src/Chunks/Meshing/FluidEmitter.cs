@@ -157,7 +157,29 @@ internal static class FluidEmitter
                 span[^2].WaterSurface = flowCodes[(int)c.X * 2 + (int)c.Z];
                 span[^1].WaterSurface = flowCodes[(int)d.X * 2 + (int)d.Z];
             }
+
+            // Where a fall comes down into it, a surface carries the falling flag at the corners the fall touches
+            if (face == 4)
+            {
+                var span = CollectionsMarshal.AsSpan(vertices);
+                if (FallsAt(padded, paddedState, pIdx, a)) span[^4].WaterSurface |= FallCode;
+                if (FallsAt(padded, paddedState, pIdx, b)) span[^3].WaterSurface |= FallCode;
+                if (FallsAt(padded, paddedState, pIdx, c)) span[^2].WaterSurface |= FallCode;
+                if (FallsAt(padded, paddedState, pIdx, d)) span[^1].WaterSurface |= FallCode;
+            }
         }
+    }
+
+    private static readonly ushort FallCode = Vertex.EncodeWaterFlow(Vector2.Zero, falling: true);
+
+    // Whether water falls onto the surface in one of the cells that meet a fluid cell at a corner
+    private static bool FallsAt(ushort[] padded, byte[] paddedState, int pIdx, Vector3 corner)
+    {
+        var above = pIdx + ChunkFaceTables.FaceNeighborDelta[4];
+        int dx = corner.X > 0f ? PaddedSq : -PaddedSq, dz = corner.Z > 0f ? 1 : -1;
+        return Falls(above + dx) || Falls(above + dz) || Falls(above + dx + dz);
+
+        bool Falls(int at) => BlockType.IsFluid(padded[at]) && FluidState.IsFalling(paddedState[at]);
     }
 
     /// <summary>Whether mist hangs at the cell: a fraying fall's first row under the lip, or the end of one of its strands.</summary>

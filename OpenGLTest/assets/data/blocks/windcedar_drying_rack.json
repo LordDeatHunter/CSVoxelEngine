@@ -28,6 +28,7 @@
       { "input": "item/raw_mutton", "result": "item/dried_meat", "seconds": 120, "fits": 3, "catalyst": { "item": "item/salt", "count": 2 } },
       { "input": "item/raw_beef", "result": "item/dried_meat", "seconds": 120, "fits": 3, "catalyst": { "item": "item/salt", "count": 2 } },
       { "input": "item/raw_buffalo_meat", "result": "item/dried_meat", "seconds": 120, "fits": 3, "catalyst": { "item": "item/salt", "count": 2 } },
+      { "input": "item/raw_dinosaur_meat", "result": "item/dried_meat", "seconds": 120, "fits": 3, "catalyst": { "item": "item/salt", "count": 2 } },
       { "input": "block/fresh_cheese", "result": "block/cheese_wheel", "seconds": 240, "fits": 1, "catalyst": { "item": "item/salt", "count": 6 } }
     ],
     // How the pieces hang, one entry for each "fits": [x, y, z, turn], the pegs in the order they fill. A sprite hangs from its

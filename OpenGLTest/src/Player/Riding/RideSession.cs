@@ -21,6 +21,7 @@ internal sealed class RideSession
     private readonly MountMotion _motion;
     // The sneak held when the ride began (the crouch that clicked) is no request to get off until it is let go
     private bool _sneakWasDown = true;
+    private float _ramIn;
 
     public RideSession(Animal mount, MountSpec spec, int seat = 0)
     {
@@ -64,6 +65,7 @@ internal sealed class RideSession
     public void Update(Camera camera, float deltaTime, IKeyboard? keyboard, ChunkManager chunks)
     {
         camera.Dodge.Update(deltaTime);
+        _ramIn = MathF.Max(0f, _ramIn - deltaTime);
         var input = default(RideInput) with { Look = camera.GetForwardVector() };
         if (keyboard != null)
         {
@@ -102,6 +104,19 @@ internal sealed class RideSession
         camera.LiftView(Sway.Y);
         camera.UpdateShoulderOffset(chunks, deltaTime);
         camera.RefreshEyeWaterState(chunks);
+    }
+
+    /// <summary>
+    /// Has the mount ram, for the front rider: it rushes ahead at its top speed (<see cref="MountMotion.Rush"/>) when it
+    /// stands on the ground with the breath for it and its last ram is <see cref="TamingConfig.RamCooldownSeconds"/> ago.
+    /// Whether it does; the blows are the authoritative side's (<see cref="Animal.TryRam"/>).
+    /// </summary>
+    public bool Ram()
+    {
+        if (!Steers || !Mount.CanRam || _ramIn > 0f || Mount.Stamina?.CanSprint == false || !_motion.Rush(TamingConfig.RamSeconds))
+            return false;
+        _ramIn = TamingConfig.RamCooldownSeconds;
+        return true;
     }
 
     /// <summary>Puts the rider where a server's correction says its eye is: the mount under it, at rest (a rider behind

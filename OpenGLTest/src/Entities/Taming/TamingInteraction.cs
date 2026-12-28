@@ -5,6 +5,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Magic;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation.Chests;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -12,7 +13,8 @@ namespace VoxelEngine.Entities.Taming;
 
 /// <summary>
 /// A right-click on an animal (<see cref="Taming.Decide"/>): feeding it its food, putting a saddle on or taking it off,
-/// telling a pet to stay or follow, and getting on a saddled mount (any free seat it may take, <see cref="Taming.SeatFor"/>). It runs first in the right-click chain, for the
+/// telling a pet to stay or follow, giving a mount chests to carry, opening them or taking them off, and getting on a
+/// saddled mount (any free seat it may take, <see cref="Taming.SeatFor"/>). It runs first in the right-click chain, for the
 /// animal under the crosshair within <see cref="TamingConfig.MountReachBlocks"/>. Singleplayer and the server apply it;
 /// a client only predicts the item it spends and shows its own refusals, and the server's replay of the
 /// <see cref="Networking.NetIntentKind.Use"/> it raises decides (the roll that tames, the bond, the seat). Main thread.
@@ -45,6 +47,10 @@ internal sealed class TamingInteraction(World world, bool clientMode)
     /// held button must not repeat a saddle going on or off, or a ride: the input stops the hold on those.</summary>
     public MobUseKind LastUse { get; private set; }
 
+    /// <summary>The chests the newest click asked to open (<see cref="TameBond.ChestId"/>), 0 for none: the local player's
+    /// panel opens on them, the click itself changes nothing.</summary>
+    public int ChestsClicked { get; private set; }
+
     /// <summary>
     /// Whether a right-click by <paramref name="player"/> now would take a saddle off (or be refused for a rider on it):
     /// a crouched click on a saddled mount comes before every other use of the button, even a held rod's or book's.
@@ -54,7 +60,7 @@ internal sealed class TamingInteraction(World world, bool clientMode)
         if (!player.IsSneaking) return false;
         var animal = Aimed(player, MathF.Min(maxDistance, TamingConfig.MountReachBlocks));
         return animal != null && Decide(animal, player) is MobUseKind.Unsaddle or MobUseKind.RefuseRidden
-            or MobUseKind.RefuseNotYours;
+            or MobUseKind.RefuseNotYours or MobUseKind.Unpack or MobUseKind.RefusePacked;
     }
 
     /// <summary>
@@ -64,6 +70,7 @@ internal sealed class TamingInteraction(World world, bool clientMode)
     public bool TryUse(PlayerContext player, float maxDistance)
     {
         LastUse = MobUseKind.None;
+        ChestsClicked = 0;
         var animal = Aimed(player, MathF.Min(maxDistance, TamingConfig.MountReachBlocks));
         if (animal == null) return false;
         var kind = LastUse = Decide(animal, player);
@@ -72,13 +79,35 @@ internal sealed class TamingInteraction(World world, bool clientMode)
             case MobUseKind.None:
                 return false;
             case MobUseKind.RefuseUntamed:
-                Refuse(player, "It is not tame enough to wear a saddle");
+                Refuse(player, "It is not tame enough to carry anything");
                 return true;
             case MobUseKind.RefuseNotYours:
                 Refuse(player, "That animal answers to someone else");
                 return true;
             case MobUseKind.RefuseRidden:
                 Refuse(player, "Not while somebody sits on it");
+                return true;
+            case MobUseKind.RefuseFierce:
+                Refuse(player, "It will not eat from a hand while it has any fight left");
+                return true;
+            case MobUseKind.RefusePacked:
+                Refuse(player, "Empty the chests first");
+                return true;
+            case MobUseKind.OpenChests:
+                ChestsClicked = animal.Bond!.ChestId;
+                return true;
+            case MobUseKind.Pack:
+                SpendHeld(player.Inventory, player);
+                if (clientMode) return true;
+                animal.Bond!.Chests = new ChestState(animal.Type.Mount!.Chests!.Slots);
+                world.Sounds.PlayAt("equip", animal.Position);
+                return true;
+            case MobUseKind.Unpack:
+                // The client's copy gains the chest with the server's inventory snapshot
+                if (clientMode) return true;
+                animal.Bond!.Chests = null;
+                GiveBack(player, animal.Type.Mount!.Chests!.Item);
+                world.Sounds.PlayAt("equip", animal.Position);
                 return true;
             case MobUseKind.Feed:
                 SpendHeld(player.Inventory, player);
@@ -93,8 +122,7 @@ internal sealed class TamingInteraction(World world, bool clientMode)
             case MobUseKind.Unsaddle:
                 // The client's copy gains it with the server's inventory snapshot
                 if (clientMode) return true;
-                if (!player.Inventory.Add(SaddleId))
-                    world.DropSpawner.SpawnAt(SaddleId, player.Eye - new Vector3(0f, Camera.EyeHeight, 0f));
+                GiveBack(player, SaddleId);
                 animal.Bond!.Saddles--;
                 world.Sounds.PlayAt("equip", animal.Position);
                 return true;
@@ -125,7 +153,13 @@ internal sealed class TamingInteraction(World world, bool clientMode)
     {
         var held = player.Inventory.SelectedCount > 0 ? player.Inventory.SelectedBlockId : (ushort)0;
         return Taming.Decide(animal, held, held != 0 && held == SaddleId, player.IsSneaking, KeyOf(player),
-            animal.Bond is { } bond && InGroup(bond, player));
+            animal.Bond is { } bond && InGroup(bond, player), MountChests.AimedAt(animal, player.Eye, player.ViewDirection));
+    }
+
+    // What came off the animal goes to whoever took it off, or lies at their feet when they have no room
+    private void GiveBack(PlayerContext player, ushort item)
+    {
+        if (!player.Inventory.Add(item)) world.DropSpawner.SpawnAt(item, player.Eye - new Vector3(0f, Camera.EyeHeight, 0f));
     }
 
     // A feeding on the authoritative side: the roll that tames, its feedback for everyone

@@ -179,6 +179,10 @@ uniform vec3 uGroundAmbient;
 // Light a realm layer gives every fragment whatever the sky reaches (hell's ember glow, LayerClimate.HellGlow):
 // zero everywhere else
 uniform vec3 uRealmGlow;
+// The underground jungle, by how far the eye is in it (CaveClimate): the light its water gives off, and the color its
+// greens turn to at their own brightness (rgb, a = the share). Zero anywhere else.
+uniform vec3 uCaveWaterGlow;
+uniform vec4 uCaveFoliage;
 // The least light the wearer of a night vision visor sees anything in (Effects/Lighting/NightVision): zero without them
 uniform vec3 uNightVision;
 // The light the hazy air of the sky realm throws back under its islands, and the height it starts at (x) and
@@ -830,6 +834,10 @@ float ValueNoise(vec2 p) {
                mix(Hash12(i + vec2(0.0, 1.0)), Hash12(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+// The underground jungle's glowing water: the share of its light its bed takes, and the share that blooms
+const float CaveBedLight = 0.35;
+const float CaveWaterBloom = 0.5;
+
 // The shore foam's breakup pattern: two octaves drifting slowly against each other, so the
 // ragged edge of the band crawls instead of sitting still. 0..1.
 float FoamField(vec2 p, float t) {
@@ -1288,6 +1296,14 @@ void main() {
         texColor = vec4(leafRgb, 1.0);
     } else if (texColor.a < uAlphaCutoff) discard;
     vec3 albedo = texColor.rgb * fColor.rgb * fTintGain; // biome tint gain, see test-vertex.glsl
+    if (uCaveFoliage.a > 0.0) {
+        float green = fTintGain > 1.0 ? 1.0 : 0.0;
+#ifdef CHUNK_DRAW
+        // The moss and the vines are green in their own tiles; a blue-green (the duskfig) stays as it is
+        green = max(green, smoothstep(0.1, 0.5, (albedo.g - max(albedo.r, albedo.b)) / max(albedo.g, 1e-4)));
+#endif
+        albedo = mix(albedo, uCaveFoliage.rgb * dot(albedo, vec3(0.2126, 0.7152, 0.0722)), uCaveFoliage.a * green * (1.0 - SkyGate(fSun)));
+    }
     // The share of its own glow a decaying body still has, and its rim's
     vec2 decayGlow = vec2(1.0, 0.0);
 #ifndef CHUNK_DRAW
@@ -1341,6 +1357,8 @@ void main() {
     vec3 hemi = mix(uGroundAmbient, uAmbient, 0.5 + 0.5 * N.y);
     vec3 light = hemi * SkyGate(fSun) + max(sun, torch + pl) + uRealmGlow
         + uSkyFloor * SkyFloorShare(fWorldPos.y, fSun, N.y);
+    // The bed under glowing water is lit by it
+    if (fSubmerged > 0.5) light += uCaveWaterGlow * (CaveBedLight * (1.0 - SkyGate(fSun)));
     light = NightVision(light, N);
     // The reflective tiles (the ores) carry their own sheen, so the wet and rim terms skip them
     // rather than stacking a second fresnel on top. fLayer is flat: this resolves per quad.
@@ -1728,6 +1746,7 @@ void main() {
                      + (torch + pl) * 0.6;
         waterLightCheap = NightVision(waterLightCheap, N);
         float skyDim = SkyGate(fSun);
+        float foam = 0.0;
         vec3 vCheap = normalize(uCameraPos - fWorldPos);
         float cosTcheap = max(dot(vCheap, N), 0.0);
         float fCheap = 0.06 + 0.94 * pow(1.0 - cosTcheap, 5.0);
@@ -1827,7 +1846,6 @@ void main() {
         // a gap wherever the pattern peaks (the threshold reaches past 1 there). It fades
         // out over the same 64..160 blocks as the vertex waves: a band a third of a block wide
         // turns subpixel out there and would only shimmer.
-        float foam = 0.0;
         float foamFade = 1.0 - smoothstep(64.0, 160.0, dist);
         if (!fromBehind && geomN.y > 0.5 && uWaterFoamWidth > 0.0 && foamFade > 0.0) {
             float edge = 1.0 - distance(scenePos, fWorldPos) / uWaterFoamWidth;
@@ -1916,6 +1934,25 @@ void main() {
         // Spray scatters the light round it, so a fall never turns gray with its back to the sun or in an island's shade
         if (white > 0.0)
             col = mix(col, uWaterFoamColor * max(light, uAmbient * SkyGate(fSun) + uSunColor * (uSunIntensity * fSun * mix(0.35, 0.55, shadow)) + torch + pl), white);
+        // The underground jungle's water glows: faint slow swirls on a pool or a river, bright strands down a fall, and
+        // brightest in the foam along the banks and where a fall comes down (the mesher marks those corners falling)
+        if (uCaveWaterGlow.b > 0.0) {
+            vec3 q = dist < 64.0 ? (floor(fWorldPos * SnowTexels + 0.001) + 0.5) / SnowTexels : fWorldPos;
+            float own;
+            if (abs(fNormal.y) > 0.5) {
+                float swirl = ValueNoise(q.xz * 0.9 + vec2(uTime * 0.11, -uTime * 0.08) + 1.4 * ValueNoise(q.xz * 1.7 - vec2(uTime * 0.06)));
+                float churn = clamp(fWaterFlow.z, 0.0, 1.0) * (0.6 + 0.8 * ValueNoise(q.xz * 5.0 + vec2(uTime * 1.3, -uTime * 1.1)));
+                own = 0.13 + 0.18 * smoothstep(0.45, 0.85, swirl) + 0.7 * foam + churn;
+            } else {
+                float across = abs(fNormal.x) > 0.5 ? q.z : q.x;
+                float run = q.y + uTime * uWaterFallScroll;
+                float strands = 0.6 * ValueNoise(vec2(across * 2.3, run * 0.22)) + 0.4 * ValueNoise(vec2(across * 7.0, run * 0.6));
+                own = fWaterFlow.z > 0.5 ? 0.28 + 0.8 * smoothstep(0.4, 0.8, strands) : 0.25;
+            }
+            vec3 ownLight = uCaveWaterGlow * (own * (1.0 - skyDim));
+            col += ownLight;
+            emit += ownLight * CaveWaterBloom;
+        }
         // Restoring water: a milky veil over the water, and in it a light of its own, snapped to the texel grid. On a
         // pool it drifts in slow swirls, down a fall it runs in bands with the streaks above.
         if (isWater && abs(float(fLayer) - uRestoringLayer) < 0.5) {

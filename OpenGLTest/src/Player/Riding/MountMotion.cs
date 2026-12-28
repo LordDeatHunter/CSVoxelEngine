@@ -48,6 +48,7 @@ public sealed class MountMotion
     // A glider's speed along its nose and how fast its nose comes round (radians a second)
     private float _glide;
     private float _turning;
+    private float _rushLeft;
 
     /// <param name="spec">The mount's ridden numbers.</param>
     /// <param name="halfWidth">The mount's own half width, in blocks.</param>
@@ -148,17 +149,28 @@ public sealed class MountMotion
         return feet;
     }
 
+    /// <summary>Sends a walker straight ahead at its <see cref="MountSpec.Speed"/> for <paramref name="seconds"/>, whatever
+    /// its rider steers: a ram. False, and nothing, in the air or in water.</summary>
+    public bool Rush(float seconds)
+    {
+        if (!Grounded || InWater || _spec.Flies) return false;
+        _rushLeft = seconds;
+        return true;
+    }
+
     /// <summary>One frame of the ride, paid from <paramref name="stamina"/> (null: a mount that never tires).</summary>
     public void Step(in RideInput input, float deltaTime, ChunkManager chunks, MountStamina? stamina = null)
     {
         if (deltaTime <= 0f) return;
         Feet = Unwedged(_spec, HalfExtentsOf(_spec, _halfWidth), Feet, chunks);
+        _rushLeft = MathF.Max(0f, _rushLeft - deltaTime);
         var effort = _spec.Glides ? StepGlide(input, deltaTime, chunks, stamina)
             : _spec.Flies ? StepFlight(input, deltaTime, chunks, stamina)
             : StepGround(input, deltaTime, chunks, stamina);
         stamina?.Tick(deltaTime, effort);
         // A glider's nose leads its way, never the other way round
-        if (!_spec.Glides) Facing = FacingAfter(Facing, new Vector2(_velocity.X, _velocity.Z), input.Forward < 0f);
+        if (!_spec.Glides) Facing = FacingAfter(Facing, new Vector2(_velocity.X, _velocity.Z),
+            input.Forward < 0f && _rushLeft <= 0f);
     }
 
     /// <summary>
@@ -176,13 +188,16 @@ public sealed class MountMotion
     {
         var half = HalfExtentsOf(_spec, _halfWidth);
         InWater = Submersion(chunks) > FloatDepth.Of(_bodyHeight) * 0.5f;
-        var wish = Steer(input, flat: true);
+        // In a ram it goes where its nose points
+        var rushing = _rushLeft > 0f && !InWater;
+        var backing = input.Forward < 0f && !rushing;
+        var wish = rushing ? Nose : Steer(input, flat: true);
         // A sprint runs forward on dry ground, on a mount that has a pace above its walk and the breath for it
-        Sprinting = input.Sprint && input.Forward > 0f && !InWater && _spec.WalkSpeed < _spec.Speed
-                    && stamina?.CanSprint != false;
+        Sprinting = rushing || (input.Sprint && input.Forward > 0f && !InWater && _spec.WalkSpeed < _spec.Speed
+                    && stamina?.CanSprint != false);
         var pace = Sprinting ? _spec.Speed : _spec.WalkSpeed;
         // A thick fluid (lava, oil: flow.swimSpeed) drags a mount as it drags a body on foot, wading or swimming
-        var speed = pace * (input.Forward < 0f ? BackShare : 1f) * (InWater ? _spec.SwimFactor : 1f) * FluidDrag(chunks);
+        var speed = pace * (backing ? BackShare : 1f) * (InWater ? _spec.SwimFactor : 1f) * FluidDrag(chunks);
         var target = wish * speed;
         var rate = TamingConfig.GroundAccelRate * deltaTime;
         _velocity.X = MathUtils.Lerp(_velocity.X, target.X, MathF.Min(1f, rate));

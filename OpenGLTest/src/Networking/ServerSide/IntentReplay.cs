@@ -273,6 +273,8 @@ internal sealed class IntentReplay
             // Off the mount, stood beside it; the client stands itself on the same spot
             case NetIntentKind.Dismount:
                 return _state.World.Railway.Riding.Leave(player.Id) || _state.World.Rides.Dismount(player.Id);
+            case NetIntentKind.MountRam:
+                return _state.World.Rides.RamAsked(player.Id);
             case NetIntentKind.RailStrike:
                 player.NoteAction(NetPlayerAction.Punch);
                 return intent.Material != 0

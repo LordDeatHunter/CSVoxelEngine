@@ -631,6 +631,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 RunUi("chest", u =>
                 {
                     if (step.On && step.Mode == "cart") u.OpenCartChest();
+                    else if (step.On && step.Mode == "mount") u.OpenMountChests();
                     else if (step.On) u.OpenChest((int)step.Pos!.Value.X, (int)step.Pos.Value.Y, (int)step.Pos.Value.Z);
                     else u.CloseChest();
                 });
@@ -649,6 +650,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                              ?? throw new InvalidOperationException($"Step {_step + 1} tames a {step.Entity}, but none is near.");
                 if (!animal.IsTamed) animal.Tame("");
                 if (step.On && !animal.IsSaddled) animal.Bond!.Saddles = 1;
+                if (step.Count > 0 && animal.Type.Mount?.Chests is { } chests) animal.Bond!.Chests ??= new ChestState(chests.Slots);
                 if (step.Pos is { } at) animal.TeleportTo(at);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} tame {step.Entity}{(step.On ? " (saddled)" : "")}");
                 Advance();

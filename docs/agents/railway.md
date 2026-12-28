@@ -93,8 +93,8 @@ speed) while its network turns, and brakes a cart to a stop while it stands stil
 `CartManager.Add`, saved with the cart). A right-click on it opens them in the chest screen: `RailClicks.TryUse` claims the
 click and names the cart (`ChestCartClicked`), and `ChestInput.OpenCart` opens the panel on `ChestTarget.OfCart(id)`;
 sneak passes the click on to the held item, as at a chest block (a chest cart is never ridden). The chest screen, the
-server's `ChestSessions` and the chest messages name what they have open by a `ChestTarget` (a chest block's cell or a cart
-id), and `ChestTargets` holds the one reach rule both kinds share; for a cart that is `RailwaySystem.CartChest`: a chest
+server's `ChestSessions` and the chest messages name what they have open by a `ChestTarget` (a chest block's cell, a mount's
+chests or a cart id), and `ChestTargets` holds the one reach rule both kinds share; for a cart that is `RailwaySystem.CartChest`: a chest
 cart in reach (`CartChestInReach`, a chest's slack included), its point loaded, rolling no faster than
 `RailConfig.ChestOpenMaxSpeed` to be opened (an open one stays open while it rolls on in reach). Several players may look in
 at once, the server judges every move, and the panel closes when the cart leaves reach, breaks or its chunk goes. A broken

@@ -703,6 +703,8 @@ public sealed class VisualScenario
                 Entity = element.TryGetProperty("entity", out var tamed) ? tamed.GetString()
                     : throw new InvalidOperationException($"Step {index} (tame) needs 'entity'."),
                 On = element.TryGetProperty("saddle", out var saddle) && saddle.GetBoolean(),
+                // The chests a mount can carry, put on it empty
+                Count = element.TryGetProperty("chests", out var carried) && carried.GetBoolean() ? 1 : 0,
                 Mode = element.TryGetProperty("wild", out var wild) && wild.GetBoolean() ? "wild" : null,
                 Pos = element.TryGetProperty("pos", out _) ? ReadPos(element, index, "tame") : null,
             },
@@ -815,12 +817,14 @@ public sealed class VisualScenario
         element.TryGetProperty(name, out var value) && value.TryGetInt32(out var n) ? n : 0;
 
     // chest opens the chest at "pos" [x, y, z] (the [E] list opens beside it), the nearest chest cart's with
-    // "mode": "cart", or closes it with "open": false.
+    // "mode": "cart", the nearest tamed mount's with "mode": "mount", or closes it with "open": false.
     private static VisualStep ReadChest(JsonElement element, int index)
     {
         if (!ReadOpen(element)) return new VisualStep { Op = "chest", On = false };
         if (element.TryGetProperty("mode", out var mode) && mode.GetString() == "cart")
             return new VisualStep { Op = "chest", On = true, Mode = "cart" };
+        if (mode.ValueKind == JsonValueKind.String && mode.GetString() == "mount")
+            return new VisualStep { Op = "chest", On = true, Mode = "mount" };
         return new VisualStep { Op = "chest", On = true, Pos = ReadPos(element, index, "chest") };
     }
 

@@ -96,6 +96,12 @@ public static class TamingConfig
     /// <summary>How far from its owner's eye a mount may be mounted, in blocks (the interaction reach covers the click).</summary>
     public const float MountReachBlocks = 6f;
 
+    // --- A ridden ram (MountMotion.Rush): the mount rushes ahead at its top speed for RamSeconds, at most once every
+    // RamCooldownSeconds; the server is RamCooldownSlackSeconds more lenient, for a click its network hurried ---
+    public const float RamSeconds = 0.75f;
+    public const float RamCooldownSeconds = 2.4f;
+    public const float RamCooldownSlackSeconds = 0.3f;
+
     /// <summary>How fast a ground mount's horizontal speed eases toward its rider's steer, per second.</summary>
     public const float GroundAccelRate = 8f;
 

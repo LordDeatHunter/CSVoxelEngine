@@ -302,13 +302,9 @@ public sealed class GiantScarab(EntityType type, Vector3 position, bool spawnIn 
     /// <inheritdoc />
     protected override Matrix4x4 ShapeEffect(Vector3 feet)
     {
-        if (HasStrayed) return Scaled(feet, 0.001f);
-        if (!IsDying) return base.ShapeEffect(feet);
-        return Scaled(feet, MathF.Max(0.001f, 1f - MathUtils.EaseInCubic(MathUtils.InverseLerp(0.8f, 1f, DeathProgress))));
+        if (HasStrayed) return ScaledAt(feet, 0.001f);
+        return IsDying ? ShrinkAway(feet) : base.ShapeEffect(feet);
     }
-
-    private static Matrix4x4 Scaled(Vector3 feet, float scale) =>
-        Matrix4x4.CreateTranslation(-feet) * Matrix4x4.CreateScale(scale) * Matrix4x4.CreateTranslation(feet);
 
     /// <inheritdoc />
     public override bool IsRamming => _charging && !IsDying;

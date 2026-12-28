@@ -41,15 +41,15 @@ public sealed class ChestView
         Contents = fuel.Storage;
     }
 
-    /// <summary>The open chest: a chest block at a cell or a cart's chest.</summary>
+    /// <summary>The open chest: a chest block at a cell, a cart's chest or a mount's.</summary>
     public ChestTarget Target { get; private set; }
 
-    /// <summary>The cell of the open chest block or lantern (meaningless for a cart's chest).</summary>
+    /// <summary>The cell of the open chest block or lantern (meaningless for a cart's or a mount's chest).</summary>
     public (int X, int Y, int Z) Cell => Target.Cell;
 
-    /// <summary>The cell of the chest block this player is looking into, or null while no panel is up or it is a cart's:
+    /// <summary>The cell of the chest block this player is looking into, or null while no panel is up or it is a cart's or a mount's:
     /// the local viewer the chest lids count (<c>ChestLids.Update</c>).</summary>
-    public (int X, int Y, int Z)? OpenCell => IsOpen && LanternInstance == null && !Target.IsCart ? Cell : null;
+    public (int X, int Y, int Z)? OpenCell => IsOpen && LanternInstance == null && Target.IsBlock ? Cell : null;
 
     /// <summary>The panel title (the chest block's name).</summary>
     public string Title { get; private set; } = "";

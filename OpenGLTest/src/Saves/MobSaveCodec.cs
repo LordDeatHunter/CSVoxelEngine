@@ -36,6 +36,7 @@ internal static class MobSaveCodec
             ? new EntitySaveData.TameData
             {
                 Owner = bond.Owner, Saddled = bond.Saddled, Saddles = bond.Saddles, Stay = bond.Staying,
+                Chests = bond.Chests is { } chests ? ChestSaveCodec.Export(0, 0, 0, chests) : null,
             }
             : null,
         Milk = mob is Animal { Milk: { IsFull: false } milk } ? milk.LeftMl : null,

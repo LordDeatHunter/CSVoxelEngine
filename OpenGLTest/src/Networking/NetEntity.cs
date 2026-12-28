@@ -101,6 +101,11 @@ public enum NetEntityKind : byte
     Cow = 199,
     GiantWasp = 200,
 
+    /// <summary>The dinosaurs of the underground jungle (protocol 262).</summary>
+    Raptor = 201,
+    Pterodactyl = 202,
+    Triceratops = 203,
+
     // The crawlers
     Spider = 64,
     SpiderBroodmother = 65,
@@ -282,10 +287,11 @@ public readonly record struct NetCellChange(int X, int Y, int Z, ushort Id, byte
 /// player id of its owner (0 when the owner is offline), how many saddles it wears, the rider of each seat (front first,
 /// 0 for an empty seat), its stamina as a share of its pool, its owner's name, online or not (empty for anybody's),
 /// which tells a client whether its own group may ride it, and the milk it has left as a share of what it holds (protocol
-/// 228; 1 for a kind that gives none). A client finds the mount it rides itself, and the one
+/// 228; 1 for a kind that gives none) and what the chests it carries are called (protocol 262,
+/// <see cref="Entities.Taming.TameBond.ChestId"/>; 0 without any). A client finds the mount it rides itself, and the one
 /// each other player rides, from these.</summary>
 public readonly record struct NetBond(byte Flags, int OwnerId, byte Saddles, int[]? Riders, float Stamina,
-    string? OwnerName = null, float Milk = 1f)
+    string? OwnerName = null, float Milk = 1f, int ChestId = 0)
 {
     /// <summary>The rider of <paramref name="seat"/>, 0 for nobody.</summary>
     public int RiderAt(int seat) => Riders != null && seat >= 0 && seat < Riders.Length ? Riders[seat] : 0;

@@ -34,7 +34,8 @@ resolves a column that leaves the snapshot from the build's resolved `ColumnTerr
 as a 7-bit code in bits 25-31 (`GreedyKey`), so a merge never crosses two water surfaces. On a **fluid** quad
 (alpha 254) the same ushort means something else: the per-corner flow code
 (`Vertex.EncodeWaterFlow` of `FluidFlow.Corner`, signed 7-bit X and Z plus a falling bit, 0 =
-still), one per vertex so neighboring cells agree at shared corners. That is safe only because
+still), one per vertex so neighboring cells agree at shared corners. A surface also has the falling bit at the corners a fall comes
+down beside. That is safe only because
 the shader reads the surface meaning exclusively on non-water submerged faces. Baked model
 quads (`BakedQuad.Uvs` + `.Tile`) and every procedural emitter go through `ChunkFaceTables.TiledUv(face,
 local, extent)`, the single definition of per-face texture orientation; `CropUv` is its

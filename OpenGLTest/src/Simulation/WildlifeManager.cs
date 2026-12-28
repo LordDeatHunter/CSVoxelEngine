@@ -14,6 +14,8 @@ using VoxelEngine.Magic;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Caves;
+using VoxelEngine.Simulation.Chests;
+using VoxelEngine.Simulation.Dinosaurs;
 using VoxelEngine.Simulation.SkyFauna;
 using VoxelEngine.Simulation.SpawnBoosts;
 using VoxelEngine.Status;
@@ -61,6 +63,10 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     // The spawn boosts of the species it runs, per player
     private readonly WildlifeBoosts _boosts;
 
+    // The dinosaurs of the underground jungle: where they turn up, and the raptors' pack hunt
+    private readonly DinosaurSpawns _dinosaurs;
+    private readonly RaptorPacks _raptors = new();
+
     /// <summary>The boars killed since a dire boar last died, and what they make of the next boar spawn.</summary>
     public DireBoarOdds DireBoars { get; } = new();
 
@@ -71,6 +77,10 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     /// and a server, which sends it to the players near it); a body that breaks on what it rams (a tumbleweed) calls
     /// it with its death sound. Null on a client, whose mirrors hear the server's.</summary>
     public Action<string, Vector3>? PlaySound { get; set; }
+
+    /// <summary>Deals a ridden ram's blow to a mob as its front rider's own (set by <c>World</c>; null in tests, where it is
+    /// nobody's).</summary>
+    public Action<Animal, Mob>? RiderStrike { get; set; }
 
     /// <summary>Shows an effect to everybody near it (set by <c>World</c>; null in tests): the puff over an animal somebody
     /// spooked.</summary>
@@ -89,6 +99,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         _bystanders = bystanders;
         _critters = new CritterSpawner(this, Caps);
         _boosts = new WildlifeBoosts(this, Caps);
+        _dinosaurs = new DinosaurSpawns(this, Caps);
         _sky = new SkyFaunaSpawner(this);
         _frost = new FrostAttacks(Hit);
         foreach (var type in types)
@@ -229,6 +240,13 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         if (mob is CloudSheep { IsWoolly: true })
             drops.SpawnAt(ContentRegistry.RequireItem(CloudSheep.WoolItem).Id, mob.Position,
                 count: Random.Shared.Next(CloudSheepConfig.WoolMin, CloudSheepConfig.WoolMax + 1));
+        // What it carried spills once, with the chest itself
+        if (mob.Bond is { Chests: { } chests } laden)
+        {
+            laden.Chests = null;
+            ChestManager.SpillAt(chests, mob.Position, drops);
+            drops.SpawnAt(mob.Type.Mount!.Chests!.Item, mob.Position);
+        }
         if (mob.Bond is not { Saddles: > 0 and var saddles }) return;
         if (_saddleItem == 0) _saddleItem = ContentRegistry.RequireItem(MountItems.SaddleItem).Id;
         drops.SpawnAt(_saddleItem, mob.Position, count: saddles);
@@ -311,6 +329,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         _frost.Update(deltaTime, chunks, targets, Mobs, _types[(int)WildlifeKind.Yeti]?.DisplayName,
             _types[(int)WildlifeKind.FrostWisp]?.DisplayName);
         RallyFlocks(targets);
+        _raptors.Update(deltaTime, Mobs, targets);
         _herds.Update(deltaTime, Mobs, _bystanders ?? Mobs);
         TakeLoot(drops);
         Scavenging.Update(deltaTime, _bystanders ?? Mobs, Mobs, targets);
@@ -517,6 +536,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
                 WildlifeConfig.WispBoltGravityScale, WildlifeConfig.WispBoltLifeSeconds);
         }
         _frost.Take(mob, targets);
+        if (mob.TakeVoice() is { } voice) PlaySound?.Invoke(voice, mob.Position);
         if (mob.IsRamming) Ram(mob, targets);
         if (!mob.TryTakeStrike()) return;
         for (var t = 0; t < targets.Count; t++)
@@ -554,10 +574,12 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     // lunge and never one of its own kind, and knocks them away; a mob it kills is rolled by its own manager
     private void Ram(Animal ball, IReadOnlyList<IMobTarget> targets)
     {
-        for (var t = 0; t < targets.Count; t++)
+        var (center, half) = ball.RamFront;
+        // A tamed one rams for its rider: no player, and nobody's pet
+        for (var t = 0; !ball.IsTamed && t < targets.Count; t++)
         {
             var target = targets[t];
-            if (target.IsImmune || !MobTargets.BodyTouches(target.Eye, ball.Position, ball.BodyHalfExtent)) continue;
+            if (target.IsImmune || !MobTargets.BodyTouches(target.Eye, center, half)) continue;
             if (!ball.TryClaimRamHit(target)) continue;
             SoundRamBreak(ball);
             Hit(target, ball.DangerDamage(ball.StrikeDamage), HitKind.Melee, ball.Position, ball.StrikeKnockbackSpeed,
@@ -568,8 +590,14 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         for (var i = 0; i < bystanders.Count; i++)
         {
             var other = bystanders[i];
-            if (ReferenceEquals(other, ball) || other.IsDying || other.IsDead || other.IsAmbient || other.Type == ball.Type) continue;
-            if (!other.OverlapsBox(ball.Position, ball.BodyHalfExtent) || !ball.TryClaimRamHit(other)) continue;
+            if (ReferenceEquals(other, ball) || other.IsDying || other.IsDead || other.IsAmbient) continue;
+            if (ball.IsTamed ? other.IsKept : other.Type == ball.Type) continue;
+            if (!other.OverlapsBox(center, half) || !ball.TryClaimRamHit(other)) continue;
+            if (ball.IsTamed && RiderStrike != null)
+            {
+                RiderStrike(ball, other);
+                continue;
+            }
             SoundRamBreak(ball);
             other.TakeDamage(other.ScaleDamage(ball.StrikeDamage, ball.Position));
             other.Shove(other.Position - ball.Position, ball.StrikeKnockbackSpeed);
@@ -603,6 +631,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         if (Random.Shared.NextSingle() < WildlifeConfig.WispSpawnChance && TrySpawnWisp(chunks, target)) return;
         if (MobSpawner.TargetUnderground(chunks, target.Eye))
         {
+            if (_dinosaurs.TryTakeTurn(chunks, target, targets)) return;
             if (InsectSpawns.TakeTurn(chunks, target, Mobs) is { } insect)
             {
                 Place(chunks, insect.Kind, insect.X, insect.GroundY, insect.Z);

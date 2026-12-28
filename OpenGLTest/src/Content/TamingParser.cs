@@ -41,7 +41,8 @@ internal static class TamingParser
         }
         if (items.Count == 0 && tags.Count == 0)
             throw new InvalidOperationException($"Entity '{path}' has a tame block without items.");
-        return new TameSpec(items, tags, chance, tame.Companion ?? false, tame.EatsOffGround ?? false);
+        return new TameSpec(items, tags, chance, tame.Companion ?? false, tame.EatsOffGround ?? false,
+            tame.OnlyWornOut ?? false);
     }
 
     public static MountSpec? ParseMount(EntityDefinition.MountDefinition? mount, string path)
@@ -79,7 +80,21 @@ internal static class TamingParser
         return new MountSpec(kind, seats, speed, walk, mount.Jump ?? 0f, mount.Climb ?? 0f, mount.StepUp ?? 0f,
             Math.Clamp(mount.Swim ?? 0.5f, 0f, 1f), mount.Ceiling ?? 0f, ParseStamina(mount.Stamina, path),
             pose, MathUtils.ToRadians(mount.Turn ?? 0f), mount.OpenSky ?? false,
-            mount.View is { } view ? new Vector2(view[0], view[1]) : Vector2.Zero);
+            mount.View is { } view ? new Vector2(view[0], view[1]) : Vector2.Zero, ParseChests(mount.Chests, path));
+    }
+
+    // The chests a mount can carry: the block they are, their slots and where they hang
+    private static MountChestSpec? ParseChests(EntityDefinition.MountChestDefinition? chests, string path)
+    {
+        if (chests == null) return null;
+        if (chests.Item is not { } name
+            || !ContentRegistry.TryResolveBlock(name.StartsWith("block/") ? name[6..] : name, out var item))
+            throw new InvalidOperationException($"Entity '{path}' has mount.chests of '{chests.Item}', which is no block.");
+        if (chests.Slots is not (> 0 and <= ChestConfig.MaxSlots) || chests.At is not { Length: 3 } at || chests.Size is not { Length: 3 } size)
+            throw new InvalidOperationException(
+                $"Entity '{path}' has mount.chests without 1 to {ChestConfig.MaxSlots} slots, or an at and a size of three numbers.");
+        return new MountChestSpec(item, chests.Slots.Value, new Vector3(at[0], at[1], at[2]) / ModelUnitsPerBlock,
+            new Vector3(size[0], size[1], size[2]) * 0.5f / ModelUnitsPerBlock);
     }
 
     // The seats: a list of them, or the single seat of a one-rider mount

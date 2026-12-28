@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using VoxelEngine.Entities.Taming;
 using VoxelEngine.Simulation.Chests;
 
 namespace VoxelEngine.Networking.ServerSide;
@@ -11,7 +12,7 @@ namespace VoxelEngine.Networking.ServerSide;
 /// open (<see cref="NetMessage.ChestContents"/>), the mover's inventory following through the usual changed-inventory
 /// snapshot. A chest that is out of reach, broken or blasted away closes for its viewers. A chest cart's chest is worked the
 /// same way (<see cref="ChestTarget"/>, <see cref="ChestTargets"/>) and closes when its cart leaves reach, breaks or its
-/// chunk unloads. Main thread only.
+/// chunk unloads; so are the chests of a tamed mount, for its owner and their group. Main thread only.
 /// </summary>
 internal sealed class ChestSessions(ServerState state)
 {
@@ -24,20 +25,20 @@ internal sealed class ChestSessions(ServerState state)
     private readonly Dictionary<ChestTarget, int> _sentVersions = [];
     private readonly List<ChestTarget> _unviewed = [];
 
-    /// <summary>A player asks to open a chest (a block or a cart's): its contents come back, or the closed answer when
+    /// <summary>A player asks to open a chest (a block, a cart's or a mount's): its contents come back, or the closed answer when
     /// it cannot be opened (not a chest, unloaded, out of reach, a cart rolling too fast, dead player).</summary>
     internal void OnOpen(ClientConnection client, PacketReader reader)
     {
         var target = ChestNetCodec.ReadOpen(reader);
         if (!state.Players.TryGetValue(client.Id, out var player)) return;
         player.OpenChest = null;
-        if (player.IsDead)
+        if (player.IsDead || !ChestTargets.Allows(state.World, target, player.Context))
         {
             SendClosed(client);
             return;
         }
 
-        var locked = !target.IsCart
+        var locked = target.IsBlock
             && ChestAccess.IsLocked(state.World.Chests, state.World.GetChunkManager(), target.X, target.Y, target.Z, out _);
         var chest = ChestTargets.TryOpen(state.World, target, player.Position, player.Inventory);
         if (chest == null)
@@ -48,7 +49,7 @@ internal sealed class ChestSessions(ServerState state)
         // A locked chest's first opening took a key
         if (locked) player.InventoryChanged = true;
         player.OpenChest = target;
-        if (!target.IsCart) state.World.OnChestOpened(target.Cell);
+        if (target.IsBlock) state.World.OnChestOpened(target.Cell);
         SendContents(client, target, chest);
         _sentVersions[target] = chest.Version;
     }
@@ -109,7 +110,7 @@ internal sealed class ChestSessions(ServerState state)
             if (player.OpenChest is { } target)
             {
                 _viewed.Add(target);
-                if (!target.IsCart) _viewedCells.Add(target.Cell);
+                if (target.IsBlock) _viewedCells.Add(target.Cell);
             }
         state.World.ChestLids.SetViewed(_viewedCells);
 
@@ -129,6 +130,7 @@ internal sealed class ChestSessions(ServerState state)
     // A viewed chest's contents as they stand, wherever its viewer is
     private ChestState? Peek(ChestTarget target) => target.IsCart
         ? state.World.Railway.Carts.Find(target.CartId)?.Chest
+        : target.IsMount ? MountChests.Find(state.World.Wildlife, target.MountId)?.Bond?.Chests
         : state.World.Chests.Peek(target.X, target.Y, target.Z);
 
     private void Close(ServerPlayer player)

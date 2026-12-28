@@ -103,6 +103,37 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
             world.Toast.Show(ride.Spec.Glides ? "No ground here to get off onto" : "No room to get off here");
     }
 
+    /// <summary>
+    /// The local player's attack from the front seat of a mount that rams (<see cref="Animal.CanRam"/>): it rams
+    /// (<see cref="RideSession.Ram"/>), here in singleplayer, by the server for a client. True when the click is the mount's,
+    /// even while it is not ready to ram again, so nothing in the rider's hand swings instead.
+    /// </summary>
+    public bool TryRamLocal()
+    {
+        if (Camera.Ride is not { Steers: true, Mount: { CanRam: true } mount } ride) return false;
+        if (!ride.Ram()) return true;
+        if (clientMode) world.RaiseIntent(WorldIntent.MountRam(Camera.Position, Camera.GetForwardVector()));
+        else mount.TryRam();
+        return true;
+    }
+
+    /// <summary>A server's connected player <paramref name="playerId"/> asks its mount to ram: only the front rider may.</summary>
+    public bool RamAsked(int playerId) =>
+        _serverRides.TryGetValue(playerId, out var ride) && ride.Seat == 0 && ride.Mount.TryRam();
+
+    /// <summary>The blow of a ridden <paramref name="mount"/>'s ram on <paramref name="victim"/>, dealt as its front rider's:
+    /// their fight, and their kill.</summary>
+    public void StrikeForRider(Animal mount, Mob victim)
+    {
+        PlayerHealth? rider = Camera.Ride is { Steers: true } ride && ReferenceEquals(ride.Mount, mount)
+            ? world.LocalPlayer.LocalContext().Health
+            : null;
+        foreach (var (id, seated) in _serverRides)
+            if (seated.Seat == 0 && ReferenceEquals(seated.Mount, mount))
+                rider = ServerPlayer(id)?.Status;
+        world.Strikes.StrikeMob(victim, mount.StrikeDamage, mount.Position, rider, mount.StrikeKnockbackSpeed);
+    }
+
     /// <summary>Takes the local player off its mount where it sits, for a move somewhere else; nothing on foot.</summary>
     internal void LeaveLocal()
     {
@@ -149,6 +180,7 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
         animal.IsCarriedHere = clientMode && seat == 0;
         world.Toast.Show(seat != 0 ? "Riding behind   Ctrl: get off"
             : spec.Flies ? "Space: climb   Shift: dive   Ctrl: get off"
+            : animal.CanRam ? "Shift: run   Space: jump   Left click: ram   Ctrl: get off"
             : "Shift: run   Space: jump   Ctrl: get off");
     }
 

@@ -9,7 +9,7 @@ namespace VoxelEngine.Entities.Taming;
 /// tamed. GL-free; content is read only through <see cref="ContentRegistry.IsInTag"/>.
 /// </summary>
 public sealed class TameSpec(IReadOnlySet<ushort> items, IReadOnlyList<string> tags, float chance,
-    bool companion = false, bool eatsOffGround = false)
+    bool companion = false, bool eatsOffGround = false, bool onlyWornOut = false)
 {
     /// <summary>The foods named one by one.</summary>
     public IReadOnlySet<ushort> Items { get; } = items;
@@ -27,6 +27,10 @@ public sealed class TameSpec(IReadOnlySet<ushort> items, IReadOnlyList<string> t
 
     /// <summary>Whether a wild one comes for its food lying on the ground and eats it there (<see cref="GroundBait"/>).</summary>
     public bool EatsOffGround { get; } = eatsOffGround;
+
+    /// <summary>Whether a wild one takes food only while it lies worn out by its own temper
+    /// (<see cref="Wildlife.Animal.IsWornOut"/>): held out before that, its food neither lures nor calms it.</summary>
+    public bool OnlyWornOut { get; } = onlyWornOut;
 
     /// <summary>Whether <paramref name="id"/> is one of its foods.</summary>
     public bool Accepts(ushort id)

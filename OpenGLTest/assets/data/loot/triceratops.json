@@ -1,0 +1,18 @@
+{
+  // The biggest grazer there is: meat for days and hide for a whole suit of leather.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/raw_dinosaur_meat", "weight": 1, "count": { "min": 5, "max": 7 } }
+      ]
+    },
+    {
+      "rolls": 1,
+      "chance": 1,
+      "entries": [
+        { "item": "item/hide", "weight": 1, "count": { "min": 3, "max": 5 } }
+      ]
+    }
+  ]
+}
