@@ -5,7 +5,6 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
-using VoxelEngine.Simulation.Caves;
 using VoxelEngine.WorldGen.Shrines;
 using VoxelEngine.WorldGen.UnderJungle;
 
@@ -25,11 +24,6 @@ internal sealed class DinosaurSpawns(WildlifeManager wildlife, MobCaps caps)
         (WildlifeKind.Triceratops, DinosaurSpawnConfig.TriceratopsWeight),
     ];
 
-    private static readonly CaveSpawnSearch Search = new(
-        DinosaurSpawnConfig.SpawnMinRadiusBlocks, DinosaurSpawnConfig.SpawnMaxRadiusBlocks, DinosaurSpawnConfig.SpawnTries,
-        DinosaurSpawnConfig.SearchHalfHeight, DinosaurSpawnConfig.ScanDepth, 15,
-        MobConfig.MobSpawnBlockLightLimit, CaveSpawnRules.AllBiomes);
-
     /// <summary>
     /// Whether the ground cell (<paramref name="x"/>, <paramref name="groundY"/>, <paramref name="z"/>) is open floor of the
     /// underground jungle with room for a big body: dry, level, off the pits (<see cref="UnderJungleLand.IsOpenGround"/>), and
@@ -47,18 +41,29 @@ internal sealed class DinosaurSpawns(WildlifeManager wildlife, MobCaps caps)
     {
         var (tx, ty, tz) = target.Eye.BlockCell();
         if (!UnderJungleLand.Contains(tx, ty, tz) || Random.Shared.NextSingle() >= DinosaurSpawnConfig.SpawnChance) return false;
-        if (!MobSpawner.TryFindCaveSpawn(chunks, SpawnOrigin.Of(target), Search, null, out var x, out var groundY, out var z, out _))
-            return false;
-        var at = new Vector3(x + 0.5f, groundY + 1f, z + 0.5f);
-        if (!IsJungleBelowFloor(x, groundY, z) || !IsOpenAndDry(chunks, at) || IsSeen(chunks, at, targets)
-            || Choose(at, Random.Shared.NextSingle()) is not { } kind)
-            return false;
+        // The land knows its own floor, so no try is lost to a tree top or to the caves around it, and every one is judged whole
+        for (var tries = 0; tries < DinosaurSpawnConfig.SpawnTries; tries++)
+        {
+            MobSpawner.RingColumn(SpawnOrigin.Of(target), DinosaurSpawnConfig.SpawnMinRadiusBlocks,
+                DinosaurSpawnConfig.SpawnMaxRadiusBlocks, out var x, out var z);
+            var groundY = UnderJungleLand.ColumnAt(x, z).Floor - 1;
+            var at = new Vector3(x + 0.5f, groundY + 1f, z + 0.5f);
+            if (!IsJungleBelowFloor(x, groundY, z) || Math.Abs(groundY + 1 - ty) > DinosaurSpawnConfig.SearchHalfHeight
+                || !StandsOpen(chunks, x, groundY, z) || Choose(at, Random.Shared.NextSingle()) is not { } kind
+                || !IsOpenAndDry(chunks, at) || IsSeen(chunks, at, targets))
+                continue;
 
-        // Any of them can be a T-rex instead, where one has room to lie; the count behind it starts over once it is there
-        if (wildlife.TurnsTRex(at, Random.Shared.NextSingle()) && PlaceTRex(chunks, x, groundY, z, targets)) return true;
-        PlaceGroup(chunks, kind, x, groundY, z);
-        return true;
+            // Any of them can be a T-rex instead, where one has room to lie; the count behind it starts over once it is there
+            if (wildlife.TurnsTRex(at, Random.Shared.NextSingle()) && PlaceTRex(chunks, x, groundY, z, targets)) return true;
+            if (PlaceGroup(chunks, kind, x, groundY, z)) return true;
+        }
+        return false;
     }
+
+    // Whether the floor cell is there in the live world, open above and lit by nobody's lamp
+    private static bool StandsOpen(ChunkManager chunks, int x, int groundY, int z) =>
+        MobSpawner.TryScanFloor(chunks, x, groundY + 2, z, 3, out var floorY) && floorY == groundY
+        && !MobSpawner.IsLitByManMadeLight(chunks, x, groundY + 1, z);
 
     // The T-rex on the first open floor near the cell that holds it, out of everybody's sight, or false for none: the turn
     // then stays an ordinary dinosaur's, and the count stands
@@ -116,10 +121,12 @@ internal sealed class DinosaurSpawns(WildlifeManager wildlife, MobCaps caps)
         return near + WildlifeSpecies.GroupOf(kind).Min <= DinosaurSpawnConfig.MaxNearby;
     }
 
-    private void PlaceGroup(ChunkManager chunks, WildlifeKind kind, int x, int groundY, int z)
+    // The group round the cell; false when not one of it found room
+    private bool PlaceGroup(ChunkManager chunks, WildlifeKind kind, int x, int groundY, int z)
     {
         var (min, max) = WildlifeSpecies.GroupOf(kind);
         var count = Random.Shared.Next(min, max + 1);
+        var placed = false;
         var heart = new Vector3(x + 0.5f, groundY + 1f, z + 0.5f);
         // One that finds no floor of its own beside the first is tried again elsewhere, so a pack is seldom short
         for (var tries = count * 4; count > 0 && tries > 0; tries--)
@@ -129,11 +136,13 @@ internal sealed class DinosaurSpawns(WildlifeManager wildlife, MobCaps caps)
             if (!MobSpawner.TryScanFloor(chunks, nx, groundY + 3, nz, 6, out var floorY) || !IsJungleBelowFloor(nx, floorY, nz)
                 || !IsOpenAndDry(chunks, new Vector3(nx + 0.5f, floorY + 1f, nz + 0.5f)))
                 continue;
-            if (wildlife.Place(chunks, kind, nx, floorY, nz) is not { } mob) return;
-            // They keep about the place they came to
+            if (wildlife.Place(chunks, kind, nx, floorY, nz) is not { } mob) continue;
+            // They keep together about the place they came to, until they move on (DinosaurRoam)
             if (!WildlifeSpecies.Flies(kind)) mob.WanderAnchor = heart;
+            placed = true;
             count--;
         }
+        return placed;
     }
 
     /// <summary>Whether a big body has room to stand at <paramref name="feet"/>: air for <paramref name="half"/> blocks to every
