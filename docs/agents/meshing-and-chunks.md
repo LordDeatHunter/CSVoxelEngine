@@ -461,9 +461,9 @@ one `BufferStorage` VBO + VAO each, allocated by `GeometryAllocator`, a first-fi
 with coalescing in units of 64 vertices. No indices are uploaded: every mesh is quads in order
 (`QuadIndices`, for every block), so each pool draws all its slices through one index buffer
 as long as its largest mesh, and a pass that reorders quads has to move their vertices. The vertex buffer grows in place where the driver has `GL_ARB_sparse_buffer`
-(`SparseBufferPages`: it reserves `SparseReserveFactor` times the starting size and a grow commits the next
+(`SparseBufferPages`: it reserves `SparseReserveFactor` times the starting size, at least 4 GB, and a grow commits the next
 `SparseStepUnits`, 32 MB of vertices, so nothing is copied and the VAO keeps its buffer; the startup line `Chunk geometry
-pools grow ...` says which), else, or past the reservation, by doubling plus `CopyBufferSubData`; a GPU with at least
+pools grow ...` says which; `TryMakeRoom` is false when there is no memory for it), else by doubling plus `CopyBufferSubData`; a GPU with at least
 `LargePoolMinVramMb` of memory, `GpuMemory`, starts both pools at the size a long flight grows them to,
 `ChunkGeometryPool.InitialUnitsFor`, since a doubling mid-play froze the frame for 0.7-1.5 s; an upload is written in
 `UploadPieceBytes` (64 KB) pieces, because the driver waited on the GPU for bigger writes, PERF.md F32), and keeps a

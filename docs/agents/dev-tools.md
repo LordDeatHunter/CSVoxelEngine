@@ -365,6 +365,9 @@ switch). A `VOXEL_TRACE` timeline splits the big sections into zones: `world.wal
 **Where each far-LOD size begins.** `VOXEL_LOD_TINT=1` (`Lod/LodLevelTint`) colors the levels apart: 2-block cells red, 4 yellow, 8 blue, a chunk a
 block magenta, real chunks as they are. The color is baked into the meshes, so it works on both renderers and is set for a whole run.
 
+**A small card.** `VOXEL_GPU_MEMORY=<card MB>[,<shared MB>]` caps what the Vulkan renderer's sparse pages may take of the card and of
+the memory it shares with the system, to try the paths of a full one (see "The Vulkan renderer" in `rendering.md`).
+
 **Worldgen minus a feature.** `VOXEL_WORLDGEN_OFF=trees,noisecaves,towers` (`Config/WorldgenSwitches`) generates the world
 without the named features, to price what each one costs a frame: the names are the `*Enabled` flags of the worldgen config
 classes without "Enabled", in any case (a class with a bare `Enabled` goes by its class name: `scorch`, `spire`). Each

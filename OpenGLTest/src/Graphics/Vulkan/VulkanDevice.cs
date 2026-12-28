@@ -18,6 +18,7 @@ internal sealed unsafe class VulkanDevice : IDisposable
 {
     private const string PushDescriptorExtension = "VK_KHR_push_descriptor";
     private const string SwapchainExtension = "VK_KHR_swapchain";
+    private const string MemoryBudgetExtension = "VK_EXT_memory_budget";
     private const string FeedbackLoopExtension = "VK_EXT_attachment_feedback_loop_layout";
 
     /// <summary>Descriptors one program may use, the least a push descriptor implementation offers.</summary>
@@ -73,6 +74,20 @@ internal sealed unsafe class VulkanDevice : IDisposable
 
     /// <summary>Whether a buffer may reserve addresses and take memory for them later.</summary>
     internal bool HasSparseBuffers { get; private set; }
+
+    // Whether Budget knows what the system leaves this process
+    private bool _hasMemoryBudget;
+
+    /// <summary>What a memory heap may hold and what this process holds of it, in bytes, as the driver says now; the
+    /// heap's size and 0 when it does not say.</summary>
+    internal (ulong Budget, ulong Used) Budget(uint heap)
+    {
+        if (!_hasMemoryBudget) return (MemoryProperties.MemoryHeaps[(int)heap].Size, 0);
+        var budget = new PhysicalDeviceMemoryBudgetPropertiesEXT { SType = StructureType.PhysicalDeviceMemoryBudgetPropertiesExt };
+        var memory = new PhysicalDeviceMemoryProperties2 { SType = StructureType.PhysicalDeviceMemoryProperties2, PNext = &budget };
+        Vk.GetPhysicalDeviceMemoryProperties2(Physical, &memory);
+        return (budget.HeapBudget[heap], budget.HeapUsage[heap]);
+    }
 
     /// <summary>The depth format: 24 bits as OpenGL allocates it, or 32-bit float on a GPU without that (AMD).</summary>
     internal Format DepthFormat { get; private set; }
@@ -257,12 +272,14 @@ internal sealed unsafe class VulkanDevice : IDisposable
         Vk.GetPhysicalDeviceFeatures2(Physical, &offered);
         HasFeedbackLoops = feedback.AttachmentFeedbackLoopLayout;
         if (HasFeedbackLoops) extensions.Add(FeedbackLoopExtension);
+        _hasMemoryBudget = available.Contains(MemoryBudgetExtension);
+        if (_hasMemoryBudget) extensions.Add(MemoryBudgetExtension);
 
         uint families = 0;
         Vk.GetPhysicalDeviceQueueFamilyProperties(Physical, &families, null);
         var queues = stackalloc QueueFamilyProperties[(int)families];
         Vk.GetPhysicalDeviceQueueFamilyProperties(Physical, &families, queues);
-        HasSparseBuffers = offered.Features.SparseBinding
+        HasSparseBuffers = offered.Features.SparseBinding && offered.Features.SparseResidencyBuffer
                            && queues[QueueFamily].QueueFlags.HasFlag(QueueFlags.SparseBindingBit);
 
         var v13 = new PhysicalDeviceVulkan13Features
@@ -284,7 +301,7 @@ internal sealed unsafe class VulkanDevice : IDisposable
             Features = new PhysicalDeviceFeatures
             {
                 MultiDrawIndirect = true, SamplerAnisotropy = true, IndependentBlend = true, DrawIndirectFirstInstance = true,
-                SparseBinding = HasSparseBuffers,
+                SparseBinding = HasSparseBuffers, SparseResidencyBuffer = HasSparseBuffers,
                 ShaderStorageImageArrayDynamicIndexing = offered.Features.ShaderStorageImageArrayDynamicIndexing,
             },
         };
