@@ -178,7 +178,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       RodProfile.cs            # a fishing rod's cast speed and line (the tip in sprite space), from an item's rod object
       GrappleProfile.cs        # a grappling hook's reach, reel speed, models and strike on a mob, from an item's equip.grapple object
       PetrifiedForm.cs         # what a petrified item turns back into: an item, a mob or a garden's small key
-      GlideProfile.cs          # a glider's level and dive speeds and its model, from an item's equip.glide object
+      GlideProfile.cs          # a glider's level and dive speeds or a parachute's sink and steering, and its model, from an item's equip.glide object
       FistProfile.cs           # what gloves add to a bare hand (punch damage, undead share, block share, onHit), from equip.fists
       BaitProfile.cs           # what an item does on a rod's hook (range and bite factors), from an item's bait object
       BucketPickupItem.cs      # scoops a targeted fluid source into the item (empty bucket)
@@ -795,8 +795,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         DodgeDirection.cs      # left, right, back, back-left, back-right
         DodgeRules.cs          # which held keys make a jump a dodge, its heading and speed curve, the view's lean and dip
       Glide/                   # the glider, namespace VoxelEngine.Player.Glide
-        GlideWing.cs           # GL-free glide state: open, fold, speed, sink, heading and bank, the counters sounds read
-        GlideRules.cs          # the speeds a look settles at, the turn, the bank and the speed's share
+        GlideWing.cs           # GL-free glide state: open, fold, speed, sink, heading and bank, a parachute's drift, the counters sounds read
+        GlideRules.cs          # the speeds a look settles at, the turn, the bank, a parachute's lean and the speed's share
       Grapple/                 # the grappling hook, namespace VoxelEngine.Player.Grapple
         HookStrikes.cs         # the blow of a hook that strikes a mob: dealt in singleplayer and on the server, asked for by a client
         GrappleHook.cs         # GL-free hook state: throw, flight, bite, call back, reel and extend, let go, the counters sounds read
@@ -851,7 +851,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         BodyPartMatrices.cs    # the world matrices of the body parts and the held item's hand anchor (GetPartMatrix/GetHandAnchorMatrix bodies)
         LedgePose.cs           # the ledge hang and climb: the hands on the edge, the legs and lean by the climb's progress
         HairSwing.cs           # the hanging parts of long hair: two-link chains off the head, held clear of the torso
-        GlidePose.cs           # the hang under an open glider: both fists overhead, trailing legs, the bank, the leaf's own frame
+        GlidePose.cs           # the hang under an open glider or parachute: both fists overhead, the legs, the bank, the model's own frame
         ReachPose.cs           # an arm reaching toward a point, eased in and out: the grappling hook's rope, a sap extractor's tap hole
         FlightPose.cs          # the creative-flight pose: legs sway and trail bent back, the torso leans, scaling with flight speed to the PlayerConfig.Flight* caps
         LimbFrames.cs          # the arm-frame builders (FrameOf, UpperFrame, ForeFrame, Blend) and the shoulder socket

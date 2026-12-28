@@ -514,6 +514,7 @@ tools/                                # asset generators: models, animation clip
                                       #   wheat/barley, picked cotton, seeds, wheat and barley; USER_TODO.md
   generate-garden-reward-art.py       # placeholder art of the Lost Garden's four rewards: the antler bow, vine whip, leaf glider and
                                       #   living staff icons, and the whip's, the glider's and the staff's models and skins; USER_TODO.md
+  generate-banana-peel-art.py         # placeholder giant banana peel: its icon and the open peel's model, on lowpoly_kit; USER_TODO.md
   generate-whip-art.py                # placeholder art of the six whips: icons, handles, segments, knots and tips
   generate-grappling-hook-art.py      # placeholder grappling hook art: iron hook and grappling hook sprites, the hook and rope
                                       #   models and their skins; USER_TODO.md

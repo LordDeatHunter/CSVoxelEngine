@@ -5,7 +5,7 @@ namespace VoxelEngine.UI.InventoryPanel;
 
 /// <summary>
 /// GL-free geometry of the equipment card the [E] panel's Gear tab shows on its right: a header, one row per
-/// equipment slot (armor first, then accessories) and the summed stats below. The draw in
+/// equipment slot (armor first, then accessories, the hook and the glider) and the summed stats below. The draw in
 /// <c>InventoryPanelRenderer</c> and the click handling in <c>InventoryPanelInput</c> read this one definition,
 /// so a click lands on exactly the slot that was drawn. Canvas units (see <see cref="UiCanvas"/>).
 /// </summary>

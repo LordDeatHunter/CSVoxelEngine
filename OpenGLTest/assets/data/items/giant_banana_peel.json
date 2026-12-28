@@ -1,0 +1,14 @@
+{
+  // Giant Banana Peel: a huge peel held overhead by its stem, a parachute in the glider slot. Opened and folded like the
+  // leaf glider, but it falls straight and slowly at "sink" while the movement keys steer it at up to "speed" (blocks a
+  // second). It waits for the jungle temples' chests, which do not exist yet: until then only creative and /give have it.
+  "name": "Giant Banana Peel",
+  "description": "[Space] in the air opens it, again to fold it. You drift down slowly, steered by walking. No fall hurts under it.",
+  "texture": "assets/textures/items/giant_banana_peel.png",
+  "rarity": "epic",
+  "equip": {
+    "slot": "glider",
+    "visible": false,
+    "glide": { "mode": "parachute", "speed": 7, "sink": 3, "model": "assets/models/item/giant_banana_peel.bbmodel" }
+  }
+}

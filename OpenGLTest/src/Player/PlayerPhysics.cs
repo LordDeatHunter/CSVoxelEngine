@@ -348,7 +348,7 @@ internal sealed class PlayerPhysics
         if (StepGrapple(camera, deltaTime, chunkManager, moveInput, swimming || wading, dodging))
             return;
         // A worn glider: Space in the air opens it, but only once the cloud boots' air jump is spent, and folds it
-        if (StepGlide(camera, deltaTime, chunkManager, platforms, swimming || wading, dodging,
+        if (StepGlide(camera, deltaTime, chunkManager, platforms, moveInput, swimming || wading, dodging,
                 opens: spaceEdge && !flyingAtStart && !AirJumpReady(camera, staminaFree), folds: spaceEdge, out var folded))
             return;
         if (folded) spaceEdge = false;
@@ -699,19 +699,20 @@ internal sealed class PlayerPhysics
 
     /// <summary>
     /// The glide's frame (<see cref="Glide.GlideWing"/>): a body in the air under its open glider flies after the look
-    /// instead of walking and falling, stopped by walls and carried by a mob's shove. A press (<paramref name="opens"/>)
+    /// (under a parachute it sinks, steered by <paramref name="moveInput"/>) instead of walking and falling, stopped by
+    /// walls and carried by a mob's shove. A press (<paramref name="opens"/>)
     /// opens it; another (<paramref name="folds"/>), the ground, water, flight, a dodge, something to climb, a block that
-    /// slows or holds the body and a glider taken off fold it. <paramref name="folded"/> says a press was spent on folding.
+    /// slows or holds the body and a glider taken off or changed for another fold it. <paramref name="folded"/> says a press was spent on folding.
     /// Returns whether the glide took the frame.
     /// </summary>
     private bool StepGlide(Camera camera, float deltaTime, ChunkManager chunks, IReadOnlyList<Mob>? platforms,
-        bool inWater, bool dodging, bool opens, bool folds, out bool folded)
+        Vector3 moveInput, bool inWater, bool dodging, bool opens, bool folds, out bool folded)
     {
         folded = false;
         var glide = camera.Glide;
         glide.Tick(deltaTime);
         if (camera.GearGlide is not { } wing || camera.IsFlying || camera.IsGrounded || inWater || dodging
-            || !glide.IsOpen && !opens || PlayerBodyProbe.OnClimbable(camera.Position, chunks)
+            || (glide.IsOpen ? glide.Profile != wing : !opens) || PlayerBodyProbe.OnClimbable(camera.Position, chunks)
             || BlockMoveFactor(camera, chunks) < 1f || BodyCollision.BodyCollides(camera.Position, chunks))
         {
             glide.Fold();
@@ -727,7 +728,7 @@ internal sealed class PlayerPhysics
 
         // A slowed body glides no faster than it could run, which is what the server holds it to (MovementRules.SlowedPace)
         var slow = Math.Min(camera.Effects?.MoveFactor ?? 1f, camera.ClimateMoveFactor);
-        var velocity = glide.Step(deltaTime, camera.ViewDirection,
+        var velocity = glide.Step(deltaTime, camera.ViewDirection, new Vector2(moveInput.X, moveInput.Z), camera.PlayerYaw,
             slow < 1f ? BaseSpeed * SprintMultiplier * slow : float.PositiveInfinity);
         _grapple.Land();
         var move = (velocity + _knockback) * deltaTime;
@@ -737,7 +738,7 @@ internal sealed class PlayerPhysics
         position = BodyCollision.MoveOnAxis(position, velocity.Y * deltaTime, 1, chunks, out var landed);
         camera.SetPosition(position);
         velocity = new Vector3(hitX ? 0f : velocity.X, landed ? 0f : velocity.Y, hitZ ? 0f : velocity.Z);
-        if (hitX || hitZ) glide.SlowTo(new Vector2(velocity.X, velocity.Z).Length());
+        if (hitX || hitZ) glide.SlowTo(new Vector2(velocity.X, velocity.Z));
         Velocity = velocity;
         IsClimbing = false;
         camera.SetSneaking(false);
@@ -746,7 +747,7 @@ internal sealed class PlayerPhysics
         camera.SetGrounded(landed);
         HoldInSinkLayer(camera, chunks, feetBefore, deltaTime);
         RidePlatform(camera, platforms, chunks, feetBefore, deltaTime);
-        // A dive widens the view as a sprint does, and a turn leans it
+        // A dive widens the view as a sprint does, and a turn or a parachute's drift leans it
         SettleView(camera, deltaTime, chunks, glide.Speed, glide.IsDiving, glide.Bank);
         if (camera.IsGrounded) glide.Fold();
         return true;

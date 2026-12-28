@@ -20,8 +20,8 @@ namespace VoxelEngine.Items;
 /// <param name="Grapple">What it does as a grappling hook (a <see cref="GearSlot.Grapple"/> piece), else null.</param>
 /// <param name="Fists">What it adds to a bare hand (a <see cref="GearSlot.Gloves"/> piece with <c>equip.fists</c>), else
 /// null.</param>
-/// <param name="Glide">How it carries its wearer as a glider (a <see cref="GearSlot.Accessory"/> piece with
-/// <c>equip.glide</c>), else null.</param>
+/// <param name="Glide">How it carries its wearer through the air (a <see cref="GearSlot.Glider"/> piece), else
+/// null.</param>
 /// <param name="HidesHair">Whether it wraps the head so far that no hair shows (a <see cref="GearSlot.Head"/> piece).</param>
 /// <param name="HidesFace">Whether it closes over the face, eyewear included (a <see cref="GearSlot.Head"/> piece).</param>
 /// <param name="Heatproof">The share (0..1) of what hot things in the hotbar burn that it holds off

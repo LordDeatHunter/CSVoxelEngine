@@ -171,11 +171,12 @@ public sealed class RemotePlayer
     }
 
     // Poses the glide from the look and the way the body goes
-    private void AdvanceGlide(float speed, float dt)
+    private void AdvanceGlide(Vector2 pace, float dt)
     {
         _glideHeading = GlideRules.Turn(_glideHeading, Yaw, dt);
-        Model.SetGlide(IsGliding, GlideRules.BankOf(_glideHeading, Yaw),
-            Glider is { } wing ? GlideRules.SpeedShare(wing, speed) : 0f);
+        if (Glider is not { } wing) return;
+        Model.SetGlide(IsGliding, wing.Parachute ? GlideRules.LeanOf(wing, pace, Yaw) : GlideRules.BankOf(_glideHeading, Yaw),
+            GlideRules.SpeedShare(wing, pace.Length()), wing.Parachute);
     }
 
     /// <summary>The bait on the hook of the fishing rod they hold, 0 for none (or no rod).</summary>
@@ -522,7 +523,7 @@ public sealed class RemotePlayer
         var airborne = _flags.HasFlag(NetPlayerFlags.Airborne) && !climbing && _ledge == null;
         AdvanceUseCharge(dt);
         AdvanceMining(dt);
-        AdvanceGlide(speed, dt);
+        AdvanceGlide(new Vector2(step.X, step.Z) / dt, dt);
         Model.SetLook(Yaw, Pitch);
         Model.SetLedge(_ledge?.Progress, _ledge?.WallYaw ?? 0f, Yaw);
         Model.SetRide(_ride?.Pose, _ride?.Yaw ?? 0f, _ride?.Sway ?? Vector3.Zero, _ride?.Tilt);

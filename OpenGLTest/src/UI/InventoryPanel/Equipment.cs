@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using VoxelEngine.Config;
 using VoxelEngine.Items;
 using VoxelEngine.Player.Climate;
@@ -8,8 +7,9 @@ using VoxelEngine.Player.Climate;
 namespace VoxelEngine.UI.InventoryPanel;
 
 /// <summary>
-/// What a player wears: one gear instance (or none) per equipment slot, armor slots first, then accessories.
-/// A worn piece stays in the Gear pool, so the slots only name instance ids, the way a hotbar slot names a tool.
+/// What a player wears: one gear instance (or none) per equipment slot, armor slots first, then accessories, the
+/// grappling hook and the glider. A worn piece stays in the Gear pool, so the slots only name instance ids,
+/// the way a hotbar slot names a tool.
 /// GL-free. <see cref="Version"/> moves on every real change, and <see cref="Stats"/> and <see cref="Abilities"/> are rebuilt only then.
 /// </summary>
 public sealed class Equipment
@@ -20,7 +20,6 @@ public sealed class Equipment
     private GearStats _stats;
     private GearAbility _abilities;
     private ClimateProtection _climate;
-    private GearItem? _glider;
 
     internal Equipment(Inventory inventory) => _inventory = inventory;
 
@@ -148,16 +147,8 @@ public sealed class Equipment
     /// <summary>The grappling hook worn in the grapple slot, or null when none is.</summary>
     public GrappleProfile? Grapple => GrappleItem?.Info.Grapple;
 
-    /// <summary>The first worn piece that glides (<see cref="GearInfo.Glide"/>), or null, found only when what is worn
-    /// changes.</summary>
-    public GearItem? Glider
-    {
-        get
-        {
-            Refresh();
-            return _glider;
-        }
-    }
+    /// <summary>The glider or parachute (<see cref="GearInfo.Glide"/>) worn in the glider slot, or null when none is.</summary>
+    public GearItem? Glider => StackAt(GearConfig.GliderSlotIndex)?.Item as GearItem;
 
     /// <summary>What the gloves worn add to a bare hand, or null when none are worn or they add nothing.</summary>
     public FistProfile? Fists => (StackAt((int)GearSlot.Gloves)?.Item as GearItem)?.Info.Fists;
@@ -183,7 +174,6 @@ public sealed class Equipment
         _stats = GearStatsCalculator.Compute(Worn());
         _abilities = GearStatsCalculator.Abilities(Worn());
         _climate = GearStatsCalculator.Climate(Worn());
-        _glider = Worn().Select(stack => stack.Item).OfType<GearItem>().FirstOrDefault(gear => gear.Info.Glide != null);
         _statsVersion = Version;
     }
 
@@ -213,7 +203,9 @@ public sealed class Equipment
         Version++;
     }
 
-    /// <summary>Replaces the slots with saved ones that still resolve to gear that fits: anything else is skipped.</summary>
+    /// <summary>Replaces the slots with saved ones that still resolve to gear that fits. A glider saved in an accessory
+    /// slot, where gliders were worn before they had a slot of their own, moves to that slot when it is free; anything
+    /// else is skipped, and stays in the pool unworn.</summary>
     internal void Restore(IReadOnlyList<int>? saved)
     {
         Clear();
@@ -221,5 +213,8 @@ public sealed class Equipment
         for (var i = 0; i < Math.Min(saved.Count, _slots.Length); i++)
             if (saved[i] != 0)
                 TryEquip(i, saved[i]);
+        for (var i = GearConfig.ArmorSlotCount; i < Math.Min(saved.Count, GearConfig.GrappleSlotIndex); i++)
+            if (saved[i] != 0 && _slots[GearConfig.GliderSlotIndex] == 0)
+                TryEquip(GearConfig.GliderSlotIndex, saved[i]);
     }
 }
