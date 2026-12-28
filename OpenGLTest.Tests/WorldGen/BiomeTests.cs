@@ -116,7 +116,8 @@ public sealed class BiomeTests
         // on the last dune never has snow loaded around them. Hot = would be desert if fully dry (the
         // temperature band itself, independent of humidity luck); cold = the snow line. And the dry
         // corridor between them never passes a forest: every dry land column is desert, steppe or
-        // frozen tundra unless the independent Dynamic volcanic province owns it.
+        // frozen tundra unless the independent Dynamic volcanic province owns it. The coast is no part of the corridor:
+        // the sea, and a Dynamic world's wide beaches.
         var bufferBlocks = StreamingConfig.ChunkRadius * Chunk.Size;
         const int stride = 8;
         const int window = 2048;
@@ -151,7 +152,8 @@ public sealed class BiomeTests
                     Assert.True(BiomeClassifier.VolcanicProvince(x, z, ocean) >= WorldGenerationConfig.VolcanicClassifyThreshold,
                         $"dry corridor volcanic override at ({x},{z}) lacks an owning province");
                 }
-                else if (biome != Biome.Ocean && BiomeClassifier.DryOf(humidity) >= 0.5f)
+                else if (biome != Biome.Ocean && !(biome == Biome.Beach && profile == WorldGenProfile.Dynamic)
+                         && BiomeClassifier.DryOf(humidity) >= 0.5f)
                 {
                     dryLandInWindow++;
                     Assert.True(biome is Biome.Desert or Biome.Steppe or Biome.Frozen,

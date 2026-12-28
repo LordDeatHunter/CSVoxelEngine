@@ -30,6 +30,7 @@ public static class SurfaceClimate
         targets[(int)Biome.Charred] = AtmosphereConfig.Charred;
         targets[(int)Biome.Swamp] = AtmosphereConfig.Swamp;
         targets[(int)Biome.Mangrove] = AtmosphereConfig.Mangrove;
+        targets[(int)Biome.Beach] = AtmosphereConfig.Beach;
         return targets;
     }
 

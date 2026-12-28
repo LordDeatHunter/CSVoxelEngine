@@ -229,6 +229,47 @@
       "growth": 8,
       "fire": 4
     },
+    "hanging_coconuts": {
+      "growth": 8,
+      "water": 4
+    },
+    "beach_grass": {
+      "growth": 4,
+      "earth": 4
+    },
+    "sea_oats": {
+      "growth": 4,
+      "air": 4
+    },
+    "palm_frond": {
+      "growth": 4,
+      "air": 4
+    },
+    "dried_seaweed": {
+      "water": 4,
+      "growth": 4
+    },
+    "driftwood": {
+      "growth": 4,
+      "water": 4,
+      "time": 4
+    },
+    "starfish": {
+      "water": 8,
+      "blood": 4
+    },
+    "scallop_shell": {
+      "water": 8,
+      "earth": 4
+    },
+    "spiral_shell": {
+      "water": 8,
+      "earth": 4
+    },
+    "conch_shell": {
+      "water": 8,
+      "air": 8
+    },
     "coral_amber": {
       "water": 12,
       "earth": 4,

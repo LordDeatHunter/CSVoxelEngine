@@ -154,6 +154,8 @@ internal sealed class WorldgenStageTimer
         WildCrops,
         /// <summary>DesertFloraGenerator.Stamp.</summary>
         DesertFlora,
+        /// <summary>BeachProps.Stamp, the wide beaches' shells, driftwood and grass (Dynamic only).</summary>
+        BeachProps,
         /// <summary>JungleBushGenerator.Stamp.</summary>
         JungleBushes,
         /// <summary>FlowerGenerator.Stamp.</summary>
@@ -174,6 +176,8 @@ internal sealed class WorldgenStageTimer
         Towers,
         /// <summary>IglooSites.Stamp, the frost lands' igloos.</summary>
         Igloos,
+        /// <summary>ShipwreckSites.Stamp, the wide beaches' shipwrecks (Dynamic only).</summary>
+        Shipwrecks,
         /// <summary>PyramidPlacement.Stamp, the desert pyramids (Dynamic only).</summary>
         Pyramids,
         /// <summary>CloudPatchGenerator.Stamp.</summary>

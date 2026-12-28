@@ -165,7 +165,15 @@ internal static class BiomeClassifier
     /// shape, <see cref="Frost.FrostTerrain"/>), scaled by the land share like the others.</summary>
     internal static Biome WeightsForOcean(float x, float z, float oceanWeight, out float desertWeight,
         out float aridWeight, out float jungleWeight, out float swampWeight, out float mangroveWeight,
-        out float frostWeight)
+        out float frostWeight) =>
+        WeightsForOcean(x, z, oceanWeight, out desertWeight, out aridWeight, out jungleWeight, out swampWeight,
+            out mangroveWeight, out frostWeight, out _);
+
+    /// <summary>The climate half with the wide beach's strength too (<see cref="WideBeaches.Strength"/>), which lays the
+    /// beach's profile over the land and the shallows (<see cref="WideBeaches.Shape"/>).</summary>
+    internal static Biome WeightsForOcean(float x, float z, float oceanWeight, out float desertWeight,
+        out float aridWeight, out float jungleWeight, out float swampWeight, out float mangroveWeight,
+        out float frostWeight, out float beachStrength)
     {
         var gate = WorldGenerationConfig.BiomesEnabled ? 1f : 0f;
 
@@ -184,6 +192,14 @@ internal static class BiomeClassifier
         swampWeight *= gate;
         mangroveWeight *= gate;
         var province = VolcanicProvince(x, z, oceanWeight);
+        beachStrength = WideBeaches.Strength(x, z, oceanWeight, temperature, province) * gate;
+        var beach = WideBeaches.Weight(x, z, oceanWeight, beachStrength);
+        // A wide beach drains the marsh it opens into
+        if (beachStrength > 0f)
+        {
+            swampWeight *= 1f - beach;
+            mangroveWeight *= 1f - beach;
+        }
         // A Charred province outranks the frozen line (Classify), so the frost shape fades out across the band below it
         frostWeight = FrostOf(cold, dry) * (1f - oceanWeight) * gate
                       * (1f - MathUtils.SmoothStep(WorldGenerationConfig.VolcanicClassifyThreshold
@@ -191,7 +207,7 @@ internal static class BiomeClassifier
                           province));
 
         return gate < 0.5f ? Biome.Forest : Classify(oceanWeight, cold, warm, dry, semiDry, jungle,
-            province, swampWeight, mangroveWeight);
+            province, swampWeight, mangroveWeight, beach);
     }
 
     /// <summary>The wetland weight of (x, z), the larger of the swamp and the mangrove weight: above 0 wherever the
@@ -202,8 +218,10 @@ internal static class BiomeClassifier
         if (WorldSeed.Profile != WorldGenProfile.Dynamic) return 0f;
         SampleClimate(x, z, out var temperature, out var humidity);
         Wetland.Weights(x, z, temperature, humidity, oceanWeight, out var swamp, out var mangrove);
-        var gate = WorldGenerationConfig.BiomesEnabled ? 1f : 0f;
-        return MathF.Max(swamp, mangrove) * gate;
+        var wetland = MathF.Max(swamp, mangrove);
+        if (wetland <= 0f || !WorldGenerationConfig.BiomesEnabled) return 0f;
+        return wetland * (1f - WideBeaches.Weight(x, z, oceanWeight,
+            WideBeaches.Strength(x, z, oceanWeight, temperature, VolcanicProvince(x, z, oceanWeight))));
     }
 
     /// <summary>An independent Dynamic province field; it never changes the climate sample or
@@ -227,9 +245,11 @@ internal static class BiomeClassifier
     /// surface-water fade are keyed to.
     /// </summary>
     internal static Biome Classify(float oceanWeight, float cold, float warm, float dry, float semiDry,
-        float jungle = 0f, float province = 0f, float swamp = 0f, float mangrove = 0f)
+        float jungle = 0f, float province = 0f, float swamp = 0f, float mangrove = 0f, float beach = 0f)
     {
         if (oceanWeight >= WorldGenerationConfig.OceanShoreWeight) return Biome.Ocean;
+        // A wide beach (exactly 0 in the cold and by the volcanic province) wins over whatever land lies behind it
+        if (beach >= 0.5f) return Biome.Beach;
         // The old Desert decision wins before the province, including after Dynamic dither.
         if (cold < WorldGenerationConfig.ColdBiomeMinCold && warm >= 0.5f && dry >= 0.5f)
             return Biome.Desert;
@@ -367,9 +387,14 @@ internal static class BiomeClassifier
                 out var mangrove);
             // An untouched column (both wetland weights exactly 0) keeps them 0, so the wetland dither never reaches
             // past the marsh's own fringe into land whose height it never shaped
+            var beach = WideBeaches.Weight(x, z, oceanWeight,
+                WideBeaches.Strength(x, z, oceanWeight, dynamicTemperature, province));
+            swamp *= 1f - beach;
+            mangrove *= 1f - beach;
             var wetShift = swamp > 0f || mangrove > 0f ? shift : 0f;
             return Classify(oceanWeight, cold + shift, warm + shift, dry + shift,
-                semiDry + shift, jungle + shift, province + shift, swamp + wetShift, mangrove + wetShift);
+                semiDry + shift, jungle + shift, province + shift, swamp + wetShift, mangrove + wetShift,
+                beach > 0f ? beach + shift : 0f);
         }
 
         if (biome is not (Biome.Savanna or Biome.Desert)) return biome;

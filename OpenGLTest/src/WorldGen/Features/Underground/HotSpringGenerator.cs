@@ -135,7 +135,8 @@ public static class HotSpringGenerator
         var z = (cellZ << WorldFeatureConfig.SpringCellShift) + (int)(SplitMix64.Mix(h + 2) % span);
         if (TerrainGenerator.ColdWeight(x, z) < WorldFeatureConfig.SpringMinCold) return null;
         // A spring is a cold land feature: never in the scorchlands or the desert, whatever its altitude's cold
-        if (TerrainGenerator.BiomeWeights(x, z, out _, out _) is Biome.Charred or Biome.Desert or Biome.Ocean) return null;
+        if (TerrainGenerator.BiomeWeights(x, z, out _, out _) is Biome.Charred or Biome.Desert or Biome.Ocean
+            or Biome.Beach) return null;
 
         // The rolled size first, then smaller ones until a bowl fits the ground or none is left
         return BowlPool.TryBuild(x, z, SplitMix64.Mix(h + 3), Shape, Refused);

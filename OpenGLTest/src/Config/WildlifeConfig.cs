@@ -69,6 +69,10 @@ public static class WildlifeConfig
     public const float DragonflySpawnWeight = 2f;
     // Crabs keep to the beach: sand or gravel in the shoreline band beside water (WildlifeSpawnRule.Beach)
     public const float CrabSpawnWeight = 4f;
+
+    // A wide beach (Biome.Beach) spawns them on all its sand, each kind at this weight, with gulls between
+    public const float BeachCrabSpawnWeight = 7f;
+    public const float BeachSeagullSpawnWeight = 2f;
     public const float NearWaterRadiusBlocks = 8f;
     // A flyer appears in the open air AirSpawnLiftMin..MaxBlocks over the ground cell its spawn found
     public const float AirSpawnLiftMinBlocks = 3f;

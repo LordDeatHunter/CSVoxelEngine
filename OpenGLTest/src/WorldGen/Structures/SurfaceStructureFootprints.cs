@@ -15,13 +15,15 @@ namespace VoxelEngine.WorldGen.Structures;
 /// </summary>
 internal static class SurfaceStructureFootprints
 {
-    /// <summary>Whether any of those footprints, or an igloo's (<see cref="Igloos.IglooSites"/>), overlaps the box
+    /// <summary>Whether any of those footprints, an igloo's (<see cref="Igloos.IglooSites"/>) or a shipwreck's
+    /// (<see cref="Coast.Wrecks.ShipwreckSites"/>) overlaps the box
     /// [minX, maxX] x [minZ, maxZ].</summary>
     internal static bool Meets(int minX, int minZ, int maxX, int maxZ) =>
-        MeetsOthers(minX, minZ, maxX, maxZ) || Igloos.IglooSites.Meets(minX, minZ, maxX, maxZ);
+        MeetsOthers(minX, minZ, maxX, maxZ) || Igloos.IglooSites.Meets(minX, minZ, maxX, maxZ)
+        || Coast.Wrecks.ShipwreckSites.Meets(minX, minZ, maxX, maxZ);
 
-    /// <summary><see cref="Meets"/> without the igloos, which ask it for their own sites: an igloo stands clear of
-    /// every other surface structure, and none of those reads an igloo.</summary>
+    /// <summary><see cref="Meets"/> without the igloos and the shipwrecks, which ask it for their own sites: each stands clear of
+    /// every other surface structure, and none of those reads one (an igloo and a wreck never share a biome).</summary>
     internal static bool MeetsOthers(int minX, int minZ, int maxX, int maxZ) =>
         WaystonePlacement.SpawnIntersects(minX, minZ, maxX, maxZ)
         || WorldGenerationConfig.TowersEnabled && TowerPlacement.Meets(minX, minZ, maxX, maxZ)

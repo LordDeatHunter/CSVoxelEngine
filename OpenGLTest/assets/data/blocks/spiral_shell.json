@@ -1,0 +1,17 @@
+{
+  // A spired shell on a wide beach (BeachProps), a decoration. Placeholder art (tools/generate-beach-art.py, USER_TODO.md).
+  "name": "Spiral Shell",
+  "description": "A seashell. Pick it up by hand and set it down where you like.",
+  "model": { "parent": "block/spiral_shell" },
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "sfx": "hit_rock",
+  "hardness": 0,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "needsSupport": true,
+  "blocksSight": false,
+  "hitbox": { "min": [0.1875, 0.0, 0.3125], "max": [0.8125, 0.1875, 0.6875] }
+}

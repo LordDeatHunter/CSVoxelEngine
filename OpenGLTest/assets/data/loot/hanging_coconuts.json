@@ -1,0 +1,4 @@
+{
+  // A cluster knocked off its stalks: one or two coconuts
+  "pools": [ { "rolls": 1, "entries": [ { "item": "item/coconut", "count": { "min": 1, "max": 2 } } ] } ]
+}

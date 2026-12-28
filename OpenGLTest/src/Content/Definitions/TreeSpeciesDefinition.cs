@@ -250,6 +250,10 @@ public sealed class TreeSpeciesDefinition
         /// grows nowhere on dead sand, thinly in the plain desert and fully in a lively stretch (DesertZones).</summary>
         public float? DesertLife { get; set; }
 
+        /// <summary>Share of the wide beaches' palm groves applied, 0..1; default 0. At 1 the species stands only in
+        /// loose groups with open sand between them (WideBeaches.GroveShare).</summary>
+        public float? BeachGroves { get; set; }
+
         /// <summary>Whether the species keeps out of the spawn clearing; default true.</summary>
         public bool? SpawnClear { get; set; }
 

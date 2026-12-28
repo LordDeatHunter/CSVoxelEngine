@@ -1,0 +1,16 @@
+{
+  // Two tangled layers of dried kelp lying on the sand and a stiff wisp standing out of them.
+  "textures": {"particle": "#weed", "weed": "dried_seaweed"},
+  "elements": [
+    { "from": [0, 0.2, 0], "to": [16, 0.2, 16],
+      "faces": {
+        "up": {"uv": [0, 0, 16, 16], "texture": "#weed"}
+      } },
+    { "from": [2, 1, 2], "to": [14, 1, 14],
+      "rotation": {"origin": [8, 1, 8], "axis": "y", "angle": 45},
+      "faces": {
+        "up": {"uv": [2, 2, 14, 14], "texture": "#weed"},
+        "down": {"uv": [2, 2, 14, 14], "texture": "#weed"}
+      } }
+  ]
+}

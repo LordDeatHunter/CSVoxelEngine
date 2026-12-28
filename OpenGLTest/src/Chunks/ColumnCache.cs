@@ -122,6 +122,12 @@ public static class ColumnCache
                 }
                 break;
 
+            case Biome.Beach:
+                // Deep sand over the rock
+                (topBlock, soilBlock) = (TerrainGenerator.SandBlock, TerrainGenerator.SandBlock);
+                soilDepth = dirtDepth == 0 ? 0 : BeachConfig.SandDepth;
+                break;
+
             case Biome.Ocean:
                 // A Dynamic shore column above the sand shelf's foot wears its stretch of coast (CoastShores):
                 // sand, gravel, rock, a cliff, grass, mud or ice, by its land biome and the shore noise
@@ -198,7 +204,8 @@ public static class ColumnCache
         var needTop = soilDepth != 0 && (t < Size || isFunky);
         var needSoil = soilDepth != 0 && (Math.Max(1, t - (Size - 1)) <= Math.Min(soilDepth, t) || isFunky);
 
-        if (biome is not Biome.Desert and not Biome.Ocean and not Biome.Frozen and not Biome.Charred)
+        if (biome is not Biome.Desert and not Biome.Ocean and not Biome.Frozen and not Biome.Charred
+            and not Biome.Beach)
         {
             var beach = dirtDepth != 0 && TerrainGenerator.IsBeachHeight(terrainHeight)
                         && (needTop || needSoil)

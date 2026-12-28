@@ -1,0 +1,56 @@
+{
+  // A long spired shell on its side: whorls stepping down to the point, the mouth open at the wide end.
+  "textures": {"particle": "#shell", "shell": "beach_shells"},
+  "elements": [
+    { "from": [4, 0, 6.5], "to": [7, 3, 9.5],
+      "rotation": {"origin": [8, 0, 8], "axis": "y", "angle": 22.5},
+      "faces": {
+        "up": {"uv": [8, 0, 11, 3.0], "texture": "#shell"},
+        "down": {"uv": [8, 0, 11, 3.0], "texture": "#shell"},
+        "north": {"uv": [8, 0, 11, 3], "texture": "#shell"},
+        "south": {"uv": [8, 0, 11, 3], "texture": "#shell"},
+        "west": {"uv": [8, 0, 11.0, 3], "texture": "#shell"},
+        "east": {"uv": [8, 0, 11.0, 3], "texture": "#shell"}
+      } },
+    { "from": [7, 0.25, 6.75], "to": [9, 2.75, 9.25],
+      "rotation": {"origin": [8, 0, 8], "axis": "y", "angle": 22.5},
+      "faces": {
+        "up": {"uv": [8.5, 2, 10.5, 4.5], "texture": "#shell"},
+        "down": {"uv": [8.5, 2, 10.5, 4.5], "texture": "#shell"},
+        "north": {"uv": [8.5, 2, 10.5, 4.5], "texture": "#shell"},
+        "south": {"uv": [8.5, 2, 10.5, 4.5], "texture": "#shell"},
+        "west": {"uv": [8.5, 2, 11.0, 4.5], "texture": "#shell"},
+        "east": {"uv": [8.5, 2, 11.0, 4.5], "texture": "#shell"}
+      } },
+    { "from": [9, 0.5, 7.1], "to": [10.75, 2.3, 8.9],
+      "rotation": {"origin": [8, 0, 8], "axis": "y", "angle": 22.5},
+      "faces": {
+        "up": {"uv": [9, 4, 10.75, 5.8], "texture": "#shell"},
+        "down": {"uv": [9, 4, 10.75, 5.8], "texture": "#shell"},
+        "north": {"uv": [9, 4, 10.75, 5.8], "texture": "#shell"},
+        "south": {"uv": [9, 4, 10.75, 5.8], "texture": "#shell"},
+        "west": {"uv": [9, 4, 10.8, 5.8], "texture": "#shell"},
+        "east": {"uv": [9, 4, 10.8, 5.8], "texture": "#shell"}
+      } },
+    { "from": [10.75, 0.7, 7.45], "to": [12.25, 1.8, 8.55],
+      "rotation": {"origin": [8, 0, 8], "axis": "y", "angle": 22.5},
+      "faces": {
+        "up": {"uv": [10, 1, 11.5, 2.1], "texture": "#shell"},
+        "down": {"uv": [10, 1, 11.5, 2.1], "texture": "#shell"},
+        "north": {"uv": [10, 1, 11.5, 2.1], "texture": "#shell"},
+        "south": {"uv": [10, 1, 11.5, 2.1], "texture": "#shell"},
+        "west": {"uv": [10, 1, 11.1, 2.1], "texture": "#shell"},
+        "east": {"uv": [10, 1, 11.1, 2.1], "texture": "#shell"}
+      } },
+    { "from": [3.4, 0.4, 7.1], "to": [4, 2.2, 8.9],
+      "rotation": {"origin": [8, 0, 8], "axis": "y", "angle": 22.5},
+      "faces": {
+        "up": {"uv": [0, 12, 0.6, 13.8], "texture": "#shell"},
+        "down": {"uv": [0, 12, 0.6, 13.8], "texture": "#shell"},
+        "north": {"uv": [0, 12, 0.6, 13.8], "texture": "#shell"},
+        "south": {"uv": [0, 12, 0.6, 13.8], "texture": "#shell"},
+        "west": {"uv": [0, 12, 1.8, 13.8], "texture": "#shell"},
+        "east": {"uv": [0, 12, 1.8, 13.8], "texture": "#shell"}
+      } }
+  ]
+}
