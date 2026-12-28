@@ -3,6 +3,7 @@
   "description": "A bouncing blob that comes in many sizes and leaves slimeballs behind.",
   "hitSfx": "slime_hit",
   "deathSfx": "slime_death",
+  "immune": ["bleeding"],
   "hp": 8,
   "loot": "slime",
   "blood": { "color": [115, 199, 89], "size": 2.5 },

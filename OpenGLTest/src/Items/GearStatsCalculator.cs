@@ -88,6 +88,7 @@ public static class GearStatsCalculator
         GearStat.HealthRegen => GearConfig.TrinketHealthRegenBudget,
         GearStat.AttackDamage => GearConfig.TrinketAttackDamageBudget,
         GearStat.AttackSpeed => GearConfig.TrinketAttackSpeedBudget,
+        GearStat.WoundedDamage => GearConfig.TrinketWoundedDamageBudget,
         _ => float.MaxValue,
     };
 

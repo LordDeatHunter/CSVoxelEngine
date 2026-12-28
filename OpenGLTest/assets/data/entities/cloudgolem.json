@@ -4,6 +4,7 @@
   "hitSfx": "rock_mob_hit",
   "deathSfx": "rock_mob_death",
   // A sky bruiser, tougher than a first-layer hellbrute; SkyDifficulty scales it with the zone's tier
+  "immune": ["bleeding"],
   "hp": 230,
   "loot": "cloudgolem",
   "emissive": 1.2,

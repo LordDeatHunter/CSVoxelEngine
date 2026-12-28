@@ -65,7 +65,7 @@ public static class WildlifeConfig
     // The dire boar is the rare one: a lone miniboss among many herds
     public const float DireBoarSpawnWeight = 0.13f;
     // Every boar a player killed since the last dire boar died raises the chance that a natural boar spawn is a dire boar
-    // (DireBoarOdds): from nothing, half of the cap after DireBoarOddsHalfKills kills, and never past the cap
+    // (MinibossOdds): from nothing, half of the cap after DireBoarOddsHalfKills kills, and never past the cap
     public const float DireBoarOddsCap = 0.4f;
     public const float DireBoarOddsHalfKills = 12f;
     public const float CrowSpawnWeight = 0.8f;

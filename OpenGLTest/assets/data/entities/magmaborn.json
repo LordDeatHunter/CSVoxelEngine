@@ -6,6 +6,7 @@
   "deathSfx": "rock_mob_death",
   // The magma-touched deep's burning brute (CB-4). The base pool at depth tier 0;
   // CaveDifficulty scales it with the tier the mob spawned at
+  "immune": ["bleeding"],
   "hp": 130,
   "fireProof": true,
   // Molten rock: standing in water, a water spell and being wet through hurt it (MobWater)

@@ -7,6 +7,7 @@
   // and shoots a lit seed after a glow. Fragile, so its zone numbers are a small flight's. Spawned by the dungeon only
   // (GardenMobManager). Placeholder model from tools/generate-garden-mob-models.py (USER_TODO.md)
   "blood": "none",
+  "immune": ["bleeding"],
   "hp": 90,
   "thornProof": true,
   "loot": "drift_spore",

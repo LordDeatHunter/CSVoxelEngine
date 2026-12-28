@@ -237,6 +237,7 @@ public static class DevStudioProgram
         player.PickaxeGap = Mining.IsPickaxe(equipped) ? Mining.BlockHitGapSeconds(equipped) : null;
         player.EatingSeconds = equipped?.UsePose is UsePose.Eat or UsePose.Drink ? equipped.UseSeconds : null;
         player.Drinks = equipped?.UsePose == UsePose.Drink;
+        player.SwordPace = Combat.SwordPace(equipped);
         if (equipped is { UsePose: UsePose.Wrap })
         {
             player.WrapItemId = equipped.Id;

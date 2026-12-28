@@ -106,6 +106,9 @@ public enum NetEntityKind : byte
     Pterodactyl = 202,
     Triceratops = 203,
 
+    /// <summary>The underground jungle's miniboss (protocol 268).</summary>
+    TRex = 204,
+
     // The crawlers
     Spider = 64,
     SpiderBroodmother = 65,

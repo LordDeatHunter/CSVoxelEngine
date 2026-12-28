@@ -577,6 +577,13 @@ public class World
     /// <summary>Live animals of the wild (deer and boars), feeding the entity and shadow passes.</summary>
     public IReadOnlyList<Animal> Wildlife => _wildlife?.Mobs ?? [];
 
+    /// <summary>A noise that carries <paramref name="radius"/> blocks, for the animals that listen
+    /// (<see cref="WildlifeManager.Hear"/>). Authoritative side.</summary>
+    internal void MakeNoise(Vector3 at, float radius)
+    {
+        if (!_clientMode) _wildlife?.Hear(at, radius);
+    }
+
     /// <summary>The venom spitters' puddles on the ground (authoritative worlds), for their looks.</summary>
     internal IReadOnlyList<(Vector3 Center, float Left, float Pulse)> VenomPuddles => _wildlife?.Puddles ?? [];
 
@@ -907,6 +914,7 @@ public class World
             }
             if (_wildlife is { } wildlife && !clientMode)
             {
+                wildlife.Trample = new Simulation.Dinosaurs.TRexTrample(Edits);
                 Igloos = new IglooDwellers(at => wildlife.Spawn(Yeti.EntityName, at), () => wildlife.Mobs);
                 WaspNests = new Simulation.Nests.WaspNests(wildlife.LetOutWasp, () => wildlife.Mobs,
                     (x, y, z) => _campfires.IsLit(x, y, z) || Fires.IsBurning(x, y, z));
@@ -1915,6 +1923,7 @@ public class World
         {
             Sounds.PlayAt(SfxLibrary.ExplosionGroup, blast);
             Director.PushFromBlast(blast);
+            MakeNoise(blast, TRexConfig.BlastNoiseBlocks);
             if (!_serverMode)
                 Ambient.ShakeForBlast(blast);
         }

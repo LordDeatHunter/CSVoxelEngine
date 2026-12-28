@@ -191,6 +191,7 @@ tools/                                # asset generators: models, animation clip
   generate-dinosaur-models.py         # deterministic raptor, pterodactyl and triceratops .bbmodels; dinosaur_kit.py (shapes and skins)
                                       #   and dinosaur_clips.py (their clips) are its parts; USER_TODO.md
   generate-dinosaur-item-sprites.py   # raw and cooked dinosaur meat; USER_TODO.md
+  generate-trex-item-sprites.py       # the T-rex's tooth, the jaw blade, the tooth necklace and the bleeding's drop; USER_TODO.md
   sky_building_kit.py                 # the sky people's shared ramps (stone, timber, bark, slate, plaster, paper, bronze) and tile helpers
   generate-sky-stone-tiles.py         # cobbled skystone, skystone bricks, carved skystone and skystone tiles; USER_TODO.md
   generate-under-jungle-art.py        # the underground jungle's moss, giant leaf, roots, lampbell, lumen cluster, tar and its bubble, the duskfig's wood set and fig; USER_TODO.md

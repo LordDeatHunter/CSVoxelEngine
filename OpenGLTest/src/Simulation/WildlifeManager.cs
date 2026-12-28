@@ -5,6 +5,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.Dinosaurs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
@@ -68,7 +69,14 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     private readonly RaptorPacks _raptors = new();
 
     /// <summary>The boars killed since a dire boar last died, and what they make of the next boar spawn.</summary>
-    public DireBoarOdds DireBoars { get; } = new();
+    public MinibossOdds DireBoars { get; } = new(WildlifeConfig.DireBoarOddsCap, WildlifeConfig.DireBoarOddsHalfKills);
+
+    /// <summary>The dinosaurs killed since a T-rex last came, and what they make of the next dinosaur spawn.</summary>
+    public MinibossOdds TRexes { get; } = new(TRexConfig.OddsCap, TRexConfig.OddsHalfKills);
+
+    /// <summary>How a T-rex breaks its way through leaves and thin trees (set by <c>World</c> where the world is authoritative;
+    /// null in tests).</summary>
+    internal TRexTrample? Trample { get; set; }
 
     /// <summary>The carrion the world's kills leave, and what it tells the vultures.</summary>
     public Scavenging Scavenging { get; } = new();
@@ -102,6 +110,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         _dinosaurs = new DinosaurSpawns(this, Caps);
         _sky = new SkyFaunaSpawner(this);
         _frost = new FrostAttacks(Hit);
+        _trexes = new TRexAttacks(Hit);
         foreach (var type in types)
         {
             if (WildlifeSpecies.KindOf(type.Name) is not { } kind) continue;
@@ -208,7 +217,8 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     protected override Vector3? WanderGoalOf(Animal mob, IReadOnlyList<IMobTarget> targets, float deltaTime,
         ChunkManager chunks)
     {
-        if (mob.Bond is not { } bond) return mob.Bait?.Position ?? base.WanderGoalOf(mob, targets, deltaTime, chunks);
+        if (mob.Bond is not { } bond)
+            return mob.Bait?.Position ?? DinosaurDread.GoalOf(mob, Mobs) ?? base.WanderGoalOf(mob, targets, deltaTime, chunks);
         if (mob.IsUndying) return PetRoam.Goal(mob, PetFollow.OwnerOf(bond, mob.Position, targets), deltaTime, chunks);
         // A rider sits on it with nobody steering: it waits where it was left
         if (bond.Ridden || mob.IsBeingMilked) return null;
@@ -230,7 +240,9 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     {
         // A player's boar kill raises the dire boar's odds; a dire boar's death, whoever dealt it, starts them over
         if (mob.Kind == WildlifeKind.DireBoar) DireBoars.Reset();
-        else if (mob.Kind == WildlifeKind.Boar && mob.KillerQuests != null) DireBoars.NoteBoarKill();
+        else if (mob.Kind == WildlifeKind.Boar && mob.KillerQuests != null) DireBoars.NoteKill();
+        // A dinosaur's raises the T-rex's, which start over once one has come (DinosaurSpawns)
+        else if (mob.Type is { IsDinosaur: true, IsMiniboss: false } && mob.KillerQuests != null) TRexes.NoteKill();
     }
 
     /// <inheritdoc />
@@ -328,6 +340,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         UpdateFirebolts(deltaTime, chunks, targets);
         _frost.Update(deltaTime, chunks, targets, Mobs, _types[(int)WildlifeKind.Yeti]?.DisplayName,
             _types[(int)WildlifeKind.FrostWisp]?.DisplayName);
+        _trexes.Update(deltaTime, chunks, targets, _types[(int)WildlifeKind.TRex]?.DisplayName);
         RallyFlocks(targets);
         _raptors.Update(deltaTime, Mobs, targets);
         _herds.Update(deltaTime, Mobs, _bystanders ?? Mobs);
@@ -494,6 +507,19 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     /// <summary>The yetis' boulders in flight; drawn and mirrored like every mob missile.</summary>
     public IReadOnlyList<ThrownProjectile> Boulders => _frost.Boulders;
 
+    private readonly TRexAttacks _trexes;
+
+    /// <summary>The stones a T-rex shook off a ceiling; drawn and mirrored like every mob missile.</summary>
+    public IReadOnlyList<ThrownProjectile> Rocks => _trexes.Rocks;
+
+    /// <summary>A noise that carries <paramref name="radius"/> blocks went off at <paramref name="at"/>: every animal hears it
+    /// (<see cref="Animal.Hear"/>).</summary>
+    public void Hear(Vector3 at, float radius)
+    {
+        foreach (var mob in Mobs)
+            if (!mob.IsDying) mob.Hear(at, radius);
+    }
+
     /// <summary>The frost wisps' bolts in flight; drawn and mirrored like every mob missile.</summary>
     public IReadOnlyList<ThrownProjectile> FrostBolts => _frost.Bolts;
 
@@ -536,6 +562,8 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
                 WildlifeConfig.WispBoltGravityScale, WildlifeConfig.WispBoltLifeSeconds);
         }
         _frost.Take(mob, targets);
+        _trexes.Take(mob, targets, FrameChunks, FrameDelta);
+        if (mob is TRex rex) Trample?.Update(rex, FrameChunks, FrameDelta);
         if (mob.TakeVoice() is { } voice) PlaySound?.Invoke(voice, mob.Position);
         if (mob.IsRamming) Ram(mob, targets);
         if (!mob.TryTakeStrike()) return;
@@ -582,7 +610,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             if (target.IsImmune || !MobTargets.BodyTouches(target.Eye, center, half)) continue;
             if (!ball.TryClaimRamHit(target)) continue;
             SoundRamBreak(ball);
-            Hit(target, ball.DangerDamage(ball.StrikeDamage), HitKind.Melee, ball.Position, ball.StrikeKnockbackSpeed,
+            Hit(target, ball.DangerDamage(ball.StrikeDamage), ball.RamKind, ball.Position, ball.StrikeKnockbackSpeed,
                 ball.StrikeKnockbackLift, ball.LabelName);
         }
 
@@ -674,8 +702,14 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     /// <summary>Whether a natural boar spawn at <paramref name="at"/> is a dire boar instead: <paramref name="roll"/> (0..1)
     /// falls under the world's odds (<see cref="DireBoars"/>) and the miniboss rules allow one there. A refused one stays a
     /// plain boar, and the count stands.</summary>
-    internal bool TurnsDire(Vector3 at, float roll) =>
-        roll < DireBoars.Chance && _types[(int)WildlifeKind.DireBoar] != null && Caps.AllowsMiniboss(at);
+    internal bool TurnsDire(Vector3 at, float roll) => TurnsInto(WildlifeKind.DireBoar, DireBoars, at, roll);
+
+    /// <summary>Whether a natural dinosaur spawn at <paramref name="at"/> is a T-rex instead, on the same rules
+    /// (<see cref="TRexes"/>).</summary>
+    internal bool TurnsTRex(Vector3 at, float roll) => TurnsInto(WildlifeKind.TRex, TRexes, at, roll);
+
+    private bool TurnsInto(WildlifeKind miniboss, MinibossOdds odds, Vector3 at, float roll) =>
+        roll < odds.Chance && Runs(miniboss) && Caps.AllowsMiniboss(at);
 
     // The species among those allowed (and whose content runs) that the surface column's
     // biome, waterside, height, beach and hour roll; a miniboss only where the miniboss rules allow one

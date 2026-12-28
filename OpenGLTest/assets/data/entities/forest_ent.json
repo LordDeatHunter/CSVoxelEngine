@@ -10,6 +10,7 @@
   // (GardenBossConfig). Dry wood: fire burns it harder, and an axe, the tool
   // for a tree, bites three and a half times as deep, knocking chips off it.
   "blood": { "color": [150, 104, 58] },
+  "immune": ["bleeding"],
   "hp": 560,
   "boss": true,
   "weakTo": ["burning"],

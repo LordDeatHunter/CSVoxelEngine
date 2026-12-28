@@ -16,7 +16,7 @@ public sealed class StatusEffect
     internal StatusEffect(byte id, string name, string displayName, float durationSeconds, float tickSeconds,
         float damageShare, float moveFactor, float attackFactor, StatusEffectBlockAction blockActions,
         Vector3? tintLinear, ParticleLook? particle, string? iconPath, string? deathMessage, bool fallImmune,
-        StatusEffectWard? ward = null)
+        StatusEffectWard? ward = null, int maxTickDamage = int.MaxValue)
     {
         Ward = ward ?? StatusEffectWard.None;
         FallImmune = fallImmune;
@@ -26,6 +26,7 @@ public sealed class StatusEffect
         DurationSeconds = durationSeconds;
         TickSeconds = tickSeconds;
         DamageShare = damageShare;
+        MaxTickDamage = maxTickDamage;
         MoveFactor = moveFactor;
         AttackFactor = attackFactor;
         BlockActions = blockActions;
@@ -51,6 +52,9 @@ public sealed class StatusEffect
 
     /// <summary>The share of the target's full health one tick deals; 0 for none.</summary>
     public float DamageShare { get; }
+
+    /// <summary>The most points one tick deals, however great the target's health.</summary>
+    public int MaxTickDamage { get; }
 
     /// <summary>The movement speed factor; 1 when the effect does not slow movement.</summary>
     public float MoveFactor { get; }

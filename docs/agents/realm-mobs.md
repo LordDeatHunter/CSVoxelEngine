@@ -780,9 +780,9 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
 
 ### Dinosaurs
 
-Three kinds of the underground jungle, `Entities/Dinosaurs/` on the wild animals' base (`Animal`, rows of `WildlifeSpecies`; budgets,
-saves, mirrors and taming as in "Wildlife" in `entities.md`), home tier 2, tuning in `RaptorConfig`, `PterodactylConfig` and
-`TriceratopsConfig`. Which kinds are dinosaurs is data: the entity file's `"dinosaur": true` (`EntityType.IsDinosaur`). All drop
+Three kinds of the underground jungle and their miniboss, `Entities/Dinosaurs/` on the wild animals' base (`Animal`, rows of `WildlifeSpecies`; budgets,
+saves, mirrors and taming as in "Wildlife" in `entities.md`), home tier 2, tuning in `RaptorConfig`, `PterodactylConfig`,
+`TriceratopsConfig` and `TRexConfig`. Which kinds are dinosaurs is data: the entity file's `"dinosaur": true` (`EntityType.IsDinosaur`). All drop
 `raw_dinosaur_meat` (a campfire makes `cooked_dinosaur_meat`, a drying rack dried meat) and `hide`. Each is hit in parts:
 `Animal.BodyBoxes`, a list of `BodyPart` boxes turned with the body, which the aim, the hits and the shoves read instead of the
 one collision box.
@@ -804,24 +804,51 @@ one collision box.
 - **Triceratops** (`Triceratops`, hp 420, neutral, three blocks tall and six long, in twos and threes): grazes and minds nobody
   until it is hurt or somebody stands within `CrowdRangeBlocks` for `CrowdSeconds` (a sneaking one may come twice as near). Then it
   paws the ground (`windup`, whose `release` fixes the direction) and **charges** in a line nothing turns; near by it gores. A
-  charge into rock, metal or a trunk at its full thickness (`CrashesAt`: as high as its head, so not a ledge or a thin tree)
+  charge into rock, metal or a trunk at its full thickness (`ChargeWall`, shared with the T-rex: as high as its head, so not a ledge or a thin tree)
   **dazes** it (hits count `DazedDamageFactor`), and after `WearMin..Max` crashes it is **worn out** for `WornOutSeconds`
   (posture bit 1): only then it takes food (`tame.onlyWornOut`, see "Taming and mounts" in `entities.md`). Unfed, one more crash
   wears it out again. Its footfalls play `triceratops_step` over the ground's own sound (`Mob.FootfallSfx`).
+
+**T-rex** (`TRex`, hp 950, `"miniboss": true`, six blocks tall and twelve long over a 2.6 x 4.2 collision box, hit in the parts of
+`TRexBody`; loot always meat, hide and one `trex_tooth`, rarely the `tooth_necklace`).
+- **When**: any dinosaur spawn can be one instead (`WildlifeManager.TurnsTRex`, the shared miniboss counter `MinibossOdds`, see
+  "Minibosses" in `entities.md`), on the first floor near the cell that is open enough (`DinosaurSpawns.PlaceTRex`). The others
+  keep away from it (`DinosaurDread`: a stroll within `DreadRangeBlocks` of one leads off).
+- **Asleep** (`TRexSlumber`): it lies there and snores. A gauge fills by who is near (sneaking hardly, walking near, running from
+  afar) and at once by noises (`World.MakeNoise`, which `Animal.Hear` takes: a block broken, a blow struck, a blast), and empties
+  in quiet. Half full an eye opens (`stir`), full it gets up with a roar; a hit wakes it at once. Its health bar shows only then.
+- **The fight** (`TRex.Decide`, `TryBlow`): `bite`, `grab`, `stomp` at its feet (a ring a jump clears), `tail` behind it, `roar`
+  (no wound; a shove and `slowness` for a moment), and after `windup` the **charge**, a straight line toward where a runner will
+  be, that rock ends in a `daze` (hits count `DazedDamageFactor`). It outruns a sprint but swings round slowly
+  (`NoseTurnRate`) and holds its jaws a little ahead of a walker (`BiteLeadSeconds`): whoever sprints round it or turns back
+  is mostly missed, whoever only walks round it is not. Each clip tells its blow once
+  (`TryTakeBlow`) and `Simulation/Dinosaurs/TRexAttacks` bills it; none but the roar passes a wall.
+- **The hold** (`TRexGrip`): a landed grab (a shield, a dodge or a side step avoids it) shakes that player for up to `GripSeconds`
+  and throws them. They are only ever pulled by ordinary knockback toward the jaws, so their own collision keeps them out of
+  walls. Hurt for `GripBreakShare` of its health it lets go dazed; a dodge or anything that keeps the body from the jaws ends it.
+- **Out of reach**: getting no nearer for `BaffledSeconds` it rams the rock (`ram`): whoever stands by it is jolted toward it and
+  stones come off the ceiling over everybody near (`cave_boulder`, `WildlifeManager.Rocks`). After `RamLimit` of those it leaves,
+  mending `HealShare` a second, and sleeps again where it lay. Angry it hunts one body, seen or not (`Quarry`).
+- **Its way**: `TRexTrample` breaks leaves and tree wood up to `TrampleMaxDiameterPx` before it through `BlockEditor.RemoveBlock`
+  (every hook runs, nothing drops); rock, thick trunks and what a player placed stay.
+- **Rage** under `RageShare` of its health: faster, harder, shorter waits. **Death**: a slow fall, `DeathSeconds`.
+- **Wire and save**: up, charging and raging ride the posture byte, the rest are counted actions. `Particles/TRexEffects` shows and
+  sounds it on every side from what the body reports (`TakeShows`). A save keeps up and raging (`SavedHabit`).
 
 **Voices** go out from the side that simulates (`Animal.Voice`, taken by `WildlifeManager`), so every client hears them:
 `jungle_raptor_call`, `pterodactyl_call`, `pterodactyl_dive`, `triceratops_roar`; only the triceratops' `triceratops_ambient` is each
 client's own (`WildlifeCallSet`). They are synthesized in `tools/sfx-patches`.
 
 **Spawns** (`Simulation/Dinosaurs/DinosaurSpawns`, `DinosaurSpawnConfig`): a share of the underground wildlife turns looks for open,
-level, dry floor out of everybody's sight, **`Choose` decides which dinosaur comes** (the one place for it, so what replaces some of
-them belongs there), and its group is set down: never a second group of a kind within `CrowdRadiusBlocks`, never more than
+level, dry floor out of everybody's sight, **`Choose` decides which dinosaur comes**, a T-rex may take its place, else
+its group is set down: never a second group of a kind within `CrowdRadiusBlocks`, never more than
 `MaxNearby` of them all. They live in the underground jungle: the player stands in it (`UnderJungleLand.Contains`), and every
 one is set on its open ground, off the water, tar and mud (`DinosaurSpawns.IsJungleBelowFloor`, over `UnderJungleLand.IsOpenGround`).
 Their turn comes before the insects' (`InsectSpawns`).
 
-Tests: `DinosaurTests` (one core rule each), `TamingTests` (the chests of a mount). `visual-examples/dinosaurs.json`
-(`VOXEL_TIME=147`, flat test world) films all three, a pack hunt, dives, a charge into a wall and a ride.
+Tests: `DinosaurTests` (one core rule each), `MinibossOddsTests` (one T-rex at a time, a reload included), `TamingTests` (the chests of a mount). `visual-examples/dinosaurs.json`
+(`VOXEL_TIME=147`, flat test world) films all three, a pack hunt, dives, a charge into a wall and a ride; `trex.json` (the same
+way) the T-rex asleep, waking, fighting, raging and dying, and its jaw blade and necklace. The model is hand-made in Blockbench.
 
 ### Mob guards
 

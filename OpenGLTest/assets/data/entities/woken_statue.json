@@ -11,7 +11,7 @@
   // tools/generate-garden-mob-models.py (USER_TODO.md)
   "blood": "none",
   "hp": 360,
-  "immune": ["burning", "poison", "venom"],
+  "immune": ["burning", "poison", "venom", "bleeding"],
   "arrowProof": true,
   "effectProof": true,
   "thornProof": true,

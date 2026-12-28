@@ -852,12 +852,13 @@ public class PlayerModel
     /// <summary>
     /// Starts one swing of the sword's chain (<see cref="SwordSwing"/>). Its arm, body and blade ride
     /// <see cref="SwordProgress"/> through <see cref="SwordMotion"/>; a slice still playing is cut short.
+    /// <paramref name="pace"/> stretches it (<see cref="Combat.SwordPace"/>).
     /// </summary>
-    public void StartSword(SwordSwing swing)
+    public void StartSword(SwordSwing swing, float pace = 1f)
     {
         _actionOffhand = false;
         _swordSwing = swing;
-        _swordSeconds = SwordDuration(swing);
+        _swordSeconds = SwordDuration(swing) * pace;
         _swordT = 0f;
         _swordCharging = false;
         _swordStop.Reset();
@@ -867,9 +868,9 @@ public class PlayerModel
     /// <summary>Raises the blade for a heavy blow (<see cref="SwordSwing.Heavy"/>): it rises through the blow's wind-up
     /// and holds overhead until <see cref="ReleaseSwordCharge"/> brings it down or <see cref="CancelSwordCharge"/>
     /// lowers it.</summary>
-    public void StartSwordCharge()
+    public void StartSwordCharge(float pace = 1f)
     {
-        StartSword(SwordSwing.Heavy);
+        StartSword(SwordSwing.Heavy, pace);
         _swordCharging = true;
     }
 

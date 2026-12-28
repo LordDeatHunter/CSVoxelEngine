@@ -112,7 +112,7 @@ one kit below, you lose the trade.
 | Desert, with mummies at night | a flint, obsidian or crab-claw dagger and some leather |
 | [Battle tower](/game/battle-tower), taiga | full leather and one of those daggers |
 | [Desert pyramid](/game/places#desert-pyramid) and its [pharaoh](/game/bosses#pharaoh) | full bronze and a bronze weapon |
-| Jungle, then the [sandworm](/game/bosses#sandworm) | bronze with good trinkets, up to silver |
+| Jungle and the [T-rex](/game/bosses#minibosses) below it, then the [sandworm](/game/bosses#sandworm) | bronze with good trinkets, up to silver |
 | Frozen wasteland | centipede leather and an iron weapon |
 | Charred land, [hell](/game/layers) | steel or rimesteel, and something that cools you |
 | A volcano's dungeon | rimesteel with a steel, vulcanite or (best against its boss) rimesteel weapon |

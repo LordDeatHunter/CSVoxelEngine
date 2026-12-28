@@ -53,6 +53,9 @@ internal static class StatusEffectLoader
                     $"Status effect '{path}' has damageShare {share}; expected a share of full health in 0..1, exclusive of 0.");
             damageShare = share;
         }
+        if (definition.MaxTickDamage is { } most && (most < 1 || damageShare <= 0f))
+            throw new InvalidOperationException(
+                $"Status effect '{path}' has maxTickDamage {most}; expected 1 or more, beside a damageShare.");
 
         var moveFactor = CheckFactor(definition.MoveFactor, "moveFactor", path);
         var attackFactor = CheckFactor(definition.AttackFactor, "attackFactor", path);
@@ -116,7 +119,8 @@ internal static class StatusEffectLoader
             throw new InvalidOperationException($"Status effect '{path}' has a blank deathMessage.");
 
         return new StatusEffect(id, name, definition.Name ?? name, duration, tickSeconds, damageShare,
-            moveFactor, attackFactor, blocks, tint, particle, definition.Icon, definition.DeathMessage, fallImmune, ward);
+            moveFactor, attackFactor, blocks, tint, particle, definition.Icon, definition.DeathMessage, fallImmune, ward,
+            definition.MaxTickDamage ?? int.MaxValue);
     }
 
     // The ward block, each field in its range (see StatusEffectWard); none when absent

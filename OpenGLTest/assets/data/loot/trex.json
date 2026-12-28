@@ -1,0 +1,31 @@
+{
+  // The jungle's miniboss pays out: meat for a camp and one tooth every time (the jaw blade is made of it), hide, and now and
+  // then the necklace.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/raw_dinosaur_meat", "weight": 1, "count": { "min": 8, "max": 12 } }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/trex_tooth", "weight": 1, "count": 1 }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/hide", "weight": 1, "count": { "min": 4, "max": 6 } }
+      ]
+    },
+    {
+      "rolls": 1,
+      "chance": 0.15,
+      "entries": [
+        { "item": "item/tooth_necklace", "weight": 1, "count": 1 }
+      ]
+    }
+  ]
+}

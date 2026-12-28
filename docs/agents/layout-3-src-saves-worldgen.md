@@ -352,7 +352,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   SteamReach (how near steam a machine is)
       SaplingManager.cs        # the saplings planted in the world (an acorn, or any
                                #   ItemUseAction.PlantTree use), GL-free and main thread only
-      DireBoarOdds.cs          # the world's count of boars killed since a dire boar died, and the chance it gives the next boar
+      MinibossOdds.cs          # a count of ordinary mobs killed and the chance it gives the next to be the miniboss (dire boar, T-rex)
       WildlifeManager.cs       # the wild animals: heeded targets only, the boar's gore at its impact, herds spawned
                                #   on dry surface under the wildlife budget, no idle despawn; its critters come from CritterSpawner
       WildlifeSpawnRules.cs    # GL-free: which species a surface spawn becomes for its biome, by weight; the sea species by water depth
@@ -361,7 +361,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       InsectSpawns.cs          # GL-free: the centipedes' and dragonflies' share of an underground turn in the insects' home
       GiantScarabSpawns.cs     # GL-free: the giant scarab's share of a cave turn, its desert cave floor search, the night surface's room
       Dinosaurs/               # DinosaurSpawns (where dinosaurs turn up and which one comes) and RaptorPacks (the pack hunt: who
-                               #   holds, flanks, leaps or runs), namespace VoxelEngine.Simulation.Dinosaurs
+                               #   holds, flanks, leaps or runs); the T-rex's TRexAttacks (its blows, its hold, the stones), TRexTrample (the way it breaks
+                               #   through leaves and thin trees) and DinosaurDread (the others keep away), namespace VoxelEngine.Simulation.Dinosaurs
       SkyFauna/                # the sky islands' animals (see "The sky islands' animals"), namespace VoxelEngine.Simulation.SkyFauna
         SkyFaunaSpawner.cs     # the sky's wildlife turn: mantas, the fox's clock, a herd, else a jellyfish
         SkyMantaSpawns.cs      # a group of mantas on an open ring between the islands

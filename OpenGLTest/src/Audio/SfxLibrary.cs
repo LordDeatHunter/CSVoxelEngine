@@ -425,6 +425,21 @@ public static class SfxLibrary
     /// <summary>Group of a triceratops' footfall, over the sound of the ground it treads: a dull thud.</summary>
     public const string TriceratopsStepGroup = "triceratops_step";
 
+    /// <summary>Group of a T-rex's footfall: tons set down, felt as much as heard.</summary>
+    public const string TRexStepGroup = "trex_step";
+
+    /// <summary>Group of a T-rex's jaws snapping shut on somebody or on nothing.</summary>
+    public const string TRexBiteGroup = "trex_bite";
+
+    /// <summary>Group of a T-rex's roar: as it wakes, before a charge, to stagger and as it starts to rage.</summary>
+    public const string TRexRoarGroup = "trex_roar";
+
+    /// <summary>Group of a sleeping T-rex's snore, now and then: what tells a careful player it is there.</summary>
+    public const string TRexSnoreGroup = "trex_snore";
+
+    /// <summary>Group of a T-rex stirring in its sleep: a growl and a sniff, the last warning.</summary>
+    public const string TRexStirGroup = "trex_stir";
+
     /// <summary>Group played ambiently from time to time by a boar near the camera.</summary>
     public const string BoarAmbientGroup = "boar_ambient";
 

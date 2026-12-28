@@ -13,7 +13,7 @@
   // Its numbers are made for its home biome's danger tier (RegionDanger), which does not raise it again
   "homeTier": 3,
   "hp": 126,
-  "immune": ["frostburn"],
+  "immune": ["frostburn", "bleeding"],
   "blood": { "color": [150, 205, 255] },
   "loot": "frost_wisp",
   "emissive": 1.5,

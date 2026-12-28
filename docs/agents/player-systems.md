@@ -690,7 +690,9 @@ treasury chest holding one. Sets are
 `assets/data/sets/<name>.json` (`GearSetLoader`), bonuses by piece count summed in `GearStatsCalculator`; only head, chest and
 legs count toward a set (`GearSlots.CountsForSets`; boots and gloves are free-standing armor). The
 `undeadDamage` stat is a fraction applied in `MobStrikes.StrikeMob` through `Combat.VersusUndead` to a mob whose
-`IsUndead` is true (the battle tower's skeleton, see "Skeleton"), never rolled by `GearRoller`. The `equip.abilities` consumers read the cached
+`IsUndead` is true (the battle tower's skeleton, see "Skeleton"), never rolled by `GearRoller`; nor is `woundedDamage`
+(the T-rex's `tooth_necklace`): `Combat.WhenWounded` raises a blow by it times the share of health the striker lacks, at most
+`GearConfig.TrinketWoundedDamageBudget`. The `equip.abilities` consumers read the cached
 `Equipment.Has`: `no_fall_damage` skips fall billing in `PlayerHealth.TakeDamage` and the server's `ObserveAcceptedState`,
 `extra_air` widens `Breath.MaxAir` through `ApplyGear`, `magnet` widens `DropCollector.Range` in `DropPickup`,
 `wisp_friend` (the crafted **Wisp Charm**, `wisp_charm`: three wisp embers, a leather and a copper ring) sets `Camera.IsWispFriend`

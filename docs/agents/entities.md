@@ -93,18 +93,20 @@ mirrored mob is never boosted, and a restored crowd counts toward the budget unt
 beach, lake shore, ocean and den, crowds and refill times with the boosts off and on); `visual-examples/shore-life.json`
 films the crab beach, the lake's fish and the King Crab.
 **Minibosses** (an entity file's `miniboss`, `EntityType.IsMiniboss`: the dire boar, the goblin chieftain, the
-King Crab, the broodmother) spawn naturally only when `MobCaps.AllowsMiniboss` agrees: the lighting clock (`MobCaps.WorldTime`, set
+King Crab, the broodmother, the T-rex) spawn naturally only when `MobCaps.AllowsMiniboss` agrees: the lighting clock (`MobCaps.WorldTime`, set
 by `MobDirector.Update`) is past `MobConfig.MinibossGraceSeconds` (the first 36 game hours: day 1, night 1, day 2) and
 no living miniboss of any kind stands within `MinibossSpacingBlocks` (`IMobPopulation.HasMinibossWithin`,
 `MobCaps.AnyMinibossWithin`). The wildlife picker skips a refused dire boar, a refused chieftain roam spawns a plain
 pack, and a refused natural camp pitches without its chieftain; forced spawns (scenarios, saves) never ask.
-**The dire boar's counter** (`Simulation/DireBoarOdds`, kept by `WildlifeManager.DireBoars` on the authoritative side alone,
+**The dire boar's counter** (`Simulation/MinibossOdds`, kept by `WildlifeManager.DireBoars` on the authoritative side alone,
 one for the whole world): every regular boar a player kills (`Mob.KillerQuests` is set, so by hand, arrow, spell or felled
 tree; not a buffalo, nor a moss boar, which is a class and a fight of its own) adds one, and every boar the ring spawner places turns into a
 dire boar with the chance `DireBoarOddsCap * kills / (kills + DireBoarOddsHalfKills)` (`WildlifeManager.TurnsDire`), on top of the
 dire boar's own small `DireBoarSpawnWeight`. A turn still asks `AllowsMiniboss`: refused, the boar stays plain and the count
 stands. A dire boar's death, whoever dealt it, sets the count to 0 (`RealmMobManager.OnDeath`); one that despawns leaves it.
-Saved as `EntitySaveData.BoarKills`. `DireBoarOddsTests`.
+Saved as `EntitySaveData.BoarKills`. **The T-rex's** is the same class (`WildlifeManager.TRexes`, `TRexConfig.OddsCap` and
+`OddsHalfKills`): it counts every dinosaur a player kills (`"dinosaur": true`, no miniboss), turns any dinosaur spawn
+(`TurnsTRex`), and starts over once a T-rex has **come**. Saved as `EntitySaveData.DinosaurKills`. `MinibossOddsTests`.
 **Spawn pacing** keeps a moving player in company. Every ring spawner's timer runs
 faster the emptier the world is (`MobCaps.SpawnHaste`: 1 at the natural cap, up to 1 + `MobSpawnRefillHaste`
 with nothing alive). A ring search starts from a `SpawnOrigin` (a target's eye and velocity,
@@ -369,7 +371,8 @@ before it reached the top finishes rising first, so nothing pops and the blow la
 switched item or a raised guard lowers it unstruck. A hold let go before the blade went up starts the chain over at the
 cut, or does nothing while a swing still plays. The chain starts over at the cut after a heavy blow too
 (`visual-examples/sword-early-release.json`). On the server `BladeCharge` caps the share a client
-claims (see "Attack" in `multiplayer.md`). A slice blade's `swingSeconds` sets its own swing
+claims (see "Attack" in `multiplayer.md`). A sword's `swingSeconds` (the two-handed jaw blade) is the length of its first cut and stretches
+its whole chain and heavy blow alike (`Combat.SwordPace`). A slice blade's `swingSeconds` sets its own swing
 length (`Combat.SliceSeconds`; the daggers swing quicker than the shared `PlayerModel.SliceDuration`), which the
 animation, the server's pacing and `WeaponPace` all read (`HeavyAttackTests`; DevStudio's `heavy` mode). A mob mid-attack (`Mob.IsMidAttack`: a rigged mob's attack or throw clip is playing) takes the damage but no shove, so a hit never knocks it out of reach of its own swing.
 

@@ -6,7 +6,7 @@ namespace VoxelEngine.Interaction;
 
 /// <summary>
 /// How hard a melee weapon hits over time, from the same rules the attack loop runs (GL-free): a sword's chain is the
-/// cut, the back cut and the chop, each at its own length (<see cref="PlayerModel.SwordDuration"/>) and power
+/// cut, the back cut and the chop, each at its own length (<see cref="PlayerModel.SwordDuration"/>, at the blade's <see cref="Combat.SwordPace"/>) and power
 /// (<see cref="Combat.SwordDamage"/>); a slice's combo is a full swing and a half-power return
 /// (<see cref="Combat.SliceDamage"/>), each <see cref="PlayerModel.SliceDuration"/> long; a scythe's is its one long sweep and a
 /// whip's its lash held to the full. Used to tune a weapon by its
@@ -17,7 +17,7 @@ public static class WeaponPace
     /// <summary>Damage per second one enemy takes from a held <paramref name="weapon"/> swung without a break.</summary>
     public static float DamagePerSecond(Item weapon) => weapon.Attack switch
     {
-        AttackPattern.Sword => ChainDamage(weapon) / ChainSeconds,
+        AttackPattern.Sword => ChainDamage(weapon) / (ChainSeconds * Combat.SwordPace(weapon)),
         AttackPattern.Slice => (Combat.SliceDamage(weapon, false) + Combat.SliceDamage(weapon, true))
                                / (2f * Combat.SliceSeconds(weapon)),
         AttackPattern.Scythe => Combat.SwordDamage(weapon, SwordSwing.ScytheReap)

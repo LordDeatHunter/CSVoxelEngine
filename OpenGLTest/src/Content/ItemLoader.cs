@@ -412,8 +412,8 @@ internal static class ItemLoader
     internal static float? ParseSwingSeconds(float? seconds, AttackPattern attack, string path)
     {
         if (seconds == null) return null;
-        if (attack != AttackPattern.Slice)
-            throw new InvalidOperationException($"Item '{path}' has swingSeconds but does not slice.");
+        if (attack is not (AttackPattern.Slice or AttackPattern.Sword))
+            throw new InvalidOperationException($"Item '{path}' has swingSeconds but neither slices nor swings a sword's chain.");
         if (!(seconds >= 0.2f && seconds <= 2f))
             throw new InvalidOperationException($"Item '{path}' has swingSeconds {seconds}; expected 0.2..2.");
         return seconds;
@@ -590,7 +590,7 @@ internal static class ItemLoader
                 if (!GearStats.TryParse(statName, out var stat))
                     throw new InvalidOperationException(
                         $"Item '{path}' has equip.modifiers stat '{statName}'; expected armor, maxHealth, maxMana, "
-                        + "manaRegen, moveSpeed, miningSpeed, attackSpeed, attackDamage, undeadDamage, healthRegen or healing.");
+                        + "manaRegen, moveSpeed, miningSpeed, attackSpeed, attackDamage, undeadDamage, healthRegen, healing or woundedDamage.");
                 if (!float.IsFinite(value) || MathF.Abs(value) > 1000f)
                     throw new InvalidOperationException(
                         $"Item '{path}' has equip.modifiers.{statName} {value}; expected a finite number up to 1000.");

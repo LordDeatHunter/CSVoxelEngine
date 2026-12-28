@@ -370,10 +370,10 @@ public sealed class RemotePlayer
             case NetPlayerAction.Punch: SwingHand(ItemRegistry.TryGet(HeldId)); break;
             case NetPlayerAction.Slice: Model.StartSlice(1, Combat.SliceSeconds(ItemRegistry.TryGet(HeldId))); break;
             case NetPlayerAction.SliceReturn: Model.StartSlice(-1, Combat.SliceSeconds(ItemRegistry.TryGet(HeldId))); break;
-            case NetPlayerAction.SwordCut: Model.StartSword(SwordSwing.Cut); break;
-            case NetPlayerAction.SwordBackCut: Model.StartSword(SwordSwing.BackCut); break;
-            case NetPlayerAction.SwordChop: Model.StartSword(SwordSwing.Chop); break;
-            case NetPlayerAction.SwordHeavy: Model.StartSword(SwordSwing.Heavy); break;
+            case NetPlayerAction.SwordCut: Model.StartSword(SwordSwing.Cut, Combat.SwordPace(ItemRegistry.TryGet(HeldId))); break;
+            case NetPlayerAction.SwordBackCut: Model.StartSword(SwordSwing.BackCut, Combat.SwordPace(ItemRegistry.TryGet(HeldId))); break;
+            case NetPlayerAction.SwordChop: Model.StartSword(SwordSwing.Chop, Combat.SwordPace(ItemRegistry.TryGet(HeldId))); break;
+            case NetPlayerAction.SwordHeavy: Model.StartSword(SwordSwing.Heavy, Combat.SwordPace(ItemRegistry.TryGet(HeldId))); break;
             case NetPlayerAction.ScytheReap: Model.StartSword(SwordSwing.ScytheReap); break;
             case NetPlayerAction.Throw: Model.ReleaseThrow(1f); break;
             case NetPlayerAction.ThrowOffhand: Model.ReleaseThrow(1f, offhand: true); break;
@@ -385,7 +385,7 @@ public sealed class RemotePlayer
             case NetPlayerAction.DodgeBackRight: Model.StartDodge(DodgeDirection.BackRight); break;
             case NetPlayerAction.Cast: Model.Cast(); break;
             case NetPlayerAction.SelfCast: Model.Cast(onSelf: true); break;
-            case NetPlayerAction.HeavyCharge: Model.StartSwordCharge(); break;
+            case NetPlayerAction.HeavyCharge: Model.StartSwordCharge(Combat.SwordPace(ItemRegistry.TryGet(HeldId))); break;
             case NetPlayerAction.WhipRaise when ItemRegistry.TryGet(HeldId)?.Whip is { } whip: Model.Whip.Raise(whip); break;
             case NetPlayerAction.WhipLash when ItemRegistry.TryGet(HeldId)?.Whip is { } whip: Model.Whip.Lash(whip); break;
             case NetPlayerAction.UseCharge: StartUseCharge(offhand: false); break;

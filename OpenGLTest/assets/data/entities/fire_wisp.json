@@ -8,6 +8,7 @@
   // (FireWisp, WildlifeConfig); the wisp charm makes it friendly. Fire itself: neither fire nor lava burns it
   // Its numbers are made for its home biome's danger tier (RegionDanger), which does not raise it again
   "homeTier": 3,
+  "immune": ["bleeding"],
   "hp": 70,
   "fireProof": true,
   "blood": { "color": [253, 194, 60] },

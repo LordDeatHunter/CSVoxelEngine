@@ -18,6 +18,7 @@
   // sarcophagi (PyramidManager) and climbs out of the desert's sand at night, sinking back by day (CaveMobManager).
   // Undead, and weak to fire: burning bites it twice as hard. Zone 3 numbers, PyramidMobConfig
   "blood": "none",
+  "immune": ["bleeding"],
   "hp": 80,
   "weakTo": ["burning"],
   "loot": "mummy",

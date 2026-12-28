@@ -493,9 +493,11 @@ public abstract class Animal : RealmMob
 
     private float? _nose;
 
-    // Radians a second: well under what the walk's velocity takes to follow (RiggedMob.MoveAccel)
-    private const float NoseTurnRate = 5.5f;
     private const float SlowestTurnShare = 0.3f;
+
+    /// <summary>How fast <see cref="NoseFirst"/> lets it come round, in radians a second: well under what the walk's velocity
+    /// takes to follow (<see cref="RiggedMob"/>'s easing).</summary>
+    protected virtual float NoseTurnRate => 5.5f;
 
     /// <summary>A frame of a ridden animal: its clocks, clips and lean, never its AI.</summary>
     public virtual void TickRidden(float deltaTime)
@@ -634,6 +636,9 @@ public abstract class Animal : RealmMob
     /// every player and mob it touches, each once (<see cref="TryClaimRamHit"/>), with <see cref="StrikeDamage"/>.</summary>
     public virtual bool IsRamming => false;
 
+    /// <summary>What kind of hit its ram is, which decides the guards that turn it.</summary>
+    public virtual HitKind RamKind => HitKind.Melee;
+
     /// <summary>The middle and the half edge of what of it rams: its whole body by default; a horned head goes before a long
     /// one.</summary>
     public virtual (Vector3 Center, float HalfExtent) RamFront => (Position, BodyHalfExtent);
@@ -674,6 +679,12 @@ public abstract class Animal : RealmMob
     /// <summary>Whether it has left where it belongs for good (an earthworm off its patch of earth): the manager then
     /// fades it out like a critter whose hours ended. False by default.</summary>
     public virtual bool HasStrayed => false;
+
+    /// <summary>A noise that carries <paramref name="radius"/> blocks went off at <paramref name="at"/> (a block broken, a blow
+    /// struck, a blast). Nothing by default; what it may wake (a T-rex) listens. Authoritative side.</summary>
+    public virtual void Hear(Vector3 at, float radius)
+    {
+    }
 
     /// <summary>The wind this frame, told to every animal before it moves: the unit downwind
     /// <paramref name="direction"/> (x, z) and whether a storm blows. Nothing by default; what the wind carries (a
@@ -816,6 +827,15 @@ public abstract class Animal : RealmMob
         _running = running;
         Animation.SetGait(EntityAnimator.IdleClip, running ? run : WalkGait.Clip, running ? RunSpeed : WalkGait.Speed);
         if (running && IdleActionPlaying) Animation.CutAction();
+    }
+
+    /// <summary>Finds its locomotion pair anew over <paramref name="blendSeconds"/>, for a species that just changed what it
+    /// walks and runs with.</summary>
+    protected void Regait(float blendSeconds)
+    {
+        _running = false;
+        ApplyAwakeGait(blendSeconds);
+        ChooseGait();
     }
 
     /// <summary>Whether the animal moves in its run gait right now.</summary>

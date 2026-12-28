@@ -1,0 +1,7 @@
+{
+  // A T-rex's tooth, its trophy and nobody else's (loot/trex.json): the jaw blade is set with them. Sprite from
+  // tools/generate-trex-item-sprites.py (USER_TODO.md).
+  "name": "T-Rex Tooth",
+  "texture": "assets/textures/items/trex_tooth.png",
+  "rarity": "uncommon"
+}

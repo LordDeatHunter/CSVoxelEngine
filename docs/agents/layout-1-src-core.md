@@ -465,6 +465,7 @@ OpenGLTest/
       WaspConfig.cs            # the giant wasp, its nests and buzz, and the insects' home: spawns, danger, nests hung
       RaptorConfig.cs, PterodactylConfig.cs, TriceratopsConfig.cs  # the dinosaurs: body and pace; the pack, the ring, leap and
                                #   bite; circles, ledges and the dive; temper, charge, crash and ram
+      TRexConfig.cs            # the T-rex: when one comes, its sleep, pace, blows, hold, stones, rage, what it tramples and its show
       DinosaurSpawnConfig.cs   # where and how many dinosaurs turn up in the underground jungle
       SkyMantaConfig.cs        # the sky manta: body, circles and a group's spacing, beats and glides, bank, flight when hurt, spawns
       CloudSheepConfig.cs      # the cloud sheep: body, bounds, the slow fall, fear, herd, wool and its regrowth, herd spawns
@@ -1225,7 +1226,8 @@ OpenGLTest/
                                #   in which food held out wins a wild one over: wary, hungry, spooked), TamedSummon (/tamed summon), MountItems (the saddle's item name)
                                #   MountChestSpec (the chests a mount can carry, where a look hits them) and MountChests (who reaches them)
       Dinosaurs/               # the underground jungle's three (see "Dinosaurs" in realm-mobs.md): Raptor and the PackOrder (a PackRole) its pack gives it,
-                               #   Pterodactyl, WingRoom (room for its wings along a way) and WingCircle, Triceratops
+                               #   Pterodactyl, WingRoom (room for its wings along a way) and WingCircle, Triceratops, ChargeWall (what ends a charge);
+                               #   TRex with TRexBody (its parts, what a blow reaches), TRexSlumber (what wakes it), TRexGrip (its hold), TRexBlows (which TRexBlow comes next) and TRexShows
       Milking/                 # what a kind gives when milked (MilkSpec) and the milk one animal has left (MilkStore)
       Wildlife/                # the animals of the wild (see "Wildlife"): WildlifeSpecies and WildlifeSpeciesInfo (the one table, a row per species), Animal (heeding, idle habits, gaits, sleep), Deer and GrazerTuning (the deer and its kin: mountain goat, snow hare, penguin, camel, cow), Rat (the hostile cave rat and plague rat: run in, bite, back off), Bird and BirdTuning (the shy birds: owl, seagull, parrot, and the duck, which floats; they flee), IItemThief and PrizeErrand (the item thieves' shared errand: crow, seagull), PerchSearch (the tree-top and open-water perch searches), WaterStrider (the skater of the water's surface), Squirrel and TrunkClimb (the trunk climber and its rules), Earthworm (turned up by mined earth, leashed to its patch), Tumbleweed (the ball the wind rolls, a blow in a storm), Bat (the bat and the roosting cave bat), Hummingbird and NectarVisit (the flower round), Vulture (the desert's scavenger: wheels over carrion and the badly hurt, feeds, dives), GiantScarab (the desert caves' charger: tell, horn charge, shell in front, the burrow at morning), WindSeed (the sky meadows' drifter),
                                #   AnimalSleep (one animal's bedtime, drowsiness and startled wake-ups, GL-free), the

@@ -1,0 +1,11 @@
+{
+  // A jaw set with fresh teeth on a branch grip bound with leather
+  "result": "item/jaw_blade",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/trex_tooth", "count": 1 },
+    { "item": "item/bone", "count": 6 },
+    { "item": "item/branch", "count": 1 },
+    { "item": "item/leather", "count": 3 }
+  ]
+}
