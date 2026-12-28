@@ -52,7 +52,8 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
     /// <summary>The damage the traps dealt to players this frame (billed to the local player by the director).</summary>
     public int DamageDealtThisFrame { get; private set; }
 
-    /// <summary>What a chamber's fight asks of the world: its scene, the moving of players, its sounds.</summary>
+    /// <summary>What a chamber's fight asks of the world: its scene, the moving of players, its sounds (the
+    /// traps' too).</summary>
     internal PharaohFightHooks FightHooks { get; init; } = new();
 
     /// <summary>Raised with the record when a pyramid's pharaoh dies (the authoritative side only).</summary>
@@ -65,7 +66,7 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
         record = new PyramidRecord(site);
         if (writer != null)
         {
-            record.Traps = new PyramidTraps(record, writer);
+            record.Traps = new PyramidTraps(record, writer, FightHooks.PlaySound);
             record.Seal = new ChamberSeal(record.Chamber, writer);
         }
         _records[site.Key] = record;

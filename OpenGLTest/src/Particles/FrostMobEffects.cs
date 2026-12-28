@@ -21,9 +21,7 @@ namespace VoxelEngine.Particles;
 internal sealed class FrostMobEffects(World world, BlockDebrisSystem debris, ChunkManager chunks, GroundHeave heave,
     IReadOnlyList<ThrownProjectile> projectiles)
 {
-    private readonly ushort _boulderId = ContentRegistry.RequireItem(Yeti.BoulderItemName).Id;
-    private List<ThrownProjectile> _flying = [];
-    private List<ThrownProjectile> _stillFlying = [];
+    private readonly ProjectileEnds _boulders = new(ContentRegistry.RequireItem(Yeti.BoulderItemName).Id, projectiles);
 
     /// <summary>One frame of the show, seen from <paramref name="eye"/>.</summary>
     internal void Update(Vector3 eye)
@@ -37,12 +35,7 @@ internal sealed class FrostMobEffects(World world, BlockDebrisSystem debris, Chu
             if (yeti.TryTakeRoarShown() && near) Roar(yeti);
         }
 
-        _stillFlying.Clear();
-        for (var i = 0; i < projectiles.Count; i++)
-            if (projectiles[i].ItemId == _boulderId) _stillFlying.Add(projectiles[i]);
-        for (var i = 0; i < _flying.Count; i++)
-            if (!_stillFlying.Contains(_flying[i])) Burst(_flying[i].Position, eye);
-        (_flying, _stillFlying) = (_stillFlying, _flying);
+        foreach (var boulder in _boulders.Take()) Burst(boulder.Position, eye);
     }
 
     private void Slam(Vector3 strike, Vector3 eye)
@@ -52,7 +45,7 @@ internal sealed class FrostMobEffects(World world, BlockDebrisSystem debris, Chu
             YetiConfig.SlamChipCount, 5f, 0.14f);
         world.Camera.AddShake(ShakeFalloff.Trauma(YetiConfig.SlamShakeStrength, YetiConfig.SlamShakeNearBlocks,
             YetiConfig.SlamShakeRangeBlocks, Vector3.Distance(strike, eye)));
-        world.Sounds.PlayAt(SlamSound, strike);
+        world.Sounds.PlayAt(SfxLibrary.YetiSlamGroup, strike);
     }
 
     // The breath leaves the mouth: in front of the head, which sits at the top of the body
@@ -60,7 +53,7 @@ internal sealed class FrostMobEffects(World world, BlockDebrisSystem debris, Chu
     {
         var mouth = yeti.Position + new Vector3(0f, yeti.BodyHalfHeight * 0.6f, 0f) + yeti.FacingDirection * 1.1f;
         debris.Spark(mouth, YetiConfig.ShockRingColor, 0.5f, YetiConfig.RoarChipCount, 3.5f, 0.1f);
-        world.Sounds.PlayAt(RoarSound, yeti.Position);
+        world.Sounds.PlayAt(SfxLibrary.YetiRoarGroup, yeti.Position);
     }
 
     private void Burst(Vector3 at, Vector3 eye)
@@ -68,11 +61,6 @@ internal sealed class FrostMobEffects(World world, BlockDebrisSystem debris, Chu
         debris.Spark(at, YetiConfig.SnowChipColor, YetiConfig.BoulderTouchHalfExtent, YetiConfig.BoulderChipCount, 4f, 0.13f);
         world.Camera.AddShake(ShakeFalloff.Trauma(YetiConfig.BoulderShakeStrength, YetiConfig.SlamShakeNearBlocks,
             YetiConfig.SlamShakeRangeBlocks, Vector3.Distance(at, eye)));
-        world.Sounds.PlayAt(BurstSound, at);
+        world.Sounds.PlayAt(SfxLibrary.FrostBoulderBurstGroup, at);
     }
-
-    // Existing sounds standing in until the yeti has its own (see the wanted list in docs/agents/realm-mobs.md)
-    private const string SlamSound = "land_stone";
-    private const string RoarSound = SfxLibrary.DireBoarAmbientGroup;
-    private const string BurstSound = "break_stone";
 }

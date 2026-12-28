@@ -134,6 +134,16 @@ public sealed class EntityAnimator : IBonePose
     /// leap), so each starts at the take-off.</summary>
     public void RestartMove() => _walkTime = 0f;
 
+    /// <summary>The running action's clip and how many seconds of it have played, null and 0 when none plays: what a sound
+    /// follows (<see cref="Voices.MobVoices"/>), leaving the queued events to the mob itself.</summary>
+    public AnimationClip? Action => _action;
+
+    /// <inheritdoc cref="Action"/>
+    public float ActionSeconds => _action == null ? 0f : _actionTime;
+
+    /// <summary>Moves on every play of an action, so two plays of one clip can be told apart.</summary>
+    public int ActionCount { get; private set; }
+
     /// <summary>True while any one-shot action is playing.</summary>
     public bool IsActionPlaying => _action != null;
 
@@ -267,6 +277,7 @@ public sealed class EntityAnimator : IBonePose
         // Below zero so an event authored at t = 0 still fires on the first Update.
         _lastActionTime = -1f;
         _pendingEvents.Clear();
+        ActionCount++;
         return true;
     }
 

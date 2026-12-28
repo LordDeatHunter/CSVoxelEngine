@@ -912,6 +912,10 @@ public sealed record BlockType
     /// (<see cref="DoubleDoor"/>).</summary>
     public bool SideHinged { get; init; }
 
+    /// <summary>Sound group of an <see cref="Openable"/> block that only flips (its <c>open.sfx</c>: a crate's lid), null
+    /// for silence.</summary>
+    public string? OpenSfx { get; init; }
+
     /// <summary>Whether a placement faces this <see cref="HasHorizontalFacing"/> block along the
     /// placing player's horizontal look (stairs); see <see cref="Placement.LookFacing"/>.</summary>
     public bool FacingFromLook { get; init; }

@@ -306,6 +306,7 @@ internal static class BlockLoader
             AxisFromFace = axisFromFace,
             Openable = openHitboxes != null,
             SideHinged = BlockSchemaParser.ParseSideHinged(definition, path),
+            OpenSfx = ResolveOpenSfx(path, definition.Open),
             ReplaceableByPlacement = replaceableByPlacement,
             Falls = falls,
             Fluid = fluid,
@@ -448,6 +449,17 @@ internal static class BlockLoader
 
         Log.Warn($"Block '{path}' names {field} group '{name}', which has no .wav files under assets/sfx; using '{fallback}'.");
         return fallback;
+    }
+
+    // What a flipping block's lid sounds like: unset or unknown is silence
+    private static string? ResolveOpenSfx(string path, BlockDefinition.OpenDefinition? open)
+    {
+        if (open?.Sfx is not { } name) return null;
+        if (open.Hinge != null)
+            throw new InvalidOperationException($"Block '{path}' has an open.sfx and an open.hinge; a door has the doors' own sounds.");
+        if (ContentRegistry.SfxGroups.ContainsKey(name)) return name;
+        Log.Warn($"Block '{path}' names open.sfx group '{name}', which has no .wav files under assets/sfx; it stays silent.");
+        return null;
     }
 
     // A step sound is optional and non-fatal like the hit one: unset or unknown is silence

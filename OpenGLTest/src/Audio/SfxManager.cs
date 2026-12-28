@@ -11,7 +11,8 @@ namespace VoxelEngine.Audio;
 /// every <c>.wav</c> under <c>assets/sfx</c> is decoded into memory at startup, grouped by
 /// <see cref="SfxLibrary"/>, and <see cref="Play"/> mixes a random clip of a group into one
 /// shared <see cref="AudioOutput"/>, centered, while <see cref="PlayAt"/> plays its mono downmix
-/// in 3D at a world position (<see cref="SpatialVoices"/>). Both are muffled while the listener's head is under
+/// in 3D at a world position (<see cref="SpatialVoices"/>) and <see cref="Hold"/> keeps a loop going there
+/// (<see cref="HeldLoops"/>). All are muffled while the listener's head is under
 /// water (<see cref="SetUnderwater"/>); the interface's sounds (<see cref="PlayUi"/>) never are. Never throws out of the constructor: an
 /// unreadable clip is skipped with a warning, and a missing audio device leaves the game silent.
 /// </summary>
@@ -29,6 +30,7 @@ public sealed class SfxManager : IDisposable
     private readonly SfxMixer? _mixer;
     private readonly AudioOutput? _output;
     private readonly SpatialVoices? _voices;
+    private readonly HeldLoops? _loops;
     private Vector3 _listener;
     // The last usable right hand, kept while the view looks straight up or down
     private Vector3 _listenerRight = Vector3.UnitX;
@@ -72,6 +74,7 @@ public sealed class SfxManager : IDisposable
             _mixer = new SfxMixer();
             _output = new AudioOutput(_mixer);
             _voices = new SpatialVoices(AudioConfig.SfxVoices);
+            _loops = new HeldLoops(_voices);
             foreach (var (name, clips) in loaded)
             {
                 var buffers = new uint[clips.Length];
@@ -86,6 +89,7 @@ public sealed class SfxManager : IDisposable
             _output?.Dispose();
             _mixer?.Dispose();
             _voices = null;
+            _loops = null;
             _output = null;
             _mixer = null;
             _groups.Clear();
@@ -93,9 +97,12 @@ public sealed class SfxManager : IDisposable
         }
     }
 
-    /// <summary>Pushes the live SFX volume and 3D audio settings onto the output; call once per frame.</summary>
-    public void Update()
+    /// <summary>Pushes the live SFX volume and 3D audio settings onto the output and eases the held loops; call once per
+    /// frame, with or without a world (without one the loops fade out).</summary>
+    public void Update(float deltaTime)
     {
+        if (_disposed) return;
+        _loops?.Update(deltaTime, GameSettings.SfxVolume);
         if (_mixer == null) return;
         _mixer.Volume = GameSettings.SfxVolume;
         AudioDevice.SetHrtf(GameSettings.Hrtf);
@@ -171,6 +178,18 @@ public sealed class SfxManager : IDisposable
                    * MathUtils.Clamp01(volume);
         if (gain <= 0f) return;
         _voices.Play(entry.Buffers[PickIndex(entry.Buffers.Length, _random)], position, gain, pitch);
+    }
+
+    /// <summary>
+    /// Keeps the loop <paramref name="group"/> (its first clip, a seamless one) going at <paramref name="position"/> for
+    /// this tick, heard out to <paramref name="range"/> blocks: call it every tick for as long as the thing sounds
+    /// (<see cref="HeldLoops"/>).
+    /// </summary>
+    public void Hold(string group, Vector3 position, float volume, float range)
+    {
+        if (_disposed || _loops == null || !_groups.TryGetValue(group, out var entry)) return;
+        _loops.Hold(group, entry.Buffers[0], position,
+            SoundFalloff.Gain(Vector3.Distance(_listener, position), range) * MathUtils.Clamp01(volume));
     }
 
     // The stereo clip played pitch times as fast, for the mixer, which plays every clip at its own rate

@@ -1217,6 +1217,10 @@ public sealed class BlockDefinition
         /// swings smoothly (<see cref="BlockType.SideHinged"/>). Omitted for a block that only flips (a trapdoor).</summary>
         public string? Hinge { get; set; }
 
+        /// <summary>The sound group of the block opening or shutting, for one that only flips (a crate's lid); a
+        /// side-hinged door has the doors' own. Omitted is silence.</summary>
+        public string? Sfx { get; set; }
+
         /// <summary>The open model: a model file name or an inline model object, facing north.</summary>
         public JsonElement Model { get; set; }
 
