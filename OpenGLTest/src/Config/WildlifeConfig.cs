@@ -1052,8 +1052,8 @@ public static class WildlifeConfig
     public const float SnailHalfExtent = 0.09f;
     public const float SnailWalkSpeed = 0.14f;
     // The hermit crab and the skull crab: about the mouse's size, so no step squashes them
-    public const float ShellCrabHeight = 0.3f;
-    public const float ShellCrabHalfExtent = 0.17f;
+    public const float ShellCrabHeight = 0.36f;
+    public const float ShellCrabHalfExtent = 0.2f;
     public const float ShellCrabWalkSpeed = 0.8f;
 
     // A hurt skull crab comes out after whoever did it for SkullCrabAngerSeconds, at SkullCrabChaseSpeedFactor times
