@@ -29,11 +29,8 @@
     { "op": "screenshot", "name": "culm-cut" },
     { "op": "creative", "on": true },
     { "op": "fly" },
-    { "op": "teleport", "pos": [-864.5, 95.5, 252.5], "yaw": 0, "pitch": -12 },
+    { "op": "teleport", "pos": [-564.5, 150.5, 480.5], "yaw": -90, "pitch": -27 },
     { "op": "wait", "seconds": 9 },
-    { "op": "screenshot", "name": "far-west", "hideHud": true },
-    { "op": "teleport", "pos": [-564.5, 95.5, -47.5], "yaw": 90, "pitch": -12 },
-    { "op": "wait", "seconds": 9 },
-    { "op": "screenshot", "name": "far-north", "hideHud": true }
+    { "op": "screenshot", "name": "far", "hideHud": true }
   ]
 }
