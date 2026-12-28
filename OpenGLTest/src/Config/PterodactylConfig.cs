@@ -46,10 +46,10 @@ public static class PterodactylConfig
     // --- Rest: AirMin..MaxSeconds aloft, then the nearest ledge, pillar or tree top within LedgeRangeBlocks that stands
     // LedgeDropBlocks over the ground beside it, with LedgeRoomBlocks of air over it (LedgeSamples columns looked at). With
     // none it stays up another StayUpSeconds. It comes in from LedgeApproachBlocks above ---
-    public const float AirMinSeconds = 35f;
-    public const float AirMaxSeconds = 80f;
-    public const float PerchMinSeconds = 14f;
-    public const float PerchMaxSeconds = 32f;
+    public const float AirMinSeconds = 90f;
+    public const float AirMaxSeconds = 180f;
+    public const float PerchMinSeconds = 6f;
+    public const float PerchMaxSeconds = 12f;
     public const float LedgeRangeBlocks = 26f;
     public const float LedgeDropBlocks = 4f;
     public const float LedgeRoomBlocks = 5f;

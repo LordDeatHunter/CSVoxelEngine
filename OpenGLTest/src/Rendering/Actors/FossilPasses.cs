@@ -14,8 +14,8 @@ namespace VoxelEngine.Rendering.Actors;
 /// <summary>
 /// The skeletons on the museum pedestals, as far as their chunks are loaded: each part that is on one where it belongs, a
 /// finished one as a single mesh, instanced, and lit by the world where it stands. They never move, so nothing is posed. While
-/// the player holds a part, the ones still missing from the pedestals near by that would take it show as a faint pale body
-/// (<see cref="RenderMissing"/>). The camera and the shadow pass gather the same pieces. Render thread only.
+/// the player holds a part, the pedestals near by that would take it show it in its place, faint and pale
+/// (<see cref="RenderHeld"/>). The camera and the shadow pass gather the same pieces. Render thread only.
 /// </summary>
 internal sealed class FossilPasses : IDisposable
 {
@@ -27,7 +27,7 @@ internal sealed class FossilPasses : IDisposable
     private readonly Dictionary<FossilSkeleton, FossilMeshes> _meshes = [];
     private readonly EntityInstanceBatch _batch = new();
     private readonly List<Piece> _pieces = [];
-    private readonly List<Piece> _missing = [];
+    private readonly List<Piece> _ghosts = [];
 
     /// <summary>One mesh to draw, with the point it is lit at.</summary>
     internal readonly record struct Piece(Mesh Mesh, uint Skin, Matrix4x4 Model, Vector3 LitAt);
@@ -99,25 +99,25 @@ internal sealed class FossilPasses : IDisposable
                 pieces.Add(new Piece(meshes.Parts[i], meshes.Skin, model, litAt));
     }
 
-    /// <summary>Draws the bones still missing from the pedestals near by that <paramref name="held"/>, or
-    /// <paramref name="offhand"/>, is a part for. They write their depth, so they go after everything that may show through
-    /// them.</summary>
-    internal void RenderMissing(Camera camera, ushort held, ushort offhand)
+    /// <summary>Draws the part in <paramref name="held"/>, or <paramref name="offhand"/>, on every pedestal near by that would
+    /// take it. It writes its depth, so it goes after everything that may show through it.</summary>
+    internal void RenderHeld(Camera camera, ushort held, ushort offhand)
     {
-        if (Scene.Count == 0 || (FossilRegistry.OfPart(held) ?? FossilRegistry.OfPart(offhand)) is not { } skeleton
+        var part = PedestalInteraction.PartInHand(held, offhand);
+        if (Scene.Count == 0 || part == 0 || FossilRegistry.OfPart(part) is not { } skeleton
             || !_meshes.TryGetValue(skeleton, out var meshes)) return;
-        _missing.Clear();
+        _ghosts.Clear();
         var viewProj = camera.GetViewProjection();
         var frustum = new Frustum(viewProj);
         foreach (var pedestal in Scene)
         {
-            if (pedestal.Type.Id != skeleton.PedestalId || (pedestal.Skeleton != null && pedestal.Skeleton != skeleton)) continue;
+            if (pedestal.RefusalOf(part) != null) continue;
             var (min, max) = pedestal.Bounds;
             if (Vector3.Distance(Vector3.Clamp(camera.RenderEye, min, max), camera.RenderEye) > MuseumConfig.GhostBlocks
                 || !frustum.IntersectsAABB(min - Vector3.UnitY, max)) continue;
-            Add(_missing, pedestal, meshes, skeleton.Whole & ~pedestal.Bones, (min + max) * 0.5f);
+            Add(_ghosts, pedestal, meshes, skeleton.BitOf(part), (min + max) * 0.5f);
         }
-        if (_missing.Count == 0) return;
+        if (_ghosts.Count == 0) return;
 
         _owner.WorldShader.Use();
         _owner.BindEntityTextures(mirror: false);
@@ -128,12 +128,12 @@ internal sealed class FossilPasses : IDisposable
         // Depth and then color, so each pixel shows the nearest ghost face alone
         _gl.ColorMask(false, false, false, false);
         _gl.DepthMask(true);
-        DrawMissing(viewProj);
+        DrawGhosts(viewProj);
         _gl.ColorMask(true, true, true, true);
         _gl.DepthMask(false);
         _gl.Enable(EnableCap.Blend);
         _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
-        DrawMissing(viewProj);
+        DrawGhosts(viewProj);
 
         _gl.DepthMask(true);
         _gl.BindVertexArray(0);
@@ -141,9 +141,9 @@ internal sealed class FossilPasses : IDisposable
         _owner.BindEntityTextures(mirror: false);
     }
 
-    private void DrawMissing(in Matrix4x4 viewProj)
+    private void DrawGhosts(in Matrix4x4 viewProj)
     {
-        foreach (var piece in _missing)
+        foreach (var piece in _ghosts)
         {
             var light = _owner.LightAt(piece.LitAt);
             if (light.Block < HudConfig.GhostBlockLightFloor) light = light with { Block = HudConfig.GhostBlockLightFloor };

@@ -361,7 +361,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       InsectSpawns.cs          # GL-free: the centipedes' and dragonflies' share of an underground turn in the insects' home
       GiantScarabSpawns.cs     # GL-free: the giant scarab's share of a cave turn, its desert cave floor search, the night surface's room
       Dinosaurs/               # DinosaurSpawns (where dinosaurs turn up and which one comes) and RaptorPacks (the pack hunt: who
-                               #   holds, flanks, leaps or runs); the T-rex's TRexAttacks (its blows, its hold, the stones), TRexTrample (the way it breaks
+                               #   holds, flanks or leaps), DinosaurRoam (groups on foot move on); the T-rex's TRexAttacks (its blows, its hold, the stones), TRexTrample (the way it breaks
                                #   through leaves and thin trees) and DinosaurDread (the others keep away), namespace VoxelEngine.Simulation.Dinosaurs
       SkyFauna/                # the sky islands' animals (see "The sky islands' animals"), namespace VoxelEngine.Simulation.SkyFauna
         SkyFaunaSpawner.cs     # the sky's wildlife turn: mantas, the fox's clock, a herd, else a jellyfish
@@ -450,6 +450,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   VoxelEngine.Simulation.Shrines
         JungleShrineManager.cs # a record per visited shrine; the bowls' clicks, traps, nests, sinking doors, site lock, saves, wire
         JungleShrineRecord.cs, ShrineBowls.cs  # what a world remembers of one; a stone passed from bowl to bowl
+        DoorBolt.cs            # the bolt in the lower door, heaved up notch by notch from below
       OpenedSites.cs           # a client's boxes of the conquered or opened sites, as the station snapshot carries them
       Scenes/                  # cutscenes, namespace VoxelEngine.Simulation.Scenes (see "Scenes" in player-systems.md)
         SceneStage.cs, Scene.cs  # takes players to watch camera shots, spares them, gives each back once; one scene's clock
@@ -1026,6 +1027,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         ShrineRooms.cs         # what stands in each room: traps, bowls and legend, treasure, nest; the doors
         ShrineFeatures.cs, ShrineMask.cs, ShrineLair.cs, ShrineBeast.cs  # what the simulation needs of it: masks, nests, beasts
         ShrineNumbers.cs       # the bowls' numbers and their stones at the start
+        ShrineCarvings.cs      # how the carved stones are turned: masks in the middle, serpents looking in to them
         ShrineCanvas.cs, ShrinePalette.cs  # the cells while it is built, packed by chunk; its block ids
       Pyramids/                # the desert pyramids (see "Desert pyramids" in layers-and-structures.md); namespace
                                #   VoxelEngine.WorldGen.Pyramids

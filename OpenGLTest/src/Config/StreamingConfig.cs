@@ -19,6 +19,21 @@ public static class StreamingConfig
     public const double MeshUploadMillisecondsPerMesh = 2.0 / MaxMeshUploadsPerFrame;
     public const int MinMeshUploadsPerFrame = 4;
 
+    // GPU memory too short for every near chunk (MeshShortage): how long the far LOD gets to make room before a chunk
+    // loses its mesh to a nearer one, how long after the last miss the shortage is over, how often and how many of the
+    // waiting chunks are tried again, and the free space (vertices) that is worth it, more than nearly every chunk's mesh
+    public const long ShortageFarLandMilliseconds = 4000;
+    public const long ShortageOverMilliseconds = 8000;
+    public const long ShortageRetryMilliseconds = 1000;
+    public const int ShortageRetriesAtOnce = 16;
+    public const int ShortageRetryRoomVertices = 32768;
+
+    // Chunks a chunk has to be nearer than the one it takes the room of, so two at the same distance do not trade places
+    public const float ShortageMarginChunks = 2f;
+
+    // Most chunks one mesh may take the room of; the free space they leave is in pieces
+    public const int ShortageMaxTakenPerMesh = 32;
+
     // How many loaded chunks the unload scan looks at per frame, and how many it drops at most: a border crossing drops
     // ~100 a frame over ~9 frames, a teleport the whole sphere over ~70.
     public const int ChunkUnloadScanPerFrame = 2048;

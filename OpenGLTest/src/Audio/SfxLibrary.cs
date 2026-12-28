@@ -99,6 +99,9 @@ public static class SfxLibrary
     /// <summary>Group played where a ripe crop is picked.</summary>
     public const string HarvestGroup = "harvest";
 
+    /// <summary>Group played at a museum pedestal when the last part of its dinosaur goes on.</summary>
+    public const string MuseumCompleteGroup = "museum_complete";
+
     /// <summary>Group played at a waystone a player activates for the first time.</summary>
     public const string WaystoneDiscoverGroup = "waystone_discover";
 
@@ -138,12 +141,14 @@ public static class SfxLibrary
     /// <summary>A boulder of rock breaking up where it ends: a galeraptor's, and the pyramid's.</summary>
     public const string BoulderBurstGroup = "boulder_burst";
 
-    // The pyramid's traps: a plate giving under a foot, a dart leaving its pipe, spikes shivering in their holes and coming
+    // The pyramid's traps: a plate giving under a foot, a dart leaving its pipe, the spikes' tile grinding down and the spikes coming
     // up, a cracked floor deciding and going, sand coming down (one row of hatches), the boulder let go and a stretch of its roll
     public const string PuzzleSolvedGroup = "garden_puzzle_solved";
+    /// <summary>A stone dragged a hand's breadth and knocking home: a garden's pull stone, a shrine's door bolt.</summary>
+    public const string GardenPullStoneGroup = "garden_pull_stone";
     public const string TrapClickGroup = "trap_click";
     public const string TrapDartGroup = "trap_dart";
-    public const string TrapRattleGroup = "trap_rattle";
+    public const string TrapPlateGroup = "trap_plate";
     public const string TrapSpikesGroup = "trap_spikes";
     public const string TrapCrumbleGroup = "trap_crumble";
     public const string TrapFloorFallGroup = "trap_floor_fall";
@@ -286,6 +291,11 @@ public static class SfxLibrary
     /// <summary>One pass of a cloud of locusts (<see cref="Particles.Swarms.SwarmFlock"/>), played over and over while it is
     /// about.</summary>
     public const string LocustBuzzGroup = "locust_buzz";
+
+    /// <summary>The loops of a giant wasp's wings (<see cref="Entities.Wildlife.WaspBuzz"/>): about its nest, and after
+    /// somebody.</summary>
+    public const string WaspBuzzGroup = "wasp_buzz";
+    public const string WaspAngryBuzzGroup = "wasp_buzz_angry";
 
     /// <summary>A dead garden boss coming down.</summary>
     public const string GardenFallGroup = "garden_fall";

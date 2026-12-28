@@ -716,6 +716,13 @@ public sealed class VisualScenario
                 Row = element.TryGetProperty("row", out var amountRow) && amountRow.TryGetInt32(out var ar) ? ar : 1,
                 Text = element.TryGetProperty("text", out var amountText) ? amountText.GetString() : null,
             },
+            "panelinput" => new VisualStep
+            {
+                Op = "panelinput",
+                Action = ReadChoice(element, index, "panelinput", "action", ["press", "release", "click", "key"]),
+                Mode = element.TryGetProperty("hold", out _) ? ReadChoice(element, index, "panelinput", "hold", ["shift", "ctrl"]) : null,
+                Row = element.TryGetProperty("slot", out var keySlot) && keySlot.TryGetInt32(out var ks) && ks is >= 1 and <= 10 ? ks : 1,
+            },
             "chestrow" => new VisualStep
             {
                 Op = "chestrow",

@@ -226,6 +226,7 @@ OpenGLTest/
                                #   holds (HoldRemesh: a chunk kept on its mesh, e.g. a felled tree's until its falling copy is drawn)
         DirtyChunkPicker.cs    # which dirty chunks start building this frame: nearest-first walk past the scan cap, the capped scan,
                                #   and the meshing preconditions (six face neighbors, nine columns ready)
+        MeshShortage.cs        # GPU memory too short for every near chunk: the nearest show, the farthest wait and are tried again
         RemeshPacer.cs         # far chunks that already show a mesh rebuild once per interval at most
         ThinWoodBite.cs        # the chop slit of a thin (node-and-tubes) wood cell: the bite box, box subtraction, emission
         SwingingCells.cs       # the cells of the doors that are mid-swing (thread-safe): out of the chunk mesh and the body sweeps until the panel arrives
@@ -1247,7 +1248,7 @@ OpenGLTest/
                                #   scuttler: neutral until hurt, then raises its claws and pinches), KingCrab (the beach
                                #   miniboss: threatens, pinches, a telegraphed slam, claws up guard its front), FlyingAnimal
                                #   (lands, rests, takes off; posture for mirrors), Crow (flock pest: swoops, pecks, caws),
-                               #   WildlifeCalls (one species' ambient call on a randomized timer, played when one is in earshot), WildlifeCallSet (the crow's caw, the duck's quacks and the boar and dire boar grunts), WaspBuzz (the buzz of the nearest wasps),
+                               #   WildlifeCalls (one species' ambient call on a randomized timer, played when one is in earshot), WildlifeCallSet (the crow's caw, the duck's quacks and the boar and dire boar grunts), WaspBuzz (the loops of the wasps' wings),
                                #   GiantWasp (its nest's guard: circles, dives, stings, backs off, goes home),
                                #   Dragonfly (waterside hunter: darts and bites), JungleStalker (hides, crouches, pounces,
                                #   retreats; also the frost stalker, by StalkerTuning: one record of numbers per kind),

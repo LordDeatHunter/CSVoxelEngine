@@ -102,6 +102,7 @@ internal static class ShrineTemple
         const int run = ShrineTempleShape.TierRun, rows = ShrineTempleShape.TierHeight;
         int half = ShrineTempleShape.TopHalf + tier * run, back = ShrineTempleShape.TopBack - tier * run,
             front = ShrineTempleShape.TopFront + tier * run;
+        var middle = (back + front) / 2;
         int top = -tier * rows - 1, bottom = -(tier + 1) * rows;
         // The lowest tier's foot goes one row into the ground
         if (tier == shape.Tiers - 1) bottom--;
@@ -114,8 +115,8 @@ internal static class ShrineTemple
             var end = v == back || v == front;
             if (side && end) canvas.Set(at, ShrinePalette.Pillar);
             else if ((side || end) && h == top) canvas.Set(at, ShrinePalette.Fret);
-            else if ((side || end) && h == top - 2 && Math.Abs(side ? v - (back + front) / 2 : u) % 4 == 0)
-                canvas.Set(at, ShrinePalette.Carved);
+            else if (end && h == top - 2 && u % 4 == 0) ShrineCarvings.InRow(canvas, frame, u, h, v, back: v == back);
+            else if (side && h == top - 2 && (v - middle) % 4 == 0) CarveSide(canvas, frame, u, h, v, middle);
             else canvas.Wall(at, h == top ? 0.42f : side || end ? 0.24f : 0f);
         }
         // Fires at the front corners of each tier
@@ -124,6 +125,15 @@ internal static class ShrineTemple
             canvas.Set(frame.At(u, top + 1, front), ShrinePalette.Pillar);
             canvas.Set(frame.At(u, top + 2, front), ShrinePalette.Brazier);
         }
+    }
+
+    // A stone of the row along a tier's side, like those of its front: the middle one a mask, the others looking to it
+    private static void CarveSide(ShrineCanvas canvas, in ShrineFrame frame, int u, int h, int v, int middle)
+    {
+        var (outX, outZ) = (-frame.DZ * Math.Sign(u), frame.DX * Math.Sign(u));
+        var toMiddle = Math.Sign(middle - v);
+        if (toMiddle == 0) ShrineCarvings.Mask(canvas, frame.At(u, h, v), outX, outZ);
+        else ShrineCarvings.Serpent(canvas, frame.At(u, h, v), outX, outZ, frame.DX * toMiddle, frame.DZ * toMiddle);
     }
 
     private static void BuildStairs(ShrineCanvas canvas, ShrineTempleShape shape, ShrineFrame frame)
@@ -146,10 +156,12 @@ internal static class ShrineTemple
                 for (var above = 1; above <= 4; above++) canvas.Clear(frame.At(u, h + above, v));
             }
         }
-        // The serpents whose bodies the sides of the stair are
+        // The serpents whose bodies the sides of the stair are, their heads turned to each other over its foot
         foreach (var u in (ReadOnlySpan<int>)[-half - 1, half + 1])
-        for (var h = -shape.Rise - 1; h <= -shape.Rise + 1; h++)
-            canvas.Set(frame.At(u, h, shape.StairFoot + 1), h < -shape.Rise ? ShrinePalette.Stone : ShrinePalette.Carved);
+        {
+            canvas.Set(frame.At(u, -shape.Rise - 1, shape.StairFoot + 1), ShrinePalette.Stone);
+            for (var h = -shape.Rise; h <= -shape.Rise + 1; h++) ShrineCarvings.InRow(canvas, frame, u, h, shape.StairFoot + 1);
+        }
         for (var u = -half; u <= half; u++) canvas.Wall(frame.At(u, -shape.Rise - 1, shape.StairFoot + 1), 0.5f);
     }
 
@@ -166,10 +178,11 @@ internal static class ShrineTemple
             if (!side && !end) continue;
             var post = side && end || v == front && Math.Abs(u) == 2 || shape.OpenTop && (side ? (v - back) % 3 == 0 : Math.Abs(u) == 2);
             if (post) canvas.Set(frame.At(u, h, v), ShrinePalette.Pillar);
-            else if (h == height - 1) canvas.Set(frame.At(u, h, v), v == front && u == 0 ? ShrinePalette.Carved : ShrinePalette.Fret);
+            else if (h == height - 1 && v == front && u == 0) ShrineCarvings.InRow(canvas, frame, u, h, v);
+            else if (h == height - 1) canvas.Set(frame.At(u, h, v), ShrinePalette.Fret);
             else if (v == front && Math.Abs(u) < 2) canvas.Clear(frame.At(u, h, v));
             else if (shape.OpenTop && h > 0 && v != back) canvas.Clear(frame.At(u, h, v));
-            else if (h == 2 && side && v % 3 == 0) canvas.Set(frame.At(u, h, v), ShrinePalette.Carved);
+            else if (h == 2 && side && v % 3 == 0) ShrineCarvings.Mask(canvas, frame.At(u, h, v), -frame.DZ, frame.DX);
             else canvas.Wall(frame.At(u, h, v), 0.2f);
         }
 
@@ -189,7 +202,8 @@ internal static class ShrineTemple
         for (var h = 2; h <= 4; h++)
         {
             if (h == 3 && (u & 1) != 0 || h == 4 && Math.Abs(u) > 2) continue;
-            canvas.Set(frame.At(u, height + h, -2), h == 3 ? ShrinePalette.Carved : ShrinePalette.Fret);
+            if (h == 3) ShrineCarvings.Mask(canvas, frame.At(u, height + h, -2), frame.DX, frame.DZ);
+            else canvas.Set(frame.At(u, height + h, -2), ShrinePalette.Fret);
         }
     }
 

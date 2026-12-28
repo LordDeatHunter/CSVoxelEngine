@@ -11,7 +11,7 @@ namespace VoxelEngine.Simulation.Dinosaurs;
 /// The raptors' pack hunt: every <see cref="RaptorConfig.BriefSeconds"/> it finds who stands with whom (raptors within
 /// <see cref="RaptorConfig.PackRangeBlocks"/> of one another), picks each pack's prey and gives every member its part
 /// (<see cref="Raptor.Brief"/>): one takes its turn to leap, chosen from behind the prey, those nearest its front hold its
-/// eyes, the rest wait at its flanks. One with no pack is told so, and runs. Nothing is remembered but what the raptors carry,
+/// eyes, the rest wait at its flanks. One alone is a pack of one: it hunts all the same. Nothing is remembered but what the raptors carry,
 /// so a pack that splits, joins another or comes back from a save just goes on. Authoritative side; main thread only.
 /// </summary>
 internal sealed class RaptorPacks
@@ -59,12 +59,12 @@ internal sealed class RaptorPacks
     private void BriefPack(IReadOnlyList<IMobTarget> targets)
     {
         var prey = PreyOf(targets, out var distance);
-        if (_pack.Count == 1 || prey == null)
+        if (prey == null)
         {
             foreach (var raptor in _pack)
             {
                 raptor.StalkedFor = 0f;
-                raptor.Brief(new PackOrder(_pack.Count == 1 ? PackRole.Alone : PackRole.Hold), null);
+                raptor.Brief(new PackOrder(PackRole.Hold), null);
             }
             PassCallsOn();
             return;
@@ -111,8 +111,6 @@ internal sealed class RaptorPacks
         distance = float.PositiveInfinity;
         foreach (var raptor in _pack)
         {
-            // A sleeping one notices nobody by itself; a packmate's hunt wakes it
-            if (raptor.IsAsleep) continue;
             var range = raptor.IsRoused ? RaptorConfig.HuntRangeBlocks : RaptorConfig.NoticeRangeBlocks;
             for (var i = 0; i < targets.Count; i++)
             {

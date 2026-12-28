@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
+using VoxelEngine.Content.Models;
 using VoxelEngine.Whips;
 
 namespace VoxelEngine.Content;
@@ -27,6 +28,7 @@ internal static class WhipParser
 
         var windup = In(whip.WindupSeconds ?? WhipConfig.DefaultWindupSeconds, 0.1f, 10f, "windupSeconds", path);
         var thickness = In(whip.Thickness, 0.01f, 0.5f, "thickness", path);
+        var tip = whip.TipModel == null ? null : Model(whip.TipModel, "tipModel", path);
         return new WhipProfile(
             In(whip.Range, WhipConfig.MinRange, WhipConfig.MaxRange, "range", path),
             In(whip.Damage, 1f, 1000f, "damage", path),
@@ -37,7 +39,8 @@ internal static class WhipParser
             In(whip.TipThickness ?? thickness * 0.5f, 0.005f, thickness, "tipThickness", path),
             Model(whip.SegmentModel, "segmentModel", path),
             KnotOf(whip, path),
-            whip.TipModel == null ? null : Model(whip.TipModel, "tipModel", path),
+            tip,
+            tip == null ? 0f : HeldModel.Load(tip).Tip.Y * WhipShape.FittingScale,
             In(whip.SoundPitch ?? 1f, 0.5f, 2f, "soundPitch", path));
     }
 

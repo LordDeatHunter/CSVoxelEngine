@@ -568,8 +568,8 @@ subscribe an event to a sound (chest lids, door swings, the bell's strokes, the 
 **Loops** (`WorldSounds.Hold`, `Audio/HeldLoops`): whatever goes on sounding says so again every tick. The loop eases in,
 follows its source and eases out `AudioConfig.LoopHoldSeconds` after the last hold, so a pause, a broken machine or a closed
 world needs no stop call. All sources of a group share one voice, as loud as the loudest and placed between them by loudness,
-taken from the `SfxVoices` pool; a one-shot never takes a looping voice over. They are never sent, each side holds what it
-sees: fires (`BlockFireEffects`, `fire_crackle`), the electric machines (`MachineHums`), a hook's reel, a humming mob.
+taken from the `SfxVoices` pool, and at a pitch between theirs (`Hold`'s `pitch`); a one-shot never takes a looping voice over. They are never sent, each side holds what it
+sees: fires (`BlockFireEffects`, `fire_crackle`), the electric machines (`MachineHums`), a hook's reel, a humming mob, the giant wasps' wings (`WaspBuzz`).
 
 **World intents.** A client never writes a cell: every world action is a `WorldIntent` the server
 replays for the sending player through the singleplayer rules. Each `ServerPlayer` owns a
@@ -854,7 +854,7 @@ one acks the newest correction (`AcceptsStatePosition`), so the states the clien
 snapped can never trip a second correction. A respawn uses the same correction.
 
 **Jungle shrines (version 268).** The station snapshot carries the boxes of the opened jungle shrines after the Lost Gardens'
-(`JungleShrineManager.WriteNet`, `OpenedSites`), so a client knows their blocks as mineable; the bowls and doors are ordinary cells.
+(`JungleShrineManager.WriteNet`, `OpenedSites`), so a client knows their blocks as mineable; the bowls, the bolt and the doors are ordinary cells.
 
 **Desert pyramids and wider effect masks (version 157).** Every status-effect mask on the wire (`PlayerStatus`, the
 `PlayerList` entries, the `EntityList` mob entries; `ReadEffectMask`) is two bytes now, for up to 16 kinds (the
@@ -1032,7 +1032,7 @@ and a duplicate joiner's "Name 2" is not an operator); `ServerProgram` builds it
 `ops.json` in the hosted world's folder (a JSON array of names, read once at start through
 `ChunkSaveStore.ReadFile`; no file means nobody, a broken one warns and means nobody), and nobody
 is an operator by default. Both enforcement points use it — the restored modes at hello and every
-`PlayerState` — creative grants and clears follow `ServerPlayer.Creative`, and a refused request
+`PlayerState` — creative grants and clears and the creative chest deposit (`ChestMoveKind.CreativeDeposit`) follow `ServerPlayer.Creative`, and a refused request
 is answered once with a `PlayerStatus` carrying the modes the player really has. `/op <name>` and
 `/deop <name>` (operator-only, multiplayer-only) change the list at run time through `ServerOperators`:
 the list is saved as `ops.json` (`OperatorList.ToJson`, through `ChunkSaveStore.EnqueueFile`, so it holds

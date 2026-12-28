@@ -37,7 +37,7 @@ internal sealed class WhipLashes
         {
             var back = player.FirstPersonBack * (1f - camera.ShoulderBlend);
             var cue = Move(LocalId, deltaTime, world, player, held!, camera.Position, camera.PlayerYaw, camera.Pitch, back,
-                camera.AimEye, camera.LastAimDirection, out var lash);
+                camera.AimEye, world.LeftClick.Whip.AimWith(held!, held!.Whip!), out var lash);
             if (SoundOf(cue, lash) is { } sound) world.Sounds.Play(sound.Group, sound.Volume, lash.Whip.SoundPitch);
         }
         foreach (var remote in world.RemotePlayers)
@@ -48,7 +48,7 @@ internal sealed class WhipLashes
                 remote.Eye, Vector3Utils.FromYawPitch(remote.Yaw, remote.Pitch), out var lash);
             // A crack is heard where the tip is, the rest from the hand
             if (SoundOf(cue, lash) is { } sound)
-                world.Sounds.PlayAt(sound.Group, cue == WhipCue.Crack ? lash.End.Point : remote.Eye, volume: sound.Volume,
+                world.Sounds.PlayAt(sound.Group, cue == WhipCue.Crack ? lash.End.Tip : remote.Eye, volume: sound.Volume,
                     pitch: lash.Whip.SoundPitch);
         }
         foreach (var id in _lashes.Keys)

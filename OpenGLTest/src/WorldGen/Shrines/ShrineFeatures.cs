@@ -11,8 +11,11 @@ public sealed class ShrineFeatures
     /// <inheritdoc cref="Bowls"/>
     public byte[] Wanted { get; internal set; } = [];
 
-    /// <summary>The cells of the two doors.</summary>
+    /// <summary>The cells of the two doors, the lower one's first.</summary>
     public List<(int X, int Y, int Z)> DoorCells { get; } = [];
+
+    /// <summary>The one of the lower door's cells that holds the bolt it can be forced by from below.</summary>
+    public (int X, int Y, int Z) Bolt { get; internal set; }
 
     /// <summary>The dart masks and the level direction each spits in.</summary>
     public List<ShrineMask> Masks { get; } = [];

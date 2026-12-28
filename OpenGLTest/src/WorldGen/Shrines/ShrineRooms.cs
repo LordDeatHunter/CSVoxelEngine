@@ -103,23 +103,31 @@ internal static class ShrineRooms
         }
     }
 
+    /// <summary>Sets the bolt in the middle of the lower door, which can only be reached from the lower shrine.</summary>
+    internal static void SetBolt(ShrineCanvas canvas, in ShrinePiece run, ShrineFeatures features)
+    {
+        features.Bolt = run.Frame.At(0, 1, run.Size - 1);
+        canvas.Set(features.Bolt, ShrinePalette.DoorBolt);
+    }
+
     private static void FurnishTreasure(ShrineCanvas canvas, in ShrineFrame side, in ShrineFrame other, in ShrinePiece room,
         ShrineFeatures features)
     {
         // The chest under a mask, on a step between two heaps of jade
-        for (var u = -1; u <= 1; u++) canvas.Set(side.At(u, 0, room.Size), u == 0 ? ShrinePalette.Carved : ShrinePalette.Gold);
+        for (var u = -1; u <= 1; u++) canvas.Set(side.At(u, 0, room.Size), ShrinePalette.Gold);
+        ShrineCarvings.InRow(canvas, side, 0, 0, room.Size, back: true);
         features.Treasure = side.At(0, 1, room.Size);
         canvas.Set(features.Treasure, ShrinePalette.Chest, (byte)(side.Back | ShrinePalette.TreasureTier << 2));
-        canvas.Set(side.At(0, 3, room.Size + 1), ShrinePalette.Carved);
+        ShrineCarvings.InRow(canvas, side, 0, 3, room.Size + 1, back: true);
         foreach (var u in (ReadOnlySpan<int>)[-2, 2])
         {
             canvas.Set(side.At(u, 0, room.Size), ShrinePalette.Jade);
-            canvas.Set(side.At(u, 2, room.Size + 1), ShrinePalette.Carved);
+            ShrineCarvings.InRow(canvas, side, u, 2, room.Size + 1, back: true);
         }
         foreach (var u in (ReadOnlySpan<int>)[-2, 0, 2])
         {
             canvas.Set(other.At(u, 0, room.Size), u == 0 ? ShrinePalette.Jade : ShrinePalette.Urn);
-            canvas.Set(other.At(u, 2, room.Size + 1), ShrinePalette.Carved);
+            ShrineCarvings.InRow(canvas, other, u, 2, room.Size + 1, back: true);
         }
     }
 
@@ -136,10 +144,10 @@ internal static class ShrineRooms
             canvas.Set(bowl, ShrinePalette.Bowl, start[i]);
             features.Bowls.Add(bowl);
             canvas.Set(side.At(u, 1, room.Size + 1), ShrinePalette.Tablet, (byte)(wanted[i] - 1));
-            canvas.Set(side.At(u, 2, room.Size + 1), ShrinePalette.Carved);
+            ShrineCarvings.InRow(canvas, side, u, 2, room.Size + 1, back: true);
         }
         canvas.Set(other.At(0, 1, room.Size + 1), ShrinePalette.Legend);
-        foreach (var u in (ReadOnlySpan<int>)[-3, 3]) canvas.Set(other.At(u, 2, room.Size + 1), ShrinePalette.Carved);
+        foreach (var u in (ReadOnlySpan<int>)[-3, 3]) ShrineCarvings.InRow(canvas, other, u, 2, room.Size + 1, back: true);
         canvas.Set(other.At(0, 2, room.Size + 1), ShrinePalette.Fret);
     }
 

@@ -47,11 +47,7 @@ internal sealed unsafe class SparseBufferPages
     /// </summary>
     internal uint Reserve(long bytes)
     {
-        // Drop errors an earlier call left, so the check below reads this reservation's own
-        for (var i = 0; i < 16 && _gl.GetError() != GLEnum.NoError; i++)
-        {
-        }
-
+        DropErrors();
         var buffer = _gl.GenBuffer();
         _gl.BindBuffer(BufferTargetARB.CopyWriteBuffer, buffer);
         _gl.BufferStorage(BufferStorageTarget.CopyWriteBuffer, (nuint)bytes, null,
@@ -64,9 +60,23 @@ internal sealed unsafe class SparseBufferPages
     }
 
     /// <summary>Backs <c>[from, to)</c> of <paramref name="buffer"/> with memory; both ends are page multiples or
-    /// <paramref name="to"/> is the buffer's end.</summary>
-    internal void Commit(uint buffer, long from, long to)
+    /// <paramref name="to"/> is the buffer's end. False when there is no memory for it.</summary>
+    internal bool Commit(uint buffer, long from, long to)
     {
-        if (to > from) _namedBufferPageCommitment(buffer, (nint)from, (nint)(to - from), 1);
+        if (to <= from) return true;
+        DropErrors();
+        _namedBufferPageCommitment(buffer, (nint)from, (nint)(to - from), 1);
+        return _gl.GetError() == GLEnum.NoError;
+    }
+
+    /// <summary>Takes the memory behind <c>[from, to)</c> back; nothing drawn from now on may read it.</summary>
+    internal void Release(uint buffer, long from, long to) => _namedBufferPageCommitment(buffer, (nint)from, (nint)(to - from), 0);
+
+    // Errors an earlier call left, so that a check reads the next call's own
+    private void DropErrors()
+    {
+        for (var i = 0; i < 16 && _gl.GetError() != GLEnum.NoError; i++)
+        {
+        }
     }
 }

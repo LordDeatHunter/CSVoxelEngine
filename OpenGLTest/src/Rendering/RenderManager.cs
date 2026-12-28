@@ -687,7 +687,11 @@ public class RenderManager : IDisposable
         var (opaqueUnits, translucentUnits) = ChunkGeometryPool.InitialUnitsFor(Hardware.VramMb);
         OpaqueChunkGeometry = new ChunkGeometryPool(gl, opaqueUnits, "opaque");
         TranslucentChunkGeometry = new ChunkGeometryPool(gl, translucentUnits, "translucent");
-        LodGeometry = new ChunkGeometryPool(gl, ChunkGeometryPool.LodInitialUnits, "lod");
+        LodGeometry = new ChunkGeometryPool(gl, ChunkGeometryPool.LodInitialUnits, "lod")
+        {
+            // The near chunks come first
+            MayGrow = _vulkan == null ? null : () => _vulkan.Memory.HasSpare,
+        };
         Log.WriteLine($"Chunk geometry pools grow {(OpaqueChunkGeometry.IsSparse ? "in place (sparse)" : "by copying")}");
         _chunkDraws = new ChunkDrawBatch(gl);
         EntityInstances = new EntityInstanceRing(gl);
@@ -1063,6 +1067,30 @@ public class RenderManager : IDisposable
         // Right after it: the chunk ring's fence wait is what frees the instance ring's slot too
         EntityInstances.BeginFrame();
         Mobs.BeginFrame();
+        RelieveMemory();
+    }
+
+    private const long RelieveMilliseconds = 1000;
+    private long _relieveAt;
+
+    // While the card is short of memory the pools give back what they do not use, once a second. An OpenGL driver moves
+    // memory out of the card by itself, so only Vulkan needs it
+    private void RelieveMemory()
+    {
+        if (_vulkan == null || Environment.TickCount64 < _relieveAt) return;
+        _relieveAt = Environment.TickCount64 + RelieveMilliseconds;
+        if (!_vulkan.Memory.IsShort) return;
+        OpaqueChunkGeometry.Trim();
+        TranslucentChunkGeometry.Trim();
+        LodGeometry.Trim();
+    }
+
+    /// <summary>The geometry pools' used and held memory, and what the Vulkan renderer holds in all, for the debug log.</summary>
+    internal string DescribeMemory()
+    {
+        static string Of(ChunkGeometryPool pool) => $"{ChunkGeometryPool.Megabytes(pool.UsedUnits)}/{ChunkGeometryPool.Megabytes(pool.CapacityUnits)}";
+        return $"gpu-memory geometry opaque {Of(OpaqueChunkGeometry)} translucent {Of(TranslucentChunkGeometry)} lod {Of(LodGeometry)} MB"
+               + (_vulkan == null ? "" : $" | {_vulkan.Memory.Describe()}");
     }
 
     /// <summary>

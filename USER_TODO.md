@@ -36,8 +36,8 @@
   wasp_honey}.png` and `ui/effect_honeyed.png`, tiles `blocks/{wasp_nest_paper,wasp_nest_dark,wasp_comb}.png` and the shaped
   blocks `models/block/{wasp_nest,wasp_nest_mouth,wasp_nest_neck,wasp_nest_tip}.json`, all from `tools/generate-wasp-art.py`. A
   replacement keeps the bones and clips named at the head of that script, the `impact` event on `sting`, wings of 3 or 4
-  sides a face, the opening on the north side and a paper tile that repeats. The buzz is the locusts' clip pitched down
-  (`WaspBuzz`); a clip of its own would be better. Retire the generator then.
+  sides a face, the opening on the north side and a paper tile that repeats. Its sounds (`wasp_buzz`, `wasp_buzz_angry`,
+  both loops, `wasp_sting`, `wasp_hit`, `wasp_death`) are sfxer patches nobody has listened to. Retire the generator then.
 
 - [ ] **Jungle rivers** — tiles `blocks/{fire_lily,river_orchid,blue_ginger,taro,fan_palm_bottom,fan_palm_top,water_hyacinth,
   water_hyacinth_leaves,mossy_mahogany_log_side,hollow_mahogany_log_end}.png` and icons
@@ -574,13 +574,16 @@ it when the last of them is hand-drawn, and never run it over a hand-edited file
 
 All from `tools/generate-jungle-shrine-art.py`; delete it when they land. 32x32, one weathered gray-green limestone ramp with moss and jade.
 
-- [ ] **Shrine stone** — `blocks/shrine_stone.png`, `_cracked`, `_mossy`, `_face` and `_serpent` (the carved block), `_fret`, and
+- [ ] **Shrine stone** — `blocks/shrine_stone.png`, `_cracked`, `_mossy`, `_face`, `_serpent` and `_serpent_mirrored` (the carved
+  blocks; the mirrored head keeps the light from the upper left), `_fret`, and
   `shrine_pillar.png` with `_top`. They tile with each other, so keep the joints where they are.
 - [ ] **Traps and floor** — `shrine_tile.png`, `shrine_pressure_tile.png`, `shrine_spike_trap.png`, `shrine_spike_trap_armed.png`,
   `shrine_spikes.png`, `shrine_dart_mask.png`. The pressure tile has to be told from the plain one at a careful look.
 - [ ] **The puzzle** — `shrine_legend.png` (says without words that a stone goes from one bowl to the next), `shrine_tablet_<number>.png`
   (a dot is one, a bar is five; easy to read), `shrine_door.png`, `shrine_pebble.png` and the models `models/block/shrine_bowl_<0..12>.json` (each stone
   stays countable from above).
+- [ ] **The door bolt** — `shrine_door_bolt_back.png`, `shrine_door_bolt_bar.png` and the models `models/block/shrine_door_bolt_<0..5>.json` (the
+  bar one notch higher in each; it has to read as something to heave up by hand).
 - [ ] **Serpent Waystone** — `waystone_jungle_stone.png`, `waystone_jungle_runes.png`, `waystone_jungle_runes_upper.png`, their emissive masks
   from `tools/generate-emissive-masks.py` (green >= 170).
 - [ ] **Strangler root** — `strangler_root.png`, hung flat on walls.
@@ -1202,9 +1205,9 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
   the bite (a beep), the reel (rain or a drum) and two of the creaks (a drum). Wanted: a real winch and a rope under load.
 - [ ] **Crates** - `crate_pry_1..3` (breaking one) and `crate_lid_1..2` (its lid knocked), sfxer patches. Weak: the lid (a drum).
   Wanted: a nailed crate levered open.
-- [ ] **The pyramid's traps** - `trap_click_1..2`, `trap_dart_1..3`, `trap_rattle_1..2`, `trap_spikes_1..3`, `trap_crumble_1..2`,
-  `trap_floor_fall_1..2`, `trap_sand_1..2`, `trap_boulder_loose`, `trap_boulder_roll_1..3`, sfxer patches. Weak: the click (a buzzer), the
-  spikes (a beep) and one of the sands (a drum). Wanted: metal blades out of stone.
+- [ ] **The pyramid's traps** - `trap_click_1..2`, `trap_dart_1..3`, `trap_plate_1..2`, `trap_spikes_1..3`, `trap_crumble_1..2`,
+  `trap_floor_fall_1..2`, `trap_sand_1..2`, `trap_boulder_loose`, `trap_boulder_roll_1..3`, sfxer patches. Weak: the click (a buzzer)
+  and one of the sands (a drum). The plate and the spikes were redone without anything that rings; nobody has listened to them yet.
 - [ ] **Fire and electric machines** - `fire_crackle` (a loop), `fire_collapse_1..3`, `dynamo_hum`, `motor_hum` and `electric_furnace_hum`
   (loops), sfxer patches. Weak: the third collapse (a laser) and the dynamo (a car engine).
 - [ ] **Lost Garden gates and keys** - `garden_unlock`, `garden_bloom`, `garden_vines`, `garden_rattle`, `garden_rustle`,

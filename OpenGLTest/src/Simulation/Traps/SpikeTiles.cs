@@ -25,7 +25,7 @@ internal sealed class SpikeTiles(SpikeBlocks blocks, TowerBlockWriter writer, Ac
     /// <summary>A step on the tile at <paramref name="cell"/>: sets it off unless it is under way.</summary>
     internal void Step((int X, int Y, int Z) cell)
     {
-        if (_cycles.TryAdd(cell, new Cycle(Phase.Arming, TrapConfig.SpikeTellSeconds))) Sound(SfxLibrary.TrapRattleGroup, cell);
+        if (_cycles.TryAdd(cell, new Cycle(Phase.Arming, TrapConfig.SpikeTellSeconds))) Sound(SfxLibrary.TrapPlateGroup, cell);
     }
 
     /// <summary>Runs every tile under way, and hurts the <paramref name="mobs"/> standing in spikes where

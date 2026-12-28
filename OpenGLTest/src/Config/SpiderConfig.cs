@@ -66,6 +66,8 @@ public static class SpiderConfig
     // broodmother never spawns naturally: it is the spider den's miniboss (plans/TODO.md).
     public const float CaveSpawnChance = 0.45f;
     public const float BiomeCaveSpawnChance = 0.2f;
+    // The underground jungle is the dinosaurs': a spider is a rare find there
+    public const float UnderJungleSpawnChance = 0.05f;
     public const int CavePackMaxSize = 2;
     public const float SurfaceSpawnIntervalSeconds = 20f;
     public const float SurfaceSpawnChance = 0.35f;

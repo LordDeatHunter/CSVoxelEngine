@@ -28,7 +28,7 @@ internal sealed class PedestalInteraction(World world, bool clientMode)
         }
         if (skeleton == null) return false;
 
-        if (RefusalOf(pedestal, skeleton, held) is { } refusal)
+        if (pedestal.RefusalOf(held) is { } refusal)
         {
             // Only the player's own screen hears of it: a server replaying the click has no one to tell
             if (player.Camera != null) world.Toast.Show(refusal);
@@ -36,16 +36,23 @@ internal sealed class PedestalInteraction(World world, bool clientMode)
         }
         if (clientMode || !world.Pedestals.TrySet(pedestal, held)) return true;
         if (!player.IsCreative) player.Inventory.ConsumeSelected();
-        Knock(pedestal, BlockSounds.InsertWoodGroup, MuseumConfig.KnockVolume);
+        PlayAt(pedestal, BlockSounds.InsertWoodGroup, MuseumConfig.KnockVolume);
+        // The last part: nothing but this click completes one, so loading or emptying a pedestal plays nothing
+        if ((pedestal.Bones | skeleton.BitOf(held)) == skeleton.Whole)
+            PlayAt(pedestal, SfxLibrary.MuseumCompleteGroup, MuseumConfig.CompleteVolume);
         return true;
     }
 
-    private static string? RefusalOf(Pedestal pedestal, FossilSkeleton skeleton, ushort held)
+    /// <summary>The fossil part a click would set, from the main hand or else <paramref name="offhand"/>, or 0 for none.</summary>
+    internal static ushort PartInHand(ushort held, ushort offhand) =>
+        FossilRegistry.OfPart(held) != null ? held : FossilRegistry.OfPart(offhand) != null ? offhand : (ushort)0;
+
+    /// <summary>Whether <paramref name="player"/> aims at a pedestal that would refuse the part in their hand.</summary>
+    internal bool RefusesAim(PlayerContext player, float reach)
     {
-        if (skeleton.PedestalId != pedestal.Type.Id) return $"This bone goes on a {BlockType.ById[skeleton.PedestalId]!.DisplayName}";
-        if (pedestal.Skeleton is not { } standing) return null;
-        if (standing != skeleton) return $"This pedestal holds a {standing.Name}";
-        return (pedestal.Bones & skeleton.BitOf(held)) != 0 ? "This bone is already in its place" : null;
+        var part = PartInHand(player.Inventory.HeldItem?.Id ?? 0, player.Inventory.OffhandId);
+        // A crouched click takes the bones off, which nothing refuses
+        return part != 0 && !player.IsSneaking && TryAim(player, reach, out var pedestal) && pedestal.RefusalOf(part) != null;
     }
 
     private void TakeOut(PlayerContext player, Pedestal pedestal)
@@ -53,11 +60,11 @@ internal sealed class PedestalInteraction(World world, bool clientMode)
         foreach (var part in world.Pedestals.TakeAll(pedestal))
             if (player.Inventory.AddUpTo(part, 1) == 0)
                 world.DropSpawner.SpawnAt(part, player.Eye - Vector3.UnitY);
-        Knock(pedestal, SfxLibrary.WoodGroup, MuseumConfig.TakeOutVolume);
+        PlayAt(pedestal, SfxLibrary.WoodGroup, MuseumConfig.TakeOutVolume);
     }
 
     // Nobody predicted it, so everybody near hears it from the server, the player included
-    private void Knock(Pedestal pedestal, string group, float volume)
+    private void PlayAt(Pedestal pedestal, string group, float volume)
     {
         var (min, max) = pedestal.Bounds;
         world.Sounds.PlayAt(group, new Vector3((min.X + max.X) * 0.5f, min.Y + 0.5f, (min.Z + max.Z) * 0.5f), volume: volume);

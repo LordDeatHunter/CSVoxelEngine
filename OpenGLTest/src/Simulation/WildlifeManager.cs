@@ -64,9 +64,10 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     // The spawn boosts of the species it runs, per player
     private readonly WildlifeBoosts _boosts;
 
-    // The dinosaurs of the underground jungle: where they turn up, and the raptors' pack hunt
+    // The dinosaurs of the underground jungle: where they turn up, and the raptors' pack hunt and how they roam
     private readonly DinosaurSpawns _dinosaurs;
     private readonly RaptorPacks _raptors = new();
+    private readonly DinosaurRoam _roam = new();
 
     /// <summary>The boars killed since a dire boar last died, and what they make of the next boar spawn.</summary>
     public MinibossOdds DireBoars { get; } = new(WildlifeConfig.DireBoarOddsCap, WildlifeConfig.DireBoarOddsHalfKills);
@@ -162,7 +163,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     protected override float SpawnHaste => Caps.WildlifeSpawnHaste;
 
     /// <inheritdoc />
-    protected override bool DespawnsWhenIdle(Animal mob) => CountsAsHostile(mob);
+    protected override bool DespawnsWhenIdle(Animal mob) => CountsAsHostile(mob) && !mob.Type.IsDinosaur;
 
     /// <inheritdoc />
     protected override int PickTarget(Animal mob, IReadOnlyList<IMobTarget> targets, float deltaTime, ChunkManager chunks)
@@ -343,6 +344,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         _trexes.Update(deltaTime, chunks, targets, _types[(int)WildlifeKind.TRex]?.DisplayName);
         RallyFlocks(targets);
         _raptors.Update(deltaTime, Mobs, targets);
+        _roam.Update(deltaTime, Mobs);
         _herds.Update(deltaTime, Mobs, _bystanders ?? Mobs);
         TakeLoot(drops);
         Scavenging.Update(deltaTime, _bystanders ?? Mobs, Mobs, targets);
@@ -667,6 +669,9 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             }
             // Underground the turn is the giant scarabs' in the desert's caves, else the rats', when it is anybody's
             if (GiantScarabSpawns.TakesCaveTurn(Random.Shared.NextSingle()) && TrySpawnCaveScarab(chunks, target)) return;
+            // No rats come to somebody in the dinosaurs' land, not even out of the caves beside it
+            var (tx, ty, tz) = target.Eye.BlockCell();
+            if (UnderJungleLand.Contains(tx, ty, tz)) return;
             if (Random.Shared.NextSingle() < WildlifeConfig.RatSpawnChance) TrySpawnRats(chunks, target);
             return;
         }
@@ -731,11 +736,11 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     private float NightAt(Vector3 at) =>
         UnderJungleLand.Contains((int)MathF.Floor(at.X), (int)MathF.Floor(at.Y), (int)MathF.Floor(at.Z)) ? 1f : _night;
 
-    // Dark cave floors of any cave biome, torch-safe like every hostile spawn
+    // Dark cave floors of every cave biome the rats live in, torch-safe like every hostile spawn
     private static readonly CaveSpawnSearch RatSearch = new(
         WildlifeConfig.RatSpawnMinRadiusBlocks, WildlifeConfig.RatSpawnMaxRadiusBlocks, WildlifeConfig.RatSpawnTries,
         WildlifeConfig.RatSpawnSearchHalfHeight, WildlifeConfig.RatSpawnScanDepth, WildlifeConfig.RatSpawnMaxSkyLight,
-        MobConfig.MobSpawnBlockLightLimit, CaveSpawnRules.AllBiomes);
+        MobConfig.MobSpawnBlockLightLimit, CaveSpawnRules.RatMask);
 
     // A turn of the desert's caves: one giant scarab on a dark floor there, while the hostile cap has room
     private bool TrySpawnCaveScarab(ChunkManager chunks, IMobTarget target)

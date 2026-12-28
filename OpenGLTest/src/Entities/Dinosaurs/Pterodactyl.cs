@@ -149,7 +149,7 @@ public sealed class Pterodactyl(EntityType type, Vector3 position, bool spawnIn 
     public static void ValidateContent(EntityType type)
     {
         EntityContract.RequireFlyer(type, "Pterodactyl", StrikeClip, ImpactEvent);
-        foreach (var clip in (string[])[SoarClip, GlideTurnClip, FlapClip, DiveClip, HopClip, TakeoffClip, LandClip, SleepClip])
+        foreach (var clip in (string[])[SoarClip, GlideTurnClip, FlapClip, DiveClip, HopClip, TakeoffClip, LandClip])
             EntityContract.RequireClip(type, "Pterodactyl", clip);
         EntityContract.RequireEvent(type, "Pterodactyl", EntityContract.RequireClip(type, "Pterodactyl", CallClip), CallEvent);
     }

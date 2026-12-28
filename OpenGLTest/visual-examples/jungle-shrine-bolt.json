@@ -1,0 +1,38 @@
+{
+  // The jungle shrines' carved stones and the bolt of their lower door (docs/agents/layers-and-structures.md, "Jungle shrines"):
+  // VOXEL_SEED=1337 (the default), VOXEL_TIME=147, about two minutes. The foot of three shrines' stairs, each facing another way, the
+  // two serpents looking at each other over it; then the third one's lower door from below, its bolt heaved up and the door sinking.
+  "output": "visual/jungle-shrine-bolt",
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [406.5, 12.7, -8789.5], "yaw": -90, "pitch": 5 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "stairs_south", "hideHud": true },
+    { "op": "teleport", "pos": [-142.5, 35.0, -7567.5], "yaw": 180, "pitch": 0 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "stairs_east", "hideHud": true },
+    { "op": "teleport", "pos": [3126.5, 16.0, 6972.5], "yaw": 0, "pitch": 0 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "stairs_west", "hideHud": true },
+    { "op": "teleport", "pos": [3190.5, -90.3, 7029.0], "yaw": 90, "pitch": -4 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "bolt_down", "hideHud": true },
+    { "op": "player", "action": "use" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "player", "action": "use" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "player", "action": "use" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "bolt_half_up", "hideHud": true },
+    { "op": "player", "action": "use" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "player", "action": "use" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "player", "action": "use" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "door_sinking", "hideHud": true },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "door_open", "hideHud": true }
+  ]
+}

@@ -182,14 +182,14 @@ public sealed class SfxManager : IDisposable
 
     /// <summary>
     /// Keeps the loop <paramref name="group"/> (its first clip, a seamless one) going at <paramref name="position"/> for
-    /// this tick, heard out to <paramref name="range"/> blocks: call it every tick for as long as the thing sounds
-    /// (<see cref="HeldLoops"/>).
+    /// this tick, heard out to <paramref name="range"/> blocks at <paramref name="pitch"/> (1 as recorded): call it every
+    /// tick for as long as the thing sounds (<see cref="HeldLoops"/>).
     /// </summary>
-    public void Hold(string group, Vector3 position, float volume, float range)
+    public void Hold(string group, Vector3 position, float volume, float range, float pitch)
     {
         if (_disposed || _loops == null || !_groups.TryGetValue(group, out var entry)) return;
         _loops.Hold(group, entry.Buffers[0], position,
-            SoundFalloff.Gain(Vector3.Distance(_listener, position), range) * MathUtils.Clamp01(volume));
+            SoundFalloff.Gain(Vector3.Distance(_listener, position), range) * MathUtils.Clamp01(volume), pitch);
     }
 
     // The stereo clip played pitch times as fast, for the mixer, which plays every clip at its own rate

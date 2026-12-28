@@ -138,9 +138,6 @@ public sealed class Triceratops(EntityType type, Vector3 position, bool spawnIn 
     protected override bool Wanders => !IsDazed && !IsWornOut;
 
     /// <inheritdoc />
-    protected override bool RestsEasy => base.RestsEasy && !IsProvoked && !IsWornOut;
-
-    /// <inheritdoc />
     protected override bool IdleActionPlaying => Animation.IsPlaying(GrazeClip);
 
     /// <inheritdoc />

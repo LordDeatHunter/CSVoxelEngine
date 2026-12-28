@@ -11,11 +11,13 @@ internal static class ShrinePalette
         Mossy = Id("shrine_stone_mossy");
         Cracked = Id("shrine_stone_cracked");
         Carved = Id("shrine_stone_carved");
+        CarvedMirrored = Id("shrine_stone_carved_mirrored");
         Fret = Id("shrine_stone_fret");
         Pillar = Id("shrine_pillar");
         Stairs = Id("shrine_stone_stairs");
         Slab = Id("shrine_stone_slab");
         Door = Id("shrine_door");
+        DoorBolt = Id("shrine_door_bolt");
         DartMask = Id("shrine_dart_mask");
         ToadTile = Id("shrine_pressure_tile");
         SpikeTrap = Id("shrine_spike_trap");
@@ -42,12 +44,17 @@ internal static class ShrinePalette
     internal static ushort Stone { get; }
     internal static ushort Mossy { get; }
     internal static ushort Cracked { get; }
+    /// <summary>The carved stone and its twin with the serpents the other way round, set by <see cref="ShrineCarvings"/>.</summary>
     internal static ushort Carved { get; }
+    /// <inheritdoc cref="Carved"/>
+    internal static ushort CarvedMirrored { get; }
     internal static ushort Fret { get; }
     internal static ushort Pillar { get; }
     internal static ushort Stairs { get; }
     internal static ushort Slab { get; }
     internal static ushort Door { get; }
+    /// <summary>The bolt in the lower door; its state is the notches it was heaved up.</summary>
+    internal static ushort DoorBolt { get; }
     internal static ushort DartMask { get; }
     internal static ushort ToadTile { get; }
     internal static ushort SpikeTrap { get; }
