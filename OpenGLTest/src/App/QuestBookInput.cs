@@ -15,7 +15,8 @@ namespace VoxelEngine.App;
 /// The [P] quest book's input. P toggles it from a clean play state (no chat, pause menu, death screen or other
 /// panel). While it is up the cursor is free, the look frozen, and the mouse is the book's:
 /// <list type="bullet">
-/// <item>a left press that travels <see cref="QuestConfig.DragThreshold"/> pans;</item>
+/// <item>a left press that travels <see cref="QuestConfig.DragThreshold"/> pans, until the page's quests are just out of
+/// sight;</item>
 /// <item>a release that never traveled selects the quest under the pointer (a gateway opens the other page it stands on),
 /// or clears the selection on empty space (a click inside the details panel keeps it);</item>
 /// <item>a click on a row of the page list opens that page, as do the number keys, and Up and Down (or PageUp and
@@ -95,10 +96,12 @@ internal sealed class QuestBookInput
 
         if (!View.IsOpen) return;
         View.MarkSeen();
+        var canvas = renderManager.Ui.ScreenSize;
+        View.KeepInSight(canvas);
         if (inputManager.Mouse == null) return;
         var pointer = renderManager.Ui.ToCanvas(inputManager.Mouse.Position);
         View.Hover = pointer;
-        if (inputManager.Mouse.IsButtonPressed(MouseButton.Left)) View.TrackPress(pointer);
+        if (inputManager.Mouse.IsButtonPressed(MouseButton.Left)) View.TrackPress(pointer, canvas);
         else View.EndPress();
     }
 
@@ -238,7 +241,7 @@ internal sealed class QuestBookInput
     internal void HandleScroll(Vector2 windowPoint, float wheelY)
     {
         if (wheelY == 0f) return;
-        QuestBookLayout.ZoomAbout(View.Camera, renderManager.Ui.ToCanvas(windowPoint), renderManager.Ui.ScreenSize,
+        View.ZoomAbout(renderManager.Ui.ToCanvas(windowPoint), renderManager.Ui.ScreenSize,
             MathF.Pow(QuestConfig.ZoomStep, wheelY));
     }
 
@@ -246,16 +249,11 @@ internal sealed class QuestBookInput
     internal void ZoomAt(Vector2? canvasPoint, float factor)
     {
         var canvas = renderManager.Ui.ScreenSize;
-        QuestBookLayout.ZoomAbout(View.Camera, canvasPoint ?? canvas * 0.5f, canvas, factor);
+        View.ZoomAbout(canvasPoint ?? canvas * 0.5f, canvas, factor);
     }
 
     /// <summary>Scenario seam: pans as a drag of <paramref name="travel"/> canvas units would.</summary>
-    internal void PanBy(Vector2 travel)
-    {
-        var pan = QuestBookLayout.PannedBy(new Vector2(View.Camera.PanX, View.Camera.PanY), travel, View.Camera.Zoom);
-        View.Camera.PanX = pan.X;
-        View.Camera.PanY = pan.Y;
-    }
+    internal void PanBy(Vector2 travel) => View.PanBy(travel, renderManager.Ui.ScreenSize);
 
     private void Capture(World w, bool open)
     {
