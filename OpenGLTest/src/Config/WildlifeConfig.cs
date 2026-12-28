@@ -63,7 +63,11 @@ public static class WildlifeConfig
     public const float ScorchbackSpawnWeight = 1f;
     public const float BoarSpawnWeight = 3f;
     // The dire boar is the rare one: a lone miniboss among many herds
-    public const float DireBoarSpawnWeight = 0.1f;
+    public const float DireBoarSpawnWeight = 0.13f;
+    // Every boar a player killed since the last dire boar died raises the chance that a natural boar spawn is a dire boar
+    // (DireBoarOdds): from nothing, half of the cap after DireBoarOddsHalfKills kills, and never past the cap
+    public const float DireBoarOddsCap = 0.4f;
+    public const float DireBoarOddsHalfKills = 12f;
     public const float CrowSpawnWeight = 0.8f;
     // Dragonflies keep to the waterside: only a column within NearWaterRadiusBlocks of surface water spawns one
     public const float DragonflySpawnWeight = 2f;

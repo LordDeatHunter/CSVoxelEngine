@@ -98,6 +98,13 @@ by `MobDirector.Update`) is past `MobConfig.MinibossGraceSeconds` (the first 36 
 no living miniboss of any kind stands within `MinibossSpacingBlocks` (`IMobPopulation.HasMinibossWithin`,
 `MobCaps.AnyMinibossWithin`). The wildlife picker skips a refused dire boar, a refused chieftain roam spawns a plain
 pack, and a refused natural camp pitches without its chieftain; forced spawns (scenarios, saves) never ask.
+**The dire boar's counter** (`Simulation/DireBoarOdds`, kept by `WildlifeManager.DireBoars` on the authoritative side alone,
+one for the whole world): every regular boar a player kills (`Mob.KillerQuests` is set, so by hand, arrow, spell or felled
+tree; not a buffalo, nor a moss boar, which is a class and a fight of its own) adds one, and every boar the ring spawner places turns into a
+dire boar with the chance `DireBoarOddsCap * kills / (kills + DireBoarOddsHalfKills)` (`WildlifeManager.TurnsDire`), on top of the
+dire boar's own small `DireBoarSpawnWeight`. A turn still asks `AllowsMiniboss`: refused, the boar stays plain and the count
+stands. A dire boar's death, whoever dealt it, sets the count to 0 (`RealmMobManager.OnDeath`); one that despawns leaves it.
+Saved as `EntitySaveData.BoarKills`. `DireBoarOddsTests`.
 **Spawn pacing** keeps a moving player in company. Every ring spawner's timer runs
 faster the emptier the world is (`MobCaps.SpawnHaste`: 1 at the natural cap, up to 1 + `MobSpawnRefillHaste`
 with nothing alive). A ring search starts from a `SpawnOrigin` (a target's eye and velocity,

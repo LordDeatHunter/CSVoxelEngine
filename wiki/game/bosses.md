@@ -118,3 +118,6 @@ Tougher than a normal enemy and worth the fight. The first four stay away for th
 | [Dire boar](/game/mobs/dire_boar) | 220 | forest and taiga | [dire tusk](/game/items/dire_tusk) |
 | [Broodmother](/game/mobs/spider_broodmother) | 220 | spider dens | [broodmother fang](/game/items/broodmother_fang), [royal silk](/game/items/royal_silk) |
 | [Yeti](/game/mobs/yeti) | 165 | frozen wasteland, igloos | [yeti fur](/game/items/yeti_fur), [yeti claw](/game/items/yeti_claw) |
+
+Hunting [boars](/game/mobs/boar) draws out the dire boar: with every one that players kill, the next boar is likelier to be a
+dire one, until a dire boar falls.

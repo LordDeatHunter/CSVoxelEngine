@@ -203,6 +203,7 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
 
             if (mob.IsDead)
             {
+                OnDeath(mob);
                 DropWorn(mob, drops);
                 DropLoot(mob, drops);
                 mob.BeginDying();
@@ -270,6 +271,10 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
 
     /// <summary>Whether a killed <paramref name="mob"/> rolls its kind's loot: always, but for one a boss called up.</summary>
     protected virtual bool DropsLoot(TMob mob) => true;
+
+    /// <summary>Called once for a mob that died, by any cause (never for one that fades out, <see cref="OnDespawn"/>), before
+    /// it drops anything. Does nothing by default.</summary>
+    protected virtual void OnDeath(TMob mob) { }
 
     /// <summary>Drops what a dying <paramref name="mob"/> wore (a saddle), before its loot. Nothing by default.</summary>
     protected virtual void DropWorn(TMob mob, DropManager drops) { }
