@@ -87,12 +87,7 @@ internal sealed class TRexEffects(World world, BlockDebrisSystem debris, ChunkMa
         world.Sounds.PlayAt(SfxLibrary.YetiSlamGroup, at);
     }
 
-    // Chips of the very ground there
-    private void Dust(Vector3 at, int count, float speed)
-    {
-        if (GroundDust.TryFindSurface(chunks, at with { Y = MathF.Floor(at.Y) }, 0.4f, out var cell, out var id))
-            debris.Puff(at with { Y = cell.Y + 1.05f }, cell, id, count, speed, 0.12f);
-    }
+    private void Dust(Vector3 at, int count, float speed) => GroundDust.Burst(at, count, speed, chunks, debris);
 
     private void Breathe(TRex rex, int count) =>
         debris.Spark(rex.MouthPoint, TRexConfig.BreathColor, 0.5f, count, 2.6f, 0.08f);

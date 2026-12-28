@@ -184,7 +184,7 @@ the scorpion), `small_hit`/`small_death` (small animals, birds, frogs, lizards),
 shark), `wasp_hit`/`wasp_death` (the giant wasp), `rock_mob_hit`/`rock_mob_death` (the shardling, magmaborn and cloud golem), `fire_mob_hit`/`fire_mob_death`
 (the fire wisp, the magma elemental), `hit_metal`/`break_metal` (the cinder knight), the Skeleton King's own `skeleton_king_hit` (he dies with the skeletons' `skeleton_death`), the Lost Garden's own (`statue_*`, `thornling_*`, `spitter_*`, `moss_boar_*`, `spore_*`) and `hit_plant`/`break_plant` (the
 corpse bloom, the sporeling); the tumbleweed snaps like dry sticks (`brush_hit`/`brush_death`); the goblin, slime, skeleton, boar, dire boar, crow, duck (`duck_hit`/`duck_death`, quacks) and camel
-(`camel_hit`/`camel_death`, gurgling groans), cow, buffalo (`cow_*`, `buffalo_*`) and the dinosaurs (`jungle_raptor_*`, `pterodactyl_*`, `triceratops_*`) keep their own clips. A new mob
+(`camel_hit`/`camel_death`, gurgling groans), cow, buffalo (`cow_*`, `buffalo_*`), the two bears (`bear_*`) and the dinosaurs (`jungle_raptor_*`, `pterodactyl_*`, `triceratops_*`) keep their own clips. A new mob
 needs no C# for its sounds. A platform mob's optional `landedOnSfx` (`EntityType.LandedOnSfx`) is the group a body
 landing on it plays in place of a block's landing sound, already under a hop (`LandingSfx.PlatformVolume`,
 `AudioConfig.LandPlatformMinDropBlocks`): the sky jellyfish's `jelly_bounce`. A mob's own landing from a height plays
@@ -199,7 +199,7 @@ into `EntityType.Voice`, an `EntityVoice`), every part optional:
 its start or from its timeline `event` (negative is before it). A clip or event the model lacks refuses the file, a group
 without clips warns and stays silent. `Entities/Voices/MobVoices` plays them from the clips the bodies on this side run
 (`EntityAnimator.Action`/`ActionSeconds`/`ActionCount`, never consuming an event), so a client hears its mirrors with nothing
-sent and a server builds none. Voices so far: giant wasp (its sting), yeti, frost stalker, frost wisp, vulture, giant scarab, galeraptor, mummy, sky
+sent and a server builds none. Voices so far: giant wasp (its sting), yeti, the bears, frost stalker, frost wisp, vulture, giant scarab, galeraptor, mummy, sky
 jellyfish. The older calls (`WildlifeCallSet`, `SkeletonRattle`) are still wired in code; `Audio/WorldVoices` ticks them all.
 
 **Boss music.** An entity file's `music` names a track of `assets/sfx/music` (`EntityType.Music`; an unknown one warns and is
@@ -730,7 +730,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
   on the surface (`MobSpawner.TryFindSurfaceSpawn`, leaning toward its heading like every ring), picks the species
   for the column's biome and whether surface water is near (`WildlifeSpawnRules.Pick` over
   `MobSpawner.SurfaceBiomeAt` and `IsNearSurfaceWater`: deer in forest, taiga and steppe; boars in forest, taiga and
-  savanna; the rare dire boar in forest and taiga; cows in forest and steppe and buffaloes on the tundra, both in small
+  savanna; the rare dire boar in forest and taiga; the brown bear in the forest and the polar bear on the frozen wasteland and, fewer, in the taiga (two rules of one species); cows in forest and steppe and buffaloes on the tundra, both in small
   herds; mountain goats on every mountain and, fewer, on the taiga's ordinary ground (two rules of one species); camels in the desert, sparsely on dry sand and far more often by its
   water, two rules of one species whose weights add up beside water (there is no oasis tag: an oasis is a desert column with
   surface water near); the scorchback and the fire salamander on Charred land only; crows on any land; dragonflies only at the waterside; crabs only on a beach, a rule's `Beach` flag: `MobSpawner.IsBeach`, sand or gravel in the `TerrainGenerator.IsBeachHeight` band with surface water near). A **mountain column** (`WildlifeSpawnRules.IsHighland`: ground at
@@ -757,7 +757,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
   before asking whom it heeds. Each animal rolls its own bedtime in `SleepNightFactorMin..Max`, so a herd lies down
   one by one through the dusk, and gets up once the night has thinned `SleepWakeHysteresis` below it. Drowsy
   (`IsDrowsy`) with nobody to mind, a walker stops its stroll and its habits; standing still, grounded and calm
-  (`RestsEasy`: no clip running, a deer not fleeing, a boar, crow, scorchback or salamander not angry, a scorchback not a
+  (`RestsEasy`: no clip running, a deer not fleeing, a boar, bear, crow, scorchback or salamander not angry, a scorchback not a
   ball) it lies down: the `sleep` clip becomes its whole locomotion pair, eased in over `SleepSettleSeconds`
   (`EntityAnimator.SetGait`'s blend time), and it is back on its feet in `SleepRiseSeconds`. A drowsy flyer's
   air time is up at once: it flies to its perch, lands, sleeps sitting and does not take off until morning.
@@ -833,6 +833,19 @@ take a new species from it instead of naming it; adding one means a class (or a 
 - **Deer** (`Deer`): watches a player inside `DeerAlertRangeBlocks` (its `alert` clip once), bolts from one inside
   `DeerFleeRangeBlocks` or one that hurts it for `DeerFleeSeconds` at `DeerRunSpeed`, veering so a herd scatters;
   grazes when left alone. It never attacks.
+- **Brown bear and polar bear** (`Bear`, `brown_bear.json`, `polar_bear.json`, each with a `BearTuning` in `BearConfig`):
+  neutral until a player comes within the tuning's `NoticeRangeBlocks` or hurts one, then hostile. Coming near earns one
+  roar as it turns (the `warn` clip: it rears up); a blow turns it at once, on whoever dealt it (`Grudge`, shared with
+  the boars). It runs its target down, swipes in `SwipeReach` and now and then rears up and slams both forepaws into the
+  ground `SlamForwardBlocks` ahead (`Bear.InSlam`: a step aside or a jump clears it; it does not turn during the
+  wind-up). Its anger lasts `AngerSeconds` past its last sight of the target within `GiveUpBlocks`. An immune player is
+  only watched. Left alone it forages (`forage`) and sleeps at night. The polar bear notices from further off, is quicker
+  and hits harder, and with `homeTier` 2 the frozen wasteland raises its health and damage a tier. The brown bear has more
+  health than the dire boar, but neither bear is a miniboss: they spawn by plain weight. Drops: `raw_bear_meat` (cooks, dries), hides,
+  sometimes a bone. The attack count replays every clip on a mirror, and `Particles/BearEffects` shows the slam (ground
+  chips, a shake) from the clip's `impact` on either side; sounds are the files' `voice`. Models:
+  `tools/generate-bear-models.py`. `BearTests`; `visual-examples/bears.json`, `bears-fight.json` (both `VOXEL_TIME=147`)
+  and `bears-sleep.json` (`VOXEL_TIME=905`).
 - **Boar, dire boar and buffalo** (`Boar`, each with a `ChargerTuning`): ignores everyone, however close, until hurt, then plays `threat` once and charges in its run, goring at the `gore`
   clip's `impact` whoever is in `InGoreReach` (billed by the manager, never an immune target). Its anger lasts
   `BoarAngerSeconds` past its last sight of the target. The dire boar is the same class oversized and is provoked

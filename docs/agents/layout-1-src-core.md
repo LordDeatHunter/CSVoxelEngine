@@ -418,6 +418,7 @@ OpenGLTest/
                                #   the staff slot cap and the cast cooldown (CastCooldownSeconds)
       WildlifeConfig.cs        # the wild animals: their budget and spawn ring, species weights and groups, gaits,
                                #   the deer's and the boars' bodies, speeds and temper
+      BearConfig.cs            # the bears: spawn weights, a BearTuning per species, the swipe and the slam, its effects
       YetiConfig.cs            # the yeti: spawn weights, body, temper, the swipe, slam, boulder and roar, its effects
       FrostMobConfig.cs        # the frost stalker and the frost wisp: spawn weights, packs, pounce, bolt and warmth drain
       FreshwaterFishConfig.cs  # the trout and the catfish: spawn weight, body, cruise, hover band, water depth, school
@@ -1247,7 +1248,7 @@ OpenGLTest/
       Wildlife/                # the animals of the wild (see "Wildlife"): WildlifeSpecies and WildlifeSpeciesInfo (the one table, a row per species), Animal (heeding, idle habits, gaits, sleep), Deer and GrazerTuning (the deer and its kin: mountain goat, snow hare, penguin, camel, cow), Rat (the hostile cave rat and plague rat: run in, bite, back off), Bird and BirdTuning (the shy birds: owl, seagull, parrot, and the duck, which floats; they flee), IItemThief and PrizeErrand (the item thieves' shared errand: crow, seagull), PerchSearch (the tree-top and open-water perch searches), WaterStrider (the skater of the water's surface), Squirrel and TrunkClimb (the trunk climber and its rules), Earthworm (turned up by mined earth, leashed to its patch), Tumbleweed (the ball the wind rolls, a blow in a storm), Bat (the bat and the roosting cave bat), Hummingbird and NectarVisit (the flower round), Vulture (the desert's scavenger: wheels over carrion and the badly hurt, feeds, dives), GiantScarab (the desert caves' charger: tell, horn charge, shell in front, the burrow at morning), WindSeed (the sky meadows' drifter),
                                #   AnimalSleep (one animal's bedtime, drowsiness and startled wake-ups, GL-free), the
                                #   WildlifeSpecies table, Deer (watches, bolts, grazes), Boar (neutral until
-                               #   hurt, then charges and gores; the dire boar and the buffalo are the same class by ChargerTuning), Crab (beach
+                               #   hurt, then charges and gores; the dire boar and the buffalo are the same class by ChargerTuning), Bear and BearTuning (brown and polar bear: neutral until someone comes near, a roar, then swipes and slams), Grudge (whom a boar or bear has it in for), Crab (beach
                                #   scuttler: neutral until hurt, then raises its claws and pinches), KingCrab (the beach
                                #   miniboss: threatens, pinches, a telegraphed slam, claws up guard its front), FlyingAnimal
                                #   (lands, rests, takes off; posture for mirrors), Crow (flock pest: swoops, pecks, caws),
