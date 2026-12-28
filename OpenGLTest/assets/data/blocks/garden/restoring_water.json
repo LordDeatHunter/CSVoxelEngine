@@ -2,9 +2,11 @@
   // The water of a Lost Garden's waterfall room: it turns petrified things back into what they were (Simulation/Garden/
   // Restoration). Water to a body in it, with a milky glow of its own in the shader (uRestoringLayer), which is no light: a
   // fluid with light.emission would burn like lava, so the bed under a pool gives the light (garden_pool_bed). Generated
-  // only: no bucket holds it. Placeholder art (USER_TODO.md).
+  // only: no bucket holds it.
   "name": "Restoring Water",
   "model": { "parent": "block/cube_all", "textures": { "all": "restoring_water" } },
+  // The animation: tools/generate-fluid-textures.py draws it
+  "spritesheet": { "texture": "restoring_water", "cols": 4, "rows": 4, "frames": 16, "fps": 6, "span": 3 },
   "fluid": true,
   "renderer": "fluid",
   "hardness": 0,

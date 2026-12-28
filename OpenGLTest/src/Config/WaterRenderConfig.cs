@@ -119,6 +119,10 @@ public static class WaterRenderConfig
     public const float ChannelFoamWidthBlocks = 0.09f;
     /// <summary>Opacity of the foam at the contact line, 0..1 (the band breaks up away from it).</summary>
     public const float WaterFoamStrength = 0.7f;
+    /// <summary>How strongly the water tile (its skin of ripple cells, tools/generate-fluid-textures.py) lies over the
+    /// water's own look, 0 (not at all) to 1, and the share of it an eye below sees.</summary>
+    public const float WaterFilmStrength = 0.62f;
+    public const float WaterFilmUnderShare = 0.45f;
     /// <summary>Albedo of the foam film, authored in sRGB (pale, slightly blue-white).</summary>
     public static readonly Vector3 WaterFoamColor = new(0.86f, 0.92f, 0.94f);
 

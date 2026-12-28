@@ -100,6 +100,11 @@ public class RenderManager : IDisposable
     /// <summary>Texture unit of the per-draw emissive mask (an item sprite's or an entity skin's), bound by
     /// <see cref="SetDrawUniforms"/> when the draw's unit-0 texture has one (<see cref="EmissiveTextures"/>).</summary>
     private const int EmissiveMaskUnit = 13;
+
+    /// <summary>Texture unit of the spritesheets' array (<see cref="_sheetAtlas"/>), bound ONCE in
+    /// <see cref="LoadResources"/> like the emissive masks; nothing else binds it.</summary>
+    private const int SheetAtlasUnit = 14;
+    private uint _sheetAtlas;
     private ChunkWorldProgram _opaqueChunks;
     private ChunkWorldProgram _translucentChunks;
     private Shader chunkShadowShader;
@@ -609,8 +614,10 @@ public class RenderManager : IDisposable
         // After the bake, because the material table is keyed by the tiles the bake resolves.
         materialAtlas = TextureAtlas.BuildMaterial(gl, "assets/textures/blocks_material");
         emissiveAtlas = TextureAtlas.BuildEmissive(gl, "assets/textures/blocks_emissive");
+        _sheetAtlas = TextureAtlas.BuildSheets(gl, srgb: true);
         // Bound once for good (see EmissiveAtlasUnit); DSA, so the active unit is untouched
         gl.BindTextureUnit(EmissiveAtlasUnit, emissiveAtlas);
+        gl.BindTextureUnit(SheetAtlasUnit, _sheetAtlas);
         _whiteMask = TextureLoader.Upload(gl, [255, 255, 255, 255], 1, 1);
         CreateMaterialBuffer();
 
@@ -831,6 +838,7 @@ public class RenderManager : IDisposable
         program.SetUniform("uMaterialAtlas", MaterialUnit);
         program.SetUniform("uEmissiveAtlas", EmissiveAtlasUnit);
         program.SetUniform("uEmissiveMask", EmissiveMaskUnit);
+        SheetUniforms.Init(program, SheetAtlasUnit);
         program.SetUniform("uEmissiveMode", 1);
         program.SetUniform("uCloudShadowMap", CloudShadowUnit);
         program.SetUniform("uCloudHeight", SkyConfig.CloudHeight);
@@ -895,6 +903,7 @@ public class RenderManager : IDisposable
         program.SetUniform("uOceanFogShade", new Vector3(WaterRenderConfig.OceanFogShadeDown,
             WaterRenderConfig.OceanFogShadeUp, WaterRenderConfig.OceanFogShadeSpan));
         program.SetUniform("uWaterAbsorb", WaterRenderConfig.WaterAbsorb);
+        program.SetUniform("uWaterFilm", new Vector2(WaterRenderConfig.WaterFilmStrength, WaterRenderConfig.WaterFilmUnderShare));
         program.SetUniform("uWaterScatter", ColorSpace.SrgbToLinear(WaterRenderConfig.WaterScatter));
         program.SetUniform("uWaterCausticStrength", WaterRenderConfig.WaterCausticStrength);
         program.SetUniform("uWetDarken", SurfaceShadingConfig.WetDarken);
@@ -918,11 +927,8 @@ public class RenderManager : IDisposable
         program.SetUniform("uWaterGlitterRate", WaterRenderConfig.WaterGlitterRate);
         program.SetUniform("uWaterGlitterFade",
             new Vector2(WaterRenderConfig.WaterGlitterFadeNearBlocks, WaterRenderConfig.WaterGlitterFadeFarBlocks));
+        program.SetUniform("uWaterLayer", (float)ContentRegistry.RequireBlock("water").Top);
         program.SetUniform("uLavaLayer", (float)ContentRegistry.RequireBlock("lava").Top);
-        var lavaSheet = TextureSheetRegistry.TryGet("lava");
-        program.SetUniform("uLavaFrames", (float)(lavaSheet?.Frames ?? 1));
-        program.SetUniform("uLavaFps", lavaSheet?.Fps ?? 0f);
-        program.SetUniform("uLavaSpan", (float)(lavaSheet?.Span ?? 1));
         program.SetUniform("uLavaNormalScale", SurfaceShadingConfig.LavaNormalScale);
         program.SetUniform("uLavaCatchLight", SurfaceShadingConfig.LavaCatchLightStrength);
         program.SetUniform("uLavaCatchPower", SurfaceShadingConfig.LavaCatchLightPower);
@@ -1471,6 +1477,7 @@ public class RenderManager : IDisposable
         Occlusion.Dispose();
         Terrain.Dispose();
         gl.DeleteTexture(_moonTexture);
+        gl.DeleteTexture(_sheetAtlas);
         gl.DeleteTexture(_whiteMask);
         _clouds?.Dispose();
         _cloudShadow?.Dispose();

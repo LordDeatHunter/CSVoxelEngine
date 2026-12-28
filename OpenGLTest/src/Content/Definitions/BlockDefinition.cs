@@ -970,8 +970,8 @@ public sealed class BlockDefinition
     public bool? Faucet { get; set; }
 
     /// <summary>
-    /// Marks <c>texture</c> as a spritesheet of animation frames (the lava). The atlas slices each frame into its
-    /// own layers (one per block of its <c>span</c>) and the fluid shader cycles through them at <c>fps</c>; see
+    /// Marks <c>texture</c> as a spritesheet of animation frames (the fluids, the mires). Each frame is sliced into
+    /// layers of its own (one per block of its <c>span</c>) and the world shader cycles through them at <c>fps</c>; see
     /// <see cref="VoxelEngine.Content.TextureSheet"/>.
     /// </summary>
     public SpritesheetDefinition? Spritesheet { get; set; }

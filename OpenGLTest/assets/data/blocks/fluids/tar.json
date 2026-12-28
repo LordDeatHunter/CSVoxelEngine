@@ -3,6 +3,8 @@
   // hardest to wade (src/Mires)
   "name": "Tar",
   "model": { "parent": "block/cube_all", "textures": { "all": "tar" } },
+  // The animation: tools/generate-fluid-textures.py draws it
+  "spritesheet": { "texture": "tar", "cols": 4, "rows": 4, "frames": 16, "fps": 4, "span": 3 },
   "hardness": 2.5,
   "tools": { "pickaxe": 0 },
   "sfx": "hit_grass",

@@ -578,27 +578,27 @@ internal static class BlockSchemaParser
         throw new InvalidOperationException($"Block '{path}' names '{name}' in {field}, which is not a registered block or item.");
     }
 
-    /// <summary>Validates a block's <c>spritesheet</c> object into its <see cref="TextureSheet"/>.</summary>
+    /// <summary>Validates a block's or a molten material's <c>spritesheet</c> object into its <see cref="TextureSheet"/>.</summary>
     internal static TextureSheet ParseSpritesheet(BlockDefinition.SpritesheetDefinition definition, string path)
     {
         var texture = definition.Texture;
         if (string.IsNullOrWhiteSpace(texture))
-            throw new InvalidOperationException($"Block '{path}' has a spritesheet without a texture name.");
+            throw new InvalidOperationException($"'{path}' has a spritesheet without a texture name.");
         var cols = definition.Cols ?? 0;
         var rows = definition.Rows ?? 0;
         if (cols < 1 || rows < 1)
-            throw new InvalidOperationException($"Block '{path}' has a spritesheet without a positive cols and rows.");
+            throw new InvalidOperationException($"'{path}' has a spritesheet without a positive cols and rows.");
         var frames = definition.Frames ?? cols * rows;
         if (frames < 1 || frames > cols * rows)
             throw new InvalidOperationException(
-                $"Block '{path}' has spritesheet.frames {frames}; expected 1..{cols * rows}.");
+                $"'{path}' has spritesheet.frames {frames}; expected 1..{cols * rows}.");
         var fps = definition.Fps ?? 8f;
         if (!(fps > 0f) || float.IsInfinity(fps))
-            throw new InvalidOperationException($"Block '{path}' has spritesheet.fps {fps}; expected a positive number.");
+            throw new InvalidOperationException($"'{path}' has spritesheet.fps {fps}; expected a positive number.");
         var span = definition.Span ?? 1;
         if (span < 1 || span > TextureSheet.MaxSpan)
             throw new InvalidOperationException(
-                $"Block '{path}' has spritesheet.span {span}; expected 1..{TextureSheet.MaxSpan}.");
+                $"'{path}' has spritesheet.span {span}; expected 1..{TextureSheet.MaxSpan}.");
         return new TextureSheet(texture, cols, rows, frames, fps, span);
     }
 

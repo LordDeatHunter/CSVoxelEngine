@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Data;
@@ -95,7 +96,12 @@ internal static class RecipeLoader
     {
         if (!Directory.Exists(folder)) return;
         foreach (var (name, path) in ContentFiles.JsonFilesIn(folder))
-            ContentRegistry.MoltenMaterialsList.Add(CompileMoltenMaterial(name, ContentFiles.ReadJson<MoltenMaterialDefinition>(path), path));
+        {
+            var definition = ContentFiles.ReadJson<MoltenMaterialDefinition>(path);
+            ContentRegistry.MoltenMaterialsList.Add(CompileMoltenMaterial(name, definition, path));
+            if (definition.Spritesheet != null)
+                TextureSheetRegistry.Add(BlockSchemaParser.ParseSpritesheet(definition.Spritesheet, path));
+        }
     }
 
     internal static void LoadMeltRecipes(string folder)

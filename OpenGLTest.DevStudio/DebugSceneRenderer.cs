@@ -50,6 +50,8 @@ public sealed class DebugSceneRenderer : IDisposable
     private readonly GL _gl;
     private readonly Shader _world;
     private readonly uint _atlasTexture;
+    // The spritesheets' array, bound once for good
+    private const int SheetAtlasUnit = 14;
     private uint _dummyColor;
     private uint _dummyShadow;
     private uint _whiteTex;
@@ -105,6 +107,7 @@ public sealed class DebugSceneRenderer : IDisposable
         ContentRegistry.Load("assets");
         _atlasTexture = TextureAtlas.Build(gl, "assets/textures/blocks", srgb: false);
         ContentRegistry.BakeModels();
+        _gl.BindTextureUnit(SheetAtlasUnit, TextureAtlas.BuildSheets(gl, srgb: false));
         _flintId = ContentRegistry.RequireItem("flint").Id;
 
         _world = new Shader(gl,
@@ -112,6 +115,7 @@ public sealed class DebugSceneRenderer : IDisposable
             FileUtils.ReadFile("assets/shaders/test-fragment.glsl"));
         _world.Use();
         _world.SetUniform("uTextureAtlas", 0);
+        SheetUniforms.Init(_world, SheetAtlasUnit);
         _world.SetUniform("uShadowMap", 1);
         // The far cascade shares the dummy shadow texture on unit 1: same sampler type, so it
         // never lands on unit 0 beside the sampler2DArray atlas.

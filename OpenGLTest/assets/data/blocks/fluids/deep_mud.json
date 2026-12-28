@@ -3,6 +3,8 @@
   // slower to wade (src/Mires)
   "name": "Deep Mud",
   "model": { "parent": "block/cube_all", "textures": { "all": "deep_mud" } },
+  // The animation: tools/generate-fluid-textures.py draws it
+  "spritesheet": { "texture": "deep_mud", "cols": 4, "rows": 4, "frames": 16, "fps": 4, "span": 3 },
   "hardness": 2.5,
   "tools": { "pickaxe": 0 },
   "sfx": "hit_grass",

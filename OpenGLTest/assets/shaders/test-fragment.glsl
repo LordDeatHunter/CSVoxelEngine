@@ -339,6 +339,8 @@ uniform float uRippleLevel;
 uniform vec3 uLodLeafColor;
 // Atlas slice of the lava tile: fluid fragments on this layer glow instead of refracting.
 uniform float uLavaLayer;
+// The water tile's layer: its sheet's alpha is the net of light on whatever lies under any water (Caustics)
+uniform float uWaterLayer;
 // Oil (blocks/fluids/oil.json): its tile's layer, and the look of its calm, almost opaque surface (SurfaceShadingConfig.Oil*):
 // the brown its thin edge shows (linear) and how deep that edge reaches, the strength of its faint thin-film sheen,
 // its swell's normal steepness and the highlights it catches from the lights near it
@@ -355,13 +357,17 @@ uniform float uRestoringLayer;
 uniform vec3 uRestoringColor;
 uniform vec3 uRestoringLight;
 uniform vec3 uRestoringLook;
-// The lava spritesheet: uLavaFrames animation frames from uLavaLayer, cycled at uLavaFps. One frame is a pattern
-// uLavaSpan blocks wide and high, one layer per block (row by row), so a frame takes uLavaSpan * uLavaSpan
-// consecutive layers (TextureSheet.LayerOf); 0, the DevStudio's default, counts as 1.
-uniform float uLavaSpan;
-// One frame (the DevStudio's default) is the plain tile.
-uniform float uLavaFrames;
-uniform float uLavaFps;
+// The spritesheets (SheetUniforms uploads them): the fluids, the mires, the liquids in vessels. uSheets = the first
+// layer in the block atlas (what a mesh carries; the first sheet's is the lowest, and no plain tile lies past it), the
+// first in uSheetAtlas, and the span: a frame is a pattern that many blocks wide and high, one layer per block (row by
+// row), so a frame takes span * span layers (TextureSheet.LayerOf). uSheetPlay = the frames and their rate.
+const int MaxSheets = 16;   // == SheetUniforms.MaxSheets
+uniform sampler2DArray uSheetAtlas;
+uniform int uSheetCount;
+uniform vec4 uSheets[MaxSheets];
+uniform vec4 uSheetPlay[MaxSheets];
+// The water tile over the water's own look (WaterRenderConfig.WaterFilm*): its strength, and its share seen from below
+uniform vec2 uWaterFilm;
 uniform float uLavaNormalScale;  // slope-to-normal gain of the lava swell (SurfaceShadingConfig.LavaNormalScale)
 uniform float uLavaCatchLight;   // strength of the point-light catch-light on lava
 uniform float uLavaCatchPower;   // Blinn exponent of that catch-light
@@ -825,6 +831,9 @@ float Hash12(vec2 p) {
     return fract((q.x + q.y) * q.z);
 }
 
+// Texels per block of the snow tile (32 px art), which is the grid the glints and every other texel-snapped effect sit on.
+const float SnowTexels = 32.0;
+
 // Smooth value noise on the Hash12 lattice, 0..1.
 float ValueNoise(vec2 p) {
     vec2 i = floor(p);
@@ -891,29 +900,64 @@ vec3 LavaPlateAt(vec4 texel, float heat) {
     return LAVA_RAMP[clamp(index + move, 0, 3)];
 }
 
-// The lava's texel at a world position, which need not be the fragment's own (a caller may pass a position and a tile
-// coordinate carried along by the same offset to look the pattern up elsewhere). The pattern spans uLavaSpan blocks
-// each way, one atlas layer per block: frameLayer is the first layer of the frame to show, uv the tile coordinate the
-// mesh carries (one unit per block along the face's tangent and bitangent, which is also how the pattern is laid
+// The sheet a block-atlas layer plays: the first layer of the frame to show now in uSheetAtlas, and its span; a span of 0
+// is a plain tile.
+vec2 SheetOf(float layer) {
+    if (uSheetCount == 0 || layer < uSheets[0].x - 0.5) return vec2(0.0);
+    for (int i = 0; i < uSheetCount; i++) {
+        if (abs(uSheets[i].x - layer) > 0.5) continue;
+        float span = uSheets[i].z;
+        return vec2(uSheets[i].y + mod(floor(uTime * uSheetPlay[i].y), uSheetPlay[i].x) * span * span, span);
+    }
+    return vec2(0.0);
+}
+
+// Where in uSheetAtlas a sheet's texel at a world position lies, which need not be the fragment's own (a caller may pass
+// a position and a tile coordinate carried along by the same offset to look the pattern up elsewhere). sheet is
+// SheetOf's, uv the tile coordinate the mesh carries (one unit per block along the face's tangent and bitangent, which is also how the pattern is laid
 // out, on tops and sides alike) and worldPos says which block of the pattern that is. The block is taken from uv's
 // own whole part plus the face's constant offset between uv and position, so it turns over exactly where the tile
-// coordinate wraps, never a texel early. gradX/gradY are the undisplaced screen gradients of uv: fract() jumps at a
-// block edge, and the implicit ones would pick the coarsest mip there.
-vec4 LavaLookup(vec3 worldPos, vec2 uv, float frameLayer, vec2 gradX, vec2 gradY) {
-    float span = max(uLavaSpan, 1.0);
+// coordinate wraps, never a texel early.
+vec3 SheetPlace(vec3 worldPos, vec2 uv, vec2 sheet, out vec2 cell) {
     vec2 along = vec2(dot(worldPos, fTangent), dot(worldPos, fBitangent));
-    vec2 cell = floor(along - uv + 0.5) + floor(uv);
-    vec2 block = mod(cell, span);
-    vec3 at = vec3(fract(uv), frameLayer + block.y * span + block.x);
-    vec3 shown = textureGrad(uTextureAtlas, at, gradX, gradY).rgb;
+    cell = floor(along - uv + 0.5) + floor(uv);
+    vec2 block = mod(cell, sheet.y);
+    return vec3(fract(uv), sheet.x + block.y * sheet.y + block.x);
+}
+
+// The texel of any fluid but the lava, its pattern carried along by the water: down a fall at a steady pace (share of the
+// water's), and downstream on a flowing top by the two-phase flow map of FlowWaveNormal. Whole texels, and each texel
+// shows one of the two phases, never a blend, so the pattern stays crisp. gradX/gradY as for LavaLookup.
+vec4 FlowingSheet(vec2 sheet, float share, vec2 gradX, vec2 gradY) {
+    vec3 shift = vec3(0.0);
+    if (abs(fNormal.y) < 0.5) {
+        if (fWaterFlow.z > 0.5) shift.y = -mod(uTime * uWaterFallScroll * share, sheet.y);
+    } else if (dot(fWaterFlow.xy, fWaterFlow.xy) > 1e-4 && uWaterFlowPeriod > 0.0) {
+        float phase = fract(uTime * share / uWaterFlowPeriod);
+        if (ValueNoise(floor(fWorldPos.xz * SnowTexels) * 0.09) > 1.0 - abs(2.0 * phase - 1.0)) phase = fract(phase + 0.5);
+        shift.xz = fWaterFlow.xy * (uWaterFlowScroll * uWaterFlowPeriod * (phase - 0.5));
+    }
+    shift = floor(shift * SnowTexels + 0.5) / SnowTexels;
+    vec2 cell;
+    vec3 at = SheetPlace(fWorldPos - shift, fTexCoord - vec2(dot(shift, fTangent), dot(shift, fBitangent)), sheet, cell);
+    return textureGrad(uSheetAtlas, at, gradX, gradY);
+}
+
+// The lava's texel at a world position (SheetPlace). gradX/gradY are the undisplaced screen gradients of uv: fract()
+// jumps at a block edge, and the implicit ones would pick the coarsest mip there.
+vec4 LavaLookup(vec3 worldPos, vec2 uv, vec2 sheet, vec2 gradX, vec2 gradY) {
+    vec2 cell;
+    vec3 at = SheetPlace(worldPos, uv, sheet, cell);
+    vec2 block = mod(cell, sheet.y);
+    vec3 shown = textureGrad(uSheetAtlas, at, gradX, gradY).rgb;
 
     // The patches: over many blocks the lake runs cooler here and hotter there, and carries more rock in one place
     // than another, so the pattern's repeat does not line up into a grid from above. Whole plates and whole rocks
     // change, never a wash: the tile's alpha is a key that names what each texel belongs to and that thing's rank
     // (see LavaKey*), read unfiltered, and the change is added to the filtered color so far lava keeps its mips.
-    ivec2 size = textureSize(uTextureAtlas, 0).xy;
+    ivec2 size = textureSize(uSheetAtlas, 0).xy;
     ivec2 texel = min(ivec2(fract(uv) * vec2(size)), size - 1);
-    vec4 own = texelFetch(uTextureAtlas, ivec3(texel, int(at.z + 0.5)), 0);
+    vec4 own = texelFetch(uSheetAtlas, ivec3(texel, int(at.z + 0.5)), 0);
     float key = own.a * 255.0;
     if (key > 254.5 || key < LAVA_KEY_BRIGHT - 0.5) return vec4(shown, 1.0);
     vec2 p = cell + (vec2(texel) + 0.5) / vec2(size);
@@ -925,8 +969,8 @@ vec4 LavaLookup(vec3 worldPos, vec2 uv, float frameLayer, vec2 gradX, vec2 gradY
     if (rank <= LavaRockShare(p)) return vec4(shown, 1.0);
     vec3 under = LAVA_RAMP[1];
     for (int i = 0; i < 2; i++) {
-        vec2 other = mod(block + (i == 0 ? vec2(2.0, 1.0) : vec2(1.0, 3.0)), span);
-        vec4 there = texelFetch(uTextureAtlas, ivec3(texel, int(frameLayer + other.y * span + other.x + 0.5)), 0);
+        vec2 other = mod(block + (i == 0 ? vec2(2.0, 1.0) : vec2(1.0, 3.0)), sheet.y);
+        vec4 there = texelFetch(uSheetAtlas, ivec3(texel, int(sheet.x + other.y * sheet.y + other.x + 0.5)), 0);
         float thereKey = there.a * 255.0;
         if (thereKey > LAVA_KEY_ROCK - 0.5 && thereKey < 254.5) continue;
         under = thereKey > 254.5 ? there.rgb : LavaPlateAt(there, heat);
@@ -1060,31 +1104,17 @@ vec2 FadeTapOffset(vec2 base, vec2 off) {
     return off * smoothstep(0.0, max(length(off), 1e-4) * 1.5, e);
 }
 
-// Distance from the second-nearest to the nearest animated Voronoi center: small along the
-// cell borders, which is where refracted sunlight piles up into the bright caustic net.
-float VoronoiEdge(vec2 p, float t) {
-    vec2 n = floor(p), f = fract(p);
-    float f1 = 8.0, f2 = 8.0;
-    for (int j = -1; j <= 1; j++)
-    for (int i = -1; i <= 1; i++) {
-        vec2 g = vec2(float(i), float(j));
-        vec2 o = g + 0.5 + 0.4 * sin(t + 6.2831 * Hash2(n + g)) - f;
-        float d = dot(o, o);
-        if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) { f2 = d; }
-    }
-    return sqrt(f2) - sqrt(f1);
-}
-
-// Two layers of net, at different scales and drifting different ways, combined by min so the
-// borders of either show. A sharp filament plus a wider soft halo: filaments alone read as
-// hairlines once they are refracted and absorbed on the way back up.
-float Caustics(vec2 p, float t) {
-    float a = VoronoiEdge(p * 0.45 + vec2(t * 0.05, 0.0), t * 0.7);
-    float b = VoronoiEdge(p * 0.62 + vec2(3.1, -t * 0.04), -t * 0.6);
-    float e = min(a, b);
-    float sharp = pow(1.0 - clamp(e * 2.0, 0.0, 1.0), 2.5);
-    float soft = 1.0 - clamp(e * 0.7, 0.0, 1.0);
-    return sharp + 0.2 * soft;
+// The net of sunlight the water throws on its bed, 0 (none) to about 1.5 (a knot), at a point of the water plane: the
+// alpha of the water's own sheet (tools/generate-fluid-textures.py: 128 none, 255 a knot), so it is crisp texels of a few
+// tones, drifting as a whole and shifting frame by frame. gradX/gradY are p's undisplaced screen gradients.
+float Caustics(vec2 p, vec2 gradX, vec2 gradY) {
+    vec2 sheet = SheetOf(uWaterLayer);
+    if (sheet.y < 0.5) return 0.0;
+    p = (floor(p * SnowTexels) + 0.5 + floor(uTime * vec2(3.0, 1.0))) / SnowTexels;
+    vec2 block = mod(floor(p), sheet.y);
+    float net = textureGrad(uSheetAtlas, vec3(fract(p), sheet.x + block.y * sheet.y + block.x), gradX, gradY).a;
+    net = clamp(net * 2.008 - 1.008, 0.0, 1.0);
+    return net * (0.6 + 0.9 * net);
 }
 
 // pcg3d (Jarzynski & Olano 2020): three well-mixed 32-bit hashes of an integer cell. Integer
@@ -1096,9 +1126,6 @@ uvec3 Pcg3d(uvec3 v) {
     v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
     return v;
 }
-
-// Texels per block of the snow tile (32 px art), which is the grid the glints sit on.
-const float SnowTexels = 32.0;
 
 // Snow sparkle: a few texels of the snow tile carry an ice-crystal facet tilted at random off
 // the face, and a facet glints - its texel flashes with mirrored sun - while the half vector
@@ -1252,18 +1279,27 @@ void main() {
         wob1 = sin(fWorldPos.x * 2.1 + uTime * 1.6 + sin(fWorldPos.z * 1.7 + uTime * 1.1));
         wob2 = sin(fWorldPos.z * 2.7 - uTime * 1.9 + sin(fWorldPos.x * 1.3 - uTime * 0.8));
     }
-    // The lava's layers follow the lava tile (uLavaFrames frames of uLavaSpan * uLavaSpan layers each), so the
-    // layer a lava fragment samples is picked by the clock (the frame at the current fps) and by where it lies in
-    // the world (LavaLookup), never by the mesh. sampleLayer is the first layer of the frame to show.
-    float lavaSpan = max(uLavaSpan, 1.0);
-    float lavaFrame = float(fLayer) - uLavaLayer;
-    bool isLava = isWater && lavaFrame > -0.5 && lavaFrame < max(uLavaFrames, 1.0) * lavaSpan * lavaSpan - 0.5;
-    float sampleLayer = float(fLayer);
-    if (isLava) sampleLayer = uLavaLayer + mod(floor(uTime * uLavaFps), max(uLavaFrames, 1.0)) * lavaSpan * lavaSpan;
+    bool isLava = isWater && abs(float(fLayer) - uLavaLayer) < 0.5;
     bool isOil = isWater && abs(float(fLayer) - uOilLayer) < 0.5;
-    vec4 texColor = isLava
-        ? LavaLookup(fWorldPos, fTexCoord, sampleLayer, dFdx(fTexCoord), dFdy(fTexCoord))
-        : texture(uTextureAtlas, vec3(fTexCoord, sampleLayer));
+    // The layer a spritesheet's fragment samples is picked by the clock (the frame) and by where it lies in the world
+    // (the block of the pattern), never by the mesh.
+    vec2 sheet = SheetOf(float(fLayer));
+    vec4 texColor;
+    if (sheet.y < 0.5) {
+        texColor = texture(uTextureAtlas, vec3(fTexCoord, float(fLayer)));
+    } else {
+        vec2 gradX = dFdx(fTexCoord), gradY = dFdy(fTexCoord);
+#ifdef CHUNK_DRAW
+        const bool inPlace = true;
+#else
+        bool inPlace = isWater;   // a falling chip or a carried vessel would run through the pattern
+#endif
+        texColor = isLava ? LavaLookup(fWorldPos, fTexCoord, sheet, gradX, gradY)
+            : inPlace ? FlowingSheet(sheet, isOil ? 0.3 : 1.0, gradX, gradY)
+            : textureGrad(uSheetAtlas, vec3(fract(fTexCoord), sheet.x), gradX, gradY);
+        // The waters' tile alpha is no opacity (Caustics, the film): standing in a vessel they are plain opaque liquids
+        if (!isWater) texColor.a = 1.0;
+    }
     // A stirred lava surface: its texture is dragged along the flow, snapped to the texel grid like every surface
     // effect. Two copies of the drag half a cycle apart, each texel showing one of them (never a blend of both), so
     // the pattern keeps moving without ever stretching for good.
@@ -1280,7 +1316,7 @@ void main() {
             // A whole number of texels, so the dragged pattern stays on the grid
             vec3 drag = floor(vec3(lavaStir.x, 0.0, lavaStir.y) * (lavaStirPhase * SnowTexels) + 0.5) / SnowTexels;
             texColor = LavaLookup(fWorldPos - drag, fTexCoord - vec2(dot(drag, fTangent), dot(drag, fBitangent)),
-                sampleLayer, dFdx(fTexCoord), dFdy(fTexCoord));
+                sheet, dFdx(fTexCoord), dFdy(fTexCoord));
         }
     }
     // Leaf tiles have transparent holes; cut them out so the canopy sees through instead of
@@ -1617,7 +1653,12 @@ void main() {
         // face's own water surface (baked by the mesher), not the sea plane, so a pond above sea
         // level gets its net too and walls match the floor beside them.
         float below = max(fWaterSurfaceY - fWorldPos.y, 0.0);
-        vec2 cp = fWorldPos.xz - uSunDir.xz / max(uSunDir.y, 0.2) * below;
+        vec2 slant = uSunDir.xz / max(uSunDir.y, 0.2);
+        vec2 cp = fWorldPos.xz - slant * below;
+        vec2 cpX = dFdx(cp), cpY = dFdy(cp);
+        // On the face's own texels, so the net is as crisp on a wall as on the floor
+        vec3 onTexel = (floor((fWorldPos - N * 0.01) * SnowTexels) + 0.5) / SnowTexels;
+        cp = onTexel.xz - slant * (fWaterSurfaceY - onTexel.y);
         float causticShadow = SampleShadow(fWorldPos, N, ndl, uShadowStrengthDry);
         float fade = (1.0 - smoothstep(48.0, 96.0, dist)) * exp(-0.06 * below);
         // Caustics redistribute the sunlight: the cells lose a little and the filaments gain
@@ -1625,9 +1666,9 @@ void main() {
         // through the tonemap clamp, so the net reads on brightly lit sand too.
         // Seen from above, the surface adds its own glitter on top, so the net backs off
         float w = fSun * causticShadow * cloudShadow * fade * uWaterCausticStrength
-            * smoothstep(0.1, 0.6, uSunIntensity) * mix(0.6, 1.0, uUnderwater);
+            * smoothstep(0.1, 0.6, uSunIntensity) * mix(0.9, 1.0, uUnderwater);
         col *= 1.0 - 0.25 * w;
-        col += albedo * uSunColor * (uSunIntensity * w * Caustics(cp, uTime) * 1.2);
+        col += albedo * uSunColor * (uSunIntensity * w * Caustics(cp, cpX, cpY) * 2.8);
     }
 
     float waterSpec = 0.0;
@@ -1751,6 +1792,16 @@ void main() {
         float cosTcheap = max(dot(vCheap, N), 0.0);
         float fCheap = 0.06 + 0.94 * pow(1.0 - cosTcheap, 5.0);
         vec3 cheap = mix(uWaterScatter * waterLightCheap, uFogColor * skyDim, fCheap);
+        // The tile lies over the water's own look as a film: a quiet skin of ripple cells, each texel as strong as it is
+        // bright (restoring water's as its alpha says, 128 nothing; water's alpha is the net on the bed, see Caustics).
+        // Broad patches of it fade, and all of it far away, so its repeat makes no grid from above.
+        vec3 filmColor = texColor.rgb * waterLightCheap;
+        bool restoring = abs(float(fLayer) - uRestoringLayer) < 0.5;
+        float cover = restoring ? clamp(texColor.a * 2.0 - 1.0, 0.0, 1.0) : smoothstep(0.08, 0.75, texColor.g);
+        if (fWaterFlow.z > 0.5) cover = min(cover * 1.6, 1.0);
+        float film = cover * uWaterFilm.x * (1.0 - 0.85 * smoothstep(40.0, 180.0, dist))
+                   * clamp(0.35 + 1.1 * ValueNoise(fWorldPos.xz * 0.13), 0.0, 1.0);
+        cheap = mix(cheap, filmColor, film * (1.0 - 0.6 * fCheap));
         if (fancy <= 0.0) {
             col = cheap;
             waterSpec = 0.0;
@@ -1902,7 +1953,7 @@ void main() {
                 refl = mix(refl, WaterSsr(fWorldPos, R, miss), ssrW);
             }
         }
-        vec3 fancyCol = mix(refr, refl, F);
+        vec3 fancyCol = mix(mix(refr, refl, F), filmColor, film * (fromBehind ? uWaterFilm.y : 1.0 - 0.6 * F));
 
         vec3 H = normalize(V + uSunDir);
         float ndh = max(dot(nW, H), 0.0);
@@ -1953,22 +2004,11 @@ void main() {
             col += ownLight;
             emit += ownLight * CaveWaterBloom;
         }
-        // Restoring water: a milky veil over the water, and in it a light of its own, snapped to the texel grid. On a
-        // pool it drifts in slow swirls, down a fall it runs in bands with the streaks above.
-        if (isWater && abs(float(fLayer) - uRestoringLayer) < 0.5) {
-            vec3 q = (floor(fWorldPos * SnowTexels + 0.001) + 0.5) / SnowTexels;
-            float band;
-            if (abs(fNormal.y) > 0.5) {
-                vec2 p = q.xz * 1.3 + vec2(uTime * 0.13, -uTime * 0.09);
-                float swirl = ValueNoise(p + 1.6 * ValueNoise(q.xz * 1.9 - vec2(uTime * 0.07)));
-                band = smoothstep(0.52, 0.86, swirl);
-            } else {
-                float across = abs(fNormal.x) > 0.5 ? q.z : q.x;
-                float run = q.y + uTime * uWaterFallScroll * 0.6;
-                band = smoothstep(0.5, 0.9, ValueNoise(vec2(across * 6.0, run * 0.9)));
-            }
+        // Restoring water: a milky veil over the water, and in it a light of its own, where its tile is bright: the
+        // blossoms opening on a pool and running down with a fall.
+        if (restoring) {
             col = mix(col, uRestoringColor * light, uRestoringLook.x);
-            vec3 ownLight = mix(uRestoringColor * 0.3, uRestoringLight, band) * uRestoringLook.y;
+            vec3 ownLight = mix(uRestoringColor * 0.3, uRestoringLight, cover * cover) * uRestoringLook.y;
             col += ownLight;
             emit += ownLight * uRestoringLook.z;
         }
