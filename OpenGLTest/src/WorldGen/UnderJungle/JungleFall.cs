@@ -42,7 +42,9 @@ internal sealed record JungleFall(int X, int Z, float Radius, int Spring)
         var land = new LandBuilder(cellX * cell, cellZ * cell, cell);
         if (!land.Any) return null;
 
-        var radius = MathUtils.Lerp(UnderJungleConfig.MinFallRadius, UnderJungleConfig.MaxFallRadius, SplitMix64.Unit(hash, 1));
+        // Cubed, so most are a thin thread and few are broad
+        var roll = SplitMix64.Unit(hash, 1);
+        var radius = MathUtils.Lerp(UnderJungleConfig.MinFallRadius, UnderJungleConfig.MaxFallRadius, roll * roll * roll);
         JungleFall? best = null;
         var nearest = int.MaxValue;
         for (var i = 0; i < UnderJungleConfig.FallTries; i++)
