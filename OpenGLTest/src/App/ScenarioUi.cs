@@ -329,6 +329,24 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         panelInput.Chest.Withdraw(world, rows[row], all ? 0 : 1);
     }
 
+    public void PanelInput(string action, string? hold, int slot)
+    {
+        RequirePlaying("panelinput");
+        if (panelInput.PointerCanvas() == null || panelInput.PointerWindow() is not { } pointer)
+            throw new InvalidOperationException("panelinput needs the [E] panel open and a hover step first.");
+        if (action == "key")
+        {
+            panelInput.AssignHoveredRow(slot);
+            return;
+        }
+        if (action is "press" or "click") panelInput.RowDrag.Press(pointer);
+        if (action == "press") return;
+        panelInput.RowDrag.Track();
+        panelInput.ScriptedShare = StackShares.Of(shift: hold == "shift", ctrl: hold == "ctrl");
+        if (!panelInput.RowDrag.TryDrop(pointer)) panelInput.HandleInventoryClick(pointer);
+        panelInput.ScriptedShare = null;
+    }
+
     public void Amount(string action, int row, string? text)
     {
         var world = RequirePlaying("amount");

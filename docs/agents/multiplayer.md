@@ -1032,7 +1032,7 @@ and a duplicate joiner's "Name 2" is not an operator); `ServerProgram` builds it
 `ops.json` in the hosted world's folder (a JSON array of names, read once at start through
 `ChunkSaveStore.ReadFile`; no file means nobody, a broken one warns and means nobody), and nobody
 is an operator by default. Both enforcement points use it — the restored modes at hello and every
-`PlayerState` — creative grants and clears follow `ServerPlayer.Creative`, and a refused request
+`PlayerState` — creative grants and clears and the creative chest deposit (`ChestMoveKind.CreativeDeposit`) follow `ServerPlayer.Creative`, and a refused request
 is answered once with a `PlayerStatus` carrying the modes the player really has. `/op <name>` and
 `/deop <name>` (operator-only, multiplayer-only) change the list at run time through `ServerOperators`:
 the list is saved as `ops.json` (`OperatorList.ToJson`, through `ChunkSaveStore.EnqueueFile`, so it holds
