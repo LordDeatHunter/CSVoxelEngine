@@ -2,8 +2,12 @@
   "name": "Giant Wasp",
   "description": "It keeps to its paper nest until somebody touches it. Then the whole nest comes.",
   "lore": "Smoke makes them drowsy: with a campfire burning under it, a nest can be taken down in peace.",
-  "hitSfx": "squish",
-  "deathSfx": "squish",
+  "hitSfx": "wasp_hit",
+  "deathSfx": "wasp_death",
+  // The buzz of its wings is held by WaspBuzz, which knows its anger and its speed
+  "voice": {
+    "clips": { "sting": { "sfx": "wasp_sting", "event": "impact", "at": -0.05 } }
+  },
   // The guard of a paper nest (GiantWasp, WaspConfig, WaspNests): it minds nobody until it or its nest is hurt, then circles
   // whoever did it, dives in to sting and backs off again. Placeholder model (tools/generate-wasp-art.py, USER_TODO.md)
   "attitude": "neutral",
