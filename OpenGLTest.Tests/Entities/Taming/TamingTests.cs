@@ -52,6 +52,7 @@ public sealed class TamingTests
     [InlineData(Deer.CamelName)]
     [InlineData(Dragonfly.EntityName)]
     [InlineData(Deer.CowName)]
+    [InlineData(Deer.OstrichName)]
     [InlineData(Deer.GoatName)]
     [InlineData(Boar.BuffaloName)]
     public void OnlyItsOwnFoodTamesAnAnimal(string name)

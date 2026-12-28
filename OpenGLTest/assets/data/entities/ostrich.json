@@ -1,0 +1,20 @@
+{
+  "name": "Ostrich",
+  "description": "The tallest bird of the savanna and the fastest thing on two legs. It bolts from anyone who comes close, but seeds held out by a quiet hand win it over, and with a saddle it outruns every other mount.",
+  "hitSfx": "ostrich_hit",
+  "deathSfx": "ostrich_death",
+  "voice": { "idle": { "sfx": "ostrich_ambient", "every": [14, 40], "range": 30 } },
+  // Deer kin of the savanna, in small flocks (Deer, WildlifeConfig.OstrichTuning): it watches from afar, runs sooner and faster than
+  // a deer, and pecks at the ground between
+  "attitude": "neutral",
+  "hp": 28,
+  "loot": "ostrich",
+  "model": "assets/models/entity/ostrich.bbmodel",
+  // Seeds, the savanna's own cotton seeds first: each one fed has this chance to tame it
+  "tame": { "items": ["item/cotton_seeds", "item/wheat_seeds", "item/barley_seeds", "item/millet_seeds"], "chance": 0.25 },
+  // The fastest runner on the ground, for one rider and without chests: its breath is short, so a long way goes quicker on a camel
+  "mount": {
+    "kind": "ground", "seat": [0, 29.8, -1], "speed": 18.5, "walk": 9, "jump": 10, "stepUp": 1.05, "swim": 0.3,
+    "stamina": { "max": 80, "sprint": 11, "jump": 10, "regen": 12, "airRegen": 4 }
+  }
+}

@@ -83,6 +83,7 @@ public static class WildlifeSpawnRules
         // whose weights add up on a column with surface water near
         new(WildlifeKind.Camel, WildlifeConfig.CamelSpawnWeight, [Biome.Desert]),
         new(WildlifeKind.Camel, WildlifeConfig.CamelOasisSpawnWeight, [Biome.Desert], NearWater: true),
+        new(WildlifeKind.Ostrich, WildlifeConfig.OstrichSpawnWeight, [Biome.Savanna]),
         new(WildlifeKind.Boar, WildlifeConfig.BoarSpawnWeight,
             [Biome.Forest, Biome.Taiga, Biome.Savanna]),
         new(WildlifeKind.DireBoar, WildlifeConfig.DireBoarSpawnWeight, [Biome.Forest, Biome.Taiga]),

@@ -314,6 +314,11 @@
       "growth+": 8,
       "light+": 8
     },
+    "mob/ostrich": {
+      "air": 12,
+      "earth": 8,
+      "growth": 4
+    },
     "mob/owl": {
       "air": 8,
       "echo": 8,

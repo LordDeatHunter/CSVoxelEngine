@@ -49,6 +49,9 @@ public sealed class Deer : Animal
     /// <inheritdoc cref="EntityName" />
     public const string CowName = "cow";
 
+    /// <inheritdoc cref="EntityName" />
+    public const string OstrichName = "ostrich";
+
     private readonly WildlifeKind _kind;
     private readonly GrazerTuning _tuning;
 
@@ -59,7 +62,7 @@ public sealed class Deer : Animal
     }
 
     /// <summary>One of the deer's kin (<paramref name="kind"/>: the deer, the mountain goat, the snow hare, the
-    /// penguin, the camel, the cow) with its body center at <paramref name="position"/>.</summary>
+    /// penguin, the camel, the cow, the ostrich) with its body center at <paramref name="position"/>.</summary>
     public Deer(EntityType type, Vector3 position, WildlifeKind kind, bool spawnIn = true)
         : base(type, position, TuningOf(kind).WalkSpeed, spawnIn)
     {
@@ -76,6 +79,7 @@ public sealed class Deer : Animal
         WildlifeKind.Penguin => WildlifeConfig.PenguinTuning,
         WildlifeKind.Camel => WildlifeConfig.CamelTuning,
         WildlifeKind.Cow => WildlifeConfig.CowTuning,
+        WildlifeKind.Ostrich => WildlifeConfig.OstrichTuning,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "not one of the deer's kin"),
     };
 
@@ -137,8 +141,8 @@ public sealed class Deer : Animal
         !IsTamed && (IsFleeing || NearestThreatSquared(targets)
             <= _tuning.AlertRangeBlocks * _tuning.AlertRangeBlocks || IsCalledByFood(targets));
 
-    /// <summary>Throws, naming the model file, unless the model is a four-legged rig on the humanoid group
-    /// names with idle, walk, run, graze and alert clips.</summary>
+    /// <summary>Throws, naming the model file, unless the model is a rig on the humanoid group names
+    /// (a bird's wings are its arms) with idle, walk, run, graze and alert clips.</summary>
     public static void ValidateContent(EntityType type)
     {
         EntityContract.RequireParts(type, "Deer", EntityContract.HumanoidParts);

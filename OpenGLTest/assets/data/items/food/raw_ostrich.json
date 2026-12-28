@@ -1,0 +1,6 @@
+{
+  // An ostrich's meat (loot/ostrich.json). Inedible raw: a lit campfire cooks it (recipes/cook/raw_ostrich.json).
+  "name": "Raw Ostrich",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/food/raw_ostrich.png"
+}

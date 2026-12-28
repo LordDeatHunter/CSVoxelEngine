@@ -184,7 +184,7 @@ the scorpion), `small_hit`/`small_death` (small animals, birds, frogs, lizards),
 shark), `wasp_hit`/`wasp_death` (the giant wasp), `rock_mob_hit`/`rock_mob_death` (the shardling, magmaborn and cloud golem), `fire_mob_hit`/`fire_mob_death`
 (the fire wisp, the magma elemental), `hit_metal`/`break_metal` (the cinder knight), the Skeleton King's own `skeleton_king_hit` (he dies with the skeletons' `skeleton_death`), the Lost Garden's own (`statue_*`, `thornling_*`, `spitter_*`, `moss_boar_*`, `spore_*`) and `hit_plant`/`break_plant` (the
 corpse bloom, the sporeling); the tumbleweed snaps like dry sticks (`brush_hit`/`brush_death`); the goblin, slime, skeleton, boar, dire boar, crow, duck (`duck_hit`/`duck_death`, quacks) and camel
-(`camel_hit`/`camel_death`, gurgling groans), cow, buffalo, moose (`cow_*`, `buffalo_*`, `moose_*`), the two bears (`bear_*`) and the dinosaurs (`jungle_raptor_*`, `pterodactyl_*`, `triceratops_*`) keep their own clips. A new mob
+(`camel_hit`/`camel_death`, gurgling groans), cow, buffalo, moose, ostrich (`cow_*`, `buffalo_*`, `moose_*`, `ostrich_*`), the two bears (`bear_*`) and the dinosaurs (`jungle_raptor_*`, `pterodactyl_*`, `triceratops_*`) keep their own clips. A new mob
 needs no C# for its sounds. A platform mob's optional `landedOnSfx` (`EntityType.LandedOnSfx`) is the group a body
 landing on it plays in place of a block's landing sound, already under a hop (`LandingSfx.PlatformVolume`,
 `AudioConfig.LandPlatformMinDropBlocks`): the sky jellyfish's `jelly_bounce`. A mob's own landing from a height plays
@@ -199,7 +199,7 @@ into `EntityType.Voice`, an `EntityVoice`), every part optional:
 its start or from its timeline `event` (negative is before it). A clip or event the model lacks refuses the file, a group
 without clips warns and stays silent. `Entities/Voices/MobVoices` plays them from the clips the bodies on this side run
 (`EntityAnimator.Action`/`ActionSeconds`/`ActionCount`, never consuming an event), so a client hears its mirrors with nothing
-sent and a server builds none. Voices so far: giant wasp (its sting), moose, yeti, the bears, frost stalker, frost wisp, vulture, giant scarab, galeraptor, mummy, sky
+sent and a server builds none. Voices so far: giant wasp (its sting), moose, ostrich, yeti, the bears, frost stalker, frost wisp, vulture, giant scarab, galeraptor, mummy, sky
 jellyfish. The older calls (`WildlifeCallSet`, `SkeletonRattle`) are still wired in code; `Audio/WorldVoices` ticks them all.
 
 **Boss music.** An entity file's `music` names a track of `assets/sfx/music` (`EntityType.Music`; an unknown one warns and is
@@ -730,7 +730,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
   for the column's biome and whether surface water is near (`WildlifeSpawnRules.Pick` over
   `MobSpawner.SurfaceBiomeAt` and `IsNearSurfaceWater`: deer in forest, taiga and steppe; boars in forest, taiga and
   savanna; the rare dire boar in forest and taiga; the brown bear in the forest and the polar bear on the frozen wasteland and, fewer, in the taiga (two rules of one species); cows in forest and steppe and buffaloes on the tundra, both in small
-  herds; moose in the taiga, alone or in twos; mountain goats on every mountain and, fewer, on the taiga's ordinary ground (two rules of one species); camels in the desert, sparsely on dry sand and far more often by its
+  herds; ostriches in the savanna, in flocks of `OstrichGroupMin..Max`; moose in the taiga, alone or in twos; mountain goats on every mountain and, fewer, on the taiga's ordinary ground (two rules of one species); camels in the desert, sparsely on dry sand and far more often by its
   water, two rules of one species whose weights add up beside water (there is no oasis tag: an oasis is a desert column with
   surface water near); the scorchback and the fire salamander on Charred land only; crows on any land; dragonflies only at the waterside; crabs only on a beach, a rule's `Beach` flag: `MobSpawner.IsBeach`, sand or gravel in the `TerrainGenerator.IsBeachHeight` band with surface water near). A **mountain column** (`WildlifeSpawnRules.IsHighland`: ground at
   or above `TerrainGenerator.MountainRockHeight`, where the biome's cover gives way to bare rock and snow) hosts only
@@ -988,7 +988,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
   `visual-examples/wildlife.json` (`VOXEL_TIME=147`) films a herd calm, then reacting to a player on foot, and
   `visual-examples/wildlife-flyers.json` the crows aloft and resting and a dragonfly coming in.
 
-**The deer's kin** (`Deer` runs six species, each with a `GrazerTuning` in `WildlifeConfig`: size, walk, run, jump,
+**The deer's kin** (`Deer` runs seven species, each with a `GrazerTuning` in `WildlifeConfig`: size, walk, run, jump,
 shove, alert and flee ranges; Blockbench models on the deer's clip contract `idle`/`walk`/`run`/`graze`/`alert`,
 with `sleep`). All keep the deer's habits: watch from the alert range, bolt inside the flee range, graze between.
 The **mountain goat** (hp 16, `raw_goat` and a hide) lives on mountain columns in every land (a
@@ -1005,7 +1005,14 @@ hard to shove, spawned in strings of `CamelGroupMin..Max` (see "Spawning"), and 
 `...Low` shin child), head up. It drops `raw_camel` (a campfire roasts it into `cooked_camel`) and one or two hides.
 Its hits and death play `camel_hit`/`camel_death` and `WildlifeCalls` groans `camel_ambient` every
 `CamelGroanMinSeconds`..`Max` from the nearest one within `CamelGroanRangeBlocks` (`AudioConfig`);
-`visual-examples/camel.json` (`VOXEL_TIME=960`) films a string standing in the low sun and lying down at dusk. `raw_hare` and `raw_goat` cook on a campfire like venison. The **feather** is one shared item
+`visual-examples/camel.json` (`VOXEL_TIME=960`) films a string standing in the low sun and lying down at dusk. The **ostrich** (hp 28, `ostrich.json`,
+`WildlifeConfig.OstrichTuning`, net kind 208 since protocol 274) is the savanna's: 2.7 blocks to the crown over a body box that
+ends at its back, faster than a deer and watching and bolting from further off. It bolts still inside
+`TamingConfig.LureRangeBlocks`, so seeds in a sneaking player's hand are seen before it runs. Its wings are the rig's arms, and every
+step is solved from where the foot goes, the ankle bending back (`stride` in `tools/generate-ostrich-model.py`). It drops
+`raw_ostrich` (cooks into `cooked_ostrich`), feathers, now and then a hide, and every other time an `ostrich_egg`: a big item with a
+`heldModel`, baked on a campfire into one of the most filling foods. Nothing lays or hatches eggs. It booms, hisses and barks
+(`ostrich_*`); `visual-examples/ostrich.json` (`VOXEL_TIME=147`) films it all, ridden too. `raw_hare` and `raw_goat` cook on a campfire like venison. The **feather** is one shared item
 (`feather`, the former `crow_feather`: `SaveNames` resolves the old name in older saves). `WildlifeTests`,
 `WildlifeDropTests`; `visual-examples/deer-kin.json`.
 
@@ -1148,7 +1155,9 @@ run), "jump" (per jump), "climb" (per second of a flyer's climb), "regen" (per s
 points and never lands) and "openSky" (its ceiling ends at `TamingConfig.OpenSkyY`, over the clouds; under them the soft
 cloud blocks are no ground to it, so it still lifts nobody from the surface to the sky); any mount "pose" (`astride`,
 `leaning` or `flat`, a `RiderPose`) and "view" (how much further back and up the shoulder camera stands). The camel, the
-triceratops and the sky manta have two seats, the dragonfly one. The camel takes dates (`item/date`), the dragonfly
+triceratops and the sky manta have two seats, the dragonfly and the ostrich one. The ostrich (cotton, wheat, barley or millet
+seeds) is the fastest on the ground and the shortest of breath. A looping clip named `ridden` (`Animal.RiddenClip`), where a model has
+one, takes the place of its idle clip under a rider: the ostrich holds its long neck low, out of its rider's view. The camel takes dates (`item/date`), the dragonfly
 any land animal's raw meat (`tags/raw_meat.json`, no fish) and the sky manta `item/jellyfish_gel`, which the sky jellyfish in
 the same air drop. Nothing in the code names a species.
 

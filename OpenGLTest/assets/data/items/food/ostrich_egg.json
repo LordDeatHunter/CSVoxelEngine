@@ -1,0 +1,11 @@
+{
+  // An egg as big as a head (loot/ostrich.json), a 3D shape wherever it is not an icon. Not eaten raw: a lit campfire bakes it in
+  // its shell (recipes/cook/ostrich_egg.json).
+  "name": "Ostrich Egg",
+  "description": "As big as a head. Bake it on a campfire for a whole meal.",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/food/ostrich_egg.png",
+  "heldModel": "assets/models/item/ostrich_egg.bbmodel",
+  // Still twice a fist, but not in the way of the view
+  "display": { "rotation": [-30, 10, 0], "scale": 0.6 }
+}

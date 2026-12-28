@@ -949,6 +949,13 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
 - [ ] **Cloud sheep items** — `cloud_wool.png`, `raw_mutton.png` and `cooked_mutton.png` (32x32) come. The sheep has no sounds of its own.
 - [ ] **Moose sounds** — `moose_hit`, `moose_death`, `moose_ambient` and `moose_threat` are the dire boar's recorded grunts re-pitched
   through a longer nose, with a synthesized long call, from `tools/sfx-patches/`. Nobody has listened to them yet.
+- [ ] **Ostrich** — `models/entity/ostrich.bbmodel` (embedded 256 px skin), from `tools/generate-ostrich-model.py`. A replacement keeps
+  the groups (`Torso` > `Neck` > `NeckUpper` > `Head`, `ArmR/L` the wings, `Tail`, `LegR/L` > `LegLowerR/L` > `ToesR/L`), the clips
+  (the grazers' and `ridden`, the neck low under a rider), and the `saddle` group with its seat at (0, 29.8, -1).
+- [ ] **Ostrich items** — `items/food/raw_ostrich.png`, `cooked_ostrich.png`, `ostrich_egg.png`, `baked_ostrich_egg.png` (32x32), from
+  `tools/generate-ostrich-item-art.py`, and the egg in a hand and on the ground `models/item/ostrich_egg.bbmodel`.
+- [ ] **Ostrich sounds** — `ostrich_ambient` (two booms and a hiss), `ostrich_hit` and `ostrich_death` are synthesized booms and hisses
+  with the crow's recorded caws an octave down, from `tools/sfx-patches/`. Nobody has listened to them yet.
 - [ ] **Livestock sounds** — `cow_*`, `buffalo_*` and `milk_squirt_*` are synthesized from `tools/sfx-patches/`.
 - [ ] **Dairy, beef and dried meat** — item icons (32x32) `cheese.png`, `soft_cheese_slice.png`, `dried_meat.png` (hangs upside down on the rack), `raw_beef.png`,
   `cooked_beef.png`, `raw_buffalo_meat.png`, `cooked_buffalo_meat.png`, and the block tiles `fresh_cheese`,
