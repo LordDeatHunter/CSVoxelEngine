@@ -75,6 +75,9 @@ public static class JungleShrineConfig
     /// <summary>Seconds between two rows of the doors sinking into the floor.</summary>
     public const float DoorRowSeconds = 0.55f;
 
+    /// <summary>Seconds one heave at the lower door's bolt takes; clicks before it is over do nothing.</summary>
+    public const float HeaveSeconds = 0.6f;
+
     // --- Its simulation (JungleShrineManager) ---
 
     public const float ScanSeconds = 1.5f;
