@@ -52,11 +52,12 @@ internal sealed class ShorePass : IDisposable
         return texture;
     }
 
-    /// <summary>The one-time part: the units of the textures. The program must be bound.</summary>
+    /// <summary>The one-time part: the units of the textures and what never changes. The program must be bound.</summary>
     internal static void Init(Shader program)
     {
         program.SetUniform("uShoreMap", MapUnit);
         program.SetUniform("uShoreLevel", LevelUnit);
+        program.SetUniform("uShoreSheetLift", ShoreConfig.SheetLiftBlocks);
     }
 
     /// <summary>Follows the world for this frame, before <see cref="RenderManager.BeginFrame"/>, which forgets the unit this binds on.</summary>

@@ -70,6 +70,8 @@ out float fTip; // how far out from its part's pivot the vertex is, 1 at the par
 struct EntityInstance { mat4 model; mat4 mvp; vec4 lightAlpha; vec4 statusTint; vec4 championAura; vec4 look; vec4 paint; vec4 wither; vec4 dissolve; vec4 edge; };
 layout (std430, binding = 3) readonly buffer EntityInstances { EntityInstance instances[]; };
 uniform int uInstanced;
+// 1 on the sheet a wave spills onto the land (ShorePass), which the fragment stage shapes
+uniform int uShoreSheet;
 #define TO_WORLD(p) ((entityModel * vec4((p), 1.0)).xyz)
 #endif
 uniform float uTime;
@@ -157,6 +159,7 @@ uniform vec4 uShoreEye;                       // the eye's x and z, and where th
 uniform float uShoreSwell;                    // 1, and more in bad weather
 uniform vec4 uShoreWaves[MaxShoreFluids];     // seconds from wave to wave, blocks out it rises, blocks in it spills, crest height
 uniform vec4 uShoreWash[MaxShoreFluids];      // the shares of that time by which it is at the edge and back again, foam
+uniform float uShoreSheetLift;                // how far over the land the sheet a wave spills lies
 
 struct Shore {
     float dist;      // blocks to the edge: above 0 out on the fluid, under 0 in on the land; the corners rounded
@@ -411,6 +414,13 @@ void main() {
         float wFade = 1.0 - smoothstep(64.0, 160.0, distance(anchorW, uCameraPos));
         displaced.y += (isLava ? LavaWaveHeight(anchorW.xz, uTime)
                       : isOil ? OilWaveHeight(anchorW.xz, uTime) : WaveHeight(anchorW.xz, uTime)) * wFade;
+        // A wave coming in to a shore lifts the surface. At the edge it ends level with the sheet that spills over the land
+        Shore shore = ShoreAt(anchorW.xz);
+        if (shore.strength > 0.0 && abs(anchorW.y - shore.level - 1.0) < 0.5) {
+            float crest = ShoreLift(ShoreWaveAt(shore, anchorW.xz, 0.0), shore, shore.dist);
+            float top = shore.level + 1.0 + uShoreSheetLift - (anchorW.y - vPosition.y);
+            displaced.y = mix(displaced.y + crest, min(displaced.y + crest, top), shore.spill * (1.0 - smoothstep(0.5, 1.5, shore.dist)));
+        }
         // A stir's heave is a function of world XZ too, so the skin holds; a lift stops just short of the cell's top,
         // where footing level with the cell would otherwise show a seam
         if (isLava && uLavaStirCount > 0) {
@@ -501,6 +511,12 @@ void main() {
     fSun = entityLight.x;
     fBlock = entityLight.y;
     fBlockTint = uBlockLightPalette[int(entityLight.z)];
+    if (uShoreSheet != 0) {
+        // The sheet lies over many cells, each with its own light (ShoreSheetMesh)
+        fSun = vSun;
+        fBlock = vBlock;
+        fBlockTint = uBlockLightPalette[(vNormalBits >> 6u) & 7u];
+    }
 #endif
     // uModel is a pure translation for chunks/LOD, so the normal is unchanged.
     // The mesher packs the face as a 0..5 index (Chunk.CubeFaces order) in bits 0-2 and
