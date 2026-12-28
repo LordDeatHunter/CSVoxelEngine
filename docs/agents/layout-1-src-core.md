@@ -428,6 +428,7 @@ OpenGLTest/
       GardenBossConfig.cs      # the Lost Garden's bosses: bodies, hearts, damage by side, pace, every attack's tell and reach, the boulder fall
       GardenDeathConfig.cs     # the garden bosses' ends: when each part of the two scenes runs, their colors, dust, plants and spirit
       ForestEntConfig.cs       # the forest ent: where one stands, who raises it, its body, pace and every attack's reach
+      EntDeathConfig.cs        # the forest ent's end: when its crown turns, its eyes go out, moss takes it and it comes apart
       GaleraptorConfig.cs      # the galeraptor's body, flight, turns, enrage and every attack's tell, reach and damage
       HazardConfig.cs          # mobs keeping out of harm: the look ahead, the search's reach and budget, following a way round
       FireConfig.cs            # block fires: the wood and kindling burn defaults, the fire tick, spread chance, tries and vigor,
@@ -1199,7 +1200,9 @@ OpenGLTest/
         PendingList.cs         # things that happened, each taken once by whoever shows them
       Ents/                    # the forest ent (see "Forest ent" in tower-and-bosses.md)
         ForestEnt.cs           # the body: a tree asleep, its place, walking, its clips and gait, what hurts it, the wire's stance
-        EntOak.cs              # GL-free: the grown oak it passes for asleep, a function of its foot cell; which leaves have room
+        EntOak.cs              # GL-free: the grown oak it passes for asleep, a function of its foot cell; which leaves have room, its
+                               #   younger ages, the order its crown comes off in
+        EntDecay.cs            # GL-free: what each part of a dead one looks like by the seconds since the killing blow
         EntOakMesh.cs          # GL-free: that oak through the chunk mesher, split into wood, leaves and fringe fins
         EntFight.cs            # its fight in the open (authoritative): who is near, stalking, each attack's marks, rage, the way home
         EntMove.cs             # its clips in attack-count order
