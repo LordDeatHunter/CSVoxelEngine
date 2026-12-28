@@ -2,6 +2,7 @@
   "name": "Giant Scarab",
   "description": "The desert's armored beetle, in its caves by day and out on the sand at night. Its shell turns most of a blow from the front.",
   "lore": "The horn charge is announced and runs straight. Step aside and the beetle stands winded for a moment, its soft back turned to you, which is when a blow counts in full.",
+  "mireProof": true,
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The armored beetle of the desert's caves, which walks the sand at night: it snaps up close, charges horn first

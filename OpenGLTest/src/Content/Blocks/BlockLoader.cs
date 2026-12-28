@@ -176,6 +176,7 @@ internal static class BlockLoader
         }
         var bodySurface = BlockFieldRules.ParseBodySurface(definition, renderer, fluid, solid, ground.MovementSpeed,
             collidesByHitbox, stack.StackMax, path);
+        var mire = MireParser.Parse(definition, renderer, solid, ground.MovementSpeed, collidesByHitbox, stack.StackMax, path);
 
         var type = new BlockType
         {
@@ -317,7 +318,8 @@ internal static class BlockLoader
             FluidFrays = definition.Flow?.Frays ?? false,
             FluidStill = definition.Flow?.Still ?? false,
             FluidRestores = definition.Flow?.Restores ?? false,
-            EyeFog = flowTuning.EyeFog,
+            Mire = mire,
+            EyeFog = flowTuning.EyeFog ?? mire?.Murk,
             OnBreak = onBreak,
             LootTable = fluid ? LootTable.None : ResolveLoot(name, definition.Loot, path),
             Hitboxes = hitboxes ?? [BlockHitbox.FullCube],
@@ -377,6 +379,7 @@ internal static class BlockLoader
         BlockType.BounceById[id] = type.Bounces;
         BlockType.SoftLandingById[id] = type.SoftLanding;
         BlockType.SinkById[id] = type.Sink;
+        BlockType.MireById[id] = type.Mire;
         BlockType.BlocksSightById[id] = type.BlocksSight;
         BlockType.UntargetableById[id] = !type.Targetable;
         BlockType.ContactById[id] = type.Contact;

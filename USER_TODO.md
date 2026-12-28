@@ -572,6 +572,13 @@ over a hand-edited file.
   yours and with no generator behind them: redraw or keep. Keep the 32x32 canvas, a one-texel outline.
   The sap extractor (`items/sap_extractor.png`) is chosen and final.
 
+### Quicksand and deep mud
+
+- [ ] **Quicksand, deep mud** - `blocks/quicksand.png` (your `sand.png` grain on a darker, wetter ramp of six under one slow
+  swirl) and `blocks/deep_mud.png` (your `mud.png` grain two steps darker with a dull wet sheen and three slow bubbles), 32x32
+  from `tools/generate-mire-art.py`. Redraw, then delete the script. Keep both opaque and tiling on both axes, and the quicksand
+  close enough to the sand that only a careful look tells them apart.
+
 ### Oil and plastic
 
 - [ ] **Oil, tar sand, plastic bar** - `blocks/oil_still.png` (the oil fluid's tile: close near-black

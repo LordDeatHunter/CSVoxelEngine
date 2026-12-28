@@ -83,6 +83,11 @@ public sealed class EntityDefinition
     /// their damage nor their effect reaches it (the lost garden's own mobs and bosses). Omitted is false.</summary>
     public bool ThornProof { get; set; }
 
+    /// <summary>Whether this entity never sinks into quicksand or deep mud (a block's <c>mire</c>): the natives of the
+    /// desert, the swamp and the jungle, who know where to step. Flyers, slimes and crawlers never do, nor does an
+    /// <see cref="Ambient"/> critter (too light) or a <see cref="Fixture"/>, which need not say so. Omitted is false.</summary>
+    public bool MireProof { get; set; }
+
     /// <summary>Whether this entity is pure ambience (a pollen mote, a firefly): no health, never hurt, never
     /// hit-tested by a swing, a throw or a spell, no healthbar. Needs no <c>loot</c>. Omitted is false.</summary>
     public bool Ambient { get; set; }

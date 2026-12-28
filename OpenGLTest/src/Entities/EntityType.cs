@@ -90,6 +90,10 @@ public sealed class EntityType
     /// default.</summary>
     public bool ThornProof { get; init; }
 
+    /// <summary>Whether quicksand and deep mud (<see cref="Mires.MireRules"/>) carry this entity like any ground. False by
+    /// default.</summary>
+    public bool MireProof { get; init; }
+
     /// <summary>Whether the kind is pure ambience (the entity file's <c>ambient</c>): <see cref="Mob.IsAmbient"/>.
     /// False by default.</summary>
     public bool Ambient { get; init; }

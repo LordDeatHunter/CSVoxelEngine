@@ -1,0 +1,84 @@
+{
+  // Quicksand and deep mud (docs/agents/player-systems.md, "Quicksand and deep mud"): VOXEL_TIME=147, about two minutes, on a flat
+  // test world (ground 13); once more with VOXEL_RENDERER=vulkan. Shots land in visual/sinking-ground/.
+  // pools: quicksand in sand on the left, deep mud in mud on the right. mobs: a boar and a goblin sunk in, a camel standing on top.
+  // For each pool: *_calm (chest deep after standing), *_out (walked slowly to the bank and up onto it), *_under (jumping until the
+  // head is under: the murk and the air bubbles), *_saved (walked out from the bottom).
+  // items: dropped items going under. dug: a pit's side opened, the mire standing in a wall and not flowing.
+  "testWorld": {
+    "floor": { "top": 13, "thickness": 8 },
+    "shapes": [
+      { "shape": "box", "block": "block/sand", "min": [132, 8, 262], "max": [150, 13, 280] },
+      { "shape": "cylinder", "block": "block/quicksand", "center": [141, 271], "y": [10, 13], "radius": 3 },
+      { "shape": "box", "block": "block/mud", "min": [156, 8, 262], "max": [174, 13, 280] },
+      { "shape": "cylinder", "block": "block/deep_mud", "center": [165, 271], "y": [11, 13], "radius": 3 }
+    ]
+  },
+  "output": "visual/sinking-ground",
+  "steps": [
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "creative", "on": true },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [153.5, 24.6, 286.5], "yaw": -90, "pitch": -38 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "pools", "hideHud": true },
+    { "op": "teleport", "pos": [141.5, 17.6, 277.5], "yaw": -90, "pitch": -35 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "quicksand_close", "hideHud": true },
+    { "op": "teleport", "pos": [165.5, 17.6, 277.5], "yaw": -90, "pitch": -35 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "mud_close", "hideHud": true },
+
+    { "op": "spawn", "entity": "boar", "pos": [140, 14.2, 271] },
+    { "op": "spawn", "entity": "goblin", "pos": [142, 14.2, 269] },
+    { "op": "spawn", "entity": "camel", "pos": [141, 14.2, 273] },
+    { "op": "teleport", "pos": [141.5, 17.2, 278.5], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "mobs", "hideHud": true },
+    { "op": "chat", "action": "type", "text": "/killmobs all" },
+    { "op": "chat", "action": "send" },
+
+    { "op": "drop", "block": "block/oak_log", "count": 3, "pos": [141.5, 14.6, 271.5] },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "items", "hideHud": true },
+    { "op": "setblock", "pos": [141, 13, 275], "block": "air" },
+    { "op": "setblock", "pos": [141, 12, 275], "block": "air" },
+    { "op": "setblock", "pos": [141, 13, 276], "block": "air" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "dug", "hideHud": true },
+    { "op": "setblock", "pos": [141, 12, 275], "block": "block/sand" },
+    { "op": "setblock", "pos": [141, 13, 275], "block": "block/sand" },
+    { "op": "setblock", "pos": [141, 13, 276], "block": "block/sand" },
+    { "op": "creative", "on": false },
+    { "op": "teleport", "pos": [141.5, 15.7, 271.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "quicksand_calm" },
+    { "op": "walk", "keys": ["W"], "seconds": 6.5 },
+    { "op": "look", "yaw": 90, "pitch": -25 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "quicksand_out" },
+    { "op": "teleport", "pos": [141.5, 15.7, 271.5], "yaw": -90, "pitch": -12 },
+    { "op": "walk", "keys": ["Space"], "seconds": 7 },
+    { "op": "screenshot", "name": "quicksand_under" },
+    { "op": "walk", "keys": ["W"], "seconds": 11 },
+    { "op": "look", "yaw": 90, "pitch": -25 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "quicksand_saved" },
+
+    { "op": "teleport", "pos": [165.5, 15.7, 271.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "mud_calm" },
+    { "op": "walk", "keys": ["W"], "seconds": 8.5 },
+    { "op": "look", "yaw": 90, "pitch": -25 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "mud_out" },
+    { "op": "teleport", "pos": [165.5, 15.7, 271.5], "yaw": -90, "pitch": -12 },
+    { "op": "walk", "keys": ["Space"], "seconds": 11 },
+    { "op": "screenshot", "name": "mud_under" },
+    { "op": "walk", "keys": ["W"], "seconds": 12 },
+    { "op": "look", "yaw": 90, "pitch": -25 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "mud_saved" }
+  ]
+}

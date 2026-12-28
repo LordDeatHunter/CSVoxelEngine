@@ -44,9 +44,11 @@ public static class HarmProbe
     }
 
     /// <summary>Whether the cell at (<paramref name="x"/>, <paramref name="y"/>, <paramref name="z"/>) or the one over it
-    /// would hurt an ordinary mob (<see cref="MobHarm.Ordinary"/>), or the ground under it burns: no mob is spawned there.</summary>
+    /// would hurt an ordinary mob (<see cref="MobHarm.Ordinary"/>), or the ground under it burns or is a mire: no mob is
+    /// spawned there.</summary>
     public static bool IsHarmfulGround(ChunkManager chunks, int x, int y, int z) =>
-        Hurts(MobHarm.Ordinary, HazardBody.StandingIn(x, y, z), 0.4f, 2f, chunks);
+        Hurts(MobHarm.Ordinary, HazardBody.StandingIn(x, y, z), 0.4f, 2f, chunks)
+        || BlockType.MireOf(chunks.GetBlockGlobal(x, y - 1, z)) != null;
 
     /// <summary>
     /// What a walker whose feet are in the cells at <paramref name="level"/> finds in the column at
@@ -61,6 +63,7 @@ public static class HarmProbe
         if (!chunks.TryGetCell(cx, level, cz, out var id, out _)) return new Footing(FootingKind.Drop, level);
         if (BlockType.IsSolid(id))
         {
+            if (harm.InCell(id)) return new Footing(FootingKind.Harmful, level + 1);
             if (!chunks.TryGetCell(cx, level + 1, cz, out var above, out _) || BlockType.IsSolid(above))
                 return new Footing(FootingKind.Wall, level);
             return new Footing(harm.InCell(above) ? FootingKind.Harmful : FootingKind.Open, level + 1);
@@ -72,7 +75,7 @@ public static class HarmProbe
         {
             var y = level - 1 - drop;
             if (!chunks.TryGetCell(cx, y, cz, out id, out _)) return new Footing(FootingKind.Drop, level);
-            if (BlockType.IsSolid(id)) return new Footing(FootingKind.Open, level - drop);
+            if (BlockType.IsSolid(id)) return new Footing(harm.InCell(id) ? FootingKind.Harmful : FootingKind.Open, level - drop);
             if (harm.InCell(id)) return new Footing(FootingKind.Harmful, y);
             if (!BlockType.HoldsFluid(id)) continue;
             return BurningFluid.Is(id) && drop > 0

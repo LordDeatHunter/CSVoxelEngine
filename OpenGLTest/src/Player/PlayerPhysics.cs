@@ -4,6 +4,7 @@ using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
+using VoxelEngine.Mires;
 using VoxelEngine.Player.Dodge;
 using VoxelEngine.Player.Grapple;
 using VoxelEngine.Player.Ledge;
@@ -119,6 +120,8 @@ internal sealed class PlayerPhysics
     // Flight's own vertical speed, and whether the body flew last frame (a fall goes on from it once flight ends)
     private float _flightClimb;
     private bool _wasFlying;
+    // Whether the last frame's walk was stopped by something solid: in a mire, what the body works its way up
+    private bool _againstWall;
     // The unit (x, z) heading the dodge in progress carries the body along, fixed as it starts
     private Vector2 _dodgeHeading;
 
@@ -244,7 +247,9 @@ internal sealed class PlayerPhysics
         var guarding = (camera.Guard?.IsRaised == true || camera.ChargingHeavy) && !camera.IsFlying;
         // A drawn bow or slingshot, or a throw being wound up, walks slowly and never sprints too
         var aimingCharge = camera.ThrowCharge.HasValue && !camera.IsFlying;
-        var sprinting = camera.SprintHeld && (camera.IsFlying || keyboard.IsKeyPressed(Key.W))
+        // Ground that swallows the body (quicksand): no sprint, swim, dodge or crouch edge in it, only its own sinking
+        var mire = camera.IsFlying ? null : PlayerBodyProbe.MireAt(camera.Position, chunkManager);
+        var sprinting = camera.SprintHeld && mire == null && (camera.IsFlying || keyboard.IsKeyPressed(Key.W))
                         && (staminaFree || camera.Stamina?.CanSprint != false) && !guarding && !aimingCharge;
         var moveSpeed = BaseSpeed * (sprinting ? (camera.IsFlying ? FlyBoostMultiplier : SprintMultiplier) : 1f);
         var direction = camera.IsOrbit ? camera.ViewDirection : camera.GetForwardVector();
@@ -297,9 +302,9 @@ internal sealed class PlayerPhysics
         // Creative mode on foot swims like survival. Floating and swimming stroke; wading (under
         // half the body in, a one-block pool) walks, slowed, and jumps as on land.
         var phase = camera.WaterPhase;
-        var swimming = camera.IsInWater && !camera.IsFlying
+        var swimming = camera.IsInWater && !camera.IsFlying && mire == null
                        && (phase >= WaterPhase.Float || (_swimLatched && !camera.IsGrounded));
-        var wading = camera.IsInWater && !camera.IsFlying && !swimming;
+        var wading = camera.IsInWater && !camera.IsFlying && !swimming && mire == null;
         if (camera.IsFlying || camera.IsGrounded && !swimming)
             _swimLatched = false;
         else if (swimming)
@@ -328,7 +333,7 @@ internal sealed class PlayerPhysics
         // A fresh Space press with back held alone, or with sprint held and a side key (with or without back), is a
         // dodge, not a jump: a slide along the ground that way, through which no blow lands (PlayerDodge)
         if (spaceEdge && camera.IsGrounded && !camera.IsFlying && !camera.IsInWater && !camera.IsOrbit && !sneaking
-            && !guarding
+            && !guarding && mire == null
             && DodgeRules.DirectionOf(keyboard.IsKeyPressed(Key.W), keyboard.IsKeyPressed(Key.S),
                 keyboard.IsKeyPressed(Key.A), keyboard.IsKeyPressed(Key.D),
                 sprinting: camera.SprintHeld && (staminaFree || camera.Stamina?.CanSprint != false)) is { } dodgeDirection
@@ -362,7 +367,7 @@ internal sealed class PlayerPhysics
         if (aimingCharge) moveSpeed *= PlayerConfig.ChargeMoveFactor;
         // Pass-through blocks scale the walk instead of blocking it; flight is noclip.
         // A slowing status effect (frostburn) or the cold scales the same way, the slower of the two; flight ignores them.
-        camera.SetMovementFactor(BlockMoveFactor(camera, chunkManager));
+        camera.SetMovementFactor(PlayerBodyProbe.MoveFactor(camera.Position, chunkManager));
         // A self cast's quickening (a ward's speed factor) lifts the walk on top of whatever slows it
         var statusFactor = Math.Min(camera.Effects?.MoveFactor ?? 1f, camera.ClimateMoveFactor)
                            * (camera.Effects?.Ward.SpeedFactor ?? 1f);
@@ -415,7 +420,7 @@ internal sealed class PlayerPhysics
         }
         else if (camera.IsGrounded)
         {
-            camera.SetGroundFriction(SampleGroundFriction(camera, chunkManager));
+            camera.SetGroundFriction(PlayerBodyProbe.GroundFriction(camera.Position, chunkManager));
             accelRate = GroundAccelRate(camera.GroundFriction);
         }
         else
@@ -510,6 +515,23 @@ internal sealed class PlayerPhysics
             IsClimbing = true;
             frameMovement.Y = _verticalVelocity * deltaTime;
         }
+        else if (mire is { } held)
+        {
+            if (MireRules.CanJump(held, _verticalVelocity) && camera.IsGrounded && spaceDown && !_jumpAwaitsRelease && PayJump(camera, staminaFree))
+            {
+                _verticalVelocity = JumpSpeed * JumpFactor(camera) * held.Profile.Jump;
+                JumpCount++;
+            }
+            else
+            {
+                var effort = spaceDown || camera.SprintHeld && moving ? MireEffort.Struggle
+                    : moving && _againstWall ? MireEffort.Climb
+                    : moving && !sneaking ? MireEffort.Walk
+                    : MireEffort.Still;
+                _verticalVelocity = MireRules.VerticalSpeed(held, effort, PlayerHeight, _verticalVelocity, Gravity, deltaTime);
+            }
+            frameMovement.Y = _verticalVelocity * deltaTime;
+        }
         else
         {
             // A dodge stays down in its slide: no jump of either kind starts until it is over
@@ -553,7 +575,7 @@ internal sealed class PlayerPhysics
         // creeps up to the edge, walks along one at full speed and only tips off if it keeps pushing. Only the
         // frame's move is scaled, not the velocity, so the slowdown is the same at every frame rate. Jumping,
         // flying, swimming and climbing are not grounded walking and skip it.
-        if (sneaking && camera.IsGrounded && !swimming && !IsClimbing)
+        if (sneaking && camera.IsGrounded && !swimming && !IsClimbing && mire == null)
         {
             var edgeStart = camera.Position;
             frameMovement.X *= CrouchEdge.SpeedFactor(edgeStart, 0, frameMovement.X, chunkManager);
@@ -562,6 +584,7 @@ internal sealed class PlayerPhysics
         var afterX = BodyCollision.MoveOnAxis(camera.Position, frameMovement.X, 0, chunkManager, out var collidedX);
         var afterZ = BodyCollision.MoveOnAxis(afterX, frameMovement.Z, 2, chunkManager, out var collidedZ);
         camera.SetPosition(afterZ);
+        _againstWall = collidedX || collidedZ;
 
         // Auto-step: on foot and grounded, a low ledge is climbed instead of stopping the
         // move — sprinting clears a full block, walking only half. The raised attempt replays
@@ -632,6 +655,9 @@ internal sealed class PlayerPhysics
 
         if (frameMovement.Y <= 0f)
             HoldInSinkLayer(camera, chunkManager, feetBefore, deltaTime);
+        // A mire carries the body, still or working its way up a bank; only a jump out of it leaves the ground
+        if (mire is { } around && (_verticalVelocity <= 0f || !MireRules.CanJump(around)))
+            camera.SetGrounded(true);
 
         RidePlatform(camera, platforms, chunkManager, feetBefore, deltaTime);
         var tethered = Velocity;
@@ -712,7 +738,7 @@ internal sealed class PlayerPhysics
         glide.Tick(deltaTime);
         if (camera.GearGlide is not { } wing || camera.IsFlying || camera.IsGrounded || inWater || dodging
             || !glide.IsOpen && !opens || PlayerBodyProbe.OnClimbable(camera.Position, chunks)
-            || BlockMoveFactor(camera, chunks) < 1f || BodyCollision.BodyCollides(camera.Position, chunks))
+            || PlayerBodyProbe.MoveFactor(camera.Position, chunks) < 1f || BodyCollision.BodyCollides(camera.Position, chunks))
         {
             glide.Fold();
             return false;
@@ -891,12 +917,13 @@ internal sealed class PlayerPhysics
         _waterFlow = flowCells > 0 ? flowSum / flowCells : Vector3.Zero;
         camera.SetInWater(inWater);
         var (eyeX, eyeY, eyeZ) = position.BlockCell();
-        camera.SetEyeInWater(PlayerBodyProbe.EyeInFluid(position, chunkManager, out var eyeFluid));
-        camera.SetEyeFluid(eyeFluid);
+        var eyeWet = PlayerBodyProbe.EyeInFluid(position, chunkManager, out _);
+        camera.SetEyeInWater(PlayerBodyProbe.EyeCovered(position, chunkManager, out var eyeCover));
+        camera.SetEyeFluid(eyeCover);
 
         camera.UpdateEyeWaterSurface(chunkManager, eyeX, eyeY, eyeZ);
         var share = WaterImmersion.Share(feetY, surfaceTop);
-        camera.SetImmersion(share, WaterImmersion.PhaseOf(share, camera.IsEyeInWater));
+        camera.SetImmersion(share, WaterImmersion.PhaseOf(share, eyeWet));
 
         // Lava burns on body contact, not just eye contact: a wade through a shallow pool
         // keeps the eye dry but still has to hurt. The one rule lives in PlayerBodyProbe, which
@@ -905,64 +932,12 @@ internal sealed class PlayerPhysics
         camera.SetFluidSwimFactor(PlayerBodyProbe.SwimFactor(position, chunkManager));
     }
 
-    /// <summary>
-    /// Movement speed multiplier from the pass-through blocks the body currently occupies: the
-    /// smallest <see cref="BlockType.MovementSpeedOf"/> among them, or 1 when none. A block with a
-    /// positive movement speed does not collide (see <see cref="BodyCollision.BodyCollides"/>) but scales the
-    /// player's speed while they wade through it, so leaves slow a walk without stopping it.
-    /// </summary>
-    private float BlockMoveFactor(Camera camera, ChunkManager chunkManager)
-    {
-        var position = camera.Position;
-        var min = new Vector3(position.X - PlayerRadius, position.Y - EyeHeight, position.Z - PlayerRadius);
-        var max = new Vector3(position.X + PlayerRadius, position.Y - EyeHeight + PlayerHeight, position.Z + PlayerRadius);
-        VoxelCoords.CellRange(min, max, out var minX, out var minY, out var minZ, out var maxX, out var maxY, out var maxZ);
-
-        var factor = 1f;
-        for (var x = minX; x <= maxX; x++)
-        for (var y = minY; y <= maxY; y++)
-        for (var z = minZ; z <= maxZ; z++)
-        {
-            var speed = BlockType.MovementSpeedOf(chunkManager.GetBlockGlobal(x, y, z));
-            if (speed > 0f && speed < factor)
-                factor = speed;
-        }
-
-        return factor;
-    }
-
     internal static float GroundAccelRate(float friction)
     {
         var clamped = Math.Clamp(friction, 0f, 1f);
         var tau = GroundMinResponse + (1f - clamped) * GroundSlideScale;
         tau = Math.Clamp(tau, GroundMinResponse, GroundSlideScale);
         return Math.Clamp(1f / tau, 0.1f, 50f);
-    }
-
-    private float SampleGroundFriction(Camera camera, ChunkManager chunkManager)
-    {
-        var position = camera.Position;
-        var feetY = position.Y - EyeHeight;
-        var groundY = MathUtils.FloorToInt(feetY - 0.02f);
-        var minX = MathUtils.FloorToInt(position.X - PlayerRadius);
-        var maxX = MathUtils.FloorToInt(position.X + PlayerRadius);
-        var minZ = MathUtils.FloorToInt(position.Z - PlayerRadius);
-        var maxZ = MathUtils.FloorToInt(position.Z + PlayerRadius);
-
-        var friction = BlockType.DefaultFriction;
-        var found = false;
-        for (var x = minX; x <= maxX; x++)
-        for (var z = minZ; z <= maxZ; z++)
-        {
-            var id = chunkManager.GetBlockGlobal(x, groundY, z);
-            if (!BlockType.IsSolidCell(id, chunkManager.GetStateGlobal(x, groundY, z))) continue;
-            var candidate = BlockType.FrictionOf(id);
-            if (!found || candidate < friction)
-                friction = candidate;
-            found = true;
-        }
-
-        return found ? friction : BlockType.DefaultFriction;
     }
 
     /// <summary>

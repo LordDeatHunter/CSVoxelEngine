@@ -13,6 +13,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Juice;
+using VoxelEngine.Mires;
 using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Heave;
 using VoxelEngine.Particles.LavaStirs;
@@ -121,6 +122,7 @@ internal sealed class AmbientEffects
         if (!serverMode)
         {
             _scalds = new WaterScaldEffects(world, chunkManager, fire);
+            _mires = new MireEffects(chunkManager, world.Sounds, debris);
             _quenches = new HotMetalQuenchEffects(world, chunkManager, fire, debris);
         }
     }
@@ -580,6 +582,9 @@ internal sealed class AmbientEffects
     /// lava itself (<see cref="LavaStirField"/>).</summary>
     internal LavaStirSystem LavaStirs { get; } = new();
 
+    // The sounds and clods of bodies in quicksand and deep mud; null on a headless server
+    private readonly MireEffects? _mires;
+
     // The local player's water-splash memory (its swim state, Camera.IsInWater)
     private readonly WaterSplashTracker _playerSplash = new();
 
@@ -605,6 +610,7 @@ internal sealed class AmbientEffects
         if (_serverMode)
             return;
         Ripples.Update(deltaTime);
+        _mires?.Update(Camera, _world.RemotePlayers, _mobs);
         var feet = Camera.Position - new Vector3(0f, Camera.EyeHeight, 0f);
         SoundSplash(WaterSplash.Track(_playerSplash, feet, deltaTime, 1f,
             _chunkManager, _debris, inWater: Camera.IsInWater, ripples: Ripples), feet, 1f, _playerSplash.InWater);

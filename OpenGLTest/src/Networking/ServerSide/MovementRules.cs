@@ -39,7 +39,7 @@ namespace VoxelEngine.Networking.ServerSide;
 /// may climb a bounce's apex more, and a queued knockback lift (<see cref="MovementState.GrantLift"/>)
 /// its own climb, for <see cref="NetworkConfig.NetLiftCreditSeconds"/>.</item>
 /// <item>Without the flight flag, a body its status effects slow (<paramref name="slowFactor"/> of
-/// <see cref="Judge"/> below 1) may cover horizontally no more than its slowed pace allows
+/// <see cref="Judge"/> below 1) or a mire holds (<see cref="PlayerBodyProbe.MireAt"/>) may cover horizontally no more than its slowed pace allows
 /// (<see cref="SlowedWithinBudget"/>); a move past it is <see cref="MoveVerdict.Clamped"/> to what is left, so a
 /// client that ignores its own slowdown is held to it.</item>
 /// </list>
@@ -104,6 +104,9 @@ public static class MovementRules
             return verdict;
         }
 
+        // A body in quicksand or deep mud keeps to the pace that leaves it, unless a rope pulls it
+        if (grapple == null && PlayerBodyProbe.MireAt(from, chunks) is { } mire && PlayerBodyProbe.MireAt(bounded, chunks) != null)
+            slowFactor = MathF.Min(slowFactor, 1f) * mire.Pace;
         if (!SlowedWithinBudget(from, ref bounded, delta, slowFactor, gearFactor, PlayerBodyProbe.InWater(bounded, chunks),
                 state))
         {

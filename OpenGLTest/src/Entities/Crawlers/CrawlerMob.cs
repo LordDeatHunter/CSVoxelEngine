@@ -57,6 +57,10 @@ public abstract class CrawlerMob : CaveMob
     /// <inheritdoc />
     protected override float JumpSpeed => 0f;
 
+    // Its legs span what would swallow a walker
+    /// <inheritdoc />
+    protected override bool SinksInMire => false;
+
     // It turns along the surface it is on, not about the world's up
     /// <inheritdoc />
     protected override bool FacesTarget => false;

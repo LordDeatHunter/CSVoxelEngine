@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Mires;
 using VoxelEngine.Player;
 using VoxelEngine.Status;
 
@@ -8,7 +9,7 @@ namespace VoxelEngine.Entities.Hazards;
 
 /// <summary>
 /// What the world does to one mob's body each frame, in the authoritative simulation only (<see cref="Mob.UpdateHazards"/>):
-/// lava, water to a kind it hurts, a head stuck in a block and thorns, each only where <see cref="Mob.Harm"/> says it
+/// lava, water to a kind it hurts, a head stuck in a block or under a mire and thorns, each only where <see cref="Mob.Harm"/> says it
 /// hurts. All but the thorns cost a share of the mob's full health per tick spent in them, and leaving clears the partial
 /// tick, so a brush never eats an instant hit.
 /// </summary>
@@ -36,7 +37,8 @@ internal sealed class MobHazards(Mob mob)
         Bite(ref _soakedTimer, living && harm.Water && !inWater && MobWater.IsSoaked(mob), deltaTime,
             MobConfig.MobSoakedTickSeconds, MobConfig.MobSoakedDamageShare);
 
-        Bite(ref _suffocationTimer, living && suffocates && BodyCollision.HeadStuck(breathPoint, chunks), deltaTime,
+        Bite(ref _suffocationTimer, living && suffocates
+                && (BodyCollision.HeadStuck(breathPoint, chunks) || harm.Mire && MireContact.Covers(breathPoint, chunks, out _)), deltaTime,
             MobConfig.MobSuffocationTickSeconds, MobConfig.MobSuffocationDamageShare);
         UpdateContact(deltaTime, chunks, living && harm.Thorns);
     }

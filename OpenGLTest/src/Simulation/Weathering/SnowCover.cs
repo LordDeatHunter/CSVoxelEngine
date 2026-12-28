@@ -25,7 +25,7 @@ public static class SnowCover
     /// </summary>
     public static bool CarriesSnow(ushort id, byte state, ChunkManager chunks, int x, int y, int z)
     {
-        if (id == 0 || BlockType.ById[id] is not { } type || ShedsSnow(type)) return false;
+        if (id == 0 || BlockType.ById[id] is not { } type || type.Mire != null || ShedsSnow(type)) return false;
         return TreeGenerator.IsLeaf(id) || BlockShape.FillsCellTop(id, state, chunks, x, y, z);
     }
 
