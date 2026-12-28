@@ -1,7 +1,7 @@
 export const meta = {
   name: 'quick',
   description: 'Lean workflow: one Opus agent plans and implements in a single context, one Sonnet agent builds, runs targeted tests and films the change, one Opus fix round only on failure',
-  whenToUse: 'Most CSVoxelEngine changes touching roughly 1-6 files with a testable or visible result: a feature slice, a fix, a tuning change, a new content batch. 2 agents on the happy path (3-4 on failure). If the task is bigger or the design is unclear the do agent stops and says so: then use plan-and-implement-lite or plan-and-implement. Pass the task as args: a string, or {task, extraContext?, fullTests?}. fullTests runs the whole suite instead of only the touched areas. No commits are made.',
+  whenToUse: 'Most CSVoxelEngine changes touching roughly 1-6 files with a testable or visible result: a feature slice, a fix, a tuning change, a new content batch. 2 agents on the happy path (3-4 on failure). If the task is bigger or the design is unclear the do agent stops and says so: then split it into quick-sized slices, or do it directly in the main session. Pass the task as args: a string, or {task, extraContext?, fullTests?}. fullTests runs the whole suite instead of only the touched areas. No commits are made.',
   phases: [
     { title: 'Do', detail: 'One Opus agent plans and implements, updates docs, writes the test and the scenario', model: 'opus' },
     { title: 'Verify', detail: 'Sonnet builds, runs the targeted tests and films the visual check', model: 'sonnet' },
@@ -37,7 +37,7 @@ const TASK = `TASK:\n${task}${extraContext ? `\n\nADDITIONAL CONTEXT FROM THE US
 const DO_SCHEMA = {
   type: 'object',
   properties: {
-    tooBig: { type: 'boolean', description: 'true if the task needs more than ~6 files, touches several areas, or has an unclear design: you changed NOTHING and the user should run plan-and-implement-lite or plan-and-implement' },
+    tooBig: { type: 'boolean', description: 'true if the task needs more than ~6 files, touches several areas, or has an unclear design: you changed NOTHING and the user should split it or do it directly' },
     tooBigReason: { type: 'string', description: 'with tooBig: why, and a one-paragraph sketch of how to split or approach it' },
     summary: { type: 'string', description: 'what you changed and why, 3-8 sentences' },
     filesChanged: { type: 'array', items: { type: 'string' } },
@@ -80,7 +80,7 @@ const DO_ROLE = `You are the single engineer on this task. You plan and implemen
 
 Process:
 1. Orient cheaply: use the topic index in AGENTS.md, grep the docs for the section that owns the area, read that section (ranges only) and the 1-3 source files involved. Do not survey the codebase.
-2. Decide the design. If the task needs more than about 6 files, spans several areas, or its design is genuinely unclear, change NOTHING: return tooBig=true with the reason and a sketch (the user will run plan-and-implement-lite or plan-and-implement).
+2. Decide the design. If the task needs more than about 6 files, spans several areas, or its design is genuinely unclear, change NOTHING: return tooBig=true with the reason and a sketch (the user will split it or do it directly).
 3. Implement. Follow AGENTS.md's non-negotiables and standing rules (namespaces mirror folders, American English, no dead code, early returns, constants in Config/, new content as JSON). Use the relevant skill for block-edit paths, shaders and content.
 4. Tests: most changes need none. Add one only for something critical (AGENTS.md, "Few tests, only for what matters"), never a constant or layout pin.
 5. Docs, in the same change: edit the docs/agents/ section that owns what you changed (and its layout-*.md line if a file was added, moved or removed); record any placeholder art in USER_TODO.md; tick or add the plans/ item if one exists for this work. Keep the edits minimal and in the surrounding style. Do not touch AGENTS.md unless the index, a non-negotiable or a standing rule changed.
@@ -95,7 +95,7 @@ const done = await agent(`${REPO}\n\n${DO_ROLE}\n\n${TASK}`,
 if (!done) throw new Error('The do agent returned nothing')
 if (done.tooBig) {
   log(`Too big for quick: ${done.tooBigReason}`)
-  return { status: 'too-big', reason: done.tooBigReason, nextStep: 'run plan-and-implement-lite (mid-sized) or plan-and-implement (large or unclear design) with this task and the sketch as extraContext' }
+  return { status: 'too-big', reason: done.tooBigReason, nextStep: 'split it into quick-sized slices, or do it directly in the main session, using the sketch as extraContext' }
 }
 
 // ---------------------------------------------------------------------------

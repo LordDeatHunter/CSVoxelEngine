@@ -333,6 +333,7 @@ OpenGLTest/
       DryingConfig.cs          # drying racks: the roof search, the air check, the crumbs of salt on a piece
       HeatConfig.cs            # hot metal: how long a cold piece takes to heat, its light
       FloraPushConfig.cs       # plants leaning away from bodies: how many bodies, reach, lean, press, easing
+      ShoreConfig.cs           # the shore field and its waves: fade distances, budget, the size a body needs, weather swell
       FishingConfig.cs         # fishing: the line's dangle and sag, the cast, the lure, attraction and the bite, the reel minigame
       StationDisplayConfig.cs  # how stations show what they hold: the quern input's seat floor, the clay shaping's
                                #   lump and piece sizes, squash, hit settle time and bits
@@ -1059,6 +1060,14 @@ OpenGLTest/
       Water/                   # deep-water and ocean fog, the underwater view ray, the wet waterline fresnel, sun glitter
         DeepWaterFog.cs        # the deep-water darkness curve: per-channel fog dim from the eye's depth, red first
         OpenWater.cs           # how open the water around a submerged eye is (probe share, weight), the ocean fog shade
+        Shores/                # where the shores round the eye are ("Shore waves" in rendering.md)
+          ShoreField.cs        # the wrapping map of tiles round the eye: finds the still surfaces, follows remeshes
+          ShoreSolver.cs       # a tile solved from the surfaces round it: distance to the edge, strength, spill
+          ShoreTile.cs         # one tile: its surfaces and its texels
+          ShoreColumn.cs       # one solved column
+          ShoreGround.cs       # what stands beside a surface: level land, a wall, or nothing for a wave
+          ShoreFluids.cs       # the fluids with waves and their numbers
+          ShoreProfile.cs      # how a fluid's waves go (flow.waves)
         WaterGoggles.cs        # what clear water sight (the goggles) changes: a farther wet fog, most of the deep-water dim lifted
         SurfaceFresnel.cs      # GL-free twin of the surface fresnel terms in test-fragment.glsl:
                                #   the shared Schlick helper the ore path reads

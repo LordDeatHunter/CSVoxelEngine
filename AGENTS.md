@@ -203,7 +203,7 @@ touch a file that violates one of them, fixing it is in scope.
 
 ## Workflows
 
-Three tiers, cheapest that fits (details in `.claude/workflows/README.md`): **direct** for small or well-scoped changes; `quick` for most 1-6 file changes with a testable or visible result (2-3 agents: one Opus does and one Sonnet builds, tests and films it; args `{task, extraContext?, fullTests?}`); `plan-and-implement-lite` for mid-sized work (roughly 2-6 files, design mostly clear: 4 Sonnet scouts, one Opus planner, 1-2 Opus implementers run sequentially, the last one builds, tests and self-reviews; args `{task, extraContext?, effort?: "medium"|"high", dryRun?}`); `plan-and-implement` for large, cross-cutting or design-unclear work (adds plan red-team, a verifier and an acceptance review, ~20 min / ~1M tokens). **Codebase scouting is always Sonnet** in every tier, and any agent you spawn by hand must pass `model` explicitly.
+Two tiers, cheapest that fits (details in `.claude/workflows/README.md`): **direct** for small or well-scoped changes; `quick` for most 1-6 file changes with a testable or visible result (2-3 agents: one Opus does and one Sonnet builds, tests and films it; args `{task, extraContext?, fullTests?}`). Larger work: split it into quick-sized slices, or do it directly in the main session one phase at a time. **Codebase scouting is always Sonnet**, and any agent you spawn by hand must pass `model` explicitly.
 
 ## Conventions
 

@@ -1611,6 +1611,34 @@ public sealed class BlockDefinition
         /// (lava, oil): it closes in to a few blocks and takes none of water's underwater look (no rays, no open water,
         /// no bubbles, no droplets); a glowing fluid's stays bright at night. Omitted: water's own fog.</summary>
         public float[]? EyeFog { get; set; }
+
+        /// <summary>The waves that run up the shores of a larger still body of this fluid
+        /// (<see cref="Effects.Water.Shores.ShoreProfile"/>). Omitted: none.</summary>
+        public WavesDefinition? Waves { get; set; }
+    }
+
+    /// <summary>The <c>flow.waves</c> object; every field is required.</summary>
+    public sealed class WavesDefinition
+    {
+        /// <summary>Seconds from one wave to the next.</summary>
+        public float? Every { get; set; }
+
+        /// <summary>How far out a wave rises, 1..6 blocks, and its seconds from there to the edge.</summary>
+        public float? From { get; set; }
+        public float? Approach { get; set; }
+
+        /// <summary>How far onto level land the strongest spills, 0..2 blocks, and its seconds up and back.</summary>
+        public float? Reach { get; set; }
+        public float? Wash { get; set; }
+
+        /// <summary>How high its crest stands, 0..0.25 blocks.</summary>
+        public float? Height { get; set; }
+
+        /// <summary>How much of it breaks into foam, 0..1.</summary>
+        public float? Foam { get; set; }
+
+        /// <summary>How far up a wall the strongest washes, 0..1.5 blocks.</summary>
+        public float? Climb { get; set; }
     }
 
     /// <summary>A block's random-tick behavior (<see cref="RandomTick"/>); see <c>RandomTickKind</c> for

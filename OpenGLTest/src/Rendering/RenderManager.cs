@@ -25,6 +25,7 @@ using VoxelEngine.Rendering.Geometry;
 using VoxelEngine.Rendering.Overlays;
 using VoxelEngine.Rendering.Overlays.Book;
 using VoxelEngine.Rendering.ScreenSpace;
+using VoxelEngine.Rendering.Shores;
 using VoxelEngine.Settings;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.UI;
@@ -438,6 +439,12 @@ public class RenderManager : IDisposable
     internal ChannelPass Channels { get; private set; }
     internal FluidSplashPass FluidSplashes { get; private set; }
 
+    /// <summary>The shores round the eye and the waves on them; updated before <see cref="BeginFrame"/>.</summary>
+    internal ShorePass Shores { get; private set; }
+
+    /// <summary>What the waves spill over the land.</summary>
+    internal ShoreSheetPass ShoreSheets { get; private set; }
+
     /// <summary>The slab that seals a burial chamber, while it slides.</summary>
     internal SealSlabPass SealSlab { get; private set; }
 
@@ -774,6 +781,8 @@ public class RenderManager : IDisposable
         Garden = new GardenPass(gl, this);
         Channels = new ChannelPass(gl, this);
         FluidSplashes = new FluidSplashPass(gl, this);
+        Shores = new ShorePass(gl);
+        ShoreSheets = new ShoreSheetPass(gl, this);
         SealSlab = new SealSlabPass(gl, this);
         ui = new UIRenderer(gl, textureAtlas, blockCubes, itemMeshes, atlasIsSrgb: true);
         (ui.Menu.Character.Figures, ui.Menu.Character.Rig) = (Players.Figures, Players.PlayerRig);
@@ -924,6 +933,7 @@ public class RenderManager : IDisposable
         program.SetUniform("uWaterFoamStrength", WaterRenderConfig.WaterFoamStrength);
         program.SetUniform("uWaterFoamColor", ColorSpace.SrgbToLinear(WaterRenderConfig.WaterFoamColor));
         RippleUniforms.Init(program);
+        ShorePass.Init(program);
         LavaStirUniforms.Init(program);
         // Hashed sun sparkles on the waves (WaterGlitter); 0 strength leaves them off
         program.SetUniform("uWaterGlitter", WaterRenderConfig.WaterGlitterStrength);
@@ -1270,6 +1280,7 @@ public class RenderManager : IDisposable
         program.SetUniform("uWaterRefractStrength", GameSettings.WaterRefraction);
         program.SetUniform("uWaterCausticStrength", GameSettings.WaterCaustics);
         RippleUniforms.Apply(program, WaterRipples);
+        Shores.Apply(program);
         LavaStirUniforms.Apply(program, LavaStirs);
         FloraPushUniforms.Apply(program, FloraPush);
         ForcefieldUniforms.Apply(program, StruckForcefield);
@@ -1470,6 +1481,8 @@ public class RenderManager : IDisposable
         Garden.Dispose();
         Channels.Dispose();
         FluidSplashes.Dispose();
+        ShoreSheets.Dispose();
+        Shores.Dispose();
         SealSlab.Dispose();
         Mobs.Dispose();
         worldShader.Dispose();
