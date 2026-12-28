@@ -4,6 +4,7 @@
   "name": "Ember Crystal",
   "model": { "parent": "block/cube_all", "textures": { "all": "ember_crystal" } },
   "crystals": "ember_crystal_spikes",
+  "shine": [255, 222, 204],
   "emissive": 1.2,
   "sfx": "hit_glass",
   "hardness": 2,

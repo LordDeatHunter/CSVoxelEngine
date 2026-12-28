@@ -237,6 +237,8 @@ internal static class ModelBakeSteps
     {
         foreach (var (id, definition) in ContentRegistry.BlockDefinitions)
         {
+            if (definition is { Shine: not null, Crystals: null })
+                throw new InvalidOperationException($"Block '{BlockType.ById[id]!.Name}' declares a shine but no crystals.");
             if ((definition.Crystals ?? definition.Rocks) is not { } tile) continue;
             var type = BlockType.ById[id]!;
             if (definition is { Crystals: not null, Rocks: not null })
@@ -256,6 +258,12 @@ internal static class ModelBakeSteps
             }
 
             type.Cluster = definition.Crystals != null ? ClusterShape.Spikes : ClusterShape.Rocks;
+            if (definition.Shine is { } shine)
+            {
+                if (shine.Length != 3)
+                    throw new InvalidOperationException($"Block '{type.Name}' declares a shine that is not [r, g, b].");
+                type.Shine = new Vector3(shine[0], shine[1], shine[2]) / 255f;
+            }
         }
     }
 

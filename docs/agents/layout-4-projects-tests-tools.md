@@ -224,6 +224,7 @@ tools/                                # asset generators: models, animation clip
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
   generate-fluid-textures.py          # every other fluid's spritesheet (water, restoring water, oil, mires, milk, latex, creosote) and water's caustic net
   generate-lava-texture.py            # the lava spritesheet (4x4-block frames: a melt layer and a rocks layer), lava.aseprite and lava_still.png
+  generate-lava-bubble-texture.py     # the skin of the lava's bubbles (particles/lava_bubble.png): variants by shade, alpha the tear rank
   generate-electric-models.py         # their block models: connector, pole, dynamo, motor, furnace, batteries, lamps; USER_TODO.md
   generate-railway-art.py             # the railway's placeholder art: track and cart skins, item sprites, drive and buffer
                                       #   tiles, the track piece and minecart bbmodels (see USER_TODO.md)

@@ -216,11 +216,15 @@ internal static class ChunkMesher
                             GrassSkirt.Emit(vertices, indices, ref indexOffset, faceType, f, x, y, z,
                                 fShade, fSun, fBlock, fTint, in fields);
                         else if (clustered)
+                        {
+                            if (faceType.Cluster == ClusterShape.Spikes)
+                                scratch.SpikeFaces.Add(SpikeFace.Pack(Chunk.Idx(x, y, z), f));
                             FaceCluster.Emit(vertices, indices, ref indexOffset, faceType, f, new Vector3(x, y, z),
                                 chunkBaseX + x, chunkBaseY + y, chunkBaseZ + z, fShade, fSun, fBlock, fTint,
                                 BlockType.HoldsFluid(neighbor)
                                     ? WaterSurfaceCodes.BakedWaterSurface(padded, paddedState, pIdx + faceDelta, chunkBaseY, columns)
                                     : (ushort)0);
+                        }
                     }
                     if (spread)
                     {

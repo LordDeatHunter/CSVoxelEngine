@@ -530,6 +530,9 @@ public sealed record BlockType
     /// <summary>Atlas slice of the cluster's facets; meaningful only when <see cref="HasCluster"/>.</summary>
     public ushort ClusterTile { get; internal set; }
 
+    /// <summary>The tint of the sparkles off the block's crystals (<c>shine</c> in the JSON), 0..1; white by default.</summary>
+    public System.Numerics.Vector3 Shine { get; internal set; } = System.Numerics.Vector3.One;
+
     /// <summary>
     /// Bit f set (<see cref="Chunks.Chunk.CubeFaces"/> order) when this greedy block's face f casts a solid
     /// shadow: an opaque, non-swaying cube face whose every quad's tile is fully opaque

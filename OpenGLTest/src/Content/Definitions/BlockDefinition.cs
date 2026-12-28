@@ -365,6 +365,10 @@ public sealed class BlockDefinition
     /// </summary>
     public string? Crystals { get; set; }
 
+    /// <summary>Color of the sparkles that come off the <see cref="Crystals"/>, sRGB [r, g, b] in 0..255; white by
+    /// default. Only legal beside them.</summary>
+    public float[]? Shine { get; set; }
+
     /// <summary>
     /// Atlas tile of the low, flat-topped rocks that sit in the block's open faces (<c>FaceCluster</c>), which every ore
     /// has: two patches of flat top over four strips of side shades. Bound to

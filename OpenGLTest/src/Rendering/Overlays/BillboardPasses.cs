@@ -9,6 +9,7 @@ using VoxelEngine.Networking.Client;
 using VoxelEngine.Magic.Beams;
 using VoxelEngine.Particles;
 using VoxelEngine.Particles.Footprints;
+using VoxelEngine.Particles.LavaBubbles;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Signs;
 
@@ -169,6 +170,19 @@ internal sealed class BillboardPasses
         _owner.BlockFire.Render(fires, chunks, camera.GetViewProjection(), camera.RenderEye, _owner.AtlasTexture,
             Lighting.FogColor, Lighting.FogNear, Lighting.FogFar);
         // The fire batch binds the block atlas to unit 0 itself
+        Units.InvalidateTextureUnits();
+    }
+
+    /// <summary>Draws the bubbles on the lava with their rings and drops (<see cref="LavaBubbleRenderer"/>): opaque pixels
+    /// that write depth, after the translucent pass drew the lava they stand in.</summary>
+    internal void RenderLavaBubbles(Camera camera, LavaBubbleSystem? lava)
+    {
+        if (camera == null || lava == null || _owner.LavaBubbles == null) return;
+        if (lava.Bubbles.Count == 0 && lava.Drops.Count == 0) return;
+
+        _owner.LavaBubbles.Render(lava, Lighting.Time, camera.GetViewProjection(), camera.RenderEye, Lighting.FogColor,
+            Lighting.FogNear, Lighting.FogFar);
+        // It binds its skin to unit 0
         Units.InvalidateTextureUnits();
     }
 

@@ -634,6 +634,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   world effects (steam puffs, lava vents, spring steam, torch flames, bubbles,
                                #   water splashes, blast shake)
       FrostMobEffects.cs       # the yeti's cosmetics off its mirrored attacks: slam chips and shake, roar breath, boulder burst
+      CrystalShine.cs          # the sparkles off the crystal tips near the eye; run by AmbientEffects
       BearEffects.cs           # the chips and the shake of a bear's slam, off what its body reports on either side
       TRexEffects.cs           # the T-rex's steps, dust, shakes, breath, voice and bursting stones, off what its body reports on either side
       RaptorEffects.cs         # the crumbs a galeraptor's rock sheds onto the spot it is aimed at, off its mirrored phase, and its bursting sound
@@ -727,6 +728,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   WaterfallEffects: a pool's stars, mist and murmur; PetrifiedEffects: a thing breaking out of its stone
       Swarms/                  # the called locusts and scarabs as seen and heard: SwarmFlock makes up each insect from the swarm's few
                                #   numbers, SwarmCloud is one swarm's, SwarmInsect one insect's pose
+      LavaBubbles/             # the bubbles that swell out of open lava and pop (see "Lava bubbles" in rendering.md)
+        LavaBubble.cs          # GL-free: one bubble's life: its dome and its ring at its age
+        LavaDome.cs, LavaDrop.cs # the dome's size, strain and tear at one moment; a drop a burst flung
+        LavaBubbleSystem.cs    # where they rise, the bursts' drops and sound; never on a server
+        LavaBubbleInstance.cs, LavaBubblePart.cs # one dome, ring or drop as the shader's instance attributes
+        LavaBubbleRenderer.cs  # all of them in one instanced draw (lava-bubble-*.glsl)
       LavaStirs/               # what moves in the lava (the Magma Elemental) heaves, drags and tears its surface
         LavaStir.cs            # GL-free: one disturbance (a disc or a ring: drag, swirl, heave, heat) and its weight, the shader's twin
         LavaStirSystem.cs      # GL-free: the live ones: held for a frame by their maker, or left behind to spread and settle

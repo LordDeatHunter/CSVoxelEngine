@@ -221,6 +221,7 @@ public class RenderManager : IDisposable
     private FireParticleRenderer? _fire;
     private Overlays.BlockFireRenderer? _blockFire;
     private BubbleParticleRenderer? _bubbles;
+    private Particles.LavaBubbles.LavaBubbleRenderer? _lavaBubbles;
     private FootprintRenderer? _footprints;
     private SliceTrailRenderer? _sliceTrails;
     private GroundMarkRenderer? _groundMarks;
@@ -485,6 +486,7 @@ public class RenderManager : IDisposable
     internal FireParticleRenderer? Fire => _fire;
     internal Overlays.BlockFireRenderer? BlockFire => _blockFire;
     internal BubbleParticleRenderer? Bubbles => _bubbles;
+    internal Particles.LavaBubbles.LavaBubbleRenderer? LavaBubbles => _lavaBubbles;
 
     internal FootprintRenderer? Footprints => _footprints;
     /// <summary>This frame's splash ripples for the water shader; packed before <see cref="BeginFrame"/>.</summary>
@@ -739,6 +741,7 @@ public class RenderManager : IDisposable
         _fire = new FireParticleRenderer(gl);
         _blockFire = new Overlays.BlockFireRenderer(gl);
         _bubbles = new BubbleParticleRenderer(gl);
+        _lavaBubbles = new Particles.LavaBubbles.LavaBubbleRenderer(gl);
         _footprints = new FootprintRenderer(gl);
         _sliceTrails = new SliceTrailRenderer(gl, linearOutput: true);
         _groundMarks = new GroundMarkRenderer(gl);
@@ -1492,6 +1495,7 @@ public class RenderManager : IDisposable
         _fire?.Dispose();
         _blockFire?.Dispose();
         _bubbles?.Dispose();
+        _lavaBubbles?.Dispose();
         _footprints?.Dispose();
         _sliceTrails?.Dispose();
         _groundMarks?.Dispose();

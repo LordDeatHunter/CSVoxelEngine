@@ -1,0 +1,35 @@
+{
+  // The sparkles off crystal tips (CrystalShine). Run from OpenGLTest/ with VOXEL_TIME=147 (day) and again with
+  // VOXEL_TIME=1494 (night), and with VOXEL_RENDERER=vulkan. Shots land in visual/crystal-sparkles/: frame sequences
+  // close to the four gems, and a few blocks off.
+  "testWorld": { "floor": { "top": 13 } },
+  "steps": [
+    {"op": "creative", "on": true},
+    {"op": "fly", "on": true},
+    {"op": "setblock", "pos": [-3, 15, -4], "block": "amethyst_crystal"},
+    {"op": "setblock", "pos": [-1, 15, -4], "block": "sapphire_crystal"},
+    {"op": "setblock", "pos": [1, 15, -4], "block": "jade_crystal"},
+    {"op": "setblock", "pos": [3, 15, -4], "block": "ember_crystal"},
+    {"op": "teleport", "pos": [0.5, 15.2, 0.5], "yaw": -90, "pitch": 0},
+    {"op": "wait", "seconds": 6},
+    {"op": "screenshot", "name": "row_1", "hideHud": true},
+    {"op": "wait", "seconds": 0.3},
+    {"op": "screenshot", "name": "row_2", "hideHud": true},
+    {"op": "wait", "seconds": 0.3},
+    {"op": "screenshot", "name": "row_3", "hideHud": true},
+    {"op": "teleport", "pos": [-2.5, 15.2, -1.2], "yaw": -90, "pitch": 0},
+    {"op": "wait", "seconds": 1.5},
+    {"op": "screenshot", "name": "close_1", "hideHud": true},
+    {"op": "wait", "seconds": 0.2},
+    {"op": "screenshot", "name": "close_2", "hideHud": true},
+    {"op": "wait", "seconds": 0.2},
+    {"op": "screenshot", "name": "close_3", "hideHud": true},
+    {"op": "wait", "seconds": 0.2},
+    {"op": "screenshot", "name": "close_4", "hideHud": true},
+    {"op": "wait", "seconds": 0.2},
+    {"op": "screenshot", "name": "close_5", "hideHud": true},
+    {"op": "teleport", "pos": [0.5, 16.5, 5.5], "yaw": -90, "pitch": -6},
+    {"op": "wait", "seconds": 1.5},
+    {"op": "screenshot", "name": "far", "hideHud": true}
+  ]
+}

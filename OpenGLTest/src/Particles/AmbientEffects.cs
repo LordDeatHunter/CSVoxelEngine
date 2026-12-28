@@ -17,6 +17,7 @@ using VoxelEngine.Mires;
 using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Foam;
 using VoxelEngine.Particles.Heave;
+using VoxelEngine.Particles.LavaBubbles;
 using VoxelEngine.Particles.LavaStirs;
 using VoxelEngine.Particles.Splashes;
 using VoxelEngine.Particles.Sprites;
@@ -61,6 +62,8 @@ internal sealed class AmbientEffects
     private readonly ProjectileTrails _trails;
     private readonly ChargedShotTrails _shots;
     private readonly ParticleEmitter _emitter;
+    // The sparkles off crystals; null on a headless server
+    private readonly CrystalShine? _shine;
     // The roof altars' wait, ritual and arrival; null on a headless server
     private readonly AltarRitualEffects? _ritual;
     private readonly GoblinManager? _goblins;
@@ -113,6 +116,7 @@ internal sealed class AmbientEffects
         _blockFires = new BlockFireEffects(fire, world.Fires, world.Sounds);
         Sprites = new SpriteParticleSystem { BrightnessAt = SpriteBrightness };
         _emitter = new ParticleEmitter(fire, Sprites);
+        if (!serverMode) _shine = new CrystalShine(chunkManager, Sprites);
         _trails = new ProjectileTrails(_emitter);
         _shots = new ChargedShotTrails(Sprites);
         if (!serverMode) _ritual = new AltarRitualEffects(world, Sprites);
@@ -137,6 +141,7 @@ internal sealed class AmbientEffects
             _splashes = new BodySplashes(world, chunkManager, debris, Ripples, dropManager, falling, tntManager, mobs, projectiles);
             _mires = new MireEffects(chunkManager, world.Sounds, debris);
             _mireBubbles = new MireBubbles(chunkManager, world.Sounds, Sprites);
+            LavaBubbles = new LavaBubbleSystem(chunkManager, world.Sounds);
             _quenches = new HotMetalQuenchEffects(world, chunkManager, fire, debris);
         }
     }
@@ -159,6 +164,7 @@ internal sealed class AmbientEffects
         var wind = Wind.Direction(_world.LightingTime);
         Sprites.Update(deltaTime, wind);
         _foam?.Update(deltaTime, wind, Camera.RenderEye);
+        _shine?.Update(deltaTime, Camera.RenderEye, Camera.ViewDirection);
     }
 
     // The light a chip or a wisp of air shows by: the sky's by the hour, or the blocks'
@@ -610,6 +616,9 @@ internal sealed class AmbientEffects
     private readonly MireEffects? _mires;
     private readonly MireBubbles? _mireBubbles;
 
+    /// <summary>The bubbles on the lava near the eye; null on a headless server.</summary>
+    internal LavaBubbleSystem? LavaBubbles { get; }
+
     /// <summary>The splashes standing on fluids right now, for the renderer; null on a headless server.</summary>
     internal FluidSplashSystem? StandingSplashes => _splashes?.Standing;
 
@@ -634,6 +643,7 @@ internal sealed class AmbientEffects
         Ripples.Update(deltaTime);
         _mires?.Update(Camera, _world.RemotePlayers, _mobs);
         _mireBubbles?.Update(deltaTime, Camera.RenderEye);
+        LavaBubbles?.Update(deltaTime, Camera.RenderEye);
         _splashes?.Update(deltaTime);
     }
 
