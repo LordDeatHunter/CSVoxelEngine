@@ -433,6 +433,13 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   cell, mob overlap, spent after its range); Resolve flies it to its end at once (a beam)
       SpellSparks.cs           # GL-free: the shared spell sparks (the element's color, the trail, the impact, the cast
                                #   burst, a beam or chain line, an aura or burst ring)
+    Mires/                     # ground a body sinks into (see "Quicksand and deep mud" in player-systems.md)
+      MireProfile.cs           # one mire block's numbers
+      MireContact.cs           # what a body is sunk in, read from the live cells; whether a point is under one
+      MireEffort.cs            # still, walking, climbing the bank, struggling
+      MireRules.cs             # the one rule: calm depth, jump, vertical speed; players and mobs
+      MireTracker.cs, MireStir.cs # a body's memory for its sounds: went in, worked on
+      MireEffects.cs           # the sounds and clods, per client, from the bodies it sees
     Map/                       # the map's GL-free data (see "Map and minimap"): tiles, layers, the scan, colors, pins
       ChunkMapCells.cs         # IMapCells over the live chunks
       IMapCells.cs             # what the scanner reads: a chunk's state (unloaded, empty, blocks), its blocks, a cell, a column's tint fields

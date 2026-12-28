@@ -1366,6 +1366,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         LiftedLandSite.cs      # one accepted lifted block: center, radius, reach, lift, tilt, tier, outlines
         FootShelves.cs         # flat grass shelves with a boulder wall: cached verdicts, the LandHeight term, the rock's soil
         FootShelfSite.cs       # one accepted shelf (center, top, outline, wall angle) and FootShelfColumn, its share of a column
+      Mires/                   # the quicksand and deep mud pits (see Biomes, "Quicksand and deep mud"; Dynamic only)
+        MirePits.cs            # one pit at most per chunk column: roll, patch, bowl, clearances, Meets, /locate's search, the stamp
+        MirePit.cs             # one pit: kind, level, depth per column, its rim
+        MireKind.cs            # quicksand or deep mud
       Karst/                   # the karst islets in the sea and the lakes (see Biomes, "Karst islets"; Dynamic only)
         KarstIslets.cs         # the cached sea and lake cluster verdicts: water gates, scatter, islet shapes; Gather,
                                #   IsletAt and the flora biome of a sea islet's top

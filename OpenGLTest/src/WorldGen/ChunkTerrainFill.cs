@@ -16,6 +16,7 @@ using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Igloos;
+using VoxelEngine.WorldGen.Mires;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Pyramids;
@@ -266,6 +267,8 @@ internal static class ChunkTerrainFill
         }
         // A desert salt flat's pan and its crusts, before the flora, which keeps to the sand
         SaltFlats.Stamp(blocks, worldX0, lowerBoundY, worldZ0);
+        // Quicksand and deep mud, in ground no carver opens any more; nothing below plants or lays anything on them
+        MirePits.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.Mud);
 
         // After the sea: flooded cells are water, not air, so only dry cave floors pond lava
