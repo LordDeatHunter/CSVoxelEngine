@@ -1086,7 +1086,7 @@ Grep `Biome\.` to confirm; at time of writing:
 * **Net/save:** imported `ColumnFileCodec` stores a biome byte per column; `ChunkNetCodec` columns
   send heights, water level, warmth and wetness only. Adding an enum value changes a persisted byte's meaning space;
   append, don't reorder (`Biome` ordinals: Forest 0, Desert 1, Ocean 2, Taiga 3, Frozen 4, Steppe 5,
-  Savanna 6, Jungle 7, Charred 8, Swamp 9, Mangrove 10; `TreeGenerator.SpeciesByBiome` sizes itself from the enum).
+  Savanna 6, Jungle 7, Charred 8, Swamp 9, Mangrove 10, Beach 11; `TreeGenerator.SpeciesByBiome` sizes itself from the enum).
 * **Climate-only (not biome):** tint, grade, aurora, snow, ice, grass tuft density. Cold-related visuals
   follow `ColdWeight`.
 * **Cave biomes:** `WorldGen/Caves/CaveBiomes.Classify` reads the column's stored, dithered surface biome:
@@ -1450,6 +1450,11 @@ unchanged); 23 of 300 random chunk columns changed.
 
 ### 11. Known quirks / limits (things the next model may want to change)
 
+* **Wide beaches re-lay some Dynamic coasts (2026-12)**: `WideBeaches` (noise offsets 801 stretch, 802 edge, 803 dune,
+  804 grove) flattens stretches of warm, low sea coast into `Biome.Beach` and shoals the water before them; every other
+  coast is bit-identical, as is Legacy. A Dynamic save regenerates its unmodified chunks with the beaches, so an edited chunk
+  on such a stretch can show a seam. Shipwrecks (salt `0x5E8B`) come with them. See "Wide beaches" in
+  `docs/agents/biomes.md`.
 * **Hot springs re-laid as sulfur bowls (2026-12)**: a spring is a lobed bowl (or two) of radius 2 to 9.5 at the level
   of its lowest rim, with a bank that steps up from the water, a sulfur floor and no snow on its bank; a steep site
   shrinks or is refused, and one touching any surface water is refused (`HotSpringGenerator`, `HotSpringSite`). The

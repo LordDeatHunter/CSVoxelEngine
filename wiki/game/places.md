@@ -22,6 +22,12 @@ Domes of snow brick on the frozen wasteland, less often in the taiga. A crawl tu
 Some have a cellar and side rooms. An igloo with furs round the fire is **lived in** by a [yeti](/game/mobs/yeti), which
 guards a hoard. Only igloos hold the [hearth stone](/game/items/hearth_stone).
 
+## Shipwrecks
+
+Half of a wooden ship, bow or stern, run aground on a wide [beach](/game/biomes#beach): tilted, sunk into the sand and open where it broke.
+A chest in its hold keeps the cargo: a few copper, tin or lead ingots, treated wood, rope and food, now and then an iron plate, a ring or a
+[tower map](/game/items/tower_map).
+
 ## Spider dens
 
 Caves hung with thick webs and full of [spiders](/game/mobs/spider). The egg sacs hatch
