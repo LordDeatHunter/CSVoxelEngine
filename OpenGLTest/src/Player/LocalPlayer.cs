@@ -24,6 +24,7 @@ using VoxelEngine.Status;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
+using VoxelEngine.Whips;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen;
 using VoxelEngine.Player.Posing;
@@ -555,6 +556,10 @@ internal sealed class LocalPlayer
             case "axesplit": Player.StartAxeSplit(); break;
             case "hammerstrike": Player.StartHammerStrike(PlayerModel.SwordDuration(SwordSwing.HammerStrike)); break;
             case "reap": Player.StartSword(SwordSwing.ScytheReap); break;
+            // The held whip wound up, let go and brought down unstruck: the look alone, as another player's shows here
+            case "whipraise" when HeldWhip is { } whip: Player.Whip.Raise(whip); break;
+            case "whiplash" when HeldWhip is { } whip: Player.Whip.Lash(whip); break;
+            case "whiplower": Player.Whip.Lower(); break;
             // A dodge's slide pose alone (the body is not carried anywhere)
             case "slideleft": Player.StartDodge(DodgeDirection.Left); break;
             case "slideright": Player.StartDodge(DodgeDirection.Right); break;
@@ -581,6 +586,8 @@ internal sealed class LocalPlayer
             case "respawn": RespawnPrompt.Request(); break;
         }
     }
+
+    private WhipProfile? HeldWhip => ItemRegistry.TryGet(Inventory.SelectedBlockId)?.Whip;
 
     /// <summary>How heavy a mining swing with a tool of hit gap <paramref name="toolGapSeconds"/> is, 0..1: from the bare
     /// hand's pace (no weight) up to a tool half a second slower; a heavier swing takes longer and leans harder.</summary>

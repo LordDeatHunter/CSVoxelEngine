@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content;
@@ -84,6 +85,8 @@ public static class ItemTooltip
         if (item.Wire is { } wire) ElectricText.AddLines(lines, wire);
         AddMiningLines(lines, item);
         if (item.EntityDamage > Mining.DefaultEntityDamage) lines.Add($"Damage {item.EntityDamage}");
+        if (Combat.UnusualReach(item) is { } range)
+            lines.Add(string.Create(CultureInfo.InvariantCulture, $"Range {range:0.0}"));
         if (item.Bow is { } bow) lines.Add(BowDamageLine(bow));
         if (item.MaxDurability > 0)
         {

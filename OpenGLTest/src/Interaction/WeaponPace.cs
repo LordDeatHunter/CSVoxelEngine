@@ -8,7 +8,8 @@ namespace VoxelEngine.Interaction;
 /// How hard a melee weapon hits over time, from the same rules the attack loop runs (GL-free): a sword's chain is the
 /// cut, the back cut and the chop, each at its own length (<see cref="PlayerModel.SwordDuration"/>) and power
 /// (<see cref="Combat.SwordDamage"/>); a slice's combo is a full swing and a half-power return
-/// (<see cref="Combat.SliceDamage"/>), each <see cref="PlayerModel.SliceDuration"/> long; a scythe's is its one long sweep. Used to tune a weapon by its
+/// (<see cref="Combat.SliceDamage"/>), each <see cref="PlayerModel.SliceDuration"/> long; a scythe's is its one long sweep and a
+/// whip's its lash held to the full. Used to tune a weapon by its
 /// damage per second (PR-8) rather than by its raw <c>entityDamage</c>, and by the tests.
 /// </summary>
 public static class WeaponPace
@@ -21,6 +22,7 @@ public static class WeaponPace
                                / (2f * Combat.SliceSeconds(weapon)),
         AttackPattern.Scythe => Combat.SwordDamage(weapon, SwordSwing.ScytheReap)
                                 / PlayerModel.SwordDuration(SwordSwing.ScytheReap),
+        AttackPattern.Whip when weapon.Whip is { } whip => whip.Damage / whip.CycleSeconds,
         _ => 0f,
     };
 
@@ -30,6 +32,7 @@ public static class WeaponPace
         AttackPattern.Sword => ChainDamage(weapon) / 3f,
         AttackPattern.Slice => (Combat.SliceDamage(weapon, false) + Combat.SliceDamage(weapon, true)) / 2f,
         AttackPattern.Scythe => Combat.SwordDamage(weapon, SwordSwing.ScytheReap),
+        AttackPattern.Whip when weapon.Whip is { } whip => whip.Damage,
         _ => 0f,
     };
 

@@ -350,7 +350,9 @@ and magmasteel 58; the swords run tin 9, copper 11, lead 12, bronze 15, silver 1
 (`bleeding_edge`) 32, magmasteel 38, with the daggers flint 6, obsidian 7, crab claw 7.5 and copper 10 (a small step, a very
 small one, then metal's larger one, both a hit and a second) and the other metals' each under its own
 sword (gold 7, tin 8, lead 10.5, bronze 13, silver 16, iron 19, steel 23, rimesteel 25, vulcanite 28, magmasteel 33), the bows bow 10, webshot 12 and the antler bow (magmasteel tier) 22 for each of its two
-arrows, so a draw of it is worth an average magmasteel swing, and every tier's pickaxe and axe clearing hardness
+arrows, so a draw of it is worth an average magmasteel swing, the whips (one target, two seconds to a full blow, so about three
+and a half swings of the sword beside them a hit and a little more than it a second; range in blocks) hide 32 (6.5), bone 43
+(7), barbed 54 (7.5), rimesteel 104 (8), magmasteel 136 (8.5) and the sky's Stormlash 144 (9), and every tier's pickaxe and axe clearing hardness
 at least 15% faster than the one below (rimesteel's stand halfway between steel's and vulcanite's instead; an ore breaks in 1-3 s with the weakest pickaxe that mines it). Mobs scale on
 top of their base by depth (`CaveDifficulty`), hell layer (`LayerDifficulty`), sky zone (`SkyDifficulty`) and the
 regional ladder (`RegionDanger`, whose biome tiers follow this table; a native kind names its `homeTier`, see

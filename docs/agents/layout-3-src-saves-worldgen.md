@@ -851,6 +851,17 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       Lightning.cs             # a storm's flashes as a pure function of the clock (every client flashes together)
       RoofMap.cs               # where falling weather stops around the eye: the floor over the first cover per column
       RainRipples.cs           # rain landing on open water around the eye starts small splash ripples (sampled landings)
+    Whips/                     # the whips, GL-free, namespace VoxelEngine.Whips (see "Whips" in entities.md)
+      WhipProfile.cs           # an item's whip numbers and models, with the damage of a charge
+      WhipCharge.cs            # the hold: wind-up, charge, lash, rest
+      WhipAttack.cs            # the local player's whip: feeds the hold, sends it, lands the blow
+      WhipAim.cs               # where a lash ends and whom it strikes
+      WhipClock.cs             # the server's own clock of a player's hold
+      WhipPose.cs              # the body's clock and arm pose
+      WhipGuide.cs             # the curves the lash is led along, per phase
+      WhipChain.cs             # the lash as springy points, and what is heard of it (WhipCue)
+      WhipShape.cs             # lays the segment, knot and tip models along the points
+      WhipLash.cs, WhipLashes.cs# one player's lash; everybody's, with their sounds (a World component)
     WorldGen/                  # procedural worldgen: terrain, biomes, caves and worms, the
                                #   tree front end and batches, clouds, the generational cache
       WorldGenProfile.cs      # persisted Legacy/Dynamic generation recipe selector

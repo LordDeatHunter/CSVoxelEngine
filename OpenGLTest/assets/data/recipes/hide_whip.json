@@ -1,0 +1,10 @@
+{
+  "result": "item/hide_whip",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/hide", "count": 3 },
+    { "item": "item/branch", "count": 1 },
+    { "item": "item/vine", "count": 2 }
+  ]
+}

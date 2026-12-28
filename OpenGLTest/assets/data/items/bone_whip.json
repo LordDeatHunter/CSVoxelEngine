@@ -1,0 +1,18 @@
+{
+  // Bone Whip: a spine on a cord, from what the battle tower's skeletons leave, beside the lead sword.
+  // Placeholder art from tools/generate-whip-art.py (USER_TODO.md).
+  "name": "Bone Whip",
+  "description": "Hold to wind it up, let go to lash one enemy; the longer the hold, the harder the blow.",
+  "texture": "assets/textures/items/bone_whip.png",
+  "heldModel": "assets/models/item/bone_whip.bbmodel",
+  "modelOnlyInHand": true,
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.02, 0.06], "scale": 1 },
+  "attack": "whip",
+  "whip": {
+    "range": 7, "damage": 43,
+    "segments": 26, "thickness": 0.1, "tipThickness": 0.045,
+    "segmentModel": "assets/models/item/bone_whip_segment.bbmodel",
+    "tipModel": "assets/models/item/bone_whip_tip.bbmodel",
+    "soundPitch": 1.12
+  }
+}

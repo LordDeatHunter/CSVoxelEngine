@@ -1274,7 +1274,7 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
 - **Eyewear that is worn**: an accessory for the eyes names the style it shows as (`equip.eyewear`: the goggles, the night vision
   visor; `ItemLoader.ValidateGear` refuses an unknown one). While it is worn the character shows that style, in the colors it comes
   in, in place of its own eyewear, or where it has none; of two the one in the first slot shows. `ArmorLook.Eyewear` says which (its id
-  follows the armor's in `PlayerList`, protocol 249) and `PlayerPasses` hands it to `PlayerFigures.Of`, whose figure lays it over the look
+  follows the armor's in `PlayerList`, protocol 252) and `PlayerPasses` hands it to `PlayerFigures.Of`, whose figure lays it over the look
   (`PlayerLook.WearingEyewear`): the look itself, saved and sent, never changes, and a one-eyed piece keeps its side. The main menu's
   character page shows the look alone. `ArmorLookTests`; `visual-examples/eyewear.json`.
 - **Glow** (`glow` in a style with a model): its accent texels glow at that strength (`LookTint.AccentMask` as the texture's mask in

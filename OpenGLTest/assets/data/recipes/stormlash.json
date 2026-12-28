@@ -1,0 +1,11 @@
+{
+  "result": "item/stormlash",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/jellyfish_gel", "count": 10 },
+    { "item": "item/cloud_shard", "count": 4 },
+    { "item": "item/electrum_wire", "count": 4 },
+    { "item": "item/branch", "count": 1 }
+  ]
+}

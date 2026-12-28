@@ -24,6 +24,7 @@ using VoxelEngine.Simulation.Power;
 using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
+using VoxelEngine.Whips;
 
 namespace VoxelEngine.Interaction;
 
@@ -66,6 +67,20 @@ internal sealed class LeftClickAction
         _clientMode = clientMode;
         Rails = new RailMining(world, debris, hitMarker, clientMode);
         _blades = new BladeAttack(world, this, clientMode);
+        Whip = new WhipAttack(world, this, clientMode);
+    }
+
+    /// <summary>The left click with a whip.</summary>
+    internal WhipAttack Whip { get; }
+
+    /// <summary>Flashes the crosshair's mark of a blow that connected.</summary>
+    internal void ShowHitMarker() => _hitMarker.Show();
+
+    // Drops whatever a held weapon was in the middle of
+    private void ResetWeapons()
+    {
+        _blades.Reset();
+        Whip.Reset();
     }
 
     /// <summary>The left click on laid track: the section aimed at and its breaking.</summary>
@@ -418,7 +433,7 @@ internal sealed class LeftClickAction
     /// </summary>
     internal void StandDown()
     {
-        _blades.Reset();
+        ResetWeapons();
         StopBreaking();
         Player.CancelBladeSwing();
         _strikeCell = null;
@@ -431,7 +446,7 @@ internal sealed class LeftClickAction
         // A downed player lands nothing: a swing already in flight (or buffered) is abandoned, not just new presses
         if (Camera.IsDead)
         {
-            _blades.Reset();
+            ResetWeapons();
             StopBreaking();
             _strikeCell = null;
             _attackWasPressed = false;
@@ -442,7 +457,7 @@ internal sealed class LeftClickAction
         if (Camera.Guard?.IsRaised == true)
         {
             isHolding = false;
-            _blades.Reset();
+            ResetWeapons();
             Player.CancelBladeSwing();
         }
         var justPressed = isHolding && !_attackWasPressed;
@@ -480,7 +495,7 @@ internal sealed class LeftClickAction
         // otherwise claim every click on the beam
         if (_hasSelectedBlock && Mining.IsStationTool(held, BlockType.ById[Edits.BlockIdAt(_selectedBlockPosition)]?.WorkStation))
         {
-            _blades.Reset();
+            ResetWeapons();
             StopBreaking();
             if (!isHolding)
             {
@@ -495,7 +510,7 @@ internal sealed class LeftClickAction
         // So does a tool that works the aimed block by stages (a knife on a cheese wheel), one cut a press
         if (_hasSelectedBlock && _world.Interactions.StageWork.TakesTool(held, _selectedBlockPosition))
         {
-            _blades.Reset();
+            ResetWeapons();
             StopBreaking();
             if (!justPressed || !_world.Interactions.StageWork.TryUse(World.InteractionReach, player)) return;
             Camera.NotifyPlayerAction();
@@ -510,15 +525,26 @@ internal sealed class LeftClickAction
         // never mines.
         if (held != null && BladeAttack.Owns(held))
         {
+            Whip.Reset();
             Camera.NotifyPlayerAction();
             _blades.Update(held, justPressed, isHolding, (float)deltaTime, player);
             StopBreaking();
             return;
         }
 
+        // So does a whip, which is wound up while the button is held
+        if (held is { Whip: { } whip })
+        {
+            _blades.Reset();
+            if (isHolding) Camera.NotifyPlayerAction();
+            Whip.Update(held, whip, isHolding, (float)deltaTime, player);
+            StopBreaking();
+            return;
+        }
+
         // Switching away from a blade abandons any in-flight combo; its animation still finishes,
         // it just no longer lands a hit.
-        _blades.Reset();
+        ResetWeapons();
 
         _punchTimer += (float)deltaTime;
         if (!isHolding)
@@ -897,10 +923,10 @@ internal sealed class LeftClickAction
     private float _splitImpactIn;
 
     /// <summary>
-    /// Whether a wound-up blow (an axe's split swing, a hammer's strike) is in flight. The hotbar selection is locked
+    /// Whether a wound-up blow (an axe's split swing, a hammer's strike, a whip's lash) is in flight. The hotbar selection is locked
     /// meanwhile, so the tool cannot be swapped out mid-swing (the blow would land with another item in hand).
     /// </summary>
-    internal bool IsBlowInFlight => _splitCell != null || _strikeCell != null || _blades.IsReaping;
+    internal bool IsBlowInFlight => _splitCell != null || _strikeCell != null || _blades.IsReaping || Whip.IsLashing;
     private bool _awaitRelease;
 
     private float _stumpCooldown;
@@ -1016,7 +1042,7 @@ internal sealed class LeftClickAction
     private static float GearDamage(Inventory inventory) => inventory.Equipment.Stats.DamageFactor;
 
     // The bone shrapnel a landed strike with this item sprays for the striker's worn gear
-    private static ShrapnelProfile ShrapnelFor(Item? held, PlayerHealth? striker) =>
+    internal static ShrapnelProfile ShrapnelFor(Item? held, PlayerHealth? striker) =>
         ShrapnelProfile.Resolve(held, striker?.Gear?.Has(GearAbility.BoneShrapnel) == true);
 
     /// <summary>The item in <paramref name="inventory"/>'s selected slot, or null when it holds nothing.</summary>

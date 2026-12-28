@@ -254,6 +254,7 @@ internal sealed class WorldRenderer
         renderManager.Statues.Scene = (_world.Statues, _world.StatueCrumbles);
         renderManager.EntOaks.Update(_world.ForestEnts, _chunkManager);
         if (_chunkManager.CaveCull.SeesSky)
+            renderManager.Players.LocalLash = _world.Whips.Local;
             renderManager.Shadows.RenderShadows(Camera, _chunkManager.CullTable, _tntManager.Primed, _falling.Drawn, _toppling, Player, Slimes,
                 _lodManager.RegionList, goblins: Goblins, hellMobs: _world.HellMobs,
                 skyMobs: _world.SkyMobs, sandworms: _world.Sandworms, skeletons: _world.Skeletons,
@@ -390,6 +391,7 @@ internal sealed class WorldRenderer
         renderManager.Players.BookPages.Render(Camera, BookHolders(), (float)Now);
         renderManager.Players.Grapples.Render(Camera, GrappleHooks());
         renderManager.Players.Gliders.Render(Camera, OpenGliders());
+        renderManager.Players.Whips.Render(Camera, _world.Whips.All);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.EntityPass);
         FrameProfiler.End(ProfileSection.EntityPass);
 

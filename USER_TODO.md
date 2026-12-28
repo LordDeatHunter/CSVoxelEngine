@@ -549,6 +549,18 @@ it when the last of them is hand-drawn, and never run it over a hand-edited file
   grips lie at height 0, 5.2 units to each side.
 - The living staff is listed with the staffs above.
 
+### Whips
+
+All from `tools/generate-whip-art.py`, one ramp per material. Delete it when the last of them is hand-drawn, and never run it
+over a hand-edited file.
+
+- [ ] **Icons** - `items/hide_whip.png`, `bone_whip.png`, `barbed_whip.png`, `rimesteel_whip.png`, `magmasteel_whip.png`,
+  `stormlash.png` (32x32): the lash coiled up, its handle to the lower left.
+- [ ] **Models** - `models/item/<whip>.bbmodel` (the handle, upright, about 20 units long, its `tip` locator where the lash
+  leaves), `<whip>_segment.bbmodel` (one piece of the lash: y 0 to 16 and about a block wide, squeezed thin in the game, so
+  texels are painted wide and short), `<whip>_knot.bbmodel` (not on the hide and bone whips; centered on the origin) and
+  `<whip>_tip.bbmodel` (base at the origin, point toward +Y), each with its `.png` skin.
+
 ### Rubber
 
 - [ ] **Rubber bar, rubber tree seed** - `items/rubber_bar.png` (a cool charcoal, matte bar in the ingots' loaf
@@ -1149,6 +1161,9 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 - [ ] **Oil** - the oil bucket borrows every bucket's fill and pour sounds, and a body going into oil is silent
   (splashes are water's alone). Wanted: a thick glug for the scoop and pour, a heavy, muffled plunge in and out of
   oil, and a slow sticky bubble pop for surfacing out of it.
+- [ ] **Whips** - `whip_creak_1..2`, `whip_swish_1..2`, `whip_crack_1..3` and `whip_hit_1..3`, sfxer patches
+  (`tools/sfx-patches/make_patches.py`) judged only by sfxer, never listened to: it hears the crack as half a hand clap and
+  the hit as a punch. Wanted: a recorded bullwhip crack and a leather creak.
 - [ ] **Guard blocks** - `OpenGLTest/assets/sfx/shield_block_1..3.wav` (a wooden shield's dull knock, ~140 ms),
   `shield_block_metal_1..3.wav` (a metal shield's short clang, ~550 ms) and `blade_parry_1..3.wav` (a sword's ringing
   scrape, ~650 ms), named by the items' `guard.sound`. Never listened to: judged only by sfxer's `judge`.

@@ -380,6 +380,18 @@ public static class SfxLibrary
     /// <summary>Group played when a blade (slice, sword or axe chop) starts a swing: a swoosh.</summary>
     public const string SwooshGroup = "swoosh";
 
+    /// <summary>Group played as a whip is wound up: its leather creaks.</summary>
+    public const string WhipCreakGroup = "whip_creak";
+
+    /// <summary>Group played as a wound-up whip swings round behind.</summary>
+    public const string WhipSwishGroup = "whip_swish";
+
+    /// <summary>Group played when a whip's lash ends on nothing or on a wall: a sharp dry crack.</summary>
+    public const string WhipCrackGroup = "whip_crack";
+
+    /// <summary>Group played when a whip's lash lands on a body: a duller smack.</summary>
+    public const string WhipHitGroup = "whip_hit";
+
     /// <summary>Group played when the cloud boots' air jump bursts its cloud ring under the jumper: a poof.</summary>
     public const string PoofGroup = "poof";
 

@@ -106,7 +106,7 @@ internal sealed unsafe class SpatialVoices : IDisposable
     }
 
     /// <summary>Plays <paramref name="buffer"/> once at <paramref name="position"/> with <paramref name="gain"/>.</summary>
-    public void Play(uint buffer, Vector3 position, float gain)
+    public void Play(uint buffer, Vector3 position, float gain, float pitch = 1f)
     {
         if (_disposed) return;
         var voice = PickVoice();
@@ -115,6 +115,7 @@ internal sealed unsafe class SpatialVoices : IDisposable
         _al.SetSourceProperty(source, SourceInteger.Buffer, buffer);
         _al.SetSourceProperty(source, SourceVector3.Position, position.X, position.Y, position.Z);
         _al.SetSourceProperty(source, SourceFloat.Gain, MathUtils.Clamp01(gain));
+        _al.SetSourceProperty(source, SourceFloat.Pitch, pitch);
         _al.SourcePlay(source);
         _startedAt[voice] = ++_plays;
         var error = _al.GetError();

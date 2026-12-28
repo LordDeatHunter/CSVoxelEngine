@@ -10,6 +10,7 @@ using VoxelEngine.Particles;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.Simulation.Swarms;
+using VoxelEngine.Whips;
 
 namespace VoxelEngine.Items;
 
@@ -312,6 +313,9 @@ public abstract class Item
     /// it too (<see cref="Interaction.ScytheSweep"/>). A scythe without one only strikes.</summary>
     public SweepProfile? Sweep { get; internal init; }
 
+    /// <summary>A whip's reach, timing and lash (JSON <c>whip</c>), or null (<see cref="WhipAttack"/>).</summary>
+    public WhipProfile? Whip { get; internal init; }
+
     /// <summary>A bow's shot and string (JSON <c>bow</c>), or null: releasing its draw shoots its ammo
     /// (<see cref="Interaction.BowShot"/>).</summary>
     public BowProfile? Bow { get; internal init; }
@@ -575,6 +579,7 @@ public abstract class Item
         SwingSeconds = spec.SwingSeconds;
         Reach = spec.Reach;
         Sweep = spec.Sweep;
+        Whip = spec.Whip;
         Bow = spec.Bow;
         Blade = spec.Blade;
         Rod = spec.Rod;

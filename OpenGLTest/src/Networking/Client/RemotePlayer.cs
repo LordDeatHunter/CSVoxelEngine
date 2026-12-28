@@ -349,6 +349,8 @@ public sealed class RemotePlayer
             }
             Model.CancelSwordCharge();
         }
+        // So does a wound-up whip: its lash rolls out, any other action brings it down
+        if (action is not (NetPlayerAction.None or NetPlayerAction.WhipRaise or NetPlayerAction.WhipLash)) Model.Whip.Lower();
         // The book is raised for a scan until any other action
         Model.Book.Scanning = action == NetPlayerAction.BookScan;
         switch (action)
@@ -377,6 +379,8 @@ public sealed class RemotePlayer
             case NetPlayerAction.Cast: Model.Cast(); break;
             case NetPlayerAction.SelfCast: Model.Cast(onSelf: true); break;
             case NetPlayerAction.HeavyCharge: Model.StartSwordCharge(); break;
+            case NetPlayerAction.WhipRaise when ItemRegistry.TryGet(HeldId)?.Whip is { } whip: Model.Whip.Raise(whip); break;
+            case NetPlayerAction.WhipLash when ItemRegistry.TryGet(HeldId)?.Whip is { } whip: Model.Whip.Lash(whip); break;
             case NetPlayerAction.UseCharge: StartUseCharge(offhand: false); break;
             case NetPlayerAction.UseChargeOffhand: StartUseCharge(offhand: true); break;
             case NetPlayerAction.MineStart:

@@ -77,8 +77,9 @@ public enum NetIntentKind : byte
 
     /// <summary>The player raised a blade for a heavy blow (<see cref="WorldIntent.Slot"/> 0) or lowered it without
     /// bringing it down (1): the server shows the others the raised blade and times the charge from it
-    /// (<see cref="ServerSide.BladeCharge"/>); the blow itself comes as its own <see cref="Attack"/>. Edits no cell
-    /// (protocol 104).</summary>
+    /// (<see cref="ServerSide.BladeCharge"/>); the blow itself comes as its own <see cref="Attack"/>. A whip is wound up and
+    /// lowered with the same two, and its lash let go with <see cref="WorldIntent.Slot"/> 2
+    /// (<see cref="Whips.WhipClock"/>). Edits no cell (protocol 104, the lash 252).</summary>
     HeavyCharge = 17,
 
     /// <summary>A bow's draw was let go in the hand <see cref="WorldIntent.Slot"/> names (1 the offhand) at
@@ -233,6 +234,9 @@ public enum NetAttackKind : byte
     SwordHeavy = 6,
     /// <summary>A scythe's one sweep (<see cref="Interaction.SwordSwing.ScytheReap"/>); only a scythe makes it.</summary>
     ScytheReap = 7,
+    /// <summary>A whip's lash landing (<see cref="Whips.WhipAttack"/>); only a whip makes it, and only one the player was seen
+    /// to wind up and let go (<see cref="Whips.WhipClock"/>; protocol 252).</summary>
+    WhipLash = 8,
 }
 
 /// <summary>
@@ -248,7 +252,7 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.Use"/>: the cell the client aimed at, when it aimed at one
 /// (<see cref="HasCell"/>); only used to scope the correction the server sends back.</item>
 /// <item><see cref="NetIntentKind.Throw"/>: the charge, 0..1.</item>
-/// <item><see cref="NetIntentKind.Attack"/>: the attack kind, and for a heavy blow its charge, 0..1.</item>
+/// <item><see cref="NetIntentKind.Attack"/>: the attack kind, and for a heavy blow or a whip's lash its charge, 0..1.</item>
 /// <item><see cref="NetIntentKind.Respawn"/>: nothing beyond the eye and aim.</item>
 /// <item><see cref="NetIntentKind.Cast"/>: the staff's spell slot (<see cref="Slot"/>) and whether it is cast on the
 /// caster (<see cref="Material"/> 1, <see cref="OnSelf"/>).</item>
@@ -351,6 +355,15 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent HeavyCharge(Vector3 eye, Vector3 direction, bool lowered) =>
         new(NetIntentKind.HeavyCharge, eye, direction, Slot: lowered ? 1 : 0);
+
+    /// <summary>What <see cref="Slot"/> says of a <see cref="NetIntentKind.HeavyCharge"/> that lets a wound-up whip's lash
+    /// go.</summary>
+    public const int LetGoSlot = 2;
+
+    /// <summary>The wound-up whip's lash was let go: it lands as its own <see cref="AttackWith"/> once it has rolled
+    /// out.</summary>
+    public static WorldIntent WhipLetGo(Vector3 eye, Vector3 direction) =>
+        new(NetIntentKind.HeavyCharge, eye, direction, Slot: LetGoSlot);
 
     public static WorldIntent Place(Vector3 eye, Vector3 direction, Vector3 cell, Vector3 normal) =>
         new(NetIntentKind.Place, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true,

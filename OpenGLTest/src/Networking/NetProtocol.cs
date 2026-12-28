@@ -853,8 +853,12 @@ public static class NetFraming
     /// <see cref="NetIntentKind.Throw"/> of a bolt item (<see cref="Items.ThrowBolt"/>) that comes with no wind-up; an older
     /// peer would show no swarm.
     /// 252: a player entry carries the accessory worn on the eyes after the armor, which the others draw in place of the
-    /// character's own eyewear (<see cref="VoxelEngine.Player.ArmorLook"/>); an older peer would misread every entry.</summary>
-    public const int ProtocolVersion = 252;
+    /// character's own eyewear (<see cref="VoxelEngine.Player.ArmorLook"/>); an older peer would misread every entry.
+    /// 253: whips. A <see cref="NetIntentKind.HeavyCharge"/> carries a byte, whose 2 lets a whip's lash go, and the
+    /// <see cref="NetAttackKind.WhipLash"/> attack its charge; <see cref="NetPlayerAction.WhipRaise"/> and
+    /// <see cref="NetPlayerAction.WhipLash"/> show them to the others. An older server would misread the first and refuse the
+    /// second.</summary>
+    public const int ProtocolVersion = 253;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

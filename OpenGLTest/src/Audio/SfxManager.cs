@@ -138,13 +138,15 @@ public sealed class SfxManager : IDisposable
     }
 
     /// <summary>
-    /// Plays a uniformly random clip of <paramref name="group"/> centered at <paramref name="volume"/>: the local
+    /// Plays a uniformly random clip of <paramref name="group"/> centered at <paramref name="volume"/> and
+    /// <paramref name="pitch"/> (1 as recorded, higher is faster too): the local
     /// player's own sounds. Unknown or empty groups are ignored, so a missing default is silent rather than fatal.
     /// </summary>
-    public void Play(string group, float volume = 1f)
+    public void Play(string group, float volume = 1f, float pitch = 1f)
     {
         if (_disposed || _mixer == null || volume <= 0f || !_groups.TryGetValue(group, out var entry)) return;
-        _mixer.Play(entry.Clips[PickIndex(entry.Clips.Length, _random)], MathUtils.Clamp01(volume));
+        var clip = entry.Clips[PickIndex(entry.Clips.Length, _random)];
+        _mixer.Play(pitch == 1f ? clip : Pitched(clip, pitch), MathUtils.Clamp01(volume));
     }
 
     /// <summary>Plays a random clip of <paramref name="group"/> centered at full volume on the interface's bus,
@@ -159,15 +161,32 @@ public sealed class SfxManager : IDisposable
     /// Plays a random clip of <paramref name="group"/> in 3D at <paramref name="position"/>, as heard
     /// from the listener (<see cref="SetListener"/>): its direction (left or right, in front or
     /// behind, above or below) from OpenAL, its loudness falling off with distance
-    /// (<see cref="SoundFalloff"/>) times <paramref name="volume"/>; nothing out of range.
+    /// (<see cref="SoundFalloff"/>) times <paramref name="volume"/>; nothing out of range. <paramref name="pitch"/>
+    /// is 1 as recorded, higher is faster too.
     /// </summary>
-    public void PlayAt(string group, Vector3 position, float volume = 1f)
+    public void PlayAt(string group, Vector3 position, float volume = 1f, float pitch = 1f)
     {
         if (_disposed || _voices == null || !_groups.TryGetValue(group, out var entry)) return;
         var gain = SoundFalloff.Gain(Vector3.Distance(_listener, position)) * GameSettings.SfxVolume
                    * MathUtils.Clamp01(volume);
         if (gain <= 0f) return;
-        _voices.Play(entry.Buffers[PickIndex(entry.Buffers.Length, _random)], position, gain);
+        _voices.Play(entry.Buffers[PickIndex(entry.Buffers.Length, _random)], position, gain, pitch);
+    }
+
+    // The stereo clip played pitch times as fast, for the mixer, which plays every clip at its own rate
+    private static short[] Pitched(short[] stereo, float pitch)
+    {
+        var frames = stereo.Length / 2;
+        var pitched = new short[(int)(frames / pitch) * 2];
+        for (var i = 0; i < pitched.Length / 2; i++)
+        {
+            var at = i * pitch;
+            var frame = Math.Min((int)at, frames - 1);
+            var next = Math.Min(frame + 1, frames - 1);
+            for (var side = 0; side < 2; side++)
+                pitched[2 * i + side] = (short)MathUtils.Lerp(stereo[2 * frame + side], stereo[2 * next + side], at - frame);
+        }
+        return pitched;
     }
 
     /// <summary>A stereo clip folded to mono (each frame's two channels averaged), what a 3D voice plays: OpenAL

@@ -8,6 +8,7 @@ using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Particles;
 using VoxelEngine.Simulation.Maps;
 using VoxelEngine.Simulation.Swarms;
+using VoxelEngine.Whips;
 
 namespace VoxelEngine.Items;
 
@@ -114,7 +115,8 @@ public static class ItemFactory
         bool Slays = false,
         SipProfile? Sip = null,
         ThrowBolt? ThrowBolt = null,
-        SwarmCall? HitSwarm = null);
+        SwarmCall? HitSwarm = null,
+        WhipProfile? Whip = null);
 
     /// <summary>
     /// Per-item code classes by file name. The factory consults these before the action mapping,

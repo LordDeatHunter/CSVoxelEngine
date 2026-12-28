@@ -21,6 +21,7 @@ using VoxelEngine.Simulation.Discovery;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Status;
 using VoxelEngine.UI.InventoryPanel;
+using VoxelEngine.Whips;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen;
 
@@ -113,6 +114,9 @@ public sealed class ServerPlayer : IMobTarget
     /// <summary>The server's clock of the blade this player holds raised for a heavy blow.</summary>
     public BladeCharge BladeCharge { get; } = new();
 
+    /// <summary>The server's clock of the whip this player winds up.</summary>
+    public WhipClock Whip { get; } = new();
+
     private double _lastAttackAt = double.NegativeInfinity;
     // The last attack that landed, which paces the next (a sword swing waits for the one before it)
     private NetAttackKind _lastAttackKind;
@@ -144,8 +148,9 @@ public sealed class ServerPlayer : IMobTarget
             return false;
         _lastAttackAt = now;
         _lastAttackKind = kind;
-        // Whatever struck, no blade is held up any more
+        // Whatever struck, no blade or whip is held up any more
         BladeCharge.Lower();
+        Whip.Drop();
         // A scythe's sweep owes its harvest, cut as it lands (TryReap)
         _reapOwed = kind == NetAttackKind.ScytheReap && held?.Sweep != null;
         return true;
