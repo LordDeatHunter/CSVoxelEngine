@@ -83,8 +83,9 @@ public static class ModelBaker
                 var quad = BakeFace(model, element, face, faceIndex, from, to, shade) with { Part = part };
                 quads.Add(quad);
                 // The chunk pass culls back faces, so a flat element (a plant's cross plane) is
-                // given its other side too, or it would vanish from behind
-                if (IsFlatAlong(faceIndex, from, to))
+                // given its other side too, or it would vanish from behind. One that authors both sides
+                // has them already: a second copy of each would z-fight
+                if (IsFlatAlong(faceIndex, from, to) && !HasFace(element, faceIndex ^ 1))
                     quads.Add(BackSide(quad));
             }
         }
@@ -178,6 +179,13 @@ public static class ModelBaker
 
         return new BakedQuad(positions, uvs, normal, dominantFace, cullFace,
             IsFullFace(positions, dominantFace), shade, tile);
+    }
+
+    private static bool HasFace(ModelDefinition.ElementDefinition element, int faceIndex)
+    {
+        foreach (var name in element.Faces!.Keys)
+            if (FaceIndexOf(name) == faceIndex) return true;
+        return false;
     }
 
     // Whether the element has no thickness along the axis face faceIndex looks down

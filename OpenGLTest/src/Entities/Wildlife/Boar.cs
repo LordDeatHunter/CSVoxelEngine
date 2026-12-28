@@ -178,15 +178,7 @@ public sealed class Boar : Animal
     {
         if (_wrongedFrom is not { } from) return;
         _wrongedFrom = null;
-        _offender = null;
-        var nearest = float.PositiveInfinity;
-        for (var i = 0; i < targets.Count; i++)
-        {
-            var distance = Vector3.DistanceSquared(targets[i].Eye, from);
-            if (distance >= nearest) continue;
-            nearest = distance;
-            _offender = targets[i];
-        }
+        _offender = NearestTo(targets, from);
     }
 
     /// <inheritdoc />

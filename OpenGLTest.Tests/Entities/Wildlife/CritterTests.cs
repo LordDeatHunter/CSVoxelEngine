@@ -5,6 +5,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Networking;
 using VoxelEngine.Simulation;
+using VoxelEngine.Status;
 using Xunit;
 
 namespace VoxelEngine.Tests.Entities.Wildlife;
@@ -54,5 +55,32 @@ public sealed class CritterTests
             Assert.True(NetEntity.TryGetWildlife(net, out var back));
             Assert.Equal(kind, back);
         }
+    }
+
+    [Fact]
+    public void AHurtSkullCrabComesOutAndPinchesWithPoisonWhereALeftAloneOneOnlyHides()
+    {
+        var chunks = MobTestWorld.WideFloor(ContentRegistry.RequireBlock("stone").Id);
+        var manager = new WildlifeManager(WildlifeSpecies.Names.Select(EntityRegistry.Require), new MobCaps());
+        var drops = new DropManager();
+        var crab = (ShellCritter)SpawnAt(manager, WildlifeKind.SkullCrab,
+            new Vector3(8.5f, 1f + ShellCritter.HeightOf(WildlifeKind.SkullCrab) * 0.5f, 8.5f));
+        var player = new StubTarget(StubTarget.EyeAt(new Vector3(10.5f, 1f, 8.5f))) { Effects = new StatusEffectSet() };
+        void Run(float seconds)
+        {
+            for (var t = 0f; t < seconds; t += 0.05f) manager.Update(0.05f, chunks, drops, [player]);
+        }
+
+        Run(2f);
+        Assert.True(crab.IsWithdrawn);
+        Assert.Equal(0, player.DamageTaken);
+
+        crab.TakeDamage(1);
+        crab.Resent(player.Eye);
+        Assert.True(crab.Health < crab.MaxHealth);
+        Run(3f);
+        Assert.False(crab.IsWithdrawn);
+        Assert.True(player.DamageTaken > 0);
+        Assert.NotEqual(0u, player.Effects.Mask);
     }
 }

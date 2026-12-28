@@ -3,12 +3,12 @@
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The little crab of the beaches that lives in a whelk's shell (ShellCritter, WildlifeConfig).
-  // A critter of one hit point that withdraws into its shell when somebody comes near.
-  // Its model is authored four times too big
+  // A critter of one hit point that withdraws into its shell when somebody comes near, about the mouse's size.
+  // Its model is drawn at this scale
   "attitude": "neutral",
   "hp": 1,
-  "ambient": true,
-  "scale": 0.25,
+  "mireProof": true,
+  "scale": 0.55,
   "blood": { "color": [200, 85, 58] },
   "model": "assets/models/entity/hermit_crab.bbmodel"
 }

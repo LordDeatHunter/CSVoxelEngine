@@ -76,6 +76,21 @@ public sealed class WholeModelTests
     private static IEnumerable<BlockType> Baked() => BlockType.Types.Values.Where(t => t.BakedModel is { Quads.Length: > 0 });
 
     [Fact]
+    public void NoBlockModelBakesTwoQuadsInOnePlaceFacingTheSameWay()
+    {
+        foreach (var type in Baked())
+        {
+            var seen = new HashSet<string>();
+            foreach (var quad in type.BakedModel!.Quads)
+            {
+                var corners = quad.Positions.Select(p => $"{p.X:F4},{p.Y:F4},{p.Z:F4}").Order();
+                var key = $"{quad.Part}|{quad.Normal.X:F2},{quad.Normal.Y:F2},{quad.Normal.Z:F2}|{string.Join(';', corners)}";
+                Assert.True(seen.Add(key), $"{type.Name} z-fights with itself at {quad.Positions[0]}");
+            }
+        }
+    }
+
+    [Fact]
     public void ATwoCellBlockIsDrawnWithBothHalvesAboutItsOwnMiddle()
     {
         var lowers = Baked().Where(t => t.UpperHalfId != 0).ToArray();
