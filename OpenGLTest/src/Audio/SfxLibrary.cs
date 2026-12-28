@@ -246,6 +246,10 @@ public static class SfxLibrary
     public const string MaskCrackGroup = "mask_crack";
     public const string PharaohScreamGroup = "pharaoh_scream";
 
+    /// <summary>One pass of a cloud of locusts (<see cref="Particles.Swarms.SwarmFlock"/>), played over and over while it is
+    /// about.</summary>
+    public const string LocustBuzzGroup = "locust_buzz";
+
     /// <summary>A dead garden boss coming down.</summary>
     public const string GardenFallGroup = "garden_fall";
 

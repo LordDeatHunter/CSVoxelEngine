@@ -695,6 +695,23 @@ it), not collectable while it stands. A mob whose body touches it takes `Shrapne
 `SpikeHitCooldownSeconds`, credited to the striker; it never hurts a player, breaks after `SpikeDurability` damage or
 crumbles after `SpikeLifeSeconds` (its drop removed either way), at most `MaxSpikes` standing.
 
+**Called swarms (locusts and scarabs).** Two of the pharaoh's weapons call insects (`Simulation/Swarms`, tuning in
+`SwarmConfig`): the Bow of the Eighth Plague (`plague_bow`, `bow.swarm`) a cloud of locusts that streams after its arrow, his
+khopesh (`hitSwarm`) two or three scarabs beside whatever it hits. A `Swarm` is one body that stands for all its insects: it
+follows its arrow (`Follow`), hunts, feeds and fades (`SwarmPhase`), steering straight at its goal and climbing what is in the
+way, with no path. `SwarmManager` (owned by `World`, authoritative side) launches them, finds their prey and lands their bites.
+- **Prey** (`SwarmPrey`): only mobs are ever looked at, so no player is bitten, whoever called it. Hostile mobs that are up and in
+  sight within `HuntRadius` of where the arrow struck, the struck one first, then the next when it dies. A peaceful animal only
+  when the caller's own weapon hit it; a tamed one never.
+- **Bites**: each insect bites `BitesEach` times for `BiteDamage`, a swarm's bites summed into one wound every `BiteGapSeconds`
+  (`MobStrikes.Bite`): credited to the caller, judged as coming from where the blow or shot came from, with no shove, and the mob
+  cries out at most every `BiteSoundGapSeconds`. The same caller's scarabs on one mob are one swarm.
+- **Caps**: `MaxPerPlayer` insects a caller and `MaxInWorld` in all; what is over is not called. They are no mobs: they count for
+  no spawn cap, cannot be hit, drop nothing and are not saved.
+- **Shown** on every side from the few numbers of a `SwarmView` (`SwarmBoard`): `Particles/Swarms/SwarmFlock` makes up each insect's
+  own flight or crawl and plays the buzz at the cloud (`locust_buzz`), `SwarmPass` draws them instanced. No shadows.
+`SwarmManagerTests` holds the caps and who is never bitten; `visual-examples/swarm-weapons.json` (`VOXEL_TIME=147`) films it.
+
 **Chests (I-4).** A block with a `chest` object (`slots`, `skin`, optional `loot`; `BlockType.Chest`) is a chest block entity kept by
 `ChestManager` (`Simulation/Chests/`, owned by `World`, saved in `stations.json` as `Chests`). Its `ChestState` is created on
 first use (`ChestManager.Open`, a break): a ruin chest (`ruin_chest_*`; the underground one rolls the table of its cave biome, see "Structure templates and ruins") then rolls its loot table with

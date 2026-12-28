@@ -2405,6 +2405,23 @@ def _(i, k):
                  seed=1461 + i, master=[hp(180), rev(0.24, 0.1, 420)])
 
 
+@group("locust_buzz", 2, -24)
+def _(i, k):
+    # A small cloud of locusts, one pass of it: wings heard as beaten air, each a rasp of noise chopped at a rate of its own
+    # that never holds still, thin whines wavering over them, and dry wing cases ticking. Steady low saws under it read as
+    # an engine and an error buzzer. It is played over and over while a swarm is about, so it swells in and sinks away
+    cloud = env([(0, 0), (260, 1), (950, 0.9), (1400, 0)], "linear")
+    wings = [L("wing%d" % n, {"type": "osc", "shape": "saw",
+                              "hz": {"random": {"rate_hz": 24 + 7 * n, "depth": hz * 0.14}, "base": hz + 9 * k}},
+               cloud, gain, [hp(700, slope=24), lp(5200), flutter(19 + 6 * n, 12)], pan=pan)
+             for n, (hz, gain, pan) in enumerate(((214, -4, -0.5), (243, -5, 0.45), (287, -7, 0.1), (331, -9, 0.7)))]
+    beaten = [L("beat%d" % n, noise(), cloud, gain, [bp(hz, 1.6), flutter(rate, 16)], pan=pan)
+              for n, (hz, rate, gain, pan) in enumerate(((2300 + 200 * k, 62, -3, -0.3), (3700, 78, -5, 0.4), (5600, 95, -9, 0.0)))]
+    return patch("", [*wings, *beaten, L("cases", parts("burst", 160, (3000, 7500), (1, 4), q=4, jitter=13), cloud, -8,
+                                         [flutter(12, 6)])],
+                 seed=1491 + i, master=[hp(420), rev(0.2, 0.06, 260)])
+
+
 @group("sand_storm", 2, -17)
 def _(i, k):
     # One gust of a storm shut up in a hall: a wall of wind leaning in and off again with sand hissing along the stone

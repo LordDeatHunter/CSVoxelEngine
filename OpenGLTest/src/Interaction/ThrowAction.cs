@@ -80,7 +80,7 @@ internal sealed class ThrowAction
 
     private float _throwChargeSeconds;
     private ushort _throwItemId;
-    private float _throwBaseDamage;
+    private double _boltReadyAt;
     private bool _throwOffhand;
 
     internal bool IsThrowCharging { get; private set; }
@@ -158,8 +158,12 @@ internal sealed class ThrowAction
         var id = inventory.SelectedBlockId;
         if (id == 0 || inventory.SelectedCount <= 0) return false;
         if (ItemRegistry.TryGet(id) is not { } item || !item.ThrowsAt(charge01)) return false;
-        return TryLaunchThrow(inventory, id, item.ThrowDamage ?? 0f, MathUtils.Clamp01(charge01), player.Eye,
-            player.ViewDirection, player.IsCreative, player.PlayerId);
+        // The thrower's own client paces its bolts; one early by more than the network's jitter is refused
+        if (item.ThrowBolt != null && _world.Now < player.BoltReadyAt - PlayerConfig.ThrowBoltSlackSeconds) return false;
+        if (!TryLaunchThrow(inventory, item, MathUtils.Clamp01(charge01), player.Eye, player.ViewDirection,
+                player.IsCreative, player.PlayerId, player.Health)) return false;
+        if (item.ThrowBolt is { } bolt) player.BoltReadyAt = _world.Now + bolt.CooldownSeconds;
+        return true;
     }
 
     /// <summary>
@@ -215,6 +219,7 @@ internal sealed class ThrowAction
                 Conjured = i > 0,
                 Webs = bow.Webs,
             });
+            if (i == 0 && bow.Swarm is { } swarm) _world.Swarms.Follow(_thrown[^1], swarm, charge01, player.Health);
         }
     }
 
@@ -273,8 +278,8 @@ internal sealed class ThrowAction
         return true;
     }
 
-    /// <summary>Starts charging a throw of the selected throwable. False unless the world is
-    /// playing: nothing may edit an unloaded world.</summary>
+    /// <summary>Starts charging a throw of the selected throwable, or throws one that flies as a bolt at once
+    /// (<see cref="Item.ThrowBolt"/>). False unless the world is playing: nothing may edit an unloaded world.</summary>
     internal bool TryBeginThrowCharge()
     {
         if (!IsPlaying) return false;
@@ -284,11 +289,36 @@ internal sealed class ThrowAction
         var id = Inventory.SelectedBlockId;
         if (id == 0 || Inventory.SelectedCount <= 0) return false;
         if (ItemRegistry.TryGet(id) is not { IsThrowable: true } item) return false;
+        if (item.ThrowBolt is { } bolt) return ThrowNow(item, bolt);
         IsThrowCharging = true;
         _throwChargeSeconds = 0f;
         _throwItemId = id;
-        _throwBaseDamage = item.ThrowDamage ?? 0f;
         Player.StartThrowCharge(_throwOffhand);
+        return true;
+    }
+
+    // A held button throws the next one as soon as the item's pause is over
+    private bool ThrowNow(Item item, ThrowBolt bolt)
+    {
+        if (_world.Now < _boltReadyAt || !Launch(item, 1f)) return false;
+        _boltReadyAt = _world.Now + bolt.CooldownSeconds;
+        return true;
+    }
+
+    // Throws one of the local player's items, tells the server, and swings the arm after it
+    private bool Launch(Item item, float charge01)
+    {
+        // On the move the throw strays from the crosshair; the strayed aim is what the server is told to throw along
+        var aim = AimSpread.Stray(Camera.ViewDirection, Camera.Velocity, Random.Shared);
+        bool launched;
+        using (Inventory.UseHand(_throwOffhand))
+            launched = TryLaunchThrow(Inventory, item, charge01, Camera.Position, aim, Camera.IsCreative, thrower: 0,
+                _world.LocalPlayer.LocalContext().Health);
+        if (!launched) return false;
+        _world.RaiseIntent(WorldIntent.Throw(Camera.AimEye, aim, charge01));
+        Camera.NotifyPlayerAction();
+        _world.Sounds.Play(SfxLibrary.ThrowGroup);
+        Player.ReleaseThrow(charge01, _throwOffhand);
         return true;
     }
 
@@ -330,22 +360,9 @@ internal sealed class ThrowAction
         IsThrowCharging = false;
         var charge01 = MathUtils.Clamp01(_throwChargeSeconds / PlayerConfig.ThrowChargeSeconds);
         // Let go before the item's wind-up was far enough along: the arm drops and nothing is thrown
-        var launched = ItemRegistry.TryGet(_throwItemId)?.ThrowsAt(charge01) == true;
-        // On the move the throw strays from the crosshair; the strayed aim is what the server is told to throw along
-        var aim = AimSpread.Stray(Camera.ViewDirection, Camera.Velocity, Random.Shared);
-        using (Inventory.UseHand(_throwOffhand))
-            launched = launched && TryLaunchThrow(Inventory, _throwItemId, _throwBaseDamage, charge01, Camera.Position,
-                aim, Camera.IsCreative, thrower: 0);
-        if (!launched)
-        {
-            Player.CancelThrowCharge();
-            return false;
-        }
-        _world.RaiseIntent(WorldIntent.Throw(Camera.AimEye, aim, charge01));
-        Camera.NotifyPlayerAction();
-        _world.Sounds.Play(SfxLibrary.ThrowGroup);
-        Player.ReleaseThrow(charge01, _throwOffhand);
-        return true;
+        if (ItemRegistry.TryGet(_throwItemId) is { } item && item.ThrowsAt(charge01) && Launch(item, charge01)) return true;
+        Player.CancelThrowCharge();
+        return false;
     }
 
     /// <summary>Whether a right-click throw leaves the offhand: it does when the offhand holds a throwable and the main
@@ -355,21 +372,32 @@ internal sealed class ThrowAction
         && !(inventory.SelectedCount > 0 && inventory.HeldItem is { IsThrowable: true });
 
     /// <summary>
-    /// Launches one <paramref name="id"/> out of <paramref name="inventory"/>'s selected slot from
+    /// Launches one <paramref name="item"/> out of <paramref name="inventory"/>'s selected slot from
     /// <paramref name="eye"/> along <paramref name="forward"/> at <paramref name="charge01"/>,
     /// spending the unit unless <paramref name="creative"/>. False, spending nothing, when the slot
     /// no longer holds that item. The release half of a throw, apart from the local player's
-    /// charge and arm pose.
+    /// charge and arm pose. One that flies as a bolt (<see cref="Item.ThrowBolt"/>) keeps its own speed and pull, is gone
+    /// where it ends and counts as <paramref name="striker"/>'s hit.
     /// </summary>
-    private bool TryLaunchThrow(Inventory inventory, ushort id, float baseDamage, float charge01,
-        Vector3 eye, Vector3 forward, bool creative, int thrower)
+    private bool TryLaunchThrow(Inventory inventory, Item item, float charge01, Vector3 eye, Vector3 forward, bool creative,
+        int thrower, PlayerHealth? striker)
     {
-        if (id == 0 || inventory.SelectedBlockId != id || inventory.SelectedCount <= 0)
+        var id = item.Id;
+        if (inventory.SelectedBlockId != id || inventory.SelectedCount <= 0)
             return false;
         if (!creative && !inventory.ConsumeSelected())
             return false;
         var origin = eye + forward * 0.6f;
-        var velocity = ThrownProjectile.LaunchVelocity(forward, charge01, ItemRegistry.TryGet(id)?.ThrowSpeedScale ?? 1f);
+        var baseDamage = item.ThrowDamage ?? 0f;
+        if (item.ThrowBolt is { } bolt)
+        {
+            _thrown.Add(new ThrownProjectile(id, origin, forward * bolt.Speed, baseDamage, 1f, bolt.GravityScale, bolt.LifeSeconds)
+            {
+                ThrowerId = thrower, Conjured = true, Striker = striker,
+            });
+            return true;
+        }
+        var velocity = ThrownProjectile.LaunchVelocity(forward, charge01, item.ThrowSpeedScale);
         _thrown.Add(new ThrownProjectile(id, origin, velocity, baseDamage, charge01) { ThrowerId = thrower });
         return true;
     }
@@ -427,17 +455,19 @@ internal sealed class ThrowAction
                 }
                 else
                 {
-                    if (Strikes.StrikeMob(hit, projectile.Damage, projectile.Origin,
+                    if (Strikes.StrikeMob(hit, projectile.Damage, projectile.Origin, projectile.Striker,
                             tool: ItemRegistry.TryGet(projectile.ItemId), at: projectile.Position)) PinStruck(projectile, hit);
                     LeaveInMob(projectile, hit);
                     if (projectile.Webs is { } webs) _world.TempWebs.String(hit.Position, webs);
                 }
+                _world.Swarms.TurnLoose(projectile, hit);
                 _thrown.RemoveAt(i);
                 continue;
             }
 
             if (alive) continue;
             ShudderStruckTrunk(projectile);
+            _world.Swarms.TurnLoose(projectile, struck: null);
             if (!_clientMode)
             {
                 SoundStruckCell(projectile);

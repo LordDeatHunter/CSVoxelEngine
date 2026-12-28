@@ -1,6 +1,7 @@
 {
-  // The fluff of its parachute, and a seed.
+  // A few of the seeds it shoots, and now and then the fluff of its parachute.
   "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/drift_seed", "count": { "min": 2, "max": 4 } } ] },
     {
       "rolls": 1,
       "entries": [

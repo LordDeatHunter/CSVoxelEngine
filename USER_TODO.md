@@ -514,6 +514,10 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   lagoon-blue crystal chamber and turquoise runes, with a sign of its own (the sun over the dunes). Keep the shared
   waystone model's tile layout, the stone darker and redder than the shrine's pale sandstone, and the runes bright enough
   for the emissive masks (`tools/generate-emissive-masks.py`, green >= 180). Delete the generator when it lands.
+- [ ] **Bow of the Eighth Plague and its insects** — `items/plague_bow.png` (32x32: dark wood, gold bands, grip and barbed caps)
+  and the small models `models/swarm/locust.bbmodel` and `scarab.bbmodel`, from `tools/generate-swarm-art.py`. Keep the bow's limb
+  tips and grip where `plague_bow.json`'s `string` names them; the locust's groups `Body`, `WingR` and `WingL` (hinged at the body,
+  facing -Z) and the scarab's `Body` with its feet at y 0.
 - [ ] **Pharaoh's Khopesh, redrawn** — `items/pharaohs_khopesh.png` is now written by
   `tools/generate-pharaohs-khopesh.py` (after the blade in the pharaoh model's hand), which replaces the khopesh of the
   loot-sprite generator above; delete it along with that entry.
@@ -1110,6 +1114,8 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
   `obelisk_rise`, `sun_beam`, `scarab_swarm`, `sand_storm`, `sun_charge`, `sun_flare`, `sand_ward`, `mask_crack` and
   `pharaoh_scream`, sfxer patches nobody has listened to yet. The judge hears a magic spell in most and a laser in part of the
   curse. Wanted: a dry human scream, a recorded sandstorm and the skitter of many small legs.
+- [ ] **Locust swarm** - `locust_buzz_1..2`, sfxer patches nobody has listened to yet; the judge hears a fly and a mosquito.
+  Wanted: a recorded small swarm, about 1.4 s, that overlaps itself without a seam.
 - [ ] **Boss music** - `OpenGLTest/assets/sfx/music/` `old_bloom`, `antlered_one`, `skeleton_king`, `pharaoh`,
   `magma_elemental` and `sandworm` (.mp3): scores written in code (`tools/sfx-patches/scores/`) for recorded CC0 instruments.
   Nobody has listened to them: they were checked by measurement and sfxer's `judge` alone. Wanted: a composer's ear on

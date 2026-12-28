@@ -406,6 +406,9 @@ public class RenderManager : IDisposable
     /// <summary>The electric wires and the one the player would hang next (<see cref="WirePasses"/>).</summary>
     internal WirePasses Wires { get; private set; }
 
+    /// <summary>The insects of the swarms weapons call (<see cref="SwarmPass"/>).</summary>
+    internal SwarmPass Swarms { get; private set; }
+
     /// <summary>The figures of the garden's statues, standing and falling to pieces (<see cref="StatuePasses"/>).</summary>
     internal StatuePasses Statues { get; private set; }
 
@@ -739,6 +742,7 @@ public class RenderManager : IDisposable
         Chests = new ChestPasses(gl, this);
         Rails = new RailPasses(gl, this);
         Wires = new WirePasses(gl, this);
+        Swarms = new SwarmPass(gl, this);
         Statues = new StatuePasses(gl, this);
         EntOaks = new EntOakPasses(gl, this);
         Doors = new DoorPasses(gl, this);
@@ -1401,6 +1405,7 @@ public class RenderManager : IDisposable
         Chests.Dispose();
         Rails.Dispose();
         Wires.Dispose();
+        Swarms.Dispose();
         Statues.Dispose();
         EntOaks.Dispose();
         Doors.Dispose();

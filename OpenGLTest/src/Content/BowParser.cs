@@ -63,6 +63,7 @@ internal static class BowParser
             Spread = ParseSpread(bow.Spread, arrows, path),
             Pin = ParsePin(bow.Pin, arrows, path),
             FullDraw = ParseFullDraw(bow.FullDraw, path),
+            Swarm = SwarmCallParser.Parse(bow.Swarm, "bow.swarm", path),
         };
         return line.Grip == null ? profile : profile with { Grip = Texel(line.Grip, width, height, "bow.string.grip", path) };
     }
@@ -70,7 +71,8 @@ internal static class BowParser
     // The most arrows one draw may shoot
     private const int MaxArrows = 5;
 
-    // Each particle a kind of data/particles (loaded before the items), the parted air's when the bow names none
+    // Each particle a kind of data/particles (loaded before the items), the parted air's when the bow names none and
+    // nothing at all for "none"
     private static ShotLook ParseFullDraw(ItemDefinition.BowFullDrawDefinition? look, string path)
     {
         var air = ShotLook.Air;
@@ -78,8 +80,10 @@ internal static class BowParser
         return new ShotLook(Named(look.Streak, air.Streak), Named(look.Curl, air.Curl), Named(look.Flash, air.Flash),
             Named(look.Burst, air.Burst), Named(look.Chips, air.Chips), look.Tinted ?? false);
 
-        string Named(string? name, string otherwise) => name == null
+        string? Named(string? name, string? otherwise) => name == null
             ? otherwise
+            : name == "none"
+            ? null
             : SpriteParticleRegistry.TryGet(name)?.Name ?? throw new InvalidOperationException(
                 $"Item '{path}' has bow.fullDraw particle '{name}', which is not one of data/particles.");
     }

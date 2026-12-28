@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Data;
+using VoxelEngine.Simulation.Swarms;
 
 namespace VoxelEngine.Items;
 
@@ -41,6 +42,9 @@ public sealed record BowProfile(
 
     /// <summary>What two arrows of one full draw in the same mob do to it, or null for nothing.</summary>
     public VolleyPin? Pin { get; init; }
+
+    /// <summary>The swarm that streams after its arrow, more of it the further it is drawn, or null for none.</summary>
+    public SwarmCall? Swarm { get; init; }
 
     /// <summary>What its shot leaves in the air at a full draw, and less of at a weaker one.</summary>
     public ShotLook FullDraw { get; init; } = ShotLook.Air;

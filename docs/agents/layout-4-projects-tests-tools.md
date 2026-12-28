@@ -145,7 +145,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window), only 
   Simulation/                  # the main-thread simulations: fluids, gravity, fire, leaf decay, random ticks, drops, kilns, casting,
                                #   managers of mobs; a folder per feature: Arcana/, Caves/, Charcoal/, Chests/, Dens/, Drying/,
                                #   Dungeons/, Ents/, Fire/, Fishing/, Fluids/, Garden/, Igloos/, Leatherwork/, Logistics/, Maps/,
-                               #   Power/, Pyramids/, Scenes/, Smithing/, Tower/, Weathering/
+                               #   Power/, Pyramids/, Scenes/, Smithing/, Swarms/, Tower/, Weathering/
   UI/                          # the inventory's moves and rooms, settings, menus, the guide's discoveries, waystones, waypoints
   VisualTest/                  # every shipped visual scenario parses
   Weather/                     # weather
@@ -307,6 +307,7 @@ tools/                                # asset generators: models, animation clip
                                       #   USER_TODO.md
   generate-pyramid-slab-tiles.py      # the burial chamber's slab: a winged scarab in relief cut into six tiles; USER_TODO.md
   generate-pyramid-map-icon.py        # the pyramid's map mark icon (ui/map/pyramid.png); USER_TODO.md
+  generate-swarm-art.py               # the locust and scarab .bbmodels of the called swarms and the plague bow's sprite; USER_TODO.md
   generate-pharaohs-khopesh.py        # the Pharaoh's Khopesh item sprite after the model's blade; USER_TODO.md
   generate-pharaohs-mask.py           # the Pharaoh's Mask: the worn model (models/armor, gold face, striped nemes, cobra, beard; skin
                                       #   embedded) and its icon from the same ramps; USER_TODO.md; --check

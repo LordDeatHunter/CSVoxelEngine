@@ -66,6 +66,22 @@ public sealed class ItemDefinition
     /// <summary>Multiplier on the launch speed of a thrown copy (omitted: 1, the shared throw speed). Needs <see cref="ThrowDamage"/>.</summary>
     public float? ThrowSpeedScale { get; set; }
 
+    /// <summary>The <c>throwBolt</c> object: the item is thrown straight away on a right-click, with no wind-up, and flies
+    /// as a bolt that is spent where it ends (a drift seed). See <see cref="Items.ThrowBolt"/>. Needs
+    /// <see cref="ThrowDamage"/>.</summary>
+    public ThrowBoltDefinition? ThrowBolt { get; set; }
+
+    /// <summary>The <c>throwBolt</c> object's fields: <c>speed</c> in blocks per second, <c>gravity</c> (the share of the
+    /// usual pull, default 1), <c>seconds</c> it flies at most and <c>cooldown</c>, the seconds between two throws. All but
+    /// the gravity required.</summary>
+    public sealed class ThrowBoltDefinition
+    {
+        public float? Speed { get; set; }
+        public float? Gravity { get; set; }
+        public float? Seconds { get; set; }
+        public float? Cooldown { get; set; }
+    }
+
     /// <summary>The particles a flying copy of this item sheds along its path and bursts into where it ends (a fire wisp's
     /// firebolt): fire particle kinds or sprite particles of <c>data/particles</c>, each once. Omitted for none.</summary>
     public string[]? FlightTrail { get; set; }
@@ -147,11 +163,12 @@ public sealed class ItemDefinition
         public BowPinDefinition? Pin { get; set; }
         public BowStringDefinition? String { get; set; }
         public BowWebsDefinition? Webs { get; set; }
+        public SwarmDefinition? Swarm { get; set; }
         public BowFullDrawDefinition? FullDraw { get; set; }
     }
 
     /// <summary>A bow's <c>fullDraw</c>: the sprite particles (<c>data/particles</c>) its full-draw shot leaves, each the
-    /// parted air's when absent, and whether <c>burst</c> and <c>chips</c> are <c>tinted</c> by what was shot
+    /// parted air's when absent and nothing when <c>none</c>, and whether <c>burst</c> and <c>chips</c> are <c>tinted</c> by what was shot
     /// (<see cref="VoxelEngine.Items.ShotLook"/>).</summary>
     public sealed class BowFullDrawDefinition
     {
@@ -313,6 +330,20 @@ public sealed class ItemDefinition
     /// <c>damage</c> to any other enemy they touch. Only legal on a <c>slice</c> or <c>sword</c> item.
     /// </summary>
     public ShrapnelDefinition? Shrapnel { get; set; }
+
+    /// <summary>Optional swarm: a landed hit with this blade calls <c>min</c> to <c>max</c> insects onto the enemy it hit
+    /// (<see cref="Simulation.Swarms.SwarmManager"/>). Only legal on a <c>slice</c> or <c>sword</c> item.</summary>
+    public SwarmDefinition? HitSwarm { get; set; }
+
+    /// <summary>A called swarm (a blade's <c>hitSwarm</c>, a bow's <c>bow.swarm</c>, which follows its arrow and grows with
+    /// the draw): its <c>kind</c> (<c>locust</c> or <c>scarab</c>) and <c>min</c>..<c>max</c> of them, all
+    /// required.</summary>
+    public sealed class SwarmDefinition
+    {
+        public string? Kind { get; set; }
+        public int? Min { get; set; }
+        public int? Max { get; set; }
+    }
 
     /// <summary>Optional status effects a landed hit with this blade or tool puts on the enemy: one object or an array of them,
     /// each the same shape as a gear passive (<c>trigger</c> <c>on_hit</c>, <c>effect</c>, <c>chance</c>, <c>scale</c>), each

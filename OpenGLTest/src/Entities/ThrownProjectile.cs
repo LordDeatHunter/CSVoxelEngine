@@ -51,6 +51,9 @@ public sealed class ThrownProjectile
     /// strikes like any other but is gone where it lands, and a save does not keep it.</summary>
     public bool Conjured { get; init; }
 
+    /// <summary>The player whose hit it is where it strikes, or null when no one is credited. Authoritative only.</summary>
+    internal PlayerHealth? Striker { get; init; }
+
     /// <summary>The temporary webs a webshot bow's arrow strings where it strikes, or null for any other projectile.
     /// Authoritative only: a client's copy never strings any (the server's webs reach it as cells).</summary>
     public WebShot? Webs { get; init; }

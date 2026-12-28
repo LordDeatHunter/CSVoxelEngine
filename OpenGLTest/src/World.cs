@@ -69,6 +69,7 @@ using VoxelEngine.Simulation.Pyramids;
 using VoxelEngine.Simulation.RandomTicks;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Scenes;
+using VoxelEngine.Simulation.Swarms;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Simulation.WorkStations;
@@ -225,6 +226,9 @@ public class World
 
     /// <summary>The bone fragments a landed hit sprays (the bone-breaker blade's own and the bone charm's).</summary>
     internal BoneShrapnel Shrapnel { get; }
+
+    /// <summary>The locusts and scarabs weapons call.</summary>
+    internal SwarmManager Swarms { get; }
 
     /// <summary>The ambient cosmetic effects: steam, lava embers, torch flames, bubbles, splashes, blast shake.</summary>
     internal AmbientEffects Ambient { get; }
@@ -815,6 +819,7 @@ public class World
             StationOutput = new StationOutput(_chunkManager, _chests, Pipes, Machines);
             if (!clientMode) _querns.Output = StationOutput;
             Shrapnel = new BoneShrapnel(this, _chunkManager, _debris, serverMode);
+            Swarms = new SwarmManager(this, _chunkManager, clientMode);
             Ambient = new AmbientEffects(this, _chunkManager, _fire, _torchFire, _bubbles, _debris, _dropManager,
                 _falling, _tntManager, _mobs, _projectiles, serverMode, _campfires, _kilns, _goblins);
             if (!serverMode) _fallSpray = new FallSpray(_chunkManager, _fire, Sounds);
@@ -1782,6 +1787,7 @@ public class World
         Ambient.UpdateProjectileTrails((float)deltaTime);
         // The server's spell bodies fly on between its snapshots
         Circles.Board.Advance((float)deltaTime);
+        Swarms.Board.Advance((float)deltaTime);
         RightClick.Charge.Update();
         Feedback?.Update((float)deltaTime);
         _skeletonRattle?.Tick((float)deltaTime, Skeletons, Camera.Position);
@@ -2029,6 +2035,7 @@ public class World
         Throws.UpdateThrown((float)deltaTime);
         // The hit's fragments fly and bill what they touch before the draw list is rebuilt below
         Shrapnel.Update((float)deltaTime);
+        Swarms.Update((float)deltaTime);
         Throws.RefreshProjectiles();
         Shrapnel.AppendTo(_projectiles);
         Spells?.Update((float)deltaTime);

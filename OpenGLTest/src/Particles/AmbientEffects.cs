@@ -17,6 +17,7 @@ using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Heave;
 using VoxelEngine.Particles.LavaStirs;
 using VoxelEngine.Particles.Sprites;
+using VoxelEngine.Particles.Swarms;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
 using VoxelEngine.Weather;
@@ -70,6 +71,8 @@ internal sealed class AmbientEffects
     private readonly GardenBossEffects? _gardenBosses;
     // The pharaohs' sand, light and curses; null on a headless server
     private readonly PharaohEffects? _pharaohs;
+    // The insects weapons call; null on a headless server
+    private readonly SwarmFlock? _swarms;
     // The forest ents' creaks, their waking and their blows; null on a headless server
     private readonly EntEffects? _ents;
     // The Lost Garden mobs' cracks, blows and shots; null on a headless server
@@ -112,6 +115,7 @@ internal sealed class AmbientEffects
         if (!serverMode) _raptors = new RaptorEffects(debris);
         if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager, Heave, Sprites);
         if (!serverMode) _pharaohs = new PharaohEffects(world, debris, chunkManager, Sprites);
+        if (!serverMode) _swarms = new SwarmFlock(world, chunkManager, Sprites);
         if (!serverMode) _ents = new EntEffects(world, debris, chunkManager, Heave);
         if (!serverMode) _gardenMobs = new GardenMobEffects(world, debris);
         if (!serverMode)
@@ -126,6 +130,9 @@ internal sealed class AmbientEffects
 
     /// <summary>The beams of light a pharaoh's fight stands in its hall, drawn with the spell beams.</summary>
     internal IReadOnlyList<Magic.Beams.SpellBeam> BossBeams => _pharaohs?.Beams ?? [];
+
+    /// <summary>The insects of the swarms weapons called, as they are drawn; null on a headless server.</summary>
+    internal SwarmFlock? Swarms => _swarms;
 
     /// <summary>Moves the sprite particles on; run before the effects that put up this frame's. Never on a server.</summary>
     internal void UpdateSprites(float deltaTime) => Sprites.Update(deltaTime, Wind.Direction(_world.LightingTime));
@@ -644,12 +651,14 @@ internal sealed class AmbientEffects
 
     /// <summary>The trails and end bursts of the projectiles that leave any (<see cref="ProjectileTrails"/>: a fire
     /// wisp's firebolt; <see cref="ChargedShotTrails"/>: a bow's shot), the local ones and a client's mirrored
-    /// ones alike. Cosmetic: never on a server.</summary>
+    /// ones alike, and the insects that stream after some (<see cref="SwarmFlock"/>). Cosmetic: never on a
+    /// server.</summary>
     internal void UpdateProjectileTrails(float deltaTime)
     {
         if (_serverMode) return;
         _trails.Update(deltaTime, _projectiles, Camera.RenderEye);
         _shots.Update(_projectiles, Camera.RenderEye);
+        _swarms?.Update(deltaTime, Camera.RenderEye);
     }
 
     /// <summary>

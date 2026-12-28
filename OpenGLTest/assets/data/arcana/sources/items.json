@@ -132,6 +132,11 @@
       "time": 8,
       "soul+": 4
     },
+    "plague_bow": {
+      "hunger": 16,
+      "soul": 12,
+      "air": 8
+    },
     "sealed_retort": {
       "fire": 12,
       "water": 8,

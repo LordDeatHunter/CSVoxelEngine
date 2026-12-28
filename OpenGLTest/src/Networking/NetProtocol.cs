@@ -171,6 +171,10 @@ public enum NetMessage : byte
     /// <summary>Server to client: electric wires hung and taken down (<c>Electricity.Net.WireNetCodec</c>): those over a
     /// column the client asked for, and every change since the last pump.</summary>
     Wires = 123,
+    /// <summary>Server to client: the swarms weapons called that are near that player (<see cref="SwarmsCodec"/>), the whole
+    /// list each time: every <see cref="SwarmConfig.NetGapSeconds"/> while there are any, at once when one comes, goes or
+    /// changes what it is about, and once more when the last is gone.</summary>
+    Swarms = 124,
     /// <summary>Server to one client: what that player collected or was given since the last pump
     /// (<see cref="PickupNoteCodec"/>), which its HUD shows as the pickup feed's rows, the icons flying to the hotbar and
     /// the first find's toast. Follows the inventory snapshot that holds them.</summary>
@@ -844,8 +848,11 @@ public static class NetFraming
     /// 246: electricity. The <see cref="NetMessage.Wires"/> message, the <see cref="NetIntentKind.WireHang"/> and
     /// <see cref="NetIntentKind.WireCut"/> intents, the networks' readings and the batteries' charges at the end of the
     /// works (<see cref="Electricity.ElectricManager"/>), a battery item's charge and the dynamo among the machines; an
-    /// older peer would misread the works and draw no wires.</summary>
-    public const int ProtocolVersion = 246;
+    /// older peer would misread the works and draw no wires.
+    /// 251: the swarms weapons call. The <see cref="NetMessage.Swarms"/> message (<see cref="SwarmsCodec"/>), and a
+    /// <see cref="NetIntentKind.Throw"/> of a bolt item (<see cref="Items.ThrowBolt"/>) that comes with no wind-up; an older
+    /// peer would show no swarm.</summary>
+    public const int ProtocolVersion = 251;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

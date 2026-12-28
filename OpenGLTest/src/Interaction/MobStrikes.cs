@@ -110,6 +110,8 @@ internal sealed class MobStrikes
             if ((weapon ?? (blow == MobBlow.Melee ? tool : null)) is { } struckWith) ApplyOnHit(mob, struckWith.OnHit);
             if (fists != null) ApplyOnHit(mob, fists.OnHit);
             if (!shrapnel.IsEmpty) _world.Shrapnel.Burst(mob, shrapnel, striker);
+            // A blade that calls a swarm sets it on what it hit, unless the blow killed it
+            if (weapon?.HitSwarm is { } called) _world.Swarms.RiseAt(mob, called, striker, from);
             // A skin that carries an effect (a dart frog's) gives it to a bare hand: gloves keep it off, as a blade does
             if (blow == MobBlow.Melee && weapon == null && striker is { Gear: var gear }
                 && mob is Animal { TouchEffect: { } touch } && gear?.Wears(GearSlot.Gloves) != true)
@@ -126,6 +128,27 @@ internal sealed class MobStrikes
         // A blow from straight above (a bolt out of the sky) knocks a ground mob nowhere
         if (away.LengthSquared() > 1e-8f) mob.Shove(away, shoveSpeed);
         return landed;
+    }
+
+    /// <summary>
+    /// Deals the bites of a called swarm (<see cref="Simulation.Swarms.SwarmManager"/>) to <paramref name="mob"/>: plain
+    /// damage judged as coming from <paramref name="from"/>, where its caller struck, and counted as
+    /// <paramref name="owner"/>'s. Unlike a blow it never shoves or stops the mob, asks no guard, rolls no worn or on-hit
+    /// effect and throws no sparks; the mob is heard only when <paramref name="cries"/>, or when it dies of it.
+    /// </summary>
+    internal void Bite(Mob mob, int damage, Vector3 from, PlayerHealth? owner, bool cries)
+    {
+        var hits = mob.HitsTaken;
+        var wasAlive = !mob.IsDead;
+        mob.TakeDamage(mob.ScaleDamage(damage, from));
+        if (mob.HitsTaken == hits) return;
+        if (wasAlive && mob.IsDead)
+        {
+            mob.KillerQuests = _world.QuestsOf(owner);
+            mob.KillerQuests?.OnKilled(mob.Type.Name);
+        }
+        if (!mob.IsFixture) owner?.NoteCombat();
+        ShowLandedHit(mob, hits, audible: cries || mob.IsDead);
     }
 
     // Each on-hit effect rolled on its own; the mob's own immunities still hold (StatusEffects.Apply)
@@ -199,11 +222,11 @@ internal sealed class MobStrikes
     // Plays the mob's hit (or, when it killed, death) sound at the mob and floats the damage of the hit over it
     // when TakeDamage accepted the hit (its hit count moved). A headless server draws nothing, but sends the
     // sound to the players near the mob (a client's mirrors are never struck, so it hears only the server's).
-    internal void ShowLandedHit(Mob mob, int hitsBefore)
+    internal void ShowLandedHit(Mob mob, int hitsBefore, bool audible = true)
     {
         if (mob.HitsTaken == hitsBefore) return;
         var sound = mob.IsDead ? mob.DeathSoundGroup : mob.HitSoundGroup;
-        if (sound != null) _sounds.PlayAt(sound, mob.StruckPart);
+        if (sound != null && audible) _sounds.PlayAt(sound, mob.StruckPart);
         if (!_serverMode && !mob.IsFixture) ShowDamageNumber(mob, mob.LastHitDamage);
     }
 
