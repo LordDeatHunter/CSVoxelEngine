@@ -10,6 +10,7 @@ using VoxelEngine.Player.Dodge;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Player.Ledge;
 using VoxelEngine.Player.Posing;
+using VoxelEngine.Whips;
 
 namespace VoxelEngine.DevStudio;
 
@@ -78,6 +79,10 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public const string Death = "death";
     public const string Guard = "guard";
     public const string Heavy = "heavy";
+    /// <summary>A whip wound up, held to the full and cracked at its full range (select a whip).</summary>
+    public const string Whip = "whip";
+    /// <summary>A whip wound up and let go before it could strike: it comes down again.</summary>
+    public const string WhipCancel = "whip cancel";
     public const string ShieldGuard = "shield guard";
     public const string SlideLeft = "slide left";
     public const string SlideRight = "slide right";
@@ -90,7 +95,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     [
         Idle, Blink, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb, Ledge, Glide, Ride, FlyRide, FlatRide,
         Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bandage, BandageAbort, Bow, Cast, SelfCast, Channel, Pour, Tap, Book, Hurt, Equip, Death,
-        Guard, ShieldGuard, Heavy, SlideLeft, SlideRight, SlideBack, SlideBackLeft, SlideBackRight,
+        Guard, ShieldGuard, Heavy, Whip, WhipCancel, SlideLeft, SlideRight, SlideBack, SlideBackLeft, SlideBackRight,
     ];
 
     /// <summary>Seconds a one-shot rests between the end of one play and the next.</summary>
@@ -114,6 +119,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         SlideBackLeft => "SLIDE BL",
         SlideBackRight => "SLIDE BR",
         SelfCast => "SELF",
+        WhipCancel => "W-CANCEL",
         _ => mode.ToUpperInvariant(),
     };
 
@@ -173,6 +179,10 @@ public sealed class PlayerPreviewState : IPreviewDriver
     private const float GuardCycleSeconds = 1.6f;
     // A heavy blow is held up charging this long (a sword's charge plus the tap window), then released
     private const float HeavyHoldSeconds = 0.8f;
+    // A lash from letting it go until the whip hangs still in the hand again, and the share of the wind-up the cancel mode
+    // lets go at
+    private const float WhipDownSeconds = 1.3f;
+    private const float WhipCancelShare = 0.6f;
 
     private PlayerModel _model;
     private float _rest;
@@ -211,6 +221,15 @@ public sealed class PlayerPreviewState : IPreviewDriver
 
     /// <summary>Poses the previewed blade for <see cref="Trail"/>; null (the default) feeds no trail.</summary>
     public SliceTrailSampler? TrailSampler { get; set; }
+
+    /// <summary>The previewed whip's lash, fed once per <see cref="Update"/> step like <see cref="Trail"/>.</summary>
+    public WhipChain Lash { get; } = new();
+
+    /// <summary>The whip <see cref="Lash"/> belongs to, or null while none is held.</summary>
+    public WhipProfile? LashWhip { get; private set; }
+
+    /// <summary>Holds the previewed whip for <see cref="Lash"/>; null (the default) feeds no lash.</summary>
+    public WhipSampler? LashSampler { get; set; }
 
     /// <summary>True for the poses with no start or end (idle, walk, run, sneak, swim): a clock wraps them.</summary>
     public bool IsContinuous => Mode is Idle or Blink or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Ledge or Glide or Ride or FlyRide or FlatRide or Guard or ShieldGuard or Pour or Tap or Book or Channel;
@@ -256,6 +275,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Book => BookCycleSeconds,
         Channel => ChannelCycleSeconds,
         Heavy => HeavyHoldSeconds + PlayerModel.SwordDuration(SwordSwing.Heavy) + 0.1f,
+        Whip or WhipCancel => WhipHeldSeconds + WhipDownSeconds,
         _ => 2f,
     };
 
@@ -313,7 +333,9 @@ public sealed class PlayerPreviewState : IPreviewDriver
         _model.Book.Scanning = false;
         _model.Channeling = false;
         _model.CancelSwordCharge();
+        _model.Whip.Lower();
         Trail.Clear();
+        Lash.Clear();
     }
 
     /// <summary>How the guard modes turn the raised item: the selected item's own
@@ -474,6 +496,10 @@ public sealed class PlayerPreviewState : IPreviewDriver
             case Heavy:
                 Heaving(deltaTime);
                 break;
+            case Whip:
+            case WhipCancel:
+                Lashing(deltaTime);
+                break;
             case Channel:
             {
                 // A held channeled spell as the game feeds it: the cast's gesture as it starts, the hold, the let-go
@@ -505,6 +531,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         }
 
         SampleTrail();
+        SampleLash(deltaTime);
     }
 
     // The guard as the world feeds it (PlayerGuard.RaiseProgress): up over the raise time, held, then lowered. The shield
@@ -703,6 +730,37 @@ public sealed class PlayerPreviewState : IPreviewDriver
         _model.StartSwordCharge();
         _throwTimer = 0f;
         _rest = RestFor(RestBetweenPlays);
+    }
+
+    // How long the whip modes hold the button: to the full charge, or for a share of the wind-up
+    private float WhipHeldSeconds => Mode == WhipCancel
+        ? WhipCancelShare * (LashWhip?.WindupSeconds ?? WhipConfig.DefaultWindupSeconds)
+        : LashWhip?.FullSeconds ?? WhipConfig.DefaultFullSeconds;
+
+    // A whip as the attack button feeds it: raised, let go after its hold, and wound up again once it hangs still
+    private void Lashing(float dt)
+    {
+        var whip = LashWhip;
+        if (whip != null && _model.Whip.Phase == WhipPhase.Raised && _model.Whip.Seconds >= WhipHeldSeconds)
+        {
+            if (Mode == WhipCancel) _model.Whip.Lower();
+            else _model.Whip.Lash(whip);
+            _rest = RestFor(WhipDownSeconds);
+        }
+        else if (whip != null && _model.Whip.Phase != WhipPhase.Raised && (_rest -= dt) <= 0f)
+        {
+            _model.Whip.Raise(whip);
+        }
+        _model.Update(dt, 0f);
+    }
+
+    // Moves the lash on in the hand as this step posed it, cracked at its full range straight ahead
+    private void SampleLash(float dt)
+    {
+        LashWhip = null;
+        if (LashSampler is null || !LashSampler(_model, out var whip, out var hold)) return;
+        LashWhip = whip;
+        Lash.Update(dt, _model.Whip, whip, hold, hold.Eye + hold.Facing * whip.Range, null);
     }
 
     // A throw: charge up, hold the cocked arm, release.

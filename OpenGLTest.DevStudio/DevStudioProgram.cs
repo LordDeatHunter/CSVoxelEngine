@@ -17,6 +17,7 @@ using VoxelEngine.Platform;
 using VoxelEngine.Player;
 using VoxelEngine.UI;
 using VoxelEngine.VisualTest;
+using VoxelEngine.Whips;
 
 namespace VoxelEngine.DevStudio;
 
@@ -123,6 +124,7 @@ public static class DevStudioProgram
         _portraits = new EntityPortraits(_gl);
         _sections = new StudioSections(new PlayerModel { Rig = _scene.Rig, HoldingItem = true });
         _sections.Player.TrailSampler = SampleTrail;
+        _sections.Player.LashSampler = SampleWhip;
         _quests = new QuestEditorPage(QuestEditorState.Load(Path.Combine("assets", "data", "quests")), _keys,
             _sections.QuestIcons);
         _quests.Frame(CanvasSize);
@@ -347,6 +349,7 @@ public static class DevStudioProgram
 
         var player = _sections.Player;
         _scene.Render(view * projection, eye, BodyYaw, 0f, player.Model, _sections.Editor, (float)_time, size, View.FirstPerson);
+        _scene.RenderLash(player, view * projection, cameraEye);
         _scene.RenderSliceTrail(player.Trail, player.Elapsed, view * projection, cameraEye);
     }
 
@@ -368,6 +371,23 @@ public static class DevStudioProgram
             editor.DisplayMatrix(model.HeldItemRotationOffset), editor.ItemHeldScale, editor.ItemGrip);
         owner = SliceTrail.OwnerFrameAt(eye, model.DrawnBodyYaw(BodyYaw));
         trail.Color = item.TrailColorOrDefault;
+        return true;
+    }
+
+    // Holds the selected whip exactly as DebugSceneRenderer draws it, for the lash that leaves its handle
+    private static bool SampleWhip(PlayerModel model, out WhipProfile whip, out WhipHold hold)
+    {
+        (whip, hold) = (null!, default);
+        var editor = _sections.Editor;
+        if (_sections.Tab != StudioTab.Items || !editor.HasSelection || !editor.IsPureItem || model.HidesHeld) return false;
+        if (ItemRegistry.TryGet(editor.SelectedId) is not { Whip: { } profile } item) return false;
+
+        var eye = BodyEye();
+        var hand = model.GetHandAnchorMatrix(eye, BodyYaw, View.FirstPerson ? model.FirstPersonBack : 0f, 0f);
+        var sprite = HeldItemPose.SpriteSpace(model, item, offhand: false) * HeldItemPose.Pose(hand,
+            editor.DisplayMatrix(model.HeldItemRotationOffset), editor.ItemHeldScale, editor.ItemGrip);
+        whip = profile;
+        hold = WhipLash.HoldOf(item, sprite, hand.Translation, eye, model.DrawnBodyYaw(BodyYaw));
         return true;
     }
 

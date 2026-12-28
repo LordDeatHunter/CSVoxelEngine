@@ -88,6 +88,7 @@ public sealed class DebugSceneRenderer : IDisposable
     private readonly TreeMeshes _trees;
     // The MACHINES section's block: its meshes, embers and gas
     private readonly MachineSceneRenderer _machine;
+    private readonly WhipPreviewRenderer _whips;
     // The STATUES tab's figure with its whole and its cracked skin, and the plinth of the shown sign
     private EntityPreview? _statue;
     private uint _crackedStatue;
@@ -154,6 +155,7 @@ public sealed class DebugSceneRenderer : IDisposable
         Ui = new UIRenderer(gl, _atlasTexture, _blockCubes, _itemMeshes, atlasIsSrgb: false);
         _trees = new TreeMeshes(gl);
         _machine = new MachineSceneRenderer(gl, this);
+        _whips = new WhipPreviewRenderer(gl, this);
         _lavaLayer = ContentRegistry.RequireBlock("lava").Top;
     }
 
@@ -223,6 +225,12 @@ public sealed class DebugSceneRenderer : IDisposable
     {
         _sliceTrail.Render(trail, now, viewProj, cameraEye, 1000f, 2000f);
         _world.Use();
+    }
+
+    /// <summary>Draws the previewed whip's lash into the scene <see cref="Render"/> just drew.</summary>
+    public void RenderLash(PlayerPreviewState state, Matrix4x4 viewProj, Vector3 cameraEye)
+    {
+        if (state.LashWhip is { } whip) _whips.Draw(state.Lash.Points, whip, cameraEye, viewProj);
     }
 
     /// <summary>
@@ -642,7 +650,7 @@ public sealed class DebugSceneRenderer : IDisposable
         _gl.BindTexture(TextureTarget.Texture2DArray, _atlasTexture);
     }
 
-    private void BindArray(int unit, uint texture)
+    internal void BindArray(int unit, uint texture)
     {
         _gl.ActiveTexture(TextureUnit.Texture0 + unit);
         _gl.BindTexture(TextureTarget.Texture2DArray, texture);
@@ -704,6 +712,7 @@ public sealed class DebugSceneRenderer : IDisposable
         _entityPreviews.Clear();
         _trees.Dispose();
         _machine.Dispose();
+        _whips.Dispose();
         DisposeStatue();
         _world.Dispose();
         _gl.DeleteTexture(_dummyColor);
