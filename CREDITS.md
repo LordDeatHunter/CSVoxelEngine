@@ -33,7 +33,7 @@ https://freesound.org/people/qubodup/sounds/877027/
 https://freesound.org/people/gettinsomegamesounds/sounds/850226/
 
 ## Boars
-(also re-pitched into the voices of the moss boar, buffalo, yeti, frost stalker and mummy)
+(also re-pitched into the voices of the moss boar, buffalo, moose, yeti, frost stalker and mummy)
 https://freesound.org/people/TheVeoMammoth11/sounds/492654/
 https://freesound.org/people/TheVeoMammoth11/sounds/492655/
 
