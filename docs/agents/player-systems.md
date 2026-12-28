@@ -897,7 +897,8 @@ load) names a PNG under `assets/textures/chests/` laid out like the model's own 
 two texels per model pixel like a block tile). The model embeds the wooden skin, which is what Blockbench and DevStudio
 show. The JSON `models/block/chest.json` stays the block's static twin (the inventory icon, the held block, drops
 and break particles). The static model simplifies the animated chest's raised feet, lock and side pulls.
-`tools/generate-chest-textures.py` writes the skins, updates the embedded wooden skin and cuts the six static face tiles
+Every chest block has a skin of its own. Those of one place are designs in `tools/chest_designs.py` (material, binding,
+emblem, dressing). `tools/generate-chest-textures.py` writes the skins, updates the embedded wooden skin and cuts the six static face tiles
 from each skin at two texels per model unit.
 **A chest is open while it has at least one viewer** (`ChestLids`, GL-free, owned by `World`): its lid plays `open` the
 moment its viewers go above zero and holds the last frame, and plays `close` the moment they drop back to zero; a lid

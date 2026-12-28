@@ -1,8 +1,8 @@
 {
   // Shrine Chest: a chest of a jungle shrine. A chest block entity (ChestManager): generation seals it (LootChestSeal) and writes its
-  // tier into state bits 2-6 (0 a side room, 1 the treasure room). Placeholder art: the underground ruin chest's skin.
+  // tier into state bits 2-6 (0 a side room, 1 the treasure room).
   "name": "Shrine Chest",
-  "model": { "parent": "block/chest", "textures": { "front": "chest_ruin_underground_front", "back": "chest_ruin_underground_back", "left": "chest_ruin_underground_left", "right": "chest_ruin_underground_right", "bottom": "chest_ruin_underground_bottom", "top": "chest_ruin_underground_top" } },
+  "model": { "parent": "block/chest", "textures": { "front": "chest_shrine_front", "back": "chest_shrine_back", "left": "chest_shrine_left", "right": "chest_shrine_right", "bottom": "chest_shrine_bottom", "top": "chest_shrine_top" } },
   "facing": "horizontal",
   "facingFromLook": true,
   "facesViewer": true,
@@ -11,5 +11,5 @@
   "castsAO": false,
   "collidesByHitbox": true,
   "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.875, 0.9375] },
-  "chest": { "slots": 18, "skin": "chest_ruin_underground", "tiers": [ "shrine_room", "shrine_treasure" ] }
+  "chest": { "slots": 18, "skin": "chest_shrine", "tiers": [ "shrine_room", "shrine_treasure" ] }
 }

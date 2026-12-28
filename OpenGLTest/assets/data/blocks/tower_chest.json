@@ -3,10 +3,9 @@
   // breaking it spills what it holds. Generation seals it (state bit 7, LootChestSeal; one placed from the creative catalog or mined out stays an empty chest): the tower stamp writes the floor's tier into state bits 2-6 (the
   // roof's treasure chest is tier 8, one above any floor), and the chest holds nothing until first opened or broken,
   // then rolls the loot table "tiers" names for its tier (the last entry for any higher tier) from the hash of its cell
-  // and the world seed. Breaking it drops the chest itself and spills its contents. Placeholder art: the
-  // underground ruin chest's skin and tiles.
+  // and the world seed. Breaking it drops the chest itself and spills its contents.
   "name": "Tower Chest",
-  "model": { "parent": "block/chest", "textures": { "front": "chest_ruin_underground_front", "back": "chest_ruin_underground_back", "left": "chest_ruin_underground_left", "right": "chest_ruin_underground_right", "bottom": "chest_ruin_underground_bottom", "top": "chest_ruin_underground_top" } },
+  "model": { "parent": "block/chest", "textures": { "front": "chest_tower_front", "back": "chest_tower_back", "left": "chest_tower_left", "right": "chest_tower_right", "bottom": "chest_tower_bottom", "top": "chest_tower_top" } },
   "facing": "horizontal",
   "facingFromLook": true,
   "facesViewer": true,
@@ -17,7 +16,7 @@
   "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.875, 0.9375] },
   "chest": {
     "slots": 18,
-    "skin": "chest_ruin_underground",
+    "skin": "chest_tower",
     "tiers": [
       "tower_floor_low", "tower_floor_low", "tower_floor_mid", "tower_floor_mid",
       "tower_floor_high", "tower_floor_high", "tower_floor_top", "tower_floor_top", "tower_treasure"

@@ -973,7 +973,7 @@ than flint. Art from `tools/generate-stone-pebble-art.py` (placeholder, USER_TOD
 vines) hangs from a block's underside and is lengthened by holding a rope against it; cutting a cell drops the rest below
 (the vines' support chain). `oak_support_beam` (an 8 px beam, `block/support_beam`, placed like a hollow log: `axisFromFace`, so a floor or ceiling stands it upright as a post and a wall lays it along the wall; palettes write the upright one as facing `up`; `renderer: "beam"`, so beams that meet join in a T or a +, see the schema table; `visual-examples/beams.json`)
 is four from two oak logs
-and wears the oak log's tiles; the body collides with its box only. `outpost_chest` (the wooden chest's skin)
+and wears the oak log's tiles; the body collides with its box only. `outpost_chest`
 rolls `loot/outpost`. `RopeTests`; `visual-examples/rope-climb.json` (`VOXEL_TIME=147`).
 
 **Overgrown stone** (the jungle caves' walls, see "Cave biomes" in `biomes.md`) mines into `mossy_cobblestone` (which drops

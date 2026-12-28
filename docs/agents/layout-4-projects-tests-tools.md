@@ -226,6 +226,7 @@ tools/                                # asset generators: models, animation clip
   generate-crate-tiles.py             # placeholder crate, barrel and ore box tiles from the oak planks and iron ingot
                                       #   shades, and an ore heap tile per ore from its chunk sprite's shades
   generate-chest-textures.py          # chest skins, embedded wooden skin and six matching block tiles per variant; --check
+  chest_designs.py                    # the 26 place chests' designs it paints: material, binding, emblem, dressing
   generate-tower-lock-textures.py     # deterministic placeholder tower_door (portcullis cutout) and
                                       #   tower_altar_top tiles, stdlib PNG writer, small palettes; listed in USER_TODO.md; --check
   generate-tower-lamp-textures.py     # the tower's wall lights (tower_lamp and its two palettes) with their glow masks, a

@@ -1,9 +1,9 @@
 {
-  // The chest of a burial barrow (a surface ruin template, structures/). It is the Weathered Chest
-  // (ruin_chest_surface) with its own table: sealed by generation, it rolls "ruin_barrow" (which nests ruin_surface)
+  // The chest of a burial barrow (a surface ruin template, structures/). It is like the Weathered Chest
+  // (ruin_chest_surface) with its own skin and table: sealed by generation, it rolls "ruin_barrow" (which nests ruin_surface)
   // when first opened or broken.
   "name": "Barrow Chest",
-  "model": { "parent": "block/chest", "textures": { "front": "chest_ruin_surface_front", "back": "chest_ruin_surface_back", "left": "chest_ruin_surface_left", "right": "chest_ruin_surface_right", "bottom": "chest_ruin_surface_bottom", "top": "chest_ruin_surface_top" } },
+  "model": { "parent": "block/chest", "textures": { "front": "chest_barrow_front", "back": "chest_barrow_back", "left": "chest_barrow_left", "right": "chest_barrow_right", "bottom": "chest_barrow_bottom", "top": "chest_barrow_top" } },
   "facing": "horizontal",
   "facingFromLook": true,
   "facesViewer": true,
@@ -12,5 +12,5 @@
   "castsAO": false,
   "collidesByHitbox": true,
   "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.875, 0.9375] },
-  "chest": { "slots": 18, "skin": "chest_ruin_surface", "loot": "ruin_barrow" }
+  "chest": { "slots": 18, "skin": "chest_barrow", "loot": "ruin_barrow" }
 }

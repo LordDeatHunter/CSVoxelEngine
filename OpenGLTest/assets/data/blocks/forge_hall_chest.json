@@ -1,8 +1,8 @@
 {
-  // Smith's Chest: a deep forge hall's storeroom and smithy chests (dungeons/deep_forge_hall.json), the bronze chest's skin. A chest block entity (ChestManager): generation seals it, and it rolls "ruin_forge_hall" from the hash of its cell and the
+  // Smith's Chest: a deep forge hall's storeroom and smithy chests (dungeons/deep_forge_hall.json). A chest block entity (ChestManager): generation seals it, and it rolls "ruin_forge_hall" from the hash of its cell and the
   // world seed when first opened or broken.
   "name": "Smith's Chest",
-  "model": { "parent": "block/chest", "textures": { "front": "chest_bronze_front", "back": "chest_bronze_back", "left": "chest_bronze_left", "right": "chest_bronze_right", "bottom": "chest_bronze_bottom", "top": "chest_bronze_top" } },
+  "model": { "parent": "block/chest", "textures": { "front": "chest_forge_hall_front", "back": "chest_forge_hall_back", "left": "chest_forge_hall_left", "right": "chest_forge_hall_right", "bottom": "chest_forge_hall_bottom", "top": "chest_forge_hall_top" } },
   "facing": "horizontal",
   "facingFromLook": true,
   "facesViewer": true,
@@ -11,5 +11,5 @@
   "castsAO": false,
   "collidesByHitbox": true,
   "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.875, 0.9375] },
-  "chest": { "slots": 18, "skin": "chest_bronze", "loot": "ruin_forge_hall" }
+  "chest": { "slots": 18, "skin": "chest_forge_hall", "loot": "ruin_forge_hall" }
 }
