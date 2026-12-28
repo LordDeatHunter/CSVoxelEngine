@@ -89,7 +89,7 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   `SkyTierHeadroom` (40) over its cell, so on a low island the map shows that island and what lies under it, not one
   hundreds of blocks overhead, and up high it shows the high islands; each tier keeps its own explored tiles (a tier
   change is a slice move, so it follows at once); elsewhere a roof over the head (`MapTracker.IsRoofed`: an occluding block
-  within `RoofProbeCells` above the eye, so leaves and glass never count) means a cave slice and open ground the surface
+  within `RoofProbeCells` (64, more than the underground jungle's halls are high) above the eye, so leaves and glass never count) means a cave slice and open ground the surface
   (from under the sky's cloud sea, over the highest summit; the scanner looks through the block clouds). A slice's top is a little above the head,
   snapped up to `CaveSliceStep`. `MapLayerSelector` holds a kind change for `LayerSwitchSeconds`, so a doorway or cave
   mouth never flickers.
@@ -367,6 +367,8 @@ It counts as standing for the server's hover rule, falls end softly in it, and `
 pace while both ends of a move are in it. Nothing goes over the wire. Mobs sink by the same rule (see "Fire and water" in `entities.md`);
 a dropped item goes under at `DropSinkSpeed` and rests on the bottom, never lost. `MireEffects` (client side, from the bodies each
 client sees) plays the mire's sound and throws a few clods as a body goes in and for every `StirBlocks` it works through.
+A mire with a `bubble` (a sprite particle; `tar`, the underground jungle's, slower and heavier than either) swells and pops one now
+and then on its open surface near the eye (`MireBubbles`).
 `MireTests`, `visual-examples/sinking-ground.json`. Where they lie: "Quicksand and deep mud" in `biomes.md`.
 
 **Lava.** A body touching lava burns for `PlayerHealth.LavaDamagePerTick` (10 HP) every

@@ -144,14 +144,22 @@ public static class TreeRasterizer
     }
 
     /// <summary>
-    /// The trunk chain into <paramref name="dst"/> (cleared first): the root, then the child one
-    /// step up of each, while there is one. The only nodes that grow shells.
+    /// The trunk chain into <paramref name="dst"/> (cleared first), the only nodes that grow shells: the root, then
+    /// the child one step up of each, while there is one. For a species whose trunk leans
+    /// (<see cref="Logics.IGrowthLogic.LeansTrunk"/>), every growth node wide enough for shells, in index order.
     /// </summary>
-    public static void TrunkChain(TreeGraph graph, List<int> dst)
+    public static void TrunkChain(TreeGraph graph, TreeSpecies species, List<int> dst)
     {
         dst.Clear();
         if (graph.Count == 0)
             return;
+        if (species.Logic.LeansTrunk)
+        {
+            for (var i = 0; i < graph.Count; i++)
+                if (!graph[i].IsFeature && BlockRadius(graph[i].ThicknessPx) > 0)
+                    dst.Add(i);
+            return;
+        }
         for (var node = TreeGraph.Root; node >= 0; node = graph.ChildIn(node, TreeDirections.Up))
             dst.Add(node);
     }
@@ -184,7 +192,9 @@ public static class TreeRasterizer
         HashSet<long>? shellKeys = null;
         if (graph.Count > 0 && RawBlockRadius(species.MaxPx) > 0)
         {
-            for (var node = TreeGraph.Root; node >= 0; node = graph.ChildIn(node, TreeDirections.Up))
+            var chain = new List<int>();
+            TrunkChain(graph, species, chain);
+            foreach (var node in chain)
             {
                 ref readonly var core = ref graph[node];
                 var r = BlockRadius(core.ThicknessPx);
@@ -318,7 +328,8 @@ public static class TreeRasterizer
     /// energy plus the leaf radius; downward the larger of the leaf radius and the roots
     /// feature's depth; a buttress species also covers its fins, which run at most
     /// <see cref="ButtressFeature.MaxReach"/> past the trunk's widest footprint
-    /// along the ground, and a root-flare species its flares, one block beside the root. Relies on the grower never descending below the root (<c>TreeGrower.MaskBlocked</c>, <see cref="Logics.IGrowthLogic.MayDescend"/>);
+    /// along the ground, a root-flare species its flares, one block beside the root, and one with sprawling roots their
+    /// depth. Relies on the grower never descending below the root (<c>TreeGrower.MaskBlocked</c>, <see cref="Logics.IGrowthLogic.MayDescend"/>);
     /// phase 3 reads it for the chunk-border margin.
     /// </summary>
     public static (int Horizontal, int Up, int Down) ReachOf(TreeSpecies species)
@@ -328,6 +339,7 @@ public static class TreeRasterizer
         int buttress = 0;
         bool propRoots = false;
         bool flares = false;
+        int sprawl = 0;
         for (int i = 0; i < species.Features.Count; i++)
         {
             if (species.Features[i].Feature.Name == "roots")
@@ -336,6 +348,9 @@ public static class TreeRasterizer
                 buttress = Math.Max(buttress, ButtressFeature.MaxReach(species.Features[i].Depth));
             else if (species.Features[i].Feature.Name == RootFlaresFeature.FeatureName)
                 flares = true;
+            else if (species.Features[i].Feature.Name == SprawlingRootsFeature.FeatureName)
+                // Out over the ground, down at most a block with each step
+                roots = sprawl = Math.Max(sprawl, species.Features[i].Depth);
             else if (species.Features[i].Feature.Name == "prop_roots")
             {
                 // A prop root leaves the trunk at least one over the root and drops at most its depth
@@ -350,6 +365,8 @@ public static class TreeRasterizer
             horizontal = Math.Max(horizontal, BlockRadius(species.MaxPx) + buttress);
         if (flares)
             horizontal = Math.Max(horizontal, BlockRadius(species.MaxPx) + 1);
+        if (sprawl > 0)
+            horizontal = Math.Max(horizontal, BlockRadius(species.MaxPx) + sprawl);
         if (propRoots)
             horizontal = Math.Max(horizontal, BlockRadius(species.MaxPx) + WorldGenerationConfig.TreePropRootMaxReach);
         return (horizontal, up, Math.Max(leaf, roots));

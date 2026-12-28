@@ -1,0 +1,26 @@
+{
+  // The great tree of the underground jungle (UnderJungleTrees): a thick trunk that bows one way and back the other,
+  // limbs that run out level on every side into one wide flat crown hung with vines, and roots that crawl over the
+  // ground. The gnarled growth plans the whole skeleton, so its size is the signal energy's: the crown stands at about
+  // 0.55 of it. No worldgen block: the land places it, and a duskfig (item/duskfig) plants one.
+  "wood": "block/duskfig_log",
+  "leaves": "block/duskfig_leaves",
+  "growth": {
+    "logic": "gnarled",
+    "signalEnergy": 60,
+    "upProbability": 1,
+    "lowestBranchHeight": 3,
+    "maturitySteps": [260, 300]
+  },
+  "thickness": {
+    "tipPx": 1,
+    "pipeExponent": 1.6,
+    "maxPx": 80,
+    "girthProfile": [[0, 12], [0.14, 10.5], [0.3, 9.4], [0.66, 8.6], [0.8, 3], [1, 1.3]],
+    "trunkShape": "circle",
+    "rim": "block"
+  },
+  "leafCluster": { "shape": "fan", "radius": 3, "hydration": 6, "tipMaxPx": 10 },
+  "vines": { "block": "block/jungle_vine", "chance": 0.1, "maxLength": 8 },
+  "features": [ { "type": "sprawling_roots", "depth": 5 } ]
+}

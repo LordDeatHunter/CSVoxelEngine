@@ -312,7 +312,7 @@ public sealed class LeafDecayTests
     private static List<(int X, int Y, int Z)> SliceCuts(StampedTree tree)
     {
         var chain = new List<int>();
-        TreeRasterizer.TrunkChain(tree.Graph, chain);
+        TreeRasterizer.TrunkChain(tree.Graph, tree.Species, chain);
         for (var i = 1; i + 1 < chain.Count; i++)
         {
             var core = tree.Graph[chain[i]];

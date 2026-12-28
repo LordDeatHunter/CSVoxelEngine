@@ -122,8 +122,8 @@ internal sealed class WorldgenStageTimer
         CaveMinerals,
         /// <summary>DesertSinkholes.Stamp: the banded shafts, their caverns and tunnels.</summary>
         DesertSinkholes,
-        /// <summary>JungleGroves.Stamp: the forested caverns deep under the jungle.</summary>
-        JungleGroves,
+        /// <summary>UnderJungleStamp.Stamp: the great cavern land under the jungles, with its trees.</summary>
+        UnderJungle,
         /// <summary>SpiderDenStamp.Stamp: the dens' cavern, cracks and dressing.</summary>
         SpiderDens,
         /// <summary>OutpostStamp.Stamp: the outposts' hall, galleries, bridges and huts.</summary>

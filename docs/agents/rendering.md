@@ -329,7 +329,7 @@ the sun, moon, stars, aurora, glare and godrays out (`1 - _hellT`); water and la
 `LayerClimate.HellLayerIndex` counts the hell layers down from the barrier. **Hell's glow**: ambient is skylight bounce and
 hell has no sky, so `LayerClimate.HellGlow(_hellT)` (`SkyConfig.HellGlowColor`, a dim ember, decoded to linear) is uploaded
 as `uRealmGlow` (`FrameLighting.RealmGlow`, `RenderManager`) and added to every world fragment's light in
-`test-fragment.glsl` beside the ambient term, zero above hell: the caverns' shapes read without a torch while lava and the
+`test-fragment.glsl` beside the ambient term, zero above hell but for the underground jungle's haze (`CaveClimate.Glow`): the caverns' shapes read without a torch while lava and the
 glowing blocks still stand out. It has no GL-free twin beyond that one function. **The sky's floor**: skylight only comes
 from above, so an island's underside gets `uSkyFloor` (`LayerClimate.SkyFloor`, `SkyConfig.SkyFloorColor` of the frame's ambient, so
 it is dark at night) times `SkyFloorShare` (GLSL and `LayerClimate`): by the lit fragment's own height, 0 at and under the cloud
@@ -361,6 +361,11 @@ debt and capped at `ParticleConfig.CaveMoteMaxPerFrame`, singleplayer and a clie
 Tests: the cave byte in
 `NetworkProtocolTests`; `visual-examples/cave-biomes.json` (`VOXEL_TIME=147`, each biome's fog and motes, with its
 mob idle in the three sub-biomes).
+**The underground jungle's haze glows** (`CaveClimate.Glow`, `SkyConfig.UnderJungleGlowColor`): the same uniform light hell has, added to
+`uRealmGlow`, by one byte read at the eye (`EyeCaveBiomeProbe.Glow`, from `UnderJungleLand.EyeGlow`; a client takes it from
+`PlayerStatus`, protocol 260) and eased in `FrameLighting`. It is the eye's, not the fragment's: from a dark pocket a hall is seen as
+dark shapes against its lit fog, not lit. Its fog has its own reach (`CaveFogUnderJungleFarBlocks`). The night vision visor folds it
+in like any light.
 
 **Sprite particles.** An effect that is not fire, smoke or dust is drawn from its own animated strip, never as a soft
 colored dot. A kind is data: `assets/textures/particles/<name>.png` (square frames of 8, 16, 32 or 64 texels side by side, at

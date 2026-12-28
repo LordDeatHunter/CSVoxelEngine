@@ -907,7 +907,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   nine channels (the ninth the cave sub-biomes' shape scale, seed offset 182);
                                #   CarvesAt, the exact point twin (tree footing)
       SharedCacheBuilds.cs     # which threads share GenerationalCache misses (the chunk and LOD workers and RunJoined pool jobs join; never main)
-      InsectHome.cs            # the one predicate for the underground jungle's cells (false until a world generates it)
+      InsectHome.cs            # the one predicate for the underground jungle's cells
       SplitMix64.cs            # deterministic integer-hash PRNG so worms don't depend on System.Random internals
       TerrainGenerator.cs      # the 2D column build: the palette, LandHeight (with the relief layer, trenches and ravines), Compute ->
                                #   ColumnData, Climate, and the column queries (forwarding to BiomeClassifier, WaterBodies, TerrainNoise);
@@ -970,6 +970,15 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         WaterSeal.cs           # the Compute hook that banks dry columns up to a raised neighbor
         ElevatedWaterSeal.cs   # Stage.WaterSeal: stone (or obsidian) under and beside raised water and the cascades at its steps, across chunk borders
         ChamberSeaSeal.cs      # FillWater's chamber guard: chamber air stays dry under the sea, the flooded cells beside it turn to rock
+      UnderJungle/             # the underground jungle, the cavern land under the jungles (Dynamic only); namespace VoxelEngine.WorldGen.UnderJungle
+        UnderJungleLand.cs     # the public pure query: Contains, IsOpenFloor, IsOpenGround, ColumnAt, TryFindNearest; its cave
+                               #   biome (IsBiomeAt, ExpandBiome), EyeGlow, MayTouch
+        JungleHall.cs, JungleHalls.cs  # a hall, its pockets and ways; one hall per cell where the jungle over it holds
+        LandColumn.cs          # one column: floor, roof, water, falls, glow, thicket
+        LandBuilder.cs, UnderJungleField.cs  # a column worked out by itself; the noises behind it
+        LandChunk.cs, JungleFall.cs  # a chunk's finished columns (banks, terrace falls, springs), cached; the falls from the roof
+        UnderJungleStamp.cs, UnderJungleGround.cs, UnderJungleTrees.cs  # digging it; its blocks and plants; its trees
+        UnderJungleMires.cs    # its tar and deep mud pits
       Volcanoes/               # Dynamic cone, owned crater floor, the dungeon shaft and the deep chamber; namespace VoxelEngine.WorldGen.Volcanoes
         VolcanoSite.cs         # immutable accepted site with optional deep integer axis
         VolcanoDeep.cs         # explicit deep-volume data, default none on synthetic surface-only sites
@@ -1125,12 +1134,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   value lattice
         WallCracks.cs          # worm cracks off a carved cavern's wall into the caves round it (a den, an outpost's
                                #   hall), drawn to a CrackShape
-        JungleGroves.cs        # the forested caverns deep under the jungle (Dynamic only): sites, the one CellAt rule
-                               #   (floor, pond, plants, vines, overgrown walls), trees per square of columns, the
-                               #   ramp down to it, its jungle-echo share of the caves (EchoAt, ExpandEcho)
-        JungleGroveSite.cs     # one grove: its cell, center, radii, floor row, pond, hash and ramp; Holds, InPond, InEcho, InRamp
         CaveShape.cs           # the sub-biomes' cave shape: cheese, tunnel and cavern boosts, the worm radius factor
-        EyeCaveBiomeProbe.cs   # the cave biome at one player's eye over an IWorldSource, memoized per cell (CB-3;
+        EyeCaveBiomeProbe.cs   # the cave biome and the underground jungle's glow at one player's eye over an IWorldSource, memoized per cell (CB-3;
                                #   singleplayer and the server only)
         CaveRichness.cs        # a Y-band ore's threshold shift per cave biome (negative richer)
         CaveOres.cs            # the exclusive ores (amethyst, jade, cinnabar; seeds 183-185): HasOre, the stamp (plain
@@ -1366,7 +1371,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         RailNodes.cs           # where the stations are and which neighbors link (symmetric, cached), outpost leads,
                                #   the stations near a chunk
         RailPath.cs            # a link's course: a Hermite curve between two ports with a slow wander, its eased grade
-        RailLinks.cs           # a link's key, the feasibility judge (cover, grade, volcano, den, grove, halls), the links near a chunk
+        RailLinks.cs           # a link's key, the feasibility judge (cover, grade, volcano, den, underground jungle, halls), the links near a chunk
         RailLink.cs            # one built link: its spans, collapses, gaps, carts, the samples along the real curves, its box
         RailSample.cs          # a point on a line: position, sideways normal, distance, span; the ground cell under it
         RailPlan.cs, RailPlans.cs  # what the terrain asks of a link: open floor per sample, trestle legs per frame (probe read, cached)
@@ -1392,8 +1397,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         FootShelfSite.cs       # one accepted shelf (center, top, outline, wall angle) and FootShelfColumn, its share of a column
       Mires/                   # the quicksand and deep mud pits (see Biomes, "Quicksand and deep mud"; Dynamic only)
         MirePits.cs            # one pit at most per chunk column: roll, patch, bowl, clearances, Meets, /locate's search, the stamp
+        MirePatch.cs           # a pit's lobed patch and its bowl, for the surface pits and the underground jungle's
         MirePit.cs             # one pit: kind, level, depth per column, its rim
-        MireKind.cs            # quicksand or deep mud
+        MireKind.cs            # quicksand, deep mud or tar
       Karst/                   # the karst islets in the sea and the lakes (see Biomes, "Karst islets"; Dynamic only)
         KarstIslets.cs         # the cached sea and lake cluster verdicts: water gates, scatter, islet shapes; Gather,
                                #   IsletAt and the flora biome of a sea islet's top
@@ -1728,6 +1734,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         TreeTiers.cs                          # growth.tiers compiled: the tiered logic's pure-hash tier, arm and twig rules
         Features/              # features[]: post-growth stages (roots, buttress, prop roots, root flares) and their registry
           RootsFeature.cs, ButtressFeature.cs  # roots down into carved air; buttress fins
+          SprawlingRootsFeature.cs  # a duskfig's thick roots wandering over the ground
           PropRootsFeature.cs  # a mangrove's arching prop roots, kept only where they land on ground
           RootFlaresFeature.cs # a spruce's root-thick flares standing on the ground beside a thick root
           ITreeFeature.cs, TreeFeatureRegistry.cs,
@@ -1739,6 +1746,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
             TieredGrowthLogic.cs  # oak, conifer, cactus (pitchfork arms), baobab,
                                  #   umbrella (bare limbs), palm (one leaning trunk),
                                  #   tiered (the spruce's straight trunk with uneven tiers of short level arms) logics
+          GnarledGrowthLogic.cs, GnarledTreePlan.cs  # the duskfig: a skeleton planned whole (bowed trunk, level limbs, boughs)
+                                 #   and grown in its order
           IGrowthLogic.cs, GrowthLogicRegistry.cs  # growth.logic: the direction chooser + its table
         Shape/                 # rasterizing a graph: cells, leaf clusters, trunk shapes and rims
           LeafCluster.cs, LeafClusterShape.cs  # leaves around live tips and their hydration

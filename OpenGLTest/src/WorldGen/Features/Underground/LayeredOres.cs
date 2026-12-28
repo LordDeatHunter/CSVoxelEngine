@@ -27,10 +27,13 @@ public static class LayeredOres
         WorldGenerationConfig.SilverThreshold, WorldGenerationConfig.SilverMinY, WorldGenerationConfig.SilverMaxY,
         new CaveRichness((CaveBiome.Crystal, WorldGenerationConfig.SilverCrystalShift)));
 
-    /// <summary>Gold (<c>gold_ore</c>): the deepest and rarest, richer in the magma-touched deep.</summary>
+    /// <summary>Gold (<c>gold_ore</c>): the deepest and rarest, richer in the magma-touched deep and a little in the
+    /// underground jungle and the desert's caves.</summary>
     internal static readonly BandedOre Gold = new("gold_ore", 193, WorldGenerationConfig.GoldFrequency,
         WorldGenerationConfig.GoldThreshold, WorldGenerationConfig.GoldMinY, WorldGenerationConfig.GoldMaxY,
-        new CaveRichness((CaveBiome.MagmaDeep, WorldGenerationConfig.GoldMagmaDeepShift)));
+        new CaveRichness((CaveBiome.MagmaDeep, WorldGenerationConfig.GoldMagmaDeepShift),
+            (CaveBiome.UnderJungle, WorldGenerationConfig.GoldUnderJungleShift),
+            (CaveBiome.DesertEcho, WorldGenerationConfig.GoldDesertShift)));
 
     /// <summary>Every deposit, in stamp order.</summary>
     internal static readonly BandedOre[] All = [Fireclay, Lead, Silver, Gold];

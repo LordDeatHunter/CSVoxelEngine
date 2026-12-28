@@ -1427,3 +1427,6 @@ stays legal but an unslowed one is not caught. From
 where a tree, a boulder or a ruin wall may stand; and a cold `/locate tower` builds the site verdicts of the candidates
 nearer than the answer synchronously on the server's main thread, which can take a noticeable moment where no tower is
 near (`/locate volcano`, `/locate pyramid`, `/locate lost_garden` and the maps' reads search in the background, `ICommandHost.Searches`, `World.Searches`).
+
+**The underground jungle's glow (version 260).** `PlayerStatus` carries `CaveGlow`, how strongly the haze glows at the player's eye, after the
+cold hits (`ServerPlayer.EyeCaveGlow`, in steps so a walk sends few statuses): a client has no seed to read it from.

@@ -178,6 +178,10 @@
       "growth": 12,
       "air": 8
     },
+    "duskfig": {
+      "growth": 12,
+      "earth": 8
+    },
     "rubber_tree_seed": {
       "growth": 12,
       "water": 4

@@ -14,4 +14,6 @@ namespace VoxelEngine.Mires;
 /// <param name="Jump">Share of a jump's speed left to a body still near the surface.</param>
 /// <param name="Murk">The sRGB 0..1 fog an eye under it sees.</param>
 /// <param name="Sound">Sound group of a body going in or working through it.</param>
-public sealed record MireProfile(float Depth, float Rest, float Walk, float Struggle, float Jump, Vector3 Murk, string Sound);
+/// <param name="Bubble">The sprite particle that bubbles up on its open surface (<see cref="MireBubbles"/>), or null.</param>
+public sealed record MireProfile(float Depth, float Rest, float Walk, float Struggle, float Jump, Vector3 Murk, string Sound,
+    string? Bubble);

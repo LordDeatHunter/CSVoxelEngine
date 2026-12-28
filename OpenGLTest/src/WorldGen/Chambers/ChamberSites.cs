@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.WorldGen.Structures;
+using VoxelEngine.WorldGen.UnderJungle;
 using VoxelEngine.WorldGen.Volcanoes;
 
 namespace VoxelEngine.WorldGen.Chambers;
@@ -176,6 +177,9 @@ internal static class ChamberSites
         if (!Covered(x, z, reach, top)) return ChamberCandidate.None;
         if (VolcanoSites.IntersectsOwnedBox((int)(x - reach), (int)(floorY - 30f), (int)(z - reach),
                 (int)(x + reach), (int)top + 2, (int)(z + reach)))
+            return ChamberCandidate.None;
+        // Nor where the underground jungle lies
+        if (UnderJungleLand.MayTouch((int)(x - reach), (int)(floorY - 30f), (int)(z - reach), (int)(x + reach), (int)top + 2, (int)(z + reach)))
             return ChamberCandidate.None;
         // The jungle's tubes own the rock under it down to their depth
         if (TerrainGenerator.BiomeAt(x, z) == Biome.Jungle

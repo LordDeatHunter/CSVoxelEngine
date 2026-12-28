@@ -210,14 +210,14 @@ switch `RailTunnels`, Dynamic worlds only). Everything is a pure function of pos
   puts it past the end of its station gallery, across the gallery's heading, at the hall's floor; any other cell rolls
   `StationChance` for a lone station at the railway level (`RailLevel.BedAt`, a gentle lattice round `LevelBaseY`),
   jittered `StationMargin` inside the cell, turned along X or Z by which neighbors rolled, and kept only where it lies
-  `StationCover` under the ground, off the barrier, a volcano's box, every dungeon, a desert pyramid's columns, a den and a
-  grove, and clear of outposts.
+  `StationCover` under the ground, off the barrier, a volcano's box, every dungeon, a desert pyramid's columns, a den and the
+  underground jungle, and clear of outposts.
 - **Links** (`RailLinks`, `RailLink`, `RailPath`). Two neighboring spots (4-neighbors) are linked when the line between
   them is feasible and `LinkChance` rolls, decided by `RailNodes.Linked` from either end with the same key
   (`RailLinks.KeyOf`, the lesser cell). An outpost's station is first given one forced link to a feasible neighbor, so
   it never stands alone. Feasible: the course (a Hermite curve between the two stations' ports with a slow sideways
   wander of up to `MaxWander`) is long enough, its grade under `MaxGrade` (0.08: a rider can push a cart up it), and
-  every `CheckStepBlocks` of it lies `LinkCover` under the ground and off volcanoes, dungeons (`DungeonPlacement.Meets`), desert pyramids' columns, dens, groves and outpost halls. A
+  every `CheckStepBlocks` of it lies `LinkCover` under the ground and off volcanoes, dungeons (`DungeonPlacement.Meets`), desert pyramids' columns, dens, the underground jungle and outpost halls. A
   spot with no link builds nothing. The track is cut into `SpanBlocks` spans of `GeneratedSpan`s (`TrackLook.Old`);
   `RollBreaks` collapses a stretch now and then (`CollapseChance`: a short span missing and the tunnel choked with
   cobblestone and gravel, a couple of rails to mend) and drops a single span (`GapChance`); `DeadChance` of the links

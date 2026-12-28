@@ -439,6 +439,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       MireEffort.cs            # still, walking, climbing the bank, struggling
       MireRules.cs             # the one rule: calm depth, jump, vertical speed; players and mobs
       MireTracker.cs, MireStir.cs # a body's memory for its sounds: went in, worked on
+      MireBubbles.cs           # the slow bubbles on a mire that has them (tar)
       MireEffects.cs           # the sounds and clods, per client, from the bodies it sees
     Map/                       # the map's GL-free data (see "Map and minimap"): tiles, layers, the scan, colors, pins
       ChunkMapCells.cs         # IMapCells over the live chunks

@@ -1,0 +1,14 @@
+{
+  // The black pools of the underground jungle (WorldGen/UnderJungle/UnderJungleMires): the slowest to swallow a body and the
+  // hardest to wade (src/Mires)
+  "name": "Tar",
+  "model": { "parent": "block/cube_all", "textures": { "all": "tar" } },
+  "hardness": 2.5,
+  "tools": { "pickaxe": 0 },
+  "sfx": "hit_grass",
+  "stepSfx": "squish",
+  "footprintVisibility": 0,
+  "pebbleWeight": 0,
+  "movementSpeed": 0.12,
+  "mire": { "depth": 1.2, "rest": 0.015, "walk": 0.06, "struggle": 0.2, "jump": 0.3, "eyeFog": [11, 9, 12], "bubble": "tar_bubble" }
+}

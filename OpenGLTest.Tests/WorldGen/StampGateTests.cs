@@ -26,6 +26,7 @@ using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
 using VoxelEngine.WorldGen.Structures.Dungeons;
 using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Structures.Citadels;
+using VoxelEngine.WorldGen.UnderJungle;
 
 namespace VoxelEngine.Tests.WorldGen;
 
@@ -110,10 +111,10 @@ public sealed class StampGateTests
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => RuinPlacement.StampSurface(b, ref s, x, y, z), false),
         new("SpiderDens", Stage.SpiderDens, (_, nb) => SpiderDenStamp.WriteBand(nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) => SpiderDenStamp.Stamp(b, ref s, c, x, y, z), false),
-        new("JungleGroves", Stage.JungleGroves, (_, nb) => JungleGroves.WriteBand(nb.Max),
+        new("UnderJungle", Stage.UnderJungle, (_, _) => UnderJungleStamp.WriteBand(),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) =>
             {
-                if (WorldSeed.Profile == WorldGenProfile.Dynamic) JungleGroves.Stamp(b, ref s, x, y, z);
+                if (UnderJungleLand.Active) UnderJungleStamp.Stamp(b, ref s, x, y, z);
             }, false),
         new("Outposts", Stage.Outposts, (_, nb) => OutpostStamp.WriteBand(nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) =>

@@ -480,7 +480,7 @@ internal sealed class ClientSession
                 w.ClientMirror.ApplyNetworkAir(status.Air);
                 w.ClientMirror.ApplyNetworkMana(status.Mana, status.MaxMana);
                 w.ClientMirror.ApplyNetworkEffects(status.EffectMask);
-                w.ClientMirror.ApplyNetworkCaveBiome(status.CaveBiome);
+                w.ClientMirror.ApplyNetworkCaveBiome(status.CaveBiome, status.CaveGlow);
                 w.ClientMirror.ApplyNetworkSurfaceBiome(status.SurfaceBiome);
                 // Each block the server judged spends this client's guard and stamina and plays here
                 for (var b = 0; b < status.GuardBlocks; b++)

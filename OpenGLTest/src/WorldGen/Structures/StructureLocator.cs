@@ -9,6 +9,7 @@ using VoxelEngine.WorldGen.Sky.Caves;
 using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Sky.Islands;
 using VoxelEngine.WorldGen.Sky.Wonders;
+using VoxelEngine.WorldGen.UnderJungle;
 using VoxelEngine.WorldGen.Volcanoes;
 
 namespace VoxelEngine.WorldGen.Structures;
@@ -359,23 +360,18 @@ public static class StructureLocator
     }
 
     /// <summary>
-    /// The jungle grove nearest column (<paramref name="x"/>, <paramref name="z"/>) among the grove cells within
-    /// <paramref name="maxRings"/> rings of that column's own, or false when none of them holds one (every world but a
-    /// Dynamic one). The location is the cavern's center on its floor; the landing hovers a few cells over it, clear of
-    /// a tree or the pond. A grove an imported map in <paramref name="source"/> covers is skipped.
+    /// Open floor of the underground jungle in its hall nearest column (<paramref name="x"/>, <paramref name="z"/>), among
+    /// the hall cells within <paramref name="maxRings"/> rings of that column's own, or false when none of them holds one
+    /// (every world but a Dynamic one). A spot an imported map in <paramref name="source"/> covers is skipped.
     /// </summary>
-    public static bool TryFindGrove(int x, int z, int maxRings, out StructureLocation location, IWorldSource? source = null)
+    public static bool TryFindUnderJungle(int x, int z, int maxRings, out StructureLocation location, IWorldSource? source = null)
     {
         location = default;
-        if (WorldSeed.Profile != WorldGenProfile.Dynamic) return false;
-        if (!Caves.JungleGroves.TryFindNearest(x, z, maxRings, out var site,
-                source == null ? null : s => Covers(source, (int)MathF.Floor(s.CenterX - s.RadiusX), (int)MathF.Floor(s.CenterZ - s.RadiusZ),
-                    (int)MathF.Ceiling(s.CenterX + s.RadiusX), (int)MathF.Ceiling(s.CenterZ + s.RadiusZ))))
+        if (!UnderJungleLand.TryFindNearest(x, z, maxRings, out var floor,
+                source == null ? null : (fx, fz) => Covers(source, fx, fz, fx, fz)))
             return false;
-        var dx = (double)site.CenterX - x;
-        var dz = (double)site.CenterZ - z;
-        location = new StructureLocation(site.CenterX, site.FloorY, site.CenterZ, site.CenterX, site.CenterY, site.CenterZ,
-            Math.Sqrt(dx * dx + dz * dz));
+        double dx = floor.X - x, dz = floor.Z - z;
+        location = new StructureLocation(floor.X, floor.Y, floor.Z, floor.X, floor.Y + 1, floor.Z, Math.Sqrt(dx * dx + dz * dz));
         return true;
     }
 

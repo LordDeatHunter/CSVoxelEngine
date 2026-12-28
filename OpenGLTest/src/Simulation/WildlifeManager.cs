@@ -17,6 +17,7 @@ using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.SkyFauna;
 using VoxelEngine.Simulation.SpawnBoosts;
 using VoxelEngine.Status;
+using VoxelEngine.WorldGen.UnderJungle;
 
 namespace VoxelEngine.Simulation;
 
@@ -661,7 +662,11 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     /// <inheritdoc />
     protected override bool IsOutOfHours(Animal mob) =>
         mob.HasStrayed
-        || (mob is not Hummingbird { IsRestored: true } && !CritterHoursRule.Admits(WildlifeSpecies.HoursOf(mob.Kind), _night));
+        || (mob is not Hummingbird { IsRestored: true } && !CritterHoursRule.Admits(WildlifeSpecies.HoursOf(mob.Kind), NightAt(mob.Position)));
+
+    // The night factor where a mob is (CritterSpawnRules.NightIn): always night in the underground jungle
+    private float NightAt(Vector3 at) =>
+        UnderJungleLand.Contains((int)MathF.Floor(at.X), (int)MathF.Floor(at.Y), (int)MathF.Floor(at.Z)) ? 1f : _night;
 
     // Dark cave floors of any cave biome, torch-safe like every hostile spawn
     private static readonly CaveSpawnSearch RatSearch = new(

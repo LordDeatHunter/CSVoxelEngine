@@ -37,6 +37,7 @@ using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
 using VoxelEngine.WorldGen.Structures.Dungeons;
 using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Structures.Citadels;
+using VoxelEngine.WorldGen.UnderJungle;
 using VoxelEngine.WorldGen.Wetlands;
 
 namespace VoxelEngine.WorldGen;
@@ -512,16 +513,15 @@ internal static class ChunkTerrainFill
         }
         timer?.Mark(Stage.DesertSinkholes);
 
-        // The jungle groves: forested caverns deep under the jungle, dug and dressed whole after every natural stamp,
-        // so nothing grows over their floor or fills their pond. Dynamic only
-        if (JungleGroveConfig.Enabled && WorldSeed.Profile == WorldGenProfile.Dynamic
-            && Admits(stampGates, JungleGroves.WriteBand(neighborhoodMaxHeight), lowerBoundY))
+        // The underground jungle: the great forested cavern land, dug and dressed whole after every natural stamp, so nothing
+        // grows over its floor or fills its rivers, and before the dens and the rooms, which keep clear of it. Dynamic only
+        if (UnderJungleLand.Active && Admits(stampGates, UnderJungleStamp.WriteBand(), lowerBoundY))
         {
             var state = chunk.StateArray;
-            JungleGroves.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
+            UnderJungleStamp.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
             chunk.StateArray = state;
         }
-        timer?.Mark(Stage.JungleGroves);
+        timer?.Mark(Stage.UnderJungle);
 
         // The spider dens: a webbed cavern and its cracks into the caves around, after the cave palette (the cavern's walls
         // keep their cave's rock) and before the underground ruins, whose sealed rooms keep their walls where they meet one

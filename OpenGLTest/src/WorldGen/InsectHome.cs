@@ -1,3 +1,5 @@
+using VoxelEngine.WorldGen.UnderJungle;
+
 namespace VoxelEngine.WorldGen;
 
 /// <summary>
@@ -8,7 +10,6 @@ namespace VoxelEngine.WorldGen;
 /// </summary>
 internal static class InsectHome
 {
-    /// <summary>Whether the cell lies in the open space of the underground jungle. No world generates that land yet, so
-    /// no cell does; the land's own rule belongs here once one does.</summary>
-    internal static bool Contains(int x, int y, int z) => false;
+    /// <summary>Whether the cell lies in the open space of the underground jungle.</summary>
+    internal static bool Contains(int x, int y, int z) => UnderJungleLand.Contains(x, y, z);
 }

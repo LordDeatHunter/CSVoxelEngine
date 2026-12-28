@@ -816,7 +816,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
   one. The wasps of a broken nest have no home and are saved like any animal. Tests: `WaspNestsTests`.
   `visual-examples/giant-wasps.json` (`VOXEL_TIME=147`, a flat test world) films all of it.
 - **The insects' home** (`WorldGen/InsectHome.Contains`): the one predicate for "is this cell in the underground jungle".
-  **No world generates that land yet, so it is false everywhere**; the land's own rule goes there. Where it is true, most
+  It asks the land itself (`UnderJungleLand.Contains`). Where it is true, most
   underground wildlife turns are a centipede's or a dragonfly's (`InsectSpawns`), the cave spawner treats the floor like a
   spider den's (`CaveMobManager.UpdateSpawning`, at least cave tier `HomeCaveTier`), nests hang from ceilings and crowns
   (`WaspNestPlacement`, a pure function of the chunk that never leaves it), and the danger tier is `HomeDangerTier`, beside the
@@ -1263,7 +1263,7 @@ false and `Ignores` true for everybody, so they only wander (a flyer between wan
 They keep **their hours** (`WildlifeSpecies.HoursOf`, `CritterHours`, `CritterHoursRule.Admits` against the night factor):
 fireflies by night, butterflies and beetles by day, frogs at any hour; a spawn rule only picks a species in its hours
 (`WildlifeSpawnRule.LivesIn`'s `night`) and `WildlifeManager.IsOutOfHours` (the `RealmMobManager` hook beside the despawn
-radius) fades one out, dropping nothing, once its hours end. A spawn turn that picks a critter places a **group**
+radius) fades one out, dropping nothing, once its hours end. In the underground jungle it is always night (`CritterSpawnRules.NightIn`), so fireflies are out there at any hour. A spawn turn that picks a critter places a **group**
 (`WildlifeSpecies.GroupOf`, within `CritterGroupSpreadBlocks`). Fireflies drift over forest, taiga, jungle, savanna,
 steppe, swamp and mangrove; butterflies over forest, steppe, savanna and jungle; beetles on desert, savanna and forest
 ground; frogs at the waterside (anywhere in the jungle, the swamp and the mangrove). They drop nothing (no loot table) and squish when hit. Their models are authored four

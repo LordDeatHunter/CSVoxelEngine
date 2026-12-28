@@ -29,4 +29,8 @@ public enum CaveBiome
     /// <summary>A jungle column's shallow caves (Dynamic only): wide tube tunnels with overgrown stone faces,
     /// down to <see cref="WorldGenerationConfig.JungleTubeMaxDepth"/> under the surface.</summary>
     JungleEcho,
+
+    /// <summary>The underground jungle (Dynamic only, <see cref="VoxelEngine.WorldGen.UnderJungle.UnderJungleLand"/>): the
+    /// great forested cavern land deep under a jungle, and the rock and cave mouths right round it.</summary>
+    UnderJungle,
 }

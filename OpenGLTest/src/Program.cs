@@ -676,6 +676,7 @@ public static class Program
         using (TraceRecorder.Zone("light.set"))
             renderManager.Lighting.SetLighting(world.LightingTime, world.Camera, world.PrimedTnt,
                 world.Camera.IsEyeInWater, world.Camera.EyeFluid, world.FireCells, eyeCaveBiome: world.EyeCaveBiome,
+                eyeCaveGlow: world.LocalPlayer.EyeCaveGlow,
                 eyeSurfaceBiome: world.EyeSurfaceBiome, weather: world.WeatherNow);
         using (TraceRecorder.Zone("light.audio"))
         {

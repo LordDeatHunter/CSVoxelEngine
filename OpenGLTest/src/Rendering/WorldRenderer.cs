@@ -41,6 +41,7 @@ using VoxelEngine.UI.CompassPanel;
 using VoxelEngine.UI.Sign;
 using VoxelEngine.UI.Map;
 using VoxelEngine.UI.Waystone;
+using VoxelEngine.WorldGen.Caves;
 
 namespace VoxelEngine.Rendering;
 
@@ -649,6 +650,11 @@ internal sealed class WorldRenderer
             showProfiler ? DebugInfo() : null, _health.Exposure, sign, chestFilter, _world.DungeonHud?.Strip, orbTable, compassPanel, stationTools);
     }
 
+    // The surface biome under the eye, and the cave biome where it stands in one
+    private string EyeBiomeName() => LocalPlayer.EyeCaveBiome == CaveBiome.Plain
+        ? LocalPlayer.EyeSurfaceBiome.ToString()
+        : $"{LocalPlayer.EyeSurfaceBiome}   cave {LocalPlayer.EyeCaveBiome}";
+
     // The X overlay's info block: the eye biome (a client's is mirrored from the server's status), the light at the eye
     // cell and the player's chunk, local cell and facing. Built only while the overlay is up.
     private string[] DebugInfo()
@@ -656,7 +662,7 @@ internal sealed class WorldRenderer
         var eye = Camera.Position;
         // The sample is normalized (0..1); the overlay shows the stored 0..15 levels.
         var light = EntityLight.Sample(_chunkManager, eye);
-        return DebugInfoLines.Build(Camera.Position, Camera.Yaw, Camera.Pitch, LocalPlayer.EyeSurfaceBiome.ToString(),
+        return DebugInfoLines.Build(Camera.Position, Camera.Yaw, Camera.Pitch, EyeBiomeName(),
             (light.Sun * 15f, light.Block * 15f));
     }
 

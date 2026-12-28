@@ -248,7 +248,7 @@ public sealed class TreeGrowthWriter
         {
             oldRadius = new int[originalCount];
             var chain = new List<int>();
-            TreeRasterizer.TrunkChain(graph, chain);
+            TreeRasterizer.TrunkChain(graph, species, chain);
             foreach (var t in chain)
                 oldRadius[t] = TreeRasterizer.BlockRadius(graph[t].FloorPx);
         }
@@ -338,11 +338,7 @@ public sealed class TreeGrowthWriter
 
             // New ring only: inside the footprint an original core already had, a missing shell
             // was mined or cut and stays that way, like a mined leaf
-            var core = graph.NodeAt(rx, c.Y, rz);
-            int dx = c.X - rx, dz = c.Z - rz;
-            var inOldRing = oldRadius != null && core >= 0 && core < originalCount
-                            && TreeRasterizer.InFootprint(species.TrunkShape, oldRadius[core], dx, dz);
-            if (!inOldRing && IsOwnGrowable(species, id, state) && space.IsFree(c.X, c.Y, c.Z))
+            if (!InOldRing(graph, species, oldRadius, c) && IsOwnGrowable(species, id, state) && space.IsFree(c.X, c.Y, c.Z))
             {
                 Write(chunks, c.X, c.Y, c.Z, c.Block, c.State, log, idChanged: true, mesh: true);
                 woodWritten++;
@@ -438,6 +434,17 @@ public sealed class TreeGrowthWriter
 
         // No FallingBlockManager.TryTopple: growth only fills air, leaves or cover and never
         // removes a block, so nothing above can lose its support.
+    }
+
+    // Whether a shell cell lies in the ring an original core already had (oldRadius, null for a thin species)
+    private static bool InOldRing(TreeGraph graph, TreeSpecies species, int[]? oldRadius, TreeCell cell)
+    {
+        if (oldRadius == null) return false;
+        for (var i = 0; i < oldRadius.Length; i++)
+            if (oldRadius[i] > 0 && graph[i].Y == cell.Y
+                && TreeRasterizer.InFootprint(species.TrunkShape, oldRadius[i], cell.X - graph[i].X, cell.Z - graph[i].Z))
+                return true;
+        return false;
     }
 
     /// <summary>

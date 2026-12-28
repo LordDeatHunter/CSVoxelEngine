@@ -35,8 +35,13 @@ public static class CritterSpawnRules
         new(WildlifeKind.Scarab, WildlifeConfig.ScarabCaveSpawnWeight, [CaveBiome.DesertEcho]),
         new(WildlifeKind.CrystalSnail, WildlifeConfig.CrystalSnailSpawnWeight, [CaveBiome.Crystal]),
         new(WildlifeKind.CinderBeetle, WildlifeConfig.CinderBeetleCaveSpawnWeight, [CaveBiome.MagmaDeep]),
+        new(WildlifeKind.Firefly, WildlifeConfig.FireflyUnderJungleSpawnWeight, [CaveBiome.UnderJungle]),
         new(WildlifeKind.CaveBat, WildlifeConfig.CaveBatSpawnWeight, Enum.GetValues<CaveBiome>()),
     ];
+
+    /// <summary>The night factor a critter in <paramref name="cave"/> keeps its hours by: the underground jungle never
+    /// sees the sun, so its night creatures are out at any hour; every other cave goes by the world's.</summary>
+    public static float NightIn(CaveBiome cave, float night) => cave == CaveBiome.UnderJungle ? 1f : night;
 
     /// <summary>Every rule of the critters of the water's surface (a pond, a lake, a river; never the sea), by the
     /// biome of the water's column.</summary>

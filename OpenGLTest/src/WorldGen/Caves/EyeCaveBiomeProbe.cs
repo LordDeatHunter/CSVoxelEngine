@@ -2,6 +2,7 @@ using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Sources;
+using VoxelEngine.WorldGen.UnderJungle;
 
 namespace VoxelEngine.WorldGen.Caves;
 
@@ -23,6 +24,10 @@ public sealed class EyeCaveBiomeProbe
     /// <summary>The cave biome at the eye as of the last <see cref="Update"/>; plain before the first.</summary>
     public CaveBiome Current { get; private set; }
 
+    /// <summary>How strongly the underground jungle's haze glows at the eye as of the last <see cref="Update"/>
+    /// (<see cref="UnderJungleLand.EyeGlow"/>); 0 outside it.</summary>
+    public byte Glow { get; private set; }
+
     /// <summary>The cave biome at <paramref name="eye"/> over <paramref name="source"/>'s columns.</summary>
     public CaveBiome Update(IWorldSource source, Vector3 eye)
     {
@@ -38,6 +43,7 @@ public sealed class EyeCaveBiomeProbe
         if (y <= WorldGenerationConfig.BarrierTopY)
         {
             Current = CaveBiome.Plain;
+            Glow = 0;
             return Current;
         }
 
@@ -45,6 +51,7 @@ public sealed class EyeCaveBiomeProbe
         var column = source.GetColumn(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
         var i = ((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask);
         Current = CaveBiomes.At(x, y, z, column.Biomes[i], column.Heights[i]);
+        Glow = UnderJungleLand.EyeGlow(x, y, z);
         return Current;
     }
 }

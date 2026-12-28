@@ -205,6 +205,9 @@ internal static class TreeSpeciesCompiler
                 if (feature.Name == "buttress" && lowestBranch < Math.Max(1, depth))
                     throw Fail(path, $"features[{i}] 'buttress' needs growth.lowestBranchHeight of at least 1 and its depth {depth} "
                         + $"(low nodes off the trunk are read back as fins), got {lowestBranch}.");
+                if (feature.Name == SprawlingRootsFeature.FeatureName && lowestBranch < 1)
+                    throw Fail(path, $"features[{i}] '{feature.Name}' needs growth.lowestBranchHeight of at least 1 "
+                        + $"(root-level nodes are read back as roots), got {lowestBranch}.");
                 // Likewise prop roots' arches, read back by height up to their highest start
                 if (feature.Name == "prop_roots" && lowestBranch <= WorldGenerationConfig.TreePropRootMaxStart)
                     throw Fail(path, $"features[{i}] 'prop_roots' needs growth.lowestBranchHeight above "

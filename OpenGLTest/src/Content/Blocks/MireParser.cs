@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Mires;
+using VoxelEngine.Particles.Sprites;
 
 namespace VoxelEngine.Content.Blocks;
 
@@ -34,9 +35,12 @@ internal static class MireParser
         if (mire.EyeFog is not { Length: 3 } fog || fog.Any(c => !float.IsFinite(c) || c < 0f || c > 255f))
             throw new InvalidOperationException($"Block '{path}' needs a mire.eyeFog of [r, g, b] in 0..255.");
 
+        if (mire.Bubble is { } bubble && SpriteParticleRegistry.TryGet(bubble) == null)
+            throw new InvalidOperationException($"Block '{path}' names unknown mire.bubble '{bubble}'.");
+
         var sound = BlockLoader.ResolveEditSfx(path, "mire.sfx", mire.Sfx,
             BlockLoader.ResolveStepSfx(path, definition.StepSfx) ?? BlockLoader.ResolveSfx(path, definition.Sfx, warn: false));
         return new MireProfile(Read(mire.Depth, "depth", 4f), rest, walk, struggle, Read(mire.Jump, "jump", 1f),
-            new Vector3(fog[0], fog[1], fog[2]) / 255f, sound);
+            new Vector3(fog[0], fog[1], fog[2]) / 255f, sound, mire.Bubble);
     }
 }

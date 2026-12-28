@@ -80,6 +80,11 @@
       "earth": 8,
       "hunger": 4
     },
+    "tar": {
+      "earth": 8,
+      "fire": 4,
+      "hunger": 4
+    },
     "quicksand": {
       "earth": 8,
       "water": 8,

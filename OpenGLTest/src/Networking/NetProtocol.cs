@@ -862,9 +862,12 @@ public static class NetFraming
     /// older client would never show a den's mark.
     /// 255: each piece on a drying rack carries the salt rubbed into it (<see cref="Simulation.Drying.RackPeg.Catalyst"/>), and
     /// the works no longer hold the timers of aging cheeses; an older peer would misread the works.
+    /// 260: how strongly the underground jungle's haze glows at the eye (<c>UnderJungleLand.EyeGlow</c>) after the cold hits
+    /// in <see cref="NetMessage.PlayerStatus"/>; an older peer would misread the status.
     /// 261: the giant wasp (<see cref="NetEntityKind.GiantWasp"/>) joins the wildlife kinds; an older client would drop
-    /// it.</summary>
-    public const int ProtocolVersion = 261;
+    /// it.
+    /// 266: both of the two above.</summary>
+    public const int ProtocolVersion = 266;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -276,9 +276,8 @@ public static class TreeGenerator
         if (FeatureExclusion.Intersects(x - reach, z - reach, x + reach, z + reach)
             || WaystonePlacement.SpawnIntersects(x - reach, z - reach, x + reach, z + reach))
             return false;
-        // A trunk never stands in a jungle shaft's mouth or on a grove's ramp (its crown may hang over one)
-        if (JungleShafts.IntersectsDisc(x, z, TreeRasterizer.BlockRadius(found.MaxPx) + 1)
-            || JungleGroves.RampIntersectsDisc(x, z, TreeRasterizer.BlockRadius(found.MaxPx) + 1))
+        // A trunk never stands in a jungle shaft's mouth (its crown may hang over one)
+        if (JungleShafts.IntersectsDisc(x, z, TreeRasterizer.BlockRadius(found.MaxPx) + 1))
             return false;
         var rules = found.Worldgen;
 
