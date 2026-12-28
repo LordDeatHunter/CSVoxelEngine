@@ -10,5 +10,7 @@
   "tools": { "pickaxe": 1 },
   "light": { "emission": 9, "color": [255, 90, 40], "natural": true },
   // Warms a body right beside it against the cold (ClimateProbe)
-  "warms": { "radius": 2 }
+  "warms": { "radius": 2 },
+  // Burns the feet of a player standing on it, a second; heatproof boots soften it (Player/HotGround.cs)
+  "hotGround": 4
 }

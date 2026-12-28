@@ -631,8 +631,8 @@ internal static class ItemLoader
             equip.DeepCooling is null ? cooling : ParseShare(equip.DeepCooling, "deepCooling", path));
         if ((equip.HidesHair == true || equip.HidesFace == true) && slot != GearSlot.Head)
             throw new InvalidOperationException($"Item '{path}' has equip.hidesHair or equip.hidesFace but is no head piece.");
-        if (equip.Heatproof is not null && slot != GearSlot.Gloves)
-            throw new InvalidOperationException($"Item '{path}' has equip.heatproof but is no pair of gloves.");
+        if (equip.Heatproof is not null && slot is not (GearSlot.Gloves or GearSlot.Feet))
+            throw new InvalidOperationException($"Item '{path}' has equip.heatproof but is no pair of gloves or boots.");
         if (equip.Eyewear is not null && slot != GearSlot.Accessory)
             throw new InvalidOperationException($"Item '{path}' has equip.eyewear but is no accessory.");
         return new GearInfo(slot, modifiers, equip.Set?.Trim(), equip.Visible ?? false, immune, passives, abilities, climate,

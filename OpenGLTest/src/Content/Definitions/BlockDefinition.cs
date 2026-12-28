@@ -193,6 +193,12 @@ public sealed class BlockDefinition
     public ContactDamageDefinition? ContactDamage { get; set; }
 
     /// <summary>
+    /// The damage a second the block burns off a player standing on top of it (magma, ember crystal), above 0 and up to 100;
+    /// heatproof boots soften it (<see cref="Player.HotGround"/>). Omitted is cool. Only on a solid block.
+    /// </summary>
+    public float? HotGround { get; set; }
+
+    /// <summary>
     /// Whether the block springs a landing body back up (a slime block): the landing bills no fall
     /// damage and the body is thrown up again at <see cref="PlayerConfig.SlimeBlockBounceRestitution"/>
     /// of its impact once that reaches <see cref="PlayerConfig.SlimeBlockBounceMinSpeed"/>.
