@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Effects.Sky;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Shrines;
@@ -149,7 +150,7 @@ public sealed class MobCaps
     }
 
     /// <summary>The world's lighting clock (<see cref="World.LightingTime"/>), which the world sets each frame; a manager
-    /// built alone keeps 0, the world's first morning.</summary>
+    /// built alone keeps 0, in the first morning.</summary>
     public double WorldTime { get; set; }
 
     /// <summary>Whether a miniboss may spawn naturally at <paramref name="at"/>: the world is past its first
@@ -157,7 +158,7 @@ public sealed class MobCaps
     /// <see cref="MobConfig.MinibossSpacingBlocks"/>. A forced spawn (a scenario, a save restore) never asks.</summary>
     public bool AllowsMiniboss(Vector3 at)
     {
-        if (WorldTime < MobConfig.MinibossGraceSeconds) return false;
+        if (WorldTime - DayCycle.NewWorldTime < MobConfig.MinibossGraceSeconds) return false;
         for (var i = 0; i < _populations.Count; i++)
             if (_populations[i].HasMinibossWithin(at, MobConfig.MinibossSpacingBlocks)) return false;
         return true;

@@ -9,7 +9,7 @@ namespace VoxelEngine.UI.Hud;
 /// the lighting clock's time of day and day number. The day is the game day
 /// (<see cref="SkyConfig.DayLengthSeconds"/> seconds, one sun orbit); its first
 /// midnight is half a cycle after <see cref="DayCycle.NoonTime"/>, and day 1 runs from the
-/// world's first morning (lighting time 0) to that midnight. No GL calls, so headless tests
+/// world's first morning (<see cref="DayCycle.NewWorldTime"/>) to that midnight. No GL calls, so headless tests
 /// cover it here instead of through a window.
 /// </summary>
 public static class Clock
@@ -27,7 +27,7 @@ public static class Clock
         return shifted;
     }
 
-    /// <summary>Whole days since the world's first morning: day 1 from lighting time 0 to the
+    /// <summary>Whole days since the world's first morning: day 1 from the world's start to the
     /// first midnight, then one per cycle, rolling over at every midnight.</summary>
     public static int DayNumber(double time) =>
         time < MidnightTime

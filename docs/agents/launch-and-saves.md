@@ -182,8 +182,9 @@ Loading, the look held and the keys away until its terrain has streamed in and m
 While `!World.IsPlaying` Program runs no gameplay input, no pause menu and no inventory, and the
 cursor stays captured from the World constructor on, so the Loading -> Playing flip never jumps
 the look. A menu-launched world's lighting clock is rebased at construction, so a new world
-starts at the mid-morning default (+ `VOXEL_TIME`) however long the menu stayed open; a saved
-clock overrides that. The pause menu's third button is SAVE & QUIT: it presents a `Saving...`
+starts a bit past dawn (`DayCycle.NewWorldTime`, `SkyConfig.NewWorldSecondsAfterSunrise`; `VOXEL_TIME` names
+another lighting time) however long the menu stayed open; a new hosted or dedicated server world starts there too
+(`ServerLaunch`). A saved clock overrides that; storeless dev-override worlds start at lighting time 0. The pause menu's third button is SAVE & QUIT: it presents a `Saving...`
 frame, calls `World.SaveAndDispose(renderManager)` on the next update and returns to the worlds
 page, and a second PLAY with another seed works in the same process; closing the window while in
 a store-backed world saves it the same way (`OnClosing`). While this game hosts the world (see "Hosting from the

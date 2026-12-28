@@ -2,6 +2,7 @@ using System;
 using System.Runtime;
 using Silk.NET.Input;
 using Silk.NET.Maths;
+using VoxelEngine.Effects.Sky;
 using VoxelEngine.App;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks.Sources;
@@ -99,8 +100,8 @@ public static class Program
     // any point of the day without waiting for the sun to get there. The World owns the lighting
     // clock from then on (World.LightingTime), and a restored world overrides this offset. A world
     // opened from the menu is rebased by the window clock at construction, so it starts at the
-    // same time of day however long the menu was open.
-    private static double timeOffset;
+    // same time of day however long the menu was open: a bit past dawn unless VOXEL_TIME names one.
+    private static double? timeOffset;
 
     // Whether the settings file held the graphics options; a first start without them takes the recommended preset
     private static bool graphicsSaved;
@@ -199,7 +200,7 @@ public static class Program
                 worldSource: testWorld);
             if (testWorld != null) devWorld.NaturalMobSpawns = testWorld.Layout.NaturalMobs;
             world = devWorld;
-            devWorld.TimeOffset = timeOffset;
+            devWorld.TimeOffset = timeOffset ?? 0.0;
             devWorld.Player.Rig = renderManager.Players.PlayerRig;
             // Entity draws sample their light from the live chunks from here on
             renderManager.LightSource = devWorld.GetChunkManager();
@@ -424,9 +425,9 @@ public static class Program
         }
 
         world = opened;
-        // Rebased so a new world starts at the default time of day (+ VOXEL_TIME) however long the
-        // menu was open; a saved clock still overrides it when loading finishes.
-        opened.TimeOffset = timeOffset - windowManager.Window.Time;
+        // Set after construction so a new world starts at the same time of day however long the menu was
+        // open; a saved clock still overrides it when loading finishes.
+        opened.SetLightingTime(timeOffset ?? DayCycle.NewWorldTime);
         // A fresh camera only learns the aspect from a resize event, which may never come
         var fb = windowManager.Window.FramebufferSize;
         if (fb.Y > 0)

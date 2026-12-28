@@ -359,7 +359,7 @@ internal sealed class FrameLighting
                 _invViewProj = Matrix4x4.Identity;
         }
 
-        // The sun orbits once per DayLengthSeconds; the phase starts it mid-morning (DayCycle,
+        // The sun orbits once per DayLengthSeconds; the phase puts time 0 at mid-morning (DayCycle,
         // which gameplay keyed to the hour reads too)
         _skySunDir = DayCycle.SunDirection(time);
         var elevation = _skySunDir.Y;
