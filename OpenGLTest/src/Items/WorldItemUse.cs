@@ -314,7 +314,9 @@ internal sealed class WorldItemUse : IItemUseWorld
     bool IItemUseWorld.BurnsBlock(ushort id) => BlockType.BurnById[id] != null;
 
     bool IItemUseWorld.CanStrikeFire(int x, int y, int z) =>
-        !_world.Fires.IsBurning(x, y, z) && !_world.FireHost.Protects(x, y, z);
+        !_world.Fires.IsBurning(x, y, z) && !_world.FireHost.Protects(x, y, z)
+        // A structure is lit (CanIgniteKiln) or left alone: a lit kiln struck again never burns
+        && !(_chunkManager.TryGetCell(x, y, z, out var id, out _) && Multiblock.IsMultiblockCell(id));
 
     bool IItemUseWorld.StrikeFire(int x, int y, int z, Vector3 normal) => Kindled(
         _world.Fires.Strike(_chunkManager, _world.FireHost, x, y, z, Simulation.Fire.FireRules.FaceOf(normal), Random.Shared), x, y, z);

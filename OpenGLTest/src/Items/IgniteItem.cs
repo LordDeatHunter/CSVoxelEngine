@@ -8,7 +8,7 @@ namespace VoxelEngine.Items;
 /// flame on the struck face that goes out by itself (<c>BlockFireManager.Strike</c>).
 /// Every attempt spends one durability and starts the item's use delay, and is heard: the strike itself from the
 /// striker (the item's use sound), then at the target either what caught or the sparks fizzling out
-/// (<see cref="IItemUseWorld.StrikeFizzled"/>). Aiming at nothing, or at a block already burning,
+/// (<see cref="IItemUseWorld.StrikeFizzled"/>). Aiming at nothing, at a block already burning or at a structure that cannot be lit now
 /// does nothing (and its timed use never starts charging there, <see cref="HasUseTarget"/>).
 /// Never morphs — ignite items wear out instead of swapping. One without durability (an ember shard) burns up
 /// instead (<see cref="SpendsItself"/>): it stacks, always catches and spends one unit per fire (the small flame on a
