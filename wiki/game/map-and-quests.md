@@ -5,7 +5,7 @@
 `M` opens the map, and a small one sits in the corner of the screen. Both fill in as you explore. The map has layers for the
 surface, the caves at your depth and the sky.
 
-- **Places**: dungeons, pyramids and Lost Gardens are marked when you come near them, and waystones when you discover them.
+- **Places**: dungeons, pyramids, jungle shrines and Lost Gardens are marked when you come near them, and waystones when you discover them.
 - **Waypoints**: double-click the map to make one, with a name and one of eight colors. The WAYPOINTS list shows them all.
   Share one in the chat and others can click it to add it to theirs.
 - **Death** leaves one red skull where you last died.

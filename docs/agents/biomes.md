@@ -2144,6 +2144,7 @@ A hot spring's sulfur floor is the spring's own (see "Hot springs").
 `Stage.UnderJungle` after the desert sinkholes with a `StampGateTests` row): one big connected cavern land under most of
 every jungle, between the regular caves and hell. In the order of progression it sits beside the sandworm. It took the
 place of the old jungle groves (small forested caverns at the same depth), which are gone.
+The jungle shrines lead down into it from the surface (see "Jungle shrines" in `layers-and-structures.md`).
 
 - **Shape.** It is a floor and a roof over a plane, not a 3D noise, so a column (`LandColumn`) says everything about itself.
   `JungleHalls` puts one hall in each `CellSize` square whose center and rim are jungle (a hall that does not fit shrinks,

@@ -465,6 +465,8 @@ OpenGLTest/
       WaspConfig.cs            # the giant wasp, its nests and buzz, and the insects' home: spawns, danger, nests hung
       RaptorConfig.cs, PterodactylConfig.cs, TriceratopsConfig.cs  # the dinosaurs: body and pace; the pack, the ring, leap and
                                #   bite; circles, ledges and the dive; temper, charge, crash and ram
+      JungleShrineConfig.cs    # the jungle shrines: the square, how ways are tried, the puzzle and the doors, the simulation
+      TrapConfig.cs            # the dart and spike traps of the pyramids and the jungle shrines: tell, speed, damage, rearming
       DinosaurSpawnConfig.cs   # where and how many dinosaurs turn up in the underground jungle
       SkyMantaConfig.cs        # the sky manta: body, circles and a group's spacing, beats and glides, bank, flight when hurt, spawns
       CloudSheepConfig.cs      # the cloud sheep: body, bounds, the slow fall, fear, herd, wool and its regrowth, herd spawns

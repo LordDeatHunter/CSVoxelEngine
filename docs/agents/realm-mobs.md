@@ -817,7 +817,8 @@ client's own (`WildlifeCallSet`). They are synthesized in `tools/sfx-patches`.
 level, dry floor out of everybody's sight, **`Choose` decides which dinosaur comes** (the one place for it, so what replaces some of
 them belongs there), and its group is set down: never a second group of a kind within `CrowdRadiusBlocks`, never more than
 `MaxNearby` of them all. They live in the underground jungle: the player stands in it (`UnderJungleLand.Contains`), and every
-one is set on its open ground, off the water, tar and mud (`DinosaurSpawns.IsJungleBelowFloor`, over `UnderJungleLand.IsOpenGround`).
+one is set on its open ground, off the water, tar and mud (`DinosaurSpawns.IsJungleBelowFloor`, over `UnderJungleLand.IsOpenGround`),
+and away from the jungle shrines' lower buildings (`DinosaurSpawnConfig.ShrineClearBlocks`).
 Their turn comes before the insects' (`InsectSpawns`).
 
 Tests: `DinosaurTests` (one core rule each), `TamingTests` (the chests of a mount). `visual-examples/dinosaurs.json`

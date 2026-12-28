@@ -169,7 +169,9 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   same way (`DungeonDiscovery.PyramidMark`, its `pyramid` icon and "Desert pyramid" label from `MapPins`) at its
   entrance's mouth (`PyramidSite.EntranceMouth`), found through `PyramidPlacement.SitesNear`. A Lost Garden is
   too (`DungeonDiscovery.GardenMark`, icon `lost_garden`, label "Lost Garden"), before its mouth (`GardenSite.Mouth`), but
-  only for a player within `GardenConfig.DiscoverHeightBlocks` of its ground, not one on the land below. The marks are the player's
+  only for a player within `GardenConfig.DiscoverHeightBlocks` of its ground, not one on the land below. A jungle shrine is
+  marked (`DungeonDiscovery.ShrineMark`, icon `jungle_shrine`, label "Jungle shrine") before its front stairs, whether its player
+  came by the surface or by its lower building. The marks are the player's
   `DungeonMarks` (kind name and column, discovery order), saved in `player.json` (`InventoryData.DungeonMarks`) and carried
   in the inventory snapshot (protocol 135). A group on a server shares them like the tower marks (`PlayerGroups.SyncDungeons`,
   see "Groups" in `multiplayer.md`); they are never forgotten. `DungeonDiscoveryTests`;
@@ -925,7 +927,8 @@ Worldgen stands them in the shrine of a hanging terrace under some large sky isl
 "Abandoned outposts"), and one in every desert pyramid's entry hall: the Sandstone Waystone (`waystone_pyramid`, see "The
 waystone" under "Desert pyramids"), which has no item, is `siteLocked` like the pyramid round it (a client reads every
 site-locked block as locked outside a conquered pyramid, so no player may carry one elsewhere) and
-faces the way into the dungeon.
+faces the way into the dungeon. The lower building of every jungle shrine holds one too: the Serpent Waystone (`waystone_jungle`, see
+"Jungle shrines" in `layers-and-structures.md`), named "Shrine of ...", with no item either.
 **The waystone screen and the trip (W-5, singleplayer).** A right-click on a waystone (`BlockInteractions.TryOpenWaystone`,
 `RightClickOutcome.Waystone`) reaches `App/WaystoneInput`, which discovers it (`World.DiscoverWaystoneFor`) and opens the
 GL-free `WaystoneView` (`UI/Waystone/`, drawn by `WaystoneRenderer` in `UiPasses.RenderUI`, geometry and hit-tests in
