@@ -1248,7 +1248,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           SkyIslandBodies.cs   # the cache of built bodies
           SkySpan.cs           # one run of cells of a column, with the water on it
           SkySpanParts.cs      # the biggest connected piece of a set of spans, all that is kept of a body
-          SkyIslandFeature.cs  # what an island carries: None, Lake, Orchard, Hollow, Grove, Falls, Platform
+          SkyIslandFeature.cs  # what an island carries: None, Lake, Orchard, Hollow, Grove, Falls, Platform, Terrace
           SkyIslandFeatures.cs # the feature roll and how each is built into the finished land
           SkyIslandGround.cs   # the queries for what stands on or hangs under an island: TryFindLevel, TryUnderside
         Wonders/               # the strange islands (see "Strange islands"), namespace VoxelEngine.WorldGen.Sky.Wonders
@@ -1266,7 +1266,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           SkySpill.cs          # that bed: the stream's columns and the lanes it leaves the land in
           SkyFall.cs           # lays the stream and the fall that frays into spray
           Platforms/           # the platforms hung under islands, namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms
-            HangingStyle.cs    # the nine designs
+            HangingStyle.cs    # the nine designs and the waystone terrace
             HangingMeasure.cs  # a floor's half sizes, the air over it and the lane of its way, by design and hash
             HangingSite.cs     # one platform's place: floor, turn, way down; its own (u, v) and the room it keeps
             HangingSiteSearch.cs # finds the places on the finished land and digs the shafts
@@ -1280,6 +1280,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
             BrokenPlatform.cs  # the deck that lost a corner and sags
             StonePlatforms.cs  # the terrace and the round dais
             RoofedPlatforms.cs # the tea pavilion and the hut
+            Terrace/           # the wide terrace with a waystone's shrine, namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace
+              TerraceRoom.cs   # whether a terrace fits a place, its row, and the search for its smaller decks
+              TerraceDeck.cs   # the main deck: posts, beams, rails, gate, balcony, furniture
+              TerraceShrine.cs # the waystone's shrine, slim or broad, and where a visitor lands before it
+              TerraceWing.cs   # one smaller deck: side, level, own (a, b)
+              TerraceWingKind.cs # tea, lookout, garden, nook
+              TerraceWings.cs  # builds them, their stairs and bridges, and the chest
+              TerraceWingKit.cs # lays cells in a smaller deck's (a, b)
         Caves/                 # the caves in the large islands (see "Sky caves"), namespace VoxelEngine.WorldGen.Sky.Caves
           SkyCaveCarver.cs     # the roll, and the carving: chambers, ways, mouths, holes in roof and belly, pools
           SkyCaveRock.cs       # what rock a cave may take, on a lattice, and how far a mouth has to the open sky

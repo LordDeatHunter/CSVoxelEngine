@@ -180,7 +180,7 @@ Both models' rigs and clips come from `tools/generate-sky-mob-models.py`
   never land on an island (the surface search reads the terrain heightmap, the cave search wants a floor under
   its column's surface). Within `SkyHomeCalmRadiusBlocks` of a home, hamlet or shrine of the sky people
   (`SkyHomes.IsNear`), or `HangingPlatformConfig.CalmRadiusBlocks` of a platform hung under an island
-  (`HangingPlatforms.IsNear`), only `SkyHomeSpawnShare` of the ring's turns spawn. Despawn and the shared hazards work as for the other mobs.
+  (`HangingPlatforms.IsNear`), only `SkyHomeSpawnShare` of the ring's turns spawn, and none on the decks of a waystone terrace (`IsOnTerrace`). Despawn and the shared hazards work as for the other mobs.
 - **Plumbing**: `World.SkyMobs`, `MobDirector` (update, damage billing, `RefreshMobs`, the `spawn` op names
   `galeraptor`/`cloudgolem`, exact feet with `[x, y, z]`), `MobPasses.RenderMobs` and the near shadow
   cascade, `entities.json` by kind name, the `EntityList` kinds (protocol 18) and `ClientMirror`'s reconcile,
