@@ -1,7 +1,7 @@
 {
   // A honey mushroom grown as broad as a block: its cap springs a landing body back up without fall damage, as a slime
   // block does (bounce). The body meets the stem, the cap and its crown (the hitbox boxes are the elements of
-  // models/block/honey_mushroom_pad.json over 16). Drops itself. Placeholder art (USER_TODO.md).
+  // models/block/honey_mushroom_pad.json over 16). Drops itself.
   "name": "Honey Mushroom Pad",
   "description": "Bounces whatever lands on it back up, and the landing does no fall damage.",
   "model": { "parent": "block/honey_mushroom_pad" },
