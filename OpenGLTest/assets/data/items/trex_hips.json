@@ -1,6 +1,6 @@
 {
   // A fossil part (fossils/trex.json). Sprite from tools/generate-fossil-sprites.py (USER_TODO.md).
-  "name": "T-Rex Hips",
+  "name": "Tyrannosaurus Rex Hips",
   "description": "Put it on a large museum pedestal, or use it as any other bone.",
   "texture": "assets/textures/items/trex_hips.png",
   "rarity": "rare"

@@ -826,8 +826,8 @@ take a new species from it instead of naming it; adding one means a class (or a 
   `visual-examples/giant-wasps.json` (`VOXEL_TIME=147`, a flat test world) films all of it.
 - **The insects' home** (`WorldGen/InsectHome.Contains`): the one predicate for "is this cell in the underground jungle".
   It asks the land itself (`UnderJungleLand.Contains`). Where it is true, most
-  underground wildlife turns are a centipede's or a dragonfly's (`InsectSpawns`), the cave spawner treats the floor like a
-  spider den's (`CaveMobManager.UpdateSpawning`, at least cave tier `HomeCaveTier`), nests hang from ceilings and crowns
+  underground wildlife turns are a centipede's or a dragonfly's (`InsectSpawns`), a cave mob is of at least
+  cave tier `HomeCaveTier` (`CaveMobManager.UpdateSpawning`; spiders are rare and rats absent, see "Dinosaurs" in `realm-mobs.md`), nests hang from ceilings and crowns
   (`WaspNestPlacement`, a pure function of the chunk that never leaves it), and the danger tier is `HomeDangerTier`, beside the
   sandworm. On the surface the centipede is a rare find (`CentipedeSpawnWeight`).
 - **Deer** (`Deer`): watches a player inside `DeerAlertRangeBlocks` (its `alert` clip once), bolts from one inside

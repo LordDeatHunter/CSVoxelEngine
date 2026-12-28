@@ -46,7 +46,8 @@ public abstract class Animal : RealmMob
         if (type.Milk != null) Milk = new MilkStore(type.Milk);
         // One that eats only once it is worn out is neither wary of food nor won over by the sight of it
         if (type.Tame is { OnlyWornOut: false }) _trust = new FoodTrust(type.Tame);
-        if (Animation.HasClip(SleepClip))
+        // The dinosaurs live where no sun ever sets and never sleep by the hour (a T-rex slumbers by rules of its own)
+        if (Animation.HasClip(SleepClip) && !type.IsDinosaur)
             _sleep = new AnimalSleep(Roll(WildlifeConfig.SleepNightFactorMin, WildlifeConfig.SleepNightFactorMax));
     }
 
