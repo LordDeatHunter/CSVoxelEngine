@@ -82,7 +82,7 @@ internal sealed class PlayerPasses : IDisposable
     internal PlayerFigures Figures { get; }
 
     /// <summary>The local player's character.</summary>
-    internal PlayerFigure LocalFigure => Figures.Of(PlayerFigures.Local, GameSettings.Look);
+    internal PlayerFigure LocalFigure => Figures.Of(PlayerFigures.Local, GameSettings.Look, LocalArmor.Eyewear);
 
     private TextureUnits Units => _owner.Units;
 
@@ -108,7 +108,14 @@ internal sealed class PlayerPasses : IDisposable
         Grapples = new GrapplePass(_gearModels, owner);
         Gliders = new GliderPass(_gearModels, owner);
         PlayerRig = PlayerRig.FromBbmodel(BbmodelLoader.Load(PlayerModelPath));
-        Figures = new PlayerFigures(gl, PlayerRig) { GlStateChanged = Units.InvalidateTextureUnits };
+        Figures = new PlayerFigures(gl, PlayerRig)
+        {
+            GlStateChanged = () =>
+            {
+                Units.InvalidateTextureUnits();
+                owner.ForgetEmissiveMask();
+            },
+        };
         _whiteTex = TextureLoader.Upload(gl, [255, 255, 255, 255], 1, 1, srgb: true);
     }
 
@@ -118,23 +125,27 @@ internal sealed class PlayerPasses : IDisposable
 
     /// <summary>Draws <paramref name="part"/> of a character: the body, its hair and clothes, the armor over them and last the
     /// eyewear, which may be see-through, all with the part's current matrix. The figure's skin must be bound, and is bound
-    /// again on the way out.</summary>
-    internal void DrawPart(string part, ArmorLook armor, PlayerFigure figure)
+    /// again on the way out. <paramref name="lit"/> is whether the world program draws it, where a piece may glow, and not the
+    /// shadow pass's.</summary>
+    internal void DrawPart(string part, ArmorLook armor, PlayerFigure figure, bool lit = true)
     {
         Figures.BodyOf(figure, part, armor)?.Render();
         foreach (var layer in figure.Layers)
-            if (layer.Slot != LookSlot.Eyewear) DrawLayer(layer, part, armor, figure);
+            if (layer.Slot != LookSlot.Eyewear) DrawLayer(layer, part, armor, figure, lit);
         if (!armor.IsNone) DrawArmor(part, armor, figure);
         foreach (var layer in figure.Layers)
-            if (layer.Slot == LookSlot.Eyewear) DrawLayer(layer, part, armor, figure);
+            if (layer.Slot == LookSlot.Eyewear) DrawLayer(layer, part, armor, figure, lit);
     }
 
-    private void DrawLayer(in PlayerFigure.Layer layer, string part, ArmorLook armor, PlayerFigure figure)
+    private void DrawLayer(in PlayerFigure.Layer layer, string part, ArmorLook armor, PlayerFigure figure, bool lit)
     {
         if (PlayerFigure.Shown(layer, part, armor) is not { } mesh) return;
+        var glows = lit && layer.GlowMask != 0;
         Units.BindUnit(0, TextureTarget.Texture2DArray, layer.Texture);
+        if (glows) _owner.SetDrawEmissive(false);
         mesh.Render();
         Units.BindUnit(0, TextureTarget.Texture2DArray, figure.Skin);
+        if (glows) _owner.SetDrawEmissive(false);
     }
 
     private void DrawArmor(string part, ArmorLook armor, PlayerFigure figure)
@@ -177,7 +188,7 @@ internal sealed class PlayerPasses : IDisposable
         foreach (var remote in players)
         {
             // Bound per remote: the previous held item left its texture on unit 0
-            var figure = Figures.Of(remote.Id, remote.Look);
+            var figure = Figures.Of(remote.Id, remote.Look, remote.Armor.Eyewear);
             figure.Drape(remote.Model, remote.Pitch, remote.Armor);
             Units.BindUnit(0, TextureTarget.Texture2DArray, figure.Skin);
             var light = _owner.LightAt(remote.Eye);

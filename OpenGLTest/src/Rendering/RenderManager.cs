@@ -1187,6 +1187,7 @@ public class RenderManager : IDisposable
         // Derived here, not in FrameLighting.SetLighting, which returns early on every dry frame
         program.SetUniform("uGroundAmbient", GroundAmbientOf(Lighting.Ambient));
         program.SetUniform("uRealmGlow", Lighting.RealmGlow);
+        program.SetUniform("uNightVision", Lighting.NightVisionLight);
         program.SetUniform("uSkyFloor", Lighting.SkyFloor);
         program.SetUniform("uSkyFloorRise", LayerClimate.SkyFloorRise);
         program.SetUniformArray3(locBlockLightPalette, _blockLightPalette);
@@ -1388,6 +1389,10 @@ public class RenderManager : IDisposable
         worldShader.SetUniform(_locEmissiveMode, mode);
         _drawEmissiveMode = mode;
     }
+
+    /// <summary>To call after a mask texture was deleted, which unbinds it: the next glowing draw binds its own again, though it
+    /// may have been given the same name.</summary>
+    internal void ForgetEmissiveMask() => _drawEmissiveMask = 0;
 
     /// <summary>The world light at <paramref name="world"/>, read from <see cref="LightSource"/>.</summary>
     internal EntityLightSample LightAt(Vector3 world) => EntityLight.Sample(LightSource, world);

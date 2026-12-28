@@ -311,6 +311,7 @@ internal sealed class LocalPlayer
         Camera.GearGrapple = _health.IsDead ? null : Inventory.Equipment.Grapple;
         Camera.GearGlide = _health.IsDead ? null : Inventory.Equipment.Glider?.Info.Glide;
         Camera.GearWaterSight = Inventory.Equipment.Has(GearAbility.ClearWaterSight);
+        Camera.GearNightVision = Inventory.Equipment.Has(GearAbility.NightVision);
         Camera.IsWispFriend = Inventory.Equipment.Has(GearAbility.WispFriend);
         Camera.FeetCovered = Inventory.Equipment.Wears(GearSlot.Feet);
         Camera.HeldItem = Inventory.SelectedCount > 0 ? Inventory.SelectedBlockId : (ushort)0;

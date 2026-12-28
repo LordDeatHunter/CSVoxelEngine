@@ -15,7 +15,9 @@ namespace VoxelEngine.Items;
 /// <see cref="LedgeClimb"/> in <c>Camera.GearLedgeClimb</c>, read by <c>PlayerPhysics</c> (<c>Player/Ledge</c>), and in
 /// <c>ServerPlayer.LedgeHeld</c>, read by the server's movement rules, fall tracker and intent replay;
 /// <see cref="SpringJump"/> in <c>Camera.GearSpringJump</c>, read by <c>PlayerPhysics</c>, and in
-/// <c>ServerPlayer.GearJumpFactor</c>, read by the server's movement rules.
+/// <c>ServerPlayer.GearJumpFactor</c>, read by the server's movement rules;
+/// <see cref="NightVision"/> in <c>Camera.GearNightVision</c>, read by <c>FrameLighting</c> through
+/// <c>Effects.Lighting.NightVision</c>.
 /// </summary>
 [Flags]
 public enum GearAbility : ushort
@@ -49,4 +51,7 @@ public enum GearAbility : ushort
 
     /// <summary>Every jump rises <c>GearConfig.SpringJumpExtraBlocks</c> higher and costs no stamina.</summary>
     SpringJump = 256,
+
+    /// <summary>The dark is lit for the wearer's own eyes alone.</summary>
+    NightVision = 512,
 }

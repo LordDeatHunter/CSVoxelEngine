@@ -1,0 +1,9 @@
+{
+  "name": "Night Vision Visor",
+  "order": 140,
+  "model": true,
+  "color": "#3A3B45",
+  "accent": "#58C96C",
+  "accentName": "Eyes",
+  "glow": 0.8
+}

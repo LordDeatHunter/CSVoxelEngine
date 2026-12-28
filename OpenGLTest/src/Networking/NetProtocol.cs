@@ -851,8 +851,10 @@ public static class NetFraming
     /// older peer would misread the works and draw no wires.
     /// 251: the swarms weapons call. The <see cref="NetMessage.Swarms"/> message (<see cref="SwarmsCodec"/>), and a
     /// <see cref="NetIntentKind.Throw"/> of a bolt item (<see cref="Items.ThrowBolt"/>) that comes with no wind-up; an older
-    /// peer would show no swarm.</summary>
-    public const int ProtocolVersion = 251;
+    /// peer would show no swarm.
+    /// 252: a player entry carries the accessory worn on the eyes after the armor, which the others draw in place of the
+    /// character's own eyewear (<see cref="VoxelEngine.Player.ArmorLook"/>); an older peer would misread every entry.</summary>
+    public const int ProtocolVersion = 252;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

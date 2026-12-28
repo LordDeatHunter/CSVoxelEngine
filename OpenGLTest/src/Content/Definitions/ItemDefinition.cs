@@ -546,13 +546,18 @@ public sealed class ItemDefinition
         /// <summary>Whether a worn head piece closes over the face, so that no nose and no eyewear shows.</summary>
         public bool? HidesFace { get; set; }
 
+        /// <summary>The eyewear style (<c>assets/data/look/eyewear/</c>) the wearer's character shows in place of its own, for
+        /// an accessory worn on the eyes.</summary>
+        public string? Eyewear { get; set; }
+
         /// <summary>Status effect names this piece makes the wearer immune to.</summary>
         public string[]? Immune { get; set; }
 
         /// <summary>Passive triggers this piece carries.</summary>
         public PassiveDefinition[]? Passives { get; set; }
 
-        /// <summary>Ability names this piece grants its wearer: air_jump, no_fall_damage, extra_air, magnet, bone_shrapnel, clear_water_sight or wisp_friend.</summary>
+        /// <summary>Ability names this piece grants its wearer: air_jump, no_fall_damage, extra_air, magnet, bone_shrapnel,
+        /// clear_water_sight, wisp_friend, ledge_climb, spring_jump or night_vision.</summary>
         public string[]? Abilities { get; set; }
 
         /// <summary>The piece's share of warmth against the cold, 0..1 (worn pieces sum; 1 is full protection).</summary>

@@ -179,6 +179,8 @@ uniform vec3 uGroundAmbient;
 // Light a realm layer gives every fragment whatever the sky reaches (hell's ember glow, LayerClimate.HellGlow):
 // zero everywhere else
 uniform vec3 uRealmGlow;
+// The least light the wearer of a night vision visor sees anything in (Effects/Lighting/NightVision): zero without them
+uniform vec3 uNightVision;
 // The light the hazy air of the sky realm throws back under its islands, and the height it starts at (x) and
 // one over the blocks it comes in over (y): zero below, so the surface and its caves never see it
 uniform vec3 uSkyFloor;
@@ -1204,6 +1206,15 @@ float FogAmount(float d, float near, float far, float hazeFar) {
     return mix(fog * fog, haze * haze, uFogHazeShare);
 }
 
+// Night vision folded into a fragment's light: the root of the sum of the squares lifts the dark to uNightVision, leaves what
+// is brighter nearly alone and has no edge in between. The dim floor keeps a little of the faces' directions.
+vec3 NightVision(vec3 light, vec3 n)
+{
+    if (uNightVision.g <= 0.0) return light;
+    vec3 least = uNightVision * (0.84 + 0.12 * n.y + 0.06 * (abs(n.x) - abs(n.z)));
+    return sqrt(light * light + least * least);
+}
+
 void main() {
     // The reflection pass clips everything below the sea surface out of the mirror.
     if (fWorldPos.y < uClipY) discard;
@@ -1330,6 +1341,7 @@ void main() {
     vec3 hemi = mix(uGroundAmbient, uAmbient, 0.5 + 0.5 * N.y);
     vec3 light = hemi * SkyGate(fSun) + max(sun, torch + pl) + uRealmGlow
         + uSkyFloor * SkyFloorShare(fWorldPos.y, fSun, N.y);
+    light = NightVision(light, N);
     // The reflective tiles (the ores) carry their own sheen, so the wet and rim terms skip them
     // rather than stacking a second fresnel on top. fLayer is flat: this resolves per quad.
     bool oreTile = !isWater && uMaterialCount > 0 && int(fLayer) < uMaterialCount
@@ -1714,6 +1726,7 @@ void main() {
         float fancy = (1.0 - smoothstep(uWaterFancyNear, uWaterFancyFar, dist)) * (1.0 - uWaterSceneStale);
         vec3 waterLightCheap = uAmbient * SkyGate(fSun) + uSunColor * (uSunIntensity * fSun * shadow * 0.6)
                      + (torch + pl) * 0.6;
+        waterLightCheap = NightVision(waterLightCheap, N);
         float skyDim = SkyGate(fSun);
         vec3 vCheap = normalize(uCameraPos - fWorldPos);
         float cosTcheap = max(dot(vCheap, N), 0.0);
@@ -1827,6 +1840,7 @@ void main() {
 
         vec3 waterLight = uAmbient * SkyGate(fSun) + uSunColor * (uSunIntensity * fSun * shadow * 0.6)
                           + (torch + pl) * 0.6;
+        waterLight = NightVision(waterLight, N);
         vec3 refr = behind * exp(-uWaterAbsorb * thickness)
                   + uWaterScatter * waterLight * (1.0 - exp(-0.1 * thickness));
 

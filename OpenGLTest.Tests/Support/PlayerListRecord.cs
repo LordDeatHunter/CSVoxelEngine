@@ -26,7 +26,7 @@ internal readonly record struct PlayerListRecord(string Name, NetPlayerFlags Fla
             var flags = (NetPlayerFlags)reader.ReadByte();
             var action = (NetPlayerAction)reader.ReadByte();
             reader.ReadByte();
-            for (var slot = 0; slot < GearConfig.ArmorSlotCount; slot++)
+            for (var slot = 0; slot < VoxelEngine.Player.ArmorLook.IdCount; slot++)
                 reader.ReadId();
             reader.ReadId();
             reader.ReadBool();

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using StbImageSharp;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Data;
 using VoxelEngine.Player;
@@ -29,6 +30,8 @@ internal static class LookLoader
         public string? AccentName { get; set; }
         /// <summary>Whether the eyewear is worn on one eye.</summary>
         public bool OneEye { get; set; }
+        /// <summary>How strongly the model's accent glows on its own; omitted for not at all.</summary>
+        public float? Glow { get; set; }
         /// <summary>Whether the eyes are drawn open and have <c>&lt;id&gt;_half.png</c> and <c>&lt;id&gt;_shut.png</c>, their
         /// lids down.</summary>
         public bool Lids { get; set; }
@@ -75,6 +78,8 @@ internal static class LookLoader
             throw new InvalidOperationException($"'{path}': {slot} art has no accent.");
         if (definition.OneEye && slot != LookSlot.Eyewear)
             throw new InvalidOperationException($"'{path}': only eyewear is worn on one eye.");
+        if (definition.Glow != null && (!definition.Model || definition.Accent == null))
+            throw new InvalidOperationException($"'{path}': only the accent of a model glows.");
         if (definition.Lids && (slot != LookSlot.Eyes || !definition.Paint))
             throw new InvalidOperationException($"'{path}': only painted eyes have lids.");
         if (definition.Winks && !definition.Lids) throw new InvalidOperationException($"'{path}': eyes that wink need lids.");
@@ -87,6 +92,7 @@ internal static class LookLoader
             Accent = ReadColor(definition.Accent, path),
             AccentName = definition.AccentName,
             OneEye = definition.OneEye,
+            Glow = definition.Glow is { } glow ? BlockSchemaParser.ParseEmissiveStrength(glow, path) : 0f,
             Lids = definition.Lids
                 ? new LookLids(ReadImage(art + "_half.png"), ReadImage(art + "_shut.png"), definition.Winks ? ReadImage(art + "_wink.png") : null)
                 : null,

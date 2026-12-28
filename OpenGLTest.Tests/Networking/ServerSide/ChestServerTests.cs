@@ -102,7 +102,7 @@ public sealed class ChestServerTests : IDisposable
                     {
                         reader.ReadInt(); var name = reader.ReadString(); reader.ReadVector3();
                         reader.ReadFloat(); reader.ReadFloat(); reader.ReadByte(); reader.ReadByte(); reader.ReadByte();
-                        for (var slot = 0; slot < GearConfig.ArmorSlotCount; slot++) reader.ReadId();
+                        for (var slot = 0; slot < VoxelEngine.Player.ArmorLook.IdCount; slot++) reader.ReadId();
                         Held[name] = (reader.ReadId(), reader.ReadBool());
                         reader.ReadId(); reader.ReadBool(); // the offhand's item and light
                         reader.ReadBool(); // dead

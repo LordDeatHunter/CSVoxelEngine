@@ -128,6 +128,9 @@ transparency around the shape.
   poses to refine in Blockbench.
 
 - [ ] **Goggles** — `goggles.png`.
+- [ ] **Night Vision Visor** — `items/night_vision_goggles.png` and its glow mask `items_emissive/night_vision_goggles.png`, from
+  `tools/generate-night-vision-goggles-sprite.py`. A replacement keeps 32x32, the slim band of black glass with two green slits of the worn
+  model (`player/eyewear/night_vision.bbmodel`) and a mask over the eyes alone; remove the generator then.
 
 ### Staffs
 

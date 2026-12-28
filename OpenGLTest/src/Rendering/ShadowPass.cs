@@ -564,6 +564,6 @@ internal sealed class ShadowPass
         var model = player.GetPartMatrix(part, camera.Position, camera.PlayerYaw, camera.Pitch);
         _owner.ShadowShader.SetUniform("uModel", model);
         _owner.ShadowShader.SetUniform("uLightMVP", model * _owner.NearShadow.ViewProj);
-        Players.DrawPart(part, Players.LocalArmor, Players.LocalFigure);
+        Players.DrawPart(part, Players.LocalArmor, Players.LocalFigure, lit: false);
     }
 }

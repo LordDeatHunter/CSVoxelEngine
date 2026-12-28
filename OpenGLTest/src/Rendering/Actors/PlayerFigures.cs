@@ -13,7 +13,7 @@ namespace VoxelEngine.Rendering.Actors;
 
 /// <summary>
 /// The figures (<see cref="PlayerFigure"/>) being drawn, one per wearer, and the meshes they share: the body's, its torso's and
-/// each style's on every <see cref="TorsoShape"/>, built on first use. A wearer's figure is rebuilt when its look changes. Render thread only.
+/// each style's on every <see cref="TorsoShape"/>, built on first use. A wearer's figure is rebuilt when its look or what it wears on its eyes changes. Render thread only.
 /// </summary>
 internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : IDisposable
 {
@@ -45,15 +45,16 @@ internal sealed class PlayerFigures(GL gl, PlayerRig body, bool srgb = true) : I
         return part == "Torso" ? figure.Torso(armor, mesh) : mesh;
     }
 
-    /// <summary>The figure of <paramref name="wearer"/> in <paramref name="look"/>.</summary>
-    internal PlayerFigure Of(int wearer, PlayerLook look)
+    /// <summary>The figure of <paramref name="wearer"/> in <paramref name="look"/>, with the <paramref name="eyewear"/> of a worn
+    /// accessory (<see cref="ArmorLook.Eyewear"/>) in place of its own.</summary>
+    internal PlayerFigure Of(int wearer, PlayerLook look, string? eyewear = null)
     {
         if (_figures.TryGetValue(wearer, out var figure))
         {
-            if (figure.Look.Equals(look)) return figure;
+            if (figure.Is(look, eyewear)) return figure;
             figure.Dispose();
         }
-        _figures[wearer] = figure = new PlayerFigure(gl, body, wearer, look, TorsoOf, MeshesOf, srgb, GlStateChanged);
+        _figures[wearer] = figure = new PlayerFigure(gl, body, wearer, look, eyewear, TorsoOf, MeshesOf, srgb, GlStateChanged);
         GlStateChanged?.Invoke();
         return figure;
     }

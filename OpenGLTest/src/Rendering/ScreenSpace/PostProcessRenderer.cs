@@ -46,6 +46,16 @@ public sealed class PostProcessRenderer : IDisposable
         _shader.SetUniform("uWobbleShare", PostProcessConfig.UnderwaterWobbleScreenShare);
         _shader.SetUniform("uWobbleSpeed", PostProcessConfig.UnderwaterWobbleSpeed);
         _shader.SetUniform("uWobbleWaves", UnderwaterWobble.WavesAcross);
+        _shader.SetUniform("uNightView", 0f);
+        _shader.SetUniform("uNightDark", NightVisionConfig.Dark);
+        _shader.SetUniform("uNightMiddle", NightVisionConfig.Middle);
+        _shader.SetUniform("uNightPale", NightVisionConfig.Pale);
+        _shader.SetUniform("uNightLift", NightVisionConfig.Lift);
+        _shader.SetUniform("uNightColorShare", NightVisionConfig.ColorShare);
+        _shader.SetUniform("uNightEdgeShade", NightVisionConfig.EdgeShade);
+        _shader.SetUniform("uNightLines", new System.Numerics.Vector2(NightVisionConfig.Lines, NightVisionConfig.LineShade));
+        _shader.SetUniform("uNightGrain", new System.Numerics.Vector3(NightVisionConfig.GrainSpots, NightVisionConfig.GrainRate, NightVisionConfig.Grain));
+        _shader.SetUniform("uNightFlash", NightVisionConfig.Flash);
         _shader.SetUniform("uFxaaReduceMin", PostProcessConfig.FxaaReduceMin);
         _shader.SetUniform("uFxaaReduceMul", PostProcessConfig.FxaaReduceMul);
         _shader.SetUniform("uFxaaSpanMax", PostProcessConfig.FxaaSpanMax);
@@ -89,6 +99,7 @@ public sealed class PostProcessRenderer : IDisposable
         _shader.SetUniform("uDamageFringe", effects.DamageFringe);
         _shader.SetUniform("uUnderwater", effects.Underwater);
         _shader.SetUniform("uTime", effects.Time);
+        _shader.SetUniform("uNightView", effects.NightView);
         SetShockwaves(effects.Shockwaves, viewProj, invViewProj);
         _gl.BindVertexArray(_vao);
         _gl.DrawArrays(PrimitiveType.Triangles, 0, 3);

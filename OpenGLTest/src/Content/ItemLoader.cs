@@ -15,6 +15,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Particles;
 using VoxelEngine.Player.Climate;
+using VoxelEngine.Player.Look;
 using VoxelEngine.Simulation.Maps;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
@@ -625,10 +626,12 @@ internal static class ItemLoader
             throw new InvalidOperationException($"Item '{path}' has equip.hidesHair or equip.hidesFace but is no head piece.");
         if (equip.Heatproof is not null && slot != GearSlot.Gloves)
             throw new InvalidOperationException($"Item '{path}' has equip.heatproof but is no pair of gloves.");
+        if (equip.Eyewear is not null && slot != GearSlot.Accessory)
+            throw new InvalidOperationException($"Item '{path}' has equip.eyewear but is no accessory.");
         return new GearInfo(slot, modifiers, equip.Set?.Trim(), equip.Visible ?? false, immune, passives, abilities, climate,
             GrappleParser.Parse(equip.Grapple, slot, path), FistsParser.Parse(equip.Fists, slot, path),
             GlideParser.Parse(equip.Glide, slot, path), equip.HidesHair ?? false,
-            equip.HidesFace ?? false, ParseShare(equip.Heatproof, "heatproof", path));
+            equip.HidesFace ?? false, ParseShare(equip.Heatproof, "heatproof", path), equip.Eyewear);
     }
 
     // One share of an equip object (warmth, cooling, deepCooling, heatproof): omitted is 0, else 0..1
@@ -655,7 +658,7 @@ internal static class ItemLoader
     }
 
     /// <summary>
-    /// Matches every gear item's immunities, passive effects and hook strike, every blade's hits and every volley bow's
+    /// Matches every gear item's eyewear against the loaded styles, and its immunities, passive effects and hook strike, every blade's hits and every volley bow's
     /// pin against the loaded status effects, so a typo fails content load naming the item.
     /// </summary>
     internal static void ValidateGear()
@@ -673,6 +676,9 @@ internal static class ItemLoader
                 throw new InvalidOperationException(
                     $"Item '{item.SourceName}' pins with unknown status effect '{pin.Effect}'.");
             if (item is not GearItem gear) continue;
+            if (gear.Info.Eyewear is { } eyewear && LookStyles.In(LookSlot.Eyewear).All(style => style.Id != eyewear))
+                throw new InvalidOperationException(
+                    $"Item '{item.SourceName}' shows as unknown eyewear '{eyewear}'.");
             if (gear.Info.Grapple?.Strike is { } strike && !StatusEffectRegistry.TryGet(strike.Effect, out _))
                 throw new InvalidOperationException(
                     $"Item '{item.SourceName}' strikes with unknown status effect '{strike.Effect}'.");

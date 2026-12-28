@@ -354,6 +354,33 @@ def visor(e):
     e.both(side)
 
 
+def night_vision(e):
+    frame = plastic()
+    # One slim band of black glass round the face to the temples: (x, z, lower edge, upper edge)
+    line = [(0, -4.5, 25.3, 26.38), (1.0, -4.47, 25.28, 26.38), (2.1, -4.36, 25.28, 26.4), (3.05, -4.08, 25.34, 26.43), (3.66, -3.5, 25.46, 26.47),
+            (3.6, SPLIT, 25.54, 26.5)]
+
+    def pane(t):
+        # The eyes are lit inside the glass: two slits that fade into it
+        far = math.hypot((abs(t.px) - 1.7) / 1.12, (t.py - 25.84) / 0.31)
+        if t.pz < -3.9 and far < 1:
+            return accent(6 if far < 0.42 else 4.6 if far < 0.72 else 2.4)
+        # Matte: a broad soft light along the top, one dim slanted reflection
+        up = (t.py - 25.3) / 1.1
+        return main(0.6 + 1.7 * max(0, up - 0.35) + (0.9 if 2.75 < abs(t.px) + 0.5 * up < 3.05 else 0))
+
+    def side(s):
+        points = [[s * x, y, z + 0.06] for x, z, low, high in line for y in (low, high)]
+        faces = [("pane", [2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1], sub(points[2 * i + 2], points[2 * i]), [0, 26, 0]) for i in range(len(line) - 1)]
+        e.mesh("pane", "Head", points, faces, pane)
+        e.bar([[s * x, high + 0.06, z] for x, z, _, high in line], (0.24, 0.22), frame, "rim", (False, True))
+        e.bar([[s * x, low - 0.06, z] for x, z, low, _ in line], (0.24, 0.2), frame, "rim", (False, True))
+        bend = (TEMPLE + INSIDE) / 2
+        e.bar([[s * (bend + 0.02), 26.02, SPLIT], [s * bend, 26.2, -2.3], [s * bend, 26.62, -1.0], [s * bend, 26.7, 1.1]],
+              [(0.36, 1.2), (0.34, 0.84), (0.34, 0.4), (0.34, 0.32)], frame, "arm")
+    e.both(side)
+
+
 def blindfold(e):
     cloth = folds()
 
@@ -462,7 +489,10 @@ PIECES = {
     "eyepatch": ("Eyepatch", eyepatch, "#33292A", "#5A4030", "Strap"),
     "monocle": ("Monocle", monocle, "#C79F52", "#C79F52", "Chain"),
     "scouter": ("Scouter", scouter, "#D3D6DB", "#4FB868", "Screen"),
+    "night_vision": ("Night Vision Visor", night_vision, "#3A3B45", "#58C96C", "Eyes"),
 }
+# How strongly a piece's accent glows in the dark
+GLOW = {"night_vision": 0.8}
 ONE_EYED = ("eyepatch", "monocle", "scouter")
 
 
@@ -476,6 +506,8 @@ def files():
             fields |= {"model": True, **dict(zip(("color", "accent", "accentName"), colors))}
         if style in ONE_EYED:
             fields["oneEye"] = True
+        if style in GLOW:
+            fields["glow"] = GLOW[style]
         yield DATA / (style + ".json"), (json.dumps(fields, indent=2) + "\n").replace("\n", "\r\n").encode("ascii")
         if not build:
             continue

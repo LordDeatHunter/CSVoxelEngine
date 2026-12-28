@@ -1,0 +1,46 @@
+{
+  // The view through the night vision visor (NightVision, NightView) where worldgen matters: a cave, the surface with far land, the sea.
+  // Run from OpenGLTest/ with VOXEL_TIME=147 (day) and with VOXEL_TIME=1494 (night), VOXEL_SCRIPT=visual-examples/night-vision.json (seed 1337),
+  // copying the first run's shots away before the second, and with VOXEL_RENDERER=vulkan. eyewear.json has the visor itself.
+  "output": "visual/night-vision",
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    // The great hall of cave-shapes.json, bare and through the visor, then with a lamp in it
+    { "op": "teleport", "pos": [-137.5, -204.5, -124.5], "yaw": 0, "pitch": -12 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "cave_bare", "hideHud": true },
+    { "op": "give", "block": "item/night_vision_goggles", "count": 1 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "cave_visor", "hideHud": true },
+    { "op": "setblock", "pos": [-133, -206, -125], "block": "lamp" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "cave_lamp", "hideHud": true },
+    // Another player's visor, seen through one
+    { "op": "standin", "index": 0, "name": "", "pos": [-135.2, -204.5, -124.5], "yaw": 180, "look": {"hair": "short"}, "wear": ["item/night_vision_goggles"] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "cave_other_player", "hideHud": true },
+    // The surface by the run's hour: far land, clouds, sky and water; a torch in the hand; the sky alone
+    { "op": "teleport", "pos": [0.5, 110.5, 0.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "surface_visor", "hideHud": true },
+    { "op": "give", "block": "torch", "count": 1 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "surface_torch", "hideHud": true },
+    { "op": "look", "yaw": -90, "pitch": 40 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "sky_visor", "hideHud": true },
+    { "op": "view", "mode": "orbit" },
+    { "op": "look", "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "surface_f5", "hideHud": true },
+    { "op": "view", "mode": "first" },
+    // Under the sea at ocean-rework.json's shelves, the visor alone and with the diving goggles
+    { "op": "teleport", "pos": [-3850.5, -52.5, -800.5], "yaw": 180, "pitch": 0 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "deep_visor", "hideHud": true },
+    { "op": "give", "block": "item/goggles", "count": 1 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "deep_both", "hideHud": true }
+  ]
+}

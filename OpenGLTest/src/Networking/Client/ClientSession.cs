@@ -384,7 +384,7 @@ internal sealed class ClientSession
             {
                 var count = reader.ReadInt();
                 remoteScratch.Clear();
-                Span<ushort> worn = stackalloc ushort[VoxelEngine.Config.GearConfig.ArmorSlotCount];
+                Span<ushort> worn = stackalloc ushort[VoxelEngine.Player.ArmorLook.IdCount];
                 for (var i = 0; i < count; i++)
                 {
                     var id = reader.ReadInt();

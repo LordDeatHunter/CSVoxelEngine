@@ -118,6 +118,12 @@ public sealed class PlayerLook : IEquatable<PlayerLook>
         return new PlayerLook(_styles, colors, Body, _bust, EyewearSide, ClosedEye, _scars);
     }
 
+    /// <summary>This look as it shows while an accessory is worn on the eyes: <paramref name="style"/>, in the colors it comes
+    /// in, in place of the character's own eyewear. Null, with none worn, is this look. Only ever drawn, never saved or sent.</summary>
+    public PlayerLook WearingEyewear(string? style) => style == null
+        ? this
+        : With(LookSlot.Eyewear, style).With(LookColor.Eyewear, null).With(LookColor.EyewearAccent, null);
+
     public PlayerLook With(BodyType body) => body == Body ? this : new PlayerLook(_styles, _colors, body, _bust, EyewearSide, ClosedEye, _scars);
 
     /// <summary>This look with a bust of <paramref name="size"/>, held to 0 to <see cref="MaxBust"/>; it shows on a female

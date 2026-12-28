@@ -21,8 +21,8 @@ internal sealed class PlayerFigure : IDisposable
     /// over the legs as it is worn.</summary>
     internal sealed record StyleMeshes(Dictionary<string, Mesh> Parts, Mesh? UnderCap, PlayerRig.RigPart? Cloth);
 
-    /// <summary>A style's model in the look's color.</summary>
-    internal readonly record struct Layer(LookSlot Slot, StyleMeshes Meshes, uint Texture);
+    /// <summary>A style's model in the look's color, with the mask its texture glows through (0 for one that does not).</summary>
+    internal readonly record struct Layer(LookSlot Slot, StyleMeshes Meshes, uint Texture, uint GlowMask);
 
     private readonly GL _gl;
     private readonly PlayerRig _body;
@@ -38,8 +38,15 @@ internal sealed class PlayerFigure : IDisposable
     private readonly uint[] _skins = new uint[Enum.GetValues<EyeLids>().Length];
     private EyeLids _lids;
 
-    /// <summary>What the figure was built from.</summary>
+    // What the figure was built from
+    private readonly PlayerLook _look;
+    private readonly string? _eyewear;
+
+    /// <summary>What the figure shows: the character's look, with what is worn on the eyes over it.</summary>
     internal PlayerLook Look { get; }
+
+    /// <summary>Whether this is the figure of <paramref name="look"/> with <paramref name="eyewear"/> worn on its eyes.</summary>
+    internal bool Is(PlayerLook look, string? eyewear) => _look.Equals(look) && _eyewear == eyewear;
 
     /// <summary>The body's texture, clothes included, with the eyes as <see cref="Drape"/> last left them.</summary>
     internal uint Skin => _skins[(int)_lids];
@@ -51,12 +58,16 @@ internal sealed class PlayerFigure : IDisposable
     internal string[] HeadParts { get; }
 
     /// <param name="wearer">The wearer's key, which its blinks come from.</param>
+    /// <param name="eyewear">What it wears on its eyes in place of its own eyewear (<see cref="ArmorLook.Eyewear"/>), or null.</param>
     /// <param name="glStateChanged">Called after a blink's texture was made, which binds it on whatever unit is live.</param>
-    internal PlayerFigure(GL gl, PlayerRig body, int wearer, PlayerLook look, Func<TorsoShape, Mesh> torsoOf,
+    internal PlayerFigure(GL gl, PlayerRig body, int wearer, PlayerLook look, string? eyewear, Func<TorsoShape, Mesh> torsoOf,
         Func<LookStyle, PlayerLook, StyleMeshes> meshesOf, bool srgb, Action? glStateChanged)
     {
         _gl = gl;
         _body = body;
+        _look = look;
+        _eyewear = eyewear;
+        look = look.WearingEyewear(eyewear);
         _shape = TorsoShape.Of(look);
         _torso = torsoOf(_shape);
         Look = look;
@@ -76,8 +87,14 @@ internal sealed class PlayerFigure : IDisposable
             var (color, accent) = LookStyles.ColorsOf(look, slot);
             var texture = LookTint.Apply(model.TexturePixels, color, accent);
             if (slot == LookSlot.Nose) texture = scars?.CarryOnto(model, texture) ?? texture;
-            layers.Add(new Layer(slot, WithOwnSkirt(meshes),
-                TextureLoader.Upload(gl, texture, model.TextureWidth, model.TextureHeight, srgb)));
+            var uploaded = TextureLoader.Upload(gl, texture, model.TextureWidth, model.TextureHeight, srgb);
+            var mask = 0u;
+            if (style.Glow > 0f)
+            {
+                mask = TextureLoader.Upload(gl, LookTint.AccentMask(model.TexturePixels), model.TextureWidth, model.TextureHeight, srgb: false);
+                EmissiveTextures.Register(uploaded, mask, style.Glow);
+            }
+            layers.Add(new Layer(slot, WithOwnSkirt(meshes), uploaded, mask));
         }
         Layers = [.. layers];
         HeadParts = Array.FindAll(PlayerModel.HeadParts, part => part == "Head" || layers.Exists(layer => layer.Meshes.Parts.ContainsKey(part)));
@@ -151,6 +168,11 @@ internal sealed class PlayerFigure : IDisposable
         foreach (var skirt in _skirts) skirt.Dispose();
         foreach (var skin in _skins)
             if (skin != 0) _gl.DeleteTexture(skin);
-        foreach (var layer in Layers) _gl.DeleteTexture(layer.Texture);
+        foreach (var layer in Layers)
+        {
+            EmissiveTextures.Forget(layer.Texture);
+            _gl.DeleteTexture(layer.Texture);
+            if (layer.GlowMask != 0) _gl.DeleteTexture(layer.GlowMask);
+        }
     }
 }
