@@ -2172,7 +2172,8 @@ place of the old jungle groves (small forested caverns at the same depth), which
   under the roof, and small `jungle_tree`s per `SmallTreeCell` square, each grown by `TreeGrower` inside its square.
 - **Light.** No light sources to speak of: the haze itself glows (`CaveClimate.Glow`, see "Cave biome atmosphere" in
   `rendering.md`), by `UnderJungleLand.EyeGlow`: dim in a hall, strong in a bright section (`BrightFrom`, where the clusters hang
-  thick), none in a low pocket or a cave away from it.
+  thick), none in a low pocket or a cave away from it. Its water gives off a blue-cyan light, brightest on the falls, and its grass,
+  leaves and moss turn a muted blue-green, both by the eye's cave biome alone (same section).
 - **Asking about it.** `UnderJungleLand` is the public, pure, thread-safe query: `Contains(x, y, z)`, `IsOpenFloor(x, z, headroom)`,
   `IsOpenGround(x, z, radius, headroom, slope)` (room for a big animal or a structure), `ColumnAt`, `TryFindNearest`.
   Structures that dig keep out of it through `ChamberClearance.Meets` and `OutpostSites.NearUnderJungle` (`MayTouch`).

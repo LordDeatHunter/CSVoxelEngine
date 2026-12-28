@@ -366,6 +366,13 @@ mob idle in the three sub-biomes).
 `PlayerStatus`, protocol 260) and eased in `FrameLighting`. It is the eye's, not the fragment's: from a dark pocket a hall is seen as
 dark shapes against its lit fog, not lit. Its fog has its own reach (`CaveFogUnderJungleFarBlocks`). The night vision visor folds it
 in like any light.
+**Its water glows and its greens are muted** (`uCaveWaterGlow`, `uCaveFoliage` in `test-fragment.glsl`, from `CaveClimate.WaterGlow` and
+`Foliage`, tuned by `SkyConfig.UnderJungleWaterGlowColor` and `UnderJungleFoliage*`): both follow how far the eye is in
+`CaveBiome.UnderJungle` (`FrameLighting._underJungle`, eased, dark pockets included), so nothing is on the wire, and both fade where
+the sky reaches (`SkyGate`). The water's own light is faint swirls on a pool or river, bright strands down a fall, and strongest in
+the shore foam and at a fall's foot, which the mesher marks with the falling bit on the surface's corners (`FluidEmitter.FallsAt`).
+Part of it blooms, and the submerged bed takes a share; dry banks get only the bloom. The greens keep a share of their brightness and
+lose their hue: every biome-tinted face, and in the chunk programs any texel greener than it is blue (moss, vines).
 
 **Sprite particles.** An effect that is not fire, smoke or dust is drawn from its own animated strip, never as a soft
 colored dot. A kind is data: `assets/textures/particles/<name>.png` (square frames of 8, 16, 32 or 64 texels side by side, at
