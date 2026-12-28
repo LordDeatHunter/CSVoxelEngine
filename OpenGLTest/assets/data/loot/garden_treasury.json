@@ -1,5 +1,5 @@
 {
-  // The Lost Garden's treasury chest (blocks/garden_treasury_chest.json), behind its boss: always a piece of the magmasteel
+  // The Lost Garden's treasury chest (blocks/storage/garden_treasury_chest.json), behind its boss: always a piece of the magmasteel
   // kit, ingots, a trinket and a greater orb, with a few of the garden's lights and the best odds of an arcane ring.
   "pools": [
     { "rolls": 1, "entries": [ { "table": "ruin_supplies" } ] },

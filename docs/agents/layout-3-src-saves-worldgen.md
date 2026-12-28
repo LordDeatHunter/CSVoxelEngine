@@ -1809,8 +1809,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                       #   station, door, explosion, splash and ui groups rendered from tools/sfx-patches
   assets/sfx/ambience/                # the day (birdsong) and night (cricket) ambience clips, in day/ and night/, and the rain loop
   assets/sfx/music/                   # the bosses' looping tracks (<track>.mp3) and their loops' lengths (tracks.json), from tools/sfx-patches
-  assets/data/blocks/<name>.json      # one file per block; the file name is its string id
-  assets/data/items/<name>.json       # vine, branch, flint, bucket, water_bucket, lava_bucket
+  assets/data/blocks/<group>/<name>.json  # one file per block, sorted into groups (garden, machines, plants, storage...);
+                                      #   the file name alone is its string id
+  assets/data/items/<group>/<name>.json  # groups: tools, weapons, armor, metals, food...: vine, branch, flint, bucket, water_bucket, lava_bucket
   assets/data/loot/<name>.json        # stone, wood, leaves, pebble
   assets/data/tags/<tag>.json         # tool tags (axe, pickaxe) a block's `tools` requirement names
   assets/data/entities/<name>.json    # slime, goblin: display name, hp, loot table, optional model

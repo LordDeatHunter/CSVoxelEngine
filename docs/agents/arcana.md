@@ -227,7 +227,7 @@ longer hold.
 
 ## Orbs
 
-The orb items ship as plain items in `assets/data/items/`: `orb_empty`, `orb_<aspect>` for all 27 aspects (base and
+The orb items ship as plain items in `assets/data/items/orbs/`: `orb_empty`, `orb_<aspect>` for all 27 aspects (base and
 fused), `greater_orb_empty` and `greater_orb_<aspect>` for the 17 base aspects (no greater fused orb exists: a circle
 that needs one is refused for missing orbs, outside creative). The filled ones glow (`emissive`) through their masks in
 `textures/items_emissive/`, which the loader finds by sprite name. The art comes from `tools/generate-arcana-orbs.py`
@@ -258,7 +258,7 @@ so a full misc pool still binds: the empties land in the room the filled orbs fr
 
 ## The Codex Arcana
 
-The book of the new magic (`items/codex_arcana.json`, `use.action: "codex"`, crafted by hand from a Field Guide, 2 leather, 2 bark
+The book of the new magic (`items/tools/codex_arcana.json`, `use.action: "codex"`, crafted by hand from a Field Guide, 2 leather, 2 bark
 and a feather; quest `quests/codex_arcana.json`). Flat it is the hand-drawn Codex Arcana sprite (`textures/items/codex_arcana.png`,
 final art), dropped included (`modelOnlyInHand`); in the hand it is the same book open in 3D (`heldModel`, painted in the
 sprite's colors by `tools/generate-codex-arcana-art.py`). Everything about it lives in `Magic/Book/` (GL-free rules),

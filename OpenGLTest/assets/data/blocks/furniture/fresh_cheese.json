@@ -1,0 +1,49 @@
+{
+  // Soft Cheese: what a bucket of milk sets into in a casting basin (recipes/cast/fresh_cheese.json). A drying rack ripens it,
+  // salted, into a cheese wheel (blocks/stations/windcedar_drying_rack.json); a knife cuts it as it is into four soft slices (stageWork),
+  // its stage counting those gone. Whole it breaks into itself, cut into the slices left (loot/fresh_cheese.json).
+  "name": "Soft Cheese",
+  "description": "Set it down and cut soft slices off it with a knife, or salt it on a drying rack to ripen it into a cheese wheel.",
+  "sfx": "hit_snow",
+  "model": { "parent": "block/cheese", "textures": { "top": "fresh_cheese", "side": "fresh_cheese_side", "cut": "fresh_cheese_cut" } },
+  "stages": [
+    { "parent": "block/cheese", "textures": { "top": "fresh_cheese", "side": "fresh_cheese_side", "cut": "fresh_cheese_cut" } },
+    { "parent": "block/cheese_cut_1", "textures": { "top": "fresh_cheese", "side": "fresh_cheese_side", "cut": "fresh_cheese_cut" } },
+    { "parent": "block/cheese_cut_2", "textures": { "top": "fresh_cheese", "side": "fresh_cheese_side", "cut": "fresh_cheese_cut" } },
+    { "parent": "block/cheese_cut_3", "textures": { "top": "fresh_cheese", "side": "fresh_cheese_side", "cut": "fresh_cheese_cut" } }
+  ],
+  "stageWork": { "tool": "knife", "gives": "item/soft_cheese_slice", "sfx": "leather_done" },
+  "hardness": 0.6,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.1875, 0, 0.3125], "max": [0.8125, 0.4375, 0.6875] },
+    { "min": [0.3125, 0, 0.1875], "max": [0.6875, 0.4375, 0.3125] },
+    { "min": [0.3125, 0, 0.6875], "max": [0.6875, 0.4375, 0.8125] }
+  ],
+  "stageHitboxes": [
+    [
+      { "min": [0.1875, 0, 0.3125], "max": [0.8125, 0.4375, 0.6875] },
+      { "min": [0.3125, 0, 0.1875], "max": [0.6875, 0.4375, 0.3125] },
+      { "min": [0.3125, 0, 0.6875], "max": [0.6875, 0.4375, 0.8125] }
+    ],
+    [
+      { "min": [0.5, 0, 0.3125], "max": [0.8125, 0.4375, 0.5] },
+      { "min": [0.5, 0, 0.1875], "max": [0.6875, 0.4375, 0.3125] },
+      { "min": [0.5, 0, 0.5], "max": [0.8125, 0.4375, 0.6875] },
+      { "min": [0.5, 0, 0.6875], "max": [0.6875, 0.4375, 0.8125] },
+      { "min": [0.1875, 0, 0.5], "max": [0.5, 0.4375, 0.6875] },
+      { "min": [0.3125, 0, 0.6875], "max": [0.5, 0.4375, 0.8125] }
+    ],
+    [
+      { "min": [0.5, 0, 0.5], "max": [0.8125, 0.4375, 0.6875] },
+      { "min": [0.5, 0, 0.6875], "max": [0.6875, 0.4375, 0.8125] },
+      { "min": [0.1875, 0, 0.5], "max": [0.5, 0.4375, 0.6875] },
+      { "min": [0.3125, 0, 0.6875], "max": [0.5, 0.4375, 0.8125] }
+    ],
+    [
+      { "min": [0.1875, 0, 0.5], "max": [0.5, 0.4375, 0.6875] },
+      { "min": [0.3125, 0, 0.6875], "max": [0.5, 0.4375, 0.8125] }
+    ]
+  ]
+}

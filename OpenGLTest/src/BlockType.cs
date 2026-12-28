@@ -28,7 +28,7 @@ namespace VoxelEngine;
 
 /// <summary>
 /// Everything the engine knows about one block, loaded from
-/// <c>assets/data/blocks/&lt;name&gt;.json</c> by <see cref="ContentRegistry"/>. Instances are
+/// <c>assets/data/blocks/&lt;group&gt;/&lt;name&gt;.json</c> by <see cref="ContentRegistry"/>. Instances are
 /// created once at startup and never mutated afterwards (the few <c>internal set</c> members
 /// are filled during the load/bake sequence, before any world thread exists), so meshing
 /// threads can read them freely.

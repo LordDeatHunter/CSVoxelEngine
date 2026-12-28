@@ -159,8 +159,8 @@ public static class ContentRegistry
         SfxGroups = SfxLibrary.Scan(Path.Combine(assetsRoot, "sfx"));
         MusicTracks = MusicLibrary.Scan(Path.Combine(assetsRoot, "sfx"));
 
-        var blockFiles = ContentFiles.JsonFilesIn(Path.Combine(assetsRoot, "data", "blocks"));
-        var itemFiles = ContentFiles.JsonFilesIn(Path.Combine(assetsRoot, "data", "items"));
+        var blockFiles = ContentFiles.JsonFilesUnder(Path.Combine(assetsRoot, "data", "blocks"));
+        var itemFiles = ContentFiles.JsonFilesUnder(Path.Combine(assetsRoot, "data", "items"));
         // The blocks the families make for each of their rocks take ids like any file
         var families = BlockFamilyExpander.Expand(Path.Combine(assetsRoot, "data", "block_families"), blockFiles);
         // ...as do the flooded twins of the blocks a fluid stands in

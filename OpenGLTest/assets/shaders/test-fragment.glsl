@@ -339,7 +339,7 @@ uniform float uRippleLevel;
 uniform vec3 uLodLeafColor;
 // Atlas slice of the lava tile: fluid fragments on this layer glow instead of refracting.
 uniform float uLavaLayer;
-// Oil (blocks/oil.json): its tile's layer, and the look of its calm, almost opaque surface (SurfaceShadingConfig.Oil*):
+// Oil (blocks/fluids/oil.json): its tile's layer, and the look of its calm, almost opaque surface (SurfaceShadingConfig.Oil*):
 // the brown its thin edge shows (linear) and how deep that edge reaches, the strength of its faint thin-film sheen,
 // its swell's normal steepness and the highlights it catches from the lights near it
 uniform float uOilLayer;
@@ -349,7 +349,7 @@ uniform float uOilSheen;
 uniform float uOilNormalScale;
 uniform float uOilCatchLight;
 uniform float uOilCatchPower;
-// Restoring water (blocks/restoring_water.json, SurfaceShadingConfig.Restoring*): its tile's layer, the colors of its veil
+// Restoring water (blocks/garden/restoring_water.json, SurfaceShadingConfig.Restoring*): its tile's layer, the colors of its veil
 // and of the light moving in it (linear), and how milky it is, how strong that light is and how much of it blooms
 uniform float uRestoringLayer;
 uniform vec3 uRestoringColor;

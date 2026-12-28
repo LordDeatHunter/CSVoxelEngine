@@ -12,7 +12,7 @@ The spikes tile holds four strips of 8 texels, one per facing of a facet: turned
 shadow. Row 0 is the point of a spike and the rows run down to its root, one texel per texel of the world, so a facet shows the
 middle texels of its strip from the top as far down as it is long.
 
-A new gem is a palette here and a block JSON like blocks/sapphire_crystal.json. Needs Pillow and numpy; run from anywhere:
+A new gem is a palette here and a block JSON like blocks/ores/sapphire_crystal.json. Needs Pillow and numpy; run from anywhere:
     python tools/generate-crystals.py [--check]
 --check writes nothing and fails when a committed tile differs.
 """

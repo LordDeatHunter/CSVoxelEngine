@@ -13,7 +13,7 @@ using VoxelEngine.WorldGen.Features;
 namespace VoxelEngine.Content.Definitions;
 
 /// <summary>
-/// JSON shape of <c>assets/data/blocks/&lt;name&gt;.json</c>. Every field is optional except
+/// JSON shape of <c>assets/data/blocks/&lt;group&gt;/&lt;name&gt;.json</c>. Every field is optional except
 /// <see cref="Model"/>; nullable value types mark "not written by the author" so
 /// <see cref="ContentRegistry"/> can apply defaults that depend on the baked model (a block
 /// occludes by default only if its model turned out to be a full cube).

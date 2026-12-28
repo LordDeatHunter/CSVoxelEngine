@@ -858,7 +858,7 @@ are preserved, including on the authoritative server. That pickup takes preceden
 lantern anywhere; an ordinary click in air opens it, and a click at another block keeps that block's usual
 interaction/placement precedence. The shared chest card draws the list; inventory rows deposit one unit (all with
 Shift, Ctrl asks how many), rows on the card withdraw. While this card is open even creative players browse their owned inventory;
-grant Eternal Everfuel (`items/everfuel.json`) in the ordinary creative catalog first. `lantern_fuel` admits coal,
+grant Eternal Everfuel (`items/ores/everfuel.json`) in the ordinary creative catalog first. `lantern_fuel` admits coal,
 slimeballs and Eternal Everfuel; `lantern_quarter_fuel` selects the quarter duration, `lantern_endless_fuel` the
 non-consuming override (the eternal and the fragile everfuel; `LanternState.Holds` lets a save or the wire carry both).
 
@@ -1179,7 +1179,7 @@ both `World.Update` and `UpdateClient`; as each card starts, `quest_complete.wav
 (`SfxLibrary.QuestCompleteGroup`). The card (accent bar, node frame with the icon, "Quest Complete!", the title) is drawn
 bottom-right by `QuestBookRenderer.DrawToast`, over the world or the book, hidden with the HUD.
 
-**The Field Guide.** The early book (`items/field_guide.json`, `use.action: "field_guide"`, by hand from 2 bark, 2 vine and a
+**The Field Guide.** The early book (`items/tools/field_guide.json`, `use.action: "field_guide"`, by hand from 2 bark, 2 vine and a
 branch; quest `field_guide`) that lists what its reader came to know, and that the Codex Arcana is made from. It is held,
 posed and opened like the codex (`HeldBook.IsAny*`; `HeldBook.Is*` stays the codex alone, which is what scans), in bark covers.
 Nothing is kept in the book: what is known lives in the player's `Inventory`, so a second copy, a lost one or the codex
@@ -1232,7 +1232,7 @@ shows the same pages.
 Tests: `DiscoveryTests`, `GuidePageTests`, `HeldBookTests`, `MultiblockGhostTests`,
 `GhostBlockGeometryTests`, `BookScanServerTests`; film with `visual-examples/field-guide.json` and, for the scans,
 `visual-examples/scan-discovery.json` (both `VOXEL_TIME=147`).
-**Fishing (F-9).** The fishing rod (`items/fishing_rod.json`, a `rod` object: `RodProfile`, see the item schema in
+**Fishing (F-9).** The fishing rod (`items/tools/fishing_rod.json`, a `rod` object: `RodProfile`, see the item schema in
 `content-blocks-items.md`; crafted at a workbench from branches, spider silk or yarn and a bone) is a 3D item (`heldModel`
 `models/item/fishing_rod.bbmodel`) with durability. Its line is drawn by code like a bow string (`PlayerPasses.DrawRodLine`, the
 geometry GL-free in `Player/Posing/FishingLine`): from the model's tip (`RodProfile.Tip`, the held model's highest cube

@@ -1,0 +1,11 @@
+{
+  // Fire bricks laid solid: four to a block (recipes/fire_bricks.json). The chamber of a coke oven is eight of them
+  // (blocks/machines/coke_oven.json), and they are a building block like any other brick. tools/generate-coke-oven-art.py draws it.
+  "name": "Fire Brick Block",
+  "description": "Eight of them are the chamber of a coke oven.",
+  "model": { "parent": "block/cube_all", "textures": { "all": "fire_bricks" } },
+  "sfx": "hit_rock",
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

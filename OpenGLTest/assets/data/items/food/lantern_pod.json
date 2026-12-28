@@ -1,0 +1,9 @@
+{
+  // A lantern pod picked off its stalk (blocks/plants/hanging_lantern_pod.json). Eaten raw it is a light food, like a date.
+  // Placeholder sprite (tools/generate-sky-harvest-art.py, USER_TODO.md).
+  "name": "Lantern Pod",
+  "description": "Hold right-click to eat it and restore a little health.",
+  "texture": "assets/textures/items/lantern_pod.png",
+  "use": { "action": "heal", "pose": "eat", "sfx": "bite_date", "seconds": 0.6 },
+  "heals": 6
+}

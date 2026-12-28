@@ -85,7 +85,7 @@ runs before `Camera.Ride`: the eye sits `SeatEyeHeight` over the cart's blended 
 (`CartSeat.BodyYawOf`, the mounts' `RidePose.YawOf` rule, sitting pose `MountKind.Ground`). Ctrl gets out (the Dismount
 intent); a standing spot is found beside the cart (`StandingSpot.TryFind`). Mobs are not carried.
 
-**Drives and buffers.** A track drive (`blocks/track_drive.json`, power machine `"drive"`, placed like a shaft) under or
+**Drives and buffers.** A track drive (`blocks/machines/track_drive.json`, power machine `"drive"`, placed like a shaft) under or
 beside the track within `DriveReachBlocks` pushes a cart along its axis toward `DriveSpeed` (scaled by its network's
 speed) while its network turns, and brakes a cart to a stop while it stands still (`RailWorld.DriveAt`).
 
@@ -104,7 +104,7 @@ chest cart spills its load once and forgets it (`Cart.Chest` is null after), so 
 
 ## Items, blocks and recipes
 
-`items/rail.json` (`"rail": "track"`), `items/minecart.json` (`"cart"`), `items/chest_minecart.json`
+`items/tools/rail.json` (`"rail": "track"`), `items/tools/minecart.json` (`"cart"`), `items/tools/chest_minecart.json`
 (`"chest_cart"`): the item schema's `rail` string (`ItemLoader.ParseRail`, `Item.Rail`, `RailRole`); `RailItems.Of`
 finds the item of a role. Blocks `track_drive` and `buffer_stop`. Workbench recipes: 16 rails from two iron plates and
 two oak planks, a minecart from five iron plates, a chest minecart from a minecart and a wooden chest, a drive from a

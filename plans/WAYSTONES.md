@@ -19,7 +19,7 @@ Nothing.
 ### Future (not planned now)
 
 - [ ] **`W-8` Craftable waystones** - P3, M. A recipe, `hasItem`, ownership and a random name on first use; the blocks
-  then drop themselves instead of `loot/waystone.json`. **Hook:** `assets/data/blocks/waystone_*.json`,
+  then drop themselves instead of `loot/waystone.json`. **Hook:** `assets/data/blocks/waystones/waystone_*.json`,
   `WaystoneManager.Discover`.
 - [ ] **`W-9` Dungeons as a proximity POI** - P3, S. Raise the satellite chance near dungeons once the engine has them.
   **Hook:** `WaystonePlacement.TryRollSatellite`.

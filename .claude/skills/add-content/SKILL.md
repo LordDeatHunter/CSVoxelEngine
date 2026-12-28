@@ -10,8 +10,8 @@ description: Add data-driven CSVoxelEngine content or create and edit models, sk
 ## Where files go
 | Thing | Path |
 |---|---|
-| block | `OpenGLTest/assets/data/blocks/<name>.json` (file name = id) |
-| item | `assets/data/items/<name>.json` (a spell staff is an item with a `staff` object) |
+| block | `OpenGLTest/assets/data/blocks/<group>/<name>.json` (file name = id; the group folder only sorts) |
+| item | `assets/data/items/<group>/<name>.json` (a spell staff is an item with a `staff` object) |
 | loot | `assets/data/loot/<name>.json` (a block uses the table sharing its name unless `loot` says otherwise) |
 | model | `assets/models/block/<name>.json` (Minecraft Java format; 4 built-in parents: cube, cube_all, cube_column, cube_bottom_top) |
 | entity | `assets/data/entities/<name>.json` + `assets/models/entity/<name>.bbmodel` + skin png |

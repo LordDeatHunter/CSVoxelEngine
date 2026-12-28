@@ -101,16 +101,16 @@ edited later never takes a den away. Land that was seen but never edited is not 
 `SpiderDenStamp` (stage `SpiderDens`, after the cave palette and the volcano and before the underground ruins, whose sealed
 rooms keep their walls where they meet a den; band `WriteBand`: above the barrier, under the tallest ground in reach) digs a
 chunk's share of every den in reach (`SpiderDenConfig.Reach`): the cracks, then every shell cell cleared and dressed by its own
-hash: a cobweb (`blocks/cobweb.json`) at `InteriorWebChance` in the middle rising to `WallWebChance` past `WallWebFrom` of the
-way to the wall, more under the roof and less on the floor (`WebChance`), a bone pile (`blocks/bone_pile.json`, drawn by the
+hash: a cobweb (`blocks/nests/cobweb.json`) at `InteriorWebChance` in the middle rising to `WallWebChance` past `WallWebFrom` of the
+way to the wall, more under the roof and less on the floor (`WebChance`), a bone pile (`blocks/furniture/bone_pile.json`, drawn by the
 pebble renderer) on `BoneChance` of the floor cells, webs strung across the first `CrackWebNodes` blocks of each crack, and the
-**heart chest** (`blocks/den_chest.json`, the `spider_den` loot table: silk, ingots, ore, arrows, a bandage, now and then an
+**heart chest** (`blocks/storage/den_chest.json`, the `spider_den` loot table: silk, ingots, ore, arrows, a bandage, now and then an
 uncommon charm or a bow) on the floor under the center, the cells within `HeartClearRadius` of it left open. `/locate den`, or `/locate spider_den` (`StructureLocator.TryFindDen`, within `LocateRings` cells) names the nearest den's heart and links a
 teleport onto its floor beside the chest; `SpiderDenSites.TryFindAt` finds the den a point lies in. `SpiderDenTests`, a
 `StampGateTests` row; `visual-examples/spider-den.json` (`VOXEL_TIME=4947`, past the miniboss grace) films the den nearest
 the spawn and its broodmother rising.
 
-Round the heart the floor holds **egg sacs** (`blocks/spider_egg_sac.json`, a Blockbench-built element model, at
+Round the heart the floor holds **egg sacs** (`blocks/nests/spider_egg_sac.json`, a Blockbench-built element model, at
 `EggSacChance` within `EggSacRadiusShare` of the radii). A block's `hatch` (`HatchProfile`: an entity and a min..max count,
 checked against the entities at load) makes it hatch whenever it breaks, by any path: `BlockEditor.RemoveBlock` calls
 `SpiderDenManager.Hatch` on the authoritative side, which spreads that many of the entity round the cell at its depth's tier (a sac's brood is 3-6 spiderlings, see "Spiders" in `realm-mobs.md`). The

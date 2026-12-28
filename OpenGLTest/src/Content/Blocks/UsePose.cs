@@ -2,7 +2,7 @@ namespace VoxelEngine.Content.Blocks;
 
 /// <summary>
 /// The pose the player holds while a timed use charges (<c>use.seconds</c>), from the <c>use.pose</c>
-/// field of <c>assets/data/items/&lt;name&gt;.json</c>.
+/// field of <c>assets/data/items/&lt;group&gt;/&lt;name&gt;.json</c>.
 /// </summary>
 public enum UsePose
 {

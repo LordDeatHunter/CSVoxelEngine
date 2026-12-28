@@ -1,5 +1,5 @@
 {
-  // A goblin hideout's stash (blocks/hideout_stash_chest.json), the prize of clearing it: two hideout hauls, the
+  // A goblin hideout's stash (blocks/storage/hideout_stash_chest.json), the prize of clearing it: two hideout hauls, the
   // goblins' copper and coin, a fair chance of a chieftain's weapon or gear, and now and then an Alloy Crucible they
   // carried off.
   "pools": [

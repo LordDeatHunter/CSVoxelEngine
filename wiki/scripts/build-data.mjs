@@ -20,6 +20,11 @@ const listJson = (dir) =>
   fs.existsSync(dir)
     ? fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => ({ id: f.slice(0, -5), file: path.join(dir, f) }))
     : []
+// Blocks and items sit in subfolders that only sort them; the file name alone is the id
+const listJsonUnder = (dir) =>
+  fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.json'))
+    .map((f) => ({ id: path.basename(f, '.json'), file: path.join(dir, f) }))
+    .sort((a, b) => (a.id < b.id ? -1 : 1))
 const warnings = []
 const warn = (m) => warnings.push(m)
 
@@ -53,7 +58,7 @@ const blocks = {}
 const structures = {}
 // A smeltery's carburizer (blocks/<id>.json kiln.carburize), drawn as a recipe of its station
 const carburizers = []
-for (const { id, file } of listJson(path.join(assets, 'data/blocks'))) {
+for (const { id, file } of listJsonUnder(path.join(assets, 'data/blocks'))) {
   const d = readJson(file)
   let model = null
   try { model = d.model ? resolveModel(d.model, loadModel) : null } catch (e) { warn(`block ${id}: ${e.message}`) }
@@ -94,7 +99,7 @@ const shownSprite = (id) => fs.existsSync(path.join(outData, 'sheets/items', id 
 
 const items = {}
 
-for (const { id, file } of listJson(path.join(assets, 'data/items'))) {
+for (const { id, file } of listJsonUnder(path.join(assets, 'data/items'))) {
   const d = readJson(file)
   items[id] = {
     id, name: d.name ?? id, texture: shownSprite(id) ? id + '.png' : d.texture ? path.basename(d.texture) : null,

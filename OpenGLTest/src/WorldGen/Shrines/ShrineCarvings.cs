@@ -31,6 +31,6 @@ internal static class ShrineCarvings
         else Serpent(canvas, frame.At(u, h, v), faceX, faceZ, -frame.DZ * toMiddle, frame.DX * toMiddle);
     }
 
-    // The blocks' stages (blocks/shrine_stone_carved.json): 0 has the serpents to the east and west, 1 to the north and south
+    // The blocks' stages (blocks/shrine/shrine_stone_carved.json): 0 has the serpents to the east and west, 1 to the north and south
     private static byte SerpentStage(int faceX, int faceZ) => (byte)(faceX != 0 ? 0 : 1);
 }

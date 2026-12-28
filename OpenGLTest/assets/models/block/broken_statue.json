@@ -1,6 +1,6 @@
 {
     // The rubble of a stone figure, facing north: a plinth of broken stone, the fallen head and its nose, a forearm and hand
-    // still raised, and three chips. The boxes of blocks/broken_statue.json's hitbox are these elements.
+    // still raised, and three chips. The boxes of blocks/garden/broken_statue.json's hitbox are these elements.
     "textures": {
         "particle": "#stone",
         "stone": "garden_statue_stone",

@@ -1,0 +1,11 @@
+{
+  // The wirecutter: set on a workbench (its "wirecutter" upgrade, blocks/stations/workbench.json) it cuts metal plates into wire
+  // there (recipes/<metal>_wire.json). It wears one use a plate where it lies and breaks once its durability is gone; an
+  // assembler wears the one in its chest the same way. The sprite is placeholder art (tools/generate-wire-sprites.py, USER_TODO.md).
+  "name": "Wirecutter",
+  "description": "Right-click a workbench to lay it there: the bench then cuts metal plates into wire. It wears down with every plate. Right-click a hanging wire to take it down.",
+  "texture": "assets/textures/items/wirecutter.png",
+  "cutsWire": true,
+  "durability": 128,
+  "toolsTab": true
+}

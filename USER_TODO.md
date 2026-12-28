@@ -63,7 +63,7 @@
 - [ ] **Desert strata** — `blocks/orange_sandstone.png`, `blocks/cream_sandstone.png` and `blocks/dark_red_sandstone.png` (the desert rock formations' extra beds, `tools/generate-desert-strata-tiles.py`: five-shade wavy laminae per hue with single-pixel grains). Replace with hand-drawn 32x32 opaque, seamless sandstone tiles whose hues stay distinct from `red_sandstone` and `sandstone` beside them in a band (salmon orange, pale pinkish cream, deep maroon), then delete the generator.
 
 - [ ] **Death Scythe** — `items/death_scythe.png` is your 16x16 drawing redone at 32x32 by `tools/generate-death-scythe-sprite.py`. Touch it up as you like: keep it 32x32 and in the pose of the other scythes (blade at the top, grip at the lower left), and remove the generator once you edit it.
-- [ ] **Everfuels** — `items/everfuel.json` (Eternal Everfuel) and `items/fragile_everfuel.json` both reuse `items/coal.png`; give each its own 32x32 sprite (the fragile one visibly cracked or brittle) so the two read apart from coal and from each other.
+- [ ] **Everfuels** — `items/ores/everfuel.json` (Eternal Everfuel) and `items/ores/fragile_everfuel.json` both reuse `items/coal.png`; give each its own 32x32 sprite (the fragile one visibly cracked or brittle) so the two read apart from coal and from each other.
 - [ ] **Stumps** — `blocks/<species>_stump.json` reuse each log's side and end tiles on `models/block/stump.json`; give them their own cut-wood tile if the ring should differ from a log's end.
 - [ ] **Jungle** — `blocks/jungle_mud.png` is the dirt tile darkened (generated once in PowerShell; no generator to remove), and `jungle_log`, `jungle_leaves`, `jungle_stump` and the distinct `jungle_giant_*` blocks reuse the oak log/leaf tiles; give them their own jungle art (a mossy mud, a darker bark, broad glossy leaves). Keep `jungle_mud.png` 32x32.
 - [ ] **Swamps and mangroves** — `tools/generate-swamp-mangrove-art.py` recolors existing tiles into `blocks/swamp_oak_log_side.png`/`_top.png` (dark gray-green bark), `mangrove_log_side.png`/`_top.png` (gray-red bark), `mangrove_leaves.png` + `mangrove_leaves_textureless.png` (the oak leaf tile and its gray tint mask turned a quarter; the mask must stay gray at the tint gain's mean), `hanging_moss.png` (the jungle vine sprite in gray-olive, a cutout cross), and draws `mangrove_roots.png` (a cutout tangle of root bands, seamless) and `items/mangrove_propagule.png` (a green pod with a brown cap). The swamp oak reuses the oak's leaf tiles. Draw real ones (32x32, small palettes, cutout where noted) and delete the script.
@@ -524,14 +524,14 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   one brick's highlights a step darker. Keep it subtle (it must pass for the wall unless looked at closely), the same
   five shades and bevel as `pyramid_bricks.png`, and unlike `pyramid_false_wall.png`. Delete the generator when it lands.
 - [ ] **Sandstone Waystone** — `blocks/waystone_pyramid_stone.png`, `waystone_pyramid_runes.png` and
-  `waystone_pyramid_runes_upper.png` (the desert pyramid's one waystone, `blocks/waystone_pyramid.json`), from
+  `waystone_pyramid_runes_upper.png` (the desert pyramid's one waystone, `blocks/waystones/waystone_pyramid.json`), from
   `tools/generate-pyramid-waystone-tiles.py`: the committed Mossy Waystone tiles recolored shade for shade to ochre
   sandstone, a lapis crystal chamber and gold runes (the runes' glyphs are still the mossy one's). Keep the shared
   waystone model's tile layout, the stone a step darker than `pyramid_bricks.png` so it reads against the hall's walls,
   and the runes bright enough for the emissive masks (`tools/generate-emissive-masks.py`, red >= 210); an Egyptian-feeling
   invented sign (no real hieroglyph) would suit it. Delete the generator when it lands.
 - [ ] **Desert Waystone** — `blocks/waystone_desert_stone.png`, `waystone_desert_runes.png` and
-  `waystone_desert_runes_upper.png` (the desert's surface waystone, `blocks/waystone_desert.json`), from
+  `waystone_desert_runes_upper.png` (the desert's surface waystone, `blocks/waystones/waystone_desert.json`), from
   `tools/generate-desert-waystone-tiles.py`: the committed Mossy Waystone tiles recolored shade for shade to terracotta, a
   lagoon-blue crystal chamber and turquoise runes, with a sign of its own (the sun over the dunes). Keep the shared
   waystone model's tile layout, the stone darker and redder than the shrine's pale sandstone, and the runes bright enough

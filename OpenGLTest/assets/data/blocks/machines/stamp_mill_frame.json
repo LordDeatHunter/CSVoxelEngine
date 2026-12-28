@@ -1,0 +1,10 @@
+{
+  // A stamp mill frame (plans/TODO.md P-21): a block of timber and iron. Eight built into a 2x2x2 cube and right-clicked
+  // with a bare hand become a stamp mill (blocks/machines/stamp_mill.json); mining any cell of the mill hands one frame back and
+  // turns the rest back into frames.
+  "name": "Stamp Mill Frame",
+  "description": "Build a 2x2x2 cube of them for a stamp mill, then right-click it with a bare hand.",
+  "model": { "parent": "block/cube_all", "textures": { "all": "stamp_mill_frame" } },
+  "hardness": 5,
+  "sfx": "hit_wood"
+}

@@ -702,7 +702,7 @@ floors in the chunk fill. Full description: `docs/agents/biomes.md` "Trailed ran
 
 Taiga uses the **default** (grass) branch: its "snowiness" comes entirely from `SnowGenerator`, not the
 biome. Steppe and Savanna differ from Forest only in tint, trees and flora. `permafrost` is a JSON
-block (`assets/data/blocks/permafrost.json`, `hit_rock`, hand-diggable, drops itself) whose tile is committed art.
+block (`assets/data/blocks/soil/permafrost.json`, `hit_rock`, hand-diggable, drops itself) whose tile is committed art.
 
 #### Water (`WaterBodies`)
 * Ocean: level = `SeaLevel`. Lakes/rivers: every land biome but the desert (`CanHoldSurfaceWater`:

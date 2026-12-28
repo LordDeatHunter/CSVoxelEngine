@@ -1,6 +1,6 @@
 {
     // The upper cell of the garden statue a player places: body, arms and head. From
-    // tools/generate-garden-figure-model.py; the boxes of data/blocks/garden_statue_figure*_upper.json are these elements.
+    // tools/generate-garden-figure-model.py; the boxes of data/blocks/garden/garden_statue_figure*_upper.json are these elements.
     "textures": {
         "particle": "#stone",
         "figure": "garden_statue_figure",

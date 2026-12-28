@@ -21,7 +21,7 @@
 #     crops partial-block textures rather than stretching them.
 #   * The block JSON's hitbox is generated too: rim boxes top out at $SlabHeight/16, pocket boxes at the floor; MoldTests pins that tie.
 #
-# It also rewrites the `"hitbox"` array of each assets/data/blocks/<model name>.json to the same rectangles.
+# It also rewrites the `"hitbox"` array of each assets/data/blocks/molds/<model name>.json to the same rectangles.
 #
 # The output is a pure function of the input pixels - no noise, no randomness - so re-running
 # reproduces each model byte for byte.
@@ -32,10 +32,10 @@ Add-Type -AssemblyName System.Drawing
 $root      = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $itemsDir  = Join-Path $root 'OpenGLTest\assets\textures\items'
 $modelsDir = Join-Path $root 'OpenGLTest\assets\models\block'
-$blockDataDir = Join-Path $root 'OpenGLTest\assets\data\blocks'
+$blockDataDir = Join-Path $root 'OpenGLTest\assets\data\blocks\molds'
 
 # Slab height in model units of 16, i.e. a quarter block. Set to 2 for a 1/32 slab; the hitbox
-# "max" Y in every assets/data/blocks/*mold*.json must then be changed to match ($SlabHeight/16).
+# "max" Y in every assets/data/blocks/molds/*mold*.json must then be changed to match ($SlabHeight/16).
 $SlabHeight = 4
 # How deep the pocket is sunk into the slab top. A floor has to remain under it.
 $PocketDepth = [int]($SlabHeight / 2)

@@ -48,7 +48,10 @@ convention below). Every content error names the file it came from.
 The `World` (and with it every worker thread) is created last, so all content tables are
 immutable by the time anything but the main thread can see them. Keep it that way.
 
-### Block schema (`assets/data/blocks/<name>.json`)
+### Block schema (`assets/data/blocks/<group>/<name>.json`)
+
+The group folder (`garden`, `machines`, `storage`...) only keeps the files sorted: the file name alone is the id, so a file can move
+between groups without touching a save, and two files may not share a name (`ContentFiles.JsonFilesUnder`). The textures stay flat.
 
 Every field is optional except `model`. Parsing is case-insensitive and tolerates comments and
 trailing commas.
@@ -1054,7 +1057,9 @@ about half). Where they stand: "Cave dressing" in `biomes.md` and "Abandoned out
 Every tile is a placeholder from `tools/generate-crate-tiles.py` (`USER_TODO.md`).
 `GameServerTests.ACrateOutlastsARemoteSwordSwingAndMinedOpenSpillsItsOreForEveryClient`.
 
-### Item schema (`assets/data/items/<name>.json`)
+### Item schema (`assets/data/items/<group>/<name>.json`)
+
+Grouped the way blocks are (`tools`, `metals`, `food`...).
 
 ```json
 { "name": "Flint", "texture": "assets/textures/items/flint.png" }

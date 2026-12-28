@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
@@ -30,15 +31,18 @@ public sealed class ItemDisplayEditor
     public Item? Type => SelectedId == 0 ? null : ItemRegistry.TryGet(SelectedId);
     public string DisplayName => Type?.Name ?? "(nothing selected)";
 
-    public string? SourcePath => IsPureItem && Type is { SourceName.Length: > 0 } type
-        ? Path.Combine("assets", "data", "items", type.SourceName + ".json")
-        : null;
+    /// <summary>The selected item's JSON, in whichever subfolder of <c>data/items</c> it sits; null for a block.</summary>
+    public string? SourcePath { get; private set; }
 
     public bool CanSave => SourcePath is { } path && File.Exists(path);
 
     public void Select(ushort id)
     {
         SelectedId = id;
+        SourcePath = IsPureItem && Type is { SourceName.Length: > 0 } type
+            ? Directory.EnumerateFiles(Path.Combine("assets", "data", "items"), type.SourceName + ".json", SearchOption.AllDirectories)
+                .FirstOrDefault()
+            : null;
         ReloadDisplay();
     }
 

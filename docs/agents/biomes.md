@@ -2090,7 +2090,7 @@ Historical issue #10 verification used `visual-examples/cave-revamp.json` (seed 
 tuning `CaveLifeConfig`, Dynamic only, a `StampGateTests` row) scatters five things through the carved caves, each a hash of
 the cell and the seed read against the chunk's own cells (a neighbor outside the chunk counts as closed, like
 `CaveBiomes.RoleAt`, so a face lying on a chunk plane can be missed):
-- **Cobwebs** (`blocks/cobweb.json`, the dens' block) in cave corners: an air cell under a rock ceiling and against a wall, at
+- **Cobwebs** (`blocks/nests/cobweb.json`, the dens' block) in cave corners: an air cell under a rock ceiling and against a wall, at
   least `WebMinDepth` under its column's top and never in the magma deep. A coarse `ValueLattice` (`WebClusterSpacing`)
   leaves most of the caves bare and webs the rest in batches (`CaveDressing.WebChanceAt`, up to `WebChance` of the corners).
 - **Pots** (`clay_pot`, one in `UrnRate` a `clay_urn`; the breakables a blade swing shatters, see `cutBySwings` in
@@ -2108,7 +2108,7 @@ the cell and the seed read against the chunk's own cells (a neighbor outside the
   ravine wall open to the sky keeps its stone. It is no `CaveBiome` (no fog, mob or chest tier of its own) on purpose: the
   echo cover is plain by rule, the enum rides the wire and indexes the chest tiers, and `CellRule` decides lattice cells
   exactly, so a shallow loam biome would have touched all four for a look that needs none of them.
-- **Ice** (`blocks/ice.json`): in regions of the FrozenEcho caves (`CaveDressing.InIceRegion`, `IceRegionSpacing`) the frost
+- **Ice** (`blocks/soil/ice.json`): in regions of the FrozenEcho caves (`CaveDressing.InIceRegion`, `IceRegionSpacing`) the frost
   stone and permafrost that face the cave turn to ice, one cell deep (gathered before any is written, since ice does not
   occlude), and still water with air over it freezes over.
 
