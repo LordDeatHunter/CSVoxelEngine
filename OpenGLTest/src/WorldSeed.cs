@@ -183,7 +183,7 @@ public static class WorldSeed
         TerrainMesas.ResetCache();
         WormCarver.ResetCellCache();
         GroundPoints.ResetCache();
-        SpiderDenSites.ResetCache();
+        ExtraDens.Withhold([]);
         JungleGroves.ResetCache();
         ChamberSites.ResetCache();
         OutpostSites.ResetCache();

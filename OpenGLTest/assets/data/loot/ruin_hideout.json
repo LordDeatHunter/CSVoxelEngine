@@ -8,6 +8,8 @@
     { "chance": 0.15, "rolls": 1, "entries": [ { "item": "item/saddle" } ] },
     // A volcano map: underground chests are its only source (the surface table nested here never holds one)
     { "chance": 0.2, "rolls": 1, "entries": [ { "item": "item/volcano_map" } ] },
+    // The small chance of a den map that every underground chest has (den_map)
+    { "rolls": 1, "entries": [ { "table": "den_map" } ] },
     // A crypt ring now and then (rings_crypt)
     { "chance": 0.05, "rolls": 1, "entries": [ { "table": "rings_crypt" } ] }
   ]

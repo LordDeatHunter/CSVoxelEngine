@@ -67,13 +67,17 @@ public sealed class PlayerGroups(Func<int>? random = null)
         /// <summary>Every Lost Garden a member marked, kept for members offline.</summary>
         public PlaceMarks Gardens { get; } = new();
 
+        /// <summary>Every spider den a member marked, kept for members offline.</summary>
+        public PlaceMarks Dens { get; } = new();
+
         /// <summary>The group's share of one kind of place (<see cref="Towers"/>, <see cref="Volcanoes"/>,
-        /// <see cref="Pyramids"/>, <see cref="Gardens"/>).</summary>
+        /// <see cref="Pyramids"/>, <see cref="Gardens"/>, <see cref="Dens"/>).</summary>
         public PlaceMarks MarksOf(MapPlace place) => place switch
         {
             MapPlace.Tower => Towers,
             MapPlace.Pyramid => Pyramids,
             MapPlace.LostGarden => Gardens,
+            MapPlace.Den => Dens,
             _ => Volcanoes,
         };
 
@@ -262,6 +266,7 @@ public sealed class PlayerGroups(Func<int>? random = null)
         public List<int[]>? Volcanoes { get; set; }
         public List<int[]>? Pyramids { get; set; }
         public List<int[]>? Gardens { get; set; }
+        public List<int[]>? Dens { get; set; }
         public List<PlayerSaveData.DungeonMarkData>? Dungeons { get; set; }
     }
 
@@ -279,6 +284,7 @@ public sealed class PlayerGroups(Func<int>? random = null)
                 Volcanoes = g.Volcanoes.ToColumns(),
                 Pyramids = g.Pyramids.ToColumns(),
                 Gardens = g.Gardens.ToColumns(),
+                Dens = g.Dens.ToColumns(),
                 Dungeons = InventorySaveCodec.ExportDungeonMarks(g.Dungeons),
             }).ToList(),
         };
@@ -320,6 +326,7 @@ public sealed class PlayerGroups(Func<int>? random = null)
             group.Volcanoes.ReplaceColumns(entry.Volcanoes);
             group.Pyramids.ReplaceColumns(entry.Pyramids);
             group.Gardens.ReplaceColumns(entry.Gardens);
+            group.Dens.ReplaceColumns(entry.Dens);
             group.Dungeons.Replace(InventorySaveCodec.ImportDungeonMarks(entry.Dungeons));
             groups._byCode[code] = group;
         }

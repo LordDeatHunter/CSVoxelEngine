@@ -89,6 +89,15 @@ it, and wander out `MinCrackLength..MaxCrackLength` blocks as narrowing worm tun
 `WormCarver.CarveNode`, so they keep the worm margin under the ground), so the den opens into the caves and tunnels around and
 its spiders are never shut in. The sites are cached per cell (`GenerationalCache`, reset by `WorldSeed.Apply`).
 
+**Extra dens** (`ExtraDens`, Dynamic worlds only). The cells that roll past `Chance` but under `Chance + ExtraChance`
+(`SpiderDenSites.IsExtra`) hold a den too, added later to worlds that already existed, so they give way twice. An extra den
+within `OutpostConfig.DenClearance` of an outpost is refused (`OutpostSites.NearOutpost`), where a first den refuses the
+outpost, so no outpost or railway moved. And one whose cavern or cracks reach into a chunk the world had already saved is
+withheld for good: `Simulation/Dens/WithheldDenSave` works the list out the first time such a world opens (before any worker
+starts, from `ChunkSaveStore.IndexedChunks`), writes it at once as `dens.json`, and only reads it from then on, so a chunk
+edited later never takes a den away. Land that was seen but never edited is not saved, so a den can appear there.
+`ExtraDenTests`.
+
 `SpiderDenStamp` (stage `SpiderDens`, after the cave palette and the volcano and before the underground ruins, whose sealed
 rooms keep their walls where they meet a den; band `WriteBand`: above the barrier, under the tallest ground in reach) digs a
 chunk's share of every den in reach (`SpiderDenConfig.Reach`): the cracks, then every shell cell cleared and dressed by its own
@@ -96,7 +105,7 @@ hash: a cobweb (`blocks/cobweb.json`) at `InteriorWebChance` in the middle risin
 way to the wall, more under the roof and less on the floor (`WebChance`), a bone pile (`blocks/bone_pile.json`, drawn by the
 pebble renderer) on `BoneChance` of the floor cells, webs strung across the first `CrackWebNodes` blocks of each crack, and the
 **heart chest** (`blocks/den_chest.json`, the `spider_den` loot table: silk, ingots, ore, arrows, a bandage, now and then an
-uncommon charm or a bow) on the floor under the center, the cells within `HeartClearRadius` of it left open. `/locate den` (`StructureLocator.TryFindDen`, within `LocateRings` cells) names the nearest den's heart and links a
+uncommon charm or a bow) on the floor under the center, the cells within `HeartClearRadius` of it left open. `/locate den`, or `/locate spider_den` (`StructureLocator.TryFindDen`, within `LocateRings` cells) names the nearest den's heart and links a
 teleport onto its floor beside the chest; `SpiderDenSites.TryFindAt` finds the den a point lies in. `SpiderDenTests`, a
 `StampGateTests` row; `visual-examples/spider-den.json` (`VOXEL_TIME=4947`, past the miniboss grace) films the den nearest
 the spawn and its broodmother rising.
@@ -121,7 +130,7 @@ An **abandoned outpost** is a mining camp carved into the caves (`WorldGen/Outpo
 worlds only). Some are reached from the surface down a collapsed mineshaft's rope (see "Buried dungeons": OutpostShafts). `OutpostSites` decides where, a cheap pure function of (cell, seed): a 2^`CellShift`-block cell (256) rolls
 `Chance`, its center jittered `CellMargin` inside the cell, its hall's roof `Cover` under the ground and its depth hashed up
 to `DepthRange` below that (never within `BarrierMargin` of the barrier); a volcano's owned box, a spider den's center
-within `DenClearance` or a desert pyramid within its `Reach` refuses it. A depth whose hall would meet a chamber cave
+within `DenClearance` (an extra den gives way to the outpost instead) or a desert pyramid within its `Reach` refuses it. A depth whose hall would meet a chamber cave
 (`Caves/ChamberClearance`; the station depth first for a railway lead) gives way to the next one the hash picks, so its huts
 never stand over a chamber's air; its galleries still bridge a chamber they cross (the plan reads it like any cave). The **hall** (`OutpostSite`) is the den's shape, a warped oval cut flat at its floor (the
 shared `WorldGen/Caves/WarpedOval` over a `ValueLattice`, which the dens' `ShellDistance` now calls too), roomier and lower.

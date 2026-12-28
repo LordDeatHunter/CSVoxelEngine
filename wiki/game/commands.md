@@ -34,7 +34,7 @@ A *target* is a player's name.
 | `/locate <place>` | Finds the nearest place of a kind |
 | `/conquer lost_garden` | Marks a Lost Garden as beaten |
 
-`/locate` knows `tower`, `volcano`, `pyramid`, `lost_garden`, `den`, `igloo`, `ent`, `grove`, `outpost`, `railway`, `oil`, `salt_flat` and
+`/locate` knows `tower`, `volcano`, `pyramid`, `lost_garden`, `den` (or `spider_den`), `igloo`, `ent`, `grove`, `outpost`, `railway`, `oil`, `salt_flat` and
 `basalt_ruin`.
 
 ## Creatures

@@ -1,0 +1,49 @@
+{
+  // Den maps: run with VOXEL_SCRIPT=visual-examples/mob-odds.json VOXEL_TIME=147 from OpenGLTest/ (natural terrain: the
+  // dens come from worldgen). Shots land in visual/mob-odds/. On seed 1337 (Dynamic), standing in the forest clearing near
+  // the origin (survival, so each read spends a map): two den maps in hand (the item icon), the nearest den marked (its heart
+  // at (-69, -79, 167); the toast with its distance, one map left, the spider pin on the minimap), a second map marking the
+  // next den out (one of the extra ones, at (83, -378, -57); none left), the [M] map with both pins, then /locate spider_den
+  // answering with the first, and that den's heart chest, lit by lamps, under its pin on the minimap.
+  "output": "visual/mob-odds",
+  "steps": [
+    { "op": "wait", "seconds": 12 },
+    // Creative alone drops the player without fall damage; survival once landed
+    { "op": "creative", "on": true },
+    { "op": "teleport", "pos": [-43.5, 14.5, 63.5], "yaw": 90, "pitch": -8 },
+    { "op": "map", "action": "square" },
+    { "op": "wait", "seconds": 12 },
+    { "op": "creative", "on": false },
+    { "op": "give", "block": "item/den_map", "count": 2 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "map-in-hand" },
+
+    { "op": "place" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "first-mark" },
+
+    { "op": "place" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "second-mark" },
+
+    { "op": "map", "action": "open" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "map-screen" },
+    { "op": "map", "action": "close" },
+
+    { "op": "creative", "on": true },
+    { "op": "chat", "action": "type", "text": "/locate spider_den" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "locate" },
+
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-65.5, -76.5, 167.5], "yaw": 180, "pitch": -35 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "setblock", "pos": [-69, -76, 161], "block": "block/lamp" },
+    { "op": "setblock", "pos": [-69, -76, 173], "block": "block/lamp" },
+    { "op": "setblock", "pos": [-75, -76, 167], "block": "block/lamp" },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "den-heart" }
+  ]
+}

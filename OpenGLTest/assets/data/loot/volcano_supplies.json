@@ -14,6 +14,8 @@
       ]
     },
     // A saddle: dungeon chests are the only source (no recipe), uncommon enough that a handful of chests finds one
-    { "chance": 0.15, "rolls": 1, "entries": [ { "item": "item/saddle" } ] }
+    { "chance": 0.15, "rolls": 1, "entries": [ { "item": "item/saddle" } ] },
+    // The small chance of a den map that every underground chest has (den_map)
+    { "rolls": 1, "entries": [ { "table": "den_map" } ] }
   ]
 }

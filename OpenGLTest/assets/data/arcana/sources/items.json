@@ -467,6 +467,11 @@
       "soul": 4,
       "earth": 4
     },
+    "den_map": {
+      "earth": 8,
+      "time": 4,
+      "hunger": 4
+    },
     "lost_garden_map": {
       "growth": 8,
       "time": 4,

@@ -31,6 +31,30 @@ public sealed record DenSite(
     /// the warped oval shell (<see cref="SpiderDenSites.ShellDistance"/> under 1).</summary>
     public bool Holds(int x, int y, int z) => y >= FloorY && SpiderDenSites.ShellDistance(this, x, y, z) < 1f;
 
+    /// <summary>The cells the cavern can fill, its warped shell included (corners inclusive).</summary>
+    public (int MinX, int MinY, int MinZ, int MaxX, int MaxY, int MaxZ) CavernBox
+    {
+        get
+        {
+            const float grow = 1f + SpiderDenConfig.WarpAmplitude;
+            return ((int)MathF.Floor(Center.X - RadiusX * grow) - 1, FloorY, (int)MathF.Floor(Center.Z - RadiusZ * grow) - 1,
+                (int)MathF.Ceiling(Center.X + RadiusX * grow) + 1, (int)MathF.Ceiling(Center.Y + RadiusUp * grow) + 1,
+                (int)MathF.Ceiling(Center.Z + RadiusZ * grow) + 1);
+        }
+    }
+
+    /// <summary>Whether the cavern's box or a crack's reaches into the box from <paramref name="min"/> to
+    /// <paramref name="max"/>.</summary>
+    internal bool Meets(Vector3 min, Vector3 max)
+    {
+        var box = CavernBox;
+        if (box.MinX < max.X && box.MaxX >= min.X && box.MinY < max.Y && box.MaxY >= min.Y && box.MinZ < max.Z && box.MaxZ >= min.Z)
+            return true;
+        foreach (var crack in Cracks)
+            if (crack.Intersects(min, max)) return true;
+        return false;
+    }
+
     /// <summary>How far past its radii <see cref="Encloses"/> counts a point in.</summary>
     public const float EnclosingSlack = 1.15f;
 

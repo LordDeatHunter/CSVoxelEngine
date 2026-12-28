@@ -205,7 +205,8 @@ while the spawn has not settled) and `entities.json` (`EntitySaveCodec`: the liv
 with health, facing, velocity, ammo, a slime's size and a skeleton's tower floor plus still-pending entries, up to
 `MaxSavedDrops` item drops, nearest first, and what is in flight, `Saves/InFlightSaves`: primed TNT with the fuse it had
 left and falling blocks with their velocity, each resumed once its chunk loads, plus a player's throw in flight and a
-falling tree's loot saved as loose drops where they are) and `stations.json` (`StationSaveCodec`:
+falling tree's loot saved as loose drops where they are; also the dire boar's counter, `BoarKills`), `dens.json` (the extra spider
+dens a Dynamic world goes without for its saved chunks, see "Spider dens" in `layers-and-structures.md`) and `stations.json` (`StationSaveCodec`:
 the campfires, querns, kilns and cast molds with their fuel, fire, crucible, cooking and cast progress, the used chests,
 the waystone registry, the battle towers' floor locks and the growing saplings' clocks, `SaplingManager.Capture`). See "Saves" below for the rules.
 

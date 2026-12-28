@@ -87,6 +87,7 @@ public static class InventorySaveCodec
             VolcanoMarks = inventory.VolcanoMarks.ToColumns(),
             PyramidMarks = inventory.PyramidMarks.ToColumns(),
             GardenMarks = inventory.GardenMarks.ToColumns(),
+            DenMarks = inventory.DenMarks.ToColumns(),
             DungeonMarks = ExportDungeonMarks(inventory.DungeonMarks),
             Creatures = inventory.Creatures.Items.ToList(),
         };
@@ -260,6 +261,7 @@ public static class InventorySaveCodec
         inventory.VolcanoMarks.ReplaceColumns(data.VolcanoMarks);
         inventory.PyramidMarks.ReplaceColumns(data.PyramidMarks);
         inventory.GardenMarks.ReplaceColumns(data.GardenMarks);
+        inventory.DenMarks.ReplaceColumns(data.DenMarks);
         inventory.DungeonMarks.Replace(ImportDungeonMarks(data.DungeonMarks));
         inventory.Creatures.Replace((data.Creatures ?? []).Where(name => EntityRegistry.TryGet(name ?? "") != null));
 

@@ -5,7 +5,7 @@ namespace VoxelEngine.Items;
 
 /// <summary>
 /// A map (<c>use.action</c> <c>mark_place</c>): marks on the player's map the nearest place of its <see cref="Place"/> kind
-/// they have not marked yet, a battle tower (never a conquered one) or a volcano (<see cref="IItemUseWorld.MarkPlace"/>).
+/// they have not marked yet, such as a battle tower (never a conquered one) or a spider den (<see cref="IItemUseWorld.MarkPlace"/>).
 /// The world reads it in the background, since a cold search may take a while, and spends one map once a place is found
 /// (creative spends none); found nothing, it is refused and kept. One read per press: the hold never reads a second map.
 /// On a server the Use intent reads it for the sending player.

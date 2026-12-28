@@ -857,8 +857,10 @@ public static class NetFraming
     /// 253: whips. A <see cref="NetIntentKind.HeavyCharge"/> carries a byte, whose 2 lets a whip's lash go, and the
     /// <see cref="NetAttackKind.WhipLash"/> attack its charge; <see cref="NetPlayerAction.WhipRaise"/> and
     /// <see cref="NetPlayerAction.WhipLash"/> show them to the others. An older server would misread the first and refuse the
-    /// second.</summary>
-    public const int ProtocolVersion = 253;
+    /// second.
+    /// 254: den maps. The inventory snapshot carries the spider dens the player marked (<c>InventoryData.DenMarks</c>); an
+    /// older client would never show a den's mark.</summary>
+    public const int ProtocolVersion = 254;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

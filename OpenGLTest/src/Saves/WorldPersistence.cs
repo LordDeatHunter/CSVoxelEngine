@@ -96,6 +96,7 @@ internal sealed class WorldPersistence
         _hellMobs = hellMobs;
         _skyMobs = skyMobs;
         _wildlife = wildlife;
+        _wildlife?.DireBoars.Restore(savedEntities?.BoarKills ?? 0);
         _caveMobs = caveMobs;
         _skeletons = skeletons;
         _kings = kings;
@@ -693,7 +694,10 @@ internal sealed class WorldPersistence
 
         if (unnamed > 0)
             Log.Warn($"Entity save: skipped {unnamed} drop(s) of an item with no save name");
-        var data = new EntitySaveData { Mobs = mobs, Drops = drops };
+        var data = new EntitySaveData
+        {
+            Mobs = mobs, Drops = drops, BoarKills = _wildlife is { DireBoars.Kills: > 0 and var kills } ? kills : null,
+        };
         _inFlight.Capture(data);
         return data;
     }

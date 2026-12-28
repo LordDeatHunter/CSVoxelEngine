@@ -14,7 +14,7 @@ using VoxelEngine.WorldGen.Structures;
 namespace VoxelEngine.Commands.Definitions;
 
 /// <summary>
-/// <c>/locate tower</c>, <c>/locate volcano</c>, <c>/locate pyramid</c>, <c>/locate den</c>, <c>/locate igloo</c>,
+/// <c>/locate tower</c>, <c>/locate volcano</c>, <c>/locate pyramid</c>, <c>/locate den</c> (or <c>spider_den</c>), <c>/locate igloo</c>,
 /// <c>/locate ent</c>, <c>/locate oil</c>, <c>/locate salt_flat</c>, <c>/locate basalt_ruin</c>, <c>/locate lost_garden</c>,
 /// <c>/locate sky_home</c>, <c>/locate sky_hamlet</c>, <c>/locate hollow_island</c>, <c>/locate sky_cave</c>, <c>/locate hanging_grove</c>,
 /// <c>/locate hanging_platform</c> and
@@ -92,11 +92,8 @@ public static class LocateCommand
                 var source = c.Source.Host.WorldSource;
                 InBackground(c, SearchingWaterfall, () => SkyWaterfall(feet, source));
             }))
-            .Then(Cmd.Literal("den").Executes(c =>
-            {
-                var (text, link) = Den(c.Self.Feet, c.Source.Host.WorldSource);
-                c.Reply(text, link);
-            }))
+            .Then(Cmd.Literal("den").Executes(AnswerDen))
+            .Then(Cmd.Literal("spider_den").Executes(AnswerDen))
             .Then(Cmd.Literal("igloo").Executes(c =>
             {
                 var (text, link) = Igloo(c.Self.Feet);
@@ -137,6 +134,13 @@ public static class LocateCommand
                 var (text, link) = BasaltRuin(c.Self.Feet, c.Source.Host.WorldSource);
                 c.Reply(text, link);
             })));
+
+    // Under both its names, "den" and "spider_den"
+    private static void AnswerDen(CommandContext c)
+    {
+        var (text, link) = Den(c.Self.Feet, c.Source.Host.WorldSource);
+        c.Reply(text, link);
+    }
 
     /// <summary>
     /// The answer for a search from <paramref name="feet"/>: the nearest tower within

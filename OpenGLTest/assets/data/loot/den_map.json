@@ -1,0 +1,8 @@
+{
+  // The small chance of a den map that every underground chest has: nested by the everyday table of each kind of
+  // underground chest, so the chance is set here once. Not in a spider den's own chest (the map would mark the den it lies
+  // in), nor in surface, sky, hell or tower chests.
+  "pools": [
+    { "chance": 0.08, "rolls": 1, "entries": [ { "item": "item/den_map" } ] }
+  ]
+}

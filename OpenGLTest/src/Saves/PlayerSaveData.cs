@@ -109,6 +109,10 @@ public sealed class PlayerSaveData
         /// oldest first. Null in an inventory saved before those maps existed.</summary>
         public List<int[]>? GardenMarks { get; set; }
 
+        /// <summary>The spider dens this player has marked with a den map, as [x, z] columns of their heart chests, oldest
+        /// first. Null in an inventory saved before those maps existed.</summary>
+        public List<int[]>? DenMarks { get; set; }
+
         /// <summary>The dungeons this player has come near, oldest first. Null in an inventory saved before dungeons were
         /// marked.</summary>
         public List<DungeonMarkData>? DungeonMarks { get; set; }

@@ -173,14 +173,31 @@ public static class OutpostSites
             : OutpostLead.None;
     }
 
-    // Whether a spider den's center lies within the clearance of (x, y, z): the two caverns never share rock
+    /// <summary>Whether an outpost's center lies within <see cref="OutpostConfig.DenClearance"/> of (<paramref name="x"/>,
+    /// <paramref name="y"/>, <paramref name="z"/>), where an extra den gives way to it.</summary>
+    internal static bool NearOutpost(int x, int y, int z)
+    {
+        const int clearance = OutpostConfig.DenClearance;
+        for (var cx = (x - clearance) >> OutpostConfig.CellShift; cx <= (x + clearance) >> OutpostConfig.CellShift; cx++)
+        for (var cz = (z - clearance) >> OutpostConfig.CellShift; cz <= (z + clearance) >> OutpostConfig.CellShift; cz++)
+        {
+            if (!TryGetSite(cx, cz, out var outpost)) continue;
+            if (Math.Abs(outpost.CenterX - x) < clearance && Math.Abs(outpost.CenterZ - z) < clearance
+                                                          && Math.Abs(outpost.CenterY - y) < clearance)
+                return true;
+        }
+        return false;
+    }
+
+    // Whether a spider den's center lies within the clearance of (x, y, z): the two caverns never share rock. An extra den
+    // is not asked: it gives way to the outpost itself (NearOutpost)
     internal static bool NearDen(int x, int y, int z)
     {
         const int clearance = OutpostConfig.DenClearance;
         for (var cx = (x - clearance) >> SpiderDenConfig.CellShift; cx <= (x + clearance) >> SpiderDenConfig.CellShift; cx++)
         for (var cz = (z - clearance) >> SpiderDenConfig.CellShift; cz <= (z + clearance) >> SpiderDenConfig.CellShift; cz++)
         {
-            if (!SpiderDenSites.TryGetSite(cx, cz, out var den)) continue;
+            if (SpiderDenSites.IsExtra(cx, cz) || !SpiderDenSites.TryGetSite(cx, cz, out var den)) continue;
             if (Math.Abs(den.CenterX - x) < clearance && Math.Abs(den.CenterZ - z) < clearance
                                                       && Math.Abs(den.CenterY - y) < clearance)
                 return true;

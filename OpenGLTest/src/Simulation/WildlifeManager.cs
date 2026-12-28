@@ -60,6 +60,9 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     // The spawn boosts of the species it runs, per player
     private readonly WildlifeBoosts _boosts;
 
+    /// <summary>The boars killed since a dire boar last died, and what they make of the next boar spawn.</summary>
+    public DireBoarOdds DireBoars { get; } = new();
+
     /// <summary>The carrion the world's kills leave, and what it tells the vultures.</summary>
     public Scavenging Scavenging { get; } = new();
 
@@ -209,6 +212,14 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     }
 
     private ushort _saddleItem;
+
+    /// <inheritdoc />
+    protected override void OnDeath(Animal mob)
+    {
+        // A player's boar kill raises the dire boar's odds; a dire boar's death, whoever dealt it, starts them over
+        if (mob.Kind == WildlifeKind.DireBoar) DireBoars.Reset();
+        else if (mob.Kind == WildlifeKind.Boar && mob.KillerQuests != null) DireBoars.NoteBoarKill();
+    }
 
     /// <inheritdoc />
     protected override void DropWorn(Animal mob, DropManager drops)
@@ -599,6 +610,8 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             if (GiantScarabSpawns.SurfaceHasRoom(Mobs, new Vector3(x, groundY, z))) PlaceHostile(chunks, picked, x, groundY, z);
             return;
         }
+        if (picked == WildlifeKind.Boar && TurnsDire(new Vector3(x + 0.5f, groundY + 1f, z + 0.5f), Random.Shared.NextSingle()))
+            picked = WildlifeKind.DireBoar;
         Place(chunks, picked, x, groundY, z);
 
         // A species that keeps company (the parrot's pair) brings the rest of its group down beside it
@@ -612,6 +625,12 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
                 Place(chunks, picked, nx, floorY, nz);
         }
     }
+
+    /// <summary>Whether a natural boar spawn at <paramref name="at"/> is a dire boar instead: <paramref name="roll"/> (0..1)
+    /// falls under the world's odds (<see cref="DireBoars"/>) and the miniboss rules allow one there. A refused one stays a
+    /// plain boar, and the count stands.</summary>
+    internal bool TurnsDire(Vector3 at, float roll) =>
+        roll < DireBoars.Chance && _types[(int)WildlifeKind.DireBoar] != null && Caps.AllowsMiniboss(at);
 
     // The species among those allowed (and whose content runs) that the surface column's
     // biome, waterside, height, beach and hour roll; a miniboss only where the miniboss rules allow one

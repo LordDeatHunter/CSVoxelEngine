@@ -62,13 +62,13 @@ public static class SpiderDenStamp
     // Clears the cavern's cells in the chunk and dresses each from its own roll
     private static void DigCavern(ushort[] blocks, ref byte[]? state, DenSite site, int worldX0, int worldY0, int worldZ0)
     {
-        var grow = 1f + SpiderDenConfig.WarpAmplitude;
-        var xMin = Math.Max(worldX0, (int)MathF.Floor(site.Center.X - site.RadiusX * grow) - 1);
-        var xMax = Math.Min(worldX0 + Chunk.Size - 1, (int)MathF.Ceiling(site.Center.X + site.RadiusX * grow) + 1);
-        var zMin = Math.Max(worldZ0, (int)MathF.Floor(site.Center.Z - site.RadiusZ * grow) - 1);
-        var zMax = Math.Min(worldZ0 + Chunk.Size - 1, (int)MathF.Ceiling(site.Center.Z + site.RadiusZ * grow) + 1);
-        var yMin = Math.Max(worldY0, site.FloorY);
-        var yMax = Math.Min(worldY0 + Chunk.Size - 1, (int)MathF.Ceiling(site.Center.Y + site.RadiusUp * grow) + 1);
+        var box = site.CavernBox;
+        var xMin = Math.Max(worldX0, box.MinX);
+        var xMax = Math.Min(worldX0 + Chunk.Size - 1, box.MaxX);
+        var zMin = Math.Max(worldZ0, box.MinZ);
+        var zMax = Math.Min(worldZ0 + Chunk.Size - 1, box.MaxZ);
+        var yMin = Math.Max(worldY0, box.MinY);
+        var yMax = Math.Min(worldY0 + Chunk.Size - 1, box.MaxY);
         if (xMin > xMax || yMin > yMax || zMin > zMax) return;
 
         var (heartX, heartY, heartZ) = site.Heart;
