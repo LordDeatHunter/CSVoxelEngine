@@ -4,8 +4,10 @@ using System.Numerics;
 namespace VoxelEngine.Whips;
 
 /// <summary>Where a whip is held and which way its holder faces, in the world: the fist, the end of the handle the lash
-/// leaves from and the unit way the handle points, the body's unit horizontal facing, the eye and the feet below it.</summary>
-public readonly record struct WhipHold(Vector3 Fist, Vector3 Root, Vector3 HandleWay, Vector3 Facing, Vector3 Eye)
+/// leaves from and the unit way the handle points, the body's unit horizontal facing, the eye, and how
+/// far (0 to 1) it is seen in first person.</summary>
+public readonly record struct WhipHold(Vector3 Fist, Vector3 Root, Vector3 HandleWay, Vector3 Facing, Vector3 Eye,
+    float FirstPerson)
 {
     /// <summary>The unit way to the holder's right.</summary>
     public Vector3 Right => Vector3.Cross(Facing, Vector3.UnitY);
@@ -46,12 +48,15 @@ internal static class WhipGuide
     private const float ShiverBlocks = 0.16f, ShiverFade = 9f;
 
     /// <summary>Fills <paramref name="points"/> (one more than the whip's segments, the handle's end first) with where the
-    /// lash of <paramref name="whip"/> is led in <paramref name="pose"/>; <paramref name="end"/> is where the lash in
-    /// flight, or the last one, ends.</summary>
+    /// lash of <paramref name="whip"/> is led in <paramref name="pose"/>; <paramref name="end"/> is where the tip of the lash
+    /// in flight, or the last one, ends.</summary>
     public static void Fill(WhipPose pose, WhipProfile whip, in WhipHold hold, Vector3 end, Span<Vector3> points)
     {
         var last = points.Length - 1;
         Span<Vector3> other = stackalloc Vector3[points.Length];
+        // The tip's own model lies past the last point, and its point is what reaches the end
+        var whole = end - hold.Root;
+        end -= Unit(whole, hold.Facing) * MathF.Min(whip.TipLength, whole.Length() * 0.5f);
         switch (pose.Phase)
         {
             case WhipPhase.Raised:
@@ -80,21 +85,30 @@ internal static class WhipGuide
         if (pose.Phase == WhipPhase.Lashing && pose.Seconds >= WhipConfig.LashSeconds) points[last] = end;
     }
 
-    // The loops of a coiled lash in the fist, hung in a plane turned a little out from the body, and its loose tail
+    // The loops of a coiled lash in the fist, hung in a plane turned a little out from the body, and its loose tail. The
+    // fist is below a first-person view, so there smaller loops hang from the handle's upper end, turned to the eye
     private static void Coil(in WhipHold hold, Span<Vector3> points)
     {
         var last = points.Length - 1;
-        var across = Vector3.Normalize(hold.Facing * 0.8f + hold.Right * 0.6f);
+        var near = hold.FirstPerson;
+        var across = Vector3.Normalize(Vector3.Lerp(hold.Facing * 0.8f + hold.Right * 0.6f,
+            hold.Facing * 0.35f + hold.Right * 0.94f, near));
+        var top = Vector3.Lerp(hold.Fist, hold.Root - hold.HandleWay * WhipConfig.NearCoilDrop
+                                          + hold.Facing * WhipConfig.NearCoilAhead
+                                          - hold.Right * WhipConfig.NearCoilInward, near);
+        var shrink = MathUtils.Lerp(WhipConfig.CoilShrink, WhipConfig.NearCoilShrink, near);
+        var width = MathUtils.Lerp(WhipConfig.CoilHalfWidth, WhipConfig.NearCoilHalfWidth, near);
+        var height = MathUtils.Lerp(WhipConfig.CoilHalfHeight, WhipConfig.NearCoilHalfHeight, near);
         var side = Vector3.Cross(across, Vector3.UnitY);
         for (var i = 0; i <= last; i++)
         {
             var s = i / (float)last;
             var looped = MathF.Min(1f, s / (1f - WhipConfig.CoilTailShare));
             var turn = looped * WhipConfig.CoilLoops * MathF.Tau;
-            var size = 1f - 0.16f * looped;
-            var at = hold.Fist + side * (0.055f * (looped - 0.5f))
-                     + across * (MathF.Sin(turn) * WhipConfig.CoilHalfWidth * size)
-                     + Vector3.UnitY * ((MathF.Cos(turn) - 1f) * WhipConfig.CoilHalfHeight * size);
+            var size = 1f - shrink * looped;
+            var at = top + side * (0.055f * (looped - 0.5f))
+                     + across * (MathF.Sin(turn) * width * size)
+                     + Vector3.UnitY * ((MathF.Cos(turn) - 1f) * height * size);
             if (looped >= 1f)
             {
                 var loose = (s - (1f - WhipConfig.CoilTailShare)) / WhipConfig.CoilTailShare;

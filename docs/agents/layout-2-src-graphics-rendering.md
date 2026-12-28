@@ -32,7 +32,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         VulkanBackend.cs       # the composition root behind the function table: owns every part below, frame end and present, disposal
         VulkanDevice.cs        # instance, GPU pick, device, queue and the features required (Unsupported says what a machine lacks)
         VulkanException.cs     # thrown for a GL feature the backend does not map and for failed Vulkan calls
-        VulkanMemory.cs        # suballocates device memory by use; MemoryBlock.cs, GpuAllocation.cs, MemoryUse.cs are its parts
+        VulkanMemory.cs        # suballocates device memory by use, spills to shared memory when the card is full; MemoryBlock.cs, GpuAllocation.cs, MemoryUse.cs, PageMemory.cs are its parts
+        SparsePages.cs         # the memory blocks behind sparse buffers: committing them and taking them back
         CommandStream.cs       # command buffers, submission on a timeline, and what is freed once the GPU is past it
         ImageBarriers.cs       # image layout changes and the barriers between uses (ImageUse.cs)
         VulkanBuffers.cs       # GL buffer objects: storage, uploads, renaming of the ones filled every frame
@@ -282,6 +283,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       LodRegionClaims.cs       # the LodGen claim and build protocol: queued/dirty/building/waiting sets, the closest-first
                                #   scan, the in-flight cap, the finished-build queue, MarkColumnChanged
       LodPiece.cs              # one height slab of a region's opaque mesh in one direction, the least a pass skips
+      LodReach.cs              # how far the far LOD may reach while the GPU has no memory left: the farthest regions go first
       LodRebuildHold.cs        # which changed regions wait for their rebuild: hidden behind real chunks, or rebuilt a moment ago
       LodRegionSet.cs          # the main-thread region set: RegionList swap-removes and the region-set version
       LodVoxelMesher.cs        # the region mesher: recorded cells into culled, direction-shaded, greedy-merged faces by height slab, direction

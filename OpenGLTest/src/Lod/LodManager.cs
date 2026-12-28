@@ -165,8 +165,33 @@ public class LodManager
         var radius = RadiusOf(level);
         if (radius == 0) return false;
         radius += margin;
-        return offset.X * offset.X + offset.Z * offset.Z <= radius * radius;
+        var distSq = offset.X * offset.X + offset.Z * offset.Z;
+        if (distSq > radius * radius) return false;
+        // Short of GPU memory: the far land ends sooner
+        var reach = _reach.Blocks;
+        if (float.IsPositiveInfinity(reach)) return true;
+        var regions = reach / LodRegion.Levels[level].RegionBlocks + margin;
+        return reach > 0 && distSq <= regions * regions;
     }
+
+    private readonly LodReach _reach = new();
+
+    /// <summary>Geometry found no GPU memory: drops the farthest regions from the next <see cref="Update"/> on, a step
+    /// at a time while it stays that way (<see cref="LodReach"/>). Main thread only.</summary>
+    internal void ShedFarthest()
+    {
+        var farthest = 0f;
+        foreach (var region in RegionList)
+        {
+            var size = LodRegion.Levels[region.Level].RegionBlocks;
+            var (x, z) = CameraRegion(region.Level);
+            farthest = MathF.Max(farthest, new Vector2(region.X - x, region.Z - z).Length() * size);
+        }
+        _reach.Shorten(farthest);
+    }
+
+    // Builds that found no room in the pool, applied before any newer one; Rented ones hand their lists back
+    private readonly Queue<(LodMeshData Data, bool Rented)> _blocked = new();
 
     /// <summary>The mesh of a region, or null while cells it covers are still to be read, which a tile of the outermost
     /// ring is asked for here, <paramref name="forClient"/> or for this player. Any thread.</summary>
@@ -224,7 +249,9 @@ public class LodManager
     {
         _regionSet.ReleaseRegions();
 
+        while (_blocked.TryDequeue(out var blocked)) Recycle(blocked.Data, blocked.Rented);
         _claims.ReleaseClaims();
+        _reach.Reset();
 
         _coverPass.ResetCover();
     }
@@ -290,6 +317,7 @@ public class LodManager
         while (_distant?.TryDequeueDropped(out var tile) == true)
             _claims.Unqueue((LodRegion.DistantLevel, tile.X, tile.Z));
 
+        _reach.Advance(deltaTime);
         if (_camera == null) return;
 
         var camChunk = (_camera.Position / Chunk.Size).Floor();
@@ -336,8 +364,13 @@ public class LodManager
     internal void ApplyCompletedMeshes(ReadOnlySpan<(int camX, int camZ)> camRegions)
     {
         var uploaded = 0;
-        while (uploaded < UploadBudget && _claims.TryTakeCompletedMesh(out var data))
+        while (uploaded < UploadBudget)
         {
+            LodMeshData data;
+            var rented = true;
+            if (_blocked.TryPeek(out var first)) (data, rented) = first;
+            else if (!_claims.TryTakeCompletedMesh(out data)) break;
+
             var key = (data.Level, data.X, data.Z);
             var offset = (data.X - camRegions[data.Level].camX, data.Z - camRegions[data.Level].camZ);
 
@@ -346,7 +379,8 @@ public class LodManager
             {
                 _claims.Unqueue(key);
                 // Nothing was ever built from this data, so its lists recycle straight away.
-                MeshBuffers.Return(data.Vertices, data.Indices, data.WaterVertices, data.WaterIndices);
+                _blocked.TryDequeue(out _);
+                Recycle(data, rented);
                 continue;
             }
 
@@ -361,20 +395,40 @@ public class LodManager
                 continue;
             }
 
+            // No GPU memory: it waits, with what it replaces still shown, while the farthest regions make room
+            if (!LodRegion.TryMakeRoom(_lodGeometry, data))
+            {
+                if (_blocked.Count == 0) _blocked.Enqueue((data, rented));
+                ShedFarthest();
+                return;
+            }
+
+            _blocked.TryDequeue(out _);
             // Construct the complete replacement first. A failed upload leaves the old resident and visible, with
             // all newly allocated slices rolled back.
-            LodRegion region;
-            try { region = new LodRegion(_lodGeometry, data); }
-            finally { MeshBuffers.Return(data.Vertices, data.Indices, data.WaterVertices, data.WaterIndices); }
-            if (Regions.TryRemove(key, out var replaced))
-            {
-                region.Lifetime = replaced.Lifetime;
-                RemoveRegion(replaced);
-                replaced.Dispose();
-            }
-            AddRegion(key, region);
+            try { Place(data); }
+            finally { Recycle(data, rented); }
             uploaded++;
         }
+    }
+
+    // Uploads a region and puts it in the place of the one at its key
+    private void Place(LodMeshData data)
+    {
+        var key = (data.Level, data.X, data.Z);
+        var region = new LodRegion(_lodGeometry, data);
+        if (Regions.TryRemove(key, out var replaced))
+        {
+            region.Lifetime = replaced.Lifetime;
+            RemoveRegion(replaced);
+            replaced.Dispose();
+        }
+        AddRegion(key, region);
+    }
+
+    private void Recycle(LodMeshData data, bool rented)
+    {
+        if (rented) MeshBuffers.Return(data.Vertices, data.Indices, data.WaterVertices, data.WaterIndices);
     }
 
     /// <summary>
@@ -387,19 +441,12 @@ public class LodManager
     /// <summary>
     /// Adds a far-LOD region built by the server, uploading its mesh to this client's LOD pool and
     /// handing it to the same lifetime and cover machinery as a locally built one; it replaces a region already
-    /// at its key.
+    /// at its key. Without GPU memory for it, it waits for the farthest regions to make room (<see cref="ShedFarthest"/>).
     /// </summary>
     public void AddStreamedRegion(LodMeshData data)
     {
-        var key = (data.Level, data.X, data.Z);
-        var region = new LodRegion(_lodGeometry, data);
-        if (Regions.TryRemove(key, out var replaced))
-        {
-            region.Lifetime = replaced.Lifetime;
-            RemoveRegion(replaced);
-            replaced.Dispose();
-        }
-        AddRegion(key, region);
+        if (_blocked.Count == 0 && LodRegion.TryMakeRoom(_lodGeometry, data)) Place(data);
+        else _blocked.Enqueue((data, false));
     }
 
     /// <inheritdoc cref="LodRegionSet.AnyFading"/>

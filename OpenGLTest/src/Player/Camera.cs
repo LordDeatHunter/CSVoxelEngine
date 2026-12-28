@@ -597,6 +597,9 @@ public class Camera : IMobTarget
     /// looks across the player.</summary>
     internal Vector3 AimViewDirection => _shoulder.AimViewDirection;
 
+    /// <summary>Where the crosshair's ray leaves and its unit way: the shoulder camera's in third person.</summary>
+    internal (Vector3 From, Vector3 Way) CrosshairRay => _shoulder.CrosshairRay;
+
     /// <summary>Scenario seam: the third-person camera watches the player from its right side
     /// (<see cref="ShoulderRig.TestFrameFromSide"/>).</summary>
     internal void TestFrameFromSide(float side, float ahead, float height) =>

@@ -27,6 +27,14 @@ internal sealed class WhipAttack(World world, LeftClickAction leftClick, bool cl
     /// <summary>Whether a lash is on its way out: the hotbar is locked until its blow has landed.</summary>
     internal bool IsLashing => _press.IsLashing;
 
+    /// <summary>The unit way the local player's lash with <paramref name="item"/>, a <paramref name="whip"/>, is sent now:
+    /// from the eye to what the crosshair rests on.</summary>
+    internal Vector3 AimWith(Item item, WhipProfile whip)
+    {
+        var (from, way) = Camera.CrosshairRay;
+        return WhipAim.WayTo(world.Mobs, Camera.AimEye, from, way, whip.Range, world.GetChunkManager(), item);
+    }
+
     /// <summary>Advances the held <paramref name="item"/>, a whip, by one frame of the attack button.</summary>
     internal void Update(Item item, WhipProfile whip, bool isHolding, float deltaTime, PlayerContext player)
     {
@@ -47,7 +55,7 @@ internal sealed class WhipAttack(World world, LeftClickAction leftClick, bool cl
                 break;
             case WhipStep.Lash:
                 Player.Whip.Lash(whip);
-                Tell(WorldIntent.WhipLetGo(Camera.AimEye, Camera.LastAimDirection));
+                Tell(WorldIntent.WhipLetGo(Camera.AimEye, AimWith(item, whip)));
                 break;
             case WhipStep.Land:
                 Land(item, whip, player);
@@ -87,7 +95,7 @@ internal sealed class WhipAttack(World world, LeftClickAction leftClick, bool cl
 
     private void Land(Item item, WhipProfile whip, PlayerContext player)
     {
-        var direction = Camera.LastAimDirection;
+        var direction = AimWith(item, whip);
         bool struck;
         if (clientMode)
         {
