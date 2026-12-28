@@ -25,6 +25,10 @@ public static class WhipConfig
     /// <summary>How far past a body's edge the aim still finds it, in blocks.</summary>
     public const float AimMargin = 0.35f;
 
+    /// <summary>How far under the aim the tip of a lash that met nothing is drawn, in blocks: it falls short of what stands
+    /// out of its range.</summary>
+    public const float MissSink = 0.9f;
+
     /// <summary>The shove of a lash against a punch's: a light tug.</summary>
     public const float ShoveShare = 0.4f;
 
@@ -51,6 +55,15 @@ public static class WhipConfig
     /// <summary>The carried coil: how many loops, half their height and width in blocks, and the share of the lash left
     /// hanging loose.</summary>
     public const float CoilLoops = 3f, CoilHalfHeight = 0.23f, CoilHalfWidth = 0.12f, CoilTailShare = 0.2f;
+
+    /// <summary>The coil as its holder sees it in first person, where the fist is below the view: half its height and width,
+    /// how far down the handle from its upper end the loops hang and how far ahead of it and inward, in blocks.</summary>
+    public const float NearCoilHalfHeight = 0.15f, NearCoilHalfWidth = 0.11f, NearCoilDrop = 0.05f, NearCoilAhead = 0.05f,
+        NearCoilInward = 0.08f;
+
+    /// <summary>How much smaller the last loop of a coil is than the first, and in first person, where the loops lie one
+    /// inside the other.</summary>
+    public const float CoilShrink = 0.16f, NearCoilShrink = 0.5f;
 
     /// <summary>How far down the loose tail of the coil hangs, in blocks.</summary>
     public const float CoilTailDrop = 0.62f;

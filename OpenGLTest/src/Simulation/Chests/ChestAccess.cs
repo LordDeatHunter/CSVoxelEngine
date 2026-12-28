@@ -60,11 +60,15 @@ public static class ChestAccess
     /// <summary>
     /// Applies one move to an inventory and an open chest. Returns how many units moved (0 when refused: nothing held,
     /// no room on either side, a slot outside the chest, or a deposit of something that does not move that way).
+    /// <paramref name="creative"/> is the player's mode on the side that judges the move; without it a
+    /// <see cref="ChestMoveKind.CreativeDeposit"/> is refused.
     /// </summary>
-    public static int Apply(Inventory inventory, ChestState chest, in ChestMove move) => move.Kind switch
+    public static int Apply(Inventory inventory, ChestState chest, in ChestMove move, bool creative = false) => move.Kind switch
     {
         ChestMoveKind.DepositStack when BlockTables.IsAssignedId(move.Id) =>
             ChestTransfer.Deposit(inventory, chest, (ushort)move.Id, move.Count <= 0 ? int.MaxValue : move.Count),
+        ChestMoveKind.CreativeDeposit when creative && BlockTables.IsAssignedId(move.Id) =>
+            ChestTransfer.CreativeDeposit(inventory, chest, (ushort)move.Id, move.Count),
         ChestMoveKind.DepositInstance => ChestTransfer.DepositInstance(inventory, chest, move.Id) ? 1 : 0,
         ChestMoveKind.Withdraw => ChestTransfer.Withdraw(inventory, chest, move.Slot, move.Count),
         ChestMoveKind.WithdrawToHotbar => ChestTransfer.WithdrawToHotbar(inventory, chest, move.Slot, move.Id),

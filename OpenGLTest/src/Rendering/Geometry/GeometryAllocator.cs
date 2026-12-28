@@ -81,7 +81,7 @@ internal sealed class GeometryAllocator
         PeakFreeBlockCount = 1; // The initial whole-space block.
     }
 
-    /// <summary>Total units in the space; only <see cref="Grow"/> changes it.</summary>
+    /// <summary>Total units in the space; only <see cref="Grow"/> and <see cref="Shrink"/> change it.</summary>
     public int Capacity { get; private set; }
 
     /// <summary>Units currently handed out.</summary>
@@ -319,6 +319,42 @@ internal sealed class GeometryAllocator
         _root = InsertNode(_root, Rent(Capacity, added));
         _blockCount++;
         if (_blockCount > PeakFreeBlockCount) PeakFreeBlockCount = _blockCount;
+        Capacity = newCapacity;
+    }
+
+    /// <summary>Free units at the very end of the space, what <see cref="Shrink"/> can take off.</summary>
+    public int FreeTail
+    {
+        get
+        {
+            var last = _root;
+            while (last?.Right is not null) last = last.Right;
+            return last is not null && last.Offset + last.Count == Capacity ? last.Count : 0;
+        }
+    }
+
+    /// <summary>Cuts units off the end of the space; they must be free (<see cref="FreeTail"/>).</summary>
+    public void Shrink(int newCapacity)
+    {
+        var cut = Capacity - newCapacity;
+        var tail = FreeTail;
+        if (cut <= 0 || newCapacity <= 0 || cut > tail)
+            throw new ArgumentOutOfRangeException(nameof(newCapacity), newCapacity, "Only free units at the end can be cut off.");
+
+        var offset = Capacity - tail;
+        if (cut == tail)
+        {
+            _root = RemoveNode(_root, offset);
+            _blockCount--;
+        }
+        else
+        {
+            var last = _root!;
+            while (last.Right is not null) last = last.Right;
+            last.Count -= cut;
+            UpdatePath(_root, offset);
+        }
+
         Capacity = newCapacity;
     }
 

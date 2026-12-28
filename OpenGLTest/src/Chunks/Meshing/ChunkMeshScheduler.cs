@@ -104,6 +104,9 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     // Chooses which dirty chunks start building each frame; shares the dirty set and the in-flight claims
     private readonly DirtyChunkPicker _picker = new(manager);
 
+    // Which chunks go without a mesh while the GPU has no memory for all of them
+    private readonly MeshShortage _shortage = new(renderLists);
+
     // Which chunks are near enough to mesh their crystals and ore rocks
     private readonly ClusterReach _clusters = new();
 
@@ -133,6 +136,11 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
 
     internal void ApplyCompletedMeshes(Vector3[] foci)
     {
+        var now = Environment.TickCount64;
+        if (_shortage.IsRetryDue(now))
+            _shortage.Retry(foci, now,
+                () => opaqueGeometry?.TryMakeRoom(StreamingConfig.ShortageRetryRoomVertices) ?? true, MarkDirtyKey);
+
         // Drain into the reusable scratch to sort by distance to the nearest focus. Distances
         // are computed once on drain: the old per-compare DistanceSquared plus the sort lambda's
         // closure allocated every frame the queue was non-empty.
@@ -188,6 +196,22 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
                     && (appliedCount < StreamingConfig.MinMeshUploadsPerFrame
                         || Stopwatch.GetElapsedTime(started).TotalMilliseconds < timeBudget))
                 {
+                    if (!TryMakeRoom(meshData))
+                    {
+                        // No GPU memory: the far LOD makes room first, and this one is tried again next frame
+                        if (!_shortage.Miss(now))
+                        {
+                            _completedMeshQueue.Enqueue((pos, chunk, meshData, revision, seq));
+                            break;
+                        }
+
+                        if (!TryTakeRoom(foci, distSq, meshData))
+                        {
+                            manager.MeshBuffers.Return(meshData);
+                            _shortage.Wait(chunk);
+                            continue;
+                        }
+                    }
                     ApplyMesh(chunk, meshData);
                     appliedCount++;
                 }
@@ -213,6 +237,15 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         }
     }
 
+    // Takes the room for a mesh from chunks farther out
+    private bool TryTakeRoom(Vector3[] foci, float distSq, ChunkMeshData meshData)
+    {
+        for (var i = 0; i < StreamingConfig.ShortageMaxTakenPerMesh && _shortage.TakeFromFarther(foci, distSq); i++)
+            if (TryMakeRoom(meshData))
+                return true;
+        return false;
+    }
+
     // Reused across frames: finished mesh builds waiting for upload, with the distance the
     // upload budget sorts on. Cleared after every pass so it holds no chunk references at rest.
     private readonly List<(Vector3 pos, Chunk chunk, ChunkMeshData meshData, long revision, long seq, float distSq)> _applyScratch = new(64);
@@ -235,6 +268,27 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             StartMeshGeneration(key, pos, chunk);
         // Don't keep the chunk references alive between frames
         _picker.Clear();
+    }
+
+    /// <summary>Whether a mesh found no GPU memory since the last <see cref="TakeOutOfMemory"/>.</summary>
+    private bool _outOfMemory;
+
+    /// <summary>Whether a finished mesh had to wait for GPU memory since this was last asked.</summary>
+    internal bool TakeOutOfMemory()
+    {
+        var was = _outOfMemory;
+        _outOfMemory = false;
+        return was;
+    }
+
+    // Whether both pools hold the mesh, growing them when they must
+    private bool TryMakeRoom(ChunkMeshData meshData)
+    {
+        if (manager.Headless || ((opaqueGeometry?.TryMakeRoom(meshData.Vertices.Count) ?? true)
+                                 && (translucentGeometry?.TryMakeRoom(meshData.TranslucentVertices.Count) ?? true)))
+            return true;
+        _outOfMemory = true;
+        return false;
     }
 
     /// <summary>
@@ -621,6 +675,12 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
                 }
 
                 _immediateMeshes[i] = null;
+                if (!TryMakeRoom(meshData))
+                {
+                    manager.MeshBuffers.Return(meshData);
+                    _dirtyInbox.Enqueue(key);
+                    continue;
+                }
                 ApplyMesh(chunk, meshData);
 
                 // A build that started before this edit can still finish afterwards with its pre-edit
@@ -733,6 +793,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         DrainDirtyInbox();
         _picker.Pacer.Forget(key);
         _clusters.Forget(key);
+        _shortage.Forget(key);
         _dirtyChunks.Remove(key);
         // A chunk reloaded here later starts unheld: its first mesh must not wait on a hold made for this one
         _holds.Remove(key);
@@ -751,6 +812,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
 
         _dirtyInbox.Clear();
         _dirtyChunks.Clear();
+        _shortage.Clear();
         _holds.Clear();
         _heldDirty.Clear();
         _generatingMeshes.Clear();

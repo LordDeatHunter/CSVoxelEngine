@@ -2181,6 +2181,8 @@ public class World
     {
         FrameProfiler.Begin(ProfileSection.Lod);
         if (!_serverMode) _lodManager.DistantRadius = FarDistances.DistantRadius(GameSettings.FarDistance);
+        // Near chunks come first: the far land makes room for them
+        if (_chunkManager.TakeOutOfMemory()) _lodManager.ShedFarthest();
         _lodManager.Update(_chunkManager, deltaTime);
         FrameProfiler.End(ProfileSection.Lod);
     }

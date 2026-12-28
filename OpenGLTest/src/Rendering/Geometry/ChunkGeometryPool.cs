@@ -38,7 +38,8 @@ public readonly record struct GeometrySlice(int UnitOffset, int UnitCount, int V
 /// Where the driver has <c>GL_ARB_sparse_buffer</c> (<see cref="SparseBufferPages"/>) the vertex buffer reserves
 /// <see cref="SparseReserveFactor"/> times the starting size up front and backs only the used front with memory, so a
 /// grow commits the next <see cref="SparseStepUnits"/> in place: nothing is copied, no second buffer
-/// coexists with the first, and the VAO keeps its buffer (PERF.md F30). Without it, or past the reservation, the
+/// coexists with the first, and the VAO keeps its buffer (PERF.md F30). When there is no memory for the pages the pool
+/// stays as it is and <see cref="TryMakeRoom"/> says so. Without it the
 /// buffer is an immutable-size <c>glBufferStorage</c> allocation, so growing means allocating
 /// a bigger one and copying the old contents across on the GPU with <c>glCopyBufferSubData</c>.
 /// Either way every live slice keeps its unit offset, so no chunk has to be remeshed or re-uploaded and the
@@ -131,8 +132,15 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     public const int UploadPieceBytes = 64 * 1024;
 
     /// <summary>A sparse pool reserves this many times its starting units of address space (no memory until
-    /// committed): 4 GB of opaque vertices on a 4 GB card, so the pool can fill the card without ever copying.</summary>
+    /// committed), and at least <see cref="SparseMinReserveUnits"/>: it never grows past that.</summary>
     public const int SparseReserveFactor = 4;
+
+    /// <summary>The least a sparse pool reserves, 4 GB of vertices, more than a card that starts with the small pools has.</summary>
+    public const int SparseMinReserveUnits = 2 << 20;
+
+    /// <summary>Free units <see cref="Trim"/> leaves at a sparse pool's end, so that a pool whose use goes up and down a
+    /// little does not hand the same pages back and forth.</summary>
+    public const int SparseSlackUnits = 2 * SparseStepUnits;
 
     /// <summary>A sparse pool commits this many units per grow, 32 MB: with no copy to
     /// amortize, a small step keeps memory the view does not need off the card, and the driver zeroes the new pages in
@@ -147,10 +155,11 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     private int _indexedQuads;
     private int _drawSetChanges;
 
-    // Null for plain storage (no driver support, a refused reservation, or a pool grown past its reservation)
-    private SparseBufferPages? _sparse;
+    // Null for plain storage (no driver support or a refused reservation)
+    private readonly SparseBufferPages? _sparse;
     private readonly int _reserveUnits;
     private long _committedBytes;
+    private bool _toldFull;
 
     /// <param name="gl">The render thread's GL context.</param>
     /// <param name="initialUnits">Starting capacity in units; the pool grows from here on demand.</param>
@@ -159,22 +168,25 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     {
         _gl = gl;
         _name = name;
-        _allocator = new GeometryAllocator(initialUnits);
-        _reserveUnits = initialUnits * SparseReserveFactor;
+        _reserveUnits = Math.Max(initialUnits * SparseReserveFactor, SparseMinReserveUnits);
 
         // Created, not generated: CreateQuadIndices attaches to it by name before anything binds it
         Vao = gl.CreateVertexArray();
         _sparse = SparseBufferPages.TryCreate(gl);
-        if (_sparse == null || !TryReserveSparse(initialUnits))
+        if (_sparse == null || !TryReserveSparse(ref initialUnits))
         {
             _sparse = null;
             _vbo = CreateBuffer(initialUnits);
         }
+        _allocator = new GeometryAllocator(initialUnits);
 
         CreateQuadIndices(InitialIndexedQuads);
 
         RebindVao();
     }
+
+    /// <summary>Asked before a sparse pool grows, null for always: what may wait must not take the last of the card.</summary>
+    internal Func<bool>? MayGrow { get; init; }
 
     /// <summary>Whether the pool grows by committing pages in place rather than by copying (diagnostics).</summary>
     public bool IsSparse => _sparse != null;
@@ -183,7 +195,7 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// The capacity a sparse pool at <paramref name="capacity"/> units grows to so that <paramref name="units"/> more fit
     /// at its tail: one <paramref name="step"/> (or the request, when larger), clamped to the
     /// <paramref name="reserve"/>; null when the request does not fit in what is left of the reservation, and the pool
-    /// must grow by copying instead.
+    /// is full.
     /// </summary>
     public static int? SparseGrowTarget(int capacity, int units, int step, int reserve)
     {
@@ -231,8 +243,36 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// </summary>
     public void NoteDrawSetChange() => _drawSetChanges = unchecked(_drawSetChanges + 1);
 
+    /// <summary>The vertices <paramref name="units"/> hold, in MB (diagnostics).</summary>
+    internal static long Megabytes(int units) => (long)(VertexBytes(units) >> 20);
+
     /// <summary>Units a mesh of <paramref name="vertexCount"/> vertices occupies.</summary>
     public static int UnitsFor(int vertexCount) => (vertexCount + VerticesPerUnit - 1) / VerticesPerUnit;
+
+    /// <summary>
+    /// Makes sure the next <see cref="Upload"/> of up to <paramref name="vertexCount"/> vertices fits, growing the pool when
+    /// it must. False when the GPU has no memory left for that: the caller keeps what it shows and tries again later.
+    /// </summary>
+    public bool TryMakeRoom(int vertexCount)
+    {
+        var units = UnitsFor(vertexCount);
+        return units <= _allocator.LargestFreeBlock || TryGrow(units);
+    }
+
+    /// <summary>Hands the memory of a sparse pool's unused end back, down to <see cref="SparseSlackUnits"/>, for the other
+    /// pools and the render targets to use.</summary>
+    public void Trim()
+    {
+        if (_sparse == null) return;
+        var used = _allocator.Capacity - _allocator.FreeTail;
+        var target = (used + SparseStepUnits - 1) / SparseStepUnits * SparseStepUnits + SparseSlackUnits;
+        if (target >= _allocator.Capacity) return;
+        _allocator.Shrink(target);
+        var end = _sparse.RoundUp((long)VertexBytes(target));
+        _sparse.Release(_vbo, end, _committedBytes);
+        _committedBytes = end;
+        Log.WriteLine($"Chunk geometry pool '{_name}' shrank to {target} units ({VertexBytes(target) >> 20} MB vertices)");
+    }
 
     /// <summary>
     /// Copies one mesh of quads (<see cref="QuadIndices.Match"/>) into the pool and returns the slice it landed in. The
@@ -246,14 +286,8 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
         if (units <= 0)
             throw new ArgumentException("Refusing to allocate a pool slice for an empty mesh.", nameof(vertices));
 
-        if (!_allocator.TryAllocate(units, out var unit))
-        {
-            // A grow adds at least `units` contiguous units at the tail, so the retry cannot fail.
-            Grow(units);
-            if (!_allocator.TryAllocate(units, out unit))
-                throw new InvalidOperationException(
-                    $"Chunk geometry pool '{_name}' could not fit {units} units after growing.");
-        }
+        if (!TryMakeRoom(vertices.Length) || !_allocator.TryAllocate(units, out var unit))
+            throw new InvalidOperationException($"Chunk geometry pool '{_name}' has no memory for {units} units.");
 
         var quads = vertices.Length / QuadIndices.VerticesPerQuad;
         if (quads > _indexedQuads) CreateQuadIndices(Math.Max(_indexedQuads * 2, quads));
@@ -301,26 +335,37 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
 
     /// <summary>
     /// Reserves the sparse buffer at <see cref="SparseReserveFactor"/> times <paramref name="units"/> and commits the
-    /// first <paramref name="units"/>; false (nothing left behind) when the driver refuses the reservation.
+    /// first <paramref name="units"/>, or as many of them as there is memory for; false (nothing left behind) when the
+    /// driver refuses the reservation or there is not even memory for one step.
     /// </summary>
-    private bool TryReserveSparse(int units)
+    private bool TryReserveSparse(ref int units)
     {
         var sparse = _sparse!;
         var vbo = sparse.Reserve(sparse.RoundUp((long)VertexBytes(_reserveUnits)));
         if (vbo == 0) return false;
 
         _vbo = vbo;
-        CommitThrough(units);
+        while (!TryCommitThrough(units))
+        {
+            if (units <= SparseStepUnits)
+            {
+                _gl.DeleteBuffer(vbo);
+                return false;
+            }
+            units = Math.Max(SparseStepUnits, units / 2);
+        }
         return true;
     }
 
-    // Backs the sparse buffer's first `units` with memory; the range already committed stays as it is
-    private void CommitThrough(int units)
+    // Backs the sparse buffer's first `units` with memory; the range already committed stays as it is. False, with nothing
+    // changed, when there is no memory for them
+    private bool TryCommitThrough(int units)
     {
         var sparse = _sparse!;
         var end = Math.Min(sparse.RoundUp((long)VertexBytes(units)), sparse.RoundUp((long)VertexBytes(_reserveUnits)));
-        sparse.Commit(_vbo, _committedBytes, end);
+        if (!sparse.Commit(_vbo, _committedBytes, end)) return false;
         _committedBytes = Math.Max(_committedBytes, end);
+        return true;
     }
 
     /// <summary>
@@ -353,21 +398,31 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// <summary>
     /// Makes room for <paramref name="units"/> more contiguous units at the tail: a sparse pool commits its next
     /// pages in place (<see cref="SparseGrowTarget"/>), anything else copies into a buffer twice the size
-    /// (<see cref="CopyGrow"/>). Every live <see cref="GeometrySlice"/> keeps its offsets either way.
+    /// (<see cref="CopyGrow"/>). Every live <see cref="GeometrySlice"/> keeps its offsets either way. False, with nothing
+    /// changed, when a sparse pool has no memory or no reservation left.
     /// </summary>
-    private void Grow(int units)
+    private bool TryGrow(int units)
     {
         var oldUnits = _allocator.Capacity;
         using var zone = TraceRecorder.Zone("pool.grow");
-        if (_sparse != null && SparseGrowTarget(oldUnits, units, SparseStepUnits, _reserveUnits) is { } target)
+        if (_sparse == null)
         {
-            CommitThrough(target);
-            _allocator.Grow(target);
-            LogGrowth(target, "committed in place");
-            return;
+            CopyGrow(Math.Max(oldUnits * 2, oldUnits + units));
+            return true;
         }
 
-        CopyGrow(Math.Max(oldUnits * 2, oldUnits + units));
+        if (SparseGrowTarget(oldUnits, units, SparseStepUnits, _reserveUnits) is not { } target 
+            || MayGrow?.Invoke() == false || !TryCommitThrough(target))
+        {
+            if (!_toldFull) Log.WriteLine($"Chunk geometry pool '{_name}' is full: no GPU memory for it past {oldUnits} units ({VertexBytes(oldUnits) >> 20} MB vertices)");
+            _toldFull = true;
+            return false;
+        }
+
+        _toldFull = false;
+        _allocator.Grow(target);
+        LogGrowth(target, "committed in place");
+        return true;
     }
 
     private void LogGrowth(int newUnits, string how)
@@ -383,8 +438,7 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// Reallocates the buffer larger as plain storage and copies the old contents across on the GPU, so every
     /// live <see cref="GeometrySlice"/> keeps its offsets and stays valid. Costs one full-buffer
     /// copy with the old and the new buffer alive together, which can hitch a frame (6.5 s on a 4 GB card, F30); the
-    /// log line makes that visible in a perf capture. A sparse pool lands here only past its reservation, and stays
-    /// plain from then on.
+    /// log line makes that visible in a perf capture. Plain storage only.
     /// </summary>
     private void CopyGrow(int newUnits)
     {
@@ -401,7 +455,6 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
 
         _gl.DeleteBuffer(_vbo);
         _vbo = vbo;
-        _sparse = null;
 
         RebindVao();
         _allocator.Grow(newUnits);

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Runtime;
 using VoxelEngine.Chunks.Meshing;
+using VoxelEngine.Rendering;
 using VoxelEngine.Settings;
 using VoxelEngine.UI;
 
@@ -128,12 +129,15 @@ internal sealed class DevDiagnostics
     /// second. Shared by the interactive and the scripted update paths, so a VOXEL_DEBUG run logs
     /// the same numbers a player would see.
     /// </summary>
-    internal void LogDebugLine(double deltaTime, World? world)
+    internal void LogDebugLine(double deltaTime, World? world, RenderManager renderManager)
     {
         if (!debugEnabled) return;
 
         if (FrameProfiler.TryTakeSnapshotForConsole(out var profilerLine))
+        {
             Log.WriteLine(profilerLine);
+            Log.WriteLine(renderManager.DescribeMemory());
+        }
 
         debugLogTimer += deltaTime;
         if (debugLogTimer < 0.2) return;

@@ -822,6 +822,7 @@ public class Chunk : IDisposable
         HasSkyLight = meshData.HasSkyLight;
         PublishLight(meshData.Light);
         ReleaseSlices();
+        _meshDropped = false;
 
         if (meshData.Vertices.Count > 0)
         {
@@ -852,7 +853,7 @@ public class Chunk : IDisposable
 
     /// <summary>Whether the chunk draws all of itself: meshed, and done fading in if it has anything to draw (an empty
     /// chunk's fade never runs). The LOD steps aside for it then.</summary>
-    internal bool IsShownInFull => IsMeshed && (!(HasMesh || HasTranslucentMesh) || lifetime >= MAX_LIFETIME);
+    internal bool IsShownInFull => IsMeshed && !_meshDropped && (!(HasMesh || HasTranslucentMesh) || lifetime >= MAX_LIFETIME);
 
     /// <summary>The fade-in reached its end: the chunk's map hears that it shows in full.</summary>
     internal void EndFade() => _meshedIndex?.Set(this);
@@ -894,6 +895,19 @@ public class Chunk : IDisposable
             TranslucentSlice = null;
         }
         _translucentPool = null;
+    }
+
+    // Whether the mesh was given up for want of GPU memory (DropMesh)
+    private bool _meshDropped;
+
+    /// <summary>Gives the mesh up for a nearer chunk's while the GPU has no memory for both; the chunk draws nothing, and the
+    /// LOD may stand in for it, until the next <see cref="UpdateMesh"/>. The caller takes it off the render lists first.</summary>
+    internal void DropMesh()
+    {
+        ReleaseSlices();
+        HasWaterMesh = HasMirrorMesh = false;
+        _meshDropped = true;
+        _meshedIndex?.Set(this);
     }
 
     public void Dispose()

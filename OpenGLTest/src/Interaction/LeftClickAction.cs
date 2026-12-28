@@ -204,12 +204,13 @@ internal sealed class LeftClickAction
 
     /// <summary>
     /// What the HUD crosshair draws with this frame: the throw charge (the arms spread), the mined
-    /// block's break progress (0 in creative or with no target) and the hit marker's alpha.
+    /// block's break progress (0 in creative or with no target) and the hit marker's alpha, held full while the aim is on a
+    /// museum pedestal that would refuse the fossil part in hand.
     /// </summary>
     internal CrosshairState Crosshair =>
         new(Camera.ThrowCharge ?? 0f,
             Camera.IsCreative ? 0f : _isBreaking ? BreakProgress : Rails.IsMining ? Rails.Progress : StumpSplitProgress,
-            _hitMarker.Alpha);
+            _world.RightClick.Pedestal.RefusesAim(_world.LocalPlayer.LocalContext(), World.InteractionReach) ? 1f : _hitMarker.Alpha);
 
     // How far the axe has split the log on the aimed stump, 0..1: the blows taken plus the swing in flight toward the next
     private float StumpSplitProgress

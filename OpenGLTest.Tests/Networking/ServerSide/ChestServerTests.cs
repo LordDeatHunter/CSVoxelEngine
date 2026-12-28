@@ -516,6 +516,48 @@ public sealed class ChestServerTests : IDisposable
     }
 
     [Fact]
+    public void ACreativeDepositMakesOnlyWhatACreativePlayerLacksAndGivesASurvivalPlayerNothing()
+    {
+        var a = Connect("Alice");
+        var cell = PlaceChest(a);
+        var inventory = PlayerOf(a).Inventory;
+        var tool = ContentRegistry.RequireItem("iron_bucket").Id;
+        inventory.Add(Flint, 3);
+        Open(a, cell);
+        var chest = _world.Chests.Peek(cell.X, cell.Y, cell.Z)!;
+        void Answered(ChestMove move)
+        {
+            var answers = _inboxes[a].Answers;
+            Move(a, move);
+            TickUntil(() => _inboxes[a].Answers > answers, "the move was never answered");
+        }
+
+        // The server never let this client be creative: nothing is made and nothing is taken
+        Answered(ChestMove.CreativeDeposit(Flint, 10));
+        Answered(ChestMove.CreativeDeposit(tool, 1));
+        Assert.True(chest.IsEmpty);
+        Assert.Equal(3, inventory.CountFor(Flint));
+
+        // A creative player's own units go in first and the rest is made
+        PlayerOf(a).Creative = true;
+        Answered(ChestMove.CreativeDeposit(Flint, 2));
+        Assert.Equal((2, 1), (chest.CountOf(Flint), inventory.CountFor(Flint)));
+        Answered(ChestMove.CreativeDeposit(Flint, 10));
+        Assert.Equal((12, 0), (chest.CountOf(Flint), inventory.CountFor(Flint)));
+        Answered(ChestMove.CreativeDeposit(tool, 1));
+        Assert.Equal(tool, chest[1].Instance?.DefinitionId);
+        Assert.Equal(0, inventory.CountFor(tool));
+        Assert.Equal(12, _inboxes[a].Contents!.CountOf(Flint));
+
+        // A full chest takes nothing out of the inventory
+        var stone = ContentRegistry.RequireBlock("stone").Id;
+        for (var i = 0; i < chest.SlotCount; i++) chest.Set(i, new ChestSlot(stone, ChestConfig.MaxStack, null));
+        inventory.Add(Flint, 4);
+        Answered(ChestMove.CreativeDeposit(Flint, 4));
+        Assert.Equal((0, 4), (chest.CountOf(Flint), inventory.CountFor(Flint)));
+    }
+
+    [Fact]
     public void AMoveFromAPlayerWithNoOpenChestChangesNothingAndIsNotAnswered()
     {
         var a = Connect("Alice");
