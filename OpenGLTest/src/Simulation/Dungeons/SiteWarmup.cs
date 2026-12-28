@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.WorldGen.Ents;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Pyramids;
+using VoxelEngine.WorldGen.Shrines;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Structures.Dungeons;
 
@@ -51,6 +52,7 @@ internal sealed class SiteWarmup(StructureSearches searches, Action<int, int, in
     {
         foreach (var _ in DungeonPlacement.SitesNear(x, z, reach)) { }
         foreach (var _ in PyramidPlacement.SitesNear(x, z, reach)) { }
+        foreach (var _ in JungleShrinePlacement.SitesNear(x, z, reach)) { }
         foreach (var _ in GardenPlacement.SitesNear(x, z, reach)) { }
         for (var cellX = EntSites.CellOf(x - reach); cellX <= EntSites.CellOf(x + reach); cellX++)
         for (var cellZ = EntSites.CellOf(z - reach); cellZ <= EntSites.CellOf(z + reach); cellZ++)

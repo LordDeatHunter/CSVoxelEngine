@@ -22,6 +22,8 @@ public static class DinosaurSpawnConfig
     public const int DryRadiusBlocks = 3;
     public const int GroundRadiusBlocks = 2;
     public const int HeadroomBlocks = 6;
+    // How far from a jungle shrine's lower building the middle of one appears
+    public const int ShrineClearBlocks = 8;
 
     // --- How many: a group of each, its members within GroupSpreadBlocks, and no more of a kind than one group of it within
     // CrowdRadiusBlocks, nor more than MaxNearby of them all ---

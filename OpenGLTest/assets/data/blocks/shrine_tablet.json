@@ -1,0 +1,24 @@
+{
+  // A tablet over an offering bowl, carved with the number of stones the bowl wants: a dot is one, a bar is five. The state byte is
+  // the number less one (ShrineNumbers). Site-locked.
+  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
+  "name": "Number Tablet",
+  "model": { "parent": "block/cube_column", "textures": { "end": "shrine_tile", "side": "shrine_tablet_1" } },
+  "stages": [
+    { "parent": "block/cube_column", "textures": { "end": "shrine_tile", "side": "shrine_tablet_1" } },
+    { "parent": "block/cube_column", "textures": { "end": "shrine_tile", "side": "shrine_tablet_2" } },
+    { "parent": "block/cube_column", "textures": { "end": "shrine_tile", "side": "shrine_tablet_3" } },
+    { "parent": "block/cube_column", "textures": { "end": "shrine_tile", "side": "shrine_tablet_4" } },
+    { "parent": "block/cube_column", "textures": { "end": "shrine_tile", "side": "shrine_tablet_5" } },
+    { "parent": "block/cube_column", "textures": { "end": "shrine_tile", "side": "shrine_tablet_6" } },
+    { "parent": "block/cube_column", "textures": { "end": "shrine_tile", "side": "shrine_tablet_7" } },
+    { "parent": "block/cube_column", "textures": { "end": "shrine_tile", "side": "shrine_tablet_8" } },
+    { "parent": "block/cube_column", "textures": { "end": "shrine_tile", "side": "shrine_tablet_9" } }
+  ],
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true,
+  "hasItem": false,
+  "loot": "shrine_rubble"
+}

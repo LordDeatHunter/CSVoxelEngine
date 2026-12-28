@@ -28,6 +28,7 @@ using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Sky.Ground;
 using VoxelEngine.WorldGen.Sky.Wonders;
+using VoxelEngine.WorldGen.Shrines;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -125,6 +126,8 @@ internal static class ChunkTerrainFill
         if (ShipwreckConfig.Enabled)
             maxHeight = Math.Max(maxHeight,
                 ShipwreckSites.TopReaching((int)chunk.Position.X * Size, (int)chunk.Position.Z * Size));
+        maxHeight = Math.Max(maxHeight,
+            JungleShrinePlacement.TopReaching((int)chunk.Position.X * Size, (int)chunk.Position.Z * Size));
 
         // A chunk above the terrain still has water to fill when a body's surface reaches into it:
         // the sea reaches sea level, a lake its own level. A column that holds no water reports
@@ -784,6 +787,15 @@ internal static class ChunkTerrainFill
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.Pyramids);
+
+        // The jungle shrines the same way: whatever the way down runs through, its walls close it off
+        if (JungleShrinePlacement.Active)
+        {
+            var state = chunk.StateArray;
+            JungleShrinePlacement.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.JungleShrines);
 
         // The sky layers, into air only: a chunk straddling the cloud slab under a tall tree's reach
         StampSky(chunk, blocks, worldX0, lowerBoundY, worldZ0, stampGates, timer);

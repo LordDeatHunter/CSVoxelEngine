@@ -25,6 +25,7 @@ Every world has a waystone near its spawn. Most of the others stand in a small s
 Some of the big [places](/game/places) keep their own:
 
 - Every desert pyramid holds one sandstone waystone, which answers nobody until the pharaoh is dead.
+- Every jungle shrine has one at its lower end, by the way out into the underground jungle.
 - A volcano's dungeon has two.
 - Some abandoned outposts have one.
 

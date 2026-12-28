@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Pyramids;
+using VoxelEngine.WorldGen.Shrines;
 
 namespace VoxelEngine.Entities;
 
@@ -72,11 +73,13 @@ public sealed class MobCaps
     /// (<see cref="AllowsNaturalSpawn"/>) and fewer than <see cref="MobConfig.MobLocalCap"/> living hostile mobs stand
     /// within <see cref="MobConfig.MobLocalCapRadiusBlocks"/> of it, so one cave or island never fills with the
     /// whole world's share. A pack asks at its leader, so it stops growing once the spot is crowded. Nothing hostile spawns
-    /// naturally inside a desert pyramid, nor anything at all in a Lost Garden (<see cref="IsClosedToNature"/>): their
+    /// naturally inside a desert pyramid or a jungle shrine, nor anything at all in a Lost Garden (<see cref="IsClosedToNature"/>): their
     /// halls read as cave floor, but each raises only its own.</summary>
     public bool AllowsNaturalSpawnAt(Vector3 at)
     {
         if (!AllowsNaturalSpawn || PyramidPlacement.TryFindHolding(at, out _)) return false;
+        var (x, y, z) = at.BlockCell();
+        if (JungleShrinePlacement.TryFindHolding(x, y, z, out _)) return false;
         if (IsClosedToNature(at)) return false;
         var crowd = 0;
         for (var i = 0; i < _populations.Count; i++)

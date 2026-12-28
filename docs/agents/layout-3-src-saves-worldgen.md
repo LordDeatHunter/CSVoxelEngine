@@ -438,9 +438,17 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   with a tell, set off by a player's step, hurting mobs too; the darts in flight
         PyramidMobRules.cs     # GL-free: when the desert's surface mummies spawn (night, rarely day) and sink (day, outside a
                                #   pyramid, their leave spent)
+      Traps/                   # the traps the pyramids and the jungle shrines share, namespace VoxelEngine.Simulation.Traps
+        DartRows.cs, TrapDarts.cs  # a row that fires after its tell; the darts in flight and whom they hit
+        SpikeTiles.cs, SpikeBlocks.cs  # tiles that warn, thrust and draw back; the blocks a set of them is made of
+      Shrines/                 # the jungle shrines' living side (see "Jungle shrines" in layers-and-structures.md), namespace
+                               #   VoxelEngine.Simulation.Shrines
+        JungleShrineManager.cs # a record per visited shrine; the bowls' clicks, traps, nests, sinking doors, site lock, saves, wire
+        JungleShrineRecord.cs, ShrineBowls.cs  # what a world remembers of one; a stone passed from bowl to bowl
+      OpenedSites.cs           # a client's boxes of the conquered or opened sites, as the station snapshot carries them
       Scenes/                  # cutscenes, namespace VoxelEngine.Simulation.Scenes (see "Scenes" in player-systems.md)
         SceneStage.cs, Scene.cs  # takes players to watch camera shots, spares them, gives each back once; one scene's clock
-      SiteLocks.cs             # the world's one site lock over the pyramids and the Lost Gardens (ChunkManager.SiteLock) and
+      SiteLocks.cs             # the world's one site lock over the pyramids, Lost Gardens and jungle shrines (ChunkManager.SiteLock) and
                                #   its chest lock over the towers too (ChunkManager.ChestLock)
       Garden/                  # the Lost Gardens' rules, namespace VoxelEngine.Simulation.Garden (see "Lost Gardens" in
                                #   layers-and-structures.md)
@@ -522,6 +530,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         TowerBlockWriter.cs    # the capped writer past `unbreakable` (Chunk.CollapseWriteAt plus every edit-path hook): the
                                #   BT-4 doors and depleted piles (TryClear), BT-8's collapse (TryReplace, which spills a replaced
                                #   chest and tells the replaced hook, the collapse show); TowerWriteResult.cs is its answer
+                               #   and TowerWriteResults.cs says when one is settled
         TowerReadout.cs        # the look-at status line of a pile, a sealed door or the altar, and the altar's toasts
       TopplingTree.cs          # a felled tree: the wood TreeSupport finds cut off plus its canopy, meshed on a worker by
                                #   CellBatchMesher (one mesh per chunk it spans), dropped as a rigid body (FellBody), then popped out as drops
@@ -997,6 +1006,19 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         VolcanoRib.cs          # one rib: the piece it hangs on, its cells and the distance to it
         VolcanoCell.cs         # what an owned cell is stamped as: rock kinds, lava, air, chest, slab, wall, lights, chain
         VolcanoStamp.cs        # normal/probe post-strata owned volume writes and state reset
+      Shrines/                 # the jungle shrines (see "Jungle shrines" in layers-and-structures.md); namespace
+                               #   VoxelEngine.WorldGen.Shrines
+        JungleShrinePlacement.cs  # one shrine a square, the cached verdict, the exclusion questions, SitesNear, TryFindNearest
+        JungleShrineSite.cs    # a planned shrine: its frames, pieces and features, its cells by chunk, Front and Exit
+        ShrinePlanner.cs       # plans a square from a hall's wall up; raises the parts of a way that holds
+        ShrineRoute.cs, ShrineLand.cs  # the climb with its steps back; the rock, ground and water it asks about
+        ShrinePiece.cs, ShrinePart.cs, ShrineBox.cs, ShrineFrame.cs  # a room or passage, its kind, a box, a turned local frame
+        ShrineTemple.cs, ShrineTempleShape.cs  # the surface shrine: tiers, stair, chamber, what fell in and grew over; its sizes
+        ShrineGate.cs          # the lower shrine and its waystone room: where one fits, its walls, the dais
+        ShrineRooms.cs         # what stands in each room: traps, bowls and legend, treasure, nest; the doors
+        ShrineFeatures.cs, ShrineMask.cs, ShrineLair.cs, ShrineBeast.cs  # what the simulation needs of it: masks, nests, beasts
+        ShrineNumbers.cs       # the bowls' numbers and their stones at the start
+        ShrineCanvas.cs, ShrinePalette.cs  # the cells while it is built, packed by chunk; its block ids
       Pyramids/                # the desert pyramids (see "Desert pyramids" in layers-and-structures.md); namespace
                                #   VoxelEngine.WorldGen.Pyramids
         PyramidPlacement.cs    # one hashed candidate per cell, the cached site verdict, SitesNear, the exclusion box

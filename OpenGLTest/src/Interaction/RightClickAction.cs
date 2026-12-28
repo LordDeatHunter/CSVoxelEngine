@@ -358,8 +358,9 @@ internal sealed class RightClickAction
             return true;
         }
 
-        // A piece of a Lost Garden's puzzle, before the crouched placement: a sneaking click turns a dial back
-        if (_world.Puzzles.TryUse(player, maxDistance))
+        // A piece of a Lost Garden's puzzle or a jungle shrine's bowl, before the crouched placement: a sneaking click turns
+        // a dial, or passes a stone, the other way
+        if (_world.Puzzles.TryUse(player, maxDistance) || _world.Shrines.TryUse(player, maxDistance, _world.GetChunkManager()))
         {
             LocalPlayer.PunchSwing();
             _puzzleTouched = true;

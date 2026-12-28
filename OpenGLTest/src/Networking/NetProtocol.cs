@@ -871,8 +871,10 @@ public static class NetFraming
     /// <see cref="NetEntityKind.Triceratops"/>). A tamed animal's <see cref="NetBond"/> ends with what the chests it carries are
     /// called, a chest message names a cart, a mount or a cell (<see cref="ChestNetCodec"/>), and a rider's
     /// <see cref="NetIntentKind.MountRam"/> asks the mount to ram; an older peer would misread every tamed animal.
-    /// 267: all of the above.</summary>
-    public const int ProtocolVersion = 267;
+    /// 267: all of the above.
+    /// 268: the jungle shrines somebody opened (<see cref="Simulation.Shrines.JungleShrineManager"/>) in the station snapshot,
+    /// after the Lost Gardens; an older peer would misread the stations behind them.</summary>
+    public const int ProtocolVersion = 268;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

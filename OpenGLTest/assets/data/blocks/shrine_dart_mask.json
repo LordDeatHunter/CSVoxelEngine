@@ -1,0 +1,13 @@
+{
+  // A stone mask with an open mouth in a shrine's wall: a step on a pressure tile across from it and it spits a dart
+  // (Simulation/Traps). Told from the carved masks, whose teeth are shut. Site-locked.
+  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
+  "name": "Dart Mask",
+  "model": { "parent": "block/cube_column", "textures": { "end": "shrine_tile", "side": "shrine_dart_mask" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true,
+  "hasItem": false,
+  "loot": "shrine_rubble"
+}

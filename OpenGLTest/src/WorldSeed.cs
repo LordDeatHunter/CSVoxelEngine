@@ -228,6 +228,7 @@ public static class WorldSeed
         WorldGen.Coast.Wrecks.ShipwreckSites.ResetCache();
         WorldGen.Ents.EntSites.ResetCache();
         PyramidPlacement.ResetCache();
+        WorldGen.Shrines.JungleShrinePlacement.ResetCache();
         WaystonePlacement.ResetCache();
         TerrainPeaks.ResetCaches();
         EarthPillars.ResetCache();

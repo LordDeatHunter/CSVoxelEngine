@@ -1,0 +1,21 @@
+{
+  // Thick roots a fig has sent down a shrine's walls: flat against the full face behind them like cliff_vine, and climbed like it.
+  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
+  "name": "Strangler Roots",
+  "model": { "parent": "block/wall_vine", "textures": { "vine": "strangler_root" } },
+  "hardness": 1,
+  "flammable": true,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "light": { "passes": true },
+  "needsSupport": true,
+  "climbable": true,
+  "support": "attached",
+  "supportFullFace": true,
+  "facing": "horizontal",
+  "blocksSight": false,
+  "sfx": "hit_wood",
+  "hitbox": { "min": [0, 0, 0.875], "max": [1, 1, 1] }
+}

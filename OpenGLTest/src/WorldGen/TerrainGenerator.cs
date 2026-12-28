@@ -16,6 +16,7 @@ using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Monoliths;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Pyramids;
+using VoxelEngine.WorldGen.Shrines;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Scorch;
@@ -694,6 +695,7 @@ public static class TerrainGenerator
         var saltFlats = SaltFlats.Meets(minX, minZ, maxX, maxZ);
         var earthPillars = EarthPillars.MayReachChunk(chunkX, chunkZ);
         var pyramids = PyramidPlacement.MayReachChunk(chunkX, chunkZ);
+        var shrines = JungleShrinePlacement.MeetsSurface(minX, minZ, maxX, maxZ);
         var ergCore = TerrainErg.IsCore(chunkX, chunkZ);
 
         for (var x = firstX; x <= lastX; x++)
@@ -1015,6 +1017,14 @@ public static class TerrainGenerator
                     if (funkWeight is not null) funkWeight[i] = 0f;
                 }
 
+                // A jungle shrine stands on ground eased to its level, which no cave mouth or funky form breaks
+                var onShrine = shrines && JungleShrinePlacement.Shape((int)worldX, (int)worldZ, ref heights[i]);
+                if (onShrine)
+                {
+                    bed[i] = heights[i];
+                    if (funkWeight is not null) funkWeight[i] = 0f;
+                }
+
                 // The sea cliff coast's strength here, for its carver (SeaCliffColumns.Build after the loop)
                 var seaCliff = SeaCliffs.Region(worldX, worldZ, oceanWeight);
                 if (seaCliff > 0f)
@@ -1033,7 +1043,7 @@ public static class TerrainGenerator
                 if (scorch > 0f && lavaPool[i]) entrance[i] = 0f;
                 // Nor under an oasis's lush ground, where it would drain the pond or pit the green ring
                 entrance[i] *= 1f - oasisLush;
-                if (onPyramid) entrance[i] = 0f;
+                if (onPyramid || onShrine) entrance[i] = 0f;
                 // Nor in a hot spring's, an oil pool's or a salt flat's footprint, where it would drain the bowl or pit the pan
                 if (poolGuard) entrance[i] = 0f;
                 // Nor on a wide beach
@@ -1114,7 +1124,7 @@ public static class TerrainGenerator
     /// zero) gives the canyon line, a rarity mask makes ravines finite segments and fades their
     /// ends out, and the parabolic profile gives steep walls with a rounded floor.
     /// </summary>
-    private static int RavineDepthAt(float x, float z)
+    internal static int RavineDepthAt(float x, float z)
     {
         var mask = MathUtils.SmoothStep(
             WorldGenerationConfig.RavineMaskStart,

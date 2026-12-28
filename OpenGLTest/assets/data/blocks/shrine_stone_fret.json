@@ -1,0 +1,10 @@
+{
+  // Shrine stone with the stepped spiral all round, the band that runs along the shrine's edges. Site-locked like the plain stone.
+  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
+  "name": "Fretted Shrine Stone",
+  "model": { "parent": "block/cube_column", "textures": { "end": "shrine_tile", "side": "shrine_stone_fret" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true
+}

@@ -4,6 +4,7 @@ using System.Threading;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Pyramids;
+using VoxelEngine.WorldGen.Shrines;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Structures.Dungeons;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -151,7 +152,8 @@ public static class RailNodes
         if (VolcanoSites.IntersectsOwnedBox(minX, node.BedY - 2, minZ, maxX, node.BedY + StationLayout.Height + 1, maxZ))
             return false;
         if (DungeonPlacement.Meets(minX, node.BedY - 2, minZ, maxX, node.BedY + StationLayout.Height + 1, maxZ)) return false;
-        if (PyramidPlacement.Meets(minX, minZ, maxX, maxZ)) return false;
+        if (PyramidPlacement.Meets(minX, minZ, maxX, maxZ)
+            || JungleShrinePlacement.Meets(minX, node.BedY - 2, minZ, maxX, node.BedY + StationLayout.Height + 1, maxZ)) return false;
         return !OutpostSites.NearDen(node.X, node.BedY, node.Z) && !OutpostSites.NearUnderJungle(node.X, node.BedY, node.Z, 24);
     }
 

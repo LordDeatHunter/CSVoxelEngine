@@ -302,6 +302,13 @@ internal sealed class MobDirector
                 (cell, target) => _world.Edits.RemoveBlock(cell, ContextOf(target), predicted: false));
         }
 
+        // The jungle shrines: stones pass between their bowls, their doors sink, their traps go off and their nests stir
+        if (!_clientMode)
+        {
+            _world.Shrines.Update((float)deltaTime, _chunkManager, _mobTargets, _world.Mobs);
+            BillLocalPlayer(_world.Shrines.DamageDealtThisFrame);
+        }
+
         _restorer?.Update((float)deltaTime, _world.Puzzles, _world.Sounds);
         _quench?.Update(_world.Sounds);
 

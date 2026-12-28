@@ -82,6 +82,18 @@ are **cracked**: behind those lie sealed tombs with chests. Some walls are hollo
 The pharaoh waits in the burial chamber. When he falls, the treasury opens. It always holds a
 [sealed retort](/game/items/sealed_retort), which is what [steel](/game/metalworking) needs.
 
+## Jungle shrine
+
+A stepped shrine of overgrown stone in the jungle. Stairs start in the dark chamber on top and wind down 90 to 180 blocks, past dart masks,
+spikes and nests, to the underground jungle.
+
+Near the bottom three bowls of stones stand under tablets with a number: a dot is one, a bar is five. Click a bowl to pass one of its stones to the next bowl, or sneak and click to
+pass it back. When every bowl holds as many stones as its tablet says, the doors sink and stay open for good. The treasure room behind
+them holds gold, gems and an orb or a ring, and once in a long while a [giant banana peel](/game/items/giant_banana_peel).
+
+The way ends at a waystone in a lower shrine that opens into the underground jungle. You can also walk in from there and use the waystone, but
+the doors to the treasure only open from the bowls' side. The walls cannot be mined before that.
+
 ## Volcano dungeon
 
 A [volcano](/game/biomes#charred)'s crater drops into a shaft, and stairs lead down through three floors: a gate hall, a

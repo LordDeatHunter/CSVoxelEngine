@@ -67,7 +67,7 @@ purpose). When you change code, edit the doc section that owns it (and nothing e
 | Threading model, state byte, edit-path hooks, fluid/gravity/TNT, random ticks, worldgen invariants, far LOD | `architecture-and-worldgen.md` | `edit-path-checklist` |
 | Dedicated server, world sources, wire protocol, intents, client, chat | `multiplayer.md` | |
 | Biomes, terrain shape, water bodies, snow, scenery, cave biomes | `biomes.md` | `biome-worldgen` |
-| Realm layers (hell, sky), structures, ruins, buried dungeons, desert pyramids, waystone satellites, spider dens | `layers-and-structures.md` | `biome-worldgen` |
+| Realm layers (hell, sky), structures, ruins, buried dungeons, desert pyramids, jungle shrines, waystone satellites, spider dens | `layers-and-structures.md` | `biome-worldgen` |
 | Mob base and shared rules, spawn pacing, slime, goblin, wildlife (deer, boar, crow, dragonfly) | `entities.md` | |
 | Hell, sky, cave mobs, flying rules, the volcano dungeon's mobs and Magma Elemental, the desert pyramid's mummies and pharaoh, the Lost Garden's bosses, dinosaurs, crawlers (spiders, scorpion) | `realm-mobs.md` | |
 | Railway: track laying, the graph, carts, riding, drives, saves, the wire, worldgen's entry point | `railway.md` | |

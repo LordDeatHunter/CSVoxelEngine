@@ -6,6 +6,7 @@ using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Mires;
 using VoxelEngine.WorldGen.Pyramids;
+using VoxelEngine.WorldGen.Shrines;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees;
@@ -47,6 +48,7 @@ internal static class DistantTerrainFill
         if (WorldGenerationConfig.TowersEnabled && y0 <= TowerPlacement.TopReaching(x0, z0))
             TowerPlacement.Stamp(blocks, ref state, x0, y0, z0);
         if (WorldSeed.Profile == WorldGenProfile.Dynamic) PyramidPlacement.Stamp(blocks, ref state, x0, y0, z0);
+        JungleShrinePlacement.Stamp(blocks, ref state, x0, y0, z0);
         if (ChunkTerrainFill.InSkyLayers(y0)) ChunkTerrainFill.StampSky(chunk, blocks, x0, y0, z0);
 
         chunk.Storage = ChunkBlocks.FromDense(blocks);

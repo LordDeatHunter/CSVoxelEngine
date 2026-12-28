@@ -180,6 +180,9 @@ public sealed class MapPins
             else if (mark.Dungeon == DungeonDiscovery.GardenMark)
                 _places.Add(new MapPin(MapPinKind.Dungeon, new Vector2(mark.X + 0.5f, mark.Z + 0.5f), 0f,
                     DungeonDiscovery.GardenLabel, DungeonDiscovery.GardenMark));
+            else if (mark.Dungeon == DungeonDiscovery.ShrineMark)
+                _places.Add(new MapPin(MapPinKind.Dungeon, new Vector2(mark.X + 0.5f, mark.Z + 0.5f), 0f,
+                    DungeonDiscovery.ShrineLabel, DungeonDiscovery.ShrineMark));
             else if (DungeonRegistry.All.FirstOrDefault(s => s.Name == mark.Dungeon) is { MapIcon: { } icon } spec)
                 _places.Add(new MapPin(MapPinKind.Dungeon, new Vector2(mark.X + 0.5f, mark.Z + 0.5f), 0f, spec.MapLabel, icon));
         }

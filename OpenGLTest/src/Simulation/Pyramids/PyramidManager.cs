@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
@@ -11,6 +10,7 @@ using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Tower;
+using VoxelEngine.Simulation.Traps;
 using VoxelEngine.WorldGen.Pyramids;
 
 namespace VoxelEngine.Simulation.Pyramids;
@@ -37,10 +37,10 @@ namespace VoxelEngine.Simulation.Pyramids;
 public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? caveMobs)
 {
     private readonly Dictionary<(int, int), PyramidRecord> _records = [];
-    private readonly MobMissiles _darts = new();
+    private readonly TrapDarts _darts = new();
     private readonly List<Mob> _nearMobs = [];
     // A client's mirror: the conquered pyramids' boxes (a client cannot place a pyramid, it has no seed)
-    private readonly List<ConqueredBox> _mirror = [];
+    private readonly OpenedSites _mirror = new();
     private float _scanTimer;
 
     /// <summary>Every tracked pyramid.</summary>
@@ -78,9 +78,7 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
     {
         if (writer != null) return PyramidPlacement.TryFindHolding(x, y, z, out var site) && !IsConquered(site.Key);
         // A client: a site-locked block stands only in a pyramid, so one outside every conquered box is locked
-        foreach (var box in _mirror)
-            if (box.Holds(x, y, z)) return false;
-        return true;
+        return !_mirror.Holds(x, y, z);
     }
 
     /// <summary>Whether the pyramid of <paramref name="key"/> is conquered.</summary>
@@ -117,7 +115,7 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
             DamageDealtThisFrame += record.Traps!.Update(deltaTime, chunks, targets, _nearMobs, _darts,
                 room => RaiseRoom(record, room));
         }
-        UpdateDarts(deltaTime, chunks, targets);
+        DamageDealtThisFrame += _darts.Update(deltaTime, chunks, targets, _nearMobs);
     }
 
     /// <summary>A pharaoh raised its crook: the sarcophagi of its chamber still asleep rise; true when any did.</summary>
@@ -225,7 +223,7 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
         {
             var (x, y, z) = record.SealLeft[i];
             var result = writer.TryClear(x, y, z, PyramidPalette.Seal);
-            if (result is TowerWriteResult.Written or TowerWriteResult.Gone) record.SealLeft.RemoveAt(i);
+            if (result.IsSettled()) record.SealLeft.RemoveAt(i);
         }
     }
 
@@ -295,30 +293,6 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
         return true;
     }
 
-    // Darts strike the first player they touch (MobMissiles) or the first mob, each dropped then
-    private void UpdateDarts(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets)
-    {
-        _darts.Update(deltaTime, chunks, targets);
-        foreach (var hit in _darts.Hits)
-        {
-            var eye = hit.Target.Eye;
-            if (hit.Target.TakeHit(hit.Damage, HitKind.Projectile, new Vector3(eye.X - hit.Position.X, 0f, eye.Z - hit.Position.Z),
-                    2f, 0f, "a dart trap"))
-                DamageDealtThisFrame += hit.Damage;
-        }
-        for (var i = _darts.Flying.Count - 1; i >= 0; i--)
-        {
-            var dart = _darts.Flying[i];
-            foreach (var mob in _nearMobs)
-            {
-                if (mob.IsDying || mob.IsAmbient || !mob.OverlapsBox(dart.Position, ThrownProjectile.HalfExtent)) continue;
-                mob.TakeDamage(PyramidConfig.DartDamage);
-                _darts.Drop(i);
-                break;
-            }
-        }
-    }
-
     private void CollectMobs(PyramidSite site, IReadOnlyList<Mob> mobs)
     {
         foreach (var mob in mobs)
@@ -384,51 +358,23 @@ public sealed class PyramidManager(TowerBlockWriter? writer, CaveMobManager? cav
     /// client needs for the lock.</summary>
     internal void WriteNet(PacketWriter writer)
     {
-        var count = 0;
+        List<((int, int, int), (int, int, int))> boxes = [];
         foreach (var record in _records.Values)
-            if (record.Conquered) count++;
-        count = Math.Min(count, StationNetCodec.MaxEntries);
-        writer.Write(count);
-        foreach (var record in _records.Values)
-        {
-            if (!record.Conquered) continue;
-            if (count-- == 0) break;
-            var box = ConqueredBox.Of(record.Site);
-            StationNetCodec.WriteCell(writer, box.MinX, box.MinY, box.MinZ);
-            StationNetCodec.WriteCell(writer, box.MaxX, box.MaxY, box.MaxZ);
-        }
+            if (record.Conquered) boxes.Add(BoxOf(record.Site));
+        OpenedSites.Write(writer, boxes);
     }
 
-    /// <summary>Replaces a client's mirror with the conquered pyramids of a snapshot written by <see cref="WriteNet"/>. An
-    /// empty or inverted box is refused as malformed.</summary>
-    internal void ReadNet(PacketReader reader)
-    {
-        _mirror.Clear();
-        var count = StationNetCodec.ReadCount(reader);
-        for (var i = 0; i < count; i++)
-        {
-            var (x0, y0, z0) = StationNetCodec.ReadCell(reader);
-            var (x1, y1, z1) = StationNetCodec.ReadCell(reader);
-            if (x1 < x0 || y1 < y0 || z1 < z0) throw new InvalidDataException("pyramid snapshot with an inverted box");
-            _mirror.Add(new ConqueredBox(x0, y0, z0, x1, y1, z1));
-        }
-    }
+    /// <summary>Replaces a client's mirror with the conquered pyramids of a snapshot written by <see cref="WriteNet"/>.</summary>
+    internal void ReadNet(PacketReader reader) => _mirror.Read(reader);
 
     /// <summary>The conquered boxes a client mirrors (tests).</summary>
     internal int MirroredCount => _mirror.Count;
 
-    /// <summary>A conquered pyramid's box as a client sees it: the footprint and the portico, from the crypt's floor to the
-    /// summit.</summary>
-    private readonly record struct ConqueredBox(int MinX, int MinY, int MinZ, int MaxX, int MaxY, int MaxZ)
+    // A conquered pyramid's box as a client sees it: the footprint and the portico, from the crypt's floor to the summit
+    private static ((int, int, int) Min, (int, int, int) Max) BoxOf(PyramidSite site)
     {
-        public bool Holds(int x, int y, int z) =>
-            x >= MinX && x <= MaxX && y >= MinY && y <= MaxY && z >= MinZ && z <= MaxZ;
-
-        public static ConqueredBox Of(PyramidSite site)
-        {
-            var r = site.HalfWidth + PyramidShape.PorchDepth + 1;
-            return new ConqueredBox(site.CenterX - r, site.BottomY, site.CenterZ - r, site.CenterX + r,
-                Math.Max(site.TopY, site.BaseY + PyramidShape.LintelRise), site.CenterZ + r);
-        }
+        var r = site.HalfWidth + PyramidShape.PorchDepth + 1;
+        return ((site.CenterX - r, site.BottomY, site.CenterZ - r),
+            (site.CenterX + r, Math.Max(site.TopY, site.BaseY + PyramidShape.LintelRise), site.CenterZ + r));
     }
 }

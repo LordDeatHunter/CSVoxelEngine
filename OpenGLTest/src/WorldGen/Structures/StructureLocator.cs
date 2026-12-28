@@ -5,6 +5,7 @@ using VoxelEngine.Chunks.Sources;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Pyramids;
+using VoxelEngine.WorldGen.Shrines;
 using VoxelEngine.WorldGen.Sky.Caves;
 using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Sky.Islands;
@@ -279,6 +280,25 @@ public static class StructureLocator
         var dx = (double)mouthX - x;
         var dz = (double)mouthZ - z;
         location = new StructureLocation(mouthX, site.BaseY, mouthZ, landX, ground + 1, landZ, Math.Sqrt(dx * dx + dz * dz));
+        return true;
+    }
+
+    /// <summary>
+    /// The jungle shrine nearest column (<paramref name="x"/>, <paramref name="z"/>) within <paramref name="maxRings"/> of its
+    /// placement cells (<see cref="JungleShrinePlacement.TryFindNearest"/>), or false when there is none: the ground before
+    /// its front stairs, where the teleport lands too. One an imported map in <paramref name="source"/> covers is skipped.
+    /// Pure and thread-safe.
+    /// </summary>
+    public static bool TryFindShrine(int x, int z, int maxRings, out StructureLocation location, IWorldSource? source = null)
+    {
+        location = default;
+        if (!JungleShrinePlacement.TryFindNearest(x, z, maxRings, out var site,
+                source == null ? null : s => Covers(source, s.Bounds.MinX, s.Bounds.MinZ, s.Bounds.MaxX, s.Bounds.MaxZ)))
+            return false;
+        var (frontX, frontY, frontZ) = site.Front;
+        var (dx, dz) = ((double)frontX - x, (double)frontZ - z);
+        location = new StructureLocation(frontX, frontY, frontZ, frontX, RuinPlacement.HeightAt(frontX, frontZ) + 1, frontZ,
+            Math.Sqrt(dx * dx + dz * dz));
         return true;
     }
 

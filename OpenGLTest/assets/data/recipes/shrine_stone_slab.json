@@ -1,0 +1,9 @@
+{
+  "result": "block/shrine_stone_slab",
+  "station": "block/workbench",
+  "upgrade": "saw",
+  "count": 2,
+  "ingredients": [
+    { "item": "block/shrine_stone", "count": 1 }
+  ]
+}

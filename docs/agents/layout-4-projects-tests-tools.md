@@ -147,7 +147,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window), only 
   Simulation/                  # the main-thread simulations: fluids, gravity, fire, leaf decay, random ticks, drops, kilns, casting,
                                #   managers of mobs; a folder per feature: Arcana/, Caves/, Charcoal/, Chests/, Dens/, Drying/,
                                #   Dungeons/, Ents/, Fire/, Fishing/, Fluids/, Garden/, Igloos/, Leatherwork/, Logistics/, Maps/,
-                               #   Power/, Pyramids/, Scenes/, Smithing/, Swarms/, Tower/, Weathering/
+                               #   Power/, Pyramids/, Scenes/, Shrines/, Smithing/, Swarms/, Tower/, Weathering/
   UI/                          # the inventory's moves and rooms, settings, menus, the guide's discoveries, waystones, waypoints
   VisualTest/                  # every shipped visual scenario parses
   Weather/                     # weather
@@ -387,6 +387,7 @@ tools/                                # asset generators: models, animation clip
   generate-papyrus-art.py             # placeholder papyrus plant tiles, papyrus, papyrus paper and waystone scroll icons; USER_TODO.md; --check
   generate-wooden-bucket-art.py       # placeholder wooden bucket icon, recolored from the iron one; USER_TODO.md; --check
   generate-magnifying-glass-art.py    # placeholder magnifying glass icon; USER_TODO.md; --check
+  generate-jungle-shrine-art.py       # placeholder jungle shrine tiles, the offering bowls' models and the map icon; USER_TODO.md
   generate-jungle-river-art.py        # placeholder river country tiles (flowers, taro, fan palm, hyacinth, mossy log) and
                                       #   taro and orchid tea icons; USER_TODO.md
   generate-beach-art.py               # placeholder beach tiles (coconut palm, shells, starfish, driftwood, seaweed, frond,

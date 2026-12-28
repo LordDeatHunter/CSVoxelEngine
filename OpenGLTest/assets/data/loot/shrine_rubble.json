@@ -1,0 +1,6 @@
+{
+  // A shrine's fittings (a trap tile, a mask, a tablet, a bowl) mined after its door has opened break into plain shrine stone
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "block/shrine_stone" } ] }
+  ]
+}

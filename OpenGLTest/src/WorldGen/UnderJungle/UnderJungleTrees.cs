@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
+using VoxelEngine.WorldGen.Shrines;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Logics;
 using VoxelEngine.WorldGen.Trees.Shape;
@@ -97,7 +98,7 @@ internal static class UnderJungleTrees
             var x = squareX * cell + LargeMargin + (int)(SplitMix64.Unit(hash, 1 + 2 * i) * (cell - 2 * LargeMargin));
             var z = squareZ * cell + LargeMargin + (int)(SplitMix64.Unit(hash, 2 + 2 * i) * (cell - 2 * LargeMargin));
             var column = UnderJungleLand.ColumnAt(x, z);
-            if (!IsFooting(column, x, z, 2)) continue;
+            if (!IsFooting(column, x, z, 2) || JungleShrinePlacement.MeetsGate(x - LargeMargin, z - LargeMargin, x + LargeMargin, z + LargeMargin)) continue;
             // The tree's own rolled height, its crown included, has to fit under the roof over its trunk
             var height = GnarledTreePlan.HeightOf(TreeGrower.TreeEnergyAt(species, x, column.Floor, z, WorldGenerationConfig.Seed))
                          + species.LeafReach;
@@ -122,6 +123,7 @@ internal static class UnderJungleTrees
         // Few in the plains, many round water, pillars and in thickets
         if (SplitMix64.Unit(hash, 0) >= UnderJungleConfig.SmallTreeChance * (0.4f + 1.4f * column.Thicket / 255f)) return null;
         if (!IsFooting(column, x, z, 1) || column.Roof - column.Floor < SmallHeadroom) return null;
+        if (JungleShrinePlacement.MeetsGate(squareX * cell, squareZ * cell, (squareX + 1) * cell - 1, (squareZ + 1) * cell - 1)) return null;
         if (TreeSpeciesRegistry.TryGet(SmallSpecies) is not { } species) return null;
         var large = Large.GetOrAdd((Square(x, UnderJungleConfig.LargeTreeCell), Square(z, UnderJungleConfig.LargeTreeCell)), BuildLargeFor);
         if (large != null && large.Cells.Contains(CellKey.Pack(x, column.Floor, z))) return null;

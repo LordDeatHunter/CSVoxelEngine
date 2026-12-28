@@ -1,0 +1,10 @@
+{
+  // Shrine stone the jungle has grown over: the shrine's outer steps and its damp corners. Site-locked like the plain stone.
+  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
+  "name": "Mossy Shrine Stone",
+  "model": { "parent": "block/cube_bottom_top", "textures": { "top": "deep_moss", "bottom": "shrine_stone", "side": "shrine_stone_mossy" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true
+}

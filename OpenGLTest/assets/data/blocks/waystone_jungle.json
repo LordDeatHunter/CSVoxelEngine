@@ -1,0 +1,29 @@
+{
+  // Serpent Waystone: the one waystone of a jungle shrine, on the dais of the room at the bottom of its way down (ShrineRooms). A stela
+  // under a serpent's crown, a model of its own; otherwise the Mossy Waystone's twin (waystone_surface.json): a right-click discovers it
+  // and its upper half (waystone_jungle_upper) stands above it. Its facing is the way out into the underground jungle. Site-locked.
+  // Worldgen only. Its name follows "Shrine of {name}". Placeholder tiles (USER_TODO.md).
+  "name": "Serpent Waystone",
+  "description": "Right-click to discover it. From a discovered waystone you can travel to any other one that has been discovered.",
+  "model": { "parent": "block/waystone_jungle", "textures": { "stone": "waystone_jungle_stone", "runes": "waystone_jungle_runes" } },
+  "emissive": { "strength": 1.5, "tiles": ["waystone_jungle_runes"] },
+  "upperHalf": "block/waystone_jungle_upper",
+  "facing": "horizontal",
+  "hardness": 30,
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "light": { "emission": 7, "color": [70, 240, 190] },
+  "castsAO": false,
+  "hasItem": false,
+  "loot": "waystone",
+  "waystone": true,
+  "waystoneName": "Shrine of {name}",
+  "siteLocked": true,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.03125, 0.0, 0.03125], "max": [0.96875, 0.1875, 0.96875] },
+    { "min": [0.125, 0.1875, 0.125], "max": [0.875, 0.375, 0.875] },
+    { "min": [0.1875, 0.375, 0.3125], "max": [0.8125, 1.0, 0.6875] }
+  ]
+}

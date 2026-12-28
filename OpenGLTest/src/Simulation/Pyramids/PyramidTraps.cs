@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
-using VoxelEngine.Content;
 using VoxelEngine.Entities;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Tower;
+using VoxelEngine.Simulation.Traps;
 using VoxelEngine.WorldGen.Pyramids;
 
 namespace VoxelEngine.Simulation.Pyramids;
@@ -15,11 +15,10 @@ namespace VoxelEngine.Simulation.Pyramids;
 /// One pyramid's traps at work, on the authoritative side (<see cref="PyramidManager"/>). A player's step sets them off
 /// (a mob's never does, but a mob caught in one is hurt like a player); each has a tell before it bites:
 /// <list type="bullet">
-/// <item>a dart hall's pressure tile: after <see cref="PyramidConfig.DartTellSeconds"/> its row's wall trap shoots a dart
-/// across the hall at chest height (a missile every client sees), then rests for <see cref="PyramidConfig.DartRearmSeconds"/>;</item>
-/// <item>a spike tile: it turns armed (its rattle-and-dust tile) for <see cref="PyramidConfig.SpikeTellSeconds"/>, then the
-/// spikes stand in the cell over it (a block whose contact hurts) for <see cref="PyramidConfig.SpikeUpSeconds"/>, then
-/// sink and the tile rests;</item>
+/// <item>a dart hall's pressure tile: after <see cref="TrapConfig.DartTellSeconds"/> its row's wall trap shoots a dart
+/// across the hall at chest height (a missile every client sees), then rests for <see cref="TrapConfig.DartRearmSeconds"/> (<see cref="DartRows{TRow}"/>);</item>
+/// <item>a spike tile: it turns armed (its rattle-and-dust tile), then the spikes stand in the cell over it, then sink
+/// (<see cref="SpikeTiles"/>);</item>
 /// <item>a cracked tile over a crumbling floor's pit gives way <see cref="PyramidConfig.CrumbleSeconds"/> after the first
 /// step, dropping whoever stands there onto the spikes below;</item>
 /// <item>a sand room's first step wakes its sarcophagi at once and, after <see cref="PyramidConfig.SandTellSeconds"/>, opens
@@ -35,16 +34,14 @@ namespace VoxelEngine.Simulation.Pyramids;
 /// </summary>
 internal sealed class PyramidTraps(PyramidRecord record, TowerBlockWriter writer, Action<string, Vector3>? playSound = null)
 {
-    private readonly Dictionary<(int Room, int Row), float> _darts = [];
-    private readonly Dictionary<(int X, int Y, int Z), SpikeCycle> _spikes = [];
+    private readonly DartRows<(int Room, int Row)> _darts = new();
+    private readonly SpikeTiles _spikes = new(new SpikeBlocks(PyramidPalette.SpikeTrap, PyramidPalette.SpikeTrapArmed,
+        PyramidPalette.Spikes), writer, playSound);
     private readonly Dictionary<(int X, int Y, int Z), float> _crumbles = [];
     private readonly Dictionary<int, SandRun> _sand = [];
     private readonly Dictionary<int, BoulderRoll> _boulders = [];
-    private readonly Dictionary<Mob, float> _spikeHits = [];
     private readonly List<(int X, int Y, int Z)> _keys = [];
     private readonly List<int> _rooms = [];
-    private readonly List<(int Room, int Row)> _rows = [];
-    private static readonly ushort DartItemId = ContentRegistry.RequireItem("flint_arrow").Id;
 
     private PyramidFeatures Features => record.Site.Features;
 
@@ -54,14 +51,14 @@ internal sealed class PyramidTraps(PyramidRecord record, TowerBlockWriter writer
     /// <paramref name="darts"/>. Returns the damage it dealt to players.
     /// </summary>
     internal int Update(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets, IReadOnlyList<Mob> mobs,
-        MobMissiles darts, Action<int> sandSprung)
+        TrapDarts darts, Action<int> sandSprung)
     {
         foreach (var target in targets)
             Step(chunks, target, sandSprung);
 
         var dealt = 0;
-        TickDarts(deltaTime, darts);
-        TickSpikes(deltaTime, chunks, mobs);
+        _darts.Update(deltaTime, row => Fire(Features.Site.Layout.Rooms[row.Room], row.Row, darts));
+        _spikes.Update(deltaTime, chunks, mobs, record.Site.Holds);
         TickCrumbles(deltaTime);
         TickSand(deltaTime);
         dealt += TickBoulders(deltaTime, targets, mobs);
@@ -83,12 +80,11 @@ internal sealed class PyramidTraps(PyramidRecord record, TowerBlockWriter writer
         {
             case PyramidRoomKind.DartHall when id == PyramidPalette.PressureTile:
                 for (var row = 0; row < PyramidRoomCells.DartRows.Length; row++)
-                    if (PyramidRoomCells.DartRows[row].A == a && _darts.TryAdd((room.Index, row), PyramidConfig.DartTellSeconds))
+                    if (PyramidRoomCells.DartRows[row].A == a && _darts.TrySetOff((room.Index, row)))
                         Sound(SfxLibrary.TrapClickGroup, (x, y, z));
                 break;
-            case PyramidRoomKind.SpikeHall when id == PyramidPalette.SpikeTrap || id == PyramidPalette.SpikeTrapArmed:
-                if (_spikes.TryAdd((x, y, z), new SpikeCycle(SpikePhase.Arming, PyramidConfig.SpikeTellSeconds)))
-                    Sound(SfxLibrary.TrapRattleGroup, (x, y, z));
+            case PyramidRoomKind.SpikeHall when _spikes.IsTile(id):
+                _spikes.Step((x, y, z));
                 break;
             case PyramidRoomKind.CrumbleFloor when id == PyramidPalette.CrackedTiles:
                 if (_crumbles.TryAdd((x, y, z), PyramidConfig.CrumbleSeconds)) Sound(SfxLibrary.TrapCrumbleGroup, (x, y, z));
@@ -117,95 +113,13 @@ internal sealed class PyramidTraps(PyramidRecord record, TowerBlockWriter writer
         Sound(group, Features.CellOf(room, a, cb, ch));
     }
 
-    // An armed row counts its tell down and shoots; a fired one rests until it counts back up to zero
-    private void TickDarts(float deltaTime, MobMissiles darts)
-    {
-        _rows.Clear();
-        _rows.AddRange(_darts.Keys);
-        foreach (var key in _rows)
-        {
-            var before = _darts[key];
-            var after = before > 0f ? before - deltaTime : before + deltaTime;
-            if (before > 0f && after <= 0f)
-            {
-                Fire(Features.Site.Layout.Rooms[key.Room], key.Row, darts);
-                after = -PyramidConfig.DartRearmSeconds;
-            }
-            if (before < 0f && after >= 0f) _darts.Remove(key);
-            else _darts[key] = after;
-        }
-    }
-
     // A dart from the row's wall trap, out of the wall's face across the hall at chest height
-    private void Fire(PyramidRoom room, int row, MobMissiles darts)
+    private void Fire(PyramidRoom room, int row, TrapDarts darts)
     {
         var (a, side) = PyramidRoomCells.DartRows[row];
         var (x, y, z) = Features.CellOf(room, a, side < 0 ? -1 : room.Width, 2);
         var (dx, dz) = Features.DirectionOf(room, 0, side < 0 ? 1 : -1);
-        var dir = new Vector3(dx, 0f, dz);
-        var origin = new Vector3(x + 0.5f, y + 0.5f, z + 0.5f) + dir * 0.7f;
-        darts.Launch(DartItemId, origin, dir * PyramidConfig.DartSpeed, PyramidConfig.DartDamage, gravityScale: 0f);
-        playSound?.Invoke(SfxLibrary.TrapDartGroup, origin);
-    }
-
-    private void TickSpikes(float deltaTime, ChunkManager chunks, IReadOnlyList<Mob> mobs)
-    {
-        _keys.Clear();
-        _keys.AddRange(_spikes.Keys);
-        foreach (var cell in _keys)
-        {
-            var cycle = _spikes[cell];
-            cycle = cycle with { Left = cycle.Left - deltaTime };
-            var (x, y, z) = cell;
-            switch (cycle.Phase)
-            {
-                // The tell: the tile shows armed until the spikes stand
-                case SpikePhase.Arming:
-                    if (!Done(writer.TryReplace(x, y, z, PyramidPalette.SpikeTrap, PyramidPalette.SpikeTrapArmed, 0)))
-                        break;
-                    if (cycle.Left > 0f) break;
-                    if (!Done(writer.TryReplace(x, y + 1, z, BlockType.Air, PyramidPalette.Spikes, 0))) break;
-                    cycle = new SpikeCycle(SpikePhase.Up, PyramidConfig.SpikeUpSeconds);
-                    Sound(SfxLibrary.TrapSpikesGroup, cell);
-                    break;
-                case SpikePhase.Up:
-                    if (cycle.Left > 0f) break;
-                    if (!Done(writer.TryClear(x, y + 1, z, PyramidPalette.Spikes))) break;
-                    if (!Done(writer.TryReplace(x, y, z, PyramidPalette.SpikeTrapArmed, PyramidPalette.SpikeTrap, 0))) break;
-                    cycle = new SpikeCycle(SpikePhase.Resting, PyramidConfig.SpikeRestSeconds);
-                    break;
-                case SpikePhase.Resting:
-                    if (cycle.Left <= 0f)
-                    {
-                        _spikes.Remove(cell);
-                        continue;
-                    }
-                    break;
-            }
-            _spikes[cell] = cycle;
-        }
-        HurtMobsOnSpikes(deltaTime, chunks, mobs);
-    }
-
-    // A mob standing in a cell of spikes (a spike tile's, or a crumbling floor's pit) is hurt now and then, like a player
-    private void HurtMobsOnSpikes(float deltaTime, ChunkManager chunks, IReadOnlyList<Mob> mobs)
-    {
-        foreach (var mob in mobs)
-        {
-            if (mob.IsDying || mob.IsAmbient) continue;
-            _spikeHits.TryGetValue(mob, out var cooldown);
-            if (cooldown > 0f)
-            {
-                _spikeHits[mob] = cooldown - deltaTime;
-                continue;
-            }
-            var (x, y, z) = (mob.Position - new Vector3(0f, mob.BodyHalfHeight - 0.1f, 0f)).BlockCell();
-            if (!record.Site.Holds(x, y, z)) continue;
-            if (!chunks.TryGetCell(x, y, z, out var id, out _) || id != PyramidPalette.Spikes) continue;
-            mob.TakeDamage(PyramidConfig.SpikeDamage);
-            _spikeHits[mob] = PyramidConfig.SpikeHitSeconds;
-        }
-        if (_spikeHits.Count > 64) _spikeHits.Clear();
+        darts.Fire(x, y, z, dx, dz, playSound);
     }
 
     private void TickCrumbles(float deltaTime)
@@ -220,7 +134,7 @@ internal sealed class PyramidTraps(PyramidRecord record, TowerBlockWriter writer
                 _crumbles[cell] = left;
                 continue;
             }
-            if (!Done(writer.TryClear(cell.X, cell.Y, cell.Z, PyramidPalette.CrackedTiles)))
+            if (!writer.TryClear(cell.X, cell.Y, cell.Z, PyramidPalette.CrackedTiles).IsSettled())
             {
                 _crumbles[cell] = 0f;
                 continue;
@@ -249,7 +163,7 @@ internal sealed class PyramidTraps(PyramidRecord record, TowerBlockWriter writer
             for (var b = 1; b < room.Width - 1; b++)
             {
                 var (x, y, z) = Features.CellOf(room, run.Row, b, room.Height + 1);
-                opened &= Done(writer.TryClear(x, y, z, PyramidPalette.SandHatch));
+                opened &= writer.TryClear(x, y, z, PyramidPalette.SandHatch).IsSettled();
             }
             if (!opened)
             {
@@ -315,7 +229,7 @@ internal sealed class PyramidTraps(PyramidRecord record, TowerBlockWriter writer
             if (!PyramidRoomCells.BoulderCell(from + da, cb + db, ch + dh, from, cb, ch)) continue;
             if (to != int.MinValue && PyramidRoomCells.BoulderCell(from + da, cb + db, ch + dh, to, cb, ch)) continue;
             var (x, y, z) = Features.CellOf(room, from + da, cb + db, ch + dh);
-            done &= Done(writer.TryClear(x, y, z, PyramidPalette.Rubble));
+            done &= writer.TryClear(x, y, z, PyramidPalette.Rubble).IsSettled();
         }
         if (to == int.MinValue) return done;
         for (var da = -1; da <= 1; da++)
@@ -325,7 +239,7 @@ internal sealed class PyramidTraps(PyramidRecord record, TowerBlockWriter writer
             if (!PyramidRoomCells.BoulderCell(to + da, cb + db, ch + dh, to, cb, ch)) continue;
             if (PyramidRoomCells.BoulderCell(to + da, cb + db, ch + dh, from, cb, ch)) continue;
             var (x, y, z) = Features.CellOf(room, to + da, cb + db, ch + dh);
-            done &= Done(writer.TryReplace(x, y, z, BlockType.Air, PyramidPalette.Rubble, 0));
+            done &= writer.TryReplace(x, y, z, BlockType.Air, PyramidPalette.Rubble, 0).IsSettled();
         }
         return done;
     }
@@ -356,13 +270,6 @@ internal sealed class PyramidTraps(PyramidRecord record, TowerBlockWriter writer
         }
         return dealt;
     }
-
-    /// <summary>Whether a write is settled: written now, or the cell no longer holds what it expected.</summary>
-    private static bool Done(TowerWriteResult result) => result is TowerWriteResult.Written or TowerWriteResult.Gone;
-
-    private enum SpikePhase : byte { Arming, Up, Resting }
-
-    private readonly record struct SpikeCycle(SpikePhase Phase, float Left);
 
     private readonly record struct SandRun(float Left, int Row);
 

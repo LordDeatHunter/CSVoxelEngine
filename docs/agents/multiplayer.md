@@ -852,6 +852,9 @@ echoes the number in every following `PlayerState`, and the server ignores state
 one acks the newest correction (`AcceptsStatePosition`), so the states the client sent before it
 snapped can never trip a second correction. A respawn uses the same correction.
 
+**Jungle shrines (version 268).** The station snapshot carries the boxes of the opened jungle shrines after the Lost Gardens'
+(`JungleShrineManager.WriteNet`, `OpenedSites`), so a client knows their blocks as mineable; the bowls and doors are ordinary cells.
+
 **Desert pyramids and wider effect masks (version 157).** Every status-effect mask on the wire (`PlayerStatus`, the
 `PlayerList` entries, the `EntityList` mob entries; `ReadEffectMask`) is two bytes now, for up to 16 kinds (the
 pharaoh's curse is the ninth). `NetEntityKind.Mummy` (81) and `Pharaoh` (82) carry their state in the item field

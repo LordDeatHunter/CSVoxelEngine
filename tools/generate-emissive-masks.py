@@ -195,6 +195,8 @@ MASKS = [
     ("blocks", "waystone_pyramid_runes_upper", lambda r, g, b: r >= 210),
     ("blocks", "waystone_desert_runes", lambda r, g, b: g >= 180),
     ("blocks", "waystone_desert_runes_upper", lambda r, g, b: g >= 180),
+    ("blocks", "waystone_jungle_runes", lambda r, g, b: g >= 170),
+    ("blocks", "waystone_jungle_runes_upper", lambda r, g, b: g >= 170),
     ("items", "ember_heart", warm(140)),
     ("items", "ember_shard", warm(120)),
     ("items", "ember_charm", charm_fire),
