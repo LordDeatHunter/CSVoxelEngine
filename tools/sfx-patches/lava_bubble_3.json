@@ -1,0 +1,249 @@
+{
+  "name": "lava_bubble_3",
+  "seed": 3303,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "gloop",
+      "source": {
+        "type": "osc",
+        "shape": "sine",
+        "hz": {
+          "env": [
+            [
+              0,
+              78.0
+            ],
+            [
+              60,
+              112.0
+            ],
+            [
+              170,
+              220.0
+            ]
+          ],
+          "curve": "exp"
+        }
+      },
+      "gain_db": -13,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            14,
+            1
+          ],
+          [
+            90,
+            0.7
+          ],
+          [
+            190,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "mud",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": 2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                190
+              ],
+              [
+                170,
+                390.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            20,
+            1
+          ],
+          [
+            110,
+            0.6
+          ],
+          [
+            240,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "slap",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 530.0,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            70,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 46
+    },
+    {
+      "id": "glop",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              40
+            ],
+            [
+              160,
+              14
+            ],
+            [
+              330,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          190,
+          760
+        ],
+        "decay_ms": [
+          22,
+          70
+        ],
+        "q": 3,
+        "gain_jitter_db": 10,
+        "chirp_semitones": 5,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": 1,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            340,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 60
+    },
+    {
+      "id": "gas",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1500,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            260,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 50
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "lowpass",
+        "hz": 2600,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.14,
+        "decay_ms": 260,
+        "mix": 0.07,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -24,
+      "peak_db": -1
+    }
+  }
+}

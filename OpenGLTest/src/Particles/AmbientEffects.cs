@@ -16,6 +16,7 @@ using VoxelEngine.Juice;
 using VoxelEngine.Mires;
 using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Heave;
+using VoxelEngine.Particles.LavaBubbles;
 using VoxelEngine.Particles.LavaStirs;
 using VoxelEngine.Particles.Sprites;
 using VoxelEngine.Particles.Swarms;
@@ -131,6 +132,7 @@ internal sealed class AmbientEffects
             _scalds = new WaterScaldEffects(world, chunkManager, fire);
             _mires = new MireEffects(chunkManager, world.Sounds, debris);
             _mireBubbles = new MireBubbles(chunkManager, world.Sounds, Sprites);
+            LavaBubbles = new LavaBubbleSystem(chunkManager, world.Sounds);
             _quenches = new HotMetalQuenchEffects(world, chunkManager, fire, debris);
         }
     }
@@ -596,6 +598,9 @@ internal sealed class AmbientEffects
     private readonly MireEffects? _mires;
     private readonly MireBubbles? _mireBubbles;
 
+    /// <summary>The bubbles on the lava near the eye; null on a headless server.</summary>
+    internal LavaBubbleSystem? LavaBubbles { get; }
+
     // The local player's water-splash memory (its swim state, Camera.IsInWater)
     private readonly WaterSplashTracker _playerSplash = new();
 
@@ -623,6 +628,7 @@ internal sealed class AmbientEffects
         Ripples.Update(deltaTime);
         _mires?.Update(Camera, _world.RemotePlayers, _mobs);
         _mireBubbles?.Update(deltaTime, Camera.RenderEye);
+        LavaBubbles?.Update(deltaTime, Camera.RenderEye);
         var feet = Camera.Position - new Vector3(0f, Camera.EyeHeight, 0f);
         SoundSplash(WaterSplash.Track(_playerSplash, feet, deltaTime, 1f,
             _chunkManager, _debris, inWater: Camera.IsInWater, ripples: Ripples), feet, 1f, _playerSplash.InWater);

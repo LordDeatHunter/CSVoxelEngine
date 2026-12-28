@@ -543,6 +543,8 @@ internal sealed class WorldRenderer
         renderManager.Billboards.RenderFootprints(Camera, _world.Footprints.Prints);
         renderManager.Billboards.RenderLeafParticles(Camera, _leaves.Particles);
         SetGlow(renderManager, true);
+        // The lava's bubbles write depth too
+        renderManager.Billboards.RenderLavaBubbles(Camera, _world.Ambient.LavaBubbles);
         // The burning blocks first: their flames write depth, so the embers and smoke they throw sort against them
         renderManager.Billboards.RenderBlockFires(Camera, _world.Fires, _chunkManager);
         renderManager.Billboards.RenderFireParticles(Camera, _fire);

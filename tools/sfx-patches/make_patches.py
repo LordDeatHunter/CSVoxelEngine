@@ -707,6 +707,21 @@ def _(i, k):
     ], seed=346 + i, master=[rev(0.16, 0.08, 260)])
 
 
+@group("lava_bubble", 3, -24)
+def _(i, k):
+    # A thick bubble giving way: a low, slow gloop that rises as the hole opens, the soft slap of the skin and a little
+    # sputter of the gas; far heavier than water, so nothing above 2 kHz but a breath
+    return patch("", [
+        L("gloop", {"type": "osc", "shape": "sine", "hz": env([(0, 92 + 14 * k), (60, 128 + 16 * k), (170, 250 + 30 * k)])},
+          env([(0, 0), (14, 1), (90, 0.7), (190, 0)]), -13),
+        L("mud", noise("brown"), env([(0, 0), (20, 1), (110, 0.6), (240, 0)]), 2, [bp(env([(0, 190), (170, 430 + 40 * k)]), 0.8)]),
+        L("slap", noise("pink"), env([(0, 0), (4, 1), (70, 0)]), 3, [bp(620 + 90 * k, 0.6)], start=46),
+        L("glop", parts("bubble", env([(0, 40), (160, 14), (330, 0)]), (190, 760), (22, 70), chirp=5, jitter=10),
+          env([(0, 1), (340, 0)], "linear"), 1, start=60),
+        L("gas", noise("pink"), env([(0, 0), (30, 1), (260, 0)]), -6, [bp(1500, 0.6)], start=50),
+    ], seed=3301 + i, master=[lp(2600), rev(0.14, 0.07, 260)])
+
+
 @group("till", 2, -21)
 def _(i, k):
     return patch("", [

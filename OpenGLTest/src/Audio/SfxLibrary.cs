@@ -333,6 +333,9 @@ public static class SfxLibrary
     /// <summary>Gas bubbling into an orb table's orb.</summary>
     public const string OrbBubbleGroup = "orb_bubble";
 
+    /// <summary>A bubble bursting on lava.</summary>
+    public const string LavaBubbleGroup = "lava_bubble";
+
     /// <summary>An orb table's orb filled to the brim.</summary>
     public const string OrbFullGroup = "orb_full";
 
