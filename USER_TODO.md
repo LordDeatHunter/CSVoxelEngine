@@ -32,6 +32,12 @@
   `tools/generate-beach-art.py`. A replacement keeps: `beach_shells.png`'s regions where the three shell models crop it, the
   cutouts' alpha (starfish, seaweed, frond, grass, oats, leaves), the bark tiling up the trunk. Retire the generator then.
 
+- [ ] **Jungle rivers** — tiles `blocks/{fire_lily,river_orchid,blue_ginger,taro,fan_palm_bottom,fan_palm_top,water_hyacinth,
+  water_hyacinth_leaves,mossy_mahogany_log_side,hollow_mahogany_log_end}.png` and icons
+  `items/{taro_root,roasted_taro,orchid_tea}.png`, all from `tools/generate-jungle-river-art.py`. A replacement keeps: the
+  cutouts' alpha, the fan palm's stem meeting between its two tiles, the regions of the hyacinth's tiles its model crops, the
+  log's hollow end lining up with the `hollow_log` model. Retire the generator then.
+
 - [ ] **Water wheel** — `models/block/water_wheel.json`, the three-block wheel, written by
   `tools/generate-water-wheel-model.py` from existing tiles (`mill_beam`, `oak_planks`, `alloy_band`,
   `bloomery_tuyere`), no new art. A replacement keeps: front facing north, turning about z through [8, 8, 8], every element

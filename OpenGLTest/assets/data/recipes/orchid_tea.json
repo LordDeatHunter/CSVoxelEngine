@@ -1,0 +1,10 @@
+{
+  // Three river orchids steeped in a cup, which comes back once it is drunk
+  "result": "item/orchid_tea",
+  "station": "block/kettle_hearth",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/river_orchid", "count": 3 },
+    { "item": "item/tea_cup", "count": 1 }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  // A violet-blue flower spike over broad leaves, in drifts in the jungle's river country (RiverCountryFlora).
+  // Placeholder art (tools/generate-jungle-river-art.py, USER_TODO.md).
+  "name": "Blue Ginger",
+  "model": { "parent": "block/cross", "textures": { "cross": "blue_ginger" } },
+  "hardness": 0,
+  "flammable": true,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "light": { "passes": true },
+  "needsSupport": true,
+  "blocksSight": false,
+  "replaceableByPlacement": true,
+  "sfx": "hit_plant",
+  "stepSfx": "step_grass",
+  // A flower in bloom: nectar feeders (the hummingbird) hover at it
+  "nectar": true,
+  "hitbox": { "min": [0.15, 0, 0.15], "max": [0.85, 0.95, 0.85] }
+}

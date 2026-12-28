@@ -1,0 +1,10 @@
+{
+  // A taro root roasted on a campfire: the jungle's plain food, one step from the plant, as a millet cake is from the field.
+  // Placeholder sprite (tools/generate-jungle-river-art.py, USER_TODO.md).
+  "name": "Roasted Taro",
+  "description": "Hold right-click to eat it and restore some health.",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/roasted_taro.png",
+  "use": { "action": "heal", "pose": "eat", "sfx": "bite_bread", "seconds": 1.0 },
+  "heals": 14
+}
