@@ -28,6 +28,7 @@ public sealed class GameSettingsTests
             GameSettings.FarDistance = FarDistances.Farthest;
             GameSettings.HideBodyInFirstPerson = true;
             GameSettings.Renderer = RendererKind.Vulkan;
+            GameSettings.WindowMode = WindowMode.Fullscreen;
             GameSettings.Save(path);
 
             GameSettings.ResetToDefaults();
@@ -36,6 +37,7 @@ public sealed class GameSettingsTests
 
             Assert.Equal(3.5f, GameSettings.WaterWaves);
             Assert.Equal(RendererKind.Vulkan, GameSettings.Renderer);
+            Assert.Equal(WindowMode.Fullscreen, GameSettings.WindowMode);
             Assert.Equal(!LightingConfig.ShadowsEnabled, GameSettings.Shadows);
             Assert.Equal(1.25f, GameSettings.SunGlow);
             Assert.Equal(0, GameSettings.ResolutionIndex);

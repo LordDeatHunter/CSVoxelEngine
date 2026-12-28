@@ -29,9 +29,10 @@ public sealed record ToggleRow(string Section, string Label, Func<bool> Get, Act
 public sealed record SliderRow(string Section, string Label, float Min, float Max, int Decimals,
     string Suffix, Func<float> Get, Action<float> Set) : SettingsRow(Section, Label);
 /// <summary>An options row. <paramref name="Unmatched"/>, when set, is what it shows while <c>Get</c> returns -1 (the
-/// preset row's Custom: the options match no entry); stepping from there goes to the first or the last entry.</summary>
+/// preset row's Custom: the options match no entry); stepping from there goes to the first or the last entry.
+/// <paramref name="Disabled"/>, when set, says in a word or two why the row does nothing now, or null while it works.</summary>
 public sealed record OptionsRow(string Section, string Label, string[] Options,
-    Func<int> Get, Action<int> Set, string? Unmatched = null) : SettingsRow(Section, Label);
+    Func<int> Get, Action<int> Set, string? Unmatched = null, Func<string?>? Disabled = null) : SettingsRow(Section, Label);
 /// <summary>A row whose control is one button (<paramref name="Text"/>) that runs <paramref name="Press"/>; its value
 /// column shows <paramref name="Value"/>.</summary>
 public sealed record ButtonRow(string Section, string Label, string Text, Func<string> Value, Action Press)
@@ -100,14 +101,21 @@ public static class SettingsRows
     public static readonly OptionsRow RendererRow = new("Display", "Renderer", RendererChoice.Names,
         () => (int)GameSettings.Renderer, v => GameSettings.Renderer = (RendererKind)v);
 
+    /// <summary>The size of a Windowed window. The other modes take the desktop's, which the page shows in its place
+    /// (it recognizes the row by reference).</summary>
+    public static readonly OptionsRow ResolutionRow = new("Display", "Resolution",
+        [.. GameSettings.Resolutions.Select(r => $"{r.W}x{r.H}")],
+        () => GameSettings.ResolutionIndex, v => GameSettings.ResolutionIndex = v,
+        Disabled: () => GameSettings.WindowMode == WindowMode.Windowed ? null : "Windowed only");
+
     public static readonly SettingsRow[] All =
     [
         RendererRow,
         new ToggleRow("Display", "VSync",
             () => GameSettings.VSync, v => GameSettings.VSync = v),
-        new OptionsRow("Display", "Resolution",
-            ["1280x720", "1600x900", "1920x1080", "2560x1440"],
-            () => GameSettings.ResolutionIndex, v => GameSettings.ResolutionIndex = v),
+        new OptionsRow("Display", "Window Mode", Enum.GetNames<WindowMode>(),
+            () => (int)GameSettings.WindowMode, v => GameSettings.WindowMode = (WindowMode)v),
+        ResolutionRow,
         GuiScaleRow,
         new OptionsRow("Display", "Max FPS",
             ["Unlimited", "30", "60", "120", "144", "240"],

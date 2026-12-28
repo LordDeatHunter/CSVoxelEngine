@@ -91,6 +91,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       GraphicsOptions.cs       # every option a preset sets, as one comparable record
       GraphicsPreset.cs        # Low, Medium, High, Ultra
       RendererKind.cs          # OpenGl or Vulkan
+      WindowMode.cs            # Windowed, Borderless or Fullscreen
       RendererChoice.cs        # which renderer a start uses: VOXEL_RENDERER, the setting, the fallback to OpenGL
       RenderScales.cs          # the Render Scale levels (Auto, then 50%..100%) and the render length at a scale
       ShadowQualities.cs       # the Shadow Quality levels (Low: near cascade only; Medium: the far map reused longer; High);
@@ -800,7 +801,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         MapScreenView.cs       # open flag, transition, center and zoom, follow-the-player until panned, the press and drag
       Quests/                  # the [P] quest book, GL-free (QuestBookRenderer draws it, QuestBookInput drives it)
         EntityIconLayout.cs    # an entity icon's turn (facing the screen's left, from above) and its fit: the rest pose's turned bounds centered and scaled to a unit span
-        QuestBookLayout.cs     # grid <-> canvas, zoom about the pointer, pan by a drag, the node and link hit tests (also over a plain quest list, for DevStudio), the details panel and its EQUIP button, the page list, tracked row and toast rects, framing a page
+        QuestBookLayout.cs     # grid <-> canvas, zoom about the pointer, pan by a drag, how far a page pans, the node and link hit tests (also over a plain quest list, for DevStudio), the details panel and its EQUIP button, the page list, tracked row and toast rects, framing a page
         QuestTracker.cs        # the equipped quest: one at a time, open and readable only, unequipped on completion
         QuestBookView.cs       # open flag, transition, the open page and its pan/zoom, going to a quest or through a gateway, the press and drag
         QuestPageList.cs       # the page list's rows: rects, hit test, the next page by key

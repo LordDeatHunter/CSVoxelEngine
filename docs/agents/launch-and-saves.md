@@ -89,6 +89,21 @@ after the window is gone); LATER or ESC keeps the pick for the next start. On a 
 the pick is undone and the popup says why. `RendererChoice.Start` decides at startup: `VOXEL_RENDERER` over the setting, and
 OpenGL with a console warning when Vulkan cannot run.
 
+**Window Mode** (Display card, `GameSettings.WindowMode`, Windowed by default, saved by name): Windowed, Borderless (no border,
+over the whole monitor at the desktop's resolution) or Fullscreen (the monitor to itself, at the desktop's resolution and
+refresh rate; alt-tab minimizes it), on the monitor the window is on. `MenuInput.SyncWindowSettings` applies a pick on the next
+frame through `WindowManager.ApplyDisplay` and `Platform/DisplayMode`, which calls GLFW itself (Silk.NET's fullscreen only
+knows the primary monitor). `glfwSetWindowMonitor` keeps the GL context and the Vulkan surface; the renderers follow the resize
+it raises, and the Vulkan swapchain is made again when it reports itself out of date. The order of the calls matters on Windows:
+a maximized window is restored first, the border goes before the size on the way to Borderless and comes after it on the way back.
+What the window became is read back, and a mode that did not take leaves it Windowed, in the settings too, with a console warning.
+Going back to Windowed takes the place the window last stood at while its title bar is still on a monitor, else the middle of the
+work area with the title bar in reach; a new resolution centers it again. At startup the window stays hidden until it is in its mode.
+**Resolution** is the size of the Windowed window only: in the other modes its row is disabled (`OptionsRow.Disabled`, which
+gives the reason in the value column; grayed, no hit) and names the window's size, and the pick is kept. A scripted run
+(`LaunchMode.BypassesMenu`) starts Windowed whatever mode is saved. A minimized window reports a size of 0, which the
+render targets and the camera's aspect ignore.
+
 **Hide Body in First Person** (Gameplay card, `GameSettings.HideBodyInFirstPerson`, off by default): the player's own
 first-person view draws only the arms and their armor (`PlayerModel.FirstPersonPartsShown`, read by
 `PlayerPasses.DrawPlayer`). The shadow, the water's reflection, the F5 view and other players keep the whole body.

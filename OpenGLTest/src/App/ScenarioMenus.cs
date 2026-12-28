@@ -3,6 +3,7 @@ using System.IO;
 using VoxelEngine.Player.Look;
 using VoxelEngine.Saves;
 using VoxelEngine.Settings;
+using VoxelEngine.UI;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.UI.Menus.Character;
 using VoxelEngine.VisualTest;
@@ -43,6 +44,12 @@ internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuController cont
                 menuInput.SetPauseMenu(PauseMenuPage.Main);
                 return;
             case "pause-settings":
+                menuInput.SetPauseMenu(PauseMenuPage.Settings);
+                return;
+            case "borderless-settings":
+                // The page as it is with that mode picked: a scripted window itself never changes its mode
+                GameSettings.WindowMode = WindowMode.Borderless;
+                menuInput.ShowSettingsTab(0);
                 menuInput.SetPauseMenu(PauseMenuPage.Settings);
                 return;
             case "restart-prompt":

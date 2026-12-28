@@ -917,7 +917,7 @@ public sealed class VisualScenario
     public static readonly string[] MenuPages =
     [
         "main", "worlds", "create", "edit", "confirm-delete", "settings", "multiplayer", "add-server",
-        "direct-connect", "confirm-delete-server", "host", "character", "pause", "pause-settings", "restart-prompt", "loading", "saving", "reveal", "close",
+        "direct-connect", "confirm-delete-server", "host", "character", "pause", "pause-settings", "borderless-settings", "restart-prompt", "loading", "saving", "reveal", "close",
     ];
 
     /// <summary>The tabs the menu op opens: the settings page's two and the character page's categories.</summary>

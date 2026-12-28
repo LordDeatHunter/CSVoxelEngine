@@ -332,7 +332,11 @@ public class Camera : IMobTarget
 
         if (window != null)
         {
-            _onResize = size => SetAspectRatio(size.X / (float)size.Y);
+            _onResize = size =>
+            {
+                // A minimized window has no size, so it keeps its aspect
+                if (size is { X: > 0, Y: > 0 }) SetAspectRatio(size.X / (float)size.Y);
+            };
             window.FramebufferResize += _onResize;
         }
 

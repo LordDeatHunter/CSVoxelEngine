@@ -90,9 +90,17 @@ internal sealed class QuestBookView
         var views = Data.Pages ??= [];
         if (!views.TryGetValue(id, out var camera)) views[id] = camera = Framed(log, page, canvas);
         Camera = camera;
+        KeepInSight(canvas);
         if (Selected?.PlaceOn(page) == null) Selected = null;
         _fresh.Clear();
         MarkSeen();
+    }
+
+    /// <summary>Holds the open page's view where its quests are at most just out of sight (<see cref="QuestBookLayout.KeepInSight"/>).
+    /// Every move here does it; the book's frame does it too, for a resized window and for quests that appear.</summary>
+    public void KeepInSight(Vector2 canvas)
+    {
+        if (_log is { } log) QuestBookLayout.KeepInSight(Camera, QuestBookLayout.PageBox(log, Page), canvas);
     }
 
     private static QuestPageView Framed(QuestLog log, int page, Vector2 canvas)
@@ -113,6 +121,7 @@ internal sealed class QuestBookView
         if (target != Page) ShowPage(target, canvas);
         EndPress();
         QuestBookLayout.CenterOn(Camera, place, QuestBookLayout.Focus(canvas, log.Book.Pages.Count), canvas);
+        KeepInSight(canvas);
         Selected = quest;
     }
 
@@ -141,15 +150,32 @@ internal sealed class QuestBookView
         Dragging = false;
     }
 
-    /// <summary>Follows the held pointer: past the threshold the press pans the book by the pointer's travel.</summary>
-    public void TrackPress(Vector2 canvas)
+    /// <summary>Follows the held pointer at <paramref name="point"/>: past the threshold the press pans the book by the
+    /// pointer's travel, as far as the page's quests stay in sight.</summary>
+    public void TrackPress(Vector2 point, Vector2 canvas)
     {
         if (PressAt is not { } start) return;
-        if (!Dragging && Vector2.Distance(start, canvas) < QuestConfig.DragThreshold) return;
+        if (!Dragging && Vector2.Distance(start, point) < QuestConfig.DragThreshold) return;
         Dragging = true;
-        var pan = QuestBookLayout.PannedBy(_pressPan, canvas - start, Camera.Zoom);
+        PanFrom(_pressPan, point - start, canvas);
+    }
+
+    /// <summary>Pans the open page as a drag of <paramref name="travel"/> canvas units would.</summary>
+    public void PanBy(Vector2 travel, Vector2 canvas) => PanFrom(new Vector2(Camera.PanX, Camera.PanY), travel, canvas);
+
+    private void PanFrom(Vector2 from, Vector2 travel, Vector2 canvas)
+    {
+        var pan = QuestBookLayout.PannedBy(from, travel, Camera.Zoom);
         Camera.PanX = pan.X;
         Camera.PanY = pan.Y;
+        KeepInSight(canvas);
+    }
+
+    /// <summary>Zooms the open page by <paramref name="factor"/> about <paramref name="point"/>.</summary>
+    public void ZoomAbout(Vector2 point, Vector2 canvas, float factor)
+    {
+        QuestBookLayout.ZoomAbout(Camera, point, canvas, factor);
+        KeepInSight(canvas);
     }
 
     public void EndPress()

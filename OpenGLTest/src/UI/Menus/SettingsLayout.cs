@@ -144,7 +144,7 @@ public static class SettingsLayout
         : HitAt(point, screenSize, view.Tab);
 
     /// <summary>What a click at <paramref name="point"/> lands on while tab <paramref name="tab"/> shows: BACK, a
-    /// tab chip, or a row of that tab (a button row only on its button).</summary>
+    /// tab chip, or a row of that tab (a button row only on its button, a disabled row nowhere).</summary>
     public static SettingsHit HitAt(Vector2 point, Vector2 screenSize, int tab)
     {
         if (new UiRect(BackCenter(screenSize), BackSize).Contains(point))
@@ -164,6 +164,7 @@ public static class SettingsLayout
                     ? new SettingsHit(SettingsHitKind.Button, row)
                     : new SettingsHit(SettingsHitKind.None),
                 SliderRow => new SettingsHit(SettingsHitKind.Slider, row, SliderFraction(point.X, row, screenSize)),
+                OptionsRow { Disabled: { } disabled } when disabled() != null => new SettingsHit(SettingsHitKind.None),
                 // A click on the label counts as the far end: forward, like the right arrow
                 OptionsRow => new SettingsHit(SettingsHitKind.Options, row, point.X < control.Left
                     ? 1f

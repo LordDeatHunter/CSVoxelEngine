@@ -11,7 +11,7 @@ namespace VoxelEngine.UI.Quests;
 /// <summary>
 /// Where the quest book puts everything, shared by its renderer and its input: the grid-to-canvas mapping
 /// (the pan is the grid point at the canvas center, one grid step is <see cref="QuestConfig.GridSpacing"/>
-/// canvas units at zoom 1), zooming about the pointer, panning by a pointer's travel, framing a page and centering a
+/// canvas units at zoom 1), zooming about the pointer, panning by a pointer's travel and how far, framing a page and centering a
 /// quest between the page list and the details panel, the node and link hit tests of a page, the page list, the tracked
 /// quest under it, the details panel and the toast card. GL-free.
 /// </summary>
@@ -68,6 +68,41 @@ internal static class QuestBookLayout
     public static void CenterOn(QuestPageView camera, Vector2 grid, Vector2 at, Vector2 canvas)
     {
         var pan = grid - (at - canvas * 0.5f) / (QuestConfig.GridSpacing * camera.Zoom);
+        camera.PanX = pan.X;
+        camera.PanY = pan.Y;
+    }
+
+    /// <summary>The box round what page <paramref name="page"/> shows, in grid steps: its shown quests out to their nodes'
+    /// rims, or its labels while it shows no quest yet.</summary>
+    public static (Vector2 Min, Vector2 Max) PageBox(QuestLog log, int page)
+    {
+        var min = new Vector2(float.MaxValue);
+        var max = new Vector2(float.MinValue);
+        foreach (var quest in log.Book.Quests)
+        {
+            if (quest.PlaceOn(page) is not { } place || !log.IsVisible(quest)) continue;
+            var rim = new Vector2(QuestConfig.NodeSize * NodeScale(quest) * 0.5f / QuestConfig.GridSpacing);
+            min = Vector2.Min(min, place - rim);
+            max = Vector2.Max(max, place + rim);
+        }
+        if (min.X <= max.X) return (min, max);
+        foreach (var label in log.Book.Labels)
+        {
+            if (label.Page != page) continue;
+            min = Vector2.Min(min, label.Position);
+            max = Vector2.Max(max, label.Position);
+        }
+        return min.X <= max.X ? (min, max) : default;
+    }
+
+    /// <summary>Pulls the pan back to where <paramref name="box"/> (<see cref="PageBox"/>) just touches the edge of the canvas
+    /// it was moved past. The whole canvas counts: the graph shows round the page list and the lines of text.</summary>
+    public static void KeepInSight(QuestPageView camera, (Vector2 Min, Vector2 Max) box, Vector2 canvas)
+    {
+        // A minimized window has no canvas, and says nothing about the view
+        if (canvas.X <= 0f || canvas.Y <= 0f) return;
+        var reach = canvas * 0.5f / (QuestConfig.GridSpacing * camera.Zoom);
+        var pan = Vector2.Clamp(new Vector2(camera.PanX, camera.PanY), box.Min - reach, box.Max + reach);
         camera.PanX = pan.X;
         camera.PanY = pan.Y;
     }
