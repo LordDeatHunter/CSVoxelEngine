@@ -1021,7 +1021,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ChannelPass.cs         # the root channels: turning tiles, the root coming to life, the arrows, and the water in the grooves
         SealSlabPass.cs        # a burial chamber's slab while it slides, each cell from its own block's model
         GliderPass.cs          # every player's open glider, and the local one's shadow
-        ModelMeshes.cs         # the meshes and skins of the models items name for the hooks and gliders, loaded on first sight
+        WhipPass.cs            # every held whip's lash, and the local one's shadow
+        ModelMeshes.cs         # the meshes and skins of the models items name for the hooks, gliders and whips, loaded on first sight
         SpriteQuadBatch.cs     # a batch of textured world-space quads (shared with ArcanaWorksPass, GardenPanelPass and DevStudio)
         GardenPanelPass.cs     # the pictures and numbers on the Lost Gardens' murals, dials and sign stones
         ArcanaWorksPass.cs     # every alembic's gas and the orb on each orb table, drawn before the blended glass

@@ -355,6 +355,26 @@ claims (see "Attack" in `multiplayer.md`). A slice blade's `swingSeconds` sets i
 length (`Combat.SliceSeconds`; the daggers swing quicker than the shared `PlayerModel.SliceDuration`), which the
 animation, the server's pacing and `WeaponPace` all read (`HeavyAttackTests`; DevStudio's `heavy` mode). A mob mid-attack (`Mob.IsMidAttack`: a rigged mob's attack or throw clip is playing) takes the damage but no shove, so a hit never knocks it out of reach of its own swing.
 
+**Whips** (an item's `whip`, `"attack": "whip"`, `Whips/WhipProfile`, tuning in `WhipConfig`): the click is held. Up to
+`windupSeconds` (1) the whip is wound up, and letting go in it cancels, with no blow and nothing spent. From there on letting
+go sends the lash, for `WhipConfig.EarlyDamageShare` (35 %) of the damage at once rising evenly to all of it at `fullSeconds`
+(2), where it goes by itself. The lash takes `LashSeconds` (0.16) to reach its end and the blow lands there, aimed anew at
+that moment; after `RestSeconds` (0.24) a button still held winds up again, so a full cycle is 2.4 s (`WhipCharge`, the
+hold; `WhipAttack`, its driver, a component of `LeftClickAction`). A switched item or a raised guard drops it, a lash in
+flight keeps the hotbar on the whip, and winding up walks at a charging blade's pace. A whip mines nothing and cuts no plants.
+- **One target** (`WhipAim`, one rule for the blow, the prediction, the server and what watchers see): the nearest mob the
+  aim meets within the whip's range, up to `AimMargin` beside its body, with nothing between the eye and it. A block on the
+  aim ends the lash. The blow is an ordinary melee one (`World.WhipFor` through `StrikeMob`: guards, armor, parts, `onHit`) with
+  `ShoveShare` of a punch's shove.
+- **The look**: `WhipPose` is the body's clock (carried, raised, lashing, returning), read by `PlayerModel` as a
+  `BladeSwingFrame` like any swing. `WhipGuide` gives the lash's curve for it: loops hung from the fist, a trail that follows
+  the handle round behind, a bend that rolls from the handle to the tip and lies on the lash's end at the crack, then a sag
+  gathered back in. `WhipChain` leads one point per segment end along it on springs, stiff at the handle and slack at the
+  tip, over the ground and clear of the holder's head. `WhipShape` lays the item's segment, knot and tip models along the
+  points, thinner toward the tip, and `WhipPass` draws them (the local one's shadow too). `WhipLashes` holds every player's
+  lash with its creak, swish, crack or thud, pitched by `soundPitch`.
+- DevStudio's `whip` and `whip cancel` modes, `visual-examples/whips.json`, `WhipServerTests`.
+
 **A blade that slays** (an item's `slays`, the creative-only `death_scythe`): `StrikeMob` calls `Mob.Slay` (what `/killmobs`
 runs) in place of `TakeDamage`, so no guard, armor, ward, sleep, phase threshold or second pool counts, no slime splits, and the
 mob's manager runs its death as for any kill (loot, quest credit, a boss's defeat). It takes tamed animals too, and the ambient

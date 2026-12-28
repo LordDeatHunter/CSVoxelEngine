@@ -649,11 +649,16 @@ empty. Then, by kind:
   A heavy blow carries the share of a full charge it was let go with (protocol 222), and strikes for the smaller of that
   and what the server's own clock allows (`BladeCharge.ShareAt`: the time since the HeavyCharge that raised this blade,
   less the strike's own, plus `NetAttackSlackSeconds`). A blow whose blade was never seen going up counts as uncharged.
+  A whip's lash (`NetAttackKind.WhipLash`, protocol 252) carries its charge the same way, capped by the server's own clock
+  (`WhipClock`), and is refused unless that clock saw the whip raised and let go after its wind-up; a hold is good for one.
 - **HeavyCharge** (protocol 104) — starts (slot 0) or ends (slot 1) the server's clock of the charge
   (`ServerPlayer.BladeCharge`; any attack that lands ends it too), and is what the others see: a client raising a blade for a heavy blow (`BladeAttack.RaiseHeavyCharge`,
   slot 0) is shown to the others as `NetPlayerAction.HeavyCharge` (refused unless the held item has a heavy blow), and
   one lowering it unstruck (slot 1) as `HeavyChargeLowered`; `RemotePlayer` holds the blade overhead
   (`PlayerModel.StartSwordCharge`) until the `SwordHeavy` action brings it down or any other action lowers it.
+  A whip uses the same three slots: 0 raises it (`NetPlayerAction.WhipRaise`), 1 lowers it, and 2 (whips only, protocol 252)
+  lets its lash go, which stops the server's clock and shows as `WhipLash`; one let go too early is refused and shown lowered.
+  Where a lash ends, how it moves and what it sounds like is worked out by every client from the player's aim (`WhipLashes`).
 - **Cast** — `World.CastFor` (the `Magic/SpellCaster` seam, rules in `CastRules`) with the player's
   own `ServerPlayer.Casting` pacing: a spell staff in hand (`HeldStaff`), the intent's slot equal to
   the staff's selected one and bound, its parts resolving to a valid recipe with a finite cost, the

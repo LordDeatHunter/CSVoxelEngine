@@ -39,6 +39,11 @@ itself, and grows with every aspect you learn from the [Codex Arcana](/game/item
 - **Guard**: hold right click with a sword or a [shield](/game/items/wooden_shield). It stops blows and projectiles from
   the front for stamina, less with a better shield. A heavy blow is stopped only by a shield, and an attack that covers an
   area by nothing. When the stamina runs out the guard breaks.
+- **Whips** strike one enemy from 6.5 to 9 blocks away. Hold left click to wind one up. Let go in the first second and nothing
+  happens; after it the lash goes, harder the longer you held, and at two seconds it goes by itself at full strength. The road
+  runs from the [Hide Whip](/game/items/hide_whip) and [Bone Whip](/game/items/bone_whip) over the
+  [Barbed](/game/items/barbed_whip), [Rimesteel](/game/items/rimesteel_whip) and
+  [Magmasteel](/game/items/magmasteel_whip) ones to the sky's [Stormlash](/game/items/stormlash).
 - **Read the tell**: every strong attack is announced, and most of them mark the ground they will hit.
 
 ## Gear

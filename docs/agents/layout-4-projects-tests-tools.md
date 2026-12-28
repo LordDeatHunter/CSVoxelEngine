@@ -62,6 +62,8 @@ OpenGLTest.DevStudio/                 # the preview and authoring tool (ITEMS, E
                                       #   whether it was deleted (the file goes on the next save)
   QuestWriter.cs                      # writes a quest file back in the shipped files' hand-written JSON layout
   SliceTrailSampler.cs                # the delegate that poses the previewed blade for PlayerPreviewState's slice trail
+  WhipSampler.cs                      # the delegate that says how the previewed whip is held, for PlayerPreviewState's lash
+  WhipPreviewRenderer.cs              # draws the previewed whip's lash
   TreePreviewState.cs                 # GL-free state of the TREES tab: species, seed, step, per-step
                                       #   snapshots, ground plane and framing bounds
 OpenGLTest.Server/                    # the dedicated CLI server (see "Multiple players and chat"); the server
@@ -506,6 +508,7 @@ tools/                                # asset generators: models, animation clip
                                       #   wheat/barley, picked cotton, seeds, wheat and barley; USER_TODO.md
   generate-garden-reward-art.py       # placeholder art of the Lost Garden's four rewards: the antler bow, vine whip, leaf glider and
                                       #   living staff icons, and the whip's, the glider's and the staff's models and skins; USER_TODO.md
+  generate-whip-art.py                # placeholder art of the six whips: icons, handles, segments, knots and tips
   generate-grappling-hook-art.py      # placeholder grappling hook art: iron hook and grappling hook sprites, the hook and rope
                                       #   models and their skins; USER_TODO.md
 ```

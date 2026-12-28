@@ -388,6 +388,7 @@ OpenGLTest/
       CommandConfig.cs         # chat command tuning: /spawn's look reach and miss distance, /killmobs' widest radius
       CombatConfig.cs          # combat tuning: the stamina pool (max, refill per activity, sprint drain, spend pause, jump cost,
                                #   exhaustion), the guard (raise cost, front cone, blocked shove, guarded walk)
+      WhipConfig.cs            # whips: the hold's and lash's times, the early damage share, aim margin, shove, how the lash hangs and rolls, volumes
       MapConfig.cs             # the map: the cave slice's roof probe, step and depth, the layer switch hold, the scan radius and
                                #   budget, the tile cap, the relief and depth shading, the minimap's size and scale, the map
                                #   screen's zoom range, the pin sizes
@@ -580,6 +581,7 @@ OpenGLTest/
                                #   a volley's arrows, spread and pin)
       BladeParser.cs           # an item's blade object -> BladeHold (the grip texel, the sharp side, a flipped hold)
       RodParser.cs             # an item's rod and bait objects -> RodProfile (cast speed, line, the held model's tip) and BaitProfile
+      WhipParser.cs            # an item's whip object -> WhipProfile
       GrappleParser.cs         # a grapple-slot item's equip.grapple object -> GrappleProfile (reach, reel speed, models, strike), checked against the slot
       PetrifiedParser.cs       # an item's petrified object -> PetrifiedForm (an item, a mob or the garden key), checked
       GlideParser.cs           # an accessory's equip.glide object -> GlideProfile (speeds, sinks, model), checked against the slot
