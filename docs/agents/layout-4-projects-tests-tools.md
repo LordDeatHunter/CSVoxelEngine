@@ -382,6 +382,8 @@ tools/                                # asset generators: models, animation clip
   generate-papyrus-art.py             # placeholder papyrus plant tiles, papyrus, papyrus paper and waystone scroll icons; USER_TODO.md; --check
   generate-wooden-bucket-art.py       # placeholder wooden bucket icon, recolored from the iron one; USER_TODO.md; --check
   generate-magnifying-glass-art.py    # placeholder magnifying glass icon; USER_TODO.md; --check
+  generate-jungle-river-art.py        # placeholder river country tiles (flowers, taro, fan palm, hyacinth, mossy log) and
+                                      #   taro and orchid tea icons; USER_TODO.md
   generate-beach-art.py               # placeholder beach tiles (coconut palm, shells, starfish, driftwood, seaweed, frond,
                                       #   grass, oats) and coconut icons; USER_TODO.md
   generate-date-art.py                # placeholder date icon and hanging_dates cross tile (7 browns, 4 oranges); USER_TODO.md; --check

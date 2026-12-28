@@ -1,5 +1,6 @@
 using System;
 using System.Threading;
+using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Water;
 
 namespace VoxelEngine.WorldGen.Ranges;
@@ -186,7 +187,7 @@ internal static class CraggyRanges
         z + CraggyRangeConfig.WarpBlocks * _warpNoise.GetNoise(x + 5003f, z - 5003f));
 
     /// <summary>0..1 share of a range's climb column (x, z) keeps: it narrows to nothing before the sea, a desert, a
-    /// wetland, the Charred province and a river's channel, so each keeps its own land.</summary>
+    /// wetland, the Charred province, the jungle's river country and a river's channel, so each keeps its own land.</summary>
     internal static float Gate(float x, float z, in CraggyClimate climate)
     {
         if (climate.Biome is Biome.Charred or Biome.Ocean) return 0f;
@@ -196,7 +197,7 @@ internal static class CraggyRanges
         if (gate <= 0f) return 0f;
         gate *= 1f - MathUtils.SmoothStep(0f, WorldGenerationConfig.VolcanicClassifyThreshold * 0.8f,
             BiomeClassifier.VolcanicProvince(x, z, climate.Ocean));
-        gate *= TerrainRelief.DynamicSpawnClear(x, z);
+        gate *= TerrainRelief.DynamicSpawnClear(x, z) * JungleRivers.ReliefKept(x, z);
         return gate <= 0f ? 0f : gate * WaterBodies.RiverClearance(x, z);
     }
 

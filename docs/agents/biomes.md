@@ -59,6 +59,31 @@ wet corner, so the jungle needed no palette row of its own. Its animals are the 
 Centipede" in `entities.md`) beside the dragonfly; the centipede's physical body is `P-63`.
 Framed in `visual-examples/jungle.json` (aerial canopy, canopy level, floor with vines, up the trunks, a bloom and a centipede; seed 1337 grows a natural giant at (4004, 811), ground y 32).
 
+**River country** (`WorldGen/RiverCountry/`, tuning `RiverCountryConfig`, switch `RiverCountry`, Dynamic only). About half of
+every jungle, in broad regions, is low open land cut by winding rivers. It is no biome of its own: `JungleRivers.Weight` (0..1, a
+grid of cached nodes 16 blocks apart: a province noise, offset 641, times the jungle climate's share, off sea cliffs and the spawn
+clearing) blends it into the dense jungle, and `IsAt` (the weight past `Line`, frayed by a per-column roll) says which columns
+wear its ground, plants and trees. Every term is exactly neutral at weight 0.
+- **Land**: `ReliefKept` sinks the highland, cordillera and tableland masks, the craggy and the extreme ranges away inside it
+  (`TerrainRelief`, `TerrainShelves`, `CraggyRanges.Gate`, `ExtremeRanges.Profile`) and the funky terrain with them (its bands start
+  just past a channel and would cut through the low bank), so it lies as a basin among the hills; hills and swell flatten too.
+  The weight's nodes therefore read noises only, never a height or a relief mask.
+- **Rivers** are the world's own (`WaterBodies.RiverRidge`), whose rarity mask `Opening` lifts there once the relief is gone, so
+  levels, valleys, banks, mouths, the seal and every rule that keeps off a river hold unchanged. `WithArms` joins in side arms (the same
+  field shifted by a noise, offset 642, at the river's own level) and narrows a river to a head where the country alone lets it
+  run. `BedDepth` lays runs, pools and **fords** (one block of water) by the pool noise, `IslandRise` small islands by
+  the braid noise.
+- **Shores**: `WithShore` slopes the floodplain from just over the water up to the bank, narrow on the outside of a bend and wide on
+  the inside (`BuildBend`, the curvature of the river's line on an 8-block grid). It only lowers land and never under the level.
+  `GroundAt` tells `ColumnCache` what such a column wears (`ColumnData.RiverGround`): `jungle_mud` out to a ragged edge, grass above, no sand.
+- **Plants** (`RiverCountryFlora`, stage `RiverCountry` before the jungle bushes; `DynamicGroundCover` leaves its columns out and the bushes stand
+  sparser): lily pads or `water_hyacinth` rafts over the shallows, reeds and seagrass, `taro` on the mud, one-kind drifts of
+  `fire_lily`, `river_orchid` and `blue_ginger`, `fan_palm`, ferns and grass. Its fallen logs are the `mossy_hollow_log`.
+- **Trees**: `jungle_giant_river` and `mahogany_river` only (`worldgen.riverCountry`, see `trees.md`).
+It covers 55% of the jungle on seed 1337 and 53% on seed 7.
+`JungleRiversTests` (no bank under the water it holds, three seeds). Filmed by `visual-examples/jungle-rivers.json`
+(`VOXEL_TIME=147`), the plants by `jungle-river-plants.json` (a flat test world).
+
 **Swamps and mangroves** (`Biome.Swamp = 9`, `Biome.Mangrove = 10`; Dynamic only, the Legacy weights are exactly 0) are
 low-lying wetlands in their own classes (`WorldGen/Wetlands/`, tuning `WetlandConfig`). `Wetland.Weights` reads the
 `SampleClimate` sample and a wetland province noise (seed offset 411, `ProvinceFrequency` 1/1600): the swamp is
@@ -1695,7 +1720,7 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
 - **Fallen logs** (`FallenLogGenerator`): a rare hollow log of 3-5 cells lying along X or Z on the
   floor, one per 32-block cell (a log never leaves its cell, so two never cross). Its block is the
   `hollow_<species>_log` of the **start column's** biome tree species (`worldgen.fallenLog`,
-  `FallenLogGenerator.HollowLogFor`; `TryGetPlacedLog` is the one placement rule the stamp and the
+  `FallenLogGenerator.HollowLogFor`, the mossy one in the jungle's river country; `TryGetPlacedLog` is the one placement rule the stamp and the
   tests share): oak in the forest, spruce in the taiga, stone pine in the savanna. A biome whose
   species declares none gets no fallen logs (the desert's cactus, the dead tree of the tundra and
   steppe, the oasis palm), and neither does a start column whose stored, dithered surface biome

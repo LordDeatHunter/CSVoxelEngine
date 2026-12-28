@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using VoxelEngine.WorldGen.RiverCountry;
 
 namespace VoxelEngine.WorldGen;
 
@@ -29,8 +30,8 @@ internal static class TerrainRelief
         MathUtils.SmoothStep(WorldGenerationConfig.DynamicReliefSpawnClearStart,
             WorldGenerationConfig.DynamicReliefSpawnClearEnd, MathF.Sqrt(x * x + z * z));
 
-    /// <summary>A warped, continuous ridge support. It is exactly zero off the ridge and in the
-    /// spawn clearing; site factories can read it without querying a height or a cache.</summary>
+    /// <summary>A warped, continuous ridge support. It is exactly zero off the ridge, in the jungle's
+    /// river country and in the spawn clearing; site factories can read it without querying a height or a cache.</summary>
     internal static float CordilleraSupport(float x, float z)
     {
         var clear = DynamicSpawnClear(x, z);
@@ -43,7 +44,7 @@ internal static class TerrainRelief
         TerrainNoise.CordilleraWarp.DomainWarp(ref wx, ref wz);
         var ridge = 1f - MathF.Abs(TerrainNoise.CordilleraNoise.GetNoise(wx, wz));
         return MathUtils.SmoothStep(WorldGenerationConfig.CordilleraRidgeStart,
-            WorldGenerationConfig.CordilleraRidgeEnd, ridge) * region * clear;
+            WorldGenerationConfig.CordilleraRidgeEnd, ridge) * region * clear * JungleRivers.ReliefKept(x, z);
     }
 
     internal static float CordilleraHeight(float x, float z) =>
@@ -69,7 +70,7 @@ internal static class TerrainRelief
 
     /// <summary>
     /// 0..1 how highland (x, z) is: a smoothstep of the low-frequency <see cref="TerrainNoise.ReliefNoise"/>,
-    /// faded out around the spawn. Exactly 0 over lowlands.
+    /// faded out around the spawn and in the jungle's river country. Exactly 0 over lowlands.
     /// </summary>
     internal static float HighlandWeight(float x, float z)
     {
@@ -78,7 +79,7 @@ internal static class TerrainRelief
         if (clear <= 0f) return 0f;
 
         return MathUtils.SmoothStep(WorldGenerationConfig.HighlandMaskStart, WorldGenerationConfig.HighlandMaskEnd,
-            TerrainNoise.ReliefNoise.GetNoise(x, z)) * clear * enabled;
+            TerrainNoise.ReliefNoise.GetNoise(x, z)) * clear * enabled * JungleRivers.ReliefKept(x, z);
     }
 
     /// <summary>Blocks a highland raises the base height; exactly 0 at a highland weight of 0.</summary>

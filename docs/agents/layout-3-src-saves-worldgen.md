@@ -940,6 +940,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   miss and in TerrainGenerator.Climate (off in production)
       WorldgenStageTimer.cs    # test/probe seam: per-stage wall time of ChunkTerrainFill.GenerateBlockData,
                                #   passed explicitly (null in production)
+      RiverCountry/            # the jungle's river country (see "River country"); namespace VoxelEngine.WorldGen.RiverCountry
+        JungleRivers.cs        # its weight and line, opened rivers, side arms, fords, islands, bends, shores, what a shore wears
+        RiverGround.cs         # what a shore column wears: nothing, bank or mud
+        RiverCountryFlora.cs   # its plants: rafts and pads, reeds, taro, flower drifts, fan palms, ferns, grass
       Water/                   # Dynamic big water (see "Big water"); namespace VoxelEngine.WorldGen.Water
         BigRivers.cs           # the big-river grade (mask x climate) and the channel width, valley width, floodplain
                                #   share and bed depth it scales; grade 0 is the ordinary river

@@ -1,0 +1,37 @@
+{
+  // The jungle's river country ("River country" in docs/agents/biomes.md): run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/jungle-rivers.json
+  // and once more with VOXEL_RENDERER=vulkan. Shots land in visual/jungle-rivers/. Seed 1337; the plants close up are in
+  // jungle-river-plants.json. Expect:
+  //  wide, wide_low: a winding river with islands and rafts of hyacinths, thick trees far apart on stepped buttresses, vines, drifts
+  //    of one flower each
+  //  trunk: a jungle giant's foot, plank buttresses stepping down from the trunk
+  //  mud_shore: the broad mud on the inside of a bend, taro and reeds in patches on it
+  //  ford: forty blocks of one-deep water at z -8386, from x 204 to 247, with mud on the far shore; ford_in stands in it
+  //  border: the dense jungle on the near side, thinning out over a frayed line to the open country across the river
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [490.5, 58.5, -8610.5], "yaw": -60, "pitch": -28 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "wide", "hideHud": true },
+    { "op": "teleport", "pos": [558.5, 11.5, -8616.5], "yaw": -78, "pitch": 2 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "wide_low", "hideHud": true },
+    { "op": "teleport", "pos": [517.5, 16.5, -8706.5], "yaw": -145, "pitch": 2 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "trunk", "hideHud": true },
+    { "op": "teleport", "pos": [160.5, 14.5, -8298.5], "yaw": -130, "pitch": -18 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "screenshot", "name": "mud_shore", "hideHud": true },
+    { "op": "teleport", "pos": [196.5, 9.5, -8380.5], "yaw": -5, "pitch": -14 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "ford", "hideHud": true },
+    { "op": "teleport", "pos": [226.5, 1.7, -8386.5], "yaw": 0, "pitch": -4 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "ford_in", "hideHud": true },
+    { "op": "teleport", "pos": [540.5, 66.5, -8340.5], "yaw": -48, "pitch": -34 },
+    { "op": "wait", "seconds": 18 },
+    { "op": "screenshot", "name": "border", "hideHud": true }
+  ]
+}

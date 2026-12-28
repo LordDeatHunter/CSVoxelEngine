@@ -22,6 +22,7 @@ using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.RailTunnels;
 using VoxelEngine.WorldGen.Ranges;
+using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Sky.Ground;
@@ -654,6 +655,11 @@ internal static class ChunkTerrainFill
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.BeachProps);
+
+        // Before the jungle's own bushes and cover, which leave the river country's ground to it
+        if (JungleRivers.Active && Admits(stampGates, RiverCountryFlora.WriteBand(column), lowerBoundY))
+            RiverCountryFlora.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
+        timer?.Mark(Stage.RiverCountry);
 
         if (WorldSeed.Profile == WorldGenProfile.Dynamic
             && Admits(stampGates, JungleBushGenerator.WriteBand(column), lowerBoundY))

@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.RiverCountry;
 
 namespace VoxelEngine.WorldGen.Features;
 
@@ -94,6 +95,8 @@ internal static class DynamicGroundCover
             }
             if (ground != Grass && (biome != Biome.Jungle || ground != JungleMud)) continue;
             if (!dry || !SurfaceClearance.Allows(height, 1)) continue;
+            // The river country grows its own (RiverCountryFlora)
+            if (biome == Biome.Jungle && JungleRivers.IsAt(wx, wz)) continue;
             // The weighted roll first; where it grows nothing, open grass may still take meadow grass
             var tuft = FoliageGenerator.TryGetGrassTuft(wx, wz);
             if (!tuft && (ground != Grass || !MeadowGrass.Grows(wx, wz, biome))) continue;

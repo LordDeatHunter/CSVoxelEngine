@@ -16,6 +16,7 @@ using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Igloos;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Outposts;
+using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Structures;
@@ -204,6 +205,8 @@ public sealed class StampGateTests
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => IglooSites.Stamp(b, ref s, x, y, z), false),
         new("BeachProps", Stage.BeachProps, (c, _) => BeachProps.WriteBand(c),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) => BeachProps.Stamp(b, ref s, c, x, y, z), false),
+        new("RiverCountry", Stage.RiverCountry, (c, _) => RiverCountryFlora.WriteBand(c),
+            (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => RiverCountryFlora.Stamp(b, c, x, y, z), false),
         new("Shipwrecks", Stage.Shipwrecks, (_, nb) => ShipwreckSites.Band(nb.Min, nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => ShipwreckSites.Stamp(b, ref s, x, y, z), false),
         new("Clouds", Stage.Clouds, (_, _) => CloudPatchGenerator.WriteBand(),

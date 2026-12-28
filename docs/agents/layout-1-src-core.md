@@ -313,6 +313,7 @@ OpenGLTest/
                                #   multiplayer-only), SayCommand (/say, the server's own chat line), StopCommand (/stop, /quit: the server's terminal only)
     Config/                    # every tuning constant, one static class per domain (all const or static
                                #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
+      RiverCountryConfig.cs    # the jungle's river country: where, rivers, fords, islands, shores, mud, plants
       BeachConfig.cs           # the wide beaches: stretches, reach, profile, dunes, palm groves, ground props, /locate
       ShipwreckConfig.cs       # the shipwrecks: cell, chance, hull sizes, tilt, fit
       CoastConfig.cs           # the Dynamic coasts: shore band and noise, low cliffs, offshore feature sites and shapes
