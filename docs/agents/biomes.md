@@ -1977,7 +1977,7 @@ worms, which rarely reach it, mostly keep their size); plain and frozen echo use
 `Stage.Chambers` right before the noise caves) are the larger caves, built from signed distances instead of thresholded
 noise. Sites sit on a jittered 3D grid (`ChamberSites`, `CellBlocks` across, `CellHeight` tall, salt 0x6C01 for the
 candidate, 0x6C02 for the pair roll), more of them deeper (`ChanceShallow` to `ChanceDeep`); a candidate needs
-`MinCover` of rock over it, stays `BarrierMargin` over the barrier, out of the volcano's owned boxes and the jungle groves,
+`MinCover` of rock over it, stays `BarrierMargin` over the barrier, out of the volcano's owned boxes and the underground jungle,
 and a site is built only when it joins at least one neighbor (`MayJoin`: within `LinkMaxReach` cells and `LinkMaxRise`
 blocks, rock over the middle; joined by the pair roll under `LinkChance` or as either end's nearest, so the answer is
 the same from both ends; the lower key owns the passage). Judging a site reads whole terrain columns, so `ChamberSites`

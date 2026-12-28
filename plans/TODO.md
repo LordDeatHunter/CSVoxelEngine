@@ -284,7 +284,7 @@ each other, so an entry may be mandatory for every player.
   Decide whether a shaped grid is ever wanted; the current system is deliberately shapeless.
   Parked, not planned — revisit only if content demands it.
 - [ ] **`U-23` · `/locate` ruins and waystones** — P3, S–M.
-  `/locate` finds battle towers, volcanoes, spider dens, jungle groves, outposts and basalt ruins (`StructureLocator.TryFind*`); the other ruins and the waystones are missing. *Hook:* a nearest-site
+  `/locate` finds battle towers, volcanoes, spider dens, the underground jungle, outposts and basalt ruins (`StructureLocator.TryFind*`); the other ruins and the waystones are missing. *Hook:* a nearest-site
   search per kind over `RuinPlacement.TryRollRuin` plus each realm's site rule and
   `WaystonePlacement.TryFind*`. Their site verdicts are not cached and ruin cells are 128 blocks, so
   the ring scan needs a wider cap and the tower's sorted-by-roll-distance order. Hell needs a layer
