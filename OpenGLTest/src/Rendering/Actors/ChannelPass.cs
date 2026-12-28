@@ -84,7 +84,7 @@ internal sealed class ChannelPass : IDisposable
         var shader = _owner.WorldShader;
         shader.Use();
         _owner.BindWorldTextures();
-        // No other draw of this program is water, so the values may stay
+        // The one other fluid of this program, a splash, sets its own (FluidSplashPass), so the values may stay
         shader.SetUniform("uWaterAbsorb", WaterRenderConfig.WaterAbsorb * WaterRenderConfig.ChannelDepthScale);
         shader.SetUniform("uWaterScatter", ColorSpace.SrgbToLinear(WaterRenderConfig.WaterScatter) * WaterRenderConfig.ChannelDepthScale);
         shader.SetUniform("uWaterFoamWidth", WaterRenderConfig.ChannelFoamWidthBlocks);

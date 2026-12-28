@@ -1010,12 +1010,22 @@ by a torch. Constants `SurfaceShadingConfig.Oil*`. An eye inside oil sees its mu
 (`VOXEL_TIME=270`, seed 1337) films a pool from afar at noon, close at dusk, by a held torch at night and from inside,
 a poured bucket beside water, and the plastic recipe.
 
+**Thrown fluid.** The splash of a body falling into a fluid (`FluidSplashPass`, shape in `FluidSplashMesh`) is drawn with the
+world program as that fluid: its block's own tile, and the lava, oil, water or restoring branch as for a pool, so a change to a
+fluid's texture or look carries over. Its vertices are `Vertex.Thrown`: the fluid alpha (254) with face code 6, whose water word
+is an octahedral normal instead of a flow. `test-vertex.glsl` gives them no waves, runs them like a fall and passes `fThrown`
+(1 + the foam in the red byte, 0 on all else; a constant 0 under `CHUNK_DRAW`). The fragment stage tears the foam share into
+ragged texels (`ThrownFoam`: white on water, molten on lava, brown on oil), colors water as `uThrownDepth`
+(`WaterRenderConfig.ThrownDepthBlocks`) of it, as no bed lies behind to measure to, and looks lava's pattern up by the skin's own
+coordinate. It draws after the translucent pass, over the scene copy, which its presence asks for (`looseWaits`); with the eye
+in water it draws before that pass instead, so the surface shows it from below.
+
 **Channel water.** The water in the grooves of a Lost Garden's root channels is ordinary water too, drawn by `ChannelPass`
 right after `TerrainPasses.RenderWorldTranslucent` from the quads `ChannelWater` builds each frame: the plain world program, a
 draw a cell with its own light. It looks through this frame's scene copy, so `GatherWater` runs first and its answer
-(`channelsWait`) makes the terrain pass take the copy even with no other water near. A groove holds a quarter of a block of
+(`looseWaits`) makes the terrain pass take the copy even with no other water near. A groove holds a quarter of a block of
 it, all but clear by the sea's numbers, so absorption and scatter are set to `ChannelDepthScale` times theirs and the foam band
-to `ChannelFoamWidthBlocks`; no other draw of that program is water. Its mirror is always the screen-space one. Heights are
+to `ChannelFoamWidthBlocks`; the splashes, the only other fluid of that program, set their own. Its mirror is always the screen-space one. Heights are
 whole numbers scaled down by the model matrix, since the vertex shader raises any other water vertex by the sea's waves.
 
 **Restoring water.** The Lost Garden's fluid (`uRestoringLayer`, its tile's layer) is ordinary water, waves, refraction, fall

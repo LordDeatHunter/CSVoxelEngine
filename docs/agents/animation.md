@@ -550,8 +550,8 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   distance to the trunk (`ShakeFalloff`, `TreeThudShakeStrength` scaled by the wood that fell over
   `TreeThudFullWoodCells`). Singleplayer only: a server skips it, and a client sees no toppling tree
   at all. Anything that enters or leaves water splashes: every body keeps a
-  `WaterSplashTracker` (the player's in `AmbientEffects`, a field on `Mob`, `ItemDrop`, `ThrownProjectile`,
-  `FallingBlock` and `PrimedTnt`), which `AmbientEffects.UpdateSplashes` steps each frame through
+  `WaterSplashTracker` (the player's in `BodySplashes`, a field on `RemotePlayer`, `Mob`, `ItemDrop`, `ThrownProjectile`,
+  `FallingBlock` and `PrimedTnt`), which `BodySplashes` (called by `AmbientEffects.UpdateSplashes`) steps each frame through
   `WaterSplash.Track` from the body's lowest point (the player by `Camera.IsInWater`, the rest by that
   point being under its cell's fluid surface). The tracker measures the vertical speed from the body's
   own height between frames (so a client mirror's 10 Hz jumps read as the speed over the snapshot),
@@ -562,8 +562,15 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   drops and projectiles `WaterSplashSmallScale`, cubes `WaterSplashCubeScale`) size a ring of pale
   `WaterSplashColor` `DebrisLook.Color` droplets (`BlockDebrisSystem.Splash`) thrown up from the water
   top of the column crossed (`ChunkManager.GetFluidColumnTopGlobal`), never off lava. Every crossing (even one too gentle for droplets) also starts a **ripple** (`RippleSystem`, owned by `AmbientEffects.Ripples`; rule `WaterRipple`, GL-free: the leading edge runs out at a near-steady speed (`RippleSteadyShare`) over a life, a reach and a peak slope that grow with `WaterSplash.Strength`, the slope thinning with the square root of the spread (`SpreadShare`) and fading to nothing at the end, the wavelength shorter for a small body). Nothing is drawn for it: the water shader tilts its own normal by the ripple's slope, so the mirror, the refraction, the fresnel and the sun glints bend in rings (see "Water rendering": `RippleField` packs the `RippleShaded` ripples nearest the eye into `uRippleShape`/`uRippleWave`, `RippleWave` is the GL-free twin of the wave packet: calm ahead of the edge, a train of `RippleTrainWaves` waves behind it that shorten toward the back and whose crests run forward through it, calm again in the middle); only water tops within `RippleLevelTolerance` of the crossing's level take it, so a ring stops at the shore and never climbs a ledge; `ParticleConfig.Ripple*`; `visual-examples/water-ripples.json` at `VOXEL_TIME=147`). A client splashes
-  its own player, the mob mirrors and the primed-TNT mirrors (all persist across snapshots); its drops and
-  falling cubes are rebuilt every snapshot, so they never splash there. Torch
+  its own player, the other players and the mirrors of mobs, drops, falling cubes and primed TNT, all kept by id across
+  snapshots, so nothing goes over the wire. A body **falling into any fluid** (water, restoring water, oil, lava) at
+  `FluidSplashMinSpeed` or more also throws up a standing splash (`Particles/Splashes`, `FluidSplashSystem`, at most
+  `FluidSplashMax`): `FluidSplash` holds its size (the speed's strength times the root of the body's width), life and how far
+  sheet, fingers and jet have risen; `FluidSplashMesh` gives it its shape, a sheet that opens into a crown of uneven fingers,
+  a jet of strands drawn out to points (none for a body under `FluidSplashJetMinScale`, nor around an eye standing in it) and
+  drops off both. No two have the same fingers (`Seed`). It is drawn as the fluid itself (see "Thrown fluid" in
+  `rendering.md`), so its colors are the fluid's own; `ParticleConfig.FluidSplash*`;
+  `visual-examples/fluid-splash.json` by day (`VOXEL_TIME=147`) and night (`1494`). Torch
   heads burn: the mesher records the chunk-local point of every block with a JSON `flame` (turned to the
   cell's facing) in `ChunkMeshData.FlamePoints` beside `HotFluidVents`, kept on `Chunk.FlamePoints` by
   `UpdateMesh` and dropped by `Chunk.MarkMeshedHeadless`, since a server never draws one; each frame
