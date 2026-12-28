@@ -40,11 +40,11 @@ internal sealed class BlockPopGeometry
     /// <summary>
     /// Whether a block of <paramref name="type"/> pops when mined, or when placed (<paramref name="placing"/>). A block
     /// the chunk mesh draws only in part, or across several cells, never pops: a quern's plate and handle spin as an
-    /// entity, a multiblock's anchor draws the whole structure, and a fluid is a flowing surface rather than an object.
+    /// entity, a multiblock's cells draw one structure together, and a fluid is a flowing surface rather than an object.
     /// A placement into a stack (pebbles, branches, ingots) grows the stack in place, so it does not pop either.
     /// </summary>
     internal static bool CanPop(BlockType? type, bool placing) =>
-        type is { Renderer: not (BlockRenderer.Quern or BlockRenderer.Multiblock or BlockRenderer.Fluid) }
+        type is { Renderer: not (BlockRenderer.Quern or BlockRenderer.Multiblock or BlockRenderer.MultiblockPart or BlockRenderer.Fluid) }
         && !(placing && type.StackMax > 0);
 
     /// <summary>

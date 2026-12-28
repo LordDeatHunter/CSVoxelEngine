@@ -99,6 +99,17 @@ internal sealed class BillboardPasses
         Units.InvalidateTextureUnits();
     }
 
+    /// <summary>Writes the museum pedestals' plates near the eye (see <see cref="PedestalPlateRenderer"/>).</summary>
+    internal void RenderPedestalPlates(Camera camera, IReadOnlyList<Simulation.Museum.Pedestal> pedestals)
+    {
+        if (camera == null || pedestals.Count == 0 || _owner.PedestalPlates == null) return;
+
+        _owner.PedestalPlates.Render(pedestals, camera.GetViewProjection(), camera.RenderEye,
+            Lighting.FogColor, Lighting.FogNear, Lighting.FogFar);
+        // The text batch binds the font atlas to unit 0.
+        Units.InvalidateTextureUnits();
+    }
+
     /// <summary>Writes the training dummies' numbers on their signs (see <see cref="DummySignRenderer"/>).</summary>
     internal void RenderDummySigns(Camera camera, IReadOnlyList<TrainingDummy> dummies)
     {

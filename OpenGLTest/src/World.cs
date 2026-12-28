@@ -58,6 +58,7 @@ using VoxelEngine.Simulation.Dens;
 using VoxelEngine.Simulation.Dummies;
 using VoxelEngine.Simulation.Ents;
 using VoxelEngine.Simulation.Igloos;
+using VoxelEngine.Simulation.Museum;
 using VoxelEngine.Simulation.Bells;
 using VoxelEngine.Simulation.Doors;
 using VoxelEngine.Simulation.Fishing;
@@ -821,6 +822,8 @@ public class World
             // The per-job components: each only stores its references here and reads this world lazily
             Strikes = new MobStrikes(this, _debris, Sounds, serverMode);
             FluidPipes = new FluidPipeManager(_kilns, _casting, _smithing.CokeOvens);
+            Pedestals = new MuseumPedestals(_chunkManager, _fluidManager);
+            if (!serverMode) Pedestals.BoneSet = (pedestal, part) => PedestalDust.Shake(_debris, pedestal, part);
             Power = new PowerManager(cell => SteamSupply.Steams(_chunkManager, _kilns, cell,
                 at => FluidPipes.SuppliesWater(_chunkManager, at)), motor: cell => Electricity?.Networks.ShareAt(cell) ?? 0f);
             _kilns.ElectricShare = cell => Electricity?.Networks.ShareAt(cell) ?? 0f;
@@ -1671,6 +1674,9 @@ public class World
     /// <summary>The integrity sweep of the machine structures (a stamp mill): a blasted one reverts to its source block.</summary>
     public MachineStructures MachineStructureSweep { get; } = new();
 
+    /// <summary>The museum pedestals and the skeletons on them; a client reads its server's from the cells.</summary>
+    public MuseumPedestals Pedestals { get; }
+
     /// <summary>The edits of the big wheels: placed whole, taken down whole, and an old one made whole.</summary>
     internal WheelEdits Wheels { get; }
 
@@ -1747,6 +1753,7 @@ public class World
         _casting.AnimateMirrors((float)deltaTime);
         Stumps.Animate((float)deltaTime);
         Statues.Animate((float)deltaTime);
+        Pedestals.Update((float)deltaTime, null);
         Taps.Animate((float)deltaTime, _chunkManager);
         _tapDrips.Update((float)deltaTime, this);
         _fallSpray?.Update((float)deltaTime, Camera.RenderEye);
@@ -1950,6 +1957,7 @@ public class World
         Power.Update((float)deltaTime, _chunkManager, authoritative: true);
         Electricity.Update((float)deltaTime);
         MachineStructureSweep.Update((float)deltaTime, _chunkManager);
+        Pedestals.Update((float)deltaTime, _dropManager);
         Wheels.Update((float)deltaTime);
         _querns.Update((float)deltaTime, _chunkManager, _dropManager, Power);
         Machines.Update((float)deltaTime, _chunkManager, Power, _dropManager, _chests, Pipes, PumpBellowsAt);

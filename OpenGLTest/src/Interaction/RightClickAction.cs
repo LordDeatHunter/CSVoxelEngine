@@ -45,6 +45,7 @@ internal sealed class RightClickAction
         Lantern = new Simulation.Lanterns.LanternInteraction(world, clientMode);
         Stump = new Simulation.Stumps.StumpInteraction(world, clientMode);
         Statue = new Simulation.Garden.StatueInteraction(world, clientMode);
+        Pedestal = new Simulation.Museum.PedestalInteraction(world, clientMode);
         Tap = new Simulation.Tapping.TapInteraction(world, clientMode);
         Milk = new Simulation.Milking.MilkInteraction(world, clientMode);
         Taming = new Entities.Taming.TamingInteraction(world, clientMode);
@@ -62,6 +63,9 @@ internal sealed class RightClickAction
 
     /// <summary>The right-click on a Lost Garden statue: a gift laid into its hands or taken back.</summary>
     internal Simulation.Garden.StatueInteraction Statue { get; }
+
+    /// <summary>Setting fossils on a museum pedestal and taking them out.</summary>
+    internal Simulation.Museum.PedestalInteraction Pedestal { get; }
 
     /// <summary>The right-click of a sap extractor on a tap hole.</summary>
     internal Simulation.Tapping.TapInteraction Tap { get; }
@@ -361,6 +365,15 @@ internal sealed class RightClickAction
         // A piece of a Lost Garden's puzzle or a jungle shrine's bowl, before the crouched placement: a sneaking click turns
         // a dial, or passes a stone, the other way
         if (_world.Puzzles.TryUse(player, maxDistance) || _world.Shrines.TryUse(player, maxDistance, _world.GetChunkManager()))
+        {
+            LocalPlayer.PunchSwing();
+            _puzzleTouched = true;
+            outcome = RightClickOutcome.Station;
+            return true;
+        }
+
+        // A bone goes on a museum pedestal, and a crouched click takes them all off whatever is in hand, once a press
+        if (Pedestal.TryUse(player, maxDistance))
         {
             LocalPlayer.PunchSwing();
             _puzzleTouched = true;

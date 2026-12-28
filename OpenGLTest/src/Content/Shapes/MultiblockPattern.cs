@@ -81,6 +81,12 @@ public sealed class MultiblockPattern
     /// <summary>The volume, its front on north.</summary>
     public VolumeSize Size { get; }
 
+    /// <summary>Whether it is longer than <see cref="MultiblockShape.MaxSize"/> cells along its front: its cells' state
+    /// bytes hold their offsets the long way (<see cref="Multiblock.EncodeLongState"/>), and each cell draws its own piece of
+    /// the model (<see cref="BlockType.MultiblockCellModels"/>), since one cell's chunk could be out of view, or its light
+    /// another, far from the other end.</summary>
+    public bool IsLong => Size.X > MultiblockShape.MaxSize;
+
     /// <summary>What the structure takes, one entry per block, the lowest layer's first.</summary>
     public IReadOnlyList<Material> Materials { get; }
 
@@ -134,11 +140,25 @@ public sealed class MultiblockPattern
     public Vector3 ToWorld(Vector3 anchor, int facing, Vector3 local) =>
         OriginOf(anchor, facing) + MultiblockShape.RotatePoint(local, facing, Size);
 
-    /// <summary>The cell a state byte of the structure names (<see cref="Multiblock.DecodeState"/>), or null when it names
+    /// <summary>The state byte of the structure's cell at an offset from the low corner of the volume turned to
+    /// <paramref name="facing"/>.</summary>
+    public byte StateOf(int facing, int x, int y, int z) =>
+        IsLong ? Multiblock.EncodeLongState(facing, x, y, z) : Multiblock.EncodeState(facing, x, y, z);
+
+    /// <summary>The facing and the offset <see cref="StateOf"/> packed.</summary>
+    public (int Facing, int X, int Y, int Z) OffsetOf(byte state)
+    {
+        int facing, x, y, z;
+        if (IsLong) Multiblock.DecodeLongState(state, out facing, out x, out y, out z);
+        else Multiblock.DecodeState(state, out facing, out x, out y, out z);
+        return (facing, x, y, z);
+    }
+
+    /// <summary>The cell a state byte of the structure names (<see cref="OffsetOf"/>), or null when it names
     /// none of the structure's.</summary>
     public Cell? CellOf(byte state)
     {
-        Multiblock.DecodeState(state, out var facing, out var x, out var y, out var z);
+        var (facing, x, y, z) = OffsetOf(state);
         return PartAt(facing, x, y, z);
     }
 
@@ -202,7 +222,7 @@ public sealed class MultiblockPattern
             if (cell.Kind == MultiblockCellKind.Empty) empties.Add((x, y, z));
             if (!cell.IsPart) continue;
             if (parts.Count == 0) anchor = (x, y, z);
-            parts.Add(new Placed(x - anchor.X, y - anchor.Y, z - anchor.Z, Multiblock.EncodeState(facing, x, y, z), cell));
+            parts.Add(new Placed(x - anchor.X, y - anchor.Y, z - anchor.Z, StateOf(facing, x, y, z), cell));
         }
         return new Turn(size, anchor, [.. parts],
             [.. empties.Select(e => (e.X - anchor.X, e.Y - anchor.Y, e.Z - anchor.Z))]);

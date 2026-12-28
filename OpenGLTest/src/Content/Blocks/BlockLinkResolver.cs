@@ -34,6 +34,7 @@ internal sealed class BlockLinkResolver
     private readonly List<(ushort Id, string Target, string Path)> _till = [];
     private readonly List<(ushort Id, string? Pile, float? Weight, string Path)> _pebbles = [];
     private readonly List<(ushort Id, string? Item, string? Tile, string Path)> _pileSecondary = [];
+    private readonly List<(ushort Id, string? Space, string Path)> _pedestal = [];
 
     /// <summary>Queues the references one block's definition declares (contact hardening, freezesTo / meltsTo, multiblock, wall block, upper half, pickAs).</summary>
     internal void Queue(ushort id, BlockDefinition definition, string path)
@@ -51,6 +52,8 @@ internal sealed class BlockLinkResolver
             _randomTick.Add((id, tick.Target, tick.Becomes, path));
         if (definition.Multiblock != null)
             _multiblock.Add((id, definition.Multiblock, path));
+        if (definition.Pedestal != null)
+            _pedestal.Add((id, definition.Pedestal.Space, path));
         if (definition is { Floods: { } floods, FloodedTwinOf: { } dryName })
             _floods.Add((id, floods, dryName, path));
         if (definition.WheelRim != null)
@@ -181,6 +184,15 @@ internal sealed class BlockLinkResolver
         }
 
         RefuseNestedMultiblocks(types);
+
+        foreach (var (pendingId, space, pendingPath) in _pedestal)
+        {
+            if (!ContentRegistry.BlockIds.TryGetValue(space?.Replace("block/", "") ?? "", out var spaceId)
+                || types[spaceId] is not { Unbreakable: true, Solid: false })
+                throw new InvalidOperationException(
+                    $"Block '{pendingPath}' has pedestal.space '{space}', which is not an unbreakable block that is not solid.");
+            types[pendingId].Pedestal!.SpaceId = spaceId;
+        }
 
         // A torch's wall block (wall_torch) loads after the torch itself.
         foreach (var (pendingId, wall, pendingPath) in _wall)

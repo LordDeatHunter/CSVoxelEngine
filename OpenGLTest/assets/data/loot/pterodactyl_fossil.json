@@ -1,0 +1,15 @@
+{
+  // One or two parts of the dinosaur, any of them alike, and sometimes a plain bone
+  "pools": [
+    {
+      "rolls": { "min": 1, "max": 2 },
+      "entries": [
+        { "item": "item/pterodactyl_skull" }, { "item": "item/pterodactyl_jaw" },
+        { "item": "item/pterodactyl_spine" }, { "item": "item/pterodactyl_ribs" },
+        { "item": "item/pterodactyl_left_wing" }, { "item": "item/pterodactyl_right_wing" },
+        { "item": "item/pterodactyl_legs" }
+      ]
+    },
+    { "rolls": 1, "chance": 0.3, "entries": [ { "item": "item/bone" } ] }
+  ]
+}

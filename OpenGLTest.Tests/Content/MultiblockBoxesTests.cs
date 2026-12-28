@@ -142,7 +142,8 @@ public sealed class MultiblockBoxesTests
                 Assert.Same(MultiblockBoxes.At(BlockType.ById[id]!, part.State), boxes);
             }
 
-            // The top corner cell: find a spot of it the shape leaves empty, and one it fills
+            // The top corner cell: find a spot of it the shape leaves empty, and one it fills. A cut corner is no cell at all
+            if (anchor.Multiblock.PartAt(0, 0, size.Y - 1, 0) == null) continue;
             var top = origin + new Vector3(0, size.Y - 1, 0);
             var corner = anchor.MultiblockCellBoxes![0][size.IndexOf(0, size.Y - 1, 0)];
             var reach = corner.Max(b => b.Max.Y);

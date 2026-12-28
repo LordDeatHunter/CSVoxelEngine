@@ -1,0 +1,11 @@
+{
+  "title": "Natural History",
+  "description": "Build a small museum pedestal: a stone brick, a bronze plating and a stone brick in front, three oak planks behind them. Keep the space over it empty and right-click the front with an empty hand. Then find a raptor's bones to put on it: they lie in the walls and floor of the underground jungle.",
+  "icon": "item/raptor_skull",
+  "page": "starting_out",
+  "pos": [10, -2],
+  "parents": ["masonry"],
+  "requirements": [
+    { "type": "build", "block": "small_pedestal" }
+  ]
+}

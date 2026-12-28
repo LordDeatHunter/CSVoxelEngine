@@ -286,8 +286,12 @@ internal ref struct VoxelEmitter
         }
 
         // A multiblock part is a solid, occluding cell that draws nothing: the anchor's
-        // model already covers the whole volume it belongs to.
-        if (type.Renderer == BlockRenderer.MultiblockPart) return;
+        // model already covers the whole volume it belongs to. Only a long structure's cells each draw their own piece.
+        if (type.Renderer == BlockRenderer.MultiblockPart)
+        {
+            if (BlockType.ById[type.MultiblockAnchorId] is not { MultiblockCellModels: not null } anchor) return;
+            type = anchor;
+        }
 
         // A chest's lid swings, so it is drawn from the shared chest model by the chest pass (ChestPasses):
         // the chunk draws none of its static model and only records where it stands

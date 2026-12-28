@@ -1,0 +1,33 @@
+{
+  // The museum pedestal for a T-rex: a low plinth of stone bricks and oak planks, 8x4 with its corners cut, with a brass plate
+  // on north made of its bronze plating, converted in place like every structure. This cell is the anchor
+  // (tools/generate-museum-pedestal-models.py); the others hold large_pedestal_part. Over it stands a space nothing can be
+  // built in (`pedestal`), and in it the skeleton put together from the parts of data/fossils (MuseumPedestals).
+  "name": "Large Museum Pedestal",
+  "description": "Shows the bones of a T-rex. Use a fossil part on it to add it, crouch and use it to take all of them out.",
+  "lore": "The first part settles which dinosaur it will be, and the plate says how many bones are missing. While you hold one of its parts the missing ones show as a faint outline. Nothing can be built in the space over it. Take it down and every bone comes back.",
+  "model": "block/large_pedestal",
+  "renderer": "multiblock",
+  "multiblock": {
+    "part": "block/large_pedestal_part",
+    "key": { "S": "block/stone_bricks", "P": "block/oak_planks", "B": "block/bronze_plating" },
+    "layers": [[" SSBBSS ", "SPPPPPPS", "SPPPPPPS", " SSSSSS "]],
+    "boxes": [
+      { "min": [1, 0, 0], "max": [7, 0.125, 4] },
+      { "min": [0, 0, 1], "max": [1, 0.125, 3] },
+      { "min": [7, 0, 1], "max": [8, 0.125, 3] },
+      { "min": [1.0625, 0.125, 0.0625], "max": [6.9375, 0.65625, 3.9375] },
+      { "min": [0.0625, 0.125, 1.0625], "max": [1.0625, 0.65625, 2.9375] },
+      { "min": [6.9375, 0.125, 1.0625], "max": [7.9375, 0.65625, 2.9375] }
+    ]
+  },
+  "pedestal": { "saveId": 3, "space": "block/museum_space", "from": [-3, 1, 0], "to": [11, 7, 4], "plate": [4, 0.3125, 0.03125], "plateSize": [2.5, 0.4375] },
+  "hasItem": false,
+  "hardness": 5,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "sfx": "hit_rock",
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true }
+}

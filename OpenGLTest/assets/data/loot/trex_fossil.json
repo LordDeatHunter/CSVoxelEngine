@@ -1,0 +1,16 @@
+{
+  // One or two parts of the dinosaur, any of them alike, and sometimes a plain bone
+  "pools": [
+    {
+      "rolls": { "min": 1, "max": 2 },
+      "entries": [
+        { "item": "item/trex_skull" }, { "item": "item/trex_jaw" },
+        { "item": "item/trex_neck" }, { "item": "item/trex_spine" },
+        { "item": "item/trex_ribs" }, { "item": "item/trex_hips" },
+        { "item": "item/trex_tail" }, { "item": "item/trex_arms" },
+        { "item": "item/trex_left_leg" }, { "item": "item/trex_right_leg" }
+      ]
+    },
+    { "rolls": 1, "chance": 0.3, "entries": [ { "item": "item/bone" } ] }
+  ]
+}

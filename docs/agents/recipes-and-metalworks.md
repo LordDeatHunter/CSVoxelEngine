@@ -124,7 +124,7 @@ grippy gloves); it binds the straw mat, and fabric goes into the low table, the 
 Campfire recipes in
 `recipes/cook/<name>.json` as `{ "input", "result", "count", "cookSeconds" }`
 (`CookRecipeDefinition.cs` -> `CookRecipe`, one recipe per input, enforced) and quern recipes in
-`recipes/crush/<name>.json` (`CrushRecipe`, likewise one per input: the ore chunks into crushed ore, each stone block into four of its pebbles, cobblestone into gravel, gravel into sand and wheat or barley into flour; a hammer's break applies them too; an optional `byproducts` list of `{ item, count }` adds further drops to one crush, quern recipes only, listed by `CrushRecipe.Outputs`, which a hammer's break drops through `DropManager.SpawnCrushed` and a quern hands to its pipes first) and work-station recipes in
+`recipes/crush/<name>.json` (`CrushRecipe`, likewise one per input, or a `tag` in its place for one per member (`bones` into bone meal): the ore chunks into crushed ore, each stone block into four of its pebbles, cobblestone into gravel, gravel into sand and wheat or barley into flour; a hammer's break applies them too; an optional `byproducts` list of `{ item, count }` adds further drops to one crush, quern recipes only, listed by `CrushRecipe.Outputs`, which a hammer's break drops through `DropManager.SpawnCrushed` and a quern hands to its pipes first) and work-station recipes in
 `recipes/<station>/<result>.json` (`forge` for the anvil, `scrape` for the fleshing beam, `cut` for the leather table,
 `shape` for the potter's table) as
 `{ "input", "inputCount", "extra": { "item", "count" }, "result", "count", "hits", "byproduct": { "item", "count" }, "collectWith" }`

@@ -19,7 +19,9 @@ namespace VoxelEngine.Interaction;
 /// cell's offset from the volume's low corner, each axis 0..3 (so no structure is longer than four
 /// cells), with the offsets' low bits in bits 2-4 and their high bits in bits 5-7 (see
 /// <see cref="EncodeState"/>; a 2x2x2 structure therefore reads <c>facing | dx&lt;&lt;2 |
-/// dy&lt;&lt;3 | dz&lt;&lt;4</c>). The facing
+/// dy&lt;&lt;3 | dz&lt;&lt;4</c>). A long, low structure (<see cref="MultiblockPattern.IsLong"/>, a museum pedestal) splits
+/// the same six bits otherwise (<see cref="EncodeLongState"/>), so <see cref="MultiblockPattern.StateOf"/> and
+/// <see cref="MultiblockPattern.OffsetOf"/> are what everything asks. The facing
 /// lives in the low two bits of every cell of the structure, which is exactly what the mesher
 /// reads when it picks the anchor's pre-rotated model (see <see cref="MultiblockShape"/>). The anchor
 /// is the pattern's first cell as it stands (<see cref="MultiblockPattern.CellsAt"/>): the low corner itself, its
@@ -59,6 +61,24 @@ public static class Multiblock
         dx = ((state >> 2) & 1) | (((state >> 5) & 1) << 1);
         dy = ((state >> 3) & 1) | (((state >> 6) & 1) << 1);
         dz = ((state >> 4) & 1) | (((state >> 7) & 1) << 1);
+    }
+
+    /// <summary><see cref="EncodeState"/> for a long structure (<see cref="MultiblockShape.MaxLength"/> cells along its front,
+    /// two high, four deep): the facing in bits 0-1, the offset along the front in bits 2-4, up in bit 5 and across in
+    /// bits 6-7. The front runs along x when it faces north or south, along z when it faces west or east.</summary>
+    public static byte EncodeLongState(int facing, int dx, int dy, int dz)
+    {
+        var (along, across) = facing < 2 ? (dx, dz) : (dz, dx);
+        return (byte)(facing | (along << 2) | (dy << 5) | (across << 6));
+    }
+
+    /// <summary>Unpacks what <see cref="EncodeLongState"/> wrote.</summary>
+    public static void DecodeLongState(byte state, out int facing, out int dx, out int dy, out int dz)
+    {
+        facing = state & 3;
+        var (along, across) = ((state >> 2) & 7, state >> 6);
+        dy = (state >> 5) & 1;
+        (dx, dz) = facing < 2 ? (along, across) : (across, along);
     }
 
     /// <summary>Whether a block id belongs to a multiblock structure, anchor or part.</summary>
@@ -110,8 +130,8 @@ public static class Multiblock
     /// <paramref name="state"/> of its cell at (x, y, z).</summary>
     public static (int X, int Y, int Z) AnchorCellOf(BlockType anchorType, byte state, int x, int y, int z)
     {
-        DecodeState(state, out var facing, out var dx, out var dy, out var dz);
-        var (ax, ay, az) = anchorType.Multiblock!.AnchorAt(facing);
+        var (facing, dx, dy, dz) = anchorType.Multiblock!.OffsetOf(state);
+        var (ax, ay, az) = anchorType.Multiblock.AnchorAt(facing);
         return (x - dx + ax, y - dy + ay, z - dz + az);
     }
 

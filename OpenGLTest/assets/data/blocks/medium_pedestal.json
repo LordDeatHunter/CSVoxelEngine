@@ -1,0 +1,29 @@
+{
+  // The museum pedestal for a pterodactyl or a triceratops: a low plinth of stone bricks and oak planks, 5x3, with a brass plate
+  // on north made of its bronze plating, converted in place like every structure. This cell is the anchor
+  // (tools/generate-museum-pedestal-models.py); the others hold medium_pedestal_part. Over it stands a space nothing can be
+  // built in (`pedestal`), and in it the skeleton put together from the parts of data/fossils (MuseumPedestals).
+  "name": "Medium Museum Pedestal",
+  "description": "Shows the bones of a pterodactyl or a triceratops. Use a fossil part on it to add it, crouch and use it to take all of them out.",
+  "lore": "The first part settles which dinosaur it will be, and the plate says how many bones are missing. While you hold one of its parts the missing ones show as a faint outline. Nothing can be built in the space over it. Take it down and every bone comes back.",
+  "model": "block/medium_pedestal",
+  "renderer": "multiblock",
+  "multiblock": {
+    "part": "block/medium_pedestal_part",
+    "key": { "S": "block/stone_bricks", "P": "block/oak_planks", "B": "block/bronze_plating" },
+    "layers": [["SSBSS", "SPSPS", "SPPPS"]],
+    "boxes": [
+      { "min": [0, 0, 0], "max": [5, 0.125, 3] },
+      { "min": [0.0625, 0.125, 0.0625], "max": [4.9375, 0.65625, 2.9375] }
+    ]
+  },
+  "pedestal": { "saveId": 2, "space": "block/museum_space", "from": [-1, 1, 0], "to": [6, 4, 3], "plate": [2.5, 0.3125, 0.03125], "plateSize": [1.75, 0.4375] },
+  "hasItem": false,
+  "hardness": 5,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "sfx": "hit_rock",
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true }
+}

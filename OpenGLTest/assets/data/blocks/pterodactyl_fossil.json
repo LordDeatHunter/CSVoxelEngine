@@ -1,0 +1,12 @@
+{
+  // The cell of a Pterodactyl's old bones that whole parts can be broken out of, with a pickaxe or not at all
+  // (loot/pterodactyl_fossil.json). Worldgen only (WorldGen/Fossils). Placeholder art (USER_TODO.md).
+  "name": "Fossil",
+  "model": { "parent": "block/cube_all", "textures": { "all": "fossil" } },
+  "hardness": 14,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "sfx": "hit_rock",
+  "hasItem": false,
+  "loot": "pterodactyl_fossil"
+}

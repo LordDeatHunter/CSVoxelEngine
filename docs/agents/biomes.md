@@ -1655,6 +1655,14 @@ and the spine's ground varies by at most `SkeletonMaxStep`. Each vertebra is a `
 ground. Every other vertebra carries face-joined rib arcs, tallest at the chest; the hash weathers a few
 rib cells away; a `bleached_skull` lies past the head. It stamps into air only, inside
 `WriteBand(nbMax)`. `visual-examples/desert-dunes.json` (`VOXEL_TIME=780`).
+
+**Fossils** (`WorldGen/Fossils/`: `FossilSites` where, `FossilFind` what; tuning `FossilConfig`, Dynamic only): a skull or a rib cage of `old_bone`
+sunk a block into what it lies in, small for a raptor or a pterodactyl and large for a triceratops or a T-rex, with two
+`<dinosaur>_fossil` cells that give its parts (see "Museum pedestals" in `content-blocks-items.md`). Three kinds of site, each a pure function of its
+square: the underground jungle's floor and walls (one to a `JungleCell` square, a wall's skull looking out over the ground; off
+trails, water and shrine gates, under the trees), the edge of some of its tar pits (small ones), both stamped by `UnderJungleStamp`; and
+a skull in the foot of some of the desert's rock formations, looking out over the sand (`InRock`, `StampDesert`, `Stage.Fossils`, after the skeletons). FOUND_COORDS `visual-examples/fossil-find.json` (`VOXEL_TIME=147`).
+
 Dynamic forest, jungle, savanna, steppe and dry Taiga also use a denser wetness-driven ground-cover
 roll (`DynamicGroundCover`): it chooses weighted grass, fern, tall fern or bush only on actual dry
 grass, with Jungle mud admitted in Jungle only. Snow-covered Taiga remains bare. A tall fern's
@@ -2171,6 +2179,7 @@ The jungle shrines lead down into it from the surface (see "Jungle shrines" in `
   pit, so none opens into a cave. No tree or plant stands in one and `IsOpenFloor` is false there. On seed 1337 about one chunk column of open floor in ten has one.
 - **Trees** (`UnderJungleTrees`): at most one large `duskfig` per `LargeTreeCell` square, only where its own rolled height fits
   under the roof, and small `jungle_tree`s per `SmallTreeCell` square, each grown by `TreeGrower` inside its square.
+- **Fossils** (`FossilSites.StampJungle`): old bones in its floor and walls and by its tar pits, written before the trees (see "Fossils" above).
 - **Light.** No light sources to speak of: the haze itself glows (`CaveClimate.Glow`, see "Cave biome atmosphere" in
   `rendering.md`), by `UnderJungleLand.EyeGlow`: dim in a hall, strong in a bright section (`BrightFrom`, where the clusters hang
   thick), none in a low pocket or a cave away from it. Its water gives off a blue-cyan light, brightest on the falls, and its grass,

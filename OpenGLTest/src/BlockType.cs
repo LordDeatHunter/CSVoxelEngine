@@ -9,6 +9,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Content.Fossils;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Content.Shapes;
@@ -634,6 +635,17 @@ public sealed record BlockType
     /// and every cell stays a full cube.</summary>
     public BlockHitbox[][][]? MultiblockCellBoxes { get; init; }
 
+    /// <summary>The model of a long multiblock anchor's structure cut up per cell (<see cref="MultiblockSlices"/>): indexed
+    /// by facing, then by cell, each piece measured from its own cell. Null for every other structure, whose anchor draws
+    /// the whole of it.</summary>
+    public BakedModel[][]? MultiblockCellModels { get; internal set; }
+
+    /// <summary>What this multiblock anchor is as a museum pedestal (its <c>pedestal</c> object), or null.</summary>
+    public PedestalProfile? Pedestal { get; init; }
+
+    /// <summary>What a placement this block is in the way of tells the player (<c>placementRefusal</c>), or null.</summary>
+    public string? PlacementRefusal { get; init; }
+
     /// <summary>The kiln profile of this multiblock anchor (its <c>kiln</c> object), or null when
     /// it is not a kiln. A kiln holds fuel, can be lit and is swept for structural damage. Only
     /// ever set on a <see cref="BlockRenderer.Multiblock"/> block.</summary>
@@ -963,6 +975,7 @@ public sealed record BlockType
     public BakedModel? ModelForState(byte state)
     {
         if (StageModels != null) return StageModels[Math.Min(state, StageModels.Length - 1)];
+        if (MultiblockCellModels != null) return MultiblockSlices.At(this, state);
         var lyingAxis = LyingModels != null ? WoodState.LyingAxis(state) : -1;
         if (lyingAxis >= 0) return LyingModels![lyingAxis];
         return RotatedModels != null ? RotatedModels[ShapeIndex(state, RotatedModels.Length)] : BakedModel;

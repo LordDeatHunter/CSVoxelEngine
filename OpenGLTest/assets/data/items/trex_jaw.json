@@ -1,0 +1,7 @@
+{
+  // A fossil part (fossils/trex.json). Sprite from tools/generate-fossil-sprites.py (USER_TODO.md).
+  "name": "T-Rex Jaw",
+  "description": "Put it on a large museum pedestal, or use it as any other bone.",
+  "texture": "assets/textures/items/trex_jaw.png",
+  "rarity": "rare"
+}

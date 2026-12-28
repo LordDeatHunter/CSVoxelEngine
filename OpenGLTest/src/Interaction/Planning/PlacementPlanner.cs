@@ -42,7 +42,7 @@ internal sealed class PlacementPlanner(World world, ChunkManager chunks, Falling
         if (type is { WheelRimId: not 0 })
         {
             var wheel = world.Wheels.Plan(place, blockId, state);
-            return inGarden ? wheel with { Fits = false, Refusal = GardenManager.RefusalText } : wheel;
+            return inGarden ? wheel with { Fits = false, Refusal = GardenManager.RefusalText } : wheel with { Refusal = RefusalAt(wheel.Cells) };
         }
 
         // A placed log is building material, not part of a tree: it is a plain full cube that
@@ -90,7 +90,16 @@ internal sealed class PlacementPlanner(World world, ChunkManager chunks, Falling
             }
             cells.Add(new(side, sideId, state));
         }
-        return new PlacementPlan(cells, fits, inGarden ? GardenManager.RefusalText : null);
+        return new PlacementPlan(cells, fits, inGarden ? GardenManager.RefusalText : RefusalAt(cells));
+    }
+
+    // What an unseen block in the way of one of the cells has to say (the space over a museum pedestal)
+    private string? RefusalAt(IEnumerable<PlannedCell> cells)
+    {
+        foreach (var (cell, _, _) in cells)
+            if (BlockType.ById[world.Edits.BlockIdAt(cell)]?.PlacementRefusal is { } refusal)
+                return refusal;
+        return null;
     }
 
     // Whether the block's own half may go into the aimed cell

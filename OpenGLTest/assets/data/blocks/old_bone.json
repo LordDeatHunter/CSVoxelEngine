@@ -1,0 +1,10 @@
+{
+  // The skulls and rib cages in the rock of the underground jungle and the desert (WorldGen/Fossils): bone gone brown and
+  // hard. Worldgen only; it breaks into a bone now and then (loot/old_bone.json). Placeholder art (USER_TODO.md).
+  "name": "Old Bone",
+  "model": { "parent": "block/cube_all", "textures": { "all": "old_bone" } },
+  "hardness": 10,
+  "sfx": "hit_rock",
+  "hasItem": false,
+  "loot": "old_bone"
+}

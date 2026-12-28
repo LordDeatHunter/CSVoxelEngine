@@ -1,0 +1,13 @@
+{
+  // In profile, its head to the west. A save counts the parts by their place here: a new one goes last.
+  "saveId": 1,
+  "name": "Raptor",
+  "pedestal": "block/small_pedestal",
+  "model": "raptor_skeleton",
+  "at": [1.125, 0.625, 1.0],
+  "yaw": 90,
+  "parts": [
+    "item/raptor_skull", "item/raptor_jaw", "item/raptor_spine", "item/raptor_ribs",
+    "item/raptor_tail", "item/raptor_arms", "item/raptor_left_leg", "item/raptor_right_leg"
+  ]
+}

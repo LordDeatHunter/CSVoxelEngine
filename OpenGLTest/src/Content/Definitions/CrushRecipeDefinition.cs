@@ -6,6 +6,10 @@ public sealed class CrushRecipeDefinition
     /// <summary>Crushable input id, e.g. <c>item/malachite_ore</c>.</summary>
     public string? Input { get; set; }
 
+    /// <summary>A tag in place of <see cref="Input"/>: every member crushes alike (<c>bones</c>, for bone meal). Crush recipes
+    /// only.</summary>
+    public string? Tag { get; set; }
+
     /// <summary>How many of <see cref="Input"/> one unit of work takes, default 1; spring coiler, cutter, spinning wheel
     /// and loom recipes only (two lengths of wire a spring).</summary>
     public int? InputCount { get; set; }

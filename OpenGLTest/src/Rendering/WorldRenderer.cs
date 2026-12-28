@@ -253,6 +253,7 @@ internal sealed class WorldRenderer
         renderManager.Rails.Scene = _world.Railway;
         renderManager.Wires.Scene = _world.Electricity.Graph;
         renderManager.Statues.Scene = (_world.Statues, _world.StatueCrumbles);
+        renderManager.Fossils.Scene = _world.Pedestals.Standing;
         renderManager.EntOaks.Update(_world.ForestEnts, _chunkManager);
         if (_chunkManager.CaveCull.SeesSky)
             renderManager.Players.LocalLash = _world.Whips.Local;
@@ -343,6 +344,7 @@ internal sealed class WorldRenderer
         renderManager.Wires.Render(Camera, _world.Electricity.Graph, _world.Electricity.Clicks.Ghost, Now);
         renderManager.Swarms.Render(Camera, _world.Ambient.Swarms, Now);
         renderManager.Statues.Render(Camera);
+        renderManager.Fossils.Render(Camera);
         renderManager.Doors.RenderDoors(Camera, _world.DoorSwings.Active);
         renderManager.Bells.Render(Camera, _world.BellSwings.Active);
         renderManager.Garden.Render(Camera, _world.GardenEffects);
@@ -525,6 +527,9 @@ internal sealed class WorldRenderer
             FrameProfiler.End(ProfileSection.SelectPass);
         }
 
+        // The bones a pedestal near by still lacks, while one of them is in hand, on the same terms
+        renderManager.Fossils.RenderMissing(Camera, Inventory.SelectedBlockId, Inventory.OffhandId);
+
         // The depthless blended particles draw last, after the clouds, because none of them writes
         // depth: a cloud painted after them would cover every leaf and ember in front of it, since
         // the depth buffer still holds whatever is behind the particle rather than the particle.
@@ -597,6 +602,7 @@ internal sealed class WorldRenderer
         renderManager.Screen.BindSceneForBillboards();
         renderManager.Billboards.RenderEntityHealthbars(Camera, Mobs);
         renderManager.Billboards.RenderSignTexts(Camera, _world.Signs, _chunkManager);
+        renderManager.Billboards.RenderPedestalPlates(Camera, _world.Pedestals.Standing);
         renderManager.Billboards.RenderDummySigns(Camera, _world.Dummies.All);
         renderManager.Billboards.RenderNameTags(Camera, _remotePlayers);
         renderManager.Billboards.RenderDamageNumbers(Camera, DamageNumbers);

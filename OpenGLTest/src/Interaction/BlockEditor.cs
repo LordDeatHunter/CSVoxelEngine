@@ -465,6 +465,13 @@ internal sealed class BlockEditor
                 return false;
         }
 
+        if (anchorType.Pedestal != null && !_world.Pedestals.HasRoom(anchorType, anchor, facing,
+                (x, y, z) => _falling.OverlapsAny(x, y, z) || _world.Railway.KeepsFree(x, y, z)))
+        {
+            if (!_serverMode) _world.Toast.Show("The space over the pedestal must be empty");
+            return false;
+        }
+
         // A client's convert is a prediction and drops nothing; the server hands the brick back
         if (!_clientMode)
         {
@@ -526,7 +533,7 @@ internal sealed class BlockEditor
             _dropManager.SpawnFitting(anchorType.Id, blockPos);
         }
 
-        OnMultiblockBroken(anchor, anchorType, blockPos);
+        OnMultiblockBroken(anchor, facing, anchorType, blockPos);
         // The other cells went back to their blocks: a client forwards them too, or
         // the server would keep invisible part cells standing (RemoveBlock reports the mined one)
         foreach (var placed in anchorType.Multiblock!.CellsAt(facing))
@@ -576,12 +583,15 @@ internal sealed class BlockEditor
             _world.Smithing.Bloomeries.Ensure(anchor, facing, anchorType.Id);
         if (anchorType.CokeOven != null)
             _world.Smithing.CokeOvens.Ensure(anchor, facing, anchorType.Id);
+        // A client is sent the space's cells
+        if (anchorType.Pedestal != null && !_clientMode)
+            _world.Pedestals.Raise(anchorType, anchor, facing);
     }
 
     /// <summary>Runs right after a structure came down, so the managers that owned it can hand
     /// back whatever it held. <paramref name="blockPos"/> is the mined cell, which is where its
     /// contents drop.</summary>
-    private void OnMultiblockBroken(Vector3 anchor, BlockType anchorType, Vector3 blockPos)
+    private void OnMultiblockBroken(Vector3 anchor, int facing, BlockType anchorType, Vector3 blockPos)
     {
         // A client's kiln is a mirror of the server's: it forgets the structure but drops nothing
         if (anchorType.Kiln != null)
@@ -590,6 +600,8 @@ internal sealed class BlockEditor
             _world.Smithing.Bloomeries.NotifyBlockRemoved(anchor, blockPos, _clientMode ? null : _dropManager);
         if (anchorType.CokeOven != null)
             _world.Smithing.CokeOvens.NotifyBlockRemoved(anchor, blockPos, _clientMode ? null : _dropManager);
+        if (anchorType.Pedestal != null && !_clientMode)
+            _world.Pedestals.TakeDown(anchorType, anchor, facing, _dropManager, blockPos);
     }
 
     // Scratch for ThudTree: the landed blocks, split into canopy and trunk

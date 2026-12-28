@@ -82,6 +82,8 @@ internal sealed class WorldgenStageTimer
         DesertWells,
         /// <summary>DesertSkeletons.Stamp.</summary>
         DesertSkeletons,
+        /// <summary>FossilSites.StampDesert; those of the underground jungle count with it.</summary>
+        Fossils,
         /// <summary>RuinPlacement.StampSurface.</summary>
         RuinsSurface,
         /// <summary>WaystonePlacement.StampSurface.</summary>

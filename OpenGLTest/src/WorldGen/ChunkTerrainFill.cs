@@ -12,6 +12,7 @@ using VoxelEngine.WorldGen.Coast.Wrecks;
 using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Fossils;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
@@ -347,6 +348,11 @@ internal static class ChunkTerrainFill
             && Admits(stampGates, DesertSkeletons.WriteBand(neighborhoodMaxHeight), lowerBoundY))
             DesertSkeletons.Stamp(blocks, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.DesertSkeletons);
+
+        // A dinosaur's skull in the foot of some of the desert's rocks; those of the underground jungle come with its ground
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic && Admits(stampGates, FossilSites.DesertBand(neighborhoodMaxHeight), lowerBoundY))
+            FossilSites.StampDesert(blocks, chunk.StateArray, worldX0, lowerBoundY, worldZ0);
+        timer?.Mark(Stage.Fossils);
 
         // Template ruins: after the wells so a ruin owns its footprint, before the deep features and the snow
         if (WorldFeatureConfig.RuinsEnabled

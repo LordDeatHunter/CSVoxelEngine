@@ -230,6 +230,7 @@ public static class ContentRegistry
         ChestModel.Load(assetsRoot);
         RailModels.Load(assetsRoot);
         StatueModel.Load(assetsRoot);
+        Fossils.FossilRegistry.Load(assetsRoot);
         LookLoader.Load(assetsRoot);
         ScarLoader.Load(assetsRoot);
         TreeSpeciesLoader.LoadTreeSpecies(Path.Combine(assetsRoot, "data", "trees"));
@@ -338,6 +339,7 @@ public static class ContentRegistry
                 var pattern = type.Multiblock!;
                 type.RotatedModels = [.. Enumerable.Range(0, 4)
                     .Select(facing => MultiblockShape.Rotate(baked, facing, pattern.Size, pattern.AnchorAt(facing)))];
+                if (pattern.IsLong) type.MultiblockCellModels = MultiblockSlices.Cut(baked, pattern);
             }
 
             // A swaying sub-cell model is a plant standing on the ground, not a canopy cube hung
@@ -772,6 +774,7 @@ public static class ContentRegistry
         ChestModel.Reset();
         RailModels.Reset();
         StatueModel.Reset();
+        Fossils.FossilRegistry.Reset();
         TreeSpeciesRegistry.Reset();
         SpellPartRegistry.Reset();
         ArcanaRegistry.Reset();

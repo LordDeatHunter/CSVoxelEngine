@@ -1,0 +1,13 @@
+{
+  // Facing whoever reads the plate, its wings along the front. A save counts the parts by their place here: a new one goes last.
+  "saveId": 2,
+  "name": "Pterodactyl",
+  "pedestal": "block/medium_pedestal",
+  "model": "pterodactyl_skeleton",
+  "at": [2.5, 0.625, 1.86],
+  "yaw": 0,
+  "parts": [
+    "item/pterodactyl_skull", "item/pterodactyl_jaw", "item/pterodactyl_spine", "item/pterodactyl_ribs",
+    "item/pterodactyl_left_wing", "item/pterodactyl_right_wing", "item/pterodactyl_legs"
+  ]
+}

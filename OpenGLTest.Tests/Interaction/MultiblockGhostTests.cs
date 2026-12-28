@@ -85,9 +85,12 @@ public sealed class MultiblockGhostTests
                 if (spot.State == GhostCell.Missing) _world[spot.Cell] = spot.Wanted;
             Assert.All(ghost.Cells(Read), c => Assert.Equal(GhostCell.Done, c.State));
 
-            // The picked corner is on the front, at the left: a click on it from where the player stood finds the volume
+            // The picked corner is on the front, at the left: a click on it, or on the first block after a cut corner, from
+            // where the player stood finds the volume
+            var clicked = new Vector3(10, 5, 10);
+            while (Read((int)clicked.X, 5, (int)clicked.Z).Item1 == 0) clicked += Vector3.Cross(forward, Vector3.UnitY);
             Assert.True(MultiblockPlacement.TryFindVolume((x, y, z) => Read(x, y, z).Item1, pattern,
-                new Vector3(10, 5, 10), -forward, forward, out var anchor, out var facing));
+                clicked, -forward, forward, out var anchor, out var facing));
             var low = ghost.Cells(Read).Select(c => new Vector3(c.Cell.X, c.Cell.Y, c.Cell.Z)).Aggregate(Vector3.Min);
             Assert.Equal(low, pattern.OriginOf(anchor, facing));
         }

@@ -1,0 +1,14 @@
+{
+  // In profile, its head to the west and head and tail far past the plinth. A save counts the parts by their place here: a new one goes last.
+  "saveId": 4,
+  "name": "T-Rex",
+  "pedestal": "block/large_pedestal",
+  "model": "trex_skeleton",
+  "at": [3.85, 0.625, 2.0],
+  "yaw": 90,
+  "parts": [
+    "item/trex_skull", "item/trex_jaw", "item/trex_neck", "item/trex_spine",
+    "item/trex_ribs", "item/trex_hips", "item/trex_tail", "item/trex_arms",
+    "item/trex_left_leg", "item/trex_right_leg"
+  ]
+}

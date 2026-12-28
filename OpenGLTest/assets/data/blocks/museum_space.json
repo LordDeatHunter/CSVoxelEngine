@@ -1,0 +1,18 @@
+{
+  // The space over a museum pedestal ({small,medium,large}_pedestal.json, `pedestal.space`): unseen, walked and clicked
+  // through, and like bedrock to everything that would take it away or put something in its place, so nothing is ever built
+  // there. Its first cells hold what stands on the pedestal (MuseumPedestals). It comes and goes with the pedestal.
+  "name": "Museum Space",
+  "sfx": "hit_wood",
+  "model": { "parent": "block/empty" },
+  "unbreakable": true,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "blocksSight": false,
+  "targetable": false,
+  "placementRefusal": "Nothing can be built inside a museum pedestal's area",
+  "loot": "none"
+}

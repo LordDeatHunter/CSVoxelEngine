@@ -3,7 +3,7 @@
   "station": "block/workbench",
   "count": 1,
   "ingredients": [
-    { "item": "item/bone", "count": 8 },
+    { "tag": "bones", "count": 8 },
     { "item": "item/branch", "count": 1 },
     { "item": "item/leather", "count": 1 }
   ]

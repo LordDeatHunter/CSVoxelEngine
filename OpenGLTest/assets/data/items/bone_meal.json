@@ -1,0 +1,8 @@
+{
+  // Bones and spare fossil parts ground up (recipes/crush/bone_meal.json): feeds trees and crops as ash does. Sprite from
+  // tools/generate-fossil-sprites.py (USER_TODO.md).
+  "name": "Bone Meal",
+  "description": "Use it on a tree or a growing crop to make it grow.",
+  "texture": "assets/textures/items/bone_meal.png",
+  "use": { "action": "grow", "seconds": 0.45 }
+}

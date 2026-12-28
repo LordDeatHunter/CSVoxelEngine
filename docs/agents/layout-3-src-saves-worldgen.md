@@ -394,6 +394,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         WithheldDenSave.cs     # dens.json: which extra dens a saved world goes without, worked out at its first opening
       Garden/                  # the Lost Garden's living side, namespace VoxelEngine.Simulation.Garden
         GardenMobManager.cs    # its room mobs: raising them (TrySpawn, Place), the wake rules, blows, seeds and bolts
+      Museum/                  # the museum pedestals (see "Museum pedestals" in content-blocks-items.md); namespace VoxelEngine.Simulation.Museum
+        MuseumPedestals.cs     # their space and the bones in its first cells' state bytes: raise, set, take out, take down, the sweep
+        Pedestal.cs            # one as its cells had it when read
+        PedestalInteraction.cs # the right-click: a part in, crouched all out, the refusals
       Nests/                   # the paper nests (see "Giant Wasp" in entities.md)
         WaspNests.cs           # lets a nest's wasps out, sends them after whoever hurt it, smoke, losses saved with the stations
       Ents/                    # the living forest ents (see "Forest ent" in tower-and-bosses.md)
@@ -991,6 +995,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         LandChunk.cs, JungleFall.cs  # a chunk's finished columns (banks, terrace falls, springs), cached; the falls from the roof
         UnderJungleStamp.cs, UnderJungleGround.cs, UnderJungleTrees.cs  # digging it; its blocks and plants; its trees
         UnderJungleMires.cs    # its tar and deep mud pits
+      Fossils/                 # the dinosaurs' bones in the rock (Dynamic only); namespace VoxelEngine.WorldGen.Fossils
+        FossilSites.cs         # where they lie: the underground jungle's floor, walls and tar pits, the desert's rock formations; the stamps
+        FossilFind.cs          # one find: the skull and rib cage shapes, small and large, its fossil cells, writing its share of a chunk
       Volcanoes/               # Dynamic cone, owned crater floor, the dungeon shaft and the deep chamber; namespace VoxelEngine.WorldGen.Volcanoes
         VolcanoSite.cs         # immutable accepted site with optional deep integer axis
         VolcanoDeep.cs         # explicit deep-volume data, default none on synthetic surface-only sites

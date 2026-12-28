@@ -1,0 +1,6 @@
+{
+  // A fossil part (fossils/pterodactyl.json). Sprite from tools/generate-fossil-sprites.py (USER_TODO.md).
+  "name": "Pterodactyl Right Wing",
+  "description": "Put it on a medium museum pedestal, or use it as any other bone.",
+  "texture": "assets/textures/items/pterodactyl_right_wing.png"
+}
