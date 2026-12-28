@@ -1,6 +1,6 @@
 {
-  // Shrine stone carved with a mask on two sides and a feathered serpent's head on the other two. The serpents look to the right;
-  // shrine_stone_carved_mirrored has them look to the left, so that a pair can face each other.
+  // Shrine stone carved with a mask on two sides and a feathered serpent's head on the other two. The serpents look to the left;
+  // shrine_stone_carved_mirrored has them look to the right, so that a pair can face each other.
   // The stage is the way it is turned, a serpent toward whoever places it and the masks to the sides (WorldGen/Shrines/ShrineCarvings).
   // Site-locked like the plain stone. Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
   "name": "Carved Shrine Stone",

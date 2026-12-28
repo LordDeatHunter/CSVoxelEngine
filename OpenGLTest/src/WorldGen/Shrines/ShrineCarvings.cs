@@ -15,9 +15,10 @@ internal static class ShrineCarvings
     /// (<paramref name="toX"/>, <paramref name="toZ"/>).</summary>
     internal static void Serpent(ShrineCanvas canvas, (int X, int Y, int Z) at, int faceX, int faceZ, int toX, int toZ)
     {
-        // The plain stone's serpent looks to the right of somebody standing before it, who looks along (-faceX, -faceZ)
-        var toRight = faceZ * toX - faceX * toZ > 0;
-        canvas.Set(at, toRight ? ShrinePalette.Carved : ShrinePalette.CarvedMirrored, SerpentStage(faceX, faceZ));
+        // The plain stone's serpent looks to the left of somebody standing before it, who looks along (-faceX, -faceZ): a
+        // block's side shows its tile mirrored (ModelBaker)
+        var toLeft = faceZ * toX - faceX * toZ < 0;
+        canvas.Set(at, toLeft ? ShrinePalette.Carved : ShrinePalette.CarvedMirrored, SerpentStage(faceX, faceZ));
     }
 
     /// <summary>One stone of a row along <paramref name="frame"/>'s u in a wall that looks along its v, or against it when

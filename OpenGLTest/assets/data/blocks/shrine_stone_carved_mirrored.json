@@ -1,5 +1,5 @@
 {
-  // The twin of shrine_stone_carved whose serpents look to the left, so that a pair can face each other across a stair or a doorway.
+  // The twin of shrine_stone_carved whose serpents look to the right, so that a pair can face each other across a stair or a doorway.
   // The stage is the way it is turned, a serpent toward whoever places it and the masks to the sides (WorldGen/Shrines/ShrineCarvings).
   // Site-locked like the plain stone. Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
   "name": "Mirrored Carved Shrine Stone",

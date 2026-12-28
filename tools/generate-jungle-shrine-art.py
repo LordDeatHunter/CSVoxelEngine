@@ -198,7 +198,7 @@ def face(seed, mouth_open=False):
 
 def serpent(seed, mirrored_head=False):
     """The feathered serpent's head from the side: a ruff of feathers, a curled snout, an open jaw with its fangs. It looks to
-    the right, or to the left when mirrored, lit from the upper left either way."""
+    the right, or to the left when mirrored, lit from the upper left either way; a block's side shows it the other way round."""
     def boxes(*rects):
         mask = globals()["boxes"](*rects)
         return mask[:, ::-1] if mirrored_head else mask
