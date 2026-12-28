@@ -483,7 +483,7 @@ Nothing can be built in the space over it, which must be empty when you build it
 right-click each onto the pedestal, in any order. The first one settles which dinosaur it will be, and the brass plate says how many
 are missing; while you hold one of its parts the missing ones show as a faint outline. Crouch and right-click takes every bone out.
 Nothing can be built in the space over it, which must be empty when you build it. Break it and all the bones drop.`],
-  large_pedestal: ['Fossils', `Shows the bones of a T-rex, life-size. Break the [fossils](/game/places#fossils) in the rock with a pickaxe for its parts and
+  large_pedestal: ['Fossils', `Shows the bones of a Tyrannosaurus Rex, life-size. Break the [fossils](/game/places#fossils) in the rock with a pickaxe for its parts and
 right-click each onto the pedestal, in any order. The first one settles which dinosaur it will be, and the brass plate says how many
 are missing; while you hold one of its parts the missing ones show as a faint outline. Crouch and right-click takes every bone out.
 Nothing can be built in the space over it, which must be empty when you build it. Break it and all the bones drop.`],
