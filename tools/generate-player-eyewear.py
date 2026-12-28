@@ -355,29 +355,29 @@ def visor(e):
 
 
 def night_vision(e):
-    frame, tube = plastic(), metal()
+    frame = plastic()
+    # One slim band of black glass round the face to the temples: (x, z, lower edge, upper edge)
+    line = [(0, -4.5, 25.3, 26.38), (1.0, -4.47, 25.28, 26.38), (2.1, -4.36, 25.28, 26.4), (3.05, -4.08, 25.34, 26.43), (3.66, -3.5, 25.46, 26.47),
+            (3.6, SPLIT, 25.54, 26.5)]
 
-    def eye(t):
-        # Lit from the middle, over fine lines like a screen's
-        x, y = (abs(t.px) - EYE[0]) / 1.05, (t.py - 25.72) / 0.72
-        tone = 5.6 - 2.2 * math.hypot(x, y) - (0.7 if int(t.py * 5) % 2 else 0)
-        return accent(6 if 0.25 < math.hypot(x + 0.45, y - 0.4) < 0.42 and x < -0.3 else max(2.6, tone))
-    # A visor's plate, closed, bent round the face and cut out over the nose, with two eyes standing out of it
-    line = [(0, -4.4, 25.55, 26.5), (0.75, -4.4, 25.1, 26.5), (1.9, -4.32, 24.75, 26.5), (3.0, -4.06, 24.85, 26.5), (3.66, -3.5, 25.4, 26.55),
-            (3.56, SPLIT, 25.75, 26.6)]
-    outline = [(0.95, 25.05), (2.2, 25.05), (2.68, 25.4), (2.68, 25.95), (2.25, 26.26), (0.95, 26.26), (0.55, 25.95), (0.55, 25.4)]
+    def pane(t):
+        # The eyes are lit inside the glass: two slits that fade into it
+        far = math.hypot((abs(t.px) - 1.7) / 1.12, (t.py - 25.84) / 0.31)
+        if t.pz < -3.9 and far < 1:
+            return accent(6 if far < 0.42 else 4.6 if far < 0.72 else 2.4)
+        # Matte: a broad soft light along the top, one dim slanted reflection
+        up = (t.py - 25.3) / 1.1
+        return main(0.6 + 1.7 * max(0, up - 0.35) + (0.9 if 2.75 < abs(t.px) + 0.5 * up < 3.05 else 0))
 
     def side(s):
-        points = [[s * x, y, z + 0.08] for x, z, low, high in line for y in (low, high)]
-        faces = [("plate", [2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1], sub(points[2 * i + 2], points[2 * i]), [0, 26, 0]) for i in range(len(line) - 1)]
-        e.mesh("plate", "Head", points, faces, frame)
-        e.bar([[s * x, high + 0.12, z] for x, z, _, high in line], [(0.34, 0.42)] * 4 + [(0.3, 0.4), (0.3, 0.36)], frame, "brow", (False, True))
-        e.bar([[s * x, low - 0.06, z + 0.02] for x, z, low, _ in line], [(0.3, 0.24)] * 4 + [(0.26, 0.24), (0.24, 0.24)], frame, "rail", (False, True))
-        e.rim(outline, 0.2, -4.74, -4.12, tube, s, bend=0.08, slope=0.1)
-        e.lens(outline, -4.6, eye, s, bend=0.08)
+        points = [[s * x, y, z + 0.06] for x, z, low, high in line for y in (low, high)]
+        faces = [("pane", [2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1], sub(points[2 * i + 2], points[2 * i]), [0, 26, 0]) for i in range(len(line) - 1)]
+        e.mesh("pane", "Head", points, faces, pane)
+        e.bar([[s * x, high + 0.06, z] for x, z, _, high in line], (0.24, 0.22), frame, "rim", (False, True))
+        e.bar([[s * x, low - 0.06, z] for x, z, low, _ in line], (0.24, 0.2), frame, "rim", (False, True))
         bend = (TEMPLE + INSIDE) / 2
-        e.bar([[s * bend, 26.2, SPLIT], [s * bend, 26.5, -2.2], [s * bend, 26.72, -0.8], [s * bend, 26.72, 1.1]],
-              [(0.34, 1.1), (0.34, 0.8), (0.34, 0.42), (0.34, 0.34)], frame, "arm")
+        e.bar([[s * (bend + 0.02), 26.02, SPLIT], [s * bend, 26.2, -2.3], [s * bend, 26.62, -1.0], [s * bend, 26.7, 1.1]],
+              [(0.36, 1.2), (0.34, 0.84), (0.34, 0.4), (0.34, 0.32)], frame, "arm")
     e.both(side)
 
 
@@ -489,7 +489,7 @@ PIECES = {
     "eyepatch": ("Eyepatch", eyepatch, "#33292A", "#5A4030", "Strap"),
     "monocle": ("Monocle", monocle, "#C79F52", "#C79F52", "Chain"),
     "scouter": ("Scouter", scouter, "#D3D6DB", "#4FB868", "Screen"),
-    "night_vision": ("Night Vision Goggles", night_vision, "#34353D", "#58C96C", "Eyes"),
+    "night_vision": ("Night Vision Visor", night_vision, "#3A3B45", "#58C96C", "Eyes"),
 }
 # How strongly a piece's accent glows in the dark
 GLOW = {"night_vision": 0.8}

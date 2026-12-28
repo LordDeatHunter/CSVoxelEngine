@@ -84,7 +84,7 @@ internal sealed class FrameLighting
     // The eye adaptation's exposure multiplier (EyeAdaptation), eased toward the voxel light at the
     // eye each frame by SetLighting and applied by ScreenPasses.RenderPostProcess; 1 in any lit place
     private float _eyeExposure = 1f;
-    // How far the night vision goggles' view has come on (NightVision), 0 without them
+    // How far the night vision visor's view has come on (NightVision), 0 without them
     private float _nightVision;
     // The voxel sky light at the eye (0..1) and how far the eye is below the top of its column (blocks, 0 when
     // above it or unknown), read by the surface sounds (RainAmbience) to muffle and fade underground
@@ -228,9 +228,12 @@ internal sealed class FrameLighting
     /// (<see cref="LayerClimate.HellGlow"/>), zero above it.</summary>
     internal Vector3 RealmGlow => LayerClimate.HellGlow(_hellT);
 
-    /// <summary>The least linear light the wearer of night vision goggles sees anything in (<see cref="NightVision"/>), zero
+    /// <summary>The least linear light the wearer of a night vision visor sees anything in (<see cref="NightVision"/>), zero
     /// without them.</summary>
     internal Vector3 NightVisionLight => NightVision.Light(_nightVision);
+
+    /// <summary>How far night vision has come on (0..1), which the post pass's green view and the bloom follow.</summary>
+    internal float NightVisionFade => _nightVision;
 
     /// <summary>The linear light the sky realm gives the undersides of its islands (<see cref="LayerClimate.SkyFloor"/>).</summary>
     internal Vector3 SkyFloor => LayerClimate.SkyFloor(_ambient);
@@ -592,7 +595,7 @@ internal sealed class FrameLighting
         // The biome color grade reads the same climate (neutral, eased back, when it is unknown)
         _grade = BiomeGrade.Ease(_grade, BiomeGrade.Target(eyeClimateKnown, eyeWarmth, eyeWetness), dt);
         // Eye adaptation: the exposure eases up in the dark, read from the voxel light at the eye's
-        // cell (no GPU readback); open sky and lit rooms keep it at 1. Behind night vision goggles the eye sees no
+        // cell (no GPU readback); open sky and lit rooms keep it at 1. Behind a night vision visor the eye sees no
         // darkness to adapt to
         _nightVision = NightVision.Step(_nightVision, camera is { GearNightVision: true }, dt);
         _eyeExposure = EyeAdaptation.Step(_eyeExposure,

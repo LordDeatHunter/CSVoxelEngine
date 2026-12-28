@@ -298,12 +298,18 @@ room), up to `EyeAdaptMaxExposure` in total darkness. An unknown cell reads as o
 arrival and adapted, then the over-bright step back outside settling within a couple of seconds.
 
 **Night vision.** With the `night_vision` ability worn (`Camera.GearNightVision`) `FrameLighting` fades `NightVision.Step` in and out over
-`GearConfig.NightVisionFadeSeconds` and uploads `NightVisionLight` as `uNightVision`, the least light anything shows in
-(`GearConfig.NightVisionLight`, a little green; zero without the ability, and then the shader returns the light as it was).
+`NightVisionConfig.FadeSeconds` and uploads `NightVisionLight` as `uNightVision`, the least light anything shows in
+(`NightVisionConfig.Light`, a little green; zero without the ability, and then the shader returns the light as it was).
 `NightVision` in `test-fragment.glsl` folds it into a fragment's finished light, and into the water's own, by the root of the sum of the
 squares: the dark is lifted, a lit place hardly changes and no edge shows between them. Everything the world programs draw takes
 it (terrain, far land, water, entities, held items); the sky, the fog and the billboard particles do not. Behind it the eye
-adaptation heads for 1, so a cave is not brightened twice. `visual-examples/eyewear.json` (`VOXEL_TIME` 147 and 1494).
+adaptation heads for 1, so a cave is not brightened twice.
+The same fade (`PostEffects.NightView`, `uNightView`) brings on the visor's look in the post pass: `NightView` in `post-fragment.glsl`,
+after the display grade and before the dither, so sky, fog, water, particles and what is held agree and the UI stays out of it. It puts
+the brightness on a green ramp, leaves `NightVisionConfig.ColorShare` of the real color, and adds scan lines of whole pixels, a soft slow
+grain and darker corners; it comes on from the top down behind a soft bright line and goes the same way back. The bloom is `BloomGain`
+stronger behind it. One branch on a uniform without the visor. No C# twin.
+`visual-examples/night-vision.json` (cave, surface, sea) and `eyewear.json` (flat world: ores, mobs, F5), `VOXEL_TIME` 147 and 1494.
 
 **Realm layer fog.** The eye's height colors the sky around it: below the barrier
 band, in hell, `FrameLighting.SetLighting` eases `_hellT` (`LayerClimate.HellTarget`: exactly 0 at and

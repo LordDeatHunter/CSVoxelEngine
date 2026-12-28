@@ -71,12 +71,14 @@ internal sealed class ScreenPasses : IDisposable
     /// <summary>
     /// Bloom (<see cref="BloomRenderer"/>): blurs the glow buffer the emissive texels wrote and adds it
     /// onto the HDR scene color through the color-only framebuffer, just before the tonemap. Skipped
-    /// with the Bloom setting at 0, when the world passes left the glow buffer unwritten too.
+    /// with the Bloom setting at 0, when the world passes left the glow buffer unwritten too. A night vision visor
+    /// strengthens it (<see cref="NightVisionConfig.BloomGain"/>).
     /// </summary>
     internal void RenderBloom()
     {
         if (_bloom == null || Targets.HdrColorOnlyFbo == 0 || GameSettings.Bloom <= 0f) return;
-        _bloom.Render(Targets.GlowTex, Targets.HdrColorOnlyFbo, Targets.ViewportSize, GameSettings.Bloom);
+        _bloom.Render(Targets.GlowTex, Targets.HdrColorOnlyFbo, Targets.ViewportSize,
+            GameSettings.Bloom * (1f + NightVisionConfig.BloomGain * Lighting.NightVisionFade));
         // The chain bound its sources on unit 0 behind the cache's back
         Units.InvalidateTextureUnits();
         Targets.BindSceneTarget();
@@ -111,10 +113,10 @@ internal sealed class ScreenPasses : IDisposable
         // biome grade tints the finished image faintly warm over the desert and cool over the snow;
         // the damage flash (the vignette's, PlayerHealth.DamageFlash) splits the screen edges for a
         // moment after a hit; the eye under water (not lava, an opaque glow) sways the image
-        // (UnderwaterWobble)
+        // (UnderwaterWobble); a night vision visor shows it all in green (NightView)
         _post.Render(Targets.ViewportSize, new PostEffects(LightingConfig.TonemapExposure * Lighting.EyeExposure, Lighting.Grade,
             DamageFringe.Strength(damageFlash), Lighting.EyeInMurk ? 0f : MathUtils.SmoothStep(Lighting.UnderwaterT),
-            UnderwaterWobble.WrapTime(Lighting.TimeD), shockwaves), Lighting.SceneViewProj, Lighting.InvViewProj);
+            UnderwaterWobble.WrapTime(Lighting.TimeD), shockwaves, Lighting.NightVisionFade), Lighting.SceneViewProj, Lighting.InvViewProj);
         if (bent) Units.BindUnit(1, TextureTarget.Texture2D, 0);
         if (scaled)
         {

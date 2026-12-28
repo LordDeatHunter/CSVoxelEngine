@@ -1,8 +1,8 @@
 {
-  "name": "Night Vision Goggles",
+  "name": "Night Vision Visor",
   "order": 140,
   "model": true,
-  "color": "#34353D",
+  "color": "#3A3B45",
   "accent": "#58C96C",
   "accentName": "Eyes",
   "glow": 0.8

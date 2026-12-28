@@ -51,6 +51,19 @@ uniform vec4 uWaveA[4];       // center xyz, current radius
 uniform vec4 uWaveB[4];       // bottom y, top y, strength, half thickness
 uniform float uWavePushBlocks; // JuiceConfig.FloorConqueredShockwavePushBlocks
 
+// The view through a night vision visor (NightView), over the finished image: how far it has come on, 0 draws none.
+// The rest is NightVisionConfig's.
+uniform float uNightView;
+uniform vec3 uNightDark;
+uniform vec3 uNightMiddle;
+uniform vec3 uNightPale;
+uniform float uNightLift;
+uniform float uNightColorShare;
+uniform float uNightEdgeShade;
+uniform vec2 uNightLines;      // lines over the height, how much they darken
+uniform vec3 uNightGrain;      // spots over the height, changes a second, strength
+uniform float uNightFlash;
+
 out vec4 FragColor;
 
 // Exact piecewise sRGB encode, the twin of ColorSpace.LinearToSrgb.
@@ -172,6 +185,52 @@ vec3 Fxaa(vec2 pos)
     return (lumaB < lumaMin || lumaB > lumaMax) ? rgbA : rgbB;
 }
 
+// One moment of the grain, a random share per cell; the moments repeat after 64
+float GrainCell(vec2 cell, float moment)
+{
+    vec3 p = fract(vec3(cell.xyx + mod(moment, 64.0) * vec3(37.0, 17.0, 37.0)) * 0.1031);
+    p += dot(p, p.yzx + 33.33);
+    return fract((p.x + p.y) * p.z);
+}
+
+// Soft spots that slowly turn into others, -1..1
+float NightGrain(vec2 pixel)
+{
+    vec2 at = pixel / max(uResolution.y / uNightGrain.x, 2.0);
+    vec2 cell = floor(at), f = smoothstep(0.0, 1.0, fract(at));
+    float clock = uTime * uNightGrain.y, moment = floor(clock), turn = fract(clock);
+    vec4 spots;
+    for (int i = 0; i < 4; i++) {
+        vec2 corner = cell + vec2(i & 1, i >> 1);
+        spots[i] = mix(GrainCell(corner, moment), GrainCell(corner, moment + 1.0), turn);
+    }
+    return mix(mix(spots.x, spots.y, f.x), mix(spots.z, spots.w, f.x), f.y) * 2.0 - 1.0;
+}
+
+// A display color as a night vision visor shows it: its brightness on a green ramp with a little of its own color left,
+// under faint scan lines and grain, darker in the corners. It switches on from the top down behind a soft bright line.
+vec3 NightView(vec3 c)
+{
+    vec2 uv = gl_FragCoord.xy / uResolution;
+    float luma = Luma(c);
+    float level = pow(luma, uNightLift);
+    vec3 seen = level < 0.5 ? mix(uNightDark, uNightMiddle, level * 2.0) : mix(uNightMiddle, uNightPale, level * 2.0 - 1.0);
+    seen += (c - luma) * uNightColorShare;
+    seen += vec3(0.4, 1.0, 0.45) * (NightGrain(gl_FragCoord.xy) * uNightGrain.z);
+
+    // Lines of whole pixels, or they would beat against the pixels' own rows
+    float line = max(3.0, floor(uResolution.y / uNightLines.x + 0.5));
+    seen *= 1.0 - uNightLines.y * (0.5 + 0.5 * cos(6.2831853 * gl_FragCoord.y / line));
+    vec2 rim = pow(abs(uv * 2.0 - 1.0), vec2(3.0));
+    seen *= 1.0 - uNightEdgeShade * smoothstep(0.78, 1.27, pow(rim.x + rim.y, 1.0 / 3.0));
+
+    float down = 1.0 - uv.y, reached = uNightView * 1.25;
+    float flash = 4.0 * uNightView * (1.0 - uNightView);
+    float front = (down - reached + 0.1) / 0.05;
+    seen = seen * (1.0 + uNightFlash * flash) + uNightMiddle * (0.4 * flash * exp(-front * front));
+    return mix(c, clamp(seen, 0.0, 1.0), smoothstep(down, down + 0.25, reached));
+}
+
 void main()
 {
     // The underwater wobble moves the point this pixel shows (UnderwaterWobble.Offset); everything
@@ -224,6 +283,7 @@ void main()
     }
     // The grade after the anti-aliasing, so FXAA keeps judging edges on the image itself
     c = Grade(min(c * uGrade, vec3(1.0)));
+    if (uNightView > 0.0) c = NightView(c);
     // Half-LSB dither before the 8-bit write, so long fog, sky and lighting gradients break up
     // instead of banding. Static per pixel (no time term), so it never crawls. It runs after
     // FXAA so the blur never smooths the dither away.

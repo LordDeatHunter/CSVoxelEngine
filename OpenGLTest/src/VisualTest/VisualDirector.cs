@@ -665,7 +665,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                         if (gear.Info.Eyewear != null) worn[ArmorLook.EyewearIndex] = gear.Id;
                         else if ((int)gear.Info.Slot < GearConfig.ArmorSlotCount) worn[(int)gear.Info.Slot] = gear.Id;
                 var standInId = StandInId + 1 + step.Slot;
-                var standIn = world.RemotePlayers.FirstOrDefault(r => r.Id == standInId) ?? world.AddStandIn(standInId, "Stand-in");
+                var standIn = world.RemotePlayers.FirstOrDefault(r => r.Id == standInId) ?? world.AddStandIn(standInId, step.Text ?? "Stand-in");
                 if (step.Look is { } character) standIn.Look = character;
                 standIn.SetTarget(step.Pos!.Value, step.Yaw ?? 0f, step.Pitch ?? 0f,
                     action: step.Action switch

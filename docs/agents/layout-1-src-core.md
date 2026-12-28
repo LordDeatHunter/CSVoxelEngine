@@ -436,6 +436,7 @@ OpenGLTest/
                                #   difficulty step
       NetworkConfig.cs         # multiplayer cadences, movement, edit and intent rules (the attack and cast slack),
                                #   timeouts, LOD streaming
+      NightVisionConfig.cs     # night vision: its least light, fade and the green view's ramp, lines, grain and edge
       ParticleConfig.cs        # falling leaves, mining debris, campfire, lava and torch embers and smoke, bubbles,
                                #   spring steam, the cave biome motes (CaveMote*)
       PlayerConfig.cs          # break overlay, camera and swing feel (sprint FOV, strafe tilt, hit-stop, throw
@@ -939,7 +940,7 @@ OpenGLTest/
       Lighting/                # the block-light palette, its two-slot tint code and the campfire flicker
         BlockLightPalette.cs   # GL-free 8-slot block-light color palette (slot 0 = the default warm torch color)
         LightFlicker.cs        # GL-free per-cell flicker phase + curve for the campfire point lights
-        NightVision.cs         # the night vision goggles' least light and its fade (uNightVision)
+        NightVision.cs         # the night vision visor's least light and the fade it and the green view (NightView) come on by
         FireLight.cs           # one dynamic point light: cell, linear color, strength (a held block uses its own light.color and emission)
         FireLightSelection.cs  # which dynamic point lights get the shader's few slots: the ones nearest the eye
         PointLightCull.cs      # drops the fire lights whose range cannot reach anything a view draws, before the upload

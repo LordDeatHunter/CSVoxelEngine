@@ -662,8 +662,8 @@ in `LocalPlayer.ApplyGear` and `ServerPlayer.IsWispFriend`, which the fire wisps
 in `LocalPlayer.ApplyGear`, and `FrameLighting` stretches the wet fog's far distance and lifts most of the deep-water dim
 through `WaterGoggles` (`GearConfig.WaterSightFogFarFactor`/`WaterSightDepthDimFactor`; never in lava, render-only, so no
 wire change; a scenario `give goggles` wears them, the way to film underwater terrain), and `night_vision` (the **Night
-Vision Goggles**, `night_vision_goggles`, creative and `/give` only for now) sets `Camera.GearNightVision` the same way, which lights the
-dark in the wearer's own view (see "Night vision" in `rendering.md`; render-only too, and both work at once). The ability
+Vision Visor**, `night_vision_goggles`, creative and `/give` only for now) sets `Camera.GearNightVision` the same way, which lights the
+dark and turns the screen green in the wearer's own view (see "Night vision" in `rendering.md`; render-only too, and both work at once). The ability
 charms wear them: Feather (`feather_charm`, `no_fall_damage`), Gill (`gill_charm`, `extra_air`, `GearConfig.ExtraAirFactor`),
 Frostward and Fireward (`frost_charm`, `fire_charm`: immune to frostburn / burning) and Lodestone (`magnet_charm`, `magnet`,
 `GearConfig.MagnetRangeFactor`), all rare and loot-only (ruin chests, rare mob drops; a mob-table charm is an unrolled instance,
@@ -1252,7 +1252,7 @@ default. On a server everyone sees everyone's look (see "Character looks" in `mu
   under the brow show (`LookStyle.UnderCap`), so a frame or strap is split at z -3.16; the rest is inside the cap, and all of it
   is gone under `equip.hidesFace`. `visual-examples/player-eyewear.json` films every piece, with hair, noses, ears and every cap.
 - **Eyewear that is worn**: an accessory for the eyes names the style it shows as (`equip.eyewear`: the goggles, the night vision
-  goggles; `ItemLoader.ValidateGear` refuses an unknown one). While it is worn the character shows that style, in the colors it comes
+  visor; `ItemLoader.ValidateGear` refuses an unknown one). While it is worn the character shows that style, in the colors it comes
   in, in place of its own eyewear, or where it has none; of two the one in the first slot shows. `ArmorLook.Eyewear` says which (its id
   follows the armor's in `PlayerList`, protocol 249) and `PlayerPasses` hands it to `PlayerFigures.Of`, whose figure lays it over the look
   (`PlayerLook.WearingEyewear`): the look itself, saved and sent, never changes, and a one-eyed piece keeps its side. The main menu's

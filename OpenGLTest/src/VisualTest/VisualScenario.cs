@@ -141,7 +141,7 @@ public sealed class VisualStep
     public string? Tab { get; init; }
 
     /// <summary>The text a <c>search</c> step types into the [E] panel's search field, or a <c>waystone</c> or
-    /// <c>chat</c> step's <c>type</c> types into its field.</summary>
+    /// <c>chat</c> step's <c>type</c> types into its field, or the name of a <c>standin</c>.</summary>
     public string? Text { get; init; }
 
     /// <summary>The listed row a <c>row</c> step picks, 1-based from the top of the list, or which of its kind a <c>garden</c> step
@@ -668,12 +668,14 @@ public sealed class VisualScenario
             // Another player standing at pos (the eye), facing yaw: Block is what it holds ("block", optional), Parts the
             // gear it wears ("wear": item names) and Action what a client is told it did: "use" starts the held item's
             // timed use, "letgo" ends it early and "landed" is the use taking effect
-            // "index" tells several stand-ins apart, "look" is their character (see "character")
+            // "index" tells several stand-ins apart, "look" is their character (see "character"), "name" the first step's name
+            // over the head ("" for none)
             "standin" => new VisualStep
             {
                 Op = "standin",
                 Slot = element.TryGetProperty("index", out var which) ? which.GetInt32() : 0,
                 Look = ReadLook(element),
+                Text = element.TryGetProperty("name", out var called) ? called.GetString() : null,
                 Pos = ReadPos(element, index, "standin"),
                 Yaw = ReadOptionalFloat(element, "yaw"),
                 Pitch = ReadOptionalFloat(element, "pitch"),

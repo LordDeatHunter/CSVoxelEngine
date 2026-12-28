@@ -90,13 +90,6 @@ public static class GearConfig
     /// <summary>The share of the deep-water darkness the clear_water_sight ability leaves (the goggles).</summary>
     public const float WaterSightDepthDimFactor = 0.3f;
 
-    /// <summary>The sRGB light everything shows at least in to an eye with the night_vision ability (the night vision
-    /// goggles): bright enough to read a cave by, well under a torch's or the day's, a little green.</summary>
-    public static readonly System.Numerics.Vector3 NightVisionLight = new(0.6f, 0.72f, 0.57f);
-
-    /// <summary>Seconds night vision takes to come and to go.</summary>
-    public const float NightVisionFadeSeconds = 0.5f;
-
     /// <summary>How many times <c>DropManager.PickupRange</c> the magnet ability attracts drops from (the lodestone charm).</summary>
     public const float MagnetRangeFactor = 3f;
 }

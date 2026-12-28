@@ -179,7 +179,7 @@ uniform vec3 uGroundAmbient;
 // Light a realm layer gives every fragment whatever the sky reaches (hell's ember glow, LayerClimate.HellGlow):
 // zero everywhere else
 uniform vec3 uRealmGlow;
-// The least light the wearer of night vision goggles sees anything in (Effects/Lighting/NightVision): zero without them
+// The least light the wearer of a night vision visor sees anything in (Effects/Lighting/NightVision): zero without them
 uniform vec3 uNightVision;
 // The light the hazy air of the sky realm throws back under its islands, and the height it starts at (x) and
 // one over the blocks it comes in over (y): zero below, so the surface and its caves never see it

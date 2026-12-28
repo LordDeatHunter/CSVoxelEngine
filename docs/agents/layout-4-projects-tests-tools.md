@@ -319,7 +319,7 @@ tools/                                # asset generators: models, animation clip
   generate-forest-ent-model.py        # deterministic forest_ent .bbmodel, clips, skin and glow mask; USER_TODO.md
   generate-heartwood-cudgel.py        # the Heartwood Cudgel item sprite; USER_TODO.md
   generate-death-scythe-sprite.py     # the Death Scythe item sprite, the user's 16x16 drawing redone at 32x32; USER_TODO.md; --check
-  generate-night-vision-goggles-sprite.py # the Night Vision Goggles item sprite and its glow mask; USER_TODO.md; --check
+  generate-night-vision-goggles-sprite.py # the Night Vision Visor item sprite and its glow mask; USER_TODO.md; --check
   generate-fang-dagger-sprite.py      # the Fang Dagger item sprite, drawn row by row; USER_TODO.md
   garden_boss_kit.py                  # the garden bosses' palettes, painters, shapes and shared props (roots, boulders); not run by itself
   generate-breaking-basalt-art.py     # placeholder tiles of the arena deck's two warning stages
@@ -442,7 +442,7 @@ tools/                                # asset generators: models, animation clip
   player_eye_lids.py                  # the same eyes half shut and shut, derived from the open art or drawn by hand; writes nothing
   generate-player-scars.py            # the player's healed scars: a paint and a data/look/scars entry each, drawn for the right side and
                                       #   mirrored for the left; USER_TODO.md; --check
-  generate-player-eyewear.py          # the player's glasses, goggles, visor, blindfold, eyepatch, monocle, scouter and night vision goggles: models and the
+  generate-player-eyewear.py          # the player's glasses, goggles, visor, blindfold, eyepatch, monocle, scouter and night vision visor: models and the
                                       #   data/look/eyewear entries; refuses faces that would flicker; USER_TODO.md; --check
   generate-frost-centipede-armor.py   # the ten worn rimesteel_* and centipede_* models under models/armor, pivoted like the player's parts;
                                       #   --preview also writes a dressed body to look at in DevStudio (never commit it); USER_TODO.md
