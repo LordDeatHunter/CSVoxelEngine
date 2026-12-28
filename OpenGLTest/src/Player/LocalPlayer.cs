@@ -733,8 +733,12 @@ internal sealed class LocalPlayer
     /// <see cref="UpdateHealth"/>, mirrored from the server's status on a client (<see cref="MirrorSurfaceBiome"/>).</summary>
     internal Biome EyeSurfaceBiome { get; private set; }
 
+    /// <summary>Whether the eye is over a bamboo forest, from the same probe or the same status.</summary>
+    internal bool EyeInBambooForest { get; private set; }
+
     /// <summary>A client takes the eye's surface biome the server's status reports.</summary>
-    internal void MirrorSurfaceBiome(Biome biome) => EyeSurfaceBiome = biome;
+    internal void MirrorSurfaceBiome(Biome biome, bool inBambooForest) =>
+        (EyeSurfaceBiome, EyeInBambooForest) = (biome, inBambooForest);
 
     /// <summary>Kills the player outright (<c>/kill</c>), whatever its mode or armor: the next
     /// <see cref="UpdateHealth"/> plays the death. False when it is already dead.</summary>
@@ -761,6 +765,7 @@ internal sealed class LocalPlayer
         EyeCaveBiome = _caveProbe.Update(chunkManager.WorldSource, Camera.Position);
         EyeCaveGlow = _caveProbe.Glow;
         EyeSurfaceBiome = _surfaceProbe.Update(chunkManager.WorldSource, Camera.Position);
+        EyeInBambooForest = _surfaceProbe.InBambooForest;
         if (_spawnSettled && !_hasRespawnEye)
         {
             _respawnEye = Camera.Position;

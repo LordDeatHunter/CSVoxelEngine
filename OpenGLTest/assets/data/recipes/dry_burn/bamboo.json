@@ -1,0 +1,9 @@
+{
+  // Hollow, so a lump takes as much bamboo as it takes branches.
+  "input": "block/bamboo",
+  "inputCount": 8,
+  "result": "item/charcoal",
+  "count": 1,
+  "seconds": 2,
+  "liquidMl": 50
+}

@@ -272,6 +272,7 @@ public sealed class NetworkProtocolTests
         // The surface biome under the eye rides along the same way, an undefined byte reading as a defined biome
         foreach (var biome in Enum.GetValues<VoxelEngine.WorldGen.Biome>())
             Assert.Equal(biome, RoundTrip(hurt with { SurfaceBiome = biome }).SurfaceBiome);
+        Assert.True(RoundTrip(hurt with { InBambooForest = true }).InBambooForest);
         Assert.True(Enum.IsDefined(RoundTrip(hurt with { SurfaceBiome = (VoxelEngine.WorldGen.Biome)250 }).SurfaceBiome));
 
         // A correction: the sequence id the client acks, the eye it snaps to, then the way it turns (none here)

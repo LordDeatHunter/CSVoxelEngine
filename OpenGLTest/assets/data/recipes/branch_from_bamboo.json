@@ -1,0 +1,8 @@
+{
+  // A length of culm split by hand
+  "result": "item/branch",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/bamboo", "count": 1 }
+  ]
+}

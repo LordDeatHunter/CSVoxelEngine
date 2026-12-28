@@ -17,21 +17,25 @@ namespace VoxelEngine.Simulation;
 /// shoreline band beside water). A species keeps its hours (<see cref="WildlifeSpecies.HoursOf"/>: the critters' day
 /// or night), and a rule may keep narrower <see cref="Hours"/> of its own for a species that is about at any time
 /// but turns up on the surface only then (a vulture arrives by day and roosts through the night; a giant scarab
-/// comes out of its caves by night).
+/// comes out of its caves by night). A <see cref="Grove"/> species lives only in a bamboo forest
+/// (<see cref="MobSpawner.IsBambooForest"/>).
 /// </summary>
 public readonly record struct WildlifeSpawnRule(WildlifeKind Kind, float Weight, Biome[] Biomes,
     bool NearWater = false, Biome[]? AnywhereBiomes = null, bool Highland = false, bool Beach = false,
-    bool HighlandOnly = false, CritterHours Hours = CritterHours.Any)
+    bool HighlandOnly = false, CritterHours Hours = CritterHours.Any,
+    bool Grove = false)
 {
     /// <summary>Whether the species spawns on a column of <paramref name="biome"/> that has surface water
     /// nearby or not (<paramref name="nearWater"/>), is a mountain column or not (<paramref name="highland"/>) and a
-    /// beach or not (<paramref name="beach"/>), at a time whose night factor is <paramref name="night"/>
+    /// beach or not (<paramref name="beach"/>) and in a bamboo forest or not (<paramref name="grove"/>), at a time whose night factor is <paramref name="night"/>
     /// (<c>DayCycle.NightFactor</c>).</summary>
-    public bool LivesIn(Biome biome, bool nearWater, bool highland = false, float night = 0f, bool beach = false) =>
+    public bool LivesIn(Biome biome, bool nearWater, bool highland = false, float night = 0f, bool beach = false,
+        bool grove = false) =>
         Array.IndexOf(Biomes, biome) >= 0
         && (!highland || Highland)
         && (highland || !HighlandOnly)
         && (beach || !Beach)
+        && (grove || !Grove)
         && CritterHoursRule.Admits(WildlifeSpecies.HoursOf(Kind), night)
         && CritterHoursRule.Admits(Hours, night)
         && (nearWater || !NearWater || (AnywhereBiomes != null && Array.IndexOf(AnywhereBiomes, biome) >= 0));
@@ -75,6 +79,7 @@ public static class WildlifeSpawnRules
         // In the taiga it comes down to the ordinary ground too, a second rule of the species
         new(WildlifeKind.MountainGoat, WildlifeConfig.GoatTaigaSpawnWeight, [Biome.Taiga]),
         new(WildlifeKind.Cow, WildlifeConfig.CowSpawnWeight, [Biome.Forest, Biome.Steppe]),
+        new(WildlifeKind.Panda, PandaConfig.SpawnWeight, [Biome.Jungle, Biome.Forest], Grove: true),
         new(WildlifeKind.Buffalo, WildlifeConfig.BuffaloSpawnWeight, [Biome.Frozen]),
         new(WildlifeKind.Moose, WildlifeConfig.MooseSpawnWeight, [Biome.Taiga]),
         new(WildlifeKind.SnowHare, WildlifeConfig.HareSpawnWeight, [Biome.Taiga, Biome.Frozen], Highland: true),
@@ -196,13 +201,14 @@ public static class WildlifeSpawnRules
     /// The rule of the species a spawn on a column of <paramref name="biome"/> becomes for
     /// <paramref name="roll"/> (uniform in [0, 1)), surface water being near it or not
     /// (<paramref name="nearWater"/>), the column being a mountain one or not (<paramref name="highland"/>,
-    /// <see cref="IsHighland"/>) and a beach or not (<paramref name="beach"/>, <see cref="MobSpawner.IsBeach"/>) at the
+    /// <see cref="IsHighland"/>) and a beach or not (<paramref name="beach"/>, <see cref="MobSpawner.IsBeach"/>) and in a
+    /// bamboo forest or not (<paramref name="grove"/>, <see cref="MobSpawner.IsBambooForest"/>) at the
     /// night factor <paramref name="night"/>: one of the species living there then
     /// that <paramref name="available"/> holds (its content is registered), each as likely as its weight among them.
     /// Null when none lives there.
     /// </summary>
     public static WildlifeSpawnRule? Pick(Biome biome, bool nearWater, float roll, Func<WildlifeKind, bool> available,
-        bool highland = false, float night = 0f, bool beach = false) =>
+        bool highland = false, float night = 0f, bool beach = false, bool grove = false) =>
         WeightedPick.Of(All, roll, rule =>
-            rule.LivesIn(biome, nearWater, highland, night, beach) && available(rule.Kind) ? rule.Weight : 0f);
+            rule.LivesIn(biome, nearWater, highland, night, beach, grove) && available(rule.Kind) ? rule.Weight : 0f);
 }

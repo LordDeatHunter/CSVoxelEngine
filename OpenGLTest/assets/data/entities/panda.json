@@ -1,0 +1,12 @@
+{
+  "name": "Panda",
+  "description": "Lives in the bamboo forest and nowhere else. It sits down to eat, sleeps when it has eaten, and minds nobody.",
+  "hitSfx": "panda_hit",
+  "deathSfx": "panda_death",
+  // One of the deer's kin (Deer, PandaConfig.Tuning): it heeds nobody and runs only when it is hurt. Its graze clip is a
+  // sit-down meal of bamboo
+  "attitude": "neutral",
+  "hp": 26,
+  "loot": "panda",
+  "model": "assets/models/entity/panda.bbmodel"
+}

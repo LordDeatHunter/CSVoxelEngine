@@ -415,6 +415,9 @@ public static class SfxLibrary
     /// <summary>Group played ambiently from time to time by a cow near the camera: a moo.</summary>
     public const string CowAmbientGroup = "cow_ambient";
 
+    /// <summary>Group played ambiently from time to time by a panda near the camera: a soft, wavering bleat.</summary>
+    public const string PandaAmbientGroup = "panda_ambient";
+
     /// <summary>Group played ambiently from time to time by a buffalo near the camera: a deep grumble.</summary>
     public const string BuffaloAmbientGroup = "buffalo_ambient";
 

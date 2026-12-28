@@ -1,0 +1,47 @@
+{
+  // Bamboo: the culms of the groves in the jungle and the warm forest beside it (WorldGen/Features/BambooGroves). One cell
+  // of culm stands on the ground or on more bamboo (needsSupport, supportKin), so cutting one low brings the whole culm down
+  // and every cell drops its own length. Its stages are the culm's form (bare, with side leaves, in the crown) times the five
+  // places it can stand in its cell (BambooStamp); one set down by hand is bare and in the middle. A body bumps only the
+  // stalk, not its leaves. Models, tiles and the two lists below come from tools/generate-bamboo-art.py.
+  "name": "Bamboo",
+  "description": "Light, hollow and quick to cut. Split it for branches, or char a bundle of it.",
+  "lore": "Cut one low and the whole culm comes down.",
+  "sfx": "hit_wood",
+  "model": "block/bamboo_bare_0",
+  "stages": [
+    "block/bamboo_bare_0", "block/bamboo_bare_1", "block/bamboo_bare_2", "block/bamboo_bare_3", "block/bamboo_bare_4",
+    "block/bamboo_leafy_0", "block/bamboo_leafy_1", "block/bamboo_leafy_2", "block/bamboo_leafy_3", "block/bamboo_leafy_4",
+    "block/bamboo_crown_0", "block/bamboo_crown_1", "block/bamboo_crown_2", "block/bamboo_crown_3", "block/bamboo_crown_4"
+  ],
+  "stageHitboxes": [
+    { "min": [0.375, 0, 0.375], "max": [0.625, 1, 0.625] },
+    { "min": [0.1875, 0, 0.4375], "max": [0.375, 1, 0.625] },
+    { "min": [0.5625, 0, 0.25], "max": [0.8125, 1, 0.5] },
+    { "min": [0.25, 0, 0.1875], "max": [0.5, 1, 0.4375] },
+    { "min": [0.5625, 0, 0.625], "max": [0.75, 1, 0.8125] },
+    { "min": [0.375, 0, 0.375], "max": [0.625, 1, 0.625] },
+    { "min": [0.1875, 0, 0.4375], "max": [0.375, 1, 0.625] },
+    { "min": [0.5625, 0, 0.25], "max": [0.8125, 1, 0.5] },
+    { "min": [0.25, 0, 0.1875], "max": [0.5, 1, 0.4375] },
+    { "min": [0.5625, 0, 0.625], "max": [0.75, 1, 0.8125] },
+    { "min": [0.375, 0, 0.375], "max": [0.625, 1, 0.625] },
+    { "min": [0.1875, 0, 0.4375], "max": [0.375, 1, 0.625] },
+    { "min": [0.5625, 0, 0.25], "max": [0.8125, 1, 0.5] },
+    { "min": [0.25, 0, 0.1875], "max": [0.5, 1, 0.4375] },
+    { "min": [0.5625, 0, 0.625], "max": [0.75, 1, 0.8125] }
+  ],
+  "hitbox": { "min": [0.375, 0, 0.375], "max": [0.625, 1, 0.625] },
+  "collidesByHitbox": true,
+  "hardness": 1.2,
+  "flammable": true,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "cullSelf": true,
+  "light": { "passes": true },
+  "needsSupport": true,
+  "supportKin": "bamboo",
+  "flowResistant": true,
+  "blocksSight": false
+}

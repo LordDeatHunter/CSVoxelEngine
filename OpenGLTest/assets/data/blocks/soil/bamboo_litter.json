@@ -1,0 +1,14 @@
+{
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass",
+  "tools": { "pickaxe": 0 },
+  "footprintVisibility": 0.2,
+  "footprintPersistence": 15,
+  // The floor of a bamboo grove: dirt under a mat of fallen leaves (BambooStamp). Nothing else of the jungle's or the
+  // forest's ground cover roots in it, so the ways between the culms stay clear.
+  "name": "Bamboo Litter",
+  "model": { "parent": "block/cube_bottom_top", "textures": { "top": "bamboo_litter", "side": "bamboo_litter_side", "bottom": "dirt" } },
+  "hardness": 2.5,
+  "footstepDust": true,
+  "tillsTo": "farmland"
+}

@@ -1,0 +1,249 @@
+{
+  "name": "panda_hit_1",
+  "seed": 1301,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "bleat0",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 14,
+            "depth": 6.0
+          },
+          "base": 400.0
+        },
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              -3
+            ],
+            [
+              34.5,
+              4
+            ],
+            [
+              138.0,
+              0.5
+            ],
+            [
+              230,
+              -4
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 3,
+          "curve": "tanh"
+        },
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.88,
+          "bands": [
+            {
+              "hz": 520,
+              "q": 1.6,
+              "gain_db": 2
+            },
+            {
+              "hz": 1250,
+              "q": 2.4,
+              "gain_db": 2
+            },
+            {
+              "hz": 2500,
+              "q": 3.5,
+              "gain_db": -7
+            }
+          ]
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 3800,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            26,
+            0.942
+          ],
+          [
+            55,
+            0.113
+          ],
+          [
+            86,
+            0.88
+          ],
+          [
+            114,
+            0.099
+          ],
+          [
+            144,
+            0.761
+          ],
+          [
+            171,
+            0.066
+          ],
+          [
+            230,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "bleat0_air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -13,
+      "fx": [
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.88,
+          "bands": [
+            {
+              "hz": 520,
+              "q": 1.6,
+              "gain_db": 2
+            },
+            {
+              "hz": 1250,
+              "q": 2.4,
+              "gain_db": 2
+            },
+            {
+              "hz": 2500,
+              "q": 3.5,
+              "gain_db": -7
+            }
+          ]
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 4600,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            26,
+            0.942
+          ],
+          [
+            55,
+            0.113
+          ],
+          [
+            86,
+            0.88
+          ],
+          [
+            114,
+            0.099
+          ],
+          [
+            144,
+            0.761
+          ],
+          [
+            171,
+            0.066
+          ],
+          [
+            230,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "huff",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -10,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 800,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            25,
+            1
+          ],
+          [
+            150,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 170
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 110,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.12,
+        "decay_ms": 200,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -18,
+      "peak_db": -1
+    }
+  }
+}

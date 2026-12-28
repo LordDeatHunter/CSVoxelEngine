@@ -48,4 +48,13 @@ public static class SpawnBoostConfig
     public const int SpiderSpawnTries = 16;
     public const int SpiderSpawnSearchHalfHeight = 10;
     public const int SpiderSpawnScanDepth = 20;
+
+    // --- Pandas, in a bamboo forest or within PandaApproachBlocks of one: a few to a forest, in ones and twos ---
+    public const int PandaApproachBlocks = 24;
+    public const float PandaIntervalSeconds = 10f;
+    public const int PandaHeadroom = 3;
+    public const float PandaRadiusBlocks = 80f;
+    public const float PandaSpawnMinRadiusBlocks = 10f;
+    public const float PandaSpawnMaxRadiusBlocks = 48f;
+    public const int PandaSpawnTries = 24;
 }

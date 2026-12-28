@@ -20,6 +20,7 @@ using VoxelEngine.Simulation.Dinosaurs;
 using VoxelEngine.Simulation.SkyFauna;
 using VoxelEngine.Simulation.SpawnBoosts;
 using VoxelEngine.Status;
+using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.UnderJungle;
 
 namespace VoxelEngine.Simulation;
@@ -219,11 +220,23 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         ChunkManager chunks)
     {
         if (mob.Bond is not { } bond)
-            return mob.Bait?.Position ?? DinosaurDread.GoalOf(mob, Mobs) ?? base.WanderGoalOf(mob, targets, deltaTime, chunks);
+            return mob.Bait?.Position ?? DinosaurDread.GoalOf(mob, Mobs)
+                ?? KeptToBamboo(mob, base.WanderGoalOf(mob, targets, deltaTime, chunks), chunks);
         if (mob.IsUndying) return PetRoam.Goal(mob, PetFollow.OwnerOf(bond, mob.Position, targets), deltaTime, chunks);
         // A rider sits on it with nobody steering: it waits where it was left
         if (bond.Ridden || mob.IsBeingMilked) return null;
         return mob.FollowGoal(PetFollow.OwnerOf(bond, mob.Position, targets));
+    }
+
+    // A panda keeps to its forest: a stroll that would end outside it leads back to the glade in its middle instead
+    private static Vector3? KeptToBamboo(Animal mob, Vector3? goal, ChunkManager chunks)
+    {
+        if (mob.Kind != WildlifeKind.Panda || goal is not { } to) return goal;
+        var (x, _, z) = to.BlockCell();
+        if (MobSpawner.IsBambooForest(chunks, x, z)) return goal;
+        return BambooGroves.Near(x, z, PandaConfig.HomeRangeBlocks) is { } home
+            ? new Vector3(home.X + 0.5f, to.Y, home.Z + 0.5f)
+            : goal;
     }
 
     /// <inheritdoc />
@@ -717,14 +730,15 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         roll < odds.Chance && Runs(miniboss) && Caps.AllowsMiniboss(at);
 
     // The species among those allowed (and whose content runs) that the surface column's
-    // biome, waterside, height, beach and hour roll; a miniboss only where the miniboss rules allow one
+    // biome, waterside, height, beach, bamboo and hour roll; a miniboss only where the miniboss rules allow one
     internal WildlifeKind? PickLand(ChunkManager chunks, int x, int groundY, int z, Func<WildlifeKind, bool> allowed)
     {
         var nearWater = MobSpawner.IsNearSurfaceWater(chunks, x, z, WildlifeConfig.NearWaterRadiusBlocks);
         var at = new Vector3(x + 0.5f, groundY + 1f, z + 0.5f);
         return WildlifeSpawnRules.Pick(MobSpawner.SurfaceBiomeAt(chunks, x, z), nearWater, Random.Shared.NextSingle(),
             kind => allowed(kind) && _types[(int)kind] is { } type && (!type.IsMiniboss || Caps.AllowsMiniboss(at)),
-            WildlifeSpawnRules.IsHighland(groundY), _night, nearWater && MobSpawner.IsBeach(chunks, x, groundY, z))?.Kind;
+            WildlifeSpawnRules.IsHighland(groundY), _night, nearWater && MobSpawner.IsBeach(chunks, x, groundY, z),
+            MobSpawner.IsBambooForest(chunks, x, z))?.Kind;
     }
 
     /// <inheritdoc />

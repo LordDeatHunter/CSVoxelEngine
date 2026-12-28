@@ -116,6 +116,9 @@ public enum NetEntityKind : byte
     /// <summary>The taiga's moose (protocol 273).</summary>
     Moose = 207,
 
+    /// <summary>The bamboo forest's grazer (protocol 274).</summary>
+    Panda = 208,
+
     // The crawlers
     Spider = 64,
     SpiderBroodmother = 65,

@@ -20,4 +20,7 @@ public enum SpawnPlace : byte
 
     /// <summary>The player stands inside a spider den.</summary>
     SpiderDen = 8,
+
+    /// <summary>The player is in a bamboo forest or close to one.</summary>
+    BambooForest = 16,
 }

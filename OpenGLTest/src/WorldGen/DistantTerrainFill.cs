@@ -36,6 +36,7 @@ internal static class DistantTerrainFill
         byte[]? state = null;
 
         if (y0 <= Math.Max(column.MaxHeight, column.MaxWaterLevel) + 1) FillGround(blocks, ref state, column, cx, cz, y0);
+        if (BambooStamp.WriteBand(column).Reaches(y0)) BambooStamp.Stamp(blocks, ref state, column, x0, y0, z0);
         if (WorldGenerationConfig.TreesEnabled) DistantTrees.Stamp(blocks, x0, y0, z0);
         if (WorldGenerationConfig.SnowAndIceEnabled)
         {

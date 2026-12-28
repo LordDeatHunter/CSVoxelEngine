@@ -210,6 +210,7 @@ public static class WorldSeed
         OutpostShafts.ResetCache();
         CenoteGenerator.ResetCache();
         OasisGenerator.ResetCache();
+        BambooGroves.ResetCache();
         MeteorGenerator.ResetCache();
         HotSpringGenerator.ResetCache();
         OilPools.ResetCache();

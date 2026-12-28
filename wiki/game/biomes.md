@@ -28,6 +28,8 @@ A hot, soaked rainforest lowland, and a step up in danger from the forest: it is
 - **Rubber trees** stand here and there, slender, pale and mottled: a grown one can be [tapped](/game/metalworking#rubber-and-plastic).
 - **Vines** hang from both canopies.
 - **Floor:** mud patches under ferns, tall ferns and bushes that cover almost every block. Some hold [deep mud](/game/blocks/deep_mud), darker and glossier, which [swallows whoever struggles in it](/game/survival#sinking-ground).
+- **Bamboo forests:** here and there, and in the forest at the jungle's edge, a patch of tall bamboo stands so close that you
+  walk it by its narrow ways. **Pandas** live there and nowhere else. They sit about eating bamboo and let you walk right up.
 - **Wildlife:** the **corpse bloom**, the **giant centipede**, the stalking **jungle stalker** and the **venom spitter**, all far tougher than forest animals. Dragonflies drift over it.
 
 ### River country

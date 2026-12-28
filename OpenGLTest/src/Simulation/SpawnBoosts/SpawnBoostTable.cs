@@ -31,6 +31,11 @@ public static class SpawnBoostTable
             SpawnBoostConfig.SpiderIntervalSeconds, SpawnBoostConfig.SpiderHeadroom, SpawnBoostConfig.SpiderRadiusBlocks,
             SpawnBoostConfig.SpiderSpawnMinRadiusBlocks, SpawnBoostConfig.SpiderSpawnMaxRadiusBlocks,
             SpawnBoostConfig.SpiderSpawnTries, SpawnBoostConfig.SpiderGroupMin, SpawnBoostConfig.SpiderGroupMax),
+        // A bamboo forest is small, so an ordinary turn seldom lands in it: its pandas come by its own
+        new(SpawnPlace.BambooForest, [Deer.PandaName],
+            SpawnBoostConfig.PandaIntervalSeconds, SpawnBoostConfig.PandaHeadroom, SpawnBoostConfig.PandaRadiusBlocks,
+            SpawnBoostConfig.PandaSpawnMinRadiusBlocks, SpawnBoostConfig.PandaSpawnMaxRadiusBlocks,
+            SpawnBoostConfig.PandaSpawnTries, PandaConfig.GroupMin, PandaConfig.GroupMax),
     ];
 
     /// <summary>The rows whose kinds all belong to a manager that <paramref name="runs"/> them (by entity name).</summary>
