@@ -68,7 +68,7 @@
     {"op": "wait", "seconds": 1.5},
     {"op": "damage", "amount": 5000},
     {"op": "wait", "seconds": 2},
-    {"op": "player", "action": "shoot", "charge": 0.25},
+    {"op": "player", "action": "shoot", "charge": 0.15},
     {"op": "wait", "seconds": 0.15},
     {"op": "screenshot", "name": "weak-draw", "hideHud": true},
     {"op": "wait", "seconds": 5},
