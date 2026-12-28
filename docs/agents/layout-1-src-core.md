@@ -533,7 +533,7 @@ OpenGLTest/
       TowerSceneConfig.cs      # the end of a tower's forcefield: the shots, when the altar fires, the dome goes and the tower trembles, beam, motes, light, dust, sounds
       GrappleConfig.cs         # the grappling hook: flight and return speeds, cooldown, shortest rope, reel and
                                #   extend rates, swing push and drag, substep, release hop, line-cut time, server slack
-      GlideConfig.cs           # the glide: look angles, speed, sink and turn rates, bank, reopen rest, the server's slack
+      GlideConfig.cs           # the glide: look angles, speed, sink and turn rates, bank, a parachute's steering, reopen rest, the server's slack
       StumpConfig.cs           # the log standing on a tree stump: size, reach on the stump's top, wobble length, tilt and blow gap
       SwimConfig.cs            # swimming: stroke time, paddle and boost speeds, the speed cap, glide drag and paddle pickup,
                                #   backing share, the surface dive pitch and the dive heading share
@@ -590,7 +590,7 @@ OpenGLTest/
       WhipParser.cs            # an item's whip object -> WhipProfile
       GrappleParser.cs         # a grapple-slot item's equip.grapple object -> GrappleProfile (reach, reel speed, models, strike), checked against the slot
       PetrifiedParser.cs       # an item's petrified object -> PetrifiedForm (an item, a mob or the garden key), checked
-      GlideParser.cs           # an accessory's equip.glide object -> GlideProfile (speeds, sinks, model), checked against the slot
+      GlideParser.cs           # a glider's or parachute's equip.glide object -> GlideProfile (mode, speeds, sinks, model), checked against the slot
       FistsParser.cs           # a gloves item's equip.fists object -> FistProfile (bare-fist damage, undead share, block share, onHit), checked against the slot
       PassiveParser.cs         # passive objects (equip.passives, a blade's onHit, equip.fists.onHit) -> GearPassive, with their refusals
       ThrowModelParser.cs      # an item's throwModel object -> ThrowModel (the flight-only shape and how it turns), with its refusals

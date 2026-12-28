@@ -468,7 +468,7 @@ internal sealed class LocalPlayer
         _lastHookStrikes = hook.StrikeCount;
         // The glider: both arms hold it overhead, and it rustles open and shut (the others hear theirs from ClientMirror)
         var glide = Camera.Glide;
-        Player.SetGlide(glide.IsOpen, glide.Bank, glide.SpeedShare);
+        Player.SetGlide(glide.IsOpen, glide.Bank, glide.SpeedShare, glide.Profile?.Parachute == true);
         if (glide.OpenCount != _lastGlideOpens && !_serverMode)
             _world.Sounds.Play(GlideRules.OpenSfx, GlideConfig.RustleVolume);
         if (glide.FoldCount != _lastGlideFolds && !_serverMode)

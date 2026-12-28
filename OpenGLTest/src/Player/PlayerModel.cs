@@ -348,7 +348,8 @@ public class PlayerModel
 
     /// <summary>Sets the glide the pose follows (<see cref="GlidePose"/>): whether a glider is held open overhead, how far
     /// it banks (-1 left .. 1 right) and how fast it flies (0..1).</summary>
-    public void SetGlide(bool open, float bank, float speedShare) => Glide.Set(open, bank, speedShare);
+    public void SetGlide(bool open, float bank, float speedShare, bool parachute = false) =>
+        Glide.Set(open, bank, speedShare, parachute);
 
     /// <summary>Sets the tap the right arm reaches for (<see cref="ReachPose"/>): whether a sap extractor in the right
     /// hand drains a tap hole, and the point on the bark it is held against.</summary>

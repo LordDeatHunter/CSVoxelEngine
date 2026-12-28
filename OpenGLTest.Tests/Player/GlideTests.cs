@@ -32,6 +32,28 @@ public sealed class GlideTests
     }
 
     [Fact]
+    public void AParachuteOpenedInAFastFallSettlesAndTheServerHoldsItOpenAllTheWayDown()
+    {
+        var peel = new GlideProfile(7f, 3f, 7f, 3f, "peel", Parachute: true);
+        var wing = new GlideWing();
+        var claim = new GlideClaim();
+        const float step = 0.05f;
+        var eye = new Vector3(0f, 200f, 0f);
+        // Straight down is where a glider would dive
+        Assert.True(wing.TryOpen(peel, new Vector3(12f, -60f, 0f), -Vector3.UnitY));
+        Assert.True(claim.Judge(true, 0.0, step, eye, eye, false, peel, 100));
+        var velocity = Vector3.Zero;
+        for (var i = 1; i < 200; i++)
+        {
+            velocity = wing.Step(step, -Vector3.UnitY, Vector2.Zero, 0f);
+            Assert.True(claim.Judge(true, i * step, step, eye, eye + velocity * step, false, peel, 100));
+            eye += velocity * step;
+        }
+        Assert.Equal(-peel.Sink, velocity.Y, 2);
+        Assert.Equal(0f, velocity.X, 2);
+    }
+
+    [Fact]
     public void TheServerRefusesAClimbMadeOfStepsTooSmallToSee()
     {
         var claim = new GlideClaim();

@@ -48,7 +48,7 @@ itself, and grows with every aspect you learn from the [Codex Arcana](/game/item
 
 ## Gear
 
-You wear a head, chest, legs, feet and gloves piece, four accessories and a grappling hook. Armor takes its points straight
+You wear a head, chest, legs, feet and gloves piece, four accessories, a grappling hook and a glider. Armor takes its points straight
 off a blow. Pieces of the same set give a **set bonus**, shown in their tooltips. The same bonus from several trinkets does
 not add up: the strongest one counts.
 
@@ -61,6 +61,7 @@ Gear found in chests has a **rarity** and rolled bonuses, so two of the same rin
 | [Spring boots](/game/items/spring_boots) | every jump a block higher, for no stamina |
 | [Goggles](/game/items/goggles) | clear sight under water |
 | [Grappling hook](/game/items/grappling_hook) | Hold `R` to throw it; swing on the rope or pull yourself up, release to let go |
+| [Giant banana peel](/game/items/giant_banana_peel) | worn in the glider slot: `Space` in the air opens it, and you drift down slowly and unhurt |
 | [Leaf glider](/game/items/leaf_glider), [vine whip](/game/items/vine_whip) | rewards of the [Lost Garden](/game/places#lost-garden) |
 
 Most of the crafted ones need a workbench with a [King's Jaw](/game/items/kings_jaw).
