@@ -25,7 +25,7 @@ internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkMan
 {
     private readonly GardenBossDeaths _deaths = new(world, chunks, sprites);
     private readonly BossWaves _waves = new(chunks, heave, new FloorChips(debris, chunks));
-    // How far the crown of each waking or settling one had come off last frame
+    // How far the crown of each one had come off last frame: not at all asleep, wholly awake
     private readonly Dictionary<ForestEnt, int> _shed = [];
     private readonly ushort _soilId = ContentRegistry.RequireBlock("dirt").Id;
     private readonly ushort _barkId = ContentRegistry.RequireBlock("oak_log").Id;
@@ -65,14 +65,13 @@ internal sealed class EntEffects(World world, BlockDebrisSystem debris, ChunkMan
     }
 
     // Every block of the oak's crown that came off since the last frame goes in chips of itself; one that closes again only
-    // rustles into place
+    // rustles into place, and one slain asleep loses all of it at once
     private void Shed(ForestEnt ent)
     {
-        var now = ent.IsChanging ? ent.ShedStage : 0;
-        var before = _shed.GetValueOrDefault(ent);
-        if (now == before) return;
+        var now = ent.ShedStage;
+        var before = _shed.GetValueOrDefault(ent, now);
         _shed[ent] = now;
-        if (!ent.IsChanging) return;
+        if (now == before) return;
         var crown = ent.Crown;
         var (from, to) = (EntOak.ShedBy(Math.Min(before, now), crown.Count), EntOak.ShedBy(Math.Max(before, now), crown.Count));
         var chips = now > before ? JuiceConfig.EntShedChips : 1;
