@@ -17,6 +17,7 @@ using VoxelEngine.Mires;
 using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Foam;
 using VoxelEngine.Particles.Heave;
+using VoxelEngine.Particles.LavaBubbles;
 using VoxelEngine.Particles.LavaStirs;
 using VoxelEngine.Particles.Splashes;
 using VoxelEngine.Particles.Sprites;
@@ -137,6 +138,7 @@ internal sealed class AmbientEffects
             _splashes = new BodySplashes(world, chunkManager, debris, Ripples, dropManager, falling, tntManager, mobs, projectiles);
             _mires = new MireEffects(chunkManager, world.Sounds, debris);
             _mireBubbles = new MireBubbles(chunkManager, world.Sounds, Sprites);
+            LavaBubbles = new LavaBubbleSystem(chunkManager, world.Sounds);
             _quenches = new HotMetalQuenchEffects(world, chunkManager, fire, debris);
         }
     }
@@ -610,6 +612,9 @@ internal sealed class AmbientEffects
     private readonly MireEffects? _mires;
     private readonly MireBubbles? _mireBubbles;
 
+    /// <summary>The bubbles on the lava near the eye; null on a headless server.</summary>
+    internal LavaBubbleSystem? LavaBubbles { get; }
+
     /// <summary>The splashes standing on fluids right now, for the renderer; null on a headless server.</summary>
     internal FluidSplashSystem? StandingSplashes => _splashes?.Standing;
 
@@ -634,6 +639,7 @@ internal sealed class AmbientEffects
         Ripples.Update(deltaTime);
         _mires?.Update(Camera, _world.RemotePlayers, _mobs);
         _mireBubbles?.Update(deltaTime, Camera.RenderEye);
+        LavaBubbles?.Update(deltaTime, Camera.RenderEye);
         _splashes?.Update(deltaTime);
     }
 

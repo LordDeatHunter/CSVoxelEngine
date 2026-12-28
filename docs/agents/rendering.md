@@ -997,6 +997,20 @@ value-noise clumps that ride the drag, plates of crust (`LavaStirCrustColor`/`La
 `LavaWaveSlope` for the catch-light. Constants: `SurfaceShadingConfig.LavaStir*`; what the boss feeds it:
 `JuiceConfig.MagmaStir*` (see "Volcano dungeon mobs" in `realm-mobs.md`). `visual-examples/volcano-boss-lava.json` (`VOXEL_TIME=294`) films it.
 
+**Lava bubbles.** Bubbles swell out of open lava near the eye, strain, tear open and leave a ring and a few flung drops
+(`Particles/LavaBubbles/`, tuning `LavaBubbleConfig`; cosmetic, each client for itself, never on a server).
+`LavaBubbleSystem` (owned by `AmbientEffects`) picks random cells of what the mesher recorded (`Chunk.HotFluidVents`), the rate
+following the open lava in range up to `MostPerSecond`, and takes one only where the whole dome stands on source lava with air
+above and nothing falls away under the ring. `LavaBubble` is the life of one (GL-free: `TryDome`, `TryRing`).
+`LavaBubbleRenderer` draws every dome, ring and drop as instances of one round mesh in a single draw, right after the
+translucent pass (inside `SetGlow`): opaque pixels that write depth. `lava-bubble-vertex.glsl` bends the mesh and sets it on a
+copy of `LavaWaveHeight`; it takes no lava stir, so the Magma Elemental keeps all of them. `lava-bubble-fragment.glsl` looks
+the skin up by the way along it from the crown, in whole texels, picks one of three painted shades by the dome's normal and
+tears by the texture's alpha (a rank, not opacity). The skin holds display colors, so it skips the `LavaGlow` step and only
+follows the shimmer and `LavaPulse`; its molten texels bloom by `LavaBloomShare`. Art: `tools/generate-lava-bubble-texture.py`;
+sound: `lava_bubble`. On the 48x48 lake it costs
+under 0.2 ms CPU and about 0.02 ms GPU; it must not ask the driver for state (`glIsEnabled` cost 0.6 ms). `visual-examples/lava-bubbles.json` (`VOXEL_TIME=147` or `1494`).
+
 **Oil surface.** Oil is the fluid path's `isOil` (a water-flagged quad on the oil tile, `uOilLayer`, in both stages).
 The vertex stage gives it only a slow, low swell (`OilWaveHeight`, well under the water wave's lift, so
 `ReflectionCull.VertexLiftBlocks` holds); the fragment stage skips the water model (no refraction, ripples, foam, flow
