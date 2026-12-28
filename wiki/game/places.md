@@ -26,7 +26,8 @@ guards a hoard. Only igloos hold the [hearth stone](/game/items/hearth_stone).
 
 Caves hung with thick webs and full of [spiders](/game/mobs/spider). The egg sacs hatch
 [spiderlings](/game/mobs/spiderling) if you break them, land on them or linger beside them. In the heart waits the
-[broodmother](/game/bosses#minibosses) with the den's chest.
+[broodmother](/game/bosses#minibosses) with the den's chest. A [den map](/game/items/den_map) from an underground chest
+leads to the nearest one.
 
 ## Mineshafts
 

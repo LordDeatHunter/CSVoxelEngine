@@ -106,13 +106,16 @@ public static class StructureLocator
     /// <summary>
     /// The spider den nearest column (<paramref name="x"/>, <paramref name="z"/>) within <paramref name="maxRings"/> den
     /// cells (<see cref="Dens.SpiderDenSites.TryFindNearest"/>): its heart, and a landing on its floor two blocks east of
-    /// the heart chest, inside the cavern. A den an imported map in <paramref name="source"/> covers is skipped.
+    /// the heart chest, inside the cavern. A den <paramref name="skip"/> reports true for (its heart's column) is passed
+    /// over, as is one an imported map in <paramref name="source"/> covers.
     /// </summary>
-    public static bool TryFindDen(int x, int z, int maxRings, out StructureLocation location, IWorldSource? source = null)
+    public static bool TryFindDen(int x, int z, int maxRings, out StructureLocation location, IWorldSource? source = null,
+        Func<int, int, bool>? skip = null)
     {
         location = default;
         if (!Dens.SpiderDenSites.TryFindNearest(x, z, maxRings, out var site,
-                source == null ? null : s => Covers(source, (int)MathF.Floor(s.CenterX - s.RadiusX), (int)MathF.Floor(s.CenterZ - s.RadiusZ),
+                source == null && skip == null ? null : s => skip?.Invoke(s.Heart.X, s.Heart.Z) == true
+                    || Covers(source, (int)MathF.Floor(s.CenterX - s.RadiusX), (int)MathF.Floor(s.CenterZ - s.RadiusZ),
                     (int)MathF.Ceiling(s.CenterX + s.RadiusX), (int)MathF.Ceiling(s.CenterZ + s.RadiusZ))))
             return false;
         var (heartX, heartY, heartZ) = site.Heart;

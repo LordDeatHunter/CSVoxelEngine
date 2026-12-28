@@ -20,6 +20,7 @@ Use one of these and the nearest place of its kind goes on your map:
 | [Tower map](/game/items/tower_map) | a [battle tower](/game/battle-tower) | chests of surface ruins |
 | [Pyramid map](/game/items/pyramid_map) | a [desert pyramid](/game/places#desert-pyramid) | dropped by mummies in the open desert |
 | [Volcano map](/game/items/volcano_map) | a [volcano dungeon](/game/places#volcano-dungeon) | underground chests |
+| [Den map](/game/items/den_map) | a [spider den](/game/places#spider-dens) | underground chests, now and then |
 | [Lost Garden map](/game/items/lost_garden_map) | a [Lost Garden](/game/places#lost-garden) | sky citadels and sky ruins, rarely sky mobs |
 
 ## Compass and clock

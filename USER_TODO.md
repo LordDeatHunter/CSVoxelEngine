@@ -346,6 +346,9 @@ replaced entry from its `SPRITES` list with the replacement.
 - [ ] **Pyramid map** — `items/pyramid_map.png` from `tools/generate-pyramid-map-art.py`: the tower map's parchment
   (read from `tower_map.png`) with a stepped pyramid in the pyramid pin's colors and the tower map's red X at its door.
   Keep it the same sheet as the other two maps; then delete the generator. Its pin is the pyramid map icon below.
+- [ ] **Den map** — `items/den_map.png` (the tower map's parchment, read from `tower_map.png`, with a small purple spider and
+  the red X under it) and its pin `ui/map/den.png` (32x32, a spider from above in the den emblem's purples), both from
+  `tools/generate-den-map-art.py`. The pin is drawn at half size, so keep it bold; then delete the generator.
 - [ ] **Sandworm dagger** — `items/fang_dagger.png` (32x32), from `tools/generate-fang-dagger-sprite.py`: a hooked fang with
   barbs and venom on it, two fangs for a guard, a leather grip. A replacement lies on the same diagonal, tip top right, or moves
   `blade.grip` and `edge` in `fang_dagger.json` with it. Then delete the script.

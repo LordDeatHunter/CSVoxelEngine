@@ -33,6 +33,8 @@
     // A volcano map: underground chests are its only source (every cave tier, and the catacombs and forge
     // halls that nest this table)
     { "chance": 0.15, "rolls": 1, "entries": [ { "item": "item/volcano_map" } ] },
+    // The small chance of a den map that every underground chest has (den_map)
+    { "rolls": 1, "entries": [ { "table": "den_map" } ] },
     // A miner's ring now and then (rings_mines)
     { "chance": 0.04, "rolls": 1, "entries": [ { "table": "rings_mines" } ] }
   ]

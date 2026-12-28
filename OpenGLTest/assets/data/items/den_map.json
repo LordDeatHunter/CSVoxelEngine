@@ -1,0 +1,10 @@
+{
+  // A den map: right-click to mark the nearest spider den you have not marked yet on your map (the [M] screen and the
+  // minimap), over its heart chest, spending one map once it is found (the read searches in the background). Each use
+  // reveals the next den out; the marks stay, since a den's broodmother comes back. Refused and kept when no den lies
+  // within /locate's range. Found now and then in underground chests (loot/den_map.json), never in a den's own.
+  "name": "Den Map",
+  "description": "Right-click to mark the nearest spider den you have not yet found on your map.",
+  "texture": "assets/textures/items/den_map.png",
+  "use": { "action": "mark_place", "place": "den" }
+}

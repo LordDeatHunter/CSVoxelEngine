@@ -88,13 +88,17 @@ public class Inventory
     /// <summary>The Lost Gardens this player has marked with lost garden maps, before their mouths.</summary>
     public PlaceMarks GardenMarks { get; } = new();
 
+    /// <summary>The spider dens this player has marked with den maps, over their heart chests.</summary>
+    public PlaceMarks DenMarks { get; } = new();
+
     /// <summary>This player's marks of one kind of place (<see cref="TowerMarks"/>, <see cref="VolcanoMarks"/>,
-    /// <see cref="PyramidMarks"/>, <see cref="GardenMarks"/>).</summary>
+    /// <see cref="PyramidMarks"/>, <see cref="GardenMarks"/>, <see cref="DenMarks"/>).</summary>
     public PlaceMarks MarksOf(MapPlace place) => place switch
     {
         MapPlace.Tower => TowerMarks,
         MapPlace.Pyramid => PyramidMarks,
         MapPlace.LostGarden => GardenMarks,
+        MapPlace.Den => DenMarks,
         _ => VolcanoMarks,
     };
 

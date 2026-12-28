@@ -36,6 +36,7 @@ public static class PlaceMarking
                 source),
             MapPlace.Pyramid => StructureLocator.TryFindPyramid(ix, iz, PyramidConfig.LocateRings, out found, source, skip),
             MapPlace.LostGarden => StructureLocator.TryFindGarden(ix, iz, GardenConfig.LocateRings, out found, source, skip),
+            MapPlace.Den => StructureLocator.TryFindDen(ix, iz, SpiderDenConfig.LocateRings, out found, source, skip),
             _ => StructureLocator.TryFindVolcano(ix, iz, WorldGenerationConfig.VolcanoLocateRings, out found, source, skip),
         };
     }

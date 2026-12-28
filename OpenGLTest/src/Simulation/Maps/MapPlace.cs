@@ -15,4 +15,7 @@ public enum MapPlace : byte
 
     /// <summary>A Lost Garden, marked before the mouth of its hill (the lost garden map); its mark stays.</summary>
     LostGarden,
+
+    /// <summary>A spider den, marked over its heart chest (the den map); its mark stays.</summary>
+    Den,
 }

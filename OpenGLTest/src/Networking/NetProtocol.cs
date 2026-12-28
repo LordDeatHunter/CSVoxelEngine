@@ -844,8 +844,10 @@ public static class NetFraming
     /// 246: electricity. The <see cref="NetMessage.Wires"/> message, the <see cref="NetIntentKind.WireHang"/> and
     /// <see cref="NetIntentKind.WireCut"/> intents, the networks' readings and the batteries' charges at the end of the
     /// works (<see cref="Electricity.ElectricManager"/>), a battery item's charge and the dynamo among the machines; an
-    /// older peer would misread the works and draw no wires.</summary>
-    public const int ProtocolVersion = 246;
+    /// older peer would misread the works and draw no wires.
+    /// 250: den maps. The inventory snapshot carries the spider dens the player marked (<c>InventoryData.DenMarks</c>); an
+    /// older client would never show a den's mark.</summary>
+    public const int ProtocolVersion = 250;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

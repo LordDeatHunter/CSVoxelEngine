@@ -880,7 +880,7 @@ public sealed class ItemDefinition
         /// </summary>
         public string? Entity { get; set; }
 
-        /// <summary>The kind of place a <c>mark_place</c> map marks: <c>tower</c> or <c>volcano</c>
+        /// <summary>The kind of place a <c>mark_place</c> map marks, such as <c>tower</c> or <c>den</c>
         /// (<see cref="Simulation.Maps.MapPlaces.NameOf"/>); required with that action and refused with any other.</summary>
         public string? Place { get; set; }
     }

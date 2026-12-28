@@ -174,14 +174,14 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   in the inventory snapshot (protocol 135). A group on a server shares them like the tower marks (`PlayerGroups.SyncDungeons`,
   see "Groups" in `multiplayer.md`); they are never forgotten. `DungeonDiscoveryTests`;
   `visual-examples/goblin-hideout.json` films the hideout's pin on the [M] map.
-- **Tower, volcano, pyramid and lost garden maps.** All are `use.action: "mark_place"` items (`PlaceMapItem`) whose `use.place` names
+- **Tower, volcano, pyramid, lost garden and den maps.** All are `use.action: "mark_place"` items (`PlaceMapItem`) whose `use.place` names
   the kind of place they mark (`Simulation/Maps/MapPlace`, its names, labels, icons and texts in `MapPlaces`):
   `tower_map` (`"tower"`, found in surface ruin chests, `loot/ruin_surface.json`) `volcano_map` (`"volcano"`, found
   only in underground chests, see below) and `pyramid_map` (`"pyramid"`, dropped now and then by a mummy killed outside
   every pyramid: `loot/mummy.json`'s `outsidePyramid` pool), and `lost_garden_map` (`"lost_garden"`, in sky citadel and sky ruin chests,
-  rarely dropped by galeraptors and cloud golems). A right-click reads the map: the nearest place of its kind the player has not
+  rarely dropped by galeraptors and cloud golems) and `den_map` (`"den"`, a small chance in every underground chest, see below). A right-click reads the map: the nearest place of its kind the player has not
   marked (for a tower, nor conquered; for a pyramid or a garden, nor come near, since a `DungeonMarks` pin already shows it) is searched the way `/locate` searches (`PlaceMarking.TryFindNearest` over
-  `StructureLocator.TryFindTower` / `TryFindVolcano` / `TryFindPyramid` / `TryFindGarden` within their locate rings, the skip filter a main-thread snapshot
+  `StructureLocator.TryFindTower` / `TryFindVolcano` / `TryFindPyramid` / `TryFindGarden` / `TryFindDen` within their locate rings, the skip filter a main-thread snapshot
   of the player's marks and the conquered towers, `PlaceMarking.SkipFor`), so each map reveals the next one out. A cold
   volcano search builds site verdicts for 20 to 200 ms (measured on six seeds from three spots), so every read runs in the
   background (`World.Searches`, a `WorldGen/Structures/StructureSearches` polled once a frame and waited for at teardown):
@@ -191,10 +191,10 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   (`MapPlaces.ExistsInWorld`), "This world has no volcanoes to find"). One read per player at a time, and one per press (`Item.UseEndsHold`). A tower's mark is its center, a
   volcano's is its axis, the way down into its dungeon (the `/locate volcano` location's column), and a
   pyramid's the mouth of its entrance tunnel (`PyramidSite.EntranceMouth`), with the discovered pyramid's icon and label; a garden's likewise the column before its
-  mouth.
-  The marks are the player's `TowerMarks`, `VolcanoMarks`, `PyramidMarks` and `GardenMarks` (`PlaceMarks`, `Inventory.MarksOf`, marking order), saved in `player.json`
+  mouth, and a den's its heart chest.
+  The marks are the player's `TowerMarks`, `VolcanoMarks`, `PyramidMarks`, `GardenMarks` and `DenMarks` (`PlaceMarks`, `Inventory.MarksOf`, marking order), saved in `player.json`
   (`InventoryData`, a list of [x, z] pairs each; a save from before a kind of map has none) and carried in the
-  inventory snapshot (protocol 56, 149, 186, 189). Only a world with the seed reads: a server reads for the sending player,
+  inventory snapshot (protocol 56, 149, 188, 189, 250). Only a world with the seed reads: a server reads for the sending player,
   resends its inventory and sends the toasts as `NetMessage.Toast` (`ServerPlayer.Toasts`, `PlayerSessions.SendToasts`);
   a client claims the click, spends nothing itself and shows what the server sends. A tower's fall
   (`TowerManager.BossDefeated`) takes its mark off every player's map (`MapReadings`: the local inventory and each
@@ -205,9 +205,14 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   goblin hideout chests (`ruin_hideout`, 20%; the surface table it nests holds none), spider den hearts
   (`spider_den`, 25%), catacomb crypts (`ruin_catacomb`, about 24%), deep forge hall chests (`ruin_forge_hall`, about
   28%) and the vaults over them (hideout stash about 36%, reliquary about 24%, forge vault about 48%); never a surface,
-  sky, hell or tower chest. `PlaceMarkingTests`,
+  sky, hell or tower chest. The den map's chance (8%) is set once, in the shared table `loot/den_map.json`, which the everyday
+  table of every kind of underground chest nests: `ruin_underground` (so its six cave variants, the catacombs' `ruin_catacomb`
+  and `catacomb_reliquary` and the forge halls' `ruin_forge_hall` and `forge_vault`), `outpost` (outposts, mineshafts and railway
+  stations), `ruin_hideout` (and `hideout_stash`), `volcano_supplies` (every volcanic chest), `pyramid_supplies` (every pyramid
+  chest) and `ruin_barrow` (the sunken burial chamber). A table that rolls one of these twice has twice the chance. The den's own
+  chest has none, since the map would mark the den it lies in. `PlaceMarkingTests`,
   `MapServerTests`;
-  `visual-examples/tower-map.json` (`VOXEL_TIME=147`), `visual-examples/volcano-map.json`, `visual-examples/pyramid-map.json`.
+  `visual-examples/tower-map.json` (`VOXEL_TIME=147`), `visual-examples/volcano-map.json`, `visual-examples/pyramid-map.json`, `visual-examples/mob-odds.json` (the den map).
 The GL side is `MapRenderer` (built by `UIRenderer`, drawn from `UiPasses.RenderUI`: the minimap after the top strip,
 the map screen over the panels and under the pause menu) and its `MapRegionTextures`: one single-slice RGBA8 array
 texture per 8x8 chunk-column region of a layer's picture (a view of a slice of a 64-slice block made at load, since creating
@@ -216,7 +221,7 @@ a texture in flight stalled the driver), filled from the tracker's tiles on firs
 `RevealAheadBlocks` past its edge, since a picture left behind gains no more (a left cave slice's tiles are gone), and draws
 every picture around the same player position, so they never shift against each other. The round shape and the layer
 change's circles clip with the ui shader's `uClipCircle`. The icons are `assets/textures/ui/map/` (`pin_arrow.png` tinted per kind, `waystone.png`,
-`tower.png`, a marked tower, and `tamed.png`). `visual-examples/minimap.json` and `map-snow-pets.json` (`VOXEL_TIME=147`).
+`tower.png`, a marked tower, `den.png`, a marked spider den, and `tamed.png`). `visual-examples/minimap.json` and `map-snow-pets.json` (`VOXEL_TIME=147`).
 
 Standing in water switches the player to **swimming** (`Camera.IsInWater`, recomputed every frame by `PlayerPhysics.UpdateWaterState` from the real fluid surface heights under the body): movement follows the **swim heading** (`Player/Swimming/SwimStroke`, GL-free, tuning in `SwimConfig`). `SwimStroke.Heading` sums the held keys: with the eye under water (`WaterPhase.Swim`) forward and back follow the look in 3D, so looking straight down and pressing W swims straight down; at the surface they stay level unless the look points down past `SurfaceDivePitchDegrees` (a steep look dives); strafing is always level, and Space and Ctrl add straight up and down. Without sprint the body **paddles** toward the heading at `PaddleSpeed` (picking up at `PaddleAccelRate`, `BackFactor` backing up), slow but never stuck. A stroke is due every `StrokeSeconds` while a heading is held (ready at once on entering the water); it always starts the arm stroke (`Camera.SwimStrokeCount`, which is how the body starts its stroke animation on the same frame; see "Animation juice"), and with **sprint held** it is a **boost**: `SwimStroke.Tick` has the stamina pay `CombatConfig.SwimBoostCost` (refused, a plain paddle stroke, when the pool is short or exhausted; free in creative) and `SwimStroke.Kick` *adds* `BoostSpeed` along the heading to the speed the body already has (`Camera.SwimBoostCount`), capped at `MaxSpeed` unless it was already faster, so momentum carries from one boost into the next. Above the paddle the water eases the speed back toward it at `GlideDrag` (`SwimStroke.EaseRate`), a smooth glide that never stops dead in a tick. Vertically, a heading under water (or any heading down) eases toward its own vertical paddle the same way (a swimmer that never dived still floats up unless it heads down), a heading down past `DiveHeadingShare` dives, and otherwise the body glides toward the float or a diver's slow `SinkSpeed` as below. No input means no stroke; with the eye under water, not in lava, each stroke also lets out a burst of `SwimStrokeBubble*` bubbles just in front of the head through `BubbleParticleSystem.TrackSwimStrokes`, run by `AmbientEffects.UpdateBubbles` in singleplayer and on a client, never on a server). Like all player movement the swim exists once, in the moving side's physics (singleplayer, a client's own player); the server only judges the reported states, and a boost stays under its rise cap and slowed-move pace. Other players see the swim from the mirrored motion: a remote swimmer strokes on its 3D speed, so one diving straight down strokes too. `visual-examples/swim-look.json` (`VOXEL_TIME=147`, goggles on: the paddle, a straight-down dive, a boost and its glide, a climb along the look and the float at the surface). In shallow water (ground within `ShallowSwimDepth` under the feet) holding Space swims straight up at once at `SwimUpSpeed`, with no stroke wait, until the body floats at the surface (there Space does nothing, so a held Space never hops along the top). While Space is held there, WASD also paddles steadily (no stroke), so pushing into a ledge climbs out through `SwimExitBoost` at once. Swimming into a bank while holding Space adds `SwimExitBoost` so the player can climb out without a ramp. Flight ignores water entirely, and a player standing on the bottom of a shallow puddle still jumps normally. Flowing water also pushes the player and floating item drops along its flow direction (`ChunkManager.GetFluidFlowGlobal`, Minecraft's `FlowingFluid.getFlow`: a horizontal vector summed from how much lower each neighboring cell's surface sits, zero in a still pool). `Camera.IsEyeInWater` is the separate eye-only test and is the source of truth for the underwater tint.
 
