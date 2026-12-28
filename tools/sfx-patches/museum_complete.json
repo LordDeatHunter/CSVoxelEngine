@@ -1,0 +1,290 @@
+{
+  "name": "museum_complete",
+  "seed": 541,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "thud",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -12,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 220,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            70,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "do",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.3,
+        "damping": 0.35,
+        "mode_count": 6,
+        "strike": {
+          "hardness": 0.55,
+          "position": 0.28
+        },
+        "hz": 659.25
+      },
+      "gain_db": -3,
+      "fx": []
+    },
+    {
+      "id": "do_ring",
+      "source": {
+        "type": "modal",
+        "material": "bell",
+        "size": 0.15,
+        "damping": 0.55,
+        "mode_count": 5,
+        "strike": {
+          "hardness": 0.45,
+          "position": 0.28
+        },
+        "hz": 1318.5
+      },
+      "gain_db": -12,
+      "fx": []
+    },
+    {
+      "id": "mi",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.3,
+        "damping": 0.35,
+        "mode_count": 6,
+        "strike": {
+          "hardness": 0.55,
+          "position": 0.28
+        },
+        "hz": 830.6
+      },
+      "gain_db": -3,
+      "fx": [],
+      "start_ms": 95
+    },
+    {
+      "id": "mi_ring",
+      "source": {
+        "type": "modal",
+        "material": "bell",
+        "size": 0.15,
+        "damping": 0.55,
+        "mode_count": 5,
+        "strike": {
+          "hardness": 0.45,
+          "position": 0.28
+        },
+        "hz": 1661.21
+      },
+      "gain_db": -12,
+      "fx": [],
+      "start_ms": 95
+    },
+    {
+      "id": "sol",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.3,
+        "damping": 0.3,
+        "mode_count": 6,
+        "strike": {
+          "hardness": 0.55,
+          "position": 0.28
+        },
+        "hz": 987.76
+      },
+      "gain_db": -2,
+      "fx": [],
+      "start_ms": 190
+    },
+    {
+      "id": "sol_ring",
+      "source": {
+        "type": "modal",
+        "material": "bell",
+        "size": 0.15,
+        "damping": 0.5,
+        "mode_count": 5,
+        "strike": {
+          "hardness": 0.45,
+          "position": 0.28
+        },
+        "hz": 1975.52
+      },
+      "gain_db": -11,
+      "fx": [],
+      "start_ms": 190
+    },
+    {
+      "id": "top",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.3,
+        "damping": 0.1,
+        "mode_count": 6,
+        "strike": {
+          "hardness": 0.55,
+          "position": 0.28
+        },
+        "hz": 1318.5
+      },
+      "gain_db": 0,
+      "fx": [],
+      "start_ms": 330
+    },
+    {
+      "id": "top_ring",
+      "source": {
+        "type": "modal",
+        "material": "bell",
+        "size": 0.15,
+        "damping": 0.30000000000000004,
+        "mode_count": 5,
+        "strike": {
+          "hardness": 0.45,
+          "position": 0.28
+        },
+        "hz": 2637.0
+      },
+      "gain_db": -9,
+      "fx": [],
+      "start_ms": 330
+    },
+    {
+      "id": "third",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.3,
+        "damping": 0.15,
+        "mode_count": 6,
+        "strike": {
+          "hardness": 0.55,
+          "position": 0.28
+        },
+        "hz": 1661.21
+      },
+      "gain_db": -5,
+      "fx": [],
+      "start_ms": 345
+    },
+    {
+      "id": "third_ring",
+      "source": {
+        "type": "modal",
+        "material": "bell",
+        "size": 0.15,
+        "damping": 0.35,
+        "mode_count": 5,
+        "strike": {
+          "hardness": 0.45,
+          "position": 0.28
+        },
+        "hz": 3322.41
+      },
+      "gain_db": -14,
+      "fx": [],
+      "start_ms": 345
+    },
+    {
+      "id": "glitter",
+      "source": {
+        "type": "particles",
+        "kind": "ping",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              40
+            ],
+            [
+              350,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          4500,
+          9000
+        ],
+        "decay_ms": [
+          10,
+          40
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -22,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 350
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 150,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.2,
+        "decay_ms": 450,
+        "mix": 0.12,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -18,
+      "peak_db": -1
+    }
+  }
+}

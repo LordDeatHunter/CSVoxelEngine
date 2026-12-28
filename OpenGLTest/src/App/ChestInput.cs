@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.Entities.Taming;
@@ -196,7 +197,7 @@ internal sealed class ChestInput
         var rows = view.Rows();
         var offset = ChestCardLayout.ClampedOffset(view.ScrollOffset, rows.Count, screen);
         if (ChestCardLayout.RowAt(point, screen, offset, rows.Count) is not { } row) return true;
-        ClickTake(world, rows[row], textKeys.StackShare, point);
+        ClickTake(world, rows[row], panel.StackShare, point);
         return true;
     }
 
@@ -242,11 +243,19 @@ internal sealed class ChestInput
         Send(world, ChestMove.WithdrawToHotbar(slot, hotbarSlot));
 
     /// <summary>Moves <paramref name="count"/> units (0 = all of them) of a stackable from the inventory into the open
-    /// chest: a hotbar or row drag moves all, the amount popup's DEPOSIT its count.</summary>
+    /// chest: a hotbar or row drag moves all, the amount popup's DEPOSIT its count. A creative player's deposit makes what it
+    /// does not own, all of nothing being one full chest stack (a single tool or piece of gear).</summary>
     internal void DepositStack(ushort id, int count)
     {
         if (ActiveWorld is not { } world || !world.ChestPanel.IsOpen) return;
-        Send(world, ChestMove.DepositStack(id, count));
+        if (!panel.BrowseCreative)
+        {
+            Send(world, ChestMove.DepositStack(id, count));
+            return;
+        }
+        if (Inventory.IsInstanceKind(id)) count = 1;
+        else if (count <= 0) count = world.Inventory.CountFor(id) is var held and > 0 ? held : ChestConfig.MaxStack;
+        Send(world, ChestMove.CreativeDeposit(id, count));
     }
 
     /// <summary>
@@ -260,15 +269,23 @@ internal sealed class ChestInput
     }
 
     /// <summary>The ctrl-click on an inventory row of a stackable: more than one held opens the amount popup beside the
-    /// canvas point <paramref name="anchor"/>, a single unit goes in at once.</summary>
+    /// canvas point <paramref name="anchor"/>, a single unit (or a creative row's tool or piece of gear) goes in at once.</summary>
     internal void AskDeposit(ushort id, Vector2 anchor)
     {
         if (ActiveWorld is not { } world || !world.ChestPanel.IsOpen) return;
         // A lantern takes fuel only: nothing to ask about the rest
         if (world.ChestPanel.LanternInstance != null && !LanternState.Accepts(id)) return;
-        var held = world.Inventory.CountFor(id);
+        var held = Depositable(world, id);
         if (held <= 1) DepositStack(id, 0);
         else panel.Amount.Open(AmountPurpose.Deposit, id, -1, held, anchor);
+    }
+
+    /// <summary>The most units of <paramref name="id"/> the amount popup offers to deposit: what the player holds, and for a
+    /// creative player at least one full chest stack (one of a tool or piece of gear).</summary>
+    internal int Depositable(World world, ushort id)
+    {
+        if (!panel.BrowseCreative) return world.Inventory.CountFor(id);
+        return Inventory.IsInstanceKind(id) ? 1 : Math.Max(world.Inventory.CountFor(id), ChestConfig.MaxStack);
     }
 
     /// <summary>Moves a tool or piece of gear from the inventory into the open chest.</summary>
@@ -316,6 +333,6 @@ internal sealed class ChestInput
             world.Lanterns.Resolve(world.LocalPlayer.LocalContext(), world.GetChunkManager(), instance, world.ChestPanel.Cell)
                 ?.Move(world.Inventory, move);
         else if (world.ChestPanel.Contents is { } chest)
-            ChestAccess.Apply(world.Inventory, chest, move);
+            ChestAccess.Apply(world.Inventory, chest, move, world.Camera.IsCreative);
     }
 }

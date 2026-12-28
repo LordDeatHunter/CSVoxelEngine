@@ -629,7 +629,7 @@ size at every moment: the crown changes by whole blocks, never by scale.
 - **Model**: `tools/generate-forest-ent-model.py`: the clips `dormant`, `rise`, `settle`, `idle`, `walk`, the attacks, `rage`,
   `hurt` and `death`, with `Root_1..16` and `Boulder_1..12` (its acorns), which cap how many marks it can show. Its rest
   pose is the bare trunk with the tells: DevStudio's `dormant` shows that, not the oak the game draws over it.
-- **Wire** (protocol 208, the moves of 270): `NetEntityKind.ForestEnt`, state in the item field (`GardenBoss.PackNet`), marks as `GardenMark` entries.
+- **Wire** (protocol 208, the moves of 271): `NetEntityKind.ForestEnt`, state in the item field (`GardenBoss.PackNet`), marks as `GardenMark` entries.
 - `EntFightTests`, `EntGroveTests`, `EntSitesTests`, `ForestEntServerTests`, cases in `NetworkEntitySyncTests` and
   `visual-examples/forest-ent.json`, `forest-ent-disguise.json` (asleep among grown oaks from 8, 20 and 50
   blocks, day and dusk) and `forest-ent-disguise-cold.json` (two other climates), all with `VOXEL_TIME=147`.

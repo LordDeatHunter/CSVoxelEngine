@@ -957,7 +957,7 @@ ground mark follows it as a `MagmaMark` entry sharing its id (`NetMagmaMark`: or
 the whole run). `ClientMirror.ApplyBossMarks` hands each mirror exactly the marks its snapshot lists, so the telegraphs,
 the wake and the bursts a client sees are the server's (see "Volcano dungeon mobs" in `realm-mobs.md`).
 
-**The forest ent (version 208, its fight since 270).** A `ForestEnt` entry is a garden boss's: the same item field (its one stance bit: raging),
+**The forest ent (version 208, its fight since 271).** A `ForestEnt` entry is a garden boss's: the same item field (its one stance bit: raging),
 attack count and `GardenMark` entries. Asleep it is sent too, as the tree it is; one that leaves the list asleep vanishes at once
 on a client instead of dying (set aside), so one slain asleep stays listed, awake, for `SlainAsleepSeconds` before it dies.
 
@@ -1032,7 +1032,7 @@ and a duplicate joiner's "Name 2" is not an operator); `ServerProgram` builds it
 `ops.json` in the hosted world's folder (a JSON array of names, read once at start through
 `ChunkSaveStore.ReadFile`; no file means nobody, a broken one warns and means nobody), and nobody
 is an operator by default. Both enforcement points use it — the restored modes at hello and every
-`PlayerState` — creative grants and clears follow `ServerPlayer.Creative`, and a refused request
+`PlayerState` — creative grants and clears and the creative chest deposit (`ChestMoveKind.CreativeDeposit`) follow `ServerPlayer.Creative`, and a refused request
 is answered once with a `PlayerStatus` carrying the modes the player really has. `/op <name>` and
 `/deop <name>` (operator-only, multiplayer-only) change the list at run time through `ServerOperators`:
 the list is saved as `ops.json` (`OperatorList.ToJson`, through `ChunkSaveStore.EnqueueFile`, so it holds

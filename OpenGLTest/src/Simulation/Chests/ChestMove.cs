@@ -21,17 +21,23 @@ public enum ChestMoveKind : byte
     /// <summary>Move a whole chest slot into the inventory (<see cref="ChestMove.Slot"/>) and show it in the hotbar slot
     /// it was dropped on (<see cref="ChestMove.Id"/>).</summary>
     WithdrawToHotbar = 5,
+
+    /// <summary>Put units of any item into the chest (<see cref="ChestMove.Id"/>, <see cref="ChestMove.Count"/>), making what
+    /// the player does not own; only for a player who is creative where the move is judged.</summary>
+    CreativeDeposit = 6,
 }
 
 /// <summary>
 /// One move between a player's inventory and the chest they have open. A <see cref="Count"/> of 0 or less means
-/// everything (a shift-click). Which fields are read depends on the <see cref="Kind"/>.
+/// everything (a shift-click), except in a creative deposit, which names its count. Which fields are read depends on the <see cref="Kind"/>.
 /// </summary>
 public readonly record struct ChestMove(ChestMoveKind Kind, int Slot = 0, int Id = 0, int Count = 1)
 {
     public static ChestMove DepositStack(ushort id, int count) => new(ChestMoveKind.DepositStack, Id: id, Count: count);
 
     public static ChestMove DepositInstance(int instanceId) => new(ChestMoveKind.DepositInstance, Id: instanceId);
+
+    public static ChestMove CreativeDeposit(ushort id, int count) => new(ChestMoveKind.CreativeDeposit, Id: id, Count: count);
 
     public static ChestMove Withdraw(int slot, int count) => new(ChestMoveKind.Withdraw, Slot: slot, Count: count);
 
