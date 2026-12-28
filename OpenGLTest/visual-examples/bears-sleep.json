@@ -1,5 +1,5 @@
 {
-  // Both bears asleep at nightfall: VOXEL_TIME=905 (see wildlife-sleep.json), on a flat test world.
+  // Both bears asleep at nightfall: VOXEL_TIME=1000 (sunset is about 1014), on a flat test world.
   "testWorld": { "floor": { "top": 13 } },
   "output": "visual/bears-sleep",
   "steps": [

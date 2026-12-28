@@ -844,7 +844,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
   sometimes a bone. The attack count replays every clip on a mirror, and `Particles/BearEffects` shows the slam (ground
   chips, a shake) from the clip's `impact` on either side; sounds are the files' `voice`. Models:
   `tools/generate-bear-models.py`. `BearTests`; `visual-examples/bears.json`, `bears-fight.json` (both `VOXEL_TIME=147`)
-  and `bears-sleep.json` (`VOXEL_TIME=905`).
+  and `bears-sleep.json` (`VOXEL_TIME=1000`).
 - **Boar, dire boar and buffalo** (`Boar`, each with a `ChargerTuning`): ignores everyone, however close, until hurt, then plays `threat` once and charges in its run, goring at the `gore`
   clip's `impact` whoever is in `InGoreReach` (billed by the manager, never an immune target). Its anger lasts
   `BoarAngerSeconds` past its last sight of the target. The dire boar is the same class oversized and is provoked
