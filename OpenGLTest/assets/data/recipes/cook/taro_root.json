@@ -1,0 +1,7 @@
+{
+  // Taro roasted on a lit campfire.
+  "input": "item/taro_root",
+  "result": "item/roasted_taro",
+  "count": 1,
+  "cookSeconds": 10
+}

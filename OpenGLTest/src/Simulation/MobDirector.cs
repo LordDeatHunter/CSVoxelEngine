@@ -263,6 +263,8 @@ internal sealed class MobDirector
             _foxCaches?.Update(_wildlife.Mobs, _chunkManager, _wildlife.PlaySound);
             // A lived-in igloo's yeti stands by its fire once someone comes near
             _world.Igloos?.Update((float)deltaTime, _chunkManager, _mobTargets, LightingTime);
+            // The paper nests let their wasps out, and send them after whoever hurt one
+            _world.WaspNests?.Update((float)deltaTime, _chunkManager, _mobTargets, LightingTime);
         }
 
         // The sky's galeraptors dive and its golems slam a shockwave into the ground

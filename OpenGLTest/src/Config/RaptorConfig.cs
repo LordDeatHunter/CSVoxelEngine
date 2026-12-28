@@ -1,7 +1,7 @@
 namespace VoxelEngine.Config;
 
 /// <summary>
-/// Tuning for the raptor (<c>Raptor</c>, <c>Simulation.Dinosaurs.RaptorPacks</c>), the pack hunter of the jungle below:
+/// Tuning for the raptor (<c>Raptor</c>, <c>Simulation.Dinosaurs.RaptorPacks</c>), the pack hunter of the underground jungle:
 /// its body, how the pack closes in, spreads round its prey and sends one member in at a time, and its bite and leap. Made
 /// for a player fresh from the pharaoh, beside the sandworm: one alone is no fight at all (it runs), three to five
 /// together are. Speeds are blocks per second, times seconds, damage hit points.

@@ -1,0 +1,18 @@
+{
+  // A paper nest two blocks across, hung by its necks, its opening on the north side.
+  "kind": "nest",
+  "weight": 2,
+  "palette": {
+    "W": "wasp_nest_wall",
+    "M": { "block": "wasp_nest_mouth", "facing": "north" },
+    "C": "wasp_comb",
+    "n": "wasp_nest_neck",
+    "t": "wasp_nest_tip"
+  },
+  "layers": [
+    ["t ", " t"],
+    ["MW", "WW"],
+    ["CW", "WW"],
+    ["n ", " n"]
+  ]
+}

@@ -5,7 +5,7 @@ namespace VoxelEngine.WorldGen.Caves;
 /// <summary>
 /// Smooth 3D value noise over a hashed lattice: a pure function of the point, the salt and the world seed, with no
 /// noise object to reseed. Cheap enough to sample per cell, and coarse by design: the warp of a carved cavern's shell
-/// (spider dens, outposts, jungle groves) and the patchy regions the cave dressing clusters in.
+/// (spider dens, outposts) and the patchy regions the cave dressing clusters in.
 /// </summary>
 internal static class ValueLattice
 {

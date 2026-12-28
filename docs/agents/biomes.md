@@ -55,9 +55,35 @@ grass-tuft gate; its floor is **mud** (`JungleMud`, seed offset 188, `JungleMudF
 (`WorldFeatureConfig.DynamicJungleCoverDensity` of its columns grow cover, the jungle's `DynamicGroundCover` row leaning to
 tall ferns and bushes) and `JungleBushGenerator` plants a bush at `JungleBushChance` of its eight-block sites. The dragonfly's
 haunt widens to the whole jungle (`WildlifeSpawnRule.AnywhereBiomes`). The grass and foliage tint already read the climate's warm,
-wet corner, so the jungle needed no palette row of its own. Its animals are the corpse bloom and the giant centipede (jungle-only wildlife species, see "Corpse Bloom" and "Giant
+wet corner, so the jungle needed no palette row of its own. Its animals are the corpse bloom and, rarely, the giant centipede (whose home is the underground jungle, see "The insects' home" in `entities.md`; both jungle-only wildlife species, see "Corpse Bloom" and "Giant
 Centipede" in `entities.md`) beside the dragonfly; the centipede's physical body is `P-63`.
 Framed in `visual-examples/jungle.json` (aerial canopy, canopy level, floor with vines, up the trunks, a bloom and a centipede; seed 1337 grows a natural giant at (4004, 811), ground y 32).
+
+**River country** (`WorldGen/RiverCountry/`, tuning `RiverCountryConfig`, switch `RiverCountry`, Dynamic only). About half of
+every jungle, in broad regions, is low open land cut by winding rivers. It is no biome of its own: `JungleRivers.Weight` (0..1, a
+grid of cached nodes 16 blocks apart: a province noise, offset 641, times the jungle climate's share, off sea cliffs, the
+volcanic province and the spawn clearing) blends it into the dense jungle, and `IsAt` (the weight past `Line`, frayed by a per-column roll) says which columns
+wear its ground, plants and trees. Every term is exactly neutral at weight 0.
+- **Land**: `ReliefKept` sinks the highland, cordillera and tableland masks, the craggy and the extreme ranges away inside it
+  (`TerrainRelief`, `TerrainShelves`, `CraggyRanges.Gate`, `ExtremeRanges.Profile`) and the funky terrain with them (its bands start
+  just past a channel and would cut through the low bank), so it lies as a basin among the hills; hills and swell flatten too.
+  The weight's nodes therefore read noises only, never a height or a relief mask.
+- **Rivers** are the world's own (`WaterBodies.RiverRidge`), whose rarity mask `Opening` lifts there once the relief is gone, so
+  levels, valleys, banks, mouths, the seal and every rule that keeps off a river hold unchanged. `WithArms` joins in side arms (the same
+  field shifted by a noise, offset 642, at the river's own level) and narrows a river to a head where the country alone lets it
+  run. `BedDepth` lays runs, pools and **fords** (one block of water) by the pool noise, `IslandRise` small islands by
+  the braid noise.
+- **Shores**: `WithShore` slopes the floodplain from just over the water up to the bank, narrow on the outside of a bend and wide on
+  the inside (`BuildBend`, the curvature of the river's line on an 8-block grid). It only lowers land and never under the level.
+  `GroundAt` tells `ColumnCache` what such a column wears (`ColumnData.RiverGround`): `jungle_mud` out to a ragged edge, grass above, no sand.
+  `MirePits` lays `deep_mud` in some of the mud, a small pit in a chunk column at most, so a river is always reached on foot.
+- **Plants** (`RiverCountryFlora`, stage `RiverCountry` before the jungle bushes; `DynamicGroundCover` leaves its columns out and the bushes stand
+  sparser): lily pads or `water_hyacinth` rafts over the shallows, reeds and seagrass, `taro` on the mud, one-kind drifts of
+  `fire_lily`, `river_orchid` and `blue_ginger`, `fan_palm`, ferns and grass. Its fallen logs are the `mossy_hollow_log`.
+- **Trees**: `jungle_giant_river` and `mahogany_river` only (`worldgen.riverCountry`, see `trees.md`).
+It covers 53% of the jungle on seed 1337 and 51% on seed 42. Its cost is in `plans/PERF.md` (2026-12-28).
+`JungleRiversTests` (no bank under the water it holds, three seeds). Filmed by `visual-examples/jungle-rivers.json`
+(`VOXEL_TIME=147`), the plants by `jungle-river-plants.json` (a flat test world).
 
 **Swamps and mangroves** (`Biome.Swamp = 9`, `Biome.Mangrove = 10`; Dynamic only, the Legacy weights are exactly 0) are
 low-lying wetlands in their own classes (`WorldGen/Wetlands/`, tuning `WetlandConfig`). `Wetland.Weights` reads the
@@ -1695,7 +1721,7 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
 - **Fallen logs** (`FallenLogGenerator`): a rare hollow log of 3-5 cells lying along X or Z on the
   floor, one per 32-block cell (a log never leaves its cell, so two never cross). Its block is the
   `hollow_<species>_log` of the **start column's** biome tree species (`worldgen.fallenLog`,
-  `FallenLogGenerator.HollowLogFor`; `TryGetPlacedLog` is the one placement rule the stamp and the
+  `FallenLogGenerator.HollowLogFor`, the mossy one in the jungle's river country; `TryGetPlacedLog` is the one placement rule the stamp and the
   tests share): oak in the forest, spruce in the taiga, stone pine in the savanna. A biome whose
   species declares none gets no fallen logs (the desert's cactus, the dead tree of the tundra and
   steppe, the oasis palm), and neither does a start column whose stored, dithered surface biome
@@ -1791,6 +1817,21 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   168 desert cells within 5,000 blocks hold one, of 160 to 530 blocks of salt with 16 to 70 crusts; the nearest to the spawn
   is at (404, 11, 178).
   `SaltFlatTests` holds the level, the bank and the crusts.
+- **Quicksand and deep mud** (`WorldGen/Mires/`: `MirePits`, `MirePit`, `MireKind`; tuning `MirePitConfig`, switch `MirePits`): small
+  pits of `quicksand` on the flat ground between the desert's dunes, of `deep_mud` in the swamp's and the jungle's mud
+  (`Wetland.SurfaceBlock`, `JungleMud`), on some of the river country's mud shores (`RiverShoreChance`, never in the grass above them) and,
+  rarely, in a forest. Dynamic only. At most one per chunk column, rolled from a hash
+  (salt 0x3A1E) and built from that column's finished `ColumnData` alone, the pit and its rim wholly inside it, so nothing crosses
+  a chunk border; cached per column, reset in `WorldSeed.Apply`. Since it reads finished columns, nothing
+  `TerrainGenerator.Compute` depends on may ask it. A pit is the part of a lobed outline whose columns are dry, dead level and
+  walled by ground at least as high on all eight sides, with `LevelRimShare` of its rim level with it; a bowl, a block deeper with
+  every ring inward. It keeps off the spawn, `DesertLandmarks.Crowd`, every landmark, range and surface structure, and any
+  cave right under it (`NoiseCaves`, `WormCarver` and `SeaCliffCarver` `CarvesAt`). `MirePits.Stamp` runs after the carvers and the
+  water, for the far LOD too, and closes with sandstone or dirt whatever is still open under it (`BedBlocks`) or beside
+  it. A few of the deepest hold a `clay_urn` (quicksand) or a `bone_pile` (mud) at the bottom. Trees (`TreeFooting`), fallen logs, boulders and
+  pillars ask `MirePits.Meets`; worldgen and falling snow, plants and pebbles go by the block; mobs by `HarmProbe`. `/locate quicksand`
+  and `/locate deep_mud` land beside the nearest. In seed 1337 a pit lies in 16% of the jungle's chunk columns, 15% of the swamp's, 3% of the
+  desert's and 0.3% of the forest's; the nearest quicksand to the spawn is at (282, 9, 245). `MirePitTests`, `visual-examples/quicksand-land.json`.
 - **Oases** (`OasisGenerator`, `OasisFlora`, tuning `WorldFeatureConfig.Oasis*`): a mini-biome in the deep desert,
   at most one per 128-block cell (chance `OasisChance`, salt 0x0A51) and never within two footprints of an earlier
   site, clear of the `FeatureExclusion` footprints and the volcanoes, and (Dynamic) never on a coast: a site whose
@@ -1963,7 +2004,7 @@ worms, which rarely reach it, mostly keep their size); plain and frozen echo use
 `Stage.Chambers` right before the noise caves) are the larger caves, built from signed distances instead of thresholded
 noise. Sites sit on a jittered 3D grid (`ChamberSites`, `CellBlocks` across, `CellHeight` tall, salt 0x6C01 for the
 candidate, 0x6C02 for the pair roll), more of them deeper (`ChanceShallow` to `ChanceDeep`); a candidate needs
-`MinCover` of rock over it, stays `BarrierMargin` over the barrier, out of the volcano's owned boxes and the jungle groves,
+`MinCover` of rock over it, stays `BarrierMargin` over the barrier, out of the volcano's owned boxes and the underground jungle,
 and a site is built only when it joins at least one neighbor (`MayJoin`: within `LinkMaxReach` cells and `LinkMaxRise`
 blocks, rock over the middle; joined by the pair roll under `LinkChance` or as either end's nearest, so the answer is
 the same from both ends; the lower key owns the passage). Judging a site reads whole terrain columns, so `ChamberSites`
@@ -2099,30 +2140,51 @@ still crusts by its own roll (`SulfurLavaRimChance`), so every pool's rim gather
 a hell-rock face beside air turns to sulfur inside a lattice pocket, more often near a layer's lava (inside the Vulcanite stage).
 A hot spring's sulfur floor is the spring's own (see "Hot springs").
 
-**Jungle groves** (`WorldGen/Caves/JungleGroves.cs`, `JungleGroveSite`, tuning `JungleGroveConfig`, Dynamic only, its own
-`Stage.JungleGroves` right after the cave dressing with a `StampGateTests` row): wide, low forested caverns deep under the
-jungle. A 2^`CellShift`-block cell (256) rolls `Chance`, kept where the land over its center and four points round it is
-jungle; the center lies `MinDepth..MaxDepth` under the ground (below `JungleTubeMaxDepth`, so under the tube caves) and the
-cavern is a `WarpedOval` (radius `MinRadius..MaxRadius`, `MinHeight..MaxHeight` over the center) cut flat at its floor row.
-`CellAt` is the one per-cell rule: the open run of a column (floor row to roof) is air with a plant on the floor row (fern,
-tall grass, bush, glow fern) and `jungle_vine` under the roof; under it grass (glow moss now and then; water in the pond, a
-dirt bank beside it) over dirt; the roof over an open column is closed with overgrown stone where a cave had cut it, so
-every vine is held; plain stone within `WallShare` of the shell is `overgrown_stone` with `glow_moss` at `WallGlowRate`.
-The glow moss and glow ferns light it. **Trees** are the hell trees' way: one `jungle_tree` per `TreeCell` square of columns
-(`TreeChance`), rooted on the floor and grown by `TreeGrower` inside its own square of the cavern (`ITreeSpace`), cached per
-square, so a tree is a pure function of the site and never leaves the cavern. A grove's share of the caves (the cavern and
-the overgrown rock round its shell from two rows under its floor, `JungleGroveSite.InEcho`) reports `CaveBiome.JungleEcho`
-whatever lies round it, so its fog, motes, mobs and chest tier are the jungle caves': `CaveBiomes.At` asks
-`JungleGroves.EchoAt` and `Fill` ends in `JungleGroves.ExpandEcho`, one rule, so the map and the point query agree (and
-the noise caves carve only tubes there). Its **way in** is a ramp (`JungleGroveSite.InRamp`): round a vertical axis
-`RampOffsetShare` of the smaller radius out from the center at a hashed angle, its floor circles `RampRadius` out and sinks
-`RampPitch` a turn (a walkable slope) from the axis column's top down to the grove's floor, a tube `RampHalfWidth` either
-side and `RampClearance` cells high, carved after the dressing (outside the cavern's own cells; no vine hangs where it opens
-the roof). A grove whose axis column is water or misses its floor has none, and surface trees keep their trunks off a ramp
-(`JungleGroves.RampIntersectsDisc`). An outpost keeps clear of a grove. `/locate grove` (`StructureLocator.TryFindGrove`).
-`JungleGroveTests` (the echo's map against the point query across the shell, a walk down the ramp to the floor);
-`visual-examples/jungle-grove.json`.
-`JungleGroveTests`; `visual-examples/jungle-grove.json` (`VOXEL_TIME=147`, the grove under the jungle at 4004, 811).
+**The underground jungle** (`WorldGen/UnderJungle/`, tuning `UnderJungleConfig`, switch `UnderJungle`, Dynamic only, its own
+`Stage.UnderJungle` after the desert sinkholes with a `StampGateTests` row): one big connected cavern land under most of
+every jungle, between the regular caves and hell. In the order of progression it sits beside the sandworm. It took the
+place of the old jungle groves (small forested caverns at the same depth), which are gone.
+
+- **Shape.** It is a floor and a roof over a plane, not a 3D noise, so a column (`LandColumn`) says everything about itself.
+  `JungleHalls` puts one hall in each `CellSize` square whose center and rim are jungle (a hall that does not fit shrinks,
+  then falls away), so the land ends in rock at the jungle's edge. A hall and each of its four neighbors are joined by a **way**
+  (`JungleWay`), narrow, middling or broad by its hash and narrowest midway; pockets hang off the halls. Two warps bend
+  every outline. `LandBuilder` works a column out: a dome of height over the outline, roof roughness and rock teeth, pillars
+  (never on a trail), the floor.
+- **Floor.** A slow swell (`FloorY`, `FloorSwell`) cut into terraces of `TerraceStep` blocks, joined by ramps, or by cliffs where a noise asks
+  for them, with bumps, mounds, scree at the walls and stretches where a cave below may break through (`Burrowed`). The
+  **trail** along a way's middle and on to both halls' centers is whole and gentle wherever the ground climbs, which is what
+  makes every hall reachable on foot (`UnderJungleLandTests`).
+- **Water** is written settled, so nothing wakes when a chunk loads. Rivers and pools stand at a height that changes only
+  where the terrace does. `LandChunk` takes the look at each column's neighbors: a bank is raised beside water, and where a
+  river meets a lower terrace it goes over as a thin lip on falling cells. `JungleFall` pours falls from a spring closed in the
+  roof. `UnderJungleStamp` turns a cave's own fluid beside the opening to stone, so no lake drains into the land.
+- **Ways in** are whatever meets it: noise caves, worm tunnels and cracks stay open into it (roughly one roof column in seven on
+  seed 1337). It digs no entrance of its own.
+- **Ground and plants** (`UnderJungleGround`): grass, `deep_moss`, mud and overgrown stone, `glow_moss` in the walls; ferns,
+  `giant_leaf`, bushes, glow mushrooms, glow ferns and `lampbell`s, thick round water, pillars and in thickets
+  (`LandColumn.Thicket`), thin in the plains; `jungle_vine`, `hanging_root` and glowing `lumen_cluster`s under the roof.
+- **Tar and deep mud** (`UnderJungleMires`): at most one pit per chunk column (`MireChance`), read off its finished `LandChunk` and wholly inside
+  it, `tar` in the open and `deep_mud` where the ground is wet and overgrown. Its patch is `MirePatch`'s, as the surface pits' are, on level,
+  whole, dry ground off the trails (`LandColumn.OnTrail`), so none cuts a way between halls; `GroundDepth` is more than the deepest
+  pit, so none opens into a cave. No tree or plant stands in one and `IsOpenFloor` is false there. On seed 1337 about one chunk column of open floor in ten has one.
+- **Trees** (`UnderJungleTrees`): at most one large `duskfig` per `LargeTreeCell` square, only where its own rolled height fits
+  under the roof, and small `jungle_tree`s per `SmallTreeCell` square, each grown by `TreeGrower` inside its square.
+- **Light.** No light sources to speak of: the haze itself glows (`CaveClimate.Glow`, see "Cave biome atmosphere" in
+  `rendering.md`), by `UnderJungleLand.EyeGlow`: dim in a hall, strong in a bright section (`BrightFrom`, where the clusters hang
+  thick), none in a low pocket or a cave away from it.
+- **Asking about it.** `UnderJungleLand` is the public, pure, thread-safe query: `Contains(x, y, z)`, `IsOpenFloor(x, z, headroom)`,
+  `IsOpenGround(x, z, radius, headroom, slope)` (room for a big animal or a structure), `ColumnAt`, `TryFindNearest`.
+  Structures that dig keep out of it through `ChamberClearance.Meets` and `OutpostSites.NearUnderJungle` (`MayTouch`).
+- **Cave biome** `CaveBiome.UnderJungle`: the land and the rock within `BiomeReach` of it, one rule for the point query
+  (`IsBiomeAt`) and the chunk map (`ExpandBiome`). It carries the fog, the motes, fireflies at any hour
+  (`CritterSpawnRules.NightIn`), the jungle's Miner's Chest table and a little more gold (`GoldUnderJungleShift`; the desert's caves
+  have `GoldDesertShift`).
+
+**Cost.** About 5 ms of a chunk column's roughly 170 (`Stage.UnderJungle`; a whole column with the switch on and off: 173 and 165 ms).
+
+`/locate underground_jungle`; `UnderJungleLandTests`; `visual-examples/underground-jungle.json` and `underground-jungle-set.json` (its
+blocks on a flat world), both `VOXEL_TIME=147`.
 
 Cave scenery requires solid support: neither glow mushrooms nor stalagmites stand on cave water or lava, and stalactites need solid ceilings. A drip meeting a fluid stops without adding a floating stalagmite. This keeps the new prefilled pond surfaces clear.
 

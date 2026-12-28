@@ -69,6 +69,9 @@ public abstract class FlyingAnimal : Animal
     /// <summary>Whether it sits on the ground rather than flies.</summary>
     public bool IsPerched => _perched;
 
+    /// <summary>Whether it is after somebody; a mirror knows it too (<see cref="Posture"/>).</summary>
+    public bool IsChasing => _chasing;
+
     /// <summary>The idle and moving clips it plays on the ground.</summary>
     protected abstract (string Idle, string Move) GroundClips { get; }
 

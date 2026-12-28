@@ -34,8 +34,18 @@ public static class CaveClimate
         targets[(int)CaveBiome.MagmaDeep] =
             Full(SkyConfig.CaveFogStrengthMagmaDeep, SkyConfig.CaveFogMagmaDeep, SkyConfig.CaveAmbientMagmaDeep);
         targets[(int)CaveBiome.JungleEcho] = Full(SkyConfig.CaveFogStrength, SkyConfig.CaveFogJungleEcho, SkyConfig.CaveAmbientJungleEcho);
+        targets[(int)CaveBiome.UnderJungle] = new CaveAtmosphere(SkyConfig.CaveFogStrengthUnderJungle, SkyConfig.CaveFogUnderJungle,
+            SkyConfig.CaveFogUnderJungleNearBlocks, SkyConfig.CaveFogUnderJungleFarBlocks, SkyConfig.CaveAmbientUnderJungle);
         return targets;
     }
+
+    // Decoded once to linear light
+    private static readonly Vector3 GlowLinear = ColorSpace.SrgbToLinear(SkyConfig.UnderJungleGlowColor);
+
+    /// <summary>The linear light every fragment receives while the eye stands in the underground jungle's haze, for an
+    /// <paramref name="amount"/> (0..1) of it (<c>UnderJungleLand.EyeGlow</c>): so its far shapes read without a light
+    /// source, as hell's do (<see cref="LayerClimate.HellGlow"/>).</summary>
+    public static Vector3 Glow(float amount) => GlowLinear * MathUtils.Clamp01(amount);
 
     private static CaveAtmosphere Full(float strength, Vector3 fog, Vector3 ambient) =>
         new(strength, fog, SkyConfig.CaveFogNearBlocks, SkyConfig.CaveFogFarBlocks, ambient);
@@ -118,6 +128,7 @@ public static class CaveClimate
         CaveBiome.Crystal => (ParticleLook.OfSprite("crystal_mote"), ParticleConfig.CaveMoteCrystalPerSecond),
         CaveBiome.Fungal => (ParticleLook.OfSprite("fungal_spore"), ParticleConfig.CaveMoteFungalPerSecond),
         CaveBiome.MagmaDeep => (FireParticleKind.Ember, ParticleConfig.CaveMoteMagmaDeepPerSecond),
+        CaveBiome.UnderJungle => (ParticleLook.OfSprite("fungal_spore"), ParticleConfig.CaveMoteUnderJunglePerSecond),
         CaveBiome.JungleEcho => (FireParticleKind.Steam, ParticleConfig.CaveMoteJungleEchoPerSecond),
         _ => (null, 0f),
     };

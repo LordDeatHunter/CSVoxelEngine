@@ -495,7 +495,8 @@ public static class WildlifeConfig
     // with the chest within CentipedeBiteReach of the head for CentipedeBiteDamage and venom, every
     // CentipedeBiteCooldownSeconds. The simulated body is its head, a cube of CentipedeBodySize that crawls over
     // floors, walls and ceilings like a spider's (CrawlDrive).
-    public const float CentipedeSpawnWeight = 2.5f;
+    // Rare on the surface: its home is the underground jungle (InsectSpawns).
+    public const float CentipedeSpawnWeight = 0.3f;
     public const float CentipedeBodySize = 0.7f;
     public const float CentipedeShoveSpeed = 2f;
     public const float CentipedeWalkSpeed = 3.6f;
@@ -708,6 +709,8 @@ public static class WildlifeConfig
     public const float CritterSquashSlackBlocks = 0.3f;
 
     public const float FireflySpawnWeight = 5f;
+    /// <summary>The firefly's weight in the underground jungle, beside the cave bat's.</summary>
+    public const float FireflyUnderJungleSpawnWeight = 12f;
     public const int FireflyGroupMin = 4;
     public const int FireflyGroupMax = 9;
     public const float FireflyHeight = 0.12f;

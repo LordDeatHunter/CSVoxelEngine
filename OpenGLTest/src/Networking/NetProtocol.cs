@@ -862,11 +862,17 @@ public static class NetFraming
     /// older client would never show a den's mark.
     /// 255: each piece on a drying rack carries the salt rubbed into it (<see cref="Simulation.Drying.RackPeg.Catalyst"/>), and
     /// the works no longer hold the timers of aging cheeses; an older peer would misread the works.
+    /// 260: how strongly the underground jungle's haze glows at the eye (<c>UnderJungleLand.EyeGlow</c>) after the cold hits
+    /// in <see cref="NetMessage.PlayerStatus"/>; an older peer would misread the status.
+    /// 261: the giant wasp (<see cref="NetEntityKind.GiantWasp"/>) joins the wildlife kinds; an older client would drop
+    /// it.
+    /// 266: both of the two above.
     /// 262: the dinosaurs (<see cref="NetEntityKind.Raptor"/>, <see cref="NetEntityKind.Pterodactyl"/>,
     /// <see cref="NetEntityKind.Triceratops"/>). A tamed animal's <see cref="NetBond"/> ends with what the chests it carries are
     /// called, a chest message names a cart, a mount or a cell (<see cref="ChestNetCodec"/>), and a rider's
-    /// <see cref="NetIntentKind.MountRam"/> asks the mount to ram; an older peer would misread every tamed animal.</summary>
-    public const int ProtocolVersion = 262;
+    /// <see cref="NetIntentKind.MountRam"/> asks the mount to ram; an older peer would misread every tamed animal.
+    /// 267: all of the above.</summary>
+    public const int ProtocolVersion = 267;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -1,0 +1,9 @@
+{
+  // A slow bubble in a pool of tar: it swells, thins and pops where it stands.
+  "blend": "solid",
+  "life": [1.8, 3.0],
+  "speed": 0.0,
+  "rise": 0.03,
+  "fadeOut": 0.1,
+  "lit": true
+}

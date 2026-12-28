@@ -440,6 +440,9 @@ public static class ParticleConfig
     /// <summary>Cave motes per second in a jungle echo cave (damp drifting mist).</summary>
     public const float CaveMoteJungleEchoPerSecond = 2.5f;
 
+    /// <summary>Cave motes per second in the underground jungle (drifting glowing spores).</summary>
+    public const float CaveMoteUnderJunglePerSecond = 5f;
+
     /// <summary>Cave motes per second in a crystal cave (glinting sparks).</summary>
     public const float CaveMoteCrystalPerSecond = 4f;
 

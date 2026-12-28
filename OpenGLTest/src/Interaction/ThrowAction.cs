@@ -470,7 +470,7 @@ internal sealed class ThrowAction
             _world.Swarms.TurnLoose(projectile, struck: null);
             if (!_clientMode)
             {
-                SoundStruckCell(projectile);
+                StrikeCell(projectile);
                 Land(projectile);
                 if (projectile.Webs is { } webs) _world.TempWebs.String(projectile.Position, webs);
             }
@@ -512,14 +512,16 @@ internal sealed class ThrowAction
         TreeShudder.ShakeCanopy(struck, _chunkManager, _leaves, _shudderCells, _shudderLeaves);
     }
 
-    // A throw that struck terrain sounds like a blow on the block it hit, for everyone near
-    private void SoundStruckCell(ThrownProjectile projectile)
+    // A throw that struck terrain sounds like a blow on the block it hit, for everyone near, and is one to a wasps' nest
+    private void StrikeCell(ThrownProjectile projectile)
     {
         if (!projectile.Landed
             || !ThrownProjectile.TryStruckCell(projectile.Position, projectile.Heading, _chunkManager, out var struck))
             return;
         var id = _chunkManager.GetBlockGlobal((int)struck.X, (int)struck.Y, (int)struck.Z);
-        if (id != 0) _world.Sounds.PlayAt(SfxLibrary.HitGroupOf(id), projectile.Position);
+        if (id == 0) return;
+        _world.Sounds.PlayAt(SfxLibrary.HitGroupOf(id), projectile.Position);
+        _world.WaspNests?.Hit(struck, id, projectile.Origin);
     }
 
     // A throw that came to rest: one that sticks stays in the terrain it hit, tip first; anything else (and a

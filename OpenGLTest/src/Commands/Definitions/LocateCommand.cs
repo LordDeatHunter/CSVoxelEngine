@@ -1,12 +1,14 @@
 using System;
 using System.Globalization;
 using System.Numerics;
+using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Simulation.Ents;
 using VoxelEngine.Simulation.Maps;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.Mires;
 using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Sky.Islands;
 using VoxelEngine.WorldGen.Structures;
@@ -16,7 +18,7 @@ namespace VoxelEngine.Commands.Definitions;
 /// <summary>
 /// <c>/locate tower</c>, <c>/locate volcano</c>, <c>/locate pyramid</c>, <c>/locate den</c> (or <c>spider_den</c>), <c>/locate igloo</c>,
 /// <c>/locate beach</c>, <c>/locate shipwreck</c>,
-/// <c>/locate ent</c>, <c>/locate oil</c>, <c>/locate salt_flat</c>, <c>/locate basalt_ruin</c>, <c>/locate lost_garden</c>,
+/// <c>/locate ent</c>, <c>/locate underground_jungle</c>, <c>/locate oil</c>, <c>/locate salt_flat</c>, <c>/locate quicksand</c>, <c>/locate deep_mud</c>, <c>/locate basalt_ruin</c>, <c>/locate lost_garden</c>,
 /// <c>/locate sky_home</c>, <c>/locate sky_hamlet</c>, <c>/locate hollow_island</c>, <c>/locate sky_cave</c>, <c>/locate hanging_grove</c>,
 /// <c>/locate hanging_platform</c>, <c>/locate waystone_terrace</c> and
 /// <c>/locate sky_waterfall</c>: the nearest battle tower, volcano, desert
@@ -27,7 +29,7 @@ namespace VoxelEngine.Commands.Definitions;
 public static class LocateCommand
 {
     public static void Register(CommandDispatcher dispatcher) => dispatcher.Register(
-        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, desert pyramid, spider den, igloo, wide beach, shipwreck, sleeping forest ent, oil pool, salt flat, basalt ruin, Lost Garden, sky home, sky hamlet, hollow island, sky cave, hanging grove, hanging platform, waystone terrace or sky waterfall")
+        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, desert pyramid, spider den, igloo, wide beach, shipwreck, sleeping forest ent, underground jungle, oil pool, salt flat, basalt ruin, Lost Garden, sky home, sky hamlet, hollow island, sky cave, hanging grove, hanging platform, waystone terrace or sky waterfall")
             .Then(Cmd.Literal("tower").Executes(c =>
             {
                 var (text, link) = Tower(c.Self.Feet, c.Source.Host.Towers, c.Source.Host.WorldSource);
@@ -123,9 +125,9 @@ public static class LocateCommand
                 var (text, link) = Ent(c.Self.Feet, c.Source.Host.Ents, c.Source.Host.WorldSource);
                 c.Reply(text, link);
             }))
-            .Then(Cmd.Literal("grove").Executes(c =>
+            .Then(Cmd.Literal("underground_jungle").Executes(c =>
             {
-                var (text, link) = Grove(c.Self.Feet, c.Source.Host.WorldSource);
+                var (text, link) = UndergroundJungle(c.Self.Feet, c.Source.Host.WorldSource);
                 c.Reply(text, link);
             }))
             .Then(Cmd.Literal("outpost").Executes(c =>
@@ -147,6 +149,16 @@ public static class LocateCommand
             {
                 var (text, link) = SaltFlat(c.Self.Feet);
                 c.Reply(text, link);
+            }))
+            .Then(Cmd.Literal("quicksand").Executes(c =>
+            {
+                var feet = c.Self.Feet;
+                InBackground(c, SearchingQuicksand, () => Mire(MireKind.Quicksand, "quicksand", feet));
+            }))
+            .Then(Cmd.Literal("deep_mud").Executes(c =>
+            {
+                var feet = c.Self.Feet;
+                InBackground(c, SearchingDeepMud, () => Mire(MireKind.DeepMud, "deep mud", feet));
             }))
             .Then(Cmd.Literal("basalt_ruin").Executes(c =>
             {
@@ -411,6 +423,23 @@ public static class LocateCommand
         return Found("Nearest salt flat at ", found);
     }
 
+    public const string SearchingQuicksand = "Searching for the nearest quicksand...";
+    public const string SearchingDeepMud = "Searching for the nearest deep mud...";
+
+    /// <summary>
+    /// The answer for a search from <paramref name="feet"/>: the nearest pit of <paramref name="kind"/> within
+    /// <see cref="MirePitConfig.LocateRings"/> chunk columns (<see cref="StructureLocator.TryFindMire"/>), its middle linked
+    /// to a teleport onto the ground beside it, or a line with no link when none is found.
+    /// </summary>
+    public static (string Text, ChatLink? Link) Mire(MireKind kind, string name, Vector3 feet)
+    {
+        if (!StructureLocator.TryFindMire(kind, (int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z), MirePitConfig.LocateRings,
+                out var found))
+            return (string.Create(CultureInfo.InvariantCulture,
+                $"No {name} within {MirePitConfig.LocateRings << Chunk.SizeShift} blocks"), null);
+        return Found($"Nearest {name} at ", found);
+    }
+
     /// <summary>
     /// The answer for a search from <paramref name="feet"/>: the nearest spider den within
     /// <see cref="SpiderDenConfig.LocateRings"/> den cells (<see cref="StructureLocator.TryFindDen"/>), its heart's
@@ -427,18 +456,18 @@ public static class LocateCommand
     }
 
     /// <summary>
-    /// The answer for a search from <paramref name="feet"/>: the nearest jungle grove within
-    /// <see cref="JungleGroveConfig.LocateRings"/> grove cells (<see cref="StructureLocator.TryFindGrove"/>), its floor's
-    /// coordinates linked to a teleport into the cavern, or a line with no link when none is found; one an imported map
-    /// in <paramref name="source"/> covers is skipped.
+    /// The answer for a search from <paramref name="feet"/>: open floor in the nearest hall of the underground jungle
+    /// within <see cref="UnderJungleConfig.LocateRings"/> hall cells (<see cref="StructureLocator.TryFindUnderJungle"/>),
+    /// linked to a teleport onto it, or a line with no link when none is found; a spot an imported map in
+    /// <paramref name="source"/> covers is skipped.
     /// </summary>
-    public static (string Text, ChatLink? Link) Grove(Vector3 feet, IWorldSource? source = null)
+    public static (string Text, ChatLink? Link) UndergroundJungle(Vector3 feet, IWorldSource? source = null)
     {
-        if (!StructureLocator.TryFindGrove((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z),
-                JungleGroveConfig.LocateRings, out var found, source))
+        if (!StructureLocator.TryFindUnderJungle((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z),
+                UnderJungleConfig.LocateRings, out var found, source))
             return (string.Create(CultureInfo.InvariantCulture,
-                $"No jungle grove within {JungleGroveConfig.LocateRings << JungleGroveConfig.CellShift} blocks"), null);
-        return Found("Nearest jungle grove at ", found);
+                $"No underground jungle within {UnderJungleConfig.LocateRings * UnderJungleConfig.CellSize} blocks"), null);
+        return Found("Nearest underground jungle at ", found);
     }
 
     /// <summary>

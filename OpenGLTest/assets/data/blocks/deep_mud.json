@@ -1,0 +1,14 @@
+{
+  // The swamp's and the jungle's bottomless mud (WorldGen/Mires/MirePits), slower to swallow a body than quicksand and
+  // slower to wade (src/Mires)
+  "name": "Deep Mud",
+  "model": { "parent": "block/cube_all", "textures": { "all": "deep_mud" } },
+  "hardness": 2.5,
+  "tools": { "pickaxe": 0 },
+  "sfx": "hit_grass",
+  "stepSfx": "squish",
+  "footprintVisibility": 0,
+  "pebbleWeight": 0,
+  "movementSpeed": 0.15,
+  "mire": { "depth": 1.1, "rest": 0.02, "walk": 0.08, "struggle": 0.25, "jump": 0.4, "eyeFog": [26, 20, 15] }
+}

@@ -99,7 +99,7 @@ public static class CaveCrates
         DepthWeights[depth >= CrateConfig.DeepDepth ? 2 : depth >= CrateConfig.MidDepth ? 1 : 0].CopyTo(weights);
         switch (cave)
         {
-            case CaveBiome.Fungal or CaveBiome.JungleEcho or CaveBiome.FrozenEcho: weights[Barrel] *= 2; break;
+            case CaveBiome.Fungal or CaveBiome.JungleEcho or CaveBiome.UnderJungle or CaveBiome.FrozenEcho: weights[Barrel] *= 2; break;
             case CaveBiome.DesertEcho: weights[Wooden] *= 2; break;
             case CaveBiome.Crystal: weights[Reinforced] *= 2; break;
         }

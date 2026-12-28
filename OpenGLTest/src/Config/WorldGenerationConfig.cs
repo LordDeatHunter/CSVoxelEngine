@@ -692,6 +692,9 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float GoldFrequency = 1f / 16f;
     public const float GoldThreshold = 0.885f;
     public const float GoldMagmaDeepShift = -0.02f;
+    /// <summary>Gold is a little more common in the underground jungle's rock and in a desert's caves.</summary>
+    public const float GoldUnderJungleShift = -0.012f;
+    public const float GoldDesertShift = -0.012f;
     public const int GoldMaxY = -72;
     public const int GoldMinY = -490;
 
@@ -1209,6 +1212,8 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // reach by that maximum
     public const float TreeButtressFinChance = 0.75f;
     public const int TreeButtressMaxReach = 2;
+    // Plank buttresses (a buttress with a depth): how far they run out past the trunk at the ground
+    public const int TreePlankButtressMaxReach = 4;
     // Root flares (RootFlaresFeature, the spruce): each cardinal side of a root at least TreeRootFlareMinRootPx thick
     // wins a flare as thick as the root beside it with TreeRootFlareChance, 1..the feature's depth blocks tall,
     // resting on ground

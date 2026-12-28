@@ -590,7 +590,7 @@ public sealed class ServerPlayer : IMobTarget
         Status.UpdateCampfire(campfires != null && PlayerBodyProbe.OnLitCampfire(Position, campfires)
                               || blockFires != null && PlayerBodyProbe.InBlockFire(Position, blockFires), Creative || Flying);
         // Drowning: an unloaded body is not judged, so it never drains (it refills)
-        var underWater = known && PlayerBodyProbe.EyeInFluid(Position, chunks, out var eyeFluid) && !BurningFluid.Is(eyeFluid);
+        var underWater = known && PlayerBodyProbe.CannotBreathe(Position, chunks);
         Status.UpdateBreath(dt, underWater, Creative || Flying || Riding);
         Status.UpdateSuffocation(dt, known && BodyCollision.HeadStuck(Position, chunks), IsImmune || Riding);
         // An unloaded body is mild; a hit changes the health, which marks the status itself
@@ -636,16 +636,20 @@ public sealed class ServerPlayer : IMobTarget
     // The eye's cave biome probe (CB-3, memoized per cell) and the biome the client was last told about
     private readonly EyeCaveBiomeProbe _caveProbe = new();
     private CaveBiome _reportedCaveBiome;
+    private byte _reportedCaveGlow;
 
     /// <summary>The cave biome at the player's eye (plain outside caves), sent in its <c>PlayerStatus</c>.</summary>
     public CaveBiome EyeCaveBiome => _caveProbe.Current;
 
-    // Marks the status dirty when the eye's cave biome differs from the last reported one
+    /// <summary>How strongly the underground jungle's haze glows at the player's eye, sent beside it.</summary>
+    public byte EyeCaveGlow => _caveProbe.Glow;
+
+    // Marks the status dirty when the eye's cave biome or its glow differs from the last reported one
     private void NoteCaveBiome()
     {
-        if (_caveProbe.Current == _reportedCaveBiome)
+        if (_caveProbe.Current == _reportedCaveBiome && _caveProbe.Glow == _reportedCaveGlow)
             return;
-        _reportedCaveBiome = _caveProbe.Current;
+        (_reportedCaveBiome, _reportedCaveGlow) = (_caveProbe.Current, _caveProbe.Glow);
         StatusDirty = true;
     }
 

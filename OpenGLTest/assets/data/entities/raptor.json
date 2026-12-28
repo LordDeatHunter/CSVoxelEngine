@@ -1,6 +1,6 @@
 {
   "name": "Raptor",
-  "description": "Hunts the jungle below in packs of three to five. One leaps while the others hold your eyes.",
+  "description": "Hunts the underground jungle in packs of three to five. One leaps while the others hold your eyes.",
   "lore": "They creep up, spread out and call to one another. The one you do not look at is the one that jumps. Break the pack: the last raptor standing runs.",
   "hitSfx": "jungle_raptor_hit",
   "deathSfx": "jungle_raptor_death",

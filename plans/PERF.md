@@ -155,6 +155,15 @@ Traps:
 
 ### Measured baselines
 
+#### 2026-12-28 The jungle's river country (branch jungle-surface, a busy shared desktop, rough)
+
+Seed 1337, Dynamic, Release, headless, process CPU time, one build with the feature on and off (`VOXEL_WORLDGEN_OFF=RiverCountry`), two
+interleaved pairs, the second (warm code, cold caches) round of each, 9 x 9 chunk columns from (480, -8780), all river country.
+
+- **Column data**: 6.6 and 8.3 ms a chunk column off -> 10.6 and 9.7 on: the country's weight grid and the river's bends are built there.
+- **Chunk fill** (3 chunks up from y 0, trees included): 104 and 104 ms off -> 100 and 100 on; the fewer trees pay for the plants. Frame time was
+  not measured.
+
 #### 2026-12-27 The far land (branch far-render, RTX 3070, i5-12600KF, 1920x1080 High, Release, seed 1337)
 
 - **What the new sky cost** (the batch owner's run, OpenGL, quiet machine, 3 interleaved pairs, 52030631a -> 17f5dc8ee), fps: landmass 573 -> 427,

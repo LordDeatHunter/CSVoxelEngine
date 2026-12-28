@@ -1,5 +1,6 @@
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.RiverCountry;
 
 namespace VoxelEngine.WorldGen.Features;
 
@@ -23,8 +24,9 @@ internal static class JungleBushGenerator
             || z - cellZ * 8 != (int)(SplitMix64.Unit(h, 1) * 8)) return false;
         var biome = TerrainGenerator.FloraBiomeAt(x, z);
         if (biome is not (Biome.Jungle or Biome.Forest)) return false;
-        if (SplitMix64.Unit(h, 2) >= (biome == Biome.Jungle ? WorldFeatureConfig.JungleBushChance : WorldFeatureConfig.ForestBushChance)
-            * TerrainErg.Retention(x, z)) return false;
+        var chance = biome == Biome.Jungle ? WorldFeatureConfig.JungleBushChance : WorldFeatureConfig.ForestBushChance;
+        if (biome == Biome.Jungle && JungleRivers.IsAt(x, z)) chance *= RiverCountryConfig.BushShare;
+        if (SplitMix64.Unit(h, 2) >= chance * TerrainErg.Retention(x, z)) return false;
         third = SplitMix64.Unit(h, 3) < 0.5f;
         return true;
     }

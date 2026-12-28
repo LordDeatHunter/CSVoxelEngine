@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Player;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.UnderJungle;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -93,6 +94,15 @@ public sealed class CaveBiomeSpotTests
                 generated++;
                 Search(new Vector3(cx, top - k, cz), column, found);
             }
+        }
+
+        // The underground jungle: the open floor of its nearest hall
+        Assert.True(UnderJungleLand.TryFindNearest(0, 0, UnderJungleConfig.LocateRings, out var floor), "no underground jungle");
+        for (var cy = floor.Y >> Chunk.SizeShift; cy <= (floor.Y >> Chunk.SizeShift) + 1; cy++)
+        {
+            generated++;
+            var (cx, cz) = (floor.X >> Chunk.SizeShift, floor.Z >> Chunk.SizeShift);
+            Search(new Vector3(cx, cy, cz), ColumnCache.Get(cx, cz), found);
         }
 
         foreach (var (biome, eye) in found)

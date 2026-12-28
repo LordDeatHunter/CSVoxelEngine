@@ -14,7 +14,9 @@ using VoxelEngine.WorldGen.Frost;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Ranges;
+using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.Mires;
 using VoxelEngine.WorldGen.Karst;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Ocean;
@@ -38,6 +40,7 @@ using VoxelEngine.WorldGen.Water;
 using VoxelEngine.WorldGen.Structures.Dungeons;
 using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Structures.Citadels;
+using VoxelEngine.WorldGen.UnderJungle;
 using VoxelEngine.WorldGen.Wetlands;
 
 namespace VoxelEngine;
@@ -171,6 +174,8 @@ public static class WorldSeed
         MeadowGrass.Reseed();
         MeadowFlowers.Reseed();
         JungleMud.Reseed();
+        JungleRivers.Reseed();
+        RiverCountryFlora.Reseed();
         DoubleHills.Reseed();
         Wetland.Reseed();
         GravelPocketGenerator.Reseed();
@@ -185,7 +190,7 @@ public static class WorldSeed
         WormCarver.ResetCellCache();
         GroundPoints.ResetCache();
         ExtraDens.Withhold([]);
-        JungleGroves.ResetCache();
+        UnderJungleLand.ResetCache();
         ChamberSites.ResetCache();
         OutpostSites.ResetCache();
         OutpostPlans.ResetCache();
@@ -207,6 +212,7 @@ public static class WorldSeed
         HotSpringGenerator.ResetCache();
         OilPools.ResetCache();
         SaltFlats.ResetCache();
+        MirePits.ResetCache();
         GardenPlacement.ResetCache();
         SkyIslandSites.ResetCache();
         SkyIslandBodies.ResetCache();

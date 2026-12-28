@@ -1,0 +1,11 @@
+{
+  // Wasp honey: a point of health every healSeconds, moving or not (SelfWards).
+  "name": "Honeyed",
+  "durationSeconds": 30,
+  "ward": {
+    "healSeconds": 0.75
+  },
+  "tint": [226, 168, 62],
+  "particle": "pollen",
+  "icon": "assets/textures/ui/effect_honeyed.png"
+}

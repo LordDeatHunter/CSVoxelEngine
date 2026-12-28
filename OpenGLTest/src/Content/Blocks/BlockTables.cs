@@ -3,6 +3,7 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using VoxelEngine.Content.Shapes;
+using VoxelEngine.Mires;
 
 namespace VoxelEngine.Content.Blocks;
 
@@ -88,6 +89,7 @@ internal static class BlockTables
         BlockType.BounceById = new bool[idCount];
         BlockType.SoftLandingById = new bool[idCount];
         BlockType.SinkById = new float[idCount];
+        BlockType.MireById = new MireProfile?[idCount];
         BlockType.BlocksSightById = new bool[idCount];
         BlockType.UntargetableById = new bool[idCount];
         BlockType.ContactById = new ContactProfile?[idCount];

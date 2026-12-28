@@ -139,7 +139,7 @@ public static class RailNodes
     }
 
     // Under enough ground, over the barrier, off a volcano's ground, out of every dungeon, never under a desert pyramid and
-    // away from a den or a grove
+    // away from a den or the underground jungle
     private static bool Clear(RailNode node, int cover)
     {
         var (minX, minZ, maxX, maxZ) = StationLayout.Footprint(node);
@@ -152,7 +152,7 @@ public static class RailNodes
             return false;
         if (DungeonPlacement.Meets(minX, node.BedY - 2, minZ, maxX, node.BedY + StationLayout.Height + 1, maxZ)) return false;
         if (PyramidPlacement.Meets(minX, minZ, maxX, maxZ)) return false;
-        return !OutpostSites.NearDen(node.X, node.BedY, node.Z) && !OutpostSites.NearGrove(node.X, node.BedY, node.Z, 24);
+        return !OutpostSites.NearDen(node.X, node.BedY, node.Z) && !OutpostSites.NearUnderJungle(node.X, node.BedY, node.Z, 24);
     }
 
     // A lone station keeps out of reach of every outpost round it (its hall, galleries and ropes)

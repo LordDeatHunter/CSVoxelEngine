@@ -1,0 +1,143 @@
+{
+  "name": "dynamo_hum",
+  "seed": 2101,
+  "duration": 4000,
+  "layers": [
+    {
+      "id": "coils",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 3,
+            "depth": 0.4
+          },
+          "base": 100
+        },
+        "unison": 3,
+        "detune_cents": 9
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 80,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 520,
+          "q": 0.707,
+          "slope": 24
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 4,
+              "depth": 2
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 420,
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "lfo": {
+              "hz": 7,
+              "depth": 3
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "bearing",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 210,
+          "q": 1.0,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 9,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "brushes",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": 42,
+        "hz": [
+          1500,
+          4200
+        ],
+        "decay_ms": [
+          1,
+          4
+        ],
+        "q": 3,
+        "gain_jitter_db": 7,
+        "chirp_semitones": 0,
+        "regularity": 0.85,
+        "spread": 0.2
+      },
+      "gain_db": -15,
+      "fx": []
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.14,
+        "decay_ms": 240,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -25,
+      "peak_db": -1
+    },
+    "loop": true
+  }
+}

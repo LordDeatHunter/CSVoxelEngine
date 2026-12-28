@@ -193,6 +193,7 @@ tools/                                # asset generators: models, animation clip
   generate-dinosaur-item-sprites.py   # raw and cooked dinosaur meat; USER_TODO.md
   sky_building_kit.py                 # the sky people's shared ramps (stone, timber, bark, slate, plaster, paper, bronze) and tile helpers
   generate-sky-stone-tiles.py         # cobbled skystone, skystone bricks, carved skystone and skystone tiles; USER_TODO.md
+  generate-under-jungle-art.py        # the underground jungle's moss, giant leaf, roots, lampbell, lumen cluster, tar and its bubble, the duskfig's wood set and fig; USER_TODO.md
   generate-windcedar-art.py           # the windcedar's log, leaves, planks, beam, door, ladder, carved panel and cone; USER_TODO.md
   generate-sky-home-art.py            # slate roof, eave, plaster, framed plaster, paper screen and lantern, straw mat, bronze bell,
                                       #   roof tile items; USER_TODO.md
@@ -208,6 +209,7 @@ tools/                                # asset generators: models, animation clip
   generate-coke-oven-art.py           # the coke oven's tiles, fire bricks, bronze plating, treated planks, creosote; USER_TODO.md
   generate-coke-oven-model.py         # models/block/coke_oven.json, the 2x4x2 tower (CokeOvenLayout mirrors its spots)
   generate-charcoal-heap-tiles.py     # placeholder side and end tiles of the charred log a charcoal pile leaves; USER_TODO.md
+  generate-mire-art.py                # placeholder quicksand and deep mud tiles, from the grain of sand.png and mud.png; USER_TODO.md
   generate-mineral-art.py             # the sulfur, saltpeter and magnetite tiles and the sulfur, saltpeter, magnetite pebble,
                                       #   charcoal and black powder sprites; an argument writes a 1x/8x contact sheet
   generate-electric-ore-art.py        # the pentlandite, graphite, salt flat and lithium crust tiles and the nickel chunk, crushed
@@ -385,8 +387,12 @@ tools/                                # asset generators: models, animation clip
   generate-papyrus-art.py             # placeholder papyrus plant tiles, papyrus, papyrus paper and waystone scroll icons; USER_TODO.md; --check
   generate-wooden-bucket-art.py       # placeholder wooden bucket icon, recolored from the iron one; USER_TODO.md; --check
   generate-magnifying-glass-art.py    # placeholder magnifying glass icon; USER_TODO.md; --check
+  generate-jungle-river-art.py        # placeholder river country tiles (flowers, taro, fan palm, hyacinth, mossy log) and
+                                      #   taro and orchid tea icons; USER_TODO.md
   generate-beach-art.py               # placeholder beach tiles (coconut palm, shells, starfish, driftwood, seaweed, frond,
                                       #   grass, oats) and coconut icons; USER_TODO.md
+  generate-wasp-art.py                # the giant wasp's model and clips, its drops', paper's and honey's icons, the nest tiles and
+                                      #   the four shaped nest block models, the honeyed icon; USER_TODO.md
   generate-date-art.py                # placeholder date icon and hanging_dates cross tile (7 browns, 4 oranges); USER_TODO.md; --check
   generate-tamed-map-icon.py          # placeholder tamed animal map icon (ui/map/tamed.png, a paw print); USER_TODO.md; --check
   generate-water-wheel-model.py       # the water wheel's 3x3 model (two rims, spokes, paddles) from existing tiles
@@ -517,6 +523,7 @@ tools/                                # asset generators: models, animation clip
                                       #   wheat/barley, picked cotton, seeds, wheat and barley; USER_TODO.md
   generate-garden-reward-art.py       # placeholder art of the Lost Garden's four rewards: the antler bow, vine whip, leaf glider and
                                       #   living staff icons, and the whip's, the glider's and the staff's models and skins; USER_TODO.md
+  generate-banana-peel-art.py         # placeholder giant banana peel: its icon and the open peel's model, on lowpoly_kit; USER_TODO.md
   generate-whip-art.py                # placeholder art of the six whips: icons, handles, segments, knots and tips
   generate-grappling-hook-art.py      # placeholder grappling hook art: iron hook and grappling hook sprites, the hook and rope
                                       #   models and their skins; USER_TODO.md

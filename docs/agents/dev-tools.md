@@ -136,7 +136,7 @@ per clip in the selected model's `.bbmodel`, in file order, plus HURT (hurts the
 its recoil and the `hurt` clip as an overlay, listed once when the model has that clip). A wild animal's SLEEP
 mode is not played as a one-shot: the preview puts the real `Animal` to sleep the way a client's mirror is told
 to (`MirrorNetPosture` with `Animal.AsleepBit`), so it lies down, breathes and gets up as in the game. A mount (an entity with a `mount` object) also lists SADDLED:
-the animal tamed and saddled (`Animal.MirrorBond`), standing idle with its saddle on; every other mode draws it wild,
+the animal tamed and saddled (`Animal.MirrorBond`), standing idle with its saddle on (and its chests, where it can carry them); every other mode draws it wild,
 without one, as the game does. For the goblin
 they read IDLE WALK THROW MELEE HURT DEATH SPAWN, for the hellbrute IDLE WALK MELEE HURT DEATH SPAWN and for
 the cinderwitch IDLE WALK THROW HURT DEATH SPAWN (its cast is named `throw`), for the skeleton IDLE WALK MELEE SHOOT
@@ -256,7 +256,7 @@ Environment variables for scripted captures (`StudioLaunch`):
   warning listing the valid ones.
 - `DEV_STUDIO_PLAYER_ANIM=<mode>` picks the player animation (`idle`, `blink` (standing until the first blink is over), `walk`, `run`, `sneak`, `jump`,
   `sprint jump`, `land`, `swim`, `swim idle`, `surface`, `fly`, `punch`, `heavy punch`, `slice`, `slice back`, `cut`, `back cut`, `chop`, `axe`, `axe split`, `hammer`, `throw`,
-  `hurt`, `equip`, `death`, `cast`, `book`, `bandage` (the selected heal item's wrap, on its use time, to the heal and the fade), `bandage abort` (the same let go at 55 %), `channel` (a cast into a held channel's pose and out; a staff's blossom opens with it), `glide` (under the first registered glider: opened, a turn each way through a dive, folded), `guard`, `shield guard`, `heavy`, `whip` (the selected whip wound up, held to the full and cracked at its range), `whip cancel` (let go in the wind-up), `slide left`, `slide right`, `slide back`, `slide back left`, `slide back right`) and selects the ITEMS tab. An unknown mode logs a warning listing them.
+  `hurt`, `equip`, `death`, `cast`, `book`, `bandage` (the selected heal item's wrap, on its use time, to the heal and the fade), `bandage abort` (the same let go at 55 %), `channel` (a cast into a held channel's pose and out; a staff's blossom opens with it), `glide` (under the first registered glider: opened, a turn each way through a dive, folded), `parachute` (the same under the first registered parachute, leaning to each side), `guard`, `shield guard`, `heavy`, `whip` (the selected whip wound up, held to the full and cracked at its range), `whip cancel` (let go in the wind-up), `slide left`, `slide right`, `slide back`, `slide back left`, `slide back right`) and selects the ITEMS tab. An unknown mode logs a warning listing them.
   With a pickaxe selected, `punch` previews its mining arc at its own hit interval.
 - `DEV_STUDIO_SPEED=<0..4>` and `DEV_STUDIO_LOOP=<0|1>` set the timeline's speed and loop at startup.
 - `DEV_STUDIO_SHOT=<png path>` saves one screenshot and closes. Without `DEV_STUDIO_SHOT_AT` it

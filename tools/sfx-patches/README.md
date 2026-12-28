@@ -26,6 +26,10 @@ scripts at it with `--sfxer <path>` or the `SFXER_HOME` environment variable.
 A patch in a folder renders into the same folder of `assets/sfx`: `ambience/glide_wind.json` is the wind past an open
 glider, a loop (`"master": { "loop": true }`) one class plays by itself, outside the groups.
 
+A loop of something in the world (`fire_crackle`, `grapple_reel`, `frost_wisp_hum`, the electric machines' hums) is an
+ordinary group of one clip with that flag, 3 to 8 seconds long, and the game holds it (`WorldSounds.Hold`). The game eases it
+in and out, so the clip has no fade of its own.
+
 `music/<track>.json` is a boss's music: a whole looping track (`"loop": true, "loop_mode": "wrap"`, so the first beat stays
 sharp and the last bar rings over it). `render.py music/<track>` writes `assets/sfx/music/<track>.mp3`, the loop and its
 first second once more, and the loop's exact length into `tracks.json`; the game jumps back by that length, so nothing is
@@ -68,6 +72,8 @@ new sound sits in the mix without a per-group volume:
 | a body leaving the water, an item put into a station (`insert_*`), a quern's turn | -21 to -23 |
 | duck hit and death, duck quacks | -18, -21 |
 | item uses, a fire starter's strike and fizzle, plops, plants and other soft sounds, salt, a bellows' return | -21 to -25 |
+| a mob's idle call, a rope's creak | -21 to -24 |
+| world loops (fire, reel, hums) | -23 to -25 |
 | panel open and close | -24 |
 | interface clicks, button press and release | -26, -28 |
 
@@ -135,5 +141,11 @@ jellyfish's bounce, the four landings, the leather finish, the salt and the quer
 comment in `make_patches.py` names the freesound ids it was measured against and the numbers it took from them.
 `judge` is a poor witness for short dry impacts and for synthesized water (it calls the recordings of a landing
 "footstep" and both this splash and its run-off "magic spell"), so those were matched on spectrum, envelope and
-tonality, with `judge` only as a check against the tones to avoid ("drum hit", "bell chime", "video game beep"). No recording is used as patch material for a sound effect and none is in this
-repository: every clip here is synthesized from its patch. The music is the exception (see "Writing music").
+tonality, with `judge` only as a check against the tones to avoid ("drum hit", "bell chime", "video game beep"). It also hears a "wet splat" in recorded wood and bone.
+
+No outside recording is used as patch material, but `recorded(...)` in `make_patches.py` takes the game's own recorded clips
+(`CREDITS.md`) through a `sample` source at another pitch and length. A synthesized throat read as a laser in every version,
+so the voices of the moss boar, buffalo, yeti, frost stalker and mummy are the dire boar's, and those of the vulture and the
+galeraptor the crow's; the scarab, the mummy's bones, the yeti's slam, the sky jellyfish's end and some trap and fire knocks use the
+bone, wood, rock, sand, snow, swoosh and squish clips. Replacing one of those source clips changes these groups at their next render. The music has its own
+instruments (see "Writing music").

@@ -351,9 +351,8 @@ public class World
     /// <summary>The cosmetic side of casts (the cast burst and sounds, a client's preview bolts); null on a headless server.</summary>
     internal SpellFeedback? Feedback { get; }
 
-    // The skeletons' ambient rattle and the wildlife's calls (crow, boar, dire boar); null on a headless server
-    private readonly SkeletonRattle? _skeletonRattle;
-    private readonly WildlifeCalls[]? _wildlifeCalls;
+    // The sounds each side makes from what it shows (calls, clips, hums, ropes); null on a headless server
+    private readonly WorldVoices? _voices;
 
     /// <summary>The multiplayer client's mirror of its server: cell changes, entities, stations, health, remote players.</summary>
     internal ClientMirror ClientMirror { get; }
@@ -372,6 +371,9 @@ public class World
 
     /// <summary>The training dummies the players set up; a client's are mirrors.</summary>
     internal TrainingDummies Dummies { get; }
+
+    /// <summary>The paper nests' wasps (authoritative worlds with wildlife only).</summary>
+    internal Simulation.Nests.WaspNests? WaspNests { get; }
 
     /// <summary>The igloos' yetis (authoritative worlds with wildlife only).</summary>
     internal IglooDwellers? Igloos { get; }
@@ -904,7 +906,11 @@ public class World
                 _caveMobs.InDen = static point => SpiderDenSites.TryFindAt(point, out _);
             }
             if (_wildlife is { } wildlife && !clientMode)
+            {
                 Igloos = new IglooDwellers(at => wildlife.Spawn(Yeti.EntityName, at), () => wildlife.Mobs);
+                WaspNests = new Simulation.Nests.WaspNests(wildlife.LetOutWasp, () => wildlife.Mobs,
+                    (x, y, z) => _campfires.IsLit(x, y, z) || Fires.IsBurning(x, y, z));
+            }
             if (ForestEntManager is { } ents && !clientMode) EntGrove = new EntGrove(ents);
             if (!clientMode) DungeonReadouts = Simulation.Dungeons.Readouts.DungeonReadouts.Of(this, _caveMobs);
             if (!serverMode) DungeonHud = new Effects.Dungeons.DungeonHud(Camera, DungeonReadouts);
@@ -967,8 +973,7 @@ public class World
             };
             Circles.Flourish.Shown = _ => Sounds.Play(SfxLibrary.QuestCompleteGroup);
             // The ambient calls are each side's own; a slime's hop is the simulation's, so a client hears the server's
-            _skeletonRattle = serverMode ? null : new SkeletonRattle((group, at) => Sounds.PlayAt(group, at), Random.Shared);
-            _wildlifeCalls = serverMode ? null : WildlifeCallSet.Build((group, at) => Sounds.PlayAt(group, at), Random.Shared);
+            _voices = serverMode ? null : new WorldVoices(this);
             WorldSoundHooks.Wire(Sounds, serverMode, clientMode, ChestLids, DoorSwings, BellSwings, _tntManager, _slimes, _wildlife, _querns,
                 _smithing.Bellows);
             Renderer = new WorldRenderer(this, _window, _chunkManager, _lodManager, _dropManager, _tntManager, _falling,
@@ -1801,10 +1806,7 @@ public class World
         Swarms.Board.Advance((float)deltaTime);
         RightClick.Charge.Update();
         Feedback?.Update((float)deltaTime);
-        _skeletonRattle?.Tick((float)deltaTime, Skeletons, Camera.Position);
-        if (_wildlifeCalls != null)
-            foreach (var calls in _wildlifeCalls)
-                calls.Tick((float)deltaTime, Wildlife, Camera.Position);
+        _voices?.Tick((float)deltaTime);
         FrameProfiler.End(ProfileSection.Entities);
 
         UpdateHud((float)deltaTime);
@@ -2005,10 +2007,7 @@ public class World
         // After the fish moved; the local angler's eye is refreshed for the line's reach (a server's players carry theirs)
         if (!_serverMode) LocalPlayer.LocalContext();
         Fishing.Update((float)deltaTime, _chunkManager, Wildlife, _dropManager);
-        _skeletonRattle?.Tick((float)deltaTime, Skeletons, Camera.Position);
-        if (_wildlifeCalls != null)
-            foreach (var calls in _wildlifeCalls)
-                calls.Tick((float)deltaTime, Wildlife, Camera.Position);
+        _voices?.Tick((float)deltaTime);
 
         // After every mob manager and before the thrown items, so a mob killed or despawned
         // this frame is never hit by a projectile or drawn a healthbar.

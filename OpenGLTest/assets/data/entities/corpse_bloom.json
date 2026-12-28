@@ -2,6 +2,7 @@
   "name": "Corpse Bloom",
   "description": "A rooted flower of the jungle that bursts a poison cloud at whoever comes near.",
   "lore": "Its own cloud never harms it, and dragonflies hunt straight through. It cannot take a step, so whatever strikes from afar strikes for free.",
+  "mireProof": true,
   "hitSfx": "hit_plant",
   "deathSfx": "break_plant",
   // The jungle's rooted ambusher: a carrion flower that never moves and bursts a lingering poison cloud at whoever

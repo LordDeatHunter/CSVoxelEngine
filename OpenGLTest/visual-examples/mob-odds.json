@@ -10,7 +10,7 @@
     { "op": "wait", "seconds": 12 },
     // Creative alone drops the player without fall damage; survival once landed
     { "op": "creative", "on": true },
-    { "op": "teleport", "pos": [-43.5, 14.5, 63.5], "yaw": 90, "pitch": -8 },
+    { "op": "teleport", "pos": [-43.5, 40.5, 63.5], "yaw": 90, "pitch": -8 },
     { "op": "map", "action": "square" },
     { "op": "wait", "seconds": 12 },
     { "op": "creative", "on": false },

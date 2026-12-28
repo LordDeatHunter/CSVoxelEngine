@@ -6,11 +6,12 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
 using VoxelEngine.Simulation.Caves;
+using VoxelEngine.WorldGen.UnderJungle;
 
 namespace VoxelEngine.Simulation.Dinosaurs;
 
 /// <summary>
-/// Where the dinosaurs of the jungle below turn up: its share of the underground wildlife turns
+/// Where the dinosaurs of the underground jungle turn up: its share of the underground wildlife turns
 /// (<see cref="TryTakeTurn"/>) finds an open, dry floor out of everybody's sight, decides which dinosaur comes
 /// (<see cref="Choose"/>, the one place that is decided, so whatever may come instead of an ordinary one belongs there) and
 /// sets down its group. Which kinds are dinosaurs at all is data (<see cref="EntityType.IsDinosaur"/>). Main thread only.
@@ -30,18 +31,19 @@ internal sealed class DinosaurSpawns(WildlifeManager wildlife, MobCaps caps)
         MobConfig.MobSpawnBlockLightLimit, CaveSpawnRules.AllBiomes);
 
     /// <summary>
-    /// Whether the floor cell (<paramref name="x"/>, <paramref name="groundY"/>, <paramref name="z"/>) is open floor of the
-    /// jungle below, outside its shrines. False everywhere until the world has that jungle: its own rule goes here, and nothing
-    /// else keeps the dinosaurs away.
+    /// Whether the ground cell (<paramref name="x"/>, <paramref name="groundY"/>, <paramref name="z"/>) is open floor of the
+    /// underground jungle with room for a big body: dry, level, off the pits (<see cref="UnderJungleLand.IsOpenGround"/>).
     /// </summary>
-    public static bool IsJungleBelowFloor(int x, int groundY, int z) => false;
+    public static bool IsJungleBelowFloor(int x, int groundY, int z) =>
+        UnderJungleLand.ColumnAt(x, z).Floor == groundY + 1
+        && UnderJungleLand.IsOpenGround(x, z, DinosaurSpawnConfig.GroundRadiusBlocks, DinosaurSpawnConfig.HeadroomBlocks);
 
     /// <summary>The dinosaurs' share of an underground turn for <paramref name="target"/> among
     /// <paramref name="targets"/>; false when it is not theirs or found no place, and the turn goes on to others.</summary>
     public bool TryTakeTurn(ChunkManager chunks, IMobTarget target, IReadOnlyList<IMobTarget> targets)
     {
-        var (tx, ty, tz) = (target.Eye - new Vector3(0f, Player.Camera.EyeHeight + 0.5f, 0f)).BlockCell();
-        if (!IsJungleBelowFloor(tx, ty, tz) || Random.Shared.NextSingle() >= DinosaurSpawnConfig.SpawnChance) return false;
+        var (tx, ty, tz) = target.Eye.BlockCell();
+        if (!UnderJungleLand.Contains(tx, ty, tz) || Random.Shared.NextSingle() >= DinosaurSpawnConfig.SpawnChance) return false;
         if (!MobSpawner.TryFindCaveSpawn(chunks, SpawnOrigin.Of(target), Search, null, out var x, out var groundY, out var z, out _))
             return false;
         var at = new Vector3(x + 0.5f, groundY + 1f, z + 0.5f);
@@ -98,7 +100,7 @@ internal sealed class DinosaurSpawns(WildlifeManager wildlife, MobCaps caps)
         {
             var nx = x + Random.Shared.Next(-DinosaurSpawnConfig.GroupSpreadBlocks, DinosaurSpawnConfig.GroupSpreadBlocks + 1);
             var nz = z + Random.Shared.Next(-DinosaurSpawnConfig.GroupSpreadBlocks, DinosaurSpawnConfig.GroupSpreadBlocks + 1);
-            if (!MobSpawner.TryScanFloor(chunks, nx, groundY + 3, nz, 6, out var floorY)
+            if (!MobSpawner.TryScanFloor(chunks, nx, groundY + 3, nz, 6, out var floorY) || !IsJungleBelowFloor(nx, floorY, nz)
                 || !IsOpenAndDry(chunks, new Vector3(nx + 0.5f, floorY + 1f, nz + 0.5f)))
                 continue;
             if (wildlife.Place(chunks, kind, nx, floorY, nz) is not { } mob) return;

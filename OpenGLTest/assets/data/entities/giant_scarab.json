@@ -2,8 +2,16 @@
   "name": "Giant Scarab",
   "description": "The desert's armored beetle, in its caves by day and out on the sand at night. Its shell turns most of a blow from the front.",
   "lore": "The horn charge is announced and runs straight. Step aside and the beetle stands winded for a moment, its soft back turned to you, which is when a blow counts in full.",
-  "hitSfx": "squish",
-  "deathSfx": "squish",
+  "mireProof": true,
+  "hitSfx": "scarab_hit",
+  "deathSfx": "scarab_death",
+  "voice": {
+    "idle": { "sfx": "scarab_click", "every": [4, 11], "range": 18 },
+    "clips": {
+      "windup": { "sfx": "scarab_brace" },
+      "snap": { "sfx": "scarab_snap", "event": "impact", "at": -0.04 }
+    }
+  },
   // The armored beetle of the desert's caves, which walks the sand at night: it snaps up close, charges horn first
   // after a tell and is winded when the charge finds nobody; its shell turns most of a blow from the front
   // (GiantScarab, GiantScarabConfig). The desert's own danger (zone 1 of the ladder)

@@ -87,6 +87,12 @@ public sealed class BlockDefinition
     /// </summary>
     public HatchDefinition? Hatch { get; set; }
 
+    /// <summary>
+    /// Makes the block part of a paper wasp nest (<see cref="Simulation.Nests.WaspNests"/>): how many wasps live in it,
+    /// for the block with the opening (1..8), or 0 for any other part, whose blows the wasps feel all the same.
+    /// </summary>
+    public int? WaspNest { get; set; }
+
     /// <summary>The <c>hatch</c> object's fields.</summary>
     public sealed class HatchDefinition
     {
@@ -209,6 +215,12 @@ public sealed class BlockDefinition
     /// full-cell collider that is not a fluid, a stack, tree wood or a bounce block.
     /// </summary>
     public float? Sink { get; set; }
+
+    /// <summary>
+    /// The block is a mire (quicksand, deep mud): a player's or a mob's body passes into it and sinks slowly, faster the
+    /// harder it struggles, and drowns once its head is under. Omitted: ordinary ground.
+    /// </summary>
+    public MireDefinition? Mire { get; set; }
 
     public bool? Occludes { get; set; }
     public bool? CullSelf { get; set; }
@@ -1216,6 +1228,10 @@ public sealed class BlockDefinition
         /// may hang mirrored on its right-hand edge instead, pairs with a mirrored neighbor into a double door and
         /// swings smoothly (<see cref="BlockType.SideHinged"/>). Omitted for a block that only flips (a trapdoor).</summary>
         public string? Hinge { get; set; }
+
+        /// <summary>The sound group of the block opening or shutting, for one that only flips (a crate's lid); a
+        /// side-hinged door has the doors' own. Omitted is silence.</summary>
+        public string? Sfx { get; set; }
 
         /// <summary>The open model: a model file name or an inline model object, facing north.</summary>
         public JsonElement Model { get; set; }

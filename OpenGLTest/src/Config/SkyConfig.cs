@@ -307,6 +307,26 @@ public static class SkyConfig
     /// <summary>sRGB fog color of the magma deep: a dim ember.</summary>
     public static readonly System.Numerics.Vector3 CaveFogMagmaDeep = new(0.14f, 0.05f, 0.03f);
 
+    /// <summary>sRGB fog color of the underground jungle: a dim blue-green haze its far shapes stand dark against.</summary>
+    public static readonly System.Numerics.Vector3 CaveFogUnderJungle = new(0.085f, 0.175f, 0.175f);
+
+    /// <summary>The underground jungle's own fog distances: its halls are far wider than a cave.</summary>
+    public const float CaveFogUnderJungleNearBlocks = 14f;
+
+    /// <inheritdoc cref="CaveFogUnderJungleNearBlocks"/>
+    public const float CaveFogUnderJungleFarBlocks = 165f;
+
+    /// <summary>How strongly the underground jungle's atmosphere applies at full ease (0..1).</summary>
+    public const float CaveFogStrengthUnderJungle = 0.92f;
+
+    /// <summary>sRGB light every surface receives in the brightest section of the underground jungle
+    /// (<see cref="VoxelEngine.Effects.Sky.CaveClimate.Glow"/>), and the share of it (linear) its other halls have; its
+    /// side pockets and the caves round it fall to none.</summary>
+    public static readonly System.Numerics.Vector3 UnderJungleGlowColor = new(0.40f, 0.60f, 0.56f);
+
+    /// <inheritdoc cref="UnderJungleGlowColor"/>
+    public const float UnderJungleHallGlow = 0.4f;
+
     /// <summary>Per-channel ambient factor of a frozen echo cave at full strength: a touch cooler.</summary>
     public static readonly System.Numerics.Vector3 CaveAmbientFrozenEcho = new(0.92f, 0.97f, 1.06f);
 
@@ -315,6 +335,9 @@ public static class SkyConfig
 
     /// <summary>Per-channel ambient factor of a jungle echo cave at full strength: a touch greener.</summary>
     public static readonly System.Numerics.Vector3 CaveAmbientJungleEcho = new(0.95f, 1.05f, 0.93f);
+
+    /// <summary>Per-channel ambient factor of the underground jungle at full strength: a touch blue-green.</summary>
+    public static readonly System.Numerics.Vector3 CaveAmbientUnderJungle = new(0.92f, 1.04f, 1.02f);
 
     /// <summary>Per-channel ambient factor of a crystal cave at full strength: a touch cooler and violet.</summary>
     public static readonly System.Numerics.Vector3 CaveAmbientCrystal = new(0.98f, 0.94f, 1.08f);

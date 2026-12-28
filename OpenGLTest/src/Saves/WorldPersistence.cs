@@ -641,8 +641,9 @@ internal sealed class WorldPersistence
             select MobSaveCodec.Capture(t, t.Ammo, torches: t.Torches));
         mobs.AddRange(from t in HellMobs where !t.IsDead select MobSaveCodec.Capture(t, null));
         mobs.AddRange(from t in SkyMobs where !t.IsDead select MobSaveCodec.Capture(t, null, tier: t.Tier));
-        // The scarabs a sandworm called are its brood of the moment: the restored worm calls new ones
-        mobs.AddRange(from t in _world.Wildlife where !t.IsDead && t is not GiantScarab { IsSummoned: true }
+        // The scarabs a sandworm called are its brood of the moment: the restored worm calls new ones,
+        // and a nest's wasps are its own: it lets them out again (WaspNests)
+        mobs.AddRange(from t in _world.Wildlife where !t.IsDead && t is not (GiantScarab { IsSummoned: true } or GiantWasp { Home: not null })
             select CaptureAnimal(t));
         // A pharaoh is not saved: its pyramid raises it fresh on its throne when a player comes back
         mobs.AddRange(from t in CaveMobs where !t.IsDead && t is not Pharaoh
@@ -741,6 +742,7 @@ internal sealed class WorldPersistence
         _world.Fires.SpreadEnabled = !saved.FireSpreadOff;
         _world.Dens?.Restore(saved.Dens);
         _world.Igloos?.Restore(saved.Igloos);
+        _world.WaspNests?.Restore(saved.WaspNests);
         _world.EntGrove?.Restore(saved.Ents);
         _world.TempWebs.Restore(saved.TempWebs);
         skipped += RailSaves.Restore(saved.Railway, _world.Railway.Graph, _world.Railway.Carts, _world.Railway.Generated);
@@ -780,6 +782,7 @@ internal sealed class WorldPersistence
             Saplings = _world.Saplings.Capture(),
             Dens = _world.Dens?.Capture(),
             Igloos = _world.Igloos?.Capture(),
+            WaspNests = _world.WaspNests?.Capture(_world.LightingTime),
             Ents = _world.EntGrove?.Capture(),
             TempWebs = _world.TempWebs.Capture(),
             ArcanaWorks = _world.Works.Capture(),

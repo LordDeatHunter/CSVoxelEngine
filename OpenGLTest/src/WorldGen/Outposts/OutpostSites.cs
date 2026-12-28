@@ -8,6 +8,7 @@ using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.RailTunnels;
 using VoxelEngine.WorldGen.Structures;
+using VoxelEngine.WorldGen.UnderJungle;
 using VoxelEngine.WorldGen.Volcanoes;
 
 namespace VoxelEngine.WorldGen.Outposts;
@@ -154,7 +155,7 @@ public static class OutpostSites
         if (VolcanoSites.IntersectsOwnedBox(x - reach, floorY, z - reach, x + reach, y + (int)MathF.Ceiling(radiusUp),
                 z + reach))
             return null;
-        if (NearDen(x, y, z) || NearGrove(x, y, z, reach)) return null;
+        if (NearDen(x, y, z) || NearUnderJungle(x, y, z, reach)) return null;
 
         var rng = new SplitMix64(hash ^ LayoutSalt);
         var huts = BuildHuts(rng, x, floorY, z, radiusX, radiusZ);
@@ -205,21 +206,9 @@ public static class OutpostSites
         return false;
     }
 
-    // Whether a jungle grove's cavern comes within the hall's reach of (x, y, z): the two never share rock
-    internal static bool NearGrove(int x, int y, int z, int reach)
-    {
-        const int span = JungleGroveConfig.Reach;
-        var near = span + reach;
-        for (var cx = (x - near) >> JungleGroveConfig.CellShift; cx <= (x + near) >> JungleGroveConfig.CellShift; cx++)
-        for (var cz = (z - near) >> JungleGroveConfig.CellShift; cz <= (z + near) >> JungleGroveConfig.CellShift; cz++)
-        {
-            if (!JungleGroves.TryGetSite(cx, cz, out var grove)) continue;
-            if (Math.Abs(grove.CenterX - x) < near && Math.Abs(grove.CenterZ - z) < near
-                                                  && Math.Abs(grove.CenterY - y) < grove.RadiusUp + reach)
-                return true;
-        }
-        return false;
-    }
+    // Whether the underground jungle comes within the hall's reach of (x, y, z): the two never share rock
+    internal static bool NearUnderJungle(int x, int y, int z, int reach) =>
+        UnderJungleLand.MayTouch(x - reach, y - reach, z - reach, x + reach, y + reach, z + reach);
 
     // The huts stand round the center, off the gallery lanes (which leave along the axes), each a hashed template and turn
     private static OutpostHut[] BuildHuts(SplitMix64 rng, int centerX, int floorY, int centerZ, float radiusX, float radiusZ)

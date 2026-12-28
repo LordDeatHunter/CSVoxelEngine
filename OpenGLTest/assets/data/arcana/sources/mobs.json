@@ -129,6 +129,11 @@
       "earth": 12,
       "blood+": 4
     },
+    "mob/giant_wasp": {
+      "air": 8,
+      "blood": 6,
+      "hunger": 4
+    },
     "mob/dragonfly": {
       "air": 12,
       "mirror": 4,

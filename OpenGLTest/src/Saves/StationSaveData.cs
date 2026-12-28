@@ -323,6 +323,22 @@ public sealed class StationSaveData
         public double DwellerKilledAt { get; set; }
     }
 
+    /// <summary>The wasp nests that have lost wasps (a nest with all of them has none).</summary>
+    public List<WaspNestData>? WaspNests { get; set; }
+
+    /// <summary>One wasp nest's losses, keyed by its heart's cell (see <see cref="Simulation.Nests.WaspNests"/>).</summary>
+    public sealed class WaspNestData
+    {
+        /// <summary>The heart's cell as <c>int[3]</c>.</summary>
+        public int[]? Cell { get; set; }
+
+        /// <summary>How many of its wasps are dead and not replaced yet.</summary>
+        public int Lost { get; set; }
+
+        /// <summary>When the next one started to grow, on the lighting clock.</summary>
+        public double LostSince { get; set; }
+    }
+
     /// <summary>The forest ents that were slain: their sites stay empty for good.</summary>
     public List<EntData>? Ents { get; set; }
 

@@ -1,0 +1,7 @@
+{
+  // A giant wasp's stinger (loot/giant_wasp.json): an arrow head (recipes/flint_arrow_from_wasp_stinger.json).
+  // Placeholder art (tools/generate-wasp-art.py, USER_TODO.md).
+  "name": "Wasp Stinger",
+  "description": "A point as hard as flint. Makes good arrows.",
+  "texture": "assets/textures/items/wasp_stinger.png"
+}

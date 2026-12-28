@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.WorldGen.Water;
 using VoxelEngine.WorldGen.Ranges;
@@ -505,8 +506,9 @@ internal static class WaterBodies
     internal static float RiverWeight(float x, float z) => RiverWeight(x, z, out _);
 
     /// <summary><see cref="RiverWeight(float, float)"/>, plus <paramref name="reach"/>: the ridge over the channel's width
-    /// (under 1 inside the channel), <see cref="float.MaxValue"/> past <see cref="HighWaterConfig.RiverNearShare"/> of the
-    /// widest channel or where the mask is shut.</summary>
+    /// (under 1 inside the channel), <see cref="float.MaxValue"/> past <see cref="HighWaterConfig.RiverNearShare"/>
+    /// (<see cref="RiverCountryConfig.ReachShare"/> in the river country, whose shores are wide) of the widest channel or
+    /// where the mask is shut.</summary>
     internal static float RiverWeight(float x, float z, out float reach) => RiverWeight(x, z, 0f, out reach);
 
     /// <summary><see cref="RiverWeight(float, float, out float)"/> in a column of this folded ocean weight, where the river
@@ -518,7 +520,7 @@ internal static class WaterBodies
         var widening = RiverMouth.WidthScale(oceanWeight);
         var ridge = RiverRidge(x, z, RiverMouth.MaskOpening(oceanWeight), out var mask);
         if (ridge >= WorldGenerationConfig.RiverWidth * BigRivers.MaxWidthScale * RiverShape.MaxWidthScale
-            * HighWaterConfig.RiverNearShare * widening)
+            * (JungleRivers.Weight(x, z) > 0f ? RiverCountryConfig.ReachShare : HighWaterConfig.RiverNearShare) * widening)
             return 0f;
 
         var width = BigRivers.ChannelWidthAt(x, z, BigRivers.Grade(x, z)) * widening;
@@ -543,19 +545,30 @@ internal static class WaterBodies
     /// The river field at (x, z): |warped ridge noise|, 0 on a river's center line, and the rarity
     /// <paramref name="mask"/> that gates it. Returns <see cref="float.MaxValue"/> where the mask is
     /// closed, so every band test against it fails without sampling the ridge. <paramref name="opening"/> raises the
-    /// mask's noise (<see cref="RiverMouth.MaskOpening"/>, 0 inland).
+    /// mask's noise (<see cref="RiverMouth.MaskOpening"/>, 0 inland). The jungle's river country opens the mask by itself
+    /// and joins its side arms in (<see cref="JungleRivers"/>).
     /// </summary>
     private static float RiverRidge(float x, float z, float opening, out float mask)
     {
         mask = MathUtils.SmoothStep(WorldGenerationConfig.RiverMaskStart,
             WorldGenerationConfig.RiverMaskEnd, TerrainNoise.RiverMask.GetNoise(x, z) + opening);
+        var country = JungleRivers.Opening(x, z);
+        var own = mask;
+        if (country > mask) mask = country;
         if (mask <= 0f) return float.MaxValue;
 
+        var line = RiverLine(x, z);
+        return country > 0f ? JungleRivers.WithArms(x, z, line, country, own) : MathF.Abs(line);
+    }
+
+    /// <summary>The signed river field: 0 on a river's center line, wherever one is let run.</summary>
+    internal static float RiverLine(float x, float z)
+    {
         var warpedX = x;
         var warpedZ = z;
         TerrainNoise.RiverWarp.DomainWarp(ref warpedX, ref warpedZ);
         RiverShape.Meander(x, z, ref warpedX, ref warpedZ);
-        return MathF.Abs(TerrainNoise.RiverRidge.GetNoise(warpedX, warpedZ));
+        return TerrainNoise.RiverRidge.GetNoise(warpedX, warpedZ);
     }
 
     /// <summary>
@@ -623,10 +636,12 @@ internal static class WaterBodies
         var widthScale = RiverShape.WidthScale(x, z) * RiverMouth.WidthScale(oceanWeight);
         var floodplain = BigRivers.FloodplainShare(grade, widthScale);
         var rise = MathUtils.SmoothStep(floodplain, 1f, t);
+        var channel = BigRivers.ChannelWidth(grade) * widthScale;
         var relief = WorldGenerationConfig.RiverFloodplainRelief * MathUtils.SmoothStep(
-            BigRivers.ChannelWidth(grade) * widthScale / valleyWidth, floodplain, t);
+            channel / valleyWidth, floodplain, t);
         var shape = relief + (1f - relief) * rise;
-        return MathUtils.Lerp(land, floor + (land - floor) * shape, strength);
+        return JungleRivers.WithShore(x, z, MathUtils.Lerp(land, floor + (land - floor) * shape, strength),
+            WorldGenerationConfig.SeaLevel + lift, ridge / channel, strength);
     }
 
     /// <summary>The river level a valley at (x, z) is pressed toward: <see cref="HighRivers.LevelAt"/>, but the sea level

@@ -978,6 +978,7 @@ public sealed class GameServerTests : IDisposable
     [InlineData(VoxelEngine.Entities.Wildlife.Squirrel.EntityName, NetEntityKind.Squirrel)]
     [InlineData(VoxelEngine.Entities.Wildlife.Deer.CamelName, NetEntityKind.Camel)]
     [InlineData(VoxelEngine.Entities.Wildlife.Deer.CowName, NetEntityKind.Cow)]
+    [InlineData(VoxelEngine.Entities.Wildlife.GiantWasp.EntityName, NetEntityKind.GiantWasp)]
     [InlineData(VoxelEngine.Entities.Wildlife.Boar.BuffaloName, NetEntityKind.Buffalo)]
     [InlineData(VoxelEngine.Entities.Wildlife.Fish.TroutName, NetEntityKind.Trout)]
     [InlineData(VoxelEngine.Entities.Wildlife.Fish.CatfishName, NetEntityKind.Catfish)]

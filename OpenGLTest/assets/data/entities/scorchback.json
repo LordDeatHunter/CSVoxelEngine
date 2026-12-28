@@ -1,6 +1,7 @@
 {
   "name": "Scorchback",
   "description": "A plated beast of the Charred lands. Hurt, it curls into a ball and launches itself at its attacker.",
+  "mireProof": true,
   // The Charred province's plated beast: neutral until hurt, then it curls into a ball that takes less and
   // launches itself at its attacker (Scorchback, WildlifeConfig). Molten inside, so neither fire nor lava burns it
   "attitude": "neutral",

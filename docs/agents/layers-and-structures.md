@@ -210,14 +210,14 @@ switch `RailTunnels`, Dynamic worlds only). Everything is a pure function of pos
   puts it past the end of its station gallery, across the gallery's heading, at the hall's floor; any other cell rolls
   `StationChance` for a lone station at the railway level (`RailLevel.BedAt`, a gentle lattice round `LevelBaseY`),
   jittered `StationMargin` inside the cell, turned along X or Z by which neighbors rolled, and kept only where it lies
-  `StationCover` under the ground, off the barrier, a volcano's box, every dungeon, a desert pyramid's columns, a den and a
-  grove, and clear of outposts.
+  `StationCover` under the ground, off the barrier, a volcano's box, every dungeon, a desert pyramid's columns, a den and the
+  underground jungle, and clear of outposts.
 - **Links** (`RailLinks`, `RailLink`, `RailPath`). Two neighboring spots (4-neighbors) are linked when the line between
   them is feasible and `LinkChance` rolls, decided by `RailNodes.Linked` from either end with the same key
   (`RailLinks.KeyOf`, the lesser cell). An outpost's station is first given one forced link to a feasible neighbor, so
   it never stands alone. Feasible: the course (a Hermite curve between the two stations' ports with a slow sideways
   wander of up to `MaxWander`) is long enough, its grade under `MaxGrade` (0.08: a rider can push a cart up it), and
-  every `CheckStepBlocks` of it lies `LinkCover` under the ground and off volcanoes, dungeons (`DungeonPlacement.Meets`), desert pyramids' columns, dens, groves and outpost halls. A
+  every `CheckStepBlocks` of it lies `LinkCover` under the ground and off volcanoes, dungeons (`DungeonPlacement.Meets`), desert pyramids' columns, dens, the underground jungle and outpost halls. A
   spot with no link builds nothing. The track is cut into `SpanBlocks` spans of `GeneratedSpan`s (`TrackLook.Old`);
   `RollBreaks` collapses a stretch now and then (`CollapseChance`: a short span missing and the tunnel choked with
   cobblestone and gravel, a couple of rails to mend) and drops a single span (`GapChance`); `DeadChance` of the links
@@ -315,7 +315,7 @@ A structure is a hand-authored template under `assets/data/structures/<name>.jso
 `StructureLoader` into `StructureRegistry` (`Content/Structures/`; errors name the file): `kind` (`surface`, `underground`,
 `hell`, `sky`; `outpost` is a hut of an abandoned outpost, `entrance` the surface building over a buried dungeon's shaft
 (see "Buried dungeons") and `citadel` a sky citadel's keep or tower (see "Sky citadels") and `skyHome` a building of the
-sky people (see "The sky people's homes"), none ever a ruin), `weight`, optional `biomes` (surface only), `groundLayer` (the layer standing on the anchor floor level;
+sky people (see "The sky people's homes") and `nest` a paper wasp nest, hung by its top layer (see "Giant Wasp" in `entities.md`), none ever a ruin), `weight`, optional `biomes` (surface only), `groundLayer` (the layer standing on the anchor floor level;
 the layers under it are dug in), a `palette` (a key to a block name, or `{"block", "facing"}`, or `{"block", "stage"}` for a block with `stages`: the
 state byte the cell is written in, below the block's stage count and never with a facing, or `{"block": anchor, "facing", "cell": [x, y, z]}` for one cell of a
 multiblock, counted from its lowest corner) and `layers`, bottom first, each
@@ -776,7 +776,8 @@ before it; both search in the background and refuse outside Dynamic worlds.
 **Living side.** `Simulation/Pyramids/PyramidManager` (built by `World`, ticked from `MobDirector` on authoritative
 worlds) keeps a `PyramidRecord` per visited pyramid: raises the pharaoh on its throne, wakes sarcophagi as players come
 near, runs the traps (`PyramidTraps`: dart, spike, crumble, sand, boulder; each with a tell, set off by a player's step,
-hurting mobs caught in them too; writes through a `TowerBlockWriter`) and their darts, and on the pharaoh's death marks
+hurting mobs caught in them too; writes through a `TowerBlockWriter`; every stage sounds through
+`PharaohFightHooks.PlaySound`, the `trap_*` groups and `boulder_burst`, sent to the players near) and their darts, and on the pharaoh's death marks
 the pyramid conquered and clears the seal.
 
 **The fight for the burial chamber** (`PharaohFight`, one per record while it runs, tuning `PharaohFightConfig`). It begins

@@ -1,0 +1,7 @@
+{
+  // The smallest paper nest: one block, its opening on the north side.
+  "kind": "nest",
+  "weight": 3,
+  "palette": { "N": { "block": "wasp_nest", "facing": "north" } },
+  "layers": [["N"]]
+}

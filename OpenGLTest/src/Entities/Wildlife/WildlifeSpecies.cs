@@ -82,9 +82,10 @@ public enum WildlifeKind : byte
     ShrineFox = 69,
     Buffalo = 70,
     Cow = 71,
-    Raptor = 72,
-    Pterodactyl = 73,
-    Triceratops = 74,
+    GiantWasp = 72,
+    Raptor = 73,
+    Pterodactyl = 74,
+    Triceratops = 75,
 }
 
 /// <summary>
@@ -213,6 +214,8 @@ public static class WildlifeSpecies
             ShrineFoxConfig.Height, ShrineFoxConfig.HalfExtent),
         Charger(Boar.BuffaloName, WildlifeKind.Buffalo, WildlifeConfig.BuffaloGroupMin, WildlifeConfig.BuffaloGroupMax),
         Grazer(Deer.CowName, WildlifeKind.Cow, WildlifeConfig.CowGroupMin, WildlifeConfig.CowGroupMax),
+        new(GiantWasp.EntityName, (t, p, s) => new GiantWasp(t, p, s), GiantWasp.ValidateContent,
+            WaspConfig.Height, WaspConfig.HalfExtent, Flies: true),
         new(Raptor.EntityName, (t, p, s) => new Raptor(t, p, s), Raptor.ValidateContent,
             RaptorConfig.Height, RaptorConfig.HalfExtent, HostileCap: true,
             GroupMin: DinosaurSpawnConfig.RaptorPackMin, GroupMax: DinosaurSpawnConfig.RaptorPackMax),

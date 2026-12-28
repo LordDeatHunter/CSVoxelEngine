@@ -9,6 +9,7 @@ using VoxelEngine.WorldGen.Sky.Caves;
 using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Sky.Islands;
 using VoxelEngine.WorldGen.Sky.Wonders;
+using VoxelEngine.WorldGen.UnderJungle;
 using VoxelEngine.WorldGen.Volcanoes;
 
 namespace VoxelEngine.WorldGen.Structures;
@@ -341,23 +342,36 @@ public static class StructureLocator
     }
 
     /// <summary>
-    /// The jungle grove nearest column (<paramref name="x"/>, <paramref name="z"/>) among the grove cells within
-    /// <paramref name="maxRings"/> rings of that column's own, or false when none of them holds one (every world but a
-    /// Dynamic one). The location is the cavern's center on its floor; the landing hovers a few cells over it, clear of
-    /// a tree or the pond. A grove an imported map in <paramref name="source"/> covers is skipped.
+    /// The pit of quicksand or deep mud nearest column (<paramref name="x"/>, <paramref name="z"/>) within
+    /// <paramref name="maxRings"/> chunk columns (<see cref="Mires.MirePits.TryFindNearest"/>), or false when there is none
+    /// (every world but a Dynamic one): its middle on its surface, and a landing on the ground beside it along +X.
     /// </summary>
-    public static bool TryFindGrove(int x, int z, int maxRings, out StructureLocation location, IWorldSource? source = null)
+    public static bool TryFindMire(Mires.MireKind kind, int x, int z, int maxRings, out StructureLocation location)
     {
         location = default;
-        if (WorldSeed.Profile != WorldGenProfile.Dynamic) return false;
-        if (!Caves.JungleGroves.TryFindNearest(x, z, maxRings, out var site,
-                source == null ? null : s => Covers(source, (int)MathF.Floor(s.CenterX - s.RadiusX), (int)MathF.Floor(s.CenterZ - s.RadiusZ),
-                    (int)MathF.Ceiling(s.CenterX + s.RadiusX), (int)MathF.Ceiling(s.CenterZ + s.RadiusZ))))
+        if (!Mires.MirePits.TryFindNearest(kind, x, z, maxRings, out var pit)) return false;
+        var landX = pit.X;
+        while (pit.DepthAt(landX & Chunk.SizeMask, pit.Z & Chunk.SizeMask) > 0) landX++;
+        var ground = ColumnCache.GetHeights(landX >> Chunk.SizeShift, pit.Z >> Chunk.SizeShift)
+            [VoxelCoords.ColumnIndex(landX & Chunk.SizeMask, pit.Z & Chunk.SizeMask)];
+        var (dx, dz) = ((double)pit.X - x, (double)pit.Z - z);
+        location = new StructureLocation(pit.X, pit.Level + 1, pit.Z, landX, ground + 1, pit.Z, Math.Sqrt(dx * dx + dz * dz));
+        return true;
+    }
+
+    /// <summary>
+    /// Open floor of the underground jungle in its hall nearest column (<paramref name="x"/>, <paramref name="z"/>), among
+    /// the hall cells within <paramref name="maxRings"/> rings of that column's own, or false when none of them holds one
+    /// (every world but a Dynamic one). A spot an imported map in <paramref name="source"/> covers is skipped.
+    /// </summary>
+    public static bool TryFindUnderJungle(int x, int z, int maxRings, out StructureLocation location, IWorldSource? source = null)
+    {
+        location = default;
+        if (!UnderJungleLand.TryFindNearest(x, z, maxRings, out var floor,
+                source == null ? null : (fx, fz) => Covers(source, fx, fz, fx, fz)))
             return false;
-        var dx = (double)site.CenterX - x;
-        var dz = (double)site.CenterZ - z;
-        location = new StructureLocation(site.CenterX, site.FloorY, site.CenterZ, site.CenterX, site.CenterY, site.CenterZ,
-            Math.Sqrt(dx * dx + dz * dz));
+        double dx = floor.X - x, dz = floor.Z - z;
+        location = new StructureLocation(floor.X, floor.Y, floor.Z, floor.X, floor.Y + 1, floor.Z, Math.Sqrt(dx * dx + dz * dz));
         return true;
     }
 

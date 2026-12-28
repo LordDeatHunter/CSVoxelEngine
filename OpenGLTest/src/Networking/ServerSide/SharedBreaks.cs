@@ -27,6 +27,7 @@ internal sealed class SharedBreaks(ServerState state)
         if (!Chunks.TryGetCell(x, y, z, out var id, out _) || id != breaking.BlockId || Chunks.IsUnbreakableAt(id, x, y, z))
             return;
 
+        state.World.WaspNests?.Hit(new Vector3(x, y, z), id, player.Context.Eye);
         foreach (var other in state.PlayerList)
             if (other != player && (other.Breaking.IsOn(x, y, z) || InRow(breaking.Row, other.Breaking)))
                 other.Breaking.AddPrior(breaking.HitDamage);

@@ -17,6 +17,7 @@ Swoosh - https://freesound.org/people/Brsjak/sounds/482880/
 84526__andreas-mustola__0005-crystal-lamp-with-swing-front_Cleaned - https://freesound.org/people/dheming/sounds/198298/
 
 ## Crows
+(also re-pitched into the voices of the vulture and the galeraptor)
 https://freesound.org/people/qubodup/sounds/813115/
 https://freesound.org/people/qubodup/sounds/813114/
 https://freesound.org/people/Jofae/sounds/361470/
@@ -32,6 +33,7 @@ https://freesound.org/people/qubodup/sounds/877027/
 https://freesound.org/people/gettinsomegamesounds/sounds/850226/
 
 ## Boars
+(also re-pitched into the voices of the moss boar, buffalo, yeti, frost stalker and mummy)
 https://freesound.org/people/TheVeoMammoth11/sounds/492654/
 https://freesound.org/people/TheVeoMammoth11/sounds/492655/
 

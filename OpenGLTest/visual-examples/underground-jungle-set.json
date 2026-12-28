@@ -1,0 +1,57 @@
+{
+  // The blocks of the underground jungle on a flat test world (ground 13), VOXEL_TIME=147 and 1494 (the glowing ones by night), under a
+  // minute; once more with VOXEL_RENDERER=vulkan. Shots land in visual/underground-jungle-set/.
+  // wood: the duskfig's set beside oak planks. plants: moss, giant leaves, lampbells, ferns. hanging: a root and a lumen cluster under a
+  // roof. tar, tar_later: a tar pool and its slow bubbles. tar_calm, tar_out: standing in it, then walking slowly out.
+  "testWorld": {
+    "floor": { "top": 13, "thickness": 8 },
+    "shapes": [
+      { "shape": "box", "block": "duskfig_planks", "min": [-6, 14, -4], "max": [-5, 16, -3] },
+      { "shape": "box", "block": "duskfig_log", "min": [-4, 14, -4], "max": [-4, 17, -4] },
+      { "shape": "box", "block": "duskfig_planks_slab", "min": [-3, 14, -4], "max": [-2, 14, -4] },
+      { "shape": "box", "block": "duskfig_planks_stairs", "min": [-1, 14, -4], "max": [0, 14, -4] },
+      { "shape": "box", "block": "duskfig_fence", "min": [1, 14, -4], "max": [3, 14, -4] },
+      { "shape": "box", "block": "duskfig_leaves", "min": [4, 14, -4], "max": [5, 15, -3] },
+      { "shape": "box", "block": "duskfig_stump", "min": [7, 14, -4], "max": [7, 14, -4] },
+      { "shape": "box", "block": "oak_planks", "min": [-8, 14, -4], "max": [-7, 16, -3] },
+      { "shape": "box", "block": "deep_moss", "min": [-8, 13, 2], "max": [8, 13, 6] },
+      { "shape": "box", "block": "giant_leaf", "min": [-7, 14, 3], "max": [-5, 14, 4] },
+      { "shape": "box", "block": "lampbell", "min": [-3, 14, 3], "max": [-2, 14, 4] },
+      { "shape": "box", "block": "fern", "min": [0, 14, 3], "max": [1, 14, 4] },
+      { "shape": "box", "block": "overgrown_stone", "min": [3, 14, 6], "max": [7, 18, 6] },
+      { "shape": "box", "block": "overgrown_stone", "min": [3, 18, 3], "max": [7, 18, 5] },
+      { "shape": "box", "block": "hanging_root", "min": [4, 15, 4], "max": [4, 17, 4] },
+      { "shape": "box", "block": "lumen_cluster", "min": [6, 17, 4], "max": [6, 17, 4] },
+      { "shape": "box", "block": "mud", "min": [-5, 9, 10], "max": [5, 13, 20] },
+      { "shape": "cylinder", "block": "tar", "center": [0, 15], "y": [11, 13], "radius": 3 }
+    ]
+  },
+  "output": "visual/underground-jungle-set",
+  "steps": [
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "creative", "on": true },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 17.5, 2.5], "yaw": -90, "pitch": -18 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "wood", "hideHud": true },
+    { "op": "teleport", "pos": [-3.5, 16.5, 8.5], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "plants", "hideHud": true },
+    { "op": "teleport", "pos": [5.5, 16.2, 0.5], "yaw": 90, "pitch": 2 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "hanging", "hideHud": true },
+    { "op": "teleport", "pos": [0.5, 18.0, 9.0], "yaw": 90, "pitch": -42 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "tar", "hideHud": true },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "screenshot", "name": "tar_later", "hideHud": true },
+    { "op": "creative", "on": false },
+    { "op": "teleport", "pos": [0.5, 15.7, 15.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "tar_calm" },
+    { "op": "walk", "keys": ["W"], "seconds": 10 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "tar_out" }
+  ]
+}

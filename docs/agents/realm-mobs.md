@@ -152,7 +152,8 @@ Both models' rigs and clips come from `tools/generate-sky-mob-models.py`
   `RaptorMark` (the gust's cone, the boulder's disc) is only what the authoritative attack steers and strikes by. On a
   server the Galeraptor entry's item field is its phase; the client mirror takes it (`MirrorPhase`) and plays the same
   clips, and feathers and rocks
-  mirror as thrown projectiles. `ValidateContent` requires every clip and event above. Zone ladder: the big-zone
+  mirror as thrown projectiles. It is heard by its file's `voice` (the screech, the gust's wind, the feathers) and
+  `RaptorEffects` plays `boulder_burst` where its rock ends. `ValidateContent` requires every clip and event above. Zone ladder: the big-zone
   raptor is a zone 8 foe. Tests: the loopback `GameServerTests.AClientSeesTheRaptorsSwoopFeathersAndBoulderAndIsHitOnceByEach`;
   `visual-examples/raptor-attacks.json` films each attack and `raptor-fight-sword.json` / `raptor-fight-bow.json`
   a whole fight (`VOXEL_TIME=147`).
@@ -779,7 +780,7 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
 
 ### Dinosaurs
 
-Three kinds of the jungle below, `Entities/Dinosaurs/` on the wild animals' base (`Animal`, rows of `WildlifeSpecies`; budgets,
+Three kinds of the underground jungle, `Entities/Dinosaurs/` on the wild animals' base (`Animal`, rows of `WildlifeSpecies`; budgets,
 saves, mirrors and taming as in "Wildlife" in `entities.md`), home tier 2, tuning in `RaptorConfig`, `PterodactylConfig` and
 `TriceratopsConfig`. Which kinds are dinosaurs is data: the entity file's `"dinosaur": true` (`EntityType.IsDinosaur`). All drop
 `raw_dinosaur_meat` (a campfire makes `cooked_dinosaur_meat`, a drying rack dried meat) and `hide`. Each is hit in parts:
@@ -815,8 +816,9 @@ client's own (`WildlifeCallSet`). They are synthesized in `tools/sfx-patches`.
 **Spawns** (`Simulation/Dinosaurs/DinosaurSpawns`, `DinosaurSpawnConfig`): a share of the underground wildlife turns looks for open,
 level, dry floor out of everybody's sight, **`Choose` decides which dinosaur comes** (the one place for it, so what replaces some of
 them belongs there), and its group is set down: never a second group of a kind within `CrowdRadiusBlocks`, never more than
-`MaxNearby` of them all. Where they live is one predicate, `DinosaurSpawns.IsJungleBelowFloor`, which is **false everywhere until
-the world has the jungle below**: until then they come only from the `spawn` op, `/spawn` and DevStudio.
+`MaxNearby` of them all. They live in the underground jungle: the player stands in it (`UnderJungleLand.Contains`), and every
+one is set on its open ground, off the water, tar and mud (`DinosaurSpawns.IsJungleBelowFloor`, over `UnderJungleLand.IsOpenGround`).
+Their turn comes before the insects' (`InsectSpawns`).
 
 Tests: `DinosaurTests` (one core rule each), `TamingTests` (the chests of a mount). `visual-examples/dinosaurs.json`
 (`VOXEL_TIME=147`, flat test world) films all three, a pack hunt, dives, a charge into a wall and a ride.

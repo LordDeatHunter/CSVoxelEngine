@@ -17,6 +17,7 @@ using VoxelEngine.Effects.Climate;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Graphics;
 using VoxelEngine.Interaction;
+using VoxelEngine.Mires;
 using VoxelEngine.Particles;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen.Features;
@@ -109,6 +110,9 @@ public sealed record BlockType
 
     // The top share of the cell a player body sinks into (0 = a plain collider), see SinkLayer.
     internal static float[] SinkById = new float[256];
+
+    // How the block swallows a body (quicksand, deep mud); null is ordinary ground, see MireRules.
+    internal static MireProfile?[] MireById = new MireProfile?[256];
 
     // Whether the block stops a line of sight (a punch, a throw check); a plant never does.
     internal static bool[] BlocksSightById = new bool[256];
@@ -218,7 +222,7 @@ public sealed record BlockType
     internal static bool[] FallsById = new bool[256];
 
     // The blocks the palette sweeps look for (PaletteSweep): every power block, every part of a multiblock whose anchor
-    // is one, every pipe, every lantern (LanternManager). A chunk holding one joins its map's sweep index (ChunkMap.Swept) as the id is written
+    // is one, every pipe, every lantern (LanternManager), every wasp nest's heart (WaspNests). A chunk holding one joins its map's sweep index (ChunkMap.Swept) as the id is written
     internal static bool[] SweptById = new bool[256];
 
     /// <summary>String id: the block's file name under <c>assets/data/blocks</c>.</summary>
@@ -306,6 +310,10 @@ public sealed record BlockType
 
     /// <summary>What the block hatches when it breaks (a spider egg sac's spiders), or null for nearly every block.</summary>
     public Content.Blocks.HatchProfile? Hatch { get; init; }
+
+    /// <summary>How many wasps live in the block (a paper nest's heart), 0 for another part of a nest, null for any other
+    /// block.</summary>
+    public int? WaspNest { get; init; }
 
     /// <summary>Whether the <see cref="Tools"/> gate refuses hits from the wrong tool kind or a
     /// tool below the required power; false lets any tool or bare hand mine it.</summary>
@@ -912,6 +920,10 @@ public sealed record BlockType
     /// (<see cref="DoubleDoor"/>).</summary>
     public bool SideHinged { get; init; }
 
+    /// <summary>Sound group of an <see cref="Openable"/> block that only flips (its <c>open.sfx</c>: a crate's lid), null
+    /// for silence.</summary>
+    public string? OpenSfx { get; init; }
+
     /// <summary>Whether a placement faces this <see cref="HasHorizontalFacing"/> block along the
     /// placing player's horizontal look (stairs); see <see cref="Placement.LookFacing"/>.</summary>
     public bool FacingFromLook { get; init; }
@@ -1044,8 +1056,11 @@ public sealed record BlockType
     /// <summary>Whether a petrified thing in this fluid turns back (<c>flow.restores</c>, see <see cref="Restores"/>).</summary>
     public bool FluidRestores { get; init; }
 
-    /// <summary>The sRGB 0..1 fog an eye under this opaque fluid sees (<c>flow.eyeFog</c>: lava, oil); null for
-    /// water, whose underwater look is its own.</summary>
+    /// <summary>How the block swallows a body (<c>mire</c>), or null for ordinary ground; see <see cref="MireOf"/>.</summary>
+    public MireProfile? Mire { get; init; }
+
+    /// <summary>The sRGB 0..1 fog an eye under this opaque fluid (<c>flow.eyeFog</c>: lava, oil) or mire
+    /// (<c>mire.eyeFog</c>) sees; null for water, whose underwater look is its own.</summary>
     public Vector3? EyeFog { get; init; }
 
     /// <summary>Block id this fluid becomes on touching <see cref="HardensTouchingId"/>;
@@ -1254,6 +1269,10 @@ public sealed record BlockType
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static float MovementSpeedOf(ushort blockId) => MovementSpeedById[blockId];
+
+    /// <summary>How the block swallows a body that steps on it (<see cref="Mires.MireRules"/>), or null for any other
+    /// block.</summary>
+    public static MireProfile? MireOf(ushort blockId) => MireById[blockId];
 
     /// <summary>The fastest a player body overlapping the block falls (a cobweb), or 0 when it holds no fall.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

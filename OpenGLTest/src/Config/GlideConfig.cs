@@ -32,6 +32,12 @@ public static class GlideConfig
     /// <summary>The bank of the drawn glider at its fullest, in degrees.</summary>
     public const float BankDegrees = 22f;
 
+    /// <summary>How fast a parachute's drift eases toward where the movement keys steer it, and back to straight down.</summary>
+    public const float ParachuteSteerRate = 2.2f;
+
+    /// <summary>The share of the full bank a parachute leans at, drifting sideways at its full pace.</summary>
+    public const float ParachuteLeanShare = 0.5f;
+
     /// <summary>Seconds after a fold before it opens again.</summary>
     public const float ReopenSeconds = 0.4f;
 

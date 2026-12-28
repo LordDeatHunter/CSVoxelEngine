@@ -63,7 +63,12 @@ public abstract class Mob
         Lava: !IsFireProof && !Type.LavaProof,
         Fire: !IsFireProof && !Type.Immune.Contains(RegionDanger.BurningEffect),
         Water: Type.WeakTo.Contains(MobWater.SoakedEffect),
-        Thorns: !IsAmbient && !Type.ThornProof);
+        Thorns: !IsAmbient && !Type.ThornProof,
+        Mire: SinksInMire);
+
+    /// <summary>Whether quicksand and deep mud take this body in (<see cref="Mires.MireRules"/>). False by default: a body
+    /// with a motion of its own (a slime, a worm) stands on them as on any ground.</summary>
+    protected virtual bool SinksInMire => false;
 
     /// <summary>The status effect of deep cold: what frost spells, frost bites and rimesteel leave.</summary>
     public const string FrostEffect = "frostburn";
@@ -529,6 +534,10 @@ public abstract class Mob
     /// (<see cref="WaterSplash.Track"/>); cosmetic, so a server never steps it.</summary>
     public WaterSplashTracker Splash { get; } = new();
 
+    /// <summary>The mob's memory of the mire it is in (<see cref="Mires.MireEffects"/>); cosmetic, like
+    /// <see cref="Splash"/>.</summary>
+    internal Mires.MireTracker MireTrack { get; } = new();
+
     /// <summary>
     /// Advances what only the eye sees of this mob (a spider's legs finding their footholds), once a frame from
     /// the world's effects pass; never on a server. <paramref name="chunks"/> is null where there is no world (a
@@ -592,8 +601,8 @@ public abstract class Mob
     internal virtual void Nudge(Vector3 delta, ChunkManager chunks)
     {
         var half = new Vector3(BodyHalfExtent, BodyHalfHeight, BodyHalfExtent);
-        if (delta.X != 0f) Position = BoxSweep.MoveOnAxis(Position, delta.X, 0, half, chunks, out _);
-        if (delta.Z != 0f) Position = BoxSweep.MoveOnAxis(Position, delta.Z, 2, half, chunks, out _);
+        if (delta.X != 0f) Position = BoxSweep.MoveOnAxis(Position, delta.X, 0, half, chunks, out _, sinks: SinksInMire);
+        if (delta.Z != 0f) Position = BoxSweep.MoveOnAxis(Position, delta.Z, 2, half, chunks, out _, sinks: SinksInMire);
     }
 
     /// <summary>

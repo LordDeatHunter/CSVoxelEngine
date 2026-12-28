@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Mires;
 using VoxelEngine.Simulation;
 
 namespace VoxelEngine.Player;
@@ -34,13 +35,17 @@ public static class PlayerBodyProbe
     /// Whether the body stands on something: the body box lowered by
     /// <see cref="NetworkConfig.NetGroundProbeBlocks"/> collides under the player-body rule
     /// (<see cref="BodyCollision.BodyCollides"/>), or its feet stand in a sink block's soft layer
-    /// (<see cref="SinkLayerTop"/>), which the client's physics treats as ground while the body
-    /// sinks through it. A body already inside a solid reads grounded too, so a buried player is
+    /// (<see cref="SinkLayerTop"/>) or a mire (<see cref="MireAt"/>), which the client's physics treats as ground
+    /// while the body sinks through it. A body already inside a solid reads grounded too, so a buried player is
     /// never billed a fall.
     /// </summary>
     public static bool Grounded(Vector3 eye, ChunkManager chunks) =>
         BodyCollision.BodyCollides(eye - new Vector3(0f, NetworkConfig.NetGroundProbeBlocks, 0f), chunks)
-        || SinkLayerTop(eye, chunks) != null;
+        || SinkLayerTop(eye, chunks) != null || MireAt(eye, chunks) != null;
+
+    /// <summary>The mire (<see cref="MireContact"/>: quicksand, deep mud) the body is sunk in, or null.</summary>
+    public static MireContact? MireAt(Vector3 eye, ChunkManager chunks) =>
+        MireContact.Of(eye - new Vector3(0f, Camera.EyeHeight, 0f), PlayerPhysics.PlayerRadius, PlayerPhysics.PlayerHeight, chunks);
 
     /// <summary>
     /// Whether the body could have touched down within <paramref name="reach"/> blocks below this
@@ -162,9 +167,49 @@ public static class PlayerBodyProbe
     }
 
     /// <summary>Whether what the body is in holds its fall, so a fall tracker forgets the drop so far: a block with a
-    /// fall speed (<see cref="FallCap"/>, a cobweb) or one it climbs (<see cref="OnClimbable"/>, a rope).</summary>
+    /// fall speed (<see cref="FallCap"/>, a cobweb), a mire it plunges into or one it climbs (<see cref="OnClimbable"/>, a
+    /// rope).</summary>
     public static bool HoldsFall(Vector3 eye, ChunkManager chunks) =>
-        FallCap(eye, chunks) > 0f || OnClimbable(eye, chunks);
+        FallCap(eye, chunks) > 0f || OnClimbable(eye, chunks) || MireAt(eye, chunks) != null;
+
+    /// <summary>
+    /// Movement speed multiplier from the pass-through blocks the body overlaps: the smallest
+    /// <see cref="BlockType.MovementSpeedOf"/> among them, or 1 when none. A block with a positive movement speed does not
+    /// collide (<see cref="BodyCollision.BodyCollides"/>) but slows a walk through it (leaves, a cobweb, a mire).
+    /// </summary>
+    public static float MoveFactor(Vector3 eye, ChunkManager chunks)
+    {
+        var feet = eye.Y - Camera.EyeHeight;
+        var min = new Vector3(eye.X - PlayerPhysics.PlayerRadius, feet, eye.Z - PlayerPhysics.PlayerRadius);
+        var max = new Vector3(eye.X + PlayerPhysics.PlayerRadius, feet + PlayerPhysics.PlayerHeight,
+            eye.Z + PlayerPhysics.PlayerRadius);
+        VoxelCoords.CellRange(min, max, out var minX, out var minY, out var minZ, out var maxX, out var maxY, out var maxZ);
+        var factor = 1f;
+        for (var x = minX; x <= maxX; x++)
+        for (var y = minY; y <= maxY; y++)
+        for (var z = minZ; z <= maxZ; z++)
+        {
+            var speed = BlockType.MovementSpeedOf(chunks.GetBlockGlobal(x, y, z));
+            if (speed > 0f && speed < factor) factor = speed;
+        }
+        return factor;
+    }
+
+    /// <summary>The slipperiest friction of the ground under the body's footprint, the default over none.</summary>
+    public static float GroundFriction(Vector3 eye, ChunkManager chunks)
+    {
+        var y = MathUtils.FloorToInt(eye.Y - Camera.EyeHeight - 0.02f);
+        FootprintCells(eye, out var minX, out var minZ, out var maxX, out var maxZ);
+        var friction = float.PositiveInfinity;
+        for (var x = minX; x <= maxX; x++)
+        for (var z = minZ; z <= maxZ; z++)
+        {
+            var id = chunks.GetBlockGlobal(x, y, z);
+            if (BlockType.IsSolidCell(id, chunks.GetStateGlobal(x, y, z)))
+                friction = MathF.Min(friction, BlockType.FrictionOf(id));
+        }
+        return float.IsFinite(friction) ? friction : BlockType.DefaultFriction;
+    }
 
     // The block columns the body's footprint covers
     private static void FootprintCells(Vector3 eye, out int minX, out int minZ, out int maxX, out int maxZ)
@@ -241,6 +286,16 @@ public static class PlayerBodyProbe
         if (chunks.TryGetCell(x, y, z, out var id, out _) && BlockType.IsFluid(id)) fluid = id;
         return true;
     }
+
+    /// <summary>Whether the eye is under a fluid (<see cref="EyeInFluid"/>) or a mire, and which block covers it: what the
+    /// view shows.</summary>
+    public static bool EyeCovered(Vector3 eye, ChunkManager chunks, out ushort cover) =>
+        MireContact.Covers(eye, chunks, out cover) || EyeInFluid(eye, chunks, out cover);
+
+    /// <summary>Whether the body cannot breathe where its eye is, so its air runs out: under a fluid that does not burn it, or
+    /// under a mire. The one drowning rule, read by singleplayer and the server.</summary>
+    public static bool CannotBreathe(Vector3 eye, ChunkManager chunks) =>
+        EyeCovered(eye, chunks, out var cover) && !BurningFluid.Is(cover);
 
     /// <summary>
     /// Whether any cell of the body box holds a burning fluid (a fluid with a light emission:

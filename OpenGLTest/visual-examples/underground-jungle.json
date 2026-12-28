@@ -1,0 +1,56 @@
+{
+  // The underground jungle (docs/agents/biomes.md, "The underground jungle"): VOXEL_SEED=1337 (the default), VOXEL_TIME=147, about four
+  // minutes; once more with VOXEL_RENDERER=vulkan. Shots land in visual/underground-jungle/.
+  // wide: a hall end to end in its own haze. bright: a section under many glowing clusters. narrow_mouth, narrow_way: the way at
+  // (3732, -108, 807), nine blocks high. river_fall, river_fall_side: a river going over a terrace at (3960, -100, 814) and (3964, -112, 920).
+  // roof_fall: water from the roof at (3793, -118, 766). large_tree, large_tree_low: duskfigs at (3951, -97, 794) and (3822, -107, 784).
+  // tar_pit at (3765, -115, 774) and mud_pit at (3752, -115, 789). locate: the /locate answer. wide_visor: the first shot again
+  // through the night vision visor.
+  "output": "visual/underground-jungle",
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [3784.5, -97.5, 799.5], "yaw": 75, "pitch": -6 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "wide", "hideHud": true },
+    { "op": "chat", "action": "type", "text": "/locate underground_jungle" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "locate" },
+    { "op": "teleport", "pos": [3826.5, -104.5, 832.5], "yaw": 165, "pitch": -6 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "bright", "hideHud": true },
+    { "op": "teleport", "pos": [3732.5, -104.5, 807.5], "yaw": 0, "pitch": -4 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "narrow_mouth", "hideHud": true },
+    { "op": "teleport", "pos": [3750.5, -103.5, 803.5], "yaw": 45, "pitch": -6 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "narrow_way", "hideHud": true },
+    { "op": "teleport", "pos": [3967.5, -94.5, 826.6], "yaw": -120, "pitch": -20 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "river_fall", "hideHud": true },
+    { "op": "teleport", "pos": [3951.0, -106.5, 916.9], "yaw": 15, "pitch": -20 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "river_fall_side", "hideHud": true },
+    { "op": "teleport", "pos": [3779.4, -103.5, 752.4], "yaw": 45, "pitch": -11 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "roof_fall", "hideHud": true },
+    { "op": "teleport", "pos": [3929.0, -80.5, 781.5], "yaw": 30, "pitch": -14 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "large_tree", "hideHud": true },
+    { "op": "teleport", "pos": [3809.5, -90.5, 807.0], "yaw": -60, "pitch": -12 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "large_tree_low", "hideHud": true },
+    { "op": "teleport", "pos": [3763.7, -109.5, 767.7], "yaw": 75, "pitch": -36 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "tar_pit", "hideHud": true },
+    { "op": "teleport", "pos": [3750.9, -110.5, 783.7], "yaw": 75, "pitch": -34 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "mud_pit", "hideHud": true },
+    { "op": "teleport", "pos": [3784.5, -97.5, 799.5], "yaw": 75, "pitch": -6 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "give", "block": "item/night_vision_goggles", "count": 1 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "wide_visor", "hideHud": true }
+  ]
+}

@@ -17,11 +17,13 @@ using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Igloos;
+using VoxelEngine.WorldGen.Mires;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.RailTunnels;
 using VoxelEngine.WorldGen.Ranges;
+using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Sky.Ground;
@@ -35,6 +37,7 @@ using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
 using VoxelEngine.WorldGen.Structures.Dungeons;
 using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Structures.Citadels;
+using VoxelEngine.WorldGen.UnderJungle;
 using VoxelEngine.WorldGen.Wetlands;
 
 namespace VoxelEngine.WorldGen;
@@ -271,6 +274,8 @@ internal static class ChunkTerrainFill
         }
         // A desert salt flat's pan and its crusts, before the flora, which keeps to the sand
         SaltFlats.Stamp(blocks, worldX0, lowerBoundY, worldZ0);
+        // Quicksand and deep mud, in ground no carver opens any more; nothing below plants or lays anything on them
+        MirePits.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.Mud);
 
         // After the sea: flooded cells are water, not air, so only dry cave floors pond lava
@@ -508,16 +513,15 @@ internal static class ChunkTerrainFill
         }
         timer?.Mark(Stage.DesertSinkholes);
 
-        // The jungle groves: forested caverns deep under the jungle, dug and dressed whole after every natural stamp,
-        // so nothing grows over their floor or fills their pond. Dynamic only
-        if (JungleGroveConfig.Enabled && WorldSeed.Profile == WorldGenProfile.Dynamic
-            && Admits(stampGates, JungleGroves.WriteBand(neighborhoodMaxHeight), lowerBoundY))
+        // The underground jungle: the great forested cavern land, dug and dressed whole after every natural stamp, so nothing
+        // grows over its floor or fills its rivers, and before the dens and the rooms, which keep clear of it. Dynamic only
+        if (UnderJungleLand.Active && Admits(stampGates, UnderJungleStamp.WriteBand(), lowerBoundY))
         {
             var state = chunk.StateArray;
-            JungleGroves.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
+            UnderJungleStamp.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
             chunk.StateArray = state;
         }
-        timer?.Mark(Stage.JungleGroves);
+        timer?.Mark(Stage.UnderJungle);
 
         // The spider dens: a webbed cavern and its cracks into the caves around, after the cave palette (the cavern's walls
         // keep their cave's rock) and before the underground ruins, whose sealed rooms keep their walls where they meet one
@@ -576,6 +580,14 @@ internal static class ChunkTerrainFill
         {
             var state = chunk.StateArray;
             RailTunnelStamp.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        // The wasps' paper nests under the ceilings and crowns of the insects' home, once nothing digs there any more; cave
+        // life, so a lake plan's probe skips it
+        if (generateLakes)
+        {
+            var state = chunk.StateArray;
+            WaspNestPlacement.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.RailTunnels);
@@ -654,6 +666,11 @@ internal static class ChunkTerrainFill
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.BeachProps);
+
+        // Before the jungle's own bushes and cover, which leave the river country's ground to it
+        if (JungleRivers.Active && Admits(stampGates, RiverCountryFlora.WriteBand(column), lowerBoundY))
+            RiverCountryFlora.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
+        timer?.Mark(Stage.RiverCountry);
 
         if (WorldSeed.Profile == WorldGenProfile.Dynamic
             && Admits(stampGates, JungleBushGenerator.WriteBand(column), lowerBoundY))

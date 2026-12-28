@@ -9,7 +9,7 @@ Entities (mobs) are data-driven like blocks: `assets/data/entities/<name>.json` 
 can hit needs a description), an `hp` pool (optional: an entity with none has no health pool, `EntityType.MaxHealth` 0,
 and the `Mob` constructor refuses it), an optional `loot` table rolled on death, an optional `fireProof`
 (`EntityType.FireProof`: fire of any kind does nothing to it, see "Fire and water" below; it implies `burning` in `immune` and `lavaProof`; every creature of hell or made of fire sets it), an optional `lavaProof`
-(`EntityType.LavaProof`: lava alone never burns it; the training dummy), an optional `thornProof` (`EntityType.ThornProof`: a block whose `contactDamage` has `hurtsMobs`, i.e. thorns, neither hurts it nor gives it its effect; every Lost Garden mob and boss sets it), an optional `weakTo` list of status effects that bite it `MobConfig.WeaknessDamageFactor` times as hard (`EntityType.WeakTo`, read by `Mob`'s effect tick; names checked against the loaded effects like `immune`; the mummy's and the pharaoh's `burning`; the magmaborn's `soaked`, which makes water itself hurt it), an optional `toolDamage` map of item tag to factor on every blow dealt with such an item (`EntityType.ToolFactor`, applied in `MobStrikes.StrikeMob`; tags checked against the loaded tags; with `toolSfx`, the sound of a favored blow; the forest ent's `axe` 3.5), an optional `foliage` (`EntityType.Foliage`, `FoliagePaint`: `paint`, the sRGB green its skin's leaves are painted in, and `parts`, the model groups that are all leaves, drawn in the foliage tint of the column the mob stands in; refused on `variants`; the forest ent's), an optional `arrowProof` (`EntityType.ArrowProof`: a bow's plain arrow glances off unhurt, `ThrowAction.GlancesOff`) and `effectProof` (`EntityType.EffectProof`: a spell led by an effect in `immune` does no damage either, `Mob.ShrugsOff`; both the woken statue's), an optional `ambient` (`EntityType.Ambient`, `Mob.IsAmbient`: pure ambience, see "Critters"; refused with a `loot` table), an optional `fixture` (`EntityType.Fixture`, `Mob.IsFixture`: a thing players set up that only counts as a mob to be hit, see "Training dummy"), an optional `miniboss` (`EntityType.IsMiniboss`, see "Minibosses" below), an optional `platform`
+(`EntityType.LavaProof`: lava alone never burns it; the training dummy), an optional `thornProof` (`EntityType.ThornProof`: a block whose `contactDamage` has `hurtsMobs`, i.e. thorns, neither hurts it nor gives it its effect; every Lost Garden mob and boss sets it), an optional `mireProof` (`EntityType.MireProof`: quicksand and deep mud are solid ground to it, see "Fire and water"; the natives of the desert, the swamp and the jungle and whatever is rooted; ambient critters and fixtures are proof without it, and flyers, crawlers, slimes and the sandworm never sink), an optional `weakTo` list of status effects that bite it `MobConfig.WeaknessDamageFactor` times as hard (`EntityType.WeakTo`, read by `Mob`'s effect tick; names checked against the loaded effects like `immune`; the mummy's and the pharaoh's `burning`; the magmaborn's `soaked`, which makes water itself hurt it), an optional `toolDamage` map of item tag to factor on every blow dealt with such an item (`EntityType.ToolFactor`, applied in `MobStrikes.StrikeMob`; tags checked against the loaded tags; with `toolSfx`, the sound of a favored blow; the forest ent's `axe` 3.5), an optional `foliage` (`EntityType.Foliage`, `FoliagePaint`: `paint`, the sRGB green its skin's leaves are painted in, and `parts`, the model groups that are all leaves, drawn in the foliage tint of the column the mob stands in; refused on `variants`; the forest ent's), an optional `arrowProof` (`EntityType.ArrowProof`: a bow's plain arrow glances off unhurt, `ThrowAction.GlancesOff`) and `effectProof` (`EntityType.EffectProof`: a spell led by an effect in `immune` does no damage either, `Mob.ShrugsOff`; both the woken statue's), an optional `ambient` (`EntityType.Ambient`, `Mob.IsAmbient`: pure ambience, see "Critters"; refused with a `loot` table), an optional `fixture` (`EntityType.Fixture`, `Mob.IsFixture`: a thing players set up that only counts as a mob to be hit, see "Training dummy"), an optional `miniboss` (`EntityType.IsMiniboss`, see "Minibosses" below), an optional `platform`
 (`EntityType.IsPlatform`, `Mob.IsPlatform` while it lives: a player stands on top of its body box and lands there softly, see "Sky jellyfish"), an optional `emissive`
 strength (`EntityType.Emissive`: the skin glows where its required mask `assets/textures/entities_emissive/<model file
 name>.png`, the skin's size, says - molten veins, eyes, crystals; `EntityLoader.ParseEmissive`, refused on `variants`;
@@ -141,7 +141,7 @@ from the origin (0 inside `RegionStarterRadiusBlocks`, 1, 2 past `RegionMidRadiu
 `recipes-and-metalworks.md`, "Progression pacing": the desert and the taiga 1, the jungle 2, the frozen and charred lands
 3, every other 0) and the depth (any cave 1, from cave difficulty tier
 `RegionDeepCaveTier` 2, within `RegionBarrierMarginBlocks` of the barrier 3; read through `CaveDifficulty.TierAt`, so the
-caves keep one scale). The tier scales `Mob.MaxHealth` and every blow the managers bill (`Mob.DangerDamage`) by
+caves keep one scale); the insects' home is `WaspConfig.HomeDangerTier` whatever its depth. The tier scales `Mob.MaxHealth` and every blow the managers bill (`Mob.DangerDamage`) by
 `RegionDanger.Multiplier`. Cave, hell, sky, tower and boss mobs keep their own scaling.
 
 **Champions** (CB-6; they replace the elites). Any hostile kind but a boss may spawn a champion (a kind whose `attitude` is not hostile, every neutral animal
@@ -188,6 +188,17 @@ landing on it plays in place of a block's landing sound, already under a hop (`L
 `AudioConfig.LandPlatformMinDropBlocks`): the sky jellyfish's `jelly_bounce`. A mob's own landing from a height plays
 the landed-on block's `landSfx` (`Mob.TryTakeDryLanding`, `Mob.LandsAudibly`; see `landSfx` in
 `content-blocks-items.md`).
+
+**Mob voices** are data too: an entity file's optional `voice` object (`VoiceDefinition`, compiled by `Content/VoiceParser`
+into `EntityType.Voice`, an `EntityVoice`), every part optional:
+`"idle": {"sfx", "every": [shortest, longest], "range", "volume"}` is called now and then from the nearest waking one within
+`range` blocks; `"hum": {"sfx", "range", "volume"}` is a loop held round each (its group's clip must be a seamless loop); and
+`"clips": {"<clip>": {"sfx", "event", "at", "volume"}}` plays a group when that action clip passes `at` seconds, counted from
+its start or from its timeline `event` (negative is before it). A clip or event the model lacks refuses the file, a group
+without clips warns and stays silent. `Entities/Voices/MobVoices` plays them from the clips the bodies on this side run
+(`EntityAnimator.Action`/`ActionSeconds`/`ActionCount`, never consuming an event), so a client hears its mirrors with nothing
+sent and a server builds none. Voices so far: yeti, frost stalker, frost wisp, vulture, giant scarab, galeraptor, mummy, sky
+jellyfish. The older calls (`WildlifeCallSet`, `SkeletonRattle`) are still wired in code; `Audio/WorldVoices` ticks them all.
 
 **Boss music.** An entity file's `music` names a track of `assets/sfx/music` (`EntityType.Music`; an unknown one warns and is
 none). `Audio/BossMusic` plays the track of the nearest boss that fights within its `BossBarRange`
@@ -276,7 +287,7 @@ the limit, or one of the world's burning stations (`ChunkManager.ManMadePointLig
 that are not voxel light: `StationPointLights` over the campfires, kilns and bloomeries, set
 by `World`; null on a test world) treated as a torch (`MobSpawner.StationLightEmission`). The cave,
 sky and hell searches use the same rule. The surface search and `TryScanFloor` also refuse a
-floor that would hurt an ordinary mob: lava, fire, a lit campfire or thorns on it (`HarmProbe.IsHarmfulGround`). A mob
+floor that would hurt an ordinary mob: lava, fire, a lit campfire, thorns on it or quicksand and deep mud (`HarmProbe.IsHarmfulGround`). A mob
 that is out and about keeps off such ground and off long drops by itself (see "Keeping out of harm").
 
 The first entity is the **slime** (`Slime` + `Simulation/SlimeManager.cs`), owned by `World`. It hops
@@ -566,6 +577,9 @@ clients mirror the bodies. Other water closes nothing: mobs float and do not dro
 - **In harm already** (shoved, or the ground caught fire): it makes for the nearest good ground, through harm where it must,
   whatever else it wanted, and keeps to that ground until it stands there: a leap out does not turn back in the air.
   Knockback itself is not softened.
+- **Quicksand and deep mud** (`MobHarm.Mire`, `Mob.SinksInMire`): a walking mob that is not `mireProof` goes round it like any harm, and
+  one shoved in sinks by the player's own rule (`MireRules`, "Quicksand and deep mud" in `player-systems.md`), slowed, and works its
+  way up the bank as it makes for good ground; with its head under it suffocates.
 - **Rushes** (`RiggedMob.IsCommitted`: the scarab's and the moss boar's charge) stop at the edge but do not bend; a leap or
   a pounce in the air is not steered.
 - **Other movers**: a slime asks where its next hop may land (`HazardSteering.Landing`) and sits it out when nowhere; a
@@ -779,6 +793,34 @@ take a new species from it instead of naming it; adding one means a class (or a 
   so it flies through a corpse bloom's cloud unharmed. A player within `DragonflyNoticeRangeBlocks` is
   prey: it holds itself over their head and darts in its `bite` clip, biting whoever is within `DragonflyBiteReach`
   at the impact. On the ground it plays `perch`. Its four swept wings have cutout cells on a 256×256 skin. Riding one is a later task (`plans/TODO.md`).
+- **Giant Wasp** (`GiantWasp`, `giant_wasp.json`, hp 34, `homeTier` 2, tuning in `WaspConfig`, net kind 200 since protocol
+  261): a neutral flyer the size of the dragonfly that never lands. It drifts about its paper nest (`Home`) and minds nobody
+  until it or its nest is hurt (`Provoke`, for `AngerSeconds`). Angry, it circles its quarry at a radius and height of its own,
+  turns round when a wall holds it up, dives at the chest once its cooldown is over and the line is clear, starts `sting` within
+  `StingStartBlocks` and stings whoever is within `StingReach` at `impact` (`StingDamage` and the `poison` effect for
+  `StingPoisonScale` of its time, `Animal.StrikeEffectScale`), then backs off for `BackOffSeconds`. It lets go of one who is
+  dead or `LeashBlocks` from its nest and flies home; one that cannot get home within `LostSeconds` fades, and its nest lets it
+  out again. Its buzz is the locusts' clip at a lower pitch, higher and louder from an angry one (`WaspBuzz`, in
+  `WildlifeCallSet`): each side plays its own for the nearest few, the anger read off the mirrored posture
+  (`FlyingAnimal.IsChasing`). Drops wings and stingers, both for flint arrows.
+  **Paper nests** (`Simulation/Nests/WaspNests`, authoritative worlds only). A nest is its heart, the block with the opening,
+  whose `waspNest` flag says how many wasps live in it (`wasp_nest` 2, the one-block nest; `wasp_nest_mouth` 5, in the
+  `nest` structures two and three blocks across); every other part is `waspNest` 0. Every `NestCheckSeconds` it finds the hearts
+  in the loaded chunks within `NestWakeBlocks` of a player (the palette sweep index, `BlockType.SweptById`) and lets half their
+  wasps out while the wildlife budget has room. All of them come out, past the budget, after whoever lands a blow on any part
+  (`WaspNests.Hit`, called by `LeftClickAction` in singleplayer, `SharedBreaks.Landed` on a server, `ThrowAction` for a throw or
+  an arrow, `BlockEditor.RemoveBlock` for a break), after somebody who stays within `LingerBlocks` for `LingerSeconds`, and when a
+  wasp within `AlarmRangeBlocks` is struck. A lit campfire or a burning block up to `SmokeReachBlocks` under the heart keeps them
+  calm. **Saves:** a nest's own wasps are never saved as mobs (`WorldPersistence`); `stations.json` keeps only how many a nest
+  has lost and since when (`WaspNests`), one coming back every `NestRefillSeconds`, so a save neither loses nor doubles
+  one. The wasps of a broken nest have no home and are saved like any animal. Tests: `WaspNestsTests`.
+  `visual-examples/giant-wasps.json` (`VOXEL_TIME=147`, a flat test world) films all of it.
+- **The insects' home** (`WorldGen/InsectHome.Contains`): the one predicate for "is this cell in the underground jungle".
+  It asks the land itself (`UnderJungleLand.Contains`). Where it is true, most
+  underground wildlife turns are a centipede's or a dragonfly's (`InsectSpawns`), the cave spawner treats the floor like a
+  spider den's (`CaveMobManager.UpdateSpawning`, at least cave tier `HomeCaveTier`), nests hang from ceilings and crowns
+  (`WaspNestPlacement`, a pure function of the chunk that never leaves it), and the danger tier is `HomeDangerTier`, beside the
+  sandworm. On the surface the centipede is a rare find (`CentipedeSpawnWeight`).
 - **Deer** (`Deer`): watches a player inside `DeerAlertRangeBlocks` (its `alert` clip once), bolts from one inside
   `DeerFleeRangeBlocks` or one that hurts it for `DeerFleeSeconds` at `DeerRunSpeed`, veering so a herd scatters;
   grazes when left alone. It never attacks.
@@ -896,12 +938,11 @@ take a new species from it instead of naming it; adding one means a class (or a 
   - The stalker's skin, the wisp's embedded skin and glow mask and the bolt sprite are repaints by
     `tools/generate-frost-lands-art.py` (`USER_TODO.md`).
   - `visual-examples/yeti-scale.json`, `yeti-ranged.json`, `yeti-melee.json`,
-    `frost-mobs.json`, `frost-mobs-hunt.json`. Known gaps: borrowed sounds (the dire boar's voice for the yeti and
-    the stalker, the fire mobs' for the wisp, `land_stone`/`break_stone` for the slam and the boulder). Wanted:
-    yeti roar, hurt, death and slam thud, a boulder's ice shatter, a stalker snarl, a wisp hum and bolt.
+    `frost-mobs.json`, `frost-mobs-hunt.json`. Their sounds are their files' `voice` and
+    `yeti_roar`, `yeti_slam` and `frost_boulder_burst`, which `FrostMobEffects` plays with the shows.
 - **Drops.** Each species has a loot table of its own name (`WildlifeDropTests`): raw venison and hide from the
   deer; raw boar meat, hide and sometimes a tusk from the boar; a pile of all three plus its trophy `dire_tusk`
-  from the dire boar; feathers from the crow; a native 32×32 wing from the dragonfly; ember shards and sometimes a hide from the fire salamander; a `wisp_ember` more often than not from the fire wisp (three make the wisp charm). The meats cook on a campfire into food
+  from the dire boar; feathers from the crow; a native 32×32 wing from the dragonfly; a wing or two and sometimes a stinger from the giant wasp; ember shards and sometimes a hide from the fire salamander; a `wisp_ember` more often than not from the fire wisp (three make the wisp charm). The meats cook on a campfire into food
   that heals (`heals`), a hide is scraped, salted and tanned into the leather that cuts the leather set (see
   "Leatherworking"),
   a feather fletches six arrows where a bone makes four, and a tusk splits into bone.
@@ -981,7 +1022,7 @@ and a `ServerPlayer`'s real health) is circled the same way; under `DiveHealthFr
 stoops from within `DiveRange` (posture bit `Diving`, the `dive` clip, `DiveSpeedFactor`) and rakes at the `rake`
 clip's `impact` (`RakeDamage`), pecks on the ground (`PeckDamage`), each on its `Strike*Seconds` clock. A healthy
 player is left alone. **Hit**, it fights back at whoever hit it for `AngerSeconds`, healthy or not. It drops feathers
-and sometimes a bone, and uses the crow's sounds until it has its own. A mirror reads the perch, the circle and the
+and sometimes a bone. It croaks now and then and screeches with the rake (its `voice`). A mirror reads the perch, the circle and the
 dive from the posture byte and plays the counted actions (rake, peck, feed, takeoff, land, flap) from the attack
 count, like every animal.
 
@@ -1240,7 +1281,7 @@ false and `Ignores` true for everybody, so they only wander (a flyer between wan
 They keep **their hours** (`WildlifeSpecies.HoursOf`, `CritterHours`, `CritterHoursRule.Admits` against the night factor):
 fireflies by night, butterflies and beetles by day, frogs at any hour; a spawn rule only picks a species in its hours
 (`WildlifeSpawnRule.LivesIn`'s `night`) and `WildlifeManager.IsOutOfHours` (the `RealmMobManager` hook beside the despawn
-radius) fades one out, dropping nothing, once its hours end. A spawn turn that picks a critter places a **group**
+radius) fades one out, dropping nothing, once its hours end. In the underground jungle it is always night (`CritterSpawnRules.NightIn`), so fireflies are out there at any hour. A spawn turn that picks a critter places a **group**
 (`WildlifeSpecies.GroupOf`, within `CritterGroupSpreadBlocks`). Fireflies drift over forest, taiga, jungle, savanna,
 steppe, swamp and mangrove; butterflies over forest, steppe, savanna and jungle; beetles on desert, savanna and forest
 ground; frogs at the waterside (anywhere in the jungle, the swamp and the mangrove). They drop nothing (no loot table) and squish when hit. Their models are authored four
@@ -1447,7 +1488,7 @@ nobody (`Heeds` is false) and hurts nobody. Numbers: `SkyJelly*` in `WildlifeCon
   `Tentacle1..8`, each with a `...Lower`), plus tapered cloud puffs and crown panels on the bell. Clips: `idle`,
   `swim`, `pulse` with `thrust`, `hurt`, `death`.
 - `SkyJellyfishTests`; `visual-examples/sky-jellyfish.json` (`VOXEL_TIME=147`) films the glide, a pulse and a
-  survival drop onto the bell (`land_a..d` follow the landing and the bell's wobble). Known gaps: no sounds; landing
+  survival drop onto the bell (`land_a..d` follow the landing and the bell's wobble). Each pulse is heard (its `voice`). Known gaps: landing
   on it does not dip its body (the wobble is drawn only), and only the viewer's own landing wobbles it (another
   player's is never told to a client; mobs do not stand on platforms); its hurt health bar is drawn at the top of
   the bell, where a rider stands.

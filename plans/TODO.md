@@ -284,7 +284,7 @@ each other, so an entry may be mandatory for every player.
   Decide whether a shaped grid is ever wanted; the current system is deliberately shapeless.
   Parked, not planned — revisit only if content demands it.
 - [ ] **`U-23` · `/locate` ruins and waystones** — P3, S–M.
-  `/locate` finds battle towers, volcanoes, spider dens, jungle groves, outposts and basalt ruins (`StructureLocator.TryFind*`); the other ruins and the waystones are missing. *Hook:* a nearest-site
+  `/locate` finds battle towers, volcanoes, spider dens, the underground jungle, outposts and basalt ruins (`StructureLocator.TryFind*`); the other ruins and the waystones are missing. *Hook:* a nearest-site
   search per kind over `RuinPlacement.TryRollRuin` plus each realm's site rule and
   `WaystonePlacement.TryFind*`. Their site verdicts are not cached and ruin cells are 128 blocks, so
   the ring scan needs a wider cap and the tower's sorted-by-roll-distance order. Hell needs a layer
@@ -341,9 +341,9 @@ each other, so an entry may be mandatory for every player.
   death), item uses, explosions, doors, stations, waystones, splashes and the interface all sound, synthesized from
   `tools/sfx-patches/`. Still open: **ambient mob voices** beyond the crow, boar, duck, camel and skeleton (through
   `WildlifeCallSet`: the scorchback's roll rumble, lunge impact and bask bellow, the fire salamander's hiss, the fire
-  wisp's crackle, the firebolt's cast and impact), **fishing** (cast, bite, reel), a **felled tree's** crash,
-  **status effects** (gained, ticking, worn off), the **power machines'** running loops (the engine
-  only plays one-shots), **lava** sizzle, a **respawn** cue, and **fire** crackle. The **clay pot and urn** (the cave
+  wisp's crackle, the firebolt's cast and impact, the sea jellyfish's sting; as an entity file's `voice`), **fishing** (cast, bite, reel), a **felled tree's** crash,
+  **status effects** (gained, ticking, worn off), the shaft-driven **power machines'** running loops (`WorldSounds.Hold`,
+  as the electric ones), a lit **campfire's** crackle, **lava** sizzle and a **respawn** cue. The **clay pot and urn** (the cave
   breakables) knock with `hit_rock` until a pottery shatter group exists (a clip set and `"sfx"` on
   `blocks/clay_pot.json`/`clay_urn.json`). Note: audio decodes with NAudio.Core + NLayer and plays through
   Silk.NET.OpenAL (`AudioOutput`).

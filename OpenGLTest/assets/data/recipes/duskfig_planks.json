@@ -1,0 +1,10 @@
+{
+  // The blue-green heart sawn whole; split on a stump the log gives plain planks like any other (tags/log.json)
+  "result": "block/duskfig_planks",
+  "station": "block/workbench",
+  "upgrade": "saw",
+  "count": 2,
+  "ingredients": [
+    { "item": "block/duskfig_log", "count": 1 }
+  ]
+}

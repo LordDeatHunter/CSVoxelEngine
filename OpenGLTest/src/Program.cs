@@ -651,7 +651,7 @@ public static class Program
             loadingCover.Release();
             ambience?.Silence(deltaTime);
             sfx?.ClearUnderwater();
-            sfx?.Update();
+            sfx?.Update((float)deltaTime);
             if (pending != PendingWork.None)
                 pendingFramePresented = true;
             FrameProfiler.End(ProfileSection.RenderShell);
@@ -676,6 +676,7 @@ public static class Program
         using (TraceRecorder.Zone("light.set"))
             renderManager.Lighting.SetLighting(world.LightingTime, world.Camera, world.PrimedTnt,
                 world.Camera.IsEyeInWater, world.Camera.EyeFluid, world.FireCells, eyeCaveBiome: world.EyeCaveBiome,
+                eyeCaveGlow: world.LocalPlayer.EyeCaveGlow,
                 eyeSurfaceBiome: world.EyeSurfaceBiome, weather: world.WeatherNow);
         using (TraceRecorder.Zone("light.audio"))
         {
@@ -684,7 +685,7 @@ public static class Program
             if (world.Camera.Scene is { IsViewing: true } scene) sfx?.SetListener(scene.Eye, scene.Direction);
             else sfx?.SetListener(world.Camera.Position, world.Camera.Forward);
             sfx?.SetUnderwater(world.Camera.IsEyeInWater, (float)deltaTime);
-            sfx?.Update();
+            sfx?.Update((float)deltaTime);
         }
 
         using (TraceRecorder.Zone("light.ripples"))

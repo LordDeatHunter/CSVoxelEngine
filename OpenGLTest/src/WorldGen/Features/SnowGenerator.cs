@@ -244,7 +244,7 @@ public static class SnowGenerator
                 surfaceLy = height - worldY0;
                 if ((uint)surfaceLy >= Chunk.Size) continue;
                 var ground = blocks[Chunk.Idx(x, surfaceLy, z)];
-                if (ground == BlockType.Air || BlockType.IsFluid(ground)) continue;
+                if (ground == BlockType.Air || BlockType.IsFluid(ground) || BlockType.MireOf(ground) != null) continue;
                 var groundSnowLy = surfaceLy + 1;
                 if ((uint)groundSnowLy >= Chunk.Size) continue;
                 if (blocks[Chunk.Idx(x, groundSnowLy, z)] != BlockType.Air) continue;

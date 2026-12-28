@@ -1,0 +1,8 @@
+{
+  // A nest's paper is paper already: soaked and pressed, a few scraps make a sheet
+  "result": "item/papyrus_paper",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/wasp_paper", "count": 4 }
+  ]
+}

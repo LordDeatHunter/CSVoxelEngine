@@ -1,7 +1,7 @@
 namespace VoxelEngine.Config;
 
 /// <summary>
-/// Tuning for the triceratops (<c>Triceratops</c>): a calm grazer of the jungle below until it is hurt or crowded, the
+/// Tuning for the triceratops (<c>Triceratops</c>): a calm grazer of the underground jungle until it is hurt or crowded, the
 /// charge it cannot turn out of, the daze a rock wall gives it, and what it takes to win it over. Ridden it is the slow and
 /// sturdy mount (its pace is in <c>entities/triceratops.json</c>). Speeds are blocks per second, times seconds, damage hit
 /// points.

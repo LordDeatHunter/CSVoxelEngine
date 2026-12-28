@@ -36,6 +36,8 @@ Grind the grain into [flour](/game/items/flour) in a [quern](/game/blocks/quern)
   [kettle hearth](/game/blocks/kettle_hearth) into [cloud tea](/game/items/cloud_tea), which mends you while you stand still.
   It takes a [tea cup](/game/items/tea_cup), shaped of [fireclay](/game/items/fireclay_ball) and fired in a kiln, and you get
   the cup back when you have drunk it.
+- **Taro** grows on the mud of the jungle's [rivers](/game/biomes#river-country). Dig it up for its [root](/game/items/taro_root) and roast that over
+  a campfire. The **river orchids** beside it steep into [orchid tea](/game/items/orchid_tea), which quickens your steps for a short while.
 - The same rack turns any raw meat of a land animal into [dried meat](/game/items/dried_meat) in two minutes: it heals less than
   a cooked cut but is eaten much faster. Each piece needs two [salt](/game/items/salt) rubbed in before it starts.
 - A rack holds one kind of thing at a time: six tea leaves, three pieces of one meat, or a single
@@ -86,7 +88,7 @@ Several creatures can be tamed. Hold out their food and right-click them with it
 | [Mountain goat](/game/mobs/mountain_goat) | [bark](/game/items/bark), an [apple](/game/items/apple) or barley | mountains, taiga | no, but it gives a little milk |
 | [Mouse](/game/mobs/mouse) | [cheese](/game/items/cheese) or a [soft slice](/game/items/soft_cheese_slice) | forest, taiga, steppe, savanna | no, but it fetches |
 | [Dragonfly](/game/mobs/dragonfly) | any raw meat of a land animal | by water in warm and wet land, all over the jungle | flies, seats one |
-| [Triceratops](/game/mobs/triceratops) | fruit or grain, once it is [worn out](#a-triceratops) | the jungle deep below | slow and sturdy, rams, carries chests, seats two |
+| [Triceratops](/game/mobs/triceratops) | fruit or grain, once it is [worn out](#a-triceratops) | the [underground jungle](/game/biomes) | slow and sturdy, rams, carries chests, seats two |
 | [Sky manta](/game/mobs/sky_manta) | [jellyfish gel](/game/items/jellyfish_gel) | between the sky islands | flies fast in wide turns, seats two |
 
 A wild animal that sees its food in your hand stops and watches you for a few seconds. Stand still or sneak: walk or run at it

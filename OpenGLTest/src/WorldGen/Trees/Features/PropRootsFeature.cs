@@ -25,7 +25,7 @@ internal sealed class PropRootsFeature : ITreeFeature
     public void Apply(TreeGraph graph, TreeSpecies species, ITreeSpace space, int depth, SplitMix64 rng)
     {
         var chain = new List<int>();
-        TreeRasterizer.TrunkChain(graph, chain);
+        TreeRasterizer.TrunkChain(graph, species, chain);
         var path = new List<int>();
 
         for (var dir = 0; dir < TreeDirections.Count; dir++)

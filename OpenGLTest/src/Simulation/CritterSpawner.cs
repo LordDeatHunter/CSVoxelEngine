@@ -129,7 +129,7 @@ public sealed class CritterSpawner(WildlifeManager wildlife, MobCaps caps)
         if (!MobSpawner.TryFindCaveSpawn(chunks, SpawnOrigin.Of(target), CaveSearch, null, out var x, out var groundY,
                 out var z, out var biome))
             return;
-        if (CritterSpawnRules.Pick(CritterSpawnRules.Cave, biome, night, Random.Shared.NextSingle(), _critter)
+        if (CritterSpawnRules.Pick(CritterSpawnRules.Cave, biome, CritterSpawnRules.NightIn(biome, night), Random.Shared.NextSingle(), _critter)
             is { } kind)
             PlaceGroup(chunks, kind, x, groundY, z);
     }

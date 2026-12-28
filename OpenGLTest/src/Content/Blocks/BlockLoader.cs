@@ -84,7 +84,7 @@ internal static class BlockLoader
         // Swept needs the multiblock links: a part is swept when its anchor is a power block
         foreach (var type in types.Values)
             BlockType.SweptById[type.Id] = type.Power != null || type.Pipe != PipeKind.None || type.Lantern
-                                           || type.WheelHubId != 0 || type.Electric != null
+                                           || type.WheelHubId != 0 || type.Electric != null || type.WaspNest > 0
                                            || (type.MultiblockAnchorId != 0 && BlockType.ById[type.MultiblockAnchorId]?.Power != null);
 
         // The vectorized set of covering ids, built once every block's tables are written: every
@@ -176,6 +176,7 @@ internal static class BlockLoader
         }
         var bodySurface = BlockFieldRules.ParseBodySurface(definition, renderer, fluid, solid, ground.MovementSpeed,
             collidesByHitbox, stack.StackMax, path);
+        var mire = MireParser.Parse(definition, renderer, solid, ground.MovementSpeed, collidesByHitbox, stack.StackMax, path);
 
         var type = new BlockType
         {
@@ -200,6 +201,7 @@ internal static class BlockLoader
             Hardness = hardness,
             BladeFactor = BlockFieldRules.ParseBladeFactor(definition, path),
             Hatch = BlockFieldRules.ParseHatch(definition, path),
+            WaspNest = BlockFieldRules.ParseWaspNest(definition, path),
             RequiresTool = requiresTool,
             Tools = tools,
             MiningTools = MiningToolRules.For(tools, ResolveSfx(path, definition.Sfx, warn: false)),
@@ -306,6 +308,7 @@ internal static class BlockLoader
             AxisFromFace = axisFromFace,
             Openable = openHitboxes != null,
             SideHinged = BlockSchemaParser.ParseSideHinged(definition, path),
+            OpenSfx = ResolveOpenSfx(path, definition.Open),
             ReplaceableByPlacement = replaceableByPlacement,
             Falls = falls,
             Fluid = fluid,
@@ -317,7 +320,8 @@ internal static class BlockLoader
             FluidFrays = definition.Flow?.Frays ?? false,
             FluidStill = definition.Flow?.Still ?? false,
             FluidRestores = definition.Flow?.Restores ?? false,
-            EyeFog = flowTuning.EyeFog,
+            Mire = mire,
+            EyeFog = flowTuning.EyeFog ?? mire?.Murk,
             OnBreak = onBreak,
             LootTable = fluid ? LootTable.None : ResolveLoot(name, definition.Loot, path),
             Hitboxes = hitboxes ?? [BlockHitbox.FullCube],
@@ -377,6 +381,7 @@ internal static class BlockLoader
         BlockType.BounceById[id] = type.Bounces;
         BlockType.SoftLandingById[id] = type.SoftLanding;
         BlockType.SinkById[id] = type.Sink;
+        BlockType.MireById[id] = type.Mire;
         BlockType.BlocksSightById[id] = type.BlocksSight;
         BlockType.UntargetableById[id] = !type.Targetable;
         BlockType.ContactById[id] = type.Contact;
@@ -448,6 +453,17 @@ internal static class BlockLoader
 
         Log.Warn($"Block '{path}' names {field} group '{name}', which has no .wav files under assets/sfx; using '{fallback}'.");
         return fallback;
+    }
+
+    // What a flipping block's lid sounds like: unset or unknown is silence
+    private static string? ResolveOpenSfx(string path, BlockDefinition.OpenDefinition? open)
+    {
+        if (open?.Sfx is not { } name) return null;
+        if (open.Hinge != null)
+            throw new InvalidOperationException($"Block '{path}' has an open.sfx and an open.hinge; a door has the doors' own sounds.");
+        if (ContentRegistry.SfxGroups.ContainsKey(name)) return name;
+        Log.Warn($"Block '{path}' names open.sfx group '{name}', which has no .wav files under assets/sfx; it stays silent.");
+        return null;
     }
 
     // A step sound is optional and non-fatal like the hit one: unset or unknown is silence

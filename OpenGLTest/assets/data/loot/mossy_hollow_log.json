@@ -1,0 +1,4 @@
+{
+  // Breaking a hollow log gives it back whole
+  "pools": [ { "rolls": 1, "entries": [ { "item": "block/mossy_hollow_log", "count": 1 } ] } ]
+}

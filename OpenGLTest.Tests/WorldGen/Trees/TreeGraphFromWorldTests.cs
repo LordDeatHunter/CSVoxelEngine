@@ -99,7 +99,7 @@ public sealed class TreeGraphFromWorldTests
             // radius wherever the core stands in shells; a wide core's floor (recovered from its
             // shells) never exceeds the grown float. A core whose whole ring is taken by limb
             // nodes has no shell to measure, so only the upper bound holds for it.
-            TreeRasterizer.TrunkChain(graph, trunk);
+            TreeRasterizer.TrunkChain(graph, species, trunk);
             var wideCores = 0;
             foreach (var i in trunk)
             {

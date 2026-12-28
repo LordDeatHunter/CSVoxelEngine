@@ -1,0 +1,38 @@
+{
+  // The jungle giant of the river country (RiverCountry/JungleRivers): the emergent's height on a trunk five blocks thick with
+  // plank buttresses, a wide crown and long vines, standing apart from the next tree. It shares the giant's wood and leaves;
+  // the file name sorts after jungle_giant.json, so a block lookup still finds the giant first.
+  "wood": "block/jungle_giant_log",
+  "leaves": "block/jungle_giant_leaves",
+  "growth": {
+    "logic": "oak",
+    "signalEnergy": 53,
+    "upProbability": 3,
+    "lowestBranchHeight": 35,
+    "maturitySteps": [190, 230]
+  },
+  "thickness": {
+    "tipPx": 1,
+    "pipeExponent": 1.5,
+    "maxPx": 80,
+    "girthProfile": [[0, 8.0], [0.12, 6.0], [0.3, 5.0], [0.62, 4.6], [0.7, 2.2], [1, 1.0]],
+    "trunkShape": "circle",
+    "rim": "block"
+  },
+  "leafCluster": { "shape": "blob", "radius": 3, "hydration": 5, "tipMaxPx": 3, "minRadius": 1, "fullRadiusPx": 16 },
+  "vines": { "block": "block/jungle_vine", "chance": 0.12, "maxLength": 16 },
+  "features": [ { "type": "buttress", "depth": 5 }, { "type": "roots", "depth": 4 } ],
+  "worldgen": {
+    "profiles": ["Dynamic"],
+    "biomes": ["jungle"],
+    "riverCountry": true,
+    "density": 0.035,
+    "dynamicWeight": 0.45,
+    "spacing": 8,
+    "maxSlope": 2,
+    "minSoil": 1,
+    "minGround": 0,
+    "maxGround": 90,
+    "openness": 0
+  }
+}

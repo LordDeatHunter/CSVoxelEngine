@@ -19,6 +19,7 @@ using VoxelEngine.Simulation.Dinosaurs;
 using VoxelEngine.Simulation.SkyFauna;
 using VoxelEngine.Simulation.SpawnBoosts;
 using VoxelEngine.Status;
+using VoxelEngine.WorldGen.UnderJungle;
 
 namespace VoxelEngine.Simulation;
 
@@ -62,7 +63,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     // The spawn boosts of the species it runs, per player
     private readonly WildlifeBoosts _boosts;
 
-    // The dinosaurs of the jungle below: where they turn up, and the raptors' pack hunt
+    // The dinosaurs of the underground jungle: where they turn up, and the raptors' pack hunt
     private readonly DinosaurSpawns _dinosaurs;
     private readonly RaptorPacks _raptors = new();
 
@@ -269,6 +270,16 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         var scarab = new GiantScarab(type, position) { IsSummoned = true };
         Track(scarab);
         return scarab;
+    }
+
+    /// <summary>A wasp coming out of its nest at <paramref name="at"/>: while the wildlife budget has room, or past it when
+    /// the nest is angry (<paramref name="forced"/>). Null when none may.</summary>
+    internal GiantWasp? LetOutWasp(Vector3 at, bool forced)
+    {
+        if (!forced && !Caps.AllowsWildlifeSpawn) return null;
+        var wasp = SpawnNaturally(GiantWasp.EntityName, at) as GiantWasp;
+        wasp?.ApplyRegionDanger(Random.Shared);
+        return wasp;
     }
 
     private Vector2 _wind;
@@ -534,7 +545,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             if (target.IsImmune || !mob.StrikeReaches(target.Eye)) continue;
             if (!Hit(target, mob.DangerDamage(mob.StrikeDamage), HitKind.Melee, mob.Position, mob.StrikeKnockbackSpeed, mob.StrikeKnockbackLift,
                 mob.LabelName)) continue;
-            if (mob.StrikeEffect is { } effect) StatusEffects.Apply(target, effect, 1f);
+            if (mob.StrikeEffect is { } effect) StatusEffects.Apply(target, effect, mob.StrikeEffectScale);
             RegionDanger.OnHit(mob, target);
         }
     }
@@ -621,6 +632,11 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         if (MobSpawner.TargetUnderground(chunks, target.Eye))
         {
             if (_dinosaurs.TryTakeTurn(chunks, target, targets)) return;
+            if (InsectSpawns.TakeTurn(chunks, target, Mobs) is { } insect)
+            {
+                Place(chunks, insect.Kind, insect.X, insect.GroundY, insect.Z);
+                return;
+            }
             // Underground the turn is the giant scarabs' in the desert's caves, else the rats', when it is anybody's
             if (GiantScarabSpawns.TakesCaveTurn(Random.Shared.NextSingle()) && TrySpawnCaveScarab(chunks, target)) return;
             if (Random.Shared.NextSingle() < WildlifeConfig.RatSpawnChance) TrySpawnRats(chunks, target);
@@ -675,7 +691,11 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     /// <inheritdoc />
     protected override bool IsOutOfHours(Animal mob) =>
         mob.HasStrayed
-        || (mob is not Hummingbird { IsRestored: true } && !CritterHoursRule.Admits(WildlifeSpecies.HoursOf(mob.Kind), _night));
+        || (mob is not Hummingbird { IsRestored: true } && !CritterHoursRule.Admits(WildlifeSpecies.HoursOf(mob.Kind), NightAt(mob.Position)));
+
+    // The night factor where a mob is (CritterSpawnRules.NightIn): always night in the underground jungle
+    private float NightAt(Vector3 at) =>
+        UnderJungleLand.Contains((int)MathF.Floor(at.X), (int)MathF.Floor(at.Y), (int)MathF.Floor(at.Z)) ? 1f : _night;
 
     // Dark cave floors of any cave biome, torch-safe like every hostile spawn
     private static readonly CaveSpawnSearch RatSearch = new(

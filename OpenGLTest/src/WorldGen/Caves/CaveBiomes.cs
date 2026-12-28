@@ -5,6 +5,7 @@ using VoxelEngine.Content;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.UnderJungle;
 
 namespace VoxelEngine.WorldGen.Caves;
 
@@ -105,6 +106,8 @@ public static class CaveBiomes
         Palettes[(int)CaveBiome.JungleEcho] = new CaveBiomePalette(
             Stone: stone, Wall: overgrown, Floor: overgrown, Ceiling: overgrown, Accent: Block("mossy_cobblestone"),
             AccentRate: WorldGenerationConfig.CaveJungleAccentRate);
+        // The land skins its own walls (UnderJungleStamp); a natural cave beside it is overgrown like the jungle's
+        Palettes[(int)CaveBiome.UnderJungle] = Palettes[(int)CaveBiome.JungleEcho];
     }
 
     /// <summary>Builds the noises from the current seed (static constructor and <see cref="WorldSeed.Apply"/>).</summary>
@@ -126,6 +129,8 @@ public static class CaveBiomes
     /// </summary>
     public static CaveBiome At(int x, int y, int z, Biome surfaceBiome, int surfaceHeight)
     {
+        // The underground jungle is itself whatever cave biome it was dug through
+        if (UnderJungleLand.IsBiomeAt(x, y, z)) return CaveBiome.UnderJungle;
         // Two's complement masking floors negatives too, so the base is the lattice point at or below
         var bx = x & ~Mask;
         var by = y & ~Mask;
@@ -137,14 +142,13 @@ public static class CaveBiomes
             Blend(EchoDriftNoise, bx, by, bz, fx, fy, fz),
             Blend(DeepDriftNoise, bx, by, bz, fx, fy, fz),
             Blend(SelectorNoise, bx, by, bz, fx, fy, fz));
-        // A jungle grove's share of the caves is the jungle echo, whatever lies round it
-        return JungleGroves.EchoAt(x, y, z) ? CaveBiome.JungleEcho : CaveEchoVolumes.At(x, y, z, surfaceHeight, original);
+        return CaveEchoVolumes.At(x, y, z, surfaceHeight, original);
     }
 
     /// <summary>
     /// The sub-band biome at world cell (x, y, z) read without its column: the magma-touched deep under the deep line,
     /// else the selector's pick, and plain in the echo band and at or below the barrier (echo volumes and the jungle
-    /// groves are not asked). What a chamber's themes lean on (<c>ChamberLayout</c>); never what the palette writes.
+    /// underground jungle are not asked). What a chamber's themes lean on (<c>ChamberLayout</c>); never what the palette writes.
     /// </summary>
     internal static CaveBiome SubBandAt(int x, int y, int z)
     {
@@ -473,8 +477,8 @@ public static class CaveBiomes
             }
         }
 
-        CaveEchoVolumes.Expand(map, column, worldX0, worldY0, worldZ0);
-        return JungleGroves.ExpandEcho(map, worldX0, worldY0, worldZ0);
+        var echoed = CaveEchoVolumes.Expand(map, column, worldX0, worldY0, worldZ0);
+        return UnderJungleLand.ExpandBiome(map, worldX0, worldY0, worldZ0) || echoed;
     }
 
     /// <summary>

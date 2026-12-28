@@ -5,6 +5,7 @@ using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Funky;
+using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Wetlands;
 using static VoxelEngine.Chunks.Chunk;
@@ -210,7 +211,15 @@ public static class ColumnCache
             var beach = dirtDepth != 0 && TerrainGenerator.IsBeachHeight(terrainHeight)
                         && (needTop || needSoil)
                         && TerrainGenerator.SurfaceWaterWeight(worldX, worldZ) > 0f;
-            if (beach)
+            // The jungle's river country has mud shores and grassy banks where another river has sand
+            var riverGround = biome == Biome.Jungle && dirtDepth != 0
+                ? column?.RiverGround?[(x << SizeShift) | z] ?? RiverGround.None
+                : RiverGround.None;
+            if (riverGround != RiverGround.None && terrainHeight >= column!.WaterLevel[(x << SizeShift) | z])
+            {
+                if (needTop) topBlock = riverGround == RiverGround.Mud ? JungleMud.MudBlock : TerrainGenerator.SurfaceBlock;
+            }
+            else if (beach)
             {
                 soilBlock = TerrainGenerator.SandBlock;
                 if (needTop)

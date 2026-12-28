@@ -27,8 +27,18 @@ A hot, soaked rainforest lowland, and a step up in danger from the forest: it is
 - **Trees:** a dense canopy of tall **mahogany**, red trunks bare for twenty blocks on buttress roots, about 32 blocks tall. Rarer **emergent giants** tower over it at about 45 blocks.
 - **Rubber trees** stand here and there, slender, pale and mottled: a grown one can be [tapped](/game/metalworking#rubber-and-plastic).
 - **Vines** hang from both canopies.
-- **Floor:** mud patches under ferns, tall ferns and bushes that cover almost every block.
+- **Floor:** mud patches under ferns, tall ferns and bushes that cover almost every block. Some hold [deep mud](/game/blocks/deep_mud), darker and glossier, which [swallows whoever struggles in it](/game/survival#sinking-ground).
 - **Wildlife:** the **corpse bloom**, the **giant centipede**, the stalking **jungle stalker** and the **venom spitter**, all far tougher than forest animals. Dragonflies drift over it.
+
+### River country
+
+About half of the jungle is river country: a wide, winding river with side arms and small islands, open ground and far
+fewer trees, each of them thicker and taller, on buttress roots higher than you are.
+
+- **Crossing:** look for a **ford**, a stretch where the water is one block deep. The shores are mud, broadest on the inside of a bend. Here and there a darker, glossier spot of it is [deep mud](/game/blocks/deep_mud): walk round it.
+- **Flowers** grow in drifts of one kind: orange **fire lilies**, pink **river orchids** and **blue ginger**. Steep three orchids into [orchid tea](/game/items/orchid_tea).
+- **Taro** grows on the mud. Its [root](/game/items/taro_root) is food once [roasted](/game/items/roasted_taro).
+- **Water hyacinths** and lily pads float at the edges, reeds stand in the shallows, and mossy hollow logs lie on the banks.
 
 <ShotGallery slugs="jungle,jungle_floor" hero />
 
@@ -43,7 +53,7 @@ Some warm and temperate sea coasts open into a wide, level beach: a broad strip 
 
 ## Swamp
 
-Low, misty wetland: shallow pools with lily pads and reeds between hummocks of grass and mud, under dark, low oaks hung with moss. Frogs, ducks, dragonflies and fireflies live here.
+Low, misty wetland: shallow pools with lily pads and reeds between hummocks of grass and mud, under dark, low oaks hung with moss. Between the pools lies [deep mud](/game/blocks/deep_mud), which you [sink into](/game/survival#sinking-ground); now and then a small patch of it turns up in a forest too. Frogs, ducks, dragonflies and fireflies live here.
 
 ## Mangrove
 
@@ -76,6 +86,7 @@ Dunes of sand over sandstone. No surface water gathers here, and ponds close on 
 - **Oases** are ponds under palms. Some palms carry [dates](/game/items/date), and [papyrus](/game/items/papyrus) grows in the shallows. Wells stand here and there too.
 - **Oil** lies in small black pools between the dunes, deep in the desert.
 - **Salt flats**, small level pans of cracked white [salt](/game/blocks/salt_flat), lie here and there between the dunes. Thin pink crusts on them are [lithium salt](/game/items/lithium_salt): scrape them off by hand, or sooner with a pickaxe, and they slowly grow back while you are near.
+- **[Quicksand](/game/blocks/quicksand)** fills small pits on flat ground between the dunes. It looks like sand, only darker and wetter, with a slow swirl. See [sinking ground](/game/survival#sinking-ground).
 
 Camels wander the sand and can be [tamed](/game/farming-and-fishing#taming). Scorpions hunt by day and [mummies](/game/mobs/mummy) climb out of the sand at night, now and then with a map to a [pyramid](/game/places#desert-pyramid). The [sandworm](/game/bosses#sandworm) comes only when it is called.
 
@@ -156,9 +167,14 @@ Under the jungle the shallow caves are its own:
 
 <ShotGallery slugs="jungle_tube,jungle_shaft" />
 
-Deep under the jungle, below the tubes, lie **jungle groves**: wide, low caverns with a grassy floor, a pond, ferns and
-jungle trees, vines under the roof and glow moss on the overgrown walls to light them. A spiral ramp winds down into
-each from above.
+Deeper still, about 90 to 180 blocks down, lies the **underground jungle**: one great cavern land under most of the jungle.
+- Wide halls 30 to 50 blocks high, joined by ways that narrow and open again. The floor climbs in terraces between rivers, pools and waterfalls.
+- The haze itself glows a dim blue-green, so far shapes show without a light. Some halls are much brighter, under clusters of glowing pods. Side pockets and the caves around are dark.
+- Great **duskfigs** spread flat crowns hung with vines over thick, bent trunks. Their dark blue-green wood makes planks, slabs, stairs, fences, doors and trapdoors, and the figs their leaves drop now and then plant new ones.
+- **Dinosaurs** live here: [raptors](/game/mobs/raptor) that hunt in packs, [pterodactyls](/game/mobs/pterodactyl) that dive at whoever stands in the open, and calm [triceratops](/game/mobs/triceratops) that can be [tamed](/game/farming-and-fishing#a-triceratops).
+- Black tar pools and deep mud lie in the floor. They sink you like quicksand.
+- Gold is a little more common here than elsewhere, as it is under the desert.
+- There is no built entrance: look for caves that break through its roof and walls.
 
 The caves are **dressed**: cobwebs gather in batches in cave corners, vines hang from the shallow ceilings under forest,
 savanna and jungle, the shallow caves under grassy land are lined with dirt and mossy cobblestone over grass and ferns,

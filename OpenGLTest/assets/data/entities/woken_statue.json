@@ -2,6 +2,7 @@
   "name": "Woken Statue",
   "description": "A mossy garden statue, until somebody comes near.",
   "lore": "Fire does nothing to stone, and a plain arrow springs back off it. Bring something heavy.",
+  "mireProof": true,
   "hitSfx": "statue_hit",
   "deathSfx": "statue_death",
   // The Lost Garden's stone gardener (WokenStatue, GardenMobConfig): an ordinary mossy statue until somebody comes near.

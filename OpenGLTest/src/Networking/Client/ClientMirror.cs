@@ -626,12 +626,12 @@ internal sealed class ClientMirror
             _health.Effects.SetMirrorMask(mask);
     }
 
-    /// <summary>A client takes the eye's cave biome the server's status reports (CB-3): the server alone
-    /// reads it, since a client has no seed and its streamed columns carry no surface biome.</summary>
-    internal void ApplyNetworkCaveBiome(CaveBiome biome)
+    /// <summary>A client takes the eye's cave biome and its glow the server's status reports (CB-3): the server alone
+    /// reads them, since a client has no seed and its streamed columns carry no surface biome.</summary>
+    internal void ApplyNetworkCaveBiome(CaveBiome biome, byte glow)
     {
         if (_clientMode)
-            _world.LocalPlayer.MirrorCaveBiome(biome);
+            _world.LocalPlayer.MirrorCaveBiome(biome, glow);
     }
 
     /// <summary>A client shows the climate's gauges and cold hits the server's status reports; the server alone steps
@@ -927,12 +927,12 @@ internal sealed class ClientMirror
             remote.SetStaff(entry.Staff);
             remote.SetTap(entry.TapHole, _chunkManager);
             remote.SetMilking(entry.MilkedId != 0 ? _netMobs.GetValueOrDefault(entry.MilkedId) as Animal : null);
-            // A hook thrown whooshes from the thrower, and one biting thunks into its block
+            // A hook thrown whizzes from the thrower, and one biting clanks into its block
             var hookBefore = remote.SetGrapple(entry.Grapple, entry.HookId);
             if (hookBefore == GrappleState.Idle && entry.Grapple.State == GrappleState.Flying)
-                _world.Sounds.PlayAt(SfxLibrary.ThrowGroup, entry.Eye);
+                _world.Sounds.PlayAt(SfxLibrary.GrappleThrowGroup, entry.Eye);
             else if (hookBefore != GrappleState.Attached && entry.Grapple.State == GrappleState.Attached)
-                _world.Sounds.PlayAt(GrappleRules.BiteSfx(entry.Grapple.Point, _chunkManager), entry.Grapple.Point);
+                GrappleSounds.Bite(_world.Sounds, entry.Grapple.Point, _chunkManager);
             // A glider rustles open and shut over them
             var wasGliding = remote.IsGliding;
             remote.SetGlider(entry.GliderId);

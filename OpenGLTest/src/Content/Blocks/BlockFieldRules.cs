@@ -634,6 +634,14 @@ internal static class BlockFieldRules
         return factor;
     }
 
+    /// <summary>The <c>waspNest</c>: how many wasps live in the block, or null for no part of a nest.</summary>
+    internal static int? ParseWaspNest(BlockDefinition definition, string path)
+    {
+        if (definition.WaspNest is < 0 or > 8)
+            throw new InvalidOperationException($"Block '{path}' has waspNest {definition.WaspNest}; expected 0..8.");
+        return definition.WaspNest;
+    }
+
     /// <summary>The <c>hatch</c>: what the block hatches when it breaks, or null. The entity name is checked against the
     /// loaded entities later (<see cref="EntityLoader.ValidateHatches"/>).</summary>
     internal static HatchProfile? ParseHatch(BlockDefinition definition, string path)

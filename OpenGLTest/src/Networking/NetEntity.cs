@@ -99,11 +99,12 @@ public enum NetEntityKind : byte
     ShrineFox = 197,
     Buffalo = 198,
     Cow = 199,
+    GiantWasp = 200,
 
-    /// <summary>The dinosaurs of the jungle below (protocol 262).</summary>
-    Raptor = 200,
-    Pterodactyl = 201,
-    Triceratops = 202,
+    /// <summary>The dinosaurs of the underground jungle (protocol 262).</summary>
+    Raptor = 201,
+    Pterodactyl = 202,
+    Triceratops = 203,
 
     // The crawlers
     Spider = 64,

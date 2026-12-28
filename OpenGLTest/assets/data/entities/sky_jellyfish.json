@@ -2,8 +2,9 @@
   "name": "Sky Jellyfish",
   "description": "A cloud-white giant that drifts among the sky islands and harms nobody. Its bell is a soft place to land.",
   "landedOnSfx": "jelly_bounce",
-  "hitSfx": "fish_hit",
-  "deathSfx": "fish_hit",
+  "hitSfx": "jelly_hit",
+  "deathSfx": "jelly_death",
+  "voice": { "clips": { "pulse": { "sfx": "jelly_pulse", "event": "thrust", "at": -0.05 } } },
   // A cloud-white giant that drifts among the sky islands on the pulses of its tentacles and harms nobody; a player
   // can stand on its bell and lands on it softly ("platform", SkyJellyfish, WildlifeConfig).
   "blood": { "color": [222, 236, 250] },

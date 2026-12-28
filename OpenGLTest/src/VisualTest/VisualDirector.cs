@@ -108,8 +108,8 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "wait":
                 _keys.ReleaseAll();
                 if (world.RightClick.IsUseCharging) world.RightClick.UpdateUseCharge((float)deltaTime);
-                // The button a "mine" held is let go
-                if (world.LeftClick.IsBreaking) world.LeftClick.UpdateBlockBreaking(deltaTime, isHolding: false);
+                // The button a "mine" held is let go, and a whip's lash and rest run on
+                if (world.LeftClick.IsBreaking || world.Inventory.HeldItem is { Whip: not null }) world.LeftClick.UpdateBlockBreaking(deltaTime, isHolding: false);
                 world.Update(deltaTime, _keys);
                 TickTimed(deltaTime, step, "wait");
                 break;

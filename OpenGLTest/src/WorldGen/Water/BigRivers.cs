@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen.RiverCountry;
 
 namespace VoxelEngine.WorldGen.Water;
 
@@ -22,15 +23,18 @@ internal static class BigRivers
     internal const float MaxValleyScale = BigWaterConfig.BigRiverValleyScale;
 
     /// <summary>0..1 how big a river is at (x, z): 0 for an ordinary river (and everywhere in a Legacy world), 1 for a
-    /// full big river in a wet climate.</summary>
+    /// full big river in a wet climate. The jungle's river country has none under
+    /// <see cref="RiverCountryConfig.MinGrade"/>.</summary>
     internal static float Grade(float x, float z)
     {
         if (WorldSeed.Profile != WorldGenProfile.Dynamic) return 0f;
+        var least = RiverCountryConfig.MinGrade * JungleRivers.Opening(x, z);
         var mask = MathUtils.SmoothStep(BigWaterConfig.BigRiverMaskStart, BigWaterConfig.BigRiverMaskEnd,
             TerrainNoise.BigRiverMask.GetNoise(x, z));
-        if (mask <= 0f) return 0f;
+        if (mask <= 0f) return least;
         BiomeClassifier.SampleClimate(x, z, out _, out var humidity);
-        return mask * MathUtils.Lerp(BigWaterConfig.BigRiverDryShare, 1f, BiomeClassifier.WetnessOf(humidity));
+        return MathF.Max(least,
+            mask * MathUtils.Lerp(BigWaterConfig.BigRiverDryShare, 1f, BiomeClassifier.WetnessOf(humidity)));
     }
 
     /// <summary>The channel's width in ridge-noise units at this grade.</summary>
@@ -54,18 +58,22 @@ internal static class BigRivers
                         * (ChannelWidth(grade) * widthScale / WorldGenerationConfig.RiverWidth)
                         / (ValleyWidth(grade) / WorldGenerationConfig.RiverValleyWidth));
 
-    /// <summary>How deep under its level the river's bed is cut at (x, z): the grade's depth scaled by the pools along
+    /// <summary>How deep under its <paramref name="level"/> the river's bed is cut at (x, z): the grade's depth scaled by the pools along
     /// the course (<see cref="RiverShape.DepthScale"/>), and lifted over the level where a braid island rises out of a
     /// wide channel (<see cref="RiverShape.BraidRise"/>; negative there, so the island's top stands dry), sinking again by
-    /// <paramref name="mouth"/> (<see cref="RiverMouth.Share"/>) so none stands in a river's mouth. Exactly
+    /// <paramref name="mouth"/> (<see cref="RiverMouth.Share"/>) so none stands in a river's mouth. The jungle's
+    /// river country has its own runs, fords and small islands (<see cref="JungleRivers"/>). Exactly
     /// <see cref="WorldGenerationConfig.RiverBedDepth"/> in a Legacy world.</summary>
-    internal static float BedDepth(float x, float z, float mouth = 0f)
+    internal static float BedDepth(float x, float z, int level, float mouth)
     {
         var grade = Grade(x, z);
         var depth = MathUtils.Lerp(WorldGenerationConfig.RiverBedDepth, BigWaterConfig.BigRiverBedDepth, grade)
                     * RiverShape.DepthScale(x, z);
+        depth = JungleRivers.BedDepth(x, z, depth, level > WorldGenerationConfig.SeaLevel);
         var share = ChannelWidthAt(x, z, grade) / WorldGenerationConfig.RiverWidth;
-        var braid = RiverShape.BraidRise(x, z, share) * (1f - mouth);
-        return braid > 0f ? MathUtils.Lerp(depth, -BigWaterConfig.BraidCrest, braid) : depth;
+        var braid = RiverShape.BraidRise(x, z, share) * (1f - mouth) * (1f - JungleRivers.Opening(x, z));
+        if (braid > 0f) depth = MathUtils.Lerp(depth, -BigWaterConfig.BraidCrest, braid);
+        var island = JungleRivers.IslandRise(x, z, share) * (1f - mouth);
+        return island > 0f ? MathUtils.Lerp(depth, MathF.Min(depth, -RiverCountryConfig.IslandCrest), island) : depth;
     }
 }
