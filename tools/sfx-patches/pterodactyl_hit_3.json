@@ -1,0 +1,157 @@
+{
+  "name": "pterodactyl_hit_3",
+  "seed": 1853,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "caw0",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
+        "pitch_semitones": -5.0,
+        "start_ms": 62
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 5,
+          "curve": "tanh"
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 7000,
+          "q": 0.707,
+          "slope": 12
+        }
+      ]
+    },
+    {
+      "id": "caw60",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
+        "pitch_semitones": -2.0,
+        "start_ms": 62
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 5,
+          "curve": "tanh"
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 7000,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 60
+    },
+    {
+      "id": "thud",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 280.0,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            70,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "skin",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 780,
+          "q": 0.7,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 40,
+              "depth": 9
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            120,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 40
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 200,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.14,
+        "decay_ms": 240,
+        "mix": 0.07,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -17,
+      "peak_db": -1
+    }
+  }
+}

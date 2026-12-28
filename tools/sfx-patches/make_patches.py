@@ -1494,6 +1494,123 @@ def _(i, k):
     ], seed=1261 + i, master=[hp(280), rev(0.12, 0.06, 160)])
 
 
+# ---------------------------------------------------------------- dinosaurs
+# Birds and cattle are the nearest things alive. A synthesized throat alone read as a zap or a toy, so the raptor and the
+# pterodactyl start from the crow's recorded caw, slowed to a bigger chest, and the triceratops from the dire boar's grunts
+def caw(at, down, gain, clip="crow_caw_1", top=5200):
+    return L(f"caw{at}", {"type": "sample", "file": f"../../OpenGLTest/assets/sfx/{clip}.wav", "pitch_semitones": down, "start_ms": 62},
+             gain=gain, start=at, fx=[shaper(5), lp(top)])
+
+
+def rumble(clip, at, down, gain):
+    return L(f"rumble{at}", {"type": "sample", "file": f"../../OpenGLTest/assets/sfx/dire_boar_ambient_{clip}.wav", "pitch_semitones": down},
+             gain=gain, start=at, fx=[shaper(5)])
+
+
+def rattle(id, at, ms, gain, low=26, high=44, hz=(420, 1700)):
+    """A crocodile's throat: separate clicks run into a growl."""
+    return creak(id, at, ms, gain, low, high, hz)
+
+
+@group("raptor_call", 3, -18)
+def _(i, k):
+    # Two barks, the second higher, a growl of the boar's in either, and a clicking rattle after them
+    gap = 380 + 30 * i
+    return patch("", [caw(0, -12 + 0.6 * k, 0, top=3600), caw(gap, -9 + 0.6 * k, -1, top=3600), rumble(3, 0, 3 + k, -3), rumble(1, gap, 5 + k, -4),
+                      rattle("trill", gap + 300, 460 + 40 * i, -3, 30, 56),
+                      L("breath", noise("pink"), env([(0, 0), (60, 1), (260, 0)], "linear"), -14, [bp(1100, 0.8)], start=gap)],
+                 seed=1801 + i, master=[hp(140), rev(0.24, 0.1, 420)])
+
+
+@group("raptor_hit", 3, -17)
+def _(i, k):
+    return patch("", [caw(0, -8 + k, 0, top=4200), rumble(3, 0, 5 + k, -5), thud(260 + 20 * k, 80, -8), rattle("snarl", 150, 210, -8, 60, 90)],
+                 seed=1811 + i, master=[hp(140), rev(0.12, 0.06, 200)])
+
+
+@group("raptor_death", 2, -17)
+def _(i, k):
+    fall = 1050 + 50 * i
+    return patch("", [caw(0, -9 + k, 0, top=4200), rumble(5, 0, 3 + k, -4), caw(400, -13 + k, -3, top=3600), rattle("last", 620, 620, -5, 44, 12),
+                      thud(210, 150, -4, "fall", start=fall), L("fallslap", noise("pink"), env([(0, 1), (40, 0)]), -10, [bp(680, 0.9)], start=fall)],
+                 seed=1821 + i, master=[hp(110), rev(0.18, 0.09, 320)])
+
+
+@group("pterodactyl_call", 3, -20)
+def _(i, k):
+    # Hoarse cries that fall, one to three
+    count = [2, 1, 3][i]
+    return patch("", [cry
+                          for n in range(count)
+                          for cry in (caw(n * (620 + 25 * i), -7 - 1.2 * n + 0.5 * k, -2.5 * n, top=6500),
+                                      caw(n * (620 + 25 * i) + 90, -4 - 1.2 * n + 0.5 * k, -3 - 2.5 * n, top=6500))]
+                 + [rattle("beak", count * 600, 320, -9, 18, 30, (900, 2600))], seed=1831 + i, master=[hp(260), rev(0.4, 0.16, 900)])
+
+
+@group("pterodactyl_dive", 2, -17)
+def _(i, k):
+    # Three cries run into one shriek, and the wind over the folded wings coming up under it
+    return patch("", [caw(0, 2 + k * 0.5, 0, top=8000), caw(170, 3.5 + k * 0.5, 0, top=8000), caw(350, 1 + k * 0.5, -1, top=8000),
+                      L("wind", noise("pink"), env([(0, 0), (900, 1), (1250, 0)], "linear"), -7, [bp(env([(0, 420), (950, 1500), (1250, 600)]), 0.9)])],
+                 seed=1841 + i, master=[hp(240), rev(0.36, 0.13, 800)])
+
+
+@group("pterodactyl_hit", 3, -17)
+def _(i, k):
+    return patch("", [caw(0, -4 + k, 0, top=7000), caw(60, -1 + k, -3, top=7000), thud(300 + 20 * k, 70, -9),
+                      L("skin", noise("pink"), env([(0, 0), (12, 1), (120, 0)]), -9, [bp(780, 0.7), flutter(40, 9)], start=40)],
+                 seed=1851 + i, master=[hp(200), rev(0.14, 0.07, 240)])
+
+
+@group("pterodactyl_death", 2, -17)
+def _(i, k):
+    fall = 1150 + 60 * i
+    return patch("", [caw(0, 1 + k, 0, top=7000), caw(330, -2 + k, -2), caw(700, -6 + k, -5), thud(230, 130, -5, "fall", start=fall),
+                      L("wings", noise("pink"), env([(0, 0), (20, 1), (260, 0)]), -9, [bp(620, 0.7), flutter(26, 10)], start=fall)],
+                 seed=1861 + i, master=[hp(150), rev(0.24, 0.1, 480)])
+
+
+@group("triceratops_ambient", 3, -22)
+def _(i, k):
+    # A low rumble and a long breath let go
+    return patch("", [rumble([2, 4, 5][i], 0, -11 + 0.5 * k, 0), rumble([5, 1, 3][i], 700, -13, -4), snort_out(1150 + 60 * i, 480, -9)],
+                 seed=1871 + i, master=[hp(42), rev(0.2, 0.1, 380)])
+
+
+@group("triceratops_roar", 2, -15)
+def _(i, k):
+    # A bellow: cattle in the middle of it, the grunts for its grit, a chest under all
+    return patch("", moo(0, 92 + 6 * k, 1500, 0, peak=4) + [
+        rumble(3 - i, 0, -7, -1), rumble(5, 420, -9, -1), rumble(1 + i, 880, -11, -3), snort_out(1500, 380, -9),
+        L("chest", noise("brown"), env([(0, 0), (160, 1), (1100, 0.8), (1600, 0)], "linear"), -5, [bp(130, 0.8), flutter(20, 8)]),
+    ], seed=1881 + i, master=[shaper(4), hp(42), rev(0.36, 0.15, 900)])
+
+
+@group("triceratops_step", 3, -22)
+def _(i, k):
+    # A broad foot set down on soft ground: weight and a little earth, no ring
+    return patch("", [thud(170 + 12 * k, 170, -3), L("sole", noise("pink"), env([(0, 0), (16, 1), (120, 0)]), 0, [bp(430 + 30 * k, 0.5)]),
+                      L("ground", noise("brown"), env([(0, 0), (12, 1), (230, 0)]), -8, [hp(55), lp(220, slope=24)]),
+                      L("earth", parts("burst", env([(0, 260), (190, 0)]), (600, 3600), (3, 16), q=2), env([(0, 1), (230, 0)], "linear"), -1)],
+                 seed=1891 + i, master=[rev(0.14, 0.06, 220)])
+
+
+@group("triceratops_hit", 3, -17)
+def _(i, k):
+    return patch("", [rumble([3, 5, 1][i], 0, -8 + 0.5 * k, 0), thud(190 + 12 * k, 120, -4), snort_out(330, 260, -10)],
+                 seed=1901 + i, master=[hp(45), rev(0.16, 0.07, 260)])
+
+
+@group("triceratops_death", 2, -16)
+def _(i, k):
+    fall = 1750 + 60 * i
+    return patch("", moo(0, 88 + 5 * k, 1500, -3, peak=1) + [
+        rumble(5 - i, 0, -8, 0), rumble(1 + i, 640, -12, -2), thud(130, 320, 1, "fall", start=fall),
+        L("fallslap", noise("pink"), env([(0, 1), (80, 0)]), -7, [bp(420, 0.8)], start=fall),
+        L("fallground", noise("brown"), env([(0, 0), (8, 1), (420, 0)]), -2, [hp(50), lp(230, slope=24)], start=fall),
+    ], seed=1911 + i, master=[hp(42), rev(0.24, 0.12, 520)])
+
+
 # ---------------------------------------------------------------- garden bosses
 # The Old Bloom is wood and wet leaves: it creaks, tears and moans through a hollow stalk. The Antlered One is a stag as
 # big as a house: a red deer's rough, falling roar rather than an elk's bugle, since any call that climbs in pitch read
