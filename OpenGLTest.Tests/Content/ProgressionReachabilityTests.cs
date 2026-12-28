@@ -38,7 +38,7 @@ public sealed class ProgressionReachabilityTests
         ["tower_treasure"] = 2,
         ["skeleton_king"] = 2,
         ["ruin_underground_jungle"] = 4,
-        ["jungle_stalker"] = 4,
+        ["trex"] = 4,
         ["centipede"] = 4,
         ["forge_vault"] = 4,
         ["pyramid_treasury"] = 3,

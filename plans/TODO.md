@@ -148,7 +148,7 @@ each other, so an entry may be mandatory for every player.
 - [ ] **`P-52` · Dungeons as gated resource nodes** — P2, M.
   A reactor catalyst / blueprint drops **only** in POIs, so an automation bottleneck routes
   through exploration. The station parts are the first ones: the alloy crucible (battle tower),
-  the master's tuyere (jungle) and the sealed retort (desert pyramid) gate bronze, iron and steel.
+  the T-rex's windpipe (underground jungle) and the sealed retort (desert pyramid) gate bronze, iron and steel.
 - [ ] **`P-53` · Tech-enhanced adventuring** — P3, M.
   Alloy weapons, mining drill (`P-30`), jetpack/flight assist, powered armor. The
   automation player's answer to a dungeon.
@@ -454,7 +454,7 @@ whenever adding content:
    a reactor catalyst, a blueprint), so an adventure run feeds the next metal tier, and a machine
    build opens deeper adventure content. Shipped gates: the saddle and the King's Jaw (battle
    tower); planned with this overhaul, the alloy crucible (tower treasure, the alloy furnace),
-   the master's tuyere (jungle, the bloomery), the sealed retort (pyramid, the smeltery),
+   the T-rex's windpipe (underground jungle, the bloomery), the sealed retort (pyramid, the smeltery),
    frostburn ore (frost lands, cooling gear) and magmasteel (the volcano).
 4. **Crossover is expected.** A gate needs no manual fallback; it must sit where the ladder puts
    its zone, reachable with the kit that zone is made for.

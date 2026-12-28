@@ -383,9 +383,6 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator a
 - [ ] **Metal chains** — `items/metals/lead_chain.png`, `bronze_chain.png`, `silver_chain.png`, `iron_chain.png`,
   `steel_chain.png`, `rimesteel_chain.png`, `magmasteel_chain.png` (one shape,
   five shades from each metal's ingot, steel's and rimesteel's from their armor).
-- [ ] **Master's tuyere** — `items/accessories/masters_tuyere.png`: aged bronze,
-  verdigris in the low places and a maker's mark (a spoked wheel). The sealed retort beside it is chosen and final
-  (`items/materials/sealed_retort.png`, no generator writes it).
 - [ ] **Yeti, mummy and pharaoh finds** — `items/mob_drops/yeti_fur.png` (the hide icon repainted pale), `yeti_claw.png` (the
   sandworm fang mirrored and repainted), `mummy_wrap.png`, `pharaohs_khopesh.png` (same
   generator). The khopesh is drawn grip bottom-left, point up, like the swords: a straight shaft, then a broad bronze
@@ -954,7 +951,7 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `cheese_rind` (each with a `_side`), `fresh_cheese_cut`, `cheese_cut` and `milk_still` (32x32).
   The cheese models (`models/block/cheese*.json`) crop the side tiles to their lower 7 of 16 units.
 - [ ] **Dinosaur meat icons** — `raw_dinosaur_meat.png` and `cooked_dinosaur_meat.png` (32x32).
-- [ ] **T-rex** — icons (32x32) `trex_tooth.png`, `jaw_blade.png` (its `blade.grip` and `edge` in `jaw_blade.json` follow the drawing),
+- [ ] **T-rex** — icons (32x32) `trex_tooth.png`, `trex_windpipe.png` (a ringed pipe, flared at the throat), `jaw_blade.png` (its `blade.grip` and `edge` in `jaw_blade.json` follow the drawing),
   `tooth_necklace.png` and `particles/blood_drop.png`; the `cave_boulder` reuses the stone
   pebble's.
 - [ ] **Fossils and museum pedestals** — the skeletons `raptor_skeleton`, `pterodactyl_skeleton`, `triceratops_skeleton` and `trex_skeleton`
