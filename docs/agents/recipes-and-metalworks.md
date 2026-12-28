@@ -257,7 +257,7 @@ a sand block into 100 ml (one kiln melt chunk, so a 400 ml crucible makes four g
 **Molten metal is content, not a fluid.** It never enters `FluidManager`, never occupies a cell
 and has no block: `assets/data/molten/<name>.json` declares a `MoltenMaterial` as
 `{ "name", "texture", "color": [r, g, b] }`, where `texture` is an atlas tile (copper reuses
-`lava_still`) and the color tints it. Ids are handed out **1-based in file-name order** (0 means
+`lava_still`) and the color tints it; an optional `"spritesheet"` (as a block's) animates it. Ids are handed out **1-based in file-name order** (0 means
 "no material"), and the tile is resolved in `BakeModels`, so `MoltenMaterial.Tile` is 0 until
 then. `ContentRegistry.MoltenMaterialByName` / `MoltenMaterialById` are the lookups.
 

@@ -81,7 +81,7 @@ OpenGLTest.WikiExport/                # headless exporter for the wiki (wiki/): 
                                       #   MadeTileExporter.WriteAll
   BucketSpriteExporter.cs             # every filled bucket's sprite with its liquid laid over it (the wiki's item pictures)
   MadeTileExporter.cs                 # the block tiles made at load: the painted icon tiles and each turf sheet's top
-  SheetExporter.cs                    # a burning fluid's spritesheet through LavaGlow, opaque (the wiki's lava page)
+  SheetExporter.cs                    # every fluid's spritesheet, opaque, lava's through LavaGlow (the wiki's fluid pages)
   TreeExporter.cs                     # GrowSteps/CellsAt (the engine calls) and the per-species JSON writer: one step
                                       #   per pulse up to maturity
   TreeStepDiff.cs                     # the cells (wood, leaf or other: vines) to write and remove between
@@ -222,6 +222,7 @@ tools/                                # asset generators: models, animation clip
   generate-garden-puzzle-art.py       # placeholder tiles, glow masks and icon sheet of the Lost Garden's puzzles; USER_TODO.md; --check
   generate-garden-channel-art.py      # placeholder tiles and the block models of the root channels, spring, basin and planter; USER_TODO.md; --check
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
+  generate-fluid-textures.py          # every other fluid's spritesheet (water, restoring water, oil, mires, milk, latex, creosote) and water's caustic net
   generate-lava-texture.py            # the lava spritesheet (4x4-block frames: a melt layer and a rocks layer), lava.aseprite and lava_still.png
   generate-electric-models.py         # their block models: connector, pole, dynamo, motor, furnace, batteries, lamps; USER_TODO.md
   generate-railway-art.py             # the railway's placeholder art: track and cart skins, item sprites, drive and buffer
