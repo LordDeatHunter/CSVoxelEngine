@@ -358,6 +358,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       WildlifeSpawnRules.cs    # GL-free: which species a surface spawn becomes for its biome, by weight; the sea species by water depth
                                #   and biome (the ocean's, fresh water's)
       Scavenging.cs            # the carrion list (fresh kills, bites left) and each vulture's brief: its carrion, whom it watches, whether it is crowded
+      InsectSpawns.cs          # GL-free: the centipedes' and dragonflies' share of an underground turn in the insects' home
       GiantScarabSpawns.cs     # GL-free: the giant scarab's share of a cave turn, its desert cave floor search, the night surface's room
       SkyFauna/                # the sky islands' animals (see "The sky islands' animals"), namespace VoxelEngine.Simulation.SkyFauna
         SkyFaunaSpawner.cs     # the sky's wildlife turn: mantas, the fox's clock, a herd, else a jellyfish
@@ -390,6 +391,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         WithheldDenSave.cs     # dens.json: which extra dens a saved world goes without, worked out at its first opening
       Garden/                  # the Lost Garden's living side, namespace VoxelEngine.Simulation.Garden
         GardenMobManager.cs    # its room mobs: raising them (TrySpawn, Place), the wake rules, blows, seeds and bolts
+      Nests/                   # the paper nests (see "Giant Wasp" in entities.md)
+        WaspNests.cs           # lets a nest's wasps out, sends them after whoever hurt it, smoke, losses saved with the stations
       Ents/                    # the living forest ents (see "Forest ent" in tower-and-bosses.md)
         ForestEntManager.cs    # raises one, runs and bills its fight, keeps the player out of a sleeper's trunk, reports its death
         EntGrove.cs            # stands one asleep on each site near a player; the slain ones, saved with the stations
@@ -904,6 +907,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   nine channels (the ninth the cave sub-biomes' shape scale, seed offset 182);
                                #   CarvesAt, the exact point twin (tree footing)
       SharedCacheBuilds.cs     # which threads share GenerationalCache misses (the chunk and LOD workers and RunJoined pool jobs join; never main)
+      InsectHome.cs            # the one predicate for the underground jungle's cells (false until a world generates it)
       SplitMix64.cs            # deterministic integer-hash PRNG so worms don't depend on System.Random internals
       TerrainGenerator.cs      # the 2D column build: the palette, LandHeight (with the relief layer, trenches and ravines), Compute ->
                                #   ColumnData, Climate, and the column queries (forwarding to BiomeClassifier, WaterBodies, TerrainNoise);
@@ -1582,6 +1586,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   higher floors over stair rooms; pure
           RoomLayoutOptions.cs # floors, max rooms per floor, extent, attempts, an optional fixed first room (a heart)
           RoomLink.cs          # an opened door: the two rooms and the shared wall cell
+        WaspNestPlacement.cs   # paper nests under the ceilings and crowns of the insects' home, each inside its own chunk
         WaystonePlacement.cs   # a waystone satellite a short walk from a placed ruin, by the ruin's realm rule
         SurfaceStructureFootprints.cs  # whether a box meets a footprint stamped after the trees (ruins, waystones,
                                #   towers, dungeon ways in): the Dynamic tree footing's structure half

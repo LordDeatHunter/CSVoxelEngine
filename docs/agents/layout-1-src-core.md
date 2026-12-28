@@ -457,6 +457,7 @@ OpenGLTest/
       GardenMobConfig.cs       # the Lost Garden's room mobs: cap and despawn, then per kind body, wake radius, blows, shots,
                                #   charge, drift, and the chips and shakes of their show
       GiantScarabConfig.cs     # the giant scarab: body, snap, horn charge and its throw, the shell's arc, cave and night surface spawns
+      WaspConfig.cs            # the giant wasp, its nests and buzz, and the insects' home: spawns, danger, nests hung
       SkyMantaConfig.cs        # the sky manta: body, circles and a group's spacing, beats and glides, bank, flight when hurt, spawns
       CloudSheepConfig.cs      # the cloud sheep: body, bounds, the slow fall, fear, herd, wool and its regrowth, herd spawns
       ShrineFoxConfig.cs       # the shrine fox: watching, stages, the cache, its trail, its spawn clock and ring
@@ -1215,7 +1216,8 @@ OpenGLTest/
                                #   scuttler: neutral until hurt, then raises its claws and pinches), KingCrab (the beach
                                #   miniboss: threatens, pinches, a telegraphed slam, claws up guard its front), FlyingAnimal
                                #   (lands, rests, takes off; posture for mirrors), Crow (flock pest: swoops, pecks, caws),
-                               #   WildlifeCalls (one species' ambient call on a randomized timer, played when one is in earshot), WildlifeCallSet (the crow's caw, the duck's quacks and the boar and dire boar grunts),
+                               #   WildlifeCalls (one species' ambient call on a randomized timer, played when one is in earshot), WildlifeCallSet (the crow's caw, the duck's quacks and the boar and dire boar grunts), WaspBuzz (the buzz of the nearest wasps),
+                               #   GiantWasp (its nest's guard: circles, dives, stings, backs off, goes home),
                                #   Dragonfly (waterside hunter: darts and bites), JungleStalker (hides, crouches, pounces,
                                #   retreats; also the frost stalker, by StalkerTuning: one record of numbers per kind),
                                #   Yeti (swipe, ground slam, lobbed boulder, chilling roar), FrostWisp (follows, casts chilling bolts, drains warmth), VenomSpitter (keeps its distance, spits venom globs),

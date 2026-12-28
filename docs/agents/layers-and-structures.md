@@ -315,7 +315,7 @@ A structure is a hand-authored template under `assets/data/structures/<name>.jso
 `StructureLoader` into `StructureRegistry` (`Content/Structures/`; errors name the file): `kind` (`surface`, `underground`,
 `hell`, `sky`; `outpost` is a hut of an abandoned outpost, `entrance` the surface building over a buried dungeon's shaft
 (see "Buried dungeons") and `citadel` a sky citadel's keep or tower (see "Sky citadels") and `skyHome` a building of the
-sky people (see "The sky people's homes"), none ever a ruin), `weight`, optional `biomes` (surface only), `groundLayer` (the layer standing on the anchor floor level;
+sky people (see "The sky people's homes") and `nest` a paper wasp nest, hung by its top layer (see "Giant Wasp" in `entities.md`), none ever a ruin), `weight`, optional `biomes` (surface only), `groundLayer` (the layer standing on the anchor floor level;
 the layers under it are dug in), a `palette` (a key to a block name, or `{"block", "facing"}`, or `{"block", "stage"}` for a block with `stages`: the
 state byte the cell is written in, below the block's stage count and never with a facing, or `{"block": anchor, "facing", "cell": [x, y, z]}` for one cell of a
 multiblock, counted from its lowest corner) and `layers`, bottom first, each

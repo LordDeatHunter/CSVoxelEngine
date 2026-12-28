@@ -1,0 +1,108 @@
+{
+  // Giant wasps, their paper nests and their honey in a flat test world: run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/giant-wasps.json
+  // and once more with VOXEL_RENDERER=vulkan. Shots land in visual/giant-wasps/.
+  // Expect: three nests hung under stone, one, two and three blocks across, layered gray-brown paper with a dark opening
+  // toward the camera; three wasps in the air from the front and from the side, legs hanging, wings a blur; the small nest
+  // broken, paper and honey on the ground and its two wasps after the player; the large one hit, five wasps circling,
+  // diving to sting and backing off; the comb of the large nest laid open; the honey in the hand, eaten, and its drop icon
+  // among the effects; the four new items side by side in the hotbar.
+  // A test world has no natural spawns, so no wasps drift about a calm nest here; only an angry one lets them out.
+  "testWorld": {
+    "floor": { "top": 13 },
+    "shapes": [
+      { "shape": "box", "block": "stone", "min": [-11, 19, -13], "max": [-6, 20, -8] },
+      { "shape": "box", "block": "stone", "min": [-3, 21, -13], "max": [3, 22, -7] },
+      { "shape": "box", "block": "stone", "min": [6, 23, -14], "max": [13, 24, -7] },
+      // The large nest again, cut open to show the comb
+      { "shape": "box", "block": "stone", "min": [22, 23, -14], "max": [29, 24, -7] }
+    ],
+    "structures": [
+      { "name": "wasp_nest_small", "pos": [-9, 18, -10], "turns": 2 },
+      { "name": "wasp_nest_medium", "pos": [0, 17, -10], "turns": 2 },
+      { "name": "wasp_nest_large", "pos": [8, 17, -11], "turns": 2 },
+      { "name": "wasp_nest_large", "pos": [24, 17, -11], "turns": 2 }
+    ]
+  },
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [1.5, 18.5, 2.5], "yaw": -90, "pitch": 2 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "nests", "hideHud": true },
+    { "op": "teleport", "pos": [-7.2, 18.4, -6.6], "yaw": -115, "pitch": 2 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "nest_small", "hideHud": true },
+    { "op": "teleport", "pos": [3.5, 18.8, -4.5], "yaw": -120, "pitch": 0 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "nest_medium", "hideHud": true },
+    { "op": "teleport", "pos": [12.5, 19.5, -4], "yaw": -115, "pitch": 0 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "nest_large", "hideHud": true },
+
+    // The wasp itself, hovering, from two sides
+    { "op": "spawn", "entity": "giant_wasp", "pos": [-30, 16, -10] },
+    { "op": "spawn", "entity": "giant_wasp", "pos": [-32.5, 16.5, -11] },
+    { "op": "spawn", "entity": "giant_wasp", "pos": [-27.5, 15.5, -11.5] },
+    { "op": "teleport", "pos": [-30, 16.6, -5.5], "yaw": -90, "pitch": -4 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "wasp_front", "hideHud": true },
+    { "op": "teleport", "pos": [-23.5, 16.6, -10.5], "yaw": 180, "pitch": -4 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "wasp_side", "hideHud": true },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "wasp_flying", "hideHud": true },
+    { "op": "damage", "target": "mobs", "amount": 1100 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "wasp_dying", "hideHud": true },
+
+    // The small nest broken from the ground
+    { "op": "teleport", "pos": [-8.5, 15.7, -6.8], "yaw": -90, "pitch": 46 },
+    { "op": "fly", "on": false },
+    { "op": "wait", "seconds": 1 },
+    { "op": "mine", "seconds": 2.5 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "nest_broken" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "nest_broken_wasps" },
+    { "op": "damage", "target": "mobs", "amount": 1100 },
+    { "op": "wait", "seconds": 1.5 },
+
+    // The large one hit: the whole swarm comes
+    { "op": "teleport", "pos": [9.5, 15.7, -7.6], "yaw": -90, "pitch": 38 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "mine", "seconds": 0.6 },
+    { "op": "teleport", "pos": [9.5, 15.7, -2], "yaw": -90, "pitch": 14 },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "swarm_a" },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "swarm_b" },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "swarm_c" },
+    { "op": "damage", "target": "mobs", "amount": 1100 },
+    { "op": "fly", "on": true },
+    { "op": "wait", "seconds": 1.5 },
+
+    // The comb behind the front wall of the second large nest
+    { "op": "teleport", "pos": [25.5, 20.6, -6.6], "yaw": -90, "pitch": -2 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "mine", "seconds": 2.5 },
+    { "op": "damage", "target": "mobs", "amount": 1100 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "comb", "hideHud": true },
+
+    // The honey in the hand, eaten, and the other finds
+    { "op": "teleport", "pos": [45, 15.7, 10], "yaw": -90, "pitch": -8 },
+    { "op": "give", "block": "item/wasp_stinger", "count": 3 },
+    { "op": "give", "block": "item/wasp_wing", "count": 3 },
+    { "op": "give", "block": "item/wasp_paper", "count": 8 },
+    { "op": "give", "block": "item/wasp_honey", "count": 4 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "honey_held" },
+    { "op": "damage", "amount": 40 },
+    { "op": "player", "action": "use" },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "honey_eaten" },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "honeyed" }
+  ]
+}

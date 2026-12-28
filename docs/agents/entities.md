@@ -141,7 +141,7 @@ from the origin (0 inside `RegionStarterRadiusBlocks`, 1, 2 past `RegionMidRadiu
 `recipes-and-metalworks.md`, "Progression pacing": the desert and the taiga 1, the jungle 2, the frozen and charred lands
 3, every other 0) and the depth (any cave 1, from cave difficulty tier
 `RegionDeepCaveTier` 2, within `RegionBarrierMarginBlocks` of the barrier 3; read through `CaveDifficulty.TierAt`, so the
-caves keep one scale). The tier scales `Mob.MaxHealth` and every blow the managers bill (`Mob.DangerDamage`) by
+caves keep one scale); the insects' home is `WaspConfig.HomeDangerTier` whatever its depth. The tier scales `Mob.MaxHealth` and every blow the managers bill (`Mob.DangerDamage`) by
 `RegionDanger.Multiplier`. Cave, hell, sky, tower and boss mobs keep their own scaling.
 
 **Champions** (CB-6; they replace the elites). Any hostile kind but a boss may spawn a champion (a kind whose `attitude` is not hostile, every neutral animal
@@ -779,6 +779,34 @@ take a new species from it instead of naming it; adding one means a class (or a 
   so it flies through a corpse bloom's cloud unharmed. A player within `DragonflyNoticeRangeBlocks` is
   prey: it holds itself over their head and darts in its `bite` clip, biting whoever is within `DragonflyBiteReach`
   at the impact. On the ground it plays `perch`. Its four swept wings have cutout cells on a 256×256 skin. Riding one is a later task (`plans/TODO.md`).
+- **Giant Wasp** (`GiantWasp`, `giant_wasp.json`, hp 34, `homeTier` 2, tuning in `WaspConfig`, net kind 200 since protocol
+  261): a neutral flyer the size of the dragonfly that never lands. It drifts about its paper nest (`Home`) and minds nobody
+  until it or its nest is hurt (`Provoke`, for `AngerSeconds`). Angry, it circles its quarry at a radius and height of its own,
+  turns round when a wall holds it up, dives at the chest once its cooldown is over and the line is clear, starts `sting` within
+  `StingStartBlocks` and stings whoever is within `StingReach` at `impact` (`StingDamage` and the `poison` effect for
+  `StingPoisonScale` of its time, `Animal.StrikeEffectScale`), then backs off for `BackOffSeconds`. It lets go of one who is
+  dead or `LeashBlocks` from its nest and flies home; one that cannot get home within `LostSeconds` fades, and its nest lets it
+  out again. Its buzz is the locusts' clip at a lower pitch, higher and louder from an angry one (`WaspBuzz`, in
+  `WildlifeCallSet`): each side plays its own for the nearest few, the anger read off the mirrored posture
+  (`FlyingAnimal.IsChasing`). Drops wings and stingers, both for flint arrows.
+  **Paper nests** (`Simulation/Nests/WaspNests`, authoritative worlds only). A nest is its heart, the block with the opening,
+  whose `waspNest` flag says how many wasps live in it (`wasp_nest` 2, the one-block nest; `wasp_nest_mouth` 5, in the
+  `nest` structures two and three blocks across); every other part is `waspNest` 0. Every `NestCheckSeconds` it finds the hearts
+  in the loaded chunks within `NestWakeBlocks` of a player (the palette sweep index, `BlockType.SweptById`) and lets half their
+  wasps out while the wildlife budget has room. All of them come out, past the budget, after whoever lands a blow on any part
+  (`WaspNests.Hit`, called by `LeftClickAction` in singleplayer, `SharedBreaks.Landed` on a server, `ThrowAction` for a throw or
+  an arrow, `BlockEditor.RemoveBlock` for a break), after somebody who stays within `LingerBlocks` for `LingerSeconds`, and when a
+  wasp within `AlarmRangeBlocks` is struck. A lit campfire or a burning block up to `SmokeReachBlocks` under the heart keeps them
+  calm. **Saves:** a nest's own wasps are never saved as mobs (`WorldPersistence`); `stations.json` keeps only how many a nest
+  has lost and since when (`WaspNests`), one coming back every `NestRefillSeconds`, so a save neither loses nor doubles
+  one. The wasps of a broken nest have no home and are saved like any animal. Tests: `WaspNestsTests`.
+  `visual-examples/giant-wasps.json` (`VOXEL_TIME=147`, a flat test world) films all of it.
+- **The insects' home** (`WorldGen/InsectHome.Contains`): the one predicate for "is this cell in the underground jungle".
+  **No world generates that land yet, so it is false everywhere**; the land's own rule goes there. Where it is true, most
+  underground wildlife turns are a centipede's or a dragonfly's (`InsectSpawns`), the cave spawner treats the floor like a
+  spider den's (`CaveMobManager.UpdateSpawning`, at least cave tier `HomeCaveTier`), nests hang from ceilings and crowns
+  (`WaspNestPlacement`, a pure function of the chunk that never leaves it), and the danger tier is `HomeDangerTier`, beside the
+  sandworm. On the surface the centipede is a rare find (`CentipedeSpawnWeight`).
 - **Deer** (`Deer`): watches a player inside `DeerAlertRangeBlocks` (its `alert` clip once), bolts from one inside
   `DeerFleeRangeBlocks` or one that hurts it for `DeerFleeSeconds` at `DeerRunSpeed`, veering so a herd scatters;
   grazes when left alone. It never attacks.
@@ -901,7 +929,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
     yeti roar, hurt, death and slam thud, a boulder's ice shatter, a stalker snarl, a wisp hum and bolt.
 - **Drops.** Each species has a loot table of its own name (`WildlifeDropTests`): raw venison and hide from the
   deer; raw boar meat, hide and sometimes a tusk from the boar; a pile of all three plus its trophy `dire_tusk`
-  from the dire boar; feathers from the crow; a native 32×32 wing from the dragonfly; ember shards and sometimes a hide from the fire salamander; a `wisp_ember` more often than not from the fire wisp (three make the wisp charm). The meats cook on a campfire into food
+  from the dire boar; feathers from the crow; a native 32×32 wing from the dragonfly; a wing or two and sometimes a stinger from the giant wasp; ember shards and sometimes a hide from the fire salamander; a `wisp_ember` more often than not from the fire wisp (three make the wisp charm). The meats cook on a campfire into food
   that heals (`heals`), a hide is scraped, salted and tanned into the leather that cuts the leather set (see
   "Leatherworking"),
   a feather fletches six arrows where a bone makes four, and a tusk splits into bone.

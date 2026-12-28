@@ -68,6 +68,7 @@ trailing commas.
 | `fallSpeed` | 0 | the fastest a player body overlapping the block falls, blocks per second (a cobweb: `PlayerPhysics` caps the descent through `PlayerBodyProbe.FallCap`); a body it holds forgets the fall it had built up, as in flight (`FallTracker.Observe`'s `caught`, local and server alike). Only with a `movementSpeed` above 0 |
 | `targetable` | true | whether the crosshair can aim at the block at all: false makes every ray walk through it like air (`BlockRaycaster`, `BlockType.TargetableAt`), so it is never outlined, mined or clicked and a placement aims past it; only on a block that does not collide and has no item (a webshot bow's `temp_web`) |
 | `hatch` | none | `{"entity", "min"?, "max"?}` (1..8): what the block hatches whenever it breaks, by any path (`BlockEditor.RemoveBlock` calls `SpiderDenManager.Hatch` on the authoritative side); the entity is checked once entities load (`EntityLoader.ValidateHatches`). A spider egg sac hatches 3-6 spiderlings (see "Spider dens" in `layers-and-structures.md`) |
+| `waspNest` | none | makes the block part of a paper wasp nest: how many giant wasps live in it (1..8), for the block with the opening, or 0 for any other part, whose blows its wasps feel all the same (`WaspNests`; see "Giant Wasp" in `entities.md`) |
 | `bladeFactor` | 1 | how many times its own block damage a blade deals the block per hit (`Mining.BlockDamage(held, blockId)`, read by the client's break loop and the server's `BreakProgress`; a blade is `Mining.IsBlade`: a slicing or sword item; a scythe mines nothing and clears webs with its reap), so a cobweb cuts fast with a sword; 1..20 |
 | `friction` | 0.99 | grip of the block's top face, 0..1: `1` is instant response, lower slides more (ground response time grows with `1 - friction`); ice sets `0.95`. Only read from the solid block under the feet |
 | `pebbleWeight` | 0 | density multiplier (0..1) for the natural pebble scatter (`PebbleGenerator`) when this block is the exposed surface under the pebble cell: `1` keeps the patch's full density (stone, gravel), a lower value thins the scatter (grass `0.3`), and `0` (the default, e.g. sand and sandstone) means the surface grows no flint piles |
@@ -873,6 +874,8 @@ hangs under leaves or stone, ripe and aglow in stage 0, so worldgen only places 
 | `lantern_pod` | picked | heals 6 raw, like a date |
 | `pod_dumpling` | 2 millet and a pod, `kettle_hearth` | heals 32: a little over bread, among the common cooked meats |
 | `cloud_tea` | 1 `dried_tea` (off a drying rack) and a `tea_cup`, `kettle_hearth` | `verdant` for 30 s: a point every 1.5 s while standing still; leaves the cup |
+| `wasp_honey` | a broken wasp nest or its comb | `honeyed` for 30 s: a point every 0.75 s, moving or not (40 in all); refused while it lasts |
+| `cloud_tea`, `pod_dumpling` with honey | a bundle of `dried_tea`, a `wasp_honey` and two cups; 2 millet and a `wasp_honey` | honey makes two cups of one bundle, or stands in for the pod |
 | `dried_meat` | any raw land meat and 2 salt, on a drying rack | heals 22 in 0.8 s: less than the cooked meats, eaten faster |
 | `soft_cheese_slice` | a knife on a soft cheese (four a cheese) | heals 10: early food, far less than a ripe wedge |
 | `pod_cordial` | `dried_tea`, a pod and a `tea_cup`, `kettle_hearth` | `featherfall` for 15 s; leaves the cup |

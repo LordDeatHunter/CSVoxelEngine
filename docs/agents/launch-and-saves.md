@@ -208,7 +208,7 @@ left and falling blocks with their velocity, each resumed once its chunk loads, 
 falling tree's loot saved as loose drops where they are; also the dire boar's counter, `BoarKills`), `dens.json` (the extra spider
 dens a Dynamic world goes without for its saved chunks, see "Spider dens" in `layers-and-structures.md`) and `stations.json` (`StationSaveCodec`:
 the campfires, querns, kilns and cast molds with their fuel, fire, crucible, cooking and cast progress, the used chests,
-the waystone registry, the battle towers' floor locks and the growing saplings' clocks, `SaplingManager.Capture`). See "Saves" below for the rules.
+the waystone registry, the battle towers' floor locks the growing saplings' clocks, `SaplingManager.Capture`, and the wasps each paper nest has lost, `WaspNests.Capture`). See "Saves" below for the rules.
 
 ## Saves
 
