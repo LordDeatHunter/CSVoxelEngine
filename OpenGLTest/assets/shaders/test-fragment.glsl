@@ -34,6 +34,11 @@ in float fSubmerged;
 flat in float fWaterSurfaceY;
 in vec3 fWaterFlow; // flow xy * strength, z = falling, 2..3 = a fraying fall (fluid quads only; see test-vertex.glsl)
 flat in float fAlpha; // per-draw fade from the vertex stage: a uniform cannot vary inside one multi-draw
+#ifdef CHUNK_DRAW
+const float fThrown = 0.0; // no chunk or LOD mesh holds thrown fluid
+#else
+in float fThrown; // fluid thrown up by a splash: 1 + how far it has torn into foam, else 0 (Vertex.Thrown)
+#endif
 flat in float fTintGain; // BiomeTint.Gain on a biome-tinted face (Vertex.Normal bit 4), else 1
 flat in float fSwayFlag; // 1 on a leaf-sway face (Vertex.Normal bit 5: leaves, rooted plants), else 0
 
@@ -343,6 +348,7 @@ uniform float uLavaLayer;
 // the brown its thin edge shows (linear) and how deep that edge reaches, the strength of its faint thin-film sheen,
 // its swell's normal steepness and the highlights it catches from the lights near it
 uniform float uOilLayer;
+uniform float uThrownDepth; // blocks of water a skin of thrown water colors as (WaterRenderConfig.ThrownDepthBlocks)
 uniform vec3 uOilEdgeColor;
 uniform float uOilEdgeDepth;
 uniform float uOilSheen;
@@ -1223,6 +1229,13 @@ vec3 NightVision(vec3 light, vec3 n)
     return sqrt(light * light + least * least);
 }
 
+// How much of a texel of thrown fluid is foam, 0 or 1: ragged clumps on the texel grid that ride the fluid up
+float ThrownFoam() {
+    vec2 texel = floor(fTexCoord * SnowTexels);
+    float clump = 0.65 * ValueNoise(texel * 0.25) + 0.35 * Hash12(texel);
+    return step(1.0 - (fThrown - 1.0) * 0.9, clump);
+}
+
 void main() {
     // The reflection pass clips everything below the sea surface out of the mirror.
     if (fWorldPos.y < uClipY) discard;
@@ -1261,8 +1274,10 @@ void main() {
     float sampleLayer = float(fLayer);
     if (isLava) sampleLayer = uLavaLayer + mod(floor(uTime * uLavaFps), max(uLavaFrames, 1.0)) * lavaSpan * lavaSpan;
     bool isOil = isWater && abs(float(fLayer) - uOilLayer) < 0.5;
+    // Thrown lava carries the pattern along: where it lies is its own texture coordinate, not the world's
+    vec3 lavaAt = fThrown > 0.5 ? fTangent * fTexCoord.x + fBitangent * fTexCoord.y : fWorldPos;
     vec4 texColor = isLava
-        ? LavaLookup(fWorldPos, fTexCoord, sampleLayer, dFdx(fTexCoord), dFdy(fTexCoord))
+        ? LavaLookup(lavaAt, fTexCoord, sampleLayer, dFdx(fTexCoord), dFdy(fTexCoord))
         : texture(uTextureAtlas, vec3(fTexCoord, sampleLayer));
     // A stirred lava surface: its texture is dragged along the flow, snapped to the texel grid like every surface
     // effect. Two copies of the drag half a cycle apart, each texel showing one of them (never a blend of both), so
@@ -1659,6 +1674,12 @@ void main() {
             albedoS = mix(albedoS, Hash12(stirTexel + 7.0) < 0.5 ? uLavaStirCrust : uLavaStirCrustDark, plate);
             molten = mix(max(molten, tear), 0.12, plate);
         }
+        // Lava torn thin at a splash's rim shows its heat
+        if (fThrown > 0.5) {
+            float torn = ThrownFoam();
+            albedoS = mix(albedoS, uLavaStirHot, torn);
+            molten = max(molten, torn);
+        }
         float pulse = 0.9 + 0.1 * sin(uTime * 2.0 + fWorldPos.x * 1.3 + fWorldPos.z * 1.7);
         col = SrgbToLinear(min(mix(albedoS, albedoS * 2.0 + vec3(0.55, 0.13, 0.01), molten) * pulse, vec3(1.0)));
         // Glow pulse: the whole surface breathes in brightness on a slow noise field, in linear
@@ -1686,19 +1707,21 @@ void main() {
         vec3 Vo = normalize(uCameraPos - fWorldPos);
         bool fromBehind = dot(geomN, Vo) < 0.0;
         vec2 og = OilWaveSlope(fWorldPos.xz, uTime) * uOilNormalScale;
-        vec3 nO = geomN.y > 0.5 ? normalize(vec3(-og.x, 1.0, -og.y)) : geomN;
+        vec3 nO = geomN.y > 0.5 && fThrown < 0.5 ? normalize(vec3(-og.x, 1.0, -og.y)) : geomN;
         if (fromBehind) nO = -nO;
         float cosO = max(dot(Vo, nO), 0.0);
         float fresO = 0.04 + 0.96 * pow(1.0 - cosO, 5.0);
         // How much oil the eye looks through, from the scene copy's depth behind the surface (none from inside,
         // and a deep pool where the copy is stale): only the first part of a block shows the brown edge
         float edge = 0.0;
-        if (!fromBehind && uWaterSceneStale < 0.5 && geomN.y > 0.5) {
+        if (!fromBehind && uWaterSceneStale < 0.5 && geomN.y > 0.5 && fThrown < 0.5) {
             vec2 uvO = gl_FragCoord.xy * uInvViewport;
             float depthO = texture(uSceneDepth, uvO).r;
             vec4 hpO = uInvViewProj * vec4(uvO * 2.0 - 1.0, depthO * 2.0 - 1.0, 1.0);
             edge = 1.0 - smoothstep(0.0, uOilEdgeDepth, distance(hpO.xyz / hpO.w, fWorldPos));
         }
+        // Oil thrown up is as thin at its torn rim as over its bed
+        if (fThrown > 0.5) edge = 0.12 + 0.5 * ThrownFoam();
         float skyO = SkyGate(fSun);
         col = mix(albedo, uOilEdgeColor, edge) * light;
         if (!fromBehind) {
@@ -1775,7 +1798,7 @@ void main() {
         nWup = normalize(nWup + vec3(wob1 * 0.09, 0.0, wob2 * 0.09));   // fine glitter on top of the swell
         vec2 tilt = nWup.xz / max(nWup.y, 0.2);
         vec3 nW;
-        if (geomN.y > 0.5) {
+        if (geomN.y > 0.5 && fThrown < 0.5) {
             nW = nWup;
         } else {
             vec3 sideN = geomN + vec3(tilt.x, 0.0, tilt.y) * 0.35 + vec3(wob1 * 0.03, 0.0, wob2 * 0.03);
@@ -1838,6 +1861,9 @@ void main() {
         // (uFogNear/uFogFar) already charges for.
         float thickness = fromBehind ? 0.0 : distance(scenePos, fWorldPos) * (1.0 - uUnderwater);
 
+        // A thrown skin has no bed behind it to measure to: it colors as so much water, more where the eye grazes it
+        if (fThrown > 0.5) thickness = uThrownDepth * (1.0 + 1.5 * (1.0 - cosT));
+
         // Shore foam: a thin pale band that rises as that depth goes to zero, i.e. where the
         // surface meets a block, a bank or a thin trickle. Bounded by uWaterFoamWidth, so open
         // water never foams; never from below (the Snell window) nor on a side face, and never
@@ -1847,7 +1873,9 @@ void main() {
         // out over the same 64..160 blocks as the vertex waves: a band a third of a block wide
         // turns subpixel out there and would only shimmer.
         float foamFade = 1.0 - smoothstep(64.0, 160.0, dist);
-        if (!fromBehind && geomN.y > 0.5 && uWaterFoamWidth > 0.0 && foamFade > 0.0) {
+        if (fThrown > 0.5) {
+            foam = ThrownFoam() * uWaterFoamStrength;
+        } else if (!fromBehind && geomN.y > 0.5 && uWaterFoamWidth > 0.0 && foamFade > 0.0) {
             float edge = 1.0 - distance(scenePos, fWorldPos) / uWaterFoamWidth;
             if (edge > 0.0) {
                 vec2 fp = fWorldPos.xz + vec2(wob1, wob2) * 0.08;
@@ -1918,7 +1946,7 @@ void main() {
         // not mirrored) nor with the eye underwater, never on a side face, and gated like the
         // glitter above by the shadow and skylight, plus a risen sun and a distance fade that ends
         // well before a cell turns subpixel. GL-free twin: WaterGlitter.Gate.
-        if (uWaterGlitter > 0.0 && !fromBehind && geomN.y > 0.5) {
+        if (uWaterGlitter > 0.0 && !fromBehind && geomN.y > 0.5 && fThrown < 0.5) {
             float gate = shadow * fSun * smoothstep(0.0, 0.05, uSunDir.y) * smoothstep(0.0, 0.2, uSunIntensity)
                        * (1.0 - uUnderwater) * (1.0 - smoothstep(uWaterGlitterFade.x, uWaterGlitterFade.y, dist)) * fancy;
             if (gate > 0.0)

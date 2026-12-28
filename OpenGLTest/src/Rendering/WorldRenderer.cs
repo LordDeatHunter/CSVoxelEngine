@@ -486,14 +486,18 @@ internal sealed class WorldRenderer
         // The altar's light goes under the forcefield it strikes, which writes depth
         renderManager.Billboards.RenderTowerBeams(Camera, _world.DomeEffects?.Showing, Now);
         var channelsWait = renderManager.Channels.GatherWater(Camera, _world.ChannelEffects);
+        var splashes = _world.Ambient.StandingSplashes?.Splashes ?? [];
         // The outlined cells of a held book's structure draw with the selection outline, after the translucent pass
         var showGhost = _world.Ghost.Corner != null && Magic.Book.HeldBook.IsAnyInHands(_world.Inventory);
         // ...as does the outline of what a door, a workbench or a water wheel in hand would fill, when no such book shows
         // its own
         if (!showGhost && !Camera.Scene.IsViewing && Placer.Preview() is { } plan) renderManager.Selection.QueuePreview(Camera, plan);
         var outlinesWait = showGhost || renderManager.Selection.HasQueuedOutlines;
-        renderManager.Terrain.RenderWorldTranslucent(Camera, outlinesWait, channelsWait);
+        // From under the surface a splash is behind it, so it goes in first, into the scene the surface is seen through
+        if (Camera.IsEyeInWater) renderManager.FluidSplashes.Render(Camera, splashes);
+        renderManager.Terrain.RenderWorldTranslucent(Camera, outlinesWait, channelsWait || splashes.Count > 0);
         renderManager.Channels.RenderWater(Camera);
+        if (!Camera.IsEyeInWater) renderManager.FluidSplashes.Render(Camera, splashes);
         SetGlow(renderManager, false);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.WaterPass);
         FrameProfiler.End(ProfileSection.WaterPass);
