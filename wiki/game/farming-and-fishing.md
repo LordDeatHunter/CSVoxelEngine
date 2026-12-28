@@ -36,6 +36,8 @@ Grind the grain into [flour](/game/items/flour) in a [quern](/game/blocks/quern)
   [kettle hearth](/game/blocks/kettle_hearth) into [cloud tea](/game/items/cloud_tea), which mends you while you stand still.
   It takes a [tea cup](/game/items/tea_cup), shaped of [fireclay](/game/items/fireclay_ball) and fired in a kiln, and you get
   the cup back when you have drunk it.
+- **Taro** grows on the mud of the jungle's [rivers](/game/biomes#river-country). Dig it up for its [root](/game/items/taro_root) and roast that over
+  a campfire. The **river orchids** beside it steep into [orchid tea](/game/items/orchid_tea), which quickens your steps for a short while.
 - The same rack turns any raw meat of a land animal into [dried meat](/game/items/dried_meat) in two minutes: it heals less than
   a cooked cut but is eaten much faster. Each piece needs two [salt](/game/items/salt) rubbed in before it starts.
 - A rack holds one kind of thing at a time: six tea leaves, three pieces of one meat, or a single

@@ -14,6 +14,9 @@ public static class MirePitConfig
     public const float SwampChance = 0.9f;
     public const float JungleChance = 0.9f;
     public const float ForestChance = 0.012f;
+    /// <summary>The share of the chunk columns whose river country shore (<c>RiverGround.Mud</c>) may take one, out of
+    /// <see cref="JungleChance"/>'s.</summary>
+    public const float RiverShoreChance = 0.4f;
     /// <summary>The spots of its chunk column a rolled pit tries.</summary>
     public const int Tries = 8;
 

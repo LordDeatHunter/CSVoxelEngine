@@ -1,0 +1,38 @@
+{
+  // The mahogany of the river country (RiverCountry/JungleRivers): taller than the dense jungle's, on a trunk three blocks
+  // thick with plank buttresses, under a wide umbrella hung with vines, standing apart from the next tree. It shares the
+  // mahogany's wood and leaves; the file name sorts after mahogany.json, so a block lookup still finds the mahogany first.
+  "wood": "block/mahogany_log",
+  "leaves": "block/mahogany_leaves",
+  "growth": {
+    "logic": "umbrella",
+    "signalEnergy": 46,
+    "upProbability": 2,
+    "lowestBranchHeight": 28,
+    "maturitySteps": [150, 185]
+  },
+  "thickness": {
+    "tipPx": 1,
+    "pipeExponent": 1.5,
+    "maxPx": 48,
+    "girthProfile": [[0, 7.0], [0.3, 6.4], [0.58, 6.0], [0.68, 2.0], [1, 1.0]],
+    "trunkShape": "circle",
+    "rim": "block"
+  },
+  "leafCluster": { "shape": "blob", "radius": 3, "hydration": 5, "tipMaxPx": 3, "minRadius": 1, "fullRadiusPx": 14 },
+  "vines": { "block": "block/jungle_vine", "chance": 0.12, "maxLength": 14 },
+  "features": [ { "type": "buttress", "depth": 4 }, { "type": "roots", "depth": 4 } ],
+  "worldgen": {
+    "profiles": ["Dynamic"],
+    "biomes": ["jungle"],
+    "riverCountry": true,
+    "density": 0.035,
+    "dynamicWeight": 1,
+    "spacing": 8,
+    "maxSlope": 2,
+    "minSoil": 1,
+    "minGround": 0,
+    "maxGround": 90,
+    "openness": 0
+  }
+}

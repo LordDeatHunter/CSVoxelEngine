@@ -1,6 +1,8 @@
 using VoxelEngine.Chunks;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.WorldGen.Mires;
+using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Uplands;
 
@@ -37,6 +39,8 @@ public static class FallenLogGenerator
     // The hollow log of each biome's worldgen tree species, indexed by (int)Biome; 0 = none
     private static readonly ushort[] LogByBiome;
     private static readonly bool[] FallenLogById;
+    // The mossy log of the jungle's river country, whose trees declare none for their biome
+    private static readonly ushort MossyLog = ContentRegistry.RequireBlock("mossy_hollow_log").Id;
 
     // Explicit so the table is sized the first time anything touches this class; RequireLoaded
     // enforces that this is after ContentRegistry.Load
@@ -53,6 +57,7 @@ public static class FallenLogGenerator
             LogByBiome[b] = id;
             if (id != 0) FallenLogById[id] = true;
         }
+        FallenLogById[MossyLog] = true;
     }
 
     /// <summary>
@@ -95,8 +100,8 @@ public static class FallenLogGenerator
 
     /// <summary>
     /// The log a cell places: <see cref="TryGetLog"/>'s hashed log, kept only where its start
-    /// column's biome has a hollow log (<see cref="HollowLogFor"/>), its stored (dithered) surface
-    /// biome is that same biome, so a log never lies on another biome's dithered ground, and the
+    /// column's biome has a hollow log (<see cref="HollowLogFor"/>, or the river country's mossy one), its
+    /// stored (dithered) surface biome is that same biome, so a log never lies on another biome's dithered ground, and the
     /// column is dry. <paramref name="ground"/> is the start column's height and
     /// <paramref name="log"/> the block every cell takes: the biome is decided at the start column
     /// only, so every chunk the log reaches stamps the same block. The one rule the stamp and the
@@ -119,7 +124,7 @@ public static class FallenLogGenerator
             return false;
 
         var biome = TerrainGenerator.FloraBiomeAt(startX, startZ);
-        log = HollowLogFor(biome);
+        log = biome == Biome.Jungle && JungleRivers.IsAt(startX, startZ) ? MossyLog : HollowLogFor(biome);
         if (log == BlockType.Air) return false;
 
         var column = ColumnCache.Get(VoxelCoords.WorldToChunk(startX), VoxelCoords.WorldToChunk(startZ));

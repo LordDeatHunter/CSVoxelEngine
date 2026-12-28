@@ -1209,6 +1209,8 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // reach by that maximum
     public const float TreeButtressFinChance = 0.75f;
     public const int TreeButtressMaxReach = 2;
+    // Plank buttresses (a buttress with a depth): how far they run out past the trunk at the ground
+    public const int TreePlankButtressMaxReach = 4;
     // Root flares (RootFlaresFeature, the spruce): each cardinal side of a root at least TreeRootFlareMinRootPx thick
     // wins a flare as thick as the root beside it with TreeRootFlareChance, 1..the feature's depth blocks tall,
     // resting on ground

@@ -1450,6 +1450,10 @@ unchanged); 23 of 300 random chunk columns changed.
 
 ### 11. Known quirks / limits (things the next model may want to change)
 
+* **River country re-lays about half of every Dynamic jungle (2026-12)**: `JungleRivers` (noise offsets 641 province, 642
+  arms, 643 ground, 644 plants; salts `RCLN`, `RCFL`) sinks the relief there and opens rivers across it; land where its weight is 0
+  is bit-identical, as is Legacy. A Dynamic save regenerates its unmodified chunks with it, so an edited chunk in such a jungle can
+  show a seam. A swamp may reach into land whose highlands it took. See "River country" in `docs/agents/biomes.md`.
 * **Wide beaches re-lay some Dynamic coasts (2026-12)**: `WideBeaches` (noise offsets 801 stretch, 802 edge, 803 dune,
   804 grove) flattens stretches of warm, low sea coast into `Biome.Beach` and shoals the water before them; every other
   coast is bit-identical, as is Legacy. A Dynamic save regenerates its unmodified chunks with the beaches, so an edited chunk

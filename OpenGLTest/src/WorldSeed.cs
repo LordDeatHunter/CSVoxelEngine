@@ -14,6 +14,7 @@ using VoxelEngine.WorldGen.Frost;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Ranges;
+using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Mires;
 using VoxelEngine.WorldGen.Karst;
@@ -172,6 +173,8 @@ public static class WorldSeed
         MeadowGrass.Reseed();
         MeadowFlowers.Reseed();
         JungleMud.Reseed();
+        JungleRivers.Reseed();
+        RiverCountryFlora.Reseed();
         DoubleHills.Reseed();
         Wetland.Reseed();
         GravelPocketGenerator.Reseed();

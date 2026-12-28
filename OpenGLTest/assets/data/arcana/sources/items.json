@@ -235,6 +235,19 @@
       "growth": 8,
       "fire": 4
     },
+    "taro_root": {
+      "growth": 8,
+      "earth": 4
+    },
+    "roasted_taro": {
+      "growth": 8,
+      "fire": 4
+    },
+    "orchid_tea": {
+      "water": 8,
+      "time": 4,
+      "growth": 4
+    },
     "coconut": {
       "growth": 12,
       "water": 4

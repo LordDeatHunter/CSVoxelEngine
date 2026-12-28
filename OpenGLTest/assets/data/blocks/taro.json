@@ -1,0 +1,21 @@
+{
+  // A large-leaved plant of the mud shores in the jungle's river country (RiverCountryFlora). Dug up it gives its roots
+  // (loot/taro.json), a food once roasted. Placeholder art (tools/generate-jungle-river-art.py, USER_TODO.md).
+  "name": "Taro",
+  "model": { "parent": "block/rosette", "textures": { "cross": "taro" } },
+  "hardness": 0,
+  "flammable": true,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "blocksSight": false,
+  "loot": "taro",
+  "sfx": "hit_plant",
+  "stepSfx": "step_grass",
+  "hitbox": { "min": [0.1, 0, 0.1], "max": [0.9, 0.95, 0.9] }
+}

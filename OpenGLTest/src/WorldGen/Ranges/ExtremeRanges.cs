@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen.RiverCountry;
 
 namespace VoxelEngine.WorldGen.Ranges;
 
@@ -51,7 +52,7 @@ internal static class ExtremeRanges
         var clear = TerrainRelief.SpawnClear(x, z);
         if (clear <= 0f) return 0f;
         var region = MathUtils.SmoothStep(ExtremeRangeConfig.RegionStart, ExtremeRangeConfig.RegionEnd,
-            _regionNoise.GetNoise(x, z)) * ExtremeRangeConfig.Enabled;
+            _regionNoise.GetNoise(x, z)) * ExtremeRangeConfig.Enabled * JungleRivers.ReliefKept(x, z);
         if (region <= 0f) return 0f;
 
         var wx = x;

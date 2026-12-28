@@ -1,0 +1,4 @@
+{
+  // A dug-up taro gives one or two of its roots
+  "pools": [ { "rolls": 1, "entries": [ { "item": "item/taro_root", "count": { "min": 1, "max": 2 } } ] } ]
+}

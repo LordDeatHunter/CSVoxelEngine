@@ -156,6 +156,8 @@ internal sealed class WorldgenStageTimer
         DesertFlora,
         /// <summary>BeachProps.Stamp, the wide beaches' shells, driftwood and grass (Dynamic only).</summary>
         BeachProps,
+        /// <summary>RiverCountryFlora.Stamp, the plants of the jungle's river country (Dynamic only).</summary>
+        RiverCountry,
         /// <summary>JungleBushGenerator.Stamp.</summary>
         JungleBushes,
         /// <summary>FlowerGenerator.Stamp.</summary>

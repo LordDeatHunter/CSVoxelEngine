@@ -8,6 +8,7 @@ using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Ranges;
+using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
@@ -51,6 +52,8 @@ public static class TreeGenerator
         internal required TreeSpecies?[] Primary { get; init; }
         internal required TreeSpecies[][] Choices { get; init; }
         internal required TreeSpecies? Oasis { get; init; }
+        /// <summary>The weighted trees of the jungle's river country, which grow nowhere else.</summary>
+        internal required TreeSpecies[] RiverCountry { get; init; }
         internal required float MaxDensity { get; init; }
         internal required int ReachHorizontal { get; init; }
         internal required int ReachUp { get; init; }
@@ -77,7 +80,11 @@ public static class TreeGenerator
         if (DesertSinkholes.IsNear(x, z)) return null;
         // Nothing grows on a salt flat
         if (SaltFlats.Meets(x, z, x, z)) return null;
-        return DynamicSpeciesFor(TerrainGenerator.FloraBiomeAt(x, z), x, z);
+        var biome = TerrainGenerator.FloraBiomeAt(x, z);
+        // The river country's trees stand apart, so its rivers show between them
+        if (biome == Biome.Jungle && DynamicTable.RiverCountry.Length > 0 && JungleRivers.IsAt(x, z))
+            return ChooseDynamicSpecies(DynamicTable.RiverCountry, x, z);
+        return DynamicSpeciesFor(biome, x, z);
     }
 
     /// <summary>The immutable Dynamic row, exposed read-only for content contract checks.</summary>
@@ -167,7 +174,7 @@ public static class TreeGenerator
         foreach (var biome in biomes)
         {
             var members = Species.Where(s => s.Worldgen?.Allows(profile) == true
-                && s.Worldgen.GrowsIn(biome) && !s.Worldgen.Oasis).ToArray();
+                && s.Worldgen.GrowsIn(biome) && !s.Worldgen.Oasis && !s.Worldgen.RiverCountry).ToArray();
             primary[(int)biome] = members.FirstOrDefault();
             var weighted = profile == WorldGenProfile.Dynamic
                 ? members.Where(s => s.Worldgen!.DynamicWeight.HasValue).ToArray()
@@ -183,9 +190,13 @@ public static class TreeGenerator
             }
         }
 
+        var riverCountry = Species.Where(s => profile == WorldGenProfile.Dynamic
+            && s.Worldgen is { RiverCountry: true, DynamicWeight: not null } rules && rules.Allows(profile)).ToArray();
+        if (riverCountry.Any(s => s.Worldgen!.Spacing != riverCountry[0].Worldgen!.Spacing))
+            throw new InvalidOperationException("The river country's tree species need the same spacing.");
         var eligible = profile == WorldGenProfile.Dynamic
             ? choices.SelectMany(row => row ?? []).Concat(Species.Where(s => s.Worldgen?.Allows(profile) == true
-                && s.Worldgen.Oasis)).Distinct().ToArray()
+                && s.Worldgen.Oasis)).Concat(riverCountry).Distinct().ToArray()
             : Species.Where(s => s.Worldgen?.Allows(profile) == true).ToArray();
         var reachHorizontal = 0;
         var reachUp = 0;
@@ -209,6 +220,7 @@ public static class TreeGenerator
             Primary = primary,
             Choices = choices,
             Oasis = eligible.FirstOrDefault(s => s.Worldgen!.Oasis),
+            RiverCountry = riverCountry,
             MaxDensity = maxDensity,
             ReachHorizontal = reachHorizontal,
             ReachUp = reachUp,

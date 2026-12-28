@@ -4,6 +4,7 @@ using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Ranges;
+using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Sky;
 
@@ -160,6 +161,11 @@ public sealed class ColumnData
     /// <summary>The floors of the trails that cross this chunk column (<see cref="TrailPaving"/>), or null. Only
     /// <see cref="TerrainGenerator.Compute(int, int)"/> fills it.</summary>
     internal TrailRows? Trails { get; init; }
+
+    /// <summary>The mud shores and banks of the jungle's river country (<see cref="JungleRivers.GroundAt"/>): null when no
+    /// column of this chunk column lies by one of its rivers. Only <see cref="TerrainGenerator.Compute(int, int)"/> fills
+    /// it.</summary>
+    internal RiverGround[]? RiverGround { get; init; }
 
     public readonly int MinHeight;
     public readonly int MaxHeight;

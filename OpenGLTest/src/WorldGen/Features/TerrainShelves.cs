@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen.RiverCountry;
 
 namespace VoxelEngine.WorldGen.Features;
 
@@ -51,7 +52,8 @@ internal static class TerrainShelves
             WorldGenerationConfig.TablelandMaskEnd, noise);
         if (region <= 0f) return 0f;
 
-        var mask = region * coast * clear * (1f - highland) * (1f - TerrainRelief.CordilleraSupport(x, z)) * enabled;
+        var mask = region * coast * clear * (1f - highland) * (1f - TerrainRelief.CordilleraSupport(x, z)) * enabled
+            * JungleRivers.ReliefKept(x, z);
         if (mask <= 0f) return 0f;
         rise = WorldGenerationConfig.TablelandRise * MathUtils.InverseLerp(WorldGenerationConfig.TablelandMaskStart,
             WorldGenerationConfig.TablelandRiseEnd, noise);

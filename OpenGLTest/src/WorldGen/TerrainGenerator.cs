@@ -17,6 +17,7 @@ using VoxelEngine.WorldGen.Monoliths;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Ranges;
+using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Spires;
@@ -402,6 +403,12 @@ public static class TerrainGenerator
         // The jungle is a gently rolling lowland: its weight is exactly 0 elsewhere, so 1 - 0 is an exact
         // identity and every other biome keeps its bits
         hillScale *= 1f - WorldGenerationConfig.JungleHillReduction * jungleWeight;
+        // Its river country lies lower and flatter still
+        if (JungleRivers.Weight(worldX, worldZ) is > 0f and var country)
+        {
+            hillScale *= 1f - RiverCountryConfig.HillReduction * country;
+            swell *= 1f - RiverCountryConfig.SwellReduction * country;
+        }
         // A highland steepens the hills; the arid reduction above still applies, so an arid
         // highland reads as a lifted plateau
         hillScale *= TerrainRelief.HillGain(highland);
@@ -665,6 +672,7 @@ public static class TerrainGenerator
         float[]? cliffStrength = null;
         float[]? cliffOcean = null;
         ScorchSurface[]? scorchCover = null;
+        RiverGround[]? riverGround = null;
         var ranges = new RangeColumns(count);
         CrackWaterMemo? crackWater = null;
         var beforeScorch = int.MaxValue;
@@ -742,7 +750,7 @@ public static class TerrainGenerator
                     var lowland = WaterBodies.RiverLowland(forestHeight, riverLevel);
                     var river = RiverMouth.Strength(riverWeight * gate * lowland * riverClimb, oceanWeight);
                     // A river through a wetland stays a marsh channel, never deeper than the marsh's own pools
-                    var riverBed = riverLevel - BigRivers.BedDepth(worldX, worldZ, RiverMouth.Share(oceanWeight));
+                    var riverBed = riverLevel - BigRivers.BedDepth(worldX, worldZ, riverLevel, RiverMouth.Share(oceanWeight));
                     if (wetland > 0f)
                         riverBed = MathF.Max(riverBed, WorldGenerationConfig.SeaLevel - WetlandConfig.MaxPoolDepth);
                     var carved = MathUtils.Lerp(heightF, riverBed, river);
@@ -981,7 +989,7 @@ public static class TerrainGenerator
                 var funk = FunkyTerrain.Weight(worldX, worldZ, heights[i], biome, oceanWeight, desertWeight,
                     surfaceWater, waterLevel[i]);
                 if (funk > 0f) funk *= ExtremeRanges.FunkShare(worldX, worldZ) * RockTowers.FunkShare(worldX, worldZ)
-                                         * WildMassifs.FunkShare(worldX, worldZ);
+                                         * WildMassifs.FunkShare(worldX, worldZ) * JungleRivers.ReliefKept(worldX, worldZ);
                 // The craggy ranges and the foot shelves keep their own shape
                 if (crag.Exists) funk *= 1f - crag.Fade;
                 if (onShelf) funk = 0f;
@@ -1030,6 +1038,12 @@ public static class TerrainGenerator
                 if (poolGuard) entrance[i] = 0f;
                 // Nor on a wide beach
                 entrance[i] *= 1f - beachShare;
+                // Nor on the mud shores and banks of the jungle's river country
+                if (JungleRivers.GroundAt(worldX, worldZ, heights[i], riverLevel, riverReach) is not RiverGround.None and var shoreGround)
+                {
+                    (riverGround ??= new RiverGround[count])[i] = shoreGround;
+                    entrance[i] = 0f;
+                }
                 // Nor through a craggy range's path or the lip over a hollow
                 if (crag.OnLedge || crag.Hollow) entrance[i] = 0f;
                 ranges.Add(i, crag, waterfall);
@@ -1092,7 +1106,7 @@ public static class TerrainGenerator
 
         return new ColumnData(heights, dirtDepth, entrance, intensity, biomes, bed, waterLevel,
             cornerWarmth, cornerWetness, oasis, lavaPool, land, funky, shore, seaCliffs, scorchCover, cornerSkyFrost,
-            oilPool, ranges.OnRange) { Trails = ranges.Trails };
+            oilPool, ranges.OnRange) { Trails = ranges.Trails, RiverGround = riverGround };
     }
 
     /// <summary>

@@ -1,0 +1,21 @@
+{
+  // A flat raft of leaves on the water and a flower spike on two crossed planes over it.
+  "textures": { "particle": "#leaves", "leaves": "water_hyacinth_leaves", "flower": "water_hyacinth" },
+  "elements": [
+    {
+      "from": [0, 0.3, 0], "to": [16, 0.3, 16], "shade": false,
+      "faces": {
+        "up": { "uv": [0, 0, 16, 16], "texture": "#leaves" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#leaves" }
+      }
+    },
+    {
+      "from": [2, 0.3, 8], "to": [14, 12.3, 8], "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": 45 }, "shade": false,
+      "faces": { "north": { "uv": [0, 0, 16, 16], "texture": "#flower" } }
+    },
+    {
+      "from": [2, 0.3, 8], "to": [14, 12.3, 8], "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": -45 }, "shade": false,
+      "faces": { "north": { "uv": [0, 0, 16, 16], "texture": "#flower" } }
+    }
+  ]
+}
