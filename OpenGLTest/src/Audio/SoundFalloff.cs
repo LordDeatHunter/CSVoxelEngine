@@ -10,12 +10,13 @@ namespace VoxelEngine.Audio;
 /// </summary>
 public static class SoundFalloff
 {
-    /// <summary>The distance gain, 1 near the listener down to 0 at the range.</summary>
-    public static float Gain(float distance)
+    /// <summary>The distance gain, 1 near the listener down to 0 at <paramref name="range"/> blocks (a quiet thing
+    /// carries less far than <see cref="AudioConfig.SfxRangeBlocks"/>).</summary>
+    public static float Gain(float distance, float range = AudioConfig.SfxRangeBlocks)
     {
+        if (distance >= range) return 0f;
         if (distance <= AudioConfig.SfxFullVolumeBlocks) return 1f;
-        if (distance >= AudioConfig.SfxRangeBlocks) return 0f;
-        var t = (distance - AudioConfig.SfxFullVolumeBlocks) / (AudioConfig.SfxRangeBlocks - AudioConfig.SfxFullVolumeBlocks);
+        var t = (distance - AudioConfig.SfxFullVolumeBlocks) / (range - AudioConfig.SfxFullVolumeBlocks);
         var remaining = 1f - t;
         return remaining * remaining;
     }

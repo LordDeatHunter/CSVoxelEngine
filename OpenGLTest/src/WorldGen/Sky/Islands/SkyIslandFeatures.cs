@@ -17,8 +17,19 @@ internal static class SkyIslandFeatures
 {
     private const int FeatureRoll = 50, OrchardSpotRoll = 51, LakeRoll = 60;
 
-    /// <summary>What an island rolls. Its biome is not known yet, so an orchard may still be refused by it.</summary>
+    // Of the free rolls the one that takes no island of the default seed that a visual example films a hamlet on
+    private const int TerraceRoll = 67;
+
+    /// <summary>What an island rolls. Its biome is not known yet, so an orchard may still be refused by it. A terrace has a roll of
+    /// its own, asked only of the large islands that rolled nothing else.</summary>
     internal static SkyIslandFeature Roll(ulong hash, int tier, SkyIslandForm form, float size)
+    {
+        var rolled = RollShared(hash, tier, form, size);
+        return rolled == SkyIslandFeature.None && size >= HangingPlatformConfig.TerraceMinReach && WorldFeatureConfig.WaystonesEnabled
+            && SplitMix64.Unit(hash, TerraceRoll) < HangingPlatformConfig.TerraceChance ? SkyIslandFeature.Terrace : rolled;
+    }
+
+    private static SkyIslandFeature RollShared(ulong hash, int tier, SkyIslandForm form, float size)
     {
         var roll = SplitMix64.Unit(hash, FeatureRoll);
         if (tier < SkyIslandBodyConfig.Tiers - 1 && form is not SkyIslandForm.Shard)
@@ -47,9 +58,12 @@ internal static class SkyIslandFeatures
     {
         SkyIslandFeature.Grove => SkyWonderConfig.GroveHang,
         SkyIslandFeature.Falls => SkyWonderConfig.FallMaxLength,
-        SkyIslandFeature.Platform => HangingPlatformConfig.Hang,
+        SkyIslandFeature.Platform or SkyIslandFeature.Terrace => HangingPlatformConfig.Hang,
         _ => 0,
     };
+
+    /// <summary>Whether the sky people built under an island of <paramref name="feature"/> (<see cref="HangingPlatforms"/>).</summary>
+    internal static bool HangsDecks(SkyIslandFeature feature) => feature is SkyIslandFeature.Platform or SkyIslandFeature.Terrace;
 
     /// <summary>The land with the plan's feature built in, or the land itself where it has none or refuses it; land that rolled
     /// none may hold a pond (<see cref="SkyPonds"/>), which is no feature.</summary>
@@ -60,7 +74,7 @@ internal static class SkyIslandFeatures
         SkyIslandFeature.Hollow => HollowCarver.TryCarve(plan, land) ?? land,
         SkyIslandFeature.Grove => BuildGrove(plan, land),
         SkyIslandFeature.Falls => FallDigger.TryDig(plan, land) ?? land,
-        SkyIslandFeature.Platform => HangingSiteSearch.TryHang(plan, land) ?? land,
+        SkyIslandFeature.Platform or SkyIslandFeature.Terrace => HangingSiteSearch.TryHang(plan, land) ?? land,
         _ => SkyPonds.TryDig(plan, land) ?? land,
     };
 

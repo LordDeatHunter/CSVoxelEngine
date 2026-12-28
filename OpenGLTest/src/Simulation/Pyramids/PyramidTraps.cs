@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Entities;
@@ -29,9 +30,10 @@ namespace VoxelEngine.Simulation.Pyramids;
 /// </list>
 /// The sand room and the boulder go off once (<see cref="PyramidRecord.Sprung"/>, saved). Every cell write goes through the
 /// tower's sanctioned writer (<see cref="TowerBlockWriter"/>, its edit hooks and frame cap); a write refused for the cap
-/// or an unloaded chunk is retried the next frame. Main thread only.
+/// or an unloaded chunk is retried the next frame. Every stage is heard through <paramref name="playSound"/>, by everybody
+/// near. Main thread only.
 /// </summary>
-internal sealed class PyramidTraps(PyramidRecord record, TowerBlockWriter writer)
+internal sealed class PyramidTraps(PyramidRecord record, TowerBlockWriter writer, Action<string, Vector3>? playSound = null)
 {
     private readonly Dictionary<(int Room, int Row), float> _darts = [];
     private readonly Dictionary<(int X, int Y, int Z), SpikeCycle> _spikes = [];
@@ -81,24 +83,38 @@ internal sealed class PyramidTraps(PyramidRecord record, TowerBlockWriter writer
         {
             case PyramidRoomKind.DartHall when id == PyramidPalette.PressureTile:
                 for (var row = 0; row < PyramidRoomCells.DartRows.Length; row++)
-                    if (PyramidRoomCells.DartRows[row].A == a) _darts.TryAdd((room.Index, row), PyramidConfig.DartTellSeconds);
+                    if (PyramidRoomCells.DartRows[row].A == a && _darts.TryAdd((room.Index, row), PyramidConfig.DartTellSeconds))
+                        Sound(SfxLibrary.TrapClickGroup, (x, y, z));
                 break;
             case PyramidRoomKind.SpikeHall when id == PyramidPalette.SpikeTrap || id == PyramidPalette.SpikeTrapArmed:
-                _spikes.TryAdd((x, y, z), new SpikeCycle(SpikePhase.Arming, PyramidConfig.SpikeTellSeconds));
+                if (_spikes.TryAdd((x, y, z), new SpikeCycle(SpikePhase.Arming, PyramidConfig.SpikeTellSeconds)))
+                    Sound(SfxLibrary.TrapRattleGroup, (x, y, z));
                 break;
             case PyramidRoomKind.CrumbleFloor when id == PyramidPalette.CrackedTiles:
-                _crumbles.TryAdd((x, y, z), PyramidConfig.CrumbleSeconds);
+                if (_crumbles.TryAdd((x, y, z), PyramidConfig.CrumbleSeconds)) Sound(SfxLibrary.TrapCrumbleGroup, (x, y, z));
                 break;
             case PyramidRoomKind.SandTrap when record.Sprung.Add(room.Index):
                 _sand[room.Index] = new SandRun(PyramidConfig.SandTellSeconds, 1);
                 sandSprung(room.Index);
+                Sound(SfxLibrary.TrapClickGroup, (x, y, z));
                 break;
             case PyramidRoomKind.BoulderRun when id == PyramidPalette.PressureTile && PyramidRoomCells.IsBoulderPlate(room, a)
                                                 && record.Sprung.Add(room.Index):
                 _boulders[room.Index] = new BoulderRoll(PyramidConfig.BoulderTellSeconds,
                     PyramidRoomCells.BoulderCenter(room).A, []);
+                Sound(SfxLibrary.TrapClickGroup, (x, y, z));
+                SoundBoulder(SfxLibrary.TrapBoulderLooseGroup, room, PyramidRoomCells.BoulderCenter(room).A);
                 break;
         }
+    }
+
+    private void Sound(string group, (int X, int Y, int Z) cell) =>
+        playSound?.Invoke(group, new Vector3(cell.X + 0.5f, cell.Y + 0.5f, cell.Z + 0.5f));
+
+    private void SoundBoulder(string group, PyramidRoom room, int a)
+    {
+        var (_, cb, ch) = PyramidRoomCells.BoulderCenter(room);
+        Sound(group, Features.CellOf(room, a, cb, ch));
     }
 
     // An armed row counts its tell down and shoots; a fired one rests until it counts back up to zero
@@ -129,6 +145,7 @@ internal sealed class PyramidTraps(PyramidRecord record, TowerBlockWriter writer
         var dir = new Vector3(dx, 0f, dz);
         var origin = new Vector3(x + 0.5f, y + 0.5f, z + 0.5f) + dir * 0.7f;
         darts.Launch(DartItemId, origin, dir * PyramidConfig.DartSpeed, PyramidConfig.DartDamage, gravityScale: 0f);
+        playSound?.Invoke(SfxLibrary.TrapDartGroup, origin);
     }
 
     private void TickSpikes(float deltaTime, ChunkManager chunks, IReadOnlyList<Mob> mobs)
@@ -149,6 +166,7 @@ internal sealed class PyramidTraps(PyramidRecord record, TowerBlockWriter writer
                     if (cycle.Left > 0f) break;
                     if (!Done(writer.TryReplace(x, y + 1, z, BlockType.Air, PyramidPalette.Spikes, 0))) break;
                     cycle = new SpikeCycle(SpikePhase.Up, PyramidConfig.SpikeUpSeconds);
+                    Sound(SfxLibrary.TrapSpikesGroup, cell);
                     break;
                 case SpikePhase.Up:
                     if (cycle.Left > 0f) break;
@@ -202,8 +220,13 @@ internal sealed class PyramidTraps(PyramidRecord record, TowerBlockWriter writer
                 _crumbles[cell] = left;
                 continue;
             }
-            if (Done(writer.TryClear(cell.X, cell.Y, cell.Z, PyramidPalette.CrackedTiles))) _crumbles.Remove(cell);
-            else _crumbles[cell] = 0f;
+            if (!Done(writer.TryClear(cell.X, cell.Y, cell.Z, PyramidPalette.CrackedTiles)))
+            {
+                _crumbles[cell] = 0f;
+                continue;
+            }
+            _crumbles.Remove(cell);
+            Sound(SfxLibrary.TrapFloorFallGroup, cell);
         }
     }
 
@@ -233,6 +256,7 @@ internal sealed class PyramidTraps(PyramidRecord record, TowerBlockWriter writer
                 _sand[index] = run with { Left = 0f };
                 continue;
             }
+            Sound(SfxLibrary.TrapSandGroup, Features.CellOf(room, run.Row, room.Width / 2, room.Height));
             if (run.Row + 1 >= room.Length - 1) _sand.Remove(index);
             else _sand[index] = new SandRun(PyramidConfig.SandRowSeconds, run.Row + 1);
         }
@@ -267,8 +291,12 @@ internal sealed class PyramidTraps(PyramidRecord record, TowerBlockWriter writer
             if (shatter)
             {
                 _boulders.Remove(index);
+                SoundBoulder(SfxLibrary.BoulderBurstGroup, room, roll.A);
                 continue;
             }
+            // A stretch of rumble after another for as long as it rolls
+            if ((PyramidRoomCells.BoulderCenter(room).A - roll.A) % PyramidConfig.BoulderRollSoundCells == 0)
+                SoundBoulder(SfxLibrary.TrapBoulderRollGroup, room, next);
             dealt += StrikeBodies(room, next, cb, ch, roll.Struck, targets, mobs);
             _boulders[index] = new BoulderRoll(1f / PyramidConfig.BoulderCellsPerSecond, next, roll.Struck);
         }

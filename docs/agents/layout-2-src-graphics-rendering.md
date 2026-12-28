@@ -178,7 +178,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       RodProfile.cs            # a fishing rod's cast speed and line (the tip in sprite space), from an item's rod object
       GrappleProfile.cs        # a grappling hook's reach, reel speed, models and strike on a mob, from an item's equip.grapple object
       PetrifiedForm.cs         # what a petrified item turns back into: an item, a mob or a garden's small key
-      GlideProfile.cs          # a glider's level and dive speeds and its model, from an item's equip.glide object
+      GlideProfile.cs          # a glider's level and dive speeds or a parachute's sink and steering, and its model, from an item's equip.glide object
       FistProfile.cs           # what gloves add to a bare hand (punch damage, undead share, block share, onHit), from equip.fists
       BaitProfile.cs           # what an item does on a rod's hook (range and bite factors), from an item's bait object
       BucketPickupItem.cs      # scoops a targeted fluid source into the item (empty bucket)
@@ -433,6 +433,13 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   cell, mob overlap, spent after its range); Resolve flies it to its end at once (a beam)
       SpellSparks.cs           # GL-free: the shared spell sparks (the element's color, the trail, the impact, the cast
                                #   burst, a beam or chain line, an aura or burst ring)
+    Mires/                     # ground a body sinks into (see "Quicksand and deep mud" in player-systems.md)
+      MireProfile.cs           # one mire block's numbers
+      MireContact.cs           # what a body is sunk in, read from the live cells; whether a point is under one
+      MireEffort.cs            # still, walking, climbing the bank, struggling
+      MireRules.cs             # the one rule: calm depth, jump, vertical speed; players and mobs
+      MireTracker.cs, MireStir.cs # a body's memory for its sounds: went in, worked on
+      MireEffects.cs           # the sounds and clods, per client, from the bodies it sees
     Map/                       # the map's GL-free data (see "Map and minimap"): tiles, layers, the scan, colors, pins
       ChunkMapCells.cs         # IMapCells over the live chunks
       IMapCells.cs             # what the scanner reads: a chunk's state (unloaded, empty, blocks), its blocks, a cell, a column's tint fields
@@ -623,7 +630,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   world effects (steam puffs, lava vents, spring steam, torch flames, bubbles,
                                #   water splashes, blast shake)
       FrostMobEffects.cs       # the yeti's cosmetics off its mirrored attacks: slam chips and shake, roar breath, boulder burst
-      RaptorEffects.cs         # the crumbs a galeraptor's rock sheds onto the spot it is aimed at, off its mirrored phase
+      RaptorEffects.cs         # the crumbs a galeraptor's rock sheds onto the spot it is aimed at, off its mirrored phase, and its bursting sound
+      ProjectileEnds.cs        # the projectiles of one item that left the draw list since the last look (a boulder that burst)
       GardenMobEffects.cs      # the Lost Garden mobs' chips, shakes and sounds, off the cues of their clips (GardenCue)
       FurnaceEffects.cs        # flue smoke and embers of lit kilns and bloomeries, and the spark burst out of a
                                #   bloomery's throat when its heat jumps (BlastSparks); run by AmbientEffects
@@ -795,11 +803,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         DodgeDirection.cs      # left, right, back, back-left, back-right
         DodgeRules.cs          # which held keys make a jump a dodge, its heading and speed curve, the view's lean and dip
       Glide/                   # the glider, namespace VoxelEngine.Player.Glide
-        GlideWing.cs           # GL-free glide state: open, fold, speed, sink, heading and bank, the counters sounds read
-        GlideRules.cs          # the speeds a look settles at, the turn, the bank and the speed's share
+        GlideWing.cs           # GL-free glide state: open, fold, speed, sink, heading and bank, a parachute's drift, the counters sounds read
+        GlideRules.cs          # the speeds a look settles at, the turn, the bank, a parachute's lean and the speed's share
       Grapple/                 # the grappling hook, namespace VoxelEngine.Player.Grapple
         HookStrikes.cs         # the blow of a hook that strikes a mob: dealt in singleplayer and on the server, asked for by a client
         GrappleHook.cs         # GL-free hook state: throw, flight, bite, call back, reel and extend, let go, the counters sounds read
+        GrappleSounds.cs       # the bite, the reel's loop and the taut rope's creak, for the local hook and the others'
         GrappleState.cs        # idle, flying, attached, returning
         GrappleRules.cs        # what a hook bites, the first bite and the first mob along a ray, the hand and eye pivot, the line cut, the held check
         GrappleSwing.cs        # the rope pendulum in fixed substeps (gravity, push, drag, collision, the rope's limit and winch),
@@ -851,7 +860,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         BodyPartMatrices.cs    # the world matrices of the body parts and the held item's hand anchor (GetPartMatrix/GetHandAnchorMatrix bodies)
         LedgePose.cs           # the ledge hang and climb: the hands on the edge, the legs and lean by the climb's progress
         HairSwing.cs           # the hanging parts of long hair: two-link chains off the head, held clear of the torso
-        GlidePose.cs           # the hang under an open glider: both fists overhead, trailing legs, the bank, the leaf's own frame
+        GlidePose.cs           # the hang under an open glider or parachute: both fists overhead, the legs, the bank, the model's own frame
         ReachPose.cs           # an arm reaching toward a point, eased in and out: the grappling hook's rope, a sap extractor's tap hole
         FlightPose.cs          # the creative-flight pose: legs sway and trail bent back, the torso leans, scaling with flight speed to the PlayerConfig.Flight* caps
         LimbFrames.cs          # the arm-frame builders (FrameOf, UpperFrame, ForeFrame, Blend) and the shoulder socket

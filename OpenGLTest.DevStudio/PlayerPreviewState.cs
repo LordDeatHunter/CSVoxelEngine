@@ -42,6 +42,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public const string Climb = "climb";
     public const string Ledge = "ledge";
     public const string Glide = "glide";
+    public const string Parachute = "parachute";
     public const string Ride = "ride";
     public const string FlyRide = "fly ride";
     public const string FlatRide = "flat ride";
@@ -93,7 +94,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     /// <summary>Every mode, in the order the debugger lists them.</summary>
     public static readonly IReadOnlyList<string> AllModes =
     [
-        Idle, Blink, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb, Ledge, Glide, Ride, FlyRide, FlatRide,
+        Idle, Blink, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb, Ledge, Glide, Parachute, Ride, FlyRide, FlatRide,
         Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bandage, BandageAbort, Bow, Cast, SelfCast, Channel, Pour, Tap, Book, Hurt, Equip, Death,
         Guard, ShieldGuard, Heavy, Whip, WhipCancel, SlideLeft, SlideRight, SlideBack, SlideBackLeft, SlideBackRight,
     ];
@@ -106,6 +107,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     {
         SprintJump => "S-JUMP",
         SwimIdle => "FLOAT",
+        Parachute => "CHUTE",
         FlyRide => "FLY RIDE",
         FlatRide => "FLAT RIDE",
         HeavyPunch => "HEAVY",
@@ -144,7 +146,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     private const float LedgeCycleSeconds = 2f * LedgeHangSeconds + LedgeHalfUpSeconds + LedgeSlideSeconds
                                             + LedgeClimbSeconds + LedgeStandSeconds;
     // The glide cycle: opened, a turn to the right and one to the left while it speeds up into a dive and slows again,
-    // then folded for the rest
+    // (a parachute drifts to one side and the other), then folded for the rest
     private const float GlideOpenSeconds = 5f;
     private const float GlideCycleSeconds = 6f;
     private const float GlideSink = 2.4f;
@@ -232,7 +234,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public WhipSampler? LashSampler { get; set; }
 
     /// <summary>True for the poses with no start or end (idle, walk, run, sneak, swim): a clock wraps them.</summary>
-    public bool IsContinuous => Mode is Idle or Blink or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Ledge or Glide or Ride or FlyRide or FlatRide or Guard or ShieldGuard or Pour or Tap or Book or Channel;
+    public bool IsContinuous => Mode is Idle or Blink or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Ledge or Glide or Parachute or Ride or FlyRide or FlatRide or Guard or ShieldGuard or Pour or Tap or Book or Channel;
 
     /// <summary>Seconds one play of the active mode lasts (a cycle for a continuous pose).</summary>
     public float Duration => Mode switch
@@ -242,7 +244,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         // One hand-over-hand cycle up a rope at the climb speed
         Climb => MathF.Tau / (PlayerConfig.ClimbReachPerBlock * PlayerConfig.ClimbSpeed),
         Ledge => LedgeCycleSeconds,
-        Glide => GlideCycleSeconds,
+        Glide or Parachute => GlideCycleSeconds,
         // About two slow sculls of the surface float
         Surface => 3f,
         // One slow ramp from hovering up to the full-speed trail and back
@@ -379,8 +381,11 @@ public sealed class PlayerPreviewState : IPreviewDriver
         _model.SetLedge(Mode == Ledge ? LedgeProgressAt(_clock % LedgeCycleSeconds) : null, DevStudioProgram.BodyYaw,
             DevStudioProgram.BodyYaw);
         var glided = _clock % GlideCycleSeconds / GlideOpenSeconds;
-        _model.SetGlide(Mode == Glide && glided < 1f, MathF.Sin(glided * MathF.Tau),
-            0.5f - 0.5f * MathF.Cos(glided * MathF.Tau));
+        if (Mode == Parachute)
+            _model.SetGlide(glided < 1f, MathF.Sin(glided * MathF.Tau) * GlideConfig.ParachuteLeanShare, 0f, parachute: true);
+        else
+            _model.SetGlide(Mode == Glide && glided < 1f, MathF.Sin(glided * MathF.Tau),
+                0.5f - 0.5f * MathF.Cos(glided * MathF.Tau));
         // In the saddle exactly as the world sets it from the ride (LocalPlayer, RemotePlayer.Ride)
         _model.SetRide(Mode switch { Ride => RiderPose.Astride, FlyRide => RiderPose.Leaning, FlatRide => RiderPose.Flat, _ => null },
             DevStudioProgram.BodyYaw, Vector3.Zero);
@@ -439,6 +444,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
                 _model.Update(deltaTime, 0f, grounded: true);
                 break;
             case Glide:
+            case Parachute:
                 // Sinking through the air, the open glider set above
                 _model.Update(deltaTime, WalkSpeed, grounded: false, verticalVelocity: -GlideSink);
                 break;

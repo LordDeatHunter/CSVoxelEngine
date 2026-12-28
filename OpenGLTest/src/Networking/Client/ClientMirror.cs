@@ -927,12 +927,12 @@ internal sealed class ClientMirror
             remote.SetStaff(entry.Staff);
             remote.SetTap(entry.TapHole, _chunkManager);
             remote.SetMilking(entry.MilkedId != 0 ? _netMobs.GetValueOrDefault(entry.MilkedId) as Animal : null);
-            // A hook thrown whooshes from the thrower, and one biting thunks into its block
+            // A hook thrown whizzes from the thrower, and one biting clanks into its block
             var hookBefore = remote.SetGrapple(entry.Grapple, entry.HookId);
             if (hookBefore == GrappleState.Idle && entry.Grapple.State == GrappleState.Flying)
-                _world.Sounds.PlayAt(SfxLibrary.ThrowGroup, entry.Eye);
+                _world.Sounds.PlayAt(SfxLibrary.GrappleThrowGroup, entry.Eye);
             else if (hookBefore != GrappleState.Attached && entry.Grapple.State == GrappleState.Attached)
-                _world.Sounds.PlayAt(GrappleRules.BiteSfx(entry.Grapple.Point, _chunkManager), entry.Grapple.Point);
+                GrappleSounds.Bite(_world.Sounds, entry.Grapple.Point, _chunkManager);
             // A glider rustles open and shut over them
             var wasGliding = remote.IsGliding;
             remote.SetGlider(entry.GliderId);

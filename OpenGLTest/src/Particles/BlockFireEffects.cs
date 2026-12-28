@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Simulation.Fire;
@@ -12,9 +13,9 @@ namespace VoxelEngine.Particles;
 /// client's mirror shows the same: embers and smoke off the burning cells near the eye (a fixed budget a second,
 /// shared out among however many burn), a last collapse into sparks, ash and smoke where a block burnt through, steam
 /// where one was doused, and a few warm, flickering point lights, one for each cluster of burning cells nearest the
-/// eye (<see cref="AppendLights"/>). Cosmetic only; main thread.
+/// eye (<see cref="AppendLights"/>), which crackle too. Cosmetic only; main thread.
 /// </summary>
-internal sealed class BlockFireEffects(FireParticleSystem fire, BlockFireManager fires)
+internal sealed class BlockFireEffects(FireParticleSystem fire, BlockFireManager fires, WorldSounds sounds)
 {
     private readonly List<Vector3> _near = [];
     private readonly List<(float DistanceSquared, Vector3 Cell)> _lit = [];
@@ -58,6 +59,9 @@ internal sealed class BlockFireEffects(FireParticleSystem fire, BlockFireManager
         if (fires.Count == 0 || deltaTime <= 0f) return;
 
         Gather(eye);
+        foreach (var cell in _lights)
+            sounds.Hold(SfxLibrary.FireCrackleGroup, cell + new Vector3(0.5f), AudioConfig.FireCrackleVolume,
+                AudioConfig.FireCrackleRangeBlocks);
         if (_near.Count == 0) return;
         _emberDebt += Rate(_near.Count, FireConfig.EmbersPerCellSecond) * deltaTime;
         _smokeDebt += Rate(_near.Count, FireConfig.SmokePerCellSecond) * deltaTime;

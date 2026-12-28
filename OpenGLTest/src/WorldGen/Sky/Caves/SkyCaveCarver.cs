@@ -185,7 +185,7 @@ internal sealed class SkyCaveCarver
             var (ox, oy, oz) = (at.X + dx * length, at.Y + slope * length, at.Z + dz * length);
             var apart = 48f;
             foreach (var other in _openings) apart = MathF.Min(apart, MathF.Sqrt(Square(ox - other.X) + Square(oy - other.Y) + Square(oz - other.Z)));
-            if (apart < SkyCaveConfig.OpeningSpacing) continue;
+            if (apart < SkyCaveConfig.OpeningSpacing || IsBesideTerrace(ox, oy, oz)) continue;
             found.Add((10f * SplitMix64.Unit(roll, 3) - 0.7f * length + 0.4f * apart, new Opening(node, dx, dz, length, slope)));
         }
 
@@ -196,6 +196,10 @@ internal sealed class SkyCaveCarver
             return;
         }
     }
+
+    // No cave opens on a waystone terrace, nor in the ground the way down to it starts from
+    private bool IsBesideTerrace(float x, float y, float z) => _land.Feature == SkyIslandFeature.Terrace
+        && Array.Exists(_land.Platforms!, site => site.IsBeside(x, y, z, SkyCaveConfig.TerraceClearance));
 
     private void DigMouth(in Opening opening, List<(float X, float Y, float Z)> way, bool climbs)
     {
@@ -305,7 +309,8 @@ internal sealed class SkyCaveCarver
                 var rock = RockPast(x, chamber.Y, z, down);
                 // A wide hole is worth some rock
                 var score = rock - 5f * wide;
-                if (rock > SkyCaveConfig.ShaftMaxLength || score >= bestScore || !IsWhole(x, chamber.Y, z, wide, down)) continue;
+                if (rock > SkyCaveConfig.ShaftMaxLength || score >= bestScore || !IsWhole(x, chamber.Y, z, wide, down)
+                    || IsBesideTerrace(x, chamber.Y, z)) continue;
                 (best, bestScore, radius) = ((x, chamber.Y, z), score, wide);
             }
 

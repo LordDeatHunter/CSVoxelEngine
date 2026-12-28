@@ -4,6 +4,7 @@ using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Mires;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Structures;
@@ -66,6 +67,7 @@ internal static class DistantTerrainFill
 
         if (WorldGenerationConfig.WaterEnabled) ChunkTerrainFill.FillWater(blocks, column, x0, y0, z0);
         SaltFlats.Stamp(blocks, x0, y0, z0, crusts: false);
+        MirePits.Stamp(blocks, column, x0, y0, z0);
         SinkholeStone.Stamp(blocks, column, x0, y0, z0);
         if (WorldGenerationConfig.CaveBiomesEnabled && BiomeStone.WriteBand(column).Reaches(y0))
             BiomeStone.Stamp(blocks, column, x0, y0, z0);

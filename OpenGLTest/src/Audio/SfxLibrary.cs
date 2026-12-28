@@ -114,6 +114,42 @@ public static class SfxLibrary
     /// <summary>Group played when an item leaves a throwing hand.</summary>
     public const string ThrowGroup = "throw";
 
+    /// <summary>The grappling hook: swung and let go, its claws biting a block, the loop of its rope reeled in, and the
+    /// rope straining under a hanging body.</summary>
+    public const string GrappleThrowGroup = "grapple_throw";
+    public const string GrappleBiteGroup = "grapple_bite";
+    public const string GrappleReelGroup = "grapple_reel";
+    public const string RopeCreakGroup = "rope_creak";
+
+    /// <summary>The loop heard near anything that burns, and a burned block falling in on itself.</summary>
+    public const string FireCrackleGroup = "fire_crackle";
+    public const string FireCollapseGroup = "fire_collapse";
+
+    /// <summary>The hum loops of a turning dynamo, a powered motor and a heating electric furnace.</summary>
+    public const string DynamoHumGroup = "dynamo_hum";
+    public const string MotorHumGroup = "motor_hum";
+    public const string ElectricFurnaceHumGroup = "electric_furnace_hum";
+
+    /// <summary>A yeti's roar, both its fists on the ground, and its boulder of ice breaking up.</summary>
+    public const string YetiRoarGroup = "yeti_roar";
+    public const string YetiSlamGroup = "yeti_slam";
+    public const string FrostBoulderBurstGroup = "frost_boulder_burst";
+
+    /// <summary>A boulder of rock breaking up where it ends: a galeraptor's, and the pyramid's.</summary>
+    public const string BoulderBurstGroup = "boulder_burst";
+
+    // The pyramid's traps: a plate giving under a foot, a dart leaving its pipe, spikes shivering in their holes and coming
+    // up, a cracked floor deciding and going, sand coming down (one row of hatches), the boulder let go and a stretch of its roll
+    public const string TrapClickGroup = "trap_click";
+    public const string TrapDartGroup = "trap_dart";
+    public const string TrapRattleGroup = "trap_rattle";
+    public const string TrapSpikesGroup = "trap_spikes";
+    public const string TrapCrumbleGroup = "trap_crumble";
+    public const string TrapFloorFallGroup = "trap_floor_fall";
+    public const string TrapSandGroup = "trap_sand";
+    public const string TrapBoulderLooseGroup = "trap_boulder_loose";
+    public const string TrapBoulderRollGroup = "trap_boulder_roll";
+
     /// <summary>Group played when a bow looses its arrow.</summary>
     public const string BowShootGroup = "bow_shoot";
 

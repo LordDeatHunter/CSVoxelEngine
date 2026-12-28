@@ -558,6 +558,10 @@
       "growth": 12,
       "air": 16
     },
+    "giant_banana_peel": {
+      "growth": 12,
+      "air": 16
+    },
     "webshot_bow": {
       "hunger": 8,
       "air": 8,

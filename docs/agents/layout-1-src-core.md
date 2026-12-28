@@ -127,13 +127,17 @@ OpenGLTest/
       AmbientCallTimer.cs      # a randomized repeat timer for ambient calls (skeleton rattle, crow caw); Tick fires once per interval
       SfxManager.cs            # one-shot sound effects: Play mixes a clip centered through one AudioOutput, PlayAt
                                #   plays its mono downmix in 3D (SpatialVoices) against the listener SetListener sets
+                               #   and Hold keeps a loop going there (HeldLoops)
+      HeldLoops.cs             # the loops of what goes on sounding: one voice a group, eased in and out, held every tick
+      WorldVoices.cs           # ticks the sounds each side makes from what it shows: calls, mob voices, hums, ropes
       SfxMixer.cs              # mixes any number of overlapping 16-bit stereo 44100 Hz clips over a silent baseline, on a
                                #   world bus (muffled under water) and a dry interface bus
       UnderwaterMuffle.cs      # GL-free: the under-water muffle amount's easing, its gains and the low-pass coefficient
       LandingSfx.cs            # GL-free: a landing's volume from its fall and its group from the block or platform mob
                                #   under the feet; Sound plays it centered (own) or at the feet (server: queued)
       SoundFalloff.cs          # GL-free: a positional sound's distance gain and the earshot a server sends within
-      SpatialVoices.cs         # the pool of OpenAL 3D sources positional one-shots play on (oldest taken when full)
+      SpatialVoices.cs         # the pool of OpenAL 3D sources positional one-shots and loops play on (the oldest
+                               #   one-shot taken when full)
       FootstepSfx.cs           # GL-free footstep rules: when a footfall is audible, the mob stride accumulator
       Footsteps.cs             # plays the block-underfoot step group at the player's gait footfalls and each walking
                                #   mob's (Mob.TryTakeFootfall); raises FootfallTaken for anything following the steps
@@ -309,7 +313,7 @@ OpenGLTest/
       Definitions/             # one class per command with its Register: HelpCommand, TeleportCommand (LineTo, the /tp a link
                                #   suggests), GiveCommand, SpawnCommand (LookSpawnPoint), TimeCommand, WeatherCommand, MistCommand, GameModeCommand, FlyCommand, KillCommand,
                                #   KillMobsCommand (/killmobs, alias /butcher), TamedCommand (/tamed summon),
-                               #   LocateCommand (Tower, Volcano, Pyramid, Den, Ent, UndergroundJungle, Outpost, Railway, BasaltRuin, OilPool, SaltFlat, Garden, SkyHome, SkyHamlet: the linked /locate answers), ConquerCommand (/conquer lost_garden), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
+                               #   LocateCommand (Tower, Volcano, Pyramid, Den, Ent, UndergroundJungle, Outpost, Railway, BasaltRuin, OilPool, SaltFlat, Mire, Garden, SkyHome, SkyHamlet: the linked /locate answers), ConquerCommand (/conquer lost_garden), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
                                #   multiplayer-only), SayCommand (/say, the server's own chat line), StopCommand (/stop, /quit: the server's terminal only)
     Config/                    # every tuning constant, one static class per domain (all const or static
                                #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
@@ -473,7 +477,7 @@ OpenGLTest/
       SkyGroundConfig.cs       # a Dynamic world's sky ground: soil and flanks, woods, trees, plants, ponds, balancing stones
       SkyCaveConfig.cs         # the caves in the large sky islands: which have them, the rock kept, kinds, openings, what is in them
       SkyWonderConfig.cs       # the strange islands: how often, the hollow's room and garden, the grove, the waterfall
-      HangingPlatformConfig.cs # the platforms hung under islands: how often, tries, strand and climb limits, wear, chests, calm
+      HangingPlatformConfig.cs # the platforms hung under islands: how often, tries, strand and climb limits, wear, chests, calm, the waystone terraces
       SkyHomeConfig.cs         # the sky people's homes: cells, shares, tries, foot and path limits, the hamlet, the foxes' draw
       SkyHarvestConfig.cs      # the sky's wild harvest: millet and tea clumps, lantern pods
       SkyIslandConfig.cs       # the sky layer's worldgen (L-12): island zones (Zone*: cells, sizes, tiers, gap),
@@ -533,7 +537,7 @@ OpenGLTest/
       TowerSceneConfig.cs      # the end of a tower's forcefield: the shots, when the altar fires, the dome goes and the tower trembles, beam, motes, light, dust, sounds
       GrappleConfig.cs         # the grappling hook: flight and return speeds, cooldown, shortest rope, reel and
                                #   extend rates, swing push and drag, substep, release hop, line-cut time, server slack
-      GlideConfig.cs           # the glide: look angles, speed, sink and turn rates, bank, reopen rest, the server's slack
+      GlideConfig.cs           # the glide: look angles, speed, sink and turn rates, bank, a parachute's steering, reopen rest, the server's slack
       StumpConfig.cs           # the log standing on a tree stump: size, reach on the stump's top, wobble length, tilt and blow gap
       SwimConfig.cs            # swimming: stroke time, paddle and boost speeds, the speed cap, glide drag and paddle pickup,
                                #   backing share, the surface dive pitch and the dive heading share
@@ -541,6 +545,8 @@ OpenGLTest/
                                #   glass, wet albedo, lava, oil), biome tint palette, LOD sky exposure, leaf sway
       DesertConfig.cs          # the desert life zones (life field, dead/lively ramps), dune ridges, red ground, lively cover and skeletons
       OilPoolConfig.cs         # the desert oil pools: cell, chance, clearances, the bowl's shape, the tar stain and rim dressing
+      MireConfig.cs            # ground a body sinks into: the calm share, climb, jump and drag, drops, its sounds and clods
+      MirePitConfig.cs         # the natural quicksand and deep mud pits: chances by biome, size, depth, clearances, finds
       SaltFlatConfig.cs        # the desert salt flats: cell, chance, the pan's size and bank, the share of columns with a lithium crust
       ChamberConfig.cs         # the cave chambers: site grid, chance by depth, dome sizes, links, passage sizes, field
                                #   warp/detail/roll
@@ -579,6 +585,7 @@ OpenGLTest/
       EdgeSheets.cs            # the 3x3 block textures (`edgeSheet`) and the atlas names of their tiles
       EntityLoader.cs          # data/entities -> EntityRegistry (hp, loot table, the parsed .bbmodel, the held item)
       TamingParser.cs          # an entity file's "tame" and "mount" objects -> TameSpec and MountSpec
+      VoiceParser.cs           # an entity file's "voice" object -> EntityVoice, checked against the model's clips
       MilkParser.cs            # an entity file's "milk" object -> MilkSpec
       ItemLoader.cs            # data/items -> ItemRegistry (use, tool, display, spritesheet); the item-use check
       BowParser.cs             # an item's bow object -> BowProfile (ammo, speed, damage, the string's tips in sprite texels,
@@ -590,7 +597,7 @@ OpenGLTest/
       WhipParser.cs            # an item's whip object -> WhipProfile
       GrappleParser.cs         # a grapple-slot item's equip.grapple object -> GrappleProfile (reach, reel speed, models, strike), checked against the slot
       PetrifiedParser.cs       # an item's petrified object -> PetrifiedForm (an item, a mob or the garden key), checked
-      GlideParser.cs           # an accessory's equip.glide object -> GlideProfile (speeds, sinks, model), checked against the slot
+      GlideParser.cs           # a glider's or parachute's equip.glide object -> GlideProfile (mode, speeds, sinks, model), checked against the slot
       FistsParser.cs           # a gloves item's equip.fists object -> FistProfile (bare-fist damage, undead share, block share, onHit), checked against the slot
       PassiveParser.cs         # passive objects (equip.passives, a blade's onHit, equip.fists.onHit) -> GearPassive, with their refusals
       ThrowModelParser.cs      # an item's throwModel object -> ThrowModel (the flight-only shape and how it turns), with its refusals
@@ -634,6 +641,7 @@ OpenGLTest/
         BlockTables.cs         # sizes every BlockType per-id table to the loaded id count (Allocate, air's defaults) and
                                #   bounds peer ids (IsAssignedId on the server, RequireAssigned on the client)
       Definitions/             # the JSON DTOs
+        MireDefinition.cs      # a block's `mire` object; Blocks/MireParser.cs checks it and builds the MireProfile
         ContactDamageDefinition.cs # a block's `contactDamage`: a number or an object (its JSON converter)
         FlammableDefinition.cs # a block's `flammable`: true, false, [catch, burn] or an object (its JSON converter)
         BlockDefinition.cs, ItemDefinition.cs,
@@ -647,6 +655,7 @@ OpenGLTest/
         CookRecipeDefinition.cs # JSON shape of assets/data/recipes/cook/<name>.json
         CrushRecipeDefinition.cs # JSON shape of assets/data/recipes/crush/<name>.json (and quench, with its sfx)
         EntityDefinition.cs    # JSON shape of assets/data/entities/<name>.json
+        VoiceDefinition.cs     # JSON shape of an entity's "voice" object: idle call, hum, the sounds of its clips
         FoliageDefinition.cs   # its foliage: the green a skin's leaves are painted in and the groups they are
         WorkRecipeDefinition.cs # JSON shape of assets/data/recipes/<station>/<result>.json (forge, scrape, cut, shape): input +
                                #   inputCount -> result + count in hits, optional byproduct and collectWith
@@ -1036,6 +1045,7 @@ OpenGLTest/
       WireClicks.cs, WireLook.cs  # the local player's right-clicks and ghost; the look-at label of both
       WireWatch.cs             # cell writes where a wire is tied (CellWriteHook.Track): the wires that lost a connector
       WireShock.cs             # bodies near live bare wires get the electrocuted effect
+      MachineHums.cs           # the hum loops of the dynamos, motors and electric furnaces at work near the listener
       WireChange.cs            # a journal entry the server streams to its clients
       ElectricManager.cs       # finds, joins and balances the loaded networks; the lamps' and gauges' levels; the mirror
       ElectricNetworks.cs, ElectricNetwork.cs, ElectricNode.cs  # splitting blocks into networks, one network's balance, a node
@@ -1323,6 +1333,7 @@ OpenGLTest/
         SkeletonKingHome.cs    # where a king is leashed: its tower (or none), the altar-top feet, the leash radius
         TowerDifficulty.cs     # GL-free: the floor tier's pack size (PackSize) and piles per pile spot (PilesPerSpot), clamp
         TowerFloorRef.cs       # the tower (by placement cell) and floor whose lock a bound skeleton counts toward
+      Voices/                  # what mobs sound like besides hit and death: EntityVoice (the entity file's voice compiled), MobVoices (plays it)
       Sandworms/               # the desert boss (see "Sandworm"): the mob, its chain, its brain, its body and its pose
         Sandworm.cs            # the mob: the head is its position, the exposed segments by the sand surface, the segment hit tests and
                                #   damage split, its tint and hit sound, the contact test; also the client mirror mode (phase, target and velocity from the server)

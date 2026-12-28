@@ -590,7 +590,7 @@ public sealed class ServerPlayer : IMobTarget
         Status.UpdateCampfire(campfires != null && PlayerBodyProbe.OnLitCampfire(Position, campfires)
                               || blockFires != null && PlayerBodyProbe.InBlockFire(Position, blockFires), Creative || Flying);
         // Drowning: an unloaded body is not judged, so it never drains (it refills)
-        var underWater = known && PlayerBodyProbe.EyeInFluid(Position, chunks, out var eyeFluid) && !BurningFluid.Is(eyeFluid);
+        var underWater = known && PlayerBodyProbe.CannotBreathe(Position, chunks);
         Status.UpdateBreath(dt, underWater, Creative || Flying || Riding);
         Status.UpdateSuffocation(dt, known && BodyCollision.HeadStuck(Position, chunks), IsImmune || Riding);
         // An unloaded body is mild; a hit changes the health, which marks the status itself

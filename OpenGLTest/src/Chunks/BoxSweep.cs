@@ -16,7 +16,8 @@ namespace VoxelEngine.Chunks;
 /// door and is stopped by a shut one, and tree wood's and a collidesByHitbox block's, which are their drawn
 /// shape (a thin branch's node and tubes, a mold's slab), so a perched crow stands on the limb itself; a caller that must rest on whole cells (a falling cube, which turns
 /// back into a block where it lands) passes <c>wholeCells</c> and keeps every solid cell full. A door that is
-/// mid-swing, or that somebody still stands in (<see cref="ChunkManager.IsDoorPassable"/>), has no boxes at all.
+/// mid-swing, or that somebody still stands in (<see cref="ChunkManager.IsDoorPassable"/>), has no boxes at all. A mire
+/// (<see cref="BlockType.MireOf"/>: quicksand) is solid to all but a body that <c>sinks</c>.
 /// The player's body is not a solid box (<c>BodyCollision.BodyCollides</c>), so it keeps its own
 /// sweep and shares only <see cref="StepSize"/> and <see cref="OffsetAxis"/>. Main thread.
 /// </summary>
@@ -27,7 +28,7 @@ internal static class BoxSweep
 
     /// <summary>Moves a box of <paramref name="halfExtents"/> from <paramref name="start"/> by <paramref name="delta"/> along <paramref name="axis"/> (0 X, 1 Y, 2 Z), stopping before the first colliding step; <paramref name="collided"/> reports whether one was hit.</summary>
     internal static Vector3 MoveOnAxis(Vector3 start, float delta, int axis, Vector3 halfExtents, ChunkManager chunks,
-        out bool collided, bool wholeCells = false)
+        out bool collided, bool wholeCells = false, bool sinks = false)
     {
         collided = false;
         if (MathF.Abs(delta) < float.Epsilon)
@@ -41,7 +42,7 @@ internal static class BoxSweep
             var step = MathUtils.ClampStep(remaining, StepSize);
             var candidate = OffsetAxis(position, axis, step);
 
-            if (IsColliding(candidate, halfExtents, chunks, wholeCells))
+            if (IsColliding(candidate, halfExtents, chunks, wholeCells, sinks))
             {
                 collided = true;
                 break;
@@ -60,16 +61,16 @@ internal static class BoxSweep
     /// moves sideways instead of hitting the step's face at foot level. Reports each axis's hit.
     /// </summary>
     internal static Vector3 MoveBody(Vector3 start, Vector3 movement, Vector3 halfExtents, ChunkManager chunks,
-        out bool hitX, out bool hitZ, out bool hitY)
+        out bool hitX, out bool hitZ, out bool hitY, bool sinks = false)
     {
         var position = start;
         hitY = false;
         var rising = movement.Y > 0f;
-        if (rising) position = MoveOnAxis(position, movement.Y, 1, halfExtents, chunks, out hitY);
+        if (rising) position = MoveOnAxis(position, movement.Y, 1, halfExtents, chunks, out hitY, sinks: sinks);
 
-        position = MoveOnAxis(position, movement.X, 0, halfExtents, chunks, out hitX);
-        position = MoveOnAxis(position, movement.Z, 2, halfExtents, chunks, out hitZ);
-        if (!rising) position = MoveOnAxis(position, movement.Y, 1, halfExtents, chunks, out hitY);
+        position = MoveOnAxis(position, movement.X, 0, halfExtents, chunks, out hitX, sinks: sinks);
+        position = MoveOnAxis(position, movement.Z, 2, halfExtents, chunks, out hitZ, sinks: sinks);
+        if (!rising) position = MoveOnAxis(position, movement.Y, 1, halfExtents, chunks, out hitY, sinks: sinks);
         return position;
     }
 
@@ -87,7 +88,8 @@ internal static class BoxSweep
 
     /// <summary>Whether a box of <paramref name="halfExtents"/> centered at <paramref name="center"/> overlaps a
     /// solid cell, or the panel of an openable one (the whole cell with <paramref name="wholeCells"/>).</summary>
-    internal static bool IsColliding(Vector3 center, Vector3 halfExtents, ChunkManager chunks, bool wholeCells = false)
+    internal static bool IsColliding(Vector3 center, Vector3 halfExtents, ChunkManager chunks, bool wholeCells = false,
+        bool sinks = false)
     {
         var min = center - halfExtents;
         var max = center + halfExtents;
@@ -101,6 +103,7 @@ internal static class BoxSweep
             var id = chunks.GetBlockGlobal(x, y, z);
             if (!BlockType.IsSolid(id)) continue;
             if (wholeCells) return true;
+            if (sinks && BlockType.MireOf(id) != null) continue;
             if (BlockType.OpenableById[id])
             {
                 if (!chunks.IsDoorPassable(x, y, z) && TreeWoodShape.OverlapsShape(id, chunks, x, y, z, min, max))

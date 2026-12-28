@@ -29,4 +29,8 @@ public enum SkyIslandFeature
     /// <summary>One or two platforms the sky people built, hung from the underside on ropes and chains
     /// (<see cref="Wonders.Platforms.HangingPlatforms"/>).</summary>
     Platform,
+
+    /// <summary>One wide terrace of theirs under a large island, smaller decks round it and a waystone in a shrine on it
+    /// (<see cref="Wonders.Platforms.Terrace.TerraceDeck"/>).</summary>
+    Terrace,
 }

@@ -1,0 +1,13 @@
+{
+  // The desert's waterlogged sand (WorldGen/Mires/MirePits), ground a body sinks into (src/Mires). It never falls: the
+  // water holds it
+  "name": "Quicksand",
+  "model": { "parent": "block/cube_all", "textures": { "all": "quicksand" } },
+  "hardness": 2.5,
+  "sfx": "hit_sand",
+  "stepSfx": "squish",
+  "footprintVisibility": 0,
+  "pebbleWeight": 0,
+  "movementSpeed": 0.22,
+  "mire": { "depth": 1.1, "rest": 0.04, "walk": 0.15, "struggle": 0.5, "jump": 0.5, "eyeFog": [92, 62, 36] }
+}

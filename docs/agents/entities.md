@@ -9,7 +9,7 @@ Entities (mobs) are data-driven like blocks: `assets/data/entities/<name>.json` 
 can hit needs a description), an `hp` pool (optional: an entity with none has no health pool, `EntityType.MaxHealth` 0,
 and the `Mob` constructor refuses it), an optional `loot` table rolled on death, an optional `fireProof`
 (`EntityType.FireProof`: fire of any kind does nothing to it, see "Fire and water" below; it implies `burning` in `immune` and `lavaProof`; every creature of hell or made of fire sets it), an optional `lavaProof`
-(`EntityType.LavaProof`: lava alone never burns it; the training dummy), an optional `thornProof` (`EntityType.ThornProof`: a block whose `contactDamage` has `hurtsMobs`, i.e. thorns, neither hurts it nor gives it its effect; every Lost Garden mob and boss sets it), an optional `weakTo` list of status effects that bite it `MobConfig.WeaknessDamageFactor` times as hard (`EntityType.WeakTo`, read by `Mob`'s effect tick; names checked against the loaded effects like `immune`; the mummy's and the pharaoh's `burning`; the magmaborn's `soaked`, which makes water itself hurt it), an optional `toolDamage` map of item tag to factor on every blow dealt with such an item (`EntityType.ToolFactor`, applied in `MobStrikes.StrikeMob`; tags checked against the loaded tags; with `toolSfx`, the sound of a favored blow; the forest ent's `axe` 3.5), an optional `foliage` (`EntityType.Foliage`, `FoliagePaint`: `paint`, the sRGB green its skin's leaves are painted in, and `parts`, the model groups that are all leaves, drawn in the foliage tint of the column the mob stands in; refused on `variants`; the forest ent's), an optional `arrowProof` (`EntityType.ArrowProof`: a bow's plain arrow glances off unhurt, `ThrowAction.GlancesOff`) and `effectProof` (`EntityType.EffectProof`: a spell led by an effect in `immune` does no damage either, `Mob.ShrugsOff`; both the woken statue's), an optional `ambient` (`EntityType.Ambient`, `Mob.IsAmbient`: pure ambience, see "Critters"; refused with a `loot` table), an optional `fixture` (`EntityType.Fixture`, `Mob.IsFixture`: a thing players set up that only counts as a mob to be hit, see "Training dummy"), an optional `miniboss` (`EntityType.IsMiniboss`, see "Minibosses" below), an optional `platform`
+(`EntityType.LavaProof`: lava alone never burns it; the training dummy), an optional `thornProof` (`EntityType.ThornProof`: a block whose `contactDamage` has `hurtsMobs`, i.e. thorns, neither hurts it nor gives it its effect; every Lost Garden mob and boss sets it), an optional `mireProof` (`EntityType.MireProof`: quicksand and deep mud are solid ground to it, see "Fire and water"; the natives of the desert, the swamp and the jungle and whatever is rooted; ambient critters and fixtures are proof without it, and flyers, crawlers, slimes and the sandworm never sink), an optional `weakTo` list of status effects that bite it `MobConfig.WeaknessDamageFactor` times as hard (`EntityType.WeakTo`, read by `Mob`'s effect tick; names checked against the loaded effects like `immune`; the mummy's and the pharaoh's `burning`; the magmaborn's `soaked`, which makes water itself hurt it), an optional `toolDamage` map of item tag to factor on every blow dealt with such an item (`EntityType.ToolFactor`, applied in `MobStrikes.StrikeMob`; tags checked against the loaded tags; with `toolSfx`, the sound of a favored blow; the forest ent's `axe` 3.5), an optional `foliage` (`EntityType.Foliage`, `FoliagePaint`: `paint`, the sRGB green its skin's leaves are painted in, and `parts`, the model groups that are all leaves, drawn in the foliage tint of the column the mob stands in; refused on `variants`; the forest ent's), an optional `arrowProof` (`EntityType.ArrowProof`: a bow's plain arrow glances off unhurt, `ThrowAction.GlancesOff`) and `effectProof` (`EntityType.EffectProof`: a spell led by an effect in `immune` does no damage either, `Mob.ShrugsOff`; both the woken statue's), an optional `ambient` (`EntityType.Ambient`, `Mob.IsAmbient`: pure ambience, see "Critters"; refused with a `loot` table), an optional `fixture` (`EntityType.Fixture`, `Mob.IsFixture`: a thing players set up that only counts as a mob to be hit, see "Training dummy"), an optional `miniboss` (`EntityType.IsMiniboss`, see "Minibosses" below), an optional `platform`
 (`EntityType.IsPlatform`, `Mob.IsPlatform` while it lives: a player stands on top of its body box and lands there softly, see "Sky jellyfish"), an optional `emissive`
 strength (`EntityType.Emissive`: the skin glows where its required mask `assets/textures/entities_emissive/<model file
 name>.png`, the skin's size, says - molten veins, eyes, crystals; `EntityLoader.ParseEmissive`, refused on `variants`;
@@ -189,6 +189,17 @@ landing on it plays in place of a block's landing sound, already under a hop (`L
 the landed-on block's `landSfx` (`Mob.TryTakeDryLanding`, `Mob.LandsAudibly`; see `landSfx` in
 `content-blocks-items.md`).
 
+**Mob voices** are data too: an entity file's optional `voice` object (`VoiceDefinition`, compiled by `Content/VoiceParser`
+into `EntityType.Voice`, an `EntityVoice`), every part optional:
+`"idle": {"sfx", "every": [shortest, longest], "range", "volume"}` is called now and then from the nearest waking one within
+`range` blocks; `"hum": {"sfx", "range", "volume"}` is a loop held round each (its group's clip must be a seamless loop); and
+`"clips": {"<clip>": {"sfx", "event", "at", "volume"}}` plays a group when that action clip passes `at` seconds, counted from
+its start or from its timeline `event` (negative is before it). A clip or event the model lacks refuses the file, a group
+without clips warns and stays silent. `Entities/Voices/MobVoices` plays them from the clips the bodies on this side run
+(`EntityAnimator.Action`/`ActionSeconds`/`ActionCount`, never consuming an event), so a client hears its mirrors with nothing
+sent and a server builds none. Voices so far: yeti, frost stalker, frost wisp, vulture, giant scarab, galeraptor, mummy, sky
+jellyfish. The older calls (`WildlifeCallSet`, `SkeletonRattle`) are still wired in code; `Audio/WorldVoices` ticks them all.
+
 **Boss music.** An entity file's `music` names a track of `assets/sfx/music` (`EntityType.Music`; an unknown one warns and is
 none). `Audio/BossMusic` plays the track of the nearest boss that fights within its `BossBarRange`
 (`BossSelection.MusicNear`), from its start, and fades it out once that boss is dead, asleep or far; the Music slider sets its
@@ -276,7 +287,7 @@ the limit, or one of the world's burning stations (`ChunkManager.ManMadePointLig
 that are not voxel light: `StationPointLights` over the campfires, kilns and bloomeries, set
 by `World`; null on a test world) treated as a torch (`MobSpawner.StationLightEmission`). The cave,
 sky and hell searches use the same rule. The surface search and `TryScanFloor` also refuse a
-floor that would hurt an ordinary mob: lava, fire, a lit campfire or thorns on it (`HarmProbe.IsHarmfulGround`). A mob
+floor that would hurt an ordinary mob: lava, fire, a lit campfire, thorns on it or quicksand and deep mud (`HarmProbe.IsHarmfulGround`). A mob
 that is out and about keeps off such ground and off long drops by itself (see "Keeping out of harm").
 
 The first entity is the **slime** (`Slime` + `Simulation/SlimeManager.cs`), owned by `World`. It hops
@@ -566,6 +577,9 @@ clients mirror the bodies. Other water closes nothing: mobs float and do not dro
 - **In harm already** (shoved, or the ground caught fire): it makes for the nearest good ground, through harm where it must,
   whatever else it wanted, and keeps to that ground until it stands there: a leap out does not turn back in the air.
   Knockback itself is not softened.
+- **Quicksand and deep mud** (`MobHarm.Mire`, `Mob.SinksInMire`): a walking mob that is not `mireProof` goes round it like any harm, and
+  one shoved in sinks by the player's own rule (`MireRules`, "Quicksand and deep mud" in `player-systems.md`), slowed, and works its
+  way up the bank as it makes for good ground; with its head under it suffocates.
 - **Rushes** (`RiggedMob.IsCommitted`: the scarab's and the moss boar's charge) stop at the edge but do not bend; a leap or
   a pounce in the air is not steered.
 - **Other movers**: a slime asks where its next hop may land (`HazardSteering.Landing`) and sits it out when nowhere; a
@@ -896,9 +910,8 @@ take a new species from it instead of naming it; adding one means a class (or a 
   - The stalker's skin, the wisp's embedded skin and glow mask and the bolt sprite are repaints by
     `tools/generate-frost-lands-art.py` (`USER_TODO.md`).
   - `visual-examples/yeti-scale.json`, `yeti-ranged.json`, `yeti-melee.json`,
-    `frost-mobs.json`, `frost-mobs-hunt.json`. Known gaps: borrowed sounds (the dire boar's voice for the yeti and
-    the stalker, the fire mobs' for the wisp, `land_stone`/`break_stone` for the slam and the boulder). Wanted:
-    yeti roar, hurt, death and slam thud, a boulder's ice shatter, a stalker snarl, a wisp hum and bolt.
+    `frost-mobs.json`, `frost-mobs-hunt.json`. Their sounds are their files' `voice` and
+    `yeti_roar`, `yeti_slam` and `frost_boulder_burst`, which `FrostMobEffects` plays with the shows.
 - **Drops.** Each species has a loot table of its own name (`WildlifeDropTests`): raw venison and hide from the
   deer; raw boar meat, hide and sometimes a tusk from the boar; a pile of all three plus its trophy `dire_tusk`
   from the dire boar; feathers from the crow; a native 32×32 wing from the dragonfly; ember shards and sometimes a hide from the fire salamander; a `wisp_ember` more often than not from the fire wisp (three make the wisp charm). The meats cook on a campfire into food
@@ -981,7 +994,7 @@ and a `ServerPlayer`'s real health) is circled the same way; under `DiveHealthFr
 stoops from within `DiveRange` (posture bit `Diving`, the `dive` clip, `DiveSpeedFactor`) and rakes at the `rake`
 clip's `impact` (`RakeDamage`), pecks on the ground (`PeckDamage`), each on its `Strike*Seconds` clock. A healthy
 player is left alone. **Hit**, it fights back at whoever hit it for `AngerSeconds`, healthy or not. It drops feathers
-and sometimes a bone, and uses the crow's sounds until it has its own. A mirror reads the perch, the circle and the
+and sometimes a bone. It croaks now and then and screeches with the rake (its `voice`). A mirror reads the perch, the circle and the
 dive from the posture byte and plays the counted actions (rake, peck, feed, takeoff, land, flap) from the attack
 count, like every animal.
 
@@ -1429,7 +1442,7 @@ nobody (`Heeds` is false) and hurts nobody. Numbers: `SkyJelly*` in `WildlifeCon
   `Tentacle1..8`, each with a `...Lower`), plus tapered cloud puffs and crown panels on the bell. Clips: `idle`,
   `swim`, `pulse` with `thrust`, `hurt`, `death`.
 - `SkyJellyfishTests`; `visual-examples/sky-jellyfish.json` (`VOXEL_TIME=147`) films the glide, a pulse and a
-  survival drop onto the bell (`land_a..d` follow the landing and the bell's wobble). Known gaps: no sounds; landing
+  survival drop onto the bell (`land_a..d` follow the landing and the bell's wobble). Each pulse is heard (its `voice`). Known gaps: landing
   on it does not dip its body (the wobble is drawn only), and only the viewer's own landing wobbles it (another
   player's is never told to a client; mobs do not stand on platforms); its hurt health bar is drawn at the top of
   the bell, where a rider stands.

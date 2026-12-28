@@ -451,6 +451,11 @@ public class ItemDrop
             // Water also kills the sideways pop, so a drop thrown into a pond stops drifting
             BodyMotion.DragInWater(ref _velocity, deltaTime);
         }
+        else if (BlockType.MireOf(chunks.GetBlockGlobal(bottomCell.X, bottomCell.Y, bottomCell.Z)) != null)
+        {
+            // Quicksand and deep mud take it in slowly, down to their bottom; it can still be picked up from there
+            _velocity = new Vector3(0f, -MireConfig.DropSinkSpeed, 0f);
+        }
         else
         {
             _velocity.Y = BodyMotion.Fall(_velocity.Y, deltaTime);
@@ -459,9 +464,9 @@ public class ItemDrop
         var movement = _velocity * deltaTime;
         var half = new Vector3(HalfExtent);
 
-        Position = BoxSweep.MoveOnAxis(Position, movement.X, 0, half, chunks, out var hitX);
-        Position = BoxSweep.MoveOnAxis(Position, movement.Z, 2, half, chunks, out var hitZ);
-        Position = BoxSweep.MoveOnAxis(Position, movement.Y, 1, half, chunks, out var hitY);
+        Position = BoxSweep.MoveOnAxis(Position, movement.X, 0, half, chunks, out var hitX, sinks: true);
+        Position = BoxSweep.MoveOnAxis(Position, movement.Z, 2, half, chunks, out var hitZ, sinks: true);
+        Position = BoxSweep.MoveOnAxis(Position, movement.Y, 1, half, chunks, out var hitY, sinks: true);
 
         // Walls just stop that axis; the floor hops a real landing back up and rests a gentle one
         if (hitX) _velocity.X = 0f;

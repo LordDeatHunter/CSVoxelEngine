@@ -1,6 +1,17 @@
 {
   "name": "Galeraptor",
   "description": "A flying hunter of the sky islands.",
+  "hitSfx": "raptor_hit",
+  "deathSfx": "raptor_death",
+  // Its boulder breaking up is played by RaptorEffects
+  "voice": {
+    "idle": { "sfx": "raptor_screech", "every": [14, 32], "range": 38, "volume": 0.6 },
+    "clips": {
+      "dive": { "sfx": "raptor_screech" },
+      "gust": { "sfx": "raptor_gust", "event": "blow", "at": -0.08 },
+      "volley": { "sfx": "raptor_feathers", "event": "release" }
+    }
+  },
   // The base pool in a small sky zone; SkyDifficulty scales it with the zone's tier
   "hp": 280,
   "loot": "galeraptor",

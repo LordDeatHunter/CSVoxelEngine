@@ -215,7 +215,7 @@ public sealed class LocateCommandTests
         foreach (var ask in new Func<IWorldSource?, (string Text, ChatLink? Link)>[]
                  {
                      map => LocateCommand.HollowIsland(feet, map), map => LocateCommand.HangingGrove(feet, map), map => LocateCommand.SkyWaterfall(feet, map),
-                     map => LocateCommand.HangingPlatform(feet, map)
+                     map => LocateCommand.HangingPlatform(feet, map), map => LocateCommand.WaystoneTerrace(feet, map)
                  })
         {
             WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);

@@ -15,8 +15,11 @@ public static class GearConfig
     /// <summary>The grappling hook's slot, after the accessory slots (so older saves keep their slot order).</summary>
     public const int GrappleSlotIndex = ArmorSlotCount + AccessorySlotCount;
 
-    /// <summary>Every equipment slot: the armor slots, the accessory slots, then the grappling hook's.</summary>
-    public const int EquipmentSlotCount = GrappleSlotIndex + 1;
+    /// <summary>The slot of gliders and parachutes, after the grappling hook's for the same reason.</summary>
+    public const int GliderSlotIndex = GrappleSlotIndex + 1;
+
+    /// <summary>Every equipment slot: the armor slots, the accessory slots, the grappling hook's, then the glider's.</summary>
+    public const int EquipmentSlotCount = GliderSlotIndex + 1;
 
     /// <summary>How much higher than a plain jump one in spring boots rises (<c>spring_jump</c>), in blocks.</summary>
     public const float SpringJumpExtraBlocks = 1f;

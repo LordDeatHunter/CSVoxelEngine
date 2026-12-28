@@ -48,7 +48,7 @@ internal sealed class SkyTreeSpace(int x0, int z0, int size, int minY, int maxY)
         var count = SkyIslands.CollectIslands(x0, z0, x0 + size - 1, z0 + size - 1, islands, minY, maxY);
         List<SkyIsland>? hung = null;
         foreach (ref readonly var island in islands[..count])
-            if (island.Plan?.Rolled == SkyIslandFeature.Platform) (hung ??= []).Add(island);
+            if (island.Plan is { } plan && SkyIslandFeatures.HangsDecks(plan.Rolled)) (hung ??= []).Add(island);
         return hung?.ToArray() ?? [];
     }
 }

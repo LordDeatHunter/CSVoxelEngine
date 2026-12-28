@@ -75,6 +75,16 @@
       "earth": 8,
       "growth": 4
     },
+    "deep_mud": {
+      "water": 12,
+      "earth": 8,
+      "hunger": 4
+    },
+    "quicksand": {
+      "earth": 8,
+      "water": 8,
+      "hunger": 4
+    },
     "silt": {
       "water": 8,
       "earth": 8

@@ -206,6 +206,7 @@ tools/                                # asset generators: models, animation clip
   generate-coke-oven-art.py           # the coke oven's tiles, fire bricks, bronze plating, treated planks, creosote; USER_TODO.md
   generate-coke-oven-model.py         # models/block/coke_oven.json, the 2x4x2 tower (CokeOvenLayout mirrors its spots)
   generate-charcoal-heap-tiles.py     # placeholder side and end tiles of the charred log a charcoal pile leaves; USER_TODO.md
+  generate-mire-art.py                # placeholder quicksand and deep mud tiles, from the grain of sand.png and mud.png; USER_TODO.md
   generate-mineral-art.py             # the sulfur, saltpeter and magnetite tiles and the sulfur, saltpeter, magnetite pebble,
                                       #   charcoal and black powder sprites; an argument writes a 1x/8x contact sheet
   generate-electric-ore-art.py        # the pentlandite, graphite, salt flat and lithium crust tiles and the nickel chunk, crushed
@@ -515,6 +516,7 @@ tools/                                # asset generators: models, animation clip
                                       #   wheat/barley, picked cotton, seeds, wheat and barley; USER_TODO.md
   generate-garden-reward-art.py       # placeholder art of the Lost Garden's four rewards: the antler bow, vine whip, leaf glider and
                                       #   living staff icons, and the whip's, the glider's and the staff's models and skins; USER_TODO.md
+  generate-banana-peel-art.py         # placeholder giant banana peel: its icon and the open peel's model, on lowpoly_kit; USER_TODO.md
   generate-whip-art.py                # placeholder art of the six whips: icons, handles, segments, knots and tips
   generate-grappling-hook-art.py      # placeholder grappling hook art: iron hook and grappling hook sprites, the hook and rope
                                       #   models and their skins; USER_TODO.md

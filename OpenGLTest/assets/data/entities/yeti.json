@@ -2,9 +2,17 @@
   "name": "Yeti",
   "description": "A three-meter brute of the frost lands that roars, slams the ground and lobs boulders.",
   "lore": "Its roar is what kills: it chills everybody who hears it. Fight it warm, beside a fire or in fur, and jump, or step well back, when both of its fists go up.",
-  // The dire boar's voice until it has its own (see the wanted sounds in docs/agents/entities.md, "Frost mobs")
-  "hitSfx": "dire_boar_hit",
-  "deathSfx": "dire_boar_death",
+  "hitSfx": "yeti_hit",
+  "deathSfx": "yeti_death",
+  // Its roar, its slam and its boulder breaking up are played with their shows (FrostMobEffects)
+  "voice": {
+    "idle": { "sfx": "yeti_growl", "every": [8, 20], "range": 28 },
+    "clips": {
+      "swipe": { "sfx": "yeti_swing", "event": "impact", "at": -0.12 },
+      "melee": { "sfx": "yeti_swing", "event": "impact", "at": -0.2 },
+      "throw": { "sfx": "yeti_swing", "event": "release", "at": -0.12 }
+    }
+  },
   // The frost lands' three-meter brute, zone 5's common hostile mob (Yeti, YetiConfig): it roars (which builds the
   // cold gauge), swipes, slams the ground for a shock ring and lobs boulders. Hunts alone or in pairs, day and night,
   // on the frozen wasteland (WildlifeSpawnRules); some live in igloos.

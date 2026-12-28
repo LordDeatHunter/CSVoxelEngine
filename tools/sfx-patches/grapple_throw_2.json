@@ -1,0 +1,414 @@
+{
+  "name": "grapple_throw_2",
+  "seed": 2002,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "hook",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                380
+              ],
+              [
+                148.5,
+                1140.0
+              ],
+              [
+                330,
+                304.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.0,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 40,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            148.5,
+            1
+          ],
+          [
+            330,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "rope",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1500,
+          "q": 0.7,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 28,
+              "depth": 9
+            },
+            "base": -3
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            186.0,
+            1
+          ],
+          [
+            620,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 140
+    },
+    {
+      "id": "loop0",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -3.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 900,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            48,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 170
+    },
+    {
+      "id": "loop1",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -4.1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1010,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            48,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 216
+    },
+    {
+      "id": "loop2",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -5.2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1120,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            48,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 269
+    },
+    {
+      "id": "loop3",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -6.3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 900,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            48,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 329
+    },
+    {
+      "id": "loop4",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -7.4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1010,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            48,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 396
+    },
+    {
+      "id": "loop5",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -8.5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1120,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            48,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 470
+    },
+    {
+      "id": "loop6",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -9.6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 900,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            48,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 551
+    },
+    {
+      "id": "loop7",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -10.7,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1010,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            48,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 639
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 130,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.16,
+        "decay_ms": 260,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -21,
+      "peak_db": -1
+    }
+  }
+}

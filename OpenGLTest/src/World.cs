@@ -351,9 +351,8 @@ public class World
     /// <summary>The cosmetic side of casts (the cast burst and sounds, a client's preview bolts); null on a headless server.</summary>
     internal SpellFeedback? Feedback { get; }
 
-    // The skeletons' ambient rattle and the wildlife's calls (crow, boar, dire boar); null on a headless server
-    private readonly SkeletonRattle? _skeletonRattle;
-    private readonly WildlifeCalls[]? _wildlifeCalls;
+    // The sounds each side makes from what it shows (calls, clips, hums, ropes); null on a headless server
+    private readonly WorldVoices? _voices;
 
     /// <summary>The multiplayer client's mirror of its server: cell changes, entities, stations, health, remote players.</summary>
     internal ClientMirror ClientMirror { get; }
@@ -966,8 +965,7 @@ public class World
             };
             Circles.Flourish.Shown = _ => Sounds.Play(SfxLibrary.QuestCompleteGroup);
             // The ambient calls are each side's own; a slime's hop is the simulation's, so a client hears the server's
-            _skeletonRattle = serverMode ? null : new SkeletonRattle((group, at) => Sounds.PlayAt(group, at), Random.Shared);
-            _wildlifeCalls = serverMode ? null : WildlifeCallSet.Build((group, at) => Sounds.PlayAt(group, at), Random.Shared);
+            _voices = serverMode ? null : new WorldVoices(this);
             WorldSoundHooks.Wire(Sounds, serverMode, clientMode, ChestLids, DoorSwings, BellSwings, _tntManager, _slimes, _wildlife, _querns,
                 _smithing.Bellows);
             Renderer = new WorldRenderer(this, _window, _chunkManager, _lodManager, _dropManager, _tntManager, _falling,
@@ -1800,10 +1798,7 @@ public class World
         Swarms.Board.Advance((float)deltaTime);
         RightClick.Charge.Update();
         Feedback?.Update((float)deltaTime);
-        _skeletonRattle?.Tick((float)deltaTime, Skeletons, Camera.Position);
-        if (_wildlifeCalls != null)
-            foreach (var calls in _wildlifeCalls)
-                calls.Tick((float)deltaTime, Wildlife, Camera.Position);
+        _voices?.Tick((float)deltaTime);
         FrameProfiler.End(ProfileSection.Entities);
 
         UpdateHud((float)deltaTime);
@@ -2004,10 +1999,7 @@ public class World
         // After the fish moved; the local angler's eye is refreshed for the line's reach (a server's players carry theirs)
         if (!_serverMode) LocalPlayer.LocalContext();
         Fishing.Update((float)deltaTime, _chunkManager, Wildlife, _dropManager);
-        _skeletonRattle?.Tick((float)deltaTime, Skeletons, Camera.Position);
-        if (_wildlifeCalls != null)
-            foreach (var calls in _wildlifeCalls)
-                calls.Tick((float)deltaTime, Wildlife, Camera.Position);
+        _voices?.Tick((float)deltaTime);
 
         // After every mob manager and before the thrown items, so a mob killed or despawned
         // this frame is never hit by a projectile or drawn a healthbar.

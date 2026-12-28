@@ -13,6 +13,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Juice;
+using VoxelEngine.Mires;
 using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Heave;
 using VoxelEngine.Particles.LavaStirs;
@@ -65,7 +66,7 @@ internal sealed class AmbientEffects
     private readonly VolcanoBossEffects? _volcano;
     // The yeti's slam, roar and boulders; null on a headless server
     private readonly FrostMobEffects? _frost;
-    // The crumbs off a galeraptor's aimed boulder; null on a headless server
+    // The crumbs off a galeraptor's aimed boulder and its breaking up; null on a headless server
     private readonly RaptorEffects? _raptors;
     // The garden bosses' roots, waves and falling boulders; null on a headless server
     private readonly GardenBossEffects? _gardenBosses;
@@ -104,7 +105,7 @@ internal sealed class AmbientEffects
         _kilns = kilns;
         _goblins = goblins;
         _furnaces = new FurnaceEffects(fire, kilns, world.Smithing.Bloomeries, world.Smithing.CokeOvens, world.CharcoalPiles);
-        _blockFires = new BlockFireEffects(fire, world.Fires);
+        _blockFires = new BlockFireEffects(fire, world.Fires, world.Sounds);
         Sprites = new SpriteParticleSystem { BrightnessAt = SpriteBrightness };
         _emitter = new ParticleEmitter(fire, Sprites);
         _trails = new ProjectileTrails(_emitter);
@@ -112,7 +113,7 @@ internal sealed class AmbientEffects
         if (!serverMode) _ritual = new AltarRitualEffects(world, Sprites);
         if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles, LavaStirs);
         if (!serverMode) _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
-        if (!serverMode) _raptors = new RaptorEffects(debris);
+        if (!serverMode) _raptors = new RaptorEffects(debris, world.Sounds, projectiles);
         if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager, Heave, Sprites);
         if (!serverMode) _pharaohs = new PharaohEffects(world, debris, chunkManager, Sprites);
         if (!serverMode) _swarms = new SwarmFlock(world, chunkManager, Sprites);
@@ -121,6 +122,7 @@ internal sealed class AmbientEffects
         if (!serverMode)
         {
             _scalds = new WaterScaldEffects(world, chunkManager, fire);
+            _mires = new MireEffects(chunkManager, world.Sounds, debris);
             _quenches = new HotMetalQuenchEffects(world, chunkManager, fire, debris);
         }
     }
@@ -580,6 +582,9 @@ internal sealed class AmbientEffects
     /// lava itself (<see cref="LavaStirField"/>).</summary>
     internal LavaStirSystem LavaStirs { get; } = new();
 
+    // The sounds and clods of bodies in quicksand and deep mud; null on a headless server
+    private readonly MireEffects? _mires;
+
     // The local player's water-splash memory (its swim state, Camera.IsInWater)
     private readonly WaterSplashTracker _playerSplash = new();
 
@@ -605,6 +610,7 @@ internal sealed class AmbientEffects
         if (_serverMode)
             return;
         Ripples.Update(deltaTime);
+        _mires?.Update(Camera, _world.RemotePlayers, _mobs);
         var feet = Camera.Position - new Vector3(0f, Camera.EyeHeight, 0f);
         SoundSplash(WaterSplash.Track(_playerSplash, feet, deltaTime, 1f,
             _chunkManager, _debris, inWater: Camera.IsInWater, ripples: Ripples), feet, 1f, _playerSplash.InWater);

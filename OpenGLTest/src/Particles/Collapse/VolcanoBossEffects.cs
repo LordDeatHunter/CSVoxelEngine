@@ -28,9 +28,7 @@ namespace VoxelEngine.Particles.Collapse;
 internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, ChunkManager chunks,
     IReadOnlyList<ThrownProjectile> projectiles, LavaStirSystem stirs)
 {
-    private readonly ushort _boulderId = ContentRegistry.RequireItem(VolcanoRockfall.BoulderItem).Id;
-    private List<ThrownProjectile> _falling = [];
-    private List<ThrownProjectile> _stillFalling = [];
+    private readonly ProjectileEnds _boulders = new(ContentRegistry.RequireItem(VolcanoRockfall.BoulderItem).Id, projectiles);
     // Time owed to the next sparks of a glide's wake or, dying, the next drip
     private float _wakeDebt;
     private float _stirDebt;
@@ -49,12 +47,7 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
             Stir(boss, deltaTime);
         }
 
-        _stillFalling.Clear();
-        for (var i = 0; i < projectiles.Count; i++)
-            if (projectiles[i].ItemId == _boulderId) _stillFalling.Add(projectiles[i]);
-        for (var i = 0; i < _falling.Count; i++)
-            if (!_stillFalling.Contains(_falling[i])) Burst(_falling[i], eye);
-        (_falling, _stillFalling) = (_stillFalling, _falling);
+        foreach (var boulder in _boulders.Take()) Burst(boulder, eye);
     }
 
     // A struck mark's burst, by its kind

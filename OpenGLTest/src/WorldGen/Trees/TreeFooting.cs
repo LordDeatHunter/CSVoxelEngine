@@ -1,6 +1,7 @@
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Coast;
+using VoxelEngine.WorldGen.Mires;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees.Shape;
 using VoxelEngine.WorldGen.Spires;
@@ -49,6 +50,7 @@ internal static class TreeFooting
         {
             if (!TreeRasterizer.InFootprint(species.TrunkShape, r, dx, dz)) continue;
             int cx = x + dx, cz = z + dz;
+            if (MirePits.Meets(cx, cz, cx, cz)) return false;
             var column = ColumnCache.Get(cx >> Chunk.SizeShift, cz >> Chunk.SizeShift);
             var li = ((cx & Chunk.SizeMask) << Chunk.SizeShift) | (cz & Chunk.SizeMask);
             // The fill floods a column whose bed lies under its level up to that level (ChunkTerrainFill.FillWater), which

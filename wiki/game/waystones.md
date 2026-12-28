@@ -18,6 +18,7 @@ Every world has a waystone near its spawn. Most of the others stand in a small s
 | Underground | A sealed, lamp-lit crypt with the waystone on a dais | Deep in the rock near an underground room; you dig in to reach it |
 | Hell | A basalt ring crowned with ember crystal | On a cavern floor in the same hell layer as its ruin |
 | Sky | A frost-stone plaza under a crystal-keyed arch | On the same island as a sky ruin |
+| Sky | A small slate-roofed shrine on a wide wooden terrace | Hung on ropes under some of the large islands, with a rope down from the top |
 
 <ShotGallery slugs="waystone_underground,waystone_sky,waystone_hell" />
 

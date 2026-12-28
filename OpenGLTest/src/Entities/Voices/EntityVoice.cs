@@ -1,0 +1,20 @@
+using System.Collections.Generic;
+
+namespace VoxelEngine.Entities.Voices;
+
+/// <summary>What a kind of mob sounds like besides being hit and dying (the entity file's <c>voice</c>), played by
+/// <see cref="MobVoices"/> on every side that hears.</summary>
+/// <param name="Idle">What it says to itself now and then, or null.</param>
+/// <param name="Hum">The loop that goes with it, or null.</param>
+/// <param name="Clips">The sounds of its action clips.</param>
+public sealed record EntityVoice(IdleCall? Idle, VoiceHum? Hum, IReadOnlyList<ClipSound> Clips);
+
+/// <summary>A sound group called from the nearest waking mob of the kind within <paramref name="Range"/> blocks of the
+/// listener, every <paramref name="MinSeconds"/> to <paramref name="MaxSeconds"/>.</summary>
+public sealed record IdleCall(string Sfx, float MinSeconds, float MaxSeconds, float Range, float Volume);
+
+/// <summary>A loop held round each mob of the kind, heard out to <paramref name="Range"/> blocks.</summary>
+public sealed record VoiceHum(string Sfx, float Range, float Volume);
+
+/// <summary>A sound group played when the action clip <paramref name="Clip"/> passes <paramref name="Seconds"/>.</summary>
+public sealed record ClipSound(string Clip, float Seconds, string Sfx, float Volume);

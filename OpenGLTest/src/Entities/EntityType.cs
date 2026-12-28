@@ -90,6 +90,10 @@ public sealed class EntityType
     /// default.</summary>
     public bool ThornProof { get; init; }
 
+    /// <summary>Whether quicksand and deep mud (<see cref="Mires.MireRules"/>) carry this entity like any ground. False by
+    /// default.</summary>
+    public bool MireProof { get; init; }
+
     /// <summary>Whether the kind is pure ambience (the entity file's <c>ambient</c>): <see cref="Mob.IsAmbient"/>.
     /// False by default.</summary>
     public bool Ambient { get; init; }
@@ -123,6 +127,9 @@ public sealed class EntityType
     /// <summary>Sound group of a body landing on top of this platform kind (the entity file's <c>landedOnSfx</c>: a
     /// sky jellyfish's bell squishes), null for silence.</summary>
     public string? LandedOnSfx { get; init; }
+
+    /// <summary>The kind's calls, its hum and the sounds of its clips (the entity file's <c>voice</c>), null for none.</summary>
+    public Voices.EntityVoice? Voice { get; init; }
 
     /// <summary>The track of this boss's fight (the entity file's <c>music</c>), null for none.</summary>
     public string? Music { get; init; }

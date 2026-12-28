@@ -27,7 +27,7 @@ internal static class SkyGrowths
         SkyIslandFeature.Hollow => HollowGarden.Grow(plan),
         SkyIslandFeature.Grove => HangingGrove.Grow(plan),
         SkyIslandFeature.Falls => SkyFall.Grow(plan),
-        SkyIslandFeature.Platform => HangingPlatforms.Grow(plan),
+        SkyIslandFeature.Platform or SkyIslandFeature.Terrace => HangingPlatforms.Grow(plan),
         _ => SkyGrowth.None,
     };
 
@@ -39,7 +39,7 @@ internal static class SkyGrowths
 
     /// <inheritdoc cref="Of(in SkyIsland)" />
     internal static SkyGrowth Of(SkyIslandPlan plan) =>
-        plan.Rolled is SkyIslandFeature.Hollow or SkyIslandFeature.Grove or SkyIslandFeature.Falls or SkyIslandFeature.Platform
+        plan.Rolled is SkyIslandFeature.Hollow or SkyIslandFeature.Grove or SkyIslandFeature.Falls || SkyIslandFeatures.HangsDecks(plan.Rolled)
             || SkyCaveCarver.Rolls(plan)
             ? Cache.GetOrAdd(plan, BuildFor)
             : SkyGrowth.None;

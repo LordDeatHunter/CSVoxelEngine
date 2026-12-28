@@ -342,6 +342,24 @@ public static class StructureLocator
     }
 
     /// <summary>
+    /// The pit of quicksand or deep mud nearest column (<paramref name="x"/>, <paramref name="z"/>) within
+    /// <paramref name="maxRings"/> chunk columns (<see cref="Mires.MirePits.TryFindNearest"/>), or false when there is none
+    /// (every world but a Dynamic one): its middle on its surface, and a landing on the ground beside it along +X.
+    /// </summary>
+    public static bool TryFindMire(Mires.MireKind kind, int x, int z, int maxRings, out StructureLocation location)
+    {
+        location = default;
+        if (!Mires.MirePits.TryFindNearest(kind, x, z, maxRings, out var pit)) return false;
+        var landX = pit.X;
+        while (pit.DepthAt(landX & Chunk.SizeMask, pit.Z & Chunk.SizeMask) > 0) landX++;
+        var ground = ColumnCache.GetHeights(landX >> Chunk.SizeShift, pit.Z >> Chunk.SizeShift)
+            [VoxelCoords.ColumnIndex(landX & Chunk.SizeMask, pit.Z & Chunk.SizeMask)];
+        var (dx, dz) = ((double)pit.X - x, (double)pit.Z - z);
+        location = new StructureLocation(pit.X, pit.Level + 1, pit.Z, landX, ground + 1, pit.Z, Math.Sqrt(dx * dx + dz * dz));
+        return true;
+    }
+
+    /// <summary>
     /// Open floor of the underground jungle in its hall nearest column (<paramref name="x"/>, <paramref name="z"/>), among
     /// the hall cells within <paramref name="maxRings"/> rings of that column's own, or false when none of them holds one
     /// (every world but a Dynamic one). A spot an imported map in <paramref name="source"/> covers is skipped.

@@ -11,7 +11,7 @@ namespace VoxelEngine.Audio;
 /// (<see cref="SetListener"/>): with HRTF on (<see cref="AudioDevice.SetHrtf"/>) a sound is placed in front, behind,
 /// above or below the head over headphones, without it only panned between the speakers. The distance falloff is the
 /// game's own (<see cref="SoundFalloff"/>, applied as each play's gain), so the context runs with no distance model.
-/// A play with every source busy takes the one started longest ago. While the listener's head is under water every
+/// A play with every source busy takes the one started longest ago, never one that loops (<see cref="StartLoop"/>). While the listener's head is under water every
 /// voice plays through one EFX low-pass filter (<see cref="SetMuffle"/>, <see cref="UnderwaterMuffle"/>); an OpenAL
 /// without EFX plays them clear. Main thread only; throws from the constructor when no device opens.
 /// </summary>
@@ -21,6 +21,8 @@ internal sealed unsafe class SpatialVoices : IDisposable
     private readonly uint[] _sources;
     // When each source last started (a play counter), so the oldest is the one a full pool gives up
     private readonly long[] _startedAt;
+    // The sources a loop holds until StopLoop: no one-shot takes them over
+    private readonly bool[] _looping;
     private readonly List<uint> _buffers = [];
     private long _plays;
     private bool _warned;
@@ -47,6 +49,7 @@ internal sealed unsafe class SpatialVoices : IDisposable
             _al.DistanceModel(DistanceModel.None);
             _sources = _al.GenSources(count);
             _startedAt = new long[count];
+            _looping = new bool[count];
             var error = _al.GetError();
             if (error != AudioError.NoError)
                 throw new InvalidOperationException($"OpenAL refused the 3D voices ({error})");
@@ -108,10 +111,41 @@ internal sealed unsafe class SpatialVoices : IDisposable
     /// <summary>Plays <paramref name="buffer"/> once at <paramref name="position"/> with <paramref name="gain"/>.</summary>
     public void Play(uint buffer, Vector3 position, float gain, float pitch = 1f)
     {
-        if (_disposed) return;
-        var voice = PickVoice();
+        if (_disposed || PickVoice() is not (>= 0 and var voice)) return;
+        Start(voice, buffer, position, gain, pitch, loop: false);
+    }
+
+    /// <summary>Plays <paramref name="buffer"/> over and over on a voice of its own until <see cref="StopLoop"/>. Returns
+    /// that voice, or -1 when none can be had.</summary>
+    public int StartLoop(uint buffer, Vector3 position, float gain)
+    {
+        if (_disposed || PickVoice() is not (>= 0 and var voice)) return -1;
+        Start(voice, buffer, position, gain, 1f, loop: true);
+        return voice;
+    }
+
+    /// <summary>Moves a running loop and sets its loudness.</summary>
+    public void SetLoop(int voice, Vector3 position, float gain)
+    {
+        if (_disposed || !_looping[voice]) return;
+        _al.SetSourceProperty(_sources[voice], SourceVector3.Position, position.X, position.Y, position.Z);
+        _al.SetSourceProperty(_sources[voice], SourceFloat.Gain, MathUtils.Clamp01(gain));
+    }
+
+    /// <summary>Ends a loop and gives its voice back.</summary>
+    public void StopLoop(int voice)
+    {
+        if (_disposed || !_looping[voice]) return;
+        _al.SourceStop(_sources[voice]);
+        _looping[voice] = false;
+    }
+
+    private void Start(int voice, uint buffer, Vector3 position, float gain, float pitch, bool loop)
+    {
         var source = _sources[voice];
         _al.SourceStop(source);
+        _al.SetSourceProperty(source, SourceBoolean.Looping, loop);
+        _looping[voice] = loop;
         _al.SetSourceProperty(source, SourceInteger.Buffer, buffer);
         _al.SetSourceProperty(source, SourceVector3.Position, position.X, position.Y, position.Z);
         _al.SetSourceProperty(source, SourceFloat.Gain, MathUtils.Clamp01(gain));
@@ -124,15 +158,16 @@ internal sealed unsafe class SpatialVoices : IDisposable
         Log.Warn($"Audio: OpenAL refused a 3D sound ({error}); further refusals stay quiet");
     }
 
-    // A source that is not playing, else the one started longest ago
+    // A source that is not playing, else the one-shot started longest ago; -1 when loops hold them all
     private int PickVoice()
     {
-        var oldest = 0;
+        var oldest = -1;
         for (var i = 0; i < _sources.Length; i++)
         {
+            if (_looping[i]) continue;
             _al.GetSourceProperty(_sources[i], GetSourceInteger.SourceState, out var state);
             if (state != (int)SourceState.Playing) return i;
-            if (_startedAt[i] < _startedAt[oldest]) oldest = i;
+            if (oldest < 0 || _startedAt[i] < _startedAt[oldest]) oldest = i;
         }
         return oldest;
     }
