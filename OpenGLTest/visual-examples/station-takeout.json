@@ -1,17 +1,18 @@
 {
   // Taking the inputs back out, and a cloth line that runs by itself: run with VOXEL_SCRIPT=visual-examples/station-takeout.json
-  // VOXEL_TIME=147 from OpenGLTest/ (and once more with VOXEL_RENDERER=vulkan). Shots land in visual/station-takeout/. On the
-  // grass of power.json (ground 13). First by hand: two cotton go on a spinning wheel ("wheel_loaded"), one turn is worked
+  // VOXEL_TIME=147 from OpenGLTest/ (and once more with VOXEL_RENDERER=vulkan). Shots land in visual/station-takeout/. On a
+  // flat test world (ground 13). First by hand: two cotton go on a spinning wheel ("wheel_loaded"), one turn is worked
   // ("wheel_half"), and a crouched click with an empty hand takes both back ("wheel_taken": bare wheel, two cotton in the
   // hotbar, nothing on the ground); the same with yarn on a loom ("loom_loaded", "loom_taken").
   // Then the line, west to east: chest, pipe, wheel, pipe, loom, pipe, chest, with a water wheel turning both stations
   // through two power hubs. The first pipe's west side is set to PULL with the wrench ("line": every pipe's arm meets its
   // station). "line_running_a"/"_b" show both at work, and in the end the east chest holds two fabric and no yarn lies on
   // the ground ("line_done", "cloth").
+  "testWorld": { "floor": { "top": 13 } },
   "steps": [
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [146.5, 15.6, 279.5], "yaw": -90, "pitch": -15 },
-    { "op": "wait", "seconds": 14 },
+    { "op": "wait", "seconds": 6 },
     { "op": "setblock", "pos": [146, 14, 272], "block": "spinning_wheel", "state": 1 },
     { "op": "setblock", "pos": [149, 14, 272], "block": "loom", "state": 1 },
     { "op": "give", "block": "item/cotton", "count": 2 },
