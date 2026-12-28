@@ -10,7 +10,7 @@
     "shapes": [
       { "shape": "box", "block": "stone", "min": [-14, 14, 60], "max": [15, 24, 63] },
       { "shape": "box", "block": "stone", "min": [58, 14, -20], "max": [62, 23, -16] },
-      { "shape": "box", "block": "stone", "min": [44, 34, -46], "max": [77, 35, 0] }
+      { "shape": "box", "block": "stone", "min": [44, 34, -30], "max": [77, 35, 0] }
     ]
   },
   "output": "visual/trex",

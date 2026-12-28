@@ -337,7 +337,11 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "aim":
                 // The view turns onto the nearest live mob (of the named kind); with none in the world it stays
                 if (ScenarioAim.TryLookAt(world.Camera.Position, world.Mobs, step.Entity, out var aimYaw, out var aimPitch))
+                {
                     world.Camera.TestTeleport(world.Camera.Position, aimYaw, aimPitch);
+                    // The turn leaves a shoulder camera inside the head; a shot right after would show only that
+                    world.Camera.UpdateShoulderOffset(world.GetChunkManager(), 0f);
+                }
                 Advance();
                 break;
 
