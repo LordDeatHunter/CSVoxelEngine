@@ -111,7 +111,7 @@ method at a time, keep the suite green, prefer:
 ## Running a cleanup task through the workflow
 
 Cleanup tasks run through the **`cleanup-campaign`** workflow
-(`.claude/workflows/cleanup-campaign.js`), not `plan-and-implement`. Launch it with the Workflow
+(`.claude/workflows/cleanup-campaign.js`). Launch it with the Workflow
 tool and `scriptPath` set to that file (a workflow launched by `name` is the copy cached when the
 session started, so an edit to the script would be ignored). One run at a time: every task shares
 the one working tree.
