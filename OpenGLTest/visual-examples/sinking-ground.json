@@ -8,10 +8,10 @@
   "testWorld": {
     "floor": { "top": 13, "thickness": 8 },
     "shapes": [
-      { "shape": "box", "block": "block/sand", "min": [132, 8, 262], "max": [150, 13, 280] },
-      { "shape": "cylinder", "block": "block/quicksand", "center": [141, 271], "y": [10, 13], "radius": 3 },
-      { "shape": "box", "block": "block/mud", "min": [156, 8, 262], "max": [174, 13, 280] },
-      { "shape": "cylinder", "block": "block/deep_mud", "center": [165, 271], "y": [11, 13], "radius": 3 }
+      { "shape": "box", "block": "sand", "min": [132, 8, 262], "max": [150, 13, 280] },
+      { "shape": "cylinder", "block": "quicksand", "center": [141, 271], "y": [10, 13], "radius": 3 },
+      { "shape": "box", "block": "mud", "min": [156, 8, 262], "max": [174, 13, 280] },
+      { "shape": "cylinder", "block": "deep_mud", "center": [165, 271], "y": [11, 13], "radius": 3 }
     ]
   },
   "output": "visual/sinking-ground",
