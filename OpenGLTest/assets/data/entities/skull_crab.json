@@ -7,7 +7,7 @@
   // Its model is drawn at this scale
   "attitude": "neutral",
   "hp": 6,
-  "ambient": true,
+  "mireProof": true,
   "fireProof": true,
   "scale": 0.55,
   "blood": { "color": [98, 78, 76] },

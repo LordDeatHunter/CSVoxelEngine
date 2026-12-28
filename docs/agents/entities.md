@@ -1332,6 +1332,7 @@ within `ShellWithdrawRangeBlocks` (never a creative or flying player), stops and
 as its gait, so no action clip is involved), and comes out `ShellHideSeconds` after the last frame anybody was that
 near. Withdrawn is bit 0 of its `Posture`, so a client's mirror hides with it. The snails and the hermit crab have one
 hit point; the snails are small enough to squash, the two crabs are about the mouse's size (`ShellCrab*`) and are not.
+The crabs are not `ambient`, unlike the snails: a blow, an arrow or a spell lands on them.
 The **skull crab** takes a few blows, and hurt it turns on whoever did it for `SkullCrabAngerSeconds`
 (`SkullCrab*`): it chases them, up single blocks too, and pinches at the `impact` event of its `pinch` clip for a
 little damage and a short `poison`, then goes back to hiding. `CritterTests`; `visual-examples/shell-critters.json`.

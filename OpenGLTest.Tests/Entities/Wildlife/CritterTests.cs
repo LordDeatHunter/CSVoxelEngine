@@ -77,6 +77,7 @@ public sealed class CritterTests
 
         crab.TakeDamage(1);
         crab.Resent(player.Eye);
+        Assert.True(crab.Health < crab.MaxHealth);
         Run(3f);
         Assert.False(crab.IsWithdrawn);
         Assert.True(player.DamageTaken > 0);

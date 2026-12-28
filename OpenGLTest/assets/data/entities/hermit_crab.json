@@ -7,7 +7,7 @@
   // Its model is drawn at this scale
   "attitude": "neutral",
   "hp": 1,
-  "ambient": true,
+  "mireProof": true,
   "scale": 0.55,
   "blood": { "color": [200, 85, 58] },
   "model": "assets/models/entity/hermit_crab.bbmodel"
