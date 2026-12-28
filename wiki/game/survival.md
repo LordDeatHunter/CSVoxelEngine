@@ -19,6 +19,7 @@ Nobody starves: food only heals.
 - **Drowning**: you have 15 seconds of air under water, shown as bubbles over the hearts. A [Gill Charm](/game/items/gill_charm) helps.
 - **Lava** burns fast and sets you on fire, and so does standing in a lit campfire. Water puts the fire out.
 - **Falls**, falling sand and gravel, and having your head stuck in a block.
+- **Quicksand and deep mud** drown you once your head is under. See [sinking ground](#sinking-ground).
 - **Heat and cold**, below.
 
 ## Stamina
@@ -82,6 +83,18 @@ Nine rings are never crafted. Each kind of place hides its own:
 
 Two are made of a pair of them at a workbench with a King's Jaw: the
 [Ring of the Heart](/game/items/ring_of_the_heart) and the [Ring of the Deep Well](/game/items/ring_of_the_deep_well).
+
+## Sinking ground
+
+[Quicksand](/game/blocks/quicksand) in the desert and [deep mud](/game/blocks/deep_mud) in swamps, jungles and now and then a forest swallow whatever steps into them.
+
+- **Stay calm.** Standing still or crouching you hardly sink, and never past your chest.
+- **Walk slowly** toward solid ground and keep walking against it: you climb out, even from the bottom.
+- **Jumping and sprinting** drag you down fast. With your head under, your air runs out as it does under water.
+- A [grappling hook](/game/items/grappling_hook) or a rope pulls you out.
+- Creatures that do not live there sink too, and items dropped in it come to rest on the bottom. A few deep pits hold something old.
+
+Both can be dug out and placed again, and work the same wherever you put them.
 
 ## Heat and cold
 

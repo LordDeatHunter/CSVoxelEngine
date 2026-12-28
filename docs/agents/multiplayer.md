@@ -806,7 +806,7 @@ converging speed clamp above (`Clamped`, never a correction), then, on the bound
 without the flight flag and over loaded chunks (`PlayerBodyProbe.IsKnown`; unknown means accept):
 a body its status effects slow (`StatusEffectSet.MoveFactor` below 1) is held to its slowed pace
 (`MovementRules.SlowedWithinBudget`: a leaky bucket in `MovementState.SlowedBudgetBlocks`, refilled at
-`SlowedPace`, a sprint times the gear's and the effect's factors plus `NetSlowedSlackBlocksPerSecond` and, in water, a
+`SlowedPace`, a sprint times the gear's, the effect's and, in quicksand or deep mud, the mire's factors plus `NetSlowedSlackBlocksPerSecond` and, in water, a
 current's push, and saving up to `NetSlowedBurstBlocks` for a dodge, widened by `NetKnockbackBurstSeconds` of every
 queued knockback, `MovementState.GrantShove`), a move past it `Clamped` horizontally to what is left;
 a body that would collide with a solid cell while the previous position did not is rejected (a

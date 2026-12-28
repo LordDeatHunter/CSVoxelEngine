@@ -17,6 +17,7 @@ using VoxelEngine.Effects.Climate;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Graphics;
 using VoxelEngine.Interaction;
+using VoxelEngine.Mires;
 using VoxelEngine.Particles;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen.Features;
@@ -109,6 +110,9 @@ public sealed record BlockType
 
     // The top share of the cell a player body sinks into (0 = a plain collider), see SinkLayer.
     internal static float[] SinkById = new float[256];
+
+    // How the block swallows a body (quicksand, deep mud); null is ordinary ground, see MireRules.
+    internal static MireProfile?[] MireById = new MireProfile?[256];
 
     // Whether the block stops a line of sight (a punch, a throw check); a plant never does.
     internal static bool[] BlocksSightById = new bool[256];
@@ -1048,8 +1052,11 @@ public sealed record BlockType
     /// <summary>Whether a petrified thing in this fluid turns back (<c>flow.restores</c>, see <see cref="Restores"/>).</summary>
     public bool FluidRestores { get; init; }
 
-    /// <summary>The sRGB 0..1 fog an eye under this opaque fluid sees (<c>flow.eyeFog</c>: lava, oil); null for
-    /// water, whose underwater look is its own.</summary>
+    /// <summary>How the block swallows a body (<c>mire</c>), or null for ordinary ground; see <see cref="MireOf"/>.</summary>
+    public MireProfile? Mire { get; init; }
+
+    /// <summary>The sRGB 0..1 fog an eye under this opaque fluid (<c>flow.eyeFog</c>: lava, oil) or mire
+    /// (<c>mire.eyeFog</c>) sees; null for water, whose underwater look is its own.</summary>
     public Vector3? EyeFog { get; init; }
 
     /// <summary>Block id this fluid becomes on touching <see cref="HardensTouchingId"/>;
@@ -1258,6 +1265,10 @@ public sealed record BlockType
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static float MovementSpeedOf(ushort blockId) => MovementSpeedById[blockId];
+
+    /// <summary>How the block swallows a body that steps on it (<see cref="Mires.MireRules"/>), or null for any other
+    /// block.</summary>
+    public static MireProfile? MireOf(ushort blockId) => MireById[blockId];
 
     /// <summary>The fastest a player body overlapping the block falls (a cobweb), or 0 when it holds no fall.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

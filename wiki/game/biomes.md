@@ -27,7 +27,7 @@ A hot, soaked rainforest lowland, and a step up in danger from the forest: it is
 - **Trees:** a dense canopy of tall **mahogany**, red trunks bare for twenty blocks on buttress roots, about 32 blocks tall. Rarer **emergent giants** tower over it at about 45 blocks.
 - **Rubber trees** stand here and there, slender, pale and mottled: a grown one can be [tapped](/game/metalworking#rubber-and-plastic).
 - **Vines** hang from both canopies.
-- **Floor:** mud patches under ferns, tall ferns and bushes that cover almost every block.
+- **Floor:** mud patches under ferns, tall ferns and bushes that cover almost every block. Some hold [deep mud](/game/blocks/deep_mud), darker and glossier, which [swallows whoever struggles in it](/game/survival#sinking-ground).
 - **Wildlife:** the **corpse bloom**, the **giant centipede**, the stalking **jungle stalker** and the **venom spitter**, all far tougher than forest animals. Dragonflies drift over it.
 
 <ShotGallery slugs="jungle,jungle_floor" hero />
@@ -43,7 +43,7 @@ Some warm and temperate sea coasts open into a wide, level beach: a broad strip 
 
 ## Swamp
 
-Low, misty wetland: shallow pools with lily pads and reeds between hummocks of grass and mud, under dark, low oaks hung with moss. Frogs, ducks, dragonflies and fireflies live here.
+Low, misty wetland: shallow pools with lily pads and reeds between hummocks of grass and mud, under dark, low oaks hung with moss. Between the pools lies [deep mud](/game/blocks/deep_mud), which you [sink into](/game/survival#sinking-ground); now and then a small patch of it turns up in a forest too. Frogs, ducks, dragonflies and fireflies live here.
 
 ## Mangrove
 
@@ -76,6 +76,7 @@ Dunes of sand over sandstone. No surface water gathers here, and ponds close on 
 - **Oases** are ponds under palms. Some palms carry [dates](/game/items/date), and [papyrus](/game/items/papyrus) grows in the shallows. Wells stand here and there too.
 - **Oil** lies in small black pools between the dunes, deep in the desert.
 - **Salt flats**, small level pans of cracked white [salt](/game/blocks/salt_flat), lie here and there between the dunes. Thin pink crusts on them are [lithium salt](/game/items/lithium_salt): scrape them off by hand, or sooner with a pickaxe, and they slowly grow back while you are near.
+- **[Quicksand](/game/blocks/quicksand)** fills small pits on flat ground between the dunes. It looks like sand, only darker and wetter, with a slow swirl. See [sinking ground](/game/survival#sinking-ground).
 
 Camels wander the sand and can be [tamed](/game/farming-and-fishing#taming). Scorpions hunt by day and [mummies](/game/mobs/mummy) climb out of the sand at night, now and then with a map to a [pyramid](/game/places#desert-pyramid). The [sandworm](/game/bosses#sandworm) comes only when it is called.
 

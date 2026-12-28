@@ -210,6 +210,12 @@ public sealed class BlockDefinition
     /// </summary>
     public float? Sink { get; set; }
 
+    /// <summary>
+    /// The block is a mire (quicksand, deep mud): a player's or a mob's body passes into it and sinks slowly, faster the
+    /// harder it struggles, and drowns once its head is under. Omitted: ordinary ground.
+    /// </summary>
+    public MireDefinition? Mire { get; set; }
+
     public bool? Occludes { get; set; }
     public bool? CullSelf { get; set; }
     public bool? CastsAO { get; set; }

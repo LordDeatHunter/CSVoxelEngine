@@ -15,6 +15,7 @@ using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.Mires;
 using VoxelEngine.WorldGen.Karst;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Ocean;
@@ -207,6 +208,7 @@ public static class WorldSeed
         HotSpringGenerator.ResetCache();
         OilPools.ResetCache();
         SaltFlats.ResetCache();
+        MirePits.ResetCache();
         GardenPlacement.ResetCache();
         SkyIslandSites.ResetCache();
         SkyIslandBodies.ResetCache();

@@ -348,6 +348,27 @@ a heart per whole block past that for a player (`DamageSource.FallingBlock`, arm
 share for a mob. The drop is measured to the body's top and a cube hits a body once a fall (`FallingBlock.TryStrike`).
 `EntityBlockServerTests`.
 
+**Quicksand and deep mud.** A block with a `mire` object (`quicksand`, `deep_mud`; `src/Mires/`, tuning `MireConfig`) is a solid
+full cube a body passes into and sinks through. It is ground to everything that builds, meshes or digs, never a fluid.
+`MireContact.Of` reads what a body is in (deepest mire over its footprint, its pace, the depth of its feet) from the live
+cells, for the player's prediction, the server and the mobs alike, and `MireRules.VerticalSpeed` is the one rule:
+- **Calm** (standing, crouching, or walking) it sinks at `rest` or `walk` and stops at `CalmDepth`, the block's `depth` but never
+  more than `CalmBodyShare` of the body, so its head stays out.
+- **Struggling** (the jump key, or moving with sprint held) it sinks at `struggle` with no such limit, to the pit's floor.
+- **Walking slowly against solid ground** lifts it at `ClimbSpeed` until an ordinary step takes it out, from any depth: nobody is
+  held for good. A jump starts only within `JumpDepth` of the surface and not while the body
+  is on its way down (`MireRules.CanJump`), so nobody hops along the top; it has the `jump` share of its speed. No sprint, dodge or swim in it; a rope,
+  a vine, a ledge or the grappling hook takes a body out as it would anywhere.
+- **Head under** (`PlayerBodyProbe.EyeCovered`, `CannotBreathe`) the same air runs out as in water and the view fogs to the
+  mire's `eyeFog` (`Camera.EyeMurk`); it never suffocates like a head in stone. The third person camera stops at it as at a wall.
+- **Mounts** cross it as ground: the camel is the desert's own and a flyer only lands on it.
+
+It counts as standing for the server's hover rule, falls end softly in it, and `MovementRules` slows its budget by the mire's
+pace while both ends of a move are in it. Nothing goes over the wire. Mobs sink by the same rule (see "Fire and water" in `entities.md`);
+a dropped item goes under at `DropSinkSpeed` and rests on the bottom, never lost. `MireEffects` (client side, from the bodies each
+client sees) plays the mire's sound and throws a few clods as a body goes in and for every `StirBlocks` it works through.
+`MireTests`, `visual-examples/sinking-ground.json`. Where they lie: "Quicksand and deep mud" in `biomes.md`.
+
 **Lava.** A body touching lava burns for `PlayerHealth.LavaDamagePerTick` (10 HP) every
 `LavaTickSeconds` (0.5 s), i.e. 20 HP/s, and catches the `burning` status effect while it is in the
 pool, so the fire rides out with it for the effect's own duration; creative and flight are immune.
@@ -359,7 +380,7 @@ dip.
 **Oil and the eye's murk.** Oil burns no one and puts no fire out; it only drags (above) and drowns like water: the
 air runs out while the eye is in any fluid that does not burn (`ServerPlayer`, `!BurningFluid.Is(eyeFluid)`). The eye's
 fluid is `Camera.EyeFluid` (`PlayerBodyProbe.EyeInFluid`); a fluid with a `flow.eyeFog` color (lava, oil) is a murk
-(`Camera.EyeMurk`, `IsEyeInMurk`): `FrameLighting` fogs the view to that color instead of the water's, dims the
+(`Camera.EyeMurk`, `IsEyeInMurk`; a mire's `eyeFog` too): `FrameLighting` fogs the view to that color instead of the water's, dims the
 ambient toward `MurkAmbientTint` unless the fluid glows, and the sky, screen and UI passes treat a murk as they treated
 lava, with no underwater bubbles, rays or wobble. Water has no eye fog and keeps its own underwater look. A mount
 wades as slowly as the slowest fluid its middle column stands in (`MountMotion`).

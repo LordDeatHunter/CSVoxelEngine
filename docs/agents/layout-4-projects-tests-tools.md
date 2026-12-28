@@ -205,6 +205,7 @@ tools/                                # asset generators: models, animation clip
   generate-coke-oven-art.py           # the coke oven's tiles, fire bricks, bronze plating, treated planks, creosote; USER_TODO.md
   generate-coke-oven-model.py         # models/block/coke_oven.json, the 2x4x2 tower (CokeOvenLayout mirrors its spots)
   generate-charcoal-heap-tiles.py     # placeholder side and end tiles of the charred log a charcoal pile leaves; USER_TODO.md
+  generate-mire-art.py                # placeholder quicksand and deep mud tiles, from the grain of sand.png and mud.png; USER_TODO.md
   generate-mineral-art.py             # the sulfur, saltpeter and magnetite tiles and the sulfur, saltpeter, magnetite pebble,
                                       #   charcoal and black powder sprites; an argument writes a 1x/8x contact sheet
   generate-electric-ore-art.py        # the pentlandite, graphite, salt flat and lithium crust tiles and the nickel chunk, crushed

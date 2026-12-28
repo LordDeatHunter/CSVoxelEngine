@@ -14,12 +14,12 @@ internal static class CameraSight
     private const float SightStep = 0.4f;
 
     /// <summary>Whether a camera at <paramref name="point"/> would sit in a block; grass, water and whatever a body walks
-    /// through do not count.</summary>
+    /// through do not count, but a mire does: it is ground.</summary>
     internal static bool IsBlocked(Vector3 point, ChunkManager chunks)
     {
         var (x, y, z) = point.BlockCell();
         var id = chunks.GetBlockGlobal(x, y, z);
-        return BlockType.IsSolid(id) && BlockType.MovementSpeedOf(id) <= 0f;
+        return BlockType.IsSolid(id) && (BlockType.MovementSpeedOf(id) <= 0f || BlockType.MireOf(id) != null);
     }
 
     /// <summary>The share of <paramref name="offset"/> a camera may go out from <paramref name="origin"/>: all of it, or up

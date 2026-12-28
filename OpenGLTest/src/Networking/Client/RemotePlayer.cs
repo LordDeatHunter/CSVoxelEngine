@@ -95,6 +95,9 @@ public sealed class RemotePlayer
 
     public Vector3 Eye { get; private set; }
 
+    /// <summary>The body's memory of the mire it is in (<see cref="Mires.MireEffects"/>); cosmetic.</summary>
+    internal Mires.MireTracker MireTrack { get; } = new();
+
     public float Yaw { get; private set; }
 
     /// <summary>The look pitch in degrees, smoothed.</summary>

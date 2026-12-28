@@ -542,8 +542,8 @@ public class Camera : IMobTarget
     {
         var eye = Position + _shoulder.ShoulderOffset;
         var (eyeX, eyeY, eyeZ) = eye.BlockCell();
-        IsEyeInWater = PlayerBodyProbe.EyeInFluid(eye, chunkManager, out var fluid);
-        EyeFluid = fluid;
+        IsEyeInWater = PlayerBodyProbe.EyeCovered(eye, chunkManager, out var cover);
+        EyeFluid = cover;
 
         UpdateEyeWaterSurface(chunkManager, eyeX, eyeY, eyeZ);
     }

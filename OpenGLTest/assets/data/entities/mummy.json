@@ -2,6 +2,7 @@
   "name": "Mummy",
   "description": "Slow and tough. It rises from the pyramids' sarcophagi, and out of the desert's sand at night.",
   "lore": "Dead and dry as paper: fire bites it twice as hard as it bites the living, and anything made to harm the undead counts too.",
+  "mireProof": true,
   "hitSfx": "mummy_hit",
   "deathSfx": "mummy_death",
   "voice": {

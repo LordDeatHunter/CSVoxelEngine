@@ -1,6 +1,7 @@
 {
   "name": "Lizard",
   "description": "Skitters over desert and savanna by day, away from whoever comes near.",
+  "mireProof": true,
   "hitSfx": "small_hit",
   "deathSfx": "small_death",
   // The lizard of the desert and savanna days: it skitters off from whoever comes near (SkittishCritter,

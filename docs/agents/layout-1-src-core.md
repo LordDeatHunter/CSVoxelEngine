@@ -313,7 +313,7 @@ OpenGLTest/
       Definitions/             # one class per command with its Register: HelpCommand, TeleportCommand (LineTo, the /tp a link
                                #   suggests), GiveCommand, SpawnCommand (LookSpawnPoint), TimeCommand, WeatherCommand, MistCommand, GameModeCommand, FlyCommand, KillCommand,
                                #   KillMobsCommand (/killmobs, alias /butcher), TamedCommand (/tamed summon),
-                               #   LocateCommand (Tower, Volcano, Pyramid, Den, Ent, Grove, Outpost, Railway, BasaltRuin, OilPool, SaltFlat, Garden, SkyHome, SkyHamlet: the linked /locate answers), ConquerCommand (/conquer lost_garden), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
+                               #   LocateCommand (Tower, Volcano, Pyramid, Den, Ent, Grove, Outpost, Railway, BasaltRuin, OilPool, SaltFlat, Mire, Garden, SkyHome, SkyHamlet: the linked /locate answers), ConquerCommand (/conquer lost_garden), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
                                #   multiplayer-only), SayCommand (/say, the server's own chat line), StopCommand (/stop, /quit: the server's terminal only)
     Config/                    # every tuning constant, one static class per domain (all const or static
                                #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
@@ -545,6 +545,8 @@ OpenGLTest/
                                #   glass, wet albedo, lava, oil), biome tint palette, LOD sky exposure, leaf sway
       DesertConfig.cs          # the desert life zones (life field, dead/lively ramps), dune ridges, red ground, lively cover and skeletons
       OilPoolConfig.cs         # the desert oil pools: cell, chance, clearances, the bowl's shape, the tar stain and rim dressing
+      MireConfig.cs            # ground a body sinks into: the calm share, climb, jump and drag, drops, its sounds and clods
+      MirePitConfig.cs         # the natural quicksand and deep mud pits: chances by biome, size, depth, clearances, finds
       SaltFlatConfig.cs        # the desert salt flats: cell, chance, the pan's size and bank, the share of columns with a lithium crust
       ChamberConfig.cs         # the cave chambers: site grid, chance by depth, dome sizes, links, passage sizes, field
                                #   warp/detail/roll
@@ -639,6 +641,7 @@ OpenGLTest/
         BlockTables.cs         # sizes every BlockType per-id table to the loaded id count (Allocate, air's defaults) and
                                #   bounds peer ids (IsAssignedId on the server, RequireAssigned on the client)
       Definitions/             # the JSON DTOs
+        MireDefinition.cs      # a block's `mire` object; Blocks/MireParser.cs checks it and builds the MireProfile
         ContactDamageDefinition.cs # a block's `contactDamage`: a number or an object (its JSON converter)
         FlammableDefinition.cs # a block's `flammable`: true, false, [catch, burn] or an object (its JSON converter)
         BlockDefinition.cs, ItemDefinition.cs,

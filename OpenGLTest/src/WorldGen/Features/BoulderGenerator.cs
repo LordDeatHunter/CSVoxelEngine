@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.Mires;
 using VoxelEngine.WorldGen.Uplands;
 
 namespace VoxelEngine.WorldGen.Features;
@@ -96,6 +97,8 @@ public static class BoulderGenerator
                 VoxelCoords.WorldToLocal(centerZ))];
             if (TerrainGenerator.IsWaterColumn(centerX, centerZ, height)) continue;
             if (!SurfaceClearance.Allows(height, 1)) continue;
+            if (MirePits.Meets(centerX - HorizontalReach, centerZ - HorizontalReach, centerX + HorizontalReach,
+                    centerZ + HorizontalReach)) continue;
 
             var ly = height + 1 - worldY0;
             if ((uint)ly >= Chunk.Size) continue;

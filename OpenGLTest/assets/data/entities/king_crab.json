@@ -1,6 +1,7 @@
 {
   "name": "King Crab",
   "description": "A crab three blocks across that rules a sandy beach. It pinches up close and slams both claws down in front of it.",
+  "mireProof": true,
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The sandy beaches' miniboss, about three blocks across: it notices players near it, threatens, pinches up close

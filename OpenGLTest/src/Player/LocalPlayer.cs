@@ -797,7 +797,7 @@ internal sealed class LocalPlayer
         _health.UpdateCampfire(PlayerBodyProbe.OnLitCampfire(Camera.Position, _world.Campfires)
                                || PlayerBodyProbe.InBlockFire(Camera.Position, _world.Fires),
             Camera.IsCreative || Camera.IsFlying);
-        _health.UpdateBreath(deltaTime, Camera.IsEyeInWater && !Camera.IsEyeInLava,
+        _health.UpdateBreath(deltaTime, PlayerBodyProbe.CannotBreathe(Camera.Position, chunkManager),
             Camera.IsCreative || Camera.IsFlying || Camera.Ride != null
             || Camera.Seat != null);
         // Not while the player is still being set down somewhere: the cells there are only coming in
