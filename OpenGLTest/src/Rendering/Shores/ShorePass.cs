@@ -52,11 +52,14 @@ internal sealed class ShorePass : IDisposable
         return texture;
     }
 
-    /// <summary>The one-time part: the units of the textures. The program must be bound.</summary>
+    /// <summary>The one-time part: the units of the textures and the look of damp ground. The program must be bound.</summary>
     internal static void Init(Shader program)
     {
         program.SetUniform("uShoreMap", MapUnit);
         program.SetUniform("uShoreLevel", LevelUnit);
+        program.SetUniform("uShoreDamp",
+            new Vector4(ShoreConfig.DryFastest, ShoreConfig.DrySlowest, ShoreConfig.EdgeDamp, ShoreConfig.EdgeDampBlocks));
+        program.SetUniform("uShoreDampLook", new Vector2(ShoreConfig.DampRichness, ShoreConfig.DampSheen));
     }
 
     /// <summary>Follows the world for this frame, before <see cref="RenderManager.BeginFrame"/>, which forgets the unit this binds on.</summary>

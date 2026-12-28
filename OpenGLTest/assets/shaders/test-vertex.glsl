@@ -151,6 +151,7 @@ float OilWaveHeight(vec2 p, float t) {
 // A point has the wave over it while s.dist > w.front. Everything is a function of the world's x and z and of uTime.
 const int MaxShoreFluids = 8;
 const float ShoreSize = 256.0;                // ShoreField.Size
+const float ShoreUp = 0.34;                   // the share of its time on the land a wave runs up, the rest it slides back
 uniform sampler2D uShoreMap;                  // a texel a column, wrapping: distance, strength, spill
 uniform sampler2D uShoreLevel;                // level * 8 + fluid of the nearest surface
 uniform vec4 uShoreEye;                       // the eye's x and z, and where the waves fade out from it
@@ -253,8 +254,8 @@ ShoreWave ShoreWaveAt(Shore s, vec2 p, float back) {
     } else {
         // Up fast and slowing, then back slowly at first
         float t = clamp((w.phase - wash.x) / (wash.y - wash.x), 0.0, 1.0);
-        float up = min(t / 0.34, 1.0);
-        float down = smoothstep(0.34, 1.0, t);
+        float up = min(t / ShoreUp, 1.0);
+        float down = smoothstep(ShoreUp, 1.0, t);
         w.front = -w.reach * (1.0 - (1.0 - up) * (1.0 - up)) * (1.0 - down);
         w.height = 1.0 - down;
     }
