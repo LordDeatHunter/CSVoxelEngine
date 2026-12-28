@@ -3,8 +3,7 @@ using VoxelEngine.Entities.GardenMobs;
 namespace VoxelEngine.Entities.Ents;
 
 /// <summary>What each kind of ground mark a <see cref="ForestEnt"/> lays does to somebody it catches: its damage, how it can
-/// be blocked (only the swung arm stops at a shield) and how it throws them. Its hardest stays under the Skeleton King's slam
-/// (<c>ZoneLadderTests</c>).</summary>
+/// be blocked (only the swung arm stops at a shield) and how it throws them. Its hardest stays under the Skeleton King's slam.</summary>
 internal static class EntBlows
 {
     /// <summary>The kinds of mark it lays.</summary>

@@ -4,7 +4,7 @@ namespace VoxelEngine.Config;
 /// Tuning for the giant scarab (<c>GiantScarab</c>), the armored beetle of the desert's caves that also walks the
 /// sand at night: its body, where it spawns, the snap of its jaws, the telegraphed horn charge that throws its
 /// target back, and the shell that turns most of a blow from the front. Made for the desert's kit (zone 1 of the
-/// progression ladder, <c>ZoneLadderTests</c>) beside the scorpion: slower blows, a little more health, and a
+/// progression ladder) beside the scorpion: slower blows, a little more health, and a
 /// charge a side step answers. Speeds are blocks per second, times seconds, damage hit points.
 /// </summary>
 public static class GiantScarabConfig

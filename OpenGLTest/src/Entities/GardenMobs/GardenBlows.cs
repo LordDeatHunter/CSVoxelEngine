@@ -3,8 +3,7 @@ namespace VoxelEngine.Entities.GardenMobs;
 /// <summary>What each kind of ground mark does to somebody it catches: its damage, how it can be blocked (what comes out
 /// of the floor or off the ceiling goes past a shield, the stag's own antlers and hooves do not) and how it throws them.
 /// Armor takes its points off each blow flat, so what matters is how far one stands over the 58 points of the magmasteel
-/// set: 12 to 68 of its wearer's 190 health, and 110 for the Old Bloom's whip, the one blow meant to take more than half
-/// (<c>ZoneLadderTests</c>).</summary>
+/// set: 12 to 68 of its wearer's 190 health, and 110 for the Old Bloom's whip, the one blow meant to take more than half.</summary>
 internal static class GardenBlows
 {
     /// <summary>The blow of <paramref name="kind"/>: its damage, its kind, and the speed and lift it throws with.</summary>

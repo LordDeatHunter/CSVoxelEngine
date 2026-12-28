@@ -3,7 +3,7 @@ namespace VoxelEngine.Config;
 /// <summary>
 /// Tuning for the yeti (<c>Yeti</c>), the frost lands' three-meter brute and zone 5's common hostile mob: made for
 /// centipede leather (about iron's armor, and warm) and an iron weapon (see "Progression pacing" in
-/// recipes-and-metalworks.md; <c>ZoneLadderTests</c> holds the trade). It fights with four tells: a heavy swipe up
+/// recipes-and-metalworks.md). It fights with four tells: a heavy swipe up
 /// close, a two-fisted ground slam whose shock ring a jump or a step back clears, a boulder lobbed on a high arc at
 /// whoever keeps their distance, and a roar that builds the cold gauge of everybody near instead of hurting them.
 /// Speeds are blocks per second, times seconds, damage hit points.

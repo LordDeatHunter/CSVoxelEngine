@@ -4,7 +4,7 @@ namespace VoxelEngine.Config;
 /// Tuning of the forest ent, the surface boss that sleeps as an oak (<c>WorldGen/Ents</c>, <c>Entities/Ents</c>,
 /// <c>Simulation/Ents</c>): where one stands, its body, its fight's pace and each attack's reach. An array of two values
 /// is its calm and its raging pace. Its damages (<c>EntBlows</c>) are tuned for the kit of zone 2 of
-/// <c>ZoneLadderTests</c> (copper-tier gear), a little under the Skeleton King's. Lengths are blocks.
+/// the progression ladder (copper-tier gear), a little under the Skeleton King's. Lengths are blocks.
 /// </summary>
 public static class ForestEntConfig
 {

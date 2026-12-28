@@ -6,7 +6,7 @@ namespace VoxelEngine.Config;
 /// Tuning of the Lost Garden's two bosses, the Old Bloom and the Antlered One (<c>Entities/GardenMobs/</c>): their bodies,
 /// their fights' pace, and each attack's announced time, reach and damage. An array indexed by phase holds one value per
 /// Old Bloom phase (1 + its dead hearts); one of two values is the Antlered One's calm and enraged pace. Damages are tuned
-/// for the magmasteel kit (zone 8 of <c>ZoneLadderTests</c>).
+/// for the magmasteel kit (zone 8 of the progression ladder).
 /// </summary>
 public static class GardenBossConfig
 {

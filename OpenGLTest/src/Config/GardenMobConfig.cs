@@ -6,7 +6,7 @@ namespace VoxelEngine.Config;
 /// Tuning for the Lost Garden's room mobs (<c>Entities/GardenMobs</c>). Numbers follow the difficulty ladder for zone 8
 /// against the full magmasteel kit (190 health, 58 armor, a sword that averages about 63 a blow): one blow is worth a
 /// cloud golem's, and the two tough kinds (the statue, the boar) last about six of the player's. The three fragile kinds
-/// come in numbers, and a small group of them is worth one tough mob (<c>ZoneLadderTests</c>). Health pools are the
+/// come in numbers, and a small group of them is worth one tough mob. Health pools are the
 /// entity files' <c>hp</c>.
 /// </summary>
 public static class GardenMobConfig

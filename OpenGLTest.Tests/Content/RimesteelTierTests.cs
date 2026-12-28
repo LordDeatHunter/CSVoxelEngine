@@ -107,7 +107,7 @@ public sealed class RimesteelTierTests
     {
         var boss = EntityRegistry.Require(MagmaElemental.EntityName);
         var seconds = boss.MaxHealth / DamagePerSecond(weapon, boss);
-        // ZoneLadderTests' boss time is 50 to 130 s; well clear of its floor
+        // The ladder's boss time is 50 to 130 s; well clear of its floor
         Assert.True(seconds is >= 56f and <= 130f, $"{weapon}: {seconds:0.0} s");
         foreach (var other in new[] { "steel_sword", "bleeding_edge", "cinder_sword", "magmasteel_sword", "vulcanite_dagger", "magmasteel_dagger" })
         {

@@ -16,8 +16,7 @@ namespace VoxelEngine.Tests.Content;
 /// and the cutter, the kiln's bake,
 /// melting and alloying, tapping a tree's sap into a vessel, casting, the bloomery, the smeltery's carburizer, the
 /// tanning vat's baths) and every loot table
-/// that drops one, each table at the zone of the ladder it is found in (0 spawn ... 8 the sky, as
-/// <see cref="ZoneLadderTests"/> counts them). A furnace built around a found part (the multiblock and carburizer
+/// that drops one, each table at the zone of the ladder it is found in (0 spawn ... 8 the sky). A furnace built around a found part (the multiblock and carburizer
 /// fittings) opens only once that part is reached. Every item a recipe makes is reachable; copper, tin and lead are
 /// open from the start; the furnace that alloys bronze waits for the tower along the intended road (bronze found
 /// ready-made in a ruin is loot, and melting it down is fair); and each gated metal is reachable by the zone its kit is
@@ -52,7 +51,7 @@ public sealed class ProgressionReachabilityTests
 
     private const int TowerZone = 2;
 
-    // The zone each gated metal's kit is made for (ZoneLadderTests.Kits): bronze the pyramid, iron the frost lands
+    // The zone each gated metal's kit is made for: bronze the pyramid, iron the frost lands
     // (with the centipede set), steel hell
     private static readonly (string Metal, int Zone)[] KitZones = [("bronze_ingot", 3), ("bloom", 5), ("steel_bloom", 6)];
 

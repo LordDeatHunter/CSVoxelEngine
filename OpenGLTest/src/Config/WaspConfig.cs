@@ -44,7 +44,7 @@ public static class WaspConfig
     public const float StingStartBlocks = 2.6f;
     public const float StingStandOffBlocks = 1.3f;
     public const float StingReach = 1.8f;
-    public const int StingDamage = 18;
+    public const int StingDamage = 26;
     // Of the poison effect's own time: a short one
     public const float StingPoisonScale = 0.5f;
     public const float KnockbackSpeed = 4f;
