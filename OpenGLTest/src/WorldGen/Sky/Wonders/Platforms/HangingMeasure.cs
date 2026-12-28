@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace;
 
 namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms;
 
@@ -25,8 +26,17 @@ internal readonly record struct HangingMeasure(int HalfU, int HalfV, int Clear, 
             HangingStyle.Dais => new HangingMeasure(3 + a, 3 + a, clear, 0),
             HangingStyle.Mooring => Laned(2, 4 + a / 2, Math.Max(clear, HangingPlatformConfig.MinClear + 1), hash),
             HangingStyle.Broken => Laned(3 + a / 2, 3 + b / 2, clear, hash),
+            HangingStyle.WaystoneTerrace => OfTerrace(hash),
             _ => new HangingMeasure(1, 1 + a / 2, clear, 0),
         };
+    }
+
+    // The way comes in beside the shrine, clear of the corner post; the broad shrine wants a wider deck
+    private static HangingMeasure OfTerrace(ulong hash)
+    {
+        var broad = TerraceShrine.IsBroad(hash);
+        int halfU = broad ? 7 : 6 + Pick(hash, 2, 2), halfV = broad ? 9 + Pick(hash, 3, 2) : 8 + Pick(hash, 3, 3);
+        return new HangingMeasure(halfU, halfV, TerraceShrine.Rows, (Pick(hash, 4, 2) == 0 ? 1 : -1) * (halfV - 3));
     }
 
     /// <summary>The side of its middle the upper deck of the tiers lies on, 1 or -1.</summary>

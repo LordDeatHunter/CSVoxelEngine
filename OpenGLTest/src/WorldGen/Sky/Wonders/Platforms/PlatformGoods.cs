@@ -82,14 +82,14 @@ internal static class PlatformGoods
     /// <summary>The chest itself, or at <see cref="HangingPlatformConfig.HeirloomShare"/> the heirlooms'.</summary>
     internal static ushort Better(PlatformKit kit, ushort chest) => kit.Roll(9) < HangingPlatformConfig.HeirloomShare ? HeirloomChest : chest;
 
-    /// <summary>A cell of turf let into the floor over <paramref name="under"/>, with a plant on it.</summary>
-    internal static void FlowerBed(PlatformKit kit, int u, int v, ushort under)
+    /// <summary>A cell of turf let into the floor on <paramref name="row"/> over <paramref name="under"/>, with a plant on it.</summary>
+    internal static void FlowerBed(PlatformKit kit, int u, int v, ushort under, int row = 0)
     {
-        if (kit.IsLane(u, v) || !kit.IsOpen(u, 1, v)) return;
-        kit.Put(u, 0, v, Turf, 0, over: true);
-        kit.Put(u, -1, v, under);
-        var roll = kit.RollAt(u, 1, v, 10);
-        if (roll < 0.9f) kit.Put(u, 1, v, kit.Frost ? FrostFern : roll < 0.4f ? Bush : roll < 0.65f ? Fern : Cornflower);
+        if (kit.IsLane(u, v) || !kit.IsOpen(u, row + 1, v)) return;
+        kit.Put(u, row, v, Turf, 0, over: true);
+        kit.Put(u, row - 1, v, under);
+        var roll = kit.RollAt(u, row + 1, v, 10);
+        if (roll < 0.9f) kit.Put(u, row + 1, v, kit.Frost ? FrostFern : roll < 0.4f ? Bush : roll < 0.65f ? Fern : Cornflower);
     }
 
     // The free cells beside something that stands on the floor already, in this platform's own order

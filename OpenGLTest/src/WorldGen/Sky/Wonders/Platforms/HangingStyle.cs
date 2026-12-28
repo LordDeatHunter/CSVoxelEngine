@@ -30,4 +30,8 @@ internal enum HangingStyle
 
     /// <summary>A basket of three blocks by three to five: what fits where nothing else does.</summary>
     Lookout,
+
+    /// <summary>The wide terrace with a waystone in its shrine (<see cref="Terrace.TerraceDeck"/>): a feature of its own, never tried
+    /// with the others.</summary>
+    WaystoneTerrace,
 }

@@ -12,6 +12,7 @@ using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Sky.Caves;
+using VoxelEngine.WorldGen.Sky.Wonders.Platforms;
 using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.Simulation;
@@ -362,7 +363,7 @@ public static class MobSpawner
             if (!TryScanFloor(chunks, x, top, z, scanDepth, out var y)) continue;
             if (!InSkyBand(y) || !InSkyBand(y + 2) || OnSoftFloor(chunks, x, y, z)) continue;
             if (!SkyIslands.ZoneAt(x + 0.5f, y + 1, z + 0.5f).InZone || IsLitByManMadeLight(chunks, x, y + 1, z)) continue;
-            if (SkyCaveSites.Holds(x, y + 1, z)) continue;
+            if (SkyCaveSites.Holds(x, y + 1, z) || HangingPlatforms.IsOnTerrace(x, y + 1, z)) continue;
 
             groundY = y;
             return true;

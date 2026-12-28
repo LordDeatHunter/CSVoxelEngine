@@ -2,13 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.WorldGen.Sky.Islands;
+using VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace;
 using VoxelEngine.WorldGen.Trees.Shape;
 using static VoxelEngine.WorldGen.Sky.Wonders.Platforms.PlatformBlocks;
 
 namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms;
 
 /// <summary>
-/// The platforms the sky people hung under an island (<see cref="SkyIslandFeature.Platform"/>), built from its finished land at
+/// The platforms the sky people hung under an island (<see cref="SkyIslandFeature.Platform"/>, and the one
+/// <see cref="SkyIslandFeature.Terrace"/> of a large one), built from its finished land at
 /// the places <see cref="HangingSiteSearch"/> found: the way down, the floor in one of the designs of
 /// <see cref="HangingStyle"/>, the strands that hold it, and what was left on it. Pure.
 /// </summary>
@@ -34,7 +36,7 @@ internal static class HangingPlatforms
     /// <summary>Whether a platform of <paramref name="island"/> keeps trees out of the cell.</summary>
     internal static bool KeepsClear(in SkyIsland island, int x, int y, int z)
     {
-        if (island.Plan is not { Rolled: SkyIslandFeature.Platform } plan || plan.Body.Platforms is not { } sites) return false;
+        if (island.Plan is not { } plan || !SkyIslandFeatures.HangsDecks(plan.Rolled) || plan.Body.Platforms is not { } sites) return false;
         foreach (var site in sites)
             if (site.KeepsClear(x, y, z)) return true;
         return false;
@@ -50,7 +52,19 @@ internal static class HangingPlatforms
         var islands = new List<SkyIsland>();
         SkyIslands.CollectIslands(minX, minZ, maxX, maxZ, islands, minY, maxY);
         foreach (var island in islands)
-            if (island.Plan is { Rolled: SkyIslandFeature.Platform } plan && SkyGrowths.Built(plan).Meets(minX, minY, minZ, maxX, maxY, maxZ)) return true;
+            if (island.Plan is { } plan && SkyIslandFeatures.HangsDecks(plan.Rolled) && SkyGrowths.Built(plan).Meets(minX, minY, minZ, maxX, maxY, maxZ)) return true;
+        return false;
+    }
+
+    /// <summary>Whether the cell lies in the room of a waystone terrace, where nothing hostile spawns.</summary>
+    internal static bool IsOnTerrace(int x, int y, int z)
+    {
+        if (!SkyBiomes.OnSkyGround) return false;
+        var buffer = new SkyIslandBuffer();
+        Span<SkyIsland> islands = buffer;
+        var count = SkyIslands.CollectIslands(x, z, x, z, islands, y, y);
+        foreach (ref readonly var island in islands[..count])
+            if (island.Plan?.Rolled == SkyIslandFeature.Terrace && KeepsClear(island, x, y, z)) return true;
         return false;
     }
 
@@ -71,6 +85,7 @@ internal static class HangingPlatforms
             case HangingStyle.Dais: StonePlatforms.Dais(kit); break;
             case HangingStyle.TeaPavilion: RoofedPlatforms.TeaPavilion(kit); break;
             case HangingStyle.Hut: RoofedPlatforms.Hut(kit); break;
+            case HangingStyle.WaystoneTerrace: TerraceDeck.Build(kit); break;
             default: WoodenPlatforms.Lookout(kit); break;
         }
 
@@ -92,6 +107,7 @@ internal static class HangingPlatforms
     private static (int X, int Y, int Z)? LandingOn(PlatformKit kit)
     {
         var site = kit.Site;
+        if (site.Style == HangingStyle.WaystoneTerrace) return TerraceShrine.LandingOf(site);
         var u = InnerU(site);
         for (var row = 1; row > -HangingSite.Under; row--)
         {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace;
 using VoxelEngine.WorldGen.Sky.Islands;
 using VoxelEngine.WorldGen.Structures;
 
@@ -24,6 +25,9 @@ internal sealed class HangingSiteSearch
     private readonly SkyIslandPlan _plan;
     private readonly SkyIslandBody _land;
 
+    // The smaller decks a terrace has to have room for
+    private int _wings;
+
     private HangingSiteSearch(SkyIslandPlan plan, SkyIslandBody land) => (_plan, _land) = (plan, land);
 
     /// <summary>The land with its platforms on it and their shafts cut, or null where none fits or a sky ruin stands.</summary>
@@ -33,14 +37,30 @@ internal sealed class HangingSiteSearch
         if (RuinPlacement.SkyRuinRolls(island, RuinPlacement.SkyHash(island))) return null;
         var search = new HangingSiteSearch(plan, land);
         var hash = SplitMix64.Mix(plan.Hash ^ Salt);
+        if (plan.Rolled == SkyIslandFeature.Terrace)
+            return search.FindTerrace(hash) is { } terrace ? land.Hung(plan.Rolled, [terrace], Shafts(terrace)) : null;
         if (search.Find(hash, null) is not { } first) return null;
         var sites = new List<HangingSite> { first };
         if (plan.Size >= HangingPlatformConfig.SecondMinReach && SplitMix64.Unit(hash, 0) < HangingPlatformConfig.SecondChance
                            && search.Find(SplitMix64.Mix(hash + 1), first) is { } second) sites.Add(second);
+        return land.Hung(plan.Rolled, sites.ToArray(), Shafts(sites.ToArray()));
+    }
+
+    // One with a smaller deck on every side it can have one on, else the first with enough of them
+    private HangingSite? FindTerrace(ulong hash)
+    {
+        for (_wings = TerraceRoom.MostWings; _wings >= HangingPlatformConfig.TerraceLeastWings; _wings--)
+            if (Find(HangingStyle.WaystoneTerrace, hash, HangingPlatformConfig.TerraceTries, null) is { } site) return site;
+        return null;
+    }
+
+    // The columns the ways go down through the rock in
+    private static HashSet<(int X, int Z)> Shafts(params ReadOnlySpan<HangingSite> sites)
+    {
         var shafts = new HashSet<(int X, int Z)>();
         foreach (var site in sites)
             if (!site.ByRim) shafts.Add(site.Column(site.WayU, site.WayV));
-        return land.Hung(sites.ToArray(), shafts);
+        return shafts;
     }
 
     private HangingSite? Find(ulong hash, HangingSite? beside)
@@ -127,6 +147,8 @@ internal sealed class HangingSiteSearch
     // The floor's row under the lowest rock over it, if the strands reach and nothing of the land is in the way
     private HangingSite? Settle(HangingSite site)
     {
+        if (site.Style == HangingStyle.WaystoneTerrace)
+            return new TerraceRoom(_plan, _land).Settle(site, _wings) is { } terrace && (!terrace.ByRim || IsWayOpen(terrace)) ? terrace : null;
         int halfU = site.HalfU, halfV = site.HalfV;
         // The corners first: most places that fail do so there
         var highest = int.MinValue;
