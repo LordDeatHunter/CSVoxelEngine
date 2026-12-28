@@ -91,7 +91,7 @@ public static class WireRules
         return uses;
     }
 
-    // Whether the line passes through a box of a solid block; its own two connectors never count
+    // Whether the line passes through a box of a solid block or the space of a museum pedestal; its own two connectors never count
     private static bool IsBlocked(ChunkManager chunks, WireCurve curve, (int X, int Y, int Z) start, (int X, int Y, int Z) end)
     {
         var steps = Math.Max(2, (int)MathF.Ceiling(curve.Length / BlockedStep));
@@ -100,7 +100,9 @@ public static class WireRules
             var point = curve.PointAt(i / (float)steps);
             var cell = point.BlockCell();
             if (cell == start || cell == end) continue;
-            if (!chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out var state) || !BlockType.IsSolidCell(id, state)) continue;
+            if (!chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out var state)) continue;
+            if (BlockType.ById[id]?.PlacementRefusal != null) return true;
+            if (!BlockType.IsSolidCell(id, state)) continue;
             foreach (var box in BlockShape.BoxesAt(id, chunks, cell.X, cell.Y, cell.Z))
                 if (Holds(box, point - CornerOf(cell)))
                     return true;

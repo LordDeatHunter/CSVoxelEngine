@@ -1,0 +1,6 @@
+{
+  // Most of it crumbles
+  "pools": [
+    { "rolls": 1, "chance": 0.35, "entries": [ { "item": "item/bone" } ] }
+  ]
+}

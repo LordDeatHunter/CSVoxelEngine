@@ -60,17 +60,17 @@ public sealed class MultiblockPlan
     /// Reads a drawn shape: the layers from the ground up, each its rows from the front (north) back, each row its cells
     /// from west to east. A letter stands for a block of <paramref name="key"/>, <see cref="OutsideMark"/> for a cell
     /// that is none of the structure's and <see cref="EmptyMark"/> for one that must be air. Throws an
-    /// <see cref="ArgumentException"/> saying what is wrong with a shape that is not a box of at most
-    /// <see cref="MultiblockShape.MaxSize"/> cells a side, has fewer than two blocks, or a letter and a key that do not match.
+    /// <see cref="ArgumentException"/> saying what is wrong with a shape that is not a box a state byte holds
+    /// (<see cref="MultiblockShape.Fits"/>), has fewer than two blocks, or a letter and a key that do not match.
     /// </summary>
     public static MultiblockPlan Parse(string[][] layers, IReadOnlyDictionary<string, string>? key)
     {
         if (layers.Length == 0 || layers[0].Length == 0 || layers[0][0].Length == 0)
             throw new ArgumentException("layers that hold no cell.");
         var size = new VolumeSize(layers[0][0].Length, layers.Length, layers[0].Length);
-        if (size.Largest > MultiblockShape.MaxSize)
+        if (!MultiblockShape.Fits(size))
             throw new ArgumentException(
-                $"layers of {size} cells; a cell's offset takes two bits of its state byte on each axis, so a side has at most {MultiblockShape.MaxSize}.");
+                $"layers of {size} cells; a cell's offset takes six bits of its state byte, so a side has at most {MultiblockShape.MaxSize}, or the front {MultiblockShape.MaxLength} with at most {MultiblockShape.MaxLongHeight} layers.");
         if (layers.Any(rows => rows.Length != size.Z || rows.Any(row => row.Length != size.X)))
             throw new ArgumentException($"layers that are not all {size.Z} rows of {size.X} cells.");
 

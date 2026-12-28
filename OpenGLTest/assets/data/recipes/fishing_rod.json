@@ -6,6 +6,6 @@
   "ingredients": [
     { "item": "item/branch", "count": 2 },
     { "tag": "thread", "count": 3 },
-    { "item": "item/bone", "count": 1 }
+    { "tag": "bones", "count": 1 }
   ]
 }

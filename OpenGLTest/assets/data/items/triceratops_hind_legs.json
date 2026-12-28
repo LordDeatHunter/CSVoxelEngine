@@ -1,0 +1,7 @@
+{
+  // A fossil part (fossils/triceratops.json). Sprite from tools/generate-fossil-sprites.py (USER_TODO.md).
+  "name": "Triceratops Hind Legs",
+  "description": "Put it on a medium museum pedestal, or use it as any other bone.",
+  "texture": "assets/textures/items/triceratops_hind_legs.png",
+  "rarity": "uncommon"
+}

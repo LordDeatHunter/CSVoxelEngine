@@ -252,6 +252,9 @@ internal sealed class ShadowPass
         // The garden's statues, whose blocks cast only their plinths
         foreach (var piece in _owner.Statues.Gather(frustum, camera.Position))
             AddCaster(piece.Mesh, piece.Skin, piece.Model, frustum);
+        // The skeletons on the museum pedestals, whose blocks cast only their plinths too
+        foreach (var piece in _owner.Fossils.Gather(frustum))
+            AddCaster(piece.Mesh, piece.Skin, piece.Model, frustum);
         DrawMobCasters();
         mobZone.Dispose();
 

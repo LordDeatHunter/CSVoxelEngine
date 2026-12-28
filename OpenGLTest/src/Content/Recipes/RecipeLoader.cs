@@ -7,6 +7,7 @@ using VoxelEngine.Content.Stations;
 using VoxelEngine.Data;
 using VoxelEngine.Items;
 using VoxelEngine.UI.InventoryPanel;
+using VoxelEngine.Saves;
 
 namespace VoxelEngine.Content.Recipes;
 
@@ -52,16 +53,18 @@ internal static class RecipeLoader
         if (definition.Tag != null && definition.Input != null)
             throw new InvalidOperationException(
                 $"{kind} recipe '{path}' names both input '{definition.Input}' and tag '{definition.Tag}'; a recipe takes one or the other.");
-        if (definition.Tag != null)
-        {
-            if (!ContentRegistry.Tags.TryGetValue(definition.Tag, out var members) || members.Count == 0)
-                throw new InvalidOperationException($"{kind} recipe '{path}' names tag '{definition.Tag}', which has no loaded members.");
-            return members.OrderBy(id => id);
-        }
+        if (definition.Tag != null) return TagMembers(definition.Tag, path, kind);
         if (definition.Input == null || !ContentFiles.TryResolve(definition.Input, out var inputId))
             throw new InvalidOperationException(
                 $"{kind} recipe '{path}' names input '{definition.Input}', which is not a registered block or item.");
         return [inputId];
+    }
+
+    private static IEnumerable<ushort> TagMembers(string tag, string path, string kind)
+    {
+        if (!ContentRegistry.Tags.TryGetValue(tag, out var members) || members.Count == 0)
+            throw new InvalidOperationException($"{kind} recipe '{path}' names tag '{tag}', which has no loaded members.");
+        return members.OrderBy(id => id);
     }
 
     /// <summary>Loads quern (<c>recipes/crush</c>), water quench (<c>recipes/quench</c>), sawmill (<c>recipes/saw</c>), ore
@@ -71,7 +74,21 @@ internal static class RecipeLoader
     {
         if (!Directory.Exists(folder)) return;
         foreach (var (name, path) in ContentFiles.JsonFilesIn(folder))
-            target.Add(CompileCrushRecipe(name, ContentFiles.ReadJson<CrushRecipeDefinition>(path), path, target, kind));
+        {
+            var definition = ContentFiles.ReadJson<CrushRecipeDefinition>(path);
+            // A machine saves the recipe it is set to by name, so each member's has one of its own
+            foreach (var ingredients in CrushInputs(definition, path, kind))
+                target.Add(CompileCrushRecipe(definition.Tag == null ? name : $"{name}:{SaveNames.NameOf(ingredients[0].Id)}", definition, ingredients, path, target, kind));
+        }
+    }
+
+    // What each recipe of the file takes: one recipe, or one for every member of its tag
+    private static IEnumerable<List<(ushort Id, int Count)>> CrushInputs(CrushRecipeDefinition definition, string path, string kind)
+    {
+        if (definition.Tag == null) return [CompileCrushIngredients(definition, path, kind)];
+        if (kind != "Crush" || definition.Input != null || definition.Ingredients != null)
+            throw new InvalidOperationException($"{kind} recipe '{path}' names a tag; only a crush recipe may, in place of its input and ingredients.");
+        return TagMembers(definition.Tag, path, kind).Select(id => new List<(ushort Id, int Count)> { (id, 1) });
     }
 
     internal static void LoadMoltenMaterials(string folder)
@@ -380,13 +397,12 @@ internal static class RecipeLoader
         return new CookRecipe(name, inputId, resultId, resultCount, cookSeconds);
     }
 
-    private static CrushRecipe CompileCrushRecipe(string name, CrushRecipeDefinition definition, string path,
-        List<CrushRecipe> existing, string kind)
+    private static CrushRecipe CompileCrushRecipe(string name, CrushRecipeDefinition definition,
+        List<(ushort Id, int Count)> ingredients, string path, List<CrushRecipe> existing, string kind)
     {
         var machineOnly = definition.MachineOnly ?? false;
         if (machineOnly && kind != "Crush")
             throw new InvalidOperationException($"{kind} recipe '{path}' is machineOnly; only crush recipes may be.");
-        var ingredients = CompileCrushIngredients(definition, path, kind);
         if (definition.Ingredients != null && !machineOnly)
             throw new InvalidOperationException(
                 $"{kind} recipe '{path}' takes a mix without machineOnly; a quern grinds one thing at a time.");

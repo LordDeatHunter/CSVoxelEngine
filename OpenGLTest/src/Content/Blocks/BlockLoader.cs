@@ -5,6 +5,7 @@ using System.Numerics;
 using System.Text.Json;
 using VoxelEngine.Audio;
 using VoxelEngine.Content.Definitions;
+using VoxelEngine.Content.Fossils;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Content.Shapes;
@@ -81,11 +82,14 @@ internal static class BlockLoader
         links.Resolve(types);
         BlockType.Types = types;
 
-        // Swept needs the multiblock links: a part is swept when its anchor is a power block
+        // Swept needs the multiblock links: a part is swept when its anchor is a power block, and the space of a museum
+        // pedestal is what the pedestals are found by
         foreach (var type in types.Values)
             BlockType.SweptById[type.Id] = type.Power != null || type.Pipe != PipeKind.None || type.Lantern
                                            || type.WheelHubId != 0 || type.Electric != null || type.WaspNest > 0
                                            || (type.MultiblockAnchorId != 0 && BlockType.ById[type.MultiblockAnchorId]?.Power != null);
+        foreach (var type in types.Values)
+            if (type.Pedestal is { } pedestal) BlockType.SweptById[pedestal.SpaceId] = true;
 
         // The vectorized set of covering ids, built once every block's tables are written: every
         // covering id as a char, since the search runs over the id span reinterpreted as chars
@@ -246,6 +250,8 @@ internal static class BlockLoader
             Power = BlockSchemaParser.ParsePower(definition.Power, axisFromFace || renderer == BlockRenderer.Multiblock, path),
             Bloomery = BlockSchemaParser.ParseBloomery(definition.Bloomery, hearthEdge, path),
             CokeOven = BlockSchemaParser.ParseCokeOven(definition.CokeOven, multiblockPlan, path),
+            Pedestal = PedestalParser.Parse(definition.Pedestal, multiblockPlan, path),
+            PlacementRefusal = definition.PlacementRefusal,
             WorkStation = BlockSchemaParser.ParseWorkStation(definition.Workstation, renderer, path,
                 BlockSounds.PlaceGroupFor(ResolveSfx(path, definition.Sfx, warn: false))),
             Tanning = BlockSchemaParser.ParseTanning(definition.Tanning, renderer, path),

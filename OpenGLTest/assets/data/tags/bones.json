@@ -1,0 +1,13 @@
+{
+  // What a recipe takes for a bone: plain ones first, then every fossil part, so spare ones are of use.
+  "items": ["item/bone",
+    "item/raptor_skull", "item/raptor_jaw", "item/raptor_spine", "item/raptor_ribs",
+    "item/raptor_tail", "item/raptor_arms", "item/raptor_left_leg", "item/raptor_right_leg",
+    "item/pterodactyl_skull", "item/pterodactyl_jaw", "item/pterodactyl_spine", "item/pterodactyl_ribs",
+    "item/pterodactyl_left_wing", "item/pterodactyl_right_wing", "item/pterodactyl_legs", "item/triceratops_skull",
+    "item/triceratops_jaw", "item/triceratops_horns", "item/triceratops_frill", "item/triceratops_spine",
+    "item/triceratops_ribs", "item/triceratops_tail", "item/triceratops_front_legs", "item/triceratops_hind_legs",
+    "item/trex_skull", "item/trex_jaw", "item/trex_neck", "item/trex_spine",
+    "item/trex_ribs", "item/trex_hips", "item/trex_tail", "item/trex_arms",
+    "item/trex_left_leg", "item/trex_right_leg"]
+}

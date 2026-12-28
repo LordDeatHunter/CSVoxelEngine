@@ -23,9 +23,20 @@ public static class MultiblockShape
     /// <summary>Smallest legal edge length of a cube; a one-cell structure is just a block.</summary>
     public const int MinSize = 2;
 
-    /// <summary>Most cells along any side of any structure: each offset from the volume's low corner is stored in two
+    /// <summary>Most cells along any side of an ordinary structure: each offset from the volume's low corner is stored in two
     /// bits of the state byte (see <see cref="Multiblock.EncodeState"/>), so 0..3.</summary>
     public const int MaxSize = 4;
+
+    /// <summary>Most cells along the front of a long one, which is then at most <see cref="MaxLongHeight"/> cells high and
+    /// <see cref="MaxSize"/> deep (<see cref="Multiblock.EncodeLongState"/>).</summary>
+    public const int MaxLength = 8;
+
+    /// <inheritdoc cref="MaxLength"/>
+    public const int MaxLongHeight = 2;
+
+    /// <summary>Whether a drawn structure of <paramref name="size"/> cells fits a state byte one way or the other.</summary>
+    public static bool Fits(VolumeSize size) =>
+        size.Largest <= MaxSize || (size.X <= MaxLength && size.Y <= MaxLongHeight && size.Z <= MaxSize);
 
     /// <summary>Whether <paramref name="size"/> is a legal edge length of a cube.</summary>
     public static bool IsValidSize(int size) => size is >= MinSize and <= MaxSize;

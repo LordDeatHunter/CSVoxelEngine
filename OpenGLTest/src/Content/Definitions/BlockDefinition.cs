@@ -764,6 +764,14 @@ public sealed class BlockDefinition
     /// <c>"multiblock"</c> renderer, and never together with <see cref="Kiln"/> or <see cref="Bloomery"/>.</summary>
     public CokeOvenDefinition? CokeOven { get; set; }
 
+    /// <summary>Marks a multiblock anchor as a museum pedestal, which a dinosaur's skeleton is put together on: the space it
+    /// keeps free and the plate that names it. Only legal on the <c>"multiblock"</c> renderer.</summary>
+    public PedestalDefinition? Pedestal { get; set; }
+
+    /// <summary>What a player is told when a placement is refused because this block, which none sees, fills the cell
+    /// (the space over a museum pedestal).</summary>
+    public string? PlacementRefusal { get; set; }
+
     /// <summary>Marks the block as a work station (an anvil, a fleshing beam, a leather table): a stack of one input
     /// lies on it and its tool works a recipe from its folder out of the stack. Only legal on a plain model block.</summary>
     public WorkStationDefinition? Workstation { get; set; }
@@ -1300,6 +1308,30 @@ public sealed class BlockDefinition
         /// <summary>A found part the carburizer needs fitted (a right-click with it on the smeltery) before anything
         /// packs into it; optional.</summary>
         public FittingDefinition? Fitting { get; set; }
+    }
+
+    /// <summary>The <c>"pedestal"</c> object of a museum pedestal's anchor; every field is required
+    /// (<see cref="Fossils.PedestalProfile"/>). Cells and points are authored like the model, the front on north.</summary>
+    public sealed class PedestalDefinition
+    {
+        /// <summary>What a save calls this pedestal, 1..31: never changed and never given to another.</summary>
+        public byte SaveId { get; set; }
+
+        /// <summary>The block that fills the space.</summary>
+        public string? Space { get; set; }
+
+        /// <summary>The space it keeps free, from its first cell up to, and without, its last: whole cells from the volume's
+        /// low corner, over the plinth and as far past it as the skeleton reaches. At least four cells along the front.</summary>
+        public int[]? From { get; set; }
+
+        /// <inheritdoc cref="From"/>
+        public int[]? To { get; set; }
+
+        /// <summary>The middle of the brass plate's face, and its width and height, in cells.</summary>
+        public float[]? Plate { get; set; }
+
+        /// <inheritdoc cref="Plate"/>
+        public float[]? PlateSize { get; set; }
     }
 
     /// <summary>The <c>"cokeOven"</c> object of a coke oven anchor; every field is required

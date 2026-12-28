@@ -70,7 +70,7 @@ public static class MultiblockBoxes
 
     /// <summary>
     /// The boxes of one cell of a shaped multiblock, from the cell's own block type and state byte
-    /// (the facing and the offset in the volume, <see cref="Multiblock.DecodeState"/>), or null
+    /// (the facing and the offset in the volume, <see cref="MultiblockPattern.OffsetOf"/>), or null
     /// when the structure declares no shape or the state names a cell outside it, which leaves the
     /// caller its full cube.
     /// </summary>
@@ -79,7 +79,7 @@ public static class MultiblockBoxes
         var anchor = type.Renderer == BlockRenderer.Multiblock ? type : BlockType.ById[type.MultiblockAnchorId];
         if (anchor is not { MultiblockCellBoxes: { } table, Multiblock: { } pattern }) return null;
 
-        Multiblock.DecodeState(state, out var facing, out var dx, out var dy, out var dz);
+        var (facing, dx, dy, dz) = pattern.OffsetOf(state);
         return pattern.PartAt(facing, dx, dy, dz) == null ? null : table[facing][pattern.SizeAt(facing).IndexOf(dx, dy, dz)];
     }
 

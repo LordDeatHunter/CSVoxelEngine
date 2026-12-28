@@ -1,0 +1,6 @@
+{
+  // Any bone or fossil part ground in the quern
+  "tag": "bones",
+  "result": "item/bone_meal",
+  "count": 2
+}

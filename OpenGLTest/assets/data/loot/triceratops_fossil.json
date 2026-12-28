@@ -1,0 +1,16 @@
+{
+  // One or two parts of the dinosaur, any of them alike, and sometimes a plain bone
+  "pools": [
+    {
+      "rolls": { "min": 1, "max": 2 },
+      "entries": [
+        { "item": "item/triceratops_skull" }, { "item": "item/triceratops_jaw" },
+        { "item": "item/triceratops_horns" }, { "item": "item/triceratops_frill" },
+        { "item": "item/triceratops_spine" }, { "item": "item/triceratops_ribs" },
+        { "item": "item/triceratops_tail" }, { "item": "item/triceratops_front_legs" },
+        { "item": "item/triceratops_hind_legs" }
+      ]
+    },
+    { "rolls": 1, "chance": 0.3, "entries": [ { "item": "item/bone" } ] }
+  ]
+}

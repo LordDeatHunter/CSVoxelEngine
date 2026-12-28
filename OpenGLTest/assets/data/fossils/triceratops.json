@@ -1,0 +1,14 @@
+{
+  // In profile, its head to the west. A save counts the parts by their place here: a new one goes last.
+  "saveId": 3,
+  "name": "Triceratops",
+  "pedestal": "block/medium_pedestal",
+  "model": "triceratops_skeleton",
+  "at": [2.5, 0.625, 1.5],
+  "yaw": 90,
+  "parts": [
+    "item/triceratops_skull", "item/triceratops_jaw", "item/triceratops_horns", "item/triceratops_frill",
+    "item/triceratops_spine", "item/triceratops_ribs", "item/triceratops_tail", "item/triceratops_front_legs",
+    "item/triceratops_hind_legs"
+  ]
+}

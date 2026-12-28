@@ -230,6 +230,7 @@ public class RenderManager : IDisposable
     private DamageNumberRenderer? _damageNumbers;
     private NameTagRenderer? _nameTags;
     private SignTextRenderer? _signTexts;
+    private PedestalPlateRenderer? _pedestalPlates;
     private DummySignRenderer? _dummySigns;
     private NoticePipRenderer? _noticePips;
 
@@ -412,6 +413,9 @@ public class RenderManager : IDisposable
     /// <summary>The figures of the garden's statues, standing and falling to pieces (<see cref="StatuePasses"/>).</summary>
     internal StatuePasses Statues { get; private set; }
 
+    /// <summary>The skeletons on the museum pedestals (<see cref="FossilPasses"/>).</summary>
+    internal FossilPasses Fossils { get; private set; }
+
     /// <summary>The oaks the sleeping forest ents pass for (<see cref="EntOakPasses"/>).</summary>
     internal EntOakPasses EntOaks { get; private set; }
 
@@ -501,6 +505,9 @@ public class RenderManager : IDisposable
     internal DamageNumberRenderer? DamageNumbers => _damageNumbers;
     internal NameTagRenderer? NameTags => _nameTags;
     internal SignTextRenderer? SignTexts => _signTexts;
+
+    /// <summary>The writing on the museum pedestals' plates, or null without a font.</summary>
+    internal PedestalPlateRenderer? PedestalPlates => _pedestalPlates;
     internal DummySignRenderer? DummySigns => _dummySigns;
     internal NoticePipRenderer? NoticePips => _noticePips;
     internal Shader WorldShader => worldShader;
@@ -744,6 +751,7 @@ public class RenderManager : IDisposable
         Wires = new WirePasses(gl, this);
         Swarms = new SwarmPass(gl, this);
         Statues = new StatuePasses(gl, this);
+        Fossils = new FossilPasses(gl, this);
         EntOaks = new EntOakPasses(gl, this);
         Doors = new DoorPasses(gl, this);
         Crumble = new CrumblePasses(gl, this);
@@ -759,6 +767,7 @@ public class RenderManager : IDisposable
             _damageNumbers = new DamageNumberRenderer(gl, font);
             _nameTags = new NameTagRenderer(gl, font);
             _signTexts = new SignTextRenderer(gl, font);
+            _pedestalPlates = new PedestalPlateRenderer(gl, font);
             _dummySigns = new DummySignRenderer(gl, font);
             _noticePips = new NoticePipRenderer(gl, font);
         }
@@ -1414,6 +1423,7 @@ public class RenderManager : IDisposable
         Wires.Dispose();
         Swarms.Dispose();
         Statues.Dispose();
+        Fossils.Dispose();
         EntOaks.Dispose();
         Doors.Dispose();
         Bells.Dispose();
@@ -1454,6 +1464,7 @@ public class RenderManager : IDisposable
         _damageNumbers?.Dispose();
         _nameTags?.Dispose();
         _signTexts?.Dispose();
+        _pedestalPlates?.Dispose();
         _dummySigns?.Dispose();
         _noticePips?.Dispose();
         _sunQuad.Dispose();

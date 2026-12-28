@@ -3,6 +3,6 @@
   "count": 1,
   "ingredients": [
     { "item": "item/iron_sword", "count": 1 },
-    { "item": "item/bone", "count": 3 }
+    { "tag": "bones", "count": 3 }
   ]
 }
