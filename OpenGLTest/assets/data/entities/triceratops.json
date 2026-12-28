@@ -1,0 +1,29 @@
+{
+  "name": "Triceratops",
+  "description": "Grazes the underground jungle in twos and threes and minds nobody who keeps away. Tire it out and it can be won over with fruit or grain.",
+  "lore": "Hurt it or crowd it and it paws the ground, then charges in a straight line that it cannot turn out of. Stand in front of rock or a thick tree and step aside: after two or three such crashes it lies there dazed, and only then does it eat from a hand.",
+  "hitSfx": "triceratops_hit",
+  "deathSfx": "triceratops_death",
+  // Calm until hurt or crowded; its charge runs straight on into whatever stands there, and two or three crashes wear it out
+  // (Triceratops, TriceratopsConfig)
+  "dinosaur": true,
+  "homeTier": 2,
+  "attitude": "neutral",
+  "hp": 420,
+  "loot": "triceratops",
+  "model": "assets/models/entity/triceratops.bbmodel",
+  // Taken only from a wild one that lies worn out ("onlyWornOut"): each piece fed then has this chance to tame it
+  "tame": {
+    "items": ["item/coconut_half", "item/apple", "item/papyrus", "item/millet", "item/wheat", "item/barley"],
+    "chance": 0.5, "onlyWornOut": true
+  },
+  // Slow and sturdy: hardly faster than a player on foot, up whole blocks, deaf to a shove. Two seats as the camel has, the
+  // front one steers and rams on its attack. "chests": the pair on its flanks, put on with one chest ("item") and holding
+  // "slots" stacks; "at" is the middle of the right one in model units and "size" its whole size
+  "mount": {
+    "kind": "ground", "seats": [[0, 39.6, -5], [0, 40.1, 5]], "speed": 10, "walk": 6.5, "jump": 9, "stepUp": 1.05,
+    "swim": 0.3, "view": [2.5, 1],
+    "stamina": { "max": 140, "sprint": 8, "jump": 14, "regen": 14, "airRegen": 5 },
+    "chests": { "item": "block/wooden_chest", "slots": 36, "at": [12.9, 28.3, 15], "size": [5.8, 10.2, 10.8] }
+  }
+}

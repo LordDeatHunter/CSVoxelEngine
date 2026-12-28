@@ -1,0 +1,18 @@
+{
+  // Lean: a piece or two of meat, and more often than not its hide.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/raw_dinosaur_meat", "weight": 1, "count": { "min": 1, "max": 2 } }
+      ]
+    },
+    {
+      "rolls": 1,
+      "chance": 0.65,
+      "entries": [
+        { "item": "item/hide", "weight": 1, "count": { "min": 1, "max": 1 } }
+      ]
+    }
+  ]
+}

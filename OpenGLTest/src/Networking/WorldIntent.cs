@@ -212,6 +212,10 @@ public enum NetIntentKind : byte
     /// <summary>A click with a wirecutter on a wire (protocol 243): take it down, its id in
     /// <see cref="WorldIntent.Slot"/> (<see cref="Electricity.ElectricitySystem.Cut"/>). Edits no cell.</summary>
     WireCut = 43,
+
+    /// <summary>The front rider of a mount that rams (<see cref="Entities.Wildlife.Animal.CanRam"/>) asks it to: the server
+    /// starts the ram and deals its blows. Carries nothing beyond the eye and aim; edits no cell.</summary>
+    MountRam = 44,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -289,6 +293,7 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.WireHang"/>: the first connector's cell, the cells from it to the second
 /// (<see cref="Normal"/>) and the wire item (<see cref="Recipe"/>).</item>
 /// <item><see cref="NetIntentKind.WireCut"/>: the wire's id (<see cref="Slot"/>).</item>
+/// <item><see cref="NetIntentKind.MountRam"/>: nothing beyond the eye and aim.</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -339,7 +344,8 @@ public readonly record struct WorldIntent(
             or NetIntentKind.FishCast or NetIntentKind.FishReel or NetIntentKind.FishBait
             or NetIntentKind.ScanComplete or NetIntentKind.ChargeRelease
             or NetIntentKind.RailStrike or NetIntentKind.MapTeleport or NetIntentKind.OrbTable
-            or NetIntentKind.TakeStationTool or NetIntentKind.WireHang or NetIntentKind.WireCut;
+            or NetIntentKind.TakeStationTool or NetIntentKind.WireHang or NetIntentKind.WireCut
+            or NetIntentKind.MountRam;
 
     public static WorldIntent BreakStart(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakStart, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
@@ -379,6 +385,10 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent Dismount(Vector3 eye, Vector3 direction) =>
         new(NetIntentKind.Dismount, eye, direction);
+
+    /// <summary>The front rider asks its mount to ram.</summary>
+    public static WorldIntent MountRam(Vector3 eye, Vector3 direction) =>
+        new(NetIntentKind.MountRam, eye, direction);
 
     /// <summary>A <see cref="NetIntentKind.ScanStart"/> (or, when <paramref name="complete"/>, a
     /// <see cref="NetIntentKind.ScanComplete"/>) on <paramref name="target"/>.</summary>

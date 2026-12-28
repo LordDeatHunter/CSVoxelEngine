@@ -3,11 +3,13 @@ using System.Linq;
 using System.Numerics;
 using System.Text.Json;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Dinosaurs;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Chests;
 using Xunit;
 using TamingRules = VoxelEngine.Entities.Taming.Taming;
 
@@ -147,6 +149,40 @@ public sealed class TamingTests
         for (var t = 0f; t < 5f; t += Dt) manager.Update(Dt, chunks, drops, []);
         var saddle = Item(MountItems.SaddleItem);
         Assert.Equal(camel.Type.Mount.SeatCount, drops.Drops.CountOf(saddle));
+    }
+
+    [Fact]
+    public void TheChestsOfAMountAreSavedWithItAndSpillOnceWhenItDies()
+    {
+        var item = Item("hide");
+        var manager = NewManager();
+        var carrier = Standing(manager, Triceratops.EntityName);
+        var spec = carrier.Type.Mount!.Chests!;
+        carrier.Tame("ana");
+        carrier.Bond!.Chests = new ChestState(spec.Slots);
+        carrier.Bond.Chests.Set(3, new ChestSlot(item, 60, null));
+        // Whoever would take the chests off has to empty them first
+        Assert.Equal(MobUseKind.RefusePacked, TamingRules.Decide(carrier, 0, false, true, "ana", atChests: true));
+
+        var json = JsonSerializer.Serialize(MobSaveCodec.Capture(carrier, null));
+        var saved = JsonSerializer.Deserialize<EntitySaveData.MobData>(json)!;
+        var lost = new List<string>();
+        var chests = ChestSaveCodec.Import(saved.Tame!.Chests!, lost);
+        Assert.Empty(lost);
+        var restored = Standing(manager, Triceratops.EntityName, 4f, 4f);
+        restored.RestoreBond(saved.Tame!.Owner!, saved.Tame.SaddleCount(), saved.Tame.Stay, chests);
+        Assert.Equal(new ChestSlot(item, 60, null), restored.Bond!.Chests![3]);
+        manager.Mobs.Single(m => m == carrier).Bond!.Chests = null;
+
+        // The dead one's go once, contents and chest, and its corpse has none left to save
+        var drops = new DropManager();
+        var chunks = MobTestWorld.WideFloor(ContentRegistry.RequireBlock("stone").Id);
+        restored.TakeDamage(restored.MaxHealth * 10);
+        for (var t = 0f; t < 5f; t += Dt) manager.Update(Dt, chunks, drops, []);
+        // Beside the few hides of its own
+        Assert.InRange(drops.Drops.CountOf(item), 60, 60 + 8);
+        Assert.Equal(1, drops.Drops.CountOf(spec.Item));
+        Assert.Null(restored.Bond.Chests);
     }
 
     [Fact]

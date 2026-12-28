@@ -1,0 +1,189 @@
+{
+  "name": "pterodactyl_call_1",
+  "seed": 1831,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "caw0",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
+        "pitch_semitones": -7.0,
+        "start_ms": 62
+      },
+      "gain_db": -0.0,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 5,
+          "curve": "tanh"
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 6500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ]
+    },
+    {
+      "id": "caw90",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
+        "pitch_semitones": -4.0,
+        "start_ms": 62
+      },
+      "gain_db": -3.0,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 5,
+          "curve": "tanh"
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 6500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 90
+    },
+    {
+      "id": "caw620",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
+        "pitch_semitones": -8.2,
+        "start_ms": 62
+      },
+      "gain_db": -2.5,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 5,
+          "curve": "tanh"
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 6500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 620
+    },
+    {
+      "id": "caw710",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
+        "pitch_semitones": -5.2,
+        "start_ms": 62
+      },
+      "gain_db": -5.5,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 5,
+          "curve": "tanh"
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 6500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 710
+    },
+    {
+      "id": "beak",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              18
+            ],
+            [
+              160.0,
+              30
+            ],
+            [
+              320,
+              14.4
+            ]
+          ],
+          "curve": "linear"
+        },
+        "hz": [
+          900,
+          2600
+        ],
+        "decay_ms": [
+          3,
+          12
+        ],
+        "q": 1.6,
+        "gain_jitter_db": 8,
+        "chirp_semitones": 0,
+        "regularity": 0.7,
+        "spread": 0.2
+      },
+      "gain_db": -9,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            48.0,
+            1
+          ],
+          [
+            224.0,
+            0.8
+          ],
+          [
+            320,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 1200
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 260,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.4,
+        "decay_ms": 900,
+        "mix": 0.16,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -20,
+      "peak_db": -1
+    }
+  }
+}

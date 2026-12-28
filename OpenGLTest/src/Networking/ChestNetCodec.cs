@@ -9,7 +9,7 @@ namespace VoxelEngine.Networking;
 
 /// <summary>
 /// The wire forms of the chest messages (GL-free). A <see cref="NetMessage.ChestOpen"/> carries a <see cref="ChestTarget"/>
-/// (a cart id, 0 for a chest block, then the cell); a
+/// (a cart id and a mount's chest id, both 0 for a chest block, then the cell); a
 /// <see cref="NetMessage.ChestMove"/> a <see cref="ChestMove"/> (the reader refuses an unknown kind, and reads a negative
 /// count as 0, everything); a <see cref="NetMessage.ChestContents"/> answer is either "closed" or the open chest's
 /// target and contents, the contents as the same JSON shape a saved chest uses (<see cref="StationSaveData.ChestData"/>), so item names and
@@ -22,12 +22,13 @@ public static class ChestNetCodec
     /// <summary>Writes a <see cref="NetMessage.ChestOpen"/> body: the chest to open.</summary>
     public static void WriteOpen(PacketWriter writer, ChestTarget target) => WriteTarget(writer, target);
 
-    /// <summary>Reads the chest a <see cref="NetMessage.ChestOpen"/> names; a negative cart id is a malformed frame.</summary>
+    /// <summary>Reads the chest a <see cref="NetMessage.ChestOpen"/> names; a negative cart or mount id is a malformed frame.</summary>
     public static ChestTarget ReadOpen(PacketReader reader) => ReadTarget(reader);
 
     private static void WriteTarget(PacketWriter writer, ChestTarget target)
     {
         writer.Write(target.CartId);
+        writer.Write(target.MountId);
         writer.Write(target.X);
         writer.Write(target.Y);
         writer.Write(target.Z);
@@ -37,7 +38,9 @@ public static class ChestNetCodec
     {
         var cartId = reader.ReadInt();
         if (cartId < 0) throw new InvalidDataException($"chest target names cart {cartId}");
-        return new ChestTarget(reader.ReadInt(), reader.ReadInt(), reader.ReadInt(), cartId);
+        var mountId = reader.ReadInt();
+        if (mountId < 0) throw new InvalidDataException($"chest target names mount {mountId}");
+        return new ChestTarget(reader.ReadInt(), reader.ReadInt(), reader.ReadInt(), cartId, mountId);
     }
 
     /// <summary>Writes a <see cref="NetMessage.ChestMove"/> body.</summary>

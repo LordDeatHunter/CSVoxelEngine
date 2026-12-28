@@ -78,9 +78,9 @@ faster (`RandomTickManager.Speed`, `DryingRackManager.Speed`; 0 holds them still
 after a snowfall and a torch and a lava pool melting the frozen plain's snow. `guiscale` (`{ "op": "guiscale", "scale": 0.5 }`, 0 = Auto, else one of `GameSettings.GuiScales`) sets the
 GUI scale for this run, never saved. `rack` (`{ "op": "rack", "pos": [x, y, z], "block": "windcedar_drying_rack", "item":
 "item/raw_venison", "count": 2, "dry": 0, "salt": 2 }`) sets down a drying rack with a load: `count` of `item` (the rack's first
-recipe without one), the first `dry` of them done, `salt` units rubbed into the rest one after another. `tame` (`{ "op": "tame", "entity": "camel", "saddle": true, "wild": true, "pos": [x, y, z] }`) tames the animal of that
+recipe without one), the first `dry` of them done, `salt` units rubbed into the rest one after another. `tame` (`{ "op": "tame", "entity": "camel", "saddle": true, "chests": true, "wild": true, "pos": [x, y, z] }`) tames the animal of that
 kind nearest the camera (only an untamed one with `"wild"`) as a lucky feeding would, owned by the singleplayer
-player, puts a saddle on it with `"saddle"` and moves it to the body center `pos` when given, so a ride can be filmed
+player, puts a saddle on it with `"saddle"`, empty chests on a kind that carries them with `"chests"` (`chest` with `"mode": "mount"` opens them), and moves it to the body center `pos` when given, so a ride can be filmed
 without waiting on the feeding's odds; `visual-examples/mounts.json` (`VOXEL_TIME=147`) uses it to film feeding, a
 saddle going on, a camel ridden in first person and from the shoulder, getting off, a dragonfly flown and landed, and a
 tamed camel without a saddle.
@@ -136,7 +136,7 @@ per clip in the selected model's `.bbmodel`, in file order, plus HURT (hurts the
 its recoil and the `hurt` clip as an overlay, listed once when the model has that clip). A wild animal's SLEEP
 mode is not played as a one-shot: the preview puts the real `Animal` to sleep the way a client's mirror is told
 to (`MirrorNetPosture` with `Animal.AsleepBit`), so it lies down, breathes and gets up as in the game. A mount (an entity with a `mount` object) also lists SADDLED:
-the animal tamed and saddled (`Animal.MirrorBond`), standing idle with its saddle on; every other mode draws it wild,
+the animal tamed and saddled (`Animal.MirrorBond`), standing idle with its saddle on (and its chests, where it can carry them); every other mode draws it wild,
 without one, as the game does. For the goblin
 they read IDLE WALK THROW MELEE HURT DEATH SPAWN, for the hellbrute IDLE WALK MELEE HURT DEATH SPAWN and for
 the cinderwitch IDLE WALK THROW HURT DEATH SPAWN (its cast is named `throw`), for the skeleton IDLE WALK MELEE SHOOT

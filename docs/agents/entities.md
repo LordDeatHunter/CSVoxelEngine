@@ -182,7 +182,7 @@ the scorpion), `small_hit`/`small_death` (small animals, birds, frogs, lizards),
 shark), `rock_mob_hit`/`rock_mob_death` (the shardling, magmaborn and cloud golem), `fire_mob_hit`/`fire_mob_death`
 (the fire wisp, the magma elemental), `hit_metal`/`break_metal` (the cinder knight), the Skeleton King's own `skeleton_king_hit` (he dies with the skeletons' `skeleton_death`), the Lost Garden's own (`statue_*`, `thornling_*`, `spitter_*`, `moss_boar_*`, `spore_*`) and `hit_plant`/`break_plant` (the
 corpse bloom, the sporeling); the tumbleweed snaps like dry sticks (`brush_hit`/`brush_death`); the goblin, slime, skeleton, boar, dire boar, crow, duck (`duck_hit`/`duck_death`, quacks) and camel
-(`camel_hit`/`camel_death`, gurgling groans), cow and buffalo (`cow_*`, `buffalo_*`) keep their own clips. A new mob
+(`camel_hit`/`camel_death`, gurgling groans), cow, buffalo (`cow_*`, `buffalo_*`) and the dinosaurs (`jungle_raptor_*`, `pterodactyl_*`, `triceratops_*`) keep their own clips. A new mob
 needs no C# for its sounds. A platform mob's optional `landedOnSfx` (`EntityType.LandedOnSfx`) is the group a body
 landing on it plays in place of a block's landing sound, already under a hop (`LandingSfx.PlatformVolume`,
 `AudioConfig.LandPlatformMinDropBlocks`): the sky jellyfish's `jelly_bounce`. A mob's own landing from a height plays
@@ -1106,7 +1106,7 @@ bolting; the climb is unfilmed).
 ### Taming and mounts
 
 **Taming is data** (`Entities/Taming/`, `TamingConfig`). An entity file's `tame` object names the food and the odds,
-`{ "items": "item/date" | "#raw_meat" | [...], "chance": 0..1, "companion"?, "eatsOffGround"? }` (`TamingParser.ParseTame` into `EntityType.Tame`, a
+`{ "items": "item/date" | "#raw_meat" | [...], "chance": 0..1, "companion"?, "eatsOffGround"?, "onlyWornOut"? }` (`TamingParser.ParseTame` into `EntityType.Tame`, a
 `TameSpec`; a `#name` entry is an item tag), and its `mount` object makes it a mount, `{ "kind": "ground" | "flying",
 "seat": [x, y, z] (model units, the seat top, unanimated) or "seats": [[x, y, z], ...] (front first, up to
 `MountSpec.MaxSeats`, one saddle for them all), "speed" (a ground mount's run), "walk" (its pace without Shift, default `speed`),
@@ -1116,8 +1116,8 @@ run), "jump" (per jump), "climb" (per second of a flyer's climb), "regen" (per s
 `MountStaminaSpec`). A flyer may add "turn" (degrees a second: it **glides**, `MountSpec.Glides`: it goes only where its nose
 points and never lands) and "openSky" (its ceiling ends at `TamingConfig.OpenSkyY`, over the clouds; under them the soft
 cloud blocks are no ground to it, so it still lifts nobody from the surface to the sky); any mount "pose" (`astride`,
-`leaning` or `flat`, a `RiderPose`) and "view" (how much further back and up the shoulder camera stands). The camel and the
-sky manta have two seats, the dragonfly one. The camel takes dates (`item/date`), the dragonfly
+`leaning` or `flat`, a `RiderPose`) and "view" (how much further back and up the shoulder camera stands). The camel, the
+triceratops and the sky manta have two seats, the dragonfly one. The camel takes dates (`item/date`), the dragonfly
 any land animal's raw meat (`tags/raw_meat.json`, no fish) and the sky manta `item/jellyfish_gel`, which the sky jellyfish in
 the same air drop. Nothing in the code names a species.
 
@@ -1136,6 +1136,24 @@ it goes into the pack or drops at the player's feet when the pack is full. The h
 spend and its own refusals and toasts, judging ownership with its mirror key (`TameBond.MirrorKey`); the server's
 replay of the `Use` intent rolls, tames, saddles and unsaddles. A ridden mount has no aim point (no blow lands on it),
 but the taming pick still finds it, so a seat behind can be taken.
+
+**Only once it is worn out** (`tame.onlyWornOut`, the triceratops, see "Dinosaurs" in `realm-mobs.md`): such an animal has no
+`FoodTrust`, comes for nobody's food and refuses it with a toast (`MobUseKind.RefuseFierce`) unless `Animal.IsWornOut`.
+
+**Chests on a mount** (`mount.chests`, `{ "item", "slots", "at": [x, y, z], "size": [x, y, z] }`, a `MountChestSpec`; the
+triceratops). The owner's click with that item puts the pair on a tamed one (`MobUseKind.Pack`; the model's `chests` group shows
+only then), a click on the chests themselves (`MountChestSpec.AimedAt`, both flanks) opens them in the chest screen for whoever may
+steer it, and a crouched click on them takes them off, refused while anything is in them. The contents are a `ChestState` on the
+bond (`TameBond.Chests`) and nowhere else, so they go where the animal goes: into its save entry (`TameData.Chests`), into and out
+of a parked one, and out onto the ground once, with the chest, when it dies (`WildlifeManager.DropWorn`). An open screen names them
+by `TameBond.ChestId` (a new number each time they are put on; `ChestTarget.OfMount`, `MountChests`), so a screen left open on
+chests that are gone closes and moves nothing.
+
+**The ram** (`Animal.CanRam`, `TryRam`; the triceratops). The front rider's attack button makes the mount ram and never swings what
+is in hand, even while it gathers its breath: a rush at full speed for `TamingConfig.RamSeconds` (`MountMotion.Rush`, paid like a
+run), every `RamCooldownSeconds`. Whoever stands before its head (`Animal.RamFront`) is thrown aside once, struck in the rider's name
+(`Rides.StrikeForRider`), but never a player nor anybody's tamed animal. A client moves its own mount and asks for the blows
+(`NetIntentKind.MountRam`).
 
 **Seats.** One saddle opens every seat, one rider each (`TameBond.Seat`, `SeatOf`, `RiderAt`); only seat 0, the front, steers
 (`Animal.IsDriven`). The owner and everybody in the owner's player group, online or not (`TamingInteraction.MaySteer`; the

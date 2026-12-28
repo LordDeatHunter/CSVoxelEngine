@@ -33,6 +33,22 @@ public enum MobUseKind : byte
 
     /// <summary>The player gets on a saddled mount (<see cref="Taming.SeatFor"/> names the seat).</summary>
     Mount,
+
+    /// <summary>Its food is held out to a wild one that takes none until it has worn itself out
+    /// (<see cref="TameSpec.OnlyWornOut"/>): refused, with a toast.</summary>
+    RefuseFierce,
+
+    /// <summary>Chests are put on a tamed mount that can carry them (<see cref="MountSpec.Chests"/>).</summary>
+    Pack,
+
+    /// <summary>The chests it carries are opened.</summary>
+    OpenChests,
+
+    /// <summary>A sneaking owner takes its empty chests off.</summary>
+    Unpack,
+
+    /// <summary>A sneaking owner's click on chests that still hold something: refused, with a toast.</summary>
+    RefusePacked,
 }
 
 /// <summary>How one feeding went (<see cref="Taming.Feed"/>).</summary>
@@ -65,21 +81,38 @@ public static class Taming
     /// it is wild or hurt; a saddle goes only on a tamed mount of the player's that wears none; an owner gets
     /// on a saddled mount with a free seat (whatever else is in hand) or tells an unsaddled animal to stay or follow. A
     /// player in the owner's group (<paramref name="inGroup"/>) rides it as the owner does, and no more than that; anybody
-    /// else may only take a free seat behind whoever steers it.
+    /// else may only take a free seat behind whoever steers it. The chests it carries come before all of that for a click
+    /// aimed at them (<paramref name="atChests"/>): its owner and their group open them, and a sneaking owner takes them off
+    /// once they are empty; a chest in hand is put on a tamed mount that can carry some and has none.
     /// </summary>
     public static MobUseKind Decide(Animal animal, ushort held, bool heldIsSaddle, bool sneaking, string key,
-        bool inGroup = false)
+        bool inGroup = false, bool atChests = false)
     {
         if (animal.IsDying || animal.IsDead) return MobUseKind.None;
         var bond = animal.Bond;
         var type = animal.Type;
+        if (atChests && bond is { CarriesChests: true })
+        {
+            if (!bond.IsOwnedBy(key) && (sneaking || !inGroup)) return MobUseKind.RefuseNotYours;
+            if (!sneaking) return MobUseKind.OpenChests;
+            return bond.ChestsLoaded ? MobUseKind.RefusePacked : MobUseKind.Unpack;
+        }
         if (sneaking && bond is { Saddled: true } && type.Mount != null)
         {
             if (!bond.IsOwnedBy(key)) return MobUseKind.RefuseNotYours;
             return bond.Ridden ? MobUseKind.RefuseRidden : MobUseKind.Unsaddle;
         }
         if (type.Tame is { } tame && tame.Accepts(held))
+        {
+            if (bond == null && tame.OnlyWornOut && !animal.IsWornOut) return MobUseKind.RefuseFierce;
             return bond == null || animal.Health < animal.MaxHealth ? MobUseKind.Feed : MobUseKind.None;
+        }
+
+        if (held != 0 && type.Mount?.Chests?.Item == held && bond is not { CarriesChests: true })
+        {
+            if (bond == null) return MobUseKind.RefuseUntamed;
+            return bond.IsOwnedBy(key) ? MobUseKind.Pack : MobUseKind.RefuseNotYours;
+        }
 
         if (heldIsSaddle && type.Mount != null)
         {

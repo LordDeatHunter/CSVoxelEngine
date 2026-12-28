@@ -40,6 +40,7 @@ public static class NetEntityCodec
         writer.Write(entity.Bond.Stamina);
         writer.Write(entity.Bond.OwnerName ?? "");
         writer.Write(entity.Bond.Milk);
+        writer.Write(entity.Bond.ChestId);
     }
 
     /// <summary>Reads one entry written by <see cref="Write"/>.</summary>
@@ -75,7 +76,8 @@ public static class NetEntityCodec
             throw new System.IO.InvalidDataException($"a tame bond with {seats} seats");
         var riders = new int[seats];
         for (var i = 0; i < seats; i++) riders[i] = reader.ReadInt();
-        return new NetBond(flags, owner, saddles, riders, reader.ReadFloat(), reader.ReadString(), reader.ReadFloat());
+        return new NetBond(flags, owner, saddles, riders, reader.ReadFloat(), reader.ReadString(), reader.ReadFloat(),
+            reader.ReadInt());
     }
 
     /// <summary>Whether a kind's <see cref="NetEntity.ItemId"/> is a block or item id rather than mob data.</summary>

@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.Networking;
+using VoxelEngine.Simulation.Chests;
 
 namespace VoxelEngine.Entities.Taming;
 
@@ -13,7 +14,8 @@ namespace VoxelEngine.Entities.Taming;
 public sealed class TameBond(string owner)
 {
     /// <summary>The bits a server broadcasts beside a tamed animal (<see cref="NetFlags"/>).</summary>
-    public const byte TamedBit = 1, SaddledBit = 2, StayingBit = 4, RiddenBit = 8, ExhaustedBit = 16, SettledBit = 32;
+    public const byte TamedBit = 1, SaddledBit = 2, StayingBit = 4, RiddenBit = 8, ExhaustedBit = 16, SettledBit = 32,
+        LoadedBit = 64;
 
     private readonly bool[] _taken = new bool[MountSpec.MaxSeats];
     private readonly int[] _riders = new int[MountSpec.MaxSeats];
@@ -36,6 +38,34 @@ public sealed class TameBond(string owner)
 
     /// <summary>Whether it wears a saddle, which a rider needs.</summary>
     public bool Saddled => Saddles > 0;
+
+    private static int _lastChestId;
+    private ChestState? _chests;
+
+    /// <summary>What the chests it carries hold, null without any. The authoritative side's alone: a client's mirror only
+    /// knows that they are there (<see cref="ChestId"/>).</summary>
+    public ChestState? Chests
+    {
+        get => _chests;
+        set
+        {
+            if (ReferenceEquals(value, _chests)) return;
+            _chests = value;
+            ChestId = value == null ? 0 : ++_lastChestId;
+        }
+    }
+
+    /// <summary>What its chests are called while a player works them (<see cref="ChestTarget.MountId"/>), the same on a
+    /// client's mirror: above 0 while it carries any, and new each time they are put on. Not saved.</summary>
+    public int ChestId { get; private set; }
+
+    /// <summary>Whether it carries chests.</summary>
+    public bool CarriesChests => ChestId > 0;
+
+    /// <summary>Whether the chests it carries hold anything, on either side.</summary>
+    public bool ChestsLoaded => _chests is { IsEmpty: false } || _mirroredLoaded;
+
+    private bool _mirroredLoaded;
 
     /// <summary>Whether it stays where it is, as it does until told to follow its owner.</summary>
     public bool Staying { get; set; } = true;
@@ -112,10 +142,11 @@ public sealed class TameBond(string owner)
     public static bool Owns(string owner, string key) =>
         owner.Length == 0 || key.Length == 0 || string.Equals(owner, key, StringComparison.Ordinal);
 
-    /// <summary>The bits a server broadcasts: tamed (always), saddled, staying, settled and ridden.</summary>
+    /// <summary>The bits a server broadcasts: tamed (always), saddled, staying, settled, ridden and with something in
+    /// its chests.</summary>
     public byte NetFlags =>
         (byte)(TamedBit | (Saddled ? SaddledBit : 0) | (Staying ? StayingBit : 0) | (Ridden ? RiddenBit : 0)
-               | (Settled ? SettledBit : 0));
+               | (Settled ? SettledBit : 0) | (ChestsLoaded ? LoadedBit : 0));
 
     /// <summary>The owner id a server sends for an animal anybody may treat as theirs (tamed in a singleplayer world).</summary>
     public const int SharedOwnerId = -1;
@@ -133,6 +164,8 @@ public sealed class TameBond(string owner)
         Saddles = net.Saddles;
         Staying = (net.Flags & StayingBit) != 0;
         Settled = (net.Flags & SettledBit) != 0;
+        ChestId = net.ChestId;
+        _mirroredLoaded = (net.Flags & LoadedBit) != 0;
         OwnerId = net.OwnerId;
         for (var i = 0; i < _taken.Length; i++)
         {

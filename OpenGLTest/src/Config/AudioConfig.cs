@@ -162,6 +162,12 @@ public static class AudioConfig
     public const float CattleCallMinSeconds = 14f;
     public const float CattleCallMaxSeconds = 40f;
 
+    // --- Triceratops ---
+    // A triceratops within this many blocks of the camera can be heard rumbling, every few seconds from this range
+    public const float TriceratopsCallRangeBlocks = 34f;
+    public const float TriceratopsCallMinSeconds = 12f;
+    public const float TriceratopsCallMaxSeconds = 32f;
+
     // --- Boar grunt ---
     // A boar or dire boar within this many blocks of the camera can be heard grunting
     public const float BoarGruntRangeBlocks = 24f;

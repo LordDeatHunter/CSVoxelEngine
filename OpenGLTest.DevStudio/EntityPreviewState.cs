@@ -78,8 +78,8 @@ public sealed class EntityPreviewState : IPreviewDriver
     /// it over and over (<see cref="Mob.LandedOn"/>) while it idles.</summary>
     public const string LandingMode = "landing";
 
-    /// <summary>A mount's mode: tamed and saddled, standing idle with the saddle on (every other mode shows it wild,
-    /// with no saddle, as the game draws an unsaddled animal).</summary>
+    /// <summary>A mount's mode: tamed and saddled, standing idle with the saddle on, and its chests where it can carry
+    /// them (every other mode shows it wild, with neither, as the game draws an unsaddled animal).</summary>
     public const string SaddledMode = "saddled";
 
     /// <summary>Seconds between two landings in <see cref="LandingMode"/>: long enough for the wobble to ring out.</summary>
@@ -392,7 +392,7 @@ public sealed class EntityPreviewState : IPreviewDriver
         if (mob is Animal { Type.Tame: not null } pet)
             pet.MirrorBond(Mode == SaddledMode
                 ? new NetBond((byte)(TameBond.TamedBit | TameBond.SaddledBit), TameBond.SharedOwnerId,
-                    1, null, 1f)
+                    1, null, 1f, ChestId: pet.Type.Mount?.Chests != null ? 1 : 0)
                 : IsStay
                     ? new NetBond((byte)(TameBond.TamedBit | TameBond.StayingBit | TameBond.SettledBit),
                         TameBond.SharedOwnerId, 0, null, 1f)

@@ -656,6 +656,9 @@ internal sealed class GameplayInput
                 // A chest cart opens the same panel on its chest
                 if (outcome == RightClickOutcome.Rail && rightPressed && w.Railway.Clicks.ChestCartClicked is { } chestCart)
                     panelInput.Chest.OpenCart(w, chestCart);
+                // So do the chests a tamed mount carries
+                if (outcome == RightClickOutcome.Station && rightPressed && w.RightClick.Taming.ChestsClicked is > 0 and var chests)
+                    panelInput.Chest.OpenMount(w, chests);
                 // A waystone is discovered and its screen opened here (the click itself changes nothing)
                 if (outcome == RightClickOutcome.Waystone)
                     waystoneInput.OpenFromStation(w, w.RightClick.LastWaystoneCell);

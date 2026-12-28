@@ -300,6 +300,15 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         if (!panelInput.Chest.IsOpen) throw new InvalidOperationException("no chest cart in reach opened.");
     }
 
+    public void OpenMountChests()
+    {
+        var world = RequirePlaying("mount chests");
+        var eye = world.Camera.Position;
+        var carrier = world.Wildlife.Where(a => a.Bond is { CarriesChests: true }).MinBy(a => Vector3.DistanceSquared(a.Position, eye));
+        if (carrier != null) panelInput.Chest.OpenMount(world, carrier.Bond!.ChestId);
+        if (!panelInput.Chest.IsOpen) throw new InvalidOperationException("no mount's chests in reach opened.");
+    }
+
     public void OpenLantern()
     {
         var world = RequirePlaying("lantern");

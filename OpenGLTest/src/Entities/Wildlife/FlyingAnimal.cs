@@ -44,6 +44,15 @@ public abstract class FlyingAnimal : Animal
     /// <summary>Ends its air time within <paramref name="seconds"/> at the latest (carrion to come down to).</summary>
     protected void CutAirTime(float seconds) => _postureTimer = MathF.Min(_postureTimer, seconds);
 
+    /// <summary>Keeps it aloft for <paramref name="seconds"/> more before it looks for a perch again (one that found
+    /// none).</summary>
+    protected void StayUp(float seconds)
+    {
+        _postureTimer = seconds;
+        _perchSpot = null;
+        _perchSearched = false;
+    }
+
     /// <summary>Whether it stays down past its rest's end (a scavenger at its meal). False by default.</summary>
     protected virtual bool KeepsPerch => false;
 
@@ -74,6 +83,10 @@ public abstract class FlyingAnimal : Animal
 
     /// <summary>The counted action that plays its landing clip.</summary>
     protected abstract int LandAction { get; }
+
+    /// <summary>How long it sits before it takes off again by itself.</summary>
+    protected virtual (float Min, float Max) PerchSeconds =>
+        (WildlifeConfig.FlyerPerchMinSeconds, WildlifeConfig.FlyerPerchMaxSeconds);
 
     /// <summary>Whether it ever comes down to rest. False keeps it in the air for good (a bat, which hangs instead,
     /// a hummingbird, a drifting seed).</summary>
@@ -248,9 +261,11 @@ public abstract class FlyingAnimal : Animal
     private void Land()
     {
         _perched = true;
+        // On a ledge or a branch it must not slide on over the edge
+        if (_perchSpot != null) SetVelocity(new Vector3(0f, Velocity.Y, 0f));
         _perchSpot = null;
         _perchSearched = false;
-        _postureTimer = Roll(WildlifeConfig.FlyerPerchMinSeconds, WildlifeConfig.FlyerPerchMaxSeconds);
+        _postureTimer = Roll(PerchSeconds.Min, PerchSeconds.Max);
         StartAttack(LandAction);
         ApplyGait();
     }
