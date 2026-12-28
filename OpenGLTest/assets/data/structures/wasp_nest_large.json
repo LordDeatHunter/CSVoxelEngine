@@ -1,0 +1,19 @@
+{
+  // A paper nest three blocks across round a heart of comb, its opening on the north side.
+  "kind": "nest",
+  "palette": {
+    "W": "wasp_nest_wall",
+    "M": { "block": "wasp_nest_mouth", "facing": "north" },
+    "C": "wasp_comb",
+    "n": "wasp_nest_neck",
+    "t": "wasp_nest_tip"
+  },
+  "layers": [
+    ["   ", " t ", "   "],
+    [" W ", "WCW", " W "],
+    ["WMW", "WCW", "WWW"],
+    ["WWW", "WCW", "WWW"],
+    [" W ", "WWW", " W "],
+    ["   ", " n ", "   "]
+  ]
+}

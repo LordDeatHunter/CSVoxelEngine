@@ -1,0 +1,7 @@
+{
+  // Scraps of a broken wasp nest (loot/wasp_nest_wall.json), pressed into papyrus paper (recipes/papyrus_paper_from_wasp_paper.json).
+  // Placeholder art (tools/generate-wasp-art.py, USER_TODO.md).
+  "name": "Nest Paper",
+  "description": "Scraps of a wasp nest. Press a few into a sheet of paper.",
+  "texture": "assets/textures/items/wasp_paper.png"
+}

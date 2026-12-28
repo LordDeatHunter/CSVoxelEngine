@@ -578,6 +578,14 @@ internal static class ChunkTerrainFill
             RailTunnelStamp.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
             chunk.StateArray = state;
         }
+        // The wasps' paper nests under the ceilings and crowns of the insects' home, once nothing digs there any more; cave
+        // life, so a lake plan's probe skips it
+        if (generateLakes)
+        {
+            var state = chunk.StateArray;
+            WaspNestPlacement.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
         timer?.Mark(Stage.RailTunnels);
 
         // The mountain trails' floors, over the strata's bands and before the snow and the surface scatter

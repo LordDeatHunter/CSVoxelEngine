@@ -10,7 +10,8 @@ namespace VoxelEngine.Magic.Arcana.Casting.Self;
 
 /// <summary>
 /// What a self cast's lasting effects do between casts, on the authoritative side, once a frame: a verdant body that
-/// stands still heals a point every <see cref="StatusEffectWard.HealStillSeconds"/>; a mob blow that lands on a body
+/// stands still heals a point every <see cref="StatusEffectWard.HealStillSeconds"/>, one that ate honey every
+/// <see cref="StatusEffectWard.HealSeconds"/> whatever it does; a mob blow that lands on a body
 /// (its pool's <see cref="PlayerHealth.MobBlows"/> moved) marks it struck for this frame (<see cref="WasStruck"/>, which
 /// the helper spirit answers) and, with a static crackle on, shocks the nearest hostile mob and ends the crackle. The
 /// rest of a ward (less damage, no knockback, a light step) is read where it applies: the pool, the physics, the
@@ -18,12 +19,14 @@ namespace VoxelEngine.Magic.Arcana.Casting.Self;
 /// </summary>
 internal sealed class SelfWards(FormWorld world)
 {
-    // Per body: the blows counted so far, where it stood last frame and how long it has stood still
+    // Per body: the blows counted so far, where it stood last frame and how long it has stood still, and the way to its
+    // next point of steady healing
     private sealed class Watch
     {
         public int Blows;
         public Vector3 Last;
         public float Still;
+        public float Mending;
     }
 
     private readonly ConditionalWeakTable<PlayerContext, Watch> _watch = new();
@@ -56,6 +59,7 @@ internal sealed class SelfWards(FormWorld world)
                 if (health.Effects.Ward.ShocksAttacker) Discharge(player, body);
             }
             HealStill(player, body, health, watch, deltaTime);
+            HealSteadily(player, health, watch, deltaTime);
         }
     }
 
@@ -69,6 +73,21 @@ internal sealed class SelfWards(FormWorld world)
                 effect.TintLinear is { } tint ? ColorSpace.LinearToSrgb(tint) : Vector3.One);
         player.Health!.Effects.Remove(effect);
         world.MarkStatus(player);
+    }
+
+    // Honeyed: a point of health every so often, moving or not
+    private void HealSteadily(PlayerContext player, PlayerHealth health, Watch watch, float deltaTime)
+    {
+        var pace = health.Effects.Ward.HealSeconds;
+        if (pace <= 0f)
+        {
+            watch.Mending = 0f;
+            return;
+        }
+        watch.Mending += deltaTime;
+        if (watch.Mending < pace) return;
+        watch.Mending -= pace;
+        world.Heal(player, 1);
     }
 
     // Verdant: a point of health every so often while the body stands still

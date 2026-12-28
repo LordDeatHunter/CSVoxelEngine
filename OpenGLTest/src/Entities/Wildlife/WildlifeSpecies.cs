@@ -81,6 +81,7 @@ public enum WildlifeKind : byte
     ShrineFox = 69,
     Buffalo = 70,
     Cow = 71,
+    GiantWasp = 72,
 }
 
 /// <summary>
@@ -209,6 +210,8 @@ public static class WildlifeSpecies
             ShrineFoxConfig.Height, ShrineFoxConfig.HalfExtent),
         Charger(Boar.BuffaloName, WildlifeKind.Buffalo, WildlifeConfig.BuffaloGroupMin, WildlifeConfig.BuffaloGroupMax),
         Grazer(Deer.CowName, WildlifeKind.Cow, WildlifeConfig.CowGroupMin, WildlifeConfig.CowGroupMax),
+        new(GiantWasp.EntityName, (t, p, s) => new GiantWasp(t, p, s), GiantWasp.ValidateContent,
+            WaspConfig.Height, WaspConfig.HalfExtent, Flies: true),
     ];
 
     private static WildlifeSpeciesInfo Charger(string name, WildlifeKind kind, int groupMin = 1, int groupMax = 1) =>

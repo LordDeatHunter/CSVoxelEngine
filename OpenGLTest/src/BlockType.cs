@@ -218,7 +218,7 @@ public sealed record BlockType
     internal static bool[] FallsById = new bool[256];
 
     // The blocks the palette sweeps look for (PaletteSweep): every power block, every part of a multiblock whose anchor
-    // is one, every pipe, every lantern (LanternManager). A chunk holding one joins its map's sweep index (ChunkMap.Swept) as the id is written
+    // is one, every pipe, every lantern (LanternManager), every wasp nest's heart (WaspNests). A chunk holding one joins its map's sweep index (ChunkMap.Swept) as the id is written
     internal static bool[] SweptById = new bool[256];
 
     /// <summary>String id: the block's file name under <c>assets/data/blocks</c>.</summary>
@@ -306,6 +306,10 @@ public sealed record BlockType
 
     /// <summary>What the block hatches when it breaks (a spider egg sac's spiders), or null for nearly every block.</summary>
     public Content.Blocks.HatchProfile? Hatch { get; init; }
+
+    /// <summary>How many wasps live in the block (a paper nest's heart), 0 for another part of a nest, null for any other
+    /// block.</summary>
+    public int? WaspNest { get; init; }
 
     /// <summary>Whether the <see cref="Tools"/> gate refuses hits from the wrong tool kind or a
     /// tool below the required power; false lets any tool or bare hand mine it.</summary>

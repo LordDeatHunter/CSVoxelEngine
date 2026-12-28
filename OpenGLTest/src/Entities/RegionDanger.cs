@@ -12,7 +12,8 @@ namespace VoxelEngine.Entities;
 /// past <see cref="MobConfig.RegionFarRadiusBlocks"/>); the biome, by where the progression ladder puts it (the desert
 /// and the taiga 1, the jungle 2, the frozen wastes and the charred land 3); and depth, read from the cave
 /// difficulty tier (<see cref="CaveDifficulty.TierAt"/>, so the caves' own scale is the one rule): any cave is at least
-/// 1, a deep one (<see cref="MobConfig.RegionDeepCaveTier"/>) 2 and the band above the barrier 3. A kind native to a
+/// 1, a deep one (<see cref="MobConfig.RegionDeepCaveTier"/>) 2 and the band above the barrier 3. The insects' home
+/// (<see cref="InsectHome"/>) is <see cref="WaspConfig.HomeDangerTier"/>. A kind native to a
 /// dangerous biome names the tier its own numbers are made for (<see cref="EntityType.HomeTier"/>) and is raised only
 /// past it (<see cref="TierFor"/>). A tier scales health and damage (<see cref="Multiplier"/>); cave, hell and sky mobs
 /// keep their own layer scaling and never take it. Any
@@ -27,7 +28,14 @@ public static class RegionDanger
 
     /// <summary>The danger tier of a mob spawning with its body at <paramref name="position"/>.</summary>
     public static int TierAt(Vector3 position) =>
-        Math.Max(Math.Max(DistanceTier(position), BiomeTier(position)), DepthTier(position.Y));
+        Math.Max(Math.Max(DistanceTier(position), BiomeTier(position)), Math.Max(DepthTier(position.Y), HomeTierOfInsects(position)));
+
+    // The underground jungle sits beside the sandworm in the progression, whatever its depth
+    private static int HomeTierOfInsects(Vector3 position)
+    {
+        var (x, y, z) = position.BlockCell();
+        return InsectHome.Contains(x, y, z) ? WaspConfig.HomeDangerTier : 0;
+    }
 
     /// <summary>The tier of the distance from the origin on the ground.</summary>
     public static int DistanceTier(Vector3 position)

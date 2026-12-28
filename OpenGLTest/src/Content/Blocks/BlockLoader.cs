@@ -84,7 +84,7 @@ internal static class BlockLoader
         // Swept needs the multiblock links: a part is swept when its anchor is a power block
         foreach (var type in types.Values)
             BlockType.SweptById[type.Id] = type.Power != null || type.Pipe != PipeKind.None || type.Lantern
-                                           || type.WheelHubId != 0 || type.Electric != null
+                                           || type.WheelHubId != 0 || type.Electric != null || type.WaspNest > 0
                                            || (type.MultiblockAnchorId != 0 && BlockType.ById[type.MultiblockAnchorId]?.Power != null);
 
         // The vectorized set of covering ids, built once every block's tables are written: every
@@ -200,6 +200,7 @@ internal static class BlockLoader
             Hardness = hardness,
             BladeFactor = BlockFieldRules.ParseBladeFactor(definition, path),
             Hatch = BlockFieldRules.ParseHatch(definition, path),
+            WaspNest = BlockFieldRules.ParseWaspNest(definition, path),
             RequiresTool = requiresTool,
             Tools = tools,
             MiningTools = MiningToolRules.For(tools, ResolveSfx(path, definition.Sfx, warn: false)),

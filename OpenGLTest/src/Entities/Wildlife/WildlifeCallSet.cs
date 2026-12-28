@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Config;
@@ -6,11 +7,21 @@ using VoxelEngine.Config;
 namespace VoxelEngine.Entities.Wildlife;
 
 /// <summary>The ambient calls the wildlife makes: the crows' caw, the ducks' quacks, the boars' and dire boars' grunts,
-/// the camels' groans, the cows' moos and the buffaloes' grumbling.</summary>
-internal static class WildlifeCallSet
+/// the camels' groans, the cows' moos and the buffaloes' grumbling, and the giant wasps' buzz.</summary>
+internal sealed class WildlifeCallSet(WorldSounds sounds, Random random)
 {
-    /// <summary>One <see cref="WildlifeCalls"/> per calling species, each on its own timer.</summary>
-    public static WildlifeCalls[] Build(Action<string, Vector3> play, Random random) =>
+    private readonly WildlifeCalls[] _calls = Build((group, at) => sounds.PlayAt(group, at), random);
+    private readonly WaspBuzz _wasps = new(sounds);
+
+    /// <summary>Lets the <paramref name="animals"/> near <paramref name="listener"/> be heard.</summary>
+    public void Tick(float deltaTime, IReadOnlyList<Animal> animals, Vector3 listener)
+    {
+        foreach (var calls in _calls) calls.Tick(deltaTime, animals, listener);
+        _wasps.Tick(deltaTime, animals, listener);
+    }
+
+    // One per calling species, each on its own timer
+    private static WildlifeCalls[] Build(Action<string, Vector3> play, Random random) =>
     [
         new(play, random, WildlifeKind.Crow, SfxLibrary.CrowCawGroup, AudioConfig.CrowCawRangeBlocks,
             AudioConfig.CrowCawMinSeconds, AudioConfig.CrowCawMaxSeconds),

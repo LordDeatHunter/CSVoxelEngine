@@ -1,0 +1,10 @@
+{
+  // Honey in place of the lantern pod
+  "result": "item/pod_dumpling",
+  "station": "block/kettle_hearth",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/millet", "count": 2 },
+    { "item": "item/wasp_honey", "count": 1 }
+  ]
+}

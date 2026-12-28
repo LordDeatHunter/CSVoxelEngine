@@ -1,0 +1,13 @@
+{
+  // The layered paper a large nest is built of. Its wasps feel a blow on it (waspNest 0, WaspNests). Worldgen only.
+  // Placeholder art (tools/generate-wasp-art.py, USER_TODO.md).
+  "name": "Wasp Nest",
+  "model": { "parent": "block/cube_all", "textures": { "all": "wasp_nest_paper" } },
+  "waspNest": 0,
+  "hardness": 2.5,
+  "hasItem": false,
+  "flammable": true,
+  "loot": "wasp_nest_wall",
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass"
+}

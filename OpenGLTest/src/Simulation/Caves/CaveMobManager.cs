@@ -12,6 +12,7 @@ using VoxelEngine.Player;
 using VoxelEngine.Simulation.Pyramids;
 using VoxelEngine.Simulation.SpawnBoosts;
 using VoxelEngine.Status;
+using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -560,11 +561,14 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                 out var biome))
             return;
 
-        var inDen = InDen?.Invoke(new Vector3(x + 0.5f, groundY + 1.5f, z + 0.5f)) == true;
+        // The insects' home is the spiders' as much as a den is, and as strong as its place in the progression
+        var atHome = InsectHome.Contains(x, groundY + 1, z);
+        var inDen = atHome || InDen?.Invoke(new Vector3(x + 0.5f, groundY + 1.5f, z + 0.5f)) == true;
         var kind = CaveSpawnRules.KindFor(biome, Random.Shared.NextSingle(), spiders, scorpions, inDen);
         if (kind == null) return;
 
         var tier = CaveDifficulty.TierAt(groundY + 1);
+        if (atHome) tier = Math.Max(tier, WaspConfig.HomeCaveTier);
         if (SpawnOnFloor(kind, x, groundY, z, tier) == null) return;
 
         var packMax = kind == Spider.EntityName ? SpiderConfig.CavePackMaxSize

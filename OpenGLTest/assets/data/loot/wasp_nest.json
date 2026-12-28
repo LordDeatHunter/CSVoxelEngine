@@ -1,0 +1,7 @@
+{
+  // A whole small nest: its paper, and the honey it held
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/wasp_paper", "count": { "min": 2, "max": 4 } } ] },
+    { "rolls": 1, "chance": 1, "entries": [ { "item": "item/wasp_honey", "count": { "min": 1, "max": 2 } } ] }
+  ]
+}

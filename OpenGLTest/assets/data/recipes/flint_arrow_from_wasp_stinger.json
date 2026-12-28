@@ -1,0 +1,10 @@
+{
+  // A stinger for the head and a wing for the flights: the best use of a wasp
+  "result": "item/flint_arrow",
+  "count": 8,
+  "ingredients": [
+    { "item": "item/branch", "count": 1 },
+    { "item": "item/wasp_stinger", "count": 1 },
+    { "item": "item/wasp_wing", "count": 1 }
+  ]
+}

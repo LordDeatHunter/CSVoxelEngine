@@ -1,0 +1,4 @@
+{
+  // The comb inside a large nest: all honey
+  "pools": [ { "rolls": 1, "entries": [ { "item": "item/wasp_honey", "count": { "min": 1, "max": 2 } } ] } ]
+}

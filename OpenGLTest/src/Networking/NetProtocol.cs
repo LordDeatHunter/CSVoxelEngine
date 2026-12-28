@@ -861,8 +861,10 @@ public static class NetFraming
     /// 254: den maps. The inventory snapshot carries the spider dens the player marked (<c>InventoryData.DenMarks</c>); an
     /// older client would never show a den's mark.
     /// 255: each piece on a drying rack carries the salt rubbed into it (<see cref="Simulation.Drying.RackPeg.Catalyst"/>), and
-    /// the works no longer hold the timers of aging cheeses; an older peer would misread the works.</summary>
-    public const int ProtocolVersion = 255;
+    /// the works no longer hold the timers of aging cheeses; an older peer would misread the works.
+    /// 261: the giant wasp (<see cref="NetEntityKind.GiantWasp"/>) joins the wildlife kinds; an older client would drop
+    /// it.</summary>
+    public const int ProtocolVersion = 261;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

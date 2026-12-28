@@ -66,6 +66,7 @@ public sealed class StatusEffectDefinition
         public bool? Light { get; set; }
         public bool? ShocksAttacker { get; set; }
         public float? HealStillSeconds { get; set; }
+        public float? HealSeconds { get; set; }
     }
 
     /// <summary>The block actions an effect's tick runs around its target.</summary>

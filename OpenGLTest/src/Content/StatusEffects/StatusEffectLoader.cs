@@ -132,7 +132,8 @@ internal static class StatusEffectLoader
             Ranged(ward.NoticeFactor, 1f, 0f, 1f, "ward.noticeFactor", path),
             ward.Light == true,
             ward.ShocksAttacker == true,
-            Ranged(ward.HealStillSeconds, 0f, 0f, 60f, "ward.healStillSeconds", path));
+            Ranged(ward.HealStillSeconds, 0f, 0f, 60f, "ward.healStillSeconds", path),
+            Ranged(ward.HealSeconds, 0f, 0f, 60f, "ward.healSeconds", path));
     }
 
     private static float Ranged(float? value, float neutral, float min, float max, string field, string path)

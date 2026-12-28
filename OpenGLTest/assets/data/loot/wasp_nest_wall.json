@@ -1,0 +1,6 @@
+{
+  // A piece of a large nest: scraps of its paper
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/wasp_paper", "count": { "min": 1, "max": 2 } } ] }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  // A wasp's wing fletches as well as a feather
+  "result": "item/flint_arrow",
+  "count": 6,
+  "ingredients": [
+    { "item": "item/branch", "count": 1 },
+    { "item": "item/flint", "count": 1 },
+    { "item": "item/wasp_wing", "count": 1 }
+  ]
+}

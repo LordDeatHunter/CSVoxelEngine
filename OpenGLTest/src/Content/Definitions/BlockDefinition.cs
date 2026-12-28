@@ -87,6 +87,12 @@ public sealed class BlockDefinition
     /// </summary>
     public HatchDefinition? Hatch { get; set; }
 
+    /// <summary>
+    /// Makes the block part of a paper wasp nest (<see cref="Simulation.Nests.WaspNests"/>): how many wasps live in it,
+    /// for the block with the opening (1..8), or 0 for any other part, whose blows the wasps feel all the same.
+    /// </summary>
+    public int? WaspNest { get; set; }
+
     /// <summary>The <c>hatch</c> object's fields.</summary>
     public sealed class HatchDefinition
     {

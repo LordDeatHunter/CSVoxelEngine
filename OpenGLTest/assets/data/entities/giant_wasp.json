@@ -1,0 +1,17 @@
+{
+  "name": "Giant Wasp",
+  "description": "It keeps to its paper nest until somebody touches it. Then the whole nest comes.",
+  "lore": "Smoke makes them drowsy: with a campfire burning under it, a nest can be taken down in peace.",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
+  // The guard of a paper nest (GiantWasp, WaspConfig, WaspNests): it minds nobody until it or its nest is hurt, then circles
+  // whoever did it, dives in to sting and backs off again. Placeholder model (tools/generate-wasp-art.py, USER_TODO.md)
+  "attitude": "neutral",
+  "blood": { "color": [205, 180, 70] },
+  "hp": 34,
+  // At home in the jungle, so its strength grows only past it (RegionDanger)
+  "homeTier": 2,
+  "immune": ["poison", "venom"],
+  "loot": "giant_wasp",
+  "model": "assets/models/entity/giant_wasp.bbmodel"
+}

@@ -1,0 +1,7 @@
+{
+  // A wing about every other time, a stinger less often
+  "pools": [
+    { "rolls": 1, "chance": 0.55, "entries": [ { "item": "item/wasp_wing", "count": { "min": 1, "max": 2 } } ] },
+    { "rolls": 1, "chance": 0.4, "entries": [ { "item": "item/wasp_stinger" } ] }
+  ]
+}
