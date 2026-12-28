@@ -317,7 +317,7 @@ public static class TreeRasterizer
     /// around the trunk chain only, which never leaves the root column); upward the signal
     /// energy plus the leaf radius; downward the larger of the leaf radius and the roots
     /// feature's depth; a buttress species also covers its fins, which run at most
-    /// <see cref="WorldGenerationConfig.TreeButtressMaxReach"/> past the trunk's widest footprint
+    /// <see cref="ButtressFeature.MaxReach"/> past the trunk's widest footprint
     /// along the ground, and a root-flare species its flares, one block beside the root. Relies on the grower never descending below the root (<c>TreeGrower.MaskBlocked</c>, <see cref="Logics.IGrowthLogic.MayDescend"/>);
     /// phase 3 reads it for the chunk-border margin.
     /// </summary>
@@ -325,7 +325,7 @@ public static class TreeRasterizer
     {
         int leaf = species.HasLeaves ? species.LeafRadius : 0;
         int roots = 0;
-        bool buttress = false;
+        int buttress = 0;
         bool propRoots = false;
         bool flares = false;
         for (int i = 0; i < species.Features.Count; i++)
@@ -333,7 +333,7 @@ public static class TreeRasterizer
             if (species.Features[i].Feature.Name == "roots")
                 roots = Math.Max(roots, species.Features[i].Depth);
             else if (species.Features[i].Feature.Name == "buttress")
-                buttress = true;
+                buttress = Math.Max(buttress, ButtressFeature.MaxReach(species.Features[i].Depth));
             else if (species.Features[i].Feature.Name == RootFlaresFeature.FeatureName)
                 flares = true;
             else if (species.Features[i].Feature.Name == "prop_roots")
@@ -346,8 +346,8 @@ public static class TreeRasterizer
         int up = species.SignalEnergy + (species.HasLeaves ? species.LeafReach : 0);
         int spread = species.Logic.MaxSpread(species);
         int horizontal = spread + Math.Max(leaf, BlockRadius(species.MaxPx));
-        if (buttress)
-            horizontal = Math.Max(horizontal, BlockRadius(species.MaxPx) + WorldGenerationConfig.TreeButtressMaxReach);
+        if (buttress > 0)
+            horizontal = Math.Max(horizontal, BlockRadius(species.MaxPx) + buttress);
         if (flares)
             horizontal = Math.Max(horizontal, BlockRadius(species.MaxPx) + 1);
         if (propRoots)

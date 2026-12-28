@@ -11,13 +11,21 @@ namespace VoxelEngine.WorldGen.Trees.Features;
 /// over a free cell, so every fin cell rests on the ground. Fins are feature nodes (never leaf
 /// tips) and are full cubes, so the on-axis fin cells stand in for the on-axis shells and the
 /// off-axis shells chain through them (the rasterizer's full-cube feature-parent rule). A root
-/// under one block of shell radius grows none. Stateless: the random draws are made for every
+/// under one block of shell radius grows none.
+/// <para>With a <c>depth</c> of 1 or more the fins are plank buttresses instead: walls standing up to that many blocks high
+/// against the trunk and stepping down outward to <see cref="WorldGenerationConfig.TreePlankButtressMaxReach"/> past it at
+/// the ground. Each step runs out from the trunk's core at its own level and stands on the step below.</para>
+/// Stateless: the random draws are made for every
 /// side whatever the obstacles, so the stream never depends on the surroundings.
 /// </summary>
 internal sealed class ButtressFeature : ITreeFeature
 {
     /// <inheritdoc />
     public string Name => "buttress";
+
+    /// <summary>How far past the trunk's footprint a buttress of this depth may run.</summary>
+    internal static int MaxReach(int depth) =>
+        depth == 0 ? WorldGenerationConfig.TreeButtressMaxReach : WorldGenerationConfig.TreePlankButtressMaxReach;
 
     /// <inheritdoc />
     public void Apply(TreeGraph graph, TreeSpecies species, ITreeSpace space, int depth, SplitMix64 rng)
@@ -34,24 +42,38 @@ internal sealed class ButtressFeature : ITreeFeature
         // root's, so the parent-at-least-child rule holds along the fin
         float finPipe = System.Math.Min(rootPipe, finPx);
 
+        int steps = System.Math.Max(1, depth);
         for (int dir = 0; dir < TreeDirections.Count; dir++)
         {
             if (!TreeDirections.IsSide(dir))
                 continue;
             bool grows = rng.NextFloat() < WorldGenerationConfig.TreeButtressFinChance;
-            int len = rng.NextInt(1, WorldGenerationConfig.TreeButtressMaxReach + 1);
+            int len = rng.NextInt(depth == 0 ? 1 : 2, MaxReach(depth) + 1);
             if (!grows)
                 continue;
 
             int dx = TreeDirections.Dx[dir], dz = TreeDirections.Dz[dir];
-            int parent = TreeGraph.Root;
-            for (int k = 1; k <= r + len; k++)
+            int core = TreeGraph.Root;
+            for (int step = 0; step < steps; step++)
             {
-                int x = x0 + dx * k, z = z0 + dz * k;
-                if (graph.Occupies(x, y, z) || !space.IsFree(x, y, z) || space.IsFree(x, y - 1, z))
-                    break;
-                parent = graph.AddChild(parent, dir, finPx, feature: true);
-                graph.SetThickness(parent, finPipe, finPx);
+                if (step > 0)
+                {
+                    core = graph.ChildIn(core, TreeDirections.Up);
+                    // Where the trunk has thinned the wall has nothing to stand against
+                    if (core < 0 || TreeRasterizer.BlockRadius(graph[core].ThicknessPx) < r)
+                        break;
+                }
+                int parent = core;
+                int reach = r + len - (step * len + steps - 1) / steps;
+                for (int k = 1; k <= reach; k++)
+                {
+                    int x = x0 + dx * k, z = z0 + dz * k;
+                    if (graph.Occupies(x, y + step, z) || !space.IsFree(x, y + step, z)
+                        || space.IsFree(x, y + step - 1, z) && !graph.Occupies(x, y + step - 1, z))
+                        break;
+                    parent = graph.AddChild(parent, dir, finPx, feature: true);
+                    graph.SetThickness(parent, finPipe, finPx);
+                }
             }
         }
     }

@@ -68,6 +68,11 @@ public sealed class TreeWorldgenRules
     /// </summary>
     public float BeachGroves { get; init; }
 
+    /// <summary>Whether the species belongs to the jungle's river country alone
+    /// (<see cref="VoxelEngine.WorldGen.RiverCountry.JungleRivers.IsAt"/>), which picks its trees from these species instead of the
+    /// dense jungle's.</summary>
+    public bool RiverCountry { get; init; }
+
     /// <summary>Whether the species keeps out of the spawn clearing (<see cref="WorldGenerationConfig.TreeSpawnClearRadius"/>).</summary>
     public bool SpawnClear { get; init; } = true;
 

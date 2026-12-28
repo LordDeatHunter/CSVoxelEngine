@@ -254,6 +254,10 @@ public sealed class TreeSpeciesDefinition
         /// loose groups with open sand between them (WideBeaches.GroveShare).</summary>
         public float? BeachGroves { get; set; }
 
+        /// <summary>Whether the species grows in the jungle's river country and nowhere else (JungleRivers.IsAt), as a member
+        /// of that land's own weighted row; default false.</summary>
+        public bool? RiverCountry { get; set; }
+
         /// <summary>Whether the species keeps out of the spawn clearing; default true.</summary>
         public bool? SpawnClear { get; set; }
 
