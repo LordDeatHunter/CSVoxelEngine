@@ -854,7 +854,7 @@ one acks the newest correction (`AcceptsStatePosition`), so the states the clien
 snapped can never trip a second correction. A respawn uses the same correction.
 
 **Jungle shrines (version 268).** The station snapshot carries the boxes of the opened jungle shrines after the Lost Gardens'
-(`JungleShrineManager.WriteNet`, `OpenedSites`), so a client knows their blocks as mineable; the bowls and doors are ordinary cells.
+(`JungleShrineManager.WriteNet`, `OpenedSites`), so a client knows their blocks as mineable; the bowls, the bolt and the doors are ordinary cells.
 
 **Desert pyramids and wider effect masks (version 157).** Every status-effect mask on the wire (`PlayerStatus`, the
 `PlayerList` entries, the `EntityList` mob entries; `ReadEffectMask`) is two bytes now, for up to 16 kinds (the
