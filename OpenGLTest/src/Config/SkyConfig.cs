@@ -327,6 +327,20 @@ public static class SkyConfig
     /// <inheritdoc cref="UnderJungleGlowColor"/>
     public const float UnderJungleHallGlow = 0.4f;
 
+    /// <summary>sRGB light the water of the underground jungle gives off at its brightest
+    /// (<see cref="VoxelEngine.Effects.Sky.CaveClimate.WaterGlow"/>): a soft blue-cyan, strongest on the falls and the foam.</summary>
+    public static readonly System.Numerics.Vector3 UnderJungleWaterGlowColor = new(0.20f, 0.56f, 0.66f);
+
+    /// <summary>sRGB hue the grass, the leaves and the moss turn to in the underground jungle, their brightness there as a
+    /// share of their own, and how much of the turn they take.</summary>
+    public static readonly System.Numerics.Vector3 UnderJungleFoliageColor = new(0.30f, 0.42f, 0.41f);
+
+    /// <inheritdoc cref="UnderJungleFoliageColor"/>
+    public const float UnderJungleFoliageBrightness = 0.62f;
+
+    /// <inheritdoc cref="UnderJungleFoliageColor"/>
+    public const float UnderJungleFoliageShare = 0.88f;
+
     /// <summary>Per-channel ambient factor of a frozen echo cave at full strength: a touch cooler.</summary>
     public static readonly System.Numerics.Vector3 CaveAmbientFrozenEcho = new(0.92f, 0.97f, 1.06f);
 

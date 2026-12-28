@@ -47,6 +47,26 @@ public static class CaveClimate
     /// source, as hell's do (<see cref="LayerClimate.HellGlow"/>).</summary>
     public static Vector3 Glow(float amount) => GlowLinear * MathUtils.Clamp01(amount);
 
+    private static readonly Vector3 WaterGlowLinear = ColorSpace.SrgbToLinear(SkyConfig.UnderJungleWaterGlowColor);
+
+    private static readonly Vector4 FoliageLinear = BuildFoliage();
+
+    // The hue at a luminance of the brightness share, so a green keeps that much of its own
+    private static Vector4 BuildFoliage()
+    {
+        var hue = ColorSpace.SrgbToLinear(SkyConfig.UnderJungleFoliageColor);
+        var luminance = Vector3.Dot(hue, new Vector3(0.2126f, 0.7152f, 0.0722f));
+        return new Vector4(hue * (SkyConfig.UnderJungleFoliageBrightness / luminance), SkyConfig.UnderJungleFoliageShare);
+    }
+
+    /// <summary>The linear light the underground jungle's water gives off (<c>uCaveWaterGlow</c>) for an eye
+    /// <paramref name="amount"/> (0..1) of the way into it.</summary>
+    public static Vector3 WaterGlow(float amount) => WaterGlowLinear * MathUtils.Clamp01(amount);
+
+    /// <summary>What the underground jungle turns its greens to (<c>uCaveFoliage</c>: a linear color for a
+    /// luminance of 1, and the share they take of it) for an eye <paramref name="amount"/> (0..1) of the way into it.</summary>
+    public static Vector4 Foliage(float amount) => FoliageLinear with { W = FoliageLinear.W * MathUtils.Clamp01(amount) };
+
     private static CaveAtmosphere Full(float strength, Vector3 fog, Vector3 ambient) =>
         new(strength, fog, SkyConfig.CaveFogNearBlocks, SkyConfig.CaveFogFarBlocks, ambient);
 
