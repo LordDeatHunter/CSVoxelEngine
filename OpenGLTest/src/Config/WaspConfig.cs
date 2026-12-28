@@ -89,7 +89,7 @@ public static class WaspConfig
 
     // --- The insects' home (InsectHome, InsectSpawns). HomeSpawnChance of the wildlife turns round a player there are a
     // centipede's (HomeCentipedeShare) or a dragonfly's, up to HomeMaxNearby of a kind within HomeCrowdRadiusBlocks.
-    // The place sits beside the sandworm: danger tier HomeDangerTier of the regional ladder, and its spiders are at
+    // The place sits beside the sandworm: danger tier HomeDangerTier of the regional ladder, and its cave mobs are at
     // least of cave tier HomeCaveTier. ---
     public const float HomeSpawnChance = 0.8f;
     public const float HomeCentipedeShare = 0.5f;
@@ -101,14 +101,12 @@ public static class WaspConfig
     public const int HomeDangerTier = 3;
     public const int HomeCaveTier = 3;
 
-    // --- The buzz: the locusts' clip at a wasp's pitch, played again each BuzzGapSeconds for the BuzzVoices nearest
-    // wasps within BuzzRangeBlocks; an angry one is louder and higher. ---
-    public const float BuzzGapSeconds = 1.05f;
+    // --- The buzz (WaspBuzz): a loop held round every wasp, heard out to BuzzRangeBlocks at BuzzVolume; one that is after
+    // somebody has a harsher loop of its own, at AngryBuzzVolume. The wings beat faster the harder it flies: the pitch goes
+    // from BuzzHoverPitch, hanging in the air, over 1 at CruiseSpeed to BuzzDivePitch in a dive. ---
     public const float BuzzRangeBlocks = 22f;
-    public const int BuzzVoices = 3;
-    public const float BuzzPitch = 0.72f;
-    public const float BuzzVolume = 0.22f;
-    public const float AngryBuzzPitch = 0.92f;
-    public const float AngryBuzzVolume = 0.5f;
-    public const float BuzzPitchSpread = 0.05f;
+    public const float BuzzVolume = 0.55f;
+    public const float AngryBuzzVolume = 1f;
+    public const float BuzzHoverPitch = 0.94f;
+    public const float BuzzDivePitch = 1.3f;
 }

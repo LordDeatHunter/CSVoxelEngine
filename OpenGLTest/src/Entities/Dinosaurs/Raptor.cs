@@ -8,12 +8,12 @@ using VoxelEngine.Entities.Wildlife;
 namespace VoxelEngine.Entities.Dinosaurs;
 
 /// <summary>
-/// The raptor: a feathered hunter two blocks tall that is only brave in a pack. It does what its pack's orders say
+/// The raptor: a feathered hunter two blocks tall, hostile to everybody, in a pack or alone. It does what its pack's orders say
 /// (<see cref="Brief"/>, from <c>Simulation.Dinosaurs.RaptorPacks</c>): creeps up on its prey (<see cref="StalkClip"/>), then
 /// spreads round it, some holding its eyes and calling while others wait at its flanks, and one at a time crouches
 /// (<see cref="CrouchClip"/>, the tell) and leaps from its <see cref="ReleaseEvent"/>, its body the blow
 /// (<see cref="IsRamming"/>), and falls back again. Whoever comes within reach of any of them is bitten. The last one of a
-/// pack runs from everybody and only bites when it is cornered. The stalk rides its <see cref="Posture"/> to a client; all
+/// pack hunts on by itself. The stalk rides its <see cref="Posture"/> to a client; all
 /// else is counted clips and velocity. Main thread only.
 /// </summary>
 public sealed class Raptor(EntityType type, Vector3 position, bool spawnIn = true)
@@ -132,7 +132,7 @@ public sealed class Raptor(EntityType type, Vector3 position, bool spawnIn = tru
 
     /// <summary>Whether it could take its turn to leap.</summary>
     public bool IsReadyToLeap =>
-        SinceLeap >= RaptorConfig.LeapCooldownSeconds && _retreating <= 0f && IsGrounded && !IsAsleep;
+        SinceLeap >= RaptorConfig.LeapCooldownSeconds && _retreating <= 0f && IsGrounded;
 
     /// <summary>Whether it still looks for the opening of the turn it was given.</summary>
     public bool HasTurn => _order.Role == PackRole.Leap && IsReadyToLeap && _turnAge < RaptorConfig.LeapPatienceSeconds;
@@ -155,7 +155,6 @@ public sealed class Raptor(EntityType type, Vector3 position, bool spawnIn = tru
         WasHurt = false;
         if (prey == null) return;
         _roused = RaptorConfig.RousedSeconds;
-        WakeUp();
     }
 
     /// <summary>Whether it called on its own account since the last take, which its pack answers.</summary>
@@ -178,7 +177,7 @@ public sealed class Raptor(EntityType type, Vector3 position, bool spawnIn = tru
     public static void ValidateContent(EntityType type)
     {
         EntityContract.RequireHumanoid(type, "Raptor", BiteClip, ImpactEvent);
-        foreach (var clip in (string[])[StalkClip, SprintClip, PounceClip, SleepClip])
+        foreach (var clip in (string[])[StalkClip, SprintClip, PounceClip])
             EntityContract.RequireClip(type, "Raptor", clip);
         EntityContract.RequireEvent(type, "Raptor", EntityContract.RequireClip(type, "Raptor", CrouchClip), ReleaseEvent);
         EntityContract.RequireEvent(type, "Raptor", EntityContract.RequireClip(type, "Raptor", CallClip), CallEvent);
@@ -190,9 +189,6 @@ public sealed class Raptor(EntityType type, Vector3 position, bool spawnIn = tru
 
     /// <inheritdoc />
     public override IMobTarget? Quarry => _prey;
-
-    /// <inheritdoc />
-    protected override bool RestsEasy => base.RestsEasy && !IsRoused;
 
     /// <inheritdoc />
     protected override bool IdleActionPlaying => Animation.IsPlaying(CallClip);
@@ -249,7 +245,7 @@ public sealed class Raptor(EntityType type, Vector3 position, bool spawnIn = tru
             return Vector3.Zero;
         }
 
-        if (_order.Role == PackRole.Alone || _retreating > 0f)
+        if (_retreating > 0f)
         {
             _facing = false;
             SetPace(RaptorConfig.RunSpeed, stalking: false);
@@ -342,7 +338,7 @@ public sealed class Raptor(EntityType type, Vector3 position, bool spawnIn = tru
     {
         if (stalking == _stalking) return;
         _stalking = stalking;
-        if (!IsRunning && !IsAsleep) ApplyAwakeGait(EntityAnimator.GaitBlendSeconds);
+        if (!IsRunning) ApplyAwakeGait(EntityAnimator.GaitBlendSeconds);
     }
 
     /// <inheritdoc />

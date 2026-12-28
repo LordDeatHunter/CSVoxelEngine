@@ -31,6 +31,9 @@ public static class CaveSpawnRules
     /// <summary>The cave biomes a cave slime may spawn in (<see cref="SlimeAllowedIn"/>).</summary>
     public static readonly int SlimeMask = MaskOf(SlimeAllowedIn);
 
+    /// <summary>The cave biomes the rats live in: every one but the underground jungle, the dinosaurs' land.</summary>
+    public static readonly int RatMask = MaskOf(static biome => biome != CaveBiome.UnderJungle);
+
     /// <summary>
     /// The chance (0..1) that a cave goblin spawn found in cave biome <paramref name="biome"/> is kept:
     /// <see cref="MobConfig.GoblinCaveFavoredWeight"/> in the crystal and fungal caves,
@@ -65,7 +68,7 @@ public static class CaveSpawnRules
     /// cave. Spiders live in every cave, so with <paramref name="spiders"/> they take
     /// <see cref="SpiderConfig.CaveSpawnChance"/> of the floors in a cave with no kind of its own (the rest stay
     /// empty) and <see cref="SpiderConfig.BiomeCaveSpawnChance"/> of the floors where a kind lives, which keeps the
-    /// rest. Without either it is the biome's own kind (<see cref="CaveMobKindFor"/>). Null spawns nothing.
+    /// rest; in the underground jungle they are rare (<see cref="SpiderConfig.UnderJungleSpawnChance"/>). Without either it is the biome's own kind (<see cref="CaveMobKindFor"/>). Null spawns nothing.
     /// </summary>
     public static string? KindFor(CaveBiome biome, float roll, bool spiders, bool scorpions = false, bool inDen = false)
     {
@@ -84,6 +87,7 @@ public static class CaveSpawnRules
 
         var own = CaveMobKindFor(biome);
         if (!spiders) return own;
+        if (biome == CaveBiome.UnderJungle) return roll < SpiderConfig.UnderJungleSpawnChance ? Spider.EntityName : null;
         if (own == null) return roll < SpiderConfig.CaveSpawnChance ? Spider.EntityName : null;
         return roll < SpiderConfig.BiomeCaveSpawnChance ? Spider.EntityName : own;
     }

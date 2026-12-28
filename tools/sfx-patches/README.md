@@ -73,7 +73,7 @@ new sound sits in the mix without a per-group volume:
 | duck hit and death, duck quacks | -18, -21 |
 | item uses, a fire starter's strike and fizzle, plops, plants and other soft sounds, salt, a bellows' return | -21 to -25 |
 | a mob's idle call, a rope's creak | -21 to -24 |
-| world loops (fire, reel, hums) | -23 to -25 |
+| world loops (fire, reel, hums, a wasp; an angry one) | -23 to -25 (-21) |
 | panel open and close | -24 |
 | interface clicks, button press and release | -26, -28 |
 
@@ -93,6 +93,13 @@ run both through `make_patches.py` and `render.py`.
 vowel (the player's grunt and groan, the small animals' squeak) or the script's own resonances (`BILL`, the duck's
 quack). `thud(...)` is a body blow made of band-passed noise with nothing under 100 Hz. Use it instead of a swept
 sine wherever something lands, hits or breaks: the sine under a hit is what makes a clip read as a drum.
+
+A low throat (`moo`) holds and glides a note, so it is cattle at any depth. A reptile must not: `croc` is a saw at 15 to 36 Hz
+whose rate jumps by a third all the time, heard as beats, and `torn` is a scream out of grains of a recorded squeal, each at a
+pitch of its own. Clicks alone (`rattle`) read as a zipper: keep a recorded grunt (`rumble`) under them. Wings (`wings`) are a saw
+with a trembling rate and its fundamental cut, since the harmonics are the buzz; shorter than half a second it needs both pairs
+and the torn air (`burst_of_wings`), or it is a rude noise. `judge` calls a cry the user hated a "monster growl" and a roar they
+like "a riser", so for voices use it only to rule things out.
 
 `modes(...)` is a struck body given as its own partials (the anvil's `IRON` and `ANVIL` tables, measured off
 recordings) where a material preset rings too long or too sweetly: a `bell` or `metal` preset under a hammer is a

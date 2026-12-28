@@ -181,7 +181,7 @@ play (`EntityType.HitSfx`/`DeathSfx`, read through `Mob.HitSoundGroup`/`DeathSou
 `mob_death`, the fleshy default every beast uses; `none` is silence (the wind seed); an unknown group
 warns and uses the default (`EntityLoader.ResolveSfx`). The shared families: `squish` (bugs, crabs, snails, spiders,
 the scorpion), `small_hit`/`small_death` (small animals, birds, frogs, lizards), `fish_hit` (fish, jellyfish, the
-shark), `rock_mob_hit`/`rock_mob_death` (the shardling, magmaborn and cloud golem), `fire_mob_hit`/`fire_mob_death`
+shark), `wasp_hit`/`wasp_death` (the giant wasp), `rock_mob_hit`/`rock_mob_death` (the shardling, magmaborn and cloud golem), `fire_mob_hit`/`fire_mob_death`
 (the fire wisp, the magma elemental), `hit_metal`/`break_metal` (the cinder knight), the Skeleton King's own `skeleton_king_hit` (he dies with the skeletons' `skeleton_death`), the Lost Garden's own (`statue_*`, `thornling_*`, `spitter_*`, `moss_boar_*`, `spore_*`) and `hit_plant`/`break_plant` (the
 corpse bloom, the sporeling); the tumbleweed snaps like dry sticks (`brush_hit`/`brush_death`); the goblin, slime, skeleton, boar, dire boar, crow, duck (`duck_hit`/`duck_death`, quacks) and camel
 (`camel_hit`/`camel_death`, gurgling groans), cow, buffalo (`cow_*`, `buffalo_*`) and the dinosaurs (`jungle_raptor_*`, `pterodactyl_*`, `triceratops_*`) keep their own clips. A new mob
@@ -199,7 +199,7 @@ into `EntityType.Voice`, an `EntityVoice`), every part optional:
 its start or from its timeline `event` (negative is before it). A clip or event the model lacks refuses the file, a group
 without clips warns and stays silent. `Entities/Voices/MobVoices` plays them from the clips the bodies on this side run
 (`EntityAnimator.Action`/`ActionSeconds`/`ActionCount`, never consuming an event), so a client hears its mirrors with nothing
-sent and a server builds none. Voices so far: yeti, frost stalker, frost wisp, vulture, giant scarab, galeraptor, mummy, sky
+sent and a server builds none. Voices so far: giant wasp (its sting), yeti, frost stalker, frost wisp, vulture, giant scarab, galeraptor, mummy, sky
 jellyfish. The older calls (`WildlifeCallSet`, `SkeletonRattle`) are still wired in code; `Audio/WorldVoices` ticks them all.
 
 **Boss music.** An entity file's `music` names a track of `assets/sfx/music` (`EntityType.Music`; an unknown one warns and is
@@ -809,9 +809,9 @@ take a new species from it instead of naming it; adding one means a class (or a 
   `StingStartBlocks` and stings whoever is within `StingReach` at `impact` (`StingDamage` and the `poison` effect for
   `StingPoisonScale` of its time, `Animal.StrikeEffectScale`), then backs off for `BackOffSeconds`. It lets go of one who is
   dead or `LeashBlocks` from its nest and flies home; one that cannot get home within `LostSeconds` fades, and its nest lets it
-  out again. Its buzz is the locusts' clip at a lower pitch, higher and louder from an angry one (`WaspBuzz`, in
-  `WildlifeCallSet`): each side plays its own for the nearest few, the anger read off the mirrored posture
-  (`FlyingAnimal.IsChasing`). Drops wings and stingers, both for flint arrows.
+  out again. Its buzz is a loop held round every wasp (`WaspBuzz`, in `WildlifeCallSet`): `wasp_buzz` about its
+  nest, the harsher, louder `wasp_buzz_angry` from one after somebody, its pitch rising with its speed up to
+  `BuzzDivePitch` in a dive. Each side holds its own, the anger read off the mirrored posture (`FlyingAnimal.IsChasing`). Drops wings and stingers, both for flint arrows.
   **Paper nests** (`Simulation/Nests/WaspNests`, authoritative worlds only). A nest is its heart, the block with the opening,
   whose `waspNest` flag says how many wasps live in it (`wasp_nest` 2, the one-block nest; `wasp_nest_mouth` 5, in the
   `nest` structures two and three blocks across); every other part is `waspNest` 0. Every `NestCheckSeconds` it finds the hearts
@@ -826,8 +826,8 @@ take a new species from it instead of naming it; adding one means a class (or a 
   `visual-examples/giant-wasps.json` (`VOXEL_TIME=147`, a flat test world) films all of it.
 - **The insects' home** (`WorldGen/InsectHome.Contains`): the one predicate for "is this cell in the underground jungle".
   It asks the land itself (`UnderJungleLand.Contains`). Where it is true, most
-  underground wildlife turns are a centipede's or a dragonfly's (`InsectSpawns`), the cave spawner treats the floor like a
-  spider den's (`CaveMobManager.UpdateSpawning`, at least cave tier `HomeCaveTier`), nests hang from ceilings and crowns
+  underground wildlife turns are a centipede's or a dragonfly's (`InsectSpawns`), a cave mob is of at least
+  cave tier `HomeCaveTier` (`CaveMobManager.UpdateSpawning`; spiders are rare and rats absent, see "Dinosaurs" in `realm-mobs.md`), nests hang from ceilings and crowns
   (`WaspNestPlacement`, a pure function of the chunk that never leaves it), and the danger tier is `HomeDangerTier`, beside the
   sandworm. On the surface the centipede is a rare find (`CentipedeSpawnWeight`).
 - **Deer** (`Deer`): watches a player inside `DeerAlertRangeBlocks` (its `alert` clip once), bolts from one inside
