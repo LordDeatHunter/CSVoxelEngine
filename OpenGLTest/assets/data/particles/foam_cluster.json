@@ -1,0 +1,11 @@
+{
+  // A clump of round puffs of white water at the foot of a fall: it churns, comes apart and shrinks away.
+  // Drawn in grays: WaterFoam tints it by the fluid under it.
+  "blend": "solid",
+  "life": [0.8, 1.5],
+  "speed": 0.0,
+  "drag": 2.3,
+  "wind": 0.1,
+  "alpha": 0.5,
+  "lit": true
+}

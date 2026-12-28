@@ -38,6 +38,10 @@ public record ChunkMeshData(List<Vertex> Vertices, List<uint> Indices,
     /// (<c>flow.frays</c>): where it leaves the land and where it ends, or null when there are none.</summary>
     public ushort[]? SprayVents { get; init; }
 
+    /// <summary>The cells where moving water comes down onto flat water and the sides it foams at
+    /// (<see cref="Meshing.FoamFeet"/>), or null when there are none.</summary>
+    public ushort[]? FoamFeet { get; init; }
+
     /// <summary>
     /// Chunk-local points of the flames of the blocks that burn one (<see cref="BlockType.FlamePoints"/>,
     /// already turned to each cell's facing), or null when there are none.

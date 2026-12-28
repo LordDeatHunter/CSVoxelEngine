@@ -1735,6 +1735,12 @@ void main() {
                 if (n < thin * 0.92 - 0.06) discard;
                 white = clamp(0.1 + smoothstep(0.36, 0.68, n) * 0.6 + thin * 0.7, 0.0, 0.94);
             }
+        } else if (fNormal.y > 0.5 && fWaterFlow.z > 0.0) {
+            // Flat water a fall comes down on (the mesher marks its corners falling): foam churns round the foot in hard
+            // patches of the texel grid. The puffs over it are particles (WaterFoam)
+            vec2 q = dist < 64.0 ? (floor(fWorldPos.xz * SnowTexels + 0.001) + 0.5) / SnowTexels : fWorldPos.xz;
+            float churn = fWaterFlow.z * 1.15 - FoamField(q * 1.7, uTime * 5.0);
+            white = 0.35 * step(0.0, churn) + 0.3 * step(0.22, churn);
         }
         // Far water skips the wave/reflection/refraction model below: past the full-detail
         // ring each pixel covers meters of surface, so a geometric-normal fresnel between
