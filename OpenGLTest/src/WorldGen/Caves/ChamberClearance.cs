@@ -1,4 +1,5 @@
 using VoxelEngine.WorldGen.Chambers;
+using VoxelEngine.WorldGen.UnderJungle;
 
 namespace VoxelEngine.WorldGen.Caves;
 
@@ -13,12 +14,13 @@ namespace VoxelEngine.WorldGen.Caves;
 internal static class ChamberClearance
 {
     /// <summary>How many depths a structure tries, its own hashed one first; only that one in a world without chambers,
-    /// which so keeps every site exactly as it was.</summary>
-    internal static int Tries => ChamberCaves.Active ? 6 : 1;
+    /// which so keeps every site exactly as it was (and which has no underground jungle either).</summary>
+    internal static int Tries => ChamberCaves.Active || UnderJungleLand.Active ? 6 : 1;
 
-    /// <summary>Whether any chamber's rooms or passages can open a cell of the inclusive box.</summary>
+    /// <summary>Whether any chamber's rooms or passages, or the underground jungle, can open a cell of the inclusive box.</summary>
     internal static bool Meets(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) =>
-        ChamberCaves.Active && ChamberSites.AnyTouches(new ChamberBox(minX, minY, minZ, maxX, maxY, maxZ));
+        UnderJungleLand.MayTouch(minX, minY, minZ, maxX, maxY, maxZ)
+        || (ChamberCaves.Active && ChamberSites.AnyTouches(new ChamberBox(minX, minY, minZ, maxX, maxY, maxZ)));
 
     /// <summary>
     /// The share (0..1) of a structure's depth range that try <paramref name="attempt"/> takes: the structure's own

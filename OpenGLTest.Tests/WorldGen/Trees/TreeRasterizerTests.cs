@@ -169,10 +169,10 @@ public sealed class TreeRasterizerTests
         return -1;
     }
 
-    private static HashSet<int> TrunkSet(TreeGraph graph)
+    private static HashSet<int> TrunkSet(TreeGraph graph, TreeSpecies species)
     {
         var chain = new List<int>();
-        TreeRasterizer.TrunkChain(graph, chain);
+        TreeRasterizer.TrunkChain(graph, species, chain);
         return chain.ToHashSet();
     }
 
@@ -188,7 +188,7 @@ public sealed class TreeRasterizerTests
             var graph = Grow(species, pos, space);
             var cells = TreeRasterizer.Rasterize(graph, species, space, out var woodCount);
             var wood = WoodByKey(cells, woodCount);
-            var trunk = TrunkSet(graph);
+            var trunk = TrunkSet(graph, species);
 
             for (var i = graph.Count; i < woodCount; i++)
             {

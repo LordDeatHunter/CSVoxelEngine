@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.UnderJungle;
 
 namespace VoxelEngine.WorldGen.Features.Underground;
 
@@ -48,6 +49,8 @@ internal static class CaveLavaLakes
         var y0 = key.Y << Shift;
         var z0 = key.Z << Shift;
         if (y0 > WorldGenerationConfig.LavaMaxY || y0 + Cell <= WorldGenerationConfig.BarrierTopY + 1) return [];
+        // The underground jungle's halls are no cave floors to flood
+        if (UnderJungleLand.MayTouch(x0, y0, z0, x0 + Cell - 1, y0 + Cell - 1, z0 + Cell - 1)) return [];
         var h = SplitMix64.Hash(key.X ^ (key.Y * 0x9E37), key.Z, key.Seed ^ 0x5E83);
         if (SplitMix64.Unit(h, 0) >= Chance(y0 + Cell / 2)) return [];
         var terrain = new CaveTerrainProbe();

@@ -626,12 +626,12 @@ internal sealed class ClientMirror
             _health.Effects.SetMirrorMask(mask);
     }
 
-    /// <summary>A client takes the eye's cave biome the server's status reports (CB-3): the server alone
-    /// reads it, since a client has no seed and its streamed columns carry no surface biome.</summary>
-    internal void ApplyNetworkCaveBiome(CaveBiome biome)
+    /// <summary>A client takes the eye's cave biome and its glow the server's status reports (CB-3): the server alone
+    /// reads them, since a client has no seed and its streamed columns carry no surface biome.</summary>
+    internal void ApplyNetworkCaveBiome(CaveBiome biome, byte glow)
     {
         if (_clientMode)
-            _world.LocalPlayer.MirrorCaveBiome(biome);
+            _world.LocalPlayer.MirrorCaveBiome(biome, glow);
     }
 
     /// <summary>A client shows the climate's gauges and cold hits the server's status reports; the server alone steps

@@ -79,7 +79,7 @@ public sealed class TreeGraph
 
     /// <summary>
     /// How many levels from the root's up hold feature nodes off the root column: 0, or 1 with a buttress (its
-    /// fins), the feature's depth with root flares (their tallest), or <see cref="WorldGenerationConfig.TreePropRootMaxStart"/> + 1 with prop roots (their arches). The
+    /// fins) or sprawling roots, the feature's depth with root flares (their tallest), or <see cref="WorldGenerationConfig.TreePropRootMaxStart"/> + 1 with prop roots (their arches). The
     /// compiler keeps <c>growth.lowestBranchHeight</c> at or above it.
     /// </summary>
     public static int FeatureLevels(TreeSpecies species)
@@ -88,7 +88,7 @@ public sealed class TreeGraph
         for (var f = 0; f < species.Features.Count; f++)
         {
             var name = species.Features[f].Feature.Name;
-            if (name == "buttress") levels = Math.Max(levels, 1);
+            if (name is "buttress" or SprawlingRootsFeature.FeatureName) levels = Math.Max(levels, 1);
             else if (name == RootFlaresFeature.FeatureName) levels = Math.Max(levels, species.Features[f].Depth);
             else if (name == "prop_roots") levels = Math.Max(levels, WorldGenerationConfig.TreePropRootMaxStart + 1);
         }
@@ -173,6 +173,9 @@ public sealed class TreeGraph
                     if (maxShellR > 0 && !TryFloorWideCore(graph, read, species, child, state, maxShellR))
                         return null;
                 }
+                else if (maxShellR > 0 && !feature && species.Logic.LeansTrunk
+                         && !TryFloorWideCore(graph, read, species, child, state, maxShellR))
+                    return null;
             }
         }
 

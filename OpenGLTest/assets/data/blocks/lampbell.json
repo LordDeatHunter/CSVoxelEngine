@@ -1,0 +1,19 @@
+{
+  // A drooping violet flower with a lit throat, one of the underground jungle's bright points (UnderJungleGround). Tile
+  // from tools/generate-under-jungle-art.py (placeholder, USER_TODO.md).
+  "name": "Lampbell",
+  "sfx": "hit_plant",
+  "model": { "parent": "block/cross", "textures": { "cross": "lampbell" } },
+  "emissive": 0.9,
+  "hardness": 0,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "light": { "emission": 7, "passes": true, "natural": true },
+  "needsSupport": true,
+  "blocksSight": false,
+  "replaceableByPlacement": true,
+  "hitbox": { "min": [0.2, 0, 0.2], "max": [0.8, 0.8, 0.8] }
+}

@@ -1,0 +1,9 @@
+{
+  "result": "block/duskfig_trapdoor",
+  "station": "block/workbench",
+  "upgrade": "saw",
+  "count": 2,
+  "ingredients": [
+    { "item": "block/duskfig_planks", "count": 6 }
+  ]
+}

@@ -719,8 +719,12 @@ internal sealed class LocalPlayer
     /// mirrored from the server's status on a client (<see cref="MirrorCaveBiome"/>), plain otherwise.</summary>
     internal CaveBiome EyeCaveBiome { get; private set; }
 
-    /// <summary>A client takes the eye's cave biome the server's status reports.</summary>
-    internal void MirrorCaveBiome(CaveBiome biome) => EyeCaveBiome = biome;
+    /// <summary>How strongly the underground jungle's haze glows at the eye (<c>UnderJungleLand.EyeGlow</c>), from the
+    /// same probe or the same status.</summary>
+    internal byte EyeCaveGlow { get; private set; }
+
+    /// <summary>A client takes the eye's cave biome and its glow the server's status reports.</summary>
+    internal void MirrorCaveBiome(CaveBiome biome, byte glow) => (EyeCaveBiome, EyeCaveGlow) = (biome, glow);
 
     // The eye's surface biome probe, memoized per column (singleplayer only)
     private readonly EyeSurfaceBiomeProbe _surfaceProbe = new();
@@ -755,6 +759,7 @@ internal sealed class LocalPlayer
         // The eye's cave biome (CB-3), even while dead. UpdateHealth never runs on a client or a server, so no
         // worldgen is read there: a client mirrors the byte from its status
         EyeCaveBiome = _caveProbe.Update(chunkManager.WorldSource, Camera.Position);
+        EyeCaveGlow = _caveProbe.Glow;
         EyeSurfaceBiome = _surfaceProbe.Update(chunkManager.WorldSource, Camera.Position);
         if (_spawnSettled && !_hasRespawnEye)
         {

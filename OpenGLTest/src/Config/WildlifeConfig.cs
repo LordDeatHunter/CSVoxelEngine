@@ -708,6 +708,8 @@ public static class WildlifeConfig
     public const float CritterSquashSlackBlocks = 0.3f;
 
     public const float FireflySpawnWeight = 5f;
+    /// <summary>The firefly's weight in the underground jungle, beside the cave bat's.</summary>
+    public const float FireflyUnderJungleSpawnWeight = 12f;
     public const int FireflyGroupMin = 4;
     public const int FireflyGroupMax = 9;
     public const float FireflyHeight = 0.12f;

@@ -38,6 +38,7 @@ using VoxelEngine.WorldGen.Water;
 using VoxelEngine.WorldGen.Structures.Dungeons;
 using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Structures.Citadels;
+using VoxelEngine.WorldGen.UnderJungle;
 using VoxelEngine.WorldGen.Wetlands;
 
 namespace VoxelEngine;
@@ -185,7 +186,7 @@ public static class WorldSeed
         WormCarver.ResetCellCache();
         GroundPoints.ResetCache();
         ExtraDens.Withhold([]);
-        JungleGroves.ResetCache();
+        UnderJungleLand.ResetCache();
         ChamberSites.ResetCache();
         OutpostSites.ResetCache();
         OutpostPlans.ResetCache();

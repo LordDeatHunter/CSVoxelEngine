@@ -204,8 +204,8 @@ internal static class TreeSpeciesCompiler
                     throw Fail(path, $"features[{i}] 'buttress' takes no depth (0), got {depth}.");
                 // Reactive growth recognizes root-level fins by height alone (TreeGraph.FromWorld),
                 // which is only exact while growth never branches off the trunk at the root's level.
-                if (feature.Name == "buttress" && lowestBranch < 1)
-                    throw Fail(path, $"features[{i}] 'buttress' needs growth.lowestBranchHeight of at least 1 "
+                if (feature.Name is "buttress" or SprawlingRootsFeature.FeatureName && lowestBranch < 1)
+                    throw Fail(path, $"features[{i}] '{feature.Name}' needs growth.lowestBranchHeight of at least 1 "
                         + $"(root-level nodes are read back as fins), got {lowestBranch}.");
                 // Likewise prop roots' arches, read back by height up to their highest start
                 if (feature.Name == "prop_roots" && lowestBranch <= WorldGenerationConfig.TreePropRootMaxStart)

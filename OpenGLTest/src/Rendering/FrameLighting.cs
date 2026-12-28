@@ -188,6 +188,8 @@ internal sealed class FrameLighting
     private float _altitudeT;
     // The eased cave biome atmosphere at the eye (CaveClimate, CB-3): fog color and distances, ambient tint
     private CaveAtmosphere _cave = CaveAtmosphere.None;
+    // The eased glow of the underground jungle's haze at the eye (CaveClimate.Glow)
+    private float _caveGlow;
     // The open air at the eye (EyeAtmosphere): the surface biome's own sky, fog and mist and the weather there, eased
     private readonly EyeAtmosphere _air = new();
     // This frame's mist (MistParams.None under water, in lava, in hell and indoors), drawn by ScreenPasses.RenderMist
@@ -225,8 +227,9 @@ internal sealed class FrameLighting
     internal Vector3 Ambient => _ambient;
 
     /// <summary>The linear light the eye's realm layer gives every fragment, sky or no sky: hell's ember glow
-    /// (<see cref="LayerClimate.HellGlow"/>), zero above it.</summary>
-    internal Vector3 RealmGlow => LayerClimate.HellGlow(_hellT);
+    /// (<see cref="LayerClimate.HellGlow"/>), the underground jungle's haze (<see cref="CaveClimate.Glow"/>), zero
+    /// elsewhere.</summary>
+    internal Vector3 RealmGlow => LayerClimate.HellGlow(_hellT) + CaveClimate.Glow(_caveGlow * (1f - _hellT));
 
     /// <summary>The least linear light the wearer of a night vision visor sees anything in (<see cref="NightVision"/>), zero
     /// without them.</summary>
@@ -316,13 +319,14 @@ internal sealed class FrameLighting
     /// it fades the underwater tint in and out. <paramref name="eyeFluid"/> is the fluid it is under: one with an
     /// <c>eyeFog</c> (lava, oil) closes the view in to that color instead of water's blue. <paramref name="eyeCaveBiome"/> is
     /// the cave biome at the eye (<c>World.EyeCaveBiome</c>), whose atmosphere the fog, palette and ambient ease
-    /// toward (<see cref="CaveClimate"/>); plain, the default, leaves them as they were. <paramref name="eyeSurfaceBiome"/>
+    /// toward (<see cref="CaveClimate"/>); plain, the default, leaves them as they were. <paramref name="eyeCaveGlow"/> (0..255) is how strongly the underground
+    /// jungle's haze glows there (<see cref="CaveClimate.Glow"/>). <paramref name="eyeSurfaceBiome"/>
     /// is the surface biome under the eye (<c>World.EyeSurfaceBiome</c>) and <paramref name="weather"/> the world's
     /// weather (<c>World.WeatherNow</c>; clear when null), which the open air around the eye eases toward
     /// (<see cref="EyeAtmosphere"/>).
     /// </summary>
     internal void SetLighting(double time, Camera? camera, IReadOnlyList<PrimedTnt>? primed, bool underwater, ushort eyeFluid,
-        IReadOnlyList<FireLight>? campfires = null, CaveBiome eyeCaveBiome = CaveBiome.Plain,
+        IReadOnlyList<FireLight>? campfires = null, CaveBiome eyeCaveBiome = CaveBiome.Plain, byte eyeCaveGlow = 0,
         Biome eyeSurfaceBiome = Biome.Forest, WeatherState? weather = null)
     {
         // The window clock is the only time source this pass has; clamp the step so a hitch
@@ -422,6 +426,7 @@ internal sealed class FrameLighting
             _hellT = LayerClimate.Ease(_hellT, LayerClimate.HellTarget(camera.RenderEye.Y), dt);
             _altitudeT = LayerClimate.Ease(_altitudeT, LayerClimate.AltitudeTarget(camera.RenderEye.Y), dt);
             _cave = CaveClimate.Ease(_cave, eyeCaveBiome, dt);
+            _caveGlow = MathUtils.Damp(_caveGlow, eyeCaveGlow / 255f, SkyConfig.CaveFogEaseRate, dt);
         }
         // The cave biome's atmosphere (CaveClimate), gated by hell as a safeguard (a hell eye is plain anyway);
         // its ambient tint lands before the wet mix below, so water and lava still win
@@ -733,6 +738,7 @@ internal sealed class FrameLighting
         _hellT = 0f;
         _altitudeT = 0f;
         _cave = CaveAtmosphere.None;
+        _caveGlow = 0f;
         _air.Reset();
         _eyeSkyLight = 1f;
         _eyeDepth = 0f;

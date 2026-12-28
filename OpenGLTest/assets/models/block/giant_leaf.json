@@ -1,0 +1,34 @@
+{
+  // Two crossed sprays of arching leaves, and a broad blade to either side tipped down off their crown.
+  "textures": { "particle": "giant_leaf", "leaves": "giant_leaf", "blade": "giant_leaf_blade" },
+  "elements": [
+    {
+      "from": [0, 0, 8],
+      "to": [16, 16, 8],
+      "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45},
+      "shade": false,
+      "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#leaves"}}
+    },
+    {
+      "from": [0, 0, 8],
+      "to": [16, 16, 8],
+      "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": -45},
+      "shade": false,
+      "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#leaves"}}
+    },
+    {
+      "from": [3, 11, -3],
+      "to": [13, 11, 8],
+      "rotation": {"origin": [8, 11, 8], "axis": "x", "angle": -22.5},
+      "shade": false,
+      "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#blade"}}
+    },
+    {
+      "from": [3, 9, 8],
+      "to": [13, 9, 19],
+      "rotation": {"origin": [8, 9, 8], "axis": "x", "angle": 22.5},
+      "shade": false,
+      "faces": {"up": {"uv": [16, 16, 0, 0], "texture": "#blade"}}
+    }
+  ]
+}

@@ -12,7 +12,7 @@ namespace VoxelEngine.WorldGen.RailTunnels;
 /// The lines between neighboring stations, GL-free and a pure function of the pair and the seed. A link is named by its
 /// lesser cell and a direction (<see cref="KeyOf"/>: +X or +Z), so both ends build the same <see cref="RailPath"/>
 /// from the same port to the same port. <see cref="Feasible"/> judges whether its line can be dug: gentle enough, under
-/// enough ground all the way, and clear of volcanoes, dungeons, spider dens, jungle groves and outpost halls; <see cref="Of"/>
+/// enough ground all the way, and clear of volcanoes, dungeons, spider dens, the underground jungle and outpost halls; <see cref="Of"/>
 /// builds a dug line's spans and samples (<see cref="RailLink"/>), cached per link.
 /// </summary>
 public static class RailLinks
@@ -105,7 +105,7 @@ public static class RailLinks
                 return false;
             // A line never runs under a desert pyramid
             if (PyramidPlacement.Meets(x - by, z - by, x + by, z + by)) return false;
-            if (OutpostSites.NearDen(x, bed, z) || OutpostSites.NearGrove(x, bed, z, 6) || CrossesHall(x, bed, z)) return false;
+            if (OutpostSites.NearDen(x, bed, z) || OutpostSites.NearUnderJungle(x, bed, z, 6) || CrossesHall(x, bed, z)) return false;
         }
         return true;
     }

@@ -9,8 +9,9 @@ public static class MapConfig
 {
     // --- Layer choice (MapLayer, MapLayerSelector) ---
     // Cells above the eye searched for an occluding block: one there means the player is under a roof (a cave, a
-    // house) and the map shows the cave slice at head height instead of the surface
-    public const int RoofProbeCells = 24;
+    // house) and the map shows the cave slice at head height instead of the surface. Taller than any hall of the
+    // underground jungle (UnderJungleConfig.MaxHallHeight and its floor's hollows)
+    public const int RoofProbeCells = 64;
     // The cave slice's top follows the eye in steps of this many cells, so walking a slope rescans it rarely
     public const int CaveSliceStep = 4;
     // Cells above the eye's cell the cave slice starts at (a floor one block up stays visible)

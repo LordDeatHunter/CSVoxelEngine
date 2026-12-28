@@ -50,4 +50,11 @@ public interface IGrowthLogic
     /// stay exact (the tiered logic's drooping arm tips).
     /// </summary>
     bool MayDescend => false;
+
+    /// <summary>
+    /// Whether this logic's thick trunk steps aside as it climbs; false by default, so only the nodes straight over the
+    /// root grow shells (<see cref="Shape.TreeRasterizer.TrunkChain"/>). Where it is true every growth node that is wide
+    /// enough does, whichever column it stands in.
+    /// </summary>
+    bool LeansTrunk => false;
 }
