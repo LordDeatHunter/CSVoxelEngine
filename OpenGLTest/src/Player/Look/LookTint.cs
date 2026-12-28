@@ -47,6 +47,19 @@ public static class LookTint
         return false;
     }
 
+    /// <summary>A mask of <paramref name="pixels"/> (RGBA) that is white where a texel takes the accent and black elsewhere.</summary>
+    public static byte[] AccentMask(ReadOnlySpan<byte> pixels)
+    {
+        var mask = new byte[pixels.Length];
+        for (var i = 0; i + 3 < pixels.Length; i += 4)
+        {
+            var takes = pixels[i + 3] != 0 && pixels[i] == 0 && pixels[i + 1] == 0 && pixels[i + 2] != 0;
+            mask[i] = mask[i + 1] = mask[i + 2] = takes ? byte.MaxValue : (byte)0;
+            mask[i + 3] = byte.MaxValue;
+        }
+        return mask;
+    }
+
     /// <summary>The shade of <paramref name="color"/> a texel of <paramref name="gray"/> shows.</summary>
     public static Rgba Shade(Rgba color, byte gray)
     {

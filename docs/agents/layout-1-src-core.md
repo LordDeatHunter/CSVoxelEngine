@@ -939,6 +939,7 @@ OpenGLTest/
       Lighting/                # the block-light palette, its two-slot tint code and the campfire flicker
         BlockLightPalette.cs   # GL-free 8-slot block-light color palette (slot 0 = the default warm torch color)
         LightFlicker.cs        # GL-free per-cell flicker phase + curve for the campfire point lights
+        NightVision.cs         # the night vision goggles' least light and its fade (uNightVision)
         FireLight.cs           # one dynamic point light: cell, linear color, strength (a held block uses its own light.color and emission)
         FireLightSelection.cs  # which dynamic point lights get the shader's few slots: the ones nearest the eye
         PointLightCull.cs      # drops the fire lights whose range cannot reach anything a view draws, before the upload

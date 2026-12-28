@@ -560,7 +560,7 @@ internal sealed class PlayerSessions
     {
         using var writer = new PacketWriter(NetMessage.PlayerList);
         writer.Write(_state.Players.Count);
-        Span<ushort> worn = stackalloc ushort[VoxelEngine.Config.GearConfig.ArmorSlotCount];
+        Span<ushort> worn = stackalloc ushort[VoxelEngine.Player.ArmorLook.IdCount];
         foreach (var (id, player) in _state.Players)
         {
             writer.Write(id);

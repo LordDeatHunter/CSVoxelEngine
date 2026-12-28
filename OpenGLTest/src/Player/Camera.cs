@@ -176,6 +176,9 @@ public class Camera : IMobTarget
     /// <summary>Whether worn gear clears the view under water (<see cref="GearAbility.ClearWaterSight"/>, the
     /// goggles); set once a frame by the local player, read by the frame's fog.</summary>
     public bool GearWaterSight { get; internal set; }
+    /// <summary>Whether worn gear lets this player see in the dark (<see cref="GearAbility.NightVision"/>, the night vision
+    /// goggles); set once a frame by the local player, read by the frame's light.</summary>
+    public bool GearNightVision { get; internal set; }
     /// <summary>Whether worn gear makes the fire wisps friendly (<see cref="GearAbility.WispFriend"/>, the wisp
     /// charm); set once a frame by the local player, read by the wisps through <see cref="IMobTarget"/>.</summary>
     public bool IsWispFriend { get; internal set; }

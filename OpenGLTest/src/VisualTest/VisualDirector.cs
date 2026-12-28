@@ -659,10 +659,11 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 // gear in parts and, with an action, does what a client would be told: "use" starts that item's timed
                 // use, "letgo" ends it early and "landed" is the server's word that it took effect
                 var held = step.Block is { } name ? ContentRegistry.Require(name) : (ushort)0;
-                var worn = new ushort[GearConfig.ArmorSlotCount];
+                var worn = new ushort[ArmorLook.IdCount];
                 foreach (var part in step.Parts)
-                    if (ItemRegistry.TryGet(ContentRegistry.Require(part)) is GearItem gear && (int)gear.Info.Slot < worn.Length)
-                        worn[(int)gear.Info.Slot] = gear.Id;
+                    if (ItemRegistry.TryGet(ContentRegistry.Require(part)) is GearItem gear)
+                        if (gear.Info.Eyewear != null) worn[ArmorLook.EyewearIndex] = gear.Id;
+                        else if ((int)gear.Info.Slot < GearConfig.ArmorSlotCount) worn[(int)gear.Info.Slot] = gear.Id;
                 var standInId = StandInId + 1 + step.Slot;
                 var standIn = world.RemotePlayers.FirstOrDefault(r => r.Id == standInId) ?? world.AddStandIn(standInId, "Stand-in");
                 if (step.Look is { } character) standIn.Look = character;

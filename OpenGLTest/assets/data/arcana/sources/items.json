@@ -486,6 +486,11 @@
       "water": 8,
       "light": 4
     },
+    "night_vision_goggles": {
+      "light": 12,
+      "mirror": 8,
+      "metal": 4
+    },
     "goggles": {
       "water": 8,
       "mirror": 8,

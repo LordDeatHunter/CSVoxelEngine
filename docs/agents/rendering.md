@@ -297,6 +297,14 @@ room), up to `EyeAdaptMaxExposure` in total darkness. An unknown cell reads as o
 `visual-examples/eye-adaptation.json` (`VOXEL_TIME` 147) films a dark tunnel on
 arrival and adapted, then the over-bright step back outside settling within a couple of seconds.
 
+**Night vision.** With the `night_vision` ability worn (`Camera.GearNightVision`) `FrameLighting` fades `NightVision.Step` in and out over
+`GearConfig.NightVisionFadeSeconds` and uploads `NightVisionLight` as `uNightVision`, the least light anything shows in
+(`GearConfig.NightVisionLight`, a little green; zero without the ability, and then the shader returns the light as it was).
+`NightVision` in `test-fragment.glsl` folds it into a fragment's finished light, and into the water's own, by the root of the sum of the
+squares: the dark is lifted, a lit place hardly changes and no edge shows between them. Everything the world programs draw takes
+it (terrain, far land, water, entities, held items); the sky, the fog and the billboard particles do not. Behind it the eye
+adaptation heads for 1, so a cave is not brightened twice. `visual-examples/eyewear.json` (`VOXEL_TIME` 147 and 1494).
+
 **Realm layer fog.** The eye's height colors the sky around it: below the barrier
 band, in hell, `FrameLighting.SetLighting` eases `_hellT` (`LayerClimate.HellTarget`: exactly 0 at and
 above hell's top, ramped to 1 over `SkyConfig.HellFogRampBlocks` below it; `LayerClimate.Ease` at

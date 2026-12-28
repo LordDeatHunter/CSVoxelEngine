@@ -9,7 +9,7 @@ public static class GearAbilities
     public static readonly GearAbility[] All =
         [GearAbility.AirJump, GearAbility.NoFallDamage, GearAbility.ExtraAir, GearAbility.Magnet,
             GearAbility.BoneShrapnel, GearAbility.ClearWaterSight, GearAbility.WispFriend, GearAbility.LedgeClimb,
-            GearAbility.SpringJump];
+            GearAbility.SpringJump, GearAbility.NightVision];
 
     /// <summary>Parses a JSON ability name (snake_case, case-insensitive, trimmed); false with None when unknown.</summary>
     public static bool TryParse(string? text, out GearAbility ability)
@@ -25,6 +25,7 @@ public static class GearAbilities
             "wisp_friend" => GearAbility.WispFriend,
             "ledge_climb" => GearAbility.LedgeClimb,
             "spring_jump" => GearAbility.SpringJump,
+            "night_vision" => GearAbility.NightVision,
             _ => GearAbility.None,
         };
         return ability != GearAbility.None;
@@ -42,6 +43,7 @@ public static class GearAbilities
         GearAbility.WispFriend => "wisp_friend",
         GearAbility.LedgeClimb => "ledge_climb",
         GearAbility.SpringJump => "spring_jump",
+        GearAbility.NightVision => "night_vision",
         _ => throw new ArgumentOutOfRangeException(nameof(ability), ability, "Not a single ability flag."),
     };
 
@@ -57,6 +59,7 @@ public static class GearAbilities
         GearAbility.WispFriend => "Fire wisps leave you be",
         GearAbility.LedgeClimb => "Climb ledges",
         GearAbility.SpringJump => "Higher jumps, no stamina",
+        GearAbility.NightVision => "See in the dark",
         _ => throw new ArgumentOutOfRangeException(nameof(ability), ability, "Not a single ability flag."),
     };
 }

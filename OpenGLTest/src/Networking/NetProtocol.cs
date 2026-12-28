@@ -844,8 +844,10 @@ public static class NetFraming
     /// 246: electricity. The <see cref="NetMessage.Wires"/> message, the <see cref="NetIntentKind.WireHang"/> and
     /// <see cref="NetIntentKind.WireCut"/> intents, the networks' readings and the batteries' charges at the end of the
     /// works (<see cref="Electricity.ElectricManager"/>), a battery item's charge and the dynamo among the machines; an
-    /// older peer would misread the works and draw no wires.</summary>
-    public const int ProtocolVersion = 246;
+    /// older peer would misread the works and draw no wires.
+    /// 249: a player entry carries the accessory worn on the eyes after the armor, which the others draw in place of the
+    /// character's own eyewear (<see cref="VoxelEngine.Player.ArmorLook"/>); an older peer would misread every entry.</summary>
+    public const int ProtocolVersion = 249;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

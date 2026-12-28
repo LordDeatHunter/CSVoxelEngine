@@ -1,0 +1,9 @@
+{
+  "name": "Night Vision Goggles",
+  "order": 140,
+  "model": true,
+  "color": "#34353D",
+  "accent": "#58C96C",
+  "accentName": "Eyes",
+  "glow": 0.8
+}
