@@ -648,6 +648,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       BubbleParticle.cs        # one underwater billboard of a BubbleProfile (exhaled bubble, vent bubble, mote): rises or sinks, wobbles, pops at the surface
       BubbleProfile.cs         # the look and motion of one bubble family: Exhale, Vent, Mote
       BubbleParticleRenderer.cs # draws every live BubbleParticle as a camera-facing billboard in one dynamic draw
+      Foam/                    # the foam where falls and streams meet flat water (WaterFoam)
       Footprints/              # the footprints walkers leave on soft ground
         FootprintRules.cs      # GL-free: a print's alpha over its life (hold, then fade) and its quad's corners
         FootprintSystem.cs     # the live prints (one per Footsteps footfall, capped, aged, dropped with their block)
@@ -711,6 +712,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       HotMetalQuenchEffects.cs # the steam, spitting droplets and dying sparks where dropped hot metal cooled in water
       WaterScaldEffects.cs     # the steam and hiss of a mob water hurts (MobWater.Scalds: the magmaborn)
       WaterSplash.cs           # GL-free splash rule (droplets by crossing speed) + Track: a body's droplets off the water top
+      Splashes/                # the splash standing where a body fell into any fluid, GL-free
+        BodySplashes.cs        # steps every body's WaterSplashTracker: players, mobs, drops, projectiles, falling cubes, TNT
+        FluidSplash.cs         # one splash: size and life by speed and body, how far sheet, fingers and jet have risen
+        FluidSplashSystem.cs   # the live splashes: spawned by WaterSplash.Track, aged out, capped
+        FluidSplashMesh.cs     # their shape as thrown-fluid quads: the crown, its fingers, the jet's strands, the drops
       WaterRipple.cs           # GL-free: one splash ripple (edge radius, slope and phase by age; wider, longer and steeper for a harder crossing)
       RippleWave.cs            # GL-free twin of test-fragment.glsl's RippleEnvelope/RippleSlopeAt: the wave packet trailing a ripple's edge
       Sprites/                 # particles drawn from animated strips (data/particles, textures/particles), GL-free:
@@ -1048,6 +1054,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GrapplePass.cs         # every player's grappling hook: the textured rope segments and the hook model its item names
         GardenPass.cs          # a Lost Garden's moving gates and vines from their blocks' models, their hearts' pieces, the floating keys
         ChannelPass.cs         # the root channels: turning tiles, the root coming to life, the arrows, and the water in the grooves
+        FluidSplashPass.cs     # draws the standing fluid splashes with the world shader's look of each fluid
         SealSlabPass.cs        # a burial chamber's slab while it slides, each cell from its own block's model
         GliderPass.cs          # every player's open glider, and the local one's shadow
         WhipPass.cs            # every held whip's lash, and the local one's shadow

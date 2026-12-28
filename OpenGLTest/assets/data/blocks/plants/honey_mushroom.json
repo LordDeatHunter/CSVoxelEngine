@@ -1,6 +1,5 @@
 {
   // A cluster of small honey-colored mushrooms on the Lost Garden's floor, with a low warm light. Drops itself.
-  // Placeholder art (USER_TODO.md).
   "name": "Honey Mushroom",
   "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "honey_mushroom" } },

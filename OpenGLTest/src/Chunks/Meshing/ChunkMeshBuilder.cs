@@ -373,7 +373,7 @@ internal static class ChunkMeshBuilder
             Occupancy = ChunkOccupancy.Of(CollectionsMarshal.AsSpan(vertices), CollectionsMarshal.AsSpan(indices),
                 indices.Count - casterIndexCount, solidFaceEnds),
             HotFluidVents = emitter.Vents?.ToArray(), SpringVents = emitter.SpringVents?.ToArray(),
-            SprayVents = emitter.SprayVents?.ToArray(),
+            SprayVents = emitter.SprayVents?.ToArray(), FoamFeet = emitter.FoamFeet?.ToArray(),
             FlamePoints = emitter.Flames?.ToArray(), ChestCells = emitter.Chests?.ToArray(),
             PartCells = wheelHubs.Count == 0 ? emitter.PartCells?.ToArray() : [.. emitter.PartCells ?? [], .. wheelHubs],
             LeftOutClusters = greedy && MeshScratch.Current.LeftOutClusters,

@@ -1874,7 +1874,8 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   keeps `CellMargin` from its cell's edge, so no chunk column ever meets two. A grove is a `LobedOutline` of culms one block
   apart at their thickest (`SparseShare..DenseShare` by a slow wave), lower and thinner toward the edge (`EdgeFade`), cut by
   two crossing families of winding ways `PathHalfWidth` to each side and a glade in the middle, on a floor of `bamboo_litter`
-  that frays into the host's grass. `TreeGenerator.SpeciesAt` grows nothing in one. The stored biome stays the host's:
+  that frays into the host's grass. `tools/generate-bamboo-art.py` wraps fallen leaves across tile edges and uses
+  the same litter over dirt on the sides. `TreeGenerator.SpeciesAt` grows nothing in one. The stored biome stays the host's:
   `BambooGroves.IsGrove(x, z)` (pure, any thread) is the tag the panda's spawn rule and the X overlay's biome name read.
   The `bamboo` block is a culm piece whose state is its form (bare, side leaves, crown) times its place in the cell (five);
   `needsSupport` with a `supportKin` of its own brings everything above a cut down. It splits into a branch and chars into

@@ -11,6 +11,7 @@ ring) instead of fading a square.
   the altar ritual   ritual_tablet, ritual_rune (eight signs, a frame each), ritual_halo and ritual_shock (quarters
                      of a ring), ritual_wave, ritual_seal, soul_mote, soul_wisp, soul_column, soul_flare, bone_dust
   a dead garden boss wither_dust and garden_petal, both in grays the game tints
+  a waterfall's foot  foam_puff, foam_cluster
   the rest           crystal_mote, fungal_spore, metal_glint, static_arc, drift_fluff
 
 Run from the repo root:
@@ -48,6 +49,7 @@ PALETTES = {
     "arc": ("3A5CA8", "5C8CDC", "8CB8F4", "BEDCFC", "EAF6FF"),
     "chaff": ("8E8E8E", "ACACAC", "C8C8C8", "E2E2E2", "F6F6F6", "6E6E6E"),
     "glint": ("C4C4C4", "E0E0E0", "F4F4F4", "FFFFFF", "FFFFFF"),
+    "foam": ("9C9C9C", "BEBEBE", "DADADA", "EEEEEE", "FFFFFF"),
     "fluff": ("7F8A6C", "A0AB88", "C2CBA6", "DDE3C4", "F1F3E2", "66705A"),
 }
 
@@ -769,6 +771,39 @@ def garden_petal(u, t, X, Y):
     return outline(img)
 
 
+def foam_ball(img, X, Y, cx, cy, r):
+    """One round puff of foam: bright where the light falls, shaded underneath, in grays the game tints."""
+    if r < 0.7:
+        return
+    body = disc(X, Y, cx, cy, r)
+    img[body] = D
+    img[body & disc(X, Y, cx - r * 0.12, cy - r * 0.2, r * 0.95)] = M
+    img[body & disc(X, Y, cx - r * 0.2, cy - r * 0.34, r * 0.84)] = L
+    img[body & disc(X, Y, cx - r * 0.26, cy - r * 0.44, r * 0.62)] = W
+
+
+def foam_puff(u, t, X, Y):
+    """A single puff that swells at once, then shrinks to a fleck."""
+    img = blank(16)
+    foam_ball(img, X, Y, 8, 8, (4.6, 6.2, 6.6, 6.2, 5.4, 4.4, 3.2, 2.0)[t])
+    return img
+
+
+# The puffs of a clump, back to front: where they sit, how they part, their radius and the share of the life they last
+CLUMP = [(-5.0, -3.0, 6.0, 0.85), (5.5, -2.0, 5.4, 1.0), (0.5, -6.0, 5.0, 0.75), (-7.0, 4.0, 4.6, 0.95), (1.0, 3.0, 7.0, 0.9),
+         (8.0, 5.0, 4.0, 0.7)]
+
+
+def foam_cluster(u, t, X, Y):
+    """A clump of puffs that swells, comes apart and shrinks, one after another."""
+    img = blank(32)
+    part = 0.8 + 0.55 * ease_out(u)
+    for x, y, r, last in CLUMP:
+        swell = min(1.0, 0.7 + u * 3.0) * max(0.0, 1.0 - max(0.0, u - 0.25) / last)
+        foam_ball(img, X, Y, 16 + x * part, 17 + y * part, r * swell)
+    return img
+
+
 # name: (draw, frame size, frames, palette)
 STRIPS = {
     "air_streak": (air_streak, 64, 6, "air"),
@@ -804,6 +839,8 @@ STRIPS = {
     "drift_fluff": (drift_fluff, 16, 6, "fluff"),
     "wither_dust": (wither_dust, 16, 6, "chaff"),
     "garden_petal": (garden_petal, 16, 6, "chaff"),
+    "foam_puff": (foam_puff, 16, 8, "foam"),
+    "foam_cluster": (foam_cluster, 32, 8, "foam"),
 }
 
 

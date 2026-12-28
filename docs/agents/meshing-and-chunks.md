@@ -27,7 +27,8 @@ submerged face in quarter blocks (`Vertex.EncodeWaterSurface`, 0 on dry terrain)
 that stands in the ground it holds the plant's `StemCode` (`Vertex.IsRooted`, see "Plants move away" in `rendering.md`). On a dry vertex whose normal is off the
 axes (a sloped entity model's face, a facet of a crystal or an ore rock), face code 6 repurposes
 that word for the two bytes of an octahedral normal. `Vertex.SetModelNormal` packs the direction and
-`test-vertex.glsl` unfolds it, in the chunk programs too, with a tangent frame to match. Axis-aligned normals keep codes 0–5. The mesher
+`test-vertex.glsl` unfolds it, in the chunk programs too, with a tangent frame to match; the one fluid vertex
+with that code is a splash's (`Vertex.Thrown`, see "Thrown fluid" in `rendering.md`). Axis-aligned normals keep codes 0–5. The mesher
 gets it from `WaterSurfaceCodes.SubmergedSurfaceCode`, which walks the fluid column in the padded snapshot and
 resolves a column that leaves the snapshot from the build's resolved `ColumnTerrain.WaterLevel`
 (`MeshScratch.Columns`, worldgen or streamed, see "Chunk meshing"); it rides the greedy key

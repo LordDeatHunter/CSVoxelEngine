@@ -67,7 +67,7 @@ internal ref struct VoxelEmitter
     /// <summary>Whether a fluid that mirrors the world (water, <see cref="BlockType.IsWater"/>) was emitted: oil and lava
     /// draw their own surfaces and never sample the planar reflection.</summary>
     internal bool HasMirror;
-    internal List<ushort>? Vents, SpringVents, SprayVents, Chests, PartCells;
+    internal List<ushort>? Vents, SpringVents, SprayVents, FoamFeet, Chests, PartCells;
     internal List<Vector3>? Flames;
 
     // The cells the hot water rule reads, over this snapshot and the chunk below's heaters
@@ -243,6 +243,7 @@ internal ref struct VoxelEmitter
             HasWater = true;
             HasMirror |= BlockType.IsWater(padded[pIdx]);
             if (FluidEmitter.IsSprayVent(padded, paddedState, pIdx)) (SprayVents ??= []).Add((ushort)Idx(x, y, z));
+            if (Meshing.FoamFeet.At(padded, paddedState, pIdx, Idx(x, y, z)) is var foot and not 0) (FoamFeet ??= []).Add(foot);
             if (IsHotFluidVent(padded[pIdx], padded[pIdx + FaceNeighborDelta[4]]))
                 (Vents ??= []).Add((ushort)Idx(x, y, z));
             // A water top a heater (a hot spring's sulfur) keeps hot steams, wherever it stands
