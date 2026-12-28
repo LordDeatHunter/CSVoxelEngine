@@ -451,8 +451,8 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator a
   `garden_dial_top.png` and `garden_pull_knob.png` (same generator).
 - [ ] **Lost Garden great plants, vines and crumbs** — `blocks/garden/garden_great_clover.png`, `garden_great_lily.png`,
   `garden_curtain.png` (nearly opaque, amber specks with a glow mask) and `garden_crumbs.png` (same generator).
-- [ ] **Lost Garden waterfall** — `blocks/garden/restoring_water.png` (tiles in every direction; the shader adds the milk and the
-  moving light), `garden_wet_rock.png`, `garden_pool_bed.png` (glowing pebbles, with a glow mask) and `petrified_key.png` (the
+- [ ] **Lost Garden waterfall** — `blocks/garden/restoring_water.png` (16 frames of 96x96, 3x3 blocks each, from
+  `tools/generate-fluid-textures.py`: petaled rings, whose alpha says where the shader's light shows), `garden_wet_rock.png`, `garden_pool_bed.png` (glowing pebbles, with a glow mask) and `petrified_key.png` (the
   key's stone skin on `models/block/garden_petrified_key.json`), all.
 - [ ] **Turf edges** — the outer eight tiles of the 96x96 sheets `blocks/{garden_turf,petrified_turf,frost_grass}_top.png`
   (what the turf lays on the blocks beside it) and the hanging blades `blocks/{garden_turf,petrified_turf,frost_grass}_side_long.png`
