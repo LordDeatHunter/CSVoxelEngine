@@ -49,6 +49,10 @@ public interface IScenarioUi
     /// <summary>Opens the nearest chest cart's chest, as a right-click on it does; throws when none is in reach.</summary>
     void OpenCartChest();
 
+    /// <summary>Opens the chests of the nearest animal that carries some, as a right-click on them does; throws when none is
+    /// in reach.</summary>
+    void OpenMountChests();
+
     /// <summary>Closes the chest panel.</summary>
     void CloseChest();
 

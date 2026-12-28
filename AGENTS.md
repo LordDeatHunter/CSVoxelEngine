@@ -69,7 +69,7 @@ purpose). When you change code, edit the doc section that owns it (and nothing e
 | Biomes, terrain shape, water bodies, snow, scenery, cave biomes | `biomes.md` | `biome-worldgen` |
 | Realm layers (hell, sky), structures, ruins, buried dungeons, desert pyramids, waystone satellites, spider dens | `layers-and-structures.md` | `biome-worldgen` |
 | Mob base and shared rules, spawn pacing, slime, goblin, wildlife (deer, boar, crow, dragonfly) | `entities.md` | |
-| Hell, sky, cave mobs, flying rules, the volcano dungeon's mobs and Magma Elemental, the desert pyramid's mummies and pharaoh, the Lost Garden's bosses, crawlers (spiders, scorpion) | `realm-mobs.md` | |
+| Hell, sky, cave mobs, flying rules, the volcano dungeon's mobs and Magma Elemental, the desert pyramid's mummies and pharaoh, the Lost Garden's bosses, dinosaurs, crawlers (spiders, scorpion) | `realm-mobs.md` | |
 | Railway: track laying, the graph, carts, riding, drives, saves, the wire, worldgen's entry point | `railway.md` | |
 | Electricity: connectors, poles, hanging wires, networks, shocks, dynamo, motor, batteries, electric furnace, lamps | `electricity.md` | |
 | Skeleton, battle tower, Skeleton King, forest ent, sandworm | `tower-and-bosses.md` | |

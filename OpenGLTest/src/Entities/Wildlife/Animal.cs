@@ -7,6 +7,7 @@ using VoxelEngine.Entities.Posing;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Networking;
 using VoxelEngine.Player.Riding;
+using VoxelEngine.Simulation.Chests;
 
 namespace VoxelEngine.Entities.Wildlife;
 
@@ -43,7 +44,8 @@ public abstract class Animal : RealmMob
         : base(type, position, moveSpeed, spawnIn, flight)
     {
         if (type.Milk != null) Milk = new MilkStore(type.Milk);
-        if (type.Tame != null) _trust = new FoodTrust(type.Tame);
+        // One that eats only once it is worn out is neither wary of food nor won over by the sight of it
+        if (type.Tame is { OnlyWornOut: false }) _trust = new FoodTrust(type.Tame);
         if (Animation.HasClip(SleepClip))
             _sleep = new AnimalSleep(Roll(WildlifeConfig.SleepNightFactorMin, WildlifeConfig.SleepNightFactorMax));
     }
@@ -150,6 +152,10 @@ public abstract class Animal : RealmMob
     /// <c>saddle2</c>, <c>saddle3</c> and on.</summary>
     public static string SaddlePartOf(int seat) => seat == 0 ? SaddlePart : SaddlePart + (seat + 1);
 
+    /// <summary>The rig part the chests a mount carries are modeled as (<see cref="MountSpec.Chests"/>), drawn only while it
+    /// does.</summary>
+    public const string ChestsPart = "chests";
+
     private float _fedCalmSeconds;
     private float _souredSeconds;
 
@@ -202,6 +208,10 @@ public abstract class Animal : RealmMob
 
     /// <summary>Whether it was fed a moment ago, which calms a wild one (a dragonfly does not bite the feeding hand).</summary>
     public bool IsFedCalm => _fedCalmSeconds > 0f;
+
+    /// <summary>Whether a wild one of a kind that eats from no hand (<see cref="TameSpec.OnlyWornOut"/>) lies worn out and
+    /// takes its food now, on either side of the wire. False by default.</summary>
+    public virtual bool IsWornOut => false;
 
     /// <summary>Whether it was hurt lately, which makes a wild one deaf to the food it is shown (it is no lure then).</summary>
     public bool IsSoured => _souredSeconds > 0f;
@@ -360,8 +370,11 @@ public abstract class Animal : RealmMob
     }
 
     /// <summary>Puts back the bond a save recorded.</summary>
-    internal void RestoreBond(string owner, int saddles, bool staying) =>
-        Bond = new TameBond(owner) { Saddles = Math.Min(saddles, Type.Mount?.SeatCount ?? 0), Staying = staying };
+    internal void RestoreBond(string owner, int saddles, bool staying, ChestState? chests = null) =>
+        Bond = new TameBond(owner)
+        {
+            Saddles = Math.Min(saddles, Type.Mount?.SeatCount ?? 0), Staying = staying, Chests = chests,
+        };
 
     /// <summary>A client's mirror takes the server's bond (<see cref="NetBond"/>: flags 0 while wild): its owner,
     /// saddles and riders, and the stamina of a mount this client does not ride in front (that one it ticks itself).</summary>
@@ -407,7 +420,31 @@ public abstract class Animal : RealmMob
     public void Flinch() => KickBody(2f);
 
     /// <inheritdoc />
-    public override Vector3? AimPointFrom(Vector3 from) => IsRidden ? null : base.AimPointFrom(from);
+    public override Vector3? AimPointFrom(Vector3 from) =>
+        IsRidden ? null : BodyBoxes.IsEmpty ? base.AimPointFrom(from) : BoxesNow.Nearest(from);
+
+    /// <summary>The boxes of a body too long or wide for one (<see cref="BodyPart"/>); empty, the default, is the collision
+    /// box alone.</summary>
+    protected virtual ReadOnlySpan<BodyPart> BodyBoxes => default;
+
+    private BodyParts BoxesNow => new(BodyBoxes, Feet, Facing, BodyScale);
+
+    /// <inheritdoc />
+    public override bool OverlapsBox(Vector3 center, float halfExtent) =>
+        BodyBoxes.IsEmpty ? base.OverlapsBox(center, halfExtent) : BoxesNow.Overlap(center, halfExtent);
+
+    /// <inheritdoc />
+    public override bool RayMeetsBody(Vector3 origin, Vector3 direction, float range, float margin, out float t) =>
+        BodyBoxes.IsEmpty
+            ? base.RayMeetsBody(origin, direction, range, margin, out t)
+            : BoxesNow.RayMeets(origin, direction, range, margin, out t);
+
+    /// <inheritdoc />
+    public override int AimPoints(Vector3 from, Vector3 direction, Span<Vector3> into) =>
+        BodyBoxes.IsEmpty || IsRidden ? base.AimPoints(from, direction, into) : BoxesNow.AimPoints(from, direction, into);
+
+    /// <inheritdoc />
+    public override Vector3 PartAt(Vector3 point) => BodyBoxes.IsEmpty ? base.PartAt(point) : BoxesNow.Nearest(point);
 
     /// <summary>Mends <paramref name="hp"/> health, up to its pool.</summary>
     public void Mend(int hp) => Health = Math.Min(MaxHealth, Health + Math.Max(0, hp));
@@ -461,7 +498,7 @@ public abstract class Animal : RealmMob
     private const float SlowestTurnShare = 0.3f;
 
     /// <summary>A frame of a ridden animal: its clocks, clips and lean, never its AI.</summary>
-    public void TickRidden(float deltaTime)
+    public virtual void TickRidden(float deltaTime)
     {
         TickCarried(deltaTime);
         ChooseGait();
@@ -477,12 +514,18 @@ public abstract class Animal : RealmMob
     public override void PosePartsAt(RigSkeleton skeleton, in Matrix4x4 root, Span<Matrix4x4> parts)
     {
         base.PosePartsAt(skeleton, root, parts);
-        // The saddle is part of the model, a part per seat: shrunk to a point unless it is worn, in every pass that poses
-        // the rig
-        if (Type.Mount is not { } mount || Bond is { Saddled: true }) return;
-        for (var seat = 0; seat < mount.SeatCount; seat++)
-            if (skeleton.IndexOf(SaddlePartOf(seat)) is >= 0 and var saddle)
-                parts[saddle] = Matrix4x4.CreateScale(HiddenPartScale) * parts[saddle];
+        // The saddle is part of the model, a part per seat, and so are the chests: shrunk to a point unless worn, in every
+        // pass that poses the rig
+        if (Type.Mount is not { } mount) return;
+        if (mount.Chests != null && Bond is not { CarriesChests: true }) HidePart(skeleton, ChestsPart, parts);
+        if (Bond is { Saddled: true }) return;
+        for (var seat = 0; seat < mount.SeatCount; seat++) HidePart(skeleton, SaddlePartOf(seat), parts);
+    }
+
+    private static void HidePart(RigSkeleton skeleton, string part, Span<Matrix4x4> parts)
+    {
+        if (skeleton.IndexOf(part) is >= 0 and var index)
+            parts[index] = Matrix4x4.CreateScale(HiddenPartScale) * parts[index];
     }
 
     /// <summary>The scale that hides a part by shrinking it about its pivot: far under a pixel, never degenerate.</summary>
@@ -519,7 +562,11 @@ public abstract class Animal : RealmMob
     /// <summary>Puts the locomotion pair an awake animal moves with back, faded in over
     /// <paramref name="blendSeconds"/>: idle and walk by default (a walker then finds its run by itself).</summary>
     protected virtual void ApplyAwakeGait(float blendSeconds) =>
-        Animation.SetGait(EntityAnimator.IdleClip, EntityAnimator.WalkClip, WalkSpeed, blendSeconds);
+        Animation.SetGait(EntityAnimator.IdleClip, WalkGait.Clip, WalkGait.Speed, blendSeconds);
+
+    /// <summary>The clip it goes at when it does not run, and the speed that clip is authored at: its walk by default; a
+    /// hunter creeping up has another.</summary>
+    protected virtual (string Clip, float Speed) WalkGait => (EntityAnimator.WalkClip, WalkSpeed);
 
     /// <summary>Whether something other than a player it heeds keeps it on its feet (a sheep running from a raptor), so
     /// being drowsy does not stop it. False by default.</summary>
@@ -583,6 +630,31 @@ public abstract class Animal : RealmMob
     /// <summary>Whether the animal's whole body is a blow right now (a launched scorchback): the manager then hurts
     /// every player and mob it touches, each once (<see cref="TryClaimRamHit"/>), with <see cref="StrikeDamage"/>.</summary>
     public virtual bool IsRamming => false;
+
+    /// <summary>The middle and the half edge of what of it rams: its whole body by default; a horned head goes before a long
+    /// one.</summary>
+    public virtual (Vector3 Center, float HalfExtent) RamFront => (Position, BodyHalfExtent);
+
+    private string? _voice;
+
+    /// <summary>Has it heard: <paramref name="group"/> sounds where it stands, for everybody near it (the manager takes it
+    /// once a frame, <see cref="TakeVoice"/>). Nothing on a client, whose mirrors hear the server's.</summary>
+    protected void Voice(string group) => _voice = group;
+
+    /// <summary>The sound it made since the last take, or null.</summary>
+    public string? TakeVoice()
+    {
+        var voice = _voice;
+        _voice = null;
+        return voice;
+    }
+
+    /// <summary>Whether its front rider can have it ram (<see cref="TryRam"/>). False by default.</summary>
+    public virtual bool CanRam => false;
+
+    /// <summary>Its rider asks it to ram: whether it does, being rested and up to it. Authoritative side; the rider's own side
+    /// adds the rush (<see cref="Player.Riding.RideSession.Ram"/>).</summary>
+    public virtual bool TryRam() => false;
 
     /// <summary>True the first time <paramref name="victim"/> is touched during the current ram, so one lunge
     /// hits a body once however long they overlap. Never for a species that does not ram.</summary>
@@ -739,12 +811,21 @@ public abstract class Animal : RealmMob
         if (running == _running) return;
 
         _running = running;
-        Animation.SetGait(EntityAnimator.IdleClip, running ? run : EntityAnimator.WalkClip, running ? RunSpeed : WalkSpeed);
+        Animation.SetGait(EntityAnimator.IdleClip, running ? run : WalkGait.Clip, running ? RunSpeed : WalkGait.Speed);
         if (running && IdleActionPlaying) Animation.CutAction();
     }
 
     /// <summary>Whether the animal moves in its run gait right now.</summary>
     public bool IsRunning => _running;
+
+    /// <summary>The death of a body whose own clip lays it down: it lies where it fell and shrinks away at the very end, in
+    /// place of the shared fall backward (<see cref="RiggedMob.ShapeEffect"/>).</summary>
+    protected Matrix4x4 ShrinkAway(Vector3 feet) =>
+        ScaledAt(feet, MathF.Max(0.001f, 1f - MathUtils.EaseInCubic(MathUtils.InverseLerp(0.8f, 1f, DeathProgress))));
+
+    /// <summary>The body scaled about its <paramref name="feet"/>.</summary>
+    protected static Matrix4x4 ScaledAt(Vector3 feet, float scale) =>
+        Matrix4x4.CreateTranslation(-feet) * Matrix4x4.CreateScale(scale) * Matrix4x4.CreateTranslation(feet);
 
     /// <summary>A uniform roll in <paramref name="min"/>..<paramref name="max"/>, for the idle habits' timers.</summary>
     protected static float Roll(float min, float max) => MathUtils.Lerp(min, max, Random.Shared.NextSingle());

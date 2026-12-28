@@ -481,6 +481,14 @@ internal sealed class LeftClickAction
         var held = HeldItem();
         var player = LocalPlayer.LocalContext();
 
+        // The front rider of a mount that rams has it ram
+        if (justPressed && _world.Rides.TryRamLocal())
+        {
+            StopBreaking();
+            _awaitRelease = true;
+            return;
+        }
+
         // A cart nearer than the block and the track takes a fresh press, whatever is in hand
         if (justPressed && StrikeCart(player))
         {

@@ -371,6 +371,24 @@ public static class SfxLibrary
     /// <summary>Group played ambiently from time to time by a buffalo near the camera: a deep grumble.</summary>
     public const string BuffaloAmbientGroup = "buffalo_ambient";
 
+    /// <summary>Group of a raptor's call: two rising barks and a trill, which its pack answers.</summary>
+    public const string RaptorCallGroup = "raptor_call";
+
+    /// <summary>Group of a pterodactyl's call from its perch or its circle: a hoarse, falling cry.</summary>
+    public const string PterodactylCallGroup = "pterodactyl_call";
+
+    /// <summary>Group of a pterodactyl starting its dive: a long shriek.</summary>
+    public const string PterodactylDiveGroup = "pterodactyl_dive";
+
+    /// <summary>Group played ambiently from time to time by a triceratops near the camera: a low, breathy rumble.</summary>
+    public const string TriceratopsAmbientGroup = "triceratops_ambient";
+
+    /// <summary>Group of a triceratops losing its temper, charging and ramming: a deep bellow.</summary>
+    public const string TriceratopsRoarGroup = "triceratops_roar";
+
+    /// <summary>Group of a triceratops' footfall, over the sound of the ground it treads: a dull thud.</summary>
+    public const string TriceratopsStepGroup = "triceratops_step";
+
     /// <summary>Group played ambiently from time to time by a boar near the camera.</summary>
     public const string BoarAmbientGroup = "boar_ambient";
 

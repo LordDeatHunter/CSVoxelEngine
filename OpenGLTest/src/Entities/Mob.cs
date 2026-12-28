@@ -354,6 +354,9 @@ public abstract class Mob
         return taken;
     }
 
+    /// <summary>The sound of its own footfall over that of the ground it treads (a heavy body's thud), null for none.</summary>
+    public virtual string? FootfallSfx => null;
+
     private readonly MobInterest _interest = new();
     private Vector3 _wanderGoal;
     private float _wanderTimer;

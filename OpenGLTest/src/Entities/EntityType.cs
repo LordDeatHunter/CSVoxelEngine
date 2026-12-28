@@ -113,6 +113,10 @@ public sealed class EntityType
     /// <see cref="MobCaps.AllowsMiniboss"/> gates; false by default.</summary>
     public bool IsMiniboss { get; init; }
 
+    /// <summary>Whether the kind is a dinosaur (the entity file's <c>dinosaur</c>): its natural spawns are decided in
+    /// <c>Simulation.Dinosaurs.DinosaurSpawns</c>; false by default.</summary>
+    public bool IsDinosaur { get; init; }
+
     /// <summary>Sound group of a hit that lands on this kind without killing it (the entity file's <c>hitSfx</c>),
     /// null for silence.</summary>
     public string? HitSfx { get; init; }

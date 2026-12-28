@@ -94,7 +94,7 @@ internal sealed class ServerBroadcasts
         var stamina = animal.Stamina;
         var flags = (byte)(bond.NetFlags | (stamina?.IsExhausted == true ? Entities.Taming.TameBond.ExhaustedBit : 0));
         return new NetBond(flags, ownerId, (byte)bond.Saddles, riders, stamina?.Fraction ?? 1f, bond.Owner,
-            animal.Milk?.Share ?? 1f);
+            animal.Milk?.Share ?? 1f, bond.ChestId);
     }
 
     internal void BroadcastEntities()

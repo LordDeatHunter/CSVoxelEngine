@@ -777,6 +777,50 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   (`VOXEL_TIME=147`) films both in halls of plain blocks, `garden-boss-moves.json` the leaf sway, the barrage, the wave's
   warning ring, the leap and the kick with its wave, `garden-boss-deaths.json` both ends.
 
+### Dinosaurs
+
+Three kinds of the jungle below, `Entities/Dinosaurs/` on the wild animals' base (`Animal`, rows of `WildlifeSpecies`; budgets,
+saves, mirrors and taming as in "Wildlife" in `entities.md`), home tier 2, tuning in `RaptorConfig`, `PterodactylConfig` and
+`TriceratopsConfig`. Which kinds are dinosaurs is data: the entity file's `"dinosaur": true` (`EntityType.IsDinosaur`). All drop
+`raw_dinosaur_meat` (a campfire makes `cooked_dinosaur_meat`, a drying rack dried meat) and `hide`. Each is hit in parts:
+`Animal.BodyBoxes`, a list of `BodyPart` boxes turned with the body, which the aim, the hits and the shoves read instead of the
+one collision box.
+
+- **Raptor** (`Raptor`, hp 120, hostile, two blocks tall, faster than a player): hunts in packs of 3 to 5.
+  `Simulation/Dinosaurs/RaptorPacks` is the pack: every `BriefSeconds` it gathers the raptors within `PackRangeBlocks` of one
+  another, picks the prey and hands every member a `PackOrder`. They creep up (`stalk`, the posture byte's bit 1) until one is
+  within `OpenRangeBlocks`, one is hurt or `StalkSeconds` pass, then ring the prey: some **hold** its eyes and call (the others
+  answer), some wait at its **flanks**, and one at a time, from behind where the prey looks, crouches (the tell) and **leaps**
+  (`IsRamming`, the shared `WildlifeManager.Ram`), then falls back. Any of them bites whoever comes within reach. One with no
+  packmate in range is `Alone`: it runs and bites only when cornered. The pack keeps no state but what its raptors carry.
+- **Pterodactyl** (`Pterodactyl`, hp 90, hostile, a `FlyingAnimal` with a span of five): glides circles under the ceiling. Its
+  collision box is the trunk alone, so **`WingRoom` keeps the wings out of the rock**: a circle is flown only when every point of
+  it and the way there have room, the arc ahead is looked at again as it flies, and with no room for any it hovers. It rests on
+  ledges, pillars and tree tops (`PerchSearch.Ledge`); with none near it stays up (`FlyingAnimal.StayUp`) and never sits on the
+  floor. **The dive** starts only when the whole way down and out again is clear for the span (`HasRoomToDive`: a player beside a
+  wall or under a tree is left alone), with a shriek; anything in the way turns it into the pull-up. Posture bits 4 (diving) and
+  8 (circling) beside the flyer's two.
+- **Triceratops** (`Triceratops`, hp 420, neutral, three blocks tall and six long, in twos and threes): grazes and minds nobody
+  until it is hurt or somebody stands within `CrowdRangeBlocks` for `CrowdSeconds` (a sneaking one may come twice as near). Then it
+  paws the ground (`windup`, whose `release` fixes the direction) and **charges** in a line nothing turns; near by it gores. A
+  charge into rock, metal or a trunk at its full thickness (`CrashesAt`: as high as its head, so not a ledge or a thin tree)
+  **dazes** it (hits count `DazedDamageFactor`), and after `WearMin..Max` crashes it is **worn out** for `WornOutSeconds`
+  (posture bit 1): only then it takes food (`tame.onlyWornOut`, see "Taming and mounts" in `entities.md`). Unfed, one more crash
+  wears it out again. Its footfalls play `triceratops_step` over the ground's own sound (`Mob.FootfallSfx`).
+
+**Voices** go out from the side that simulates (`Animal.Voice`, taken by `WildlifeManager`), so every client hears them:
+`raptor_call`, `pterodactyl_call`, `pterodactyl_dive`, `triceratops_roar`; only the triceratops' `triceratops_ambient` is each
+client's own (`WildlifeCallSet`). They are synthesized in `tools/sfx-patches`.
+
+**Spawns** (`Simulation/Dinosaurs/DinosaurSpawns`, `DinosaurSpawnConfig`): a share of the underground wildlife turns looks for open,
+level, dry floor out of everybody's sight, **`Choose` decides which dinosaur comes** (the one place for it, so what replaces some of
+them belongs there), and its group is set down: never a second group of a kind within `CrowdRadiusBlocks`, never more than
+`MaxNearby` of them all. Where they live is one predicate, `DinosaurSpawns.IsJungleBelowFloor`, which is **false everywhere until
+the world has the jungle below**: until then they come only from the `spawn` op, `/spawn` and DevStudio.
+
+Tests: `DinosaurTests` (one core rule each), `TamingTests` (the chests of a mount). `visual-examples/dinosaurs.json`
+(`VOXEL_TIME=147`, flat test world) films all three, a pack hunt, dives, a charge into a wall and a ride.
+
 ### Mob guards
 
 Any rigged mob whose entity file names a `guard` (CB-7, CB-11, CB-12) raises one: `EntityLoader.ParseGuard` maps

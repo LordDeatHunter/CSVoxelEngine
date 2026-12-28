@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Entities.Dinosaurs;
 using VoxelEngine.Entities.Wildlife.Sky;
 
 namespace VoxelEngine.Entities.Wildlife;
@@ -81,6 +82,9 @@ public enum WildlifeKind : byte
     ShrineFox = 69,
     Buffalo = 70,
     Cow = 71,
+    Raptor = 72,
+    Pterodactyl = 73,
+    Triceratops = 74,
 }
 
 /// <summary>
@@ -209,6 +213,15 @@ public static class WildlifeSpecies
             ShrineFoxConfig.Height, ShrineFoxConfig.HalfExtent),
         Charger(Boar.BuffaloName, WildlifeKind.Buffalo, WildlifeConfig.BuffaloGroupMin, WildlifeConfig.BuffaloGroupMax),
         Grazer(Deer.CowName, WildlifeKind.Cow, WildlifeConfig.CowGroupMin, WildlifeConfig.CowGroupMax),
+        new(Raptor.EntityName, (t, p, s) => new Raptor(t, p, s), Raptor.ValidateContent,
+            RaptorConfig.Height, RaptorConfig.HalfExtent, HostileCap: true,
+            GroupMin: DinosaurSpawnConfig.RaptorPackMin, GroupMax: DinosaurSpawnConfig.RaptorPackMax),
+        new(Pterodactyl.EntityName, (t, p, s) => new Pterodactyl(t, p, s), Pterodactyl.ValidateContent,
+            PterodactylConfig.Height, PterodactylConfig.HalfExtent, Flies: true, HostileCap: true,
+            GroupMin: DinosaurSpawnConfig.PterodactylMin, GroupMax: DinosaurSpawnConfig.PterodactylMax),
+        new(Triceratops.EntityName, (t, p, s) => new Triceratops(t, p, s), Triceratops.ValidateContent,
+            TriceratopsConfig.Height, TriceratopsConfig.HalfExtent,
+            GroupMin: DinosaurSpawnConfig.TriceratopsMin, GroupMax: DinosaurSpawnConfig.TriceratopsMax),
     ];
 
     private static WildlifeSpeciesInfo Charger(string name, WildlifeKind kind, int groupMin = 1, int groupMax = 1) =>

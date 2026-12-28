@@ -153,10 +153,11 @@ internal sealed class RightClickAction
         if (outcome is RightClickOutcome.Rail or RightClickOutcome.Wire) IsHoldSpent = true;
         // A cast on yourself is one cast a press, even of a held heart: a held button does not stream it
         if (outcome is RightClickOutcome.Cast or RightClickOutcome.CastCharge && _castOnSelf) IsHoldSpent = true;
-        // A saddle on or off, or a seat taken, happens once a press: a held button repeating it would put the saddle
+        // A saddle or chests on or off, or a seat taken, happens once a press: a held button repeating it would put the saddle
         // that just came off straight back on
         if (outcome == RightClickOutcome.Station && Taming.LastUse is MobUseKind.Saddle or MobUseKind.Unsaddle
-                or MobUseKind.RefuseRidden or MobUseKind.Mount)
+                or MobUseKind.RefuseRidden or MobUseKind.Mount or MobUseKind.Pack or MobUseKind.Unpack or MobUseKind.RefusePacked
+                or MobUseKind.OpenChests or MobUseKind.RefuseFierce)
             IsHoldSpent = true;
         if (outcome == RightClickOutcome.Station && (Dummy.Taken || Shear.Claimed)) IsHoldSpent = true;
         // A crouched click works a station once a press: a repeat would take out what the press put in, or go on to spin a

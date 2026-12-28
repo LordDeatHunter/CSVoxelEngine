@@ -4,12 +4,14 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
+using VoxelEngine.Entities.Dinosaurs;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Riding;
+using VoxelEngine.Simulation.Chests;
 using VoxelEngine.WorldGen;
 using Xunit;
 
@@ -149,6 +151,70 @@ public sealed class MountServerTests : IDisposable
     {
         player.Position = eye;
         Intent(client, WorldIntent.Use(eye, Vector3.Normalize(camel.Position - eye), null));
+    }
+
+    [Fact]
+    public void TheChestsOfAMountAreItsOwnersAndSpillTheirLoadOnceAndItsRamSparesPlayersAndPets()
+    {
+        using var ana = Connect("Ana");
+        using var bo = Connect("Bo");
+        var (anaPlayer, boPlayer) = (PlayerOf(ana), PlayerOf(bo));
+        var feetY = MathF.Floor(anaPlayer.Position.Y - Camera.EyeHeight);
+        var at = new Vector3(MathF.Floor(anaPlayer.Position.X) + 6.5f, feetY, MathF.Floor(anaPlayer.Position.Z) + 0.5f);
+        var chunks = _world.GetChunkManager();
+        TickUntil(() => chunks.ChunkAt((int)at.X, (int)at.Y - 1, (int)at.Z) != null, "the mount's chunk never loaded");
+        Animal Put(string name, Vector3 feet)
+        {
+            Assert.True(_world.SpawnEntity(name, feet));
+            return _world.Mobs.OfType<Animal>().Last(m => m.Type.Name == name);
+        }
+        var mount = Put(Triceratops.EntityName, at);
+        mount.Tame("Ana");
+        mount.Bond!.Saddles = 1;
+        mount.Bond.Chests = new ChestState(mount.Type.Mount!.Chests!.Slots);
+        var target = ChestTarget.OfMount(mount.Bond.ChestId);
+        var hide = ContentRegistry.RequireItem("hide").Id;
+
+        // Ana's open is granted, a stranger's is not
+        anaPlayer.Position = mount.Position + new Vector3(-3f, 0.6f, 0f);
+        boPlayer.Position = mount.Position + new Vector3(-3f, 0.6f, 2f);
+        Send(ana, NetMessage.ChestOpen, w => ChestNetCodec.WriteOpen(w, target));
+        Send(bo, NetMessage.ChestOpen, w => ChestNetCodec.WriteOpen(w, target));
+        TickUntil(() => anaPlayer.OpenChest != null, "the owner's chests never opened");
+        for (var i = 0; i < 20; i++) Tick(0.02);
+        Assert.Null(boPlayer.OpenChest);
+
+        anaPlayer.Inventory.Add(hide, 20);
+        Send(ana, NetMessage.ChestMove, w => ChestNetCodec.WriteMove(w, ChestMove.DepositStack(hide, 0)));
+        TickUntil(() => !mount.Bond.Chests.IsEmpty, "the hides never went in");
+        Assert.Equal(0, anaPlayer.Inventory.CountFor(hide));
+
+        // Ridden, it rams the wild animal before it, and neither the player nor the pet beside that one
+        var ahead = mount.FacingDirection;
+        var side = new Vector3(-ahead.Z, 0f, ahead.X);
+        var wild = Put(Deer.CowName, mount.Feet + ahead * 3f);
+        var pet = Put(Deer.CowName, mount.Feet + ahead * 3f + side * 0.8f);
+        pet.Tame("Bo");
+        ClickAt(ana, anaPlayer, mount, mount.Position - ahead * 3f + new Vector3(0f, 0.6f, 0f));
+        TickUntil(() => mount.IsRidden, "the owner's click never seated it");
+        boPlayer.Position = mount.Feet + ahead * 3f - side * 0.8f + new Vector3(0f, Camera.EyeHeight, 0f);
+        var health = boPlayer.Health;
+        Intent(ana, WorldIntent.MountRam(anaPlayer.Position, ahead));
+        TickUntil(() => wild.IsDying || wild.Health < wild.MaxHealth, "the ram struck nothing");
+        for (var i = 0; i < 10; i++) Tick(0.02);
+        Assert.Equal(pet.MaxHealth, pet.Health);
+        Assert.Equal(health, boPlayer.Health);
+
+        // It dies with the screen open: the load lies there once, and nothing comes out of the screen after it
+        Intent(ana, WorldIntent.Dismount(anaPlayer.Position, ahead));
+        TickUntil(() => !mount.IsRidden, "the dismount never unseated the rider");
+        anaPlayer.Position = boPlayer.Position = mount.Position + new Vector3(0f, 0.6f, 60f);
+        mount.TakeDamage(mount.MaxHealth * 10);
+        Send(ana, NetMessage.ChestMove, w => ChestNetCodec.WriteMove(w, ChestMove.Withdraw(0, 20)));
+        TickUntil(() => !_world.Mobs.Contains(mount), "the dead mount never went");
+        Assert.Equal(0, anaPlayer.Inventory.CountFor(hide));
+        Assert.InRange(_world.Drops.CountOf(hide), 20, 20 + 6);
+        Assert.Equal(1, _world.Drops.CountOf(mount.Type.Mount.Chests.Item));
     }
 
     [Fact]

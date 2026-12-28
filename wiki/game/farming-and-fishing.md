@@ -86,6 +86,7 @@ Several creatures can be tamed. Hold out their food and right-click them with it
 | [Mountain goat](/game/mobs/mountain_goat) | [bark](/game/items/bark), an [apple](/game/items/apple) or barley | mountains, taiga | no, but it gives a little milk |
 | [Mouse](/game/mobs/mouse) | [cheese](/game/items/cheese) or a [soft slice](/game/items/soft_cheese_slice) | forest, taiga, steppe, savanna | no, but it fetches |
 | [Dragonfly](/game/mobs/dragonfly) | any raw meat of a land animal | by water in warm and wet land, all over the jungle | flies, seats one |
+| [Triceratops](/game/mobs/triceratops) | fruit or grain, once it is [worn out](#a-triceratops) | the jungle deep below | slow and sturdy, rams, carries chests, seats two |
 | [Sky manta](/game/mobs/sky_manta) | [jellyfish gel](/game/items/jellyfish_gel) | between the sky islands | flies fast in wide turns, seats two |
 
 A wild animal that sees its food in your hand stops and watches you for a few seconds. Stand still or sneak: walk or run at it
@@ -125,6 +126,13 @@ Mice bolt from everybody, but not from cheese: hold some out, or drop a piece an
 anything. Told to follow, it runs about near you and brings you what lies around. It leaves alone what you threw away and what
 lies by other players.
 
+### A triceratops
+
+It takes nothing from your hand while it has any fight left. Hurt it or crowd it, stand in front of rock or a thick tree and step
+aside when it charges: it cannot turn, and the crash dazes it. After two or three crashes it lies there worn out for a quarter of a
+minute. Feed it then: an [apple](/game/items/apple), half a [coconut](/game/items/coconut_half), papyrus, millet, wheat or barley. If it
+gets up again, one more crash is enough.
+
 ### Riding
 
 You need a [saddle](/game/items/saddle), which cannot be crafted: look in spider dens, goblin hideouts, underground ruins,
@@ -135,5 +143,8 @@ battle towers and volcano dungeons.
 - Mounts have their own stamina. A tired camel walks, and a tired dragonfly sinks until it lands.
 - A sky manta flies where its nose points, so begin a turn early. Above the clouds it goes as high as you like, below them it
   stays near the ground. Only climbing tires it. You can get off only where there is ground beside or under it.
+- Left click makes a triceratops ram whatever stands in front of it. It never hurts players or tame animals.
+- Right-click a tame triceratops with a [chest](/game/blocks/wooden_chest) to load it with a pair. Click the chests to open them. A
+  crouched right click takes them off once they are empty.
 - In multiplayer the members of your [group](/game/map-and-quests#groups) may ride it too. Anyone else can only sit behind
   somebody.

@@ -408,7 +408,12 @@ internal sealed class WorldPersistence
         }
         spawned.RestoreState(mob.Health ?? spawned.MaxHealth, mob.Facing ?? 0f, ToVector(mob.Velocity));
         if (mob.Tame is { } tame && spawned is Animal animal)
-            animal.RestoreBond(tame.Owner ?? "", tame.SaddleCount(), tame.Stay);
+        {
+            var lost = new List<string>();
+            animal.RestoreBond(tame.Owner ?? "", tame.SaddleCount(), tame.Stay,
+                tame.Chests is { } chests ? ChestSaveCodec.Import(chests, lost) : null);
+            if (lost.Count > 0) Log.Warn($"A mount's chests held content that no longer exists: {string.Join(", ", lost)}");
+        }
         if (mob.Milk is { } milk) (spawned as Animal)?.Milk?.Restore(milk);
         if (mob.Habit is { } habit) (spawned as Animal)?.RestoreHabit(habit);
         if (mob.Dps is { } dps && spawned is TrainingDummy dummy) dummy.Meter.Hold(dps);

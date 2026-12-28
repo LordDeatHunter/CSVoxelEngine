@@ -119,7 +119,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window), only 
                                #   TestIsolationTraitTests keeps the seed collection and its trait in step
   DevStudio/                   # what DevStudio writes back to disk (quests, display blocks), a machine preview's state
   Entities/                    # shared mob rules (caps, targets, restore, drops, projectiles) and one folder per family: CaveMobs/,
-                               #   Crawlers/, Dummies/, Ents/, GardenMobs/, Goblins/, Hazards/, PyramidMobs/, Sandworms/, Slimes/,
+                               #   Crawlers/, Dinosaurs/, Dummies/, Ents/, GardenMobs/, Goblins/, Hazards/, PyramidMobs/, Sandworms/, Slimes/,
                                #   Taming/, TowerMobs/, Wildlife/; *FightRig are the boss fights' stages
   Farming/                     # crops
   Graphics/                    # the chunk draw shader's contract, whole models; Vulkan/ (every GL entry point the game calls has its
@@ -188,6 +188,9 @@ tools/                                # asset generators: models, animation clip
   calm-sky-flora-tiles.py             # one-time palette swap that calmed the sky oak, crystal and apple leaves and the crystal log
   generate-livestock-models.py        # deterministic cow and buffalo .bbmodels (rigs, clips, embedded skins)
   generate-livestock-item-sprites.py  # deterministic beef, buffalo meat, dried meat and cheese icons, and the cheese and milk tiles
+  generate-dinosaur-models.py         # deterministic raptor, pterodactyl and triceratops .bbmodels; dinosaur_kit.py (shapes and skins)
+                                      #   and dinosaur_clips.py (their clips) are its parts; USER_TODO.md
+  generate-dinosaur-item-sprites.py   # raw and cooked dinosaur meat; USER_TODO.md
   sky_building_kit.py                 # the sky people's shared ramps (stone, timber, bark, slate, plaster, paper, bronze) and tile helpers
   generate-sky-stone-tiles.py         # cobbled skystone, skystone bricks, carved skystone and skystone tiles; USER_TODO.md
   generate-windcedar-art.py           # the windcedar's log, leaves, planks, beam, door, ladder, carved panel and cone; USER_TODO.md

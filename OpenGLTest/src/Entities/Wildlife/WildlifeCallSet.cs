@@ -6,7 +6,7 @@ using VoxelEngine.Config;
 namespace VoxelEngine.Entities.Wildlife;
 
 /// <summary>The ambient calls the wildlife makes: the crows' caw, the ducks' quacks, the boars' and dire boars' grunts,
-/// the camels' groans, the cows' moos and the buffaloes' grumbling.</summary>
+/// the camels' groans, the cows' moos, the buffaloes' grumbling and the triceratops' rumble.</summary>
 internal static class WildlifeCallSet
 {
     /// <summary>One <see cref="WildlifeCalls"/> per calling species, each on its own timer.</summary>
@@ -26,5 +26,7 @@ internal static class WildlifeCallSet
             AudioConfig.CattleCallMinSeconds, AudioConfig.CattleCallMaxSeconds),
         new(play, random, WildlifeKind.Buffalo, SfxLibrary.BuffaloAmbientGroup, AudioConfig.CattleCallRangeBlocks,
             AudioConfig.CattleCallMinSeconds, AudioConfig.CattleCallMaxSeconds),
+        new(play, random, WildlifeKind.Triceratops, SfxLibrary.TriceratopsAmbientGroup, AudioConfig.TriceratopsCallRangeBlocks,
+            AudioConfig.TriceratopsCallMinSeconds, AudioConfig.TriceratopsCallMaxSeconds),
     ];
 }

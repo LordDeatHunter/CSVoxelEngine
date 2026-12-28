@@ -1,0 +1,7 @@
+{
+  // Raw Dinosaur Meat roasted on a lit campfire.
+  "input": "item/raw_dinosaur_meat",
+  "result": "item/cooked_dinosaur_meat",
+  "count": 1,
+  "cookSeconds": 14
+}

@@ -861,8 +861,12 @@ public static class NetFraming
     /// 254: den maps. The inventory snapshot carries the spider dens the player marked (<c>InventoryData.DenMarks</c>); an
     /// older client would never show a den's mark.
     /// 255: each piece on a drying rack carries the salt rubbed into it (<see cref="Simulation.Drying.RackPeg.Catalyst"/>), and
-    /// the works no longer hold the timers of aging cheeses; an older peer would misread the works.</summary>
-    public const int ProtocolVersion = 255;
+    /// the works no longer hold the timers of aging cheeses; an older peer would misread the works.
+    /// 262: the dinosaurs (<see cref="NetEntityKind.Raptor"/>, <see cref="NetEntityKind.Pterodactyl"/>,
+    /// <see cref="NetEntityKind.Triceratops"/>). A tamed animal's <see cref="NetBond"/> ends with what the chests it carries are
+    /// called, a chest message names a cart, a mount or a cell (<see cref="ChestNetCodec"/>), and a rider's
+    /// <see cref="NetIntentKind.MountRam"/> asks the mount to ram; an older peer would misread every tamed animal.</summary>
+    public const int ProtocolVersion = 262;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

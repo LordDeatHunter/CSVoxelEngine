@@ -325,6 +325,16 @@
       "blood": 8,
       "void": 4
     },
+    "mob/pterodactyl": {
+      "air": 16,
+      "time": 8,
+      "hunger": 4
+    },
+    "mob/raptor": {
+      "hunger": 16,
+      "time": 8,
+      "blood": 4
+    },
     "mob/salmon": {
       "water": 12,
       "time": 4
@@ -447,6 +457,10 @@
     "mob/squirrel": {
       "growth": 8,
       "air": 4
+    },
+    "mob/triceratops": {
+      "earth": 20,
+      "time": 12
     },
     "mob/trout": {
       "water": 12

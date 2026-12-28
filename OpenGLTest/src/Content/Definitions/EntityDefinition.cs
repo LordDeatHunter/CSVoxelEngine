@@ -106,6 +106,9 @@ public sealed class EntityDefinition
     /// (<see cref="Entities.MobCaps.AllowsMiniboss"/>). Omitted is false.</summary>
     public bool Miniboss { get; set; }
 
+    /// <summary>Whether this is a dinosaur (<see cref="Entities.EntityType.IsDinosaur"/>). Omitted is false.</summary>
+    public bool Dinosaur { get; set; }
+
     /// <summary>Sound group played when a hit lands on this entity without killing it. Omitted:
     /// <see cref="Audio.SfxLibrary.MobHitGroup"/>; <c>"none"</c> is silence; an unknown group warns and falls back
     /// to the default.</summary>
@@ -205,6 +208,10 @@ public sealed class EntityDefinition
 
         /// <summary>A wild one comes for its food on the ground (<see cref="Entities.Taming.TameSpec.EatsOffGround"/>).</summary>
         public bool? EatsOffGround { get; set; }
+
+        /// <summary>It eats from nobody's hand until it has worn itself out
+        /// (<see cref="Entities.Taming.TameSpec.OnlyWornOut"/>).</summary>
+        public bool? OnlyWornOut { get; set; }
     }
 
     public sealed class MountDefinition
@@ -241,6 +248,24 @@ public sealed class EntityDefinition
 
         /// <summary>How much further back and higher the shoulder camera stands, in blocks: two numbers.</summary>
         public float[]? View { get; set; }
+
+        /// <summary>The chests it can be given to carry; absent, it carries none.</summary>
+        public MountChestDefinition? Chests { get; set; }
+    }
+
+    /// <summary>A mount's <c>chests</c> object (<see cref="Entities.Taming.MountChestSpec"/>).</summary>
+    public sealed class MountChestDefinition
+    {
+        /// <summary>The chest block put on it (<c>block/wooden_chest</c>), given back when it is taken off.</summary>
+        public string? Item { get; set; }
+
+        /// <summary>How many slots they hold between them.</summary>
+        public int? Slots { get; set; }
+
+        /// <summary>The middle of the chest on its right side and its size, each three numbers in model units; the other hangs
+        /// opposite.</summary>
+        public float[]? At { get; set; }
+        public float[]? Size { get; set; }
     }
 
     /// <summary>A mount's <c>stamina</c> object (<see cref="Entities.Taming.MountStaminaSpec"/>).</summary>

@@ -35,9 +35,10 @@ public enum MountKind : byte
 /// <param name="OpenSky">Whether its ceiling ends over the clouds (<see cref="TamingConfig.OpenSkyY"/>).</param>
 /// <param name="ViewPull">How much further back (X) and higher (Y) the shoulder camera stands behind a rider of so big a
 /// body, in blocks.</param>
+/// <param name="Chests">The chests it can be given to carry, or null for a kind that carries none.</param>
 public sealed record MountSpec(MountKind Kind, IReadOnlyList<Vector3> Seats, float Speed, float WalkSpeed, float JumpSpeed,
     float ClimbSpeed, float StepUp, float SwimFactor, float CeilingBlocks, MountStaminaSpec Stamina, RiderPose Pose,
-    float TurnRate = 0f, bool OpenSky = false, Vector2 ViewPull = default)
+    float TurnRate = 0f, bool OpenSky = false, Vector2 ViewPull = default, MountChestSpec? Chests = null)
 {
     /// <summary>The most seats a mount may have (<see cref="TameBond"/> keeps a rider per seat).</summary>
     public const int MaxSeats = 4;

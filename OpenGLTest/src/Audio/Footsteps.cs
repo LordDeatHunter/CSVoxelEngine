@@ -71,6 +71,7 @@ public sealed class Footsteps
             if (!GroundDust.TryFindSurface(chunks, feet, mob.BodyHalfExtent, out var cell, out var blockId)) continue;
 
             if (BlockType.StepSfxOf(blockId) is { } group) sounds.PlayAt(group, feet);
+            if (mob.FootfallSfx is { } tread) sounds.PlayAt(tread, feet);
             var heading = new Vector2(-System.MathF.Sin(mob.Facing), -System.MathF.Cos(mob.Facing));
             FootfallTaken?.Invoke(new FootfallEvent(feet, heading, cell, blockId, (mob.FootfallCount & 1) == 0 ? -1 : 1));
         }

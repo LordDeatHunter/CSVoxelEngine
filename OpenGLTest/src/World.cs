@@ -928,6 +928,7 @@ public class World
             Railway = new Railway.RailwaySystem(this, _chunkManager, Power, clientMode, serverMode);
             Electricity = new Electricity.ElectricitySystem(this, _chunkManager, Power, _kilns, clientMode, serverMode);
             RightClick.Taming.Mount = Rides.TryMount;
+            if (_wildlife != null) _wildlife.RiderStrike = Rides.StrikeForRider;
             Caster = new SpellCaster(this, clientMode);
             StaffTips = new Magic.Tip.StaffTips(this);
             ClientMirror = new ClientMirror(this, _chunkManager, _dropManager, _tntManager, _falling, _slimes, _goblins, _hellMobs,

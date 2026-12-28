@@ -1,0 +1,14 @@
+{
+  "name": "Raptor",
+  "description": "Hunts the jungle below in packs of three to five. One leaps while the others hold your eyes.",
+  "lore": "They creep up, spread out and call to one another. The one you do not look at is the one that jumps. Break the pack: the last raptor standing runs.",
+  "hitSfx": "raptor_hit",
+  "deathSfx": "raptor_death",
+  // Two blocks tall and faster than a player (Raptor, RaptorConfig); the pack's hunt is told by RaptorPacks, one leaps at a
+  // time from behind its prey. Alone it runs
+  "dinosaur": true,
+  "homeTier": 2,
+  "hp": 120,
+  "loot": "raptor",
+  "model": "assets/models/entity/raptor.bbmodel"
+}
