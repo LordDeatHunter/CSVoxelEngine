@@ -211,7 +211,7 @@ public sealed class GiantWasp : FlyingAnimal
         if (_backOff > 0f)
             Fly(BackOffSpot(target.Eye), chasing: true, MoveFactor, deltaTime, chunks, faceGoal: false);
         else if (_dive > 0f || Animation.IsPlaying(StingClip))
-            Fly(ChestOf(target.Eye), chasing: true, WaspConfig.DiveSpeedFactor * MoveFactor, deltaTime, chunks);
+            Fly(StingSpot(target.Eye), chasing: true, WaspConfig.DiveSpeedFactor * MoveFactor, deltaTime, chunks, faceGoal: false);
         else
             Fly(CircleSpot(target.Eye, deltaTime), chasing: true, MoveFactor, deltaTime, chunks, faceGoal: false);
     }
@@ -231,6 +231,14 @@ public sealed class GiantWasp : FlyingAnimal
 
         var angle = MathF.Atan2(Position.Z - eye.Z, Position.X - eye.X) + _circleSide * WaspConfig.CircleLeadRadians;
         return eye + new Vector3(MathF.Cos(angle) * _circleBlocks, HoverHeight, MathF.Sin(angle) * _circleBlocks);
+    }
+
+    // Short of the chest on its own side, so it stings from in front of somebody's eyes and not from inside them
+    private Vector3 StingSpot(Vector3 eye)
+    {
+        var away = new Vector3(Position.X - eye.X, 0f, Position.Z - eye.Z);
+        away = away.LengthSquared() > 1e-4f ? Vector3.Normalize(away) : -Forward;
+        return ChestOf(eye) + away * WaspConfig.StingStandOffBlocks;
     }
 
     private Vector3 BackOffSpot(Vector3 eye)

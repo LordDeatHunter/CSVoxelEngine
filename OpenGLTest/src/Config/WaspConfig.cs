@@ -30,7 +30,7 @@ public static class WaspConfig
 
     // --- The sting. Angry it circles CircleMin..MaxBlocks off, leading by CircleLeadRadians (it turns round when
     // something held it up for CircleBlockedSeconds); its cooldown over and the line clear within DiveRangeBlocks, it
-    // dives at the chest at DiveSpeedFactor for at most DiveSeconds, starts its sting within StingStartBlocks and hits whoever
+    // dives at DiveSpeedFactor for at most DiveSeconds to StingStandOffBlocks short of the chest, starts its sting within StingStartBlocks and hits whoever
     // is within StingReach at the impact, then backs off for BackOffSeconds. ---
     public const float CircleMinBlocks = 3.2f;
     public const float CircleMaxBlocks = 5f;
@@ -42,6 +42,7 @@ public static class WaspConfig
     public const float DiveSeconds = 1.4f;
     public const float MissedDiveCooldownSeconds = 1f;
     public const float StingStartBlocks = 2.6f;
+    public const float StingStandOffBlocks = 1.3f;
     public const float StingReach = 1.8f;
     public const int StingDamage = 18;
     // Of the poison effect's own time: a short one
