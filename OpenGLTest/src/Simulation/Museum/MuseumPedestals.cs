@@ -78,7 +78,8 @@ public sealed class MuseumPedestals(ChunkManager chunks, FluidManager fluids)
         foreach (var at in touched)
             if (chunks.Chunks.TryGetValue(at, out var chunk))
                 chunk.RemeshAfterBatchEdit(chunks);
-        TakeDown(pedestal.Type, pedestal.Anchor, pedestal.Facing, drops, pedestal.Anchor);
+        // Over the plinth, whose own cells may stand yet: a drop inside a block could not be reached
+        TakeDown(pedestal.Type, pedestal.Anchor, pedestal.Facing, drops, pedestal.Anchor + Vector3.UnitY);
     }
 
     /// <summary>The pedestal one of whose cells, of the plinth or of the space over it, is <paramref name="cell"/>.</summary>

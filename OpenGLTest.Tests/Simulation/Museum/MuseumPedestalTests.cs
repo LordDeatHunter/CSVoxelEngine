@@ -98,15 +98,17 @@ public sealed class MuseumPedestalTests : IDisposable
     {
         foreach (var part in Raptor.Parts.Take(3)) Assert.True(Pedestals.TrySet(Standing, part));
         if (blasted)
-            // Cells gone with no player and no hook, as a blast takes them
-            foreach (var cell in Small.Multiblock!.CellsAt(0))
-                _world.Set((int)_anchor.X + cell.X, (int)_anchor.Y + cell.Y, (int)_anchor.Z + cell.Z, BlockType.Air);
+            // A cell gone with no player and no hook, as a blast takes it; the rest of the plinth stands
+            _world.Set((int)_anchor.X + 1, (int)_anchor.Y, (int)_anchor.Z + 1, BlockType.Air);
         else
             _world.Break((int)_anchor.X + 1, (int)_anchor.Y, (int)_anchor.Z + 1);
         for (var i = 0; i < 3; i++) Pedestals.Update(MuseumConfig.SweepSeconds, _world.World.DropSpawner);
 
         Assert.Empty(Pedestals.Standing);
         for (var i = 0; i < Raptor.Parts.Length; i++) Assert.Equal(i < 3 ? 1 : 0, Dropped(Raptor.Parts[i]));
+        // None inside a block, where nobody could pick it up
+        Assert.All(_world.World.Drops, drop => Assert.Equal(BlockType.Air,
+            _world.IdAt((int)MathF.Floor(drop.Position.X), (int)MathF.Floor(drop.Position.Y), (int)MathF.Floor(drop.Position.Z))));
         Assert.All(Space, cell => Assert.Equal(BlockType.Air, _world.IdAt((int)cell.X, (int)cell.Y, (int)cell.Z)));
     }
 

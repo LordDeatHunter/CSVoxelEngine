@@ -2,13 +2,13 @@
   // Fossils in the rock (docs/agents/biomes.md, "Fossils"): VOXEL_SEED=1337 (the default), VOXEL_TIME=147, about three minutes, on natural
   // terrain because worldgen lays them. Shots land in visual/fossil-find/, each a second time through the night vision goggles.
   // skull: a T-rex's at (3547, -100, 993), its snout to the south. ribs: a triceratops' at (3551, -96, 1090). small: a raptor's
-  // skull at (3584, -99, 1035). mined: the fossil block at its snout, (3547, -98, 996), broken with an iron pickaxe, its parts dropped.
+  // skull at (3584, -99, 1035).
   // desert: a small skull in the foot of a butte at (4200, 17, -1002), looking west (VOXEL_TIME=780 shows it by day).
   "output": "visual/fossil-find",
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
-    { "op": "teleport", "pos": [3550.5, -96.5, 1002.5], "yaw": -110, "pitch": -12 },
+    { "op": "teleport", "pos": [3547.5, -95, 1000.5], "yaw": -90, "pitch": -22 },
     { "op": "wait", "seconds": 25 },
     { "op": "screenshot", "name": "skull", "hideHud": true },
     { "op": "teleport", "pos": [3554.5, -91.5, 1097.5], "yaw": -115, "pitch": -28 },
@@ -23,18 +23,10 @@
     { "op": "teleport", "pos": [3554.5, -91.5, 1097.5], "yaw": -115, "pitch": -28 },
     { "op": "wait", "seconds": 15 },
     { "op": "screenshot", "name": "ribs_goggles", "hideHud": true },
-    { "op": "teleport", "pos": [3550.5, -96.5, 1002.5], "yaw": -110, "pitch": -12 },
+    { "op": "teleport", "pos": [3547.5, -95, 1000.5], "yaw": -90, "pitch": -22 },
     { "op": "wait", "seconds": 15 },
     { "op": "screenshot", "name": "skull_goggles", "hideHud": true },
-    { "op": "creative", "on": false },
-    { "op": "give", "block": "item/iron_pickaxe", "select": true },
-    { "op": "teleport", "pos": [3547.5, -97.5, 999.3], "yaw": -90, "pitch": 0 },
-    { "op": "mine", "seconds": 6 },
-    { "op": "wait", "seconds": 1 },
-    { "op": "screenshot", "name": "mined", "hideHud": true },
-    { "op": "creative", "on": true },
-    { "op": "fly", "on": true },
-    { "op": "teleport", "pos": [4192.5, 21.5, -998.5], "yaw": -22, "pitch": -15 },
+    { "op": "teleport", "pos": [4193.5, 21, -1001.5], "yaw": 0, "pitch": -22 },
     { "op": "wait", "seconds": 25 },
     { "op": "screenshot", "name": "desert", "hideHud": true }
   ]
