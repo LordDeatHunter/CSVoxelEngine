@@ -1,0 +1,17 @@
+{
+  // Shrine stone carved with a mask, a feathered serpent and a stepped spiral, one carving to a side, so a frieze of them runs on
+  // in turn. Site-locked like the plain stone.
+  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
+  "name": "Carved Shrine Stone",
+  "model": {
+    "parent": "block/cube",
+    "textures": {
+      "north": "shrine_stone_face", "south": "shrine_stone_face", "west": "shrine_stone_serpent",
+      "east": "shrine_stone_serpent", "up": "shrine_tile", "down": "shrine_tile"
+    }
+  },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true
+}

@@ -1,0 +1,25 @@
+{
+  // An offering bowl of a shrine's puzzle room, the stones in it its state byte (0 to 12). A use passes one stone on to the next
+  // bowl round, a crouched use to the one before it, and when every bowl holds what its tablet asks the doors open
+  // (Simulation/Shrines). Site-locked. Models from the same generator.
+  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
+  "name": "Offering Bowl",
+  "description": "[Right-click] passes a stone to the next bowl, crouched to the one before.",
+  "model": "block/shrine_bowl_0",
+  "stages": [ "block/shrine_bowl_0", "block/shrine_bowl_1", "block/shrine_bowl_2", "block/shrine_bowl_3", "block/shrine_bowl_4", "block/shrine_bowl_5", "block/shrine_bowl_6", "block/shrine_bowl_7", "block/shrine_bowl_8", "block/shrine_bowl_9", "block/shrine_bowl_10", "block/shrine_bowl_11", "block/shrine_bowl_12" ],
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.1875, 0, 0.1875], "max": [0.8125, 0.125, 0.8125] },
+    { "min": [0.3125, 0.125, 0.3125], "max": [0.6875, 0.5, 0.6875] },
+    { "min": [0, 0.5, 0.0625], "max": [1, 0.8125, 0.9375] }
+  ],
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true,
+  "hasItem": false,
+  "loot": "shrine_rubble"
+}

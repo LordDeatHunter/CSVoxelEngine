@@ -1,0 +1,24 @@
+{
+  // The upper half of the Serpent Waystone (waystone_jungle.json names it as its upperHalf): never held, dropping nothing of its own,
+  // and a right-click opens the waystone below it. It shares the lower half's facing and site lock, as a two-cell block must.
+  "name": "Serpent Waystone",
+  "model": { "parent": "block/waystone_jungle_upper", "textures": { "stone": "waystone_jungle_stone", "runes": "waystone_jungle_runes_upper" } },
+  "emissive": { "strength": 1.5, "tiles": ["waystone_jungle_runes_upper"] },
+  "facing": "horizontal",
+  "hardness": 30,
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "light": { "emission": 7, "color": [70, 240, 190] },
+  "castsAO": false,
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.1875, 0.0, 0.3125], "max": [0.8125, 0.5625, 0.6875] },
+    { "min": [0.0625, 0.5625, 0.25], "max": [0.9375, 0.75, 0.75] },
+    { "min": [0.25, 0.75, 0.3125], "max": [0.75, 0.875, 0.6875] },
+    { "min": [0.375, 0.875, 0.375], "max": [0.625, 1.0, 0.625] }
+  ]
+}

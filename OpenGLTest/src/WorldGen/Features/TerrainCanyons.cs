@@ -34,27 +34,7 @@ internal static class TerrainCanyons
     internal static int CutDepth(int x, int z, int height, int waterLevel, float oceanWeight,
         float waterFade)
     {
-        if (waterFade <= 0f || height <= WorldGenerationConfig.SeaLevel + WorldGenerationConfig.CanyonMinFloorAboveSea)
-            return 0;
-        var support = SupportAt(x, z, oceanWeight) * waterFade;
-        if (support <= 0f) return 0;
-        var ridge = RidgeAt(x, z);
-        if (ridge >= WorldGenerationConfig.CanyonOuterRidge) return 0;
-
-        // The slow mask field sets a nearly level floor; the ridged channel's narrow core
-        // reads that floor, while its continuous terraced sides return to the original height.
-        var maskNoise = TerrainNoise.CanyonMaskNoise.GetNoise(x, z);
-        var floor = WorldGenerationConfig.SeaLevel + WorldGenerationConfig.CanyonMinFloorAboveSea
-            + 20f * (0.5f + 0.5f * maskNoise);
-        floor = MathF.Max(floor, height - WorldGenerationConfig.CanyonMaxDepth);
-        if (height - floor < 1f) return 0;
-        var wall = MathUtils.SmoothStep(WorldGenerationConfig.CanyonFloorRidge,
-            WorldGenerationConfig.CanyonOuterRidge, ridge);
-        var rise = MathUtils.Terrace(wall * (height - floor),
-            WorldGenerationConfig.CanyonWallStepHeight, 1f - WorldGenerationConfig.CanyonWallRiserShare);
-        var target = floor + rise;
-        target = MathUtils.Lerp(target, height, MathUtils.SmoothStep(0.85f, 1f, wall));
-        var cut = (int)MathF.Floor(MathF.Max(0f, (height - target) * support));
+        var cut = DepthUnheld(x, z, height, oceanWeight, waterFade);
         if (cut <= 0) return 0;
 
         // Oasis and spring ponds assign their own water levels in Compute. They do not
@@ -79,6 +59,33 @@ internal static class TerrainCanyons
         if (water != WaterBodies.NoWater)
             dryFloor = Math.Max(dryFloor, water + WorldGenerationConfig.CanyonWaterBankMargin);
         return Math.Min(cut, Math.Max(0, height - dryFloor));
+    }
+
+    /// <summary>The cut the noises alone would make, before any water or site holds it off: never less than
+    /// <see cref="CutDepth"/>, and safe to ask in the verdict of a site the canyons keep off.</summary>
+    internal static int DepthUnheld(int x, int z, int height, float oceanWeight, float waterFade)
+    {
+        if (waterFade <= 0f || height <= WorldGenerationConfig.SeaLevel + WorldGenerationConfig.CanyonMinFloorAboveSea)
+            return 0;
+        var support = SupportAt(x, z, oceanWeight) * waterFade;
+        if (support <= 0f) return 0;
+        var ridge = RidgeAt(x, z);
+        if (ridge >= WorldGenerationConfig.CanyonOuterRidge) return 0;
+
+        // The slow mask field sets a nearly level floor; the ridged channel's narrow core
+        // reads that floor, while its continuous terraced sides return to the original height.
+        var maskNoise = TerrainNoise.CanyonMaskNoise.GetNoise(x, z);
+        var floor = WorldGenerationConfig.SeaLevel + WorldGenerationConfig.CanyonMinFloorAboveSea
+            + 20f * (0.5f + 0.5f * maskNoise);
+        floor = MathF.Max(floor, height - WorldGenerationConfig.CanyonMaxDepth);
+        if (height - floor < 1f) return 0;
+        var wall = MathUtils.SmoothStep(WorldGenerationConfig.CanyonFloorRidge,
+            WorldGenerationConfig.CanyonOuterRidge, ridge);
+        var rise = MathUtils.Terrace(wall * (height - floor),
+            WorldGenerationConfig.CanyonWallStepHeight, 1f - WorldGenerationConfig.CanyonWallRiserShare);
+        var target = floor + rise;
+        target = MathUtils.Lerp(target, height, MathUtils.SmoothStep(0.85f, 1f, wall));
+        return (int)MathF.Floor(MathF.Max(0f, (height - target) * support));
     }
 
     private static bool TouchesFeatureWater(int x, int z)

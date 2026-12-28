@@ -1,0 +1,10 @@
+{
+  // Shrine stone split by roots. Site-locked like the plain stone.
+  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
+  "name": "Cracked Shrine Stone",
+  "model": { "parent": "block/cube_all", "textures": { "all": "shrine_stone_cracked" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true
+}

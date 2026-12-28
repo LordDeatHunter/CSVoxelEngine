@@ -182,6 +182,8 @@ internal sealed class WorldgenStageTimer
         Shipwrecks,
         /// <summary>PyramidPlacement.Stamp, the desert pyramids (Dynamic only).</summary>
         Pyramids,
+        /// <summary>JungleShrinePlacement.Stamp, the jungle shrines and the ways down under them (Dynamic only).</summary>
+        JungleShrines,
         /// <summary>CloudPatchGenerator.Stamp.</summary>
         Clouds,
         /// <summary>CloudSeaGenerator.Stamp.</summary>

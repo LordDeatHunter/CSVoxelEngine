@@ -1,4 +1,5 @@
 using VoxelEngine.WorldGen.Chambers;
+using VoxelEngine.WorldGen.Shrines;
 using VoxelEngine.WorldGen.UnderJungle;
 
 namespace VoxelEngine.WorldGen.Caves;
@@ -17,9 +18,11 @@ internal static class ChamberClearance
     /// which so keeps every site exactly as it was (and which has no underground jungle either).</summary>
     internal static int Tries => ChamberCaves.Active || UnderJungleLand.Active ? 6 : 1;
 
-    /// <summary>Whether any chamber's rooms or passages, or the underground jungle, can open a cell of the inclusive box.</summary>
+    /// <summary>Whether any chamber's rooms or passages, or the underground jungle, can open a cell of the inclusive box, or a
+    /// jungle shrine's way down lies in it.</summary>
     internal static bool Meets(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) =>
         UnderJungleLand.MayTouch(minX, minY, minZ, maxX, maxY, maxZ)
+        || JungleShrinePlacement.Meets(minX, minY, minZ, maxX, maxY, maxZ)
         || (ChamberCaves.Active && ChamberSites.AnyTouches(new ChamberBox(minX, minY, minZ, maxX, maxY, maxZ)));
 
     /// <summary>

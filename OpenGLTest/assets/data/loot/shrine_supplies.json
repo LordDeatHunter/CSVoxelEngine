@@ -1,0 +1,28 @@
+{
+  // The everyday part of every jungle shrine chest, nested by shrine_room and shrine_treasure: offerings of the jungle's
+  // food and the seeds of what grows there.
+  "pools": [
+    {
+      "rolls": { "min": 2, "max": 3 },
+      "entries": [
+        { "item": "item/duskfig", "weight": 4, "count": { "min": 2, "max": 5 } },
+        { "item": "item/roasted_taro", "weight": 3, "count": { "min": 1, "max": 3 } },
+        { "item": "item/coconut", "weight": 3, "count": { "min": 1, "max": 3 } },
+        { "item": "item/wasp_honey", "weight": 2, "count": { "min": 1, "max": 2 } },
+        { "item": "item/bandage", "weight": 2, "count": { "min": 1, "max": 2 } },
+        { "item": "item/flint_arrow", "weight": 2, "count": { "min": 4, "max": 10 } }
+      ]
+    },
+    {
+      "rolls": { "min": 1, "max": 2 },
+      "entries": [
+        { "item": "item/rubber_tree_seed", "weight": 3, "count": { "min": 1, "max": 3 } },
+        { "item": "item/taro_root", "weight": 3, "count": { "min": 1, "max": 4 } },
+        { "item": "item/vine", "weight": 2, "count": { "min": 2, "max": 6 } },
+        { "item": "item/cotton_seeds", "weight": 2, "count": { "min": 1, "max": 4 } }
+      ]
+    },
+    // The small chance of a den map that every underground chest has (den_map)
+    { "rolls": 1, "entries": [ { "table": "den_map" } ] }
+  ]
+}

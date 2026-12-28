@@ -1,0 +1,36 @@
+{
+  // The one treasure chest of a jungle shrine, behind the door its bowls open (tier 1): gold and gems always, a piece for the
+  // arcana, a trinket of rare to epic quality, and very rarely the giant banana peel, which nothing else holds.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "shrine_supplies" } ] },
+    { "rolls": 1, "entries": [ { "item": "item/gold_ingot", "count": { "min": 4, "max": 7 } } ] },
+    {
+      "rolls": 2,
+      "entries": [
+        { "item": "block/jade_crystal", "weight": 4, "count": { "min": 1, "max": 3 } },
+        { "item": "block/sapphire_crystal", "weight": 2, "count": { "min": 1, "max": 2 } },
+        { "item": "block/amethyst_crystal", "weight": 2, "count": { "min": 1, "max": 2 } }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/orb_growth", "weight": 3 },
+        { "item": "item/orb_earth", "weight": 2 },
+        { "item": "item/orb_water", "weight": 2 },
+        { "item": "item/orb_empty", "weight": 2, "count": { "min": 1, "max": 2 } },
+        { "item": "item/focus_ring", "weight": 1, "rarity": { "min": "rare", "max": "epic" } }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/gold_ring", "rarity": { "min": "rare", "max": "epic" } },
+        { "item": "item/feather_charm", "rarity": { "min": "rare", "max": "epic" } },
+        { "item": "item/amulet_of_vigor", "rarity": { "min": "rare", "max": "epic" } }
+      ]
+    },
+    { "chance": 0.35, "rolls": 1, "entries": [ { "table": "rings_jungle" } ] },
+    { "chance": 0.04, "rolls": 1, "entries": [ { "item": "item/giant_banana_peel" } ] }
+  ]
+}
