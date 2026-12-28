@@ -1,0 +1,12 @@
+{
+  // Graphite: flaky seams in the rock of the scorchlands alone (BiomeOres.Graphite), Dynamic worlds only. Drops the graphite
+  // itself (loot/graphite_ore.json), nothing to crush or melt. Placeholder tile (USER_TODO.md).
+  "name": "Graphite Ore",
+  "model": { "parent": "block/cube_all", "textures": { "all": "graphite_ore" } },
+  "rocks": "graphite_ore_rocks",
+  "material": { "metallic": 0.3, "roughness": 0.5, "normalStrength": 1.0 },
+  "sfx": "hit_rock",
+  "hardness": 34,
+  "requiresTool": true,
+  "tools": { "pickaxe": 3 }
+}

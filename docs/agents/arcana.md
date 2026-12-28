@@ -227,10 +227,10 @@ longer hold.
 
 ## Orbs
 
-The orb items ship as plain items in `assets/data/items/`: `orb_empty`, `orb_<aspect>` for all 27 aspects (base and
+The orb items ship as plain items in `assets/data/items/orbs/`: `orb_empty`, `orb_<aspect>` for all 27 aspects (base and
 fused), `greater_orb_empty` and `greater_orb_<aspect>` for the 17 base aspects (no greater fused orb exists: a circle
 that needs one is refused for missing orbs, outside creative). The filled ones glow (`emissive`) through their masks in
-`textures/items_emissive/`, which the loader finds by sprite name. The art comes from `tools/generate-arcana-orbs.py`
+`textures/items_emissive/`, which the loader finds by sprite name. The art comes
 (see "Arcana art" in `spells-and-effects.md`). `OrbItem` names them and gives the capacity (`OrbCapacity`,
 `GreaterOrbCapacity`).
 
@@ -258,8 +258,8 @@ so a full misc pool still binds: the empties land in the room the filled orbs fr
 
 ## The Codex Arcana
 
-The book of the new magic (`items/codex_arcana.json`, `use.action: "codex"`, crafted by hand from a Field Guide, 2 leather, 2 bark
-and a feather; quest `quests/codex_arcana.json`). Flat it is the hand-drawn Codex Arcana sprite (`textures/items/codex_arcana.png`,
+The book of the new magic (`items/tools/codex_arcana.json`, `use.action: "codex"`, crafted by hand from a Field Guide, 2 leather, 2 bark
+and a feather; quest `quests/codex_arcana.json`). Flat it is the hand-drawn Codex Arcana sprite (`textures/items/tools/codex_arcana.png`,
 final art), dropped included (`modelOnlyInHand`); in the hand it is the same book open in 3D (`heldModel`, painted in the
 sprite's colors by `tools/generate-codex-arcana-art.py`). Everything about it lives in `Magic/Book/` (GL-free rules),
 `UI/Book/` (the menu's state and layout), `Player/Posing/BookPose` and the renderers named below; tuning is `BookConfig`.
@@ -400,7 +400,7 @@ intent; nothing is predicted, so every viewer shows the server's table. It draws
 `ArcanaWorksServerTests`.
 
 **The models** (`alembic.json`, `alembic_upper.json`, `orb_table.json`) are the spell table's furniture: oak foot and
-posts, `station_brass` trim, slate friezes and dials with teal inlays (tiles: `tools/generate-arcana-works-tiles.py`). Each
+posts, `station_brass` trim, slate friezes and dials with teal inlays. Each
 side has a port of the pipe's own width reaching the cell edge, where a gas or item pipe's arm ends. The panes stand at
 3/16 and 13/16 and the cradle's top at 14.5/16: `GasLayout` and `ArcanaGasQuads.OrbCenter` draw by those numbers.
 Compare the three with `visual-examples/arcana-furniture.json`.

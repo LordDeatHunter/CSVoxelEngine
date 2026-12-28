@@ -1,0 +1,11 @@
+{
+  // A bucket of desert oil (blocks/fluids/oil.json): scooped and poured like water. Spent in a craft it gives the empty bucket
+  // back (Item.CraftRemainderId).
+  "name": "Oil Bucket",
+  "description": "Thick, black oil from a desert pool. Right-click to pour it out. Crouch and right-click to set it down.",
+  "standsAs": "block/bucket_stand_oil",
+  "hangsInHand": true,
+  "texture": "assets/textures/items/buckets/iron_bucket.png",
+  "fluidLayer": { "ramp": [[14, 10, 8], [28, 20, 14], [52, 36, 23], [84, 70, 88]] },
+  "use": { "action": "place_fluid", "fluid": "block/oil", "result": "item/iron_bucket" }
+}

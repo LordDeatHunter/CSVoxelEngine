@@ -1,6 +1,6 @@
 {
     // The lower cell of the garden statue a player places, facing north: a plinth with whatever sign its side tile carries,
-    // the legs and the skirt. From tools/generate-garden-figure-model.py; the boxes of data/blocks/garden_statue_figure*.json
+    // the legs and the skirt. From tools/generate-garden-figure-model.py; the boxes of data/blocks/garden/garden_statue_figure*.json
     // are these elements.
     "textures": {
         "particle": "#stone",

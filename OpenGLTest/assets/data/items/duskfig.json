@@ -1,7 +1,0 @@
-{
-  // A duskfig leaf's drop (loot/duskfig_leaves.json).
-  "name": "Duskfig",
-  "description": "Right-click the ground to plant a duskfig sapling. It grows wide: give it room.",
-  "texture": "assets/textures/items/duskfig.png",
-  "use": { "action": "plant_tree", "tree": "duskfig" }
-}

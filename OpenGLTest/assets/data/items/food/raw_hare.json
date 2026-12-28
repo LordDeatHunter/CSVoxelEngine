@@ -1,0 +1,6 @@
+{
+  // A snow hare's meat (loot/snow_hare.json). Inedible raw: a lit campfire cooks it (recipes/cook/raw_hare.json).
+  "name": "Raw Hare",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/food/raw_hare.png"
+}

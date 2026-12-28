@@ -1,0 +1,5 @@
+{
+  // Gold Spring: gold wire wound by a spring coiler (recipes/coil/gold_wire.json), the only way to one. Placeholder sprite (USER_TODO.md).
+  "name": "Gold Spring",
+  "texture": "assets/textures/items/metals/gold_spring.png"
+}

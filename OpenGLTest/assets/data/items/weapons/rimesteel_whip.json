@@ -1,0 +1,21 @@
+{
+  // Rimesteel Whip: a frosted chain with an ice blade at its end, beside the rimesteel sword. Its hits can leave a short
+  // frostburn. Placeholder art from tools/generate-whip-art.py (USER_TODO.md).
+  "name": "Rimesteel Whip",
+  "description": "Hold to wind it up, let go to lash one enemy; the longer the hold, the harder the blow.",
+  "texture": "assets/textures/items/weapons/rimesteel_whip.png",
+  "heldModel": "assets/models/item/rimesteel_whip.bbmodel",
+  "modelOnlyInHand": true,
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.02, 0.06], "scale": 1 },
+  "attack": "whip",
+  "whip": {
+    "range": 8, "damage": 104,
+    "segments": 30, "thickness": 0.1, "tipThickness": 0.055,
+    "segmentModel": "assets/models/item/rimesteel_whip_segment.bbmodel",
+    "knotModel": "assets/models/item/rimesteel_whip_knot.bbmodel", "knotEvery": 5,
+    "tipModel": "assets/models/item/rimesteel_whip_tip.bbmodel",
+    "soundPitch": 0.92
+  },
+  "onHit": { "trigger": "on_hit", "effect": "frostburn", "chance": 0.35, "scale": 0.3 },
+  "rarity": "uncommon"
+}

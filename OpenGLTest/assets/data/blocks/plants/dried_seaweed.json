@@ -1,0 +1,20 @@
+{
+  // Kelp dried in a line where the tide left it on a wide beach (BeachProps). Placeholder art (USER_TODO.md).
+  "name": "Dried Seaweed",
+  "description": "A tangle of kelp the tide left behind.",
+  "model": { "parent": "block/dried_seaweed" },
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "sfx": "hit_plant",
+  "hardness": 0,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "needsSupport": true,
+  "blocksSight": false,
+  "cutout": true,
+  "flammable": true,
+  "replaceableByPlacement": true,
+  "hitbox": { "min": [0.0625, 0.0, 0.0625], "max": [0.9375, 0.0938, 0.9375] }
+}

@@ -1,5 +1,5 @@
 {
-  // cheese.json with 1 of its 4 quarters cut away: the cut faces show the inside. Hitboxes: blocks/cheese_wheel.json.
+  // cheese.json with 1 of its 4 quarters cut away: the cut faces show the inside. Hitboxes: blocks/furniture/cheese_wheel.json.
   "textures": { "particle": "#side", "top": "cheese_rind", "side": "cheese_rind_side", "cut": "cheese_cut" },
   "elements": [
     {

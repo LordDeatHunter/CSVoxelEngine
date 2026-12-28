@@ -244,7 +244,7 @@ public static class SurfaceShadingConfig
     // The sky palette (sky grass, the islands' tall grass): no climate, one axis, the sky frost weight
     // (SkyBiomes.FrostWeight, 0 deep in a meadow, 1 deep in a frost highland), from a soft, muted mint to
     // the frosted turf's cold gray-blue. Under the same Gain ceiling as the rows above.
-    // tools/generate-sky-soil-art.py paints the sky grass icon tiles at the meadow end: keep the two in step.
+    // The sky grass icon tiles are painted at the meadow end: keep the two in step.
     public static readonly Vector3 SkyGrassColorMeadow = new Vector3(78f, 114f, 91f) / 255f;
     public static readonly Vector3 SkyGrassColorFrost = new Vector3(98f, 124f, 136f) / 255f;
     // The sRGB gray every textureless tile averages to (the two supplied grass tiles measure 98.4
@@ -276,7 +276,7 @@ public static class SurfaceShadingConfig
 
     // --- Grass skirt (GrassSkirt, the long blades hanging off a grass block's open sides) ---
     // How much of its tile the skirt draws from the top, which is also its length along the slope in blocks: the
-    // rows tools/generate-grass-skirt-texture.py fills (18 of 32)
+    // rows the skirt tile fills (18 of 32)
     public const float GrassSkirtLength = 18f / 32f;
     // How far the skirt swings out from the block's side, in degrees off straight down
     public const float GrassSkirtDegrees = 22f;

@@ -1,7 +1,0 @@
-{
-  // A roof tile shaped of clay and ground skystone, not yet fired: a kiln's bake chamber turns it into a roof tile
-  // (recipes/bake/raw_roof_tile.json).
-  "name": "Raw Roof Tile",
-  "insertSfx": "insert_soft",
-  "texture": "assets/textures/items/raw_roof_tile.png"
-}

@@ -6,7 +6,7 @@ namespace VoxelEngine.UI.Hud;
 /// <summary>
 /// Which frame of its sheet a clock item shows: <see cref="HandFrames"/> dials with an hour and a minute hand, then
 /// <see cref="DiscFrames"/> turns of a sun and moon disc under a fixed pointer. The player picks one of the two faces
-/// (<see cref="GameSettings.ClockShowsDisc"/>). No GL calls; the sheet comes from tools/generate-dial-sprites.py.
+/// (<see cref="GameSettings.ClockShowsDisc"/>). No GL calls; the sheet comes.
 /// </summary>
 public static class ClockFace
 {

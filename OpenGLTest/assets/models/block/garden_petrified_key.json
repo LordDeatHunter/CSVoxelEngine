@@ -1,6 +1,6 @@
 {
     // garden_key_pedestal.json with the petrified small key lying on its cap: a shaft with two teeth, a square bow and two of
-    // its leaves. The first three boxes are the hitbox of blocks/garden_petrified_key.json.
+    // its leaves. The first three boxes are the hitbox of blocks/garden/garden_petrified_key.json.
     "textures": {
         "particle": "#stone",
         "stone": "garden_statue_stone",

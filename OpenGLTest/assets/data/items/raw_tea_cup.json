@@ -1,8 +1,0 @@
-{
-  // A cup shaped of clay, not yet fired: a kiln's bake chamber turns it into a tea cup (recipes/bake/raw_tea_cup.json).
-  // Placeholder sprite (tools/generate-sky-harvest-art.py, USER_TODO.md).
-  "name": "Raw Tea Cup",
-  "description": "Fire it in a kiln.",
-  "insertSfx": "insert_soft",
-  "texture": "assets/textures/items/raw_tea_cup.png"
-}

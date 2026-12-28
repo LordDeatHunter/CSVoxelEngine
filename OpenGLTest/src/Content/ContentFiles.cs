@@ -39,14 +39,33 @@ internal static class ContentFiles
         return Inventory.CategoryOf(id) is InventoryCategory.Tools or InventoryCategory.Gear ? null : id;
     }
 
-    internal static List<(string Name, string Path)> JsonFilesIn(string folder)
+    /// <summary>The JSON files directly in <paramref name="folder"/>, by name.</summary>
+    internal static List<(string Name, string Path)> JsonFilesIn(string folder) =>
+        ListJson(folder, SearchOption.TopDirectoryOnly);
+
+    /// <summary>
+    /// The JSON files in <paramref name="folder"/> and its subfolders, by name. The subfolders only sort the files for
+    /// people: a file's name alone is its id, so the order (and with it every id) does not depend on them, and two files
+    /// may not share a name.
+    /// </summary>
+    internal static List<(string Name, string Path)> JsonFilesUnder(string folder)
+    {
+        var files = ListJson(folder, SearchOption.AllDirectories);
+        for (var i = 1; i < files.Count; i++)
+            if (files[i].Name == files[i - 1].Name)
+                throw new InvalidOperationException(
+                    $"'{files[i - 1].Path}' and '{files[i].Path}' share a name, which is the id of both.");
+        return files;
+    }
+
+    private static List<(string Name, string Path)> ListJson(string folder, SearchOption depth)
     {
         if (!Directory.Exists(folder))
             throw new DirectoryNotFoundException($"Content folder '{folder}' does not exist.");
 
         return
         [
-            .. Directory.GetFiles(folder, "*.json")
+            .. Directory.GetFiles(folder, "*.json", depth)
                 .Select(path => (Name: Path.GetFileNameWithoutExtension(path), Path: path))
                 .OrderBy(file => file.Name, StringComparer.Ordinal)
         ];

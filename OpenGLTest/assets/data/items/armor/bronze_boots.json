@@ -1,0 +1,7 @@
+{
+  // Bronze Boots: hammered on the anvil from bronze chain and a leather lining (recipes/forge/bronze_boots.json).
+  "name": "Bronze Boots",
+  "texture": "assets/textures/items/armor/bronze_boots.png",
+  "rarity": "uncommon",
+  "equip": { "slot": "feet", "armor": 2, "set": "bronze", "visible": true }
+}

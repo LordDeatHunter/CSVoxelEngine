@@ -1,0 +1,11 @@
+{
+  // A glowstone-like light block hanging in the Ashlands and Magma Caverns ceilings: full light in
+  // the ember color.
+  "name": "Ember Crystal",
+  "model": { "parent": "block/cube_all", "textures": { "all": "ember_crystal" } },
+  "crystals": "ember_crystal_spikes",
+  "emissive": 1.2,
+  "sfx": "hit_glass",
+  "hardness": 2,
+  "light": { "emission": 15, "color": [255, 90, 40], "natural": true }
+}

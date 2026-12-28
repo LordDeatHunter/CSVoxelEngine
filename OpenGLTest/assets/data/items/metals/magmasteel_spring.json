@@ -1,0 +1,5 @@
+{
+  // Magmasteel Spring: magmasteel wire wound by a spring coiler (recipes/coil/magmasteel_wire.json), the only way to one. Placeholder sprite (USER_TODO.md).
+  "name": "Magmasteel Spring",
+  "texture": "assets/textures/items/metals/magmasteel_spring.png"
+}

@@ -7,13 +7,17 @@ down has no pass, so it wears the figure as a model of boxes over its two cells.
   textures/blocks/garden_statue_figure.png        32x32: the chest, the face and the skirt, cut from tools/garden_stone.py
 Run from the repo root:
     python tools/generate-garden-figure-model.py [--check]     (--check only compares; exit 1 when a file differs)
-    python tools/generate-garden-figure-model.py --boxes       (prints the hitboxes for data/blocks/garden_statue_figure*.json)
+    python tools/generate-garden-figure-model.py --boxes       (prints the hitboxes for data/blocks/garden/garden_statue_figure*.json)
 """
 import importlib.util
 import sys
 from pathlib import Path
 
 from PIL import Image
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import texture_folders  # a flat texture path finds the file in its group folder
 
 HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("garden_stone", HERE / "garden_stone.py")
@@ -161,12 +165,12 @@ def outputs():
     stone = [("figure", "garden_statue_figure"), ("stone", "garden_statue_stone")]
     lower = model(LOWER, moved(UPPER, 16), (
         "The lower cell of the garden statue a player places, facing north: a plinth with whatever sign its side tile carries,",
-        "the legs and the skirt. From tools/generate-garden-figure-model.py; the boxes of data/blocks/garden_statue_figure*.json",
+        "the legs and the skirt. From tools/generate-garden-figure-model.py; the boxes of data/blocks/garden/garden_statue_figure*.json",
         "are these elements."),
         [("particle", "#stone"), ("top", "garden_plinth_top"), ("side", "garden_plinth_side"), *stone])
     upper = model(UPPER, moved(LOWER, -16), (
         "The upper cell of the garden statue a player places: body, arms and head. From",
-        "tools/generate-garden-figure-model.py; the boxes of data/blocks/garden_statue_figure*_upper.json are these elements."),
+        "tools/generate-garden-figure-model.py; the boxes of data/blocks/garden/garden_statue_figure*_upper.json are these elements."),
         [("particle", "#stone"), *stone])
     image = Image.new("RGBA", (N, N))
     image.putdata([c for row in tile() for c in row])

@@ -1,0 +1,21 @@
+{
+  // A ladder on a wall: only placed against a side, a body overlapping it climbs (climbable: Space up, crouch down). Its
+  // state byte is the facing away from the wall, so mining the wall drops it.
+  // Placeholder tile (USER_TODO.md).
+  "name": "Windcedar Ladder",
+  "model": { "parent": "block/wall_ladder", "textures": { "ladder": "windcedar_ladder" } },
+  "hardness": 2,
+  "sfx": "hit_wood",
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "climbable": true,
+  "needsSupport": true,
+  "support": "attached",
+  "supportFullFace": true,
+  "flowResistant": true,
+  "facing": "horizontal",
+  "blocksSight": false,
+  "hitbox": { "min": [0.0625, 0, 0.875], "max": [0.9375, 1, 1] }
+}

@@ -177,8 +177,7 @@ cave mobs) came after it.
   last one the roof, and the ground entrance stays open. `tower_pile_spot` is
   the `S` palette key of the three `tower_floor_*.json` templates, a marker that is never written (`TowerGenerator.TemplateCell`
   returns nothing for it), found per floor by `TowerSite.PileCells(k)` (a template scan, kept by its consumer). The old
-  `skeleton_pile` block is gone (a save that still names it loads those cells as air). Both tiles are placeholders from
-  `tools/generate-tower-lock-textures.py` (USER_TODO.md).
+  `skeleton_pile` block is gone (a save that still names it loads those cells as air). Both tiles are placeholders (USER_TODO.md).
 - **`TowerManager`** (`Simulation/Tower/`, owned by `World` as `World.Towers`, main thread, ticked by `MobDirector.Update`
   right after the skeletons on authoritative worlds only) keeps one `TowerRecord` per tower keyed by its placement cell,
   with a `TowerFloorState` per floor. A record is materialized lazily: every `MobConfig.TowerScanSeconds`, a target whose
@@ -272,7 +271,7 @@ cave mobs) came after it.
   of `TowerPlacementTests`. Known gap: towers in chunks saved before BT-5 have no chests. The collapse (BT-8) keeps floor 0's
   chests and spills every higher one's contents (an unopened chest rolls its loot first), so nothing is lost.
 - **The altar (BT-6)**: `tower_altar` (worldgen-only, `unbreakable`, `loot: "none"`, a `cube_bottom_top` of
-  `stone_bricks` with the placeholder `tower_altar_top` tile from `tools/generate-tower-lock-textures.py`, light 7 in the
+  `stone_bricks` with the placeholder `tower_altar_top` tile, light 7 in the
   default color) stands at `TowerSite.AltarCell` (the center, `RoofY + 1`): the `tower_altar` structure template leaves that
   cell free (`StructureLoader`'s rule) and `TowerGenerator.Merge` writes `TowerPalette.AltarBlock` there, so the point query
   still equals the stamp. Like piles and doors it is recognized by its **palette id**, never a JSON flag: a worldgen-only

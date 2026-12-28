@@ -1,0 +1,9 @@
+{
+  // The wooden shield bound in iron rings. Held in the offhand it guards with a
+  // held right-click (CB-4); a block wears one point of durability.
+  "name": "Iron Shield",
+  "texture": "assets/textures/items/weapons/iron_shield.png",
+  "display": { "rotation": [0, 90, 0], "translation": [-0.16, -0.2, 0.1], "scale": 1.5 },
+  "durability": 260,
+  "guard": { "staminaPerBlock": 6, "raiseSeconds": 0.12, "blocksHeavy": true, "blocksProjectiles": true, "sound": "shield_block_metal", "raisedRotation": [0, -90, 0] }
+}

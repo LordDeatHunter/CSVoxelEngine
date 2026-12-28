@@ -14,6 +14,10 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import texture_folders  # a flat texture path finds the file in its group folder
 
 BLOCKS = Path("OpenGLTest/assets/textures/blocks")
 MAP_ICON = Path("OpenGLTest/assets/textures/ui/map/jungle_shrine.png")

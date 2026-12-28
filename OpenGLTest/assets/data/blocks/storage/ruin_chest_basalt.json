@@ -1,0 +1,16 @@
+{
+  // Basalt Chest: the chest of a basalt ruin's rooms (structures/basalt_ruin_*.json). A chest block entity (ChestManager): right-click opens it, breaking it spills what it holds.
+  // Generation seals it (state bit 7, LootChestSeal; one placed from the creative catalog or mined out stays an empty chest): it holds nothing until first opened or broken, then rolls the "ruin_basalt" loot table from the hash of its cell
+  // and the world seed. Breaking it drops the chest itself and spills its contents.
+  "name": "Basalt Chest",
+  "model": { "parent": "block/chest", "textures": { "front": "chest_basalt_front", "back": "chest_basalt_back", "left": "chest_basalt_left", "right": "chest_basalt_right", "bottom": "chest_basalt_bottom", "top": "chest_basalt_top" } },
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "hardness": 6,
+  "sfx": "hit_rock",
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.875, 0.9375] },
+  "chest": { "slots": 18, "skin": "chest_basalt", "loot": "ruin_basalt" }
+}

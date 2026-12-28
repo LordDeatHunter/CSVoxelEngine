@@ -1,5 +1,5 @@
 {
-  // A deep forge hall's chest (blocks/forge_hall_chest.json): the underground ruin table plus the smiths' stock: ingots,
+  // A deep forge hall's chest (blocks/storage/forge_hall_chest.json): the underground ruin table plus the smiths' stock: ingots,
   // fuel and now and then a finished tool head.
   "pools": [
     { "rolls": 1, "entries": [ { "table": "ruin_underground" } ] },

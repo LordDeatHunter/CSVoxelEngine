@@ -1,0 +1,5 @@
+{
+  // Tin Spring: tin wire wound by a spring coiler (recipes/coil/tin_wire.json), the only way to one. Placeholder sprite (USER_TODO.md).
+  "name": "Tin Spring",
+  "texture": "assets/textures/items/metals/tin_spring.png"
+}

@@ -1,8 +1,0 @@
-{
-  // Cut from yeti fur at the leather table: under an iron tunic's armor, and the warmest single piece there is.
-  // Sprite and worn model from tools/generate-fur-gear-art.py (USER_TODO.md).
-  "name": "Yeti Fur Cloak",
-  "texture": "assets/textures/items/yeti_fur_cloak.png",
-  "rarity": "uncommon",
-  "equip": { "slot": "chest", "armor": 7, "set": "yeti_fur", "visible": true, "warmth": 0.4 }
-}

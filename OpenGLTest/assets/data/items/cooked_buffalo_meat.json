@@ -1,9 +1,0 @@
-{
-  // Raw Buffalo Meat off the campfire: food that restores health by its own amount (use.action "heal" with heals; HealItem),
-  // refused at full health and spent one per use.
-  "name": "Roast Buffalo Rib",
-  "description": "Hold right-click to eat it and restore some health.",
-  "texture": "assets/textures/items/cooked_buffalo_meat.png",
-  "use": { "action": "heal", "pose": "eat", "sfx": "bite_meat", "seconds": 1.4 },
-  "heals": 36
-}

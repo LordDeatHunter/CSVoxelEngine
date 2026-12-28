@@ -1,0 +1,11 @@
+{
+  // Night Vision Visor: an accessory whose wearer sees in the dark (the night_vision ability, see Effects/Lighting/NightVision),
+  // in green, in their own view alone. No recipe, loot or trade makes it yet: creative and /give only.
+  "name": "Night Vision Visor",
+  "description": "Wear it to see in the dark.",
+  "texture": "assets/textures/items/armor/night_vision_goggles.png",
+  "emissive": 1.0,
+  "rarity": "rare",
+  "equip": { "slot": "accessory", "eyewear": "night_vision", "abilities": ["night_vision"] },
+  "guide": false
+}

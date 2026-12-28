@@ -1,0 +1,7 @@
+{
+  // A mouthful of the standing sandworm's venom (SandwormStandBlows): never held or dropped, only flown as a mob missile,
+  // dripping along its path and splashing where it lands (flightTrail, ProjectileTrails).
+  "name": "Venom Gob",
+  "texture": "assets/textures/items/weapons/venom_gob.png",
+  "flightTrail": ["venom_drip"]
+}

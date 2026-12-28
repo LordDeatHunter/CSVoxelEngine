@@ -1,0 +1,13 @@
+{
+  // Galena: lead ore (LayeredOres, PR-2). Drops a chunk the quern crushes into crushed
+  // lead, which melts. Placeholder tile (USER_TODO.md).
+  "name": "Galena",
+  "model": { "parent": "block/cube_all", "textures": { "all": "galena_ore" } },
+  "rocks": "galena_ore_rocks",
+  "material": { "metallic": 0.5, "roughness": 0.3, "normalStrength": 1.0 },
+  "sfx": "hit_rock",
+  "hardness": 16,
+  "requiresTool": true,
+  "tools": { "pickaxe": 2 },
+  "loot": "galena_ore"
+}

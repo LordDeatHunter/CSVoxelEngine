@@ -1,0 +1,7 @@
+{
+  // A picked, open boll. The plant it grows on has a picture of its own (textures/blocks/plants/cotton_plant.png). The sprite is a
+  // placeholder (USER_TODO.md).
+  "name": "Cotton",
+  "texture": "assets/textures/items/farming/cotton.png",
+  "insertSfx": "insert_soft"
+}

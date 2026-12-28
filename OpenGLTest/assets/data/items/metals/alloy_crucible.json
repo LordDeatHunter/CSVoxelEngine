@@ -1,0 +1,10 @@
+{
+  // Alloy Crucible: the part an alloy furnace is built around (blocks/machines/alloy_furnace.json "multiblock.fitting"):
+  // right-click a finished 3x3x3 shell of alloy bricks with it and the bricks become the furnace; breaking the furnace
+  // gives it back. Found in the battle tower's roof treasure, now and then in a goblin hideout's stash.
+  "name": "Alloy Crucible",
+  "description": "Fit it into a finished 3x3x3 shell of alloy bricks to build an alloy furnace. Breaking the furnace returns it.",
+  "lore": "No kiln gets hot enough to bake one of these. The last were taken up the battle towers, out of reach of anybody who might want them back.",
+  "texture": "assets/textures/items/metals/alloy_crucible.png",
+  "rarity": "rare"
+}

@@ -22,7 +22,7 @@ public sealed class Yeti(EntityType type, Vector3 position, bool spawnIn = true)
     /// <summary>The entity file name (<c>assets/data/entities/yeti.json</c>).</summary>
     public const string EntityName = "yeti";
 
-    /// <summary>The item its boulder flies as (<c>assets/data/items/frost_boulder.json</c>).</summary>
+    /// <summary>The item its boulder flies as (<c>assets/data/items/weapons/frost_boulder.json</c>).</summary>
     public const string BoulderItemName = "frost_boulder";
 
     public const string SwipeClip = "swipe";

@@ -1,0 +1,16 @@
+{
+  // Fang Dagger: the sandworm's fangs set on a grip (PR-10), made only from what the boss drops, which is what its damage
+  // is priced for. A quick slice whose every hit leaves venom in the wound. The barbs on its hooked blade's inner side are
+  // its edge. Placeholder sprite (USER_TODO.md).
+  "name": "Fang Dagger",
+  "texture": "assets/textures/items/weapons/fang_dagger.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.3 },
+  "blade": { "grip": [8.5, 23.5], "edge": "right", "flipped": true },
+  "attack": "slice",
+  "reach": 5,
+  "swingSeconds": 0.52,
+  "trail": { "color": [235, 225, 190] },
+  "entityDamage": 20,
+  "rarity": "rare",
+  "onHit": { "trigger": "on_hit", "effect": "venom" }
+}

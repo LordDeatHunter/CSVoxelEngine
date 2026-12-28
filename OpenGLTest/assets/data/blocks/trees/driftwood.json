@@ -1,0 +1,19 @@
+{
+  // A bleached branch along the tide line of a wide beach (BeachProps); by hand it breaks up into two branches
+  // (recipes/branch_from_driftwood.json). Placeholder art (USER_TODO.md).
+  "name": "Driftwood",
+  "description": "Bleached wood off the tide line. Breaks up into branches.",
+  "model": { "parent": "block/driftwood" },
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "sfx": "hit_wood",
+  "hardness": 0,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "needsSupport": true,
+  "blocksSight": false,
+  "flammable": { "kindling": true },
+  "hitbox": { "min": [0.0625, 0.0, 0.1875], "max": [0.9375, 0.1875, 0.8438] }
+}

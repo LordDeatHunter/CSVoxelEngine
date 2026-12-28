@@ -35,13 +35,18 @@ from random import Random
 
 import numpy as np
 from PIL import Image
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import texture_folders  # a flat texture path finds the file in its group folder
 
 TILE = 32
-SPAN = 4            # blocks the pattern spans each way (blocks/lava.json's spritesheet.span)
+SPAN = 4            # blocks the pattern spans each way (blocks/fluids/lava.json's spritesheet.span)
 FRAMES = 32
 COLS = 6
 ROWS = 6
-FRAME_MS = 125      # 8 fps, as blocks/lava.json declares
+FRAME_MS = 125      # 8 fps, as blocks/fluids/lava.json declares
 BLOCKS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "textures" / "blocks"
 
 

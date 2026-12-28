@@ -79,7 +79,7 @@ internal static class ShrinePalette
     internal static ushort Skull { get; }
     internal static ushort Cobweb { get; }
 
-    /// <summary>The chest tiers (<c>blocks/shrine_chest.json</c>'s <c>chest.tiers</c>).</summary>
+    /// <summary>The chest tiers (<c>blocks/storage/shrine_chest.json</c>'s <c>chest.tiers</c>).</summary>
     internal const int RoomTier = 0;
     internal const int TreasureTier = 1;
 

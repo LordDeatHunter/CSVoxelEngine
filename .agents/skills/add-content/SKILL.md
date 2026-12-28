@@ -10,8 +10,8 @@ description: Add data-driven CSVoxelEngine content or create and edit models, sk
 ## Where files go
 | Thing | Path |
 |---|---|
-| block | `OpenGLTest/assets/data/blocks/<name>.json` (file name = id) |
-| item | `assets/data/items/<name>.json` (a spell staff is an item with a `staff` object) |
+| block | `OpenGLTest/assets/data/blocks/<group>/<name>.json` (file name = id; the group folder only sorts) |
+| item | `assets/data/items/<group>/<name>.json` (a spell staff is an item with a `staff` object) |
 | loot | `assets/data/loot/<name>.json` (a block uses the table sharing its name unless `loot` says otherwise) |
 | model | `assets/models/block/<name>.json` (Minecraft Java format; 4 built-in parents: cube, cube_all, cube_column, cube_bottom_top) |
 | entity | `assets/data/entities/<name>.json` + `assets/models/entity/<name>.bbmodel` + skin png |
@@ -20,7 +20,7 @@ description: Add data-driven CSVoxelEngine content or create and edit models, sk
 | tags | `assets/data/tags/<tag>.json` |
 | spell part | `assets/data/spell/<kind>/<name>.json` (kind = `element`, `shape`, `modifier`, `trigger`) |
 | status effect | `assets/data/effects/<name>.json` (HUD icon in `assets/textures/ui/`) |
-| block tile | `assets/textures/blocks/<name>.png` |
+| block tile | `assets/textures/blocks/<group>/<name>.png` (sprites: `textures/items/<group>/`; a generator imports `tools/texture_folders.py` and names the flat path) |
 | normal map / material tile | `assets/textures/blocks_material/<name>.png` (**never** in `blocks/`) |
 
 `assets/**/*.json` is copied by a wildcard rule; a new asset *extension* needs a `<None Update>` entry in the csproj.
@@ -67,7 +67,7 @@ pixels in the exported PNG for stray shades before judging the lit result in-gam
 
 ### Metal, glass and cylindrical parts
 Use the approved item and fluid pipes in `OpenGLTest/assets/textures/blocks/` as the reference
-for machine fittings. See `item_pipe.png`, `fluid_pipe.png` and `tools/generate-pipe-sprites.py`.
+for machine fittings. See `item_pipe.png` and `fluid_pipe.png`.
 
 - Shade across the tube to suggest curvature. Give the lit shoulder a broad midtone, break the
   reflection into short stepped clusters along its length, and darken the underside and the

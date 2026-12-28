@@ -1,0 +1,8 @@
+{
+  // A coconut off a coconut palm (blocks/trees/hanging_coconuts.json): planted on sand it grows a new palm; split by hand
+  // (recipes/coconut_half.json) it is food. Placeholder art (USER_TODO.md).
+  "name": "Coconut",
+  "description": "Right-click sand or soil to plant a coconut palm, or split it by hand to eat it.",
+  "texture": "assets/textures/items/food/coconut.png",
+  "use": { "action": "plant_tree", "tree": "coconut_palm" }
+}

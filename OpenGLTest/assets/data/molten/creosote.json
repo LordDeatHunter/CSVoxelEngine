@@ -1,7 +1,7 @@
 {
   // Creosote: the tar a coke oven sweats out of coal and wood (Simulation/Smithing/CokeOvenManager). A cold liquid like
   // latex and milk, so it needs no block of its own: it lives in the oven's trough, a boiler's tank and whole buckets
-  // (items/creosote_bucket.json). It burns: burnSeconds is what a full bucket of 1000 ml keeps a fire going, and a
+  // (items/buckets/creosote_bucket.json). It burns: burnSeconds is what a full bucket of 1000 ml keeps a fire going, and a
   // boiler burns it by the ml.
   "name": "Creosote",
   "texture": "creosote_still",

@@ -345,7 +345,7 @@ each other, so an entry may be mandatory for every player.
   **status effects** (gained, ticking, worn off), the shaft-driven **power machines'** running loops (`WorldSounds.Hold`,
   as the electric ones), a lit **campfire's** crackle, **lava** sizzle and a **respawn** cue. The **clay pot and urn** (the cave
   breakables) knock with `hit_rock` until a pottery shatter group exists (a clip set and `"sfx"` on
-  `blocks/clay_pot.json`/`clay_urn.json`). Note: audio decodes with NAudio.Core + NLayer and plays through
+  `blocks/furniture/clay_pot.json`/`clay_urn.json`). Note: audio decodes with NAudio.Core + NLayer and plays through
   Silk.NET.OpenAL (`AudioOutput`).
 - [ ] **`M-25` · Mining sound pitch by hardness** — P3, S. *(reconsider before doing)*
   Pitch the block-hit sound a little lower on harder blocks so stone sounds heavier than dirt;

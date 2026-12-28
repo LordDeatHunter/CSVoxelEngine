@@ -1,0 +1,6 @@
+{
+  // Pewter Wire: a pewter plate cut into lengths, by hand with a wirecutter at a workbench (recipes/pewter_wire.json) or by a cutter,
+  // which gets more out of the plate (recipes/cutter/pewter_plate.json). Placeholder sprite (USER_TODO.md).
+  "name": "Pewter Wire",
+  "texture": "assets/textures/items/metals/pewter_wire.png"
+}

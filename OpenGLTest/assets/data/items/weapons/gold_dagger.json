@@ -1,0 +1,13 @@
+{
+  // Gold Dagger: hafted from its cast head (recipes/gold_dagger.json). A quick two-phase slice,
+  // lighter than its metal's sword. Placeholder sprite (USER_TODO.md).
+  "name": "Gold Dagger",
+  "texture": "assets/textures/items/weapons/gold_dagger.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.4 },
+  "blade": { "grip": [10.5, 20.5] },
+  "attack": "slice",
+  "reach": 5,
+  "swingSeconds": 0.52,
+  "trail": { "color": [250, 210, 90] },
+  "entityDamage": 7
+}

@@ -433,7 +433,7 @@ trees per ten thousand jungle columns. It is a sapling-grown species like the re
 felling, leaf decay, `rubber_stump`, planks on the saw, burning, far LOD, minimap and creative all come from the
 species and block data). Its art is hand-placed stand-in pixel art with no generator (USER_TODO.md).
 
-**Tap holes.** `blocks/rubber_log.json` carries a `wood.tapHole` object (`TapHoleParser` -> `TapHoleProfile`: `tile`, `liquid`
+**Tap holes.** `blocks/trees/rubber_log.json` carries a `wood.tapHole` object (`TapHoleParser` -> `TapHoleProfile`: `tile`, `liquid`
 (a molten material, `latex`), `minThickness`, `chance`, `capacityMl`, `refillSeconds`). `TapHoles` owns the one rule:
 a cell carries a hole when it is trunk wood (its parent below, not a shell, not a full cube) at least `minThickness`
 thick and a position hash of the cell passes `chance`; the hash also picks the side, and a branch leaving on that

@@ -1,7 +1,0 @@
-{
-  // Woven on a loom (recipes/weave). The sprite is a placeholder (tools/generate-cotton-yarn-art.py, USER_TODO.md).
-  "name": "Fabric",
-  "description": "Woven cloth for sails, quilts and bandages.",
-  "texture": "assets/textures/items/fabric.png",
-  "insertSfx": "insert_soft"
-}

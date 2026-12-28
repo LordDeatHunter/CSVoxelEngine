@@ -1,0 +1,10 @@
+{
+  // Centipede Gloves: cut from centipede leather on the leather table (recipes/cut/centipede_gloves.json). Armor about
+  // iron's as a set, but light: the set keeps leather's small speed bonus.
+  "name": "Centipede Gloves",
+  "texture": "assets/textures/items/armor/centipede_gloves.png",
+  "rarity": "uncommon",
+  "equip": { "slot": "gloves", "armor": 3, "set": "centipede", "visible": true, "heatproof": 0.8, "warmth": 0.1,
+    "fists": { "damage": 1, "blockDamage": 0.05,
+      "onHit": { "trigger": "on_hit", "effect": "poison", "chance": 0.2, "scale": 0.4 } } }
+}

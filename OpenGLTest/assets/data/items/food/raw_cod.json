@@ -1,0 +1,6 @@
+{
+  // A cod off the sea (loot/cod.json). Inedible raw: a lit campfire cooks it (recipes/cook/raw_cod.json).
+  "name": "Raw Cod",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/food/raw_cod.png"
+}

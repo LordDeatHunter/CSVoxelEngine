@@ -1,0 +1,8 @@
+{
+  "name": "Primitive Axe",
+  "texture": "assets/textures/items/tools/primitive_axe.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "blockDamage": 1.5,
+  "entityDamage": 2,
+  "tool": { "power": 1.0, "hitDelayMs": 300 }
+}

@@ -1,0 +1,6 @@
+{
+  // A fossil part (fossils/raptor.json). Placeholder sprite (USER_TODO.md).
+  "name": "Raptor Spine",
+  "description": "Put it on a small museum pedestal, or use it as any other bone.",
+  "texture": "assets/textures/items/fossils/raptor_spine.png"
+}

@@ -1,5 +1,5 @@
 {
-  // A low round cheese, an octagon of three boxes; blocks/fresh_cheese.json and cheese_wheel.json name its tiles, and
+  // A low round cheese, an octagon of three boxes; blocks/furniture/fresh_cheese.json and cheese_wheel.json name its tiles, and
   // their hitboxes follow its boxes. cheese_cut_1..3.json are the same one with a quarter fewer each.
   "textures": { "particle": "#side", "top": "cheese_rind", "side": "cheese_rind_side", "cut": "cheese_cut" },
   "elements": [

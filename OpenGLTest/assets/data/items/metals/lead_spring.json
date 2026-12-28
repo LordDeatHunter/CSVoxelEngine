@@ -1,0 +1,5 @@
+{
+  // Lead Spring: lead wire wound by a spring coiler (recipes/coil/lead_wire.json), the only way to one. Placeholder sprite (USER_TODO.md).
+  "name": "Lead Spring",
+  "texture": "assets/textures/items/metals/lead_spring.png"
+}

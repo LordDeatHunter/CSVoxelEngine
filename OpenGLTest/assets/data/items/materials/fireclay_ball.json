@@ -1,0 +1,6 @@
+{
+  // A lump of fireclay (blocks/soil/fireclay.json). Placeholder sprite (USER_TODO.md).
+  "name": "Fireclay Ball",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/materials/fireclay_ball.png"
+}

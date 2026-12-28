@@ -1,6 +1,0 @@
-{
-  // Steel Spring: steel wire wound by a spring coiler (recipes/coil/steel_wire.json), the only way to one. Sprite from
-  // tools/generate-wire-sprites.py.
-  "name": "Steel Spring",
-  "texture": "assets/textures/items/steel_spring.png"
-}

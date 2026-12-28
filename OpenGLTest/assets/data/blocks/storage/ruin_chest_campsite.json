@@ -1,0 +1,16 @@
+{
+  // The chest of an abandoned campsite (a surface ruin template, structures/). It is like the Weathered Chest
+  // (ruin_chest_surface) with its own skin and table: sealed by generation, it rolls "ruin_campsite" (which nests ruin_surface)
+  // when first opened or broken.
+  "name": "Camp Chest",
+  "model": { "parent": "block/chest", "textures": { "front": "chest_campsite_front", "back": "chest_campsite_back", "left": "chest_campsite_left", "right": "chest_campsite_right", "bottom": "chest_campsite_bottom", "top": "chest_campsite_top" } },
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "hardness": 4,
+  "sfx": "hit_wood",
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.875, 0.9375] },
+  "chest": { "slots": 18, "skin": "chest_campsite", "loot": "ruin_campsite" }
+}

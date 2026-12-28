@@ -10,7 +10,7 @@ using VoxelEngine.Content;
 namespace VoxelEngine.Graphics;
 
 /// <summary>
-/// Loads the individual block textures in <c>assets/textures/blocks/*.png</c> into one
+/// Loads the individual block textures in <c>assets/textures/blocks/&lt;group&gt;/*.png</c> into one
 /// <c>TEXTURE_2D_ARRAY</c> at startup — one slice per file, in sorted file-name order — and
 /// uploads it as the world texture. Block types reference textures by file name (see
 /// <see cref="BlockType"/>) and resolve to a slice through <see cref="TileOf"/> once the atlas
@@ -60,7 +60,7 @@ public static class TextureAtlas
     private static List<byte[]>? _levelZero;
 
     /// <summary>
-    /// Builds the atlas from every <c>*.png</c> in <paramref name="folder"/>, uploads it,
+    /// Builds the atlas from every <c>*.png</c> under <paramref name="folder"/>, uploads it,
     /// and records each file's slice under its name without extension. <paramref name="srgb"/>
     /// uploads it as <c>SRGB8_ALPHA8</c> so the world shader samples linear albedo; the game
     /// passes true (it tonemaps), a tool with no post pass passes false.
@@ -144,7 +144,7 @@ public static class TextureAtlas
 
     private static (List<byte[]> Layers, List<string> Names, int Width, int Height) Slice(string folder)
     {
-        var files = Directory.GetFiles(folder, "*.png").OrderBy(Path.GetFileName, StringComparer.Ordinal).ToArray();
+        var files = TextureFolder.FilesUnder(folder);
         if (files.Length == 0)
             throw new InvalidOperationException($"No block textures found in '{folder}'.");
         if (files.Length > ushort.MaxValue)

@@ -16,6 +16,11 @@ from pathlib import Path
 from PIL import Image
 
 from lowpoly_kit import Rig, hash2, ramp
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import texture_folders  # a flat texture path finds the file in its group folder
 
 ASSETS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets"
 

@@ -1,0 +1,12 @@
+{
+  // While it sits in the hotbar the HUD shows the time of day and the day number at the top
+  // center, under the compass if both are carried (see Clock and TopStripRenderer.DrawClock). Crafted from four copper rings and a mud brick
+  // (recipes/clock.json).
+  "name": "Clock",
+  "description": "While it is in your hotbar, the top of the screen shows the day and the time of day. Crouch and right-click with it to switch between its hands and a sun and moon.",
+  "texture": "assets/textures/items/tools/clock.png",
+  "toolsTab": true,
+  // 256x288 sheet of 32x32 faces, row-major: 48 of the hands, then 24 of the sun and moon disc (ClockFace).
+  "spritesheet": { "cols": 8, "rows": 9, "mode": "clock" },
+  "display": { "rotation": [-60, 0, 0], "scale": 0.67 }
+}

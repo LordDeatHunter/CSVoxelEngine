@@ -1,5 +1,5 @@
 {
-  // The stores of a tea house (blocks/sky_tea_chest.json): always dried tea, something to brew or eat with it, and what any
+  // The stores of a tea house (blocks/storage/sky_tea_chest.json): always dried tea, something to brew or eat with it, and what any
   // household of the sky people kept (loot/sky_home.json)
   "pools": [
     { "rolls": 1, "entries": [ { "item": "item/dried_tea", "count": { "min": 4, "max": 8 } } ] },

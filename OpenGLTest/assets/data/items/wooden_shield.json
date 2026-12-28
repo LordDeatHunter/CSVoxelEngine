@@ -1,9 +1,0 @@
-{
-  // A plank shield: the first guard that turns a heavy blow. Crafted from planks and a branch. Held in the offhand it guards with a
-  // held right-click (CB-4); a block wears one point of durability.
-  "name": "Wooden Shield",
-  "texture": "assets/textures/items/wooden_shield.png",
-  "display": { "rotation": [0, 90, 0], "translation": [-0.16, -0.2, 0.1], "scale": 1.5 },
-  "durability": 60,
-  "guard": { "staminaPerBlock": 12, "raiseSeconds": 0.12, "blocksHeavy": true, "blocksProjectiles": true, "sound": "shield_block", "raisedRotation": [0, -90, 0] }
-}

@@ -1,0 +1,6 @@
+{ "name": "Nickel Ingot", "texture": "assets/textures/items/metals/nickel_ingot.png",
+  "model": "block/nickel_ingot",
+  "modelInHand": true,
+  "display": { "rotation": [0, 0, 0], "translation": [0, -0.06, 0], "scale": 0.85 },
+  "use": { "action": "place_ingot", "block": "block/ingot_pile", "ingot": "block/nickel_ingot_block" }
+}

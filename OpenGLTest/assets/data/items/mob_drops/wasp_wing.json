@@ -1,0 +1,7 @@
+{
+  // A piece of a giant wasp's wing (loot/giant_wasp.json): it fletches arrows (recipes/flint_arrow_from_wasp_wing.json).
+  // Placeholder art (tools/generate-wasp-art.py, USER_TODO.md).
+  "name": "Wasp Wing",
+  "description": "Stiff and light. Fletches arrows.",
+  "texture": "assets/textures/items/mob_drops/wasp_wing.png"
+}

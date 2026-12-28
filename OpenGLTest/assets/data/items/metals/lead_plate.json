@@ -1,0 +1,6 @@
+{
+  // Lead Plate: one lead ingot hammered flat on the anvil (recipes/forge/lead_plate.json), a member of the metal_plates
+  // tag. Placeholder sprite (USER_TODO.md).
+  "name": "Lead Plate",
+  "texture": "assets/textures/items/metals/lead_plate.png"
+}

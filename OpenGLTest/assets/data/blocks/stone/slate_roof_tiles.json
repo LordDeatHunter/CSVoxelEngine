@@ -1,0 +1,11 @@
+{
+  // Round-ended roof tiles in rows, two rows to half a block, so slabs and stairs show whole rows and a stepped roof
+  // reads as one. Slab and stairs: block_families/sky_building.json; the roof's edge: slate_roof_eave.
+  // Placeholder tile (USER_TODO.md).
+  "name": "Slate Roof Tiles",
+  "model": { "parent": "block/cube_all", "textures": { "all": "slate_roof_tiles" } },
+  "sfx": "hit_rock",
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

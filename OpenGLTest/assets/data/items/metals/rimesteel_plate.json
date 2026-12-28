@@ -1,0 +1,6 @@
+{
+  // Rimesteel Plate: one rimesteel ingot hammered flat on the anvil (recipes/forge/rimesteel_plate.json), a member of the metal_plates
+  // tag. Placeholder sprite (USER_TODO.md).
+  "name": "Rimesteel Plate",
+  "texture": "assets/textures/items/metals/rimesteel_plate.png"
+}

@@ -83,7 +83,7 @@ public static class AssetRoot
         File.Exists(Path.Combine(directory, "VoxelEngine.csproj")) && HasAssets(directory);
 
     private static bool HasAssets(string directory) =>
-        File.Exists(Path.Combine(directory, "assets", "data", "items", "iron_bucket.json"));
+        File.Exists(Path.Combine(directory, "assets", "data", "items", "buckets", "iron_bucket.json"));
 
     private static IEnumerable<string> Candidates()
     {

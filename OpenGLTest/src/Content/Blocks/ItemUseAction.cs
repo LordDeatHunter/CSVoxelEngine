@@ -5,7 +5,7 @@ namespace VoxelEngine.Content.Blocks;
 
 /// <summary>
 /// What right-clicking while holding a pure item does, from the <c>use.action</c> field of
-/// <c>assets/data/items/&lt;name&gt;.json</c>. A fluid action swaps the item for its
+/// <c>assets/data/items/&lt;group&gt;/&lt;name&gt;.json</c>. A fluid action swaps the item for its
 /// <c>use.result</c> when it succeeds, so a bucket and a full bucket alternate on the
 /// same button; a stack action spends one unit from its stack instead, so it stays a
 /// plain pickup. An item without an action is only ever a pickup.

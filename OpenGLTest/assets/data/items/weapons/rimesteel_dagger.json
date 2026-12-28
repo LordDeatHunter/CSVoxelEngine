@@ -1,0 +1,17 @@
+{
+  // Rimesteel Dagger: hafted from its forged head (recipes/rimesteel_dagger.json). A quick two-phase slice, lighter than
+  // its metal's sword. Its hits can leave a short frostburn, and what is weak
+  // to frost takes a harder blow from it (Combat.VersusFrost).
+  // It strikes more often than the sword, so each hit's chance is smaller. Placeholder sprite (USER_TODO.md).
+  "name": "Rimesteel Dagger",
+  "texture": "assets/textures/items/weapons/rimesteel_dagger.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.4 },
+  "blade": { "grip": [10.5, 20.5] },
+  "attack": "slice",
+  "reach": 5,
+  "swingSeconds": 0.52,
+  "trail": { "color": [140, 215, 250] },
+  "rarity": "uncommon",
+  "entityDamage": 25,
+  "onHit": { "trigger": "on_hit", "effect": "frostburn", "chance": 0.12, "scale": 0.2 }
+}

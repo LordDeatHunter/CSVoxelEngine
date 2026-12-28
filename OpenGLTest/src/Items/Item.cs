@@ -29,7 +29,7 @@ public enum ItemAnimationMode
 
 /// <summary>
 /// Source-of-truth data for one item: a static singleton built from
-/// <c>assets/data/items/&lt;name&gt;.json</c> by <see cref="ItemFactory"/> and stored in
+/// <c>assets/data/items/&lt;group&gt;/&lt;name&gt;.json</c> by <see cref="ItemFactory"/> and stored in
 /// <see cref="ItemRegistry"/>. Instances never change after <see cref="ContentRegistry.Load"/> —
 /// per-world state (count, durability, cooldown, rename, enchantments) lives on
 /// <see cref="ItemStack"/> instead.

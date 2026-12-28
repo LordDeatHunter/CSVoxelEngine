@@ -1,0 +1,5 @@
+{
+  // Vulcanite Spring: vulcanite wire wound by a spring coiler (recipes/coil/vulcanite_wire.json), the only way to one. Placeholder sprite (USER_TODO.md).
+  "name": "Vulcanite Spring",
+  "texture": "assets/textures/items/metals/vulcanite_spring.png"
+}

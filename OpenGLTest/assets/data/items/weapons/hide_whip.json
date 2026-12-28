@@ -1,0 +1,18 @@
+{
+  // Hide Whip: the first whip, strips of hide plaited over a stick, beside the tin sword. How whips work: "Whips" in
+  // docs/agents/entities.md. Placeholder art from tools/generate-whip-art.py (USER_TODO.md).
+  "name": "Hide Whip",
+  "description": "Hold to wind it up, let go to lash one enemy; the longer the hold, the harder the blow.",
+  "texture": "assets/textures/items/weapons/hide_whip.png",
+  "heldModel": "assets/models/item/hide_whip.bbmodel",
+  "modelOnlyInHand": true,
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.02, 0.06], "scale": 1 },
+  "attack": "whip",
+  "whip": {
+    "range": 6.5, "damage": 32,
+    "segments": 24, "thickness": 0.085, "tipThickness": 0.035,
+    "segmentModel": "assets/models/item/hide_whip_segment.bbmodel",
+    "tipModel": "assets/models/item/hide_whip_tip.bbmodel",
+    "soundPitch": 1.06
+  }
+}

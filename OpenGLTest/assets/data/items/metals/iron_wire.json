@@ -1,0 +1,6 @@
+{
+  // Iron Wire: a iron plate cut into lengths, by hand with a wirecutter at a workbench (recipes/iron_wire.json) or by a cutter,
+  // which gets more out of the plate (recipes/cutter/iron_plate.json). Placeholder sprite (USER_TODO.md).
+  "name": "Iron Wire",
+  "texture": "assets/textures/items/metals/iron_wire.png"
+}

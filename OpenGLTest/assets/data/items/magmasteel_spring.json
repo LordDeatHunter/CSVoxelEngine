@@ -1,6 +1,0 @@
-{
-  // Magmasteel Spring: magmasteel wire wound by a spring coiler (recipes/coil/magmasteel_wire.json), the only way to one. Sprite from
-  // tools/generate-wire-sprites.py.
-  "name": "Magmasteel Spring",
-  "texture": "assets/textures/items/magmasteel_spring.png"
-}

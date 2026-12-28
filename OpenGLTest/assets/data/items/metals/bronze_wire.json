@@ -1,0 +1,6 @@
+{
+  // Bronze Wire: a bronze plate cut into lengths, by hand with a wirecutter at a workbench (recipes/bronze_wire.json) or by a cutter,
+  // which gets more out of the plate (recipes/cutter/bronze_plate.json). Placeholder sprite (USER_TODO.md).
+  "name": "Bronze Wire",
+  "texture": "assets/textures/items/metals/bronze_wire.png"
+}

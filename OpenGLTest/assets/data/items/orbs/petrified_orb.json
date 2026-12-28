@@ -1,0 +1,10 @@
+{
+  // An orb turned to stone, out of a Lost Garden's chests: restoring water makes it an orb of growth. Placeholder art
+  // (USER_TODO.md).
+  "name": "Petrified Orb",
+  // A puzzle's piece: the Field Guide does not count it
+  "guide": false,
+  "description": "Far too lifelike for a carving. Its light looks only asleep.",
+  "texture": "assets/textures/items/orbs/petrified_orb.png",
+  "petrified": { "item": "item/orb_growth" }
+}

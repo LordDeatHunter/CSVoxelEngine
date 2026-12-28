@@ -1,0 +1,6 @@
+{
+  // Steel Chain: links forged from steel blooms (recipes/forge/steel_chain.json), what the steel
+  // armor is hammered from. No crafting recipe takes it.
+  "name": "Steel Chain",
+  "texture": "assets/textures/items/metals/steel_chain.png"
+}

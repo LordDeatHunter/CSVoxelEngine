@@ -1,0 +1,6 @@
+{
+  // A cloud sheep's meat (loot/cloud_sheep.json). Inedible raw: a lit campfire cooks it (recipes/cook/raw_mutton.json).
+  "name": "Raw Mutton",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/food/raw_mutton.png"
+}

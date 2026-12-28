@@ -1,0 +1,24 @@
+{
+  // A loom: weaves yarn into fabric (recipes/weave), a hand-turned station that works by the quern's rules (QuernManager). It
+  // is set down with its front to the player, and a shaft's end against any side drives it; its own cam shaft comes out at both
+  // sides. The warp and the cloth are parts of the model that grow with what it holds and has done. Warp and cloth placeholder tiles (USER_TODO.md).
+  "name": "Loom",
+  "description": "Right-click with yarn to string it, then right-click to work the frame and weave fabric. Crouch and right-click to take the yarn back.",
+  "lore": "It wants four yarn before the first pass of the shuttle, and four turns after that. One loom keeps two spinning wheels busy, so let a shaft turn all three.",
+  "model": "block/loom",
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "handStation": "weave",
+  "hardness": 4,
+  "sfx": "hit_wood",
+  "flammable": { "kindling": true },
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.0625, 0, 0.09375], "max": [0.9375, 0.09375, 0.90625] },
+    { "min": [0.03125, 0.09375, 0.203125], "max": [0.96875, 0.984375, 0.390625] },
+    { "min": [0, 0.09375, 0.390625], "max": [1, 0.59375, 0.59375] }
+  ]
+}

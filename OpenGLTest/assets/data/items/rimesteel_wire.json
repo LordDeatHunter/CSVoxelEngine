@@ -1,6 +1,0 @@
-{
-  // Rimesteel Wire: a rimesteel plate cut into lengths, by hand with a wirecutter at a workbench (recipes/rimesteel_wire.json) or by a cutter,
-  // which gets more out of the plate (recipes/cutter/rimesteel_plate.json). Sprite from tools/generate-wire-sprites.py.
-  "name": "Rimesteel Wire",
-  "texture": "assets/textures/items/rimesteel_wire.png"
-}

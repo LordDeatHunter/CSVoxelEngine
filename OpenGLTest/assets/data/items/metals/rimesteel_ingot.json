@@ -1,0 +1,6 @@
+{
+  // Steel blooms worked together with refined frostburn on the anvil (recipes/forge/rimesteel_ingot.json): the forge metal of
+  // the rimesteel armor (recipes/forge/rimesteel_*.json). Placeholder sprite.
+  "name": "Rimesteel Ingot",
+  "texture": "assets/textures/items/metals/rimesteel_ingot.png"
+}

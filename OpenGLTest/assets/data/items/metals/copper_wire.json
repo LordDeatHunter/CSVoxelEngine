@@ -1,0 +1,8 @@
+{
+  // Copper Wire: a copper plate cut into lengths, by hand with a wirecutter at a workbench (recipes/copper_wire.json) or by a cutter,
+  // which gets more out of the plate (recipes/cutter/copper_plate.json). Placeholder sprite (USER_TODO.md).
+  "name": "Copper Wire",
+  "texture": "assets/textures/items/metals/copper_wire.png",
+  "description": "Right-click a wire connector with it, then another within ten blocks, to hang it: one length spans two blocks. Bare, it shocks whatever comes near while power runs.",
+  "wire": { "flow": 256, "strand": "assets/textures/wires/copper.png" }
+}

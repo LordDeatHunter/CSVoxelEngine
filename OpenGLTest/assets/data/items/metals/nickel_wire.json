@@ -1,0 +1,6 @@
+{
+  // Nickel Wire: a nickel plate cut into lengths, by hand with a wirecutter at a workbench (recipes/nickel_wire.json) or by a cutter,
+  // which gets more out of the plate (recipes/cutter/nickel_plate.json). Placeholder sprite (USER_TODO.md).
+  "name": "Nickel Wire",
+  "texture": "assets/textures/items/metals/nickel_wire.png"
+}

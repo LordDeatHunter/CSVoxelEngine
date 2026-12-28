@@ -1,0 +1,5 @@
+{
+  // Nickel Spring: nickel wire wound by a spring coiler (recipes/coil/nickel_wire.json), the only way to one. Placeholder sprite (USER_TODO.md).
+  "name": "Nickel Spring",
+  "texture": "assets/textures/items/metals/nickel_spring.png"
+}

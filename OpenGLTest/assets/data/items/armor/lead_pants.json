@@ -1,0 +1,7 @@
+{
+  // Lead Pants: hammered on the anvil from lead chain and a leather lining (recipes/forge/lead_pants.json).
+  "name": "Lead Pants",
+  "texture": "assets/textures/items/armor/lead_pants.png",
+  "rarity": "common",
+  "equip": { "slot": "legs", "armor": 4, "set": "lead", "visible": true }
+}

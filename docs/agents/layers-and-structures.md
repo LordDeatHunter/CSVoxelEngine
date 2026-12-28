@@ -101,16 +101,16 @@ edited later never takes a den away. Land that was seen but never edited is not 
 `SpiderDenStamp` (stage `SpiderDens`, after the cave palette and the volcano and before the underground ruins, whose sealed
 rooms keep their walls where they meet a den; band `WriteBand`: above the barrier, under the tallest ground in reach) digs a
 chunk's share of every den in reach (`SpiderDenConfig.Reach`): the cracks, then every shell cell cleared and dressed by its own
-hash: a cobweb (`blocks/cobweb.json`) at `InteriorWebChance` in the middle rising to `WallWebChance` past `WallWebFrom` of the
-way to the wall, more under the roof and less on the floor (`WebChance`), a bone pile (`blocks/bone_pile.json`, drawn by the
+hash: a cobweb (`blocks/nests/cobweb.json`) at `InteriorWebChance` in the middle rising to `WallWebChance` past `WallWebFrom` of the
+way to the wall, more under the roof and less on the floor (`WebChance`), a bone pile (`blocks/furniture/bone_pile.json`, drawn by the
 pebble renderer) on `BoneChance` of the floor cells, webs strung across the first `CrackWebNodes` blocks of each crack, and the
-**heart chest** (`blocks/den_chest.json`, the `spider_den` loot table: silk, ingots, ore, arrows, a bandage, now and then an
+**heart chest** (`blocks/storage/den_chest.json`, the `spider_den` loot table: silk, ingots, ore, arrows, a bandage, now and then an
 uncommon charm or a bow) on the floor under the center, the cells within `HeartClearRadius` of it left open. `/locate den`, or `/locate spider_den` (`StructureLocator.TryFindDen`, within `LocateRings` cells) names the nearest den's heart and links a
 teleport onto its floor beside the chest; `SpiderDenSites.TryFindAt` finds the den a point lies in. `SpiderDenTests`, a
 `StampGateTests` row; `visual-examples/spider-den.json` (`VOXEL_TIME=4947`, past the miniboss grace) films the den nearest
 the spawn and its broodmother rising.
 
-Round the heart the floor holds **egg sacs** (`blocks/spider_egg_sac.json`, a Blockbench-built element model, at
+Round the heart the floor holds **egg sacs** (`blocks/nests/spider_egg_sac.json`, a Blockbench-built element model, at
 `EggSacChance` within `EggSacRadiusShare` of the radii). A block's `hatch` (`HatchProfile`: an entity and a min..max count,
 checked against the entities at load) makes it hatch whenever it breaks, by any path: `BlockEditor.RemoveBlock` calls
 `SpiderDenManager.Hatch` on the authoritative side, which spreads that many of the entity round the cell at its depth's tier (a sac's brood is 3-6 spiderlings, see "Spiders" in `realm-mobs.md`). The
@@ -358,7 +358,7 @@ fallen east), `fossil_ribcage` (desert: `bone_block` ribs and skull half sunk in
 cells over its tread so it can be walked down and up, holding a bier with a skull on the floor before it,
 cobwebs and a few `spider_egg_sac`s, which hatch only when broken or landed on: the den's proximity burst is the den's own).
 A ruin may carry its realm's `ruin_chest_<kind>` or a chest of its own (`ruin_chest_campsite`, `_farmstead`,
-`_watchtower`, `_stones`, `_fossil`, `_barrow`: the weathered chest's skin with a `loot/ruin_<place>` table nesting `ruin_surface` plus a
+`_watchtower`, `_stones`, `_fossil`, `_barrow`: each with its own skin and a `loot/ruin_<place>` table nesting `ruin_surface` plus a
 flavor pool); `StructureTests` holds every ruin to some loot chest. `visual-examples/places-of-interest.json`
 (`VOXEL_TIME=147`, Dynamic) films the nearest of the six, the barrow inside and out.
 **Underground** rooms (`RuinsUnderground`) sit at a hashed depth between the barrier and `RuinUndergroundCover` under the
@@ -414,7 +414,7 @@ under `BasaltRuinMinKeepRows` over the ground floor), so the top floor is mostly
 ceiling fall in; some wall basalt weathers to cobbled basalt; and an inside air cell over a standing full-block floor now and
 then holds cobbled basalt or a basalt pebble pile. A ground floor chest always survives (the collapse never reaches its row).
 The rooms are basalt, cobbled basalt and scorched hellrock lit by magma floor cells and wall veins; their `ruin_chest_basalt`
-(the charred chest's skin) rolls `loot/ruin_basalt`: the hell ruin's table and, now and then, a few mana draughts or ember shards more. Hell trees (`HellTrees`)
+rolls `loot/ruin_basalt`: the hell ruin's table and, now and then, a few mana draughts or ember shards more. Hell trees (`HellTrees`)
 keep a tree cell clear of every ruin's footprint, and no new mobs come with them. Cached per site
 (`BasaltRuinCacheCapacity`), cleared by `WorldSeed.Apply`. `BasaltRuinTests`, the `RuinsBasalt` `StampGateTests` row;
 `visual-examples/basalt-ruins.json` (`VOXEL_TIME=147`) films three on the default seed. About 7% of a layer's cells hold one
@@ -475,7 +475,7 @@ outside the keep's door on the side facing the tower to the cell outside the tow
 deck along the longer axis, its height rounded to the half-row grid (a half slab where it stands halfway, so it climbs in
 half steps), head room cleared over it, fence rails on both sides missing `CitadelRailGapShare`. The keep and the tower are
 stone-brick shells with a doorway in the middle of every wall, crystal-crowned corner turrets, blue lamps and walls fallen
-toward their middles; `citadel_chest`s (the sky ruin chest's skin, `loot/ruin_citadel`, nesting `ruin_sky`) stand in each,
+toward their middles; `citadel_chest`s (`loot/ruin_citadel`, nesting `ruin_sky`) stand in each,
 and the keep's dais holds the `citadel_vault_chest` (`loot/citadel_vault`): always the **Windwalker's Pendant**, an
 epic-to-legendary accessory (move speed, more mana) found nowhere else. `SkyCitadels.CellAt` is the one cell rule the stamp
 and any point query share (a building's footprint is its own, then the bridges, clipped to the sky's band). Cached per cell;
@@ -655,7 +655,7 @@ The **sunken catacombs** (`dungeons/catacombs.json`, cell 512, chance 0.5, two t
 set (`catacomb_niche_hall`, `_ossuary`, `_crypt`, `_stairs`, `_crossing` and the heart `catacomb_reliquary`, six rows each)
 under `catacomb_entrance`, a small stone crypt house; stone-brick halls of bone niches, bone banks and slab-lidded sarcophagi,
 `catacomb_chest`s (`loot/ruin_catacomb`, nesting `ruin_underground`) in the crypts, and in the reliquary, lit by four lanterns
-on its dais, the `reliquary_chest` (the iron chest's skin, `loot/catacomb_reliquary`): always the **Saint's Knucklebone**, an
+on its dais, the `reliquary_chest` (`loot/catacomb_reliquary`): always the **Saint's Knucklebone**, an
 epic-to-legendary accessory (more health, more damage to the undead) found nowhere else, over two crypt hauls. About one in
 eight 512-block cells holds them on the default seed, the nearest 300 blocks out; `visual-examples/catacombs.json`
 (`VOXEL_TIME=147`) films the four-floor one at (-654, 13, 398): the entrance, the top room under the rope and the reliquary.
@@ -664,8 +664,8 @@ The **deep forge hall** (`dungeons/deep_forge_hall.json`, cell 512, chance 0.6 o
 halls 30 to 48 rows under `forge_hall_gate`, a squat stone gatehouse banded in slag brick, reached down a long rope in a
 stone-brick shaft: the `forge_hall` set (seven rows tall: `forge_hall_great`, a pillared great hall with lanterns and two long
 tables; `_smithy`, two cold bloomery shells and two real anvils; `_store`, piles of copper, bronze and tin ingots in the corners (see "Ingot piles" in `content-blocks-items.md`); `_passage`;
-`_stairs`; and the heart `forge_hall_vault`) in stone brick with slag-brick floors and bands. `forge_hall_chest`s (the
-bronze chest's skin, `loot/ruin_forge_hall`: `ruin_underground`, ingots and coke, now and then a bronze tool head) stand in
+`_stairs`; and the heart `forge_hall_vault`) in stone brick with slag-brick floors and bands. `forge_hall_chest`s (
+`loot/ruin_forge_hall`: `ruin_underground`, ingots and coke, now and then a bronze tool head) stand in
 the smithies and stores, and the vault's `forge_vault_chest` (`loot/forge_vault`) always holds the **Forgefather's Signet**,
 an epic-to-legendary ring (more damage and mining speed) found nowhere else. Every room is webbed (cobwebs in the ceiling
 corners and along the top row) and holds spider egg sacs on the floor corners (`spider_egg_sac`, which hatch spiderlings

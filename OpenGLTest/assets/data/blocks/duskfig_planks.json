@@ -1,8 +1,0 @@
-{
-  // Narrow boards of the duskfig's blue-green heart. Slab and stairs: block_families/sky_building.json.
-  // Tile from tools/generate-under-jungle-art.py (placeholder, USER_TODO.md).
-  "name": "Duskfig Planks",
-  "model": { "parent": "block/cube_all", "textures": { "all": "duskfig_planks" } },
-  "hardness": 6,
-  "sfx": "hit_wood"
-}

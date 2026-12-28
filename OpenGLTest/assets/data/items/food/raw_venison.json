@@ -1,0 +1,8 @@
+{
+  // A deer's meat (loot/deer.json). Inedible raw: a lit campfire cooks it (recipes/cook/raw_venison.json).
+  "name": "Raw Venison",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/food/raw_venison.png",
+  // Raw meat on a rod's hook draws fish from further off
+  "bait": { "range": 1.5, "bite": 1.2 }
+}

@@ -18,7 +18,7 @@ public sealed class FrostWisp : Animal
     /// <summary>The entity file name (<c>assets/data/entities/frost_wisp.json</c>).</summary>
     public const string EntityName = "frost_wisp";
 
-    /// <summary>The item its bolt flies as (<c>assets/data/items/frost_bolt.json</c>).</summary>
+    /// <summary>The item its bolt flies as (<c>assets/data/items/weapons/frost_bolt.json</c>).</summary>
     public const string BoltItemName = "frost_bolt";
 
     public const string CastClip = "cast";

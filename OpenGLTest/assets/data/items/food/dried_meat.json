@@ -1,0 +1,11 @@
+{
+  // Any raw meat of a land animal (tags/raw_meat.json) salted on a drying rack (blocks/stations/windcedar_drying_rack.json): heal food like
+  // the cooked meats, smaller but eaten in little more than half the time.
+  // Placeholder sprite (USER_TODO.md).
+  "name": "Dried Meat",
+  "description": "Hold right-click to eat it and restore some health. Quick to chew.",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/food/dried_meat.png",
+  "use": { "action": "heal", "pose": "eat", "sfx": "bite_meat", "seconds": 0.8 },
+  "heals": 22
+}

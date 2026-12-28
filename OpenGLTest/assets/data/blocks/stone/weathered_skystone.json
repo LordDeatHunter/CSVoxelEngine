@@ -1,0 +1,10 @@
+{
+  // Skystone the wind has rubbed smooth: the balancing stones of the sky (StoneCarver), and a building block. Slab, stairs
+  // and wall: block_families/sky_building.json. Ground up it is pale gravel (recipes/crush/weathered_skystone.json).
+  // Placeholder tile (USER_TODO.md).
+  "name": "Weathered Skystone",
+  "model": { "parent": "block/cube_all", "textures": { "all": "weathered_skystone" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

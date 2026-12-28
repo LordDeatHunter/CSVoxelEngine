@@ -1,0 +1,25 @@
+{
+  // The trunk, limbs and sprawling roots of the duskfig (trees/duskfig.json): dark blue-green bark in twisting ridges.
+  // Tree wood, its thickness in the state byte. Placeholder tiles (USER_TODO.md).
+  "name": "Duskfig Log",
+  "model": {
+    "parent": "block/cube_column",
+    "textures": { "end": "duskfig_log_top", "side": "duskfig_log_side" }
+  },
+  "hardness": 20,
+  "renderer": "tree_wood",
+  // Placed upright on a floor or ceiling, or lying out of the wall it is placed against
+  "axisFromFace": true,
+  "sfx": "hit_wood",
+  "requiresTool": true,
+  "tools": { "axe": 1 },
+  // The cut face its halves show while an axe splits it on a stump
+  "splitFace": "hollow_duskfig_log_inner",
+  "wood": {
+    "stump": "block/duskfig_stump",
+    "split": "log_split",
+    "tipHardness": 0.25,
+    "handMaxThickness": 4,
+    "loot": [ { "minThickness": 0, "loot": "wood" }, { "minThickness": 7, "loot": "self" } ]
+  }
+}

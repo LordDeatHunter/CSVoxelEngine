@@ -1,0 +1,7 @@
+{
+  // A fossil part (fossils/trex.json). Placeholder sprite (USER_TODO.md).
+  "name": "Tyrannosaurus Rex Skull",
+  "description": "Put it on a large museum pedestal, or use it as any other bone.",
+  "texture": "assets/textures/items/fossils/trex_skull.png",
+  "rarity": "rare"
+}

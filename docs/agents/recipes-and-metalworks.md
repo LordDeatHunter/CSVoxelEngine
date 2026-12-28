@@ -164,7 +164,7 @@ Metal reaches an item by being cast (iron, never molten, by being forged on the 
 lead, bronze, silver and gold, cast in `mold_dagger`, 200 ml; the iron, steel, rimesteel, vulcanite and magmasteel ones are forged of two
 pieces of their metal; each is hafted like a sword head, head + branch +
 2 vines, and no mold or anvil makes a finished blade) and `bronze_hammer_head` (`mold_hammer`, bronze only, 400 ml; the `bronze_hammer` is that head + branch + 2 vines) and
-`bronze_saw_blade` (`mold_saw`, bronze only, 300 ml, its silhouette `mold_saw.png` from `tools/generate-handsaw-sprites.py`;
+`bronze_saw_blade` (`mold_saw`, bronze only, 300 ml, its silhouette `mold_saw.png`;
 the `bronze_handsaw` is that blade + branch + 2 vines, 512 uses: it is set on a workbench, see "Workbench upgrades"). The ring doubles as the
 generic metal part for everything else made of copper, tin or bronze: the bronze armor (cap 5, tunic 8, pants 7, boots 4,
 gloves 4 rings), `clock` (4 copper rings and a mud brick), `lantern`,
@@ -186,7 +186,7 @@ plates: the shaft, the anvil, quern, campfire, hand bellows, faucet, workbench, 
 vat, the wrench and the bucket. `ProgressionReachabilityTests` holds the rules: every machine (told by its block data:
 a power block other than the shaft, a pipe or outlet, an arcana work, a boiler, or the block such a structure is
 stacked from) takes a plate, nothing on the way to a plate takes one, the first power's plates are of a metal open
-from the start, and the trip hammer stands by the iron stage. Sprites: `tools/generate-metal-plate-sprites.py` (one
+from the start, and the trip hammer stands by the iron stage. Sprites (one
 hand-drawn plate, seven swatches a metal and two tones mixed from them); `visual-examples/metal-plates.json` (`VOXEL_TIME=147`) films them in the
 pack, the anvil's list for a bronze stack and a copper plate hammered out. Plates derive their aspects from their metal like every worked part
 (see "What carries which aspects" in `arcana.md`).
@@ -196,8 +196,8 @@ pack, the anvil's list for a bronze stack and a copper plate hammered out. Plate
 wirecutter on it (`recipes/<metal>_wire.json`, `"upgrade": "wirecutter"`; an assembler works it with one in its chest); a **cutter** slits it into
 four (`recipes/cutter/<metal>_plate.json`). Two wires are wound into one spring by a **spring coiler** and by nothing else
 (`recipes/coil/<metal>_wire.json`): no anvil recipe makes one. They melt back into the least metal any way of making them
-takes, the cutter's (25 ml a wire, 50 ml a spring), so no detour gains metal (`MetalworksRecipeTests`). Sprites:
-`tools/generate-wire-sprites.py` (one hank and one coil repainted in the plates' ramps).
+takes, the cutter's (25 ml a wire, 50 ml a spring), so no detour gains metal (`MetalworksRecipeTests`). The sprites are
+one hank and one coil repainted in the plates' ramps.
 
 **The machine ladder.** The user's rule: every machine costs far more than the one before it, until the last ones are out of
 reach without the machines before them. The steps in the order they are met, each finished machine with its raw metal down
@@ -380,7 +380,7 @@ armor set (`sets/lead.json`, `sets/silver.json`, made like bronze's, see "Chain 
 and between bronze and iron; **gold** is the weak, fast tool metal (power under copper's, the shortest hit delay, a weak sword) with
 no armor, and a `gold_block` cast in the basin (400 ml). Their utility: the goggles take a silver ring, the
 `focus_ring` and `reserve_charm` sterling rings, the `crystal_staff` an electrum ring, the `lantern` and `clock` pewter
-rings. The ore sprites and ore tiles are placeholders from `tools/generate-progression-sprites.py` (USER_TODO.md).
+rings. The ore sprites and ore tiles are placeholders (USER_TODO.md).
 
 **Iron** is smelted solid-state, never molten (see "The bloomery and the anvil" below). `hematite_ore` needs a
 lead pickaxe or better (`tools: {"pickaxe": 2.25}`, so the primitive, tin and copper pickaxes whiff and lead, bronze
@@ -417,8 +417,7 @@ chain, see "Chain armor"), and the Arc B material, two `steel_gear` from two blo
 `steel_saw_blade` from one (plans/TODO.md P-43; the steel-tier machines of `P-21` build on them, see "Powered
 machines"), all of it hot like every forged metal (see "Hot metal"). The steel tools are hafted like iron's
 (power 3.5, under vulcanite's 4), the `steel` set is between iron and magmasteel per piece, and nothing in the chain is
-looted (`SteelChainTests`, `SmelteryWorldTests`). The bloom and tool head placeholders come from
-`tools/generate-progression-sprites.py`, the sword blades from `tools/generate-blade-sprites.py`. Not yet drawn: the furnace has no tuyere nozzles in its model and no lumps for
+looted (`SteelChainTests`, `SmelteryWorldTests`). The bloom and tool head placeholders come, the sword blades. Not yet drawn: the furnace has no tuyere nozzles in its model and no lumps for
 the packed blooms (its bars show them).
 
 **Hot metal** (`Content/HotMetals.cs`, tuning `HeatConfig`). Every metal piece has a hot form, `hot_<name>` ("Hot <Name>"),
@@ -459,8 +458,7 @@ basalt lines only the all-lava Magma Caverns, so that level is the lava's surfac
 stamp's point query on basalt (`VulcaniteGenerator.Over`). `VulcaniteTests`, `IronChainTests` (the shard is refined before anything
 is forged of it, and every forge recipe is reachable), `MiningTests` (the ore's gate, the tier over iron);
 `visual-examples/vulcanite.json` (`VOXEL_TIME=147`) films the ore beside a lava pool. The shard, ingot (refined vulcanite),
-pickaxe and axe sprites and the ore tile are committed art; the three heads and the sword are placeholders from
-`tools/generate-vulcanite-sprites.py` (USER_TODO.md).
+pickaxe and axe sprites and the ore tile are committed art; the three heads and the sword are placeholders (USER_TODO.md).
 
 **Magmasteel** is the volcano dungeon's tier (after the battle tower), worked on the same anvil with no new mechanic.
 `magmasteel_ingot` is never smelted or crafted: it only comes out of the dungeon (its locked chests and the Magma Elemental).
@@ -468,8 +466,8 @@ It forges into `magmasteel_chain` (two from an ingot), hammered with ingots besi
 `magmasteel` set (`sets/magmasteel.json`: cap, tunic, pants, boots, gloves, rare, every piece more armor than iron's, the
 tunic immune to burning; see "Chain armor"), and into `magmasteel_sword_head`, `_axe_head` and
 `_pickaxe_head`, hafted like iron's into `magmasteel_sword` and the axe and pickaxe (power 4, in the `pickaxe`/`axe` tags,
-faster than vulcanite's). The ingot and tool placeholders come from `tools/generate-magmasteel-sprites.py`,
-the sword and its blade from `tools/generate-blade-sprites.py` (USER_TODO.md).
+faster than vulcanite's). The ingot and tool placeholders come,
+the sword and its blade (USER_TODO.md).
 
 **Frostburn and rimesteel** (the climate's cooling metal, see "Climate protection" in player-systems.md). `frostburn_ore`
 (`BiomeOres.Frostburn`, Dynamic worlds only) lies only in stone under a taiga or frozen wasteland column, scarce under the
@@ -499,7 +497,7 @@ takes graphite yet, its description says what it is for. Ore blocks per 1000 chu
 | Desert, forest | under 6 (at a border) | under 2 (at a border) | 292, 322 | 792, 825 |
 
 `BiomeOreTests` hold where the ores
-may lie. Sprites: `tools/generate-electric-ore-art.py` and the other metals' generators (USER_TODO.md);
+may lie. Placeholder sprites (USER_TODO.md);
 `visual-examples/electric-ores.json` films them.
 
 **The rimesteel tools**: the ingot also forges into the seven heads (`rimesteel_sword_head` and `_hammer_head` 4,
@@ -513,8 +511,8 @@ thrown, bare rimesteel gloves included (`Combat.VersusFrost`, in `MobStrikes.Str
 frostburn is a bare fist's only, so it never adds to a weapon's. With the full set the sword needs 60 s of
 hitting for him where the Bleeding Edge needs 77 and a magmasteel sword 65 (in his simulated fight, crust and dives included, about
 105, 140 and 120); against every other boss it stays under magmasteel's.
-`RimesteelTierTests` holds the open blocks, the harder blow and his kill time. Sprites: `tools/generate-blade-sprites.py` (sword, dagger) and
-`tools/generate-rimesteel-tool-sprites.py` (USER_TODO.md); `visual-examples/rimesteel-tools.json` (`VOXEL_TIME=147`) films the set.
+`RimesteelTierTests` holds the open blocks, the harder blow and his kill time. Placeholder sprites
+(USER_TODO.md); `visual-examples/rimesteel-tools.json` (`VOXEL_TIME=147`) films the set.
 
 **Chain armor.** Every metal armor piece is hammered on the anvil, never crafted in the pack: a stack of its metal's
 chain with a second input beside it (`extra`, see "Work stations"). The chain comes off the anvil in batches
@@ -525,7 +523,7 @@ chain for the cap, 32 for the tunic, 28 for the pants and 16 each for the boots 
 lining unit, magmasteel an ingot) for iron and magmasteel. A set by hand is 30-80 hammer blows a piece; the trip hammer
 (see "Powered machines") is what makes the chain pay. The first smithing hammer is the `copper_hammer` (head cast in the
 hammer mold, a blow every 3.5 s, no mining power), so lead chain needs no bronze. The old ring recipes are gone. the `copper_hammer` and
-`copper_hammer_head` sprites are placeholders from `tools/generate-gear-recipes-sprites.py` (USER_TODO.md).
+`copper_hammer_head` sprites are placeholders (USER_TODO.md).
 
 **The cave ores** (`CaveOres`, CB-2) are three ores found only in one cave sub-biome each: `amethyst_crystal` in crystal
 caves and `jade_crystal` in fungal caves (copper pickaxe and up), which drop themselves, and `cinnabar_ore` in the

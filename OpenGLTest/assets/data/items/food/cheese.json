@@ -1,0 +1,9 @@
+{
+  // Cheese: a wedge cut off a wheel with a knife (blocks/furniture/cheese_wheel.json stageWork). Good food, and what tames a mouse
+  // (entities/mouse.json).
+  "name": "Cheese",
+  "description": "A wedge of ripe cheese. Right-click to eat it and restore health. Mice cannot resist it.",
+  "texture": "assets/textures/items/food/cheese.png",
+  "use": { "action": "heal", "pose": "eat", "sfx": "bite_meat", "seconds": 1.2 },
+  "heals": 36
+}

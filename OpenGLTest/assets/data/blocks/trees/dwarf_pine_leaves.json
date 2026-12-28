@@ -1,0 +1,17 @@
+{
+  // The dark, flat needle pads of a dwarf pine (trees/dwarf_pine.json), untinted.
+  // Placeholder tiles (USER_TODO.md).
+  "name": "Dwarf Pine Leaves",
+  "sfx": "hit_plant",
+  "model": { "parent": "block/cube_all", "textures": { "all": "dwarf_pine_leaves" } },
+  "hardness": 1,
+  "flammable": true,
+  "movementSpeed": 0.5,
+  "cutout": true,
+  "sway": true,
+  "fringe": "dwarf_pine_leaves_fringe",
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "loot": "leaves"
+}

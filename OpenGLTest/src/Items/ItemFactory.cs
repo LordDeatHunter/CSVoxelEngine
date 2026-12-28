@@ -21,7 +21,7 @@ namespace VoxelEngine.Items;
 /// </summary>
 public static class ItemFactory
 {
-    /// <summary>Parsed <c>assets/data/items/&lt;name&gt;.json</c>: everything a subclass needs.</summary>
+    /// <summary>Parsed <c>assets/data/items/&lt;group&gt;/&lt;name&gt;.json</c>: everything a subclass needs.</summary>
     public sealed record ItemSpec(
         ushort Id,
         string Name,

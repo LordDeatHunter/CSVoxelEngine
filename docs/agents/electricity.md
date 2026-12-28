@@ -114,7 +114,7 @@ renderers draw it alike.
 
 ## Art
 
-Tiles, strands, wire sprites and the effect icon come from `tools/generate-electric-art.py`, the block models from
+Tiles, strands, wire sprites and the effect icon come, the block models from
 `tools/generate-electric-models.py`; both are placeholders (`USER_TODO.md`).
 
 ## Scenario ops

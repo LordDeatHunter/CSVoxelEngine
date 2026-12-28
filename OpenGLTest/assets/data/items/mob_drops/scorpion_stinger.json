@@ -1,0 +1,5 @@
+{
+  // A giant scorpion's stinger; nothing consumes it yet.
+  "name": "Scorpion Stinger",
+  "texture": "assets/textures/items/mob_drops/scorpion_stinger.png"
+}

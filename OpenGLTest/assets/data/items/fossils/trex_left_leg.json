@@ -1,0 +1,7 @@
+{
+  // A fossil part (fossils/trex.json). Placeholder sprite (USER_TODO.md).
+  "name": "Tyrannosaurus Rex Left Leg",
+  "description": "Put it on a large museum pedestal, or use it as any other bone.",
+  "texture": "assets/textures/items/fossils/trex_left_leg.png",
+  "rarity": "rare"
+}

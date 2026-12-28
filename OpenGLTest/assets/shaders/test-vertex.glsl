@@ -79,7 +79,7 @@ uniform vec2 uWindOffset; // Wind.Offset(time, WindGustSpeed): how far the gusts
 uniform vec3 uCameraPos;
 // Atlas slice of the lava tile (RenderManager.InitWorldProgram): picks lava's own swell.
 uniform float uLavaLayer;
-// The oil tile's layer (blocks/oil.json): its fluid quads take the calm OilWaveHeight swell
+// The oil tile's layer (blocks/fluids/oil.json): its fluid quads take the calm OilWaveHeight swell
 uniform float uOilLayer;
 // Linear block-light colors by palette slot (BlockLightPalette.Linear); slot 0 is the default
 // warm torch color.

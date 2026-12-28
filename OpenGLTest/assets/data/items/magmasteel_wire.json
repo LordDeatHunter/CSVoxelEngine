@@ -1,6 +1,0 @@
-{
-  // Magmasteel Wire: a magmasteel plate cut into lengths, by hand with a wirecutter at a workbench (recipes/magmasteel_wire.json) or by a cutter,
-  // which gets more out of the plate (recipes/cutter/magmasteel_plate.json). Sprite from tools/generate-wire-sprites.py.
-  "name": "Magmasteel Wire",
-  "texture": "assets/textures/items/magmasteel_wire.png"
-}

@@ -1,0 +1,10 @@
+{
+  // Grippy Gloves: leather gloves palmed with slime and stitched with spider silk. Worn they let the wearer catch a
+  // ledge at head height, hang from it and pull up over it (the ledge_climb ability). Not part of a set.
+  "name": "Grippy Gloves",
+  "texture": "assets/textures/items/armor/grippy_gloves.png",
+  "rarity": "uncommon",
+  "equip": { "slot": "gloves", "armor": 2, "visible": true, "heatproof": 0.8, "abilities": ["ledge_climb"],
+    "fists": { "damage": 1, "blockDamage": 0.075,
+      "onHit": { "trigger": "on_hit", "effect": "slowness", "chance": 0.2, "scale": 0.5 } } }
+}

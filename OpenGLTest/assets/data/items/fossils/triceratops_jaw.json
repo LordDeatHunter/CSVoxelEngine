@@ -1,0 +1,7 @@
+{
+  // A fossil part (fossils/triceratops.json). Placeholder sprite (USER_TODO.md).
+  "name": "Triceratops Jaw",
+  "description": "Put it on a medium museum pedestal, or use it as any other bone.",
+  "texture": "assets/textures/items/fossils/triceratops_jaw.png",
+  "rarity": "uncommon"
+}

@@ -1,0 +1,7 @@
+{
+  // Magmasteel Cap: hammered on the anvil from magmasteel chain and magmasteel plates (recipes/forge/magmasteel_cap.json).
+  "name": "Magmasteel Cap",
+  "texture": "assets/textures/items/armor/magmasteel_cap.png",
+  "rarity": "rare",
+  "equip": { "slot": "head", "armor": 10, "set": "magmasteel", "visible": true }
+}

@@ -1,0 +1,5 @@
+{
+  // A fired fireclay brick, the refractory lining of the alloy furnace and the bloomery (their brick recipes).
+  "name": "Fired Fireclay Brick",
+  "texture": "assets/textures/items/materials/fire_brick.png"
+}

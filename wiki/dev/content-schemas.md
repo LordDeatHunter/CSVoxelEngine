@@ -2,7 +2,7 @@
 
 Ids are `ushort`s: id 0 is air, then blocks sorted by file name, then items sorted by file name. Blocks and items share up to 65,535 ids and the registry throws on overflow. The per-block state stays a byte. Every content error names the file it came from. Files tolerate comments and trailing commas.
 
-## Block (`assets/data/blocks/<name>.json`)
+## Block (`assets/data/blocks/<group>/<name>.json`)
 
 Only `model` is required. Commonly used fields:
 
@@ -28,7 +28,7 @@ When a block must behave differently, add a **data flag** that call sites read, 
 
 Minecraft Java block-model format: `parent` (chained), `textures` with `#var` references, and `elements` with `from` and `to` in 0 to 16, optional `rotation`, and `faces` with `uv`, `texture`, `cullface`. The four built-in parents match Minecraft byte for byte: `cube`, `cube_all`, `cube_column`, `cube_bottom_top`. Faces name the engine's directions: north is -Z, south +Z, west -X, east +X.
 
-## Item (`assets/data/items/<name>.json`)
+## Item (`assets/data/items/<group>/<name>.json`)
 
 `name` and `texture` are all a plain pickup needs. Optional: `use` (right-click action), `display` (held pose), `heldModel` (a 3D model in the hand), `blockDamage`, `entityDamage`, `attack` (`punch`, `slice`, `sword`), `tool`, `durability`, `fuel`, `crucible`, `staff`, `guard` (a sword or shield that blocks), `heals`, `throwDamage`, `rarity`.
 

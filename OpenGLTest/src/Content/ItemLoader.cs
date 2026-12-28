@@ -469,8 +469,8 @@ internal static class ItemLoader
     {
         if (definition.Emissive is not { } value) return (0f, null);
         var strength = BlockSchemaParser.ParseEmissiveStrength(value, path);
-        var sprite = definition.Texture!;
-        var mask = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(sprite)) ?? "", "items_emissive", Path.GetFileName(sprite));
+        // The masks' folder is flat, while the sprite sits in a group folder of textures/items
+        var mask = Path.Combine("assets", "textures", "items_emissive", Path.GetFileName(definition.Texture!));
         return (strength, File.Exists(mask) ? mask : null);
     }
 

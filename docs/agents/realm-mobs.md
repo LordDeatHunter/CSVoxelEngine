@@ -524,7 +524,7 @@ animated pivots. The giant spider has red eyes and the broodmother has green eye
   1.5-block body is only the cell in front of the face, so she may plan through a gap she cannot pass; the healthbar sits above the body
   in world up, so under a ceiling it is inside the rock; the legs do not
   avoid each other; the numbers are first guesses. Silk strings a bow (`recipes/bow.json`) and binds a bandage with vine
-  (`recipes/bandage_from_silk.json`), and a cobweb (`blocks/cobweb.json`) drops it now and then.
+  (`recipes/bandage_from_silk.json`), and a cobweb (`blocks/nests/cobweb.json`) drops it now and then.
 
 ### Scorpion
 

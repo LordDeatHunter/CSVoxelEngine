@@ -10,8 +10,8 @@ description: Add data-driven CSVoxelEngine content or create and edit models, sk
 ## Where files go
 | Thing | Path |
 |---|---|
-| block | `OpenGLTest/assets/data/blocks/<name>.json` (file name = id) |
-| item | `assets/data/items/<name>.json` (a spell staff is an item with a `staff` object) |
+| block | `OpenGLTest/assets/data/blocks/<group>/<name>.json` (file name = id; the group folder only sorts) |
+| item | `assets/data/items/<group>/<name>.json` (a spell staff is an item with a `staff` object) |
 | loot | `assets/data/loot/<name>.json` (a block uses the table sharing its name unless `loot` says otherwise) |
 | model | `assets/models/block/<name>.json` (Minecraft Java format; 4 built-in parents: cube, cube_all, cube_column, cube_bottom_top) |
 | entity | `assets/data/entities/<name>.json` + `assets/models/entity/<name>.bbmodel` + skin png |
@@ -22,7 +22,7 @@ description: Add data-driven CSVoxelEngine content or create and edit models, sk
 | status effect | `assets/data/effects/<name>.json` (HUD icon in `assets/textures/ui/`) |
 | spell effect strip | `assets/textures/arcana/fx/<aspect>_body`, `_impact` or `shape_<name>` (`.png` + `.json`), written by `tools/generate-arcana-fx.py` and `tools/generate-spell-shapes.py`; see "Effect strips" in `docs/agents/spells-and-effects.md`. Something bright uses `"blend": "glow"`; `additive` turns white against the sky |
 | sprite particle | `assets/data/particles/<name>.json` + its strip `assets/textures/particles/<name>.png` (square frames, 32 texels a block; see "Sprite particles" in `docs/agents/rendering.md`). Soft fire particles are for fire, smoke and dust only |
-| block tile | `assets/textures/blocks/<name>.png` |
+| block tile | `assets/textures/blocks/<group>/<name>.png` (sprites: `textures/items/<group>/`; a generator imports `tools/texture_folders.py` and names the flat path) |
 | normal map / material tile | `assets/textures/blocks_material/<name>.png` (**never** in `blocks/`) |
 
 `assets/**/*.json` is copied by a wildcard rule; a new asset *extension* needs a `<None Update>` entry in the csproj.
@@ -95,7 +95,7 @@ scratchpad; once picked, move the drawing code into the `tools/` generator and c
 
 ### Metal, glass and cylindrical parts
 Use the approved item and fluid pipes in `OpenGLTest/assets/textures/blocks/` as the reference
-for machine fittings. See `item_pipe.png`, `fluid_pipe.png` and `tools/generate-pipe-sprites.py`.
+for machine fittings. See `item_pipe.png` and `fluid_pipe.png`.
 
 - Shade across the tube to suggest curvature. Give the lit shoulder a broad midtone, break the
   reflection into short stepped clusters along its length, and darken the underside and the

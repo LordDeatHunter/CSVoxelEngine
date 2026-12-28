@@ -1,0 +1,21 @@
+{
+  // A clump of broad leaves on the underground jungle's floor (UnderJungleGround): arching stalks and two great blades
+  // lying out over them. Placeholder tiles (USER_TODO.md).
+  "name": "Giant Leaf",
+  "sfx": "hit_plant",
+  "model": { "parent": "block/giant_leaf" },
+  "hardness": 0,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "flammable": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "blocksSight": false,
+  "replaceableByPlacement": true,
+  "loot": "tall_grass",
+  "hitbox": { "min": [0.1, 0, 0.1], "max": [0.9, 0.9, 0.9] }
+}

@@ -1,0 +1,6 @@
+{
+  // A mountain goat's meat (loot/mountain_goat.json). Inedible raw: a lit campfire cooks it (recipes/cook/raw_goat.json).
+  "name": "Raw Goat Meat",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/food/raw_goat.png"
+}

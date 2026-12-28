@@ -1,0 +1,6 @@
+{
+  // Pewter Plate: one pewter ingot hammered flat on the anvil (recipes/forge/pewter_plate.json), a member of the metal_plates
+  // tag. Placeholder sprite (USER_TODO.md).
+  "name": "Pewter Plate",
+  "texture": "assets/textures/items/metals/pewter_plate.png"
+}

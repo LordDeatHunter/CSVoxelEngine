@@ -1,0 +1,16 @@
+{
+  // Frostburn veins in stone (BiomeOres.Frostburn): only under the taiga (scarce) and the frozen wasteland (clearly more),
+  // Dynamic worlds only. The cooling metal: its shards forge into refined frostburn (recipes/forge/refined_frostburn.json).
+  // Gated like the iron tier: only the iron pickaxe and up dig it. Placeholder tile (USER_TODO.md).
+  "name": "Frostburn Ore",
+  "model": { "parent": "block/cube_all", "textures": { "all": "frostburn_ore" } },
+  "rocks": "frostburn_ore_rocks",
+  "material": { "metallic": 0.2, "roughness": 0.3, "normalStrength": 1.0 },
+  // A faint icy glow in the crystals alone (blocks_emissive/frostburn_ore.png), so the ore reads as ice-blue in any
+  // light: a warm torch would otherwise turn it green
+  "emissive": 0.55,
+  "sfx": "hit_rock",
+  "hardness": 44,
+  "requiresTool": true,
+  "tools": { "pickaxe": 3 }
+}

@@ -1,5 +1,5 @@
 {
-  // A Lost Garden room's chest (blocks/garden_chest.json): supplies, some of the garden's own lights, now and then an orb
+  // A Lost Garden room's chest (blocks/storage/garden_chest.json): supplies, some of the garden's own lights, now and then an orb
   // or a magmasteel ingot, and seldom a piece of the zone's gear. No arcane ring: those wait in the treasury.
   "pools": [
     { "rolls": 1, "entries": [ { "table": "ruin_supplies" } ] },

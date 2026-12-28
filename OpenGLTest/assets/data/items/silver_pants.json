@@ -1,7 +1,0 @@
-{
-  // Silver Pants: hammered on the anvil from silver chain and a leather lining (recipes/forge/silver_pants.json).
-  "name": "Silver Pants",
-  "texture": "assets/textures/items/silver_pants.png",
-  "rarity": "uncommon",
-  "equip": { "slot": "legs", "armor": 6, "set": "silver", "visible": true }
-}

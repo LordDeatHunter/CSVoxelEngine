@@ -1,0 +1,6 @@
+{
+  // A duck's meat (loot/duck.json). Inedible raw: a lit campfire cooks it (recipes/cook/raw_duck.json).
+  "name": "Raw Duck",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/food/raw_duck.png"
+}

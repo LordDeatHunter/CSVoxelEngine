@@ -1,0 +1,21 @@
+{
+  // Magmasteel Whip: crusted plates over a glowing core, beside the magmasteel sword. Its hits can set what they strike
+  // alight for a moment. Placeholder art from tools/generate-whip-art.py (USER_TODO.md).
+  "name": "Magmasteel Whip",
+  "description": "Hold to wind it up, let go to lash one enemy; the longer the hold, the harder the blow.",
+  "texture": "assets/textures/items/weapons/magmasteel_whip.png",
+  "heldModel": "assets/models/item/magmasteel_whip.bbmodel",
+  "modelOnlyInHand": true,
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.02, 0.06], "scale": 1 },
+  "attack": "whip",
+  "whip": {
+    "range": 8.5, "damage": 136,
+    "segments": 30, "thickness": 0.115, "tipThickness": 0.05,
+    "segmentModel": "assets/models/item/magmasteel_whip_segment.bbmodel",
+    "knotModel": "assets/models/item/magmasteel_whip_knot.bbmodel", "knotEvery": 4,
+    "tipModel": "assets/models/item/magmasteel_whip_tip.bbmodel",
+    "soundPitch": 0.84
+  },
+  "onHit": { "trigger": "on_hit", "effect": "burning", "chance": 0.35, "scale": 0.4 },
+  "rarity": "rare"
+}

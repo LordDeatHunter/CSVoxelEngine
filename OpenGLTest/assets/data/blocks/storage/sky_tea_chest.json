@@ -1,0 +1,15 @@
+{
+  // The chest of the sky people's tea house: like the Windcedar Chest (sky_home_chest) with its own skin and table, "sky_tea", which holds
+  // dried tea besides what every household kept.
+  "name": "Tea Chest",
+  "model": { "parent": "block/chest", "textures": { "front": "chest_sky_tea_front", "back": "chest_sky_tea_back", "left": "chest_sky_tea_left", "right": "chest_sky_tea_right", "bottom": "chest_sky_tea_bottom", "top": "chest_sky_tea_top" } },
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "hardness": 6,
+  "sfx": "hit_wood",
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.875, 0.9375] },
+  "chest": { "slots": 18, "skin": "chest_sky_tea", "loot": "sky_tea" }
+}

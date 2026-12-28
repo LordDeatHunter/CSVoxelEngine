@@ -1,0 +1,11 @@
+{
+  // The sky people's tea (recipes/cloud_tea.json): for a while whoever drinks it and sits still mends, a point every second
+  // and a half (effects/verdant.json), so it rewards a rest and does nothing in a fight.
+  // Drunk up, it leaves its cup.
+  // Placeholder sprite (USER_TODO.md).
+  "name": "Cloud Tea",
+  "description": "Hold right-click to drink it. Rest a while and it mends you.",
+  "texture": "assets/textures/items/food/cloud_tea.png",
+  "use": { "action": "drink", "seconds": 1.2 },
+  "drink": { "effect": "verdant", "seconds": 30, "returns": "item/tea_cup" }
+}

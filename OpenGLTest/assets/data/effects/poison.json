@@ -1,5 +1,5 @@
 {
-  // The corpse bloom's cloud (CorpseBloom) and poison thorns (blocks/garden_poison_thorns.json): a longer, deeper poison
+  // The corpse bloom's cloud (CorpseBloom) and poison thorns (blocks/garden/garden_poison_thorns.json): a longer, deeper poison
   // than the spider's venom. No HUD icon yet.
   "name": "Poison",
   "durationSeconds": 8,

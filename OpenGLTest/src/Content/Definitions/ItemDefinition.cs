@@ -5,7 +5,7 @@ using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Content.Definitions;
 
-/// <summary>JSON shape of <c>assets/data/items/&lt;name&gt;.json</c>.</summary>
+/// <summary>JSON shape of <c>assets/data/items/&lt;group&gt;/&lt;name&gt;.json</c>.</summary>
 public sealed class ItemDefinition
 {
     /// <summary>Display name; defaults to the file name when omitted.</summary>

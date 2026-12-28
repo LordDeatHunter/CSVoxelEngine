@@ -1,6 +1,0 @@
-{
-  // Steel Plate: forged from one steel bloom (recipes/forge/steel_plate.json), a member of
-  // the metal_plates tag. Sprite from tools/generate-metal-plate-sprites.py.
-  "name": "Steel Plate",
-  "texture": "assets/textures/items/steel_plate.png"
-}

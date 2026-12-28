@@ -88,7 +88,7 @@ internal static class PyramidPalette
     // The mural's quarters: the lower left and right, then the upper
     private static ushort[] MuralQuarters { get; }
 
-    /// <summary>The chest tiers (<c>blocks/pyramid_chest.json</c>'s <c>chest.tiers</c>): a tomb's, a reward room's (the
+    /// <summary>The chest tiers (<c>blocks/storage/pyramid_chest.json</c>'s <c>chest.tiers</c>): a tomb's, a reward room's (the
     /// hidden niche and the false burial chamber) and the treasury's one.</summary>
     internal const int TombTier = 0;
     internal const int RewardTier = 1;

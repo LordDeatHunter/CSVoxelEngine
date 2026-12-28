@@ -1,7 +1,0 @@
-{
-  "name": "Broodmother Fang",
-  // A hooked black fang wrenched from a spider den's broodmother (loot/spider_broodmother.json); it makes the Brood
-  // Dagger.
-  "texture": "assets/textures/items/broodmother_fang.png",
-  "rarity": "rare"
-}

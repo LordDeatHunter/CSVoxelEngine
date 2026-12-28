@@ -1,0 +1,16 @@
+{
+  // The duskfig's broad dark leaves (trees/duskfig.json), untinted. They drop the fig that plants one
+  // (loot/duskfig_leaves.json). Placeholder tiles (USER_TODO.md).
+  "name": "Duskfig Leaves",
+  "sfx": "hit_plant",
+  "model": { "parent": "block/cube_all", "textures": { "all": "duskfig_leaves" } },
+  "hardness": 1,
+  "flammable": true,
+  "movementSpeed": 0.5,
+  "cutout": true,
+  "sway": true,
+  "fringe": "duskfig_leaves_fringe",
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true }
+}

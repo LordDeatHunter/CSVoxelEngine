@@ -1,0 +1,6 @@
+{
+  // Rimesteel Wire: a rimesteel plate cut into lengths, by hand with a wirecutter at a workbench (recipes/rimesteel_wire.json) or by a cutter,
+  // which gets more out of the plate (recipes/cutter/rimesteel_plate.json). Placeholder sprite (USER_TODO.md).
+  "name": "Rimesteel Wire",
+  "texture": "assets/textures/items/metals/rimesteel_wire.png"
+}

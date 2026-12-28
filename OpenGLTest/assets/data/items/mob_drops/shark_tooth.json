@@ -1,0 +1,5 @@
+{
+  // A shark's serrated tooth (loot/shark.json), a trophy for now.
+  "name": "Shark Tooth",
+  "texture": "assets/textures/items/mob_drops/shark_tooth.png"
+}

@@ -33,7 +33,7 @@ internal sealed class SyntheticContentRoot : IDisposable
         foreach (var wav in Directory.GetFiles(Path.Combine(real, "sfx"), "*.wav", SearchOption.TopDirectoryOnly))
             File.Create(Path.Combine(sfx, Path.GetFileName(wav))).Dispose();
 
-        var stone = File.ReadAllText(Path.Combine(real, "data", "blocks", "stone.json"));
+        var stone = File.ReadAllText(Path.Combine(real, "data", "blocks", "stone", "stone.json"));
         var blocks = Path.Combine(Root, "data", "blocks");
         for (var i = 0; i < count; i++)
         {

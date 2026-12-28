@@ -1,0 +1,6 @@
+{
+  // A fireclay brick shaped but not yet fired: a kiln's bake chamber turns it into a fire brick (recipes/bake).
+  "name": "Raw Fireclay Brick",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/materials/fireclay_brick_raw.png"
+}

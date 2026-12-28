@@ -311,15 +311,15 @@ Every page draws them with `AspectIconTextures.Draw(aspect, center, room)`, neve
 takes the largest whole number of window pixels per texel the room holds, on whole pixels, or the half-size picture
 (filtered on load, 16 px) where not one fits, so no texel is dropped or doubled at any GUI scale. The held book draws them in the world at three icon texels to a page texel (`BookPagePass`).
 
-**Orb sprites.** `assets/textures/items/orb_empty.png`, `orb_<name>.png` for all 27 names, `greater_orb_empty.png` and
-`greater_orb_<name>.png` for the 17 aspects, 32x32 each, written by `tools/generate-arcana-orbs.py`. Every orb is the
+**Orb sprites.** `assets/textures/items/orbs/orb_empty.png`, `orb_<name>.png` for all 27 names, `greater_orb_empty.png` and
+`greater_orb_<name>.png` for the 17 aspects, 32x32 each. Every orb is the
 same glass shell (a 22-texel disc in the ink contour, a rim lit from the top left, a stepped glint) around a 20x20
 interior that is a hand-placed map per aspect, not a recolor: flames, a dial with a hand, a hole inside a ring of
 light. A greater orb sits two texels higher in a brass setting that holds the glass by its rim (a cradle arm, four
 short claws, a cap and a stepped foot; nothing crosses the middle) and has a second, fuller interior map of its own. Each filled orb has an emissive mask of the same name under `items_emissive/` (white on
 the interior's main, light and glint swatches, black on the ground, the glass and the brass), ready for an item
-JSON that sets `emissive`; the empty orbs have none. The orb items load them (`assets/data/items/orb_*.json` and
-`greater_orb_*.json`, see `arcana.md`). The older `items/orb.png` is not part of the set.
+JSON that sets `emissive`; the empty orbs have none. The orb items load them (`assets/data/items/orbs/orb_*.json` and
+`greater_orb_*.json`, see `arcana.md`). The older `items/orbs/orb.png` is not part of the set.
 
 **Orb fill sheet.** `assets/textures/arcana/orb_fill.png`: 5 frames of 32x32 side by side (160x32), frame `i` the gas
 at `(i + 1) / 5` of the interior's height, in four flat grays with hard alpha. It registers on `orb_empty.png`: draw

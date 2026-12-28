@@ -1,0 +1,15 @@
+{
+  // Rimesteel Sword: the frost metal's blade, between steel's and vulcanite's. Its hits can leave a short frostburn, and what is weak
+  // to frost takes a harder blow from it (Combat.VersusFrost). Placeholder sprite (USER_TODO.md).
+  "name": "Rimesteel Sword",
+  "texture": "assets/textures/items/weapons/rimesteel_sword.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.8 },
+  "blade": { "grip": [7.5, 34.5] },
+  "attack": "sword",
+  "guard": { "staminaPerBlock": 8, "blocksProjectiles": true, "raiseSeconds": 0.15, "sound": "blade_parry", "raisedRotation": [0, 90, 70] },
+  "heavy": { "chargeSeconds": 0.6, "damageFactor": 2.4, "staminaCost": 15 },
+  "trail": { "color": [140, 215, 250] },
+  "rarity": "uncommon",
+  "entityDamage": 29,
+  "onHit": { "trigger": "on_hit", "effect": "frostburn", "chance": 0.2, "scale": 0.2 }
+}

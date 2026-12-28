@@ -1,7 +1,0 @@
-{
-  // Volcanic Key: unlocks one volcanic chest (its chest.lock), used up by that first opening. Dropped now and then by
-  // the volcano dungeon's mobs.
-  "name": "Volcanic Key",
-  "description": "Unlocks one volcanic chest, and is used up doing so.",
-  "texture": "assets/textures/items/volcanic_key.png"
-}

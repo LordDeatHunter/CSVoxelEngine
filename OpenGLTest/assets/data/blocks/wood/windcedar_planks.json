@@ -1,0 +1,8 @@
+{
+  // Broad oiled boards of the windcedar's red heart. Slab and stairs: block_families/sky_building.json.
+  // Placeholder tile (USER_TODO.md).
+  "name": "Windcedar Planks",
+  "model": { "parent": "block/cube_all", "textures": { "all": "windcedar_planks" } },
+  "hardness": 6,
+  "sfx": "hit_wood"
+}

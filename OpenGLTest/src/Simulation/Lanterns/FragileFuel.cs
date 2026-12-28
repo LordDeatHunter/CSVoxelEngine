@@ -4,7 +4,7 @@ using VoxelEngine.Simulation.Chests;
 namespace VoxelEngine.Simulation.Lanterns;
 
 /// <summary>
-/// The fragile everfuel (<c>items/fragile_everfuel.json</c>) a generated structure's lanterns come stocked with, and the
+/// The fragile everfuel (<c>items/ores/fragile_everfuel.json</c>) a generated structure's lanterns come stocked with, and the
 /// rule every item of the <c>vanishes_when_moved</c> tag follows: it exists only in the container it was put in, and is
 /// deleted the moment it would leave it (a withdraw, the container lifted, broken or swept away). GL-free.
 /// </summary>

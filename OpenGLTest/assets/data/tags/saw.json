@@ -1,5 +1,5 @@
 {
-  // Saws: any member set on a workbench gives it the "saw" upgrade (blocks/workbench.json), which the woodworking
+  // Saws: any member set on a workbench gives it the "saw" upgrade (blocks/stations/workbench.json), which the woodworking
   // recipes need (recipes/plank.json).
   "items": ["item/bronze_handsaw"]
 }

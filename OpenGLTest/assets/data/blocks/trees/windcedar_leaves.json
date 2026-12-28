@@ -1,0 +1,16 @@
+{
+  // The windcedar's flat sprays of gray-green needles (trees/windcedar.json), untinted. They drop the cone that plants
+  // one (loot/windcedar_leaves.json). Placeholder tiles (USER_TODO.md).
+  "name": "Windcedar Leaves",
+  "sfx": "hit_plant",
+  "model": { "parent": "block/cube_all", "textures": { "all": "windcedar_leaves" } },
+  "hardness": 1,
+  "flammable": true,
+  "movementSpeed": 0.5,
+  "cutout": true,
+  "sway": true,
+  "fringe": "windcedar_leaves_fringe",
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true }
+}

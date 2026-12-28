@@ -11,7 +11,7 @@ hinged lid and a latch) and differs only in its skin. For each variant this writ
                                                                      cut from the very faces the skin is built of
 
 The skin layout (REGIONS, in model pixels) is the one the model's faces were mapped to in Blockbench; moving a
-region means remapping those faces. Pillow reads the original oak planks. Every texel comes from a fixed rule and a
+region means remapping those faces. The chests of one place each are designed in chest_designs.py. Every texel comes from a fixed rule and a
 small hand-picked palette, and the PNG writer (stdlib zlib and struct, filter 0, level 9) is the one the other
 generators use, so re-running reproduces every file byte for byte. Run from the repo root:
     python -I tools/generate-chest-textures.py           (writes every file)
@@ -24,7 +24,9 @@ import struct
 import sys
 import zlib
 
-from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import texture_folders  # a flat texture path finds the file in its group folder
+import chest_designs as designs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIN_DIR = os.path.join(ROOT, "OpenGLTest", "assets", "textures", "chests")
@@ -59,15 +61,46 @@ REGIONS = {
     "latch_back": (19, 40, 2, 4),
 }
 
-def ramp(hexes):
-    return tuple(tuple(bytes.fromhex(value)) for value in hexes.split())
+ramp = designs.ramp
 
 
-# Keep oak at its original scale. The other materials use the same grain values or a hammered plate.
-with Image.open(os.path.join(BLOCK_DIR, "oak_planks.png")) as source:
-    PLANKS = source.convert("RGB")
-OAK = tuple(sorted((color for _, color in PLANKS.getcolors()), key=sum))
-GRAIN = [[OAK.index(PLANKS.getpixel((x, y))) for x in range(32)] for y in range(32)]
+# The oak planks the chests were first cut from, as shades of OAK. Kept here, so redrawing the block's tile does not
+# change (or break) the chests.
+OAK = ramp("583e27 7b5b39 8b6840 9e794c ac8656 b8915e")
+GRAIN = [[int(shade) for shade in row] for row in """
+    55555544554044444444444444444445
+    33333332235151433333344443322333
+    33213331135154333443333444322213
+    23113331133034453444333221133111
+    13331132241014443444332221133311
+    33332233341011333455432222322333
+    21122222112012111111112221122112
+    00000000000001100000011111011000
+    44444444444444444444444444414444
+    23333344433322114422321131404131
+    33333444443422243311121333405355
+    34443453444442233331123333311354
+    55443335444444333332233311212333
+    55444355433333321332222321212133
+    22211222211222221112221122212222
+    01100011000110000110110000011100
+    44404444554455444455444555544444
+    41405144444432233213333333553333
+    44515444334433333111333333553354
+    43515433334111333111333333443354
+    44111333312222223112333333443335
+    41101133322332223223344333333455
+    22102112221122211222111122111111
+    01000111100000001100000110111011
+    54444444554444455440444444445545
+    33443222333333322141414434445544
+    44441233332233321541433354443344
+    44331213331133334430333554433355
+    33332213333322333410233444433333
+    23333333333222333120214433333332
+    21121111112222222220222221112222
+    00000000000000000000011110110000
+""".split()]
 
 # The pickaxe's blue-gray iron with midtones for the broad faces. Leave the darkest
 # swatch to the keyhole and the brightest to the edge of a catch.
@@ -103,6 +136,9 @@ VARIANTS = {
     "garden": finish(DAMP, VINE, BRASS, "garden", overgrown=True),
     "garden_treasury": finish(HEARTWOOD, AMBER, VINE, "garden_treasury", overgrown=True),
 }
+
+VARIANTS |= {name: finish(pal["body"], pal["trim"], pal["latch"], None) | pal | {"design": name}
+             for name, pal in designs.DESIGNS.items()}
 
 # What grows over a garden chest: pale roots up from the ground (column, the row they reach) and moss hanging off the lid
 PALE_ROOT = ramp("5d432b 94734a b8975f")
@@ -246,11 +282,17 @@ def faces(pal):
     l_dark, l_mid = pal["latch"][1], pal["latch"][3]
     t = TEXELS
     out = {}
-    for i, name in enumerate(("base_front", "base_back", "base_left", "base_right")):
-        out[name] = side_face(pal, 14 * t, 10 * t, 11 + i, lid=False)
-    for i, name in enumerate(("lid_front", "lid_back", "lid_left", "lid_right")):
-        out[name] = side_face(pal, 14 * t, 4 * t, 21 + i, lid=True)
-    out["lid_top"] = top_face(pal, 14 * t, 31)
+    if "design" in pal:
+        for i, part in enumerate(("front", "back", "left", "right")):
+            rows = designs.side(pal, pal["design"], 1 + i, GRAIN)
+            out["lid_" + part], out["base_" + part] = rows[:4 * t], rows[4 * t:]
+        out["lid_top"] = designs.lid(pal, pal["design"], GRAIN)
+    else:
+        for i, name in enumerate(("base_front", "base_back", "base_left", "base_right")):
+            out[name] = side_face(pal, 14 * t, 10 * t, 11 + i, lid=False)
+        for i, name in enumerate(("lid_front", "lid_back", "lid_left", "lid_right")):
+            out[name] = side_face(pal, 14 * t, 4 * t, 21 + i, lid=True)
+        out["lid_top"] = top_face(pal, 14 * t, 31)
     out["base_bottom"] = bottom_face(pal, 14 * t, 32)
     out["base_rim"] = rim_face(pal, 14 * t)
     out["lid_rim"] = rim_face(pal, 14 * t)
@@ -279,7 +321,8 @@ def skin(pal):
         blit(canvas, painted[name], x * TEXELS, y * TEXELS)
     # The first five columns wrap the corner shoes and the raised lid tabs.
     strip = stamp(pal["trim"], ("34432", "23221", "24221", "21221", "22331", "11111", "32321", "21111"))
-    blit(canvas, [row * 2 for row in strip + strip[:2]], 0, 94)
+    strip = designs.strip(pal) if "design" in pal else strip + strip[:2]
+    blit(canvas, [row * 2 for row in strip], 0, 94)
     plate = stamp(pal["latch"], ("145441", "432233", "320023", "330032", "432232", "122221"))
     blit(canvas, plate, 34, 94)
     return canvas
@@ -338,6 +381,27 @@ def png_bytes(canvas):
             + chunk(b"IEND", b""))
 
 
+def same(current, data):
+    """Whether two files hold the same art: PNGs by their pixels, since zlib builds compress the same rows differently."""
+    if current is None or not current.startswith(b"\x89PNG") or not data.startswith(b"\x89PNG"):
+        return current == data
+    return pixels(current) == pixels(data)
+
+
+def pixels(png):
+    """The header and the unpacked rows of a PNG."""
+    at, header, packed = 8, b"", b""
+    while at < len(png):
+        size, tag = struct.unpack(">I4s", png[at:at + 8])
+        body = png[at + 8:at + 8 + size]
+        if tag == b"IHDR":
+            header = body
+        elif tag == b"IDAT":
+            packed += body
+        at += 12 + size
+    return header, zlib.decompress(packed)
+
+
 def outputs():
     files = {}
     for name, pal in VARIANTS.items():
@@ -350,7 +414,8 @@ def outputs():
         raw = f.read()
     source = json.loads(raw)["textures"][0]["source"].encode()
     png = files[os.path.join(SKIN_DIR, "chest_wooden.png")]
-    files[model] = raw.replace(source, b"data:image/png;base64," + base64.b64encode(png), 1)
+    embedded = base64.b64decode(source.split(b",", 1)[1])
+    files[model] = raw if same(embedded, png) else raw.replace(source, b"data:image/png;base64," + base64.b64encode(png), 1)
     return files
 
 
@@ -362,7 +427,7 @@ def main():
         if os.path.exists(path):
             with open(path, "rb") as f:
                 current = f.read()
-        if current == data:
+        if same(current, data):
             continue
         stale += 1
         if check:

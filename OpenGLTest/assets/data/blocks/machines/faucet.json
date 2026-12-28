@@ -1,0 +1,27 @@
+{
+  // Faucet: set against an alloy furnace (the smeltery), a right-click starts or stops pouring the furnace's picked
+  // metal (its metal list) into the cast mold or basin under it (SmelteryInteractions, CastingManager.TryStartFaucetPour).
+  // Placed facing the player, so its spout points away from the furnace the player stands at.
+  // Placeholder model and tile (USER_TODO.md).
+  "name": "Faucet",
+  "description": "Set it against an alloy furnace. Right-click to pour the furnace's picked metal into the mold or basin below.",
+  "model": "block/faucet",
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "faucet": true,
+  "hardness": 3,
+  "sfx": "hit_metal",
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.25, 0.375, 0.875], "max": [0.75, 0.8125, 1] },
+    { "min": [0.3125, 0.5, 0.375], "max": [0.6875, 0.6875, 0.875] },
+    { "min": [0.375, 0.3125, 0.375], "max": [0.625, 0.5, 0.625] },
+    { "min": [0.34375, 0.25, 0.34375], "max": [0.65625, 0.3125, 0.65625] },
+    { "min": [0.4375, 0.6875, 0.625], "max": [0.5625, 0.875, 0.75] },
+    { "min": [0.25, 0.875, 0.625], "max": [0.75, 0.96875, 0.75] }
+  ],
+  "light": { "passes": true }
+}

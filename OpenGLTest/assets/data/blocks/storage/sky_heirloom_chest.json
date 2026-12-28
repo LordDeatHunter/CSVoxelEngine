@@ -1,0 +1,15 @@
+{
+  // The better chest of the sky people: in their hall, the cliff house and the places they hid (rolls "sky_heirloom").
+  // Skin and tiles from tools/generate-chest-textures.py.
+  "name": "Heirloom Chest",
+  "model": { "parent": "block/chest", "textures": { "front": "chest_sky_heirloom_front", "back": "chest_sky_heirloom_back", "left": "chest_sky_heirloom_left", "right": "chest_sky_heirloom_right", "bottom": "chest_sky_heirloom_bottom", "top": "chest_sky_heirloom_top" } },
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "hardness": 6,
+  "sfx": "hit_wood",
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.875, 0.9375] },
+  "chest": { "slots": 18, "skin": "chest_sky_heirloom", "loot": "sky_heirloom" }
+}

@@ -12,7 +12,7 @@ namespace VoxelEngine.Platform;
 /// </summary>
 public static class WindowIcon
 {
-    private const string SpritePath = "assets/textures/items/iron_pickaxe.png";
+    private const string SpritePath = "assets/textures/items/tools/iron_pickaxe.png";
     private const int SpriteSize = 32;
     private const int IconSize = 256;
 

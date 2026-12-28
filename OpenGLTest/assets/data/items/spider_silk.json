@@ -1,6 +1,0 @@
-{
-  // A skein of spider silk, dropped by the giant spiders and torn cobwebs; it strings a bow and binds a
-  // bandage.
-  "name": "Spider Silk",
-  "texture": "assets/textures/items/spider_silk.png"
-}

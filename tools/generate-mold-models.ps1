@@ -5,7 +5,7 @@
 # geometry is derived from the tool sprite rather than modelled by hand - never hand-edit the
 # output, re-run this instead.
 #
-# The pocket footprint is the sprite's opaque-pixel silhouette (assets/textures/items/mold_*.png)
+# The pocket footprint is the sprite's opaque-pixel silhouette (assets/textures/items/molds/mold_*.png)
 # scaled onto the inner cells of the model's 16x16 top grid. Those sprites are *input only*: no
 # JSON references them, because a block's inventory icon is rendered from its baked model by
 # BlockCubeCache, not from an item sprite. The slab is then decomposed into box elements by a
@@ -21,7 +21,7 @@
 #     crops partial-block textures rather than stretching them.
 #   * The block JSON's hitbox is generated too: rim boxes top out at $SlabHeight/16, pocket boxes at the floor; MoldTests pins that tie.
 #
-# It also rewrites the `"hitbox"` array of each assets/data/blocks/<model name>.json to the same rectangles.
+# It also rewrites the `"hitbox"` array of each assets/data/blocks/molds/<model name>.json to the same rectangles.
 #
 # The output is a pure function of the input pixels - no noise, no randomness - so re-running
 # reproduces each model byte for byte.
@@ -30,12 +30,13 @@
 Add-Type -AssemblyName System.Drawing
 
 $root      = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$itemsDir  = Join-Path $root 'OpenGLTest\assets\textures\items'
+$itemsRoot = Join-Path $root 'OpenGLTest\assets\textures\items'
+$itemsDir  = Join-Path $itemsRoot 'molds'
 $modelsDir = Join-Path $root 'OpenGLTest\assets\models\block'
-$blockDataDir = Join-Path $root 'OpenGLTest\assets\data\blocks'
+$blockDataDir = Join-Path $root 'OpenGLTest\assets\data\blocks\molds'
 
 # Slab height in model units of 16, i.e. a quarter block. Set to 2 for a 1/32 slab; the hitbox
-# "max" Y in every assets/data/blocks/*mold*.json must then be changed to match ($SlabHeight/16).
+# "max" Y in every assets/data/blocks/molds/*mold*.json must then be changed to match ($SlabHeight/16).
 $SlabHeight = 4
 # How deep the pocket is sunk into the slab top. A floor has to remain under it.
 $PocketDepth = [int]($SlabHeight / 2)
@@ -241,12 +242,12 @@ function Build-Model($mask, [string]$tile) {
     return @{ Text = $text; Elements = $elements.Count; Faces = $faceCount; Boxes = $boxes.ToArray() }
 }
 
-Copy-IfMissing (Join-Path $itemsDir 'copper_pickaxe.png') (Join-Path $itemsDir 'mold_pickaxe.png')
-Copy-IfMissing (Join-Path $itemsDir 'copper_axe.png')     (Join-Path $itemsDir 'mold_axe.png')
-Copy-IfMissing (Join-Path $itemsDir 'copper_ingot.png')  (Join-Path $itemsDir 'mold_ingot.png')
-Copy-IfMissing (Join-Path $itemsDir 'copper_ring.png')   (Join-Path $itemsDir 'mold_ring.png')
-Copy-IfMissing (Join-Path $itemsDir 'copper_dagger.png')  (Join-Path $itemsDir 'mold_dagger.png')
-Copy-IfMissing (Join-Path $itemsDir 'bronze_gear.png')    (Join-Path $itemsDir 'mold_gear.png')
+Copy-IfMissing (Join-Path $itemsRoot 'tools\copper_pickaxe.png') (Join-Path $itemsDir 'mold_pickaxe.png')
+Copy-IfMissing (Join-Path $itemsRoot 'tools\copper_axe.png')     (Join-Path $itemsDir 'mold_axe.png')
+Copy-IfMissing (Join-Path $itemsRoot 'metals\copper_ingot.png')  (Join-Path $itemsDir 'mold_ingot.png')
+Copy-IfMissing (Join-Path $itemsRoot 'metals\copper_ring.png')   (Join-Path $itemsDir 'mold_ring.png')
+Copy-IfMissing (Join-Path $itemsRoot 'weapons\copper_dagger.png')  (Join-Path $itemsDir 'mold_dagger.png')
+Copy-IfMissing (Join-Path $itemsRoot 'metals\bronze_gear.png')    (Join-Path $itemsDir 'mold_gear.png')
 
 # model name -> the sprite whose silhouette carves it and the atlas tile it wears. A fired mold is
 # the same geometry as its raw twin in a different tile, so both read the same mask.

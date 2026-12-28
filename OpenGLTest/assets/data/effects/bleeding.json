@@ -1,5 +1,5 @@
 {
-  // The wound a jaw blade leaves (items/jaw_blade.json): a slow loss of blood. What has none in it is immune (the "immune"
+  // The wound a jaw blade leaves (items/weapons/jaw_blade.json): a slow loss of blood. What has none in it is immune (the "immune"
   // lists of entities/). No HUD icon yet.
   "name": "Bleeding",
   "durationSeconds": 6,

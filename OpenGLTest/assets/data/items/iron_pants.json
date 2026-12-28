@@ -1,7 +1,0 @@
-{
-  // Iron Pants: hammered on the anvil from iron chain and iron plates forged from blooms (recipes/forge/iron_pants.json).
-  "name": "Iron Pants",
-  "texture": "assets/textures/items/iron_pants.png",
-  "rarity": "uncommon",
-  "equip": { "slot": "legs", "armor": 8, "set": "iron", "visible": true }
-}

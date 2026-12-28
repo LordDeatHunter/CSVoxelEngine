@@ -1,0 +1,20 @@
+{
+  // A raft of round leaves with a violet flower spike, floating on the still edges of the jungle's rivers
+  // (RiverCountryFlora) in the cell over the top water cell, like a lily pad, but nothing stands on it: a swimmer passes
+  // through. No needsSupport (water cannot hold a block up). Placeholder art (USER_TODO.md).
+  "name": "Water Hyacinth",
+  "sfx": "hit_plant",
+  "model": "block/water_hyacinth",
+  "hardness": 0,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "blocksSight": false,
+  "loot": "none",
+  // A flower in bloom: nectar feeders (the hummingbird) hover at it
+  "nectar": true,
+  "hitbox": { "min": [0, 0, 0], "max": [1, 0.7, 1] }
+}

@@ -1,6 +1,0 @@
-{
-  // Iron Wire: a iron plate cut into lengths, by hand with a wirecutter at a workbench (recipes/iron_wire.json) or by a cutter,
-  // which gets more out of the plate (recipes/cutter/iron_plate.json). Sprite from tools/generate-wire-sprites.py.
-  "name": "Iron Wire",
-  "texture": "assets/textures/items/iron_wire.png"
-}

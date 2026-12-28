@@ -1,0 +1,10 @@
+{
+  // The stone a T-rex shakes off a ceiling when it rams the rock (TRexAttacks): never held or dropped, only flown as a mob
+  // missile, drawn as a stone cube (throwSize). The sprite only shows in the creative catalog: it reuses the stone pebble's
+  // placeholder (USER_TODO.md).
+  "name": "Cave Boulder",
+  "texture": "assets/textures/items/ores/stone_pebble.png",
+  "throwBlock": "block/stone",
+  "throwSize": 0.7,
+  "throwDamage": 0
+}

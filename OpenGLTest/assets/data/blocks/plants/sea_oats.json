@@ -1,0 +1,18 @@
+{
+  // Tall seed heads over the dunes at the back of a wide beach (BeachProps). Placeholder art (USER_TODO.md).
+  "name": "Sea Oats",
+  "sfx": "hit_plant",
+  "model": { "parent": "block/cross", "textures": { "cross": "sea_oats" } },
+  "hardness": 0,
+  "flammable": true,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "light": { "passes": true },
+  "needsSupport": true,
+  "blocksSight": false,
+  "replaceableByPlacement": true,
+  "hitbox": { "min": [0.2, 0, 0.2], "max": [0.8, 0.9, 0.8] }
+}

@@ -1,0 +1,18 @@
+{
+  // A fired clay bowl that holds molten metal. Its contents ride on the ItemStack
+  // (CrucibleComponent), so every crucible instance is its own vessel - which is why it stores
+  // into the Tools pool. Dropped into a kiln it melts ore, and poured over a fired cast mold it
+  // fills the mold.
+  //
+  // "model" is what the station renderer draws: the sprite below stays the inventory icon, but
+  // KilnManager's render pass shows the baked bowl sitting in the hearth. "modelInHand" carries
+  // that same bowl in a player's hand, posed by "display" in the sprite's place.
+  "name": "Fired Crucible",
+  "description": "Holds molten metal. Set it in a lit kiln with ore to melt it, then pour it into a fired mold.",
+  "texture": "assets/textures/items/metals/crucible.png",
+  "model": "block/crucible",
+  "standsAs": "block/crucible_stand",
+  "modelInHand": true,
+  "display": { "rotation": [0, 0, 0], "translation": [0, 0.22, -0.02], "scale": 0.9 },
+  "crucible": { "capacityMl": 400 }
+}

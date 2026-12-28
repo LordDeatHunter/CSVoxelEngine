@@ -1,0 +1,11 @@
+{
+  // One acorn in five that a frightened squirrel drops (WildlifeConfig.SquirrelSuspiciousShare). Planted on soil, a forest
+  // ent shoots up on the spot and wakes (use.action "summon"; ItemUseAction.Summon, SummonItem, ForestEntManager.Plant).
+  // Refused, and not spent, off soil, without room for an oak or right beside another ent.
+  // The sprite is placeholder art.
+  "name": "Suspicious Acorn",
+  "description": "Plant it on open soil and a forest ent grows at once.",
+  "lore": "It looks back at you.",
+  "texture": "assets/textures/items/farming/suspicious_acorn.png",
+  "use": { "action": "summon", "entity": "forest_ent" }
+}

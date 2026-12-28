@@ -1,8 +1,0 @@
-{
-  // Planted on farmland by right-click (Farming/PlantCropItem); crafted from millet (recipes/millet_seeds.json).
-  // Placeholder sprite (tools/generate-sky-harvest-art.py, USER_TODO.md).
-  "name": "Millet Seeds",
-  "description": "Right-click farmland to plant foxtail millet.",
-  "texture": "assets/textures/items/millet_seeds.png",
-  "use": { "action": "plant_crop", "block": "block/millet_crop" }
-}

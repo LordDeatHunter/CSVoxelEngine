@@ -1,0 +1,6 @@
+{
+  // Gold Plate: one gold ingot hammered flat on the anvil (recipes/forge/gold_plate.json), a member of the metal_plates
+  // tag. Placeholder sprite (USER_TODO.md).
+  "name": "Gold Plate",
+  "texture": "assets/textures/items/metals/gold_plate.png"
+}

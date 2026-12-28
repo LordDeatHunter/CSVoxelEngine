@@ -1,8 +1,0 @@
-{
-  // Spun on a spinning wheel (recipes/spin): it strings and binds wherever spider silk does (tags/thread.json), and a loom
-  // weaves it into fabric. The sprite is a placeholder (tools/generate-cotton-yarn-art.py, USER_TODO.md).
-  "name": "Yarn",
-  "description": "Strings bows and fishing rods, and weaves into fabric on a loom.",
-  "texture": "assets/textures/items/yarn.png",
-  "insertSfx": "insert_soft"
-}

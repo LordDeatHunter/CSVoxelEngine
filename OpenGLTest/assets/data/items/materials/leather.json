@@ -1,0 +1,7 @@
+{
+  // Leather, tanned from salted hides in a tanning vat; a leather table cuts it into the leather set
+  // (recipes/cut/).
+  "name": "Leather",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/materials/leather.png"
+}

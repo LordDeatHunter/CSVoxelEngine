@@ -23,7 +23,7 @@ public sealed class FireWisp : Animal
     /// <summary>The entity file name (<c>assets/data/entities/fire_wisp.json</c>).</summary>
     public const string EntityName = "fire_wisp";
 
-    /// <summary>The item its firebolt flies as (<c>assets/data/items/firebolt.json</c>).</summary>
+    /// <summary>The item its firebolt flies as (<c>assets/data/items/weapons/firebolt.json</c>).</summary>
     public const string BoltItemName = "firebolt";
 
     public const string CastClip = "cast";

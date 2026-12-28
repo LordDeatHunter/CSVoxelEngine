@@ -1,0 +1,6 @@
+{
+  // Lead Wire: a lead plate cut into lengths, by hand with a wirecutter at a workbench (recipes/lead_wire.json) or by a cutter,
+  // which gets more out of the plate (recipes/cutter/lead_plate.json). Placeholder sprite (USER_TODO.md).
+  "name": "Lead Wire",
+  "texture": "assets/textures/items/metals/lead_wire.png"
+}

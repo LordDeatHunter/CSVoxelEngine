@@ -1,6 +1,6 @@
 {
     // A stepped foot of mossy cobble, a short shaft of statue stone and a carved cap. The boxes of
-    // blocks/garden_key_pedestal.json's hitbox are these elements.
+    // blocks/garden/garden_key_pedestal.json's hitbox are these elements.
     "textures": {
         "particle": "#stone",
         "stone": "garden_statue_stone",

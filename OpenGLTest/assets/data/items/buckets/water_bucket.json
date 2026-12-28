@@ -1,0 +1,9 @@
+{
+  "name": "Water Bucket",
+  "description": "Right-click to pour the water out. Crouch and right-click to set it down.",
+  "standsAs": "block/bucket_stand_water",
+  "hangsInHand": true,
+  "texture": "assets/textures/items/buckets/iron_bucket.png",
+  "fluidLayer": {},
+  "use": { "action": "place_fluid", "fluid": "block/water", "result": "item/iron_bucket" }
+}

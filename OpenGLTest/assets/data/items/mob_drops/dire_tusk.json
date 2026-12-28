@@ -1,0 +1,5 @@
+{
+  // The dire boar's tusk, a trophy every one of them drops; nothing consumes it yet.
+  "name": "Dire Tusk",
+  "texture": "assets/textures/items/mob_drops/dire_tusk.png"
+}

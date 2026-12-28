@@ -1,0 +1,11 @@
+{
+  // Framed plaster (framed_plaster.json) with a post up its middle on its four sides.
+  // Placeholder tile (USER_TODO.md).
+  "name": "Posted Framed Plaster",
+  "model": {
+    "parent": "block/cube_bottom_top",
+    "textures": { "side": "framed_plaster_post", "top": "framed_plaster", "bottom": "framed_plaster" }
+  },
+  "hardness": 5,
+  "sfx": "hit_rock"
+}

@@ -1,0 +1,15 @@
+{
+  // Citadel Chest: a sky citadel's keep and tower chests (SkyCitadels). A chest block entity (ChestManager): generation seals it, and it rolls "ruin_citadel" from the hash of its cell and the
+  // world seed when first opened or broken.
+  "name": "Citadel Chest",
+  "model": { "parent": "block/chest", "textures": { "front": "chest_citadel_front", "back": "chest_citadel_back", "left": "chest_citadel_left", "right": "chest_citadel_right", "bottom": "chest_citadel_bottom", "top": "chest_citadel_top" } },
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "hardness": 4,
+  "sfx": "hit_wood",
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.875, 0.9375] },
+  "chest": { "slots": 18, "skin": "chest_citadel", "loot": "ruin_citadel" }
+}

@@ -1,6 +1,0 @@
-{
-  // Lead Spring: lead wire wound by a spring coiler (recipes/coil/lead_wire.json), the only way to one. Sprite from
-  // tools/generate-wire-sprites.py.
-  "name": "Lead Spring",
-  "texture": "assets/textures/items/lead_spring.png"
-}

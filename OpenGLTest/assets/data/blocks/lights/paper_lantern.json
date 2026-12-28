@@ -1,0 +1,25 @@
+{
+  // A paper lantern with a lamp in it that never needs feeding: hung under a block, or stood on one (hangsOrStands: state
+  // bit 0 set stands). The paper alone
+  // glows (textures/blocks_emissive). Its light is the yellower of the warm colors: white plaster beside it stays cream.
+  // Placeholder tile (USER_TODO.md).
+  "name": "Paper Lantern",
+  "model": "block/paper_lantern_hanging",
+  "stages": ["block/paper_lantern_hanging", "block/paper_lantern_standing"],
+  "stageNames": ["Hanging", "Standing"],
+  "hangsOrStands": true,
+  "needsSupport": true,
+  "support": "above",
+  "hardness": 1,
+  "sfx": "hit_wood",
+  "solid": false,
+  "castsAO": false,
+  "light": { "emission": 14, "color": [255, 204, 136] },
+  "emissive": { "strength": 1.6, "tiles": ["paper_lantern"] },
+  "hitbox": [
+    { "min": [0.1875, 0.125, 0.1875], "max": [0.8125, 0.75, 0.8125] },
+    { "min": [0.25, 0, 0.25], "max": [0.75, 0.125, 0.75] },
+    { "min": [0.25, 0.75, 0.25], "max": [0.75, 0.8125, 0.75] },
+    { "min": [0.46875, 0.8125, 0.46875], "max": [0.53125, 1, 0.53125] }
+  ]
+}

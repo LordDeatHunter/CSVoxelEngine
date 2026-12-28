@@ -1,0 +1,40 @@
+{
+  // An everburning hearth (everburning_hearth.json) with a bronze kettle on a trivet over it.
+  // Placeholder tiles (USER_TODO.md).
+  "name": "Kettle Hearth",
+  "description": "Dumplings, tea and cordial are made while you stand near it.",
+  "lore": "The kettle is warm. It is always warm.",
+  "model": "block/kettle_hearth",
+  "hardness": 4,
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "emissive": { "strength": 1.6, "tiles": ["hearth_embers"] },
+  "light": { "emission": 14, "color": [255, 204, 136], "natural": true },
+  // Coals that never burn down warm a body nearby against the cold (ClimateProbe)
+  "warms": { "radius": 5 },
+  "flame": [8, 4.5, 8],
+  "castsAO": false,
+  "occludes": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0, 0, 0], "max": [1, 0.25, 0.1875] },
+    { "min": [0, 0, 0.8125], "max": [1, 0.25, 1] },
+    { "min": [0, 0, 0.1875], "max": [0.1875, 0.25, 0.8125] },
+    { "min": [0.8125, 0, 0.1875], "max": [1, 0.25, 0.8125] },
+    { "min": [0.1875, 0, 0.1875], "max": [0.8125, 0.15625, 0.8125] },
+    { "min": [0.23438, 0.15625, 0.23438], "max": [0.29688, 0.45312, 0.29688] },
+    { "min": [0.23438, 0.15625, 0.70312], "max": [0.29688, 0.45312, 0.76562] },
+    { "min": [0.70312, 0.15625, 0.23438], "max": [0.76562, 0.45312, 0.29688] },
+    { "min": [0.70312, 0.15625, 0.70312], "max": [0.76562, 0.45312, 0.76562] },
+    { "min": [0.23438, 0.45312, 0.23438], "max": [0.76562, 0.5, 0.76562] },
+    { "min": [0.28125, 0.5, 0.28125], "max": [0.71875, 0.78125, 0.71875] },
+    { "min": [0.34375, 0.78125, 0.34375], "max": [0.65625, 0.84375, 0.65625] },
+    { "min": [0.45312, 0.84375, 0.45312], "max": [0.54688, 0.90625, 0.54688] },
+    { "min": [0.71875, 0.59375, 0.45312], "max": [0.8125, 0.6875, 0.54688] },
+    { "min": [0.78125, 0.6875, 0.45312], "max": [0.85938, 0.79688, 0.54688] },
+    { "min": [0.29688, 0.78125, 0.46875], "max": [0.34375, 0.96875, 0.53125] },
+    { "min": [0.65625, 0.78125, 0.46875], "max": [0.70312, 0.96875, 0.53125] },
+    { "min": [0.29688, 0.96875, 0.46875], "max": [0.70312, 1, 0.53125] }
+  ]
+}

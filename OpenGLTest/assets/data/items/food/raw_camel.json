@@ -1,0 +1,6 @@
+{
+  // A camel's meat (loot/camel.json). Inedible raw: a lit campfire cooks it (recipes/cook/raw_camel.json).
+  "name": "Raw Camel Meat",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/food/raw_camel.png"
+}

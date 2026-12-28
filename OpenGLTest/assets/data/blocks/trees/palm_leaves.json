@@ -1,0 +1,16 @@
+{
+  // Overlapping fans of untinted leaflets with small cutouts between blades (placeholder art,
+  // USER_TODO.md). No fringe. Leaf decay uses the palm's own cluster and radius.
+  "name": "Palm Leaves",
+  "sfx": "hit_plant",
+  "model": { "parent": "block/cube_all", "textures": { "all": "palm_leaves" } },
+  "hardness": 1,
+  "flammable": true,
+  "movementSpeed": 0.5,
+  "cutout": true,
+  "sway": true,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "loot": "leaves"
+}

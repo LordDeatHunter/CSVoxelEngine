@@ -1,8 +1,0 @@
-{
-  // The blue-green moss of the underground jungle's floor and walls (UnderJungleGround): soft ground that needs no sun.
-  // Tile from tools/generate-under-jungle-art.py (placeholder, USER_TODO.md).
-  "name": "Deep Moss",
-  "model": { "parent": "block/cube_all", "textures": { "all": "deep_moss" } },
-  "sfx": "hit_grass",
-  "hardness": 2
-}

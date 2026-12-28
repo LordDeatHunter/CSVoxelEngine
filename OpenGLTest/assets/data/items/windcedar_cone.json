@@ -1,7 +1,0 @@
-{
-  // A windcedar leaf's drop (loot/windcedar_leaves.json).
-  "name": "Windcedar Cone",
-  "description": "Right-click the ground to plant a windcedar sapling.",
-  "texture": "assets/textures/items/windcedar_cone.png",
-  "use": { "action": "plant_tree", "tree": "windcedar" }
-}

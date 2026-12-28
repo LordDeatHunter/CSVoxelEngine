@@ -1,3 +1,0 @@
-{ "name": "Bone", "texture": "assets/textures/items/bone.png",
-  // The Skeleton King's volleys and bone shrapnel fly as a 3D bone tumbling end over end
-  "throwModel": { "model": "assets/models/item/bone.bbmodel", "flight": "tumble" } }
