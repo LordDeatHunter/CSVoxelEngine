@@ -662,6 +662,7 @@ public class World
         {
             WorldSeed.BeginWorld();
             worldBegan = true;
+            if (saveStore != null) WithheldDenSave.Load(saveStore);
             _window = window;
             _saveStore = saveStore;
             Sounds = new WorldSounds(sfx, serverMode);

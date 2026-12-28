@@ -353,6 +353,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   SteamReach (how near steam a machine is)
       SaplingManager.cs        # the saplings planted in the world (an acorn, or any
                                #   ItemUseAction.PlantTree use), GL-free and main thread only
+      DireBoarOdds.cs          # the world's count of boars killed since a dire boar died, and the chance it gives the next boar
       WildlifeManager.cs       # the wild animals: heeded targets only, the boar's gore at its impact, herds spawned
                                #   on dry surface under the wildlife budget, no idle despawn; its critters come from CritterSpawner
       WildlifeSpawnRules.cs    # GL-free: which species a surface spawn becomes for its biome, by weight; the sea species by water depth
@@ -387,6 +388,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   client's mirror from cells, the drawn spread pose
         SpiderDenManager.cs    # hatches a broken sac, bursts trampled and nearby sacs, raises each den's broodmother
                                #   with her saved respawn cooldown
+        WithheldDenSave.cs     # dens.json: which extra dens a saved world goes without, worked out at its first opening
       Garden/                  # the Lost Garden's living side, namespace VoxelEngine.Simulation.Garden
         GardenMobManager.cs    # its room mobs: raising them (TrySpawn, Place), the wake rules, blows, seeds and bolts
       Ents/                    # the living forest ents (see "Forest ent" in tower-and-bosses.md)
@@ -529,7 +531,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   WorldTreeSpace, write the difference back (wood, shells, leaves, the climbing spiral);
                                #   TreeGrowthResult.cs / TreeGrowthStatus.cs are its result
       Maps/                    # the map items' places, namespace VoxelEngine.Simulation.Maps (see "Tower, volcano, pyramid and lost garden maps")
-        MapPlace.cs            # Tower / Volcano / Pyramid / LostGarden: the kinds of place a map marks
+        MapPlace.cs            # Tower / Volcano / Pyramid / LostGarden / Den: the kinds of place a map marks
         MapPlaces.cs           # each kind's content name (and map icon), label, locate range, worlds and toast texts
         PlaceMarks.cs          # the places of one kind a player marked (columns, marking order; a VersionedSet), saved as [x, z] pairs
         PlaceMarking.cs        # the rules: find the nearest unmarked place (thread-safe), the skip snapshot, forget conquered towers
@@ -1510,6 +1512,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   TryFindAt, TryFindNearest, Meets, TopReaching, Band, Stamp
       Dens/                    # the spider dens (see "Spider dens")
         DenSite.cs             # one den: its cell, center, oval radii, flat floor, hash and cracks; Holds, Encloses, Heart
+        ExtraDens.cs           # the dens a Dynamic world has over the first ones, and the ones withheld for its saved chunks
         SpiderDenSites.cs      # where dens sit (a hashed 256-block cell, a hashed depth), the warped shell distance, the
                                #   cracks (WallCracks); TryGetSite (cached), TryFindAt, TryFindNearest
         SpiderDenStamp.cs      # digs and dresses a den's share of a chunk: the cracks, the cavern, webs, bone piles, the

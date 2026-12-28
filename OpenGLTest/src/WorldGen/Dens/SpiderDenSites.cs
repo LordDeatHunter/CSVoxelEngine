@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -14,9 +15,9 @@ namespace VoxelEngine.WorldGen.Dens;
 /// 2^<see cref="SpiderDenConfig.CellShift"/>-block cell rolls <see cref="SpiderDenConfig.Chance"/> for one den, its
 /// center jittered inside the cell's margin at a hashed depth between the barrier and
 /// <see cref="SpiderDenConfig.Cover"/> under the ground at its center; a column too shallow or a volcano's ground refuses
-/// it. The cavern is an oval shell warped by a lumpy value noise with a flat floor, and a few cracks (narrow worm tunnels)
-/// wander out of it so it opens into the caves around and its spiders are never shut in. The stamp
-/// (<see cref="SpiderDenStamp"/>), the spawner (which asks <see cref="TryFindAt"/>) and <c>/locate den</c>
+/// it. A Dynamic world has more of them (<see cref="IsExtra"/>). The cavern is an oval shell warped by a lumpy value noise
+/// with a flat floor, and a few cracks (narrow worm tunnels) wander out of it so it opens into the caves
+/// around and its spiders are never shut in. The stamp (<see cref="SpiderDenStamp"/>), the spawner (which asks <see cref="TryFindAt"/>) and <c>/locate den</c>
 /// (<see cref="TryFindNearest"/>) all read the same sites, cached per cell.
 /// </summary>
 public static class SpiderDenSites
@@ -30,7 +31,7 @@ public static class SpiderDenSites
 
     private static readonly Func<(int X, int Z), DenSite?> BuildFor = static key => Build(key.X, key.Z);
 
-    /// <summary>Drops every cached site; only <see cref="WorldSeed.Apply"/> calls it.</summary>
+    /// <summary>Drops every cached site; only <see cref="ExtraDens.Withhold"/> calls it.</summary>
     internal static void ResetCache() => Cache.Clear();
 
     /// <summary>The den cell <paramref name="cellX"/>, <paramref name="cellZ"/> holds, or false for a cell without one.</summary>
@@ -65,21 +66,36 @@ public static class SpiderDenSites
     {
         var cellX = x >> SpiderDenConfig.CellShift;
         var cellZ = z >> SpiderDenConfig.CellShift;
-        site = null!;
-        var best = double.MaxValue;
+        var rolled = new List<(double Distance, int CellX, int CellZ)>();
         for (var cx = cellX - rings; cx <= cellX + rings; cx++)
         for (var cz = cellZ - rings; cz <= cellZ + rings; cz++)
         {
-            if (!TryGetSite(cx, cz, out var candidate) || skip?.Invoke(candidate) == true) continue;
-            var dx = (double)candidate.CenterX - x;
-            var dz = (double)candidate.CenterZ - z;
-            var distance = dx * dx + dz * dz;
-            if (distance >= best) continue;
-            best = distance;
-            site = candidate;
+            if (!TryPlace(cx, cz, out var spot)) continue;
+            var dx = (double)spot.X - x;
+            var dz = (double)spot.Z - z;
+            rolled.Add((dx * dx + dz * dz, cx, cz));
         }
-        return site != null;
+        // Nearest first, so only the cells nearer than the answer pay for judging their ground
+        rolled.Sort();
+        foreach (var (_, cx, cz) in rolled)
+            if (TryGetSite(cx, cz, out site) && skip?.Invoke(site) != true) return true;
+        site = null!;
+        return false;
     }
+
+    /// <summary>Whether cell (<paramref name="cellX"/>, <paramref name="cellZ"/>) rolls one of the dens a Dynamic world has over
+    /// the first ones (<see cref="SpiderDenConfig.ExtraChance"/>). Such a den gives way to an outpost, where a first one
+    /// refuses the outpost, so the outposts and the railways between them stand where they always did.</summary>
+    internal static bool IsExtra(int cellX, int cellZ) => IsExtraRoll(RollOf(HashOf(cellX, cellZ)));
+
+    private static ulong HashOf(int cellX, int cellZ) =>
+        SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ Salt);
+
+    private static float RollOf(ulong hash) => SplitMix64.Unit(hash, 0);
+
+    private static bool IsExtraRoll(float roll) =>
+        roll >= SpiderDenConfig.Chance && roll < SpiderDenConfig.Chance + SpiderDenConfig.ExtraChance
+        && WorldSeed.Profile == WorldGenProfile.Dynamic;
 
     /// <summary>The den cells whose sites can reach the chunk at (<paramref name="worldX0"/>, <paramref name="worldZ0"/>).</summary>
     internal static IEnumerable<(int CellX, int CellZ)> CellsReaching(int worldX0, int worldZ0)
@@ -105,9 +121,11 @@ public static class SpiderDenSites
 
     private static bool TryPlace(int cellX, int cellZ, out Spot spot)
     {
-        var hash = SplitMix64.Hash(cellX, cellZ, WorldGenerationConfig.Seed ^ Salt);
+        var hash = HashOf(cellX, cellZ);
         spot = default;
-        if (SplitMix64.Unit(hash, 0) >= SpiderDenConfig.Chance) return false;
+        var roll = RollOf(hash);
+        var extra = IsExtraRoll(roll);
+        if (roll >= SpiderDenConfig.Chance && !extra || extra && ExtraDens.IsWithheld(cellX, cellZ)) return false;
 
         const int margin = SpiderDenConfig.CellMargin;
         var inner = (ulong)((1 << SpiderDenConfig.CellShift) - 2 * margin);
@@ -146,7 +164,7 @@ public static class SpiderDenSites
                 return null;
             if (!ChamberClearance.Meets(x - warped, tryY - below - 1, z - warped, x + warped, tryY + up, z + warped)) y = tryY;
         }
-        if (y == int.MinValue) return null;
+        if (y == int.MinValue || IsExtra(cellX, cellZ) && OutpostSites.NearOutpost(x, y, z)) return null;
 
         var floorY = y - below;
         return new DenSite(cellX, cellZ, x, y, z, radiusX, radiusZ, radiusUp, floorY, hash,
