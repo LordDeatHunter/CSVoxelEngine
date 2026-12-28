@@ -3203,6 +3203,50 @@ def _(i, k):
                       thud(135 + 10 * k, 240, -2), L("ground", noise("brown"), env([(0, 0), (6, 1), (380, 0)]), -4, [hp(58), lp(260, slope=24)])], seed=1826 + i, master=[shaper(6), rev(0.3, 0.12, 620)])
 
 
+@group("bear_roar", 2, -15)
+def _(i, k):
+    # One long open-mouthed roar from a deep chest: the boar's longest cries pitched down, its grunts the rattle that starts it
+    return patch("", [recorded("roar", f"dire_boar_hit_{4 - i}", 40, -8 - i, 0, 1450, [lp(3200), shaper(6)], 120, 60), recorded("body", f"dire_boar_death_{1 + i}", 0, -12, -2, 1400, [lp(1900), shaper(5)], 180, 40),
+                      recorded("rattle", f"dire_boar_ambient_{4 - i}", 0, -13, -2, 700), breath("gust", 40, 1350, 380, 1050, -11, 0.6, (31, 7)),
+                      L("chest", noise("brown"), env([(0, 0), (160, 1), (1000, 0.8), (1450, 0)], "linear"), -10, [bp(130, 0.8), flutter(26, 7)])],
+                 seed=2801 + i, master=[hp(55), rev(0.3, 0.12, 900)])
+
+
+@group("bear_growl", 3, -21)
+def _(i, k):
+    # A low rumble let out through the nose, then a huff
+    first, second = ((3, 1), (4, 3), (1, 5))[i]
+    return patch("", [recorded("rumble", f"dire_boar_ambient_{first}", 0, -14 + i, 0, 820, [lp(1700), shaper(5), flutter(23, 6)]), recorded("on", f"dire_boar_ambient_{second}", 520 + 50 * i, -15 + i, -3, 700, [lp(1500), shaper(5)]),
+                      breath("huff", 860 + 60 * i, 360, 320, 820, -10, 0.8)], seed=2806 + i, master=[hp(55), rev(0.18, 0.08, 360)])
+
+
+@group("bear_hit", 3, -17)
+def _(i, k):
+    return patch("", [recorded("bawl", f"dire_boar_hit_{(4, 1, 3)[i]}", 5, -5 - i, 0, 480, [lp(3400), shaper(5)], (200, 30, 180)[i]), thud(190 + 12 * k, 90, -6), breath("huff", 60, 320, 380, 800, -15)],
+                 seed=2811 + i, master=[hp(65), rev(0.18, 0.08, 320)])
+
+
+@group("bear_death", 2, -16)
+def _(i, k):
+    # A bawl that sinks, the breath going out of it, then the whole weight on its side
+    return patch("", [recorded("bawl", f"dire_boar_death_{2 - i}", 0, -9 + i, 0, 1100, [lp(2600), shaper(5)], (100, 230)[i], 40), breath("last", 720, 640, 260, 560, -10)] + fall(1080, 120, -1) + [
+        L("ground", noise("brown"), env([(0, 0), (8, 1), (460, 0)]), -5, [hp(55), lp(280, slope=24)], start=1080)], seed=2816 + i, master=[hp(52), rev(0.3, 0.12, 800)])
+
+
+@group("bear_swing", 2, -20)
+def _(i, k):
+    return patch("", [swing("arm", 40, 340, 260, 900 + 70 * k, 0), swing("claws", 80, 240, 1000, 2600, -10),
+                      recorded("grunt", f"dire_boar_ambient_{4 - i}", 0, -10, -3, 360)], seed=2821 + i, master=[hp(75), rev(0.14, 0.06, 260)])
+
+
+@group("bear_slam", 2, -15)
+def _(i, k):
+    # Two broad paws and the weight behind them on open ground: dull and short, a little earth thrown up after it
+    return patch("", [thud(120 + 9 * k, 260, 0), thud(180 + 12 * k, 120, -7, "second", 26), L("ground", noise("brown"), env([(0, 0), (6, 1), (420, 0)]), -3, [hp(55), lp(280, slope=24)]),
+                      L("slap", noise("pink"), env([(0, 1), (60, 0)]), -9, [bp(650, 0.7)]), L("earth", parts("burst", env([(0, 260), (380, 40), (620, 0)]), (500, 2600), (4, 16), q=2, jitter=15), env([(0, 0.6), (120, 1), (620, 0)], "linear"), -13, start=60),
+                      recorded("grunt", f"dire_boar_ambient_{2 + i}", 0, -12, -7, 420)], seed=2826 + i, master=[hp(48), shaper(5), rev(0.24, 0.1, 520)])
+
+
 @group("frost_boulder_burst", 3, -16)
 def _(i, k):
     # A lump of ice as big as a man: one dull crack, then the pieces, each landing on its own
