@@ -82,6 +82,7 @@ public sealed class RidingTests
 
     [Theory]
     [InlineData(Deer.CamelName)]
+    [InlineData(Deer.OstrichName)]
     [InlineData(Dragonfly.EntityName)]
     public void AnHonestRideIsAcceptedAndAFasterOneIsNot(string name)
     {
@@ -256,6 +257,7 @@ public sealed class RidingTests
 
     [Theory]
     [InlineData(Deer.CamelName)]
+    [InlineData(Deer.OstrichName)]
     [InlineData(Dragonfly.EntityName)]
     public void ARiderSwaysWithItsMountsStrideButStaysOverItsBody(string name)
     {

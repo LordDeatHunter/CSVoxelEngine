@@ -361,6 +361,10 @@
       "growth": 4,
       "hunger": 4
     },
+    "ostrich_egg": {
+      "growth": 12,
+      "earth": 8
+    },
     "raw_cod": {
       "water": 12,
       "blood": 4

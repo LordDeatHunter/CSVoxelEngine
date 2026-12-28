@@ -3449,6 +3449,45 @@ def _(i, k):
     return patch("", [recorded("squawk", f"crow_death_{1 + i}", 0, -6 - i, 0, 950, [hp(220), shaper(5)]), dry_leaves("feathers", 200, 900, 300, -12, (900, 4200))] + fall(900, 260, -6), seed=1896 + i, master=[hp(140), rev(0.2, 0.09, 420)])
 
 
+# ---------------------------------------------------------------- ostrich
+# The cock booms with his beak shut and his neck blown up: "boo, boo, booo-hoo", round and hollow, nearly all of it under 500 Hz. Its
+# second and third harmonics are kept up, or small speakers play nothing. Frightened or hurt it has no boom, only a hiss and a
+# guttural bark, the crow's throat an octave down
+GULAR = [(190, 1.4, 4), (380, 1.8, 0), (640, 2.4, -7), (1300, 3, -20)]
+
+
+def boom(at, hz, ms, gain, sag=-3):
+    return voice(f"boom{at}", hz, ms, [(0, -4), (ms * 0.2, 0), (ms * 0.7, 0), (ms, sag)], GULAR, 0, gain, start=at, rough=0.03, breath=-15, tilt=1100, drive=7)
+
+
+@group("ostrich_ambient", 3, -21)
+def _(i, k):
+    # Two or three short booms and the long one that falls away; the third clip is only the hiss of an uneasy bird
+    if i == 2:
+        return patch("", [breath("hiss", 0, 620, 1300, 3400, 0, 0.7, (38, 6), 0.25), recorded("throat", "crow_caw_1", 60, -13, -7, 480, [lp(1500), shaper(4)], 60)],
+                     seed=2403, master=[hp(110), rev(0.2, 0.08, 320)])
+    layers, at = [], 0
+    for n in range(2 + i):
+        layers += boom(at, 122 + 7 * i + 3 * n, 250, -3)
+        at += 390
+    return patch("", layers + boom(at, 118 + 7 * i, 980, 0, -6), seed=2401 + i, master=[hp(60), rev(0.34, 0.12, 620)])
+
+
+@group("ostrich_hit", 3, -17)
+def _(i, k):
+    return patch("", [recorded("bark", ("crow_hit_1", "crow_caw_1", "crow_hit_1")[i], 0, (-12, -11, -14)[i], 0, 420, [lp(2600), shaper(7)], (0, 45, 20)[i]),
+                      breath("hiss", 60, 380, 1400, 3200, -9, 0.7, (40, 8), 0.2), thud(240, 80, -7), dry_leaves("feathers", 20, 260, 380, -13, (800, 3600))],
+                 seed=2411 + i, master=[hp(90), rev(0.14, 0.06, 240)])
+
+
+@group("ostrich_death", 2, -17)
+def _(i, k):
+    # A last bark that runs out into a hollow, sinking boom, and the big body going down in its feathers
+    return patch("", [recorded("bark", f"crow_death_{1 + i}", 0, -12 - i, 0, 900, [lp(2400), shaper(6)])] + boom(560, 128 - 6 * i, 900, -4, -9)
+                 + [breath("hiss", 420, 900, 900, 2600, -11, 0.7, (30, 8), 0.2), dry_leaves("feathers", 900, 900, 320, -12, (800, 3600))]
+                 + fall(1250, 190, -3), seed=2421 + i, master=[hp(60), rev(0.2, 0.09, 420)])
+
+
 @group("scarab_click", 3, -23)
 def _(i, k):
     # Jaws and leg joints ticking, in uneven runs: a knuckle of bone at the size of a beetle's leg

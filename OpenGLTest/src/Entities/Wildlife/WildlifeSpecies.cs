@@ -91,6 +91,7 @@ public enum WildlifeKind : byte
     PolarBear = 78,
     Moose = 79,
     Panda = 80,
+    Ostrich = 81,
 }
 
 /// <summary>
@@ -235,6 +236,7 @@ public static class WildlifeSpecies
         BearKin(Bear.PolarName, WildlifeKind.PolarBear),
         Charger(Boar.MooseName, WildlifeKind.Moose, WildlifeConfig.MooseGroupMin, WildlifeConfig.MooseGroupMax),
         Grazer(Deer.PandaName, WildlifeKind.Panda, PandaConfig.GroupMin, PandaConfig.GroupMax),
+        Grazer(Deer.OstrichName, WildlifeKind.Ostrich, WildlifeConfig.OstrichGroupMin, WildlifeConfig.OstrichGroupMax),
     ];
 
     private static WildlifeSpeciesInfo BearKin(string name, WildlifeKind kind) =>

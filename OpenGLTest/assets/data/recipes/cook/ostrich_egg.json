@@ -1,0 +1,7 @@
+{
+  // An Ostrich Egg baked in its thick shell on a lit campfire: it takes its time.
+  "input": "item/ostrich_egg",
+  "result": "item/baked_ostrich_egg",
+  "count": 1,
+  "cookSeconds": 20
+}

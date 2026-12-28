@@ -60,6 +60,7 @@ public sealed class LivestockTests
         Assert.Equal([Biome.Frozen], HomesOf(WildlifeKind.Buffalo, highland: false));
         Assert.Equal([Biome.Taiga], HomesOf(WildlifeKind.MountainGoat, highland: false));
         Assert.Equal([Biome.Taiga], HomesOf(WildlifeKind.Moose, highland: false));
+        Assert.Equal([Biome.Savanna], HomesOf(WildlifeKind.Ostrich, highland: false));
         Assert.True(HomesOf(WildlifeKind.MountainGoat, highland: true).Length > 1);
     }
 
@@ -68,6 +69,7 @@ public sealed class LivestockTests
     [InlineData(Deer.GoatName)]
     [InlineData(Boar.BuffaloName)]
     [InlineData("mouse")]
+    [InlineData(Deer.OstrichName)]
     public void AWildOneComesForItsFoodAndStopsShortOfWhoeverHoldsIt(string name)
     {
         var (manager, animal) = Wild(name);
@@ -111,19 +113,22 @@ public sealed class LivestockTests
         Assert.Equal(0, player.DamageTaken);
     }
 
-    [Fact]
-    public void ASneakingHolderWinsItAndTheFoodPutAwayLosesItAfterAMoment()
+    [Theory]
+    [InlineData(Deer.GoatName, 8f)]
+    // From outside the range it bolts at: the food has to be seen first
+    [InlineData(Deer.OstrichName, 13f)]
+    public void ASneakingHolderWinsItAndTheFoodPutAwayLosesItAfterAMoment(string name, float from)
     {
-        var (manager, goat) = Wild(Deer.GoatName);
+        var (manager, goat) = Wild(name);
         var chunks = Ground();
         var food = FoodOf(goat);
-        var player = PlayerAt(16f, 8f, food);
+        var player = PlayerAt(8f + from, 8f, food);
         var pace = PlayerPhysics.BaseSpeed * PlayerConfig.SneakSpeedFactor;
 
         player.IsSneaking = true;
         player.Velocity = new Vector3(-pace, 0f, 0f);
         var drops = new DropManager();
-        for (var t = 0f; Gap(goat, player) > 3f && t < 5f; t += Dt)
+        for (var t = 0f; Gap(goat, player) > 3f && t < 10f; t += Dt)
         {
             player.Eye += player.Velocity * Dt;
             manager.Update(Dt, chunks, drops, [player]);

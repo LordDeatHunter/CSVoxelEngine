@@ -37,6 +37,7 @@ public abstract class Animal : RealmMob
     private readonly AnimalSleep? _sleep;
     private readonly FoodTrust? _trust;
     private bool _running;
+    private string _standing = EntityAnimator.IdleClip;
 
     /// <param name="moveSpeed">The speed its walk (or fly) clip is authored at.</param>
     /// <param name="flight">Makes the species a flyer; null walks.</param>
@@ -580,8 +581,11 @@ public abstract class Animal : RealmMob
 
     /// <summary>Puts the locomotion pair an awake animal moves with back, faded in over
     /// <paramref name="blendSeconds"/>: idle and walk by default (a walker then finds its run by itself).</summary>
-    protected virtual void ApplyAwakeGait(float blendSeconds) =>
-        Animation.SetGait(EntityAnimator.IdleClip, WalkGait.Clip, WalkGait.Speed, blendSeconds);
+    protected virtual void ApplyAwakeGait(float blendSeconds)
+    {
+        _standing = StandingClip;
+        Animation.SetGait(_standing, WalkGait.Clip, WalkGait.Speed, blendSeconds);
+    }
 
     /// <summary>The clip it goes at when it does not run, and the speed that clip is authored at: its walk by default; a
     /// hunter creeping up has another.</summary>
@@ -825,6 +829,12 @@ public abstract class Animal : RealmMob
         base.AnimateMirror(deltaTime);
     }
 
+    /// <summary>The looping clip a mount of a kind that has one stands in under a rider (an ostrich carries its long neck low,
+    /// out of its rider's view); any other just stands in its idle clip.</summary>
+    public const string RiddenClip = "ridden";
+
+    private string StandingClip => IsRidden && Animation.HasClip(RiddenClip) ? RiddenClip : EntityAnimator.IdleClip;
+
     /// <summary>
     /// Picks the locomotion clip by the horizontal speed: the run above
     /// <see cref="WildlifeConfig.RunGaitFraction"/> of the way from the walk speed to the run speed, the walk
@@ -834,15 +844,17 @@ public abstract class Animal : RealmMob
     private void ChooseGait()
     {
         if (RestingClip != null || RunClip is not { } run) return;
+        var standing = StandingClip;
 
         var velocity = Velocity;
         var speed = MathF.Sqrt(velocity.X * velocity.X + velocity.Z * velocity.Z);
         var fraction = _running ? WildlifeConfig.RunGaitFallFraction : WildlifeConfig.RunGaitFraction;
         var running = speed > MathUtils.Lerp(WalkSpeed, RunSpeed, fraction);
-        if (running == _running) return;
+        if (running == _running && standing == _standing) return;
 
         _running = running;
-        Animation.SetGait(EntityAnimator.IdleClip, running ? run : WalkGait.Clip, running ? RunSpeed : WalkGait.Speed);
+        _standing = standing;
+        Animation.SetGait(standing, running ? run : WalkGait.Clip, running ? RunSpeed : WalkGait.Speed);
         if (running && IdleActionPlaying) Animation.CutAction();
     }
 

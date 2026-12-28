@@ -169,6 +169,14 @@ public static class WildlifeConfig
     public const int CowGroupMin = 2;
     public const int CowGroupMax = 4;
 
+    // The ostrich: the savanna's tall runner, in small flocks. Warier and faster than the deer: it watches and bolts from
+    // further off, but still from inside TamingConfig.LureRangeBlocks, so it sees the seeds in a hand before it runs. Its body
+    // box ends at its back: the thin neck and the head above it are never held up under a branch.
+    public static readonly GrazerTuning OstrichTuning = new(1.75f, 0.45f, 2.2f, 16.5f, 9f, 2f, 18f, 9f);
+    public const float OstrichSpawnWeight = 3.5f;
+    public const int OstrichGroupMin = 2;
+    public const int OstrichGroupMax = 4;
+
     // The mountain goat of the taiga's ordinary ground, fewer than on the bare mountains it keeps to elsewhere
     public const float GoatTaigaSpawnWeight = 2.5f;
 

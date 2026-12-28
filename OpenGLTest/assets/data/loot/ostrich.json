@@ -1,0 +1,9 @@
+{
+  // A big bird: plenty of meat, a bunch of plumes, its hide now and then, and every other time an egg.
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/raw_ostrich", "count": { "min": 3, "max": 5 } } ] },
+    { "rolls": 1, "entries": [ { "item": "item/feather", "count": { "min": 2, "max": 4 } } ] },
+    { "rolls": 1, "chance": 0.5, "entries": [ { "item": "item/ostrich_egg", "count": 1 } ] },
+    { "rolls": 1, "chance": 0.5, "entries": [ { "item": "item/hide", "count": 1 } ] }
+  ]
+}

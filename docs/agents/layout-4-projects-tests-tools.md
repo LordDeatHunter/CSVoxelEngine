@@ -187,6 +187,8 @@ tools/                                # asset generators: models, animation clip
   generate-bamboo-art.py              # the bamboo's tiles and its fifteen culm models, and the litter's tiles
   generate-livestock-models.py        # deterministic cow and buffalo .bbmodels (rigs, clips, embedded skins)
   generate-moose-model.py             # deterministic moose .bbmodel on the livestock's rig and shared clips
+  generate-ostrich-model.py           # deterministic ostrich .bbmodel (rig, solved bird's stride, clips, skin, saddle) and its egg's held model
+  generate-ostrich-item-art.py        # the ostrich's four food icons
   generate-bear-models.py             # deterministic brown bear and polar bear .bbmodels (rigs, clips, embedded skins)
   generate-dinosaur-models.py         # four dinosaur meshes and skins, preserving the T-rex's Blockbench tracks
                                       #   dinosaur_kit.py (shapes and eyes), dinosaur_clips.py (the other three rigs' clips)

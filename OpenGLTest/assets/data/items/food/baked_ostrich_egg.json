@@ -1,0 +1,9 @@
+{
+  // An Ostrich Egg off the campfire, its shell cut open: one of the most filling foods there is, and slow to finish (use.action
+  // "heal" with heals; HealItem).
+  "name": "Baked Ostrich Egg",
+  "description": "Hold right-click to eat it and restore a lot of health.",
+  "texture": "assets/textures/items/food/baked_ostrich_egg.png",
+  "use": { "action": "heal", "pose": "eat", "sfx": "bite_bread", "seconds": 1.9 },
+  "heals": 48
+}

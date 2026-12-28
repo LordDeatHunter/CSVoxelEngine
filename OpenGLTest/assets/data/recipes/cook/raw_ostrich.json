@@ -1,0 +1,7 @@
+{
+  // Raw Ostrich grilled on a lit campfire.
+  "input": "item/raw_ostrich",
+  "result": "item/cooked_ostrich",
+  "count": 1,
+  "cookSeconds": 12
+}
