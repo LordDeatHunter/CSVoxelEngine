@@ -346,7 +346,7 @@ posture byte, the scarab's tell, charge and burrow its counted actions). Version
 (`NetEntityKind.SkyManta` 195, `CloudSheep` 196, `ShrineFox` 197; the animal fields only: the glide, the float with the
 missing wool, and the sit ride the posture byte, the rest are counted actions). Version 225 adds the livestock
 (`NetEntityKind.Buffalo` 198, `Cow` 199; the animal fields only), ends a tamed animal's bond with the share of its milk it has
-left (`NetBond.Milk`) and lists whom each player milks. Version 273 adds the moose (`NetEntityKind.Moose` 207, the animal fields only), 274 the ostrich (`NetEntityKind.Ostrich` 208, the same). Version 262 adds the dinosaurs (`NetEntityKind.Raptor` 201, `Pterodactyl`
+left (`NetBond.Milk`) and lists whom each player milks. Version 273 adds the moose (`NetEntityKind.Moose` 207, the animal fields only), 275 the ostrich (`NetEntityKind.Ostrich` 209, the same). Version 262 adds the dinosaurs (`NetEntityKind.Raptor` 201, `Pterodactyl`
 202, `Triceratops` 203; the animal fields only: the stalk, the dive, the circle and the worn-out daze ride the posture byte, the
 rest are counted actions), ends a bond with the number of the chests the animal carries (`NetBond.ChestId`, 0 for none; the bond's
 `LoadedBit` says whether anything is in them), lets a `ChestTarget` name them, and adds the intent `MountRam` (44, no fields: the
@@ -1251,7 +1251,7 @@ a percent per snapshot and need nothing), the mirrored TNT fuses and the cosmeti
 feeds `ChatView`, `TimeSync` calls `World.SetLightingTime` and mirrors the weather that rides after the clock
 (protocol 108: cloudiness, precipitation, storm as floats, and since 139 the mist, into `World.Weather.Mirror`; see "Weather" in
 `rendering.md`), `PlayerStatus` also carries the surface biome under the eye (`EyeSurfaceBiomeProbe`, mirrored by
-`ClientMirror.ApplyNetworkSurfaceBiome`),
+`ClientMirror.ApplyNetworkSurfaceBiome`) and, since 274, whether it is a bamboo forest,
 `PlayerList` reconciles `ClientMirror.SyncRemotePlayers`, `StationState` replaces the station mirrors
 (`ClientMirror.ApplyNetworkStations`), `PlayerStatus` sets the camera's modes and mirrors health, death
 and knockback (and starts the death screen's clock, see "Player status"), `PlayerCorrection` snaps

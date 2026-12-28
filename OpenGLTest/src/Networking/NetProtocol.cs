@@ -883,8 +883,10 @@ public static class NetFraming
     /// 272: the bears (<see cref="NetEntityKind.BrownBear"/>, <see cref="NetEntityKind.PolarBear"/>) join the wildlife kinds;
     /// an older client would drop them.
     /// 273: the moose (<see cref="NetEntityKind.Moose"/>) joins the wildlife kinds; an older client would drop it.
-    /// 274: the ostrich (<see cref="NetEntityKind.Ostrich"/>) joins the wildlife kinds; an older client would drop it.</summary>
-    public const int ProtocolVersion = 274;
+    /// 274: the panda (<see cref="NetEntityKind.Panda"/>) joins the wildlife kinds, and a <see cref="NetMessage.PlayerStatus"/>
+    /// says whether the eye is over a bamboo forest; an older client would misread every status.
+    /// 275: the ostrich (<see cref="NetEntityKind.Ostrich"/>) joins the wildlife kinds; an older client would drop it.</summary>
+    public const int ProtocolVersion = 275;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

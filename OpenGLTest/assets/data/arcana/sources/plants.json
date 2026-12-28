@@ -142,6 +142,10 @@
       "growth": 8,
       "gravity": 4
     },
+    "bamboo": {
+      "growth": 12,
+      "air": 4
+    },
     "jungle_vine": {
       "growth": 12,
       "gravity": 4

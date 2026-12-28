@@ -35,6 +35,8 @@ internal sealed class WildlifeCallSet(WorldSounds sounds, Random random)
             AudioConfig.CamelGroanMinSeconds, AudioConfig.CamelGroanMaxSeconds),
         new(play, random, WildlifeKind.Cow, SfxLibrary.CowAmbientGroup, AudioConfig.CattleCallRangeBlocks,
             AudioConfig.CattleCallMinSeconds, AudioConfig.CattleCallMaxSeconds),
+        new(play, random, WildlifeKind.Panda, SfxLibrary.PandaAmbientGroup, PandaConfig.CallRangeBlocks,
+            PandaConfig.CallMinSeconds, PandaConfig.CallMaxSeconds),
         new(play, random, WildlifeKind.Buffalo, SfxLibrary.BuffaloAmbientGroup, AudioConfig.CattleCallRangeBlocks,
             AudioConfig.CattleCallMinSeconds, AudioConfig.CattleCallMaxSeconds),
         new(play, random, WildlifeKind.Triceratops, SfxLibrary.TriceratopsAmbientGroup, AudioConfig.TriceratopsCallRangeBlocks,

@@ -68,6 +68,8 @@ internal sealed class WorldgenStageTimer
         Lava,
         /// <summary>SulfurDeposits.StampScorch: the scorchlands' sulfur crusts and mounds.</summary>
         Sulfur,
+        /// <summary>BambooStamp.Stamp: the bamboo groves' litter and culms (Dynamic only).</summary>
+        Bamboo,
         /// <summary>TreeGenerator.Stamp.</summary>
         Trees,
         /// <summary>FallenLogGenerator.Stamp.</summary>

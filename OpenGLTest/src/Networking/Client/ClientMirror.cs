@@ -643,10 +643,10 @@ internal sealed class ClientMirror
         _clientMode && _health.Exposure.SetNet(heat, cold, coldHits);
 
     /// <summary>A client takes the surface biome under its eye from the server's status, for the same reason.</summary>
-    internal void ApplyNetworkSurfaceBiome(Biome biome)
+    internal void ApplyNetworkSurfaceBiome(Biome biome, bool inBambooForest)
     {
         if (_clientMode)
-            _world.LocalPlayer.MirrorSurfaceBiome(biome);
+            _world.LocalPlayer.MirrorSurfaceBiome(biome, inBambooForest);
     }
 
     // A worm's phase rides the ammo field; an out-of-range byte reads as the first phase

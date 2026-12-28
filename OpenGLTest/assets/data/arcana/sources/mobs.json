@@ -324,6 +324,10 @@
       "echo": 8,
       "time": 4
     },
+    "mob/panda": {
+      "growth": 12,
+      "earth": 4
+    },
     "mob/parrot": {
       "air": 8,
       "echo": 8,

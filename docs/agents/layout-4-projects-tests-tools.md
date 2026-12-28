@@ -183,6 +183,8 @@ tools/                                # asset generators: models, animation clip
   profiling/                          # analyzers for VOXEL_TRACE timelines and dotnet-trace speedscope captures (dev-tools.md, "Deep profiling")
   generate-hell-mob-models.py         # deterministic hellbrute/cinderwitch .bbmodel (rig + clips) and skins, and the
                                       #   ember_shard sprite; its header pins the rig and clip contract, --check
+  generate-panda-model.py             # deterministic panda .bbmodel (rig, clips, embedded skin)
+  generate-bamboo-art.py              # the bamboo's tiles and its fifteen culm models, and the litter's tiles
   generate-livestock-models.py        # deterministic cow and buffalo .bbmodels (rigs, clips, embedded skins)
   generate-moose-model.py             # deterministic moose .bbmodel on the livestock's rig and shared clips
   generate-ostrich-model.py           # deterministic ostrich .bbmodel (rig, solved bird's stride, clips, skin, saddle) and its egg's held model

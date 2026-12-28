@@ -116,8 +116,11 @@ public enum NetEntityKind : byte
     /// <summary>The taiga's moose (protocol 273).</summary>
     Moose = 207,
 
-    /// <summary>The savanna's ostrich (protocol 274).</summary>
-    Ostrich = 208,
+    /// <summary>The bamboo forest's grazer (protocol 274).</summary>
+    Panda = 208,
+
+    /// <summary>The savanna's ostrich (protocol 275).</summary>
+    Ostrich = 209,
 
     // The crawlers
     Spider = 64,

@@ -65,7 +65,7 @@ public static class TreeGenerator
     private static readonly ProfileTable DynamicTable;
     private static ProfileTable ActiveTable => WorldSeed.Profile == WorldGenProfile.Dynamic ? DynamicTable : LegacyTable;
 
-    /// <summary>The species planted at a column: an oasis palm inside its disc, none round a Dynamic cenote, desert sinkhole or salt flat, otherwise the
+    /// <summary>The species planted at a column: an oasis palm inside its disc, none round a Dynamic cenote, desert sinkhole or salt flat or in a bamboo grove, otherwise the
     /// Legacy first biome member or a separately rolled Dynamic eligible member.</summary>
     private static TreeSpecies? SpeciesAt(int x, int z)
     {
@@ -80,6 +80,8 @@ public static class TreeGenerator
         if (DesertSinkholes.IsNear(x, z)) return null;
         // Nothing grows on a salt flat
         if (SaltFlats.Meets(x, z, x, z)) return null;
+        // A bamboo grove is bamboo alone
+        if (BambooGroves.IsGrove(x, z)) return null;
         var biome = TerrainGenerator.FloraBiomeAt(x, z);
         // The river country's trees stand apart, so its rivers show between them
         if (biome == Biome.Jungle && DynamicTable.RiverCountry.Length > 0 && JungleRivers.IsAt(x, z))

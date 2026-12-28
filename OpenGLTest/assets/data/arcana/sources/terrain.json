@@ -70,6 +70,10 @@
       "water": 8,
       "earth": 8
     },
+    "bamboo_litter": {
+      "earth": 8,
+      "growth": 8
+    },
     "jungle_mud": {
       "water": 8,
       "earth": 8,

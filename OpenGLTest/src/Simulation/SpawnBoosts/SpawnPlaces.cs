@@ -3,6 +3,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Player;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Hell;
 
 namespace VoxelEngine.Simulation.SpawnBoosts;
@@ -20,7 +21,7 @@ public static class SpawnPlaces
     /// <summary>
     /// The places of a player whose eye is at <paramref name="eye"/>: a spider den (<paramref name="inDen"/>, worldgen's
     /// den sites; null knows no dens) wherever it is; on the surface (not underground, in hell or among the sky
-    /// islands) a shore when surface water lies within <see cref="SpawnBoostConfig.ShoreRadiusBlocks"/>
+    /// islands) a bamboo forest within <see cref="SpawnBoostConfig.PandaApproachBlocks"/>, a shore when surface water lies within <see cref="SpawnBoostConfig.ShoreRadiusBlocks"/>
     /// (<see cref="MobSpawner.IsNearSurfaceWater"/>), the ocean when the player's own column is ocean water, and a
     /// sandy shore when, on a shore, at least <see cref="SpawnBoostConfig.SandyShoreMinSamples"/> of the columns
     /// sampled round it are beach (<see cref="MobSpawner.IsBeach"/>).
@@ -33,12 +34,17 @@ public static class SpawnPlaces
             return place;
 
         var (x, _, z) = eye.BlockCell();
+        if (NearBambooForest(chunks, x, z)) place |= SpawnPlace.BambooForest;
         if (OverOcean(chunks, x, z)) place |= SpawnPlace.Ocean;
         if (!MobSpawner.IsNearSurfaceWater(chunks, x, z, SpawnBoostConfig.ShoreRadiusBlocks)) return place;
         place |= SpawnPlace.Shore;
         if (BeachSamples(chunks, x, z) >= SpawnBoostConfig.SandyShoreMinSamples) place |= SpawnPlace.SandyShore;
         return place;
     }
+
+    private static bool NearBambooForest(ChunkManager chunks, int x, int z) =>
+        !chunks.WorldSource.Supplies(VoxelCoords.WorldToChunk(x), VoxelCoords.WorldToChunk(z))
+        && BambooGroves.Near(x, z, SpawnBoostConfig.PandaApproachBlocks) != null;
 
     // Whether column (x, z) is the ocean's water: its terrain under its water level, in the ocean biome
     private static bool OverOcean(ChunkManager chunks, int x, int z)
