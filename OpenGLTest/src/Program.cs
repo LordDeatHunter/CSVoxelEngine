@@ -692,6 +692,7 @@ public static class Program
         {
             world.Ambient.UpdateRainRipples((float)deltaTime, renderManager.Lighting.Air.Weather.Rain);
             renderManager.WaterRipples.Pack(world.Ambient.Ripples.Ripples, world.Camera.RenderEye);
+            renderManager.Shores.Update(world);
             renderManager.LavaStirs.Pack(world.Ambient.LavaStirs.Stirs, world.Camera.RenderEye);
             renderManager.FloraPush.Update(world, (float)deltaTime);
             renderManager.StruckForcefield = world.DomeEffects?.Film ?? ForcefieldHit.None;

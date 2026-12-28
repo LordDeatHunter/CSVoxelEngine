@@ -487,6 +487,7 @@ internal sealed class WorldRenderer
         renderManager.Billboards.RenderTowerBeams(Camera, _world.DomeEffects?.Showing, Now);
         var channelsWait = renderManager.Channels.GatherWater(Camera, _world.ChannelEffects);
         var splashes = _world.Ambient.StandingSplashes?.Splashes ?? [];
+        var sheetsWait = renderManager.ShoreSheets.IsWaiting(Camera);
         // The outlined cells of a held book's structure draw with the selection outline, after the translucent pass
         var showGhost = _world.Ghost.Corner != null && Magic.Book.HeldBook.IsAnyInHands(_world.Inventory);
         // ...as does the outline of what a door, a workbench or a water wheel in hand would fill, when no such book shows
@@ -495,7 +496,8 @@ internal sealed class WorldRenderer
         var outlinesWait = showGhost || renderManager.Selection.HasQueuedOutlines;
         // From under the surface a splash is behind it, so it goes in first, into the scene the surface is seen through
         if (Camera.IsEyeInWater) renderManager.FluidSplashes.Render(Camera, splashes);
-        renderManager.Terrain.RenderWorldTranslucent(Camera, outlinesWait, channelsWait || splashes.Count > 0);
+        renderManager.Terrain.RenderWorldTranslucent(Camera, outlinesWait, channelsWait || splashes.Count > 0 || sheetsWait);
+        if (sheetsWait) renderManager.ShoreSheets.Render(Camera);
         renderManager.Channels.RenderWater(Camera);
         if (!Camera.IsEyeInWater) renderManager.FluidSplashes.Render(Camera, splashes);
         SetGlow(renderManager, false);

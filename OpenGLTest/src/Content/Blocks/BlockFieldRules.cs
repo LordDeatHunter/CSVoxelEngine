@@ -6,6 +6,7 @@ using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Content.StatusEffects;
+using VoxelEngine.Effects.Water.Shores;
 using VoxelEngine.Entities;
 using VoxelEngine.Player;
 
@@ -310,6 +311,25 @@ internal static class BlockFieldRules
             eyeFog = new Vector3(fog[0], fog[1], fog[2]) / 255f;
         }
         return new FlowTuning(tickDivisor, range, swimSpeed, wets, eyeFog);
+    }
+
+    /// <summary>The <c>flow.waves</c> object, or null without one.</summary>
+    internal static ShoreProfile? ParseWaves(BlockDefinition.WavesDefinition? waves, string path)
+    {
+        if (waves == null) return null;
+        var profile = new ShoreProfile(Read(waves.Every, "every", 1f, 60f), Read(waves.From, "from", 1f, 6f),
+            Read(waves.Approach, "approach", 0.2f, 60f), Read(waves.Reach, "reach", 0f, 2f), Read(waves.Wash, "wash", 0.2f, 60f),
+            Read(waves.Height, "height", 0f, 0.25f), Read(waves.Foam, "foam", 0f, 1f),
+            Read(waves.Climb, "climb", 0f, 1.5f));
+        if (profile.Approach + profile.Wash > profile.Every)
+            throw new InvalidOperationException(
+                $"Block '{path}' has flow.waves whose approach and wash take longer than every: a wave must be back before the next.");
+        return profile;
+
+        float Read(float? value, string field, float least, float most) =>
+            value is { } v && v >= least && v <= most
+                ? v
+                : throw new InvalidOperationException($"Block '{path}' has flow.waves.{field} {value}; expected {least}..{most}.");
     }
 
     /// <summary>The <c>stackMax</c> / <c>stackSolidAt</c> pair, refusing the fluid and falls combinations a stack cannot honor.</summary>
