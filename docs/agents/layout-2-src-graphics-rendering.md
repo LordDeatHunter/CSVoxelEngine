@@ -647,6 +647,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       BubbleParticle.cs        # one underwater billboard of a BubbleProfile (exhaled bubble, vent bubble, mote): rises or sinks, wobbles, pops at the surface
       BubbleProfile.cs         # the look and motion of one bubble family: Exhale, Vent, Mote
       BubbleParticleRenderer.cs # draws every live BubbleParticle as a camera-facing billboard in one dynamic draw
+      Foam/                    # the foam where falls and streams meet flat water (WaterFoam)
       Footprints/              # the footprints walkers leave on soft ground
         FootprintRules.cs      # GL-free: a print's alpha over its life (hold, then fade) and its quad's corners
         FootprintSystem.cs     # the live prints (one per Footsteps footfall, capped, aged, dropped with their block)

@@ -561,8 +561,9 @@ internal sealed class WorldRenderer
         SetGlow(renderManager, true);
         var spellSprites = _world.Feedback?.Sprites();
         if (spellSprites != null) renderManager.Billboards.RenderSpellSprites(Camera, spellSprites, additive: false);
-        // The sprite particles likewise: a shot's parted air and chips here, the altar's lights below
+        // The foam under the falls, a list of its own, then the sprite particles likewise: a shot's parted air and chips here, the altar's lights below
         var spriteParticles = _world.Ambient.Sprites.Sprites();
+        renderManager.Billboards.RenderSpriteParticles(Camera, _world.Ambient.FoamSprites(), additive: false);
         renderManager.Billboards.RenderSpriteParticles(Camera, spriteParticles, additive: false);
         // Slice trails: additive and depthless like the embers, so they go here after the clouds;
         // never drawn in the mirror or the shadow pass

@@ -7,13 +7,13 @@ namespace VoxelEngine.Particles.Sprites;
 
 /// <summary>
 /// The live sprite particles (<see cref="SpriteParticleKind"/>, named by their file) and the ones an effect holds up for
-/// the current frame only (<see cref="Show"/>). At most <see cref="ParticleConfig.SpriteParticleMax"/> live at once, the
+/// the current frame only (<see cref="Show"/>). At most <paramref name="capacity"/> live at once, the
 /// oldest giving way, and <see cref="ParticleConfig.SpriteParticleHeldMax"/> held. GL-free: the renderer draws
 /// <see cref="Sprites"/>. Cosmetic: never updated or fed on a headless server. Main thread only.
 /// </summary>
-public sealed class SpriteParticleSystem
+public sealed class SpriteParticleSystem(int capacity = ParticleConfig.SpriteParticleMax)
 {
-    private readonly ParticleRing<SpriteParticle> _live = new(ParticleConfig.SpriteParticleMax);
+    private readonly ParticleRing<SpriteParticle> _live = new(capacity);
     private readonly List<SpellSprite> _held = [];
     private readonly List<SpellSprite> _drawn = [];
 
@@ -115,7 +115,7 @@ public sealed class SpriteParticleSystem
 
     private void Add(SpriteParticle particle)
     {
-        if (_live.Count >= ParticleConfig.SpriteParticleMax) _live.RemoveAt(0);
+        if (_live.Count >= capacity) _live.RemoveAt(0);
         _live.Add(particle);
     }
 

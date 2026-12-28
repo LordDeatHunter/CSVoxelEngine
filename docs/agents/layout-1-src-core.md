@@ -234,6 +234,7 @@ OpenGLTest/
       ChunkMesher.cs         # the binary greedy pass, the biome-tinted cube face and model-tint helpers, and the box-face/quad primitives the emitters share
         FaceLight.cs           # a cell face's four smooth corner-light codes, bilinearly sampled by the procedural emitters
         FluidEmitter.cs        # a fluid cell's surface and side quads: order-independent corner heights, corner light, per-corner flow codes
+        FoamFeet.cs            # where moving water comes down onto flat water, and which sides of it foam
         LeafStyle.cs           # the Leaves setting as the mesher reads it: fast and balanced cull leaf-vs-leaf and fill holes, only fast grows no fringe
         LeafFringe.cs          # the bushy canopy outline: the sparse quad in front of a fringe leaf block's outward faces, shared by both mesh paths
         GrassSkirt.cs          # the long blades hanging off a turf block's open sides: which sides, and the sloped quad both mesh paths emit
@@ -568,6 +569,7 @@ OpenGLTest/
       ChamberFormConfig.cs     # the chamber landforms: themes per size, forms per area, clear floor, pillar proportions
       WetlandConfig.cs         # the swamps and mangroves: province, coast and lowland ramps, hummock profile, mud, flora
       WaypointConfig.cs        # how many waypoints a player keeps, their coordinate bounds, the double click's time and reach
+      WaterFoamConfig.cs       # the foam at the foot of falls and streams: caps, reach, rates, throw, tint
       WaterRenderConfig.cs     # reflection and its reuse, waves, refraction, absorption, caustics, underwater rays
                                #   and fog, flow, foam, glitter, SSR, deep-water fog, LOD water sheet
       UplandsConfig.cs         # the double hills (stacked tiers), the earth pillars (fields, shape, strata, tree clearing, alcove), the hill

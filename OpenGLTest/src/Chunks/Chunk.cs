@@ -785,6 +785,10 @@ public class Chunk : IDisposable
     /// (<see cref="Meshing.ChunkMeshData.SprayVents"/>), or null when there are none.</summary>
     public ushort[]? SprayVents { get; private set; }
 
+    /// <summary>The feet of the falls and streams that come down onto flat water (<see cref="Meshing.FoamFeet"/>), or null
+    /// when there are none. A headless server never sets it, since it draws no foam.</summary>
+    public ushort[]? FoamFeet { get; private set; }
+
     /// <summary>
     /// Chunk-local points of the flames of the last applied mesh (torch heads, see
     /// <see cref="BlockType.FlamePoints"/>), or null when there are none. Main thread only. A headless
@@ -845,6 +849,7 @@ public class Chunk : IDisposable
         HotFluidVents = meshData.HotFluidVents;
         SpringVents = meshData.SpringVents;
         SprayVents = meshData.SprayVents;
+        FoamFeet = meshData.FoamFeet;
         FlamePoints = meshData.FlamePoints;
         ChestCells = meshData.ChestCells;
         PartCells = meshData.PartCells;

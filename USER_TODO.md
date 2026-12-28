@@ -1041,11 +1041,11 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   alpha, and each shape's long axis where the generator puts it. `shape_jet` is a flowing loop: its frames slide the
   stream up the frame and the strip tiles along y; `shape_lance` and `shape_shard` must stay bold enough to read at
   ten blocks (a full-width head, a thick shaft; the lance is the blood arrow, so its point is soft).
-- [ ] **Sprite particles** — the 30 strips named by `assets/data/particles/*.json` in `assets/textures/particles/` (`air_*`,
+- [ ] **Sprite particles** — the 32 strips named by `assets/data/particles/*.json` in `assets/textures/particles/` (`air_*`,
   `silk_*`, `verdant_*`, `stone_burst`, `flint_chip`, `ritual_*`, `soul_*`, `bone_dust`, `crystal_mote`, `fungal_spore`,
-  `metal_glint`, `static_arc`, `drift_fluff`, `wither_dust`, `garden_petal`), all from `tools/generate-particle-sprites.py`. Replace a strip with drawn frames
+  `metal_glint`, `static_arc`, `drift_fluff`, `wither_dust`, `garden_petal`, `foam_puff`, `foam_cluster`), all from `tools/generate-particle-sprites.py`. Replace a strip with drawn frames
   and take it out of the generator. Keep: square frames side by side at 32 texels a block, no lone white pixels, grays for
-  `stone_burst` and `flint_chip` (tinted by the game), the frame counts of `ritual_rune` and `ritual_tablet` (8, one per tablet)
+  `stone_burst`, `flint_chip`, `foam_puff` and `foam_cluster` (tinted by the game), the frame counts of `ritual_rune` and `ritual_tablet` (8, one per tablet)
   and `ritual_halo` (4 drawing in, then the loop), the quarter circles of `ritual_halo` and `ritual_shock` about the frame's lower
   left corner, `soul_column` tiling upward, and streaks, wisps and `ritual_wave` heading up the frame.
 - [ ] **Spell effect strips** — `arcana/fx/<aspect>_body.png` and `<aspect>_impact.png` (17 each), `gas.png`,
