@@ -1,0 +1,17 @@
+{
+  // The biggest deer there is: venison for days, and hides to match.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/raw_venison", "weight": 1, "count": { "min": 3, "max": 5 } }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/hide", "weight": 1, "count": { "min": 1, "max": 3 } }
+      ]
+    }
+  ]
+}

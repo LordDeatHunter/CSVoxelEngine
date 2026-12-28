@@ -948,6 +948,8 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   riders at 0, 16, 0 and 0, 15, 14.5), the clip names, the fox's events (`dig` `unearth`, `vanish` `gone`), and the body
   sizes in `SkyMantaConfig` and `ShrineFoxConfig`. They have no sounds of their own.
 - [ ] **Cloud sheep items** — `cloud_wool.png`, `raw_mutton.png` and `cooked_mutton.png` (32x32) come. The sheep has no sounds of its own.
+- [ ] **Moose sounds** — `moose_hit`, `moose_death`, `moose_ambient` and `moose_threat` are the dire boar's recorded grunts re-pitched
+  through a longer nose, with a synthesized long call, from `tools/sfx-patches/`. Nobody has listened to them yet.
 - [ ] **Livestock sounds** — `cow_*`, `buffalo_*` and `milk_squirt_*` are synthesized from `tools/sfx-patches/`.
 - [ ] **Dairy, beef and dried meat** — item icons (32x32) `cheese.png`, `soft_cheese_slice.png`, `dried_meat.png` (hangs upside down on the rack), `raw_beef.png`,
   `cooked_beef.png`, `raw_buffalo_meat.png`, `cooked_buffalo_meat.png`, and the block tiles `fresh_cheese`,

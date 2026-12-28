@@ -346,7 +346,7 @@ posture byte, the scarab's tell, charge and burrow its counted actions). Version
 (`NetEntityKind.SkyManta` 195, `CloudSheep` 196, `ShrineFox` 197; the animal fields only: the glide, the float with the
 missing wool, and the sit ride the posture byte, the rest are counted actions). Version 225 adds the livestock
 (`NetEntityKind.Buffalo` 198, `Cow` 199; the animal fields only), ends a tamed animal's bond with the share of its milk it has
-left (`NetBond.Milk`) and lists whom each player milks. Version 262 adds the dinosaurs (`NetEntityKind.Raptor` 201, `Pterodactyl`
+left (`NetBond.Milk`) and lists whom each player milks. Version 272 adds the moose (`NetEntityKind.Moose` 205, the animal fields only). Version 262 adds the dinosaurs (`NetEntityKind.Raptor` 201, `Pterodactyl`
 202, `Triceratops` 203; the animal fields only: the stalk, the dive, the circle and the worn-out daze ride the posture byte, the
 rest are counted actions), ends a bond with the number of the chests the animal carries (`NetBond.ChestId`, 0 for none; the bond's
 `LoadedBit` says whether anything is in them), lets a `ChestTarget` name them, and adds the intent `MountRam` (44, no fields: the
