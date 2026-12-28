@@ -77,6 +77,10 @@ public sealed class PlayerContext(Inventory inventory)
     /// <summary>The charge this player holds on a spell that is not held (<see cref="HeldCharge"/>).</summary>
     public HeldCharge Charge { get; } = new();
 
+    /// <summary>When the player may next throw an item that flies as a bolt (<see cref="Items.ThrowBolt"/>), on the world's
+    /// clock: a server holds its clients to the pause between two.</summary>
+    internal double BoltReadyAt { get; set; }
+
     /// <summary>The player's health pool, which a landed blow tells the player is in combat; null when the context has none.</summary>
     public PlayerHealth? Health { get; init; }
 

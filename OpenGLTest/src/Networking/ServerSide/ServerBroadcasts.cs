@@ -21,6 +21,7 @@ using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Juice;
 using VoxelEngine.Magic;
 using VoxelEngine.Magic.Arcana.Casting;
+using VoxelEngine.Simulation.Swarms;
 
 namespace VoxelEngine.Networking.ServerSide;
 
@@ -48,6 +49,7 @@ internal sealed class ServerBroadcasts
     private readonly List<SpellFx> _spellFxFor = [];
     private readonly List<SpellBodyView> _spellBodiesFor = [];
     private readonly List<PickupFx> _pickupFxFor = [];
+    private readonly List<SwarmView> _swarmsFor = [];
 
     internal ServerBroadcasts(ServerState state)
     {
@@ -352,6 +354,22 @@ internal sealed class ServerBroadcasts
             SpellBodiesCodec.SelectFor(board.Views, player.Position, _spellBodiesFor);
             using var writer = new PacketWriter(NetMessage.SpellBodies);
             SpellBodiesCodec.Write(writer, _spellBodiesFor);
+            client.Send(writer.ToArray());
+        }
+    }
+
+    /// <summary>Sends each player the called swarms near it, the whole list, when the board says it is time
+    /// (<see cref="SwarmBoard.TakeDue"/>).</summary>
+    internal void BroadcastSwarms()
+    {
+        var board = _state.World.Swarms.Board;
+        if (!board.TakeDue()) return;
+        foreach (var (id, client) in _state.Clients)
+        {
+            if (!_state.Players.TryGetValue(id, out var player)) continue;
+            SwarmsCodec.SelectFor(board.Views, player.Position, _swarmsFor);
+            using var writer = new PacketWriter(NetMessage.Swarms);
+            SwarmsCodec.Write(writer, _swarmsFor);
             client.Send(writer.ToArray());
         }
     }

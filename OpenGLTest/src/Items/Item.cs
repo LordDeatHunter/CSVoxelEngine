@@ -9,6 +9,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
+using VoxelEngine.Simulation.Swarms;
 
 namespace VoxelEngine.Items;
 
@@ -239,6 +240,9 @@ public abstract class Item
     /// <c>onHit</c>); empty for most items. Only a blade or a tool may name any.</summary>
     public IReadOnlyList<GearPassive> OnHit { get; internal init; } = [];
 
+    /// <summary>The swarm a landed hit with this blade calls onto the enemy (its JSON <c>hitSwarm</c>), or null.</summary>
+    public SwarmCall? HitSwarm { get; internal init; }
+
     /// <summary>Whether a landed hit with this blade kills outright (its JSON <c>slays</c>), ruled on by
     /// <see cref="Interaction.MobStrikes.StrikeMob"/>.</summary>
     public bool Slays { get; internal init; }
@@ -264,6 +268,10 @@ public abstract class Item
 
     /// <summary>Multiplier on the launch speed of a thrown copy (1 = the shared throw speed).</summary>
     public float ThrowSpeedScale { get; internal init; } = 1f;
+
+    /// <summary>How the item flies when a right-click throws it at once, with no wind-up (JSON <c>throwBolt</c>), or null for
+    /// a throw that is charged.</summary>
+    public ThrowBolt? ThrowBolt { get; internal init; }
 
     /// <summary>How strongly the item's sprite (or held model) glows in the world; 0 for one that does not.
     /// <see cref="VoxelEngine.Graphics.ItemMeshCache"/> registers its textures with
@@ -532,6 +540,7 @@ public abstract class Item
         TrailColor = spec.TrailColor;
         Shrapnel = spec.Shrapnel;
         OnHit = spec.OnHit ?? [];
+        HitSwarm = spec.HitSwarm;
         Slays = spec.Slays;
         BlockDamage = spec.BlockDamage;
         EntityDamage = spec.EntityDamage;
@@ -555,6 +564,7 @@ public abstract class Item
         CutsWire = spec.CutsWire;
         ThrowChargeNeeded = spec.ThrowChargeNeeded;
         ThrowSpeedScale = spec.ThrowSpeedScale;
+        ThrowBolt = spec.ThrowBolt;
         Emissive = spec.Emissive;
         EmissiveMaskPath = spec.EmissiveMaskPath;
         FlightTrail = spec.FlightTrail ?? [];

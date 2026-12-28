@@ -585,7 +585,8 @@ strikes in the openings (his pool stands between the Skeleton King's and the san
   which starts the fight) and costs it nothing. While its rise is watched it is held (`IsHeld`: no move, no turn, no damage).
   Its death conquers the pyramid. It is not saved: set aside when its fight is lost, or after `PharaohAbandonSeconds` with
   nobody near, it is raised fresh on the next visit. Drops `pharaohs_mask` (worn as its own headdress, see "Worn armor" in
-  `player-systems.md`), mummy wraps and gold (`loot/pharaoh.json`); the khopesh and the retort wait in the treasury it unseals.
+  `player-systems.md`), mummy wraps and gold, and about one time in three the Bow of the Eighth Plague
+  (`plague_bow`, see "Called swarms" in `player-systems.md`; `loot/pharaoh.json`); the khopesh and the retort wait in the treasury it unseals.
 - **The pharaoh's fight** (tuning `Config/PharaohMovesConfig`; authoritative side only, `Pharaoh.Fight`): `PharaohCombat`
   keeps a `FighterTrack` per living player in the hall (`PharaohArena`, from `BurialChamber.Arena`) and picks the next move,
   `PharaohMoves` plays one as beats timed by its clip's own events (`Pharaoh.EventSeconds`), `PharaohStrikes` bills what lies
@@ -664,7 +665,8 @@ harder, unlike a sleeper's), or at the room's call.
   the farthest (`PickHarried`), for an add in a boss's hall.
 - **Drift spore** (`DriftSpore`, a flyer): drifts on a ring round its target, fast sideways and slow up and down, within
   `SporeHeightBandBlocks` of the height it was raised at. It fills with light (`BodyTint`) and shoots one seed, without
-  gravity, at where its target stands.
+  gravity, at where its target stands. It drops a few `drift_seed`s, which a player throws the same way (`throwBolt` in
+  `content-blocks-items.md`).
 
 **Both sides.** The attack count replays the clips; the item field carries `GardenMob.PackNet` (hidden bit, then the kind's
 pose: a bloom's face, shut petals and pitch, a boar's stance). `GardenCue`s raised from the clips and stances drive

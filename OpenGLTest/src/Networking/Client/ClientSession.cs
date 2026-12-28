@@ -67,6 +67,7 @@ internal sealed class ClientSession
     private readonly List<SoundEvent> soundsScratch = new();
     private readonly List<SpellFx> spellFxScratch = new();
     private readonly List<Magic.Arcana.Casting.SpellBodyView> spellBodiesScratch = new();
+    private readonly List<Simulation.Swarms.SwarmView> swarmsScratch = new();
     private readonly List<PickupFx> pickupFxScratch = new();
     private readonly List<PickupNote> pickupNoteScratch = new();
     // What this client predicted and the server has not answered yet; one per connection
@@ -690,6 +691,10 @@ internal sealed class ClientSession
             case NetMessage.SpellBodies:
                 SpellBodiesCodec.Read(reader, spellBodiesScratch);
                 w.Circles.Board.Mirror(spellBodiesScratch);
+                break;
+            case NetMessage.Swarms:
+                SwarmsCodec.Read(reader, swarmsScratch);
+                w.Swarms.Board.Mirror(swarmsScratch);
                 break;
             case NetMessage.RailTrack:
                 w.Railway.ApplyTrack(reader);

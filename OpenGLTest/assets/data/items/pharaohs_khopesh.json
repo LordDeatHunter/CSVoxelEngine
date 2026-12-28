@@ -1,6 +1,7 @@
 {
   // The pharaoh's own blade, from its treasury (loot "pyramid_treasury"): between the silver and the iron sword in
-  // damage, and now and then it lays the pharaoh's curse on what it cuts (onHit). Sprite drawn by
+  // damage, and now and then it lays the pharaoh's curse on what it cuts (onHit). Every
+  // hit calls two or three scarabs out of the sand onto the enemy (hitSwarm, SwarmManager), half a point a bite. Sprite drawn by
   // tools/generate-pharaohs-khopesh.py after the khopesh in the pharaoh model's hand.
   "name": "Pharaoh's Khopesh",
   "texture": "assets/textures/items/pharaohs_khopesh.png",
@@ -12,5 +13,6 @@
   "heavy": { "chargeSeconds": 0.6, "damageFactor": 2.3, "staminaCost": 15 },
   "trail": { "color": [240, 196, 96] },
   "entityDamage": 17,
+  "hitSwarm": { "kind": "scarab", "min": 2, "max": 3 },
   "onHit": [ { "trigger": "on_hit", "effect": "pharaohs_curse", "chance": 0.2 } ]
 }

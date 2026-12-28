@@ -40,7 +40,9 @@ until the fight is over.
 - At half health his mask cracks, and he rages.
 
 He drops the [Pharaoh's Mask](/game/items/pharaohs_mask), which wards off the cursed bolt, along with wraps and gold, and
-the treasury opens behind him. The [khopesh](/game/items/pharaohs_khopesh) lies in there.
+the treasury opens behind him. About one time in three he also leaves the
+[Bow of the Eighth Plague](/game/items/plague_bow), whose arrows bring a cloud of locusts down on whatever stands where they
+land. The [khopesh](/game/items/pharaohs_khopesh) lies in the treasury: every hit with it calls scarabs out of the sand.
 
 ## Sandworm
 

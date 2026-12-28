@@ -1,10 +1,15 @@
 {
   // The pharaoh's boss table: its mask always (the pyramid's one wearable reward besides the treasury's khopesh), its
-  // wrappings and gold.
+  // wrappings and gold, and one time in three its bow.
   "pools": [
     {
       "rolls": 1,
       "entries": [ { "item": "item/pharaohs_mask" } ]
+    },
+    {
+      "rolls": 1,
+      "chance": 0.35,
+      "entries": [ { "item": "item/plague_bow" } ]
     },
     {
       "rolls": 1,

@@ -339,6 +339,7 @@ internal sealed class WorldRenderer
         renderManager.Chests.RenderChests(Camera, _chunkManager.ChestChunks, _world.ChestLids, _world.ChestFilter);
         renderManager.Rails.Render(Camera, _world.Railway, LeftClick.Rails.Mark, Now);
         renderManager.Wires.Render(Camera, _world.Electricity.Graph, _world.Electricity.Clicks.Ghost, Now);
+        renderManager.Swarms.Render(Camera, _world.Ambient.Swarms, Now);
         renderManager.Statues.Render(Camera);
         renderManager.Doors.RenderDoors(Camera, _world.DoorSwings.Active);
         renderManager.Bells.Render(Camera, _world.BellSwings.Active);

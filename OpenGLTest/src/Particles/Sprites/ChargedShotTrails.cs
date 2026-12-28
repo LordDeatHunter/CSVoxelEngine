@@ -62,13 +62,13 @@ internal sealed class ChargedShotTrails(SpriteParticleSystem sprites)
     private void Release(Flight flight)
     {
         var intensity = flight.Intensity;
-        if (intensity.Ring <= 0f) return;
+        if (intensity.Ring <= 0f || flight.Look.Flash is not { } flash) return;
         var at = flight.Last + flight.Heading * ParticleConfig.ShotRingAhead;
         foreach (var ring in _rings)
             if (Vector3.DistanceSquared(ring, at) < 1f) return;
         _rings.Add(at);
         flight.Heading.BillboardBasis(out var right, out var up);
-        sprites.Lay(flight.Look.Flash, at, up, right, size: intensity.Size, opacity: intensity.Ring);
+        sprites.Lay(flash, at, up, right, size: intensity.Size, opacity: intensity.Ring);
     }
 
     // Lays the stretch flown since the last update: a streak and a curl at every step of their own spacing
@@ -82,15 +82,17 @@ internal sealed class ChargedShotTrails(SpriteParticleSystem sprites)
         {
             var intensity = flight.Intensity;
             var before = flight.Flown;
-            foreach (var at in Steps(before, before + length, intensity.StreakEvery))
-                sprites.Throw(flight.Look.Streak, flight.Last + step * ((at - before) / length),
-                    flight.Heading * ParticleConfig.ShotStreakDrift, size: intensity.Size, opacity: intensity.Opacity);
+            if (flight.Look.Streak is { } streak)
+                foreach (var at in Steps(before, before + length, intensity.StreakEvery))
+                    sprites.Throw(streak, flight.Last + step * ((at - before) / length),
+                        flight.Heading * ParticleConfig.ShotStreakDrift, size: intensity.Size, opacity: intensity.Opacity);
             flight.Heading.BillboardBasis(out var right, out var up);
             foreach (var at in Steps(before, before + length, intensity.CurlEvery))
             {
+                if (flight.Look.Curl is not { } curl) break;
                 var (sin, cos) = MathF.SinCos(at / intensity.CurlTurnBlocks * MathF.Tau);
                 var outward = right * cos + up * sin;
-                sprites.Throw(flight.Look.Curl,
+                sprites.Throw(curl,
                     flight.Last + step * ((at - before) / length) + outward * (ParticleConfig.ShotCurlRadius * intensity.Helix),
                     outward * (ParticleConfig.ShotCurlSpread * intensity.Helix), size: intensity.Size, opacity: intensity.Opacity);
             }
@@ -122,12 +124,14 @@ internal sealed class ChargedShotTrails(SpriteParticleSystem sprites)
         // Back out of what it struck, or the face would hide half of it
         var at = flight.Last - flight.Heading * ParticleConfig.ShotBurstBack;
         var intensity = flight.Intensity;
-        sprites.Puff(flight.Look.Burst, at, 1, 0f, tint, size: intensity.Size, opacity: intensity.Opacity);
+        if (flight.Look.Burst is { } burst)
+            sprites.Puff(burst, at, 1, 0f, tint, size: intensity.Size, opacity: intensity.Opacity);
+        if (flight.Look.Chips is not { } chips) return;
         for (var i = 0; i < intensity.Chips; i++)
         {
             var scatter = new Vector3(Random.Shared.NextSingle() - 0.5f, Random.Shared.NextSingle() * 0.7f,
                 Random.Shared.NextSingle() - 0.5f) * (2f * ParticleConfig.ShotChipSpeed);
-            sprites.Throw(flight.Look.Chips, at, scatter - flight.Heading * (ParticleConfig.ShotChipSpeed * 0.5f), tint,
+            sprites.Throw(chips, at, scatter - flight.Heading * (ParticleConfig.ShotChipSpeed * 0.5f), tint,
                 size: intensity.Size, opacity: intensity.Opacity);
         }
     }

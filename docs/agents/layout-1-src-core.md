@@ -458,6 +458,7 @@ OpenGLTest/
       ShrineFoxConfig.cs       # the shrine fox: watching, stages, the cache, its trail, its spawn clock and ring
       VultureConfig.cs         # the vulture: soaring flight, carrion and how long it lasts, whom it watches and dives at, its blows
       SandwormConfig.cs        # the sandworm boss: chain, burrow, breach, air and dash numbers, contact, the sand and quake effects
+      SwarmConfig.cs           # the called locusts and scarabs: caps, bites, reach, lives, speeds, wire rate, how they are shown and heard
       SandwormStandConfig.cs   # its stand: when, the column, its attacks, the damage it takes; the rhythm of the hunt
       ShrapnelConfig.cs        # the bone shrapnel: the charm's weaker default burst, the factor a worn charm raises a
                                #   blade's own by, the fragments' life, speed, gravity and launch spread, the live cap
@@ -578,6 +579,8 @@ OpenGLTest/
       ItemLoader.cs            # data/items -> ItemRegistry (use, tool, display, spritesheet); the item-use check
       BowParser.cs             # an item's bow object -> BowProfile (ammo, speed, damage, the string's tips in sprite texels,
                                #   a volley's arrows, spread and pin)
+      SwarmCallParser.cs       # an item's hitSwarm or bow.swarm object -> SwarmCall
+      ThrowBoltParser.cs       # an item's throwBolt object -> ThrowBolt
       BladeParser.cs           # an item's blade object -> BladeHold (the grip texel, the sharp side, a flipped hold)
       RodParser.cs             # an item's rod and bait objects -> RodProfile (cast speed, line, the held model's tip) and BaitProfile
       GrappleParser.cs         # a grapple-slot item's equip.grapple object -> GrappleProfile (reach, reel speed, models, strike), checked against the slot

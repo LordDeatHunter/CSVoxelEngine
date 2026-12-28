@@ -916,6 +916,12 @@ film and the trembling tower where they are; the dome's cells go through the blo
 
 The traps' darts and the curse bolts reach clients like every projectile.
 
+**Called swarms (version 251).** `NetMessage.Swarms` (124, `SwarmsCodec`) is the whole list of locust and scarab swarms within
+`SwarmConfig.NetRangeBlocks` of a player, every `NetGapSeconds` while there are any and once more, empty, when the last is gone:
+per swarm its id, kind, phase, insect count, position, velocity and its prey's half sizes. A client runs each on along its
+velocity (`SwarmBoard.Mirror`/`Advance`) and makes up the single insects and their buzz itself, so no insect is ever sent.
+The server alone hunts and bites (see "Called swarms" in `player-systems.md`).
+
 **The Lost Garden's room mobs (version 190).** `NetEntityKind.WokenStatue` (85), `Thornling` (86), `SpitterBloom` (87),
 `MossBoar` (88) and `DriftSpore` (89) are mob entries whose item field is `GardenMob.PackNet`: the top bit says the mob hides
 as a statue or a bush, the rest is its kind's pose (a bloom's face, shut petals and head pitch; a boar's stance). A client

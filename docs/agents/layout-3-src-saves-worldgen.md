@@ -474,6 +474,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           PetrifiedRestorer.cs # soaks petrified drops and turns one of a pile at a time back (authoritative)
           PetrifiedSoak.cs     # whether a drop is soaking: one rule for the simulation and every side's show
           DryGround.cs         # the standable cell nearest to a cell of water
+      Swarms/                  # the insects weapons call, namespace VoxelEngine.Simulation.Swarms (see "Called swarms" in player-systems.md)
+        SwarmManager.cs        # World component: calls, caps, hunts, bites; Swarm.cs one swarm's flight and phases
+        SwarmPrey.cs           # whom a swarm may bite, and the nearest of them
+        SwarmBoard.cs          # the views posted (authoritative) or mirrored (client); SwarmView.cs, SwarmKind.cs, SwarmPhase.cs
+        SwarmCall.cs           # what an item calls: a kind and how many
       Tower/                   # the battle tower's simulation, namespace VoxelEngine.Simulation.Tower
         SkeletonManager.cs     # the skeletons: forced spawn only (Spawn(position), under the hard cap), the rake at
                                #   its impact, the arrows (MobMissiles), loot, despawn, client mirrors; no ring spawn; reports a

@@ -170,6 +170,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   drops and recipes resolve both through ItemRegistry
       SweepProfile.cs          # a scythe's sweep (radius and block tag), from an item's sweep object
       BowProfile.cs            # a bow's ammo, speed, damage, arrow gravity, string and volley, from an item's bow object
+      ThrowBolt.cs             # a throwable that flies off at a click: speed, gravity, life, cooldown (throwBolt)
       ShotLook.cs              # what a bow's shot leaves in the air at a full draw, as sprite particle names (bow.fullDraw)
       BladeHold.cs             # how a blade sits in the fist (grip, sharp side, flipped) and its sprite-space matrix
       RodProfile.cs            # a fishing rod's cast speed and line (the tip in sprite space), from an item's rod object
@@ -491,6 +492,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       SoundEventCodec.cs       # the SoundEvents frame (group, position per sound), bounds-checked, and which
                                #   queued sounds one player is sent (in earshot, not its own)
       SpellBodiesCodec.cs      # the spell bodies near a player (NetMessage.SpellBodies): SelectFor, Write, Read
+      SwarmsCodec.cs           # the called swarms near a player (NetMessage.Swarms): SelectFor, Write, Read
       SpellFxCodec.cs          # the SpellFx frame (kind, two points, size, speed, color, caster per effect), bounds-checked,
                                #   and which queued effects one player is sent (near, not its own prediction)
       PickupFxCodec.cs         # the PickupFx frame (item, rarity, position per pickup), bounds-checked, and which
@@ -700,6 +702,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   ChargedShotTrails (a bow's shot), ShotIntensity (how much of it a draw leaves)
       Garden/                  # GardenPuzzleEffects: the Lost Gardens' puzzles' stars, dust, glimmers and scratching;
                                #   WaterfallEffects: a pool's stars, mist and murmur; PetrifiedEffects: a thing breaking out of its stone
+      Swarms/                  # the called locusts and scarabs as seen and heard: SwarmFlock makes up each insect from the swarm's few
+                               #   numbers, SwarmCloud is one swarm's, SwarmInsect one insect's pose
       LavaStirs/               # what moves in the lava (the Magma Elemental) heaves, drags and tears its surface
         LavaStir.cs            # GL-free: one disturbance (a disc or a ring: drag, swirl, heave, heat) and its weight, the shader's twin
         LavaStirSystem.cs      # GL-free: the live ones: held for a frame by their maker, or left behind to spread and settle
@@ -1038,6 +1042,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   out and its cracks, and the carts; their shadow casters
         WirePasses.cs          # the electric wires: a box piece per stretch of the sag, matrices and light cached per wire,
                                #   instanced per strand; the ghost (its own color or red) and the shadow casters
+        SwarmPass.cs           # the insects of called swarms, instanced: the scarab, the locust and its beating wings
         StatuePasses.cs        # the garden statues' figures over their plinth blocks, what they hold, the pieces of broken ones;
                                #   Gather serves the camera and the shadow pass
         EntOakPasses.cs        # the oaks the sleeping forest ents pass for: built on a worker, kept in step with the world and the

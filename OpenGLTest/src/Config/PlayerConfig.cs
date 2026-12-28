@@ -153,6 +153,8 @@ public static class PlayerConfig
     // Right-click in the air charges a throwable, release throws it. Damage scales from half
     // at a tap to full at a full charge, and the launch speed scales the same way.
     public const float ThrowChargeSeconds = 0.9f;
+    // How much sooner than its pause allows a server still takes a client's next bolt (ThrowBolt), for the network's jitter
+    public const double ThrowBoltSlackSeconds = 0.15;
     // The walk speed factor while a throw is wound up or a bow or slingshot drawn (no sprint): aiming is slow going
     public const float ChargeMoveFactor = 0.45f;
     // A shot or a throw launched on the move strays from the crosshair (AimSpread): within a cone whose half angle
