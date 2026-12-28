@@ -14,8 +14,7 @@ namespace VoxelEngine.Simulation.Dinosaurs;
 /// <summary>
 /// Where the dinosaurs of the underground jungle turn up: its share of the underground wildlife turns
 /// (<see cref="TryTakeTurn"/>) finds an open, dry floor out of everybody's sight, decides which dinosaur comes
-/// (<see cref="Choose"/>, the one place that is decided, so whatever may come instead of an ordinary one belongs there) and
-/// sets down its group. Which kinds are dinosaurs at all is data (<see cref="EntityType.IsDinosaur"/>). Main thread only.
+/// (<see cref="Choose"/>) and sets down its group, or a T-rex in its place (<see cref="WildlifeManager.TurnsTRex"/>). Which kinds are dinosaurs at all is data (<see cref="EntityType.IsDinosaur"/>). Main thread only.
 /// </summary>
 internal sealed class DinosaurSpawns(WildlifeManager wildlife, MobCaps caps)
 {
@@ -55,8 +54,31 @@ internal sealed class DinosaurSpawns(WildlifeManager wildlife, MobCaps caps)
             || Choose(at, Random.Shared.NextSingle()) is not { } kind)
             return false;
 
+        // Any of them can be a T-rex instead, where one has room to lie; the count behind it starts over once it is there
+        if (wildlife.TurnsTRex(at, Random.Shared.NextSingle()) && PlaceTRex(chunks, x, groundY, z, targets)) return true;
         PlaceGroup(chunks, kind, x, groundY, z);
         return true;
+    }
+
+    // The T-rex on the first open floor near the cell that holds it, out of everybody's sight, or false for none: the turn
+    // then stays an ordinary dinosaur's, and the count stands
+    private bool PlaceTRex(ChunkManager chunks, int x, int groundY, int z, IReadOnlyList<IMobTarget> targets)
+    {
+        for (var tries = 0; tries < TRexConfig.SpawnTries; tries++)
+        {
+            var shift = tries == 0 ? 0 : TRexConfig.SpawnShiftBlocks;
+            var nx = x + Random.Shared.Next(-shift, shift + 1);
+            var nz = z + Random.Shared.Next(-shift, shift + 1);
+            if (!MobSpawner.TryScanFloor(chunks, nx, groundY + 3, nz, 6, out var floorY) || !IsJungleBelowFloor(nx, floorY, nz))
+                continue;
+            var feet = new Vector3(nx + 0.5f, floorY + 1f, nz + 0.5f);
+            if (!IsOpenAndDry(chunks, feet, TRexConfig.SpawnHalfWidthBlocks, TRexConfig.SpawnHeightBlocks)
+                || IsSeen(chunks, feet, targets) || wildlife.Place(chunks, WildlifeKind.TRex, nx, floorY, nz) == null)
+                continue;
+            wildlife.TRexes.Reset();
+            return true;
+        }
+        return false;
     }
 
     /// <summary>
@@ -114,12 +136,11 @@ internal sealed class DinosaurSpawns(WildlifeManager wildlife, MobCaps caps)
         }
     }
 
-    /// <summary>Whether a big body has room to stand at <paramref name="feet"/>: air to every side and over it, level ground
-    /// under it, and no water near.</summary>
-    public static bool IsOpenAndDry(ChunkManager chunks, Vector3 feet)
+    /// <summary>Whether a big body has room to stand at <paramref name="feet"/>: air for <paramref name="half"/> blocks to every
+    /// side and <paramref name="height"/> up, level ground under it, and no water near.</summary>
+    public static bool IsOpenAndDry(ChunkManager chunks, Vector3 feet, float half = DinosaurSpawnConfig.OpenHalfWidthBlocks,
+        float height = DinosaurSpawnConfig.OpenHeightBlocks)
     {
-        const float half = DinosaurSpawnConfig.OpenHalfWidthBlocks;
-        const float height = DinosaurSpawnConfig.OpenHeightBlocks;
         // A block of unevenness is no wall
         var body = new Vector3(half, (height - 1.1f) * 0.5f, half);
         if (BoxSweep.IsColliding(feet + new Vector3(0f, 1.1f + body.Y, 0f), body, chunks)) return false;

@@ -22,6 +22,7 @@ public static class GearText
         GearStat.UndeadDamage => "Damage vs undead",
         GearStat.HealthRegen => "Health/s",
         GearStat.Healing => "Healing from bandages and food",
+        GearStat.WoundedDamage => "Damage the lower your health",
         _ => "Damage",
     };
 
@@ -34,6 +35,7 @@ public static class GearText
     {
         if (stat == GearStat.Armor)
             return $"Armor {Amount(stat, value)}";
+        if (stat == GearStat.WoundedDamage) return $"Up to {Amount(stat, value)} {Label(stat)}";
         return $"{Amount(stat, value)} {Label(stat)}";
     }
 
@@ -137,6 +139,7 @@ public static class GearText
         if (stats.UndeadDamage != 0f) lines.Add(Line(GearStat.UndeadDamage, stats.UndeadDamage));
         if (stats.HealthRegen != 0f) lines.Add(Line(GearStat.HealthRegen, stats.HealthRegen));
         if (stats.Healing != 0f) lines.Add(Line(GearStat.Healing, stats.Healing));
+        if (stats.WoundedDamage != 0f) lines.Add(Line(GearStat.WoundedDamage, stats.WoundedDamage));
         return lines;
     }
 }

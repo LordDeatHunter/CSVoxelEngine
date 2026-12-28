@@ -8,6 +8,7 @@
   // of seeds and shuts for a moment, when a blow does it little. Spawned by the dungeon only (GardenMobManager).
   // Placeholder model from tools/generate-garden-mob-models.py (USER_TODO.md)
   "blood": { "color": [140, 31, 82] },
+  "immune": ["bleeding"],
   "hp": 126,
   "thornProof": true,
   "loot": "spitter_bloom",

@@ -22,6 +22,10 @@ public sealed class StatusEffectDefinition
     /// <summary>The share of the target's full health one tick deals, in 0..1 exclusive of 0 (at least 1 point).</summary>
     public float? DamageShare { get; set; }
 
+    /// <summary>The most points one tick deals, 1 or more (needs <see cref="DamageShare"/>): keeps a wound that is a share of
+    /// the body from felling a boss by itself. Omitted, there is none.</summary>
+    public int? MaxTickDamage { get; set; }
+
     /// <summary>The factor the target's movement speed is multiplied by, in 0..1 exclusive of 0; default 1.</summary>
     public float? MoveFactor { get; set; }
 

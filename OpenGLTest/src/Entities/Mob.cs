@@ -126,10 +126,13 @@ public abstract class Mob
     /// is a champion at <see cref="MobConfig.ChampionRealmChance"/> and fills its health.</summary>
     internal void RollChampion(Random random) => Become(0, random, MobConfig.ChampionRealmChance);
 
+    /// <summary>Whether a natural spawn of it may be a champion: any hostile kind by default.</summary>
+    protected virtual bool MayBeChampion => RegionDanger.MayBeChampion(Type.Attitude);
+
     private void Become(int tier, Random random, float chance)
     {
         // Only a hostile kind may spawn a champion: a neutral animal or a critter never does
-        var (champion, trait) = RegionDanger.RollChampion(RegionDanger.MayBeChampion(Type.Attitude) ? chance : 0f,
+        var (champion, trait) = RegionDanger.RollChampion(MayBeChampion ? chance : 0f,
             random.NextSingle(), random.NextSingle(), random.NextSingle());
         var scaleBefore = BodyScale;
         SetDanger(tier, champion, trait);

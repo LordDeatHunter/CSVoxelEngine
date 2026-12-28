@@ -26,9 +26,13 @@ public sealed class EntitySaveData
     public List<PrimedTntData>? PrimedTnt { get; set; }
     public List<FallingBlockData>? FallingBlocks { get; set; }
 
-    /// <summary>The boars players killed since a dire boar last died (<see cref="Simulation.DireBoarOdds"/>); null for none,
+    /// <summary>The boars players killed since a dire boar last died (<see cref="Simulation.MinibossOdds"/>); null for none,
     /// and in a save from before they were counted.</summary>
     public int? BoarKills { get; set; }
+
+    /// <summary>The dinosaurs players killed since a T-rex last came (<see cref="Simulation.MinibossOdds"/>); null for none, and
+    /// in a save from before they were counted.</summary>
+    public int? DinosaurKills { get; set; }
 
     /// <summary>One primed TNT cube mid-fuse: it resumes burning where it was.</summary>
     public sealed class PrimedTntData

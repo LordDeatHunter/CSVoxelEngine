@@ -12,7 +12,7 @@
   "blood": "none",
   "hp": 1300,
   "weakTo": ["burning"],
-  "immune": ["pharaohs_curse"],
+  "immune": ["pharaohs_curse", "bleeding"],
   "loot": "pharaoh",
   "emissive": 1.5,
   "model": "assets/models/entity/pharaoh.bbmodel"

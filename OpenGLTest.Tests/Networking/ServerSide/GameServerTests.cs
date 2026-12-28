@@ -989,6 +989,7 @@ public sealed class GameServerTests : IDisposable
     [InlineData(VoxelEngine.Entities.Wildlife.Sky.CloudSheep.EntityName, NetEntityKind.CloudSheep)]
     [InlineData(VoxelEngine.Entities.Wildlife.Sky.ShrineFox.EntityName, NetEntityKind.ShrineFox)]
     [InlineData(VoxelEngine.Entities.Dinosaurs.Triceratops.EntityName, NetEntityKind.Triceratops)]
+    [InlineData(VoxelEngine.Entities.Dinosaurs.TRex.EntityName, NetEntityKind.TRex)]
     public void AWildAnimalOnTheServerReachesAClientAsItsOwnKind(string name, NetEntityKind kind)
     {
         using var client = Connect("Watcher");

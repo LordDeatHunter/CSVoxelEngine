@@ -1,0 +1,233 @@
+{
+  "name": "trex_snore_2",
+  "seed": 1932,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "rumble0",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_4.wav",
+        "pitch_semitones": -16.5
+      },
+      "gain_db": -1,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 5,
+          "curve": "tanh"
+        }
+      ]
+    },
+    {
+      "id": "in",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              15
+            ],
+            [
+              600.0,
+              24
+            ],
+            [
+              1200,
+              12.0
+            ]
+          ],
+          "curve": "linear"
+        },
+        "hz": [
+          160,
+          620
+        ],
+        "decay_ms": [
+          3,
+          12
+        ],
+        "q": 1.6,
+        "gain_jitter_db": 8,
+        "chirp_semitones": 0,
+        "regularity": 0.7,
+        "spread": 0.2
+      },
+      "gain_db": -7,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            180.0,
+            1
+          ],
+          [
+            840.0,
+            0.8
+          ],
+          [
+            1200,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "draw",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -10,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 330,
+          "q": 0.7,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 19,
+              "depth": 8
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            900,
+            1
+          ],
+          [
+            1300,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "snort1980",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 780,
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 34,
+              "depth": 11
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            25,
+            1
+          ],
+          [
+            450.0,
+            0.5
+          ],
+          [
+            900,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 1980
+    },
+    {
+      "id": "out",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 170,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            260,
+            1
+          ],
+          [
+            1200,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 1980
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 38,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.24,
+        "decay_ms": 500,
+        "mix": 0.1,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -21,
+      "peak_db": -1
+    }
+  }
+}

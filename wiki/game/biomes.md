@@ -172,6 +172,7 @@ Deeper still, about 90 to 180 blocks down, lies the **underground jungle**: one 
 - The haze itself glows a dim blue-green, so far shapes show without a light. Some halls are much brighter, under clusters of glowing pods. Side pockets and the caves around are dark.
 - Great **duskfigs** spread flat crowns hung with vines over thick, bent trunks. Their dark blue-green wood makes planks, slabs, stairs, fences, doors and trapdoors, and the figs their leaves drop now and then plant new ones.
 - **Dinosaurs** live here: [raptors](/game/mobs/raptor) that hunt in packs, [pterodactyls](/game/mobs/pterodactyl) that dive at whoever stands in the open, and calm [triceratops](/game/mobs/triceratops) that can be [tamed](/game/farming-and-fishing#a-triceratops).
+- Now and then a [T-rex](/game/bosses#minibosses) sleeps on open ground. Sneak past it, or wake it.
 - Black tar pools and deep mud lie in the floor. They sink you like quicksand.
 - Gold is a little more common here than elsewhere, as it is under the desert.
 - There is no built entrance: look for caves that break through its roof and walls.

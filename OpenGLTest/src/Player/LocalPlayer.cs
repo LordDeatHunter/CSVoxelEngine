@@ -550,9 +550,9 @@ internal sealed class LocalPlayer
             case "punch": PunchSwing(); break;
             case "slice": Player.StartSlice(1); break;
             case "slicereturn": Player.StartSlice(-1); break;
-            case "cut": Player.StartSword(SwordSwing.Cut); break;
-            case "backcut": Player.StartSword(SwordSwing.BackCut); break;
-            case "chop": Player.StartSword(SwordSwing.Chop); break;
+            case "cut": Player.StartSword(SwordSwing.Cut, Combat.SwordPace(Inventory.MainHandItem)); break;
+            case "backcut": Player.StartSword(SwordSwing.BackCut, Combat.SwordPace(Inventory.MainHandItem)); break;
+            case "chop": Player.StartSword(SwordSwing.Chop, Combat.SwordPace(Inventory.MainHandItem)); break;
             case "axesplit": Player.StartAxeSplit(); break;
             case "hammerstrike": Player.StartHammerStrike(PlayerModel.SwordDuration(SwordSwing.HammerStrike)); break;
             case "reap": Player.StartSword(SwordSwing.ScytheReap); break;

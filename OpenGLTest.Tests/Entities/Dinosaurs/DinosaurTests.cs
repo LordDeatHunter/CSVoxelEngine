@@ -13,7 +13,8 @@ using TamingRules = VoxelEngine.Entities.Taming.Taming;
 namespace VoxelEngine.Tests.Entities.Dinosaurs;
 
 /// <summary>The one core rule of each dinosaur, played out in a walled hall: raptors leap in turns and the last one runs, a
-/// pterodactyl dives without ever meeting a wall, and a triceratops eats from a hand only once its crashes wore it out.</summary>
+/// pterodactyl dives without ever meeting a wall, a triceratops eats from a hand only once its crashes wore it out, and a
+/// T-rex sleeps until it is disturbed and pays out once.</summary>
 public sealed class DinosaurTests
 {
     private const float Dt = 1f / 60f;
@@ -116,6 +117,28 @@ public sealed class DinosaurTests
 
         // Against the wall there is no room for a dive
         Assert.False(Pterodactyl.HasRoomToDive(chunks, new Vector3(-8f, 15f, 8f), new Vector3(Low + 1.6f, 2.5f, 8f), -Vector3.UnitX));
+    }
+
+    [Fact]
+    public void ATRexSleepsThroughACarefulPlayerFightsOneWhoWokeItAndLeavesOneTooth()
+    {
+        var chunks = Hall();
+        var manager = NewManager();
+        var rex = Put<TRex>(manager, TRex.EntityName, 0f, 0f);
+        var player = PlayerAt(9f, 0f);
+        player.IsSneaking = true;
+        Until(manager, chunks, [player], 20f, () => false);
+        Assert.False(rex.IsUp || rex.ShowsHealthbar);
+
+        rex.TakeDamage(1);
+        Assert.True(Until(manager, chunks, [player], 20f, () => player.DamageTaken > 0), "awake it should land a blow");
+
+        var drops = new DropManager();
+        rex.TakeDamage(rex.MaxHealth * 10);
+        for (var t = 0f; t < TRexConfig.DeathSeconds + 2f; t += Dt) manager.Update(Dt, chunks, drops, []);
+        Assert.DoesNotContain(rex, manager.Mobs);
+        var tooth = ContentRegistry.RequireItem("trex_tooth").Id;
+        Assert.Equal(1, drops.Drops.Where(d => d.BlockId == tooth).Sum(d => d.Count));
     }
 
     [Fact]

@@ -101,6 +101,7 @@ internal sealed class BlockEditor
             || _chunkManager.IsUnbreakableAt(id, x, y, z))
             return false;
         RemoveBlock(cell, player, predicted: predicted);
+        _world.MakeNoise(cell, TRexConfig.BreakNoiseBlocks);
         // A broken trunk root stays behind as its stump, so the cell need not end as air, only as something else
         return _chunkManager.TryGetCell(x, y, z, out var after, out _) && after != id;
     }

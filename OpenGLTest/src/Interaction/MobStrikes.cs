@@ -88,12 +88,15 @@ internal sealed class MobStrikes
         damage = Combat.VersusFrost(damage, mob.IsWeakToFrost, (tool ?? weapon)?.OnHit, fists?.OnHit);
         if (mob.IsUndead && fists != null) damage += fists.UndeadDamage;
         damage = Combat.VersusUndead(damage, mob.IsUndead, striker?.Gear?.Stats.UndeadDamage ?? 0f);
+        if (striker != null)
+            damage = Combat.WhenWounded(damage, (float)striker.Health / striker.Max, striker.Gear?.Stats.WoundedDamage ?? 0f);
         if (slays) mob.Slay();
         else mob.TakeDamage(at is { } point ? mob.ScaleBlow(damage, from, point) : mob.ScaleDamage(damage, from));
         var landed = mob.HitsTaken != hits;
         if (landed)
         {
             (mob as Entities.Wildlife.Animal)?.Resent(from);
+            _world.MakeNoise(mob.Position, TRexConfig.FightNoiseBlocks);
             // The killing blow credits the striker's quests
             if (wasAlive && mob.IsDead)
             {

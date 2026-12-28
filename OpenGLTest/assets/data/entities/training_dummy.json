@@ -5,6 +5,7 @@
   "fixture": true,
   "attitude": "neutral",
   // Never spent: the pool a status effect's share of health is taken from, that of a sturdy mob
+  "immune": ["bleeding"],
   "hp": 100,
   "blood": "none",
   "lavaProof": true,

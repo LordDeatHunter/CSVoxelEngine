@@ -39,7 +39,7 @@ public sealed class BladeCharge
     public float ShareAt(Item blade, float claimed, double now, double slackSeconds)
     {
         if (blade.Heavy == null || blade.Id != _bladeId) return 0f;
-        var charged = (float)(now - _raisedAt + slackSeconds) - StrikeSeconds;
+        var charged = (float)(now - _raisedAt + slackSeconds) - StrikeSeconds * Combat.SwordPace(blade);
         return Math.Clamp(claimed, 0f, blade.Heavy.ShareOf(charged));
     }
 }

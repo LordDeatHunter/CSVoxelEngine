@@ -1,0 +1,163 @@
+{
+  "name": "trex_bite_1",
+  "seed": 1961,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "rumble0",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_1.wav",
+        "pitch_semitones": -9.0
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 5,
+          "curve": "tanh"
+        }
+      ]
+    },
+    {
+      "id": "lunge",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 700,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            90,
+            1
+          ],
+          [
+            150,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "teeth",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.9,
+        "damping": 0.5,
+        "mode_count": 24,
+        "strike": {
+          "hardness": 0.8,
+          "position": 0.28
+        },
+        "hz": 310.0
+      },
+      "gain_db": 2,
+      "fx": [],
+      "start_ms": 90
+    },
+    {
+      "id": "jaw",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 150.0,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            150,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 90
+    },
+    {
+      "id": "close",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1500,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            70,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 90
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 45,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.18,
+        "decay_ms": 300,
+        "mix": 0.08,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -16,
+      "peak_db": -1
+    }
+  }
+}

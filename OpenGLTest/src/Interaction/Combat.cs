@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
@@ -206,6 +207,20 @@ public static class Combat
     /// <summary>Seconds one slice swing of <paramref name="held"/> lasts: its own <c>swingSeconds</c> (a dagger's quicker
     /// one), else the shared <see cref="PlayerModel.SliceDuration"/>.</summary>
     public static float SliceSeconds(Item? held) => held?.SwingSeconds ?? PlayerModel.SliceDuration;
+
+    /// <summary>How long <paramref name="held"/> takes over each sword swing against the shared lengths
+    /// (<see cref="PlayerModel.SwordDuration"/>): 1, or what a sword's own <c>swingSeconds</c> makes of its first cut (a heavy
+    /// blade's is above 1).</summary>
+    public static float SwordPace(Item? held) =>
+        held is { Attack: AttackPattern.Sword, SwingSeconds: { } seconds } ? seconds / PlayerModel.SwordDuration(SwordSwing.Cut) : 1f;
+
+    /// <summary>A blow of <paramref name="damage"/> raised by the striker's wounded bonus: the whole of
+    /// <paramref name="woundedBonus"/> at no health left, none of it at full, evenly between
+    /// (<paramref name="healthShare"/>, 0..1). Rounded.</summary>
+    public static int WhenWounded(int damage, float healthShare, float woundedBonus) =>
+        woundedBonus <= 0f || damage <= 0
+            ? damage
+            : (int)MathF.Round(damage * (1f + woundedBonus * (1f - Math.Clamp(healthShare, 0f, 1f))), MidpointRounding.AwayFromZero);
 
     /// <summary>A blow of <paramref name="damage"/> raised by the striker's undead bonus when the target is undead
     /// (rounded, never below the blow); unchanged otherwise.</summary>

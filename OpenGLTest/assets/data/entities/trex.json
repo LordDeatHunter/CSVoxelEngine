@@ -1,0 +1,16 @@
+{
+  "name": "T-Rex",
+  "description": "The tyrant of the underground jungle. It sleeps on open ground, and is best left to.",
+  "lore": "It wakes to running feet, breaking stone and fighting, never to somebody who sneaks. Awake it cannot be outrun in the open, but it turns slowly: stay off its nose and off its tail, keep a shield up against the bite, and never trust a wall it can ram. When it seizes somebody, hit it hard and it lets go.",
+  "hitSfx": "trex_hit",
+  "deathSfx": "trex_death",
+  // Comes instead of any other dinosaur, the likelier the more of them players killed (WildlifeManager.TRexes), asleep
+  // (TRexSlumber) until it is disturbed (TRex, TRexConfig)
+  "miniboss": true,
+  "dinosaur": true,
+  "homeTier": 2,
+  "attitude": "hostile",
+  "hp": 950,
+  "loot": "trex",
+  "model": "assets/models/entity/trex.bbmodel"
+}

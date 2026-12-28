@@ -3,6 +3,7 @@ using System.IO;
 using System.Numerics;
 using VoxelEngine.Content.Quests;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Dinosaurs;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
@@ -12,14 +13,14 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Simulation;
 
-/// <summary>The dire boar's counter (<see cref="DireBoarOdds"/>) as the wild animals keep it.</summary>
+/// <summary>The counters behind the dire boar and the T-rex (<see cref="MinibossOdds"/>) as the wild animals keep them.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
-public sealed class DireBoarOddsTests : IDisposable
+public sealed class MinibossOddsTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
 
-    public DireBoarOddsTests()
+    public MinibossOddsTests()
     {
         TestContent.EnsureLoaded();
         WorldSeed.Apply(WorldSeed.Default);
@@ -73,15 +74,49 @@ public sealed class DireBoarOddsTests : IDisposable
     }
 
     [Fact]
-    public void TheCountSurvivesAWorldsSave()
+    public void DinosaursKilledMakeATRexLikelierAndASavedOneStillKeepsTheNextAway()
+    {
+        var at = new Vector3(8f, 3f, 8f);
+        var chunks = MobTestWorld.Floor(ContentRegistry.RequireBlock("stone").Id);
+        WildlifeManager Jungle() => new(
+            [EntityRegistry.Require(Raptor.EntityName), EntityRegistry.Require(TRex.EntityName)],
+            new MobCaps { WorldTime = MobConfig.MinibossGraceSeconds + 1 });
+
+        var before = Jungle();
+        Assert.False(before.TurnsTRex(at, roll: 0f));
+        var raptor = before.Spawn(Raptor.EntityName, at, spawnIn: false)!;
+        raptor.Slay();
+        raptor.KillerQuests = new QuestLog(QuestRegistry.Book);
+        before.Update(0.05f, chunks, new DropManager(), []);
+        Assert.True(before.TurnsTRex(at, roll: 0f));
+
+        // Woken and hurt, then saved: the loaded world has it as it was, and lets no second one in
+        var rex = Assert.IsType<TRex>(before.Spawn(TRex.EntityName, at, spawnIn: false));
+        rex.TakeDamage(10);
+        var saved = MobSaveCodec.Capture(rex, ammo: null);
+        Assert.False(before.TurnsTRex(at, roll: 0f));
+
+        var after = Jungle();
+        after.TRexes.Restore(before.TRexes.Kills);
+        Assert.True(after.TurnsTRex(at, roll: 0f));
+        var restored = Assert.IsType<TRex>(after.Spawn(TRex.EntityName, at, spawnIn: false));
+        restored.RestoreHabit(saved.Habit!.Value);
+        Assert.True(restored.IsUp);
+        Assert.False(after.TurnsTRex(at, roll: 0f));
+    }
+
+    [Fact]
+    public void TheCountsSurviveAWorldsSave()
     {
         Directory.CreateDirectory(_dir);
         var file = Path.Combine(_dir, EntitySaveCodec.FileName);
-        File.WriteAllBytes(file, EntitySaveCodec.ToBytes(new EntitySaveData { BoarKills = 7 }));
+        File.WriteAllBytes(file, EntitySaveCodec.ToBytes(new EntitySaveData { BoarKills = 7, DinosaurKills = 9 }));
 
         var world = new World(null!, null!, null!, null!, null!, null!, null, new ChunkSaveStore(_dir));
         Assert.True(world.SaveAndDispose());
 
-        Assert.Equal(7, EntitySaveCodec.TryParse(File.ReadAllBytes(file))!.BoarKills);
+        var saved = EntitySaveCodec.TryParse(File.ReadAllBytes(file))!;
+        Assert.Equal(7, saved.BoarKills);
+        Assert.Equal(9, saved.DinosaurKills);
     }
 }

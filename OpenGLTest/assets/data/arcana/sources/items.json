@@ -109,6 +109,12 @@
       "earth+": 4,
       "hunger+": 4
     },
+    "trex_tooth": {
+      "hunger": 20,
+      "time": 8,
+      "blood": 8,
+      "hunger+": 4
+    },
     "wasp_stinger": {
       "blood": 6,
       "hunger": 6
@@ -384,6 +390,9 @@
       "earth": 16,
       "earth+": 4
     },
+    "cave_boulder": {
+      "earth": 8
+    },
     "sky_boulder": {
       "earth": 16,
       "air": 8
@@ -613,6 +622,15 @@
     "fang_dagger": {
       "blood": 12,
       "hunger": 8
+    },
+    "jaw_blade": {
+      "hunger": 12,
+      "blood": 12
+    },
+    "tooth_necklace": {
+      "hunger": 12,
+      "blood": 12,
+      "blood+": 4
     },
     "bleeding_edge": {
       "blood": 16,

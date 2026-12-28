@@ -631,6 +631,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   world effects (steam puffs, lava vents, spring steam, torch flames, bubbles,
                                #   water splashes, blast shake)
       FrostMobEffects.cs       # the yeti's cosmetics off its mirrored attacks: slam chips and shake, roar breath, boulder burst
+      TRexEffects.cs           # the T-rex's steps, dust, shakes, breath, voice and bursting stones, off what its body reports on either side
       RaptorEffects.cs         # the crumbs a galeraptor's rock sheds onto the spot it is aimed at, off its mirrored phase, and its bursting sound
       ProjectileEnds.cs        # the projectiles of one item that left the draw list since the last look (a boulder that burst)
       GardenMobEffects.cs      # the Lost Garden mobs' chips, shakes and sounds, off the cues of their clips (GardenCue)

@@ -97,6 +97,7 @@ internal sealed class WorldPersistence
         _skyMobs = skyMobs;
         _wildlife = wildlife;
         _wildlife?.DireBoars.Restore(savedEntities?.BoarKills ?? 0);
+        _wildlife?.TRexes.Restore(savedEntities?.DinosaurKills ?? 0);
         _caveMobs = caveMobs;
         _skeletons = skeletons;
         _kings = kings;
@@ -703,6 +704,7 @@ internal sealed class WorldPersistence
         var data = new EntitySaveData
         {
             Mobs = mobs, Drops = drops, BoarKills = _wildlife is { DireBoars.Kills: > 0 and var kills } ? kills : null,
+            DinosaurKills = _wildlife is { TRexes.Kills: > 0 and var dinosaurs } ? dinosaurs : null,
         };
         _inFlight.Capture(data);
         return data;

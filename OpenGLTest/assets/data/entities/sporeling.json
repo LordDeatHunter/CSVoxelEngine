@@ -5,6 +5,7 @@
   "deathSfx": "break_plant",
   // The fungal caves' spore walker (CB-4). The base pool at depth tier 0;
   // CaveDifficulty scales it with the tier the mob spawned at
+  "immune": ["bleeding"],
   "hp": 32,
   "loot": "sporeling",
   "emissive": 0.6,

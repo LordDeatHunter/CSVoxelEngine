@@ -112,7 +112,7 @@ public sealed class StatusEffectSet
                     _pending |= effect.BlockActions;
                     if (effect.DamageShare <= 0f)
                         continue;
-                    var tick = DamagePerTick(effect.DamageShare, maxHealth);
+                    var tick = Math.Min(DamagePerTick(effect.DamageShare, maxHealth), effect.MaxTickDamage);
                     damage += weakTo != null && weakTo.Contains(effect.Name)
                         ? (int)MathF.Round(tick * MobConfig.WeaknessDamageFactor)
                         : tick;

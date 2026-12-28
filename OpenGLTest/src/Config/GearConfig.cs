@@ -75,6 +75,10 @@ public static class GearConfig
     public const float TrinketAttackDamageBudget = 0.04f;
     public const float TrinketAttackSpeedBudget = 0.05f;
 
+    /// <summary>The most a wearer at death's door may gain by <see cref="Items.GearStat.WoundedDamage"/>, from everything worn: past
+    /// the plain damage budget, since it is paid for in health and gone with the first bandage.</summary>
+    public const float TrinketWoundedDamageBudget = 0.16f;
+
     /// <summary>How far from the wearer an on-damaged or low-health passive reaches, in blocks.</summary>
     public const float PassiveAuraRadiusBlocks = 5f;
 

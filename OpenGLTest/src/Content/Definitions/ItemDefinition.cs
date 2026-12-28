@@ -136,8 +136,10 @@ public sealed class ItemDefinition
         public float? SoundPitch { get; set; }
     }
 
-    /// <summary>Seconds one slice swing of this blade lasts (0.2..2), or null for the shared
-    /// <see cref="Player.PlayerModel.SliceDuration"/>: a dagger swings quicker. Only legal on a <c>slice</c> item.</summary>
+    /// <summary>Seconds one swing of this blade lasts (0.2..2), or null for the shared length: a slice's
+    /// (<see cref="Player.PlayerModel.SliceDuration"/>; a dagger swings quicker), or the first cut of a sword's chain, whose
+    /// other swings stretch with it (a heavy two-handed blade swings slower). Only legal on a <c>slice</c> or <c>sword</c>
+    /// item.</summary>
     public float? SwingSeconds { get; set; }
 
     /// <summary>How far this blade's swing reaches, in blocks (1 up to <see cref="Interaction.Combat.PunchReach"/>), or null
@@ -556,7 +558,7 @@ public sealed class ItemDefinition
         public int? Armor { get; set; }
 
         /// <summary>Fixed stat changes by stat name (maxHealth, maxMana, manaRegen, moveSpeed, miningSpeed,
-        /// attackSpeed, attackDamage, undeadDamage, healthRegen, healing, armor).</summary>
+        /// attackSpeed, attackDamage, undeadDamage, healthRegen, healing, woundedDamage, armor).</summary>
         public Dictionary<string, float>? Modifiers { get; set; }
 
         /// <summary>The armor set this piece belongs to (the file name of an <c>assets/data/sets</c> entry).</summary>

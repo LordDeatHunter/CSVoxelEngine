@@ -111,7 +111,7 @@ It drops the [antler bow](/game/items/antler_bow), a leaf glider or a vine whip,
 
 ## Minibosses
 
-Tougher than a normal enemy and worth the fight. The first four stay away for the first day and a half of a world.
+Tougher than a normal enemy and worth the fight. All but the yeti stay away for the first day and a half of a world.
 
 | Miniboss | Health | Where | Drops |
 |---|---|---|---|
@@ -119,7 +119,19 @@ Tougher than a normal enemy and worth the fight. The first four stay away for th
 | [King Crab](/game/mobs/king_crab) | 160 | beaches | [crab claw](/game/items/crab_claw), [sharp crab claw](/game/items/sharp_crab_claw) |
 | [Dire boar](/game/mobs/dire_boar) | 220 | forest and taiga | [dire tusk](/game/items/dire_tusk) |
 | [Broodmother](/game/mobs/spider_broodmother) | 220 | spider dens | [broodmother fang](/game/items/broodmother_fang), [royal silk](/game/items/royal_silk) |
+| [T-rex](/game/mobs/trex) | 950 | underground jungle, asleep | [T-rex tooth](/game/items/trex_tooth), rarely the [tooth necklace](/game/items/tooth_necklace) |
 | [Yeti](/game/mobs/yeti) | 165 | frozen wasteland, igloos | [yeti fur](/game/items/yeti_fur), [yeti claw](/game/items/yeti_claw) |
 
 Hunting [boars](/game/mobs/boar) draws out the dire boar: with every one that players kill, the next boar is likelier to be a
-dire one, until a dire boar falls.
+dire one, until a dire boar falls. In the same way every [dinosaur](/game/biomes) that players kill makes it likelier that a
+T-rex comes instead of the next one.
+
+**The T-rex** sleeps on open ground and snores. Sneak and it never knows. Walk close, run, dig or fight nearby and it opens an
+eye: stop and back off, or it gets up.
+- It runs faster than you but turns slowly. Run round it, and keep off its nose and its tail.
+- Its bite, its grab and its tail can be blocked with a shield. Jump over the stomp.
+- If it grabs you, hit it hard and it lets go. A dodge frees you too.
+- It lowers its head before it charges. Stand in front of rock and step aside: it lies there dazed and takes more damage.
+- A ledge is no hiding place. It rams the rock until stones fall, and after a few tries it walks off and heals.
+
+One tooth, bones and leather make the [jaw blade](/game/items/jaw_blade): slow, two-handed and heavy, and its wounds bleed.

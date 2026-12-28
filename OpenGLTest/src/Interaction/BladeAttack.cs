@@ -120,10 +120,10 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
         // Without a heavy blow there is nothing to tell a first press from, so it swings at once
         if (justPressed && blade.Heavy == null && _sword.Press())
         {
-            StartSword();
+            StartSword(blade);
             justPressed = false;
         }
-        UpdatePress(blade.Heavy, justPressed, isHolding, deltaTime);
+        UpdatePress(blade, justPressed, isHolding, deltaTime);
 
         if (!_sword.Active)
             return;
@@ -136,7 +136,7 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
         }
 
         if (!Player.IsSwordSwinging && _sword.Advance())
-            StartSword();
+            StartSword(blade);
     }
 
     /// <summary>
@@ -145,8 +145,9 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
     /// always brings the heavy blow down (<see cref="BringDown"/>). A hold let go before the blade went up starts the chain
     /// over, or does nothing while a swing still plays, so it never adds a combo swing.
     /// </summary>
-    private void UpdatePress(HeavyProfile? heavy, bool justPressed, bool isHolding, float deltaTime)
+    private void UpdatePress(Item blade, bool justPressed, bool isHolding, float deltaTime)
     {
+        var heavy = blade.Heavy;
         var stamina = Camera.Stamina;
         var free = Camera.IsCreative || Camera.IsFlying;
         var canCharge = heavy != null && !_sword.Active
@@ -156,17 +157,17 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
         switch (step)
         {
             case HeavyChargeStep.BeginCharge:
-                Player.StartSwordCharge();
+                Player.StartSwordCharge(Combat.SwordPace(blade));
                 RaiseHeavyCharge(lowered: false);
                 break;
             case HeavyChargeStep.Heavy:
                 BringDown(heavy!, free ? null : stamina);
                 break;
             case HeavyChargeStep.Tap:
-                if (_sword.Click()) StartSword();
+                if (_sword.Click()) StartSword(blade);
                 break;
             case HeavyChargeStep.Late:
-                if (_sword.Restart()) StartSword();
+                if (_sword.Restart()) StartSword(blade);
                 break;
         }
     }
@@ -226,9 +227,9 @@ internal sealed class BladeAttack(World world, LeftClickAction leftClick, bool c
         _landed = false;
     }
 
-    private void StartSword()
+    private void StartSword(Item blade)
     {
-        Player.StartSword(_sword.Swing);
+        Player.StartSword(_sword.Swing, Combat.SwordPace(blade));
         PlaySwoosh();
         _landed = false;
     }

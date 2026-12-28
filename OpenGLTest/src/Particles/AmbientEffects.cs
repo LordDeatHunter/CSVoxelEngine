@@ -66,6 +66,7 @@ internal sealed class AmbientEffects
     private readonly VolcanoBossEffects? _volcano;
     // The yeti's slam, roar and boulders; null on a headless server
     private readonly FrostMobEffects? _frost;
+    private readonly TRexEffects? _trexes;
     // The crumbs off a galeraptor's aimed boulder and its breaking up; null on a headless server
     private readonly RaptorEffects? _raptors;
     // The garden bosses' roots, waves and falling boulders; null on a headless server
@@ -112,7 +113,11 @@ internal sealed class AmbientEffects
         _shots = new ChargedShotTrails(Sprites);
         if (!serverMode) _ritual = new AltarRitualEffects(world, Sprites);
         if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles, LavaStirs);
-        if (!serverMode) _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
+        if (!serverMode)
+        {
+            _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
+            _trexes = new TRexEffects(world, debris, chunkManager, Heave, projectiles);
+        }
         if (!serverMode) _raptors = new RaptorEffects(debris, world.Sounds, projectiles);
         if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager, Heave, Sprites);
         if (!serverMode) _pharaohs = new PharaohEffects(world, debris, chunkManager, Sprites);
@@ -523,6 +528,7 @@ internal sealed class AmbientEffects
         LavaStirs.Begin();
         _volcano?.Update(eye, deltaTime);
         _frost?.Update(eye);
+        _trexes?.Update(deltaTime, eye);
         _raptors?.Update(deltaTime, _world.SkyMobs, eye);
         _gardenBosses?.Update(eye, deltaTime);
         _pharaohs?.Update(eye, deltaTime);

@@ -1,0 +1,9 @@
+{
+  // Tooth Necklace: a T-rex's rare drop (loot/trex.json). Its wearer hits harder the nearer to death they are: nothing at full
+  // health, the whole bonus at none (Combat.WhenWounded, capped by GearConfig.TrinketWoundedDamageBudget). Sprite from
+  // tools/generate-trex-item-sprites.py (USER_TODO.md).
+  "name": "Tooth Necklace",
+  "texture": "assets/textures/items/tooth_necklace.png",
+  "rarity": "epic",
+  "equip": { "slot": "accessory", "modifiers": { "woundedDamage": 0.16 } }
+}

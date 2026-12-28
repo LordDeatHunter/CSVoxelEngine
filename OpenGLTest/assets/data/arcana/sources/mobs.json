@@ -463,6 +463,12 @@
       "growth": 8,
       "air": 4
     },
+    "mob/trex": {
+      "hunger": 20,
+      "time": 12,
+      "blood": 8,
+      "hunger+": 4
+    },
     "mob/triceratops": {
       "earth": 20,
       "time": 12

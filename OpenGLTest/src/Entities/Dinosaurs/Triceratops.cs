@@ -12,7 +12,7 @@ namespace VoxelEngine.Entities.Dinosaurs;
 /// (<see cref="TriceratopsConfig.CrowdSeconds"/>). Then it paws the ground (<see cref="WindupClip"/>) and from the clip's
 /// <see cref="ReleaseEvent"/> charges in a straight line it cannot turn out of, its head the blow
 /// (<see cref="IsRamming"/>); up close it gores. Rock or a thick trunk in its way ends the charge in a daze
-/// (<see cref="DazeClip"/>, <see cref="CrashesAt"/>), and two or three of those wear it out (<see cref="IsWornOut"/>): only
+/// (<see cref="DazeClip"/>, <see cref="ChargeWall"/>), and two or three of those wear it out (<see cref="IsWornOut"/>): only
 /// then does it take food from a hand, which tames it. Tamed it is never provoked; ridden, its front rider's attack has it
 /// ram (<see cref="TryRam"/>). That it is worn out rides its <see cref="Posture"/> to a client; the rest is counted clips and
 /// velocity. Main thread only.
@@ -51,6 +51,10 @@ public sealed class Triceratops(EntityType type, Vector3 position, bool spawnIn 
         new(2.1f, 0f, 1.75f, 0.8f, 0.95f), new(0.7f, 0f, 1.5f, 0.9f, 0.95f), new(-0.8f, 0f, 1.5f, 0.9f, 0.95f),
         new(-2.2f, 0f, 1.2f, 0.45f, 0.45f),
     ];
+
+    // What its head runs into that dazes it
+    private static readonly ChargeWall Wall = new(TriceratopsConfig.CrashAheadBlocks, TriceratopsConfig.CrashLowBlocks,
+        TriceratopsConfig.CrashHighBlocks, TriceratopsConfig.CrashHalfWidthBlocks);
 
     private readonly HashSet<object> _rammed = [];
     private float _anger;
@@ -351,7 +355,7 @@ public sealed class Triceratops(EntityType type, Vector3 position, bool spawnIn 
         _chargeAge += deltaTime;
         _chargeLeft -= deltaTime;
         FaceYaw(YawOf(_chargeDirection), deltaTime);
-        if (CrashesAt(chunks, Feet, _chargeDirection))
+        if (Wall.Stops(chunks, Feet, _chargeDirection))
         {
             EndCharge();
             SetVelocity(-_chargeDirection * 2f);
@@ -398,29 +402,6 @@ public sealed class Triceratops(EntityType type, Vector3 position, bool spawnIn 
             Animation.CutAction();
         }
         else if (!Animation.IsActionPlaying) StartAttack(DazeAction);
-    }
-
-    /// <summary>Whether a charge along the unit <paramref name="direction"/> from <paramref name="feet"/> is about to run its
-    /// head into something that dazes it: rock, or a trunk at its full thickness, a wall as high as its head and not a ledge
-    /// it steps up.</summary>
-    public static bool CrashesAt(ChunkManager chunks, Vector3 feet, Vector3 direction)
-    {
-        var side = new Vector3(-direction.Z, 0f, direction.X) * TriceratopsConfig.CrashHalfWidthBlocks;
-        for (var across = -1; across <= 1; across++)
-            for (var ahead = TriceratopsConfig.CrashAheadBlocks; ahead > 0.5f; ahead -= 0.9f)
-                if (IsWall(chunks, feet + direction * ahead + side * across)) return true;
-        return false;
-    }
-
-    private static bool IsWall(ChunkManager chunks, Vector3 at) =>
-        Dazes(chunks, at + new Vector3(0f, TriceratopsConfig.CrashLowBlocks, 0f))
-        && Dazes(chunks, at + new Vector3(0f, TriceratopsConfig.CrashHighBlocks, 0f));
-
-    private static bool Dazes(ChunkManager chunks, Vector3 at)
-    {
-        var (x, y, z) = at.BlockCell();
-        return chunks.TryGetCell(x, y, z, out var id, out var state) && BlockType.HoldsFullFace(id, state)
-               && (BlockType.IsTreeWood(id) || BlockType.ById[id] is { Sfx: "hit_rock" or "hit_metal" });
     }
 
     // --- The rider's ram ---

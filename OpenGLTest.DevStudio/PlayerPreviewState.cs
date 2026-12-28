@@ -256,9 +256,9 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Punch => (PickaxeGap ?? PlayerModel.MineDuration) + 0.1f,
         HeavyPunch => PlayerModel.MineDuration / 0.7f + 0.1f,
         Slice or SliceBack => PlayerModel.SliceDuration + 0.1f,
-        Cut => PlayerModel.SwordDuration(SwordSwing.Cut) + 0.1f,
-        BackCut => PlayerModel.SwordDuration(SwordSwing.BackCut) + 0.1f,
-        Chop => PlayerModel.SwordDuration(SwordSwing.Chop) + 0.1f,
+        Cut => PlayerModel.SwordDuration(SwordSwing.Cut) * SwordPace + 0.1f,
+        BackCut => PlayerModel.SwordDuration(SwordSwing.BackCut) * SwordPace + 0.1f,
+        Chop => PlayerModel.SwordDuration(SwordSwing.Chop) * SwordPace + 0.1f,
         Axe => PlayerModel.SwordDuration(SwordSwing.AxeChop) + 0.1f,
         AxeSplit => PlayerModel.SwordDuration(SwordSwing.AxeSplit) + 0.1f,
         Hammer => PlayerModel.SwordDuration(SwordSwing.HammerStrike) + 0.1f,
@@ -276,7 +276,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Pour or Tap => PourCycleSeconds,
         Book => BookCycleSeconds,
         Channel => ChannelCycleSeconds,
-        Heavy => HeavyHoldSeconds + PlayerModel.SwordDuration(SwordSwing.Heavy) + 0.1f,
+        Heavy => HeavyHoldSeconds + PlayerModel.SwordDuration(SwordSwing.Heavy) * SwordPace + 0.1f,
         Whip or WhipCancel => WhipHeldSeconds + WhipDownSeconds,
         _ => 2f,
     };
@@ -349,6 +349,9 @@ public sealed class PlayerPreviewState : IPreviewDriver
 
     /// <summary>Duration of a meal or a drink when the selected item is one.</summary>
     public float? EatingSeconds { get; set; }
+
+    /// <summary>How long the selected blade takes over its sword swings (<see cref="Combat.SwordPace"/>).</summary>
+    public float SwordPace { get; set; } = 1f;
 
     /// <summary>Whether the selected item is drunk rather than eaten.</summary>
     public bool Drinks { get; set; }
@@ -706,9 +709,9 @@ public sealed class PlayerPreviewState : IPreviewDriver
             case HeavyPunch: _model.Punch(1f); break;
             case Slice: _model.StartSlice(1); break;
             case SliceBack: _model.StartSlice(-1); break;
-            case Cut: _model.StartSword(SwordSwing.Cut); break;
-            case BackCut: _model.StartSword(SwordSwing.BackCut); break;
-            case Chop: _model.StartSword(SwordSwing.Chop); break;
+            case Cut: _model.StartSword(SwordSwing.Cut, SwordPace); break;
+            case BackCut: _model.StartSword(SwordSwing.BackCut, SwordPace); break;
+            case Chop: _model.StartSword(SwordSwing.Chop, SwordPace); break;
             case Axe: _model.StartAxeChop(PlayerModel.SwordDuration(SwordSwing.AxeChop)); break;
             case AxeSplit: _model.StartAxeSplit(); break;
             case Hammer: _model.StartHammerStrike(PlayerModel.SwordDuration(SwordSwing.HammerStrike)); break;
@@ -733,7 +736,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         if (_model.IsSwordSwinging) return;
         _rest -= dt;
         if (_rest > 0f) return;
-        _model.StartSwordCharge();
+        _model.StartSwordCharge(SwordPace);
         _throwTimer = 0f;
         _rest = RestFor(RestBetweenPlays);
     }

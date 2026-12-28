@@ -16,7 +16,8 @@ public readonly record struct GearStats(
     float AttackDamage = 0f,
     float UndeadDamage = 0f,
     float HealthRegen = 0f,
-    float Healing = 0f)
+    float Healing = 0f,
+    float WoundedDamage = 0f)
 {
     /// <summary>No gear worn.</summary>
     public static readonly GearStats None = default;
@@ -35,6 +36,7 @@ public readonly record struct GearStats(
         GearStat.UndeadDamage => this with { UndeadDamage = UndeadDamage + value },
         GearStat.HealthRegen => this with { HealthRegen = HealthRegen + value },
         GearStat.Healing => this with { Healing = Healing + value },
+        GearStat.WoundedDamage => this with { WoundedDamage = WoundedDamage + value },
         _ => this,
     };
 
@@ -50,7 +52,8 @@ public readonly record struct GearStats(
         Math.Clamp(AttackDamage, -0.9f, GearConfig.FactorBonusCap),
         Math.Clamp(UndeadDamage, 0f, GearConfig.FactorBonusCap),
         Math.Clamp(HealthRegen, 0f, GearConfig.HealthRegenCap),
-        Math.Clamp(Healing, 0f, GearConfig.FactorBonusCap));
+        Math.Clamp(Healing, 0f, GearConfig.FactorBonusCap),
+        Math.Clamp(WoundedDamage, 0f, GearConfig.TrinketWoundedDamageBudget));
 
     /// <summary>Multiplier of the move speed.</summary>
     public float MoveFactor => 1f + MoveSpeed;

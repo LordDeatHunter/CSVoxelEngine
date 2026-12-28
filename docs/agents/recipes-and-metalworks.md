@@ -335,7 +335,7 @@ The ladder is the reference for every later number. The player has 100 HP and ar
 | 1 | desert surface (mummies at night) | flint, obsidian or crab dagger, some leather |
 | 2 | battle tower, Skeleton King; beside it the taiga's surface | full leather and a primitive dagger (flint, obsidian, crab); hard but fair |
 | 3 | desert pyramid, Pharaoh | full bronze and a bronze weapon |
-| 4 | jungle, then the sandworm | bronze with good trinkets (or the pharaoh's khopesh), up to silver |
+| 4 | jungle and the T-rex of the land below it, then the sandworm (the jaw blade and the fang dagger are about even: an iron sword's pace of damage and a wound on top) | bronze with good trinkets (or the pharaoh's khopesh), up to silver |
 | 5 | frozen wasteland | centipede leather (armor about iron's, warm) and an iron weapon |
 | 6 | scorchlands, hell | steel or rimesteel and cooling |
 | 7 | volcano dungeon, Magma Elemental | rimesteel and a steel, rimesteel or vulcanite weapon (rimesteel's is the best against him) |

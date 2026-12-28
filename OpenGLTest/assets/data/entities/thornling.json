@@ -8,6 +8,7 @@
   // Fragile alone, so its zone numbers are the pack's. Spawned by the dungeon only (GardenMobManager). Placeholder model
   // from tools/generate-garden-mob-models.py (USER_TODO.md)
   "blood": { "color": [107, 140, 41] },
+  "immune": ["bleeding"],
   "hp": 88,
   "thornProof": true,
   "loot": "thornling",
