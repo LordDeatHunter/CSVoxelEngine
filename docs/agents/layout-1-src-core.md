@@ -127,13 +127,17 @@ OpenGLTest/
       AmbientCallTimer.cs      # a randomized repeat timer for ambient calls (skeleton rattle, crow caw); Tick fires once per interval
       SfxManager.cs            # one-shot sound effects: Play mixes a clip centered through one AudioOutput, PlayAt
                                #   plays its mono downmix in 3D (SpatialVoices) against the listener SetListener sets
+                               #   and Hold keeps a loop going there (HeldLoops)
+      HeldLoops.cs             # the loops of what goes on sounding: one voice a group, eased in and out, held every tick
+      WorldVoices.cs           # ticks the sounds each side makes from what it shows: calls, mob voices, hums, ropes
       SfxMixer.cs              # mixes any number of overlapping 16-bit stereo 44100 Hz clips over a silent baseline, on a
                                #   world bus (muffled under water) and a dry interface bus
       UnderwaterMuffle.cs      # GL-free: the under-water muffle amount's easing, its gains and the low-pass coefficient
       LandingSfx.cs            # GL-free: a landing's volume from its fall and its group from the block or platform mob
                                #   under the feet; Sound plays it centered (own) or at the feet (server: queued)
       SoundFalloff.cs          # GL-free: a positional sound's distance gain and the earshot a server sends within
-      SpatialVoices.cs         # the pool of OpenAL 3D sources positional one-shots play on (oldest taken when full)
+      SpatialVoices.cs         # the pool of OpenAL 3D sources positional one-shots and loops play on (the oldest
+                               #   one-shot taken when full)
       FootstepSfx.cs           # GL-free footstep rules: when a footfall is audible, the mob stride accumulator
       Footsteps.cs             # plays the block-underfoot step group at the player's gait footfalls and each walking
                                #   mob's (Mob.TryTakeFootfall); raises FootfallTaken for anything following the steps
@@ -579,6 +583,7 @@ OpenGLTest/
       EdgeSheets.cs            # the 3x3 block textures (`edgeSheet`) and the atlas names of their tiles
       EntityLoader.cs          # data/entities -> EntityRegistry (hp, loot table, the parsed .bbmodel, the held item)
       TamingParser.cs          # an entity file's "tame" and "mount" objects -> TameSpec and MountSpec
+      VoiceParser.cs           # an entity file's "voice" object -> EntityVoice, checked against the model's clips
       MilkParser.cs            # an entity file's "milk" object -> MilkSpec
       ItemLoader.cs            # data/items -> ItemRegistry (use, tool, display, spritesheet); the item-use check
       BowParser.cs             # an item's bow object -> BowProfile (ammo, speed, damage, the string's tips in sprite texels,
@@ -647,6 +652,7 @@ OpenGLTest/
         CookRecipeDefinition.cs # JSON shape of assets/data/recipes/cook/<name>.json
         CrushRecipeDefinition.cs # JSON shape of assets/data/recipes/crush/<name>.json (and quench, with its sfx)
         EntityDefinition.cs    # JSON shape of assets/data/entities/<name>.json
+        VoiceDefinition.cs     # JSON shape of an entity's "voice" object: idle call, hum, the sounds of its clips
         FoliageDefinition.cs   # its foliage: the green a skin's leaves are painted in and the groups they are
         WorkRecipeDefinition.cs # JSON shape of assets/data/recipes/<station>/<result>.json (forge, scrape, cut, shape): input +
                                #   inputCount -> result + count in hits, optional byproduct and collectWith
@@ -1036,6 +1042,7 @@ OpenGLTest/
       WireClicks.cs, WireLook.cs  # the local player's right-clicks and ghost; the look-at label of both
       WireWatch.cs             # cell writes where a wire is tied (CellWriteHook.Track): the wires that lost a connector
       WireShock.cs             # bodies near live bare wires get the electrocuted effect
+      MachineHums.cs           # the hum loops of the dynamos, motors and electric furnaces at work near the listener
       WireChange.cs            # a journal entry the server streams to its clients
       ElectricManager.cs       # finds, joins and balances the loaded networks; the lamps' and gauges' levels; the mirror
       ElectricNetworks.cs, ElectricNetwork.cs, ElectricNode.cs  # splitting blocks into networks, one network's balance, a node
@@ -1323,6 +1330,7 @@ OpenGLTest/
         SkeletonKingHome.cs    # where a king is leashed: its tower (or none), the altar-top feet, the leash radius
         TowerDifficulty.cs     # GL-free: the floor tier's pack size (PackSize) and piles per pile spot (PilesPerSpot), clamp
         TowerFloorRef.cs       # the tower (by placement cell) and floor whose lock a bound skeleton counts toward
+      Voices/                  # what mobs sound like besides hit and death: EntityVoice (the entity file's voice compiled), MobVoices (plays it)
       Sandworms/               # the desert boss (see "Sandworm"): the mob, its chain, its brain, its body and its pose
         Sandworm.cs            # the mob: the head is its position, the exposed segments by the sand surface, the segment hit tests and
                                #   damage split, its tint and hit sound, the contact test; also the client mirror mode (phase, target and velocity from the server)

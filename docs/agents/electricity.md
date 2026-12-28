@@ -80,6 +80,11 @@ state byte is only its gauge (0..4, a model each), set by `LevelGauge` with slac
 power it is out. Its shape is a 2x2x2 of fire bricks with a step of two `nickel_coils` along one foot. The bed draws the
 `heating_element_hot` tile where a kiln has embers.
 
+**Hum.** A dynamo that turns, a motor that turns and gets power and an electric furnace that heats hum (`dynamo_hum`,
+`motor_hum`, `electric_furnace_hum`) out to `AudioConfig.MachineHumRangeBlocks`. `MachineHums` reads them off the speeds,
+readings and kilns every side has, so nothing is sent, and holds one loop a kind however many run ("Loops" under "World
+sounds" in `multiplayer.md`).
+
 **Label.** Supply, demand and flow of the block's network, and a battery's charge (`ElectricReadout`).
 
 ## Danger

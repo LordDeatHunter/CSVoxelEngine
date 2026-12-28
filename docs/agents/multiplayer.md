@@ -540,7 +540,7 @@ whose `LocalPlayer.NotifyPlayerHurt` plays its own) and another player's mining 
 the first hit of a break, the break itself and each accepted hammer hit, excepting the miner, whose client plays every
 hit itself; the hits between the first and the last are not heard by others). What each side derives itself instead:
 the chest lids (`ChestLids.LidStarted`, which follows the viewers the station broadcast carries, so a server never
-queues them) and the rattle of a chest refused to this player (`ChestLids.Rattled`), the door and trapdoor swings (`DoorSwings.SwingStarted`, which follows the cell's state on every side),
+queues them) and the rattle of a chest refused to this player (`ChestLids.Rattled`), the door swings and a crate's lid (`DoorSwings.SwingStarted` and `Flipped`, which follow the cell's state on every side),
 the water splashes (`AmbientEffects.UpdateSplashes`: every body a side sees crossing a water surface hard enough to throw
 droplets splashes there, or plops below `AudioConfig.SplashMinScale`; a body coming up out of the water plays the
 lighter `splash_exit` run-off instead, `SfxLibrary.SplashGroupFor`), a bellows swelling back once the last body is off
@@ -548,7 +548,9 @@ it (`BellowsSquash.Released`, `bellows_return`, raised on every side that sees t
 least `AudioConfig.BellowsReturnMinPress` down), the interface's button press and release
 (`ButtonClickSounds`, see "Interface sounds" in `player-systems.md`), the panel's open and
 close, a craft, a dropped item and a broken tool (`Program.PlayUi`, `ClientSession.PlayInventorySound`, heard by
-nobody else), the ambient skeleton rattle, crow caw, duck quack and boar grunt (from the nearest mob in earshot, mirrors included), and another
+nobody else), the ambient skeleton rattle, crow caw, duck quack and boar grunt (from the nearest mob in earshot, mirrors included), the mobs' voices ("Mob voices" in
+`entities.md`), the grappling hooks (`GrappleSounds`: the bite, the reel's loop while a rope shortens and its creaks under a
+hanging body, from the hook each `PlayerList` entry shows), the loops below, and another
 player's blade swoosh, throw, bow shot and cast sound (`RemotePlayer.SoundOf` the swing a `PlayerList` entry just started, played at their
 eye by `ClientMirror.SyncRemotePlayers`). Another player's cloud boots air jump (protocol 118): a client sends a cosmetic
 `AirJump` intent whenever its body's `AirJumpCount` moves, the server notes `NetPlayerAction.AirJump` only for a player whose
@@ -557,6 +559,12 @@ worn gear grants one (`ServerPlayer.AirJumps`) and not flying, and `ClientMirror
 the jumper holds goes on. Groups travel by name (`SoundEventCodec`), so a new group needs no protocol bump. The hooks that only
 subscribe an event to a sound (chest lids, door swings, the bell's strokes, the TNT fuse, the slime hops, a tumbleweed breaking on what it rams, the quern, the bellows' return) are wired in one place,
 `Audio/WorldSoundHooks.Wire`.
+
+**Loops** (`WorldSounds.Hold`, `Audio/HeldLoops`): whatever goes on sounding says so again every tick. The loop eases in,
+follows its source and eases out `AudioConfig.LoopHoldSeconds` after the last hold, so a pause, a broken machine or a closed
+world needs no stop call. All sources of a group share one voice, as loud as the loudest and placed between them by loudness,
+taken from the `SfxVoices` pool; a one-shot never takes a looping voice over. They are never sent, each side holds what it
+sees: fires (`BlockFireEffects`, `fire_crackle`), the electric machines (`MachineHums`), a hook's reel, a humming mob.
 
 **World intents.** A client never writes a cell: every world action is a `WorldIntent` the server
 replays for the sending player through the singleplayer rules. Each `ServerPlayer` owns a

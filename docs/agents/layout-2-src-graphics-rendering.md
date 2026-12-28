@@ -623,7 +623,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   world effects (steam puffs, lava vents, spring steam, torch flames, bubbles,
                                #   water splashes, blast shake)
       FrostMobEffects.cs       # the yeti's cosmetics off its mirrored attacks: slam chips and shake, roar breath, boulder burst
-      RaptorEffects.cs         # the crumbs a galeraptor's rock sheds onto the spot it is aimed at, off its mirrored phase
+      RaptorEffects.cs         # the crumbs a galeraptor's rock sheds onto the spot it is aimed at, off its mirrored phase, and its bursting sound
+      ProjectileEnds.cs        # the projectiles of one item that left the draw list since the last look (a boulder that burst)
       GardenMobEffects.cs      # the Lost Garden mobs' chips, shakes and sounds, off the cues of their clips (GardenCue)
       FurnaceEffects.cs        # flue smoke and embers of lit kilns and bloomeries, and the spark burst out of a
                                #   bloomery's throat when its heat jumps (BlastSparks); run by AmbientEffects
@@ -800,6 +801,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Grapple/                 # the grappling hook, namespace VoxelEngine.Player.Grapple
         HookStrikes.cs         # the blow of a hook that strikes a mob: dealt in singleplayer and on the server, asked for by a client
         GrappleHook.cs         # GL-free hook state: throw, flight, bite, call back, reel and extend, let go, the counters sounds read
+        GrappleSounds.cs       # the bite, the reel's loop and the taut rope's creak, for the local hook and the others'
         GrappleState.cs        # idle, flying, attached, returning
         GrappleRules.cs        # what a hook bites, the first bite and the first mob along a ray, the hand and eye pivot, the line cut, the held check
         GrappleSwing.cs        # the rope pendulum in fixed substeps (gravity, push, drag, collision, the rope's limit and winch),

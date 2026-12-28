@@ -766,7 +766,8 @@ before it; both search in the background and refuse outside Dynamic worlds.
 **Living side.** `Simulation/Pyramids/PyramidManager` (built by `World`, ticked from `MobDirector` on authoritative
 worlds) keeps a `PyramidRecord` per visited pyramid: raises the pharaoh on its throne, wakes sarcophagi as players come
 near, runs the traps (`PyramidTraps`: dart, spike, crumble, sand, boulder; each with a tell, set off by a player's step,
-hurting mobs caught in them too; writes through a `TowerBlockWriter`) and their darts, and on the pharaoh's death marks
+hurting mobs caught in them too; writes through a `TowerBlockWriter`; every stage sounds through
+`PharaohFightHooks.PlaySound`, the `trap_*` groups and `boulder_burst`, sent to the players near) and their darts, and on the pharaoh's death marks
 the pyramid conquered and clears the seal.
 
 **The fight for the burial chamber** (`PharaohFight`, one per record while it runs, tuning `PharaohFightConfig`). It begins
