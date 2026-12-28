@@ -1,0 +1,42 @@
+{
+  // A bleached branch half sunk in the sand, a snapped fork leaning off it and a loose stick beside it.
+  "textures": {"particle": "#wood", "wood": "driftwood"},
+  "elements": [
+    { "from": [1, 0, 6.5], "to": [9, 2.75, 9.25],
+      "rotation": {"origin": [8, 0, 8], "axis": "y", "angle": 22.5},
+      "faces": {
+        "up": {"uv": [0, 0, 8, 2.75], "texture": "#wood"},
+        "north": {"uv": [0, 0, 8, 2.75], "texture": "#wood"},
+        "south": {"uv": [0, 0, 8, 2.75], "texture": "#wood"},
+        "west": {"uv": [0, 0, 2.75, 2.75], "texture": "#wood"},
+        "east": {"uv": [0, 0, 2.75, 2.75], "texture": "#wood"}
+      } },
+    { "from": [9, 0, 6.9], "to": [15, 2, 8.9],
+      "rotation": {"origin": [8, 0, 8], "axis": "y", "angle": 22.5},
+      "faces": {
+        "up": {"uv": [8, 3, 14, 5.0], "texture": "#wood"},
+        "north": {"uv": [8, 3, 14, 5], "texture": "#wood"},
+        "south": {"uv": [8, 3, 14, 5], "texture": "#wood"},
+        "west": {"uv": [8, 3, 10.0, 5], "texture": "#wood"},
+        "east": {"uv": [8, 3, 10.0, 5], "texture": "#wood"}
+      } },
+    { "from": [8, 1, 6.5], "to": [13.5, 2.4, 7.9],
+      "rotation": {"origin": [8, 1.6, 7], "axis": "z", "angle": 45},
+      "faces": {
+        "up": {"uv": [2, 8, 7.5, 9.4], "texture": "#wood"},
+        "north": {"uv": [2, 8, 7.5, 9.4], "texture": "#wood"},
+        "south": {"uv": [2, 8, 7.5, 9.4], "texture": "#wood"},
+        "west": {"uv": [2, 8, 3.4, 9.4], "texture": "#wood"},
+        "east": {"uv": [2, 8, 3.4, 9.4], "texture": "#wood"}
+      } },
+    { "from": [3, 0, 12], "to": [9.5, 1.1, 13.1],
+      "rotation": {"origin": [6, 0, 12], "axis": "y", "angle": -22.5},
+      "faces": {
+        "up": {"uv": [5, 11, 11.5, 12.1], "texture": "#wood"},
+        "north": {"uv": [5, 11, 11.5, 12.1], "texture": "#wood"},
+        "south": {"uv": [5, 11, 11.5, 12.1], "texture": "#wood"},
+        "west": {"uv": [5, 11, 6.1, 12.1], "texture": "#wood"},
+        "east": {"uv": [5, 11, 6.1, 12.1], "texture": "#wood"}
+      } }
+  ]
+}

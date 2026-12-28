@@ -43,4 +43,8 @@ public enum Biome : byte
     /// <summary>Dynamic warm wet coast inside the wetland province: shallow water over mud with mud islets, a
     /// mangrove wood standing in it on prop roots (<see cref="Wetland"/>).</summary>
     Mangrove = 10,
+
+    /// <summary>Dynamic wide beach: a stretch of warm or temperate sea coast opened into broad, nearly level sand with low
+    /// dunes, coconut palms and shells (<see cref="Coast.WideBeaches"/>). The plain narrow shore stays the land biome's own.</summary>
+    Beach = 11,
 }

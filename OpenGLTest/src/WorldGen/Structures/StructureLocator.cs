@@ -143,6 +143,45 @@ public static class StructureLocator
     }
 
     /// <summary>
+    /// The shipwreck nearest column (<paramref name="x"/>, <paramref name="z"/>) within <paramref name="maxRings"/> of its
+    /// cells (<see cref="Coast.Wrecks.ShipwreckSites.TryFindNearest"/>): its chest, and a landing on the sand before its broken
+    /// end. One an imported map in <paramref name="source"/> covers is skipped.
+    /// </summary>
+    public static bool TryFindShipwreck(int x, int z, int maxRings, out StructureLocation location, IWorldSource? source = null)
+    {
+        location = default;
+        const int reach = ShipwreckConfig.Reach;
+        if (!Coast.Wrecks.ShipwreckSites.TryFindNearest(x, z, maxRings, out var site, source == null ? null : s =>
+                Covers(source, s.CenterX - reach, s.CenterZ - reach, s.CenterX + reach, s.CenterZ + reach))) return false;
+        var (stepX, stepZ) = Coast.Wrecks.ShipwreckSite.StepOf(site.Inland);
+        var landX = site.CenterX - stepX * (reach - 2);
+        var landZ = site.CenterZ - stepZ * (reach - 2);
+        var chest = site.Blueprint.ChestCell;
+        var dx = (double)site.CenterX - x;
+        var dz = (double)site.CenterZ - z;
+        location = new StructureLocation(site.CenterX + chest.X, site.Ground + chest.Y, site.CenterZ + chest.Z, landX,
+            Math.Max(RuinPlacement.HeightAt(landX, landZ), WorldGenerationConfig.SeaLevel) + 1, landZ, Math.Sqrt(dx * dx + dz * dz));
+        return true;
+    }
+
+    /// <summary>
+    /// The wide beach nearest column (<paramref name="x"/>, <paramref name="z"/>) within
+    /// <see cref="BeachConfig.LocateBlocks"/> (<see cref="Coast.WideBeaches.TryFindNearest"/>), a landing on its sand. A column
+    /// an imported map in <paramref name="source"/> covers is skipped.
+    /// </summary>
+    public static bool TryFindBeach(int x, int z, out StructureLocation location, IWorldSource? source = null)
+    {
+        location = default;
+        if (!Coast.WideBeaches.TryFindNearest(x, z, source == null ? null : (bx, bz) => Covers(source, bx, bz, bx, bz),
+                out var beachX, out var beachZ)) return false;
+        var y = Math.Max(RuinPlacement.HeightAt(beachX, beachZ), WorldGenerationConfig.SeaLevel) + 1;
+        var dx = (double)beachX - x;
+        var dz = (double)beachZ - z;
+        location = new StructureLocation(beachX, y, beachZ, beachX, y, beachZ, Math.Sqrt(dx * dx + dz * dz));
+        return true;
+    }
+
+    /// <summary>
     /// The sky people's site of <paramref name="kind"/> nearest column (<paramref name="x"/>, <paramref name="z"/>) within
     /// <paramref name="maxRings"/> of its cells (<see cref="SkyHomes.TryFindNearest"/>; only the Dynamic profile has them):
     /// where its path begins, which is the landing too. One an imported map in <paramref name="source"/> covers is skipped.

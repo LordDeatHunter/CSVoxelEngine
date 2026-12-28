@@ -15,18 +15,19 @@ namespace VoxelEngine.Commands.Definitions;
 
 /// <summary>
 /// <c>/locate tower</c>, <c>/locate volcano</c>, <c>/locate pyramid</c>, <c>/locate den</c> (or <c>spider_den</c>), <c>/locate igloo</c>,
+/// <c>/locate beach</c>, <c>/locate shipwreck</c>,
 /// <c>/locate ent</c>, <c>/locate oil</c>, <c>/locate salt_flat</c>, <c>/locate basalt_ruin</c>, <c>/locate lost_garden</c>,
 /// <c>/locate sky_home</c>, <c>/locate sky_hamlet</c>, <c>/locate hollow_island</c>, <c>/locate sky_cave</c>, <c>/locate hanging_grove</c>,
 /// <c>/locate hanging_platform</c> and
 /// <c>/locate sky_waterfall</c>: the nearest battle tower, volcano, desert
-/// pyramid, spider den, igloo, sleeping forest ent, desert oil pool, desert salt flat, basalt ruin, Lost Garden, sky home, sky hamlet, strange sky island or cave in one, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
+/// pyramid, spider den, igloo, wide beach, shipwreck, sleeping forest ent, desert oil pool, desert salt flat, basalt ruin, Lost Garden, sky home, sky hamlet, strange sky island or cave in one, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
 /// it (<see cref="Tower"/>, <see cref="Volcano"/>, <see cref="Pyramid"/>, <see cref="Den"/>, <see cref="BasaltRuin"/>). Reads worldgen, so
 /// it runs where the seed is: singleplayer, or the server for a connected player, searched from that player's eye.
 /// </summary>
 public static class LocateCommand
 {
     public static void Register(CommandDispatcher dispatcher) => dispatcher.Register(
-        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, desert pyramid, spider den, igloo, sleeping forest ent, oil pool, salt flat, basalt ruin, Lost Garden, sky home, sky hamlet, hollow island, sky cave, hanging grove, hanging platform or sky waterfall")
+        Cmd.Literal("locate").Requires(CommandPermission.Operator).Describe("Find the nearest battle tower, volcano, desert pyramid, spider den, igloo, wide beach, shipwreck, sleeping forest ent, oil pool, salt flat, basalt ruin, Lost Garden, sky home, sky hamlet, hollow island, sky cave, hanging grove, hanging platform or sky waterfall")
             .Then(Cmd.Literal("tower").Executes(c =>
             {
                 var (text, link) = Tower(c.Self.Feet, c.Source.Host.Towers, c.Source.Host.WorldSource);
@@ -98,6 +99,18 @@ public static class LocateCommand
             {
                 var (text, link) = Igloo(c.Self.Feet);
                 c.Reply(text, link);
+            }))
+            .Then(Cmd.Literal("beach").Executes(c =>
+            {
+                var feet = c.Self.Feet;
+                var source = c.Source.Host.WorldSource;
+                InBackground(c, SearchingBeach, () => Beach(feet, source));
+            }))
+            .Then(Cmd.Literal("shipwreck").Executes(c =>
+            {
+                var feet = c.Self.Feet;
+                var source = c.Source.Host.WorldSource;
+                InBackground(c, SearchingShipwreck, () => Shipwreck(feet, source));
             }))
             .Then(Cmd.Literal("ent").Executes(c =>
             {
@@ -315,6 +328,33 @@ public static class LocateCommand
                 $"No igloo within {IglooConfig.LocateRings * IglooConfig.CellBlocks} blocks"), null);
         return Found("Nearest igloo at ", found);
     }
+
+    /// <summary>The lines a background <c>/locate beach</c> and <c>/locate shipwreck</c> answer at once, before their search is
+    /// done.</summary>
+    public const string SearchingBeach = "Searching for the nearest wide beach...";
+    public const string SearchingShipwreck = "Searching for the nearest shipwreck...";
+
+    /// <summary>
+    /// The answer for a search from <paramref name="feet"/>: the nearest wide beach within
+    /// <see cref="BeachConfig.LocateBlocks"/> (<see cref="StructureLocator.TryFindBeach"/>), linked to a teleport onto its
+    /// sand, or a line with no link when none is found (every world but a Dynamic one).
+    /// </summary>
+    public static (string Text, ChatLink? Link) Beach(Vector3 feet, IWorldSource? source = null) =>
+        StructureLocator.TryFindBeach((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z), out var found, source)
+            ? Found("Nearest wide beach at ", found)
+            : (string.Create(CultureInfo.InvariantCulture, $"No wide beach within {BeachConfig.LocateBlocks} blocks"), null);
+
+    /// <summary>
+    /// The answer for a search from <paramref name="feet"/>: the nearest shipwreck within
+    /// <see cref="ShipwreckConfig.LocateRings"/> of its cells (<see cref="StructureLocator.TryFindShipwreck"/>), its chest
+    /// linked to a teleport before its broken end, or a line with no link when none is found.
+    /// </summary>
+    public static (string Text, ChatLink? Link) Shipwreck(Vector3 feet, IWorldSource? source = null) =>
+        StructureLocator.TryFindShipwreck((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z), ShipwreckConfig.LocateRings,
+            out var found, source)
+            ? Found("Nearest shipwreck at ", found)
+            : (string.Create(CultureInfo.InvariantCulture,
+                $"No shipwreck within {ShipwreckConfig.LocateRings * ShipwreckConfig.CellBlocks} blocks"), null);
 
     /// <summary>
     /// The answer for a search from <paramref name="feet"/>: the nearest forest ent within

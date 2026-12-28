@@ -219,6 +219,14 @@
       "growth": 8,
       "fire": 4
     },
+    "coconut": {
+      "growth": 12,
+      "water": 4
+    },
+    "coconut_half": {
+      "growth": 8,
+      "water": 4
+    },
     "item/millet": {
       "growth": 8,
       "air": 4

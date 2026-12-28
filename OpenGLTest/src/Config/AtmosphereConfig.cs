@@ -52,6 +52,10 @@ public static class AtmosphereConfig
     public static readonly SurfaceAtmosphere Ocean = new(new(0.65f, 0.78f, 0.85f), 0f, 0.2f, 200f, 1700f,
         0.004f, 6f, new(0.7f, 0.8f, 0.88f), 0.5f, 2f);
 
+    /// <summary>The wide beaches: the sea's haze, brighter and a little warmer.</summary>
+    public static readonly SurfaceAtmosphere Beach = new(new(0.72f, 0.82f, 0.86f), 0f, 0.18f, 220f, 1800f,
+        0.003f, 5f, new(0.82f, 0.86f, 0.86f), 0.45f, 1.8f);
+
     /// <summary>The spruce woods: a cool blue-gray haze and a mist in the hollows.</summary>
     public static readonly SurfaceAtmosphere Taiga = new(new(0.7f, 0.78f, 0.86f), 0.1f, 0.3f, 150f, 1400f,
         0.008f, 8f, new(0.75f, 0.82f, 0.9f), 0.5f, 2.5f);

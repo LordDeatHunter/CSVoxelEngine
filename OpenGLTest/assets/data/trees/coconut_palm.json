@@ -1,0 +1,40 @@
+{
+  // The wide beaches' palm (Dynamic): one slim trunk that leans out low and curves up (the bowed_palm logic: three to five
+  // sideways steps crowded at its foot) under a crown of long drooping fronds. It stands in loose groves on the dry sand
+  // (worldgen.beachGroves, WideBeaches.GroveShare), never by the water's edge. About half the palms carry coconuts. Its own
+  // wood, leaves and stump, so felling and leaf decay resolve to it; a coconut plants one on sand or soil.
+  "wood": "block/coconut_log",
+  "leaves": "block/coconut_leaves",
+  "growth": {
+    "logic": "bowed_palm",
+    "signalEnergy": 15,
+    "upProbability": 4,
+    "lowestBranchHeight": 1,
+    "maturitySteps": [18, 18]
+  },
+  "thickness": {
+    "tipPx": 4,
+    "pipeExponent": 2,
+    "maxPx": 8,
+    "girthProfile": [[0, 1.9], [0.12, 1.35], [1, 1.0]],
+    "trunkShape": "circle",
+    "rim": "block"
+  },
+  "leafCluster": { "shape": "frond", "radius": 5, "hydration": 6, "tipMaxPx": 8, "fullRadiusPx": 8 },
+  "vines": { "block": "block/hanging_coconuts", "chance": 0.45, "maxLength": 1, "treeChance": 0.5, "nearTrunk": 1 },
+  "features": [ { "type": "roots", "depth": 2 } ],
+  "worldgen": {
+    "profiles": ["Dynamic"],
+    "biomes": ["beach"],
+    "dynamicWeight": 1,
+    "density": 0.05,
+    "spacing": 3,
+    "maxSlope": 2,
+    "minSoil": 0,
+    "minGround": 1,
+    "maxGround": 9,
+    "openness": 0,
+    "beachGroves": 1,
+    "ground": ["block/sand", "block/red_sand", "block/shell_sand", "block/dirt", "block/grass", "block/skysoil", "block/sky_grass"]
+  }
+}

@@ -274,7 +274,8 @@ internal static class SpireSites
 
         // The base stands on dry land whose footprint is neither in water nor too steep, nor near the sea
         if (TerrainGenerator.SurfaceWaterWeight(x, z) >= WorldGenerationConfig.WaterBodyThreshold) return false;
-        if (TerrainGenerator.BiomeAt(x, z) is Biome.Ocean or Biome.Desert or Biome.Charred) return false;
+        if (TerrainGenerator.BiomeAt(x, z) is Biome.Ocean or Biome.Desert or Biome.Charred or Biome.Beach)
+            return false;
         var rim = radius * (1f + skirt);
         TerrainSites.RimRange(x, z, rim, TerrainGenerator.LandHeightAt, out var min, out var max);
         if (max - min > SpireConfig.MaxGroundSpread) return false;

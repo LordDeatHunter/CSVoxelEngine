@@ -1,0 +1,36 @@
+{
+  // A shipwreck's cargo (WorldGen/Coast/Wrecks): a few low ingots, treated wood, rope and food, and now and then an iron
+  // plate, a ring or a map to the next battle tower. Rolled lazily when the chest is first opened or broken.
+  "pools": [
+    {
+      "rolls": { "min": 2, "max": 3 },
+      "entries": [
+        { "item": "item/copper_ingot", "weight": 5, "count": { "min": 1, "max": 3 } },
+        { "item": "item/tin_ingot", "weight": 4, "count": { "min": 1, "max": 3 } },
+        { "item": "item/lead_ingot", "weight": 3, "count": { "min": 1, "max": 2 } },
+        { "item": "item/iron_plate", "weight": 1 }
+      ]
+    },
+    { "rolls": 1, "entries": [ { "item": "block/treated_planks", "count": { "min": 4, "max": 10 } } ] },
+    { "rolls": 1, "entries": [ { "item": "block/rope", "count": { "min": 2, "max": 5 } } ] },
+    {
+      "rolls": { "min": 1, "max": 2 },
+      "entries": [
+        { "item": "item/bread", "weight": 3, "count": { "min": 1, "max": 2 } },
+        { "item": "item/coconut", "weight": 3, "count": { "min": 1, "max": 2 } },
+        { "item": "item/cooked_catfish", "weight": 2 },
+        { "item": "item/bandage", "weight": 2 }
+      ]
+    },
+    {
+      "chance": 0.25,
+      "rolls": 1,
+      "entries": [
+        { "item": "item/copper_ring", "weight": 3 },
+        { "item": "item/tin_ring", "weight": 2 },
+        { "item": "item/compass", "weight": 1 }
+      ]
+    },
+    { "chance": 0.35, "rolls": 1, "entries": [ { "item": "item/tower_map" } ] }
+  ]
+}

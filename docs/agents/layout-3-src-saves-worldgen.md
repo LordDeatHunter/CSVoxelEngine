@@ -1075,6 +1075,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         OceanFormationCaps.cs  # habitat floor material (or gravel) on formation tops that face open water
         OceanFormations.cs     # the 3D ocean rock in regional patches: lattice-sampled shelves and arches added into source water
       Coast/                   # the Dynamic sea shore and its small offshore features; namespace VoxelEngine.WorldGen.Coast
+        WideBeaches.cs         # the wide beach biome's strength, weight, profile and noise shares; TryFindNearest
+        BeachProps.cs          # what lies and grows on a wide beach: shells, starfish, driftwood, seaweed, stones, fronds, grass
+        Wrecks/                # the shipwrecks (see "Shipwrecks"), namespace VoxelEngine.WorldGen.Coast.Wrecks
+          ShipwreckSite.cs     # one wreck: center, ground, the way its whole end points, bow or stern, its blueprint
+          ShipwreckSites.cs    # where wrecks lie (a hashed cell, the fit rules); TryGetSite (cached), TryFindNearest, Stamp
+          ShipHull.cs          # the tilted half hull as a function of a point: skin, ribs, deck, hold
+          HullPart.cs          # what a point of the hull is
+          ShipwreckBlueprint.cs # a wreck's cells: the hull in cubes, slabs and stairs, mast, chest, ropes, debris
         ShoreKind.cs           # Sand / Gravel / Rocky / Cliff / Grass / Mud / Icy (None off the shore band)
         ShoreColumn.cs         # a shore column's kind and coast land biome, stored in ColumnData.Shore
         CoastShores.cs         # the kind per biome table and shore noise, the low cliff height hook, the kind's materials
@@ -1706,7 +1714,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         Logics/                # growth.logic direction choosers and their registry
           OakGrowthLogic.cs, ConiferGrowthLogic.cs,
             CactusGrowthLogic.cs, BaobabGrowthLogic.cs,
-            UmbrellaGrowthLogic.cs, PalmGrowthLogic.cs,
+            UmbrellaGrowthLogic.cs, PalmGrowthLogic.cs, PalmLean.cs (upright or bowed),
             TieredGrowthLogic.cs  # oak, conifer, cactus (pitchfork arms), baobab,
                                  #   umbrella (bare limbs), palm (one leaning trunk),
                                  #   tiered (the spruce's straight trunk with uneven tiers of short level arms) logics

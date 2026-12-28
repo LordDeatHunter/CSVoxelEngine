@@ -1,0 +1,45 @@
+{
+  // Three wide beaches and two shipwrecks (Dynamic, storeless seed 1337): run from OpenGLTest/ with
+  //   VOXEL_TIME=147  VOXEL_SCRIPT=visual-examples/beaches.json   (day)
+  //   VOXEL_TIME=894 VOXEL_SCRIPT=visual-examples/beaches.json   (low sun)
+  // and once with VOXEL_RENDERER=vulkan. The props, coconuts and crabs up close are beach-props.json (a flat test world).
+  // A headless scan (WideBeaches, ShipwreckSites.TryGetSite) found the beaches round (-144, -3168), (504, -2990) and
+  // (2760, 2840), and the wrecks at (-72, 1, -3127) and (446, 1, -2972).
+  // Expect: broad level sand with low dunes at the back and an uneven edge to the land, shallows before it, palms leaning
+  // in loose groves, patches of shells and weed by the water; half a ship at each wreck, tilted, sunk in the sand, its round
+  // hull narrowing to the keel, ribs in the open end, a mast's stump, a chest in the hold, nothing hanging in the air.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-215.5, 42.5, -3085.5], "yaw": -48, "pitch": -24 },
+    { "op": "wait", "seconds": 22 },
+    { "op": "teleport", "pos": [-215.5, 42.5, -3085.5], "yaw": -48, "pitch": -24 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "beach1_above", "hideHud": true },
+    { "op": "teleport", "pos": [-94.5, 8.5, -3108.5], "yaw": -39, "pitch": -10 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "teleport", "pos": [-94.5, 8.5, -3108.5], "yaw": -39, "pitch": -10 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "beach1_wreck_side", "hideHud": true },
+    { "op": "teleport", "pos": [-70.5, 3.6, -3107.5], "yaw": -94, "pitch": -2 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "beach1_wreck_break", "hideHud": true },
+    { "op": "teleport", "pos": [-52.5, 9.5, -3142.5], "yaw": 142, "pitch": -12 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "beach1_wreck_far_side", "hideHud": true },
+    { "op": "teleport", "pos": [425.5, 40.5, -2895.5], "yaw": -47, "pitch": -24 },
+    { "op": "wait", "seconds": 22 },
+    { "op": "teleport", "pos": [425.5, 40.5, -2895.5], "yaw": -47, "pitch": -24 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "beach2_above", "hideHud": true },
+    { "op": "teleport", "pos": [428.5, 8.5, -2952.5], "yaw": -48, "pitch": -10 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "teleport", "pos": [428.5, 8.5, -2952.5], "yaw": -48, "pitch": -10 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "beach2_wreck_side", "hideHud": true },
+    { "op": "teleport", "pos": [2805.5, 42.5, 2755.5], "yaw": 120, "pitch": -24 },
+    { "op": "wait", "seconds": 22 },
+    { "op": "teleport", "pos": [2805.5, 42.5, 2755.5], "yaw": 120, "pitch": -24 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "beach3_above", "hideHud": true }
+  ]
+}

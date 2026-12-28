@@ -235,12 +235,12 @@ internal static class MonolithSites
             Roll(hash, 18, MonolithConfig.SkirtMinWidth, MonolithConfig.SkirtMaxWidth) * MathF.Sqrt(scale), hash, GroundAt);
     }
 
-    // A spot a monolith's footprint may cover: dry land of its biomes (not the sea, a wetland, the desert or the
+    // A spot a monolith's footprint may cover: dry land of its biomes (not the sea, a wide beach, a wetland, the desert or the
     // Charred land) that no ravine or canyon cuts, since the forms are measured on the land height
     private static bool Dry(float x, float z) =>
         TerrainGenerator.SurfaceWaterWeight(x, z) <= 0f
         && TerrainGenerator.BiomeAt(x, z) is not (Biome.Ocean or Biome.Desert or Biome.Charred or Biome.Swamp
-            or Biome.Mangrove)
+            or Biome.Mangrove or Biome.Beach)
         && TerrainGenerator.CutDepthAt(x, z) == 0;
 
     // The whole box misses the volcano guards and the erg and every other big landform; the spire clusters and mega

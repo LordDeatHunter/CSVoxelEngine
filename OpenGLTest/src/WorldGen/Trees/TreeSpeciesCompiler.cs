@@ -332,6 +332,9 @@ internal static class TreeSpeciesCompiler
         float desertLife = w.DesertLife ?? 0f;
         if (!float.IsFinite(desertLife) || desertLife < 0f || desertLife > 1f)
             throw Fail(path, $"worldgen.desertLife must be 0..1, got {desertLife}.");
+        float beachGroves = w.BeachGroves ?? 0f;
+        if (!float.IsFinite(beachGroves) || beachGroves < 0f || beachGroves > 1f)
+            throw Fail(path, $"worldgen.beachGroves must be 0..1, got {beachGroves}.");
         ushort fallenLogId = 0;
         if (w.FallenLog != null)
         {
@@ -366,6 +369,7 @@ internal static class TreeSpeciesCompiler
             MaxGround = maxGround,
             Openness = openness,
             DesertLife = desertLife,
+            BeachGroves = beachGroves,
             SpawnClear = w.SpawnClear ?? true,
             FallenLogId = fallenLogId,
             GroundIds = groundIds,

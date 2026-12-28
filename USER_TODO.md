@@ -27,6 +27,11 @@
   says, one gauge step a battery model, and the furnace's opening and bed where `KilnLayout.Electric` has them. Retire the
   generators then.
 
+- [ ] **Beach** — tiles `blocks/{coconut_log_side,coconut_log_top,coconut_leaves,coconut_husk,beach_shells,starfish,driftwood,
+  dried_seaweed,palm_frond,beach_grass,sea_oats}.png` and icons `items/{coconut,coconut_half}.png`, all from
+  `tools/generate-beach-art.py`. A replacement keeps: `beach_shells.png`'s regions where the three shell models crop it, the
+  cutouts' alpha (starfish, seaweed, frond, grass, oats, leaves), the bark tiling up the trunk. Retire the generator then.
+
 - [ ] **Water wheel** — `models/block/water_wheel.json`, the three-block wheel, written by
   `tools/generate-water-wheel-model.py` from existing tiles (`mill_beam`, `oak_planks`, `alloy_band`,
   `bloomery_tuyere`), no new art. A replacement keeps: front facing north, turning about z through [8, 8, 8], every element

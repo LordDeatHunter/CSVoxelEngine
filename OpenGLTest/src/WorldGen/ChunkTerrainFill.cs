@@ -8,6 +8,7 @@ using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Chambers;
 using VoxelEngine.WorldGen.Coast;
+using VoxelEngine.WorldGen.Coast.Wrecks;
 using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
@@ -117,6 +118,10 @@ internal static class ChunkTerrainFill
         if (IglooConfig.Enabled)
             maxHeight = Math.Max(maxHeight,
                 IglooSites.TopReaching((int)chunk.Position.X * Size, (int)chunk.Position.Z * Size));
+
+        if (ShipwreckConfig.Enabled)
+            maxHeight = Math.Max(maxHeight,
+                ShipwreckSites.TopReaching((int)chunk.Position.X * Size, (int)chunk.Position.Z * Size));
 
         // A chunk above the terrain still has water to fill when a body's surface reaches into it:
         // the sea reaches sea level, a lake its own level. A column that holds no water reports
@@ -642,6 +647,14 @@ internal static class ChunkTerrainFill
             DesertFloraGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.DesertFlora);
 
+        if (BeachConfig.Enabled && Admits(stampGates, BeachProps.WriteBand(column), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            BeachProps.Stamp(blocks, ref state, column, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.BeachProps);
+
         if (WorldSeed.Profile == WorldGenProfile.Dynamic
             && Admits(stampGates, JungleBushGenerator.WriteBand(column), lowerBoundY))
             JungleBushGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
@@ -733,6 +746,16 @@ internal static class ChunkTerrainFill
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.Igloos);
+
+        // The shipwrecks on the wide beaches, after the palms and the scatter for the same reason
+        if (ShipwreckConfig.Enabled
+            && Admits(stampGates, ShipwreckSites.Band(neighborhoodMinHeight, neighborhoodMaxHeight), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            ShipwreckSites.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.Shipwrecks);
 
         // The desert pyramids: their bricks into the mass the heightmap raised (so the far LOD and the sun already see
         // it), their rooms, stairs and crypt carved through it, after the scatter so they clear what stood on the steps.

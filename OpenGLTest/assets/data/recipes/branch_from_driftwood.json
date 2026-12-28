@@ -1,0 +1,8 @@
+{
+  // Driftwood broken up by hand
+  "result": "item/branch",
+  "count": 2,
+  "ingredients": [
+    { "item": "block/driftwood", "count": 1 }
+  ]
+}

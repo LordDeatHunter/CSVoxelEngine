@@ -293,6 +293,22 @@ of the one blueprint, the fire, lamps, chest and open way in, frozen against tai
 `StampGateTests` row; `visual-examples/igloo.json` (`VOXEL_TIME=147` and `1494`); `frost-loot.json` films the fur gear and the
 hearth stone worn and the claw dagger held.
 
+### Shipwrecks
+
+Half a wooden ship run aground on a wide beach (`WorldGen/Coast/Wrecks/`, tuning `ShipwreckConfig`, switch `Shipwrecks`,
+Dynamic only; see "Wide beaches" in `biomes.md`). `ShipwreckSites` holds at most one per hashed 192-block cell (salt
+`0x5E8B`), if one of `SiteAttempts` centers lies on `Biome.Beach` low by the tide line, on dry sand level within `MaxStep`
+under the whole hull, off every river mouth and every other surface structure (`SurfaceStructureFootprints`, which counts
+wrecks in turn). The whole end points inland, the break toward the sea.
+`ShipHull` is the ship as a function of a point: a round-bilged hull narrowing to its keel and to its stem (or its
+transom), strakes broken off at uneven lengths, two bare ribs in the break, a holed deck, all turned back through the
+site's roll and pitch and `Sunk` into the sand. `ShipwreckBlueprint` samples it eight times a cell and lays the cube, slab or
+stairs that fill best (oak planks, dark wales, keel and ribs of treated planks), clears the hold down to the sand, then adds the
+mast's stump, one `shipwreck_chest` (loot `shipwreck`, sealed), rope ends off the leaning side and loose planks, spars and
+driftwood on level sand. Stage `Shipwrecks` copies each chunk's own part. `/locate shipwreck`. Seed 1337 has 13 in a
+10.2 km square, about one per 8 km2, the nearest at (-72, -3127), (446, -2972) and (-20, -2552). `ShipwreckTests` (each chunk
+generates its part of the one ship, with its one chest); `visual-examples/beaches.json`.
+
 ### Structure templates and ruins
 
 A structure is a hand-authored template under `assets/data/structures/<name>.json`, loaded after the blocks by

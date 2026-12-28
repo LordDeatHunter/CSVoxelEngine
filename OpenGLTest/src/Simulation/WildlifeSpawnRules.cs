@@ -145,6 +145,11 @@ public static class WildlifeSpawnRules
         new(WildlifeKind.KingCrab, KingCrabConfig.SpawnWeight,
             [Biome.Forest, Biome.Desert, Biome.Taiga, Biome.Steppe, Biome.Savanna, Biome.Jungle], NearWater: true,
             Beach: true),
+        // A wide beach is theirs: all over its sand, not only in the band beside the water, and more of them
+        new(WildlifeKind.Crab, WildlifeConfig.BeachCrabSpawnWeight, [Biome.Beach]),
+        new(WildlifeKind.HermitCrab, WildlifeConfig.BeachCrabSpawnWeight, [Biome.Beach]),
+        new(WildlifeKind.Seagull, WildlifeConfig.BeachSeagullSpawnWeight, [Biome.Beach]),
+        new(WildlifeKind.KingCrab, KingCrabConfig.SpawnWeight, [Biome.Beach]),
         // The frost lands' hunters: the frozen wasteland's alone, since the taiga is walked in leather (the ladder's zone 2)
         new(WildlifeKind.Yeti, YetiConfig.FrozenSpawnWeight, [Biome.Frozen], Highland: true),
         new(WildlifeKind.FrostStalker, FrostMobConfig.StalkerFrozenSpawnWeight, [Biome.Frozen], Highland: true),

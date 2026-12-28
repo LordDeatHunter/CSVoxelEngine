@@ -110,13 +110,13 @@ internal static class AnomalySites
     }
 
     /// <summary>The land at a spot as the kind tables read it, or null where no anomaly stands (the spawn clearing, the
-    /// Charred province and its fringe, the wetlands, the lava rivers, the deep sea).</summary>
+    /// Charred province and its fringe, the wetlands, the wide beaches, the lava rivers, the deep sea).</summary>
     private static LandClass? Land(float x, float z)
     {
         var clear = AnomalyConfig.SpawnClearRadius + AnomalyForms.Reach;
         if (x * x + z * z < (float)clear * clear) return null;
         var biome = TerrainGenerator.BiomeWeights(x, z, out var ocean, out _);
-        if (biome is Biome.Charred or Biome.Swamp or Biome.Mangrove) return null;
+        if (biome is Biome.Charred or Biome.Swamp or Biome.Mangrove or Biome.Beach) return null;
         if (BiomeClassifier.VolcanicProvince(x, z, ocean) > WorldGenerationConfig.VolcanicClassifyThreshold * 0.8f)
             return null;
         if (WaterfallSites.NearLavaRivers(x, z)) return null;

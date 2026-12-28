@@ -1,0 +1,8 @@
+{
+  // A coconut split by hand into its two halves
+  "result": "item/coconut_half",
+  "count": 2,
+  "ingredients": [
+    { "item": "item/coconut", "count": 1 }
+  ]
+}

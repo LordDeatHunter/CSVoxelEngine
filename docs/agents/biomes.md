@@ -351,6 +351,26 @@ and gravel; grass to the waterline over dirt; mud with grass tufts; permafrost o
 cobble and gravel at the line. A shore column more than `ShoreDryReach` above the sea (and a cliff or grass column
 already from 2 up) wears its land biome's own cover, so a hillside running into the sea is grass, not a sand
 slope. Rock follows the land (frost stone in the cold, sandstone by the desert, charred stone by Charred).
+**Wide beaches (`Biome.Beach`, `WorldGen/Coast/WideBeaches`, tuning `BeachConfig`, switch `WideBeaches`, Dynamic only).**
+Stretches of warm or temperate sea coast open into a broad, nearly level beach. `Strength` (0..1) says where: a stretch
+noise (offset 801, 1/900) faded out by cold, the volcanic province, the relief's highland, cordillera and tableland masks,
+sea cliff coasts and the spawn clearing, its fading part roughened by the edge noise so no end is straight. Distances are **inland units**: the folded ocean
+weight turned back into the straight ramp under its smoothstep, 0 on the coast line, so a beach follows the coast's own
+curve and never reads a height. `Weight` is the biome's (0.5 on its ragged line toward the land, noise 802), `Shape` lays
+the profile over the land height and the sea floor: sand from the waterline up to low dunes (803) at the back, a step under
+the water at the line, a gentle shoal beyond, blended into the land behind and the sea floor. It is the exact identity at
+strength 0 and yields to land over `LowlandStart..LowlandEnd`. The water side stays `Biome.Ocean` with its shore kind held
+at Sand; a wetland, a cliff or a ravine gives way to a beach, a river crosses it to the sea. A beach column standing over
+`SandTop` takes the coast's land biome instead. `ColumnCache` fills it with sand over `SandDepth`; monoliths, spires, anomalies
+and hot springs keep off it.
+On it: coconut palms in groves (`beachGroves`, noise 804; see `trees.md`), `BeachProps` (stage `BeachProps` after the desert
+flora: shells, starfish, seaweed, driftwood and stones, thickest on the sand at sea level; beach grass, sea oats and fronds
+from `GrassHeight` up; all in patches), shipwrecks (see "Shipwrecks" in `layers-and-structures.md`) and many more crabs.
+`/locate beach` (`WideBeaches.TryFindNearest`). Measured on seed 1337 (12,000 blocks square): 8.6% of the sea
+shore, 18% of the shore that is neither cold nor Charred; 17 to 125 blocks deep (10th to 90th percentile, median 48, at most 259); no
+step over 6 blocks on the sand. A chunk of the beach costs about 89 ms of CPU time from cold caches against 81 with the switch off (the
+land it replaces); other coasts and land show no difference beyond the noise.
+Filmed by `visual-examples/beaches.json` (`VOXEL_TIME=147`, `894`), the props by `beach-props.json` (a flat test world).
 **Low cliffs**: on a Cliff stretch `CoastShores.WithCliff` holds the column up at a cliff top 3..7 over the sea
 (`CliffMin/MaxHeight`, noise 273) from `CliffRiseStart` to a jittered `CliffEdgeWeight`, and drops it to
 `CliffFootDepth` under the sea past the edge, so the coast is a short wall into the water; its strength eases in

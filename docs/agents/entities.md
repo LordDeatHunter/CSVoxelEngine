@@ -1263,7 +1263,8 @@ standing still spares it. It runs on the authoritative side, so a client sees th
 
 **Shell critters** (`ShellCritter`, one class over four species with embedded skins): the **snail**
 of the damp ground (the waterside of forest, taiga and steppe, the whole jungle), the **crystal snail** of the
-Crystal caves (its shell a cluster of glowing prisms), the **hermit crab** of the beaches (a `Beach` rule like the crab's) and
+Crystal caves (its shell a cluster of glowing prisms), the **hermit crab** of the beaches (a `Beach` rule like the crab's; both
+weigh several times more on a wide beach, `Biome.Beach` in `WildlifeSpawnRules`, where the King Crab keeps its rule) and
 the **skull crab** of hell's Ashlands. The first critters with a habit: one **heeds** whoever a hit could hurt
 within `ShellWithdrawRangeBlocks` (never a creative or flying player), stops and holds the looping `hide` pose (set
 as its gait, so no action clip is involved), and comes out `ShellHideSeconds` after the last frame anybody was that

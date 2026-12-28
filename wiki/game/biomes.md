@@ -32,6 +32,15 @@ A hot, soaked rainforest lowland, and a step up in danger from the forest: it is
 
 <ShotGallery slugs="jungle,jungle_floor" hero />
 
+## Beach
+
+Some warm and temperate sea coasts open into a wide, level beach: a broad strip of sand with low dunes, running gently into the shallows.
+
+- **Coconut palms** lean over the sand in loose groves. Knock down the [coconuts](/game/items/coconut) under the crown, open one by hand and eat the halves, or plant it for a new palm.
+- **On the sand** the tide leaves shells, starfish, driftwood, dried seaweed and fallen fronds, thickest by the water. Beach grass and sea oats grow toward the land.
+- **Wildlife:** crabs and hermit crabs are far more common here than on any other shore.
+- Now and then half a [ship](/game/places#shipwrecks) lies stranded on it.
+
 ## Swamp
 
 Low, misty wetland: shallow pools with lily pads and reeds between hummocks of grass and mud, under dark, low oaks hung with moss. Frogs, ducks, dragonflies and fireflies live here.

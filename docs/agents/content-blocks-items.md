@@ -824,7 +824,8 @@ and **cooked boar meat** are the food that uses it, cooked on a lit campfire fro
 the boars drop (`recipes/cook/raw_*.json`; see "Wildlife" for the drops, `WildlifeDropTests`).
 Fruit off trees is the raw food: the **apple** (from a floating orchard's `hanging_apple`, one each, and its fruiting
 `apple_leaves`) and the lighter **date** (`item/date`, two or three from each `hanging_dates` cluster under about one oasis
-palm in three; camels are tamed with it). Both grow through the tree species schema (`fruitLeaves` and `vines` in
+palm in three; camels are tamed with it) and the **coconut** (`item/coconut`, from `hanging_coconuts` under about every
+second beach palm; the hand opens one into two `coconut_half`s, the food; a whole one is planted for a new palm). All grow through the tree species schema (`fruitLeaves` and `vines` in
 `trees.md`), and a hanging fruit block hangs from its crown (`support: "above"`), so it falls with a decaying or felled crown.
 
 **Ash fertilizer** (`use.action: "grow"`) grows the tree the targeted cell belongs to, resolving

@@ -62,6 +62,12 @@ public sealed class TreeWorldgenRules
     /// </summary>
     public float DesertLife { get; init; }
 
+    /// <summary>
+    /// Share of the wide beaches' palm groves the species takes, 0..1 (<see cref="Coast.WideBeaches.GroveShare"/>):
+    /// 1 gathers it into loose groups with open sand between, 0 ignores the groves.
+    /// </summary>
+    public float BeachGroves { get; init; }
+
     /// <summary>Whether the species keeps out of the spawn clearing (<see cref="WorldGenerationConfig.TreeSpawnClearRadius"/>).</summary>
     public bool SpawnClear { get; init; } = true;
 

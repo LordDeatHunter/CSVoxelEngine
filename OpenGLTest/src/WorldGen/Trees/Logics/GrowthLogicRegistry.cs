@@ -19,7 +19,8 @@ public static class GrowthLogicRegistry
         ["umbrella"] = new UmbrellaGrowthLogic(),
         ["baobab"] = new BaobabGrowthLogic(),
         ["tiered"] = new TieredGrowthLogic(),
-        ["palm"] = new PalmGrowthLogic(),
+        ["palm"] = new PalmGrowthLogic("palm", PalmLean.Upright),
+        ["bowed_palm"] = new PalmGrowthLogic("bowed_palm", PalmLean.Bowed),
     };
 
     /// <summary>Every registered growth logic by name.</summary>

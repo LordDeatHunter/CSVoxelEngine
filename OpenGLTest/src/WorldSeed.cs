@@ -175,6 +175,7 @@ public static class WorldSeed
         Wetland.Reseed();
         GravelPocketGenerator.Reseed();
         CoastShores.Reseed();
+        WideBeaches.Reseed();
         CoastFeatures.Reseed();
 
         // Every cached value is a function of (key, seed, profile), so all of them are wrong now.
@@ -218,6 +219,7 @@ public static class WorldSeed
         SkyGrowths.ResetCache();
         TowerPlacement.ResetCache();
         WorldGen.Igloos.IglooSites.ResetCache();
+        WorldGen.Coast.Wrecks.ShipwreckSites.ResetCache();
         WorldGen.Ents.EntSites.ResetCache();
         PyramidPlacement.ResetCache();
         WaystonePlacement.ResetCache();

@@ -1,0 +1,59 @@
+{
+  // A scallop lying on its rim: five ribs fanned out of one hinge, the middle ones highest.
+  "textures": {"particle": "#shell", "shell": "beach_shells"},
+  "elements": [
+    { "from": [7, 0, 6.3], "to": [9, 0.9, 11],
+      "rotation": {"origin": [8, 0, 11], "axis": "y", "angle": -45.0},
+      "faces": {
+        "up": {"uv": [1, 0, 3, 4.7], "texture": "#shell"},
+        "north": {"uv": [1, 0, 3, 0.9], "texture": "#shell"},
+        "south": {"uv": [1, 0, 3, 0.9], "texture": "#shell"},
+        "west": {"uv": [1, 0, 5.7, 0.9], "texture": "#shell"},
+        "east": {"uv": [1, 0, 5.7, 0.9], "texture": "#shell"}
+      } },
+    { "from": [7, 0, 5.9], "to": [9, 1.2, 11],
+      "rotation": {"origin": [8, 0, 11], "axis": "y", "angle": -22.5},
+      "faces": {
+        "up": {"uv": [2, 0, 4, 5.1], "texture": "#shell"},
+        "north": {"uv": [2, 0, 4, 1.2], "texture": "#shell"},
+        "south": {"uv": [2, 0, 4, 1.2], "texture": "#shell"},
+        "west": {"uv": [2, 0, 7.1, 1.2], "texture": "#shell"},
+        "east": {"uv": [2, 0, 7.1, 1.2], "texture": "#shell"}
+      } },
+    { "from": [7, 0, 5.5], "to": [9, 1.5, 11],
+      "rotation": {"origin": [8, 0, 11], "axis": "y", "angle": 0.0},
+      "faces": {
+        "up": {"uv": [1, 0, 3, 5.5], "texture": "#shell"},
+        "north": {"uv": [1, 0, 3, 1.5], "texture": "#shell"},
+        "south": {"uv": [1, 0, 3, 1.5], "texture": "#shell"},
+        "west": {"uv": [1, 0, 6.5, 1.5], "texture": "#shell"},
+        "east": {"uv": [1, 0, 6.5, 1.5], "texture": "#shell"}
+      } },
+    { "from": [7, 0, 5.9], "to": [9, 1.2, 11],
+      "rotation": {"origin": [8, 0, 11], "axis": "y", "angle": 22.5},
+      "faces": {
+        "up": {"uv": [2, 0, 4, 5.1], "texture": "#shell"},
+        "north": {"uv": [2, 0, 4, 1.2], "texture": "#shell"},
+        "south": {"uv": [2, 0, 4, 1.2], "texture": "#shell"},
+        "west": {"uv": [2, 0, 7.1, 1.2], "texture": "#shell"},
+        "east": {"uv": [2, 0, 7.1, 1.2], "texture": "#shell"}
+      } },
+    { "from": [7, 0, 6.3], "to": [9, 0.9, 11],
+      "rotation": {"origin": [8, 0, 11], "axis": "y", "angle": 45.0},
+      "faces": {
+        "up": {"uv": [1, 0, 3, 4.7], "texture": "#shell"},
+        "north": {"uv": [1, 0, 3, 0.9], "texture": "#shell"},
+        "south": {"uv": [1, 0, 3, 0.9], "texture": "#shell"},
+        "west": {"uv": [1, 0, 5.7, 0.9], "texture": "#shell"},
+        "east": {"uv": [1, 0, 5.7, 0.9], "texture": "#shell"}
+      } },
+    { "from": [6.5, 0, 10.5], "to": [9.5, 1, 12],
+      "faces": {
+        "up": {"uv": [0, 8, 3.0, 9.5], "texture": "#shell"},
+        "north": {"uv": [0, 8, 3.0, 9], "texture": "#shell"},
+        "south": {"uv": [0, 8, 3.0, 9], "texture": "#shell"},
+        "west": {"uv": [0, 8, 1.5, 9], "texture": "#shell"},
+        "east": {"uv": [0, 8, 1.5, 9], "texture": "#shell"}
+      } }
+  ]
+}
