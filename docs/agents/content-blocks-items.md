@@ -365,7 +365,13 @@ does it at once (`TakeDown`: the space goes, every bone drops, and nothing happe
 
 **Clicks** (`PedestalInteraction`, first in `RightClickAction`'s chain after the puzzles, on the plinth or into the space): a part goes in its place and
 the first locks the pedestal to its dinosaur; crouched, everything comes out, into the inventory or at the feet. A client only claims
-the click. A refusal is a toast. The knock is `BlockSounds.InsertWoodGroup`, the dust `PedestalDust`.
+the click. A refusal is a toast. The knock is `BlockSounds.InsertWoodGroup`, the dust `PedestalDust`. The click that sets the last
+part also plays `SfxLibrary.MuseumCompleteGroup` from the deciding side, so everybody near hears it once, and loading or emptying a
+pedestal plays nothing.
+
+**Whether a part fits** is one rule, `Pedestal.RefusalOf` (wrong pedestal, another dinosaur on it, or that part already in), read by
+the click, by the preview of the part in hand (`PedestalInteraction.PartInHand`: the main hand's, else the offhand's) and by the
+crosshair: while the aim is on a pedestal that would refuse it, the hit marker's red X stands (`RefusesAim`, not while crouched).
 
 **The dinosaurs** are `data/fossils/<name>.json` (`FossilRegistry`, `FossilSkeleton`): `saveId`, `name`, its `pedestal`, the skeleton `model` in
 `models/entity` with where it stands (`at`, `yaw`), and up to 14 `parts`, items each named as its group in the model. Never reorder the

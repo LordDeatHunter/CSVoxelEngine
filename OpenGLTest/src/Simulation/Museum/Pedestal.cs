@@ -17,6 +17,17 @@ public readonly record struct Pedestal(BlockType Type, Vector3 Anchor, int Facin
     /// <summary>Whether it is the same pedestal, whatever stands on it.</summary>
     public bool IsSameAs(Pedestal other) => Anchor == other.Anchor && Type == other.Type && Facing == other.Facing;
 
+    /// <summary>Why the fossil part <paramref name="part"/> cannot go on it, in words for the player, or null when it can.
+    /// The one rule for the click, the preview and the crosshair's X.</summary>
+    public string? RefusalOf(ushort part)
+    {
+        var skeleton = FossilRegistry.OfPart(part)!;
+        if (skeleton.PedestalId != Type.Id) return $"This bone goes on a {BlockType.ById[skeleton.PedestalId]!.DisplayName}";
+        if (Skeleton == null) return null;
+        if (Skeleton != skeleton) return $"This pedestal holds a {Skeleton.Name}";
+        return (Bones & skeleton.BitOf(part)) != 0 ? "This bone is already in its place" : null;
+    }
+
     /// <summary>The items on it, one for each part.</summary>
     public List<ushort> Parts()
     {
