@@ -59,6 +59,7 @@ public sealed class LivestockTests
         Assert.Equal([Biome.Forest, Biome.Steppe], HomesOf(WildlifeKind.Cow, highland: false).Order());
         Assert.Equal([Biome.Frozen], HomesOf(WildlifeKind.Buffalo, highland: false));
         Assert.Equal([Biome.Taiga], HomesOf(WildlifeKind.MountainGoat, highland: false));
+        Assert.Equal([Biome.Taiga], HomesOf(WildlifeKind.Moose, highland: false));
         Assert.True(HomesOf(WildlifeKind.MountainGoat, highland: true).Length > 1);
     }
 
@@ -200,6 +201,42 @@ public sealed class LivestockTests
         var gored = culprit.DamageTaken;
         Run(manager, chunks, [culprit, bystander], 6f);
         Assert.Equal(gored, culprit.DamageTaken);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ACrowdedMooseWarnsAndChargesOnlyWhoeverStays(bool backsOff)
+    {
+        var (manager, animal) = Wild(Boar.MooseName);
+        var moose = Assert.IsType<Boar>(animal);
+        var chunks = Ground();
+        var player = PlayerAt(8f + WildlifeConfig.MooseCrowdRangeBlocks - 0.5f, 8f);
+
+        Run(manager, chunks, [player], 0.3f);
+        Assert.True(moose.IsProvoked);
+        Assert.True(moose.Animation.IsPlaying(Boar.ThreatClip));
+        Assert.Equal(0, player.DamageTaken);
+
+        if (backsOff) player.Eye += new Vector3(WildlifeConfig.MooseCrowdRangeBlocks + 4f, 0f, 0f);
+        Run(manager, chunks, [player], 5f);
+        Assert.Equal(backsOff, player.DamageTaken == 0);
+        Assert.Equal(backsOff, !moose.IsProvoked);
+    }
+
+    [Fact]
+    public void ABlowDuringTheWarningIsNotLetOff()
+    {
+        var (manager, animal) = Wild(Boar.MooseName);
+        var chunks = Ground();
+        var player = PlayerAt(8f + WildlifeConfig.MooseCrowdRangeBlocks - 0.5f, 8f);
+
+        Run(manager, chunks, [player], 0.3f);
+        animal.Resent(player.Eye);
+        player.Eye += new Vector3(WildlifeConfig.MooseCrowdRangeBlocks + 2f, 0f, 0f);
+        Run(manager, chunks, [player], 6f);
+
+        Assert.True(player.DamageTaken > 0, "it let off somebody who hurt it");
     }
 
     [Fact]

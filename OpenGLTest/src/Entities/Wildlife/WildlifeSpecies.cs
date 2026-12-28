@@ -89,6 +89,7 @@ public enum WildlifeKind : byte
     TRex = 76,
     BrownBear = 77,
     PolarBear = 78,
+    Moose = 79,
 }
 
 /// <summary>
@@ -231,6 +232,7 @@ public static class WildlifeSpecies
         new(TRex.EntityName, (t, p, s) => new TRex(t, p, s), TRex.ValidateContent, TRexConfig.Height, TRexConfig.HalfExtent),
         BearKin(Bear.BrownName, WildlifeKind.BrownBear),
         BearKin(Bear.PolarName, WildlifeKind.PolarBear),
+        Charger(Boar.MooseName, WildlifeKind.Moose, WildlifeConfig.MooseGroupMin, WildlifeConfig.MooseGroupMax),
     ];
 
     private static WildlifeSpeciesInfo BearKin(string name, WildlifeKind kind) =>

@@ -76,6 +76,7 @@ public static class WildlifeSpawnRules
         new(WildlifeKind.MountainGoat, WildlifeConfig.GoatTaigaSpawnWeight, [Biome.Taiga]),
         new(WildlifeKind.Cow, WildlifeConfig.CowSpawnWeight, [Biome.Forest, Biome.Steppe]),
         new(WildlifeKind.Buffalo, WildlifeConfig.BuffaloSpawnWeight, [Biome.Frozen]),
+        new(WildlifeKind.Moose, WildlifeConfig.MooseSpawnWeight, [Biome.Taiga]),
         new(WildlifeKind.SnowHare, WildlifeConfig.HareSpawnWeight, [Biome.Taiga, Biome.Frozen], Highland: true),
         new(WildlifeKind.Penguin, WildlifeConfig.PenguinSpawnWeight, [Biome.Frozen], NearWater: true),
         // The camel roams the whole desert sparsely and gathers by its water (an oasis): two rules of one species,

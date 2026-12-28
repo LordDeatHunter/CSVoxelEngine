@@ -1500,6 +1500,54 @@ def _(i, k):
     return patch("", [grumble([5, 2, 1][i], 0, -8, 0), second], seed=1251 + i, master=[hp(45), rev(0.16, 0.08, 280)])
 
 
+# A moose croaks: a short, hollow "ough" through a very long nose, said again and again. The boar's recorded throat once more,
+# higher than the buffalo's and through a nose that rings at 330 and 900 Hz; only the long call is a throat of its own
+MOOSE_NOSE = {"type": "formant", "shift_semitones": 0, "mix": 0.6, "bands": [{"hz": 330, "q": 2.5, "gain_db": 4},
+                                                                          {"hz": 900, "q": 3, "gain_db": -3}, {"hz": 2100, "q": 3, "gain_db": -12}]}
+
+
+def ough(at, clip, down, ms, gain):
+    amp = env([(0, 0), (18, 1), (ms * 0.45, 0.8), (ms, 0)], "linear")
+    return L(f"ough{at}", {"type": "sample", "file": f"../../OpenGLTest/assets/sfx/dire_boar_ambient_{clip}.wav", "pitch_semitones": down},
+             amp, gain, [shaper(4), MOOSE_NOSE, lp(2400)], start=at)
+
+
+@group("moose_hit", 3, -17)
+def _(i, k):
+    # Struck: one hard croak and the wind knocked out of it
+    return patch("", [ough(0, [5, 3, 1][i], -4 + k, 420, 0), snort_out(190 + 20 * i, 240, -9)], seed=1261 + i,
+                 master=[hp(50), rev(0.16, 0.08, 260)])
+
+
+@group("moose_death", 2, -16)
+def _(i, k):
+    down = 1650 + 60 * i
+    return patch("", [ough(0, 5 - i, -4, 460, 0)] + moo(420, 150 + 8 * k, 1050, -14, peak=1, id="moan") + [
+        ough(480, 2 + i, -7, 950, -2), snort_out(560, 850, -9),
+        thud(150, 240, -1, "fall", start=down), L("fallslap", noise("pink"), env([(0, 1), (60, 0)]), -8, [bp(480, 0.8)], start=down),
+        # The rack strikes the ground after the body
+        L("rack", modal("wood", 0.7, 0.5, 0.3), None, -12, start=down + 90)], seed=1271 + i, master=[hp(45), rev(0.2, 0.1, 380)])
+
+
+@group("moose_ambient", 3, -21)
+def _(i, k):
+    # Two croaks, three quick ones, or the long rising call that carries through the wood
+    if i == 2:
+        # The boar's throat breaks up under the call, or it reads as one pure tone
+        return patch("", moo(0, 212, 1700, -4, peak=4, id="call") + [ough(40, 2, -6, 900, -1), ough(800, 4, -7, 800, -4), snort_out(200, 1300, -10)], seed=1283, master=[hp(70), rev(0.4, 0.16, 700)])
+    calls = [[(0, 5), (760, 2)], [(0, 1), (520, 5), (1040, 3)]][i]
+    return patch("", [ough(at, clip, -5, 400, -2 * n) for n, (at, clip) in enumerate(calls)], seed=1281 + i,
+                 master=[hp(55), rev(0.34, 0.13, 600)])
+
+
+@group("moose_threat", 2, -18)
+def _(i, k):
+    # The warning: a blast through the nose, a growl under it, and the forefoot tearing at the ground (0.52 and 0.98 s)
+    scrape = lambda at: L(f"scrape{at}", noise("pink"), env([(0, 0), (60, 1), (210, 0)]), -9, [bp(620, 0.7), flutter(60, 9)], start=at)
+    return patch("", [snort_out(60, 420, -2), ough(90, [1, 4][i], -8, 900, 0), scrape(430), scrape(890)], seed=1291 + i,
+                 master=[hp(45), rev(0.16, 0.08, 280)])
+
+
 @group("milk_squirt", 3, -23)
 def _(i, k):
     # One pull: a thin jet hissing against the pail's side and into what is in it already

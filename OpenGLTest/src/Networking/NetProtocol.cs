@@ -881,8 +881,9 @@ public static class NetFraming
     /// list of clips, and a mark kind of its own (<see cref="Entities.GardenMobs.GardenMarkKind.Topple"/>); an older client would
     /// play the wrong ones.
     /// 272: the bears (<see cref="NetEntityKind.BrownBear"/>, <see cref="NetEntityKind.PolarBear"/>) join the wildlife kinds;
-    /// an older client would drop them.</summary>
-    public const int ProtocolVersion = 272;
+    /// an older client would drop them.
+    /// 273: the moose (<see cref="NetEntityKind.Moose"/>) joins the wildlife kinds; an older client would drop it.</summary>
+    public const int ProtocolVersion = 273;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

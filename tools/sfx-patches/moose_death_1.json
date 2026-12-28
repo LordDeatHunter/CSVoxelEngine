@@ -1,0 +1,718 @@
+{
+  "name": "moose_death_1",
+  "seed": 1271,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "ough0",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_5.wav",
+        "pitch_semitones": -4
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        },
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.6,
+          "bands": [
+            {
+              "hz": 330,
+              "q": 2.5,
+              "gain_db": 4
+            },
+            {
+              "hz": 900,
+              "q": 3,
+              "gain_db": -3
+            },
+            {
+              "hz": 2100,
+              "q": 3,
+              "gain_db": -12
+            }
+          ]
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 2400,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            18,
+            1
+          ],
+          [
+            207.0,
+            0.8
+          ],
+          [
+            460,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "moan420_0",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 9,
+            "depth": 1.5
+          },
+          "base": 150.0
+        },
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              -5
+            ],
+            [
+              210.0,
+              -1
+            ],
+            [
+              525.0,
+              1
+            ],
+            [
+              840.0,
+              0
+            ],
+            [
+              1050,
+              -7
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": -14,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        },
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.85,
+          "bands": [
+            {
+              "hz": 230,
+              "q": 1.6,
+              "gain_db": 3
+            },
+            {
+              "hz": 640,
+              "q": 2.2,
+              "gain_db": 0
+            },
+            {
+              "hz": 1150,
+              "q": 3,
+              "gain_db": -8
+            },
+            {
+              "hz": 2400,
+              "q": 4,
+              "gain_db": -16
+            }
+          ]
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 1200,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 17,
+              "depth": 2.5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            157.5,
+            0.5
+          ],
+          [
+            420.0,
+            1
+          ],
+          [
+            787.5,
+            0.75
+          ],
+          [
+            1050,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 420,
+      "seed": 5
+    },
+    {
+      "id": "moan420_1",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 9,
+            "depth": 1.5
+          },
+          "base": 150.0
+        },
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              -4.82
+            ],
+            [
+              210.0,
+              -0.8200000000000001
+            ],
+            [
+              525.0,
+              1.18
+            ],
+            [
+              840.0,
+              0.18
+            ],
+            [
+              1050,
+              -6.82
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": -19,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        },
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.85,
+          "bands": [
+            {
+              "hz": 230,
+              "q": 1.6,
+              "gain_db": 3
+            },
+            {
+              "hz": 640,
+              "q": 2.2,
+              "gain_db": 0
+            },
+            {
+              "hz": 1150,
+              "q": 3,
+              "gain_db": -8
+            },
+            {
+              "hz": 2400,
+              "q": 4,
+              "gain_db": -16
+            }
+          ]
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 1200,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 17,
+              "depth": 2.5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            157.5,
+            0.5
+          ],
+          [
+            420.0,
+            1
+          ],
+          [
+            787.5,
+            0.75
+          ],
+          [
+            1050,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 420,
+      "seed": 6
+    },
+    {
+      "id": "moan420_2",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 9,
+            "depth": 1.5
+          },
+          "base": 150.0
+        },
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              -17
+            ],
+            [
+              210.0,
+              -13
+            ],
+            [
+              525.0,
+              -11
+            ],
+            [
+              840.0,
+              -12
+            ],
+            [
+              1050,
+              -19
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": -23,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        },
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.85,
+          "bands": [
+            {
+              "hz": 230,
+              "q": 1.6,
+              "gain_db": 3
+            },
+            {
+              "hz": 640,
+              "q": 2.2,
+              "gain_db": 0
+            },
+            {
+              "hz": 1150,
+              "q": 3,
+              "gain_db": -8
+            },
+            {
+              "hz": 2400,
+              "q": 4,
+              "gain_db": -16
+            }
+          ]
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 1200,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 17,
+              "depth": 2.5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            157.5,
+            0.5
+          ],
+          [
+            420.0,
+            1
+          ],
+          [
+            787.5,
+            0.75
+          ],
+          [
+            1050,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 420,
+      "seed": 7
+    },
+    {
+      "id": "moan420_air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -28,
+      "fx": [
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.85,
+          "bands": [
+            {
+              "hz": 230,
+              "q": 1.6,
+              "gain_db": 3
+            },
+            {
+              "hz": 640,
+              "q": 2.2,
+              "gain_db": 0
+            },
+            {
+              "hz": 1150,
+              "q": 3,
+              "gain_db": -8
+            },
+            {
+              "hz": 2400,
+              "q": 4,
+              "gain_db": -16
+            }
+          ]
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 1800,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            157.5,
+            0.5
+          ],
+          [
+            420.0,
+            1
+          ],
+          [
+            787.5,
+            0.75
+          ],
+          [
+            1050,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 420
+    },
+    {
+      "id": "ough480",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_2.wav",
+        "pitch_semitones": -7
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        },
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.6,
+          "bands": [
+            {
+              "hz": 330,
+              "q": 2.5,
+              "gain_db": 4
+            },
+            {
+              "hz": 900,
+              "q": 3,
+              "gain_db": -3
+            },
+            {
+              "hz": 2100,
+              "q": 3,
+              "gain_db": -12
+            }
+          ]
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 2400,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            18,
+            1
+          ],
+          [
+            427.5,
+            0.8
+          ],
+          [
+            950,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 480
+    },
+    {
+      "id": "snort560",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 780,
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 34,
+              "depth": 11
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            25,
+            1
+          ],
+          [
+            425.0,
+            0.5
+          ],
+          [
+            850,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 560
+    },
+    {
+      "id": "fall",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 150,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            240,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 1650
+    },
+    {
+      "id": "fallslap",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 480,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 1650
+    },
+    {
+      "id": "rack",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.7,
+        "damping": 0.3,
+        "mode_count": 24,
+        "strike": {
+          "hardness": 0.5,
+          "position": 0.28
+        }
+      },
+      "gain_db": -12,
+      "fx": [],
+      "start_ms": 1740
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 45,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.2,
+        "decay_ms": 380,
+        "mix": 0.1,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -16,
+      "peak_db": -1
+    }
+  }
+}

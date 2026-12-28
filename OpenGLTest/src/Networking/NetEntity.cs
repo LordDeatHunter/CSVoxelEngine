@@ -113,6 +113,9 @@ public enum NetEntityKind : byte
     BrownBear = 205,
     PolarBear = 206,
 
+    /// <summary>The taiga's moose (protocol 273).</summary>
+    Moose = 207,
+
     // The crawlers
     Spider = 64,
     SpiderBroodmother = 65,

@@ -284,6 +284,11 @@
       "light": 4,
       "void": 4
     },
+    "mob/moose": {
+      "earth": 12,
+      "growth": 8,
+      "blood": 4
+    },
     "mob/moss_boar": {
       "growth": 12,
       "blood": 8,
