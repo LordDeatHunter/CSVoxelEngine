@@ -730,9 +730,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GroundWave.cs          # GL-free: a garden boss's shockwave as a ring (or a sector of one) of raised blocks, its crest at the strike radius
         HeavedBlock.cs         # one heaving block: its cell center, block, biome tint, start, height, seconds, tremble flag, wave
     Platform/                  # Silk.NET window and input setup
+      DisplayMode.cs           # puts the live window into Windowed, Borderless or Fullscreen on its monitor, through GLFW
       InputManager.cs          # keyboard/mouse context
       Relaunch.cs              # starts the game again after a renderer change
-      WindowManager.cs         # Silk.NET window setup, for OpenGL or Vulkan
+      WindowManager.cs         # Silk.NET window setup, for OpenGL or Vulkan, and applying the picked mode and resolution
       WindowIcon.cs            # the window's title bar and taskbar icon: the iron pickaxe sprite upscaled to 256 px, set on Load
     Player/                    # the player: camera, physics, water phases, body probes, health,
                                #   fall tracking, the rig and model (its posing components live in Posing/),

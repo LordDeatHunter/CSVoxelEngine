@@ -12,7 +12,7 @@ namespace VoxelEngine.Rendering.Overlays.Menus;
 /// The settings page the main menu and the pause menu share: a framed panel with the tab strip under the title and
 /// the shown tab's two columns of section cards (<see cref="SettingsLayout"/>), each row its label in the body font,
 /// its control (a sliding switch, a slider track with an amber fill and a knob, the option arrows either side of the
-/// value, or a button) and its value, then BACK. Built by <see cref="MenuRenderer"/>; render thread only.
+/// value, or a button) and its value, then BACK. A disabled options row is grayed, with the reason in its value column. Built by <see cref="MenuRenderer"/>; render thread only.
 /// </summary>
 internal sealed class SettingsPageRenderer(UIRenderer ui)
 {
@@ -67,10 +67,12 @@ internal sealed class SettingsPageRenderer(UIRenderer ui)
     {
         var def = SettingsRows.All[row];
         var rect = SettingsLayout.RowRect(row, screen);
-        if (ui.IsHovered(rect.Center, rect.Size))
+        var disabled = (def as OptionsRow)?.Disabled?.Invoke();
+        if (disabled == null && ui.IsHovered(rect.Center, rect.Size))
             ui.DrawRect(rect.Center, rect.Size, new Rgba(255, 255, 255, 14));
         var label = ui.FitLine(def.Label, ui.CountScale, SettingsLayout.LabelWidth);
-        ui.DrawTextCenteredY(label.Text, SettingsLayout.LabelLeft(row, screen), rect.Center.Y, label.Scale, Rgba.White);
+        ui.DrawTextCenteredY(label.Text, SettingsLayout.LabelLeft(row, screen), rect.Center.Y, label.Scale,
+            disabled == null ? Rgba.White : TextDim);
 
         switch (def)
         {
@@ -85,6 +87,13 @@ internal sealed class SettingsPageRenderer(UIRenderer ui)
             case ButtonRow button:
                 ui.Bevel.Button(SettingsLayout.ButtonRect(row, screen), button.Text, true, SlotBorderColor);
                 DrawValue(row, screen, SettingsRows.FormatValue(def));
+                break;
+            case OptionsRow when disabled != null:
+                // The Resolution row names the size the window has instead of the one picked for Windowed
+                DrawOptions(row, screen, ReferenceEquals(def, SettingsRows.ResolutionRow)
+                    ? $"{ui.FramebufferSize.X:0}x{ui.FramebufferSize.Y:0}"
+                    : SettingsRows.FormatValue(def), enabled: false);
+                DrawValue(row, screen, disabled);
                 break;
             case OptionsRow:
                 // The GUI Scale row names the effective scale (this frame's Begin scale) while capped.
@@ -113,15 +122,22 @@ internal sealed class SettingsPageRenderer(UIRenderer ui)
         ui.Bevel.Slider(SettingsLayout.TrackRect(row, screen), fraction, SettingsLayout.KnobSize, active);
     }
 
-    // An options row: the previous and next arrows at the control's ends and the value between them
-    private void DrawOptions(int row, Vector2 screen, string value)
+    // An options row: the previous and next arrows at the control's ends and the value between them, all chalky and dim
+    // while it is disabled
+    private void DrawOptions(int row, Vector2 screen, string value, bool enabled = true)
     {
         var (previous, next) = SettingsLayout.ArrowRects(row, screen);
-        ui.Bevel.Chip(previous, "<", false);
-        ui.Bevel.Chip(next, ">", false);
+        DrawArrow(previous, "<", enabled);
+        DrawArrow(next, ">", enabled);
         var control = SettingsLayout.ControlRect(row, screen);
         var fitted = ui.FitLine(value, ui.CountScale, control.Size.X - 2f * (SettingsLayout.ArrowSize + Space.Sm));
-        ui.DrawTextMiddle(fitted.Text, control.Center, fitted.Scale, Rgba.White);
+        ui.DrawTextMiddle(fitted.Text, control.Center, fitted.Scale, enabled ? Rgba.White : TextDim);
+    }
+
+    private void DrawArrow(UiRect rect, string label, bool enabled)
+    {
+        if (enabled) ui.Bevel.Chip(rect, label, false);
+        else ui.Bevel.Button(rect, label, false, SlotBorderColor);
     }
 
     private void DrawValue(int row, Vector2 screen, string text)

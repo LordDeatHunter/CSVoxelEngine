@@ -768,7 +768,9 @@ public static class Program
 
     private static void OnFramebufferResize(Vector2D<int> size)
     {
-        renderManager.SetViewport(size);
+        // A minimized window has no size: the targets keep the one it comes back to. And the window takes its mode before
+        // the renderer, which starts at the window's size, is there.
+        if (size is { X: > 0, Y: > 0 }) renderManager?.SetViewport(size);
     }
 
     private static void OnClosing()

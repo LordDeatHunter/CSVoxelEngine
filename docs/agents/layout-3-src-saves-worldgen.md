@@ -91,6 +91,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       GraphicsOptions.cs       # every option a preset sets, as one comparable record
       GraphicsPreset.cs        # Low, Medium, High, Ultra
       RendererKind.cs          # OpenGl or Vulkan
+      WindowMode.cs            # Windowed, Borderless or Fullscreen
       RendererChoice.cs        # which renderer a start uses: VOXEL_RENDERER, the setting, the fallback to OpenGL
       RenderScales.cs          # the Render Scale levels (Auto, then 50%..100%) and the render length at a scale
       ShadowQualities.cs       # the Shadow Quality levels (Low: near cascade only; Medium: the far map reused longer; High);

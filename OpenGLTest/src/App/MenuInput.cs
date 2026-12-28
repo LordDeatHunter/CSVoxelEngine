@@ -1,7 +1,6 @@
 using System;
 using System.Numerics;
 using Silk.NET.Input;
-using Silk.NET.Maths;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Graphics.Vulkan;
 using VoxelEngine.Platform;
@@ -13,7 +12,7 @@ using VoxelEngine.UI.Menus;
 
 namespace VoxelEngine.App;
 
-/// <summary>The pause menu's and the shared settings page's input: opening and paging the pause menu, settings clicks and slider drags on either menu, and applying the window-level settings (VSync, size, frame cap) and the leaf style when they change. Owned by Program; main thread only.</summary>
+/// <summary>The pause menu's and the shared settings page's input: opening and paging the pause menu, settings clicks and slider drags on either menu, and applying the window-level settings (VSync, mode, size, frame cap) and the leaf style when they change. Owned by Program; main thread only.</summary>
 internal sealed class MenuInput
 {
     private readonly WindowManager windowManager;
@@ -27,6 +26,7 @@ internal sealed class MenuInput
     private readonly ArcanaInput arcanaInput;
     private readonly WaystoneInput waystoneInput;
     private bool appliedVSync;
+    private WindowMode appliedMode;
     private int appliedResolution = -1;
     private int appliedMaxFps = -1;
 
@@ -82,7 +82,7 @@ internal sealed class MenuInput
     }
 
     /// <summary>
-    /// Applies the window-level settings when they changed (VSync, size, frame cap) and the leaf
+    /// Applies the window-level settings when they changed (VSync, mode, size, frame cap) and the leaf
     /// style (<see cref="SyncLeafStyle"/>); everything else is read live by the engine. Cached so
     /// the window is only touched on change.
     /// </summary>
@@ -92,6 +92,7 @@ internal sealed class MenuInput
         if (appliedResolution < 0)
         {
             appliedVSync = renderManager.VSync;
+            appliedMode = GameSettings.WindowMode;
             appliedResolution = GameSettings.ResolutionIndex;
             appliedMaxFps = GameSettings.MaxFpsIndex;
         }
@@ -100,12 +101,14 @@ internal sealed class MenuInput
             appliedVSync = GameSettings.VSync;
             renderManager.VSync = appliedVSync;
         }
-        if (GameSettings.ResolutionIndex != appliedResolution)
+        if (GameSettings.WindowMode != appliedMode || GameSettings.ResolutionIndex != appliedResolution)
         {
+            windowManager.ApplyDisplay();
+            // Read back: a mode the desktop refused is Windowed by now
+            appliedMode = GameSettings.WindowMode;
             appliedResolution = GameSettings.ResolutionIndex;
-            var (w, h) = GameSettings.Resolutions[
-                Math.Clamp(appliedResolution, 0, GameSettings.Resolutions.Length - 1)];
-            windowManager.Window.Size = new Vector2D<int>(w, h);
+            // A swap interval may not outlive a change into or out of fullscreen
+            renderManager.VSync = appliedVSync;
         }
 
         if (GameSettings.MaxFpsIndex == appliedMaxFps) return;

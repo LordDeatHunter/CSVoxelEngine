@@ -27,6 +27,9 @@ public static class GameSettings
     /// <summary>The renderer the next start uses; the one running is <see cref="RendererChoice.Running"/>.</summary>
     public static RendererKind Renderer { get; set; }
     public static bool VSync { get; set; }
+    /// <summary>How the game sits on its monitor; applied by <c>MenuInput.SyncWindowSettings</c>.</summary>
+    public static WindowMode WindowMode { get; set; }
+    /// <summary>The size of a Windowed window, kept while another <see cref="WindowMode"/> is picked.</summary>
     public static int ResolutionIndex { get; set; }
     /// <summary>The GUI Scale row's pick: 0 = Auto, 1.. index <see cref="GuiScales"/> (1-based).</summary>
     public static int GuiScaleIndex { get; set; }
@@ -222,6 +225,7 @@ public static class GameSettings
     {
         Renderer = RendererKind.OpenGl;
         VSync = false;
+        WindowMode = WindowMode.Windowed;
         ResolutionIndex = 2;
         GuiScaleIndex = 0;
         MaxFpsIndex = 0;
@@ -269,6 +273,7 @@ public static class GameSettings
         // By name, so a renderer this build does not know leaves the default
         if (Enum.TryParse<RendererKind>(dto.Renderer, out var renderer) && Enum.IsDefined(renderer)) Renderer = renderer;
         if (dto.VSync is { } vSync) VSync = vSync;
+        if (Enum.TryParse<WindowMode>(dto.WindowMode, out var windowMode) && Enum.IsDefined(windowMode)) WindowMode = windowMode;
         if (dto.ResolutionIndex is { } resolution) ResolutionIndex = Math.Clamp(resolution, 0, Resolutions.Length - 1);
         // Length, not Length - 1: index 0 is Auto and the fixed entries are 1..Length.
         if (dto.GuiScaleIndex is { } guiScale) GuiScaleIndex = Math.Clamp(guiScale, 0, GuiScales.Length);
@@ -341,6 +346,7 @@ public static class GameSettings
         {
             Renderer = Renderer.ToString(),
             VSync = VSync,
+            WindowMode = WindowMode.ToString(),
             ResolutionIndex = ResolutionIndex,
             GuiScaleIndex = GuiScaleIndex,
             MaxFpsIndex = MaxFpsIndex,
@@ -404,6 +410,7 @@ public static class GameSettings
     {
         public string? Renderer { get; set; }
         public bool? VSync { get; set; }
+        public string? WindowMode { get; set; }
         public int? ResolutionIndex { get; set; }
         public int? GuiScaleIndex { get; set; }
         public int? MaxFpsIndex { get; set; }
