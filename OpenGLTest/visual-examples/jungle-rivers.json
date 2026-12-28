@@ -7,6 +7,7 @@
   //    of one flower each
   //  trunk: a jungle giant's foot, plank buttresses stepping down from the trunk
   //  mud_shore: the broad mud on the inside of a bend, taro and reeds in patches on it
+  //  deep_mud: a darker, glossier pit of deep mud in the shore at (197, 4, -8314), with firm mud all round it
   //  ford: forty blocks of one-deep water at z -8386, from x 204 to 247, with mud on the far shore; ford_in stands in it
   //  border: the dense jungle on the near side, thinning out over a frayed line to the open country across the river
   "steps": [
@@ -24,10 +25,13 @@
     { "op": "teleport", "pos": [160.5, 14.5, -8298.5], "yaw": -130, "pitch": -18 },
     { "op": "wait", "seconds": 15 },
     { "op": "screenshot", "name": "mud_shore", "hideHud": true },
+    { "op": "teleport", "pos": [204.5, 10.5, -8305.5], "yaw": -131, "pitch": -28 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "deep_mud", "hideHud": true },
     { "op": "teleport", "pos": [196.5, 9.5, -8380.5], "yaw": -5, "pitch": -14 },
     { "op": "wait", "seconds": 6 },
     { "op": "screenshot", "name": "ford", "hideHud": true },
-    { "op": "teleport", "pos": [226.5, 1.7, -8386.5], "yaw": 0, "pitch": -4 },
+    { "op": "teleport", "pos": [226.5, 5.7, -8386.5], "yaw": 0, "pitch": -4 },
     { "op": "wait", "seconds": 3 },
     { "op": "screenshot", "name": "ford_in", "hideHud": true },
     { "op": "teleport", "pos": [540.5, 66.5, -8340.5], "yaw": -48, "pitch": -34 },

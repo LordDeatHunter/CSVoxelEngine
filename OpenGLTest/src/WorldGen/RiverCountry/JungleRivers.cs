@@ -80,9 +80,10 @@ internal static class JungleRivers
 
     private static float Node(int gx, int gz) => NodeCache.GetOrAdd((gx, gz), BuildNodeFor);
 
-    /// <summary>One node of the weight: the province noise times the jungle climate's share, off the sea cliffs and the
-    /// spawn clearing. It reads noises only, never a height nor a relief mask, which read it in turn (<see cref="ReliefKept"/>). The sea is not tested, so a river keeps its weight down
-    /// to its mouth.</summary>
+    /// <summary>One node of the weight: the province noise times the jungle climate's share, off the sea cliffs, the spawn
+    /// clearing and the volcanic province, whose fissures would drain a low bank. It reads noises only, never a height nor a
+    /// relief mask, which read it in turn (<see cref="ReliefKept"/>). The sea is not tested, so a river keeps its weight
+    /// down to its mouth.</summary>
     private static float BuildNode((int X, int Z) node)
     {
         const int size = 1 << RiverCountryConfig.GridShift;
@@ -95,6 +96,8 @@ internal static class JungleRivers
             BiomeClassifier.JungleOf(temperature, humidity));
         if (climate <= 0f) return 0f;
         var clear = TerrainRelief.DynamicSpawnClear(x, z);
+        if (clear <= 0f) return 0f;
+        clear *= 1f - MathUtils.SmoothStep(0f, RiverCountryConfig.VolcanicGone, BiomeClassifier.VolcanicProvince(x, z, 0f));
         if (clear <= 0f) return 0f;
 
         var ocean = BiomeClassifier.FoldedOceanWeight(x, z, out _, out _, out _);

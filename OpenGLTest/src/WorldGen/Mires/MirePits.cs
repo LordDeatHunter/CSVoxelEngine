@@ -13,6 +13,7 @@ using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Monoliths;
 using VoxelEngine.WorldGen.Ranges;
+using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Shapes;
 using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Structures;
@@ -139,7 +140,7 @@ public static class MirePits
         if (roll >= ChanceIn(TerrainGenerator.BiomeAt(x0 + middle, z0 + middle))) return null;
         var column = ColumnCache.Get(chunkX, chunkZ);
         for (var attempt = 0; attempt < MirePitConfig.Tries; attempt++)
-            if (BuildAt(column, x0, z0, SplitMix64.Mix(h + (ulong)attempt + 1)) is { } pit) return pit;
+            if (BuildAt(column, x0, z0, roll, SplitMix64.Mix(h + (ulong)attempt + 1)) is { } pit) return pit;
         return null;
     }
 
@@ -152,7 +153,7 @@ public static class MirePits
         _ => 0f,
     };
 
-    private static MirePit? BuildAt(ColumnData column, int x0, int z0, ulong h)
+    private static MirePit? BuildAt(ColumnData column, int x0, int z0, float roll, ulong h)
     {
         var desert = column.Biomes[VoxelCoords.ColumnIndex(Chunk.Size / 2, Chunk.Size / 2)] == Biome.Desert;
         var radius = desert
@@ -167,7 +168,7 @@ public static class MirePits
         var biome = column.Biomes[middle];
         var (x, z) = (x0 + mx, z0 + mz);
         if (ChanceIn(biome) <= 0f || biome == Biome.Desert != desert || level >= TerrainGenerator.MountainRockHeight
-            || !IsMuddy(biome, x, z)) return null;
+            || !IsMuddy(biome, x, z, column.RiverGround?[middle] ?? RiverGround.None, roll)) return null;
 
         var depths = Patch(column, x0, z0, mx, mz, level, radius, new LobedOutline(h, 3, MirePitConfig.Lobing));
         if (depths == null || Crowded(x, z, (int)MathF.Ceiling(radius) + MirePitConfig.FeatureClearance, desert)) return null;
@@ -183,11 +184,14 @@ public static class MirePits
         return new MirePit(desert ? MireKind.Quicksand : MireKind.DeepMud, x, z, level, depths, reached, find);
     }
 
-    // Whether the ground there is what the biome's pits lie in: a swamp's and a jungle's mud, any other floor as it is
-    private static bool IsMuddy(Biome biome, int x, int z) => biome switch
+    // Whether the ground there is what the biome's pits lie in: a swamp's and a jungle's mud, any other floor as it is. A mud
+    // shore of the jungle's rivers takes one for fewer of the chunk column's rolls, so a river is reached on foot, and its
+    // grass above none
+    private static bool IsMuddy(Biome biome, int x, int z, RiverGround shore, float roll) => biome switch
     {
         Biome.Swamp => Wetland.SurfaceBlock(biome, x, z, TerrainGenerator.SurfaceBlock) == TerrainGenerator.MudBlock,
-        Biome.Jungle => JungleMud.IsMud(x, z),
+        Biome.Jungle => shore == RiverGround.None ? JungleMud.IsMud(x, z)
+            : shore == RiverGround.Mud && roll < MirePitConfig.RiverShoreChance,
         _ => true,
     };
 

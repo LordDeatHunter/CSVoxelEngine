@@ -35,7 +35,7 @@ A hot, soaked rainforest lowland, and a step up in danger from the forest: it is
 About half of the jungle is river country: a wide, winding river with side arms and small islands, open ground and far
 fewer trees, each of them thicker and taller, on buttress roots higher than you are.
 
-- **Crossing:** look for a **ford**, a stretch where the water is one block deep. The shores are mud, broadest on the inside of a bend.
+- **Crossing:** look for a **ford**, a stretch where the water is one block deep. The shores are mud, broadest on the inside of a bend. Here and there a darker, glossier spot of it is [deep mud](/game/blocks/deep_mud): walk round it.
 - **Flowers** grow in drifts of one kind: orange **fire lilies**, pink **river orchids** and **blue ginger**. Steep three orchids into [orchid tea](/game/items/orchid_tea).
 - **Taro** grows on the mud. Its [root](/game/items/taro_root) is food once [roasted](/game/items/roasted_taro).
 - **Water hyacinths** and lily pads float at the edges, reeds stand in the shallows, and mossy hollow logs lie on the banks.

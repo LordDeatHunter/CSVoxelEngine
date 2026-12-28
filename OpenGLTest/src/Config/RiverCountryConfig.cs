@@ -27,6 +27,9 @@ public static class RiverCountryConfig
     public const float ProvinceRagged = 0.12f;
     public const float JungleShareStart = 0.02f;
     public const float JungleShareEnd = 0.45f;
+    /// <summary>The volcanic province weight no river country is left at: under the biome's own
+    /// <see cref="WorldGenerationConfig.VolcanicClassifyThreshold"/>, so none reaches the scorched land.</summary>
+    public const float VolcanicGone = 0.35f;
     public const float ReliefGone = 0.4f;
     // The weight is a grid of nodes 2^GridShift blocks apart, blended between them
     public const int GridShift = 4;
