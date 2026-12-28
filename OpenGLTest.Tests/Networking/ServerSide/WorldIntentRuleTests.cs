@@ -53,6 +53,8 @@ public sealed class WorldIntentRuleTests
             WorldIntent.UseCharge(Eye, direction, offhand: true),
             WorldIntent.HeavyCharge(Eye, direction, lowered: false),
             WorldIntent.HeavyCharge(Eye, direction, lowered: true),
+            WorldIntent.WhipLetGo(Eye, direction),
+            WorldIntent.AttackWith(Eye, direction, NetAttackKind.WhipLash, 0.4f),
             WorldIntent.HookStrike(Eye, direction),
             WorldIntent.SceneSkip(Eye, direction),
             WorldIntent.MapTeleport(Eye, direction, -1200, 77),

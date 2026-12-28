@@ -7,6 +7,7 @@ using VoxelEngine.Data;
 using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Particles;
 using VoxelEngine.Simulation.Maps;
+using VoxelEngine.Whips;
 
 namespace VoxelEngine.Items;
 
@@ -111,7 +112,8 @@ public static class ItemFactory
         PetrifiedForm? Petrified = null,
         bool? ToolsTab = null,
         bool Slays = false,
-        SipProfile? Sip = null);
+        SipProfile? Sip = null,
+        WhipProfile? Whip = null);
 
     /// <summary>
     /// Per-item code classes by file name. The factory consults these before the action mapping,

@@ -73,6 +73,7 @@ using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.Weather;
+using VoxelEngine.Whips;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Structures;
@@ -174,6 +175,9 @@ public class World
 
     // The glowing arcs behind swinging blades, the local player's and the remote players'; cosmetic
     private readonly SliceTrailSystem _sliceTrails = new();
+
+    /// <summary>The lashes of every whip in hand, the local player's and the remote ones'; fed outside server mode.</summary>
+    internal WhipLashes Whips { get; } = new();
 
     // Where edited chunks, the player and the entities are persisted; null = no
     // persistence (tests, VOXEL_SCRIPT runs, and the game until the menu attaches one)
@@ -1189,15 +1193,16 @@ public class World
     /// <summary>The slice trails behind the local and remote players' blade swings; fed outside server mode.</summary>
     internal SliceTrailSystem SliceTrails => _sliceTrails;
 
-    // Feeds the slice trails right after the remote players moved, from the same eye, look and back
+    // Feeds the slice trails and the whips' lashes right after the remote players moved, from the same eye, look and back
     // offset the held item is drawn with; cosmetic, so never on a server
-    private void UpdateSliceTrails()
+    private void UpdateHeldTrails(float deltaTime)
     {
         if (_serverMode)
             return;
         var held = LocalPlayer.HasHeld ? ItemRegistry.TryGet(LocalPlayer.HeldId) : null;
         _sliceTrails.Update(Now, Player, held, Camera.Position, Camera.PlayerYaw, Camera.Pitch,
             HeldItemPose.BackOffset(Camera.ShoulderBlend), _remotePlayers);
+        Whips.Update(deltaTime, this, held);
     }
 
     /// <summary>
@@ -1325,6 +1330,10 @@ public class World
     /// <summary>Lands one of <paramref name="player"/>'s sword swings (see
     /// <see cref="LeftClickAction.SwordFor"/>); public for the dedicated server.</summary>
     public int SwordFor(PlayerContext player, SwordSwing swing, float charge) => LeftClick.SwordFor(player, swing, charge);
+
+    /// <summary>Lands <paramref name="player"/>'s whip lash, let go at <paramref name="share"/> of its full hold (see
+    /// <see cref="WhipAttack.StrikeFor"/>); public for the dedicated server.</summary>
+    public bool WhipFor(PlayerContext player, float share) => LeftClick.Whip.StrikeFor(player, player.ViewDirection, share);
 
     /// <summary>Releases a throw of <paramref name="player"/>'s selected throwable (see
     /// <see cref="ThrowAction.ThrowFor"/>); public for the dedicated server.</summary>
@@ -1691,7 +1700,7 @@ public class World
         Railway.Riding.PinRemoteRiders(_remotePlayers);
         foreach (var remotePlayer in _remotePlayers)
             remotePlayer.Update(deltaTime, _chunkManager);
-        UpdateSliceTrails();
+        UpdateHeldTrails((float)deltaTime);
 
         // The purely cosmetic systems a client's own edits still feed (mining debris, leaf bursts
         // and the ambient leaf fall) run locally, or what WorldRenderer.Render draws would hang in
@@ -2042,7 +2051,7 @@ public class World
         Railway.Riding.PinRemoteRiders(_remotePlayers);
         for (var i = 0; i < _remotePlayers.Count; i++)
             _remotePlayers[i].Update(deltaTime, _chunkManager);
-        UpdateSliceTrails();
+        UpdateHeldTrails((float)deltaTime);
         FrameProfiler.End(ProfileSection.Entities);
 
         // Chunks that streamed in this frame hand over their water/air frontier, so a sea a

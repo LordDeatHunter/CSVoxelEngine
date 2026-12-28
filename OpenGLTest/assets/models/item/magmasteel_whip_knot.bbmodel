@@ -1,0 +1,484 @@
+{
+ "meta": {
+  "format_version": "4.0",
+  "model_format": "free",
+  "box_uv": false
+ },
+ "name": "magmasteel_whip_knot",
+ "resolution": {
+  "width": 32,
+  "height": 32
+ },
+ "textures": [
+  {
+   "id": "0",
+   "name": "magmasteel_whip_knot.png",
+   "source": "magmasteel_whip_knot.png",
+   "width": 32,
+   "height": 32,
+   "uv_width": 32,
+   "uv_height": 32,
+   "particle": false,
+   "use_as_default": false,
+   "render_mode": "default"
+  }
+ ],
+ "elements": [
+  {
+   "name": "box_1",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "from": [
+    -2.0,
+    -1,
+    -2.0
+   ],
+   "to": [
+    2.0,
+    1,
+    2.0
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "type": "cube",
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      4,
+      2
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      4,
+      0,
+      8,
+      2
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      8,
+      0,
+      12,
+      2
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      12,
+      0,
+      16,
+      2
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      16,
+      0,
+      20,
+      4
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      20,
+      0,
+      24,
+      4
+     ],
+     "texture": 0
+    }
+   },
+   "uuid": "77686970-0852-4000-8000-000000000001"
+  },
+  {
+   "name": "box_2",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "from": [
+    1.2,
+    -0.6,
+    -0.6
+   ],
+   "to": [
+    4.0,
+    0.6,
+    0.6
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "type": "cube",
+   "faces": {
+    "north": {
+     "uv": [
+      24,
+      0,
+      27,
+      1
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      27,
+      0,
+      28,
+      1
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      28,
+      0,
+      31,
+      1
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      31,
+      0,
+      32,
+      1
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      0,
+      4,
+      3,
+      5
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      3,
+      4,
+      6,
+      5
+     ],
+     "texture": 0
+    }
+   },
+   "uuid": "77686970-0852-4000-8000-000000000002"
+  },
+  {
+   "name": "box_3",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "from": [
+    3.2,
+    -2.8,
+    -0.45
+   ],
+   "to": [
+    4.1,
+    0.4,
+    0.45
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "type": "cube",
+   "faces": {
+    "north": {
+     "uv": [
+      6,
+      4,
+      7,
+      7
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      7,
+      4,
+      8,
+      7
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      8,
+      4,
+      9,
+      7
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      9,
+      4,
+      10,
+      7
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      10,
+      4,
+      11,
+      5
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      11,
+      4,
+      12,
+      5
+     ],
+     "texture": 0
+    }
+   },
+   "uuid": "77686970-0852-4000-8000-000000000003"
+  },
+  {
+   "name": "box_4",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "from": [
+    1.2,
+    -0.6,
+    -0.6
+   ],
+   "to": [
+    4.0,
+    0.6,
+    0.6
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "type": "cube",
+   "faces": {
+    "north": {
+     "uv": [
+      12,
+      4,
+      15,
+      5
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      15,
+      4,
+      16,
+      5
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      16,
+      4,
+      19,
+      5
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      19,
+      4,
+      20,
+      5
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      20,
+      4,
+      23,
+      5
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      23,
+      4,
+      26,
+      5
+     ],
+     "texture": 0
+    }
+   },
+   "uuid": "77686970-0852-4000-8000-000000000004"
+  },
+  {
+   "name": "box_5",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "from": [
+    3.2,
+    -2.8,
+    -0.45
+   ],
+   "to": [
+    4.1,
+    0.4,
+    0.45
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "type": "cube",
+   "faces": {
+    "north": {
+     "uv": [
+      26,
+      4,
+      27,
+      7
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      27,
+      4,
+      28,
+      7
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      28,
+      4,
+      29,
+      7
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      29,
+      4,
+      30,
+      7
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      30,
+      4,
+      31,
+      5
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      31,
+      4,
+      32,
+      5
+     ],
+     "texture": 0
+    }
+   },
+   "uuid": "77686970-0852-4000-8000-000000000005"
+  }
+ ],
+ "outliner": [
+  {
+   "name": "whip",
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "uuid": "77686970-0852-4000-8000-000000000901",
+   "export": true,
+   "isOpen": true,
+   "visibility": true,
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "children": [
+    "77686970-0852-4000-8000-000000000001",
+    "77686970-0852-4000-8000-000000000002",
+    "77686970-0852-4000-8000-000000000003",
+    "77686970-0852-4000-8000-000000000004",
+    "77686970-0852-4000-8000-000000000005"
+   ]
+  }
+ ]
+}

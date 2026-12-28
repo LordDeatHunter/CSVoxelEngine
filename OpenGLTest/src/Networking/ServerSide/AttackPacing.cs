@@ -22,6 +22,9 @@ public static class AttackPacing
         if (next == NetAttackKind.Punch) return Mining.PunchGapSeconds(held, 1f, speedFactor);
         // A scythe's one swing plays out in full before the next
         if (next == NetAttackKind.ScytheReap) return PlayerModel.SwordDuration(SwordSwing.ScytheReap);
+        // A lash rolls out after its wind-up, whose length is judged apart as well (WhipClock)
+        if (next == NetAttackKind.WhipLash)
+            return held?.Whip is { } whip ? whip.WindupSeconds + WhipConfig.LashSeconds : float.PositiveInfinity;
         if (!NetAttacks.IsSword(next)) return Combat.SliceSeconds(held);
         // A heavy blow, however little charged, first rises overhead and comes down; how charged it may be is judged
         // apart (BladeCharge)

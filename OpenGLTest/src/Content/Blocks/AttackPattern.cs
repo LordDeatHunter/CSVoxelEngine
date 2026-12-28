@@ -1,4 +1,5 @@
 using VoxelEngine.Interaction;
+using VoxelEngine.Whips;
 
 namespace VoxelEngine.Content.Blocks;
 
@@ -10,6 +11,7 @@ namespace VoxelEngine.Content.Blocks;
 /// forward hemisphere that hits the nearest two enemies, with the return swing at half power.
 /// <see cref="Sword"/> is a long blade's three-swing chain: a diagonal cut and a rising back cut
 /// over the hemisphere, then an overhead chop on the one enemy under the aim.
+/// <see cref="Whip"/> is held: wound up, then one long lash at one enemy.
 /// See <see cref="Combat"/>, <see cref="SliceCombo"/> and <see cref="SwordCombo"/>.
 /// </summary>
 public enum AttackPattern
@@ -26,4 +28,8 @@ public enum AttackPattern
     /// <summary>A scythe's one slow sweep over the forward hemisphere (<see cref="ReapSwing"/>), which cuts the harvest of
     /// the item's <c>sweep</c> as it lands (<see cref="ScytheSweep"/>), or nothing without one.</summary>
     Scythe,
+
+    /// <summary>A whip's lash, wound up while the button is held (<see cref="WhipCharge"/>), at the nearest enemy under the
+    /// aim (<see cref="WhipAim"/>); the item's <c>whip</c> says how far and how hard.</summary>
+    Whip,
 }

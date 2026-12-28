@@ -112,6 +112,11 @@ public static class Combat
     /// <summary>How far a melee swing with <paramref name="held"/> reaches: its own <c>reach</c>, else <see cref="PunchReach"/>.</summary>
     public static float ReachOf(Item? held) => held?.Reach ?? PunchReach;
 
+    /// <summary>The reach of a weapon where it is out of the ordinary, which its tooltip tells: a whip's range, or a blade's
+    /// own <c>reach</c>; null for anything that reaches as far as a fist.</summary>
+    public static float? UnusualReach(Item item) =>
+        item.Whip?.Range ?? (item.Reach is { } reach && reach != PunchReach ? reach : null);
+
     /// <summary>Damage one punch deals, rounded to whole hit points: the held item's
     /// <c>entityDamage</c>, or the bare-hand baseline when nothing is held, plus the worn gloves' flat
     /// <see cref="FistProfile.Damage"/> when <paramref name="bareFists"/> is given (only for an empty main hand,

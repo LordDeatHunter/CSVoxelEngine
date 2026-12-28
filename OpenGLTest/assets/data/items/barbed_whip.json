@@ -1,0 +1,19 @@
+{
+  // Barbed Whip: leather set with bronze thorns, at the pyramid's stage beside the bronze sword.
+  // Placeholder art from tools/generate-whip-art.py (USER_TODO.md).
+  "name": "Barbed Whip",
+  "description": "Hold to wind it up, let go to lash one enemy; the longer the hold, the harder the blow.",
+  "texture": "assets/textures/items/barbed_whip.png",
+  "heldModel": "assets/models/item/barbed_whip.bbmodel",
+  "modelOnlyInHand": true,
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.02, 0.06], "scale": 1 },
+  "attack": "whip",
+  "whip": {
+    "range": 7.5, "damage": 54,
+    "segments": 28, "thickness": 0.09, "tipThickness": 0.04,
+    "segmentModel": "assets/models/item/barbed_whip_segment.bbmodel",
+    "knotModel": "assets/models/item/barbed_whip_knot.bbmodel", "knotEvery": 3,
+    "tipModel": "assets/models/item/barbed_whip_tip.bbmodel",
+    "soundPitch": 1
+  }
+}

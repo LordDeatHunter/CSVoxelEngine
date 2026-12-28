@@ -16,6 +16,7 @@ using VoxelEngine.Player.Posing;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.UI;
+using VoxelEngine.Whips;
 using VoxelEngine.UI.Hud;
 
 namespace VoxelEngine.Rendering.Actors;
@@ -95,7 +96,13 @@ internal sealed class PlayerPasses : IDisposable
     /// <summary>Every glider held open.</summary>
     internal GliderPass Gliders { get; }
 
-    // What the hooks, their ropes and the gliders are drawn with
+    /// <summary>The lash of every whip in hand.</summary>
+    internal WhipPass Whips { get; }
+
+    /// <summary>The local player's lash, for its shadow, or null with no whip in hand.</summary>
+    internal WhipLash? LocalLash { get; set; }
+
+    // What the hooks, their ropes, the gliders and the lashes are drawn with
     private readonly ModelMeshes _gearModels;
 
     internal PlayerPasses(GL gl, RenderManager owner)
@@ -107,6 +114,7 @@ internal sealed class PlayerPasses : IDisposable
         _gearModels = new ModelMeshes(gl, owner);
         Grapples = new GrapplePass(_gearModels, owner);
         Gliders = new GliderPass(_gearModels, owner);
+        Whips = new WhipPass(_gearModels, owner);
         PlayerRig = PlayerRig.FromBbmodel(BbmodelLoader.Load(PlayerModelPath));
         Figures = new PlayerFigures(gl, PlayerRig) { GlStateChanged = Units.InvalidateTextureUnits };
         _whiteTex = TextureLoader.Upload(gl, [255, 255, 255, 255], 1, 1, srgb: true);

@@ -95,6 +95,31 @@ public sealed class ItemDefinition
         public float? StaminaCost { get; set; }
     }
 
+    /// <summary>What makes the item a whip (see <see cref="VoxelEngine.Whips.WhipProfile"/> and <see cref="WhipParser"/>), or null.
+    /// Required by, and only legal on, a <c>whip</c> attack, whose damage it gives in place of <c>entityDamage</c>.</summary>
+    public WhipDefinition? Whip { get; set; }
+
+    /// <summary>The <c>whip</c> object: <c>range</c> (blocks) and <c>damage</c> (of a lash held to the full), both required;
+    /// <c>windupSeconds</c> and <c>fullSeconds</c> (default <see cref="WhipConfig"/>'s); <c>segments</c>, <c>thickness</c> at the
+    /// handle and <c>tipThickness</c> (blocks); <c>segmentModel</c>, the Blockbench project of one piece of the lash (required);
+    /// <c>knotModel</c> on every <c>knotEvery</c>th piece and <c>tipModel</c> at the end, or null for neither; and
+    /// <c>soundPitch</c> (default 1).</summary>
+    public sealed class WhipDefinition
+    {
+        public float? Range { get; set; }
+        public float? Damage { get; set; }
+        public float? WindupSeconds { get; set; }
+        public float? FullSeconds { get; set; }
+        public int? Segments { get; set; }
+        public float? Thickness { get; set; }
+        public float? TipThickness { get; set; }
+        public string? SegmentModel { get; set; }
+        public string? KnotModel { get; set; }
+        public int? KnotEvery { get; set; }
+        public string? TipModel { get; set; }
+        public float? SoundPitch { get; set; }
+    }
+
     /// <summary>Seconds one slice swing of this blade lasts (0.2..2), or null for the shared
     /// <see cref="Player.PlayerModel.SliceDuration"/>: a dagger swings quicker. Only legal on a <c>slice</c> item.</summary>
     public float? SwingSeconds { get; set; }

@@ -7,6 +7,7 @@ using VoxelEngine.Particles;
 using VoxelEngine.Player.Dodge;
 using VoxelEngine.Player.Look;
 using VoxelEngine.Player.Posing;
+using VoxelEngine.Whips;
 
 namespace VoxelEngine.Player;
 
@@ -243,6 +244,9 @@ public class PlayerModel
     /// <summary>The Codex Arcana held open on the right hand.</summary>
     internal BookPose Book { get; } = new();
 
+    /// <summary>The arm and body using a whip.</summary>
+    internal WhipPose Whip { get; } = new();
+
     /// <summary>A rider's seat on a mount.</summary>
     internal RidePose Ride { get; } = new();
 
@@ -436,10 +440,10 @@ public class PlayerModel
     public SwordSwing ActiveSwordSwing => _swordSwing;
 
     /// <summary>What the right arm, the body and the held blade do this frame for the blade swing in progress (the
-    /// slice's or the sword's), or <see cref="BladeSwingFrame.None"/> with neither playing.</summary>
+    /// slice's or the sword's) or the whip in use, or <see cref="BladeSwingFrame.None"/> with none.</summary>
     internal BladeSwingFrame Blade => IsSlicing
         ? SliceMotion.FrameAt(_sliceT, _sliceDir)
-        : IsSwordSwinging ? SwordMotion.FrameAt(_swordT, _swordSwing) : BladeSwingFrame.None;
+        : IsSwordSwinging ? SwordMotion.FrameAt(_swordT, _swordSwing) : Whip.Frame;
 
     /// <summary>Whether a throw swing is currently playing.</summary>
     public bool IsThrowing => _throwT < 1f;
@@ -766,6 +770,7 @@ public class PlayerModel
         TapArm.Update(deltaTime);
         Ride.Step(deltaTime);
         Book.Step(deltaTime);
+        Whip.Step(deltaTime);
 
         // Stride rate grows with speed so feet roughly keep up with the ground, plus an
         // extra kick while running so the cadence lifts beyond a sped-up walk.
@@ -883,12 +888,13 @@ public class PlayerModel
     }
 
     /// <summary>Cuts short the slice or sword swing in flight, charged or not (a guard came up): the arm is free at
-    /// once and nothing more of the swing plays.</summary>
+    /// once and nothing more of the swing plays. A whip in use comes down.</summary>
     public void CancelBladeSwing()
     {
         _swordCharging = false;
         _swordT = 1f;
         _sliceT = 1f;
+        Whip.Lower();
     }
 
     /// <summary>

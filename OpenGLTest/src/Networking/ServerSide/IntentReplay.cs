@@ -169,7 +169,8 @@ internal sealed class IntentReplay
             case NetIntentKind.Throw:
                 player.NoteAction(World.ThrowIsOffhand(context) ? NetPlayerAction.ThrowOffhand : NetPlayerAction.Throw);
                 break;
-            case NetIntentKind.Attack:
+            // A whip's lash was shown as it was let go (HeavyChargeFor)
+            case NetIntentKind.Attack when intent.Attack != NetAttackKind.WhipLash:
                 player.NoteAction(NetAttacks.ActionOf(intent.Attack));
                 break;
             case NetIntentKind.Shoot:
@@ -336,7 +337,7 @@ internal sealed class IntentReplay
             or NetIntentKind.ChargeStart or NetIntentKind.ChargeRelease or NetIntentKind.Hammer or NetIntentKind.StumpHit or NetIntentKind.Reap or NetIntentKind.FishCast
             or NetIntentKind.FishReel => true,
         NetIntentKind.Shoot => intent.Charge > 0f,
-        NetIntentKind.HeavyCharge => intent.Slot == 0,
+        NetIntentKind.HeavyCharge => intent.Slot is 0 or WorldIntent.LetGoSlot,
         _ => false,
     };
 
@@ -373,14 +374,27 @@ internal sealed class IntentReplay
         return true;
     }
 
-    // A raised heavy blow counts, and is shown to the others, only when the held item has one; lowering it always is. The
-    // server times the blow's charge from here
+    // A raised heavy blow or whip counts, and is shown to the others, only when the held item has one; lowering it always
+    // is. The server times the charge from here, a whip's until its lash is let go
     private bool HeavyChargeFor(ServerPlayer player, in WorldIntent intent)
     {
+        var letGo = intent.Slot == WorldIntent.LetGoSlot;
+        if (letGo && player.Whip.LetGo(player.Inventory.HeldItem, _state.Elapsed, NetworkConfig.NetAttackSlackSeconds))
+        {
+            player.NoteAction(NetPlayerAction.WhipLash);
+            return true;
+        }
         if (intent.Slot != 0)
         {
             player.BladeCharge.Lower();
+            player.Whip.Drop();
             player.NoteAction(NetPlayerAction.HeavyChargeLowered);
+            return !letGo;
+        }
+        if (player.Inventory.HeldItem is { Whip: not null } whip)
+        {
+            player.Whip.Raise(whip, _state.Elapsed);
+            player.NoteAction(NetPlayerAction.WhipRaise);
             return true;
         }
         if (player.Inventory.HeldItem is not { Heavy: not null } blade) return false;
@@ -551,6 +565,12 @@ internal sealed class IntentReplay
             if (held?.Heavy == null) return false;
             charge = player.BladeCharge.ShareAt(held, intent.Charge, _state.Elapsed, NetworkConfig.NetAttackSlackSeconds);
         }
+        // A whip's lash lands only once it was wound up and let go
+        if (intent.Attack == NetAttackKind.WhipLash)
+        {
+            if (player.Whip.Land(held, intent.Charge, NetworkConfig.NetAttackSlackSeconds) is not { } share) return false;
+            charge = share;
+        }
         if (!player.TryAttack(intent.Attack, held, _state.Elapsed, NetworkConfig.NetAttackSlackSeconds))
             return false;
         switch (intent.Attack)
@@ -561,6 +581,9 @@ internal sealed class IntentReplay
             case NetAttackKind.Slice:
             case NetAttackKind.SliceReturn:
                 _state.World.SliceFor(player.Context, intent.Attack == NetAttackKind.SliceReturn);
+                break;
+            case NetAttackKind.WhipLash:
+                _state.World.WhipFor(player.Context, charge);
                 break;
             default:
                 _state.World.SwordFor(player.Context, NetAttacks.SwordSwingOf(intent.Attack), charge);

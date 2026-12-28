@@ -71,4 +71,9 @@ public enum NetPlayerAction : byte
     /// <summary>A spell cast on the caster itself (protocol 169): the staff raised and folded toward the body
     /// (<see cref="Player.Posing.CastMotion"/>).</summary>
     SelfCast = 31,
+    /// <summary>A whip wound up (protocol 252, like the one after it): held behind until <see cref="WhipLash"/> or any other
+    /// action (<see cref="HeavyChargeLowered"/> when it was let go too early).</summary>
+    WhipRaise = 32,
+    /// <summary>The whip's lash let go: it rolls out and cracks where the player aims.</summary>
+    WhipLash = 33,
 }

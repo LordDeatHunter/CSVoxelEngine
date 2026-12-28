@@ -178,14 +178,15 @@ internal static class ItemLoader
                 "slice" => AttackPattern.Slice,
                 "sword" => AttackPattern.Sword,
                 "scythe" => AttackPattern.Scythe,
+                "whip" => AttackPattern.Whip,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown attack '{definition.Attack}'; expected punch, slice, sword or scythe."),
+                    $"Item '{path}' has unknown attack '{definition.Attack}'; expected punch, slice, sword, scythe or whip."),
             };
             // Only a scythe's swing cuts a sweep; a scythe without one strikes and reaps nothing
             if (definition.Sweep != null && attack != AttackPattern.Scythe)
                 throw new InvalidOperationException($"Item '{path}' has a sweep, which needs attack scythe.");
             if (definition.Slays && attack == AttackPattern.Punch)
-                throw new InvalidOperationException($"Item '{path}' sets slays, which needs attack slice, sword or scythe.");
+                throw new InvalidOperationException($"Item '{path}' sets slays, which needs attack slice, sword, scythe or whip.");
             var trailColor = ParseTrail(definition.Trail, attack, path);
             var shrapnel = ParseShrapnel(definition.Shrapnel, attack, path);
             var onHit = ParseOnHit(definition.OnHit, attack, definition.Tool != null, path);
@@ -194,7 +195,8 @@ internal static class ItemLoader
             if (!float.IsFinite(blockDamage) || blockDamage <= 0f || blockDamage > 1000f)
                 throw new InvalidOperationException(
                     $"Item '{path}' has blockDamage {definition.BlockDamage}; expected a positive number up to 1000.");
-            var entityDamage = definition.EntityDamage ?? Mining.DefaultEntityDamage;
+            var whip = WhipParser.Parse(definition, attack, path);
+            var entityDamage = whip?.Damage ?? definition.EntityDamage ?? Mining.DefaultEntityDamage;
             if (!float.IsFinite(entityDamage) || entityDamage < 0f || entityDamage > 1000f)
                 throw new InvalidOperationException(
                     $"Item '{path}' has entityDamage {definition.EntityDamage}; expected 0..1000.");
@@ -326,7 +328,8 @@ internal static class ItemLoader
                 OnlyItsFluid: ParseOnlyFluid(use, action, path),
                 Petrified: PetrifiedParser.Parse(definition.Petrified, target => ResolveUseTarget(target, "petrified.item", path), path),
                 ToolsTab: definition.ToolsTab,
-                Slays: definition.Slays);
+                Slays: definition.Slays,
+                Whip: whip);
             types[id] = ItemFactory.Create(name, spec);
             if (HotMetals.SpecOf(spec) is not { } hot) continue;
             types[hot.Id] = ItemFactory.Create(hot.SourceName, hot);
@@ -639,8 +642,8 @@ internal static class ItemLoader
     }
 
     /// <summary>
-    /// The <c>onHit</c> effects (one object or an array), empty when the item names none. Only a blade (a slice,
-    /// sword or scythe attack) or a tool puts an effect on what it hits, and each must be an <c>on_hit</c> trigger.
+    /// The <c>onHit</c> effects (one object or an array), empty when the item names none. Only a weapon (a slice,
+    /// sword, scythe or whip attack) or a tool puts an effect on what it hits, and each must be an <c>on_hit</c> trigger.
     /// </summary>
     internal static IReadOnlyList<GearPassive> ParseOnHit(ItemDefinition.PassiveDefinition[]? onHit, AttackPattern attack,
         bool isTool, string path)
@@ -648,7 +651,7 @@ internal static class ItemLoader
         if (onHit is not { Length: > 0 }) return [];
         if (attack == AttackPattern.Punch && !isTool)
             throw new InvalidOperationException(
-                $"Item '{path}' has an onHit object, but only blades and tools put an effect on what they hit.");
+                $"Item '{path}' has an onHit object, but only blades, whips and tools put an effect on what they hit.");
         return PassiveParser.OnHitList(onHit, "onHit", path);
     }
 

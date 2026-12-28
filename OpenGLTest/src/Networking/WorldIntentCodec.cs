@@ -58,7 +58,7 @@ public static class WorldIntentCodec
                 break;
             case NetIntentKind.Attack:
                 writer.Write((byte)intent.Attack);
-                if (intent.Attack == NetAttackKind.SwordHeavy) writer.Write(intent.Charge);
+                if (NetAttacks.IsCharged(intent.Attack)) writer.Write(intent.Charge);
                 break;
             case NetIntentKind.Respawn:
             case NetIntentKind.AirJump:
@@ -146,8 +146,10 @@ public static class WorldIntentCodec
                 writer.Write(intent.Charge);
                 break;
             case NetIntentKind.UseCharge:
-            case NetIntentKind.HeavyCharge:
                 writer.Write(intent.Slot != 0);
+                break;
+            case NetIntentKind.HeavyCharge:
+                writer.Write((byte)intent.Slot);
                 break;
             case NetIntentKind.Shoot:
                 writer.Write(intent.Charge);
@@ -237,7 +239,7 @@ public static class WorldIntentCodec
                 var attack = (NetAttackKind)reader.ReadByte();
                 if (attack is < NetAttackKind.Punch or > NetAttacks.Last)
                     throw new InvalidDataException($"unknown attack {(byte)attack}");
-                if (attack != NetAttackKind.SwordHeavy)
+                if (!NetAttacks.IsCharged(attack))
                     return new WorldIntent(kind, eye, direction, Attack: attack);
                 var charge = reader.ReadFloat();
                 if (!float.IsFinite(charge))
@@ -315,8 +317,14 @@ public static class WorldIntentCodec
             case NetIntentKind.FishBait:
                 return new WorldIntent(kind, eye, direction, Recipe: reader.ReadId());
             case NetIntentKind.UseCharge:
-            case NetIntentKind.HeavyCharge:
                 return new WorldIntent(kind, eye, direction, Slot: reader.ReadBool() ? 1 : 0);
+            case NetIntentKind.HeavyCharge:
+            {
+                var step = reader.ReadByte();
+                if (step > WorldIntent.LetGoSlot)
+                    throw new InvalidDataException($"unknown step {step} of a held blow");
+                return new WorldIntent(kind, eye, direction, Slot: step);
+            }
             case NetIntentKind.Shoot:
             {
                 var charge = reader.ReadFloat();
