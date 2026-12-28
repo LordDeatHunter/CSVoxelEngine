@@ -117,6 +117,9 @@ public static class WaterRenderConfig
     /// (<c>ChannelPass</c>), a quarter of a block at most, and its foam band, which must stay under that.</summary>
     public const float ChannelDepthScale = 18f;
     public const float ChannelFoamWidthBlocks = 0.09f;
+    /// <summary>How many blocks of water a sheet thrown up by a splash colors as (<c>FluidSplashPass</c>): its own
+    /// hand's breadth would be all but clear.</summary>
+    public const float ThrownDepthBlocks = 7f;
     /// <summary>Opacity of the foam at the contact line, 0..1 (the band breaks up away from it).</summary>
     public const float WaterFoamStrength = 0.7f;
     /// <summary>Albedo of the foam film, authored in sRGB (pale, slightly blue-white).</summary>

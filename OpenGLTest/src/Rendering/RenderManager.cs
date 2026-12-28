@@ -431,6 +431,7 @@ public class RenderManager : IDisposable
 
     /// <summary>The root channels of the Lost Gardens: their turning tiles, their root and their water.</summary>
     internal ChannelPass Channels { get; private set; }
+    internal FluidSplashPass FluidSplashes { get; private set; }
 
     /// <summary>The slab that seals a burial chamber, while it slides.</summary>
     internal SealSlabPass SealSlab { get; private set; }
@@ -765,6 +766,7 @@ public class RenderManager : IDisposable
         Bells = new BellPasses(gl, this);
         Garden = new GardenPass(gl, this);
         Channels = new ChannelPass(gl, this);
+        FluidSplashes = new FluidSplashPass(gl, this);
         SealSlab = new SealSlabPass(gl, this);
         ui = new UIRenderer(gl, textureAtlas, blockCubes, itemMeshes, atlasIsSrgb: true);
         (ui.Menu.Character.Figures, ui.Menu.Character.Rig) = (Players.Figures, Players.PlayerRig);
@@ -899,6 +901,7 @@ public class RenderManager : IDisposable
             WaterRenderConfig.OceanFogShadeUp, WaterRenderConfig.OceanFogShadeSpan));
         program.SetUniform("uWaterAbsorb", WaterRenderConfig.WaterAbsorb);
         program.SetUniform("uWaterScatter", ColorSpace.SrgbToLinear(WaterRenderConfig.WaterScatter));
+        program.SetUniform("uThrownDepth", WaterRenderConfig.ThrownDepthBlocks);
         program.SetUniform("uWaterCausticStrength", WaterRenderConfig.WaterCausticStrength);
         program.SetUniform("uWetDarken", SurfaceShadingConfig.WetDarken);
         program.SetUniform("uWaterFancyNear", WaterRenderConfig.WaterFancyNearBlocks);
@@ -1460,6 +1463,7 @@ public class RenderManager : IDisposable
         Bells.Dispose();
         Garden.Dispose();
         Channels.Dispose();
+        FluidSplashes.Dispose();
         SealSlab.Dispose();
         Mobs.Dispose();
         worldShader.Dispose();
