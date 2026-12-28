@@ -73,7 +73,7 @@ internal sealed class ShorePass : IDisposable
         {
             var profile = fluids[i].Profile;
             _waves[i] = new Vector4(profile.Every, profile.From, profile.Reach, profile.Height);
-            _wash[i] = new Vector4(profile.Approach / profile.Every, (profile.Approach + profile.Wash) / profile.Every, profile.Foam, 0f);
+            _wash[i] = new Vector4(profile.Approach / profile.Every, (profile.Approach + profile.Wash) / profile.Every, profile.Foam, profile.Climb);
         }
 
         Upload();
