@@ -6,7 +6,7 @@
   // four ways and lying flat on the sand; beach grass and sea oats behind them; coconuts hanging under leaves; five grown
   // coconut palms, each trunk leaving its foot in a curve; a coconut and its half in the hand; both crabs.
   "testWorld": {
-    "floor": { "top": 13, "block": "sand", "fill": "sand" },
+    "floor": { "top": 13, "block": "sand", "fill": "stone" },
     "shapes": [
       { "shape": "box", "block": "scallop_shell", "min": [-7, 14, -3], "max": [-7, 14, -3], "state": 0 },
       { "shape": "box", "block": "scallop_shell", "min": [-7, 14, -5], "max": [-7, 14, -5], "state": 1 },
@@ -66,6 +66,15 @@
     { "op": "teleport", "pos": [4.5, 15.6, -1.0], "yaw": -90, "pitch": -28 },
     { "op": "wait", "seconds": 1 },
     { "op": "screenshot", "name": "props_wood_and_weed", "hideHud": true },
+    { "op": "teleport", "pos": [3.5, 16.2, -5.5], "yaw": -90, "pitch": -62 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "weed_close", "hideHud": true },
+    { "op": "teleport", "pos": [3.5, 19.0, 12.0], "yaw": -90, "pitch": -16 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "weed_far", "hideHud": true },
+    { "op": "teleport", "pos": [-4.0, 15.2, -6.0], "yaw": 0, "pitch": -12 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "weed_low", "hideHud": true },
     { "op": "teleport", "pos": [0.5, 15.6, -10.0], "yaw": -90, "pitch": -12 },
     { "op": "wait", "seconds": 1 },
     { "op": "screenshot", "name": "beach_grass_and_oats", "hideHud": true },
