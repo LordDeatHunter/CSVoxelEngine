@@ -311,10 +311,10 @@ internal sealed class TerrainPasses : IDisposable
     /// The lists it walks were filled by <see cref="CullWater"/> earlier in the frame, which
     /// also decided whether the scene copy below is worth taking. <paramref name="outlineWaits"/> (a selection outline
     /// draws after this pass) asks for the depth copy alone where the water wants none, as glass and ice write depth too;
-    /// <paramref name="channelsWait"/> (<c>ChannelPass</c> has water to draw after this pass, which looks through both) for
+    /// <paramref name="looseWaits"/> (<c>ChannelPass</c> or <c>FluidSplashPass</c> has fluid to draw after this pass, which looks through both) for
     /// the whole copy.
     /// </summary>
-    internal void RenderWorldTranslucent(Camera camera, bool outlineWaits, bool channelsWait)
+    internal void RenderWorldTranslucent(Camera camera, bool outlineWaits, bool looseWaits)
     {
         CopiedSceneDepth = false;
         if (camera == null) return;
@@ -325,7 +325,7 @@ internal sealed class TerrainPasses : IDisposable
         // shown lately (0.08 ms GPU, and water behind a hill is in most views of the land): it draws the cheap path too,
         // for the frames its first pixels show before the query says so. Never from under water, where the surface is
         // seen through the copy.
-        var copiesScene = channelsWait || _nearWaterVisible && (WaterSight.MayBeVisible || camera.IsEyeInWater);
+        var copiesScene = looseWaits || _nearWaterVisible && (WaterSight.MayBeVisible || camera.IsEyeInWater);
         CopiedSceneDepth = copiesScene || outlineWaits && _translucentChunks.Count + _translucentRegions.Count > 0;
         if (CopiedSceneDepth) Targets.CopyScene(color: copiesScene);
 

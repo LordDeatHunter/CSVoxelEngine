@@ -98,6 +98,9 @@ public sealed class RemotePlayer
     /// <summary>The body's memory of the mire it is in (<see cref="Mires.MireEffects"/>); cosmetic.</summary>
     internal Mires.MireTracker MireTrack { get; } = new();
 
+    /// <summary>The body's memory of the fluid it is in (<see cref="Particles.Splashes.BodySplashes"/>); cosmetic.</summary>
+    internal Particles.WaterSplashTracker Splash { get; } = new();
+
     public float Yaw { get; private set; }
 
     /// <summary>The look pitch in degrees, smoothed.</summary>

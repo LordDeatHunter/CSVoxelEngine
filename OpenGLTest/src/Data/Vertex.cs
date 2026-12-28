@@ -48,7 +48,7 @@ public struct Vertex
     public byte Normal;
 
     /// <summary>Gives the vertex a normal off the six axes: face code 6 stores it octahedrally in the water word, so
-    /// only a dry vertex can carry one (sloped entity models, the facets of a <c>FaceCluster</c>). An axis-aligned
+    /// only a dry vertex or thrown fluid (<see cref="Thrown"/>) can carry one (sloped entity models, the facets of a <c>FaceCluster</c>). An axis-aligned
     /// normal keeps its plain face code. test-vertex.glsl unfolds it. The flag and tint bits stay as they are.</summary>
     internal void SetModelNormal(Vector3 normal)
     {
@@ -56,7 +56,12 @@ public struct Vertex
         var flags = Normal & ~FaceMask;
         Normal = (byte)(flags | face);
         if (normal == Chunk.CubeFaces[face].normal) return;
-        Normal = (byte)(flags | OctahedralFace);
+        SetOctahedralNormal(normal);
+    }
+
+    private void SetOctahedralNormal(Vector3 normal)
+    {
+        Normal = (byte)(Normal & ~FaceMask | OctahedralFace);
         var p = normal / (MathF.Abs(normal.X) + MathF.Abs(normal.Y) + MathF.Abs(normal.Z));
         if (p.Z < 0)
             (p.X, p.Y) = (MathF.CopySign(1 - MathF.Abs(p.Y), p.X), MathF.CopySign(1 - MathF.Abs(p.X), p.Y));
@@ -79,7 +84,7 @@ public struct Vertex
     /// (<see cref="EncodeWaterSurface"/>); 0 on every other non-fluid face. The caustic net fades with depth
     /// below this, so a pond above sea level measures from its own surface. Also keeps the
     /// struct at 32 bytes.
-    /// <para>On a vertex with face code 6 it holds the normal (<see cref="SetModelNormal"/>), which only a dry one has.</para>
+    /// <para>On a vertex with face code 6 it holds the normal (<see cref="SetModelNormal"/>), which only a dry one and thrown fluid (<see cref="Thrown"/>) have.</para>
     /// <para>On a vertex of a plant that bends (<see cref="IsRooted"/>) it holds the plant's <see cref="StemCode"/>; such a
     /// face is never submerged.</para>
     /// <para>On a fluid quad (alpha byte 254) the same ushort instead carries the flow code
@@ -176,6 +181,17 @@ public struct Vertex
         LightTint = (byte)(tint >> 2);
     }
 
+    /// <summary>A vertex of fluid thrown up out of its surface (<c>FluidSplashMesh</c>): the fluid flag with face code 6, which
+    /// no lying or falling fluid has, so its <see cref="WaterSurface"/> holds the unit <paramref name="normal"/> instead of a
+    /// flow. The world shader gives it no waves and runs it like a fall. <paramref name="foam"/> (0..1, the red byte) is how
+    /// far it has torn into foam.</summary>
+    internal static Vertex Thrown(Vector3 position, Vector3 normal, Vector2 uv, ushort layer, float foam)
+    {
+        var vertex = new Vertex(position, EncodeLight(foam), 255, 255, FluidAlpha, uv, layer);
+        vertex.SetOctahedralNormal(normal);
+        return vertex;
+    }
+
     /// <summary>Single-slice texture: a plain 0..1 UV on layer 0 (sprites, font, sun, UI).</summary>
     public Vertex(Vector3 position, byte r, byte g, byte b, byte a, Vector2 uv,
         float sun = 1f, float block = 0f, Vector3? normal = null, float sway = 0f, bool submerged = false)
@@ -248,6 +264,9 @@ public struct Vertex
     /// test-fragment.glsl). Far LOD crowns carry it, and so do chunk leaves in the fast and
     /// balanced leaf styles (<see cref="VoxelEngine.Chunks.Meshing.LeafStyle"/>).</summary>
     public const byte OpaqueFoliageAlpha = 253;
+
+    /// <summary>The alpha byte that flags a fluid.</summary>
+    private const byte FluidAlpha = 254;
 
     /// <summary>The alpha byte that flags a one-sided translucent face (<see cref="BlockType.OneSided"/>,
     /// ice): the world fragment discards it when seen from behind (<c>oneSided</c> in test-fragment.glsl).
