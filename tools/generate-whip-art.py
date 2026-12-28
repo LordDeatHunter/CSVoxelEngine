@@ -363,7 +363,7 @@ def models():
     # Bone: vertebrae threaded on sinew, a ridge along one side, a knuckle for a pommel and a fang at the end
     def bone_ends(m):
         m.box([-2.3, -11.4, -1.5], [0.2, -8.6, 1.5], solid(BONE, 5), turn=(0, 0, 0))
-        m.box([-0.2, -11, -1.3], [2.3, -8.4, 1.3], solid(BONE, 4))
+        m.box([-0.2, -11, -1.7], [2.3, -8.4, 1.7], solid(BONE, 4))
         m.box([-1.9, 5, -1.9], [1.9, 7.4, 1.9], solid(BONE, 5), turn=diag)
         m.box([-1.1, 7, -1.1], [1.1, 9.6, 1.1], solid(BONE, 4))
     handle("bone_whip", 1.25, 9.2, bound(BONE, LEATHER, 4), bone_ends)
@@ -405,7 +405,7 @@ def models():
     # Rimesteel: a chain, a flat link and one on edge to a piece, frost grown on it and an ice blade at its end
     def frost_ends(m):
         m.box([-2, -11.4, -0.9], [2, -8.6, 0.9], solid(FROST, 4), (0, -10, 0), (0, 0, 45))
-        m.box([-2.6, 4.8, -1.3], [2.6, 6.4, 1.3], solid(FROST, 4))
+        m.box([-2.6, 4.8, -1.8], [2.6, 6.4, 1.8], solid(FROST, 4))
         m.box([-1.3, 6, -1.3], [1.3, 9.8, 1.3], solid(FROST, 5), turn=diag)
     handle("rimesteel_whip", 1.3, 9.4, bound(LEATHER, FROST, 3), frost_ends)
 
@@ -416,7 +416,8 @@ def models():
                 low, high = ([a, y, -2.4], [b, y + 10, 2.4]) if flat else ([-2.4, y, a], [2.4, y + 10, b])
                 m.box(low, high, solid(FROST, 4 if side < 0 else 3))
                 end = y - 0.4 if side < 0 else y + 8.4
-                low, high = ([-7, end, -2.4], [7, end + 2, 2.4]) if flat else ([-2.4, end, -7], [2.4, end + 2, 7])
+                # Between the side bars: run through them, its faces would lie in theirs and flicker
+                low, high = ([-4.6, end, -2.4], [4.6, end + 2, 2.4]) if flat else ([-2.4, end, -4.6], [2.4, end + 2, 4.6])
                 m.box(low, high, solid(FROST, 5))
     segment("rimesteel_whip_segment", links, (0.3, 0.6))
 
@@ -451,7 +452,7 @@ def models():
     def hooks(m):
         m.box([-2.0, -1, -2.0], [2.0, 1, 2.0], solid(CRUST, 3), turn=diag)
         for quarter in (0, 2):
-            m.box([1.2, -0.6, -0.6], [4.0, 0.6, 0.6], solid(EMBER, 1), (0, 0, 0), turned(quarter))
+            m.box([1.2, -0.6, -0.6], [3.7, 0.6, 0.6], solid(EMBER, 1), (0, 0, 0), turned(quarter))
             m.box([3.2, -2.8, -0.45], [4.1, 0.4, 0.45], solid(EMBER, 3), (0, 0, 0), turned(quarter))
     part("magmasteel_whip_knot", hooks)
 

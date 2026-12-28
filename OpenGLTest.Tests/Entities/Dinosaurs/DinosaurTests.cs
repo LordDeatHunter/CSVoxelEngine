@@ -12,7 +12,7 @@ using TamingRules = VoxelEngine.Entities.Taming.Taming;
 
 namespace VoxelEngine.Tests.Entities.Dinosaurs;
 
-/// <summary>The one core rule of each dinosaur, played out in a walled hall: raptors leap in turns and the last one runs, a
+/// <summary>The one core rule of each dinosaur, played out in a walled hall: raptors leap in turns and the last one hunts on, a
 /// pterodactyl dives without ever meeting a wall, a triceratops eats from a hand only once its crashes wore it out, and a
 /// T-rex sleeps until it is disturbed and pays out once.</summary>
 public sealed class DinosaurTests
@@ -67,7 +67,7 @@ public sealed class DinosaurTests
     }
 
     [Fact]
-    public void APackLeapsOneAtATimeAndTheLastOneRuns()
+    public void APackLeapsOneAtATimeAndTheLastOneHuntsOn()
     {
         var chunks = Hall();
         var manager = NewManager();
@@ -90,9 +90,31 @@ public sealed class DinosaurTests
         foreach (var raptor in pack.Skip(1)) raptor.TakeDamage(raptor.MaxHealth * 10);
         var last = pack[0];
         last.TeleportTo(new Vector3(4f, 2f, 8f));
-        var near = Vector3.Distance(last.Position, player.Eye);
-        Until(manager, chunks, [player], 2f, () => false);
-        Assert.True(Vector3.Distance(last.Position, player.Eye) > near + 4f, "the last one should run");
+        var taken = player.DamageTaken;
+        Assert.True(Until(manager, chunks, [player], 30f, () => player.DamageTaken > taken), "the last one should attack");
+    }
+
+    [Theory]
+    [InlineData(Raptor.EntityName)]
+    [InlineData(Pterodactyl.EntityName)]
+    [InlineData(Triceratops.EntityName)]
+    public void AWildDinosaurRoamsThroughTheNightAndDoesNotFade(string name)
+    {
+        var chunks = Hall();
+        var manager = NewManager();
+        var mob = manager.Spawn(name, new Vector3(0f, 12f, 0f), spawnIn: false)!;
+        // Too far to be noticed, near enough to keep it in play
+        var player = PlayerAt(60f, 0f);
+        var drops = new DropManager();
+        var walked = 0f;
+        for (var t = 0f; t < MobConfig.MobIdleDespawnSeconds * 2f; t += Dt)
+        {
+            var from = mob.Position;
+            manager.Update(Dt, chunks, drops, [player], night: 1f);
+            walked += Vector2.Distance(new Vector2(from.X, from.Z), new Vector2(mob.Position.X, mob.Position.Z));
+            Assert.False(mob.IsAsleep || mob.IsDying);
+        }
+        Assert.True(walked > 5f, $"it moved {walked} blocks");
     }
 
     [Fact]

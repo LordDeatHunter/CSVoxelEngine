@@ -388,7 +388,8 @@ public static class DevStudioProgram
         var sprite = HeldItemPose.SpriteSpace(model, item, offhand: false) * HeldItemPose.Pose(hand,
             editor.DisplayMatrix(model.HeldItemRotationOffset), editor.ItemHeldScale, editor.ItemGrip);
         whip = profile;
-        hold = WhipLash.HoldOf(item, sprite, hand.Translation, eye, model.DrawnBodyYaw(BodyYaw));
+        hold = WhipLash.HoldOf(item, sprite, hand.Translation, eye, model.DrawnBodyYaw(BodyYaw),
+            View.FirstPerson ? 1f : 0f);
         return true;
     }
 

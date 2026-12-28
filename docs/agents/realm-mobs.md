@@ -793,7 +793,7 @@ one collision box.
   within `OpenRangeBlocks`, one is hurt or `StalkSeconds` pass, then ring the prey: some **hold** its eyes and call (the others
   answer), some wait at its **flanks**, and one at a time, from behind where the prey looks, crouches (the tell) and **leaps**
   (`IsRamming`, the shared `WildlifeManager.Ram`), then falls back. Any of them bites whoever comes within reach. One with no
-  packmate in range is `Alone`: it runs and bites only when cornered. The pack keeps no state but what its raptors carry.
+  packmate in range is a pack of one: always hostile, it hunts and leaps by itself. The pack keeps no state but what its raptors carry.
 - **Pterodactyl** (`Pterodactyl`, hp 90, hostile, a `FlyingAnimal` with a span of five): glides circles under the ceiling. Its
   collision box is the trunk alone, so **`WingRoom` keeps the wings out of the rock**: a circle is flown only when every point of
   it and the way there have room, the arc ahead is looked at again as it flies, and with no room for any it hovers. It rests on
@@ -841,12 +841,19 @@ client's own (`WildlifeCallSet`). They are synthesized in `tools/sfx-patches`: t
 voice (a cattle low with grunts in it), the T-rex is a crocodile and never holds a note (`croc`, `torn` in `make_patches.py`).
 
 **Spawns** (`Simulation/Dinosaurs/DinosaurSpawns`, `DinosaurSpawnConfig`): a share of the underground wildlife turns looks for open,
-level, dry floor out of everybody's sight, **`Choose` decides which dinosaur comes**, a T-rex may take its place, else
+level, dry floor out of everybody's sight (`SpawnTries` columns of the land itself, whose floor `UnderJungleLand.ColumnAt` knows, each
+judged whole), **`Choose` decides which dinosaur comes**, a T-rex may take its place, else
 its group is set down: never a second group of a kind within `CrowdRadiusBlocks`, never more than
 `MaxNearby` of them all. They live in the underground jungle: the player stands in it (`UnderJungleLand.Contains`), and every
 one is set on its open ground, off the water, tar and mud (`DinosaurSpawns.IsJungleBelowFloor`, over `UnderJungleLand.IsOpenGround`),
 and away from the jungle shrines' lower buildings (`DinosaurSpawnConfig.ShrineClearBlocks`).
-Their turn comes before the insects' (`InsectSpawns`).
+Their turn comes before the insects' (`InsectSpawns`). They are the land's main life: no rats live there (`CaveSpawnRules.RatMask`) or come to a player who
+stands in it, spiders are rare (`SpiderConfig.UnderJungleSpawnChance`, and no cave mob comes to such a player out of the caves beside it), and the hostile dinosaurs do not fade when idle as other hostile kinds do
+(`WildlifeManager.DespawnsWhenIdle`), only out of everybody's play.
+
+**Roaming** (`Simulation/Dinosaurs/DinosaurRoam`): every `RoamSeconds` each group on foot moves its `WanderAnchor` to other open ground of
+the land, together. No dinosaur has the animals' sleep by the hour (`Animal`, `IsDinosaur`): it is always night down there. Only the
+T-rex starts asleep, by its own `TRexSlumber`; a tamed triceratops still lies down where it is told to stay.
 
 Tests: `DinosaurTests` (one core rule each), `MinibossOddsTests` (one T-rex at a time, a reload included), `TamingTests` (the chests of a mount). `visual-examples/dinosaurs.json`
 (`VOXEL_TIME=147`, flat test world) films all three, a pack hunt, dives, a charge into a wall and a ride; `trex.json` (the same

@@ -4,7 +4,7 @@
   // (tools/generate-museum-pedestal-models.py); the others hold large_pedestal_part. Over it stands a space nothing can be
   // built in (`pedestal`), and in it the skeleton put together from the parts of data/fossils (MuseumPedestals).
   "name": "Large Museum Pedestal",
-  "description": "Shows the bones of a T-rex. Use a fossil part on it to add it, crouch and use it to take all of them out.",
+  "description": "Shows the bones of a Tyrannosaurus Rex. Use a fossil part on it to add it, crouch and use it to take all of them out.",
   "lore": "The first part settles which dinosaur it will be, and the plate says how many bones are missing. While you hold one of its parts the missing ones show as a faint outline. Nothing can be built in the space over it. Take it down and every bone comes back.",
   "model": "block/large_pedestal",
   "renderer": "multiblock",

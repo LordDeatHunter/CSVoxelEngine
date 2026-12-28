@@ -17,9 +17,11 @@ namespace VoxelEngine.Whips;
 /// <param name="Knot">What sits on every so many pieces (a barb), or null.</param>
 /// <param name="TipModel">The project at the lash's end, drawn at the handle's scale with its base at the origin and its
 /// point toward +Y, or null for a bare end.</param>
+/// <param name="TipLength">How long that end is as drawn, in blocks: the last of the range, 0 for a bare one.</param>
 /// <param name="SoundPitch">The pitch its sounds are played at, 1 being as recorded: a heavy whip sounds lower.</param>
 public sealed record WhipProfile(float Range, float Damage, float WindupSeconds, float FullSeconds, int Segments,
-    float Thickness, float TipThickness, string SegmentModel, WhipKnot? Knot, string? TipModel, float SoundPitch)
+    float Thickness, float TipThickness, string SegmentModel, WhipKnot? Knot, string? TipModel, float TipLength,
+    float SoundPitch)
 {
     /// <summary>The share of a full hold, 0..1, <paramref name="heldSeconds"/> of holding are worth: 0 until the wind-up is
     /// over.</summary>

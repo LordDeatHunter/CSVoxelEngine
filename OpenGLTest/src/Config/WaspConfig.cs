@@ -89,7 +89,7 @@ public static class WaspConfig
 
     // --- The insects' home (InsectHome, InsectSpawns). HomeSpawnChance of the wildlife turns round a player there are a
     // centipede's (HomeCentipedeShare) or a dragonfly's, up to HomeMaxNearby of a kind within HomeCrowdRadiusBlocks.
-    // The place sits beside the sandworm: danger tier HomeDangerTier of the regional ladder, and its spiders are at
+    // The place sits beside the sandworm: danger tier HomeDangerTier of the regional ladder, and its cave mobs are at
     // least of cave tier HomeCaveTier. ---
     public const float HomeSpawnChance = 0.8f;
     public const float HomeCentipedeShare = 0.5f;

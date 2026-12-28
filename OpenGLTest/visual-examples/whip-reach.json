@@ -1,0 +1,41 @@
+// What a whip's lash reaches against what it strikes, and how it rests in first person: run from OpenGLTest/ with
+//   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/whip-reach.json
+// Shots land in visual/whip-reach/. A flat test world and the rimesteel whip (range 8). First person: a training dummy just
+// inside the range (north, struck) and one a block outside it (east, not struck, the lash falling short of it). Over the
+// shoulder: a dummy under the crosshair at 5 blocks (south, struck) and one a block outside the range (west, not struck).
+{
+  "testWorld": { "floor": { "top": 13 }, "farLod": false },
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "teleport", "pos": [0.5, 15.5, 0.5], "yaw": -90, "pitch": -5 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "spawn", "entity": "training_dummy", "pos": [0.5, 14, -7.6] },
+    { "op": "spawn", "entity": "training_dummy", "pos": [9.8, 14, 0.5] },
+    { "op": "spawn", "entity": "training_dummy", "pos": [0.0, 14, 5.5] },
+    { "op": "spawn", "entity": "training_dummy", "pos": [-8.8, 14, 0.4] },
+    { "op": "give", "block": "item/rimesteel_whip", "count": 1 },
+    { "op": "view", "mode": "first" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "first-rest" },
+    { "op": "mine", "seconds": 2.2 },
+    { "op": "screenshot", "name": "first-inside-crack" },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "look", "yaw": 0, "pitch": -5 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "mine", "seconds": 2.2 },
+    { "op": "screenshot", "name": "first-outside-crack" },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "look", "yaw": 90, "pitch": -8 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "shoulder-inside-rest" },
+    { "op": "mine", "seconds": 2.2 },
+    { "op": "screenshot", "name": "shoulder-inside-crack" },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "look", "yaw": 180, "pitch": -5 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "mine", "seconds": 2.2 },
+    { "op": "screenshot", "name": "shoulder-outside-crack" },
+    { "op": "wait", "seconds": 1 }
+  ]
+}
