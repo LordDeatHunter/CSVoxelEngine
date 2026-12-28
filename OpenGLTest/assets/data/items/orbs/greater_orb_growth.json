@@ -4,5 +4,5 @@
   "description": "Roots mobs and grows plants. Greater: leaves a patch of rooting vines.",
   "rarity": "rare",
   "emissive": 1.5,
-  "texture": "assets/textures/items/greater_orb_growth.png"
+  "texture": "assets/textures/items/orbs/greater_orb_growth.png"
 }

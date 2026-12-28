@@ -1,6 +1,6 @@
 {
   "name": "Copper Sword",
-  "texture": "assets/textures/items/copper_sword.png",
+  "texture": "assets/textures/items/weapons/copper_sword.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.8 },
   "blade": { "grip": [7.5, 22.5], "edge": "left" },
   "attack": "sword",

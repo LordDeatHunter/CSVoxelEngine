@@ -51,7 +51,9 @@ immutable by the time anything but the main thread can see them. Keep it that wa
 ### Block schema (`assets/data/blocks/<group>/<name>.json`)
 
 The group folder (`garden`, `machines`, `storage`...) only keeps the files sorted: the file name alone is the id, so a file can move
-between groups without touching a save, and two files may not share a name (`ContentFiles.JsonFilesUnder`). The textures stay flat.
+between groups without touching a save, and two files may not share a name (`ContentFiles.JsonFilesUnder`). The tiles of
+`textures/blocks` and the sprites of `textures/items` are grouped the same way (`TextureFolder.FilesUnder`): a model names a
+tile by its file name alone, an item its sprite by the whole path. The `*_emissive` and `*_material` folders are flat.
 
 Every field is optional except `model`. Parsing is case-insensitive and tolerates comments and
 trailing commas.
@@ -92,8 +94,8 @@ trailing commas.
 | `translucent` | false | drawn blended in the sorted translucent pass with the fluids (glass); forces occludes off; never casts a shadow |
 | `oneSided` | false | a translucent solid volume (ice): only the faces toward the eye draw, so the cube's far side never blends in behind its near one (see "Translucent solids"); only with `translucent` and never on a fluid (`BlockFieldRules.ValidateOneSided`) |
 | `sway` | false | leaf-wind sway in the vertex shader. A full cube (leaves) sways uniformly; a non-full-cube `model` (a plant) is rooted: its sway eases from 0 at the model's lowest vertex to full at its highest, or the other way round for a plant hanging from the cell above (`support: "above"`: `jungle_vine`, `amber_bellflower`) (`BlockType.SwaysFromRoot`/`SwayWeightAt`, carried in the vertex alpha). A rooted top whose `supportBlock` holder is a rooted swaying plant too (the tall fern) shares one span with it, from the holder's base to the top's tip (`ModelBakeSteps.ChainStackedSway`), so both halves bend together. A rooted plant that does not hang also leans away from bodies (see "Plants move away" in `rendering.md`) |
-| `fringe` | none | atlas tile of a leaf block's bushy fringe: a sparse quad in front of every face that looks out of the canopy (not toward another fringe block), standing a hashed 0.12-0.3 off the face and reaching 0.3 past each edge, so the crown's outline breaks into loose clumps (`LeafFringe`, tuned in `SurfaceShadingConfig.LeafFringe*`). Only on a cutout block that bakes as a plain greedy cube; a `biomeTint` block's fringe takes the same palette, so name a gray `_fringe_textureless` tile (`tools/generate-leaf-fringe-textures.py` cuts them from the leaf tiles). A cutout tile, gray (`_side_long_textureless`) beside a `biomeTint`, whose palette then colors it. The tiles are `<name>` (the middle) and `<name>_left`, `_top_right`, ...; on a `biomeTint` block the sheet is gray and the tint's faces name them. Needs a `spreadRank`. Only on an opaque block that bakes as a plain greedy cube. The tile takes the block's `material` and `emissive`. |
-| `rocks` | none | atlas tile of the low, flat-topped rocks sitting in the block's open faces, the ores' counterpart of `crystals` and bound to the same rules; a block has one or the other. Every block of the `ore` tag carries one of them. Two 16-texel patches of flat top (lit, dark) over four 8-texel strips of side shades (`tools/generate-ore-rocks.py`, where a new ore is a palette) |
+| `fringe` | none | atlas tile of a leaf block's bushy fringe: a sparse quad in front of every face that looks out of the canopy (not toward another fringe block), standing a hashed 0.12-0.3 off the face and reaching 0.3 past each edge, so the crown's outline breaks into loose clumps (`LeafFringe`, tuned in `SurfaceShadingConfig.LeafFringe*`). Only on a cutout block that bakes as a plain greedy cube; a `biomeTint` block's fringe takes the same palette, so name a gray `_fringe_textureless` tile (cut from the leaf tile). A cutout tile, gray (`_side_long_textureless`) beside a `biomeTint`, whose palette then colors it. The tiles are `<name>` (the middle) and `<name>_left`, `_top_right`, ...; on a `biomeTint` block the sheet is gray and the tint's faces name them. Needs a `spreadRank`. Only on an opaque block that bakes as a plain greedy cube. The tile takes the block's `material` and `emissive`. |
+| `rocks` | none | atlas tile of the low, flat-topped rocks sitting in the block's open faces, the ores' counterpart of `crystals` and bound to the same rules; a block has one or the other. Every block of the `ore` tag carries one of them. Two 16-texel patches of flat top (lit, dark) over four 8-texel strips of side shades (where a new ore is a palette) |
 | `biomeTint` | none | color the block by climate (see "Biome-tinted grass and leaves"): `{"palette": p, "faces": {face: entry}}`, where `palette` is `grass` (default) or `foliage`, a face key is `north`..`down`, `side` or `all`, and an entry is `{"tile": t}` or `{"overlay": t, "base": b}`. `tile` replaces the face with a tinted tile, `overlay` draws a tinted cutout tile over it (`base` optionally swapping the tile beneath). An entry's `paints` names a tile the atlas makes of it in the tint's `itemColor` (`[r, g, b]`, 0..255), for the model to wear on icons, drops and the held block without a colored texture (`PaintedTiles`). Only on a block that bakes to a plain full cube and is not translucent; `overlay` not on a cutout block. `FaceTiles` stay the default tiles for icons, drops and the held block |
 | `modelTint` | none | the sub-cell sibling of `biomeTint`: a palette name (`grass` default, or `foliage`) that tints **every** quad of the block's own baked model (`shade * the field`, bit 4 set) instead of per cube face. Only on a non-full-cube `model`-renderer block that is not translucent (a cross-shaped plant), and the model must wear a gray `_textureless` tile, since the tint multiplies the texel. On turf the plant wears the turf's own palette instead (`PlantTint`: a bush on `sky_grass` is sky-colored, the top of a tall plant reads the turf under its base), so the named one only shows on other ground and on a wall plant. Its `"shade": false` quads are lit with the normal of the ground instead of their own, so it is as bright as the turf. `tall_grass`, the ferns and `bush` use it |
 | `material` | none | reflective surface tuning for the ores: `metallic` (0..1, default 0 - an ordinary diffuse block), `roughness` (0..1, default 1, lower being a tighter highlight) and `normalStrength` (0..4, default 1, scaling the tile's normal map). Omitting the object costs nothing at render time. Keyed by *texture*, not by block - see the material atlas below |
@@ -127,7 +129,7 @@ trailing commas.
 | `wood.split` | none | `tree_wood` only: the loot table (`loot/log_split.json`: sixteen planks) a log of this wood splits into when an axe splits it on a stump (`BlockType.SplitLoot`, `StumpInteraction`); without it the log only wobbles |
 | `wood.splitHits` | 4 | `tree_wood` only: axe blows that split a log of this wood on a stump (`BlockType.SplitHits`, `StumpConfig.DefaultSplitHits`) |
 | `stumpLog` | none | `{"split": loot table, "hits": n}`: lets a block that is not tree wood (a hollow log) stand on a stump like a log, split by an axe into that table in `hits` blows (`BlockType.StandsOnStump`; the model block is drawn upright, its Z axis up) |
-| `splitFace` | none | the tile the cut face of a log split on a stump wears (`BlockType.SplitFaceTile`, resolved by `ModelBakeSteps.ResolveSplitFaces`, drawn by `SplitLogHalf`): its species' hollow-log inner wood (`hollow_<species>_log_inner`; the logs without a hollow log use palette swaps of oak's from `tools/generate-log-inner-tiles.py`, and the logs wearing oak's bark use oak's). Required on every block with `wood.split` or `stumpLog`, refused on any other |
+| `splitFace` | none | the tile the cut face of a log split on a stump wears (`BlockType.SplitFaceTile`, resolved by `ModelBakeSteps.ResolveSplitFaces`, drawn by `SplitLogHalf`): its species' hollow-log inner wood (`hollow_<species>_log_inner`; the logs without a hollow log use palette swaps of oak's, and the logs wearing oak's bark use oak's). Required on every block with `wood.split` or `stumpLog`, refused on any other |
 | `stump` | false | the block is a tree stump (`BlockType.IsStump`): what a felled trunk leaves at its root, named by a log's `wood.stump`; `hasItem: false`, loot drops its log |
 | `wood.loot` | always drop self | thickness bands `[{"minThickness": n, "loot": l}, ...]`, strictly ascending by `minThickness` (0..15) and starting at exactly 0, so every thickness has loot; `loot` is `self` (drop the block, the default), `none` or a loot table name. The band with the largest `minThickness` at or below the cell's thickness is rolled (`WoodLootBand.Select`, through `LootContext.State` on every destruction path): `oak_log` gives the `wood` table (a stick one time in twelve) under 8 px and itself from there, `cactus` always itself |
 | `wood.shellLoot` | the thickness band | `tree_wood` only: a loot table name a girth shell of a wide trunk (`WoodState.IsShell`) rolls in place of its thickness band (`BlockType.ShellLoot`, `DropManager.RollLoot`, so mining, TNT and a felled tree's landing all use it). `baobab_log` names `baobab_shell` (a log one time in four), so a five-wide trunk yields about a hundred logs rather than one per cell |
@@ -541,8 +543,7 @@ collision and the swing (the panel matrix against the boxes, the lifecycle and r
 `stone_bricks`' own tile.
 
 **The sky people's set** (the vanished builders of the sky islands: blue-gray skystone, white plaster, dark red-brown
-timber, slate-blue roof tiles; art from `tools/generate-sky-stone-tiles.py`, `generate-windcedar-art.py` and
-`generate-sky-home-art.py` over the shared ramps of `tools/sky_building_kit.py`; USER_TODO.md;
+timber, slate-blue roof tiles; USER_TODO.md;
 `visual-examples/sky-building.json` stands all of it in one yard). Slabs, stairs and walls are the `sky_building` family.
 - **Stone:** `cobbled_skystone`, `skystone_bricks`, `carved_skystone`, `skystone_tiles`. `skystone` drops
   `cobbled_skystone`, which stands in for cobblestone through the `cobblestone` tag and its own crush, cook and arcana entries.
@@ -556,7 +557,7 @@ timber, slate-blue roof tiles; art from `tools/generate-sky-stone-tiles.py`, `ge
   leans one way seen from the front and the other way when placed from a quarter turn on.
 - **Fittings:** `paper_screen` (a `pane` that lets light through), `paper_lantern` (`hangsOrStands`, always lit, no fuel),
   `straw_mat` (`block/floor_mat`) and the bell.
-- **Furniture** (`tools/generate-sky-furniture.py`): `everburning_hearth` (a fire that needs no fuel and never goes out;
+- **Furniture**: `everburning_hearth` (a fire that needs no fuel and never goes out;
   light, warmth and a flame, it cooks nothing), `bronze_kettle` and `kettle_hearth` (the kettle on the fire), `low_table` and
   `tea_table`, `windcedar_shelf` (its boards face the room, back to the wall), a floor bed of `sky_quilt` and
   `sky_quilt_pillow` (furniture: nobody sleeps through the night in it), and the `sky_home_chest` (`loot/sky_home.json`).
@@ -839,8 +840,7 @@ recipes and the `stone_age` quest's break count), `soil` (sapling ground, `TreeG
 `frost_grass`, `permafrost` and `frost_stone` stay live blocks (Legacy islands and the
 surface use them); an old Dynamic save's edited chunks keep the old ground, its unedited chunks regenerate with the new,
 so a partly built island can show a seam at an edited chunk's border
-(`visual-examples/sky-look.json` and `sky-look-light.json` film the blend at noon, sunset and night; tiles from
-`tools/generate-sky-soil-art.py`). Each biome's `SkyIslandPalette` (`SkyBiomes.Palette`) names its top, soil, core, a sparkle top,
+(`visual-examples/sky-look.json` and `sky-look-light.json` film the blend at noon, sunset and night; tiles). Each biome's `SkyIslandPalette` (`SkyBiomes.Palette`) names its top, soil, core, a sparkle top,
 its plants, vine rate and tree species with its chance: the **meadow** is grass over dirt over stone with
 tall grass and flowers (`MeadowPlantRate`), sparse vines and the broad `sky_oak` (`sky_oak_log` wearing the
 oak's bark, `sky_oak_leaves`); the **frost highland** is `frost_grass` (frosted turf) over `permafrost`
@@ -898,7 +898,7 @@ The **wild crops** (`wild_wheat`, `wild_barley`, worldgen scenery, see "Wild cro
 drop the plant, which crafts into two seeds (`recipes/<crop>_seeds.json`). The **cotton plant** is the same `harvest`
 shape the other way round: ripe in stage 0, picked into stage 1 (`cotton_plant_picked`) by hand or scythe, and grown back by
 `randomTick: ripen`. Picked or broken in boll it gives cotton and sometimes `cotton_seeds` (no recipe makes them), which plant
-**farmed cotton** (`cotton_crop`, art: `tools/generate-cotton-crop-art.py`), a block of its own beside the wild one as with the
+**farmed cotton** (`cotton_crop`), a block of its own beside the wild one as with the
 grains: stages 0 to 2 grow to ripe 3 on wet farmland, a pick leaves stage 4, and one more growth step takes that back to 3
 (`HarvestProfile.NextStage`). Seeds plant a crop in its `placedStage` (0), not its harvest's reset stage. Its spare seed is rarer than
 the grains' because it is ripe again so soon. The `cotton` item is a picked boll with a sprite of its own, spun and woven
@@ -909,7 +909,7 @@ scroll, see "Waystone scrolls" in `player-systems.md`). Tests: `FarmingTests`, `
 `ARemoteScytheSweepHarvests...`; filmed by `visual-examples/farming.json` (every stage on a showcase field) and
 `visual-examples/farmstead.json` (the ruin).
 
-**The sky's harvest** is what the sky people lived on, grown by the same rules (art: `tools/generate-sky-harvest-art.py`,
+**The sky's harvest** is what the sky people lived on, grown by the same rules (art:
 placeholders in `USER_TODO.md`). **Foxtail millet** (`millet_crop`, `millet_seeds`, `wild_millet`) is a crop like wheat.
 The **tea bush** (`tea_bush`) has the cotton plant's shape: its fresh tips up in stage 0, picked by hand or scythe for 1 to 3
 `tea_leaves` into stage 1, grown back by `ripen`; it has an item and drops itself, so it can be moved to a garden, and keeps
@@ -970,7 +970,7 @@ quern or broken with a hammer, the stone gives four `<stone>_pebble` items inste
 four press back into its cobble (`recipes/<cobble>.json`); the quern also grinds cobblestone into gravel and gravel into
 sand. A pebble builds up its `<stone>_pebble_pile` (`place_stack`, up
 to 3, dropping what it holds) and is thrown like flint. Piles also lie on the surface (the `pebbles` field above), commoner
-than flint. Art from `tools/generate-stone-pebble-art.py` (placeholder, USER_TODO.md).
+than flint. Art (placeholder, USER_TODO.md).
 
 **Rope and timber supports.** `rope` (a cutout cross, `climbable`, `hangsFromItself`, two from two spider silk or yarn or three
 vines) hangs from a block's underside and is lengthened by holding a rope against it; cutting a cell drops the rest below
@@ -982,8 +982,7 @@ rolls `loot/outpost`. `RopeTests`; `visual-examples/rope-climb.json` (`VOXEL_TIM
 **Overgrown stone** (the jungle caves' walls, see "Cave biomes" in `biomes.md`) mines into `mossy_cobblestone` (which drops
 itself); crushed, by a hammer or the quern, it gives four stone pebbles and a vine (`recipes/crush/overgrown_stone.json`, a
 `byproducts` entry). Both craft back: four stone pebbles and a vine make mossy cobblestone, a stone and a vine make
-overgrown stone. Art from
-`tools/generate-jungle-rework-art.py` (placeholder, USER_TODO.md).
+overgrown stone. Art (placeholder, USER_TODO.md).
 
 Two small interaction rules round the list out: **a cactus prick** hurts any body standing against
 the cactus' side (the `contactDamage` block field),
@@ -993,7 +992,7 @@ the targeted block is `replaceableByPlacement` (the layered snow idiom), so buil
 fills where it stands instead of hovering beside it. A plant with an item of its own (a flower) gives way only to a
 solid block: another flower, a torch or a rope never takes its cell (`Placement.TakesOver`, `PlacementTests`).
 
-**Lost Garden blocks** (placeholder art from `tools/generate-garden-blocks-art.py`; USER_TODO.md). Greens are untinted: a
+**Lost Garden blocks** (placeholder art; USER_TODO.md). Greens are untinted: a
 climate tint would turn cold up on the islands.
 - *Whose they are.* Once a garden is conquered nearly everything in it is mined, drops itself, is listed in creative and is
   placed like any other block. A copy does nothing: puzzles,
@@ -1031,11 +1030,11 @@ climate tint would turn cold up on the islands.
   `tools/generate-garden-channel-art.py`): `garden_channel_straight`, `_bend`, `_tee` (a groove cut into the model; `stages`:
   four turns dry, then the four wet), `garden_spring` (`stages`: the side of its outlet), `garden_root_basin` (`stages`: the
   side the rows run to, dry and wet), `garden_root_planter` and `garden_withered_root` (`stages` withered, green). The leaf
-  floor and the climb (`tools/generate-garden-floor-art.py`): `garden_leaf_tile` (`stages` whole, giving way,
+  floor and the climb: `garden_leaf_tile` (`stages` whole, giving way,
   lit), `garden_start_stone`, `garden_moss` (`softLanding`), `garden_climbing_vine` (a glowfruit vine that cannot be cut) and
   `garden_crown_flower` (`stages` closed, open). The watching statues' `garden_button` (`stages` up, pressed), and
   `garden_button_hidden`, the tuft that only gardens saved before the buttons lay in the open still hold. Never locked: `garden_curtain` (a wall vine over a mural) and `garden_crumbs`.
-- *The waterfall* (`tools/generate-garden-falls-art.py`): `restoring_water` (a fluid without a
+- *The waterfall*: `restoring_water` (a fluid without a
   light, since a glowing fluid burns like lava), and `siteLocked` `garden_pool_bed` (the pool's light), `garden_wet_rock` and
   `garden_petrified_key` (the key pedestal; `stages` with the key, bare). `petrified_*` are the stone twins of the garden's
   turf, earth, stony earth, cobble (with their part blocks), leaves and root (`siteLocked`), of its
@@ -1054,7 +1053,7 @@ share `models/block/ore_crate.json` and name only their heap tile (`ore_heap_<me
 state byte (0 heaped, 1 filled to the rim, `ore_crate_low.json`), and their loot tables pick the handful by the loot
 pool's `state` (a heaped copper, tin or coal crate 4-6 chunks, lead and iron 3-5, silver 2-4, gold 2-3; to the rim
 about half). Where they stand: "Cave dressing" in `biomes.md` and "Abandoned outposts" in `layers-and-structures.md`.
-Every tile is a placeholder from `tools/generate-crate-tiles.py` (`USER_TODO.md`).
+Every tile is a placeholder (`USER_TODO.md`).
 `GameServerTests.ACrateOutlastsARemoteSwordSwingAndMinedOpenSpillsItsOreForEveryClient`.
 
 ### Item schema (`assets/data/items/<group>/<name>.json`)
@@ -1062,14 +1061,14 @@ Every tile is a placeholder from `tools/generate-crate-tiles.py` (`USER_TODO.md`
 Grouped the way blocks are (`tools`, `metals`, `food`...).
 
 ```json
-{ "name": "Flint", "texture": "assets/textures/items/flint.png" }
+{ "name": "Flint", "texture": "assets/textures/items/ores/flint.png" }
 ```
 
 `name` and `texture` are all a plain pickup needs. An optional `description` (what the item does) shows under the kind line of its hover tooltip (`Item.Description`, `ItemTooltip`); only items with a use of their own carry one (buckets, food, staffs, bows, the wrench, clock and compass, summoning items), never a plain material, tool or piece of gear, whose tooltip already lists its numbers. An optional `use` object gives the item a
 right-click behavior (`RightClickAction.TryUseSelected` -> `WorldItemUse.DispatchUse`):
 
 ```json
-{ "name": "Iron Bucket", "texture": "assets/textures/items/iron_bucket.png",
+{ "name": "Iron Bucket", "texture": "assets/textures/items/buckets/iron_bucket.png",
   "use": { "action": "pickup_fluid", "fluid": "block/water", "result": "item/water_bucket" } }
 ```
 
@@ -1135,7 +1134,7 @@ right-click behavior (`RightClickAction.TryUseSelected` -> `WorldItemUse.Dispatc
 | `restoresMana` | the share of the mana pool one use restores, in (0, 1]; required with, and only legal with, `use.action: "restore_mana"` (`ItemLoader.ParseRestoresMana`; `RestoreManaItem`, `PlayerMana.TryRestore`; the `mana_draught`) |
 | `drink` | `{"effect": name, "seconds": s, "returns": item?}` (or a sip out of a vessel, below), required with, and only legal with, `use.action: "drink"` (`DrinkParser`, `DrinkItem`, `DrinkProfile`): gives the drinker that status effect for `s` seconds (at most `StatusEffectConfig.MaxDurationScale` times its own duration, checked at load), spending one. Refused, and not spent, while the effect is still on them, or in creative or flight (`IItemUseWorld.Drink`: the authoritative side applies it, a client only predicts the spend, since its effects are the server's mirror). `returns` is the empty vessel left in the hand (`item/tea_cup`), or at the feet with no room for it. The `cloud_tea` and the `pod_cordial`. **On a `crucible`** it is `{"liquid": "milk", "ml": 100, "heals": 4}` (`SipProfile`, `CrucibleItem.Sip`): one held right-click that no block or animal takes drinks `ml` of that cold liquid and heals, at full health too; with less than `ml` left nothing starts, and an emptied bucket turns back into its `emptyForm`. Both milk buckets, a quarter bucket a sip. Either way one press is one drink (`UseEndsHold`), posed by `UsePose.Drink` (see "Eating" in `animation.md`) |
 | `heals` | the health one use restores, 1 or more; only legal with `use.action: "heal"`, where leaving it out heals `PlayerConfig.BandageHealAmount` (`ItemLoader.ParseHeals`, `HealItem.Heals`) |
-| `heldModel` | optional Blockbench project path (like `texture`, e.g. `assets/models/item/javelin.bbmodel`): a **3D item**. The sprite stays the icon (inventory, hotbar, quest icons, the flat copies lying in stations); every in-world draw (the player's and a remote's hand, a mob's held item, the thrown copy, the drop, DevStudio's held preview) asks `ItemMeshCache.TryGetShape`, which returns the model's mesh and embedded skin instead of the extruded sprite. `Content/Models/HeldModel` (GL-free, loaded by `ItemLoader`) flattens the project's cubes and meshes into one rigid shape, including element and group rest rotations; the mesh is baked through `HeldModel.ToSpriteSpace` so the model **stands in for the sprite in the sprite's own space**: author it upright, tip toward +Y, centered on the origin, 16 units to the block (the sprite's side), and its +Y axis lands on the sprite's (1, 1) tip diagonal. `display`, `throwAligned`, a mob's held transform and the drop spin therefore pose it exactly as they would a blade sprite. The `javelin` is the first (built in Blockbench over MCP; placeholder, `USER_TODO.md`). A model may name the point something leaves it: a Blockbench **locator** called `tip` (`BbmodelData.Locators`, `HeldModel.TipLocator`), read as `HeldModel.Tip` and, in the sprite's space, `HeldModel.TipInSpriteSpace`; without one the tip is the model's highest point. A fishing rod's line and a staff's magic leave from it (`Magic/Tip/StaffTip`, see "The staff's tip and the aim rule" in `spells-and-effects.md`). Groups named `petal_*` are the petals of a blossom, each with its origin on the petal's hinge: `HeldModel.Petals` keeps them apart (`HeldPetal`), and in a player's hand `PlayerPasses` turns them outward by `PlayerModel.BlossomOpen` (open through a cast's gesture and while a spell is charged or a channel held, for remote players too; every other copy is closed). The living staff has six. The staffs (`wooden_staff`, `crystal_staff`, `living_staff`) are 3D items with a `tip` locator: a new staff needs only its `.bbmodel` (upright, head up, the locator at the head), the `heldModel` line and a `display` block tuned in DevStudio (the staffs share `rotation [5, -90, 52]`, held upright and a little forward), for every staff alike; their icons are drawn by `tools/generate-staff-sprites.py` to match the models (placeholders, `USER_TODO.md`) |
+| `heldModel` | optional Blockbench project path (like `texture`, e.g. `assets/models/item/javelin.bbmodel`): a **3D item**. The sprite stays the icon (inventory, hotbar, quest icons, the flat copies lying in stations); every in-world draw (the player's and a remote's hand, a mob's held item, the thrown copy, the drop, DevStudio's held preview) asks `ItemMeshCache.TryGetShape`, which returns the model's mesh and embedded skin instead of the extruded sprite. `Content/Models/HeldModel` (GL-free, loaded by `ItemLoader`) flattens the project's cubes and meshes into one rigid shape, including element and group rest rotations; the mesh is baked through `HeldModel.ToSpriteSpace` so the model **stands in for the sprite in the sprite's own space**: author it upright, tip toward +Y, centered on the origin, 16 units to the block (the sprite's side), and its +Y axis lands on the sprite's (1, 1) tip diagonal. `display`, `throwAligned`, a mob's held transform and the drop spin therefore pose it exactly as they would a blade sprite. The `javelin` is the first (built in Blockbench over MCP; placeholder, `USER_TODO.md`). A model may name the point something leaves it: a Blockbench **locator** called `tip` (`BbmodelData.Locators`, `HeldModel.TipLocator`), read as `HeldModel.Tip` and, in the sprite's space, `HeldModel.TipInSpriteSpace`; without one the tip is the model's highest point. A fishing rod's line and a staff's magic leave from it (`Magic/Tip/StaffTip`, see "The staff's tip and the aim rule" in `spells-and-effects.md`). Groups named `petal_*` are the petals of a blossom, each with its origin on the petal's hinge: `HeldModel.Petals` keeps them apart (`HeldPetal`), and in a player's hand `PlayerPasses` turns them outward by `PlayerModel.BlossomOpen` (open through a cast's gesture and while a spell is charged or a channel held, for remote players too; every other copy is closed). The living staff has six. The staffs (`wooden_staff`, `crystal_staff`, `living_staff`) are 3D items with a `tip` locator: a new staff needs only its `.bbmodel` (upright, head up, the locator at the head), the `heldModel` line and a `display` block tuned in DevStudio (the staffs share `rotation [5, -90, 52]`, held upright and a little forward), for every staff alike; their icons are to match the models (placeholders, `USER_TODO.md`) |
 | `model` | optional `block/<name>` model under `assets/models/`, baked into `Item.BakedModel` so the item can be drawn as real 3D geometry while it sits inside a station (the crucible standing in a kiln's hearth). The sprite stays the inventory icon; this only adds a mesh |
 | `modelOnlyInHand` | `true` (needs `heldModel`, refuses `spriteInHand`): the model is only what a player's hand carries, and the drop and every other copy in the world is the flat sprite (`Item.DrawnAsModel`): the open Codex Arcana, whose model is far larger than a sprite |
 | `modelInHand` | `true` (needs `model`, refuses `heldModel`): the copy carried in a player's hand (first person, the shoulder camera, a remote's hand, DevStudio's held preview) is that block model instead of the extruded sprite: `ItemMeshCache.TryGetShape` with `inHand` returns the baked mesh (centered on the origin like the sprite, `Primitives.CreateBlockModel`) and the block atlas the cache was built with (`ItemMeshCache(blockAtlas:)`; the UI's icon cache passes none and keeps the sprite). It stands in the sprite's place, so `display` poses it in the hand (and DevStudio's display editor tunes it). The sprite stays the icon, the drop and the thrown copy. The `crucible`, carried as the very bowl that stands on the ground (`block/crucible`); see "Casting" in `recipes-and-metalworks.md` for its pour |

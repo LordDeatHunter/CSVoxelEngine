@@ -4,6 +4,6 @@
   // Sprite and model from tools/generate-railway-art.py.
   "name": "Minecart",
   "description": "Right-click track to set it down, right-click it to ride. W pushes, S brakes, A/D pick the way at a switch, Ctrl gets out.",
-  "texture": "assets/textures/items/minecart.png",
+  "texture": "assets/textures/items/tools/minecart.png",
   "rail": "cart"
 }

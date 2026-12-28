@@ -1789,12 +1789,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
           TreeRasterizer.cs, TreeCell.cs  # graph -> wood/shell/leaf cells with their state bytes
   assets/shaders/, assets/textures/   # GLSL shaders; block tiles (loaded into a TEXTURE_2D_ARRAY,
                                       #   one slice per file, at startup), item sprites, crosshair
-  assets/textures/blocks/             # block tiles, one TEXTURE_2D_ARRAY slice per file in sorted name order
+  assets/textures/blocks/<group>/     # block tiles, sorted into group folders like data/blocks, one TEXTURE_2D_ARRAY slice per file in sorted name order
   assets/textures/blocks_material/    # index-parallel normal/metallic tiles (the material atlas); only the ores
   assets/textures/blocks_emissive/    # index-parallel emissive masks (red = glows) of the glowing tiles; no file glows whole
   assets/textures/items_emissive/     # emissive masks of glowing item sprites, by sprite file name; no file glows whole
   assets/textures/entities_emissive/  # emissive masks of glowing entity skins, by model file name; required
-  assets/textures/items/              # item sprites
+  assets/textures/items/<group>/      # item sprites, sorted into group folders like data/items
   assets/textures/environment/        # sun, moon and the break-progress frames
   assets/textures/particles/          # bubble, footprint and the sprite particles' strips (generate-particle-sprites.py)
   assets/textures/ui/                 # HUD icons (hearts); crosshair.png sits in textures/ itself

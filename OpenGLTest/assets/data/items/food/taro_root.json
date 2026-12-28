@@ -1,8 +1,8 @@
 {
   // The starchy root of the taro on the jungle's mud shores (loot/taro.json): roasted it is a food (recipes/cook/taro_root.json).
-  // Placeholder sprite (tools/generate-jungle-river-art.py, USER_TODO.md).
+  // Placeholder sprite (USER_TODO.md).
   "name": "Taro Root",
   "description": "Roast it on a campfire.",
   "insertSfx": "insert_soft",
-  "texture": "assets/textures/items/taro_root.png"
+  "texture": "assets/textures/items/food/taro_root.png"
 }

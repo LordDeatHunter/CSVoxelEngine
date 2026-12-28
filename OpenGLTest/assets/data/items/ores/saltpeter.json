@@ -3,5 +3,5 @@
   // powder. The sprite is placeholder art (USER_TODO.md).
   "name": "Saltpeter",
   "description": "White crystals scraped from the walls of dry caves under the desert, steppe and savanna.",
-  "texture": "assets/textures/items/saltpeter.png"
+  "texture": "assets/textures/items/ores/saltpeter.png"
 }

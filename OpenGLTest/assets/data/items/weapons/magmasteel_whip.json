@@ -3,7 +3,7 @@
   // alight for a moment. Placeholder art from tools/generate-whip-art.py (USER_TODO.md).
   "name": "Magmasteel Whip",
   "description": "Hold to wind it up, let go to lash one enemy; the longer the hold, the harder the blow.",
-  "texture": "assets/textures/items/magmasteel_whip.png",
+  "texture": "assets/textures/items/weapons/magmasteel_whip.png",
   "heldModel": "assets/models/item/magmasteel_whip.bbmodel",
   "modelOnlyInHand": true,
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.02, 0.06], "scale": 1 },

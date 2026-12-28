@@ -2,7 +2,7 @@
   // Wormscale Tunic: the sandworm's unique (PR-10), cut from its body plates. Chest armor a step
   // over iron's, and the sand's slowness never takes hold of its wearer.
   "name": "Wormscale Tunic",
-  "texture": "assets/textures/items/wormscale_tunic.png",
+  "texture": "assets/textures/items/armor/wormscale_tunic.png",
   "rarity": "rare",
   "equip": { "slot": "chest", "armor": 10, "modifiers": { "maxHealth": 20, "moveSpeed": 0.05 }, "immune": ["slowness"], "visible": true }
 }

@@ -12,6 +12,11 @@ import math
 from pathlib import Path
 
 from PIL import Image
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import texture_folders  # a flat texture path finds the file in its group folder
 
 HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("lowpoly_kit", HERE / "lowpoly_kit.py")

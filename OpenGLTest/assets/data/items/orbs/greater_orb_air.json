@@ -4,5 +4,5 @@
   "description": "Pushes and lifts. Greater: throws what it pushes into the air.",
   "rarity": "rare",
   "emissive": 1.5,
-  "texture": "assets/textures/items/greater_orb_air.png"
+  "texture": "assets/textures/items/orbs/greater_orb_air.png"
 }

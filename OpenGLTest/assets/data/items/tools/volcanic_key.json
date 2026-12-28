@@ -3,5 +3,5 @@
   // the volcano dungeon's mobs.
   "name": "Volcanic Key",
   "description": "Unlocks one volcanic chest, and is used up doing so.",
-  "texture": "assets/textures/items/volcanic_key.png"
+  "texture": "assets/textures/items/tools/volcanic_key.png"
 }

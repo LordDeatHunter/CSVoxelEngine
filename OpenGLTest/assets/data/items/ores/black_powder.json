@@ -4,5 +4,5 @@
   "name": "Black Powder",
   "description": "Saltpeter, sulfur and charcoal stamped together in a stamp mill. It packs TNT.",
   "lore": "Three harmless things, most of it saltpeter, stamped together until none of them is harmless.",
-  "texture": "assets/textures/items/black_powder.png"
+  "texture": "assets/textures/items/ores/black_powder.png"
 }

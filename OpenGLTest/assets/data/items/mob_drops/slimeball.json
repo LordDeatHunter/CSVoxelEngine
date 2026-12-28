@@ -1,5 +1,5 @@
 {
-  "name": "Slimeball", "texture": "assets/textures/items/slime.png",
+  "name": "Slimeball", "texture": "assets/textures/items/mob_drops/slime.png",
   // Sticky on a rod's hook: fish take it a little more readily
   "bait": { "bite": 1.4 }
 }

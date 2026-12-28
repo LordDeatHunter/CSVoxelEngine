@@ -3,7 +3,7 @@
   // the pharaoh's curse off its wearer and bites a little deeper into the undead. Worn as models/armor/pharaohs_mask.bbmodel
   // (tools/generate-pharaohs-mask.py), the headdress of the boss itself.
   "name": "Pharaoh's Mask",
-  "texture": "assets/textures/items/pharaohs_mask.png",
+  "texture": "assets/textures/items/armor/pharaohs_mask.png",
   "rarity": "epic",
   "equip": { "slot": "head", "armor": 3, "modifiers": { "undeadDamage": 0.1 }, "immune": ["pharaohs_curse"], "visible": true, "hidesHair": true, "hidesFace": true }
 }

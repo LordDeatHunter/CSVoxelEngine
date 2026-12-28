@@ -4,6 +4,6 @@
   // Placeholder sprite, the firebolt repainted (tools/generate-frost-lands-art.py, USER_TODO.md).
   "name": "Frost Bolt",
   "emissive": 2,
-  "texture": "assets/textures/items/frost_bolt.png",
+  "texture": "assets/textures/items/weapons/frost_bolt.png",
   "flightTrail": ["steam"]
 }

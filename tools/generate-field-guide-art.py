@@ -16,6 +16,10 @@ repo root:
 import importlib.util
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import texture_folders  # a flat texture path finds the file in its group folder
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("codex_art", os.path.join(HERE, "generate-codex-arcana-art.py"))

@@ -3,7 +3,7 @@
   // refused at full health and spent one per use.
   "name": "Roast Duck",
   "description": "Hold right-click to eat it and restore some health.",
-  "texture": "assets/textures/items/cooked_duck.png",
+  "texture": "assets/textures/items/food/cooked_duck.png",
   "use": { "action": "heal", "pose": "eat", "sfx": "bite_meat", "seconds": 1.4 },
   "heals": 16
 }

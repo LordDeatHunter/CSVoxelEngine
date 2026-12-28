@@ -3,7 +3,7 @@
   // shaken out of its leaves. Food that restores a little health, one per use. Sprite drawn by the user.
   "name": "Apple",
   "description": "Hold right-click to eat it and restore some health.",
-  "texture": "assets/textures/items/apple.png",
+  "texture": "assets/textures/items/food/apple.png",
   "use": { "action": "heal", "pose": "eat", "sfx": "bite_apple", "seconds": 0.9 },
   "heals": 12
 }

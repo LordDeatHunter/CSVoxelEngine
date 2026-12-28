@@ -3,7 +3,7 @@
   // frostburn. Placeholder art from tools/generate-whip-art.py (USER_TODO.md).
   "name": "Rimesteel Whip",
   "description": "Hold to wind it up, let go to lash one enemy; the longer the hold, the harder the blow.",
-  "texture": "assets/textures/items/rimesteel_whip.png",
+  "texture": "assets/textures/items/weapons/rimesteel_whip.png",
   "heldModel": "assets/models/item/rimesteel_whip.bbmodel",
   "modelOnlyInHand": true,
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.02, 0.06], "scale": 1 },

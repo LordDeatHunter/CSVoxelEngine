@@ -4,7 +4,7 @@
   // drawn as a big cobblestone cube (throwSize). The sprite only shows in the creative catalog: it reuses the stone
   // pebble's placeholder (USER_TODO.md).
   "name": "Sky Boulder",
-  "texture": "assets/textures/items/stone_pebble.png",
+  "texture": "assets/textures/items/ores/stone_pebble.png",
   "throwBlock": "block/cobblestone",
   "throwSize": 1.0,
   "throwDamage": 0

@@ -3,7 +3,7 @@
   // 3.5 s, slower than bronze. It is no pickaxe (in no pickaxe tag): it breaks soft blocks at a hand tool's pace
   // (mineDelayMs) and no rock.
   "name": "Copper Hammer",
-  "texture": "assets/textures/items/copper_hammer.png",
+  "texture": "assets/textures/items/tools/copper_hammer.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
   "blockDamage": 1.2,
   "entityDamage": 1.5,

@@ -455,9 +455,8 @@ internal static class ModelBakeSteps
     internal static void SelfCheckBuiltInParents()
     {
         var texturesFolder = Path.Combine(ContentRegistry.AssetsRoot, "textures", "blocks");
-        var probe = Directory.GetFiles(texturesFolder, "*.png")
+        var probe = TextureFolder.FilesUnder(texturesFolder)
             .Select(Path.GetFileNameWithoutExtension)
-            .OrderBy(n => n, StringComparer.Ordinal)
             .FirstOrDefault();
         if (probe == null) return;
 

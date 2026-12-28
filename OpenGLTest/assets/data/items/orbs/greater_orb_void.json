@@ -4,5 +4,5 @@
   "description": "Pulls everything into a point. Greater: pulls through walls.",
   "rarity": "rare",
   "emissive": 1.5,
-  "texture": "assets/textures/items/greater_orb_void.png"
+  "texture": "assets/textures/items/orbs/greater_orb_void.png"
 }

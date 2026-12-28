@@ -3,7 +3,7 @@
   "description": "Right-click a water source to scoop it up, or the ground to set it down. Hold it to a tame cow, buffalo or goat to milk it. It carries nothing but water, milk and creosote.",
   "standsAs": "block/wooden_bucket_stand",
   "hangsInHand": true,
-  "texture": "assets/textures/items/wooden_bucket.png",
+  "texture": "assets/textures/items/buckets/wooden_bucket.png",
   // The bucket before iron: of the fluids water only, of the liquids by the ml milk only, and a whole
   // bucket of creosote (wooden_creosote_bucket.json)
   "use": { "action": "pickup_fluid", "fluid": "block/water", "result": "item/wooden_water_bucket", "onlyFluid": true },

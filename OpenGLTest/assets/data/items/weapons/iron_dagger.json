@@ -1,8 +1,8 @@
 {
   // Iron Dagger: hafted from its forged head (recipes/iron_dagger.json). A quick two-phase slice,
-  // lighter than its metal's sword. Placeholder sprite from tools/generate-blade-sprites.py (USER_TODO.md).
+  // lighter than its metal's sword. Placeholder sprite (USER_TODO.md).
   "name": "Iron Dagger",
-  "texture": "assets/textures/items/iron_dagger.png",
+  "texture": "assets/textures/items/weapons/iron_dagger.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.4 },
   "blade": { "grip": [10.5, 20.5] },
   "attack": "slice",

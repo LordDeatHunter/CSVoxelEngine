@@ -1,7 +1,7 @@
 {
-  // A fossil part (fossils/triceratops.json). Sprite from tools/generate-fossil-sprites.py (USER_TODO.md).
+  // A fossil part (fossils/triceratops.json). Placeholder sprite (USER_TODO.md).
   "name": "Triceratops Spine",
   "description": "Put it on a medium museum pedestal, or use it as any other bone.",
-  "texture": "assets/textures/items/triceratops_spine.png",
+  "texture": "assets/textures/items/fossils/triceratops_spine.png",
   "rarity": "uncommon"
 }

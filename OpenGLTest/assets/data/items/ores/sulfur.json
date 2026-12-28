@@ -3,5 +3,5 @@
   // black powder. The sprite is placeholder art (USER_TODO.md).
   "name": "Sulfur",
   "description": "A yellow, foul-smelling mineral from hot springs and scorched land. Water over it stays hot.",
-  "texture": "assets/textures/items/sulfur.png"
+  "texture": "assets/textures/items/ores/sulfur.png"
 }

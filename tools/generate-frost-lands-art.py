@@ -11,6 +11,10 @@ import json
 import os
 
 from PIL import Image
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import texture_folders  # a flat texture path finds the file in its group folder
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "OpenGLTest", "assets", "textures")
 MODELS = os.path.join(ROOT, "..", "models", "entity")
@@ -19,7 +23,7 @@ MODELS = os.path.join(ROOT, "..", "models", "entity")
 FUR = [(26, 34, 52), (47, 63, 90), (70, 92, 124), (98, 124, 156), (130, 155, 184), (165, 186, 208), (201, 215, 228)]
 STONE = [(30, 30, 40), (52, 54, 68), (78, 82, 98), (108, 114, 130)]
 EMBER = [(150, 52, 22), (226, 110, 30), (255, 190, 80)]
-# The frostburn ramp (tools/generate-frostburn-sprites.py): violet-black to a cold white
+# The frostburn ramp: violet-black to a cold white
 COLD = [(26, 24, 48), (36, 62, 120), (52, 110, 190), (88, 170, 236), (160, 222, 255), (232, 248, 255)]
 # The frost stalker's coat: a gray winter pelt with slate markings, a step off the yeti's bluer fur and dark enough
 # to stand out on sunlit snow

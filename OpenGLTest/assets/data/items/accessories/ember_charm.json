@@ -3,7 +3,7 @@
   // now and then (equip.passives, on_hit). Committed placeholder sprite.
   "name": "Ember Charm",
   "emissive": 1.5,
-  "texture": "assets/textures/items/ember_charm.png",
+  "texture": "assets/textures/items/accessories/ember_charm.png",
   "rarity": "rare",
   "equip": {
     "slot": "accessory",

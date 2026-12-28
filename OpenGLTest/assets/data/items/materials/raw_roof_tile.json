@@ -3,5 +3,5 @@
   // (recipes/bake/raw_roof_tile.json).
   "name": "Raw Roof Tile",
   "insertSfx": "insert_soft",
-  "texture": "assets/textures/items/raw_roof_tile.png"
+  "texture": "assets/textures/items/materials/raw_roof_tile.png"
 }

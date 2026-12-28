@@ -1,7 +1,7 @@
 {
   // Lead Gloves: hammered on the anvil from lead chain and a leather lining (recipes/forge/lead_gloves.json).
   "name": "Lead Gloves",
-  "texture": "assets/textures/items/lead_gloves.png",
+  "texture": "assets/textures/items/armor/lead_gloves.png",
   "rarity": "common",
   "equip": { "slot": "gloves", "armor": 1, "modifiers": { "attackDamage": 0.03 }, "set": "lead", "visible": true,
     "fists": { "damage": 1, "blockDamage": 0.05 } }

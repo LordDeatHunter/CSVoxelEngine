@@ -3,7 +3,7 @@
   // it strikes is shocked for a moment. Placeholder art from tools/generate-whip-art.py (USER_TODO.md).
   "name": "Stormlash",
   "description": "A sky jellyfish's arm, still alive with its sting. Hold to wind it up, let go to lash one enemy; the longer the hold, the harder the blow. It can shock what it strikes.",
-  "texture": "assets/textures/items/stormlash.png",
+  "texture": "assets/textures/items/weapons/stormlash.png",
   "heldModel": "assets/models/item/stormlash.bbmodel",
   "modelOnlyInHand": true,
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.02, 0.06], "scale": 1 },

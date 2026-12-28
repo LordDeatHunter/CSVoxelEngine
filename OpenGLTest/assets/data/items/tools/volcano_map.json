@@ -6,6 +6,6 @@
   // underground chests: cave outposts, spider dens, buried ruins and the buried dungeons.
   "name": "Volcano Map",
   "description": "Right-click to mark the nearest volcano you have not yet found on your map.",
-  "texture": "assets/textures/items/volcano_map.png",
+  "texture": "assets/textures/items/tools/volcano_map.png",
   "use": { "action": "mark_place", "place": "volcano" }
 }

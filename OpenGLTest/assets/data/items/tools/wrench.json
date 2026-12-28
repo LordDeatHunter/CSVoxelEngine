@@ -4,6 +4,6 @@
   // is EnderIO's Yeta wrench (CC0, CREDITS.md).
   "name": "Wrench",
   "description": "Right-click a pipe or machine to set which of its sides pull, push or stay closed, and to pick a machine's recipe.",
-  "texture": "assets/textures/items/wrench.png",
+  "texture": "assets/textures/items/tools/wrench.png",
   "use": { "action": "configure_sides" }
 }

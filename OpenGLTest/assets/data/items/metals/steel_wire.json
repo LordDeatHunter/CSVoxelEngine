@@ -1,6 +1,6 @@
 {
   // Steel Wire: a steel plate cut into lengths, by hand with a wirecutter at a workbench (recipes/steel_wire.json) or by a cutter,
-  // which gets more out of the plate (recipes/cutter/steel_plate.json). Sprite from tools/generate-wire-sprites.py.
+  // which gets more out of the plate (recipes/cutter/steel_plate.json). Placeholder sprite (USER_TODO.md).
   "name": "Steel Wire",
-  "texture": "assets/textures/items/steel_wire.png"
+  "texture": "assets/textures/items/metals/steel_wire.png"
 }

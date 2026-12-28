@@ -3,5 +3,5 @@
   "name": "Empty Greater Orb",
   "description": "A brass-set orb, ready to hold one greater aspect's gas.",
   "rarity": "rare",
-  "texture": "assets/textures/items/greater_orb_empty.png"
+  "texture": "assets/textures/items/orbs/greater_orb_empty.png"
 }

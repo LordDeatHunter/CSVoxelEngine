@@ -4,5 +4,5 @@
   "description": "Scalds and blinds in a cloud. Set it in a spell circle.",
   "rarity": "uncommon",
   "emissive": 1.0,
-  "texture": "assets/textures/items/orb_steam.png"
+  "texture": "assets/textures/items/orbs/orb_steam.png"
 }

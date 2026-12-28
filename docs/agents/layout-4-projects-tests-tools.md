@@ -183,56 +183,25 @@ tools/                                # asset generators: models, animation clip
   profiling/                          # analyzers for VOXEL_TRACE timelines and dotnet-trace speedscope captures (dev-tools.md, "Deep profiling")
   generate-hell-mob-models.py         # deterministic hellbrute/cinderwitch .bbmodel (rig + clips) and skins, and the
                                       #   ember_shard sprite; its header pins the rig and clip contract, --check
-  generate-sky-soil-art.py            # skysoil, skystone and the sky grass tiles (gray tint tiles and colored icons) as
-                                      #   palette swaps of dirt, stone and grass; refuses an unmapped color; USER_TODO.md
-  generate-balancing-stones-art.py    # pale and raked gravel, weathered skystone, the dwarf pine's log and leaves; USER_TODO.md
-  calm-sky-flora-tiles.py             # one-time palette swap that calmed the sky oak, crystal and apple leaves and the crystal log
   generate-livestock-models.py        # deterministic cow and buffalo .bbmodels (rigs, clips, embedded skins)
-  generate-livestock-item-sprites.py  # deterministic beef, buffalo meat, dried meat and cheese icons, and the cheese and milk tiles
   generate-dinosaur-models.py         # four dinosaur meshes and skins, preserving the T-rex's Blockbench tracks
                                       #   dinosaur_kit.py (shapes and eyes), dinosaur_clips.py (the other three rigs' clips)
-  generate-dinosaur-item-sprites.py   # raw and cooked dinosaur meat; USER_TODO.md
-  generate-trex-item-sprites.py       # the T-rex's tooth, the jaw blade, the tooth necklace and the bleeding's drop; USER_TODO.md
   generate-fossil-models.py           # the four dinosaurs' skeletons for the museum pedestals, a group for each part, with their stands; USER_TODO.md
-  generate-fossil-sprites.py          # the fossil parts' icons, drawn from those skeletons, bone meal, and the old bone, fossil and brass tiles; USER_TODO.md
   generate-museum-pedestal-models.py  # models/block/{small,medium,large}_pedestal.json, cut at the cells' edges; --check
-  sky_building_kit.py                 # the sky people's shared ramps (stone, timber, bark, slate, plaster, paper, bronze) and tile helpers
-  generate-sky-stone-tiles.py         # cobbled skystone, skystone bricks, carved skystone and skystone tiles; USER_TODO.md
-  generate-under-jungle-art.py        # the underground jungle's moss, giant leaf, roots, lampbell, lumen cluster, tar and its bubble, the duskfig's wood set and fig; USER_TODO.md
-  generate-windcedar-art.py           # the windcedar's log, leaves, planks, beam, door, ladder, carved panel and cone; USER_TODO.md
-  generate-sky-home-art.py            # slate roof, eave, plaster, framed plaster, paper screen and lantern, straw mat, bronze bell,
-                                      #   roof tile items; USER_TODO.md
-  generate-sky-furniture.py           # the sky homes' hearth, kettle, table, ware, quilt tiles and chest skin; USER_TODO.md
-  generate-sky-harvest-art.py         # foxtail millet, tea bush, lantern pod tiles and the icons of what they become; USER_TODO.md
   build-sky-homes.py                  # draws the sky people's structure templates (data/structures/sky_*.json)
   generate-sky-fauna-models.py        # deterministic sky_manta, cloud_sheep and shrine_fox .bbmodels (rigs, clips, embedded skins) and the manta's and fox's glow layers
-  generate-sky-fauna-item-sprites.py  # deterministic cloud_wool, raw_mutton and cooked_mutton icons
   generate-sky-mob-models.py          # deterministic galeraptor/cloudgolem .bbmodel (rig + clips) on the hell script's
                                       #   machinery; it never writes the painted skins or sprites; --check
   generate-desert-fauna-models.py     # deterministic vulture and giant_scarab .bbmodels (rigs, clips, embedded skins) on
                                       #   mob_rig_kit; USER_TODO.md
-  generate-coke-oven-art.py           # the coke oven's tiles, fire bricks, bronze plating, treated planks, creosote; USER_TODO.md
   generate-coke-oven-model.py         # models/block/coke_oven.json, the 2x4x2 tower (CokeOvenLayout mirrors its spots)
-  generate-charcoal-heap-tiles.py     # placeholder side and end tiles of the charred log a charcoal pile leaves; USER_TODO.md
-  generate-mire-art.py                # placeholder quicksand and deep mud tiles, from the grain of sand.png and mud.png; USER_TODO.md
-  generate-mineral-art.py             # the sulfur, saltpeter and magnetite tiles and the sulfur, saltpeter, magnetite pebble,
-                                      #   charcoal and black powder sprites; an argument writes a 1x/8x contact sheet
-  generate-electric-ore-art.py        # the pentlandite, graphite, salt flat and lithium crust tiles and the nickel chunk, crushed
-                                      #   nickel, graphite and lithium salt sprites; an argument writes a contact sheet; USER_TODO.md
   generate-skeleton-model.py          # deterministic skeleton (lanky archer with its bow) and skeleton_warrior (shorter,
                                       #   bulkier, empty handed: its dagger is the held item) .bbmodels (rigs from proportions,
                                       #   shared clips) and palette skins on the hell script's machinery;
                                       #   --check
-  generate-crate-tiles.py             # placeholder crate, barrel and ore box tiles from the oak planks and iron ingot
-                                      #   shades, and an ore heap tile per ore from its chunk sprite's shades
+  texture_folders.py                  # imported by the generators: a flat textures/blocks|items/<name>.png path reaches the file in its group
   generate-chest-textures.py          # chest skins, embedded wooden skin and six matching block tiles per variant; --check
   chest_designs.py                    # the 26 place chests' designs it paints: material, binding, emblem, dressing
-  generate-tower-lock-textures.py     # deterministic placeholder tower_door (portcullis cutout) and
-                                      #   tower_altar_top tiles, stdlib PNG writer, small palettes; listed in USER_TODO.md; --check
-  generate-tower-lamp-textures.py     # the tower's wall lights (tower_lamp and its two palettes) with their glow masks, a
-                                      #   barred window in each tower brick's own tile; listed in USER_TODO.md; --check
-  generate-furnace-textures.py        # native 32px kiln masonry, iron and copper fittings, tuyere, dial and stamp mill tiles, --check
-  generate-bellows-textures.py        # 32px machine fittings, bellows, steel, sailcloth and washer bath, --check
   generate-small-critter-models.py    # deterministic firefly, butterfly, beetle and frog .bbmodels (authored 4x, drawn at the
                                       #   entity file's scale), clips, skins and the firefly's emissive mask, on the critter and
                                       #   hell scripts' machinery; listed in USER_TODO.md; --check
@@ -241,88 +210,18 @@ tools/                                # asset generators: models, animation clip
                                       #   models only, no mob class yet; --check
   generate-jungle-mob-models.py       # deterministic jungle stalker and venom spitter .bbmodels, clips and skins, on the
                                       #   critter script's machinery; USER_TODO.md; --check
-  generate-volcano-map-art.py         # placeholder volcano map item (the tower map's parchment, scorched, a cone) and its map pin; --check
-  generate-pyramid-map-art.py         # placeholder pyramid map item (the tower map's parchment, a stepped pyramid, a red X); --check
-  generate-den-map-art.py             # placeholder den map pin (a purple spider from above) and map item; --check
-  generate-lost-garden-map-art.py     # placeholder Lost Garden map pin (a hill with a leafed doorway) and map item; --check
-  generate-garden-blocks-art.py       # placeholder tiles and glow masks of the Lost Garden's blocks; USER_TODO.md; --check
   generate-garden-figure-model.py     # placeholder block models and tile of the statue a player places; USER_TODO.md; --check, --boxes prints its hitboxes
-  generate-garden-statue-art.py       # placeholder tiles of the garden statues' plinths, the stone button and the tuft; USER_TODO.md; --check
   garden_greens.py                    # the bush's ramp and the bush, sunflower and buttercup leaves every plant generator draws with (a library)
   garden_icon_art.py                  # painter of the puzzle icons and the blossoms the puzzle plants wear (a library of generate-garden-puzzle-art.py)
   generate-garden-puzzle-art.py       # placeholder tiles, glow masks and icon sheet of the Lost Garden's puzzles; USER_TODO.md; --check
-  generate-garden-falls-art.py        # placeholder restoring water, wet rock, pool bed, petrified key and item sprites; USER_TODO.md; --check
-  generate-garden-floor-art.py        # placeholder tiles of the leaf floor, the climb room and the channels' root; USER_TODO.md; --check
   generate-garden-channel-art.py      # placeholder tiles and the block models of the root channels, spring, basin and planter; USER_TODO.md; --check
-  generate-garden-key-art.py          # placeholder small key skin and HUD icon of the Lost Garden; USER_TODO.md
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
-  generate-dial-sprites.py            # the clock (hands, sun and moon disc) and compass sheets; the cases' brushed grain is
-                                      #   dial-src/grain.png, noise from Pixel Composer (dial-src/build-grain.py)
   generate-lava-texture.py            # the lava spritesheet (4x4-block frames: a melt layer and a rocks layer), lava.aseprite and lava_still.png
-  generate-ice-translucent-tile.py    # recolors the ice tile for the translucent pass: its four shades to a deeper blue
-                                      #   ramp with partial alpha (frost streaks more opaque); listed in USER_TODO.md
-  generate-forcefield-texture.py      # deterministic placeholder tower_forcefield tile (a faint honeycomb, only the fallback
-                                      #   of the world shader's forcefield term), integer geometry; listed in USER_TODO.md; --check
-  generate-desert-flora-tiles.py      # deterministic placeholder red_sand, barrel_cactus side/top, agave,
-                                      #   globemallow, lupine, desert_marigold and dry_grass tiles; listed in USER_TODO.md
-  generate-crystals.py                # the sapphire, amethyst, jade and ember crystal tiles, the facet tiles of the crystals
-                                      #   growing out of them, and the glow masks of both, one palette per gem; solids from
-                                      #   arcana_fx_forms.py; needs Pillow and numpy; listed in USER_TODO.md; --check
-  generate-ore-rocks.py               # the facet tile of the rocks in each ore's faces, one palette per ore, and frostburn's
-                                      #   glow mask; needs Pillow; listed in USER_TODO.md
-  generate-vulcanite-sprites.py       # deterministic placeholder vulcanite tool heads and sword: palette swaps of the iron
-                                      #   sprites' metal onto vulcanite_shard's shades, stdlib PNG reader and writer; never writes
-                                      #   the committed vulcanite art; listed in USER_TODO.md; --check
-  generate-magmasteel-sprites.py      # deterministic placeholder magmasteel ingot, axe, pickaxe and heads: palette swaps of the
-                                      #   iron sprites onto a fixed ember ramp, on the vulcanite script's PNG code; USER_TODO.md; --check
-  generate-log-inner-tiles.py         # deterministic placeholder hollow_<species>_log_inner tiles for the logs with no hollow
-                                      #   log (a split log's cut face): oak's inner tile with its ramp swapped for each end tile's; USER_TODO.md
-  generate-cinnabar-sprite.py         # deterministic placeholder items/cinnabar.png: a cluster of blocky crystals in the
-                                      #   cinnabar ore tile's eight shades; USER_TODO.md
-  generate-gear-recipes-sprites.py    # deterministic placeholder copper_hammer and copper_hammer_head:
-                                      #   palette swaps of the bronze hammer onto fixed ramps; USER_TODO.md
-  generate-blade-sprites.py           # the nine large swords sharing one drawing (iron, steel, tin, lead, silver, gold, bronze,
-                                      #   rimesteel, magmasteel) and their blades, those metals' and copper's daggers and dagger heads,
-                                      #   a ramp per metal; writes only missing files unless metals are named; USER_TODO.md; --check
-  generate-rimesteel-tool-sprites.py  # the rimesteel pickaxe, axe, hoe, scythe and hammer and their heads: steel's and vulcanite's
-                                      #   silhouettes shaded in rimesteel's ramp; USER_TODO.md; --check
-  generate-progression-sprites.py     # original galena, argentite, gold, cassiterite and cinnabar tiles and available ore items,
-                                      #   plus five-shade swaps for progression gear and materials
-  progression_art_common.py           # shared by the progression overhaul's art scripts below: texture paths, hex ramps,
-                                      #   the luminance-rank recolor, the ASCII painter, the one-texel outline, --check
-  generate-chest-ring-sprites.py      # deterministic placeholder ring_of_* sprites: the hand-drawn tin_ring band repainted
-                                      #   per metal, with a stone, studs or an engraving stamped on; USER_TODO.md; --check
-  generate-ring-of-plenty-sprite.py   # deterministic placeholder ring_of_plenty sprite: the tin_ring band in brass with a
-                                      #   sprout-green grain; USER_TODO.md; --check
-  generate-frostburn-sprites.py       # deterministic placeholder frostburn shard, ingot and rimesteel armor
-                                      #   icons (the steel icons repainted pale, cracks of cold fire from their gems); USER_TODO.md; --check
-  generate-centipede-gear-sprites.py  # deterministic placeholder centipede hide, salted hide, leather and armor icons: the
-                                      #   leather armor's outlines filled with overlapping lit plates; USER_TODO.md; --check
-  generate-metal-chain-sprites.py     # one chain pattern in seven metal palettes; --check
-  generate-electric-art.py            # the electric networks' placeholder tiles, bulbs, wire strands, insulated wire sprites and
-                                      #   effect icon; USER_TODO.md
   generate-electric-models.py         # their block models: connector, pole, dynamo, motor, furnace, batteries, lamps; USER_TODO.md
   generate-railway-art.py             # the railway's placeholder art: track and cart skins, item sprites, drive and buffer
                                       #   tiles, the track piece and minecart bbmodels (see USER_TODO.md)
-  generate-metal-plate-sprites.py     # the hand-drawn plate (calm banded face, bright rim) repainted in each metal's swatches; --check
-  generate-wire-sprites.py            # the wire and spring of every plate metal in the plate's ramp, the wirecutter and the wound
-                                      #   wire tile; USER_TODO.md; --check
-  generate-progression-loot-sprites.py # deterministic placeholder station part (master's
-                                      #   tuyere), yeti fur and claw, mummy wrap, pharaoh's khopesh; USER_TODO.md; --check
-  generate-progression-block-tiles.py # full-block frostburn crystals, igloo and pyramid tiles (bricks, carved
-                                      #   signs, floor, pillar, sarcophagus faces, traps); USER_TODO.md; --check
-  generate-pyramid-trap-tiles.py      # the pyramid's trap and door tiles (pressure plate, cracked tiles, false wall, sand
-                                      #   hatch, seal, armed spikes) from its brick and tile art; USER_TODO.md
-  generate-pyramid-waystone-tiles.py  # waystone_pyramid_stone/_runes/_runes_upper: the Mossy Waystone's tiles recolored
-                                      #   to ochre sandstone, lapis and gold (placeholder, USER_TODO.md)
-  generate-desert-waystone-tiles.py   # waystone_desert_stone/_runes/_runes_upper: the Mossy Waystone's tiles in terracotta
-                                      #   and turquoise, with a sun-over-dunes sign (placeholder, USER_TODO.md)
-  generate-pyramid-cracked-bricks.py  # pyramid_bricks_cracked, the mineable plug: the bricks with two hairline cracks;
-                                      #   USER_TODO.md
-  generate-pyramid-slab-tiles.py      # the burial chamber's slab: a winged scarab in relief cut into six tiles; USER_TODO.md
   generate-pyramid-map-icon.py        # the pyramid's map mark icon (ui/map/pyramid.png); USER_TODO.md
   generate-swarm-art.py               # the locust and scarab .bbmodels of the called swarms and the plague bow's sprite; USER_TODO.md
-  generate-pharaohs-khopesh.py        # the Pharaoh's Khopesh item sprite after the model's blade; USER_TODO.md
   generate-pharaohs-mask.py           # the Pharaoh's Mask: the worn model (models/armor, gold face, striped nemes, cobra, beard; skin
                                       #   embedded) and its icon from the same ramps; USER_TODO.md; --check
   generate-cave-mob-models.py         # deterministic shardling, sporeling and magmaborn .bbmodels (humanoid rigs, clips) and
@@ -332,12 +231,7 @@ tools/                                # asset generators: models, animation clip
   generate-garden-boss-models.py      # deterministic old_bloom and antlered_one .bbmodels, clips, skins and glow masks;
                                       #   USER_TODO.md
   generate-forest-ent-model.py        # deterministic forest_ent .bbmodel, clips, skin and glow mask; USER_TODO.md
-  generate-heartwood-cudgel.py        # the Heartwood Cudgel item sprite; USER_TODO.md
-  generate-death-scythe-sprite.py     # the Death Scythe item sprite, the user's 16x16 drawing redone at 32x32; USER_TODO.md; --check
-  generate-night-vision-goggles-sprite.py # the Night Vision Visor item sprite and its glow mask; USER_TODO.md; --check
-  generate-fang-dagger-sprite.py      # the Fang Dagger item sprite, drawn row by row; USER_TODO.md
   garden_boss_kit.py                  # the garden bosses' palettes, painters, shapes and shared props (roots, boulders); not run by itself
-  generate-breaking-basalt-art.py     # placeholder tiles of the arena deck's two warning stages
   generate-volcano-mob-models.py      # deterministic cinder_knight and ashcaller .bbmodels and skins on the cave
                                       #   script's painters and clips (never runs it: some of its skins are hand-edited);
                                       #   USER_TODO.md; --check
@@ -345,24 +239,8 @@ tools/                                # asset generators: models, animation clip
   generate-skeleton-king-model.py     # deterministic skeleton_king .bbmodel (crowned rig with its club, clips) and palette
                                       #   skin, on the hell and skeleton scripts' machinery; listed in USER_TODO.md; --check
   generate-mold-models.ps1            # the twenty-two cast molds' block models under assets/models/block/, from their sprites' alpha silhouettes
-  generate-washed-ore-sprites.py     # placeholder washed ores and trace flecks from the crushed sprites; USER_TODO.md
-  generate-sandworm-venom-sprites.py  # the venom gob's sprite and the drip and bubble strips (placeholder art)
   generate-sandworm-model.py          # deterministic sandworm .bbmodel, skin and fang sprite (placeholder art); --check
   generate-spell-sfx.py               # deterministic placeholder spell sounds (spell_cast/impact/fizzle.wav), --check
-  generate-bone-pile-texture.py       # deterministic placeholder bone_pile tile (the pebble renderer's chips): ivory, 4 colors
-  generate-bleached-skull-art.py      # bone tile and 16 x 14 skull portrait in a 32 x 32 tile; --check
-  generate-desert-strata-tiles.py     # deterministic placeholder orange, cream and dark red sandstone tiles (5 colors each,
-                                      #   independently drawn wavy beds and mineral seams), listed in USER_TODO.md
-  generate-brood-item-sprites.py      # deterministic placeholder sprite of the royal silk; USER_TODO.md
-  generate-staff-sprites.py           # deterministic icon and glow mask of the crystal staff, drawn to match its 3D model (the wooden one is hand-drawn)
-                                      #   (--check compares without writing); USER_TODO.md
-  generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors
-  generate-rope-texture.py            # deterministic placeholder rope tile: a 4 px twisted strand, 4 colors
-  generate-brazier-tile.py            # placeholder brazier tile: coals in four fire shades behind a black iron cage
-  generate-chain-texture.py           # placeholder chain tile: a strand of links in five iron shades (cutout)
-  generate-charred-bricks-tile.py     # placeholder charred bricks: the tower bricks' courses on the charred stone's ramp
-  generate-poi-ruin-tiles.py          # deterministic placeholder porous bone_block (5 colors), goblin_bedroll
-                                      #   (7) and chieftain_bedroll (6) tiles of the places of interest; USER_TODO.md
   generate-dungeon-strip-art.py       # placeholder icons of the HUD's dungeon strip (ui/dungeons/): an emblem a dungeon, the
                                       #   pieces whole, cracked and broken, the boss faces, the lock; USER_TODO.md
   generate-dungeon-map-icons.py       # deterministic placeholder map pin of the goblin hideout (ui/map/hideout.png, 9 colors);
@@ -372,10 +250,6 @@ tools/                                # asset generators: models, animation clip
   arcana_emblem_brush.py              # the 32x32 brush the aspect icons are drawn with: shapes as texel sets, shading into
                                       #   a fixed ramp, the contour lit on one side
   generate-arcana-aspect-icons.py     # the 27 aspect icons (textures/arcana/aspects/), one small drawn object each, 32x32
-  generate-arcana-orbs.py             # the orb item sprites (orb_*, greater_orb_*), their items_emissive masks and
-                                      #   arcana/orb_fill.png: one glass shell, a hand-placed interior per aspect
-  generate-arcana-works-tiles.py      # placeholder tiles of the alembic (bronze, band, cap, rim, glass), the orb table, their pipe port and the gas pipe
-                                      #   (generate-pipe-sprites.py's drawing in copper and violet); USER_TODO.md
   generate-spell-shapes.py            # the gray shape strips of the spell bodies (textures/arcana/fx/shape_*.png and .json); --check
   generate-arcana-fx.py               # the effect strips and their JSON (textures/arcana/fx/): palettes, gas, gas_top,
                                       #   scan, tip glow; no randomness; --check
@@ -387,25 +261,14 @@ tools/                                # asset generators: models, animation clip
   arcana_fx_impacts.py                # the 17 impact one-shots (64 px), one draw function per aspect
   arcana-fx-src/                      # Pixel Composer source of the strips' noise: build-fields.py (builds fields.pxc
                                       #   and exports), pack-fields.py, and the packed gray fields vapor.png, flame.png
-  generate-apple-tree-tiles.py        # placeholder apple_leaves (the sky oak's leaves with apples set in) and hanging_apple
-                                      #   tiles, cut from the user's items/apple.png; USER_TODO.md
   generate-particle-sprites.py        # the sprite particles' strips (textures/particles): shots, altar ritual, motes; USER_TODO.md; --check, --sheet
-  generate-papyrus-art.py             # placeholder papyrus plant tiles, papyrus, papyrus paper and waystone scroll icons; USER_TODO.md; --check
-  generate-wooden-bucket-art.py       # placeholder wooden bucket icon, recolored from the iron one; USER_TODO.md; --check
-  generate-magnifying-glass-art.py    # placeholder magnifying glass icon; USER_TODO.md; --check
   generate-jungle-shrine-art.py       # placeholder jungle shrine tiles, the offering bowls' and door bolt's models and the map icon; USER_TODO.md
-  generate-jungle-river-art.py        # placeholder river country tiles (flowers, taro, fan palm, hyacinth, mossy log) and
-                                      #   taro and orchid tea icons; USER_TODO.md
-  generate-beach-art.py               # placeholder beach tiles (coconut palm, shells, starfish, driftwood, seaweed, frond,
-                                      #   grass, oats) and coconut icons; USER_TODO.md
   generate-wasp-art.py                # the giant wasp's model and clips, its drops', paper's and honey's icons, the nest tiles and
                                       #   the four shaped nest block models, the honeyed icon; USER_TODO.md
-  generate-date-art.py                # placeholder date icon and hanging_dates cross tile (7 browns, 4 oranges); USER_TODO.md; --check
   generate-tamed-map-icon.py          # placeholder tamed animal map icon (ui/map/tamed.png, a paw print); USER_TODO.md; --check
   generate-water-wheel-model.py       # the water wheel's 3x3 model (two rims, spokes, paddles) from existing tiles
   generate-waypoint-icons.py          # placeholder waypoint, death and spawn icons (ui/map/) and the flat pencil, X and share glyphs
                                       #   (ui/icons/); USER_TODO.md; --check
-  generate-wildlife-item-sprites.py   # placeholder dragonfly wing sprite; --check
   generate-bloom-scenario.py          # writes visual-examples/bloom.json: a setblock-built obsidian stage in the sky holding
                                       #   the lights, glowing plants, emissive blocks, lava and a waystone, with bloom on/off shots
   generate-frost-lands-art.py         # the frost lands' placeholder art: the fur pelt tile, the hearth stone and frost bolt sprites
@@ -413,14 +276,7 @@ tools/                                # asset generators: models, animation clip
                                       #   under rows of fur locks) and their icons; USER_TODO.md; --check
   generate-emissive-masks.py          # the placeholder emissive masks (blocks_emissive/, items_emissive/), each picked from
                                       #   its texture's own texels by a rule (warm, bright, vivid, bluish); USER_TODO.md; --check
-  generate-volcano-waystone-textures.py # stone, carved glyphs and crystal tiles for all five realms; --check
-  generate-fire-wisp-sprites.py       # deterministic placeholder sprites of the firebolt and the wisp ember; --check
-  generate-hammer-sprites.py          # placeholder sprites of the iron, steel, vulcanite and magmasteel hammers and heads (bronze's, recolored); USER_TODO.md; --check
-  generate-handsaw-sprites.py         # placeholder sprites of the bronze handsaw, its cast blade and the blade's mold silhouette
-                                      #   (mold_saw.png, input to generate-mold-models.ps1); USER_TODO.md
-  generate-slingshot-sprite.py        # placeholder slingshot sprite: a shaded fork from bow.png's and leather.png's colors;
-                                      #   USER_TODO.md
-  generate-grippy-gloves-art.py       # placeholder grippy gloves art: the items/grippy_gloves.png icon and the worn
+  generate-grippy-gloves-art.py       # placeholder grippy gloves art: the items/armor/grippy_gloves.png icon and the worn
                                       #   models/armor/grippy_gloves.bbmodel (leather gloves' rig plus a slime fingertip
                                       #   cap and palm pad, embedded skin), all from texel grids; USER_TODO.md
   generate-player-shoes.py            # the character's shoe styles: data files, paints, models and their textures; stops on faces
@@ -428,7 +284,7 @@ tools/                                # asset generators: models, animation clip
   generate-player-socks.py            # the character's socks and tights: data files, paints, models of cuffs and folds; USER_TODO.md; --check
   player_shoe_kit.py                  # the shoes' and socks' lofts, texel painting by position, texture packing, .bbmodel writing and fit
                                       #   check; writes nothing
-  generate-spring-boots-art.py        # placeholder spring boots art: the items/spring_boots.png icon and the worn model
+  generate-spring-boots-art.py        # placeholder spring boots art: the items/armor/spring_boots.png icon and the worn model
   generate-workbench-upgrade-art.py   # the King's Jaw icon, the workbench_saw, workbench_wirecutter and workbench_side_jaw models (the plain bench
                                       #   halves plus elements) and their five workbench_* tiles; USER_TODO.md
   lowpoly_kit.py                      # shared by the fish, king crab, saddle, projectile, yeti, mummy, pharaoh and worn armor model generators:
@@ -444,7 +300,6 @@ tools/                                # asset generators: models, animation clip
   generate-pharaoh-model.py           # deterministic pharaoh .bbmodel (khopesh, crook, a mask shard that breaks off, twenty clips with
                                       #   the throne pair) and its emissive mask; USER_TODO.md
   pharaoh_props.py                    # the props of his fight, hidden parts of that model: obelisks, scarabs, sun disc, crook's hook; not run by itself
-  generate-pharaoh-fight-sprites.py   # placeholder cursed orb (item and glow mask) and the sand, sun and curse particles; USER_TODO.md
   player_hair_kit.py                  # on top of lowpoly_kit for the player's hair: locks and tubes along a path, the shell on the skull,
                                       #   the strand paint, the check for coplanar faces; writes nothing
   generate-player-long-hair.py        # deterministic long hairstyles (models/player/hair/ and data/look/hair/); USER_TODO.md
@@ -486,31 +341,8 @@ tools/                                # asset generators: models, animation clip
                                       #   adds whisker bones) and their raw and cooked item sprites; USER_TODO.md
   generate-king-crab-model.py         # deterministic king_crab .bbmodel (the crab's rig, three blocks across, with its clips
                                       #   plus slam and guard), legs posed by two-bone IK; USER_TODO.md
-  generate-flour-sprite.py            # placeholder flour sprite: an open cloth sack heaped with flour; USER_TODO.md
-  generate-suspicious-acorn-sprite.py # placeholder: the acorn with the forest ent's knots and split on it; USER_TODO.md
-  generate-dough-sprite.py            # placeholder dough sprite: a pale slumped ball with a folded seam; USER_TODO.md
-  generate-bread-sprite.py            # placeholder bread sprite: a golden scored loaf; USER_TODO.md
-  generate-stone-pebble-art.py        # placeholder pebble sprites and cobbled tiles of each stone and the flint pile's tile,
-                                      #   recolored by luminance rank from flint.png, cobblestone.png and stone.png; USER_TODO.md
-  generate-swamp-mangrove-art.py      # placeholder swamp oak and mangrove bark, mangrove leaves, hanging moss, mangrove roots
-                                      #   and the propagule sprite (recolors by luminance rank, hashed root bands); USER_TODO.md
-  generate-jungle-rework-art.py       # placeholder mahogany bark/leaves, jungle vine, overgrown stone and mossy cobblestone tiles,
-                                      #   recolored by luminance rank onto fixed ramps (moss patches hashed); USER_TODO.md
-  generate-grass-skirt-texture.py    # placeholder grass_side_long_textureless.png, the short side overlay grown to 18 rows
-                                      #   (the sky grass's twin comes from generate-sky-soil-art.py, run after it); USER_TODO.md
-  generate-turf-sheets.py            # placeholder 3x3 edge sheets and hanging blades of the garden, petrified and frosted turf, the
-                                      #   grass's in their own colors around their untouched tops; USER_TODO.md
-  generate-leaf-fringe-textures.py   # placeholder sparse leaf-fringe tiles: each species' leaf tile kept only inside
-                                      #   seeded jagged clumps, wrapped so the tile repeats; USER_TODO.md
   generate-player-hair.py            # the player's 13 short and medium hairstyles (models/player/hair/*.bbmodel, data/look/hair/*.json),
                                      #   built from locks and tufts; refuses faces that would flicker; USER_TODO.md; --check, or style ids
-  generate-plant-textureless.py      # the fern gray _textureless tiles: each colored twin's luminance cut at its quartiles
-  generate-limestone-tile.py         # placeholder limestone tile: the stone tile's values on a pale warm-gray ramp with two
-                                      #   bedding seams; USER_TODO.md
-  generate-palm-tiles.py             # placeholder palm tiles: diamond-scale bark side, ring end, overlapping cutout palm fans; USER_TODO.md
-  generate-ground-cover-art.py       # poppy, buttercup, cornflower, sunflower (stem and head) and gray cliff vine tiles
-  generate-shrubs.py                 # foliage-tinted bush leaves and sprays, desert shrubs and dead twigs
-  generate-grove-tiles.py            # moss, fungal soil, stems, caps, gills and hanging lights with matching glow masks
   spare-sprites/                      # finished sprites set aside for later use, listed at the end of USER_TODO.md
   generate-wiki-shots.mjs             # the wiki's screenshot scenarios (visual-examples/wiki-*.json) and wiki/data/screenshots.json from one spec of poses and captions
   perf-bench.py                       # frame-time benchmark: percentiles, 1% lows, CPU/GPU bound, two builds interleaved or
@@ -523,11 +355,6 @@ tools/                                # asset generators: models, animation clip
                                       #   sharded processes beside the parallel rest (functional-tests skill)
   scroll-sprite.py                    # utility: lays one sprite out as a scrolling animation sheet (frames wrapped toward a direction,
                                       #   N px/frame, vertical/horizontal/square), PNG in and out, stdlib only
-  generate-cotton-crop-art.py         # placeholder farmed cotton: its three growing stages and the cotton seeds; USER_TODO.md
-  generate-cotton-yarn-art.py         # placeholder cotton boll, yarn and fabric sprites and the spinning wheel's and loom's
-                                      #   lint, warp and cloth tiles; USER_TODO.md
-  generate-farming-textures.py        # deterministic placeholder farming art: farmland dry/wet, wheat and barley stages, wild
-                                      #   wheat/barley, picked cotton, seeds, wheat and barley; USER_TODO.md
   generate-garden-reward-art.py       # placeholder art of the Lost Garden's four rewards: the antler bow, vine whip, leaf glider and
                                       #   living staff icons, and the whip's, the glider's and the staff's models and skins; USER_TODO.md
   generate-banana-peel-art.py         # placeholder giant banana peel: its icon and the open peel's model, on lowpoly_kit; USER_TODO.md

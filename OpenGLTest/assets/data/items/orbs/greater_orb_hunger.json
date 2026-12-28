@@ -4,5 +4,5 @@
   "description": "Grows by eating; turns on you if starved. Greater: feeds the caster what it eats.",
   "rarity": "rare",
   "emissive": 1.5,
-  "texture": "assets/textures/items/greater_orb_hunger.png"
+  "texture": "assets/textures/items/orbs/greater_orb_hunger.png"
 }

@@ -3,7 +3,7 @@
   // Committed placeholder sprite.
   "name": "Fireward Charm",
   "emissive": 1.5,
-  "texture": "assets/textures/items/fire_charm.png",
+  "texture": "assets/textures/items/accessories/fire_charm.png",
   "rarity": "rare",
   // The climate's heat is not burning: against it the charm is only a quarter share of cooling, everywhere.
   "equip": { "slot": "accessory", "immune": ["burning"], "cooling": 0.25 }

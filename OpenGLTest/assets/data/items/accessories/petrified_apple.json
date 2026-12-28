@@ -5,6 +5,6 @@
   // A puzzle's piece: the Field Guide does not count it
   "guide": false,
   "description": "Far too lifelike for a carving, down to the stem.",
-  "texture": "assets/textures/items/petrified_apple.png",
+  "texture": "assets/textures/items/accessories/petrified_apple.png",
   "petrified": { "item": "item/apple" }
 }

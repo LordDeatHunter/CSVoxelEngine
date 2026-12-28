@@ -1,8 +1,8 @@
 {
   // The fresh tips of a tea bush (loot/tea_bush_harvest.json). A drying rack dries them (blocks/stations/windcedar_drying_rack.json).
-  // Placeholder sprite (tools/generate-sky-harvest-art.py, USER_TODO.md).
+  // Placeholder sprite (USER_TODO.md).
   "name": "Tea Leaves",
   "description": "Two leaves and a bud. Hang them on a drying rack in the open.",
   "insertSfx": "insert_soft",
-  "texture": "assets/textures/items/tea_leaves.png"
+  "texture": "assets/textures/items/food/tea_leaves.png"
 }

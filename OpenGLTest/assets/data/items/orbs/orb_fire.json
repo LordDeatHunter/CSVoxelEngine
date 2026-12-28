@@ -4,5 +4,5 @@
   "description": "Burns what it touches. Set it in a spell circle.",
   "rarity": "common",
   "emissive": 1.0,
-  "texture": "assets/textures/items/orb_fire.png"
+  "texture": "assets/textures/items/orbs/orb_fire.png"
 }

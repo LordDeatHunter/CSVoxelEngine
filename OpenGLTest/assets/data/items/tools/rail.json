@@ -7,6 +7,6 @@
   // Sprite from tools/generate-railway-art.py.
   "name": "Rail",
   "description": "Right-click the ground to start a track, right-click again where it ends. It curves and climbs as you aim. Crouch and scroll to turn it, crouch-click to cancel. Mine track with a pickaxe to take it up.",
-  "texture": "assets/textures/items/rail.png",
+  "texture": "assets/textures/items/tools/rail.png",
   "rail": "track"
 }

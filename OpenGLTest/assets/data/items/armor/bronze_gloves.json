@@ -1,7 +1,7 @@
 {
   // Bronze Gloves: hammered on the anvil from bronze chain and a leather lining (recipes/forge/bronze_gloves.json).
   "name": "Bronze Gloves",
-  "texture": "assets/textures/items/bronze_gloves.png",
+  "texture": "assets/textures/items/armor/bronze_gloves.png",
   "rarity": "uncommon",
   "equip": { "slot": "gloves", "armor": 2, "modifiers": { "attackDamage": 0.05 }, "set": "bronze", "visible": true,
     "fists": { "damage": 1, "blockDamage": 0.05 } }

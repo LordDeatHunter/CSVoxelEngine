@@ -3,7 +3,7 @@
   // faster and far longer.
   "name": "Iron Hoe",
   "description": "Right-click dirt or grass to turn it into farmland.",
-  "texture": "assets/textures/items/iron_hoe.png",
+  "texture": "assets/textures/items/tools/iron_hoe.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
   "blockDamage": 4.4,
   "entityDamage": 6,

@@ -4,5 +4,5 @@
   "description": "Glowing shards that split. Set it in a spell circle.",
   "rarity": "uncommon",
   "emissive": 1.0,
-  "texture": "assets/textures/items/orb_crystal.png"
+  "texture": "assets/textures/items/orbs/orb_crystal.png"
 }

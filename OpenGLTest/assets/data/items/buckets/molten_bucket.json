@@ -6,7 +6,7 @@
   "description": "Hold right-click over a fired mold to pour. Crouch and right-click to set it down.",
   "standsAs": "block/bucket_stand_molten",
   "hangsInHand": true,
-  "texture": "assets/textures/items/iron_bucket.png",
+  "texture": "assets/textures/items/buckets/iron_bucket.png",
   "fluidLayer": { "liquid": "copper" },
   "emissive": 0.6,
   "crucible": { "capacityMl": 1000, "handle": true, "emptyForm": "item/iron_bucket" }

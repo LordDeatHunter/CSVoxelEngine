@@ -4,5 +4,5 @@
   "description": "Beams, motes and blinding. Greater: flashes; blinds what it reaches.",
   "rarity": "rare",
   "emissive": 1.5,
-  "texture": "assets/textures/items/greater_orb_light.png"
+  "texture": "assets/textures/items/orbs/greater_orb_light.png"
 }

@@ -1,7 +1,6 @@
 {
-  // Graphite, the graphite_ore drop. No recipe takes it yet: it is for machines further ahead (plans/TODO.md P-34). Sprite from
-  // tools/generate-electric-ore-art.py.
+  // Graphite, the graphite_ore drop. No recipe takes it yet: it is for machines further ahead (plans/TODO.md P-34). Placeholder sprite (USER_TODO.md).
   "name": "Graphite",
   "description": "Soft gray flakes from the scorchlands that slide apart, stand great heat and carry a current. Later machines will want it.",
-  "texture": "assets/textures/items/graphite.png"
+  "texture": "assets/textures/items/ores/graphite.png"
 }

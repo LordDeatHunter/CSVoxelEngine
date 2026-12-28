@@ -1,8 +1,8 @@
 {
   // Foxtail millet: the harvest of a ripe plant (loot/millet_harvest.json) and the drop of wild millet.
-  // Placeholder sprite (tools/generate-sky-harvest-art.py, USER_TODO.md).
+  // Placeholder sprite (USER_TODO.md).
   "name": "Millet",
   "description": "Roast it over a campfire, cook with it on a kettle hearth, or craft it into seeds.",
   "insertSfx": "insert_soft",
-  "texture": "assets/textures/items/millet.png"
+  "texture": "assets/textures/items/farming/millet.png"
 }

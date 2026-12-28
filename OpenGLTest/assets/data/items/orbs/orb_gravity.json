@@ -4,5 +4,5 @@
   "description": "Lifts, slams and flips. Set it in a spell circle.",
   "rarity": "common",
   "emissive": 1.0,
-  "texture": "assets/textures/items/orb_gravity.png"
+  "texture": "assets/textures/items/orbs/orb_gravity.png"
 }

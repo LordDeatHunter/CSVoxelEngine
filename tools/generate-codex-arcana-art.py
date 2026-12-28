@@ -22,6 +22,10 @@ The left page keeps its upper 32x32 square (PICTURE) free of ink: the scanned th
 import importlib.util
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import texture_folders  # a flat texture path finds the file in its group folder
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 

@@ -2,5 +2,5 @@
   // Iron Striker: a C-shaped iron bar forged from one bloom (recipes/forge/iron_striker.json), struck on a flint to make
   // the flint and steel.
   "name": "Iron Striker",
-  "texture": "assets/textures/items/iron_striker.png"
+  "texture": "assets/textures/items/tools/iron_striker.png"
 }

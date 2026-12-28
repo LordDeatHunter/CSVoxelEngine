@@ -5,7 +5,7 @@
   // committed placeholder art.
   "name": "Mana Draught",
   "description": "Hold right-click to drink it and restore mana.",
-  "texture": "assets/textures/items/mana_draught.png",
+  "texture": "assets/textures/items/food/mana_draught.png",
   "use": { "action": "restore_mana", "seconds": 1.0 },
   "restoresMana": 0.4
 }

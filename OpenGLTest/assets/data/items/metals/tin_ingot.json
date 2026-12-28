@@ -1,4 +1,4 @@
-{ "name": "Tin Ingot", "texture": "assets/textures/items/tin_ingot.png",
+{ "name": "Tin Ingot", "texture": "assets/textures/items/metals/tin_ingot.png",
   "model": "block/tin_ingot",
   "modelInHand": true,
   "display": { "rotation": [0, 0, 0], "translation": [0, -0.06, 0], "scale": 0.85 },

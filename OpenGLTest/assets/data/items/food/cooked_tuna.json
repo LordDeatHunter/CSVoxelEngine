@@ -2,7 +2,7 @@
   // Tuna off the campfire (use.action "heal" with heals; HealItem).
   "name": "Cooked Tuna",
   "description": "Hold right-click to eat it and restore some health.",
-  "texture": "assets/textures/items/cooked_tuna.png",
+  "texture": "assets/textures/items/food/cooked_tuna.png",
   "use": { "action": "heal", "pose": "eat", "sfx": "bite_fish", "seconds": 1.2 },
   "heals": 42
 }

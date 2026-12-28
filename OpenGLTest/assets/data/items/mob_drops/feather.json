@@ -4,5 +4,5 @@
   // (recipes/flint_arrow_from_feather.json).
   "name": "Feather",
   "insertSfx": "insert_soft",
-  "texture": "assets/textures/items/feather.png"
+  "texture": "assets/textures/items/mob_drops/feather.png"
 }

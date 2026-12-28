@@ -1,6 +1,6 @@
 {
   // Rimesteel Chain: links forged from a rimesteel ingot on the anvil (recipes/forge/rimesteel_chain.json), what the
-  // rimesteel armor is hammered from. No crafting recipe takes it. Placeholder sprite (tools/generate-metal-chain-sprites.py).
+  // rimesteel armor is hammered from. No crafting recipe takes it. Placeholder sprite.
   "name": "Rimesteel Chain",
-  "texture": "assets/textures/items/rimesteel_chain.png"
+  "texture": "assets/textures/items/metals/rimesteel_chain.png"
 }

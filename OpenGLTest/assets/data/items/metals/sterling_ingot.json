@@ -1,5 +1,5 @@
-{ "name": "Sterling Ingot", "texture": "assets/textures/items/sterling_ingot.png",
-  // Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+{ "name": "Sterling Ingot", "texture": "assets/textures/items/metals/sterling_ingot.png",
+  // Placeholder sprite (USER_TODO.md).
   "model": "block/sterling_ingot",
   "modelInHand": true,
   "display": { "rotation": [0, 0, 0], "translation": [0, -0.06, 0], "scale": 0.85 },

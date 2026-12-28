@@ -1,6 +1,6 @@
 {
   // Vulcanite Wire: a vulcanite plate cut into lengths, by hand with a wirecutter at a workbench (recipes/vulcanite_wire.json) or by a cutter,
-  // which gets more out of the plate (recipes/cutter/vulcanite_plate.json). Sprite from tools/generate-wire-sprites.py.
+  // which gets more out of the plate (recipes/cutter/vulcanite_plate.json). Placeholder sprite (USER_TODO.md).
   "name": "Vulcanite Wire",
-  "texture": "assets/textures/items/vulcanite_wire.png"
+  "texture": "assets/textures/items/metals/vulcanite_wire.png"
 }

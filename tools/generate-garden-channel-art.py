@@ -22,6 +22,10 @@ import json
 import math
 import sys
 from pathlib import Path
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import texture_folders  # a flat texture path finds the file in its group folder
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent

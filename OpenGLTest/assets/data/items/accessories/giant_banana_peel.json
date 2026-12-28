@@ -4,7 +4,7 @@
   // second). Only the jungle shrines' treasure chests hold one, and very few of them (loot/shrine_treasure.json).
   "name": "Giant Banana Peel",
   "description": "[Space] in the air opens it, again to fold it. You drift down slowly, steered by walking. No fall hurts under it.",
-  "texture": "assets/textures/items/giant_banana_peel.png",
+  "texture": "assets/textures/items/accessories/giant_banana_peel.png",
   "rarity": "epic",
   "equip": {
     "slot": "glider",

@@ -4,5 +4,5 @@
   "description": "Burns what it touches. Greater: leaves burning ground.",
   "rarity": "rare",
   "emissive": 1.5,
-  "texture": "assets/textures/items/greater_orb_fire.png"
+  "texture": "assets/textures/items/orbs/greater_orb_fire.png"
 }

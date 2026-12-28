@@ -1,7 +1,7 @@
 {
   // Magmasteel Boots: hammered on the anvil from magmasteel chain and magmasteel plates (recipes/forge/magmasteel_boots.json).
   "name": "Magmasteel Boots",
-  "texture": "assets/textures/items/magmasteel_boots.png",
+  "texture": "assets/textures/items/armor/magmasteel_boots.png",
   "rarity": "rare",
   "equip": { "slot": "feet", "armor": 7, "set": "magmasteel", "visible": true }
 }

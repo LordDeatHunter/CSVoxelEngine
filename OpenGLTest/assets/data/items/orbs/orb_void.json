@@ -4,5 +4,5 @@
   "description": "Pulls everything into a point. Set it in a spell circle.",
   "rarity": "common",
   "emissive": 1.0,
-  "texture": "assets/textures/items/orb_void.png"
+  "texture": "assets/textures/items/orbs/orb_void.png"
 }

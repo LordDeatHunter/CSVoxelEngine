@@ -4,5 +4,5 @@
   "description": "Molten rock: burns and crushes. Set it in a spell circle.",
   "rarity": "uncommon",
   "emissive": 1.0,
-  "texture": "assets/textures/items/orb_magma.png"
+  "texture": "assets/textures/items/orbs/orb_magma.png"
 }

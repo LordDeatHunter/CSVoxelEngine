@@ -4,5 +4,5 @@
   // out, or the lantern lifted, broken or swept away. No recipe or loot makes it, so a survival player never owns one.
   "name": "Fragile Everfuel",
   "description": "Lantern fuel that never runs out, but it crumbles the moment it leaves its lantern.",
-  "texture": "assets/textures/items/coal.png"
+  "texture": "assets/textures/items/ores/coal.png"
 }

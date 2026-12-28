@@ -16,7 +16,7 @@ namespace VoxelEngine.Graphics;
 internal static class FluidLayerSprites
 {
     private static readonly Lazy<ImageResult[]> Drawn = new(() =>
-        [.. Enumerable.Range(1, FluidLayer.Levels).Select(level => Load($"assets/textures/items/bucket_fluid_{level}.png"))]);
+        [.. Enumerable.Range(1, FluidLayer.Levels).Select(level => Load($"assets/textures/items/buckets/bucket_fluid_{level}.png"))]);
 
     // The colors the layers are drawn in, darkest first: what a ramp's steps stand for
     private static readonly Lazy<Rgba[]> DrawnRamp = new(() =>

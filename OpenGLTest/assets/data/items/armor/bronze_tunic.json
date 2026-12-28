@@ -1,7 +1,7 @@
 {
   // Bronze Tunic: hammered on the anvil from bronze chain and a leather lining (recipes/forge/bronze_tunic.json).
   "name": "Bronze Tunic",
-  "texture": "assets/textures/items/bronze_tunic.png",
+  "texture": "assets/textures/items/armor/bronze_tunic.png",
   "rarity": "uncommon",
   "equip": { "slot": "chest", "armor": 6, "modifiers": { "maxHealth": 10 }, "set": "bronze", "visible": true }
 }

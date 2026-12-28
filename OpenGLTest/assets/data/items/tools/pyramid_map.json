@@ -6,6 +6,6 @@
   // mummy killed out on the sand (loot/mummy.json), never by one in a pyramid's halls.
   "name": "Pyramid Map",
   "description": "Right-click to mark the nearest desert pyramid you have not yet found on your map.",
-  "texture": "assets/textures/items/pyramid_map.png",
+  "texture": "assets/textures/items/tools/pyramid_map.png",
   "use": { "action": "mark_place", "place": "pyramid" }
 }

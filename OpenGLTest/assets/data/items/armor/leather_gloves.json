@@ -2,7 +2,7 @@
   // Leather Gloves: wearable in the gloves slot; its
   // fixed stats are the equip object, and a piece found in loot may also roll modifiers on its stack.
   "name": "Leather Gloves",
-  "texture": "assets/textures/items/leather_gloves.png",
+  "texture": "assets/textures/items/armor/leather_gloves.png",
   "rarity": "common",
   "equip": { "slot": "gloves", "armor": 1, "modifiers": { "miningSpeed": 0.05 }, "set": "leather", "visible": true, "heatproof": 0.8, "warmth": 0.1,
     "fists": { "damage": 1, "blockDamage": 0.05 } }

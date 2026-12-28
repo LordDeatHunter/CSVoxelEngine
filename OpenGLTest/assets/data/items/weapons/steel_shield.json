@@ -2,7 +2,7 @@
   // A steel shield, hammered out of steel blooms on the anvil: the cheapest block of all. Held in the offhand it guards with a
   // held right-click (CB-4); a block wears one point of durability.
   "name": "Steel Shield",
-  "texture": "assets/textures/items/steel_shield.png",
+  "texture": "assets/textures/items/weapons/steel_shield.png",
   "display": { "rotation": [0, 90, 0], "translation": [-0.16, -0.2, 0.1], "scale": 1.5 },
   "durability": 360,
   "guard": { "staminaPerBlock": 5, "raiseSeconds": 0.12, "blocksHeavy": true, "blocksProjectiles": true, "sound": "shield_block_metal", "raisedRotation": [0, -90, 0] }

@@ -4,5 +4,5 @@
   "description": "Roots mobs and grows plants. Set it in a spell circle.",
   "rarity": "common",
   "emissive": 1.0,
-  "texture": "assets/textures/items/orb_growth.png"
+  "texture": "assets/textures/items/orbs/orb_growth.png"
 }

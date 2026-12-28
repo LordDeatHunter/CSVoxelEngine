@@ -601,7 +601,7 @@ public class RenderManager : IDisposable
         textureAtlas = TextureAtlas.Build(gl, "assets/textures/blocks", srgb: true);
         // The average stands in for decoded atlas albedo on the far LOD, so decode it too.
         _lodLeafColor = ColorSpace.SrgbToLinear(
-            LoadOpaqueAverage("assets/textures/blocks/oak_leaves.png", _lodLeafColor));
+            LoadOpaqueAverage("assets/textures/blocks/trees/oak_leaves.png", _lodLeafColor));
         ContentRegistry.BakeModels();
         // After the bake, the first point that knows which tiles cutout blocks wear: their
         // box-filtered mips would average leaf alpha under the cutoff and thin canopies out.

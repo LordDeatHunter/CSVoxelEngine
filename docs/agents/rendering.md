@@ -944,7 +944,7 @@ light, the dim phase reaches the clipped molten texels too. `LavaPulse` is the G
 strength, smooth, slow); `uLavaPulse` 0 (the DevStudio) switches it off. `lava.json` ends with
 two shots of the pool 2.5 s apart (`pulse_a`, `pulse_b`).
 
-**Lava texture.** `blocks/lava.png` is the lava block's `spritesheet` (`lava.json`: `cols`, `rows`, `frames`, `fps`
+**Lava texture.** `blocks/fluids/lava.png` is the lava block's `spritesheet` (`lava.json`: `cols`, `rows`, `frames`, `fps`
 and `span`). One frame is a pattern `span` blocks wide and high (4, so a lake repeats every 4 blocks, not every
 block): `TextureAtlas` slices each frame into `span * span` tile layers, row by row, frame after frame
 (`TextureSheet.LayerOf`, `LayersPerFrame`, `LayerCount`; `SheetLayerName` names them), in the color, material and

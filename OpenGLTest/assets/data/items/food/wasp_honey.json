@@ -4,7 +4,7 @@
   // Placeholder art (tools/generate-wasp-art.py, USER_TODO.md).
   "name": "Wasp Honey",
   "description": "Hold right-click to eat it. It mends you for a while.",
-  "texture": "assets/textures/items/wasp_honey.png",
+  "texture": "assets/textures/items/food/wasp_honey.png",
   "insertSfx": "insert_soft",
   "use": { "action": "drink", "pose": "eat", "sfx": "bite_bread", "seconds": 1.2 },
   "drink": { "effect": "honeyed", "seconds": 30 }

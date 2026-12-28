@@ -4,7 +4,7 @@
   // magma, so it reads against the dark chamber. The sprite only shows in the creative catalog: it reuses the charred
   // stone pebble's placeholder (USER_TODO.md).
   "name": "Volcanic Boulder",
-  "texture": "assets/textures/items/charred_stone_pebble.png",
+  "texture": "assets/textures/items/ores/charred_stone_pebble.png",
   "throwBlock": "block/magma_block",
   "throwSize": 1.1,
   "throwDamage": 0

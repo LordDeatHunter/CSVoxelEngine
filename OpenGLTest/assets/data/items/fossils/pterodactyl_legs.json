@@ -1,6 +1,6 @@
 {
-  // A fossil part (fossils/pterodactyl.json). Sprite from tools/generate-fossil-sprites.py (USER_TODO.md).
+  // A fossil part (fossils/pterodactyl.json). Placeholder sprite (USER_TODO.md).
   "name": "Pterodactyl Legs",
   "description": "Put it on a medium museum pedestal, or use it as any other bone.",
-  "texture": "assets/textures/items/pterodactyl_legs.png"
+  "texture": "assets/textures/items/fossils/pterodactyl_legs.png"
 }

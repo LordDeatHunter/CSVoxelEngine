@@ -3,5 +3,5 @@
   // Placeholder art (tools/generate-wasp-art.py, USER_TODO.md).
   "name": "Wasp Wing",
   "description": "Stiff and light. Fletches arrows.",
-  "texture": "assets/textures/items/wasp_wing.png"
+  "texture": "assets/textures/items/mob_drops/wasp_wing.png"
 }

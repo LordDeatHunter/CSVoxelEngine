@@ -7,7 +7,7 @@
   "name": "Drift Seed",
   "description": "Right-click throws one at once. It flies straight and bursts on what it hits.",
   "emissive": 2,
-  "texture": "assets/textures/items/drift_seed.png",
+  "texture": "assets/textures/items/farming/drift_seed.png",
   "flightTrail": ["drift_fluff"],
   "throwDamage": 24,
   "throwBolt": { "speed": 17, "gravity": 0, "seconds": 2.5, "cooldown": 0.6 }

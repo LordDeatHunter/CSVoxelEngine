@@ -2,7 +2,7 @@
   // Gold Scythe: one slow sweep that hits like the metal's sword, and when the swing is over cuts every grass, fern and
   // web within 2 columns of where it was aimed (tags/scythe_harvest.json, Interaction/ScytheSweep). It mines nothing. Hafted from its head in recipes/gold_scythe.json.
   "name": "Gold Scythe",
-  "texture": "assets/textures/items/gold_scythe.png",
+  "texture": "assets/textures/items/tools/gold_scythe.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
   "attack": "scythe",
   "entityDamage": 8,

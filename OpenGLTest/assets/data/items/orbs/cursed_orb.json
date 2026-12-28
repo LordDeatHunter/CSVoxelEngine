@@ -1,9 +1,9 @@
 {
   // The curse a pharaoh lets fly (PharaohCurses): never held or dropped, only flown as a mob missile, where it sheds
-  // wisps of its green (PharaohEffects). Its rot glows by its mask (tools/generate-pharaoh-fight-sprites.py).
+  // wisps of its green (PharaohEffects). Its rot glows by its mask.
   "name": "Cursed Orb",
   "emissive": 1.6,
   // Sent back at a mob the pharaoh's curse cannot hurt it glances off
   "missileEffect": "pharaohs_curse",
-  "texture": "assets/textures/items/cursed_orb.png"
+  "texture": "assets/textures/items/orbs/cursed_orb.png"
 }

@@ -5,6 +5,6 @@
   // (recipes/crush/black_powder.json). The sprite is final art.
   "name": "Charcoal",
   "description": "Wood smoldered under earth or in a coke oven. It stands in for coal wherever coal is taken, and is a third of black powder.",
-  "texture": "assets/textures/items/charcoal.png",
+  "texture": "assets/textures/items/ores/charcoal.png",
   "fuel": { "burnSeconds": 60 }
 }

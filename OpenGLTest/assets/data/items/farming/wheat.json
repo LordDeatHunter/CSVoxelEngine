@@ -4,5 +4,5 @@
   "name": "Wheat",
   "description": "Grind it in a quern into flour for bread, or craft it into seeds.",
   "insertSfx": "insert_soft",
-  "texture": "assets/textures/items/wheat.png"
+  "texture": "assets/textures/items/farming/wheat.png"
 }

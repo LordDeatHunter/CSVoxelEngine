@@ -4,5 +4,5 @@
   "name": "Empty Orb",
   "description": "A glass orb, ready to hold one aspect's gas.",
   "rarity": "common",
-  "texture": "assets/textures/items/orb_empty.png"
+  "texture": "assets/textures/items/orbs/orb_empty.png"
 }

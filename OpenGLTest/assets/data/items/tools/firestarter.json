@@ -1,4 +1,4 @@
-{ "name": "Firestarter", "texture": "assets/textures/items/firestarter.png",
+{ "name": "Firestarter", "texture": "assets/textures/items/tools/firestarter.png",
   "description": "Hold right-click on a branch pile or a fueled kiln to try to light it. Struck on wood or leaves it sets them on fire; on anything else it leaves a small flame that dies.",
   "durability": 10, "useDelay": 1.5,
   // use.seconds is the strike's wind-up (hold right-click); useDelay stays the cooldown after it

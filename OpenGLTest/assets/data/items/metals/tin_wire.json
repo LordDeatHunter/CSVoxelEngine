@@ -1,6 +1,6 @@
 {
   // Tin Wire: a tin plate cut into lengths, by hand with a wirecutter at a workbench (recipes/tin_wire.json) or by a cutter,
-  // which gets more out of the plate (recipes/cutter/tin_plate.json). Sprite from tools/generate-wire-sprites.py.
+  // which gets more out of the plate (recipes/cutter/tin_plate.json). Placeholder sprite (USER_TODO.md).
   "name": "Tin Wire",
-  "texture": "assets/textures/items/tin_wire.png"
+  "texture": "assets/textures/items/metals/tin_wire.png"
 }

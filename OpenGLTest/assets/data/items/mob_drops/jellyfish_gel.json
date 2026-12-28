@@ -2,5 +2,5 @@
   // A blob of a jellyfish's gel (loot/jellyfish.json), a keepsake for now. The sprite is placeholder art.
   "name": "Jellyfish Gel",
   "insertSfx": "insert_soft",
-  "texture": "assets/textures/items/jellyfish_gel.png"
+  "texture": "assets/textures/items/mob_drops/jellyfish_gel.png"
 }

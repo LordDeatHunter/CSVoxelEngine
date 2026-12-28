@@ -1,7 +1,7 @@
 {
-  // Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  // Placeholder sprite (USER_TODO.md).
   "name": "Steel Pickaxe",
-  "texture": "assets/textures/items/steel_pickaxe.png",
+  "texture": "assets/textures/items/tools/steel_pickaxe.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
   "blockDamage": 5.4,
   "entityDamage": 7.2,

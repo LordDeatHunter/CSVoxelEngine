@@ -4,5 +4,5 @@
   "description": "Wets and pushes. Greater: leaves a soaking mist.",
   "rarity": "rare",
   "emissive": 1.5,
-  "texture": "assets/textures/items/greater_orb_water.png"
+  "texture": "assets/textures/items/orbs/greater_orb_water.png"
 }

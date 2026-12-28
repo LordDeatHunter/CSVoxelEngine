@@ -4,6 +4,6 @@
   // waystone (bindsTo). A read scroll leaves this again. Committed placeholder sprite.
   "name": "Papyrus Paper",
   "description": "Right-click a waystone you have discovered to write a scroll to it.",
-  "texture": "assets/textures/items/papyrus_paper.png",
+  "texture": "assets/textures/items/materials/papyrus_paper.png",
   "bindsTo": "item/waystone_scroll"
 }

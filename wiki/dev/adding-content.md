@@ -4,7 +4,7 @@ Everything about a block, item, recipe, entity or tree species comes from `OpenG
 
 ## A new block
 
-1. Put the tile in `assets/textures/blocks/<tile>.png` (32×32). Tiles load in sorted file-name order, so a new tile renumbers the ones after it; that is fine, nothing stores tile numbers.
+1. Put the tile in `assets/textures/blocks/<group>/<tile>.png` (32×32). Tiles load in sorted file-name order, so a new tile renumbers the ones after it; that is fine, nothing stores tile numbers.
 2. Create `assets/data/blocks/<group>/<name>.json`:
 
 ```json
@@ -22,7 +22,7 @@ Everything about a block, item, recipe, entity or tree species comes from `OpenG
 
 ## A new item
 
-Add `assets/data/items/<group>/<name>.json` with `name` and `texture` (`assets/textures/items/<name>.png`). Add a `use`, `tool`, `attack` or `fuel` object to give it behavior, and list it in a tool tag file if it should count as a pickaxe or axe.
+Add `assets/data/items/<group>/<name>.json` with `name` and `texture` (`assets/textures/items/<group>/<name>.png`). Add a `use`, `tool`, `attack` or `fuel` object to give it behavior, and list it in a tool tag file if it should count as a pickaxe or axe.
 
 ## A new recipe
 

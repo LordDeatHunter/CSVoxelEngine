@@ -1,6 +1,5 @@
 {
-  // Silver Spring: silver wire wound by a spring coiler (recipes/coil/silver_wire.json), the only way to one. Sprite from
-  // tools/generate-wire-sprites.py.
+  // Silver Spring: silver wire wound by a spring coiler (recipes/coil/silver_wire.json), the only way to one. Placeholder sprite (USER_TODO.md).
   "name": "Silver Spring",
-  "texture": "assets/textures/items/silver_spring.png"
+  "texture": "assets/textures/items/metals/silver_spring.png"
 }

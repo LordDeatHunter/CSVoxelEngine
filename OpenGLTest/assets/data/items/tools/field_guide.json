@@ -5,7 +5,7 @@
   // (tools/generate-field-guide-art.py, placeholder, USER_TODO.md).
   "name": "Field Guide",
   "description": "Writes down every block, item and creature you come across, and how to build large structures. Right-click to open it.",
-  "texture": "assets/textures/items/field_guide.png",
+  "texture": "assets/textures/items/tools/field_guide.png",
   "heldModel": "assets/models/item/field_guide.bbmodel",
   "modelOnlyInHand": true,
   "display": { "scale": 0.25 },

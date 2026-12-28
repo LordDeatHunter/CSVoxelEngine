@@ -4,5 +4,5 @@
   "description": "Chills and freezes. Greater: freezes a mob solid.",
   "rarity": "rare",
   "emissive": 1.5,
-  "texture": "assets/textures/items/greater_orb_frost.png"
+  "texture": "assets/textures/items/orbs/greater_orb_frost.png"
 }

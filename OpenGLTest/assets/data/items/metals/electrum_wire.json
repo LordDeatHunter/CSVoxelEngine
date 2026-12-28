@@ -1,8 +1,8 @@
 {
   // Electrum Wire: a electrum plate cut into lengths, by hand with a wirecutter at a workbench (recipes/electrum_wire.json) or by a cutter,
-  // which gets more out of the plate (recipes/cutter/electrum_plate.json). Sprite from tools/generate-wire-sprites.py.
+  // which gets more out of the plate (recipes/cutter/electrum_plate.json). Placeholder sprite (USER_TODO.md).
   "name": "Electrum Wire",
-  "texture": "assets/textures/items/electrum_wire.png",
+  "texture": "assets/textures/items/metals/electrum_wire.png",
   "description": "Right-click a wire connector with it, then another within ten blocks, to hang it: one length spans two blocks. Bare, it shocks whatever comes near while power runs.",
   "wire": { "flow": 2048, "strand": "assets/textures/wires/electrum.png" }
 }

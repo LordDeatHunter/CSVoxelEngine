@@ -4,7 +4,7 @@
   // a little damage and poison, and it comes back (it never holds on to a mob).
   "name": "Vine Whip",
   "description": "Hold [R] to throw it like a grappling hook, release to let go; Space pulls you up, crouch lets you down. Its thorns poison an enemy they strike and come back instead of holding on.",
-  "texture": "assets/textures/items/vine_whip.png",
+  "texture": "assets/textures/items/weapons/vine_whip.png",
   "rarity": "epic",
   "equip": {
     "slot": "grapple",

@@ -1,4 +1,4 @@
-{ "name": "Arrow", "texture": "assets/textures/items/flint_arrow.png",
+{ "name": "Arrow", "texture": "assets/textures/items/weapons/flint_arrow.png",
   // A sprite in the inventory and in the hand, a 3D arrow once it is nocked, shot, stuck or dropped
   "heldModel": "assets/models/item/arrow.bbmodel",
   "spriteInHand": true,

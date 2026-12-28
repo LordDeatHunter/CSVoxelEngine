@@ -5,7 +5,7 @@
   // (SwarmConfig). The cloud is all its shot leaves in the air, so fullDraw is "none" throughout.
   // Sprite drawn by tools/generate-swarm-art.py.
   "name": "Bow of the Eighth Plague",
-  "texture": "assets/textures/items/plague_bow.png",
+  "texture": "assets/textures/items/weapons/plague_bow.png",
   "description": "Locusts stream after each arrow and turn on the nearest enemy where it lands. The further the draw, the more of them.",
   "rarity": "epic",
   "display": { "rotation": [0, -90, 125], "translation": [0, 0.1, -0.02], "scale": 1.6 },

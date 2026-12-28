@@ -2,5 +2,5 @@
   // A tuna off the sea (loot/tuna.json). Inedible raw: a lit campfire cooks it (recipes/cook/raw_tuna.json).
   "name": "Raw Tuna",
   "insertSfx": "insert_soft",
-  "texture": "assets/textures/items/raw_tuna.png"
+  "texture": "assets/textures/items/food/raw_tuna.png"
 }

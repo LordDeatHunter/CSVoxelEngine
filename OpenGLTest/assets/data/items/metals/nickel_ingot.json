@@ -1,4 +1,4 @@
-{ "name": "Nickel Ingot", "texture": "assets/textures/items/nickel_ingot.png",
+{ "name": "Nickel Ingot", "texture": "assets/textures/items/metals/nickel_ingot.png",
   "model": "block/nickel_ingot",
   "modelInHand": true,
   "display": { "rotation": [0, 0, 0], "translation": [0, -0.06, 0], "scale": 0.85 },

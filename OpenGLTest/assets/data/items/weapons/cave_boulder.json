@@ -3,7 +3,7 @@
   // missile, drawn as a stone cube (throwSize). The sprite only shows in the creative catalog: it reuses the stone pebble's
   // placeholder (USER_TODO.md).
   "name": "Cave Boulder",
-  "texture": "assets/textures/items/stone_pebble.png",
+  "texture": "assets/textures/items/ores/stone_pebble.png",
   "throwBlock": "block/stone",
   "throwSize": 0.7,
   "throwDamage": 0

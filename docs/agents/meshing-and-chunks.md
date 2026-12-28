@@ -4,7 +4,7 @@ The vertex layout and texture arrays, the material atlas, the greedy chunk meshe
 
 **Textures and the vertex layout.** Every texture a `Vertex`-layout mesh samples is a
 `TEXTURE_2D_ARRAY` (`TextureLoader.Upload`/`UploadArray`): the block atlas has one slice per
-`assets/textures/blocks/*.png` in sorted file-name order (`TextureAtlas.TileOf(name)` returns the
+`assets/textures/blocks/<group>/*.png` in sorted file-name order (`TextureAtlas.TileOf(name)` returns the
 slice as a `ushort`, `BlockType.FaceTiles/Top/Bottom/Side` hold it), and item sprites, the font,
 the crosshair and the sun are single-slice arrays on layer 0. **Item sprites are authored at 32x32** (and so are the block
 tiles); the only exception is the six large sword sprites at 42x42 (iron, tin and bronze, swords and heads), whose blade is longer than a 32px frame. The
@@ -54,7 +54,7 @@ overwrites levels 1..n of every tile a cutout block wears (`BlockType.CutoutTile
 both and nothing new rides the vertex. RGB is a tangent-space normal and A a metallic multiplier;
 a tile with no file there gets a flat `(128, 128, 255, 255)` default, which is why only the three
 reflective ores need art. **Put normal maps in that sibling folder, never in
-`assets/textures/blocks/`** - `TextureAtlas.Load` globs `*.png` unfiltered, so a file dropped in
+`assets/textures/blocks/`** - `TextureAtlas.Load` globs `*.png` unfiltered, in every group folder, so a file dropped in
 there becomes an extra atlas slice and renumbers every tile after it.
 
 How reflective each slice is comes from the owning block's `material` JSON, gathered by
@@ -277,9 +277,8 @@ it) or holds a fluid. It takes the side's corner light and AO and the block's bi
 (`Vertex.SetModelNormal`), so it is lit between the top and the side. Both mesh paths emit it right after the face, like the
 fringe, and its slice is one of `BlockType.FringeLayers`: it lies in the *fins* part of the mesh, so the **Leaf Fringe
 Distance** option leaves it off far chunks too, and the Fast **Leaves** style hangs none at all, like the fringe
-(`LeafStyle.GrowsFringe`). The tile covers the top 18 of 32 rows (`GrassSkirtLength`,
-`tools/generate-grass-skirt-texture.py`; the untinted turfs' blades and sheets are that art in their own colors,
-`tools/generate-turf-sheets.py`). A slab or stair of turf has neither blades nor a spread. `visual-examples/grass-skirt.json`.
+(`LeafStyle.GrowsFringe`). The tile covers the top 18 of 32 rows (`GrassSkirtLength`;
+the untinted turfs' blades and sheets are that art in their own colors). A slab or stair of turf has neither blades nor a spread. `visual-examples/grass-skirt.json`.
 
 **Top spread.** A block with an `edgeSheet` (`EdgeSheets`, `BlockType.Spreads`/`SpreadTiles`,
 `ModelBakeSteps.ResolveSpreads`; the turfs, sand, gravel, cobblestone, oak planks) creeps onto the tops of the blocks

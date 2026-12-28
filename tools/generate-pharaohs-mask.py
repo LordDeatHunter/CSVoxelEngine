@@ -20,6 +20,10 @@ import sys
 from pathlib import Path
 
 from PIL import Image
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import texture_folders  # a flat texture path finds the file in its group folder
 
 HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("mob_rig_kit", HERE / "mob_rig_kit.py")

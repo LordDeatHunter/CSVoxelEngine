@@ -1,5 +1,5 @@
-"""The green of the Lost Garden's plants, taken from the meadow's: the ramp and leaf fans of the bush (generate-shrubs.py), the
-stalk and leaf of the sunflower and the leaves of the buttercup (generate-ground-cover-art.py), the close steps of the grass
+"""The green of the Lost Garden's plants, taken from the meadow's: the ramp and leaf fans of the bush, the
+stalk and leaf of the sunflower and the leaves of the buttercup, the close steps of the grass
 top. Every garden generator and those two draw their greenery from here, so a plant of the garden looks grown in the same
 world. A library: running it writes nothing.
 """

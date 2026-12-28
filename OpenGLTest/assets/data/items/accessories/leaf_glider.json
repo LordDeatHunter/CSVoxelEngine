@@ -3,7 +3,7 @@
   // the glider slot. The glide itself is Player/Glide (speeds in blocks a second).
   "name": "Leaf Glider",
   "description": "[Space] in the air opens it, again to fold it. Look down to dive for speed, up to slow. No fall hurts under it.",
-  "texture": "assets/textures/items/leaf_glider.png",
+  "texture": "assets/textures/items/accessories/leaf_glider.png",
   "rarity": "epic",
   "equip": {
     "slot": "glider",

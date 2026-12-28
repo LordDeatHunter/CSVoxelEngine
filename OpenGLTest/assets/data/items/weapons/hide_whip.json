@@ -3,7 +3,7 @@
   // docs/agents/entities.md. Placeholder art from tools/generate-whip-art.py (USER_TODO.md).
   "name": "Hide Whip",
   "description": "Hold to wind it up, let go to lash one enemy; the longer the hold, the harder the blow.",
-  "texture": "assets/textures/items/hide_whip.png",
+  "texture": "assets/textures/items/weapons/hide_whip.png",
   "heldModel": "assets/models/item/hide_whip.bbmodel",
   "modelOnlyInHand": true,
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.02, 0.06], "scale": 1 },

@@ -6,7 +6,7 @@
   "description": "Holds latex. Pour it into a fired ingot mold to set a rubber bar. Crouch and right-click to set it down.",
   "standsAs": "block/bucket_stand_latex",
   "hangsInHand": true,
-  "texture": "assets/textures/items/iron_bucket.png",
+  "texture": "assets/textures/items/buckets/iron_bucket.png",
   "fluidLayer": { "liquid": "latex" },
   "crucible": { "capacityMl": 1000, "heatproof": false, "handle": true, "emptyForm": "item/iron_bucket" }
 }

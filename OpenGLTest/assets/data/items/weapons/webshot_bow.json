@@ -1,4 +1,4 @@
-{ "name": "Webshot Bow", "texture": "assets/textures/items/webshot_bow.png",
+{ "name": "Webshot Bow", "texture": "assets/textures/items/weapons/webshot_bow.png",
   "description": "Hold right-click to draw and let go to shoot a flint arrow that strings sticky webs where it strikes.",
   // A bow strung with the broodmother's royal silk: its arrows fly like a bow's and string a few temporary webs where they
   // strike (TempWebs), holding whatever is caught there for a moment.

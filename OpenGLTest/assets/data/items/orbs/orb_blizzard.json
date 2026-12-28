@@ -4,5 +4,5 @@
   "description": "Driving cold. Set it in a spell circle.",
   "rarity": "uncommon",
   "emissive": 1.0,
-  "texture": "assets/textures/items/orb_blizzard.png"
+  "texture": "assets/textures/items/orbs/orb_blizzard.png"
 }

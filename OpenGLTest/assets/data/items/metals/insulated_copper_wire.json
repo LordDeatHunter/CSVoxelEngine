@@ -1,8 +1,7 @@
 {
-  // Copper wire in a coat of rubber, which only an assembler puts on it (recipes/assemble). Sprite from
-  // tools/generate-electric-art.py.
+  // Copper wire in a coat of rubber, which only an assembler puts on it (recipes/assemble). Placeholder sprite (USER_TODO.md).
   "name": "Insulated Copper Wire",
   "description": "Hangs between wire connectors like the bare wire and carries as much, but never shocks anyone. Only an assembler coats it.",
-  "texture": "assets/textures/items/insulated_copper_wire.png",
+  "texture": "assets/textures/items/metals/insulated_copper_wire.png",
   "wire": { "flow": 256, "insulated": true, "strand": "assets/textures/wires/rubber.png" }
 }

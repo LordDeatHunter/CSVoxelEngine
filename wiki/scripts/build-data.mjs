@@ -292,11 +292,18 @@ const copyDir = (rel) => {
     filter: (s) => !excluded.has(path.relative(assets, s).split(path.sep).join('/'))
   })
 }
-copyDir('textures/blocks')
+// The group folders of the tiles and sprites only sort them, and the site addresses each by its file name
+const copyFlat = (rel) => {
+  fs.mkdirSync(path.join(outAssets, rel), { recursive: true })
+  for (const f of fs.readdirSync(path.join(assets, rel), { recursive: true }))
+    if (f.endsWith('.png') && !excluded.has(`${rel}/${path.basename(f)}`))
+      fs.copyFileSync(path.join(assets, rel, f), path.join(outAssets, rel, path.basename(f)))
+}
+copyFlat('textures/blocks')
 // The tiles the game makes at load (the grass block's), which the .NET exporter wrote like the filled buckets below
 if (fs.existsSync(path.join(outData, 'sheets/blocks')))
   fs.cpSync(path.join(outData, 'sheets/blocks'), path.join(outAssets, 'textures/blocks'), { recursive: true })
-copyDir('textures/items')
+copyFlat('textures/items')
 if (fs.existsSync(path.join(outData, 'sheets/items')))
   fs.cpSync(path.join(outData, 'sheets/items'), path.join(outAssets, 'textures/items'), { recursive: true })
 copyDir('models/entity')

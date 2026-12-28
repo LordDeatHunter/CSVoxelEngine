@@ -1,12 +1,19 @@
 <Project>
     <!-- Content is every JSON file the output's assets/data holds, and a build only ever copies files there: without this a
-         recipe, item or block deleted from the source would go on loading from the output forever. -->
+         recipe, item or block deleted from the source would go on loading from the output forever. The same goes for the block
+         and item textures, where one moved to another group folder would be there twice. -->
     <Target Name="RemoveDeletedContent" AfterTargets="CopyFilesToOutputDirectory">
         <ItemGroup>
             <OutputContent Include="$(OutDir)assets/data/**/*.json" />
             <DeletedContent Include="@(OutputContent)"
                             Condition="!Exists('$(MSBuildThisFileDirectory)OpenGLTest/assets/data/%(RecursiveDir)%(Filename)%(Extension)')" />
+            <OutputBlockTexture Include="$(OutDir)assets/textures/blocks/**/*.png" />
+            <DeletedTexture Include="@(OutputBlockTexture)"
+                            Condition="!Exists('$(MSBuildThisFileDirectory)OpenGLTest/assets/textures/blocks/%(RecursiveDir)%(Filename)%(Extension)')" />
+            <OutputItemTexture Include="$(OutDir)assets/textures/items/**/*.png" />
+            <DeletedTexture Include="@(OutputItemTexture)"
+                            Condition="!Exists('$(MSBuildThisFileDirectory)OpenGLTest/assets/textures/items/%(RecursiveDir)%(Filename)%(Extension)')" />
         </ItemGroup>
-        <Delete Files="@(DeletedContent)" />
+        <Delete Files="@(DeletedContent);@(DeletedTexture)" />
     </Target>
 </Project>

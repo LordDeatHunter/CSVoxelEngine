@@ -3,6 +3,6 @@
   // unripe crop it grows it a few stages (use.action "grow"); anything else refuses the use. use.seconds is how long one use takes.
   "name": "Ash",
   "description": "Use it on a tree or a growing crop to make it grow.",
-  "texture": "assets/textures/items/ash.png",
+  "texture": "assets/textures/items/ores/ash.png",
   "use": { "action": "grow", "seconds": 0.45 }
 }

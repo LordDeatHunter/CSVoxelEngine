@@ -3,7 +3,7 @@
   // (tags/knife.json): it scrapes hides on a fleshing beam and cuts leather on a leather table, and as a weapon it is
   // a slice a hair over the obsidian dagger's and well under the copper one's. Placeholder sprite.
   "name": "Sharp Crab Claw",
-  "texture": "assets/textures/items/sharp_crab_claw.png",
+  "texture": "assets/textures/items/mob_drops/sharp_crab_claw.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.3 },
   "blade": { "grip": [5, 26] },
   "attack": "slice",

@@ -28,7 +28,7 @@ public static class SheetExporter
             var texture = TextureAtlas.TileNames[type.FaceTiles[4]];
             if (TextureSheetRegistry.TryGet(texture) is null) continue;
 
-            using var stream = File.OpenRead(Path.Combine(blocksDir, texture + ".png"));
+            using var stream = File.OpenRead(Array.Find(TextureFolder.FilesUnder(blocksDir), f => Path.GetFileNameWithoutExtension(f) == texture)!);
             var image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
             var rows = Shown(image.Data, image.Width, image.Height);
             PngFile.WriteBottomFirst(rows, image.Width, image.Height, Path.Combine(outDir, texture + ".png"));

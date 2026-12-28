@@ -4,5 +4,5 @@
   "description": "Sticks, slows and weighs down. Set it in a spell circle.",
   "rarity": "uncommon",
   "emissive": 1.0,
-  "texture": "assets/textures/items/orb_mud.png"
+  "texture": "assets/textures/items/orbs/orb_mud.png"
 }

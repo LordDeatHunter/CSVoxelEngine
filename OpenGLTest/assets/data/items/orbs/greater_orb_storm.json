@@ -4,5 +4,5 @@
   "description": "Jumps from target to target. Greater: calls a bolt from the sky.",
   "rarity": "rare",
   "emissive": 1.5,
-  "texture": "assets/textures/items/greater_orb_storm.png"
+  "texture": "assets/textures/items/orbs/greater_orb_storm.png"
 }

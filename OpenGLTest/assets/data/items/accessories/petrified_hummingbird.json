@@ -5,6 +5,6 @@
   // A puzzle's piece: the Field Guide does not count it
   "guide": false,
   "description": "Far too lifelike for a carving. Every feather is there.",
-  "texture": "assets/textures/items/petrified_hummingbird.png",
+  "texture": "assets/textures/items/accessories/petrified_hummingbird.png",
   "petrified": { "entity": "hummingbird" }
 }

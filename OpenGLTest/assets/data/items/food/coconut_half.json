@@ -1,8 +1,8 @@
 {
-  // Half a split coconut, a light food. Placeholder art (tools/generate-beach-art.py, USER_TODO.md).
+  // Half a split coconut, a light food. Placeholder art (USER_TODO.md).
   "name": "Split Coconut",
   "description": "Hold right-click to eat it and restore a little health.",
-  "texture": "assets/textures/items/coconut_half.png",
+  "texture": "assets/textures/items/food/coconut_half.png",
   "use": { "action": "heal", "pose": "eat", "sfx": "bite_apple", "seconds": 0.9 },
   "heals": 7
 }

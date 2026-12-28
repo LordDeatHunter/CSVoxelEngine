@@ -3,6 +3,6 @@
   // down; push it, or let a drive move it. Breaking it spills its load. Sprite from tools/generate-railway-art.py.
   "name": "Chest Minecart",
   "description": "A minecart carrying a chest. Right-click track to set it down; push it or let a drive move it. Breaking it spills its load.",
-  "texture": "assets/textures/items/chest_minecart.png",
+  "texture": "assets/textures/items/tools/chest_minecart.png",
   "rail": "chest_cart"
 }

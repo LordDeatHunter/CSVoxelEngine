@@ -1,5 +1,5 @@
-{ "name": "Pewter Ingot", "texture": "assets/textures/items/pewter_ingot.png",
-  // Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+{ "name": "Pewter Ingot", "texture": "assets/textures/items/metals/pewter_ingot.png",
+  // Placeholder sprite (USER_TODO.md).
   "model": "block/pewter_ingot",
   "modelInHand": true,
   "display": { "rotation": [0, 0, 0], "translation": [0, -0.06, 0], "scale": 0.85 },

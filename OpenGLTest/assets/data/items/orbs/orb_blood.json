@@ -4,5 +4,5 @@
   "description": "Paid in health; hits hard and heals. Set it in a spell circle.",
   "rarity": "common",
   "emissive": 1.0,
-  "texture": "assets/textures/items/orb_blood.png"
+  "texture": "assets/textures/items/orbs/orb_blood.png"
 }

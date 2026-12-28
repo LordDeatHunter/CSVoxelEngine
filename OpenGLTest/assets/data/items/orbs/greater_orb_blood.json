@@ -4,5 +4,5 @@
   "description": "Paid in health; hits hard and heals. Greater: leaves its target bleeding.",
   "rarity": "rare",
   "emissive": 1.5,
-  "texture": "assets/textures/items/greater_orb_blood.png"
+  "texture": "assets/textures/items/orbs/greater_orb_blood.png"
 }

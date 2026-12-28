@@ -1,6 +1,6 @@
 {
   // A forge metal (recipes/forge/refined_frostburn.json), the frostburn_ore drop: stacked on the anvil and refined there,
-  // never crafted. Sprite from tools/generate-frostburn-sprites.py.
+  // never crafted. Placeholder sprite (USER_TODO.md).
   "name": "Frostburn Shard",
-  "texture": "assets/textures/items/frostburn_shard.png"
+  "texture": "assets/textures/items/ores/frostburn_shard.png"
 }

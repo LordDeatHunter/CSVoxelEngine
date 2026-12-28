@@ -1,10 +1,10 @@
 {
   // River orchids steeped in a cup (recipes/orchid_tea.json): twelve seconds of quicker steps (effects/quickened.json), the most the effect stretches to.
   // Drunk up, it leaves its cup.
-  // Placeholder sprite (tools/generate-jungle-river-art.py, USER_TODO.md).
+  // Placeholder sprite (USER_TODO.md).
   "name": "Orchid Tea",
   "description": "Hold right-click to drink it. You walk faster for a short while.",
-  "texture": "assets/textures/items/orchid_tea.png",
+  "texture": "assets/textures/items/food/orchid_tea.png",
   "use": { "action": "drink", "seconds": 1.2 },
   "drink": { "effect": "quickened", "seconds": 12, "returns": "item/tea_cup" }
 }

@@ -4,5 +4,5 @@
   "description": "Bounces and splits spells. Greater: splits what it bounces.",
   "rarity": "rare",
   "emissive": 1.5,
-  "texture": "assets/textures/items/greater_orb_mirror.png"
+  "texture": "assets/textures/items/orbs/greater_orb_mirror.png"
 }

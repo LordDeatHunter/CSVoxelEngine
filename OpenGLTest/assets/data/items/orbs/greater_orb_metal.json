@@ -4,5 +4,5 @@
   "description": "Shards that stick and draw storms. Greater: its shards split on impact.",
   "rarity": "rare",
   "emissive": 1.5,
-  "texture": "assets/textures/items/greater_orb_metal.png"
+  "texture": "assets/textures/items/orbs/greater_orb_metal.png"
 }

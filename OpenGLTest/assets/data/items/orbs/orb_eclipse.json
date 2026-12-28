@@ -4,5 +4,5 @@
   "description": "A dark that pulls and drinks. Set it in a spell circle.",
   "rarity": "uncommon",
   "emissive": 1.0,
-  "texture": "assets/textures/items/orb_eclipse.png"
+  "texture": "assets/textures/items/orbs/orb_eclipse.png"
 }

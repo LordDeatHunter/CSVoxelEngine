@@ -3,5 +3,5 @@
   // fur hood, the fur cloak and the snow boots.
   "name": "Yeti Fur",
   "insertSfx": "insert_soft",
-  "texture": "assets/textures/items/yeti_fur.png"
+  "texture": "assets/textures/items/mob_drops/yeti_fur.png"
 }

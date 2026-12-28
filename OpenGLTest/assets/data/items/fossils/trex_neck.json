@@ -1,7 +1,7 @@
 {
-  // A fossil part (fossils/trex.json). Sprite from tools/generate-fossil-sprites.py (USER_TODO.md).
+  // A fossil part (fossils/trex.json). Placeholder sprite (USER_TODO.md).
   "name": "Tyrannosaurus Rex Neck",
   "description": "Put it on a large museum pedestal, or use it as any other bone.",
-  "texture": "assets/textures/items/trex_neck.png",
+  "texture": "assets/textures/items/fossils/trex_neck.png",
   "rarity": "rare"
 }

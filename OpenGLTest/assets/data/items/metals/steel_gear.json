@@ -1,5 +1,5 @@
 {
   // A steel gear, the Arc B material that turns a shaft or a machine (plans/TODO.md P-19).
   "name": "Steel Gear",
-  "texture": "assets/textures/items/steel_gear.png"
+  "texture": "assets/textures/items/metals/steel_gear.png"
 }

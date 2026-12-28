@@ -1,9 +1,9 @@
 {
   // Rimesteel Axe: chops what the steel axe chops, a little faster. Its hits can leave a short frostburn, and what is weak
   // to frost takes a harder blow from it (Combat.VersusFrost).
-  // Placeholder sprite from tools/generate-rimesteel-tool-sprites.py (USER_TODO.md).
+  // Placeholder sprite (USER_TODO.md).
   "name": "Rimesteel Axe",
-  "texture": "assets/textures/items/rimesteel_axe.png",
+  "texture": "assets/textures/items/tools/rimesteel_axe.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
   "blockDamage": 6.5,
   "entityDamage": 7.4,

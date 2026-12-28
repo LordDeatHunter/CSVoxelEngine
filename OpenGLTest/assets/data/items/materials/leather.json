@@ -3,5 +3,5 @@
   // (recipes/cut/).
   "name": "Leather",
   "insertSfx": "insert_soft",
-  "texture": "assets/textures/items/leather.png"
+  "texture": "assets/textures/items/materials/leather.png"
 }

@@ -6,5 +6,5 @@
   "description": "An orb holding some gas. Set it on an orb table to fill it, or crouch and right-click to let the gas out.",
   "rarity": "common",
   "single": true,
-  "texture": "assets/textures/items/orb_empty.png"
+  "texture": "assets/textures/items/orbs/orb_empty.png"
 }

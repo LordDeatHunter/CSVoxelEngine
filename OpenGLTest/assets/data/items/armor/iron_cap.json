@@ -1,7 +1,7 @@
 {
   // Iron Cap: hammered on the anvil from iron chain and iron plates forged from blooms (recipes/forge/iron_cap.json).
   "name": "Iron Cap",
-  "texture": "assets/textures/items/iron_cap.png",
+  "texture": "assets/textures/items/armor/iron_cap.png",
   "rarity": "uncommon",
   "equip": { "slot": "head", "armor": 6, "set": "iron", "visible": true }
 }

@@ -11,6 +11,11 @@ Deterministic. Run from the repo root: python tools/generate-projectile-models.p
 from pathlib import Path
 
 from lowpoly_kit import Rig, hash2, ramp, rotate
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import texture_folders  # a flat texture path finds the file in its group folder
 
 MODELS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "models" / "item"
 

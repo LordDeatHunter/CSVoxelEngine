@@ -9,7 +9,7 @@
   // that same bowl in a player's hand, posed by "display" in the sprite's place.
   "name": "Fired Crucible",
   "description": "Holds molten metal. Set it in a lit kiln with ore to melt it, then pour it into a fired mold.",
-  "texture": "assets/textures/items/crucible.png",
+  "texture": "assets/textures/items/metals/crucible.png",
   "model": "block/crucible",
   "standsAs": "block/crucible_stand",
   "modelInHand": true,

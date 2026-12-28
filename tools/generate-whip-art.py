@@ -18,6 +18,10 @@ import math
 import os
 
 from PIL import Image
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import texture_folders  # a flat texture path finds the file in its group folder
 
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "OpenGLTest", "assets")
 ICONS = os.path.join(ASSETS, "textures", "items")

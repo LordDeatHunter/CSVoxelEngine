@@ -1,2 +1,2 @@
-{ "name": "Branch", "texture": "assets/textures/items/branch.png",
+{ "name": "Branch", "texture": "assets/textures/items/materials/branch.png",
   "use": { "action": "place_stack", "block": "block/branch_pile" } }

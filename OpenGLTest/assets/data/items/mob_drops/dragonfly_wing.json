@@ -5,6 +5,6 @@
   "name": "Dragonfly Wing",
   "description": "Right-click anywhere in the desert to summon the sandworm.",
   "lore": "Beat it in the desert air and something very large takes notice.",
-  "texture": "assets/textures/items/dragonfly_wing.png",
+  "texture": "assets/textures/items/mob_drops/dragonfly_wing.png",
   "use": { "action": "summon", "entity": "sandworm" }
 }

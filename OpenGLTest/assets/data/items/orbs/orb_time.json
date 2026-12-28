@@ -4,5 +4,5 @@
   "description": "Echoes spells and slows the world. Set it in a spell circle.",
   "rarity": "common",
   "emissive": 1.0,
-  "texture": "assets/textures/items/orb_time.png"
+  "texture": "assets/textures/items/orbs/orb_time.png"
 }

@@ -9,7 +9,7 @@ to OpenGLTest/assets/textures/blocks_emissive/, and the sheet of the pictures dr
   the vines         garden_curtain
   the pictures      textures/garden/puzzle_icons.png: one row of 32x32 frames in the order of the enum GardenIcon
                     (src/WorldGen/Garden/Puzzles/GardenIcon.cs); a new icon goes to the end of ICONS and of the enum
-The stones are cut from garden_carved_stone.png (generate-garden-blocks-art.py), so they sit in its walls. The blossoms and
+The stones are cut from garden_carved_stone.png, so they sit in its walls. The blossoms and
 the pictures are painted by garden_icon_art.py, so a picture shows what stands in the room. Small fixed palettes, separated ramps, hard pixels; every texel comes from a fixed rule, so
 re-running reproduces every file. Run from the repo root:
     python tools/generate-garden-puzzle-art.py [--check]     (--check only compares; exit 1 when a file differs)
@@ -20,6 +20,10 @@ import sys
 from pathlib import Path
 
 from PIL import Image
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import texture_folders  # a flat texture path finds the file in its group folder
 
 _spec = importlib.util.spec_from_file_location("garden_greens", Path(__file__).resolve().parent / "garden_greens.py")
 greens = importlib.util.module_from_spec(_spec)

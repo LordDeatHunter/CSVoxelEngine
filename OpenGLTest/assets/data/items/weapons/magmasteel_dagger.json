@@ -1,8 +1,8 @@
 {
   // Magmasteel Dagger: hafted from its forged head (recipes/magmasteel_dagger.json). A quick two-phase slice,
-  // lighter than its metal's sword. Placeholder sprite from tools/generate-blade-sprites.py (USER_TODO.md).
+  // lighter than its metal's sword. Placeholder sprite (USER_TODO.md).
   "name": "Magmasteel Dagger",
-  "texture": "assets/textures/items/magmasteel_dagger.png",
+  "texture": "assets/textures/items/weapons/magmasteel_dagger.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.4 },
   "blade": { "grip": [10.5, 20.5] },
   "attack": "slice",

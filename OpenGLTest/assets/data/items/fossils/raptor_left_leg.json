@@ -1,6 +1,6 @@
 {
-  // A fossil part (fossils/raptor.json). Sprite from tools/generate-fossil-sprites.py (USER_TODO.md).
+  // A fossil part (fossils/raptor.json). Placeholder sprite (USER_TODO.md).
   "name": "Raptor Left Leg",
   "description": "Put it on a small museum pedestal, or use it as any other bone.",
-  "texture": "assets/textures/items/raptor_left_leg.png"
+  "texture": "assets/textures/items/fossils/raptor_left_leg.png"
 }

@@ -1,7 +1,7 @@
 {
   // Magmasteel Tunic: hammered on the anvil from magmasteel chain and magmasteel plates (recipes/forge/magmasteel_tunic.json).
   "name": "Magmasteel Tunic",
-  "texture": "assets/textures/items/magmasteel_tunic.png",
+  "texture": "assets/textures/items/armor/magmasteel_tunic.png",
   "rarity": "rare",
   "equip": { "slot": "chest", "armor": 16, "modifiers": { "maxHealth": 30 }, "set": "magmasteel", "immune": ["burning"], "visible": true }
 }

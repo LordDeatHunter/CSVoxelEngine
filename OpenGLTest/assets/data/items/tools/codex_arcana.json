@@ -9,7 +9,7 @@
   "name": "Codex Arcana",
   "description": "Hold right-click on a block, a plant or a creature to study its aspects. A short right-click opens the book.",
   "lore": "A guide knows what a thing is. A codex knows what it is made of. The pages you filled in before are all still here; what is new is that they answer back.",
-  "texture": "assets/textures/items/codex_arcana.png",
+  "texture": "assets/textures/items/tools/codex_arcana.png",
   "heldModel": "assets/models/item/codex_arcana.bbmodel",
   "modelOnlyInHand": true,
   "display": { "scale": 0.25 },

@@ -5,7 +5,7 @@
   // magmasteel sword, a little slower and from out of reach. A full draw that puts both in one mob roots it for a moment ("pin";
   // bosses shrug it off, the rest cannot be held again at once). Only one of the two arrows can be picked back up.
   "name": "Antler Bow",
-  "texture": "assets/textures/items/antler_bow.png",
+  "texture": "assets/textures/items/weapons/antler_bow.png",
   "description": "Each draw shoots two arrows side by side for the price of one. A full draw that lands both on one enemy roots it for a moment.",
   "rarity": "legendary",
   "display": { "rotation": [0, -90, 125], "translation": [0, 0.1, -0.02], "scale": 1.6 },

@@ -3,7 +3,7 @@
   // (entities/mouse.json).
   "name": "Cheese",
   "description": "A wedge of ripe cheese. Right-click to eat it and restore health. Mice cannot resist it.",
-  "texture": "assets/textures/items/cheese.png",
+  "texture": "assets/textures/items/food/cheese.png",
   "use": { "action": "heal", "pose": "eat", "sfx": "bite_meat", "seconds": 1.2 },
   "heals": 36
 }

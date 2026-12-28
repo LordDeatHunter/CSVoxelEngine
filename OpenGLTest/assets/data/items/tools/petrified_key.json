@@ -6,6 +6,6 @@
   // A puzzle's piece: the Field Guide does not count it
   "guide": false,
   "description": "Far too lifelike for a carving. It would fit a lock, were it not stone.",
-  "texture": "assets/textures/items/petrified_key.png",
+  "texture": "assets/textures/items/tools/petrified_key.png",
   "petrified": { "key": true }
 }

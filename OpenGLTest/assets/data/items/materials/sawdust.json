@@ -1,7 +1,6 @@
 {
-  // What a sawmill throws out beside the planks (recipes/saw): a quick fuel, like bark. The sprite is placeholder art
-  // (tools/generate-sawdust-sprite.py).
+  // What a sawmill throws out beside the planks (recipes/saw): a quick fuel, like bark. The sprite is placeholder art.
   "name": "Sawdust",
-  "texture": "assets/textures/items/sawdust.png",
+  "texture": "assets/textures/items/materials/sawdust.png",
   "fuel": { "burnSeconds": 4 }
 }

@@ -1,6 +1,5 @@
 {
-  // Pewter Spring: pewter wire wound by a spring coiler (recipes/coil/pewter_wire.json), the only way to one. Sprite from
-  // tools/generate-wire-sprites.py.
+  // Pewter Spring: pewter wire wound by a spring coiler (recipes/coil/pewter_wire.json), the only way to one. Placeholder sprite (USER_TODO.md).
   "name": "Pewter Spring",
-  "texture": "assets/textures/items/pewter_spring.png"
+  "texture": "assets/textures/items/metals/pewter_spring.png"
 }

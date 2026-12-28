@@ -3,5 +3,5 @@
   // bark and a longer bath than a plain hide (blocks/stations/tanning_vat.json "baths").
   "name": "Salted Centipede Hide",
   "insertSfx": "insert_soft",
-  "texture": "assets/textures/items/salted_centipede_hide.png"
+  "texture": "assets/textures/items/mob_drops/salted_centipede_hide.png"
 }

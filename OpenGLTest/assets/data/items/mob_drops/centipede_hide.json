@@ -3,5 +3,5 @@
   // and salted like a raw hide (recipes/scrape/salted_centipede_hide.json).
   "name": "Centipede Hide",
   "insertSfx": "insert_soft",
-  "texture": "assets/textures/items/centipede_hide.png"
+  "texture": "assets/textures/items/mob_drops/centipede_hide.png"
 }

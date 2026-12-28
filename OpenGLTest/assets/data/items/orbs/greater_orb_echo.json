@@ -4,5 +4,5 @@
   "description": "Sound: rings through walls. Greater: deafens; mobs lose their target.",
   "rarity": "rare",
   "emissive": 1.5,
-  "texture": "assets/textures/items/greater_orb_echo.png"
+  "texture": "assets/textures/items/orbs/greater_orb_echo.png"
 }

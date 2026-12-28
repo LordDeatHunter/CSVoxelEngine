@@ -3,5 +3,5 @@
   // centipede set (recipes/cut/), and it lines the steel armor and goes into the finer work at a King's Jaw bench.
   "name": "Centipede Leather",
   "insertSfx": "insert_soft",
-  "texture": "assets/textures/items/centipede_leather.png"
+  "texture": "assets/textures/items/mob_drops/centipede_leather.png"
 }

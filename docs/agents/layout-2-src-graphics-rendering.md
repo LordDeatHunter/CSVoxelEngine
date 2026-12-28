@@ -19,6 +19,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Shader.cs                # a compiled GL program from vertex/fragment sources, with
                                #   an optional defines prefix (the CHUNK_DRAW variants); CreateCompute builds a
                                #   compute program (the Hi-Z build and cull)
+      TextureFolder.cs         # the block tiles under textures/blocks and its group folders, by file name; refuses two of one name
       TextureAtlas.cs          # loads the individual block textures in
                                #   assets/textures/blocks/*.png into one TEXTURE_2D_ARRAY at startup, and the
                                #   index-parallel material and emissive-mask arrays (BuildMaterial, BuildEmissive);

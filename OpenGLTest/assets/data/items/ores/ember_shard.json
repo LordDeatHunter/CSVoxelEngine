@@ -5,7 +5,7 @@
   "emissive": 1.5,
   // As a mob's bolt it is fire: sent back at a mob that stands fire it glances off
   "missileEffect": "burning",
-  "texture": "assets/textures/items/ember_shard.png",
+  "texture": "assets/textures/items/ores/ember_shard.png",
   // Hurled by hell's casters it flies point first as a jagged glowing splinter; the sprite stays the icon and the drop
   "throwModel": { "model": "assets/models/item/ember_shard.bbmodel", "flight": "point" },
   // A splinter of hell's fire, dropped by its mobs: it burns in a kiln twice as long as coal

@@ -5,5 +5,5 @@
   "name": "Ember Heart",
   "description": "Throw it into the lava at the center of the volcano's arena to wake its guardian.",
   "emissive": 2.0,
-  "texture": "assets/textures/items/ember_heart.png"
+  "texture": "assets/textures/items/mob_drops/ember_heart.png"
 }

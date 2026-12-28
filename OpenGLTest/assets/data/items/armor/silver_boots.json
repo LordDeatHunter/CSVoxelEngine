@@ -1,7 +1,7 @@
 {
   // Silver Boots: hammered on the anvil from silver chain and a leather lining (recipes/forge/silver_boots.json).
   "name": "Silver Boots",
-  "texture": "assets/textures/items/silver_boots.png",
+  "texture": "assets/textures/items/armor/silver_boots.png",
   "rarity": "uncommon",
   "equip": { "slot": "feet", "armor": 3, "set": "silver", "visible": true }
 }

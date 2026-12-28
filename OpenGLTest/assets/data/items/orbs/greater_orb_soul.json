@@ -4,5 +4,5 @@
   "description": "Gives a spell a will of its own. Greater: its spirit feeds you.",
   "rarity": "rare",
   "emissive": 1.5,
-  "texture": "assets/textures/items/greater_orb_soul.png"
+  "texture": "assets/textures/items/orbs/greater_orb_soul.png"
 }

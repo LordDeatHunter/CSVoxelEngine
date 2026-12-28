@@ -1,6 +1,6 @@
 {
   // Tin Plate: one tin ingot hammered flat on the anvil (recipes/forge/tin_plate.json), a member of the metal_plates
-  // tag. Sprite from tools/generate-metal-plate-sprites.py.
+  // tag. Placeholder sprite (USER_TODO.md).
   "name": "Tin Plate",
-  "texture": "assets/textures/items/tin_plate.png"
+  "texture": "assets/textures/items/metals/tin_plate.png"
 }

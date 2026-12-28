@@ -5,7 +5,7 @@
   // (Player/Grapple). Better hooks only need a longer reach or a faster reel. The flying and anchored hook is models/item/grappling_hook.bbmodel.
   "name": "Grappling Hook",
   "description": "Hold [R] to throw it and hang on; release [R] to let go. While it holds, Space pulls you up and crouch lets you down.",
-  "texture": "assets/textures/items/grappling_hook.png",
+  "texture": "assets/textures/items/tools/grappling_hook.png",
   "rarity": "uncommon",
   "equip": { "slot": "grapple", "grapple": { "reach": 24, "reelSpeed": 15 } }
 }

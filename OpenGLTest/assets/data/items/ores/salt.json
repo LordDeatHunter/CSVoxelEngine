@@ -4,5 +4,5 @@
   // rack it starts meat and cheese (blocks/stations/windcedar_drying_rack.json "catalyst").
   "name": "Salt",
   "insertSfx": "salt",
-  "texture": "assets/textures/items/salt.png"
+  "texture": "assets/textures/items/ores/salt.png"
 }

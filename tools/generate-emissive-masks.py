@@ -18,6 +18,9 @@ import struct
 import sys
 import zlib
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import texture_folders  # a flat texture path finds the file in its group folder
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEXTURES = os.path.join(HERE, "..", "OpenGLTest", "assets", "textures")
 ENTITY_MODELS = os.path.join(HERE, "..", "OpenGLTest", "assets", "models", "entity")
@@ -169,7 +172,7 @@ MASKS = [
     # The glass of the burning lantern, whose tile is a copy of lantern.png
     ("blocks", "lantern_burning", bright(170)),
     ("blocks", "glow_mushroom", bluish(40, 90)),
-    # Grove masks and glow moss are painted alongside the tiles by generate-grove-tiles.py.
+    # Grove masks and glow moss are painted alongside the tiles.
     ("blocks", "ember_bloom", warm(110)),
     ("blocks", "crystal_log_side", bright(150)),
     ("blocks", "crystal_log_top", bright(150)),

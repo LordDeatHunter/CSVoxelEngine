@@ -1,7 +1,7 @@
 # EnderIO (public domain, CC0)
 EnderIO - https://github.com/Team-EnderIO/EnderIO (unlicense / CC0, cloned locally)
-- Wrench sprite: `items/wrench.png` is EnderIO's Yeta wrench (`textures/item/yeta_wrench.png`), doubled to 32x32
-- Pipe tile colors: `blocks/item_pipe.png` and `blocks/fluid_pipe.png` (tools/generate-pipe-sprites.py) use the item and fluid conduit palettes (`textures/block/conduit/item.png`, `fluid.png`)
+- Wrench sprite: `items/tools/wrench.png` is EnderIO's Yeta wrench (`textures/item/yeta_wrench.png`), doubled to 32x32
+- Pipe tile colors: `blocks/machines/item_pipe.png` and `blocks/machines/fluid_pipe.png` use the item and fluid conduit palettes (`textures/block/conduit/item.png`, `fluid.png`)
 - Side configuration: the pull/push/both/disabled IO modes, their colors and the one-row-per-side layout of the conduit screen
 
 # SFX

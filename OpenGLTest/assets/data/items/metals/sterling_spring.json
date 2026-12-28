@@ -1,6 +1,5 @@
 {
-  // Sterling Spring: sterling wire wound by a spring coiler (recipes/coil/sterling_wire.json), the only way to one. Sprite from
-  // tools/generate-wire-sprites.py.
+  // Sterling Spring: sterling wire wound by a spring coiler (recipes/coil/sterling_wire.json), the only way to one. Placeholder sprite (USER_TODO.md).
   "name": "Sterling Spring",
-  "texture": "assets/textures/items/sterling_spring.png"
+  "texture": "assets/textures/items/metals/sterling_spring.png"
 }

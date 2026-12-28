@@ -2,7 +2,7 @@
   // A crab claw off the campfire (use.action "heal" with heals; HealItem).
   "name": "Cooked Crab Claw",
   "description": "Hold right-click to eat it and restore some health.",
-  "texture": "assets/textures/items/cooked_crab_claw.png",
+  "texture": "assets/textures/items/food/cooked_crab_claw.png",
   "use": { "action": "heal", "pose": "eat", "sfx": "bite_fish", "seconds": 1.2 },
   "heals": 20
 }

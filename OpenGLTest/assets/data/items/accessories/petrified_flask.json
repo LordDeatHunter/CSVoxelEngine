@@ -5,6 +5,6 @@
   // A puzzle's piece: the Field Guide does not count it
   "guide": false,
   "description": "Far too lifelike for a carving, cork and all.",
-  "texture": "assets/textures/items/petrified_flask.png",
+  "texture": "assets/textures/items/accessories/petrified_flask.png",
   "petrified": { "item": "item/mana_draught" }
 }

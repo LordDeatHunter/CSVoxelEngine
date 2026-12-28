@@ -1,6 +1,5 @@
 {
-  // Copper Spring: copper wire wound by a spring coiler (recipes/coil/copper_wire.json), the only way to one. Sprite from
-  // tools/generate-wire-sprites.py.
+  // Copper Spring: copper wire wound by a spring coiler (recipes/coil/copper_wire.json), the only way to one. Placeholder sprite (USER_TODO.md).
   "name": "Copper Spring",
-  "texture": "assets/textures/items/copper_spring.png"
+  "texture": "assets/textures/items/metals/copper_spring.png"
 }

@@ -35,6 +35,11 @@ from random import Random
 
 import numpy as np
 from PIL import Image
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import texture_folders  # a flat texture path finds the file in its group folder
 
 TILE = 32
 SPAN = 4            # blocks the pattern spans each way (blocks/fluids/lava.json's spritesheet.span)

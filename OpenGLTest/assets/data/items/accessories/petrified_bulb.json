@@ -5,6 +5,6 @@
   // A puzzle's piece: the Field Guide does not count it
   "guide": false,
   "description": "Far too lifelike for a carving. Something is curled up in it.",
-  "texture": "assets/textures/items/petrified_bulb.png",
+  "texture": "assets/textures/items/accessories/petrified_bulb.png",
   "petrified": { "entity": "thornling" }
 }

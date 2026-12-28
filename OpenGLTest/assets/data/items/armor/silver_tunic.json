@@ -1,7 +1,7 @@
 {
   // Silver Tunic: hammered on the anvil from silver chain and a leather lining (recipes/forge/silver_tunic.json).
   "name": "Silver Tunic",
-  "texture": "assets/textures/items/silver_tunic.png",
+  "texture": "assets/textures/items/armor/silver_tunic.png",
   "rarity": "uncommon",
   "equip": { "slot": "chest", "armor": 7, "modifiers": { "maxHealth": 12 }, "set": "silver", "visible": true }
 }

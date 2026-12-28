@@ -1,6 +1,5 @@
 {
-  // Rimesteel Spring: rimesteel wire wound by a spring coiler (recipes/coil/rimesteel_wire.json), the only way to one. Sprite from
-  // tools/generate-wire-sprites.py.
+  // Rimesteel Spring: rimesteel wire wound by a spring coiler (recipes/coil/rimesteel_wire.json), the only way to one. Placeholder sprite (USER_TODO.md).
   "name": "Rimesteel Spring",
-  "texture": "assets/textures/items/rimesteel_spring.png"
+  "texture": "assets/textures/items/metals/rimesteel_spring.png"
 }

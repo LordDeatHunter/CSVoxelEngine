@@ -6,6 +6,6 @@
   // use.seconds, the strip on the arm drawn in this sprite's lightest colors.
   "name": "Bandage",
   "description": "Hold right-click to restore some health.",
-  "texture": "assets/textures/items/bandage.png",
+  "texture": "assets/textures/items/food/bandage.png",
   "use": { "action": "heal", "seconds": 1.6, "sfx": "heal" }
 }

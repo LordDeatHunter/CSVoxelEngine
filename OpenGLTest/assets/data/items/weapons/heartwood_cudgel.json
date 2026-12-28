@@ -2,7 +2,7 @@
   // Heartwood Cudgel: the forest ent's living heart on a bough (its sure drop). A copper-tier blade: a little under the
   // copper sword's cut and slower to wind, and now and then roots break out and hold what it hit for a moment.
   "name": "Heartwood Cudgel",
-  "texture": "assets/textures/items/heartwood_cudgel.png",
+  "texture": "assets/textures/items/weapons/heartwood_cudgel.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.7 },
   "blade": { "grip": [8, 24] },
   "attack": "sword",

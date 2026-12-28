@@ -4,7 +4,7 @@
   // it, with anything in hand, to take it off. One per slot.
   "name": "Saddle",
   "description": "Right-click a tamed camel or dragonfly to saddle it, then ride it.",
-  "texture": "assets/textures/items/saddle.png",
+  "texture": "assets/textures/items/tools/saddle.png",
   "single": true,
   "insertSfx": "insert_soft"
 }

@@ -1,10 +1,10 @@
 {
   // A date off an oasis palm (trees/palm.json), picked from a hanging cluster of dates (blocks/trees/hanging_dates.json).
   // A light food, less than an apple, a few to a cluster. Camels are tamed with it. Placeholder sprite
-  // (tools/generate-date-art.py, USER_TODO.md).
+  // (USER_TODO.md).
   "name": "Date",
   "description": "Hold right-click to eat it and restore a little health.",
-  "texture": "assets/textures/items/date.png",
+  "texture": "assets/textures/items/food/date.png",
   "use": { "action": "heal", "pose": "eat", "sfx": "bite_date", "seconds": 0.6 },
   "heals": 6
 }

@@ -1,6 +1,6 @@
 {
   // Nickel Plate: one nickel ingot hammered flat on the anvil (recipes/forge/nickel_plate.json), a member of the metal_plates
-  // tag. Sprite from tools/generate-metal-plate-sprites.py.
+  // tag. Placeholder sprite (USER_TODO.md).
   "name": "Nickel Plate",
-  "texture": "assets/textures/items/nickel_plate.png"
+  "texture": "assets/textures/items/metals/nickel_plate.png"
 }

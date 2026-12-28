@@ -6,6 +6,6 @@
   "name": "Suspicious Acorn",
   "description": "Plant it on open soil and a forest ent grows at once.",
   "lore": "It looks back at you.",
-  "texture": "assets/textures/items/suspicious_acorn.png",
+  "texture": "assets/textures/items/farming/suspicious_acorn.png",
   "use": { "action": "summon", "entity": "forest_ent" }
 }
