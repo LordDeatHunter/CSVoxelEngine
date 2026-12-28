@@ -80,6 +80,18 @@ public sealed class DryingRackManager
         return count > 0;
     }
 
+    /// <summary>Takes everything still drying, of every kind, down into <paramref name="output"/>; what is dry stays.</summary>
+    public void TakeInputs(Vector3 cell, List<ushort> output)
+    {
+        if (!_racks.TryGetValue(VoxelCoords.BlockCellOf(cell), out var rack)) return;
+        for (var i = 0; i < rack.Pegs.Length; i++)
+        {
+            if (rack.Pegs[i].InputId == 0 || rack.IsDry(i)) continue;
+            output.Add(rack.Pegs[i].InputId);
+            rack.Pegs[i] = default;
+        }
+    }
+
     /// <summary>
     /// Dries every rack for one frame under <paramref name="weather"/> and sweeps racks whose block is gone (broken, blasted
     /// or replaced): what hung on them drops where they stood. A rack in an unloaded chunk is left alone.

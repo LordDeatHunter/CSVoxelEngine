@@ -140,6 +140,18 @@ public sealed class TanningVatManager
         return true;
     }
 
+    /// <summary>Takes the batch, tanning or not, and the tannin back out into <paramref name="output"/>, one id per unit; what
+    /// the batch had tanned is lost. The water and a finished result stay.</summary>
+    public void TakeInputs(Vector3 cell, List<ushort> output)
+    {
+        if (!_vats.TryGetValue(KeyOf(cell), out var state) || state.Profile is not { } profile) return;
+        for (var i = 0; i < state.Hides; i++) output.Add(state.InputId);
+        for (var i = 0; i < state.Bark; i++) output.Add(profile.TanninId);
+        // The input also names the bath of a result still waiting
+        if (state.Leather == 0) state.InputId = 0;
+        (state.Hides, state.Bark, state.Progress) = (0, 0, 0f);
+    }
+
     /// <summary>
     /// Tans every vat for one frame (<see cref="TanningRules.Step"/>) and sweeps vats whose block is gone (broken,
     /// blasted or replaced): their batch, tannin and waiting result drop where they stood. A vat in an unloaded chunk

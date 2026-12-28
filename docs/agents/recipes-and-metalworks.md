@@ -85,6 +85,25 @@ handsaw has 512 uses (one stacked in a save from before it wore loads as unworn 
 jaw never wears; a better saw needs a line in `tags/saw.json` and a durability. `WorkbenchUpgradeTests`, `SawingTests`, the upgrade case in `GameServerTests`,
 `visual-examples/workbench-upgrades.json`, `workbench-tools.json`.
 
+**Taking inputs back out** (`Interaction/Stations/StationTakeOut`, `BlockInteractions.TakeOut`, in the right-click chain right
+after a crouched orb vent). A crouched right-click takes every input out of the station aimed at, into the inventory, and
+drops what does not fit at the player's feet; the work done on them is lost and what is finished stays for a plain click. It
+is one path for all: each station's manager only lists what it gives up (`TakeInputs`, `TryTake`).
+- **What comes out:** a quern's, wheel's or loom's material, a machine's stacks (`MachineKinds.HoldsInput`), a work station's
+  stack and second input, a vat's batch and tannin (the water stays), what still dries on a rack or cooks on a campfire, a
+  stump's log, an alembic's input, a bloomery's ore, fuel and heating metal, a coke oven's load (lit or not) and fuel, and a
+  kiln's, stove's, boiler's or smeltery's unburnt solid fuel, unbaked and heating inputs, carburizer blooms and coke, and
+  unmelted charge. A vessel stays in the hearth with its molten metal and the part of a piece that is melting
+  (`CrucibleCharge.TakeUnmelted` with `keepSlivers`), and the fire burning now burns out.
+- **What is in hand** does not matter unless its own crouched click works that station (`HasClickOfItsOwn`): a fire starter, a
+  vessel at a furnace, a vat, a rack or a stump, a retort to fit, fuel and charge at a coke oven (all that fits goes in), a bake input that also
+  burns at a kiln, and a work station's tool with a recipe to pick. Before it in the chain come a held block (it is placed,
+  or fills a coke oven), a connector or wire, the wrench and an orb table's screen; a workbench holds no inputs, so its crouched
+  click still opens the tool window.
+- A crouched press works a station once (`IsHoldSpent`), so a held button does not go on to spin the wheel it emptied. The
+  click is a plain `Use` intent: a client predicts it on its mirror and the server judges it.
+`StationTakeOutTests`, `visual-examples/station-takeout.json`.
+
 **Spinning and weaving.** Cotton becomes cloth on two one-block wooden stations, each made at a workbench from oak planks, a
 `wooden_gear` and a shaft or two: the `spinning_wheel` spins two cotton, cloud wool or spider silk into a `yarn` in two turns
 (`recipes/spin/<input>.json`), the `loom` weaves four yarn into a `fabric` in four (`recipes/weave/<input>.json`); both folders
@@ -92,7 +111,9 @@ share the quern's schema with an `inputCount` and a required `turns`. They are t
 (`handStation` on the block, `BlockType.HandStation`, `HandStationKind`; `QuernManager`), so a right-click, a shaft's end, the
 pipes, the save, the wire (version 244: a quern's row carries its kind, how many of its input it holds and the turns done) and
 the draw (`PowerConfig.QuernDraw`) are one code path. What differs: a click puts in as many as the unit still needs, a turn
-counts only once all of them are in, and nothing is rolled: the last turn throws the product out. Broken, a station drops what it
+counts only once all of them are in, and nothing is rolled: the last turn throws the product out. Pipes work their Fiber
+and Output ports ("Item pipes and the wrench" below), so chest, pipe, wheel, pipe, loom, pipe, chest with a spinning shaft
+against both stations makes cloth by itself. Broken, a station drops what it
 holds. The material and the progress show on the model through parts that grow ("Machine motion" in `animation.md`). Both are
 plain early stations, not steps of the machine ladder, and nothing on the way to them takes yarn or fabric
 (`ProgressionReachabilityTests`). Yarn stands in for spider silk through the `thread` tag (the bow, the fishing rod, rope, the
@@ -676,7 +697,7 @@ is `CokeOvenLayout`, mirroring `models/block/coke_oven.json` (`tools/generate-co
 - **Clicks** (`Interaction/CokeOvenInteraction`): a click loads one charge or one fuel, a crouched one all that fits (`TryFillWithBlocks` runs
   before the crouched placement, so logs go in instead of being set down against it). What both
   burns and chars (coal) goes by the cell pointed at: the bottom layer is the firebox, the rest the chamber. An empty hand
-  takes the products, or the raw load of an oven that is out. An empty bucket draws a whole bucket of creosote or none.
+  takes the products, or the raw load of an oven that is out; crouched, the load and the fuel of any oven. An empty bucket draws a whole bucket of creosote or none.
 - **Pipes**: item pipes work its Load, Fuel and Charred ports; a fluid pipe pulls its creosote into a boiler (below).
 - It saves in `StationSaveData.CokeOvens`, rides the end of the works in the station snapshot (protocol 237,
   `CokeOvenSnapshots`), warms, lights, smokes from its vent and reverts like a bloomery. A broken one drops its load, fuel and
@@ -1056,7 +1077,9 @@ recipe names a `collectWith` hand still waits on the station) and a stump's spli
 `Simulation/Logistics/StationOutput` (`World.StationOutput`, authoritative only): `PipeManager.DeliverFromStation` hands
 the result, then each byproduct, to the item pipes against any cell of the station, first the sides that pull from it
 (on auto or on Output, the wrench's PULL), then every other linked side that is not NONE, each to the delivering ends of
-its network that are not the station itself; what none takes drops where it always did, as one pile per kind. So an
+its network that are not the station itself; what none takes drops where it always did, as one pile per kind. One case waits instead (`StationOutput.TryThrowOut`,
+`PipeManager.LeadsToFullStation`): a quern, wheel or loom whose pipes lead to another one that works its product but is full
+(a loom takes no yarn while it weaves) keeps its finished unit unspent and hands it over at the end of a later turn. So an
 unconfigured pipe from an anvil to a chest carries its work, while a pipe that only feeds the station (its chest side
 PULL) has no other delivering end and leaves the output to drop, never back into the feeding chest. A tool or gear
 piece (an anvil's iron ring) goes too: it is new, so `ChestTransfer.Place` gives it a chest slot and an instance of its own; one
@@ -1122,8 +1145,8 @@ recipe across all folders.
   the station's folder in hand stacks one more (`TryStack`, refused for another input or at `StackCap`, the largest recipe
   of that input), a second input one of the stack's recipes takes (`ContentRegistry.IsWorkExtra`) lies beside the stack
   (`State.ExtraId`/`ExtraCount`, up to `ExtraCap`, the most any recipe of the folder takes of it; nothing lies beside an
-  empty stack), and anything else, an empty hand included, takes one back, the second input first (the whole of it while
-  sneaking, `TryTake`; a pick the smaller stack no longer covers is forgotten with its hits); the station's tool never claims this click and a
+  empty stack), and anything else, an empty hand included, takes one back, the second input first (`TryTake`; a crouched
+  click takes all of both, see "Taking inputs back out"; a pick the smaller stack no longer covers is forgotten with its hits); the station's tool never claims this click and a
   bare station none at all, where a held block is spent rather than placed (see "use before place" under the right-click
   chain) and only a crouched click places against it.
 - **The pick and the hits.** The tool's right-click on a station whose stack has more than one recipe offered
@@ -1168,7 +1191,7 @@ recipe across all folders.
   lasts; and a result of the folder's recipes put on the station (`TryReclaim`) goes back into the pool at its recipe's
   input count, refused past the pool's cap. A bare-handed station picks with an empty hand's right-click, works with the
   empty hand's held left button at the bare hand's pace (`Mining.HitGapSeconds(null)`, punching it, never mining it),
-  takes its stack back only to a crouched empty hand (all of it), and lets any other item's click fall through. The
+  takes its stack back only to a crouched click (all of it), and lets any other item's click fall through. The
   **potter's table** (`potters_table`, three logs and two mudballs; a throwing wheel on a spindle above a foot wheel,
   `models/block/potters_table.json`) is both, with `stack` 32: mudballs fill it, its `shape` folder makes every raw mold,
   `casting_basin_raw` and `crucible_raw`, and the raw piece put back returns its mudballs, so it replaced the mold craft

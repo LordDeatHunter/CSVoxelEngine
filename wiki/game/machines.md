@@ -69,7 +69,9 @@ A [quern](/game/blocks/quern) with the end of a spinning block (a shaft, a wheel
 *Quests: Tilting at Windmills, Wash Day, Tireless Smith, Stamp Mill, Black Powder, Blasting Rock*
 
 A machine joins a shaft end to end like another shaft, and also takes a shaft's end against any of its sides. Right-click
-an input into it to load a stack, right-click with anything else to take the stack back. While the network turns it works
+an input into it to load a stack, right-click with anything else to take the stack back. Crouch and right-click any
+machine or station, a quern, loom, kiln or tanning vat too, to take out everything you put in that is not finished yet; what
+does not fit in your inventory drops at your feet. While the network turns it works
 one unit at a time, as fast as its speed, and throws the result out on top (or into the chests and pipes around it, see
 below).
 
@@ -151,6 +153,10 @@ cycles through them:
 | Tanning vat | Hides, Tannin, Leather |
 | Anvil, fleshing beam, leather table | Stack |
 | Cast mold, casting basin | Cast |
+
+A quern, a spinning wheel and a loom push their Output into any pipe that leads on to a chest or another station. Set only
+the pipe side at the supply chest to PULL, and a chest, a wheel, a loom and a chest joined by pipes turn cotton into cloth
+by themselves while a shaft spins both. A wheel whose loom is busy holds its yarn until there is room.
 
 On auto a pushing pipe fills the first port that takes the item, so fuel finds the hearth and ore the charge. On a
 machine, the wrench's **RECIPE** button opens a grid of what it can make: pick one, or AUTO to take the first recipe that

@@ -101,9 +101,25 @@ public sealed class CokeOvenManager
     public bool TryUnload(Vector3 anchor, List<ushort> output)
     {
         if (StateAt(anchor) is not { Lit: false, Load: > 0 } state) return false;
+        Unload(state, output);
+        return true;
+    }
+
+    /// <summary>Takes the load, lit or not, and the unburnt fuel back out into <paramref name="output"/>, one id per unit;
+    /// the fire the batch has had is lost. What a finished batch left stays, and so does a liquid fuel.</summary>
+    public void TakeInputs(Vector3 anchor, List<ushort> output)
+    {
+        if (StateAt(anchor) is not { } state) return;
+        Unload(state, output);
+        if (!StationFuel.IsSolid(state.FuelItemId)) return;
+        for (var i = 0; i < state.Fuel; i++) output.Add(state.FuelItemId);
+        state.Fuel = 0;
+    }
+
+    private static void Unload(CokeOvenState state, List<ushort> output)
+    {
         for (var i = 0; i < state.Load; i++) output.Add(state.InputId);
         (state.InputId, state.Load, state.Progress) = (0, 0, 0f);
-        return true;
     }
 
     /// <summary>Takes up to <paramref name="maxMl"/> of liquid out of the trough and returns how much it was.</summary>

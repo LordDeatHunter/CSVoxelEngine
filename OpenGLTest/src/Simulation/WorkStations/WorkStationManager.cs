@@ -258,28 +258,37 @@ public sealed class WorkStationManager
     }
 
     /// <summary>
-    /// Takes back one of the second input stacked beside the stack while there is one, else of the stack; the whole of
-    /// it when <paramref name="all"/>. A pick the smaller stack can no longer pay for is forgotten with its hits, except
-    /// on a pool station, whose pick waits for more clay. False with nothing stacked (a finished result waiting is not
-    /// the stack).
+    /// Takes back one of the second input stacked beside the stack while there is one, else one of the stack. A pick the
+    /// smaller stack can no longer pay for is forgotten with its hits. False with nothing stacked (a finished result
+    /// waiting is not the stack).
     /// </summary>
-    public bool TryTake(Vector3 cell, bool all, out ushort item, out int count)
+    public bool TryTake(Vector3 cell, out ushort item)
     {
         item = 0;
-        count = 0;
         if (!_stations.TryGetValue(KeyOf(cell), out var state)) return false;
         if (state.ExtraCount > 0)
         {
             item = state.ExtraId;
-            count = all ? state.ExtraCount : 1;
-            TakeExtra(state, count);
+            TakeExtra(state, 1);
             return true;
         }
         if (state.InputCount == 0) return false;
         item = state.InputId;
-        count = all ? state.InputCount : 1;
-        TakeInput(state, count);
+        TakeInput(state, 1);
         return true;
+    }
+
+    /// <summary>Takes the whole stack and the second input beside it into <paramref name="output"/>, one id per unit. The
+    /// hits a recipe has taken are lost, and its pick is forgotten, except on a pool station, whose pick waits for more
+    /// clay. A finished result stays.</summary>
+    public void TakeInputs(Vector3 cell, List<ushort> output)
+    {
+        if (!_stations.TryGetValue(KeyOf(cell), out var state)) return;
+        for (var i = 0; i < state.InputCount; i++) output.Add(state.InputId);
+        for (var i = 0; i < state.ExtraCount; i++) output.Add(state.ExtraId);
+        TakeExtra(state, state.ExtraCount);
+        TakeInput(state, state.InputCount);
+        state.Hits = 0;
     }
 
     /// <summary>

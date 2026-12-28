@@ -201,6 +201,17 @@ public sealed class BloomeryManager
         return true;
     }
 
+    /// <summary>Takes the ore, the unburnt fuel and the metal still to heat back out into <paramref name="output"/>, one id
+    /// per unit; what the unit smelting now had progressed is lost. Its blooms and hot metal stay.</summary>
+    public void TakeInputs(Vector3 anchor, List<ushort> output)
+    {
+        if (!_bloomeries.TryGetValue(KeyOf(anchor), out var state)) return;
+        for (var i = 0; i < state.Ore; i++) output.Add(state.Profile.OreId);
+        for (var i = 0; i < state.Fuel; i++) output.Add(state.FuelItemId);
+        (state.Ore, state.Fuel, state.UnitProgress) = (0, 0, 0f);
+        state.Heating.TakeInputs(output);
+    }
+
     /// <summary>
     /// A body landed on the bellows block at <paramref name="bellows"/> after a fall of <paramref name="fallBlocks"/>:
     /// every lit bloomery with a tuyere against that cell (<see cref="BloomeryProfile.IsTuyere"/>, turned with the

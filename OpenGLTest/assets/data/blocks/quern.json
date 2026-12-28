@@ -1,7 +1,7 @@
 {
   // QuernRenderer draws the runner stone and its handle above the fixed base.
   "name": "Quern",
-  "description": "Right-click with ore to put it in, then right-click to turn the stone and grind it.",
+  "description": "Right-click with ore to put it in, then right-click to turn the stone and grind it. Crouch and right-click to take the ore back.",
   "lore": "Turning it by hand is slow work. A spinning shaft against it turns it for you, and an item pipe beside it carries the grindings away, so one water wheel and a chest make a mill that never tires.",
   "model": "block/quern",
   "hardness": 5,

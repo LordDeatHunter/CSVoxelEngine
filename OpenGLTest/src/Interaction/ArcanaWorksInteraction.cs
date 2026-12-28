@@ -14,9 +14,8 @@ namespace VoxelEngine.Interaction;
 /// <summary>
 /// The right-clicks of the arcana works (<see cref="ArcanaWorks"/>), owned by <see cref="BlockInteractions"/>. On an
 /// alembic (either half): a held thing that smelts goes in (as much of the stack as fits), an empty hand stirs the glass
-/// and a crouched empty hand takes what waits back. On an orb table: held empty orbs or a partly filled orb go on, and any
-/// other click opens its screen (<see cref="OrbTable"/>). Anywhere, a
-/// crouched click with a partial orb in hand lets its gas out (<see cref="TryVent"/>). Singleplayer and a server's replay
+/// (a crouched click takes what waits back: <see cref="Stations.StationTakeOut"/>). On an orb table: held empty orbs or a
+/// partly filled orb go on, and any other click opens its screen (<see cref="OrbTable"/>). Anywhere, a crouched click with a partial orb in hand lets its gas out (<see cref="TryVent"/>). Singleplayer and a server's replay
 /// of a client's Use intent change the world here; a client only claims the click. Main thread only.
 /// </summary>
 internal sealed class ArcanaWorksInteraction(World world, ChunkManager chunks)
@@ -76,19 +75,8 @@ internal sealed class ArcanaWorksInteraction(World world, ChunkManager chunks)
                 for (var i = 0; i < taken; i++) inventory.ConsumeSelected();
             return;
         }
-        if (held != null) return;
-        if (player.IsSneaking)
-        {
-            if (Works.Alembics.TryTake(lower, out var id, out var count)) Give(inventory, id, count, at);
-            return;
-        }
+        if (held != null || player.IsSneaking) return;
         Works.Alembics.Stir(lower, block, ArcanaRegistry.Catalog);
         world.Sounds.PlayAt(SfxLibrary.SwooshGroup, at);
-    }
-
-    // Puts count of an item into the inventory, dropping what does not fit
-    private void Give(Inventory inventory, ushort id, int count, Vector3 at)
-    {
-        world.DropSpawner.SpawnAt(id, at, count: count - inventory.AddUpTo(id, count));
     }
 }

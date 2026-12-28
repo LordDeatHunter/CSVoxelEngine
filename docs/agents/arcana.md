@@ -344,7 +344,7 @@ as any `upperHalf`) works while steam reaches it (`SteamSupply.AtAlembic`, below
 It holds one kind of input (by hand or item pipe, port `Smelt`, up to `InputCap`; `AlembicManager.Smelts(id)`: a
 non-instance id that has sources). Each unit smelts `SmeltSeconds` and then releases its `ArcanaSources` amounts as gas
 into the glass (`GasColumn`, `GlassCapacity` units in all). A release that does not fit whole waits: the smelt pauses
-with its progress kept (`Full`) and nothing is lost. An empty hand stirs, a crouched empty hand takes the input back;
+with its progress kept (`Full`) and nothing is lost. An empty hand stirs, a crouched click takes the input back (`StationTakeOut`);
 breaking it drops the input (its gas escapes).
 
 **Steam** is one rule, `SteamSupply`: a boiler steams while it is lit and watered; a steam engine must touch one, an

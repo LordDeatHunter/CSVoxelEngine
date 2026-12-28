@@ -151,4 +151,37 @@ public sealed class SpinningAndWeavingTests : IDisposable
         Assert.Equal(1, ChestAt(5).CountOf(recipe.InputId) + Stations.StateAt(3, _y, 2)!.Count);
         Assert.Empty(World.Drops);
     }
+
+    [Fact]
+    public void AChestAWheelALoomAndAChestOnPipesAndShaftsMakeClothByThemselvesAndLoseNoYarn()
+    {
+        // The loom takes no yarn while it weaves, so what the wheel spins meanwhile has to wait for it
+        const int cloth = 3;
+        const byte alongZ = 0;
+        var weave = RecipeOf("loom");
+        var spin = ContentRegistry.HandStationRecipes(HandStationKind.Spin).First(r => r.ResultId == weave.InputId);
+        ushort pipe = Block("item_pipe"), chest = Block("wooden_chest"), crank = Block("hand_crank");
+        ushort[] line = [chest, pipe, Block("spinning_wheel"), pipe, Block("loom"), pipe, chest];
+        for (var i = 0; i < line.Length; i++) _world.Set(1 + i, _y, 2, line[i]);
+        _world.Set(3, _y, 3, crank, alongZ);
+        _world.Set(5, _y, 3, crank, alongZ);
+        World.Pipes.Ports.Set((2, _y, 2), West, SideRole.Input);
+        ChestState ChestAt(int x) => World.Chests.Open(_world.Manager, x, _y, 2)!;
+        var fiber = cloth * weave.Ingredients[0].Count * spin.Ingredients[0].Count / spin.ResultCount;
+        Assert.Equal(fiber, ChestTransfer.Place(ChestAt(1), spin.InputId, fiber));
+        World.Power.Update(PowerConfig.SweepSeconds, _world.Manager, authoritative: true);
+
+        for (var i = 0; i < 100; i++)
+        {
+            World.Pipes.Update(PipeConfig.TransferSeconds, _world.Manager, World.Chests, World.Machines, World.DropSpawner);
+            World.Power.Crank(_world.Manager, (3, _y, 3));
+            World.Power.Crank(_world.Manager, (5, _y, 3));
+            World.Power.Update(0.05f, _world.Manager, authoritative: true);
+            Turn();
+        }
+
+        Assert.Empty(World.Drops);
+        Assert.Equal(cloth * weave.ResultCount, ChestAt(7).CountOf(weave.ResultId));
+        Assert.Equal(0, ChestAt(1).CountOf(spin.InputId));
+    }
 }

@@ -138,6 +138,7 @@ internal sealed class RightClickAction
         var handWasFull = local.Inventory.HeldItem != null;
         Interactions.VesselMoved = false;
         Statue.Claimed = false;
+        Interactions.TakeOut.AtStation = false;
         _puzzleTouched = false;
         var claimed = TryUseSelected(maxDistance, local, out outcome, beginTimedUse: beginTimedUse);
         // A crucible or bucket is set down or lifted once a press: a held button would pick it straight back up
@@ -158,6 +159,9 @@ internal sealed class RightClickAction
                 or MobUseKind.RefuseRidden or MobUseKind.Mount)
             IsHoldSpent = true;
         if (outcome == RightClickOutcome.Station && (Dummy.Taken || Shear.Claimed)) IsHoldSpent = true;
+        // A crouched click works a station once a press: a repeat would take out what the press put in, or go on to spin a
+        // wheel it just emptied
+        if (outcome == RightClickOutcome.Station && Interactions.TakeOut.AtStation) IsHoldSpent = true;
         // Nor does a statue give straight back what it was just given
         if (Statue.Claimed) IsHoldSpent = true;
         if (outcome == RightClickOutcome.Pour)
@@ -419,7 +423,8 @@ internal sealed class RightClickAction
         }
 
         Interactions.LastPourCell = null;
-        if (Interactions.Arcana.TryVent(player) || Interactions.Arcana.TryUse(maxDistance, player)
+        if (Interactions.Arcana.TryVent(player) || Interactions.TakeOut.TryUse(maxDistance, player)
+                                                  || Interactions.Arcana.TryUse(maxDistance, player)
                                                   || Interactions.TryCookOrCollect(maxDistance, player) || Interactions.TryTurnCrank(maxDistance, player)
                                                   || Interactions.TryToggleClutch(maxDistance, player)
                                                   || Interactions.Bells.TryRing(maxDistance, player)

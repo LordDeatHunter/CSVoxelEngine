@@ -9,7 +9,7 @@ namespace VoxelEngine.Simulation.Stumps;
 
 /// <summary>
 /// What a player's clicks do to a tree stump: right-click stands a held log on an empty stump or, on one holding a log,
-/// lifts that log back into the inventory (sneaking leaves the stump alone, so a block can still be placed against it);
+/// lifts that log back into the inventory (a crouched click does that too, as at every station: <see cref="Interaction.Stations.StationTakeOut"/>);
 /// a left-click blow wobbles the log. The mutations run on the authoritative world; a connected client only claims the
 /// click (the server replays it) and waits for the station snapshot. Owned by <see cref="Interaction.RightClickAction"/>.
 /// </summary>
@@ -35,7 +35,7 @@ internal sealed class StumpInteraction(World world, bool clientMode)
     /// </summary>
     internal bool TryUse(PlayerContext player, float reach)
     {
-        if (player.Camera is { IsSneaking: true } || !TryTarget(player, reach, out var cell)) return false;
+        if (player.IsSneaking || !TryTarget(player, reach, out var cell)) return false;
 
         var stumps = world.Stumps;
         var inventory = player.Inventory;

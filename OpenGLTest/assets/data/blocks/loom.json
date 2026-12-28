@@ -4,7 +4,7 @@
   // sides. The warp and the cloth are parts of the model that grow with what it holds and has done. Warp and cloth tiles
   // from tools/generate-cotton-yarn-art.py (placeholder, USER_TODO.md).
   "name": "Loom",
-  "description": "Right-click with yarn to string it, then right-click to work the frame and weave fabric.",
+  "description": "Right-click with yarn to string it, then right-click to work the frame and weave fabric. Crouch and right-click to take the yarn back.",
   "lore": "It wants four yarn before the first pass of the shuttle, and four turns after that. One loom keeps two spinning wheels busy, so let a shaft turn all three.",
   "model": "block/loom",
   "facing": "horizontal",

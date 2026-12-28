@@ -683,7 +683,7 @@ empty. Then, by kind:
   mirror. Stacking on a work station, taking back, collecting a waiting result with its item and every tanning vat
   and drying rack click are plain `Use` intents (the right-click chain);
   `ServerPlayer.Aim` copies the player's reported sneaking flag into `PlayerContext.RemoteSneaking`, so a crouched
-  right-click takes the whole stack back on the server too.
+  right-click takes a station's inputs back out on the server too (`StationTakeOut`).
 - **Waystone** — `WaystoneSessions.TripFor`: standing at the waystone the player last activated, no trip already waiting,
   then `WaystoneTeleport.TryPay` (discovered, not lost, mana over half unless creative or flying, drained); the player is
   held over the destination until it loads and then landed with a `PlayerCorrection` (see "Waystones on a server").
