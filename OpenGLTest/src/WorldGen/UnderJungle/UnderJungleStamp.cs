@@ -3,12 +3,13 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Fossils;
 
 namespace VoxelEngine.WorldGen.UnderJungle;
 
 /// <summary>
 /// Digs and dresses a chunk's share of the underground jungle after every natural stamp: opens each column's run, lays
-/// its ground and water, grows its plants, skins the rock round it and roots its trees. The caves that meet it stay open
+/// its ground and water, grows its plants, skins the rock round it, half buries its fossils and roots its trees. The caves that meet it stay open
 /// into it, but no fluid does: a fluid cell beside the opening turns to stone, the ground and banks under and beside the
 /// land's own water are always whole, and falling water is written as the fluid simulation would settle it, so nothing
 /// moves when the chunk loads.
@@ -63,6 +64,7 @@ internal static class UnderJungleStamp
                 else if (state != null) state[i] = 0;
             }
         }
+        FossilSites.StampJungle(blocks, state, worldX0, worldY0, worldZ0);
         UnderJungleTrees.Stamp(blocks, ref state, worldX0, worldY0, worldZ0);
     }
 

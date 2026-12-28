@@ -10,6 +10,7 @@ using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features.Underground;
+using VoxelEngine.WorldGen.Fossils;
 using VoxelEngine.WorldGen.Frost;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Garden;
@@ -191,6 +192,7 @@ public static class WorldSeed
         GroundPoints.ResetCache();
         ExtraDens.Withhold([]);
         UnderJungleLand.ResetCache();
+        FossilSites.ResetCache();
         ChamberSites.ResetCache();
         OutpostSites.ResetCache();
         OutpostPlans.ResetCache();
