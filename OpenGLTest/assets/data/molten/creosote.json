@@ -5,6 +5,8 @@
   // boiler burns it by the ml.
   "name": "Creosote",
   "texture": "creosote_still",
+  // The animation: tools/generate-fluid-textures.py draws it
+  "spritesheet": { "texture": "creosote_still", "cols": 6, "rows": 4, "frames": 24, "fps": 5, "span": 1 },
   "color": [255, 255, 255],
   "ramp": [[30, 30, 16], [47, 45, 21], [75, 70, 34], [112, 104, 52]],
   "hot": false,

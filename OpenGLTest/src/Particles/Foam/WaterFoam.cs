@@ -91,7 +91,7 @@ internal sealed class WaterFoam(ChunkManager chunks, Func<Vector3, float> bright
     }
 
     /// <summary>The color (sRGB) the world shader draws a water's body in: its scatter, under the veil of one that restores.
-    /// Water shows nothing of its tile, so the tile's color would not match.</summary>
+    /// Of its tile water shows only a faint skin, so the tile's color would not match.</summary>
     private static Vector3 DrawnColor(ushort water) =>
         BlockType.Restores(water) ? SurfaceShadingConfig.RestoringColor : WaterRenderConfig.WaterScatter;
 

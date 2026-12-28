@@ -4,6 +4,8 @@
   // (recipes/cast/fresh_cheese.json).
   "name": "Milk",
   "texture": "milk_still",
+  // The animation: tools/generate-fluid-textures.py draws it
+  "spritesheet": { "texture": "milk_still", "cols": 6, "rows": 4, "frames": 24, "fps": 6, "span": 1 },
   "color": [255, 252, 240],
   "ramp": [[169, 179, 196], [205, 213, 223], [230, 235, 238], [248, 249, 246]],
   "hot": false

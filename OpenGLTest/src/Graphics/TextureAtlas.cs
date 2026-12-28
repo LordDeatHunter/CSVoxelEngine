@@ -59,6 +59,13 @@ public static class TextureAtlas
     /// <see cref="ApplyCutoutMips"/> has rebuilt the cutout tiles' mip chains from them.</summary>
     private static List<byte[]>? _levelZero;
 
+    /// <summary>Every frame of every spritesheet, in <see cref="TextureSheetRegistry.All"/>'s order, kept only until
+    /// <see cref="BuildSheets"/> has uploaded them.</summary>
+    private static List<byte[]>? _sheetLayers;
+
+    /// <summary>The slices of an array texture every GL 4.6 driver takes; many take no more.</summary>
+    private const int MaxSlices = 2048;
+
     /// <summary>
     /// Builds the atlas from every <c>*.png</c> under <paramref name="folder"/>, uploads it,
     /// and records each file's slice under its name without extension. <paramref name="srgb"/>
@@ -68,9 +75,26 @@ public static class TextureAtlas
     /// <returns>The uploaded GL texture handle.</returns>
     public static uint Build(GL gl, string folder, bool srgb)
     {
-        var (layers, width, height) = Load(folder);
+        var (layers, sheets, width, height) = Load(folder);
         _levelZero = layers;
+        _sheetLayers = sheets;
         return TextureLoader.UploadArray(gl, layers, width, height, sampleMips: true, srgb: srgb);
+    }
+
+    /// <summary>
+    /// Uploads the spritesheets' array: every frame of every sheet, sheet after sheet in
+    /// <see cref="TextureSheetRegistry.All"/>'s order, each laid out by <see cref="TextureSheet.LayerOf"/>. Apart from the
+    /// block atlas, so an animation costs no slices there nor in the material and emissive arrays beside it. Main thread
+    /// only; must run after <see cref="Build"/>, and releases the frames it kept, so it runs once.
+    /// </summary>
+    /// <returns>The uploaded GL texture handle.</returns>
+    public static uint BuildSheets(GL gl, bool srgb)
+    {
+        if (_sheetLayers == null)
+            throw new InvalidOperationException("Build the block atlas (once) before its spritesheets.");
+        var texture = TextureLoader.UploadArray(gl, _sheetLayers, TileWidth, TileHeight, sampleMips: true, srgb: srgb);
+        _sheetLayers = null;
+        return texture;
     }
 
     /// <summary>
@@ -123,13 +147,13 @@ public static class TextureAtlas
     /// nothing (the wiki export, tests).</summary>
     public static IReadOnlyDictionary<string, byte[]> Decode(string folder)
     {
-        var (layers, names, _, _) = Slice(folder);
+        var (layers, names, _, _, _) = Slice(folder);
         return names.Zip(layers).ToDictionary(t => t.First, t => t.Second);
     }
 
-    private static (List<byte[]> Layers, int Width, int Height) Load(string folder)
+    private static (List<byte[]> Layers, List<byte[]> Sheets, int Width, int Height) Load(string folder)
     {
-        var (layers, names, tileWidth, tileHeight) = Slice(folder);
+        var (layers, names, sheets, tileWidth, tileHeight) = Slice(folder);
         Tiles.Clear();
         for (var i = 0; i < names.Count; i++) Tiles[names[i]] = (ushort)i;
         TileNames = names;
@@ -139,10 +163,10 @@ public static class TextureAtlas
         LayerCount = layers.Count;
         TileWidth = tileWidth;
         TileHeight = tileHeight;
-        return (layers, tileWidth, tileHeight);
+        return (layers, sheets, tileWidth, tileHeight);
     }
 
-    private static (List<byte[]> Layers, List<string> Names, int Width, int Height) Slice(string folder)
+    private static (List<byte[]> Layers, List<string> Names, List<byte[]> Sheets, int Width, int Height) Slice(string folder)
     {
         var files = TextureFolder.FilesUnder(folder);
         if (files.Length == 0)
@@ -181,30 +205,11 @@ public static class TextureAtlas
                         CropTile(image, column * tileWidth, row * tileHeight, tileWidth, tileHeight), layers, names);
                 continue;
             }
-            var sheet = TextureSheetRegistry.TryGet(name);
-            if (sheet == null)
-            {
-                if (image.Width != tileWidth || image.Height != tileHeight)
-                    throw new InvalidOperationException(
-                        $"Block texture '{name}.png' is {image.Width}x{image.Height}, expected {tileWidth}x{tileHeight}: all atlas tiles must share one size.");
-                AddLayer(name, image.Data, layers, names);
-                continue;
-            }
-            var (cellWidth, cellHeight) = (tileWidth * sheet.Span, tileHeight * sheet.Span);
-            if (image.Width != sheet.Cols * cellWidth || image.Height != sheet.Rows * cellHeight)
+            if (TextureSheetRegistry.TryGet(name) != null) continue;
+            if (image.Width != tileWidth || image.Height != tileHeight)
                 throw new InvalidOperationException(
-                    $"Spritesheet '{name}.png' is {image.Width}x{image.Height}, expected {sheet.Cols}x{sheet.Rows} cells of {cellWidth}x{cellHeight}.");
-            for (var frame = 0; frame < sheet.Frames; frame++)
-            for (var blockY = 0; blockY < sheet.Span; blockY++)
-            for (var blockX = 0; blockX < sheet.Span; blockX++)
-            {
-                // The very first layer keeps the texture's own name, so a block's face names it; the rest
-                // follow in consecutive layers (TextureSheet.LayerOf), which is what the fluid shader steps through.
-                var layer = sheet.LayerOf(frame, blockX, blockY);
-                var x = frame % sheet.Cols * cellWidth + blockX * tileWidth;
-                var y = frame / sheet.Cols * cellHeight + blockY * tileHeight;
-                AddLayer(SheetLayerName(name, layer), CropTile(image, x, y, tileWidth, tileHeight), layers, names);
-            }
+                    $"Block texture '{name}.png' is {image.Width}x{image.Height}, expected {tileWidth}x{tileHeight}: all atlas tiles must share one size.");
+            AddLayer(name, image.Data, layers, names);
         }
 
         foreach (var painted in PaintedTiles.All)
@@ -214,7 +219,33 @@ public static class TextureAtlas
             AddLayer(painted.Name, Paint(LayerOf(painted.Gray), painted.Base is { } below ? LayerOf(below) : null, painted.Srgb),
                 layers, names);
         }
-        return (layers, names, tileWidth, tileHeight);
+
+        // The spritesheets last, so the world shader tells one by a single compare with the first one's layer
+        var frames = new List<byte[]>();
+        foreach (var sheet in TextureSheetRegistry.All)
+        {
+            var (name, image) = images.Find(i => i.Name == sheet.Texture);
+            var (cellWidth, cellHeight) = (tileWidth * sheet.Span, tileHeight * sheet.Span);
+            if (image.Width != sheet.Cols * cellWidth || image.Height != sheet.Rows * cellHeight)
+                throw new InvalidOperationException(
+                    $"Spritesheet '{name}.png' is {image.Width}x{image.Height}, expected {sheet.Cols}x{sheet.Rows} cells of {cellWidth}x{cellHeight}.");
+            for (var frame = 0; frame < sheet.Frames; frame++)
+            for (var blockY = 0; blockY < sheet.Span; blockY++)
+            for (var blockX = 0; blockX < sheet.Span; blockX++)
+            {
+                var x = frame % sheet.Cols * cellWidth + blockX * tileWidth;
+                var y = frame / sheet.Cols * cellHeight + blockY * tileHeight;
+                var tile = CropTile(image, x, y, tileWidth, tileHeight);
+                frames.Add(tile); // in TextureSheet.LayerOf's order
+                // The first frame is in the block atlas too, for whatever draws a tile without the world shader. Its very
+                // first layer keeps the texture's own name, so a block's face names it
+                if (frame == 0) AddLayer(SheetLayerName(name, sheet.LayerOf(0, blockX, blockY)), tile, layers, names);
+            }
+        }
+        if (layers.Count > MaxSlices || frames.Count > MaxSlices)
+            throw new InvalidOperationException(
+                $"The block atlas takes {layers.Count} slices and the spritesheets {frames.Count}; an array texture holds {MaxSlices}.");
+        return (layers, names, frames, tileWidth, tileHeight);
 
         byte[] LayerOf(string tile) => names.IndexOf(tile) is >= 0 and var at
             ? layers[at]

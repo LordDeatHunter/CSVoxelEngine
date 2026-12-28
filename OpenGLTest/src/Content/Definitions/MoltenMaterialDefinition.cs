@@ -9,6 +9,10 @@ public sealed class MoltenMaterialDefinition
     /// <summary>Atlas tile the molten pool is drawn with, e.g. <c>lava_still</c>.</summary>
     public string? Texture { get; set; }
 
+    /// <summary>Marks that texture as a spritesheet of animation frames, as a block's
+    /// <see cref="BlockDefinition.Spritesheet"/> does.</summary>
+    public BlockDefinition.SpritesheetDefinition? Spritesheet { get; set; }
+
     /// <summary>Tint applied to that tile, exactly three components in 0..255.</summary>
     public float[]? Color { get; set; }
 

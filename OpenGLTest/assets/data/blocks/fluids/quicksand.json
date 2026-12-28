@@ -3,6 +3,8 @@
   // water holds it
   "name": "Quicksand",
   "model": { "parent": "block/cube_all", "textures": { "all": "quicksand" } },
+  // The animation: tools/generate-fluid-textures.py draws it
+  "spritesheet": { "texture": "quicksand", "cols": 4, "rows": 4, "frames": 16, "fps": 4, "span": 3 },
   "hardness": 2.5,
   "sfx": "hit_sand",
   "stepSfx": "squish",

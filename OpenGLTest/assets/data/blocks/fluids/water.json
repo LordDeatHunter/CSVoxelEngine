@@ -1,6 +1,8 @@
 {
   "name": "Water",
   "model": { "parent": "block/cube_all", "textures": { "all": "water_still" } },
+  // The animation: tools/generate-fluid-textures.py draws it
+  "spritesheet": { "texture": "water_still", "cols": 8, "rows": 4, "frames": 32, "fps": 8, "span": 4 },
   "fluid": true,
   "freezesTo": "ice",
   "renderer": "fluid",

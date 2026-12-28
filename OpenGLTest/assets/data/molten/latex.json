@@ -5,6 +5,8 @@
   // it sets into a rubber bar (recipes/cast/rubber_bar.json).
   "name": "Latex",
   "texture": "latex_still",
+  // The animation: tools/generate-fluid-textures.py draws it
+  "spritesheet": { "texture": "latex_still", "cols": 6, "rows": 4, "frames": 24, "fps": 4, "span": 1 },
   "color": [255, 255, 255],
   "ramp": [[176, 170, 150], [214, 208, 190], [236, 232, 218], [250, 248, 240]],
   "hot": false

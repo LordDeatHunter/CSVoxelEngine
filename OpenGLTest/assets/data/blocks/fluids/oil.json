@@ -1,6 +1,8 @@
 {
   "name": "Oil",
   "model": { "parent": "block/cube_all", "textures": { "all": "oil_still" } },
+  // The animation: tools/generate-fluid-textures.py draws it
+  "spritesheet": { "texture": "oil_still", "cols": 6, "rows": 4, "frames": 24, "fps": 6, "span": 3 },
   "fluid": true,
   "renderer": "fluid",
   "hardness": 0,
