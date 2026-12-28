@@ -30,4 +30,12 @@ public static class MireConfig
     public const int StirClods = 2;
     /// <summary>How far from the eye bodies are watched for it, in blocks.</summary>
     public const float EffectRange = 24f;
+
+    // --- The slow bubbles of a mire that has them (MireBubbles) ---
+    /// <summary>Random columns looked at each second, how far to each side of the eye and how far down.</summary>
+    public const float BubbleLooksPerSecond = 26f;
+    public const float BubbleRange = 14f;
+    public const int BubbleDepth = 14;
+    public const float BubbleVolume = 0.12f;
+    public const float BubblePitch = 0.7f;
 }

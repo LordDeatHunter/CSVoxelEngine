@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.WorldGen.Anomalies;
@@ -35,7 +34,6 @@ namespace VoxelEngine.WorldGen.Mires;
 public static class MirePits
 {
     private const int Salt = 0x3A1E;
-    private const int JitterSalt = 0x3A1F;
 
     /// <summary>The mires' blocks.</summary>
     public static readonly ushort QuicksandBlock = ContentRegistry.RequireBlock("quicksand").Id;
@@ -169,14 +167,15 @@ public static class MirePits
         if (ChanceIn(biome) <= 0f || biome == Biome.Desert != desert || level >= TerrainGenerator.MountainRockHeight
             || !IsMuddy(biome, x, z)) return null;
 
-        var depths = Patch(column, x0, z0, mx, mz, level, radius, new LobedOutline(h, 3, MirePitConfig.Lobing));
+        var depths = MirePatch.Grow(x0, z0, mx, mz, level, radius, new LobedOutline(h, 3, MirePitConfig.Lobing),
+            (cx, cz) => CanHold(column, cx, cz, level), (cx, cz) => column.Heights[VoxelCoords.ColumnIndex(cx, cz)]);
         if (depths == null || Crowded(x, z, (int)MathF.Ceiling(radius) + MirePitConfig.FeatureClearance, desert)) return null;
 
         var (min, max) = desert
             ? (MirePitConfig.QuicksandMinDepth, MirePitConfig.QuicksandMaxDepth)
             : (MirePitConfig.MudMinDepth, MirePitConfig.MudMaxDepth);
         var deepest = Math.Min(max, min + (int)(SplitMix64.Unit(h, 9) * (max - min + 1)));
-        var reached = Deepen(depths, min, deepest);
+        var reached = MirePatch.Deepen(depths, min, deepest);
         if (OverCave(column, depths, x0, z0, level)) return null;
         var find = reached >= max - 1 && SplitMix64.Unit(h, 10)
             < (desert ? MirePitConfig.QuicksandFindChance : MirePitConfig.MudFindChance);
@@ -190,44 +189,6 @@ public static class MirePits
         Biome.Jungle => JungleMud.IsMud(x, z),
         _ => true,
     };
-
-    // The columns inside the outline that can hold mire, joined to the middle one and marked 1; null when they are too few or
-    // too little of their rim is level with them
-    private static byte[]? Patch(ColumnData column, int x0, int z0, int mx, int mz, int level, float radius, LobedOutline outline)
-    {
-        var depths = new byte[Chunk.Size * Chunk.Size];
-        if (!CanHold(column, mx, mz, level)) return null;
-        var open = new Stack<(int X, int Z)>();
-        depths[VoxelCoords.ColumnIndex(mx, mz)] = 1;
-        open.Push((mx, mz));
-        var count = 0;
-        while (open.TryPop(out var at))
-        {
-            count++;
-            foreach (var (x, z) in ((int, int)[])[(at.X + 1, at.Z), (at.X - 1, at.Z), (at.X, at.Z + 1), (at.X, at.Z - 1)])
-            {
-                var (dx, dz) = (x - mx, z - mz);
-                var edge = radius * outline.Factor(dx, dz) + MirePitConfig.RimJitter * LobedOutline.Jitter(x0 + x, z0 + z, JitterSalt);
-                if (dx * dx + dz * dz > edge * edge || !CanHold(column, x, z, level)) continue;
-                ref var depth = ref depths[VoxelCoords.ColumnIndex(x, z)];
-                if (depth > 0) continue;
-                depth = 1;
-                open.Push((x, z));
-            }
-        }
-        if (count < MirePitConfig.MinColumns) return null;
-
-        var (rim, even) = (0, 0);
-        for (var x = 0; x < Chunk.Size; x++)
-        for (var z = 0; z < Chunk.Size; z++)
-        {
-            var i = VoxelCoords.ColumnIndex(x, z);
-            if (depths[i] > 0 || !MirePit.Touches(depths, x, z)) continue;
-            rim++;
-            if (column.Heights[i] == level) even++;
-        }
-        return even >= rim * MirePitConfig.LevelRimShare ? depths : null;
-    }
 
     // Whether a column can hold mire: a block inside its chunk column, ordinary dry ground at the pit's level, with ground
     // at least as high on all eight sides
@@ -245,30 +206,6 @@ public static class MirePits
             if (column.Heights[n] < level || column.WaterLevel[n] > level) return false;
         }
         return true;
-    }
-
-    // Lowers the patch block by block from its edge inward, never under deepest; returns the depth it reached
-    private static int Deepen(byte[] depths, int min, int deepest)
-    {
-        for (var i = 0; i < depths.Length; i++)
-            if (depths[i] > 0) depths[i] = (byte)min;
-        var reached = min;
-        for (var depth = min; depth < deepest; depth++)
-        {
-            var lower = (byte[])depths.Clone();
-            for (var x = 1; x < Chunk.SizeMask; x++)
-            for (var z = 1; z < Chunk.SizeMask; z++)
-            {
-                var i = VoxelCoords.ColumnIndex(x, z);
-                if (depths[i] != depth || depths[VoxelCoords.ColumnIndex(x + 1, z)] < depth
-                    || depths[VoxelCoords.ColumnIndex(x - 1, z)] < depth || depths[VoxelCoords.ColumnIndex(x, z + 1)] < depth
-                    || depths[VoxelCoords.ColumnIndex(x, z - 1)] < depth) continue;
-                lower[i] = (byte)(depth + 1);
-                reached = depth + 1;
-            }
-            lower.CopyTo(depths, 0);
-        }
-        return reached;
     }
 
     // Whether a carver opens the ground right under any of the pit's bed

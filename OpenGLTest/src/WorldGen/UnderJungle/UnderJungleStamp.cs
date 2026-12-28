@@ -16,7 +16,7 @@ namespace VoxelEngine.WorldGen.UnderJungle;
 internal static class UnderJungleStamp
 {
     /// <summary>How many cells of ground the land lays under its floor, and of rock it may touch over its roof.</summary>
-    internal const int GroundDepth = 3;
+    internal const int GroundDepth = 4;
     internal const int RoofDepth = 2;
 
     /// <summary>The rows the land can write, anywhere.</summary>
@@ -27,12 +27,14 @@ internal static class UnderJungleStamp
     {
         var land = LandChunk.Get(worldX0 >> Chunk.SizeShift, worldZ0 >> Chunk.SizeShift);
         if (!land.AnyOpen) return;
+        var pit = UnderJungleMires.InColumn(worldX0 >> Chunk.SizeShift, worldZ0 >> Chunk.SizeShift);
         var y0 = Math.Max(worldY0, land.MinY);
         var y1 = Math.Min(worldY0 + Chunk.SizeMask, land.MaxY);
         for (var x = 0; x < Chunk.Size; x++)
         for (var z = 0; z < Chunk.Size; z++)
         {
             var column = land[x, z];
+            var mire = pit?.DepthAt(x, z) ?? 0;
             LandColumn west = land[x - 1, z], east = land[x + 1, z], north = land[x, z - 1], south = land[x, z + 1];
             if (!column.IsOpen && !west.IsOpen && !east.IsOpen && !north.IsOpen && !south.IsOpen) continue;
             for (var y = y0; y <= y1; y++)
@@ -41,11 +43,14 @@ internal static class UnderJungleStamp
                 byte flow = 0;
                 ushort id;
                 if (column.Opens(y) || column.Spring != LandColumn.None && y >= column.Floor && y <= column.Spring)
-                    id = OpenCell(column, worldX0 + x, y, worldZ0 + z, out flow);
+                    id = OpenCell(column, mire > 0, worldX0 + x, y, worldZ0 + z, out flow);
                 else if (column.IsOpen && y < column.Floor && y >= column.Floor - GroundDepth)
                 {
                     if (column.Burrowed && blocks[i] == BlockType.Air) continue;
-                    id = UnderJungleGround.GroundAt(column, worldX0 + x, worldZ0 + z, column.Floor - 1 - y);
+                    var under = column.Floor - 1 - y;
+                    id = under < mire ? UnderJungleMires.BlockOf(pit!)
+                        : under == 0 && pit?.IsRim(x, z) == true ? UnderJungleGround.Mud
+                        : UnderJungleGround.GroundAt(column, worldX0 + x, worldZ0 + z, under);
                 }
                 else
                 {
@@ -62,7 +67,7 @@ internal static class UnderJungleStamp
     }
 
     // A cell of the opening: still water, falling water, a plant, a hanging plant or air
-    private static ushort OpenCell(in LandColumn column, int x, int y, int z, out byte flow)
+    private static ushort OpenCell(in LandColumn column, bool overMire, int x, int y, int z, out byte flow)
     {
         flow = 0;
         if (y <= column.WaterTop || y == column.Spring) return UnderJungleGround.Water;
@@ -76,7 +81,7 @@ internal static class UnderJungleStamp
             flow = FluidState.Flowing(1);
             return UnderJungleGround.Water;
         }
-        if (!column.HasWater && UnderJungleGround.PlantAt(column, x, z, y - column.Floor) is var plant && plant != BlockType.Air)
+        if (!column.HasWater && !overMire && UnderJungleGround.PlantAt(column, x, z, y - column.Floor) is var plant && plant != BlockType.Air)
             return plant;
         return UnderJungleGround.HangingAt(column, x, z, column.Roof - y);
     }

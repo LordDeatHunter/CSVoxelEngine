@@ -84,7 +84,7 @@ public sealed class UnderJungleLandTests : IDisposable
                 int x = at.X + dx, z = at.Z + dz;
                 if (Math.Abs(x - from.X) > limit || Math.Abs(z - from.Z) > limit || seen.Contains((x, z))) continue;
                 var next = UnderJungleLand.ColumnAt(x, z);
-                if (!next.IsOpen || next.Burrowed || Math.Abs(next.Surface - here.Surface) > 1
+                if (!next.IsOpen || !next.HasWater && !UnderJungleLand.IsOpenFloor(x, z, 2) || Math.Abs(next.Surface - here.Surface) > 1
                     || Math.Min(next.Roof, here.Roof) - Math.Max(next.Surface, here.Surface) < 2) continue;
                 seen.Add((x, z));
                 queue.Enqueue((x, z));

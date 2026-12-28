@@ -3,7 +3,7 @@ namespace VoxelEngine.Content.Definitions;
 /// <summary>
 /// The <c>mire</c> object of a block file: the block is ground that swallows what stands on it (quicksand, deep mud), see
 /// <see cref="VoxelEngine.Mires.MireProfile"/>. Only on a plain solid full cube with a <c>movementSpeed</c> above 0. Every
-/// field but <see cref="Sfx"/> is required.
+/// field but <see cref="Sfx"/> and <see cref="Bubble"/> is required.
 /// </summary>
 public sealed class MireDefinition
 {
@@ -24,4 +24,7 @@ public sealed class MireDefinition
 
     /// <summary>Sound group of a body going in or working through it. Omitted: the block's own <c>stepSfx</c>.</summary>
     public string? Sfx { get; set; }
+
+    /// <summary>The sprite particle (<c>data/particles</c>) that now and then swells and pops on its open surface.</summary>
+    public string? Bubble { get; set; }
 }

@@ -206,6 +206,7 @@ internal sealed class LandBuilder
         var column = rock with
         {
             Floor = (short)MathF.Round(ground), Roof = (short)MathF.Floor(roof), Thicket = (byte)(255f * MathUtils.Clamp01(thicket)),
+            OnTrail = trail > 0f,
             Burrowed = byWater <= 0f && trail <= 0f && UnderJungleField.IsBurrowed(x, z),
         };
         return column.Roof - column.Floor + 1 >= UnderJungleConfig.MinOpening ? column : rock;

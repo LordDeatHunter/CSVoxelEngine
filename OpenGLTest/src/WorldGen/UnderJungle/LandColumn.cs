@@ -50,6 +50,9 @@ public readonly record struct LandColumn
     /// <summary>Whether a cave under the floor is left to break through it here, so there may be no ground to stand on.</summary>
     public bool Burrowed { get; init; }
 
+    /// <summary>Whether the trail between two halls runs over it: ground that nothing may bar.</summary>
+    public bool OnTrail { get; init; }
+
     /// <summary>Whether the land opens the column at all.</summary>
     public bool IsOpen => Roof >= Floor;
 

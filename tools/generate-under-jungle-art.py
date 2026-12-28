@@ -12,6 +12,8 @@
   blocks/lampbell.png                     a drooping flower with a lit throat
   blocks/lumen_cluster.png                glowing pods hanging from the roof
   blocks_emissive/lampbell.png, lumen_cluster   what of those two glows
+  blocks/tar.png                          black tar: slow folds with a dull violet sheen
+  particles/tar_bubble.png                a bubble in it: it swells, thins and pops into a ring of flecks
   items/duskfig.png                       the fig that plants a duskfig
 
 Run from anywhere: python -I tools/generate-under-jungle-art.py
@@ -26,6 +28,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from PIL import Image
 
+from arcana_fx_kit import D, K, L, M, blank, clean, dashes, disc, ease_out, ring  # noqa: E402
+from arcana_fx_kit import grid as fx_grid  # noqa: E402
 from sky_building_kit import BLOCKS, EMISSIVE, ITEMS, SIZE, Tile, grid, noise, patches, rank, relief, save  # noqa: E402
 
 XS, YS = grid()
@@ -44,6 +48,7 @@ BELL = ["4b3a72", "6a539c", "8d74c4", "b49ee0", "dccff2"]
 THROAT = ["e8c98a", "f7e6b4"]
 GLOW = ["1d6f6c", "2f9a8d", "55c4aa", "93e6c8", "d3fae6"]
 FIG = ["231c33", "33294b", "473a66", "5f5084", "8274a6"]
+TAR = ["0d0b0f", "151218", "1e1a22", "29232d", "39313c", "50465a"]
 IRON = ["23282d", "3a4249", "56616a", "7b8890"]
 
 
@@ -359,6 +364,53 @@ def fig():
     return tile
 
 
+def tar():
+    tile = Tile(TAR, 1)
+    # A few long slow swells that wrap, their crests drawn thin; nothing grainy, it is one smooth skin
+    turn = 2 * math.pi / SIZE
+    bend = 3.2 * np.sin((XS + 5) * turn) + 1.7 * np.sin((2 * XS + YS) * turn + 1.3)
+    swell = np.sin((2 * YS + XS) * turn + bend * 0.42) + 0.55 * np.sin((XS - YS) * turn + 2.2 + bend * 0.2)
+    tile.put(ALL, 1 + (swell > -0.15) + (swell > 0.75), TAR)
+    tile.put(swell < -1.05, 0, TAR)
+    rise = np.roll(swell, -1, 0) - swell
+    crest = (np.roll(rise, 1, 0) > 0) & (rise <= 0) & (swell > 0.7)
+    tile.put(crest, 4, TAR)
+    # The sheen breaks along the crest and is brightest only here and there
+    broken = noise(74, 8)
+    tile.put(crest & (broken < 0.42), 3, TAR)
+    tile.put(crest & (broken > 0.72), 5, TAR)
+    # Two old bubbles that never quite rose
+    for cx, cy, r in ((9, 21, 2.4), (24, 8, 1.7)):
+        reach = np.hypot(XS - cx, YS - cy)
+        tile.put(reach < r + 0.6, 1, TAR)
+        tile.put(reach < r - 0.3, 3, TAR)
+        tile.put((np.abs(XS - cx + 1) < 1) & (np.abs(YS - cy + 1) < 1), 5, TAR)
+    return tile
+
+
+def tar_bubble(frames=9, size=16):
+    """The strip of one bubble, frames side by side."""
+    table = np.zeros((6, 4), np.uint8)
+    for index, swatch in ((K, TAR[0]), (D, TAR[2]), (M, TAR[4]), (L, "7a6d86")):
+        table[index] = tuple(int(swatch[k:k + 2], 16) for k in (0, 2, 4)) + (255,)
+    xs, ys = fx_grid(size)
+    strip = []
+    for t in range(frames):
+        u, img = t / frames, blank(size)
+        if u < 0.75:
+            r = 1.2 + 4.2 * ease_out(u / 0.75, 1.6)
+            img[disc(xs, ys, 8, 8, r)] = D
+            img[ring(xs, ys, 8, 8, r - 0.5, 1.1)] = K
+            img[ring(xs, ys, 8, 8, r - 1.4, 1.1) & (ys < 8) & (xs < 9)] = M
+            if r > 2.4:
+                img[disc(xs, ys, 8 - r * 0.4, 8 - r * 0.45, 0.8)] = L
+        else:
+            pop = (u - 0.75) / 0.25
+            img[ring(xs, ys, 8, 8, 5.3 + 1.2 * pop, 1.1) & dashes(xs, ys, 8, 8, 6, 0.42 - 0.2 * pop, 0.08)] = D
+        strip.append(clean(img))
+    return Image.fromarray(table[np.hstack(strip)])
+
+
 def glow(tile, ramps):
     """The emissive mask of a tile: white where it is drawn from one of the ramps."""
     lit = np.isin(tile.ramp, [tile.ramps.index(r) for r in ramps]) & (tile.step >= 0)
@@ -369,6 +421,8 @@ def glow(tile, ramps):
 
 
 def main():
+    save(tar(), BLOCKS, "tar")
+    save(tar_bubble(), BLOCKS.parent / "particles", "tar_bubble")
     save(glow(lampbell(), [BELL, THROAT]), EMISSIVE, "lampbell")
     save(glow(lumen_cluster(), [GLOW]), EMISSIVE, "lumen_cluster")
     for name, tile in {

@@ -180,6 +180,18 @@ public static class UnderJungleConfig
     public const int BrightClusterRate = 55;
     public const int DimClusterRate = 1100;
 
+    // --- Tar and deep mud (UnderJungleMires; what every pit shares is in MirePitConfig) ---
+
+    /// <summary>The chance a chunk column tries for a pit; uneven ground then turns many away.</summary>
+    public const float MireChance = 0.2f;
+    public const float MinMireRadius = 2f;
+    public const float MaxMireRadius = 4.2f;
+    public const int MinTarDepth = 2;
+    /// <summary>Less than the ground the land lays (<c>UnderJungleStamp.GroundDepth</c>), so no pit opens into a cave.</summary>
+    public const int MaxMireDepth = 3;
+    /// <summary>The thicket over which a pit is mud and not tar.</summary>
+    public const byte MudThicket = 140;
+
     // --- Trees (UnderJungleTrees) ---
 
     /// <summary>One small tree to a square of columns of this side at most, and one large one to a square of

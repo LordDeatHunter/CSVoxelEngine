@@ -135,14 +135,15 @@ internal static class UnderJungleTrees
         return cells.Length == 0 ? null : TreeBatches.TreeShape.Build(species, x, y, z, cells, wood);
     }
 
-    // Dry, whole ground at one height, give or take a block, radius round the column
+    // Dry, whole ground at one height, give or take a block, radius round the column, and no pit in it
     private static bool IsFooting(in LandColumn column, int x, int z, int radius)
     {
         for (var dx = -radius; dx <= radius; dx++)
         for (var dz = -radius; dz <= radius; dz++)
         {
             var beside = UnderJungleLand.ColumnAt(x + dx, z + dz);
-            if (!beside.IsOpen || beside.HasWater || beside.Burrowed || Math.Abs(beside.Floor - column.Floor) > 1) return false;
+            if (!beside.IsOpen || beside.HasWater || beside.Burrowed || Math.Abs(beside.Floor - column.Floor) > 1
+                || UnderJungleMires.Holds(x + dx, z + dz)) return false;
         }
         return true;
     }

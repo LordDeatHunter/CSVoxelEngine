@@ -27,6 +27,7 @@ public static class UnderJungleLand
         JungleHalls.ResetCache();
         JungleFall.ResetCache();
         LandChunk.ResetCache();
+        UnderJungleMires.ResetCache();
         UnderJungleTrees.ResetCache();
     }
 
@@ -39,12 +40,13 @@ public static class UnderJungleLand
     /// <summary>Whether the cell is one the land opened: air, water or a plant or tree standing in it.</summary>
     public static bool Contains(int x, int y, int z) => y >= BottomY && y <= TopY && ColumnAt(x, z).Opens(y);
 
-    /// <summary>Whether the column is dry, whole ground of the land with at least <paramref name="headroom"/> open cells
+    /// <summary>Whether the column is dry, whole ground of the land, no pit of tar or mud, with at least <paramref name="headroom"/> open cells
     /// over it; its floor cell is <see cref="LandColumn.Floor"/>. Trees and plants are not asked.</summary>
     public static bool IsOpenFloor(int x, int z, int headroom = 3)
     {
         var column = ColumnAt(x, z);
-        return column.IsOpen && !column.HasWater && !column.Burrowed && column.Roof - column.Floor + 1 >= headroom;
+        return column.IsOpen && !column.HasWater && !column.Burrowed && column.Roof - column.Floor + 1 >= headroom
+               && !UnderJungleMires.Holds(x, z);
     }
 
     /// <summary>Whether a square reaching <paramref name="radius"/> blocks round the column is open floor
