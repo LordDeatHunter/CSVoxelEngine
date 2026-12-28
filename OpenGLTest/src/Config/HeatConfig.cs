@@ -1,6 +1,6 @@
 namespace VoxelEngine.Config;
 
-/// <summary>Tuning of hot metal: how it is heated, how far it glows and how it burns whoever carries it.</summary>
+/// <summary>Tuning of hot metal: how it is heated, how far it glows and how hot things burn whoever carries or stands on them.</summary>
 public static class HeatConfig
 {
     /// <summary>Seconds of fire a kiln, a smeltery or a bloomery takes to heat one cold metal piece through.</summary>
@@ -15,6 +15,7 @@ public static class HeatConfig
     /// <summary>The most a hotbar full of hot things burns a second, well under lava.</summary>
     public const float CarryDamageCapPerSecond = 12f;
 
-    /// <summary>Seconds between two burns; what gloves leave of the damage adds up until it makes a whole point.</summary>
-    public const float CarryTickSeconds = 1f;
+    /// <summary>Seconds between two burns of hot things in the hand or underfoot; what gloves or boots leave of the damage
+    /// adds up until it makes a whole point.</summary>
+    public const float BurnTickSeconds = 1f;
 }

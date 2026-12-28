@@ -93,6 +93,7 @@ internal static class BlockTables
         BlockType.BlocksSightById = new bool[idCount];
         BlockType.UntargetableById = new bool[idCount];
         BlockType.ContactById = new ContactProfile?[idCount];
+        BlockType.HotGroundById = new float[idCount];
         BlockType.TreeWoodById = new bool[idCount];
         BlockType.FullCubeById = new bool[idCount];
         BlockType.PixelRimById = new bool[idCount];

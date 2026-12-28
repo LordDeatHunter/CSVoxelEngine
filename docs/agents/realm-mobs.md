@@ -818,7 +818,7 @@ Keep the triceratops' two saddle groups and chests aligned with the mount defini
   wears it out again. Its footfalls play `triceratops_step` over the ground's own sound (`Mob.FootfallSfx`).
 
 **T-rex** (`TRex`, hp 950, `"miniboss": true`, six blocks tall and twelve long over a 2.6 x 4.2 collision box, hit in the parts of
-`TRexBody`; loot always meat, hide and one `trex_tooth`, rarely the `tooth_necklace`).
+`TRexBody`; loot always meat, hide, one `trex_tooth` and one `trex_windpipe` (the bloomery's part), rarely the `tooth_necklace`).
 - **When**: any dinosaur spawn can be one instead (`WildlifeManager.TurnsTRex`, the shared miniboss counter `MinibossOdds`, see
   "Minibosses" in `entities.md`), on the first floor near the cell that is open enough (`DinosaurSpawns.PlaceTRex`). The others
   keep away from it (`DinosaurDread`: a stroll within `DreadRangeBlocks` of one leads off).

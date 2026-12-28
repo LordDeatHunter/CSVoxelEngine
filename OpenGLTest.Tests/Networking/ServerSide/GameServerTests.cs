@@ -6382,6 +6382,30 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void HotGroundBurnsARemotePlayerOnTheServerUnlessTheirBootsAreHeatproof()
+    {
+        using var walker = Connect("Walker");
+        var arena = PrepareArena(walker.Server!.Value.Spawn);
+        var boots = ContentRegistry.RequireItem("magmasteel_boots").Id;
+        GrantAsSurvival(walker, boots, 1);
+        var magma = ContentRegistry.RequireBlock("magma_block").Id;
+        for (var dx = -1; dx <= 1; dx++)
+        for (var dz = -1; dz <= 1; dz++)
+            SetCell(arena.FloorBelow + new Vector3(dx, 0, dz), magma);
+        var player = PlayerOf(walker);
+        var before = player.Health;
+        for (var i = 0; i < 300 && player.Health == before; i++) Tick(0.02);
+        Assert.True(player.Health < before, "the magma did not burn");
+        Assert.Equal(DamageSource.HotGround, player.Status.LastSource);
+
+        Assert.True(player.Inventory.Equipment.TryEquipAuto(
+            player.Inventory.GearEntries().Last(e => e.ItemId == boots).InstanceId));
+        var shod = player.Health;
+        for (var i = 0; i < 150; i++) Tick(0.02);
+        Assert.True(player.Health >= shod, "heatproof boots let the ground burn");
+    }
+
+    [Fact]
     public void AHotStackARemotePlayerThrowsIntoWaterCoolsWholeOnTheServerAndCountsAsTheirQuench()
     {
         using var smith = Connect("Smith");

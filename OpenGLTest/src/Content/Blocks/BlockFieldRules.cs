@@ -439,6 +439,18 @@ internal static class BlockFieldRules
             contact.Effect, contact.EffectSeconds);
     }
 
+    /// <summary>The block's <c>hotGround</c>, 0 when it is cool to stand on.</summary>
+    internal static float ParseHotGround(BlockDefinition definition, bool solid, string path)
+    {
+        if (definition.HotGround is not { } heat) return 0f;
+        if (!(heat is > 0f and <= 100f))
+            throw new InvalidOperationException(
+                $"Block '{path}' has hotGround {heat}; expected above 0 and up to 100 damage a second.");
+        if (!solid)
+            throw new InvalidOperationException($"Block '{path}' sets hotGround but is not solid: no body stands on it.");
+        return heat;
+    }
+
     /// <summary>Matches every block's <c>contactDamage.effect</c> against the loaded status effects, so a typo fails
     /// content load naming the block.</summary>
     internal static void ValidateContactEffects()

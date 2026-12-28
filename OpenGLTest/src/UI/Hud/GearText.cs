@@ -82,9 +82,14 @@ public static class GearText
         return lines;
     }
 
-    /// <summary>How far gloves hold off the burn of hot things: "Stops 80% of the burn of hot items".</summary>
-    public static string HeatproofLine(float share) =>
-        share >= 1f ? "Hot items do not burn you" : $"Stops {Percent(share)} of the burn of hot items";
+    /// <summary>How far gloves hold off the burn of hot things, or boots that of hot ground: "Stops 80% of the burn of hot
+    /// items".</summary>
+    public static string HeatproofLine(GearSlot slot, float share)
+    {
+        var what = slot == GearSlot.Feet ? "ground" : "items";
+        if (share < 1f) return $"Stops {Percent(share)} of the burn of hot {what}";
+        return slot == GearSlot.Feet ? "Hot ground does not burn you" : "Hot items do not burn you";
+    }
 
     /// <summary>What gloves add to a bare hand, as lines: the punch's share ("Bare fists: +3 damage, +1 vs undead,
     /// burning (20%)") and the block share as a part of the hand's own ("Bare hand on blocks: +15% damage"); none

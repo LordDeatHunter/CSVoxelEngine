@@ -51,6 +51,8 @@ public static class SaveNames
         ["bucket"] = "iron_bucket",
         // The dagger was forged whole for a day; its blade is a part now
         ["hot_steel_dagger"] = "hot_steel_dagger_head",
+        // The bloomery's fitting was a found nozzle before it came from the T-rex
+        ["masters_tuyere"] = "trex_windpipe",
     };
 
     // Quests that were renamed, by the id older saves still hold: crafting either book counts as crafting today's
@@ -58,6 +60,7 @@ public static class SaveNames
     {
         ["arcanum"] = "codex_arcana",
         ["arcana_codex"] = "codex_arcana",
+        ["masters_tuyere"] = "trex_windpipe",
     };
 
     /// <summary>The id of today for a quest an older save holds under a former one, or null for an id never renamed.</summary>

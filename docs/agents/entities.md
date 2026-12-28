@@ -686,8 +686,7 @@ no rest rotations, so parts the clips fold lie flat along an axis.
     hurt, or after its first pounce); within `StalkerPounceMinBlocks..StalkerPounceRangeBlocks` with a clear line it plays
     `crouch` for `StalkerCrouchSeconds` (the tell), then leaps (`StalkerPounceSpeed`, `StalkerPounceLift`) on `pounce`
     and the manager bills `StalkerPounceDamage` at its `impact` to whoever is in reach; then it runs off for
-    `StalkerRetreatSeconds` before it stalks again. Drops hides, and about one in eight a `masters_tuyere` (the bloomery's
-    part; the jungle's camps hold one but lie too far apart to count on).
+    `StalkerRetreatSeconds` before it stalks again. Drops hides.
   - **Venom Spitter** (`VenomSpitter`, `venom_spitter.json`, hp 72, immune to venom and poison, `WildlifeConfig.Spitter*`):
     a poison toad that hops away inside `SpitterKeepAwayBlocks`, in past `SpitterSpitRangeBlocks`, and between them
     spits (`spit`, at `release`) a venom glob (`WildlifeManager.Globs`, mob missiles drawn and mirrored like the rest)

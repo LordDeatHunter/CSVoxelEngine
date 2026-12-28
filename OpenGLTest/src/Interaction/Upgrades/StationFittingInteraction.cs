@@ -16,7 +16,7 @@ namespace VoxelEngine.Interaction.Upgrades;
 /// (<see cref="StationFitting"/>). A right-click on a hand-built cube of a structure's source block presses it into that
 /// structure, opening toward the player: a bare hand for one that needs no part (2x2x2 mud bricks into a mud brick
 /// kiln), and the part itself for one that does (3x3x3 alloy bricks and an alloy crucible into an alloy furnace,
-/// bloomery bricks and a master's tuyere into a bloomery), which is spent into it and comes back when the structure is
+/// bloomery bricks and a T-rex's windpipe into a bloomery), which is spent into it and comes back when the structure is
 /// broken. A bare hand on a finished shell that still lacks its part shows the part's hint instead. A smeltery's
 /// carburizer takes its own part the same way (the sealed retort, a right-click with it on the furnace) and asks for it
 /// when an iron bloom is offered without it. Owned by <see cref="BlockInteractions"/>; singleplayer, a client's

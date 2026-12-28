@@ -774,6 +774,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   collision and the falling-cube shove in BodyCollision.cs, the DDA walk in
                                #   Interaction/BlockRaycaster.cs
       CameraMode.cs            # F5 camera modes, FirstPerson -> Shoulder -> Orbit
+      BurnClock.cs             # a steady burn into whole points of damage, one blow a second (HotCarry, HotGround)
+      HotGround.cs             # what standing on a hot block (magma, ember crystal) burns off the feet
       HotCarry.cs              # what hot metal and full crucibles on the hotbar burn off their carrier
       DeathMessages.cs         # the death line from the blow PlayerHealth recorded
       FallTracker.cs           # GL-free fall-damage rule: peak/grounded chain fed one feet height at a time

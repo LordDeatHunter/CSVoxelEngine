@@ -4,5 +4,5 @@
   "name": "Leather Boots",
   "texture": "assets/textures/items/armor/leather_boots.png",
   "rarity": "common",
-  "equip": { "slot": "feet", "armor": 1, "modifiers": { "moveSpeed": 0.03 }, "set": "leather", "visible": true, "warmth": 0.1 }
+  "equip": { "slot": "feet", "armor": 1, "modifiers": { "moveSpeed": 0.03 }, "set": "leather", "visible": true, "heatproof": 0.8, "warmth": 0.1 }
 }
