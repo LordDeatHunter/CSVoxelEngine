@@ -135,15 +135,6 @@ public sealed class RandomTickManager
         _cells.FlushDirty();
     }
 
-    /// <summary>Turns one cell into <paramref name="id"/> with <paramref name="state"/> outside the draw, through the same
-    /// edit path as a tick's change (<see cref="RandomTickCells.Replace"/>): a block that aged (<see cref="Aging.AgingManager"/>).</summary>
-    internal void Replace(ChunkManager chunks, (int X, int Y, int Z) cell, ushort id, byte state)
-    {
-        _cells.BeginFrame(chunks);
-        _cells.Replace(cell.X, cell.Y, cell.Z, id, state);
-        _cells.FlushDirty();
-    }
-
     /// <summary>
     /// Test seam: runs the behavior of the block in world cell (x, y, z) once, as if the tick had drawn it.
     /// Does nothing for an unloaded cell or a block with no behavior.

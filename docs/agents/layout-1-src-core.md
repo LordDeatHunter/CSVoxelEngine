@@ -319,7 +319,7 @@ OpenGLTest/
       BigWaterConfig.cs        # big water (Dynamic): big-river mask, width, valley and bed; pond islands; waterfall
                                #   cells, candidates, reach, drop, width, slot and the verdict cache
       FarmingConfig.cs         # farming: farmland's water reach
-      DryingConfig.cs          # drying racks: the roof search, the air check, how a hung item is drawn
+      DryingConfig.cs          # drying racks: the roof search, the air check, the crumbs of salt on a piece
       HeatConfig.cs            # hot metal: how long a cold piece takes to heat, its light
       FloraPushConfig.cs       # plants leaning away from bodies: how many bodies, reach, lean, press, easing
       FishingConfig.cs         # fishing: the line's dangle and sag, the cast, the lure, attraction and the bite, the reel minigame
@@ -612,8 +612,7 @@ OpenGLTest/
                                #   farmland, ripen, melt, growCrust
         StageFieldRules.cs     # a block JSON's stages (2..MaxStages models), the one a placement starts in, harvest (loot, ripe, reset), stageWork
                                #   and per-stage hitbox rules
-        AgingProfile.cs        # how a staged block ages on a timer once worked: its seconds, the stage at a time, what it becomes
-        StageWorkProfile.cs    # what a click with an item or tool does to a staged block: which stage, what it gives, its sound
+        StageWorkProfile.cs    # what a click with a tool does to a staged block: the tool tag, what it gives, its sound
         HarvestProfile.cs      # a staged block's harvest: its loot, the ripe and reset stages, the next stage toward ripe
         BlockLoader.cs         # data/blocks -> BlockType and the per-id tables: LoadBlocks, BuildType and RegisterTables
         BlockFamilyExpander.cs # data/block_families -> a block definition per rock and part (template + part + the rock's
@@ -844,9 +843,10 @@ OpenGLTest/
         TanningProfile.cs      # a tanning vat's compiled `tanning` object: its baths, tannin and water items, capacity,
                                #   liquid height; the first bath, a hide's bath, the bark cap
         TanningBath.cs         # one bath of a tanning vat: the salted hide, its leather and count, tannin share, seconds
-        DryingProfile.cs       # a drying rack's compiled `drying` object: its recipes and its pegs by facing
-        DryingRecipe.cs        # one thing a drying rack dries: input, result, seconds
-        DryingParser.cs        # a block's drying object -> DryingProfile, refusing bad items, seconds and pegs
+        DryingProfile.cs       # a drying rack's compiled `drying` object: its recipes, how their loads hang, the crumbs' block
+        DryingHang.cs          # how a load of so many pieces hangs on a rack: its size, pegs by facing and turns
+        DryingRecipe.cs        # one thing a drying rack dries: input, result, seconds, how many fit, its catalyst
+        DryingParser.cs        # a block's drying object -> DryingProfile, refusing bad items, seconds, fits, catalysts and pegs
         StationFitting.cs      # a found part a structure is built around or a furnace's slot needs: item, where-to-look hint
         WorkStationProfile.cs  # a work station's compiled `workstation` object: tool tag (null: an empty hand), recipe
                                #   folder, surface height, stack, pool

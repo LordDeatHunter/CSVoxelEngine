@@ -468,7 +468,7 @@ internal sealed class IntentReplay
     /// One tool hit on the work station the intent names: the station's tool in hand, the player's own ray landing on
     /// the station's cell, and the station's own hit gap run down (the tool's pace, less jitter slack). The station
     /// manager counts the hit and, on the last, drops the recipe's result and byproduct; the station broadcast carries
-    /// the rest. On a block a tool works by stages (a knife on a cheese wheel) it is one working instead
+    /// the rest. On a block a tool works by stages (a knife on a cheese) it is one working instead
     /// (<see cref="Interaction.StageWorkInteraction"/>).
     /// </summary>
     private bool HammerFor(ServerPlayer player, in WorldIntent intent)

@@ -215,7 +215,6 @@ public sealed class ProgressionReachabilityTests
             if (type.Drying is { } drying) made.UnionWith(drying.Recipes.Select(r => r.ResultId));
             if (type.Multiblock != null) made.Add(type.Id);
             if (type.StageWork is { GivesId: not 0 } work) made.Add(work.GivesId);
-            if (type.Aging is { } aging) made.Add(aging.BecomesId);
         }
         return made;
     }
@@ -340,9 +339,7 @@ public sealed class ProgressionReachabilityTests
             foreach (var type in blocks.Where(t => t.StageWork != null))
             {
                 var work = type.StageWork!;
-                var at = Max(Z(type.Id), work.ToolTag is { } tag ? AnyOf(ContentRegistry.Tags[tag]) : Z(work.ItemId));
-                if (work.GivesId != 0) grew |= Offer(work.GivesId, at);
-                if (type.Aging is { } aging) grew |= Offer(aging.BecomesId, at);
+                if (work.GivesId != 0) grew |= Offer(work.GivesId, Max(Z(type.Id), AnyOf(ContentRegistry.Tags[work.ToolTag])));
             }
             foreach (var cast in ContentRegistry.CastRecipesList)
                 grew |= Offer(cast.ResultId, Max(Z(cast.MoldId), M(cast.MaterialId)));
@@ -358,7 +355,7 @@ public sealed class ProgressionReachabilityTests
                         grew |= Offer(bath.ResultId, Max(Z(type.Id), Z(bath.InputId), Z(tanning.TanninId), Z(tanning.WaterId)));
                 if (type.Drying is { } drying)
                     foreach (var dries in drying.Recipes)
-                        grew |= Offer(dries.ResultId, Max(Z(type.Id), Z(dries.InputId)));
+                        grew |= Offer(dries.ResultId, Max(Z(type.Id), Z(dries.InputId), Z(dries.CatalystId)));
             }
         } while (grew);
         return (zone, molten);

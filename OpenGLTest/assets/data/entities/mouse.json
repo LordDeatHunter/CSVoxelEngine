@@ -12,5 +12,5 @@
   "model": "assets/models/entity/mouse.bbmodel",
   // Cheese held out or dropped brings it close, and one fed by hand has this chance to be tamed. A tamed one is a companion:
   // it cannot be hurt, roams round its owner and fetches the drops lying about (Entities/Taming/PetFetching)
-  "tame": { "items": ["item/cheese"], "chance": 0.5, "companion": true, "eatsOffGround": true }
+  "tame": { "items": ["item/cheese", "item/soft_cheese_slice"], "chance": 0.5, "companion": true, "eatsOffGround": true }
 }

@@ -670,36 +670,16 @@ public sealed class BlockDefinition
     /// in shape (a cut cheese). Omitted means <see cref="Hitbox"/> in every stage.</summary>
     public JsonElement[]? StageHitboxes { get; set; }
 
-    /// <summary>What a right-click with an item, or either click with a tool, does to a cell (<see cref="StageWorkDefinition"/>); needs
+    /// <summary>What either click with a tool does to a cell (<see cref="StageWorkDefinition"/>); needs
     /// <see cref="Stages"/>.</summary>
     public StageWorkDefinition? StageWork { get; set; }
-
-    /// <summary>How a cell ages by itself on a timer once it was worked out of its first stage
-    /// (<see cref="AgingDefinition"/>); needs <see cref="Stages"/> and <see cref="StageWork"/>.</summary>
-    public AgingDefinition? Aging { get; set; }
-
-    /// <summary>The <c>aging</c> object (<see cref="Blocks.AgingProfile"/>).</summary>
-    public sealed class AgingDefinition
-    {
-        /// <summary>Seconds from the second stage's start until it is done; the stages share them evenly.</summary>
-        public float? Seconds { get; set; }
-
-        /// <summary>The block it turns into.</summary>
-        public string? Becomes { get; set; }
-    }
 
     /// <summary>The <c>stageWork</c> object (<see cref="Blocks.StageWorkProfile"/>): a click moves the cell one stage
     /// on, and past the last one the block is gone.</summary>
     public sealed class StageWorkDefinition
     {
-        /// <summary>The item that works it, one spent each time; exactly one of this and <see cref="Tool"/>.</summary>
-        public string? Item { get; set; }
-
-        /// <summary>The item tag whose tools work it, never spent.</summary>
+        /// <summary>The item tag whose tools work it, never spent; required.</summary>
         public string? Tool { get; set; }
-
-        /// <summary>The only stage it can be worked in; omitted, every stage.</summary>
-        public int? Stage { get; set; }
 
         /// <summary>The item each working gives; optional.</summary>
         public string? Gives { get; set; }
@@ -804,21 +784,35 @@ public sealed class BlockDefinition
     }
 
     /// <summary>The <c>"drying"</c> object: <c>{"dries": [{"input": "item/tea_leaves", "result": "item/dried_tea",
-    /// "seconds": 90}], "pegs": [[4, 13, 4], ...]}</c>.</summary>
+    /// "seconds": 90, "fits": 6}], "hangs": [{"size": 0.44, "pegs": [[4, 13, 4, 0], ...]}]}</c>.</summary>
     public sealed class DryingDefinition
     {
         /// <summary>What the rack dries; required, at least one.</summary>
         public List<DriesDefinition>? Dries { get; set; }
 
-        /// <summary>Where each thing hangs, <c>[x, y, z]</c> in 0..16 model units, authored facing north: the point its stem
-        /// is tied to. One thing a peg, 1..16 pegs; required.</summary>
+        /// <summary>How its loads hang, one entry for each <c>fits</c> the recipes name; required.</summary>
+        public List<DryingHangDefinition>? Hangs { get; set; }
+
+        /// <summary>The block the crumbs of catalyst on a piece are made of; optional.</summary>
+        public string? Crust { get; set; }
+    }
+
+    /// <summary>One entry of <c>drying.hangs</c>: a load of as many pieces as it has pegs.</summary>
+    public sealed class DryingHangDefinition
+    {
+        /// <summary>The size a piece is drawn at, in blocks; required, above 0, up to 1 (a block's own size).</summary>
+        public float? Size { get; set; }
+
+        /// <summary>Where each piece hangs, <c>[x, y, z, turn]</c> with the point in 0..16 model units, authored facing north,
+        /// and the turn in degrees: what a sprite's stem is tied to, or the floor a block stands on. They fill in this order,
+        /// 1..16 pegs; required.</summary>
         public float[][]? Pegs { get; set; }
     }
 
     /// <summary>One entry of <c>drying.dries</c>.</summary>
     public sealed class DriesDefinition
     {
-        /// <summary>The item hung up; required, not another entry's.</summary>
+        /// <summary>The item or block hung up; required, not another entry's.</summary>
         public string? Input { get; set; }
 
         /// <summary>What it dries into, one for one; required.</summary>
@@ -826,6 +820,22 @@ public sealed class BlockDefinition
 
         /// <summary>Seconds it hangs in the open until it is dry; required, above 0.</summary>
         public float? Seconds { get; set; }
+
+        /// <summary>How many fit on the rack; required, the peg count of one of the <c>hangs</c>.</summary>
+        public int? Fits { get; set; }
+
+        /// <summary>What each piece takes before it starts; optional.</summary>
+        public CatalystDefinition? Catalyst { get; set; }
+    }
+
+    /// <summary>The <c>catalyst</c> of a <c>drying.dries</c> entry.</summary>
+    public sealed class CatalystDefinition
+    {
+        /// <summary>The item rubbed in, one a right-click; required.</summary>
+        public string? Item { get; set; }
+
+        /// <summary>How many each piece takes, 1..255; required.</summary>
+        public int? Count { get; set; }
     }
 
     /// <summary>The <c>"tanning"</c> object: <c>{"input": "item/salted_hide", "result": "item/leather", "count": 2,

@@ -2,7 +2,7 @@
   // The iron bucket holding milk, by the ml (crucible.capacityMl): the empty one turns into it when milk runs in
   // (iron_bucket.json liquidForms) and back once poured empty (crucible.emptyForm).
   "name": "Milk Bucket",
-  "description": "Holds milk. Hold right-click to drink a sip of it. A full one, poured into a fired casting basin, sets into a fresh cheese. Crouch and right-click to set it down.",
+  "description": "Holds milk. Hold right-click to drink a sip of it. A full one, poured into a fired casting basin, sets into a soft cheese. Crouch and right-click to set it down.",
   "standsAs": "block/bucket_stand_milk",
   "texture": "assets/textures/items/iron_bucket.png",
   // A sip is a tenth of a bucket, one for each press; with less left it is not drunk

@@ -1,5 +1,5 @@
 {
-  // Cheese Wheel: an aged cheese (fresh_cheese.json). A knife cuts a wedge off it at each click of either button (stageWork); its
+  // Cheese Wheel: a soft cheese ripened on a drying rack (windcedar_drying_rack.json). A knife cuts a wedge off it at each click of either button (stageWork); its
   // stage counts the wedges gone, and the fourth takes the last of it. A whole wheel broken comes back whole, a cut one as
   // the wedges left (loot/cheese_wheel.json).
   "name": "Cheese Wheel",

@@ -1,9 +1,9 @@
 {
-  // The sky people's drying rack (Simulation/Drying): a right-click hangs one tea sprig or raw meat on a bare peg, a
-  // minute and a half (meat two minutes) of open sky dries it, and a right-click takes the dry ones off. Pegs are where each thing's stem is tied, along the
-  // two poles of models/block/windcedar_drying_rack.json. The igloos' drying_rack is only a decoration.
+  // The sky people's drying rack (Simulation/Drying): a right-click hangs one tea sprig, raw meat or soft cheese on it, one
+  // kind at a time. Meat and cheese take salt before they start; open sky dries them, and a right-click takes the dry ones
+  // off. The igloos' drying_rack is only a decoration.
   "name": "Windcedar Drying Rack",
-  "description": "Hang fresh tea leaves or raw meat on it under the open sky to dry them.",
+  "description": "Hang tea leaves, raw meat or a soft cheese on it under the open sky, one kind at a time. Meat and cheese need salt rubbed in first.",
   "model": { "parent": "block/windcedar_drying_rack", "textures": { "wood": "windcedar_planks", "pole": "windcedar_beam_side", "end": "windcedar_beam_end" } },
   "facing": "horizontal",
   "facingFromLook": true,
@@ -15,20 +15,30 @@
   "occludes": false,
   "collidesByHitbox": true,
   "drying": {
+    // One kind at a time, as many as "fits"; a piece with a "catalyst" waits until all of it is rubbed in
     "dries": [
-      { "input": "item/tea_leaves", "result": "item/dried_tea", "seconds": 90 },
+      { "input": "item/tea_leaves", "result": "item/dried_tea", "seconds": 90, "fits": 6 },
       // Every raw meat of tags/raw_meat.json
-      { "input": "item/raw_venison", "result": "item/dried_meat", "seconds": 120 },
-      { "input": "item/raw_boar_meat", "result": "item/dried_meat", "seconds": 120 },
-      { "input": "item/raw_goat", "result": "item/dried_meat", "seconds": 120 },
-      { "input": "item/raw_hare", "result": "item/dried_meat", "seconds": 120 },
-      { "input": "item/raw_duck", "result": "item/dried_meat", "seconds": 120 },
-      { "input": "item/raw_camel", "result": "item/dried_meat", "seconds": 120 },
-      { "input": "item/raw_mutton", "result": "item/dried_meat", "seconds": 120 },
-      { "input": "item/raw_beef", "result": "item/dried_meat", "seconds": 120 },
-      { "input": "item/raw_buffalo_meat", "result": "item/dried_meat", "seconds": 120 }
+      { "input": "item/raw_venison", "result": "item/dried_meat", "seconds": 120, "fits": 3, "catalyst": { "item": "item/salt", "count": 2 } },
+      { "input": "item/raw_boar_meat", "result": "item/dried_meat", "seconds": 120, "fits": 3, "catalyst": { "item": "item/salt", "count": 2 } },
+      { "input": "item/raw_goat", "result": "item/dried_meat", "seconds": 120, "fits": 3, "catalyst": { "item": "item/salt", "count": 2 } },
+      { "input": "item/raw_hare", "result": "item/dried_meat", "seconds": 120, "fits": 3, "catalyst": { "item": "item/salt", "count": 2 } },
+      { "input": "item/raw_duck", "result": "item/dried_meat", "seconds": 120, "fits": 3, "catalyst": { "item": "item/salt", "count": 2 } },
+      { "input": "item/raw_camel", "result": "item/dried_meat", "seconds": 120, "fits": 3, "catalyst": { "item": "item/salt", "count": 2 } },
+      { "input": "item/raw_mutton", "result": "item/dried_meat", "seconds": 120, "fits": 3, "catalyst": { "item": "item/salt", "count": 2 } },
+      { "input": "item/raw_beef", "result": "item/dried_meat", "seconds": 120, "fits": 3, "catalyst": { "item": "item/salt", "count": 2 } },
+      { "input": "item/raw_buffalo_meat", "result": "item/dried_meat", "seconds": 120, "fits": 3, "catalyst": { "item": "item/salt", "count": 2 } },
+      { "input": "block/fresh_cheese", "result": "block/cheese_wheel", "seconds": 240, "fits": 1, "catalyst": { "item": "item/salt", "count": 6 } }
     ],
-    "pegs": [[4, 14.25, 4], [8, 14.25, 4], [12, 14.25, 4], [4, 14.25, 12], [8, 14.25, 12], [12, 14.25, 12]]
+    // How the pieces hang, one entry for each "fits": [x, y, z, turn], the pegs in the order they fill. A sprite hangs from its
+    // point by the stem, a block (the cheese) stands on it, in a rope sling (models/block/drying_rack_sling.json)
+    "hangs": [
+      { "size": 0.44, "pegs": [[4, 14.25, 4, 24], [12, 14.25, 12, -24], [12, 14.25, 4, 24], [4, 14.25, 12, -24], [8, 14.25, 4, -24], [8, 14.25, 12, 24]] },
+      { "size": 0.58, "pegs": [[4.9, 15.4, 4, 24], [11.1, 15.4, 4, 24], [8, 15.4, 12, -24]] },
+      { "size": 1, "pegs": [[8, 5, 8, 0]] }
+    ],
+    // What the crumbs of catalyst on a piece are made of
+    "crust": "block/rock_salt"
   },
   // One box round the posts and the poles, so a click on what hangs inside the frame is a click on the rack
   "hitbox": { "min": [0, 0, 0.1875], "max": [1, 1, 0.8125] }

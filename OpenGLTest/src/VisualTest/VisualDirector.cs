@@ -601,10 +601,10 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             }
 
             case "tickspeed":
-                // The random tick, the weather draw and the aging blocks this many times faster, for a scenario that films
+                // The random tick, the weather draw and the drying racks this many times faster, for a scenario that films
                 // a snowfall or a cheese ripening
                 world.RandomTicks.Speed = step.Scale;
-                world.Smithing.Aging.Speed = step.Scale;
+                world.Smithing.Racks.Speed = step.Scale;
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} tickspeed {step.Scale}");
                 Advance();
                 break;
@@ -1063,7 +1063,8 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         state.Progress = Math.Clamp(step.Heat, 0f, 0.99f) * profile.First.Seconds;
     }
 
-    // A drying rack at the step's cell with the step's count of its first recipe hung on it, the first "fuel" of them dry
+    // A drying rack at the step's cell with the step's count of its "metal" (or its first recipe's input) hung on it, the first
+    // "fuel" of them dry and salted, "ore" more salt rubbed into the rest
     private void BuildRack(VisualStep step)
     {
         var type = ContentRegistry.RequireBlock(step.Block!);
@@ -1077,9 +1078,18 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         var racks = world.Smithing.Racks;
         racks.Ensure(cell, type.Id);
         var state = racks.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
-        var recipe = profile.Recipes[0];
-        for (var i = 0; i < state.Pegs.Length; i++)
-            state.Pegs[i] = i < step.Count ? new RackPeg(recipe.InputId, i < step.Fuel ? recipe.Seconds : 0f) : default;
+        var recipe = step.Metal == null ? profile.Recipes[0]
+            : (ContentFiles.TryResolve(step.Metal, out var input) ? profile.RecipeFor(input) : null)
+              ?? throw new InvalidOperationException($"Step {_step + 1} hangs '{step.Metal}' on '{step.Block}', which does not dry it.");
+        var salt = step.Ore;
+        Array.Clear(state.Pegs);
+        for (var i = 0; i < Math.Min(step.Count, recipe.Fits); i++)
+        {
+            var dry = i < step.Fuel;
+            var rubbed = dry ? recipe.CatalystCount : Math.Min(salt, recipe.CatalystCount);
+            if (!dry) salt -= rubbed;
+            state.Pegs[i] = new RackPeg(recipe.InputId, dry ? recipe.Seconds : 0f, (byte)rubbed);
+        }
     }
 
     private void ApplyEffect(VisualStep step)

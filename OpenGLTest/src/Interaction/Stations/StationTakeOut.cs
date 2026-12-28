@@ -16,7 +16,7 @@ namespace VoxelEngine.Interaction.Stations;
 /// <summary>
 /// The crouched right-click that takes every input back out of a station: the material of a quern, a spinning wheel or a
 /// loom, the stacks in a machine, the stack and second input on a work station, a vat's batch and tannin, what still dries
-/// on a rack or cooks on a campfire, the log on a stump, what waits in an alembic, and the charge and unburnt fuel of a
+/// on a rack (with the salt of what has not started) or cooks on a campfire, the log on a stump, what waits in an alembic, and the charge and unburnt fuel of a
 /// kiln, a smeltery, a bloomery or a coke oven. The work done on them is lost; what is finished stays for a plain click. It
 /// goes into the inventory, and what does not fit drops at the player's feet. Whatever is in hand, except a thing whose own
 /// crouched click works the station (<see cref="HasClickOfItsOwn"/>) and a block, which was placed before this is asked. A

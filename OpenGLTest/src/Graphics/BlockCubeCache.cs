@@ -116,8 +116,25 @@ public class BlockCubeCache : IDisposable
         return (own, 1f, visualCenter ? SidewaysMiddle(own) with { Y = 0.5f } : new Vector3(0.5f));
     }
 
+    /// <summary>The corners of the mesh <see cref="Get"/> draws for a baked block that turns no shaft, about its origin: what
+    /// stands on it, or it on something else, needs them. GL-free.</summary>
+    public static (Vector3 Min, Vector3 Max) MeshBounds(BlockType type)
+    {
+        var (quads, size, center) = WholeModel(type);
+        if (quads.Count == 0) return (new Vector3(-0.5f), new Vector3(0.5f));
+        var (min, max) = Bounds(quads);
+        return ((min - center) * size, (max - center) * size);
+    }
+
     // The middle of the quads' bounds on X and Z (Y is the caller's)
     private static Vector3 SidewaysMiddle(IReadOnlyList<BakedQuad> quads)
+    {
+        if (quads.Count == 0) return new Vector3(0.5f);
+        var (min, max) = Bounds(quads);
+        return (min + max) * 0.5f;
+    }
+
+    private static (Vector3 Min, Vector3 Max) Bounds(IReadOnlyList<BakedQuad> quads)
     {
         var min = new Vector3(float.MaxValue);
         var max = new Vector3(float.MinValue);
@@ -127,7 +144,7 @@ public class BlockCubeCache : IDisposable
             min = Vector3.Min(min, position);
             max = Vector3.Max(max, position);
         }
-        return quads.Count == 0 ? new Vector3(0.5f) : (min + max) * 0.5f;
+        return (min, max);
     }
 
     /// <summary>

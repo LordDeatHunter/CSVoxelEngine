@@ -83,7 +83,7 @@ internal static class BlockLoader
 
         // Swept needs the multiblock links: a part is swept when its anchor is a power block
         foreach (var type in types.Values)
-            BlockType.SweptById[type.Id] = type.Power != null || type.Pipe != PipeKind.None || type.Lantern || type.Aging != null
+            BlockType.SweptById[type.Id] = type.Power != null || type.Pipe != PipeKind.None || type.Lantern
                                            || type.WheelHubId != 0 || type.Electric != null
                                            || (type.MultiblockAnchorId != 0 && BlockType.ById[type.MultiblockAnchorId]?.Power != null);
 
@@ -298,7 +298,6 @@ internal static class BlockLoader
             StageFromLook = StageFieldRules.ParseStageFromLook(definition, stageCount, path),
             Harvest = StageFieldRules.ParseHarvest(definition, stageCount, path),
             StageWork = StageFieldRules.ParseStageWork(definition, stageCount, path),
-            Aging = StageFieldRules.ParseAging(definition, stageCount, path),
             StageHitboxes = StageFieldRules.ParseStageHitboxes(definition, stageCount, path),
             HasHorizontalFacing = horizontalFacing,
             FacesAny = facesAny,

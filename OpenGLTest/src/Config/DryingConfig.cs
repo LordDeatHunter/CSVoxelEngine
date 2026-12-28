@@ -9,9 +9,13 @@ public static class DryingConfig
     /// <summary>Seconds between two looks at the sky over a rack; a roof or a rain cloud does not come and go faster.</summary>
     public const float AirCheckSeconds = 1f;
 
-    /// <summary>The size a hung item's sprite is drawn at, in blocks.</summary>
-    public const float HungSize = 0.44f;
+    /// <summary>Crumbs of catalyst drawn on a piece for each one rubbed in.</summary>
+    public const int CrumbsPerUnit = 3;
 
-    /// <summary>How far each hung item is turned against the one beside it, in radians, so a full pole reads as bundles.</summary>
-    public const float HungTwist = 0.42f;
+    /// <summary>The size of a crumb across, as a share of the piece's.</summary>
+    public const float CrumbSize = 0.05f;
+
+    /// <summary>How far from a piece's middle crumbs lie at most, as a share of its size: within the smallest sprite's and
+    /// the wheel's outline.</summary>
+    public const float CrumbReach = 0.24f;
 }

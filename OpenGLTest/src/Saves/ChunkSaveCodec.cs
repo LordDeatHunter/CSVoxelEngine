@@ -22,7 +22,9 @@ namespace VoxelEngine.Saves;
 ///   "CVXC"            4 ASCII bytes of magic
 ///   version           byte, currently 3 (3: ushort palette count and wide indices for ids past 255;
 ///                     2: tree wood and leaves carry their graph state; older files regenerate)
-///   flags             byte: bit 0 = a state array follows, bit 1 = player-placed cells follow
+///   flags             byte: bit 0 = a state array follows, bit 1 = player-placed cells follow, bit 2 = the
+///                     stages of a soft cheese count its cuts (always set; a file without it is older and its
+///                     stages say how salted a whole one is)
 ///   paletteCount      ushort: distinct non-air ids, in first-seen (Idx) order
 ///   paletteCount x    BinaryWriter string (7-bit length prefix + UTF-8); "" = unknown block
 ///   Deflate body:
@@ -46,6 +48,10 @@ public static class ChunkSaveCodec
 
     private const byte HasStateFlag = 1;
     private const byte HasPlacedFlag = 2;
+    private const byte CheeseCutsFlag = 4;
+
+    // The block whose state bytes CheeseCutsFlag speaks of
+    private const string SoftCheese = "fresh_cheese";
 
     // id -> 1-based palette index while one Write runs (0 = air or not seen yet). One table per
     // thread, sized for every id; each Write zeroes only the entries its palette set.
@@ -82,7 +88,7 @@ public static class ChunkSaveCodec
             }
 
             var flags = (byte)((snapshot.State != null ? HasStateFlag : 0)
-                               | (snapshot.PlayerPlaced != null ? HasPlacedFlag : 0));
+                               | (snapshot.PlayerPlaced != null ? HasPlacedFlag : 0) | CheeseCutsFlag);
 
             using (var header = new BinaryWriter(output, Encoding.UTF8, leaveOpen: true))
             {
@@ -183,9 +189,11 @@ public static class ChunkSaveCodec
         var paletteChars = new char[PaletteReadBufferSize];
         var paletteDecoder = StrictUtf8.GetDecoder();
         HashSet<string>? unknown = null;
+        var saltedCheese = 0;
         for (var k = 1; k <= paletteCount; k++)
         {
             var name = ReadPaletteName(header, paletteDecoder, paletteBytes, paletteChars);
+            if (name == SoftCheese && (flags & CheeseCutsFlag) == 0) saltedCheese = k;
             var id = name.Length == 0 ? null : idOf(name);
             if (id is { } resolved)
             {
@@ -220,6 +228,10 @@ public static class ChunkSaveCodec
         {
             state = new byte[Chunk.BlockCount];
             deflate.ReadExactly(state);
+            // One salted and left to age where it stood, in a save from before racks ripened them, is a whole one again
+            for (var i = 0; saltedCheese != 0 && i < state.Length; i++)
+                if (indices[i] == saltedCheese)
+                    state[i] = 0;
         }
 
         ushort[]? placed = null;

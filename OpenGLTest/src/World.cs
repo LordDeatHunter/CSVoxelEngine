@@ -1952,7 +1952,6 @@ public class World
         Searches.Poll();
         _kilns.Update((float)deltaTime, _chunkManager, _dropManager);
         _smithing.Update((float)deltaTime, _chunkManager, _dropManager, WeatherNow);
-        _smithing.Aging.Update((float)deltaTime, _chunkManager, (cell, id, state) => _randomTicks.Replace(_chunkManager, cell, id, state));
         // A mob landing on a bellows works it like a player does (see PressBellows), and one that fell far is heard
         foreach (var mob in _mobs)
         {

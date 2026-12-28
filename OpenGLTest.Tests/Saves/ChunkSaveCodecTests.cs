@@ -134,6 +134,26 @@ public class ChunkSaveCodecTests
         Assert.True(lost > 0, "the snapshot held no cell of the removed block");
     }
 
+    /// <summary>A soft cheese's stages once said how salted a whole one was; since they count its cuts the file says so.</summary>
+    [Fact]
+    public void ASaltedCheeseOfAnOldSaveIsWholeAgainAndACutOneOfTodayStaysCut()
+    {
+        static string? Name(ushort id) => id == 1 ? "fresh_cheese" : "stone";
+        static ushort? Id(string name) => name == "fresh_cheese" ? (ushort)1 : (ushort)2;
+        var blocks = new ushort[Chunk.BlockCount];
+        (blocks[5], blocks[6]) = (1, 2);
+        var state = new byte[Chunk.BlockCount];
+        (state[5], state[6]) = (2, 3);
+        var bytes = Encode(new ChunkSnapshot(blocks, state, playerPlaced: null), Name);
+        Assert.Equal(state, Decode(bytes, Id).State);
+
+        // An older file: the flags byte, after the magic and the version, without its third bit
+        bytes[5] &= 0b11;
+        var old = Decode(bytes, Id);
+        Assert.Equal(1, old.Storage.Get(5));
+        Assert.Equal([0, 3], old.State![5..7]);
+    }
+
     [Fact]
     public void MalformedUtf8PaletteNameIsRejected()
     {

@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 
 namespace VoxelEngine.Content.Stations;
 
@@ -43,14 +44,6 @@ public static class CastingRenderer
     /// dissolves into it.</summary>
     public static readonly float ResultY = PocketFloorY + SpritePose.RestingLift(ResultSize);
 
-    /// <summary>Edge length a <em>block</em> result is drawn at - none of the cast recipes
-    /// yields one today, but the render pass handles the branch - fitted to the pocket's depth,
-    /// since a pocket-wide cube would stand straight through the slab.</summary>
-    public const float ResultCubeSize = PocketTopY - PocketFloorY;
-
-    /// <summary>Height of that cube's center: resting on the pocket floor.</summary>
-    public const float ResultCubeY = PocketFloorY + ResultCubeSize * 0.5f;
-
     /// <summary>Height, in the faucet's own cell, of the underside of its spout's mouth, where a faucet's stream leaves
     /// it: the lowest point of <c>models/block/faucet.json</c> (<c>CastingTests</c> holds the tie). The mouth is centered
     /// in the cell for every facing, so the stream falls straight onto the middle of the mold under it.</summary>
@@ -78,12 +71,18 @@ public static class CastingRenderer
         /// <summary>Inner width: the cell less a rim on each side.</summary>
         public float Width => 1f - 2f * Inset;
 
-        /// <summary>Edge of a block result: as wide as the pocket allows without standing out of it,
-        /// so a deep bowl shows a cube and a shallow slab a flatter, depth-fitted one.</summary>
-        public float ResultCubeSize => MathF.Min(TopY - FloorY, Width);
-
-        /// <summary>Height of a block result's center: resting on the pocket floor.</summary>
-        public float ResultCubeY => FloorY + ResultCubeSize * 0.5f;
+        /// <summary>
+        /// How a block result rests in the pocket, from the corners of its mesh about its origin
+        /// (<c>BlockCubeCache.MeshBounds</c>): at the size it has as a placed block, only shrunk when it is wider than the
+        /// walls leave room for, and standing on the pocket's floor. It may stand out over the rim. Returns the scale and the
+        /// height of the mesh's origin.
+        /// </summary>
+        public (float Scale, float Y) Rest(Vector3 min, Vector3 max)
+        {
+            var half = Vector3.Max(Vector3.Abs(min), Vector3.Abs(max));
+            var scale = MathF.Min(1f, (Width * 0.5f - ResultClearance) / MathF.Max(half.X, half.Z));
+            return (scale, FloorY + SpritePose.RestingClearance - min.Y * scale);
+        }
 
         /// <summary>Height of the molten surface for a pour <paramref name="fill01"/> full, kept
         /// strictly inside the pocket at both ends (see <see cref="CastingRenderer.LiquidHeight"/>).</summary>

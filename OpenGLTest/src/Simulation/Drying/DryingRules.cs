@@ -6,8 +6,8 @@ using VoxelEngine.Weather;
 namespace VoxelEngine.Simulation.Drying;
 
 /// <summary>
-/// The drying rack's rules, GL-free: a thing dries while the rack stands in the open and nothing falls on it, each peg on
-/// its own clock, and waits otherwise; nothing is ever lost to a pause. No rain falls over the clouds, so a rack on a sky
+/// The drying rack's rules, GL-free: a thing that has its catalyst dries while the rack stands in the open and nothing falls
+/// on it, each peg on its own clock, and waits otherwise; nothing is ever lost to a pause. No rain falls over the clouds, so a rack on a sky
 /// island dries in any weather.
 /// </summary>
 public static class DryingRules
@@ -21,12 +21,12 @@ public static class DryingRules
             : DryingAir.Dry;
     }
 
-    /// <summary>Dries everything on the rack for <paramref name="deltaTime"/> seconds of dry air.</summary>
+    /// <summary>Dries everything started on the rack for <paramref name="deltaTime"/> seconds of dry air.</summary>
     public static void Step(RackState rack, float deltaTime)
     {
         if (deltaTime <= 0f) return;
         for (var i = 0; i < rack.Pegs.Length; i++)
-            if (rack.Pegs[i].InputId != 0 && !rack.IsDry(i))
+            if (rack.IsStarted(i) && !rack.IsDry(i))
                 rack.Pegs[i] = rack.Pegs[i] with { Seconds = rack.Pegs[i].Seconds + deltaTime };
     }
 }

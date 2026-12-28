@@ -194,6 +194,9 @@
       "growth": 12,
       "time": 8
     },
+    "soft_cheese_slice": {
+      "growth": 8
+    },
     "creosote_bucket": {
       "fire": 12,
       "growth": 8,

@@ -1144,7 +1144,7 @@ only the begging pose needs a bit, `Animal.PleadingBit` of the posture byte (pro
 **Wronged** (`Animal.Resent`: a blow, `MobStrikes.StrikeMob`, or
 hands on a wild one's udder) an animal is soured for `ProvokedSeconds`, deaf to food, and answers in its own way (`OnWronged`: a
 grazer bolts, a buffalo charges). Foods: the cow takes
-wheat or barley, the buffalo the tundra's dry branches or either grain, the goat bark, an apple or barley, the mouse cheese.
+wheat or barley, the buffalo the tundra's dry branches or either grain, the goat bark, an apple or barley, the mouse cheese or a soft cheese slice.
 
 **Milking** (`Entities/Milking/`, `Simulation/Milking/`, `MilkingConfig`). An entity file's `milk` object, `{ "liquid": a molten
 material, "capacityMl", "refillSeconds", "flowMlPerSecond", "udder": [x, y, z] (model units) }` (`MilkParser` into
@@ -1159,7 +1159,7 @@ reaches for the udder like a tapper's, `MilkStream` runs a thin jet at each pull
 animal shows its milk as a bar. The milk left is saved (`MobData.Milk`) and rides the bond to every client; no code names a
 species. `MilkingManagerTests`, `visual-examples/milking.json`.
 
-**Companions** (`TameSpec.Companion`, the entity file's `tame.companion`; the pet **mouse**, tamed with cheese). Livestock and
+**Companions** (`TameSpec.Companion`, the entity file's `tame.companion`; the pet **mouse**, tamed with either cheese). Livestock and
 mounts walk at heel; a companion lives round its owner:
 - *Nothing hurts it.* `Animal.IsUndying` makes it ambient (`Mob.IsAmbient`), so no blow, missile, spell, trap, blast or falling
   block finds it, no hazard bites, effects never stay (`Mob.ShedsEffects`) and `Slay` does nothing. The crosshair still names it

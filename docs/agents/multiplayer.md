@@ -885,9 +885,10 @@ has `BlockCrumbles.ShowBroken` break those blocks from the geometry they still h
 are many. A cell the client broke itself is already clear and shows nothing twice. `NetCellChangeCodecTests`,
 `GameServerTests.ABreakReachesEveryClientMarkedAsOneAndAPlainEditDoesNot`.
 
-**Aging blocks (version 233).** The works in the station snapshot end with the timers of the aging blocks (a salted cheese:
-its cell, block and seconds, `AgingManager.WriteNet`), after the drying racks; a client only shows them. A knife's left-click on a
-cheese wheel is a `Hammer` intent, which the server runs as the wheel's `stageWork`. `CheeseServerTests`.
+**Drying racks (version 253).** Each piece on a rack in the station snapshot carries its item, its seconds and the salt rubbed into it
+(`DryingRackManager.WriteNet`), so every client shows the same load, crumbs and readout; the timers of cheeses aging in the world
+(version 233) are gone from the works. A click on a rack is a plain `Use`. A knife's left-click on a cheese is a `Hammer` intent,
+which the server runs as the block's `stageWork`. `DryingRackServerTests`, `CheeseServerTests`.
 
 **Spinning wheels and looms (version 244).** They ride the querns' rows of the station snapshot, which carry the station's kind,
 how many of its input it holds and the turns done on them. A client turns them on between snapshots as it does a quern and counts
@@ -905,7 +906,7 @@ crafting client wears its mirror the same way and leaves the cell and the sound 
 `GameServerTests.AClientsCraftWearsTheBenchsToolAndOnlyOneOfTwoClientsTakesItOff`.
 
 **The coke ovens (version 237).** The works in the station snapshot end with the coke ovens (`CokeOvenSnapshots.Write`: load, fuel,
-fire, progress, products and creosote), after the aging blocks, and each kiln's record carries the ml in its tank after its fuel
+fire, progress, products and creosote), after the drying racks, and each kiln's record carries the ml in its tank after its fuel
 seconds (a boiler's creosote). A client runs no batch; its bars and label read the mirror.
 `GameServerTests.ARemotePlayerBuildsLoadsLightsAndEmptiesACokeOvenAndEveryClientSeesIt`.
 
