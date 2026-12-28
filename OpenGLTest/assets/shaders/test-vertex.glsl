@@ -70,9 +70,12 @@ out float fTip; // how far out from its part's pivot the vertex is, 1 at the par
 struct EntityInstance { mat4 model; mat4 mvp; vec4 lightAlpha; vec4 statusTint; vec4 championAura; vec4 look; vec4 paint; vec4 wither; vec4 dissolve; vec4 edge; };
 layout (std430, binding = 3) readonly buffer EntityInstances { EntityInstance instances[]; };
 uniform int uInstanced;
-// 1 on the sheet a wave spills onto the land (ShorePass), which the fragment stage shapes
+// 1 on what a wave spills onto the land and throws up a wall (ShoreSheetPass), which the fragment stage shapes
 uniform int uShoreSheet;
 #define TO_WORLD(p) ((entityModel * vec4((p), 1.0)).xyz)
+#endif
+#ifdef CHUNK_DRAW
+const int uShoreSheet = 0;
 #endif
 uniform float uTime;
 uniform float uSwayStrength;
@@ -153,6 +156,7 @@ float OilWaveHeight(vec2 p, float t) {
 // A point has the wave over it while s.dist > w.front. Everything is a function of the world's x and z and of uTime.
 const int MaxShoreFluids = 8;
 const float ShoreSize = 256.0;                // ShoreField.Size
+const float ShoreMostClimb = 1.95;            // within the two blocks of wall ShoreSheetPass covers
 uniform sampler2D uShoreMap;                  // a texel a column, wrapping: distance, strength, spill
 uniform sampler2D uShoreLevel;                // level * 8 + fluid of the nearest surface
 uniform vec4 uShoreEye;                       // the eye's x and z, and where the waves fade out from it
@@ -178,6 +182,7 @@ struct ShoreWave {
     float height;    // how much of its height stands, 0..1
     float phase;     // its time, 0..1; at the edge at uShoreWash.x, back at .y
     float age;       // seconds since it was back at the edge, under 0 before that
+    float number;    // which wave it is
 };
 
 float ShoreHash(vec2 p) {
@@ -244,13 +249,14 @@ ShoreWave ShoreWaveAt(Shore s, vec2 p, float back) {
     ShoreWave w;
     w.phase = fract(turn);
     w.age = (fract(turn) + back - wash.y) * waves.x;
-    float own = ShoreHash(vec2(mod(number, 4096.0), 7.0));
+    w.number = mod(number, 4096.0);
+    float own = ShoreHash(vec2(w.number, 7.0));
     w.power = s.strength * uShoreSwell * mix(0.5, 1.0, own)
             * mix(0.55, 1.0, ShoreNoise(p * 0.11 + vec2(mod(number, 64.0) * 7.3, 3.1)));
     w.reach = waves.z * w.power * s.spill * mix(0.7, 1.15, ShoreNoise(p * 0.6 + vec2(3.7, mod(number, 64.0) * 5.9)));
     // An uneven edge: tongues within the slower rise and fall of the wave along the wall
-    w.climb = wash.w * w.power * (1.0 - s.spill)
-            * mix(0.5, 1.2, 0.6 * ShoreNoise(p * 0.8 + vec2(11.3, mod(number, 64.0) * 4.7)) + 0.4 * ShoreNoise(p * 2.7 + mod(number, 64.0)));
+    w.climb = (1.0 - s.spill) * min(ShoreMostClimb, wash.w * w.power
+            * mix(0.5, 1.2, 0.6 * ShoreNoise(p * 0.8 + vec2(11.3, mod(number, 64.0) * 4.7)) + 0.4 * ShoreNoise(p * 2.7 + mod(number, 64.0))));
     w.up = 0.0;
     if (back > 0.5) {
         w.front = 0.0;
@@ -288,6 +294,29 @@ float ShoreLift(ShoreWave w, Shore s, float dist) {
     return uShoreWaves[s.fluid].w * w.power * w.height * exp(-across * across);
 }
 // ShoreEnd
+
+#ifndef CHUNK_DRAW
+// Where a corner of a drop that a strong wave throws off a wall is, from the drop's place at the foot of the wall: up out of the
+// climbing sheet and back into the fluid. No size while it does not fly.
+vec3 ShoreDrop(vec3 at, float seed, vec2 corner) {
+    Shore s = ShoreAt(at.xz);
+    if (s.strength <= 0.0) return vec3(0.0);
+    ShoreWave w = ShoreWaveAt(s, at.xz, 0.0);
+    vec4 r = vec4(ShoreHash(vec2(seed * 97.0, w.number)), ShoreHash(vec2(seed * 57.0 + 3.0, w.number)),
+                  ShoreHash(vec2(seed * 31.0 + 5.0, w.number)), ShoreHash(vec2(seed * 73.0 + 9.0, w.number)));
+    float strong = smoothstep(0.45, 0.9, w.power) * (1.0 - s.spill);
+    float t = (w.phase - uShoreWash[s.fluid].x) * uShoreWaves[s.fluid].x - 0.1 - 0.4 * r.x;
+    if (t <= 0.0 || r.y > strong) return vec3(0.0);
+    vec2 away = ShoreOut(at.xz);
+    float height = 0.4 * w.climb + (1.6 + 2.4 * r.z) * strong * t - 4.5 * t * t;
+    if (height < 0.0) return vec3(0.0);
+    vec3 offset = vec3(away.x, 0.0, away.y) * (0.06 + (0.3 + 0.9 * r.w) * t) + vec3(-away.y, 0.0, away.x) * ((r.y - 0.4) * t)
+                + vec3(0.0, height, 0.0);
+    vec3 toEye = normalize(uCameraPos - at - offset);
+    vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), toEye) + vec3(1e-4, 0.0, 0.0));
+    return offset + (side * corner.x + cross(toEye, side) * corner.y) * (0.04 + 0.05 * r.w);
+}
+#endif
 
 // Lava stirs (LavaStirField): what moves in the lava heaves its surface. uLavaStirShape = center x, surface y, center
 // z, radius; uLavaStirFlow.w = the heave in blocks; uLavaStirHeat.yz = a ring's radius and half width (0 = a disc).
@@ -422,7 +451,7 @@ void main() {
     // Thrown fluid has a normal where other fluid has its flow (face code 6), and is off the surface, so no wave moves it
     bool thrown = isWater && (vNormalBits & 7u) == 6u;
 #endif
-    if (isWater && !thrown && fract(vPosition.y) > 0.01) {
+    if (isWater && !thrown && uShoreSheet == 0 && fract(vPosition.y) > 0.01) {
         // Y-only waves as a pure function of world XZ, so verts sharing an XZ (sloped-top
         // corners, side-face top edges) displace identically and the skin never cracks.
         // Faded out by ~160 blocks: the far LOD sheets sample different XZs, so any
@@ -434,7 +463,10 @@ void main() {
         // A wave coming in to a shore lifts the surface. At the edge it ends level with the sheet that spills over the land
         Shore shore = ShoreAt(anchorW.xz);
         if (shore.strength > 0.0 && abs(anchorW.y - shore.level - 1.0) < 0.5) {
-            float crest = ShoreLift(ShoreWaveAt(shore, anchorW.xz, 0.0), shore, shore.dist);
+            ShoreWave wave = ShoreWaveAt(shore, anchorW.xz, 0.0);
+            float crest = ShoreLift(wave, shore, shore.dist);
+            // At a wall it has nowhere to go and piles up
+            crest *= 1.0 + 0.8 * wave.up * (1.0 - shore.spill) * (1.0 - smoothstep(0.0, 2.0, shore.dist));
             float top = shore.level + 1.0 + uShoreSheetLift - (anchorW.y - vPosition.y);
             displaced.y = mix(displaced.y + crest, min(displaced.y + crest, top), shore.spill * (1.0 - smoothstep(0.5, 1.5, shore.dist)));
         }
@@ -464,6 +496,10 @@ void main() {
         // TO_WORLD is a pure translation for chunks, as for the sway
         displaced += FloraPush(vPosition, TO_WORLD(vec3(0.0)), vSway, vWaterSurface);
     }
+#ifndef CHUNK_DRAW
+    bool drop = uShoreSheet != 0 && vColor.b < 0.5;
+    if (drop) displaced += ShoreDrop(TO_WORLD(vPosition), vColor.r, vTexCoord - 0.5);
+#endif
     fWorldPos = TO_WORLD(displaced);
 #ifdef CHUNK_DRAW
     // Only where it is drawn: light, shadow and patterns stay on the block
@@ -533,6 +569,12 @@ void main() {
         fSun = vSun;
         fBlock = vBlock;
         fBlockTint = uBlockLightPalette[(vNormalBits >> 6u) & 7u];
+        fColor.rgb = vec3(1.0);
+        if (drop) {
+            // Lit and colored as a splash's skin
+            fWaterFlow = vec3(0.0, 0.0, 1.0);
+            fThrown = 1.0;
+        }
     }
 #endif
     // uModel is a pure translation for chunks/LOD, so the normal is unchanged.
@@ -579,5 +621,6 @@ void main() {
     fNormal = mat3(entityModel) * vNormal;
     fTangent = mat3(entityModel) * vTangent;
     fBitangent = mat3(entityModel) * vBitangent;
+    if (drop) fNormal = normalize(uCameraPos - fWorldPos);
 #endif
 }

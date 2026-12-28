@@ -33,6 +33,8 @@ public sealed class ShoreSolver
     private const float RoomCap = 8f, RoomLoss = 0.5f;
     private const int RoomSteps = 11;
 
+    private static readonly (int X, int Z)[] Ways = [(-1, 0), (1, 0), (0, -1), (0, 1)];
+
     private readonly bool[] _mask = new bool[Span * Span];
     private readonly float[] _distance = new float[Span * Span];
     private readonly int[] _nearest = new int[Span * Span];
@@ -50,6 +52,9 @@ public sealed class ShoreSolver
     /// <summary>The tile's columns after <see cref="Solve"/>, by x * <see cref="Tile"/> + z.</summary>
     public ShoreColumn[] Columns { get; } = new ShoreColumn[Tile * Tile];
 
+    /// <summary>The walls beside the tile's fluid after <see cref="Solve"/>.</summary>
+    public List<ShoreWall> Walls { get; } = [];
+
     /// <summary>The index of the column (x, z) counted from the tile's corner, from -<see cref="Halo"/> on.</summary>
     public static int IndexOf(int x, int z) => (x + Halo) * Span + z + Halo;
 
@@ -60,6 +65,7 @@ public sealed class ShoreSolver
         Array.Fill(Columns, ShoreColumn.None);
         Array.Fill(_landDistance, float.PositiveInfinity);
         _bodies.Clear();
+        Walls.Clear();
         for (var i = 0; i < Level.Length; i++)
             if (Level[i] != NoLevel && !_bodies.Contains((Level[i], Fluid[i]))) _bodies.Add((Level[i], Fluid[i]));
 
@@ -94,9 +100,34 @@ public sealed class ShoreSolver
             Columns[x * Tile + z] = new ShoreColumn(MathF.Min(_distance[i], FluidReach) - 0.5f, strength,
                 beside == ShoreGround.Level ? 1f : 0f, level, fluid, false);
             any |= strength > 0f;
+            if (strength > 0f && _distance[i] < 1.5f) FindWalls(x, z, level, fluid, ground);
         }
 
         return any;
+    }
+
+    private void FindWalls(int x, int z, int level, byte fluid, Func<int, int, int, ShoreGround> ground)
+    {
+        foreach (var (dx, dz) in Ways)
+        {
+            if (_mask[IndexOf(x + dx, z + dz)]) continue;
+            var beside = ground(x + dx, level, z + dz);
+            if (beside is not (ShoreGround.LowWall or ShoreGround.Wall)) continue;
+            var isLow = beside == ShoreGround.LowWall;
+            Walls.Add(new ShoreWall(x, z, dx, dz, level, fluid, isLow, isLow && IsFirstAt(x + dx, z + dz, -dx, -dz)));
+        }
+    }
+
+    // Of the faces of a wall with fluid before them, whether this is the first
+    private bool IsFirstAt(int x, int z, int wayX, int wayZ)
+    {
+        foreach (var (dx, dz) in Ways)
+        {
+            if ((dx, dz) == (wayX, wayZ)) return true;
+            if (_mask[IndexOf(x + dx, z + dz)]) return false;
+        }
+
+        return true;
     }
 
     private bool SolveLand(int level, byte fluid)

@@ -30,6 +30,9 @@ internal sealed class ShoreTile
     /// <summary>The land a wave can lie on: its local column (x * 16 + z), the row of the surface and the fluid.</summary>
     internal readonly List<(byte Column, int Level, byte Fluid)> Washed = [];
 
+    /// <summary>The walls a wave washes up.</summary>
+    internal readonly List<ShoreWall> Walls = [];
+
     /// <summary>Moves the tile to a new chunk column, of which nothing is known yet.</summary>
     internal void Place(int x, int z)
     {
@@ -45,13 +48,16 @@ internal sealed class ShoreTile
     {
         HasWaves = false;
         Washed.Clear();
+        Walls.Clear();
         for (var i = 0; i < Columns; i++) Write(i, ShoreColumn.None);
         UploadDue = true;
     }
 
-    /// <summary>Takes the solved columns.</summary>
-    internal void Take(ShoreColumn[] columns)
+    /// <summary>Takes the solved columns and walls.</summary>
+    internal void Take(ShoreColumn[] columns, List<ShoreWall> walls)
     {
+        Walls.Clear();
+        Walls.AddRange(walls);
         HasWaves = true;
         Washed.Clear();
         for (var i = 0; i < Columns; i++)
