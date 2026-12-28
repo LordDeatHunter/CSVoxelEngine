@@ -305,6 +305,36 @@ public static class ParticleConfig
     /// its ripple, so a ring never climbs a waterfall or a ledge.</summary>
     public const float RippleLevelTolerance = 0.5f;
 
+    // --- Fluid splashes (Particles/Splashes: FluidSplash, FluidSplashMesh; drawn by FluidSplashPass) ---
+    // A body falling into any fluid throws up a sheet of it that opens into a crown of fingers and, past a small body, a
+    // jet out of its middle. Slower than the least speed (blocks a second; a drop of a third of a block) is wading.
+    public const float FluidSplashMinSpeed = 5f;
+    public const float FluidSplashFullSpeed = 24f;
+    public const int FluidSplashMax = 16;
+    /// <summary>Splashes farther than this many blocks from the eye are not started.</summary>
+    public const float FluidSplashReach = 64f;
+    public const float FluidSplashMinSeconds = 0.6f;
+    public const float FluidSplashMaxSeconds = 1.1f;
+    /// <summary>Size of the slowest splash as a share of the fastest's, and the most a big body's grows past a player's.</summary>
+    public const float FluidSplashLeastSize = 0.5f;
+    public const float FluidSplashMostScale = 2.2f;
+    /// <summary>For a player at full speed, in blocks: the crown's radius at its foot as it bursts out and once open, how
+    /// high its fingers reach, how far the sheet flares out over that height, and how thick it is at its foot.</summary>
+    public const float FluidSplashCrownStart = 0.32f;
+    public const float FluidSplashCrownEnd = 0.62f;
+    public const float FluidSplashCrownHeight = 0.95f;
+    public const float FluidSplashCrownFlare = 0.42f;
+    public const float FluidSplashCrownThickness = 0.09f;
+    /// <summary>The jet's height and its radius near the foot, for the same splash.</summary>
+    public const float FluidSplashJetHeight = 2.3f;
+    public const float FluidSplashJetRadius = 0.2f;
+    /// <summary>A body smaller than this share of a player's width (a dropped item, an arrow) throws a crown alone.</summary>
+    public const float FluidSplashJetMinScale = 0.5f;
+    /// <summary>How deep the splash's foot is set under the surface, so no gap shows, and how near the jet's side an eye must
+    /// be for the jet to be left out (it would fill the view of the one who fell).</summary>
+    public const float FluidSplashSink = 0.06f;
+    public const float FluidSplashEyeGap = 0.3f;
+
     // Steam: puffs a second over every vent in range, the reach it gathers within and the cap
     public const float SpringSteamPerSecond = 0.6f;
     public const float SpringSteamRadius = 32f;

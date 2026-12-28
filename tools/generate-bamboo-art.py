@@ -27,8 +27,9 @@ def ramp(swatches):
 CULM = ramp("1f4a2c 2f6a33 45873a 65a445 8fc257 c3dd84")
 OLD = ramp("3a4a22 566a2a 77883a 9ba64a bfc263 e2dc92")
 LEAF = ramp("163b2a 23572f 357835 529a3b 7fba48 b3d766")
-STRAW = ramp("3f3320 5c4a2a 7d6638 a2874c c6ac68 e2cf93")
-DIRT = ramp("513c26 5b4630 644d31 705838 7a613e")
+STRAW = ramp("40332a 503d2d 604d33 725e3b 886e43 a08751 b9a066 cbb77d")
+FALLEN = ramp("303829 41452b 54592f 687336 839044 99a455 b8bd70")
+
 
 # ==== the culm: four strips of eight texels, a face of the stalk each crops one ===========================
 
@@ -130,45 +131,52 @@ def crown():
 
 # ==== the floor ==========================================================================================
 
-def blade_on_ground(image, x, y, angle, length, swatches, tone, rows=SIZE):
-    """A fallen leaf lying flat, wrapping round the tile's edges, with its shadow under it."""
-    dx, dy = math.cos(angle), math.sin(angle)
-    cells = []
-    for step in range(int(length * 2)):
-        t = step / (length * 2)
-        px, py = x + dx * length * t, y + dy * length * t
-        cells.append((int(px), int(py), t))
-        if 0.2 < t < 0.7:
-            cells.append((int(px - dy * 1.0), int(py + dx * 1.0), -1))
-    for tx, ty, _ in cells:
-        if ty + 1 < rows:
-            image.putpixel(((tx + 1) % SIZE, (ty + 1) % SIZE), STRAW[0])
-    for tx, ty, t in cells:
-        if ty < rows:
-            image.putpixel((tx % SIZE, ty % SIZE), swatches[max(0, min(5, tone - (t < 0)))])
+def blade_on_ground(image, x, y, angle, length, palette, tone):
+    """A pointed leaf with a midrib, a folded lower edge and a one-pixel contact shadow."""
+    c, s = math.cos(angle), math.sin(angle)
+    pixels = {}
+    for u in range(-8, 9):
+        for v in range(-8, 9):
+            along = (u * c + v * s) / length + .5
+            across = v * c - u * s + 2.8 * (along - .5) ** 2
+            if not 0 <= along <= 1 or abs(across) > .45 + length * .14 * math.sin(math.pi * along):
+                continue
+            shade = tone + (-1 if across > .4 else 1 if across < -.4 else 0)
+            if -.55 < across < .25 and .12 < along < .72:
+                shade = tone + 2
+            pixels[(x + u) % SIZE, (y + v) % SIZE] = palette[shade]
+    for a, b in pixels:
+        image.putpixel((a, (b + 1) % SIZE), STRAW[1])
+    for point, color in pixels.items():
+        image.putpixel(point, color)
 
 
 def litter():
-    image = Image.new("RGBA", (SIZE, SIZE), STRAW[1])
-    rng = random.Random(7)
-    for _ in range(26):
-        image.putpixel((rng.randrange(SIZE), rng.randrange(SIZE)), STRAW[0])
-    for n in range(74):
-        # Mostly dry straw, now and then a leaf that fell green
-        green = n % 9 == 5
-        blade_on_ground(image, rng.randrange(SIZE), rng.randrange(SIZE), rng.uniform(0, math.tau), rng.uniform(4, 8),
-                        LEAF if green else STRAW, rng.choice((2, 2, 3, 3) if green else (2, 2, 3, 3, 3, 4)))
+    image = Image.new("RGBA", (SIZE, SIZE), STRAW[2])
+    rng = random.Random(77)
+    # Two layers of broken straw beneath longer leaves, scattered across the seams.
+    for _ in range(95):
+        x, y = rng.randrange(SIZE), rng.randrange(SIZE)
+        color = STRAW[rng.choice((1, 2, 3, 3, 4))]
+        for i in range(rng.randint(2, 5)):
+            image.putpixel(((x + i) % SIZE, (y + i // 3) % SIZE), color)
+    for row in range(6):
+        for col in range(6):
+            x, y = col * 5 + rng.randrange(4), row * 5 + rng.randrange(5)
+            fresh = (col + row * 3) % 4 == 0
+            blade_on_ground(image, x, y, rng.uniform(0, math.tau), rng.randrange(6, 12),
+                            FALLEN if fresh else STRAW, rng.choice((3, 4) if fresh else (3, 3, 3, 4, 4)))
     return image
 
 
 def litter_side(top):
     dirt = Image.open(TILES / "soil" / "dirt.png").convert("RGBA")
-    rng = random.Random(9)
     for x in range(SIZE):
-        depth = 4 + rng.choice((0, 0, 1, 1, 2, 3))
+        depth = (6, 7, 8, 6, 5, 5, 7, 8, 9, 7, 6, 5, 6, 8, 7, 6)[x // 2]
         for y in range(depth):
             dirt.putpixel((x, y), top.getpixel((x, y)))
-        dirt.putpixel((x, depth), STRAW[0])
+        dirt.putpixel((x, depth), STRAW[1])
+        dirt.putpixel((x, depth + 1), STRAW[2])
     return dirt
 
 

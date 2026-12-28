@@ -15,8 +15,10 @@ using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Juice;
 using VoxelEngine.Mires;
 using VoxelEngine.Particles.Collapse;
+using VoxelEngine.Particles.Foam;
 using VoxelEngine.Particles.Heave;
 using VoxelEngine.Particles.LavaStirs;
+using VoxelEngine.Particles.Splashes;
 using VoxelEngine.Particles.Sprites;
 using VoxelEngine.Particles.Swarms;
 using VoxelEngine.Player;
@@ -83,6 +85,7 @@ internal sealed class AmbientEffects
     // The steam and hiss of a mob water hurts; null on a headless server
     private readonly WaterScaldEffects? _scalds;
     private readonly HotMetalQuenchEffects? _quenches;
+    private readonly WaterFoam? _foam;
 
     private Camera Camera => _world.Camera;
 
@@ -128,7 +131,10 @@ internal sealed class AmbientEffects
         if (!serverMode) _gardenMobs = new GardenMobEffects(world, debris);
         if (!serverMode)
         {
+            _foam = new WaterFoam(chunkManager, SpriteBrightness,
+                () => _world.EyeCaveBiome == CaveBiome.UnderJungle ? SkyConfig.UnderJungleWaterGlowColor : null);
             _scalds = new WaterScaldEffects(world, chunkManager, fire);
+            _splashes = new BodySplashes(world, chunkManager, debris, Ripples, dropManager, falling, tntManager, mobs, projectiles);
             _mires = new MireEffects(chunkManager, world.Sounds, debris);
             _mireBubbles = new MireBubbles(chunkManager, world.Sounds, Sprites);
             _quenches = new HotMetalQuenchEffects(world, chunkManager, fire, debris);
@@ -138,6 +144,9 @@ internal sealed class AmbientEffects
     /// <summary>The sprite particles of every effect here, drawn by <see cref="Rendering.WorldRenderer"/>.</summary>
     internal SpriteParticleSystem Sprites { get; }
 
+    /// <summary>The puffs of foam where falls and streams meet flat water, drawn before <see cref="Sprites"/>.</summary>
+    internal IReadOnlyList<Magic.Sprites.SpellSprite> FoamSprites() => _foam?.Sprites() ?? [];
+
     /// <summary>The beams of light a pharaoh's fight stands in its hall, drawn with the spell beams.</summary>
     internal IReadOnlyList<Magic.Beams.SpellBeam> BossBeams => _pharaohs?.Beams ?? [];
 
@@ -145,7 +154,12 @@ internal sealed class AmbientEffects
     internal SwarmFlock? Swarms => _swarms;
 
     /// <summary>Moves the sprite particles on; run before the effects that put up this frame's. Never on a server.</summary>
-    internal void UpdateSprites(float deltaTime) => Sprites.Update(deltaTime, Wind.Direction(_world.LightingTime));
+    internal void UpdateSprites(float deltaTime)
+    {
+        var wind = Wind.Direction(_world.LightingTime);
+        Sprites.Update(deltaTime, wind);
+        _foam?.Update(deltaTime, wind, Camera.RenderEye);
+    }
 
     // The light a chip or a wisp of air shows by: the sky's by the hour, or the blocks'
     private float SpriteBrightness(Vector3 at)
@@ -596,8 +610,11 @@ internal sealed class AmbientEffects
     private readonly MireEffects? _mires;
     private readonly MireBubbles? _mireBubbles;
 
-    // The local player's water-splash memory (its swim state, Camera.IsInWater)
-    private readonly WaterSplashTracker _playerSplash = new();
+    /// <summary>The splashes standing on fluids right now, for the renderer; null on a headless server.</summary>
+    internal FluidSplashSystem? StandingSplashes => _splashes?.Standing;
+
+    // The splashes of every body crossing a fluid's surface; null on a headless server
+    private readonly BodySplashes? _splashes;
 
     private readonly RainRipples _rainRipples = new();
 
@@ -608,14 +625,8 @@ internal sealed class AmbientEffects
         if (!_serverMode) _rainRipples.Update(deltaTime, rain, Camera.RenderEye, _chunkManager, Ripples);
     }
 
-    /// <summary>
-    /// Every body that crossed a water surface this frame throws droplets off it
-    /// (<see cref="WaterSplash.Track"/>): the local player by its swim state, and the mobs, drops,
-    /// projectiles, falling cubes and primed TNT by their lowest point. A client's mobs and TNT are
-    /// mirrors that keep their trackers across snapshots and splash from the snapshot positions; its
-    /// drops and falling cubes are rebuilt each snapshot, so they never do. The same walk over the mobs advances
-    /// what only the eye sees of each (<see cref="Mob.AnimateCosmetics"/>). Cosmetic: never on a server.
-    /// </summary>
+    /// <summary>Every body that crossed the surface of a fluid this frame splashes (<see cref="BodySplashes"/>).
+    /// Cosmetic: never on a server.</summary>
     internal void UpdateSplashes(float deltaTime)
     {
         if (_serverMode)
@@ -623,48 +634,7 @@ internal sealed class AmbientEffects
         Ripples.Update(deltaTime);
         _mires?.Update(Camera, _world.RemotePlayers, _mobs);
         _mireBubbles?.Update(deltaTime, Camera.RenderEye);
-        var feet = Camera.Position - new Vector3(0f, Camera.EyeHeight, 0f);
-        SoundSplash(WaterSplash.Track(_playerSplash, feet, deltaTime, 1f,
-            _chunkManager, _debris, inWater: Camera.IsInWater, ripples: Ripples), feet, 1f, _playerSplash.InWater);
-        foreach (var mob in _mobs)
-        {
-            var scale = mob.BodyHalfExtent / PlayerPhysics.PlayerRadius;
-            SoundSplash(WaterSplash.Track(mob.Splash, mob.Position - new Vector3(0f, mob.BodyHalfHeight, 0f), deltaTime,
-                scale, _chunkManager, _debris, ripples: Ripples), mob.Position, scale, mob.Splash.InWater);
-            mob.AnimateCosmetics(deltaTime, _chunkManager);
-        }
-        // Index loops over the read-only lists, so a frame allocates no enumerator
-        var drops = _dropManager.Drops;
-        foreach (var itemDrop in drops)
-            if (!itemDrop.IsAttracted)
-                SoundSplash(WaterSplash.Track(itemDrop.Splash, itemDrop.Position - new Vector3(0f, ItemDrop.Size * 0.5f, 0f),
-                        deltaTime, JuiceConfig.WaterSplashSmallScale, _chunkManager, _debris, ripples: Ripples),
-                    itemDrop.Position, JuiceConfig.WaterSplashSmallScale, itemDrop.Splash.InWater);
-
-        foreach (var t in _projectiles)
-            SoundSplash(WaterSplash.Track(t.Splash, t.Position, deltaTime,
-                JuiceConfig.WaterSplashSmallScale, _chunkManager, _debris, ripples: Ripples), t.Position,
-                JuiceConfig.WaterSplashSmallScale, t.Splash.InWater);
-
-        var falling = _falling.Falling;
-        foreach (var fallingBlock in falling)
-            SoundSplash(WaterSplash.Track(fallingBlock.Splash, fallingBlock.Position - new Vector3(0f, FallingBlock.HalfExtent, 0f),
-                    deltaTime, JuiceConfig.WaterSplashCubeScale, _chunkManager, _debris, ripples: Ripples),
-                fallingBlock.Position, JuiceConfig.WaterSplashCubeScale, fallingBlock.Splash.InWater);
-
-        var primed = _tntManager.Primed;
-        foreach (var primedTnt in primed)
-            SoundSplash(WaterSplash.Track(primedTnt.Splash, primedTnt.Position - new Vector3(0f, VoxelEngine.Entities.PrimedTnt.HalfExtent, 0f),
-                    deltaTime, JuiceConfig.WaterSplashCubeScale, _chunkManager, _debris, ripples: Ripples),
-                primedTnt.Position, JuiceConfig.WaterSplashCubeScale, primedTnt.Splash.InWater);
-    }
-
-    // A crossing hard enough to throw droplets is heard: a splash for a body going in, water streaming off one coming
-    // out, a plop for something small either way. Like the droplets, each side makes its own from the bodies it sees
-    private void SoundSplash(int droplets, Vector3 at, float scale, bool entered)
-    {
-        if (droplets > 0)
-            _world.Sounds.PlayAt(SfxLibrary.SplashGroupFor(scale, entered), at);
+        _splashes?.Update(deltaTime);
     }
 
     /// <summary>The trails and end bursts of the projectiles that leave any (<see cref="ProjectileTrails"/>: a fire

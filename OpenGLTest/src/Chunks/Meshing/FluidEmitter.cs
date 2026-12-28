@@ -158,8 +158,8 @@ internal static class FluidEmitter
                 span[^1].WaterSurface = flowCodes[(int)d.X * 2 + (int)d.Z];
             }
 
-            // Where a fall comes down into it, a surface carries the falling flag at the corners the fall touches
-            if (face == 4)
+            // Where a fall comes down into it, a flat surface carries the falling flag at the corners the fall touches
+            if (face == 4 && FoamFeet.IsFlat(padded[pIdx], paddedState[pIdx]))
             {
                 var span = CollectionsMarshal.AsSpan(vertices);
                 if (FallsAt(padded, paddedState, pIdx, a)) span[^4].WaterSurface |= FallCode;

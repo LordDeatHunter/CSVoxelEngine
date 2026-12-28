@@ -113,6 +113,10 @@ flat out float fWaterSurfaceY;
 // their corner codes (FluidFlow.Corner), so the interpolated flow is continuous across cells.
 // On a fraying fall z is 2 (whole) to 3 (gone) instead.
 out vec3 fWaterFlow;
+#ifndef CHUNK_DRAW
+// Fluid thrown up out of its surface (Vertex.Thrown): 1 + how far it has torn into foam, 0 on everything else
+out float fThrown;
+#endif
 
 // Four directional sines: the sum stays under 0.09 blocks so a full cell's surface (8/9) never
 // pokes out of its block. Duplicated verbatim in test-fragment.glsl's WaveSlope for the analytic normal.
@@ -267,7 +271,13 @@ void main() {
     // Only true surface vertices move: skirt bottoms, the tops of stacked columns and the
     // integer-height tops of falling water all sit at whole numbers, and displacing those
     // would crack the skin against the floor and against the cell above.
-    if (isWater && fract(vPosition.y) > 0.01) {
+#ifdef CHUNK_DRAW
+    const bool thrown = false;
+#else
+    // Thrown fluid has a normal where other fluid has its flow (face code 6), and is off the surface, so no wave moves it
+    bool thrown = isWater && (vNormalBits & 7u) == 6u;
+#endif
+    if (isWater && !thrown && fract(vPosition.y) > 0.01) {
         // Y-only waves as a pure function of world XZ, so verts sharing an XZ (sloped-top
         // corners, side-face top edges) displace identically and the skin never cracks.
         // Faded out by ~160 blocks: the far LOD sheets sample different XZs, so any
@@ -345,6 +355,15 @@ void main() {
     } else {
         fWaterFlow = vec3(0.0);
     }
+#ifndef CHUNK_DRAW
+    fThrown = 0.0;
+    if (thrown) {
+        // It runs like a fall; its red byte is its foam, never a shade
+        fWaterFlow = vec3(0.0, 0.0, 1.0);
+        fThrown = 1.0 + vColor.r;
+        fColor.rgb = vec3(1.0);
+    }
+#endif
 #ifdef CHUNK_DRAW
     fSun = vSun;
     fBlock = vBlock;

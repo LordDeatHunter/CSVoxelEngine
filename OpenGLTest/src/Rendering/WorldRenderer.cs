@@ -486,14 +486,18 @@ internal sealed class WorldRenderer
         // The altar's light goes under the forcefield it strikes, which writes depth
         renderManager.Billboards.RenderTowerBeams(Camera, _world.DomeEffects?.Showing, Now);
         var channelsWait = renderManager.Channels.GatherWater(Camera, _world.ChannelEffects);
+        var splashes = _world.Ambient.StandingSplashes?.Splashes ?? [];
         // The outlined cells of a held book's structure draw with the selection outline, after the translucent pass
         var showGhost = _world.Ghost.Corner != null && Magic.Book.HeldBook.IsAnyInHands(_world.Inventory);
         // ...as does the outline of what a door, a workbench or a water wheel in hand would fill, when no such book shows
         // its own
         if (!showGhost && !Camera.Scene.IsViewing && Placer.Preview() is { } plan) renderManager.Selection.QueuePreview(Camera, plan);
         var outlinesWait = showGhost || renderManager.Selection.HasQueuedOutlines;
-        renderManager.Terrain.RenderWorldTranslucent(Camera, outlinesWait, channelsWait);
+        // From under the surface a splash is behind it, so it goes in first, into the scene the surface is seen through
+        if (Camera.IsEyeInWater) renderManager.FluidSplashes.Render(Camera, splashes);
+        renderManager.Terrain.RenderWorldTranslucent(Camera, outlinesWait, channelsWait || splashes.Count > 0);
         renderManager.Channels.RenderWater(Camera);
+        if (!Camera.IsEyeInWater) renderManager.FluidSplashes.Render(Camera, splashes);
         SetGlow(renderManager, false);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.WaterPass);
         FrameProfiler.End(ProfileSection.WaterPass);
@@ -557,8 +561,9 @@ internal sealed class WorldRenderer
         SetGlow(renderManager, true);
         var spellSprites = _world.Feedback?.Sprites();
         if (spellSprites != null) renderManager.Billboards.RenderSpellSprites(Camera, spellSprites, additive: false);
-        // The sprite particles likewise: a shot's parted air and chips here, the altar's lights below
+        // The foam under the falls, a list of its own, then the sprite particles likewise: a shot's parted air and chips here, the altar's lights below
         var spriteParticles = _world.Ambient.Sprites.Sprites();
+        renderManager.Billboards.RenderSpriteParticles(Camera, _world.Ambient.FoamSprites(), additive: false);
         renderManager.Billboards.RenderSpriteParticles(Camera, spriteParticles, additive: false);
         // Slice trails: additive and depthless like the embers, so they go here after the clouds;
         // never drawn in the mirror or the shadow pass
