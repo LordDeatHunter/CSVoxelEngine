@@ -8,6 +8,9 @@ public static class ShoreConfig
     public const float FadeNearBlocks = 60f;
     public const float FadeFarBlocks = 92f;
 
+    /// <summary>How far over the land the sheet a wave spills lies.</summary>
+    public const float SheetLiftBlocks = 0.02f;
+
     /// <summary>Milliseconds a frame the field may take to follow the world; one tile is always done.</summary>
     public const double BudgetMs = 0.5;
 

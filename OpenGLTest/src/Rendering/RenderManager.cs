@@ -442,6 +442,9 @@ public class RenderManager : IDisposable
     /// <summary>The shores round the eye and the waves on them; updated before <see cref="BeginFrame"/>.</summary>
     internal ShorePass Shores { get; private set; }
 
+    /// <summary>What the waves spill over the land.</summary>
+    internal ShoreSheetPass ShoreSheets { get; private set; }
+
     /// <summary>The slab that seals a burial chamber, while it slides.</summary>
     internal SealSlabPass SealSlab { get; private set; }
 
@@ -779,6 +782,7 @@ public class RenderManager : IDisposable
         Channels = new ChannelPass(gl, this);
         FluidSplashes = new FluidSplashPass(gl, this);
         Shores = new ShorePass(gl);
+        ShoreSheets = new ShoreSheetPass(gl, this);
         SealSlab = new SealSlabPass(gl, this);
         ui = new UIRenderer(gl, textureAtlas, blockCubes, itemMeshes, atlasIsSrgb: true);
         (ui.Menu.Character.Figures, ui.Menu.Character.Rig) = (Players.Figures, Players.PlayerRig);
@@ -1477,6 +1481,7 @@ public class RenderManager : IDisposable
         Garden.Dispose();
         Channels.Dispose();
         FluidSplashes.Dispose();
+        ShoreSheets.Dispose();
         Shores.Dispose();
         SealSlab.Dispose();
         Mobs.Dispose();

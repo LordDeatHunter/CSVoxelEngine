@@ -1636,6 +1636,9 @@ public sealed class BlockDefinition
 
         /// <summary>How much of it breaks into foam, 0..1.</summary>
         public float? Foam { get; set; }
+
+        /// <summary>How far up a wall the strongest washes, 0..1.5 blocks.</summary>
+        public float? Climb { get; set; }
     }
 
     /// <summary>A block's random-tick behavior (<see cref="RandomTick"/>); see <c>RandomTickKind</c> for

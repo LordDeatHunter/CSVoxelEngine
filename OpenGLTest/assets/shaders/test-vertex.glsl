@@ -70,6 +70,8 @@ out float fTip; // how far out from its part's pivot the vertex is, 1 at the par
 struct EntityInstance { mat4 model; mat4 mvp; vec4 lightAlpha; vec4 statusTint; vec4 championAura; vec4 look; vec4 paint; vec4 wither; vec4 dissolve; vec4 edge; };
 layout (std430, binding = 3) readonly buffer EntityInstances { EntityInstance instances[]; };
 uniform int uInstanced;
+// 1 on the sheet a wave spills onto the land (ShorePass), which the fragment stage shapes
+uniform int uShoreSheet;
 #define TO_WORLD(p) ((entityModel * vec4((p), 1.0)).xyz)
 #endif
 uniform float uTime;
@@ -157,12 +159,13 @@ uniform sampler2D uShoreLevel;                // level * 8 + fluid of the neares
 uniform vec4 uShoreEye;                       // the eye's x and z, and where the waves fade out from it
 uniform float uShoreSwell;                    // 1, and more in bad weather
 uniform vec4 uShoreWaves[MaxShoreFluids];     // seconds from wave to wave, blocks out it rises, blocks in it spills, crest height
-uniform vec4 uShoreWash[MaxShoreFluids];      // the shares of that time by which it is at the edge and back again, foam
+uniform vec4 uShoreWash[MaxShoreFluids];      // the shares of that time by which it is at the edge and back again, foam, blocks up a wall
+uniform float uShoreSheetLift;                // how far over the land the sheet a wave spills lies
 
 struct Shore {
     float dist;      // blocks to the edge: above 0 out on the fluid, under 0 in on the land; the corners rounded
     float strength;  // 0 none .. 1, by the size of the body and the distance from the eye
-    float spill;     // 1 where the land is level with the fluid, so a wave washes over it, 0 where it only laps
+    float spill;     // 1 where the land is level with the fluid, so a wave washes over it, 0 where it washes up a wall
     float level;     // the row of the surface's cells: the fluid stands 8/9 into it, level land ends at level + 1
     int fluid;       // its number (ShoreFluids)
 };
@@ -170,6 +173,8 @@ struct Shore {
 struct ShoreWave {
     float front;     // where its front is, in blocks to the edge as Shore.dist
     float reach;     // how far in it gets, blocks
+    float climb;     // how far up a wall it gets, blocks over the surface (ShoreSurface)
+    float up;        // how much of its reach and climb it has now, 0..1: up and back again
     float power;     // how strong it is, 0..1 (more in bad weather)
     float height;    // how much of its height stands, 0..1
     float phase;     // its time, 0..1; at the edge at uShoreWash.x, back at .y
@@ -244,6 +249,10 @@ ShoreWave ShoreWaveAt(Shore s, vec2 p, float back) {
     w.power = s.strength * uShoreSwell * mix(0.5, 1.0, own)
             * mix(0.55, 1.0, ShoreNoise(p * 0.11 + vec2(mod(number, 64.0) * 7.3, 3.1)));
     w.reach = waves.z * w.power * s.spill * mix(0.7, 1.15, ShoreNoise(p * 0.6 + vec2(3.7, mod(number, 64.0) * 5.9)));
+    // An uneven edge: tongues within the slower rise and fall of the wave along the wall
+    w.climb = wash.w * w.power * (1.0 - s.spill)
+            * mix(0.5, 1.2, 0.6 * ShoreNoise(p * 0.8 + vec2(11.3, mod(number, 64.0) * 4.7)) + 0.4 * ShoreNoise(p * 2.7 + mod(number, 64.0)));
+    w.up = 0.0;
     if (back > 0.5) {
         w.front = 0.0;
         w.height = 0.0;
@@ -256,10 +265,21 @@ ShoreWave ShoreWaveAt(Shore s, vec2 p, float back) {
         float t = clamp((w.phase - wash.x) / (wash.y - wash.x), 0.0, 1.0);
         float up = min(t / ShoreUp, 1.0);
         float down = smoothstep(ShoreUp, 1.0, t);
-        w.front = -w.reach * (1.0 - (1.0 - up) * (1.0 - up)) * (1.0 - down);
+        w.up = (1.0 - (1.0 - up) * (1.0 - up)) * (1.0 - down);
+        w.front = -w.reach * w.up;
         w.height = 1.0 - down;
     }
     return w;
+}
+
+// The height of the still surface. A wall is wet by the wave up to ShoreSurface(s) + w.climb * w.up
+float ShoreSurface(Shore s) {
+    return s.level + 8.0 / 9.0;
+}
+
+// How far in over the top of a wall that ends at height y the wave stands, blocks; under 0 when it does not get up there
+float ShoreOver(Shore s, ShoreWave w, float y) {
+    return (ShoreSurface(s) + w.climb * w.up - y) * 0.9;
 }
 
 // How far the wave lifts the fluid at dist from the edge, blocks: steep before the crest, a long back behind it
@@ -412,6 +432,13 @@ void main() {
         float wFade = 1.0 - smoothstep(64.0, 160.0, distance(anchorW, uCameraPos));
         displaced.y += (isLava ? LavaWaveHeight(anchorW.xz, uTime)
                       : isOil ? OilWaveHeight(anchorW.xz, uTime) : WaveHeight(anchorW.xz, uTime)) * wFade;
+        // A wave coming in to a shore lifts the surface. At the edge it ends level with the sheet that spills over the land
+        Shore shore = ShoreAt(anchorW.xz);
+        if (shore.strength > 0.0 && abs(anchorW.y - shore.level - 1.0) < 0.5) {
+            float crest = ShoreLift(ShoreWaveAt(shore, anchorW.xz, 0.0), shore, shore.dist);
+            float top = shore.level + 1.0 + uShoreSheetLift - (anchorW.y - vPosition.y);
+            displaced.y = mix(displaced.y + crest, min(displaced.y + crest, top), shore.spill * (1.0 - smoothstep(0.5, 1.5, shore.dist)));
+        }
         // A stir's heave is a function of world XZ too, so the skin holds; a lift stops just short of the cell's top,
         // where footing level with the cell would otherwise show a seam
         if (isLava && uLavaStirCount > 0) {
@@ -502,6 +529,12 @@ void main() {
     fSun = entityLight.x;
     fBlock = entityLight.y;
     fBlockTint = uBlockLightPalette[int(entityLight.z)];
+    if (uShoreSheet != 0) {
+        // The sheet lies over many cells, each with its own light (ShoreSheetMesh)
+        fSun = vSun;
+        fBlock = vBlock;
+        fBlockTint = uBlockLightPalette[(vNormalBits >> 6u) & 7u];
+    }
 #endif
     // uModel is a pure translation for chunks/LOD, so the normal is unchanged.
     // The mesher packs the face as a 0..5 index (Chunk.CubeFaces order) in bits 0-2 and

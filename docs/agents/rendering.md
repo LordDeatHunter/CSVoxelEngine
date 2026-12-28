@@ -1102,8 +1102,10 @@ test-vertex.glsl and test-fragment.glsl (byte-identical). `Shore s = ShoreAt(p.x
 the fade at `ShoreConfig.FadeFarBlocks` is in it), spill, surface row and fluid number at a point; compare the row with the
 fragment's own height (`abs(fWorldPos.y - s.level - 1.0) < 0.7`), as the map holds one surface a column.
 `ShoreWave w = ShoreWaveAt(s, p.xz, 0.0)` gives the running wave: a point has it over it while `s.dist > w.front`;
-`w.reach` is how far in it gets, `w.age` the seconds since it was back at the edge. With `1.0` for the last argument it is the wave
-before, whose `reach` and `age` tell how long ago a point was wet. Timing and strength vary along the shore and from wave to wave, and
+`w.reach` is how far in it gets, `w.age` the seconds since it was back at the edge. At a wall `s.spill` is 0 while `s.strength` is
+not, and the wave washes up it: the face is wet up to `ShoreSurface(s) + w.climb * w.up`, uneven along the wall, and the top of
+a wall that ends at height `y` as far in as `ShoreOver(s, w, y)` blocks. With `1.0` for the last argument it is the wave
+before, whose `reach`, `climb` and `age` tell how long ago a point was wet. Timing and strength vary along the shore and from wave to wave, and
 rain and storms swell them (`uShoreSwell`). The clock is the lighting clock, so players see the same waves. A fluid gets waves by
 `flow.waves` in its block's JSON (`ShoreProfile`), up to 8 fluids. `ShoreSolverTests`, `visual-examples/shore-waves.json`.
 

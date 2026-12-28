@@ -311,7 +311,7 @@ internal sealed class TerrainPasses : IDisposable
     /// The lists it walks were filled by <see cref="CullWater"/> earlier in the frame, which
     /// also decided whether the scene copy below is worth taking. <paramref name="outlineWaits"/> (a selection outline
     /// draws after this pass) asks for the depth copy alone where the water wants none, as glass and ice write depth too;
-    /// <paramref name="looseWaits"/> (<c>ChannelPass</c> or <c>FluidSplashPass</c> has fluid to draw after this pass, which looks through both) for
+    /// <paramref name="looseWaits"/> (<c>ChannelPass</c>, <c>FluidSplashPass</c> or <c>ShoreSheetPass</c> has fluid to draw after this pass, which looks through both) for
     /// the whole copy.
     /// </summary>
     internal void RenderWorldTranslucent(Camera camera, bool outlineWaits, bool looseWaits)

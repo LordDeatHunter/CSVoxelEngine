@@ -266,7 +266,7 @@ public struct Vertex
     public const byte OpaqueFoliageAlpha = 253;
 
     /// <summary>The alpha byte that flags a fluid.</summary>
-    private const byte FluidAlpha = 254;
+    internal const byte FluidAlpha = 254;
 
     /// <summary>The alpha byte that flags a one-sided translucent face (<see cref="BlockType.OneSided"/>,
     /// ice): the world fragment discards it when seen from behind (<c>oneSided</c> in test-fragment.glsl).
