@@ -8,6 +8,7 @@ using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
 using VoxelEngine.Rendering;
 using VoxelEngine.Simulation.Chests;
+using VoxelEngine.UI.AmountMenu;
 using VoxelEngine.UI.Chest;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
@@ -48,8 +49,9 @@ internal sealed class InventoryPanelInput
     // recipe list and its search
     private bool _scenarioRecipes;
 
-    // An open lantern browses owned fuel, including for creative players.
-    private bool BrowseCreative => ActiveWorld is { } world && world.Camera.IsCreative
+    /// <summary>Whether the list is the creative catalog: an open lantern browses owned fuel, including for creative
+    /// players.</summary>
+    internal bool BrowseCreative => ActiveWorld is { } world && world.Camera.IsCreative
         && world.ChestPanel.LanternInstance == null;
 
     /// <summary>The chest or lantern panel beside this inventory and its row transfers.</summary>
@@ -66,6 +68,12 @@ internal sealed class InventoryPanelInput
     /// <summary>Where a scenario holds the pointer, in canvas units; null leaves it to the mouse. Only the visual
     /// director sets it, so a hover can be filmed without a device cursor.</summary>
     internal Vector2? ScriptedPointer { get; set; }
+
+    /// <summary>The modifier keys a scenario's click holds; null reads the keyboard.</summary>
+    internal StackShare? ScriptedShare { get; set; }
+
+    /// <summary>How much of a stack a click moves by the modifier keys held.</summary>
+    internal StackShare StackShare => ScriptedShare ?? textKeys.StackShare;
 
     // The pointer in window pixels (what every hit-test takes): the scripted one, else the mouse.
     internal Vector2? PointerWindow()
@@ -165,7 +173,14 @@ internal sealed class InventoryPanelInput
     {
         creative &= BrowseCreative;
         var list = CurrentList(inventory, creative);
-        if (renderManager.Ui.Panel.PanelRowAt(window, list.Offset, list.RowCount) is not { } row) return null;
+        return renderManager.Ui.Panel.PanelRowAt(window, list.Offset, list.RowCount) is { } row
+            ? EntryOf(row, list, inventory, creative)
+            : null;
+    }
+
+    // What row of the list on show names, null past its end
+    private RowEntry? EntryOf(int row, ListState list, Inventory inventory, bool creative)
+    {
         if (list.Hits != null)
             return row < list.Hits.Count ? new RowEntry(list.Hits[row].Id, list.Hits[row].ToolInstance) : null;
         if (creative)
@@ -179,9 +194,8 @@ internal sealed class InventoryPanelInput
 
     /// <summary>
     /// The number keys while the [E] panel is open: the row under the cursor goes into that hotbar
-    /// slot, the same equip a click on the slot performs with the row selected. Works on the
-    /// plain tabs and on search results the player owns; a recipe row and a creative catalog row have their
-    /// own click actions.
+    /// slot, the same equip a click on the slot performs with the row selected. Works on the plain tabs,
+    /// the creative catalog and search results.
     /// </summary>
     internal void AssignHoveredRowToHotbar(bool active)
     {
@@ -194,26 +208,23 @@ internal sealed class InventoryPanelInput
             if (down && !_numberKeyWasDown[i] && pressedNow < 0) pressedNow = i;
             _numberKeyWasDown[i] = down;
         }
-        if (!active || pressedNow < 0) return;
+        if (active && pressedNow >= 0) AssignHoveredRow(pressedNow);
+    }
 
-        var world = ActiveWorld;
-        if (world == null || PointerWindow() is not { } pointer) return;
-        if (BrowseCreative) return;
+    /// <summary>Puts the row under the pointer into hotbar slot <paramref name="slot"/>; a creative row the player owns
+    /// none of is granted one first.</summary>
+    internal void AssignHoveredRow(int slot)
+    {
+        if (ActiveWorld is not { } world || PointerWindow() is not { } pointer) return;
         var inventory = world.Inventory;
-        if (EntryAt(pointer, inventory, creative: false) is not { } entry) return;
-        var id = entry.Id;
-        var tool = entry.ToolInstance;
-        // A search can list a catalog item the player does not hold: nothing to put in hand
-        if (tool == 0 && inventory.CountFor(id) <= 0) return;
-
-        // Applied before the send, like every other equip: the connected server's snapshot overrules it if it refuses
-        if (tool != 0)
-            inventory.EquipTool(pressedNow, tool);
-        else
-            inventory.EquipStackable(pressedNow, id);
-        session.SendInventoryIntent(tool != 0
-            ? InventoryIntent.EquipTool(pressedNow, tool)
-            : InventoryIntent.EquipStackable(pressedNow, id));
+        if (EntryAt(pointer, inventory, BrowseCreative) is not { } entry) return;
+        // Applied before the send, like every other equip: the connected server's snapshot overrules it if it refuses.
+        // A fresh grant is never a toggle, so a slot still showing what it ran out of keeps it
+        var equipped = GrantIfNone(entry.Id, entry.ToolInstance)
+            ? RowEquip.DropOnHotbar(inventory, entry.Id, 0, slot)
+            : RowEquip.ToggleOnHotbar(inventory, entry.Id, entry.ToolInstance, slot);
+        if (equipped is { } intent)
+            session.SendInventoryIntent(intent);
     }
 
     /// <summary>Opens the [E] panel on its crafting page, as a click on a workbench does.</summary>
@@ -641,24 +652,19 @@ internal sealed class InventoryPanelInput
             inventoryView.Craft.FeedFromInventory(listed.Id, inventory, textKeys.ShiftHeld);
     }
 
-    // With a chest open, a click on the inventory list moves what the row holds into the chest instead of picking it:
+    // With a chest open, a click on the inventory list moves what the row names into the chest instead of picking it:
     // one unit of a stackable (with shift all of it, with ctrl the amount popup beside the canvas point anchor asks how
-    // many), or the whole tool or piece of gear. The creative catalog keeps its own clicks.
+    // many), or the whole tool or piece of gear. A creative row deposits too, made if need be; its buttons keep their clicks.
     private bool TryDepositRow(int row, ListState list, Inventory inventory, bool creative, Vector2 anchor)
     {
-        if (!Chest.IsOpen || creative) return false;
-        if (list.Hits != null)
-        {
-            if (row >= list.Hits.Count) return false;
-            var hit = list.Hits[row];
-            if (hit.ToolInstance > 0) Chest.DepositInstance(hit.ToolInstance);
-            else if (inventory.CountFor(hit.Id) > 0 && !Inventory.IsInstanceKind(hit.Id)) Chest.ClickDeposit(hit.Id, textKeys.StackShare, anchor);
-            return true;
-        }
-        var listed = InventoryTabs.Entries(inventory, inventoryView.ListedCategories());
-        if (row >= listed.Count) return true;
-        if (listed[row].InstanceId != 0) Chest.DepositInstance(listed[row].InstanceId);
-        else Chest.ClickDeposit(listed[row].Id, textKeys.StackShare, anchor);
+        if (!Chest.IsOpen) return false;
+        if (EntryOf(row, list, inventory, creative) is not { } entry) return true;
+        if (creative && InventoryPanelLayout.CatalogButtonAt(anchor, row, list.Offset, list.RowCount,
+                renderManager.Ui.ScreenSize, entry.Id, entry.ToolInstance) != null)
+            return false;
+        if (entry.ToolInstance != 0) Chest.DepositInstance(entry.ToolInstance);
+        else if (creative || inventory.CountFor(entry.Id) > 0 && !Inventory.IsInstanceKind(entry.Id))
+            Chest.ClickDeposit(entry.Id, StackShare, anchor);
         return true;
     }
 

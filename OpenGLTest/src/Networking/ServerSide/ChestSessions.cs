@@ -66,7 +66,7 @@ internal sealed class ChestSessions(ServerState state)
             return;
         }
 
-        var moved = ChestAccess.Apply(player.Inventory, chest, move);
+        var moved = ChestAccess.Apply(player.Inventory, chest, move, player.Creative);
         if (moved > 0) player.InventoryChanged = true;
         // Everyone looking at this chest sees the change, the mover included (a refused move re-sends the truth)
         BroadcastContents(target, chest);
