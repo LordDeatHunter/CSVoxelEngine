@@ -553,8 +553,12 @@ internal ref struct VoxelEmitter
 
             // A crystal or ore block is a plain cube too, so its corners were kept the same way
             if (type.HasCluster && quad.IsFullFace && FaceCluster.Grows(type, padded[pIdx + FaceNeighborDelta[face]]))
+            {
+                if (type.Cluster == ClusterShape.Spikes)
+                    MeshScratch.Current.SpikeFaces.Add(SpikeFace.Pack(Idx(x, y, z), face));
                 FaceCluster.Emit(dstVertices, dstIndices, ref dstOffset, type, face, new Vector3(x, y, z),
                     worldX0 + x, worldY0 + y, worldZ0 + z, tShade, tSun, tBlock, tTint, waterSurface);
+            }
         }
     }
 }

@@ -3,6 +3,7 @@
   "name": "Amethyst Crystal",
   "model": { "parent": "block/cube_all", "textures": { "all": "amethyst_crystal" } },
   "crystals": "amethyst_crystal_spikes",
+  "shine": [230, 214, 255],
   "emissive": 0.8,
   "material": { "metallic": 0.5, "roughness": 0.25, "normalStrength": 1.0 },
   "sfx": "hit_glass",

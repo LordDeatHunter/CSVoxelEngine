@@ -76,7 +76,7 @@ internal sealed class ChunkRenderLists
 
     /// <summary>
     /// The <see cref="Renderable"/> subset whose mesh recorded something that gives off particles (<see cref="Chunk.FlamePoints"/>,
-    /// <see cref="Chunk.SpringVents"/>, <see cref="Chunk.HotFluidVents"/>), which <c>AmbientEffects</c> walks. Same
+    /// <see cref="Chunk.SpringVents"/>, <see cref="Chunk.HotFluidVents"/>, <see cref="Chunk.SpikeFaces"/>), which <c>AmbientEffects</c> walks. Same
     /// swap-remove contract (<see cref="Chunk.EmitterRenderIndex"/>), same thread.
     /// </summary>
     public readonly List<Chunk> EmitterChunks = new(256);
@@ -128,7 +128,7 @@ internal sealed class ChunkRenderLists
         Sync(TranslucentRenderable, chunk, TranslucentSlot, chunk.HasTranslucentMesh);
         Sync(EmitterChunks, chunk, EmitterSlot,
             chunk.FlamePoints != null || chunk.SpringVents != null || chunk.SprayVents != null
-            || chunk.HotFluidVents != null);
+            || chunk.HotFluidVents != null || chunk.SpikeFaces != null);
     }
 
     // Where a chunk keeps its index in one of the subset lists, -1 while it is not in it

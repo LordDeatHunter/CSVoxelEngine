@@ -337,6 +337,7 @@ internal static class ChunkMeshBuilder
             (int)chunk.Position.X * Size, chunk.LowerBoundY, (int)chunk.Position.Z * Size, pool, chopDamage, swinging,
             scratch.Vertices, scratch.Indices);
 
+        MeshScratch.Current.SpikeFaces.Clear();
         var casters = greedy && shadowCasters ? ShadowCasterMesh.Begin() : null;
         if (greedy)
             ChunkMesher.EmitGreedyFaces(MeshScratch.Current, padded, paddedState,
@@ -376,6 +377,7 @@ internal static class ChunkMeshBuilder
             FlamePoints = emitter.Flames?.ToArray(), ChestCells = emitter.Chests?.ToArray(),
             PartCells = wheelHubs.Count == 0 ? emitter.PartCells?.ToArray() : [.. emitter.PartCells ?? [], .. wheelHubs],
             LeftOutClusters = greedy && MeshScratch.Current.LeftOutClusters,
+            SpikeFaces = SpikeFace.Sample(MeshScratch.Current.SpikeFaces, ParticleConfig.ShineFacesPerChunk),
         };
     }
 }

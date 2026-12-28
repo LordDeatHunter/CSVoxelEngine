@@ -5,6 +5,7 @@
   "name": "Sapphire Crystal",
   "model": { "parent": "block/cube_all", "textures": { "all": "sapphire_crystal" } },
   "crystals": "sapphire_crystal_spikes",
+  "shine": [212, 228, 255],
   "emissive": 0.8,
   "material": { "metallic": 0.5, "roughness": 0.25, "normalStrength": 1.0 },
   "sfx": "hit_glass",

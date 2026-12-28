@@ -86,6 +86,26 @@ internal static class FaceCluster
     }
 
     /// <summary>
+    /// A random point of the crystals on face <paramref name="f"/> of the world cell, from the cell's own corner: the tip
+    /// of one of the spikes <see cref="Emit"/> grew there or, past <paramref name="tipShare"/>, a point along an edge
+    /// toward a tip.
+    /// </summary>
+    internal static Vector3 SparklePoint(int f, int worldX, int worldY, int worldZ, Random random, float tipShare)
+    {
+        var frame = new ClusterFrame(f);
+        Span<ClusterPiece> pieces = stackalloc ClusterPiece[ClusterGrowth.PiecesMax];
+        var count = ClusterGrowth.Grow(ClusterShape.Spikes, HashOf(worldX, worldY, worldZ, f), pieces);
+        var piece = pieces[random.Next(count)];
+        Span<Vector3> corners = stackalloc Vector3[4];
+        Span<Vector2> uvs = stackalloc Vector2[4];
+        // The last facets of a spike reach its tip
+        var tip = random.NextSingle() < tipShare;
+        piece.Facet(tip ? piece.FacetCount - 1 : random.Next(piece.FacetCount), corners, uvs);
+        var along = tip ? 1f : MathUtils.Lerp(SurfaceShadingConfig.CrystalShoulderShare * 0.6f, 1f, random.NextSingle());
+        return frame.Position(Vector3.Lerp(corners[0], corners[3], along));
+    }
+
+    /// <summary>
     /// The clusters of the block's item (icon, drop, hand), on all six sides of its cell. Spikes are shorter than the
     /// world's by <see cref="SurfaceShadingConfig.CrystalItemScale"/>, rocks are low enough as they are. Opposite sides
     /// grow the same cluster, so the shape spins about the middle of its cube.

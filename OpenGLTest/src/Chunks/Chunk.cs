@@ -792,6 +792,10 @@ public class Chunk : IDisposable
     /// </summary>
     public Vector3[]? FlamePoints { get; private set; }
 
+    /// <summary>A sample of the crystal faces of the last applied mesh (<see cref="Meshing.ChunkMeshData.SpikeFaces"/>),
+    /// or null when there are none. Main thread only. A headless server never sets it, since it draws no sparkle.</summary>
+    public uint[]? SpikeFaces { get; private set; }
+
     /// <summary>
     /// Local <see cref="Idx"/> indices of the chest cells of the last applied mesh, or null when there are none.
     /// The chunk mesh holds no chest geometry; the chest pass draws each from the shared chest model. Main thread
@@ -846,6 +850,7 @@ public class Chunk : IDisposable
         SpringVents = meshData.SpringVents;
         SprayVents = meshData.SprayVents;
         FlamePoints = meshData.FlamePoints;
+        SpikeFaces = meshData.SpikeFaces;
         ChestCells = meshData.ChestCells;
         PartCells = meshData.PartCells;
         _meshedIndex?.Set(this);
