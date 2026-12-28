@@ -70,6 +70,11 @@ public interface IScenarioUi
     /// (down when negative).</summary>
     void Amount(string action, int row, string? text);
 
+    /// <summary>Works the [E] panel at the scripted pointer as a player's hand does: <c>press</c> and <c>release</c> the left
+    /// button (a drag when the pointer moved between them), <c>click</c> it with the keys <paramref name="hold"/> names
+    /// (<c>shift</c>, <c>ctrl</c> or null), or press the number <c>key</c> of hotbar slot <paramref name="slot"/> (0-based).</summary>
+    void PanelInput(string action, string? hold, int slot);
+
     /// <summary>
     /// Drives the waystone screen: <c>open</c> right-clicks the waystone at <paramref name="cell"/> (discovering it),
     /// <c>confirm</c> and <c>rename</c> press the popup's buttons, <c>type</c> types <paramref name="text"/> into the

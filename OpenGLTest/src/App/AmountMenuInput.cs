@@ -52,7 +52,7 @@ internal sealed class AmountMenuInput(RenderManager renderManager, InventoryView
     }
 
     // How many of the popup's item there are now: the chest slot's units (while that slot still holds the item), or the
-    // player's pool of it (a deposit only while a chest is open)
+    // player's pool of it (a deposit only while a chest is open, and in creative as much as ChestInput.Depositable makes)
     private int Available(World world)
     {
         var chestOpen = world.ChestPanel.IsOpen;
@@ -63,7 +63,7 @@ internal sealed class AmountMenuInput(RenderManager renderManager, InventoryView
                 var slot = chest[View.ChestSlot];
                 return !slot.IsEmpty && slot.Instance == null && slot.Id == View.Id ? slot.Count : 0;
             case AmountPurpose.Deposit:
-                return chestOpen ? world.Inventory.CountFor(View.Id) : 0;
+                return chestOpen ? panel.Chest.Depositable(world, View.Id) : 0;
             default:
                 return world.Inventory.CountFor(View.Id);
         }
