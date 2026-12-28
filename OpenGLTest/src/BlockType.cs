@@ -1079,6 +1079,9 @@ public sealed record BlockType
     /// <summary>Whether a petrified thing in this fluid turns back (<c>flow.restores</c>, see <see cref="Restores"/>).</summary>
     public bool FluidRestores { get; init; }
 
+    /// <summary>The waves on the shores of this fluid (<c>flow.waves</c>), or null for none.</summary>
+    public Effects.Water.Shores.ShoreProfile? Waves { get; init; }
+
     /// <summary>How the block swallows a body (<c>mire</c>), or null for ordinary ground; see <see cref="MireOf"/>.</summary>
     public MireProfile? Mire { get; init; }
 

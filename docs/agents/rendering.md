@@ -1090,6 +1090,23 @@ drawn by one more call of the sprite particles' renderer. Each client derives it
 or the wire. A 49-wide, 16-high fall at the cap costs about 0.5 ms a frame on a T1000. `FoamFeetTests`,
 `visual-examples/waterfall-foam.json`.
 
+**Shore waves.** One definition of where the shores are and when each wave comes, for everything drawn there (the fluid, what
+spills, the ground). *Where*: `ShoreField` (`Effects/Water/Shores/`, GL-free) maps the 256x256 columns round the eye, a tile a
+chunk column, wrapping by x and z. It finds the still surface of each column nearest the eye's height in the drawn chunks (`Scan`),
+and `ShoreSolver` works out from the surfaces within 20 blocks, so tiles agree at their borders: the distance to the edge (above 0
+on the fluid, under 0 on land), the strength (none in ponds under about 9 blocks across, channels, or beside flowing fluid; whole
+from about 15), and the spill (whether the land there is level with the surface and reached over level land). `ChunkManager.ChunkMeshed`
+marks a tile for a new look, so edits show within moments; `ShoreConfig.BudgetMs` bounds the work a frame. `ShorePass` holds
+the two textures (`uShoreMap` and `uShoreLevel`, units 15 and 16, bound once) and the uniforms. *When*: the shore block of
+test-vertex.glsl and test-fragment.glsl (byte-identical). `Shore s = ShoreAt(p.xz)` gives the distance, strength (0: nothing to do;
+the fade at `ShoreConfig.FadeFarBlocks` is in it), spill, surface row and fluid number at a point; compare the row with the
+fragment's own height (`abs(fWorldPos.y - s.level - 1.0) < 0.7`), as the map holds one surface a column.
+`ShoreWave w = ShoreWaveAt(s, p.xz, 0.0)` gives the running wave: a point has it over it while `s.dist > w.front`;
+`w.reach` is how far in it gets, `w.age` the seconds since it was back at the edge. With `1.0` for the last argument it is the wave
+before, whose `reach` and `age` tell how long ago a point was wet. Timing and strength vary along the shore and from wave to wave, and
+rain and storms swell them (`uShoreSwell`). The clock is the lighting clock, so players see the same waves. A fluid gets waves by
+`flow.waves` in its block's JSON (`ShoreProfile`), up to 8 fluids. `ShoreSolverTests`, `visual-examples/shore-waves.json`.
+
 **Fraying falls.** A fluid with `flow.frays` (`skyfall`, the falls over the rims of the sky islands) thins on its way down until
 nothing is left. A falling cell's level bits say how thin it is; `FluidEmitter` draws its sides alone, packs that cell's
 thinness into the upper corners and the next cell's into the lower ones (`Vertex.EncodeWaterVeil`: bit 15 of the flow code, read

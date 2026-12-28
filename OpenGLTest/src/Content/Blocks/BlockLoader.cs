@@ -327,6 +327,7 @@ internal static class BlockLoader
             FluidFrays = definition.Flow?.Frays ?? false,
             FluidStill = definition.Flow?.Still ?? false,
             FluidRestores = definition.Flow?.Restores ?? false,
+            Waves = BlockFieldRules.ParseWaves(definition.Flow?.Waves, path),
             Mire = mire,
             EyeFog = flowTuning.EyeFog ?? mire?.Murk,
             OnBreak = onBreak,

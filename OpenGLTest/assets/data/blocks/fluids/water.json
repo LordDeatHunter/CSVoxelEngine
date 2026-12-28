@@ -5,6 +5,10 @@
   "spritesheet": { "texture": "water_still", "cols": 8, "rows": 4, "frames": 32, "fps": 8, "span": 4 },
   "fluid": true,
   "freezesTo": "ice",
+  // The waves on the shores of a lake or the sea
+  "flow": {
+    "waves": { "every": 7.5, "from": 4.5, "approach": 3.4, "reach": 1.35, "wash": 3.7, "height": 0.15, "foam": 1 }
+  },
   "renderer": "fluid",
   "hardness": 0,
   "solid": false,
