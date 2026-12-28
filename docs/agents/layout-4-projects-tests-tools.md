@@ -151,6 +151,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window), only 
   UI/                          # the inventory's moves and rooms, settings, menus, the guide's discoveries, waystones, waypoints
   VisualTest/                  # every shipped visual scenario parses
   Weather/                     # weather
+  Whips/                       # a whip's drawn lash against its range
   WorldGen/                    # determinism, chunk seams, stamp gates, the Legacy profiles frozen against LegacyEa201Identity.csv and
                                #   Sky/LegacySkyIdentity.csv, one folder per feature as in src; RingFillProbe, WorldgenCostProbe
 USER_TODO.md                          # placeholder art list: every stand-in asset an agent added, its generator and

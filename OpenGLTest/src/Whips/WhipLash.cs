@@ -35,17 +35,20 @@ internal sealed class WhipLash
         _phase = model.Whip.Phase;
         var sprite = HeldItemPose.SpriteMatrix(model, held, eye, yawDeg, pitchDeg, backOffset);
         var fist = model.GetHandAnchorMatrix(eye, yawDeg, backOffset, pitchDeg).Translation;
-        return Chain.Update(deltaTime, model.Whip, Whip, HoldOf(held, sprite, fist, eye, model.DrawnBodyYaw(yawDeg)),
-            End.Point, chunks);
+        return Chain.Update(deltaTime, model.Whip, Whip, HoldOf(held, sprite, fist, eye, model.DrawnBodyYaw(yawDeg),
+            backOffset / PlayerModel.FirstPersonBodyBack), End.Tip, chunks);
     }
 
     /// <summary>How the whip <paramref name="held"/>, drawn with <paramref name="sprite"/>, is held by a fist at
-    /// <paramref name="fist"/> of a body facing <paramref name="bodyYawDeg"/>.</summary>
-    public static WhipHold HoldOf(Item held, in Matrix4x4 sprite, Vector3 fist, Vector3 eye, float bodyYawDeg)
+    /// <paramref name="fist"/> of a body facing <paramref name="bodyYawDeg"/>, seen through its own eyes by the share
+    /// <paramref name="firstPerson"/>.</summary>
+    public static WhipHold HoldOf(Item held, in Matrix4x4 sprite, Vector3 fist, Vector3 eye, float bodyYawDeg,
+        float firstPerson)
     {
         var facing = Vector3Utils.FromYawPitch(bodyYawDeg, 0f);
         var root = held.HeldModel is { } handle ? Vector3.Transform(handle.TipInSpriteSpace, sprite) : fist;
         var way = Vector3.TransformNormal(new Vector3(1f, 1f, 0f), sprite);
-        return new WhipHold(fist, root, way.LengthSquared() > 1e-8f ? Vector3.Normalize(way) : facing, facing, eye);
+        return new WhipHold(fist, root, way.LengthSquared() > 1e-8f ? Vector3.Normalize(way) : facing, facing, eye,
+            MathUtils.Clamp01(firstPerson));
     }
 }

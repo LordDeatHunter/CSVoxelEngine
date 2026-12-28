@@ -19,7 +19,7 @@ internal static class WhipShape
     private const float Overlap = 0.45f;
 
     // Knots and tips are authored at the handle's own scale, which a hand holds at half its size
-    private const float FittingScale = HeldItemPose.HeldItemScale;
+    internal const float FittingScale = HeldItemPose.HeldItemScale;
 
     /// <summary>Fills <paramref name="pieces"/> with what the lash of <paramref name="whip"/> along
     /// <paramref name="points"/> is drawn as for an eye at <paramref name="viewer"/>, one kind of piece after the

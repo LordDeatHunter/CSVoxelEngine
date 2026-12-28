@@ -53,6 +53,9 @@ internal sealed class ShoulderRig
     internal Vector3 ViewDirection => _shoulderViewDir.NormalizeSafeOr(_owner.GetForwardVector(), 1e-8f);
     // A scenario's side framing looks across the player, who still aims along its own look
     internal Vector3 AimViewDirection => _testFraming != null ? _owner.GetForwardVector() : ViewDirection;
+    // The ray the crosshair rests on, from where it leaves: the camera's own but for a scenario's side framing
+    internal (Vector3 From, Vector3 Way) CrosshairRay =>
+        _testFraming != null ? (_owner.AimEye, AimViewDirection) : (RenderEye, ViewDirection);
     internal Vector3 LastAimDirection { get; private set; } = -Vector3.UnitZ;
     internal float ShoulderBlendT { get; set; }
     internal float OrbitPlayerYaw { get; set; }
