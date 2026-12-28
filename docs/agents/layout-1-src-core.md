@@ -560,6 +560,7 @@ OpenGLTest/
                                #   glass, wet albedo, lava, oil), biome tint palette, LOD sky exposure, leaf sway
       DesertConfig.cs          # the desert life zones (life field, dead/lively ramps), dune ridges, red ground, lively cover and skeletons
       OilPoolConfig.cs         # the desert oil pools: cell, chance, clearances, the bowl's shape, the tar stain and rim dressing
+      LavaBubbleConfig.cs      # the lava's bubbles: how often, how big, how long, their drops and their sound
       MireConfig.cs            # ground a body sinks into: the calm share, climb, jump and drag, drops, its sounds and clods
       MirePitConfig.cs         # the natural quicksand and deep mud pits: chances by biome, size, depth, clearances, finds
       SaltFlatConfig.cs        # the desert salt flats: cell, chance, the pan's size and bank, the share of columns with a lithium crust

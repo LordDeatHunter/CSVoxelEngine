@@ -56,17 +56,3 @@ internal struct LavaBubble
         return progress is > 0f and < 1f;
     }
 }
-
-/// <summary>A bubble's dome at one moment: its half width and height in blocks, how hard its skin strains and how far it
-/// has torn open (both 0..1).</summary>
-internal readonly record struct LavaDome(float Width, float Height, float Strain, float Torn);
-
-/// <summary>A drop of lava a burst flung, gone when it falls back to the surface it came from.</summary>
-internal struct LavaDrop
-{
-    public Vector3 Position;
-    public Vector3 Velocity;
-    public float Size;
-    public float Seed;
-    public float FloorY;
-}

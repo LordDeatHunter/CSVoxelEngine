@@ -3,14 +3,6 @@ using System.Runtime.InteropServices;
 
 namespace VoxelEngine.Particles.LavaBubbles;
 
-/// <summary>What one instance of the bubble mesh is; the numbers are <c>lava-bubble-vertex.glsl</c>'s <c>fKind</c>.</summary>
-internal enum LavaBubblePart
-{
-    Dome = 0,
-    Ring = 1,
-    Drop = 2,
-}
-
 /// <summary>One dome, ring or drop as the instance attributes of <c>lava-bubble-vertex.glsl</c> take it.</summary>
 /// <param name="Place">Its place in the world (a dome's and a ring's on the still surface) and its radius.</param>
 /// <param name="Shape">A dome's height, strain and torn share; a ring's progress in z; then the part.</param>
