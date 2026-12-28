@@ -76,6 +76,19 @@ internal sealed class EatingPose
             scale * (1f - 0.32f * Weight), Vector3.Lerp(restGrip, grip, Weight));
     }
 
+    /// <summary>A bucket carried by its bail (<paramref name="hung"/>, <see cref="HeldItemPose.BailMatrix"/>) brought to the
+    /// mouth of a drinker facing <paramref name="yawDeg"/>: the pail rises into the hand and tips its rim toward the face.</summary>
+    internal Matrix4x4 Raised(in Matrix4x4 hung, float yawDeg)
+    {
+        if (Weight <= 0f) return hung;
+        var bail = Vector3.Transform(new Vector3(0f, HeldItemPose.BailHeight, 0f), hung);
+        var drop = bail.Y - hung.Translation.Y;
+        var toFace = -Vector3Utils.FromYawPitch(yawDeg, 0f);
+        return hung * Matrix4x4.CreateTranslation(-hung.Translation) * Matrix4x4.CreateScale(1f - 0.32f * Weight)
+            * Matrix4x4.CreateFromAxisAngle(Vector3.Cross(Vector3.UnitY, toFace), TipAngle * Tip)
+            * Matrix4x4.CreateTranslation(bail - new Vector3(0f, drop * (1f - Weight), 0f));
+    }
+
     internal void EmitBites(PlayerModel player, ushort main, ushort off, Vector3 eye, float yaw, float pitch,
         float back, BlockDebrisSystem debris, WorldSounds sounds, bool local)
     {

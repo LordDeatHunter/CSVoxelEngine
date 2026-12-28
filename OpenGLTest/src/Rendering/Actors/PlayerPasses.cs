@@ -256,7 +256,7 @@ internal sealed class PlayerPasses : IDisposable
         var model = HeldItemPose.SpriteMatrix(remote.Model, item, remote.Eye, remote.Yaw, remote.Pitch, 0f, offhand);
         var crucible = !offhand && item is CrucibleItem;
         var lip = Vector3.Zero;
-        if (crucible) model = PourPose.Tipped(model, remote.Model.PourTarget, remote.Model.Pour.Tip(), out lip);
+        if (crucible) model = PourPose.Tipped(model, remote.Model.PourTarget, remote.Model.Pour.Tip(), out lip, item.HangsInHand);
         // A clock or compass in another player's hand shows its own moment too
         var frame = item.FluidLayer != null
             ? LookOf(item, offhand ? (remote.OffhandMolten, remote.OffhandFill) : (remote.HeldMolten, remote.HeldFill))
@@ -415,12 +415,12 @@ internal sealed class PlayerPasses : IDisposable
                 camera.Pitch, backOffset, offhand);
             var crucible = !offhand && type is CrucibleItem;
             var lip = Vector3.Zero;
-            if (crucible) model = PourPose.Tipped(model, player.PourTarget, player.Pour.Tip(), out lip);
+            if (crucible) model = PourPose.Tipped(model, player.PourTarget, player.Pour.Tip(), out lip, type.HangsInHand);
             if (!DrawItemSprite(type, frame, model, viewProj, light, inHand: true, player.BlossomOpen)) return;
             if (crucible) DrawCrucibleContents(player, type, model, lip, LocalCrucible, viewProj);
             // An offhand vessel stands upright, its pool rising as a tap fills it
             if (offhand && type is CrucibleItem && ShowsPool(type))
-                DrawPool(model, LocalOffhandCrucible, 1f, viewProj);
+                DrawPool(type, model, LocalOffhandCrucible, 1f, viewProj);
             if (type.Bow is { } bow)
                 DrawBowString(player, bow, model, camera.Position, camera.PlayerYaw, camera.Pitch, backOffset, viewProj,
                     light);
@@ -455,7 +455,7 @@ internal sealed class PlayerPasses : IDisposable
     {
         _owner.BindWorldTextures();
         if (ShowsPool(vessel))
-            DrawPool(bowl, contents, 1f - MathUtils.SmoothStep(0f, PoolFadeTip, player.Pour.Tip()), viewProj);
+            DrawPool(vessel, bowl, contents, 1f - MathUtils.SmoothStep(0f, PoolFadeTip, player.Pour.Tip()), viewProj);
         var share = player.Pour.Stream();
         if (share <= 0f) return;
         var target = player.PourTarget;
@@ -465,8 +465,8 @@ internal sealed class PlayerPasses : IDisposable
         _owner.SetDrawAlpha(1f);
     }
 
-    // A bucket shows what it holds in its sprite; a crucible's bowl shows a pool
-    private static bool ShowsPool(Item vessel) => vessel.FluidLayer == null;
+    // A vessel carried as its model shows what it holds as a pool, one carried as a sprite in its fluid layer
+    private static bool ShowsPool(Item vessel) => vessel.HandModel != null || vessel.FluidLayer == null;
 
     // The sprite of a bucket holding those contents; one full of a world fluid has a single look
     private static int LookOf(Item bucket, (byte Material, float Fill01) contents) =>
@@ -474,11 +474,12 @@ internal sealed class PlayerPasses : IDisposable
 
     // The pool in a held bowl whose model matrix is bowl: its floor center half a block under the model's center
     // (Primitives.CreateBlockModel centers the cell)
-    private void DrawPool(in Matrix4x4 bowl, (byte Material, float Fill01) contents, float alpha, in Matrix4x4 viewProj)
+    private void DrawPool(Item vessel, in Matrix4x4 bowl, (byte Material, float Fill01) contents, float alpha, in Matrix4x4 viewProj)
     {
         _owner.BindWorldTextures();
         var floor = Matrix4x4.CreateTranslation(0f, -0.5f, 0f) * bowl;
-        _owner.Stations.DrawCruciblePool(floor, contents.Fill01, contents.Material, alpha, viewProj);
+        _owner.Stations.DrawCruciblePool(floor, contents.Fill01, contents.Material, alpha, viewProj,
+            vessel.HangsInHand ? PoolBowl.Bucket : PoolBowl.Crucible);
         _owner.SetDrawAlpha(1f);
     }
 

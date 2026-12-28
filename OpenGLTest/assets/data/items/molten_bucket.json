@@ -5,6 +5,7 @@
   "name": "Bucket of Molten Metal",
   "description": "Hold right-click over a fired mold to pour. Crouch and right-click to set it down.",
   "standsAs": "block/bucket_stand_molten",
+  "hangsInHand": true,
   "texture": "assets/textures/items/iron_bucket.png",
   "fluidLayer": { "liquid": "copper" },
   "emissive": 0.6,

@@ -24,6 +24,15 @@ public static class HeldItemPose
     internal const float HeldBlockScale = 0.38f;
     internal static readonly Vector3 HeldBlockGrip = new(0.08f, 0.10f, -0.02f);
 
+    // A bucket's size in the hand, where its bail (models/block/bucket.json) is over the model's center, and where
+    // the fingers hold it
+    private const float HeldBucketScale = 0.5f;
+    internal const float BailHeight = 14f / 16f - 0.5f;
+    private static readonly Vector3 BailGrip = new(0f, 0.02f, -0.04f);
+
+    // How far a bucket is brought into the first-person view: right (left of the fist when negative), up and forward
+    private static readonly Vector3 BucketViewShift = new(-0.07f, 0.22f, 0.08f);
+
     /// <summary>
     /// The held-item model matrix: uniform scale, the item's display transform, the grip nudge,
     /// then the hand anchor. Shared by the game's held item and DevStudio so the
@@ -57,6 +66,13 @@ public static class HeldItemPose
         }
         var hand = offhand ? player.GetOffhandAnchorMatrix(eye, yawDeg, backOffset, pitchDeg)
             : player.GetHandAnchorMatrix(eye, yawDeg, backOffset, pitchDeg);
+        if (type.HangsInHand)
+        {
+            // A drink takes it back into the fist, which brings it to the mouth
+            var drinks = type.UsePose == Content.Blocks.UsePose.Drink && player.ArmsSwapped == offhand;
+            var hung = BailMatrix(hand, yawDeg, pitchDeg, backOffset * (drinks ? 1f - player.Eating.Weight : 1f), offhand);
+            return drinks ? player.Eating.Raised(hung, yawDeg) : hung;
+        }
         var swing = offhand ? Vector3.Zero : player.HeldItemRotationOffset;
         var sprite = SpriteSpace(player, type, offhand);
         if (player.Eating.Weight > 0f && player.ArmsSwapped == offhand
@@ -202,6 +218,21 @@ public static class HeldItemPose
         return Matrix4x4.CreateTranslation(0f, -.5f, 0f) * Matrix4x4.CreateScale(scale)
             * Matrix4x4.CreateRotationZ(LanternConfig.HangTilt * side)
             * Matrix4x4.CreateRotationY(-MathUtils.ToRadians(yawDeg + 90f)) * Matrix4x4.CreateTranslation(grip);
+    }
+
+    /// <summary>The matrix of a bucket (its block model, centered on the origin) in <paramref name="hand"/>: upright below
+    /// the fist that grips its bail, whatever the wrist does, turned with the body. In first person it would hang out of
+    /// view behind that fist, so there it is held up beside it (<see cref="BucketViewShift"/>).</summary>
+    internal static Matrix4x4 BailMatrix(Matrix4x4 hand, float yawDeg, float pitchDeg, float backOffset, bool offhand)
+    {
+        var side = offhand ? -1f : 1f;
+        var aim = Vector3Utils.FromYawPitch(yawDeg, pitchDeg);
+        var (right, up) = BowString.ViewAxes(aim);
+        var firstPerson = MathUtils.Clamp01(backOffset / PlayerModel.FirstPersonBodyBack);
+        var shift = (right * (BucketViewShift.X * side) + up * BucketViewShift.Y + aim * BucketViewShift.Z) * firstPerson;
+        return Matrix4x4.CreateTranslation(0f, -BailHeight, 0f) * Matrix4x4.CreateScale(HeldBucketScale)
+            * Matrix4x4.CreateRotationY(-MathUtils.ToRadians(yawDeg + 90f))
+            * Matrix4x4.CreateTranslation(shift + Vector3.Transform(new Vector3(BailGrip.X * side, BailGrip.Y, BailGrip.Z), hand));
     }
 
     /// <summary>

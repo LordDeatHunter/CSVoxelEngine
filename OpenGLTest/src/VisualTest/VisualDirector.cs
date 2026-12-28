@@ -463,11 +463,13 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 var chunk = chunks.ChunkAt((int)cell.X, (int)cell.Y, (int)cell.Z)
                     ?? throw new InvalidOperationException($"Step {_step + 1} sets {cell}, which is not in a loaded chunk.");
                 // "air" clears the cell whatever stands there; a block only goes into a cell a placement may take
+                var placed = true;
                 if (step.Block == "air")
                     chunk.RemoveBlockAt(cell, chunks);
                 else
-                    chunk.PlaceBlockAt(cell, ContentRegistry.Require(step.Block!), chunks, (byte)step.State);
-                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} setblock {step.Block} at {cell}");
+                    placed = chunk.PlaceBlockAt(cell, ContentRegistry.Require(step.Block!), chunks, (byte)step.State);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} setblock {step.Block} at {cell}"
+                              + (placed ? "" : ": REFUSED, the cell is taken (set it to air first)"));
                 Advance();
                 break;
             }

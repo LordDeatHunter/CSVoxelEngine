@@ -154,6 +154,9 @@ internal static class ItemLoader
             if (definition.ModelInHand && (string.IsNullOrWhiteSpace(definition.Model) || heldModel != null))
                 throw new InvalidOperationException(
                     $"Item '{path}' sets modelInHand, which needs a model and no heldModel.");
+            if (definition.HangsInHand && (definition.StandsAs == null || definition.ModelInHand || heldModel != null))
+                throw new InvalidOperationException(
+                    $"Item '{path}' sets hangsInHand, which needs a standsAs and neither modelInHand nor a heldModel.");
 
             var sheet = ParseSpritesheet(definition.Spritesheet, path);
             var display = ParseDisplay(definition.Display, path);
@@ -298,6 +301,7 @@ internal static class ItemLoader
                 SpriteInHand: definition.SpriteInHand,
                 ModelOnlyInHand: definition.ModelOnlyInHand,
                 ModelInHand: definition.ModelInHand,
+                HangsInHand: definition.HangsInHand,
                 // A bucket turns into its empty self, which only an item with an instance can
                 Single: definition.Single || definition.Holds != null,
                 Rail: ParseRail(definition.Rail, path),

@@ -431,7 +431,10 @@ public sealed class DebugSceneRenderer : IDisposable
                 model = HeldItemPose.BowMatrix(player, bow, model, hand, eyePos, bodyYaw, bodyPitch, backOffset, offhand);
             // A crucible is carried level and tipped by its pour, as the game draws it (no stream without a world)
             if (!offhand && type is CrucibleItem)
-                model = PourPose.Tipped(model, player.PourTarget, player.Pour.Tip(), out _);
+                model = PourPose.Tipped(model, player.PourTarget, player.Pour.Tip(), out _, type.HangsInHand);
+            // A bucket hangs from the fist by its bail, whatever its display says
+            if (type.HangsInHand)
+                model = HeldItemPose.SpriteMatrix(player, type, eyePos, bodyYaw, bodyPitch, backOffset, offhand);
             // The open book lies on the hand before the reader, as the game draws it (its page ink needs a world)
             if (HeldBook.IsAny(type))
                 model = BookPose.MeshMatrix(player.Book.Frame(eyePos, bodyYaw, bodyPitch));

@@ -86,25 +86,30 @@ internal sealed class PourPose
         LimbFrames.Blend(ref fore, solvedFore, weight);
     }
 
+    // The bucket's rim (models/block/bucket.json): its height and how far its outer edge is from the middle
+    private const float BucketRimY = 9.5f / 16f;
+    private const float BucketOuterHalf = 4.5f / 16f;
+
     /// <summary>
     /// The held crucible's matrix <paramref name="held"/> (its bowl model, centered on the origin in model space like a
     /// held block) as it is carried: level, whatever the wrist's or the first-person view's pitch, so the metal lies flat
     /// in it (only its turn about the vertical and its place are kept), then tipped by <paramref name="tip"/> (0..1)
     /// toward <paramref name="target"/>: the bowl turns about its bottom, where it rests in the palm, so it stays in the
     /// hand while its mouth comes over and down toward the mold. <paramref name="lip"/> is the lip that faces the target,
-    /// in the world, where the stream starts.
+    /// in the world, where the stream starts. A bucket (<paramref name="hangs"/>, <see cref="Item.HangsInHand"/>) already
+    /// hangs level from the fist and turns about its bail instead.
     /// </summary>
-    internal static Matrix4x4 Tipped(in Matrix4x4 held, Vector3 target, float tip, out Vector3 lip)
+    internal static Matrix4x4 Tipped(in Matrix4x4 held, Vector3 target, float tip, out Vector3 lip, bool hangs = false)
     {
         var level = Leveled(held, out var facing);
-        var palm = Vector3.Transform(new Vector3(0f, -0.5f, 0f), level);
+        var palm = Vector3.Transform(new Vector3(0f, hangs ? HeldItemPose.BailHeight : -0.5f, 0f), level);
 
         // The rim's center, and the model's scale in the world, read off the level matrix
-        var rim = Vector3.Transform(new Vector3(0f, KilnRenderer.CrucibleTopY - 0.5f, 0f), level);
+        var rim = Vector3.Transform(new Vector3(0f, (hangs ? BucketRimY : KilnRenderer.CrucibleTopY) - 0.5f, 0f), level);
         var scale = Vector3.TransformNormal(Vector3.UnitX, level).Length();
         var toward = new Vector3(target.X - rim.X, 0f, target.Z - rim.Z);
         toward = toward.LengthSquared() > 1e-8f ? Vector3.Normalize(toward) : facing;
-        lip = rim + toward * (KilnRenderer.CrucibleOuterHalf * scale);
+        lip = rim + toward * ((hangs ? BucketOuterHalf : KilnRenderer.CrucibleOuterHalf) * scale);
         if (tip <= 0f) return level;
 
         // Turning about up x toward carries the bowl's top over toward the target, about the palm

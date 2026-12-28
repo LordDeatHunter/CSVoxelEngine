@@ -27,7 +27,7 @@ public class ItemMeshCache : IDisposable
     private readonly Dictionary<ushort, (Mesh Mesh, uint Texture)> _throwModels = new();
     // The held models with a blossom, taken apart: the stem and each petal, sharing the whole model's skin
     private readonly Dictionary<ushort, (Mesh Stem, Mesh[] Petals)> _blossoms = new();
-    // The block models of the items carried as one (Item.ModelInHand), which sample the block atlas
+    // The block models of the items carried as one (Item.HandModel), which sample the block atlas
     private readonly Dictionary<ushort, Mesh> _blockModels = new();
     private readonly uint _blockAtlas;
     // The emissive masks this cache uploaded beside its glowing items' textures (RegisterGlow)
@@ -39,7 +39,7 @@ public class ItemMeshCache : IDisposable
     /// item meshes drawn in the lit (tonemapped) world; the UI reads <see cref="IsSrgb"/> to
     /// re-encode them for the gamma framebuffer.</param>
     /// <param name="blockAtlas">The block texture array a block model samples, which <see cref="TryGetShape"/> hands
-    /// back for an item carried as its block model (<see cref="Item.ModelInHand"/>); 0 where nothing draws one in a
+    /// back for an item carried as a block model (<see cref="Item.HandModel"/>); 0 where nothing draws one in a
     /// hand (the UI's icons), which keeps such an item its sprite.</param>
     public ItemMeshCache(GL gl, bool srgb = false, uint blockAtlas = 0)
     {
@@ -71,12 +71,12 @@ public class ItemMeshCache : IDisposable
     /// that model's skin when it has one, otherwise the sprite of <see cref="TryGetFrame"/>. Icons and the
     /// flat sprites lying in stations keep asking for the sprite, and so does the copy <paramref name="inHand"/>
     /// (carried in a player's hand) of an item that keeps its sprite there (<see cref="Item.DrawnAsModel"/>). The
-    /// copy in hand of an item carried as its block model (<see cref="Item.ModelInHand"/>) is that model, centered on
+    /// copy in hand of an item carried as a block model (<see cref="Item.HandModel"/>) is that model, centered on
     /// the origin like the sprite, with the block atlas as its texture.
     /// </summary>
     public bool TryGetShape(ushort itemId, out Mesh mesh, out uint texture, int frame = 0, bool inHand = false)
     {
-        if (inHand && _blockAtlas != 0 && ItemRegistry.TryGet(itemId) is { ModelInHand: true, BakedModel: { } baked })
+        if (inHand && _blockAtlas != 0 && ItemRegistry.TryGet(itemId)?.HandModel is { } baked)
         {
             if (!_blockModels.TryGetValue(itemId, out mesh!))
                 _blockModels[itemId] = mesh = Primitives.CreateBlockModel(_gl, baked);

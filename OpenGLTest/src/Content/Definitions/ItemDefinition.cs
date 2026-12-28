@@ -733,6 +733,12 @@ public sealed class ItemDefinition
     /// </summary>
     public bool ModelInHand { get; set; }
 
+    /// <summary>
+    /// With a <see cref="StandsAs"/>: the copy carried in a player's hand is the block it stands as, hung upright from
+    /// the fist by its bail (every bucket). Not with <see cref="ModelInHand"/> or a <see cref="HeldModel"/>.
+    /// </summary>
+    public bool HangsInHand { get; set; }
+
     /// <summary>Carried one to a slot, apart from its kind, instead of stacking (<see cref="Items.Item.Single"/>).</summary>
     public bool Single { get; set; }
 
