@@ -101,14 +101,12 @@ public static class WaspConfig
     public const int HomeDangerTier = 3;
     public const int HomeCaveTier = 3;
 
-    // --- The buzz: the locusts' clip at a wasp's pitch, played again each BuzzGapSeconds for the BuzzVoices nearest
-    // wasps within BuzzRangeBlocks; an angry one is louder and higher. ---
-    public const float BuzzGapSeconds = 1.05f;
+    // --- The buzz (WaspBuzz): a loop held round every wasp, heard out to BuzzRangeBlocks at BuzzVolume; one that is after
+    // somebody has a harsher loop of its own, at AngryBuzzVolume. The wings beat faster the harder it flies: the pitch goes
+    // from BuzzHoverPitch, hanging in the air, over 1 at CruiseSpeed to BuzzDivePitch in a dive. ---
     public const float BuzzRangeBlocks = 22f;
-    public const int BuzzVoices = 3;
-    public const float BuzzPitch = 0.72f;
-    public const float BuzzVolume = 0.22f;
-    public const float AngryBuzzPitch = 0.92f;
-    public const float AngryBuzzVolume = 0.5f;
-    public const float BuzzPitchSpread = 0.05f;
+    public const float BuzzVolume = 0.55f;
+    public const float AngryBuzzVolume = 1f;
+    public const float BuzzHoverPitch = 0.94f;
+    public const float BuzzDivePitch = 1.3f;
 }

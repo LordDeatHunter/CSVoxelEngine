@@ -117,19 +117,20 @@ internal sealed unsafe class SpatialVoices : IDisposable
 
     /// <summary>Plays <paramref name="buffer"/> over and over on a voice of its own until <see cref="StopLoop"/>. Returns
     /// that voice, or -1 when none can be had.</summary>
-    public int StartLoop(uint buffer, Vector3 position, float gain)
+    public int StartLoop(uint buffer, Vector3 position, float gain, float pitch)
     {
         if (_disposed || PickVoice() is not (>= 0 and var voice)) return -1;
-        Start(voice, buffer, position, gain, 1f, loop: true);
+        Start(voice, buffer, position, gain, pitch, loop: true);
         return voice;
     }
 
-    /// <summary>Moves a running loop and sets its loudness.</summary>
-    public void SetLoop(int voice, Vector3 position, float gain)
+    /// <summary>Moves a running loop and sets its loudness and pitch.</summary>
+    public void SetLoop(int voice, Vector3 position, float gain, float pitch)
     {
         if (_disposed || !_looping[voice]) return;
         _al.SetSourceProperty(_sources[voice], SourceVector3.Position, position.X, position.Y, position.Z);
         _al.SetSourceProperty(_sources[voice], SourceFloat.Gain, MathUtils.Clamp01(gain));
+        _al.SetSourceProperty(_sources[voice], SourceFloat.Pitch, pitch);
     }
 
     /// <summary>Ends a loop and gives its voice back.</summary>

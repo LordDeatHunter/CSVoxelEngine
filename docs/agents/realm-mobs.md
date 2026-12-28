@@ -837,7 +837,8 @@ one collision box.
 
 **Voices** go out from the side that simulates (`Animal.Voice`, taken by `WildlifeManager`), so every client hears them:
 `jungle_raptor_call`, `pterodactyl_call`, `pterodactyl_dive`, `triceratops_roar`; only the triceratops' `triceratops_ambient` is each
-client's own (`WildlifeCallSet`). They are synthesized in `tools/sfx-patches`.
+client's own (`WildlifeCallSet`). They are synthesized in `tools/sfx-patches`: the triceratops' cry, hurt and death are its roar's
+voice (a cattle low with grunts in it), the T-rex is a crocodile and never holds a note (`croc`, `torn` in `make_patches.py`).
 
 **Spawns** (`Simulation/Dinosaurs/DinosaurSpawns`, `DinosaurSpawnConfig`): a share of the underground wildlife turns looks for open,
 level, dry floor out of everybody's sight (`SpawnTries` columns of the land itself, whose floor `UnderJungleLand.ColumnAt` knows, each
