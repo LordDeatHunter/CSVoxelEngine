@@ -502,6 +502,15 @@ public static class SfxLibrary
     /// <summary>Group played when a forest ent's crown is shaken or loses its leaves.</summary>
     public const string EntRustleGroup = "ent_rustle";
 
+    /// <summary>A planted ent shoots up out of the ground: soil heaving, wood growing under strain, leaves unfolding.</summary>
+    public const string EntSproutGroup = "ent_sprout";
+
+    /// <summary>A forest ent's roots tear out of the soil.</summary>
+    public const string EntUprootGroup = "ent_uproot";
+
+    /// <summary>A forest ent's whole trunk comes down.</summary>
+    public const string EntToppleGroup = "ent_topple";
+
     /// <summary>Group played when a sandworm roars at the head of its call.</summary>
     public const string WormRoarGroup = "worm_roar";
 

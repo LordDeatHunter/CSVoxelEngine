@@ -736,9 +736,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         PharaohEffects.cs      # the pharaoh's show: his sand, storm and ward, the light of sun and obelisks, the crook's line, curse wisps, a burst,
                                #   jolt and sound per struck mark and cue
         FloorChips.cs          # chips off whatever the floor is made of where a boss's blow lands
-        GardenBossEffects.cs   # the garden bosses' show: ceiling dust, wave chips, a burst, jolt and sound per struck mark and cue
-        GardenBossDeaths.cs    # the show after a garden boss's death: the Old Bloom's dust, the stag's motes, leaves, lights and sounds
-        EntEffects.cs          # the forest ents' show: a sleeper's creak, waking in soil and leaves, a burst, jolt and sound per mark and cue
+        BossWaves.cs           # the chips along the running shockwaves of one boss (garden bosses, forest ent)
+        GardenBossEffects.cs   # the garden bosses' show: ceiling dust, a burst, jolt and sound per struck mark and cue
+        GardenBossDeaths.cs    # the show after a garden boss's death: the Old Bloom's dust, the stag's motes, leaves, lights and sounds;
+                               #   the forest ent's leaves and crumbs
+        EntEffects.cs          # the forest ents' show: a sleeper's creak, waking in soil and leaves, a burst, jolt and sound per mark and cue,
+                               #   the leaves its crown sheds block by block
       Sandworms/               # the sandworm's show (never on a server)
         SandwormEffects.cs     # by phase: the running mound and quake, churned sand, bursts, dust, roars, the falling-in death, and its sounds
         SandwormStandEffects.cs # the stand's: the rise, running sand, fumes and stream, heaves, the bow's crash, the shudder, bubbling venom
@@ -1067,6 +1070,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         FossilMeshes.cs        # a skeleton's meshes: one for each part and one for the whole of it
         EntOakPasses.cs        # the oaks the sleeping forest ents pass for: built on a worker, kept in step with the world and the
                                #   leaf style, drawn for the camera, the near shadow map and the mirror
+        EntOakMeshes.cs        # one oak's meshes on the GPU: wood, leaves, fringe
+        EntOakStages.cs        # one oak growing up or shedding its crown: a mesh a step, built ahead on a worker
         ChestPasses.cs         # the chest draws: the shared chest model's base and lid for every chest cell
                                #   (Chunk.ChestCells), posed by ChestLids, one texture per chest.skin, gold or dimmed under a
                                #   magnifying glass; the entity and near-shadow passes

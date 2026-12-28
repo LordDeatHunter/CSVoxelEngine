@@ -876,8 +876,11 @@ public static class NetFraming
     /// after the Lost Gardens; an older peer would misread the stations behind them.
     /// 269: the T-rex (<see cref="NetEntityKind.TRex"/>) joins the wildlife kinds; an older client would drop it.
     /// 270: the chest move <see cref="Simulation.Chests.ChestMoveKind.CreativeDeposit"/>; an older server would refuse it as
-    /// malformed.</summary>
-    public const int ProtocolVersion = 270;
+    /// malformed.
+    /// 271: the forest ent has three more moves (<see cref="Entities.Ents.EntMove"/>), so its attack count goes round a longer
+    /// list of clips, and a mark kind of its own (<see cref="Entities.GardenMobs.GardenMarkKind.Topple"/>); an older client would
+    /// play the wrong ones.</summary>
+    public const int ProtocolVersion = 271;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

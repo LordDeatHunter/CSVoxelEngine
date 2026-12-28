@@ -69,18 +69,28 @@ public static class ForestEntConfig
     /// them (<c>TELL_TOP</c> in <c>tools/generate-forest-ent-model.py</c>).</summary>
     public const int TellBlocks = 3;
 
-    /// <summary>The oak's crown shrinks into its own between these shares of its waking, and grows out of it again over the
-    /// same stretch of its settling, played backward.</summary>
-    public const float CrownFallFrom = 0.24f;
-    public const float CrownFallTo = 0.6f;
+    /// <summary>The oak's crown comes off it, block by block from the outside in, between these shares of its waking (the last
+    /// of it as its roots tear free), and closes round it again over the same stretch of its settling, played backward.</summary>
+    public const float CrownFallFrom = 0.14f;
+    public const float CrownFallTo = 0.5f;
+
+    /// <summary>In how many steps the crown goes, and the ages an oak shows on its way up from an acorn: a mesh each.</summary>
+    public const int ShedStages = 18;
+    public const int SproutStages = 28;
+    /// <summary>How its age follows the clock as it sprouts: it has most of its crown halfway through its growth, so at an
+    /// even pace (1) it would stand finished half the time.</summary>
+    public const float SproutPace = 1.7f;
+
+    /// <summary>How long one slain in its sleep stands awake before it dies: long enough that a client hears of it.</summary>
+    public const float SlainAsleepSeconds = 0.4f;
 
     /// <summary>Half the edge of the trunk nobody walks through while it sleeps.</summary>
     public const float TrunkHalfExtent = 0.5f;
 
     public const float WalkClipSpeed = 2.4f;
-    public static readonly float[] WalkSpeed = [2.4f, 3.1f];
+    public static readonly float[] WalkSpeed = [2.8f, 3.7f];
     /// <summary>Radians per second it turns.</summary>
-    public static readonly float[] TurnRate = [1.9f, 2.5f];
+    public static readonly float[] TurnRate = [2.1f, 2.9f];
 
     /// <summary>The health share it rages under.</summary>
     public const float RageShare = 0.5f;
@@ -100,16 +110,18 @@ public static class ForestEntConfig
     public const float ResetSeconds = 9f;
     public const float ReturnSeconds = 14f;
 
-    public static readonly float[] AttackGapSeconds = [1.5f, 0.9f];
+    public static readonly float[] AttackGapSeconds = [1.2f, 0.7f];
     /// <summary>It walks no nearer to a fighter than this, and strikes with an arm at one no farther than that.</summary>
     public const float StalkBlocks = 2.4f;
     public const float ArmReach = 5f;
     /// <summary>The most seconds it turns toward its aim before it strikes whatever it faces.</summary>
     public const float SquareSeconds = 1.6f;
+    /// <summary>The same before the arm that follows a raging slam.</summary>
+    public const float FollowUpSquareSeconds = 0.25f;
     /// <summary>A near fighter this far off its heading is stomped at rather than swung at, in degrees.</summary>
     public const float BehindDegrees = 95f;
     /// <summary>Every so many attacks at somebody near is one of its far ones.</summary>
-    public const int NearCycle = 4;
+    public const int NearCycle = 5;
 
     /// <summary>Seconds it goes round what stands in its way, and by how much it turns off for that, in degrees.</summary>
     public const float DetourSeconds = 0.9f;
@@ -130,6 +142,16 @@ public static class ForestEntConfig
     /// <summary>Seconds after its feet come down that the first roots break the ground, and from one stretch to the next.</summary>
     public const float StompRootSeconds = 0.3f;
     public const float StompStepSeconds = 0.18f;
+
+    /// <summary>The strip its trunk falls on, from its feet, and how far somebody may stand for it to try.</summary>
+    public const float ToppleLength = 8f;
+    public const float ToppleHalfWidth = 1.3f;
+    public const float ToppleReach = 9f;
+
+    /// <summary>The ground its fists pound, before it, and how far each of the waves they start runs.</summary>
+    public const float QuakeAhead = 1.9f;
+    public const float QuakeRadius = 2.2f;
+    public static readonly float[] QuakeReach = [10f, 14f];
 
     /// <summary>The waves of roots that come up under everybody while it holds its hands in the ground, the seconds from one
     /// to the next, and the warning of each.</summary>

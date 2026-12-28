@@ -957,9 +957,9 @@ ground mark follows it as a `MagmaMark` entry sharing its id (`NetMagmaMark`: or
 the whole run). `ClientMirror.ApplyBossMarks` hands each mirror exactly the marks its snapshot lists, so the telegraphs,
 the wake and the bursts a client sees are the server's (see "Volcano dungeon mobs" in `realm-mobs.md`).
 
-**The forest ent (version 208).** A `ForestEnt` entry is a garden boss's: the same item field (its one stance bit: raging),
+**The forest ent (version 208, its fight since 271).** A `ForestEnt` entry is a garden boss's: the same item field (its one stance bit: raging),
 attack count and `GardenMark` entries. Asleep it is sent too, as the tree it is; one that leaves the list asleep vanishes at once
-on a client instead of dying.
+on a client instead of dying (set aside), so one slain asleep stays listed, awake, for `SlainAsleepSeconds` before it dies.
 
 **The garden bosses' fights (version 191).** An `OldBloom` or `AntleredOne` entry carries its state in the item field
 (`GardenBoss.PackNet`: the players its pool is scaled to, asleep, then its stance: petals open, getting over a dead heart

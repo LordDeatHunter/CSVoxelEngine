@@ -558,9 +558,10 @@ cave mobs) came after it.
 ### Forest ent
 
 A hidden surface boss, fought before the tower's roof: an oak of the ordinary forest that is no oak. `ForestEnt`
-(`src/Entities/Ents/`, `forest_ent.json`, hp 560, `weakTo` burning, `toolDamage` axe x3.5, tuning `ForestEntConfig`) is a `GardenBoss` without a hall:
+(`src/Entities/Ents/`, `forest_ent.json`, hp 640, `weakTo` burning, `toolDamage` axe x3.5, tuning `ForestEntConfig`) is a `GardenBoss` without a hall:
 the ground marks, their wire, the roots and boulders posed from them and the cues are that body's (see "Lost Garden bosses" in
-`realm-mobs.md`), while its fight (`EntFight`) is its own, since `GardenFight` needs walls.
+`realm-mobs.md`), while its fight (`EntFight`) is its own, since `GardenFight` needs walls. Its leaves, awake and asleep, are the blocks' own
+size at every moment: the crown changes by whole blocks, never by scale.
 
 - **Asleep** it stands on the block grid as a tree and is `IsConcealed` (no label, map pin or boss bar), does not move or
   fall, and nothing hurts it. The local player is kept out of its trunk (`ForestEntManager.KeepOut`; other mobs walk through).
@@ -580,16 +581,20 @@ the ground marks, their wire, the roots and boulders posed from them and the cue
   and the groups that are all leaves, and `MobPasses` draws those multiplied into the foliage tint of the column the ent
   stands in (`FoliagePaint`, `EntityInstance.Paint`).
 - **Waking** (`EntMove.Rise`) and **settling** (`EntMove.Settle`) are clips like its attacks. `IsChanging` through both: no damage
-  counts and there is no boss bar yet. The rig's trunk takes the oak's place at once, and the oak's leaves shrink into the
-  rig's crown between `CrownFallFrom` and `CrownFallTo` of the clip (`ForestEnt.CrownShare`; settling plays it backward). Several fighters near it as it wakes raise its pool (`GardenBossConfig.HealthPerExtraPlayer`).
+  counts and there is no boss bar yet. The rig's trunk takes the oak's place at once, and the oak's crown comes off
+  block by block from the outside in, in `ShedStages` steps between `CrownFallFrom` and `CrownFallTo` of the clip
+  (`ForestEnt.CrownShare`, `EntOak.ShedOrder`; settling plays it backward), each block falling to leaves (`EntEffects.Shed`),
+  until only the rig's own tufts are left. Each step is a mesh of the leaves still there (`EntOakStages`, built ahead on a worker). Several fighters near it as it wakes raise its pool (`GardenBossConfig.HealthPerExtraPlayer`).
 - **The fight**, authoritative only, round its place (`Home`): everybody within `FightRadius` is in it, it follows them no
   farther than `LeashRadius` (`RiggedMob.Walk`, stepping up one block, going round anything higher for `DetourSeconds`). Near
   (`ArmReach`) it takes turns with an arm **slam**, an arm **sweep** (the one blow a shield stops) and a **stomp** with root lines
   running out, and stomps at whoever is behind it; every `NearCycle`th attack, and every one at somebody who keeps away, is
   a **grasp** (its hands in the ground, roots under every fighter in waves) or a **shake** (acorns, at most half of them on
-  fighters). Each blow is a `GardenMark` announced for at least `GardenBossConfig.MinAnnounceSeconds`, and none starts while one
+  fighters), or, at somebody within `ToppleReach`, a **topple**: it falls full length along a marked strip and lies open while
+  it gets up. Near, it also **quakes**: both fists come down twice, each time with a wave along the ground (`Shockwave`) that
+  only somebody off the ground escapes; whom the fists hit the wave spares. Each blow is a `GardenMark` announced for at least `GardenBossConfig.MinAnnounceSeconds`, and none starts while one
   still waits. `EntBlows` holds the damages. Under `RageShare` of its health it **rages**: tinted, faster, unslowed
-  wind-ups, more roots and acorns.
+  wind-ups, more roots and acorns, farther waves, and every slam is followed by a **backhand** with the other arm.
 - **Reset**: `ResetSeconds` with no fighter and it walks home (put there after `ReturnSeconds`), roots itself and sleeps, whole.
 - **Where**: `EntSites` (`src/WorldGen/Ents/`, switch `ForestEnts`, Dynamic worlds only), one hashed candidate a
   `CellBlocks` cell: forest, not a glade (`MaxOpenness`), dry ground level within `MaxStep` for `LevelRadius`, uncarved, away from
@@ -602,8 +607,8 @@ the ground marks, their wire, the roots and boulders posed from them and the cue
 - **Planted**: a **suspicious acorn** (`suspicious_acorn`, `use.action: "summon"`; one in five of the acorns a frightened
   squirrel drops, `WildlifeConfig.SquirrelSuspiciousShare`) grows one on the aimed soil cell (`ForestEntManager.CanPlantAt`: the
   `soil` tag, a block of room round the body, the trunk's column free of all but leaves up to `CrownTop`, no other ent within
-  `PlantApartBlocks`; not in the Lost Garden). It is `Sprouting` for `SproutSeconds`, asleep and unhurt, its oak scaled up from
-  the foot (`Grown`, `EntOakPasses.GrowthOf`), then wakes by itself. Sprouting is a bit of its packed stance; a mirror runs the
+  `PlantApartBlocks`; not in the Lost Garden). It is `Sprouting` for `SproutSeconds`, asleep and unhurt, its oak drawn
+  at `SproutStages` ages one after another (`EntOak.Aged`: a younger tree of the same shape, whole blocks; `SproutPace`), then wakes by itself. Sprouting is a bit of its packed stance; a mirror runs the
   clock itself. It has no site, so its death is not remembered and, asleep again with nobody near, it is gone.
   `visual-examples/suspicious-acorn.json`.
 - **Axes**: an entity file's `toolDamage` maps an item tag to a factor on every blow dealt with such an item (punch, blade,
@@ -611,15 +616,20 @@ the ground marks, their wire, the roots and boulders posed from them and the cue
   also plays the file's `toolSfx` and knocks chips of the mob's `blood` color off it (`JuiceConfig.ToolChip*`; the striker's
   own view, like the hit sparks).
 - **Balance**: its pool and blows are a fair hard fight in copper-tier gear (leather armor, a copper sword or axe). Hit without
-  a pause it falls to a copper sword in about 40 s and to a copper axe in about 19 s, the tool for the job.
+  a pause it falls to a copper sword in about 46 s and to a copper axe in about 22 s, the tool for the job. The hardest blow is
+  the topple (33), under the Skeleton King's, and it buys the longest opening.
 - **Reward**: always the **Heartwood Cudgel** (a copper-tier blade; a hit may root its target, `onHit` with a `chance`),
   oak logs, planks, bark and acorns, nothing past what an oak gives; the quest `forest_ent` on "Starting out".
 - **Show**: `EntEffects` (`Particles/Collapse/`), from struck marks and cues, on singleplayer and a client. Sounds `ent_creak`,
-  `ent_split`, `ent_roar`, `ent_rustle`, `ent_hit`, `ent_death` (`tools/sfx-patches/`). It has no music of its own.
+  `ent_sprout`, `ent_split`, `ent_uproot`, `ent_topple`, `ent_roar`, `ent_rustle`, `ent_hit`, `ent_death` (`tools/sfx-patches/`). It has no music of its own.
+- **Its end**: the clip bellows, drops it to a knee and fells it full length (`fall`), and the body stays `EntDeathConfig.Seconds`:
+  the crown turns to autumn and sails off, the eyes go out, the wood grays, moss closes over it and it crumbles into the grass
+  (`EntDecay`, a function of `Mob.DeathAge`, so a client shows the same; `GardenBossDeaths`). One slain asleep (`Slay`) wakes
+  first and dies `SlainAsleepSeconds` later, so a client learns it was awake; one only set aside is gone at once.
 - **Model**: `tools/generate-forest-ent-model.py`: the clips `dormant`, `rise`, `settle`, `idle`, `walk`, the attacks, `rage`,
   `hurt` and `death`, with `Root_1..16` and `Boulder_1..12` (its acorns), which cap how many marks it can show. Its rest
   pose is the bare trunk with the tells: DevStudio's `dormant` shows that, not the oak the game draws over it.
-- **Wire** (protocol 208): `NetEntityKind.ForestEnt`, state in the item field (`GardenBoss.PackNet`), marks as `GardenMark` entries.
+- **Wire** (protocol 208, the moves of 271): `NetEntityKind.ForestEnt`, state in the item field (`GardenBoss.PackNet`), marks as `GardenMark` entries.
 - `EntFightTests`, `EntGroveTests`, `EntSitesTests`, `ForestEntServerTests`, cases in `NetworkEntitySyncTests` and
   `visual-examples/forest-ent.json`, `forest-ent-disguise.json` (asleep among grown oaks from 8, 20 and 50
   blocks, day and dusk) and `forest-ent-disguise-cold.json` (two other climates), all with `VOXEL_TIME=147`.

@@ -30,7 +30,7 @@ public readonly record struct GardenMark(int Id, GardenMarkKind Kind, Vector3 Or
     float HalfAngle, float Total, float Left, float Run) : IBossMark<GardenMark>
 {
     /// <summary>Whether the outline is a strip rather than a sector.</summary>
-    public bool IsStrip => Kind is GardenMarkKind.RootSpoke or GardenMarkKind.Charge;
+    public bool IsStrip => Kind is GardenMarkKind.RootSpoke or GardenMarkKind.Charge or GardenMarkKind.Topple;
 
     /// <summary>Whether it strikes once, over its whole outline, when its clock runs out.</summary>
     public bool StrikesAtEnd => Kind is not (GardenMarkKind.VineSweep or GardenMarkKind.ThornPatch or GardenMarkKind.Shockwave
@@ -61,6 +61,16 @@ public readonly record struct GardenMark(int Id, GardenMarkKind Kind, Vector3 Or
 
     /// <summary>How far from <see cref="Origin"/> a wave's crest is.</summary>
     public float WaveRadius => Inner + (Outer - Inner) * Run01;
+
+    /// <summary>Whether this wave, which was at <paramref name="was"/> a frame ago, ran under somebody's
+    /// <paramref name="feet"/>: standing on the <paramref name="floor"/> or a low step, or in the air but not high enough.</summary>
+    public bool WaveCaught(in GardenMark was, Vector3 feet, float floor, bool grounded)
+    {
+        if (feet.Y - floor >= (grounded ? GardenBossConfig.WaveGroundedHeight : GardenBossConfig.WaveAirborneHeight)) return false;
+        var distance = Vector2.Distance(new Vector2(feet.X, feet.Z), new Vector2(Origin.X, Origin.Z));
+        const float slack = GardenBossConfig.ShockwaveHalfWidth + GardenBossConfig.BodySlack;
+        return distance >= was.WaveRadius - slack && distance <= WaveRadius + slack && Covers(feet);
+    }
 
     /// <summary>How far from <see cref="Origin"/> the ring that warns of a wave is: it grows from where the wave starts to its
     /// whole reach in the last <see cref="GardenBossConfig.ShockwaveWarnSeconds"/> before the wave starts, and arrives as it does.
@@ -152,6 +162,11 @@ public readonly record struct GardenMark(int Id, GardenMarkKind Kind, Vector3 Or
     /// <paramref name="start"/>.</summary>
     public static GardenMark Spoke(Vector3 start, float yaw, float length, float halfWidth, float seconds) =>
         new(0, GardenMarkKind.RootSpoke, start, yaw, halfWidth, length, 0f, seconds, seconds, 0f);
+
+    /// <summary>The strip a toppling body comes down on: <paramref name="length"/> along <paramref name="yaw"/> from
+    /// <paramref name="start"/>.</summary>
+    public static GardenMark Topple(Vector3 start, float yaw, float length, float halfWidth, float seconds) =>
+        new(0, GardenMarkKind.Topple, start, yaw, halfWidth, length, 0f, seconds, seconds, 0f);
 
     /// <summary>A charge's lane: <paramref name="lead"/> seconds of warning, then <paramref name="run"/> of running.</summary>
     public static GardenMark Lane(Vector3 start, float yaw, float length, float halfWidth, float lead, float run) =>

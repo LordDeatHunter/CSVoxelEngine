@@ -407,7 +407,7 @@ runs) in place of `TakeDamage`, so no guard, armor, ward, sleep, phase threshold
 mob's manager runs its death as for any kill (loot, quest credit, a boss's defeat). It takes tamed animals too, and the ambient
 critters no other blow finds, which come last in a sweep (`Combat.CanStrike`, `GatherTargets`). Spared: a tamed companion
 (`Animal.IsUndying`), a ridden mount, whatever no swing reaches (a worm under the sand), and a training dummy, which takes
-plain damage. A forest ent slain asleep wakes as it falls (`ForestEnt.Slay`).
+plain damage. A forest ent slain asleep wakes and dies a moment later (`ForestEnt.Slay`).
 
 A larger slime is pushed less: every shove (a punch, a slice, a grounded player walking into it) is
 divided by its body scale (`SlimeSize.ShoveSpeed`, applied in `Slime.Shove`), while a split child's

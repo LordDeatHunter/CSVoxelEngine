@@ -11,7 +11,7 @@
   // for a tree, bites three and a half times as deep, knocking chips off it.
   "blood": { "color": [150, 104, 58] },
   "immune": ["bleeding"],
-  "hp": 560,
+  "hp": 640,
   "boss": true,
   "weakTo": ["burning"],
   "toolDamage": { "axe": 3.5 },
@@ -23,7 +23,7 @@
   // tools/generate-forest-ent-model.py): the game turns it into the forest's own
   "foliage": {
     "paint": [84, 138, 66],
-    "parts": ["Crown", "LeavesArmR", "LeavesArmL", "LeavesHandR", "LeavesHandL", "Beard"]
+    "parts": ["Crown", "LeavesArmR", "LeavesArmL", "Beard"]
   },
   "model": "assets/models/entity/forest_ent.bbmodel"
 }

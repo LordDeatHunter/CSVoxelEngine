@@ -44,4 +44,7 @@ public enum GardenMarkKind : byte
     /// <summary>Where the Antlered One, in the air for the mark's whole time, comes down. Its
     /// <see cref="GardenMark.Inner"/> is how high it goes.</summary>
     Leap,
+
+    /// <summary>The strip of ground before it a forest ent's whole trunk comes down on.</summary>
+    Topple,
 }

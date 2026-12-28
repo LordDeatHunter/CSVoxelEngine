@@ -32,6 +32,9 @@ public static class GardenBossConfig
     public const float BandBelow = 1.5f;
     public const float BandAbove = 2.6f;
 
+    /// <summary>A fighter's own width past the band a wave or a vine draws.</summary>
+    public const float BodySlack = 0.3f;
+
     /// <summary>A wave or a sweeping vine catches feet this low: a grounded fighter's (on the floor or a low step), and one in
     /// the air that has not jumped high enough.</summary>
     public const float WaveGroundedHeight = 1.6f;

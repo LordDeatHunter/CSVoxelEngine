@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities.GardenMobs;
+using VoxelEngine.WorldGen.Trees.Shape;
 
 namespace VoxelEngine.Entities.Ents;
 
@@ -20,8 +21,9 @@ public sealed class ForestEnt : GardenBoss
     /// <summary>The entity file name (<c>assets/data/entities/forest_ent.json</c>).</summary>
     public const string EntityName = "forest_ent";
 
-    /// <summary>Timeline events: a blow landing, its crown rustling and its roar.</summary>
+    /// <summary>Timeline events: a blow landing, its fists' second one, its crown rustling and its roar.</summary>
     public const string ImpactEvent = "impact";
+    public const string PoundEvent = "pound";
     public const string RustleEvent = "rustle";
     public const string RoarEvent = "roar";
 
@@ -36,16 +38,22 @@ public sealed class ForestEnt : GardenBoss
     private const int SproutingBit = 2;
 
     // The clip of each move, in EntMove's order
-    private static readonly string[] Clips = ["rise", "settle", "slam", "sweep", "grasp", "shake", "stomp", "rage"];
+    private static readonly string[] Clips = ["rise", "settle", "slam", "sweep", "grasp", "shake", "stomp", "rage", "topple", "quake", "backhand"];
 
     private static readonly (string, GardenBossCue)[] Cues =
     [
         ("split", GardenBossCue.Peel), ("tear", GardenBossCue.Burst), (RoarEvent, GardenBossCue.Roar),
         ("lash", GardenBossCue.Lash), (RustleEvent, GardenBossCue.Hoof), ("wilt", GardenBossCue.Wilt),
-        ("fall", GardenBossCue.Fall),
+        ("fall", GardenBossCue.Fall), ("knee", GardenBossCue.Ram),
     ];
 
     private static readonly Vector3 RageLinear = ColorSpace.SrgbToLinear(JuiceConfig.GardenRageColor);
+
+    // Seconds until one slain in its sleep dies; null for any other
+    private float? _doomed;
+
+    private IReadOnlyList<TreeCell>? _crown;
+    private (int X, int Y, int Z) _crownFoot;
 
     // How long it has been growing out of the acorn it was planted as
     private float _sprouted;
@@ -97,8 +105,36 @@ public sealed class ForestEnt : GardenBoss
     /// <summary>Whether it is drawn as the oak it passes for rather than as itself.</summary>
     public bool StandsAsOak => Dormant;
 
+    /// <summary>Whether it was slain in its sleep and stands up only to die.</summary>
+    internal bool IsDoomed => _doomed != null;
+
+    /// <summary>The foot cell of the oak it passes for.</summary>
+    internal (int X, int Y, int Z) OakFoot
+    {
+        get
+        {
+            var feet = Feet;
+            return ((int)MathF.Floor(feet.X), (int)MathF.Round(feet.Y), (int)MathF.Floor(feet.Z));
+        }
+    }
+
+    /// <summary>The blocks that come off that oak as it wakes, the first to go first (<see cref="EntOak.ShedOrder"/>).</summary>
+    internal IReadOnlyList<TreeCell> Crown
+    {
+        get
+        {
+            var foot = OakFoot;
+            if (_crown == null || _crownFoot != foot) _crown = EntOak.ShedOrder(EntOak.Grow(foot.X, foot.Y, foot.Z), foot);
+            _crownFoot = foot;
+            return _crown;
+        }
+    }
+
+    /// <summary>How many of the <see cref="ForestEntConfig.ShedStages"/> steps its crown has come off in: none (0) asleep.</summary>
+    internal int ShedStage => (int)MathF.Round((1f - CrownShare) * ForestEntConfig.ShedStages);
+
     /// <summary>How much of that oak's crown there is: all of it (1) while it sleeps, none (0) while it is up. In between
-    /// the leaves shrink into its own crown as it wakes, and grow out of it as it settles.</summary>
+    /// its blocks come off one after another as it wakes, and close round it again as it settles.</summary>
     public float CrownShare
     {
         get
@@ -145,7 +181,7 @@ public sealed class ForestEnt : GardenBoss
 
     // One set aside asleep (or taken off a client's list) is gone at once: a tree does not die of nobody looking
     /// <inheritdoc />
-    public override float DeathSeconds => Dormant ? 0.01f : 5f;
+    public override float DeathSeconds => Dormant ? 0.01f : EntDeathConfig.Seconds;
 
     /// <inheritdoc />
     public override bool IsBoss => !Dormant && !IsChanging;
@@ -159,7 +195,7 @@ public sealed class ForestEnt : GardenBoss
     // Before it rages every wind-up plays slower than authored: the tell
     /// <inheritdoc />
     protected override float WindupFactorOf(int variant) =>
-        !Raging && (EntMove)variant is EntMove.Slam or EntMove.Sweep or EntMove.Grasp or EntMove.Shake or EntMove.Stomp
+        !Raging && (EntMove)variant is EntMove.Slam or EntMove.Sweep or EntMove.Grasp or EntMove.Shake or EntMove.Stomp or EntMove.Topple or EntMove.Quake
             ? ForestEntConfig.CalmWindupFactor
             : 1f;
 
@@ -281,12 +317,18 @@ public sealed class ForestEnt : GardenBoss
         if (Counts(amount, Position) && !IsChanging) base.TakeDamage(amount);
     }
 
-    /// <summary>Slain in its sleep it falls as itself, not as the oak it passes for, which would only be gone.</summary>
+    /// <summary>Slain in its sleep it falls as itself, not as the oak it passes for, which would only be gone: it wakes, and dies
+    /// a moment later. A client takes one that leaves the server's list asleep for one set aside, so it has to hear that it
+    /// woke first.</summary>
     public override void Slay()
     {
-        FinishSprouting();
-        if (Dormant) Wake(1);
-        base.Slay();
+        if (Dormant)
+        {
+            FinishSprouting();
+            Wake(1);
+            _doomed = ForestEntConfig.SlainAsleepSeconds;
+        }
+        else if (_doomed is null or <= 0f) base.Slay();
     }
 
     // --- The wire ---
@@ -326,6 +368,7 @@ public sealed class ForestEnt : GardenBoss
     {
         _sinceMove += scaledDelta;
         _sprouted += scaledDelta;
+        if (_doomed is > 0f && (_doomed -= scaledDelta) <= 0f) Slay();
         base.TickCooldowns(scaledDelta);
     }
 
@@ -341,6 +384,9 @@ public sealed class ForestEnt : GardenBoss
     public override Vector4 BodyTint =>
         Raging && !IsDying ? new Vector4(RageLinear, JuiceConfig.GardenRageTint) : Vector4.Zero;
 
+    /// <inheritdoc />
+    public override BodyDecay DecayOf(string part) => IsDying ? EntDecay.Of(part, DeathAge, Feet.Y) : default;
+
     /// <summary>Throws, naming the model file, unless the model holds both loops, every move's clip and the events its
     /// fight waits for.</summary>
     public static void ValidateContent(EntityType type)
@@ -355,6 +401,10 @@ public sealed class ForestEnt : GardenBoss
         RequireMoveEvent(EntMove.Grasp, ImpactEvent);
         RequireMoveEvent(EntMove.Stomp, ImpactEvent);
         RequireMoveEvent(EntMove.Shake, RustleEvent);
+        RequireMoveEvent(EntMove.Topple, ImpactEvent);
+        RequireMoveEvent(EntMove.Quake, ImpactEvent);
+        RequireMoveEvent(EntMove.Quake, PoundEvent);
+        RequireMoveEvent(EntMove.Backhand, ImpactEvent);
 
         void RequireMoveEvent(EntMove move, string eventName) =>
             EntityContract.RequireEvent(type, kind, EntityContract.RequireClip(type, kind, ClipOf(move)), eventName);

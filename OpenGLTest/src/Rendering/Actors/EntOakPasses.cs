@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks;
@@ -18,17 +17,16 @@ namespace VoxelEngine.Rendering.Actors;
 
 /// <summary>
 /// The oaks the sleeping forest ents pass for (<see cref="EntOak"/>), drawn with the block atlas like a felled tree, for the
-/// camera, the near shadow map and the water mirror. While an ent wakes or settles only the leaves are drawn, shrunk into
-/// the crown of its rig (<see cref="ForestEnt.CrownShare"/>); a planted one grows from its foot (<see cref="ForestEnt.Grown"/>). An oak is meshed on a worker and again when the leaf style or
-/// what stands in its crown changes; until its first mesh is in, it is not drawn. Render thread only.
+/// camera, the near shadow map and the water mirror. While an ent wakes or settles its trunk is the rig's and the crown comes off
+/// or closes block by block (<see cref="ForestEnt.ShedStage"/>), and a planted one grows up through younger oaks
+/// (<see cref="ForestEnt.Grown"/>): nothing of it is ever scaled (<see cref="EntOakStages"/>). An oak is meshed on a worker and
+/// again when the leaf style or what stands in its crown changes; until its first mesh is in, it is not drawn. Render thread
+/// only.
 /// </summary>
 internal sealed class EntOakPasses(GL gl, RenderManager owner) : IDisposable
 {
     // How often an oak looks at the world round its crown
     private const long CheckMilliseconds = 1000;
-
-    // The point the leaves shrink into, over the foot: the middle of the crown it has awake
-    private static readonly Vector3 CrownMiddle = new(0f, 6.5f, 0f);
 
     // How far the wind moves a leaf out of its mesh's box, at most
     private static readonly Vector3 SwaySlack = new(0.5f);
@@ -49,28 +47,26 @@ internal sealed class EntOakPasses(GL gl, RenderManager owner) : IDisposable
         internal int Style { get; set; }
         internal long CheckAt { get; set; }
         internal Task<EntOakMesh>? Pending { get; set; }
-        internal Mesh? Wood { get; private set; }
-        internal Mesh? Leaves { get; private set; }
-        internal Mesh? Fins { get; private set; }
+        internal EntOakMeshes? Whole { get; private set; }
+        internal EntOakStages? Stages { get; private set; }
 
         internal void Take(GL gl, EntOakMesh mesh)
         {
-            Dispose();
-            Wood = Upload(gl, mesh.Wood);
-            Leaves = Upload(gl, mesh.Leaves);
-            Fins = Upload(gl, mesh.Fins);
+            Whole?.Dispose();
+            Whole = new EntOakMeshes(gl, mesh);
         }
 
-        private static Mesh? Upload(GL gl, EntOakMesh.Part part) => part.Indices.Count == 0
-            ? null
-            : new Mesh(gl, CollectionsMarshal.AsSpan(part.Vertices), CollectionsMarshal.AsSpan(part.Indices));
+        internal void Pass(EntOakStages? stages)
+        {
+            Stages?.Dispose();
+            Stages = stages;
+        }
 
         public void Dispose()
         {
-            Wood?.Dispose();
-            Leaves?.Dispose();
-            Fins?.Dispose();
-            Wood = Leaves = Fins = null;
+            Whole?.Dispose();
+            Whole = null;
+            Pass(null);
         }
     }
 
@@ -86,13 +82,42 @@ internal sealed class EntOakPasses(GL gl, RenderManager owner) : IDisposable
         }
         foreach (var ent in ents)
             if (ent.CrownShare > 0f)
+            {
                 Tend(ent, chunks);
+                RunStages(ent, _oaks[ent], chunks);
+            }
+            else if (_oaks.TryGetValue(ent, out var bare)) bare.Pass(null);
+    }
+
+    // Starts, takes in and drops the stages of what the oak is going through
+    private void RunStages(ForestEnt ent, Oak oak, ChunkManager chunks)
+    {
+        var change = ent.Sprouting ? EntOakChange.Growing
+            : ent.StandsAsOak ? EntOakChange.None
+            : ent.Move == EntMove.Settle ? EntOakChange.Closing
+            : EntOakChange.Shedding;
+        if (change == (oak.Stages?.Change ?? EntOakChange.None))
+        {
+            oak.Stages?.Take(gl);
+            return;
+        }
+        var columns = chunks.ColumnSource;
+        if (change != EntOakChange.None && !EntOak.HasColumns(oak.Grown, columns)) return;
+        var (origin, foot, crown) = (oak.Origin, oak.Foot, ent.Crown);
+        oak.Pass(change switch
+        {
+            EntOakChange.None => null,
+            EntOakChange.Growing => new EntOakStages(change, ForestEntConfig.SproutStages, stage => EntOakMesh.Build(
+                EntOak.Standing(EntOak.Aged(foot.X, foot.Y, foot.Z,
+                    MathF.Pow(stage / (float)ForestEntConfig.SproutStages, ForestEntConfig.SproutPace)), chunks), origin, columns)),
+            _ => new EntOakStages(change, ForestEntConfig.ShedStages, stage => EntOakMesh.Build(
+                EntOak.Standing([.. crown.Skip(EntOak.ShedBy(stage, crown.Count))], chunks), origin, columns)),
+        });
     }
 
     private void Tend(ForestEnt ent, ChunkManager chunks)
     {
-        var feet = ent.Feet;
-        var foot = ((int)MathF.Floor(feet.X), (int)MathF.Round(feet.Y), (int)MathF.Floor(feet.Z));
+        var foot = ent.OakFoot;
         if (!_oaks.TryGetValue(ent, out var oak) || oak.Foot != foot)
         {
             oak?.Dispose();
@@ -156,27 +181,20 @@ internal sealed class EntOakPasses(GL gl, RenderManager owner) : IDisposable
         var reach = FringeDistance.BlocksOf(GameSettings.FringeDistance);
         foreach (var (ent, oak) in _oaks)
         {
-            var share = ent.CrownShare;
-            if (share <= 0f) continue;
+            if (ent.CrownShare <= 0f) continue;
             // Lit where the rig is, so what gives it away does not stand out of the bark
             var litAt = ent.Position;
-            var stand = GrowthOf(ent) * Matrix4x4.CreateTranslation(oak.Origin);
-            if (ent.StandsAsOak) Add(oak.Wood, stand, litAt, frustum);
-            var crown = Matrix4x4.CreateScale(share, CrownMiddle) * stand;
-            Add(oak.Leaves, crown, litAt, frustum);
+            var stand = Matrix4x4.CreateTranslation(oak.Origin);
+            var stage = ent.Sprouting ? (int)(ent.Grown * ForestEntConfig.SproutStages) : ent.ShedStage;
+            var staged = oak.Stages?.At(stage);
+            // Until the first stage is in a waking one keeps its leaves, and one that just begins to grow or to settle has none
+            if ((staged ?? (ent.StandsAsOak && !ent.Sprouting || ent.Move == EntMove.Rise ? oak.Whole : null)) is not { } shown) continue;
+            if (staged != null || ent.StandsAsOak) Add(shown.Wood, stand, litAt, frustum);
+            Add(shown.Leaves, stand, litAt, frustum);
             if (FringeDistance.ShowsFins(oak.Origin - new Vector3(Chunk.Size * 0.5f, 0f, Chunk.Size * 0.5f), eye, reach))
-                Add(oak.Fins, crown, litAt, frustum);
+                Add(shown.Fins, stand, litAt, frustum);
         }
         return _pieces;
-    }
-
-    // A planted one shoots up from its foot, thin at first, and springs a little past its height before it settles
-    private static Matrix4x4 GrowthOf(ForestEnt ent)
-    {
-        if (!ent.Sprouting) return Matrix4x4.Identity;
-        var tall = MathF.Max(0.02f, MathUtils.EaseOutBack(ent.Grown, 0.7f));
-        return Matrix4x4.CreateScale(tall * MathUtils.Lerp(0.45f, 1f, MathUtils.SmoothStep(ent.Grown)), tall,
-            tall * MathUtils.Lerp(0.45f, 1f, MathUtils.SmoothStep(ent.Grown)));
     }
 
     private void Add(Mesh? mesh, in Matrix4x4 model, Vector3 litAt, in Frustum frustum)
