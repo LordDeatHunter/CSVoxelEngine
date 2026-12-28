@@ -1,16 +1,17 @@
 {
   // Wire and springs: run with VOXEL_SCRIPT=visual-examples/wire-machines.json VOXEL_TIME=147 from OpenGLTest/. Shots land
-  // in visual/wire-machines/. On the grass of machines.json (ground 13) two water wheels each drive a machine through two
+  // in visual/wire-machines/. On a flat test world (ground 13) two water wheels each drive a machine through two
   // shafts: a cutter fed copper plates from the chest on top of it, and south of it a spring coiler. The wire leaves the
   // cutter by item pipe, climbs and drops into the coiler's top, and the springs leave by pipe into a chest. "line": the whole line at work;
   // "cutter_a"/"cutter_b" and "coiler_a"/"coiler_b": each machine twice, half a second apart, its parts moved on;
   // "cutter_label", "coiler_label": their look-at labels; "springs": the chest at the end. Then, out of creative, a
   // workbench with a wirecutter on it (its state bit) and four copper plates: "card", Copper Wire on the crafting card.
+  "testWorld": { "floor": { "top": 13 } },
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [146.5, 15.6, 279.5], "yaw": -90, "pitch": -15 },
-    { "op": "wait", "seconds": 14 },
+    { "op": "wait", "seconds": 6 },
     { "op": "setblock", "pos": [146, 13, 271], "block": "water" },
     { "op": "setblock", "pos": [146, 13, 272], "block": "water" },
     { "op": "setblock", "pos": [146, 13, 273], "block": "water" },

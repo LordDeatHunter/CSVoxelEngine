@@ -1,14 +1,15 @@
 {
   // The tools on a workbench: run with VOXEL_SCRIPT=visual-examples/workbench-tools.json VOXEL_TIME=147 from OpenGLTest/.
-  // Shots land in visual/workbench-tools/. On workbench.json's grass (ground 13) a flier lays the handsaw, the wirecutter
+  // Shots land in visual/workbench-tools/. On a flat test world (ground 13) a flier lays the handsaw, the wirecutter
   // and the King's Jaw on a bench with right-clicks and films it with the wirecutter alone added to the saw, then with all
   // three (front, side and from above), then opens the bench's window: "window" as it opens, "hover" the pointer on the
   // saw with its tooltip, "empty" the jaw taken off and the pointer on its empty slot, and "after" the bench without it.
+  "testWorld": { "floor": { "top": 13 } },
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [148.5, 16.0, 279.9], "yaw": -90, "pitch": -26 },
-    { "op": "wait", "seconds": 14 },
+    { "op": "wait", "seconds": 6 },
     { "op": "setblock", "pos": [148, 14, 277], "block": "workbench", "state": 1 },
     { "op": "setblock", "pos": [149, 14, 277], "block": "workbench_side", "state": 1 },
     { "op": "select", "slot": 1 },

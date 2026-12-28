@@ -1,15 +1,16 @@
 {
   // Cotton to cloth: run with VOXEL_SCRIPT=visual-examples/cotton-yarn.json VOXEL_TIME=147 from OpenGLTest/ (and once more with
-  // VOXEL_RENDERER=vulkan). Shots land in visual/cotton-yarn/. On quern-input.json's desert patch a spinning wheel and a loom
+  // VOXEL_RENDERER=vulkan). Shots land in visual/cotton-yarn/. On a flat test world a spinning wheel and a loom
   // are set down by hand, fronts to the player ("placed", empty: no lint, yarn, warp or cloth on them), then worked by real
   // right-clicks: "wheel_loaded" shows the lint on the distaff, "wheel_turning_a"/"_b" the wheel and spindle turning and the
   // yarn growing, "yarn_out" the empty wheel with its yarn dropped; "loom_loaded" the strung warp, "loom_weaving_a"/"_b" the
   // cloth, heddles and shuttle on the move, "fabric_out" the empty loom; "sprites" the boll, yarn and fabric in the hotbar.
   // Last, a hand crank behind a second wheel turns it ("driven_a"/"_b").
+  "testWorld": { "floor": { "top": 12 } },
   "steps": [
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [148.5, 14.6, 279.6], "yaw": -90, "pitch": -20 },
-    { "op": "wait", "seconds": 14 },
+    { "op": "wait", "seconds": 6 },
     { "op": "give", "block": "block/spinning_wheel", "count": 1 },
     { "op": "teleport", "pos": [148.5, 14.9, 279.3], "yaw": -90, "pitch": -45 },
     { "op": "wait", "seconds": 0.5 },

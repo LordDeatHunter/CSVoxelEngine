@@ -46,6 +46,13 @@ Older scenario headers and docs quote times for the former 1200 s day (700 "nigh
 ## Scenario ops
 `teleport`, `look`, `wait`, `walk`, `mine`, `place`, `fly`, `creative`, `give`, `spawn`, `grow`, `screenshot` (`hideHud` optional). Parsing is covered by `VisualScenarioTests`. Existing scenarios live in `OpenGLTest/visual-examples/` (basic, water, flow-water, ponds, lava, trees, goblins, grass-tint, ores, sky, clouds, cloud-shadows, linear-lighting, colored-lights, night-lights, lod-horizon, cold, biomes, particles, ...). **Extend or copy a matching one before writing a new one.**
 
+## Which world (the user's rule)
+A block, machine, item, entity or animation that needs nothing from worldgen is filmed in a **flat test world**, never on natural
+terrain, where tall grass, flowers and trees cover it, swallow the clicks and the ground moves with the next worldgen change:
+`"testWorld": { "floor": { "top": 13 } }` beside `"steps"` (grass at y 13, blocks stand at 14; no natural mobs, loads in seconds;
+more fields, shapes and structures: "Test worlds and the perf lab" in `docs/agents/dev-tools.md`). Use the real world only for what it
+makes: biomes, terrain, structures, caves, the sky.
+
 ## Pitfalls (all hit before)
 - Early waits: at `wait 5` the spawn is still embedded in unloaded terrain, so every `place` misses and shots are black. Wait ~12 s, `teleport` to a known open spot (`[0.5, 5.0, 0.5]`), wait ~2 s, then act.
 - Gravity keeps acting after `teleport` (34 b/s^2). After an airborne teleport keep waits ~0.3 s, or `fly` first (`"op":"fly"`) to hover; hovering also makes the camera immune to mobs. A walking player dropped from a mid-air teleport dies of the fall in survival: add `{"op":"creative"}` (creative without flight: it still falls and lands, but takes no damage) first, and `{"op":"creative","on":false}` before a `mine` that should take real hits.

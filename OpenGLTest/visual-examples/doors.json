@@ -2,7 +2,7 @@
   // Trapdoor and door check: run with VOXEL_TIME=147 (noon) and VOXEL_SCRIPT=visual-examples/doors.json.
   // Shots land in visual/doors/.
   //
-  // The flat desert patch of torches.json: the player hovers at (157, 283) (sand at y 11, feet at
+  // A flat test world: the player hovers at (157, 283) (grass at y 11, feet at
   // 12, eye (157.5, 13.62, 283.5)) and every placement aims at an exact cell, written relative to
   // the player's cell as (dx, y, dz): a ground cell center (dx, 11, dz) is yaw atan2(dz, dx),
   // pitch -atan(1.62 / |(dx, dz)|). The place op is the right-click: aimed at an openable block
@@ -24,10 +24,11 @@
   //   double-midswing   the far door clicked: both panels a part of the way shut
   //   double-closed     both shut, hinges on the outside
   //   double-oblique    the same from the front right
+  "testWorld": { "floor": { "top": 11 } },
   "steps": [
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [157.5, 32, 283.5], "yaw": -90, "pitch": -30 },
-    { "op": "wait", "seconds": 14 },
+    { "op": "wait", "seconds": 6 },
     { "op": "teleport", "pos": [157.5, 13.63, 283.5], "yaw": -90, "pitch": -30 },
     { "op": "wait", "seconds": 1 },
 

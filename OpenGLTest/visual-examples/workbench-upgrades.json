@@ -1,16 +1,17 @@
 {
   // Workbench upgrades: run with VOXEL_SCRIPT=visual-examples/workbench-upgrades.json VOXEL_TIME=147 from OpenGLTest/.
-  // Shots land in visual/workbench-upgrades/. On workbench.json's grass (ground 13) a flier sets a bench down, films it
+  // Shots land in visual/workbench-upgrades/. On a flat test world (ground 13) a flier sets a bench down, films it
   // plain, opens the Wooden Gear's craft card (it asks for a workbench with a saw), lays the handsaw on the bench with a
   // right-click (the main half shows it), films the card again (the saw line is gone), clamps the King's Jaw on (the side
   // half shows it), films the bench with both from the front and the side and the Goggles card
   // (workbench-tools.json films the wirecutter and the window that takes them off). Creative, so the clicks spend nothing. Every click after the first aims from the plain
-  // shot's pose, whose ray meets the main half (the first click replaced tall grass, so the bench sits a cell past it).
+  // shot's pose, whose ray meets the main half.
+  "testWorld": { "floor": { "top": 13 } },
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [148.5, 15.4, 279.5], "yaw": -90, "pitch": -40 },
-    { "op": "wait", "seconds": 14 },
+    { "op": "wait", "seconds": 6 },
     { "op": "give", "block": "workbench", "count": 1 },
     { "op": "wait", "seconds": 0.5 },
     { "op": "place" },

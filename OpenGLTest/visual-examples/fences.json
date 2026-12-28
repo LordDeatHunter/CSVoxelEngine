@@ -2,7 +2,7 @@
   // Fence check: run with VOXEL_TIME=147 (noon) and VOXEL_SCRIPT=visual-examples/fences.json.
   // Shots land in visual/fences/.
   //
-  // The flat desert patch of torches.json: the player hovers at (157, 283) (sand at y 11, feet at
+  // A flat test world: the player hovers at (157, 283) (grass at y 11, feet at
   // 12, eye (157.5, 13.62, 283.5)) and every placement aims at an exact ground cell center
   // (dx, 11, dz) relative to the player's cell: yaw atan2(dz, dx), pitch -atan(1.62 / |(dx, dz)|),
   // farthest first so none blocks a later ray.
@@ -17,10 +17,11 @@
   //   fences-front    from where the player stands, with the HUD and the selection outline
   //   fences-high     from above: the posts and rails' tops
   //   fences-oblique  from the front left
+  "testWorld": { "floor": { "top": 11 } },
   "steps": [
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [157.5, 32, 283.5], "yaw": -90, "pitch": -20 },
-    { "op": "wait", "seconds": 14 },
+    { "op": "wait", "seconds": 6 },
     { "op": "teleport", "pos": [157.5, 13.63, 283.5], "yaw": -90, "pitch": -20 },
     { "op": "wait", "seconds": 1 },
 
