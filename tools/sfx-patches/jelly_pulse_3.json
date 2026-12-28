@@ -1,0 +1,202 @@
+{
+  "name": "jelly_pulse_3",
+  "seed": 1988,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "push",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                260
+              ],
+              [
+                180,
+                560.0
+              ],
+              [
+                560,
+                240
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.0,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 20,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            170,
+            1
+          ],
+          [
+            560,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "gulp",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              10
+            ],
+            [
+              170,
+              46
+            ],
+            [
+              420,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          190,
+          620
+        ],
+        "decay_ms": [
+          30,
+          80
+        ],
+        "q": 3,
+        "gain_jitter_db": 9,
+        "chirp_semitones": 5,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -5,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.4
+          ],
+          [
+            170,
+            1
+          ],
+          [
+            460,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 30
+    },
+    {
+      "id": "film",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              60
+            ],
+            [
+              200,
+              200
+            ],
+            [
+              520,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          900,
+          2600
+        ],
+        "decay_ms": [
+          5,
+          20
+        ],
+        "q": 3,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 5,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -13,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.3
+          ],
+          [
+            200,
+            1
+          ],
+          [
+            540,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 110,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.34,
+        "decay_ms": 700,
+        "mix": 0.14,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -25,
+      "peak_db": -1
+    }
+  }
+}

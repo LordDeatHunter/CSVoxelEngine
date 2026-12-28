@@ -1,0 +1,192 @@
+{
+  "name": "rope_creak_3",
+  "seed": 2032,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "strands",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              19
+            ],
+            [
+              450.0,
+              50
+            ],
+            [
+              900,
+              15.200000000000001
+            ]
+          ],
+          "curve": "linear"
+        },
+        "hz": [
+          260,
+          1100
+        ],
+        "decay_ms": [
+          3,
+          12
+        ],
+        "q": 1.6,
+        "gain_jitter_db": 8,
+        "chirp_semitones": 0,
+        "regularity": 0.7,
+        "spread": 0.2
+      },
+      "gain_db": 0,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            135.0,
+            1
+          ],
+          [
+            630.0,
+            0.8
+          ],
+          [
+            900,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "twist",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              48
+            ],
+            [
+              220.0,
+              20
+            ],
+            [
+              440,
+              38.400000000000006
+            ]
+          ],
+          "curve": "linear"
+        },
+        "hz": [
+          600,
+          1900
+        ],
+        "decay_ms": [
+          3,
+          12
+        ],
+        "q": 1.6,
+        "gain_jitter_db": 8,
+        "chirp_semitones": 0,
+        "regularity": 0.7,
+        "spread": 0.2
+      },
+      "gain_db": -5,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            66.0,
+            1
+          ],
+          [
+            308.0,
+            0.8
+          ],
+          [
+            440,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 180
+    },
+    {
+      "id": "rub",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -13,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1130.0,
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 18,
+              "depth": 8
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            250,
+            1
+          ],
+          [
+            760,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "shaper",
+        "drive_db": 3,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.12,
+        "decay_ms": 220,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -24,
+      "peak_db": -1
+    }
+  }
+}

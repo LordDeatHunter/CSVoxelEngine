@@ -1,0 +1,243 @@
+{
+  "name": "frost_wisp_hum",
+  "seed": 1861,
+  "duration": 6000,
+  "layers": [
+    {
+      "id": "gap0",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 0.5,
+              "depth": 7.32
+            },
+            "base": 610
+          },
+          "q": 14,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 1.1,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "pan": 0
+    },
+    {
+      "id": "gap1",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 0.65,
+              "depth": 11.16
+            },
+            "base": 930
+          },
+          "q": 18,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 1.6,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "pan": -0.3
+    },
+    {
+      "id": "gap2",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 0.8,
+              "depth": 17.16
+            },
+            "base": 1430
+          },
+          "q": 20,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 2.1,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "pan": 0.35
+    },
+    {
+      "id": "gap3",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 0.95,
+              "depth": 27.240000000000002
+            },
+            "base": 2270
+          },
+          "q": 22,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 2.6,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "pan": -0.5
+    },
+    {
+      "id": "gap4",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 1.1,
+              "depth": 43.800000000000004
+            },
+            "base": 3650
+          },
+          "q": 20,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 3.1,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "pan": 0.5
+    },
+    {
+      "id": "air",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -20,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 5200,
+          "q": 0.7,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 3,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "frost",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": 9,
+        "hz": [
+          3200,
+          8200
+        ],
+        "decay_ms": [
+          1,
+          4
+        ],
+        "q": 3,
+        "gain_jitter_db": 16,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -17,
+      "fx": []
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.3,
+        "decay_ms": 700,
+        "mix": 0.12,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -24,
+      "peak_db": -1
+    },
+    "loop": true
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "name": "boulder_burst_2",
+  "seed": 1957,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "thud",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 162.0,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            220,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "crack",
+      "source": {
+        "type": "modal",
+        "material": "stone",
+        "size": 0.71,
+        "damping": 0.25,
+        "mode_count": 36,
+        "strike": {
+          "hardness": 0.95,
+          "position": 0.28
+        }
+      },
+      "gain_db": -1,
+      "fx": []
+    },
+    {
+      "id": "snap",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 2300.0,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            28,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "rubble",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              620
+            ],
+            [
+              160,
+              190
+            ],
+            [
+              760,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          420,
+          3400
+        ],
+        "decay_ms": [
+          5,
+          30
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -3,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            320,
+            0.5
+          ],
+          [
+            800,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "stones",
+      "source": {
+        "type": "modal",
+        "material": "stone",
+        "size": 0.39,
+        "damping": 0.5,
+        "mode_count": 18,
+        "strike": {
+          "hardness": 0.8,
+          "position": 0.28
+        }
+      },
+      "gain_db": -9,
+      "fx": [],
+      "start_ms": 270
+    },
+    {
+      "id": "ground",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 60,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 260,
+          "q": 0.707,
+          "slope": 24
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            320,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "shaper",
+        "drive_db": 8,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.26,
+        "decay_ms": 520,
+        "mix": 0.1,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -16,
+      "peak_db": -1
+    }
+  }
+}

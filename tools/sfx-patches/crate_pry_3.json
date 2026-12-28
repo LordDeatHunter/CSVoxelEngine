@@ -1,0 +1,407 @@
+{
+  "name": "crate_pry_3",
+  "seed": 2023,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "nail0",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              190.0
+            ],
+            [
+              130,
+              480
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.45,
+        "grain_ms": [
+          0.2,
+          1.2
+        ],
+        "cascade": 0.4,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 500,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "resonator",
+          "material": "wood",
+          "size": 0.3,
+          "damping": 0.7,
+          "mix": 0.6
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 4200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            20,
+            1
+          ],
+          [
+            130,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "nail160",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              190.0
+            ],
+            [
+              110,
+              480
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.45,
+        "grain_ms": [
+          0.2,
+          1.2
+        ],
+        "cascade": 0.4,
+        "gain_jitter_db": 9
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 500,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "resonator",
+          "material": "wood",
+          "size": 0.3,
+          "damping": 0.7,
+          "mix": 0.6
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 4200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            20,
+            1
+          ],
+          [
+            110,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 160
+    },
+    {
+      "id": "lever",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              40
+            ],
+            [
+              130.0,
+              95
+            ],
+            [
+              260,
+              32.0
+            ]
+          ],
+          "curve": "linear"
+        },
+        "hz": [
+          300,
+          1200
+        ],
+        "decay_ms": [
+          3,
+          12
+        ],
+        "q": 1.6,
+        "gain_jitter_db": 8,
+        "chirp_semitones": 0,
+        "regularity": 0.7,
+        "spread": 0.2
+      },
+      "gain_db": -2,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            39.0,
+            1
+          ],
+          [
+            182.0,
+            0.8
+          ],
+          [
+            260,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "boards",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              210
+            ],
+            [
+              190,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          600,
+          4000
+        ],
+        "decay_ms": [
+          5,
+          32
+        ],
+        "q": 3,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1100,
+          "q": 0.5,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            190,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 210
+    },
+    {
+      "id": "crack",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.45,
+        "damping": 0.35,
+        "mode_count": 30,
+        "strike": {
+          "hardness": 0.95,
+          "position": 0.28
+        }
+      },
+      "gain_db": -1,
+      "fx": [],
+      "start_ms": 215
+    },
+    {
+      "id": "give",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 240,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            90,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 215
+    },
+    {
+      "id": "lid",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.58,
+        "damping": 0.55,
+        "mode_count": 22,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
+        }
+      },
+      "gain_db": -5,
+      "fx": [],
+      "start_ms": 390
+    },
+    {
+      "id": "lidthud",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 220,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            90,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 390
+    },
+    {
+      "id": "lid2",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.55,
+        "damping": 0.6,
+        "mode_count": 18,
+        "strike": {
+          "hardness": 0.6,
+          "position": 0.28
+        }
+      },
+      "gain_db": -12,
+      "fx": [],
+      "start_ms": 475
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 100,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "shaper",
+        "drive_db": 4,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.18,
+        "decay_ms": 300,
+        "mix": 0.07,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -17,
+      "peak_db": -1
+    }
+  }
+}

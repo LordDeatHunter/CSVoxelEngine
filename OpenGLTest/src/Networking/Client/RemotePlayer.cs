@@ -118,6 +118,9 @@ public sealed class RemotePlayer
     /// <summary>Their grappling hook as the server last listed it, a flying one flown on between broadcasts.</summary>
     public GrappleLook Grapple { get; private set; }
 
+    /// <summary>Whether they stand on something, as their last state says.</summary>
+    internal bool IsGrounded => !_flags.HasFlag(NetPlayerFlags.Airborne);
+
     /// <summary>What the hook they threw is, null while none is out: how it and its rope are drawn.</summary>
     public GrappleProfile? Hook { get; private set; }
 

@@ -30,6 +30,10 @@ public sealed class DoorSwings(ChunkManager chunks)
     /// whether it opens: each side sounds the doors it sees.</summary>
     public event Action<Vector3, bool>? SwingStarted;
 
+    /// <summary>Raised when a block that only flips opens or shuts with a sound of its own
+    /// (<see cref="BlockType.OpenSfx"/>), with that group and the middle of its cell.</summary>
+    public event Action<string, Vector3>? Flipped;
+
     /// <summary>The doors swinging this tick, as of the last <see cref="Update"/>.</summary>
     public IReadOnlyList<DoorSwing> Active => _active;
 
@@ -37,11 +41,16 @@ public sealed class DoorSwings(ChunkManager chunks)
     /// Starts the swing of the door one of whose halves is the cell (x, y, z), holding <paramref name="id"/> and
     /// about to take <paramref name="targetState"/>. Call it before the state write, so the remesh that write
     /// triggers already leaves the door out. A second call for the same door and direction (its other half) changes
-    /// nothing; a block that is not side-hinged is ignored.
+    /// nothing; a block that is not side-hinged swings nothing and is only heard (<see cref="Flipped"/>).
     /// </summary>
     public void Start(int x, int y, int z, ushort id, byte targetState)
     {
-        if (BlockType.ById[id] is not { SideHinged: true } type) return;
+        if (BlockType.ById[id] is not { } type) return;
+        if (!type.SideHinged)
+        {
+            if (type.OpenSfx is { } sfx) Flipped?.Invoke(sfx, new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
+            return;
+        }
         if (type.LowerHalfId != 0)
         {
             id = type.LowerHalfId;

@@ -65,7 +65,7 @@ internal sealed class AmbientEffects
     private readonly VolcanoBossEffects? _volcano;
     // The yeti's slam, roar and boulders; null on a headless server
     private readonly FrostMobEffects? _frost;
-    // The crumbs off a galeraptor's aimed boulder; null on a headless server
+    // The crumbs off a galeraptor's aimed boulder and its breaking up; null on a headless server
     private readonly RaptorEffects? _raptors;
     // The garden bosses' roots, waves and falling boulders; null on a headless server
     private readonly GardenBossEffects? _gardenBosses;
@@ -104,7 +104,7 @@ internal sealed class AmbientEffects
         _kilns = kilns;
         _goblins = goblins;
         _furnaces = new FurnaceEffects(fire, kilns, world.Smithing.Bloomeries, world.Smithing.CokeOvens, world.CharcoalPiles);
-        _blockFires = new BlockFireEffects(fire, world.Fires);
+        _blockFires = new BlockFireEffects(fire, world.Fires, world.Sounds);
         Sprites = new SpriteParticleSystem { BrightnessAt = SpriteBrightness };
         _emitter = new ParticleEmitter(fire, Sprites);
         _trails = new ProjectileTrails(_emitter);
@@ -112,7 +112,7 @@ internal sealed class AmbientEffects
         if (!serverMode) _ritual = new AltarRitualEffects(world, Sprites);
         if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles, LavaStirs);
         if (!serverMode) _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
-        if (!serverMode) _raptors = new RaptorEffects(debris);
+        if (!serverMode) _raptors = new RaptorEffects(debris, world.Sounds, projectiles);
         if (!serverMode) _gardenBosses = new GardenBossEffects(world, debris, chunkManager, Heave, Sprites);
         if (!serverMode) _pharaohs = new PharaohEffects(world, debris, chunkManager, Sprites);
         if (!serverMode) _swarms = new SwarmFlock(world, chunkManager, Sprites);

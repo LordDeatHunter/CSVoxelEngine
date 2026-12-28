@@ -152,7 +152,8 @@ Both models' rigs and clips come from `tools/generate-sky-mob-models.py`
   `RaptorMark` (the gust's cone, the boulder's disc) is only what the authoritative attack steers and strikes by. On a
   server the Galeraptor entry's item field is its phase; the client mirror takes it (`MirrorPhase`) and plays the same
   clips, and feathers and rocks
-  mirror as thrown projectiles. `ValidateContent` requires every clip and event above. Zone ladder: the big-zone
+  mirror as thrown projectiles. It is heard by its file's `voice` (the screech, the gust's wind, the feathers) and
+  `RaptorEffects` plays `boulder_burst` where its rock ends. `ValidateContent` requires every clip and event above. Zone ladder: the big-zone
   raptor is a zone 8 foe. Tests: the loopback `GameServerTests.AClientSeesTheRaptorsSwoopFeathersAndBoulderAndIsHitOnceByEach`;
   `visual-examples/raptor-attacks.json` films each attack and `raptor-fight-sword.json` / `raptor-fight-bow.json`
   a whole fight (`VOXEL_TIME=147`).

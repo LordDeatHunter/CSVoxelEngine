@@ -651,7 +651,7 @@ public static class Program
             loadingCover.Release();
             ambience?.Silence(deltaTime);
             sfx?.ClearUnderwater();
-            sfx?.Update();
+            sfx?.Update((float)deltaTime);
             if (pending != PendingWork.None)
                 pendingFramePresented = true;
             FrameProfiler.End(ProfileSection.RenderShell);
@@ -684,7 +684,7 @@ public static class Program
             if (world.Camera.Scene is { IsViewing: true } scene) sfx?.SetListener(scene.Eye, scene.Direction);
             else sfx?.SetListener(world.Camera.Position, world.Camera.Forward);
             sfx?.SetUnderwater(world.Camera.IsEyeInWater, (float)deltaTime);
-            sfx?.Update();
+            sfx?.Update((float)deltaTime);
         }
 
         using (TraceRecorder.Zone("light.ripples"))

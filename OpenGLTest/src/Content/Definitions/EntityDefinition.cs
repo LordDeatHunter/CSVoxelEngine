@@ -119,6 +119,10 @@ public sealed class EntityDefinition
     /// jellyfish's bell). Omitted is silence; an unknown group warns and is silent.</summary>
     public string? LandedOnSfx { get; set; }
 
+    /// <summary>What it sounds like otherwise: its calls, a loop round it and the sounds of its clips. Omitted is silence
+    /// (or a call wired in code, as the crow's is).</summary>
+    public VoiceDefinition? Voice { get; set; }
+
     /// <summary>The music of this boss's fight, a track of <c>assets/sfx/music/tracks.json</c>, heard within its boss bar's
     /// range while it fights. Omitted is none; an unknown track warns and is none.</summary>
     public string? Music { get; set; }
