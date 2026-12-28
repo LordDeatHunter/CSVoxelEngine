@@ -32,6 +32,13 @@
   `tools/generate-beach-art.py`. A replacement keeps: `beach_shells.png`'s regions where the three shell models crop it, the
   cutouts' alpha (starfish, seaweed, frond, grass, oats, leaves), the bark tiling up the trunk. Retire the generator then.
 
+- [ ] **Giant wasps** — model `models/entity/giant_wasp.bbmodel` with its clips, icons `items/{wasp_stinger,wasp_wing,wasp_paper,
+  wasp_honey}.png` and `ui/effect_honeyed.png`, tiles `blocks/{wasp_nest_paper,wasp_nest_dark,wasp_comb}.png` and the shaped
+  blocks `models/block/{wasp_nest,wasp_nest_mouth,wasp_nest_neck,wasp_nest_tip}.json`, all from `tools/generate-wasp-art.py`. A
+  replacement keeps the bones and clips named at the head of that script, the `impact` event on `sting`, wings of 3 or 4
+  sides a face, the opening on the north side and a paper tile that repeats. The buzz is the locusts' clip pitched down
+  (`WaspBuzz`); a clip of its own would be better. Retire the generator then.
+
 - [ ] **Water wheel** — `models/block/water_wheel.json`, the three-block wheel, written by
   `tools/generate-water-wheel-model.py` from existing tiles (`mill_beam`, `oak_planks`, `alloy_band`,
   `bloomery_tuyere`), no new art. A replacement keeps: front facing north, turning about z through [8, 8, 8], every element
