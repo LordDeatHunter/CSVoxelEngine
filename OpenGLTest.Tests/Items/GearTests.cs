@@ -58,6 +58,31 @@ public sealed class GearTests
     }
 
     [Fact]
+    public void AGliderSavedInAnAccessorySlotMovesToItsOwnAndASecondOneStaysOwned()
+    {
+        var inventory = Inventory.Empty();
+        var worn = Own(inventory, GearFor(GearSlot.Glider));
+        var second = Own(inventory, GearFor(GearSlot.Glider, 1));
+        var ring = Own(inventory, GearFor(GearSlot.Accessory));
+        var data = inventory.Export();
+        // The slot list of a save from when gliders were accessories
+        var saved = new int[GearConfig.GliderSlotIndex];
+        saved[GearConfig.ArmorSlotCount] = worn;
+        saved[GearConfig.ArmorSlotCount + 1] = second;
+        saved[GearConfig.ArmorSlotCount + 2] = ring;
+        data.Equipped = [.. saved];
+
+        var loaded = Inventory.Empty();
+        loaded.Import(data);
+
+        Assert.Equal(GearConfig.GliderSlotIndex, loaded.Equipment.SlotOf(worn));
+        Assert.NotNull(loaded.Equipment.Glider);
+        Assert.Equal(GearConfig.ArmorSlotCount + 2, loaded.Equipment.SlotOf(ring));
+        Assert.False(loaded.Equipment.IsEquipped(second));
+        Assert.NotNull(loaded.GetToolStack(second));
+    }
+
+    [Fact]
     public void EquippingARefusedThingChangesNothing()
     {
         var inventory = Inventory.Empty();

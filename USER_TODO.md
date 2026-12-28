@@ -552,6 +552,14 @@ it when the last of them is hand-drawn, and never run it over a hand-edited file
   grips lie at height 0, 5.2 units to each side.
 - The living staff is listed with the staffs above.
 
+### Giant banana peel
+
+- [ ] **Giant banana peel** — `items/giant_banana_peel.png` (32x32, the peel open over its stem) and the open peel
+  `models/item/giant_banana_peel.bbmodel` (five drooping flaps of triangles and quads, yellow above and pale below, two
+  texels to the unit, 16 units to the block, its skin embedded), from `tools/generate-banana-peel-art.py`. The origin is
+  the point between the two fists on the stem (about 2 units thick there), -Z ahead, with a gap between two flaps
+  straight ahead so the first person view stays open. Redraw, then delete the generator.
+
 ### Whips
 
 All from `tools/generate-whip-art.py`, one ramp per material. Delete it when the last of them is hand-drawn, and never run it

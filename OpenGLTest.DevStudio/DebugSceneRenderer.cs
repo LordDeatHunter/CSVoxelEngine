@@ -57,7 +57,8 @@ public sealed class DebugSceneRenderer : IDisposable
     private Mesh? _lineRod;
     private Mesh? _hookRod;
     // The glide mode's glider, loaded when it is first drawn
-    private (Mesh Mesh, uint Texture)? _glider;
+    // The opened gliders drawn so far, by whether they are parachutes
+    private readonly Dictionary<bool, (Mesh Mesh, uint Texture)> _gliders = [];
     // A wound bandage's plates: one unit cube per shade
     private readonly Dictionary<Rgba, Mesh> _wrapPlates = new();
 
@@ -198,18 +199,20 @@ public sealed class DebugSceneRenderer : IDisposable
         DrawGlider(viewProj, eyePos, bodyYaw, bodyPitch, player, backOffset);
     }
 
-    // The first registered glider over a body that holds one open (the glide mode), as the game's glider pass draws it
+    // The first registered glider or parachute over a body that holds one open (the glide and parachute modes), as the
+    // game's glider pass draws it
     private void DrawGlider(Matrix4x4 viewProj, Vector3 eyePos, float bodyYaw, float bodyPitch, PlayerModel player,
         float backOffset)
     {
         if (!player.Glide.IsShown) return;
-        if (_glider is not { } glider)
+        var parachute = player.Glide.IsParachute;
+        if (!_gliders.TryGetValue(parachute, out var glider))
         {
-            var wing = ItemRegistry.All.OfType<GearItem>().Select(item => item.Info.Glide).FirstOrDefault(glide => glide != null);
+            var wing = ItemRegistry.All.OfType<GearItem>().Select(item => item.Info.Glide).FirstOrDefault(glide => glide?.Parachute == parachute);
             if (wing == null) return;
             var model = HeldModel.Load(wing.Model);
             // Plain (not sRGB) upload: this renderer is not linear-lit, like its atlas.
-            _glider = glider = (PlayerRig.BuildTransformedMesh(_gl, model.Part, Matrix4x4.Identity),
+            _gliders[parachute] = glider = (PlayerRig.BuildTransformedMesh(_gl, model.Part, Matrix4x4.Identity),
                 TextureLoader.Upload(_gl, model.TexturePixels, model.TextureWidth, model.TextureHeight));
         }
         BindArray(0, glider.Texture);
@@ -699,7 +702,7 @@ public sealed class DebugSceneRenderer : IDisposable
         _stringRod?.Dispose();
         _lineRod?.Dispose();
         _hookRod?.Dispose();
-        if (_glider is var (gliderMesh, gliderTexture))
+        foreach (var (gliderMesh, gliderTexture) in _gliders.Values)
         {
             gliderMesh.Dispose();
             _gl.DeleteTexture(gliderTexture);

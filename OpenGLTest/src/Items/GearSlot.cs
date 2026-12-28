@@ -14,10 +14,13 @@ public enum GearSlot : byte
     Accessory,
     /// <summary>The grappling hook's own slot (<see cref="GearInfo.Grapple"/>), after the accessories.</summary>
     Grapple,
+    /// <summary>The slot of what carries its wearer through the air (<see cref="GearInfo.Glide"/>), after the hook's.</summary>
+    Glider,
 }
 
 /// <summary>Maps gear slot kinds to the player's equipment slot indices (armor slots first, then accessories, then the
-/// grappling hook's slot, so a save written before that slot existed lists the same slots in the same order).</summary>
+/// grappling hook's slot, then the glider's, so a save written before either existed lists the same slots in the same
+/// order).</summary>
 public static class GearSlots
 {
     /// <summary>Whether equipment slot <paramref name="index"/> takes a piece of the given kind.</summary>
@@ -29,7 +32,8 @@ public static class GearSlots
     /// <summary>The slot kind an equipment index holds.</summary>
     public static GearSlot KindOf(int index) => index < GearConfig.ArmorSlotCount ? (GearSlot)index
         : index < GearConfig.GrappleSlotIndex ? GearSlot.Accessory
-        : GearSlot.Grapple;
+        : index < GearConfig.GliderSlotIndex ? GearSlot.Grapple
+        : GearSlot.Glider;
 
     /// <summary>Whether <paramref name="index"/> names an equipment slot.</summary>
     public static bool IsValid(int index) => index >= 0 && index < GearConfig.EquipmentSlotCount;
@@ -43,6 +47,7 @@ public static class GearSlots
         GearSlot.Feet => "Feet",
         GearSlot.Gloves => "Hands",
         GearSlot.Grapple => "Grapple",
+        GearSlot.Glider => "Glider",
         _ => "Trinket",
     };
 
