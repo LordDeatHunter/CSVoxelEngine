@@ -1008,7 +1008,8 @@ copy of `LavaWaveHeight`; it takes no lava stir, so the Magma Elemental keeps al
 the skin up by the way along it from the crown, in whole texels, picks one of three painted shades by the dome's normal and
 tears by the texture's alpha (a rank, not opacity). The skin holds display colors, so it skips the `LavaGlow` step and only
 follows the shimmer and `LavaPulse`; its molten texels bloom by `LavaBloomShare`. Art: `tools/generate-lava-bubble-texture.py`;
-sound: `lava_bubble`. `visual-examples/lava-bubbles.json` (`VOXEL_TIME=147` or `1494`).
+sound: `lava_bubble`. On the 48x48 lake it costs
+under 0.2 ms CPU and about 0.02 ms GPU; it must not ask the driver for state (`glIsEnabled` cost 0.6 ms). `visual-examples/lava-bubbles.json` (`VOXEL_TIME=147` or `1494`).
 
 **Oil surface.** Oil is the fluid path's `isOil` (a water-flagged quad on the oil tile, `uOilLayer`, in both stages).
 The vertex stage gives it only a slow, low swell (`OilWaveHeight`, well under the water wave's lift, so

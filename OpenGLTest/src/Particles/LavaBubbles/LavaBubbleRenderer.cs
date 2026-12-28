@@ -99,7 +99,8 @@ internal sealed class LavaBubbleRenderer : IDisposable
     }
 
     /// <summary>Draws everything <paramref name="lava"/> holds. <paramref name="time"/> is the world shader's clock, which
-    /// the lava heaves and glows by. Leaves blending and culling as it found them, unit 0 holding its own texture.</summary>
+    /// the lava heaves and glows by. Expects culling off, as every pass leaves
+    /// it, and leaves blending on and its own texture on unit 0.</summary>
     public void Render(LavaBubbleSystem lava, float time, Matrix4x4 viewProj, Vector3 cameraPos, Vector3 fogColor,
         float fogNear, float fogFar)
     {
@@ -116,10 +117,8 @@ internal sealed class LavaBubbleRenderer : IDisposable
         _gl.ActiveTexture(TextureUnit.Texture0);
         _gl.BindTexture(TextureTarget.Texture2DArray, _texture);
 
-        // A torn dome shows its inside too
-        var cull = _gl.IsEnabled(EnableCap.CullFace);
-        var blend = _gl.IsEnabled(EnableCap.Blend);
-        _gl.Disable(EnableCap.CullFace);
+        // Between the passes culling is off (a torn dome shows its inside too) and blending on; asking the driver instead
+        // would make it finish all it has queued
         _gl.Disable(EnableCap.Blend);
         _gl.DepthMask(true);
         _gl.BindVertexArray(_vao);
@@ -131,8 +130,7 @@ internal sealed class LavaBubbleRenderer : IDisposable
                 (uint)count, 0);
         }
         _gl.BindVertexArray(0);
-        if (blend) _gl.Enable(EnableCap.Blend);
-        if (cull) _gl.Enable(EnableCap.CullFace);
+        _gl.Enable(EnableCap.Blend);
     }
 
     private int Gather(LavaBubbleSystem lava, float time)
