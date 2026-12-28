@@ -4,6 +4,58 @@
   "duration": "auto",
   "layers": [
     {
+      "id": "collapse",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_death_1.wav",
+        "pitch_semitones": -16.0,
+        "start_ms": 110
+      },
+      "gain_db": 3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 48,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "shaper",
+          "drive_db": 6,
+          "curve": "tanh"
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 2500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            1495.0,
+            0.85
+          ],
+          [
+            2300,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
       "id": "scream",
       "source": {
         "type": "granular",
@@ -17,7 +69,7 @@
               0.15
             ],
             [
-              1200,
+              970,
               0.5
             ]
           ],
@@ -28,7 +80,7 @@
         "pitch_jitter": 3.0,
         "spread": 0.3
       },
-      "gain_db": 5,
+      "gain_db": 3,
       "fx": [
         {
           "type": "shaper",
@@ -54,7 +106,7 @@
           "db": {
             "random": {
               "rate_hz": 35,
-              "depth": 11
+              "depth": 6
             },
             "base": 0
           }
@@ -67,15 +119,15 @@
             0
           ],
           [
-            96.0,
+            77.60000000000001,
             1
           ],
           [
-            720.0,
+            582.0,
             0.8
           ],
           [
-            1200,
+            970,
             0
           ]
         ],
@@ -133,7 +185,7 @@
           "db": {
             "random": {
               "rate_hz": 25,
-              "depth": 11
+              "depth": 6
             },
             "base": 0
           }
@@ -226,7 +278,7 @@
           "db": {
             "random": {
               "rate_hz": 11,
-              "depth": 7
+              "depth": 4
             },
             "base": 0
           }
@@ -319,7 +371,7 @@
           "db": {
             "random": {
               "rate_hz": 11,
-              "depth": 7
+              "depth": 4
             },
             "base": 0
           }
@@ -475,7 +527,7 @@
         "type": "noise",
         "color": "pink"
       },
-      "gain_db": -8,
+      "gain_db": -4,
       "fx": [
         {
           "type": "filter",
@@ -484,15 +536,15 @@
             "env": [
               [
                 0,
-                300
+                250
               ],
               [
-                220.0,
-                620
+                264.0,
+                520
               ],
               [
-                1100,
-                255.0
+                1320,
+                212.5
               ]
             ],
             "curve": "exp"
@@ -518,17 +570,17 @@
             0
           ],
           [
-            220.0,
+            264.0,
             1
           ],
           [
-            1100,
+            1320,
             0
           ]
         ],
         "curve": "linear"
       },
-      "start_ms": 1900
+      "start_ms": 1660
     }
   ],
   "master": {

@@ -4,12 +4,104 @@
   "duration": "auto",
   "layers": [
     {
+      "id": "rasp0",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_4.wav",
+        "pitch_semitones": -15.0,
+        "start_ms": 210
+      },
+      "gain_db": 2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 220,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 4600,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "shaper",
+          "drive_db": 8,
+          "curve": "tanh"
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 39,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            299.0,
+            0.85
+          ],
+          [
+            460,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "contact",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3700,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            52,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
       "id": "thud",
       "source": {
         "type": "noise",
         "color": "pink"
       },
-      "gain_db": -4,
+      "gain_db": -3,
       "fx": [
         {
           "type": "filter",
@@ -102,7 +194,7 @@
           "db": {
             "random": {
               "rate_hz": 11,
-              "depth": 7
+              "depth": 4
             },
             "base": 0
           }
@@ -212,11 +304,11 @@
           "curve": "linear"
         },
         "position_jitter": 0.06,
-        "pitch_semitones": -10.2,
+        "pitch_semitones": -12.2,
         "pitch_jitter": 3.0,
         "spread": 0.3
       },
-      "gain_db": 4,
+      "gain_db": 1,
       "fx": [
         {
           "type": "shaper",
@@ -242,7 +334,7 @@
           "db": {
             "random": {
               "rate_hz": 38,
-              "depth": 11
+              "depth": 6
             },
             "base": 0
           }

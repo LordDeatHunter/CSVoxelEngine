@@ -18,7 +18,7 @@ _spec = importlib.util.spec_from_file_location("mob_rig_kit", HERE / "mob_rig_ki
 mob = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(mob)
 kit, ramp, hash2, grid, pick = mob.kit, mob.ramp, mob.hash2, mob.grid, mob.pick
-Clip, swing, frame, octagon = mob.Clip, mob.swing, mob.frame, mob.octagon
+Clip, swing = mob.Clip, mob.swing
 
 HOOF = ramp("1d1518 30262a 473a3c")
 HORN = ramp("6b5c4b 938268 b8a785 d8ccad")
@@ -31,29 +31,9 @@ def lower(leg):
     return leg[:3] + "Lower" + leg[3]
 
 
-def barrel(z, y, hw, hh, cut=0.45):
-    """An eight-sided ring across the body, front to back."""
-    a, b = hw * (1 - cut), hh * (1 - cut)
-    return [[-a, y + hh, z], [a, y + hh, z], [hw, y + b, z], [hw, y - b, z],
-            [a, y - hh, z], [-a, y - hh, z], [-hw, y - b, z], [-hw, y + b, z]]
-
-
-def nap(t, seed):
-    """Short hair lying down the body: strokes one texel wide and a few long, a step lighter or darker."""
-    a, b = grid(t)
-    stroke = hash2(a, (b + hash2(a, 1, seed) % 5) // 5, seed) % 8
-    return 1 if stroke == 0 else -1 if stroke < 3 else 0
-
-
 def lit(t):
     """The step the body's own form gives: the back catches the light, the belly loses it."""
     return 1 if t.ny > 0.55 else -1 if t.ny < -0.25 else 0
-
-
-def eye(t):
-    if abs(t.nx) < 0.5:
-        return EYE[1]
-    return EYE[2] if (t.x, t.y) == (1, 0) else EYE[0]
 
 
 def udder(t):
@@ -65,22 +45,17 @@ def teat(t):
     return UDDER[1 if t.y == t.h - 1 else 2]
 
 
+def cloven_hoof(center):
+    def paint(t):
+        cleft = t.nz < -.5 and center - .25 < abs(t.px) < center + .3
+        return HOOF[0 if cleft or t.py < .55 else 1 + (t.py > 1.5)]
+    return paint
+
+
 def horn(t):
     """Growth rings toward the root, a pale tip."""
     a, b = grid(t)
     return pick(HORN, 3 if t.ny > 0.6 else 1 + (abs(b) % 3 != 0))
-
-
-def legs(rig, x, fore, hind, hip, knee, paint, thick):
-    """Two pairs of legs, each a thigh that thins to the knee over a shin on a wider hoof."""
-    for limb, z, root in (("Arm", fore, 1.15), ("Leg", hind, 1.5)):
-        mob.loft_pair(rig, limb.lower() + "thigh", limb + "*", [octagon((x, knee - 0.3, z), thick * 0.82, thick * 0.9),
-                                                                octagon((x, (hip + knee) / 2, z), thick, thick * 1.15),
-                                                                octagon((x - 0.3, hip + 0.4, z), thick * 1.15, thick * 1.35 * root),
-                                                                octagon((x - 1.7, hip + 5.0, z), thick * 0.9, thick * 1.2 * root)], paint)
-        mob.loft_pair(rig, limb.lower() + "shin", limb + "Lower*", [octagon((x, 0, z), thick * 0.95, thick * 1.05),
-                                                                    octagon((x, 1.7, z), thick * 0.8, thick * 0.88),
-                                                                    octagon((x, knee + 0.2, z), thick * 0.78, thick * 0.84)], paint)
 
 
 def bones(rig, torso, head, ear, x, fore, hind, hip, knee, tail, tip):
@@ -97,201 +72,192 @@ def bones(rig, torso, head, ear, x, fore, hind, hip, knee, tail, tip):
 
 # ==== the cow ========================================================================================
 
-BROWN = ramp("361c18 4f2b20 6a3c28 865032 a0663f b67d50")
-CREAM = ramp("8b7d78 aa9b91 c6b9aa dbd0bf e9e1d2")
-NOSE = ramp("6d4144 8f5b5b b07a75 cb9a90")
-
-# Where the brown lies on the cream coat: center and radii of each patch
-PATCHES = [((5, 20, -6), (5, 6, 5)), ((-6, 17, -4), (4.5, 7, 6.5)), ((3, 21, 6.5), (7, 4.5, 4)), ((-5.5, 15, 8), (4, 4.5, 4)),
-           ((6, 13, 1.5), (3, 3, 3)), ((-2, 22, 1), (3, 2.5, 2.5)), ((5, 11, 9.5), (4, 5, 3)), ((-4, 9, -8.5), (4, 3, 4))]
+BROWN = ramp("271922 40232a 5b302a 78402d 995939 b77549 d89961")
+CREAM = ramp("847064 a18d7b bda995 d7c5a9 e9dbc2 f4ead5")
+NOSE = ramp("4b2832 834049 a95c60 c97d77 e99f8b f4c2a3")
+COW_EYE = ramp("16121b 372129 684033 fff1d6")
 
 
-def patched(t):
-    """Whether this texel is brown: inside a patch, whose edge steps in and out by a texel or two."""
+def cow_hair(t, white):
+    """Small locks sit inside broad blocks of color. Darken the lower edges and the underside."""
     a, b = grid(t)
-    ragged = 1 + (hash2(a // 2, b // 3, 2) % 5 - 2) * 0.07
-    return any(sum(((p - c) / r) ** 2 for p, c, r in zip((t.px, t.py, t.pz), at, radii)) < ragged for at, radii in PATCHES)
+    patch = hash2((a + b // 4) // 4, b // 3, 16) % 9
+    shade = lit(t) - (t.py < t.low + 1) + (patch == 0) - (patch == 1)
+    return pick(CREAM if white else BROWN, 3 + shade)
 
 
 def cow_coat(t):
-    tone = lit(t) + nap(t, 3)
-    return pick(BROWN, 3 + tone) if patched(t) else pick(CREAM, 3 + tone)
+    # Map stepped patches in model space so their corners wrap over the spine and around the rump.
+    x, y, z = int(t.px), int(t.py), int(t.pz)
+    if x < 0:
+        z += 2
+    shoulder = -9 <= z <= -4 and y >= 15 or -7 <= z <= -2 and 13 <= y <= 19
+    saddle = 2 <= z <= 7 and y >= 16 or 5 <= z <= 10 and 14 <= y <= 20
+    flank = -1 <= z <= 2 and 12 <= y <= 14
+    back = abs(x) < 3 and -6 <= z <= 1 and y >= 21
+    rump = z >= 10 and (abs(x) < 3 or y < 15)
+    return cow_hair(t, not (shoulder or saddle or flank or back or rump))
 
 
 def cow_leg(t):
-    a, b = grid(t)
-    if t.py < 1.6:
-        return HOOF[0 if a % 4 == 0 else 1 if t.py < 1.0 else 2]
-    if t.py < 5 + hash2(a // 2, 0, 6) % 3:
-        return pick(CREAM, 2 + nap(t, 5) + (1 if t.nz < -0.5 else 0))
-    return cow_coat(t)
+    if t.py > 11:
+        return cow_coat(t)
+    cuff = 7 + (t.pz > 0) - (t.px < 0) + (int(abs(t.pz)) % 3 == 0)
+    return cow_hair(t, t.py < cuff)
 
 
-def cow_head(t):
-    """Brown with a cream blaze down the face and a pink nose."""
-    a, b = grid(t)
-    if t.pz < -21.4:
-        if t.nz < -0.7 and abs(abs(t.px) - 1.25) < 0.5 and 19.6 < t.py < 20.6:
+def cow_face(t):
+    x = abs(t.px)
+    blaze = x < (1.5 if t.py > 24 else 1 if t.py > 22 else 1.5)
+    return cow_hair(t, blaze and (t.nz < -.5 or t.ny > .5) or t.py < 19)
+
+
+def cow_muzzle(t):
+    x = abs(t.px)
+    if t.nz < -.5:
+        if 1.5 < x < 2.5 and 19.5 < t.py < 21:
             return NOSE[0]
-        return pick(NOSE, 2 + (1 if t.ny > 0.4 or t.py > 20.6 else 0) - (1 if t.ny < -0.4 else 0))
-    if t.ny > 0.3 and abs(t.px) < 1.1 + (hash2(b // 2, 1, 9) % 3) * 0.4:
-        return pick(CREAM, 4 + min(0, nap(t, 7)))
-    return pick(BROWN, 3 + lit(t) + nap(t, 7) - (1 if t.pz > -13 else 0))
+        if 18 < t.py < 18.5 and x < 2:
+            return NOSE[0]
+        if 19 < t.py < 19.5 and 1 < x < 2.5:
+            return NOSE[4]
+    return pick(NOSE, 3 + lit(t) - (t.py < 19) - (t.pz > -20.5) + (x < 1 and t.py > 21))
+
+
+def cow_eye(t):
+    if t.py > 23 and (t.nz < -.5 and 3 < abs(t.px) < 3.5 or abs(t.nx) > .5 and t.pz < -18.7):
+        return COW_EYE[3]
+    return COW_EYE[1 if t.py < 22 else 0]
 
 
 def cow_ear(t):
-    return NOSE[2 if abs(t.px) < 5.6 else 1] if t.nz < -0.5 else BROWN[2 if t.ny < 0.3 else 3]
-
-
-def cow_tail(t):
-    a, b = grid(t)
-    return pick(BROWN, 2 + (hash2(a, b // 3, 4) % 3 - 1)) if t.py < 11.2 else pick(CREAM, 2 + nap(t, 8))
+    inner = t.nz < -.5 and 4.8 < abs(t.px) < 7.4 and 21.5 < t.py < 23
+    return NOSE[3 if t.py > 22 else 2] if inner else cow_hair(t, False)
 
 
 def cow():
     rig = kit.Rig("cow", 256, mob.DENSITY)
     bones(rig, torso=(0, 14, 0), head=(0, 18.6, -9.6), ear=(2.5, 23.2, -14.6), x=3.7, fore=-7.6, hind=8.0, hip=10.6, knee=5.4,
           tail=(0, 20.4, 11.4), tip=(0, 13.0, 13.0))
-    rig.loft("body", "Torso", [barrel(-11.6, 17.4, 2.8, 3.6), barrel(-9.4, 16.4, 4.9, 5.4), barrel(-4.0, 16.0, 5.7, 6.0),
-                               barrel(3.0, 15.8, 6.1, 6.1), barrel(8.6, 16.6, 5.4, 5.2), barrel(11.0, 17.4, 3.9, 3.9),
-                               barrel(12.0, 17.8, 2.2, 2.4)], cow_coat)
-    legs(rig, 3.7, -7.6, 8.0, 10.6, 5.4, cow_leg, 1.6)
-    rig.loft("udder", "Torso", [octagon((0, 8.1, 4.6), 1.9, 2.2), octagon((0, 9.0, 4.6), 2.8, 3.1), octagon((0, 11.4, 4.6), 3.2, 3.6)],
-             udder)
-    for x, z in ((1.2, 3.4), (-1.2, 3.4), (1.2, 5.8), (-1.2, 5.8)):
-        rig.box("teat", "Torso", (x - 0.4, 6.9, z - 0.4), (x + 0.4, 8.6, z + 0.4), teat)
+    rig.box("body", "Torso", (-6, 10, -10.5), (6, 22, 11.5), cow_coat)
+    rig.box("brisket", "Torso", (-4.5, 10.5, -11.5), (4.5, 19.5, -9), cow_coat)
+    for limb, z in (("Arm", -7.6), ("Leg", 8)):
+        shin = limb + "Lower*"
+        mob.box_pair(rig, "thigh", limb + "*", (1.7, 5.1, z - 2.15), (5.7, 13, z + 2.15), cow_leg)
+        mob.box_pair(rig, "shin", shin, (2.1, 1.6, z - 1.6), (5.3, 5.7, z + 1.6), cow_leg)
+        mob.box_pair(rig, "hoof", shin, (1.95, 0, z - 2.1), (5.45, 2, z + 1.65), cloven_hoof(3.7))
 
-    rig.loft("neck", "Head", [frame((0, 17.6, -8.2), (0, 0.45, -1), (1, 0, 0), 3.3, 4.6),
-                              frame((0, 19.6, -11.6), (0, 0.55, -1), (1, 0, 0), 2.5, 3.6),
-                              frame((0, 21.4, -14.0), (0, 0.4, -1), (1, 0, 0), 2.2, 2.6)], cow_head)
-    rig.loft("skull", "Head", [barrel(-12.6, 22.0, 2.2, 2.2), barrel(-14.4, 22.0, 2.9, 2.9), barrel(-17.6, 21.2, 2.7, 2.9),
-                               barrel(-20.6, 19.9, 2.0, 2.2), barrel(-21.5, 19.5, 2.2, 2.1), barrel(-23.0, 19.2, 1.9, 1.7)], cow_head)
-    mob.box_pair(rig, "eye", "Head", (2.3, 21.6, -18.0), (2.95, 23.1, -16.5), eye)
-    mob.loft_pair(rig, "horn", "Head", [frame((1.6, 24.0, -14.2), (1, 0.35, 0), (0, 0, 1), 0.8, 0.8),
-                                        frame((4.0, 24.9, -14.4), (1, 0.9, -0.1), (0, 0, 1), 0.62, 0.62),
-                                        frame((5.1, 27.0, -15.0), (0.1, 1, -0.3), (0, 0, 1), 0.2, 0.2)], horn)
-    mob.loft_pair(rig, "ear", "Ear*", [frame((2.2, 23.0, -14.5), (1, -0.1, 0), (0, 1, 0), 0.6, 0.4),
-                                       frame((4.6, 22.7, -14.4), (1, -0.25, 0), (0, 1, 0), 1.35, 0.4),
-                                       frame((7.0, 21.7, -14.2), (1, -0.5, 0), (0, 1, 0), 0.4, 0.2)], cow_ear)
+    rig.box("udder", "Torso", (-2.6, 8, 1.6), (2.6, 10.5, 7.6), udder)
+    for z in (3.4, 5.8):
+        mob.box_pair(rig, "teat", "Torso", (.7, 6.9, z - .5), (1.7, 8.2, z + .5), teat)
 
-    rig.loft("tail", "Tail", [octagon((0, 12.6, 13.0), 0.45, 0.45), octagon((0, 18.0, 12.9), 0.55, 0.55),
-                              octagon((0, 20.8, 11.6), 0.75, 0.8)], cow_tail)
-    rig.loft("tassel", "TailTip", [octagon((0, 7.6, 13.0), 0.35, 0.35), octagon((0, 9.6, 13.0), 1.15, 1.1),
-                                   octagon((0, 13.0, 13.0), 0.5, 0.5)], cow_tail)
+    rig.box("neck", "Head", (-3.25, 15, -14), (3.25, 21.5, -7.5), cow_face, turn=(22.5, 0, 0))
+    rig.box("skull", "Head", (-4, 17.6, -19), (4, 25, -12), cow_face)
+    rig.box("muzzle", "Head", (-3.5, 17.5, -22.5), (3.5, 21.5, -18.5), cow_muzzle)
+    # Wrap the eyes over the two front corners so they read from either direction.
+    mob.box_pair(rig, "eye", "Head", (2.5, 21.5, -19.2), (4.2, 23.5, -17.5), cow_eye)
+    mob.box_pair(rig, "ear", "Ear*", (3.4, 21.6, -15.8), (7.9, 24.1, -14.3), cow_ear,
+                 turn=(0, 0, -22.5), about=(3.4, 23, -15))
+    mob.box_pair(rig, "horn base", "Head", (2.45, 24.3, -16.5), (5.45, 26, -14.5), horn)
+    mob.box_pair(rig, "horn tip", "Head", (4, 25.9, -16.25), (5.45, 28, -14.75), horn, top=.74)
+    rig.box("tail", "Tail", (-.7, 12.7, 11.7), (.7, 21, 13.2), cow_coat)
+    rig.box("root", "Tail", (-.8, 19.5, 10.9), (.8, 21.1, 12.8), cow_coat)
+    rig.box("switch", "TailTip", (-1.25, 8.5, 11.8), (1.25, 13.1, 14.3), lambda t: cow_hair(t, False))
     return rig
 
 
 # ==== the buffalo ====================================================================================
 
-HIDE = ramp("2c1b1a 422a23 5a3b2c 724d37 8a6246 a07a59")
-SHAG = ramp("140e14 211619 312021 432c28 573b32 6d4d3e")
-MUZZLE = ramp("100c10 1f181b 332a2c 4a3f3f")
+HIDE = ramp("342024 50302b 714432 8c573a ab7047 c48a58")
+SHAG = ramp("190f19 2b1920 412526 5b3329 744530 925a38 b47b4e d69b62")
+MUZZLE = ramp("120f17 2b2128 433439 60494a 896554")
+IVORY = ramp("624437 967251 c39d70 e4c28b f8e0ad")
 
 
-def locks(t, seed, width=3, length=9):
-    """Matted wool hanging in locks, each column of them starting at its own height: lit at the root, darker down to the
-    point, a dark parting beside its lower half."""
+def buffalo_wool(t):
+    """Stagger broad locks down the shoulders, with sun-bleached tips on the hump."""
     a, b = grid(t)
-    column = a // width
-    along = b + hash2(column, 0, seed) % length
-    lock, u, v = along // length, a % width, along % length
-    tone = 3 if v < 3 else 2 if v < length - 2 else 1
-    if u == width - 1 and v > 2:
-        tone = 1 if v < length - 1 else 0
-    if u == 0 and 1 < v < 5 and hash2(column, lock, seed) % 2:
-        tone += 1
-    return tone + (1 if hash2(column, lock, seed + 1) % 4 == 0 else 0)
+    column = a // 5
+    row, v = divmod(b + hash2(column, 0, 7) % 7, 9)
+    tuft = hash2(column, row, 12)
+    shade = 2 + (t.py > 13) + (t.py > 22) + (t.py > 26)
+    if t.ny > .6:
+        return pick(SHAG, shade + 1 + (tuft % 5 == 0))
+    edge = v >= 7 - (a % 5 in (0, 4))
+    return pick(SHAG, shade + lit(t) - edge + (tuft % 4 == 0 and v < 4) - (tuft % 7 == 0))
 
 
-def shaggy(t):
-    return pick(SHAG, locks(t, 2) + (1 if t.ny > 0.45 else 0) - (1 if t.ny < -0.3 else 0))
-
-
-def buffalo_coat(t):
-    """The dark mane of the front half falls in locks over the short brown hair of the back."""
+def buffalo_hide(t):
     a, b = grid(t)
-    around = a if abs(t.ny) > 0.7 else b
-    if t.pz < -0.5 + (hash2(around // 3, 0, 5) % 6) * 0.6 + (t.py - 18) * 0.16:
-        return shaggy(t)
-    return pick(HIDE, 3 + lit(t) + nap(t, 4) - (1 if t.py < 12 else 0))
+    patch = hash2(a // 5, (b + a // 5) // 4, 20) % 13
+    return pick(HIDE, 3 + lit(t) + (t.py > 21) - (t.py < 14) + (patch == 0) - (patch < 4))
 
 
-def buffalo_leg(t):
-    a, b = grid(t)
-    if t.py < 1.6:
-        return HOOF[0 if a % 4 == 0 else 1]
-    if t.pz > 0:
-        return pick(HIDE, (1 if t.py < 7 else 2) + nap(t, 6) + (1 if t.nz < -0.5 else 0))
-    return pick(SHAG, 2 + nap(t, 6))
+def buffalo_face(t):
+    if t.py > 21 or t.py < 13 or t.pz > -17:
+        return buffalo_wool(t)
+    return SHAG[1 + (abs(t.px) < 2) + (t.py > 17 and t.pz < -20)]
 
 
-def buffalo_head(t):
-    a, b = grid(t)
-    if t.pz < -23.4 or t.pz < -21.8 and t.py < 14:
-        if t.nz < -0.7 and abs(abs(t.px) - 1.4) < 0.5 and 13.4 < t.py < 14.5:
+def buffalo_nose(t):
+    x = abs(t.px)
+    if t.nz < -.5:
+        if 1.5 < x < 3 and 14 < t.py < 15.5:
             return MUZZLE[0]
-        return pick(MUZZLE, 1 + (2 if t.ny > 0.4 else 1 if t.py > 14.4 else 0))
-    if t.pz < -18.6:
-        return pick(SHAG, 2 + lit(t) + nap(t, 9))
-    return pick(SHAG, locks(t, 7, 3, 7) + (1 if t.ny > 0.45 else 0))
+        if t.py < 13.5 and x < 2.5:
+            return MUZZLE[0 if t.py > 13 else 1]
+    return pick(MUZZLE, 2 + lit(t) + (t.py > 15.5) - (t.py < 14))
 
 
-def wool(t):
-    return pick(SHAG, locks(t, 11, 2, 5) + (1 if t.ny > 0.4 else 0))
+def buffalo_eye(t):
+    x = abs(t.px)
+    if t.py > 19 and (t.nz < -.5 and x > 5 or abs(t.nx) > .5 and t.pz < -20):
+        return EYE[2]
+    return IVORY[1] if t.py < 18 and x < 5 and t.nz < -.5 else EYE[0]
 
 
-def beard(t):
-    a, b = grid(t)
-    return pick(SHAG, 2 + (hash2(a, b // 4, 3) % 3 - 1) - (1 if t.py < 8 else 0))
-
-
-def buffalo_tail(t):
-    return beard(t) if t.py < 13 else pick(HIDE, 2 + nap(t, 8))
-
-
-def buffalo_ear(t):
-    return SHAG[2 if t.nz < -0.5 else 3]
+def buffalo_horn(t):
+    return pick(IVORY, 1 + (abs(t.px) > 6.5) + (t.py > 23) + (t.py > 25) + lit(t))
 
 
 def buffalo():
     rig = kit.Rig("buffalo", 256, mob.DENSITY)
     bones(rig, torso=(0, 17, 0), head=(0, 19.5, -11.5), ear=(4.4, 19.8, -15.4), x=4.2, fore=-7.4, hind=9.6, hip=11.4, knee=5.6,
           tail=(0, 20.6, 13.6), tip=(0, 13.6, 15.0))
-    rig.loft("body", "Torso", [barrel(-14.0, 18.2, 4.2, 5.6), barrel(-11.2, 18.8, 6.8, 8.6), barrel(-6.6, 20.0, 8.2, 11.0),
-                               barrel(-2.0, 19.4, 8.2, 10.2), barrel(3.6, 17.6, 7.4, 7.8), barrel(9.0, 16.9, 6.6, 6.6),
-                               barrel(13.0, 17.2, 4.6, 4.8), barrel(14.4, 17.6, 2.6, 2.8)], buffalo_coat)
-    legs(rig, 4.2, -7.4, 9.6, 11.4, 5.6, buffalo_leg, 1.9)
-    # The front legs' long wool, and what hangs from the chest
-    mob.loft_pair(rig, "cuff", "Arm*", [octagon((4.2, 5.2, -7.4), 1.5, 1.7), octagon((4.2, 6.6, -7.4), 2.9, 3.0),
-                                        octagon((4.2, 12.2, -7.4), 2.6, 3.0)], shaggy)
-    for n, (x, z, low, w) in enumerate(((0, -11.6, 6.6, 2.6), (2.6, -9.6, 7.6, 2.0), (-2.6, -9.2, 7.2, 2.0), (0.6, -5.0, 7.8, 2.4))):
-        rig.loft("fringe%d" % n, "Torso", [octagon((x, low, z), 0.4, 0.5), octagon((x, low + 2.4, z), w * 0.8, w * 0.8),
-                                           octagon((x, 13, z), w, w)], beard)
-    rig.loft("udder", "Torso", [octagon((0, 8.8, 5.8), 1.9, 2.0), octagon((0, 9.7, 5.8), 2.8, 2.9), octagon((0, 11.8, 5.8), 3.2, 3.4)],
-             udder)
-    for x, z in ((1.2, 4.7), (-1.2, 4.7), (1.2, 6.9), (-1.2, 6.9)):
-        rig.box("teat", "Torso", (x - 0.4, 7.7, z - 0.4), (x + 0.4, 9.3, z + 0.4), teat)
 
-    # The head hangs low before the hump, a cushion of wool between the horns
-    rig.loft("skull", "Head", [barrel(-11.4, 19.4, 4.6, 5.8), barrel(-15.4, 18.8, 4.9, 5.6), barrel(-18.6, 17.4, 4.4, 4.9),
-                               barrel(-21.4, 15.4, 3.2, 3.5), barrel(-23.0, 14.3, 3.1, 2.9), barrel(-24.8, 13.6, 2.6, 2.1)], buffalo_head)
-    rig.loft("cushion", "Head", [octagon((0, 21.0, -16.2), 3.8, 3.4), octagon((0, 23.4, -16.4), 4.3, 3.7),
-                                 octagon((0, 25.4, -16.0), 3.0, 2.6), octagon((0, 26.2, -15.8), 1.4, 1.2)], wool)
-    rig.loft("beard", "Head", [octagon((0.2, 6.0, -18.6), 0.4, 0.4), octagon((0, 8.4, -18.8), 1.5, 1.5),
-                               octagon((0, 12.4, -19.0), 2.4, 2.6), octagon((0, 14.8, -18.6), 2.2, 2.4)], beard)
-    mob.box_pair(rig, "eye", "Head", (3.4, 17.4, -20.6), (4.15, 18.9, -19.1), eye)
-    mob.loft_pair(rig, "horn", "Head", [frame((3.8, 21.4, -16.8), (1, 0, 0), (0, 0, 1), 1.35, 1.35),
-                                        frame((7.0, 21.6, -17.0), (1, 0.5, 0), (0, 0, 1), 1.1, 1.1),
-                                        frame((8.7, 24.0, -17.4), (0.1, 1, -0.1), (0, 0, 1), 0.75, 0.75),
-                                        frame((7.9, 26.6, -17.8), (-0.5, 1, -0.1), (0, 0, 1), 0.2, 0.2)], horn)
-    mob.loft_pair(rig, "ear", "Ear*", [frame((4.0, 19.8, -15.2), (1, -0.3, 0), (0, 1, 0), 0.8, 0.5),
-                                       frame((6.2, 18.9, -14.9), (1, -0.5, 0.1), (0, 1, 0), 1.3, 0.5),
-                                       frame((7.8, 17.6, -14.6), (1, -0.9, 0.2), (0, 1, 0), 0.4, 0.2)], buffalo_ear)
+    rig.box("hindquarters", "Torso", (-6.5, 10.5, -1), (6.5, 23, 13.75), buffalo_hide)
+    rig.box("mantle", "Torso", (-8, 9.5, -12), (8, 26.5, 2.5), buffalo_wool)
+    rig.box("hump", "Torso", (-7, 26, -10.5), (7, 30, 0), buffalo_wool)
+    rig.box("brisket", "Torso", (-5.5, 7.5, -13.5), (5.5, 24, -9), buffalo_wool)
+    mob.box_pair(rig, "shoulder", "Torso", (6.5, 11, -11), (8.75, 23.5, -3), buffalo_wool)
+    mob.box_pair(rig, "fringe", "Torso", (5.5, 13, 2), (7.5, 24, 5), buffalo_wool)
+    for limb, z in (("Arm", -7.4), ("Leg", 9.6)):
+        width = 2.8 if limb == "Arm" else 2.2
+        paint = buffalo_wool if limb == "Arm" else buffalo_hide
+        mob.box_pair(rig, "thigh", limb + "*", (4.2 - width, 5.2, z - 2.8), (4.2 + width, 13.5, z + 2.8), paint)
+        mob.box_pair(rig, "shin", limb + "Lower*", (2.5, 1.5, z - 1.75), (5.9, 6, z + 1.75), paint)
+        mob.box_pair(rig, "hoof", limb + "Lower*", (2.2, 0, z - 2.5), (6.2, 2, z + 1.9), cloven_hoof(4.2))
 
-    rig.loft("tail", "Tail", [octagon((0, 13.2, 15.0), 0.5, 0.5), octagon((0, 18.4, 15.0), 0.65, 0.65),
-                              octagon((0, 20.9, 13.8), 0.9, 0.9)], buffalo_tail)
-    rig.loft("tassel", "TailTip", [octagon((0, 9.4, 15.0), 0.3, 0.3), octagon((0, 11.2, 15.0), 1.1, 1.1),
-                                   octagon((0, 13.8, 15.0), 0.6, 0.6)], buffalo_tail)
+    rig.box("udder", "Torso", (-2.75, 8.8, 3), (2.75, 11.8, 8.6), udder)
+    for z in (4.7, 6.9):
+        mob.box_pair(rig, "teat", "Torso", (.8, 7.7, z - .4), (1.6, 9.3, z + .4), teat)
+
+    rig.box("skull", "Head", (-5.5, 12.5, -20.5), (5.5, 23, -10.5), buffalo_face)
+    rig.box("forelock", "Head", (-5, 20, -21.5), (5, 25.5, -13), buffalo_wool)
+    rig.box("curl", "Head", (-2, 19.5, -22), (1, 24, -21), buffalo_wool)
+    rig.box("muzzle", "Head", (-4, 12, -25), (4, 17, -20), buffalo_nose)
+    rig.box("beard", "Head", (-3, 8, -21), (3, 13, -16), buffalo_wool)
+    rig.box("chin", "Head", (-1.75, 6, -20.5), (1.75, 8.5, -17), buffalo_wool)
+    mob.box_pair(rig, "eye", "Head", (3.5, 17.5, -20.65), (5.65, 19.5, -18.5), buffalo_eye)
+    mob.box_pair(rig, "ear", "Ear*", (4.5, 18.5, -16.5), (9, 21, -14.5), buffalo_face,
+                 turn=(0, 0, -22.5), about=(4.5, 19.8, -15.4))
+    mob.box_pair(rig, "horn", "Head", (4.5, 20.5, -19.5), (10.5, 23.5, -16.5), buffalo_horn)
+    mob.loft_pair(rig, "hook", "Head", [mob.quad((9.25, 23.4, -18), 1.25, 1.25),
+                                         mob.quad((10, 26, -18.5), 1.15, 1.15),
+                                         mob.quad((8.75, 29, -19.5), .55, .55)], buffalo_horn)
+    rig.box("tail base", "Tail", (-1, 19.5, 13), (1, 21.5, 15.5), buffalo_hide)
+    rig.box("tail", "Tail", (-.75, 13.4, 14.25), (.75, 20, 15.75), buffalo_hide)
+    rig.box("tassel", "TailTip", (-1.4, 9, 13.6), (1.4, 14, 16.4), buffalo_wool)
     return rig
 
 

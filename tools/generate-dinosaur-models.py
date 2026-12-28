@@ -1,16 +1,8 @@
-"""Deterministic generator of the underground jungle's dinosaurs. Writes, under OpenGLTest/assets/models/entity:
-
-    raptor.bbmodel         two blocks tall and three and a half long, striped, with a feather crest it raises (Crest)
-    pterodactyl.bbmodel    five blocks from wing tip to wing tip, modeled in flight
-    triceratops.bbmodel    three blocks tall and six long; the groups saddle, saddle2 and chests are its gear
-
-All three have Torso > Neck > Head > Jaw (the triceratops no Neck), a pupil and a lid of their own on each eye, and
-embedded skins of a few swatches. The raptor and the pterodactyl walk on LegR > ShinR > FootR, the triceratops has the
-humanoid groups of a four-legged animal. The game hides the triceratops' gear while it wears none.
-
-The clips are in dinosaur_clips.py. Run from the repo root: python -I tools/generate-dinosaur-models.py
+"""Underground jungle rigs, in model units (16 per block). Run with Pillow from the repository root.
+The three small species use dinosaur_clips. The tyrant retains its Blockbench skeleton and animation tracks.
 """
 import importlib.util
+import json
 import math
 from pathlib import Path
 
@@ -27,105 +19,81 @@ def load(name):
 dino, clips = load("dinosaur_kit"), load("dinosaur_clips")
 mob, kit = dino.mob, dino.kit
 ramp, hash2, grid, pick, frame, octagon = kit.ramp, kit.hash2, dino.grid, dino.pick, dino.frame, dino.octagon
-barrel, muzzle, lit, scales = dino.barrel, dino.muzzle, dino.lit, dino.scales
-
-CLAW = ramp("17130f 332a22 5a4b3a 8a765a")
-TOOTH = ramp("8f8468 c9bd9a ece3c6")
-MOUTH = ramp("3d1a22 6b2f38 97505a")
+barrel, muzzle, lit = dino.barrel, dino.muzzle, dino.lit
 SIDE = (1, 0, 0)
+INK = ramp("15131e 252331 383746 554e56 766968")
+IVORY = ramp("675047 94745a b99b74 ddc69c f6e6bd")
+MOUTH = ramp("291623 502031 863345 b75159 e18072")
+AMBER = ramp("170f17 fed260 e4792f fff2bc")
+RUST = ramp("53222a 87332d b95133 e37d3f f6b958")
+JADE = ramp("10202f 133645 195262 287575 43988a 7cbaa0 aed2ac")
 
 
-def claw(t):
-    return pick(CLAW, 1 + lit(t) + (t.y == 0))
+def paint(colors, tone=2, size=2):
+    """A few connected flecks per facet. Keep the main markings continuous across the UV islands."""
+    def sample(t):
+        a, b = grid(t)
+        col, row = (a + b // size) // (2 * size), b // size
+        fleck = hash2(col, row, 49) % 7
+        cut = hash2(a // size, b // size, 7) % 8 == 0
+        return pick(colors, tone + lit(t) + (fleck == 0) - (fleck == 1) - cut)
+    return sample
 
 
-def fangs(t):
-    """A row of teeth on a thin strip: triangles two texels wide, the gaps between them left out."""
-    if t.w < 3:
-        return None
-    return TOOTH[1 if t.y else 2] if t.y == 0 or t.x % 2 == 0 else None
+claw = paint(INK, 1)
+bone = paint(IVORY, 3)
+charcoal = paint(INK)
+jade = paint(JADE, 3)
 
 
-# ==== the raptor =====================================================================================
-
-OCHRE = ramp("4a2f22 6b4529 8c6034 a97c43 c2985a d6b67c")
-STRIPE = ramp("1f1624 33233a 4a3450 634a66")
-CREAM = ramp("8d7c66 b3a084 d3c3a2 e8dcc0")
-CREST = ramp("12303a 1d4b55 2f6c72 4d8f8d 86b8a8")
-AMBER = ramp("120c0c e8a83a b9702a")
-
-
-def striped(t, top=22.0, belly=16.2):
-    """Ochre over a cream belly, dark bars across the back that thin out down the flanks and lean to the rear."""
-    a, b = grid(t)
-    tone = scales(t, 5)
-    if t.py < belly + (hash2(a // 2, 3) % 3) * 0.3 and t.ny < 0.3:
-        return pick(CREAM, 2 + tone + min(0, lit(t)))
-    along = t.pz - (t.py - 18) * 0.35 + (hash2(math.floor(t.py), 1) % 3 - 1) * 0.3
-    bar = along % 4.4
-    width = max(0.0, (t.py - belly - 0.8) / (top - belly)) * 2.5
-    if bar < width:
-        return pick(STRIPE, 1 + (t.ny > 0.55) + (bar > width - 0.5 and width > 1) + min(0, tone))
-    return pick(OCHRE, 3 + lit(t) + tone)
+def blade(rig, name, parent, path, skin, paired=True):
+    """A square-section sweep with shared joints, from root to tip. Each station gives center and two radii."""
+    rings = []
+    for i, (x, y, z, w, h) in enumerate(path):
+        tangent = kit.sub(path[min(i + 1, len(path) - 1)][:3], path[max(0, i - 1)][:3])
+        rings.append(frame((x, y, z), tangent, SIDE, w, h))
+    if paired:
+        mob.loft_pair(rig, name, parent, rings, skin)
+    else:
+        rig.loft(name, parent, rings, skin)
 
 
-def raptor_neck(t):
-    front = t.nz < -0.45 or t.ny < -0.4
-    return pick(CREAM, 2 + scales(t, 7)) if front else striped(t, 27, 15)
+def teeth(rig, bone_name, row):
+    for x, y, z, w, length in row:
+        blade(rig, "fang", bone_name, [(x, y, z, w * .62, w), (x, y - length, z + w * .45, w * .26, w * .32)], bone)
 
 
-def raptor_head(t):
-    """A dark mask through the eye, a cream lip, nostrils at the tip."""
-    if t.ny < -0.6:
+def raptor_hide(t):
+    # Broken ivory racing stripe, with deep blue chevrons down the back.
+    y, z = t.py, t.pz
+    mid = 19 + max(0, z - 8) * .055
+    depth = max(1, 4.4 - max(0, z - 4) * .14)
+    band = (y - mid) / depth
+    if band < -.43:
+        return bone(t)
+    if -.15 < band < .08 and z < 19:
+        return JADE[6]
+    if band > .08 and (z + .7 * y) % 5.5 < 1.25 + band:
+        return JADE[1 + lit(t)]
+    return jade(t)
+
+
+def raptor_face(t):
+    if t.ny < -.6:
         return MOUTH[1]
-    if t.pz < -21.4 and abs(t.nx) > 0.4 and 28.6 < t.py < 29.2:
-        return STRIPE[0]
-    if t.py < 28.0 and t.ny < 0.5:
-        return pick(CREAM, 2 + scales(t, 3))
-    if 28.9 < t.py < 30.9 and t.pz > -18.6 and abs(t.nx) > 0.4:
-        return STRIPE[1 if t.py < 30.2 else 2]
-    if t.ny > 0.5 and abs(t.px) < 0.6:
-        return STRIPE[2]
-    return pick(OCHRE, 3 + lit(t) + scales(t, 9))
+    if -22.8 < t.pz < -21.35 and 28.35 < t.py < 29.23 and abs(t.px) > 1.35:
+        return INK[0]
+    if t.py < 27.85:
+        return bone(t)
+    if 28.4 < t.py < 30.9 and t.pz > -19.4:
+        return INK[1]
+    return jade(t)
 
 
-def raptor_jaw(t):
-    return MOUTH[1 if (t.x + t.y) % 5 else 2] if t.ny > 0.6 else pick(CREAM, 2 + min(0, lit(t)) + scales(t, 11))
-
-
-def raptor_leg(t):
-    a, b = grid(t)
-    if t.py < 5.4:
-        return pick(OCHRE, 1 + (b % 3 != 0) + (t.nz < -0.5))
-    return striped(t, 24, 9)
-
-
-def feather(base, along, length, colors=CREST, dark=CREST[0]):
-    """A long feather: a lit shaft, barbs that slant off it, a dark tip."""
-    along = kit.unit(along)
-
-    def paint(t):
-        rel = kit.sub([t.px, t.py, t.pz], base)
-        s = kit.dot(rel, along)
-        across = math.sqrt(max(0.0, kit.dot(rel, rel) - s * s))
-        if s > length * 0.8:
-            return dark
-        if across < 0.3:
-            return colors[4]
-        return colors[3 if math.floor(s * 2 + across * 2) % 4 == 0 else 2 if s > length * 0.3 else 1]
-    return paint
-
-
-def plume(rig, name, bone, base, along, length, width, axis, colors=CREST):
-    """One feather as a thin leaf: narrow at its root, widest past the middle."""
-    along = kit.unit(along)
-    normal = [1 if i == axis else 0 for i in range(3)]
-    side = kit.unit(kit.cross(along, normal))
-
-    def at(s, w):
-        return [base[i] + along[i] * s + side[i] * w for i in range(3)]
-    rig.plate(name, bone, [at(0, -width * 0.25), at(length * 0.62, -width * 0.5), at(length, 0), at(length * 0.55, width * 0.5)], 0.16,
-              feather(base, along, length, colors), axis)
+def quill(t):
+    if t.pz > -8 or t.py > 35:
+        return IVORY[4]
+    return pick(RUST, 1 + lit(t) + (t.py > 32) + (t.pz > -11))
 
 
 RAPTOR_LEG = dino.Leg((17.5, 2.6), (10.6, -1.8), (4.8, 3.6), -1, "Leg", "Shin", "Foot")
@@ -148,123 +116,73 @@ def raptor():
         rig.bone("Shin" + side, (3.4 * s, 10.6, -1.8), "Leg" + side)
         rig.bone("Foot" + side, (3.4 * s, 4.8, 3.6), "Shin" + side)
 
-    rig.loft("body", "Torso", [barrel(-8.2, 20.4, 2.0, 2.7), barrel(-5.0, 19.0, 3.2, 4.1), barrel(0.0, 18.4, 3.6, 4.5),
-                               barrel(4.6, 18.4, 3.3, 4.0), barrel(8.4, 18.8, 2.4, 2.9), barrel(10.0, 19.0, 1.8, 2.2)], striped)
-    rig.loft("tail", "Tail", [barrel(8.0, 18.9, 2.3, 2.7), barrel(13.0, 19.2, 1.7, 1.9), barrel(18.6, 19.6, 1.3, 1.4)], striped)
-    rig.loft("tail_mid", "TailMid", [barrel(17.6, 19.6, 1.35, 1.45), barrel(27.6, 20.0, 0.8, 0.85)],
-             lambda t: striped(t, 21, 18.4))
-    rig.loft("tail_tip", "TailTip", [barrel(26.6, 20.0, 0.85, 0.9), barrel(35.0, 20.3, 0.35, 0.35)], lambda t: striped(t, 20.4, 19.0))
-    for n, (z, spread) in enumerate(((28.0, 34), (30.6, 26), (33.0, 16))):
-        lean = math.radians(spread)
-        for s in (1, -1):
-            plume(rig, "tail_plume%d" % n, "TailTip", (0.3 * s, 20.2, z), (math.sin(lean) * s, 0, math.cos(lean)), 6.4, 2.4, 1)
+    rig.loft("mantle", "Torso", [barrel(-8, 20, 3, 3.6), barrel(-4, 19, 4.4, 5.2),
+                                 barrel(4, 18.6, 4.1, 4.5), barrel(10, 19, 2.5, 2.7)], raptor_hide)
+    for parent, a, b in (("Tail", (8, 19, 3, 3.3), (19, 19.6, 2, 2)),
+                         ("TailMid", (17, 19.6, 2.1, 2), (28, 20, 1.3, 1.35)),
+                         ("TailTip", (26, 20, 1.45, 1.4), (38, 20.5, .55, .5))):
+        rig.loft("tail", parent, [barrel(*a), barrel(*b)], raptor_hide)
+    for x, end in ((1.2, 39), (2.6, 36)):
+        blade(rig, "tail fan", "TailTip", [(.55, 20.4, 27, .6, .55), (x, 20.6, 33, 1.2, .4),
+                                            (x * 1.65, 20.8, end, .4, .2)], lambda t: RUST[3] if t.pz > 34 else charcoal(t))
+    blade(rig, "throat", "Neck", [(0, 19.7, -5.4, 3.2, 4.4), (0, 23.6, -9, 2.4, 3),
+                                  (0, 28.8, -12.8, 2.2, 2.6)], lambda t: bone(t) if t.nz < -.4 else jade(t), False)
+    rig.loft("skull", "Head", [muzzle(-10.4, 31, 27, 1.8, 2.3), muzzle(-14, 32.4, 27, 2.6, 3.2),
+                               muzzle(-18, 31.6, 27, 2.5, 3), muzzle(-19, 30.1, 27, 1.9, 2.4),
+                               muzzle(-23.4, 29.7, 27, 1.5, 1.95)], raptor_face)
+    rig.loft("jaw", "Jaw", [muzzle(-12, 27.3, 25, 2, 2.3), muzzle(-18, 26.85, 25, 2.3, 2.4),
+                             muzzle(-23, 26.85, 25.5, 1.4, 1.6)], lambda t: MOUTH[2] if t.ny > .4 else bone(t))
+    teeth(rig, "Head", [(2.23, 27.25, -19, .48, .95), (2, 27.25, -21.5, .55, 1.2)])
+    dino.eyes(rig, "Head", (3.22, 28.65, -17.8), AMBER, charcoal)
+    blade(rig, "cheek", "Head", [(2.6, 28.5, -15.4, .58, .85), (3.6, 28.3, -10.8, .24, .45)], bone)
+    for x, y, z, end in ((.6, 35.7, -7.7, 32), (1.6, 34, -5.5, 31.5), (2.1, 31.3, -6.5, 30)):
+        blade(rig, "swept crest", "Crest", [(x, end, -15, .75, .95), (x * 1.3, y - .4, z - 3, .78, 1.15),
+                                             (x * 1.75, y, z, .35, .28)], quill)
 
-    rig.loft("neck", "Neck", [frame((0, 19.8, -5.4), (0, 0.7, -1), SIDE, 2.4, 3.2), frame((0, 23.6, -9.6), (0, 1, -0.75), SIDE, 1.8, 2.2),
-                              frame((0, 28.4, -12.4), (0, 1, -0.4), SIDE, 1.6, 1.8)], raptor_neck)
-    rig.loft("skull", "Head", [muzzle(-10.8, 30.6, 27.6, 1.0, 1.7), muzzle(-13.4, 31.6, 27.2, 1.5, 2.4), muzzle(-16.2, 31.3, 27.2, 1.4, 2.3),
-                               muzzle(-18.4, 30.0, 27.2, 1.0, 1.7), muzzle(-21.6, 29.4, 27.2, 0.8, 1.3), muzzle(-23.0, 28.7, 27.2, 0.5, 0.9)],
-             raptor_head)
-    mob.plate_pair(rig, "teeth", "Head", [(1.45, 27.3, -22.4), (1.75, 27.3, -16.4), (1.75, 26.4, -16.4), (1.45, 26.4, -22.4)], 0.06, fangs)
-    rig.loft("jaw", "Jaw", [muzzle(-12.6, 27.2, 25.8, 1.6, 1.7), muzzle(-17.0, 27.1, 25.9, 1.4, 1.5), muzzle(-22.0, 27.1, 26.3, 0.7, 0.8)],
-             raptor_jaw)
-    dino.eyes(rig, "Head", (2.45, 28.9, -17.0), AMBER, lambda t: STRIPE[2 if t.ny > 0.5 else 1])
-    for n, (y, z, up, length) in enumerate(((31.2, -14.4, 1.0, 5.2), (31.2, -13.2, 0.62, 6.4), (30.8, -12.0, 0.3, 6.6), (30.0, -11.2, 0.0, 5.6))):
-        plume(rig, "crest%d" % n, "Crest", (0, y, z), (0, up, 1), length, 2.2, 0)
-
-    mob.loft_pair(rig, "arm", "Arm*", [frame((2.7, 18.4, -5.0), (0.2, -1, 0.4), (0, 0, 1), 1.5, 1.1),
-                                       frame((3.7, 13.6, -2.9), (0.2, -1, 0.4), (0, 0, 1), 0.8, 0.8)], lambda t: striped(t, 24, 11))
-    mob.loft_pair(rig, "forearm", "ArmLower*", [frame((3.7, 13.9, -2.6), (0, -0.2, -1), SIDE, 0.75, 0.8),
-                                                frame((3.4, 12.8, -8.0), (0, -0.2, -1), SIDE, 0.6, 0.6)], raptor_leg)
-    for n, (z, length) in enumerate(((-6.6, 4.6), (-4.8, 5.4), (-3.2, 5.0))):
-        for side, s in (("R", 1), ("L", -1)):
-            plume(rig, "arm_plume%d" % n, "ArmLower" + side, (4.2 * s, 13.2, z), (0, -0.75, 1), length, 2.0, 0)
-    for n, x in enumerate((2.8, 3.5, 4.2)):
-        mob.loft_pair(rig, "talon%d" % n, "ArmLower*", [frame((x, 12.8, -7.6), (0, 0, -1), SIDE, 0.32, 0.4),
-                                                        frame((x, 12.2, -9.8), (0, -1, -1), SIDE, 0.26, 0.3),
-                                                        frame((x, 10.9, -10.2), (0, -1, 0), SIDE, 0.08, 0.08)], claw)
-
-    mob.loft_pair(rig, "thigh", "Leg*", [frame((2.7, 19.8, 3.2), (0, -1, -0.5), SIDE, 1.3, 3.0), frame((3.4, 15.4, 1.2), (0, -1, -0.6), SIDE, 1.8, 2.7),
-                                         frame((3.4, 10.2, -2.0), (0, -1, -0.5), SIDE, 1.1, 1.3)], lambda t: striped(t, 23, 9.6))
-    mob.loft_pair(rig, "shin", "Shin*", [frame((3.4, 11.2, -2.2), (0, -1, 0.9), SIDE, 1.1, 1.3), frame((3.4, 8.6, 0.2), (0, -1, 0.9), SIDE, 1.1, 1.2),
-                                         frame((3.4, 4.6, 3.8), (0, -1, 0.9), SIDE, 0.7, 0.8)], raptor_leg)
-    mob.loft_pair(rig, "metatarsus", "Foot*", [frame((3.4, 5.2, 3.9), (0, -1, -0.6), SIDE, 0.8, 0.9),
-                                               frame((3.4, 0.9, 0.6), (0, -1, -0.6), SIDE, 0.8, 0.7)], raptor_leg)
-    for n, turn in enumerate((-10, 14)):
-        mob.box_pair(rig, "toe%d" % n, "Foot*", (2.95, 0.0, -3.4), (3.95, 1.1, 1.4), raptor_leg, turn=(0, turn, 0), about=(3.4, 0.5, 1.2))
-        mob.box_pair(rig, "nail%d" % n, "Foot*", (3.1, 0.0, -4.8), (3.8, 0.7, -3.3), claw, turn=(0, turn, 0), about=(3.4, 0.5, 1.2))
-    mob.loft_pair(rig, "sickle", "Foot*", [frame((2.4, 1.6, -0.2), (0, 1, -1), SIDE, 0.35, 0.5), frame((2.3, 3.0, -1.6), (0, 0.3, -1), SIDE, 0.35, 0.45),
-                                           frame((2.3, 2.0, -3.2), (0, -1, -0.5), SIDE, 0.1, 0.1)], claw)
+    blade(rig, "upper arm", "Arm*", [(3.2, 19.5, -5, 1.5, 2), (4.6, 13.1, -2.8, 1, 1.15)], jade)
+    blade(rig, "wrist", "ArmLower*", [(4.35, 13.7, -2.4, 1.2, 1.35), (4.2, 12.4, -8.9, 1, 1)], charcoal)
+    for z in (-7, -4.5):
+        blade(rig, "cuff", "ArmLower*", [(5, 13, z, .65, 1.3), (5.9, 10.5, z + 4, .35, .7)], paint(RUST, 2))
+    for x in (3.65, 4.85):
+        blade(rig, "hook", "ArmLower*", [(x, 12.6, -8, .5, .55), (x, 12, -10.4, .43, .56),
+                                          (x, 10.2, -11, .15, .15)], claw)
+    blade(rig, "haunch", "Leg*", [(3, 20.6, 3, 2.2, 3.4), (3.65, 15.8, 1, 2.5, 3.55),
+                                   (3.5, 10, -2, 1.4, 1.7)], lambda t: JADE[1] if 13 < t.py + .7*t.pz < 15 else jade(t))
+    blade(rig, "shin", "Shin*", [(3.5, 11.1, -2.3, 1.46, 1.7), (3.5, 8, .4, 1.4, 1.6),
+                                  (3.5, 4.4, 4, 1, 1.1)], lambda t: jade(t) if t.py > 8 else charcoal(t))
+    blade(rig, "ankle", "Foot*", [(3.5, 5.5, 4, 1.1, 1.25), (3.5, 1, .45, 1.45, 1.3)], charcoal)
+    for x in (3, 4.45):
+        blade(rig, "toe", "Foot*", [(x, .8, 1.8, .77, .8), (x, .8, -3.2, .65, .8)], charcoal)
+        blade(rig, "claw", "Foot*", [(x, .68, -3, .62, .65), (x, .34, -5, .18, .2)], claw)
+    blade(rig, "sickle", "Foot*", [(2.45, 1.4, .25, .7, .75), (1.95, 3.25, -1.7, .6, .65),
+                                    (1.85, 3, -3.4, .48, .5), (1.85, 1.65, -4.6, .14, .14)], bone)
     return rig
 
 
-# ==== the pterodactyl ================================================================================
-
-SLATE = ramp("161b2a 232c40 344158 4a5970 66778a 8b9aa6")
-SAIL = ramp("4a2128 6d343a 8f4f4c ab6e62 c4917e")
-CHEST = ramp("7f7a78 a8a29a cbc4b6 e4dece")
-BLADE = ramp("5a2a1c 95482a c9762f e3a653")
-BILL = ramp("4c3b30 80654a b59468 d9bf8e")
-GOLD = ramp("0f0c10 e6c24a a8752f")
-
-
-def ptero_coat(t):
-    """Slate above with paler flecks down the back, a pale chest."""
-    a, b = grid(t)
-    if t.ny < -0.3 or t.py < 8.6:
-        return pick(CHEST, 2 + scales(t, 4) + min(0, lit(t)))
-    fleck = hash2(a // 2, b // 3, 6) % 9 == 0
-    return pick(SLATE, 2 + lit(t) + scales(t, 2) + (2 if fleck and t.ny > 0.2 else 0))
+def sail(t):
+    # A dark trailing border, a sun spot at the wrist and pale bars near the tip.
+    x, z = abs(t.px), t.pz
+    edge = max(7.8 - .25 * x, 1 + .13 * (x - 27)) - z
+    radius = math.hypot((x - 19) * .82, z + 1.9)
+    if radius < 3.7:
+        return INK[1] if radius < 1.95 else IVORY[3] if radius < 2.75 else RUST[0]
+    if edge < .65 or x > 35 or x < 5:
+        return charcoal(t)
+    if edge < 1.55 or 29 < x - .45 * z < 31.5:
+        return bone(t)
+    shadow = (x + .36 * z) % 6 < .85
+    return pick(RUST, 3 - shadow - (z > 1) - (t.ny < 0))
 
 
-def membrane(lead, trail, root):
-    """The sail: veins that fan out from the leading edge, thin and warm between them, a dark scalloped hem."""
-    def paint(t):
-        x, z = abs(t.px), t.pz
-        if abs(t.ny) < 0.7:
-            return SAIL[0]
-        share = (z - lead) / max(0.1, trail - lead)
-        vein = (x - root - share * 5.0) % 5.0
-        if vein < 0.5:
-            return SAIL[1]
-        band = math.floor(share * 6 + (hash2(math.floor(x), 3) % 3) * 0.3)
-        tone = 3 if band in (1, 2) else 2
-        if vein > 4.4:
-            tone += 1
-        if share > 0.86:
-            tone = 1
-        return pick(SAIL, tone if t.ny > 0 else tone + 1 - (share > 0.86))
-    return paint
-
-
-def wing_arm(t):
-    return pick(SLATE, 2 + lit(t) + scales(t, 8))
+sail_crest = paint(RUST, 3)
 
 
 def bill(t):
-    """A long bill of pale horn, darker toward its tip and along the bite."""
-    if t.ny < -0.6:
-        return MOUTH[1]
-    if t.pz < -25.5:
-        return BILL[1 if t.ny > 0.3 else 0]
-    a, b = grid(t)
-    return pick(BILL, 2 + (t.ny > 0.3) - (hash2(a // 4, b, 2) % 4 == 0))
-
-
-def ptero_head(t):
-    if t.pz < -16.6:
-        return bill(t)
-    if t.ny < -0.6:
-        return MOUTH[1]
-    return pick(SLATE, 2 + lit(t) + scales(t, 12))
-
-
-def crest_blade(t):
-    """The tall crest, burnt orange with dark bars that follow its edge."""
-    if abs(t.nx) < 0.5:
-        return BLADE[1]
-    rise = (t.py - 14.0) - (t.pz + 14.0) * 0.45
-    bar = math.floor(rise * 1.1) % 3
-    return BLADE[0 if bar == 0 else 2 if rise < 3.4 else 3]
+    if t.py < 11.7 or t.pz < -26 or (-20 < t.pz < -18 and 12.4 < t.py < 13.3):
+        return claw(t)
+    if t.pz < -16.8:
+        return RUST[3 + (t.ny > .3)]
+    return bone(t) if t.py < 12.3 else charcoal(t)
 
 
 PTERO_LEG = dino.Leg((8.6, 6.0), (4.8, 4.6), (1.0, 6.2), -1, "Leg", "Shin", "Foot")
@@ -285,124 +203,56 @@ def pterodactyl():
         rig.bone("Shin" + side, (2.1 * s, 4.8, 4.6), "Leg" + side)
         rig.bone("Foot" + side, (2.1 * s, 1.0, 6.2), "Shin" + side)
 
-    rig.loft("body", "Torso", [barrel(-7.0, 10.6, 1.9, 1.9), barrel(-3.6, 10.0, 3.4, 3.2), barrel(1.0, 9.6, 3.2, 3.0),
-                               barrel(5.8, 9.4, 2.3, 2.2), barrel(9.0, 9.6, 1.1, 1.2)], ptero_coat)
-    rig.plate("tail_vane", "Tail", [(-0.5, 9.7, 8.2), (0.5, 9.7, 8.2), (1.5, 9.7, 13.6), (-1.5, 9.7, 13.6)], 0.22, wing_arm, axis=1)
-    rig.loft("neck", "Neck", [frame((0, 10.6, -4.8), (0, 0.2, -1), SIDE, 1.7, 1.8), frame((0, 11.6, -9.0), (0, 0.25, -1), SIDE, 1.25, 1.35),
-                              frame((0, 12.4, -13.0), (0, 0.1, -1), SIDE, 1.3, 1.4)], ptero_coat)
-    rig.loft("skull", "Head", [muzzle(-10.8, 13.4, 11.4, 0.8, 1.2), muzzle(-13.4, 14.6, 11.3, 1.1, 1.8), muzzle(-16.4, 14.0, 11.3, 0.9, 1.6),
-                               muzzle(-20.0, 12.9, 11.3, 0.55, 1.0), muzzle(-29.0, 11.9, 11.3, 0.12, 0.3)], ptero_head)
-    rig.loft("jaw", "Jaw", [muzzle(-13.0, 11.3, 10.2, 1.1, 1.3), muzzle(-17.0, 11.3, 10.3, 0.9, 1.0), muzzle(-27.6, 11.3, 11.0, 0.12, 0.22)],
-             lambda t: MOUTH[1] if t.ny > 0.6 else pick(CHEST if t.pz > -16.6 else BILL, 1 + (t.ny > -0.4)))
-    rig.plate("crest", "Head", [(0, 13.0, -17.4), (0, 14.0, -11.8), (0, 19.6, -4.4), (0, 18.0, -12.4)], 0.3, crest_blade)
-    dino.eyes(rig, "Head", (1.75, 12.3, -15.6), GOLD, lambda t: SLATE[3 if t.ny > 0.5 else 1])
+    rig.loft("chest", "Torso", [barrel(-7, 10.6, 2.5, 2.5), barrel(-3, 10, 4.3, 4),
+                                barrel(3, 9.6, 3.6, 3.5), barrel(9, 9.6, 1.4, 1.7)],
+             lambda t: bone(t) if t.py < 10.2 else charcoal(t))
+    blade(rig, "tail", "Tail", [(0, 9.6, 8, 1.25, 1.25), (0, 9.6, 12.5, 2.25, .45),
+                                (0, 9.6, 16, .45, .2)], paint(RUST), False)
+    rig.loft("neck", "Neck", [barrel(-5, 10.5, 2.3, 2.6), barrel(-9, 11.4, 1.9, 2), barrel(-13, 12, 2, 2)],
+             lambda t: bone(t) if t.py < 12 else charcoal(t))
+    rig.loft("mask", "Head", [muzzle(-10, 14, 11, 1.6, 1.9), muzzle(-13, 16.2, 11.4, 2.25, 2.8),
+                              muzzle(-17, 15.1, 11.4, 1.9, 2.4), muzzle(-21, 13.7, 11.4, 1.15, 1.6),
+                              muzzle(-29, 11.9, 11.2, .25, .45)], bill)
+    rig.loft("pouch", "Jaw", [muzzle(-12, 11.35, 9, 1.9, 2), muzzle(-17, 11.35, 8.8, 2, 2.1),
+                              muzzle(-28.6, 11.25, 10.6, .25, .4)], lambda t: MOUTH[1] if t.ny > .4 else bone(t))
+    blade(rig, "sail crest", "Head", [(0, 14, -15, 1.35, 2.2), (0, 17.6, -10, 1, 3.3),
+                                      (0, 21, -3.5, .4, 1.2)], lambda t: bone(t) if t.pz > -7 else sail_crest(t), False)
+    dino.eyes(rig, "Head", (2.78, 12.6, -16.3), AMBER, charcoal)
 
-    def panel(x0, x1, lead0, lead1, trail0, trail1, y=11.0):
-        return [(x0, y, lead0), (x1, y, lead1), (x1, y, trail1), (x0, y, trail0)]
+    # Convex panels meet along the full chord at each hinge. Split the outer hand before the swept tip.
+    stations = [(2, -3.4, 9.8), (13, -5.6, 5.4), (23, -8.6, 4), (31, -4.8, 2.7), (41, 3.6, 4.35)]
+    radii = (1.65, 1.05, 1.15, .78, .38)
 
-    mob.plate_pair(rig, "sail_inner", "Arm*", panel(2.2, 13.0, -3.4, -5.6, 9.4, 5.6), 0.14, membrane(-5.6, 9.0, 2.2), axis=1)
-    mob.plate_pair(rig, "sail_mid", "WingMid*", panel(13.0, 23.0, -5.6, -8.6, 5.6, 3.2), 0.14, membrane(-8.6, 5.6, 13.0), axis=1)
-    mob.plate_pair(rig, "sail_hand", "WingTip*", [(23.0, 11.0, -8.6), (40.0, 11.0, 1.4), (31.0, 11.0, 0.6), (23.0, 11.0, 3.2)], 0.14,
-                   membrane(-8.6, 3.2, 23.0), axis=1)
-    mob.loft_pair(rig, "humerus", "Arm*", [frame((2.4, 11.0, -3.0), (1, 0, -0.2), (0, 0, 1), 1.5, 1.2), frame((13.2, 11.0, -5.6), (1, 0, -0.2), (0, 0, 1), 0.8, 0.8)], wing_arm)
-    mob.loft_pair(rig, "forearm", "WingMid*", [frame((12.8, 11.0, -5.5), (1, 0, -0.3), (0, 0, 1), 0.8, 0.8), frame((23.4, 11.0, -8.7), (1, 0, -0.3), (0, 0, 1), 0.65, 0.65)], wing_arm)
-    mob.loft_pair(rig, "finger", "WingTip*", [frame((22.8, 11.0, -8.5), (1, 0, 0.6), (0, 0, 1), 0.7, 0.6), frame((40.4, 11.0, 1.7), (1, 0, 0.6), (0, 0, 1), 0.15, 0.15)], wing_arm)
-    for n, z in enumerate((-9.6, -9.9, -9.4)):
-        mob.loft_pair(rig, "hook%d" % n, "WingTip*", [frame((22.2 + n * 0.8, 11.0, z + 0.8), (0, 0, -1), SIDE, 0.3, 0.35),
-                                                      frame((22.0 + n * 0.8, 10.2, z - 1.6), (0, -1, -1), SIDE, 0.08, 0.08)], claw)
+    def wrist(pos, z, r):
+        return frame((pos, 11, z), SIDE, (0, 0, 1), r * 1.25, r)
 
-    mob.loft_pair(rig, "thigh", "Leg*", [frame((1.8, 9.4, 6.2), (0, -1, -0.4), SIDE, 1.0, 1.5), frame((2.1, 4.6, 4.5), (0, -1, -0.4), SIDE, 0.6, 0.7)], ptero_coat)
-    mob.loft_pair(rig, "shin", "Shin*", [frame((2.1, 5.2, 4.4), (0, -1, 0.4), SIDE, 0.6, 0.65), frame((2.1, 0.8, 6.3), (0, -1, 0.4), SIDE, 0.45, 0.45)], wing_arm)
-    for n, turn in enumerate((-16, 0, 16)):
-        mob.box_pair(rig, "toe%d" % n, "Foot*", (1.75, 0.0, 2.6), (2.45, 0.7, 6.4), claw, turn=(0, turn, 0), about=(2.1, 0.4, 6.2))
+    for i, owner in enumerate(("Arm*", "WingMid*", "WingTip*", "WingTip*")):
+        x, lead, rear = stations[i]
+        end, front, trail = stations[i + 1]
+        mob.plate_pair(rig, "membrane", owner, [(x, 11, lead), (end, 11, front), (end, 11, trail),
+                                                (x, 11, rear)], .21, sail, axis=1)
+        mob.loft_pair(rig, "spar", owner, [wrist(x, lead, radii[i]), wrist(end, front, radii[i+1])],
+                      lambda t: bone(t) if 21.5 < abs(t.px) < 24.5 else charcoal(t))
+    for x in (22.4, 23.75):
+        blade(rig, "thumb", "WingTip*", [(x, 11, -8.8, .55, .75), (x, 11.4, -11, .45, .48),
+                                         (x, 10.4, -12.3, .12, .12)], bone)
+    blade(rig, "leg", "Leg*", [(1.8, 9, 6, 1.5, 2), (2.1, 4.2, 4.45, .88, 1)], charcoal)
+    blade(rig, "heel", "Shin*", [(2.1, 5, 4.4, .92, 1), (2.1, .5, 6.45, .7, .7)], paint(RUST))
+    for angle in (-22.5, 0, 22.5):
+        mob.box_pair(rig, "toe", "Foot*", (1.6, 0, 2.4), (2.6, 1, 6.6), claw, turn=(0, angle, 0), about=(2.1, .4, 6.2))
     return rig
 
 
-# ==== the triceratops ================================================================================
-
-MAUVE = ramp("2d2530 443a48 5e5160 786a78 928490 ada0a8")
-SAND = ramp("75665a 978675 b7a68f d0c2a9")
-RUST = ramp("4d1f1c 7a3325 a4502f c47744")
-IVORY = ramp("5b4c40 8c7a62 bba986 ddd0ad f0e8cf")
-DARK = ramp("100c10 d08a3c 7e4a26")
+FERN = ramp("1c2c32 304449 425f5c 5b7a6b 82966d a8b87a cfd394")
+moss = paint(FERN, 3, 4)
 WOOD = ramp("352116 4f3320 6d482b 8a5f38 a5794a")
 LEATHER = ramp("301c19 49291f 633626 80492e 995f3c b07a4e")
 CLOTH = ramp("1b2b33 28434b 3a6066 5b8483")
 BRASS = ramp("4b2a0f 7f541e b37b2f d9a550")
 
 
-def folds(t, belly=17.5):
-    """Thick mauve hide: pebbles, a crease every hand's width, a darker back with a row of sand rosettes along the flank."""
-    a, b = grid(t)
-    tone = scales(t, 6, 4)
-    if t.py < belly + (hash2(a // 3, 2) % 3) * 0.5 and t.ny < 0.3:
-        return pick(SAND, 2 + tone + min(0, lit(t)))
-    if abs(t.nx) > 0.45:
-        z, y = (t.pz + 60) % 7.0 - 3.5, t.py - 30.5 - math.sin(t.pz * 0.25) * 0.8
-        ring = z * z + y * y * 1.3
-        if ring < 1.6:
-            return MAUVE[1]
-        if ring < 5.0:
-            return pick(SAND, 2 + (z + y < 0) + min(0, tone))
-    if t.py > 34:
-        return pick(MAUVE, 1 + (t.ny > 0.55) + tone)
-    crease = (t.pz * 0.9 + math.sin(t.py * 0.5) * 1.2 + 90) % 9.0
-    return pick(MAUVE, (2 if crease < 0.6 else 3) + min(1, lit(t)) + tone)
-
-
-def pillar(t):
-    """The legs: wrinkled rings, darker at the knee, pale nails on a wide foot."""
-    a, b = grid(t)
-    if t.py < 2.0 and t.nz < -0.35 and a % 4 != 0:
-        return IVORY[2 if t.py > 1.0 else 1]
-    ring = (b + hash2(a // 3, 5) % 2) % 5 == 0
-    return pick(MAUVE, 3 - ring - (t.py < 3) + min(1, lit(t)) + min(0, scales(t, 3, 4)))
-
-
-def brow(t):
-    """The face: mauve, sand along the lip, a rust streak from the eye to the frill."""
-    if t.pz < -38.2:
-        return IVORY[pick([0, 1, 2], 1 + (t.ny > 0.4) - (t.ny < -0.4))]
-    if t.ny < -0.6:
-        return MOUTH[1]
-    if t.py < 22.6:
-        return pick(SAND, 2 + scales(t, 9, 4))
-    if abs(t.nx) > 0.35 and 26.4 < t.py < 28.4 and t.pz > -27.4:
-        return pick(RUST, 2 + scales(t, 5))
-    return pick(MAUVE, 3 + min(1, lit(t)) + scales(t, 9, 4))
-
-
-def tusk(t):
-    """Ivory with growth rings, dark at the root and at the tip."""
-    a, b = grid(t)
-    far = -t.pz
-    if far > 43.4:
-        return IVORY[1]
-    return pick(IVORY, 3 + (t.ny > 0.4) - (abs(b) % 4 == 0) - (far < 29.5))
-
-
-def frill(t):
-    """Sand with a ring of rust eyes, each round a dark pupil, and a dark edge line."""
-    x, y = t.px, t.py - 29.0
-    r, turn = math.hypot(x, y), math.degrees(math.atan2(x, y))
-    if t.nz > 0.3:
-        return pick(MAUVE, 2 + scales(t, 13, 4))
-    if r > 16.0:
-        return MAUVE[1]
-    spoke = (turn + 180) % 36 - 18
-    across, out = math.radians(spoke) * r, r - 12.4
-    ring = across * across + out * out * 0.8
-    if ring < 1.4:
-        return MAUVE[0]
-    if ring < 6.0:
-        return RUST[2 if ring < 4.2 else 1]
-    if ring < 8.0:
-        return SAND[3]
-    return pick(RUST if r < 8.6 else SAND, (1 if r < 8.6 else 2) + scales(t, 13, 4))
-
-
 def planks(t):
-    a, b = grid(t)
+    a, _ = grid(t)
     if t.y in (0, t.h - 1) or t.x in (0, t.w - 1):
         return WOOD[1 if t.y else 2]
     return pick(WOOD, 3 + (t.ny > 0.5) - (t.y % 5 == 4) * 2 - (hash2(a // 5, t.y // 5, 3) % 3 == 0))
@@ -447,53 +297,88 @@ def triceratops():
         rig.bone("ArmLower" + side, (7.8 * s, 10.0, -11.2), "Arm" + side)
         rig.bone("Leg" + side, (7.2 * s, 22.0, 13.0), "Torso")
         rig.bone("LegLower" + side, (7.8 * s, 10.6, 11.8), "Leg" + side)
-    for bone, at in (("saddle", (0, 37, -5)), ("saddle2", (0, 38, 5)), ("chests", (0, 34, 14))):
-        rig.bone(bone, at, "Torso")
+    for group, at in (("saddle", (0, 37, -5)), ("saddle2", (0, 38, 5)), ("chests", (0, 34, 14))):
+        rig.bone(group, at, "Torso")
 
-    rig.loft("body", "Torso", [barrel(-21.0, 25.6, 5.8, 7.6), barrel(-15.0, 25.4, 9.4, 10.8), barrel(-5.0, 25.8, 11.0, 12.0),
-                               barrel(6.0, 26.2, 11.2, 12.2), barrel(15.0, 26.2, 9.6, 10.8), barrel(22.0, 26.6, 6.4, 7.6),
-                               barrel(25.0, 26.8, 4.6, 5.4)], folds)
-    rig.loft("tail", "Tail", [barrel(22.4, 26.8, 5.4, 6.2), barrel(29.0, 25.0, 3.6, 4.2), barrel(36.0, 23.2, 2.4, 2.7)], folds)
-    rig.loft("tail_tip", "TailTip", [barrel(34.6, 23.4, 2.5, 2.8), barrel(41.0, 21.4, 1.4, 1.5), barrel(47.0, 20.0, 0.4, 0.4)],
-             lambda t: folds(t, 0))
+    rig.loft("body", "Torso", [barrel(-22, 25, 7, 9), barrel(-14, 25, 11.3, 12),
+                               barrel(-4, 25, 11.4, 13), barrel(7, 25.5, 11.5, 13),
+                               barrel(16, 25, 10.2, 12), barrel(25, 26.8, 6, 6.6)], trike_hide)
+    rig.loft("tail", "Tail", [barrel(21, 27, 7, 7), barrel(30, 25, 5, 4.6), barrel(36, 23.4, 3, 3)], trike_hide)
+    rig.loft("tail tip", "TailTip", [barrel(34, 24, 3.5, 3.5), barrel(47, 20, .86, .9)], moss)
+    for z, y, x in ((-14, 32, 10), (-7, 33, 10), (1, 33, 10), (9, 33, 10), (17, 32, 9), (23, 30, 6)):
+        mob.box_pair(rig, "scute", "Torso", (x - 3, y - 2, z - 2.6), (x + 1.1, y + 1.35, z + 2.6),
+                     paint(FERN, 4, 3), top=.68)
+    for limb, z, knee, offset, w in (("Arm", -12, 10, 1, 4.5), ("Leg", 13, 10.6, -1.4, 5)):
+        lower = limb + "Lower*"
+        mob.loft_pair(rig, "shoulder", limb + "*", [octagon((7, 29, z), w, w * 1.25),
+                      octagon((8.3, 21, z), w, w * 1.35), octagon((8, knee - 1, z + offset), 3.6, 4)], moss)
+        mob.loft_pair(rig, "foot", lower, [octagon((8, knee + 1, z + offset), 3.8, 4.25),
+                      octagon((8, 4, z), 3.4, 3.6), octagon((8, 0, z - .5), 4.2, 4.6)],
+                      lambda t: charcoal(t) if t.py < 2.5 else moss(t))
+        for dx in (-2.3, 0, 2.3):
+            toe = z - (5.6 if dx == 0 else 4.8)
+            mob.box_pair(rig, "hoof", lower, (6.9 + dx, 0, toe), (9.1 + dx, 2.6, toe + 2.6), bone, top=.7)
 
-    def leg(limb, z, hip, knee, back, thick):
-        x = 7.8
-        mob.loft_pair(rig, limb.lower() + "_upper", limb + "*", [
-            octagon((x - 2.2, hip + 6.0, z + back), thick * 0.8, thick * 1.35), octagon((x - 0.6, hip - 1.0, z + back * 0.6), thick * 1.08, thick * 1.4),
-            octagon((x, knee - 0.6, z + back), thick * 0.8, thick * 0.86)], pillar)
-        mob.loft_pair(rig, limb.lower() + "_lower", limb + "Lower*", [
-            octagon((x, knee + 0.6, z + back), thick * 0.84, thick * 0.9), octagon((x, 3.4, z), thick * 0.78, thick * 0.84),
-            octagon((x, 0, z - 0.4), thick * 1.0, thick * 1.1)], pillar)
-    leg("Arm", -12.2, 20.5, 10.0, 0.9, 3.5)
-    leg("Leg", 13.4, 22.0, 10.6, -1.4, 4.0)
-
-    rig.loft("skull", "Head", [muzzle(-18.0, 33.0, 21.4, 5.0, 6.6), muzzle(-24.0, 32.4, 21.2, 4.2, 6.2), muzzle(-30.0, 29.6, 21.0, 2.8, 4.6),
-                               muzzle(-36.0, 27.4, 20.4, 1.9, 3.0), muzzle(-39.0, 26.0, 19.0, 1.3, 1.9), muzzle(-41.6, 22.4, 17.8, 0.5, 0.7)], brow)
-    rig.loft("jaw", "Jaw", [muzzle(-24.0, 21.4, 17.8, 4.4, 4.6), muzzle(-31.0, 21.0, 17.6, 3.0, 3.2), muzzle(-38.4, 19.8, 17.4, 1.2, 1.4)],
-             lambda t: MOUTH[1] if t.ny > 0.6 else pick(SAND, 2 + scales(t, 15, 4) + min(0, lit(t))))
-    dino.eyes(rig, "Head", (6.1, 25.6, -27.4), DARK, lambda t: MAUVE[4 if t.ny > 0.5 else 2])
-    mob.loft_pair(rig, "horn", "Head", [frame((3.2, 31.0, -25.6), (0.2, 0.7, -1), SIDE, 1.9, 1.9), frame((4.4, 34.2, -32.0), (0.15, 0.4, -1), SIDE, 1.45, 1.45),
-                                        frame((5.0, 36.4, -40.0), (0, 0.35, -1), SIDE, 0.85, 0.85), frame((4.8, 39.0, -47.0), (0, 0.5, -1), SIDE, 0.12, 0.12)], tusk)
-    rig.loft("nose_horn", "Head", [frame((0, 26.6, -35.4), (0, 1, -0.4), SIDE, 1.3, 1.6), frame((0, 31.0, -38.2), (0, 1, -0.2), SIDE, 0.12, 0.12)],
-             lambda t: pick(IVORY, 2 + (t.py > 28)))
-
-    # The frill: nine wedges round the back of the skull, leaning back as they rise, a blunt knob on every seam
-    def rim(turn, r):
-        a = math.radians(turn)
-        return math.sin(a) * r, 29.0 + math.cos(a) * r, -21.5 + max(0.0, math.cos(a)) * r * 0.32
-    turns = [-130 + 260 * n / 9 for n in range(10)]
-    for n in range(9):
-        a, b = turns[n], turns[n + 1]
-        rig.plate("frill%d" % n, "Head", [rim(a, 4.0), rim(a, 16.8), rim(b, 16.8), rim(b, 4.0)], 0.65, frill, axis=2)
-    for n, a in enumerate(turns):
-        x, y, z = rim(a, 16.6)
-        ux, uy = math.sin(math.radians(a)), math.cos(math.radians(a))
-        rig.loft("knob%d" % n, "Head", [frame((x, y, z), (ux, uy, 0.2), (uy, -ux, 0), 1.5, 0.8), frame((x + ux * 1.9, y + uy * 1.9, z + 0.3), (ux, uy, 0.2), (uy, -ux, 0), 0.5, 0.4)],
-                 lambda t: pick(IVORY, 2 + (t.ny > 0.3)))
-
+    rig.loft("skull", "Head", [muzzle(-17, 33, 21, 6, 8), muzzle(-25, 34, 21, 6.2, 7.8),
+                               muzzle(-31, 30, 20, 4.3, 6), muzzle(-37.2, 26.5, 19.8, 3.1, 4.2)], trike_face)
+    rig.loft("beak", "Head", [muzzle(-36.8, 27.5, 19.4, 3.6, 4.8), muzzle(-40, 25, 17, 2.7, 3.6),
+                              muzzle(-41.6, 22, 16.5, 1.9, 2.4)], charcoal)
+    rig.loft("jaw", "Jaw", [muzzle(-21, 21, 16, 5.4, 6), muzzle(-32, 20, 16.2, 4.3, 4.5),
+                             muzzle(-39, 19, 16.6, 2.4, 2.9)], lambda t: MOUTH[1] if t.ny > .6 else bone(t))
+    dino.eyes(rig, "Head", (7.68, 25.4, -29.25), AMBER, charcoal, 1.55)
+    blade(rig, "cheek shield", "Head", [(6, 22.3, -28, 1.5, 2.25), (8.6, 22, -23, 2, 3.4),
+                                         (11.8, 20, -21, .6, 1.3)], moss)
+    blade(rig, "horn", "Head", [(4.75, 31, -25, 3.1, 3.3), (6.2, 34.5, -31, 2.5, 2.5),
+                                (7.5, 37, -40, 1.4, 1.35), (7.7, 41.5, -47, .27, .27)], horn)
+    blade(rig, "nose horn", "Head", [(0, 26, -35, 2, 2.4), (0, 30, -37, 1.5, 1.6),
+                                     (0, 34, -38, .3, .35)], bone, False)
+    # A notched, swept shield. Separate rim plates follow the contour of each lobe.
+    arc = [(0, 46), (6, 48), (12, 46), (17, 40), (19, 32), (17, 25), (13, 20), (7, 18)]
+    def point(x, y, inset):
+        return x * inset, 29 + (y - 29) * inset, -22 + (y - 29) * inset * .34
+    for a, b in zip(arc, arc[1:]):
+        mob.plate_pair(rig, "frill", "Head", [point(*a, .18), point(*a, 1), point(*b, 1), point(*b, .18)],
+                       1.45, shield, axis=2)
+        mob.plate_pair(rig, "rim", "Head", [point(*a, .88), point(*a, 1), point(*b, 1), point(*b, .88)],
+                       1.8, charcoal, axis=2)
+    for x, y in arc[1:-1]:
+        blade(rig, "boss", "Head", [(*point(x, y, .94), 2, 1.7), (*point(x, y, 1.07), 1.55, 1.1),
+                                     (*point(x, y, 1.16), .6, .6)], bone)
     gear(rig)
     return rig
+
+
+def trike_hide(t):
+    if t.py < 19:
+        return bone(t)
+    if t.py > 26 + 2.5 * math.sin(t.pz * .65):
+        return pick(FERN, 2 + lit(t) + (t.py > 34) + dino.scales(t, 17, 5))
+    return moss(t)
+
+
+def trike_face(t):
+    if -36 < t.pz < -34 and 23 < t.py < 25:
+        return INK[1]
+    if t.py < 22:
+        return bone(t)
+    return charcoal(t) if t.py < 28 and t.pz > -31 else moss(t)
+
+
+def horn(t):
+    return pick(IVORY, 1 + (t.pz < -29) + (t.pz < -31) + (t.pz < -39) + lit(t) - (-34 < t.pz < -33))
+
+
+def shield(t):
+    x, y = abs(t.px), t.py - 29
+    # Paired amber diamonds with a dark core and a lighter broken border on both sides.
+    d = min(abs(x - 9) + abs(y - 10) * .85, abs(x - 14) + abs(y - 2) * 1.35 + 2)
+    if d < 2.6:
+        return INK[1]
+    if d < 5.6:
+        return RUST[4 if d > 4.3 else 2]
+    if d < 6.6:
+        return IVORY[3]
+    return moss(t) if math.hypot(x, y) < 10 else pick(FERN, 1 + (d < 8) + dino.scales(t, 3, 4))
 
 
 def gear(rig):
@@ -517,7 +402,126 @@ def gear(rig):
         mob.box_pair(rig, "chests_band", "chests", (10.0, 23.2, z), (15.9, 30.6, z + 0.9), brass)
 
 
+CINDER = ramp("2b1d29 48232b 6d3030 904037 b05a40 d47c4b eca65e")
+ash = paint(INK, 2, 5)
+red = paint(CINDER, 3, 5)
+throat = paint(IVORY, 2, 5)
+
+
+def tyrant_hide(t):
+    # Black saddle with slashes of copper on the flanks and dark bands around the tail.
+    y, z = t.py, t.pz
+    if y < 47 + max(z, 0) * .115:
+        return throat(t)
+    bar = (z + abs(y - 57) * .54) % 18
+    if z > 32:
+        return ash(t) if bar < 7 else red(t)
+    if y > 70 or (y > 51 and bar < (y - 50) * .48):
+        return ash(t)
+    if y > 58 and bar < (y - 50) * .48 + 1.75:
+        return CINDER[5]
+    return red(t)
+
+
+def tyrant_face(t):
+    y, z = t.py, t.pz
+    if y < 78.5:
+        return MOUTH[1] if t.ny < -.5 else INK[0]
+    if y < 80:
+        return ash(t)
+    if -94 < z < -89 and 84 < y < 87 and abs(t.px) > 5.8:
+        return INK[0]
+    if -79 < z < -59 and y > 84 + (z + 70) * .28:
+        # Three old pale scars crossing one eye.
+        if t.px > 0 and 84 < y < 97 and (z - .42 * y) % 4.4 < 1.35 and z < -65:
+            return IVORY[2]
+        return ash(t)
+    return red(t)
+
+
+def tyrant(rig):
+    rig.loft("rib cage", "Torso", [barrel(-37, 63, 11, 14), barrel(-25, 60, 15, 18),
+                                  barrel(-7, 58, 17, 20), barrel(12, 59, 16, 18),
+                                  barrel(31, 61, 10, 11)], tyrant_hide)
+    for parent, a, b in (("Tail", (25, 61, 12, 13), (56, 60.5, 8, 8)),
+                         ("TailMid", (51, 60.5, 8.5, 8.5), (80, 59.5, 4.5, 5)),
+                         ("TailTip", (75, 59.5, 5, 5), (104, 58, 1.2, 1.4))):
+        rig.loft("tail", parent, [barrel(*a), barrel(*b)], tyrant_hide)
+    rig.loft("neck", "Neck", [barrel(-27, 63, 13, 16), barrel(-43, 71, 12, 17),
+                              barrel(-58, 83, 10, 13)], lambda t: throat(t) if t.py < 48 - .44*t.pz else red(t))
+    # Thick overlapping scutes form a low ridge from the nape to the tail root.
+    for owner, z, y, w in (("Mane", -41, 86, 7), ("Mane", -32, 82, 8), ("Torso", -21, 77, 9),
+                           ("Torso", -10, 77, 8), ("Torso", 1, 77, 7), ("Torso", 12, 76, 6),
+                           ("Torso", 23, 73, 5), ("Tail", 34, 71, 4), ("Tail", 45, 69, 3)):
+        rig.box("scute", owner, (-w, y - 5, z - 6), (w, y + 5, z + 6), ash, turn=(-22.5, 0, 0), top=.58)
+
+    rig.loft("skull", "Head", [muzzle(-52, 94, 77, 8, 11), muzzle(-63, 99, 77, 11, 13),
+                               muzzle(-74, 97, 77, 10, 12), muzzle(-81, 92, 77, 8, 10.5),
+                               muzzle(-93, 91, 77, 8, 9.5), muzzle(-97, 88, 77, 6, 8)], tyrant_face)
+    rig.loft("jaw", "Jaw", [muzzle(-54, 79, 65, 10.5, 10), muzzle(-69, 76.5, 64, 11, 10),
+                             muzzle(-90, 76.6, 67, 8.3, 7.6), muzzle(-96, 76, 70, 6.8, 6.4)],
+             lambda t: MOUTH[1] if t.ny > .6 else ash(t) if t.py > 74 else throat(t))
+    rig.box("tongue", "Jaw", (-6, 75, -92), (6, 77.3, -59), paint(MOUTH), top=.75)
+    teeth(rig, "Head", [(11, 78, -71, 1.8, 5), (10.7, 78, -75.5, 1.65, 7),
+                          (10, 78, -80, 1.65, 4.8), (9.7, 78, -84.5, 1.7, 6),
+                          (9.35, 78, -89, 1.7, 8), (8.85, 78, -93.5, 1.55, 5),
+                          (6.1, 78, -96.6, 1.75, 6), (2.2, 78, -96.6, 1.6, 4.5)])
+    for x, z in ((9.5, -77.7), (8.8, -82.2), (8.4, -86.75), (7.8, -91.3)):
+        blade(rig, "lower tooth", "Jaw", [(x, 75, z, .95, 1.25), (x, 79, z + .3, .42, .48)], bone)
+    dino.eyes(rig, "Head", (12.8, 87.5, -74), AMBER, ash, 3, keyed=True)
+    blade(rig, "brow crest", "Crest", [(10, 92, -77, 2.65, 2.6), (11.6, 96, -69, 3, 3.6),
+                                        (12, 99, -59, 1.7, 1.65)], paint(CINDER, 4, 4))
+    blade(rig, "cheek", "Head", [(10, 82, -69, 1.85, 3), (12, 83, -62, 3, 6),
+                                  (12, 87, -53, 2.5, 4)], red)
+    blade(rig, "upper arm", "Arm*", [(10, 57, -32, 4, 5), (13, 47, -28, 2.5, 3)], red)
+    blade(rig, "forearm", "ArmLower*", [(13, 49, -28, 2.6, 3), (12, 44, -37, 2.4, 2.5)], ash)
+    for x in (10.7, 13.5):
+        blade(rig, "hook", "ArmLower*", [(x, 44, -36, 1.15, 1.4), (x, 43.5, -40, 1, 1.1),
+                                          (x, 40, -41, .45, .4)], bone)
+    mob.loft_pair(rig, "haunch", "Leg*", [octagon((12, 68, 9), 7, 11), octagon((14, 55, 5), 9, 14),
+                  octagon((13, 34, -4), 5.8, 7)], lambda t: tyrant_hide(t) if t.py > 50 else red(t))
+    blade(rig, "calf", "Shin*", [(13, 37, -5, 6, 6.5), (13, 29, 3, 6, 7),
+                                  (12, 14, 12, 4, 4.5)], lambda t: ash(t) if t.py < 23 else red(t))
+    blade(rig, "ankle", "Foot*", [(12, 18, 12.5, 4.3, 4.6), (12, 3, 3, 5, 5)], ash)
+    for dx in (-4, 0, 4):
+        x = 12 + dx
+        z = -9 if dx == 0 else -6
+        blade(rig, "toe", "Toes*", [(12 + dx * .72, 2.8, 6, 2.5, 2.8), (x, 2.5, z, 2, 2.5)], ash)
+        blade(rig, "claw", "Toes*", [(x, 2.3, z + 1, 1.95, 2.3), (x + dx * .32, .9, z - 5, .55, .6)], bone)
+
+
+def reskin_tyrant():
+    """Replace only meshes and texture in the hand-animated Blockbench project. Keep the original UUIDs for clips."""
+    path = mob.ENTITY_MODELS / "trex.bbmodel"
+    model = json.loads(path.read_bytes())
+    groups = {g["uuid"]: g for g in model["groups"]}
+    rig = kit.Rig("trex", 1024, mob.DENSITY)
+
+    tyrant(rig)
+    built = json.loads(rig.build({}))
+    members = {g["name"]: [] for g in model["groups"]}
+    for part, element in zip(rig.parts, built["elements"], strict=True):
+        members[part[1]].append(element["uuid"])
+
+    def attach(node):
+        children = [c for c in node["children"] if isinstance(c, dict)]
+        for child in children:
+            attach(child)
+        node["children"] = children + members[groups[node["uuid"]]["name"]]
+
+    for root in model["outliner"]:
+        attach(root)
+    for field in ("elements", "textures", "resolution"):
+        model[field] = built[field]
+    path.write_bytes(json.dumps(model, separators=(",", ":")).encode())
+
+
 if __name__ == "__main__":
     mob.save(raptor(), clips.raptor(RAPTOR_LEG))
     mob.save(pterodactyl(), clips.pterodactyl(PTERO_LEG))
     mob.save(triceratops(), clips.triceratops(FORE_LEG, HIND_LEG))
+    # The shared exporter emits LF. Keep the checked-in Blockbench projects CRLF on Windows.
+    for name in ("raptor", "pterodactyl", "triceratops"):
+        path = mob.ENTITY_MODELS / (name + ".bbmodel")
+        path.write_bytes(path.read_bytes().rstrip() + b"\r\n")
+    reskin_tyrant()

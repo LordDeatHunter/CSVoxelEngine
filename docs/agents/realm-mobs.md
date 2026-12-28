@@ -770,7 +770,9 @@ One of two bosses waits in the garden dungeon's last hall: the **Old Bloom** or 
   use: "A decaying body" in `meshing-and-chunks.md`. DevStudio shows the clips and the pose, not the decay.
 - **Models**: `tools/generate-garden-boss-models.py [old_bloom] [antlered_one]` over `tools/garden_boss_kit.py`; both
   deterministic, with their glow masks. Sounds: `old_bloom_*`, `bloom_*`, `antlered_*` and `root_burst`. The leap's clip moves
-  only the limbs: the fight carries the body.
+  only the limbs while the fight carries the body. The stag's mask follows `Head`, its chin and beard follow
+  `Jaw`, and both crowns and their lanterns belong to `AntlerR` and `AntlerL` for `StagDecay`. A rounded growth
+  of glowing sap between split bark marks the vulnerable rear and stays on `Body` when the tail swings.
 - **Plumbing**: `World.GardenBosses`, `World.GardenBossManager`, the `spawn` op, DevStudio's ENTITIES tab, the entity kinds
   `OldBloom`, `AntleredOne` and `GardenMark` (see "The garden bosses' fights" in `multiplayer.md`).
 - Tests: `BodyDecayTests`, `BloomFightTests`, `GardenMarkTests`, `GardenBossManagerTests`, `NetGardenMarkTests`, and cases in
@@ -786,6 +788,12 @@ saves, mirrors and taming as in "Wildlife" in `entities.md`), home tier 2, tunin
 `raw_dinosaur_meat` (a campfire makes `cooked_dinosaur_meat`, a drying rack dried meat) and `hide`. Each is hit in parts:
 `Animal.BodyBoxes`, a list of `BodyPart` boxes turned with the body, which the aim, the hits and the shoves read instead of the
 one collision box.
+
+`tools/generate-dinosaur-models.py` builds all four meshes and their embedded pixel skins. It reads the existing
+`trex.bbmodel` to keep its group hierarchy, pivots and hand-authored clips. The other three use `tools/dinosaur_clips.py`.
+Keep the triceratops' two saddle groups and chests aligned with the mount definition. The sound patches in
+`tools/sfx-patches/make_patches.py` use `jungle_raptor_*` for the pack hunter (`raptor_*` belongs to the galeraptor),
+`pterodactyl_*`, `triceratops_*` and `trex_*`.
 
 - **Raptor** (`Raptor`, hp 120, hostile, two blocks tall, faster than a player): hunts in packs of 3 to 5.
   `Simulation/Dinosaurs/RaptorPacks` is the pack: every `BriefSeconds` it gathers the raptors within `PackRangeBlocks` of one

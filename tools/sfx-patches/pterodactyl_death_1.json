@@ -4,81 +4,118 @@
   "duration": "auto",
   "layers": [
     {
-      "id": "caw0",
+      "id": "cry0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
-        "pitch_semitones": 1.0,
-        "start_ms": 62
+        "file": "../../OpenGLTest/assets/sfx/crow_death_1.wav",
+        "pitch_semitones": -1.0,
+        "start_ms": 30
       },
       "gain_db": 0,
       "fx": [
         {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 420,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
           "type": "shaper",
-          "drive_db": 5,
+          "drive_db": 6,
           "curve": "tanh"
         },
         {
-          "type": "filter",
-          "mode": "lowpass",
-          "hz": 7000,
-          "q": 0.707,
-          "slope": 12
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 56,
+              "depth": 4
+            },
+            "base": 0
+          }
         }
-      ]
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            477.75,
+            0.85
+          ],
+          [
+            735,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
     },
     {
-      "id": "caw330",
+      "id": "cry370",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
-        "pitch_semitones": -2.0,
-        "start_ms": 62
+        "file": "../../OpenGLTest/assets/sfx/crow_death_2.wav",
+        "pitch_semitones": -8.0,
+        "start_ms": 30
       },
       "gain_db": -2,
       "fx": [
         {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 420,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
           "type": "shaper",
-          "drive_db": 5,
+          "drive_db": 6,
           "curve": "tanh"
         },
         {
-          "type": "filter",
-          "mode": "lowpass",
-          "hz": 5200,
-          "q": 0.707,
-          "slope": 12
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 56,
+              "depth": 4
+            },
+            "base": 0
+          }
         }
       ],
-      "start_ms": 330
-    },
-    {
-      "id": "caw700",
-      "source": {
-        "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
-        "pitch_semitones": -6.0,
-        "start_ms": 62
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            552.5,
+            0.85
+          ],
+          [
+            850,
+            0
+          ]
+        ],
+        "curve": "linear"
       },
-      "gain_db": -5,
-      "fx": [
-        {
-          "type": "shaper",
-          "drive_db": 5,
-          "curve": "tanh"
-        },
-        {
-          "type": "filter",
-          "mode": "lowpass",
-          "hz": 5200,
-          "q": 0.707,
-          "slope": 12
-        }
-      ],
-      "start_ms": 700
+      "start_ms": 370
     },
     {
-      "id": "fall",
+      "id": "tumble",
       "source": {
         "type": "noise",
         "color": "pink"
@@ -88,7 +125,129 @@
         {
           "type": "filter",
           "mode": "bandpass",
-          "hz": 230,
+          "hz": {
+            "env": [
+              [
+                0,
+                330
+              ],
+              [
+                329.0,
+                1050
+              ],
+              [
+                940,
+                280.5
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.55,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 12,
+              "depth": 10
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            329.0,
+            1
+          ],
+          [
+            940,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 420
+    },
+    {
+      "id": "wings",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                240
+              ],
+              [
+                36.0,
+                730
+              ],
+              [
+                360,
+                204.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.6,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 25,
+              "depth": 9
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            36.0,
+            1
+          ],
+          [
+            360,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 1160
+    },
+    {
+      "id": "fall1160",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 190,
           "q": 0.6,
           "slope": 12
         }
@@ -104,58 +263,44 @@
             1
           ],
           [
-            130,
+            190,
             0
           ]
         ],
         "curve": "exp"
       },
-      "start_ms": 1150
+      "start_ms": 1160
     },
     {
-      "id": "wings",
+      "id": "slap1160",
       "source": {
         "type": "noise",
         "color": "pink"
       },
-      "gain_db": -9,
+      "gain_db": -10,
       "fx": [
         {
           "type": "filter",
           "mode": "bandpass",
-          "hz": 620,
-          "q": 0.7,
+          "hz": 700,
+          "q": 0.8,
           "slope": 12
-        },
-        {
-          "type": "gain",
-          "db": {
-            "random": {
-              "rate_hz": 26,
-              "depth": 10
-            },
-            "base": 0
-          }
         }
       ],
       "amp": {
         "env": [
           [
             0,
-            0
-          ],
-          [
-            20,
             1
           ],
           [
-            260,
+            45,
             0
           ]
         ],
         "curve": "exp"
       },
-      "start_ms": 1150
+      "start_ms": 1160
     }
   ],
   "master": {
@@ -163,15 +308,15 @@
       {
         "type": "filter",
         "mode": "highpass",
-        "hz": 150,
+        "hz": 115,
         "q": 0.707,
         "slope": 12
       },
       {
         "type": "reverb",
-        "size": 0.24,
-        "decay_ms": 480,
-        "mix": 0.1,
+        "size": 0.27,
+        "decay_ms": 530,
+        "mix": 0.12,
         "damping": 0.5
       }
     ],

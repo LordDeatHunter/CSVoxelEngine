@@ -6,8 +6,8 @@
 each model with its embedded skin and clips, and the mask of what glows on it. Contracts: OldBloom.ValidateContent and
 AntleredOne.ValidateContent. The numbered groups (Root_n, Boulder_n, Thorn_n, Seed_n, Vine_n) are the props the attacks
 raise and drop: each is modeled at the origin and placed by GardenProps. The old bloom's heart n looks out of the side
-120 degrees times n - 1 round from the front, as OldBloom.HeartSide has it. No randomness: every shade comes from the
-shared palettes (garden_boss_kit.py) by a hash of its texel. Run from the repo root:
+120 degrees times n - 1 round from the front, as OldBloom.HeartSide has it. Each skin uses fixed palettes and deterministic texel patterns.
+Run from the repo root:
     python -I tools/generate-garden-boss-models.py [old_bloom] [antlered_one]
 Each takes some seconds; with no name it writes both.
 """
@@ -21,10 +21,10 @@ _spec = importlib.util.spec_from_file_location("garden_boss_kit", HERE / "garden
 garden = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(garden)
 mob, ramp, hash2, grid, pick = garden.mob, garden.ramp, garden.hash2, garden.grid, garden.pick
-bark, moss, foliage, stone, ember = garden.bark, garden.moss, garden.foliage, garden.stone, garden.ember
+bark, moss = garden.bark, garden.moss
 limb, petal, out, act, lean_keys = garden.limb, garden.petal, garden.out, garden.act, garden.lean_keys
 Clip, octagon = mob.Clip, mob.octagon
-BARK, LEAF, STONE, GLOW = garden.BARK, garden.LEAF, garden.STONE, garden.GLOW
+BARK, LEAF, GLOW = garden.BARK, garden.LEAF, garden.GLOW
 
 BLOSSOM = ramp("4a1238 86204f c43863 ee7a80 ffc3a0")
 
@@ -402,36 +402,178 @@ def bloom_clips():
 UPPER_F, LOWER_F, UPPER_B, LOWER_B = "ThighF%s", "ShinF%s", "ThighB%s", "ShinB%s"
 
 
-def pelt(seed=0, light=False):
-    """Shaggy hair in downward locks, mossed over along the back; light on the throat and the muzzle."""
-    def paint(t):
-        a, b = grid(t)
-        lock, edge, below = garden.cells(a, b, 5, 10, seed)
-        if t.ny > 0.75 and lock % 4:
-            return LEAF[0 if edge < 0.1 else 1 + (lock % 3 == 0)]
-        if t.ny < -0.7:
-            return BARK[0]
-        if edge < 0.12 and below > 0:
-            return BARK[1]
-        return BARK[3 if light and below < -0.1 and lock % 3 else 2 if light or lock % 5 else 1]
-    return paint
+TIMBER = ramp("1b1521 2e2026 45292b 60372c 805035 a97141 ce9252 edbd78")
+LICHEN = ramp("10252b 183b37 23513c 376d40 5b9044 87b248 c3d460 e0e981")
+SHALE = ramp("161626 292635 3e3a48 595462 807877 aaa08c")
+BONE = ramp("674539 976640 be8b54 d9ae6b eac787 f8e0aa fff2cf")
+
+
+def old_wood(t):
+    a, b = grid(t)
+    groove = a // 4
+    strip, v = divmod(b + hash2(groove, 0, 4) % 17, 20)
+    knot = hash2(groove, strip, 34)
+    cut = a % 4 == 0 and v > 9 and knot % 3 == 0
+    tone = 3 + (t.ny > .55) - (t.ny < -.3) + (knot % 5 == 0) - (knot % 4 == 1 or cut)
+    return pick(TIMBER, tone - (t.py < 17) - cut)
+
+
+def canopy(t):
+    """Stepped leaf clusters, bright across the crown and cool under the eaves."""
+    a, b = grid(t)
+    col = a // 6
+    row, v = divmod(b + hash2(col, 1, 25) % 5, 6)
+    leaf = hash2(col, row, 81)
+    shade = 3 + (t.py > 110) + 2 * (t.ny > .6) - 2 * (t.ny < -.5)
+    tip = v < 2 and 0 < a % 6 < 5
+    return pick(LICHEN, shade + (leaf % 4 == 1) - (leaf % 6 == 0) + tip - (v == 5))
+
+
+def mask(t):
+    a, b = grid(t)
+    chip = hash2(a // 4, b // 7, 73)
+    return pick(BONE, 4 + (t.ny > .5) - (t.ny < -.2) - (chip % 8 == 1) + (chip % 9 == 2))
 
 
 def antler(t):
-    """Pale old wood with a dark grain, mossy on top."""
+    if t.py > 124 or t.pz < -44 or abs(t.px) > 39:
+        return mask(t)
+    tone = 3 + (t.py > 96) + (t.py > 107) + (t.ny > .4) - (t.ny < -.35)
+    return pick(TIMBER, tone - (hash2(t.x // 3, t.y // 13, 7) % 4 == 1))
+
+
+def shale(t):
     a, b = grid(t)
-    if t.ny > 0.6 and hash2(a // 2, b // 2, 6) % 3:
-        return LEAF[2]
-    grain, edge, _ = garden.cells(*garden.run_of(t), 4, 14, 4)
-    return BARK[1 if edge < 0.12 else 3 if grain % 3 else 2]
+    vein = hash2((a + b // 3) // 8, b // 7, 12)
+    return pick(SHALE, 2 + (t.ny > .5) - (t.ny < -.4) + (vein % 5 == 1) - (vein % 7 == 0))
 
 
-def eye(t):
-    return GLOW[2 if t.x == t.w // 2 else 1]
+def guard_stone(t):
+    """A worn gold lozenge on the outward face of each shoulder guard."""
+    if abs(t.nx) > .7:
+        radius = abs(int(t.pz) + 12) + abs(int(t.py) - 53)
+        if radius < 2 or 4 <= radius <= 5:
+            return BONE[4 if t.py > 52 else 2]
+    if t.py < 47:
+        return TIMBER[5 if t.py > 45.5 else 1]
+    return shale(t)
 
 
-def hoof(t):
-    return BARK[0] if t.y > t.h - 3 or t.ny < -0.5 else STONE[0 if t.x % 3 == 0 else 1]
+def lantern(t):
+    if t.ny > .6 or t.py > t.high - 1.5:
+        return LICHEN[2]
+    if t.ny < -.6 or t.py < t.low + 1:
+        return TIMBER[4]
+    return GLOW[2 if abs(t.x - t.w // 2) < 2 else 1 if 1 < t.x < t.w - 2 else 0]
+
+
+def stag_head(rig):
+    limb(rig, "neck", "Neck", [(0, 50, -14, 11, 13), (0, 66, -25, 8, 10), (0, 82, -33, 6, 7)], old_wood, square=True)
+    # A tiered mantle that follows the neck when the stag lowers its rack.
+    for i, (y, z, width) in enumerate(((54, -23, 12), (63, -28, 10), (72, -32, 8))):
+        rig.box("ruff", "Neck", (-width, y - 6, z - 10), (width, y + 5, z + 8), canopy, turn=(-22.5, 0, 0))
+        mob.box_pair(rig, "tress", "Neck", (width - 3, y - 12 + i, z - 10.5), (width + 1, y + 2, z - 5), canopy)
+    rig.box("throat", "Neck", (-4, 51, -35), (4, 74, -29), old_wood, turn=(-22.5, 0, 0))
+
+    # Ivory plates over a dark core. Leave the mouth seam open so the roar reads in silhouette.
+    rig.box("skull", "Head", (-8, 76, -42), (8, 89, -25), old_wood)
+    rig.box("face", "Head", (-5.5, 76, -54), (5.5, 84, -38), mask, turn=(-22.5, 0, 0))
+    rig.box("nose", "Head", (-4.5, 74, -56), (4.5, 79.5, -52), shale)
+    mob.box_pair(rig, "nostril", "Head", (1.5, 76, -56.25), (3.5, 78.5, -55), lambda t: SHALE[0])
+    mob.box_pair(rig, "socket", "Head", (4.5, 79, -44), (8.6, 86, -35), lambda t: SHALE[0])
+    mob.box_pair(rig, "eye", "Head", (5.5, 81, -44.3), (8.9, 84, -38), lambda t: GLOW[2 if t.py > 82 else 1])
+    mob.box_pair(rig, "brow", "Head", (3, 84, -45), (10, 88, -34), mask, turn=(0, 0, 22.5))
+    mob.box_pair(rig, "cheek", "Head", (5, 76, -43), (9, 80, -32), mask, turn=(-22.5, 0, 0))
+    rig.box("crown", "Head", (-5, 84, -43), (5, 91, -30), mask)
+    rig.box("seal", "Head", (-3, 84, -45.25), (3, 90, -42), shale, turn=(0, 0, 45))
+    rig.box("brow light", "Head", (-1.5, 85.5, -45.75), (1.5, 88.5, -44), lambda t: GLOW[1], turn=(0, 0, 45))
+    mob.box_pair(rig, "ear", "Head", (6, 82, -31), (19, 88, -26), old_wood, turn=(0, -22.5, 22.5))
+    mob.box_pair(rig, "inner ear", "Head", (9, 83.5, -31.5), (17, 86.5, -30), lambda t: TIMBER[5],
+                 turn=(0, -22.5, 22.5), about=(12.5, 85, -28.5))
+    rig.box("jaw", "Jaw", (-4.5, 72.5, -54), (4.5, 76, -34), old_wood, turn=(-22.5, 0, 0))
+    rig.box("chin", "Jaw", (-4, 70, -54.25), (4, 73, -49), mask)
+    rig.box("beard", "Jaw", (-3.5, 61, -49), (3.5, 74, -42), canopy)
+    rig.box("beard tip", "Jaw", (-2, 56, -48), (2, 62, -44), canopy)
+
+
+def stag_antler(rig, side, name):
+    """Keep the whole tree on its antler bone. The death effect lights these two groups separately."""
+    rig.bone(name, (4 * side, 87, -31), "Head")
+
+    def grow(part, path):
+        limb(rig, part, name, [(x * side, y, z, r) for x, y, z, r in path], antler, square=True)
+
+    grow("beam", [(4, 86, -31, 4), (13, 98, -28, 3.8), (25, 106, -27, 3.4),
+                  (28, 118, -31, 2.8), (24, 133, -34, 1.5)])
+    grow("brow tine", [(7, 91, -32, 2.6), (10, 95, -44, 2.2), (9, 104, -51, .6)])
+    grow("inner tine", [(16, 100, -28, 2.8), (14, 112, -31, 2.4), (8, 121, -33, .7)])
+    grow("outer tine", [(24, 106, -27, 3), (39, 111, -20, 2.5), (44, 125, -17, .9)])
+    grow("fork", [(28, 116, -31, 2.5), (36, 121, -39, 2), (38, 130, -43, .6)])
+    grow("spur", [(34, 109, -23, 2), (44, 109, -29, 1.6), (48, 116, -32, .5)])
+
+    # The stepped crowns leave daylight between forks. One lost bough breaks the symmetry.
+    for n, (x, y, z, w) in enumerate(((24, 128, -33, 10), (43, 119, -17, 8), (36, 125, -43, 7))):
+        if side < 0 and n == 1:
+            continue
+        x *= side
+        rig.box("leaves", name, (x - w, y - 4, z - w), (x + w, y + 4, z + w), canopy)
+        rig.box("crown", name, (x - w + 3, y + 3, z - w + 2), (x + w - 2, y + 9, z + w - 3), canopy)
+        if n == 2:
+            continue
+        x += side * (4 if n else -6)
+        z -= 4
+        rig.box("vine", name, (x - .6, y - 12, z - .6), (x + .6, y - 3, z + .6), lambda t: LICHEN[1])
+        rig.box("lantern", name, (x - 2.5, y - 19, z - 2.5), (x + 2.5, y - 11, z + 2.5), lantern, bottom=.75)
+
+
+def stag_body(rig):
+    rig.box("chest", "Body", (-16, 33, -24), (16, 63, 2), old_wood)
+    rig.box("flanks", "Body", (-13, 37, 0), (13, 59, 29), old_wood)
+    rig.box("saddle", "Body", (-14, 54, -2), (14, 62, 25), canopy)
+    rig.box("withers", "Body", (-13, 61, -18), (13, 68, 4), canopy)
+    for z, low, width in ((-3, 43, 17), (5, 39, 15), (13, 48, 14.5), (21, 51, 15)):
+        mob.box_pair(rig, "hanging moss", "Body", (width - 4, low, z - 4.1), (width, 58.8, z + 4.1), canopy)
+    rig.box("breast", "Body", (-11, 36, -31), (11, 57, -21), shale, bottom=.7)
+    rig.box("keel", "Body", (-4, 34, -32), (4, 52, -27), mask, bottom=.55)
+    mob.box_pair(rig, "guard", "Body", (13, 44, -22), (22, 61, -3), guard_stone)
+    mob.box_pair(rig, "epaulet", "Body", (12, 59, -23), (23, 64, -2), canopy)
+    mob.box_pair(rig, "lower guard", "Body", (14, 38, -20), (20, 45, -5), shale, bottom=.8)
+
+    # A rounded growth of hot sap pushes out between the split bark under the swinging tail.
+    limb(rig, "sap", "Body", [(0, 48, 27, 9.5, 10), (0, 48, 33.5, 8.5, 9), (0, 48, 37, 4.5, 5)],
+         garden.ember(7), caps=(False, True))
+    mob.box_pair(rig, "split", "Body", (8, 40, 25), (13.5, 56, 34), old_wood, top=.75)
+    mob.box_pair(rig, "upper bark", "Body", (3.5, 51.5, 25), (8, 62.5, 33), old_wood, turn=(0, 0, 45), top=.65)
+    mob.box_pair(rig, "lower bark", "Body", (3.5, 33.5, 25), (8, 44.5, 33), old_wood, turn=(0, 0, -45), bottom=.65)
+    rig.box("tail", "Tail", (-3.5, 55, 26), (3.5, 61, 39), canopy, turn=(-22.5, 0, 0))
+    for x, z, h in ((-8, 20, 5), (7, 17, 7), (3, 22, 4)):
+        rig.box("stem", "Body", (x - 1, 61, z - 1), (x + 1, 62 + h, z + 1), mask)
+        rig.box("cap", "Body", (x - 3, 61 + h, z - 3), (x + 3, 64 + h, z + 3), lambda t: GLOW[0] if t.ny < 0 else TIMBER[6])
+
+
+def stag_hoof(t):
+    if t.py < 1 or t.nz < -.5 and abs(abs(t.px) - 12) < .6:
+        return SHALE[0]
+    return shale(t)
+
+
+def stag_legs(rig):
+    for tag, s in (("R", 1), ("L", -1)):
+        rig.bone(UPPER_F % tag, (11 * s, 45, -13), "Body")
+        rig.bone(LOWER_F % tag, (12 * s, 24, -14), UPPER_F % tag)
+        rig.bone(UPPER_B % tag, (10 * s, 47, 20), "Body")
+        rig.bone(LOWER_B % tag, (12 * s, 23, 27), UPPER_B % tag)
+
+    mob.box_pair(rig, "foreleg", UPPER_F % "*", (6, 23, -20), (17, 47, -7), old_wood, bottom=.76)
+    mob.box_pair(rig, "cannon", LOWER_F % "*", (8.5, 4, -18), (15.5, 26, -10), old_wood)
+    mob.box_pair(rig, "knee", LOWER_F % "*", (7.5, 20, -20), (16.5, 29, -14), shale, bottom=.7)
+    mob.box_pair(rig, "haunch", UPPER_B % "*", (5, 32, 11), (17, 54, 28), old_wood, bottom=.8)
+    mob.loft_pair(rig, "stifle", UPPER_B % "*", [mob.quad((12, 22, 27), 4, 5), mob.quad((11, 38, 19), 5, 7)], old_wood)
+    mob.loft_pair(rig, "hock", LOWER_B % "*", [mob.quad((12, 4, 22), 3.5, 4), mob.quad((12, 26, 27), 3.5, 4)], old_wood)
+    for bone, z in ((LOWER_F % "*", -14), (LOWER_B % "*", 22)):
+        mob.box_pair(rig, "hoof", bone, (7, 0, z - 7), (17, 5, z + 4), stag_hoof)
+        mob.box_pair(rig, "fetlock", bone, (7.5, 4.5, z - 4), (16.5, 11, z + 5), canopy)
+        mob.box_pair(rig, "band", bone, (8, 10, z - 4.5), (16, 12, z + 5.5), mask)
 
 
 def build_stag():
@@ -441,91 +583,11 @@ def build_stag():
     rig.bone("Head", (0, 79, -32), "Neck")
     rig.bone("Jaw", (0, 76, -36), "Head")
     rig.bone("Tail", (0, 52, 30), "Body")
-
-    # The trunk of it: deep chest, high shoulders, a tucked belly and lean haunches
-    limb(rig, "trunk", "Body", [(0, 46, 31, 8, 9), (0, 47, 24, 13, 13.5), (0, 48, 8, 14, 13), (0, 49, -8, 17, 16.5), (0, 51, -19, 14, 15.5),
-                               (0, 52, -25, 8, 10)], pelt(1))
-    rig.loft("withers", "Body", [mob.quad((0, 60, -5), 13, 15), mob.quad((0, 67, -8), 9, 10.5), mob.quad((0, 70, -10), 4, 5)], moss(5, lift=0))
-    rig.loft("saddle_moss", "Body", [mob.quad((0, 57.5, 13), 12, 10), mob.quad((0, 62, 13), 8.5, 8)], moss(6))
-    # Moss hangs off its flanks in long torn curtains
-    for n, (z, drop, wide) in enumerate(((-14, 20, 6), (-3, 25, 6.5), (8, 18, 6), (18, 13, 5))):
-        for side in (-1, 1):
-            x = side * (17.2 if z < 5 else 14.4)
-            rig.plate("curtain%d" % n, "Body", [(x, 60 - n, z - wide), (x, 60 - n, z + wide), (x * 1.04, 60 - n - drop * 0.75, z + wide * 0.7),
-                                                (x * 1.02, 60 - n - drop, z - wide * 0.4)], 0.9, moss(10 + n), axis=0)
-    # Its front is armored: bark and stone grown over the breast and the shoulders
-    rig.box("breastplate", "Body", (-10, 37, -32), (10, 57, -23), bark(3, moss=0.4), turn=(-22.5, 0, 0), bottom=0.6, top=0.9)
-    rig.box("breast_stone", "Body", (-5.5, 41, -35), (5.5, 53, -28), stone(4), turn=(-22.5, 0, 0), bottom=0.6)
-    mob.box_pair(rig, "shoulder_plate", "Body", (12, 42, -21), (20, 60, -4), bark(5, moss=0.5), turn=(0, 0, 11), bottom=0.62, top=0.85)
-    mob.box_pair(rig, "shoulder_stone", "Body", (17, 47, -17), (22, 57, -8), stone(6, mossy=True), turn=(22.5, 0, 11), top=0.7)
-    # The rump is an open wound of glowing sap between split bark: the side to strike
-    rig.loft("sap", "Body", [garden.ring((0, 48, 27), (0, 0, 1), (1, 0, 0), 9.5, 10), garden.ring((0, 48, 33.5), (0, 0, 1), (1, 0, 0), 8, 8.6),
-                             garden.ring((0, 48, 36), (0, 0, 1), (1, 0, 0), 4, 4.6)], ember(7), caps=(False, True))
-    for n, (x, y, turn) in enumerate(((-9.5, 49, 8), (9.5, 49, -8), (-5, 57, 38), (5, 57, -38), (-6, 38.5, -34), (6, 38.5, 34))):
-        rig.box("split%d" % n, "Body", (x - 2.4, y - 6.5, 25), (x + 2.4, y + 6.5, 35), bark(20 + n, lift=1), turn=(0, 0, turn), top=0.5, bottom=0.7)
-    for n, (x, y, z, r) in enumerate(((9, 59.5, 20, 4.5), (4, 61.5, 24, 3.4), (-8, 60, 22, 3.8))):
-        rig.loft("mushroom%d" % n, "Body", [octagon((x, y - 1, z), r * 0.35, r * 0.35), octagon((x, y + 2.5, z), r * 0.35, r * 0.35)], bark(28, lift=1))
-        rig.loft("mushroom_cap%d" % n, "Body", [octagon((x, y + 2, z), r, r), octagon((x, y + 5, z), r * 0.45, r * 0.45)], ember(30 + n))
-    rig.plate("tail", "Tail", [(-3.5, 55, 31), (3.5, 55, 31), (2, 41, 39), (-1, 38, 39)], 1.4, moss(8), axis=2)
-
-    # A long neck, its throat pale under a mossy mane, and the narrow head
-    limb(rig, "neck", "Neck", [(0, 50, -14, 10.5, 13), (0, 63, -23, 7.6, 9.4), (0, 74, -30, 5.8, 7), (0, 82, -33, 5.4, 6)], pelt(9))
-    for n, (y, z, wide, drop) in enumerate(((58, -31, 7.5, 21), (68, -34.5, 6.4, 18), (76, -38, 5, 14))):
-        rig.plate("mane%d" % n, "Neck", [(-wide, y, z), (wide, y, z), (wide * 0.5, y - drop * 0.8, z - 1), (-1, y - drop, z - 1.5)], 1.6, moss(14 + n), axis=2)
-    mob.plate_pair(rig, "mane_side", "Neck", [(6.6, 78, -36), (6.6, 78, -26), (10.8, 54, -13), (11.6, 47, -23)], 1.2, moss(17), axis=0)
-    limb(rig, "skull", "Head", [(0, 82, -26, 5.4, 6), (0, 82.5, -35, 6.6, 7), (0, 79.5, -44, 4.6, 5.2), (0, 76, -53, 3.5, 3.8)], pelt(10, light=True))
-    rig.box("mask", "Head", (-4.0, 81, -51), (4.0, 85, -33), bark(12), turn=(-22.5, 0, 0), top=0.75)
-    rig.box("brow_stone", "Head", (-3.2, 86.5, -40), (3.2, 91, -33), stone(13, mossy=True), turn=(-22.5, 0, 0), top=0.6)
-    rig.box("nose", "Head", (-2.8, 75.5, -55.5), (2.8, 79.4, -51.5), lambda t: BARK[0], top=0.7)
-    mob.box_pair(rig, "eye", "Head", (4.9, 81.4, -41.4), (6.5, 84.2, -37.6), eye, turn=(0, 11, 0))
-    mob.box_pair(rig, "lid", "Head", (4.6, 84, -42.4), (7.4, 86, -36.6), bark(15), turn=(0, 11, -11))
-    mob.plate_pair(rig, "ear", "Head", [(5, 87, -30), (6, 82.5, -29), (16, 85.5, -23), (18, 90.5, -23)], 0.8, pelt(16, light=True), axis=2)
-    limb(rig, "jaw", "Jaw", [(0, 76.5, -34, 4.2, 2.8), (0, 73.5, -43, 3.3, 2.2), (0, 71.8, -51, 2.4, 1.5)], pelt(18, light=True), square=True)
-    rig.plate("beard", "Jaw", [(-3, 74, -44), (3, 74, -44), (1.4, 61, -45), (-0.6, 57, -45.5)], 1.2, moss(19), axis=2)
-
-    # The antlers are two old trees, each with a crown of leaves and lanterns hanging under it
-    for side, name in ((1, "AntlerR"), (-1, "AntlerL")):
-        rig.bone(name, (4 * side, 87, -31), "Head")
-
-        def grow(part, path):
-            limb(rig, part, name, [(p[0] * side, p[1] + 7, p[2] - 6, p[3]) for p in path], antler, square=len(path) < 4)
-        grow("beam", [(3.5, 78, -25, 3.6), (10, 88, -22, 3.3), (18, 98, -21, 2.9), (20, 111, -25, 2.3), (17, 123, -28, 1.0)])
-        grow("brow_tine", [(5, 81, -26, 2.3), (9, 83, -38, 2.0), (8, 92, -47, 0.3)])
-        grow("fore_tine", [(13, 92, -22, 2.4), (20, 98, -33, 2.0), (20, 110, -41, 0.8)])
-        grow("back_tine", [(18, 99, -21, 2.4), (27, 105, -12, 1.8), (31, 116, -10, 0.8)])
-        grow("twig", [(19, 108, -24, 1.8), (28, 114, -30, 1.4), (31, 121, -32, 0.6)])
-        for n, (x, y, z, wide, tall) in enumerate(((17, 131, -34, 11.5, 12), (31, 125, -16, 8.5, 9.5), (21, 119, -48, 8.5, 9), (31, 130, -39, 7.5, 8))):
-            # The left tree has lost most of its back bough
-            trim = 1.0 if side > 0 or n != 1 else 0.6
-            wide, tall = wide * trim, tall * trim
-            rig.box("canopy%d" % n, name, (x * side - wide, y - tall / 2, z - wide), (x * side + wide, y + tall / 2, z + wide),
-                    foliage(40 + n), turn=(0, 22.5 * (n % 2 * 2 - 1), 0), bottom=0.8, top=0.76)
-            rig.box("canopy_top%d" % n, name, (x * side - wide * 0.62, y + tall * 0.35, z - wide * 0.62),
-                    (x * side + wide * 0.62, y + tall * 0.9, z + wide * 0.62), foliage(50 + n), turn=(0, 22.5, 0), top=0.66)
-            if n == 3:
-                continue
-            x, foot = x * side + 3 * trim * side, y - tall / 2
-            rig.box("cord%d" % n, name, (x - 0.5, foot - 6, z - 3.5), (x + 0.5, foot + 1, z - 2.5), lambda t: LEAF[1])
-            rig.loft("lantern%d" % n, name, [octagon((x, foot - 13, z - 3), 2.8, 2.8), octagon((x, foot - 8.5, z - 3), 2.2, 2.2),
-                                             octagon((x, foot - 5, z - 3), 0.8, 0.8)], pollen)
-
-    for tag, s in (("R", 1), ("L", -1)):
-        rig.bone(UPPER_F % tag, (11 * s, 45, -13), "Body")
-        rig.bone(LOWER_F % tag, (12 * s, 24, -14), UPPER_F % tag)
-        rig.bone(UPPER_B % tag, (10 * s, 47, 20), "Body")
-        rig.bone(LOWER_B % tag, (12 * s, 23, 27), UPPER_B % tag)
-
-        def leg(part, bone, path, paint):
-            limb(rig, part, bone, [(p[0] * s, *p[1:]) for p in path], paint)
-        leg("foreleg", UPPER_F % tag, [(10.5, 52, -12, 6.5, 9), (12, 37, -13, 5.0, 6.2), (12, 23, -14, 3.7, 4.2)], pelt(60))
-        leg("cannon", LOWER_F % tag, [(12, 26, -14, 3.9, 4.4), (12, 14, -13, 2.7, 3.1), (12, 5, -13.5, 3.4, 3.8)], pelt(61))
-        rig.box("knee", LOWER_F % tag, (12 * s - 3.4, 20, -20), (12 * s + 3.4, 29, -16), bark(62, moss=0.5), turn=(-11, 0, 0), bottom=0.6)
-        leg("haunch", UPPER_B % tag, [(8.5, 54, 20, 7, 11), (12, 40, 19, 6.2, 9), (12, 29, 24, 4.2, 5.6), (12, 22, 27, 3.4, 4.2)], pelt(63))
-        leg("hock", LOWER_B % tag, [(12, 26, 27.5, 3.4, 4.4), (12, 14, 24, 2.7, 3.2), (12, 5, 22, 3.4, 3.8)], pelt(64))
-        for bone, z in ((LOWER_F % tag, -14), (LOWER_B % tag, 21.5)):
-            rig.box("hoof", bone, (12 * s - 4.4, 0, z - 6), (12 * s + 4.4, 5, z + 4), hoof, top=0.8)
-            rig.box("fetlock", bone, (12 * s - 4.6, 4.5, z - 4.2), (12 * s + 4.6, 11, z + 4.8), moss(65), top=0.6)
-
+    stag_body(rig)
+    stag_head(rig)
+    stag_antler(rig, 1, "AntlerR")
+    stag_antler(rig, -1, "AntlerL")
+    stag_legs(rig)
     garden.add_root(rig, 15)
     garden.add_boulder(rig, 14)
     return rig

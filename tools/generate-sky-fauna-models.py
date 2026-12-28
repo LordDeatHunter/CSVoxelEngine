@@ -431,91 +431,100 @@ def manta_clips():
 
 # ==== the cloud sheep ================================================================================
 
-# No shade past the 210s: the noon sun would clip it, and the whole back would go one flat white
-CLOUD = ramp("5a6a94 7485b0 90a1c7 a9b8d6 bccae2 d0daeb")
-COAT = ramp("8790a8 a6aec1 c2c8d6 d9dde6")
-FACE = ramp("141626 212538 31374f 454d69 626b88")
-HOOF = ramp("0f101b 1b1e2e")
-SHEEP_EYE = ramp("e9b64a 0d0e18 f7e3a4")
+# Cool shadows keep the wool legible in full sunlight.
+CLOUD = ramp("54628a 7384ad 8da2c6 aabdda c1d0e4 d8e0eb e5e8eb")
+COAT = ramp("656c89 848da8 a4abc2 c2c7d8 d5dbe5")
+FACE = ramp("161424 27263d 3a3955 51516d 70728a 9493a4")
+SHEEP_EYE = ramp("110f1e b46732 eca747 ffe59a")
+EAR = ramp("613747 8f515e b67074 d58d83")
 
 
-def puff(center, rx, ry, rz, seed=0):
-    """One billow of the fleece: a squat eight-sided ball, flat underneath as a cloud is."""
-    x, y, z = center
-    return [octagon((x, y + ry * f, z), rx * k, rz * k) for f, k in
-            ((-0.82, 0.55), (-0.45, 0.93), (0.1, 1.0), (0.58, 0.8), (0.95, 0.4))]
+CURL = (
+    "      +++++ ",
+    "     +-----+",
+    "    +-    -+",
+    "    +- ++ -+",
+    "  +++-  --+ ",
+    "  ----++++  ",
+    "++    ----  ",
+    "--          ",
+)
 
 
-def fleece(low, high, seed=0):
-    """Tight curls: each a lit cap over a shaded hollow, the whole billow paler toward its top."""
-    def paint(t):
-        a, b = grid(t)
-        row = b // 4
-        col = (a + (row % 2) * 3 + hash2(row, 3, seed) % 2) % 6
-        lift = (t.py - low) / (high - low)
-        tone = 1 + round(3.2 * max(0.0, min(1.0, lift)))
-        # The sun lights the top by itself: a step more there would leave its curls no shade to stand out in
-        if abs(t.ny) > 0.5:
-            tone -= 1
-        step = b % 4
-        if step == 0 and col in (1, 2, 3):
-            tone += 1
-        elif step == 3 and col in (1, 2, 3, 4) or step in (1, 2) and col == 5:
-            tone -= 1
-        elif step == 2 and col == 0 and hash2(a, b, seed) % 2:
-            tone -= 1
-        return pick(CLOUD, tone)
-    return paint
+def fleece(t):
+    """Stepped locks of wool catch light along the top edge and cast a blue shadow below."""
+    a, b = grid(t)
+    row = b // 6
+    col, u = divmod(a + 4 * (row % 2), 9)
+    v = b % 6
+    mark = hash2(col, row, 31) % 6
+    shade = 3 + (t.py > 15.75) - (t.py < 10.5) - (t.ny < -.5)
+    if t.ny > .5:
+        shade = 3
+    elif abs(t.ny) < .5:
+        shade += (t.py > t.high - .75) - (t.py < t.low + 1)
+    if abs(t.nx) > .5 and abs(t.px) > 7:
+        # Wind curls on the outer locks. Mirror the pattern on the two flanks.
+        z = t.pz + 6 if t.pz < 1.5 else t.pz - 2
+        x, y = int(z * 2), int((t.high - t.py) * 2) - 4
+        if 0 <= y < len(CURL) and 0 <= x < len(CURL[y]):
+            stroke = CURL[y][x]
+            if stroke == "+":
+                return CLOUD[5]
+            if stroke == "-":
+                return CLOUD[2]
+    if mark < 4 and (v == 1 and 2 <= u <= 5 or v == 2 and u == 1):
+        shade += 1
+    elif mark < 3 and (v == 4 and 3 <= u <= 6 or v == 3 and u == 7):
+        shade -= 1
+    return pick(CLOUD, shade)
 
 
 def coat(t):
-    """The shorn body: short nap in blade strokes."""
+    """Short silver nap on the shorn body."""
     a, b = grid(t)
-    tone = 2 if t.ny > -0.3 else 1
-    if t.ny > 0.6:
-        tone = 3
-    if (a + b * 2) % 7 == 0 or (b % 5 == 0 and hash2(a // 3, b, 8) % 3 == 0):
-        tone -= 1
-    return pick(COAT, tone)
+    fleck = hash2(a // 3, (b + a // 4) // 2, 12) % 9
+    return pick(COAT, 2 + (t.ny > .5) - (t.ny < -.5) + (fleck == 0) - (fleck == 1))
 
 
-def face(t):
+def sheep_face(t):
     a, b = grid(t)
-    if t.nz < -0.8:
-        # The muzzle: two nostrils in a paler nose
-        if abs(abs(t.px) - 0.75) < 0.26 and 14.6 < t.py < 15.2:
+    tone = 2 + (t.nz < -.5) - (t.py < 14.5 or t.py > 17.75)
+    if abs(t.px) < .55 and t.py > 16.5 and t.nz < -.5:
+        return FACE[4]
+    return pick(FACE, tone + (hash2(a // 3, b // 2, 9) % 7 == 0))
+
+
+def sheep_nose(t):
+    x = abs(t.px)
+    if t.nz < -.5:
+        if 14.5 < t.py < 15 and x < 1 or 14 < t.py < 14.5 and x < .5:
             return FACE[0]
-        return FACE[4 if t.py > 14.2 else 3]
-    if t.ny > 0.5:
-        return FACE[3 if abs(t.px) < 0.8 else 2]
-    if t.ny < -0.5:
-        return FACE[1]
-    if t.pz < -14.6:
-        return FACE[3]
-    return FACE[1 if hash2(a // 2, b // 2, 5) % 4 == 0 else 2]
+        if 13.5 < t.py < 14 and .5 < x < 1.5:
+            return FACE[1]
+    return FACE[4 if t.ny > .5 else 2 if t.py < 14 else 3]
 
 
 def sheep_leg(t):
-    a, b = grid(t)
-    if t.py < 1.4:
-        return HOOF[1 if t.ny > 0.5 or a % 3 == 0 else 0]
-    return FACE[1 if b % 5 == 0 or t.nx * t.px < 0 else 3 if t.nz < -0.5 else 2]
+    if t.py < 1.5:
+        return FACE[0 if t.py < .5 or t.ny < -.5 else 1]
+    return FACE[1 if t.py > 6 or t.nx * t.px < 0 else 3 if t.nz < -.5 else 2]
 
 
 def sheep_ear(t):
-    if t.ny < -0.3:
-        return FACE[4]
-    return FACE[2 if abs(t.px) < 5.2 else 1]
+    if t.nz < -.5 and 4 < abs(t.px) < 6.2 and 15.9 < t.py < 17.2:
+        return EAR[2 if t.py > 16.5 else 1]
+    return FACE[3 if t.ny > .4 else 1]
 
 
 def sheep_eye(t):
-    """An amber eye with the level slot of a grazer's pupil."""
-    if abs(t.nx) < 0.5 or t.y == 0:
-        return FACE[0]
-    middle = 0 < t.x < t.w - 1
-    if t.y == 1:
-        return SHEEP_EYE[1 if middle else 2]
-    return SHEEP_EYE[0] if middle else FACE[1]
+    """A horizontal pupil across an amber iris, visible from the front and side."""
+    if t.py > 17 or t.py < 16:
+        return SHEEP_EYE[0]
+    if t.py > 16.5:
+        shine = (t.nz < -.5 and abs(t.px) < 2.5) or (abs(t.nx) > .5 and t.pz < -13.7)
+        return SHEEP_EYE[3 if shine else 0]
+    return SHEEP_EYE[2 if t.pz < -13.5 else 1]
 
 
 def barrel(z, y, hw, hh):
@@ -543,40 +552,32 @@ def sheep():
     rig.bone("Fleece", (0, 12.5, 0.5), "Torso")
     rig.bone("Tail", (0, 14.0, 9.5), "Fleece")
 
-    # What is under the wool: a slim gray body and a neck
-    rig.loft("body", "Torso", [barrel(-8.2, 12.6, 2.6, 2.8), barrel(-4.5, 12.0, 4.3, 4.3), barrel(3.0, 12.0, 4.5, 4.3),
-                               barrel(7.4, 12.4, 3.4, 3.4), barrel(8.6, 12.8, 1.8, 2.0)], coat)
-    rig.loft("neck", "Torso", [frame((0, 12.8, -6.6), (0, 0.5, -1), (1, 0, 0), 2.3, 2.6),
-                               frame((0, 15.8, -10.0), (0, 0.5, -1), (1, 0, 0), 1.8, 2.0)], coat)
-    rig.box("stub", "Torso", (-0.8, 11.6, 8.0), (0.8, 14.0, 9.4), coat)
+    # The body, short tail and neck stay visible after shearing.
+    rig.box("body", "Torso", (-4.5, 8, -7.5), (4.5, 16, 8.5), coat)
+    rig.box("neck", "Torso", (-2.5, 12, -10.5), (2.5, 16, -6.5), coat, turn=(22.5, 0, 0))
+    rig.box("stub", "Torso", (-1, 11.5, 8), (1, 14, 9.5), coat)
+    for limb, z in (("Arm", SHEEP_FORE), ("Leg", SHEEP_HIND)):
+        lower = limb + "Lower*"
+        mob.box_pair(rig, "thigh", limb + "*", (1.65, 4.3, z - 1.5), (4.35, 10, z + 1.5), sheep_leg)
+        mob.box_pair(rig, "shin", lower, (2, 1.3, z - 1), (4, 4.9, z + 1), sheep_leg)
+        mob.box_pair(rig, "hoof", lower, (1.75, 0, z - 1.5), (4.25, 1.5, z + 1.1), sheep_leg)
 
-    mob.loft_pair(rig, "foreleg", "Arm*", [octagon((3.0, SHEEP_KNEE - 0.3, SHEEP_FORE), 0.75, 0.8),
-                                           octagon((3.0, SHEEP_HIP + 0.6, SHEEP_FORE), 1.1, 1.3)], sheep_leg)
-    mob.box_pair(rig, "shin", "ArmLower*", (2.3, 0, SHEEP_FORE - 0.75), (3.7, SHEEP_KNEE + 0.2, SHEEP_FORE + 0.65), sheep_leg,
-                 bottom=1.15)
-    mob.loft_pair(rig, "thigh", "Leg*", [octagon((3.0, SHEEP_KNEE - 0.3, SHEEP_HIND), 0.75, 0.9),
-                                         octagon((3.0, SHEEP_HIP + 0.8, SHEEP_HIND), 1.3, 1.9)], sheep_leg)
-    mob.box_pair(rig, "hock", "LegLower*", (2.3, 0, SHEEP_HIND - 0.75), (3.7, SHEEP_KNEE + 0.2, SHEEP_HIND + 0.65), sheep_leg,
-                 bottom=1.15)
+    rig.box("skull", "Head", (-3.25, 13, -14), (3.25, 18.75, -8), sheep_face)
+    rig.box("nose", "Head", (-2, 13, -16), (2, 15.5, -13.75), sheep_nose)
+    mob.box_pair(rig, "eye", "Head", (2, 15.5, -14.2), (3.5, 17.5, -12.7), sheep_eye)
+    mob.box_pair(rig, "ear", "Ear*", (2.8, 16.4, -11.5), (6.8, 18.4, -10), sheep_ear,
+                 turn=(0, 0, -22.5), about=(3.15, 17.4, -10.75))
 
-    # A long dark face that hangs a little, ears out to the sides
-    rig.loft("skull", "Head", [barrel(-8.2, 16.6, 2.2, 2.3), barrel(-10.6, 16.7, 2.5, 2.6), barrel(-13.6, 15.4, 1.9, 2.0),
-                               barrel(-15.8, 14.5, 1.6, 1.5)], face)
-    mob.box_pair(rig, "eye", "Head", (2.0, 16.3, -12.9), (2.75, 17.8, -11.1), sheep_eye)
-    mob.loft_pair(rig, "ear", "Ear*", [frame((2.0, 17.5, -9.8), (1, -0.1, 0), (0, 0, 1), 0.7, 0.4),
-                                       frame((4.6, 17.1, -9.6), (1, -0.3, 0), (0, 0, 1), 1.15, 0.45),
-                                       frame((6.8, 15.9, -9.4), (1, -0.6, 0), (0, 0, 1), 0.3, 0.2)], sheep_ear)
-
-    # The cloud: one great billow with smaller ones breaking out of it, no two alike
-    for n, (at, rx, ry, rz) in enumerate((((0, 13.0, 0.8), 7.6, 6.6, 9.2), ((0.6, 18.6, 1.6), 5.2, 3.4, 6.2),
-                                          ((5.4, 14.6, -3.6), 4.0, 4.2, 4.4), ((-5.6, 15.4, -2.2), 3.9, 4.0, 4.8),
-                                          ((5.8, 12.6, 4.6), 3.8, 3.8, 4.4), ((-5.6, 12.4, 5.2), 4.0, 4.2, 4.0),
-                                          ((0, 13.2, -6.4), 5.0, 4.8, 3.8), ((-1.8, 17.2, 6.4), 4.2, 3.6, 3.8),
-                                          ((2.2, 15.0, 8.4), 3.6, 3.6, 3.0))):
-        rig.loft("billow%d" % n, "Fleece", puff(at, rx, ry, rz), fleece(7.5, 20.5, n))
-    rig.loft("tuft", "Tail", puff((0, 13.8, 11.4), 2.3, 2.2, 2.3), fleece(9.0, 17.5, 20))
-    rig.loft("cap", "HeadWool", puff((0.2, 19.2, -9.6), 3.3, 2.1, 2.9), fleece(15.5, 21.0, 21))
-    rig.loft("curl", "HeadWool", puff((-0.8, 19.6, -11.8), 1.7, 1.4, 1.5), fleece(15.5, 21.0, 22))
+    # A level cloud base, two banks of different heights and a windblown crest.
+    # Offset adjoining faces so the breathing and floating scales never expose coplanar surfaces.
+    rig.box("fleece", "Fleece", (-6.75, 6.75, -8.5), (6.75, 17.25, 9.75), fleece)
+    rig.box("shoulders", "Fleece", (-8, 9, -7), (8, 18.25, 1.5), fleece)
+    rig.box("haunches", "Fleece", (-7.75, 8, .75), (7.75, 16.75, 9), fleece)
+    rig.box("crest", "Fleece", (-5.5, 16, -3.5), (5.5, 21.75, 4.5), fleece)
+    rig.box("rump", "Fleece", (-4.75, 14, 4), (4.75, 19, 10.5), fleece)
+    rig.box("tuft", "Tail", (-2, 11.75, 9), (2, 15.75, 13), fleece)
+    rig.box("cap", "HeadWool", (-3.75, 18, -14.5), (3.75, 20.5, -8.5), fleece)
+    rig.box("forelock", "HeadWool", (-1.75, 17.25, -15), (1.25, 21, -12), fleece)
     return rig
 
 

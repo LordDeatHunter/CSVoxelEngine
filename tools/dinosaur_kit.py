@@ -43,17 +43,22 @@ def scales(t, seed, size=3):
     return 1 if kind == 0 and v < size - 1 and u < size else -1 if kind == 1 and v < size - 1 and u < size else 0
 
 
-def eyes(rig, bone, at, iris, lid):
-    """Both eyes: a flat ball with its iris, a pupil on a bone of its own that slides to look about, a low brow, and a
-    lid that rests inside the eye and comes out over it to blink. at: (outer x, bottom y, front z)."""
+def eyes(rig, bone, at, iris, lid, size=1, keyed=False):
+    """Keep the sliding pupil and lid just above the socket, including at the extremes of the look tracks."""
     x, y, z = at
-    for side, s in (("R", 1), ("L", -1)):
-        rig.bone("Pupil" + side, (x * s, y + 0.75, z + 1), bone)
-        rig.bone("Lid" + side, (x * s, y + 2, z + 1), bone)
-    mob.box_pair(rig, "eye", bone, (x - 0.7, y, z), (x, y + 1.5, z + 2), lambda t: iris[1 if t.y else 2])
-    mob.box_pair(rig, "pupil", "Pupil*", (x - 0.4, y, z + 0.5), (x + 0.08, y + 1.5, z + 1.0), lambda t: iris[0])
-    mob.box_pair(rig, "lid", "Lid*", (x - 0.9, y + 0.02, z + 0.02), (x - 0.1, y + 1.48, z + 1.98), lid)
-    mob.box_pair(rig, "brow", bone, (x - 0.7, y + 1.5, z - 0.3), (x + 0.3, y + 2.1, z + 2.4), lid)
+    h, w = 1.65 * size, 2.3 * size
+    if not keyed:
+        for side, sign in (("R", 1), ("L", -1)):
+            rig.bone("Pupil" + side, (x * sign, y + h / 2, z + w / 2), bone)
+            rig.bone("Lid" + side, (x * sign, y + h, z + w / 2), bone)
+    mob.box_pair(rig, "socket", bone, (x - size, y - .33 * size, z - .36 * size),
+                 (x - .16, y + h, z + w + .36 * size), lambda t: iris[0])
+    mob.box_pair(rig, "eye", bone, (x - .45, y, z), (x, y + h, z + w), lambda t: iris[1 if t.py > y + h * .45 else 2])
+    mob.box_pair(rig, "pupil", "Pupil*", (x - .4, y, z + .6 * size), (x + .08, y + h, z + 1.5 * size),
+                 lambda t: iris[3] if t.py > y + h * .72 and t.pz < z + size else iris[0])
+    mob.box_pair(rig, "lid", "Lid*", (x - .65, y, z), (x - .1, y + h, z + w), lid)
+    mob.box_pair(rig, "brow", bone, (x - size, y + h - .1, z - .55 * size),
+                 (x + .37 * size, y + h + .68 * size, z + w + .55 * size), lid, top=.8)
 
 
 def blink(clip, *times, held=None):

@@ -4,69 +4,122 @@
   "duration": "auto",
   "layers": [
     {
-      "id": "caw0",
+      "id": "rasp0",
       "source": {
         "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
-        "pitch_semitones": -8.0,
-        "start_ms": 62
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_3.wav",
+        "pitch_semitones": 2.0,
+        "start_ms": 210
       },
       "gain_db": 0,
       "fx": [
         {
-          "type": "shaper",
-          "drive_db": 5,
-          "curve": "tanh"
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 220,
+          "q": 0.707,
+          "slope": 12
         },
         {
           "type": "filter",
           "mode": "lowpass",
-          "hz": 4200,
+          "hz": 4600,
           "q": 0.707,
           "slope": 12
-        }
-      ]
-    },
-    {
-      "id": "rumble0",
-      "source": {
-        "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_5.wav",
-        "pitch_semitones": 4.0
-      },
-      "gain_db": -4,
-      "fx": [
+        },
         {
           "type": "shaper",
-          "drive_db": 5,
-          "curve": "tanh"
-        }
-      ]
-    },
-    {
-      "id": "caw400",
-      "source": {
-        "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
-        "pitch_semitones": -12.0,
-        "start_ms": 62
-      },
-      "gain_db": -3,
-      "fx": [
-        {
-          "type": "shaper",
-          "drive_db": 5,
+          "drive_db": 8,
           "curve": "tanh"
         },
         {
-          "type": "filter",
-          "mode": "lowpass",
-          "hz": 3600,
-          "q": 0.707,
-          "slope": 12
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 39,
+              "depth": 6
+            },
+            "base": 0
+          }
         }
       ],
-      "start_ms": 400
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            247.0,
+            0.85
+          ],
+          [
+            380,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "choke",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_death_2.wav",
+        "pitch_semitones": -3,
+        "start_ms": 180
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 170,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "shaper",
+          "drive_db": 6,
+          "curve": "tanh"
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 28,
+              "depth": 8
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            526.5,
+            0.85
+          ],
+          [
+            810,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 220
     },
     {
       "id": "last",
@@ -77,15 +130,15 @@
           "env": [
             [
               0,
-              44
+              42
             ],
             [
-              310.0,
-              12
+              285.0,
+              14
             ],
             [
-              620,
-              35.2
+              570,
+              33.6
             ]
           ],
           "curve": "linear"
@@ -104,7 +157,7 @@
         "regularity": 0.7,
         "spread": 0.2
       },
-      "gain_db": -5,
+      "gain_db": -6,
       "fx": [],
       "amp": {
         "env": [
@@ -113,24 +166,85 @@
             0
           ],
           [
-            93.0,
+            85.5,
             1
           ],
           [
-            434.0,
+            399.0,
             0.8
           ],
           [
-            620,
+            570,
             0
           ]
         ],
         "curve": "linear"
       },
-      "start_ms": 620
+      "start_ms": 590
     },
     {
-      "id": "fall",
+      "id": "hiss",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                540
+              ],
+              [
+                213.5,
+                1500
+              ],
+              [
+                610,
+                459.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.0,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 28,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            213.5,
+            1
+          ],
+          [
+            610,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 665
+    },
+    {
+      "id": "fall1050",
       "source": {
         "type": "noise",
         "color": "pink"
@@ -156,16 +270,16 @@
             1
           ],
           [
-            150,
+            190,
             0
           ]
         ],
         "curve": "exp"
       },
-      "start_ms": 1100
+      "start_ms": 1050
     },
     {
-      "id": "fallslap",
+      "id": "slap1050",
       "source": {
         "type": "noise",
         "color": "pink"
@@ -175,8 +289,8 @@
         {
           "type": "filter",
           "mode": "bandpass",
-          "hz": 680,
-          "q": 0.9,
+          "hz": 700,
+          "q": 0.8,
           "slope": 12
         }
       ],
@@ -187,13 +301,13 @@
             1
           ],
           [
-            40,
+            45,
             0
           ]
         ],
         "curve": "exp"
       },
-      "start_ms": 1100
+      "start_ms": 1050
     }
   ],
   "master": {
@@ -201,14 +315,14 @@
       {
         "type": "filter",
         "mode": "highpass",
-        "hz": 110,
+        "hz": 95,
         "q": 0.707,
         "slope": 12
       },
       {
         "type": "reverb",
-        "size": 0.18,
-        "decay_ms": 320,
+        "size": 0.21,
+        "decay_ms": 350,
         "mix": 0.09,
         "damping": 0.5
       }

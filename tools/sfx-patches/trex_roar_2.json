@@ -4,6 +4,58 @@
   "duration": "auto",
   "layers": [
     {
+      "id": "roar",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_4.wav",
+        "pitch_semitones": -13.0,
+        "start_ms": 150
+      },
+      "gain_db": 3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 58,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "shaper",
+          "drive_db": 7,
+          "curve": "tanh"
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 2800,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            45,
+            1
+          ],
+          [
+            1404.0,
+            0.85
+          ],
+          [
+            2160,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
       "id": "bellow",
       "source": {
         "type": "osc",
@@ -11,12 +63,12 @@
         "hz": {
           "random": {
             "rate_hz": 24,
-            "depth": 10.5
+            "depth": 8.7
           },
-          "base": 35.0
+          "base": 29.0
         }
       },
-      "gain_db": -2,
+      "gain_db": -7,
       "fx": [
         {
           "type": "shaper",
@@ -68,7 +120,7 @@
           "db": {
             "random": {
               "rate_hz": 11,
-              "depth": 7
+              "depth": 4
             },
             "base": 0
           }
@@ -81,15 +133,15 @@
             0
           ],
           [
-            675.0,
+            617.5,
             1
           ],
           [
-            1889.9999999999998,
+            1729.0,
             0.75
           ],
           [
-            2700,
+            2470,
             0
           ]
         ],
@@ -208,7 +260,7 @@
           "db": {
             "random": {
               "rate_hz": 27,
-              "depth": 11
+              "depth": 6
             },
             "base": 0
           }
@@ -251,7 +303,7 @@
               0.15
             ],
             [
-              1750,
+              1740,
               0.55
             ]
           ],
@@ -262,7 +314,7 @@
         "pitch_jitter": 3.0,
         "spread": 0.3
       },
-      "gain_db": 5,
+      "gain_db": 3,
       "fx": [
         {
           "type": "shaper",
@@ -288,7 +340,7 @@
           "db": {
             "random": {
               "rate_hz": 37,
-              "depth": 11
+              "depth": 6
             },
             "base": 0
           }
@@ -301,21 +353,21 @@
             0
           ],
           [
-            210.0,
+            208.79999999999998,
             1
           ],
           [
-            1050.0,
+            1044.0,
             0.8
           ],
           [
-            1750,
+            1740,
             0
           ]
         ],
         "curve": "linear"
       },
-      "start_ms": 130
+      "start_ms": 145
     },
     {
       "id": "shriek",
@@ -331,14 +383,14 @@
               0.1
             ],
             [
-              1350,
+              1320,
               0.45
             ]
           ],
           "curve": "linear"
         },
         "position_jitter": 0.06,
-        "pitch_semitones": -10.0,
+        "pitch_semitones": -6.0,
         "pitch_jitter": 4.0,
         "spread": 0.3
       },
@@ -368,7 +420,7 @@
           "db": {
             "random": {
               "rate_hz": 43,
-              "depth": 11
+              "depth": 6
             },
             "base": 0
           }
@@ -381,21 +433,21 @@
             0
           ],
           [
-            270.0,
+            264.0,
             1
           ],
           [
-            810.0,
+            792.0,
             0.8
           ],
           [
-            1350,
+            1320,
             0
           ]
         ],
         "curve": "linear"
       },
-      "start_ms": 220
+      "start_ms": 380
     },
     {
       "id": "air",
@@ -403,7 +455,7 @@
         "type": "noise",
         "color": "pink"
       },
-      "gain_db": -5,
+      "gain_db": -3,
       "fx": [
         {
           "type": "filter",
@@ -412,15 +464,15 @@
             "env": [
               [
                 0,
-                700
+                900
               ],
               [
                 540.0,
-                1500
+                2650
               ],
               [
                 2700,
-                595.0
+                765.0
               ]
             ],
             "curve": "exp"
@@ -511,7 +563,7 @@
     "fx": [
       {
         "type": "shaper",
-        "drive_db": 7,
+        "drive_db": 4,
         "curve": "tanh"
       },
       {

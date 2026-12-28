@@ -4,89 +4,7 @@
   "duration": "auto",
   "layers": [
     {
-      "id": "caw0",
-      "source": {
-        "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
-        "pitch_semitones": -11.4,
-        "start_ms": 62
-      },
-      "gain_db": 0,
-      "fx": [
-        {
-          "type": "shaper",
-          "drive_db": 5,
-          "curve": "tanh"
-        },
-        {
-          "type": "filter",
-          "mode": "lowpass",
-          "hz": 3600,
-          "q": 0.707,
-          "slope": 12
-        }
-      ]
-    },
-    {
-      "id": "caw410",
-      "source": {
-        "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/crow_caw_1.wav",
-        "pitch_semitones": -8.4,
-        "start_ms": 62
-      },
-      "gain_db": -1,
-      "fx": [
-        {
-          "type": "shaper",
-          "drive_db": 5,
-          "curve": "tanh"
-        },
-        {
-          "type": "filter",
-          "mode": "lowpass",
-          "hz": 3600,
-          "q": 0.707,
-          "slope": 12
-        }
-      ],
-      "start_ms": 410
-    },
-    {
-      "id": "rumble0",
-      "source": {
-        "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_3.wav",
-        "pitch_semitones": 4.0
-      },
-      "gain_db": -3,
-      "fx": [
-        {
-          "type": "shaper",
-          "drive_db": 5,
-          "curve": "tanh"
-        }
-      ]
-    },
-    {
-      "id": "rumble410",
-      "source": {
-        "type": "sample",
-        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_1.wav",
-        "pitch_semitones": 6.0
-      },
-      "gain_db": -4,
-      "fx": [
-        {
-          "type": "shaper",
-          "drive_db": 5,
-          "curve": "tanh"
-        }
-      ],
-      "start_ms": 410
-    },
-    {
-      "id": "trill",
+      "id": "clicks",
       "source": {
         "type": "particles",
         "kind": "burst",
@@ -94,22 +12,22 @@
           "env": [
             [
               0,
-              30
+              16
             ],
             [
-              250.0,
-              56
+              80.0,
+              38
             ],
             [
-              500,
-              24.0
+              160,
+              12.8
             ]
           ],
           "curve": "linear"
         },
         "hz": [
-          420,
-          1700
+          900,
+          3300
         ],
         "decay_ms": [
           3,
@@ -130,36 +48,59 @@
             0
           ],
           [
-            75.0,
+            24.0,
             1
           ],
           [
-            350.0,
+            112.0,
             0.8
           ],
           [
-            500,
+            160,
             0
           ]
         ],
         "curve": "linear"
-      },
-      "start_ms": 710
+      }
     },
     {
-      "id": "breath",
+      "id": "rasp12",
       "source": {
-        "type": "noise",
-        "color": "pink"
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_2.wav",
+        "pitch_semitones": 5.0,
+        "start_ms": 210
       },
-      "gain_db": -14,
+      "gain_db": -2,
       "fx": [
         {
           "type": "filter",
-          "mode": "bandpass",
-          "hz": 1100,
-          "q": 0.8,
+          "mode": "highpass",
+          "hz": 220,
+          "q": 0.707,
           "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 4600,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "shaper",
+          "drive_db": 8,
+          "curve": "tanh"
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 39,
+              "depth": 6
+            },
+            "base": 0
+          }
         }
       ],
       "amp": {
@@ -169,17 +110,191 @@
             0
           ],
           [
-            60,
+            8,
             1
           ],
           [
-            260,
+            133.25,
+            0.85
+          ],
+          [
+            205,
             0
           ]
         ],
         "curve": "linear"
       },
-      "start_ms": 410
+      "start_ms": 12
+    },
+    {
+      "id": "rasp215",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_4.wav",
+        "pitch_semitones": 2.0,
+        "start_ms": 210
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 220,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 4600,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "shaper",
+          "drive_db": 8,
+          "curve": "tanh"
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 39,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            312.0,
+            0.85
+          ],
+          [
+            480,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 215
+    },
+    {
+      "id": "bark",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/crow_hit_1.wav",
+        "pitch_semitones": -7.0,
+        "start_ms": 0
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 620,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            260.0,
+            0.85
+          ],
+          [
+            400,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 215
+    },
+    {
+      "id": "hiss",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -11,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                1300
+              ],
+              [
+                129.5,
+                2600
+              ],
+              [
+                370,
+                1105.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.7,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 44,
+              "depth": 6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            129.5,
+            1
+          ],
+          [
+            370,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 395
     }
   ],
   "master": {
@@ -187,15 +302,15 @@
       {
         "type": "filter",
         "mode": "highpass",
-        "hz": 140,
+        "hz": 150,
         "q": 0.707,
         "slope": 12
       },
       {
         "type": "reverb",
         "size": 0.24,
-        "decay_ms": 420,
-        "mix": 0.1,
+        "decay_ms": 460,
+        "mix": 0.09,
         "damping": 0.5
       }
     ],

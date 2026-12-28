@@ -1513,14 +1513,6 @@ def _(i, k):
 
 
 # ---------------------------------------------------------------- dinosaurs
-# Birds and cattle are the nearest things alive. A synthesized throat alone read as a zap or a toy, so the raptor and the
-# pterodactyl start from the crow's recorded caw, slowed to a bigger chest, and the triceratops from the cattle's low with
-# the dire boar's grunts in it
-def caw(at, down, gain, clip="crow_caw_1", top=5200):
-    return L(f"caw{at}", {"type": "sample", "file": f"../../OpenGLTest/assets/sfx/{clip}.wav", "pitch_semitones": down, "start_ms": 62},
-             gain=gain, start=at, fx=[shaper(5), lp(top)])
-
-
 def rumble(clip, at, down, gain):
     return L(f"rumble{at}", {"type": "sample", "file": f"../../OpenGLTest/assets/sfx/dire_boar_ambient_{clip}.wav", "pitch_semitones": down},
              gain=gain, start=at, fx=[shaper(5)])
@@ -1531,116 +1523,118 @@ def rattle(id, at, ms, gain, low=26, high=44, hz=(420, 1700)):
     return creak(id, at, ms, gain, low, high, hz)
 
 
+# Short, two-register pack calls. The first dry clacks carry at a distance, then the throat opens.
+def rasp(at, ms, pitch, gain, clip=3):
+    return recorded(f"rasp{at}", f"dire_boar_hit_{clip}", at, pitch, gain, ms,
+                    [hp(220), lp(4600), shaper(8), flutter(39, 6)], skip=210, attack=8)
+
+
 @group("jungle_raptor_call", 3, -18)
 def _(i, k):
-    # Two barks, the second higher, a growl of the boar's in either, and a clicking rattle after them
-    gap = 380 + 30 * i
-    return patch("", [caw(0, -12 + 0.6 * k, 0, top=3600), caw(gap, -9 + 0.6 * k, -1, top=3600), rumble(3, 0, 3 + k, -3), rumble(1, gap, 5 + k, -4),
-                      rattle("trill", gap + 300, 460 + 40 * i, -3, 30, 56),
-                      L("breath", noise("pink"), env([(0, 0), (60, 1), (260, 0)], "linear"), -14, [bp(1100, 0.8)], start=gap)],
-                 seed=1801 + i, master=[hp(140), rev(0.24, 0.1, 420)])
+    gap = [285, 215, 340][i]
+    return patch("", [
+        rattle("clicks", 0, 160, -3, 16, 38, (900, 3300)),
+        rasp(12, gap - 10, 4 + k, -2, 2), rasp(gap, 480, 1 + k, 0, 3 + i % 2),
+        recorded("bark", "crow_hit_1", gap, -8 + k, -3, 400, [hp(620), shaper(4)]),
+        breath("hiss", gap + 180, 370, 1300, 2600, -11, .7, (44, 6)),
+    ], seed=1801 + i, master=[hp(150), rev(.24, .09, 460)])
 
 
 @group("jungle_raptor_hit", 3, -17)
 def _(i, k):
-    return patch("", [caw(0, -8 + k, 0, top=4200), rumble(3, 0, 5 + k, -5), thud(260 + 20 * k, 80, -8), rattle("snarl", 150, 210, -8, 60, 90)],
-                 seed=1811 + i, master=[hp(140), rev(0.12, 0.06, 200)])
+    return patch("", [rasp(5, 295, 3 + k, 1, [4, 2, 3][i]), thud(240 + 20*k, 90, -4),
+                      rattle("snarl", 110, 205, -6, 68, 37), breath("air", 10, 235, 950, 2400, -9)],
+                 seed=1811 + i, master=[hp(125), rev(.13, .06, 190)])
 
 
 @group("jungle_raptor_death", 2, -17)
 def _(i, k):
-    fall = 1050 + 50 * i
-    return patch("", [caw(0, -9 + k, 0, top=4200), rumble(5, 0, 3 + k, -4), caw(400, -13 + k, -3, top=3600), rattle("last", 620, 620, -5, 44, 12),
-                      thud(210, 150, -4, "fall", start=fall), L("fallslap", noise("pink"), env([(0, 1), (40, 0)]), -10, [bp(680, 0.9)], start=fall)],
-                 seed=1821 + i, master=[hp(110), rev(0.18, 0.09, 320)])
+    return patch("", [rasp(0, 380, 1 + k, 0), recorded("choke", f"dire_boar_death_{1+i}", 220, -3, -2, 810,
+                      [hp(170), shaper(6), flutter(28, 8)], 180), rattle("last", 590, 570, -6, 42, 14),
+                      breath("hiss", 665, 610, 540, 1500, -9)] + fall(1050, 210, -4),
+                 seed=1821+i, master=[hp(95), rev(.21, .09, 350)])
+
+
+# A single long open cry over the whistle of air, with the same rasp in the dive and the calls.
+def shriek(at, ms, down, gain, clip):
+    return recorded(f"cry{at}", f"crow_death_{clip}", at, down, gain, ms,
+                    [hp(420), shaper(6), flutter(56, 4)], skip=30)
 
 
 @group("pterodactyl_call", 3, -20)
 def _(i, k):
-    # Hoarse cries that fall, one to three
-    count = [2, 1, 3][i]
-    return patch("", [cry
-                          for n in range(count)
-                          for cry in (caw(n * (620 + 25 * i), -7 - 1.2 * n + 0.5 * k, -2.5 * n, top=6500),
-                                      caw(n * (620 + 25 * i) + 90, -4 - 1.2 * n + 0.5 * k, -3 - 2.5 * n, top=6500))]
-                 + [rattle("beak", count * 600, 320, -9, 18, 30, (900, 2600))], seed=1831 + i, master=[hp(260), rev(0.4, 0.16, 900)])
+    return patch("", [shriek(0, 830, -4 + k, 0, 1 + i % 2), shriek(110, 840, -9 + k, -4, 1),
+                      breath("whistle", 0, 970, 1500, 3400, -9, 1.8, (48, 5)),
+                      rattle("beak", 790, 200, -12, 16, 34, (1100, 3000))],
+                 seed=1831+i, master=[hp(310), rev(.44, .17, 920)])
 
 
 @group("pterodactyl_dive", 2, -17)
 def _(i, k):
-    # Three cries run into one shriek, and the wind over the folded wings coming up under it
-    return patch("", [caw(0, 2 + k * 0.5, 0, top=8000), caw(170, 3.5 + k * 0.5, 0, top=8000), caw(350, 1 + k * 0.5, -1, top=8000),
-                      L("wind", noise("pink"), env([(0, 0), (900, 1), (1250, 0)], "linear"), -7, [bp(env([(0, 420), (950, 1500), (1250, 600)]), 0.9)])],
-                 seed=1841 + i, master=[hp(240), rev(0.36, 0.13, 800)])
+    return patch("", [shriek(0, 660, 3+k, 0, 1), shriek(275, 810, -4+k, -2, 2),
+                      breath("wind", 0, 1270, 310, 1600, -4, .6, (19, 3), .73),
+                      breath("pass", 670, 490, 650, 3200, -7, .8, (36, 4), .43)],
+                 seed=1841+i, master=[hp(160), rev(.32, .11, 660)])
 
 
 @group("pterodactyl_hit", 3, -17)
 def _(i, k):
-    return patch("", [caw(0, -4 + k, 0, top=7000), caw(60, -1 + k, -3, top=7000), thud(300 + 20 * k, 70, -9),
-                      L("skin", noise("pink"), env([(0, 0), (12, 1), (120, 0)]), -9, [bp(780, 0.7), flutter(40, 9)], start=40)],
-                 seed=1851 + i, master=[hp(200), rev(0.14, 0.07, 240)])
+    return patch("", [shriek(0, 340, 4+2*k, 0, 1+i%2), thud(290+20*k, 80, -6),
+                      breath("wing", 45, 210, 510, 1350, -5, .6, (28, 10), .16)],
+                 seed=1851+i, master=[hp(170), rev(.18, .07, 260)])
 
 
 @group("pterodactyl_death", 2, -17)
 def _(i, k):
-    fall = 1150 + 60 * i
-    return patch("", [caw(0, 1 + k, 0, top=7000), caw(330, -2 + k, -2), caw(700, -6 + k, -5), thud(230, 130, -5, "fall", start=fall),
-                      L("wings", noise("pink"), env([(0, 0), (20, 1), (260, 0)]), -9, [bp(620, 0.7), flutter(26, 10)], start=fall)],
-                 seed=1861 + i, master=[hp(150), rev(0.24, 0.1, 480)])
+    return patch("", [shriek(0, 735, -1+k, 0, 1), shriek(370, 850, -8+k, -2, 2),
+                      breath("tumble", 420, 940, 330, 1050, -5, .55, (12, 10)),
+                      breath("wings", 1160, 360, 240, 730, -4, .6, (25, 9), .1)] + fall(1160, 190, -4),
+                 seed=1861+i, master=[hp(115), rev(.27, .12, 530)])
+
+
+# A low, resonant nasal call that breaks into a much rougher open bellow on a charge.
+def frill_voice(i, ms, hz, gain):
+    # Keep the recorded onset and throat dominant. The quiet low underneath only carries the last breath.
+    return moo(0, hz, ms, gain - 18, peak=2) + [
+        recorded("chest", f"dire_boar_hit_{3 + i % 2}", 0, -10 + i, 4, ms,
+                 [hp(60), lp(2700), shaper(5)], 110, 24),
+        breath("nose", ms * .44, ms * .72, 450, 1650, -5, .7, (18, 3), .45)]
 
 
 @group("triceratops_ambient", 3, -22)
 def _(i, k):
-    # The roar's own voice (triceratops_roar) let go gently: one long low, the grunts only its grit and never on their own.
-    # Two grunts with silence between them, as it was, read as pasted together
-    ms = [1250, 980, 1480][i]
-    return patch("", moo(0, [88, 97, 81][i], ms, 0, peak=[2.5, 3.5, 1.5][i]) + [
-        rumble([3, 2, 5][i], 0, -8, -5), rumble([5, 1, 4][i], ms * 0.34, -10, -6), snort_out(ms - 130, 420, -12),
-        L("chest", noise("brown"), env([(0, 0), (180, 1), (ms * 0.7, 0.7), (ms + 80, 0)], "linear"), -8, [bp(130, 0.8), flutter(18, 7)]),
-    ], seed=1871 + i, master=[shaper(3), hp(42), rev(0.3, 0.13, 700)])
+    ms = [870, 1080, 1230][i]
+    return patch("", frill_voice(i, ms, 86 + 6*k, -2) + [rumble(2+i, 0, -8, 0), snort_out(ms-60, 390, -8)],
+                 seed=1871+i, master=[hp(48), lp(1900), rev(.25, .1, 460)])
 
 
 @group("triceratops_roar", 2, -15)
 def _(i, k):
-    # A bellow: cattle in the middle of it, the grunts for its grit, a chest under all
-    return patch("", moo(0, 92 + 6 * k, 1500, 0, peak=4) + [
-        rumble(3 - i, 0, -7, -1), rumble(5, 420, -9, -1), rumble(1 + i, 880, -11, -3), snort_out(1500, 380, -9),
-        L("chest", noise("brown"), env([(0, 0), (160, 1), (1100, 0.8), (1600, 0)], "linear"), -5, [bp(130, 0.8), flutter(20, 8)]),
-    ], seed=1881 + i, master=[shaper(4), hp(42), rev(0.36, 0.15, 900)])
+    return patch("", frill_voice(i, 1390, 122 + 6*k, 0) + [
+        rumble(3-i, 0, -8, -4), rasp(215, 1030, -6+k, 1), snort_out(1230, 450, -7)],
+        seed=1881+i, master=[shaper(4), hp(46), rev(.36, .14, 820)])
 
 
 @group("triceratops_step", 3, -22)
 def _(i, k):
-    # A broad foot set down on soft ground: weight and a little earth, no ring
-    return patch("", [thud(170 + 12 * k, 170, -3), L("sole", noise("pink"), env([(0, 0), (16, 1), (120, 0)]), 0, [bp(430 + 30 * k, 0.5)]),
-                      L("ground", noise("brown"), env([(0, 0), (12, 1), (230, 0)]), -8, [hp(55), lp(220, slope=24)]),
-                      L("earth", parts("burst", env([(0, 260), (190, 0)]), (600, 3600), (3, 16), q=2), env([(0, 1), (230, 0)], "linear"), -1)],
-                 seed=1891 + i, master=[rev(0.14, 0.06, 220)])
+    return patch("", [earth(0, i+1, -6+k, -3, 215), thud(148+9*k, 170, -4),
+                      thump(175, 245, -2), clods("grit", 55, 165, 155, -8)],
+                 seed=1891+i, master=[hp(46), rev(.14, .06, 210)])
 
 
 @group("triceratops_hit", 3, -17)
 def _(i, k):
-    # The roar's grunts in front and its low under them: a low alone, this short, is comic. A second grunt runs on from the
-    # first, so there is no hole in the middle
-    ms = 620 + 40 * i
-    return patch("", moo(0, 96 + 6 * k, ms, -13, peak=3) + [
-        rumble([3, 5, 1][i], 0, -6 + 0.5 * k, 1), rumble([2, 4, 5][i], 170, -9 + 0.5 * k, -3), thud(190 + 12 * k, 110, -6), snort_out(ms - 90, 240, -12),
-        L("chest", noise("brown"), env([(0, 0), (40, 1), (ms, 0)], "linear"), -7, [bp(140, 0.8), flutter(22, 8)]),
-    ], seed=1901 + i, master=[shaper(4), hp(45), rev(0.24, 0.1, 480)])
+    return patch("", frill_voice(i, 430, 125 + 7*k, -3) + [
+        rumble([3, 5, 1][i], 0, -5+k, 1), thud(190+12*k, 110, -4), snort_out(190, 270, -8)],
+        seed=1901+i, master=[shaper(4), hp(50), rev(.2, .08, 340)])
 
 
 @group("triceratops_death", 2, -16)
 def _(i, k):
-    # The roar once more, giving way: a second, lower breath takes over before the first is out, the last air goes, and the
-    # body settles into the earth under it (weight and soil, no drum)
-    fall = 2050 + 80 * i
-    return patch("", moo(0, 94 + 5 * k, 1250, 0, peak=4) + moo(980, 76 + 4 * k, 1300, -3, peak=0.5, id="last") + [
-        rumble(3 - i, 0, -7, -1), rumble(5, 430, -9, -2), rumble(1 + i, 1050, -12, -4), snort_out(1950, 620, -9),
-        L("chest", noise("brown"), env([(0, 0), (140, 1), (1200, 0.7), (2200, 0)], "linear"), -5, [bp(125, 0.8), flutter(19, 8)]),
-        L("sole", noise("pink"), env([(0, 0), (30, 1), (260, 0)]), -4, [bp(300, 0.5)], start=fall),
-        L("ground", noise("brown"), env([(0, 0), (30, 1), (460, 0)]), -4, [hp(50), lp(230, slope=24)], start=fall),
-        L("earth", parts("burst", env([(0, 280), (330, 0)]), (500, 3200), (4, 18), q=2), env([(0, 1), (360, 0)], "linear"), -9, start=fall),
-    ], seed=1911 + i, master=[shaper(4), hp(42), rev(0.36, 0.15, 900)])
+    return patch("", frill_voice(i, 1450, 88+4*k, 0) + [rumble(3-i, 0, -8, 0),
+        recorded("groan", f"dire_boar_death_{1+i}", 790, -12, -1, 1360, [hp(50), lp(1300)], 210),
+        snort_out(1720, 630, -8), earth(2040, i+1, -10, -3), thump(155, 300, -7)] + fall(2050, 145, -3),
+        seed=1911+i, master=[shaper(4), hp(40), rev(.35, .14, 820)])
 
 
 # The T-rex is a crocodile the size of a house, not cattle: nothing in it holds or glides a note. `croc` is the closed mouth's
@@ -1651,7 +1645,7 @@ def croc(id, at, ms, hz, gain, top=1500, swell=0.25):
                                                         ((115, 1.2, -5), (250, 1.3, 0), (520, 1.4, 1), (980, 1.6, -2))]}
     return L(id, {"type": "osc", "shape": "saw", "hz": {"random": {"rate_hz": 24, "depth": hz * 0.3}, "base": hz}},
              env([(0, 0), (ms * swell, 1), (ms * 0.7, 0.75), (ms, 0)], "linear"), gain,
-             [shaper(12), hp(85), chest, lp(top), flutter(11, 7)], start=at)
+             [shaper(12), hp(85), chest, lp(top), flutter(11, 4)], start=at)
 
 
 def torn(id, at, ms, down, gain, low, high, clip="dire_boar_hit_3", span=(0.12, 0.6), beat=31, swell=0.12, wild=3.0):
@@ -1659,7 +1653,7 @@ def torn(id, at, ms, down, gain, low, high, clip="dire_boar_hit_3", span=(0.12, 
                   "position": env([(0, span[0]), (ms, span[1])], "linear"), "position_jitter": 0.06, "pitch_semitones": down,
                   "pitch_jitter": wild, "spread": 0.3},
              env([(0, 0), (ms * swell, 1), (ms * 0.6, 0.8), (ms, 0)], "linear"), gain,
-             [shaper(12), hp(low), lp(high), flutter(beat, 11)], start=at)
+             [shaper(12), hp(low), lp(high), flutter(beat, 6)], start=at)
 
 
 
@@ -1668,38 +1662,39 @@ def _(i, k):
     # The bellow opens into a scream torn over it, both beating roughly; then the scream gives out and the throat rattles on
     # by itself under the last of the breath
     return patch("", [
-        croc("bellow", 0, 2700, 33 + 2 * k, -2), rattle("throat", 60, 2750, -1, 34, 24, (110, 900)),
+        recorded("roar", f"dire_boar_hit_{3+i}", 0, -14+k, 3, 2160, [hp(58), shaper(7), lp(2800)], 150, 45),
+        croc("bellow", 0, 2470, 27 + 2 * k, -7), rattle("throat", 60, 2750, -1, 34, 24, (110, 900)),
         torn("body", 40, 2200, -15 + 0.5 * k, 1, 90, 1500, "dire_boar_hit_4" if i else "dire_boar_hit_3", beat=27),
-        torn("scream", 130, 1750, -5 + 0.7 * k, 5, 700, 6000, span=(0.15, 0.55), beat=37),
-        torn("shriek", 220, 1350, -11 + k, 1, 900, 6000, "crow_death_1", (0.1, 0.45), 43, 0.2, 4.0),
-        breath("air", 80, 2700, 700, 1500, -5, 0.5, (29, 8), 0.2),
+        torn("scream", 145, 1740, -5 + 0.7 * k, 3, 700, 6000, span=(0.15, 0.55), beat=37),
+        torn("shriek", 380, 1320, -7 + k, 1, 900, 6000, "crow_death_1", (0.1, 0.45), 43, 0.2, 4.0),
+        breath("air", 80, 2700, 900, 2650, -3, 0.5, (29, 8), 0.2),
         L("chest", noise("brown"), env([(0, 0), (200, 1), (1700, 0.8), (2800, 0)], "linear"), -5, [bp(88, 0.8), flutter(17, 10)]),
-    ], seed=1921 + i, master=[shaper(7), hp(34), rev(0.42, 0.18, 1300)])
+    ], seed=1921 + i, master=[shaper(4), hp(34), rev(0.42, 0.18, 1300)])
 
 
 @group("trex_snore", 2, -21)
 def _(i, k):
     # In: the slack throat dragging at the air. Out: a long low purr with the breath through it. The recorded grunts, slowed to
     # a third, are the flesh of it; clicks alone are a zipper
-    out = 1500 + 80 * i
-    return patch("", [rumble([2, 5][i], 0, -17 + 0.5 * k, 1), rumble([4, 1][i], 520, -16 + 0.5 * k, 0), croc("draw", 0, 1400, 17 + k, -9, 1000, 0.6),
-                      breath("inair", 0, 1450, 260, 480, -5, 0.6, (14, 7), 0.65),
-                      rumble([5, 2][i], out, -19 + 0.5 * k, -3), croc("purr", out, 1500, 25 + k, -9, 800, 0.2), breath("outair", out, 1700, 380, 700, -2, 0.5, (20, 5), 0.2)],
+    out = 1260 + 110 * i
+    return patch("", [rumble([2, 5][i], 0, -17 + 0.5 * k, 1), rumble([4, 1][i], 520, -16 + 0.5 * k, 0), croc("draw", 0, 1180, 14 + k, -13, 1000, 0.6),
+                      breath("inair", 0, 1240, 220, 610, -2, 0.6, (14, 7), 0.65),
+                      rumble([5, 2][i], out, -19 + 0.5 * k, -3), croc("purr", out, 1730, 21 + k, -5, 800, 0.2), breath("outair", out, 1900, 295, 590, -5, 0.5, (20, 5), 0.2)],
                  seed=1931 + i, master=[shaper(3), hp(40), rev(0.24, 0.1, 500)])
 
 
 @group("trex_stir", 2, -20)
 def _(i, k):
     # Half awake: a closed-mouth growl that swells and sinks, and air drawn in through the nose before it is over
-    return patch("", [rumble([5, 2][i], 0, -12 + k, 0), rumble([1, 4][i], 330, -14 + k, -1), croc("growl", 0, 1150, 28 + 2 * k, -7, 1100, 0.45),
-                      breath("air", 60, 1000, 420, 760, -9, 0.6, (24, 7), 0.4), breath("sniff", 960 + 50 * i, 380, 700, 1250, -7, 0.8, (30, 5), 0.6)],
+    return patch("", [rumble([5, 2][i], 0, -12 + k, 0), rumble([1, 4][i], 330, -14 + k, -1), croc("growl", 0, 920, 23 + 2 * k, -4, 1100, 0.45),
+                      breath("air", 60, 1000, 420, 760, -9, 0.6, (24, 7), 0.4), breath("sniff", 760 + 50 * i, 470, 510, 1060, -4, 0.8, (30, 5), 0.6)],
                  seed=1941 + i, master=[shaper(3), hp(40), rev(0.24, 0.1, 460)])
 
 
 @group("trex_step", 3, -19)
 def _(i, k):
     # Tons set down: a blow the ground answers low, a little earth, no ring
-    return patch("", [thud(112 + 8 * k, 120, -9), L("sole", noise("pink"), env([(0, 0), (34, 1), (210, 0)]), 1, [bp(300 + 25 * k, 0.4)]),
+    return patch("", [earth(12, i+1, -12+k, -1, 405), thud(103 + 8 * k, 165, -5), L("sole", noise("pink"), env([(0, 0), (34, 1), (210, 0)]), 1, [bp(300 + 25 * k, 0.4)]),
                       L("ground", noise("brown"), env([(0, 0), (40, 1), (460, 0)]), 0, [hp(38), lp(170, slope=24)]),
                       L("earth", parts("burst", env([(0, 300), (300, 0)]), (420, 3400), (4, 18), q=2), env([(0, 1), (340, 0)], "linear"), 1)],
                  seed=1951 + i, master=[rev(0.2, 0.09, 380)])
@@ -1708,9 +1703,10 @@ def _(i, k):
 @group("trex_bite", 2, -16)
 def _(i, k):
     # A hiss of breath behind the lunge, then the jaws shut: bone on bone, heavy and dry, and a growl held in the closed mouth
-    shut = 90 + 10 * i
+    shut = 45 + 8 * i
     return patch("", [breath("lunge", 0, shut + 70, 700, 1300, -7, 0.6, (36, 6), 0.7), rumble([1, 5][i], 0, -8 + k, -3), rumble([5, 2][i], shut + 60, -13 + k, -3),
-                      L("teeth", modal("wood", 0.9, 0.8, 0.75, hz=290 + 24 * k), None, 0, start=shut), thud(150 + 10 * k, 150, 1, "jaw", start=shut),
+                      recorded("teeth", f"hit_wood_{i+1}", shut, -1, 3, 155, [hp(190), shaper(6)], 44, 1),
+                      recorded("crack", f"skeleton_hit_{(1, 6)[i]}", shut+16, -9, -1, 130, [hp(370)], 6, 1), thud(150 + 10 * k, 150, 1, "jaw", start=shut),
                       L("close", noise("pink"), env([(0, 1), (60, 0)]), -6, [bp(1300, 0.7)], start=shut),
                       croc("held", shut + 40, 520, 31 + 2 * k, -11, 1200, 0.15)],
                  seed=1961 + i, master=[shaper(4), hp(42), rev(0.18, 0.08, 300)])
@@ -1719,8 +1715,8 @@ def _(i, k):
 @group("trex_hit", 3, -17)
 def _(i, k):
     # A snarl through the teeth over the blow: short, harsh, and it ends in the throat's rattle
-    return patch("", [thud(150 + 10 * k, 130, -4), croc("growl", 0, 560 + 40 * i, 36 + 3 * k, -4, 1500, 0.08), rattle("snarl", 60, 620, -2, 46, 26, (180, 1300)),
-                      torn("bark", 0, 460 + 40 * i, -9 + 1.2 * k, 4, 260, 5000, ["dire_boar_hit_3", "dire_boar_hit_4", "dire_boar_hit_2"][i], (0.15, 0.4), 38, 0.06),
+    return patch("", [rasp(0, 460, -14+k, 2, 2+i), click(3700, 52, -5), thud(150 + 10 * k, 130, -3), croc("growl", 0, 560 + 40 * i, 36 + 3 * k, -4, 1500, 0.08), rattle("snarl", 60, 620, -2, 46, 26, (180, 1300)),
+                      torn("bark", 0, 460 + 40 * i, -11 + 1.2 * k, 1, 260, 5000, ["dire_boar_hit_3", "dire_boar_hit_4", "dire_boar_hit_2"][i], (0.15, 0.4), 38, 0.06),
                       breath("air", 0, 520, 900, 1500, -9, 0.6, (34, 8), 0.12)],
                  seed=1971 + i, master=[shaper(5), hp(38), rev(0.2, 0.09, 380)])
 
@@ -1730,11 +1726,12 @@ def _(i, k):
     # The roar breaks: the scream cracks off early, the beats of the throat come slower and slower, and the last is only air.
     # The fall itself is the slam its body makes
     return patch("", [
-        torn("scream", 0, 1200, -6 + 0.7 * k, 5, 600, 5500, span=(0.15, 0.5), beat=35, swell=0.08),
+        recorded("collapse", f"dire_boar_death_{1+i}", 0, -16+k, 3, 2300, [hp(48), shaper(6), lp(2500)], 110),
+        torn("scream", 0, 970, -6 + 0.7 * k, 3, 600, 5500, span=(0.15, 0.5), beat=35, swell=0.08),
         torn("body", 0, 1700, -16 + 0.5 * k, 1, 80, 1400, "dire_boar_hit_4", beat=25, swell=0.08),
         croc("bellow", 0, 1500, 32 + 2 * k, -2, swell=0.1), croc("failing", 1150, 1400, 19 + k, -2, 1000, 0.2),
         rattle("last", 700, 2100, -1, 30, 11, (120, 850)), breath("air", 0, 1700, 600, 1300, -7, 0.5, (26, 8), 0.12),
-        breath("out", 1900, 1100, 300, 620, -8, 0.7, (13, 8), 0.2),
+        breath("out", 1660, 1320, 250, 520, -4, 0.7, (13, 8), 0.2),
     ], seed=1981 + i, master=[shaper(6), hp(34), rev(0.36, 0.16, 1000)])
 
 

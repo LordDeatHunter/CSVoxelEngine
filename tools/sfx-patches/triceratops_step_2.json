@@ -4,17 +4,62 @@
   "duration": "auto",
   "layers": [
     {
-      "id": "thud",
+      "id": "earth0",
       "source": {
-        "type": "noise",
-        "color": "pink"
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/hit_gravel_2.wav",
+        "pitch_semitones": -5.0,
+        "start_ms": 0
       },
       "gain_db": -3,
       "fx": [
         {
           "type": "filter",
+          "mode": "highpass",
+          "hz": 45,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            139.75,
+            0.85
+          ],
+          [
+            215,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "thud",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
           "mode": "bandpass",
-          "hz": 182.0,
+          "hz": 157.0,
           "q": 0.6,
           "slope": 12
         }
@@ -38,58 +83,17 @@
       }
     },
     {
-      "id": "sole",
-      "source": {
-        "type": "noise",
-        "color": "pink"
-      },
-      "gain_db": 0,
-      "fx": [
-        {
-          "type": "filter",
-          "mode": "bandpass",
-          "hz": 460.0,
-          "q": 0.5,
-          "slope": 12
-        }
-      ],
-      "amp": {
-        "env": [
-          [
-            0,
-            0
-          ],
-          [
-            16,
-            1
-          ],
-          [
-            120,
-            0
-          ]
-        ],
-        "curve": "exp"
-      }
-    },
-    {
-      "id": "ground",
+      "id": "thump",
       "source": {
         "type": "noise",
         "color": "brown"
       },
-      "gain_db": -8,
+      "gain_db": -2,
       "fx": [
         {
           "type": "filter",
-          "mode": "highpass",
-          "hz": 55,
-          "q": 0.707,
-          "slope": 12
-        },
-        {
-          "type": "filter",
           "mode": "lowpass",
-          "hz": 220,
+          "hz": 175,
           "q": 0.707,
           "slope": 24
         }
@@ -101,11 +105,11 @@
             0
           ],
           [
-            12,
+            1,
             1
           ],
           [
-            230,
+            245,
             0
           ]
         ],
@@ -113,7 +117,7 @@
       }
     },
     {
-      "id": "earth",
+      "id": "grit",
       "source": {
         "type": "particles",
         "kind": "burst",
@@ -121,52 +125,68 @@
           "env": [
             [
               0,
-              260
+              155
             ],
             [
-              190,
-              0.5
+              82.5,
+              77.5
+            ],
+            [
+              165,
+              1
             ]
           ],
           "curve": "exp"
         },
         "hz": [
-          600,
-          3600
+          170,
+          1500
         ],
         "decay_ms": [
-          3,
-          16
+          5,
+          34
         ],
-        "q": 2,
-        "gain_jitter_db": 12,
+        "q": 1.4,
+        "gain_jitter_db": 16,
         "chirp_semitones": 0,
         "regularity": 0,
         "spread": 0.6
       },
-      "gain_db": -1,
+      "gain_db": -8,
       "fx": [],
       "amp": {
         "env": [
           [
             0,
+            0.6
+          ],
+          [
+            33.0,
             1
           ],
           [
-            230,
+            165,
             0
           ]
         ],
         "curve": "linear"
-      }
+      },
+      "start_ms": 55
     }
   ],
   "master": {
     "fx": [
       {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 46,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
         "type": "reverb",
         "size": 0.14,
-        "decay_ms": 220,
+        "decay_ms": 210,
         "mix": 0.06,
         "damping": 0.5
       }

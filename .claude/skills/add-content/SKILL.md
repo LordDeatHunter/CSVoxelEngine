@@ -28,8 +28,12 @@ description: Add data-driven CSVoxelEngine content or create and edit models, sk
 `assets/**/*.json` is copied by a wildcard rule; a new asset *extension* needs a `<None Update>` entry in the csproj.
 
 ## Model geometry
-Aim for bold silhouettes with very few faces per segment or object. Use off-grid placement, angled
-pieces and simple non-cube forms such as wedges or tapered limbs where they improve the silhouette.
+Aim for bold silhouettes with few faces per segment. **Favor blocky voxel shapes for mobs.**
+Build heads, muzzles, torsos and legs from broad, flat-sided boxes. Step the outline of a hump,
+mane or fleece with a few offset boxes. Use the buffalo and cloud sheep as style references.
+Avoid rounding the whole animal with many-sided rings or continuous curves. Use off-grid placement,
+angled pieces, wedges and short tapers where they help features such as horns and joints read clearly.
+Rounded facets can set a detail apart, as with the Antlered One's glowing sap growth.
 Snap authored model rotations to multiples of **22.5°**. Leave animation interpolation smooth.
 Use spikes sparingly and avoid repeating raw pyramids as decoration. Shape armor with overlapping
 plates or blunt facets. For a curved fang or claw, join short tapered sections at a shared edge.

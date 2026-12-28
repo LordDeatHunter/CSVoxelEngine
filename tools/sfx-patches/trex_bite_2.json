@@ -21,11 +21,11 @@
                 700
               ],
               [
-                118.99999999999999,
+                86.1,
                 1300
               ],
               [
-                170,
+                123,
                 595.0
               ]
             ],
@@ -52,11 +52,11 @@
             0
           ],
           [
-            118.99999999999999,
+            86.1,
             1
           ],
           [
-            170,
+            123,
             0
           ]
         ],
@@ -80,7 +80,7 @@
       ]
     },
     {
-      "id": "rumble160",
+      "id": "rumble113",
       "source": {
         "type": "sample",
         "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_2.wav",
@@ -94,25 +94,94 @@
           "curve": "tanh"
         }
       ],
-      "start_ms": 160
+      "start_ms": 113
     },
     {
       "id": "teeth",
       "source": {
-        "type": "modal",
-        "material": "wood",
-        "size": 0.9,
-        "damping": 0.75,
-        "mode_count": 24,
-        "strike": {
-          "hardness": 0.8,
-          "position": 0.28
-        },
-        "hz": 314.0
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/hit_wood_2.wav",
+        "pitch_semitones": -1,
+        "start_ms": 44
       },
-      "gain_db": 0,
-      "fx": [],
-      "start_ms": 100
+      "gain_db": 3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 190,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "shaper",
+          "drive_db": 6,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            100.75,
+            0.85
+          ],
+          [
+            155,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 53
+    },
+    {
+      "id": "crack",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "pitch_semitones": -9,
+        "start_ms": 6
+      },
+      "gain_db": -1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 370,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            84.5,
+            0.85
+          ],
+          [
+            130,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 69
     },
     {
       "id": "jaw",
@@ -147,7 +216,7 @@
         ],
         "curve": "exp"
       },
-      "start_ms": 100
+      "start_ms": 53
     },
     {
       "id": "close",
@@ -178,7 +247,7 @@
         ],
         "curve": "exp"
       },
-      "start_ms": 100
+      "start_ms": 53
     },
     {
       "id": "held",
@@ -245,7 +314,7 @@
           "db": {
             "random": {
               "rate_hz": 11,
-              "depth": 7
+              "depth": 4
             },
             "base": 0
           }
@@ -272,7 +341,7 @@
         ],
         "curve": "linear"
       },
-      "start_ms": 140
+      "start_ms": 93
     }
   ],
   "master": {

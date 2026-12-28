@@ -189,8 +189,8 @@ tools/                                # asset generators: models, animation clip
   calm-sky-flora-tiles.py             # one-time palette swap that calmed the sky oak, crystal and apple leaves and the crystal log
   generate-livestock-models.py        # deterministic cow and buffalo .bbmodels (rigs, clips, embedded skins)
   generate-livestock-item-sprites.py  # deterministic beef, buffalo meat, dried meat and cheese icons, and the cheese and milk tiles
-  generate-dinosaur-models.py         # deterministic raptor, pterodactyl and triceratops .bbmodels; dinosaur_kit.py (shapes and skins)
-                                      #   and dinosaur_clips.py (their clips) are its parts; USER_TODO.md
+  generate-dinosaur-models.py         # four dinosaur meshes and skins, preserving the T-rex's Blockbench tracks
+                                      #   dinosaur_kit.py (shapes and eyes), dinosaur_clips.py (the other three rigs' clips)
   generate-dinosaur-item-sprites.py   # raw and cooked dinosaur meat; USER_TODO.md
   generate-trex-item-sprites.py       # the T-rex's tooth, the jaw blade, the tooth necklace and the bleeding's drop; USER_TODO.md
   generate-fossil-models.py           # the four dinosaurs' skeletons for the museum pedestals, a group for each part, with their stands; USER_TODO.md
