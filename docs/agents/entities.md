@@ -1222,7 +1222,7 @@ false and `Ignores` true for everybody, so they only wander (a flyer between wan
 They keep **their hours** (`WildlifeSpecies.HoursOf`, `CritterHours`, `CritterHoursRule.Admits` against the night factor):
 fireflies by night, butterflies and beetles by day, frogs at any hour; a spawn rule only picks a species in its hours
 (`WildlifeSpawnRule.LivesIn`'s `night`) and `WildlifeManager.IsOutOfHours` (the `RealmMobManager` hook beside the despawn
-radius) fades one out, dropping nothing, once its hours end. A spawn turn that picks a critter places a **group**
+radius) fades one out, dropping nothing, once its hours end. In the underground jungle it is always night (`CritterSpawnRules.NightIn`), so fireflies are out there at any hour. A spawn turn that picks a critter places a **group**
 (`WildlifeSpecies.GroupOf`, within `CritterGroupSpreadBlocks`). Fireflies drift over forest, taiga, jungle, savanna,
 steppe, swamp and mangrove; butterflies over forest, steppe, savanna and jungle; beetles on desert, savanna and forest
 ground; frogs at the waterside (anywhere in the jungle, the swamp and the mangrove). They drop nothing (no loot table) and squish when hit. Their models are authored four

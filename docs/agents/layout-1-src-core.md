@@ -309,7 +309,7 @@ OpenGLTest/
       Definitions/             # one class per command with its Register: HelpCommand, TeleportCommand (LineTo, the /tp a link
                                #   suggests), GiveCommand, SpawnCommand (LookSpawnPoint), TimeCommand, WeatherCommand, MistCommand, GameModeCommand, FlyCommand, KillCommand,
                                #   KillMobsCommand (/killmobs, alias /butcher), TamedCommand (/tamed summon),
-                               #   LocateCommand (Tower, Volcano, Pyramid, Den, Ent, Grove, Outpost, Railway, BasaltRuin, OilPool, SaltFlat, Garden, SkyHome, SkyHamlet: the linked /locate answers), ConquerCommand (/conquer lost_garden), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
+                               #   LocateCommand (Tower, Volcano, Pyramid, Den, Ent, UndergroundJungle, Outpost, Railway, BasaltRuin, OilPool, SaltFlat, Garden, SkyHome, SkyHamlet: the linked /locate answers), ConquerCommand (/conquer lost_garden), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
                                #   multiplayer-only), SayCommand (/say, the server's own chat line), StopCommand (/stop, /quit: the server's terminal only)
     Config/                    # every tuning constant, one static class per domain (all const or static
                                #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
@@ -490,7 +490,7 @@ OpenGLTest/
                                #   accents and plants, ice regions, glow mushroom patches, tall formations
       CrateConfig.cs           # the crates worldgen leaves underground: the cave floor chance, the boost near an
                                #   outpost, stacks and askew lids, the depth tiers of the mix, the outposts' ore crates
-      JungleGroveConfig.cs     # the jungle groves: cell and chance, cavern size and depth, pond, plants, vines, trees
+      UnderJungleConfig.cs     # the underground jungle: halls and ways, floor, roof, pillars, water, light, plants, trees
       ElectricConfig.cs        # the electric networks: a wire's reach, sag and cost, the sweep and balance paces, the shock,
                                #   the lamps' levels
       RailConfig.cs            # the railway: gravity along track, friction and drag, top speed, pushes and brakes, drives,

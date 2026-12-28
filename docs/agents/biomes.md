@@ -2099,30 +2099,44 @@ still crusts by its own roll (`SulfurLavaRimChance`), so every pool's rim gather
 a hell-rock face beside air turns to sulfur inside a lattice pocket, more often near a layer's lava (inside the Vulcanite stage).
 A hot spring's sulfur floor is the spring's own (see "Hot springs").
 
-**Jungle groves** (`WorldGen/Caves/JungleGroves.cs`, `JungleGroveSite`, tuning `JungleGroveConfig`, Dynamic only, its own
-`Stage.JungleGroves` right after the cave dressing with a `StampGateTests` row): wide, low forested caverns deep under the
-jungle. A 2^`CellShift`-block cell (256) rolls `Chance`, kept where the land over its center and four points round it is
-jungle; the center lies `MinDepth..MaxDepth` under the ground (below `JungleTubeMaxDepth`, so under the tube caves) and the
-cavern is a `WarpedOval` (radius `MinRadius..MaxRadius`, `MinHeight..MaxHeight` over the center) cut flat at its floor row.
-`CellAt` is the one per-cell rule: the open run of a column (floor row to roof) is air with a plant on the floor row (fern,
-tall grass, bush, glow fern) and `jungle_vine` under the roof; under it grass (glow moss now and then; water in the pond, a
-dirt bank beside it) over dirt; the roof over an open column is closed with overgrown stone where a cave had cut it, so
-every vine is held; plain stone within `WallShare` of the shell is `overgrown_stone` with `glow_moss` at `WallGlowRate`.
-The glow moss and glow ferns light it. **Trees** are the hell trees' way: one `jungle_tree` per `TreeCell` square of columns
-(`TreeChance`), rooted on the floor and grown by `TreeGrower` inside its own square of the cavern (`ITreeSpace`), cached per
-square, so a tree is a pure function of the site and never leaves the cavern. A grove's share of the caves (the cavern and
-the overgrown rock round its shell from two rows under its floor, `JungleGroveSite.InEcho`) reports `CaveBiome.JungleEcho`
-whatever lies round it, so its fog, motes, mobs and chest tier are the jungle caves': `CaveBiomes.At` asks
-`JungleGroves.EchoAt` and `Fill` ends in `JungleGroves.ExpandEcho`, one rule, so the map and the point query agree (and
-the noise caves carve only tubes there). Its **way in** is a ramp (`JungleGroveSite.InRamp`): round a vertical axis
-`RampOffsetShare` of the smaller radius out from the center at a hashed angle, its floor circles `RampRadius` out and sinks
-`RampPitch` a turn (a walkable slope) from the axis column's top down to the grove's floor, a tube `RampHalfWidth` either
-side and `RampClearance` cells high, carved after the dressing (outside the cavern's own cells; no vine hangs where it opens
-the roof). A grove whose axis column is water or misses its floor has none, and surface trees keep their trunks off a ramp
-(`JungleGroves.RampIntersectsDisc`). An outpost keeps clear of a grove. `/locate grove` (`StructureLocator.TryFindGrove`).
-`JungleGroveTests` (the echo's map against the point query across the shell, a walk down the ramp to the floor);
-`visual-examples/jungle-grove.json`.
-`JungleGroveTests`; `visual-examples/jungle-grove.json` (`VOXEL_TIME=147`, the grove under the jungle at 4004, 811).
+**The underground jungle** (`WorldGen/UnderJungle/`, tuning `UnderJungleConfig`, switch `UnderJungle`, Dynamic only, its own
+`Stage.UnderJungle` after the desert sinkholes with a `StampGateTests` row): one big connected cavern land under most of
+every jungle, between the regular caves and hell. In the order of progression it sits beside the sandworm. It took the
+place of the old jungle groves (small forested caverns at the same depth), which are gone.
+
+- **Shape.** It is a floor and a roof over a plane, not a 3D noise, so a column (`LandColumn`) says everything about itself.
+  `JungleHalls` puts one hall in each `CellSize` square whose center and rim are jungle (a hall that does not fit shrinks,
+  then falls away), so the land ends in rock at the jungle's edge. A hall and each of its four neighbors are joined by a **way**
+  (`JungleWay`), narrow, middling or broad by its hash and narrowest midway; pockets hang off the halls. Two warps bend
+  every outline. `LandBuilder` works a column out: a dome of height over the outline, roof roughness and rock teeth, pillars
+  (never on a trail), the floor.
+- **Floor.** A slow swell (`FloorY`, `FloorSwell`) cut into terraces of `TerraceStep` blocks, joined by ramps, or by cliffs where a noise asks
+  for them, with bumps, mounds, scree at the walls and stretches where a cave below may break through (`Burrowed`). The
+  **trail** along a way's middle and on to both halls' centers is whole and gentle wherever the ground climbs, which is what
+  makes every hall reachable on foot (`UnderJungleLandTests`).
+- **Water** is written settled, so nothing wakes when a chunk loads. Rivers and pools stand at a height that changes only
+  where the terrace does. `LandChunk` takes the look at each column's neighbors: a bank is raised beside water, and where a
+  river meets a lower terrace it goes over as a thin lip on falling cells. `JungleFall` pours falls from a spring closed in the
+  roof. `UnderJungleStamp` turns a cave's own fluid beside the opening to stone, so no lake drains into the land.
+- **Ways in** are whatever meets it: noise caves, worm tunnels and cracks stay open into it (roughly one roof column in seven on
+  seed 1337). It digs no entrance of its own.
+- **Ground and plants** (`UnderJungleGround`): grass, `deep_moss`, mud and overgrown stone, `glow_moss` in the walls; ferns,
+  `giant_leaf`, bushes, glow mushrooms, glow ferns and `lampbell`s, thick round water, pillars and in thickets
+  (`LandColumn.Thicket`), thin in the plains; `jungle_vine`, `hanging_root` and glowing `lumen_cluster`s under the roof.
+- **Trees** (`UnderJungleTrees`): at most one large `duskfig` per `LargeTreeCell` square, only where its own rolled height fits
+  under the roof, and small `jungle_tree`s per `SmallTreeCell` square, each grown by `TreeGrower` inside its square.
+- **Light.** No light sources to speak of: the haze itself glows (`CaveClimate.Glow`, see "Cave biome atmosphere" in
+  `rendering.md`), by `UnderJungleLand.EyeGlow`: dim in a hall, strong in a bright section (`BrightFrom`, where the clusters hang
+  thick), none in a low pocket or a cave away from it.
+- **Asking about it.** `UnderJungleLand` is the public, pure, thread-safe query: `Contains(x, y, z)`, `IsOpenFloor(x, z, headroom)`,
+  `IsOpenGround(x, z, radius, headroom, slope)` (room for a big animal or a structure), `ColumnAt`, `TryFindNearest`.
+  Structures that dig keep out of it through `ChamberClearance.Meets` and `OutpostSites.NearUnderJungle` (`MayTouch`).
+- **Cave biome** `CaveBiome.UnderJungle`: the land and the rock within `BiomeReach` of it, one rule for the point query
+  (`IsBiomeAt`) and the chunk map (`ExpandBiome`). It carries the fog, the motes, fireflies at any hour
+  (`CritterSpawnRules.NightIn`), the jungle's Miner's Chest table and a little more gold (`GoldUnderJungleShift`; the desert's caves
+  have `GoldDesertShift`).
+
+`/locate underground_jungle`; `UnderJungleLandTests`; `visual-examples/underground-jungle.json` (`VOXEL_TIME=147`).
 
 Cave scenery requires solid support: neither glow mushrooms nor stalagmites stand on cave water or lava, and stalactites need solid ceilings. A drip meeting a fluid stops without adding a floating stalagmite. This keeps the new prefilled pond surfaces clear.
 

@@ -190,6 +190,7 @@ tools/                                # asset generators: models, animation clip
   generate-livestock-item-sprites.py  # deterministic beef, buffalo meat, dried meat and cheese icons, and the cheese and milk tiles
   sky_building_kit.py                 # the sky people's shared ramps (stone, timber, bark, slate, plaster, paper, bronze) and tile helpers
   generate-sky-stone-tiles.py         # cobbled skystone, skystone bricks, carved skystone and skystone tiles; USER_TODO.md
+  generate-under-jungle-art.py        # the underground jungle's moss, giant leaf, roots, lampbell and lumen cluster, the duskfig's wood set and fig; USER_TODO.md
   generate-windcedar-art.py           # the windcedar's log, leaves, planks, beam, door, ladder, carved panel and cone; USER_TODO.md
   generate-sky-home-art.py            # slate roof, eave, plaster, framed plaster, paper screen and lantern, straw mat, bronze bell,
                                       #   roof tile items; USER_TODO.md

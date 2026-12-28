@@ -156,9 +156,12 @@ Under the jungle the shallow caves are its own:
 
 <ShotGallery slugs="jungle_tube,jungle_shaft" />
 
-Deep under the jungle, below the tubes, lie **jungle groves**: wide, low caverns with a grassy floor, a pond, ferns and
-jungle trees, vines under the roof and glow moss on the overgrown walls to light them. A spiral ramp winds down into
-each from above.
+Deeper still, about 90 to 180 blocks down, lies the **underground jungle**: one great cavern land under most of the jungle.
+- Wide halls 30 to 50 blocks high, joined by ways that narrow and open again. The floor climbs in terraces between rivers, pools and waterfalls.
+- The haze itself glows a dim blue-green, so far shapes show without a light. Some halls are much brighter, under clusters of glowing pods. Side pockets and the caves around are dark.
+- Great **duskfigs** spread flat crowns hung with vines over thick, bent trunks. Their dark blue-green wood makes planks, slabs, stairs, fences, doors and trapdoors, and the figs their leaves drop now and then plant new ones.
+- Gold is a little more common here than elsewhere, as it is under the desert.
+- There is no built entrance: look for caves that break through its roof and walls.
 
 The caves are **dressed**: cobwebs gather in batches in cave corners, vines hang from the shallow ceilings under forest,
 savanna and jungle, the shallow caves under grassy land are lined with dirt and mossy cobblestone over grass and ferns,
