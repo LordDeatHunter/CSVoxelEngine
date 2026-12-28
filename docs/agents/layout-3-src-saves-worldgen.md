@@ -970,6 +970,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         LandBuilder.cs, UnderJungleField.cs  # a column worked out by itself; the noises behind it
         LandChunk.cs, JungleFall.cs  # a chunk's finished columns (banks, terrace falls, springs), cached; the falls from the roof
         UnderJungleStamp.cs, UnderJungleGround.cs, UnderJungleTrees.cs  # digging it; its blocks and plants; its trees
+        UnderJungleMires.cs    # its tar and deep mud pits
       Volcanoes/               # Dynamic cone, owned crater floor, the dungeon shaft and the deep chamber; namespace VoxelEngine.WorldGen.Volcanoes
         VolcanoSite.cs         # immutable accepted site with optional deep integer axis
         VolcanoDeep.cs         # explicit deep-volume data, default none on synthetic surface-only sites
@@ -1388,8 +1389,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         FootShelfSite.cs       # one accepted shelf (center, top, outline, wall angle) and FootShelfColumn, its share of a column
       Mires/                   # the quicksand and deep mud pits (see Biomes, "Quicksand and deep mud"; Dynamic only)
         MirePits.cs            # one pit at most per chunk column: roll, patch, bowl, clearances, Meets, /locate's search, the stamp
+        MirePatch.cs           # a pit's lobed patch and its bowl, for the surface pits and the underground jungle's
         MirePit.cs             # one pit: kind, level, depth per column, its rim
-        MireKind.cs            # quicksand or deep mud
+        MireKind.cs            # quicksand, deep mud or tar
       Karst/                   # the karst islets in the sea and the lakes (see Biomes, "Karst islets"; Dynamic only)
         KarstIslets.cs         # the cached sea and lake cluster verdicts: water gates, scatter, islet shapes; Gather,
                                #   IsletAt and the flora biome of a sea islet's top

@@ -2137,6 +2137,10 @@ place of the old jungle groves (small forested caverns at the same depth), which
 - **Ground and plants** (`UnderJungleGround`): grass, `deep_moss`, mud and overgrown stone, `glow_moss` in the walls; ferns,
   `giant_leaf`, bushes, glow mushrooms, glow ferns and `lampbell`s, thick round water, pillars and in thickets
   (`LandColumn.Thicket`), thin in the plains; `jungle_vine`, `hanging_root` and glowing `lumen_cluster`s under the roof.
+- **Tar and deep mud** (`UnderJungleMires`): at most one pit per chunk column (`MireChance`), read off its finished `LandChunk` and wholly inside
+  it, `tar` in the open and `deep_mud` where the ground is wet and overgrown. Its patch is `MirePatch`'s, as the surface pits' are, on level,
+  whole, dry ground off the trails (`LandColumn.OnTrail`), so none cuts a way between halls; `GroundDepth` is more than the deepest
+  pit, so none opens into a cave. No tree or plant stands in one and `IsOpenFloor` is false there. On seed 1337 about one chunk column of open floor in ten has one.
 - **Trees** (`UnderJungleTrees`): at most one large `duskfig` per `LargeTreeCell` square, only where its own rolled height fits
   under the roof, and small `jungle_tree`s per `SmallTreeCell` square, each grown by `TreeGrower` inside its square.
 - **Light.** No light sources to speak of: the haze itself glows (`CaveClimate.Glow`, see "Cave biome atmosphere" in
@@ -2150,7 +2154,10 @@ place of the old jungle groves (small forested caverns at the same depth), which
   (`CritterSpawnRules.NightIn`), the jungle's Miner's Chest table and a little more gold (`GoldUnderJungleShift`; the desert's caves
   have `GoldDesertShift`).
 
-`/locate underground_jungle`; `UnderJungleLandTests`; `visual-examples/underground-jungle.json` (`VOXEL_TIME=147`).
+**Cost.** About 5 ms of a chunk column's roughly 170 (`Stage.UnderJungle`; a whole column with the switch on and off: 173 and 165 ms).
+
+`/locate underground_jungle`; `UnderJungleLandTests`; `visual-examples/underground-jungle.json` and `underground-jungle-set.json` (its
+blocks on a flat world), both `VOXEL_TIME=147`.
 
 Cave scenery requires solid support: neither glow mushrooms nor stalagmites stand on cave water or lava, and stalactites need solid ceilings. A drip meeting a fluid stops without adding a floating stalagmite. This keeps the new prefilled pond surfaces clear.
 

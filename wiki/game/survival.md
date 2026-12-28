@@ -86,7 +86,7 @@ Two are made of a pair of them at a workbench with a King's Jaw: the
 
 ## Sinking ground
 
-[Quicksand](/game/blocks/quicksand) in the desert and [deep mud](/game/blocks/deep_mud) in swamps, jungles and now and then a forest swallow whatever steps into them.
+[Quicksand](/game/blocks/quicksand) in the desert and [deep mud](/game/blocks/deep_mud) in swamps, jungles and now and then a forest swallow whatever steps into them. So do the black [tar](/game/blocks/tar) pools of the underground jungle.
 
 - **Stay calm.** Standing still or crouching you hardly sink, and never past your chest.
 - **Walk slowly** toward solid ground and keep walking against it: you climb out, even from the bottom.

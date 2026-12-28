@@ -367,6 +367,8 @@ It counts as standing for the server's hover rule, falls end softly in it, and `
 pace while both ends of a move are in it. Nothing goes over the wire. Mobs sink by the same rule (see "Fire and water" in `entities.md`);
 a dropped item goes under at `DropSinkSpeed` and rests on the bottom, never lost. `MireEffects` (client side, from the bodies each
 client sees) plays the mire's sound and throws a few clods as a body goes in and for every `StirBlocks` it works through.
+A mire with a `bubble` (a sprite particle; `tar`, the underground jungle's, slower and heavier than either) swells and pops one now
+and then on its open surface near the eye (`MireBubbles`).
 `MireTests`, `visual-examples/sinking-ground.json`. Where they lie: "Quicksand and deep mud" in `biomes.md`.
 
 **Lava.** A body touching lava burns for `PlayerHealth.LavaDamagePerTick` (10 HP) every
