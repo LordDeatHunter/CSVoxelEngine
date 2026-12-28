@@ -39,8 +39,11 @@
     { "op": "wait", "seconds": 0.5 },
     { "op": "screenshot", "name": "loom_taken" },
 
+    { "op": "setblock", "pos": [144, 13, 255], "block": "air" },
     { "op": "setblock", "pos": [144, 13, 255], "block": "water" },
+    { "op": "setblock", "pos": [144, 13, 256], "block": "air" },
     { "op": "setblock", "pos": [144, 13, 256], "block": "water" },
+    { "op": "setblock", "pos": [144, 13, 257], "block": "air" },
     { "op": "setblock", "pos": [144, 13, 257], "block": "water" },
     { "op": "setblock", "pos": [144, 14, 256], "block": "water_wheel", "state": 2 },
     { "op": "setblock", "pos": [145, 14, 256], "block": "shaft", "state": 2 },
