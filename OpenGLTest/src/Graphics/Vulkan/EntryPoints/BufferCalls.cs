@@ -77,8 +77,7 @@ internal static unsafe class BufferCalls
     [UnmanagedCallersOnly]
     private static void NamedBufferPageCommitmentARB(uint name, nint offset, nint size, byte commit)
     {
-        if (commit == 0) throw new VulkanException("taking sparse pages back is not implemented");
-        Vk.Buffers.CommitPages(Named(name), (ulong)offset, (ulong)size);
+        if (!Vk.Buffers.CommitPages(Named(name), (ulong)offset, (ulong)size, commit != 0)) Bindings.Error = GLEnum.OutOfMemory;
     }
 
     [UnmanagedCallersOnly]

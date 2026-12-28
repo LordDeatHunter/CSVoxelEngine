@@ -529,7 +529,7 @@ public static class Program
             if (scenarioMenus?.ShownScreen == null)
                 loadingCover.Advance(deltaTime);
             FrameProfiler.Begin(ProfileSection.ProgramUpdate);
-            diagnostics.LogDebugLine(deltaTime, world);
+            diagnostics.LogDebugLine(deltaTime, world, renderManager);
             if (visualDirector.IsDone)
                 windowManager.Window.Close();
             FrameProfiler.End(ProfileSection.ProgramUpdate);
@@ -593,7 +593,7 @@ public static class Program
                     }
                 }
                 FrameProfiler.Begin(ProfileSection.DebugLog);
-                diagnostics.LogDebugLine(deltaTime, world);
+                diagnostics.LogDebugLine(deltaTime, world, renderManager);
                 FrameProfiler.End(ProfileSection.DebugLog);
                 return;
             }
@@ -607,7 +607,7 @@ public static class Program
         gameplay.Update(w, deltaTime);
 
         FrameProfiler.Begin(ProfileSection.DebugLog);
-        diagnostics.LogDebugLine(deltaTime, world);
+        diagnostics.LogDebugLine(deltaTime, world, renderManager);
         FrameProfiler.End(ProfileSection.DebugLog);
     }
 

@@ -27,9 +27,8 @@ internal sealed unsafe class VulkanBuffers : IDisposable
     private readonly Dictionary<uint, GlBuffer> _buffers = [];
     private readonly Dictionary<ulong, Queue<(ulong LastUse, VkBuffer Handle, GpuAllocation Memory)>> _streamPool = [];
     private readonly List<Copy> _uploaded = [];
-    private readonly List<DeviceMemory> _pages = [];
-    private readonly Semaphore _pagesBound;
-    private ulong _uploadSerial, _pagesValue, _pagesWaited;
+    private readonly SparsePages _pages;
+    private ulong _uploadSerial;
     private uint _nextName = 1;
 
     internal VulkanBuffers(VulkanDevice device, VulkanMemory memory, CommandStream stream)
@@ -37,9 +36,7 @@ internal sealed unsafe class VulkanBuffers : IDisposable
         _device = device;
         _memory = memory;
         _stream = stream;
-        var type = new SemaphoreTypeCreateInfo { SType = StructureType.SemaphoreTypeCreateInfo, SemaphoreType = SemaphoreType.Timeline };
-        var info = new SemaphoreCreateInfo { SType = StructureType.SemaphoreCreateInfo, PNext = &type };
-        VulkanException.Check(device.Vk.CreateSemaphore(device.Device, &info, null, out _pagesBound), "vkCreateSemaphore");
+        _pages = new SparsePages(device, memory, stream);
         if (!device.HasSparseBuffers) return;
         // The page size is the alignment the driver asks of any sparse buffer
         var probe = CreateSparse(1 << 20);
@@ -58,12 +55,7 @@ internal sealed unsafe class VulkanBuffers : IDisposable
     internal ulong PageBytes { get; }
 
     /// <summary>What the next submission must wait for before it touches newly committed pages.</summary>
-    internal (Semaphore, ulong) TakePageWait()
-    {
-        if (_pagesWaited == _pagesValue) return default;
-        _pagesWaited = _pagesValue;
-        return (_pagesBound, _pagesValue);
-    }
+    internal (Semaphore, ulong) TakePageWait() => _pages.TakeWait();
 
     internal uint Create()
     {
@@ -246,34 +238,18 @@ internal sealed unsafe class VulkanBuffers : IDisposable
     {
         var info = new BufferCreateInfo
         {
-            SType = StructureType.BufferCreateInfo, Size = size, Usage = AnyUse, Flags = BufferCreateFlags.SparseBindingBit,
+            SType = StructureType.BufferCreateInfo, Size = size, Usage = AnyUse, Flags = BufferCreateFlags.SparseBindingBit | BufferCreateFlags.SparseResidencyBit,
         };
         return _device.Vk.CreateBuffer(_device.Device, &info, null, out var buffer) == Result.Success ? buffer : default;
     }
 
-    /// <summary><c>glNamedBufferPageCommitmentARB</c>: backs a page-aligned range with memory. The next submission waits
-    /// for the binding.</summary>
-    internal void CommitPages(GlBuffer buffer, ulong offset, ulong size)
+    /// <summary><c>glNamedBufferPageCommitmentARB</c>: backs a page-aligned range with memory, which the next submission
+    /// waits for, or takes it back. False when there is no memory left.</summary>
+    internal bool CommitPages(GlBuffer buffer, ulong offset, ulong size, bool commit)
     {
-        _device.Vk.GetBufferMemoryRequirements(_device.Device, buffer.Handle, out var needs);
-        size = Math.Min((size + PageBytes - 1) / PageBytes * PageBytes, needs.Size - offset);
-        var memory = _memory.AllocatePages(size, needs.MemoryTypeBits);
-        _pages.Add(memory);
-
-        var bind = new SparseMemoryBind { ResourceOffset = offset, Size = size, Memory = memory };
-        var buffers = new SparseBufferMemoryBindInfo { Buffer = buffer.Handle, BindCount = 1, PBinds = &bind };
-        var value = ++_pagesValue;
-        var semaphore = _pagesBound;
-        var timeline = new TimelineSemaphoreSubmitInfo
-        {
-            SType = StructureType.TimelineSemaphoreSubmitInfo, SignalSemaphoreValueCount = 1, PSignalSemaphoreValues = &value,
-        };
-        var info = new BindSparseInfo
-        {
-            SType = StructureType.BindSparseInfo, PNext = &timeline, BufferBindCount = 1, PBufferBinds = &buffers,
-            SignalSemaphoreCount = 1, PSignalSemaphores = &semaphore,
-        };
-        VulkanException.Check(_device.Vk.QueueBindSparse(_device.Queue, 1, &info, default), "vkQueueBindSparse");
+        if (commit) return _pages.Commit(buffer.Handle, offset, size, PageBytes);
+        _pages.Decommit(buffer.Handle, offset, size);
+        return true;
     }
 
     // Drops a buffer's storage once the GPU is done with it, leaving the name free for new storage
@@ -285,12 +261,12 @@ internal sealed unsafe class VulkanBuffers : IDisposable
         }
         else if (buffer.Store != BufferStore.None)
         {
-            // A sparse buffer's pages stay until the end: only a pool that outgrew its reservation ever drops one
             var (handle, memory) = (buffer.Handle, buffer.Memory);
             _stream.Retire(() =>
             {
                 _device.Vk.DestroyBuffer(_device.Device, handle, null);
                 _memory.Free(memory);
+                _pages.Drop(handle);
             });
         }
         buffer.Handle = default;
@@ -306,7 +282,6 @@ internal sealed unsafe class VulkanBuffers : IDisposable
         foreach (var pool in _streamPool.Values)
         foreach (var (_, handle, _) in pool)
             _device.Vk.DestroyBuffer(_device.Device, handle, null);
-        foreach (var pages in _pages) _device.Vk.FreeMemory(_device.Device, pages, null);
-        _device.Vk.DestroySemaphore(_device.Device, _pagesBound, null);
+        _pages.Dispose();
     }
 }

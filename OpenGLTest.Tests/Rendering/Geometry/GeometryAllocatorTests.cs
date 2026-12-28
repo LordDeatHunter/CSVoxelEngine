@@ -35,6 +35,27 @@ public sealed class GeometryAllocatorTests
     }
 
     [Fact]
+    public void ShrinkTakesOnlyTheFreeEndAndTheRestStaysUsable()
+    {
+        var allocator = new GeometryAllocator(16);
+        allocator.TryAllocate(4, out var hole);
+        allocator.TryAllocate(4, out var kept);
+        allocator.Free(hole, 4);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => allocator.Shrink(kept + 3));
+        allocator.Shrink(10);
+        Assert.False(allocator.TryAllocate(5, out _));
+        allocator.Shrink(8);
+        Assert.Equal(0, allocator.FreeTail);
+        Assert.True(allocator.TryAllocate(4, out var again));
+        Assert.Equal(hole, again);
+
+        allocator.Grow(12);
+        Assert.True(allocator.TryAllocate(4, out var tail));
+        Assert.Equal(8, tail);
+    }
+
+    [Fact]
     public void TryAllocateFailsWhenNothingFits()
     {
         var allocator = new GeometryAllocator(4);
