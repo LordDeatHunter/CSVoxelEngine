@@ -28,7 +28,8 @@ record Vulkan commands. So a new pass is written once, against `GL`, with these 
   has room (`MayGrow`, `HasSpare`). While the card is short (`IsShort`), `RenderManager.RelieveMemory`
   has the geometry pools give back their unused end once a second (`ChunkGeometryPool.Trim`, `SparsePages`). When nothing is
   left, `TryMakeRoom` says no, the chunk or region keeps the mesh it shows and waits, and the far LOD ends nearer
-  (`LodManager.ShedFarthest`, `LodReach`) until it fits. `VOXEL_GPU_MEMORY=<card MB>[,<shared MB>]` pretends there is no more than that, and
+  (`LodManager.ShedFarthest`, `LodReach`) until it fits. When that is not enough either, the nearest chunks show and the farthest go without a mesh
+  (`Chunks/Meshing/MeshShortage`). `VOXEL_GPU_MEMORY=<card MB>[,<shared MB>]` pretends there is no more than that, and
   `VOXEL_DEBUG=1` logs a `gpu-memory` line a second.
 - Passes begin at their first draw and clears fold into them (`RenderPasses`); a pass that samples the image it renders to
   (the soft water edge) goes through `FeedbackLoops`. DevStudio always runs on OpenGL.
