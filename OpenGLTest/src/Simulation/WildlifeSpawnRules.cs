@@ -81,6 +81,7 @@ public static class WildlifeSpawnRules
         new(WildlifeKind.Cow, WildlifeConfig.CowSpawnWeight, [Biome.Forest, Biome.Steppe]),
         new(WildlifeKind.Panda, PandaConfig.SpawnWeight, [Biome.Jungle, Biome.Forest], Grove: true),
         new(WildlifeKind.Buffalo, WildlifeConfig.BuffaloSpawnWeight, [Biome.Frozen]),
+        new(WildlifeKind.Moose, WildlifeConfig.MooseSpawnWeight, [Biome.Taiga]),
         new(WildlifeKind.SnowHare, WildlifeConfig.HareSpawnWeight, [Biome.Taiga, Biome.Frozen], Highland: true),
         new(WildlifeKind.Penguin, WildlifeConfig.PenguinSpawnWeight, [Biome.Frozen], NearWater: true),
         // The camel roams the whole desert sparsely and gathers by its water (an oasis): two rules of one species,
@@ -90,6 +91,10 @@ public static class WildlifeSpawnRules
         new(WildlifeKind.Boar, WildlifeConfig.BoarSpawnWeight,
             [Biome.Forest, Biome.Taiga, Biome.Savanna]),
         new(WildlifeKind.DireBoar, WildlifeConfig.DireBoarSpawnWeight, [Biome.Forest, Biome.Taiga]),
+        new(WildlifeKind.BrownBear, BearConfig.BrownSpawnWeight, [Biome.Forest]),
+        // The cold lands' bear is met in both, more often on the frozen wasteland: two rules of one species
+        new(WildlifeKind.PolarBear, BearConfig.PolarFrozenSpawnWeight, [Biome.Frozen], Highland: true),
+        new(WildlifeKind.PolarBear, BearConfig.PolarTaigaSpawnWeight, [Biome.Taiga]),
         new(WildlifeKind.Crow, WildlifeConfig.CrowSpawnWeight,
             [Biome.Forest, Biome.Desert, Biome.Taiga, Biome.Frozen, Biome.Steppe, Biome.Savanna, Biome.Swamp],
             Highland: true),

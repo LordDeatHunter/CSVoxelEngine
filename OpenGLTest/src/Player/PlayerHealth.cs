@@ -115,8 +115,8 @@ public sealed class PlayerHealth
     public bool IsDead => Health <= 0;
 
     private float _lavaTimer;
-    private float _carryTimer;
-    private float _carryDebt;
+    private BurnClock _carryBurn;
+    private BurnClock _groundBurn;
     private float _suffocationTimer;
 
     /// <summary>
@@ -299,27 +299,22 @@ public sealed class PlayerHealth
     /// gloves and nothing for anyone immune to burning or <paramref name="immune"/> (creative and flight). It is only
     /// damage: the <c>burning</c> effect, which sets fire to things, stays out of it. True as the carrier starts to burn.
     /// </summary>
-    public bool UpdateHotCarry(float deltaTime, int hotThings, bool immune)
-    {
-        var damage = immune || IsDead || hotThings <= 0 || IsImmuneToEffect("burning")
-            ? 0f
-            : HotCarry.DamagePerSecond(hotThings, Gear?.Heatproof ?? 0f);
-        if (damage <= 0f)
-        {
-            _carryTimer = _carryDebt = 0f;
-            return false;
-        }
+    public bool UpdateHotCarry(float deltaTime, int hotThings, bool immune) =>
+        Burn(ref _carryBurn, deltaTime, HotCarry.DamagePerSecond(hotThings, Gear?.HeatproofOf(GearSlot.Gloves) ?? 0f),
+            immune, DamageSource.HotCarry);
 
-        var begins = _carryTimer == 0f && _carryDebt == 0f;
-        var elapsed = Math.Max(0f, deltaTime);
-        _carryTimer += elapsed;
-        _carryDebt += damage * elapsed;
-        if (_carryTimer < HeatConfig.CarryTickSeconds) return begins;
-        _carryTimer -= HeatConfig.CarryTickSeconds;
-        var points = (int)MathF.Floor(_carryDebt + 1e-3f);
-        if (points <= 0) return begins;
-        _carryDebt = MathF.Max(0f, _carryDebt - points);
-        TakeDamage(points, DamageSource.HotCarry);
+    /// <summary>Burns the feet of a player on ground that deals <paramref name="damagePerSecond"/>
+    /// (<see cref="HotGround.Under"/>), softened by worn boots; the same rules as <see cref="UpdateHotCarry"/>. True as the
+    /// burning starts.</summary>
+    public bool UpdateHotGround(float deltaTime, float damagePerSecond, bool immune) =>
+        Burn(ref _groundBurn, deltaTime, damagePerSecond * (1f - (Gear?.HeatproofOf(GearSlot.Feet) ?? 0f)),
+            immune, DamageSource.HotGround);
+
+    private bool Burn(ref BurnClock clock, float deltaTime, float damagePerSecond, bool immune, DamageSource source)
+    {
+        var safe = immune || IsDead || IsImmuneToEffect("burning");
+        var points = clock.Step(deltaTime, safe ? 0f : damagePerSecond, out var begins);
+        if (points > 0) TakeDamage(points, source);
         return begins;
     }
 
@@ -445,7 +440,8 @@ public sealed class PlayerHealth
     public void Respawn()
     {
         _suffocationTimer = 0f;
-        _carryTimer = _carryDebt = 0f;
+        _carryBurn.Clear();
+        _groundBurn.Clear();
         Health = Max;
         _lavaTimer = 0f;
         Breath.Refill();

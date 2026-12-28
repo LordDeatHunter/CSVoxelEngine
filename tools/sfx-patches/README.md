@@ -152,7 +152,7 @@ tonality, with `judge` only as a check against the tones to avoid ("drum hit", "
 
 No outside recording is used as patch material, but `recorded(...)` in `make_patches.py` takes the game's own recorded clips
 (`CREDITS.md`) through a `sample` source at another pitch and length. A synthesized throat read as a laser in every version,
-so the voices of the moss boar, buffalo, yeti, frost stalker and mummy are the dire boar's, and those of the vulture and the
+so the voices of the moss boar, buffalo, moose, yeti, frost stalker and mummy are the dire boar's, and those of the vulture and the
 galeraptor the crow's; the scarab, the mummy's bones, the yeti's slam, the sky jellyfish's end and some trap and fire knocks use the
 bone, wood, rock, sand, snow, swoosh and squish clips. Replacing one of those source clips changes these groups at their next render. The music has its own
 instruments (see "Writing music").

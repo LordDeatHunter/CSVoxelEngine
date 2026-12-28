@@ -7,24 +7,27 @@ using VoxelEngine.Entities.Taming;
 namespace VoxelEngine.Entities.Wildlife;
 
 /// <summary>
-/// The boar and its kin, each with its own <see cref="ChargerTuning"/>: the oversized dire boar and the tundra's buffalo.
+/// The boar and its kin, each with its own <see cref="ChargerTuning"/>: the oversized dire boar, the tundra's buffalo and
+/// the taiga's moose.
 /// Neutral until provoked: one roots about and
 /// ignores everyone, however close, until it is wronged (hurt, or milked while wild, <see cref="Animal.Resent"/>).
 /// Provoked, it paws the ground once (its <c>threat</c> clip), then charges whoever did it (the nearest player it
 /// notices when it cannot tell) in its run and gores at the <see cref="ImpactEvent"/> of its <c>gore</c> clip, which the
 /// manager bills to whoever is still in reach (<see cref="TryTakeStrike"/>, <see cref="InGoreReach"/>). Its anger
 /// outlasts its last sight of the target by <see cref="ChargerTuning.AngerSeconds"/>, or just lasts that long for one
-/// that holds no grudge (the buffalo). The dire boar is provoked by anyone it notices within
-/// <see cref="ChargerTuning.NoticeRangeBlocks"/>. A tamed one is never provoked. One whose kind can be tamed (the buffalo)
+/// that holds no grudge (the buffalo, the moose). The dire boar is provoked by anyone it notices within
+/// <see cref="ChargerTuning.NoticeRangeBlocks"/>; so is the moose, but its threat is a warning, and whoever has backed out
+/// of that range when it ends is let be (<see cref="ChargerTuning.WarnsFirst"/>). A tamed one is never provoked. One whose kind can be tamed (the buffalo)
 /// minds its food (<see cref="Animal.FoodMood"/>), and runs from whoever rushes it then. Main thread only.
 /// </summary>
 public sealed class Boar : Animal
 {
     /// <summary>The entity file names (<c>assets/data/entities/boar.json</c>, <c>dire_boar.json</c>,
-    /// <c>buffalo.json</c>).</summary>
+    /// <c>buffalo.json</c>, <c>moose.json</c>).</summary>
     public const string EntityName = "boar";
     public const string DireEntityName = "dire_boar";
     public const string BuffaloName = "buffalo";
+    public const string MooseName = "moose";
 
     public const string GoreClip = "gore";
     public const string ThreatClip = "threat";
@@ -43,12 +46,12 @@ public sealed class Boar : Animal
     private readonly ChargerTuning _tuning;
     private float _anger;
     private bool _threatened;
-    private Vector3? _wrongedFrom;
-    private IMobTarget? _offender;
+    private bool _warning;
+    private readonly Grudge _grudge = new();
     private float _goreCooldown;
     private float _rootIn = Roll(WildlifeConfig.BoarRootMinSeconds, WildlifeConfig.BoarRootMaxSeconds);
 
-    /// <summary>One of the boar's kin (<paramref name="kind"/>: the boar, the dire boar, the buffalo) with its body
+    /// <summary>One of the boar's kin (<paramref name="kind"/>: the boar, the dire boar, the buffalo, the moose) with its body
     /// center at <paramref name="position"/>.</summary>
     public Boar(EntityType type, Vector3 position, WildlifeKind kind, bool spawnIn = true)
         : base(type, position, TuningOf(kind).WalkSpeed, spawnIn)
@@ -63,6 +66,7 @@ public sealed class Boar : Animal
         WildlifeKind.Boar => WildlifeConfig.BoarTuning,
         WildlifeKind.DireBoar => WildlifeConfig.DireBoarTuning,
         WildlifeKind.Buffalo => WildlifeConfig.BuffaloTuning,
+        WildlifeKind.Moose => WildlifeConfig.MooseTuning,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "not one of the boar's kin"),
     };
 
@@ -162,7 +166,7 @@ public sealed class Boar : Animal
     {
         if (IsProvoked)
         {
-            FindOffender(targets);
+            _grudge.Settle(targets);
             return true;
         }
         if (IsCalledByFood(targets)) return true;
@@ -171,15 +175,7 @@ public sealed class Boar : Animal
     }
 
     /// <inheritdoc />
-    public override IMobTarget? Quarry => IsProvoked ? _offender : null;
-
-    // Whoever stands nearest to where the wrong came from did it
-    private void FindOffender(IReadOnlyList<IMobTarget> targets)
-    {
-        if (_wrongedFrom is not { } from) return;
-        _wrongedFrom = null;
-        _offender = NearestTo(targets, from);
-    }
+    public override IMobTarget? Quarry => IsProvoked ? _grudge.Against : null;
 
     /// <inheritdoc />
     public override void TakeDamage(int amount)
@@ -192,7 +188,7 @@ public sealed class Boar : Animal
     /// <inheritdoc />
     protected override void OnWronged(Vector3 from)
     {
-        _wrongedFrom = from;
+        _grudge.Note(from);
         Provoke();
     }
 
@@ -200,7 +196,7 @@ public sealed class Boar : Animal
     protected override void OnTamed()
     {
         _anger = 0f;
-        _offender = null;
+        _grudge.Drop();
         Animation.CutAction();
     }
 
@@ -219,8 +215,10 @@ public sealed class Boar : Animal
             if (IsLuredBy(target)) return HeedFood(dist, toward);
             if (IsBolting) return AwayFrom(toward);
             if (_tuning.NoticeRangeBlocks <= 0f) return Vector3.Zero;
-            // Noticing them is what angers a dire boar
+            // Noticing them is what angers a dire boar and a crowded moose, whoever wronged it before
+            _grudge.Drop();
             Provoke();
+            _warning = _tuning.WarnsFirst;
         }
 
         if (!_threatened)
@@ -229,6 +227,16 @@ public sealed class Boar : Animal
             Animation.CutAction();
             StartAttack(ThreatAction);
             return Vector3.Zero;
+        }
+
+        if (_warning)
+        {
+            _warning = false;
+            if (dist > _tuning.NoticeRangeBlocks)
+            {
+                _anger = 0f;
+                return Vector3.Zero;
+            }
         }
 
         // A grudge holds for as long as it can see whom it is after
@@ -267,10 +275,11 @@ public sealed class Boar : Animal
     /// <inheritdoc />
     public override bool TryTakeStrike() => !IsTamed && Animation.ConsumeEvent(ImpactEvent);
 
-    // Makes it angry; a boar that was calm owes its threat display again
+    // Makes it angry; a boar that was calm owes its threat display again, and one that was only warning now means it
     private void Provoke()
     {
         if (!IsProvoked) _threatened = false;
+        _warning = false;
         _anger = _tuning.AngerSeconds;
     }
 }

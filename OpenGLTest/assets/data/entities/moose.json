@@ -1,0 +1,16 @@
+{
+  "name": "Moose",
+  "description": "The giant of the taiga, calm as long as it has room. Come too close and it lowers its antlers: back off, or it charges.",
+  "hitSfx": "moose_hit",
+  "deathSfx": "moose_death",
+  "voice": {
+    "idle": { "sfx": "moose_ambient", "every": [16, 44], "range": 32 },
+    "clips": { "threat": { "sfx": "moose_threat" } }
+  },
+  // The boar's kin of the taiga (Boar, WildlifeConfig.MooseTuning): it minds nobody until it is hurt or crowded, warns
+  // whoever crowds it with its threat clip, and charges when they stay
+  "attitude": "neutral",
+  "hp": 65,
+  "loot": "moose",
+  "model": "assets/models/entity/moose.bbmodel"
+}

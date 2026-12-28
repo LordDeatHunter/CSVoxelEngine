@@ -45,6 +45,9 @@ public enum DamageSource : byte
 
     /// <summary>Hot metal or a full crucible carried in bare hands (<see cref="HotCarry"/>).</summary>
     HotCarry,
+
+    /// <summary>Standing on a block that burns the feet (<see cref="Player.HotGround"/>).</summary>
+    HotGround,
 }
 
 /// <summary>
@@ -78,6 +81,7 @@ public static class DeathMessages
         DamageSource.Fall => $"{player} fell",
         DamageSource.Lava => $"{player} burned in lava",
         DamageSource.HotCarry => $"{player} held on to something too hot",
+        DamageSource.HotGround => $"{player} stood on ground too hot",
         DamageSource.Cactus => $"{player} was pricked to death",
         DamageSource.Drowning => $"{player} drowned",
         DamageSource.Heat => $"{player} succumbed to the heat",

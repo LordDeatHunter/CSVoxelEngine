@@ -24,8 +24,9 @@ namespace VoxelEngine.Items;
 /// null.</param>
 /// <param name="HidesHair">Whether it wraps the head so far that no hair shows (a <see cref="GearSlot.Head"/> piece).</param>
 /// <param name="HidesFace">Whether it closes over the face, eyewear included (a <see cref="GearSlot.Head"/> piece).</param>
-/// <param name="Heatproof">The share (0..1) of what hot things in the hotbar burn that it holds off
-/// (<see cref="Player.HotCarry"/>; a <see cref="GearSlot.Gloves"/> piece).</param>
+/// <param name="Heatproof">The share (0..1) of a burn it holds off: that of hot things in the hotbar for a
+/// <see cref="GearSlot.Gloves"/> piece (<see cref="Player.HotCarry"/>), that of hot ground for a <see cref="GearSlot.Feet"/>
+/// piece (<see cref="Player.HotGround"/>).</param>
 /// <param name="Eyewear">The eyewear style its wearer's character shows in place of its own (a
 /// <see cref="GearSlot.Accessory"/> piece worn on the eyes), else null.</param>
 public sealed record GearInfo(

@@ -321,7 +321,7 @@ public abstract class Animal : RealmMob
 
     /// <summary>Whoever of <paramref name="targets"/> stands nearest to <paramref name="from"/> (who a wrong came
     /// from), or null when there is nobody.</summary>
-    protected static IMobTarget? NearestTo(IReadOnlyList<IMobTarget> targets, Vector3 from)
+    internal static IMobTarget? NearestTo(IReadOnlyList<IMobTarget> targets, Vector3 from)
     {
         IMobTarget? nearest = null;
         var best = float.PositiveInfinity;

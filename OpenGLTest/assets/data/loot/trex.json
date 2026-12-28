@@ -1,5 +1,6 @@
 {
-  // The jungle's miniboss pays out: meat for a camp and one tooth every time (the jaw blade is made of it), hide, and now and
+  // The jungle's miniboss pays out: meat for a camp and one tooth every time (the jaw blade is made of it), always
+  // the windpipe a bloomery is built around, hide, and now and
   // then the necklace.
   "pools": [
     {
@@ -12,6 +13,12 @@
       "rolls": 1,
       "entries": [
         { "item": "item/trex_tooth", "weight": 1, "count": 1 }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/trex_windpipe", "weight": 1, "count": 1 }
       ]
     },
     {

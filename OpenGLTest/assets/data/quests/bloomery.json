@@ -1,10 +1,10 @@
 {
   "title": "Bloomery",
-  "description": "Stack eight bloomery bricks (fire bricks and cobblestone) into a 2x2x2 cube and right-click it with the Master's Tuyere to fit it. It burns coke only.",
+  "description": "Stack eight bloomery bricks (fire bricks and cobblestone) into a 2x2x2 cube and right-click it with the Tyrant's Windpipe to fit it. It burns coke only.",
   "icon": "bloomery",
   "page": "metalworks",
   "pos": [13, 10],
-  "parents": ["coke", "masters_tuyere"],
+  "parents": ["coke", "trex_windpipe"],
   "requirements": [
     { "type": "build", "block": "bloomery" }
   ]

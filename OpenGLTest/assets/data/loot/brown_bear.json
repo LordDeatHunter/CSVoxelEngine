@@ -1,0 +1,8 @@
+{
+  // A big fight pays in meat and hides, and now and then a bone.
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/raw_bear_meat", "count": { "min": 3, "max": 5 } } ] },
+    { "rolls": 1, "entries": [ { "item": "item/hide", "count": { "min": 2, "max": 4 } } ] },
+    { "rolls": 1, "chance": 0.5, "entries": [ { "item": "item/bone", "count": { "min": 1, "max": 2 } } ] }
+  ]
+}

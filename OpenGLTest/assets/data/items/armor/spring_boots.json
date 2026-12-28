@@ -4,5 +4,5 @@
   "name": "Spring Boots",
   "texture": "assets/textures/items/armor/spring_boots.png",
   "rarity": "rare",
-  "equip": { "slot": "feet", "armor": 2, "visible": true, "abilities": ["spring_jump"] }
+  "equip": { "slot": "feet", "armor": 2, "visible": true, "heatproof": 0.8, "abilities": ["spring_jump"] }
 }

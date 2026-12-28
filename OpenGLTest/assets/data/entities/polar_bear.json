@@ -1,0 +1,23 @@
+{
+  "name": "Polar Bear",
+  "description": "The white bear of the taiga and the frozen wasteland. It turns on whoever comes near, from further off than its brown cousin.",
+  "hitSfx": "bear_hit",
+  "deathSfx": "bear_death",
+  // Its warning's roar, its blows and the ground they land on sound with their clips
+  "voice": {
+    "idle": { "sfx": "bear_growl", "every": [10, 26], "range": 24 },
+    "clips": {
+      "warn": { "sfx": "bear_roar", "at": 0.24 },
+      "swipe": { "sfx": "bear_swing", "event": "impact", "at": -0.12 },
+      "slam": { "sfx": "bear_slam", "event": "impact" }
+    }
+  },
+  // The brown bear's cold-land alternative, with a rig and a temper of its own (Bear on BearConfig.Polar). Model from
+  // tools/generate-bear-models.py (USER_TODO.md).
+  "attitude": "neutral",
+  // Its numbers are made for the far taiga; the frozen wasteland raises them one danger tier (RegionDanger)
+  "homeTier": 2,
+  "hp": 240,
+  "loot": "polar_bear",
+  "model": "assets/models/entity/polar_bear.bbmodel"
+}

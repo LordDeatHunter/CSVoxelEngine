@@ -880,9 +880,12 @@ public static class NetFraming
     /// 271: the forest ent has three more moves (<see cref="Entities.Ents.EntMove"/>), so its attack count goes round a longer
     /// list of clips, and a mark kind of its own (<see cref="Entities.GardenMobs.GardenMarkKind.Topple"/>); an older client would
     /// play the wrong ones.
-    /// 272: the panda (<see cref="NetEntityKind.Panda"/>) joins the wildlife kinds, and a <see cref="NetMessage.PlayerStatus"/>
+    /// 272: the bears (<see cref="NetEntityKind.BrownBear"/>, <see cref="NetEntityKind.PolarBear"/>) join the wildlife kinds;
+    /// an older client would drop them.
+    /// 273: the moose (<see cref="NetEntityKind.Moose"/>) joins the wildlife kinds; an older client would drop it.
+    /// 274: the panda (<see cref="NetEntityKind.Panda"/>) joins the wildlife kinds, and a <see cref="NetMessage.PlayerStatus"/>
     /// says whether the eye is over a bamboo forest; an older client would misread every status.</summary>
-    public const int ProtocolVersion = 272;
+    public const int ProtocolVersion = 274;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

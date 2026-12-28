@@ -211,7 +211,7 @@ public static class WildlifeConfig
     public const float ScorchbackBaskMinSeconds = 10f;
     public const float ScorchbackBaskMaxSeconds = 24f;
 
-    // --- Boar, dire boar and buffalo (Boar) ---
+    // --- Boar, dire boar, buffalo and moose (Boar) ---
     // A boar minds its own rooting (every BoarRootMin..MaxSeconds), however close a player comes, until it
     // is hurt. Then it paws the ground (its threat clip)
     // and charges at BoarChargeSpeed, goring whoever is within BoarGoreReach at the clip's impact for
@@ -258,6 +258,17 @@ public static class WildlifeConfig
     public const float BuffaloSpawnWeight = 3.5f;
     public const int BuffaloGroupMin = 2;
     public const int BuffaloGroupMax = 4;
+
+    // The moose: the taiga's giant, alone or in twos. It is met less than its weight says, since so tall and wide a body fits on
+    // only about a third of the wood's columns (the deer on all of them). It lets everyone be until somebody hurts it
+    // or comes within MooseCrowdRangeBlocks: it warns them, and charges whoever is still that near when the warning ends.
+    // It calms down like the buffalo. The body box stops at the withers, so the antlers never hold it up under a branch.
+    public const float MooseCrowdRangeBlocks = 4.5f;
+    public static readonly ChargerTuning MooseTuning = new(2.4f, 0.7f, 1.7f, 9.2f, 0.4f, 3.2f, 24, 14f, 7f, 9f,
+        HoldsGrudge: false, NoticeRangeBlocks: MooseCrowdRangeBlocks, WarnsFirst: true);
+    public const float MooseSpawnWeight = 3.5f;
+    public const int MooseGroupMin = 1;
+    public const int MooseGroupMax = 2;
 
     // --- Crab (Crab) ---
     // A crab wanders the beach sand and ignores everyone until it is hurt. Provoked, it raises its claws once,

@@ -224,6 +224,7 @@ internal static class BlockLoader
             Worms = definition.Worms ?? false,
             Targetable = BlockFieldRules.ParseTargetable(definition, solid, path),
             Contact = BlockFieldRules.ParseContact(definition, path),
+            HotGround = BlockFieldRules.ParseHotGround(definition, solid, path),
             CullSelf = definition.CullSelf ?? false,
             // Tree wood is drawn at any thickness down to a 1 px twig, so it never darkens
             // its neighbors, whatever the file says (forced here, where CastsAoById is mirrored)
@@ -391,6 +392,7 @@ internal static class BlockLoader
         BlockType.BlocksSightById[id] = type.BlocksSight;
         BlockType.UntargetableById[id] = !type.Targetable;
         BlockType.ContactById[id] = type.Contact;
+        BlockType.HotGroundById[id] = type.HotGround;
         BlockType.CastsAoById[id] = type.CastsAmbientOcclusion;
         BlockType.TreeWoodById[id] = type.Renderer == BlockRenderer.TreeWood;
         BlockType.PaneById[id] = type.Renderer == BlockRenderer.Pane;

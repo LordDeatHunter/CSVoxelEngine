@@ -438,7 +438,13 @@ once; the backpack never burns. `PlayerHealth.UpdateHotCarry`, ticked beside the
 `HeatConfig.CarryDamagePerSecond` (2 HP/s) for each, at most `CarryDamageCapPerSecond` (12; lava does 20), in whole points
 once a second (`DamageSource.HotCarry`, no armor, a death line of its own); it never applies the `burning` effect. Creative,
 flight and burning immunity (`IsImmuneToEffect`) are safe, and gloves hold off their `equip.heatproof` share (hide 0.8,
-magmasteel and rimesteel 1, other metal none; `Equipment.Heatproof`). A toast says why as it starts.
+magmasteel and rimesteel 1, other metal none; `Equipment.HeatproofOf`). A toast says why as it starts.
+
+**Hot ground.** A block with a `hotGround` (damage a second: magma 4, ember crystal 2; hellrock, basalt and obsidian are
+cool) burns a player whose feet rest on any part of its top (`HotGround.Under`; never one in the air, seated or riding, and
+no mob). `PlayerHealth.UpdateHotGround` runs beside the hot carry with the same clock (`BurnClock`, one blow a second, so a
+quick step across is free) and the same exemptions (`DamageSource.HotGround`, no armor), and boots hold off their
+`equip.heatproof` share (leather, centipede, snow and spring boots 0.8, magmasteel and rimesteel 1, other metal none).
 
 **Climate protection.** Worn gear carries shares on `equip` (`GearInfo`, `ClimateProtection`, summed and clamped per
 share): `warmth` against the cold, `cooling` against the scorch, `deepCooling` against hell and the volcano (defaults to
@@ -562,7 +568,7 @@ ending just left of the hearts, hidden while dead.
 `Equipment`: one instance id per slot, 5 armor slots in head/chest/legs/feet/gloves order, then 4 accessory slots, then the grapple slot (see "Grappling
 hook"), then the glider slot (see "Glider"); a save written before either restores every slot in place); a slot takes a `GearItem` of its own `GearSlot`, `GearSlots.Fits`). Gear is an item with an `equip` object in its JSON
 (`slot`, `armor`, `modifiers` by `GearStat` name, `set`, `visible`, `hidesHair` and `hidesFace` on a head piece and `eyewear` on an accessory for the eyes (see "Character looks"), `immune`, `passives`, `abilities`, the climate shares
-`warmth`, `cooling` and `deepCooling` (see "Climate protection"), `fists` and `heatproof` on gloves (see "Bare fists" and "Hot things in the hand"), `grapple` on a hook (see "Grappling hook"), `glide` on a glider (see "Glider"); `rarity` beside it),
+`warmth`, `cooling` and `deepCooling` (see "Climate protection"), `fists` on gloves (see "Bare fists"), `heatproof` on gloves and boots (see "Hot things in the hand" and "Hot ground"), `grapple` on a hook (see "Grappling hook"), `glide` on a glider (see "Glider"); `rarity` beside it),
 compiled by `ItemLoader.ParseEquip` into a `GearInfo`. `equip.abilities` (`air_jump`, `no_fall_damage`, `extra_air`,
 `magnet`, `bone_shrapnel`, `clear_water_sight`, `wisp_friend`, `ledge_climb`, `spring_jump`, `night_vision`; an unknown name refuses the item) compiles into `GearInfo.Abilities` (`GearAbility` flags), and
 `Equipment.Abilities`/`Has` caches their union with the stats on `Version` (the `no_fall_damage`, `extra_air` and `magnet`
@@ -1102,7 +1108,7 @@ visually (see "DevStudio" in `dev-tools.md`).
 The **Metalworks** branch (page `metalworks`) follows the station chain (the `campfire` quest in Survival, then the potter's table, the kiln, fire bricks and
 coke, the smeltery and its faucet, the bloomery and bellows, the anvil and steel, one `build` quest per structure), each
 gated furnace behind the quest for its found part along the ladder: `skeletons` (the tower) -> `alloy_crucible` ->
-`alloy_furnace` -> `bronze` -> `bronze_kit` -> `masters_tuyere` (the jungle) and `coke_oven` -> `coke` -> `bloomery` -> `iron`, and `bronze_kit` ->
+`alloy_furnace` -> `bronze` -> `bronze_kit` -> `trex_windpipe` (the T-rex) and `coke_oven` -> `coke` -> `bloomery` -> `iron`, and `bronze_kit` ->
 `sealed_retort` (the pyramid, before the jungle), which with `iron` leads to `steel_bloom`; `anvil` follows `bronze`, `chain_mail` (bronze chain and a bronze tunic)
 the anvil, and `trip_hammer` the water wheel and the anvil. The **Leatherworking** branch (the same page, `labels/leatherworking.json`)
 the four leather steps, its `leather` quest a parent of the bellows, and `centipede_leather` (obtain it and cut a

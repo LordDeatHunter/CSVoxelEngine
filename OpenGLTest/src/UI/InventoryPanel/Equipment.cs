@@ -128,18 +128,9 @@ public sealed class Equipment
         }
     }
 
-    /// <summary>The share of the burn of hot things in the hotbar the worn gloves hold off, 0 without any
-    /// (<see cref="GearInfo.Heatproof"/>).</summary>
-    public float Heatproof
-    {
-        get
-        {
-            var share = 0f;
-            for (var i = 0; i < _slots.Length; i++)
-                if (_slots[i] != 0 && StackAt(i)?.Item is GearItem gear) share = MathF.Max(share, gear.Info.Heatproof);
-            return share;
-        }
-    }
+    /// <summary>The share of a burn the piece worn in <paramref name="slot"/> holds off (<see cref="GearInfo.Heatproof"/>:
+    /// gloves that of hot things in the hand, boots that of hot ground), 0 without one.</summary>
+    public float HeatproofOf(GearSlot slot) => (StackAt((int)slot)?.Item as GearItem)?.Info.Heatproof ?? 0f;
 
     /// <summary>The item worn in the grapple slot, or null when none is.</summary>
     public GearItem? GrappleItem => StackAt(GearConfig.GrappleSlotIndex)?.Item as GearItem;

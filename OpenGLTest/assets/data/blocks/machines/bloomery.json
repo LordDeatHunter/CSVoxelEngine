@@ -12,11 +12,11 @@
   "multiblock": {
     "part": "block/bloomery_part",
     "source": "block/bloomery_bricks",
-    // The finished cube becomes the bloomery only around a found tuyere (StationFittingInteraction); breaking it hands
-    // the tuyere back.
+    // The finished cube becomes the bloomery only around a T-rex's windpipe (StationFittingInteraction); breaking it
+    // hands the windpipe back.
     "fitting": {
-      "item": "item/masters_tuyere",
-      "hint": "A bloomery needs a Master's Tuyere fitted: jungle stalkers carry them, and the jungle caves' mining camps."
+      "item": "item/trex_windpipe",
+      "hint": "A bloomery needs a Tyrant's Windpipe fitted: the Tyrannosaurus Rex of the underground jungle drops one."
     },
     // Iron-bound shaft bloomery with a tapping arch, twin tuyeres and an open charging throat.
     "boxes": [

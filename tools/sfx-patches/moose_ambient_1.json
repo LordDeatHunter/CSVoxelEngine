@@ -1,0 +1,162 @@
+{
+  "name": "moose_ambient_1",
+  "seed": 1281,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "ough0",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_5.wav",
+        "pitch_semitones": -5
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        },
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.6,
+          "bands": [
+            {
+              "hz": 330,
+              "q": 2.5,
+              "gain_db": 4
+            },
+            {
+              "hz": 900,
+              "q": 3,
+              "gain_db": -3
+            },
+            {
+              "hz": 2100,
+              "q": 3,
+              "gain_db": -12
+            }
+          ]
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 2400,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            18,
+            1
+          ],
+          [
+            180.0,
+            0.8
+          ],
+          [
+            400,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "ough760",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_2.wav",
+        "pitch_semitones": -5
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        },
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.6,
+          "bands": [
+            {
+              "hz": 330,
+              "q": 2.5,
+              "gain_db": 4
+            },
+            {
+              "hz": 900,
+              "q": 3,
+              "gain_db": -3
+            },
+            {
+              "hz": 2100,
+              "q": 3,
+              "gain_db": -12
+            }
+          ]
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 2400,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            18,
+            1
+          ],
+          [
+            180.0,
+            0.8
+          ],
+          [
+            400,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 760
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 55,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.34,
+        "decay_ms": 600,
+        "mix": 0.13,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -21,
+      "peak_db": -1
+    }
+  }
+}

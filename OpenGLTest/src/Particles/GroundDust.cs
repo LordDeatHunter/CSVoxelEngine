@@ -185,6 +185,16 @@ public sealed class GroundDust
     }
 
     /// <summary>
+    /// A heavy blow on the ground at <paramref name="at"/> (a T-rex's stomp, a bear's slam): throws <paramref name="count"/>
+    /// chips of the very ground there at <paramref name="speed"/>. Nothing where there is no ground.
+    /// </summary>
+    public static void Burst(Vector3 at, int count, float speed, ChunkManager chunks, BlockDebrisSystem debris)
+    {
+        if (TryFindSurface(chunks, at with { Y = MathF.Floor(at.Y) }, 0.4f, out var cell, out var id))
+            debris.Puff(at with { Y = cell.Y + 1.05f }, cell, id, count, speed, 0.12f);
+    }
+
+    /// <summary>
     /// A falling block (sand, gravel) settled into <paramref name="cell"/> after a fall of
     /// <paramref name="fallBlocks"/>: throws the skirt of its own chips <see cref="LandingDust.FallingBlockCount"/>
     /// sizes (<see cref="BlockDebrisSystem.Skirt"/>), none when it settled <paramref name="submerged"/>.

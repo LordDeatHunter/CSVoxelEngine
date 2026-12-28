@@ -1,0 +1,11 @@
+{
+  "title": "Tyrant's Windpipe",
+  "description": "A bloomery needs a Tyrant's Windpipe to blow its fire hot enough. Kill a Tyrannosaurus Rex in the underground jungle: every one drops it. The more dinosaurs you hunt, the likelier the next is a T-rex.",
+  "icon": "item/trex_windpipe",
+  "page": "metalworks",
+  "pos": [13, 7.5],
+  "parents": ["bronze_kit"],
+  "requirements": [
+    { "type": "obtain", "item": "item/trex_windpipe" }
+  ]
+}

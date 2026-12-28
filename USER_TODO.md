@@ -239,6 +239,8 @@ transparency around the shape.
 - [ ] **Crab drops** — `crab_claw.png`, `cooked_crab_claw.png`.
 - [ ] **King crab** — `models/entity/king_crab.bbmodel` (embedded 256 px skin), from `tools/generate-king-crab-model.py`. A replacement keeps the crab's groups (`Body` > `EyeL/R`, `ArmL/R` > `ClawL/R` > `PincerL/R`; `LegL1..4`, `LegR1..4` and their `Lower` halves) and the clips `idle`, `walk`, `scuttle` (toward +X), `threaten`, `pinch` (event `impact`), `hurt`, `slam` (event `impact`), `guard` (loop) and `death` (1.7 s: the mob's `DeathSeconds` has to be at least that long to show it). Then.
 - [ ] **Yeti** — `models/entity/yeti.bbmodel` (embedded 384 px skin) and `textures/entities_emissive/yeti.png` (the eyes), from `tools/generate-yeti-model.py`. A replacement keeps the groups (`Torso` > `Head` > `Jaw`, `ArmL/R` > `ForearmL/R`; `LegL/R` > `ShinL/R`), the locators `hand_r`, `hand_l` and `boulder`, and the clips `idle`, `walk`, `run`, `melee` (event `impact`), `swipe` (`impact`), `roar` (`roar`), `throw` (`grab`, `release`), `hurt`, `death` (`thud`) and `spawn`. Then.
+- [ ] **Brown bear and polar bear** — `models/entity/brown_bear.bbmodel`, `polar_bear.bbmodel` (embedded 256 px skins), from `tools/generate-bear-models.py`. A replacement keeps the groups (`Torso` > `Head` > `Jaw`, `EarL/R`; `ArmL/R` > `ArmLowerL/R`; `LegL/R` > `LegLowerL/R`; `Tail`) and the clips `idle`, `walk`, `run`, `sleep`, `forage`, `warn`, `swipe` and `slam` (event `impact`), `hurt`, `death` (1.6 s) and `spawn`. Then.
+- [ ] **Bear meat** — `items/food/raw_bear_meat.png`, `cooked_bear_meat.png` (32x32, a roast tied with string).
 - [ ] **Forest ent** — `models/entity/forest_ent.bbmodel` (embedded 1024 px skin) and `textures/entities_emissive/forest_ent.png` (eyes and mouth), from `tools/generate-forest-ent-model.py`. A replacement keeps the groups `Body`, `Crown`, `Root_1..16` and `Boulder_1..12` (its acorns), the groups `TellFace` and `TellRoot`, all that is drawn of it asleep, on the lowest three blocks of a real oak's trunk, and the leaf groups `LeavesArmR/L` and `Beard` (with `Crown` listed in `forest_ent.json`'s `foliage`, painted in its `paint` green), and the clips `dormant` (a bare trunk on the block grid, its face to -Z), `rise` (`split`, `tear`, `roar`), `settle` (`wilt`), `idle`, `walk`, `slam`, `grasp`, `stomp` and `topple` (`impact`), `quake` (`impact`, `pound`), `sweep` and `backhand` (`lash`, `impact`), `shake` (`rustle`), `rage` (`roar`), `hurt` and `death` (`wilt`, `knee`, `fall`; it ends lying, and `EntDeathConfig` runs the scene after it). Then.
 - [ ] **Suspicious acorn** — `items/farming/suspicious_acorn.png` (32x32), your acorn with the ent's two knots and split on it.
 - [ ] **Heartwood Cudgel** — `items/weapons/heartwood_cudgel.png` (32x32).
@@ -383,9 +385,6 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator a
 - [ ] **Metal chains** — `items/metals/lead_chain.png`, `bronze_chain.png`, `silver_chain.png`, `iron_chain.png`,
   `steel_chain.png`, `rimesteel_chain.png`, `magmasteel_chain.png` (one shape,
   five shades from each metal's ingot, steel's and rimesteel's from their armor).
-- [ ] **Master's tuyere** — `items/accessories/masters_tuyere.png`: aged bronze,
-  verdigris in the low places and a maker's mark (a spoked wheel). The sealed retort beside it is chosen and final
-  (`items/materials/sealed_retort.png`, no generator writes it).
 - [ ] **Yeti, mummy and pharaoh finds** — `items/mob_drops/yeti_fur.png` (the hide icon repainted pale), `yeti_claw.png` (the
   sandworm fang mirrored and repainted), `mummy_wrap.png`, `pharaohs_khopesh.png` (same
   generator). The khopesh is drawn grip bottom-left, point up, like the swords: a straight shaft, then a broad bronze
@@ -948,13 +947,15 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   riders at 0, 16, 0 and 0, 15, 14.5), the clip names, the fox's events (`dig` `unearth`, `vanish` `gone`), and the body
   sizes in `SkyMantaConfig` and `ShrineFoxConfig`. They have no sounds of their own.
 - [ ] **Cloud sheep items** — `cloud_wool.png`, `raw_mutton.png` and `cooked_mutton.png` (32x32) come. The sheep has no sounds of its own.
+- [ ] **Moose sounds** — `moose_hit`, `moose_death`, `moose_ambient` and `moose_threat` are the dire boar's recorded grunts re-pitched
+  through a longer nose, with a synthesized long call, from `tools/sfx-patches/`. Nobody has listened to them yet.
 - [ ] **Livestock sounds** — `cow_*`, `buffalo_*` and `milk_squirt_*` are synthesized from `tools/sfx-patches/`.
 - [ ] **Dairy, beef and dried meat** — item icons (32x32) `cheese.png`, `soft_cheese_slice.png`, `dried_meat.png` (hangs upside down on the rack), `raw_beef.png`,
   `cooked_beef.png`, `raw_buffalo_meat.png`, `cooked_buffalo_meat.png`, and the block tiles `fresh_cheese`,
   `cheese_rind` (each with a `_side`), `fresh_cheese_cut`, `cheese_cut` and `milk_still` (32x32).
   The cheese models (`models/block/cheese*.json`) crop the side tiles to their lower 7 of 16 units.
 - [ ] **Dinosaur meat icons** — `raw_dinosaur_meat.png` and `cooked_dinosaur_meat.png` (32x32).
-- [ ] **T-rex** — icons (32x32) `trex_tooth.png`, `jaw_blade.png` (its `blade.grip` and `edge` in `jaw_blade.json` follow the drawing),
+- [ ] **T-rex** — icons (32x32) `trex_tooth.png`, `trex_windpipe.png` (a ringed pipe, flared at the throat), `jaw_blade.png` (its `blade.grip` and `edge` in `jaw_blade.json` follow the drawing),
   `tooth_necklace.png` and `particles/blood_drop.png`; the `cave_boulder` reuses the stone
   pebble's.
 - [ ] **Fossils and museum pedestals** — the skeletons `raptor_skeleton`, `pterodactyl_skeleton`, `triceratops_skeleton` and `trex_skeleton`
@@ -1113,6 +1114,8 @@ Synthesized from the patches in `tools/sfx-patches/` (`make_patches.py` groups, 
 group's wavs and delete its `@group` and patch JSONs in the same change, or a re-render puts the placeholders back.
 Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and the level (README.md's loudness table).
 
+- [ ] **Bears** - `bear_roar_1..2`, `bear_growl_1..3`, `bear_hit_1..3`, `bear_death_1..2`, `bear_swing_1..2` and
+  `bear_slam_1..2`, sfxer patches; the voice is the game's recorded dire boar pitched down. Nobody has listened to them.
 - [ ] **Yeti** - `yeti_roar_1..2`, `yeti_growl_1..3`, `yeti_hit_1..3`, `yeti_death_1..2`, `yeti_swing_1..2`, `yeti_slam_1..2` and
   `frost_boulder_burst_1..3`, sfxer patches; the voice is the game's recorded dire boar pitched down. Nobody has listened to
   any sound of this and the next eleven entries, only sfxer's judge has. Weak: the slam (the judge hears a gunshot).

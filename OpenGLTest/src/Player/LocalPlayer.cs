@@ -804,6 +804,9 @@ internal sealed class LocalPlayer
         _health.UpdateLava(deltaTime, Camera.IsInLava, Camera.IsCreative || Camera.IsFlying);
         if (_health.UpdateHotCarry(deltaTime, HotCarry.Count(Inventory), Camera.IsCreative || Camera.IsFlying))
             Toast.Show(HotCarry.Warning);
+        if (_health.UpdateHotGround(deltaTime, HotGround.Under(Camera.Position, chunkManager),
+                Camera.IsCreative || Camera.IsFlying || Camera.Ride != null || Camera.Seat != null))
+            Toast.Show(HotGround.Warning);
         _health.UpdateCampfire(PlayerBodyProbe.OnLitCampfire(Camera.Position, _world.Campfires)
                                || PlayerBodyProbe.InBlockFire(Camera.Position, _world.Fires),
             Camera.IsCreative || Camera.IsFlying);

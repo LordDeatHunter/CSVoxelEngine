@@ -122,6 +122,9 @@ public sealed record BlockType
     // What a body touching the block takes (a cactus, thorns); null is harmless.
     internal static ContactProfile?[] ContactById = new ContactProfile?[256];
 
+    // What standing on the block burns off a player a second (magma); 0 is cool.
+    internal static float[] HotGroundById = new float[256];
+
     // Whether the block is the reworked trees' wood (the tree_wood renderer), whose thickness
     // and parent direction live in the state byte. Read per voxel by the mesher's connection
     // test and per DDA step by the raycast, so flat like the other flags.
@@ -408,6 +411,10 @@ public sealed record BlockType
     /// <summary>What a body touching this block takes (its file's <c>contactDamage</c>: a cactus, thorns); null is
     /// harmless. Read through <see cref="ContactOf"/>.</summary>
     public ContactProfile? Contact { get; init; }
+
+    /// <summary>The damage a second this block burns off a player standing on it (its file's <c>hotGround</c>: magma, ember
+    /// crystal); 0 is cool. Read through <see cref="HotGroundOf"/>.</summary>
+    public float HotGround { get; init; }
 
     /// <summary>Whether the block hides a neighboring full cube's face. Defaults to "the baked
     /// model is a full cube and it is not cutout", so it is only known after baking.</summary>
@@ -1333,6 +1340,9 @@ public sealed record BlockType
 
     /// <summary>What a body touching the block takes (null when harmless).</summary>
     public static ContactProfile? ContactOf(ushort blockId) => ContactById[blockId];
+
+    /// <summary>The damage a second the block burns off a player standing on it (0 when cool).</summary>
+    public static float HotGroundOf(ushort blockId) => HotGroundById[blockId];
 
     /// <summary>Whether a block fully hides a neighboring full cube's face.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
