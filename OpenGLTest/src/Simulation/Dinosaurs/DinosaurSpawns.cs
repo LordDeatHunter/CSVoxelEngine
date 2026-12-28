@@ -6,6 +6,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
 using VoxelEngine.Simulation.Caves;
+using VoxelEngine.WorldGen.Shrines;
 using VoxelEngine.WorldGen.UnderJungle;
 
 namespace VoxelEngine.Simulation.Dinosaurs;
@@ -32,11 +33,14 @@ internal sealed class DinosaurSpawns(WildlifeManager wildlife, MobCaps caps)
 
     /// <summary>
     /// Whether the ground cell (<paramref name="x"/>, <paramref name="groundY"/>, <paramref name="z"/>) is open floor of the
-    /// underground jungle with room for a big body: dry, level, off the pits (<see cref="UnderJungleLand.IsOpenGround"/>).
+    /// underground jungle with room for a big body: dry, level, off the pits (<see cref="UnderJungleLand.IsOpenGround"/>), and
+    /// clear of a jungle shrine's lower building and the ground before its door.
     /// </summary>
     public static bool IsJungleBelowFloor(int x, int groundY, int z) =>
         UnderJungleLand.ColumnAt(x, z).Floor == groundY + 1
-        && UnderJungleLand.IsOpenGround(x, z, DinosaurSpawnConfig.GroundRadiusBlocks, DinosaurSpawnConfig.HeadroomBlocks);
+        && UnderJungleLand.IsOpenGround(x, z, DinosaurSpawnConfig.GroundRadiusBlocks, DinosaurSpawnConfig.HeadroomBlocks)
+        && !JungleShrinePlacement.MeetsGate(x - DinosaurSpawnConfig.ShrineClearBlocks, z - DinosaurSpawnConfig.ShrineClearBlocks,
+            x + DinosaurSpawnConfig.ShrineClearBlocks, z + DinosaurSpawnConfig.ShrineClearBlocks);
 
     /// <summary>The dinosaurs' share of an underground turn for <paramref name="target"/> among
     /// <paramref name="targets"/>; false when it is not theirs or found no place, and the turn goes on to others.</summary>

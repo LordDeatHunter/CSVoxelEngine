@@ -735,6 +735,7 @@ internal sealed class WorldPersistence
             + _world.Signs.Restore(saved.Signs) + _world.StationTools.Restore(saved.StationTools)
             + _world.StandingCrucibles.Restore(saved.StandingCrucibles) + _world.Saplings.Restore(saved.Saplings)
             + _world.Works.Restore(saved.ArcanaWorks) + _world.Pyramids.Restore(saved.Pyramids)
+            + _world.Shrines.Restore(saved.JungleShrines)
             + _world.Gardens.Restore(saved.Gardens) + _world.Statues.Restore(saved.GardenStatues)
             + _world.Puzzles.Restore(saved.GardenPuzzles)
             + _world.CharcoalPiles.Restore(saved.CharcoalPiles) + _world.Taps.Restore(saved.TapHoles)
@@ -787,6 +788,7 @@ internal sealed class WorldPersistence
             TempWebs = _world.TempWebs.Capture(),
             ArcanaWorks = _world.Works.Capture(),
             Pyramids = _world.Pyramids.Capture(),
+            JungleShrines = _world.Shrines.Capture(),
             Gardens = _world.Gardens.Capture(),
             GardenDeal = GardenDealUpgrade.Version,
             GardenStatues = _world.Statues.Capture(),

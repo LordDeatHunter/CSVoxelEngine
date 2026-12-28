@@ -154,6 +154,9 @@ public sealed class StationSaveData
     /// <summary>The desert pyramids' memory (a pyramid nobody entered has none: locked, every sarcophagus asleep).</summary>
     public List<PyramidData>? Pyramids { get; set; }
 
+    /// <summary>The jungle shrines' memory (one nothing happened in has none: shut, its beasts asleep).</summary>
+    public List<JungleShrineData>? JungleShrines { get; set; }
+
     /// <summary>The Lost Gardens whose boss has died or where anything was done (any other has none: locked).</summary>
     public List<GardenData>? Gardens { get; set; }
 
@@ -206,6 +209,20 @@ public sealed class StationSaveData
 
     /// <summary>The wires and the batteries' charges (<see cref="Electricity.Saves.ElectricSaves"/>).</summary>
     public Electricity.Saves.ElectricSaveData? Electricity { get; set; }
+
+    /// <summary>One jungle shrine's memory, keyed by its placement cell (see
+    /// <see cref="Simulation.Shrines.JungleShrineManager"/>). The stones in its bowls are their blocks' states.</summary>
+    public sealed class JungleShrineData
+    {
+        /// <summary>The shrine's placement cell as <c>int[2]</c> (cellX, cellZ).</summary>
+        public int[]? Cell { get; set; }
+
+        /// <summary>Whether its doors were opened: the way stays open and the shrine is mineable.</summary>
+        public bool Opened { get; set; }
+
+        /// <summary>The nests' beasts that have stirred, by their index in the shrine's list; absent = none.</summary>
+        public List<int>? Woken { get; set; }
+    }
 
     /// <summary>One desert pyramid's memory, keyed by its placement cell (see
     /// <see cref="Simulation.Pyramids.PyramidManager"/>).</summary>

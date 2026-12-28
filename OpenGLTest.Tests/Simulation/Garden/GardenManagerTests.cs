@@ -7,6 +7,7 @@ using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Pyramids;
+using VoxelEngine.Simulation.Shrines;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.WorldGen.Garden;
 using Xunit;
@@ -26,7 +27,7 @@ public sealed class GardenManagerTests
         chunks = new ChunkManager(null!);
         var gardens = new GardenManager(Writer(chunks));
         var pyramids = new PyramidManager(Writer(chunks), null);
-        chunks.SiteLock = SiteLocks.Of(pyramids, gardens, mirrored: false);
+        chunks.SiteLock = SiteLocks.Of(pyramids, gardens, new JungleShrineManager(Writer(chunks)), mirrored: false);
         chunks.ChestLock = SiteLocks.ChestsOf(new TowerManager(null), pyramids, gardens);
         return gardens;
     }

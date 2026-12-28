@@ -1,7 +1,7 @@
 """Generates the jungle shrines' placeholder tiles and the offering bowl's models (WorldGen/Shrines, Simulation/Shrines).
 
 Writes the 32x32 tiles shrine_*.png, strangler_root.png and waystone_jungle_*.png to OpenGLTest/assets/textures/blocks and the
-bowl holding 0 to 12 stones to OpenGLTest/assets/models/block/shrine_bowl_<count>.json. Every tile is painted as a relief: a
+bowl holding 0 to 12 stones to OpenGLTest/assets/models/block/shrine_bowl_<count>.json, and the map icon ui/map/jungle_shrine.png. Every tile is painted as a relief: a
 mask says what stands out, and light from the upper left picks the shade out of one fixed ramp, so the set reads as one stone.
 Only the palettes below, no blends. The emissive masks come from tools/generate-emissive-masks.py. Run from the repo root:
   python tools/generate-jungle-shrine-art.py [sheet.png]
@@ -15,6 +15,7 @@ import numpy as np
 from PIL import Image
 
 BLOCKS = Path("OpenGLTest/assets/textures/blocks")
+MAP_ICON = Path("OpenGLTest/assets/textures/ui/map/jungle_shrine.png")
 MODELS = Path("OpenGLTest/assets/models/block")
 N = 32
 
@@ -416,6 +417,47 @@ BOWL_STONES = 12
 TABLET_NUMBERS = range(1, 10)
 
 
+def map_icon():
+    """The shrine from the front, 32x32: three steps lit from the left, a stair up the middle, a chamber with a dark door
+    under a crest, moss on the treads."""
+    image = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    px = image.load()
+    rows = []  # (top row, bottom row, half width)
+    for tier, half in enumerate((7, 10, 13)):
+        rows.append((14 + tier * 5, 18 + tier * 5, half))
+    rows.insert(0, (6, 13, 5))
+    for top, bottom, half in rows:
+        for y in range(top, bottom + 1):
+            for x in range(16 - half, 16 + half):
+                shade = 5 if x < 13 else 4 if x < 19 else 2
+                if y == bottom:
+                    shade -= 1
+                px[x, y] = STONE[shade] + (255,)
+        for x in range(16 - half, 16 + half):
+            px[x, top] = (MOSS[3 if x < 17 else 2] if (x * 7 + top * 3) % 5 < 3 else STONE[6 if x < 17 else 4]) + (255,)
+    for x in range(13, 19):
+        px[x, 4] = STONE[3] + (255,)
+        px[x, 5] = STONE[5 if x < 16 else 3] + (255,)
+    for y in range(14, 29):
+        for x in range(13, 19):
+            px[x, y] = STONE[5 if y % 2 == 0 else 3] + (255,)
+        px[12, y] = px[19, y] = STONE[1] + (255,)
+    for y in range(8, 14):
+        for x in range(14, 18):
+            px[x, y] = STONE[0] + (255,)
+    for x, length in ((11, 4), (20, 6), (7, 3), (24, 3)):
+        top = next(y for y in range(N) if px[x, y][3])
+        for y in range(top, top + length):
+            px[x, y] = MOSS[1 if x > 16 else 2] + (255,)
+    solid = [[px[x, y][3] > 0 for x in range(N)] for y in range(N)]
+    for y in range(N):
+        for x in range(N):
+            if not solid[y][x] and any(0 <= x + dx < N and 0 <= y + dy < N and solid[y + dy][x + dx]
+                                       for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                px[x, y] = (38, 40, 31, 255)
+    return image
+
+
 def main():
     tiles = {
         "shrine_stone": masonry(11),
@@ -447,6 +489,7 @@ def main():
     for count in range(BOWL_STONES + 1):
         text = json.dumps(bowl_model(count), indent=1)
         (MODELS / f"shrine_bowl_{count}.json").write_bytes(text.replace("\n", "\r\n").encode() + b"\r\n")
+    map_icon().save(MAP_ICON)
     print(f"wrote {len(tiles)} tiles and {BOWL_STONES + 1} bowls")
 
     if len(sys.argv) > 1:

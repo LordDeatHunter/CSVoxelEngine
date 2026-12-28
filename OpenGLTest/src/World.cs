@@ -66,6 +66,7 @@ using VoxelEngine.Simulation.Garden;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Garden.Puzzles;
 using VoxelEngine.Simulation.Pyramids;
+using VoxelEngine.Simulation.Shrines;
 using VoxelEngine.Simulation.RandomTicks;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Scenes;
@@ -384,6 +385,9 @@ public class World
     /// <summary>The desert pyramids: their pharaohs, sarcophagi, traps and conquests (the world's site lock); a client's
     /// only mirrors the conquests.</summary>
     public PyramidManager Pyramids { get; }
+
+    /// <summary>The jungle shrines: their bowls and doors, their traps and their beasts.</summary>
+    public JungleShrineManager Shrines { get; }
 
     /// <summary>The Lost Gardens: their conquests (the other half of the site lock) and where they refuse building; a
     /// client's mirrors the ones players came near.</summary>
@@ -862,7 +866,9 @@ public class World
             Statues = new GardenStatues(Gardens, _chunkManager, clientMode ? null : new TowerBlockWriter(_chunkManager,
                 _fluidManager, _leafDecay, _falling, Edits.PopUnsupportedAt,
                 replaced: (x, y, z, before, after) => StatueCrumbles?.OnCellChanged(x, y, z, before, after)));
-            _chunkManager.SiteLock = SiteLocks.Of(Pyramids, Gardens, mirrored: clientMode);
+            Shrines = new JungleShrineManager(clientMode ? null : new TowerBlockWriter(_chunkManager, _fluidManager, _leafDecay,
+                _falling, Edits.PopUnsupportedAt), _caveMobs, _wildlife) { PlaySound = (group, at) => Sounds.PlayAt(group, at) };
+            _chunkManager.SiteLock = SiteLocks.Of(Pyramids, Gardens, Shrines, mirrored: clientMode);
             _chunkManager.ChestLock = SiteLocks.ChestsOf(_towers, Pyramids, Gardens);
             Puzzles = new GardenPuzzles(Gardens, _chunkManager, Sounds, clientMode ? null : new TowerBlockWriter(_chunkManager,
                 _fluidManager, _leafDecay, _falling, Edits.PopUnsupportedAt), Statues)
@@ -1629,7 +1635,7 @@ public class World
     /// <summary>Writes the server-owned stations. A placed lantern is not one: its cell's block says whether it burns.</summary>
     public void WriteStations(PacketWriter writer) => StationNetCodec.WriteWorld(writer,
         _campfires, _querns, _kilns, _casting, _smithing, _towers, ChestLids, Stumps, StandingCrucibles, IngotPiles,
-        Power, Machines, Pipes.Ports, FluidPipes.Ports, Works, Pyramids, Gardens, CharcoalPiles, Taps, StationTools,
+        Power, Machines, Pipes.Ports, FluidPipes.Ports, Works, Pyramids, Gardens, Shrines, CharcoalPiles, Taps, StationTools,
         Electricity.Networks);
 
     /// <summary>The lit log piles smoldering into charcoal.</summary>

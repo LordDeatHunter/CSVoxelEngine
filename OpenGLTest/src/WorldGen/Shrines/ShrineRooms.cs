@@ -6,6 +6,9 @@ namespace VoxelEngine.WorldGen.Shrines;
 /// what all of them share (pillars and fires in the corners, a band of spirals under the ceiling).</summary>
 internal static class ShrineRooms
 {
+    /// <summary>The columns of the widest room, wall to wall.</summary>
+    internal const int Across = 11;
+
     /// <summary>The walls of a piece, floor and ceiling with them.</summary>
     internal static void BuildWalls(ShrineCanvas canvas, in ShrinePiece piece)
     {

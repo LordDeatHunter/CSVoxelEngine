@@ -2,6 +2,7 @@ using System;
 using System.Numerics;
 using VoxelEngine.WorldGen.Garden;
 using VoxelEngine.WorldGen.Pyramids;
+using VoxelEngine.WorldGen.Shrines;
 using VoxelEngine.WorldGen.Structures.Dungeons;
 
 namespace VoxelEngine.Simulation.Dungeons;
@@ -14,7 +15,8 @@ namespace VoxelEngine.Simulation.Dungeons;
 /// <see cref="WorldFeatureConfig.DungeonDiscoverSeconds"/>. A desert pyramid is marked the same way (it is no dungeon
 /// kind of its own, so its mark carries <see cref="PyramidMark"/> and the map its own icon and label), at the mouth of its
 /// entrance tunnel, and a Lost Garden (<see cref="GardenMark"/>) before the mouth of its hill, but only for a player up in
-/// the sky with it, not one who walks the land below. GL-free.
+/// the sky with it, not one who walks the land below. A jungle shrine (<see cref="ShrineMark"/>) is marked before its front
+/// stairs, whether its player came by the surface or found its lower building in the underground jungle. GL-free.
 /// </summary>
 public static class DungeonDiscovery
 {
@@ -27,6 +29,11 @@ public static class DungeonDiscovery
     /// label.</summary>
     public const string GardenMark = "lost_garden";
     public const string GardenLabel = "Lost Garden";
+
+    /// <summary>The mark name of a jungle shrine, which is also its map icon (<c>textures/ui/map/jungle_shrine.png</c>), and
+    /// its label.</summary>
+    public const string ShrineMark = "jungle_shrine";
+    public const string ShrineLabel = "Jungle shrine";
 
     /// <summary>Marks every mapped dungeon near <paramref name="eye"/>; true when a mark was added.</summary>
     public static bool Discover(DungeonMarks marks, Vector3 eye)
@@ -55,6 +62,8 @@ public static class DungeonDiscovery
             var (x, z) = garden.Mouth;
             added |= marks.Add(new DungeonMark(GardenMark, x, z));
         }
+        foreach (var shrine in JungleShrinePlacement.SitesNear((int)MathF.Floor(eye.X), (int)MathF.Floor(eye.Z), r))
+            added |= marks.Add(new DungeonMark(ShrineMark, shrine.Front.X, shrine.Front.Z));
         return added;
     }
 }

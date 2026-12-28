@@ -67,21 +67,7 @@ public static class PyramidConfig
     /// <summary>Extra links laid over the spanning tree to make loops.</summary>
     public const int ExtraLoops = 2;
 
-    // --- Traps (PyramidTraps) ---
-    /// <summary>A dart's speed and the hit it deals (raw: the full bronze a pyramid is made for takes 22 off it).</summary>
-    public const float DartSpeed = 18f;
-    public const int DartDamage = 34;
-    /// <summary>Seconds between a pressure tile's press and the darts leaving the wall (the click and puff), and how long
-    /// before the same row fires again.</summary>
-    public const float DartTellSeconds = 0.35f;
-    public const float DartRearmSeconds = 2.2f;
-    /// <summary>A spike tile's tell (rattle and dust) before the spikes stand, how long they stand, and the rest after.</summary>
-    public const float SpikeTellSeconds = 0.7f;
-    public const float SpikeUpSeconds = 1.4f;
-    public const float SpikeRestSeconds = 1.2f;
-    public const int SpikeDamage = 16;
-    /// <summary>Seconds between two hits of standing spikes (or a pit's) on the same body.</summary>
-    public const float SpikeHitSeconds = 0.6f;
+    // --- Traps (PyramidTraps; its darts and spikes are TrapConfig's) ---
     /// <summary>A crumbling tile gives way this long after a body first stands on it (its dust is the tell).</summary>
     public const float CrumbleSeconds = 0.8f;
     /// <summary>The sand room: seconds between the first step on its floor and the hatches opening (the trickle), and
