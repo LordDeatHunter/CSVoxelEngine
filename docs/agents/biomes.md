@@ -2167,7 +2167,7 @@ The jungle shrines lead down into it from the surface (see "Jungle shrines" in `
 - **Water** is written settled, so nothing wakes when a chunk loads. Rivers and pools stand at a height that changes only
   where the terrace does. `LandChunk` takes the look at each column's neighbors: a bank is raised beside water, and where a
   river meets a lower terrace it goes over as a thin lip on falling cells. `JungleFall` pours falls from a spring closed in the
-  roof. `UnderJungleStamp` turns a cave's own fluid beside the opening to stone, so no lake drains into the land.
+  roof; they are rare (`FallChance`, about one hall in five has one) and mostly a single column, a broad one a landmark. `UnderJungleStamp` turns a cave's own fluid beside the opening to stone, so no lake drains into the land.
 - **Ways in** are whatever meets it: noise caves, worm tunnels and cracks stay open into it (roughly one roof column in seven on
   seed 1337). It digs no entrance of its own.
 - **Ground and plants** (`UnderJungleGround`): grass, `deep_moss`, mud and overgrown stone, `glow_moss` in the walls; ferns,

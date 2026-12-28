@@ -141,9 +141,10 @@ public static class UnderJungleConfig
     public const float WaterInside = 3f;
 
     /// <summary>The falls from the roof: one square of columns to a candidate, its chance, the tries it has to find
-    /// water under a high enough roof, and its radius.</summary>
+    /// water under a high enough roof, and its radius. The chance is low, so most views hold none, and the radius is
+    /// rolled toward the thin end (<c>JungleFall</c>), so a broad one is a landmark.</summary>
     public const int FallCell = 56;
-    public const float FallChance = 0.8f;
+    public const float FallChance = 0.22f;
     public const int FallTries = 10;
     public const int MinFallHeight = 11;
     public const float MinFallRadius = 0.6f;
