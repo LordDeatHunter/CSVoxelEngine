@@ -722,54 +722,61 @@ FOX_FORE, FOX_HIND = -5.0, 5.2
 
 def fox_fur(t):
     a, b = grid(t)
-    patch = hash2(a // 4, b // 3, 31)
-    return pick(FUR, 3 + (t.ny > .5) - (t.ny < -.5) - (patch % 7 == 0) + (patch % 5 == 1))
+    lock = hash2(a // 2, (b + a // 2) // 5, 31)
+    tone = 3 + (t.ny > .5) - (t.ny < -.4) - (t.py < 10)
+    return pick(FUR, tone - (lock % 6 == 0) + (lock % 5 == 1))
 
 
 def fox_head(t):
     x, y = abs(t.px), t.py
-    if t.nz < -.5:
-        if 18.5 < y < 20 and x < (.5 if y < 19 else 1):
-            return VERMILION[2]
-        if 2 < x < 3.5 and 18.5 < y < 19:
-            return VERMILION[1]
-    if abs(t.nx) > .5 and -12 < t.pz < -8 and 16 < y + .25 * (t.pz + 12) < 17:
+    if t.nz < -.5 and 18.25 < y < 19.25 and .5 < x < 1.5:
+        return VERMILION[2 if y > 18.75 else 1]
+    if abs(t.nx) > .5 and -11.5 < t.pz < -8.5 and 16 < y + .25 * (t.pz + 11.5) < 16.65:
         return VERMILION[1]
+    if t.nz < -.8 and x > 2 and 16.05 < y < 16.6:
+        return VERMILION[3]
+    if y < 16.75 and t.ny > -.5:
+        return FUR[4]
     return fox_fur(t)
 
 
 def fox_ear(t):
     if t.py > 23.5:
         return SOCK[0 if t.py > 24 else 1]
-    if t.nz < -.5 and abs(abs(t.px) - 2.75) < (1 if t.py < 22 else .55):
-        return VERMILION[1 if t.py < 21 else 2]
+    if t.nz < -.5 and abs(abs(t.px) - 2.4) < (1 if t.py < 21 else .55):
+        return VERMILION[1 if t.py < 20.5 else 2 if t.py < 22 else 3]
     return fox_fur(t)
 
 
 def fox_eye(t):
-    if t.py > 18 and (t.nz < -.5 and abs(t.px) < 2.6 or abs(t.nx) > .5 and t.pz < -13):
+    # One catchlight at the outer corner, visible from the front and in profile.
+    if t.py > 17.75 and abs(t.px) > 2.75 and t.pz < -12:
         return FUR[4]
-    return FOX_EYE[0 if t.py < 17.5 else 1]
+    iris = abs(t.px) < 2.1 or t.pz > -11.65 or (t.py < 17 and abs(t.px) > 2.65)
+    return FOX_EYE[0 if iris and t.py < 17.8 else 1]
 
 
 def fox_leg(t):
-    if t.py > 5:
+    if t.py > 5 + .5 * (int(abs(t.pz) * 2) % 3 == 1):
         return fox_fur(t)
     return SOCK[0 if t.py < .6 else 2 if t.ny > .5 or t.py > 4 else 1]
 
 
 def brush(points):
-    """A vermilion band and a cool flame on each brush."""
+    """Stagger the vermilion band and blue flame along the hairs of each brush."""
     start, end = points
     axis = kit.sub(end, start)
 
     def paint(t):
         offset = kit.sub((t.px, t.py, t.pz), start)
         s = kit.dot(offset, axis) / kit.dot(axis, axis)
-        if s > .7:
-            return FLAME[2 if s > .9 else 1 if s > .78 else 0]
-        if s > .61:
+        s += (hash2(t.y // 3, 4) % 3 - 1) * .012
+        if s > .71:
+            return FLAME[2 if s > .9 else 1 if s > .79 else 0]
+        if s > .64:
             return VERMILION[2 if t.ny > .2 else 1]
+        if t.y % 5 == 1 and s < .56:
+            return FUR[2 if t.ny < .25 else 3]
         return fox_fur(t)
     return paint
 
@@ -809,38 +816,45 @@ def fox():
         rig.bone(name + "Mid", points[1], name)
         rig.bone(name + "Tip", points[2], name + "Mid")
 
-    rig.box("body", "Torso", (-3, 8, -7), (3, 14.5, 7.75), fox_fur)
-    rig.box("ruff", "Neck", (-3.5, 9.5, -9), (3.5, 16.5, -4), fox_fur)
-    rig.box("bib", "Neck", (-2, 8, -9.25), (2, 12, -6), fox_fur)
-    rig.box("skull", "Head", (-4, 14.5, -13.5), (4, 20.5, -7), fox_head)
-    rig.box("muzzle", "Head", (-2, 14.5, -16.5), (2, 17, -13), fox_fur)
-    rig.box("nose", "Head", (-1, 16, -17), (1, 17.25, -16), lambda t: FOX_EYE[1])
-    mob.box_pair(rig, "cheek", "Head", (3, 14.5, -12), (5, 16.5, -7.5), fox_head, turn=(0, 0, -22.5))
-    mob.box_pair(rig, "eye", "Head", (2, 17, -13.65), (4.1, 18.5, -12), fox_eye)
-    mob.box_pair(rig, "ear", "Ear*", (1.25, 20, -11), (4.25, 23, -9), fox_ear)
-    mob.box_pair(rig, "ear tip", "Ear*", (2, 22.9, -10.9), (4, 25, -9.1), fox_ear, top=.65)
+    rig.box("body", "Torso", (-2.45, 9, -6), (2.45, 14, 7.6), fox_fur)
+    rig.box("chest", "Torso", (-2.8, 7.8, -7), (2.8, 14.5, -2), fox_fur)
+    rig.box("neck", "Neck", (-2, 11, -9), (2, 18, -5), fox_fur, turn=(-22.5, 0, 0))
+    rig.box("bib", "Neck", (-1.4, 8.75, -8.5), (1.4, 13, -6.5), fox_fur, bottom=.65)
+    mob.box_pair(rig, "ruff", "Neck", (1, 10, -8.3), (2.65, 13.5, -5.5), fox_fur, bottom=.6)
 
-    for limb, z, knee in (("Arm", FOX_FORE, 5.4), ("Leg", FOX_HIND - .8, 6)):
-        depth = 1.5 if limb == "Arm" else 2.25
-        mob.box_pair(rig, "thigh", limb + "*", (.8, knee - .2, z - 1.5), (3.2, 11, z + depth), fox_leg)
-        mob.box_pair(rig, "shin", limb + "Lower*", (1, 1, z - 1), (3, knee + .2, z + 1), fox_leg)
-        mob.box_pair(rig, "paw", limb + "Lower*", (.8, 0, z - 2), (3.2, 1.5, z + 1.1), fox_leg)
+    rig.box("skull", "Head", (-3, 15, -12.5), (3, 19.5, -7.5), fox_head)
+    rig.box("bridge", "Head", (-1.65, 15, -14), (1.65, 17.25, -12), fox_fur)
+    rig.box("muzzle", "Head", (-1.2, 15, -16.25), (1.2, 16.75, -13.75), fox_fur)
+    rig.box("nose", "Head", (-.75, 16, -16.65), (.75, 16.9, -16), lambda t: FOX_EYE[1])
+    mob.box_pair(rig, "cheek", "Head", (2.25, 15, -11.75), (4.25, 16.75, -8.25), fox_head,
+                 turn=(0, 0, -22.5), top=.75)
+    mob.box_pair(rig, "eye", "Head", (1.65, 16.5, -12.65), (3.15, 18.25, -11.15), fox_eye)
+    mob.box_pair(rig, "ear", "Ear*", (.8, 19, -10.5), (4, 22, -8.25), fox_ear, top=.75)
+    mob.box_pair(rig, "ear tip", "Ear*", (1.25, 21.9, -10.2), (3.55, 25, -8.55), fox_ear, top=.26)
 
-    rig.box("cord", "Neck", (-3.75, 12, -9.5), (3.75, 13.5, -3.75), cord)
-    rig.box("bell", "Neck", (-1, 10.25, -10.75), (1, 12.5, -9), bell, top=.75)
-    mob.box_pair(rig, "paper", "Neck", (1.75, 9.5, -9.75), (3, 12.5, -9.25), paper, turn=(0, 0, 22.5))
+    mob.box_pair(rig, "foreleg", "Arm*", (1, 5.25, -6.25), (3, 11.5, -3.75), fox_leg, bottom=.8)
+    mob.box_pair(rig, "shin", "ArmLower*", (1.3, .6, -5.75), (2.7, 5.5, -4.25), fox_leg)
+    mob.box_pair(rig, "haunch", "Leg*", (.8, 5.75, 3.25), (3.2, 12.5, 7.25), fox_leg, bottom=.74)
+    mob.loft_pair(rig, "hock", "LegLower*", [mob.quad((2, .65, 6), .7, .75), mob.quad((2, 3, 6.5), .7, .85),
+                                             mob.quad((2, 6.3, 4.4), .8, 1)], fox_leg)
+    for bone, z in (("ArmLower*", FOX_FORE), ("LegLower*", FOX_HIND + .8)):
+        mob.box_pair(rig, "paw", bone, (1.1, 0, z - 1.6), (2.9, 1.1, z + .85), fox_leg)
+
+    rig.box("cord", "Neck", (-2.75, 12.4, -9.1), (2.75, 13.4, -4.1), cord, turn=(-22.5, 0, 0))
+    rig.box("bell", "Neck", (-.8, 10.1, -9.8), (.8, 11.9, -8.35), bell, top=.7)
+    mob.box_pair(rig, "paper", "Neck", (1.4, 9.5, -9), (2.4, 12, -8.55), paper, turn=(0, 0, 22.5))
 
     for name, (p0, p1, p2, p3) in TAILS.items():
         side = (1, 0, 0) if name == "Tail" else (0, 0, 1)
         hair = brush((p0, p3))
         base, mid, tip = kit.sub(p1, p0), kit.sub(p2, p1), kit.sub(p3, p2)
-        joint = frame(p1, mid, side, 2, 2)
-        end = frame(p2, tip, side, 2.5, 2.5)
-        step = [a + .64 * b for a, b in zip(p2, tip)]
-        rig.loft("root", name, [frame(p0, base, side, 1.3, 1.3), joint], hair)
+        joint = frame(p1, mid, side, 1.55, 1.55)
+        end = frame(p2, tip, side, 2.25, 2.25)
+        step = [a + .59 * b for a, b in zip(p2, tip)]
+        rig.loft("root", name, [frame(p0, base, side, .9, .9), joint], hair)
         rig.loft("hair", name + "Mid", [joint, end], hair)
-        rig.loft("brush", name + "Tip", [end, frame(step, tip, side, 2.5, 2.5)], hair)
-        rig.loft("flame", name + "Tip", [frame(step, tip, side, 1.7, 1.7), frame(p3, tip, side, 1.3, 1.3)], hair,
+        rig.loft("brush", name + "Tip", [end, frame(step, tip, side, 2, 2)], hair)
+        rig.loft("flame", name + "Tip", [frame(step, tip, side, 1.65, 1.65), frame(p3, tip, side, .55, .55)], hair,
                  caps=(False, True))
     return rig
 

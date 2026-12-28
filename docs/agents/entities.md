@@ -1595,7 +1595,7 @@ glow layers: `tools/generate-sky-fauna-models.py`.
   is whole (`WildlifeManager.DropWorn`). Cloud wool makes bandages (`bandage_from_wool.json`) and halves the shards of the
   cloud boots (`cloud_boots_from_wool.json`).
 - **Shrine fox** (`ShrineFox`, hp 40, no loot, `FoxMood`). `tools/generate-sky-fauna-models.py` builds the
-  boxy white fox with vermilion markings, a bell and folded papers on its collar, and three segmented tails
+  slender white fox with a stepped muzzle, vermilion markings, a bell and folded papers on its collar, and three segmented tails
   with emissive tips. It sits facing whoever is within `WatchRangeBlocks`. Somebody
   within `ApproachBlocks` (less for one who sneaks), a creative player too, sends it off along its trail:
   `FoxTrail.Find` walks out over the ground it can step on, so the trail stays on its island, and ends
