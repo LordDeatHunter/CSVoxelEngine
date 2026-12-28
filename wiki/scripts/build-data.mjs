@@ -50,7 +50,7 @@ const sheetOf = (sh) => sh ? {
   mode: String(sh.mode ?? 'loop').toLowerCase(), fps: sh.fps ?? 8
 } : null
 
-// Whether the .NET exporter (npm run trees) wrote this sheet as the game shows it (the lava, whose file holds the
+// Whether the .NET exporter (npm run trees) wrote this sheet as the game shows it (the fluids', whose alpha is no opacity; the lava's file holds the
 // colors its shader brightens): the page then plays that copy from public/data/sheets
 const shownSheet = (sh) => !!sh && fs.existsSync(path.join(outData, 'sheets', sh.texture + '.png'))
 
