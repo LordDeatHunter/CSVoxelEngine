@@ -1,0 +1,156 @@
+{
+  "name": "whip_swish_1",
+  "seed": 1711,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                300
+              ],
+              [
+                210,
+                1250.0
+              ],
+              [
+                420,
+                380
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.9,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            210,
+            1
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "smooth"
+      }
+    },
+    {
+      "id": "lash",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -14,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                60,
+                1400
+              ],
+              [
+                230,
+                3900
+              ],
+              [
+                340,
+                1800
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 2.2,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            60,
+            0
+          ],
+          [
+            230,
+            1
+          ],
+          [
+            340,
+            0
+          ]
+        ],
+        "curve": "smooth"
+      }
+    },
+    {
+      "id": "weight",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 420,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            210,
+            1
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "smooth"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.18,
+        "decay_ms": 260,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -23,
+      "peak_db": -1
+    }
+  }
+}

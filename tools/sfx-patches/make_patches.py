@@ -2824,6 +2824,55 @@ def _(i, k):
     ], seed=1601 + i, master=[hp(50), rev(0.4, 0.14, 1500)], duration=6000)
 
 
+# ---------------------------------------------------------------- whips
+# A plaited lash is worked leather: it strains slowly as the arm goes back, hums past the ear on its way round, and its tip
+# breaks the sound barrier, which is a pressure step of a few milliseconds with nothing tonal in it, then the open air
+@group("whip_creak", 2, -25)
+def _(i, k):
+    return patch("", [
+        creak("plait", 0, 420 + 40 * k, 0, 16, 44 + 6 * i, (240, 950)),
+        creak("grip", 130, 260, -6, 48, 22, (420, 1500)),
+        L("rub", noise("pink"), env([(0, 0), (120, 1), (380, 0)], "smooth"), -13, [bp(env([(0, 700), (380, 1300)]), 0.9)]),
+    ], seed=1701 + i, master=[shaper(4), rev(0.12, 0.07, 240)])
+
+
+@group("whip_swish", 2, -23)
+def _(i, k):
+    peak = 210 + 30 * i
+    air = env([(0, 0), (peak, 1), (peak + 210, 0)], "smooth")
+    return patch("", [
+        L("air", noise("pink"), air, 0, [bp(env([(0, 300), (peak, 1250 + 160 * k), (peak + 210, 380)]), 1.9)]),
+        L("lash", noise("white"), env([(60, 0), (peak + 20, 1), (peak + 130, 0)], "smooth"), -14,
+          [bp(env([(60, 1400), (peak + 20, 3900), (peak + 130, 1800)]), 2.2)]),
+        L("weight", noise("brown"), air, -6, [lp(420)]),
+    ], seed=1711 + i, master=[rev(0.18, 0.06, 260)])
+
+
+@group("whip_crack", 3, -19.5)
+def _(i, k):
+    return patch("", [
+        # The last of the lash rolling over, cut off by the crack: short, or the crack would come after the tip
+        L("rush", noise("pink"), env([(0, 0), (11, 1), (18, 0)], "exp"), -13, [bp(env([(0, 900), (16, 4200)]), 1.3)]),
+        L("snap", noise("white"), env([(0, 1), (2, 0.75), (9, 0.12), (34, 0)], "exp"), 3, [hp(900), bp(2600 + 260 * k, 0.45)], start=14),
+        L("step", {"type": "impulse"}, None, 0, [lp(5200)], start=14),
+        L("clap", noise("pink"), env([(0, 1), (14, 0.3), (60, 0)], "exp"), -4, [bp(1150 + 90 * k, 0.8)], start=14),
+        # Thrown back by whatever stands about, once
+        L("echo", noise("pink"), env([(0, 0), (6, 1), (120, 0)], "exp"), -20, [bp(1500, 0.7)], start=102 + 11 * i),
+    ], seed=1721 + i, master=[shaper(5), trans(5), rev(0.32, 0.09, 420)])
+
+
+@group("whip_hit", 3, -17)
+def _(i, k):
+    return patch("", [
+        L("rush", noise("pink"), env([(0, 0), (9, 1), (14, 0)], "exp"), -15, [bp(env([(0, 800), (14, 2800)]), 1.3)]),
+        # Leather laid flat on hide: a slap with its top off and a body under it
+        L("slap", noise("pink"), env([(0, 1), (12, 0.45), (75, 0)], "exp"), 2, [bp(980 + 80 * k, 0.75), lp(4200)], start=10),
+        L("edge", noise("white"), env([(0, 1), (10, 0)], "exp"), -7, [bp(2500, 0.8)], start=10),
+        L("body", noise("brown"), env([(0, 1), (90, 0)], "exp"), 1, [bp(260 + 20 * k, 0.8)], start=11),
+        creak("bite", 30, 110, -17, 60, 30, (300, 1100)),
+    ], seed=1731 + i, master=[shaper(6), rev(0.12, 0.05, 170)])
+
+
 only = set(sys.argv[1:])
 for name, builders in G.items():
     if only and name not in only:
