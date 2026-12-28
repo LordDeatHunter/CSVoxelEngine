@@ -115,6 +115,11 @@
       "blood": 8,
       "hunger+": 4
     },
+    "trex_windpipe": {
+      "air": 20,
+      "blood": 12,
+      "hunger": 8
+    },
     "wasp_stinger": {
       "blood": 6,
       "hunger": 6
@@ -684,11 +689,6 @@
       "metal": 16,
       "fire": 16,
       "earth": 8
-    },
-    "masters_tuyere": {
-      "metal": 16,
-      "air": 16,
-      "fire": 8
     },
     "sealed_retort": {
       "metal": 16,

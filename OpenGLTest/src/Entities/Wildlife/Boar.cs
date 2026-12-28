@@ -47,8 +47,7 @@ public sealed class Boar : Animal
     private float _anger;
     private bool _threatened;
     private bool _warning;
-    private Vector3? _wrongedFrom;
-    private IMobTarget? _offender;
+    private readonly Grudge _grudge = new();
     private float _goreCooldown;
     private float _rootIn = Roll(WildlifeConfig.BoarRootMinSeconds, WildlifeConfig.BoarRootMaxSeconds);
 
@@ -167,7 +166,7 @@ public sealed class Boar : Animal
     {
         if (IsProvoked)
         {
-            FindOffender(targets);
+            _grudge.Settle(targets);
             return true;
         }
         if (IsCalledByFood(targets)) return true;
@@ -176,15 +175,7 @@ public sealed class Boar : Animal
     }
 
     /// <inheritdoc />
-    public override IMobTarget? Quarry => IsProvoked ? _offender : null;
-
-    // Whoever stands nearest to where the wrong came from did it
-    private void FindOffender(IReadOnlyList<IMobTarget> targets)
-    {
-        if (_wrongedFrom is not { } from) return;
-        _wrongedFrom = null;
-        _offender = NearestTo(targets, from);
-    }
+    public override IMobTarget? Quarry => IsProvoked ? _grudge.Against : null;
 
     /// <inheritdoc />
     public override void TakeDamage(int amount)
@@ -197,7 +188,7 @@ public sealed class Boar : Animal
     /// <inheritdoc />
     protected override void OnWronged(Vector3 from)
     {
-        _wrongedFrom = from;
+        _grudge.Note(from);
         Provoke();
     }
 
@@ -205,7 +196,7 @@ public sealed class Boar : Animal
     protected override void OnTamed()
     {
         _anger = 0f;
-        _offender = null;
+        _grudge.Drop();
         Animation.CutAction();
     }
 
@@ -225,7 +216,7 @@ public sealed class Boar : Animal
             if (IsBolting) return AwayFrom(toward);
             if (_tuning.NoticeRangeBlocks <= 0f) return Vector3.Zero;
             // Noticing them is what angers a dire boar and a crowded moose, whoever wronged it before
-            _offender = null;
+            _grudge.Drop();
             Provoke();
             _warning = _tuning.WarnsFirst;
         }

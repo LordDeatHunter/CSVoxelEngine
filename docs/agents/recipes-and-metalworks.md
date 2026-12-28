@@ -788,9 +788,8 @@ landing on a **bellows** at one of its tuyeres) -> `bloom` -> blooms stacked on 
 smithing hammer's right-click and hammered out with its left (**the forge**, below) -> the part or armor + `slag`. There
 is no wrought iron: the bloom is the forge metal.
 - **The bloomery** (`bloomery` / `bloomery_part`, a 2x2x2 `multiblock` built from `bloomery_bricks` (fire bricks and
-  cobblestone) around a found `masters_tuyere` (its `multiblock.fitting`, right-clicked into the finished cube, given back
-  when the bloomery breaks; jungle stalkers carry one in about eight kills and a jungle cave's mining camp more often than
-  not, see "Multiblocks" in `content-blocks-items.md`); a stepped shaft with a tapping arch in front and an open throat on top, whose arch, throat and
+  cobblestone) around a `trex_windpipe` (its `multiblock.fitting`, right-clicked into the finished cube, given back
+  when the bloomery breaks; every T-rex drops one and nothing else does, see "Multiblocks" in `content-blocks-items.md`); a stepped shaft with a tapping arch in front and an open throat on top, whose arch, throat and
   prop spots are `BloomeryLayout`, mirroring `models/block/bloomery.json`) is declared by a
   `bloomery` object on the anchor block: `{"oreCap", "fuelCap", "ore", "bloom", "tuyeres"}` (`BloomeryProfile`, parsed by
   `BlockSchemaParser.ParseBloomery`, `BlockType.Bloomery`; the two names resolve to ids at load and a missing or unknown

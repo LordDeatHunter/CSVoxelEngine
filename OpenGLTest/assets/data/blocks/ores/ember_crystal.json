@@ -7,5 +7,7 @@
   "emissive": 1.2,
   "sfx": "hit_glass",
   "hardness": 2,
-  "light": { "emission": 15, "color": [255, 90, 40], "natural": true }
+  "light": { "emission": 15, "color": [255, 90, 40], "natural": true },
+  // Burns the feet of a player standing on it, a second (Player/HotGround.cs)
+  "hotGround": 2
 }

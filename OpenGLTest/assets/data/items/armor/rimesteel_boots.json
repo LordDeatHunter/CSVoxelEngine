@@ -5,5 +5,5 @@
   "name": "Rimesteel Boots",
   "texture": "assets/textures/items/armor/rimesteel_boots.png",
   "rarity": "uncommon",
-  "equip": { "slot": "feet", "armor": 6, "set": "rimesteel", "visible": true, "cooling": 0.1 }
+  "equip": { "slot": "feet", "armor": 6, "set": "rimesteel", "visible": true, "heatproof": 1, "cooling": 0.1 }
 }

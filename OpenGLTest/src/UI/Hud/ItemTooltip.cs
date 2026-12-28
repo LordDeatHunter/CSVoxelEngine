@@ -166,7 +166,7 @@ public static class ItemTooltip
         if (gear.Info.Immune.Count > 0)
             lines.Add("Immune: " + string.Join(", ", gear.Info.Immune));
         lines.AddRange(GearText.ClimateLines(gear.Info.Climate));
-        if (gear.Info.Heatproof > 0f) lines.Add(GearText.HeatproofLine(gear.Info.Heatproof));
+        if (gear.Info.Heatproof > 0f) lines.Add(GearText.HeatproofLine(gear.Info.Slot, gear.Info.Heatproof));
         lines.AddRange(GearText.FistLines(gear.Info.Fists));
         lines.AddRange(GearText.GrappleLines(gear.Info.Grapple));
         lines.AddRange(GearText.GlideLines(gear.Info.Glide));

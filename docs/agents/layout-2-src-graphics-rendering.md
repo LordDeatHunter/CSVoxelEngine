@@ -634,6 +634,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   world effects (steam puffs, lava vents, spring steam, torch flames, bubbles,
                                #   water splashes, blast shake)
       FrostMobEffects.cs       # the yeti's cosmetics off its mirrored attacks: slam chips and shake, roar breath, boulder burst
+      BearEffects.cs           # the chips and the shake of a bear's slam, off what its body reports on either side
       TRexEffects.cs           # the T-rex's steps, dust, shakes, breath, voice and bursting stones, off what its body reports on either side
       RaptorEffects.cs         # the crumbs a galeraptor's rock sheds onto the spot it is aimed at, off its mirrored phase, and its bursting sound
       ProjectileEnds.cs        # the projectiles of one item that left the draw list since the last look (a boulder that burst)
@@ -773,6 +774,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   collision and the falling-cube shove in BodyCollision.cs, the DDA walk in
                                #   Interaction/BlockRaycaster.cs
       CameraMode.cs            # F5 camera modes, FirstPerson -> Shoulder -> Orbit
+      BurnClock.cs             # a steady burn into whole points of damage, one blow a second (HotCarry, HotGround)
+      HotGround.cs             # what standing on a hot block (magma, ember crystal) burns off the feet
       HotCarry.cs              # what hot metal and full crucibles on the hotbar burn off their carrier
       DeathMessages.cs         # the death line from the blow PlayerHealth recorded
       FallTracker.cs           # GL-free fall-damage rule: peak/grounded chain fed one feet height at a time

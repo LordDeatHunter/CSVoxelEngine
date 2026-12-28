@@ -1,0 +1,10 @@
+{
+  // Tyrant's Windpipe: the blast pipe a bloomery is built around (blocks/machines/bloomery.json "multiblock.fitting"):
+  // right-click a finished 2x2x2 cube of bloomery bricks with it and the bricks become the bloomery; breaking the
+  // bloomery gives it back. Every T-rex drops one (loot/trex.json) and nothing else does. Placeholder sprite (USER_TODO.md).
+  "name": "Tyrant's Windpipe",
+  "description": "Fit it into a finished 2x2x2 cube of bloomery bricks to build a bloomery. Breaking the bloomery returns it.",
+  "lore": "It carried a roar that shook the caves. Set in brick, it carries a blast no clay pipe would survive.",
+  "texture": "assets/textures/items/mob_drops/trex_windpipe.png",
+  "rarity": "rare"
+}
