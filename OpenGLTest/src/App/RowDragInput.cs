@@ -52,7 +52,7 @@ internal sealed class RowDragInput(
             inventoryView.Drag = new RowDrag(item.Id, item.Instance?.InstanceId ?? 0, canvas, fromChestSlot: chestSlot);
             return;
         }
-        var creative = world.Camera.IsCreative;
+        var creative = panel.BrowseCreative;
         if (panel.EntryAt(window, world.Inventory, creative) is not { } entry) return;
         if (creative && panel.IsOnCatalogButton(window, world.Inventory)) return;
         inventoryView.Drag = new RowDrag(entry.Id, entry.ToolInstance, canvas);
@@ -173,8 +173,8 @@ internal sealed class RowDragInput(
     }
 
     // A hotbar slot dragged off the slot it shows: onto another hotbar slot it moves there, onto the open chest's card it
-    // deposits (a creative player's deposit is refused, as a row click's is), anywhere else on the [E] panel it empties
-    // the slot (the item stays in its pool), and outside all of them nothing changes.
+    // deposits, anywhere else on the [E] panel it empties the slot (the item stays in its pool), and outside all of them
+    // nothing changes.
     private void DropHotbarSlot(World world, int from, Vector2 window)
     {
         var inventory = world.Inventory;
@@ -189,7 +189,6 @@ internal sealed class RowDragInput(
         var screen = renderManager.Ui.ScreenSize;
         if (panel.Chest.IsOpen && ChestCardLayout.Contains(canvas, screen))
         {
-            if (DepositRefused(world)) return;
             var instance = inventory.ToolInstanceAt(from);
             if (instance != 0) panel.Chest.DepositInstance(instance);
             else panel.Chest.DepositStack(inventory.IdAt(from), 0);
@@ -230,16 +229,12 @@ internal sealed class RowDragInput(
             panel.Chest.Withdraw(world, slot, 0);
     }
 
-    // A creative player's chest deposit is refused (it owns everything); a lantern still takes the fuel it is given
-    private bool DepositRefused(World world) => world.Camera.IsCreative && world.ChestPanel.LanternInstance == null;
-
-    // A listed row dropped on the open chest's card deposits what it names, as a click with shift would; a creative
-    // player's deposit is refused, as a row click's is, and a stackable the player does not hold moves nothing
+    // A listed row dropped on the open chest's card deposits what it names, as a click with shift would; in survival a
+    // stackable the player does not hold moves nothing
     private void DepositListedRow(World world, RowDrag drag)
     {
-        if (DepositRefused(world)) return;
         if (drag.ToolInstance != 0) panel.Chest.DepositInstance(drag.ToolInstance);
-        else if (world.Inventory.CountFor(drag.Id) > 0 && !Inventory.IsInstanceKind(drag.Id))
+        else if (panel.BrowseCreative || world.Inventory.CountFor(drag.Id) > 0 && !Inventory.IsInstanceKind(drag.Id))
             panel.Chest.DepositStack(drag.Id, 0);
     }
 

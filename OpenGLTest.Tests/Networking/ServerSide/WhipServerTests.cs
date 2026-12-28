@@ -86,6 +86,21 @@ public sealed class WhipServerTests : IDisposable
     }
 
     [Fact]
+    public void OverTheShoulderALashStrikesWhatTheCrosshairRestsOnAndIsDrawnToItsSkin()
+    {
+        var eye = _player.Position;
+        var camera = eye - Aim * 3.5f + new Vector3(0f, 0.7f, 0f) + Vector3.Cross(Aim, Vector3.UnitY) * 0.9f;
+        var view = Vector3.Normalize(_near.Position - camera);
+        var chunks = _server.World.GetChunkManager();
+
+        var way = WhipAim.WayTo(_server.World.Mobs, eye, camera, view, _whip.Range, chunks, null);
+        var end = WhipAim.Find(_server.World.Mobs, eye, way, _whip.Range, chunks, null);
+
+        Assert.Same(_near, end.Mob);
+        Assert.True(Vector3.Distance(eye, end.Tip) < Vector3.Distance(eye, _near.Position));
+    }
+
+    [Fact]
     public void LettingGoInTheWindUpCancelsAndHoldingOnStrikesByItself()
     {
         const float dt = 1f / 64f;

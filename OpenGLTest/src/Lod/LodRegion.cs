@@ -194,6 +194,12 @@ public class LodRegion : IDisposable
         }
     }
 
+    /// <summary>Whether <paramref name="pool"/> holds both meshes of <paramref name="data"/>, after growing if it must
+    /// (<see cref="ChunkGeometryPool.TryMakeRoom"/>); without a pool the constructor says what is wrong.</summary>
+    internal static bool TryMakeRoom(ChunkGeometryPool? pool, LodMeshData data) =>
+        pool == null || pool.TryMakeRoom((ChunkGeometryPool.UnitsFor(data.Vertices.Count)
+            + ChunkGeometryPool.UnitsFor(data.WaterVertices.Count)) * ChunkGeometryPool.VerticesPerUnit);
+
     /// <summary>
     /// Publishes the runs that draw from now on. A change alters the far shadow caster set with no upload, so it
     /// bumps the pool's <see cref="ChunkGeometryPool.ContentVersion"/>. Main thread only.

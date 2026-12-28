@@ -1,7 +1,7 @@
 {
   // In profile, its head to the west and head and tail far past the plinth. A save counts the parts by their place here: a new one goes last.
   "saveId": 4,
-  "name": "T-Rex",
+  "name": "Tyrannosaurus Rex",
   "pedestal": "block/large_pedestal",
   "model": "trex_skeleton",
   "at": [3.85, 0.625, 2.0],

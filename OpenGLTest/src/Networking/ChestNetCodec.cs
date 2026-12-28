@@ -49,10 +49,13 @@ public static class ChestNetCodec
         writer.Write((byte)move.Kind);
         writer.Write(move.Slot);
         // A deposited stack names a content id; an instance id is the server's own number
-        if (move.Kind == ChestMoveKind.DepositStack) writer.WriteId((ushort)move.Id);
+        if (NamesContent(move.Kind)) writer.WriteId((ushort)move.Id);
         else writer.Write(move.Id);
         writer.Write(move.Count);
     }
+
+    // Whether a move's id is a content id, which the wire maps, rather than an instance id or a hotbar slot
+    private static bool NamesContent(ChestMoveKind kind) => kind is ChestMoveKind.DepositStack or ChestMoveKind.CreativeDeposit;
 
     /// <summary>Reads a <see cref="NetMessage.ChestMove"/>; an unknown kind is a malformed frame.</summary>
     public static ChestMove ReadMove(PacketReader reader)
@@ -60,7 +63,7 @@ public static class ChestNetCodec
         var kind = (ChestMoveKind)reader.ReadByte();
         if (!System.Enum.IsDefined(kind)) throw new InvalidDataException($"unknown chest move {(byte)kind}");
         var slot = reader.ReadInt();
-        var id = kind == ChestMoveKind.DepositStack ? reader.ReadId() : reader.ReadInt();
+        var id = NamesContent(kind) ? reader.ReadId() : reader.ReadInt();
         var count = reader.ReadInt();
         // A count is only ever cut down by what is there (a slot, the player's pool, the room on the other side), which
         // the move's own rules judge; a deposit from a pool may ask for more than one chest stack

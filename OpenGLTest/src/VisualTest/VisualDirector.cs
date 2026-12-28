@@ -724,6 +724,12 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "panelinput":
+                RunUi("panelinput", u => u.PanelInput(step.Action!, step.Mode, step.Row - 1));
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} panel input {step.Action} {step.Mode}");
+                Advance();
+                break;
+
             case "chestfill":
             {
                 var cell = step.Pos!.Value;

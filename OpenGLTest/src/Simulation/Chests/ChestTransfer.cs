@@ -27,6 +27,20 @@ public static class ChestTransfer
     }
 
     /// <summary>
+    /// Puts <paramref name="count"/> units of any item into the chest for a creative player: what it holds of a stackable
+    /// goes first and the rest is made, while a tool or piece of gear is always a new one. What does not fit is neither
+    /// made nor taken. Returns how many went in.
+    /// </summary>
+    public static int CreativeDeposit(Inventory inventory, ChestState chest, ushort id, int count)
+    {
+        if (count <= 0 || Inventory.CategoryOf(id) == null) return 0;
+        var placed = Place(chest, id, count);
+        var owned = Inventory.IsInstanceKind(id) ? 0 : Math.Min(placed, inventory.CountFor(id));
+        if (owned > 0) inventory.Remove(id, owned);
+        return placed;
+    }
+
+    /// <summary>
     /// Moves one inventory instance into an empty chest slot, components and all (a worn piece of gear comes off
     /// first). False when the player does not hold it or the chest is full.
     /// </summary>

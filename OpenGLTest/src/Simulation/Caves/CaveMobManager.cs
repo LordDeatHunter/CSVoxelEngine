@@ -561,13 +561,17 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                 out var biome))
             return;
 
-        // The insects' home is the spiders' as much as a den is, and as strong as its place in the progression
+        // Round somebody in the insects' home only its own floors count, or the caves beside it would send their spiders in
         var atHome = InsectHome.Contains(x, groundY + 1, z);
-        var inDen = atHome || InDen?.Invoke(new Vector3(x + 0.5f, groundY + 1.5f, z + 0.5f)) == true;
+        var (ex, ey, ez) = eye.BlockCell();
+        if (!atHome && InsectHome.Contains(ex, ey, ez)) return;
+
+        var inDen = InDen?.Invoke(new Vector3(x + 0.5f, groundY + 1.5f, z + 0.5f)) == true;
         var kind = CaveSpawnRules.KindFor(biome, Random.Shared.NextSingle(), spiders, scorpions, inDen);
         if (kind == null) return;
 
         var tier = CaveDifficulty.TierAt(groundY + 1);
+        // What comes in the insects' home is as strong as its place in the progression
         if (atHome) tier = Math.Max(tier, WaspConfig.HomeCaveTier);
         if (SpawnOnFloor(kind, x, groundY, z, tier) == null) return;
 

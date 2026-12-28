@@ -385,16 +385,22 @@ hold; `WhipAttack`, its driver, a component of `LeftClickAction`). A switched it
 flight keeps the hotbar on the whip, and winding up walks at a charging blade's pace. A whip mines nothing and cuts no plants.
 - **One target** (`WhipAim`, one rule for the blow, the prediction, the server and what watchers see): the nearest mob the
   aim meets within the whip's range, up to `AimMargin` beside its body, with nothing between the eye and it. A block on the
-  aim ends the lash. The blow is an ordinary melee one (`World.WhipFor` through `StrikeMob`: guards, armor, parts, `onHit`) with
+  aim ends the lash. The local player's aim is the way from the eye to what the crosshair rests on (`WhipAim.WayTo`): a
+  shoulder camera's own way, sent from the head, would pass beside the mob under the crosshair. `WhipEnd.Tip`, where the lash
+  is drawn to, is on the struck body's skin (with nothing met,
+  `MissSink` under the aim: on the crosshair it would seem to touch what stands out of range), and the tip's model ends there (`WhipProfile.TipLength`), so nothing of a lash is
+  drawn past the range. The blow is an ordinary melee one (`World.WhipFor` through `StrikeMob`: guards, armor, parts, `onHit`) with
   `ShoveShare` of a punch's shove.
 - **The look**: `WhipPose` is the body's clock (carried, raised, lashing, returning), read by `PlayerModel` as a
-  `BladeSwingFrame` like any swing. `WhipGuide` gives the lash's curve for it: loops hung from the fist, a trail that follows
+  `BladeSwingFrame` like any swing. `WhipGuide` gives the lash's curve for it: loops hung from the fist (in first
+  person, where the fist is out of view, smaller ones from the handle's upper end: `WhipHold.FirstPerson`), a trail that follows
   the handle round behind, a bend that rolls from the handle to the tip and lies on the lash's end at the crack, then a sag
   gathered back in. `WhipChain` leads one point per segment end along it on springs, stiff at the handle and slack at the
   tip, over the ground and clear of the holder's head. `WhipShape` lays the item's segment, knot and tip models along the
   points, thinner toward the tip, and `WhipPass` draws them (the local one's shadow too). `WhipLashes` holds every player's
   lash with its creak, swish, crack or thud, pitched by `soundPitch`.
-- DevStudio's `whip` and `whip cancel` modes, `visual-examples/whips.json`, `WhipServerTests`.
+- DevStudio's `whip` and `whip cancel` modes, `visual-examples/whips.json` and `whip-reach.json` (a dummy inside and one outside the
+  range), `WhipServerTests`, `WhipReachTests`.
 
 **A blade that slays** (an item's `slays`, the creative-only `death_scythe`): `StrikeMob` calls `Mob.Slay` (what `/killmobs`
 runs) in place of `TakeDamage`, so no guard, armor, ward, sleep, phase threshold or second pool counts, no slime splits, and the
@@ -820,8 +826,8 @@ take a new species from it instead of naming it; adding one means a class (or a 
   `visual-examples/giant-wasps.json` (`VOXEL_TIME=147`, a flat test world) films all of it.
 - **The insects' home** (`WorldGen/InsectHome.Contains`): the one predicate for "is this cell in the underground jungle".
   It asks the land itself (`UnderJungleLand.Contains`). Where it is true, most
-  underground wildlife turns are a centipede's or a dragonfly's (`InsectSpawns`), the cave spawner treats the floor like a
-  spider den's (`CaveMobManager.UpdateSpawning`, at least cave tier `HomeCaveTier`), nests hang from ceilings and crowns
+  underground wildlife turns are a centipede's or a dragonfly's (`InsectSpawns`), a cave mob is of at least
+  cave tier `HomeCaveTier` (`CaveMobManager.UpdateSpawning`; spiders are rare and rats absent, see "Dinosaurs" in `realm-mobs.md`), nests hang from ceilings and crowns
   (`WaspNestPlacement`, a pure function of the chunk that never leaves it), and the danger tier is `HomeDangerTier`, beside the
   sandworm. On the surface the centipede is a rare find (`CentipedeSpawnWeight`).
 - **Deer** (`Deer`): watches a player inside `DeerAlertRangeBlocks` (its `alert` clip once), bolts from one inside
