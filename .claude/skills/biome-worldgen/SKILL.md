@@ -17,7 +17,7 @@ description: Rules and checklist for changing CSVoxelEngine biome, climate, terr
 - Climate is read only through `BiomeClassifier.SampleClimate` (the one warped sample). Never warp anywhere else, and never warp `ContinentNoise` for climate (it re-lays every coast).
 - Hashed sites go through `TerrainSites` + a `GenerationalCache` verdict; acceptance tests must never read the function they feed (`LandHeight`), or they recurse. Cache factories are static non-capturing delegates; only pure-of-key values live in the cache.
 - Price each phase with the `perf-capture` skill: `LandHeight` and `BiomeWeights` run per column cell and per tree candidate. Record the numbers in `plans/PERF.md`, not in BIOMEGEN.
-- One phase per prompt (plan-and-implement workflow), ending with a green Release build and test run, new shots in `visual-examples/terrain-shape.json` or `biomes.json`, and BIOMEGEN §4/§6/§7/§9/§11 plus AGENTS.md "Biomes" updated.
+- One phase per prompt, ending with a green Release build and test run, new shots in `visual-examples/terrain-shape.json` or `biomes.json`, and BIOMEGEN §4/§6/§7/§9/§11 plus AGENTS.md "Biomes" updated.
 
 ## Traps
 

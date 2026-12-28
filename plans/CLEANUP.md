@@ -67,8 +67,6 @@ never touch it.
 ### 5. Small doc and code follow-ups
 
 Docs and build:
-- [ ] `.claude/workflows/plan-and-implement.js` has a stale REPO preamble (`~/.dotnet/dotnet.exe`,
-  `OpenGLTest.sln`); it is the user's file.
 - [ ] Stale comments still unchecked: `ChunkManager.cs` prose naming the scheduler's and
   `PlayerPlacedIndex`'s private fields, `LodManager.cs` (~73, 211-212).
 - [ ] Spot-check `InventoryPanelInput.cs` for mojibake from its cp1252 -> UTF-8 re-encode.
