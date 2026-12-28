@@ -243,6 +243,9 @@ internal sealed class BlockEditor
         if (!_clientMode && BlockIdAt(blockPos) == 0 && BlockType.ById[brokenId]?.Hatch is { } hatch)
             _world.Dens?.Hatch(blockPos, hatch);
 
+        // A broken nest's wasps come out after whoever broke it; a client is sent them
+        if (!_clientMode && BlockIdAt(blockPos) == 0) _world.WaspNests?.Hit(blockPos, brokenId, player.Eye);
+
         // Mined earth now and then turns up a worm (a block whose file says `worms`); a client turns up nothing, the
         // server's worm reaches it as a mob
         if (!_clientMode && BlockIdAt(blockPos) == 0 && BlockType.ById[brokenId] is { Worms: true })

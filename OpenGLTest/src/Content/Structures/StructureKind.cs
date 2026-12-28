@@ -30,5 +30,9 @@ public enum StructureKind
     Citadel,
 
     /// <summary>A building of the vanished sky people (<c>SkyHomes</c>), its way in on the south side; never a ruin.</summary>
-    SkyHome
+    SkyHome,
+
+    /// <summary>A paper wasp nest (<c>WaspNestPlacement</c>), hung by its top layer, its opening on the north side; never a
+    /// ruin.</summary>
+    Nest
 }

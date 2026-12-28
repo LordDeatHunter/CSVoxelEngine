@@ -12,7 +12,7 @@ internal static class TestInventory
 {
     /// <summary>How many of every placeable block <see cref="Stocked"/> holds: small enough that every block fits in
     /// the shared block pool (<see cref="Inventory.BlockCapacity"/>) with room left for crafted results. Even, since tests spend it in pairs.</summary>
-    internal const int StartingStock = 6;
+    internal const int StartingStock = 4;
 
     private const int MaterialStock = 50;
 

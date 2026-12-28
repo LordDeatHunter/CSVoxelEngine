@@ -1,0 +1,18 @@
+{
+  // The opening of a large nest (structures/wasp_nest_*.json), the block its giant wasps live in (waspNest, WaspNests).
+  // Worldgen only. Placeholder art (tools/generate-wasp-art.py, USER_TODO.md).
+  "name": "Wasp Nest",
+  "model": { "parent": "block/wasp_nest_mouth" },
+  "facing": "horizontal",
+  "waspNest": 5,
+  "hardness": 2.5,
+  "solid": true,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "flammable": true,
+  "loot": "wasp_nest_wall",
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass"
+}

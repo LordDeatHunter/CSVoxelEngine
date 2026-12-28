@@ -226,6 +226,32 @@
       "hunger": 8,
       "air": 4
     },
+    "wasp_nest": {
+      "growth": 6,
+      "hunger": 6,
+      "air": 4
+    },
+    "wasp_nest_mouth": {
+      "growth": 6,
+      "hunger": 6,
+      "air": 4
+    },
+    "wasp_nest_wall": {
+      "growth": 6,
+      "echo": 2
+    },
+    "wasp_nest_neck": {
+      "growth": 6,
+      "echo": 2
+    },
+    "wasp_nest_tip": {
+      "growth": 6,
+      "echo": 2
+    },
+    "wasp_comb": {
+      "growth": 10,
+      "light": 4
+    },
     "spider_egg_sac": {
       "hunger": 12,
       "growth": 8,

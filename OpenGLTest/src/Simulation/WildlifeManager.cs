@@ -253,6 +253,16 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         return scarab;
     }
 
+    /// <summary>A wasp coming out of its nest at <paramref name="at"/>: while the wildlife budget has room, or past it when
+    /// the nest is angry (<paramref name="forced"/>). Null when none may.</summary>
+    internal GiantWasp? LetOutWasp(Vector3 at, bool forced)
+    {
+        if (!forced && !Caps.AllowsWildlifeSpawn) return null;
+        var wasp = SpawnNaturally(GiantWasp.EntityName, at) as GiantWasp;
+        wasp?.ApplyRegionDanger(Random.Shared);
+        return wasp;
+    }
+
     private Vector2 _wind;
     private bool _stormy;
 
@@ -514,7 +524,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             if (target.IsImmune || !mob.StrikeReaches(target.Eye)) continue;
             if (!Hit(target, mob.DangerDamage(mob.StrikeDamage), HitKind.Melee, mob.Position, mob.StrikeKnockbackSpeed, mob.StrikeKnockbackLift,
                 mob.LabelName)) continue;
-            if (mob.StrikeEffect is { } effect) StatusEffects.Apply(target, effect, 1f);
+            if (mob.StrikeEffect is { } effect) StatusEffects.Apply(target, effect, mob.StrikeEffectScale);
             RegionDanger.OnHit(mob, target);
         }
     }
@@ -592,6 +602,11 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         if (Random.Shared.NextSingle() < WildlifeConfig.WispSpawnChance && TrySpawnWisp(chunks, target)) return;
         if (MobSpawner.TargetUnderground(chunks, target.Eye))
         {
+            if (InsectSpawns.TakeTurn(chunks, target, Mobs) is { } insect)
+            {
+                Place(chunks, insect.Kind, insect.X, insect.GroundY, insect.Z);
+                return;
+            }
             // Underground the turn is the giant scarabs' in the desert's caves, else the rats', when it is anybody's
             if (GiantScarabSpawns.TakesCaveTurn(Random.Shared.NextSingle()) && TrySpawnCaveScarab(chunks, target)) return;
             if (Random.Shared.NextSingle() < WildlifeConfig.RatSpawnChance) TrySpawnRats(chunks, target);

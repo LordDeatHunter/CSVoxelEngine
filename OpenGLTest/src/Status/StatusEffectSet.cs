@@ -222,9 +222,11 @@ public sealed class StatusEffectSet
         Math.Min(a.NoticeFactor, b.NoticeFactor),
         a.Light || b.Light,
         a.ShocksAttacker || b.ShocksAttacker,
-        a.HealStillSeconds <= 0f ? b.HealStillSeconds
-        : b.HealStillSeconds <= 0f ? a.HealStillSeconds
-        : Math.Min(a.HealStillSeconds, b.HealStillSeconds));
+        FasterPace(a.HealStillSeconds, b.HealStillSeconds),
+        FasterPace(a.HealSeconds, b.HealSeconds));
+
+    // The shorter of two seconds-per-point paces, 0 being none
+    private static float FasterPace(float a, float b) => a <= 0f ? b : b <= 0f ? a : Math.Min(a, b);
 
     private void EnsureArrays()
     {

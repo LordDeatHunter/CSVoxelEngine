@@ -1,0 +1,11 @@
+{
+  // Honey sweetens a second cup out of the same bundle of tea
+  "result": "item/cloud_tea",
+  "station": "block/kettle_hearth",
+  "count": 2,
+  "ingredients": [
+    { "item": "item/dried_tea", "count": 1 },
+    { "item": "item/wasp_honey", "count": 1 },
+    { "item": "item/tea_cup", "count": 2 }
+  ]
+}

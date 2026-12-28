@@ -717,6 +717,8 @@ internal sealed class LeftClickAction
             }
 
             _breakDamage += _breakPower;
+            // The server hears of a client's blows itself (SharedBreaks)
+            if (!_clientMode) _world.WaspNests?.Hit(_breakingBlockPosition, _breakingBlockId, Camera.Position);
 
             var breaks = _breakDamage >= _breakHardness;
             if (!breaks)

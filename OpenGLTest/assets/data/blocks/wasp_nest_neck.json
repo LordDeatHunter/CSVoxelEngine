@@ -1,0 +1,23 @@
+{
+  // What a large nest hangs by, under a ceiling or a branch. Worldgen only. Placeholder art (tools/generate-wasp-art.py, USER_TODO.md).
+  "name": "Wasp Nest",
+  "model": { "parent": "block/wasp_nest_neck" },
+  "waspNest": 0,
+  "hardness": 2.5,
+  "solid": true,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "support": "above",
+  "flammable": true,
+  "loot": "wasp_nest_wall",
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass",
+  "hitbox": [
+    { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.21875, 0.9375] },
+    { "min": [0.21875, 0.21875, 0.21875], "max": [0.78125, 0.5, 0.78125] },
+    { "min": [0.34375, 0.5, 0.34375], "max": [0.65625, 1, 0.65625] }
+  ]
+}

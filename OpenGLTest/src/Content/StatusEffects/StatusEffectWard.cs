@@ -17,9 +17,10 @@ namespace VoxelEngine.Content.StatusEffects;
 /// <param name="Light">Whether the body sheds light in the effect's tint.</param>
 /// <param name="ShocksAttacker">Whether the next mob whose blow lands is shocked, which ends the effect.</param>
 /// <param name="HealStillSeconds">Seconds standing still per point of health restored; 0 for none.</param>
+/// <param name="HealSeconds">Seconds per point of health restored, moving or not; 0 for none.</param>
 public sealed record StatusEffectWard(float DamageFactor = 1f, float KnockbackFactor = 1f, float JumpFactor = 1f,
     float GravityFactor = 1f, float SpeedFactor = 1f, float NoticeFactor = 1f, bool Light = false,
-    bool ShocksAttacker = false, float HealStillSeconds = 0f)
+    bool ShocksAttacker = false, float HealStillSeconds = 0f, float HealSeconds = 0f)
 {
     /// <summary>The ward of an effect with none: every field neutral.</summary>
     public static StatusEffectWard None { get; } = new();

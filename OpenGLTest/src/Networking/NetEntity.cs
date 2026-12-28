@@ -99,6 +99,7 @@ public enum NetEntityKind : byte
     ShrineFox = 197,
     Buffalo = 198,
     Cow = 199,
+    GiantWasp = 200,
 
     // The crawlers
     Spider = 64,

@@ -28,6 +28,13 @@ Half of a wooden ship, bow or stern, run aground on a wide [beach](/game/biomes#
 A chest in its hold keeps the cargo: a few copper, tin or lead ingots, treated wood, rope and food, now and then an iron plate, a ring or a
 [tower map](/game/items/tower_map).
 
+## Wasp nests
+
+Gray-brown paper hung under a ceiling or a great crown, with a dark way in. Its [wasps](/game/mobs/giant_wasp) leave you
+be until you hit the nest, break it or linger beside it; then all of them come, sting and chase you a good way before they
+go home. A lit campfire a few blocks under the nest keeps them calm. Broken, it gives paper and
+[wasp honey](/game/items/wasp_honey), which heals for a good while.
+
 ## Spider dens
 
 Caves hung with thick webs and full of [spiders](/game/mobs/spider). The egg sacs hatch

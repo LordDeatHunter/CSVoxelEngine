@@ -372,6 +372,9 @@ public class World
     /// <summary>The training dummies the players set up; a client's are mirrors.</summary>
     internal TrainingDummies Dummies { get; }
 
+    /// <summary>The paper nests' wasps (authoritative worlds with wildlife only).</summary>
+    internal Simulation.Nests.WaspNests? WaspNests { get; }
+
     /// <summary>The igloos' yetis (authoritative worlds with wildlife only).</summary>
     internal IglooDwellers? Igloos { get; }
 
@@ -903,7 +906,11 @@ public class World
                 _caveMobs.InDen = static point => SpiderDenSites.TryFindAt(point, out _);
             }
             if (_wildlife is { } wildlife && !clientMode)
+            {
                 Igloos = new IglooDwellers(at => wildlife.Spawn(Yeti.EntityName, at), () => wildlife.Mobs);
+                WaspNests = new Simulation.Nests.WaspNests(wildlife.LetOutWasp, () => wildlife.Mobs,
+                    (x, y, z) => _campfires.IsLit(x, y, z) || Fires.IsBurning(x, y, z));
+            }
             if (ForestEntManager is { } ents && !clientMode) EntGrove = new EntGrove(ents);
             if (!clientMode) DungeonReadouts = Simulation.Dungeons.Readouts.DungeonReadouts.Of(this, _caveMobs);
             if (!serverMode) DungeonHud = new Effects.Dungeons.DungeonHud(Camera, DungeonReadouts);

@@ -1,0 +1,12 @@
+{
+  // The comb in the middle of a large nest, full of honey (waspNest 0, WaspNests). Worldgen only. Placeholder art (tools/generate-wasp-art.py, USER_TODO.md).
+  "name": "Wasp Comb",
+  "model": { "parent": "block/cube_all", "textures": { "all": "wasp_comb" } },
+  "waspNest": 0,
+  "hardness": 1.5,
+  "hasItem": false,
+  "flammable": true,
+  "loot": "wasp_comb",
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass"
+}

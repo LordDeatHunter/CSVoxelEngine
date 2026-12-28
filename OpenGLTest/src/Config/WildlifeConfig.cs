@@ -495,7 +495,8 @@ public static class WildlifeConfig
     // with the chest within CentipedeBiteReach of the head for CentipedeBiteDamage and venom, every
     // CentipedeBiteCooldownSeconds. The simulated body is its head, a cube of CentipedeBodySize that crawls over
     // floors, walls and ceilings like a spider's (CrawlDrive).
-    public const float CentipedeSpawnWeight = 2.5f;
+    // Rare on the surface: its home is the underground jungle (InsectSpawns).
+    public const float CentipedeSpawnWeight = 0.3f;
     public const float CentipedeBodySize = 0.7f;
     public const float CentipedeShoveSpeed = 2f;
     public const float CentipedeWalkSpeed = 3.6f;

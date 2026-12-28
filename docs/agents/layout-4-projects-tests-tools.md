@@ -385,6 +385,8 @@ tools/                                # asset generators: models, animation clip
   generate-magnifying-glass-art.py    # placeholder magnifying glass icon; USER_TODO.md; --check
   generate-beach-art.py               # placeholder beach tiles (coconut palm, shells, starfish, driftwood, seaweed, frond,
                                       #   grass, oats) and coconut icons; USER_TODO.md
+  generate-wasp-art.py                # the giant wasp's model and clips, its drops', paper's and honey's icons, the nest tiles and
+                                      #   the four shaped nest block models, the honeyed icon; USER_TODO.md
   generate-date-art.py                # placeholder date icon and hanging_dates cross tile (7 browns, 4 oranges); USER_TODO.md; --check
   generate-tamed-map-icon.py          # placeholder tamed animal map icon (ui/map/tamed.png, a paw print); USER_TODO.md; --check
   generate-water-wheel-model.py       # the water wheel's 3x3 model (two rims, spokes, paddles) from existing tiles

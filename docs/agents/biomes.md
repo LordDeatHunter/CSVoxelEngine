@@ -55,7 +55,7 @@ grass-tuft gate; its floor is **mud** (`JungleMud`, seed offset 188, `JungleMudF
 (`WorldFeatureConfig.DynamicJungleCoverDensity` of its columns grow cover, the jungle's `DynamicGroundCover` row leaning to
 tall ferns and bushes) and `JungleBushGenerator` plants a bush at `JungleBushChance` of its eight-block sites. The dragonfly's
 haunt widens to the whole jungle (`WildlifeSpawnRule.AnywhereBiomes`). The grass and foliage tint already read the climate's warm,
-wet corner, so the jungle needed no palette row of its own. Its animals are the corpse bloom and the giant centipede (jungle-only wildlife species, see "Corpse Bloom" and "Giant
+wet corner, so the jungle needed no palette row of its own. Its animals are the corpse bloom and, rarely, the giant centipede (whose home is the underground jungle, see "The insects' home" in `entities.md`; both jungle-only wildlife species, see "Corpse Bloom" and "Giant
 Centipede" in `entities.md`) beside the dragonfly; the centipede's physical body is `P-63`.
 Framed in `visual-examples/jungle.json` (aerial canopy, canopy level, floor with vines, up the trunks, a bloom and a centipede; seed 1337 grows a natural giant at (4004, 811), ground y 32).
 

@@ -109,6 +109,22 @@
       "earth+": 4,
       "hunger+": 4
     },
+    "wasp_stinger": {
+      "blood": 6,
+      "hunger": 6
+    },
+    "wasp_wing": {
+      "air": 8,
+      "mirror": 4
+    },
+    "wasp_paper": {
+      "growth": 4,
+      "echo": 2
+    },
+    "wasp_honey": {
+      "growth": 8,
+      "light": 4
+    },
     "scorpion_stinger": {
       "blood": 8,
       "fire": 4,

@@ -574,6 +574,9 @@ public abstract class Animal : RealmMob
     /// <summary>The status effect (by name) a landed attack gives its target, or null for none.</summary>
     public virtual string? StrikeEffect => null;
 
+    /// <summary>How long that effect lasts, as a share of its own time.</summary>
+    public virtual float StrikeEffectScale => 1f;
+
     /// <summary>The horizontal shove a landed attack gives its target.</summary>
     public virtual float StrikeKnockbackSpeed => 0f;
 

@@ -1,0 +1,27 @@
+{
+  // A small paper nest hanging under a ceiling or a branch, its opening on the front (WaspNests): waspNest is how many giant
+  // wasps live in it. Worldgen only. Placeholder art (tools/generate-wasp-art.py, USER_TODO.md).
+  "name": "Wasp Nest",
+  "model": { "parent": "block/wasp_nest" },
+  "facing": "horizontal",
+  "waspNest": 2,
+  "hardness": 2.5,
+  "solid": true,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "support": "above",
+  "flammable": true,
+  "loot": "wasp_nest",
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass",
+  "hitbox": [
+    { "min": [0.40625, 0.90625, 0.40625], "max": [0.59375, 1, 0.59375] },
+    { "min": [0.25, 0.78125, 0.25], "max": [0.75, 0.90625, 0.75] },
+    { "min": [0.125, 0.3125, 0.125], "max": [0.875, 0.78125, 0.875] },
+    { "min": [0.21875, 0.1875, 0.21875], "max": [0.78125, 0.3125, 0.78125] },
+    { "min": [0.34375, 0.0625, 0.34375], "max": [0.65625, 0.1875, 0.65625] }
+  ]
+}
