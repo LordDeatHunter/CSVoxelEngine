@@ -1,0 +1,207 @@
+{
+  "name": "jelly_death_1",
+  "seed": 1996,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "sag",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/squish_1.wav",
+        "pitch_semitones": -9,
+        "start_ms": 25
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 3200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            455.0,
+            0.85
+          ],
+          [
+            700,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "fold",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/squish_4.wav",
+        "pitch_semitones": -7,
+        "start_ms": 25
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 3600,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            390.0,
+            0.85
+          ],
+          [
+            600,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 260
+    },
+    {
+      "id": "out",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/squish_6.wav",
+        "pitch_semitones": -5,
+        "start_ms": 30
+      },
+      "gain_db": -7,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 4200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            338.0,
+            0.85
+          ],
+          [
+            520,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 600
+    },
+    {
+      "id": "run",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              200
+            ],
+            [
+              500,
+              140
+            ],
+            [
+              1150,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          260,
+          1500
+        ],
+        "decay_ms": [
+          10,
+          44
+        ],
+        "q": 3,
+        "gain_jitter_db": 13,
+        "chirp_semitones": 2,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -8,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.5
+          ],
+          [
+            300,
+            1
+          ],
+          [
+            1200,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 90,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.32,
+        "decay_ms": 700,
+        "mix": 0.13,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -18,
+      "peak_db": -1
+    }
+  }
+}

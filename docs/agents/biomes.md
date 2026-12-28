@@ -1816,6 +1816,20 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   168 desert cells within 5,000 blocks hold one, of 160 to 530 blocks of salt with 16 to 70 crusts; the nearest to the spawn
   is at (404, 11, 178).
   `SaltFlatTests` holds the level, the bank and the crusts.
+- **Quicksand and deep mud** (`WorldGen/Mires/`: `MirePits`, `MirePit`, `MireKind`; tuning `MirePitConfig`, switch `MirePits`): small
+  pits of `quicksand` on the flat ground between the desert's dunes, of `deep_mud` in the swamp's and the jungle's mud
+  (`Wetland.SurfaceBlock`, `JungleMud`) and, rarely, in a forest. Dynamic only. At most one per chunk column, rolled from a hash
+  (salt 0x3A1E) and built from that column's finished `ColumnData` alone, the pit and its rim wholly inside it, so nothing crosses
+  a chunk border; cached per column, reset in `WorldSeed.Apply`. Since it reads finished columns, nothing
+  `TerrainGenerator.Compute` depends on may ask it. A pit is the part of a lobed outline whose columns are dry, dead level and
+  walled by ground at least as high on all eight sides, with `LevelRimShare` of its rim level with it; a bowl, a block deeper with
+  every ring inward. It keeps off the spawn, `DesertLandmarks.Crowd`, every landmark, range and surface structure, and any
+  cave right under it (`NoiseCaves`, `WormCarver` and `SeaCliffCarver` `CarvesAt`). `MirePits.Stamp` runs after the carvers and the
+  water, for the far LOD too, and closes with sandstone or dirt whatever is still open under it (`BedBlocks`) or beside
+  it. A few of the deepest hold a `clay_urn` (quicksand) or a `bone_pile` (mud) at the bottom. Trees (`TreeFooting`), fallen logs, boulders and
+  pillars ask `MirePits.Meets`; worldgen and falling snow, plants and pebbles go by the block; mobs by `HarmProbe`. `/locate quicksand`
+  and `/locate deep_mud` land beside the nearest. In seed 1337 a pit lies in 16% of the jungle's chunk columns, 15% of the swamp's, 3% of the
+  desert's and 0.3% of the forest's; the nearest quicksand to the spawn is at (282, 9, 245). `MirePitTests`, `visual-examples/quicksand-land.json`.
 - **Oases** (`OasisGenerator`, `OasisFlora`, tuning `WorldFeatureConfig.Oasis*`): a mini-biome in the deep desert,
   at most one per 128-block cell (chance `OasisChance`, salt 0x0A51) and never within two footprints of an earlier
   site, clear of the `FeatureExclusion` footprints and the volcanoes, and (Dynamic) never on a coast: a site whose

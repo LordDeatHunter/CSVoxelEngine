@@ -5,7 +5,15 @@
   // (JungleStalker on StalkerTuning.Frost, FrostMobConfig). The jungle stalker's rig with a skin of its own from
   // tools/generate-frost-lands-art.py (USER_TODO.md).
   "blood": { "color": [150, 20, 20] },
-  "hitSfx": "dire_boar_hit",
+  "hitSfx": "frost_stalker_hit",
+  "deathSfx": "frost_stalker_death",
+  "voice": {
+    "idle": { "sfx": "frost_stalker_growl", "every": [7, 18], "range": 22 },
+    "clips": {
+      "crouch": { "sfx": "frost_stalker_growl", "volume": 0.8 },
+      "pounce": { "sfx": "frost_stalker_snarl" }
+    }
+  },
   // Its numbers are made for its home biome's danger tier (RegionDanger), which does not raise it again
   "homeTier": 3,
   "hp": 132,

@@ -607,16 +607,19 @@ public sealed class ItemDefinition
         /// <see cref="Items.FistProfile"/>.</summary>
         public FistsDefinition? Fists { get; set; }
 
-        /// <summary>How a glider carries its wearer (only legal in the <c>accessory</c> slot). See
+        /// <summary>How a glider carries its wearer (required in, and only in, the <c>glider</c> slot). See
         /// <see cref="Items.GlideProfile"/>.</summary>
         public GlideDefinition? Glide { get; set; }
     }
 
-    /// <summary>The <c>equip.glide</c> object's fields, all required, in blocks a second: <c>speed</c> (4..40) and
-    /// <c>sink</c> (0.5..10) of the level glide, <c>diveSpeed</c> (up to 60) and <c>diveSink</c> (up to 40) of the steepest
-    /// dive, neither under its level one, and <c>model</c>, the Blockbench project held overhead.</summary>
+    /// <summary>The <c>equip.glide</c> object's fields, in blocks a second: <c>speed</c> (4..40) and <c>sink</c> (0.5..10) of
+    /// the level glide, <c>diveSpeed</c> (up to 60) and <c>diveSink</c> (up to 40) of the steepest dive, neither under its
+    /// level one, and <c>model</c>, the Blockbench project held overhead, all required. With <c>mode</c> "parachute"
+    /// (default "glide") it falls straight at <c>sink</c>, <c>speed</c> (up to a run) is how fast the movement keys steer
+    /// it, and it names no dive.</summary>
     public sealed class GlideDefinition
     {
+        public string? Mode { get; set; }
         public float? Speed { get; set; }
         public float? Sink { get; set; }
         public float? DiveSpeed { get; set; }

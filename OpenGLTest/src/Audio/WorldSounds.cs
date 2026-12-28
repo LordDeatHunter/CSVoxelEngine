@@ -57,6 +57,12 @@ public sealed class WorldSounds
     /// a server, whose players play their own.</summary>
     public void Play(string group, float volume = 1f, float pitch = 1f) => _sfx?.Play(group, volume, pitch);
 
+    /// <summary>A sound that goes on at <paramref name="position"/> for as long as this is called every tick, heard out to
+    /// <paramref name="range"/> blocks (<see cref="SfxManager.Hold"/>). Never sent: each side holds the loops of what it
+    /// sees, and a server holds none.</summary>
+    public void Hold(string group, Vector3 position, float volume = 1f, float range = AudioConfig.SfxRangeBlocks) =>
+        _sfx?.Hold(group, position, volume, range);
+
     /// <summary>Forgets the queued sounds once the server has sent them.</summary>
     public void ClearPending() => _pending?.Clear();
 }

@@ -37,7 +37,10 @@ public static class GearRoller
     private static float RarityScale(Rarity rarity) => 0.6f + 0.2f * ((int)rarity + 1);
 
     // An accessory (or a grappling hook) rolls a share of an armor piece's values
-    private static float SlotShare(GearSlot slot) => slot is GearSlot.Accessory or GearSlot.Grapple ? GearConfig.AccessoryRollShare : 1f;
+    private static float SlotShare(GearSlot slot) => RollsAsAccessory(slot) ? GearConfig.AccessoryRollShare : 1f;
+
+    // What is no armor rolls an accessory's stats, and an accessory's share of them
+    private static bool RollsAsAccessory(GearSlot slot) => slot is GearSlot.Accessory or GearSlot.Grapple or GearSlot.Glider;
 
     // How often a stat is picked against the others: the percent damage and attack speed rarest
     private static int Weight(GearStat stat) =>
@@ -67,7 +70,7 @@ public static class GearRoller
         var count = GearConfig.ModifiersPerRarity[(int)rarity];
         var rng = new SplitMix64(seed ^ ((ulong)gear.Id * 0x9E3779B97F4A7C15UL));
         var slot = gear.Info.Slot;
-        var pool = new List<GearStat>(slot is GearSlot.Accessory or GearSlot.Grapple ? AccessoryPool : ArmorPool);
+        var pool = new List<GearStat>(RollsAsAccessory(slot) ? AccessoryPool : ArmorPool);
         var rolled = new List<GearModifier>(count);
         for (var i = 0; i < count && pool.Count > 0; i++)
         {

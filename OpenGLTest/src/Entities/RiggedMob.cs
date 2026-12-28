@@ -4,6 +4,7 @@ using VoxelEngine.Entities.Guarding;
 using VoxelEngine.Entities.Hazards;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities.Posing;
+using VoxelEngine.Mires;
 using VoxelEngine.Player;
 
 namespace VoxelEngine.Entities;
@@ -502,10 +503,16 @@ public abstract class RiggedMob : Mob
         // A body that goes nowhere by itself (dying, rooted, perched) is not steered either
         if (!IsDying && groundSpeed > 0f) move = SteerClear(move, targetEye, deltaTime, chunks);
 
+        _mire = SinksInMire ? MireContact.Of(Position with { Y = Position.Y - HalfExtents.Y }, HalfExtents.X, BodyHeight, chunks) : null;
+        // One that hunts and does not mind its feet struggles; one on its way out walks, and works itself up the bank
+        _mireEffort = move == Vector3.Zero || IsDying ? MireEffort.Still
+            : _hitWall ? MireEffort.Climb
+            : targetEye != null && !IsOnDetour ? MireEffort.Struggle
+            : MireEffort.Walk;
         if (IsGrounded || _inWater)
         {
-            // A thick fluid at the feet (lava, oil) drags a wade and a swim alike
-            var speed = (IsGrounded ? groundSpeed : swimSpeed) * _fluidSwim;
+            // A thick fluid at the feet (lava, oil) drags a wade and a swim alike, and a mire a walk
+            var speed = (IsGrounded ? groundSpeed : swimSpeed) * _fluidSwim * (_mire?.Pace ?? 1f);
             var moving = move != Vector3.Zero;
             var rate = moving ? MoveAccel : IsGrounded ? BodyMotion.GroundFriction : 0f;
             if (rate > 0f)
@@ -520,7 +527,7 @@ public abstract class RiggedMob : Mob
             }
 
             // Auto-jump a one-block step the mob walked into last frame.
-            if (moving && _hitWall)
+            if (moving && _hitWall && _mire is not { Depth: > MireConfig.JumpDepth })
             {
                 _velocity.Y = jumpSpeed;
                 IsGrounded = false;
@@ -562,6 +569,13 @@ public abstract class RiggedMob : Mob
     }
 
     private HazardSteering? _steering;
+
+    /// <inheritdoc />
+    protected override bool SinksInMire => !Flies && !Type.MireProof;
+
+    // The mire that holds the body this frame of its walk, and how it works in it
+    private MireContact? _mire;
+    private MireEffort _mireEffort;
 
     // Walking round harm with no attack playing, which would face its target
     private bool IsOnDetour => _steering is { OnDetour: true } && !Animation.IsActionPlaying;
@@ -758,8 +772,18 @@ public abstract class RiggedMob : Mob
 
     private void ApplyPhysics(float deltaTime, ChunkManager chunks)
     {
-        FallOrFloat(deltaTime, chunks);
+        if (_mire is not { } mire)
+        {
+            FallOrFloat(deltaTime, chunks);
+            SweepBody(deltaTime, chunks);
+            return;
+        }
+        _inWater = false;
+        _fluidSwim = 1f;
+        _velocity.Y = MireRules.VerticalSpeed(mire, _mireEffort, BodyHeight, _velocity.Y, BodyMotion.Gravity, deltaTime);
         SweepBody(deltaTime, chunks);
+        // It stands in the mire, but for a jump off its surface
+        if (_velocity.Y <= 0f || !MireRules.CanJump(mire)) IsGrounded = true;
     }
 
     // Gravity, or the buoyancy of a body whose feet are under a fluid surface
@@ -797,7 +821,7 @@ public abstract class RiggedMob : Mob
         var movement = _velocity * deltaTime;
         var half = HalfExtents;
 
-        Position = BoxSweep.MoveBody(Position, movement, half, chunks, out var hitX, out var hitZ, out var hitY);
+        Position = BoxSweep.MoveBody(Position, movement, half, chunks, out var hitX, out var hitZ, out var hitY, SinksInMire);
 
         // While rising the sideways speed survives a wall hit, so an auto-jump from flush against a
         // one-block step keeps pushing into the step's face until the body clears the top

@@ -1,6 +1,7 @@
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.WorldGen.Mires;
 using VoxelEngine.WorldGen.RiverCountry;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Uplands;
@@ -131,7 +132,7 @@ public static class FallenLogGenerator
         ground = column.Heights[index];
         if (column.Biomes[index] != biome) return false;
         return !TerrainGenerator.IsWaterColumn(startX, startZ, ground)
-            && SurfaceClearance.Allows(ground, 1);
+            && SurfaceClearance.Allows(ground, 1) && !MirePits.Meets(startX, startZ, endX, endZ);
     }
 
     /// <summary>

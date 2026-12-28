@@ -4,12 +4,14 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
+using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Sky.Homes;
 using VoxelEngine.WorldGen.Sky.Islands;
 using VoxelEngine.WorldGen.Sky.Wonders;
 using VoxelEngine.WorldGen.Sky.Wonders.Platforms;
+using VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace;
 using VoxelEngine.WorldGen.Trees.Shape;
 using Xunit;
 
@@ -18,7 +20,8 @@ namespace VoxelEngine.Tests.WorldGen.Sky.Wonders;
 /// <summary>
 /// The strange islands of a Dynamic world: each kind is there and each island carries one; what one carries is the same
 /// after a cache reset and in the chunks; a hollow can be entered from the open sky; nothing in a grove hovers and its vines
-/// and ledges bear a player; every platform hangs from the rock and is climbed down to from the land; a fall's water
+/// and ledges bear a player; every platform hangs from the rock and is climbed down to from the land, and so is the shrine of a
+/// terrace, where a waystone traveler lands on its floor; a fall's water
 /// is held by its bed, ends clear of the land under it and never moves; and none of them meets a home of the sky people.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -54,7 +57,7 @@ public sealed class SkyWonderTests : IDisposable
         {
             if (Math.Max(Math.Abs(x), Math.Abs(z)) != reach) continue;
             for (var y = 0; y < SkyIslandSites.Rows(tier) && found.Count < count; y++)
-                if (SkyIslandSites.At(x, y, z, tier) is { } plan && plan.Body.Feature == feature) found.Add(plan);
+                if (SkyIslandSites.At(x, y, z, tier) is { } plan && plan.Rolled == feature && plan.Body.Feature == feature) found.Add(plan);
         }
 
         Assert.Equal(count, found.Count);
@@ -158,13 +161,54 @@ public sealed class SkyWonderTests : IDisposable
                 var tied = cells.Count(c => BlockType.IsClimbable(c.Value) && Math.Abs(c.Key.X - site.X) <= 7 && Math.Abs(c.Key.Z - site.Z) <= 7
                                             && c.Key.Y > site.Y && BlockType.IsSolid(SkyIslandGenerator.BlockAt(c.Key.X, c.Key.Y + 1, c.Key.Z)));
                 Assert.True(tied >= 3, $"the {site.Style} at ({site.X}, {site.Y}, {site.Z}) hangs by {tied} strands");
-                Assert.True(IsClimbedDownTo(site), $"no way down to the {site.Style} at ({site.X}, {site.Y}, {site.Z})");
+                Assert.True(IsClimbedDownTo(site, (site.Column(site.WayU, site.WayV).X, site.Y + 1, site.Column(site.WayU, site.WayV).Z)), $"no way down to the {site.Style} at ({site.X}, {site.Y}, {site.Z})");
             }
         }
     }
 
+    [Fact]
+    public void AWaystoneTerraceIsClimbedDownToAndATravelerLandsOnItsFloor()
+    {
+        foreach (var plan in Islands(SkyIslandFeature.Terrace, 3))
+        {
+            var site = Assert.Single(plan.Body.Platforms!);
+            var stone = TerraceShrine.StoneOf(site);
+            // As the chunks hold it: whole, whatever borders the terrace crosses
+            var world = new GeneratedCells();
+            Assert.True(BlockType.ById[world.Block(stone.X, stone.Y, stone.Z)] is { Waystone: true } lower
+                        && lower.UpperHalfId == world.Block(stone.X, stone.Y + 1, stone.Z), $"no whole waystone at {stone}");
+            foreach (var cell in SkyGrowths.Of(plan).All().Where(c => Math.Abs(c.X - stone.X) <= 6 && Math.Abs(c.Z - stone.Z) <= 6 && Math.Abs(c.Y - stone.Y) <= 9))
+                Assert.True(world.Block(cell.X, cell.Y, cell.Z) == cell.Block, $"({cell.X}, {cell.Y}, {cell.Z}) is not what was built there");
+
+            var spot = WaystoneArrival.Find(world, stone);
+            Assert.Equal(WaystoneArrivalStatus.Found, spot.Status);
+            // On the shrine's own floor, and there on foot from the island's top
+            var feet = spot.Feet.BlockCell();
+            Assert.Equal(stone.Y, feet.Y);
+            Assert.True(IsClimbedDownTo(site, feet), $"no way down to the waystone at {stone}");
+        }
+    }
+
+    // The generated chunks as a waystone's arrival search reads the loaded ones
+    private sealed class GeneratedCells : IArrivalCells
+    {
+        private readonly Dictionary<(int, int, int), Chunk> _chunks = [];
+
+        internal ushort Block(int x, int y, int z)
+        {
+            var key = (x >> Chunk.SizeShift, y >> Chunk.SizeShift, z >> Chunk.SizeShift);
+            if (!_chunks.TryGetValue(key, out var chunk))
+                _chunks[key] = chunk = new Chunk(null!, new Vector3(key.Item1, key.Item2, key.Item3), generateBlockData: true);
+            return chunk.GetLocalBlock(x & (Chunk.Size - 1), y & (Chunk.Size - 1), z & (Chunk.Size - 1));
+        }
+
+        public ArrivalCell At(int x, int y, int z) => BlockType.IsSolid(Block(x, y, z)) ? ArrivalCell.Solid : ArrivalCell.Open;
+
+        public (int X, int Z)? LookOf(int x, int y, int z) => null;
+    }
+
     // A walk from the land behind the head of the way: a step up or down a block at a time, and any length of a strand
-    private static bool IsClimbedDownTo(HangingSite site)
+    private static bool IsClimbedDownTo(HangingSite site, (int X, int Y, int Z) goal)
     {
         var (x, z) = site.Column(site.WayU - (site.ByRim ? 5 : 0), site.WayV + (site.ByRim ? 0 : 2));
         var y = site.WayTop + 3;
@@ -173,7 +217,7 @@ public sealed class SkyWonderTests : IDisposable
         var seen = new HashSet<(int, int, int)>(open);
         while (open.TryDequeue(out var at))
         {
-            if (at.Y == site.Y + 1 && site.Column(site.WayU, site.WayV) == (at.X, at.Z)) return true;
+            if (at == goal) return true;
             var climbs = BlockType.IsClimbable(CellAt(at.X, at.Y, at.Z));
             foreach (var (nx, ny, nz) in ((int X, int Y, int Z)[])[(at.X + 1, at.Y, at.Z), (at.X - 1, at.Y, at.Z), (at.X, at.Y, at.Z + 1), (at.X, at.Y, at.Z - 1),
                          (at.X + 1, at.Y + 1, at.Z), (at.X - 1, at.Y + 1, at.Z), (at.X, at.Y + 1, at.Z + 1), (at.X, at.Y + 1, at.Z - 1),

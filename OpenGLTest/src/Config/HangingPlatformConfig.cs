@@ -2,7 +2,7 @@ namespace VoxelEngine.Config;
 
 /// <summary>
 /// Tuning of the platforms the sky people hung under their islands (<c>WorldGen/Sky/Wonders/Platforms</c>), a feature of an
-/// organic island beside the ones of <see cref="SkyWonderConfig"/>.
+/// organic island beside the ones of <see cref="SkyWonderConfig"/>, and of the waystone terraces under the large ones.
 /// </summary>
 public static class HangingPlatformConfig
 {
@@ -41,6 +41,23 @@ public static class HangingPlatformConfig
 
     /// <summary>The columns between two platforms of one island.</summary>
     public const int Apart = 6;
+
+    // --- The waystone terraces (Platforms/Terrace), a feature of their own ---
+
+    /// <summary>The chance of a terrace on an island of at least <see cref="TerraceMinReach"/> that rolled no other feature.</summary>
+    public const float TerraceChance = 0.35f;
+    public const float TerraceMinReach = 60f;
+
+    /// <summary>The places an island tries for its terrace, and the sizes and heights it tries for each smaller deck round it.</summary>
+    public const int TerraceTries = 160;
+    public const int TerraceWingTries = 6;
+
+    /// <summary>The fewest smaller decks a terrace is worth having for.</summary>
+    public const int TerraceLeastWings = 2;
+
+    /// <summary>The longest strand a terrace's posts may hang by, and the longest climb down to it.</summary>
+    public const int TerraceMaxStrand = 26;
+    public const int TerraceMaxClimb = 44;
 
     // --- What stands on them ---
 

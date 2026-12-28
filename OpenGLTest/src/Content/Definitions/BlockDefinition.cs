@@ -210,6 +210,12 @@ public sealed class BlockDefinition
     /// </summary>
     public float? Sink { get; set; }
 
+    /// <summary>
+    /// The block is a mire (quicksand, deep mud): a player's or a mob's body passes into it and sinks slowly, faster the
+    /// harder it struggles, and drowns once its head is under. Omitted: ordinary ground.
+    /// </summary>
+    public MireDefinition? Mire { get; set; }
+
     public bool? Occludes { get; set; }
     public bool? CullSelf { get; set; }
     public bool? CastsAO { get; set; }
@@ -1216,6 +1222,10 @@ public sealed class BlockDefinition
         /// may hang mirrored on its right-hand edge instead, pairs with a mirrored neighbor into a double door and
         /// swings smoothly (<see cref="BlockType.SideHinged"/>). Omitted for a block that only flips (a trapdoor).</summary>
         public string? Hinge { get; set; }
+
+        /// <summary>The sound group of the block opening or shutting, for one that only flips (a crate's lid); a
+        /// side-hinged door has the doors' own. Omitted is silence.</summary>
+        public string? Sfx { get; set; }
 
         /// <summary>The open model: a model file name or an inline model object, facing north.</summary>
         public JsonElement Model { get; set; }

@@ -9,6 +9,7 @@
   "facing": "horizontal",
   "hardness": 14,
   "sfx": "hit_wood",
+  "breakSfx": "crate_pry",
   "castsAO": false,
   "hasItem": false,
   "collidesByHitbox": true,

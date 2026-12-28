@@ -91,6 +91,8 @@ public static class PyramidConfig
     /// <summary>The boulder: cells per second, the hit (raw) and its shove.</summary>
     public const float BoulderCellsPerSecond = 6f;
     public const float BoulderTellSeconds = 1.0f;
+    // The rolling clip lasts a little longer than the boulder takes over this many cells
+    public const int BoulderRollSoundCells = 5;
     public const int BoulderDamage = 56;
     public const float BoulderKnockbackSpeed = 9f;
     /// <summary>How near (blocks) a body must come to a sarcophagus for its mummy to rise.</summary>

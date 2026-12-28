@@ -1,0 +1,165 @@
+{
+  "name": "fire_crackle",
+  "seed": 2081,
+  "duration": 8000,
+  "layers": [
+    {
+      "id": "body",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 90,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 480,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 5,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "lick",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 3,
+              "depth": 260
+            },
+            "base": 700
+          },
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 8,
+              "depth": 8
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "ticks",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": {
+          "random": {
+            "rate_hz": 2,
+            "depth": 14
+          },
+          "base": 18
+        },
+        "hz": [
+          1300,
+          6500
+        ],
+        "decay_ms": [
+          1,
+          6
+        ],
+        "q": 3,
+        "gain_jitter_db": 18,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": 0,
+      "fx": []
+    },
+    {
+      "id": "pops",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": 2.6,
+        "hz": [
+          600,
+          2200
+        ],
+        "decay_ms": [
+          8,
+          26
+        ],
+        "q": 2,
+        "gain_jitter_db": 10,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": 3,
+      "fx": []
+    },
+    {
+      "id": "embers",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": 60,
+        "hz": [
+          3000,
+          9000
+        ],
+        "decay_ms": [
+          0.5,
+          2
+        ],
+        "q": 3,
+        "gain_jitter_db": 20,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -11,
+      "fx": []
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.1,
+        "decay_ms": 160,
+        "mix": 0.04,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -23,
+      "peak_db": -1
+    },
+    "loop": true
+  }
+}

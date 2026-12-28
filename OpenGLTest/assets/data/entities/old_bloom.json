@@ -2,6 +2,7 @@
   "name": "Old Bloom",
   "description": "One of the Lost Garden's two bosses: a giant flower rooted in the middle of the last hall.",
   "lore": "It has three hearts and guards them behind its petals. While they are shut every blow is wasted, so wait for the bloom to open. Fire bites it hard.",
+  "mireProof": true,
   "hitSfx": "old_bloom_hit",
   "deathSfx": "old_bloom_death",
   "music": "old_bloom",

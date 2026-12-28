@@ -83,6 +83,11 @@ public sealed class EntityDefinition
     /// their damage nor their effect reaches it (the lost garden's own mobs and bosses). Omitted is false.</summary>
     public bool ThornProof { get; set; }
 
+    /// <summary>Whether this entity never sinks into quicksand or deep mud (a block's <c>mire</c>): the natives of the
+    /// desert, the swamp and the jungle, who know where to step. Flyers, slimes and crawlers never do, nor does an
+    /// <see cref="Ambient"/> critter (too light) or a <see cref="Fixture"/>, which need not say so. Omitted is false.</summary>
+    public bool MireProof { get; set; }
+
     /// <summary>Whether this entity is pure ambience (a pollen mote, a firefly): no health, never hurt, never
     /// hit-tested by a swing, a throw or a spell, no healthbar. Needs no <c>loot</c>. Omitted is false.</summary>
     public bool Ambient { get; set; }
@@ -118,6 +123,10 @@ public sealed class EntityDefinition
     /// <summary>Sound group played where a body lands on top of this entity, for a <see cref="Platform"/> one (a sky
     /// jellyfish's bell). Omitted is silence; an unknown group warns and is silent.</summary>
     public string? LandedOnSfx { get; set; }
+
+    /// <summary>What it sounds like otherwise: its calls, a loop round it and the sounds of its clips. Omitted is silence
+    /// (or a call wired in code, as the crow's is).</summary>
+    public VoiceDefinition? Voice { get; set; }
 
     /// <summary>The music of this boss's fight, a track of <c>assets/sfx/music/tracks.json</c>, heard within its boss bar's
     /// range while it fights. Omitted is none; an unknown track warns and is none.</summary>

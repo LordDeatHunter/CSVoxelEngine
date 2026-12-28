@@ -21,7 +21,8 @@ internal sealed class PlatformKit
     {
         (Site, _land, StrandBlock) = (site, plan.Body, strand);
         Frost = _land.Biome == SkyBiome.FrostHighland;
-        var reach = Math.Max(site.ReachU, site.HalfV) + 3;
+        var bounds = site.Bounds();
+        var reach = Math.Max(Math.Max(-bounds.MinU, bounds.MaxU), Math.Max(-bounds.MinV, bounds.MaxV)) + 2;
         int low = Math.Max(HangingGrove.LowestRow(plan), site.Y - HangingSite.Under), high = _land.HighY + 8;
         _space = new GroveSpace(plan, low, high, new NearbyLand(site.X - reach, site.Z - reach, site.X + reach, site.Z + reach, low, high));
     }
@@ -130,8 +131,9 @@ internal sealed class PlatformKit
     /// them. The last thing done.</summary>
     internal void TrimVines()
     {
-        for (var u = -Site.HalfU - 1; u <= Site.ReachU; u++)
-        for (var v = -Site.HalfV - 1; v <= Site.HalfV + 1; v++)
+        var bounds = Site.Bounds();
+        for (var u = bounds.MinU; u <= bounds.MaxU; u++)
+        for (var v = bounds.MinV; v <= bounds.MaxV; v++)
         {
             if (HullAt(u, v) is not { } rock) continue;
             var met = false;

@@ -453,22 +453,22 @@ internal sealed class LocalPlayer
         if (ledge.GrabCount != _lastLedgeGrabs && !_serverMode)
             _world.Sounds.Play(SfxLibrary.EquipGroup, LedgeConfig.GrabVolume);
         _lastLedgeGrabs = ledge.GrabCount;
-        // The hook: the left arm reaches along its rope while it is out; a throw whooshes and a bite thunks into its
+        // The hook: the left arm reaches along its rope while it is out; a throw whizzes and a bite clanks into its
         // block (the others hear them from the hook's report, ClientMirror)
         var hook = Camera.Grapple;
         // The arm turns toward the hook in third person only: in first person it would fill the view (the rope still runs
         // from the fist); the others always see it (RemotePlayer)
         Player.SetGrapple(hook.State != GrappleState.Idle && Camera.IsShoulderSurf, hook.Tip);
-        if (hook.ThrowCount != _lastGrappleThrows && !_serverMode) _world.Sounds.Play(SfxLibrary.ThrowGroup);
+        if (hook.ThrowCount != _lastGrappleThrows && !_serverMode) _world.Sounds.Play(SfxLibrary.GrappleThrowGroup);
         if (hook.BiteCount != _lastGrappleBites && !_serverMode)
-            _world.Sounds.PlayAt(GrappleRules.BiteSfx(hook.Tip, chunkManager), hook.Tip);
+            GrappleSounds.Bite(_world.Sounds, hook.Tip, chunkManager);
         _lastGrappleThrows = hook.ThrowCount;
         _lastGrappleBites = hook.BiteCount;
         if (hook.StrikeCount != _lastHookStrikes && !_serverMode) HookStrikes.Local(_world, hook);
         _lastHookStrikes = hook.StrikeCount;
         // The glider: both arms hold it overhead, and it rustles open and shut (the others hear theirs from ClientMirror)
         var glide = Camera.Glide;
-        Player.SetGlide(glide.IsOpen, glide.Bank, glide.SpeedShare);
+        Player.SetGlide(glide.IsOpen, glide.Bank, glide.SpeedShare, glide.Profile?.Parachute == true);
         if (glide.OpenCount != _lastGlideOpens && !_serverMode)
             _world.Sounds.Play(GlideRules.OpenSfx, GlideConfig.RustleVolume);
         if (glide.FoldCount != _lastGlideFolds && !_serverMode)
@@ -797,7 +797,7 @@ internal sealed class LocalPlayer
         _health.UpdateCampfire(PlayerBodyProbe.OnLitCampfire(Camera.Position, _world.Campfires)
                                || PlayerBodyProbe.InBlockFire(Camera.Position, _world.Fires),
             Camera.IsCreative || Camera.IsFlying);
-        _health.UpdateBreath(deltaTime, Camera.IsEyeInWater && !Camera.IsEyeInLava,
+        _health.UpdateBreath(deltaTime, PlayerBodyProbe.CannotBreathe(Camera.Position, chunkManager),
             Camera.IsCreative || Camera.IsFlying || Camera.Ride != null
             || Camera.Seat != null);
         // Not while the player is still being set down somewhere: the cells there are only coming in

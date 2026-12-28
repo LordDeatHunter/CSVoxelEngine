@@ -70,7 +70,7 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   `plans/BIOMEGEN.md`.
 - **Visual checks** (each with `VOXEL_TIME=147`): `barrier.json`, `cave-biomes.json`, `cave-mobs.json`, `hell.json`, `hell-flora.json`,
   `hell-mobs.json`, `layers-fog.json`, `clouds-solid.json`, `sky-islands.json`, `sky-density.json`, `sky-chaos.json`, `sky-giants.json`,
-  `sky-biomes.json`, `sky-ground.json`, `sky-wonders.json`, `sky-caves.json`, `hanging-platforms.json`, `sky-mobs.json`, and `waystones.json` (a waystone structure in each realm); `sky-look.json`
+  `sky-biomes.json`, `sky-ground.json`, `sky-wonders.json`, `sky-caves.json`, `hanging-platforms.json`, `sky-waystone-terrace.json`, `sky-mobs.json`, and `waystones.json` (a waystone structure in each realm); `sky-look.json`
   (`VOXEL_TIME=280`, the sky ground's green-to-frost blend) and `sky-look-light.json` (870 sunset, 1470 night).
 
 ### Spider dens
@@ -526,8 +526,8 @@ every building on a test stage, `sky-hamlet.json` the ones in the world.
 ### Strange islands
 
 The reason to climb up there: an island that is **hollow**, one with a **grove hanging** under it, one whose pond **spills over
-the rim**, one with **platforms** the sky people hung under it. `WorldGen/Sky/Wonders/` (tuning `SkyWonderConfig`), Dynamic worlds only. Each is a feature of an organic island
-(`SkyIslandFeature.Hollow/Grove/Falls/Platform`, see "Sky islands" in `content-blocks-items.md`), so an island has at most one and none
+the rim**, one with **platforms** the sky people hung under it, a large one with a wide **waystone terrace**. `WorldGen/Sky/Wonders/` (tuning `SkyWonderConfig`), Dynamic worlds only. Each is a feature of an organic island
+(`SkyIslandFeature.Hollow/Grove/Falls/Platform/Terrace`, see "Sky islands" in `content-blocks-items.md`), so an island has at most one and none
 stands on an island with a home, a citadel, an orchard or a lake; one that rolls a sky ruin refuses it too. Of the islands of
 reach 32 and more about one in eight is hollow and one in eight bears a grove; about one in six of the islands with water on top
 spills it. Of those of reach 28 (`HangingPlatformConfig.MinReach`) and more about one in seven has platforms, half of those of `SecondMinReach` two.
@@ -566,11 +566,21 @@ its `Hang` below, which every query for a box's islands counts in.
   keep out of them (`HangingPlatforms.KeepsClear`), islands below are spaced from them by the plan's `Low`, and hostile
   sky mobs rarely spawn near them, as near a home. **To add a design**: a `HangingStyle` before `Lookout`, its size in `HangingMeasure.Of`, a
   builder in `HangingPlatforms.Build`. A stage that builds a new body after `SkyIslandFeatures.Build` has to carry `Platforms` over.
+- **Waystone terrace** (`Platforms/Terrace/`, the terrace section of `HangingPlatformConfig`): one wide place of the same people under an
+  island of `TerraceMinReach` and more, a `HangingSite` of the style `WaystoneTerrace` found, hung and reached like the platforms. It is rolled
+  (`TerraceChance`) only where the shared feature roll gave nothing, so it takes no other feature's island, and not at all with the
+  waystones switched off; an island that refuses it stays plain. `TerraceRoom` moves the floor to a row that keeps both halves of the
+  waystone in one chunk and finds the `TerraceWing`s, two or three smaller decks (tea, lookout, garden, sleeping nook) on their own
+  levels, a stair or bridge away from every side but the way's; one holds the terrace's only chest. `TerraceDeck` lays the main deck, its
+  hung posts, beams and gate, `TerraceWings` the smaller ones, `TerraceShrine` the shrine: a slim one with a lantern room and a second roof,
+  or a broad one under a single roof, on a stone base with the waystone (`waystone_sky`) in the middle and the ground round it free,
+  so `WaystoneArrival` always finds its floor. The waystone is an ordinary one: discovered, named, mapped and broken like any other. No cave opens
+  beside a terrace (`SkyCaveConfig.TerraceClearance`), and no hostile mob spawns on one (`HangingPlatforms.IsOnTerrace`).
 
-`/locate hollow_island`, `hanging_grove`, `sky_waterfall` and `hanging_platform` (`SkyWonderSites`, the distance counted in height too)
-land in the mouth, on the first ledge, on the bank beside the lip and on the floor. Tests: `SkyWonderTests`;
+`/locate hollow_island`, `hanging_grove`, `sky_waterfall`, `hanging_platform` and `waystone_terrace` (`SkyWonderSites`, the distance counted in
+height too) land in the mouth, on the first ledge, on the bank beside the lip, on the floor and before the waystone. Tests: `SkyWonderTests`;
 `visual-examples/sky-wonders.json` films the first three (`VOXEL_TIME=294`, and 1494 for the night in the hollow),
-`hanging-platforms.json` five platforms.
+`hanging-platforms.json` five platforms, `sky-waystone-terrace.json` two terraces.
 
 ### Sky caves
 
@@ -766,7 +776,8 @@ before it; both search in the background and refuse outside Dynamic worlds.
 **Living side.** `Simulation/Pyramids/PyramidManager` (built by `World`, ticked from `MobDirector` on authoritative
 worlds) keeps a `PyramidRecord` per visited pyramid: raises the pharaoh on its throne, wakes sarcophagi as players come
 near, runs the traps (`PyramidTraps`: dart, spike, crumble, sand, boulder; each with a tell, set off by a player's step,
-hurting mobs caught in them too; writes through a `TowerBlockWriter`) and their darts, and on the pharaoh's death marks
+hurting mobs caught in them too; writes through a `TowerBlockWriter`; every stage sounds through
+`PharaohFightHooks.PlaySound`, the `trap_*` groups and `boulder_burst`, sent to the players near) and their darts, and on the pharaoh's death marks
 the pyramid conquered and clears the seal.
 
 **The fight for the burial chamber** (`PharaohFight`, one per record while it runs, tuning `PharaohFightConfig`). It begins

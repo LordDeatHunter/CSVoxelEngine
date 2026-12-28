@@ -1,6 +1,7 @@
 {
   "name": "Giant Centipede",
   "description": "A many-legged hunter from the jungle's caves that crawls over any surface. Its bite is venomous.",
+  "mireProof": true,
   "hitSfx": "squish",
   "deathSfx": "squish",
   // The jungle's many-legged hunter: runs a player down on its clip-driven walk and bites with venom (Centipede,

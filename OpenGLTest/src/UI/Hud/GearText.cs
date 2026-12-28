@@ -114,9 +114,10 @@ public static class GearText
         return lines;
     }
 
-    /// <summary>How a glider flies, as one line ("Glides 14 blocks/s, falling 2.4"); none without a profile.</summary>
-    public static List<string> GlideLines(GlideProfile? wing) => wing == null
-        ? []
+    /// <summary>How a glider flies, as one line ("Glides 14 blocks/s, falling 2.4", a parachute "Falls 3 blocks/s, steered at
+    /// 7"); none without a profile.</summary>
+    public static List<string> GlideLines(GlideProfile? wing) => wing == null ? []
+        : wing.Parachute ? [string.Create(CultureInfo.InvariantCulture, $"Falls {wing.Sink:0.#} blocks/s, steered at {wing.Speed:0.#}")]
         : [string.Create(CultureInfo.InvariantCulture, $"Glides {wing.Speed:0.#} blocks/s, falling {wing.Sink:0.#}")];
 
     private static string Percent(float share) => $"{(share * 100f).ToString("0", CultureInfo.InvariantCulture)}%";

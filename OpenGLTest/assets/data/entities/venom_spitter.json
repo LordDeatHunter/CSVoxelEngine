@@ -1,6 +1,7 @@
 {
   "name": "Venom Spitter",
   "description": "The jungle's poison toad. It keeps its distance and spits venom.",
+  "mireProof": true,
   // The jungle's poison toad (PR-11): keeps its distance and spits venom globs that leave a
   // poison puddle (VenomSpitter, WildlifeConfig). Placeholder model and skin from tools/generate-jungle-mob-models.py
   // (USER_TODO.md).

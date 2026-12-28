@@ -1,8 +1,12 @@
 {
   "name": "Vulture",
   "description": "Circles over a kill or a weakened player. It only stoops at one who is badly hurt, or who hit it.",
-  "hitSfx": "crow_hit",
-  "deathSfx": "crow_death",
+  "hitSfx": "vulture_hit",
+  "deathSfx": "vulture_death",
+  "voice": {
+    "idle": { "sfx": "vulture_croak", "every": [10, 26], "range": 36 },
+    "clips": { "rake": { "sfx": "vulture_screech" } }
+  },
   // The desert's scavenger: it soars high by day, circles over a kill or a weakened player, comes down to feed and
   // only stoops at a player who is badly hurt or who hit it (Vulture, VultureConfig)
   "attitude": "neutral",

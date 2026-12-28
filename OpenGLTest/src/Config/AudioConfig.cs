@@ -92,6 +92,28 @@ public static class AudioConfig
     // default; the Audio settings tab toggles it live
     public const bool Hrtf = true;
 
+    // --- Loops in the world (HeldLoops) ---
+    // How long a loop nobody holds any more goes on before it fades: longer than a tick, so a slow frame never dips it
+    public const float LoopHoldSeconds = 0.25f;
+    // Per-second ease of a loop's loudness, and of its place when another source takes over
+    public const float LoopEaseRate = 5f;
+    public const float LoopMoveRate = 6f;
+    // A fading loop gives its voice back below this gain
+    public const float LoopSilentGain = 0.004f;
+
+    // --- Fires, machines and the grappling hook ---
+    // How far a fire's crackle, and an electric machine's hum, are heard, and how loud they are
+    public const float FireCrackleRangeBlocks = 16f;
+    public const float FireCrackleVolume = 0.8f;
+    public const float MachineHumRangeBlocks = 9f;
+    // How far a hook's reel is heard
+    public const float ReelRangeBlocks = 18f;
+    // The bitten block's own thunk under the hook's clank
+    public const float GrappleBlockThunkVolume = 0.6f;
+    // Seconds between the creaks of a rope somebody hangs on, drawn uniformly from this range
+    public const float RopeCreakMinSeconds = 1.3f;
+    public const float RopeCreakMaxSeconds = 3.6f;
+
     // --- Output ---
     // Each output streams through this many OpenAL buffers of this many sample frames (1024 is
     // ~23 ms at 44.1 kHz), so a new one-shot is heard within about count * frames of queue; fewer

@@ -32,6 +32,8 @@ internal static class PlatformBlocks
 
     internal static readonly ushort HomeChest = Id("sky_home_chest"), TeaChest = Id("sky_tea_chest"), HeirloomChest = Id("sky_heirloom_chest");
 
+    internal static readonly ushort Waystone = Id("waystone_sky"), WaystoneUpper = Id("waystone_sky_upper");
+
     internal static readonly ushort Turf = Id("sky_grass"), Bush = Id("bush"), Fern = Id("fern"), FrostFern = Id("frost_fern"), Cornflower = Id("cornflower");
 
     private static ushort Id(string name) => ContentRegistry.RequireBlock(name).Id;
