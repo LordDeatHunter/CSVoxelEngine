@@ -40,8 +40,8 @@ public static class RowEquip
         return InventoryIntent.EquipStackable(slot, id);
     }
 
-    /// <summary>Whether a creative catalog row names a kind the player owns none of, so using it (a right-click, a drag, a
-    /// throw) grants one first.</summary>
+    /// <summary>Whether a creative catalog row names a kind the player owns none of, so using it (a right-click, a number
+    /// key, a drag, a throw) grants one first.</summary>
     public static bool NeedsGrant(Inventory inventory, ushort id, int toolInstance) =>
         toolInstance == 0 && inventory.CountFor(id) <= 0;
 
@@ -75,6 +75,21 @@ public static class RowEquip
             || inventory.CountFor(id) <= 0
             || !held.IsTool && held.Id == id)
             return null;
+        inventory.EquipStackable(slot, id);
+        return InventoryIntent.EquipStackable(slot, id);
+    }
+
+    /// <summary>
+    /// Puts the row's item into hotbar slot <paramref name="slot"/> (a number key over the row), or takes it off when the
+    /// slot already shows it, as a click on the slot with the row picked does. Returns the intent to mirror, or null when
+    /// the player owns none of it.
+    /// </summary>
+    public static InventoryIntent? ToggleOnHotbar(Inventory inventory, ushort id, int toolInstance, int slot)
+    {
+        var instance = toolInstance != 0 ? toolInstance : FirstInstanceOf(inventory, id);
+        if (instance != 0)
+            return inventory.EquipTool(slot, instance) ? InventoryIntent.EquipTool(slot, instance) : null;
+        if (inventory.CountFor(id) <= 0) return null;
         inventory.EquipStackable(slot, id);
         return InventoryIntent.EquipStackable(slot, id);
     }

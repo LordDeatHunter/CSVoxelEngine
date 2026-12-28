@@ -527,8 +527,8 @@ internal sealed class WorldRenderer
             FrameProfiler.End(ProfileSection.SelectPass);
         }
 
-        // The bones a pedestal near by still lacks, while one of them is in hand, on the same terms
-        renderManager.Fossils.RenderMissing(Camera, Inventory.SelectedBlockId, Inventory.OffhandId);
+        // The fossil part in hand, where a pedestal near by would take it, on the same terms
+        renderManager.Fossils.RenderHeld(Camera, Inventory.SelectedBlockId, Inventory.OffhandId);
 
         // The depthless blended particles draw last, after the clouds, because none of them writes
         // depth: a cloud painted after them would cover every leaf and ember in front of it, since

@@ -99,6 +99,9 @@ public static class SfxLibrary
     /// <summary>Group played where a ripe crop is picked.</summary>
     public const string HarvestGroup = "harvest";
 
+    /// <summary>Group played at a museum pedestal when the last part of its dinosaur goes on.</summary>
+    public const string MuseumCompleteGroup = "museum_complete";
+
     /// <summary>Group played at a waystone a player activates for the first time.</summary>
     public const string WaystoneDiscoverGroup = "waystone_discover";
 
