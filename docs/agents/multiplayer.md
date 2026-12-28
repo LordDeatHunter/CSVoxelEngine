@@ -1251,7 +1251,7 @@ a percent per snapshot and need nothing), the mirrored TNT fuses and the cosmeti
 feeds `ChatView`, `TimeSync` calls `World.SetLightingTime` and mirrors the weather that rides after the clock
 (protocol 108: cloudiness, precipitation, storm as floats, and since 139 the mist, into `World.Weather.Mirror`; see "Weather" in
 `rendering.md`), `PlayerStatus` also carries the surface biome under the eye (`EyeSurfaceBiomeProbe`, mirrored by
-`ClientMirror.ApplyNetworkSurfaceBiome`),
+`ClientMirror.ApplyNetworkSurfaceBiome`) and, since 272, whether it is a bamboo forest,
 `PlayerList` reconciles `ClientMirror.SyncRemotePlayers`, `StationState` replaces the station mirrors
 (`ClientMirror.ApplyNetworkStations`), `PlayerStatus` sets the camera's modes and mirrors health, death
 and knockback (and starts the death screen's clock, see "Player status"), `PlayerCorrection` snaps

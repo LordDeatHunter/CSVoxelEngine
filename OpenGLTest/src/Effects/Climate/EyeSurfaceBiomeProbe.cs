@@ -3,6 +3,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Features;
 
 namespace VoxelEngine.Effects.Climate;
 
@@ -21,6 +22,10 @@ public sealed class EyeSurfaceBiomeProbe
     /// <summary>The surface biome under the eye as of the last <see cref="Update"/>; forest before the first.</summary>
     public Biome Current { get; private set; }
 
+    /// <summary>Whether that column lies in a bamboo forest (<see cref="BambooGroves.IsGrove"/>), which has no biome of its
+    /// own; never one a world source supplies.</summary>
+    public bool InBambooForest { get; private set; }
+
     /// <summary>The surface biome under <paramref name="eye"/> over <paramref name="source"/>'s columns.</summary>
     public Biome Update(IWorldSource source, Vector3 eye)
     {
@@ -33,7 +38,9 @@ public sealed class EyeSurfaceBiomeProbe
 
         var chunkX = x >> Chunk.SizeShift;
         var chunkZ = z >> Chunk.SizeShift;
-        Current = source.Supplies(chunkX, chunkZ)
+        var supplied = source.Supplies(chunkX, chunkZ);
+        InBambooForest = !supplied && BambooGroves.IsGrove(x, z);
+        Current = supplied
             ? source.GetColumn(chunkX, chunkZ).Biomes[((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask)]
             : TerrainGenerator.BiomeAt(x, z);
         return Current;

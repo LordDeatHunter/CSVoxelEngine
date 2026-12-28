@@ -657,9 +657,11 @@ internal sealed class WorldRenderer
     }
 
     // The surface biome under the eye, and the cave biome where it stands in one
-    private string EyeBiomeName() => LocalPlayer.EyeCaveBiome == CaveBiome.Plain
-        ? LocalPlayer.EyeSurfaceBiome.ToString()
-        : $"{LocalPlayer.EyeSurfaceBiome}   cave {LocalPlayer.EyeCaveBiome}";
+    private string EyeBiomeName()
+    {
+        var surface = LocalPlayer.EyeInBambooForest ? "Bamboo forest" : LocalPlayer.EyeSurfaceBiome.ToString();
+        return LocalPlayer.EyeCaveBiome == CaveBiome.Plain ? surface : $"{surface}   cave {LocalPlayer.EyeCaveBiome}";
+    }
 
     // The X overlay's info block: the eye biome (a client's is mirrored from the server's status), the light at the eye
     // cell and the player's chunk, local cell and facing. Built only while the overlay is up.

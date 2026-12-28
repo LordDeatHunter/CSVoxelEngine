@@ -9,6 +9,7 @@ using VoxelEngine.Player;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Sky.Caves;
@@ -230,6 +231,11 @@ public static class MobSpawner
         TerrainGenerator.IsBeachHeight(groundY)
         && chunks.TryGetCell(x, groundY, z, out var ground, out _)
         && (ground == TerrainGenerator.SandBlock || ground == TerrainGenerator.GravelBlock);
+
+    /// <summary>Whether column (<paramref name="x"/>, <paramref name="z"/>) lies in a bamboo forest that worldgen grew
+    /// (<see cref="BambooGroves.IsGrove"/>); never on a column the world source supplies.</summary>
+    public static bool IsBambooForest(ChunkManager chunks, int x, int z) =>
+        !chunks.WorldSource.Supplies(VoxelCoords.WorldToChunk(x), VoxelCoords.WorldToChunk(z)) && BambooGroves.IsGrove(x, z);
 
     /// <summary>
     /// The underground counterpart of <see cref="TryFindSurfaceSpawn"/>: up to <see cref="CaveSpawnSearch.Tries"/>

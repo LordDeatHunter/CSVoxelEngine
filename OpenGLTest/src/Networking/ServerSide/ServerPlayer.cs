@@ -655,19 +655,23 @@ public sealed class ServerPlayer : IMobTarget
 
     // The eye's surface biome probe (memoized per column) and the biome the client was last told about
     private readonly EyeSurfaceBiomeProbe _surfaceProbe = new();
-    private Biome _reportedSurfaceBiome;
+    private (Biome Biome, bool InBambooForest) _reportedSurface;
 
     /// <summary>The surface biome under the player's eye, sent in its <c>PlayerStatus</c> for the client's sky, fog
     /// and mist.</summary>
     public Biome EyeSurfaceBiome => _surfaceProbe.Current;
 
+    /// <summary>Whether that column lies in a bamboo forest, sent beside it for the biome's shown name.</summary>
+    public bool EyeInBambooForest => _surfaceProbe.InBambooForest;
+
     // Reads the eye's surface biome and marks the status dirty when it differs from the last reported one
     private void NoteSurfaceBiome(ChunkManager chunks)
     {
         _surfaceProbe.Update(chunks.WorldSource, Position);
-        if (_surfaceProbe.Current == _reportedSurfaceBiome)
+        var surface = (_surfaceProbe.Current, _surfaceProbe.InBambooForest);
+        if (surface == _reportedSurface)
             return;
-        _reportedSurfaceBiome = _surfaceProbe.Current;
+        _reportedSurface = surface;
         StatusDirty = true;
     }
 

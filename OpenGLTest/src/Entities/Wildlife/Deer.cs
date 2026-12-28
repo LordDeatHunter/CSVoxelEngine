@@ -12,7 +12,7 @@ namespace VoxelEngine.Entities.Wildlife;
 /// when one comes within <see cref="WildlifeConfig.DeerFleeRangeBlocks"/> or hurts it, and runs for
 /// <see cref="WildlifeConfig.DeerFleeSeconds"/> at <see cref="WildlifeConfig.DeerRunSpeed"/>, veering off
 /// the straight line away so a herd scatters. Left alone it wanders and grazes, and a kin whose tuning has a
-/// <see cref="GrazerTuning.RestShare"/> (the camel, the cow) sometimes lies down to rest instead. One whose kind can be
+/// <see cref="GrazerTuning.RestShare"/> (the camel, the cow, the panda) sometimes lies down to rest instead. One whose kind can be
 /// tamed minds its food instead (<see cref="Animal.FoodMood"/>): it lifts its head at it, comes for it and looks up at
 /// whoever holds it. Main thread only.
 /// </summary>
@@ -49,6 +49,9 @@ public sealed class Deer : Animal
     /// <inheritdoc cref="EntityName" />
     public const string CowName = "cow";
 
+    /// <inheritdoc cref="EntityName" />
+    public const string PandaName = "panda";
+
     private readonly WildlifeKind _kind;
     private readonly GrazerTuning _tuning;
 
@@ -59,7 +62,7 @@ public sealed class Deer : Animal
     }
 
     /// <summary>One of the deer's kin (<paramref name="kind"/>: the deer, the mountain goat, the snow hare, the
-    /// penguin, the camel, the cow) with its body center at <paramref name="position"/>.</summary>
+    /// penguin, the camel, the cow, the panda) with its body center at <paramref name="position"/>.</summary>
     public Deer(EntityType type, Vector3 position, WildlifeKind kind, bool spawnIn = true)
         : base(type, position, TuningOf(kind).WalkSpeed, spawnIn)
     {
@@ -76,6 +79,7 @@ public sealed class Deer : Animal
         WildlifeKind.Penguin => WildlifeConfig.PenguinTuning,
         WildlifeKind.Camel => WildlifeConfig.CamelTuning,
         WildlifeKind.Cow => WildlifeConfig.CowTuning,
+        WildlifeKind.Panda => PandaConfig.Tuning,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "not one of the deer's kin"),
     };
 

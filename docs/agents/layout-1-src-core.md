@@ -319,6 +319,7 @@ OpenGLTest/
     Config/                    # every tuning constant, one static class per domain (all const or static
                                #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
       RiverCountryConfig.cs    # the jungle's river country: where, rivers, fords, islands, shores, mud, plants
+      BambooConfig.cs          # the bamboo forests: cell and chance, size, ground, culm density and height, ways through
       BeachConfig.cs           # the wide beaches: stretches, reach, profile, dunes, palm groves, ground props, /locate
       ShipwreckConfig.cs       # the shipwrecks: cell, chance, hull sizes, tilt, fit
       CoastConfig.cs           # the Dynamic coasts: shore band and noise, low cliffs, offshore feature sites and shapes
@@ -418,6 +419,7 @@ OpenGLTest/
                                #   the staff slot cap and the cast cooldown (CastCooldownSeconds)
       WildlifeConfig.cs        # the wild animals: their budget and spawn ring, species weights and groups, gaits,
                                #   the deer's and the boars' bodies, speeds and temper
+      PandaConfig.cs           # the panda: body and pace, spawn weight and group, how far it is called home, its call
       YetiConfig.cs            # the yeti: spawn weights, body, temper, the swipe, slam, boulder and roar, its effects
       FrostMobConfig.cs        # the frost stalker and the frost wisp: spawn weights, packs, pounce, bolt and warmth drain
       FreshwaterFishConfig.cs  # the trout and the catfish: spawn weight, body, cruise, hover band, water depth, school

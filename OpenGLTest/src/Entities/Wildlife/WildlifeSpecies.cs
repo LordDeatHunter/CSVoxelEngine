@@ -87,6 +87,7 @@ public enum WildlifeKind : byte
     Pterodactyl = 74,
     Triceratops = 75,
     TRex = 76,
+    Panda = 77,
 }
 
 /// <summary>
@@ -227,6 +228,7 @@ public static class WildlifeSpecies
             TriceratopsConfig.Height, TriceratopsConfig.HalfExtent,
             GroupMin: DinosaurSpawnConfig.TriceratopsMin, GroupMax: DinosaurSpawnConfig.TriceratopsMax),
         new(TRex.EntityName, (t, p, s) => new TRex(t, p, s), TRex.ValidateContent, TRexConfig.Height, TRexConfig.HalfExtent),
+        Grazer(Deer.PandaName, WildlifeKind.Panda, PandaConfig.GroupMin, PandaConfig.GroupMax),
     ];
 
     private static WildlifeSpeciesInfo Charger(string name, WildlifeKind kind, int groupMin = 1, int groupMax = 1) =>

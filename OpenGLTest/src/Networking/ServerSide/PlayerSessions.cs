@@ -266,7 +266,7 @@ internal sealed class PlayerSessions
                 player.Status.Exposure.NetCold, player.Status.Exposure.ColdHits,
                 player.IsDead
                     ? DeathMessages.For(player.Name, player.Status.LastSource, player.Status.LastKiller)
-                    : "", player.EyeCaveGlow));
+                    : "", player.EyeCaveGlow, player.EyeInBambooForest));
         client.Send(writer.ToArray());
         player.StatusDirty = false;
     }

@@ -1466,6 +1466,51 @@ def _(i, k):
     return patch("", moo(0, [170, 184, 158][i], [1400, 1150, 1650][i], 0), seed=1221 + i, master=[hp(60), rev(0.16, 0.08, 300)])
 
 
+# ---------------------------------------------------------------- panda
+# A panda bleats, higher and softer than its size: a short nasal call through a small mouth, broken by a quick flutter
+# like a lamb's, over a breath of air
+BLEAT = [(520, 1.6, 2), (1250, 2.4, 2), (2500, 3.5, -7)]
+
+
+def bleat(at, hz, ms, gain, peak=1.5, id="bleat"):
+    glide = [(0, -3), (ms * 0.15, peak), (ms * 0.6, 0.5), (ms, -4)]
+    # The flutter is drawn into the loudness beat by beat, a little uneven, so it stays a voice's and never a buzzer's
+    swell = lambda t: t / (ms * 0.12) if t < ms * 0.12 else 1 - 0.25 * (t - ms * 0.12) / (ms * 0.53) if t < ms * 0.65 else 0.75 * (ms - t) / (ms * 0.35)
+    beats, t = [(0, 0)], 26
+    while t < ms - 30:
+        n = len(beats)
+        beats.append((t, round(swell(t) * (1 if n % 2 else 0.12), 3)))
+        t += 27 + n * 7 % 5
+    amp = env(beats + [(ms, 0)], "linear")
+    mouth = {"type": "formant", "shift_semitones": 0, "mix": 0.88, "bands": [{"hz": h, "q": q, "gain_db": db} for h, q, db in BLEAT]}
+    return [L(f"{id}{at}", {"type": "osc", "shape": "saw", "hz": {"random": {"rate_hz": 14, "depth": hz * 0.015}, "base": hz},
+                            "pitch_semitones": env(glide, "linear")}, amp, gain, [shaper(3), mouth, lp(3800)], start=at),
+            L(f"{id}{at}_air", noise("pink"), amp, gain - 13, [mouth, lp(4600)], start=at)]
+
+
+@group("panda_hit", 3, -18)
+def _(i, k):
+    # A short, high yelp with a huff behind it
+    return patch("", bleat(0, 400 + 25 * k, 230 + 20 * i, 0, peak=4) + [
+        L("huff", noise("pink"), env([(0, 0), (25, 1), (150, 0)]), -10, [bp(800, 0.8)], start=170)], seed=1301 + i, master=[hp(110), rev(0.12, 0.06, 200)])
+
+
+@group("panda_death", 2, -18)
+def _(i, k):
+    # Two bleats, the second sinking, then the soft weight of it going down
+    fall = 1050 + 50 * i
+    return patch("", bleat(0, 340 + 20 * k, 420, 0, peak=2) + bleat(480, 285 + 20 * k, 620, -2, peak=0, id="last") + [
+        thud(150, 190, -4, "fall", start=fall)], seed=1311 + i, master=[hp(80), rev(0.16, 0.08, 280)])
+
+
+@group("panda_ambient", 3, -24)
+def _(i, k):
+    # A contented bleat, or two
+    calls = [[(0, 330, 460)], [(0, 355, 300), (380, 325, 420)], [(0, 305, 620)]][i]
+    layers = [layer for at, hz, ms in calls for layer in bleat(at, hz, ms, 0)]
+    return patch("", layers, seed=1321 + i, master=[hp(110), rev(0.16, 0.08, 280)])
+
+
 # A buffalo grunts more than it lows. Its voice is the dire boar's recorded grunts, slowed to a chest twice as deep, as
 # the moss boar's is: a synthesized one read as a zap
 def grumble(clip, at, down, gain):

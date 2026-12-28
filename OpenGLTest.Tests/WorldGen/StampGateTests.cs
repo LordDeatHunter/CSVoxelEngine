@@ -21,6 +21,7 @@ using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
+using VoxelEngine.Tests.WorldGen.Features;
 using Xunit;
 using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
 using VoxelEngine.WorldGen.Structures.Dungeons;
@@ -89,6 +90,8 @@ public sealed class StampGateTests
         new("CoastFeatures", Stage.CoastFeatures, (_, _) => CoastFeatures.WriteBand(),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) =>
                 CoastFeatures.Stamp(b, s, c, x, y, z), false),
+        new(BambooFeature, Stage.Bamboo, (c, _) => BambooStamp.WriteBand(c),
+            (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) => BambooStamp.Stamp(b, ref s, c, x, y, z), false),
         new("Trees", Stage.Trees, (_, nb) => TreeGenerator.WriteBand(nb.Min, nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => TreeGenerator.Stamp(b, ref s, x, y, z), true),
         new("FallenLogs", Stage.FallenLogs, (_, nb) => FallenLogGenerator.WriteBand(nb.Max),
@@ -282,7 +285,8 @@ public sealed class StampGateTests
             var hellOnly = Features[f].Name.EndsWith("Hell") && (WorldGenerationConfig.HellTopY + 1) % Chunk.Size == 0;
             if (hellOnly) continue;
             // The sea cliffs exist only in a Dynamic world, whose cliff sites DynamicSeaCliffGateMatchesTheUngatedFill samples
-            if (Features[f].Name == SeaCliffsFeature) continue;
+            // and the bamboo groves too, which DynamicBambooGateMatchesTheUngatedFill samples
+            if (Features[f].Name is SeaCliffsFeature or BambooFeature) continue;
             Assert.True(admitted[f], $"{Features[f].Name}: its gate never admitted a filled sample chunk");
         }
     }
@@ -303,6 +307,33 @@ public sealed class StampGateTests
     }
 
     private const string SeaCliffsFeature = "SeaCliffs";
+    private const string BambooFeature = "Bamboo";
+
+    [Fact]
+    public void DynamicBambooGateMatchesTheUngatedFill()
+    {
+        try
+        {
+            WorldSeed.Apply(BambooGroveTests.NearbySeed, WorldGenProfile.Dynamic);
+            // The chunk stacks through the grove's middle and across its rim, from under its floor to over its crowns
+            var site = BambooGroveTests.Nearest();
+            var ground = (int)TerrainGenerator.LandHeightAt(site.X, site.Z) >> Chunk.SizeShift;
+            var positions = new List<Vector3>();
+            foreach (var x in (int[])[site.X, site.X + (int)site.Radius])
+                for (var cy = ground - 2; cy <= ground + 2; cy++)
+                    positions.Add(new Vector3(x >> Chunk.SizeShift, cy, site.Z >> Chunk.SizeShift));
+
+            var rejected = new bool[Features.Length];
+            var admitted = new bool[Features.Length];
+            CompareGatedWithUngated(positions, rejected, admitted);
+            var f = Array.FindIndex(Features, feature => feature.Name == BambooFeature);
+            Assert.True(rejected[f] && admitted[f], "the bamboo gate must both skip and run");
+        }
+        finally
+        {
+            WorldSeed.Apply(WorldSeed.Default);
+        }
+    }
 
     [Fact]
     public void DynamicSeaCliffGateMatchesTheUngatedFill()

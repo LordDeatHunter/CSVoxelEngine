@@ -1691,6 +1691,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         LilyPadGenerator.cs    # pond pads and shared flower selection for ponds, cenotes and wetlands
         LavaPoolCrust.cs       # the obsidian bed and shore of a Charred lava lake or river (ColumnData.LavaPool), IsShore for snow, IsQuenched (the obsidian plug where water meets lava), Holds (a generated lava or oil cell is walled in)
         MeteorGenerator.cs     # a blast crater with scattered meteor rock
+        BambooGroves.cs        # where the bamboo forests lie: a site per cell, its outline, ways and glade; IsGrove (the panda tag)
+        BambooStamp.cs         # a bamboo forest's culms and litter floor, and the state of each culm piece
         CenoteGenerator.cs     # a jungle or savanna sinkhole: an overhanging lip, a sealed pool, vines, lily pads; IsNear
         OasisGenerator.cs      # a desert oasis site: a lobed pond, its bank, green and fade rings, the column shape, IsOasis (the camel tag)
         OasisFlora.cs          # the oasis stamp: its sealed pond bed, rocks, reeds and undergrowth thinning out from the water
