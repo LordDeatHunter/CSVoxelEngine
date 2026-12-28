@@ -44,6 +44,7 @@
     { "op": "aim", "entity": "raptor" },
     { "op": "screenshot", "name": "raptor_moving_3", "hideHud": true },
     { "op": "damage", "amount": 9999 },
+    { "op": "player", "action": "respawn" },
     { "op": "wait", "seconds": 0.5 },
     { "op": "screenshot", "name": "raptor_death_0", "hideHud": true },
     { "op": "wait", "seconds": 0.5 },
@@ -78,6 +79,7 @@
     { "op": "aim", "entity": "triceratops" },
     { "op": "screenshot", "name": "triceratops_moving_3", "hideHud": true },
     { "op": "damage", "amount": 9999 },
+    { "op": "player", "action": "respawn" },
     { "op": "wait", "seconds": 0.5 },
     { "op": "screenshot", "name": "triceratops_death_0", "hideHud": true },
     { "op": "wait", "seconds": 0.5 },
@@ -124,6 +126,7 @@
     { "op": "aim", "entity": "pterodactyl" },
     { "op": "screenshot", "name": "pterodactyl_glide_11", "hideHud": true },
     { "op": "damage", "amount": 9999 },
+    { "op": "player", "action": "respawn" },
     { "op": "wait", "seconds": 4 },
     // The pack: a player on foot, four raptors creeping up from the front. A leap every few seconds
     { "op": "fly", "on": false },
@@ -193,6 +196,7 @@
     { "op": "screenshot", "name": "pack_hunt_25", "hideHud": true },
     { "op": "creative", "on": true },
     { "op": "damage", "amount": 9999 },
+    { "op": "player", "action": "respawn" },
     { "op": "wait", "seconds": 4 },
     // The dive: a player in the open, one pterodactyl over the plain
     { "op": "view", "mode": "first" },
@@ -310,6 +314,7 @@
     { "op": "screenshot", "name": "dive_35", "hideHud": true },
     { "op": "creative", "on": true },
     { "op": "damage", "amount": 9999 },
+    { "op": "player", "action": "respawn" },
     { "op": "wait", "seconds": 4 },
     // The charge: the player stands before a stone wall and steps aside while it paws the ground
     { "op": "view", "mode": "shoulder" },
@@ -328,6 +333,8 @@
     { "op": "wait", "seconds": 0.35 },
     { "op": "screenshot", "name": "charge_paw_3", "hideHud": true },
     { "op": "walk", "keys": ["D"], "seconds": 0.9 },
+    // The wall squeezes the shoulder camera into the face
+    { "op": "view", "mode": "first" },
     { "op": "aim", "entity": "triceratops" },
     { "op": "screenshot", "name": "charge_00", "hideHud": true },
     { "op": "wait", "seconds": 0.2 },
@@ -384,6 +391,7 @@
     { "op": "screenshot", "name": "daze_3", "hideHud": true },
     { "op": "creative", "on": true },
     { "op": "damage", "amount": 9999 },
+    { "op": "player", "action": "respawn" },
     { "op": "wait", "seconds": 4 },
     // Tamed: saddled and carrying chests, its chests opened, ridden, and a cow rammed aside
     { "op": "view", "mode": "first" },
@@ -404,6 +412,7 @@
     { "op": "wait", "seconds": 0.5 },
     { "op": "screenshot", "name": "tame_chests_open" },
     { "op": "chest", "open": false },
+    { "op": "panel", "open": false },
     { "op": "wait", "seconds": 0.3 },
     { "op": "aim", "entity": "triceratops" },
     { "op": "place" },
