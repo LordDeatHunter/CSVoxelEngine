@@ -32,11 +32,11 @@ public static class ShoreConfig
     public const float DrySlowest = 0.98f;
 
     /// <summary>How damp the ground at the edge stays between the waves (1 is just washed), and how many blocks in that reaches.</summary>
-    public const float EdgeDamp = 0.5f;
+    public const float EdgeDamp = 0.6f;
     public const float EdgeDampBlocks = 0.6f;
 
     /// <summary>How much richer damp ground's color is, and how much of the sky the water on it mirrors at a graze. How dark it is
     /// is <see cref="SurfaceShadingConfig.WetDarken"/>, as under water.</summary>
-    public const float DampRichness = 0.22f;
+    public const float DampRichness = 0.3f;
     public const float DampSheen = 0.5f;
 }

@@ -1042,7 +1042,7 @@ float ShoreDamp(vec3 p, vec3 n) {
         float share = climbs ? (wall ? over : over + inland / 0.9) / max(w.climb, 1e-3) : inland / max(w.reach, 1e-3);
         float bare = mix(ShoreUp, 1.0, 0.5 - sin(asin(2.0 * clamp(share, 0.0, 1.0) - 1.0) / 3.0));
         float dried = max(t - bare, 0.0) * wash / (waves.x * mix(uShoreDamp.x, uShoreDamp.y, patches));
-        damp = max(damp, ran * (1.0 - smoothstep(0.0, 1.0, dried)));
+        damp = max(damp, ran * (1.0 - smoothstep(0.15, 1.0, dried)));
     }
     if (top || wall) return damp;
     // Down a side face from the shore's top in uneven drips
