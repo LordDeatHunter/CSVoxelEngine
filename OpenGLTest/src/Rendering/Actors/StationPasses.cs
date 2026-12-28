@@ -65,6 +65,9 @@ internal sealed class StationPasses : IDisposable
     /// <summary>The logs standing on tree stumps, whole or split in two halves.</summary>
     internal StumpLogPass StumpLogs { get; }
 
+    /// <summary>What hangs on the drying racks.</summary>
+    internal DryingRackPass Racks { get; }
+
     /// <summary>The milk running from the animals being milked.</summary>
     internal MilkJetPass MilkJets { get; }
 
@@ -116,6 +119,7 @@ internal sealed class StationPasses : IDisposable
         _quernTop = BuildQuernTopMesh();
         _crucibleMesh = BuildCrucibleMesh();
         StumpLogs = new StumpLogPass(gl, owner, this);
+        Racks = new DryingRackPass(gl, owner, this);
         MilkJets = new MilkJetPass(owner, this);
         PowerParts = new PowerPartPasses(gl, owner);
         ArcanaWorks = new ArcanaWorksPass(gl, owner);
@@ -622,14 +626,13 @@ internal sealed class StationPasses : IDisposable
                 var mesh = BindStationMesh(resultId, ref atlasBound);
                 if (mesh == null) continue;
 
-                // The cast lies face-up in the pocket, filling it; a block result is a cube
-                // fitted to its basin
+                // The cast lies face-up in the pocket, filling it; a block result stands in its basin as large as
+                // it is once placed
                 var sprite = resultIsItem
                     ? Matrix4x4.CreateScale(CastingRenderer.ResultSize)
                       * SpritePose.LyingFaceUp(0f)
                       * Matrix4x4.CreateTranslation(cell + new Vector3(0.5f, CastingRenderer.ResultY, 0.5f))
-                    : Matrix4x4.CreateScale(pocket.ResultCubeSize)
-                      * Matrix4x4.CreateTranslation(cell + new Vector3(0.5f, pocket.ResultCubeY, 0.5f));
+                    : BlockInPocket(resultId, pocket) * Matrix4x4.CreateTranslation(cell);
 
                 _owner.SetDrawUniforms(sprite, sprite * viewProj, done ? 1f : CastingRenderer.ResultAlpha(cool01),
                     _owner.LightAt(cell + new Vector3(0.5f)));
@@ -654,6 +657,17 @@ internal sealed class StationPasses : IDisposable
 
         // Leave the shared alpha uniform where every other entity pass expects it
         _owner.SetDrawAlpha(1f);
+    }
+
+    // How each block result stands in its basin, in the cell, read off its model once
+    private readonly Dictionary<ushort, Matrix4x4> _blockResults = new();
+
+    private Matrix4x4 BlockInPocket(ushort id, CastingRenderer.Pocket pocket)
+    {
+        if (_blockResults.TryGetValue(id, out var placed)) return placed;
+        var (min, max) = BlockCubeCache.MeshBounds(BlockType.ById[id]!);
+        var (scale, y) = pocket.Rest(min, max);
+        return _blockResults[id] = Matrix4x4.CreateScale(scale) * Matrix4x4.CreateTranslation(0.5f, y, 0.5f);
     }
 
     /// <summary>
@@ -727,6 +741,7 @@ internal sealed class StationPasses : IDisposable
             quad.Dispose();
         _moltenQuads.Clear();
         StumpLogs.Dispose();
+        Racks.Dispose();
         PowerParts.Dispose();
         ArcanaWorks.Dispose();
         GardenPanels.Dispose();

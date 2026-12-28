@@ -50,9 +50,6 @@ public sealed class StationSaveData
     /// <summary>The drying racks with something hanging on them.</summary>
     public List<RackData>? Racks { get; set; }
 
-    /// <summary>The timers of the aging blocks (a salted cheese); absent in a save from before they had one.</summary>
-    public List<AgingData>? Aging { get; set; }
-
     /// <summary>The chests that have been used (a never-opened ruin chest is not here and re-rolls from its seed).</summary>
     public List<ChestData>? Chests { get; set; }
 
@@ -688,16 +685,9 @@ public sealed class StationSaveData
 
         /// <summary>Seconds each has dried.</summary>
         public float[]? Seconds { get; set; }
-    }
 
-    /// <summary>One aging block.</summary>
-    public sealed class AgingData
-    {
-        public int[]? Cell { get; set; }
-        public string? Block { get; set; }
-
-        /// <summary>Seconds it has aged.</summary>
-        public float Seconds { get; set; }
+        /// <summary>How much catalyst (salt) was rubbed into each; absent in a save from before racks took any.</summary>
+        public int[]? Catalyst { get; set; }
     }
 
     /// <summary>One mold cell holding a pour, its recipe named by mold block and material.</summary>

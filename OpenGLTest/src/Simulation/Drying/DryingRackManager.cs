@@ -13,7 +13,7 @@ namespace VoxelEngine.Simulation.Drying;
 
 /// <summary>
 /// Block-entity registry for drying racks (every block with a <see cref="BlockType.Drying"/> profile), keyed by the rack's
-/// cell. A right-click hangs one held thing on a bare peg, and takes the dry ones off; everything on it dries by
+/// cell. A right-click hangs one held thing up, rubs one catalyst in, or takes the dry ones off; everything on it dries by
 /// <see cref="DryingRules"/>. Main thread only; the authoritative world ticks it, saves it with the world and mirrors it to
 /// clients like the other stations. An entry whose block is gone is swept and what hung on it dropped.
 /// </summary>
@@ -21,6 +21,9 @@ public sealed class DryingRackManager
 {
     private readonly Dictionary<(int X, int Y, int Z), RackState> _racks = new();
     private readonly List<(int X, int Y, int Z)> _stale = new();
+
+    /// <summary>How many times faster than the clock things dry (the <c>tickspeed</c> scenario op).</summary>
+    internal float Speed { get; set; } = 1f;
 
     /// <summary>Whether any rack is tracked.</summary>
     public bool HasAny => _racks.Count > 0;
@@ -47,49 +50,48 @@ public sealed class DryingRackManager
 
     /// <summary>
     /// One right-click on the rack with <paramref name="heldId"/> in hand (0 for an empty hand). A thing the rack dries is
-    /// hung on the first bare peg. Otherwise what is dry comes off, all of one kind at a time, whatever is in hand; with
-    /// nothing dry on it an empty hand takes the fresh ones back down. False when the click does nothing.
+    /// hung up while it fits (<see cref="RackState.TryHang"/>), and a catalyst goes one at a time into the first piece that
+    /// lacks some (<see cref="RackState.TryRub"/>). Otherwise what is dry comes off, all of one kind at a time, whatever is in
+    /// hand; with nothing dry on it an empty hand takes the fresh ones back down, those not started with their catalyst.
+    /// False when the click does nothing.
     /// </summary>
     public bool TryUse(Vector3 cell, ushort heldId, out RackUse use)
     {
-        use = default;
+        use = new RackUse(false, []);
         if (!_racks.TryGetValue(VoxelCoords.BlockCellOf(cell), out var rack)) return false;
-        if (rack.Profile.RecipeFor(heldId) != null && Array.FindIndex(rack.Pegs, p => p.InputId == 0) is >= 0 and var bare)
+        if (heldId != 0 && (rack.TryHang(heldId) || rack.TryRub(heldId)))
         {
-            rack.Pegs[bare] = new RackPeg(heldId, 0f);
-            use = new RackUse(true);
+            use = new RackUse(true, []);
             return true;
         }
-        return TryTake(rack, dry: true, out use) || (heldId == 0 && TryTake(rack, dry: false, out use));
+        var taken = new List<ushort>();
+        TakeKind(rack, dry: true, taken);
+        if (taken.Count == 0 && heldId == 0) TakeKind(rack, dry: false, taken);
+        use = new RackUse(false, taken);
+        return taken.Count > 0;
     }
 
     // Takes down every dry (or every fresh) thing of the first kind found
-    private static bool TryTake(RackState rack, bool dry, out RackUse use)
+    private static void TakeKind(RackState rack, bool dry, List<ushort> output)
     {
         ushort kind = 0;
-        var count = 0;
         for (var i = 0; i < rack.Pegs.Length; i++)
         {
             var item = rack.ItemOn(i);
             if (item == 0 || rack.IsDry(i) != dry || (kind != 0 && item != kind)) continue;
             kind = item;
-            count++;
-            rack.Pegs[i] = default;
+            rack.Take(i, output);
         }
-        use = new RackUse(false, kind, count);
-        return count > 0;
     }
 
-    /// <summary>Takes everything still drying, of every kind, down into <paramref name="output"/>; what is dry stays.</summary>
+    /// <summary>Takes everything still drying or waiting, of every kind, down into <paramref name="output"/>, with the
+    /// catalyst of what has not started; what is dry stays.</summary>
     public void TakeInputs(Vector3 cell, List<ushort> output)
     {
         if (!_racks.TryGetValue(VoxelCoords.BlockCellOf(cell), out var rack)) return;
         for (var i = 0; i < rack.Pegs.Length; i++)
-        {
-            if (rack.Pegs[i].InputId == 0 || rack.IsDry(i)) continue;
-            output.Add(rack.Pegs[i].InputId);
-            rack.Pegs[i] = default;
-        }
+            if (!rack.IsDry(i))
+                rack.Take(i, output);
     }
 
     /// <summary>
@@ -115,14 +117,16 @@ public sealed class DryingRackManager
                 rack.NextAirCheck = DryingConfig.AirCheckSeconds;
                 rack.Air = DryingRules.AirAt(chunks, weather, key.X, key.Y, key.Z);
             }
-            if (rack.Air == DryingAir.Dry) DryingRules.Step(rack, deltaTime);
+            if (rack.Air == DryingAir.Dry) DryingRules.Step(rack, deltaTime * Speed);
         }
 
         foreach (var key in _stale)
         {
             if (!_racks.Remove(key, out var rack)) continue;
-            foreach (var hung in Enumerable.Range(0, rack.Pegs.Length).Select(rack.ItemOn).Where(id => id != 0).GroupBy(id => id))
-                drops.Spawn(hung.Key, new Vector3(key.X, key.Y, key.Z), hung.Count());
+            var hung = new List<ushort>();
+            for (var i = 0; i < rack.Pegs.Length; i++) rack.Take(i, hung);
+            foreach (var (id, count) in DropManager.Piles(hung))
+                drops.Spawn(id, new Vector3(key.X, key.Y, key.Z), count);
         }
     }
 
@@ -140,6 +144,7 @@ public sealed class DryingRackManager
                 Block = block,
                 Hung = rack.Pegs.Select(p => p.InputId == 0 ? null : SaveNames.NameOf(p.InputId)).ToArray(),
                 Seconds = rack.Pegs.Select(p => p.Seconds).ToArray(),
+                Catalyst = rack.Pegs.Select(p => (int)p.Catalyst).ToArray(),
             });
         }
         return result;
@@ -147,7 +152,7 @@ public sealed class DryingRackManager
 
     /// <summary>Adds the racks saved by <see cref="Capture"/>. An entry whose block is no rack any more, or whose fields do
     /// not fit together, is dropped, and a peg whose item the rack no longer dries is bare; returns how many entries were
-    /// dropped.</summary>
+    /// dropped. A save from before racks took a catalyst names none: what hung then has all it needs and dries on.</summary>
     internal int Restore(IReadOnlyList<StationSaveData.RackData>? saved)
     {
         var skipped = 0;
@@ -157,15 +162,19 @@ public sealed class DryingRackManager
             if (!StationSaveCodec.TryCell(data.Cell, out var key) || !SaveNames.TryResolve(data.Block, out var block)
                 || BlockType.ById[block]?.Drying is not { } profile
                 || data.Hung is not { } hung || data.Seconds is not { } seconds || hung.Length != seconds.Length
+                || (data.Catalyst is { } amounts && amounts.Length != hung.Length)
                 || seconds.Any(s => !float.IsFinite(s) || s < 0f))
             {
                 skipped++;
                 continue;
             }
             var rack = new RackState(block, profile);
-            for (var i = 0; i < Math.Min(hung.Length, rack.Pegs.Length); i++)
+            // Packed onto the first pegs, where a kind of which fewer fit hangs
+            var peg = 0;
+            for (var i = 0; i < hung.Length && peg < rack.Pegs.Length; i++)
                 if (hung[i] != null && SaveNames.TryResolve(hung[i], out var input) && profile.RecipeFor(input) is { } recipe)
-                    rack.Pegs[i] = new RackPeg(input, Math.Min(seconds[i], recipe.Seconds));
+                    rack.Pegs[peg++] = new RackPeg(input, Math.Min(seconds[i], recipe.Seconds),
+                        (byte)Math.Clamp(data.Catalyst?[i] ?? recipe.CatalystCount, 0, recipe.CatalystCount));
             _racks[key] = rack;
         }
         return skipped;
@@ -184,7 +193,9 @@ public sealed class DryingRackManager
             foreach (var peg in rack.Pegs)
             {
                 writer.WriteId(peg.InputId);
-                if (peg.InputId != 0) writer.Write(peg.Seconds);
+                if (peg.InputId == 0) continue;
+                writer.Write(peg.Seconds);
+                writer.Write(peg.Catalyst);
             }
         }
     }
@@ -205,8 +216,10 @@ public sealed class DryingRackManager
                 var input = BlockTables.RequireAssigned(reader.ReadId());
                 if (input == 0) continue;
                 var seconds = StationNetCodec.ReadFinite(reader);
-                if (profile.RecipeFor(input) == null || seconds < 0f) throw new InvalidDataException("drying rack snapshot out of range");
-                rack.Pegs[peg] = new RackPeg(input, seconds);
+                var catalyst = reader.ReadByte();
+                if (profile.RecipeFor(input) is not { } recipe || seconds < 0f || catalyst > recipe.CatalystCount)
+                    throw new InvalidDataException("drying rack snapshot out of range");
+                rack.Pegs[peg] = new RackPeg(input, seconds, catalyst);
             }
             _racks[key] = rack;
         }

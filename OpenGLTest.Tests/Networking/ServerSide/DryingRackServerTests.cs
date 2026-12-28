@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
@@ -37,12 +38,12 @@ public sealed class DryingRackServerTests : IDisposable
     }
 
     [Fact]
-    public void AWatcherSeesARemotePlayersLeavesHangDryAndDropWithTheRack()
+    public void AWatcherSeesARemotePlayersMeatHangTakeItsSaltDryAndDropWithTheRack()
     {
         var (client, player) = _server.Mage("Picker");
         using var watcher = _server.Connect("Watcher");
         var rack = ContentRegistry.RequireBlock("windcedar_drying_rack");
-        var recipe = rack.Drying!.Recipes[0];
+        var recipe = rack.Drying!.Recipes.First(r => r.CatalystCount > 1);
         var eye = player.Position;
         var cell = (X: (int)MathF.Floor(eye.X) + 2, Y: _server.FloorY + 1, Z: (int)MathF.Floor(eye.Z));
         _server.SetCell(cell.X, cell.Y, cell.Z, rack.Id);
@@ -52,15 +53,26 @@ public sealed class DryingRackServerTests : IDisposable
         Assert.True(player.Inventory.Add(recipe.InputId, 1));
         Assert.True(player.Inventory.PickBlock(recipe.InputId));
 
-        var leaves = new Vector3(cell.X + 0.5f, cell.Y + 0.6f, cell.Z + 0.5f);
-        _server.Send(client, WorldIntent.Use(player.Position, Vector3.Normalize(leaves - player.Position), null));
+        var middle = new Vector3(cell.X + 0.5f, cell.Y + 0.6f, cell.Z + 0.5f);
+        void Click() => _server.Send(client, WorldIntent.Use(player.Position, Vector3.Normalize(middle - player.Position), null));
+        Click();
         RackState? OnServer() => _server.World.Smithing.Racks.StateAt(cell.X, cell.Y, cell.Z);
-        _server.TickUntil(() => OnServer() is { IsEmpty: false }, "the server never hung the leaves");
+        _server.TickUntil(() => OnServer() is { IsEmpty: false }, "the server never hung the meat");
         Assert.Equal(0, player.Inventory.CountFor(recipe.InputId));
-        _server.TickUntil(() => Mirrored(watcher, cell)?.ItemOn(0) == recipe.InputId, "the watcher never saw the fresh leaves");
+        _server.TickUntil(() => Mirrored(watcher, cell)?.ItemOn(0) == recipe.InputId, "the watcher never saw the fresh meat");
+
+        // Its salt, one a click
+        Assert.True(player.Inventory.Add(recipe.CatalystId, recipe.CatalystCount));
+        Assert.True(player.Inventory.PickBlock(recipe.CatalystId));
+        for (var i = 1; i <= recipe.CatalystCount; i++)
+        {
+            Click();
+            _server.TickUntil(() => Mirrored(watcher, cell)?.Pegs[0].Catalyst == i, "the watcher never saw the salt go on");
+            Assert.Equal(recipe.CatalystCount - i, player.Inventory.CountFor(recipe.CatalystId));
+        }
 
         // Nearly done; the server's own frames finish it
-        OnServer()!.Pegs[0] = new RackPeg(recipe.InputId, recipe.Seconds - 0.2f);
+        OnServer()!.Pegs[0] = new RackPeg(recipe.InputId, recipe.Seconds - 0.2f, recipe.CatalystCount);
         _server.TickUntil(() => OnServer()!.IsDry(0), "the server never dried them");
         _server.TickUntil(() => Mirrored(watcher, cell)?.ItemOn(0) == recipe.ResultId, "the watcher never saw them dry");
 

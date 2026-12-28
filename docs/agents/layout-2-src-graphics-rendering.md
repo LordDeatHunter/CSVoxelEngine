@@ -67,7 +67,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ArcanaWorksOutlet.cs     # the arcana works' drops, sounds and item pipes in the world (IArcanaWorksOutlet)
       OrbTableInteraction.cs   # a player at an orb table: put an orb on, open the screen, judge and apply each press on it
       OrbTableMove.cs, OrbTableAction.cs # one press on the orb table's screen: pick, infuse, stop, put or take orbs
-      StageWorkInteraction.cs  # the click that works a staged block by hand (salt on a cheese, a knife on a wheel)
+      StageWorkInteraction.cs  # the click that works a staged block by hand (a knife on a cheese)
       ShearInteraction.cs      # the right-click with a knife that shears a cloud sheep
       DummyInteraction.cs      # the sneaking right-click that takes a training dummy back
       SignInteraction.cs       # the empty hand's right-click on a sign, which opens it to write
@@ -1074,9 +1074,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         PlayerPasses.cs        # the player body, held item and remote players (RenderPlayer, RenderHeldItem, RenderRemotePlayers),
                                #   the player rig and its meshes; the held sprite through HeldItemPose and DrawItemSprite,
                                #   and the assumed blade (SliceTrailSystem.AssumedBlade) while a remote player swings
+        DryingRackPass.cs      # what hangs on a drying rack: the pieces, the cheese's rope sling, the crumbs of salt
         SmithingPasses.cs      # the works' draws: a bloomery's charge in the throat, fuel bed, blooms and
                                #   heat glow (BloomeryLayout), the stack and waiting results on a work station (anvil,
-                               #   fleshing beam, leather table), a pool station's lump becoming its piece (ClayShaping), a tanning vat's liquid, hides and leather, and what hangs on a drying rack; uses
+                               #   fleshing beam, leather table), a pool station's lump becoming its piece (ClayShaping), a tanning vat's liquid, hides and leather; uses
                                #   StationPasses' meshes, ember quad and vat liquids
         PoolBowl.cs            # the inside of a crucible or bucket a molten pool is drawn in
         StationPasses.cs       # the station passes ride inside entityPass: RenderCampfireCooking,

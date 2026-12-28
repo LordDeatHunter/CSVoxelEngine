@@ -275,7 +275,8 @@ store-failure notice without escaping the input handler, while DELETE remains av
   `ChunkSaveStore` warns once, regenerates
   the chunk and sets the old file aside as `.bad` before the first write over it. An imported
   map's chunk files share the format, so a map written by an older build loads as air
-  (`ImportedMapSource` warns per chunk) and must be re-imported.
+  (`ImportedMapSource` warns per chunk) and must be re-imported. A flag bit says that a `fresh_cheese`'s state byte counts its cuts;
+  a file without it is older, when the stages said how salted a whole one was, and its cheeses load whole (state 0).
 - **`world.json`'s `source` and the `import/` folder.** `source` (`WorldInfo.SourceName`, kept
   raw) names the world source a dedicated server builds the world from; `WorldStore` writes it
   back on every rewrite (rename, touch) only when it is set, so a world the game creates never

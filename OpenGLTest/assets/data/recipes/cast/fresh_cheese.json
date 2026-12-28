@@ -1,5 +1,5 @@
 {
-  // One full bucket of milk, left in a casting basin, sets into a fresh cheese. Nothing melts it back.
+  // One full bucket of milk, left in a casting basin, sets into a soft cheese. Nothing melts it back.
   "mold": "block/casting_basin",
   "fluid": "milk",
   "amountMl": 1000,

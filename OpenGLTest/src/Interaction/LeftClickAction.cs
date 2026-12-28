@@ -301,7 +301,6 @@ internal sealed class LeftClickAction
         if (type.WorkStation != null) return StationBars.WorkStation(_world.Smithing.WorkStations.StateAt(x, y, z));
         if (type.Tanning != null) return StationBars.Vat(_world.Smithing.Vats.StateAt(x, y, z));
         if (type.Drying != null) return DryingReadout.Bars(_world.Smithing.Racks.StateAt(x, y, z));
-        if (type.Aging != null) return StationBars.Aging(_world.Smithing.Aging.Progress01At(x, y, z));
         if (type.TapHole != null) return TapReadout.Bars(_world.Taps, _chunkManager, Inventory, x, y, z);
         if (type.Power is { Kind: PowerKind.Machine } power)
             return StationBars.Machine(_world.Machines.StateAt(MachineManager.AnchorOf(_chunkManager, (x, y, z))), power.Seconds,
@@ -507,7 +506,7 @@ internal sealed class LeftClickAction
             return;
         }
 
-        // So does a tool that works the aimed block by stages (a knife on a cheese wheel), one cut a press
+        // So does a tool that works the aimed block by stages (a knife on a cheese), one cut a press
         if (_hasSelectedBlock && _world.Interactions.StageWork.TakesTool(held, _selectedBlockPosition))
         {
             ResetWeapons();

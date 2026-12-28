@@ -826,8 +826,8 @@ public static class NetFraming
     /// (<see cref="Entities.Taming.TameBond.SettledBit"/>); an older client would show it standing.
     /// 232: a cell change's placed mark is a byte of marks, with one for a block that was broken
     /// (<see cref="NetCellChange.Broken"/>); an older peer would read a broken cell as a placed one.
-    /// 233: the stations a peer is sent end their works with the timers of the aging blocks
-    /// (<see cref="Simulation.Aging.AgingManager"/>); an older peer would misread what follows.
+    /// 233: the stations a peer is sent end their works with the timers of the cheeses aging in the world (gone since 253);
+    /// an older peer would misread what follows.
     /// 234: a pharaoh's fight: its marks (<see cref="NetPharaohMark"/>) follow it in the entity list and its item field says
     /// whether its ward is up; an older client would misname its moves and see none of them coming.
     /// 235: the spring coiler and the cutter (<see cref="Content.Stations.MachineKind.Coil"/>,
@@ -859,8 +859,10 @@ public static class NetFraming
     /// <see cref="NetPlayerAction.WhipLash"/> show them to the others. An older server would misread the first and refuse the
     /// second.
     /// 254: den maps. The inventory snapshot carries the spider dens the player marked (<c>InventoryData.DenMarks</c>); an
-    /// older client would never show a den's mark.</summary>
-    public const int ProtocolVersion = 254;
+    /// older client would never show a den's mark.
+    /// 255: each piece on a drying rack carries the salt rubbed into it (<see cref="Simulation.Drying.RackPeg.Catalyst"/>), and
+    /// the works no longer hold the timers of aging cheeses; an older peer would misread the works.</summary>
+    public const int ProtocolVersion = 255;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

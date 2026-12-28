@@ -80,7 +80,7 @@ internal sealed class BlockInteractions
     /// <summary>Picking ripe crops and cotton by hand or with a scythe.</summary>
     internal CropHarvest Harvest { get; }
 
-    /// <summary>Working a staged block by hand: salting a fresh cheese, cutting a wheel.</summary>
+    /// <summary>Working a staged block by hand: cutting a cheese.</summary>
     internal StageWorkInteraction StageWork { get; }
 
     /// <summary>The wrench's side configuration of pipes and machines.</summary>
@@ -674,8 +674,8 @@ internal sealed class BlockInteractions
     }
 
     /// <summary>
-    /// Right-click on a drying rack (<see cref="Simulation.Drying.DryingRackManager.TryUse"/>): a thing it dries is hung up, the
-    /// dry ones come off into the inventory. On a click the rack refuses the click falls through unclaimed. Returns whether
+    /// Right-click on a drying rack (<see cref="Simulation.Drying.DryingRackManager.TryUse"/>): a thing it dries is hung up, its
+    /// salt is rubbed in, the dry ones come off into the inventory. On a click the rack refuses the click falls through unclaimed. Returns whether
     /// the click belonged to the rack.
     /// </summary>
     internal bool TryRackInteract(float maxDistance, PlayerContext player)
@@ -691,7 +691,7 @@ internal sealed class BlockInteractions
         if (!racks.TryUse(cell, held?.Id ?? 0, out var use)) return false;
         if (use.Consume) SoundInsert(held, cell, player);
         if (use.Consume && !player.IsCreative) inventory.ConsumeSelected();
-        Give(inventory, use.GiveId, use.GiveCount, cell);
+        foreach (var (item, count) in DropManager.Piles(use.Gives)) Give(inventory, item, count, cell);
         return true;
     }
 

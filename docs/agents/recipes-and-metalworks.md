@@ -275,13 +275,15 @@ recipes for early gear (slingshot, goggles, grippy gloves, clutch, fluid and gas
 cheaper second ingredient than the original) and is a required part of the mechanical bellows (its diaphragm). A
 minecart can trade one of its iron plates for a rubber bar (`minecart_from_rubber`, its tires).
 
-**Cheese.** Milk is cast like latex: a bucket poured into a casting basin (1000 ml) sets in 45 s into a `fresh_cheese`
-(`recipes/cast/fresh_cheese.json`; the basin's bar says "setting" for a cold liquid). Set down and rubbed with salt
-(`stageWork`), the cheese ages by itself on a timer (`aging`, 240 s, `Simulation/Aging/AgingManager`: a bar under the
-crosshair, saved in `stations.json`, waiting while its chunk is unloaded like a tanning vat) through three stages into a
-`cheese_wheel`; unsalted it stays fresh for good, and broken early it comes back fresh with the salt lost. A knife cuts the wheel
-(either button, one wedge a press) into four wedges (`item/cheese`, food); a cut wheel broken gives the wedges left (`loot/cheese_wheel.json`), a whole one itself.
-`CheeseTests`; `visual-examples/cheese.json`.
+**Cheese.** Milk is cast like latex: a bucket poured into a casting basin (1000 ml) sets in 45 s into a soft cheese (`fresh_cheese`,
+`recipes/cast/fresh_cheese.json`; the basin's bar says "setting" for a cold liquid). A cast block stands in the basin at the size it
+has once placed, shrunk only when it is wider than the walls leave room for (`CastingRenderer.Pocket.Rest`): the cheese whole, a
+block of glass or gold a little smaller. A knife cuts a placed cheese (`stageWork`, either button, one wedge a press) into four: a
+soft one into `soft_cheese_slice` (heals 10), a ripe `cheese_wheel` into `cheese` (heals 36); a cut one broken gives the wedges left
+(`loot/fresh_cheese.json`, `loot/cheese_wheel.json`), a whole one itself. A soft cheese ripens into a wheel only on a drying rack
+(see "Drying rack"), so ripe cheese comes with the sky islands; nothing ages on the ground any more. The stages of a cheese salted
+there in an older save load as a whole soft cheese (`ChunkSaveCodec`, see "Chunk file format" in `launch-and-saves.md`).
+`CheeseTests`, `CheeseServerTests`; `visual-examples/dairy-racks.json`.
 
 **Plastic (temporary).** Until oil is refined (plans/TODO.md), `recipes/plastic_bar_from_oil.json` turns an
 `oil_bucket` (scooped from a desert oil pool, see "Oil pools" in `biomes.md`) and any coal into four `plastic_bar`s at
@@ -1257,16 +1259,23 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
   `IronChainTests.EveryWorkRecipeIsReachableFromTheRawWorld` covers every station folder.
 
 **Drying rack** (`windcedar_drying_rack`, three windcedar planks; `src/Simulation/Drying/`, declared by the `drying` object in
-`content-blocks-items.md`; the igloos' `drying_rack` is only a decoration). A right-click hangs one held thing the rack dries on
-the first bare of its six pegs; otherwise any hand takes the dry ones off, and an empty one the fresh when none is dry
-(`BlockInteractions.TryRackInteract`, `DryingRackManager.TryUse`). Every peg dries on its own clock (`DryingRules.Step`, tea
-leaves in 90 s, each raw meat of `tags/raw_meat.json` into the one `dried_meat` in 120 s) while the rack stands **in the open** (`DryingRules.AirAt`, looked at once a second): no solid block but leaves
+`content-blocks-items.md`; the igloos' `drying_rack` is only a decoration). It holds **one kind of item at a time**, as many as the
+recipe's `fits`: 6 `tea_leaves` (90 s), 3 of one raw meat of `tags/raw_meat.json` (into `dried_meat`, 120 s) or 1 soft cheese (into a
+`cheese_wheel`, 240 s). A recipe may name a **catalyst** and how much of it each piece takes, salt for meat (2) and cheese (6): a
+right-click with it rubs one into the first piece that lacks some, and a piece starts only at its full amount. Otherwise any hand
+takes the dry ones off, and an empty one the fresh when none is dry (`BlockInteractions.TryRackInteract`, `DryingRackManager.TryUse`,
+`RackState.TryHang`, `TryRub`). A piece taken down before it started gives its salt back, whichever way it comes off (a click, a
+crouched click, a broken rack: all through `RackState.Take`); once started the salt is spent. Every started peg dries on its own
+clock (`DryingRules.Step`) while the rack stands **in the open** (`DryingRules.AirAt`, looked at once a second): no solid block but leaves
 within `DryingConfig.RoofSearch` cells over it (`Roofs.IsOpen`, which `FireRules.OpenToSky` shares) and no rain or snow falling
 on it, which never happens above the clouds. A pause loses nothing. The rack ticks with the works
 (`SmithingStations.Racks`, given the world's weather), saves as `Racks` in `stations.json`, rides the `StationState` frame after
-the vats and drops what hangs on it when its block goes. `SmithingPasses.DrawRack` hangs each peg's sprite by the stem
-(`SpritePose.HungByTheStem`), the fresh item until it is dry and then its result; the look-at line and bar are `DryingReadout`,
-which also says what keeps it from drying. Tests: `DryingRackTests`, the loopback `DryingRackServerTests`.
+the vats and drops what hangs on it when its block goes. A save without `Catalyst` is from before racks took salt and held one
+kind: what hung then counts as salted, dries and comes off, however mixed, and only nothing more goes on until the rack is empty.
+`DryingRackPass` draws the load as its `hangs` entry says: a sprite by the stem (`SpritePose.HungByTheStem`), a block (the cheese)
+at its own size in a rope sling between the poles, with crumbs for the salt rubbed in, and the result once dry. The look-at line and
+bar are `DryingReadout` ("Salt 2 of 6", what keeps it from drying). Tests: `DryingRackTests`, the loopback `DryingRackServerTests`;
+`visual-examples/dairy-racks.json`.
 
 **The alloy furnace** (`alloy_furnace` / `alloy_furnace_part`, `multiblock.size` 3) is the second
 kiln and the **smeltery** (PR-5): a 3x3x3 hollow shell of `alloy_bricks` (two fire bricks each,

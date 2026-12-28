@@ -74,50 +74,27 @@ internal static class StageFieldRules
             ?? throw new InvalidOperationException($"Block '{path}' has an empty entry in stageHitboxes."));
     }
 
-    /// <summary>The block's <c>stageWork</c>, or null: an item or a tool tag (loaded later, <c>ValidateStageWork</c>), and a
-    /// stage of the block.</summary>
+    /// <summary>The block's <c>stageWork</c>, or null: a tool tag (loaded later, <c>ValidateStageWork</c>) and what a working
+    /// gives.</summary>
     internal static StageWorkProfile? ParseStageWork(BlockDefinition definition, int stageCount, string path)
     {
         if (definition.StageWork is not { } work) return null;
         if (stageCount == 0)
             throw new InvalidOperationException($"Block '{path}' sets stageWork without stages; a working moves the cell a stage on.");
-        if (work.Item == null == (work.Tool == null))
-            throw new InvalidOperationException($"Block '{path}' has a stageWork that names not exactly one of item and tool.");
-        if (work.Stage is { } stage && (stage < 0 || stage >= stageCount))
-            throw new InvalidOperationException($"Block '{path}' has stageWork.stage {stage}; expected 0..{stageCount - 1}.");
-        return new StageWorkProfile(ItemOf(work.Item, "item", path), work.Tool, (byte?)work.Stage, ItemOf(work.Gives, "gives", path),
-            work.Sfx);
+        if (work.Tool == null) throw new InvalidOperationException($"Block '{path}' has a stageWork that names no tool.");
+        ushort gives = 0;
+        if (work.Gives != null && !ContentFiles.TryResolve(work.Gives, out gives))
+            throw new InvalidOperationException($"Block '{path}' names stageWork.gives '{work.Gives}', which is neither a block nor an item.");
+        return new StageWorkProfile(work.Tool, gives, work.Sfx);
     }
 
-    /// <summary>The block's <c>aging</c>, or null: a positive time and what the block turns into, on a block whose
-    /// <c>stageWork</c> takes it out of its first stage and which has a stage to age in after that.</summary>
-    internal static AgingProfile? ParseAging(BlockDefinition definition, int stageCount, string path)
-    {
-        if (definition.Aging is not { } aging) return null;
-        if (stageCount < 2 || definition.StageWork == null)
-            throw new InvalidOperationException($"Block '{path}' ages without a second stage to age in and a stageWork to start it.");
-        if (aging.Seconds is not { } seconds || !float.IsFinite(seconds) || seconds <= 0f)
-            throw new InvalidOperationException($"Block '{path}' has aging.seconds {aging.Seconds}; expected above 0.");
-        if (aging.Becomes == null || !ContentFiles.TryResolve(aging.Becomes, out var becomes))
-            throw new InvalidOperationException($"Block '{path}' names aging.becomes '{aging.Becomes}', which is not a registered block.");
-        return new AgingProfile(seconds, becomes);
-    }
-
-    /// <summary>Checks, once the blocks and tags are loaded, that every <c>stageWork.tool</c> names a tag and every
-    /// <c>aging.becomes</c> another block.</summary>
+    /// <summary>Checks, once the blocks and tags are loaded, that every <c>stageWork.tool</c> names a tag.</summary>
     internal static void ValidateStageWork()
     {
         foreach (var type in BlockType.ById)
-            if (type?.Aging is { } aging && (aging.BecomesId == type.Id || BlockType.ById[aging.BecomesId] == null))
-                throw new InvalidOperationException($"Block '{type.Name}' has an aging.becomes that is not another block.");
-        foreach (var type in BlockType.ById)
-            if (type?.StageWork?.ToolTag is { } tag && !ContentRegistry.Tags.ContainsKey(tag))
-                throw new InvalidOperationException($"Block '{type.Name}' has stageWork.tool '{tag}', which is not a loaded tag.");
+            if (type?.StageWork is { } work && !ContentRegistry.Tags.ContainsKey(work.ToolTag))
+                throw new InvalidOperationException($"Block '{type.Name}' has stageWork.tool '{work.ToolTag}', which is not a loaded tag.");
     }
-
-    private static ushort ItemOf(string? name, string field, string path) => name == null ? (ushort)0
-        : ContentFiles.TryResolve(name, out var id) ? id
-        : throw new InvalidOperationException($"Block '{path}' names stageWork.{field} '{name}', which is neither a block nor an item.");
 
     /// <summary>The block's <c>harvest</c>, or null: a loot table that exists and two different stages of the block.</summary>
     internal static HarvestProfile? ParseHarvest(BlockDefinition definition, int stageCount, string path)

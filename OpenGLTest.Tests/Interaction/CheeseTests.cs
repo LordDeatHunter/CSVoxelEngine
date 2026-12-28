@@ -1,12 +1,11 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Simulation.Aging;
 using Xunit;
 
 namespace VoxelEngine.Tests.Interaction;
 
-/// <summary>The way of a cheese through the authoritative world's own right-click and its timer (<c>stageWork</c>,
-/// <see cref="VoxelEngine.Interaction.StageWorkInteraction"/>, and <c>aging</c>, <see cref="AgingManager"/>).</summary>
+/// <summary>Cutting a cheese through the authoritative world's own right-click (<c>stageWork</c>,
+/// <see cref="VoxelEngine.Interaction.StageWorkInteraction"/>).</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class CheeseTests : IDisposable
@@ -36,10 +35,7 @@ public sealed class CheeseTests : IDisposable
         }
     }
 
-    private static BlockType Fresh => ContentRegistry.RequireBlock("fresh_cheese");
-    private static BlockType Wheel => ContentRegistry.RequireBlock("cheese_wheel");
-    private static ushort Wedge => Wheel.StageWork!.GivesId;
-    private int Wedges => _world.Player.Inventory.CountFor(Wedge) + _world.World.Drops.CountOf(Wedge);
+    private int Wedges(ushort id) => _world.Player.Inventory.CountFor(id) + _world.World.Drops.CountOf(id);
 
     private void Hold(ushort id, int count = 1)
     {
@@ -47,7 +43,7 @@ public sealed class CheeseTests : IDisposable
         Assert.True(_world.Player.Inventory.PickBlock(id));
     }
 
-    // Aimed at the quarter of the wheel that is cut last
+    // Aimed at the quarter of the cheese that is cut last
     private bool Click()
     {
         var player = _world.Player;
@@ -56,49 +52,29 @@ public sealed class CheeseTests : IDisposable
         return _world.World.TryUseSelected(World.InteractionReach, player.Context, out _);
     }
 
-    private AgingManager Aging => _world.World.Smithing.Aging;
-
-    // Runs the timers for a share of the cheese's whole time, in small frames
-    private void Age(float share, AgingManager? timers = null)
+    [Theory]
+    [InlineData("cheese_wheel")]
+    [InlineData("fresh_cheese")]
+    public void ACheeseGivesTheSameWedgesCutToTheEndOrBrokenHalfWay(string name)
     {
-        const int frames = 100;
-        for (var i = 0; i < frames; i++)
-            (timers ?? Aging).Update(Fresh.Aging!.Seconds * share / frames, _world.Manager,
-                (cell, id, state) => _world.World.RandomTicks.Replace(_world.Manager, cell, id, state));
-    }
-
-    [Fact]
-    public void ASavedCheeseGoesOnFromWhereItWas()
-    {
-        _world.Set(X, _y, Z, Fresh.Id, 1);
-        Age(0.6f);
-        var restored = new AgingManager();
-        Assert.Equal(0, restored.Restore(Aging.Capture()));
-        Age(0.3f, restored);
-        Assert.Equal(Fresh.Id, _world.IdAt(X, _y, Z));
-        Age(0.15f, restored);
-        Assert.Equal(Wheel.Id, _world.IdAt(X, _y, Z));
-    }
-
-    [Fact]
-    public void AWheelGivesTheSameWedgesCutToTheEndOrBrokenHalfWay()
-    {
+        var cheese = ContentRegistry.RequireBlock(name);
+        var wedge = cheese.StageWork!.GivesId;
         Hold(ContentRegistry.RequireItem("flint_knife").Id);
-        _world.Set(X, _y, Z, Wheel.Id);
+        _world.Set(X, _y, Z, cheese.Id);
         var cuts = 0;
-        while (_world.IdAt(X, _y, Z) == Wheel.Id && cuts < 20)
+        while (_world.IdAt(X, _y, Z) == cheese.Id && cuts < 20)
         {
             Assert.True(Click());
             cuts++;
-            Assert.Equal(cuts, Wedges);
+            Assert.Equal(cuts, Wedges(wedge));
         }
         Assert.Equal(0, _world.IdAt(X, _y, Z));
-        Assert.Equal(Wheel.StageCount, cuts);
+        Assert.Equal(cheese.StageCount, cuts);
 
-        _world.Set(X, _y, Z, Wheel.Id);
+        _world.Set(X, _y, Z, cheese.Id);
         Assert.True(Click());
         Assert.True(Click());
         _world.World.Edits.RemoveBlock(new Vector3(X, _y, Z), _world.Player.Context);
-        Assert.Equal(2 * cuts, Wedges);
+        Assert.Equal(2 * cuts, Wedges(wedge));
     }
 }

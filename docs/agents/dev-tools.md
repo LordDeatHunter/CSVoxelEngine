@@ -72,11 +72,13 @@ world) films them all in both books.
 
 The railway's ops (`track`, `cart`, `ride`, `cartspeed`, `railturn`; `visual-examples/railway.json`, `railway-breaking.json`, `railway-night.json` and `railway-chest-cart.json`) are listed in railway.md, the electric networks' (`wire`, `charge`; `visual-examples/electricity.json`) in electricity.md. `passenger` (`{ "op": "passenger", "entity": "camel" }`) seats a stand-in rider, drawn as a remote player, in the first
 free seat behind the front of the nearest ridden mount of that kind (`World.AddStandIn`), for a two-rider shot in
-singleplayer. `tickspeed` (`{ "op": "tickspeed", "scale": 30 }`) runs the random tick, the weather draw and the aging blocks that many times
-faster (`RandomTickManager.Speed`, `AgingManager.Speed`; 0 holds them still, 1 is play), so a snowfall or a melt can be filmed in seconds;
+singleplayer. `tickspeed` (`{ "op": "tickspeed", "scale": 30 }`) runs the random tick, the weather draw and the drying racks that many times
+faster (`RandomTickManager.Speed`, `DryingRackManager.Speed`; 0 holds them still, 1 is play), so a snowfall or a melt can be filmed in seconds;
 `visual-examples/snowfall.json` (`VOXEL_TIME=147`) uses it with `/weather snow` to film a village spot before, during and
 after a snowfall and a torch and a lava pool melting the frozen plain's snow. `guiscale` (`{ "op": "guiscale", "scale": 0.5 }`, 0 = Auto, else one of `GameSettings.GuiScales`) sets the
-GUI scale for this run, never saved. `tame` (`{ "op": "tame", "entity": "camel", "saddle": true, "wild": true, "pos": [x, y, z] }`) tames the animal of that
+GUI scale for this run, never saved. `rack` (`{ "op": "rack", "pos": [x, y, z], "block": "windcedar_drying_rack", "item":
+"item/raw_venison", "count": 2, "dry": 0, "salt": 2 }`) sets down a drying rack with a load: `count` of `item` (the rack's first
+recipe without one), the first `dry` of them done, `salt` units rubbed into the rest one after another. `tame` (`{ "op": "tame", "entity": "camel", "saddle": true, "wild": true, "pos": [x, y, z] }`) tames the animal of that
 kind nearest the camera (only an untamed one with `"wild"`) as a lucky feeding would, owned by the singleplayer
 player, puts a saddle on it with `"saddle"` and moves it to the body center `pos` when given, so a ride can be filmed
 without waiting on the feeding's odds; `visual-examples/mounts.json` (`VOXEL_TIME=147`) uses it to film feeding, a

@@ -272,14 +272,6 @@ public sealed class KilnRendererTests
         Assert.True(CastingRenderer.ResultY - half > CastingRenderer.PocketFloorY);
         Assert.True(CastingRenderer.ResultY + half < CastingRenderer.LiquidHeight(1f));
         Assert.True(CastingRenderer.ResultY + half < CastingRenderer.PocketTopY);
-
-        // A block result is a cube fitted to the pocket instead: resting on its floor, never
-        // standing through the slab, never wider than the pocket
-        Assert.True(CastingRenderer.ResultCubeY - CastingRenderer.ResultCubeSize / 2f
-                  >= CastingRenderer.PocketFloorY - Epsilon);
-        Assert.True(CastingRenderer.ResultCubeY + CastingRenderer.ResultCubeSize / 2f
-                  <= CastingRenderer.PocketTopY + Epsilon);
-        Assert.True(CastingRenderer.ResultCubeSize <= CastingRenderer.PocketWidth);
     }
 
     /// <summary>

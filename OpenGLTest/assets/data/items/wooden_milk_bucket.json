@@ -1,7 +1,7 @@
 {
   // The wooden bucket holding milk, by the ml: milk_bucket.json before iron (wooden_bucket.json liquidForms).
   "name": "Wooden Milk Bucket",
-  "description": "Holds milk. Hold right-click to drink a sip of it. A full one, poured into a fired casting basin, sets into a fresh cheese. Crouch and right-click to set it down.",
+  "description": "Holds milk. Hold right-click to drink a sip of it. A full one, poured into a fired casting basin, sets into a soft cheese. Crouch and right-click to set it down.",
   "standsAs": "block/wooden_bucket_stand_milk",
   "hangsInHand": true,
   "texture": "assets/textures/items/wooden_bucket.png",

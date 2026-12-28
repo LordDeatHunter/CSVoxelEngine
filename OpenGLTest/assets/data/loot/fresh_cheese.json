@@ -1,0 +1,9 @@
+{
+  // Soft Cheese: whole it drops itself; its stage counts the slices cut off, and a cut one drops those left
+  "pools": [
+    { "state": 0, "rolls": 1, "entries": [ { "item": "block/fresh_cheese" } ] },
+    { "state": 1, "rolls": 1, "entries": [ { "item": "item/soft_cheese_slice", "count": { "min": 3, "max": 3 } } ] },
+    { "state": 2, "rolls": 1, "entries": [ { "item": "item/soft_cheese_slice", "count": { "min": 2, "max": 2 } } ] },
+    { "state": 3, "rolls": 1, "entries": [ { "item": "item/soft_cheese_slice" } ] }
+  ]
+}

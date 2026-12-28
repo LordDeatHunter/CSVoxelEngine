@@ -37,7 +37,10 @@ Grind the grain into [flour](/game/items/flour) in a [quern](/game/blocks/quern)
   It takes a [tea cup](/game/items/tea_cup), shaped of [fireclay](/game/items/fireclay_ball) and fired in a kiln, and you get
   the cup back when you have drunk it.
 - The same rack turns any raw meat of a land animal into [dried meat](/game/items/dried_meat) in two minutes: it heals less than
-  a cooked cut but is eaten much faster.
+  a cooked cut but is eaten much faster. Each piece needs two [salt](/game/items/salt) rubbed in before it starts.
+- A rack holds one kind of thing at a time: six tea leaves, three pieces of one meat, or a single
+  [soft cheese](#milking-and-cheese). Look at it to see how much salt the next piece still needs. Take a piece off before it
+  has all its salt and you get that salt back.
 - **Lantern pods** hang under the islands and grow back after picking. Eat them, steam them into
   [dumplings](/game/items/pod_dumpling), or steep one with tea for a [cordial](/game/items/pod_cordial) that breaks a fall. That takes a cup too.
 
@@ -81,7 +84,7 @@ Several creatures can be tamed. Hold out their food and right-click them with it
 | [Cow](/game/mobs/cow) | [wheat](/game/items/wheat) or [barley](/game/items/barley) | forest, steppe | no, but it gives milk |
 | [Buffalo](/game/mobs/buffalo) | [branches](/game/items/branch), wheat or barley | tundra | no, but it gives the most milk |
 | [Mountain goat](/game/mobs/mountain_goat) | [bark](/game/items/bark), an [apple](/game/items/apple) or barley | mountains, taiga | no, but it gives a little milk |
-| [Mouse](/game/mobs/mouse) | [cheese](/game/items/cheese) | forest, taiga, steppe, savanna | no, but it fetches |
+| [Mouse](/game/mobs/mouse) | [cheese](/game/items/cheese) or a [soft slice](/game/items/soft_cheese_slice) | forest, taiga, steppe, savanna | no, but it fetches |
 | [Dragonfly](/game/mobs/dragonfly) | any raw meat of a land animal | by water in warm and wet land, all over the jungle | flies, seats one |
 | [Sky manta](/game/mobs/sky_manta) | [jellyfish gel](/game/items/jellyfish_gel) | between the sky islands | flies fast in wide turns, seats two |
 
@@ -108,10 +111,13 @@ Hold right-click with a milk bucket to drink a tenth of a bucket, which heals a 
 with less than that in it is only good for pouring.
 
 1. Pour a full bucket of milk into a [casting basin](/game/blocks/casting_basin). It sets into a
-   [fresh cheese](/game/blocks/fresh_cheese).
-2. Set the cheese down anywhere and rub it with [salt](/game/items/salt).
-3. Leave it. In a few minutes it ripens into a [cheese wheel](/game/blocks/cheese_wheel).
-4. Cut the wheel with a knife: four wedges of [cheese](/game/items/cheese).
+   [soft cheese](/game/blocks/fresh_cheese).
+2. Set the cheese down and cut it with a knife: four [soft slices](/game/items/soft_cheese_slice), which heal a little. That is all
+   the cheese there is until you reach the sky islands.
+3. Up there, hang a whole soft cheese on a [drying rack](/game/blocks/windcedar_drying_rack) and rub six
+   [salt](/game/items/salt) into it. After the last one it starts, and in four minutes under the open sky it ripens into a
+   [cheese wheel](/game/blocks/cheese_wheel).
+4. Cut the wheel with a knife: four wedges of [cheese](/game/items/cheese), which heal far more.
 
 ### A pet mouse
 

@@ -5,7 +5,7 @@ namespace VoxelEngine.Chunks;
 
 /// <summary>
 /// The loaded chunks that may hold a block a palette sweep looks for (<see cref="BlockType.SweptById"/>: power blocks,
-/// powered multiblock parts, pipes, lanterns, aging blocks), so <see cref="PaletteSweep"/> and the lantern stocking walk these few
+/// powered multiblock parts, pipes, lanterns), so <see cref="PaletteSweep"/> and the lantern stocking walk these few
 /// instead of the whole ring. A superset: a chunk joins when its storage or a write brings a swept id (<see cref="Chunk.SweptIndex"/>, from any
 /// thread), leaves when it unloads (<see cref="ChunkMap"/>), and is dropped by a sweep that finds none left in it
 /// (<see cref="Prune"/>, main thread).

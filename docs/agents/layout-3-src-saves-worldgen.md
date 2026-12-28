@@ -250,15 +250,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       KilnSnapshots.cs         # the kiln registry's stations.json and StationState shape (Capture, Restore, Write, Read)
       KilnManager.cs           # kiln block entities keyed by anchor: fuel, ignition, the crucible
                                #   slot and its melt loop, plus the multiblock integrity sweep
-      Aging/                   # blocks that age on a timer, namespace VoxelEngine.Simulation.Aging (see "Cheese")
-        AgingManager.cs        # timers keyed by cell (a salted cheese): the stages, what it becomes, the sweep, save and wire
       Drying/                  # the drying rack, namespace VoxelEngine.Simulation.Drying (see "Drying rack")
         DryingAir.cs           # what the air at a rack does: Dry, Roofed or Wet
         DryingRackManager.cs   # racks keyed by cell: the right-click, the drying tick, the sweep, save and wire
         DryingReadout.cs       # GL-free look-at line and bar of a rack
-        DryingRules.cs         # GL-free: the air at a rack, and each peg drying on its own clock
-        RackPeg.cs             # what hangs on one peg and for how long
-        RackState.cs           # one rack: its block, profile and pegs; what each peg holds now
+        DryingRules.cs         # GL-free: the air at a rack, and each started peg drying on its own clock
+        RackPeg.cs             # what hangs on one peg, for how long and the salt in it
+        RackState.cs           # one rack: its block, profile and pegs; hanging, salting and taking a piece, what each peg holds now
         RackUse.cs             # what a right-click did to the hand
       Leatherwork/             # the tanning vat, namespace VoxelEngine.Simulation.Leatherwork (see "Leatherworking")
       Logistics/               # item movement (P-20): SideRole (disabled, input, output, both), SideRoles (six side roles per

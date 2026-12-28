@@ -1,8 +1,7 @@
 """Generate the art of the livestock's goods, all 32x32, under OpenGLTest/assets/textures:
 
-    items/   raw_beef, cooked_beef, raw_buffalo_meat, cooked_buffalo_meat, cheese, dried_meat
-    blocks/  milk_still, fresh_cheese, fresh_cheese_side, aging_cheese, aging_cheese_side, cheese_rind, cheese_rind_side,
-             cheese_cut
+    items/   raw_beef, cooked_beef, raw_buffalo_meat, cooked_buffalo_meat, cheese, soft_cheese_slice, dried_meat
+    blocks/  milk_still, fresh_cheese, fresh_cheese_side, fresh_cheese_cut, cheese_rind, cheese_rind_side, cheese_cut
 
 Run python -I tools/generate-livestock-item-sprites.py from the repository root.
 """
@@ -42,7 +41,7 @@ MILK = ramp("a9b3c4 cdd5df e6ebee f8f9f6")
 CURD = ramp("b9ab8f d3c8ad e6dec7 f2edda faf7ea")
 CHEESE = ramp("8f5518 c07f24 dda33a eec05a f7d983 fcebb0")
 RIND = ramp("5a3a22 775029 94692f b08544 c9a263")
-YOUNG = ramp("a08a5a c0a970 d8c48b e8d9a8 f2e8c4")
+CURD_EDGE = ramp("7d6c52")
 
 
 def outlined(pixels, edge, edges=None):
@@ -166,6 +165,33 @@ def wedge():
     return outlined(pixels, RIND[0])
 
 
+def soft_slice():
+    """A quarter of a soft cheese: its point toward the viewer's left, white paste on the cut face, the cloth-printed skin on
+    top and round the back. No eyes and no dark rind, one ragged break where it crumbled."""
+    top = [(3, 17), (17, 6), (25, 7.5), (29, 12.5), (28.5, 15.5), (4, 19)]
+    face = [(3, 17.5), (24.5, 14.5), (24.5, 25), (4.5, 26.5), (3, 25)]
+    back = [(24.5, 14.5), (29, 12.5), (28.5, 21.5), (24.5, 25)]
+    pixels = {}
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if inside(x, y, top):
+                weave = (x + y) % 4 == 0 and (x - y) % 8 < 5
+                pixels[x, y] = CURD[3 if weave else 4]
+            if inside(x, y, face):
+                depth = (y - (17.5 - (x - 3) * 0.14)) / 10
+                tone = 2.7 - depth * 1.5 + (soft(x, y, 27, 4) - 0.5) * 1.8
+                pixels[x, y] = pick(CURD, max(0.8, tone))
+            elif inside(x, y, back):
+                pixels[x, y] = CURD[1 if x < 27 else 0]
+    # The break runs down the cut face from its upper edge, lit along its right side
+    for x, y in ((15, 17), (15, 18), (14, 19), (13, 20), (13, 21), (12, 22), (12, 23)):
+        pixels[x, y], pixels[x + 1, y] = CURD[0], CURD[4]
+    # Two crumbs' worth of holes at its low corner
+    for x, y in ((20, 21), (21, 22), (7, 21)):
+        pixels[x, y] = CURD[0]
+    return outlined(pixels, CURD_EDGE[0])
+
+
 # ---- block tiles ------------------------------------------------------------------------------------
 
 def tile(paint):
@@ -228,6 +254,21 @@ def rind_side(swatches, seed):
     return paint
 
 
+CRACKS = [(3, 4, 9), (19, 9, 11), (7, 17, 8), (22, 23, 8), (10, 28, 10)]
+
+
+def curd_cut(x, y):
+    """The inside of a soft cheese: pale crumbly paste, broken by a few ragged seams lit along their lower edge."""
+    for n, (cx, cy, length) in enumerate(CRACKS):
+        along = (x - cx) % SIZE
+        if along >= length:
+            continue
+        across = (y - cy - round(3.4 * noise(along // 3, n, 33))) % SIZE
+        if across < 2:
+            return CURD[(1 if noise(x, n, 34) > 0.3 else 0) if across == 0 else 4]
+    return pick(CURD, 2.8 + (soft(x, y, 28, 8) - 0.5) * 1.8 + (soft(x, y, 29, 4) - 0.5) * 1.4)
+
+
 EYES = [(7, 6, 2.3), (20, 4, 1.5), (26, 13, 2.1), (13, 14, 1.4), (4, 21, 1.6), (18, 23, 2.4), (28, 27, 1.5), (10, 29, 1.7)]
 
 
@@ -288,12 +329,12 @@ if __name__ == "__main__":
     write("items", "raw_buffalo_meat", rib(DARK_RAW, FAT))
     write("items", "cooked_buffalo_meat", rib(DARK_COOKED, CRUST))
     write("items", "cheese", wedge())
+    write("items", "soft_cheese_slice", soft_slice())
     write("items", "dried_meat", jerky())
     write("blocks", "milk_still", tile(milk))
     write("blocks", "fresh_cheese", tile(curd_top))
     write("blocks", "fresh_cheese_side", tile(curd_side))
-    write("blocks", "aging_cheese", tile(rind(YOUNG, 41)))
-    write("blocks", "aging_cheese_side", tile(rind_side(YOUNG, 41)))
+    write("blocks", "fresh_cheese_cut", tile(curd_cut))
     write("blocks", "cheese_rind", tile(rind(RIND, 51)))
     write("blocks", "cheese_rind_side", tile(rind_side(RIND, 51)))
     write("blocks", "cheese_cut", tile(cut))

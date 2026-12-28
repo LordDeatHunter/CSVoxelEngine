@@ -638,7 +638,8 @@ public sealed class VisualScenario
                 Heat = element.TryGetProperty("progress", out var progress) && progress.TryGetSingle(out var p) ? p : 0f,
                 Fuel = ReadInt(element, "leather"),
             },
-            // A drying rack ("block"): "count" of what it dries hung on it, the first "dry" of them already dry
+            // A drying rack ("block"): "count" of "item" (what it dries first without one) hung on it, the first "dry" of them
+            // already dry, and "salt" units rubbed into the others, one piece after another
             "rack" => new VisualStep
             {
                 Op = "rack",
@@ -646,6 +647,8 @@ public sealed class VisualScenario
                 Block = ReadGiveBlock(element, index),
                 Count = ReadInt(element, "count"),
                 Fuel = ReadInt(element, "dry"),
+                Ore = ReadInt(element, "salt"),
+                Metal = element.TryGetProperty("item", out var hung) ? hung.GetString() : null,
             },
             "chest" => ReadChest(element, index),
             "chestwobble" => new VisualStep { Op = "chestwobble", Pos = ReadPos(element, index, "chestwobble") },
