@@ -31,7 +31,8 @@ walks under it.
 
 **A wire** (`WireSpan`) is an id, two cells, the item it was hung from and its line (`WireCurve`, a parabola sagging by
 `SagShare` of the level distance; the preview, the drawn wire, the blocked check, the wirecutter's aim and the shock all
-read this one curve). `WireGraph` (`World.Electricity.Graph`) holds them beside the blocks, like the railway's track, with
+read this one curve). Only a preview that cannot be hung yet, too long or not on a second connector, is drawn straight
+(`WireCurve.Taut`), since its sag would hide it in the ground. `WireGraph` (`World.Electricity.Graph`) holds them beside the blocks, like the railway's track, with
 lookups by connector, by chunk column and by coarse block of space. It never writes a cell.
 
 **What can be strung**: an item with a `wire` object (`{"flow": kW, "insulated": bool, "strand": texture}`,

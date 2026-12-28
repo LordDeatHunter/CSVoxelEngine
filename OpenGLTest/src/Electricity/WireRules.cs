@@ -37,7 +37,8 @@ public static class WireRules
         if (from == null || to == null)
             return new WirePlan(new WireCurve(MiddleOf(start), MiddleOf(end)), itemId, WireVerdict.NotLoaded);
         var curve = Between(graph, start, from.AttachOf(fromState), end, to.AttachOf(toState));
-        return new WirePlan(curve, itemId, Judge());
+        var verdict = Judge();
+        return new WirePlan(curve with { Taut = verdict == WireVerdict.TooFar }, itemId, verdict);
 
         WireVerdict Judge()
         {
@@ -48,12 +49,12 @@ public static class WireRules
         }
     }
 
-    /// <summary>The wire from the connector at <paramref name="start"/> to a bare point, which only the preview shows.</summary>
+    /// <summary>The wire from the connector at <paramref name="start"/> to a bare point, which only the preview shows, drawn taut.</summary>
     public static WirePlan PlanTo(ChunkManager chunks, WireGraph graph, (int X, int Y, int Z) start, Vector3 point, ushort itemId)
     {
         if (ConnectorAt(chunks, start, out var state) is not { } from)
             return new WirePlan(new WireCurve(MiddleOf(start), point), itemId, WireVerdict.NotLoaded);
-        var curve = Between(graph, start, from.AttachOf(state), point.BlockCell(), [point - point.Floor()]);
+        var curve = Between(graph, start, from.AttachOf(state), point.BlockCell(), [point - point.Floor()]) with { Taut = true };
         var verdict = JudgeLine(chunks, curve, start, start);
         return new WirePlan(curve, itemId, verdict == WireVerdict.Ok ? WireVerdict.NoConnector : verdict);
     }

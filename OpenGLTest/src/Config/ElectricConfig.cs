@@ -13,6 +13,10 @@ public static class ElectricConfig
     /// <summary>How deep a wire hangs at its middle, as a share of how far its ends stand apart on the level.</summary>
     public const float SagShare = 0.075f;
 
+    /// <summary>How far off a face the preview of a wire ends that has no second connector yet: where one standing there would
+    /// hold it.</summary>
+    public const float PreviewLift = 7f / 16f;
+
     /// <summary>How thick a bare wire is drawn, and one in its rubber.</summary>
     public const float WireThickness = 0.045f;
 

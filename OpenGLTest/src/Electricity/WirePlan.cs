@@ -18,9 +18,9 @@ public sealed record WirePlan(WireCurve Curve, ushort ItemId, WireVerdict Verdic
     public string Text => Verdict switch
     {
         WireVerdict.Ok => $"{Curve.Length:0.#} m, {Items} wire",
-        WireVerdict.TooFar => $"Too far: {Curve.Length:0.#} of {ElectricConfig.MaxWireBlocks:0} m",
-        WireVerdict.Blocked => "Something solid is in the way",
-        WireVerdict.NoConnector => $"{Curve.Length:0.#} m: aim at another connector",
+        WireVerdict.TooFar => $"{Curve.Length:0.#} m, {ElectricConfig.MaxWireBlocks:0} at most",
+        WireVerdict.Blocked => "Something in the way",
+        WireVerdict.NoConnector => $"{Curve.Length:0.#} m",
         WireVerdict.SameConnector => "Aim at another connector",
         WireVerdict.Duplicate => "A wire already joins these two",
         WireVerdict.Full => "That connector holds no more wires",

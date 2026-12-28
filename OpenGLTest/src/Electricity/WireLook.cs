@@ -13,7 +13,7 @@ internal static class WireLook
     {
         var clicks = world.Electricity.Clicks;
         if (clicks.Ghost is { } ghost)
-            return new LookLabelState($"Wire: {ghost.Text}", Known: true, Mineable: ghost.Possible, ghost.Curve.To, 0, 0, default);
+            return new LookLabelState(ghost.Possible ? $"Wire: {ghost.Text}" : ghost.Text, Known: true, Mineable: ghost.Possible, ghost.Curve.To, 0, 0, default);
         if (held is not { CutsWire: true } || clicks.WireAt(world.LocalPlayer.LocalContext(), World.InteractionReach) is not { } span)
             return null;
         return new LookLabelState($"Take down: {span.Items} {ItemRegistry.TryGet(span.ItemId)?.Name}", Known: true, Mineable: true,

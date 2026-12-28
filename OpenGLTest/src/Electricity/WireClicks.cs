@@ -16,6 +16,9 @@ internal sealed class WireClicks(ElectricitySystem electricity, World world, boo
 {
     private const float MissReach = 4f;
 
+    // Keeps an aimed point in the open cell before the face
+    private const float FaceGap = 0.02f;
+
     private (int X, int Y, int Z)? _start;
     private ushort _startItem;
     private WorldIntent? _intent;
@@ -114,7 +117,7 @@ internal sealed class WireClicks(ElectricitySystem electricity, World world, boo
     {
         var chunks = world.GetChunkManager();
         var itemId = player.Inventory.HeldItem?.Id ?? 0;
-        var point = AimPoint(player, reach, out end);
+        var point = AimPoint(player, reach, out end, ElectricConfig.PreviewLift);
         if (end is not { } cell || WireRules.ConnectorAt(chunks, cell, out _) == null)
         {
             end = null;
@@ -123,8 +126,8 @@ internal sealed class WireClicks(ElectricitySystem electricity, World world, boo
         return electricity.Judge(player, WireRules.Plan(chunks, electricity.Graph, start, cell, itemId));
     }
 
-    // Where the aim meets the first block, and which cell that is; a point ahead in the open air otherwise
-    private Vector3 AimPoint(PlayerContext player, float reach, out (int X, int Y, int Z)? cell)
+    // Where the aim meets the first block, that far off its face, and which cell that is; a point ahead in the open air otherwise
+    private Vector3 AimPoint(PlayerContext player, float reach, out (int X, int Y, int Z)? cell, float off = FaceGap)
     {
         cell = null;
         if (!player.Raycast(reach, world.GetChunkManager(), out var hit, out var normal))
@@ -133,7 +136,6 @@ internal sealed class WireClicks(ElectricitySystem electricity, World world, boo
         var far = hit + Vector3.Max(normal, Vector3.Zero);
         var pace = Vector3.Dot(player.Forward, normal);
         var along = MathF.Abs(pace) < 1e-4f ? 0f : Vector3.Dot(far - player.Eye, normal) / pace;
-        // A hair off the face, so the point is in the open cell before it
-        return player.Eye + player.Forward * Math.Clamp(along, 0f, reach) + normal * 0.02f;
+        return player.Eye + player.Forward * Math.Clamp(along, 0f, reach) + normal * off;
     }
 }

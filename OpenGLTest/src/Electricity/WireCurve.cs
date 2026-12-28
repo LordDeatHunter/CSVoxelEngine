@@ -16,8 +16,11 @@ public readonly record struct WireCurve(Vector3 From, Vector3 To)
     /// <summary>How far apart the two ends are.</summary>
     public float Length => Vector3.Distance(From, To);
 
+    /// <summary>Drawn straight: a preview that cannot be hung yet, whose sag would only hide it in the ground.</summary>
+    public bool Taut { get; init; }
+
     /// <summary>How far the middle hangs below the straight line.</summary>
-    public float Sag => ElectricConfig.SagShare * new Vector2(To.X - From.X, To.Z - From.Z).Length();
+    public float Sag => Taut ? 0f : ElectricConfig.SagShare * new Vector2(To.X - From.X, To.Z - From.Z).Length();
 
     /// <summary>Straight pieces it is drawn and tested as.</summary>
     public int Segments => Math.Max(MinSegments, (int)MathF.Ceiling(Length / BlocksPerSegment));
