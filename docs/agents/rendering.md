@@ -21,6 +21,15 @@ record Vulkan commands. So a new pass is written once, against `GL`, with these 
   threads as each program links, what earlier runs drew with (`PipelineArchive`), or two likely setups on a first run. The
   compiled shaders, that list and the driver's pipeline cache sit in `%LOCALAPPDATA%/CSVoxelEngine/vulkan-cache`, which is
   always safe to delete.
+- **GPU memory.** An OpenGL driver moves memory out of a full card by itself; here `VulkanMemory` has to. A sparse page comes
+  from the card while the budget the system gives us (`VK_EXT_memory_budget`, less than the card's size: other programs share it)
+  has room, then from the memory the card shares with the system if the driver allows sparse pages there (NVIDIA's does not), then
+  from the card past the budget, until it refuses. Only the near chunks go that far: the far LOD's pool grows while the budget
+  has room (`MayGrow`, `HasSpare`). While the card is short (`IsShort`), `RenderManager.RelieveMemory`
+  has the geometry pools give back their unused end once a second (`ChunkGeometryPool.Trim`, `SparsePages`). When nothing is
+  left, `TryMakeRoom` says no, the chunk or region keeps the mesh it shows and waits, and the far LOD ends nearer
+  (`LodManager.ShedFarthest`, `LodReach`) until it fits. `VOXEL_GPU_MEMORY=<card MB>[,<shared MB>]` pretends there is no more than that, and
+  `VOXEL_DEBUG=1` logs a `gpu-memory` line a second.
 - Passes begin at their first draw and clears fold into them (`RenderPasses`); a pass that samples the image it renders to
   (the soft water edge) goes through `FeedbackLoops`. DevStudio always runs on OpenGL.
 

@@ -188,6 +188,12 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
                     && (appliedCount < StreamingConfig.MinMeshUploadsPerFrame
                         || Stopwatch.GetElapsedTime(started).TotalMilliseconds < timeBudget))
                 {
+                    // No GPU memory: the chunk keeps the mesh it shows and this one is tried again next frame
+                    if (!TryMakeRoom(meshData))
+                    {
+                        _completedMeshQueue.Enqueue((pos, chunk, meshData, revision, seq));
+                        break;
+                    }
                     ApplyMesh(chunk, meshData);
                     appliedCount++;
                 }
@@ -235,6 +241,27 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             StartMeshGeneration(key, pos, chunk);
         // Don't keep the chunk references alive between frames
         _picker.Clear();
+    }
+
+    /// <summary>Whether a mesh found no GPU memory since the last <see cref="TakeOutOfMemory"/>.</summary>
+    private bool _outOfMemory;
+
+    /// <summary>Whether a finished mesh had to wait for GPU memory since this was last asked.</summary>
+    internal bool TakeOutOfMemory()
+    {
+        var was = _outOfMemory;
+        _outOfMemory = false;
+        return was;
+    }
+
+    // Whether both pools hold the mesh, growing them when they must
+    private bool TryMakeRoom(ChunkMeshData meshData)
+    {
+        if (manager.Headless || ((opaqueGeometry?.TryMakeRoom(meshData.Vertices.Count) ?? true)
+                                 && (translucentGeometry?.TryMakeRoom(meshData.TranslucentVertices.Count) ?? true)))
+            return true;
+        _outOfMemory = true;
+        return false;
     }
 
     /// <summary>
@@ -621,6 +648,12 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
                 }
 
                 _immediateMeshes[i] = null;
+                if (!TryMakeRoom(meshData))
+                {
+                    manager.MeshBuffers.Return(meshData);
+                    _dirtyInbox.Enqueue(key);
+                    continue;
+                }
                 ApplyMesh(chunk, meshData);
 
                 // A build that started before this edit can still finish afterwards with its pre-edit
