@@ -90,12 +90,7 @@ public sealed class KilnBakeChamber
     public bool TryCollect(List<ushort> output)
     {
         var stranded = InputCount > 0 && Recipe == null;
-        if (stranded)
-        {
-            for (var i = 0; i < InputCount; i++)
-                output.Add(InputId);
-            (InputId, InputCount, BakeLeft) = (0, 0, 0f);
-        }
+        if (stranded) TakeInputs(output);
         if (ResultCount <= 0) return stranded;
         for (var i = 0; i < ResultCount; i++)
             output.Add(ResultId);
@@ -104,16 +99,21 @@ public sealed class KilnBakeChamber
         return true;
     }
 
+    /// <summary>Takes the input still to bake back out into <paramref name="output"/>, one id per unit; the fire the unit
+    /// baking now has had is lost.</summary>
+    public void TakeInputs(List<ushort> output)
+    {
+        for (var i = 0; i < InputCount; i++)
+            output.Add(InputId);
+        (InputId, InputCount, BakeLeft) = (0, 0, 0f);
+    }
+
     /// <summary>Everything the chamber holds, unbaked input and waiting result, one id per unit: what a broken kiln
     /// drops. Empties it.</summary>
     public void Spill(List<ushort> output)
     {
-        for (var i = 0; i < InputCount; i++)
-            output.Add(InputId);
+        TakeInputs(output);
         TryCollect(output);
-        InputCount = 0;
-        InputId = 0;
-        BakeLeft = 0f;
     }
 
     /// <summary>Clamps restored or received numbers into range: counts to 0..<paramref name="cap"/> (the result to

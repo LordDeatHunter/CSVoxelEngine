@@ -23,9 +23,19 @@ public sealed class StationOutput(ChunkManager chunks, ChestManager chests, Pipe
         if (left > 0) drop(id, left);
     }
 
-    /// <summary>Throws out every (id, count) of <paramref name="items"/> in order, each as one throw above.</summary>
-    public void ThrowOut((int X, int Y, int Z) cell, IEnumerable<(ushort Id, int Count)> items, Action<ushort, int> drop)
+    /// <summary>Throws out every (id, count) of <paramref name="items"/> in order, the product first, each as one throw
+    /// above. False, throwing nothing, while the pipes take none of the product and lead to a station that would once it has
+    /// room (<see cref="PipeManager.LeadsToFullStation"/>): the caller keeps its unit and tries again.</summary>
+    public bool TryThrowOut((int X, int Y, int Z) cell, IEnumerable<(ushort Id, int Count)> items, Action<ushort, int> drop)
     {
-        foreach (var (id, count) in items) ThrowOut(cell, id, count, drop);
+        var product = true;
+        foreach (var (id, count) in items)
+        {
+            var sent = pipes.DeliverFromStation(cell, id, count, chunks, chests, machines);
+            if (product && sent == 0 && pipes.LeadsToFullStation(cell, id, chunks)) return false;
+            product = false;
+            if (count > sent) drop(id, count - sent);
+        }
+        return true;
     }
 }

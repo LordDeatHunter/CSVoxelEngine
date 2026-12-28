@@ -122,18 +122,23 @@ public sealed class KilnCarburizer
         return true;
     }
 
+    /// <summary>Takes the iron blooms and coke packed in back out into <paramref name="output"/>, one id per unit; the heat
+    /// the pair carburizing now has had is lost.</summary>
+    public void TakeInputs(List<ushort> output, CarburizeProfile profile)
+    {
+        for (var i = 0; i < Blooms; i++) output.Add(profile.InputId);
+        for (var i = 0; i < Coke; i++) output.Add(profile.CarburizerId);
+        (Blooms, Coke, Progress) = (0, 0, 0f);
+    }
+
     /// <summary>Everything packed in or waiting, one id per unit, and its fitted part: what a broken smeltery drops.
     /// Empties it.</summary>
     public void Spill(List<ushort> output, CarburizeProfile profile)
     {
         if (Fitted && profile.Fitting is { } fitting) output.Add(fitting.ItemId);
         Fitted = false;
-        for (var i = 0; i < Blooms; i++) output.Add(profile.InputId);
-        for (var i = 0; i < Coke; i++) output.Add(profile.CarburizerId);
+        TakeInputs(output, profile);
         TryCollect(output, profile);
-        Blooms = 0;
-        Coke = 0;
-        Progress = 0f;
     }
 
     /// <summary>Clamps restored or received numbers into range.</summary>

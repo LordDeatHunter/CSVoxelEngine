@@ -235,7 +235,7 @@ public sealed class IronWorksWorldTests : IDisposable
         // ...and while sneaking the whole stack comes back
         Assert.True(Hold(coal));
         player.Context.RemoteSneaking = true;
-        Assert.True(Click());
+        Assert.True(_world.World.TryUseSelected(World.InteractionReach, player.Context, out _));
         Assert.True(state.IsEmpty);
         Assert.Equal(3, inventory.CountFor(metal));
 

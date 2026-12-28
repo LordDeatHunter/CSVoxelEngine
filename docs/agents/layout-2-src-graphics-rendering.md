@@ -62,7 +62,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       FellRemesh.cs            # holds a fell's chunks on their mesh until the falling tree's worker mesh is in (a client's
                                #   removed tree cells too, until their fell message claims them), with timeouts
       QuenchInteraction.cs     # a right-click on water wets the held flour into dough (recipes/quench)
-      ArcanaWorksInteraction.cs # the arcana works' right-clicks: feed, take back and stir an alembic; put an orb on an
+      ArcanaWorksInteraction.cs # the arcana works' right-clicks: feed and stir an alembic; put an orb on an
                                #   orb table; let a held partial orb's gas out (crouched)
       ArcanaWorksOutlet.cs     # the arcana works' drops, sounds and item pipes in the world (IArcanaWorksOutlet)
       OrbTableInteraction.cs   # a player at an orb table: put an orb on, open the screen, judge and apply each press on it
@@ -151,6 +151,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Wheels/                  # the big water wheels: WheelCells (GL-free: which cells of a wheel stand, what one may stand in, a
                                #   blast's clear of the rest) and WheelEdits (World component: place, take down, preview, the
                                #   sweep that grows or drops an old one)
+      Stations/                # clicks every kind of station shares
+        StationTakeOut.cs      # BlockInteractions component: a crouched right-click takes all of a station's inputs back out
       Upgrades/                # a crafting station's upgrades (a saw, a wirecutter, the King's Jaw on a workbench)
         StationUpgrades.cs     # GL-free: which upgrade an item sets, whether any is set, the state with one set or taken off
         StationUpgradeInteraction.cs # BlockInteractions component: a right-click sets an upgrade on both halves, refuses

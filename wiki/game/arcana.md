@@ -32,7 +32,7 @@ Put things in by hand or by item pipe. They melt into gas, which lies in the gla
 - layers that fuse become the fusion;
 - a layer caught between two such neighbors stays as it was.
 
-A crouched empty hand takes back what has not melted yet. When the glass is full, the alembic waits and loses nothing.
+Crouch and right-click to take back what has not melted yet. When the glass is full, the alembic waits and loses nothing.
 
 ## 3. Orbs: the orb table
 

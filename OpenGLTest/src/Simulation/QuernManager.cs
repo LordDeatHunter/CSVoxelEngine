@@ -29,7 +29,8 @@ namespace VoxelEngine.Simulation;
 /// drops), on failure the input stays for
 /// the next rotation. A spinning wheel and a loom roll nothing: they take several of their material
 /// (<see cref="QuernState.Needed"/>) and give their product after a set count of whole turns with all of it in
-/// (<see cref="CrushRecipe.Turns"/>). Main thread only, like the other managers.
+/// (<see cref="CrushRecipe.Turns"/>). A finished unit whose pipes lead to another of these stations that is still full
+/// waits in the station, unspent, and goes out with a later turn. Main thread only, like the other managers.
 /// </summary>
 public sealed class QuernManager
 {
@@ -123,6 +124,7 @@ public sealed class QuernManager
 
     private readonly Dictionary<(int X, int Y, int Z), QuernState> _querns = new();
     private readonly List<(int X, int Y, int Z)> _stale = new();
+    private readonly List<(int X, int Y, int Z)> _turned = new();
 
     /// <summary>Whether any quern cell holds state (input or spin), for render early-out.</summary>
     public bool HasAny => _querns.Count > 0;
@@ -161,6 +163,15 @@ public sealed class QuernManager
         state.InputId = inputId;
         state.Count++;
         return true;
+    }
+
+    /// <summary>Takes the station's material back out into <paramref name="output"/>, one id per unit; the turns it has had
+    /// are lost.</summary>
+    public void TakeInputs(int x, int y, int z, List<ushort> output)
+    {
+        if (StateAt(x, y, z) is not { HasInput: true } state) return;
+        for (var i = 0; i < state.Count; i++) output.Add(state.InputId);
+        state.Clear();
     }
 
     /// <summary>
@@ -224,6 +235,7 @@ public sealed class QuernManager
     {
         if (deltaTime <= 0f || _querns.Count == 0) return;
         _stale.Clear();
+        _turned.Clear();
         foreach (var (key, state) in _querns)
         {
             if (chunks.ChunkAt(key.X, key.Y, key.Z) == null) continue;
@@ -242,8 +254,10 @@ public sealed class QuernManager
             state.HandTurn = false;
             state.Speed = driven;
             if (state.HasInput)
-                Work(key, state, drops);
+                _turned.Add(key);
         }
+        // After the walk: a product may go down a pipe into a station nobody used yet, which is tracked then
+        foreach (var key in _turned) Work(key, _querns[key], drops);
         foreach (var key in _stale)
         {
             if (!_querns.TryGetValue(key, out var state)) continue;
@@ -429,8 +443,12 @@ public sealed class QuernManager
         if (state.Count < state.Needed) return;
         if (recipe.Turns > 0 ? ++state.Turns < recipe.Turns : Random.Shared.NextSingle() >= SuccessChance) return;
         var at = new Vector3(key.X, key.Y, key.Z);
-        if (Output != null) Output.ThrowOut(key, recipe.Outputs, (id, n) => drops.Spawn(id, at, n));
-        else drops.SpawnCrushed(recipe, at);
+        if (Output == null) drops.SpawnCrushed(recipe, at);
+        else if (!Output.TryThrowOut(key, recipe.Outputs, (id, n) => drops.Spawn(id, at, n)))
+        {
+            state.Turns = (byte)recipe.Turns;
+            return;
+        }
         state.Clear();
         SoundAt(state.Kind switch
         {

@@ -7,6 +7,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Farming;
+using VoxelEngine.Interaction.Stations;
 using VoxelEngine.Interaction.Upgrades;
 using VoxelEngine.Items;
 using VoxelEngine.Simulation.Crucibles;
@@ -64,6 +65,7 @@ internal sealed class BlockInteractions
         Upgrades = new StationUpgradeInteraction(world, chunkManager, WriteCellState);
         Fittings = new StationFittingInteraction(world, chunkManager, kilns, () => Edits);
         CokeOvens = new CokeOvenInteraction(world, chunkManager, GiveAll);
+        TakeOut = new StationTakeOut(world, chunkManager);
         SideConfig = new SideConfigInteraction(world, chunkManager, WriteCellState);
         Arcana = new ArcanaWorksInteraction(world, chunkManager);
         StageWork = new StageWorkInteraction(world, chunkManager, WriteCellState, Give);
@@ -98,6 +100,9 @@ internal sealed class BlockInteractions
 
     /// <summary>Loading, feeding, emptying and tapping a coke oven.</summary>
     internal CokeOvenInteraction CokeOvens { get; }
+
+    /// <summary>The crouched click that takes a station's inputs back out.</summary>
+    internal StationTakeOut TakeOut { get; }
 
     /// <summary>The smeltery's metal list and faucet clicks.</summary>
     internal SmelteryInteractions Smeltery { get; }
@@ -576,8 +581,8 @@ internal sealed class BlockInteractions
     /// it into the inventory, an input of the station's recipes in hand stacks one more, a result of a pool station's
     /// recipes goes back into its pool at its cost (a raw mold on a potter's table, <see cref="WorkStationManager.TryReclaim"/>;
     /// one the full pool refuses is still claimed, so it never places on the table), and anything else (an empty hand or
-    /// any other item) takes one of the stack back, or all of it while sneaking. On a bare-handed station
-    /// (<see cref="WorkStationProfile.BareHanded"/>) only a crouched empty hand takes the stack back, all of it, and any
+    /// any other item) takes one of the stack back (a crouched click all of it, <see cref="StationTakeOut"/>). On a
+    /// bare-handed station (<see cref="WorkStationProfile.BareHanded"/>) only the crouched click takes any back, and any
     /// other item falls through. The station's tool never claims the click here (it opens the recipe list,
     /// <see cref="TryOpenWorkList"/>, and works the recipe with the left button, <see cref="WorkStationHit"/>), and on an
     /// empty station the click falls through unclaimed (a held block is spent there by the chain, never placed against
@@ -588,7 +593,7 @@ internal sealed class BlockInteractions
         var inventory = player.Inventory;
         var held = inventory.HeldItem;
         if (!TryAimedWorkStation(maxDistance, player, out var cell, out var profile)
-            || (Mining.IsStationTool(held, profile) && !TakesBackBareHanded(profile, player)))
+            || Mining.IsStationTool(held, profile))
             return false;
 
         var stations = _world.Smithing.WorkStations;
@@ -628,8 +633,8 @@ internal sealed class BlockInteractions
         // An input that does not stack (a full stack, another input) takes nothing back, and on a bare-handed station
         // nothing in hand does
         if (input || (profile.BareHanded && held != null)) return false;
-        if (!stations.TryTake(cell, player.IsSneaking, out var taken, out var count)) return false;
-        Give(inventory, taken, count, cell);
+        if (!stations.TryTake(cell, out var taken)) return false;
+        Give(inventory, taken, 1, cell);
         return true;
     }
 
@@ -717,19 +722,15 @@ internal sealed class BlockInteractions
     /// recipe list on it to pick what to work. A bare station, and a stack with only one recipe offered (every input of
     /// a fleshing beam: <see cref="WorkStationManager.State.Working"/> works it with no pick), is not claimed; a pool
     /// station (a potter's table) offers every recipe of its folder, so its list opens on it bare too. A crouched empty
-    /// hand on a bare-handed station takes its stack back instead (<see cref="TryWorkStationInteract"/>).
+    /// hand on a bare-handed station takes its stack back instead (<see cref="StationTakeOut"/>).
     /// </summary>
     internal bool TryOpenWorkList(float maxDistance, PlayerContext player, out Vector3 cell)
     {
         if (!TryAimedWorkStation(maxDistance, player, out cell, out var profile)
-            || !Mining.IsStationTool(player.Inventory.HeldItem, profile) || TakesBackBareHanded(profile, player))
+            || !Mining.IsStationTool(player.Inventory.HeldItem, profile) || (profile.BareHanded && player.IsSneaking))
             return false;
         return _world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)?.OfferedHere.Count > 1;
     }
-
-    // A crouched empty hand on a bare-handed station takes its stack back instead of working it (its tool is the hand)
-    private static bool TakesBackBareHanded(WorkStationProfile profile, PlayerContext player) =>
-        profile.BareHanded && player.IsSneaking;
 
     // The work station under this player's crosshair, tracked; false when the ray lands on anything else
     private bool TryAimedWorkStation(float maxDistance, PlayerContext player, out Vector3 cell,
@@ -742,8 +743,6 @@ internal sealed class BlockInteractions
         return TryTrackWorkStationAt(cell, out profile);
     }
 
-    /// <summary>Makes sure the work station block at <paramref name="cell"/> is tracked and gives its profile. False
-    /// when the cell is no work station.</summary>
     /// <summary>Makes sure the station the cell belongs to is tracked (a kiln, a bloomery, a coke oven, a tanning vat, a quern, a spinning wheel, a loom or a work station,
     /// each tracked on its first use otherwise), so a pipe can work its ports before anyone touched it.</summary>
     internal void TrackStationAt((int X, int Y, int Z) cell)
@@ -764,6 +763,8 @@ internal sealed class BlockInteractions
         }
     }
 
+    /// <summary>Makes sure the work station block at <paramref name="cell"/> is tracked and gives its profile. False
+    /// when the cell is no work station.</summary>
     internal bool TryTrackWorkStationAt(Vector3 cell, out WorkStationProfile profile)
     {
         profile = null!;
@@ -1011,8 +1012,6 @@ internal sealed class BlockInteractions
         inventory.ConsumeSelected();
     }
 
-    /// <summary>Writes a cell's new <paramref name="state"/> (an openable's open bit, a pipe's connections) and runs the
-    /// hooks every edit path runs: the fluid and leaf-decay schedules and the client's prediction report.</summary>
     /// <summary>Writes a state-only change to <paramref name="cell"/> through the edit hooks (fluid, leaf decay, the
     /// edit event that saves and sends it); nothing for an unloaded cell.</summary>
     internal void WriteCellState(Vector3 cell, byte state)

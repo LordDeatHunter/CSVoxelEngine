@@ -93,7 +93,7 @@ public sealed class PotteryWorldTests : IDisposable
         EmptyHand(inventory);
         player.Context.RemoteSneaking = true;
         Assert.False(interactions.TryOpenWorkList(World.InteractionReach, player.Context, out _));
-        Assert.True(Click());
+        Assert.True(_world.World.TryUseSelected(World.InteractionReach, player.Context, out _));
         Assert.Equal(0, Pool.InputCount);
         Assert.Equal(2 + recipe.InputCount, inventory.CountFor(material));
     }

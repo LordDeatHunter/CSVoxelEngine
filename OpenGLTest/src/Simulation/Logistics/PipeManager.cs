@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Content.Stations;
@@ -72,7 +73,37 @@ public sealed class PipeManager(StationPorts? stations = null)
     public int DeliverFromStation((int X, int Y, int Z) cell, ushort id, int count, ChunkManager chunks,
         ChestManager chests, MachineManager machines)
     {
-        if (count <= 0) return 0;
+        var world = new Containers(chunks, chests, machines, stations);
+        var left = count;
+        foreach (var takers in TakersRound(cell, chunks))
+        {
+            if (left <= 0) break;
+            left -= Hand(takers, id, left, world);
+        }
+        return count - left;
+    }
+
+    /// <summary>
+    /// Whether the pipes a station at <paramref name="cell"/> hands its product to (<see cref="DeliverFromStation"/>) reach
+    /// a quern, a spinning wheel or a loom that works <paramref name="id"/>: one that took none of it is only full, and
+    /// takes more once its unit is done.
+    /// </summary>
+    public bool LeadsToFullStation((int X, int Y, int Z) cell, ushort id, ChunkManager chunks) =>
+        TakersRound(cell, chunks).Any(takers => takers.Exists(end => HandStationWorks(end, id, chunks)));
+
+    private bool HandStationWorks(PipeEnd end, ushort id, ChunkManager chunks)
+    {
+        var block = chunks.GetBlockGlobal(end.Target.X, end.Target.Y, end.Target.Z);
+        if (BlockType.ById[block]?.HandStation is not { } kind || ContentRegistry.HandStationRecipe(kind, id) == null) return false;
+        var port = Ports.PortOf(end.Pipe, end.Face);
+        var ports = StationPortCatalog.PortsOf(block);
+        return port == SideRoles.AutoPort || (port < ports.Count && !StationPortCatalog.IsOutput(ports[port]));
+    }
+
+    // The delivering ends of every pipe against the station, a list a pipe: first the pipes that pull its product, then
+    // the rest; never an end at the station itself
+    private IEnumerable<List<PipeEnd>> TakersRound((int X, int Y, int Z) cell, ChunkManager chunks)
+    {
         var station = StationCells(chunks, cell);
         var exits = new List<(int X, int Y, int Z)>();
         var others = new List<(int X, int Y, int Z)>();
@@ -88,16 +119,9 @@ public sealed class PipeManager(StationPorts? stations = null)
                     continue;
                 (TakesProduct(pipe, side, chunks, at) ? exits : others).Add(pipe);
             }
-        exits.AddRange(others);
-        var world = new Containers(chunks, chests, machines, stations);
-        var left = count;
-        foreach (var pipe in exits.Distinct())
-        {
-            if (left <= 0) break;
-            var ends = PipeNetworks.EndsOf(pipe, chunks, new HashSet<(int X, int Y, int Z)>());
-            left -= Hand(ends.Where(e => !station.Contains(e.Target) && Ports.Pushes(e.Pipe, e.Face)).ToList(), id, left, world);
-        }
-        return count - left;
+        return exits.Concat(others).Distinct().Select(pipe =>
+            PipeNetworks.EndsOf(pipe, chunks, new HashSet<(int X, int Y, int Z)>())
+                .Where(e => !station.Contains(e.Target) && Ports.Pushes(e.Pipe, e.Face)).ToList());
     }
 
     // Whether the pipe's side against the station cell pulls its product: a pulling side on auto or on its product port

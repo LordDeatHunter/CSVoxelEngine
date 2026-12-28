@@ -33,21 +33,28 @@ public static class CrucibleCharge
     /// Takes the unmelted charge out of <paramref name="contents"/>: each metal's pending ml goes back into
     /// <paramref name="pieces"/> as whole pieces of <see cref="PieceOf"/> (then of the metal's plain input for what a
     /// partly melted cast leaves), and the vessel keeps only its molten metal. A sliver smaller than any piece of the
-    /// metal is lost, so taking a vessel out never makes metal. Returns the molten-only contents.
+    /// metal is lost, so taking a vessel out never makes metal, unless <paramref name="keepSlivers"/> leaves it in to melt
+    /// on (a charge taken out of a vessel that stays in the fire). Returns what the vessel holds now.
     /// </summary>
-    public static CrucibleComponent TakeUnmelted(CrucibleComponent contents, List<ushort> pieces)
+    public static CrucibleComponent TakeUnmelted(CrucibleComponent contents, List<ushort> pieces, bool keepSlivers = false)
     {
         if (contents.PendingMl == 0) return contents;
+        var kept = new List<CrucibleMetal>();
         foreach (var metal in contents.Metals)
         {
             var left = metal.PendingMl;
-            if (left <= 0) continue;
+            if (left <= 0)
+            {
+                kept.Add(metal);
+                continue;
+            }
             var piece = PieceOf(contents, metal.MaterialId);
             left = AddPieces(piece, left, pieces);
             var plain = PieceOf(default, metal.MaterialId);
-            if (plain != piece) AddPieces(plain, left, pieces);
+            if (plain != piece) left = AddPieces(plain, left, pieces);
+            kept.Add(metal with { PendingMl = keepSlivers ? left : 0 });
         }
-        return new CrucibleComponent(contents.Metals.Select(m => m with { PendingMl = 0 }));
+        return new CrucibleComponent(kept, keepSlivers ? contents.PendingInputId : (ushort)0);
     }
 
     // Adds as many whole pieces of item as the ml pay for and returns what is left over

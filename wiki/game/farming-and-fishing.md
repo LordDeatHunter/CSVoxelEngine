@@ -48,8 +48,10 @@ Grind the grain into [flour](/game/items/flour) in a [quern](/game/blocks/quern)
 2. **Weave.** String a [loom](/game/blocks/loom) with four yarn and turn it four times for a [fabric](/game/items/fabric).
 
 Yarn does whatever spider silk does in a bow, a fishing rod, rope and grippy gloves. Fabric makes bandages, quilts and a
-windmill's sails. A spinning shaft against either station turns it for you, and [item pipes](/game/machines) carry the
-cotton in and the cloth out: two wheels keep one loom busy.
+windmill's sails. A spinning shaft against either station turns it for you, and
+[item pipes](/game/machines#_5-chests-pipes-and-the-wrench) feed the **Fiber** port of both and carry the yarn and the cloth
+away from their **Output**: two wheels keep one loom busy. Crouch and right-click a wheel or a loom to take back what you put
+on it.
 
 <RecipeCard kind="craft" id="spinning_wheel" />
 <RecipeCard kind="craft" id="loom" />

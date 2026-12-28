@@ -155,6 +155,15 @@ public sealed class CampfireManager : IBurningCells
         return _collected;
     }
 
+    /// <summary>Takes the food not cooked yet off the fire, raw, into <paramref name="output"/>; what is done stays.</summary>
+    public void TakeInputs(int x, int y, int z, List<ushort> output)
+    {
+        if (!_cooking.TryGetValue((x, y, z), out var slots)) return;
+        output.AddRange(slots.Where(slot => !slot.IsDone).Select(slot => slot.InputId));
+        slots.RemoveAll(slot => !slot.IsDone);
+        if (slots.Count == 0) _cooking.Remove((x, y, z));
+    }
+
     public IEnumerable<(Vector3 Cell, int Slot, ushort ItemId, bool Done, float Progress)> CookingView()
     {
         foreach (var (key, slots) in _cooking)
