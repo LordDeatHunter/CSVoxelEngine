@@ -1,0 +1,520 @@
+{
+  "name": "scarab_click_2",
+  "seed": 1903,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "tick0",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_1.wav",
+        "pitch_semitones": 6.481897536937033,
+        "start_ms": 6
+      },
+      "gain_db": -5.48,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            39.0,
+            0.85
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "tick1",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_1.wav",
+        "pitch_semitones": 7.768909848465298,
+        "start_ms": 6
+      },
+      "gain_db": -6.63,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            39.0,
+            0.85
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 68
+    },
+    {
+      "id": "tick2",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_1.wav",
+        "pitch_semitones": 6.849282779638896,
+        "start_ms": 6
+      },
+      "gain_db": -4.52,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            39.0,
+            0.85
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 150
+    },
+    {
+      "id": "tick3",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "pitch_semitones": 6.16299601547018,
+        "start_ms": 6
+      },
+      "gain_db": -5.26,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            39.0,
+            0.85
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 457
+    },
+    {
+      "id": "tick4",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "pitch_semitones": 6.057798765643178,
+        "start_ms": 6
+      },
+      "gain_db": -3.83,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            39.0,
+            0.85
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 528
+    },
+    {
+      "id": "tick5",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_7.wav",
+        "pitch_semitones": 7.898336168719155,
+        "start_ms": 6
+      },
+      "gain_db": -3.4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            39.0,
+            0.85
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 615
+    },
+    {
+      "id": "tick6",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_1.wav",
+        "pitch_semitones": 5.976407238615933,
+        "start_ms": 6
+      },
+      "gain_db": -2.57,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            39.0,
+            0.85
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 700
+    },
+    {
+      "id": "tick7",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "pitch_semitones": 5.410340922165169,
+        "start_ms": 6
+      },
+      "gain_db": -4.62,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            39.0,
+            0.85
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 789
+    },
+    {
+      "id": "tick8",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_1.wav",
+        "pitch_semitones": 5.2723717138948345,
+        "start_ms": 6
+      },
+      "gain_db": -4.51,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            39.0,
+            0.85
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 1134
+    },
+    {
+      "id": "tick9",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "pitch_semitones": 5.584972311890045,
+        "start_ms": 6
+      },
+      "gain_db": -1.71,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            39.0,
+            0.85
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 1225
+    },
+    {
+      "id": "tick10",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "pitch_semitones": 5.237949957812798,
+        "start_ms": 6
+      },
+      "gain_db": -3.36,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            39.0,
+            0.85
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 1292
+    },
+    {
+      "id": "tick11",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_6.wav",
+        "pitch_semitones": 6.746374032156726,
+        "start_ms": 6
+      },
+      "gain_db": -4.29,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            39.0,
+            0.85
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 1370
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 300,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.16,
+        "decay_ms": 240,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -23,
+      "peak_db": -1
+    }
+  }
+}

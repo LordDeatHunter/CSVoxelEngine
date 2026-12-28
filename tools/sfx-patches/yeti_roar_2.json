@@ -1,0 +1,253 @@
+{
+  "name": "yeti_roar_2",
+  "seed": 1802,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "roar",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_hit_4.wav",
+        "pitch_semitones": -10,
+        "start_ms": 100
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            1235.0,
+            0.85
+          ],
+          [
+            1900,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "under",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_death_2.wav",
+        "pitch_semitones": -13,
+        "start_ms": 120
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            1170.0,
+            0.85
+          ],
+          [
+            1800,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 60
+    },
+    {
+      "id": "grunt",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/dire_boar_ambient_2.wav",
+        "pitch_semitones": -10,
+        "start_ms": 0
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            403.0,
+            0.85
+          ],
+          [
+            620,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "gust",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -10,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                420
+              ],
+              [
+                595.0,
+                950
+              ],
+              [
+                1700,
+                357.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.6,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 26,
+              "depth": 8
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            595.0,
+            1
+          ],
+          [
+            1700,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 60
+    },
+    {
+      "id": "chest",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 150,
+          "q": 0.8,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 22,
+              "depth": 7
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            240,
+            1
+          ],
+          [
+            1200,
+            0.8
+          ],
+          [
+            1700,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 60,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.4,
+        "decay_ms": 1200,
+        "mix": 0.14,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -15,
+      "peak_db": -1
+    }
+  }
+}

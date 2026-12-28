@@ -1,0 +1,117 @@
+{
+  "name": "grapple_reel",
+  "seed": 2011,
+  "duration": 3000,
+  "layers": [
+    {
+      "id": "pawl",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": 13,
+        "hz": [
+          1500,
+          4200
+        ],
+        "decay_ms": [
+          2,
+          6
+        ],
+        "q": 3,
+        "gain_jitter_db": 5,
+        "chirp_semitones": 0,
+        "regularity": 0.93,
+        "spread": 0.2
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "resonator",
+          "material": "wood",
+          "size": 0.16,
+          "damping": 0.7,
+          "mix": 0.5
+        }
+      ]
+    },
+    {
+      "id": "strain",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "random": {
+            "rate_hz": 4,
+            "depth": 22
+          },
+          "base": 52
+        },
+        "hz": [
+          400,
+          1700
+        ],
+        "decay_ms": [
+          4,
+          14
+        ],
+        "q": 1.6,
+        "gain_jitter_db": 9,
+        "chirp_semitones": 0,
+        "regularity": 0.6,
+        "spread": 0.6
+      },
+      "gain_db": 2,
+      "fx": []
+    },
+    {
+      "id": "rope",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1500,
+          "q": 0.7,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "lfo": {
+              "hz": 4,
+              "depth": 6
+            },
+            "base": -2
+          }
+        }
+      ]
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 220,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.1,
+        "decay_ms": 160,
+        "mix": 0.04,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -23,
+      "peak_db": -1
+    },
+    "loop": true
+  }
+}

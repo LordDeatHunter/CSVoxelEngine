@@ -1,0 +1,159 @@
+{
+  "name": "electric_furnace_hum",
+  "seed": 2111,
+  "duration": 6000,
+  "layers": [
+    {
+      "id": "coils",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 3,
+            "depth": 0.4
+          },
+          "base": 100
+        },
+        "unison": 3,
+        "detune_cents": 9
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 80,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 380,
+          "q": 0.707,
+          "slope": 24
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 4,
+              "depth": 2
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 3,
+            "depth": 0.8
+          },
+          "base": 200
+        },
+        "unison": 3,
+        "detune_cents": 9
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 80,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 24
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 4,
+              "depth": 2
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "heat",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 260,
+          "q": 0.7,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 3,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "ticks",
+      "source": {
+        "type": "particles",
+        "kind": "ping",
+        "rate_hz": 1.1,
+        "hz": [
+          1700,
+          3600
+        ],
+        "decay_ms": [
+          4,
+          14
+        ],
+        "q": 3,
+        "gain_jitter_db": 9,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -8,
+      "fx": []
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.14,
+        "decay_ms": 240,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -25,
+      "peak_db": -1
+    },
+    "loop": true
+  }
+}

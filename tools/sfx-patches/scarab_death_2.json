@@ -1,0 +1,233 @@
+{
+  "name": "scarab_death_2",
+  "seed": 1922,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "split",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/hit_wood_2.wav",
+        "pitch_semitones": 0,
+        "start_ms": 45
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 150,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            169.0,
+            0.85
+          ],
+          [
+            260,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "crack",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_hit_3.wav",
+        "pitch_semitones": 0,
+        "start_ms": 18
+      },
+      "gain_db": -1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            299.0,
+            0.85
+          ],
+          [
+            460,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "legs",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/skeleton_death_3.wav",
+        "pitch_semitones": 3,
+        "start_ms": 6
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 300,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            507.0,
+            0.85
+          ],
+          [
+            780,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 180
+    },
+    {
+      "id": "back",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/hit_wood_3.wav",
+        "pitch_semitones": -3,
+        "start_ms": 52
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            182.0,
+            0.85
+          ],
+          [
+            280,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 760
+    },
+    {
+      "id": "sand",
+      "source": {
+        "type": "sample",
+        "file": "../../OpenGLTest/assets/sfx/hit_sand_3.wav",
+        "pitch_semitones": -2,
+        "start_ms": 0
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 4,
+          "curve": "tanh"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            286.0,
+            0.85
+          ],
+          [
+            440,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 760
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 120,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "shaper",
+        "drive_db": 10,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.2,
+        "decay_ms": 380,
+        "mix": 0.08,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -16,
+      "peak_db": -1
+    }
+  }
+}

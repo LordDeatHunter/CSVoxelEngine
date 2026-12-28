@@ -1,0 +1,663 @@
+{
+  "name": "frost_wisp_death_2",
+  "seed": 1878,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "crack",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": 1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 10500,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "resonator",
+          "modes": [
+            {
+              "hz": 1224,
+              "gain_db": -11.5,
+              "decay_ms": 36.1
+            },
+            {
+              "hz": 1413,
+              "gain_db": -4.7,
+              "decay_ms": 40.3
+            },
+            {
+              "hz": 1651,
+              "gain_db": -4.4,
+              "decay_ms": 21.6
+            },
+            {
+              "hz": 1865,
+              "gain_db": -4.4,
+              "decay_ms": 27.8
+            },
+            {
+              "hz": 2132,
+              "gain_db": -1.2,
+              "decay_ms": 22.0
+            },
+            {
+              "hz": 2263,
+              "gain_db": -7.8,
+              "decay_ms": 19.3
+            },
+            {
+              "hz": 2861,
+              "gain_db": -7.8,
+              "decay_ms": 21.1
+            },
+            {
+              "hz": 3020,
+              "gain_db": -0.5,
+              "decay_ms": 18.5
+            },
+            {
+              "hz": 3428,
+              "gain_db": -2.5,
+              "decay_ms": 30.3
+            },
+            {
+              "hz": 3737,
+              "gain_db": -6.1,
+              "decay_ms": 19.0
+            },
+            {
+              "hz": 4681,
+              "gain_db": -8.3,
+              "decay_ms": 22.0
+            },
+            {
+              "hz": 5010,
+              "gain_db": -10.1,
+              "decay_ms": 17.2
+            },
+            {
+              "hz": 6004,
+              "gain_db": -4.8,
+              "decay_ms": 15.5
+            },
+            {
+              "hz": 6430,
+              "gain_db": -7.0,
+              "decay_ms": 22.4
+            },
+            {
+              "hz": 7542,
+              "gain_db": -11.0,
+              "decay_ms": 8.4
+            },
+            {
+              "hz": 8958,
+              "gain_db": -8.0,
+              "decay_ms": 10.7
+            }
+          ],
+          "mix": 0.85
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            0.5
+          ],
+          [
+            14,
+            0.18
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "notes": [
+        {
+          "at_ms": 0,
+          "gain_db": 0
+        },
+        {
+          "at_ms": 31,
+          "gain_db": -1
+        },
+        {
+          "at_ms": 70,
+          "gain_db": -4
+        }
+      ]
+    },
+    {
+      "id": "shards",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 1100,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 10000,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "resonator",
+          "modes": [
+            {
+              "hz": 1224,
+              "gain_db": -11.5,
+              "decay_ms": 36.1
+            },
+            {
+              "hz": 1413,
+              "gain_db": -4.7,
+              "decay_ms": 40.3
+            },
+            {
+              "hz": 1651,
+              "gain_db": -4.4,
+              "decay_ms": 21.6
+            },
+            {
+              "hz": 1865,
+              "gain_db": -4.4,
+              "decay_ms": 27.8
+            },
+            {
+              "hz": 2132,
+              "gain_db": -1.2,
+              "decay_ms": 22.0
+            },
+            {
+              "hz": 2263,
+              "gain_db": -7.8,
+              "decay_ms": 19.3
+            },
+            {
+              "hz": 2861,
+              "gain_db": -7.8,
+              "decay_ms": 21.1
+            },
+            {
+              "hz": 3020,
+              "gain_db": -0.5,
+              "decay_ms": 18.5
+            },
+            {
+              "hz": 3428,
+              "gain_db": -2.5,
+              "decay_ms": 30.3
+            },
+            {
+              "hz": 3737,
+              "gain_db": -6.1,
+              "decay_ms": 19.0
+            },
+            {
+              "hz": 4681,
+              "gain_db": -8.3,
+              "decay_ms": 22.0
+            },
+            {
+              "hz": 5010,
+              "gain_db": -10.1,
+              "decay_ms": 17.2
+            },
+            {
+              "hz": 6004,
+              "gain_db": -4.8,
+              "decay_ms": 15.5
+            },
+            {
+              "hz": 6430,
+              "gain_db": -7.0,
+              "decay_ms": 22.4
+            },
+            {
+              "hz": 7542,
+              "gain_db": -11.0,
+              "decay_ms": 8.4
+            },
+            {
+              "hz": 8958,
+              "gain_db": -8.0,
+              "decay_ms": 10.7
+            }
+          ],
+          "mix": 0.8
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            0.4
+          ],
+          [
+            7,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "notes": [
+        {
+          "at_ms": 7.0,
+          "gain_db": -1.5
+        },
+        {
+          "at_ms": 14.1,
+          "gain_db": -4.6
+        },
+        {
+          "at_ms": 21.7,
+          "gain_db": -8.2
+        },
+        {
+          "at_ms": 34.2,
+          "gain_db": -5.7
+        },
+        {
+          "at_ms": 87.6,
+          "gain_db": -7.7
+        },
+        {
+          "at_ms": 105.2,
+          "gain_db": -3.0
+        },
+        {
+          "at_ms": 106.1,
+          "gain_db": -1.4
+        },
+        {
+          "at_ms": 106.3,
+          "gain_db": -7.0
+        },
+        {
+          "at_ms": 110.0,
+          "gain_db": -6.2
+        },
+        {
+          "at_ms": 130.5,
+          "gain_db": -5.7
+        },
+        {
+          "at_ms": 171.7,
+          "gain_db": -0.0
+        },
+        {
+          "at_ms": 174.1,
+          "gain_db": -5.4
+        },
+        {
+          "at_ms": 183.7,
+          "gain_db": -3.3
+        },
+        {
+          "at_ms": 187.3,
+          "gain_db": -5.4
+        },
+        {
+          "at_ms": 196.8,
+          "gain_db": -8.1
+        },
+        {
+          "at_ms": 222.6,
+          "gain_db": -0.0
+        },
+        {
+          "at_ms": 262.1,
+          "gain_db": -8.4
+        },
+        {
+          "at_ms": 288.9,
+          "gain_db": -10.2
+        },
+        {
+          "at_ms": 290.3,
+          "gain_db": -7.1
+        },
+        {
+          "at_ms": 298.6,
+          "gain_db": -8.0
+        },
+        {
+          "at_ms": 309.5,
+          "gain_db": -11.3
+        },
+        {
+          "at_ms": 319.6,
+          "gain_db": -9.4
+        },
+        {
+          "at_ms": 319.6,
+          "gain_db": -9.2
+        },
+        {
+          "at_ms": 335.1,
+          "gain_db": -12.6
+        },
+        {
+          "at_ms": 336.9,
+          "gain_db": -12.0
+        },
+        {
+          "at_ms": 349.1,
+          "gain_db": -14.7
+        },
+        {
+          "at_ms": 360.3,
+          "gain_db": -16.5
+        },
+        {
+          "at_ms": 368.2,
+          "gain_db": -15.9
+        },
+        {
+          "at_ms": 369.7,
+          "gain_db": -17.9
+        },
+        {
+          "at_ms": 375.4,
+          "gain_db": -20.6
+        },
+        {
+          "at_ms": 382.1,
+          "gain_db": -21.4
+        },
+        {
+          "at_ms": 384.5,
+          "gain_db": -24.6
+        },
+        {
+          "at_ms": 389.5,
+          "gain_db": -26.1
+        },
+        {
+          "at_ms": 389.9,
+          "gain_db": -28.3
+        },
+        {
+          "at_ms": 393.9,
+          "gain_db": -31.0
+        },
+        {
+          "at_ms": 480.5,
+          "gain_db": -14.5
+        },
+        {
+          "at_ms": 508.8,
+          "gain_db": -19.9
+        },
+        {
+          "at_ms": 521.1,
+          "gain_db": -15.5
+        },
+        {
+          "at_ms": 555.5,
+          "gain_db": -18.6
+        },
+        {
+          "at_ms": 557.4,
+          "gain_db": -19.2
+        },
+        {
+          "at_ms": 566.0,
+          "gain_db": -19.9
+        }
+      ]
+    },
+    {
+      "id": "lumps",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 500,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 7000,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "resonator",
+          "modes": [
+            {
+              "hz": 758,
+              "gain_db": -8.2,
+              "decay_ms": 30.4
+            },
+            {
+              "hz": 959,
+              "gain_db": -7.0,
+              "decay_ms": 23.3
+            },
+            {
+              "hz": 1129,
+              "gain_db": -1.6,
+              "decay_ms": 20.6
+            },
+            {
+              "hz": 1582,
+              "gain_db": -6.4,
+              "decay_ms": 12.0
+            },
+            {
+              "hz": 2120,
+              "gain_db": -4.9,
+              "decay_ms": 20.3
+            },
+            {
+              "hz": 2352,
+              "gain_db": -4.9,
+              "decay_ms": 10.7
+            },
+            {
+              "hz": 3091,
+              "gain_db": -7.0,
+              "decay_ms": 8.0
+            },
+            {
+              "hz": 3470,
+              "gain_db": -5.7,
+              "decay_ms": 14.7
+            },
+            {
+              "hz": 4679,
+              "gain_db": -15.3,
+              "decay_ms": 6.4
+            }
+          ],
+          "mix": 0.8
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            0.4
+          ],
+          [
+            9,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "notes": [
+        {
+          "at_ms": 9.9,
+          "gain_db": -0.7
+        },
+        {
+          "at_ms": 28.3,
+          "gain_db": -6.1
+        },
+        {
+          "at_ms": 38.0,
+          "gain_db": -1.1
+        },
+        {
+          "at_ms": 165.5,
+          "gain_db": -8.4
+        },
+        {
+          "at_ms": 172.0,
+          "gain_db": -8.9
+        },
+        {
+          "at_ms": 330.1,
+          "gain_db": -14.0
+        },
+        {
+          "at_ms": 346.5,
+          "gain_db": -18.0
+        },
+        {
+          "at_ms": 353.5,
+          "gain_db": -14.6
+        },
+        {
+          "at_ms": 382.1,
+          "gain_db": -14.7
+        }
+      ]
+    },
+    {
+      "id": "sigh",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -14,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                700
+              ],
+              [
+                120.0,
+                1500
+              ],
+              [
+                1000,
+                595.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.2,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 18,
+              "depth": 7
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            120.0,
+            1
+          ],
+          [
+            1000,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 30
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 200,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "shaper",
+        "drive_db": 4,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.24,
+        "decay_ms": 420,
+        "mix": 0.08,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -17,
+      "peak_db": -1
+    }
+  }
+}

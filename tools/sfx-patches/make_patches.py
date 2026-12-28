@@ -2816,6 +2816,513 @@ def _(i, k):
     ], seed=1501, master=[hp(34), rev(0.42, 0.18, 1300)])
 
 
+# ---------------------------------------------------------------- beasts and the walking dead
+def breath(id, at, ms, low, high, gain, q=1.0, shake=(28, 6), peak=0.35):
+    """Air through a throat or past a wing: rises to `high` at `peak` of its time and sinks again."""
+    return L(id, noise("pink"), env([(0, 0), (ms * peak, 1), (ms, 0)], "linear"), gain,
+             [bp(env([(0, low), (ms * peak, high), (ms, low * 0.85)]), q), flutter(*shake)], start=at)
+
+
+def recorded(id, clip, at, down, gain, ms, fx=None, skip=0, attack=12):
+    """One of the game's own recorded clips at another size (see moss_boar_bellow): a synthesized throat reads as a laser
+    however rough it is, and a dry knock put together from noise as a wet one. `skip` leaves out the clip's slow start;
+    `ms` is how long it is heard; a blow wants an `attack` of 1."""
+    return L(id, {"type": "sample", "file": f"../../OpenGLTest/assets/sfx/{clip}.wav", "pitch_semitones": down, "start_ms": skip},
+             env([(0, 0), (attack, 1), (ms * 0.65, 0.85), (ms, 0)], "linear"), gain, start=at, fx=fx or [shaper(4)])
+
+
+def fall(at, hz, gain):
+    """A body going down: its weight and the slap of it."""
+    return [thud(hz, 190, gain, f"fall{at}", at), L(f"slap{at}", noise("pink"), env([(0, 1), (45, 0)]), gain - 6, [bp(700, 0.8)], start=at)]
+
+
+def ice_bits(id, at, ms, rate, gain, hz=(1600, 6500)):
+    """Lumps of ice skittering: dry ticks with a short glassy edge, none of them long enough to ring."""
+    return L(id, parts("burst", env([(0, rate), (ms * 0.35, rate * 0.3), (ms, 0)]), hz, (3, 16), q=5, jitter=15),
+             env([(0, 1), (ms * 0.5, 0.5), (ms, 0)], "linear"), gain, start=at)
+
+
+@group("yeti_roar", 2, -15)
+def _(i, k):
+    # A barrel of a chest under wet fur: the boar's longest squeals an octave down are a roar, its grunts the throat under it
+    return patch("", [recorded("roar", f"dire_boar_hit_{3 + i}", 0, -11 + i, 0, 1900, skip=100), recorded("under", "dire_boar_death_2", 60, -13, -3, 1800, skip=120),
+                      recorded("grunt", f"dire_boar_ambient_{1 + i}", 0, -10, -2, 620), breath("gust", 60, 1700, 420, 950, -10, 0.6, (26, 8)),
+                      L("chest", noise("brown"), env([(0, 0), (240, 1), (1200, 0.8), (1700, 0)], "linear"), -9, [bp(150, 0.8), flutter(22, 7)])],
+                 seed=1801 + i, master=[hp(60), rev(0.4, 0.14, 1200)])
+
+
+@group("yeti_growl", 3, -21)
+def _(i, k):
+    first, second = ((1, 4), (5, 2), (2, 5))[i]
+    return patch("", [recorded("grunt", f"dire_boar_ambient_{first}", 0, -11 + i, 0, 600), recorded("again", f"dire_boar_ambient_{second}", 430 + 60 * i, -13 + i, -2, 640),
+                      breath("huff", 500 + 60 * i, 520, 380, 700, -13, 0.8)], seed=1806 + i, master=[hp(60), rev(0.2, 0.08, 380)])
+
+
+@group("yeti_hit", 3, -17)
+def _(i, k):
+    return patch("", [recorded("yelp", f"dire_boar_hit_{(1, 3, 4)[i]}", 5, -7 - i, 0, 560, skip=(30, 180, 200)[i]), thud(210 + 14 * k, 90, -7), breath("huff", 80, 380, 420, 850, -14)],
+                 seed=1811 + i, master=[hp(65), shaper(4), rev(0.18, 0.08, 320)])
+
+
+@group("yeti_death", 2, -16)
+def _(i, k):
+    return patch("", [recorded("cry", f"dire_boar_death_{1 + i}", 0, -7, 0, 1150, skip=(230, 100)[i]), breath("last", 780, 620, 300, 620, -12)] + fall(1000, 150, -3) + [
+        L("ground", noise("brown"), env([(0, 0), (8, 1), (420, 0)]), -7, [hp(60), lp(300, slope=24)], start=1000), ice_bits("snow", 1020, 700, 180, -13, (900, 3800))],
+        seed=1816 + i, master=[hp(55), rev(0.34, 0.14, 850)])
+
+
+@group("yeti_swing", 2, -20)
+def _(i, k):
+    return patch("", [swing("arm", 60, 420, 220, 760 + 60 * k, 0), swing("claws", 110, 300, 800, 2100, -12),
+                      recorded("grunt", f"dire_boar_ambient_{3 + i}", 0, -8, -3, 420)], seed=1821 + i, master=[hp(70), rev(0.16, 0.07, 280)])
+
+
+@group("yeti_slam", 2, -15)
+def _(i, k):
+    # Both fists into packed snow over rock: a dead blow, stone answering under it, the crust breaking and coming down
+    return patch("", [recorded("snow", f"hit_snow_{1 + i}", 0, -9, 0, 620, attack=1), recorded("crust", f"hit_snow_{3 + i}", 130, -3, -5, 600), recorded("rock", f"hit_rock_{1 + i}", 0, -12, -2, 200, skip=(40, 8)[i], attack=1),
+                      thud(135 + 10 * k, 240, -2), L("ground", noise("brown"), env([(0, 0), (6, 1), (380, 0)]), -4, [hp(58), lp(260, slope=24)])], seed=1826 + i, master=[shaper(6), rev(0.3, 0.12, 620)])
+
+
+@group("frost_boulder_burst", 3, -16)
+def _(i, k):
+    # A lump of ice as big as a man: one dull crack, then the pieces, each landing on its own
+    r = random.Random(1830 + i)
+    layers = [thud(180 + 14 * k, 160, 1), L("crack", noise(), env([(0, 1), (30, 0)]), -1, [bp(1900 + 200 * k, 0.6)]),
+              L("split", noise("crackle", env([(0, 4200), (180, 300)])), env([(0, 1), (220, 0)]), -4, [bp(2600, 0.6)]),
+              ice_bits("grit", 0, 620, 420, -7)]
+    times = shard_times(r, 12, 180, [(230, 7, 70, -5), (420, 5, 90, -10)])
+    for n in range(4):
+        body = scattered(r, 9, 700 * (1 + 0.35 * n), 6500, (8, 24), 1700 + 500 * n, 3)
+        layers.append(hits(f"lump{n}", noise(), times[n::4], 1, env([(0, 1), (3, 0.4), (10, 0)]), [hp(500), lp(8000), ringing(body, 0.8)], pan=round(-0.4 + 0.27 * n, 2)))
+    return patch("", layers, seed=1831 + i, master=[shaper(6), rev(0.18, 0.07, 280)])
+
+
+@group("frost_stalker_snarl", 3, -18)
+def _(i, k):
+    # A big cat: the boar's squeal with its weight taken out and air hissed over the teeth
+    return patch("", [recorded("snarl", f"dire_boar_hit_{(2, 3, 2)[i]}", 0, (-2, -1, -4)[i], 0, 800, [hp(260), shaper(7), flutter(34, 7)], (300, 180, 300)[i]), recorded("throat", f"dire_boar_ambient_{(2, 5, 2)[i]}", 0, (-4, -4, -6)[i], -3, 420, [hp(200), shaper(6)]),
+                      breath("teeth", 40, 760, 1500, 3200, -13, 0.7, (48, 10), 0.3)], seed=1841 + i, master=[hp(140), rev(0.18, 0.08, 320)])
+
+
+@group("frost_stalker_growl", 3, -23)
+def _(i, k):
+    a, b = ((2, 1), (5, 4), (1, 5))[i]
+    return patch("", [recorded("purr", f"dire_boar_ambient_{a}", 0, -7 + i, 0, 520, [hp(120), flutter(27, 9)]), recorded("on", f"dire_boar_ambient_{b}", 340 + 30 * i, -8 + i, -2, 560, [hp(120), flutter(25, 9)]),
+                      breath("air", 0, 900, 700, 1300, -15, 0.7, (30, 9), 0.5)], seed=1846 + i, master=[hp(100), rev(0.16, 0.07, 280)])
+
+
+@group("frost_stalker_hit", 3, -17)
+def _(i, k):
+    # The snarl cut short by the blow
+    return patch("", [recorded("yowl", f"dire_boar_hit_{(2, 3, 2)[i]}", 0, (0, 1, -1.5)[i], 0, 440, [hp(260), shaper(7), flutter(34, 7)], (300, 180, 300)[i]), recorded("throat", f"dire_boar_ambient_{(2, 5, 2)[i]}", 0, -2 - i, -3, 300, [hp(200), shaper(6)]),
+                      thud(280 + 20 * k, 70, -8), breath("spit", 60, 300, 1800, 3400, -14, 0.7, (48, 10), 0.3)], seed=1851 + i, master=[hp(140), rev(0.16, 0.07, 260)])
+
+
+@group("frost_stalker_death", 2, -17)
+def _(i, k):
+    return patch("", [recorded("yowl", f"dire_boar_death_{1 + i}", 0, 2 - i, 0, 900, [hp(200), shaper(5)], (250, 120)[i]), breath("last", 640, 480, 420, 850, -14)] + fall(760, 220, -6),
+                 seed=1856 + i, master=[hp(90), rev(0.2, 0.09, 380)])
+
+
+# Ice that sings: air through narrow gaps that keep no ratio, each coming and going by itself. No struck glass in it, which is a chime
+COLD = [(610, 14, -2), (930, 18, 0), (1430, 20, -3), (2270, 22, -6), (3650, 20, -11)]
+
+
+@group("frost_wisp_hum", 1, -24)
+def _(i, k):
+    p = patch("", [L(f"gap{n}", noise("pink"), None, gain + 8, [bp({"random": {"rate_hz": 0.5 + 0.15 * n, "depth": hz * 0.012}, "base": hz}, q), flutter(1.1 + 0.5 * n, 5)], pan=pan)
+                   for n, ((hz, q, gain), pan) in enumerate(zip(COLD, (0, -0.3, 0.35, -0.5, 0.5)))]
+              + [L("air", noise(), None, -20, [bp(5200, 0.7), flutter(3, 6)]), L("frost", parts("click", 9, (3200, 8200), (1, 4), jitter=16), None, -17)],
+              seed=1861, master=[rev(0.3, 0.12, 700)], duration=6000)
+    p["master"]["loop"] = True
+    return p
+
+
+@group("frost_wisp_cast", 3, -19)
+def _(i, k):
+    # Cold let go: a sharp breath, frost cracking along it, ice grains flying off after the bolt
+    return patch("", [breath("spit", 0, 420, 900, 3400 + 250 * k, 0, 1.0, (44, 7), 0.16), L("crackle", noise("crackle", env([(0, 3800), (260, 260)])), env([(0, 1), (300, 0)]), -6, [bp(3600, 0.7)]),
+                      thud(420, 50, -6), ice_bits("grains", 30, 420, 380, -5, (2200, 7600))], seed=1866 + i, master=[hp(180), rev(0.22, 0.1, 420)])
+
+
+@group("frost_wisp_hit", 3, -18)
+def _(i, k):
+    # Thin ice struck: it cracks through and a few flakes drop
+    r = random.Random(1870 + i)
+    body = scattered(r, 14, 1500, 9500, (10, 30), 3300 + 300 * k, 3)
+    return patch("", [hits("crack", noise(), [(0, 0), (22 + 5 * i, -3)], 1, env([(0, 1), (3, 0.5), (12, 0.15), (40, 0)]), [hp(1200), lp(10500), ringing(body, 0.85)]),
+                      hits("flakes", noise(), shard_times(r, 9, 170, [(190, 4, 60, -9)]), -1, env([(0, 1), (1.5, 0.35), (5, 0)]), [hp(1800), lp(10500), ringing(body, 0.8)]),
+                      breath("gasp", 10, 340, 1300, 2300, -14, 1.2)], seed=1871 + i, master=[hp(220), shaper(4), rev(0.16, 0.05, 240)])
+
+
+@group("frost_wisp_death", 2, -17)
+def _(i, k):
+    r = random.Random(1876 + i)
+    body, low = scattered(r, 16, 1200, 9000, (12, 34), 2900, 3), scattered(r, 9, 700, 5200, (10, 26), 1700, 3)
+    return patch("", [hits("crack", noise(), [(0, 0), (31, -1), (70, -4)], 1, env([(0, 1), (3, 0.5), (14, 0.18), (60, 0)]), [hp(900), lp(10500), ringing(body, 0.85)]),
+                      hits("shards", noise(), shard_times(r, 16, 220, [(260, 9, 90, -6), (480, 6, 90, -11)]), 0, env([(0, 1), (2, 0.4), (7, 0)]), [hp(1100), lp(10000), ringing(body, 0.8)]),
+                      hits("lumps", noise(), shard_times(r, 5, 260, [(330, 3, 90, -8)]), 0, env([(0, 1), (3, 0.4), (9, 0)]), [hp(500), lp(7000), ringing(low, 0.8)]),
+                      breath("sigh", 30, 1000, 700, 1500, -14, 1.2, (18, 7), 0.12)], seed=1877 + i, master=[hp(200), shaper(4), rev(0.24, 0.08, 420)])
+
+
+@group("vulture_croak", 3, -21)
+def _(i, k):
+    # A vulture has no song: a bald throat that grunts and hisses. A crow's caw a fifth down is that grunt
+    layers, at = [], 0
+    for n in range((2, 3, 1)[i]):
+        layers += [recorded(f"croak{n}", "crow_caw_1", at, -5 - n + 0.5 * k, -2 * n, 400, [lp(4200), shaper(4)], 95), breath(f"hiss{n}", at, 420, 1500, 2900, -12 - 2 * n, 0.7, (44, 9), 0.2)]
+        at += 500 - 40 * n
+    return patch("", layers, seed=1881 + i, master=[hp(180), rev(0.2, 0.09, 420)])
+
+
+@group("vulture_screech", 2, -18)
+def _(i, k):
+    return patch("", [recorded("screech", f"crow_death_{2 - i}", 0, -3 - i, 0, 720, [hp(400), shaper(9), flutter(52, 7)]), breath("rasp", 0, 700, 1900, 3300, -13, 0.8, (52, 11), 0.2)],
+                 seed=1886 + i, master=[hp(260), rev(0.3, 0.12, 700)])
+
+
+@group("vulture_hit", 3, -18)
+def _(i, k):
+    return patch("", [recorded("squawk", ("crow_hit_1", "crow_caw_1", "crow_hit_1")[i], 0, (-5, -4, -8)[i], 0, 380, [hp(260), shaper(6)], (0, 45, 0)[i]), thud(330, 50, -10), dry_leaves("feathers", 20, 260, 420, -12, (900, 4200))],
+                 seed=1891 + i, master=[hp(180), rev(0.14, 0.06, 220)])
+
+
+@group("vulture_death", 2, -18)
+def _(i, k):
+    return patch("", [recorded("squawk", f"crow_death_{1 + i}", 0, -6 - i, 0, 950, [hp(220), shaper(5)]), dry_leaves("feathers", 200, 900, 300, -12, (900, 4200))] + fall(900, 260, -6), seed=1896 + i, master=[hp(140), rev(0.2, 0.09, 420)])
+
+
+@group("scarab_click", 3, -23)
+def _(i, k):
+    # Jaws and leg joints ticking, in uneven runs: a knuckle of bone at the size of a beetle's leg
+    r, at, ticks = random.Random(1901 + i), 0, []
+    for run in range(2 + i % 2):
+        for n in range(3 + r.randrange(3)):
+            ticks.append(recorded(f"tick{len(ticks)}", f"skeleton_hit_{(1, 6, 7)[r.randrange(3)]}", round(at), 5 + 3 * r.random(), -7 * r.random(), 60, [hp(500)], 6, 1))
+            at += 60 + 40 * r.random()
+        at += 170 + 120 * r.random()
+    return patch("", ticks, seed=1902 + i, master=[hp(300), rev(0.16, 0.06, 240)])
+
+
+@group("scarab_brace", 2, -20)
+def _(i, k):
+    # Before the charge: feet raking sand, the wing cases rattled against each other, harder and harder
+    return patch("", [recorded("feet", f"hit_sand_{1 + 2 * i}", 0, -2, -5, 450), recorded("feet2", "hit_sand_2", 420, -1, -4, 420),
+                      recorded("cases", f"skeleton_rattle_{1 + i}", 0, 5, -5, 480, [hp(420)]), recorded("cases2", f"skeleton_rattle_{4 - i}", 400, 7, 0, 560, [hp(420)], 55)],
+                 seed=1906 + i, master=[hp(180), rev(0.18, 0.07, 300)])
+
+
+@group("scarab_snap", 2, -18)
+def _(i, k):
+    return patch("", [recorded("jaws", f"skeleton_hit_{(1, 7)[i]}", 0, 1, 0, 200, [hp(200)], 5, 1), recorded("horn", f"hit_wood_{1 + i}", 0, 6, -3, 160, [hp(240)], (56, 45)[i], 1),
+                      recorded("second", "skeleton_hit_6", 46 + 8 * i, 5, -5, 160, [hp(300)], 6, 1)], seed=1911 + i, master=[hp(220), rev(0.14, 0.06, 220)])
+
+
+@group("scarab_hit", 4, -17)
+def _(i, k):
+    # A blow on the shell: horn as thick as a thumb, a hard dry knock, the plates and legs clattering after it
+    return patch("", [recorded("shell", f"hit_wood_{1 + i % 3}", 0, 3 + k, 0, 220, [hp(200)], (56, 45, 52, 56)[i], 1), recorded("plates", f"skeleton_hit_{(1, 6, 7, 2)[i]}", 4, 2 + k, -2, 260, [hp(260)], 5, 1),
+                      recorded("stone", f"hit_rock_{1 + i % 2}", 0, 3, -6, 90, [hp(300)], (42, 9)[i % 2], 1)], seed=1916 + i, master=[hp(200), rev(0.14, 0.06, 220)])
+
+
+@group("scarab_death", 2, -16)
+def _(i, k):
+    # The shell splits, the legs fold up one after another, and it rolls onto its back
+    return patch("", [recorded("split", f"hit_wood_{1 + i}", 0, 0, 0, 260, [hp(150)], (56, 45)[i], 1), recorded("crack", f"skeleton_hit_{(2, 3)[i]}", 0, 0, -1, 460, [hp(200)], (5, 18)[i], 1), recorded("legs", f"skeleton_death_{(1, 3)[i]}", 180, 3, -2, 780, [hp(300)], 6),
+                      recorded("back", "hit_wood_3", 760, -3, -5, 280, skip=52, attack=1), recorded("sand", "hit_sand_3", 760, -2, -9, 440)], seed=1921 + i, master=[hp(120), shaper(10), rev(0.2, 0.08, 380)])
+
+
+@group("raptor_screech", 3, -17)
+def _(i, k):
+    # An eagle as big as a cart, heard across the clouds: the crow's long cries drawn out, one an octave under the other
+    return patch("", [recorded("scream", f"crow_death_{(2, 1, 2)[i]}", 0, (-5, -4, -7)[i], 0, 1050, [hp(320), shaper(6)]), recorded("under", f"crow_death_{(1, 2, 1)[i]}", 30, -11 + i, -5, 1200, [lp(2600), shaper(6)]),
+                      breath("rasp", 0, 900, 1800, 2900, -15, 0.7, (50, 9), 0.2)], seed=1931 + i, master=[hp(200), rev(0.5, 0.18, 1500)])
+
+
+@group("raptor_gust", 2, -17)
+def _(i, k):
+    # Both wings thrown forward: the clap of the feathers, then a wall of air
+    return patch("", [L("clap", noise("pink"), env([(0, 0), (8, 1), (150, 0)]), 0, [bp(480 + 40 * k, 0.6)]), thud(190, 160, -2),
+                      breath("wall", 20, 1050, 340, 1500 + 120 * k, 1, 0.7, (22, 7), 0.22), breath("whistle", 60, 820, 1500, 3200, -12, 1.4, (30, 8), 0.25),
+                      L("push", noise("brown"), env([(0, 0), (120, 1), (900, 0)], "linear"), -3, [hp(70), lp(320, slope=24), flutter(12, 5)])], seed=1936 + i, master=[hp(60), rev(0.3, 0.1, 700)])
+
+
+@group("raptor_feathers", 3, -19)
+def _(i, k):
+    # Quills let fly: the wing flicked and several shafts gone past one behind the other (the bow's gust, thinner)
+    r = random.Random(1941 + i)
+    layers = [dry_leaves("vanes", 0, 260, 520, -8, (1300, 5200)), swing("wing", 0, 300, 420, 1100, -2, 0.8)]
+    for n in range(4):
+        ms = 300 + 50 * r.random()
+        layers.append(swing(f"quill{n}", 40 + 62 * n + 20 * r.random(), ms, 700, 1700 + 500 * r.random(), -1.5 * n, 2.1))
+    return patch("", layers, seed=1942 + i, master=[hp(180), rev(0.18, 0.07, 300)])
+
+
+@group("raptor_hit", 3, -17)
+def _(i, k):
+    return patch("", [recorded("cry", ("crow_caw_1", "crow_hit_1", "crow_caw_1")[i], 0, (-7, -9, -5)[i], 0, 460, [hp(200), shaper(6)], (40, 0, 40)[i]), thud(260 + 18 * k, 80, -7), dry_leaves("feathers", 0, 360, 420, -12, (900, 4600))],
+                 seed=1946 + i, master=[hp(130), rev(0.2, 0.08, 380)])
+
+
+@group("raptor_death", 2, -16)
+def _(i, k):
+    return patch("", [recorded("cry", f"crow_death_{1 + i}", 0, -8, 0, 1300, [hp(200), shaper(6)]), recorded("sink", f"crow_death_{2 - i}", 620, -13, -4, 1300, [lp(2600), shaper(5)]),
+                      dry_leaves("feathers", 300, 1500, 280, -13, (900, 4600)), breath("wings", 800, 700, 320, 800, -10)], seed=1951 + i, master=[hp(110), rev(0.5, 0.18, 1500)])
+
+
+@group("boulder_burst", 3, -16)
+def _(i, k):
+    # A rock dropped from the clouds breaking up on the island: no ring, all weight and rubble
+    return patch("", [thud(150 + 12 * k, 220, 2), L("crack", modal("stone", 0.66 + 0.05 * k, 0.95, 0.25, modes=36), gain=-1), L("snap", noise(), env([(0, 1), (28, 0)]), -3, [bp(2100 + 200 * k, 0.6)]),
+                      L("rubble", parts("burst", env([(0, 620), (160, 190), (760, 0)]), (420, 3400), (5, 30), q=3), env([(0, 1), (320, 0.5), (800, 0)], "linear"), -3),
+                      L("stones", modal("stone", 0.34 + 0.05 * k, 0.8, 0.5, modes=18), gain=-9, start=230 + 40 * i), L("ground", noise("brown"), env([(0, 0), (6, 1), (320, 0)]), -2, [hp(60), lp(260, slope=24)])],
+                 seed=1956 + i, master=[shaper(8), rev(0.26, 0.1, 520)])
+
+
+@group("mummy_groan", 3, -21)
+def _(i, k):
+    # Wrapped jaws and lungs of dust: a boar's grunt drawn out into a long hollow rattle, the wraps straining, and dry breath
+    first, second = ((1, 4), (2, 5), (4, 1))[i]
+    drawn = lambda id, clip, at, down, gain: recorded(id, f"dire_boar_ambient_{clip}", at, down, gain, 900, [hp(130), lp(2200), shaper(4)])
+    return patch("", [drawn("groan", first, 120, -13 + i, 0), drawn("on", second, 640, -14 + i, -2), creak("wraps", 0, 700, -8, 22, 60, (380, 1600)), SAND_BED("dust", 0, 1300, -9, (900, 4600))],
+                 seed=1961 + i, master=[hp(90), rev(0.34, 0.13, 800)])
+
+
+@group("mummy_swing", 3, -20)
+def _(i, k):
+    return patch("", [recorded("effort", f"dire_boar_ambient_{(1, 4, 2)[i]}", 0, -12 + i, 0, 420, [hp(140), lp(1900), shaper(4)]), swing("arm", 80, 340, 320, 850 + 80 * k, -4), dry_leaves("wraps", 40, 340, 300, -9, (900, 3600))],
+                 seed=1966 + i, master=[hp(100), rev(0.24, 0.09, 480)])
+
+
+@group("mummy_rise", 2, -18)
+def _(i, k):
+    # Out of the sand or the sarcophagus: dust running off, wraps straining, and a long groan as it stands
+    return patch("", [SAND_BED("dust", 0, 1400, -2, (900, 4600)), creak("wraps", 0, 700, -7, 22, 60, (380, 1600)), recorded("groan", f"dire_boar_ambient_{1 + i}", 500, -17, 0, 900, [hp(130), lp(1500), shaper(4)]),
+                      recorded("on", f"dire_boar_ambient_{4 + i}", 1000, -15, -2, 760, [hp(130), lp(1500), shaper(4)])], seed=1971 + i, master=[hp(90), rev(0.34, 0.13, 800)])
+
+
+@group("mummy_hit", 3, -17)
+def _(i, k):
+    # A blade into layers of old linen: dry bone breaking under it, dust, a hollow grunt
+    return patch("", [recorded("bone", f"skeleton_hit_{(2, 5, 3)[i]}", 0, -5 + k, 0, 380, [hp(120)], (5, 7, 18)[i], 1), recorded("linen", f"hit_grass_{1 + i}", 0, -4, -4, 240, attack=1), recorded("dust", f"hit_sand_{1 + i}", 30, -1, -9, 400),
+                      recorded("grunt", f"dire_boar_ambient_{(1, 4, 5)[i]}", 20, -12, -2, 380, [hp(140), lp(2000)])], seed=1976 + i, master=[hp(110), shaper(8), rev(0.22, 0.08, 420)])
+
+
+@group("mummy_death", 2, -16)
+def _(i, k):
+    return patch("", [recorded("groan", f"dire_boar_ambient_{4 + i}", 0, -16, 0, 760, [hp(130), lp(1600), shaper(4)]), recorded("last", "dire_boar_ambient_2", 520, -20, -3, 900, [hp(130), lp(1300), shaper(4)]),
+                      splinter("bones", 700, 520, 130, -2, (500, 3200)), SAND_BED("dust", 640, 1100, 0, (900, 4600)), thud(220, 140, -5, "fall", 820)], seed=1981 + i, master=[hp(90), rev(0.34, 0.13, 800)])
+
+
+@group("jelly_pulse", 3, -25)
+def _(i, k):
+    # A bell as wide as a room drawing shut: water pushed out in one soft gulp, all of it low and round
+    return patch("", [L("push", noise("pink"), env([(0, 0), (170, 1), (560, 0)], "linear"), 0, [bp(env([(0, 260), (180, 620 + 60 * k), (560, 240)]), 1.0), flutter(20, 5)]),
+                      L("gulp", parts("bubble", env([(0, 10), (170, 46), (420, 0)]), (190, 620), (30, 80), chirp=5, jitter=9), env([(0, 0.4), (170, 1), (460, 0)], "linear"), -5, start=30),
+                      L("film", parts("bubble", env([(0, 60), (200, 200), (520, 0)]), (900, 2600), (5, 20), chirp=5, jitter=14), env([(0, 0.3), (200, 1), (540, 0)], "linear"), -13)],
+                 seed=1986 + i, master=[hp(110), rev(0.34, 0.14, 700)])
+
+
+@group("jelly_hit", 3, -19)
+def _(i, k):
+    # Struck jelly: a slap that sinks in and wobbles back
+    return patch("", [L("slap", noise("pink"), env([(0, 0), (4, 1), (90, 0)]), 0, [bp(720 + 70 * k, 0.7)]), thud(240 + 15 * k, 110, -1),
+                      L("wobble", noise("pink"), env([(0, 0), (60, 1), (420, 0)]), -4, [bp(env([(0, 900), (420, 330)]), 1.3), {"type": "gain", "db": {"lfo": {"hz": 11, "depth": 7}, "base": -4}}]),
+                      L("wet", parts("bubble", env([(0, 260), (260, 0)]), (380, 1700), (8, 30), chirp=5, jitter=12), env([(0, 1), (300, 0)], "linear"), -6)], seed=1991 + i, master=[hp(100), rev(0.2, 0.08, 380)])
+
+
+@group("jelly_death", 2, -18)
+def _(i, k):
+    # The bell gives way and runs out: one slack wet collapse after another, with no edge to them
+    return patch("", [recorded("sag", f"squish_{1 + i}", 0, -9, 0, 700, [lp(3200)], 25), recorded("fold", f"squish_{4 + i}", 260, -7, -3, 600, [lp(3600)], 25), recorded("out", f"squish_{6 + i}", 600, -5, -7, 520, [lp(4200)], 30),
+                      L("run", parts("bubble", env([(0, 200), (500, 140), (1150, 0)]), (260, 1500), (10, 44), chirp=2, jitter=13), env([(0, 0.5), (300, 1), (1200, 0)], "linear"), -8)], seed=1996 + i, master=[hp(90), rev(0.32, 0.13, 700)])
+
+
+# ---------------------------------------------------------------- the grappling hook
+@group("grapple_throw", 2, -21)
+def _(i, k):
+    # Swung once and let go: the hook's weight past the ear, then rope slapping off its coil, loop after loop
+    layers, at = [swing("hook", 0, 330, 380, 1050 + 90 * k, 0, 1.0), rustle("rope", 140, 620, -4, 1500)], 170
+    for n in range(8):
+        layers.append(L(f"loop{n}", noise("pink"), env([(0, 0), (8, 1), (48, 0)]), -3 - 1.1 * n, [bp(900 + 110 * (n % 3), 0.8)], start=round(at)))
+        at += 46 + 7 * n
+    return patch("", layers, seed=2001 + i, master=[hp(130), rev(0.16, 0.06, 260)])
+
+
+@group("grapple_bite", 3, -18)
+def _(i, k):
+    # Iron claws into whatever was there: a hard clank with an edge on it, the claws scraping as they seat
+    return patch("", [L("claws", modal("metal", 0.36 + 0.04 * k, 0.95, 0.82, modes=36), gain=0), modes("iron", IRON, -2, tune=1.3 + 0.07 * k), click(4600 + 300 * k, 6, -3), thud(290, 60, -8),
+                      rub("seat", 30, 190, 420, -5, 1.4, 5200, (0.05, 0.4)), modes("second", IRON, -10, start=62 + 9 * i, tune=1.5)], seed=2006 + i, master=[hp(180), shaper(5), rev(0.18, 0.07, 280)])
+
+
+@group("grapple_reel", 1, -23)
+def _(i, k):
+    # Rope hauled in over a wooden block: the pawl ticking over, the rope creaking between
+    p = patch("", [L("pawl", parts("click", 13, (1500, 4200), (2, 6), reg=0.93, jitter=5, spread=0.2), None, 0, [{"type": "resonator", "material": "wood", "size": 0.16, "damping": 0.7, "mix": 0.5}]),
+                   L("strain", parts("burst", {"random": {"rate_hz": 4, "depth": 22}, "base": 52}, (400, 1700), (4, 14), q=1.6, reg=0.6, jitter=9), None, 2),
+                   L("rope", noise("pink"), None, -9, [bp(1500, 0.7), {"type": "gain", "db": {"lfo": {"hz": 4, "depth": 6}, "base": -2}}])], seed=2011, master=[hp(220), rev(0.1, 0.04, 160)], duration=3000)
+    p["master"]["loop"] = True
+    return p
+
+
+@group("rope_creak", 3, -24)
+def _(i, k):
+    return patch("", [creak("strands", 0, 780 + 60 * i, 0, 17 + i, 42 + 4 * i, (260, 1100)), creak("twist", 180, 440, -5, 48, 20, (600, 1900)),
+                      L("rub", noise("pink"), env([(0, 0), (250, 1), (760, 0)], "linear"), -13, [bp(1190 + 60 * k, 0.8), flutter(18, 8)])], seed=2018 + 7 * i, master=[shaper(3), rev(0.12, 0.06, 220)])
+
+
+# ---------------------------------------------------------------- crates
+@group("crate_pry", 3, -17)
+def _(i, k):
+    # A lid levered off: nails squealing out of dry pine in two pulls, boards splitting, the lid clattering down
+    nail = lambda at, ms, gain: L(f"nail{at}", {"type": "friction", "rate_hz": env([(0, 210 + 20 * k), (ms, 480)], "linear"), "roughness": 0.45, "grain_ms": [0.2, 1.2], "cascade": 0.4, "gain_jitter_db": 9},
+                                  env([(0, 0), (20, 1), (ms, 0)], "linear"), gain, [hp(500), {"type": "resonator", "material": "wood", "size": 0.3, "damping": 0.7, "mix": 0.6}, lp(4200)], start=at)
+    drop = 330 + 30 * i
+    return patch("", [nail(0, 130, -4), nail(140 + 10 * i, 110, -6), creak("lever", 0, 260, -2, 40, 95, (300, 1200)), splinter("boards", 210, 190, 210, 0, (600, 4000)),
+                      L("crack", modal("wood", 0.5 + 0.05 * k, 0.95, 0.35, modes=30), gain=-1, start=215), thud(240, 90, -2, "give", 215),
+                      L("lid", modal("wood", 0.62 + 0.04 * k, 0.7, 0.55, modes=22), gain=-5, start=drop), thud(220, 90, -5, "lidthud", drop), L("lid2", modal("wood", 0.55, 0.6, 0.6, modes=18), gain=-12, start=drop + 85)],
+                 seed=2021 + i, master=[hp(100), shaper(4), rev(0.18, 0.07, 300)])
+
+
+@group("crate_lid", 2, -21)
+def _(i, k):
+    # The loose lid slid aside, or back on
+    return patch("", [rub("slide", 0, 260, 170, -4, 0.9, 2400), creak("board", 0, 250, 0, 45, 80, (260, 1100)), L("knock", modal("wood", 0.55 + 0.05 * k, 0.65, 0.55, modes=20), gain=0, start=235),
+                      thud(230, 80, -4, "rest", 235)], seed=2026 + i, master=[hp(110), shaper(3), rev(0.16, 0.06, 240)])
+
+
+# ---------------------------------------------------------------- the pyramid's traps
+@group("trap_click", 2, -20)
+def _(i, k):
+    # A slab gives a finger's width under the foot, stone on stone, and something behind the wall lets go
+    return patch("", [rub("sink", 0, 210, 330, 0, 0.8, 2800), recorded("seat", f"hit_rock_{1 + i}", 180, -3, 0, 130, skip=(42, 9)[i], attack=1), L("grit", parts("burst", env([(0, 260), (330, 0)]), (900, 4200), (2, 12), q=2), env([(0, 1), (360, 0)], "linear"), -8),
+                      recorded("catch", f"hit_rock_{2 - i}", 300 + 15 * i, 6, -4, 80, [hp(500)], (9, 42)[i], 1)], seed=2031 + i, master=[hp(140), rev(0.3, 0.1, 520)])
+
+
+@group("trap_dart", 3, -20)
+def _(i, k):
+    # Breath down a stone pipe and a reed gone past
+    return patch("", [recorded("reed", f"swoosh_{1 + i}", 20, 4 + k, 0, 200, [hp(400)], 30), L("pipe", noise("pink"), env([(0, 0), (12, 1), (130, 0)]), -3, [bp(820 + 60 * k, 1.2)]),
+                      L("air", noise(), env([(0, 0), (90, 1), (300, 0)], "linear"), -20, [hp(3000), lp(9000)])], seed=2036 + i, master=[hp(200), rev(0.3, 0.1, 500)])
+
+
+@group("trap_rattle", 2, -20)
+def _(i, k):
+    # Bronze points shivering in their holes before they come
+    r = random.Random(2040 + i)
+    at, times = 0, []
+    while at < 620:
+        times.append((round(at, 1), -9 + 9 * at / 620 - 3 * r.random()))
+        at += 46 - 22 * at / 620 + 12 * r.random()
+    return patch("", [hits("points", modal("metal", 0.24 + 0.03 * k, 0.8, 0.95, modes=26), times, 0), hits("holes", modal("stone", 0.3, 0.8, 0.7, modes=20), times[1::2], -2), rub("shake", 0, 640, 240, -8, 1.0, 3600)],
+                 seed=2041 + i, master=[hp(220), shaper(3), rev(0.28, 0.09, 460)])
+
+
+@group("trap_spikes", 3, -17)
+def _(i, k):
+    # Out all at once: metal scraped through stone that stops dead against its collar
+    stop = 80 + 6 * i
+    return patch("", [rub("shoot", 0, stop + 40, 900, 0, 1.3, 5200, (0.05, 0.4)), L("blades", modal("metal", 0.34 + 0.04 * k, 0.95, 0.8, modes=36), gain=0, start=stop), L("collar", modal("stone", 0.5, 0.9, 0.5, modes=28), gain=-1, start=stop),
+                      thud(220, 90, -7, "stop", stop), click(4200, 6, -6), hits("quiver", modal("metal", 0.26, 0.7, 0.92, modes=24), [(stop + 55, -8), (stop + 98, -11), (stop + 134, -15)], 0)], seed=2046 + i, master=[hp(180), shaper(5), rev(0.3, 0.1, 560)])
+
+
+@group("trap_crumble", 2, -19)
+def _(i, k):
+    # The floor deciding: a crack runs through it, grit trickles, small pieces drop into the dark
+    return patch("", [splinter("run", 0, 420, 110, 0, (600, 3400)), L("crack", modal("stone", 0.5 + 0.05 * k, 0.9, 0.45, modes=28), gain=-3), rub("shift", 80, 620, 130, -2, 0.75, 2200, (0.3, 1.6)),
+                      L("grit", parts("burst", env([(0, 60), (500, 380), (850, 0)]), (900, 4400), (2, 13), q=2), env([(0, 0.2), (500, 1), (880, 0)], "linear"), -6)], seed=2051 + i, master=[hp(100), shaper(4), rev(0.32, 0.11, 620)])
+
+
+@group("trap_floor_fall", 2, -16)
+def _(i, k):
+    # It goes: the slabs slide off their ledge, knock against each other on the way down and land a good way below
+    layers = [rub("slide", 0, 420, 120, 0, 0.7, 2000, (0.4, 2.2)), L("rubble", parts("burst", env([(0, 120), (260, 520), (520, 200), (1200, 0)]), (420, 3000), (6, 32), q=3), env([(0, 0.3), (260, 1), (700, 0.5), (1250, 0)], "linear"), -1),
+              breath("dust", 200, 1100, 300, 600, -12)]
+    for n, at in enumerate((170, 330 + 30 * i, 560, 740 + 20 * i)):
+        layers += [L(f"slab{n}", modal("stone", 0.5 + 0.1 * (n % 3), 0.65, 0.5, modes=26), gain=-5 - 1.2 * n, start=at), thud(160 + 20 * (n % 2), 150, -7 - n, f"land{n}", at)]
+    return patch("", layers, seed=2056 + i, master=[hp(70), shaper(6), rev(0.42, 0.13, 950)])
+
+
+@group("trap_sand", 2, -19)
+def _(i, k):
+    # A slot in the ceiling grinds open and sand comes down on sand; laid end to end for as long as it pours
+    pour = env([(0, 0), (350, 1), (1300, 1), (1800, 0)], "linear")
+    return patch("", [L("grains", parts("burst", 1500, (1100, 5600), (1, 7), q=1.4, jitter=14), pour, 0), L("weight", noise("brown"), pour, -7, [hp(110), lp(520, slope=24), flutter(11, 4)]),
+                      L("sheet", noise("pink"), pour, -9, [bp(1500 + 100 * k, 0.5), flutter(24, 4)]), rub("slot", 0, 520, 130, -5, 0.75, 2000)], seed=2061 + i, master=[hp(90), rev(0.34, 0.1, 620)])
+
+
+@group("trap_boulder_loose", 1, -16)
+def _(i, k):
+    # Its chock breaks and the first half turn is the slowest
+    return patch("", [L("chock", modal("wood", 0.6, 0.95, 0.35, modes=26), gain=-4), splinter("split", 0, 200, 180, -4, (500, 3400)), rub("turn", 120, 900, 90, 0, 0.55, 1700, (0.4, 2.4)), thud(140, 260, 1, "drop", 560),
+                      L("weight", noise("brown"), env([(0, 0), (500, 1), (1050, 0)], "linear"), -1, [hp(55), lp(220, slope=24), flutter(9, 6)]), SAND_BED("grit", 200, 900, -9)], seed=2066, master=[hp(55), shaper(6), rev(0.42, 0.14, 950)])
+
+
+@group("trap_boulder_roll", 3, -17)
+def _(i, k):
+    # One stretch of the roll, a little under a second: the low spots knock, the skin grinds. They run on from each other
+    turn = env([(0, 0), (160, 1), (620, 0.95), (900, 0)], "linear")
+    layers = [L("skin", {"type": "friction", "rate_hz": {"random": {"rate_hz": 8, "depth": 60}, "base": 170}, "roughness": 1, "grain_ms": [0.4, 2.4], "cascade": 0.7, "gain_jitter_db": 11}, turn, 0, [hp(120), stone_body(0.6), lp(2000)]),
+              L("weight", noise("brown"), turn, 0, [hp(55), lp(230, slope=24), flutter(11, 7)]), L("gravel", parts("burst", 120, (600, 3000), (4, 20), q=2, jitter=14), turn, -7)]
+    for n, at in enumerate((110, 330 + 25 * i, 560)):
+        layers.append(thud(125 + 14 * ((n + i) % 3), 170, -2, f"knock{n}", at))
+    return patch("", layers, seed=2071 + i, master=[hp(50), shaper(6), rev(0.4, 0.12, 700)])
+
+
+# ---------------------------------------------------------------- fire on blocks
+@group("fire_crackle", 1, -23)
+def _(i, k):
+    # Wood alight: a low breathing body, small dry ticks all the time and a pop now and then. No steady hiss, which is rain
+    p = patch("", [L("body", noise("brown"), None, 0, [hp(90), lp(480), flutter(5, 5)]), L("lick", noise("pink"), None, -9, [bp({"random": {"rate_hz": 3, "depth": 260}, "base": 700}, 0.8), flutter(8, 8)]),
+                   L("ticks", parts("click", {"random": {"rate_hz": 2, "depth": 14}, "base": 18}, (1300, 6500), (1, 6), jitter=18), None, 0),
+                   L("pops", parts("burst", 2.6, (600, 2200), (8, 26), q=2, jitter=10), None, 3), L("embers", parts("click", 60, (3000, 9000), (0.5, 2), jitter=20), None, -11)],
+              seed=2081, master=[rev(0.1, 0.04, 160)], duration=8000)
+    p["master"]["loop"] = True
+    return p
+
+
+@group("fire_collapse", 3, -18)
+def _(i, k):
+    # A burned block falling in on itself: charred wood giving bit by bit, embers thrown up, a soft heap of ash
+    return patch("", [splinter("give", 0, 420, 200, 1, (600, 3800)), recorded("beam", f"hit_wood_{1 + i}", 150 + 15 * i, -7, -5, 280, [lp(2600)], 40), L("char", noise("crackle", env([(0, 900), (150, 3000), (520, 200)])), env([(0, 0.4), (150, 1), (560, 0)], "linear"), -3, [bp(1700 + 60 * k, 0.5)]),
+                      L("ash", noise("pink"), env([(0, 0), (70, 1), (460, 0)], "linear"), -11, [bp(620, 0.6), flutter(20, 7)], start=150),
+                      L("embers", parts("click", env([(0, 260), (900, 0)]), (1500, 7500), (1, 7), jitter=16), env([(0, 1), (950, 0)], "linear"), 1, start=60)], seed=2086 + i, master=[hp(120), shaper(3), rev(0.16, 0.06, 280)])
+
+
+# ---------------------------------------------------------------- electric machines
+def mains(id, hz, gain, top, wobble=0.004):
+    """The hum of iron in a changing field: a hundred times a second and its overtones, never quite steady."""
+    return L(id, {"type": "osc", "shape": "saw", "hz": {"random": {"rate_hz": 3, "depth": hz * wobble}, "base": hz}, "unison": 3, "detune_cents": 9}, None, gain, [hp(80), lp(top, slope=24), flutter(4, 2)])
+
+
+def machine(layers, seed, ms=4000):
+    p = patch("", layers, seed=seed, master=[rev(0.14, 0.06, 240)], duration=ms)
+    p["master"]["loop"] = True
+    return p
+
+
+@group("dynamo_hum", 1, -25)
+def _(i, k):
+    # A heavy rotor turning at its ease: hum, the air it drags round, brushes ticking over the segments
+    return machine([mains("coils", 100, 0, 520), L("air", noise("pink"), None, -8, [bp(420, 0.8), {"type": "gain", "db": {"lfo": {"hz": 7, "depth": 3}, "base": 0}}]),
+                    L("bearing", noise("brown"), None, -4, [bp(210, 1.0), flutter(9, 4)]), L("brushes", parts("burst", 42, (1500, 4200), (1, 4), reg=0.85, jitter=7, spread=0.2), None, -15)], 2101)
+
+
+@group("motor_hum", 1, -25)
+def _(i, k):
+    # The same iron turning faster: a smoother, higher whirr
+    return machine([mains("coils", 100, -3, 700), L("rotor", noise("pink"), None, 1, [bp({"random": {"rate_hz": 2, "depth": 12}, "base": 380}, 5), flutter(12, 3)]), L("whirr", noise("pink"), None, -5, [bp(980, 2.2), flutter(18, 4)]),
+                    L("fan", noise("pink"), None, -9, [bp(1900, 0.7), {"type": "gain", "db": {"lfo": {"hz": 13, "depth": 3}, "base": 0}}])], 2106)
+
+
+@group("electric_furnace_hum", 1, -25)
+def _(i, k):
+    # Elements glowing: a hum with no movement in it, warm air, metal ticking as it swells
+    return machine([mains("coils", 100, 0, 380), mains("bars", 200, -9, 900), L("heat", noise("brown"), None, -5, [bp(260, 0.7), flutter(3, 4)]), L("ticks", parts("ping", 1.1, (1700, 3600), (4, 14), jitter=9), None, -8)], 2111, 6000)
+
+
 # ---------------------------------------------------------------- the sky people's bell
 # A big cast bell struck with wood. Its partials are a tuned bell's (hum, prime, minor third, fifth, nominal and the ones
 # above it); the hum rings longest and the top is gone in a second. Every low partial is a pair a hertz or so apart, as in

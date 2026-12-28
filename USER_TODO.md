@@ -991,7 +991,6 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   it is worn under every shirt.
 - [ ] **Earthworm drop** — `worm.png` (32x32, 5 colors) from `tools/generate-worm-sprite.py`.
 - [ ] **Plague effect** — The plague effect has no HUD icon yet.
-- [ ] **Sky Jellyfish** — Add sounds for the sky jellyfish.
 
 ### Player hair
 
@@ -1114,6 +1113,33 @@ Synthesized from the patches in `tools/sfx-patches/` (`make_patches.py` groups, 
 group's wavs and delete its `@group` and patch JSONs in the same change, or a re-render puts the placeholders back.
 Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and the level (README.md's loudness table).
 
+- [ ] **Yeti** - `yeti_roar_1..2`, `yeti_growl_1..3`, `yeti_hit_1..3`, `yeti_death_1..2`, `yeti_swing_1..2`, `yeti_slam_1..2` and
+  `frost_boulder_burst_1..3`, sfxer patches; the voice is the game's recorded dire boar pitched down. Nobody has listened to
+  any sound of this and the next eleven entries, only sfxer's judge has. Weak: the slam (the judge hears a gunshot).
+  Wanted: a real bear's roar.
+- [ ] **Frost stalker** - `frost_stalker_snarl_1..3`, `frost_stalker_growl_1..3`, `frost_stalker_hit_1..3`, `frost_stalker_death_1..2`,
+  the dire boar again, thinner. Weak: the hit (a splat to the judge). Wanted: a recorded lynx or puma.
+- [ ] **Frost wisp** - `frost_wisp_hum` (a loop), `frost_wisp_cast_1..3`, `frost_wisp_hit_1..3`, `frost_wisp_death_1..2`, sfxer patches.
+- [ ] **Vulture** - `vulture_croak_1..3`, `vulture_screech_1..2`, `vulture_hit_1..3`, `vulture_death_1..2`, the recorded crow
+  re-pitched. Wanted: a real vulture's hiss and grunt.
+- [ ] **Giant scarab** - `scarab_click_1..3`, `scarab_brace_1..2`, `scarab_snap_1..2`, `scarab_hit_1..4`, `scarab_death_1..2`, cut from the
+  game's wood, rock and bone clips. Weak: all of them; the judge hears a wet splat (its other model a crack). Wanted:
+  a hard shell knocked and cracked, and beetle legs ticking.
+- [ ] **Galeraptor** - `raptor_screech_1..3`, `raptor_gust_1..2`, `raptor_feathers_1..3`, `raptor_hit_1..3`, `raptor_death_1..2` and
+  `boulder_burst_1..3` (shared with the pyramid's boulder); the voice is the recorded crow. Weak: the feathers (a laser or a splat). Wanted: a real eagle.
+- [ ] **Mummy** - `mummy_groan_1..3`, `mummy_swing_1..3`, `mummy_rise_1..2`, `mummy_hit_1..3`, `mummy_death_1..2`, the dire boar drawn
+  out, with dust and bone. Weak: the swing and the hit (a splat). Wanted: a dry human groan.
+- [ ] **Sky jellyfish** - `jelly_pulse_1..3`, `jelly_hit_1..3`, `jelly_death_1..2`, sfxer patches
+  (the death from the game's squish clips).
+- [ ] **Grappling hook** - `grapple_throw_1..2`, `grapple_bite_1..3`, `grapple_reel` (a loop), `rope_creak_1..3`, sfxer patches. Weak:
+  the bite (a beep), the reel (rain or a drum) and two of the creaks (a drum). Wanted: a real winch and a rope under load.
+- [ ] **Crates** - `crate_pry_1..3` (breaking one) and `crate_lid_1..2` (its lid knocked), sfxer patches. Weak: the lid (a drum).
+  Wanted: a nailed crate levered open.
+- [ ] **The pyramid's traps** - `trap_click_1..2`, `trap_dart_1..3`, `trap_rattle_1..2`, `trap_spikes_1..3`, `trap_crumble_1..2`,
+  `trap_floor_fall_1..2`, `trap_sand_1..2`, `trap_boulder_loose`, `trap_boulder_roll_1..3`, sfxer patches. Weak: the click (a buzzer), the
+  spikes (a beep) and one of the sands (a drum). Wanted: metal blades out of stone.
+- [ ] **Fire and electric machines** - `fire_crackle` (a loop), `fire_collapse_1..3`, `dynamo_hum`, `motor_hum` and `electric_furnace_hum`
+  (loops), sfxer patches. Weak: the third collapse (a laser) and the dynamo (a car engine).
 - [ ] **Lost Garden gates and keys** - `garden_unlock`, `garden_bloom`, `garden_vines`, `garden_rattle`, `garden_rustle`,
   `garden_chord` and `garden_key`, sfxer patches. The weak ones are the metal: the judge still hears a drum in the shaken
   gate and the turning lock. Wanted: a real old lock and a rattled wooden gate.
