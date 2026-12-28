@@ -568,8 +568,8 @@ subscribe an event to a sound (chest lids, door swings, the bell's strokes, the 
 **Loops** (`WorldSounds.Hold`, `Audio/HeldLoops`): whatever goes on sounding says so again every tick. The loop eases in,
 follows its source and eases out `AudioConfig.LoopHoldSeconds` after the last hold, so a pause, a broken machine or a closed
 world needs no stop call. All sources of a group share one voice, as loud as the loudest and placed between them by loudness,
-taken from the `SfxVoices` pool; a one-shot never takes a looping voice over. They are never sent, each side holds what it
-sees: fires (`BlockFireEffects`, `fire_crackle`), the electric machines (`MachineHums`), a hook's reel, a humming mob.
+taken from the `SfxVoices` pool, and at a pitch between theirs (`Hold`'s `pitch`); a one-shot never takes a looping voice over. They are never sent, each side holds what it
+sees: fires (`BlockFireEffects`, `fire_crackle`), the electric machines (`MachineHums`), a hook's reel, a humming mob, the giant wasps' wings (`WaspBuzz`).
 
 **World intents.** A client never writes a cell: every world action is a `WorldIntent` the server
 replays for the sending player through the singleplayer rules. Each `ServerPlayer` owns a

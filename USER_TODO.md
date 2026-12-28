@@ -36,8 +36,8 @@
   wasp_honey}.png` and `ui/effect_honeyed.png`, tiles `blocks/{wasp_nest_paper,wasp_nest_dark,wasp_comb}.png` and the shaped
   blocks `models/block/{wasp_nest,wasp_nest_mouth,wasp_nest_neck,wasp_nest_tip}.json`, all from `tools/generate-wasp-art.py`. A
   replacement keeps the bones and clips named at the head of that script, the `impact` event on `sting`, wings of 3 or 4
-  sides a face, the opening on the north side and a paper tile that repeats. The buzz is the locusts' clip pitched down
-  (`WaspBuzz`); a clip of its own would be better. Retire the generator then.
+  sides a face, the opening on the north side and a paper tile that repeats. Its sounds (`wasp_buzz`, `wasp_buzz_angry`,
+  both loops, `wasp_sting`, `wasp_hit`, `wasp_death`) are sfxer patches nobody has listened to. Retire the generator then.
 
 - [ ] **Jungle rivers** — tiles `blocks/{fire_lily,river_orchid,blue_ginger,taro,fan_palm_bottom,fan_palm_top,water_hyacinth,
   water_hyacinth_leaves,mossy_mahogany_log_side,hollow_mahogany_log_end}.png` and icons
@@ -1202,9 +1202,9 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
   the bite (a beep), the reel (rain or a drum) and two of the creaks (a drum). Wanted: a real winch and a rope under load.
 - [ ] **Crates** - `crate_pry_1..3` (breaking one) and `crate_lid_1..2` (its lid knocked), sfxer patches. Weak: the lid (a drum).
   Wanted: a nailed crate levered open.
-- [ ] **The pyramid's traps** - `trap_click_1..2`, `trap_dart_1..3`, `trap_rattle_1..2`, `trap_spikes_1..3`, `trap_crumble_1..2`,
-  `trap_floor_fall_1..2`, `trap_sand_1..2`, `trap_boulder_loose`, `trap_boulder_roll_1..3`, sfxer patches. Weak: the click (a buzzer), the
-  spikes (a beep) and one of the sands (a drum). Wanted: metal blades out of stone.
+- [ ] **The pyramid's traps** - `trap_click_1..2`, `trap_dart_1..3`, `trap_plate_1..2`, `trap_spikes_1..3`, `trap_crumble_1..2`,
+  `trap_floor_fall_1..2`, `trap_sand_1..2`, `trap_boulder_loose`, `trap_boulder_roll_1..3`, sfxer patches. Weak: the click (a buzzer)
+  and one of the sands (a drum). The plate and the spikes were redone without anything that rings; nobody has listened to them yet.
 - [ ] **Fire and electric machines** - `fire_crackle` (a loop), `fire_collapse_1..3`, `dynamo_hum`, `motor_hum` and `electric_furnace_hum`
   (loops), sfxer patches. Weak: the third collapse (a laser) and the dynamo (a car engine).
 - [ ] **Lost Garden gates and keys** - `garden_unlock`, `garden_bloom`, `garden_vines`, `garden_rattle`, `garden_rustle`,

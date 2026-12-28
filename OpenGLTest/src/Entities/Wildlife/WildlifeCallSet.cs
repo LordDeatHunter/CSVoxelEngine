@@ -17,7 +17,7 @@ internal sealed class WildlifeCallSet(WorldSounds sounds, Random random)
     public void Tick(float deltaTime, IReadOnlyList<Animal> animals, Vector3 listener)
     {
         foreach (var calls in _calls) calls.Tick(deltaTime, animals, listener);
-        _wasps.Tick(deltaTime, animals, listener);
+        _wasps.Tick(animals);
     }
 
     // One per calling species, each on its own timer
