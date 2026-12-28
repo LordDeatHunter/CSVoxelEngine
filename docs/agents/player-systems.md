@@ -888,7 +888,7 @@ took either half) marks the record lost instead of forgetting it. Each player's 
 the name at discovery, with a `Version`), saved as `InventoryData.Waystones` (null in an older save) and carried by the
 `InventoryState` snapshot; a server flags `InventoryChanged` when a discovery or rename changed it. `PlayerMana.Drain` and
 `MoreThanHalf` are the teleport cost's halves.
-Worldgen stands them beside ruins, one realm template each and the desert's own on the surface (`waystone_desert`; W-4, `WaystonePlacement`, see "Waystone satellites" under
+Worldgen stands them in the shrine of a hanging terrace under some large sky islands (see "Waystone terrace" under "Strange islands"), beside ruins, one realm template each and the desert's own on the surface (`waystone_desert`; W-4, `WaystonePlacement`, see "Waystone satellites" under
 "Structure templates and ruins"), in the shrine of an outpost that rolled one (see "What an outpost leads to" under
 "Abandoned outposts"), and one in every desert pyramid's entry hall: the Sandstone Waystone (`waystone_pyramid`, see "The
 waystone" under "Desert pyramids"), which has no item, is `siteLocked` like the pyramid round it (a client reads every

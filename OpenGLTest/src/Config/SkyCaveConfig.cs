@@ -76,6 +76,9 @@ public static class SkyCaveConfig
     /// <summary>The blocks between two openings.</summary>
     public const float OpeningSpacing = 16f;
 
+    /// <summary>The blocks an opening keeps from a waystone terrace and the way down to it, in plan.</summary>
+    public const float TerraceClearance = 5f;
+
     /// <summary>How much wider an opening is at the flank than the passage behind it, and its height there.</summary>
     public const float MouthFlare = 1.6f;
     public const float MouthHeight = 7f;

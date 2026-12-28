@@ -131,9 +131,9 @@ public sealed class SkyIslandBody
         return (first, spans.ToArray());
     }
 
-    /// <summary>The same island with platforms hanging at <paramref name="sites"/> and the columns of
+    /// <summary>The same island with <paramref name="feature"/>, platforms hanging at <paramref name="sites"/>, and the columns of
     /// <paramref name="shafts"/> cut out of it, each inside level land, so nothing comes loose.</summary>
-    internal SkyIslandBody Hung(HangingSite[] sites, HashSet<(int X, int Z)> shafts)
+    internal SkyIslandBody Hung(SkyIslandFeature feature, HangingSite[] sites, HashSet<(int X, int Z)> shafts)
     {
         var first = _first;
         var spans = _spans;
@@ -151,7 +151,7 @@ public sealed class SkyIslandBody
             spans = kept.ToArray();
         }
 
-        return new SkyIslandBody(_x0, _z0, _sizeX, _sizeZ, first, spans, Biome, SkyIslandFeature.Platform, sites[0].X, sites[0].Z, platforms: sites);
+        return new SkyIslandBody(_x0, _z0, _sizeX, _sizeZ, first, spans, Biome, feature, sites[0].X, sites[0].Z, platforms: sites);
     }
 
     // The level spots asked for so far: a structure asks for its own again in every chunk it reaches

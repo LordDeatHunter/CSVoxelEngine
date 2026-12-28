@@ -610,7 +610,7 @@ the citadels' bridges are the only bridges in the sky. An island is made in two 
 The **forms** (`SkyIslandForm`, shares per tier in `SkyIslandForms.Shares`): `Hull`, `Flat`, `Tall`, `Cluster` (several bodies
 fused) and `Crescent`, and the strange minority `Pierced` (a hole from side to side or top to bottom), `Arch`, `Ledge` (a
 shelf on a stem over the land), `Neck` and `Shard` (the old pointed root with stalactites, now the exception).
-A **feature** (`SkyIslandFeature`, at most one an island: `None`, `Lake`, `Orchard`, and `Hollow`, `Grove`, `Falls`, `Platform`,
+A **feature** (`SkyIslandFeature`, at most one an island: `None`, `Lake`, `Orchard`, and `Hollow`, `Grove`, `Falls`, `Platform`, `Terrace`,
 see "Strange islands" in `layers-and-structures.md`) is rolled with the plan
 (`SkyIslandFeatures.Roll`) and built into the finished land (`SkyIslandFeatures.Build`), which refuses it where it does not fit:
 a lake whose shore would leak (`Sealed`), an orchard off the meadow or without level ground for its pool. **To add a feature**

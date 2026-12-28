@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen.Sky.Wonders.Platforms.Terrace;
 
 namespace VoxelEngine.WorldGen.Sky.Wonders.Platforms;
 
@@ -39,8 +40,25 @@ internal sealed record HangingSite(ulong Hash, HangingStyle Style, int X, int Y,
     /// <summary>Whether u runs along the world's X.</summary>
     internal bool AlongX => OutX != 0;
 
-    /// <summary>The farthest u any part of it reaches: its floor's edge, or the landing under a jetty.</summary>
-    internal int ReachU => Math.Max(HalfU + 1, WayU + 1);
+    /// <summary>The smaller decks round a terrace, none on any other platform.</summary>
+    internal TerraceWing[] Wings { get; init; } = [];
+
+    /// <summary>The farthest u its floor and way reach: the floor's edge, a terrace's balcony, or the landing under a jetty.</summary>
+    internal int ReachU => Math.Max(HalfU + (Style is HangingStyle.WaystoneTerrace ? TerraceDeck.Balcony : 0) + 1, WayU + 1);
+
+    /// <summary>The cells any part of it lies in with one free round them, its wings included.</summary>
+    internal (int MinU, int MaxU, int MinV, int MaxV) Bounds()
+    {
+        var (minU, maxU, minV, maxV) = (-HalfU - 1, ReachU, -HalfV - 1, HalfV + 1);
+        foreach (var wing in Wings)
+        foreach (var b in (int[])[wing.From - 1, wing.To + 1])
+        {
+            var (u, v) = wing.At(wing.Last + 1, b);
+            (minU, maxU, minV, maxV) = (Math.Min(minU, u), Math.Max(maxU, u), Math.Min(minV, v), Math.Max(maxV, v));
+        }
+
+        return (minU, maxU, minV, maxV);
+    }
 
     /// <summary>Whether no tree may grow into the cell: the head of the way, the rope's run and the floor's own room.</summary>
     internal bool KeepsClear(int x, int y, int z)
@@ -50,7 +68,19 @@ internal sealed record HangingSite(ulong Hash, HangingStyle Style, int X, int Y,
         int u = dx * OutX + dz * OutZ, v = dz * OutX - dx * OutZ;
         var fromWay = Math.Max(Math.Abs(u - WayU), Math.Abs(v - WayV));
         if (y >= WayTop - 1) return fromWay <= HeadColumns;
+        foreach (var wing in Wings)
+            if (wing.IsOver(u, v) && y <= Y + wing.Row + TerraceWing.Rows) return true;
         return fromWay <= 1 || y <= Y + Measure.Clear && u >= -HalfU - 1 && u <= ReachU && Math.Abs(v) <= HalfV + 1;
+    }
+
+    /// <summary>Whether the point lies within <paramref name="margin"/> of the columns of it and its way, from a little under it up.</summary>
+    internal bool IsBeside(float x, float y, float z, float margin)
+    {
+        if (y < Y - Under - margin) return false;
+        float dx = x - X, dz = z - Z;
+        float u = dx * OutX + dz * OutZ, v = dz * OutX - dx * OutZ;
+        var bounds = Bounds();
+        return u >= bounds.MinU - margin && u <= bounds.MaxU + margin && v >= bounds.MinV - margin && v <= bounds.MaxV + margin;
     }
 
     /// <summary>Whether another platform hangs too near this one, or their ways do.</summary>
