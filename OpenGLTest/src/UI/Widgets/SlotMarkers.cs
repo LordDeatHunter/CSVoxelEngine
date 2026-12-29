@@ -13,7 +13,7 @@ public enum SlotCorner
 
 /// <summary>
 /// The one place that says which corner of an item slot each text marker owns, so two markers never land on top of
-/// each other: the two-handed mark bottom-left, the stack count bottom-right, a bow's ammo counter top-right, the inventory grid's equipped chip top-left. Adding a
+/// each other: the two-handed mark bottom-left, the stack count bottom-right, a bow's ammo counter top-right, the inventory grid's equipped mark top-left. Adding a
 /// marker means giving it a corner here. GL-free; <see cref="Origin"/> turns a corner into the text's top-left.
 /// </summary>
 public static class SlotMarkers

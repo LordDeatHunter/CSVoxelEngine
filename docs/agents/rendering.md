@@ -780,8 +780,10 @@ mode (`uBevelBox` size, pixel size and chamfer; `uBevelShape` outline and band w
 0..1 unit-square `fTexCoord` as the chrome. The box is cut into art pixels of `Bevel.PixelSize` canvas units counted in
 from each edge, so a dark outline, a light band along the top and left, a dark band along the bottom and right and the
 fill's vertical gradient stay crisp and symmetric at any size; a corner's distance is the sum of its two edges' (an L1
-staircase), which cuts the corners by `Chamfer` pixels and steps the rings around them. A sunken box (a slot, a
-field) is the same with its band colors swapped. The look is a machine's control plate: blued iron panels, verdigris enamel buttons and amber
+staircase), which cuts the corners by `Chamfer` pixels and steps the rings around them. A sunken box (a
+field) is the same with its band colors swapped. An item slot (`BevelRenderer.Slot`: the hotbar, the offhand, a grid cell) has one
+thin edge and nothing around or inside it (the user's rule: never a border inside a border); the selected slot's stronger
+edge and a rarity's rim take that edge's place. The look is a machine's control plate: blued iron panels, verdigris enamel buttons and amber
 lamp glass for a chip that is on; the boxes stay clean (no rivets, chips or other corner decoration). Headings and resting labels are lettered in stencil `Paint`; amber (`AccentAmber`)
 means lit: a hovered or held button's label, a chip that is on (lettered in `LampInk`), a focused field, a picked
 row. The main menu's title is stamped into a steel `Nameplate`. `BevelRenderer` (`Ui.Bevel`) draws one quad per box and sets `uBevel`
@@ -837,7 +839,7 @@ the settings; the entry at the top of the view stays there). A `ListShape` (how 
 `InventoryPanelLayout` question (`EntryAt`, `VisibleRange`, `OffsetToReveal`, the scrollbar), which answers for a grid from
 `InventoryGridLayout`: an index names the same entry in both views, so the order, tabs, search, creative catalog and every click,
 drag and key are one code path. A cell is a hotbar slot (`ItemSlotRenderer`, shared with `HudRenderer.DrawHotbar`) with the icon
-and count, and the row's marks in a small form: the rarity chrome, a chip with the hotbar key or `W` for worn
+and count, and the row's marks in a small form: the rarity chrome, the hotbar key or `W` for worn in green
 (`SlotMarkers.Equipped`), a bow's shots, the durability bar; the name is the tooltip's (`InventoryGridRenderer`). A creative cell has no
 grant buttons: a click grants 1, Shift 10, Ctrl 100 and Delete clears (Delete works over a row too), which its tooltip says. The
 chest card and the recipe list have no grid. `InventoryGridLayoutTests`, `visual-examples/inventory-grid.json` (`VOXEL_TIME=147`).

@@ -117,8 +117,8 @@ internal sealed class InventoryPanelRenderer
                 _cells.Clear();
                 for (var i = first; i < end; i++)
                     _cells.Add(hits != null ? HitCell(i, offset, hits[i], view, inventory, creative)
-                        : catalog != null ? CatalogCell(i, offset, catalog[i], inventory, time)
-                        : RowCell(i, offset, rows![i], inventory, time));
+                        : catalog != null ? CatalogCell(i, offset, catalog[i], view, inventory)
+                        : RowCell(i, offset, rows![i], view, inventory));
                 _grid.Draw(_cells, _ui.Pointer is { } pointer ? InventoryPanelLayout.EntryAt(pointer, screen, offset, shape) : null,
                     inventory, headingDegrees, time);
             }
@@ -187,16 +187,17 @@ internal sealed class InventoryPanelRenderer
         bool creative) =>
         new(index, InventoryGridLayout.CellRect(index, offset, _ui.ScreenSize).Center, hit.Id, hit.Count, hit.ToolInstance,
             creative ? CatalogMark(inventory, hit.Id, hit.ToolInstance) : EquippedMark.Of(inventory, hit.Id, hit.ToolInstance),
-            index == view.Search.Highlight ? 1f : 0f);
+            index == view.Search.Highlight);
 
     // A grid cell of the creative catalog; like its row, only an owned instance shows the pick
-    private InventoryGridRenderer.Cell CatalogCell(int index, float offset, CreativeCatalog.CatalogEntry entry, Inventory inventory, float time) =>
+    private InventoryGridRenderer.Cell CatalogCell(int index, float offset, CreativeCatalog.CatalogEntry entry, InventoryView view,
+        Inventory inventory) =>
         new(index, InventoryGridLayout.CellRect(index, offset, _ui.ScreenSize).Center, entry.Id, entry.Count, entry.InstanceId, CatalogMark(inventory, entry.Id, entry.InstanceId),
-            entry.InstanceId != 0 ? _pickFade.Amount(entry.InstanceId, time) : 0f);
+            entry.InstanceId != 0 && view.SelectedToolInstance == entry.InstanceId);
 
-    private InventoryGridRenderer.Cell RowCell(int index, float offset, InventoryTabs.TabRow row, Inventory inventory, float time) =>
+    private InventoryGridRenderer.Cell RowCell(int index, float offset, InventoryTabs.TabRow row, InventoryView view, Inventory inventory) =>
         new(index, InventoryGridLayout.CellRect(index, offset, _ui.ScreenSize).Center, row.Id, row.Count, row.InstanceId, EquippedMark.Of(inventory, row.Id, row.InstanceId),
-            _pickFade.Amount(SelectionFade.KeyOf(row.Id, row.InstanceId), time));
+            row.InstanceId != 0 ? view.SelectedToolInstance == row.InstanceId : view.SelectedId == row.Id);
 
     // The list's tab strip: All, then each category's name and its used/capacity count, the selected one lit amber
     private void DrawFilterChips(Inventory inventory, InventoryView view)
@@ -304,7 +305,7 @@ internal sealed class InventoryPanelRenderer
         _ui.DrawIdIcon(layout.Icon.Center, RowIcon, id, headingDegrees, timeSeconds, look: look);
         _ui.OrbFills.Draw(layout.Icon.Center, RowIcon, id, orbFill);
         if (hotbarSlot >= 0)
-            DrawEquippedChip(layout.HotbarChip, EquippedMark.HotbarKey(hotbarSlot));
+            DrawHotbarChip(layout.HotbarChip, hotbarSlot);
 
         if (ammo is { } shots)
         {
@@ -401,12 +402,11 @@ internal sealed class InventoryPanelRenderer
         _ui.DrawTextMiddle(label, face.Center, scale, danger ? DangerRed : Rgba.White);
     }
 
-    /// <summary>The chip an equipped item wears over its icon's top-left corner, lettered with its hotbar key ("1".."9",
-    /// "0") or, in the grid, a worn piece's W.</summary>
-    internal void DrawEquippedChip(UiRect chip, string label)
+    // The hotbar key ("1".."9", "0") of the slot showing a row's item, on a chip over the icon's top-left corner
+    private void DrawHotbarChip(UiRect chip, int slot)
     {
         _ui.DrawRect(chip.Center, chip.Size, ChipBackground);
         _ui.DrawBorder(chip.Center, chip.Size, Border.Thin, ReadyGreen);
-        _ui.DrawTextMiddle(label, chip.Center, _ui.CapHeightScale(11f), Rgba.White);
+        _ui.DrawTextMiddle(EquippedMark.HotbarKey(slot), chip.Center, _ui.CapHeightScale(11f), Rgba.White);
     }
 }

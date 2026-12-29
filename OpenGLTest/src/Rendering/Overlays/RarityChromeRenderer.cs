@@ -44,6 +44,13 @@ internal sealed class RarityChromeRenderer
             Border.Thin, washFromTop: false, opacity));
     }
 
+    /// <summary>Dresses an item slot; its border band covers the slot's own edge, so the slot still has one.</summary>
+    internal void DrawSlot(Vector2 center, Vector2 size, RarityStyle style, float time)
+    {
+        if (!style.HasChrome) return;
+        Draw(center, RarityChrome.For(style, size, time, Bevel.PixelSize, washFromTop: false));
+    }
+
     /// <summary>Dresses the hover tooltip box; its border band stands in for the plain border.</summary>
     internal void DrawTooltip(Vector2 center, Vector2 size, RarityStyle style, float time)
     {

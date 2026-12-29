@@ -81,7 +81,11 @@ internal sealed class BevelRenderer
     /// <summary>A raised section inside a panel.</summary>
     internal void Card(UiRect rect) => Draw(rect, Bevels.Card);
 
-    /// <summary>A sunken well: an item slot, a list's background.</summary>
+    /// <summary>An item's slot: one thin edge, a stronger one in its place while <paramref name="selected"/>. Goes on the bare
+    /// background, never inside a frame of its own.</summary>
+    internal void Slot(UiRect rect, bool selected) => Draw(rect, selected ? Bevels.SlotSelected : Bevels.Slot);
+
+    /// <summary>A sunken well: a list's background.</summary>
     internal void Inset(UiRect rect) => Draw(rect, Bevels.Inset);
 
     /// <summary>A dialog over the screen: a dim over everything drawn so far, then an opaque raised panel.</summary>

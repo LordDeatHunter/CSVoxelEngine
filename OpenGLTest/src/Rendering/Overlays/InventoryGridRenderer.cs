@@ -10,22 +10,17 @@ namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
 /// The inventory list's grid view: a hotbar slot per entry (<see cref="Widgets.ItemSlotRenderer"/>) with its icon and count
-/// and nothing else but the marks its row would wear, small: the rarity chrome, a chip with the hotbar key or a W for a worn
-/// piece, a bow's shots and an instance's durability. The name is the hover tooltip's. Drawn by
+/// and nothing else but the marks its row would wear, small: the rarity chrome, the hotbar key or a W for a worn piece in green, a bow's shots and an instance's durability. The name is the hover tooltip's. Drawn by
 /// <see cref="InventoryPanelRenderer"/> inside the list's scissor. Render thread only.
 /// </summary>
 internal sealed class InventoryGridRenderer(UIRenderer ui)
 {
-    // The equipped chip's side, and how far a hovered cell goes toward the picked look
-    private const float ChipSize = 17f;
-    private const float HoverLit = 0.45f;
-
     // The hovered cell's light, cross-fading from one cell to the next
     private readonly SelectionFade _hover = new();
 
-    /// <summary>One entry in view: where, what, how many (0 shows no count), which instance (else 0) and how strongly it
-    /// shows the pick highlight.</summary>
-    internal readonly record struct Cell(int Index, Vector2 Center, ushort Id, int Count, int Instance, EquippedMark Mark, float Pick);
+    /// <summary>One entry in view: where, what, how many (0 shows no count), which instance (else 0) and whether it is
+    /// the pick.</summary>
+    internal readonly record struct Cell(int Index, Vector2 Center, ushort Id, int Count, int Instance, EquippedMark Mark, bool Picked);
 
     /// <summary>Draws the cells in view; <paramref name="hovered"/> is the index of the one under the pointer, or null.</summary>
     internal void Draw(IReadOnlyList<Cell> cells, int? hovered, Inventory inventory, float headingDegrees, float timeSeconds)
@@ -33,10 +28,11 @@ internal sealed class InventoryGridRenderer(UIRenderer ui)
         _hover.Step(hovered + 1 ?? 0, timeSeconds);
         foreach (var cell in cells)
         {
-            ui.Slots.Box(cell.Center, float.Max(cell.Pick, HoverLit * _hover.Amount(cell.Index + 1, timeSeconds)));
-            // The chrome's rim gives way to the picked cell's amber one
+            // One edge a cell: the picked one's, else the rarity chrome's over the plain one
+            ui.Slots.Box(cell.Center, cell.Picked, _hover.Amount(cell.Index + 1, timeSeconds));
+            if (cell.Picked) continue;
             var rarity = InventoryPanelRenderer.RowRarity(inventory, cell.Id, cell.Instance);
-            ui.Chrome.DrawRow(cell.Center, new Vector2(HotbarLayout.SlotSize), RarityStyle.Of(rarity), timeSeconds, 0, 1f - cell.Pick);
+            ui.Chrome.DrawSlot(cell.Center, new Vector2(HotbarLayout.SlotSize), RarityStyle.Of(rarity), timeSeconds);
         }
 
         foreach (var cell in cells)
@@ -58,9 +54,9 @@ internal sealed class InventoryGridRenderer(UIRenderer ui)
             ui.Slots.Count(cell.Center, cell.Count.ToString());
         if (InventoryPanelRenderer.AmmoOf(inventory, cell.Id) is { } shots)
             ui.Slots.Ammo(cell.Center, shots.ToString(), shots);
-        if (!cell.Mark.IsEquipped) return;
-        var chip = new Vector2(ChipSize);
-        ui.Panel.DrawEquippedChip(UiRect.FromTopLeft(
-            SlotMarkers.Origin(cell.Center, HotbarLayout.SlotSize, SlotMarkers.Equipped, chip), chip), cell.Mark.ShortLabel);
+        if (cell.Mark.IsEquipped)
+            ui.Slots.Text(cell.Center, SlotMarkers.Equipped, cell.Mark.ShortLabel, ui.CapHeightScale(EquippedCapHeight), UiTheme.ReadyGreen);
     }
+
+    private const float EquippedCapHeight = 11f;
 }

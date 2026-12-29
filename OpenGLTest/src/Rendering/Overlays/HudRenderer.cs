@@ -719,7 +719,7 @@ internal sealed class HudRenderer : IDisposable
             var center = HotbarLayout.SlotCenter(i, screen);
             var selected = i == inventory.SelectedIndex;
 
-            _ui.Slots.Box(center, selected ? 1f : 0f);
+            _ui.Slots.Box(center, selected);
             // A broken tool's slot flashes: a bright panel fading out (HotbarPickupPop.FlashAt)
             var flash = i < Inventory.SlotCount ? pops?.FlashAt(i) ?? 0f : 0f;
             if (flash > 0f)

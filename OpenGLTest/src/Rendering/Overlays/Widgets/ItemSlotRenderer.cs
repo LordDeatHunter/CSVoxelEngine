@@ -9,7 +9,7 @@ namespace VoxelEngine.Rendering.Overlays.Widgets;
 
 /// <summary>
 /// The pieces of one item slot, shared by the hotbar and the inventory's grid view so the two always look alike: the
-/// sunken box, the durability bar along its bottom and the texts in the corners <see cref="SlotMarkers"/> gives them. The
+/// box with its one edge, the durability bar along its bottom and the texts in the corners <see cref="SlotMarkers"/> gives them. The
 /// callers draw every box first, then the icons, then the texts, so nothing covers a neighbor's. Render thread only.
 /// </summary>
 internal sealed class ItemSlotRenderer(UIRenderer ui)
@@ -22,20 +22,17 @@ internal sealed class ItemSlotRenderer(UIRenderer ui)
     internal static readonly Rgba AmmoColor = new(120, 220, 255, 255);
     internal static readonly Rgba AmmoEmptyColor = new(235, 80, 70, 255);
 
-    // A slot: sunken and see-through; the selected one lighter, rimmed in amber
-    private static readonly BevelStyle Resting = Bevels.Inset with
+    /// <summary>The slot's box (<see cref="BevelRenderer.Slot"/>); <paramref name="hover"/> (0..1) lightens the inside of an
+    /// unselected one and leaves its edge alone.</summary>
+    internal void Box(Vector2 center, bool selected, float hover = 0f)
     {
-        FillTop = new Rgba(14, 13, 18, 150), FillBottom = new Rgba(24, 22, 28, 150),
-    };
-    private static readonly BevelStyle Selected = Bevels.Inset with
-    {
-        FillTop = new Rgba(70, 62, 50, 190), FillBottom = new Rgba(48, 42, 36, 190), Outline = AccentAmber,
-        Light = new Rgba(30, 24, 18), Dark = new Rgba(246, 208, 118),
-    };
+        var rect = new UiRect(center, new Vector2(Size));
+        ui.Bevel.Slot(rect, selected);
+        if (selected || hover <= 0f) return;
+        ui.DrawRect(center, rect.Inset(Bevel.PixelSize).Size, ButtonHover with { A = (byte)(HoverAlpha * hover) });
+    }
 
-    /// <summary>The slot's box, <paramref name="lit"/> of the way (0..1) from resting to the selected look.</summary>
-    internal void Box(Vector2 center, float lit) =>
-        ui.Bevel.Draw(new UiRect(center, new Vector2(Size)), BevelStyle.Lerp(Resting, Selected, lit));
+    private const float HoverAlpha = 150f;
 
     /// <summary>The durability bar along the slot's bottom.</summary>
     internal void Durability(Vector2 center, float fraction) =>

@@ -23,7 +23,7 @@ public readonly record struct EquippedMark(int HotbarSlot, bool Worn)
     /// <summary>The row's count label: "worn" for a worn piece, else <paramref name="label"/>.</summary>
     public string CountLabel(string label) => Worn ? "worn" : label;
 
-    /// <summary>The mark on a chip: the hotbar slot's key, or W for a worn piece (a grid cell has no room for the word).</summary>
+    /// <summary>The mark in a grid cell's corner: the hotbar slot's key, or W for a worn piece.</summary>
     public string ShortLabel => Worn ? "W" : HotbarKey(HotbarSlot);
 
     /// <summary>The number key that selects hotbar slot <paramref name="slot"/>: "1".."9", then "0" for the tenth.</summary>
