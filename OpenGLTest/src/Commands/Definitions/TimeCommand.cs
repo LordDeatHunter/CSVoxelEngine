@@ -23,7 +23,7 @@ public static class TimeCommand
     /// and sunset (dusk) sit half the daylight either side of noon, and morning halfway between sunrise and noon.</summary>
     public static double Named(string when) => when switch
     {
-        "dawn" or "sunrise" => DayCycle.NoonTime - DayCycle.DaylightSeconds * 0.5,
+        "dawn" or "sunrise" => DayCycle.SunriseTime,
         "morning" => DayCycle.NoonTime - DayCycle.DaylightSeconds * 0.25,
         "dusk" or "sunset" => DayCycle.NoonTime + DayCycle.DaylightSeconds * 0.5,
         "night" or "midnight" => Clock.MidnightTime,

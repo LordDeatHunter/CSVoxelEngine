@@ -12,7 +12,7 @@ namespace VoxelEngine.Effects.Sky;
 /// </summary>
 public static class DayCycle
 {
-    // How far into the cycle the first noon falls, so lighting time 0 is mid-morning
+    // How far into the cycle the first noon falls, so lighting time 0 is mid-morning (a new world starts earlier)
     private const double NoonShare = 0.1227;
 
     /// <summary>The first lighting time at which the sun stands highest (its orbit angle a quarter
@@ -21,6 +21,13 @@ public static class DayCycle
 
     /// <summary>How long the sun is up each cycle, in seconds, half of it either side of noon.</summary>
     public static double DaylightSeconds => SkyConfig.DaylightShare * (double)SkyConfig.DayLengthSeconds;
+
+    /// <summary>The sunrise before lighting time 0 (negative); it recurs every day length.</summary>
+    public static double SunriseTime => NoonTime - DaylightSeconds * 0.5;
+
+    /// <summary>The lighting time a newly created world starts at, a bit past dawn. Negative, so it still counts
+    /// as day 1; anything measured from a world's start is measured from here.</summary>
+    public static double NewWorldTime => SunriseTime + SkyConfig.NewWorldSecondsAfterSunrise;
 
     /// <summary>The sun's orbit angle at <paramref name="time"/>, in radians, 0 at sunrise: one turn per
     /// <see cref="SkyConfig.DayLengthSeconds"/> about the +Z axis the whole sky turns around, its half above the horizon
@@ -38,7 +45,7 @@ public static class DayCycle
     }
 
     /// <summary>The unit direction toward the sun: one orbit per
-    /// <see cref="SkyConfig.DayLengthSeconds"/>, phased to start mid-morning.</summary>
+    /// <see cref="SkyConfig.DayLengthSeconds"/>, at mid-morning at time 0.</summary>
     public static Vector3 SunDirection(double time)
     {
         var angle = OrbitAngle(time);

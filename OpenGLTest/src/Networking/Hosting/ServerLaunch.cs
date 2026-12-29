@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Net.Sockets;
+using VoxelEngine.Effects.Sky;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Saves;
@@ -110,6 +111,8 @@ public static class ServerLaunch
         {
             gameWorld = new World(null!, null!, null!, null!, null!, null!, null, save, serverMode: true,
                 worldSource: source);
+            // Where a new world starts; a saved clock overrides it when loading finishes
+            gameWorld.SetLightingTime(DayCycle.NewWorldTime);
         }
         catch (InvalidDataException e)
         {
