@@ -963,7 +963,9 @@ two shots of the pool 2.5 s apart (`pulse_a`, `pulse_b`).
 **Fluid sheets.** Every fluid's tile is an animated `spritesheet` (`cols`, `rows`, `frames`, `fps`, `span`), declared by its block
 (`data/blocks/fluids/`, `restoring_water.json`) or, for a liquid that only stands in vessels, by its molten material
 (`data/molten/{milk,latex,creosote}.json`); a fluid that shares a tile (`skyfall`) declares nothing. `tools/generate-fluid-textures.py`
-paints all but lava's (`SHEETS`: layout and palette of each) and a declaration must match what it prints. All frames
+paints all but lava's (`SHEETS`: layout and palette of each) and a declaration must match what it prints. It writes `restoring_water` to
+`blocks/garden/` and the other sheets to `blocks/fluids/`. Oil, deep mud and creosote use the Pixel Composer
+field in `tools/arcana-fx-src/vapor.png` for motion, crossfaded across the loop and both tile edges. All frames
 live in an array of their own (`TextureAtlas.BuildSheets`, `uSheetAtlas`, unit 14, color only); the block atlas and its material
 and emissive twins hold just the first frame, last in the array, which is what a mesh carries and what the map, the far
 terrain and an unanimated draw show. Array layers are the scarce thing (2,048 a texture, checked on load): the sheets take 1,744 of their array
@@ -1047,8 +1049,8 @@ under 0.2 ms CPU and about 0.02 ms GPU; it must not ask the driver for state (`g
 **Oil surface.** Oil is the fluid path's `isOil` (a water-flagged quad on the oil tile, `uOilLayer`, in both stages).
 The vertex stage gives it only a slow, low swell (`OilWaveHeight`, well under the water wave's lift, so
 `ReflectionCull.VertexLiftBlocks` holds); the fragment stage skips the water model (no refraction, ripples, foam, flow
-streaks or glitter) and draws an almost opaque, near-black diffuse surface: the tile (`oil_still.png`, stretched cells
-with a violet, bronze and teal film on their borders) lit like an albedo, turned toward `uOilEdgeColor` where the scene copy's depth says the oil is thinner than
+streaks or glitter) and draws an almost opaque, near-black diffuse surface: the tile (`oil_still.png`, dark swells
+with broken violet, bronze and teal reflections) lit like an albedo, turned toward `uOilEdgeColor` where the scene copy's depth says the oil is thinner than
 `uOilEdgeDepth` over its bed (the brown edge), a fresnel `SkySample` sheen off the swell's slope (`OilWaveSlope` times
 `uOilNormalScale`), a faint thin-film hue cycle in the sky's light (`uOilSheen`), the sun's image (see "Sun on fluids"), and the lights
 near it (`CatchLights`, shared with the lava, at `uOilCatchLight`/`uOilCatchPower`), so it reads at noon, at dusk and
