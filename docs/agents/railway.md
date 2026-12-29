@@ -87,7 +87,8 @@ intent); a standing spot is found beside the cart (`StandingSpot.TryFind`). Mobs
 
 **Drives and buffers.** A track drive (`blocks/machines/track_drive.json`, power machine `"drive"`, placed like a shaft) under or
 beside the track within `DriveReachBlocks` pushes a cart along its axis toward `DriveSpeed` (scaled by its network's
-speed) while its network turns, and brakes a cart to a stop while it stands still (`RailWorld.DriveAt`).
+speed) while its network turns, and brakes a cart to a stop while it stands still (`RailWorld.DriveAt`). The iron drum in its open
+top turns with the network (the model's `rotor` part), so a running drive shows.
 
 **Chest cart.** A chest cart (`"rail": "chest_cart"`) carries `RailConfig.ChestCartSlots` slots (`Cart.Chest`, made by
 `CartManager.Add`, saved with the cart). A right-click on it opens them in the chest screen: `RailClicks.TryUse` claims the

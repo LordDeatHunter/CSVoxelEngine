@@ -1,20 +1,206 @@
 {
-  // Track drive: a wooden casing with its iron roller on top, a hair inside its cell (a facing model may not fill a whole
-  // cell face). Its arrow points along the way it drives carts.
+  // Track drive: a wooden casing open on top over the iron drum on its shaft, which turns with the network. The casing stays a
+  // hair inside its cell (a facing model may not fill a whole cell face). A networked part turns the same way in the world
+  // whichever way its block faces, so the drum lies along the shaft: a roller across it would run against the carts in half
+  // the facings.
   "textures": {
     "side": "track_drive_side",
-    "top": "track_drive_top"
+    "top": "track_drive_top",
+    "wood": "mill_beam",
+    "port": "bloomery_tuyere",
+    "iron": "boiler_plating",
+    "band": "alloy_band"
+  },
+  "parts": {
+    "rotor": {}
   },
   "elements": [
     {
-      "from": [0.25, 0, 0.25], "to": [15.75, 15.5, 15.75],
+      "from": [0.25, 0, 0.25], "to": [15.75, 1, 15.75],
       "faces": {
         "north": { "texture": "#side" },
         "south": { "texture": "#side" },
         "west": { "texture": "#side" },
         "east": { "texture": "#side" },
-        "up": { "texture": "#top" },
+        "up": { "texture": "#wood" },
         "down": { "texture": "#side" }
+      }
+    },
+    {
+      "from": [0.25, 1, 0.25], "to": [1, 15.5, 15.75],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#wood" },
+        "up": { "texture": "#top" }
+      }
+    },
+    {
+      "from": [15, 1, 0.25], "to": [15.75, 15.5, 15.75],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#wood" },
+        "east": { "texture": "#side" },
+        "up": { "texture": "#top" }
+      }
+    },
+    {
+      "from": [1, 1, 0.25], "to": [15, 15.5, 2],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#wood" },
+        "up": { "texture": "#top" }
+      }
+    },
+    {
+      "from": [1, 1, 14], "to": [15, 15.5, 15.75],
+      "faces": {
+        "north": { "texture": "#wood" },
+        "south": { "texture": "#side" },
+        "up": { "texture": "#top" }
+      }
+    },
+    {
+      "from": [6, 6, 0], "to": [10, 10, 16],
+      "part": "rotor",
+      "faces": {
+        "west": { "texture": "#wood" },
+        "east": { "texture": "#wood" },
+        "down": { "texture": "#wood" },
+        "up": { "texture": "#wood" },
+        "north": { "texture": "#port", "uv": [12, 10, 16, 14] },
+        "south": { "texture": "#port", "uv": [12, 10, 16, 14] }
+      }
+    },
+    {
+      "from": [5.43, 1.7999999999999998, 2.5], "to": [10.57, 14.2, 13.5],
+      "part": "rotor",
+      "faces": {
+        "north": { "texture": "#iron" },
+        "south": { "texture": "#iron" },
+        "down": { "texture": "#iron" },
+        "up": { "texture": "#iron" }
+      }
+    },
+    {
+      "from": [5.43, 1.7999999999999998, 2.55], "to": [10.57, 14.2, 13.45],
+      "part": "rotor",
+      "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 45 },
+      "faces": {
+        "north": { "texture": "#iron" },
+        "south": { "texture": "#iron" },
+        "down": { "texture": "#iron" },
+        "up": { "texture": "#iron" }
+      }
+    },
+    {
+      "from": [5.43, 1.7999999999999998, 2.6], "to": [10.57, 14.2, 13.4],
+      "part": "rotor",
+      "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 90 },
+      "faces": {
+        "north": { "texture": "#iron" },
+        "south": { "texture": "#iron" },
+        "down": { "texture": "#iron" },
+        "up": { "texture": "#iron" }
+      }
+    },
+    {
+      "from": [5.43, 1.7999999999999998, 2.65], "to": [10.57, 14.2, 13.35],
+      "part": "rotor",
+      "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 135 },
+      "faces": {
+        "north": { "texture": "#iron" },
+        "south": { "texture": "#iron" },
+        "down": { "texture": "#iron" },
+        "up": { "texture": "#iron" }
+      }
+    },
+    {
+      "from": [5.35, 1.5999999999999996, 4.0], "to": [10.65, 14.4, 5.25],
+      "part": "rotor",
+      "faces": {
+        "north": { "texture": "#band" },
+        "south": { "texture": "#band" },
+        "down": { "texture": "#band" },
+        "up": { "texture": "#band" }
+      }
+    },
+    {
+      "from": [5.35, 1.5999999999999996, 4.05], "to": [10.65, 14.4, 5.2],
+      "part": "rotor",
+      "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 45 },
+      "faces": {
+        "north": { "texture": "#band" },
+        "south": { "texture": "#band" },
+        "down": { "texture": "#band" },
+        "up": { "texture": "#band" }
+      }
+    },
+    {
+      "from": [5.35, 1.5999999999999996, 4.1], "to": [10.65, 14.4, 5.15],
+      "part": "rotor",
+      "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 90 },
+      "faces": {
+        "north": { "texture": "#band" },
+        "south": { "texture": "#band" },
+        "down": { "texture": "#band" },
+        "up": { "texture": "#band" }
+      }
+    },
+    {
+      "from": [5.35, 1.5999999999999996, 4.15], "to": [10.65, 14.4, 5.1],
+      "part": "rotor",
+      "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 135 },
+      "faces": {
+        "north": { "texture": "#band" },
+        "south": { "texture": "#band" },
+        "down": { "texture": "#band" },
+        "up": { "texture": "#band" }
+      }
+    },
+    {
+      "from": [5.35, 1.5999999999999996, 10.75], "to": [10.65, 14.4, 12.0],
+      "part": "rotor",
+      "faces": {
+        "north": { "texture": "#band" },
+        "south": { "texture": "#band" },
+        "down": { "texture": "#band" },
+        "up": { "texture": "#band" }
+      }
+    },
+    {
+      "from": [5.35, 1.5999999999999996, 10.8], "to": [10.65, 14.4, 11.95],
+      "part": "rotor",
+      "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 45 },
+      "faces": {
+        "north": { "texture": "#band" },
+        "south": { "texture": "#band" },
+        "down": { "texture": "#band" },
+        "up": { "texture": "#band" }
+      }
+    },
+    {
+      "from": [5.35, 1.5999999999999996, 10.85], "to": [10.65, 14.4, 11.9],
+      "part": "rotor",
+      "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 90 },
+      "faces": {
+        "north": { "texture": "#band" },
+        "south": { "texture": "#band" },
+        "down": { "texture": "#band" },
+        "up": { "texture": "#band" }
+      }
+    },
+    {
+      "from": [5.35, 1.5999999999999996, 10.9], "to": [10.65, 14.4, 11.85],
+      "part": "rotor",
+      "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 135 },
+      "faces": {
+        "north": { "texture": "#band" },
+        "south": { "texture": "#band" },
+        "down": { "texture": "#band" },
+        "up": { "texture": "#band" }
       }
     }
   ]

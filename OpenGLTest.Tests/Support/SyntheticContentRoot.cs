@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace VoxelEngine.Tests.Support;
@@ -37,7 +38,7 @@ internal sealed class SyntheticContentRoot : IDisposable
         var blocks = Path.Combine(Root, "data", "blocks");
         for (var i = 0; i < count; i++)
         {
-            var block = JsonNode.Parse(stone)!.AsObject();
+            var block = JsonNode.Parse(stone, documentOptions: new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip })!.AsObject();
             block["name"] = DisplayNameOf(i);
             if (i == EmitterIndex)
                 block["light"] = new JsonObject { ["emission"] = EmitterLevel };
