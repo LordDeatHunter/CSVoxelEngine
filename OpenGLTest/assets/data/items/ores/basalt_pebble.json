@@ -1,7 +1,6 @@
 {
   // Basalt Pebble: four come from crushing a basalt block (a hammer or the quern), piles of them lie on its surface
-  // (basalt_pebble_pile), and four craft a cobbled basalt block. Thrown, it flies as the pile's small cube. The sprite is
-  // placeholder art (USER_TODO.md).
+  // (basalt_pebble_pile), and four craft a cobbled basalt block. Thrown, it flies as the pile's small cube.
   "name": "Basalt Pebble",
   "texture": "assets/textures/items/ores/basalt_pebble.png",
   "throwBlock": "block/basalt_pebble_pile",

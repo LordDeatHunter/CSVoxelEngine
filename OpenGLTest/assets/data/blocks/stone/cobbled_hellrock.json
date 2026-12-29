@@ -1,7 +1,6 @@
 {
   // Cobbled Hellrock: four hellrock_pebble items pressed together (recipes/cobbled_hellrock.json); baked on a lit campfire it
-  // smooths back into hellrock (recipes/cook/cobbled_hellrock.json). Tile is placeholder art
-  // (USER_TODO.md).
+  // smooths back into hellrock (recipes/cook/cobbled_hellrock.json).
   "name": "Cobbled Hellrock",
   "model": { "parent": "block/cube_all", "textures": { "all": "cobbled_hellrock" } },
   "edgeSheet": "cobbled_hellrock",

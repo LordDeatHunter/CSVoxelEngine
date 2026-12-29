@@ -1,7 +1,6 @@
 {
   // Cobbled Sandstone: four sandstone_pebble items pressed together (recipes/cobbled_sandstone.json); baked on a lit campfire it
-  // smooths back into sandstone (recipes/cook/cobbled_sandstone.json). Tile is placeholder art
-  // (USER_TODO.md).
+  // smooths back into sandstone (recipes/cook/cobbled_sandstone.json).
   "name": "Cobbled Sandstone",
   "model": { "parent": "block/cube_all", "textures": { "all": "cobbled_sandstone" } },
   "edgeSheet": "cobbled_sandstone",

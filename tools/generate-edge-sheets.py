@@ -1,9 +1,8 @@
-"""Grows the 3x3 edge sheets (blocks' "edgeSheet", see "Top spread" in docs/agents/meshing-and-chunks.md) of the stones,
-cobbles and planks out of their own 32x32 tiles. The middle tile is always kept as it is, so a redrawn one only needs a rerun: save it as
+"""Grows the 3x3 edge sheets (blocks' "edgeSheet", see "Top spread" in docs/agents/meshing-and-chunks.md) of raw stones
+and planks out of their own 32x32 tiles. The middle tile is always kept as it is, so a redrawn one only needs a rerun: save it as
 a plain 32x32 png or as the middle of the 96x96 sheet.
 
-  recolored cobbles  the hand-drawn cobblestone.png sheet, shade for shade; mossy adds moss over the outer stones
-  cobbled skystone   the tile repeats, so the stones its edge cuts are whole in the next repeat: those are kept
+  cobbles            finished sheets with their own stone outlines, included only in the preview
   raw stones         the repeat broken off along an angular line, the sandstones in ledges along their beds
   planks             whole boards, each row from joint to joint, with one more row on either side, as oak_planks.png is drawn
 
@@ -12,15 +11,14 @@ Usage: python tools/generate-edge-sheets.py [preview.png]
 import os
 import random
 import sys
-from collections import Counter
 
 from PIL import Image
 
 BLOCKS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                       "OpenGLTest", "assets", "textures", "blocks")
 N = 32
-RECOLORED = ["cobbled_sandstone", "cobbled_red_sandstone", "cobbled_basalt", "cobbled_charred_stone",
-             "cobbled_frost_stone", "cobbled_hellrock", "mossy_cobblestone"]
+COBBLES = ["cobblestone", "mossy_cobblestone", "cobbled_sandstone", "cobbled_red_sandstone", "cobbled_basalt",
+           "cobbled_charred_stone", "cobbled_frost_stone", "cobbled_hellrock", "cobbled_skystone"]
 BROKEN = ["stone", "sandstone", "limestone", "frost_stone", "charred_stone", "skystone", "weathered_skystone", "basalt",
           "hellrock", "scorched_hellrock", "overgrown_stone"]
 BEDDED = ["red_sandstone", "orange_sandstone", "dark_red_sandstone", "cream_sandstone"]
@@ -47,59 +45,6 @@ def repeat(tile):
         for y in range(3):
             sheet.paste(tile, (x * N, y * N))
     return sheet
-
-
-def recolored(name):
-    tile, base = middle(name), Image.open(path_of("cobblestone")).convert("RGBA")
-    grays = middle("cobblestone")
-    shades = {}
-    for x in range(N):
-        for y in range(N):
-            color = tile.getpixel((x, y))
-            if name != "mossy_cobblestone" or color[1] - color[0] < 12:
-                shades.setdefault(grays.getpixel((x, y)), Counter())[color] += 1
-    shades = {gray: counts.most_common(1)[0][0] for gray, counts in shades.items()}
-    moss = repeat(tile)
-    sheet = Image.new("RGBA", base.size, CLEAR)
-    for x in range(3 * N):
-        for y in range(3 * N):
-            gray = base.getpixel((x, y))
-            if gray[3] == 0:
-                continue
-            over = moss.getpixel((x, y))
-            mossy = name == "mossy_cobblestone" and over[1] - over[0] >= 12
-            sheet.putpixel((x, y), over if mossy else shades.get(gray) or min(shades.items(), key=lambda s: abs(s[0][0] - gray[0]))[1])
-    return sheet
-
-
-def whole_stones(name):
-    sheet = repeat(middle(name))
-    colors = sorted({c for _, c in sheet.getcolors()}, key=light)
-    mortar = set(colors[:2])
-    size = 3 * N
-    stone = [[sheet.getpixel((x, y)) not in mortar for y in range(size)] for x in range(size)]
-    seen, keep = set(), {(x, y) for x in range(N, 2 * N) for y in range(N, 2 * N)}
-    for start in [(x, y) for x in range(N, 2 * N) for y in range(N, 2 * N)]:
-        if start in seen or not stone[start[0]][start[1]]:
-            continue
-        todo, body = [start], []
-        seen.add(start)
-        while todo:
-            x, y = todo.pop()
-            body.append((x, y))
-            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if 0 <= nx < size and 0 <= ny < size and stone[nx][ny] and (nx, ny) not in seen:
-                    seen.add((nx, ny))
-                    todo.append((nx, ny))
-        # Stones that touch run together: no further out than half a tile
-        keep.update((x, y) for x, y in body if N - 11 <= x < 2 * N + 11 and N - 11 <= y < 2 * N + 11)
-    # One texel of the joint around them
-    rim = {(x + dx, y + dy) for x, y in keep for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))}
-    keep |= {(x, y) for x, y in rim if 0 <= x < size and 0 <= y < size and not stone[x][y]}
-    out = Image.new("RGBA", sheet.size, CLEAR)
-    for at in keep:
-        out.putpixel(at, sheet.getpixel(at))
-    return out
 
 
 def boards(name):
@@ -175,16 +120,15 @@ def broken(name, bedded):
 
 
 def main():
-    sheets = {name: recolored(name) for name in RECOLORED}
-    sheets["cobbled_skystone"] = whole_stones("cobbled_skystone")
-    sheets |= {name: broken(name, name in BEDDED) for name in BROKEN + BEDDED}
+    sheets = {name: broken(name, name in BEDDED) for name in BROKEN + BEDDED}
     sheets |= {name: boards(name) for name in PLANKS}
     for name, sheet in sheets.items():
         assert sheet.crop((N, N, 2 * N, 2 * N)).tobytes() == middle(name).tobytes(), name
         sheet.save(path_of(name))
     if len(sys.argv) > 1:
         preview = Image.new("RGB", (6 * 260, 5 * 260), (96, 140, 70))
-        for i, sheet in enumerate(sheets.values()):
+        cobbles = [Image.open(path_of(name)).convert("RGBA") for name in COBBLES]
+        for i, sheet in enumerate([*cobbles, *sheets.values()]):
             big = sheet.resize((256, 256), Image.NEAREST)
             preview.paste(big, (i % 6 * 260, i // 6 * 260), big)
         preview.save(sys.argv[1])

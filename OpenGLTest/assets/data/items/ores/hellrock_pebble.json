@@ -1,7 +1,6 @@
 {
   // Hellrock Pebble: four come from crushing a hellrock block (a hammer or the quern), piles of them lie on its surface
-  // (hellrock_pebble_pile), and four craft a cobbled hellrock block. Thrown, it flies as the pile's small cube. The sprite is
-  // placeholder art (USER_TODO.md).
+  // (hellrock_pebble_pile), and four craft a cobbled hellrock block. Thrown, it flies as the pile's small cube.
   "name": "Hellrock Pebble",
   "texture": "assets/textures/items/ores/hellrock_pebble.png",
   "throwBlock": "block/hellrock_pebble_pile",

@@ -1,7 +1,6 @@
 {
   // Cobbled Charred Stone: four charred_stone_pebble items pressed together (recipes/cobbled_charred_stone.json); baked on a lit campfire it
-  // smooths back into charred stone (recipes/cook/cobbled_charred_stone.json). Tile is placeholder art
-  // (USER_TODO.md).
+  // smooths back into charred stone (recipes/cook/cobbled_charred_stone.json).
   "name": "Cobbled Charred Stone",
   "model": { "parent": "block/cube_all", "textures": { "all": "cobbled_charred_stone" } },
   "edgeSheet": "cobbled_charred_stone",
