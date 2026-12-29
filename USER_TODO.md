@@ -385,11 +385,9 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator a
   `steel_chain.png`, `rimesteel_chain.png`, `magmasteel_chain.png` (one shape,
   five shades from each metal's ingot, steel's and rimesteel's from their armor).
 - [ ] **Yeti finds** — `items/mob_drops/yeti_fur.png` (the hide icon repainted pale) and `yeti_claw.png` (the sandworm fang mirrored and repainted).
-- [ ] **Frost tiles** — `blocks/ores/frostburn_ore.png` (the stone tile with crystal clusters), `igloo_bricks.png`,
-  `igloo_lamp.png`. Opaque and seamless; the igloo tiles keep the snow
-  tile's whites, the lamp's flame the frostburn ramp. Their glow masks, `blocks_emissive/igloo_lamp.png` (the flame)
-  and `blocks_emissive/frostburn_ore.png` (the crystals), come from `tools/generate-emissive-masks.py`: redraw them
-  with the tiles.
+- [ ] **Frost tiles** — `blocks/ores/frostburn_ore.png` (the stone tile with crystal clusters) and `igloo_bricks.png`.
+  Keep both opaque and seamless, with the snow tile's whites for the bricks. Update the crystals' glow mask
+  `blocks_emissive/frostburn_ore.png` with `tools/generate-emissive-masks.py` when redrawing the ore.
 - [ ] **Frost lands finds** — `blocks/furniture/fur_pelt.png` (shaggy fur combed one way, in the yeti's gray-blue ramp; the
   floor pelt and the drying rack's hide both use it, and the rack's posts borrow `oak_planks`), and the item sprites
   `yeti_claw_dagger.png` (the copper dagger's shape in claw colors, no longer made by the script) and `hearth_stone.png` (a dark river stone with a
@@ -560,7 +558,6 @@ fully opaque and tileable on both axes.
 
 - [ ] **Charred bricks** — `blocks/stone/charred_bricks.png`, the brick of the volcano dungeon's halls (the tower brick's courses recolored onto the charred stone's ramp, with a few ember pixels in the joints). Replace with hand-drawn art; keep it a seamless, opaque 32x32 tile on the charred palette.
 
-- [ ] **Brazier** — `blocks/lights/brazier.png`, the coal baskets that light the volcano dungeon (coals in four fire shades behind a black iron cage). Replace with hand-drawn art; keep it a 32x32 opaque tile that reads the same on all six faces, bright enough to look lit.
 - [ ] **Chain** — `blocks/furniture/chain.png`, the chains the volcano arena's decks hang on (a strand of links in five iron shades). Replace with hand-drawn art; keep it a 32x32 cutout drawn on a cross model that tiles vertically.
 
 ### Rubber tree
@@ -592,7 +589,7 @@ fully opaque and tileable on both axes.
 Generated over fixed ramps. Replace with hand-drawn 32x32 art.
 
 - [ ] **Duskfig** — `blocks/trees/duskfig_log_side.png`, `_log_top`, `_leaves`, `_leaves_fringe`, `_planks`, `_door_bottom`, `_door_top`, `_trapdoor`, `hollow_duskfig_log_inner.png` (the split log's face) and `items/food/duskfig.png`.
-- [ ] **Ground and plants** — `blocks/soil/deep_moss.png`, `giant_leaf.png`, `giant_leaf_blade.png` (stalk at the bottom), `hanging_root.png` (repeats downward), `lampbell.png` and `lumen_cluster.png` (hangs from its top edge), the last two with their glow in `blocks_emissive/`.
+- [ ] **Ground and plants** — `blocks/soil/deep_moss.png`, `giant_leaf.png`, `giant_leaf_blade.png` (stalk at the bottom), `hanging_root.png` (repeats downward) and `lumen_cluster.png` (hangs from its top edge) with its glow in `blocks_emissive/`.
 - [ ] **Lava bubbles** — `particles/lava_bubble.png` (a grid of 64x64 cells: four skins down, their dark, middle and lit shade across; the alpha is when a texel tears away), from `tools/generate-lava-bubble-texture.py`.
 - [ ] **Tar** — `blocks/fluids/tar.png` (opaque, tiles on both axes) and `particles/tar_bubble.png` (nine 16x16 frames side by side: swells, then pops).
 
@@ -726,11 +723,6 @@ The gate and altar top are placeholders.
   is off (the DevStudio). Keep it faint and seamless; it needs no detail.
 
 - [ ] **Skeleton pile** — `skeleton_pile.png`.
-- [ ] **Tower lamps** — `tower_lamp.png`, `tower_lamp_sandstone.png`, `tower_lamp_frost.png`, each with a glow mask of the
-  same name in `blocks_emissive/` (its own script). 32x32, fully opaque: a
-  barred, arched window with a fire behind it (a cold blue one in the frosted brick), set in the matching `tower_bricks`
-  tile so its courses run on into the bricks round it. A `cube_all`, so it is seen from the room and from the stair; the
-  mask must cover the glass alone.
 
 ### Upgrade chests and their kits
 

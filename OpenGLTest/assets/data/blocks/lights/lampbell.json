@@ -1,5 +1,5 @@
 {
-  // A drooping violet flower with a lit throat, one of the underground jungle's bright points (UnderJungleGround). Placeholder tile (USER_TODO.md).
+  // A drooping violet flower with a lit throat, one of the underground jungle's bright points (UnderJungleGround).
   "name": "Lampbell",
   "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "lampbell" } },

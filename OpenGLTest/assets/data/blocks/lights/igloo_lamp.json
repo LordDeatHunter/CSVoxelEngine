@@ -1,8 +1,9 @@
 {
-  // An igloo brick with a cold frostburn flame behind a pane of ice: the igloos' light (IglooStamp). Only the flame
-  // glows (blocks_emissive/igloo_lamp.png); its light is the blue lamp's, so it takes no new light color. A cold flame
+  // An igloo brick with a cold frostburn flame behind a pane of ice: the igloos' light (IglooStamp). The glow mask
+  // follows the opening behind the ice across all frames. Its light is the blue lamp's. A cold flame
   // warms nobody: the hall's fire pit does that.
   "name": "Igloo Lamp",
+  "spritesheet": { "texture": "igloo_lamp", "cols": 4, "rows": 4, "frames": 16, "fps": 8, "span": 1 },
   "model": { "parent": "block/cube_all", "textures": { "all": "igloo_lamp" } },
   "sfx": "hit_snow",
   "stepSfx": "step_snow",

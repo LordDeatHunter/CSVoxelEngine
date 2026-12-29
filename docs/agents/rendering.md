@@ -668,8 +668,9 @@ GLSL block stands in `test-fragment.glsl` (mode 3) and `ui-fragment.glsl` (`uHot
 registers it with `EmissiveTextures.RegisterHot`, so every world draw of it is hot with nothing said at the draw site; an ingot
 carried as its block model samples the atlas and is told by `RenderManager.HotDraw`. A hot piece in a hand or on the ground is a
 dim point light (`FireLight.HotMetal`, `AmbientEffects.LightCells`). `visual-examples/hot-metal.json`.
-The tower's forcefield stays unlit on purpose (see "Forcefield shimmer"). The masks are placeholders from
-`tools/generate-emissive-masks.py` (USER_TODO.md). Both torch variants limit `emissive.tiles` to
+The tower's forcefield stays unlit on purpose (see "Forcefield shimmer"). The tower lamps, igloo lamp and brazier each use a
+single 32x32 glow mask aligned with the openings in all 16 frames. The lampbell has a hand-drawn mask too.
+`tools/generate-emissive-masks.py` generates placeholder masks for other tiles (USER_TODO.md). Both torch variants limit `emissive.tiles` to
 `torch` so the shared iron and brass fittings stay unlit on machines and other models.
 Glowing now: torch flames, lamp panes, the glow
 mushroom, fern and moss, the fungal glow and cap, the ember bloom and crystal, crystal leaves, blocks and

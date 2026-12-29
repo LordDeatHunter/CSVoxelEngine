@@ -182,8 +182,7 @@ MASKS = [
     ("blocks", "tower_altar_top", bluish(60, 90)),
     # The lit facets of the crystals only, never their dark outline or the stone
     ("blocks", "frostburn_ore", bluish(20, 120)),
-    # The cold flame, not the pane behind it
-    ("blocks", "igloo_lamp", lambda r, g, b: (r, g, b) in ((58, 156, 240), (134, 228, 250), (228, 252, 255))),
+    # The animated lamps and brazier use hand-drawn masks shared by all frames.
     ("blocks", "waystone_surface_runes", lambda r, g, b: g >= 130),
     ("blocks", "waystone_surface_runes_upper", lambda r, g, b: g >= 130),
     ("blocks", "waystone_hell_runes", lambda r, g, b: r >= 180),
