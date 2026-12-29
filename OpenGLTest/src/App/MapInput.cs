@@ -8,8 +8,10 @@ using VoxelEngine.Platform;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering;
 using VoxelEngine.UI;
+using VoxelEngine.UI.Groups;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.Map;
+using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.App;
 
@@ -111,7 +113,7 @@ internal sealed class MapInput
 
     // Whether a press lands on the map itself: no button, card or waypoint page over it
     private bool OnMap(Vector2 point) =>
-        !View.Waypoints.IsOpen && !MapLayout.OnButton(point, renderManager.Ui.ScreenSize) && !group.Claims(point);
+        !View.Waypoints.IsOpen && !MapLayout.OnButton(point, renderManager.Ui.ScreenSize) && !group.Claims(point, GroupButton);
 
     /// <summary>Whether a left-click at <paramref name="windowPoint"/> would land on one of the screen's own buttons: what
     /// the button click sounds answer to.</summary>
@@ -191,7 +193,9 @@ internal sealed class MapInput
     internal void PanBy(Vector2 travel) => View.PanTo(MapLayout.PannedBy(View.Center, travel, View.Zoom));
 
     /// <summary>The GROUP button's press, for a scenario: opens or closes the group card.</summary>
-    internal void ToggleGroup() => group.Click(UI.Groups.GroupLayout.Button(renderManager.Ui.ScreenSize).Center);
+    internal void ToggleGroup() => group.Click(GroupButton.Center, GroupButton);
+
+    private UiRect GroupButton => GroupLayout.Button(renderManager.Ui.ScreenSize);
 
     /// <summary>CENTER: back on the player at the default zoom.</summary>
     internal void Recenter() => View.Recenter();
@@ -210,7 +214,7 @@ internal sealed class MapInput
     {
         var canvas = renderManager.Ui.ScreenSize;
         if (View.Waypoints.IsOpen) return Waypoints.Click(w, point);
-        if (group.Click(point) || Waypoints.Click(w, point)) return true;
+        if (group.Click(point, GroupButton) || Waypoints.Click(w, point)) return true;
         if (MapLayout.CenterButton(canvas).Contains(point)) Recenter();
         else if (MapLayout.ShapeButton(canvas).Contains(point)) SetMinimapRound(!GameSettings.MinimapRound);
         else return false;

@@ -148,7 +148,7 @@ internal sealed class QuestBookInput
     internal void HandlePress(Vector2 windowPoint, World w)
     {
         var point = renderManager.Ui.ToCanvas(windowPoint);
-        if (group.Claims(point) || OverButton(windowPoint, w)) return;
+        if (group.Claims(point, QuestBookLayout.GroupButton(PageCount(w))) || OverButton(windowPoint, w)) return;
         View.BeginPress(point);
     }
 
@@ -161,12 +161,12 @@ internal sealed class QuestBookInput
         var canvas = renderManager.Ui.ScreenSize;
         var point = renderManager.Ui.ToCanvas(windowPoint);
         var log = w.LocalPlayer.Quests;
-        if (w.LocalPlayer.QuestToasts.Current is { } done && QuestBookLayout.ToastCard(canvas).Contains(point))
+        if (w.LocalPlayer.QuestToasts.Current is { } done && QuestBookLayout.ToastCard(canvas, View.Selected != null).Contains(point))
         {
             GoTo(done);
             return;
         }
-        if (group.Click(point)) return;
+        if (group.Click(point, QuestBookLayout.GroupButton(PageCount(w)))) return;
         if (QuestBookLayout.Pages(PageCount(w)).RowAt(point) is { } page)
         {
             ShowPage(page);

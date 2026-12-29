@@ -15,10 +15,10 @@ namespace VoxelEngine.Rendering.Overlays;
 /// </summary>
 internal sealed class GroupRenderer(UIRenderer ui)
 {
-    internal void Draw(GroupView view, float time)
+    internal void Draw(GroupView view, UiRect button, float time)
     {
         var canvas = ui.ScreenSize;
-        ui.Bevel.Chip(GroupLayout.Button(canvas), view.InGroup ? "GROUP *" : "GROUP", view.IsOpen);
+        ui.Bevel.Chip(button, view.InGroup ? "GROUP *" : "GROUP", view.IsOpen);
         if (!view.IsOpen) return;
 
         var card = GroupLayout.Card(canvas);

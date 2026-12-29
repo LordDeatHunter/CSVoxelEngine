@@ -46,11 +46,12 @@ public static class HudConfig
     /// <summary>The pale color mixed over them, sRGB.</summary>
     public static readonly Vector3 GhostBlockColor = new(0.72f, 0.86f, 1f);
 
-    /// <summary>The same three for what a building site still lacks: far more of one strong color, so it is plainly not
-    /// there yet beside the solid part, on grass, sand and snow alike.</summary>
+    /// <summary>The same three for what a building site still lacks: nearly all of it one verdigris (the bronze look's
+    /// patina) shaded by the texture's brightness, so it is one hue over wood, stone and metal, plainly not there yet on
+    /// grass, sand and snow, and the block in hand is still known by its pattern.</summary>
     public const float UnbuiltOpacity = 0.8f;
-    public const float UnbuiltOwnLight = 0.5f;
-    public static readonly Vector3 UnbuiltColor = new(0.08f, 0.38f, 1f);
+    public const float UnbuiltOwnLight = 0.85f;
+    public static readonly Vector3 UnbuiltColor = new(0.30f, 0.88f, 0.78f);
 
     // Per-second rate the loading screen's shown bar eases toward the real load progress (MathUtils.Damp).
     public const float LoadingProgressDampRate = 6f;

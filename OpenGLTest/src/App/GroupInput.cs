@@ -5,6 +5,7 @@ using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Rendering;
 using VoxelEngine.UI.Groups;
+using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.App;
 
@@ -26,14 +27,15 @@ internal sealed class GroupInput(RenderManager renderManager, ClientSession sess
 
     /// <summary>Whether a press at canvas point <paramref name="point"/> lands on the group controls, so the screen
     /// under them must not pan.</summary>
-    internal bool Claims(Vector2 point) => GroupLayout.Claims(point, renderManager.Ui.ScreenSize, View.IsOpen);
+    internal bool Claims(Vector2 point, UiRect button) =>
+        GroupLayout.Claims(point, renderManager.Ui.ScreenSize, button, View.IsOpen);
 
     /// <summary>A click (a press released without a pan) at canvas point <paramref name="point"/>; true when the group
     /// controls took it, so the screen under them must not act on it.</summary>
-    internal bool Click(Vector2 point)
+    internal bool Click(Vector2 point, UiRect button)
     {
         var canvas = renderManager.Ui.ScreenSize;
-        if (GroupLayout.Button(canvas).Contains(point))
+        if (button.Contains(point))
         {
             if (View.IsOpen) View.Close();
             else View.Open();
