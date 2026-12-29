@@ -13,12 +13,15 @@ using VoxelEngine.UI;
 namespace VoxelEngine.Rendering.Shores;
 
 /// <summary>
-/// Draws the thin sheet a wave spills over the level land of a shore: a quad on every block one can reach
-/// (<see cref="ShoreTile.Washed"/>), out of which the world shader (<c>uShoreSheet</c>) cuts what the running wave covers. Render
-/// thread only.
+/// Draws the thin sheet a wave spills over the level land of a shore and throws up its walls: a quad on every block one can reach
+/// (<see cref="ShoreTile.Washed"/>, <see cref="ShoreTile.Walls"/>), out of which the world shader (<c>uShoreSheet</c>) cuts what the
+/// running wave covers, and the drops a strong one throws off a wall, which it moves. Render thread only.
 /// </summary>
 internal sealed class ShoreSheetPass : IDisposable
 {
+    // Drops a block of wall can throw
+    private const int DropsAWall = 4;
+
     private readonly GL _gl;
     private readonly RenderManager _owner;
     private readonly List<Vertex> _vertices = [];
@@ -50,7 +53,7 @@ internal sealed class ShoreSheetPass : IDisposable
         const float reach = ShoreConfig.FadeFarBlocks + ShoreSolver.Tile;
         var eye = new Vector2(camera.RenderEye.X, camera.RenderEye.Z);
         foreach (var tile in _owner.Shores.Field.All)
-            if (tile.Washed.Count > 0
+            if (tile.Washed.Count + tile.Walls.Count > 0
                 && Vector2.DistanceSquared(new Vector2(tile.X + 0.5f, tile.Z + 0.5f) * ShoreSolver.Tile, eye) < reach * reach)
                 return true;
         return false;
@@ -72,8 +75,7 @@ internal sealed class ShoreSheetPass : IDisposable
             shader.SetUniform("uWaterSsrMode", GameSettings.WaterReflections ? 2f : 0f);
             shader.SetUniform("uShoreSheet", 1);
             _owner.SetDrawLook(0f, Vector4.Zero, Vector4.Zero);
-            // Over the land by the model alone: a whole height in the vertices keeps the open water's swell off them
-            var model = Matrix4x4.CreateTranslation(_origin + new Vector3(0f, ShoreConfig.SheetLiftBlocks, 0f));
+            var model = Matrix4x4.CreateTranslation(_origin);
             _owner.SetDrawUniforms(model, model * camera.GetViewProjection(), 1f, EntityLightSample.Default);
             unsafe
             {
@@ -94,9 +96,13 @@ internal sealed class ShoreSheetPass : IDisposable
         _indices.Clear();
         _origin = new Vector3(MathF.Floor(eye.X), MathF.Floor(eye.Y), MathF.Floor(eye.Z));
         foreach (var tile in field.All)
-        foreach (var (column, level, fluid) in tile.Washed)
-            AddQuad(new Vector3(tile.X * ShoreSolver.Tile + column / ShoreSolver.Tile, level + 1,
-                tile.Z * ShoreSolver.Tile + column % ShoreSolver.Tile), BlockType.ById[field.Fluids.Profiles[fluid].Block].Top);
+        {
+            var corner = new Vector3(tile.X, 0f, tile.Z) * ShoreSolver.Tile;
+            foreach (var (column, level, fluid) in tile.Washed)
+                AddTop(corner + new Vector3(column / ShoreSolver.Tile, level + 1, column % ShoreSolver.Tile), LayerOf(fluid));
+            foreach (var wall in tile.Walls)
+                AddWall(corner + new Vector3(wall.X, wall.Level, wall.Z), wall, LayerOf(wall.Fluid));
+        }
 
         _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
         _gl.BufferData<Vertex>(BufferTargetARB.ArrayBuffer, CollectionsMarshal.AsSpan(_vertices), BufferUsageARB.DynamicDraw);
@@ -104,16 +110,40 @@ internal sealed class ShoreSheetPass : IDisposable
         _gl.BufferData<uint>(BufferTargetARB.ElementArrayBuffer, CollectionsMarshal.AsSpan(_indices), BufferUsageARB.DynamicDraw);
     }
 
-    private void AddQuad(Vector3 corner, ushort layer)
+    private ushort LayerOf(byte fluid) => BlockType.ById[_owner.Shores.Field.Fluids.Profiles[fluid].Block].Top;
+
+    // The sheet on the top of the cell under `corner`
+    private void AddTop(Vector3 corner, ushort layer) =>
+        AddQuad(corner + new Vector3(0f, ShoreConfig.SheetLiftBlocks, 0f), Vector3.UnitZ, Vector3.UnitX, Vector3.UnitY, layer,
+            _owner.LightAt(corner + new Vector3(0.5f)));
+
+    // The sheet up a wall from under the surface, the one on its top, and its drops. `cell` is the corner of the fluid's cell
+    private void AddWall(Vector3 cell, in ShoreWall wall, ushort layer)
     {
-        var light = _owner.LightAt(corner + new Vector3(0.5f));
+        var way = new Vector3(wall.WayX, 0f, wall.WayZ);
+        var along = new Vector3(MathF.Abs(way.Z), 0f, MathF.Abs(way.X));
+        var foot = cell + Vector3.Max(way, Vector3.Zero) - way * ShoreConfig.SheetLiftBlocks;
+        var light = _owner.LightAt(cell + new Vector3(0.5f, 1.5f, 0.5f));
+        var bottom = foot + new Vector3(0f, 0.6f, 0f);
+        AddQuad(bottom, along, new Vector3(0f, wall.IsLow ? 1.4f + ShoreConfig.SheetLiftBlocks : 2.4f, 0f), -way, layer, light);
+        if (wall.HasTop) AddTop(cell + way + new Vector3(0f, 2f, 0f), layer);
+        for (var i = 0; i < DropsAWall; i++)
+        {
+            var at = foot + along * ((i + 0.5f) / DropsAWall) + Vector3.UnitY;
+            // All four corners in one place: the shader spreads them. Red tells the drops apart, no blue tells them from the sheet
+            AddQuad(at, Vector3.Zero, Vector3.Zero, -way, layer, light, new Rgba((byte)(i * 60 + 20), 255, 0, Vertex.FluidAlpha));
+        }
+    }
+
+    private void AddQuad(Vector3 corner, Vector3 u, Vector3 v, Vector3 normal, ushort layer, in EntityLightSample light, Rgba? color = null)
+    {
         var first = (uint)_vertices.Count;
         for (var i = 0; i < 4; i++)
         {
-            // (0,0), (0,1), (1,1), (1,0): counterclockwise from above
-            float x = i >> 1, z = i is 1 or 2 ? 1f : 0f;
-            _vertices.Add(new Vertex(corner - _origin + new Vector3(x, 0f, z), 255, 255, 255, Vertex.FluidAlpha, new Vector2(x, z), layer,
-                light.Sun, light.Block, Vector3.UnitY, tint: light.Tint));
+            float a = i is 1 or 2 ? 1f : 0f, b = i >> 1;
+            var c = color ?? new Rgba(255, 255, 255, Vertex.FluidAlpha);
+            _vertices.Add(new Vertex(corner - _origin + u * a + v * b, c.R, c.G, c.B, c.A, new Vector2(a, b), layer, light.Sun,
+                light.Block, normal, tint: light.Tint));
         }
 
         _indices.AddRange([first, first + 1, first + 2, first, first + 2, first + 3]);

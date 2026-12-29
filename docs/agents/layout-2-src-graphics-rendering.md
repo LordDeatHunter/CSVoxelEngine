@@ -1017,6 +1017,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       LavaStirUniforms.cs      # uploads the lava stirs (LavaStirField) and their look to a world program's uLavaStir* uniforms
       RippleUniforms.cs        # uploads the splash ripples (RippleField) and their wave packet to a world program's uRipple* uniforms
       Shores/ShorePass.cs      # the shore field's two textures and the wave clock's uniforms for the world programs
+      Shores/ShoreSheetPass.cs # what a wave spills over level land and throws up a wall, and its drops
       ShadowCascade.cs         # one sun shadow cascade: radius, map size, depth FBO/texture, texel-stepped center (StepCenter) and light view-proj;
                                #   LightAxes, TargetOf; the far one is cached: UpdateReused holds its center and view-proj
                                #   until FarShadowReuse asks for a render, MarkRendered confirms it, Invalidate drops it

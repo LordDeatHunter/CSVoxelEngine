@@ -860,6 +860,7 @@ const float CaveWaterBloom = 0.5;
 // A point has the wave over it while s.dist > w.front. Everything is a function of the world's x and z and of uTime.
 const int MaxShoreFluids = 8;
 const float ShoreSize = 256.0;                // ShoreField.Size
+const float ShoreMostClimb = 1.95;            // within the two blocks of wall ShoreSheetPass covers
 const float ShoreUp = 0.34;                   // the share of its time on the land a wave runs up, the rest it slides back
 uniform sampler2D uShoreMap;                  // a texel a column, wrapping: distance, strength, spill
 uniform sampler2D uShoreLevel;                // level * 8 + fluid of the nearest surface
@@ -886,6 +887,7 @@ struct ShoreWave {
     float height;    // how much of its height stands, 0..1
     float phase;     // its time, 0..1; at the edge at uShoreWash.x, back at .y
     float age;       // seconds since it was back at the edge, under 0 before that
+    float number;    // which wave it is
 };
 
 float ShoreHash(vec2 p) {
@@ -952,13 +954,14 @@ ShoreWave ShoreWaveAt(Shore s, vec2 p, float back) {
     ShoreWave w;
     w.phase = fract(turn);
     w.age = (fract(turn) + back - wash.y) * waves.x;
-    float own = ShoreHash(vec2(mod(number, 4096.0), 7.0));
+    w.number = mod(number, 4096.0);
+    float own = ShoreHash(vec2(w.number, 7.0));
     w.power = s.strength * uShoreSwell * mix(0.5, 1.0, own)
             * mix(0.55, 1.0, ShoreNoise(p * 0.11 + vec2(mod(number, 64.0) * 7.3, 3.1)));
     w.reach = waves.z * w.power * s.spill * mix(0.7, 1.15, ShoreNoise(p * 0.6 + vec2(3.7, mod(number, 64.0) * 5.9)));
     // An uneven edge: tongues within the slower rise and fall of the wave along the wall
-    w.climb = wash.w * w.power * (1.0 - s.spill)
-            * mix(0.5, 1.2, 0.6 * ShoreNoise(p * 0.8 + vec2(11.3, mod(number, 64.0) * 4.7)) + 0.4 * ShoreNoise(p * 2.7 + mod(number, 64.0)));
+    w.climb = (1.0 - s.spill) * min(ShoreMostClimb, wash.w * w.power
+            * mix(0.5, 1.2, 0.6 * ShoreNoise(p * 0.8 + vec2(11.3, mod(number, 64.0) * 4.7)) + 0.4 * ShoreNoise(p * 2.7 + mod(number, 64.0))));
     w.up = 0.0;
     if (back > 0.5) {
         w.front = 0.0;
@@ -1000,7 +1003,7 @@ float ShoreLift(ShoreWave w, Shore s, float dist) {
 #ifdef CHUNK_DRAW
 const int uShoreSheet = 0;
 uniform vec4 uShoreDamp;    // the shares of a wave's time the ground dries in, fastest and slowest; how damp it stays at the edge; blocks that reaches in
-uniform vec2 uShoreDampLook;    // how much richer the color of damp ground, and its sheen
+uniform vec3 uShoreDampLook;    // how much richer the color of damp ground, its sheen, and what it darkens to
 
 // How damp the waves left the ground at p, 0 dry .. 1 under the wave or just bare of it: the top of the land as far in as each
 // wave ran, a wall as far up as it climbed and the wall's top as far in as it stood there. It dries in patches from when the wave
@@ -1023,7 +1026,7 @@ float ShoreDamp(vec3 p, vec3 n) {
     bool wall = !top && over > 0.0 && (rise > 0.0 || s.spill < 0.5);
     float patches = 0.6 * ShoreNoise(at * 1.7 + 11.0 + p.y) + 0.4 * ShoreNoise(at * 6.0 + p.y * 6.0);
     // How far the wave had to come to get here
-    float far = wall ? over : inland - 0.16 * (ShoreNoise(at * 3.1) - 0.5);
+    float far = (wall ? over : inland) - 0.16 * (ShoreNoise(at * 3.1) - 0.5);
     // Close to the edge it never dries
     float damp = uShoreDamp.z * s.strength * (1.0 - smoothstep(0.2, 1.0, (far + (top ? max(rise, 0.0) : 0.0)) / uShoreDamp.w));
     float wash = (washes.y - washes.x) * waves.x;
@@ -1035,7 +1038,7 @@ float ShoreDamp(vec3 p, vec3 n) {
         w.up = 1.0 - (1.0 - up) * (1.0 - up);   // the most it had so far
         bool climbs = wall || (top && rise > 0.1);
         float got = wall ? w.climb * w.up : climbs ? ShoreOver(s, w, p.y) : w.reach * w.up;
-        if (wall) got *= 1.0 - smoothstep(0.35, 0.75, inland);   // the face it met, not the far side
+        if (wall) got *= 1.0 - smoothstep(0.5, 0.85, inland);   // the face it met, not the far side
         if (got <= 0.0) continue;
         float ran = (1.0 - smoothstep(got - 0.1, got + 0.1, far)) * smoothstep(0.0, 0.15, got);
         // When it came back past here: ShoreWaveAt's way down, turned round
@@ -1050,7 +1053,7 @@ float ShoreDamp(vec3 p, vec3 n) {
     return damp * (1.0 - smoothstep(0.45, 1.0, -rise / (0.15 + 0.45 * along)));
 }
 #else
-uniform int uShoreSheet; // 1 on the sheet a wave spills onto the land (ShorePass)
+uniform int uShoreSheet; // 1 on what a wave spills onto the land and throws up a wall (ShoreSheetPass)
 #endif
 
 // The shore foam's breakup pattern: two octaves drifting slowly against each other, so the
@@ -1458,20 +1461,19 @@ vec3 NightVision(vec3 light, vec3 n)
     return sqrt(light * light + least * least);
 }
 
-// How much of a texel at p is foam in a wave (0 none, 1 whole): a broken line along the front, a lace of holes torn open behind it,
-// and what is left of that when it runs back. d = blocks behind the front.
-float ShoreFoam(Shore s, ShoreWave w, vec2 p, float d) {
+// How much of a texel is foam in a wave (0 none, 1 whole): a broken line along the front, a lace of holes torn open behind it,
+// and what is left of that when it runs back. d = blocks behind the front, q = the texel's place in the pattern, which rides
+// with the wave.
+float ShoreFoam(Shore s, ShoreWave w, vec2 q, float d) {
     float near = 1.0 - smoothstep(0.3, uShoreWaves[s.fluid].y * 0.85, w.front);
     float foam = near * w.height * min(w.power * 1.3, 1.0) * uShoreWash[s.fluid].z;
     if (foam <= 0.01 || d < -0.12 || d > 2.6) return 0.0;
-    // The pattern rides in with the wave
-    vec2 q = p - ShoreOut(p) * w.front;
     float clump = 0.6 * ShoreNoise(q * 2.6) + 0.4 * ShoreNoise(q * 7.0 + 9.0);
     float lace = 1.0 - abs(2.0 * (0.65 * ShoreNoise(q * 1.9 + 20.0) + 0.35 * ShoreNoise(q * 4.3)) - 1.0);
     float line = smoothstep(-0.12, 0.0, d) * (1.0 - smoothstep(0.04, 0.42, d));
     float trail = smoothstep(0.0, 0.15, d) * (1.0 - smoothstep(0.4, 2.6, d));
     float whole = step(1.0 - foam * line, 0.12 + 0.88 * clump);
-    float torn = step(1.0 - 0.32 * foam * trail, lace);
+    float torn = step(1.0 - 0.2 * foam * trail, lace);
     return max(whole * 0.72, torn * 0.5 * foam);
 }
 
@@ -1642,13 +1644,14 @@ void main() {
     float wet = (isWater || oreTile || fSubmerged < 0.5) ? 0.0 : step(fWorldPos.y, fWaterSurfaceY);
     float damp = 0.0;
 #ifdef CHUNK_DRAW
-    // Ground a wave ran over takes the same darkening, and its color gets richer
+    // Ground a wave ran over darkens too, by a strength of its own, and its color gets richer
     if (!isWater && !oreTile && wet <= 0.0) {
         damp = ShoreDamp(fWorldPos, N);
-        albedo = max(mix(vec3(dot(albedo, vec3(0.2126, 0.7152, 0.0722))), albedo, 1.0 + uShoreDampLook.x * damp), vec3(0.0));
+        albedo = max(mix(vec3(dot(albedo, vec3(0.2126, 0.7152, 0.0722))), albedo, 1.0 + uShoreDampLook.x * damp), vec3(0.0))
+            * mix(1.0, uShoreDampLook.z, damp);
     }
 #endif
-    albedo *= mix(1.0, uWetDarken, max(wet, damp));
+    albedo *= mix(1.0, uWetDarken, wet);
     vec3 col = albedo * light;
 #ifdef CHUNK_DRAW
     // The film of water still on it mirrors a little of the sky and the sun; it is gone well before the ground is dry
@@ -2022,16 +2025,34 @@ void main() {
         ShoreWave wave;
         float shoreFoam = 0.0;
         float behindFront = 0.0;
-        if (fNormal.y > 0.5 && fThrown < 0.5) shore = ShoreAt(fWorldPos.xz);
-        if (abs(fWorldPos.y - shore.level - 1.0) > 0.7) shore.strength = 0.0;
+        // The sheet stands on a wall, and lies on the top of one it washes over
+        bool onWall = uShoreSheet != 0 && fThrown < 0.5 && abs(fNormal.y) < 0.5;
+        if ((fNormal.y > 0.5 || onWall) && fThrown < 0.5) shore = ShoreAt(fWorldPos.xz);
+        float rise = fWorldPos.y - shore.level - 1.0;
+        if (uShoreSheet == 0 && abs(rise) > 0.7) shore.strength = 0.0;
         if (shore.strength > 0.0) {
-            vec2 texel = (floor(fWorldPos.xz * SnowTexels + 0.001) + 0.5) / SnowTexels;
-            Shore there = ShoreAt(texel);
-            wave = ShoreWaveAt(there, texel, 0.0);
-            behindFront = there.dist - wave.front + 0.16 * (ShoreNoise(texel * 3.1) - 0.5);
-            shoreFoam = ShoreFoam(there, wave, texel, behindFront);
+            vec3 texel = (floor(fWorldPos * SnowTexels + 0.001) + 0.5) / SnowTexels;
+            Shore there = ShoreAt(texel.xz);
+            wave = ShoreWaveAt(there, texel.xz, 0.0);
+            vec2 pattern = texel.xz - ShoreOut(texel.xz) * wave.front;
+            float ragged = 0.16 * (ShoreNoise(texel.xz * 3.1) - 0.5);
+            if (onWall) {
+                float edge = ShoreSurface(there) + wave.climb * wave.up;
+                behindFront = edge - texel.y + ragged;
+                pattern = vec2(abs(fNormal.x) > 0.5 ? texel.z : texel.x, texel.y - edge);
+            } else if (rise > 0.7) {
+                behindFront = ShoreOver(there, wave, floor(fWorldPos.y)) + there.dist + ragged;
+            } else {
+                behindFront = there.dist - wave.front + ragged;
+                // Up a wall the front has left the surface, and its line with it
+                behindFront += 0.5 * (1.0 - there.spill) * smoothstep(0.0, 0.2, wave.up);
+            }
+            shoreFoam = ShoreFoam(there, wave, pattern, behindFront);
         }
-        if (uShoreSheet != 0 && (shore.strength <= 0.0 || behindFront < 0.0 || wave.phase < uShoreWash[shore.fluid].x * 0.9 || wave.height < 0.01)) discard;
+        if (uShoreSheet != 0) {
+            if (fThrown > 0.5 ? distance((floor(fTexCoord * 5.0) + 0.5) / 5.0, vec2(0.5)) > 0.45 // a drop, five texels across
+                : shore.strength <= 0.0 || behindFront < 0.0 || wave.up < 0.01) discard;
+        }
         // A fraying fall: streaks of white water that run down faster than they fade, with ever more holes torn between
         // them the thinner the fall is. The holes are cut before any water is shaded.
         float white = 0.0;
@@ -2119,7 +2140,7 @@ void main() {
             vec3 sideN = geomN + vec3(tilt.x, 0.0, tilt.y) * 0.35 + vec3(wob1 * 0.03, 0.0, wob2 * 0.03);
             // Falling water: vertical streaks running down the face, faster than any ripple.
             // Keyed off the per-quad falling bit, so a still or merely flowing side takes nothing.
-            if (fWaterFlow.z > 0.5) {
+            if (fWaterFlow.z > 0.5 || onWall) {
                 vec3 tangent = vec3(-geomN.z, 0.0, geomN.x);
                 float u = dot(fWorldPos.xz, tangent.xz);
                 float v = fWorldPos.y + uTime * uWaterFallScroll;
@@ -2179,7 +2200,7 @@ void main() {
         // A thrown skin has no bed behind it to measure to: it colors as so much water, more where the eye grazes it
         if (fThrown > 0.5) thickness = uThrownDepth * (1.0 + 1.5 * (1.0 - cosT));
         // Nor has a spilled sheet: next to nothing at its front, more toward the water it came from
-        if (uShoreSheet != 0) {
+        if (uShoreSheet != 0 && fThrown < 0.5) {
             thickness = mix(0.6, 3.5, smoothstep(0.0, 1.2, behindFront));
             behind *= 0.72;
         }
@@ -2197,6 +2218,8 @@ void main() {
             foam = ThrownFoam() * uWaterFoamStrength;
         } else if (uShoreSheet == 0 && !fromBehind && geomN.y > 0.5 && uWaterFoamWidth > 0.0 && foamFade > 0.0) {
             float edge = 1.0 - distance(scenePos, fWorldPos) / uWaterFoamWidth;
+            // Where a wave climbs the wall its own foam shows and no line along the foot
+            if (shore.strength > 0.0) edge -= (1.0 - shore.spill) * smoothstep(0.0, 0.25, wave.up);
             if (edge > 0.0) {
                 vec2 fp = fWorldPos.xz + vec2(wob1, wob2) * 0.08;
                 float n = mix(0.15, 1.05, FlowFoam(fp, uTime, fWaterFlow.xy));
@@ -2280,6 +2303,7 @@ void main() {
         col = mix(col, uWaterFoamColor * light, foam);
         }
         white = max(white, shoreFoam);
+        if (uShoreSheet != 0 && fThrown > 0.5) white = 0.8; // a drop is too small for the surface's patterns
         // Spray scatters the light round it, so a fall never turns gray with its back to the sun or in an island's shade
         if (white > 0.0)
             col = mix(col, uWaterFoamColor * max(light, uAmbient * SkyGate(fSun) + uSunColor * (uSunIntensity * fSun * mix(0.35, 0.55, shadow)) + torch + pl), white);

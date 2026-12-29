@@ -1106,7 +1106,13 @@ fragment's own height (`abs(fWorldPos.y - s.level - 1.0) < 0.7`), as the map hol
 not, and the wave washes up it: the face is wet up to `ShoreSurface(s) + w.climb * w.up`, uneven along the wall, and the top of
 a wall that ends at height `y` as far in as `ShoreOver(s, w, y)` blocks. With `1.0` for the last argument it is the wave
 before, whose `reach`, `climb` and `age` tell how long ago a point was wet. Timing and strength vary along the shore and from wave to wave, and
-rain and storms swell them (`uShoreSwell`). The clock is the lighting clock, so players see the same waves. A fluid gets waves by
+rain and storms swell them (`uShoreSwell`). *Water's look*: the world vertex shader lifts the still surface by `ShoreLift` (level
+with the sheet at a level edge, piled up at a wall) and the water branch adds its slope and `ShoreFoam`, a broken line at the
+front with a lace behind it. `ShoreSheetPass` draws what leaves the surface, with `uShoreSheet` 1 after the translucent
+pass: a quad on the top of every block a wave can spill over (`ShoreTile.Washed`), two blocks up every wall beside the fluid and on
+the top of a wall one block high (`ShoreTile.Walls`, `ShoreWall`), of which the fragment stage keeps what the wave covers now, and four drops
+a block of wall, which `ShoreDrop` in the vertex stage throws from a strong wave. The quads are rebuilt when `ShoreField.Version` moves.
+None are drawn with the eye under water. The clock is the lighting clock, so players see the same waves. A fluid gets waves by
 `flow.waves` in its block's JSON (`ShoreProfile`), up to 8 fluids. `ShoreSolverTests`, `visual-examples/shore-waves.json`.
 
 **Damp shores.** `ShoreDamp` in test-fragment.glsl (chunk programs only) tells from the shore field how damp the last two waves left a
@@ -1114,8 +1120,8 @@ point of the ground, on any block but fluids and ores: the land's top as far in 
 top of a low wall by `ShoreOver`, and uneven drips down a side face that drops from the shore's top. It has the sheet's outline
 (the same texel grid and jitter) and dries in patches from the moment the wave drew back past the point, in
 `ShoreConfig.DryFastest`..`DrySlowest` of the time from wave to wave: under 1, as the wave before the last is forgotten. Within
-`EdgeDampBlocks` of the edge it stays `EdgeDamp` damp. Damp ground takes the wet albedo (`uWetDarken`, never twice with a submerged
-face), a richer color (`DampRichness`) and on tops a sheen of sky and sun (`DampSheen`) that goes before the darkness does. Where there are
+`EdgeDampBlocks` of the edge it stays `EdgeDamp` damp. Damp ground darkens to `DampDarken` (its own strength; a submerged
+face keeps to `uWetDarken`, never both) and gets a richer color (`DampRichness`) and on tops a sheen of sky and sun (`DampSheen`) that goes before the darkness does. Where there are
 no waves nothing is damp; `ShoreAt` leaves after one texture read there. `visual-examples/wet-shore.json`.
 
 **Fraying falls.** A fluid with `flow.frays` (`skyfall`, the falls over the rims of the sky islands) thins on its way down until

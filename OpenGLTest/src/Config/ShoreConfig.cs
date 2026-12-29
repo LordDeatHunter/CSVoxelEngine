@@ -28,15 +28,18 @@ public static class ShoreConfig
 
     /// <summary>Ground a wave ran over dries in these shares of the time from wave to wave, the fastest patches and the slowest.
     /// Under 1, so it is dry before the shader forgets the wave.</summary>
-    public const float DryFastest = 0.4f;
+    public const float DryFastest = 0.55f;
     public const float DrySlowest = 0.98f;
 
     /// <summary>How damp the ground at the edge stays between the waves (1 is just washed), and how many blocks in that reaches.</summary>
     public const float EdgeDamp = 0.6f;
     public const float EdgeDampBlocks = 0.6f;
 
-    /// <summary>How much richer damp ground's color is, and how much of the sky the water on it mirrors at a graze. How dark it is
-    /// is <see cref="SurfaceShadingConfig.WetDarken"/>, as under water.</summary>
+    /// <summary>How much richer damp ground's color is, and how much of the sky the water on it mirrors at a graze.</summary>
     public const float DampRichness = 0.3f;
     public const float DampSheen = 0.5f;
+
+    /// <summary>What just washed ground's color is multiplied by, in linear light; darker than ground under water
+    /// (<see cref="SurfaceShadingConfig.WetDarken"/>), so it shows on gray stone.</summary>
+    public const float DampDarken = 0.42f;
 }
