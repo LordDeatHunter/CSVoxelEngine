@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using VoxelEngine.Chunks.Meshing;
+using VoxelEngine.Items;
 using VoxelEngine.Settings;
 
 namespace VoxelEngine.UI.Menus;
@@ -30,9 +31,11 @@ public sealed record SliderRow(string Section, string Label, float Min, float Ma
     string Suffix, Func<float> Get, Action<float> Set) : SettingsRow(Section, Label);
 /// <summary>An options row. <paramref name="Unmatched"/>, when set, is what it shows while <c>Get</c> returns -1 (the
 /// preset row's Custom: the options match no entry); stepping from there goes to the first or the last entry.
-/// <paramref name="Disabled"/>, when set, says in a word or two why the row does nothing now, or null while it works.</summary>
+/// <paramref name="Disabled"/>, when set, says in a word or two why the row does nothing now, or null while it works.
+/// <paramref name="Offered"/>, when set, is how many of the options, from the first, can be picked now.</summary>
 public sealed record OptionsRow(string Section, string Label, string[] Options,
-    Func<int> Get, Action<int> Set, string? Unmatched = null, Func<string?>? Disabled = null) : SettingsRow(Section, Label);
+    Func<int> Get, Action<int> Set, string? Unmatched = null, Func<string?>? Disabled = null,
+    Func<int>? Offered = null) : SettingsRow(Section, Label);
 /// <summary>A row whose control is one button (<paramref name="Text"/>) that runs <paramref name="Press"/>; its value
 /// column shows <paramref name="Value"/>.</summary>
 public sealed record ButtonRow(string Section, string Label, string Text, Func<string> Value, Action Press)
@@ -108,6 +111,14 @@ public static class SettingsRows
         () => GameSettings.ResolutionIndex, v => GameSettings.ResolutionIndex = v,
         Disabled: () => GameSettings.WindowMode == WindowMode.Windowed ? null : "Windowed only");
 
+    /// <summary>What the interface is made of: the newest look the player has reached, or one reached before. Looks nobody on
+    /// this machine has reached are not offered.</summary>
+    public static readonly OptionsRow UiLookRow = new("Display", "UI Look",
+        ["Newest reached", .. Enum.GetValues<MaterialAge>().Select(age => Look.UiLook.Of(age).Name)],
+        () => GameSettings.UiLook is { } age ? (int)age + 1 : 0,
+        v => GameSettings.UiLook = v == 0 ? null : (MaterialAge)(v - 1),
+        Offered: () => (int)GameSettings.ReachedAge + 2);
+
     public static readonly SettingsRow[] All =
     [
         RendererRow,
@@ -117,6 +128,7 @@ public static class SettingsRows
             () => (int)GameSettings.WindowMode, v => GameSettings.WindowMode = (WindowMode)v),
         ResolutionRow,
         GuiScaleRow,
+        UiLookRow,
         new OptionsRow("Display", "Max FPS",
             ["Unlimited", "30", "60", "120", "144", "240"],
             () => GameSettings.MaxFpsIndex, v => GameSettings.MaxFpsIndex = v),
@@ -218,7 +230,7 @@ public static class SettingsRows
     /// forward goes to the first entry and back to the last.</summary>
     public static void Step(OptionsRow row, int step)
     {
-        var count = row.Options.Length;
+        var count = row.Offered?.Invoke() ?? row.Options.Length;
         var current = row.Get();
         if (current < 0) current = step > 0 ? -1 : count;
         row.Set(((current + step) % count + count) % count);

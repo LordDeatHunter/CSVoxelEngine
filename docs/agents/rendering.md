@@ -776,16 +776,21 @@ and has no C# port of its fragment. A `LiquidBarStyle` is a bar's colors and bre
 stamina and exhausted-stamina ones. `visual-examples/stamina.json` (`VOXEL_TIME=147`).
 
 **The look: sprite pieces and pixel bevels.** What the UI is made of is one record, `UiLook` (`UI/Look/`): a sprite sheet and the
-palette and `BevelStyle`s of everything drawn without a sprite. `UiTheme.Look` is the one in use (`UiLook.Bronze`, cast bronze)
-and `UiTheme` hands its colors to every screen; the signal colors (`AccentAmber`, `ReadyGreen`, `DangerRed`) are the theme's own.
-A new look is a new sheet with the same pieces at the same places (`SkinSheet`; `tools/generate-ui-look-art.py` draws
-`assets/textures/ui/looks/bronze.png` and `bronze-title.png`) and a new `UiLook`. Both kinds of box are one quad of the ui program over the same 0..1
+palette and `BevelStyle`s of everything drawn without a sprite. There is one for each `MaterialAge` (`UiLooks`: lashed oak, cast bronze,
+riveted steel, magmasteel); `UiTheme.Look` is the one in use, set by `LookDirector` (see "The look follows the player's age" in
+`launch-and-saves.md`). It changes in play, so nothing may keep a copy of a theme color: write `static Rgba X => Look...`, never
+`static readonly`. `UiTheme` hands its colors to every screen; the signal colors (`AccentAmber`, `ReadyGreen`, `DangerRed`) are the theme's own.
+A look is a sheet with the same pieces at the same places (`SkinSheet`; `tools/generate-ui-look-art.py` draws
+`assets/textures/ui/looks/<look>.png` and `<look>-title.png`) and a `UiLook`. Two things differ by look: what sits on a big frame's
+edges (`UiLook.Fittings`: the bronze's sprues, the steel's straps) and whether its plates are fastened at their ends (`SmallPlates`:
+oak's cords, steel's rivets), when a button under 60 units wide takes the plain small plate instead (`SkinSheet.SmallOf`). Oak's running
+metal is empty: in wood only the plate lights up. `visual-examples/ui-ages.json` films the same screens in all four. Both kinds of box are one quad of the ui program over the same 0..1
 unit-square `fTexCoord` as the chrome, and both set `uBevel` back to 0 right after.
 A **piece** (`uBevel` 2, `SkinRenderer`: `uSkinSlice`, `uSkinFrom`, `uSkinAccent`) is a nine-slice of the sheet: art pixels of
 `Bevel.PixelSize` canvas units are counted in from the nearer edge inside a corner and repeat between the corners, so no pixel is
 ever stretched; two pieces of one size blend (a plate lighting up) and an accent colors the rim and tints the face. The pieces are the big
 frame with its corner bosses (`Bevel.Panel`, `DrawPanelFrame`; it reaches `SkinSheet.FrameOutset` out of the panel's box and its bosses
-`FrameRoom` further, so neighboring panels keep that much apart, and a wide one carries two sprues), the slim frame of popups, notices, the
+`FrameRoom` further, so neighboring panels keep that much apart, and a long edge carries the look's fittings), the slim frame of popups, notices, the
 square minimap and DevStudio's panels (`SlimPanel`), the plates (rest, hover, polished, pressed, and the empty mold of a disabled button),
 the item slot, and the main menu's taller entry plates, stem, branch, boss and running metal. `Floor` is the frame's middle alone, to
 pave a whole screen with. The game's name is a picture beside the sheet (`UiLook.Title`).

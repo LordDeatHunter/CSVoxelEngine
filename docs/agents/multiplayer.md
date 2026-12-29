@@ -1008,6 +1008,9 @@ sent (the site tells). Giving and taking are the `Use` intent, not predicted; a 
 file names) beside the known ids, noted on the server by `PlayerHealth.NoteStruck` and, for a book scan, by `ScanDiscovery`
 (which the client predicts; a refused scan sends the inventory back with the study, so the page shuts again); the client's pages and its "New ..." line
 read its mirror. The structure a book outlines in the world (`World.Ghost`) is never sent.
+**Ages (protocol 281).** The inventory snapshot carries the age its player has reached (`InventoryData.Age`), raised only on the server; a
+forge changes nothing else in the inventory, so `Inventory.AgeReached` marks it for sending. The client's look and its line on the screen
+follow the mirror.
 **Groups (protocol 99).** Players form groups on a server (`ServerSide/PlayerGroups`, saved as the world folder's
 `groups.json` by `ServerSide/GroupSessions`): anyone may create one, which gets a 6-character invite code
 (`PlayerGroups.CodeAlphabet`, no look-alike characters), and anyone who knows the code joins it; a player is in at most

@@ -1,4 +1,5 @@
 using VoxelEngine.Data;
+using VoxelEngine.Items;
 
 namespace VoxelEngine.UI.Look;
 
@@ -9,11 +10,25 @@ namespace VoxelEngine.UI.Look;
 /// </summary>
 public sealed record UiLook
 {
+    /// <summary>The age it stands for, and its name in the settings.</summary>
+    public required MaterialAge Age { get; init; }
+    public required string Name { get; init; }
+
+    /// <summary>What a player reads when they reach the age.</summary>
+    public required string Greeting { get; init; }
+
     /// <summary>The sheet's file under the working directory.</summary>
     public required string Sheet { get; init; }
 
     /// <summary>The picture of the game's name in this material, at the sheet's pixel size.</summary>
     public required string Title { get; init; }
+
+    /// <summary>What sits on a big frame's edges between its corners: the bronze's sprues, the steel's straps.</summary>
+    public FrameFitting[] Fittings { get; init; } = [];
+
+    /// <summary>Whether its plates are fastened at their ends, so its sheet has plain ones for small buttons
+    /// (<see cref="SkinSheet.SmallOf"/>).</summary>
+    public bool SmallPlates { get; init; }
 
     /// <summary>The lettering of headings and resting labels, of what is lit under the pointer, on a polished plate, and of
     /// what is quiet.</summary>
@@ -54,37 +69,9 @@ public sealed record UiLook
     /// <summary>A bar's fill (a slider, the loading bar).</summary>
     public required BevelStyle Fill { get; init; }
 
-    /// <summary>Cast bronze: warm brown plates, a golden frame with a little verdigris, near-black wells.</summary>
-    public static readonly UiLook Bronze = new()
-    {
-        Sheet = "assets/textures/ui/looks/bronze.png",
-        Title = "assets/textures/ui/looks/bronze-title.png",
-        Paint = new Rgba(250, 234, 206),
-        PaintLit = new Rgba(255, 246, 214),
-        PlateInk = new Rgba(44, 20, 10),
-        TextDim = new Rgba(186, 156, 124),
-        Rule = new Rgba(74, 46, 31),
-        Edge = new Rgba(138, 82, 40),
-        RowHover = new Rgba(97, 58, 35),
-        RowPressed = new Rgba(48, 27, 18),
-        RowPicked = new Rgba(115, 64, 37),
-        RowEdge = new Rgba(198, 135, 61),
-        Backdrop = new Rgba(30, 20, 17),
-        Ring = [new Rgba(34, 17, 15), new Rgba(224, 167, 88), new Rgba(175, 112, 49), new Rgba(79, 42, 32)],
-        Card = new BevelStyle(new Rgba(70, 41, 28), new Rgba(60, 35, 24), new Rgba(21, 11, 9), new Rgba(142, 90, 48),
-            new Rgba(28, 15, 11)),
-        Tooltip = new BevelStyle(new Rgba(70, 41, 28), new Rgba(48, 27, 20), new Rgba(34, 17, 15), new Rgba(224, 167, 88),
-            new Rgba(198, 135, 61), Chamfer: 1),
-        Inset = new BevelStyle(new Rgba(26, 16, 13), new Rgba(32, 20, 15), new Rgba(15, 8, 7), new Rgba(10, 5, 4),
-            new Rgba(138, 82, 40), Chamfer: 1),
-        InsetHover = new BevelStyle(new Rgba(74, 44, 29), new Rgba(62, 36, 24), new Rgba(15, 8, 7), new Rgba(198, 135, 61),
-            new Rgba(138, 82, 40), Chamfer: 1),
-        Chip = new BevelStyle(new Rgba(148, 85, 41), new Rgba(115, 64, 37), new Rgba(34, 17, 15), new Rgba(198, 135, 61),
-            new Rgba(79, 42, 32), Chamfer: 1),
-        ChipHover = new BevelStyle(new Rgba(198, 135, 61), new Rgba(175, 112, 49), new Rgba(34, 17, 15),
-            new Rgba(255, 230, 166), new Rgba(115, 64, 37), Chamfer: 1),
-        ChipOn = new BevelStyle(new Rgba(247, 199, 119), new Rgba(224, 167, 88), new Rgba(34, 17, 15),
-            new Rgba(255, 230, 166), new Rgba(148, 85, 41), Chamfer: 1),
-        Fill = BevelStyle.Gradient(new Rgba(247, 199, 119), new Rgba(198, 135, 61)),
-    };
+    /// <summary>What DevStudio and anything else without a player is drawn in.</summary>
+    public static UiLook Bronze => Of(MaterialAge.Bronze);
+
+    /// <summary>The look of <paramref name="age"/>.</summary>
+    public static UiLook Of(MaterialAge age) => UiLooks.All[(int)age];
 }

@@ -10,7 +10,7 @@ using static VoxelEngine.UI.UiTheme;
 
 namespace VoxelEngine.Rendering.Overlays.Stations;
 
-/// <summary>The bronze-framed glass between a machine and what stands at its sides, with the items in it, always running to
+/// <summary>The glass in the look's frame between a machine and what stands at its sides, with the items in it, always running to
 /// the right, and the collar the pipes meet the machine in. Render thread only.</summary>
 internal sealed class SupplyPipeRenderer(GL gl, UIRenderer ui)
 {
@@ -22,7 +22,7 @@ internal sealed class SupplyPipeRenderer(GL gl, UIRenderer ui)
     private static Rgba Outline => Look.Ring[0];
     private static Rgba Light => Look.Ring[1];
     private static Rgba Metal => Look.Ring[2];
-    private static readonly Rgba AlarmGlass = Rgba.Lerp(Bevels.Inset.Outline, DangerRed, 0.4f);
+    private static Rgba AlarmGlass => Rgba.Lerp(Bevels.Inset.Outline, DangerRed, 0.4f);
 
     /// <summary>One pipe filling <paramref name="rect"/>, carrying <paramref name="items"/> in turn (none: empty).</summary>
     internal void Glass(UiRect rect, IReadOnlyList<ushort> items, SupplyFlow flow, bool alarm, float time)

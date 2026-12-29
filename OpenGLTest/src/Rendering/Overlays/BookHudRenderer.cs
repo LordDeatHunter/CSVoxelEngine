@@ -34,7 +34,7 @@ internal sealed class BookHudRenderer(UIRenderer ui)
 
     private static readonly Rgba FillTrack = new(20, 16, 14, 200);
     private static readonly Rgba FillInk = new(0xE0, 0xD6, 0xBA);
-    private static readonly Rgba Unstudied = TextDim;
+    private static Rgba Unstudied => TextDim;
 
     private readonly Dictionary<int, string> _amounts = new();
     private string? _promptName;

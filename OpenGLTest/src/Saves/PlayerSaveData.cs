@@ -79,6 +79,10 @@ public sealed class PlayerSaveData
         /// rule). Absent, as in a save written before it existed, reads as empty.</summary>
         public List<string>? Known { get; set; }
 
+        /// <summary>The name of the <see cref="VoxelEngine.Items.MaterialAge"/> this player has reached. Null in an inventory saved
+        /// before the ages existed, whose player gets the age of the best metal in <see cref="Known"/>.</summary>
+        public string? Age { get; set; }
+
         /// <summary>The spell part keys (<c>&lt;kind&gt;/&lt;name&gt;</c>) this player has learned. Null in
         /// an inventory saved before known parts existed (MG-8), which is how such a player is told apart
         /// from one who simply knows none.</summary>

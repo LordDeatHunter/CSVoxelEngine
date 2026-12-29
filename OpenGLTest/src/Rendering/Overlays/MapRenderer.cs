@@ -37,7 +37,7 @@ internal sealed class MapRenderer : IDisposable
     private static readonly Rgba NeutralColor = new(250, 214, 80);
     private static readonly Rgba NorthColor = new(255, 92, 92);
     // What shows where nothing has been explored, and the minimap's frame
-    private static readonly Rgba Unexplored = Look.Backdrop;
+    private static Rgba Unexplored => Look.Backdrop;
     // The rim of a layer's growing circle
     private static readonly Rgba RevealRimColor = Rgba.FromFloat(0.86f, 0.93f, 1f, MapConfig.RevealRimOpacity);
     private const float NorthInset = 11f;
