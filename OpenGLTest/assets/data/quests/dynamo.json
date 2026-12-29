@@ -6,6 +6,6 @@
   "pos": [15.5, 0.5],
   "parents": ["steam"],
   "requirements": [
-    { "type": "craft", "item": "dynamo" }
+    { "type": "place", "block": "dynamo" }
   ]
 }

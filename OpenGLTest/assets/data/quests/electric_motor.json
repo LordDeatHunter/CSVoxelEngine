@@ -6,6 +6,6 @@
   "pos": [19.5, -1],
   "parents": ["wiring"],
   "requirements": [
-    { "type": "craft", "item": "electric_motor" }
+    { "type": "place", "block": "electric_motor" }
   ]
 }

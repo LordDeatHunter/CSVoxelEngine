@@ -6,6 +6,6 @@
   "pos": [13.5, 2],
   "parents": ["steel_parts"],
   "requirements": [
-    { "type": "craft", "item": "sawmill" }
+    { "type": "place", "block": "sawmill" }
   ]
 }
