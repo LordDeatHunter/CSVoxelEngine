@@ -1,7 +1,6 @@
 {
   // Pentlandite: nickel ore (BiomeOres.Nickel), common under the frozen wasteland, scarcer under the taiga and nowhere else,
   // Dynamic worlds only. Drops a chunk the quern crushes into crushed nickel. Tough: only the steel pickaxe and up dig it.
-  // Placeholder tile (USER_TODO.md).
   "name": "Pentlandite Ore",
   "model": { "parent": "block/cube_all", "textures": { "all": "pentlandite_ore" } },
   "rocks": "pentlandite_ore_rocks",
