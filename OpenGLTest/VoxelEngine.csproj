@@ -15,6 +15,8 @@
         <!-- The .exe and the title bar icon: a 16 to 256 px icon made from a player-made sprite
              (tools/generate-app-icon.py). -->
         <ApplicationIcon>assets/icon/app.ico</ApplicationIcon>
+        <!-- visual/ is ignored scratch output (screenshots, scripts, copies of code): never compile what lies there -->
+        <DefaultItemExcludes>$(DefaultItemExcludes);visual/**</DefaultItemExcludes>
     </PropertyGroup>
 
     <ItemGroup>
