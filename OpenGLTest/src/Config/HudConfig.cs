@@ -48,9 +48,9 @@ public static class HudConfig
 
     /// <summary>The same three for what a building site still lacks: far more of one strong color, so it is plainly not
     /// there yet beside the solid part, on grass, sand and snow alike.</summary>
-    public const float UnbuiltOpacity = 0.55f;
-    public const float UnbuiltOwnLight = 0.65f;
-    public static readonly Vector3 UnbuiltColor = new(0.1f, 0.5f, 1f);
+    public const float UnbuiltOpacity = 0.8f;
+    public const float UnbuiltOwnLight = 0.5f;
+    public static readonly Vector3 UnbuiltColor = new(0.08f, 0.38f, 1f);
 
     // Per-second rate the loading screen's shown bar eases toward the real load progress (MathUtils.Damp).
     public const float LoadingProgressDampRate = 6f;
