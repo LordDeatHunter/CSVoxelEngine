@@ -139,6 +139,10 @@ public abstract class Item
     /// itself. Resolved by <c>VesselLinkResolver</c> once every item exists.</summary>
     public ushort VesselEmptyFormId { get; internal set; }
 
+    /// <summary>The molten material a vessel named for its liquid comes full of (<c>fluidLayer.liquid</c>, a latex bucket),
+    /// or 0. Resolved by <c>VesselLinkResolver</c> once the materials exist.</summary>
+    public byte VesselLiquidId { get; internal set; }
+
     /// <summary>The block this vessel stands as when it is set down (<c>standsAs</c>), or 0 for an item that never is.
     /// Resolved by <c>VesselLinkResolver</c> once every block exists.</summary>
     public ushort StandsAsId { get; internal set; }

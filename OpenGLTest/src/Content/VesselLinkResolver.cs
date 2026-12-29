@@ -135,7 +135,9 @@ internal static class VesselLinkResolver
             }
             var material = ContentRegistry.MoltenMaterialByName(layer.Liquid)
                            ?? throw new InvalidOperationException($"Item '{path}' names fluidLayer.liquid '{layer.Liquid}', which is not a molten material.");
-            ItemRegistry.ById[id].FluidLayer = new FluidLayer(material.Ramp);
+            var item = ItemRegistry.ById[id];
+            item.FluidLayer = new FluidLayer(material.Ramp);
+            item.VesselLiquidId = material.Id;
         }
     }
 

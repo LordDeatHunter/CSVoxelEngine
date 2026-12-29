@@ -55,6 +55,28 @@ public sealed class IronBucketTests
         }
     }
 
+    /// <summary>A filled bucket nobody filled (creative, /give, loot) is full of what it is named for, and one an older save
+    /// kept with nothing in it loads as the empty bucket.</summary>
+    [Fact]
+    public void AFilledFormIsMadeFullAndLoadsEmptyAsItsEmptyForm()
+    {
+        var forms = ItemRegistry.All.Where(i => i.VesselEmptyFormId != 0).ToList();
+        Assert.NotEmpty(forms);
+        foreach (var form in forms)
+        {
+            var inventory = Inventory.Empty();
+            Assert.True(inventory.Add(form.Id));
+            var made = Assert.Single(inventory.ToolEntries());
+            var stack = inventory.GetToolStack(made.InstanceId)!;
+            Assert.Equal(form.CrucibleCapacityMl, stack.Get<CrucibleComponent>().MoltenMl);
+            Assert.Contains(stack.Get<CrucibleComponent>().MostMoltenMaterial, ItemRegistry.ById[form.VesselEmptyFormId].LiquidForms.Keys);
+
+            stack.Set(default(CrucibleComponent));
+            var loaded = InventorySaveCodec.ImportInstance(1, InventorySaveCodec.ExportInstance(stack, [])!, []);
+            Assert.Equal(form.VesselEmptyFormId, loaded!.DefinitionId);
+        }
+    }
+
     [Fact]
     public void TheWoodenBucketTakesMilkAloneOfThem()
     {

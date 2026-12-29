@@ -43,7 +43,7 @@ public static class ItemTooltip
         if (LanternState.IsLantern(id)) return LanternState.Of(stack)?.Fraction ?? 0f;
         if (BatteryCharges.ProfileOf(id) is { } battery) return BatteryCharges.Of(stack) / battery.Capacity;
         if (ItemRegistry.TryGet(id) is not { CrucibleCapacityMl: > 0 } vessel) return null;
-        var contents = stack?.Get<CrucibleComponent>() ?? default;
+        var contents = stack?.Get<CrucibleComponent>() ?? LiquidVessels.FreshContents(vessel);
         return MathUtils.Clamp01(contents.TotalMl / (float)vessel.CrucibleCapacityMl);
     }
 
@@ -95,7 +95,7 @@ public static class ItemTooltip
         }
         if (item.FuelSeconds > 0) lines.Add($"Fuel {item.FuelSeconds:0.#} s");
         if (item.CrucibleCapacityMl > 0)
-            AddCrucibleLines(lines, item.CrucibleCapacityMl, stack?.Get<CrucibleComponent>() ?? default);
+            AddCrucibleLines(lines, item.CrucibleCapacityMl, stack?.Get<CrucibleComponent>() ?? LiquidVessels.FreshContents(item));
         // A hot metal's own description says it already
         if (!HotMetals.IsHot(id) && HotCarry.IsHot(id, stack)) lines.Add(HotCarry.BurnLine);
         if (item is StaffItem staff)

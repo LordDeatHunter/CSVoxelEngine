@@ -89,6 +89,13 @@ public static class LiquidVessels
         inventory.MorphTool(stack.InstanceId, stack.Item.VesselEmptyFormId);
     }
 
+    /// <summary>What a new <paramref name="item"/> holds: a vessel that is a filled form of another (it has an
+    /// <c>emptyForm</c>, a latex bucket) comes full of its own liquid, every other vessel (a crucible) empty.</summary>
+    public static CrucibleComponent FreshContents(Item item) =>
+        item is { VesselEmptyFormId: not 0, VesselLiquidId: not 0, CrucibleCapacityMl: > 0 }
+            ? new CrucibleComponent(item.VesselLiquidId, item.CrucibleCapacityMl, 0)
+            : default;
+
     /// <summary>What <paramref name="empty"/> turns into when a whole container of <paramref name="liquid"/> is drawn with it
     /// (an iron bucket's creosote bucket, <see cref="Item.LiquidEmptiedId"/>), or null when it takes none.</summary>
     public static Item? FilledWith(Item empty, byte liquid)

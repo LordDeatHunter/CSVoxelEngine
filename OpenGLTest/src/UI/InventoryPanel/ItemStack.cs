@@ -66,6 +66,7 @@ public sealed class ItemStack
         if (item.MaxDurability > 0)
             Set(new DurabilityComponent(item.MaxDurability, item.MaxDurability));
         if (LanternState.IsLantern(item.Id)) Set(new LanternComponent(new LanternState()));
+        if (LiquidVessels.FreshContents(item) is { IsEmpty: false } contents) Set(contents);
         Set(new CooldownComponent(0));
         Set(new DisplayNameComponent(null));
     }

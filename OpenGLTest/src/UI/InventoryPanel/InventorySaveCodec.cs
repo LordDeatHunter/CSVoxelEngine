@@ -168,7 +168,13 @@ public static class InventorySaveCodec
             stack.Set(new DurabilityComponent(Math.Clamp(usesLeft, 0, item.MaxDurability),
                 item.MaxDurability));
         if (item.CrucibleCapacityMl > 0 && tool.Crucible is { } crucible)
-            stack.Set(CrucibleSaveCodec.Import(crucible, item.CrucibleCapacityMl, dropped));
+        {
+            var contents = CrucibleSaveCodec.Import(crucible, item.CrucibleCapacityMl, dropped);
+            stack.Set(contents);
+            // A filled form saved with nothing in it is its empty container
+            if (contents.IsEmpty && item.VesselEmptyFormId != 0 && ItemRegistry.TryGet(item.VesselEmptyFormId) is { } emptied)
+                stack.SetItem(emptied);
+        }
         if (item is StaffItem staffItem && tool.Staff is { } staffData)
         {
             RestoreStaff(stack, staffItem, staffData, tool.Name, dropped);
