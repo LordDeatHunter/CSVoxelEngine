@@ -27,9 +27,8 @@ public static class StationBars
         var max = stackMax >= 2 ? stackMax : 4;
         var branches = BranchPileGenerator.CountWithState(state, max);
         // An unlit pile shows how many sticks it holds toward a full fire
-        if (campfires.BurnLeftAt(x, y, z) is not { } left)
+        if (campfires.FuelSecondsAt(x, y, z, branches) is not { } seconds)
             return [new StationBar($"Sticks {branches}/{max}", branches / (float)max, StationBarKind.Fuel)];
-        var seconds = (branches - 1) * CampfireManager.BurnSeconds + left;
         var bars = new List<StationBar>
         {
             new($"Fuel {Clock(seconds)}", seconds / (max * CampfireManager.BurnSeconds), StationBarKind.Fuel),

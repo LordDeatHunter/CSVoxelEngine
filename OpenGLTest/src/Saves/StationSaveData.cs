@@ -466,7 +466,23 @@ public sealed class StationSaveData
         public int[]? Cell { get; set; }
         public bool Lit { get; set; }
         public float BurnLeft { get; set; }
+
+        /// <summary>The sticks the burning pile holds (0 in an older save: read off the cell).</summary>
+        public int Sticks { get; set; }
+
+        /// <summary>The sticks under the burning one that have burned already.</summary>
+        public List<ScorchedStickData>? Covered { get; set; }
+
+        /// <summary>The burnt-through stick falling apart, whose ash is still to come.</summary>
+        public ScorchedStickData? Crumbling { get; set; }
         public List<CookSlotData>? Slots { get; set; }
+    }
+
+    /// <summary>One stick of a campfire by its index from the floor, and the seconds it has left.</summary>
+    public sealed class ScorchedStickData
+    {
+        public int Stick { get; set; }
+        public float BurnLeft { get; set; }
     }
 
     public sealed class CookSlotData

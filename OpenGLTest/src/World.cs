@@ -1748,6 +1748,7 @@ public class World
         _leaves.Update((float)deltaTime, Camera.RenderEye, _chunkManager, windTime: LightingTime);
         _debris.Update((float)deltaTime, _chunkManager);
         Crumbles.Update((float)deltaTime);
+        _campfires.Animate((float)deltaTime);
         _querns.Animate((float)deltaTime);
         // A mirrored pour fills on between station snapshots
         _casting.AnimateMirrors((float)deltaTime);

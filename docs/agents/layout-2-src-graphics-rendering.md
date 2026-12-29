@@ -1116,6 +1116,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         PlayerPasses.cs        # the player body, held item and remote players (RenderPlayer, RenderHeldItem, RenderRemotePlayers),
                                #   the player rig and its meshes; the held sprite through HeldItemPose and DrawItemSprite,
                                #   and the assumed blade (SliceTrailSystem.AssumedBlade) while a remote player swings
+        CharredStickPass.cs    # the campfires' charred sticks and the pieces a burnt-through one crumbles into
         DryingRackPass.cs      # what hangs on a drying rack: the pieces, the cheese's rope sling, the crumbs of salt
         SmithingPasses.cs      # the works' draws: a bloomery's charge in the throat, fuel bed, blooms and
                                #   heat glow (BloomeryLayout), the stack and waiting results on a work station (anvil,

@@ -487,6 +487,7 @@ OpenGLTest/
       ShrapnelConfig.cs        # the bone shrapnel: the charm's weaker default burst, the factor a worn charm raises a
                                #   blade's own by, the fragments' life, speed, gravity and launch spread, the live cap
       SimulationConfig.cs      # fluid tick, tree felling, reactive growth, leaf decay, ash, saplings, the heatsWater reach limit
+      CampfireConfig.cs        # how a campfire's burning stick chars and crumbles
       KilnConfig.cs            # the kiln's share of a campfire's cooking time
       SignConfig.cs            # signs: lines, characters, the most kept, how far and how big the writing draws
       SkyIslandBodyConfig.cs   # a Dynamic world's organic sky islands: size tiers, spacing, body noises, keels, pockets, lakes, caches

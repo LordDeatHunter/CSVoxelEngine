@@ -114,7 +114,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   bills each hit through MobStrikes, and appends them to the frame's projectile draw
       AlloyRules.cs            # GL-free vessel rules: which metals may share a vessel (CanMix: one in a crucible, any in a
                                #   smeltery), which melts next (NextToMelt), molten full sets -> the alloy, most sets first (Resolve)
-      CampfireManager.cs       # block-entity registry for campfires: lit branch piles with a per-branch burn timer
+      CampfireManager.cs       # block-entity registry for campfires: lit branch piles with a per-branch burn timer,
+                               #   and the burnt branches crumbling into ash
       Milking/                 # milking an animal, namespace VoxelEngine.Simulation.Milking (see "Milking" in entities.md)
         MilkingManager.cs      # the running milkings: a held bucket fills from the animal while the aim stays on it
         MilkInteraction.cs     # the bucket's right-click: starts one, wrongs a wild animal or shows one warning
@@ -210,7 +211,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   extinguish, the fire tick, journal, snapshot, mirror), BurningCell, FireChange and FireEnd (one
                                #   start or end), FireRules (reach, spread and douse chances, rain, wetness, GL-free), IFireHost and
                                #   WorldFireHost (burn a block away through the break path, ash or spilled loot, prime TNT),
-                               #   FireSaves (the stations-file form)
+                               #   FireSaves (the stations-file form); BurningPile (a lit branch pile's sticks and their burn times)
       Ingots/                  # IngotPileManager: the mixed ingots resting in each ingot pile cell (add, spill, stale sweep, save, snapshot),
                                #   GeneratedIngotPiles (fills the piles worldgen placed, near a player)
       Signs/                   # what is written on signs: SignManager (write, forget, save, the client's mirror), SignText (the

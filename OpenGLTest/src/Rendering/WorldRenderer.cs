@@ -326,6 +326,7 @@ internal sealed class WorldRenderer
         renderManager.Objects.RenderThrown(Camera, _projectiles);
         renderManager.Players.RenderLures(Camera, _world.Lures);
         renderManager.Objects.RenderTempWebs(Camera, _world.TempWebs.Visible);
+        renderManager.Stations.CharredSticks.Render(Camera, _campfires);
         renderManager.Stations.RenderCampfireCooking(Camera, _campfires);
         renderManager.Stations.RenderQuerns(Camera, _querns);
         renderManager.Stations.PowerParts.Render(Camera, PartScene);

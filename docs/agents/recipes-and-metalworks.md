@@ -121,6 +121,14 @@ grippy gloves); it binds the straw mat, and fabric goes into the low table, the 
 `bandage_from_fabric` (five from one, against four by hand from the cotton in it and six from a cutter).
 `SpinningAndWeavingTests`; `visual-examples/cotton-yarn.json`.
 
+**A campfire's sticks** (`CampfireManager`, tuning `CampfireConfig`): the top stick of a lit pile burns for `BurnSeconds`,
+charring from bark to black as it goes. Burnt through, it leaves the cell at once and crumbles for `CrumbleSeconds`; its ash
+drops when that ends (the last stick's too, though its fire is out by then). A stick laid on a burning pile burns first, and the
+one it covers keeps its time and its char until it is the top again (`Simulation/Fire/BurningPile`). `CharredStickPass` draws the
+char as a skin over the sticks the chunk meshes, so a burning fire never remeshes, and the falling pieces as a pure function of the
+crumble's progress. The sticks and the crumble are saved, and are in the station snapshot since version 276; a client only runs the
+crumble on between snapshots (`CampfireManager.Animate`). `CampfireCookingTests`; `visual-examples/campfire-char.json`.
+
 Campfire recipes in
 `recipes/cook/<name>.json` as `{ "input", "result", "count", "cookSeconds" }`
 (`CookRecipeDefinition.cs` -> `CookRecipe`, one recipe per input, enforced) and quern recipes in

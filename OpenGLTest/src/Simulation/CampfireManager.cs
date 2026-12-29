@@ -7,6 +7,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Fire;
 using VoxelEngine.WorldGen.Features;
 
 namespace VoxelEngine.Simulation;
@@ -15,9 +16,10 @@ namespace VoxelEngine.Simulation;
 /// Block-entity registry for campfires: lit branch piles with a per-branch burn timer.
 /// A max-count branch pile is the unlit firepit; igniting it adds an entry here (the
 /// "fire" toggle) without touching block ids or the state byte, so meshing is unaffected.
-/// Every <see cref="BurnSeconds"/> the fire consumes one branch and pops ash, staying lit
-/// until the last branch burns out (which clears the block). A burning pile can be fed
-/// back up with branches while it still has at least one left.
+/// Every <see cref="BurnSeconds"/> the fire consumes its top branch, which has charred black by then, staying lit
+/// until the last branch burns out (which clears the block). The burnt branch crumbles for
+/// <see cref="CampfireConfig.CrumbleSeconds"/> and then leaves its ash. A burning pile can be fed
+/// back up with branches while it still has at least one left (<see cref="BurningPile"/>).
 /// Main thread only, like the other managers.
 /// </summary>
 public sealed class CampfireManager : IBurningCells
@@ -45,7 +47,14 @@ public sealed class CampfireManager : IBurningCells
         public bool IsDone;
     }
 
-    private readonly Dictionary<(int X, int Y, int Z), float> _lit = new();
+    // More sticks than any pile holds, for what a frame or a save may name
+    private const int MaxSticks = 16;
+
+    private readonly record struct Crumble(int Stick, float Left);
+
+    private readonly Dictionary<(int X, int Y, int Z), BurningPile> _lit = new();
+    // The burnt-through sticks falling apart, already out of their piles' cells
+    private readonly Dictionary<(int X, int Y, int Z), Crumble> _crumbling = new();
     private readonly Dictionary<(int X, int Y, int Z), List<CookSlot>> _cooking = new();
     private readonly List<(int X, int Y, int Z)> _scratch = new();
     private readonly List<(int X, int Y, int Z)> _stale = new();
@@ -58,8 +67,34 @@ public sealed class CampfireManager : IBurningCells
 
     public bool IsLit(int x, int y, int z) => _lit.ContainsKey((x, y, z));
 
-    /// <summary>Seconds left on the branch burning in the pile at a cell, or null when it is not lit.</summary>
-    public float? BurnLeftAt(int x, int y, int z) => _lit.TryGetValue((x, y, z), out var left) ? left : null;
+    /// <summary>Seconds the pile of <paramref name="branches"/> branches at a cell still burns, or null when it is not lit.</summary>
+    public float? FuelSecondsAt(int x, int y, int z, int branches) =>
+        _lit.TryGetValue((x, y, z), out var pile) ? pile.SecondsLeft(branches) : null;
+
+    /// <summary>Whether <see cref="CharredView"/> or <see cref="CrumblingView"/> has anything to show.</summary>
+    public bool HasBurntSticks => _lit.Count > 0 || _crumbling.Count > 0;
+
+    /// <summary>Every stick that has burned and still lies in a lit pile: its index from the floor and how far it is
+    /// charred, 0 fresh .. 1 black.</summary>
+    public IEnumerable<(Vector3 Cell, int Stick, float Charred)> CharredView()
+    {
+        foreach (var (key, pile) in _lit)
+        {
+            if (pile.Sticks == 0) continue;
+            var cell = new Vector3(key.X, key.Y, key.Z);
+            yield return (cell, pile.Sticks - 1, BurningPile.Charred(pile.Left, pile.Full));
+            foreach (var (stick, left, full) in pile.Covered)
+                yield return (cell, stick, BurningPile.Charred(left, full));
+        }
+    }
+
+    /// <summary>Every burnt-through stick falling apart, with its progress 0..1.</summary>
+    public IEnumerable<(Vector3 Cell, int Stick, float Progress)> CrumblingView()
+    {
+        foreach (var (key, crumble) in _crumbling)
+            yield return (new Vector3(key.X, key.Y, key.Z), crumble.Stick,
+                1f - MathUtils.Clamp01(crumble.Left / CampfireConfig.CrumbleSeconds));
+    }
 
     // A resting body's feet can sit a float short of the cell edge they stand on; this much still counts as in the cell
     private const float FeetTolerance = 0.05f;
@@ -96,7 +131,7 @@ public sealed class CampfireManager : IBurningCells
     {
         var key = (x, y, z);
         if (_lit.ContainsKey(key)) return false;
-        _lit[key] = firstBranchSeconds;
+        _lit[key] = new BurningPile(firstBranchSeconds, firstBranchSeconds);
         RefreshCells();
         return true;
     }
@@ -183,23 +218,24 @@ public sealed class CampfireManager : IBurningCells
 
     public void Update(float deltaTime, ChunkManager chunks, DropManager drops)
     {
-        if (deltaTime <= 0f || _lit.Count == 0) return;
+        if (deltaTime <= 0f) return;
+        UpdateCrumbling(deltaTime, chunks, drops);
+        if (_lit.Count == 0) return;
         _scratch.Clear();
         _stale.Clear();
-        foreach (var (key, remaining) in _lit)
+        foreach (var (key, pile) in _lit)
         {
             if (chunks.ChunkAt(key.X, key.Y, key.Z) == null) continue;
-            if (!chunks.TryGetCell(key.X, key.Y, key.Z, out var id, out _)
-                || BlockType.ById[id]?.Renderer != BlockRenderer.BranchPile)
+            if (!chunks.TryGetCell(key.X, key.Y, key.Z, out var id, out var state)
+                || BlockType.ById[id] is not { Renderer: BlockRenderer.BranchPile } type)
             {
                 _stale.Add(key);
                 continue;
             }
-            var left = remaining - deltaTime;
-            if (left <= 0f)
+            pile.Fit(BranchPileGenerator.CountWithState(state, type.StackMax));
+            pile.Left -= deltaTime;
+            if (pile.Left <= 0f)
                 _scratch.Add(key);
-            else
-                _lit[key] = left;
         }
         foreach (var key in _stale)
         {
@@ -212,6 +248,43 @@ public sealed class CampfireManager : IBurningCells
             ProgressCooking(deltaTime);
         if (_scratch.Count > 0 || _stale.Count > 0)
             RefreshCells();
+    }
+
+    /// <summary>A client's crumbling sticks fall on between the server's snapshots, which alone end them.</summary>
+    public void Animate(float deltaTime)
+    {
+        if (_crumbling.Count == 0) return;
+        foreach (var (key, crumble) in _crumbling)
+            _crumbling[key] = crumble with { Left = Math.Max(0f, crumble.Left - deltaTime) };
+    }
+
+    private void UpdateCrumbling(float deltaTime, ChunkManager chunks, DropManager drops)
+    {
+        if (_crumbling.Count == 0) return;
+        foreach (var (key, crumble) in _crumbling)
+        {
+            // Out in unloaded land the ash waits, like the fire
+            if (chunks.ChunkAt(key.X, key.Y, key.Z) == null) continue;
+            var left = crumble.Left - deltaTime;
+            if (left > 0f)
+            {
+                _crumbling[key] = crumble with { Left = left };
+                continue;
+            }
+            _crumbling.Remove(key);
+            DropAsh(key, drops);
+        }
+    }
+
+    private static void DropAsh((int X, int Y, int Z) key, DropManager drops)
+    {
+        try
+        {
+            drops.Spawn(ContentRegistry.RequireItem("ash").Id, new Vector3(key.X, key.Y, key.Z), AshPerExtinguish);
+        }
+        catch (InvalidOperationException)
+        {
+        }
     }
 
     private void ProgressCooking(float deltaTime)
@@ -251,14 +324,14 @@ public sealed class CampfireManager : IBurningCells
     }
 
     /// <summary>
-    /// Burns one branch off a lit pile and pops <see cref="AshPerExtinguish"/> ash. A pile
-    /// with branches left stays lit on a fresh timer; the last branch clears the block and
+    /// Burns the top branch off a lit pile, which starts to crumble into <see cref="AshPerExtinguish"/> ash. A pile
+    /// with branches left stays lit on the next one; the last branch clears the block and
     /// the fire goes out.
     /// </summary>
     private void ConsumeBranch(int x, int y, int z, ChunkManager chunks, DropManager drops)
     {
-        _lit.Remove((x, y, z));
-        if (!chunks.TryGetCell(x, y, z, out var id, out var state)) return;
+        _lit.Remove((x, y, z), out var fire);
+        if (fire == null || !chunks.TryGetCell(x, y, z, out var id, out var state)) return;
         var pile = BlockType.ById[id];
         if (pile == null || pile.Renderer != BlockRenderer.BranchPile) return;
         var count = BranchPileGenerator.CountWithState(state, pile.StackMax);
@@ -268,21 +341,17 @@ public sealed class CampfireManager : IBurningCells
         if (count > 1)
         {
             chunk.SetStateAt(cell, (byte)(count - 1), chunks);
-            _lit[(x, y, z)] = BurnSeconds;
+            fire.Fit(count - 1);
+            _lit[(x, y, z)] = fire;
         }
         else
         {
             chunk.RemoveBlockAt(cell, chunks);
             DropCooking((x, y, z), drops);
         }
-        try
-        {
-            var ash = ContentRegistry.RequireItem("ash").Id;
-            drops.Spawn(ash, cell, AshPerExtinguish);
-        }
-        catch (InvalidOperationException)
-        {
-        }
+        // One long step can burn through a stick while the last one still falls: that one's ash comes now
+        if (_crumbling.ContainsKey((x, y, z))) DropAsh((x, y, z), drops);
+        _crumbling[(x, y, z)] = new Crumble(count - 1, CampfireConfig.CrumbleSeconds);
     }
 
     private void RefreshCells()
@@ -292,22 +361,29 @@ public sealed class CampfireManager : IBurningCells
             _cells.Add(new Vector3(x, y, z));
     }
 
-    /// <summary>Every lit pile and every cooking pile by content name, for <c>stations.json</c>
+    /// <summary>Every lit, crumbling and cooking pile by content name, for <c>stations.json</c>
     /// (at most <see cref="StationNetCodec.MaxEntries"/>). A slot whose item has no save name is skipped.</summary>
     internal List<StationSaveData.CampfireData> Capture()
     {
         var result = new List<StationSaveData.CampfireData>();
         var keys = new HashSet<(int X, int Y, int Z)>(_lit.Keys);
         keys.UnionWith(_cooking.Keys);
+        keys.UnionWith(_crumbling.Keys);
         foreach (var key in keys)
         {
             if (result.Count >= StationNetCodec.MaxEntries) break;
             var data = new StationSaveData.CampfireData
             {
                 Cell = [key.X, key.Y, key.Z],
-                Lit = _lit.TryGetValue(key, out var burn),
-                BurnLeft = burn,
+                Lit = _lit.TryGetValue(key, out var pile),
+                BurnLeft = pile?.Left ?? 0f,
+                Sticks = pile?.Sticks ?? 0,
             };
+            if (pile is { Covered.Count: > 0 })
+                data.Covered = pile.Covered.Select(s => new StationSaveData.ScorchedStickData { Stick = s.Stick, BurnLeft = s.Left })
+                    .ToList();
+            if (_crumbling.TryGetValue(key, out var crumble))
+                data.Crumbling = new StationSaveData.ScorchedStickData { Stick = crumble.Stick, BurnLeft = crumble.Left };
             if (_cooking.TryGetValue(key, out var slots))
             {
                 data.Slots = [];
@@ -346,7 +422,9 @@ public sealed class CampfireManager : IBurningCells
                 continue;
             }
             if (data.Lit && float.IsFinite(data.BurnLeft))
-                _lit[key] = Math.Min(data.BurnLeft, BurnSeconds);
+                _lit[key] = RestorePile(data);
+            if (IsStick(data.Crumbling))
+                _crumbling[key] = new Crumble(data.Crumbling!.Stick, Math.Min(data.Crumbling.BurnLeft, CampfireConfig.CrumbleSeconds));
             var slots = new List<CookSlot>(MaxCookSlots);
             foreach (var s in data.Slots ?? [])
             {
@@ -374,18 +452,53 @@ public sealed class CampfireManager : IBurningCells
         return skipped;
     }
 
-    /// <summary>Writes every lit pile (with its burn timer) and every cooking slot, for the
+    private static BurningPile RestorePile(StationSaveData.CampfireData data)
+    {
+        // A save from before the sticks burned one by one names none: the first tick reads the count off the cell
+        var pile = new BurningPile(Math.Min(data.BurnLeft, BurnSeconds), BurnSeconds)
+        {
+            Sticks = Math.Clamp(data.Sticks, 0, MaxSticks),
+        };
+        foreach (var stick in data.Covered ?? [])
+            if (IsStick(stick) && stick!.Stick < pile.Sticks - 1 && (pile.Covered.Count == 0 || pile.Covered[^1].Stick < stick.Stick))
+                pile.Covered.Add(new BurningPile.Scorched(stick.Stick, Math.Min(stick.BurnLeft, BurnSeconds), BurnSeconds));
+        return pile;
+    }
+
+    private static bool IsStick(StationSaveData.ScorchedStickData? stick) =>
+        stick is { Stick: >= 0 and < MaxSticks } && float.IsFinite(stick.BurnLeft);
+
+    /// <summary>Writes every lit pile (with its sticks' burn timers), every crumbling stick and every cooking slot, for the
     /// station broadcast (<see cref="StationNetCodec"/>).</summary>
     internal void WriteNet(PacketWriter writer)
     {
         // At most what a client accepts (StationNetCodec.MaxEntries)
         var leftLit = Math.Min(_lit.Count, StationNetCodec.MaxEntries);
         writer.Write(leftLit);
-        foreach (var ((x, y, z), left) in _lit)
+        foreach (var ((x, y, z), pile) in _lit)
         {
             if (leftLit-- == 0) break;
             StationNetCodec.WriteCell(writer, x, y, z);
-            writer.Write(left);
+            writer.Write((byte)pile.Sticks);
+            writer.Write(pile.Left);
+            writer.Write(pile.Full);
+            writer.Write((byte)pile.Covered.Count);
+            foreach (var (stick, left, full) in pile.Covered)
+            {
+                writer.Write((byte)stick);
+                writer.Write(left);
+                writer.Write(full);
+            }
+        }
+
+        var leftCrumbling = Math.Min(_crumbling.Count, StationNetCodec.MaxEntries);
+        writer.Write(leftCrumbling);
+        foreach (var ((x, y, z), crumble) in _crumbling)
+        {
+            if (leftCrumbling-- == 0) break;
+            StationNetCodec.WriteCell(writer, x, y, z);
+            writer.Write((byte)crumble.Stick);
+            writer.Write(crumble.Left);
         }
 
         // At most what a client accepts (StationNetCodec.MaxEntries)
@@ -418,7 +531,26 @@ public sealed class CampfireManager : IBurningCells
         for (var i = 0; i < lit; i++)
         {
             var key = StationNetCodec.ReadCell(reader);
-            _lit[key] = StationNetCodec.ReadFinite(reader);
+            var sticks = ReadStick(reader);
+            var pile = new BurningPile(StationNetCodec.ReadFinite(reader), StationNetCodec.ReadFinite(reader)) { Sticks = sticks };
+            var covered = ReadStick(reader);
+            for (var s = 0; s < covered; s++)
+                pile.Covered.Add(new BurningPile.Scorched(ReadStick(reader), StationNetCodec.ReadFinite(reader),
+                    StationNetCodec.ReadFinite(reader)));
+            _lit[key] = pile;
+        }
+
+        var before = new Dictionary<(int X, int Y, int Z), Crumble>(_crumbling);
+        _crumbling.Clear();
+        var crumbling = StationNetCodec.ReadCount(reader);
+        for (var i = 0; i < crumbling; i++)
+        {
+            var key = StationNetCodec.ReadCell(reader);
+            var crumble = new Crumble(ReadStick(reader), StationNetCodec.ReadFinite(reader));
+            // A snapshot a little behind this client's own clock does not throw the pieces back up
+            if (before.TryGetValue(key, out var shown) && shown.Stick == crumble.Stick)
+                crumble = crumble with { Left = Math.Min(crumble.Left, shown.Left) };
+            _crumbling[key] = crumble;
         }
 
         var cooking = StationNetCodec.ReadCount(reader);
@@ -445,5 +577,12 @@ public sealed class CampfireManager : IBurningCells
                 _cooking[key] = slots;
         }
         RefreshCells();
+    }
+
+    private static int ReadStick(PacketReader reader)
+    {
+        var value = reader.ReadByte();
+        if (value > MaxSticks) throw new System.IO.InvalidDataException($"campfire stick {value}");
+        return value;
     }
 }
