@@ -811,7 +811,8 @@ ellipsis and reports it (`FittedBlock.Truncated`) so the caller can show the ful
 (a button's) shrinks then cuts by `TextFit.SingleLine`.
 
 **List-based UIs.** The inventory is a list of shared counts against a count capacity, never a grid of slots (a standing
-rule; the hotbar is the only slot row), and the [E] panel, its craft card, the chest card and the other
+rule; the hotbar is the only slot row): nothing in it has a position, and the player arranges nothing. Its grid view (below) is
+another drawing of that same sorted list, not an exception. The [E] panel, its craft card, the chest card and the other
 list screens are built from one GL-free kit in `UI/Widgets/`: the geometry comes from a layout (`PanelFrameLayout` for
 every panel and card frame, `ListRowLayout` for a list row's accent bar, icon, hotbar chip, fitted name, count, subline
 and any trailing buttons, `TabStripLayout` for a row of equal tabs such as the filter chips and the side panel's pages,
@@ -829,6 +830,17 @@ hit-tests equal draw rects),
 and the look by `visual-examples/inventory-ui.json` at `VOXEL_TIME=147` (see "VOXEL_SCRIPT" in `dev-tools.md`), filmed
 before and after a UI change; a standalone UI preview tool was ruled out in favor of those scenario ops, which use the
 real renderer.
+
+**The inventory's grid view.** Two buttons right of the item search (`InventoryPanelLayout.ViewButton`,
+`IconButtonRenderer.DrawChoice`) switch the [E] panel's list between rows and a grid (`GameSettings.InventoryGrid`, saved with
+the settings; the entry at the top of the view stays there). A `ListShape` (how many entries, rows or cells) goes to every
+`InventoryPanelLayout` question (`EntryAt`, `VisibleRange`, `OffsetToReveal`, the scrollbar), which answers for a grid from
+`InventoryGridLayout`: an index names the same entry in both views, so the order, tabs, search, creative catalog and every click,
+drag and key are one code path. A cell is a hotbar slot (`ItemSlotRenderer`, shared with `HudRenderer.DrawHotbar`) with the icon
+and count, and the row's marks in a small form: the rarity chrome, a chip with the hotbar key or `W` for worn
+(`SlotMarkers.Equipped`), a bow's shots, the durability bar; the name is the tooltip's (`InventoryGridRenderer`). A creative cell has no
+grant buttons: a click grants 1, Shift 10, Ctrl 100 and Delete clears (Delete works over a row too), which its tooltip says. The
+chest card and the recipe list have no grid. `InventoryGridLayoutTests`, `visual-examples/inventory-grid.json` (`VOXEL_TIME=147`).
 
 **Round minimap clip.** `ui-fragment.glsl` drops every fragment outside `uClipCircle` (center x, center y, radius in
 framebuffer pixels, `gl_FragCoord`'s space, y up) when its radius is above 0. `MapRenderer` sets it for the round

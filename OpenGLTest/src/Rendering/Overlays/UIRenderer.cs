@@ -243,6 +243,8 @@ public class UIRenderer : IDisposable
     internal SearchListRenderer SearchLists { get; }
     /// <summary>The small buttons with a glyph instead of a label.</summary>
     internal IconButtonRenderer IconButtons { get; }
+    /// <summary>The item slots of the hotbar and the inventory's grid view.</summary>
+    internal ItemSlotRenderer Slots { get; }
 
     /// <param name="gl">The GL context every UI resource is created on.</param>
     /// <param name="atlasTexture">The block atlas array texture the block icons sample.</param>
@@ -325,6 +327,7 @@ public class UIRenderer : IDisposable
         TextBlocks = new TextBlockRenderer(this);
         SearchLists = new SearchListRenderer(gl, this);
         IconButtons = new IconButtonRenderer(gl, this);
+        Slots = new ItemSlotRenderer(this);
 
         Chrome = new RarityChromeRenderer(this);
         LiquidBars = new LiquidBarRenderer(this);

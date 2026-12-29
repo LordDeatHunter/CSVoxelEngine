@@ -8,6 +8,7 @@ using VoxelEngine.Graphics;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
+using VoxelEngine.Rendering.Overlays.Widgets;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
@@ -70,9 +71,6 @@ internal sealed class HudRenderer : IDisposable
     private const float ToastRowGap = 26f;
     // Smallest width of the Tab player list panel; a long name widens it
     private const float PlayerListWidth = 200f;
-
-    // Fraction of a slot the icon's footprint fills, leaving a margin inside the border
-    private const float IconFill = 0.72f;
 
     // The FPS counter's top-left corner, in pixels; the profiler table starts one line below it
     private const float FpsTop = 10f;
@@ -721,7 +719,7 @@ internal sealed class HudRenderer : IDisposable
             var center = HotbarLayout.SlotCenter(i, screen);
             var selected = i == inventory.SelectedIndex;
 
-            _ui.Bevel.Draw(new UiRect(center, slotSize), selected ? SelectedSlot : HotbarSlot);
+            _ui.Slots.Box(center, selected ? 1f : 0f);
             // A broken tool's slot flashes: a bright panel fading out (HotbarPickupPop.FlashAt)
             var flash = i < Inventory.SlotCount ? pops?.FlashAt(i) ?? 0f : 0f;
             if (flash > 0f)
@@ -735,8 +733,8 @@ internal sealed class HudRenderer : IDisposable
             var id = inventory.IdAt(i);
             if (id == 0) continue;
             var center = HotbarLayout.SlotCenter(i, screen);
-            // The pop marks a pickup; IconFill leaves enough margin for it to stay in the slot
-            var iconSize = SlotSize * IconFill * PopScale(pops, i);
+            // The pop marks a pickup; the icon leaves enough margin for it to stay in the slot
+            var iconSize = ItemSlotRenderer.IconSize * PopScale(pops, i);
             // Items show their flat sprites here like the list rows; blocks keep 3D cubes
             _ui.DrawIdIcon(center, iconSize, id, headingDegrees, timeSeconds,
                 look: FluidLayer.FrameOf(inventory.GetToolStack(inventory.ToolInstanceAt(i))));
@@ -750,7 +748,7 @@ internal sealed class HudRenderer : IDisposable
         {
             var offhandCenter = HotbarLayout.SlotCenter(Inventory.OffhandIndex, screen);
             _ui.DrawRect(offhandCenter, slotSize, DisabledOffhandShade);
-            _ui.DrawIdIcon(offhandCenter, SlotSize * IconFill, mainHand.Id, headingDegrees, timeSeconds,
+            _ui.DrawIdIcon(offhandCenter, ItemSlotRenderer.IconSize, mainHand.Id, headingDegrees, timeSeconds,
                 TwoHandedShadowTint);
         }
 
@@ -761,10 +759,7 @@ internal sealed class HudRenderer : IDisposable
             if (!slot.IsTool) continue;
             var fraction = inventory.ToolDurabilityFraction(slot.ToolInstance);
             if (fraction == null) continue;
-            var slotCenter = HotbarLayout.SlotCenter(i, screen);
-            var center = new Vector2(slotCenter.X,
-                slotCenter.Y + SlotSize * 0.5f - DurabilityPadBottom - DurabilityHeight * 0.5f);
-            _ui.DrawDurabilityBar(center, SlotSize * DurabilityFill, fraction.Value);
+            _ui.Slots.Durability(HotbarLayout.SlotCenter(i, screen), fraction.Value);
         }
 
         // Counts overlay the slot's bottom-right corner, after the icons so text is on top.
@@ -776,24 +771,16 @@ internal sealed class HudRenderer : IDisposable
             {
                 if (inventory.IdAt(i) is var twoHandedId and not 0
                     && ItemRegistry.TryGet(twoHandedId) is { TwoHanded: true })
-                {
-                    var markScale = _ui.CountScale * SlotMarkers.TwoHandedScale;
-                    var markSize = _ui.Font.MeasureSize(TwoHandedMark.AsSpan(), markScale);
-                    _ui.DrawText(TwoHandedMark, SlotMarkers.Origin(HotbarLayout.SlotCenter(i, screen), SlotSize,
-                        SlotMarkers.TwoHanded, markSize), markScale, TwoHandedMarkColor);
-                }
+                    _ui.Slots.Text(HotbarLayout.SlotCenter(i, screen), SlotMarkers.TwoHanded, TwoHandedMark,
+                        _ui.CountScale * SlotMarkers.TwoHandedScale, TwoHandedMarkColor);
             }
 
             for (var i = 0; i <= Inventory.OffhandIndex; i++)
             {
                 if (inventory.IdAt(i) == 0) continue;
-                var text = _ui.TextCache.SlotCount(i, inventory.CountAt(i));
                 // The count pops with its icon, growing out of the slot's corner
-                var countScale = _ui.CountScale * PopScale(pops, i);
-                var size = _ui.Font.MeasureSize(text.AsSpan(), countScale);
-                _ui.DrawText(text,
-                    SlotMarkers.Origin(HotbarLayout.SlotCenter(i, screen), SlotSize, SlotMarkers.Count, size),
-                    countScale, Rgba.White);
+                _ui.Slots.Count(HotbarLayout.SlotCenter(i, screen), _ui.TextCache.SlotCount(i, inventory.CountAt(i)),
+                    PopScale(pops, i));
                 DrawAmmoCounter(inventory, i, screen);
             }
         }
@@ -805,26 +792,8 @@ internal sealed class HudRenderer : IDisposable
     {
         if (ItemRegistry.TryGet(inventory.IdAt(slot))?.Bow is not { } bow) return;
         var ammo = BowShot.AmmoCount(bow, inventory);
-        var text = _ui.TextCache.SlotAmmo(slot, ammo);
-        var size = _ui.Font!.MeasureSize(text.AsSpan(), _ui.CountScale);
-        _ui.DrawText(text,
-            SlotMarkers.Origin(HotbarLayout.SlotCenter(slot, screen), SlotSize, SlotMarkers.Ammo, size),
-            _ui.CountScale, ammo > 0 ? AmmoColor : AmmoEmptyColor);
+        _ui.Slots.Ammo(HotbarLayout.SlotCenter(slot, screen), _ui.TextCache.SlotAmmo(slot, ammo), ammo);
     }
-
-    internal static readonly Rgba AmmoColor = new(120, 220, 255, 255);
-    internal static readonly Rgba AmmoEmptyColor = new(235, 80, 70, 255);
-
-    // A hotbar slot: sunken and see-through; the selected one lighter, rimmed in amber
-    private static readonly BevelStyle HotbarSlot = Bevels.Inset with
-    {
-        FillTop = new Rgba(14, 13, 18, 150), FillBottom = new Rgba(24, 22, 28, 150),
-    };
-    private static readonly BevelStyle SelectedSlot = Bevels.Inset with
-    {
-        FillTop = new Rgba(70, 62, 50, 190), FillBottom = new Rgba(48, 42, 36, 190), Outline = AccentAmber,
-        Light = new Rgba(30, 24, 18), Dark = new Rgba(246, 208, 118),
-    };
 
     // The two-handed mark, the dimming over a disabled offhand slot and the faded held item drawn over it
     private const string TwoHandedMark = "2H";
@@ -853,7 +822,7 @@ internal sealed class HudRenderer : IDisposable
                 : new Vector2(screen.X * 0.5f, screen.Y);
             var progress = PickupFlyIcons.Progress(icon);
             var position = PickupFlyIcons.Arc(start, HotbarLayout.SlotCenter(icon.Slot, screen), progress);
-            _ui.DrawIdIcon(position, SlotSize * IconFill * PickupFlyIcons.ScaleAt(progress), icon.Id,
+            _ui.DrawIdIcon(position, ItemSlotRenderer.IconSize * PickupFlyIcons.ScaleAt(progress), icon.Id,
                 headingDegrees, timeSeconds);
         }
     }
