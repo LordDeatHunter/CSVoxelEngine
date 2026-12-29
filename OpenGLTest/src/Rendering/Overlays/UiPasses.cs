@@ -435,7 +435,7 @@ internal sealed class UiPasses
             _owner.Ui.Quests.Draw(view, log, (float)time);
             _owner.Ui.ClearOverlay();
         }
-        _owner.Ui.Quests.DrawToast(toasts, (float)time);
+        _owner.Ui.Quests.DrawToast(toasts, view.IsOpen && view.Selected != null, (float)time);
         _owner.Ui.End();
         Units.InvalidateTextureUnits();
     }

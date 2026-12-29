@@ -304,7 +304,8 @@ behind, names one item in two ingredients or leaves more than one ingredient a c
   `Update` does the same for a cell a blast cleared. An empty site leaves nothing.
 - **Look** (`Rendering/Actors/BuildingSitePass`, `Geometry/SitePartGeometry`): the finished block's own baked model is cut level at
   the height the building has reached, never modeled again. The share of its height that is solid is the share of all units of
-  its parts that are in, so a site missing anything has a ghost on top, and the ghost is a see-through blueprint blue
+  its parts that are in, so a site missing anything has a ghost on top, and the ghost is a see-through verdigris
+  shaded by the texture's brightness alone, so it stays one hue over any material and a block's pattern still reads
   (`GhostSweepStyle.Unbuilt`, `HudConfig.Unbuilt*`; the guide's ghosts stay pale). A box the cut goes through is capped. The part
   with a choice is a level band across the cut: what is in of it lies at the foot of the model, what is missing at the foot of the
   ghost, both in the member's texture, so another member in hand shows on the ghost. A new machine needs only the flag.
