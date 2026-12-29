@@ -7,16 +7,16 @@ using VoxelEngine.Graphics;
 
 namespace VoxelEngine.Rendering.Geometry;
 
-/// <summary>What one building site looks like: the machine, the state it will stand in, which of its parts are in (a bit
-/// each) and what its one part with a choice shows as (a block or item id, 0 for the machine's own texture).</summary>
-internal readonly record struct SiteLook(CraftingRecipe Recipe, byte State, uint Filled, ushort Choice);
+/// <summary>What one building site looks like: the machine, the state it will stand in, how many units of its parts are
+/// in, and for its one part with a choice what it shows as (a block or item id, 0 for the machine's own texture) and how
+/// many units of that are in.</summary>
+internal readonly record struct SiteLook(CraftingRecipe Recipe, byte State, int Units, ushort Choice, int ChoiceUnits);
 
 /// <summary>
-/// Cuts a machine's model into the parts it is built from, GL-free: the quads of the parts that are in, to draw solid, and
-/// those still missing, to draw see-through. A recipe whose ingredients say which textures of the model they are
-/// (<see cref="CraftingRecipe.Ingredient.Shows"/>) is cut by texture; any other (a plain cube of one texture) into level
-/// slices of equal height, one per ingredient with the last at the bottom. The part with a choice wears the texture of
-/// the block chosen for it.
+/// Cuts a machine's model at the height the building has reached, GL-free: the quads below it, to draw solid, and those
+/// above, to draw see-through. The share of the model's height that is solid is the share of all units of its parts that
+/// are in, so a site missing anything has a ghost on top. The part with a choice is a level band across the cut, in the
+/// texture of the block chosen for it: what of it is in at the foot of the model, what is missing at the foot of the ghost.
 /// </summary>
 internal static class SitePartGeometry
 {
@@ -27,39 +27,67 @@ internal static class SitePartGeometry
         List<BakedQuad> solid = [], missing = [];
         var type = BlockType.ById[look.Recipe.ResultId]!;
         if (type.ModelForState(look.State)?.Emptied() is not { } model) return (solid, missing);
-        var parts = look.Recipe.Ingredients;
-        if (Array.Exists(parts, p => p.Shows != null))
+        var (total, choiceNeed) = (0, 0);
+        foreach (var part in look.Recipe.Ingredients)
         {
+            total += part.Count;
+            if (part.HasAlternatives) choiceNeed = part.Count;
+        }
+        var (foot, head) = (float.MaxValue, float.MinValue);
+        foreach (var quad in model.Quads)
+        foreach (var p in quad.Positions)
+            (foot, head) = (MathF.Min(foot, p.Y), MathF.Max(head, p.Y));
+        float Height(int units) => foot + (head - foot) * units / total;
+
+        var cut = Height(look.Units);
+        var choiceMissing = choiceNeed - look.ChoiceUnits;
+        // Bottom up: the choice that is in, the rest that is in, the choice still missing, the rest still missing
+        Span<(int From, int To, bool Chosen)> bands =
+        [
+            (0, look.ChoiceUnits, true), (look.ChoiceUnits, look.Units, false),
+            (look.Units, look.Units + choiceMissing, true), (look.Units + choiceMissing, total, false),
+        ];
+        foreach (var (from, to, chosen) in bands)
+        {
+            if (to <= from) continue;
+            var (low, high, isIn) = (Height(from), Height(to), to <= look.Units);
             foreach (var quad in model.Quads)
-            {
-                var part = Array.FindIndex(parts, p => p.Shows != null && Array.IndexOf(p.Shows, TextureAtlas.TileNames[quad.Tile]) >= 0);
-                (part >= 0 && IsIn(look, part) ? solid : missing).Add(part >= 0 ? Worn(look, part, quad) : quad);
-            }
-            return (solid, missing);
+                if (Slice(quad, low, high) is { } slice)
+                    (isIn ? solid : missing).Add(chosen ? Worn(look, slice) : slice);
         }
 
-        for (var part = 0; part < parts.Length; part++)
-        {
-            var low = (parts.Length - 1 - part) / (float)parts.Length;
-            var high = (parts.Length - part) / (float)parts.Length;
-            var isIn = IsIn(look, part);
-            foreach (var quad in model.Quads)
-            {
-                if (Slice(quad, low, high) is { } slice) (isIn ? solid : missing).Add(Worn(look, part, slice));
-                // A slice that is in shows its cut face where its neighbor is still missing
-                if (!isIn) continue;
-                if (quad.Face == 4 && part > 0 && !IsIn(look, part - 1)) solid.Add(Worn(look, part, AtHeight(quad, high)));
-                if (quad.Face == 5 && part < parts.Length - 1 && !IsIn(look, part + 1)) solid.Add(Worn(look, part, AtHeight(quad, low)));
-            }
-        }
+        // A box the cut goes through is closed there, so what is in does not look hollow
+        if (look.Units == 0) return (solid, missing);
+        var capChosen = look.Units == look.ChoiceUnits;
+        foreach (var quad in model.Quads)
+            if (quad.Face == 4 && IsCutThrough(model.Quads, quad, cut))
+                solid.Add(capChosen ? Worn(look, AtHeight(quad, cut)) : AtHeight(quad, cut));
         return (solid, missing);
     }
 
-    private static bool IsIn(in SiteLook look, int part) => (look.Filled >> part & 1) != 0;
+    // Whether a top face belongs to a box standing across the cut: one of the box's sides hangs from its edge below it
+    private static bool IsCutThrough(BakedQuad[] quads, BakedQuad top, float cut)
+    {
+        var y = top.Positions[0].Y;
+        if (y <= cut + Epsilon) return false;
+        foreach (var side in quads)
+        {
+            if (side.Face >= 4) continue;
+            var (low, high, onTop) = (float.MaxValue, float.MinValue, 0);
+            foreach (var p in side.Positions)
+            {
+                (low, high) = (MathF.Min(low, p.Y), MathF.Max(high, p.Y));
+                foreach (var corner in top.Positions)
+                    if (Vector3.DistanceSquared(p, corner) < Epsilon * Epsilon) onTop++;
+            }
+            if (onTop >= 2 && low < cut - Epsilon && high <= y + Epsilon) return true;
+        }
+        return false;
+    }
 
     // A quad of the part with a choice in the texture of the block chosen
-    private static BakedQuad Worn(in SiteLook look, int part, BakedQuad quad) =>
-        look.Recipe.Ingredients[part].HasAlternatives && look.Choice != 0 && BlockType.ById[look.Choice] is { FaceTiles.Length: 6 } chosen
+    private static BakedQuad Worn(in SiteLook look, BakedQuad quad) =>
+        look.Choice != 0 && BlockType.ById[look.Choice] is { FaceTiles.Length: 6 } chosen
             ? quad with { Tile = chosen.FaceTiles[quad.Face] }
             : quad;
 

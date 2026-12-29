@@ -131,7 +131,7 @@ public sealed class MainMenuView
 
     /// <summary>
     /// Raw scroll of the worlds list in canvas units; draw and hit-test clamp it on read with
-    /// that frame's row count (<see cref="MainMenuLayout.ClampedOffset"/>), as the inventory does.
+    /// that frame's row count (<see cref="MenuListLayout.Scroll"/>), as the inventory does.
     /// </summary>
     public float ScrollOffset { get; set; }
 
@@ -201,7 +201,7 @@ public sealed class MainMenuView
     /// </summary>
     public string? Notice { get; set; }
 
-    /// <summary>The snapshot the menu draws behind its cards (<see cref="WorldBackdrop.Latest"/>); null draws the sky.</summary>
+    /// <summary>The snapshot the menu draws behind its cards (<see cref="WorldBackdrop.Latest"/>); null draws the look's floor.</summary>
     public string? BackdropPath { get; set; }
 
     /// <summary>True once PLAY and CREATE are refused for the rest of the process (seed locked).</summary>

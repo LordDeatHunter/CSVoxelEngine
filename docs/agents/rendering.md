@@ -779,15 +779,16 @@ stamina and exhausted-stamina ones. `visual-examples/stamina.json` (`VOXEL_TIME=
 palette and `BevelStyle`s of everything drawn without a sprite. `UiTheme.Look` is the one in use (`UiLook.Bronze`, cast bronze)
 and `UiTheme` hands its colors to every screen; the signal colors (`AccentAmber`, `ReadyGreen`, `DangerRed`) are the theme's own.
 A new look is a new sheet with the same pieces at the same places (`SkinSheet`; `tools/generate-ui-look-art.py` draws
-`assets/textures/ui/looks/bronze.png`) and a new `UiLook`. Both kinds of box are one quad of the ui program over the same 0..1
+`assets/textures/ui/looks/bronze.png` and `bronze-title.png`) and a new `UiLook`. Both kinds of box are one quad of the ui program over the same 0..1
 unit-square `fTexCoord` as the chrome, and both set `uBevel` back to 0 right after.
 A **piece** (`uBevel` 2, `SkinRenderer`: `uSkinSlice`, `uSkinFrom`, `uSkinAccent`) is a nine-slice of the sheet: art pixels of
 `Bevel.PixelSize` canvas units are counted in from the nearer edge inside a corner and repeat between the corners, so no pixel is
 ever stretched; two pieces of one size blend (a plate lighting up) and an accent colors the rim and tints the face. The pieces are the big
 frame with its corner bosses (`Bevel.Panel`, `DrawPanelFrame`; it reaches `SkinSheet.FrameOutset` out of the panel's box and its bosses
 `FrameRoom` further, so neighboring panels keep that much apart, and a wide one carries two sprues), the slim frame of popups, notices, the
-square minimap and DevStudio's panels (`SlimPanel`), the plates (rest, hover, polished, pressed, and the empty mold of a disabled button)
-and the item slot.
+square minimap and DevStudio's panels (`SlimPanel`), the plates (rest, hover, polished, pressed, and the empty mold of a disabled button),
+the item slot, and the main menu's taller entry plates, stem, branch, boss and running metal. `Floor` is the frame's middle alone, to
+pave a whole screen with. The game's name is a picture beside the sheet (`UiLook.Title`).
 **One outline per slot** (the user's rule): a slot is a dark well in one thin edge, on the bare background, with no rail or frame around the
 hotbar or the offhand; the selected slot's stronger edge, and in the grid a rarity's rim, take the thin one's place (`ItemSlotRenderer`
 draws both the hotbar's slots and the grid's cells). A marked field, tile or equipment slot is
@@ -797,7 +798,7 @@ colors) is a card, well, field, tooltip, knob or bar: a dark outline, a light ba
 and right and the fill's vertical gradient, crisp at any size; a corner's distance is the sum of its two edges' (an L1 staircase), which
 cuts the corners by `Chamfer` pixels. A sunken box is the same with its band colors swapped.
 `BevelRenderer` (`Ui.Bevel`) composes the widgets from both. What is picked (a tab, a page button, a toggle that is on: `Tab`, `Chip`) is a
-polished plate lettered in `PlateInk`; an unpicked tab is bare lettering. A button eases toward its hover plate over
+polished plate lettered in `PlateInk`, and so is the one button a page is there for (`MainButton`: CREATE, SAVE); an unpicked tab is bare lettering. A button eases toward its hover plate over
 `UiConfig.HoverEaseSeconds` (`HoverTweens`, keyed by the button's rect) and sinks by `UiConfig.PressDepth` while the left button is held
 over it (`UIRenderer.PointerDown`); its accent (green confirm, red delete, amber to stand out) colors the rim. List rows have no box: a
 `RowRule` line under each, a fill and a bright top line under the pointer or when picked, and an accent bar only for a status. The other shared widgets are a dialog (a dim over the screen and a panel), a sunken tile (a rune, a

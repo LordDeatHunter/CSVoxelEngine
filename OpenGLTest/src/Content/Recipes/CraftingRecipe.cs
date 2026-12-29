@@ -66,10 +66,6 @@ public sealed class CraftingRecipe
     public readonly record struct Ingredient(ushort Id, int Count, string? Tag = null, ushort[]? MemberIds = null,
         int Wear = 0)
     {
-        /// <summary>The textures of the result's model this ingredient is while the result is being built
-        /// (<see cref="BuiltAtSite"/>), or null.</summary>
-        public string[]? Shows { get; init; }
-
         /// <summary>Whether the ingredient is a tool the craft wears instead of consuming.</summary>
         public bool IsTool => Wear > 0;
 

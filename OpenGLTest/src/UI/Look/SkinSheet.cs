@@ -29,6 +29,21 @@ public static class SkinSheet
     public static readonly SkinPiece PlatePressed = new(128, 184, 128, 44, 6);
     public static readonly SkinPiece Mold = new(0, 228, 128, 44, 6);
 
+    /// <summary>A main menu entry's taller plate, at rest and lit under the pointer.</summary>
+    public static readonly SkinPiece EntryPlate = new(0, 272, 128, 62, 6);
+    public static readonly SkinPiece EntryPlateLit = new(128, 272, 128, 62, 6);
+
+    /// <summary>The bars the main menu's entries hang on: the upright stem, the branch to an entry's plate and the boss where
+    /// they meet, each drawn at the sheet's thickness; and the metal that runs through the first two.</summary>
+    public static readonly SkinPiece Stem = new(212, 42, 18, 62, 8);
+    public static readonly SkinPiece StemMetal = new(232, 42, 10, 58, 4);
+    public static readonly SkinPiece Branch = new(128, 228, 62, 20, 8);
+    public static readonly SkinPiece BranchMetal = new(192, 228, 58, 10, 4);
+    public static readonly SkinPiece Joint = new(128, 250, 16, 16, 7);
+
+    /// <summary>The big frame's floor alone, from the middle of its piece: what a whole screen can be paved with.</summary>
+    public static readonly SkinPiece Floor = new(24, 24, 92, 92, 0);
+
     /// <summary>How far a big frame reaches out of its panel's box and into it, in canvas units.</summary>
     public const float FrameOutset = 18f;
     public const float FrameInset = 10f;

@@ -85,7 +85,7 @@ internal sealed class GhostBlocks(GL gl, RenderManager owner) : IDisposable
         var viewProj = camera.GetViewProjection();
         var model = Matrix4x4.CreateTranslation(_origin);
         if (!new Frustum(viewProj).MayDraw(model, _mesh.BoundsMin, _mesh.BoundsMax)) return;
-        GhostSweeps.Draw(gl, owner, _mesh, model, viewProj, Light());
+        GhostSweeps.Draw(gl, owner, _mesh, model, viewProj, Light(), GhostSweepStyle.Wanted);
     }
 
     // One light for all of them: the brightest any of their cells has, and never less than the floor

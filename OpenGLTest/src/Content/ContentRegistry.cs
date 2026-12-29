@@ -484,7 +484,6 @@ public static class ContentRegistry
         TileMaterials.Build(TextureAtlas.LayerCount, BlockType.Types.Values);
 
         ModelBakeSteps.SelfCheckBuiltInParents();
-        RecipeLoader.ValidateShown(Recipes);
     }
 
     /// <summary>

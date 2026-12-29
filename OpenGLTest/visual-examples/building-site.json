@@ -1,8 +1,9 @@
 {
   // Building sites (recipes-and-metalworks.md, "Building sites"): run with VOXEL_SCRIPT=visual-examples/building-site.json
   // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/building-site/. In survival on flat grass: a sawmill's ghost
-  // ("ghost"), its empty site ("empty"), half its parts in ("half": the parts in are solid, the sign counts the rest) and the
-  // finished machine ("done"); then a stamp mill frame filled with one cobblestone ("cobble"), another in hand shown on the
+  // ("ghost"), its empty site ("empty"), half its parts in ("half": solid up to the share of
+  // parts that are in, blue ghost above; the sign counts the rest), everything but 50 of its 80 plates ("short": still plainly
+  // unfinished) and the finished machine ("done"); then a stamp mill frame filled with one cobblestone ("cobble"), another in hand shown on the
   // ghost and the sign ("offer") and swapped in ("swapped"), and the crafting list with the rows built in the world ("list").
   "testWorld": { "floor": { "top": 20 } },
   "steps": [
@@ -28,6 +29,10 @@
     {"op": "screenshot", "name": "half"},
     {"op": "give", "block": "item/steel_saw_blade", "count": 2},
     {"op": "give", "block": "item/bronze_gear", "count": 8},
+    {"op": "wait", "seconds": 0.3},
+    {"op": "place"},
+    {"op": "wait", "seconds": 0.8},
+    {"op": "screenshot", "name": "short"},
     {"op": "give", "block": "item/steel_plate", "count": 50},
     {"op": "wait", "seconds": 0.3},
     {"op": "place"},
