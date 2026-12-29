@@ -813,13 +813,10 @@ leaves); how strongly each glows is the block's `emissive` JSON.
   `Boulder_n`, `Thorn_n`, `Seed_n` and `Vine_n` (24 links: three arms of eight), each modeled standing on the origin. The Old
   Bloom's `recover` loop (cowering after a dead heart) is a placeholder nobody has seen in motion yet.
 
-### Minerals (magnetite, charcoal, black powder)
+### Minerals (charcoal, black powder)
 
-- [ ] **Mineral tiles and sprites** — `blocks/stone/magnetite.png`
-  (32x32, opaque, tileable on both axes) and `items/ores/magnetite_pebble.png`,
-  `items/ores/charcoal.png`, `items/ores/black_powder.png` (32x32, one-texel dark colored outline) (an output path as its argument writes a 1x/8x contact sheet). Drawn to final quality
-  but by a script: charcoal must keep reading apart from `items/ores/coal.png` (a brown-gray stick with grain and broken
-  ends, not a black lump). Their blocks and items are added by other changes.
+- [ ] **Mineral sprites** — `items/ores/charcoal.png` and `items/ores/black_powder.png` (32x32, one-texel dark colored outline).
+  Give charcoal a brown-gray stick shape with visible grain and broken ends so it reads apart from `items/ores/coal.png`.
 - [ ] **Nickel and lithium** — `blocks/soil/salt_flat.png`, `blocks/ores/lithium_crust.png` (32x32, opaque, tileable on both axes; the crust's
   model `models/block/lithium_crust.json` crops its tile onto three low slabs) and
   `items/ores/crushed_nickel.png`, `items/ores/lithium_salt.png` (32x32 with a dark outline in their own hue).
