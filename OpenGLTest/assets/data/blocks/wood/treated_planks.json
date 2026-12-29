@@ -3,6 +3,8 @@
   // them. The sleepers under every rail (recipes/rail.json).
   "name": "Treated Planks",
   "description": "Planks soaked in creosote. Fire cannot catch on them, and rails are laid on them.",
+  "edgeSheet": "treated_planks",
+  "spreadRank": 50,
   "model": { "parent": "block/cube_all", "textures": { "all": "treated_planks" } },
   "hardness": 6,
   "sfx": "hit_wood",

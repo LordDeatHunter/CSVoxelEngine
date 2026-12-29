@@ -282,7 +282,7 @@ Distance** option leaves it off far chunks too, and the Fast **Leaves** style ha
 the untinted turfs' blades and sheets are that art in their own colors). A slab or stair of turf has neither blades nor a spread. `visual-examples/grass-skirt.json`.
 
 **Top spread.** A block with an `edgeSheet` (`EdgeSheets`, `BlockType.Spreads`/`SpreadTiles`,
-`ModelBakeSteps.ResolveSpreads`; the turfs, sand, gravel, oak planks, the cobbles and raw stones) creeps onto the tops of the blocks
+`ModelBakeSteps.ResolveSpreads`; the turfs, sand, gravel, the planks, the cobbles and raw stones) creeps onto the tops of the blocks
 beside it at its own height (`TopSpread`). The sheet is one drawing of 3 by 3 tiles seen from above, +X to the right and
 +Z to the top like any up face: the block's top in the middle, the strips that lie along its four edges, and the corners
 for a block that only touches it diagonally. The atlas cuts it into nine consecutive tiles, the middle one under the
@@ -300,8 +300,8 @@ quarters it has texels in (`TextureAtlas.TileQuarters`), as an empty quarter wou
 the sampler repeats it. The overlays are the *spread* part of the mesh (see "Shadow caster range"): a chunk farther than
 `SurfaceShadingConfig.TopSpreadReachBlocks` (96), or than the Leaf Fringe Distance, leaves them off
 (`FringeDistance.SpreadReach`). At 1080p they are plain at 64 blocks and gone past 112.
-`visual-examples/top-spread.json`, `stone-spread.json`. The stones' sheets are grown from their middle tiles by
-`tools/generate-stone-edge-sheets.py`: after redrawing one, run it again.
+`visual-examples/top-spread.json`, `stone-spread.json`. The stones' and planks' sheets (not the hand-drawn cobblestone
+and oak) are grown from their middle tiles by `tools/generate-edge-sheets.py`: after redrawing one, run it again.
 
 **Face clusters: crystals and ore rocks.** A block with a `crystals` or a `rocks` tile (`BlockType.Cluster`, a `ClusterShape`,
 and `ClusterTile`, resolved in `ModelBakeSteps.ResolveClusters`) grows a cluster out of every open face (`FaceCluster`; its

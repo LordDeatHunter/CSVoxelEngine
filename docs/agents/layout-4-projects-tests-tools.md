@@ -258,7 +258,7 @@ tools/                                # asset generators: models, animation clip
   arcana_emblem_brush.py              # the 32x32 brush the aspect icons are drawn with: shapes as texel sets, shading into
                                       #   a fixed ramp, the contour lit on one side
   generate-arcana-aspect-icons.py     # the 27 aspect icons (textures/arcana/aspects/), one small drawn object each, 32x32
-  generate-stone-edge-sheets.py       # the 3x3 edge sheets of the stones and cobbles, grown from their own middle tiles
+  generate-edge-sheets.py             # the 3x3 edge sheets of the stones, cobbles and planks, grown from their own middle tiles
   generate-spell-shapes.py            # the gray shape strips of the spell bodies (textures/arcana/fx/shape_*.png and .json); --check
   generate-arcana-fx.py               # the effect strips and their JSON (textures/arcana/fx/): palettes, gas, gas_top,
                                       #   scan, tip glow; no randomness; --check

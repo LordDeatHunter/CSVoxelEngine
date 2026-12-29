@@ -8,6 +8,7 @@
   //   6, 7 turfs     - grass, sky grass, garden turf, petrified turf, frosted turf: all with hanging blades and a spread
   //   8 covered      - sand bare, under stone, under a slab, under tall grass: the middle two spread nothing
   //   9, 10 distance - about 70 and 130 blocks off, before and past SurfaceShadingConfig.TopSpreadReachBlocks
+  //   11 planks      - the four planks in a lawn, then side by side: of one rank, so they weave
   "testWorld": {
     "floor": { "top": 0, "block": "stone", "fill": "stone", "thickness": 4 },
     "pad": false,
@@ -72,7 +73,20 @@
       { "shape": "box", "block": "sand", "min": [10, 0, 80], "max": [10, 0, 80] },
       { "shape": "box", "block": "cobblestone_slab", "min": [10, 1, 80], "max": [10, 1, 80] },
       { "shape": "box", "block": "sand", "min": [14, 0, 80], "max": [14, 0, 80] },
-      { "shape": "box", "block": "tall_grass", "min": [14, 1, 80], "max": [14, 1, 80] }
+      { "shape": "box", "block": "tall_grass", "min": [14, 1, 80], "max": [14, 1, 80] },
+      { "shape": "box", "block": "grass", "min": [30, 0, 3], "max": [45, 0, 14] },
+      { "shape": "box", "block": "oak_planks", "min": [31, 0, 4], "max": [32, 0, 5] },
+      { "shape": "box", "block": "oak_planks", "min": [30, 0, 9], "max": [33, 0, 11] },
+      { "shape": "box", "block": "treated_planks", "min": [30, 0, 12], "max": [33, 0, 14] },
+      { "shape": "box", "block": "duskfig_planks", "min": [35, 0, 4], "max": [36, 0, 5] },
+      { "shape": "box", "block": "duskfig_planks", "min": [34, 0, 9], "max": [37, 0, 11] },
+      { "shape": "box", "block": "windcedar_planks", "min": [34, 0, 12], "max": [37, 0, 14] },
+      { "shape": "box", "block": "treated_planks", "min": [39, 0, 4], "max": [40, 0, 5] },
+      { "shape": "box", "block": "treated_planks", "min": [38, 0, 9], "max": [41, 0, 11] },
+      { "shape": "box", "block": "oak_planks", "min": [38, 0, 12], "max": [41, 0, 14] },
+      { "shape": "box", "block": "windcedar_planks", "min": [43, 0, 4], "max": [44, 0, 5] },
+      { "shape": "box", "block": "windcedar_planks", "min": [42, 0, 9], "max": [45, 0, 11] },
+      { "shape": "box", "block": "duskfig_planks", "min": [42, 0, 12], "max": [45, 0, 14] }
     ]
   },
   "steps": [
@@ -107,6 +121,9 @@
     { "op": "screenshot", "hideHud": true },
     { "op": "teleport", "pos": [10.5, 40, -125], "yaw": 90, "pitch": -14 },
     { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "hideHud": true },
+    { "op": "teleport", "pos": [38, 7.5, 2.5], "yaw": 90, "pitch": -52 },
+    { "op": "wait", "seconds": 3 },
     { "op": "screenshot", "hideHud": true }
   ]
 }

@@ -1,12 +1,13 @@
-"""Grows the 3x3 edge sheets (blocks' "edgeSheet", see "Top spread" in docs/agents/meshing-and-chunks.md) of the stones and
-cobbles out of their own 32x32 tiles. The middle tile is always kept as it is, so a redrawn one only needs a rerun: save it as
+"""Grows the 3x3 edge sheets (blocks' "edgeSheet", see "Top spread" in docs/agents/meshing-and-chunks.md) of the stones,
+cobbles and planks out of their own 32x32 tiles. The middle tile is always kept as it is, so a redrawn one only needs a rerun: save it as
 a plain 32x32 png or as the middle of the 96x96 sheet.
 
   recolored cobbles  the hand-drawn cobblestone.png sheet, shade for shade; mossy adds moss over the outer stones
   cobbled skystone   the tile repeats, so the stones its edge cuts are whole in the next repeat: those are kept
   raw stones         the repeat broken off along an angular line, the sandstones in ledges along their beds
+  planks             whole boards, each row from joint to joint, with one more row on either side, as oak_planks.png is drawn
 
-Usage: python tools/generate-stone-edge-sheets.py [preview.png]
+Usage: python tools/generate-edge-sheets.py [preview.png]
 """
 import os
 import random
@@ -15,19 +16,20 @@ from collections import Counter
 
 from PIL import Image
 
-STONES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                      "OpenGLTest", "assets", "textures", "blocks", "stone")
+BLOCKS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                      "OpenGLTest", "assets", "textures", "blocks")
 N = 32
 RECOLORED = ["cobbled_sandstone", "cobbled_red_sandstone", "cobbled_basalt", "cobbled_charred_stone",
              "cobbled_frost_stone", "cobbled_hellrock", "mossy_cobblestone"]
 BROKEN = ["stone", "sandstone", "limestone", "frost_stone", "charred_stone", "skystone", "weathered_skystone", "basalt",
           "hellrock", "scorched_hellrock", "overgrown_stone"]
 BEDDED = ["red_sandstone", "orange_sandstone", "dark_red_sandstone", "cream_sandstone"]
+PLANKS = ["duskfig_planks", "treated_planks", "windcedar_planks"]
 CLEAR = (0, 0, 0, 0)
 
 
 def path_of(name):
-    return os.path.join(STONES, name + ".png")
+    return os.path.join(BLOCKS, "wood" if name in PLANKS else "stone", name + ".png")
 
 
 def middle(name):
@@ -100,6 +102,22 @@ def whole_stones(name):
     return out
 
 
+def boards(name):
+    tile = middle(name)
+    dark = min((c for _, c in tile.getcolors()), key=light)
+    seams = [y for y in range(N) if sum(tile.getpixel((x, y)) == dark for x in range(N)) > N * 0.7]
+    assert seams[-1] == N - 1, f"{name}: a row of boards has to end with the tile"
+    sheet, out = repeat(tile), Image.new("RGBA", (3 * N, 3 * N), CLEAR)
+    rows = list(zip([-1] + seams, seams))
+    for top, bottom in [(a - N, b - N) for a, b in rows[-1:]] + rows + [(a + N, b + N) for a, b in rows[:1]]:
+        ys = range(N + top + 1, N + bottom + 1)
+        joint = max(range(N), key=lambda x: sum(sheet.getpixel((x, y)) == dark for y in ys))
+        # The two boards that meet at the joint, whole: the joint's own column closes the right one
+        box = (joint + 1, ys.start, joint + 1 + 2 * N, ys.stop)
+        out.paste(sheet.crop(box), box)
+    return out
+
+
 def angular(rng, low, high):
     """How far the stone reaches past an edge at each of its texels: straight runs between a few corners, some of them
     sheer breaks, ending as it began so a row of blocks joins up."""
@@ -160,13 +178,14 @@ def main():
     sheets = {name: recolored(name) for name in RECOLORED}
     sheets["cobbled_skystone"] = whole_stones("cobbled_skystone")
     sheets |= {name: broken(name, name in BEDDED) for name in BROKEN + BEDDED}
+    sheets |= {name: boards(name) for name in PLANKS}
     for name, sheet in sheets.items():
         assert sheet.crop((N, N, 2 * N, 2 * N)).tobytes() == middle(name).tobytes(), name
         sheet.save(path_of(name))
     if len(sys.argv) > 1:
-        preview = Image.new("RGB", (6 * 260, 4 * 260), (96, 140, 70))
+        preview = Image.new("RGB", (6 * 260, 5 * 260), (96, 140, 70))
         for i, sheet in enumerate(sheets.values()):
-            big = sheet.crop((16, 16, 80, 80)).resize((256, 256), Image.NEAREST)
+            big = sheet.resize((256, 256), Image.NEAREST)
             preview.paste(big, (i % 6 * 260, i // 6 * 260), big)
         preview.save(sys.argv[1])
     print(f"{len(sheets)} sheets")
