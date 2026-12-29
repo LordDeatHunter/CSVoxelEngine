@@ -1242,6 +1242,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   effect icon sprites
         InventoryPanelRenderer.cs # the [E] panel's inventory list: title, filter chips, item search, rows of the shown
                                   #   categories, creative catalog buttons, scrollbar; DrawEntryRow, the row both lists share
+        InventoryGridRenderer.cs # the same list as a grid: a hotbar slot per entry with icon, count and its row's marks, small
         SidePanelRenderer.cs   # the [E] panel's side panel: CRAFTING / EQUIPMENT page buttons, the recipe search and list
                                #   and the craft card, or the equipment card and the picked item's preview
         RarityChromeRenderer.cs # the rarity chrome over a list row or the tooltip box: one uChrome quad of the ui
@@ -1260,6 +1261,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
           InputFieldRenderer.cs # the one-line text field (sunken bevel, body font, placeholder, selection, blinking caret,
                                 #   scrolled to the caret) and its caret hit-test; Ui.InputFields
           IconButtonRenderer.cs # small square buttons with a flat glyph (ButtonIcon) and a tooltip; Ui.IconButtons
+          ItemSlotRenderer.cs  # the pieces of an item slot (box, durability bar, corner texts) the hotbar and the grid share; Ui.Slots
           SearchListRenderer.cs # a searched, scrolled list (search field, well, clipped rows drawn by the page); Ui.SearchLists
           TextBlockRenderer.cs # wrapped text fitted to a box by TextBlock's rule (wrap, shrink, cut last), cached; Ui.TextBlocks
           FontScope.cs         # what UIRenderer.UseFont returns: disposing it puts the previous font back

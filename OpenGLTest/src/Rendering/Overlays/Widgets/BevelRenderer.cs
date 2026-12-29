@@ -283,7 +283,7 @@ internal sealed class BevelRenderer : IDisposable
     }
 
     /// <summary>A section header left-aligned at <paramref name="left"/> on the line through <paramref name="centerY"/>:
-    /// its <see cref="HeaderIcons"/> icon (a content name; null for none), then <paramref name="text"/> in the display font
+    /// its <see cref="HeaderIcons"/> icon (a content name; null for none), then <paramref name="text"/> in the look's
     /// paint.</summary>
     internal void SectionHeader(string text, float left, float centerY, string? icon)
     {

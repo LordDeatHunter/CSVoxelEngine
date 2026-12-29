@@ -18,7 +18,8 @@ public enum ScrollbarHit
 
 /// <summary>
 /// GL-free geometry of the [E] inventory panel's left half — the panel background, the filter
-/// chips, the search field, the scrolled row list and its scrollbar — in canvas units (see <see cref="UiCanvas"/>).
+/// chips, the search field with the view switch beside it, the scrolled list (rows, or the cells of
+/// <see cref="InventoryGridLayout"/>, as its <see cref="ListShape"/> says) and its scrollbar — in canvas units (see <see cref="UiCanvas"/>).
 /// Every method takes the canvas size, mirroring <see cref="SettingsLayout"/>, so the draw in
 /// <see cref="InventoryPanelRenderer"/> and the click handling in <c>InventoryPanelInput</c> read one definition.
 /// </summary>
@@ -94,10 +95,34 @@ public static class InventoryPanelLayout
     public static float ListHeight(Vector2 screen) =>
         MathF.Max(0f, PanelTop + PanelHeight(screen) - PanelPad - ListTop);
 
-    public static float ContentHeight(int rowCount) => rowCount * RowHeight;
+    public static float ContentHeight(ListShape shape, Vector2 screen) =>
+        shape.Grid ? InventoryGridLayout.ContentHeight(shape.Count, screen) : shape.Count * RowHeight;
 
-    public static float ClampedOffset(float offset, int rowCount, Vector2 screen) =>
-        ScrollList.Clamp(offset, ContentHeight(rowCount), ListHeight(screen));
+    public static float ClampedOffset(float offset, ListShape shape, Vector2 screen) =>
+        ScrollList.Clamp(offset, ContentHeight(shape, screen), ListHeight(screen));
+
+    /// <summary>How far one mouse-wheel notch scrolls: <see cref="WheelStepRows"/> rows, or the two rows of cells about as tall.</summary>
+    public static float WheelStep(bool grid, Vector2 screen) =>
+        grid ? 2f * InventoryGridLayout.Pitch(screen) : WheelStepRows * RowHeight;
+
+    /// <summary>The entries at least partly in view, half-open.</summary>
+    public static (int First, int EndExclusive) VisibleRange(float offset, ListShape shape, Vector2 screen) =>
+        shape.Grid
+            ? InventoryGridLayout.VisibleRange(offset, shape.Count, ListHeight(screen), screen)
+            : ScrollList.VisibleRange(offset, RowHeight, shape.Count, ListHeight(screen));
+
+    /// <summary>The offset that puts entry <paramref name="index"/>'s row at the top of the viewport (not clamped).</summary>
+    public static float OffsetAtTop(int index, bool grid, Vector2 screen) =>
+        grid ? index / InventoryGridLayout.Columns(screen) * InventoryGridLayout.Pitch(screen) : index * RowHeight;
+
+    /// <summary>The clamped offset nearest <paramref name="offset"/> that shows entry <paramref name="index"/> whole.</summary>
+    public static float OffsetToReveal(int index, float offset, ListShape shape, Vector2 screen)
+    {
+        var (row, height) = shape.Grid
+            ? (index / InventoryGridLayout.Columns(screen), InventoryGridLayout.Pitch(screen))
+            : (index, RowHeight);
+        return ClampedOffset(ScrollList.OffsetToReveal(row, offset, height, ListHeight(screen)), shape, screen);
+    }
 
     public static float RowCenterY(int row, float offset) =>
         ListTop + ScrollList.RowTop(row, offset, RowHeight) + RowHeight * 0.5f;
@@ -105,9 +130,21 @@ public static class InventoryPanelLayout
     /// <summary>Left edge of the search field box.</summary>
     public static float SearchLeft => PanelLeft + PanelPad;
 
-    /// <summary>Width of the search field box: the panel inside its pads.</summary>
+    /// <summary>Width of the search field box: the panel inside its pads, less the view switch.</summary>
     public static float SearchWidth(Vector2 screen) =>
-        PanelWidth(screen) - PanelPad * 2f;
+        ViewButton(false, screen).Left - SearchGap - SearchLeft;
+
+    // The gap between the view switch's two buttons
+    private const float ViewButtonGap = 4f;
+
+    /// <summary>The view switch's button for the grid or the list: two squares right of the search field, the list's first.</summary>
+    public static UiRect ViewButton(bool grid, Vector2 screen) =>
+        UiRect.FromTopLeft(new Vector2(PanelLeft + PanelWidth(screen) - PanelPad - SearchHeight
+            - (grid ? 0f : SearchHeight + ViewButtonGap), SearchTop), new Vector2(SearchHeight));
+
+    /// <summary>The view (true for the grid) whose button is under a canvas point, if any.</summary>
+    public static bool? ViewButtonAt(Vector2 point, Vector2 screen) =>
+        ViewButton(true, screen).Contains(point) ? true : ViewButton(false, screen).Contains(point) ? false : null;
 
     public static (Vector2 Center, Vector2 Size) SearchBoxRect(Vector2 screen) =>
         (new Vector2(SearchLeft + SearchWidth(screen) * 0.5f, SearchTop + SearchHeight * 0.5f),
@@ -146,8 +183,8 @@ public static class InventoryPanelLayout
     public static float CatalogButtonsTrailing => CatalogButtonGroupWidth + CatalogButtonInset;
 
     /// <summary>Center of a catalog row's button <paramref name="which"/> (0..3), right-aligned.</summary>
-    public static Vector2 CatalogButtonCenter(int row, float offset, Vector2 screen, int rowCount, int which) =>
-        new(RowRight(screen, rowCount) - CatalogButtonInset
+    public static Vector2 CatalogButtonCenter(int row, float offset, Vector2 screen, ListShape shape, int which) =>
+        new(RowRight(screen, shape) - CatalogButtonInset
             - (CatalogButtonCount - 1 - which) * (CatalogButtonWidth + CatalogButtonGap)
             - CatalogButtonWidth * 0.5f,
             RowCenterY(row, offset));
@@ -164,14 +201,15 @@ public static class InventoryPanelLayout
             : button != CatalogButton.Clear || !Inventory.IsInstanceKind(id);
 
     /// <summary>The shown button of the catalog row it names (see <see cref="ShowsCatalogButton"/>) under a canvas
-    /// point, if any.</summary>
-    public static CatalogButton? CatalogButtonAt(Vector2 point, int row, float offset, int rowCount, Vector2 screen,
+    /// point, if any; a grid's cells have none.</summary>
+    public static CatalogButton? CatalogButtonAt(Vector2 point, int row, float offset, ListShape shape, Vector2 screen,
         ushort id, int instance)
     {
+        if (shape.Grid) return null;
         for (var which = 0; which < CatalogButtonCount; which++)
         {
             if (!ShowsCatalogButton((CatalogButton)which, id, instance)) continue;
-            var center = CatalogButtonCenter(row, offset, screen, rowCount, which);
+            var center = CatalogButtonCenter(row, offset, screen, shape, which);
             if (MathF.Abs(point.X - center.X) <= CatalogButtonWidth * 0.5f
                 && MathF.Abs(point.Y - center.Y) <= CatalogButtonHeight * 0.5f)
                 return (CatalogButton)which;
@@ -183,8 +221,8 @@ public static class InventoryPanelLayout
     /// Right edge of the row hit area: the row rectangle's edge normally, the scrollbar hit band's
     /// left edge while the list overflows, so a point is never both a row and a scrollbar hit.
     /// </summary>
-    public static float RowRight(Vector2 screen, int rowCount) =>
-        Overflows(rowCount, screen)
+    public static float RowRight(Vector2 screen, ListShape shape) =>
+        Overflows(shape, screen)
             ? ScrollbarHitLeft(screen)
             : PanelLeft + PanelWidth(screen) - PanelPad;
 
@@ -199,13 +237,15 @@ public static class InventoryPanelLayout
     public static int? FilterAt(Vector2 point, Vector2 screen) =>
         FilterStrip(screen).TabAt(point) is var f and >= 0 ? f : null;
 
-    /// <summary>List row under a canvas point for a list scrolled by <paramref name="offset"/>, if any.</summary>
-    public static int? RowAt(Vector2 point, Vector2 screen, float offset, int rowCount)
+    /// <summary>The entry (a row, or a grid's cell) under a canvas point for a list scrolled by <paramref name="offset"/>, if any.</summary>
+    public static int? EntryAt(Vector2 point, Vector2 screen, float offset, ListShape shape)
     {
+        if (shape.Grid)
+            return IsOverList(point, screen) ? InventoryGridLayout.CellAt(point, offset, shape.Count, screen) : null;
         // Half-open [RowLeft, RowRight): the scrollbar band starts exactly at RowRight while the
         // list overflows, and the edge pixel must belong to one of the two, not both.
-        if (point.X < RowLeft || point.X >= RowRight(screen, rowCount)) return null;
-        return ScrollList.RowAt(point.Y - ListTop, offset, RowHeight, rowCount, ListHeight(screen));
+        if (point.X < RowLeft || point.X >= RowRight(screen, shape)) return null;
+        return ScrollList.RowAt(point.Y - ListTop, offset, RowHeight, shape.Count, ListHeight(screen));
     }
 
     /// <summary>Whether a canvas point is over the list viewport (the wheel scrolls it there).</summary>
@@ -235,23 +275,23 @@ public static class InventoryPanelLayout
         return (new Vector2(TrackCenterX(screen), ListTop + height * 0.5f), new Vector2(ScrollbarWidth, height));
     }
 
-    public static (Vector2 Center, Vector2 Size) ThumbRect(Vector2 screen, float offset, int rowCount)
+    public static (Vector2 Center, Vector2 Size) ThumbRect(Vector2 screen, float offset, ListShape shape)
     {
         var view = ListHeight(screen);
-        var (start, length) = ScrollList.Thumb(view, ContentHeight(rowCount), view, offset, ThumbMinLength);
+        var (start, length) = ScrollList.Thumb(view, ContentHeight(shape, screen), view, offset, ThumbMinLength);
         return (new Vector2(TrackCenterX(screen), ListTop + start + length * 0.5f),
             new Vector2(ScrollbarWidth, length));
     }
 
     /// <summary>Scrollbar part under a canvas point; always None while the list fits.</summary>
-    public static ScrollbarHit ScrollbarHitAt(Vector2 point, Vector2 screen, float offset, int rowCount)
+    public static ScrollbarHit ScrollbarHitAt(Vector2 point, Vector2 screen, float offset, ListShape shape)
     {
-        if (!Overflows(rowCount, screen)) return ScrollbarHit.None;
+        if (!Overflows(shape, screen)) return ScrollbarHit.None;
         var right = TrackCenterX(screen) + ScrollbarWidth * 0.5f + ScrollbarHitPad;
         if (point.X < ScrollbarHitLeft(screen) || point.X > right) return ScrollbarHit.None;
         if (point.Y < ListTop || point.Y > ListTop + ListHeight(screen)) return ScrollbarHit.None;
 
-        var (center, size) = ThumbRect(screen, offset, rowCount);
+        var (center, size) = ThumbRect(screen, offset, shape);
         var thumbTop = center.Y - size.Y * 0.5f;
         if (point.Y < thumbTop) return ScrollbarHit.TrackAbove;
         if (point.Y > thumbTop + size.Y) return ScrollbarHit.TrackBelow;
@@ -259,14 +299,14 @@ public static class InventoryPanelLayout
     }
 
     /// <summary>The (clamped) scroll offset that puts the thumb's top edge at canvas Y <paramref name="thumbTop"/>.</summary>
-    public static float OffsetForThumbTop(float thumbTop, int rowCount, Vector2 screen)
+    public static float OffsetForThumbTop(float thumbTop, ListShape shape, Vector2 screen)
     {
         var view = ListHeight(screen);
-        return ScrollList.OffsetForThumbStart(thumbTop - ListTop, view, ContentHeight(rowCount), view, ThumbMinLength);
+        return ScrollList.OffsetForThumbStart(thumbTop - ListTop, view, ContentHeight(shape, screen), view, ThumbMinLength);
     }
 
-    private static bool Overflows(int rowCount, Vector2 screen) =>
-        ScrollList.Overflows(ContentHeight(rowCount), ListHeight(screen));
+    private static bool Overflows(ListShape shape, Vector2 screen) =>
+        ScrollList.Overflows(ContentHeight(shape, screen), ListHeight(screen));
 
     private static bool InBox(Vector2 point, (Vector2 Center, Vector2 Size) rect) =>
         MathF.Abs(point.X - rect.Center.X) <= rect.Size.X * 0.5f

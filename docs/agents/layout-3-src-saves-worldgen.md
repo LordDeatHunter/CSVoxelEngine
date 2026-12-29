@@ -715,8 +715,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         Inventory.cs, ItemStack.cs  # the three pools, the hotbar, stacks and their components
         InventoryCategory.cs   # a storage pool, and the panel tab and room an id takes (Blocks, Tools, Misc, Crafting, Gear)
         InventoryCrafting.cs   # GL-free crafting rules behind Inventory's Craftable/CanCraftBatch/TryCraft forwarders
-        InventoryPanelLayout.cs # [E] inventory list geometry: the filter chips, the search field, the catalog buttons, rows
+        InventoryPanelLayout.cs # [E] inventory list geometry: the filter chips, the search field and view switch, the catalog buttons, rows
                                #   and scrollbar hit-testing
+        InventoryGridLayout.cs # its grid view's cells: columns, gaps, cell rects and their hit-test
+        ListShape.cs           # how many entries the list shows, and as rows or cells
         SidePanelLayout.cs     # the side panel's geometry beside the list and as tall: page buttons, recipe
                                #   search and list, the craft card region, the equipment region; the chest card takes its place
         SidePage.cs            # which page the side panel shows: crafting or equipment
