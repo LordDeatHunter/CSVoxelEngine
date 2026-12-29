@@ -26,7 +26,7 @@ public static class EquipmentCardLayout
     {
         var region = SidePanelLayout.EquipmentRegion(screen);
         var frame = PanelFrameLayout.Standard(new UiRect(Vector2.Zero, Vector2.Zero));
-        var height = frame.BorderWidth * 2f + frame.AccentHeight + frame.Padding * 2f + HeaderHeight
+        var height = frame.BorderWidth * 2f + frame.Padding * 2f + HeaderHeight
             + GearConfig.EquipmentSlotCount * SlotRowHeight + StatsGap + StatLines * StatLineHeight;
         return UiRect.FromTopLeft(new Vector2(region.Left, region.Top), new Vector2(region.Size.X, height));
     }

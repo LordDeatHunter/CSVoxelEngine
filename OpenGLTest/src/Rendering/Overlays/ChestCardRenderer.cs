@@ -40,14 +40,14 @@ internal sealed class ChestCardRenderer
         var fill = contents == null ? "" : $"{Used(contents)}/{contents.SlotCount}";
         var fillWidth = fill.Length == 0 ? 0f : _ui.TextWidth(fill, _ui.CountScale) + 12f;
         _ui.DrawTextCenteredY(_ui.FitText(view.LanternFuel is { } fuel ? (fuel.Endless ? "Lantern: Everfuel" : $"Lantern: {fuel.Remaining:0}s") : view.Title, _ui.CountScale, title.Size.X - fillWidth), title.Left, title.Center.Y,
-            _ui.CountScale, AccentAmber);
+            _ui.CountScale, Paint);
         if (fill.Length > 0)
             _ui.DrawTextCenteredY(fill, title.Right - fillWidth + 12f, title.Center.Y, _ui.CountScale, TextDim);
 
         if (view.LanternInstance != null)
         {
             var bar = ChestCardLayout.FuelBar(screen);
-            _ui.DrawRect(bar.Center, bar.Size, SlotBorderColor);
+            _ui.DrawRect(bar.Center, bar.Size, Bevels.Inset.Outline);
             var fraction = view.LanternFuel?.Fraction ?? 0f;
             if (fraction > 0f)
                 _ui.DrawRect(new Vector2(bar.Left + bar.Size.X * fraction * .5f, bar.Center.Y),
@@ -102,7 +102,7 @@ internal sealed class ChestCardRenderer
         var rarity = Rarities.Of(slot.Id, slot.Instance);
         _ui.Panel.DrawEntryRow(row, list, index, slot.Id, slot.Name,
             slot.Instance != null ? "" : slot.Count.ToString(), false, false, headingDegrees, time, rarity,
-            RarityStyle.Of(rarity).AccentOr(SlotBorderColor));
+            RarityStyle.Of(rarity) is { HasChrome: true } style ? style.Color : null);
     }
 
     private static int Used(ChestState chest)

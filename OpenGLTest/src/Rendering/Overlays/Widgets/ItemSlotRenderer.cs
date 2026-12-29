@@ -29,7 +29,7 @@ internal sealed class ItemSlotRenderer(UIRenderer ui)
         var rect = new UiRect(center, new Vector2(Size));
         ui.Bevel.Slot(rect, selected);
         if (selected || hover <= 0f) return;
-        ui.DrawRect(center, rect.Inset(Bevel.PixelSize).Size, ButtonHover with { A = (byte)(HoverAlpha * hover) });
+        ui.DrawRect(center, rect.Inset(Bevel.PixelSize).Size, HoverBackground with { A = (byte)(HoverAlpha * hover) });
     }
 
     private const float HoverAlpha = 150f;

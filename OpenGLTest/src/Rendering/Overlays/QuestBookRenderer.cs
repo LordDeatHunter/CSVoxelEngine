@@ -28,7 +28,7 @@ namespace VoxelEngine.Rendering.Overlays;
 /// </summary>
 internal sealed class QuestBookRenderer : IDisposable
 {
-    private static readonly Rgba Backdrop = new(36, 42, 54);
+    private static readonly Rgba Backdrop = Look.Backdrop;
     private static readonly Rgba GridLine = new(255, 255, 255, 14);
     private static readonly Rgba EdgeOpen = new(122, 96, 96);
     private static readonly Rgba EdgeDone = new(110, 200, 96);
@@ -48,7 +48,7 @@ internal sealed class QuestBookRenderer : IDisposable
     private const float TrackerRow = 28f;
     private const float TrackerIcon = 20f;
     private const float TrackerPad = 8f;
-    private const float TrackerGap = 8f;
+    private const float TrackerGap = MapConfig.MinimapRim + 8f;
 
     private readonly GL _gl;
     private readonly UIRenderer _ui;
@@ -181,7 +181,7 @@ internal sealed class QuestBookRenderer : IDisposable
             if (!quest.IsGateway || quest.PlaceOn(page) is not { } place || !visible(quest)) continue;
             var size = QuestBookLayout.NodeSize(camera, quest);
             var center = QuestBookLayout.ToCanvas(place, camera, canvas) + new Vector2(size * SignShare);
-            _ui.Bevel.Draw(new UiRect(center, new Vector2(size * SignShare)), Bevels.PanelOpaque with { Chamfer = 1, Light = AccentAmber });
+            _ui.Bevel.Draw(new UiRect(center, new Vector2(size * SignShare)), Bevels.Tooltip);
             QuestPageListRenderer.DrawIcon(_ui, book.Pages[quest.LeadsTo(page)], center, size * SignShare * 0.72f, time);
         }
     }
@@ -266,7 +266,7 @@ internal sealed class QuestBookRenderer : IDisposable
         var panel = QuestBookLayout.Details(canvas);
         // Node icons wrote depth where the panel now covers them; the panel's own icons must draw over
         _ui.ClearDepthForOverlay();
-        _ui.DrawPanelFrame(panel, opaque: true);
+        _ui.DrawPanelFrame(panel);
         var left = panel.Left + PanelPad;
         var width = panel.Size.X - PanelPad * 2f;
         var y = panel.Top + PanelPad + 16f;
@@ -292,7 +292,7 @@ internal sealed class QuestBookRenderer : IDisposable
         y += 64f;
 
         y = DrawWrapped(quest.Description, left, y, width, Rgba.White) + 14f;
-        _ui.DrawRect(new Vector2(panel.Center.X, y), new Vector2(width, 2f), AccentAmber);
+        _ui.DrawRect(new Vector2(panel.Center.X, y), new Vector2(width, 2f), Look.Edge);
         y += 22f;
         using (_ui.UseFont(UiFont.Display))
             _ui.DrawTextCenteredY(quest.AnyOf ? QuestText.RequirementsAnyOf : QuestText.Requirements, left, y,
@@ -388,7 +388,7 @@ internal sealed class QuestBookRenderer : IDisposable
             total += heights[r];
         }
         var panel = UiRect.FromTopLeft(new Vector2(minimap.Right - width, minimap.Bottom + TrackerGap), new Vector2(width, total));
-        _ui.Bevel.Draw(panel, Bevels.Panel with { FillTop = TrackerFill, FillBottom = TrackerFill, Chamfer = 1 });
+        _ui.Bevel.Draw(panel, Bevels.Tooltip with { FillTop = TrackerFill, FillBottom = TrackerFill });
         _ui.EnsureDepthCleared();
         var top = panel.Top + TrackerPad;
         for (var r = 0; r < rows; r++)
@@ -413,7 +413,7 @@ internal sealed class QuestBookRenderer : IDisposable
     }
 
     // The tracker's fill: a dark wash, translucent so the world reads through
-    private static readonly Rgba TrackerFill = new(14, 12, 18, 170);
+    private static readonly Rgba TrackerFill = Look.Backdrop.WithAlpha(0.75f);
 
     // Word-wrapped text from its top-left; returns the y under the last line
     private float DrawWrapped(string text, float left, float top, float width, Rgba color)
@@ -440,7 +440,7 @@ internal sealed class QuestBookRenderer : IDisposable
         var slide = toasts.Slide * (card.Size.X + QuestConfig.ToastMarginRight);
         _ui.SetOverlay(new Vector2(slide, 0f), toasts.Alpha);
         _ui.ClearDepthForOverlay();
-        _ui.Bevel.Raised(card, Bevels.PanelOpaque);
+        _ui.Bevel.SlimPanel(card);
         _ui.DrawRect(new Vector2(card.Left + 8f, card.Center.Y), new Vector2(4f, card.Size.Y - 16f), AccentAmber);
         var iconCenter = new Vector2(card.Left + 16f + 26f, card.Center.Y);
         _ui.DrawTexture(iconCenter, new Vector2(56f), quest.Shape == QuestShape.Hex ? _hexTexture : _circleTexture, NodeDone);

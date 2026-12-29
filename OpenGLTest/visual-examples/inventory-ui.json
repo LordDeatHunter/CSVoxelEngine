@@ -39,7 +39,7 @@
     { "op": "row", "row": 2 },
     { "op": "wait", "seconds": 0.2 },
     { "op": "screenshot", "name": "picked-row" },
-    { "op": "hover", "pos": [200, 240] },
+    { "op": "hover", "pos": [200, 270] },
     { "op": "wait", "seconds": 0.2 },
     { "op": "screenshot", "name": "hover-row" },
     { "op": "hover", "clear": true },

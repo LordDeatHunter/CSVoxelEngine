@@ -139,7 +139,7 @@ internal sealed class CraftCardRenderer
             var track = layout.TrackRect();
             _ui.Bevel.Draw(new UiRect(track.Center, track.Size), Bevels.Inset with { Chamfer = 0 });
             var thumb = layout.ThumbRect(scroll);
-            _ui.Bevel.Draw(new UiRect(thumb.Center, thumb.Size), Bevels.ScrollThumb with { Chamfer = 0 });
+            _ui.Bevel.Draw(new UiRect(thumb.Center, thumb.Size), Bevels.Chip with { Chamfer = 0 });
         }
     }
 
@@ -185,7 +185,7 @@ internal sealed class CraftCardRenderer
             session.CanSetBatchToMax(inventory));
 
         var separator = layout.Separator(scroll);
-        _ui.DrawRect(separator.Center, separator.Size, SlotBorderColor);
+        _ui.DrawRect(separator.Center, separator.Size, RowRule);
 
         for (var i = 0; i < recipe.Ingredients.Length; i++)
         {

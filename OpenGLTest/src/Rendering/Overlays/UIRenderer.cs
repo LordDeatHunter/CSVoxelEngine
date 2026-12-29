@@ -322,7 +322,7 @@ public class UIRenderer : IDisposable
         {
             Log.WriteLine($"Warning: body font '{BodyFontPath}' not loaded ({e.Message}); body text uses the display font.");
         }
-        Bevel = new BevelRenderer(this);
+        Bevel = new BevelRenderer(gl, this);
         InputFields = new InputFieldRenderer(this);
         TextBlocks = new TextBlockRenderer(this);
         SearchLists = new SearchListRenderer(gl, this);
@@ -556,15 +556,13 @@ public class UIRenderer : IDisposable
         DrawMesh(_unitSquare, RectTransform(center, size), tint, texture);
 
     /// <summary>
-    /// The frame every panel and card shares (<see cref="PanelFrameLayout"/>): a beveled panel with a drop shadow
-    /// and the thin seam pressed in under its top edge; <paramref name="opaque"/> for one over a busy canvas.
+    /// The frame every panel shares (<see cref="PanelFrameLayout"/>): the look's big cast frame, or the thin one for a
+    /// <paramref name="slim"/> popup or tool panel with something close beside it.
     /// </summary>
-    internal void DrawPanelFrame(UiRect outer, bool opaque = false)
+    internal void DrawPanelFrame(UiRect outer, bool slim = false)
     {
-        var frame = PanelFrameLayout.Standard(outer);
-        Bevel.Panel(outer, opaque);
-        // The bar is a seam pressed into the plate under its top rim
-        DrawRect(frame.AccentBar.Center, frame.AccentBar.Size, Bevels.Panel.Dark);
+        if (slim) Bevel.SlimPanel(outer);
+        else Bevel.Panel(outer);
     }
 
     /// <summary>A labeled beveled button (<see cref="BevelRenderer.Button"/>), lit under the pointer.</summary>
@@ -1112,6 +1110,7 @@ public class UIRenderer : IDisposable
         Map.Dispose();
         MapIcons.Dispose();
         IconButtons.Dispose();
+        Bevel.Dispose();
         EntityIcons.Dispose();
         AspectIcons.Dispose();
         Icons.Dispose();

@@ -137,7 +137,7 @@ internal sealed class ChatRenderer
     {
         var size = new Vector2(textWidth + ChatLayout.SuggestionPad * 2f, rows * ChatLayout.LineHeight + ChatLayout.SuggestionPad * 2f);
         _ui.Bevel.Draw(new UiRect(new Vector2(MathF.Min(left + size.X * 0.5f, screen.X - size.X * 0.5f), bottom - size.Y * 0.5f),
-            size), Bevels.PanelOpaque with { Chamfer = 1 });
+            size), Bevels.Tooltip);
     }
 
     private void DrawLine(in ChatLogLine line, ChatKind kind)
@@ -170,7 +170,7 @@ internal sealed class ChatRenderer
     {
         var box = card.Box;
         var hovered = open && _ui.IsHovered(box.Center, box.Size);
-        _ui.DrawRect(box.Center, box.Size, UIRenderer.Faded(hovered ? ButtonHover : ChipBackground, card.Alpha));
+        _ui.DrawRect(box.Center, box.Size, UIRenderer.Faded(hovered ? HoverBackground : ChipBackground, card.Alpha));
         _ui.DrawRect(new Vector2(box.Left + CardStripe * 0.5f, box.Center.Y), new Vector2(CardStripe, box.Size.Y),
             WaypointPalette.Of(waypoint.Color).WithAlpha(card.Alpha));
         _ui.MapIcons.DrawWaypoint(waypoint.Color, false, new Vector2(box.Left + CardIconCenter, box.Center.Y), CardIcon, card.Alpha);

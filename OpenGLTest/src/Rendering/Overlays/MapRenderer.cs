@@ -6,6 +6,7 @@ using VoxelEngine.Data;
 using VoxelEngine.Map;
 using VoxelEngine.Rendering.Overlays.Navigation;
 using VoxelEngine.UI;
+using VoxelEngine.UI.Look;
 using VoxelEngine.UI.Map;
 using VoxelEngine.UI.Waypoints;
 using VoxelEngine.UI.Widgets;
@@ -36,8 +37,7 @@ internal sealed class MapRenderer : IDisposable
     private static readonly Rgba NeutralColor = new(250, 214, 80);
     private static readonly Rgba NorthColor = new(255, 92, 92);
     // What shows where nothing has been explored, and the minimap's frame
-    private static readonly Rgba Unexplored = new(14, 16, 20);
-    private static readonly Rgba FrameColor = new(58, 62, 72);
+    private static readonly Rgba Unexplored = Look.Backdrop;
     // The rim of a layer's growing circle
     private static readonly Rgba RevealRimColor = Rgba.FromFloat(0.86f, 0.93f, 1f, MapConfig.RevealRimOpacity);
     private const float NorthInset = 11f;
@@ -68,13 +68,12 @@ internal sealed class MapRenderer : IDisposable
         var reveal = tracker.Reveal;
         if (round)
         {
-            ClipToCircle(box.Center, box.Size.X * 0.5f);
-            _ui.DrawRect(box.Center, box.Size, FrameColor);
+            DrawRing(box);
             ClipToCircle(inner.Center, inner.Size.X * 0.5f);
         }
         else
         {
-            _ui.Bevel.Raised(box, Bevels.Panel with { Chamfer = 1 });
+            _ui.Bevel.SlimPanel(box.Inset(SkinSheet.SlimOutset - MapConfig.MinimapRim));
             ScissorTo(inner);
         }
         try
@@ -177,6 +176,18 @@ internal sealed class MapRenderer : IDisposable
         _ui.Waypoints.Draw(view.Waypoints, time);
         if (view.Group is { } group)
             _ui.Groups.Draw(group, time);
+    }
+
+    // The round map's cast rim: rings of the look's metal from the outline in, the light one a pixel up and left of the rest
+    private void DrawRing(UiRect box)
+    {
+        var rings = Look.Ring;
+        for (var i = 0; i < rings.Length; i++)
+        {
+            var ring = box.Inset(i * Bevel.PixelSize * 1.5f - MapConfig.MinimapRim);
+            ClipToCircle(ring.Center + new Vector2(i > 1 ? Bevel.PixelSize * 0.5f : 0f), ring.Size.X * 0.5f);
+            _ui.DrawRect(ring.Center, ring.Size, rings[i]);
+        }
     }
 
     private static string LayerName(MapLayer layer) => layer.Kind switch

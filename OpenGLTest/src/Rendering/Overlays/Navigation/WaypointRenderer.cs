@@ -23,7 +23,7 @@ internal sealed class WaypointRenderer(UIRenderer ui)
     private const float RealmColumn = 120f;
     private const float DistanceColumn = 130f;
 
-    private static readonly Rgba RowFill = new(255, 255, 255, 8);
+    private static readonly Rgba RowFill = Look.InsetHover.FillTop.WithAlpha(0.35f);
     private static readonly Rgba DeleteRed = new(238, 66, 56);
 
     internal void Draw(WaypointView view, float time)
@@ -71,7 +71,7 @@ internal sealed class WaypointRenderer(UIRenderer ui)
     private void DrawList(WaypointView view, float time)
     {
         var layout = WaypointLayout.ListLayout(ui.ScreenSize);
-        ui.DrawPanelFrame(layout.Panel, opaque: true);
+        ui.DrawPanelFrame(layout.Panel);
         ui.DrawTextCenteredY(WaypointText.ListTitle, layout.TitleRow.Left, layout.TitleRow.Center.Y, ui.HeadScale, AccentAmber);
         var rows = view.Rows;
         ui.SearchLists.Draw(layout, view.Listing, WaypointText.SearchPlaceholder, WaypointText.None, rows.Count, time,
