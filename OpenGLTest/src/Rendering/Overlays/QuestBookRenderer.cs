@@ -28,7 +28,7 @@ namespace VoxelEngine.Rendering.Overlays;
 /// </summary>
 internal sealed class QuestBookRenderer : IDisposable
 {
-    private static readonly Rgba Backdrop = Look.Backdrop;
+    private static Rgba Backdrop => Look.Backdrop;
     private static readonly Rgba GridLine = new(255, 255, 255, 14);
     private static readonly Rgba EdgeOpen = new(122, 96, 96);
     private static readonly Rgba EdgeDone = new(110, 200, 96);
@@ -38,6 +38,7 @@ internal sealed class QuestBookRenderer : IDisposable
     private static readonly Rgba NodeLocked = Rgba.Gray(0.3f);
     private static readonly Rgba LockedShade = new(8, 10, 14, 175);
     private const float PanelPad = 18f;
+    private const float EmptyPageDrop = 56f;
     private const float RowHeight = 34f;
     // A gateway's sign and a new quest's lamp, as shares of the node
     private const float SignShare = 0.36f;
@@ -78,7 +79,9 @@ internal sealed class QuestBookRenderer : IDisposable
             log.IsPreview, log.IsMystery, view.IsFresh);
         if (!book.Quests.Any(q => q.PlaceOn(view.Page) != null && log.IsVisible(q)))
             using (_ui.UseFont(UiFont.Body))
-                _ui.DrawTextMiddle(QuestText.EmptyPage, QuestBookLayout.GraphRoom(canvas, book.Pages.Count).Center,
+                // Below the middle, where an empty page's own title is framed
+                _ui.DrawTextMiddle(QuestText.EmptyPage,
+                    QuestBookLayout.GraphRoom(canvas, book.Pages.Count).Center + new Vector2(0f, EmptyPageDrop),
                     _ui.CountScale, TextDim);
         var complete = book.Quests.Count(log.IsComplete);
 
@@ -99,7 +102,7 @@ internal sealed class QuestBookRenderer : IDisposable
         if (view.Selected is { } selected)
             DrawDetails(selected, log, view, canvas, time);
         if (view.Group is { } group)
-            _ui.Groups.Draw(group, time);
+            _ui.Groups.Draw(group, QuestBookLayout.GroupButton(book.Pages.Count), time);
     }
 
     // A page's row: how many of its own quests are done and whether one of them is new
@@ -413,7 +416,7 @@ internal sealed class QuestBookRenderer : IDisposable
     }
 
     // The tracker's fill: a dark wash, translucent so the world reads through
-    private static readonly Rgba TrackerFill = Look.Backdrop.WithAlpha(0.75f);
+    private static Rgba TrackerFill => Look.Backdrop.WithAlpha(0.75f);
 
     // Word-wrapped text from its top-left; returns the y under the last line
     private float DrawWrapped(string text, float left, float top, float width, Rgba color)
@@ -431,14 +434,17 @@ internal sealed class QuestBookRenderer : IDisposable
         return y;
     }
 
-    /// <summary>The bottom-right quest-complete card <paramref name="toasts"/> has on screen, slid and faded by its phase.</summary>
-    internal void DrawToast(QuestToastQueue toasts, float time)
+    /// <summary>The quest-complete card <paramref name="toasts"/> has on screen, slid and faded by its phase: in from the
+    /// right edge, or from below while it stands <paramref name="besideDetails"/>.</summary>
+    internal void DrawToast(QuestToastQueue toasts, bool besideDetails, float time)
     {
         if (toasts.Current is not { } quest || toasts.Alpha <= 0f) return;
         var canvas = _ui.ScreenSize;
-        var card = QuestBookLayout.ToastCard(canvas);
-        var slide = toasts.Slide * (card.Size.X + QuestConfig.ToastMarginRight);
-        _ui.SetOverlay(new Vector2(slide, 0f), toasts.Alpha);
+        var card = QuestBookLayout.ToastCard(canvas, besideDetails);
+        var slide = besideDetails
+            ? new Vector2(0f, toasts.Slide * (canvas.Y - card.Top))
+            : new Vector2(toasts.Slide * (card.Size.X + QuestConfig.ToastMarginRight), 0f);
+        _ui.SetOverlay(slide, toasts.Alpha);
         _ui.ClearDepthForOverlay();
         _ui.Bevel.SlimPanel(card);
         _ui.DrawRect(new Vector2(card.Left + 8f, card.Center.Y), new Vector2(4f, card.Size.Y - 16f), AccentAmber);

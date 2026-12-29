@@ -21,7 +21,7 @@ menus forget all of them, so the next draw reads the files again (`MenuRenderer.
 a stem running down from it and START, MULTIPLAYER, CHARACTER, SETTINGS and EXIT as plates on its branches, each with its
 `HeaderIcons.Entries` icon; the right stays free for the backdrop. Under the pointer an entry's plate polishes while metal runs down
 the stem into its branch (`MainPageLayout.Pour`, `UiConfig.MenuPourSeconds`, eased per entry by `HoverTweens`, so it draws back
-from one while it runs to the next).
+from one while it runs to the next; nothing runs in the oak look).
 **The list pages** (worlds, multiplayer, host) share `MenuListLayout`: one centered panel as tall as its rows, up to the screen, where
 the list starts to scroll; a row is a picture, the name over a detail line, and its buttons. It is built from the view
 (`MenuListLayout.Of`) by the draw, `MainMenuLayout.HitAt` and the wheel alike. The form pages are one compact card in `MainMenuLayout`.
@@ -116,6 +116,17 @@ render targets and the camera's aspect ignore.
 **Hide Body in First Person** (Gameplay card, `GameSettings.HideBodyInFirstPerson`, off by default): the player's own
 first-person view draws only the arms and their armor (`PlayerModel.FirstPersonPartsShown`, read by
 `PlayerPasses.DrawPlayer`). The shadow, the water's reflection, the F5 view and other players keep the whole body.
+
+**The look follows the player's age** (`LookDirector`). A player's `Inventory.Age` (`MaterialAge`: Oak, Bronze, Steel, Magmasteel) is that
+of the best metal they have ever made: an item's `age` flag names it, and `Inventory.NoteMade` raises it, on the authoritative side only,
+from every craft and forge (`QuestLog.OnCrafted`) and from taking a finished cast or bloom out of its station (`BlockInteractions.GiveAll`).
+What is found, given or granted does not count, nor does a group member's craft. It never goes back; it is saved in the player's
+inventory (`InventoryData.Age`), and a save from before it takes the best metal among the known ids. When it rises, a toast greets the age
+("The Bronze Age") and the look changes with it, held back while a field has the keyboard or something is dragged
+(`GameplayInput.MidGesture`). **UI Look** (Display card, `GameSettings.UiLook`) picks Newest reached (the default) or a look some player of this
+machine has reached (`GameSettings.ReachedAge`; the others are not offered, `OptionsRow.Offered`); a player who has not come that far gets
+their newest. The main menu shows the pick, else the last player's look (`GameSettings.LastAge`, oak on the very first start). A scripted
+run saves neither. `InventoryAgeTests`.
 
 **Far Distance** (Graphics tab, `GameSettings.FarDistance`, `FarDistances`): how far the terrain past the real chunks draws, 2048 to 8192 blocks.
 It applies at once; a longer one fills in over the next minutes (see "The outermost ring" in `architecture-and-worldgen.md`).

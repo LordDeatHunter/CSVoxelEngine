@@ -1,6 +1,6 @@
 {
   // Bronze Pants: hammered on the anvil from bronze chain and a leather lining (recipes/forge/bronze_pants.json).
-  "name": "Bronze Pants",
+  "name": "Bronze Pants", "age": "bronze",
   "texture": "assets/textures/items/armor/bronze_pants.png",
   "rarity": "uncommon",
   "equip": { "slot": "legs", "armor": 5, "set": "bronze", "visible": true }

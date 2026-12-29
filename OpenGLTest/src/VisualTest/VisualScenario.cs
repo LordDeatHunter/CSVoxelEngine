@@ -389,6 +389,8 @@ public sealed class VisualScenario
             // The player's own character for this run: "look" as the settings file holds one ("hair": "short",
             // "hairColor": "#5A3A22", ...), whatever it leaves out at its default
             "character" => new VisualStep { Op = "character", Look = ReadLook(element) ?? PlayerLook.Default },
+            // The player reaches an age, as if by making its metal: the UI's look follows, with its line on the screen
+            "age" => new VisualStep { Op = "age", Action = ReadChoice(element, index, "age", "age", ["oak", "bronze", "steel", "magmasteel"]) },
             "hidebody" => new VisualStep
             {
                 Op = "hidebody",

@@ -23,7 +23,7 @@ internal sealed class WaypointRenderer(UIRenderer ui)
     private const float RealmColumn = 120f;
     private const float DistanceColumn = 130f;
 
-    private static readonly Rgba RowFill = Look.InsetHover.FillTop.WithAlpha(0.35f);
+    private static Rgba RowFill => Look.InsetHover.FillTop.WithAlpha(0.35f);
     private static readonly Rgba DeleteRed = new(238, 66, 56);
 
     internal void Draw(WaypointView view, float time)

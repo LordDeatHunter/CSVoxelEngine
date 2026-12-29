@@ -1,5 +1,5 @@
 {
-  "name": "Bronze Sword",
+  "name": "Bronze Sword", "age": "bronze",
   "texture": "assets/textures/items/weapons/bronze_sword.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.8 },
   "blade": { "grip": [7.5, 34.5] },

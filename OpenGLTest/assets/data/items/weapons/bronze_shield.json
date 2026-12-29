@@ -1,7 +1,7 @@
 {
   // The wooden shield trimmed with bronze rings. Held in the offhand it guards with a
   // held right-click (CB-4); a block wears one point of durability.
-  "name": "Bronze Shield",
+  "name": "Bronze Shield", "age": "bronze",
   "texture": "assets/textures/items/weapons/bronze_shield.png",
   "display": { "rotation": [0, 90, 0], "translation": [-0.16, -0.2, 0.1], "scale": 1.5 },
   "durability": 180,

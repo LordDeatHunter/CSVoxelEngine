@@ -1,4 +1,4 @@
-{ "name": "Bronze Ingot", "texture": "assets/textures/items/metals/bronze_ingot.png",
+{ "name": "Bronze Ingot", "age": "bronze", "texture": "assets/textures/items/metals/bronze_ingot.png",
   "model": "block/bronze_ingot",
   "modelInHand": true,
   "display": { "rotation": [0, 0, 0], "translation": [0, -0.06, 0], "scale": 0.85 },

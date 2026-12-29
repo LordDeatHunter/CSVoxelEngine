@@ -89,6 +89,7 @@ OpenGLTest/
                                #   through the real input components
       WorldAmbience.cs         # the surface ambience, the rain bed, the glider's wind and the bosses' music (which the first two give way to), driven from the frame's lighting while a world plays, silenced on the menus;
                                #   starts the ambience decode once the first world's ready sphere has meshed
+      LookDirector.cs          # which look the interface wears: the player's age or their pick, and the line that greets a new age
       LoadingCover.cs          # the loading screen over a playing world: advances its mosaic reveal, draws it, releases
                                #   what the reveal held
       BackdropCapture.cs       # the menu backdrop snapshot: once per pause-menu opening, reads the world frame before the UI

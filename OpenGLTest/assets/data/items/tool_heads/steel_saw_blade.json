@@ -1,5 +1,5 @@
 {
   // A steel saw blade, the part that makes the sawmill a steel-tier machine (plans/TODO.md P-21).
-  "name": "Steel Saw Blade",
+  "name": "Steel Saw Blade", "age": "steel",
   "texture": "assets/textures/items/tool_heads/steel_saw_blade.png"
 }

@@ -3,7 +3,7 @@
   // (tags/saw.json) set on a workbench (its "saw" upgrade, blocks/stations/workbench.json) lets the bench work the woodworking
   // recipes (planks from a log, slabs, stairs, doors, fences, shafts, the wooden gear). It wears one use of its durability a
   // craft where it hangs; a better saw needs a line in the tag and a durability of its own. The sprite is placeholder art (USER_TODO.md).
-  "name": "Bronze Handsaw",
+  "name": "Bronze Handsaw", "age": "bronze",
   "texture": "assets/textures/items/tools/bronze_handsaw.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.3 },
   "durability": 512,

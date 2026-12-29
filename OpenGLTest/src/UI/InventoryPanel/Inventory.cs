@@ -880,6 +880,22 @@ public class Inventory
         return isNew;
     }
 
+    /// <summary>The age this player has reached: that of the best metal they have ever made (<see cref="Item.Age"/>). It never goes
+    /// back. Saved with the inventory and synced in its snapshot.</summary>
+    public MaterialAge Age { get; internal set; }
+
+    /// <summary>Raised when <see cref="NoteMade"/> reaches a new age.</summary>
+    public event Action? AgeReached;
+
+    /// <summary>This player made an item (crafted, forged, or took it cast or carburized out of a station): the first of a
+    /// metal reaches its age. Only the authoritative side calls it; a find, a gift or a grant is not made.</summary>
+    public void NoteMade(ushort id)
+    {
+        if (ItemRegistry.TryGet(id) is not { } item || item.Age <= Age) return;
+        Age = item.Age;
+        AgeReached?.Invoke();
+    }
+
     /// <summary>
     /// Moves whenever the spell parts this inventory knows really change (never for an equal set), so
     /// a screen that lists them rebuilds only then.

@@ -6,6 +6,7 @@ using VoxelEngine.Data;
 using VoxelEngine.Map;
 using VoxelEngine.Rendering.Overlays.Navigation;
 using VoxelEngine.UI;
+using VoxelEngine.UI.Groups;
 using VoxelEngine.UI.Look;
 using VoxelEngine.UI.Map;
 using VoxelEngine.UI.Waypoints;
@@ -37,7 +38,7 @@ internal sealed class MapRenderer : IDisposable
     private static readonly Rgba NeutralColor = new(250, 214, 80);
     private static readonly Rgba NorthColor = new(255, 92, 92);
     // What shows where nothing has been explored, and the minimap's frame
-    private static readonly Rgba Unexplored = Look.Backdrop;
+    private static Rgba Unexplored => Look.Backdrop;
     // The rim of a layer's growing circle
     private static readonly Rgba RevealRimColor = Rgba.FromFloat(0.86f, 0.93f, 1f, MapConfig.RevealRimOpacity);
     private const float NorthInset = 11f;
@@ -175,7 +176,7 @@ internal sealed class MapRenderer : IDisposable
         _ui.DrawButton(MapLayout.WaypointsButton(canvas), WaypointText.ListTitle, true, AccentAmber);
         _ui.Waypoints.Draw(view.Waypoints, time);
         if (view.Group is { } group)
-            _ui.Groups.Draw(group, time);
+            _ui.Groups.Draw(group, GroupLayout.Button(canvas), time);
     }
 
     // The round map's cast rim: rings of the look's metal from the outline in, the light one a pixel up and left of the rest

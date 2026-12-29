@@ -1,1 +1,1 @@
-{ "name": "Bronze Scythe Head", "texture": "assets/textures/items/tool_heads/bronze_scythe_head.png" }
+{ "name": "Bronze Scythe Head", "age": "bronze", "texture": "assets/textures/items/tool_heads/bronze_scythe_head.png" }

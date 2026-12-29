@@ -901,8 +901,10 @@ public static class NetFraming
     /// 279: the inventory snapshot carries the ways the player picked to make things (<c>InventoryData.CraftChoices</c>), and a
     /// craft intent's batch may be as large as a tab's room (<see cref="UI.Crafting.CraftOptions.MaxBatch"/>); an older peer
     /// would forget the ways and refuse the batch.
-    /// 280: the machine screen, <see cref="NetMessage.MachineWatch"/> and <see cref="NetMessage.MachineReport"/>.</summary>
-    public const int ProtocolVersion = 280;
+    /// 280: the machine screen, <see cref="NetMessage.MachineWatch"/> and <see cref="NetMessage.MachineReport"/>.
+    /// 281: the inventory snapshot carries the age the player has reached (<c>InventoryData.Age</c>); an older server would
+    /// never raise it.</summary>
+    public const int ProtocolVersion = 281;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -558,6 +558,12 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "age":
+                world.Inventory.Age = Enum.Parse<MaterialAge>(step.Action!, ignoreCase: true);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} age {step.Action}");
+                Advance();
+                break;
+
             case "hidebody":
                 // The Hide Body in First Person setting for this run only (never saved)
                 GameSettings.HideBodyInFirstPerson = step.On;

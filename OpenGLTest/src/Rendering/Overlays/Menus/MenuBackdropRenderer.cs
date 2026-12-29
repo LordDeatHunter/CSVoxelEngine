@@ -26,7 +26,7 @@ internal sealed class MenuBackdropRenderer(GL gl, UIRenderer ui) : IDisposable
     private static readonly BevelStyle MainDim = BevelStyle.Gradient(new Rgba(8, 6, 12, 16), new Rgba(8, 6, 12, 48));
     private static readonly BevelStyle LoadingDim = BevelStyle.Gradient(new Rgba(8, 6, 12, 70), new Rgba(8, 6, 12, 130));
     // The loading screen with no snapshot (a new world, a server): dark, but not flat, so its tiles catch the light
-    private static readonly BevelStyle LoadingPlain = BevelStyle.Gradient(UiTheme.Bevels.InsetHover.FillTop, UiTheme.Look.Backdrop);
+    private static BevelStyle LoadingPlain => BevelStyle.Gradient(UiTheme.Bevels.InsetHover.FillTop, UiTheme.Look.Backdrop);
 
     private Picture _menu;
     private Picture _loading;

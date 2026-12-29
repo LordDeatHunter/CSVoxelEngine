@@ -703,11 +703,15 @@ internal sealed class BlockInteractions
         if (!_world.IsClientMode) _dropManager.Spawn(item, cell, left);
     }
 
-    // Puts every id of a station's output into the inventory, dropping what does not fit at the cell as one pile per kind
+    // Puts every id of a station's output into the inventory, dropping what does not fit at the cell as one pile per kind.
+    // Whoever takes a finished cast or bloom out made it; a piece that was only heated keeps its hot id, which has no age
     private void GiveAll(Inventory inventory, IReadOnlyList<ushort> ids, Vector3 cell)
     {
         foreach (var (id, count) in DropManager.Piles(ids))
+        {
+            if (!_world.IsClientMode) inventory.NoteMade(id);
             _dropManager.Spawn(id, cell, count - inventory.AddUpTo(id, count));
+        }
     }
 
     /// <summary>

@@ -37,6 +37,7 @@ public sealed class QuestLog
     // Whether each quest shows (1), does not (-1) or is not worked out yet (0); dropped whenever a completion changes
     private sbyte[]? _shown;
     private Func<ushort, int>? _held;
+    private Action<ushort>? _made;
     private ArcanaStudy? _arcana;
     // The logs of the other group members online, which every counted event here advances too
     private IReadOnlyList<QuestLog> _partners = [];
@@ -112,6 +113,7 @@ public sealed class QuestLog
     public void Bind(Inventory inventory)
     {
         _held = inventory.CountFor;
+        _made = inventory.NoteMade;
         inventory.Gained += OnGained;
         inventory.Crafted += OnCrafted;
         _arcana = inventory.Arcana;
@@ -132,8 +134,15 @@ public sealed class QuestLog
         Advance(r => r.Counts(QuestRequirementKind.Obtain, HotMetals.ColdOf(id)), (r, _) => HeldOf(r));
     }
 
-    /// <summary>Something was made; a piece hammered hot counts as the piece it cools into.</summary>
-    public void OnCrafted(ushort id, int count) => Add(QuestRequirementKind.Craft, HotMetals.ColdOf(id), count);
+    /// <summary>Something was made; a piece hammered hot counts as the piece it cools into. The one place every craft and forge of a
+    /// player passes, so it also tells the bound inventory, whose age may rise (<see cref="Inventory.NoteMade"/>); a
+    /// partner's does not.</summary>
+    public void OnCrafted(ushort id, int count)
+    {
+        var cold = HotMetals.ColdOf(id);
+        if (count > 0) _made?.Invoke(cold);
+        Add(QuestRequirementKind.Craft, cold, count);
+    }
 
     /// <summary>Hot metal this player threw cooled in water into <paramref name="count"/> of
     /// <paramref name="coldId"/>.</summary>

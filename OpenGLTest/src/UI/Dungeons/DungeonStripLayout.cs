@@ -15,7 +15,7 @@ public static class DungeonStripLayout
 {
     public const float Left = 10f;
     public const float Top = 36f;
-    public const float Height = 60f;
+    public const float Height = 68f;
 
     /// <summary>The panel's accent bar, along its left edge.</summary>
     public const float BarWidth = 4f;

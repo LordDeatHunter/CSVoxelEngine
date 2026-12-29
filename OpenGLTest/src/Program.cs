@@ -90,6 +90,7 @@ public static class Program
     private static MenuInput menuInput = null!;
     private static GameplayInput gameplay = null!;
     private static InputEvents inputEvents = null!;
+    private static LookDirector looks = null!;
     private static FieldPointer fieldPointer = null!;
 
     // LaunchMode.ScriptVariable (VOXEL_SCRIPT) names a scenario JSON to run a scripted visual test
@@ -186,6 +187,7 @@ public static class Program
         // S0 uses the same terrain recipe, and no override can reach a saved world.
         var bypassMenu = LaunchMode.BypassesMenu(Environment.GetEnvironmentVariable);
         var script = Environment.GetEnvironmentVariable(LaunchMode.ScriptVariable);
+        looks = new LookDirector(remembers: !bypassMenu);
         // Parsed before the world is built, since a scenario's testWorld decides where its terrain comes from
         var scenario = bypassMenu ? VisualScenario.TryLoad(script) : null;
         visualScriptFailed = bypassMenu && !string.IsNullOrWhiteSpace(script) && scenario == null;
@@ -526,6 +528,7 @@ public static class Program
             // Drive's world calls time themselves; wrapping it in the input shell would
             // count every world section twice (item 22), so only the shell is timed here.
             visualDirector.Drive(deltaTime);
+            looks.Update(world!, gameplay.MidGesture);
             // A scenario's break page runs over the scripted world as a real load's does
             if (scenarioMenus?.ShownScreen == null)
                 loadingCover.Advance(deltaTime);
@@ -558,6 +561,7 @@ public static class Program
                 menuInput.SyncWindowSettings();
                 menuInput.TrackSettingsDrag();
                 menuInput.Character.Update();
+                looks.UpdateMenu();
                 FrameProfiler.End(ProfileSection.ProgramUpdate);
                 return;
             case AppScreen.Loading:
@@ -606,6 +610,7 @@ public static class Program
         loadingCover.Advance(deltaTime);
 
         gameplay.Update(w, deltaTime);
+        looks.Update(w, gameplay.MidGesture);
 
         FrameProfiler.Begin(ProfileSection.DebugLog);
         diagnostics.LogDebugLine(deltaTime, world, renderManager);

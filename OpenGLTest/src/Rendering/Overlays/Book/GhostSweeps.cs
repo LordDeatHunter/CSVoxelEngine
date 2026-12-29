@@ -13,7 +13,7 @@ internal readonly record struct GhostSweepStyle(float Opacity, Vector3 Color, fl
     internal static readonly GhostSweepStyle Wanted = new(HudConfig.GhostBlockOpacity,
         ColorSpace.SrgbToLinear(HudConfig.GhostBlockColor), HudConfig.GhostBlockOwnLight);
 
-    /// <summary>What a building site still lacks: a blueprint blue that no ground, snow or built part passes for.</summary>
+    /// <summary>What a building site still lacks: a verdigris that no ground, snow or built part passes for.</summary>
     internal static readonly GhostSweepStyle Unbuilt = new(HudConfig.UnbuiltOpacity,
         ColorSpace.SrgbToLinear(HudConfig.UnbuiltColor), HudConfig.UnbuiltOwnLight);
 }

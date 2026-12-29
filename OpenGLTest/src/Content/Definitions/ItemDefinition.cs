@@ -19,6 +19,10 @@ public sealed class ItemDefinition
     /// for an item with nothing more to say.</summary>
     public string? Lore { get; set; }
 
+    /// <summary>The age of the item's metal (<c>bronze</c>, <c>steel</c>, <c>magmasteel</c>): a player who makes one has reached it
+    /// (<see cref="Items.MaterialAge"/>). Omitted for everything else.</summary>
+    public string? Age { get; set; }
+
     /// <summary>False keeps the item out of the Field Guide's lists and totals (a dungeon puzzle's piece). Default true.</summary>
     public bool? Guide { get; set; }
 

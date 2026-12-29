@@ -1,6 +1,6 @@
 {
   // Bronze Chain: links drawn from cast bronze ingots on the anvil (recipes/forge/bronze_chain.json), the stuff every
   // bronze armor piece is hammered from. No crafting recipe takes it.
-  "name": "Bronze Chain",
+  "name": "Bronze Chain", "age": "bronze",
   "texture": "assets/textures/items/metals/bronze_chain.png"
 }

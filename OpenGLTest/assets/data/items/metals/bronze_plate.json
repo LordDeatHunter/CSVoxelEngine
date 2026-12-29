@@ -1,6 +1,6 @@
 {
   // Bronze Plate: one bronze ingot hammered flat on the anvil (recipes/forge/bronze_plate.json), a member of the metal_plates
   // tag. Placeholder sprite (USER_TODO.md).
-  "name": "Bronze Plate",
+  "name": "Bronze Plate", "age": "bronze",
   "texture": "assets/textures/items/metals/bronze_plate.png"
 }

@@ -5,9 +5,9 @@ using VoxelEngine.UI.Widgets;
 namespace VoxelEngine.UI.Groups;
 
 /// <summary>
-/// Where the group button and card go, the same on the quest book and the map screen, shared by the renderer and the
-/// input so what is drawn is what is clicked: the GROUP button at the top center of the canvas, and the card centered on
-/// it with its controls (CREATE GROUP, the code field and JOIN out of a group; the code, the members and LEAVE GROUP in
+/// Where the group button and card go on the quest book and the map screen, shared by the renderer and the input so what
+/// is drawn is what is clicked: the GROUP button, which each screen places where nothing of its own is (the map's at the
+/// top center, <see cref="Button"/>; the book's under its page list), and the card centered on the canvas with its controls (CREATE GROUP, the code field and JOIN out of a group; the code, the members and LEAVE GROUP in
 /// one; CLOSE always). GL-free.
 /// </summary>
 public static class GroupLayout
@@ -24,7 +24,7 @@ public static class GroupLayout
     /// <summary>The top of the member list, below the code.</summary>
     private const float MembersTop = 170f;
 
-    /// <summary>The GROUP button, top center of the canvas.</summary>
+    /// <summary>The map screen's GROUP button, top center of the canvas.</summary>
     public static UiRect Button(Vector2 canvas) =>
         new(new Vector2(canvas.X * 0.5f, Margin + 20f), new Vector2(160f, 40f));
 
@@ -80,6 +80,6 @@ public static class GroupLayout
 
     /// <summary>Whether a press at <paramref name="point"/> belongs to the group controls (the button, or the open card),
     /// so the screen under them neither pans nor picks.</summary>
-    public static bool Claims(Vector2 point, Vector2 canvas, bool cardOpen) =>
-        Button(canvas).Contains(point) || (cardOpen && Card(canvas).Contains(point));
+    public static bool Claims(Vector2 point, Vector2 canvas, UiRect button, bool cardOpen) =>
+        button.Contains(point) || (cardOpen && Card(canvas).Contains(point));
 }

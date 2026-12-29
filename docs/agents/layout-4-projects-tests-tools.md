@@ -370,7 +370,9 @@ tools/                                # asset generators: models, animation clip
   generate-garden-reward-art.py       # placeholder art of the Lost Garden's four rewards: the antler bow, vine whip, leaf glider and
                                       #   living staff icons, and the whip's, the glider's and the staff's models and skins; USER_TODO.md
   generate-banana-peel-art.py         # placeholder giant banana peel: its icon and the open peel's model, on lowpoly_kit; USER_TODO.md
-  generate-ui-look-art.py             # the UI look's sprite sheet (textures/ui/looks/bronze.png): frames, slots, plates; SkinSheet; USER_TODO.md
+  generate-ui-look-art.py             # the UI looks' sprite sheets (textures/ui/looks/): frames, slots, plates; draws bronze; SkinSheet; USER_TODO.md
+  ui_look_kit.py                      # its shared parts: the lit height field, slots, running metal, the title's letters
+  ui_look_oak.py, ui_look_steel.py, ui_look_magmasteel.py # the pieces of the other looks
   generate-whip-art.py                # placeholder art of the six whips: icons, handles, segments, knots and tips
   generate-grappling-hook-art.py      # placeholder grappling hook art: iron hook and grappling hook sprites, the hook and rope
                                       #   models and their skins; USER_TODO.md

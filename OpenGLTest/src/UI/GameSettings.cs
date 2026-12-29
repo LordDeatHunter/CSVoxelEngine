@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using VoxelEngine.Chunks.Meshing;
+using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Player.Look;
 using VoxelEngine.Settings;
@@ -105,6 +106,16 @@ public static class GameSettings
     /// <summary>Whether the [E] panel's inventory shows as a grid of icons with counts instead of a list of rows (the two
     /// buttons right of its search field).</summary>
     public static bool InventoryGrid { get; set; }
+
+    /// <summary>The interface's look the player picked (the UI Look row), or null for the newest their player has reached.</summary>
+    public static MaterialAge? UiLook { get; set; }
+
+    // Not settings either: what the looks on offer and the main menu's go by, so a reset keeps them
+    /// <summary>The best age any player of this machine has reached: the looks the UI Look row offers.</summary>
+    public static MaterialAge ReachedAge { get; set; }
+
+    /// <summary>The age of the player last played, whose look the main menu keeps; oak on the very first start.</summary>
+    public static MaterialAge LastAge { get; set; }
 
     // Map
     /// <summary>Whether the top-right minimap is round instead of square (the [M] map screen's toggle).</summary>
@@ -246,6 +257,7 @@ public static class GameSettings
         HideBodyInFirstPerson = false;
         HideMissingRecipes = false;
         InventoryGrid = false;
+        UiLook = null;
         MinimapRound = false;
         _hiddenCompassKinds.Clear();
         ClockShowsDisc = false;
@@ -315,6 +327,10 @@ public static class GameSettings
         if (dto.HideBodyInFirstPerson is { } hideBody) HideBodyInFirstPerson = hideBody;
         if (dto.HideMissingRecipes is { } hideMissing) HideMissingRecipes = hideMissing;
         if (dto.InventoryGrid is { } inventoryGrid) InventoryGrid = inventoryGrid;
+        // By name; one this build does not know is no pick
+        if (dto.UiLook != null) UiLook = ParseAge(dto.UiLook);
+        ReachedAge = ParseAge(dto.ReachedAge) ?? ReachedAge;
+        LastAge = ParseAge(dto.LastAge) ?? LastAge;
         if (dto.MinimapRound is { } minimapRound) MinimapRound = minimapRound;
         if (dto.HiddenCompassKinds is { } hiddenKinds)
         {
@@ -388,6 +404,9 @@ public static class GameSettings
             HideBodyInFirstPerson = HideBodyInFirstPerson,
             HideMissingRecipes = HideMissingRecipes,
             InventoryGrid = InventoryGrid,
+            UiLook = UiLook?.ToString(),
+            ReachedAge = ReachedAge.ToString(),
+            LastAge = LastAge.ToString(),
             MinimapRound = MinimapRound,
             HiddenCompassKinds = [.. _hiddenCompassKinds],
             ClockShowsDisc = ClockShowsDisc,
@@ -408,6 +427,9 @@ public static class GameSettings
         }
     }
 
+    private static MaterialAge? ParseAge(string? name) =>
+        Enum.TryParse<MaterialAge>(name, out var age) && Enum.IsDefined(age) ? age : null;
+
     // What the file holds for a Custom selector (any name that is not a preset reads back as Custom)
     private const string CustomPreset = "Custom";
 
@@ -416,6 +438,9 @@ public static class GameSettings
     private sealed class SettingsDto
     {
         public string? Renderer { get; set; }
+        public string? UiLook { get; set; }
+        public string? ReachedAge { get; set; }
+        public string? LastAge { get; set; }
         public bool? VSync { get; set; }
         public string? WindowMode { get; set; }
         public int? ResolutionIndex { get; set; }

@@ -115,6 +115,15 @@ internal sealed class GameplayInput
     /// <summary>The compass's icon switches, opened by a crouched right-click with it.</summary>
     internal CompassPanelInput CompassPanel { get; }
 
+    // Whether something typed goes into a text field
+    private bool FieldFocused => (inventoryView.IsOpen && inventoryView.Focus != InventoryFocus.None)
+        || waystoneInput.HasFocusedField || chatView.IsOpen || OverlayFieldFocused || Book.Typing || TypingScreenUp;
+
+    /// <summary>Whether the player is in the middle of something on the screen that a change of its look would disturb: a text
+    /// field in use, a drag or a held button on an open page.</summary>
+    internal bool MidGesture => FieldFocused || inventoryView.Drag is { Lifted: true }
+        || (panelInput.PointerHeld() && (PanelOpen || pauseMenuView.IsOpen));
+
     // Whether a screen with a text field that always has the keyboard is up
     private bool TypingScreenUp => Sign.IsOpen || ChestFilter.IsOpen;
 
@@ -777,9 +786,7 @@ internal sealed class GameplayInput
             // A focused text field owns the keyboard: pass no board so the camera cannot act on
             // the very keys being typed (E, C, Space, WASD) while the panel or chat is up, nor
             // on any key while the pause menu is up.
-            var board = (inventoryView.IsOpen && inventoryView.Focus != InventoryFocus.None)
-                || waystoneInput.HasFocusedField || chatView.IsOpen || deathUp || pauseMenuView.IsOpen
-                || OverlayFieldFocused || Book.Typing || TypingScreenUp
+            var board = FieldFocused || deathUp || pauseMenuView.IsOpen
                 ? null
                 : inputManager.Keyboard;
             w.Update((float)deltaTime, board);

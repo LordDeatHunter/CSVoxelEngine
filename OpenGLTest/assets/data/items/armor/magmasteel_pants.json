@@ -1,6 +1,6 @@
 {
   // Magmasteel Pants: hammered on the anvil from magmasteel chain and magmasteel plates (recipes/forge/magmasteel_pants.json).
-  "name": "Magmasteel Pants",
+  "name": "Magmasteel Pants", "age": "magmasteel",
   "texture": "assets/textures/items/armor/magmasteel_pants.png",
   "rarity": "rare",
   "equip": { "slot": "legs", "armor": 13, "set": "magmasteel", "visible": true }

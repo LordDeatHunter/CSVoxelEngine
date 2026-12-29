@@ -1,7 +1,7 @@
 {
   // Steel Chest Kit: turns a iron chest into a steel chest where it stands, contents and all (ChestUpgradeInteraction).
   // Sprite from tools/generate-chest-models.py.
-  "name": "Steel Chest Kit",
+  "name": "Steel Chest Kit", "age": "steel",
   "description": "Right-click a Iron Chest to turn it into a Steel Chest with 54 slots. What it holds stays inside.",
   "texture": "assets/textures/items/tools/steel_chest_kit.png",
   "use": { "action": "upgrade_chest", "from": ["block/iron_chest"], "block": "block/steel_chest" }

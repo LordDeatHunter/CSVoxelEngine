@@ -1008,6 +1008,9 @@ sent (the site tells). Giving and taking are the `Use` intent, not predicted; a 
 file names) beside the known ids, noted on the server by `PlayerHealth.NoteStruck` and, for a book scan, by `ScanDiscovery`
 (which the client predicts; a refused scan sends the inventory back with the study, so the page shuts again); the client's pages and its "New ..." line
 read its mirror. The structure a book outlines in the world (`World.Ghost`) is never sent.
+**Ages (protocol 281).** The inventory snapshot carries the age its player has reached (`InventoryData.Age`), raised only on the server; a
+forge changes nothing else in the inventory, so `Inventory.AgeReached` marks it for sending. The client's look and its line on the screen
+follow the mirror.
 **Groups (protocol 99).** Players form groups on a server (`ServerSide/PlayerGroups`, saved as the world folder's
 `groups.json` by `ServerSide/GroupSessions`): anyone may create one, which gets a 6-character invite code
 (`PlayerGroups.CodeAlphabet`, no look-alike characters), and anyone who knows the code joins it; a player is in at most
@@ -1026,8 +1029,8 @@ back to each member (`SyncPlaces`; a fallen king's tower leaves the share throug
 do the discovered dungeons
 (`SyncDungeons`), so a member's discovery reaches the others and joining merges what each knew. Both shares are saved in
 `groups.json` for members offline and reach a client in its inventory snapshot (no frame of their own). On the client one `GroupView` (owned by
-`ClientSession.Group`) is the card both the quest book and the map screen open with their GROUP button (top center,
-`UI/Groups/GroupLayout`, drawn by `GroupRenderer`, driven by `App/GroupInput`): CREATE GROUP or an invite-code field with
+`ClientSession.Group`) is the card both the quest book and the map screen open with their GROUP button (the
+map's top center, the book's under its page list; `UI/Groups/GroupLayout`, `QuestBookLayout.GroupButton`, drawn by `GroupRenderer`, driven by `App/GroupInput`): CREATE GROUP or an invite-code field with
 JOIN, or the code, the members and LEAVE GROUP; singleplayer shows that groups need a server. While its code field types,
 the screens' keys and the body's movement rest. `PlayerGroupsTests`, `GameServerTests` (a dungeon one member finds
 reaches the other's client); `visual-examples/groups.json` films the button

@@ -34,7 +34,7 @@ internal sealed class InventoryPanelRenderer
     internal const float RowIcon = 30f;
 
     /// <summary>The list well's fill, which a list's edge fades blend toward.</summary>
-    internal static readonly Rgba ListWell = Bevels.Inset.FillBottom;
+    internal static Rgba ListWell => Bevels.Inset.FillBottom;
 
     private readonly GL _gl;
     private readonly UIRenderer _ui;
