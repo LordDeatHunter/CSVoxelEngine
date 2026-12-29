@@ -118,7 +118,7 @@ with less than that in it is only good for pouring.
 2. Set the cheese down and cut it with a knife: four [soft slices](/game/items/soft_cheese_slice), which heal a little. That is all
    the cheese there is until you reach the sky islands.
 3. Up there, hang a whole soft cheese on a [windcedar drying rack](/game/blocks/windcedar_drying_rack) and rub six
-   [salt](/game/items/salt) into it. After the last one it starts, and in four minutes under the open sky it ripens into a
+   [salt](/game/items/salt) into it. After the last one it starts, and in ten minutes under the open sky it ripens into a
    [cheese wheel](/game/blocks/cheese_wheel).
 4. Cut the wheel with a knife: four wedges of [cheese](/game/items/cheese), which heal far more.
 

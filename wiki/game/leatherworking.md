@@ -28,7 +28,7 @@ The quest book ([P]) follows it under **Leatherworking** on its **Metal and leat
 *Quests: Hung Out to Dry, Salt of the Earth, Scraped and Salted*
 
 - Tie five branches and a rope into a [branch drying rack](/game/blocks/branch_drying_rack) and set it under the open sky.
-- Right-click the scraped hide onto it, then right-click it with one [salt](/game/items/salt). In three minutes without a roof or
+- Right-click the scraped hide onto it, then right-click it with one [salt](/game/items/salt). In two and a half minutes without a roof or
   rain over it, it dries into a [salted hide](/game/items/salted_hide).
 
 A rack holds one kind of thing at a time, as much as it can bear: a hide weighs 3, a raw meat 2, a tea leaf 1 and a soft cheese 4.

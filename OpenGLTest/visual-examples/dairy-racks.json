@@ -93,7 +93,7 @@
     { "op": "tickspeed", "scale": 60 },
     { "op": "wait", "seconds": 2 },
     { "op": "screenshot", "name": "started" },
-    { "op": "wait", "seconds": 4 },
+    { "op": "wait", "seconds": 9 },
     { "op": "tickspeed", "scale": 1 },
     { "op": "screenshot", "name": "ripe" },
     { "op": "select", "slot": 8 },

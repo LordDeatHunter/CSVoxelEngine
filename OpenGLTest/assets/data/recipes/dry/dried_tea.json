@@ -2,6 +2,6 @@
   // A tea sprig, light and quick.
   "input": "item/tea_leaves",
   "result": "item/dried_tea",
-  "seconds": 90,
+  "seconds": 30,
   "weight": 1
 }

@@ -1273,8 +1273,8 @@ recipe across all folders.
 6; `src/Simulation/Drying/`, declared by the `drying` object in `content-blocks-items.md`; the igloos' `drying_rack` is only a
 decoration). What dries is the same on every rack (`recipes/dry/`, `DryingLoader`) and each recipe has a **weight**; a rack holds
 **one kind of item at a time**, as many as its `capacity` bears (`DryingProfile.FitsOf`, capacity over weight), and refuses what is
-heavier than that: `tea_leaves` weigh 1 (90 s), any raw meat of the tag `raw_meat` 2 (into `dried_meat`, 120 s), a scraped hide 3 (into
-a `salted_hide`, 180 s, the centipede's 210 s) and a soft cheese 4 (into a `cheese_wheel`, 240 s), so a cheese needs the windcedar
+heavier than that: `tea_leaves` weigh 1 (30 s), any raw meat of the tag `raw_meat` 2 (into `dried_meat`, 300 s), a scraped hide 3 (into
+a `salted_hide`, 150 s, the centipede's 210 s) and a soft cheese 4 (into a `cheese_wheel`, 600 s), so a cheese needs the windcedar
 rack. A recipe may name a **catalyst** and how much of it each piece takes, salt for hides (1), meat (2) and cheese (6): a
 right-click with it rubs one into the first piece that lacks some, and a piece starts only at its full amount. Otherwise any hand
 takes the dry ones off, and an empty one the fresh when none is dry (`BlockInteractions.TryRackInteract`, `DryingRackManager.TryUse`,
