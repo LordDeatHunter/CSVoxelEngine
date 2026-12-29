@@ -46,7 +46,7 @@ internal sealed class GlideWind : IDisposable
         var (volume, cutoff) = Target(speedShare);
         _volume = MathUtils.Damp(_volume, volume, AudioConfig.WindEaseRate, deltaTime);
         _cutoff = MathUtils.Damp(_cutoff, cutoff, AudioConfig.WindEaseRate, deltaTime);
-        _loop.Volume = _volume * AudioConfig.WindVolume * GameSettings.AmbienceVolume;
+        _loop.Volume = _volume * AudioConfig.WindVolume * GameSettings.AmbienceGain;
         _loop.CutoffHz = _cutoff;
     }
 

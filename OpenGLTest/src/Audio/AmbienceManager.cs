@@ -100,7 +100,7 @@ public sealed class AmbienceManager : IDisposable
         if (!Enabled || _disposed)
             return;
         var share = OutdoorShare(outdoor, underwater);
-        _mixer!.Volume = GameSettings.AmbienceVolume * share * duck.Level;
+        _mixer!.Volume = GameSettings.AmbienceGain * share * duck.Level;
         if (_pools is not { } pools)
             return;
         if (!_scheduler.Tick(deltaTime, dayness, share, duck.MusicPlays, out var night))

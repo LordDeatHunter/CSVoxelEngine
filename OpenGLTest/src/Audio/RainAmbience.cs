@@ -89,7 +89,7 @@ public sealed class RainAmbience : IDisposable
         var openness = MathUtils.Clamp01(skyLight) * (1f - MathUtils.Clamp01(underwater));
         _volume = MathUtils.Damp(_volume, TargetVolume(rain, depthBelowGround, eyeY), AudioConfig.RainEaseRate, deltaTime);
         _cutoff = MathUtils.Damp(_cutoff, CutoffHz(openness), AudioConfig.RainEaseRate, deltaTime);
-        _loop!.Volume = _volume * AudioConfig.RainVolume * GameSettings.AmbienceVolume * musicDuck;
+        _loop!.Volume = _volume * AudioConfig.RainVolume * GameSettings.AmbienceGain * musicDuck;
         _loop.CutoffHz = _cutoff;
     }
 

@@ -12,8 +12,11 @@ public static class AudioConfig
     public const string AmbienceRoot = "assets/sfx/ambience";
     public const string DayAmbienceFolder = "day";
     public const string NightAmbienceFolder = "night";
-    // Default of the ambience volume setting (0..1)
-    public const float AmbienceVolume = 0.35f;
+    // Default of the ambience volume setting (0..1), the slider's position and not yet a gain
+    public const float AmbienceVolume = 0.7f;
+    // The gain is the slider's position to this power: loudness is heard roughly logarithmically, so a linear gain
+    // is still loud near the slider's bottom
+    public const float AmbienceSliderExponent = 3f;
     // Seconds from the end of one clip to the start of the next, drawn uniformly from the range; a
     // negative gap overlaps the clips' fades, so a night's crickets mostly run on with short lulls
     public const float DayAmbienceGapMinSeconds = -0.5f;

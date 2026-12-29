@@ -76,7 +76,10 @@ public static class GameSettings
     public static int FarDistance { get; set; }
 
     // Audio
+    /// <summary>The ambience slider's position, 0..1; what plays scales by <see cref="AmbienceGain"/>.</summary>
     public static float AmbienceVolume { get; set; }
+    /// <summary>The linear gain of the ambience slider, curved so its whole travel is heard.</summary>
+    public static float AmbienceGain => MathF.Pow(AmbienceVolume, AudioConfig.AmbienceSliderExponent);
     public static float SfxVolume { get; set; }
     public static float MusicVolume { get; set; }
     /// <summary>3D audio: OpenAL Soft's HRTF, which places positional sounds in front, behind, above or below
