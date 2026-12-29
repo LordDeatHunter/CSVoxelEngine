@@ -14,6 +14,9 @@ public static class SkyConfig
     // are longer than the nights; 0.5 makes them equal
     public const float DaylightShare = 0.6f;
 
+    // How long after sunrise a new world opens: the sun just clear of the horizon and climbing
+    public const double NewWorldSecondsAfterSunrise = 90.0;
+
     // --- Sky ---
     // Angular radius of the visible sun disc in degrees. The real sun is 0.27 degrees across
     // its radius, but at that size it reads as a pinprick, so games exaggerate it.

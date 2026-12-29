@@ -66,7 +66,7 @@ internal sealed class DevDiagnostics
     /// dusk or night can be photographed straight away instead of after minutes of orbit.
     /// Parsed once here; an unparseable value is ignored with a warning, like VOXEL_SPAWN.
     /// </summary>
-    internal static double ReadTimeOffset() => ParseTimeOffset(Environment.GetEnvironmentVariable(TimeOffsetVariable));
+    internal static double? ReadTimeOffset() => ParseTimeOffset(Environment.GetEnvironmentVariable(TimeOffsetVariable));
 
     /// <summary>
     /// Dev override: VOXEL_GRAPHICS (<see cref="GraphicsOverride"/>) sets graphics options for this run only, after
@@ -110,10 +110,10 @@ internal sealed class DevDiagnostics
         if (rejected.Count > 0) throw new InvalidOperationException($"VOXEL_ARMS has unknown tokens: {string.Join(", ", rejected)}");
     }
 
-    internal static double ParseTimeOffset(string? timeOverride)
+    internal static double? ParseTimeOffset(string? timeOverride)
     {
         if (string.IsNullOrWhiteSpace(timeOverride))
-            return 0.0;
+            return null;
 
         if (double.TryParse(timeOverride.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture,
                 out var offset) && double.IsFinite(offset))
@@ -121,7 +121,7 @@ internal sealed class DevDiagnostics
 
         Log.WriteLine(
             $"Ignoring {TimeOffsetVariable}=\"{timeOverride}\": expected a number of seconds, e.g. 150");
-        return 0.0;
+        return null;
     }
 
     /// <summary>
