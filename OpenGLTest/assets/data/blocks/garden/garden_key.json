@@ -1,7 +1,6 @@
 {
   // The small key of a Lost Garden as it floats over its pedestal and turns in a gate. Never placed and no item of its own:
-  // the garden's key ring counts the keys (GardenProgress) and the garden pass draws this model. Placeholder art
-  // (USER_TODO.md).
+  // the garden's key ring counts the keys (GardenProgress) and the garden pass draws this model.
   "name": "Garden Key",
   "model": { "parent": "block/garden_key" },
   "sfx": "hit_metal",

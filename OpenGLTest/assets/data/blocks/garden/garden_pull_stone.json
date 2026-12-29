@@ -1,7 +1,7 @@
 {
   // The stone that checks a row of counting dials: a knob on a post that sinks when it is pulled (stage 1) and comes up
   // again by itself (Simulation/Garden/Puzzles/LiveCountingDials). Site-locked, generated only: with no dials to check it
-  // is worth its cobble (loot/garden_pull_stone.json). Placeholder art (USER_TODO.md).
+  // is worth its cobble (loot/garden_pull_stone.json).
   "name": "Pull Stone",
   "model": "block/garden_pull_stone",
   "stages": [ "block/garden_pull_stone", "block/garden_pull_stone_down" ],

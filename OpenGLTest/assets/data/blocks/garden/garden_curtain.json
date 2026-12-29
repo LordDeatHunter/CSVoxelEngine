@@ -1,7 +1,7 @@
 {
   // The dense vines over a Lost Garden's hidden mural: they hang on the wall like a cliff vine, let nothing of the
   // picture through but a warm glimmer between the leaves (textures/blocks_emissive), and are cut like any vine. Never
-  // site-locked. A player hangs it on a full block face. Placeholder art (USER_TODO.md).
+  // site-locked. A player hangs it on a full block face.
   "name": "Curtain of Vines",
   "model": { "parent": "block/wall_vine", "textures": { "vine": "garden_curtain" } },
   "emissive": 1.0,

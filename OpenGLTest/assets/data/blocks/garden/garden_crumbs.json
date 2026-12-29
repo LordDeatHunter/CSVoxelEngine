@@ -1,6 +1,6 @@
 {
   // Crumbs of earth on the grass before a hidden hole of a Lost Garden: what has worked loose from garden_loose_earth.
-  // Swept away at a touch. Placeholder art (USER_TODO.md).
+  // Swept away at a touch.
   "name": "Crumbs of Earth",
   "model": "block/garden_crumbs",
   "sfx": "hit_grass",

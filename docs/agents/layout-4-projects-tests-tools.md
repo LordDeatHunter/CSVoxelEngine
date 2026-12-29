@@ -218,9 +218,9 @@ tools/                                # asset generators: models, animation clip
                                       #   critter script's machinery; USER_TODO.md; --check
   generate-garden-figure-model.py     # placeholder block models and tile of the statue a player places; USER_TODO.md; --check, --boxes prints its hitboxes
   garden_greens.py                    # the bush's ramp and the bush, sunflower and buttercup leaves every plant generator draws with (a library)
-  garden_icon_art.py                  # painter of the puzzle icons and the blossoms the puzzle plants wear (a library of generate-garden-puzzle-art.py)
-  generate-garden-puzzle-art.py       # placeholder tiles, glow masks and icon sheet of the Lost Garden's puzzles; USER_TODO.md; --check
-  generate-garden-channel-art.py      # placeholder tiles and the block models of the root channels, spring, basin and planter; USER_TODO.md; --check
+  garden_icon_art.py                  # shared relief artwork for open blossoms and puzzle icons
+  generate-garden-puzzle-art.py       # Lost Garden buds, flowers, puzzle stones, plants, glow masks and icon sheet (supports --check)
+  generate-garden-channel-art.py      # tiles and block models for the root channels, spring, basin and planter (supports --check)
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
   generate-fluid-textures.py          # every other fluid's spritesheet (water, restoring water, oil, mires, milk, latex, creosote) and water's caustic net
   generate-lava-texture.py            # the lava spritesheet (4x4-block frames: a melt layer and a rocks layer), lava.aseprite and lava_still.png

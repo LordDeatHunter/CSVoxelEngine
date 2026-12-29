@@ -1,7 +1,7 @@
-"""Placeholder art of the Lost Garden's puzzles (logged in USER_TODO.md; replace the PNGs, then delete this script).
+"""Lost Garden puzzle sprites, glow masks and icons.
 
-Writes 32x32 tiles to OpenGLTest/assets/textures/blocks/, the glow masks of the luminous ones (white glows, black does not)
-to OpenGLTest/assets/textures/blocks_emissive/, and the sheet of the pictures drawn on the stones:
+Writes 32x32 tiles to OpenGLTest/assets/textures/blocks/garden/ and their masks to blocks_emissive/.
+  crown flower      garden_crown_flower_closed
   singing flowers   garden_flower_stem, garden_flower_{red,yellow,blue,white,violet,orange}_{closed,open}
   stones            garden_mural, garden_mural_{left,middle,right}, garden_dial, garden_dial_top, garden_pull_knob
   things to count   garden_great_clover, garden_great_lily
@@ -49,13 +49,11 @@ def ramp(hexes):
 
 
 # Every ramp runs dark to light
-STEM = greens.STALK[:4]
 LEAF = greens.bush(0, 1, 3, 4, 5)
 STONE = rock.STONE[1:6]
-FIELD = ramp("1d2627 273233")
+FIELD = ramp("1a2327 233033")
 AMBER = ramp("7a3208 b9560d e88a1b ffb83a ffe07e")
 EARTH = ramp("3d2919 503722 64472b 795936 8f6d43")
-PETALS = {color: [colors[i] for i in (1, 2, 3, 5)] for color, colors in icons.PETALS.items()}
 
 
 def rnd(*key):
@@ -117,25 +115,132 @@ class Tile:
 
 # ---- the singing flowers ----------------------------------------------------------------------------------------------
 
-# The buds: half width, height and how sharply each is drawn to its point
-BUDS = {"red": (7.0, 15, 0.5), "yellow": (8.4, 11, 0.4), "blue": (4.8, 19, 0.9), "white": (5.6, 12, 0.5),
-        "violet": (6.4, 17, 0.7), "orange": (4.2, 21, 0.6)}
+# The bud silhouettes share a stalk and a calyx, but each has its own folded petals.
+# Rows are centered on the stalk. Color indices follow the open blossom's palette.
+BUDS = {
+    "red": """
+        .....44332.....
+        ...543223332...
+        ..54345542221..
+        .4535421334211.
+        .5443224321321.
+        454432221235321
+        455443212354322
+        344455445443321
+        234444333332221
+        .2333332222211.
+        ..12222221110..
+    """,
+    "yellow": """
+        ......454443......
+        ...454343333443...
+        ..54543433435432..
+        .4543443434434432.
+        453433432433432432
+        343433332433332321
+        .2322232223222211.
+        ..12212211221110..
+    """,
+    "blue": """
+        .....5.....
+        ....454....
+        ....543....
+        ...45432...
+        ...54332...
+        ..4543322..
+        ..5433422..
+        .454334322.
+        .443234321.
+        .342244321.
+        34323543221
+        23345433211
+        .244433221.
+        .233322211.
+        ..1222110..
+    """,
+    "white": """
+        ....5544....
+        ..55544554..
+        .5543544543.
+        .5435543443.
+        454354434432
+        443544434332
+        334544343322
+        .2344333321.
+        ..12333221..
+    """,
+    "violet": """
+        ......54......
+        ....454334....
+        ...54534532...
+        ..4543543243..
+        .543454324332.
+        .434543245432.
+        34345324543232
+        45432455432432
+        34324544324321
+        23245432433221
+        .234332332211.
+        ..1223221110..
+    """,
+    "orange": """
+        .....5....
+        ....54....
+        ....543...
+        ...4543...
+        ...45432..
+        ...54432..
+        ..454332..
+        ..543432..
+        .45434322.
+        .54324322.
+        .44325432.
+        3432354322
+        3323544321
+        2345443321
+        .34433221.
+        .23332211.
+        ..122211..
+    """,
+    "crown": """
+        ......5......
+        .....554.....
+        .....543.....
+        ....55443....
+        ....54432....
+        ...4544322...
+        ...5443432...
+        ..454334322..
+        ..544334322..
+        .45432354322.
+        .54322544321.
+        .44324544321.
+        .33235443321.
+        ..235443321..
+        ..244333211..
+        ...2332221...
+        ....12211....
+    """,
+}
 
 
 def stem(tile, top):
-    """The sunflower's stalk: a dark texel and a lit one."""
     for y in range(top, N):
-        tile.set(15, y, greens.STALK[1])
-        tile.set(16, y, greens.STALK[3])
+        left, right = (1, 0) if top and y < top + 3 else (3, 1)
+        tile.set(15, y, greens.STALK[left])
+        tile.set(16, y, greens.STALK[right])
 
 
 def leaf(tile, y, side, shade=0):
-    """The sunflower's broad leaf, growing from the stalk at row y to the right (side 1) or the left (-1)."""
-    greens.lay(tile.set, greens.BLADE, 17 if side > 0 else 2, y - 2, greens.STALK, side < 0, shade)
+    """A cupped blade with a broken highlight along the midrib."""
+    blade = [
+        "......4544....", "....44333234..", "..34332222333.", ".3223444332112",
+        "12343222233211", "2322111112221.", "11..11000111..", "........001...",
+    ]
+    greens.lay(tile.set, blade, 17 if side > 0 else 1, y - 3, greens.STALK, side < 0, shade)
 
 
 def sprigs(tile, *places):
-    """Toothed leaves of the buttercup round a foot: (x, y, to the right)."""
     for x, y, right in places:
         greens.lay(tile.set, greens.SPRIG, x, y, greens.BUSH[1:], right)
 
@@ -147,6 +252,9 @@ def flower_stem():
     leaf(tile, 13, -1)
     leaf(tile, 21, 1, -1)
     sprigs(tile, (8, 25, False), (16, 26, True), (4, 26, False), (20, 27, True))
+    for y in (6, 14, 22):
+        tile.set(15, y, greens.STALK[4])
+        tile.set(16, y + 1, greens.STALK[0])
     return tile
 
 
@@ -156,33 +264,22 @@ def flower_open(color):
     return tile.under(lambda p: icons.BLOOMS[color](p, 16, 14, 12.6))
 
 
-def flower_closed(color, colors=None):
-    """The bud: folded petals in the flower's color, held in green sepals."""
+def flower_closed(color):
     tile = Tile()
-    half, height, point = BUDS[color]
-    colors = colors or PETALS[color]
-    foot = 24
-    stem(tile, foot)
-    for y in range(foot - height, foot + 1):
-        t = (foot - y) / height
-        reach = half * math.sin(min(1.0, 0.3 + (1 - t) * 0.75) * math.pi) ** 0.5 * (1 - t ** 3) ** point if t < 1 else 0.6
-        for x in range(N):
-            u = x + 0.5 - 16
-            if abs(u) > max(reach, 0.8):
-                continue
-            fold = u / max(reach, 0.8)
-            shade = 0 if abs(fold) > 0.86 and reach > 2.5 else 1 if fold > 0.4 else 2 if fold > -0.15 else 1 if fold > -0.35 else 2
-            tile.set(x, y, colors[shade])
-    # The sepals, in three points up the bud
-    for x in range(N):
-        u = abs(x + 0.5 - 16)
-        if u > half + 0.6:
-            continue
-        rise = 2 + (4 if u < 0.8 else 2 if u < 1.8 else 0) + (4 if half - 1.2 < u else 2 if half - 2.2 < u else 0)
-        for y in range(foot - rise, foot + 2):
-            if y == foot + 1 and u > half * 0.5:
-                continue
-            tile.set(x, y, STEM[3] if y == foot - rise else STEM[1] if x > 16 else STEM[2])
+    stem(tile, 24)
+    colors = icons.ORANGE if color == "crown" else icons.PETALS[color]
+    rows = BUDS[color].split()
+    x = (N - len(rows[0])) // 2
+    greens.lay(tile.set, rows, x, 24 - len(rows), colors)
+    # A pair of sepals curling inward and a smaller one in front.
+    wing = ["4....", "34...", "233..", ".232.", ".1232", "..112", "....0"]
+    for side in (0, 1):
+        start = x - 1 if not side else N - x - 4
+        greens.lay(tile.set, wing, start, 18, greens.STALK, side, -side)
+    greens.lay(tile.set, ["...4....", "..43....", ".4332...", "32332212", "12221110", ".111000.", "...00..."],
+               12, 20, greens.STALK)
+    if color == "crown":
+        sprigs(tile, (7, 25, False), (17, 25, True))
     return tile
 
 
@@ -251,7 +348,7 @@ def dial():
                 light = -(dx * 0.6 + dy * 0.8) / max(d, 0.1)
                 tile.px[y][x] = STONE[0] if d > 13.8 else STONE[4 if light > 0.4 else 3 if light > -0.3 else 2]
                 if 11.4 < d < 13.4 and abs(((a / math.tau * 10) + 0.5) % 1 - 0.5) < 0.07:
-                    tile.px[y][x] = AMBER[1]
+                    tile.px[y][x] = AMBER[3 if d < 12.5 else 1]
     return sunk(tile, lambda x, y: math.hypot(x - 15.5, y - 15.5) < 10.9)
 
 
@@ -269,6 +366,10 @@ def dial_top():
         return -1.2 if d > 5.4 else 1.2 - 0.12 * d
     tile = Tile()
     tile.px = relief.carve(amount).texels()
+    for y in range(13, 19):
+        for x in range(13, 19):
+            if abs(x - 15.5) + abs(y - 15.5) < 3:
+                tile.set(x, y, AMBER[4 if x + y < 31 else 2 if x + y < 33 else 0])
     return tile
 
 
@@ -281,7 +382,11 @@ def pull_knob():
             tone = 2.4 + 2.6 * around - (x % 8) * 0.22 + 0.9 * (rock.noise((x / 3, y / 3), 50) - 0.5)
             tile.px[y][x] = rock.shade(rock.STONE, tone)
             if 8 <= y <= 12:
-                tile.px[y][x] = AMBER[(0, 4, 3, 2, 0)[y - 8]]
+                shine = (x + y // 2) % 8
+                shade = (0, 3, 2, 1, 0)[y - 8]
+                if shade:
+                    shade += 2 if shine in (0, 1) else 1 if shine < 4 else 0
+                tile.px[y][x] = AMBER[min(4, shade)]
     return tile
 
 
@@ -304,9 +409,9 @@ def great_lily():
 
 def crumbs():
     tile = Tile()
-    clod = (".ll.", "lmmd", "dmdd", ".dd.")
+    clod = (".hl.", "llmm", "mdds", ".ss.")
     crumb = ("ll", "md")
-    shades = {"l": EARTH[4], "m": EARTH[3], "d": EARTH[1]}
+    shades = dict(zip("sdmlh", EARTH))
     for x, y in ((6, 9), (19, 5), (13, 18), (24, 20), (5, 24)):
         tile.stamp(clod, x, y, shades)
     for i in range(26):
@@ -321,12 +426,17 @@ def curtain():
 
     def put(x, y, color):
         tile.set(x % N, y % N, color)
-    for i in range(84):
+    for i in range(61):
         rows = (greens.FAN, greens.CURL, greens.FAN)[i % 3]
         greens.lay(put, rows, int(rnd(80, i) * N), int(rnd(81, i) * N), greens.BUSH, rnd(83, i) < 0.5, -2 if i < 34 else -1 if i < 66 else 0)
+    # In front of the dense screen, hang staggered trails of paired leaves.
+    for x, start in ((3, 0), (11, 4), (19, 1), (27, 6)):
+        for j in range(0, N, 4):
+            base = x + round(math.sin(j * math.tau / N + x))
+            greens.lay(put, greens.TIP, base, start + j, greens.BUSH, j % 8 == 0, -1 if j % 12 else 0)
     dark = [(x, y) for y in range(2, 30) for x in range(2, 30)
             if tile.px[y][x] in (LEAF[0], LEAF[1]) and tile.px[y + 1][x] in (LEAF[0], LEAF[1])]
-    for i in range(11):
+    for i in range(7):
         x, y = dark[int(rnd(82, i) * len(dark))]
         tile.set(x, y, AMBER[4])
         tile.set(x, y + 1, AMBER[2])
@@ -395,7 +505,8 @@ def outputs():
         "garden_dial_top": dial_top(), "garden_pull_knob": pull_knob(), "garden_great_clover": great_clover(),
         "garden_great_lily": great_lily(), "garden_crumbs": crumbs(), "garden_curtain": curtain()}
     lit = {"garden_curtain": AMBER}
-    for color in PETALS:
+    drawn["garden_crown_flower_closed"] = flower_closed("crown")
+    for color in icons.PETALS:
         drawn[f"garden_flower_{color}_closed"] = flower_closed(color)
         drawn[f"garden_flower_{color}_open"] = flower_open(color)
         lit[f"garden_flower_{color}_open"] = icons.LIT[color]
@@ -407,12 +518,12 @@ def outputs():
 
 
 def write(files):
-    """Writes the files, or with --check compares them and exits 1 when one differs."""
+    """Write the files, or with --check return whether any file differs."""
     check = "--check" in sys.argv[1:]
     differ = False
     for path, img in files.items():
         if check:
-            same = path.exists() and Image.open(path).convert("RGBA").tobytes() == img.tobytes()
+            same = Path(texture_folders.grouped(path)).exists() and Image.open(path).convert("RGBA").tobytes() == img.tobytes()
             if not same:
                 print(f"DIFFERS: {path.relative_to(ROOT)}")
             differ |= not same
@@ -420,8 +531,8 @@ def write(files):
             path.parent.mkdir(parents=True, exist_ok=True)
             img.save(path)
             print(f"wrote {path.relative_to(ROOT)}")
-    sys.exit(1 if differ else 0)
+    return differ
 
 
 if __name__ == "__main__":
-    write(outputs())
+    sys.exit(int(write(outputs())))

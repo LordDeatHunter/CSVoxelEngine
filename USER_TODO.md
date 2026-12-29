@@ -403,16 +403,13 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator a
   firebolt on that ramp), all repaints from `tools/generate-frost-lands-art.py`: both mobs want a skin drawn for them
   (the stalker's coat is noisy where the jungle's leaf dapple was), and better a shape of their own.
 - [ ] **Lost Garden walls and floor** — `blocks/garden/garden_earth.png`, `garden_loose_earth.png`, `garden_stony_earth.png`,
-  `garden_cobble.png`, `garden_turf_top.png`, `garden_turf_side.png`, `garden_leaves.png` (cutout) with
-  `garden_leaves_fringe.png`, `garden_root_side.png` and `garden_root_end.png`, all. Keep them seamless, the four earth and stone tiles on one shared earth and close in
+  `garden_cobble.png`, `garden_leaves.png` (cutout) with `garden_leaves_fringe.png`. Keep them seamless, the four earth and stone tiles on one shared earth and close in
   brightness so they mix cell by cell, the greens those of `tools/garden_greens.py` (the bush's and the grass top's; nothing tints them), and the loose earth the plain one with a tell.
 - [ ] **Lost Garden gates and emblems** — `blocks/garden/garden_gate_leaves.png` (a cutout, eroded by alpha when a gate opens),
-  `garden_gate_lock.png`, `_bud.png`, `_thorn.png`, `_symbol.png`, `garden_emblem_bloom.png`, `garden_emblem_antler.png` and
-  `garden_carved_stone.png` (same generator). A center must say at a glance what opens its gate, an emblem read from ten
-  blocks away. The bud, the symbol and the emblems have glow masks of the same name in `blocks_emissive/`.
-- [ ] **Lost Garden small key** — `blocks/garden/garden_key.png` (the skin of `models/block/garden_key.json`, a bronze key with a
-  leafy bow that floats in its room and turns in the gate's lock), `ui/garden_key.png` (32x32, the key of the HUD strip), both. The pedestal
-  (`models/block/garden_key_pedestal.json`) reuses the garden's cobble, statue stone and carved stone.
+  `garden_emblem_bloom.png`, `garden_emblem_antler.png` and `garden_carved_stone.png`. The emblems should read from ten
+  blocks away and have glow masks of the same name in `blocks_emissive/`.
+- [ ] **Lost Garden small key** — `ui/garden_key.png` (32x32, the key of the HUD strip). Match the bronze and leafy bow of
+  `models/block/garden_key.json`.
 - [ ] **Dungeon strip icons** — `ui/dungeons/`: ten 32x32 emblems (one a dungeon, shown in a dark well at their own size),
   `pieces.png` (16x16 cells: whole, cracked and broken; rows skeleton bone, mummy, sleeper, egg sac, volcano guard, garden
   leaf, yeti, chest), `bosses.png` (24x24 cells: asleep, stirring, awake, slain; rows Skeleton King, pharaoh, Magma Elemental,
@@ -420,35 +417,24 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator a
   cell order and make whole and broken differ in outline, not only in color. Then.
 - [ ] **Lost Garden lights** — `blocks/plants/amber_bellflower.png` and `glowfruit_vine.png` (meets itself top to bottom)
   and their glow masks.
-- [ ] **Thorns** — `blocks/garden/garden_thorns.png` and `garden_poison_thorns.png` (same generator): one tangle in two palettes,
-  cutouts that go on across the cell's edges; keep the poison one's violet tips.
-- [ ] **Lost Garden statue rubble** — `blocks/garden/garden_statue_stone.png` and `garden_statue_face.png` (same generator; the
+- [ ] **Lost Garden statue rubble** — `blocks/garden/garden_statue_stone.png` and `garden_statue_face.png` (the
   face is the 16x18 crop at texel 8,7 that `models/block/broken_statue.json` draws).
-- [ ] **Lost Garden statue plinths, button and tuft** — `blocks/garden/garden_plinth_top.png`, `garden_plinth_side.png`,
+- [ ] **Lost Garden statue plinths and button** — `blocks/garden/garden_plinth_top.png`, `garden_plinth_side.png`,
   `garden_plinth_moon.png`, `_sun.png`, `_star.png` (the side with a carved sign that must read from across a room),
   `garden_button.png` (seen from above: the plate is the middle 24 texels, the knob the middle 12, its sides the top four rows,
-  the plate's the last two; `models/block/garden_button.json` and `_down`) and `garden_tuft.png` (a cutout), all. The figure itself is
+  the plate's the last two; `models/block/garden_button.json` and `_down`). The figure itself is
   `models/entity/garden_statue.bbmodel`; keep plinth, figure and rubble in one weathered cool gray stone
   (`tools/garden_stone.py`).
 - [ ] **Lost Garden statue as a block** — `models/block/garden_statue_figure.json`, `garden_statue_figure_upper.json` and
   `blocks/garden/garden_statue_figure.png` (chest, face and skirt), from `tools/generate-garden-figure-model.py`: the figure of boxes
   a player's `garden_statue_figure*` wears over two cells. Should look like `models/entity/garden_statue.bbmodel`; the hitboxes
   of the eight block files are its elements (`--boxes`).
-- [ ] **Lost Garden singing flowers** — `blocks/garden/garden_flower_stem.png` and `garden_flower_{red,yellow,blue,white,violet,orange}_closed.png`
-  and `_open.png` (32x32 cutouts, the blossom's stalk meeting the stem at x 14 to 17), with glow masks for the open ones, all from
-  `tools/generate-garden-puzzle-art.py`. Each needs a color and a shape no other has, told apart from six blocks and still when closed.
-- [ ] **Lost Garden puzzle icons** — `textures/garden/puzzle_icons.png` (same generator): one row of 45 frames of 32x32 in the
+- [ ] **Lost Garden puzzle icons** — `textures/garden/puzzle_icons.png` from `tools/generate-garden-puzzle-art.py`, one row of 45 frames of 32x32 in the
   order of `GardenIcon`, painted in relief by `tools/garden_icon_art.py`. A flower's icon must show the open flower.
-- [ ] **Lost Garden puzzle stones** — `blocks/garden/garden_mural.png`, `_left.png`, `_middle.png`, `_right.png` (one frame running over
-  up to three blocks, its field dark and plain behind the icons), `garden_dial.png` (the number stands in the middle 22 texels),
-  `garden_dial_top.png` and `garden_pull_knob.png` (same generator).
-- [ ] **Lost Garden great plants, vines and crumbs** — `blocks/garden/garden_great_clover.png`, `garden_great_lily.png`,
-  `garden_curtain.png` (nearly opaque, amber specks with a glow mask) and `garden_crumbs.png` (same generator).
 - [ ] **Lost Garden waterfall** — `blocks/garden/restoring_water.png` (16 frames of 96x96, 3x3 blocks each, from
-  `tools/generate-fluid-textures.py`: petaled rings, whose alpha says where the shader's light shows), `garden_wet_rock.png`, `garden_pool_bed.png` (glowing pebbles, with a glow mask) and `petrified_key.png` (the
-  key's stone skin on `models/block/garden_petrified_key.json`), all.
-- [ ] **Turf edges** — the outer eight tiles of the 96x96 sheets `blocks/{garden_turf,petrified_turf,frost_grass}_top.png`
-  (what the turf lays on the blocks beside it) and the hanging blades `blocks/{garden_turf,petrified_turf,frost_grass}_side_long.png`
+  `tools/generate-fluid-textures.py`: petaled rings, whose alpha says where the shader's light shows) and `garden_wet_rock.png`.
+- [ ] **Turf edges** — the outer eight tiles of the 96x96 sheets `blocks/{petrified_turf,frost_grass}_top.png`
+  (what the turf lays on the blocks beside it) and the hanging blades `blocks/{petrified_turf,frost_grass}_side_long.png`
   (32x32, cutout, only the top 18 rows), your grass sheet's shapes in each turf's own colors. The middle tiles are the old tops, unchanged.
 - [ ] **Petrified garden blocks** — `blocks/petrified_{turf_top,turf_side,earth,stony_earth,loose_earth,cobble,leaves,leaves_fringe,root_side,root_end,vine,grass,fern,bush,bush_spray,flower,mushroom}.png`
   (32x32): the garden's own tiles in a cold slate ramp, cracked; the waterfall room beyond
@@ -456,14 +442,12 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator a
 - [ ] **Petrified things** — `items/tools/petrified_key.png`, `petrified_apple.png`, `petrified_flask.png`, `petrified_orb.png`,
   `petrified_hummingbird.png` and `petrified_bulb.png` (32x32, same generator): one cold gray stone ramp for all, cracked,
   each told by its outline alone.
-- [ ] **Lost Garden root channels** — `blocks/garden/garden_channel_slab.png`, `_wall.png`, `_bed.png`, `_bed_wet.png`, `_gold.png`,
-  `_arrows.png` (lies flat over a tile, clear but for the arrows) and `garden_root_bark.png`, with the block models
-  `garden_channel_*`, `garden_spring_*`, `garden_root_basin_*`, `garden_root_planter`, `garden_root_bare` and
-  `garden_root_alive`, all from `tools/generate-garden-channel-art.py` (the water follows the heights of its grooves); the
-  root's crowns `garden_root_withered.png` and `garden_root_green.png`.
-- [ ] **Lost Garden leaf floor and climb** — `blocks/garden/garden_leaf_tile.png`, `_withering.png`, `_lit.png` (with a glow mask; whole
-  tiles must all look alike, so none gives the way away), `garden_start_stone.png` (two footprints), `garden_moss.png`
-  (seamless) and `garden_crown_flower_closed.png`, `_open.png` (with a glow mask), from the same script.
+- [ ] **Lost Garden root channels** — `blocks/garden/garden_channel_bed.png`, `garden_channel_bed_wet.png` and
+  `garden_root_bark.png`, with the block models `garden_channel_*`, `garden_spring_*`, `garden_root_basin_*`,
+  `garden_root_planter`, `garden_root_bare` and `garden_root_alive`, all from `tools/generate-garden-channel-art.py`.
+  The water follows the heights of the grooves.
+- [ ] **Lost Garden climb** — `blocks/garden/garden_start_stone.png` (two footprints) and `garden_crown_flower_open.png`
+  with its glow mask.
 - [ ] **Sandstone Waystone** — `blocks/waystones/waystone_pyramid_stone.png`, `waystone_pyramid_runes.png` and
   `waystone_pyramid_runes_upper.png` (the desert pyramid's one waystone, `blocks/waystones/waystone_pyramid.json`): the committed Mossy Waystone tiles recolored shade for shade to ochre
   sandstone, a lapis crystal chamber and gold runes (the runes' glyphs are still the mossy one's). Keep the shared

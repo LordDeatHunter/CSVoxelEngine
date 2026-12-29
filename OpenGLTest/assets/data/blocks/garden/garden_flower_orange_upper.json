@@ -1,7 +1,7 @@
 {
   // The blossom of the orange singing flower, a crown of three flames: stage 0 closed, stage 1 open and glowing in its
   // color (Simulation/Garden/Puzzles/LiveFlowerSequence). The model named here is the open one, whose tile glows. A
-  // player plants it open (placedStage). Placeholder art (USER_TODO.md).
+  // player plants it open (placedStage).
   "name": "Orange Singing Flower",
   "model": { "parent": "block/cross", "textures": { "cross": "garden_flower_orange_open" } },
   "stages": [

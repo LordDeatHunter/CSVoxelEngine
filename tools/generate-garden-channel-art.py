@@ -1,7 +1,6 @@
-"""The Lost Garden's root channels: placeholder tiles and block models (logged in USER_TODO.md; replace the PNGs, then drop
-their half of this script; the models are plain JSON a hand may edit, then drop the other half).
+"""Lost Garden root channels, springs, basins and planters.
 
-Writes 32x32 tiles to OpenGLTest/assets/textures/blocks/:
+Writes 32x32 tiles to OpenGLTest/assets/textures/blocks/garden/:
   garden_channel_slab       the dressed top of a channel tile and the stone round the spring
   garden_channel_wall       the cut sides of a groove
   garden_channel_bed        a dry bed of cracked silt; garden_channel_bed_wet the same soaked, with the pebbles washed clean
@@ -35,7 +34,7 @@ spec.loader.exec_module(art)
 N, Tile, rnd, rock = art.N, art.Tile, art.rnd, art.rock
 MODELS = art.ROOT / "OpenGLTest" / "assets" / "models" / "block"
 
-GOLD = art.ramp("5a2f0a 8a4f12 bd7a1e e0a436 f6cd62 fdeb9e")
+GOLD = art.ramp("593126 985025 c07b2f dfa641 facf62 fff0aa")
 SILT = art.ramp("2f241c 45362a 5c4a38 756048 8f7a5c")
 SOAKED = art.ramp("14252b 1d353c 2a4a50 3b6266 5c8482 86aaa0")
 BARK = art.ramp("2b211c 40332a 5a4a3d 77664f 94806a")
@@ -50,7 +49,7 @@ def slab():
 
     def picked(x, y):
         # The mason's strokes, short and slanted
-        return 0.5 if (x * 2 + y * 3 + int(rnd(1, x // 5, y // 4) * 7)) % 9 == 0 else 0
+        return 0.55 if (x + y + int(rnd(1, x // 6, y // 5) * 8)) % 13 == 0 else 0
     relief.carve(picked)
     relief.crack([(22, 1), (24, 5), (23, 8)]).crack([(3, 25), (6, 27), (7, 30)])
     tile.px = [[rock.shade(rock.STONE, 1.3 if min(x, y, N - 1 - x, N - 1 - y) == 0 else relief.tone(x, y) + 0.75)
@@ -64,7 +63,7 @@ def wall():
     for y in range(N):
         for x in range(N):
             mark = (y + int(rock.noise((x / 7, y / 5), 620, 0) * 3)) % 5
-            tone = 2.5 - (1.1 if mark == 0 else 0) + (0.7 if mark == 1 else 0) + 1.3 * (rock.noise((x / 4, y / 2.5), 621) - 0.5)
+            tone = 2.4 - (1.7 if mark == 0 else 0) + (1.2 if mark == 1 else 0) + 1.3 * (rock.noise((x / 4, y / 2.5), 621) - 0.5)
             tile.px[y][x] = rock.shade(rock.STONE, tone)
     return tile
 
@@ -101,22 +100,22 @@ def bed(wet):
 
 
 def gold():
-    """Beaten gold: shallow hammer marks, a dark line every quarter where the plates meet."""
+    """The amber-gold rim catches a broken reflection across each narrow crop."""
     tile = Tile()
-    dents = [(i * 0.7548777 % 1 * N, i * 0.5698403 % 1 * N, 2.2 + rnd(640, i) * 1.6) for i in range(30)]
     for y in range(N):
         for x in range(N):
-            tone = 2.9 + 0.8 * (rock.noise((x / 5, y / 5), 641, 0) - 0.5)
-            for cx, cy, r in dents:
-                dx, dy = (x - cx + N / 2) % N - N / 2, (y - cy + N / 2) % N - N / 2
-                d = math.hypot(dx, dy) / r
-                if d < 1:
-                    tone += 1.25 * (dx + dy) / r * d
-            if x % 16 == 15 or y % 16 == 15:
-                tone = 0.6
-            elif x % 16 == 0 or y % 16 == 0:
-                tone += 0.9
-            tile.px[y][x] = rock.shade(GOLD, tone)
+            u, v = x % 16, y % 16
+            band = (x + y + y // 3 + int(rnd(641, x // 3, y // 2) * 3)) % 16
+            tone = 4 if band < 3 else 3 if band < 8 else 2 if band < 13 else 3
+            if u == 15 or v == 15:
+                tone = 0
+            elif u == 0 or v == 0:
+                tone += 1
+            elif u == 14 or v == 14:
+                tone -= 1
+            elif band == 1 and rnd(642, x, y) > 0.74:
+                tone = 5
+            tile.px[y][x] = GOLD[tone]
     return tile
 
 
@@ -336,7 +335,8 @@ def write_models(only_check):
 
 
 if __name__ == "__main__":
-    differs = write_models("--check" in sys.argv)
-    art.write({art.BLOCKS / f"{name}.png": tile.image() for name, tile in tiles().items()})
-    if differs and "--check" in sys.argv:
+    check = "--check" in sys.argv
+    models_changed = write_models(check)
+    tiles_changed = art.write({art.BLOCKS / f"{name}.png": tile.image() for name, tile in tiles().items()})
+    if check and (models_changed or tiles_changed):
         sys.exit(1)

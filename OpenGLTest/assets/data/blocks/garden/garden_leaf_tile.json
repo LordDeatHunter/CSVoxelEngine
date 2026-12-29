@@ -2,7 +2,7 @@
   // A tile of a Lost Garden's safe path floor, a mat of leaves over a shallow pit: stage 0 whole, 1 giving way under a
   // wrong step, 2 trodden and glowing (Simulation/Garden/Puzzles/LiveSafePath, which also takes it away and lets it grow
   // back). The model named here is the glowing one. Site-locked until the garden is conquered. A player lays it glowing
-  // (placedStage). Placeholder art (USER_TODO.md).
+  // (placedStage).
   "name": "Leaf Tile",
   "model": { "parent": "block/cube_all", "textures": { "all": "garden_leaf_tile_lit" } },
   "stages": [

@@ -1,6 +1,5 @@
 {
-  // Garden thorns gone violet: the same briars, whose pricks also poison (effects/poison.json). Drops itself. Placeholder
-  // art (USER_TODO.md).
+  // Garden thorns gone violet: the same briars, whose pricks also poison (effects/poison.json). Drops itself.
   "name": "Poison Thorns",
   "description": "Slows, pricks and poisons whoever pushes through it.",
   "model": { "parent": "block/cross", "textures": { "cross": "garden_poison_thorns" } },

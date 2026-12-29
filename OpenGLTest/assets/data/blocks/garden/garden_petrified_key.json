@@ -1,7 +1,7 @@
 {
   // The pedestal a Lost Garden's petrified key lies on, bare (stage 1) once the key is taken and until it grows back
   // (Simulation/Garden/Puzzles/LiveWaterfall). The hitbox boxes are the pedestal's. Site-locked, generated only; it gives
-  // the bare pedestal (loot/garden_petrified_key.json). Placeholder art (USER_TODO.md).
+  // the bare pedestal (loot/garden_petrified_key.json).
   "name": "Petrified Key",
   "model": "block/garden_petrified_key",
   "stages": [ "block/garden_petrified_key", "block/garden_key_pedestal" ],

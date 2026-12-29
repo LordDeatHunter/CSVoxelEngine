@@ -29,7 +29,7 @@ RED = ramp("4f1a28 702133 a32b37 c63937 e3513c ff9970")
 YELLOW = ramp("8a4316 bd7119 db9420 efb829 f8d542 fff3a2")
 BLUE = ramp("2c2c62 383f8c 4054aa 496ed1 83b1f6 b3d5ff")
 WHITE = ramp("555c78 828aa6 abb4c8 cfd7e2 ebeff2 ffffff")
-VIOLET = ramp("33214e 4d2f78 6c45a0 9166c2 b78edc dfc4f4")
+VIOLET = ramp("33214e 522c77 783fa0 995bc2 be8be2 eac6fa")
 ORANGE = ramp("7a3218 a94a1c d0661f ea8c30 f6b44e ffdf94")
 PINK = ramp("5f2348 91395f bd5b80 dc85a0 f2b0bd ffdcdc")
 GREEN = greens.bush(0, 1, 2, 3, 4, 5)
@@ -173,12 +173,14 @@ def bloom_red(p, cx, cy, r):
     """A rose from the front: petals wound in a spiral, each with a bright lip over the dark fold of the next."""
     dx, dy = XX - cx, YY - cy
     d, a = np.hypot(dx, dy) / r, np.arctan2(dy, dx)
-    mask = d < 0.9 + 0.09 * np.abs(np.sin(a * 2.5 + 0.6))
-    turn = (np.sqrt(d) * 3.5 - a / math.tau) % 1
-    light = -(dx * 0.62 + dy * 0.78) / r
-    for y, x in zip(*np.nonzero(mask)):
+    # Stagger the scallops of the outer petals and the folded inner whorl.
+    rim = 0.91 + 0.065 * np.sin(6 * a + 0.5) + 0.02 * np.cos(3 * a)
+    turn = (np.sqrt(d) * 3.25 - a / math.tau + 0.14 * np.sin(5 * a + 5 * d)) % 1
+    for y, x in zip(*np.nonzero(d < rim)):
         fold = turn[y, x]
-        shade = 2.5 + light[y, x] * 1.5 + (1.4 if fold > 0.72 else -2.2 if fold < 0.2 else 0) - (0.8 if d[y, x] < 0.2 else 0)
+        edge = 1.55 if fold > 0.78 else -1.65 if fold < 0.16 else 0.5 if fold > 0.54 else -0.35
+        light = -(dx[y, x] + dy[y, x]) / r
+        shade = 2.3 + light + edge - (d[y, x] < 0.19) * 0.9
         p.dot(x, y, RED, int(max(0, min(5, round(shade)))))
 
 
@@ -260,6 +262,7 @@ def bloom_clover(p, cx, cy, r):
         p.lay(mask, height, CLOVER, 0.0, 2)
         for y, x in zip(*np.nonzero(mask & (np.abs(along + side * 0.9 - 0.66) < 0.05) & (side > 0.05))):
             p.shade[y, x] = min(5, p.shade[y, x] + 2)
+        p.shade[mask & (along < 0.38)] = np.maximum(0, p.shade[mask & (along < 0.38)] - 1)
     p.ball(cx, cy, r * 0.09, None, CLOVER, 1, 0, 0.3)
 
 

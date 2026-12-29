@@ -1,7 +1,7 @@
 {
   // The blossom of the violet singing flower, a ball of small florets: stage 0 closed, stage 1 open and glowing in its
   // color (Simulation/Garden/Puzzles/LiveFlowerSequence). The model named here is the open one, whose tile glows. A
-  // player plants it open (placedStage). Placeholder art (USER_TODO.md).
+  // player plants it open (placedStage).
   "name": "Violet Singing Flower",
   "model": { "parent": "block/cross", "textures": { "cross": "garden_flower_violet_open" } },
   "stages": [

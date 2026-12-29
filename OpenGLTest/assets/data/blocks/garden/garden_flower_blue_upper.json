@@ -1,7 +1,7 @@
 {
   // The blossom of the blue singing flower, a five-pointed star: stage 0 closed, stage 1 open and glowing in its color
   // (Simulation/Garden/Puzzles/LiveFlowerSequence). The model named here is the open one, whose tile glows. A player
-  // plants it open (placedStage). Placeholder art (USER_TODO.md).
+  // plants it open (placedStage).
   "name": "Blue Singing Flower",
   "model": { "parent": "block/cross", "textures": { "cross": "garden_flower_blue_open" } },
   "stages": [
