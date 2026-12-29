@@ -39,6 +39,7 @@ internal static class PyramidPalette
         Pot = Id("clay_pot");
         Skull = Id("bleached_skull");
         Gold = Id("gold_block");
+        HoardMetals = [Gold, Id("electrum_block"), Id("silver_block"), Id("bronze_block"), Id("copper_block")];
         Cobweb = Id("cobweb");
         Waystone = Id("waystone_pyramid");
         WaystoneUpper = Id("waystone_pyramid_upper");
@@ -81,6 +82,8 @@ internal static class PyramidPalette
     internal static ushort Pot { get; }
     internal static ushort Skull { get; }
     internal static ushort Gold { get; }
+    // The metals a hoard is heaped of, gold among them
+    private static ushort[] HoardMetals { get; }
     internal static ushort Cobweb { get; }
     /// <summary>The pyramid's one waystone's lower half and, over it, its upper half (<see cref="PyramidWaystone"/>).</summary>
     internal static ushort Waystone { get; }
@@ -98,6 +101,9 @@ internal static class PyramidPalette
     /// from its middle along the world axis it lies on (-1..1).</summary>
     internal static ushort SlabBlock(int row, int toward) =>
         (toward == 0 ? SlabMiddles : toward < 0 ? SlabNear : SlabFar)[row];
+
+    /// <summary>The metal block a hoard's <paramref name="roll"/> gives.</summary>
+    internal static ushort HoardMetal(ulong roll) => HoardMetals[roll % (ulong)HoardMetals.Length];
 
     /// <summary>The block of a quarter of the mural (<see cref="PyramidMural"/>), as somebody facing it sees it.</summary>
     internal static ushort MuralQuarter(bool top, bool right) => MuralQuarters[(top ? 2 : 0) + (right ? 1 : 0)];

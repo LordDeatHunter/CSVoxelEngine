@@ -1,0 +1,8 @@
+{
+  // Nine refined vulcanite hammered into one solid block: the forged twin of the blocks cast in the basin.
+  "input": "item/refined_vulcanite",
+  "inputCount": 9,
+  "result": "block/vulcanite_block",
+  "count": 1,
+  "hits": 12
+}

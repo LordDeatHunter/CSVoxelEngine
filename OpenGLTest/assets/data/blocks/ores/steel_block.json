@@ -1,0 +1,10 @@
+{
+  // A block of steel: hammered from nine steel blooms on the anvil (recipes/forge/steel_block.json), since this metal is
+  // never molten. Decoration.
+  "name": "Steel Block",
+  "model": { "parent": "block/cube_all", "textures": { "all": "steel_block" } },
+  "sfx": "hit_metal",
+  "hardness": 24,
+  "requiresTool": true,
+  "tools": { "pickaxe": 3 }
+}

@@ -1,0 +1,10 @@
+{
+  // A block of pewter: cast from molten pewter in the casting basin (recipes/cast/pewter_block.json), decoration that melts
+  // back to the same metal.
+  "name": "Pewter Block",
+  "model": { "parent": "block/cube_all", "textures": { "all": "pewter_block" } },
+  "sfx": "hit_metal",
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

@@ -1,0 +1,9 @@
+{
+  // A lead block cast in the basin; it is worth nine ingots and melts back into the same 900 ml (recipes/melt/lead_block.json).
+  "mold": "block/casting_basin",
+  "fluid": "lead",
+  "amountMl": 900,
+  "coolSeconds": 3,
+  "result": "block/lead_block",
+  "count": 1
+}

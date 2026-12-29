@@ -1,0 +1,9 @@
+{
+  // A sterling block cast in the basin; it is worth nine ingots and melts back into the same 900 ml (recipes/melt/sterling_block.json).
+  "mold": "block/casting_basin",
+  "fluid": "sterling",
+  "amountMl": 900,
+  "coolSeconds": 3,
+  "result": "block/sterling_block",
+  "count": 1
+}

@@ -1,0 +1,10 @@
+{
+  // A block of silver: cast from molten silver in the casting basin (recipes/cast/silver_block.json), decoration that melts
+  // back to the same metal.
+  "name": "Silver Block",
+  "model": { "parent": "block/cube_all", "textures": { "all": "silver_block" } },
+  "sfx": "hit_metal",
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

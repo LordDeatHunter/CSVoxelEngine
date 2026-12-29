@@ -172,7 +172,7 @@ internal static class PyramidRoomCells
             case PyramidRoomKind.TreasureNiche:
                 if (h == 1 && a == length - 1 && b == width / 2)
                     return StructureCell.Pack(PyramidPalette.Chest, ChestState(PyramidPalette.RewardTier, FacingInto(s, r, -1, 0)));
-                if (h == 1 && a == length - 1 && b != width / 2) return StructureCell.Pack(PyramidPalette.Gold, 0);
+                if (h == 1 && a == length - 1 && b != width / 2) return Hoard(s, r, Math.Abs(b - width / 2));
                 return Corners(r, a, b, h, PyramidPalette.Pot);
 
             case PyramidRoomKind.BoulderRun:
@@ -184,11 +184,17 @@ internal static class PyramidRoomCells
             case PyramidRoomKind.Treasury:
                 if (h == 1 && a == length - 1 && b == width / 2)
                     return StructureCell.Pack(PyramidPalette.Chest, ChestState(PyramidPalette.TreasuryTier, FacingInto(s, r, -1, 0)));
-                if (h <= 2 && (a == 0 || a == length - 1) && (b == 0 || b == width - 1)) return PyramidPalette.Gold;
+                // Gold by the chest, the pair by the door of whatever else the pharaoh was paid in
+                if (h <= 2 && (a == 0 || a == length - 1) && (b == 0 || b == width - 1))
+                    return a == 0 ? Hoard(s, r, 0) : PyramidPalette.Gold;
                 return Corners(r, a, b, h, PyramidPalette.Urn);
         }
         return BlockType.Air;
     }
+
+    // A block of the room's hoard: one metal to a pair, so the two sides of the chest match
+    private static int Hoard(PyramidSite s, PyramidRoom r, int pair) =>
+        PyramidPalette.HoardMetal(SplitMix64.Mix(s.Hash + (ulong)(r.Index * 8 + pair) + 0x4F52));
 
     // A pillared hall's corners: cobwebs up under the ceiling, an urn on the floor
     private static int HallDressing(PyramidRoom r, int a, int b, int h) =>

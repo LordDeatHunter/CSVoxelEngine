@@ -1,0 +1,6 @@
+{
+  // Mass conservation: a cast melts back into exactly what it took (recipes/cast/copper_block.json).
+  "input": "block/copper_block",
+  "fluid": "copper",
+  "amountMl": 900
+}

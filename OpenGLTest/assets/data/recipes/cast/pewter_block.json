@@ -1,0 +1,9 @@
+{
+  // A pewter block cast in the basin; it is worth nine ingots and melts back into the same 900 ml (recipes/melt/pewter_block.json).
+  "mold": "block/casting_basin",
+  "fluid": "pewter",
+  "amountMl": 900,
+  "coolSeconds": 3,
+  "result": "block/pewter_block",
+  "count": 1
+}

@@ -1,0 +1,10 @@
+{
+  // A block of vulcanite: hammered from nine refined vulcanite on the anvil (recipes/forge/vulcanite_block.json), since this metal is
+  // never molten. Decoration.
+  "name": "Vulcanite Block",
+  "model": { "parent": "block/cube_all", "textures": { "all": "vulcanite_block" } },
+  "sfx": "hit_metal",
+  "hardness": 30,
+  "requiresTool": true,
+  "tools": { "pickaxe": 3 }
+}

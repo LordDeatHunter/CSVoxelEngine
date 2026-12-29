@@ -1,0 +1,10 @@
+{
+  // A block of nickel: cast from molten nickel in the casting basin (recipes/cast/nickel_block.json), decoration that melts
+  // back to the same metal.
+  "name": "Nickel Block",
+  "model": { "parent": "block/cube_all", "textures": { "all": "nickel_block" } },
+  "sfx": "hit_metal",
+  "hardness": 8,
+  "requiresTool": true,
+  "tools": { "pickaxe": 2 }
+}

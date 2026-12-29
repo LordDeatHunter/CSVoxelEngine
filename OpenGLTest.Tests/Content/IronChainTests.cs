@@ -28,7 +28,8 @@ public sealed class IronChainTests
 
     private static IEnumerable<WorkRecipe> ForgeRecipes => ContentRegistry.WorkRecipes.Where(r => r.Station == Forge);
 
-    private static bool IsForgeMetal(ushort id) => ContentRegistry.IsWorkInput(Forge, id);
+    // Asked of a cold id: the forge itself takes only the hot form
+    private static bool IsForgeMetal(ushort id) => ContentRegistry.IsWorkInput(Forge, HotMetals.HotOf(id));
 
     [Fact]
     public void WhatTheBloomeryMakesIsWhatTheAnvilForgesAndTheOreComesFromTheQuern()
@@ -47,17 +48,18 @@ public sealed class IronChainTests
         Assert.Null(ContentRegistry.MeltRecipeForInput(Bloom));
     }
 
-    /// <summary>The crafting recipes minus the cinder sword's, the one recipe that takes a refined metal bar directly
-    /// (24 ember shards, 30 basalt and 1 refined vulcanite).</summary>
-    private static IEnumerable<CraftingRecipe> ExceptCinderSword =>
-        ContentRegistry.CraftingRecipes.Where(r => r.ResultId != ContentRegistry.ItemIds["cinder_sword"]);
+    /// <summary>The crafting recipes minus the few that take worked metal directly on purpose: the cinder sword a refined
+    /// vulcanite, the whips a length of chain.</summary>
+    private static IEnumerable<CraftingRecipe> ExceptBarsAndWhips =>
+        ContentRegistry.CraftingRecipes.Where(r => r.ResultId != ContentRegistry.ItemIds["cinder_sword"]
+            && r.ResultId != ContentRegistry.ItemIds["magmasteel_whip"] && r.ResultId != ContentRegistry.ItemIds["rimesteel_whip"]);
 
     [Fact]
     public void NoCraftingRecipeTakesABloomItIsForgedOnTheAnvil()
     {
-        Assert.DoesNotContain(ExceptCinderSword, r => r.Ingredients.Any(i => i.Accepts(Bloom)));
-        // No other forge metal is crafted with either: a solid metal is worked only on the anvil (bar the cinder sword)
-        Assert.DoesNotContain(ExceptCinderSword,
+        Assert.DoesNotContain(ExceptBarsAndWhips, r => r.Ingredients.Any(i => i.Accepts(Bloom)));
+        // No other forge metal is crafted with either: a solid metal is worked only on the anvil (bar those few)
+        Assert.DoesNotContain(ExceptBarsAndWhips,
             r => r.Ingredients.Any(i => i.AcceptedIds.Any(IsForgeMetal)));
     }
 
@@ -143,11 +145,11 @@ public sealed class IronChainTests
             var parts = ForgeRecipes.Where(r => refining.Any(f => f.ResultId == r.InputId)).ToList();
             Assert.NotEmpty(parts);
 
-            // Every part is hafted into a tool (the plate aside: every metal's sheet stock, whether or not a machine of
-            // its stage exists yet), and no crafting recipe takes the shard or the refined metal
-            Assert.All(parts.Where(p => !ContentRegistry.IsInTag("metal_plates", p.ResultId)), p => Assert.Contains(ContentRegistry.CraftingRecipes,
+            // Every part is hafted into a tool (aside from the plate, every metal's sheet stock whether or not a machine of
+            // its stage exists yet, and the decorative block), and no crafting recipe takes the shard or the refined metal
+            Assert.All(parts.Where(p => ItemRegistry.IsItem(p.ResultId) && !ContentRegistry.IsInTag("metal_plates", p.ResultId)), p => Assert.Contains(ContentRegistry.CraftingRecipes,
                 c => c.Ingredients.Any(i => i.Accepts(p.ResultId))));
-            Assert.DoesNotContain(ExceptCinderSword, c => c.Ingredients.Any(
+            Assert.DoesNotContain(ExceptBarsAndWhips, c => c.Ingredients.Any(
                 i => i.Accepts(shard) || refining.Any(f => i.Accepts(f.ResultId))));
         }
     }

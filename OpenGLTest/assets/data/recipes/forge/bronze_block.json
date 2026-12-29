@@ -1,0 +1,9 @@
+{
+  // Nine bronze ingots hammered into one solid block. Not cast like the other molten metals' blocks: bronze in the casting
+  // basin already makes the bell (recipes/cast/bronze_bell.json), and a mold makes one thing of a metal.
+  "input": "item/bronze_ingot",
+  "inputCount": 9,
+  "result": "block/bronze_block",
+  "count": 1,
+  "hits": 12
+}

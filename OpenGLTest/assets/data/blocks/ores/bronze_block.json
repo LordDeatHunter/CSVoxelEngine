@@ -1,0 +1,10 @@
+{
+  // A block of bronze: hammered from nine bronze ingots on the anvil (recipes/forge/bronze_block.json), since the basin
+  // casts the bell of bronze. Decoration that melts back to the same metal.
+  "name": "Bronze Block",
+  "model": { "parent": "block/cube_all", "textures": { "all": "bronze_block" } },
+  "sfx": "hit_metal",
+  "hardness": 8,
+  "requiresTool": true,
+  "tools": { "pickaxe": 2 }
+}

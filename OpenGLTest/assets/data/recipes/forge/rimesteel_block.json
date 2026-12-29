@@ -1,0 +1,8 @@
+{
+  // Nine rimesteel ingots hammered into one solid block: the forged twin of the blocks cast in the basin.
+  "input": "item/rimesteel_ingot",
+  "inputCount": 9,
+  "result": "block/rimesteel_block",
+  "count": 1,
+  "hits": 12
+}

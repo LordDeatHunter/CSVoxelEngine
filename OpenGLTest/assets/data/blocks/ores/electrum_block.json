@@ -1,0 +1,10 @@
+{
+  // A block of electrum: cast from molten electrum in the casting basin (recipes/cast/electrum_block.json), decoration that melts
+  // back to the same metal.
+  "name": "Electrum Block",
+  "model": { "parent": "block/cube_all", "textures": { "all": "electrum_block" } },
+  "sfx": "hit_metal",
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

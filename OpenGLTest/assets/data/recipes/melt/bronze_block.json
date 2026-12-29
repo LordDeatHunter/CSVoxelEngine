@@ -1,0 +1,6 @@
+{
+  // Mass conservation: the block melts back into the nine ingots it took (recipes/forge/bronze_block.json).
+  "input": "block/bronze_block",
+  "fluid": "bronze",
+  "amountMl": 900
+}

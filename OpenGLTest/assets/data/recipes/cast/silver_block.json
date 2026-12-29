@@ -1,0 +1,9 @@
+{
+  // A silver block cast in the basin; it is worth nine ingots and melts back into the same 900 ml (recipes/melt/silver_block.json).
+  "mold": "block/casting_basin",
+  "fluid": "silver",
+  "amountMl": 900,
+  "coolSeconds": 3,
+  "result": "block/silver_block",
+  "count": 1
+}

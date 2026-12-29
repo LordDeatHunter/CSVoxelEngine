@@ -666,7 +666,7 @@ stone-brick shaft: the `forge_hall` set (seven rows tall: `forge_hall_great`, a 
 tables; `_smithy`, two cold bloomery shells and two real anvils; `_store`, piles of copper, bronze and tin ingots in the corners (see "Ingot piles" in `content-blocks-items.md`); `_passage`;
 `_stairs`; and the heart `forge_hall_vault`) in stone brick with slag-brick floors and bands. `forge_hall_chest`s (
 `loot/ruin_forge_hall`: `ruin_underground`, ingots and coke, now and then a bronze tool head) stand in
-the smithies and stores, and the vault's `forge_vault_chest` (`loot/forge_vault`) always holds the **Forgefather's Signet**,
+the smithies and stores, and the vault's `forge_vault_chest` (on a plinth set with a gold, an iron, a copper and a tin block) (`loot/forge_vault`) always holds the **Forgefather's Signet**,
 an epic-to-legendary ring (more damage and mining speed) found nowhere else. Every room is webbed (cobwebs in the ceiling
 corners and along the top row) and holds spider egg sacs on the floor corners (`spider_egg_sac`, which hatch spiderlings
 when broken, landed on or lingered beside, see "Spider dens"). About 15 to 20 stand within 7,000 blocks of the origin, the default seed's nearest at (-836, -1269); `visual-examples/forge-hall.json` (`VOXEL_TIME=147`) films its gate, the room its rope drops into and
@@ -754,7 +754,8 @@ claims the click on a bowl or the bolt (`TryUse`); the server's replay of it dec
 spawns inside by itself (`MobCaps.AllowsNaturalSpawnAt`), and no dinosaur within `DinosaurSpawnConfig.ShrineClearBlocks` of the lower building.
 
 **Loot.** `shrine_room` in the side rooms and `shrine_treasure` in the treasure room: gold, gems, an orb or a focus ring, a rare trinket, the
-jungle's seeds and food, and one time in twenty-five the giant banana peel. Urns and pots hold little (`shrine_rubble`).
+jungle's seeds and food, and one time in twenty-five the giant banana peel. The step under its chest is laid with blocks of one metal a shrine
+(`ShrinePalette.HoardMetals`: gold, silver, copper or bronze). Urns and pots hold little (`shrine_rubble`).
 
 **Finding one.** `/locate jungle_shrine` (`StructureLocator.TryFindShrine`, in the background) and the map mark (see "Dungeon marks" in
 `player-systems.md`). Tests: `JungleShrineTests` (the way can be walked, and only through the doors; whole in its chunks),
@@ -798,7 +799,8 @@ that puts the foot behind the head, and the false burial chamber's empty coffin 
 second cell), every coffin's head and foot cells (`Coffins`, a `PyramidCoffin` each), the throne's feet and the seal cells. Chests are `pyramid_chest` sealed by
 `LootChestSeal`, tiers `pyramid_tomb`, `pyramid_reward` and `pyramid_treasury` (one guaranteed `sealed_retort` a
 pyramid, in the treasury; the desert ring pool `loot/pyramid_rings.json`, mostly the Ring of Dew, see "Chest rings" in
-`player-systems.md`, rolls in every treasury and in a fifth of the reward chests).
+`player-systems.md`, rolls in every treasury and in a fifth of the reward chests). Metal blocks stand beside a treasure niche's chest and in the treasury's
+corners: gold by the treasury's chest, elsewhere each pair rolls one of `PyramidPalette.HoardMetals` (gold, electrum, silver, bronze, copper).
 `PyramidLayoutTests`: every coffin is a head and a foot joined in whichever of the four directions it lies, every mummy stands at an end of its own coffin, the main path walks through open ways only, every room is reachable, the treasury only through the
 seal, several levels, a layout is a pure function of its site, every room off the open ways (but the treasury) opens
 through a mineable plug or a false wall and holds a chest, the plug one layer deep with no locked block before it, every mummy and the pharaoh stand in open air on floor,

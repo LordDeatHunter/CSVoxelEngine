@@ -1,0 +1,9 @@
+{
+  // An electrum block cast in the basin; it is worth nine ingots and melts back into the same 900 ml (recipes/melt/electrum_block.json).
+  "mold": "block/casting_basin",
+  "fluid": "electrum",
+  "amountMl": 900,
+  "coolSeconds": 3,
+  "result": "block/electrum_block",
+  "count": 1
+}

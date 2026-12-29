@@ -1,0 +1,10 @@
+{
+  // A block of tin: cast from molten tin in the casting basin (recipes/cast/tin_block.json), decoration that melts
+  // back to the same metal.
+  "name": "Tin Block",
+  "model": { "parent": "block/cube_all", "textures": { "all": "tin_block" } },
+  "sfx": "hit_metal",
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

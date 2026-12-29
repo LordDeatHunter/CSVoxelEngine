@@ -1,0 +1,9 @@
+{
+  // A nickel block cast in the basin; it is worth nine ingots and melts back into the same 900 ml (recipes/melt/nickel_block.json).
+  "mold": "block/casting_basin",
+  "fluid": "nickel",
+  "amountMl": 900,
+  "coolSeconds": 3,
+  "result": "block/nickel_block",
+  "count": 1
+}

@@ -259,8 +259,8 @@ public sealed class MetalworksRecipeTests
         Assert.False(ItemRegistry.IsItem(cast.ResultId));
         Assert.True(ContentRegistry.IsCastMold(Block("casting_basin")));
 
-        // Raw clay is not a mold, and copper has no basin recipe
+        // Raw clay is not a mold, and creosote has no basin recipe
         Assert.False(ContentRegistry.IsCastMold(Block("casting_basin_raw")));
-        Assert.Null(ContentRegistry.CastRecipeFor(Block("casting_basin"), ContentRegistry.MoltenMaterialByName("copper")!.Id));
+        Assert.Null(ContentRegistry.CastRecipeFor(Block("casting_basin"), ContentRegistry.MoltenMaterialByName("creosote")!.Id));
     }
 }

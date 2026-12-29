@@ -1,0 +1,10 @@
+{
+  // A block of copper: cast from molten copper in the casting basin (recipes/cast/copper_block.json), decoration that melts
+  // back to the same metal.
+  "name": "Copper Block",
+  "model": { "parent": "block/cube_all", "textures": { "all": "copper_block" } },
+  "sfx": "hit_metal",
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

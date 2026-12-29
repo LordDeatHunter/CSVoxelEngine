@@ -1,0 +1,9 @@
+{
+  // Nine steel blooms hammered into one solid block, leaving their slag: the forged twin of the blocks cast in the basin.
+  "input": "item/steel_bloom",
+  "inputCount": 9,
+  "result": "block/steel_block",
+  "count": 1,
+  "hits": 12,
+  "byproduct": { "item": "item/slag", "count": 9 }
+}

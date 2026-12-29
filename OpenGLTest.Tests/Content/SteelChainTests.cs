@@ -46,7 +46,9 @@ public sealed class SteelChainTests
         Assert.NotEmpty(forged);
         foreach (var recipe in forged)
         {
-            Assert.True(HotMetals.IsHot(recipe.GivenId), $"{recipe.Name} comes off the anvil hot");
+            // A block has no hot form
+            if (ItemRegistry.IsItem(recipe.ResultId))
+                Assert.True(HotMetals.IsHot(recipe.GivenId), $"{recipe.Name} comes off the anvil hot");
             Assert.Null(ContentRegistry.RecipeForResult(recipe.ResultId));
         }
         var parts = forged.Select(r => r.ResultId).ToHashSet();

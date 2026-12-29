@@ -1,0 +1,10 @@
+{
+  // A block of lead: cast from molten lead in the casting basin (recipes/cast/lead_block.json), decoration that melts
+  // back to the same metal.
+  "name": "Lead Block",
+  "model": { "parent": "block/cube_all", "textures": { "all": "lead_block" } },
+  "sfx": "hit_metal",
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

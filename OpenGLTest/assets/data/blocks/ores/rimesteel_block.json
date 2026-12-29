@@ -1,0 +1,10 @@
+{
+  // A block of rimesteel: hammered from nine rimesteel ingots on the anvil (recipes/forge/rimesteel_block.json), since this metal is
+  // never molten. Decoration.
+  "name": "Rimesteel Block",
+  "model": { "parent": "block/cube_all", "textures": { "all": "rimesteel_block" } },
+  "sfx": "hit_metal",
+  "hardness": 30,
+  "requiresTool": true,
+  "tools": { "pickaxe": 3 }
+}

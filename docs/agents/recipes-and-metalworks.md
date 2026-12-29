@@ -170,6 +170,13 @@ generic metal part for everything else made of copper, tin or bronze: the bronze
 gloves 4 rings), `clock` (4 copper rings and a mud brick), `lantern`,
 the `focus_ring` and `reserve_charm` (2 sterling rings and a vine; see "Lead, silver and gold").
 
+**Metal blocks** (`<metal>_block`, `blocks/ores/`) are plain decoration, one of every metal, each worth nine ingots. A molten metal's is cast in the
+casting basin (900 ml, `recipes/cast/<metal>_block.json`) and melts back into the same, but for bronze's, which
+is hammered from nine ingots on the anvil (the basin casts the bell of bronze) and melts back like the rest; iron, steel, vulcanite, magmasteel and
+rimesteel are never molten, so theirs is hammered from nine of their metal on the anvil (`recipes/forge/<metal>_block.json`)
+and does not come apart again. A crucible (400 ml) fills the basin in several pours, and only a smeltery has room to melt a
+block back. Some lie in the hoards of structures (pyramids, jungle shrines, the deep forge hall's vault).
+
 **Metal plates** are the sheet metal of machinery. Every metal has one (`<metal>_plate`, the `metal_plates` tag): one
 ingot hammered flat on the anvil in 8 hits (`recipes/forge/<metal>_plate.json`), so the ingot is still never crafted
 from; iron's from one bloom, leaving its slag; steel's from one steel bloom;
@@ -378,7 +385,7 @@ tools like tin's; the alloys pewter, sterling and electrum cast an ingot and a r
 **lead** < bronze < **silver** < iron: lead and silver also have a chain-made five-piece
 armor set (`sets/lead.json`, `sets/silver.json`, made like bronze's, see "Chain armor") between none (copper) and bronze
 and between bronze and iron; **gold** is the weak, fast tool metal (power under copper's, the shortest hit delay, a weak sword) with
-no armor, and a `gold_block` cast in the basin (400 ml). Their utility: the goggles take a silver ring, the
+no armor. Their utility: the goggles take a silver ring, the
 `focus_ring` and `reserve_charm` sterling rings, the `crystal_staff` an electrum ring, the `lantern` and `clock` pewter
 rings. The ore sprites and ore tiles are placeholders (USER_TODO.md).
 

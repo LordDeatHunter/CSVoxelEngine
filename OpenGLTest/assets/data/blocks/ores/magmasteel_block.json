@@ -1,0 +1,10 @@
+{
+  // A block of magmasteel: hammered from nine magmasteel ingots on the anvil (recipes/forge/magmasteel_block.json), since this metal is
+  // never molten. Decoration.
+  "name": "Magmasteel Block",
+  "model": { "parent": "block/cube_all", "textures": { "all": "magmasteel_block" } },
+  "sfx": "hit_metal",
+  "hardness": 30,
+  "requiresTool": true,
+  "tools": { "pickaxe": 3 }
+}

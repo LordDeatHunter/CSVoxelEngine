@@ -33,7 +33,7 @@ internal static class ShrinePalette
         WaystoneUpper = Id("waystone_jungle_upper");
         Brazier = Id("brazier");
         GlowMoss = Id("glow_moss");
-        Gold = Id("gold_block");
+        HoardMetals = [Id("gold_block"), Id("silver_block"), Id("copper_block"), Id("bronze_block")];
         Jade = Id("jade_crystal");
         Urn = Id("clay_urn");
         Pot = Id("clay_pot");
@@ -72,7 +72,8 @@ internal static class ShrinePalette
     internal static ushort WaystoneUpper { get; }
     internal static ushort Brazier { get; }
     internal static ushort GlowMoss { get; }
-    internal static ushort Gold { get; }
+    /// <summary>The metals the treasure's step is laid with, one to a shrine.</summary>
+    internal static ushort[] HoardMetals { get; }
     internal static ushort Jade { get; }
     internal static ushort Urn { get; }
     internal static ushort Pot { get; }

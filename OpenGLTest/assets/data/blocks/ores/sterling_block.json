@@ -1,0 +1,10 @@
+{
+  // A block of sterling: cast from molten sterling in the casting basin (recipes/cast/sterling_block.json), decoration that melts
+  // back to the same metal.
+  "name": "Sterling Block",
+  "model": { "parent": "block/cube_all", "textures": { "all": "sterling_block" } },
+  "sfx": "hit_metal",
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

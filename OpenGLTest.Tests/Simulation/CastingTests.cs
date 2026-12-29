@@ -94,9 +94,10 @@ public sealed class CastingTests
 
         Assert.Equal(Enumerable.Repeat(recipe.GivenId, recipe.ResultCount), casting.Collect(Cell));
 
-        // Molten copper has no basin recipe: the pour is refused
-        var copperStack = CrucibleInventory.Add(inventory, Crucible.Id, new CrucibleComponent(Copper, 100, 0))!;
-        Assert.False(casting.TryStartPour(Cell, basin, copperStack));
+        // Creosote has no basin recipe: the pour is refused
+        var creosote = ContentRegistry.MoltenMaterialByName("creosote")!.Id;
+        var creosoteStack = CrucibleInventory.Add(inventory, Crucible.Id, new CrucibleComponent(creosote, 100, 0))!;
+        Assert.False(casting.TryStartPour(Cell, basin, creosoteStack));
     }
     [Fact]
     public void PourDrainsTheSelectedCrucibleAtTheDeclaredRateAndConservesMass()

@@ -114,7 +114,9 @@ internal static class ShrineRooms
         ShrineFeatures features)
     {
         // The chest under a mask, on a step between two heaps of jade
-        for (var u = -1; u <= 1; u++) canvas.Set(side.At(u, 0, room.Size), ShrinePalette.Gold);
+        var metals = ShrinePalette.HoardMetals;
+        var metal = metals[SplitMix64.Mix(canvas.Hash + 73) % (ulong)metals.Length];
+        foreach (var u in (ReadOnlySpan<int>)[-1, 1]) canvas.Set(side.At(u, 0, room.Size), metal);
         ShrineCarvings.InRow(canvas, side, 0, 0, room.Size, back: true);
         features.Treasure = side.At(0, 1, room.Size);
         canvas.Set(features.Treasure, ShrinePalette.Chest, (byte)(side.Back | ShrinePalette.TreasureTier << 2));

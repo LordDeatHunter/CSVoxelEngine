@@ -1,0 +1,8 @@
+{
+  // Nine magmasteel ingots hammered into one solid block: the forged twin of the blocks cast in the basin.
+  "input": "item/magmasteel_ingot",
+  "inputCount": 9,
+  "result": "block/magmasteel_block",
+  "count": 1,
+  "hits": 12
+}
