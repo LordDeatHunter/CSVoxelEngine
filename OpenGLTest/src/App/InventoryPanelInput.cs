@@ -19,7 +19,7 @@ using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.App;
 
-/// <summary>The [E] panel's input: opening and closing it, the filter chips, clicks and the right-click equip on the inventory list, the scrollbar, the item search's keys, the creative catalog buttons, the hovered row (number-key equips) and the hover tooltip; the side panel's own input is <see cref="Crafting"/>. Every change the server owns is sent through the client session as well. Owned by Program; main thread only.</summary>
+/// <summary>The [E] panel's input: opening and closing it, the filter chips, clicks and the right-click equip on the inventory list, the scrollbar, the list and grid view switch, the item search's keys, the creative catalog buttons, the hovered row (number-key equips) and the hover tooltip; the side panel's own input is <see cref="Crafting"/>. Every change the server owns is sent through the client session as well. Owned by Program; main thread only.</summary>
 internal sealed class InventoryPanelInput
 {
     private readonly InputManager inputManager;
@@ -126,7 +126,8 @@ internal sealed class InventoryPanelInput
         if (EntryAt(position, inventory, BrowseCreative) is { } entry)
         {
             var stack = entry.ToolInstance != 0 ? inventory.GetToolStack(entry.ToolInstance) : null;
-            return ItemTooltip.Hover(position, entry.Id, stack, inventory.Equipment);
+            var tip = ItemTooltip.Hover(position, entry.Id, stack, inventory.Equipment);
+            return CatalogHint(entry, inventory) is { } hint ? tip with { Lines = [.. tip.Lines, hint] } : tip;
         }
 
         if (ChestRowAt(position, world) is { } chestSlot)
@@ -146,6 +147,15 @@ internal sealed class InventoryPanelInput
         var tool = inventory.ToolInstanceAt(slot);
         var slotStack = tool != 0 ? inventory.GetToolStack(tool) : null;
         return ItemTooltip.Hover(position, inventory.IdAt(slot), slotStack, inventory.Equipment);
+    }
+
+    // What a creative grid cell's clicks and keys do in place of a catalog row's buttons; null where the row has them
+    private string? CatalogHint(RowEntry entry, Inventory inventory)
+    {
+        if (!GameSettings.InventoryGrid || !BrowseCreative || Chest.IsOpen) return null;
+        if (entry.ToolInstance != 0) return "Delete removes it";
+        const string add = "Click +1, Shift +10, Ctrl +100";
+        return Inventory.IsInstanceKind(entry.Id) || inventory.CountFor(entry.Id) == 0 ? add : $"{add}, Delete clears";
     }
 
     // The open chest's (or lantern's) slot whose row is under a window-pixel point; null off the rows
@@ -174,7 +184,7 @@ internal sealed class InventoryPanelInput
     {
         creative &= BrowseCreative;
         var list = CurrentList(inventory, creative);
-        return renderManager.Ui.Panel.PanelRowAt(window, list.Offset, list.RowCount) is { } row
+        return renderManager.Ui.Panel.PanelEntryAt(window, list.Offset, list.Shape) is { } row
             ? EntryOf(row, list, inventory, creative)
             : null;
     }
@@ -293,26 +303,21 @@ internal sealed class InventoryPanelInput
         var canvas = renderManager.Ui.ScreenSize;
         var p = renderManager.Ui.ToCanvas(position);
         var searching = !inventoryView.Search.IsEmpty;
-        var rowCount = searching
-            ? inventoryView.SearchHits(ActiveWorld!.Inventory, BrowseCreative).Count
-            : RowCount();
-        var offset = searching
-            ? InventoryPanelLayout.ClampedOffset(inventoryView.Search.ScrollOffset, rowCount, canvas)
-            : InventoryPanelLayout.ClampedOffset(inventoryView.ScrollOffset, rowCount, canvas);
-        switch (InventoryPanelLayout.ScrollbarHitAt(p, canvas, offset, rowCount))
+        var list = CurrentList(ActiveWorld!.Inventory, BrowseCreative);
+        switch (InventoryPanelLayout.ScrollbarHitAt(p, canvas, list.Offset, list.Shape))
         {
             case ScrollbarHit.Thumb:
-                var thumb = InventoryPanelLayout.ThumbRect(canvas, offset, rowCount);
+                var thumb = InventoryPanelLayout.ThumbRect(canvas, list.Offset, list.Shape);
                 inventoryView.ThumbDragGrab = p.Y - (thumb.Center.Y - thumb.Size.Y / 2f);
-                inventoryView.ThumbDragRowCount = rowCount;
+                inventoryView.ThumbDragRowCount = list.Shape.Count;
                 break;
             case ScrollbarHit.TrackAbove:
                 EaseListScroll(InventoryPanelLayout.ClampedOffset(
-                    ListScroll(searching).Target - InventoryPanelLayout.ListHeight(canvas), rowCount, canvas), searching);
+                    ListScroll(searching).Target - InventoryPanelLayout.ListHeight(canvas), list.Shape, canvas), searching);
                 break;
             case ScrollbarHit.TrackBelow:
                 EaseListScroll(InventoryPanelLayout.ClampedOffset(
-                    ListScroll(searching).Target + InventoryPanelLayout.ListHeight(canvas), rowCount, canvas), searching);
+                    ListScroll(searching).Target + InventoryPanelLayout.ListHeight(canvas), list.Shape, canvas), searching);
                 break;
         }
     }
@@ -389,6 +394,9 @@ internal sealed class InventoryPanelInput
             case Key.Down:
                 MoveSearchHighlight(1);
                 break;
+            case Key.Delete when inventoryView.Focus == InventoryFocus.None:
+                ClearHovered();
+                break;
         }
     }
 
@@ -400,13 +408,7 @@ internal sealed class InventoryPanelInput
         inventoryView.Search.Highlight = inventoryView.Search.Highlight < 0
             ? (delta > 0 ? 0 : count - 1)
             : Math.Clamp(inventoryView.Search.Highlight + delta, 0, count - 1);
-        EnsureSearchHighlightVisible(count);
-    }
-
-    private void EnsureSearchHighlightVisible(int count)
-    {
-        var screen = renderManager.Ui.ScreenSize;
-        RevealRow(inventoryView.Search.Highlight, count, searching: true);
+        RevealRow(inventoryView.Search.Highlight, InventoryView.ShapeOf(count), searching: true);
     }
 
     private void ApplyHighlightedSearchHit()
@@ -471,13 +473,19 @@ internal sealed class InventoryPanelInput
     /// <summary>
     /// Acts on one creative catalog row click: a button grants its amount or clears the id's
     /// counts, the row body grants one. An instance row's X removes that instance alone and its
-    /// body picks it.
+    /// body picks it. A grid's cell has no buttons: Shift and Ctrl on its click grant ten and a hundred.
     /// </summary>
-    private void ApplyCatalogButton(ushort id, int instance, int row, float offset, int rowCount,
-        Vector2 position)
+    private void ApplyCatalogButton(ushort id, int instance, int row, ListState list, Vector2 position)
     {
         var button = InventoryPanelLayout.CatalogButtonAt(renderManager.Ui.ToCanvas(position),
-            row, offset, rowCount, renderManager.Ui.ScreenSize, id, instance);
+            row, list.Offset, list.Shape, renderManager.Ui.ScreenSize, id, instance);
+        if (list.Shape.Grid)
+            button = StackShare switch
+            {
+                StackShare.All => InventoryPanelLayout.CatalogButton.AddTen,
+                StackShare.Ask => InventoryPanelLayout.CatalogButton.AddHundred,
+                _ => InventoryPanelLayout.CatalogButton.AddOne,
+            };
         if (instance != 0)
         {
             if (button != InventoryPanelLayout.CatalogButton.Clear)
@@ -485,9 +493,7 @@ internal sealed class InventoryPanelInput
                 PickCreativeInstance(instance);
                 return;
             }
-            if (!ActiveWorld!.Inventory.RemoveTool(instance)) return;
-            session.SendInventoryIntent(InventoryIntent.CreativeClearInstance(instance));
-            if (inventoryView.SelectedToolInstance == instance) inventoryView.ClearSelection();
+            ClearCreative(id, instance);
             return;
         }
         switch (button)
@@ -502,11 +508,7 @@ internal sealed class InventoryPanelInput
                 GrantFromCreative(id, 100);
                 break;
             case InventoryPanelLayout.CatalogButton.Clear:
-                if (ActiveWorld!.Inventory.RemoveAll(id))
-                {
-                    session.SendInventoryIntent(InventoryIntent.CreativeClear(id));
-                    inventoryView.ClearSelection();
-                }
+                ClearCreative(id, 0);
                 break;
             default:
                 GrantFromCreative(id, 1);
@@ -514,13 +516,51 @@ internal sealed class InventoryPanelInput
         }
     }
 
+    // Removes one instance, or everything held of a counted id, from a creative player
+    private void ClearCreative(ushort id, int instance)
+    {
+        var inventory = ActiveWorld!.Inventory;
+        if (instance != 0)
+        {
+            if (!inventory.RemoveTool(instance)) return;
+            session.SendInventoryIntent(InventoryIntent.CreativeClearInstance(instance));
+            if (inventoryView.SelectedToolInstance == instance) inventoryView.ClearSelection();
+            return;
+        }
+        if (!inventory.RemoveAll(id)) return;
+        session.SendInventoryIntent(InventoryIntent.CreativeClear(id));
+        inventoryView.ClearSelection();
+    }
+
+    // The Delete key over a creative catalog entry: what its row's X does, for the grid's cells that have none
+    private void ClearHovered()
+    {
+        if (!BrowseCreative || inventoryView.Drag is { Lifted: true } || PointerWindow() is not { } pointer) return;
+        if (EntryAt(pointer, ActiveWorld!.Inventory, creative: true) is not { } entry) return;
+        if (InventoryPanelLayout.ShowsCatalogButton(InventoryPanelLayout.CatalogButton.Clear, entry.Id, entry.ToolInstance))
+            ClearCreative(entry.Id, entry.ToolInstance);
+    }
+
+    // Switches between the list and the grid, saved with the settings; what was at the top of the view stays there
+    private void SetGridView(bool grid)
+    {
+        if (GameSettings.InventoryGrid == grid) return;
+        var screen = renderManager.Ui.ScreenSize;
+        var list = CurrentList(ActiveWorld!.Inventory, BrowseCreative);
+        var top = InventoryPanelLayout.VisibleRange(list.Offset, list.Shape, screen).First;
+        GameSettings.InventoryGrid = grid;
+        GameSettings.Save();
+        SetListScroll(InventoryPanelLayout.ClampedOffset(InventoryPanelLayout.OffsetAtTop(top, grid, screen),
+            InventoryView.ShapeOf(list.Shape.Count), screen), searching: list.Hits != null);
+    }
+
     /// <summary>Whether a window-pixel point is on one of a creative catalog row's grant buttons (its own click).</summary>
     internal bool IsOnCatalogButton(Vector2 window, Inventory inventory)
     {
         var list = CurrentList(inventory, creative: true);
-        return renderManager.Ui.Panel.PanelRowAt(window, list.Offset, list.RowCount) is { } row
+        return renderManager.Ui.Panel.PanelEntryAt(window, list.Offset, list.Shape) is { } row
                && EntryAt(window, inventory, creative: true) is { } entry
-               && InventoryPanelLayout.CatalogButtonAt(renderManager.Ui.ToCanvas(window), row, list.Offset, list.RowCount,
+               && InventoryPanelLayout.CatalogButtonAt(renderManager.Ui.ToCanvas(window), row, list.Offset, list.Shape,
                    renderManager.Ui.ScreenSize, entry.Id, entry.ToolInstance) != null;
     }
 
@@ -534,28 +574,25 @@ internal sealed class InventoryPanelInput
     internal void EaseListScroll(float offset, bool searching) => ListScroll(searching).EaseTo(offset);
 
     // Glides the list just far enough that the row is wholly in view
-    private void RevealRow(int row, int count, bool searching)
+    private void RevealRow(int row, ListShape shape, bool searching)
     {
-        var screen = renderManager.Ui.ScreenSize;
         var scroll = ListScroll(searching);
-        var offset = ScrollList.OffsetToReveal(row, scroll.Target, InventoryPanelLayout.RowHeight,
-            InventoryPanelLayout.ListHeight(screen));
-        scroll.EaseTo(InventoryPanelLayout.ClampedOffset(offset, count, screen));
+        scroll.EaseTo(InventoryPanelLayout.OffsetToReveal(row, scroll.Target, shape, renderManager.Ui.ScreenSize));
     }
 
-    /// <summary>The list the panel shows this frame: the search hits (null when not searching), their or the
-    /// tab's row count and the clamped scroll offset.</summary>
-    private readonly record struct ListState(IReadOnlyList<SearchHit>? Hits, int RowCount, float Offset);
+    /// <summary>The list the panel shows this frame: the search hits (null when not searching), how many entries
+    /// it has in which view, and the clamped scroll offset.</summary>
+    private readonly record struct ListState(IReadOnlyList<SearchHit>? Hits, ListShape Shape, float Offset);
 
     private ListState CurrentList(Inventory inventory, bool creative)
     {
         var searching = !inventoryView.Search.IsEmpty;
         var hits = searching ? inventoryView.SearchHits(inventory, creative) : null;
-        var rowCount = hits?.Count ?? RowCount();
+        var shape = InventoryView.ShapeOf(hits?.Count ?? RowCount());
         var offset = InventoryPanelLayout.ClampedOffset(
             searching ? inventoryView.Search.ScrollOffset : inventoryView.ScrollOffset,
-            rowCount, renderManager.Ui.ScreenSize);
-        return new ListState(hits, rowCount, offset);
+            shape, renderManager.Ui.ScreenSize);
+        return new ListState(hits, shape, offset);
     }
 
     /// <summary>
@@ -600,10 +637,10 @@ internal sealed class InventoryPanelInput
         var list = CurrentList(world.Inventory, creative);
         if (creative && list.Hits == null)
             throw new InvalidOperationException("Picking a row needs a survival player (creative rows are buttons).");
-        if (row < 0 || row >= list.RowCount)
-            throw new InvalidOperationException($"Row {row + 1} is not listed ({list.RowCount} rows).");
+        if (row < 0 || row >= list.Shape.Count)
+            throw new InvalidOperationException($"Row {row + 1} is not listed ({list.Shape.Count} rows).");
         inventoryView.Focus = InventoryFocus.None;
-        RevealRow(row, list.RowCount, searching: list.Hits != null);
+        RevealRow(row, list.Shape, searching: list.Hits != null);
         ApplyRowClick(row, list, world.Inventory, creative, Vector2.Zero);
     }
 
@@ -632,7 +669,7 @@ internal sealed class InventoryPanelInput
             if (row >= list.Hits.Count) return;
             var hit = list.Hits[row];
             if (creative)
-                ApplyCatalogButton(hit.Id, hit.ToolInstance, row, list.Offset, list.RowCount, position);
+                ApplyCatalogButton(hit.Id, hit.ToolInstance, row, list, position);
             else
                 ApplySearchHit(hit);
             return;
@@ -641,7 +678,7 @@ internal sealed class InventoryPanelInput
         {
             var entries = CreativeCatalog.Entries(inventoryView.ListedCategories(), inventory);
             if (row < entries.Count)
-                ApplyCatalogButton(entries[row].Id, entries[row].InstanceId, row, list.Offset, list.RowCount, position);
+                ApplyCatalogButton(entries[row].Id, entries[row].InstanceId, row, list, position);
             return;
         }
 
@@ -652,12 +689,12 @@ internal sealed class InventoryPanelInput
             // slot or a right-click on the row wears it
             inventoryView.SelectedToolInstance = listed.InstanceId;
             inventoryView.SelectedId = 0;
-            RevealRow(row, list.RowCount, searching: false);
+            RevealRow(row, list.Shape, searching: false);
             return;
         }
         inventoryView.SelectedId = listed.Id;
         inventoryView.SelectedToolInstance = 0;
-        RevealRow(row, list.RowCount, searching: false);
+        RevealRow(row, list.Shape, searching: false);
         if (inventoryView.Craft.Recipe != null)
             inventoryView.Craft.FeedFromInventory(listed.Id, inventory, textKeys.ShiftHeld);
     }
@@ -669,7 +706,7 @@ internal sealed class InventoryPanelInput
     {
         if (!Chest.IsOpen) return false;
         if (EntryOf(row, list, inventory, creative) is not { } entry) return true;
-        if (creative && InventoryPanelLayout.CatalogButtonAt(anchor, row, list.Offset, list.RowCount,
+        if (creative && InventoryPanelLayout.CatalogButtonAt(anchor, row, list.Offset, list.Shape,
                 renderManager.Ui.ScreenSize, entry.Id, entry.ToolInstance) != null)
             return false;
         if (entry.ToolInstance != 0) Chest.DepositInstance(entry.ToolInstance);
@@ -724,14 +761,18 @@ internal sealed class InventoryPanelInput
     }
 
     /// <summary>Whether a left-click at <paramref name="position"/> would land on one of the open panel's buttons (STACK TO
-    /// NEARBY CHESTS, a filter tab, a side page tab or a craft card control): what the button click sounds answer to. Rows
+    /// NEARBY CHESTS, a view button, a filter tab, a side page tab or a craft card control): what the button click sounds answer to. Rows
     /// and slots are not buttons; picking and equipping have their own sounds.</summary>
     internal bool OverButton(Vector2 position) =>
-        Amount.IsOpen ? Amount.OverButton(position) : OverStackButton(position) || renderManager.Ui.Panel.FilterAt(position) != null
+        Amount.IsOpen ? Amount.OverButton(position) : OverStackButton(position) || ViewButtonAt(position) != null
+        || renderManager.Ui.Panel.FilterAt(position) != null
         || !Chest.IsOpen && Crafting.OverButton(position);
 
     private bool OverStackButton(Vector2 position) =>
         InventoryPanelLayout.StackButton(renderManager.Ui.ScreenSize).Contains(renderManager.Ui.ToCanvas(position));
+
+    private bool? ViewButtonAt(Vector2 position) =>
+        InventoryPanelLayout.ViewButtonAt(renderManager.Ui.ToCanvas(position), renderManager.Ui.ScreenSize);
 
     /// <summary>
     /// Routes one left-click inside the open panel: the field boxes focus, filter chips toggle, rows pick for preview
@@ -756,6 +797,11 @@ internal sealed class InventoryPanelInput
             Chest.StackNearby();
             return;
         }
+        if (ViewButtonAt(position) is { } grid)
+        {
+            SetGridView(grid);
+            return;
+        }
 
         // The chest card (beside the list, while a chest is open) takes its own clicks
         if (Chest.HandleClick(position)) return;
@@ -770,9 +816,9 @@ internal sealed class InventoryPanelInput
         // The scrollbar is handled on press; its release must not fall through to the
         // crafting card or hotbar tests below.
         if (InventoryPanelLayout.ScrollbarHitAt(renderManager.Ui.ToCanvas(position),
-                renderManager.Ui.ScreenSize, list.Offset, list.RowCount) != ScrollbarHit.None)
+                renderManager.Ui.ScreenSize, list.Offset, list.Shape) != ScrollbarHit.None)
             return;
-        var row = renderManager.Ui.Panel.PanelRowAt(position, list.Offset, list.RowCount);
+        var row = renderManager.Ui.Panel.PanelEntryAt(position, list.Offset, list.Shape);
         if (row.HasValue)
         {
             ApplyRowClick(row.Value, list, inventory, creative, position);

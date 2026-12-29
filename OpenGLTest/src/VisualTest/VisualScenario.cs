@@ -719,7 +719,7 @@ public sealed class VisualScenario
             "panelinput" => new VisualStep
             {
                 Op = "panelinput",
-                Action = ReadChoice(element, index, "panelinput", "action", ["press", "release", "click", "key"]),
+                Action = ReadChoice(element, index, "panelinput", "action", ["press", "release", "click", "rightclick", "key", "delete"]),
                 Mode = element.TryGetProperty("hold", out _) ? ReadChoice(element, index, "panelinput", "hold", ["shift", "ctrl"]) : null,
                 Row = element.TryGetProperty("slot", out var keySlot) && keySlot.TryGetInt32(out var ks) && ks is >= 1 and <= 10 ? ks : 1,
             },

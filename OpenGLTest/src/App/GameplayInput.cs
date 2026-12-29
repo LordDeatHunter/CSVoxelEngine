@@ -471,7 +471,7 @@ internal sealed class GameplayInput
             var canvas = renderManager.Ui.ScreenSize;
             var p = renderManager.Ui.ToCanvas(inputManager.Mouse.Position);
             var value = InventoryPanelLayout.OffsetForThumbTop(
-                p.Y - grab, inventoryView.ThumbDragRowCount, canvas);
+                p.Y - grab, InventoryView.ShapeOf(inventoryView.ThumbDragRowCount), canvas);
             panelInput.SetListScroll(value, !inventoryView.Search.IsEmpty);
         }
         // ...and so does a row drag, which lifts once the pointer leaves the press

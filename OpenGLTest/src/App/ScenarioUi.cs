@@ -339,6 +339,16 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
             panelInput.AssignHoveredRow(slot);
             return;
         }
+        if (action == "rightclick")
+        {
+            panelInput.HandleInventoryRightClick(pointer);
+            return;
+        }
+        if (action == "delete")
+        {
+            panelInput.HandleInventoryKey(Silk.NET.Input.Key.Delete);
+            return;
+        }
         if (action is "press" or "click") panelInput.RowDrag.Press(pointer);
         if (action == "press") return;
         panelInput.RowDrag.Track();
