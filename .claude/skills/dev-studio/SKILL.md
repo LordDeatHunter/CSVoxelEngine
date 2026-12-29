@@ -13,7 +13,7 @@ lighting around it. Full tab, mode and `DEV_STUDIO_*` reference: `docs/agents/de
 
 ## Run recipe (working directory `OpenGLTest/`, Release)
 ```
-dotnet build OpenGLTest.DevStudio/DevStudio.csproj -c Release            # from the repo root, once
+dotnet build OpenGLTest.DevStudio/VoxelEngine.DevStudio.csproj -c Release   # from the repo root, once
 cd OpenGLTest
 DEV_STUDIO_SELECT=obsidian_dagger DEV_STUDIO_PLAYER_ANIM=slice \
 DEV_STUDIO_SHOT_AT=0.28 DEV_STUDIO_ORBIT=160,10 \
