@@ -173,6 +173,14 @@ internal static class QuestBookLayout
         return UiRect.FromTopLeft(new Vector2(list.Left, list.Bottom + 14f), new Vector2(list.Size.X, 52f));
     }
 
+    /// <summary>The GROUP button, under the page list and the tracked quest's row (empty or not), so it never stands over
+    /// a page's title.</summary>
+    public static UiRect GroupButton(int pageCount)
+    {
+        var tracked = Tracked(pageCount);
+        return UiRect.FromTopLeft(new Vector2(tracked.Left, tracked.Bottom + 14f), new Vector2(tracked.Size.X, 40f));
+    }
+
     /// <summary>The part of the canvas a page is framed in: right of the page list, between the title and the hint
     /// lines.</summary>
     public static UiRect GraphRoom(Vector2 canvas, int pageCount)
@@ -205,11 +213,15 @@ internal static class QuestBookLayout
 
     private const float OpenParentRowHeight = 34f;
 
-    /// <summary>The quest-complete card at rest, in the bottom-right corner.</summary>
-    public static UiRect ToastCard(Vector2 canvas)
+    /// <summary>The quest-complete card at rest: in the bottom-right corner, or, <paramref name="besideDetails"/>, left of
+    /// the details panel and above the hint line, so it covers neither the panel's button nor the hint.</summary>
+    public static UiRect ToastCard(Vector2 canvas, bool besideDetails)
     {
         var size = new Vector2(QuestConfig.ToastWidth, QuestConfig.ToastHeight);
-        return new UiRect(canvas - new Vector2(QuestConfig.ToastMarginRight, QuestConfig.ToastMarginBottom) - size * 0.5f, size);
+        var corner = besideDetails
+            ? new Vector2(Details(canvas).Left - PanelMargin, canvas.Y - Margin * 2f - 16f)
+            : canvas - new Vector2(QuestConfig.ToastMarginRight, QuestConfig.ToastMarginBottom);
+        return new UiRect(corner - size * 0.5f, size);
     }
 
     /// <summary>The details panel along the right edge.</summary>

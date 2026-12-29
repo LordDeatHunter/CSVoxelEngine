@@ -10,8 +10,8 @@ namespace VoxelEngine.UI.Menus.Character;
 public readonly record struct FigureShot(float Focus, float Span, float Yaw, float Pitch, float Aside = 0f)
 {
     // The whole body with room for tall hair, and the ground it stands on
-    private const float BodyFocus = 0.86f;
-    private const float BodySpan = 2.3f;
+    private const float BodyFocus = 0.96f;
+    private const float BodySpan = 2.5f;
 
     private const float TilePitch = 8f;
 

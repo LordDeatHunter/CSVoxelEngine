@@ -6,8 +6,8 @@ using VoxelEngine.UI.Widgets;
 namespace VoxelEngine.UI.Riding;
 
 /// <summary>
-/// GL-free geometry of the mount's card on the HUD (<c>MountCardRenderer</c>), in canvas units: a card as tall as the
-/// hotbar, in the hotbar's own band just left of the offhand slot, so it moves nothing the player's own vitals, the
+/// GL-free geometry of the mount's card on the HUD (<c>MountCardRenderer</c>), in canvas units: a card a little taller
+/// than the hotbar's slots (its frame's rim takes the difference), in the hotbar's own band just left of the offhand slot, so it moves nothing the player's own vitals, the
 /// effect icons, the climate gauge, the item name, the toasts or the chat (all above the hotbar) use. Inside it the
 /// mount's icon sits at the left, its name on top and its health and stamina bars under the name.
 /// </summary>
@@ -22,8 +22,11 @@ public static class MountCardLayout
     /// <summary>The space kept clear of the screen's left edge.</summary>
     public const float EdgeMargin = 16f;
 
-    /// <summary>The inner padding of the card.</summary>
-    public const float Padding = 6f;
+    /// <summary>The inner padding of the card: clear of its frame's rim.</summary>
+    public const float Padding = 10f;
+
+    /// <summary>The card's height.</summary>
+    public const float Height = HotbarLayout.SlotSize + 8f;
 
     /// <summary>The health bar's height.</summary>
     public const float HealthBarHeight = 10f;
@@ -42,7 +45,7 @@ public static class MountCardLayout
         var right = offhand.X - HotbarLayout.SlotSize * 0.5f - Gap;
         var width = Math.Clamp(right - EdgeMargin, 0f, Width);
         return new UiRect(new Vector2(right - width * 0.5f, HotbarLayout.CenterY(screen)),
-            new Vector2(width, HotbarLayout.SlotSize));
+            new Vector2(width, Height));
     }
 
     /// <summary>The mount's icon square, at the card's left.</summary>
