@@ -1068,6 +1068,7 @@ OpenGLTest/
           ShoreGround.cs       # what stands beside a surface: level land, a wall, or nothing for a wave
           ShoreWall.cs         # one block's width of wall a wave washes up
           ShoreFluids.cs       # the fluids with waves and their numbers
+          ShoreMark.cs         # what a fluid's waves leave on the ground (flow.waves.mark)
           ShoreProfile.cs      # how a fluid's waves go (flow.waves)
         WaterGoggles.cs        # what clear water sight (the goggles) changes: a farther wet fog, most of the deep-water dim lifted
         SurfaceFresnel.cs      # GL-free twin of the surface fresnel terms in test-fragment.glsl:

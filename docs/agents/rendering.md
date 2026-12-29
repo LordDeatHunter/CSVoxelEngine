@@ -1113,7 +1113,18 @@ pass: a quad on the top of every block a wave can spill over (`ShoreTile.Washed`
 the top of a wall one block high (`ShoreTile.Walls`, `ShoreWall`), of which the fragment stage keeps what the wave covers now, and four drops
 a block of wall, which `ShoreDrop` in the vertex stage throws from a strong wave. The quads are rebuilt when `ShoreField.Version` moves.
 None are drawn with the eye under water. The clock is the lighting clock, so players see the same waves. A fluid gets waves by
-`flow.waves` in its block's JSON (`ShoreProfile`), up to 8 fluids. `ShoreSolverTests`, `visual-examples/shore-waves.json`.
+`flow.waves` in its block's JSON (`ShoreProfile`), up to 8 fluids; `room` there lowers the size a body needs, for a fluid whose
+pools are small. `ShoreSolverTests`, `visual-examples/shore-waves.json`.
+
+**Shore waves of the other fluids.** Lava, oil and restoring water run the same waves from their own `flow.waves`; `main` of
+test-fragment.glsl works the wave out once for every fluid (`shore`, `wave`, `behindFront`, `shoreFoam`, `shoreRise`) before
+the tile is looked up, and each branch draws it its way. With a `thickness` the sheet has a body: `ShoreSheetPass.AddSheet` cuts it into a
+grid, the vertex stage stands it off the ground or wall by `ShoreThick`, round at the front, and lifts the surface to meet it, and the pattern is
+pushed along with it (`shoreDrag`). *Lava* tears to `uLavaStirHot` along the front (`ShoreFoam`), and plates of crust grow on
+what it pushed ashore. *Oil* has no foam (`foam` 0, so no drops either): a brown, glossy rim and hues that run with the wave. *Restoring
+water* is water whose front shines. What stays on the ground is `flow.waves.mark` (`ShoreMark`): lava's glows in cracks and
+cools to black, oil's is a dark stain with a film's faint colors that outlasts the next wave, restoring water's glows a little.
+`visual-examples/fluid-shores.json`.
 
 **Damp shores.** `ShoreDamp` in test-fragment.glsl (chunk programs only) tells from the shore field how damp the last two waves left a
 point of the ground, on any block but fluids and ores: the land's top as far in as `w.reach` got, a wall's face up to `w.climb`, the
@@ -1122,7 +1133,8 @@ top of a low wall by `ShoreOver`, and uneven drips down a side face that drops f
 `ShoreConfig.DryFastest`..`DrySlowest` of the time from wave to wave: under 1, as the wave before the last is forgotten. Within
 `EdgeDampBlocks` of the edge it stays `EdgeDamp` damp. Damp ground darkens to `DampDarken` (its own strength; a submerged
 face keeps to `uWetDarken`, never both) and gets a richer color (`DampRichness`) and on tops a sheen of sky and sun (`DampSheen`) that goes before the darkness does. Where there are
-no waves nothing is damp; `ShoreAt` leaves after one texture read there. `visual-examples/wet-shore.json`.
+no waves nothing is damp; `ShoreAt` leaves after one texture read there. These constants are water's, the default of every fluid's
+`ShoreMark`; one that dries slower than a wave (`dry` over 1) makes `ShoreDamp` look at more of the waves before. `visual-examples/wet-shore.json`.
 
 **Fraying falls.** A fluid with `flow.frays` (`skyfall`, the falls over the rims of the sky islands) thins on its way down until
 nothing is left. A falling cell's level bits say how thin it is; `FluidEmitter` draws its sides alone, packs that cell's

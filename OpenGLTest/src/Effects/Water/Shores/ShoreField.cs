@@ -61,6 +61,7 @@ internal sealed class ShoreField
             _chunks = chunks;
             chunks.ChunkMeshed += OnMeshed;
             Fluids = new ShoreFluids();
+            for (var i = 0; i < Fluids.Profiles.Count; i++) _solver.Rooms[i] = Fluids.Profiles[i].Profile.Room;
             foreach (var tile in _tiles) tile.IsPlaced = false;
         }
 

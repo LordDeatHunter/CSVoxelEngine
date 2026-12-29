@@ -164,6 +164,7 @@ uniform vec4 uShoreEye;                       // the eye's x and z, and where th
 uniform float uShoreSwell;                    // 1, and more in bad weather
 uniform vec4 uShoreWaves[MaxShoreFluids];     // seconds from wave to wave, blocks out it rises, blocks in it spills, crest height
 uniform vec4 uShoreWash[MaxShoreFluids];      // the shares of that time by which it is at the edge and back again, foam, blocks up a wall
+uniform vec4 uShoreBody[MaxShoreFluids];      // x: how thick the sheet it spills lies, blocks; 0 a film
 uniform float uShoreSheetLift;                // how far over the land the sheet a wave spills lies
 
 struct Shore {
@@ -294,6 +295,20 @@ float ShoreLift(ShoreWave w, Shore s, float dist) {
     float across = behind / (behind < 0.0 ? 0.45 : 1.3);
     return uShoreWaves[s.fluid].w * w.power * w.height * exp(-across * across);
 }
+
+// How far behind the wave's front p is, blocks, under 0 before it: on the fluid and level land, on a wall's top or up its face
+float ShoreBehind(Shore s, ShoreWave w, vec3 p, bool onWall) {
+    if (onWall) return ShoreSurface(s) + w.climb * w.up - p.y;
+    if (p.y - s.level > 1.7) return ShoreOver(s, w, floor(p.y)) + s.dist;
+    return s.dist - w.front;
+}
+
+// How thick the sheet lies at p, blocks: round at its front and at the ends of the land it can lie on
+float ShoreThick(Shore s, ShoreWave w, vec3 p, bool onWall) {
+    float t = clamp(ShoreBehind(s, w, p, onWall) / 0.45, 0.0, 1.0);
+    float ends = onWall ? 1.0 : p.y - s.level > 1.7 ? smoothstep(0.0, 0.3, -s.dist) : smoothstep(0.5, 0.9, s.spill);
+    return uShoreBody[s.fluid].x * sqrt(t * (2.0 - t)) * ends * smoothstep(0.0, 0.3, w.up);
+}
 // ShoreEnd
 
 #ifndef CHUNK_DRAW
@@ -305,7 +320,8 @@ vec3 ShoreDrop(vec3 at, float seed, vec2 corner) {
     ShoreWave w = ShoreWaveAt(s, at.xz, 0.0);
     vec4 r = vec4(ShoreHash(vec2(seed * 97.0, w.number)), ShoreHash(vec2(seed * 57.0 + 3.0, w.number)),
                   ShoreHash(vec2(seed * 31.0 + 5.0, w.number)), ShoreHash(vec2(seed * 73.0 + 9.0, w.number)));
-    float strong = smoothstep(0.4, 0.8, w.power) * (1.0 - s.spill);
+    // A fluid that does not break into foam is too lazy to splash
+    float strong = smoothstep(0.4, 0.8, w.power) * (1.0 - s.spill) * uShoreWash[s.fluid].z;
     float t = (w.phase - uShoreWash[s.fluid].x) * uShoreWaves[s.fluid].x - 0.1 - 0.4 * r.x;
     if (t <= 0.0 || r.y > strong) return vec3(0.0);
     vec2 away = ShoreOut(at.xz);
@@ -469,7 +485,12 @@ void main() {
             // At a wall it has nowhere to go and piles up
             crest *= 1.0 + 0.8 * wave.up * (1.0 - shore.spill) * (1.0 - smoothstep(0.0, 2.0, shore.dist));
             float top = shore.level + 1.0 + uShoreSheetLift - (anchorW.y - vPosition.y);
-            displaced.y = mix(displaced.y + crest, min(displaced.y + crest, top), shore.spill * (1.0 - smoothstep(0.5, 1.5, shore.dist)));
+            float edge = shore.spill * (1.0 - smoothstep(0.5, 1.5, shore.dist));
+            // A thick sheet comes out of a surface that has risen to it
+            bool thick = uShoreBody[shore.fluid].x > 0.0;
+            if (thick) top += ShoreThick(shore, wave, vec3(anchorW.x, shore.level + 1.0, anchorW.z), false);
+            displaced.y = mix(displaced.y + crest, min(displaced.y + crest, top), edge);
+            if (thick) displaced.y = mix(displaced.y, top, edge * smoothstep(0.0, 0.3, wave.up));
         }
         // A stir's heave is a function of world XZ too, so the skin holds; a lift stops just short of the cell's top,
         // where footing level with the cell would otherwise show a seam
@@ -500,6 +521,17 @@ void main() {
 #ifndef CHUNK_DRAW
     bool drop = uShoreSheet != 0 && vColor.b < 0.5;
     if (drop) displaced += ShoreDrop(TO_WORLD(vPosition), vColor.r, vTexCoord - 0.5);
+    else if (uShoreSheet != 0) {
+        // A thick sheet stands off what it lies on; its red byte is the share of its thickness here (ShoreSheetPass.AddSheet)
+        vec3 at = TO_WORLD(vPosition);
+        Shore s = ShoreAt(at.xz);
+        if (s.strength > 0.0 && uShoreBody[s.fluid].x > 0.0) {
+            uint side = vNormalBits & 7u;
+            vec3 off = side == 0u ? vec3(0.0, 0.0, -1.0) : side == 1u ? vec3(0.0, 0.0, 1.0)
+                : side == 2u ? vec3(-1.0, 0.0, 0.0) : side == 3u ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+            displaced += off * (vColor.r * ShoreThick(s, ShoreWaveAt(s, at.xz, 0.0), at, side < 4u));
+        }
+    }
 #endif
     fWorldPos = TO_WORLD(displaced);
 #ifdef CHUNK_DRAW

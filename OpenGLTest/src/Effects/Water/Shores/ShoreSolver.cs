@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 
 namespace VoxelEngine.Effects.Water.Shores;
 
@@ -28,9 +29,9 @@ public sealed class ShoreSolver
     /// <summary>How many blocks in from the edge a wave can spill at most.</summary>
     public const int SpillReach = 3;
 
-    // Room is spread over the fluid from its widest parts, losing RoomLoss a step. With the cap on it, what comes from
-    // farther than RoomSteps is under ShoreConfig.RoomNone and counts for nothing
-    private const float RoomCap = 8f, RoomLoss = 0.5f;
+    // Room is spread over the fluid from its widest parts, losing RoomLoss a step. With the cap on it (so much over the room
+    // that has no waves), what comes from farther than RoomSteps is under that room and counts for nothing
+    private const float RoomOverNone = 5.4f, RoomLoss = 0.5f;
     private const int RoomSteps = 11;
 
     private static readonly (int X, int Z)[] Ways = [(-1, 0), (1, 0), (0, -1), (0, 1)];
@@ -49,11 +50,16 @@ public sealed class ShoreSolver
     public int[] Level { get; } = new int[Span * Span];
     public byte[] Fluid { get; } = new byte[Span * Span];
 
+    /// <summary>The <see cref="ShoreProfile.Room"/> of each fluid by its number.</summary>
+    public Vector2[] Rooms { get; } = new Vector2[ShoreFluids.Max];
+
     /// <summary>The tile's columns after <see cref="Solve"/>, by x * <see cref="Tile"/> + z.</summary>
     public ShoreColumn[] Columns { get; } = new ShoreColumn[Tile * Tile];
 
     /// <summary>The walls beside the tile's fluid after <see cref="Solve"/>.</summary>
     public List<ShoreWall> Walls { get; } = [];
+
+    public ShoreSolver() => Array.Fill(Rooms, new Vector2(ShoreConfig.RoomNone, ShoreConfig.RoomFull));
 
     /// <summary>The index of the column (x, z) counted from the tile's corner, from -<see cref="Halo"/> on.</summary>
     public static int IndexOf(int x, int z) => (x + Halo) * Span + z + Halo;
@@ -74,7 +80,7 @@ public sealed class ShoreSolver
         {
             for (var i = 0; i < _mask.Length; i++) _mask[i] = Level[i] == level && Fluid[i] == fluid;
             FindNearest(seed: false, FluidReach);
-            if (!SpreadRoom()) continue;
+            if (!SpreadRoom(Rooms[fluid].X)) continue;
             any |= SolveFluid(level, fluid, ground);
             FindRings(level, ground);
             FindNearest(seed: true, LandReach);
@@ -93,7 +99,7 @@ public sealed class ShoreSolver
             var i = IndexOf(x, z);
             if (!_mask[i]) continue;
             // As strong as at the shore before it, where there is less room by the way there
-            var strength = StrengthOf(_room[i] - RoomLoss * (MathF.Min(_distance[i], RoomCap) - 1f));
+            var strength = StrengthOf(_room[i] - RoomLoss * (MathF.Min(_distance[i], Rooms[fluid].X + RoomOverNone) - 1f), fluid);
             var edge = _nearest[i];
             var beside = edge < 0 ? ShoreGround.Blocked : ground(edge / Span - Halo, level, edge % Span - Halo);
             if (beside == ShoreGround.None) strength = 0f;
@@ -140,7 +146,7 @@ public sealed class ShoreSolver
             var at = x * Tile + z;
             if (_mask[i] || Level[i] != NoLevel || _nearest[i] < 0 || _distance[i] >= _landDistance[at]) continue;
             _landDistance[at] = _distance[i];
-            var strength = StrengthOf(_room[_nearest[i]]);
+            var strength = StrengthOf(_room[_nearest[i]], fluid);
             var washed = _ring[i] != 0;
             Columns[at] = new ShoreColumn(0.5f - _distance[i], strength, washed ? 1f : 0f, level, fluid, washed && strength > 0f);
             any |= strength > 0f;
@@ -149,7 +155,7 @@ public sealed class ShoreSolver
         return any;
     }
 
-    private static float StrengthOf(float room) => MathUtils.SmoothStep(ShoreConfig.RoomNone, ShoreConfig.RoomFull, room);
+    private float StrengthOf(float room, byte fluid) => MathUtils.SmoothStep(Rooms[fluid].X, Rooms[fluid].Y, room);
 
     // For each column whose mask is not `seed`, the nearest one whose mask is, within `reach`: first along z, then over the rows
     private void FindNearest(bool seed, int reach)
@@ -193,8 +199,8 @@ public sealed class ShoreSolver
         }
     }
 
-    // How roomy the body is near each of its columns; false when no part of it has waves
-    private bool SpreadRoom()
+    // How roomy the body is near each of its columns; false when no part of it has more room than `none`, so no waves
+    private bool SpreadRoom(float none)
     {
         const int low = Halo - RoomSteps, high = Halo + Tile + RoomSteps;
         Array.Clear(_room);
@@ -203,10 +209,10 @@ public sealed class ShoreSolver
         for (var z = low; z < high; z++)
         {
             var i = x * Span + z;
-            if (_mask[i]) most = MathF.Max(most, _room[i] = MathF.Min(_distance[i], RoomCap));
+            if (_mask[i]) most = MathF.Max(most, _room[i] = MathF.Min(_distance[i], none + RoomOverNone));
         }
 
-        if (most <= ShoreConfig.RoomNone) return false;
+        if (most <= none) return false;
         for (var changed = true; changed;)
         {
             changed = false;

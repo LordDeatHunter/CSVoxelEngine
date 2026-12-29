@@ -19,6 +19,10 @@ internal sealed class ShorePass : IDisposable
     private readonly uint _level;
     private readonly Vector4[] _waves = new Vector4[ShoreFluids.Max];
     private readonly Vector4[] _wash = new Vector4[ShoreFluids.Max];
+    private readonly Vector4[] _body = new Vector4[ShoreFluids.Max];
+    private readonly Vector4[] _damp = new Vector4[ShoreFluids.Max];
+    private readonly Vector4[] _dampLook = new Vector4[ShoreFluids.Max];
+    private readonly Vector4[] _dampGlow = new Vector4[ShoreFluids.Max];
     private Vector4 _eye;
     private float _swell = 1f;
 
@@ -57,9 +61,6 @@ internal sealed class ShorePass : IDisposable
     {
         program.SetUniform("uShoreMap", MapUnit);
         program.SetUniform("uShoreLevel", LevelUnit);
-        program.SetUniform("uShoreDamp",
-            new Vector4(ShoreConfig.DryFastest, ShoreConfig.DrySlowest, ShoreConfig.EdgeDamp, ShoreConfig.EdgeDampBlocks));
-        program.SetUniform("uShoreDampLook", new Vector3(ShoreConfig.DampRichness, ShoreConfig.DampSheen, ShoreConfig.DampDarken));
         program.SetUniform("uShoreSheetLift", ShoreConfig.SheetLiftBlocks);
     }
 
@@ -77,6 +78,11 @@ internal sealed class ShorePass : IDisposable
             var profile = fluids[i].Profile;
             _waves[i] = new Vector4(profile.Every, profile.From, profile.Reach, profile.Height);
             _wash[i] = new Vector4(profile.Approach / profile.Every, (profile.Approach + profile.Wash) / profile.Every, profile.Foam, profile.Climb);
+            _body[i] = new Vector4(profile.Thickness, 0f, 0f, 0f);
+            var mark = profile.Mark;
+            _damp[i] = new Vector4(mark.DryFastest, mark.DrySlowest, mark.Edge, mark.EdgeBlocks);
+            _dampLook[i] = new Vector4(mark.Richness, mark.Sheen, mark.Darken, mark.Film);
+            _dampGlow[i] = new Vector4(mark.Glow, mark.GlowShare);
         }
 
         Upload();
@@ -106,6 +112,10 @@ internal sealed class ShorePass : IDisposable
         program.SetUniform("uShoreSwell", _swell);
         program.SetUniformArray4("uShoreWaves", ShoreFluids.Max, _waves);
         program.SetUniformArray4("uShoreWash", ShoreFluids.Max, _wash);
+        program.SetUniformArray4("uShoreBody", ShoreFluids.Max, _body);
+        program.SetUniformArray4("uShoreDamp", ShoreFluids.Max, _damp);
+        program.SetUniformArray4("uShoreDampLook", ShoreFluids.Max, _dampLook);
+        program.SetUniformArray4("uShoreDampGlow", ShoreFluids.Max, _dampGlow);
     }
 
     public void Dispose()

@@ -18,13 +18,16 @@ public static class ShoreConfig
     public const int ReachChunksY = 6;
 
     /// <summary>A body has waves by how roomy it is near the shore: half the distance from its widest part to the banks, and half
-    /// a block more. None under the first (a pond 8 wide), whole from the second (a lake 15 wide).</summary>
+    /// a block more. None under the first (a pond 8 wide), whole from the second (a lake 15 wide). A fluid whose
+    /// bodies are smaller has its own (<c>flow.waves.room</c>).</summary>
     public const float RoomNone = 2.6f;
     public const float RoomFull = 4.2f;
 
     /// <summary>How much harder the waves come in full rain and in a full storm.</summary>
     public const float RainSwell = 0.15f;
     public const float StormSwell = 0.3f;
+
+    // The mark water leaves (ShoreMark.Damp); a fluid's flow.waves.mark changes what it names
 
     /// <summary>Ground a wave ran over dries in these shares of the time from wave to wave, the fastest patches and the slowest.
     /// Under 1, so it is dry before the shader forgets the wave.</summary>

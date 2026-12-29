@@ -1617,7 +1617,7 @@ public sealed class BlockDefinition
         public WavesDefinition? Waves { get; set; }
     }
 
-    /// <summary>The <c>flow.waves</c> object; every field is required.</summary>
+    /// <summary>The <c>flow.waves</c> object; every field but the last three is required.</summary>
     public sealed class WavesDefinition
     {
         /// <summary>Seconds from one wave to the next.</summary>
@@ -1639,6 +1639,41 @@ public sealed class BlockDefinition
 
         /// <summary>How far up a wall the strongest washes, 0..2 blocks.</summary>
         public float? Climb { get; set; }
+
+        /// <summary>[none, whole]: how roomy a body has to be for any waves and for whole ones, about half its width, for a fluid
+        /// whose bodies are smaller than water's. Omitted: <see cref="Config.ShoreConfig.RoomNone"/> and
+        /// <see cref="Config.ShoreConfig.RoomFull"/>.</summary>
+        public float[]? Room { get; set; }
+
+        /// <summary>How thick what it spills lies on the land, 0..0.25 blocks. Omitted: 0, a film.</summary>
+        public float? Thickness { get; set; }
+
+        /// <summary>What it leaves on the ground. Omitted: damp ground, as water does.</summary>
+        public WaveMarkDefinition? Mark { get; set; }
+    }
+
+    /// <summary>The <c>flow.waves.mark</c> object (<see cref="Effects.Water.Shores.ShoreMark"/>); a field left out is as for
+    /// water.</summary>
+    public sealed class WaveMarkDefinition
+    {
+        /// <summary>[fastest, slowest]: the shares of the time from wave to wave it takes to fade, up to 3.</summary>
+        public float[]? Dry { get; set; }
+
+        /// <summary>[strength 0..1, blocks 0..2]: how strong it stays between the waves close to the edge, and how far in.</summary>
+        public float[]? Edge { get; set; }
+
+        /// <summary>What the ground's color is multiplied by, 0..1, and how much richer it gets; under 0 it grays,
+        /// down to -1.</summary>
+        public float? Darken { get; set; }
+        public float? Richness { get; set; }
+
+        /// <summary>How much of the sky it mirrors, 0..1, and how much of a thin film's colors it shows.</summary>
+        public float? Sheen { get; set; }
+        public float? Film { get; set; }
+
+        /// <summary>The color it glows in while fresh, sRGB [r, g, b] in 0..255, and the share of its fading it glows for, 0..1.</summary>
+        public float[]? Glow { get; set; }
+        public float? GlowShare { get; set; }
     }
 
     /// <summary>A block's random-tick behavior (<see cref="RandomTick"/>); see <c>RandomTickKind</c> for
