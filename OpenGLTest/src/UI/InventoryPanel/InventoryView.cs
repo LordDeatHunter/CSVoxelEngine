@@ -114,6 +114,10 @@ public sealed class InventoryView
         return listed;
     }
 
+    /// <summary>How the inventory list lays out <paramref name="count"/> entries: in the view the player picked
+    /// (<see cref="GameSettings.InventoryGrid"/>).</summary>
+    public static ListShape ShapeOf(int count) => new(count, GameSettings.InventoryGrid);
+
     /// <summary>The recipes the crafting page lists this frame: <see cref="Inventory.ListedRecipes"/>, without the ones the
     /// player lacks materials for while the page hides them (<see cref="GameSettings.HideMissingRecipes"/>). One that only
     /// misses its station stays.</summary>
@@ -170,7 +174,7 @@ public sealed class InventoryView
     /// <summary>
     /// Canvas pixels the inventory list is drawn scrolled by (<see cref="SmoothScroll.Shown"/>; setting it jumps). The
     /// input handlers clamp on write, and both the draw and the hit-test clamp on read through
-    /// <see cref="InventoryPanelLayout.ClampedOffset"/> with that frame's row count, so the two always agree.
+    /// <see cref="InventoryPanelLayout.ClampedOffset"/> with that frame's <see cref="ListShape"/>, so the two always agree.
     /// <see cref="InventoryPanelRenderer"/> never writes it.
     /// </summary>
     public float ScrollOffset

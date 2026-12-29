@@ -11,4 +11,10 @@ public enum ButtonIcon
 
     /// <summary>A speech bubble with an arrow: share in the chat.</summary>
     Share,
+
+    /// <summary>Three bulleted lines: show a list.</summary>
+    List,
+
+    /// <summary>Nine squares: show a grid.</summary>
+    Grid,
 }

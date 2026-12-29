@@ -127,9 +127,20 @@ public static class UiTheme
         public static readonly BevelStyle ChipOn = new(new Rgba(214, 134, 38), new Rgba(160, 90, 20), new Rgba(26, 12, 4),
             new Rgba(255, 204, 120), new Rgba(100, 52, 12), Chamfer: 1);
 
-        /// <summary>A sunken box: an item slot, a text field, a list's well.</summary>
+        /// <summary>A sunken box: a text field, a list's well.</summary>
         public static readonly BevelStyle Inset = new(new Rgba(9, 11, 12, 226), new Rgba(17, 20, 21, 226),
             new Rgba(4, 5, 6), new Rgba(3, 4, 4), new Rgba(66, 72, 74), Chamfer: 1);
+
+        /// <summary>An item's slot: a dark well with one thin edge, light enough to read over night and dark enough over snow.
+        /// The edge is all the frame a slot has.</summary>
+        public static readonly BevelStyle Slot = Inset with
+        {
+            FillTop = Inset.FillTop with { A = 190 }, FillBottom = Inset.FillBottom with { A = 190 },
+            Outline = Panel.Light, BevelPixels = 0,
+        };
+
+        /// <summary>The selected slot: a stronger edge in the place of the thin one.</summary>
+        public static readonly BevelStyle SlotSelected = Slot with { Outline = AccentAmber, OutlinePixels = 2 };
 
         /// <summary>A focused text field: the sunken box ringed in amber.</summary>
         public static readonly BevelStyle InsetFocused = Inset with { Outline = AccentAmber };

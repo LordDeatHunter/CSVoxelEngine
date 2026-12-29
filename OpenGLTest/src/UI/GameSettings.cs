@@ -102,6 +102,10 @@ public static class GameSettings
     /// toggle).</summary>
     public static bool HideMissingRecipes { get; set; }
 
+    /// <summary>Whether the [E] panel's inventory shows as a grid of icons with counts instead of a list of rows (the two
+    /// buttons right of its search field).</summary>
+    public static bool InventoryGrid { get; set; }
+
     // Map
     /// <summary>Whether the top-right minimap is round instead of square (the [M] map screen's toggle).</summary>
     public static bool MinimapRound { get; set; }
@@ -241,6 +245,7 @@ public static class GameSettings
         PauseInPanels = false;
         HideBodyInFirstPerson = false;
         HideMissingRecipes = false;
+        InventoryGrid = false;
         MinimapRound = false;
         _hiddenCompassKinds.Clear();
         ClockShowsDisc = false;
@@ -309,6 +314,7 @@ public static class GameSettings
         if (dto.PauseInPanels is { } pauseInPanels) PauseInPanels = pauseInPanels;
         if (dto.HideBodyInFirstPerson is { } hideBody) HideBodyInFirstPerson = hideBody;
         if (dto.HideMissingRecipes is { } hideMissing) HideMissingRecipes = hideMissing;
+        if (dto.InventoryGrid is { } inventoryGrid) InventoryGrid = inventoryGrid;
         if (dto.MinimapRound is { } minimapRound) MinimapRound = minimapRound;
         if (dto.HiddenCompassKinds is { } hiddenKinds)
         {
@@ -381,6 +387,7 @@ public static class GameSettings
             PauseInPanels = PauseInPanels,
             HideBodyInFirstPerson = HideBodyInFirstPerson,
             HideMissingRecipes = HideMissingRecipes,
+            InventoryGrid = InventoryGrid,
             MinimapRound = MinimapRound,
             HiddenCompassKinds = [.. _hiddenCompassKinds],
             ClockShowsDisc = ClockShowsDisc,
@@ -448,6 +455,7 @@ public static class GameSettings
         public bool? PauseInPanels { get; set; }
         public bool? HideBodyInFirstPerson { get; set; }
         public bool? HideMissingRecipes { get; set; }
+        public bool? InventoryGrid { get; set; }
         public bool? MinimapRound { get; set; }
         public string?[]? HiddenCompassKinds { get; set; }
         public bool? ClockShowsDisc { get; set; }

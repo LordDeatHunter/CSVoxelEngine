@@ -6,6 +6,7 @@ using VoxelEngine.Data;
 using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
+using VoxelEngine.Rendering.Overlays.Widgets;
 using VoxelEngine.UI;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Widgets;
@@ -15,8 +16,8 @@ namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
 /// The [E] panel's inventory list: its title, the filter chips (each toggles a category; none on shows them all), the
-/// item search, the list rows of the categories shown (or the creative catalog's, with their grant buttons) and its
-/// scrollbar, and the hit-tests that read the same <see cref="InventoryPanelLayout"/>, so a click lands on exactly
+/// item search and the list or grid switch, the list rows of the categories shown (or the creative catalog's, with their grant buttons) and its
+/// scrollbar (as a grid, the same entries through <see cref="InventoryGridRenderer"/>), and the hit-tests that read the same <see cref="InventoryPanelLayout"/>, so a click lands on exactly
 /// what was drawn. The side panel beside it is <see cref="SidePanelRenderer"/>; both draw their rows through
 /// <see cref="DrawEntryRow"/>. Render thread only.
 /// </summary>
@@ -40,11 +41,15 @@ internal sealed class InventoryPanelRenderer
     private readonly UIRenderer _ui;
     // The list's pick highlight, cross-fading from the last pick to the new one
     private readonly SelectionFade _pickFade = new();
+    private readonly InventoryGridRenderer _grid;
+    // The grid's cells in view, refilled every frame
+    private readonly List<InventoryGridRenderer.Cell> _cells = [];
 
     internal InventoryPanelRenderer(GL gl, UIRenderer ui)
     {
         _gl = gl;
         _ui = ui;
+        _grid = new InventoryGridRenderer(ui);
     }
 
     /// <summary>
@@ -67,6 +72,8 @@ internal sealed class InventoryPanelRenderer
         var (searchCenter, searchSize) = InventoryPanelLayout.SearchBoxRect(screen);
         _ui.DrawInputField(searchCenter, searchSize, view.Search.Text, view.Focus == InventoryFocus.Search,
             "Search items", time);
+        _ui.IconButtons.DrawChoice(InventoryPanelLayout.ViewButton(false, screen), ButtonIcon.List, !GameSettings.InventoryGrid, "List");
+        _ui.IconButtons.DrawChoice(InventoryPanelLayout.ViewButton(true, screen), ButtonIcon.Grid, GameSettings.InventoryGrid, "Grid");
 
         // A query replaces the list with search results; InventoryPanelInput reads the same InventoryView.SearchHits
         // call, so the drawn rows and the click always agree.
@@ -84,14 +91,15 @@ internal sealed class InventoryPanelRenderer
         else
             rowCount = (rows = InventoryTabs.Entries(inventory, view.ListedCategories())).Count;
 
-        // Clamp the stored offset with this frame's row count, exactly as InventoryPanelInput does
+        var shape = InventoryView.ShapeOf(rowCount);
+        // Clamp the stored offset with this frame's shape, exactly as InventoryPanelInput does
         var offset = InventoryPanelLayout.ClampedOffset(hits != null ? view.Search.ScrollOffset : view.ScrollOffset,
-            rowCount, screen);
+            shape, screen);
         var listHeight = InventoryPanelLayout.ListHeight(screen);
         var list = UiRect.FromTopLeft(new Vector2(InventoryPanelLayout.RowLeft, InventoryPanelLayout.ListTop),
             new Vector2(PanelWidth - 2f * PanelPad, listHeight));
         _ui.Bevel.Inset(list);
-        var (first, end) = ScrollList.VisibleRange(offset, RowHeight, rowCount, listHeight);
+        var (first, end) = InventoryPanelLayout.VisibleRange(offset, shape, screen);
         _pickFade.Step(SelectionFade.KeyOf(view.SelectedId, view.SelectedToolInstance), time);
 
         // A glClear honors the scissor, so the pass's one full-screen depth clear must happen before the scissor goes
@@ -104,23 +112,33 @@ internal sealed class InventoryPanelRenderer
         _gl.Scissor(sx, sy, (uint)sw, (uint)sh);
         try
         {
-            if (hits != null)
+            if (shape.Grid)
+            {
+                _cells.Clear();
+                for (var i = first; i < end; i++)
+                    _cells.Add(hits != null ? HitCell(i, offset, hits[i], view, inventory, creative)
+                        : catalog != null ? CatalogCell(i, offset, catalog[i], view, inventory)
+                        : RowCell(i, offset, rows![i], view, inventory));
+                _grid.Draw(_cells, _ui.Pointer is { } pointer ? InventoryPanelLayout.EntryAt(pointer, screen, offset, shape) : null,
+                    inventory, headingDegrees, time);
+            }
+            else if (hits != null)
             {
                 // In creative an item hit is a catalog row, with the same grant buttons as the list's
                 for (var i = first; i < end; i++)
                 {
                     var highlighted = i == view.Search.Highlight;
                     if (creative)
-                        DrawCatalogRow(i, offset, rowCount, inventory, hits[i].Id, hits[i].Name, hits[i].Count,
+                        DrawCatalogRow(i, offset, shape, inventory, hits[i].Id, hits[i].Name, hits[i].Count,
                             hits[i].ToolInstance, highlighted, headingDegrees, time, null);
                     else
-                        DrawItemHit(i, offset, rowCount, inventory, hits[i], highlighted, headingDegrees, time);
+                        DrawItemHit(i, offset, shape, inventory, hits[i], highlighted, headingDegrees, time);
                 }
             }
             else if (catalog != null)
             {
                 for (var i = first; i < end; i++)
-                    DrawCatalogRow(i, offset, rowCount, inventory, catalog[i].Id, catalog[i].Name, catalog[i].Count,
+                    DrawCatalogRow(i, offset, shape, inventory, catalog[i].Id, catalog[i].Name, catalog[i].Count,
                         catalog[i].InstanceId,
                         catalog[i].InstanceId != 0 && view.SelectedToolInstance == catalog[i].InstanceId,
                         headingDegrees, time,
@@ -134,7 +152,7 @@ internal sealed class InventoryPanelRenderer
                     var mark = EquippedMark.Of(inventory, row.Id, row.InstanceId);
                     // An instance row is picked by its instance and shows its own wear; a stack is picked by its id
                     var instance = row.InstanceId != 0;
-                    DrawEntryRow(ItemRow(i, offset, rowCount), list, i, row.Id, row.Name,
+                    DrawEntryRow(ItemRow(i, offset, shape), list, i, row.Id, row.Name,
                         instance ? mark.CountLabel("1") : row.Count.ToString(),
                         instance ? view.SelectedToolInstance == row.InstanceId : view.SelectedId == row.Id, false,
                         headingDegrees, time, RowRarity(inventory, row.Id, row.InstanceId), mark.Accent,
@@ -156,12 +174,30 @@ internal sealed class InventoryPanelRenderer
 
         // The scrollbar sits in the panel's right padding and only exists while the list overflows
         var (trackCenter, trackSize) = InventoryPanelLayout.TrackRect(screen);
-        _ui.Bevel.Scroll(list, new UiRect(trackCenter, trackSize), InventoryPanelLayout.ContentHeight(rowCount),
+        _ui.Bevel.Scroll(list, new UiRect(trackCenter, trackSize), InventoryPanelLayout.ContentHeight(shape, screen),
             listHeight, offset, ListWell);
 
         if (!chestOpen)
             _ui.Side.Draw(inventory, view, time, headingDegrees, creative);
+        _ui.IconButtons.DrawTooltip(time);
     }
+
+    // A grid cell of a search hit: the keyboard's highlight is its pick, as on the hit's row
+    private InventoryGridRenderer.Cell HitCell(int index, float offset, SearchHit hit, InventoryView view, Inventory inventory,
+        bool creative) =>
+        new(index, InventoryGridLayout.CellRect(index, offset, _ui.ScreenSize).Center, hit.Id, hit.Count, hit.ToolInstance,
+            creative ? CatalogMark(inventory, hit.Id, hit.ToolInstance) : EquippedMark.Of(inventory, hit.Id, hit.ToolInstance),
+            index == view.Search.Highlight);
+
+    // A grid cell of the creative catalog; like its row, only an owned instance shows the pick
+    private InventoryGridRenderer.Cell CatalogCell(int index, float offset, CreativeCatalog.CatalogEntry entry, InventoryView view,
+        Inventory inventory) =>
+        new(index, InventoryGridLayout.CellRect(index, offset, _ui.ScreenSize).Center, entry.Id, entry.Count, entry.InstanceId, CatalogMark(inventory, entry.Id, entry.InstanceId),
+            entry.InstanceId != 0 && view.SelectedToolInstance == entry.InstanceId);
+
+    private InventoryGridRenderer.Cell RowCell(int index, float offset, InventoryTabs.TabRow row, InventoryView view, Inventory inventory) =>
+        new(index, InventoryGridLayout.CellRect(index, offset, _ui.ScreenSize).Center, row.Id, row.Count, row.InstanceId, EquippedMark.Of(inventory, row.Id, row.InstanceId),
+            row.InstanceId != 0 ? view.SelectedToolInstance == row.InstanceId : view.SelectedId == row.Id);
 
     // The list's tab strip: All, then each category's name and its used/capacity count, the selected one lit amber
     private void DrawFilterChips(Inventory inventory, InventoryView view)
@@ -193,9 +229,9 @@ internal sealed class InventoryPanelRenderer
     }
 
     // An item list row's rectangle: the row's own band, short of the scrollbar band while the list overflows
-    private UiRect ItemRow(int row, float offset, int rowCount)
+    private UiRect ItemRow(int row, float offset, ListShape shape)
     {
-        var right = InventoryPanelLayout.RowRight(_ui.ScreenSize, rowCount);
+        var right = InventoryPanelLayout.RowRight(_ui.ScreenSize, shape);
         return new UiRect(new Vector2((InventoryPanelLayout.RowLeft + right) * 0.5f, InventoryPanelLayout.RowCenterY(row, offset)),
             new Vector2(right - InventoryPanelLayout.RowLeft, RowHeight - 4f));
     }
@@ -228,15 +264,12 @@ internal sealed class InventoryPanelRenderer
     internal int? FilterAt(Vector2 point) => InventoryPanelLayout.FilterAt(_ui.ToCanvas(point), _ui.ScreenSize);
 
     /// <summary>
-    /// List row index under a window-pixel point for a list holding this many rows, scrolled by
-    /// <paramref name="scrollOffset"/> canvas pixels, if any. Only the row rectangle hits; the
+    /// Index of the list's entry (its row or grid cell) under a window-pixel point for a list of this shape, scrolled by
+    /// <paramref name="scrollOffset"/> canvas pixels, if any. Only the drawn rectangle hits; the
     /// panel's right padding is reserved for the scrollbar.
     /// </summary>
-    internal int? PanelRowAt(Vector2 point, float scrollOffset, int rowCount)
-    {
-        point = _ui.ToCanvas(point);
-        return InventoryPanelLayout.RowAt(point, _ui.ScreenSize, scrollOffset, rowCount);
-    }
+    internal int? PanelEntryAt(Vector2 point, float scrollOffset, ListShape shape) =>
+        InventoryPanelLayout.EntryAt(_ui.ToCanvas(point), _ui.ScreenSize, scrollOffset, shape);
 
     /// <summary>Whether a window-pixel point is over the panel's search field box.</summary>
     internal bool SearchBoxAt(Vector2 windowPoint) =>
@@ -279,7 +312,7 @@ internal sealed class InventoryPanelRenderer
             var text = shots.ToString();
             var size = _ui.Font!.MeasureSize(text.AsSpan(), _ui.CountScale);
             _ui.DrawText(text, layout.Icon.Center + layout.Icon.Size * 0.5f - size, _ui.CountScale,
-                shots > 0 ? HudRenderer.AmmoColor : HudRenderer.AmmoEmptyColor);
+                shots > 0 ? ItemSlotRenderer.AmmoColor : ItemSlotRenderer.AmmoEmptyColor);
         }
 
         var countWidth = count.Length == 0 ? 0f : _ui.TextWidth(count, _ui.CountScale);
@@ -304,11 +337,11 @@ internal sealed class InventoryPanelRenderer
     }
 
     // An owned item hit wears the same equipped marks as the list's own rows
-    private void DrawItemHit(int row, float offset, int rowCount, Inventory inventory, SearchHit hit, bool selected,
+    private void DrawItemHit(int row, float offset, ListShape shape, Inventory inventory, SearchHit hit, bool selected,
         float headingDegrees, float timeSeconds)
     {
         var mark = EquippedMark.Of(inventory, hit.Id, hit.ToolInstance);
-        DrawEntryRow(ItemRow(row, offset, rowCount), ListClip(), row, hit.Id, hit.Name,
+        DrawEntryRow(ItemRow(row, offset, shape), ListClip(), row, hit.Id, hit.Name,
             mark.CountLabel(hit.ToolInstance != 0 ? "1" : hit.Count.ToString()), selected, false, headingDegrees,
             timeSeconds, RowRarity(inventory, hit.Id, hit.ToolInstance), mark.Accent, hotbarSlot: mark.HotbarSlot,
             ammo: AmmoOf(inventory, hit.Id), orbFill: OrbFillIconRenderer.FillOf(inventory, hit.ToolInstance),
@@ -316,7 +349,7 @@ internal sealed class InventoryPanelRenderer
     }
 
     // The shots a bow row's item has in the inventory (see BowShot.AmmoCount), null for anything that is no bow
-    private static int? AmmoOf(Inventory inventory, ushort id) =>
+    internal static int? AmmoOf(Inventory inventory, ushort id) =>
         ItemRegistry.TryGet(id)?.Bow is { } bow ? BowShot.AmmoCount(bow, inventory) : null;
 
     private UiRect ListClip() => UiRect.FromTopLeft(new Vector2(InventoryPanelLayout.RowLeft, InventoryPanelLayout.ListTop),
@@ -324,14 +357,11 @@ internal sealed class InventoryPanelRenderer
 
     // A creative catalog row: a kind (granted by its + buttons, cleared by its X unless it is held as instances) or one
     // owned instance of a tool or gear kind (its own wear and marks, removed by its X)
-    private void DrawCatalogRow(int row, float offset, int rowCount, Inventory inventory, ushort id, string name, int count,
+    private void DrawCatalogRow(int row, float offset, ListShape shape, Inventory inventory, ushort id, string name, int count,
         int instance, bool selected, float headingDegrees, float timeSeconds, float? pick)
     {
-        // The kind's own row of a tool or gear holds nothing, so only its instance rows wear the equipped marks
-        var mark = instance == 0 && Inventory.IsInstanceKind(id)
-            ? new EquippedMark(-1, false)
-            : EquippedMark.Of(inventory, id, instance);
-        DrawEntryRow(ItemRow(row, offset, rowCount), ListClip(), row, id, name, mark.CountLabel(count.ToString()), selected,
+        var mark = CatalogMark(inventory, id, instance);
+        DrawEntryRow(ItemRow(row, offset, shape), ListClip(), row, id, name, mark.CountLabel(count.ToString()), selected,
             false, headingDegrees, timeSeconds, RowRarity(inventory, id, instance), mark.Accent,
             instance != 0 ? inventory.ToolDurabilityFraction(instance) : null,
             InventoryPanelLayout.CatalogButtonsTrailing, mark.HotbarSlot, pick,
@@ -339,7 +369,7 @@ internal sealed class InventoryPanelRenderer
         for (var which = 0; which < InventoryPanelLayout.CatalogButtonCount; which++)
         {
             if (!InventoryPanelLayout.ShowsCatalogButton((InventoryPanelLayout.CatalogButton)which, id, instance)) continue;
-            var center = InventoryPanelLayout.CatalogButtonCenter(row, offset, _ui.ScreenSize, rowCount, which);
+            var center = InventoryPanelLayout.CatalogButtonCenter(row, offset, _ui.ScreenSize, shape, which);
             var label = (InventoryPanelLayout.CatalogButton)which switch
             {
                 InventoryPanelLayout.CatalogButton.AddOne => "+1",
@@ -351,6 +381,10 @@ internal sealed class InventoryPanelRenderer
             DrawCatalogButton(center, label, danger);
         }
     }
+
+    // The kind's own entry of a tool or gear holds nothing, so only its instances wear the equipped marks
+    private static EquippedMark CatalogMark(Inventory inventory, ushort id, int instance) =>
+        instance == 0 && Inventory.IsInstanceKind(id) ? new EquippedMark(-1, false) : EquippedMark.Of(inventory, id, instance);
 
     private void DrawCatalogButton(Vector2 center, string label, bool danger)
     {
