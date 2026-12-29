@@ -57,6 +57,9 @@ internal sealed class ShorePass : IDisposable
     {
         program.SetUniform("uShoreMap", MapUnit);
         program.SetUniform("uShoreLevel", LevelUnit);
+        program.SetUniform("uShoreDamp",
+            new Vector4(ShoreConfig.DryFastest, ShoreConfig.DrySlowest, ShoreConfig.EdgeDamp, ShoreConfig.EdgeDampBlocks));
+        program.SetUniform("uShoreDampLook", new Vector2(ShoreConfig.DampRichness, ShoreConfig.DampSheen));
         program.SetUniform("uShoreSheetLift", ShoreConfig.SheetLiftBlocks);
     }
 

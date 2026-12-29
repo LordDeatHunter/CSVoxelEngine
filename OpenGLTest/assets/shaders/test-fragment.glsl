@@ -861,6 +861,7 @@ const float CaveWaterBloom = 0.5;
 const int MaxShoreFluids = 8;
 const float ShoreSize = 256.0;                // ShoreField.Size
 const float ShoreMostClimb = 1.95;            // within the two blocks of wall ShoreSheetPass covers
+const float ShoreUp = 0.34;                   // the share of its time on the land a wave runs up, the rest it slides back
 uniform sampler2D uShoreMap;                  // a texel a column, wrapping: distance, strength, spill
 uniform sampler2D uShoreLevel;                // level * 8 + fluid of the nearest surface
 uniform vec4 uShoreEye;                       // the eye's x and z, and where the waves fade out from it
@@ -972,8 +973,8 @@ ShoreWave ShoreWaveAt(Shore s, vec2 p, float back) {
     } else {
         // Up fast and slowing, then back slowly at first
         float t = clamp((w.phase - wash.x) / (wash.y - wash.x), 0.0, 1.0);
-        float up = min(t / 0.34, 1.0);
-        float down = smoothstep(0.34, 1.0, t);
+        float up = min(t / ShoreUp, 1.0);
+        float down = smoothstep(ShoreUp, 1.0, t);
         w.up = (1.0 - (1.0 - up) * (1.0 - up)) * (1.0 - down);
         w.front = -w.reach * w.up;
         w.height = 1.0 - down;
@@ -1001,6 +1002,56 @@ float ShoreLift(ShoreWave w, Shore s, float dist) {
 
 #ifdef CHUNK_DRAW
 const int uShoreSheet = 0;
+uniform vec4 uShoreDamp;    // the shares of a wave's time the ground dries in, fastest and slowest; how damp it stays at the edge; blocks that reaches in
+uniform vec2 uShoreDampLook;    // how much richer the color of damp ground, and its sheen
+
+// How damp the waves left the ground at p, 0 dry .. 1 under the wave or just bare of it: the top of the land as far in as each
+// wave ran, a wall as far up as it climbed and the wall's top as far in as it stood there. It dries in patches from when the wave
+// drew back past it. The wave before is dry when a new one takes its number, so nothing jumps.
+float ShoreDamp(vec3 p, vec3 n) {
+    if (n.y < -0.5) return 0.0;
+    // On the texel grid like every surface pattern, inside the block
+    p = (floor((p - n * 0.01) * SnowTexels) + 0.5) / SnowTexels;
+    vec2 at = p.xz;
+    Shore s = ShoreAt(at);
+    if (s.strength <= 0.0) return 0.0;
+    vec4 waves = uShoreWaves[s.fluid];
+    vec4 washes = uShoreWash[s.fluid];
+    bool top = n.y > 0.5;
+    float inland = max(-s.dist, 0.0);
+    float rise = p.y - s.level - 1.0;   // over level land
+    if (rise < (top ? -0.2 : -0.7) || rise > washes.w * uShoreSwell * 1.2
+        || inland > max(waves.z * uShoreSwell * 1.15, uShoreDamp.w) + 0.2) return 0.0;
+    float over = p.y - ShoreSurface(s);
+    bool wall = !top && over > 0.0 && (rise > 0.0 || s.spill < 0.5);
+    float patches = 0.6 * ShoreNoise(at * 1.7 + 11.0 + p.y) + 0.4 * ShoreNoise(at * 6.0 + p.y * 6.0);
+    // How far the wave had to come to get here
+    float far = wall ? over : inland - 0.16 * (ShoreNoise(at * 3.1) - 0.5);
+    // Close to the edge it never dries
+    float damp = uShoreDamp.z * s.strength * (1.0 - smoothstep(0.2, 1.0, (far + (top ? max(rise, 0.0) : 0.0)) / uShoreDamp.w));
+    float wash = (washes.y - washes.x) * waves.x;
+    for (float back = 0.0; back < 1.5; back += 1.0) {
+        ShoreWave w = ShoreWaveAt(s, at, back);
+        float t = 1.0 + w.age / wash;   // its time on the land as in ShoreWaveAt, going on past 1
+        if (t <= 0.0) continue;
+        float up = min(t / ShoreUp, 1.0);
+        w.up = 1.0 - (1.0 - up) * (1.0 - up);   // the most it had so far
+        bool climbs = wall || (top && rise > 0.1);
+        float got = wall ? w.climb * w.up : climbs ? ShoreOver(s, w, p.y) : w.reach * w.up;
+        if (wall) got *= 1.0 - smoothstep(0.35, 0.75, inland);   // the face it met, not the far side
+        if (got <= 0.0) continue;
+        float ran = (1.0 - smoothstep(got - 0.1, got + 0.1, far)) * smoothstep(0.0, 0.15, got);
+        // When it came back past here: ShoreWaveAt's way down, turned round
+        float share = climbs ? (wall ? over : over + inland / 0.9) / max(w.climb, 1e-3) : inland / max(w.reach, 1e-3);
+        float bare = mix(ShoreUp, 1.0, 0.5 - sin(asin(2.0 * clamp(share, 0.0, 1.0) - 1.0) / 3.0));
+        float dried = max(t - bare, 0.0) * wash / (waves.x * mix(uShoreDamp.x, uShoreDamp.y, patches));
+        damp = max(damp, ran * (1.0 - smoothstep(0.15, 1.0, dried)));
+    }
+    if (top || wall) return damp;
+    // Down a side face from the shore's top in uneven drips
+    float along = ShoreNoise(vec2(dot(at, vec2(4.0, 5.3)), s.level));
+    return damp * (1.0 - smoothstep(0.45, 1.0, -rise / (0.15 + 0.45 * along)));
+}
 #else
 uniform int uShoreSheet; // 1 on what a wave spills onto the land and throws up a wall (ShoreSheetPass)
 #endif
@@ -1591,8 +1642,26 @@ void main() {
     // multiply, and the caustics below see the wet albedo too. GL-free twin:
     // SurfaceFresnel.WetWeight.
     float wet = (isWater || oreTile || fSubmerged < 0.5) ? 0.0 : step(fWorldPos.y, fWaterSurfaceY);
-    albedo *= mix(1.0, uWetDarken, wet);
+    float damp = 0.0;
+#ifdef CHUNK_DRAW
+    // Ground a wave ran over takes the same darkening, and its color gets richer
+    if (!isWater && !oreTile && wet <= 0.0) {
+        damp = ShoreDamp(fWorldPos, N);
+        albedo = max(mix(vec3(dot(albedo, vec3(0.2126, 0.7152, 0.0722))), albedo, 1.0 + uShoreDampLook.x * damp), vec3(0.0));
+    }
+#endif
+    albedo *= mix(1.0, uWetDarken, max(wet, damp));
     vec3 col = albedo * light;
+#ifdef CHUNK_DRAW
+    // The film of water still on it mirrors a little of the sky and the sun; it is gone well before the ground is dry
+    if (damp > 0.0 && N.y > 0.5) {
+        vec3 Vd = normalize(uCameraPos - fWorldPos);
+        float sheen = uShoreDampLook.y * damp * damp;
+        vec3 skyD = mix(SkySample(reflect(-Vd, N)), uFogColor, uFogWet) * SkyGate(fSun);
+        col = mix(col, skyD, sheen * Schlick(max(dot(Vd, N), 0.0)));
+        col += uSunColor * (uSunIntensity * fSun * shadow * sheen * 0.35 * pow(max(dot(N, normalize(Vd + uSunDir)), 0.0), 60.0));
+    }
+#endif
     // Wanted by the caustics and the refraction below as well as by the fog at the end
     float dist = distance(fWorldPos, uCameraPos);
 

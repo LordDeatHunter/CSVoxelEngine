@@ -157,6 +157,7 @@ float OilWaveHeight(vec2 p, float t) {
 const int MaxShoreFluids = 8;
 const float ShoreSize = 256.0;                // ShoreField.Size
 const float ShoreMostClimb = 1.95;            // within the two blocks of wall ShoreSheetPass covers
+const float ShoreUp = 0.34;                   // the share of its time on the land a wave runs up, the rest it slides back
 uniform sampler2D uShoreMap;                  // a texel a column, wrapping: distance, strength, spill
 uniform sampler2D uShoreLevel;                // level * 8 + fluid of the nearest surface
 uniform vec4 uShoreEye;                       // the eye's x and z, and where the waves fade out from it
@@ -268,8 +269,8 @@ ShoreWave ShoreWaveAt(Shore s, vec2 p, float back) {
     } else {
         // Up fast and slowing, then back slowly at first
         float t = clamp((w.phase - wash.x) / (wash.y - wash.x), 0.0, 1.0);
-        float up = min(t / 0.34, 1.0);
-        float down = smoothstep(0.34, 1.0, t);
+        float up = min(t / ShoreUp, 1.0);
+        float down = smoothstep(ShoreUp, 1.0, t);
         w.up = (1.0 - (1.0 - up) * (1.0 - up)) * (1.0 - down);
         w.front = -w.reach * w.up;
         w.height = 1.0 - down;
@@ -304,7 +305,7 @@ vec3 ShoreDrop(vec3 at, float seed, vec2 corner) {
     ShoreWave w = ShoreWaveAt(s, at.xz, 0.0);
     vec4 r = vec4(ShoreHash(vec2(seed * 97.0, w.number)), ShoreHash(vec2(seed * 57.0 + 3.0, w.number)),
                   ShoreHash(vec2(seed * 31.0 + 5.0, w.number)), ShoreHash(vec2(seed * 73.0 + 9.0, w.number)));
-    float strong = smoothstep(0.45, 0.9, w.power) * (1.0 - s.spill);
+    float strong = smoothstep(0.4, 0.8, w.power) * (1.0 - s.spill);
     float t = (w.phase - uShoreWash[s.fluid].x) * uShoreWaves[s.fluid].x - 0.1 - 0.4 * r.x;
     if (t <= 0.0 || r.y > strong) return vec3(0.0);
     vec2 away = ShoreOut(at.xz);
