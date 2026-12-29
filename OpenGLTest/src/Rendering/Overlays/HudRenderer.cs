@@ -503,13 +503,13 @@ internal sealed class HudRenderer : IDisposable
     }
 
     /// <summary>
-    /// One hover tooltip (see <see cref="ItemTooltip"/>): a panel just below-right of the cursor
-    /// with the hovered item's lines, clamped inside the canvas. The box wears the hovered item's rarity
+    /// One hover tooltip (see <see cref="ItemTooltip"/>): a panel just below-right of the cursor, or beside the panel for a
+    /// list's row (<see cref="TooltipBeside"/>), with the hovered item's lines, clamped inside the canvas. The box wears the hovered item's rarity
     /// chrome (<see cref="RarityChromeRenderer"/>, animated on <paramref name="time"/>), or the plain
     /// border for a Common item.
     /// </summary>
     internal void DrawTooltip(Vector2 anchor, IReadOnlyList<string> lines, IReadOnlyDictionary<int, Rgba> colors,
-        Rarity rarity, float time, float? barFraction = null)
+        Rarity rarity, float time, float? barFraction = null, TooltipBeside? beside = null)
     {
         if (_ui.Font == null || lines.Count == 0) return;
         // Every line in the body font, measured in the same face the box is sized by
@@ -529,7 +529,7 @@ internal sealed class HudRenderer : IDisposable
         }
 
         var lineHeight = TextSize.Body + 6f;
-        var layout = TooltipLayout.Compute(wrapped, anchor, _ui.ScreenSize, TooltipMaxTextWidth, TooltipMaxLines, lineHeight, Measure, barFraction.HasValue ? lineHeight : 0f);
+        var layout = TooltipLayout.Compute(wrapped, anchor, _ui.ScreenSize, TooltipMaxTextWidth, TooltipMaxLines, lineHeight, Measure, barFraction.HasValue ? lineHeight : 0f, beside);
         _ui.Bevel.Draw(layout.Box, Bevels.Tooltip);
         // The rarity chrome glows over the box's own rim
         var style = RarityStyle.Of(rarity);

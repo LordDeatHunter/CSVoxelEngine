@@ -126,12 +126,12 @@ internal sealed class InventoryPanelInput
         if (EntryAt(position, inventory, BrowseCreative) is { } entry)
         {
             var stack = entry.ToolInstance != 0 ? inventory.GetToolStack(entry.ToolInstance) : null;
-            var tip = ItemTooltip.Hover(position, entry.Id, stack, inventory.Equipment);
+            var tip = ItemTooltip.Hover(position, entry.Id, stack, inventory.Equipment) with { Beside = BesideList(position, inventory) };
             return CatalogHint(entry, inventory) is { } hint ? tip with { Lines = [.. tip.Lines, hint] } : tip;
         }
 
-        if (ChestRowAt(position, world) is { } chestSlot)
-            return ItemTooltip.Hover(position, chestSlot.Id, chestSlot.Instance, inventory.Equipment);
+        if (ChestRowAt(position, world) is { } chest)
+            return ItemTooltip.Hover(position, chest.Slot.Id, chest.Slot.Instance, inventory.Equipment) with { Beside = chest.Beside };
 
         if (!Chest.IsOpen && Crafting.TooltipAt(position, inventory) is { } crafting) return crafting;
 
@@ -157,17 +157,36 @@ internal sealed class InventoryPanelInput
         return Inventory.IsInstanceKind(entry.Id) || inventory.CountFor(entry.Id) == 0 ? add : $"{add}, Delete clears";
     }
 
-    // The open chest's (or lantern's) slot whose row is under a window-pixel point; null off the rows
-    private ChestSlot? ChestRowAt(Vector2 window, World world)
+    // Where the tooltip of the inventory list's row or cell under a point stands: level with it, beside the panel
+    private TooltipBeside? BesideList(Vector2 window, Inventory inventory)
+    {
+        var list = CurrentList(inventory, BrowseCreative);
+        if (renderManager.Ui.Panel.PanelEntryAt(window, list.Offset, list.Shape) is not { } index) return null;
+        var screen = renderManager.Ui.ScreenSize;
+        var row = list.Shape.Grid
+            ? InventoryGridLayout.CellRect(index, list.Offset, screen)
+            : UiRect.FromTopLeft(
+                new Vector2(InventoryPanelLayout.RowLeft,
+                    InventoryPanelLayout.RowCenterY(index, list.Offset) - InventoryPanelLayout.RowHeight * 0.5f),
+                new Vector2(InventoryPanelLayout.RowRight(screen, list.Shape) - InventoryPanelLayout.RowLeft,
+                    InventoryPanelLayout.RowHeight));
+        var card = InventoryPanelLayout.Panel(screen);
+        var other = Chest.IsOpen ? ChestCardLayout.Card(screen) : SidePanelLayout.Panel(screen);
+        return new TooltipBeside(row, card, other);
+    }
+
+    // The open chest's (or lantern's) slot whose row is under a window-pixel point, and where its tooltip stands; null off the rows
+    private (ChestSlot Slot, TooltipBeside Beside)? ChestRowAt(Vector2 window, World world)
     {
         var view = world.ChestPanel;
         if (!view.IsOpen || view.Contents is not { } contents) return null;
         var screen = renderManager.Ui.ScreenSize;
         var rows = view.Rows();
         var offset = ChestCardLayout.ClampedOffset(view.ScrollOffset, rows.Count, screen);
-        return ChestCardLayout.RowAt(renderManager.Ui.ToCanvas(window), screen, offset, rows.Count) is { } row
-            ? contents[rows[row]]
-            : null;
+        if (ChestCardLayout.RowAt(renderManager.Ui.ToCanvas(window), screen, offset, rows.Count) is not { } row) return null;
+        var beside = new TooltipBeside(ChestCardLayout.RowRect(row, screen, offset), ChestCardLayout.Card(screen),
+            InventoryPanelLayout.Panel(screen));
+        return (contents[rows[row]], beside);
     }
 
     /// <summary>What a listed row names: its item id and the tool or gear instance it stands for (else 0).</summary>

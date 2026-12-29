@@ -6,12 +6,12 @@
   "site": true,
   "count": 1,
   "ingredients": [
-    { "item": "item/nickel_plate", "count": 144, "shows": ["nickel_sheet", "nickel_fins"] },
-    { "item": "item/copper_wire", "count": 640, "shows": ["alloy_band"] },
+    { "item": "item/nickel_plate", "count": 144 },
+    { "item": "item/copper_wire", "count": 640 },
     { "item": "item/magnetite_pebble", "count": 80 },
-    { "item": "item/steel_gear", "count": 48, "shows": ["machine_pinions"] },
-    { "item": "item/rubber_bar", "count": 24, "shows": ["insulator"] },
-    { "item": "block/shaft", "count": 4, "shows": ["mill_steel"] },
-    { "item": "item/steel_plate", "count": 336, "shows": ["boiler_plating"] }
+    { "item": "item/steel_gear", "count": 48 },
+    { "item": "item/rubber_bar", "count": 24 },
+    { "item": "block/shaft", "count": 4 },
+    { "item": "item/steel_plate", "count": 336 }
   ]
 }

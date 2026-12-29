@@ -38,7 +38,8 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
 
     // What a point of the crafting list is on: a row and how it stands, its toggle, one of its parts (an index, else -1),
     // or a button of the open row's ways
-    private readonly record struct Target(CraftRow Row, CraftPick Pick, bool OnToggle, int Part, CraftWayButton? Way);
+    private readonly record struct Target(CraftRow Row, CraftPick Pick, bool OnToggle, int Part, CraftWayButton? Way,
+        UiRect Rect);
 
     private Target? TargetAt(Vector2 window, Inventory inventory)
     {
@@ -51,16 +52,20 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
         var pick = CraftPick.Of(inventory, row);
         var rect = CraftListLayout.RectOf(slot, offset, List);
         if (slot.Kind == CraftSlotKind.Ways)
-            return new Target(row, pick, false, -1, layout.Ways?.ButtonAt(point - new Vector2(rect.Left, rect.Top)));
+            return new Target(row, pick, false, -1, layout.Ways?.ButtonAt(point - new Vector2(rect.Left, rect.Top)), rect);
         var geometry = CraftRowLayout.Of(rect, pick, view.Crafts.OpenId == row.ResultId);
-        return new Target(row, pick, geometry.Toggle?.Contains(point) == true, geometry.PartAt(point), null);
+        return new Target(row, pick, geometry.Toggle?.Contains(point) == true, geometry.PartAt(point), null, rect);
     }
 
     /// <summary>The tooltip for what is under a window-pixel point of the crafting list: a part's item, a way's, the
-    /// row's own, or what its arrow is for.</summary>
-    internal HoverTooltip? TooltipAt(Vector2 window, Inventory inventory)
+    /// row's own, or what its arrow is for. It stands beside the panel, level with the row.</summary>
+    internal HoverTooltip? TooltipAt(Vector2 window, Inventory inventory) =>
+        TargetAt(window, inventory) is { } target && TooltipFor(target, window, inventory) is { } tip
+            ? tip with { Beside = new TooltipBeside(target.Rect, SidePanelLayout.Panel(Screen), InventoryPanelLayout.Panel(Screen)) }
+            : null;
+
+    private HoverTooltip? TooltipFor(in Target target, Vector2 window, Inventory inventory)
     {
-        if (TargetAt(window, inventory) is not { } target) return null;
         if (target.OnToggle)
             return new HoverTooltip(window, [view.Crafts.OpenId == target.Row.ResultId ? "Close" : "Choose another way"],
                 NoColors, Rarity.Common);

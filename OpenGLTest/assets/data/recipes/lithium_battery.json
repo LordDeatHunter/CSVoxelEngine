@@ -7,10 +7,10 @@
   "site": true,
   "count": 1,
   "ingredients": [
-    { "item": "block/battery", "count": 1, "shows": ["lithium_case"] },
-    { "item": "item/lithium_salt", "count": 64, "shows": ["lithium_gauge"] },
-    { "item": "item/nickel_plate", "count": 384, "shows": ["nickel_sheet"] },
-    { "item": "item/copper_wire", "count": 128, "shows": ["wound_wire"] },
-    { "item": "item/steel_plate", "count": 160, "shows": ["insulator"] }
+    { "item": "block/battery", "count": 1 },
+    { "item": "item/lithium_salt", "count": 64 },
+    { "item": "item/nickel_plate", "count": 384 },
+    { "item": "item/copper_wire", "count": 128 },
+    { "item": "item/steel_plate", "count": 160 }
   ]
 }
