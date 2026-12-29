@@ -7,6 +7,6 @@
   "parents": ["steel_parts"],
   "requirements": [
     { "type": "build", "block": "boiler" },
-    { "type": "craft", "item": "steam_engine" }
+    { "type": "place", "block": "steam_engine" }
   ]
 }

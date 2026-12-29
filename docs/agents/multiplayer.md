@@ -906,6 +906,11 @@ has `BlockCrumbles.ShowBroken` break those blocks from the geometry they still h
 are many. A cell the client broke itself is already clear and shows nothing twice. `NetCellChangeCodecTests`,
 `GameServerTests.ABreakReachesEveryClientMarkedAsOneAndAPlainEditDoesNot`.
 
+**Building sites (version 278).** `PlaceSite(eye, dir, cell, normal, builds)` sets a site down: the server takes only a block a site
+recipe makes, a face the player sees within reach, and its own placement plan. Filling is a plain `Use`, so two players' clicks are
+served one after the other from what each really carries. The sites (recipe, counts, batteries) ride last in the station snapshot
+(`BuildingSiteManager.WriteNet`); the ghost is the player's own and never sent. `GameServerTests.TwoPlayersFillOneBuildingSite...`.
+
 **Drying racks (version 253).** Each piece on a rack in the station snapshot carries its item, its seconds and the salt rubbed into it
 (`DryingRackManager.WriteNet`), so every client shows the same load, crumbs and readout; the timers of cheeses aging in the world
 (version 233) are gone from the works. Since version 277 a work station has no finished result waiting on it. A click on a rack is a plain `Use`. A knife's left-click on a cheese is a `Hammer` intent,
@@ -1261,7 +1266,7 @@ Inventory edits are predicted then sent (`ClientSession.SendInventoryIntent`): `
 hotbar keys and the wheel (`GameplayInput.MirrorSelection`, one intent per change: an intent every frame of a held key
 kept dropping the snapshots answering the older ones), a middle-click pick
 (`BlockPlacer.TryPickTargetedBlock(inventory, out id)` -> `PickBlock`), an [E]-panel hotbar equip, a
-craft (`Inventory.Craft`, which both sides run, so both keep the same picked way; the snapshot carries it since version 278) and a creative
+craft (`Inventory.Craft`, which both sides run, so both keep the same picked way; the snapshot carries it since version 279) and a creative
 catalog grant or clear apply locally at once and send their intent, so the server's answer keeps
 them or snaps them back. Each server message is handled inside a
 try/catch, and a malformed one (`EndOfStreamException`, `IOException`, `InvalidDataException`,

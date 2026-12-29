@@ -214,8 +214,9 @@ internal ref struct VoxelEmitter
             return;
         }
 
-        // An ingot pile meshes nothing: its metals live in IngotPileManager and an entity pass draws them
-        if (type.Renderer == BlockRenderer.IngotPile)
+        // An ingot pile and a building site mesh nothing: what is in them lives in IngotPileManager and
+        // BuildingSiteManager and an entity pass draws it
+        if (type.Renderer is BlockRenderer.IngotPile or BlockRenderer.BuildingSite)
             return;
 
         // Branch piles render as 1-4 crossed sticks sharing the cell; see EmitBranchPile

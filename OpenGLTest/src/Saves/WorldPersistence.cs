@@ -741,6 +741,7 @@ internal sealed class WorldPersistence
             + _world.Gardens.Restore(saved.Gardens) + _world.Statues.Restore(saved.GardenStatues)
             + _world.Puzzles.Restore(saved.GardenPuzzles)
             + _world.CharcoalPiles.Restore(saved.CharcoalPiles) + _world.Taps.Restore(saved.TapHoles)
+            + _world.Sites.Restore(saved.BuildingSites)
             + Simulation.Fire.FireSaves.Restore(_world.Fires, saved.BlockFires);
         _world.Fires.SpreadEnabled = !saved.FireSpreadOff;
         _world.Dens?.Restore(saved.Dens);
@@ -775,6 +776,7 @@ internal sealed class WorldPersistence
             Chests = _world.Chests.Capture(),
             Lanterns = _world.Lanterns.Capture(),
             Stumps = _world.Stumps.Capture(),
+            BuildingSites = _world.Sites.Capture(),
             TapHoles = _world.Taps.Capture(),
             IngotPiles = _world.IngotPiles.Capture(),
             Signs = _world.Signs.Capture(),

@@ -107,6 +107,10 @@ public interface IScenarioUi
     /// </summary>
     void Book(string action, string? section, string? text, int row);
 
+    /// <summary>A big machine's ghost: "show" gives the one of <paramref name="block"/> as picking its row in the crafting
+    /// list does, "place" sets it down where the player looks.</summary>
+    void Site(string action, string? block);
+
     /// <summary>
     /// Drives the wrench's side configuration: <c>open</c> opens it on the pipe or machine at <paramref name="cell"/> (a
     /// wrench in hand, as a right-click needs), <c>set</c> gives side <paramref name="face"/> (0-based,

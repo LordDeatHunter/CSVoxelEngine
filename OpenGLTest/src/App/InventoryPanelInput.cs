@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.Audio;
+using VoxelEngine.Content.Recipes;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
@@ -241,6 +242,16 @@ internal sealed class InventoryPanelInput
     {
         SetInventoryOpen(true);
         inventoryView.ShowPage(SidePage.Crafting);
+    }
+
+    /// <summary>A big machine picked in the crafting list: the panel closes and its ghost goes into the world, for
+    /// <see cref="Book.GhostInput"/> to set down.</summary>
+    internal void BuildInWorld(CraftingRecipe recipe)
+    {
+        if (ActiveWorld is not { IsPlaying: true } world) return;
+        SetInventoryOpen(false);
+        world.SiteGhost.Show(recipe);
+        world.Toast.Show("Right-click to set it down, left-click to put it away");
     }
 
     /// <summary>

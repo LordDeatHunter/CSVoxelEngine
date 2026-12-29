@@ -314,8 +314,17 @@ internal sealed class BlockPlacer
         return true;
     }
 
-    // Writes one planned cell and runs the placement hooks for it
-    private bool Write(in PlannedCell planned)
+    /// <summary>What follows a finished block taking a cell at once, besides the hooks of the write itself: its pop, its
+    /// place sound, and a block in thin air falls.</summary>
+    internal void Settle(Vector3 cell, ushort blockId)
+    {
+        StartPlacePop(cell, blockId);
+        if (BlockType.PlaceSfxOf(blockId) is { } placeSfx) _world.Sounds.PlayAt(placeSfx, cell + new Vector3(0.5f));
+        _falling.Disturb(_chunkManager, _fluidManager, (int)cell.X, (int)cell.Y, (int)cell.Z);
+    }
+
+    /// <summary>Writes one planned cell and runs the placement hooks for it.</summary>
+    internal bool Write(in PlannedCell planned)
     {
         var (cell, blockId, state) = planned;
         int x = (int)cell.X, y = (int)cell.Y, z = (int)cell.Z;

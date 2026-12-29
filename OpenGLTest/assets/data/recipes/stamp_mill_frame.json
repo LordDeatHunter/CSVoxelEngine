@@ -4,6 +4,7 @@
   // Eight of these build one stamp mill: count the finished machine.
   "result": "block/stamp_mill_frame",
   "station": "block/workbench",
+  "site": true,
   "count": 1,
   "ingredients": [
     { "item": "item/iron_plate", "count": 10 },

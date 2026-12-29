@@ -15,6 +15,10 @@ public enum CraftPickState
 
     /// <summary>Opens the row, whose way the player has to pick.</summary>
     Ask,
+
+    /// <summary>Gives the machine's ghost to set down: it is built in the world
+    /// (<see cref="CraftingRecipe.BuiltAtSite"/>), whatever is on hand.</summary>
+    Site,
 }
 
 /// <summary>
@@ -30,25 +34,27 @@ public readonly record struct CraftPick(CraftPickState State, CraftChoice Shown,
     /// <summary>Reads <paramref name="row"/> against <paramref name="inventory"/>.</summary>
     public static CraftPick Of(Inventory inventory, CraftRow row)
     {
+        if (row.Recipes.FirstOrDefault(r => r.BuiltAtSite) is { } site)
+            return new CraftPick(CraftPickState.Site, Nearest(inventory, site), false, 1);
         var kept = inventory.CraftChoices.Of(row.ResultId);
         var options = row.Recipes.SelectMany(r => CraftOptions.Of(inventory, r)).ToArray();
         var ways = row.Recipes.Count > 1 ? row.Recipes.Count : options.Length;
         if (kept != null && inventory.CanCraftBatch(kept.Recipe, 1, kept.Pick))
             return new CraftPick(CraftPickState.Ready, kept, ways > 1, ways);
         if (options.Length == 0)
-            return new CraftPick(CraftPickState.Missing, kept ?? Nearest(inventory, row), ways > 1, ways);
+            return new CraftPick(CraftPickState.Missing, kept ?? Nearest(inventory, Closest(inventory, row)), ways > 1, ways);
         return kept == null && options.Length == 1
             ? new CraftPick(CraftPickState.Ready, options[0], ways > 1, ways)
             : new CraftPick(CraftPickState.Ask, options[0], true, ways);
     }
 
-    // The recipe the stock comes closest to, with the most plentiful item for each of its ingredients
-    private static CraftChoice Nearest(Inventory inventory, CraftRow row)
-    {
-        var recipe = row.Recipes.MaxBy(r =>
-            r.Ingredients.Count(i => CraftOptions.EnoughOf(inventory, i).Length > 0) / (float)r.Ingredients.Length)!;
-        return new CraftChoice(recipe, [.. recipe.Ingredients.Select(i => MostHeld(inventory, i))]);
-    }
+    // The recipe the stock comes closest to
+    private static CraftingRecipe Closest(Inventory inventory, CraftRow row) => row.Recipes.MaxBy(r =>
+        r.Ingredients.Count(i => CraftOptions.EnoughOf(inventory, i).Length > 0) / (float)r.Ingredients.Length)!;
+
+    // The recipe with the most plentiful item for each of its ingredients
+    private static CraftChoice Nearest(Inventory inventory, CraftingRecipe recipe) =>
+        new(recipe, [.. recipe.Ingredients.Select(i => MostHeld(inventory, i))]);
 
     private static ushort MostHeld(Inventory inventory, CraftingRecipe.Ingredient ingredient)
     {

@@ -203,6 +203,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   CrucibleCharge (the pieces a pending charge stands for: the kiln's drawn pile, and the
                                #   unmelted charge dropped when a vessel leaves the hearth), PourView (where a pour's stream
                                #   lands and whether the local player's held pour shows)
+      Building/                # building sites (see "Building sites"): BuildingSite (what is in one), SiteFill (which parts a click
+                               #   moves), BuildingSiteManager (all of them: save, snapshot, sweep), BuildingSiteData (saved),
+                               #   SiteInteraction (set down, fill, finish; World component)
       Charcoal/                # covered log piles smoldering into charcoal (see "Charcoal piles"): CharcoalPileManager
                                #   (light, smolder, burn, fall in, save, snapshot), CharcoalPile and CharcoalPilePhase (one
                                #   pile's logs and clocks), CharcoalPileShape (whole logs, cover blocks, the flood fill and
@@ -644,6 +647,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       Sign/                    # the sign's edit screen, GL-free: SignView (fields, focused line, alignment), SignLayout
       SideConfig/              # the wrench's side configuration panel, GL-free: SideConfigView, SideConfigLayout (rows, toggles,
                                #   role buttons, CLOSE, HitAt), SideConfigHitKind
+      Building/                # the sign beside a building site, GL-free: SiteSign (rows and hint), SiteSignLayout
       StationTools/            # a crafting station's window of tools, GL-free: StationToolsView, StationToolSlot (an upgrade and the
                                #   tool there), StationToolsLayout (panel, slots, CLOSE, SlotAt)
       Fishing/                 # fishing's UI, GL-free (see "Fishing" in player-systems.md; FishingInput drives it)

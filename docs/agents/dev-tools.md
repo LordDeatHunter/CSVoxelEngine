@@ -61,6 +61,9 @@ handlers a player's hand reaches: `click` (with `"hold"` `shift` or `ctrl`), `pr
 moved the pointer), `rightclick`, `key`, the number key of the 1-based hotbar `"slot"`, and `delete`, the Delete key;
 `visual-examples/creative-chest.json` and `inventory-grid.json` use them.
 
+`site` (`{ "op": "site", "action": "show", "block": "sawmill" }`) gives a big machine's ghost as its row in the crafting list does;
+`"action": "place"` sets it down where the player looks. The `place` op then brings parts to it (`building-site.json`).
+
 `book` (`{ "op": "book", "action": "hold" }`) drives the held Codex Arcana or Field Guide (it must be in hand: give it last, into the
 selected slot): `hold` and `release` press and let go of right-click as `BookHold` reads it (the hold runs from
 `LocalPlayer.UpdatePlayerModel`, so the scan fills in a scenario); `menu` opens the menu on `"page"` `aspects`, `study`

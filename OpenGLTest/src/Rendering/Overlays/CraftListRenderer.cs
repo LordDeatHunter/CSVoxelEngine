@@ -81,7 +81,7 @@ internal sealed class CraftListRenderer(GL gl, UIRenderer ui)
         var pick = CraftPick.Of(inventory, row);
         var open = crafts.OpenId == row.ResultId;
         var made = crafts.Made is { } answer && answer.Id == row.ResultId ? answer : (CraftMade?)null;
-        var dim = pick.State == CraftPickState.Missing && made == null;
+        var dim = made == null && (pick.State == CraftPickState.Missing || pick.State == CraftPickState.Site && !row.Ready);
         var box = new UiRect(slot.Center, slot.Size - new Vector2(0f, 4f));
         var layout = CraftRowLayout.Of(box, pick, open);
 
@@ -102,7 +102,7 @@ internal sealed class CraftListRenderer(GL gl, UIRenderer ui)
         {
             var name = ui.FitLine(row.Name, ui.CountScale, layout.TextWidth);
             ui.DrawTextCenteredY(name.Text, layout.TextLeft, layout.NameY, name.Scale, dim ? TextDim : style.Color);
-            var (text, color) = made is { } m ? (MadeText(inventory, m), ReadyGreen) : Line(inventory, crafts, pick, open);
+            var (text, color) = made is { } m ? (MadeText(inventory, m), ReadyGreen) : Line(inventory, crafts, pick, open, dim);
             var line = ui.FitLine(text, ui.CountScale, layout.TextWidth);
             ui.DrawTextCenteredY(line.Text, layout.TextLeft, layout.LineY, line.Scale, color);
         }
@@ -128,11 +128,13 @@ internal sealed class CraftListRenderer(GL gl, UIRenderer ui)
     }
 
     // The row's second line: what to do next in amber, else how many it makes and where
-    private static (string Text, Rgba Color) Line(Inventory inventory, CraftList crafts, in CraftPick pick, bool open)
+    private static (string Text, Rgba Color) Line(Inventory inventory, CraftList crafts, in CraftPick pick, bool open,
+        bool dim)
     {
+        if (pick.State == CraftPickState.Site) return ("build in the world", dim ? TextDim : AccentAmber);
         if (open)
             return (crafts.IsPicking ? "now pick the other part"
-                : pick.State == CraftPickState.Ready ? "pick another way" : "pick how to make it", AccentAmber);
+                : pick.State == CraftPickState.Ready ? "pick another way" : "pick how to make it", Rgba.White);
         if (pick.State == CraftPickState.Ask) return ("pick how to make it", AccentAmber);
         var recipe = pick.Shown.Recipe;
         var makes = $"makes {recipe.ResultCount}";

@@ -19,7 +19,7 @@ public sealed class CraftChoiceTests
     [Fact]
     public void AKeptWayIsRepeatedAndAsksOnceItRunsOut()
     {
-        var recipe = ContentRegistry.CraftingRecipes.First(r => !r.NeedsStation && r.Ingredients.Count(i => i.HasAlternatives) == 1);
+        var recipe = ContentRegistry.CraftingRecipes.First(r => !r.NeedsStation && !r.BuiltAtSite && r.Ingredients.Count(i => i.HasAlternatives) == 1);
         var tag = System.Array.FindIndex(recipe.Ingredients, i => i.HasAlternatives);
         var (first, second) = (recipe.Ingredients[tag].AcceptedIds[0], recipe.Ingredients[tag].AcceptedIds[1]);
         ushort[] members = [.. recipe.Ingredients.Select((i, at) => at == tag ? second : i.AcceptedIds[0])];

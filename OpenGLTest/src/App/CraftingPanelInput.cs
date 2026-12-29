@@ -20,7 +20,7 @@ namespace VoxelEngine.App;
 /// The input of the [E] panel's side panel (<see cref="SidePanelLayout"/>): its page buttons, and on the crafting page
 /// the recipe search field (typing, Up/Down through its hits, Enter), the wheel and the clicks on the crafting list
 /// (<see cref="CraftList"/>). A click on a row makes its item, or opens it when there is a choice; shift makes as many as
-/// the stock allows and ctrl asks how many. A craft is applied at once and sent through the client session. Built by
+/// the stock allows and ctrl asks how many; a big machine gives its ghost instead. A craft is applied at once and sent through the client session. Built by
 /// <see cref="InventoryPanelInput"/>; main thread only.
 /// </summary>
 internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryView view, ClientSession session,
@@ -142,11 +142,12 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
     }
 
     // The one place that says what a click on a crafting row does: an open row closes, one with a choice to make opens,
-    // and the others make the way they show. A row that misses something opens too when it has other ways to show.
+    // a big machine gives its ghost to set down in the world, and the others make the way they show. A row that misses something opens too when it has other ways to show.
     private void ClickRow(CraftRow row, in CraftPick pick, Inventory inventory, Vector2 anchor)
     {
         var open = view.Crafts.OpenId == row.ResultId;
-        if (!open && pick.State == CraftPickState.Ready) MakeShare(inventory, pick.Shown, anchor);
+        if (pick.State == CraftPickState.Site) panel.BuildInWorld(pick.Shown.Recipe);
+        else if (!open && pick.State == CraftPickState.Ready) MakeShare(inventory, pick.Shown, anchor);
         else if (open || pick.Openable) view.Crafts.Toggle(row);
         else view.Crafts.Hold();
     }

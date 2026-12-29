@@ -4,6 +4,7 @@
   // Two of these, with eight fire brick blocks, build one electric furnace.
   "result": "block/nickel_coils",
   "station": "block/workbench",
+  "site": true,
   "count": 1,
   "ingredients": [
     { "item": "item/nickel_wire", "count": 192 },

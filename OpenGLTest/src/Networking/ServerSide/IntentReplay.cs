@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Audio;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Interaction;
@@ -195,6 +196,8 @@ internal sealed class IntentReplay
                 return HeavyChargeFor(player, intent);
             case NetIntentKind.Place:
                 return PlaceFor(player, intent);
+            case NetIntentKind.PlaceSite:
+                return PlaceSiteFor(player, intent);
             case NetIntentKind.Use:
             {
                 // The right-click chain short of its placement fallback: a click the client did
@@ -204,7 +207,7 @@ internal sealed class IntentReplay
                 context.UseHeld = true;
                 var used = _state.World.TryUseSelected(World.InteractionReach, context, out var outcome, allowPlace: false);
                 // Other clients see the swing on the arm that used it
-                if (used && outcome is RightClickOutcome.Station or RightClickOutcome.ItemUse)
+                if (used && outcome is RightClickOutcome.Station or RightClickOutcome.ItemUse or RightClickOutcome.Site)
                     player.NoteAction(_state.World.LastUseOffhand ? NetPlayerAction.PunchOffhand : NetPlayerAction.Punch);
                 if (outcome == RightClickOutcome.Waystone)
                 {
@@ -334,7 +337,7 @@ internal sealed class IntentReplay
     // reap, a rod's cast or reel); letting go of one (a break given up, a use button released, a lowered bow or blade) is not
     private static bool NeedsAHand(in WorldIntent intent) => intent.Kind switch
     {
-        NetIntentKind.BreakStart or NetIntentKind.BreakComplete or NetIntentKind.Place or NetIntentKind.Use
+        NetIntentKind.BreakStart or NetIntentKind.BreakComplete or NetIntentKind.Place or NetIntentKind.PlaceSite or NetIntentKind.Use
             or NetIntentKind.UseCharge or NetIntentKind.Throw or NetIntentKind.Attack or NetIntentKind.Cast
             or NetIntentKind.ChargeStart or NetIntentKind.ChargeRelease or NetIntentKind.Hammer or NetIntentKind.StumpHit or NetIntentKind.Reap or NetIntentKind.FishCast
             or NetIntentKind.FishReel => true,
@@ -522,21 +525,28 @@ internal sealed class IntentReplay
 
     private bool PlaceFor(ServerPlayer player, in WorldIntent intent)
     {
-        // The face placed against: the server ray's own, or another face of the same cell turned
-        // toward the eye (a third-person aim reports the camera ray's face). Never a face the eye
-        // cannot see, which would place through the block. A crouched bridge (CrouchBridge) is judged by its own rule
-        // along the player's ray instead, since that ray may look past the block underfoot through the empty cell.
-        var face = intent.Normal;
-        if (!IsBridgeFor(player, intent))
-        {
-            if (!AimsAt(player, intent, out var normal))
-                return false;
-            if (face != normal && !NetValidation.FaceFacesEye(intent.Cell, face, intent.Eye))
-                return false;
-        }
-        if (!_state.World.TryPlaceSelectedBlockAt(player.Context, intent.Cell, face, out var offhand))
+        // A crouched bridge (CrouchBridge) is judged by its own rule along the player's ray instead, since that ray may
+        // look past the block underfoot through the empty cell.
+        if (!IsBridgeFor(player, intent) && !SeesFace(player, intent)) return false;
+        if (!_state.World.TryPlaceSelectedBlockAt(player.Context, intent.Cell, intent.Normal, out var offhand))
             return false;
         player.NoteAction(offhand ? NetPlayerAction.PunchOffhand : NetPlayerAction.Punch);
+        return true;
+    }
+
+    // Whether the face an intent places against is the server ray's own, or another face of the same cell turned
+    // toward the eye (a third-person aim reports the camera ray's face). Never a face the eye
+    // cannot see, which would place through the block.
+    private bool SeesFace(ServerPlayer player, in WorldIntent intent) =>
+        AimsAt(player, intent, out var normal)
+        && (intent.Normal == normal || NetValidation.FaceFacesEye(intent.Cell, intent.Normal, intent.Eye));
+
+    // A big machine's building site, where the client's ghost of it stood; free, like the ghost
+    private bool PlaceSiteFor(ServerPlayer player, in WorldIntent intent)
+    {
+        if (ContentRegistry.SiteRecipeFor(intent.Recipe) is not { } recipe || !SeesFace(player, intent)
+            || !_state.World.RightClick.Site.TryPlace(player.Context, intent.Cell, intent.Normal, recipe)) return false;
+        player.NoteAction(NetPlayerAction.Punch);
         return true;
     }
 

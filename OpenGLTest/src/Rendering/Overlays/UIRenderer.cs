@@ -201,6 +201,9 @@ public class UIRenderer : IDisposable
     /// <summary>The climate gauge right of the hearts.</summary>
     internal ClimateGaugeRenderer ClimateGauge { get; }
 
+    /// <summary>The sign beside a building site looked at.</summary>
+    internal SiteSignRenderer SiteSign { get; }
+
     /// <summary>The mount's card while the player rides (its health and stamina).</summary>
     internal Riding.MountCardRenderer MountCard { get; }
 
@@ -275,6 +278,7 @@ public class UIRenderer : IDisposable
         Hud = new HudRenderer(gl, this);
         OrbFills = new OrbFillIconRenderer(gl, this);
         ClimateGauge = new ClimateGaugeRenderer(gl, this);
+        SiteSign = new SiteSignRenderer(this);
         MountCard = new Riding.MountCardRenderer(this);
         DungeonStrip = new Dungeons.DungeonStripRenderer(gl, this);
         Frost = new FrostVignetteRenderer(gl);

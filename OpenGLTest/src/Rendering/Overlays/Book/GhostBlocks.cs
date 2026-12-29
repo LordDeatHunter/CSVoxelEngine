@@ -18,12 +18,10 @@ namespace VoxelEngine.Rendering.Overlays.Book;
 /// <summary>
 /// The blocks a fixed structure still wants (<see cref="GhostLook.Block"/>) as one translucent body, drawn with the world
 /// program. They are meshed on a worker, again only when the set of them changes (<see cref="GhostBlockGeometry"/>), and
-/// drawn in two sweeps, depth and then color, so each pixel shows the nearest ghost face alone. Render thread only.
+/// drawn see-through (<see cref="GhostSweeps"/>). Render thread only.
 /// </summary>
 internal sealed class GhostBlocks(GL gl, RenderManager owner) : IDisposable
 {
-    // sRGB-authored, decoded once: the world program blends in linear light
-    private static readonly Vector3 OwnColor = ColorSpace.SrgbToLinear(HudConfig.GhostBlockColor);
 
     // The cells wanted this frame, and those the last build was asked for
     private readonly List<TreeCell> _cells = [];
@@ -87,32 +85,7 @@ internal sealed class GhostBlocks(GL gl, RenderManager owner) : IDisposable
         var viewProj = camera.GetViewProjection();
         var model = Matrix4x4.CreateTranslation(_origin);
         if (!new Frustum(viewProj).MayDraw(model, _mesh.BoundsMin, _mesh.BoundsMax)) return;
-
-        owner.WorldShader.Use();
-        owner.BindWorldTextures();
-        owner.SetDrawUniforms(model, model * viewProj, HudConfig.GhostBlockOpacity, Light());
-        // A share of it in a pale color no light touches, so it neither goes black at night nor passes for a real block. The
-        // eye adaptation brightens the finished frame in the dark; divided out, that share stays the same there
-        owner.SetDrawFilter(new Vector4(OwnColor / owner.Lighting.EyeExposure, HudConfig.GhostBlockOwnLight), 1f);
-        gl.Enable(EnableCap.DepthTest);
-        gl.Enable(EnableCap.CullFace);
-        gl.CullFace(TriangleFace.Back);
-
-        gl.ColorMask(false, false, false, false);
-        gl.DepthMask(true);
-        _mesh.Render();
-
-        // The global depth function lets an equal depth through, so exactly the nearest faces blend
-        gl.ColorMask(true, true, true, true);
-        gl.DepthMask(false);
-        gl.Enable(EnableCap.Blend);
-        gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
-        _mesh.Render();
-
-        gl.DepthMask(true);
-        gl.Disable(EnableCap.CullFace);
-        gl.BindVertexArray(0);
-        owner.SetDrawFilter(Vector4.Zero, 1f);
+        GhostSweeps.Draw(gl, owner, _mesh, model, viewProj, Light());
     }
 
     // One light for all of them: the brightest any of their cells has, and never less than the floor

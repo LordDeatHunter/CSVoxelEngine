@@ -7,8 +7,9 @@ namespace VoxelEngine.Content.Recipes;
 public sealed class CraftingRecipe
 {
     public CraftingRecipe(string name, ushort resultId, int resultCount, Ingredient[] ingredients,
-        ushort stationId = 0, int upgradeIndex = -1)
+        ushort stationId = 0, int upgradeIndex = -1, bool builtAtSite = false)
     {
+        BuiltAtSite = builtAtSite;
         StationId = stationId;
         UpgradeIndex = upgradeIndex;
         Name = name;
@@ -28,6 +29,13 @@ public sealed class CraftingRecipe
 
     /// <summary>What one craft consumes, and the tools it wears.</summary>
     public Ingredient[] Ingredients { get; }
+
+    /// <summary>
+    /// Whether a player builds it in the world, part by part (<see cref="Simulation.Building.BuildingSite"/>), and never
+    /// crafts it from the list. No station is needed there; an assembler still makes it, which is what its
+    /// <see cref="StationId"/> is for.
+    /// </summary>
+    public bool BuiltAtSite { get; }
 
     /// <summary>The block the crafter must stand near (a workbench), or 0 for a craft made anywhere by hand.</summary>
     public ushort StationId { get; }
@@ -58,6 +66,10 @@ public sealed class CraftingRecipe
     public readonly record struct Ingredient(ushort Id, int Count, string? Tag = null, ushort[]? MemberIds = null,
         int Wear = 0)
     {
+        /// <summary>The textures of the result's model this ingredient is while the result is being built
+        /// (<see cref="BuiltAtSite"/>), or null.</summary>
+        public string[]? Shows { get; init; }
+
         /// <summary>Whether the ingredient is a tool the craft wears instead of consuming.</summary>
         public bool IsTool => Wear > 0;
 

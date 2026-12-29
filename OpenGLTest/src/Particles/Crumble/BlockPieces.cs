@@ -33,7 +33,7 @@ internal sealed class BlockPieces
     /// <summary>Whether a block of <paramref name="type"/> comes apart in pieces at all.</summary>
     internal static bool CanCut(BlockType? type) =>
         type is { Sway: false, ModelBiomeTint: null, Renderer: not (BlockRenderer.Pebbles or BlockRenderer.BranchPile
-            or BlockRenderer.IngotPile or BlockRenderer.Fluid) }
+            or BlockRenderer.IngotPile or BlockRenderer.BuildingSite or BlockRenderer.Fluid) }
         && type.Id != BlockType.Air && !TreeGenerator.IsLeaf(type.Id);
 
     /// <summary>Cuts the block standing in <paramref name="cell"/>, joined to its neighbors as it is, into about

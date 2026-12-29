@@ -12,6 +12,7 @@ using VoxelEngine.Player.Scenes;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Fishing;
+using VoxelEngine.UI.Building;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.Riding;
@@ -92,7 +93,7 @@ internal sealed class UiPasses
         MapFrame? map = null, SideConfigView? sideConfig = null, BaitMenuView? baitMenu = null,
         FishingBarState? fishingBar = null, string[]? debugInfo = null, ClimateExposure? climate = null, SignView? sign = null,
         ChestFilterView? chestFilter = null, DungeonStrip? dungeon = null, OrbTableView? orbTable = null,
-        CompassPanelView? compassPanel = null, StationToolsView? stationTools = null)
+        CompassPanelView? compassPanel = null, StationToolsView? stationTools = null, SiteSign? siteSign = null)
     {
         // Any panel (the [E] inventory, the circle screen, the waystone screen, the anvil's recipe list or the map
         // screen) hides the crosshair and the status row.
@@ -149,8 +150,10 @@ internal sealed class UiPasses
                 _owner.Ui.Hud.DrawBossBar(bar, labelTop);
                 labelTop += HudRenderer.BossBarBlockHeight + BossBarLabelGap;
             }
-            // The look-at label (its debug lines ride the profiler overlay, i.e. X)
-            if (lookAt is { } label)
+            // The look-at label (its debug lines ride the profiler overlay, i.e. X); a building site has its own sign
+            if (siteSign != null)
+                _owner.Ui.SiteSign.Draw(siteSign, time);
+            else if (lookAt is { } label)
                 _owner.Ui.TopStrip.DrawLookLabel(label, time, showProfiler, labelTop);
             // A fish on the line: the reel minigame's bar under the crosshair
             if (fishingBar is { } reel)

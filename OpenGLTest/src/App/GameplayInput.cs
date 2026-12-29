@@ -579,6 +579,9 @@ internal sealed class GameplayInput
         Book.Update(w, rightHeld && !saddleClick);
         switch (rightHeld)
         {
+            // A press that set a ghost down is spent, whatever is in hand
+            case true when Book.GhostHoldsRight:
+                break;
             // A raised guard holds for as long as the button does: no repeated use or placement under it
             case true when w.LocalPlayer.Guard.Held:
                 break;
@@ -787,10 +790,10 @@ internal sealed class GameplayInput
                 chatView.AddSystem(death);
 
             FrameProfiler.Begin(ProfileSection.Breaking);
-            w.LeftClick.UpdateBlockBreaking(deltaTime,
-                !PanelOpen && !chatView.IsOpen && !downed && !pauseMenuView.IsOpen && !FishingInput.Reeling(w)
-                && ledgeHands.MayLeftAct(w.Camera.HandsTaken)
-                && inputManager.Mouse?.IsButtonPressed(MouseButton.Left) == true);
+            var leftHeld = !PanelOpen && !chatView.IsOpen && !downed && !pauseMenuView.IsOpen && !FishingInput.Reeling(w)
+                           && ledgeHands.MayLeftAct(w.Camera.HandsTaken)
+                           && inputManager.Mouse?.IsButtonPressed(MouseButton.Left) == true;
+            w.LeftClick.UpdateBlockBreaking(deltaTime, leftHeld && !Book.ClaimsLeft(w, leftHeld));
             FrameProfiler.End(ProfileSection.Breaking);
 
             var middlePressed = !PanelOpen && !chatView.IsOpen && !downed && !pauseMenuView.IsOpen

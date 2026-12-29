@@ -3,14 +3,15 @@
   // than the one before it.
   "result": "block/sawmill",
   "station": "block/workbench",
+  "site": true,
   "count": 1,
   "ingredients": [
-    { "item": "item/steel_saw_blade", "count": 2 },
-    { "item": "item/steel_spring", "count": 16 },
-    { "item": "item/steel_gear", "count": 8 },
+    { "item": "item/steel_saw_blade", "count": 2, "shows": ["mill_steel"] },
+    { "item": "item/steel_spring", "count": 16, "shows": ["bloomery_band"] },
+    { "item": "item/steel_gear", "count": 8, "shows": ["machine_pinions"] },
     { "item": "item/bronze_gear", "count": 8 },
-    { "item": "block/shaft", "count": 2 },
-    { "item": "block/oak_planks", "count": 8 },
-    { "item": "item/steel_plate", "count": 80 }
+    { "item": "block/shaft", "count": 2, "shows": ["mill_beam"] },
+    { "item": "block/oak_planks", "count": 8, "shows": ["oak_planks"] },
+    { "item": "item/steel_plate", "count": 80, "shows": ["boiler_plating", "stamp_mill_frame"] }
   ]
 }

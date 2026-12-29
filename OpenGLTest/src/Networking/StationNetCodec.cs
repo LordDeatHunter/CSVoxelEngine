@@ -3,6 +3,7 @@ using System.IO;
 using VoxelEngine.Electricity;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Arcana;
+using VoxelEngine.Simulation.Building;
 using VoxelEngine.Simulation.Charcoal;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Ingots;
@@ -60,14 +61,14 @@ public static class StationNetCodec
         StandingCrucibleManager crucibles, IngotPileManager ingots, PowerManager power,
         MachineManager machines, SideRoles pipeRoles, SideRoles fluidPipeRoles, ArcanaWorks works, PyramidManager pyramids,
         GardenManager gardens, JungleShrineManager shrines, CharcoalPileManager charcoal, TapManager taps, StationToolManager tools,
-        ElectricManager electricity)
+        ElectricManager electricity, BuildingSiteManager sites)
     {
         Write(writer, campfires, querns, kilns, casting);
         smithing.WriteNet(writer); towers.WriteNet(writer); lids.WriteNet(writer);
         stumps.WriteNet(writer); crucibles.WriteNet(writer); ingots.WriteNet(writer); power.WriteNet(writer);
         machines.WriteNet(writer); pipeRoles.WriteNet(writer); fluidPipeRoles.WriteNet(writer); works.WriteNet(writer);
         pyramids.WriteNet(writer); gardens.WriteNet(writer); shrines.WriteNet(writer); charcoal.WriteNet(writer); taps.WriteNet(writer);
-        tools.WriteNet(writer); electricity.WriteNet(writer);
+        tools.WriteNet(writer); electricity.WriteNet(writer); sites.WriteNet(writer);
     }
 
     /// <summary>Replaces every client station mirror in the same order as WriteWorld.</summary>
@@ -76,14 +77,14 @@ public static class StationNetCodec
         StandingCrucibleManager crucibles, IngotPileManager ingots, PowerManager power,
         MachineManager machines, SideRoles pipeRoles, SideRoles fluidPipeRoles, ArcanaWorks works, PyramidManager pyramids,
         GardenManager gardens, JungleShrineManager shrines, CharcoalPileManager charcoal, TapManager taps, StationToolManager tools,
-        ElectricManager electricity)
+        ElectricManager electricity, BuildingSiteManager sites)
     {
         Read(reader, campfires, querns, kilns, casting);
         smithing.ReadNet(reader); towers.ReadNet(reader); lids.ReadNet(reader);
         stumps.ReadNet(reader); crucibles.ReadNet(reader); ingots.ReadNet(reader); power.ReadNet(reader);
         machines.ReadNet(reader); pipeRoles.ReadNet(reader); fluidPipeRoles.ReadNet(reader); works.ReadNet(reader);
         pyramids.ReadNet(reader); gardens.ReadNet(reader); shrines.ReadNet(reader); charcoal.ReadNet(reader); taps.ReadNet(reader);
-        tools.ReadNet(reader); electricity.ReadNet(reader);
+        tools.ReadNet(reader); electricity.ReadNet(reader); sites.ReadNet(reader);
     }
 
     /// <summary>Reads an entry count, refusing one outside 0..<see cref="MaxEntries"/>.</summary>

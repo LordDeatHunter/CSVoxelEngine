@@ -157,7 +157,9 @@ public sealed class CraftList
             var recipes = filter.Creative ? group.Recipes
                 : Array.FindAll(group.Recipes, r => CraftOptions.HoldsAny(inventory, r));
             if (recipes.Length == 0) continue;
-            var makeable = Array.Exists(recipes, r => CraftOptions.Of(inventory, r).Any());
+            // A machine built in the world is ready once every part to bring to its site is on hand
+            var makeable = Array.Exists(recipes, r =>
+                r.BuiltAtSite ? CraftOptions.HasMaterials(inventory, r) : CraftOptions.Of(inventory, r).Any());
             listed++;
             if (makeable) ready++;
             if (filter.HideMissing) recipes = Array.FindAll(recipes, r => CraftOptions.HasMaterials(inventory, r));
