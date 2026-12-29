@@ -1077,7 +1077,7 @@ station's Stack port and the second input's Extra port, so a chain line runs una
 (`TripHammerWorldTests`; it runs on an early source's give and at no less than twice a hand hammer's pace). An **assembler** (`assembler`, kind
 `assemble`) holds nothing of its own: its recipes are every
 workbench recipe a plain workbench crafts and the wire, whose wirecutter it wears in its chests, none that needs another upgrade, so it is no way round one (`MachineRecipes.For`, `MachineRecipe.Whole` with its `Ingredients`), its
-wrench picks one (`MachineKinds.HasRecipes`: it has side roles and a RECIPE grid, but takes no stack), and once a stroke
+wrench picks one (`MachineKinds.HasRecipes`: it has side roles and a recipe grid, but takes no stack), and once a stroke
 (`seconds` at speed 1) it crafts that recipe out of the chests on its pulling sides when they hold every ingredient
 (plain stacks only, and any instance of a tool the recipe wears: "Tools a recipe wears"), pushing the result out like a stamp mill (`MachineManager.Assemble`; the label says
 what it makes; `MachineTests`, `visual-examples/assembler.json`). A `mechanical_bellows` set at a tuyere
@@ -1102,14 +1102,29 @@ ore), like the clutch and the power hub: the machines past the deep caves the ma
 **Machine side roles** (`Simulation/Logistics/`, plans/TODO.md P-20): each of a machine's six sides (`SideRoles.Faces`, the
 mesher's face order: north, south, west, east, up, down) has a `SideRole` (`Disabled`, `Input`, `Output`, `Both`), kept per
 cell in `MachineManager.Ports`; a side nobody set keeps its store's default (`SideRoles.MachineDefault`, hopper-like: the
-top an input, every other side an output), and only the sides set away from it are stored and saved
+top an input, every other side an output; a machine of several cells has the blocks against its whole face on a side,
+`MachineSides.Against`), and only the sides set away from it are stored and saved
 (`StationSaveData.SideRoles`). Every
 `MachineConfig.PortSeconds` a stamp mill or a sawmill with room pulls from the chests against its pulling sides the first
 stack it has a recipe for (and that matches what it holds), up to its cap; each finished unit's result and byproducts go
 into the chests against its pushing sides (`ChestTransfer.Place`), and what none takes falls out on top as before. The
 chests are the server's, so a client with one open sees it fill through the chest versions (`ChestSessions`); a pushing
-side against an item pipe hands the output to the pipe (`PipeManager.Deliver`). The wrench sets the roles (below).
+side against an item pipe hands the output to the pipe (`PipeManager.Deliver`). The machine's screen sets the roles (below).
 `MachinePortTests`, the sawmill case in `ChestServerTests`; `visual-examples/machine-chests.json` (`VOXEL_TIME=147`).
+
+**The machine screen** (`UI/Machines/`, `MachineScreenRenderer`, `App/MachineScreenInput`). A wrench's right-click on a machine
+with recipes opens it; so does an empty hand on the assembler, which holds no stack a bare hand could take out
+(`SideConfigInteraction.MayConfigure`, which the server judges role changes, picks and watching by). It shows the machine
+between the chests and pipes that stand at its pulling and pushing sides, joined by glass with the items in it (running,
+standing still without power, packed red when the output is full, empty red when it starves), and three cards: a tile for each
+of the six sides, the roles of the picked one, and the recipe with CHANGE RECIPE, which puts the recipe grid in place of the
+rest (AUTO first, the hovered one with its parts in the hint). The big line on top is the reason `MachineManager` itself
+recorded when it decided to work or wait (`StatusAt`, `MachineStatus`: a `MachineWait` with the item and count it is about;
+worded by `MachineStateText`), never one the UI worked out. A `MachineReport` holds it and what the chests against each side
+hold: singleplayer takes one every `MachineConfig.ReportSeconds`, a client is sent one while its screen is open
+(`MachineSessions`, see "The machine screen's watch" in `multiplayer.md`). What a machine runs on stands in one line over it
+(`MachineScreenRenderer.DrawSupplies`: the shaft, an ore washer's water), where a new need gets its entry. `MachinePortTests`,
+the machine screen case in `ChestServerTests`; `visual-examples/machine-screen.json` (`VOXEL_TIME=147`).
 
 **Item pipes and the wrench** (`Simulation/Logistics/PipeManager`, `World.Pipes`, tuning `PipeConfig`, plans/TODO.md P-20).
 A block with `renderer: "pipe"` and a `pipe` object (`{"kind": "item" | "fluid" | "gas"}` (gas: see "The arcana works" in `arcana.md`), `PipeKind`, `BlockFieldRules.ParsePipe`,
@@ -1154,14 +1169,13 @@ already lying in a chest as an instance is never pulled back out. Nothing waits 
 (`StationOutputTests`, the forge case in `GameServerTests`; `visual-examples/station-outputs.json`). The port rides with the side's role on the station snapshot and in the
 save (`SideRoles.WriteNet`, a byte after each role; `StationSaveData.SideRoleData.Ports`; protocol 132)
 (`StationPortTests`, the port case in `GameServerTests`; `visual-examples/station-pipes.json`). The `wrench` (`use.action: "configure_sides"`, `ItemUseAction.
-ConfigureSides`) right-clicked on a pipe, a stamp mill or a sawmill opens its side configuration (`SideConfigInteraction.
+ConfigureSides`) right-clicked on a pipe opens its side configuration, on a machine its screen (above; `SideConfigInteraction.
 TryOpen` claims the click first in the right-click chain, `RightClickOutcome.SideConfig`, `App/SideConfigInput`,
-`UI/SideConfig/`, `SideConfigRenderer`): one row per side, after EnderIO's conduit screen, with what stands against it, a
-pipe's LINKED/CUT toggle and EnderIO's PULL/PUSH/BOTH/NONE roles in its colors; a pipe side facing a station names the
+`UI/SideConfig/`, `SideConfigRenderer`): one row per side, after EnderIO's conduit screen, with what stands against it, its
+LINKED/CUT toggle and the PULL/PUSH/BOTH/NONE roles, the picked one polished; a pipe side facing a station names the
 port it works before the station ("Fuel: Kiln"), and a click on that name cell cycles auto and each port in
-turn (the `SideConfig` intent carries the port, plus one, in `Recipe`). On a machine its RECIPE button swaps the
-rows for a grid of its recipes' results, AUTO first (`SideConfigLayout.RecipeCell`, the hovered one named in the hint);
-a click picks one (`SideConfigInteraction.ApplyPick`: singleplayer here, a connected client predicting it and sending a
+turn (the `SideConfig` intent carries the port, plus one, in `Recipe`). A click in a machine's
+recipe grid picks one (`SideConfigInteraction.ApplyPick`: singleplayer here, a connected client predicting it and sending a
 `NetIntentKind.PickRecipe` intent with the index in `Slot`, -1 auto, which the server judges like a side change). The
 picks ride the station snapshot after the machines (`MachineManager.WriteNet`, each with its machine kind, protocol 131)
 and save by recipe name as `StationSaveData.MachinePicks` (`MachineRecipeTests`, the pick case in `GameServerTests`;

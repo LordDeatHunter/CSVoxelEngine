@@ -175,6 +175,11 @@ public enum NetMessage : byte
     /// list each time: every <see cref="SwarmConfig.NetGapSeconds"/> while there are any, at once when one comes, goes or
     /// changes what it is about, and once more when the last is gone.</summary>
     Swarms = 124,
+    /// <summary>Client to server: the player opened a machine's screen (its cell) or closed it.</summary>
+    MachineWatch = 125,
+    /// <summary>Server to the player with that screen open: what the machine waits for and what the chests against it hold
+    /// (<see cref="MachineReportCodec"/>), at once and then whenever it changed.</summary>
+    MachineReport = 126,
     /// <summary>Server to one client: what that player collected or was given since the last pump
     /// (<see cref="PickupNoteCodec"/>), which its HUD shows as the pickup feed's rows, the icons flying to the hotbar and
     /// the first find's toast. Follows the inventory snapshot that holds them.</summary>
@@ -895,8 +900,9 @@ public static class NetFraming
     /// would misread every station.
     /// 279: the inventory snapshot carries the ways the player picked to make things (<c>InventoryData.CraftChoices</c>), and a
     /// craft intent's batch may be as large as a tab's room (<see cref="UI.Crafting.CraftOptions.MaxBatch"/>); an older peer
-    /// would forget the ways and refuse the batch.</summary>
-    public const int ProtocolVersion = 279;
+    /// would forget the ways and refuse the batch.
+    /// 280: the machine screen, <see cref="NetMessage.MachineWatch"/> and <see cref="NetMessage.MachineReport"/>.</summary>
+    public const int ProtocolVersion = 280;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

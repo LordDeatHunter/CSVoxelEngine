@@ -73,7 +73,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ShearInteraction.cs      # the right-click with a knife that shears a cloud sheep
       DummyInteraction.cs      # the sneaking right-click that takes a training dummy back
       SignInteraction.cs       # the empty hand's right-click on a sign, which opens it to write
-      SideConfigInteraction.cs # the wrench: opens a pipe's or machine's side configuration, Apply sets a role or cuts a side
+      SideConfigInteraction.cs # opens a pipe's side configuration or a machine's screen (MayConfigure), Apply sets a role or cuts a side
       MetalLadle.cs            # filling the vessel in hand with a furnace's molten metal, at the furnace or its faucet
       SmelteryInteractions.cs  # the smeltery's clicks (built by BlockInteractions): the empty hand's metal list claim, the
                                #   metal pick, a faucet's pour on and off into the mold under it
@@ -478,6 +478,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   (heights, water levels, corner climate), Deflate-compressed
       InventoryIntent.cs       # one client inventory intent (select, drop, equip, craft, creative grant/clear, pick)
       InventoryIntentCodec.cs  # its bounds-checked wire form
+      MachineReportCodec.cs    # the watched machine's cell up, its MachineReport down
       LanternNetCodec.cs       # held/placed requests and versioned authoritative fuel/storage answers
       InventoryNetCodec.cs     # the server-owned inventory on the wire (the save JSON shape)
       QuestStateCodec.cs       # a player's quest progress on the wire (NetMessage.QuestState, the save JSON shape)
@@ -568,6 +569,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   slice's swing, the sword swing before the one asked for)
         BreakProgress.cs       # GL-free: a player's mining on the server, judged against the held item's hits
         ChestSessions.cs       # the chest each player has open: open, take/put intents, the contents kept current
+        MachineSessions.cs     # the machine whose screen each player has open: its report, sent when it changed
         ClientConnection.cs    # one connected socket: id, name, its OutboundQueue, idle
                                #   clock (LastInboundAt), the far-LOD regions queued for it
         FishingSessions.cs     # sends each angler its reel minigame bar every pump (FishingState), one null once it is down
@@ -1235,7 +1237,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         SignTextRenderer.cs    # the writing on the signs near the eye, flat on their boards
         PedestalPlateRenderer.cs # the museum pedestals' brass plates: the dinosaur's name and how many bones are missing
         WorldTextBatch.cs      # short texts in the world, one draw: facing the camera (damage numbers, name tags) or flat (signs)
-        SideConfigRenderer.cs  # the wrench's side configuration panel: a row per side, LINKED/CUT, the four roles in EnderIO colors
+        SideConfigRenderer.cs  # a pipe's side configuration panel: a row per side, LINKED/CUT, the four roles
         ForgeRenderer.cs       # a work station's recipe list: the station's name, the stacked input, a grid of recipe cards
                                #   (result icon, rarity name, input cost) with a hover look, CLOSE; geometry from ForgeLayout
         OrbFillIconRenderer.cs # the gas over a partly filled orb's icon (hotbar, inventory rows): its orb_fill frame, tinted
@@ -1310,6 +1312,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         MapRenderer.cs         # the top-right minimap (square scissored or round via uClipCircle, pins held to the rim) and
                                #   the [M] map screen (regions, pins, the waystone and pointer readouts, the buttons)
         Stations/              # the crafting stations' windows (namespace VoxelEngine.Rendering.Overlays.Stations)
+          MachineScreenRenderer.cs # a machine's screen: state line, stage, side, role and recipe cards, recipe grid
+          SupplyPipeRenderer.cs # the glass between a machine and its chests with the items in it (SupplyFlow), and its collar
           SiteSignRenderer.cs  # the sign beside a building site (SiteSign at SiteSignLayout)
           StationToolsRenderer.cs # a station's tools: a slot per upgrade, durability bars, tooltips, faint icons in empty slots
         Navigation/            # finding the way (namespace VoxelEngine.Rendering.Overlays.Navigation)
