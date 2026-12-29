@@ -22,6 +22,10 @@ public static class HeaderIcons
     public const string Inventory = "bronze_chest";
     public const string SpellWorkbench = "item/crystal_staff";
 
+    /// <summary>The main page's entries' icons, in the order of <c>MainMenuLayout.Labels.Main</c>.</summary>
+    public static readonly string[] Entries =
+        ["item/bronze_pickaxe", "item/compass", "item/bronze_cap", "item/bronze_gear", "oak_door"];
+
     /// <summary>Each settings section's icon, by its name in <c>SettingsRows.Sections</c>.</summary>
     public static readonly IReadOnlyDictionary<string, string> Sections = new Dictionary<string, string>
     {

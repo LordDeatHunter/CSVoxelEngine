@@ -162,8 +162,14 @@ internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuController cont
             "Building Test", "A World Whose Name Fills The Whole Field",
         ];
         for (var i = 0; i < worlds.Length; i++)
+        {
+            var directory = Path.Combine(Path.GetTempPath(), $"sample-{i}");
+            // Some rows with the run's own snapshot, some without one
+            if (i % 2 == 0 && File.Exists(SnapshotPath))
+                File.Copy(SnapshotPath, Path.Combine(Directory.CreateDirectory(directory).FullName, WorldBackdrop.FileName), true);
             menu.Worlds.Add(new WorldInfo($"sample-{i}", worlds[i], 1234567 * (i + 1), now - i * 86_400_000L,
-                now - i * 3_600_000L, 1, Path.Combine(Path.GetTempPath(), $"sample-{i}")));
+                now - i * 3_600_000L, 1, directory));
+        }
         menu.Servers.Clear();
         menu.Servers.Add(new ServerInfo("s0", "The Unreasonably Long Community Server Name",
             "play.a-very-long-hostname-for-testing.example.net", 25565, now));

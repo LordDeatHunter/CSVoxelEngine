@@ -306,11 +306,7 @@ internal sealed class InputEvents
             // wheel.Y > 0 is toward the top, i.e. a smaller offset
             if (inputManager.Mouse != null && menuInput.Character.IsOpen)
                 menuInput.Character.HandleScroll(inputManager.Mouse.Position, wheel.Y);
-            else if (inputManager.Mouse != null && menu.View.Page is MainMenuPage.Worlds or MainMenuPage.Host
-                && renderManager.Ui.Menu.IsOverWorldList(inputManager.Mouse.Position))
-                menu.Scroll(-wheel.Y * MainMenuLayout.WheelStepRows, renderManager.Ui.ScreenSize);
-            else if (inputManager.Mouse != null && menu.View.Page == MainMenuPage.Multiplayer
-                && renderManager.Ui.Menu.IsOverServerList(inputManager.Mouse.Position))
+            else if (inputManager.Mouse != null && renderManager.Ui.Menu.IsOverList(inputManager.Mouse.Position, menu.View))
                 menu.Scroll(-wheel.Y * MainMenuLayout.WheelStepRows, renderManager.Ui.ScreenSize);
             return;
         }

@@ -994,8 +994,9 @@ Paths are under `OpenGLTest/assets/textures/ui/`. The quest book's are made by `
 map's by their own generators named below: replace the PNGs and remove that generator in the same change, or a re-run puts
 the placeholders back (`--check` compares).
 
-- [ ] **UI look sheet** — `looks/bronze.png` (272x272: the big cast frame with its corner bosses, the slim frame, the item
-  slot and the selected one, the sprue stub, four button plates and the empty mold) from `tools/generate-ui-look-art.py`.
+- [ ] **UI look sheet** — `looks/bronze.png` (272x336: the big cast frame with its corner bosses, the slim frame, the item
+  slot and the selected one, the sprue stub, four button plates and the empty mold, and for the main menu two taller plates, the stem, a branch, their boss and
+  the running metal) and `looks/bronze-title.png` (616x40, the game's name in cast letters) from `tools/generate-ui-look-art.py`.
   Drawn at two canvas units a pixel. Keep every piece at its place and size (`UI/Look/SkinSheet.cs`), the runs between the
   corners seamless and the slot to one thin edge; then delete the generator.
 

@@ -8,16 +8,16 @@
     { "op": "teleport", "pos": [-43.5, 12.5, 62.5], "yaw": -90, "pitch": -10 },
     { "op": "wait", "seconds": 2 },
 
-    // Opening the pause menu takes the backdrop snapshot the menu pages then show; one shot shows the black ground with no snapshot
+    // Opening the pause menu takes the backdrop snapshot the menu pages then show; one shot shows the look's floor, as before the first world
     { "op": "menu", "page": "pause" },
     { "op": "wait", "seconds": 0.5 },
     { "op": "menu", "page": "main", "sample": true, "backdrop": "none" },
     { "op": "wait", "seconds": 0.3 },
-    { "op": "screenshot", "name": "menu-main-black" },
+    { "op": "screenshot", "name": "menu-main-no-world" },
     { "op": "menu", "page": "main", "backdrop": "snapshot" },
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "menu-main" },
-    { "op": "hover", "pos": [960, 468] },
+    { "op": "hover", "pos": [600, 498] },
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "menu-main-hover" },
     { "op": "hover", "clear": true },
