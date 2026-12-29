@@ -19,6 +19,11 @@
   "flow": {
     // It never flows, so a fall is only cells laid with the falling state and no broken rim can flood the hill
     "still": true,
-    "restores": true
+    "restores": true,
+    // Water's waves, gentler, in a pool of a garden room; the ground they wet keeps a little of its light
+    "waves": {
+      "every": 8.5, "from": 3.5, "approach": 4, "reach": 1.2, "wash": 4, "height": 0.12, "foam": 0.7, "climb": 1.4, "room": [2, 3.2],
+      "mark": { "glow": [32, 76, 62], "glowShare": 0.9 }
+    }
   }
 }

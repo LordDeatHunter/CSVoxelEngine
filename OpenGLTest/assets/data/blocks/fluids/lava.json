@@ -24,6 +24,14 @@
     // Denser than water: a body wades and swims through it at a crawl, so a sprint cannot carry through a shallow dip
     "swimSpeed": 0.3,
     // An eye under it sees a close, glowing red (it stays bright at night: lava glows)
-    "eyeFog": [140, 31, 5]
+    "eyeFog": [140, 31, 5],
+    // It heaves slowly and pushes a thick tongue over the edge; the ground under it glows on and cools to black
+    "waves": {
+      "every": 14, "from": 4, "approach": 7, "reach": 1.9, "wash": 6.4, "height": 0.2, "foam": 0.9, "climb": 1.7, "thickness": 0.16,
+      "mark": {
+        "dry": [1.4, 1.9], "edge": [0.75, 0.6], "darken": 0.07, "richness": -0.9, "sheen": 0,
+        "glow": [255, 150, 40], "glowShare": 0.15
+      }
+    }
   }
 }

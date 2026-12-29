@@ -320,11 +320,42 @@ internal static class BlockFieldRules
         var profile = new ShoreProfile(Read(waves.Every, "every", 1f, 60f), Read(waves.From, "from", 1f, 6f),
             Read(waves.Approach, "approach", 0.2f, 60f), Read(waves.Reach, "reach", 0f, 2f), Read(waves.Wash, "wash", 0.2f, 60f),
             Read(waves.Height, "height", 0f, 0.25f), Read(waves.Foam, "foam", 0f, 1f),
-            Read(waves.Climb, "climb", 0f, 2f));
+            Read(waves.Climb, "climb", 0f, 2f),
+            ReadPair(waves.Room, "room", 1f, 8f) ?? new Vector2(ShoreConfig.RoomNone, ShoreConfig.RoomFull),
+            Read(waves.Thickness ?? 0f, "thickness", 0f, 0.25f), ReadMark(waves.Mark));
         if (profile.Approach + profile.Wash > profile.Every)
             throw new InvalidOperationException(
                 $"Block '{path}' has flow.waves whose approach and wash take longer than every: a wave must be back before the next.");
+        if (profile.Room.X >= profile.Room.Y)
+            throw new InvalidOperationException($"Block '{path}' has flow.waves.room {profile.Room}; expected less room for none than for whole waves.");
         return profile;
+
+        ShoreMark ReadMark(BlockDefinition.WaveMarkDefinition? mark)
+        {
+            var damp = ShoreMark.Damp;
+            if (mark == null) return damp;
+            var dry = ReadPair(mark.Dry, "mark.dry", 0.05f, 3f) ?? new Vector2(damp.DryFastest, damp.DrySlowest);
+            var edge = ReadPair(mark.Edge, "mark.edge", 0f, 2f) ?? new Vector2(damp.Edge, damp.EdgeBlocks);
+            var glow = Vector3.Zero;
+            if (mark.Glow is { } color)
+            {
+                if (color.Length != 3 || color.Any(c => !float.IsFinite(c) || c < 0f || c > 255f))
+                    throw new InvalidOperationException($"Block '{path}' has flow.waves.mark.glow; expected [r, g, b] in 0..255.");
+                glow = ColorSpace.SrgbToLinear(new Vector3(color[0], color[1], color[2]) / 255f);
+            }
+
+            return new ShoreMark(dry.X, dry.Y, Read(edge.X, "mark.edge", 0f, 1f), Read(edge.Y, "mark.edge", 0.05f, 2f),
+                Read(mark.Darken ?? damp.Darken, "mark.darken", 0f, 1f), Read(mark.Richness ?? damp.Richness, "mark.richness", -1f, 2f),
+                Read(mark.Sheen ?? damp.Sheen, "mark.sheen", 0f, 1f), Read(mark.Film ?? 0f, "mark.film", 0f, 1f),
+                glow, Read(mark.GlowShare ?? 0f, "mark.glowShare", 0f, 1f));
+        }
+
+        Vector2? ReadPair(float[]? value, string field, float least, float most) => value switch
+        {
+            null => null,
+            { Length: 2 } => new Vector2(Read(value[0], field, least, most), Read(value[1], field, least, most)),
+            _ => throw new InvalidOperationException($"Block '{path}' has flow.waves.{field}; expected two numbers."),
+        };
 
         float Read(float? value, string field, float least, float most) =>
             value is { } v && v >= least && v <= most

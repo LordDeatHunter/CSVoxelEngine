@@ -868,6 +868,7 @@ uniform vec4 uShoreEye;                       // the eye's x and z, and where th
 uniform float uShoreSwell;                    // 1, and more in bad weather
 uniform vec4 uShoreWaves[MaxShoreFluids];     // seconds from wave to wave, blocks out it rises, blocks in it spills, crest height
 uniform vec4 uShoreWash[MaxShoreFluids];      // the shares of that time by which it is at the edge and back again, foam, blocks up a wall
+uniform vec4 uShoreBody[MaxShoreFluids];      // x: how thick the sheet it spills lies, blocks; 0 a film
 uniform float uShoreSheetLift;                // how far over the land the sheet a wave spills lies
 
 struct Shore {
@@ -998,39 +999,60 @@ float ShoreLift(ShoreWave w, Shore s, float dist) {
     float across = behind / (behind < 0.0 ? 0.45 : 1.3);
     return uShoreWaves[s.fluid].w * w.power * w.height * exp(-across * across);
 }
+
+// How far behind the wave's front p is, blocks, under 0 before it: on the fluid and level land, on a wall's top or up its face
+float ShoreBehind(Shore s, ShoreWave w, vec3 p, bool onWall) {
+    if (onWall) return ShoreSurface(s) + w.climb * w.up - p.y;
+    if (p.y - s.level > 1.7) return ShoreOver(s, w, floor(p.y)) + s.dist;
+    return s.dist - w.front;
+}
+
+// How thick the sheet lies at p, blocks: round at its front and at the ends of the land it can lie on
+float ShoreThick(Shore s, ShoreWave w, vec3 p, bool onWall) {
+    float t = clamp(ShoreBehind(s, w, p, onWall) / 0.45, 0.0, 1.0);
+    float ends = onWall ? 1.0 : p.y - s.level > 1.7 ? smoothstep(0.0, 0.3, -s.dist) : smoothstep(0.5, 0.9, s.spill);
+    return uShoreBody[s.fluid].x * sqrt(t * (2.0 - t)) * ends * smoothstep(0.0, 0.3, w.up);
+}
 // ShoreEnd
 
 #ifdef CHUNK_DRAW
 const int uShoreSheet = 0;
-uniform vec4 uShoreDamp;    // the shares of a wave's time the ground dries in, fastest and slowest; how damp it stays at the edge; blocks that reaches in
-uniform vec3 uShoreDampLook;    // how much richer the color of damp ground, its sheen, and what it darkens to
+uniform vec4 uShoreDamp[MaxShoreFluids];    // the shares of a wave's time the ground dries in, fastest and slowest; how damp it stays at the edge; blocks that reaches in
+uniform vec4 uShoreDampLook[MaxShoreFluids];    // how much richer the color of damp ground, its sheen, what it darkens to, and its film's colors
+uniform vec4 uShoreDampGlow[MaxShoreFluids];    // the light fresh ground gives, and the share of its drying it does
 
 // How damp the waves left the ground at p, 0 dry .. 1 under the wave or just bare of it: the top of the land as far in as each
 // wave ran, a wall as far up as it climbed and the wall's top as far in as it stood there. It dries in patches from when the wave
-// drew back past it. The wave before is dry when a new one takes its number, so nothing jumps.
-float ShoreDamp(vec3 p, vec3 n) {
+// drew back past it. A wave has dried before it is forgotten, so nothing jumps. fluid: which one's waves they were.
+float ShoreDamp(vec3 p, vec3 n, out int fluid) {
+    fluid = 0;
     if (n.y < -0.5) return 0.0;
     // On the texel grid like every surface pattern, inside the block
     p = (floor((p - n * 0.01) * SnowTexels) + 0.5) / SnowTexels;
     vec2 at = p.xz;
     Shore s = ShoreAt(at);
     if (s.strength <= 0.0) return 0.0;
+    fluid = s.fluid;
+    vec4 dries = uShoreDamp[fluid];
     vec4 waves = uShoreWaves[s.fluid];
     vec4 washes = uShoreWash[s.fluid];
     bool top = n.y > 0.5;
     float inland = max(-s.dist, 0.0);
     float rise = p.y - s.level - 1.0;   // over level land
     if (rise < (top ? -0.2 : -0.7) || rise > washes.w * uShoreSwell * 1.2
-        || inland > max(waves.z * uShoreSwell * 1.15, uShoreDamp.w) + 0.2) return 0.0;
+        || inland > max(waves.z * uShoreSwell * 1.15, dries.w) + 0.2) return 0.0;
     float over = p.y - ShoreSurface(s);
     bool wall = !top && over > 0.0 && (rise > 0.0 || s.spill < 0.5);
     float patches = 0.6 * ShoreNoise(at * 1.7 + 11.0 + p.y) + 0.4 * ShoreNoise(at * 6.0 + p.y * 6.0);
     // How far the wave had to come to get here
     float far = (wall ? over : inland) - 0.16 * (ShoreNoise(at * 3.1) - 0.5);
     // Close to the edge it never dries
-    float damp = uShoreDamp.z * s.strength * (1.0 - smoothstep(0.2, 1.0, (far + (top ? max(rise, 0.0) : 0.0)) / uShoreDamp.w));
+    float damp = dries.z * s.strength * (1.0 - smoothstep(0.2, 1.0, (far + (top ? max(rise, 0.0) : 0.0)) / dries.w));
+    // A wall is wet on the face the wave met, not on the far side
+    float met = wall ? 1.0 - smoothstep(0.5, 0.85, inland) : 1.0;
+    damp *= met;
     float wash = (washes.y - washes.x) * waves.x;
-    for (float back = 0.0; back < 1.5; back += 1.0) {
+    for (float back = 0.0; back < ceil(dries.y) + 0.5; back += 1.0) {
         ShoreWave w = ShoreWaveAt(s, at, back);
         float t = 1.0 + w.age / wash;   // its time on the land as in ShoreWaveAt, going on past 1
         if (t <= 0.0) continue;
@@ -1038,13 +1060,13 @@ float ShoreDamp(vec3 p, vec3 n) {
         w.up = 1.0 - (1.0 - up) * (1.0 - up);   // the most it had so far
         bool climbs = wall || (top && rise > 0.1);
         float got = wall ? w.climb * w.up : climbs ? ShoreOver(s, w, p.y) : w.reach * w.up;
-        if (wall) got *= 1.0 - smoothstep(0.5, 0.85, inland);   // the face it met, not the far side
+        got *= met;
         if (got <= 0.0) continue;
         float ran = (1.0 - smoothstep(got - 0.1, got + 0.1, far)) * smoothstep(0.0, 0.15, got);
         // When it came back past here: ShoreWaveAt's way down, turned round
         float share = climbs ? (wall ? over : over + inland / 0.9) / max(w.climb, 1e-3) : inland / max(w.reach, 1e-3);
         float bare = mix(ShoreUp, 1.0, 0.5 - sin(asin(2.0 * clamp(share, 0.0, 1.0) - 1.0) / 3.0));
-        float dried = max(t - bare, 0.0) * wash / (waves.x * mix(uShoreDamp.x, uShoreDamp.y, patches));
+        float dried = max(t - bare, 0.0) * wash / (waves.x * mix(dries.x, dries.y, patches));
         damp = max(damp, ran * (1.0 - smoothstep(0.15, 1.0, dried)));
     }
     if (top || wall) return damp;
@@ -1137,7 +1159,7 @@ vec3 SheetPlace(vec3 worldPos, vec2 uv, vec2 sheet, out vec2 cell) {
 // The texel of any fluid but the lava, its pattern carried along by the water: down a fall at a steady pace (share of the
 // water's), and downstream on a flowing top by the two-phase flow map of FlowWaveNormal. Whole texels, and each texel
 // shows one of the two phases, never a blend, so the pattern stays crisp. gradX/gradY as for LavaLookup.
-vec4 FlowingSheet(vec3 worldPos, vec2 sheet, float share, vec2 gradX, vec2 gradY) {
+vec4 FlowingSheet(vec3 worldPos, vec2 uv, vec2 sheet, float share, vec2 gradX, vec2 gradY) {
     vec3 shift = vec3(0.0);
     if (fThrown > 0.5) {
         // It moves as a whole already
@@ -1150,7 +1172,7 @@ vec4 FlowingSheet(vec3 worldPos, vec2 sheet, float share, vec2 gradX, vec2 gradY
     }
     shift = floor(shift * SnowTexels + 0.5) / SnowTexels;
     vec2 cell;
-    vec3 at = SheetPlace(worldPos - shift, fTexCoord - vec2(dot(shift, fTangent), dot(shift, fBitangent)), sheet, cell);
+    vec3 at = SheetPlace(worldPos - shift, uv - vec2(dot(shift, fTangent), dot(shift, fBitangent)), sheet, cell);
     return textureGrad(uSheetAtlas, at, gradX, gradY);
 }
 
@@ -1515,26 +1537,76 @@ void main() {
     }
     bool isLava = isWater && abs(float(fLayer) - uLavaLayer) < 0.5;
     bool isOil = isWater && abs(float(fLayer) - uOilLayer) < 0.5;
+    // The wave on a shore, on the texel grid as every surface pattern is. shoreFoam: how much of the texel is in the broken line
+    // of its front; shoreRise: the slope it gives the surface; shorePattern: a pattern's place that rides with it
+    Shore shore = Shore(0.0, 0.0, 0.0, 0.0, 0);
+    ShoreWave wave;
+    float shoreFoam = 0.0;
+    float behindFront = 0.0;
+    vec2 shoreRise = vec2(0.0);
+    vec2 shorePattern = vec2(0.0);
+    vec3 shoreDrag = vec3(0.0);
+    bool onWall = false; // the sheet stands on a wall, and lies on the top of one it washes over
+    if (isWater) {
+        onWall = uShoreSheet != 0 && fThrown < 0.5 && abs(fNormal.y) < 0.5;
+        if ((fNormal.y > 0.5 || onWall) && fThrown < 0.5) shore = ShoreAt(fWorldPos.xz);
+        float rise = fWorldPos.y - shore.level - 1.0;
+        if (uShoreSheet == 0 && abs(rise) > 0.7) shore.strength = 0.0;
+        if (shore.strength > 0.0) {
+            vec3 texel = (floor(fWorldPos * SnowTexels + 0.001) + 0.5) / SnowTexels;
+            Shore there = ShoreAt(texel.xz);
+            wave = ShoreWaveAt(there, texel.xz, 0.0);
+            vec2 outward = ShoreOut(texel.xz);
+            shorePattern = texel.xz - outward * wave.front;
+            behindFront = ShoreBehind(there, wave, texel, onWall) + 0.16 * (ShoreNoise(texel.xz * 3.1) - 0.5);
+            if (onWall) shorePattern = vec2(abs(fNormal.x) > 0.5 ? texel.z : texel.x, texel.y - ShoreSurface(there) - wave.climb * wave.up);
+            // Up a wall the front has left the surface, and its line with it
+            else if (rise <= 0.7) behindFront += 0.5 * (1.0 - there.spill) * smoothstep(0.0, 0.2, wave.up);
+            shoreFoam = ShoreFoam(there, wave, shorePattern, behindFront);
+            if (uShoreSheet == 0)
+                shoreRise = ShoreOut(fWorldPos.xz)
+                    * ((ShoreLift(wave, shore, shore.dist + 0.1) - ShoreLift(wave, shore, shore.dist - 0.1)) * 8.0);
+            float thick = uShoreBody[shore.fluid].x;
+            if (thick > 0.0) {
+                // A thick fluid's skin is pushed along, and over the edge with what spills; its front is round
+                shoreDrag = onWall ? vec3(0.0, wave.climb * wave.up, 0.0)
+                    : vec3(outward.x, 0.0, outward.y) * (min(wave.front, 0.0) * (1.0 - smoothstep(0.0, 2.5, there.dist)));
+                shoreDrag = floor(shoreDrag * SnowTexels + 0.5) / SnowTexels;
+                float t = clamp(behindFront / 0.45, 0.0, 1.0);
+                if (uShoreSheet != 0 && !onWall)
+                    shoreRise = outward * min(thick * (1.0 - t) / (0.45 * sqrt(max(t * (2.0 - t), 0.05))), 0.8);
+            }
+        }
+    }
     // The layer a spritesheet's fragment samples is picked by the clock (the frame) and by where it lies in the world
     // (the block of the pattern), never by the mesh.
     vec2 sheet = SheetOf(float(fLayer));
     vec4 texColor;
     // Thrown fluid carries the pattern along: where it lies is its own texture coordinate, not the world's
     vec3 sheetAt = fThrown > 0.5 ? fTangent * fTexCoord.x + fBitangent * fTexCoord.y : fWorldPos;
+    vec2 sheetUv = fTexCoord;
+    // A spilled sheet lies in the pattern of the fluid it came from
+    if (uShoreSheet != 0 && fThrown < 0.5) sheetUv = vec2(dot(fWorldPos, fTangent), dot(fWorldPos, fBitangent));
     if (sheet.y < 0.5) {
         texColor = texture(uTextureAtlas, vec3(fTexCoord, float(fLayer)));
     } else {
-        vec2 gradX = dFdx(fTexCoord), gradY = dFdy(fTexCoord);
+        vec2 gradX = dFdx(sheetUv), gradY = dFdy(sheetUv);
+        sheetAt -= shoreDrag;
+        sheetUv -= vec2(dot(shoreDrag, fTangent), dot(shoreDrag, fBitangent));
 #ifdef CHUNK_DRAW
         const bool inPlace = true;
 #else
         bool inPlace = isWater;   // a falling chip or a carried vessel would run through the pattern
 #endif
-        texColor = isLava ? LavaLookup(sheetAt, fTexCoord, sheet, gradX, gradY)
-            : inPlace ? FlowingSheet(sheetAt, sheet, isOil ? 0.3 : 1.0, gradX, gradY)
+        texColor = isLava ? LavaLookup(sheetAt, sheetUv, sheet, gradX, gradY)
+            : inPlace ? FlowingSheet(sheetAt, sheetUv, sheet, isOil ? 0.3 : 1.0, gradX, gradY)
             : textureGrad(uSheetAtlas, vec3(fract(fTexCoord), sheet.x), gradX, gradY);
         // The waters' tile alpha is no opacity (Caustics, the film): standing in a vessel they are plain opaque liquids
         if (!isWater) texColor.a = 1.0;
+    }
+    if (uShoreSheet != 0) {
+        if (fThrown > 0.5 ? distance((floor(fTexCoord * 5.0) + 0.5) / 5.0, vec2(0.5)) > 0.45 // a drop, five texels across
+            : shore.strength <= 0.0 || behindFront < 0.0 || wave.up < 0.01) discard;
     }
     // A stirred lava surface: its texture is dragged along the flow, snapped to the texel grid like every surface
     // effect. Two copies of the drag half a cycle apart, each texel showing one of them (never a blend of both), so
@@ -1644,11 +1716,13 @@ void main() {
     float wet = (isWater || oreTile || fSubmerged < 0.5) ? 0.0 : step(fWorldPos.y, fWaterSurfaceY);
     float damp = 0.0;
 #ifdef CHUNK_DRAW
+    int dampFluid = 0;
     // Ground a wave ran over darkens too, by a strength of its own, and its color gets richer
     if (!isWater && !oreTile && wet <= 0.0) {
-        damp = ShoreDamp(fWorldPos, N);
-        albedo = max(mix(vec3(dot(albedo, vec3(0.2126, 0.7152, 0.0722))), albedo, 1.0 + uShoreDampLook.x * damp), vec3(0.0))
-            * mix(1.0, uShoreDampLook.z, damp);
+        damp = ShoreDamp(fWorldPos, N, dampFluid);
+        vec4 look = uShoreDampLook[dampFluid];
+        albedo = max(mix(vec3(dot(albedo, vec3(0.2126, 0.7152, 0.0722))), albedo, 1.0 + look.x * damp), vec3(0.0))
+            * mix(1.0, look.z, damp);
     }
 #endif
     albedo *= mix(1.0, uWetDarken, wet);
@@ -1657,10 +1731,35 @@ void main() {
     // The film of water still on it mirrors a little of the sky and the sun; it is gone well before the ground is dry
     if (damp > 0.0 && N.y > 0.5) {
         vec3 Vd = normalize(uCameraPos - fWorldPos);
-        float sheen = uShoreDampLook.y * damp * damp;
+        float sheen = uShoreDampLook[dampFluid].y * damp * damp;
         vec3 skyD = mix(SkySample(reflect(-Vd, N)), uFogColor, uFogWet) * SkyGate(fSun);
         col = mix(col, skyD, sheen * Schlick(max(dot(Vd, N), 0.0)));
         col += uSunColor * (uSunIntensity * fSun * shadow * sheen * 0.35 * pow(max(dot(N, normalize(Vd + uSunDir)), 0.0), 60.0));
+    }
+#endif
+#ifdef CHUNK_DRAW
+    if (damp > 0.0 && uShoreDampLook[dampFluid].w > 0.0) {
+        // Oil's stain: the muted hues of a thin film in slow bands, which turn with the eye
+        vec3 texel = (floor((fWorldPos - N * 0.01) * SnowTexels) + 0.5) / SnowTexels;
+        float graze = 1.0 - abs(dot(N, normalize(uCameraPos - fWorldPos)));
+        float phase = 2.2 * ShoreNoise(texel.xz * 1.3 + texel.y) + 0.5 * ShoreNoise(texel.xz * 4.0 - texel.y) + 0.9 * graze;
+        vec3 film = 0.5 + 0.5 * cos(6.2832 * (phase + vec3(0.0, 0.33, 0.67)));
+        film = mix(vec3(dot(film, vec3(0.333))), film, 0.45);
+        col += film * light * (0.09 * uShoreDampLook[dampFluid].w * damp * damp * (0.4 + graze));
+    }
+    if (damp > 0.0 && uShoreDampGlow[dampFluid].w > 0.0) {
+        // Ground a glowing fluid lay on glows on, longest in a net of cracks, and reddens as it cools
+        vec4 glowing = uShoreDampGlow[dampFluid];
+        vec3 onTexel = (floor((fWorldPos - N * 0.01) * SnowTexels) + 0.5) / SnowTexels;
+        vec2 q = vec2(dot(onTexel, fTangent), dot(onTexel, fBitangent));
+        float crack = 1.0 - abs(2.0 * (0.7 * ShoreNoise(q * 3.3) + 0.3 * ShoreNoise(q * 9.0)) - 1.0);
+        float heat = clamp((damp - 1.0) / glowing.w + 1.0, 0.0, 1.0);
+        // The cracks close as it cools
+        float open = mix(0.95, 0.4, heat);
+        heat *= mix(0.08, 0.6, heat) + (1.0 - mix(0.08, 0.6, heat)) * smoothstep(open - 0.15, open + 0.1, crack);
+        vec3 own = pow(glowing.rgb, vec3(1.0 + 1.5 * (1.0 - heat))) * heat;
+        col += own;
+        emit += own * 0.5;
     }
 #endif
     // Wanted by the caustics and the refraction below as well as by the fog at the end
@@ -1955,9 +2054,21 @@ void main() {
             albedoS = mix(albedoS, Hash12(stirTexel + 7.0) < 0.5 ? uLavaStirCrust : uLavaStirCrustDark, plate);
             molten = mix(max(molten, tear), 0.12, plate);
         }
-        // Lava torn thin at a splash's rim shows its heat
+        // A wave on a shore stretches the skin: it tears down to the heat along its front, and what it pushed onto the land
+        // crusts over in plates while it lies there
+        if (shore.strength > 0.0) {
+            float torn = step(0.05, shoreFoam);
+            float cooled = clamp((wave.phase - uShoreWash[shore.fluid].x) / (uShoreWash[shore.fluid].y - uShoreWash[shore.fluid].x), 0.0, 1.0);
+            float crust = uShoreSheet != 0 ? 0.2 + 0.4 * cooled : 0.0;
+            float plate = step(0.75 * ShoreNoise(shorePattern * 4.5) + 0.25 * ShoreNoise(shorePattern * 13.0), crust)
+                * step(0.12, behindFront) * (1.0 - torn);
+            albedoS = mix(albedoS, uLavaStirHot, torn);
+            albedoS = mix(albedoS, Hash12(floor((fWorldPos.xz + fWorldPos.y - shoreDrag.xz - shoreDrag.y) * SnowTexels + 0.001)) < 0.5 ? uLavaStirCrust : uLavaStirCrustDark, plate);
+            molten = mix(max(molten, torn), 0.12, plate);
+        }
+        // Lava torn thin at a splash's rim shows its heat, and so does a drop off a wall
         if (fThrown > 0.5) {
-            float torn = ThrownFoam();
+            float torn = uShoreSheet != 0 ? 1.0 : ThrownFoam();
             albedoS = mix(albedoS, uLavaStirHot, torn);
             molten = max(molten, torn);
         }
@@ -1973,7 +2084,7 @@ void main() {
         // A glossy crust catches the nearby fires, kilns and TNT as small highlights riding the
         // swell, plus a faint fresnel sheen of the sky. The torch/block channel is excluded:
         // lava's own emission saturates fBlock on every lava fragment, so it carries no direction.
-        vec2 lg = LavaWaveSlope(fWorldPos.xz, uTime) + lavaStirSlope * uLavaStirDrag.y;
+        vec2 lg = LavaWaveSlope(fWorldPos.xz, uTime) + lavaStirSlope * uLavaStirDrag.y + shoreRise * 0.4;
         vec3 nL = N.y > 0.5 ? normalize(vec3(-lg.x * uLavaNormalScale, 1.0, -lg.y * uLavaNormalScale)) : N;
         vec3 Vl = normalize(uCameraPos - fWorldPos);
         vec3 spec = CatchLights(nL, Vl, fWorldPos, uLavaCatchPower);
@@ -1987,7 +2098,7 @@ void main() {
         vec3 geomN = normalize(fNormal);
         vec3 Vo = normalize(uCameraPos - fWorldPos);
         bool fromBehind = dot(geomN, Vo) < 0.0;
-        vec2 og = OilWaveSlope(fWorldPos.xz, uTime) * uOilNormalScale;
+        vec2 og = OilWaveSlope(fWorldPos.xz, uTime) * uOilNormalScale + shoreRise;
         vec3 nO = geomN.y > 0.5 && fThrown < 0.5 ? normalize(vec3(-og.x, 1.0, -og.y)) : geomN;
         if (fromBehind) nO = -nO;
         float cosO = max(dot(Vo, nO), 0.0);
@@ -2003,6 +2114,8 @@ void main() {
         }
         // Oil thrown up is as thin at its torn rim as over its bed
         if (fThrown > 0.5) edge = 0.12 + 0.5 * ThrownFoam();
+        // What a wave spilled is thin at its front alone
+        else if (uShoreSheet != 0) edge = 0.7 * (1.0 - smoothstep(0.0, 0.25, behindFront));
         float skyO = SkyGate(fSun);
         col = mix(albedo, uOilEdgeColor, edge) * light;
         if (!fromBehind) {
@@ -2011,6 +2124,8 @@ void main() {
             col = mix(col, mix(SkySample(normalize(R)), uFogColor, uFogWet) * skyO, fresO * 0.85);
             // The thin film: a muted hue cycle over slow swirls and the view angle, in the sky's light
             float filmPhase = ValueNoise(fWorldPos.xz * 0.35 + vec2(uTime * 0.02, -uTime * 0.015)) * 1.6 + cosO * 0.9;
+            // A wave stretches the film, so its hues run along with it
+            if (shore.strength > 0.0) filmPhase += 0.8 * wave.height * exp(-abs(behindFront));
             vec3 film = 0.5 + 0.5 * cos(6.2832 * (filmPhase + vec3(0.0, 0.33, 0.67)));
             vec3 skyLight = uAmbient * skyO + uSunColor * (uSunIntensity * fSun * shadow * 0.35);
             col += film * skyLight * (uOilSheen * (0.35 + 0.65 * fresO));
@@ -2020,39 +2135,6 @@ void main() {
         }
         col += CatchLights(nO, Vo, fWorldPos, uOilCatchPower) * uOilCatchLight;
     } else if (isWater) {
-        // The wave on a shore, on the texel grid as every surface pattern is
-        Shore shore = Shore(0.0, 0.0, 0.0, 0.0, 0);
-        ShoreWave wave;
-        float shoreFoam = 0.0;
-        float behindFront = 0.0;
-        // The sheet stands on a wall, and lies on the top of one it washes over
-        bool onWall = uShoreSheet != 0 && fThrown < 0.5 && abs(fNormal.y) < 0.5;
-        if ((fNormal.y > 0.5 || onWall) && fThrown < 0.5) shore = ShoreAt(fWorldPos.xz);
-        float rise = fWorldPos.y - shore.level - 1.0;
-        if (uShoreSheet == 0 && abs(rise) > 0.7) shore.strength = 0.0;
-        if (shore.strength > 0.0) {
-            vec3 texel = (floor(fWorldPos * SnowTexels + 0.001) + 0.5) / SnowTexels;
-            Shore there = ShoreAt(texel.xz);
-            wave = ShoreWaveAt(there, texel.xz, 0.0);
-            vec2 pattern = texel.xz - ShoreOut(texel.xz) * wave.front;
-            float ragged = 0.16 * (ShoreNoise(texel.xz * 3.1) - 0.5);
-            if (onWall) {
-                float edge = ShoreSurface(there) + wave.climb * wave.up;
-                behindFront = edge - texel.y + ragged;
-                pattern = vec2(abs(fNormal.x) > 0.5 ? texel.z : texel.x, texel.y - edge);
-            } else if (rise > 0.7) {
-                behindFront = ShoreOver(there, wave, floor(fWorldPos.y)) + there.dist + ragged;
-            } else {
-                behindFront = there.dist - wave.front + ragged;
-                // Up a wall the front has left the surface, and its line with it
-                behindFront += 0.5 * (1.0 - there.spill) * smoothstep(0.0, 0.2, wave.up);
-            }
-            shoreFoam = ShoreFoam(there, wave, pattern, behindFront);
-        }
-        if (uShoreSheet != 0) {
-            if (fThrown > 0.5 ? distance((floor(fTexCoord * 5.0) + 0.5) / 5.0, vec2(0.5)) > 0.45 // a drop, five texels across
-                : shore.strength <= 0.0 || behindFront < 0.0 || wave.up < 0.01) discard;
-        }
         // A fraying fall: streaks of white water that run down faster than they fade, with ever more holes torn between
         // them the thinner the fall is. The holes are cut before any water is shaded.
         float white = 0.0;
@@ -2126,11 +2208,8 @@ void main() {
             nWup = normalize(vec3(nWup.x / nWup.y - rg.x, 1.0, nWup.z / nWup.y - rg.y));
         }
         // A wave's slope, toward the shore before its crest and away behind it
-        if (shore.strength > 0.0 && uShoreSheet == 0) {
-            float slope = (ShoreLift(wave, shore, shore.dist + 0.1) - ShoreLift(wave, shore, shore.dist - 0.1)) * 5.0;
-            vec2 rise = ShoreOut(fWorldPos.xz) * (slope * 1.6);
-            nWup = normalize(vec3(nWup.x / nWup.y - rise.x, 1.0, nWup.z / nWup.y - rise.y));
-        }
+        if (shore.strength > 0.0 && uShoreSheet == 0)
+            nWup = normalize(vec3(nWup.x / nWup.y - shoreRise.x, 1.0, nWup.z / nWup.y - shoreRise.y));
         nWup = normalize(nWup + vec3(wob1 * 0.09, 0.0, wob2 * 0.09));   // fine glitter on top of the swell
         vec2 tilt = nWup.xz / max(nWup.y, 0.2);
         vec3 nW;
@@ -2330,7 +2409,8 @@ void main() {
         // blossoms opening on a pool and running down with a fall.
         if (restoring) {
             col = mix(col, uRestoringColor * light, uRestoringLook.x);
-            vec3 ownLight = mix(uRestoringColor * 0.3, uRestoringLight, cover * cover) * uRestoringLook.y;
+            float lit = max(cover, shoreFoam);   // the front of a wave shines too
+            vec3 ownLight = mix(uRestoringColor * 0.3, uRestoringLight, lit * lit) * uRestoringLook.y;
             col += ownLight;
             emit += ownLight * uRestoringLook.z;
         }

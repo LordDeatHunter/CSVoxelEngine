@@ -22,6 +22,9 @@ internal sealed class ShoreSheetPass : IDisposable
     // Drops a block of wall can throw
     private const int DropsAWall = 4;
 
+    // Pieces a block's width of a thick sheet is cut into, whose corners the vertex stage raises into its round front
+    private const int ThickPieces = 4;
+
     private readonly GL _gl;
     private readonly RenderManager _owner;
     private readonly List<Vertex> _vertices = [];
@@ -99,9 +102,9 @@ internal sealed class ShoreSheetPass : IDisposable
         {
             var corner = new Vector3(tile.X, 0f, tile.Z) * ShoreSolver.Tile;
             foreach (var (column, level, fluid) in tile.Washed)
-                AddTop(corner + new Vector3(column / ShoreSolver.Tile, level + 1, column % ShoreSolver.Tile), LayerOf(fluid));
+                AddTop(corner + new Vector3(column / ShoreSolver.Tile, level + 1, column % ShoreSolver.Tile), fluid);
             foreach (var wall in tile.Walls)
-                AddWall(corner + new Vector3(wall.X, wall.Level, wall.Z), wall, LayerOf(wall.Fluid));
+                AddWall(corner + new Vector3(wall.X, wall.Level, wall.Z), wall);
         }
 
         _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
@@ -113,20 +116,54 @@ internal sealed class ShoreSheetPass : IDisposable
     private ushort LayerOf(byte fluid) => BlockType.ById[_owner.Shores.Field.Fluids.Profiles[fluid].Block].Top;
 
     // The sheet on the top of the cell under `corner`
-    private void AddTop(Vector3 corner, ushort layer) =>
-        AddQuad(corner + new Vector3(0f, ShoreConfig.SheetLiftBlocks, 0f), Vector3.UnitZ, Vector3.UnitX, Vector3.UnitY, layer,
+    private void AddTop(Vector3 corner, byte fluid) =>
+        AddSheet(corner + new Vector3(0f, ShoreConfig.SheetLiftBlocks, 0f), Vector3.UnitZ, Vector3.UnitX, Vector3.UnitY, fluid,
             _owner.LightAt(corner + new Vector3(0.5f)));
 
+    // A quad for a film, a grid of them for a thick sheet. One that `endsThin` has no thickness at its far end, where it meets
+    // the sheet on the wall's top. The red byte carries how much of its thickness a corner has
+    private void AddSheet(Vector3 corner, Vector3 u, Vector3 v, Vector3 normal, byte fluid, in EntityLightSample light,
+        bool endsThin = false)
+    {
+        var layer = LayerOf(fluid);
+        if (_owner.Shores.Field.Fluids.Profiles[fluid].Profile.Thickness <= 0f)
+        {
+            AddQuad(corner, u, v, normal, layer, light);
+            return;
+        }
+
+        var rows = (int)MathF.Ceiling(v.Length() * ThickPieces);
+        var first = (uint)_vertices.Count;
+        for (var row = 0; row <= rows; row++)
+        for (var i = 0; i <= ThickPieces; i++)
+        {
+            float a = i / (float)ThickPieces, b = row / (float)rows;
+            var red = (byte)(endsThin && row == rows ? 0 : 255);
+            _vertices.Add(new Vertex(corner - _origin + u * a + v * b, red, 255, 255, Vertex.FluidAlpha, new Vector2(a, b), layer,
+                light.Sun, light.Block, normal, tint: light.Tint));
+        }
+
+        const uint across = ThickPieces + 1;
+        for (var row = 0u; row < rows; row++)
+        for (var i = 0u; i < ThickPieces; i++)
+        {
+            var at = first + row * across + i;
+            _indices.AddRange([at, at + 1, at + across + 1, at, at + across + 1, at + across]);
+        }
+    }
+
     // The sheet up a wall from under the surface, the one on its top, and its drops. `cell` is the corner of the fluid's cell
-    private void AddWall(Vector3 cell, in ShoreWall wall, ushort layer)
+    private void AddWall(Vector3 cell, in ShoreWall wall)
     {
         var way = new Vector3(wall.WayX, 0f, wall.WayZ);
         var along = new Vector3(MathF.Abs(way.Z), 0f, MathF.Abs(way.X));
         var foot = cell + Vector3.Max(way, Vector3.Zero) - way * ShoreConfig.SheetLiftBlocks;
         var light = _owner.LightAt(cell + new Vector3(0.5f, 1.5f, 0.5f));
         var bottom = foot + new Vector3(0f, 0.6f, 0f);
-        AddQuad(bottom, along, new Vector3(0f, wall.IsLow ? 1.4f + ShoreConfig.SheetLiftBlocks : 2.4f, 0f), -way, layer, light);
-        if (wall.HasTop) AddTop(cell + way + new Vector3(0f, 2f, 0f), layer);
+        AddSheet(bottom, along, new Vector3(0f, wall.IsLow ? 1.4f + ShoreConfig.SheetLiftBlocks : 2.4f, 0f), -way, wall.Fluid, light,
+            endsThin: wall.IsLow);
+        if (wall.HasTop) AddTop(cell + way + new Vector3(0f, 2f, 0f), wall.Fluid);
+        var layer = LayerOf(wall.Fluid);
         for (var i = 0; i < DropsAWall; i++)
         {
             var at = foot + along * ((i + 0.5f) / DropsAWall) + Vector3.UnitY;
