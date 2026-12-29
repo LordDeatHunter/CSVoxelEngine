@@ -6,11 +6,11 @@
   "site": true,
   "count": 1,
   "ingredients": [
-    { "item": "block/workbench", "count": 1, "shows": ["mill_beam"] },
-    { "item": "item/steel_gear", "count": 24, "shows": ["machine_pinions"] },
-    { "item": "item/steel_spring", "count": 32, "shows": ["bloomery_band"] },
-    { "item": "item/copper_wire", "count": 128, "shows": ["alloy_band"] },
-    { "item": "block/shaft", "count": 2, "shows": ["kiln_soot"] },
-    { "item": "item/steel_plate", "count": 144, "shows": ["boiler_plating", "mill_steel"] }
+    { "item": "block/workbench", "count": 1 },
+    { "item": "item/steel_gear", "count": 24 },
+    { "item": "item/steel_spring", "count": 32 },
+    { "item": "item/copper_wire", "count": 128 },
+    { "item": "block/shaft", "count": 2 },
+    { "item": "item/steel_plate", "count": 144 }
   ]
 }

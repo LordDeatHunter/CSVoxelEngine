@@ -522,13 +522,13 @@ internal static class RecipeLoader
                     throw new InvalidOperationException(
                         $"Recipe '{path}' names tag '{ingredient.Tag}', which has no loaded members.");
                 ingredients.Add(new CraftingRecipe.Ingredient(0, count, ingredient.Tag,
-                    members.OrderBy(id => id).ToArray(), wear) { Shows = ingredient.Shows });
+                    members.OrderBy(id => id).ToArray(), wear));
                 continue;
             }
             if (ingredient.Item == null || !ContentFiles.TryResolve(ingredient.Item, out var id))
                 throw new InvalidOperationException(
                     $"Recipe '{path}' names ingredient '{ingredient.Item}', which is not a registered block or item.");
-            ingredients.Add(new CraftingRecipe.Ingredient(id, count, Wear: wear) { Shows = ingredient.Shows });
+            ingredients.Add(new CraftingRecipe.Ingredient(id, count, Wear: wear));
         }
         if (ingredients.TrueForAll(i => i.IsTool))
             throw new InvalidOperationException($"Recipe '{path}' has no ingredients.");
@@ -556,17 +556,6 @@ internal static class RecipeLoader
         // A hand holds one thing to choose
         if (ingredients.Count(i => i.HasAlternatives) > 1)
             throw new InvalidOperationException($"Recipe '{path}' is built at a site; only one of its ingredients may leave a choice.");
-    }
-
-    /// <summary>Refuses a site recipe that shows an ingredient as a texture the model of what it builds does not have; run
-    /// once the models are baked.</summary>
-    internal static void ValidateShown(IEnumerable<CraftingRecipe> recipes)
-    {
-        foreach (var recipe in recipes.Where(r => r.BuiltAtSite))
-        foreach (var shown in recipe.Ingredients.SelectMany(i => i.Shows ?? []))
-            if (!Array.Exists(BlockType.ById[recipe.ResultId]!.BakedModel!.Quads, q => TextureAtlas.TileNames[q.Tile] == shown))
-                throw new InvalidOperationException(
-                    $"Recipe '{recipe.Name}' shows an ingredient as texture '{shown}', which is not on the model of what it builds.");
     }
 
     /// <summary>Refuses two site recipes for one block: a site is known by what it builds.</summary>

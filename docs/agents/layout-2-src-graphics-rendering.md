@@ -1165,7 +1165,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Geometry/                # CPU-side geometry for draws: the chunk geometry pools and their allocator, the indirect draw
                                #   batch, the entity instance ring and batch, the mesh list pool, the block pop
         GhostBlockGeometry.cs  # GL-free mesh of the blocks a shown structure still wants, by the chunk mesher (CellBatchMesher)
-        SitePartGeometry.cs    # GL-free cut of a machine's model into the parts in and still missing (SiteLook), by texture or slice
+        SitePartGeometry.cs    # GL-free cut of a machine's model into the what is in and still missing (SiteLook), at the height reached
         BlockPopGeometry.cs    # GL-free mining and placement pop: the cell's own chunk geometry (CellMesher) grown about its
                                #   bounds and hitboxes (a two-cell block's other half with it), rebuilt each frame; CanPop (not a quern, multiblock, fluid, or a stack being placed)
         ChunkDrawBatch.cs      # persistent-mapped 3-slot ring of DrawElementsIndirectCommands +
@@ -1206,7 +1206,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
           GhostPass.cs         # the shown structure's outlined cells, after the translucent pass
           ScanGlowPass.cs      # the shimmer over a block the open codex has not studied yet, on the whole object
           GhostBlocks.cs       # its missing blocks as one translucent mesh, built on a worker, after the clouds
-          GhostSweeps.cs       # the two sweeps (depth, then color) every see-through ghost of blocks is drawn with
+          GhostSweeps.cs       # the two sweeps (depth, then color) every see-through ghost of blocks is drawn with (GhostSweepStyle: pale, or a site's blue)
         BookMenuRenderer.cs    # draws the open book (BookMenuView at BookMenuLayout): aspects, study, spells, the guide's pages
         IconCapture.cs         # renders one item, block or mob icon into pixels inside a UI pass (32x32, or DevStudio's portraits)
         BlockFireRenderer.cs   # draws every burning block as one batch (char on its faces, flame sheets off them) from each

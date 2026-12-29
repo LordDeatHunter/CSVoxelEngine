@@ -17,7 +17,7 @@ namespace VoxelEngine.Rendering.Actors;
 
 /// <summary>
 /// The big machines being built (<see cref="BuildingSite"/>) and the ghost of one about to be set down
-/// (<see cref="SiteGhost"/>): the parts that are in as an entity draw of the station pass, the missing ones see-through
+/// (<see cref="SiteGhost"/>): the parts that are in as an entity draw of the station pass, what is still missing see-through
 /// after the clouds (<see cref="GhostSweeps"/>). The site looked at shows its part with a choice as the one in hand, before
 /// it is put in. Each look is meshed once (<see cref="SitePartGeometry"/>). Render thread only.
 /// </summary>
@@ -68,7 +68,7 @@ internal sealed class BuildingSitePass(GL gl, RenderManager owner) : IDisposable
             if (MeshesOf(look).Missing is not { } mesh) continue;
             var light = owner.LightAt(at + new Vector3(0.5f));
             if (light.Block < HudConfig.GhostBlockLightFloor) light = new EntityLightSample(light.Sun, HudConfig.GhostBlockLightFloor, light.Tint);
-            GhostSweeps.Draw(gl, owner, mesh, Matrix4x4.CreateTranslation(at + new Vector3(0.5f)), viewProj, light);
+            GhostSweeps.Draw(gl, owner, mesh, Matrix4x4.CreateTranslation(at + new Vector3(0.5f)), viewProj, light, GhostSweepStyle.Unbuilt);
         }
     }
 
@@ -76,18 +76,21 @@ internal sealed class BuildingSitePass(GL gl, RenderManager owner) : IDisposable
     private static SiteLook LookOf(BuildingSite site, byte state, Inventory? holder)
     {
         var parts = site.Recipe.Ingredients;
-        var filled = 0u;
+        var (units, choiceUnits) = (0, 0);
         ushort choice = 0;
         for (var i = 0; i < parts.Length; i++)
         {
-            if (site.IsFilled(i)) filled |= 1u << i;
-            if (!parts[i].HasAlternatives) continue;
-            choice = site.MemberIn(i);
-            if (holder == null || SiteFill.HeldMember(holder, parts[i]) is not (not 0 and var held) || held == choice) continue;
-            choice = held;
-            filled &= ~(1u << i);
+            var isIn = Math.Min(site.CountIn(i), parts[i].Count);
+            if (parts[i].HasAlternatives)
+            {
+                choice = site.MemberIn(i);
+                if (holder != null && SiteFill.HeldMember(holder, parts[i]) is not 0 and var held && held != choice)
+                    (choice, isIn) = (held, 0);
+                choiceUnits = isIn;
+            }
+            units += isIn;
         }
-        return new SiteLook(site.Recipe, state, filled, choice);
+        return new SiteLook(site.Recipe, state, units, choice, choiceUnits);
     }
 
     private (Mesh? Solid, Mesh? Missing) MeshesOf(in SiteLook look)

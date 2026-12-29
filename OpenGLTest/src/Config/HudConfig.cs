@@ -46,6 +46,12 @@ public static class HudConfig
     /// <summary>The pale color mixed over them, sRGB.</summary>
     public static readonly Vector3 GhostBlockColor = new(0.72f, 0.86f, 1f);
 
+    /// <summary>The same three for what a building site still lacks: far more of one strong color, so it is plainly not
+    /// there yet beside the solid part, on grass, sand and snow alike.</summary>
+    public const float UnbuiltOpacity = 0.55f;
+    public const float UnbuiltOwnLight = 0.65f;
+    public static readonly Vector3 UnbuiltColor = new(0.1f, 0.5f, 1f);
+
     // Per-second rate the loading screen's shown bar eases toward the real load progress (MathUtils.Damp).
     public const float LoadingProgressDampRate = 6f;
     // Per-second rate the hearts, the boss bar and the mana bar ease toward their real values (MathUtils.Damp).
