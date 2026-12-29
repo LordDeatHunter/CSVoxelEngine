@@ -22,6 +22,9 @@
     <ItemGroup>
         <!-- Capped at the core count; a fixed count also keeps the runtime from starting at one heap and adapting -->
         <RuntimeHostConfigurationOption Include="System.GC.HeapCount" Value="8" />
+        <!-- Bytes each heap allocates before a collection. Uncapped, the budget grew to about 1 GB over the eight heaps, and
+             the one collection that followed stopped every thread for 40 to 180 ms (plans/PERF.md, F96). -->
+        <RuntimeHostConfigurationOption Include="System.GC.Gen0MaxBudget" Value="4194304" />
     </ItemGroup>
     <ItemGroup>
         <!-- The test project drives internal seams (GenerateMeshData(greedy), BakesGreedy, TiledUv) -->

@@ -69,9 +69,6 @@ So the GPU is what is left, and most of it is `worldPass` (1.1 ms), then `shadow
 - [ ] **`F95` A fell remeshes up to 8 chunks on the main thread** - P2, S. `FellRemesh` rebuilds `TreeFellSyncRemeshChunks` chunks at once
   when the falling tree's mesh is in, so the standing tree goes in the same frame its copy appears. **Hook:** queue them on the workers and
   show the copy once `Chunk.ShownEdits` has caught up, as `FallingCubeShow` does for a falling cube.
-- [ ] **`F96` One 35-40 ms collection every 10-20 s** - P2, M. **Measured** (2026-12-26, RTX 3070, release publish, `gravel-cascade`): one
-  such frame in most plays, standing still or not, with or without a collapse. It is the price F91 names. **Hook:** find what
-  survives into the older generations (`dotnet-gcdump` on a settled world) before touching GC settings again.
 - [ ] **`F97` The first block broken after launch** - P3, S. 8-14 ms in `breaking` on a release publish, 2-3 ms for every later one: first
   use of code and assets. The first frame that aims at a block is the same kind: 17-22 ms, `selectPass` 9-10 and `uiPass` 6-7 of it (2026-12-27, every run). **Hook:** warm the break path while the world loads.
 
@@ -741,6 +738,13 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   per split. `SampleShadow` returns early where the skylight is 0, which every use of it is weighted by. Settled 2.69 to 2.63 ms (-0.064
   ±0.024), GPU `worldPass` -0.071 settled, -0.077 flying (both beyond noise) and -0.10 ±0.12 in caves. Checked on the GPU: every level read
   back and compared with `HizPyramid.Build` over the same depth, no texel off by more than one 24-bit step.
+
+- **A capped gen0 budget (F96)** (2026-12-29, T1000 Max-Q laptop, i7-10750H, .NET 10.0.12, a saved world, walking then flying, 36 s):
+  uncapped, gen0 grew to about 1 GB over F91's eight heaps before each collection, which then stopped every thread to copy 110-255 MB of
+  survivors. `System.GC.Gen0MaxBudget` 4 MB a heap collects 32 MB at a time: longest pause during play 87 and 90 ms to 11 and 11 ms (2 runs
+  each; up to 183 ms seen uncapped), frames over 50 ms 2 and 2 to 0 and 0, mean and p99 within the runs' spread. **Price**: 4-6 collections
+  before, 69-77 after, about 0.3 s of pauses in all against 0.13. 16 MB a heap still paused 29 ms; `GCgen0size` only raises the floor and
+  changed nothing; the workstation GC paused 12 ms at most but collects ten times a second and has F91's one lock.
 
 - **Eight GC heaps instead of one (F91)** (2026-12-22, i5-12600KF and RTX 3070, .NET 10.0.5, 2 rounds): random 4-16 ms waits of the main
   thread while streaming, with 0.1 ms of CPU used, no GC pause and no `Monitor` contention, were the workstation GC's one allocation lock,
