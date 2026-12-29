@@ -6,9 +6,8 @@ using VoxelEngine.UI.Widgets;
 namespace VoxelEngine.UI.Steps;
 
 /// <summary>
-/// GL-free geometry of the steps popup in canvas units. It lies over the inventory list, so the crafting list and the [?]
-/// that opened it stay in reach: a title, then one box per step, as tall as they need up to the panel's height, where they
-/// scroll. The draw and the clicks read this one definition.
+/// GL-free geometry of the steps popup in canvas units. It covers the inventory list, frame on frame, so the crafting
+/// list and the [?] that opened it stay in reach: a title, then one box per step, scrolled when they do not fit. The draw and the clicks read this one definition.
 /// </summary>
 public readonly record struct RecipeStepsLayout(Vector2 Screen, int Rows)
 {
@@ -27,18 +26,8 @@ public readonly record struct RecipeStepsLayout(Vector2 Screen, int Rows)
     public float Height => Rows * RowPitch;
 
     /// <summary>The popup.</summary>
-    public UiRect Panel
-    {
-        get
-        {
-            var most = InventoryPanelLayout.PanelHeight(Screen);
-            var outer = UiRect.FromTopLeft(new Vector2(InventoryPanelLayout.PanelLeft, InventoryPanelLayout.PanelTop),
-                new Vector2(InventoryPanelLayout.PanelWidth(Screen), most));
-            var around = most - PanelFrameLayout.Standard(outer).Content.Size.Y;
-            return UiRect.FromTopLeft(new Vector2(outer.Left, outer.Top),
-                new Vector2(outer.Size.X, MathF.Min(most, around + TitleHeight + Height)));
-        }
-    }
+    public UiRect Panel => UiRect.FromTopLeft(new Vector2(InventoryPanelLayout.PanelLeft, InventoryPanelLayout.PanelTop),
+        new Vector2(InventoryPanelLayout.PanelWidth(Screen), InventoryPanelLayout.PanelHeight(Screen)));
 
     private UiRect Content => PanelFrameLayout.Standard(Panel).Content;
 

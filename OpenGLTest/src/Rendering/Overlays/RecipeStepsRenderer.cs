@@ -101,6 +101,7 @@ internal sealed class RecipeStepsRenderer(GL gl, UIRenderer ui)
         {
             var flip = RecipeStepsLayout.Flip(box);
             ui.Bevel.InlineButton(flip, SlotBorderColor);
+            using var _ = ui.UseFont(UiFont.Body);
             var label = ui.FitLine($"{step.Ways.Count} WAYS", ui.CountScale, flip.Size.X - 2f * Space.Sm);
             ui.DrawTextMiddle(label.Text, flip.Center, label.Scale, AccentAmber);
         }
