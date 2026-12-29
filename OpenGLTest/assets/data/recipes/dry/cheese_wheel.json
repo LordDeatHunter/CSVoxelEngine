@@ -1,0 +1,8 @@
+{
+  // A soft cheese ripens into a wheel: too heavy for a branch rack.
+  "input": "block/fresh_cheese",
+  "result": "block/cheese_wheel",
+  "seconds": 240,
+  "weight": 4,
+  "catalyst": { "item": "item/salt", "count": 6 }
+}

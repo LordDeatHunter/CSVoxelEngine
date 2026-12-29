@@ -32,7 +32,7 @@ Add `assets/data/recipes/<result>.json`:
 { "result": "block/example_stone", "count": 4, "ingredients": [{ "item": "block/stone", "count": 4 }] }
 ```
 
-Every station's recipes (cook, bake, crush, melt, cast, alloy, forge, quench, shape, scrape, cut, saw, wash) live in their own subfolder; see [Content schemas](/dev/content-schemas).
+Every station's recipes (cook, bake, crush, melt, cast, alloy, forge, quench, shape, scrape, dry, cut, saw, wash) live in their own subfolder; see [Content schemas](/dev/content-schemas).
 
 ## A new mob
 

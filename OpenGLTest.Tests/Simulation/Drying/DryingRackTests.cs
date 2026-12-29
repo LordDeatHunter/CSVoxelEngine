@@ -18,12 +18,12 @@ public sealed class DryingRackTests
 
     private static readonly Vector3 Cell = new(4, 2, 4);
 
-    private static BlockType RackBlock => BlockType.Types.Values.First(b => b.Drying != null);
+    private static BlockType RackBlock => BlockType.Types.Values.Where(b => b.Drying != null).MaxBy(b => b.Drying!.Capacity)!;
 
     private static DryingProfile Profile => RackBlock.Drying!;
 
     // A kind that takes a catalyst, more than one a piece and more than one piece a rack
-    private static DryingRecipe Salted => Profile.Recipes.First(r => r is { CatalystCount: > 1, Fits: > 1 });
+    private static DryingRecipe Salted => Profile.Recipes.First(r => r.CatalystCount > 1 && Profile.FitsOf(r) > 1);
 
     private static DryingRecipe Plain => Profile.Recipes.First(r => r.CatalystCount == 0);
 
@@ -52,8 +52,23 @@ public sealed class DryingRackTests
         var racks = Ready();
         Put(racks, Salted.InputId);
         Assert.False(racks.TryUse(Cell, Plain.InputId, out _));
-        Put(racks, Salted.InputId, Salted.Fits - 1);
+        Put(racks, Salted.InputId, Profile.FitsOf(Salted) - 1);
         Assert.False(racks.TryUse(Cell, Salted.InputId, out _));
+    }
+
+    [Fact]
+    public void EveryRackBearsItsCapacityAndRefusesWhatIsTooHeavyForIt()
+    {
+        foreach (var rack in BlockType.Types.Values.Where(b => b.Drying != null))
+            foreach (var recipe in Profile.Recipes)
+            {
+                var racks = new DryingRackManager();
+                Assert.True(racks.Ensure(Cell, rack.Id));
+                var hung = 0;
+                while (racks.TryUse(Cell, recipe.InputId, out var use) && use.Consume) hung++;
+                Assert.True(hung * recipe.Weight <= rack.Drying!.Capacity);
+                Assert.True((hung + 1) * recipe.Weight > rack.Drying.Capacity);
+            }
     }
 
     [Fact]

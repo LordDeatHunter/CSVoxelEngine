@@ -3646,7 +3646,7 @@ public sealed class GameServerTests : IDisposable
         SetCell(cell + Vector3.UnitZ, ContentRegistry.RequireBlock("item_pipe").Id);
         SetCell(cell + 2 * Vector3.UnitZ, ContentRegistry.RequireBlock("wooden_chest").Id);
         Assert.True(_world.Interactions.TryTrackWorkStationAt(cell, out var profile));
-        var recipe = ContentRegistry.WorkRecipes.First(r => r.Station == anvil.WorkStation!.Recipes && r.CollectWithId == 0
+        var recipe = ContentRegistry.WorkRecipes.First(r => r.Station == anvil.WorkStation!.Recipes
                                                             && !Inventory.IsInstanceKind(r.ResultId));
         for (var i = 0; i < recipe.InputCount; i++)
             Assert.True(_world.Smithing.WorkStations.TryStack(cell, recipe.TakenId));

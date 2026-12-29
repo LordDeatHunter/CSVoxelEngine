@@ -282,7 +282,7 @@ public sealed class ProgressionReachabilityTests
                 var station = blocks.Where(t => t.WorkStation?.Recipes == recipe.Station)
                     .Select(t => Max(Z(t.Id), t.WorkStation!.ToolTag is { } tag ? AnyOf(ContentRegistry.Tags[tag]) : 0))
                     .DefaultIfEmpty(Unreached).Min();
-                var at = Max(station, Z(recipe.InputId), Z(recipe.ExtraId), Z(recipe.CollectWithId));
+                var at = Max(station, Z(recipe.InputId), Z(recipe.ExtraId));
                 grew |= Offer(recipe.ResultId, at);
                 if (recipe.ByproductId != 0) grew |= Offer(recipe.ByproductId, at);
             }

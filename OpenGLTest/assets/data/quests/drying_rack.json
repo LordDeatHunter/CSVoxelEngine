@@ -1,0 +1,11 @@
+{
+  "title": "Hung Out to Dry",
+  "description": "A knife scrapes a hide clean on the beam. Tie branches and a rope into a drying rack for it and set it under the open sky.",
+  "icon": "branch_drying_rack",
+  "page": "metalworks",
+  "pos": [10, 12.5],
+  "parents": ["fleshing_beam"],
+  "requirements": [
+    { "type": "craft", "item": "branch_drying_rack" }
+  ]
+}

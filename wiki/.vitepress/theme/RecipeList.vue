@@ -7,7 +7,7 @@ import RecipeCard from './RecipeCard.vue'
 const props = defineProps<{ recipes: string | { kind: string; id: string }[] }>()
 
 const LABELS: Record<string, string> = {
-  craft: 'Crafting', cook: 'Campfire', crush: 'Quern', bake: 'Kiln bake chamber', dry_burn: 'Coke oven', melt: 'Kiln', cast: 'Casting',
+  craft: 'Crafting', cook: 'Campfire', crush: 'Quern', bake: 'Kiln bake chamber', dry_burn: 'Coke oven', dry: 'Drying rack', melt: 'Kiln', cast: 'Casting',
   alloy: 'Alloy furnace', carburize: 'Carburizing', forge: 'Anvil', quench: 'Wetting'
 }
 // Groups at most this big start open; a longer one starts collapsed.

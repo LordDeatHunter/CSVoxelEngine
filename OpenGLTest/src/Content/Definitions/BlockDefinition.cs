@@ -820,14 +820,15 @@ public sealed class BlockDefinition
         public int? Tier { get; set; }
     }
 
-    /// <summary>The <c>"drying"</c> object: <c>{"dries": [{"input": "item/tea_leaves", "result": "item/dried_tea",
-    /// "seconds": 90, "fits": 6}], "hangs": [{"size": 0.44, "pegs": [[4, 13, 4, 0], ...]}]}</c>.</summary>
+    /// <summary>The <c>"drying"</c> object: <c>{"capacity": 6, "hangs": [{"size": 0.44, "pegs": [[4, 13, 4, 0], ...]}]}</c>.
+    /// What it dries is in <c>recipes/dry</c>.</summary>
     public sealed class DryingDefinition
     {
-        /// <summary>What the rack dries; required, at least one.</summary>
-        public List<DriesDefinition>? Dries { get; set; }
+        /// <summary>The most weight it bears at once, 1..16; required. A piece weighs what its recipe says.</summary>
+        public int? Capacity { get; set; }
 
-        /// <summary>How its loads hang, one entry for each <c>fits</c> the recipes name; required.</summary>
+        /// <summary>How its loads hang, one entry for each number of pieces that fills it (the capacity over a recipe's
+        /// weight); required.</summary>
         public List<DryingHangDefinition>? Hangs { get; set; }
 
         /// <summary>The block the crumbs of catalyst on a piece are made of; optional.</summary>
@@ -844,35 +845,6 @@ public sealed class BlockDefinition
         /// and the turn in degrees: what a sprite's stem is tied to, or the floor a block stands on. They fill in this order,
         /// 1..16 pegs; required.</summary>
         public float[][]? Pegs { get; set; }
-    }
-
-    /// <summary>One entry of <c>drying.dries</c>.</summary>
-    public sealed class DriesDefinition
-    {
-        /// <summary>The item or block hung up; required, not another entry's.</summary>
-        public string? Input { get; set; }
-
-        /// <summary>What it dries into, one for one; required.</summary>
-        public string? Result { get; set; }
-
-        /// <summary>Seconds it hangs in the open until it is dry; required, above 0.</summary>
-        public float? Seconds { get; set; }
-
-        /// <summary>How many fit on the rack; required, the peg count of one of the <c>hangs</c>.</summary>
-        public int? Fits { get; set; }
-
-        /// <summary>What each piece takes before it starts; optional.</summary>
-        public CatalystDefinition? Catalyst { get; set; }
-    }
-
-    /// <summary>The <c>catalyst</c> of a <c>drying.dries</c> entry.</summary>
-    public sealed class CatalystDefinition
-    {
-        /// <summary>The item rubbed in, one a right-click; required.</summary>
-        public string? Item { get; set; }
-
-        /// <summary>How many each piece takes, 1..255; required.</summary>
-        public int? Count { get; set; }
     }
 
     /// <summary>The <c>"tanning"</c> object: <c>{"input": "item/salted_hide", "result": "item/leather", "count": 2,

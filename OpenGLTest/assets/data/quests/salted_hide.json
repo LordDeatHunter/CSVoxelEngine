@@ -1,10 +1,10 @@
 {
   "title": "Scraped and Salted",
-  "description": "A scraped hide waits on the beam until you right-click it with salt, one salt a hide.",
+  "description": "Hang a scraped hide on the rack and right-click it with salt, one salt a hide. It dries while no roof or rain is over it.",
   "icon": "item/salted_hide",
   "page": "metalworks",
-  "pos": [10, 12.5],
-  "parents": ["fleshing_beam", "salt"],
+  "pos": [12, 12.5],
+  "parents": ["drying_rack", "salt"],
   "requirements": [
     { "type": "obtain", "item": "item/salted_hide", "count": 2 }
   ]

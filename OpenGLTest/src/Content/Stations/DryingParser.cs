@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
@@ -9,11 +8,12 @@ using VoxelEngine.Content.Shapes;
 namespace VoxelEngine.Content.Stations;
 
 /// <summary>Parses a block's <c>drying</c> object into a <see cref="DryingProfile"/>, refusing a bad field naming the
-/// file: a rack is a plain model block with a horizontal facing, its items must resolve, its seconds are positive, and every
-/// recipe's <c>fits</c> has the one <c>hangs</c> entry with so many pegs, 1..<see cref="MaxPegs"/> of them inside its cell.</summary>
+/// file: a rack is a plain model block with a horizontal facing, it bears 1..<see cref="MaxPegs"/>, and no two of its
+/// <c>hangs</c> have as many pegs, 1..<see cref="MaxPegs"/> of them inside its cell. What it dries is linked later
+/// (<see cref="Recipes.DryingLoader"/>).</summary>
 internal static class DryingParser
 {
-    /// <summary>The most pegs a rack may have.</summary>
+    /// <summary>The most pegs a rack may have, and the most weight it may bear.</summary>
     internal const int MaxPegs = 16;
 
     internal static DryingProfile? Parse(BlockDefinition definition, BlockRenderer renderer, bool horizontalFacing, string path)
@@ -23,18 +23,14 @@ internal static class DryingParser
             throw new InvalidOperationException($"Block '{path}' declares drying; a drying rack is a plain model block with a horizontal facing.");
 
         var hangs = (drying.Hangs ?? []).Select(h => ParseHang(h, path)).OrderBy(h => h.Count).ToArray();
-        var recipes = new List<DryingRecipe>();
-        foreach (var dries in drying.Dries ?? [])
-        {
-            var recipe = ParseRecipe(dries, path);
-            if (recipes.Any(r => r.InputId == recipe.InputId))
-                throw new InvalidOperationException($"Block '{path}' dries '{dries.Input}' twice.");
-            if (hangs.Count(h => h.Count == recipe.Fits) != 1)
-                throw new InvalidOperationException($"Block '{path}' fits {recipe.Fits} of '{dries.Input}'; expected one drying hang with so many pegs.");
-            recipes.Add(recipe);
-        }
-        if (recipes.Count == 0) throw new InvalidOperationException($"Block '{path}' has a drying object that dries nothing.");
-        return new DryingProfile(recipes, hangs, drying.Crust == null ? (ushort)0 : RequireItem(drying.Crust, "crust", path));
+        if (drying.Capacity is not (>= 1 and <= MaxPegs))
+            throw new InvalidOperationException($"Block '{path}' has drying capacity {drying.Capacity}; expected 1..{MaxPegs}.");
+        if (hangs.Length == 0 || hangs.DistinctBy(h => h.Count).Count() != hangs.Length)
+            throw new InvalidOperationException($"Block '{path}' needs drying hangs, no two of them with as many pegs.");
+        if (drying.Crust == null) return new DryingProfile(drying.Capacity.Value, hangs, 0);
+        return ContentFiles.TryResolve(drying.Crust, out var crust)
+            ? new DryingProfile(drying.Capacity.Value, hangs, crust)
+            : throw new InvalidOperationException($"Block '{path}' names drying crust '{drying.Crust}', which is not a registered block or item.");
     }
 
     private static DryingHang ParseHang(BlockDefinition.DryingHangDefinition hang, string path)
@@ -49,23 +45,4 @@ internal static class DryingParser
             pegs.Select(p => HorizontalFacing.RotatePoint(new Vector3(p[0], p[1], p[2]) / 16f, facing, 1f)).ToArray()).ToArray();
         return new DryingHang(size, turned, pegs.Select(p => float.DegreesToRadians(p[3])).ToArray());
     }
-
-    private static DryingRecipe ParseRecipe(BlockDefinition.DriesDefinition dries, string path)
-    {
-        var input = RequireItem(dries.Input, "input", path);
-        if (dries.Seconds is not { } seconds || !float.IsFinite(seconds) || seconds <= 0f)
-            throw new InvalidOperationException($"Block '{path}' dries '{dries.Input}' in {dries.Seconds} seconds; expected above 0.");
-        if (dries.Fits is not { } fits)
-            throw new InvalidOperationException($"Block '{path}' does not say how many of '{dries.Input}' fit on it (fits).");
-        var result = RequireItem(dries.Result, "result", path);
-        if (dries.Catalyst is not { } catalyst) return new DryingRecipe(input, result, seconds, fits, 0, 0);
-        if (catalyst.Count is not (>= 1 and <= byte.MaxValue))
-            throw new InvalidOperationException($"Block '{path}' dries '{dries.Input}' with {catalyst.Count} of a catalyst; expected 1..{byte.MaxValue}.");
-        return new DryingRecipe(input, result, seconds, fits, RequireItem(catalyst.Item, "catalyst", path), (byte)catalyst.Count);
-    }
-
-    private static ushort RequireItem(string? name, string field, string path) =>
-        name != null && ContentFiles.TryResolve(name, out var id)
-            ? id
-            : throw new InvalidOperationException($"Block '{path}' names drying {field} '{name}', which is not a registered block or item.");
 }

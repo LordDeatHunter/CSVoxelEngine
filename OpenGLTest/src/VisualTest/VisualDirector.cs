@@ -1098,7 +1098,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
               ?? throw new InvalidOperationException($"Step {_step + 1} hangs '{step.Metal}' on '{step.Block}', which does not dry it.");
         var salt = step.Ore;
         Array.Clear(state.Pegs);
-        for (var i = 0; i < Math.Min(step.Count, recipe.Fits); i++)
+        for (var i = 0; i < Math.Min(step.Count, profile.FitsOf(recipe)); i++)
         {
             var dry = i < step.Fuel;
             var rubbed = dry ? recipe.CatalystCount : Math.Min(salt, recipe.CatalystCount);

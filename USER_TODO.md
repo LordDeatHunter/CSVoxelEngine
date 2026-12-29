@@ -257,7 +257,7 @@ transparency around the shape.
 - [ ] **Lost Garden mob sounds** — sfxer patches `statue_wake`, `statue_step`, `statue_slam`, `thornling_burst`, `thornling_leap`, `spitter_spit`, `spitter_shut`, `boar_paw`, `moss_boar_bellow` (built on the `dire_boar_ambient` clips), `spore_shoot` and `spore_pop`. Hits and most deaths still use the shared `rock_mob_*`, `brush_*`, `hit_plant`/`break_plant` and `dire_boar_*` groups; the statue's swing and the boar's crash play `swoosh` and `land_stone`. Wanted: a wetter spit and a small shriek for the thornling.
 - [ ] **Player facial hair** — `models/player/beard/*.bbmodel` (embedded skins) and `models/player/beard/stubble.png` (a see-through paint in the body skin's layout), from `tools/generate-player-beards.py`. A replacement is painted in grays (160 is the chosen color), hangs its group `Head` at the player's pivot and what falls below the chin in a group `Beard` at (0, 22.6, -3.6), and leaves the mouth free.
 - [ ] **Rimesteel and centipede worn armor** — `models/armor/rimesteel_{cap,tunic,pants,boots,gloves}.bbmodel` and `models/armor/centipede_{cap,tunic,pants,boots,gloves}.bbmodel` (embedded 128 px skins), from `tools/generate-frost-centipede-armor.py`. A replacement keeps each slot's groups and the player's pivots. Then.
-- [ ] **Leather works** — `salt.png`, `salted_hide.png`, `leather.png`, `bark.png`, `blocks/ores/rock_salt.png`.
+- [ ] **Leather works** — `salt.png`, `scraped_hide.png` (the salted hide without its salt), `salted_hide.png`, `leather.png`, `bark.png`, `blocks/ores/rock_salt.png`.
 - [ ] **Bone** — `bone.png`.
 - [ ] **Duck drops** — `raw_duck.png`, `cooked_duck.png`.
 - [ ] **Hare and goat drops** — `raw_hare.png`, `cooked_hare.png`, `raw_goat.png`, `cooked_goat.png`.
@@ -375,7 +375,7 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator a
 - [ ] **Rimesteel ingot and climate HUD icons** — `items/metals/rimesteel_ingot.png` (yours now; every other rimesteel
   sprite takes its colors, so keep them in step) and `ui/climate_cold.png`, `ui/climate_heat.png` (the HUD gauge icons beside the hearts: a snowflake and
   a flame, 16x16 on transparency). Then.
-- [ ] **Centipede hide, leather and armor** — `items/mob_drops/centipede_hide.png`, `salted_centipede_hide.png`,
+- [ ] **Centipede hide, leather and armor** — `items/mob_drops/centipede_hide.png`, `scraped_centipede_hide.png`, `salted_centipede_hide.png`,
   `centipede_leather.png`, `centipede_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png`
   (the armor is the leather armor's outlines filled with overlapping
   arched plates and domes lit from the top left, spurs for legs; the leather is a folded piece with scale rows; the

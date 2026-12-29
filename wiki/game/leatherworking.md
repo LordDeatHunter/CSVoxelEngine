@@ -1,6 +1,6 @@
 # Leatherworking
 
-Leather is made from a hunted hide in four steps, each on its own station: **skin, scrape and salt, tan, cut**. None of
+Leather is made from a hunted hide in five steps: **skin, scrape, salt and dry, tan, cut**. None of
 it needs metal, so it runs alongside the early [metalworks](/game/metalworking); the bloomery's
 [bellows](/game/blocks/bellows) and the Codex Arcana both need leather.
 
@@ -13,21 +13,31 @@ The quest book ([P]) follows it under **Leatherworking** on its **Metal and leat
 [Deer](/game/mobs/deer) and [boars](/game/mobs/boar) drop a [raw hide](/game/items/hide); a
 [dire boar](/game/mobs/dire_boar) drops several. A raw hide is no use on its own: no crafting recipe takes it.
 
-## 2. Scrape and salt
+## 2. Scrape
 
-*Quests: A Keen Edge, Fleshing Beam, Salt of the Earth, Scraped and Salted*
+*Quests: A Keen Edge, Fleshing Beam*
 
 - Knap a [flint knife](/game/items/flint_knife) from a flint and a branch. A copper or obsidian dagger works as a knife
   too.
 - Build a [fleshing beam](/game/blocks/fleshing_beam) (an oak log and two oak planks).
-- Right-click raw hides onto the beam to stack them, then strike it with the knife: a few strokes scrape a hide.
-- A scraped hide stays on the beam until you right-click it with [salt](/game/items/salt), one salt a hide, and it comes
-  off as a [salted hide](/game/items/salted_hide).
+- Right-click raw hides onto the beam to stack them, then strike it with the knife: a few strokes and a
+  [scraped hide](/game/items/scraped_hide) pops off.
+
+## 3. Salt and dry
+
+*Quests: Hung Out to Dry, Salt of the Earth, Scraped and Salted*
+
+- Tie five branches and a rope into a [branch drying rack](/game/blocks/branch_drying_rack) and set it under the open sky.
+- Right-click the scraped hide onto it, then right-click it with one [salt](/game/items/salt). In three minutes without a roof or
+  rain over it, it dries into a [salted hide](/game/items/salted_hide).
+
+A rack holds one kind of thing at a time, as much as it can bear: a hide weighs 3, a raw meat 2, a tea leaf 1 and a soft cheese 4.
+The branch rack bears 3, so one hide. The [windcedar rack](/game/blocks/windcedar_drying_rack) of the sky islands bears 6.
 
 Salt comes from [rock salt](/game/blocks/rock_salt), which any pickaxe mines into one to three salt. It crusts bare stone
 where no soil grows: the deep sea floor, bare-rock crests and ravine walls. Early on, the sea floor is the closest.
 
-## 3. Tan
+## 4. Tan
 
 *Quests: Tannin, Into the Vat, Tanned*
 
@@ -39,7 +49,7 @@ where no soil grows: the deep sea floor, bare-rock crests and ravine walls. Earl
   (never losing progress) while it lacks water or bark, and every hide comes out as two [leather](/game/items/leather).
   Collect it with an empty hand.
 
-## 4. Cut
+## 5. Cut
 
 *Quests: Cutting Board, Leather Clad*
 
@@ -59,7 +69,7 @@ stack it, right-click it with the knife to pick a pattern, then strike it with t
 *Quest: Centipede Leather*
 
 The giant centipedes of the jungle's caves always leave one to three [centipede hides](/game/items/centipede_hide). They
-go through the same four steps: the beam scrapes one in more strokes, salt takes it off as a
+go through the same steps: the beam scrapes one in more strokes, a salted one dries in three and a half minutes into a
 [salted centipede hide](/game/items/salted_centipede_hide), and the vat tans a batch of them (one kind of hide per
 batch) on two pieces of bark a hide for twice as long, into two [centipede leather](/game/items/centipede_leather)
 each. The leather table cuts the centipede set from it:

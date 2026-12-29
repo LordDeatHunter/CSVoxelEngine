@@ -669,8 +669,8 @@ public sealed class StationSaveData
         /// <summary>How many of <see cref="Metal"/> are stacked.</summary>
         public int Count { get; set; }
 
-        /// <summary>The finished result waiting on the station for its collect item, by content name; absent when none
-        /// waits.</summary>
+        /// <summary>Only in older saves: scraped hides that waited on a beam for salt, by the salted hide's name. They
+        /// load as the raw hides they were.</summary>
         public string? Finished { get; set; }
 
         /// <summary>How many of <see cref="Finished"/> wait.</summary>

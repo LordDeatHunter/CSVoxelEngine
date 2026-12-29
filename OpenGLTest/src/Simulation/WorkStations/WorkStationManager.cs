@@ -26,8 +26,7 @@ public enum WorkHitKind
 }
 
 /// <summary>The outcome of <see cref="WorkStationManager.TryHit"/>; the ids and counts are only meaningful for
-/// <see cref="WorkHitKind.Finished"/>. <see cref="ResultCount"/> is what drops now: 0 when the result stays on the
-/// station waiting for its <see cref="WorkRecipe.CollectWithId"/>.</summary>
+/// <see cref="WorkHitKind.Finished"/>.</summary>
 public readonly record struct WorkHit(WorkHitKind Kind, ushort ResultId = 0, int ResultCount = 0,
     ushort ByproductId = 0, int ByproductCount = 0);
 
@@ -40,8 +39,7 @@ public readonly record struct WorkHit(WorkHitKind Kind, ushort ResultId = 0, int
 /// every <see cref="TryHit"/> counts, with a gap the tool sets between two hits (<see cref="State.CooldownLeft"/> runs
 /// down in <see cref="Update"/>, so the pace is judged by the simulation and not by a client's clock), and the hit that
 /// reaches the recipe's <see cref="WorkRecipe.Hits"/> takes its input off the stack and hands out its result and
-/// byproduct. A recipe with a <see cref="WorkRecipe.CollectWithId"/> keeps its result on the station instead (a scraped
-/// hide waits on the beam for salt) until <see cref="TryCollect"/>. A station whose profile keeps a
+/// byproduct. A station whose profile keeps a
 /// <see cref="WorkStationProfile.Pool"/> (the potter's table) treats its stack as a pool of one material: its list offers
 /// every recipe of its folder, a hit the pool cannot pay for is refused, the pick stays picked once made, and a result
 /// of its recipes put on it goes back into the pool at its cost (<see cref="TryReclaim"/>). Main thread only; saved with
@@ -51,9 +49,6 @@ public readonly record struct WorkHit(WorkHitKind Kind, ushort ResultId = 0, int
 /// </summary>
 public sealed class WorkStationManager
 {
-    /// <summary>The most finished results waiting on one station: the count rides the wire in a byte.</summary>
-    public const int FinishedCap = 64;
-
     /// <summary>Live state of one work station.</summary>
     public sealed class State
     {
@@ -86,17 +81,11 @@ public sealed class WorkStationManager
         /// <summary>Seconds until the next hit counts.</summary>
         public float CooldownLeft;
 
-        /// <summary>The finished result waiting for its collect item, 0 when none waits.</summary>
-        public ushort FinishedId;
-
-        /// <summary>How many of <see cref="FinishedId"/> wait on the station.</summary>
-        public int FinishedCount;
-
         /// <summary>The recipe folder of the station's block, or null when the block is no work station.</summary>
         public string? Station => BlockType.ById[BlockId]?.WorkStation?.Recipes;
 
         /// <summary>Whether nothing lies on the station.</summary>
-        public bool IsEmpty => InputCount == 0 && ExtraCount == 0 && FinishedCount == 0;
+        public bool IsEmpty => InputCount == 0 && ExtraCount == 0;
 
         /// <summary>Whether the station holds nothing worth saving: nothing on it and no last result to work again.</summary>
         public bool IsBlank => IsEmpty && RepeatResultId == 0;
@@ -259,8 +248,7 @@ public sealed class WorkStationManager
 
     /// <summary>
     /// Takes back one of the second input stacked beside the stack while there is one, else one of the stack. A pick the
-    /// smaller stack can no longer pay for is forgotten with its hits. False with nothing stacked (a finished result
-    /// waiting is not the stack).
+    /// smaller stack can no longer pay for is forgotten with its hits. False with nothing stacked.
     /// </summary>
     public bool TryTake(Vector3 cell, out ushort item)
     {
@@ -280,7 +268,7 @@ public sealed class WorkStationManager
 
     /// <summary>Takes the whole stack and the second input beside it into <paramref name="output"/>, one id per unit. The
     /// hits a recipe has taken are lost, and its pick is forgotten, except on a pool station, whose pick waits for more
-    /// clay. A finished result stays.</summary>
+    /// clay.</summary>
     public void TakeInputs(Vector3 cell, List<ushort> output)
     {
         if (!_stations.TryGetValue(KeyOf(cell), out var state)) return;
@@ -289,21 +277,6 @@ public sealed class WorkStationManager
         TakeExtra(state, state.ExtraCount);
         TakeInput(state, state.InputCount);
         state.Hits = 0;
-    }
-
-    /// <summary>
-    /// Hands over one finished result waiting on the station, when <paramref name="heldId"/> is the item its recipe
-    /// waits for (<see cref="WorkRecipe.CollectWithId"/>); the caller spends one of it. False otherwise.
-    /// </summary>
-    public bool TryCollect(Vector3 cell, ushort heldId, out ushort result)
-    {
-        result = 0;
-        if (heldId == 0 || !_stations.TryGetValue(KeyOf(cell), out var state) || state.FinishedCount == 0) return false;
-        if (ContentRegistry.WorkRecipeForResult(state.FinishedId) is not { } recipe || recipe.CollectWithId != heldId)
-            return false;
-        result = state.FinishedId;
-        if (--state.FinishedCount == 0) state.FinishedId = 0;
-        return true;
     }
 
     /// <summary>
@@ -344,11 +317,10 @@ public sealed class WorkStationManager
     /// <summary>
     /// One tool hit. Refused unless there is a recipe to work that the stack pays for (<see cref="State.Workable"/>: the
     /// pick, or the only recipe offered, which the hit picks) and the gap since the last hit has run down to within
-    /// <paramref name="slackSeconds"/> (network jitter on a server; 0 in singleplayer). A result that would wait on the
-    /// station is refused while another result waits there or the waiting pile is full. A hit that lands starts a new
+    /// <paramref name="slackSeconds"/> (network jitter on a server; 0 in singleplayer). A hit that lands starts a new
     /// gap of <paramref name="gapSeconds"/> (the tool's own pace); the one that reaches the recipe's hit count takes
     /// its input (and second input) off the stack, clears the pick (a pool station keeps it, its hits back at 0, to make
-    /// another), remembers the result for a machine to repeat and reports the result to drop (or keeps it waiting) and the
+    /// another), remembers the result for a machine to repeat and reports the result to drop and the
     /// byproduct. A <paramref name="machine"/>'s hit (a trip hammer's) works <see cref="State.MachineWorkable"/>, so with
     /// nothing picked it picks the station's last result again.
     /// </summary>
@@ -358,10 +330,6 @@ public sealed class WorkStationManager
             || (machine ? state.MachineWorkable : state.Workable) is not { } recipe)
             return default;
         if (state.CooldownLeft > slackSeconds) return default;
-        if (recipe.CollectWithId != 0
-            && ((state.FinishedCount > 0 && state.FinishedId != recipe.ResultId)
-                || state.FinishedCount + recipe.ResultCount > FinishedCap))
-            return default;
 
         state.SelectedResultId = recipe.ResultId;
         state.CooldownLeft = gapSeconds;
@@ -374,20 +342,12 @@ public sealed class WorkStationManager
         if (state.Pool) state.Hits = 0;
         else state.ClearSelection();
         state.RepeatResultId = recipe.ResultId;
-        var dropped = recipe.ResultCount;
-        if (recipe.CollectWithId != 0)
-        {
-            state.FinishedId = recipe.ResultId;
-            state.FinishedCount += recipe.ResultCount;
-            dropped = 0;
-        }
-        return new WorkHit(WorkHitKind.Finished, recipe.GivenId, dropped, recipe.ByproductId, recipe.ByproductCount);
+        return new WorkHit(WorkHitKind.Finished, recipe.GivenId, recipe.ResultCount, recipe.ByproductId, recipe.ByproductCount);
     }
 
     /// <summary>
     /// Runs the hit gaps down and sweeps stations whose block is gone (broken, blasted or replaced): the stack lying on
-    /// one drops where it stood, and a finished result still waiting drops as the input it was worked from (a scraped
-    /// hide never leaves a beam unsalted). A station in an unloaded chunk is left alone.
+    /// one drops where it stood. A station in an unloaded chunk is left alone.
     /// </summary>
     public void Update(float deltaTime, ChunkManager chunks, DropManager drops)
     {
@@ -407,9 +367,6 @@ public sealed class WorkStationManager
             var at = new Vector3(key.X, key.Y, key.Z);
             drops.Spawn(state.InputId, at, state.InputCount);
             drops.Spawn(state.ExtraId, at, state.ExtraCount);
-            if (ContentRegistry.WorkRecipeForResult(state.FinishedId) is not { } recipe) continue;
-            var back = state.FinishedCount * recipe.InputCount / recipe.ResultCount;
-            drops.Spawn(recipe.InputId, at, back);
         }
     }
 
@@ -432,8 +389,6 @@ public sealed class WorkStationManager
                 Selected = state.SelectedResultId == 0 ? null : SaveNames.NameOf(state.SelectedResultId),
                 Hits = state.Hits,
                 Cooldown = state.CooldownLeft,
-                Finished = state.FinishedCount == 0 ? null : SaveNames.NameOf(state.FinishedId),
-                FinishedCount = state.FinishedCount,
                 Extra = state.ExtraCount == 0 ? null : SaveNames.NameOf(state.ExtraId),
                 ExtraCount = state.ExtraCount,
                 Repeat = state.RepeatResultId == 0 ? null : SaveNames.NameOf(state.RepeatResultId),
@@ -443,9 +398,9 @@ public sealed class WorkStationManager
     }
 
     /// <summary>Adds the stations saved by <see cref="Capture"/>, each stack clamped to its
-    /// <see cref="CapOf"/> and each waiting pile to <see cref="FinishedCap"/>. An entry whose block no longer resolves
+    /// <see cref="CapOf"/>. An entry whose block no longer resolves
     /// to a work station, or that holds nothing valid, is dropped; a pick that no longer resolves or is not offered for
-    /// the stack is forgotten, and so is a waiting result that no recipe of the station keeps waiting. Returns how many
+    /// the stack is forgotten. Returns how many
     /// entries were dropped.</summary>
     internal int Restore(IReadOnlyList<StationSaveData.AnvilData>? saved)
     {
@@ -489,11 +444,12 @@ public sealed class WorkStationManager
         if (data.Repeat != null && SaveNames.TryResolve(data.Repeat, out var repeat)
             && (repeat = HotMetals.ColdOf(repeat)) != 0 && IsStationResult(state.Station, repeat))
             state.RepeatResultId = repeat;
-        if (data.Finished != null && SaveNames.TryResolve(data.Finished, out var finished)
-            && IsWaitingResult(state.Station, finished) && data.FinishedCount >= 1)
+        // A scraped hide used to wait on the beam for its salt: it is a raw one again, on top of the stack
+        if (data.Finished != null && SaveNames.TryResolve(data.Finished, out var finished) && data.FinishedCount >= 1
+            && UnsaltedInput(state.Station, finished) is var raw and > 0 && (state.InputId == 0 || state.InputId == raw))
         {
-            state.FinishedId = finished;
-            state.FinishedCount = Math.Min(data.FinishedCount, FinishedCap);
+            state.InputId = raw;
+            state.InputCount += Math.Min(data.FinishedCount, OldWaitingCap);
         }
         if (state.IsBlank) return null;
 
@@ -510,9 +466,15 @@ public sealed class WorkStationManager
     private static bool IsStationResult(string? station, ushort resultId) =>
         ContentRegistry.WorkRecipeForResult(resultId)?.Station is { } folder && folder == station;
 
-    // Whether a result of this station's recipes waits on it for a collect item
-    private static bool IsWaitingResult(string? station, ushort resultId) =>
-        ContentRegistry.WorkRecipeForResult(resultId) is { CollectWithId: not 0 } recipe && recipe.Station == station;
+    // The most that waited on one station in an older save
+    private const int OldWaitingCap = 64;
+
+    // What the station works into the thing that dries into this one (a raw hide for a salted one), 0 for nothing
+    private static ushort UnsaltedInput(string station, ushort driedId) =>
+        BlockType.Types.Values.Where(t => t.Drying != null).SelectMany(t => t.Drying!.Recipes)
+            .Where(r => r.ResultId == driedId)
+            .Select(r => ContentRegistry.WorkRecipeForResult(r.InputId))
+            .FirstOrDefault(r => r?.Station == station)?.InputId ?? 0;
 
     /// <summary>Writes every tracked station, for the station broadcast.</summary>
     internal void WriteNet(PacketWriter writer)
@@ -529,8 +491,6 @@ public sealed class WorkStationManager
             writer.WriteId(state.SelectedResultId);
             writer.Write((byte)state.Hits);
             writer.Write(state.CooldownLeft);
-            writer.WriteId(state.FinishedId);
-            writer.Write((byte)state.FinishedCount);
             writer.WriteId(state.ExtraId);
             writer.Write((byte)state.ExtraCount);
             writer.WriteId(state.RepeatResultId);
@@ -554,8 +514,6 @@ public sealed class WorkStationManager
                 SelectedResultId = BlockTables.RequireAssigned(reader.ReadId()),
                 Hits = reader.ReadByte(),
                 CooldownLeft = StationNetCodec.ReadFinite(reader),
-                FinishedId = BlockTables.RequireAssigned(reader.ReadId()),
-                FinishedCount = reader.ReadByte(),
                 ExtraId = BlockTables.RequireAssigned(reader.ReadId()),
                 ExtraCount = reader.ReadByte(),
                 RepeatResultId = BlockTables.RequireAssigned(reader.ReadId()),
@@ -565,8 +523,6 @@ public sealed class WorkStationManager
                 || (state.ExtraId == 0) != (state.ExtraCount == 0)
                 || (state.ExtraId != 0 && ExtraCap(state.Station, state.ExtraId) == 0)
                 || (state.RepeatResultId != 0 && !IsStationResult(state.Station, state.RepeatResultId))
-                || (state.FinishedId == 0) != (state.FinishedCount == 0)
-                || (state.FinishedId != 0 && !IsWaitingResult(state.Station, state.FinishedId))
                 || (state.SelectedResultId != 0 && (state.Offers(state.SelectedResultId) is not { } recipe
                                                     || state.Hits >= recipe.Hits))
                 || (state.SelectedResultId == 0 && state.Hits != 0))

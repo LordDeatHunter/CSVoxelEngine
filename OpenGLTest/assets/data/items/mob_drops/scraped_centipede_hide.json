@@ -1,0 +1,7 @@
+{
+  // A centipede hide scraped clean on a fleshing beam (recipes/scrape/), cured on a drying rack like a plain one.
+  "name": "Scraped Centipede Hide",
+  "description": "Hang it on a drying rack and rub salt in to cure it.",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/mob_drops/scraped_centipede_hide.png"
+}

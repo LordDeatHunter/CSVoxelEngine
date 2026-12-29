@@ -1,0 +1,9 @@
+{
+  // A raw hide scraped clean on the fleshing beam with a knife. It comes off at once, to be salted and hung on a drying
+  // rack (recipes/dry/salted_hide.json).
+  "input": "item/hide",
+  "inputCount": 1,
+  "result": "item/scraped_hide",
+  "count": 1,
+  "hits": 5
+}

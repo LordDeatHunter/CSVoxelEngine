@@ -1,5 +1,5 @@
 {
-  // The fresh tips of a tea bush (loot/tea_bush_harvest.json). A drying rack dries them (blocks/stations/windcedar_drying_rack.json).
+  // The fresh tips of a tea bush (loot/tea_bush_harvest.json). A drying rack dries them (recipes/dry/dried_tea.json).
   // Placeholder sprite (USER_TODO.md).
   "name": "Tea Leaves",
   "description": "Two leaves and a bud. Hang them on a drying rack in the open.",

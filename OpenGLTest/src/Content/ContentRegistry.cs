@@ -218,6 +218,7 @@ public static class ContentRegistry
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "spin"), SpinRecipes, "Spin");
         RecipeLoader.LoadCrushRecipes(Path.Combine(assetsRoot, "data", "recipes", "weave"), WeaveRecipes, "Weave");
         DryBurnLoader.Load(Path.Combine(assetsRoot, "data", "recipes", "dry_burn"));
+        DryingLoader.Load(Path.Combine(assetsRoot, "data", "recipes", "dry"));
         RecipeLoader.LoadMoltenMaterials(Path.Combine(assetsRoot, "data", "molten"));
         RecipeLoader.LoadMeltRecipes(Path.Combine(assetsRoot, "data", "recipes", "melt"));
         RecipeLoader.LoadCastRecipes(Path.Combine(assetsRoot, "data", "recipes", "cast"));

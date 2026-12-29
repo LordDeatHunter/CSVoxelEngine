@@ -908,7 +908,7 @@ are many. A cell the client broke itself is already clear and shows nothing twic
 
 **Drying racks (version 253).** Each piece on a rack in the station snapshot carries its item, its seconds and the salt rubbed into it
 (`DryingRackManager.WriteNet`), so every client shows the same load, crumbs and readout; the timers of cheeses aging in the world
-(version 233) are gone from the works. A click on a rack is a plain `Use`. A knife's left-click on a cheese is a `Hammer` intent,
+(version 233) are gone from the works. Since version 277 a work station has no finished result waiting on it. A click on a rack is a plain `Use`. A knife's left-click on a cheese is a `Hammer` intent,
 which the server runs as the block's `stageWork`. `DryingRackServerTests`, `CheeseServerTests`.
 
 **Spinning wheels and looms (version 244).** They ride the querns' rows of the station snapshot, which carry the station's kind,

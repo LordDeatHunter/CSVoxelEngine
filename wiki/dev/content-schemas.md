@@ -47,8 +47,8 @@ Gear carries an `equip` object: `slot`, `armor`, `modifiers`, `set`, `abilities`
 | Alloy | `recipes/alloy/<name>.json` | `{ result, parts: [{ fluid, ml }] }` |
 | Bake | `recipes/bake/<input>.json` | `{ input or tag, result, count, cookSeconds }` (the kiln's bake chamber, which also takes every cook recipe) |
 | Forge | `recipes/forge/<result>.json` | `{ input, inputCount, result, count, hits, extra, byproduct: { item, count } }` (the anvil; `extra` is a second thing laid beside the input) |
-| Shape, Cut | `recipes/shape/`, `recipes/cut/<result>.json` | `{ input, inputCount, result, count, hits }` (clay by hand, leather on the leather table) |
-| Scrape | `recipes/scrape/<result>.json` | the same with `collectWith`, the item that takes the result off the fleshing beam |
+| Shape, Cut, Scrape | `recipes/shape/`, `recipes/cut/`, `recipes/scrape/<result>.json` | `{ input, inputCount, result, count, hits }` (clay by hand, leather on the leather table, hides on the fleshing beam) |
+| Dry | `recipes/dry/<name>.json` | `{ input or tag, result, seconds, weight, catalyst: { item, count } }` (the drying racks; a rack holds its `drying.capacity` over the `weight`, and each piece takes its `catalyst` first) |
 | Saw, Wash | `recipes/saw/`, `recipes/wash/<input>.json` | `{ input, result, count, byproducts: [{ item, count }] }` |
 | Quench | `recipes/quench/<input>.json` | `{ input, result, count, sfx }` (flour, right-clicked on water; `sfx` replaces the hiss; hot metal needs no recipe, it is thrown in) |
 

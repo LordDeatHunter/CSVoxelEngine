@@ -135,9 +135,11 @@ Campfire recipes in
 `recipes/crush/<name>.json` (`CrushRecipe`, likewise one per input, or a `tag` in its place for one per member (`bones` into bone meal): the ore chunks into crushed ore, each stone block into four of its pebbles, cobblestone into gravel, gravel into sand and wheat or barley into flour; a hammer's break applies them too; an optional `byproducts` list of `{ item, count }` adds further drops to one crush, quern recipes only, listed by `CrushRecipe.Outputs`, which a hammer's break drops through `DropManager.SpawnCrushed` and a quern hands to its pipes first) and work-station recipes in
 `recipes/<station>/<result>.json` (`forge` for the anvil, `scrape` for the fleshing beam, `cut` for the leather table,
 `shape` for the potter's table) as
-`{ "input", "inputCount", "extra": { "item", "count" }, "result", "count", "hits", "byproduct": { "item", "count" }, "collectWith" }`
+`{ "input", "inputCount", "extra": { "item", "count" }, "result", "count", "hits", "byproduct": { "item", "count" } }`
 (`WorkRecipeDefinition.cs` -> `WorkRecipe`, one per result, `inputCount` and `hits` 1..64, `extra` (a second input laid
-beside the stack), `byproduct` and `collectWith` optional; see "Work stations"). Every name resolves
+beside the stack) and `byproduct` optional; see "Work stations") and drying recipes in
+`recipes/dry/<name>.json` as `{ "input" or "tag", "result", "seconds", "weight", "catalyst": { "item", "count" } }`
+(`DryingRecipeDefinition.cs` -> `DryingRecipe`, one per input, shared by every rack; see "Drying rack"). Every name resolves
 like a loot entry, with `block/` and `item/` prefixes pinning the namespace (`ContentFiles.TryResolve`), so
 blocks and items are interchangeable as ingredients, results, inputs and outputs. Craft files are
 named by their result, cook files by their input, and a reverse recipe by
@@ -1088,8 +1090,7 @@ the first in-port that takes it (so fuel finds a kiln's hearth and ore a bloomer
 everything waiting at that out-port, or on auto at each out-port in turn, hands it on, and what no end takes falls out
 on top of the station, like a machine's output (an orb table's Filled orbs stay on it, `StationPorts.PutBack`). **Output** (`StationPort.Product`) is the port of the stations that
 throw their product out the moment it is made instead of holding it: a quern's crush, a spinning wheel's yarn and a loom's fabric (hand turned or shaft driven), a
-work station's finished work (by hand, or a trip hammer's stroke through `BlockInteractions.WorkStationHit`; work whose
-recipe names a `collectWith` hand still waits on the station) and a stump's split. They all go through one helper,
+work station's finished work (by hand, or a trip hammer's stroke through `BlockInteractions.WorkStationHit`) and a stump's split. They all go through one helper,
 `Simulation/Logistics/StationOutput` (`World.StationOutput`, authoritative only): `PipeManager.DeliverFromStation` hands
 the result, then each byproduct, to the item pipes against any cell of the station, first the sides that pull from it
 (on auto or on Output, the wrench's PULL), then every other linked side that is not NONE, each to the delivering ends of
@@ -1153,7 +1154,7 @@ one mechanic behind the anvil, the fleshing beam, the leather table and the pott
 (`WorkStationProfile.BareHanded`, `Mining.IsStationTool`), `recipes` a folder under `recipes/`
 whose files `RecipeLoader.LoadWorkRecipes` loads for every folder some block names, `surface` the height its stack is
 drawn at). Every work recipe (`WorkRecipe`, `Station` = its folder) uses the schema at the top of this file plus an
-optional `"collectWith"` item and an optional `"extra": {"item", "count"}` second input (`ExtraId`/`ExtraCount`; a
+optional `"extra": {"item", "count"}` second input (`ExtraId`/`ExtraCount`; a
 registered item other than the input and the result, 1-64, never on a pool folder), and one result is made by one
 recipe across all folders.
 - **The stack.** A station holds a stack of one input (`State.InputId`/`InputCount`) and the recipe picked for it with its
@@ -1180,22 +1181,18 @@ recipe across all folders.
   `BloomeryConfig.HammerSlackSeconds` of jitter allowed on a server); the hit that reaches `hits` takes the input off the
   stack (and its second input) and throws the result and byproduct out, into the pipes against the station first and on top of it what they
   leave (`BlockInteractions.WorkStationHit`, `World.WorkStationHitFor`, `StationOutput`; see "Item pipes and the wrench").
-- **Waiting results.** A recipe with `collectWith` keeps its result on the station (`FinishedId`/`FinishedCount`, up to
-  `FinishedCap`; a hit that would mix two results or overflow is refused) until a right-click with that item spends one and
-  hands one over (`TryCollect`); nothing else takes it, and a station whose block is gone drops it back as its input.
 - **Persistence and the wire.** Saved in `stations.json` as `Anvils` (`AnvilData`, the anvil's old names kept so older
-  saves load: `Metal`/`Count` the stack, `Selected`/`Hits`/`Cooldown` the pick, `Finished`/`FinishedCount` the waiting
-  result, `Extra`/`ExtraCount` the second input, `Repeat` the last result), clamped on load and a pick or waiting result
-  that no longer resolves forgotten (a station holding only a last result still saves); on the wire after the
-  bloomeries: block id, input id and count, pick, hits, cooldown, waiting result id and count, second input id and count,
-  last result (protocol **63**, the last three since **152**). Connected,
+  saves load: `Metal`/`Count` the stack, `Selected`/`Hits`/`Cooldown` the pick, `Extra`/`ExtraCount` the second input, `Repeat` the last result), clamped on load and a pick
+  that no longer resolves forgotten (a station holding only a last result still saves; `Finished`/`FinishedCount`, in older saves
+  the scraped hides waiting on a beam for salt, load as raw hides on the stack); on the wire after the
+  bloomeries: block id, input id and count, pick, hits, cooldown, second input id and count,
+  last result (protocol **63**, the last three since **152**, no waiting result since **277**). Connected,
   a pick is predicted on the mirror and sent as `NetIntentKind.Forge(cell, result id)` and a hit predicted (from the
   mirrored `Working`) and sent as `NetIntentKind.Hammer(cell)` (`IntentReplay.ForgeFor`/`HammerFor`: the station's tool in
-  hand, the player's own ray on it, and for a hit its gap run down); stacking, taking back and collecting ride `Use`.
+  hand, the player's own ray on it, and for a hit its gap run down); stacking and taking back ride `Use`.
 - **Look.** `SmithingPasses` draws the stack on the station's surface as one face-up piece per unit (at most ten, each
-  an even share past that, so a stack of chain stays a pile), the second input as a pile spread toward -X, and a waiting result as a pile beside it; the look-at line (`SmithingReadout.WorkStation`)
-  names the work and its hits, the stack, the second input and what the pick still lacks of it, and a waiting result with
-  its collect item; the recipe list's cards price the second input on a third line, the hits beside the name
+  an even share past that, so a stack of chain stays a pile), the second input as a pile spread toward -X; the look-at line (`SmithingReadout.WorkStation`)
+  names the work and its hits, the stack, the second input and what the pick still lacks of it; the recipe list's cards price the second input on a third line, the hits beside the name
   (`ForgeView.ExtraId`; `visual-examples/chain-armor.json`, `VOXEL_TIME=147`, films a chain batch, a tunic with its
   lining, a trip hammer making chain from a pipe, a crucible fitted into its shell and the centipede set worn), and the station bar (`StationBars.WorkStation`) fills with the picked hits.
 - **Pools and the potter's table.** `"pool": true` makes the stack a pool of one material (`ContentRegistry.IsPoolStation`
@@ -1225,17 +1222,19 @@ recipe across all folders.
   `GameServerTests.APottersTableIsFilledPickedAndShapedBareHandedOnTheServerAndItsPoolReachesTheClient`;
   `visual-examples/potters-table.json` (`VOXEL_TIME=147`) films the table, its list and a raw mold shaped on it.
 
-**Leatherworking** turns a hunted hide into the leather set in four quick, visible steps, the way the iron works do,
-with no long timers: **skin -> scrape and salt -> tan -> cut**.
+**Leatherworking** turns a hunted hide into the leather set in five visible steps, the way the iron works do:
+**skin -> scrape -> salt and dry -> tan -> cut**.
 - **Skin.** Deer and boars drop `hide` (shown as Raw Hide; the id is kept for older saves) and the dire boar a pile of
   them (`loot/<species>.json`); a giant centipede (the jungle's caves) always leaves 1-3 `centipede_hide`, a champion
   more (it rolls its loot again).
-- **Scrape and salt** on the **fleshing beam** (`fleshing_beam`, a strapped log on splayed trestles, crafted from a log and planks), a work
+- **Scrape** on the **fleshing beam** (`fleshing_beam`, a strapped log on splayed trestles, crafted from a log and planks), a work
   station with `{"tool": "knife", "recipes": "scrape"}`. Raw hides stack on it; a knife (`tags/knife.json`: the
   `flint_knife`, crafted from flint and a branch, and the metal, obsidian and fang daggers, and the King Crab's `sharp_crab_claw`) scrapes the one recipe
-  of its stack (`recipes/scrape/salted_hide.json`, and `salted_centipede_hide.json` in more strokes) in a few left-click strokes, with no pick (a knife's slice never claims a click on
-  the station its tag works: `LeftClickAction` checks the station tool before the blades), and its `collectWith: item/salt` keeps the scraped hide on the
-  beam until a right-click with **salt** takes it off as a `salted_hide` (or `salted_centipede_hide`), one salt a hide.
+  of its stack (`recipes/scrape/scraped_hide.json`, and `scraped_centipede_hide.json` in more strokes) in a few left-click strokes, with no pick (a knife's slice never claims a click on
+  the station its tag works: `LeftClickAction` checks the station tool before the blades), and each `scraped_hide` (or
+  `scraped_centipede_hide`) pops off the beam as it is done.
+- **Salt and dry** on a **drying rack** (see "Drying rack"), one salt a hide: the scraped hide becomes the `salted_hide` (or
+  `salted_centipede_hide`) the vat takes. The branch rack holds one, the windcedar rack two.
 - **Salt** comes from **rock salt** (`rock_salt`, any pickaxe, drops 1-3 salt), which `WorldGen/Features/RockSaltGenerator`
   lays in the top `WorldGenerationConfig.RockSaltDepth` cells of bare surface stone: the deep sea floor (an ocean column
   below the gravel band) and every soil-stripped column (`DirtDepth` 0: bare-rock crests, ravine walls), in patches of a
@@ -1270,10 +1269,13 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
 - `TanningVatTests` (one bath kind a batch, its own bark share and time, its kind's save and wire), `LeatherWorksWorldTests`;
   `IronChainTests.EveryWorkRecipeIsReachableFromTheRawWorld` covers every station folder.
 
-**Drying rack** (`windcedar_drying_rack`, three windcedar planks; `src/Simulation/Drying/`, declared by the `drying` object in
-`content-blocks-items.md`; the igloos' `drying_rack` is only a decoration). It holds **one kind of item at a time**, as many as the
-recipe's `fits`: 6 `tea_leaves` (90 s), 3 of one raw meat of `tags/raw_meat.json` (into `dried_meat`, 120 s) or 1 soft cheese (into a
-`cheese_wheel`, 240 s). A recipe may name a **catalyst** and how much of it each piece takes, salt for meat (2) and cheese (6): a
+**Drying rack** (`branch_drying_rack`, five branches and a rope, capacity 3; `windcedar_drying_rack`, three windcedar planks, capacity
+6; `src/Simulation/Drying/`, declared by the `drying` object in `content-blocks-items.md`; the igloos' `drying_rack` is only a
+decoration). What dries is the same on every rack (`recipes/dry/`, `DryingLoader`) and each recipe has a **weight**; a rack holds
+**one kind of item at a time**, as many as its `capacity` bears (`DryingProfile.FitsOf`, capacity over weight), and refuses what is
+heavier than that: `tea_leaves` weigh 1 (90 s), any raw meat of the tag `raw_meat` 2 (into `dried_meat`, 120 s), a scraped hide 3 (into
+a `salted_hide`, 180 s, the centipede's 210 s) and a soft cheese 4 (into a `cheese_wheel`, 240 s), so a cheese needs the windcedar
+rack. A recipe may name a **catalyst** and how much of it each piece takes, salt for hides (1), meat (2) and cheese (6): a
 right-click with it rubs one into the first piece that lacks some, and a piece starts only at its full amount. Otherwise any hand
 takes the dry ones off, and an empty one the fresh when none is dry (`BlockInteractions.TryRackInteract`, `DryingRackManager.TryUse`,
 `RackState.TryHang`, `TryRub`). A piece taken down before it started gives its salt back, whichever way it comes off (a click, a
@@ -1287,7 +1289,7 @@ kind: what hung then counts as salted, dries and comes off, however mixed, and o
 `DryingRackPass` draws the load as its `hangs` entry says: a sprite by the stem (`SpritePose.HungByTheStem`), a block (the cheese)
 at its own size in a rope sling between the poles, with crumbs for the salt rubbed in, and the result once dry. The look-at line and
 bar are `DryingReadout` ("Salt 2 of 6", what keeps it from drying). Tests: `DryingRackTests`, the loopback `DryingRackServerTests`;
-`visual-examples/dairy-racks.json`.
+`visual-examples/dairy-racks.json`, `hide-drying.json` (the branch rack, a hide from the beam to the rack to the vat).
 
 **The alloy furnace** (`alloy_furnace` / `alloy_furnace_part`, `multiblock.size` 3) is the second
 kiln and the **smeltery** (PR-5): a 3x3x3 hollow shell of `alloy_bricks` (two fire bricks each,

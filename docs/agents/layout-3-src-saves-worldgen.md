@@ -288,7 +288,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       WorkStations/            # the work station, namespace VoxelEngine.Simulation.WorkStations (see "Work stations")
         WorkStationManager.cs  # anvils, fleshing beams and leather tables keyed by cell: a stack of one input (stack, take
                                #   back, the recipes Offered), the picked recipe (TrySelect, or the only one offered) and its
-                               #   tool hits (gated by the tool's gap), results waiting for their collect item, save and wire
+                               #   tool hits (gated by the tool's gap), save and wire
         WorkHitPulses.cs       # cosmetic: when each station was last hit, read off its state as it is drawn (the stack's jolt)
         StationToolManager.cs  # the tools lying on the crafting stations with their wear, keyed by main cell and upgrade: put,
                                #   take, wear, the sweep of what the state bits no longer say, save and wire
@@ -1830,7 +1830,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
   assets/data/recipes/cast/<out>.json # (fired mold + material) -> result, amount and cooling time
   assets/data/recipes/alloy/<name>.json # an alloy: result + parts (material, ml); a full set -> the summed ml of the result
   assets/data/recipes/forge/<out>.json # an anvil recipe: input + inputCount stacked on the anvil -> result + count
-  assets/data/recipes/scrape/<out>.json # a fleshing beam recipe (the same schema): a raw hide -> a salted hide, collectWith salt
+  assets/data/recipes/scrape/<out>.json # a fleshing beam recipe (the same schema): a raw hide -> a scraped hide
+  assets/data/recipes/dry/<name>.json  # what drying racks dry: input or tag -> result after seconds, its weight and catalyst
   assets/data/recipes/cut/<out>.json   # a leather table recipe (the same schema): leather -> a piece of the leather set
   assets/data/spell/<kind>/<name>.json # spell parts by kind (element, shape, modifier, trigger, reagent): cost share,
                                       #   complexity, tags, modifier factors, an element's status `effect`

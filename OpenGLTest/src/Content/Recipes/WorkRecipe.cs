@@ -7,8 +7,7 @@ namespace VoxelEngine.Content.Recipes;
 public sealed class WorkRecipe
 {
     public WorkRecipe(string name, string station, ushort inputId, int inputCount, ushort resultId, int resultCount,
-        int hits, ushort byproductId = 0, int byproductCount = 0, ushort collectWithId = 0, ushort extraId = 0,
-        int extraCount = 0)
+        int hits, ushort byproductId = 0, int byproductCount = 0, ushort extraId = 0, int extraCount = 0)
     {
         ExtraId = extraId;
         ExtraCount = extraCount;
@@ -21,7 +20,6 @@ public sealed class WorkRecipe
         Hits = hits;
         ByproductId = byproductId;
         ByproductCount = byproductCount;
-        CollectWithId = collectWithId;
     }
 
     /// <summary>Whether the station works metal hot (the forge, <see cref="HotMetals"/>): the ids below are the cold
@@ -82,8 +80,4 @@ public sealed class WorkRecipe
 
     /// <summary>How many of <see cref="ByproductId"/> one work leaves.</summary>
     public int ByproductCount { get; }
-
-    /// <summary>The item a finished result waits on the station for (a scraped hide waits for salt): a right-click with
-    /// it spends one and hands one result over. 0 when the result drops at once.</summary>
-    public ushort CollectWithId { get; }
 }

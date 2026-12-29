@@ -1,0 +1,7 @@
+{
+  // A raw hide scraped clean on a fleshing beam (recipes/scrape/): salted and dried on a drying rack it is ready for the vat.
+  "name": "Scraped Hide",
+  "description": "Hang it on a drying rack and rub salt in to cure it.",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/mob_drops/scraped_hide.png"
+}

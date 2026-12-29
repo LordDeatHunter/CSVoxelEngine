@@ -1,6 +1,6 @@
 {
   // Soft Cheese: what a bucket of milk sets into in a casting basin (recipes/cast/fresh_cheese.json). A drying rack ripens it,
-  // salted, into a cheese wheel (blocks/stations/windcedar_drying_rack.json); a knife cuts it as it is into four soft slices (stageWork),
+  // salted, into a cheese wheel (recipes/dry/cheese_wheel.json); a knife cuts it as it is into four soft slices (stageWork),
   // its stage counting those gone. Whole it breaks into itself, cut into the slices left (loot/fresh_cheese.json).
   "name": "Soft Cheese",
   "description": "Set it down and cut soft slices off it with a knife, or salt it on a drying rack to ripen it into a cheese wheel.",

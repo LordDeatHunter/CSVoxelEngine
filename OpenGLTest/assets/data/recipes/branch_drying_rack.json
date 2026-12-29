@@ -1,0 +1,9 @@
+{
+  // Two pairs of legs and a pole, tied together
+  "result": "block/branch_drying_rack",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/branch", "count": 5 },
+    { "item": "block/rope", "count": 1 }
+  ]
+}

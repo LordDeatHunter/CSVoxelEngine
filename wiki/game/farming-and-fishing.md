@@ -32,7 +32,7 @@ Grind the grain into [flour](/game/items/flour) in a [quern](/game/blocks/quern)
 - **Foxtail millet** grows wild on the sky's meadow islands and in the beds of the sky people's homes. It is farmed like wheat;
   roast it into a [millet cake](/game/items/millet_cake).
 - **Tea bushes** grow on the sky islands too. Pick the pale tips, hang them on a
-  [drying rack](/game/blocks/windcedar_drying_rack) under the open sky, and brew the dried leaves on a
+  [drying rack](/game/blocks/branch_drying_rack) under the open sky, and brew the dried leaves on a
   [kettle hearth](/game/blocks/kettle_hearth) into [cloud tea](/game/items/cloud_tea), which mends you while you stand still.
   It takes a [tea cup](/game/items/tea_cup), shaped of [fireclay](/game/items/fireclay_ball) and fired in a kiln, and you get
   the cup back when you have drunk it.
@@ -117,7 +117,7 @@ with less than that in it is only good for pouring.
    [soft cheese](/game/blocks/fresh_cheese).
 2. Set the cheese down and cut it with a knife: four [soft slices](/game/items/soft_cheese_slice), which heal a little. That is all
    the cheese there is until you reach the sky islands.
-3. Up there, hang a whole soft cheese on a [drying rack](/game/blocks/windcedar_drying_rack) and rub six
+3. Up there, hang a whole soft cheese on a [windcedar drying rack](/game/blocks/windcedar_drying_rack) and rub six
    [salt](/game/items/salt) into it. After the last one it starts, and in four minutes under the open sky it ripens into a
    [cheese wheel](/game/blocks/cheese_wheel).
 4. Cut the wheel with a knife: four wedges of [cheese](/game/items/cheese), which heal far more.

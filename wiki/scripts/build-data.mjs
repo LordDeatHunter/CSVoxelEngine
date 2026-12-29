@@ -202,6 +202,12 @@ for (const { id, file } of listJson(path.join(rdir, 'dry_burn'))) {
   const ingredients = recipeInputs({ ingredients: [{ item: d.input, tag: d.tag, count: d.inputCount }] }, R)
   recipes.push({ kind: 'dry_burn', id, count: d.count ?? 1, seconds: d.seconds, ml: d.liquidMl ?? 0, outputs: [R(d.result)], inputs: ingredients.map((i) => i.ref), ingredients })
 }
+// The drying racks: a rack holds as many as its capacity bears of the weight, and each piece may take salt first
+for (const { id, file } of listJson(path.join(rdir, 'dry'))) {
+  const d = readJson(file)
+  const ingredients = recipeInputs({ ingredients: [{ item: d.input, tag: d.tag, count: 1 }, ...(d.catalyst ? [d.catalyst] : [])] }, R)
+  recipes.push({ kind: 'dry', id, count: 1, seconds: d.seconds, weight: d.weight, outputs: [R(d.result)], inputs: ingredients.map((i) => i.ref), ingredients })
+}
 // What a right-click on water wets (flour)
 for (const { id, file } of listJson(path.join(rdir, 'quench'))) {
   const d = readJson(file)
@@ -240,7 +246,6 @@ for (const kind of ['forge', 'scrape', 'cut', 'shape']) {
     const byproducts = byproductsOf(d)
     recipes.push({
       kind, id, count: d.count ?? 1, inputCount: d.inputCount ?? 1, hits: d.hits, byproducts,
-      collectWith: d.collectWith ? R(d.collectWith) : null,
       outputs: [R(d.result), ...byproducts.map((b) => b.ref)], inputs: [R(d.input)]
     })
   }
@@ -675,13 +680,14 @@ const kindText = {
   weave: ['Weaving', 'On a [loom](/game/blocks/loom), four turns a fabric, by hand or by the end of a spinning block against it.'],
   bake: ['Baking', 'Load the item into the bake chamber of a lit [kiln](/game/structures/mud_brick_kiln) and it bakes while the fire burns. The chamber also bakes everything a [campfire](#campfire-cooking) does.'],
   dry_burn: ['Dry burning', 'Only in a [coke oven](/game/structures/coke_oven): load up to sixteen charges of one kind over a fire and they char together. A batch takes 40 seconds and then the time below for each charge.'],
+  dry: ['Drying', 'Hang one kind of thing on a [branch drying rack](/game/blocks/branch_drying_rack), which bears a weight of 3, or a [windcedar one](/game/blocks/windcedar_drying_rack), which bears 6, and rub the salt into each piece. It dries under the open sky while no rain falls on it.'],
   melt: ['Melting', 'Put the item in a crucible inside a lit kiln, or straight into a lit [alloy furnace](/game/structures/alloy_furnace).'],
   cast: ['Casting', 'Pour molten metal from a crucible, or from the alloy furnace through a [faucet](/game/blocks/faucet), into a fired mold.'],
   alloy: ['Alloys', 'Only made in the [alloy furnace](/game/structures/alloy_furnace), on its own: whenever its molten metals make a full set of the parts, they become the same total amount of the result. A metal can be part of several alloys; the one with the most full sets goes first.'],
   carburize: ['Carburizing', 'Iron blooms packed with coke in a lit [alloy furnace](/game/structures/alloy_furnace), kept in the heat band with a bellows at a tuyere, become steel blooms.'],
   forge: ['Anvil', 'Stack the metal on an [anvil](/game/blocks/anvil), pick the recipe with a smithing hammer (right-click), then hammer it out (left-click) in the given number of hits. Iron is forged straight from blooms, each leaving a slag; steel parts come off the anvil hot.'],
   quench: ['Wetting', 'Right-click water with it in hand.'],
-  scrape: ['Fleshing beam', 'Stack hides on a [fleshing beam](/game/blocks/fleshing_beam) and work them with a knife; the scraped hide waits on the beam until salt takes it off (see [leatherworking](/game/leatherworking)).'],
+  scrape: ['Fleshing beam', 'Stack hides on a [fleshing beam](/game/blocks/fleshing_beam) and work them with a knife; each scraped hide comes off as it is done (see [leatherworking](/game/leatherworking)).'],
   cut: ['Leather table', 'Stack leather on a [leather table](/game/blocks/leather_table), pick a pattern with a knife and cut it out (see [leatherworking](/game/leatherworking)).'],
   shape: ["Potter's table", "Load a [potter's table](/game/blocks/potters_table) with mudballs, pick the piece with an empty hand (right-click), then hold the left button to shape it in the given number of hits. A raw piece right-clicked back onto the table returns its mudballs."]
 }

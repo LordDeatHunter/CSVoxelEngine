@@ -63,27 +63,20 @@ public static class SmithingReadout
         return $"{batch}   {lacking}";
     }
 
-    /// <summary>The status line of a work station (the recipe being worked and its hits, the stack's input and size,
-    /// and a finished result waiting for its collect item), or null when nothing lies on it. A pool station always has
+    /// <summary>The status line of a work station (the recipe being worked and its hits, the stack's input and size), or null when nothing lies on it. A pool station always has
     /// a line (<see cref="Pool"/>).</summary>
     public static string? WorkStation(WorkStationManager.State state)
     {
         if (state.Pool) return Pool(state);
-        var waiting = state.FinishedCount > 0
-                      && ContentRegistry.WorkRecipeForResult(state.FinishedId) is { } done
-            ? $"{Inventory.DisplayName(done.ResultId)} x{state.FinishedCount} (right-click with {Inventory.DisplayName(done.CollectWithId)})"
-            : null;
         var extra = state.ExtraCount > 0 ? $"   + {Inventory.DisplayName(state.ExtraId)} x{state.ExtraCount}" : "";
-        if (state.InputCount <= 0)
-            return extra.Length == 0 ? waiting : extra.TrimStart(' ', '+') + (waiting == null ? "" : $"   {waiting}");
+        if (state.InputCount <= 0) return extra.Length == 0 ? null : extra.TrimStart(' ', '+');
 
         var stack = $"{Inventory.DisplayName(state.InputId)} x{state.InputCount}{extra}";
-        var work = state.Selected is { } recipe
+        return state.Selected is { } recipe
             ? $"Working {Inventory.DisplayName(recipe.ResultId)} {state.Hits}/{recipe.Hits}{Lacking(state, recipe)}"
             : state.Working is { } only
                 ? $"{stack}   (strike to work){Lacking(state, only)}"
                 : $"{stack}   (right-click with the tool to pick)";
-        return waiting == null ? work : $"{work}   {waiting}";
     }
 
     // What the recipe still needs stacked beside the stack before a hit counts (a chain tunic's leather), or nothing

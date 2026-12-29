@@ -93,11 +93,10 @@ public sealed class IronChainTests
                 grew |= obtainable.Add(Bloom);
 
             // A work station and its tool work a stack of the input (and the second input beside it) into its recipes
-            // and leave their byproducts; a result that waits on the station also needs the item that takes it off
+            // and leave their byproducts
             foreach (var recipe in ContentRegistry.WorkRecipes)
                 if (obtainable.Contains(recipe.InputId) && HasStation(recipe.Station)
-                    && (recipe.ExtraId == 0 || obtainable.Contains(recipe.ExtraId))
-                    && (recipe.CollectWithId == 0 || obtainable.Contains(recipe.CollectWithId)))
+                    && (recipe.ExtraId == 0 || obtainable.Contains(recipe.ExtraId)))
                 {
                     grew |= obtainable.Add(recipe.ResultId);
                     if (recipe.ByproductId != 0)

@@ -24,6 +24,7 @@ const STATIONS: Record<string, { label: string; block?: string }> = {
   assemble: { label: 'Assembler', block: 'assembler' },
   bake: { label: 'Bake chamber', block: 'mud_brick_kiln' },
   dry_burn: { label: 'Coke oven', block: 'coke_oven' },
+  dry: { label: 'Drying rack', block: 'branch_drying_rack' },
   melt: { label: 'Kiln', block: 'mud_brick_kiln' },
   cast: { label: 'Casting', block: 'casting_basin' },
   alloy: { label: 'Alloy furnace', block: 'alloy_furnace' },
@@ -46,7 +47,7 @@ const inputs = computed<Slot[]>(() => {
   const r = recipe.value
   if (!r) return []
   switch (props.kind) {
-    case 'craft': case 'assemble': case 'crush': case 'dry_burn': return r.ingredients.map((i: any) => ({ target: i.ref, count: i.count }))
+    case 'craft': case 'assemble': case 'crush': case 'dry_burn': case 'dry': return r.ingredients.map((i: any) => ({ target: i.ref, count: i.count }))
     case 'cast': return [{ target: r.inputs[0] }, { target: r.inputs[1], ml: r.ml }]
     case 'alloy': return r.parts.map((p: any) => ({ target: `fluid/${p.fluid}`, ml: p.ml }))
     case 'forge': case 'scrape': case 'cut': case 'shape': case 'saw': case 'wash': case 'coil': case 'machinecut': case 'spin': case 'weave': return [{ target: r.inputs[0], count: r.inputCount }]
@@ -68,10 +69,11 @@ const detail = computed(() => {
   if (!r) return ''
   if (props.kind === 'cook' || props.kind === 'bake') return `${r.seconds} s`
   if (props.kind === 'dry_burn') return r.ml ? `${r.seconds} s, ${r.ml} ml creosote` : `${r.seconds} s`
+  if (props.kind === 'dry') return `${r.seconds} s, weight ${r.weight}`
   if (props.kind === 'carburize') return `${r.seconds} s in the heat band`
   if (props.kind === 'cast') return `${r.seconds} s cooling`
   if (props.kind === 'alloy') return 'full set'
-  if (r.hits) return r.collectWith ? `${r.hits} hits, taken off with ${r.collectWith.replace(/^\w+\//, '').replace(/_/g, ' ')}` : `${r.hits} hits`
+  if (r.hits) return `${r.hits} hits`
   if (r.tool) return `with any ${r.tool}`
   const worn = r.ingredients?.find((i: any) => i.wear)
   if (worn) return `wears the ${worn.ref.replace(/^\w+\//, '').replace(/_/g, ' ')}, not used up`
@@ -131,6 +133,7 @@ onMounted(async () => {
 .rc[data-kind='forge'] { --accent: #7a8ea3; }
 .rc[data-kind='bake'] { --accent: #c9633a; }
 .rc[data-kind='dry_burn'] { --accent: #7a6a34; }
+.rc[data-kind='dry'] { --accent: #c9a25a; }
 .rc[data-kind='carburize'] { --accent: #5d6b7a; }
 .rc[data-kind='quench'] { --accent: #3fa7c9; }
 .rc[data-kind='saw'] { --accent: #a8743a; }

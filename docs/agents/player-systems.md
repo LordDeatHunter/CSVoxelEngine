@@ -1111,7 +1111,7 @@ gated furnace behind the quest for its found part along the ladder: `skeletons` 
 `alloy_furnace` -> `bronze` -> `bronze_kit` -> `trex_windpipe` (the T-rex) and `coke_oven` -> `coke` -> `bloomery` -> `iron`, and `bronze_kit` ->
 `sealed_retort` (the pyramid, before the jungle), which with `iron` leads to `steel_bloom`; `anvil` follows `bronze`, `chain_mail` (bronze chain and a bronze tunic)
 the anvil, and `trip_hammer` the water wheel and the anvil. The **Leatherworking** branch (the same page, `labels/leatherworking.json`)
-the four leather steps, its `leather` quest a parent of the bellows, and `centipede_leather` (obtain it and cut a
+the leather steps, its `leather` quest a parent of the bellows, and `centipede_leather` (obtain it and cut a
 centipede tunic) after the tanning vat. The **Machines** branch (page `machines`, `labels/machines.json`) leaves the bronze kit for the handsaw, sets it on a workbench
 (`saw_bench`, a sawn plank; the wooden shield hangs off it) and climbs the power tiers (crank, water wheel, gearbox, windmill, ore washer, stamp mill), with the wirecutter (laid on the bench), spring coiler and cutter on a line of their own from the crank
 (the stamp mill needs the coiler's springs), then from the steel tools through the

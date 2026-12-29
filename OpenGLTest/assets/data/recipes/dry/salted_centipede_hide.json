@@ -1,0 +1,8 @@
+{
+  // A scraped centipede hide, thicker and slower to dry than a plain one.
+  "input": "item/scraped_centipede_hide",
+  "result": "item/salted_centipede_hide",
+  "seconds": 210,
+  "weight": 3,
+  "catalyst": { "item": "item/salt", "count": 1 }
+}

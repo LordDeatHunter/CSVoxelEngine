@@ -1,7 +1,6 @@
 {
-  // Salt, mined from rock salt (sea floor and bare mountain rock). Right-clicked on a fleshing beam it cures a scraped
-  // hide and takes it off as a salted hide (recipes/scrape/salted_hide.json "collectWith"), and on a drying
-  // rack it starts meat and cheese (blocks/stations/windcedar_drying_rack.json "catalyst").
+  // Salt, mined from rock salt (sea floor and bare mountain rock). Rubbed into what hangs on a drying rack it starts hides,
+  // meat and cheese drying (recipes/dry "catalyst").
   "name": "Salt",
   "insertSfx": "salt",
   "texture": "assets/textures/items/ores/salt.png"

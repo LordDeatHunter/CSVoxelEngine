@@ -6,8 +6,8 @@ using VoxelEngine.Content.Stations;
 namespace VoxelEngine.Simulation.Drying;
 
 /// <summary>
-/// Live state of one drying rack: its block and what hangs on each peg. It takes one kind of thing at a time, as many as the
-/// kind's recipe fits, and a piece whose recipe names a catalyst waits until all of it is rubbed in. A rack from an older
+/// Live state of one drying rack: its block and what hangs on each peg. It takes one kind of thing at a time, as many as
+/// its capacity bears, and a piece whose recipe names a catalyst waits until all of it is rubbed in. A rack from an older
 /// save may hold several kinds, or more than fit: they dry and come off like any other, and only nothing more goes on.
 /// </summary>
 public sealed class RackState(ushort blockId, DryingProfile profile)
@@ -50,7 +50,7 @@ public sealed class RackState(ushort blockId, DryingProfile profile)
         {
             var last = Array.FindLastIndex(Pegs, p => p.InputId != 0);
             if (last < 0 || Pegs.Any(p => p.InputId != 0 && p.InputId != Pegs[last].InputId)) return Profile.Hangs[^1];
-            var fits = RecipeOn(last)!.Fits;
+            var fits = Profile.FitsOf(RecipeOn(last)!);
             return last < fits ? Profile.HangFor(fits) : Profile.Hangs[^1];
         }
     }
@@ -70,7 +70,7 @@ public sealed class RackState(ushort blockId, DryingProfile profile)
     internal bool TryHang(ushort itemId)
     {
         if (Profile.RecipeFor(itemId) is not { } recipe || Pegs.Any(p => p.InputId != 0 && p.InputId != itemId)
-            || Pegs.Count(p => p.InputId != 0) >= recipe.Fits)
+            || Pegs.Count(p => p.InputId != 0) >= Profile.FitsOf(recipe))
             return false;
         Pegs[Array.FindIndex(Pegs, p => p.InputId == 0)] = new RackPeg(itemId, 0f);
         return true;

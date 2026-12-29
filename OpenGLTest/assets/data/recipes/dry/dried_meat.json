@@ -1,0 +1,8 @@
+{
+  // Any raw meat of a land animal, salted first.
+  "tag": "raw_meat",
+  "result": "item/dried_meat",
+  "seconds": 120,
+  "weight": 2,
+  "catalyst": { "item": "item/salt", "count": 2 }
+}

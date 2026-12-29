@@ -68,7 +68,7 @@ public sealed class TripHammerWorldTests : IDisposable
     public void ItForgesWhatIsPickedOnTheAnvilUnderItOnlyWhileItsNetworkTurns()
     {
         var station = Build(ContentRegistry.RequireItem("hot_bloom").Id, 4);
-        var recipe = station.OfferedHere.First(r => r.CollectWithId == 0);
+        var recipe = station.OfferedHere[0];
         Assert.True(_world.World.Smithing.WorkStations.TrySelect(Anvil, recipe.ResultId));
 
         Run(Seconds * (recipe.Hits + 2));

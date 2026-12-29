@@ -29,10 +29,6 @@ public sealed class WorkRecipeDefinition
     /// Optional; not on a pool station.</summary>
     public ByproductDefinition? Extra { get; set; }
 
-    /// <summary>An item the finished result waits on the station for (<c>item/salt</c>): a right-click with it spends
-    /// one and hands one result over. Optional; without it the result drops at once.</summary>
-    public string? CollectWith { get; set; }
-
     /// <summary>The <c>"byproduct"</c> object: <c>{"item": "item/slag", "count": 3}</c>.</summary>
     public sealed class ByproductDefinition
     {

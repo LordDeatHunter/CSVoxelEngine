@@ -577,8 +577,7 @@ internal sealed class BlockInteractions
 
     /// <summary>
     /// Right-click on a work station (an anvil, a fleshing beam, a leather table, a potter's table), which holds a stack
-    /// of one input (<see cref="WorkStationManager"/>): the item a finished result waits for (salt on a beam) takes one of
-    /// it into the inventory, an input of the station's recipes in hand stacks one more, a result of a pool station's
+    /// of one input (<see cref="WorkStationManager"/>): an input of the station's recipes in hand stacks one more, a result of a pool station's
     /// recipes goes back into its pool at its cost (a raw mold on a potter's table, <see cref="WorkStationManager.TryReclaim"/>;
     /// one the full pool refuses is still claimed, so it never places on the table), and anything else (an empty hand or
     /// any other item) takes one of the stack back (a crouched click all of it, <see cref="StationTakeOut"/>). On a
@@ -597,15 +596,6 @@ internal sealed class BlockInteractions
             return false;
 
         var stations = _world.Smithing.WorkStations;
-        if (held != null && stations.TryCollect(cell, held.Id, out var result))
-        {
-            // What the result waited for goes onto it (salt rubbed into a scraped hide)
-            SoundInsert(held, cell, player);
-            if (!player.IsCreative)
-                inventory.ConsumeSelected();
-            Give(inventory, result, 1, cell);
-            return true;
-        }
         // A first input or a second one (a chain piece's lining) stacks; what does not fit takes nothing back
         var input = held != null && (ContentRegistry.IsWorkInput(profile.Recipes, held.Id)
                                      || ContentRegistry.IsWorkExtra(profile.Recipes, 0, held.Id));
@@ -779,7 +769,7 @@ internal sealed class BlockInteractions
     /// <summary>
     /// One tool hit on the work station at <paramref name="cell"/>, if it has a recipe to work and the gap since the
     /// last hit has run down (<paramref name="slackSeconds"/> of jitter allowed). The last hit throws the recipe's result
-    /// (unless it waits on the station for its collect item) and byproduct out: into the item pipes against the station
+    /// and byproduct out: into the item pipes against the station
     /// first (<see cref="World.StationOutput"/>), what they leave dropped on top of it. It also counts the result
     /// as a craft for the striker's <paramref name="quests"/> (a forged head, a scraped hide, a cut leather piece).
     /// Returns what the hit did; the caller supplies the tool's own pace. A <paramref name="machine"/>'s hit (a trip

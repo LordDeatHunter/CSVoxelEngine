@@ -169,7 +169,7 @@ internal static class RecipeLoader
 
     /// <summary>
     /// Refuses a pool folder (<see cref="Stations.WorkStationProfile.Pool"/>) whose recipes do not all take the same
-    /// input, make one result, leave no byproduct and keep nothing waiting: the pool is one material, and a result put
+    /// input, make one result and leave no byproduct: the pool is one material, and a result put
     /// back on the station returns exactly its recipe's cost.
     /// </summary>
     private static void CheckPoolStation(string station)
@@ -179,17 +179,17 @@ internal static class RecipeLoader
         {
             if (recipe.Station != station) continue;
             if (input == 0) input = recipe.InputId;
-            if (recipe.InputId != input || recipe.ResultCount != 1 || recipe.ByproductId != 0 || recipe.CollectWithId != 0
+            if (recipe.InputId != input || recipe.ResultCount != 1 || recipe.ByproductId != 0
                 || recipe.ExtraId != 0)
                 throw new InvalidOperationException(
-                    $"Work recipe '{recipe.Name}' of pool station '{station}' must take the folder's one input and make one result, with no byproduct, extra or collect item.");
+                    $"Work recipe '{recipe.Name}' of pool station '{station}' must take the folder's one input and make one result, with no byproduct or extra.");
         }
     }
 
     /// <summary>
     /// Compiles one work recipe of <paramref name="station"/>: a registered input taken 1..<see cref="MaxWorkInputCount"/>
     /// at a time, a registered result other than the input, made 1 or more at a time in 1..<see cref="MaxWorkHits"/>
-    /// hits, an optional registered byproduct, an optional registered item the result waits for, and one recipe per
+    /// hits, an optional registered byproduct, and one recipe per
     /// result across every station (a pick names its recipe by the result). Every error names <paramref name="path"/>.
     /// </summary>
     private static WorkRecipe CompileWorkRecipe(string name, string station, WorkRecipeDefinition definition, string path)
@@ -228,10 +228,6 @@ internal static class RecipeLoader
                 throw new InvalidOperationException(
                     $"Work recipe '{path}' has byproduct count {byproductCount}; expected 1 or more.");
         }
-        ushort collectWithId = 0;
-        if (definition.CollectWith != null && !ContentFiles.TryResolve(definition.CollectWith, out collectWithId))
-            throw new InvalidOperationException(
-                $"Work recipe '{path}' names collectWith '{definition.CollectWith}', which is not a registered block or item.");
         ushort extraId = 0;
         var extraCount = 0;
         if (definition.Extra is { } extra)
@@ -247,7 +243,7 @@ internal static class RecipeLoader
                 throw new InvalidOperationException($"Work recipe '{path}' takes its input or its result as its extra.");
         }
         return new WorkRecipe(name, station, inputId, inputCount, resultId, resultCount, hits, byproductId,
-            byproductCount, collectWithId, extraId, extraCount);
+            byproductCount, extraId, extraCount);
     }
 
     /// <summary>The most input one work recipe may take: a station's stack is capped by its input's largest recipe,

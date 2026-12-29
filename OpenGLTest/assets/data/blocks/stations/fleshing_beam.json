@@ -1,10 +1,9 @@
 {
   // A fleshing beam: a log on splayed trestles (models/block/fleshing_beam.json), the first leatherworking station. Raw hides
-  // laid on it (up to four) are scraped clean one after another with a knife (recipes/scrape/), and a scraped hide stays
-  // on the beam until a right-click with salt takes it off as a salted hide (WorkStationManager). Crafted from a log
-  // and planks.
+  // laid on it (up to four) are scraped clean one after another with a knife (recipes/scrape/), each coming off as soon as it
+  // is done, to be cured on a drying rack. Crafted from a log and planks.
   "name": "Fleshing Beam",
-  "description": "Lay raw hides on it and scrape them with a knife. Right-click a scraped hide with salt to take it off salted.",
+  "description": "Lay raw hides on it and scrape them with a knife. Salt and dry the scraped hides on a drying rack.",
   "model": "block/fleshing_beam",
   "hardness": 3,
   "sfx": "hit_wood",

@@ -887,8 +887,10 @@ public static class NetFraming
     /// says whether the eye is over a bamboo forest; an older client would misread every status.
     /// 275: the ostrich (<see cref="NetEntityKind.Ostrich"/>) joins the wildlife kinds; an older client would drop it.
     /// 276: a campfire in the station snapshot lists the burn time of each stick that has burned, and the crumbling sticks
-    /// follow the lit piles (<see cref="Simulation.CampfireManager"/>); an older peer would misread every station.</summary>
-    public const int ProtocolVersion = 276;
+    /// follow the lit piles (<see cref="Simulation.CampfireManager"/>); an older peer would misread every station.
+    /// 277: a work station in the station snapshot has no finished result waiting on it any more; an older peer would misread
+    /// every station after it.</summary>
+    public const int ProtocolVersion = 277;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

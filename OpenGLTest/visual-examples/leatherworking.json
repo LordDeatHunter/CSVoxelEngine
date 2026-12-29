@@ -1,7 +1,7 @@
 {
   // The leather works: run with VOXEL_SCRIPT=visual-examples/leatherworking.json VOXEL_TIME=147 from OpenGLTest/.
   // Shots land in visual/leatherworking/. In bloomery.json's forest clearing: a fleshing beam with three raw hides
-  // scraped once (one scraped hide waiting for salt beside the two left), a leather table with six leather, its knife
+  // scraped once (one scraped hide popped off, two left), a leather table with six leather, its knife
   // pattern list and a cut cap, and three tanning vats (water only, a batch tanning in the brown liquor, leather done).
   "steps": [
     { "op": "wait", "seconds": 12 },

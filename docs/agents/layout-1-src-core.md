@@ -674,13 +674,14 @@ OpenGLTest/
         AlloyRecipeDefinition.cs # JSON shape of assets/data/recipes/alloy/<name>.json: result + parts
         CastRecipeDefinition.cs # (fired mold, material) -> result + cooling
         DryBurnRecipeDefinition.cs # JSON shape of assets/data/recipes/dry_burn/<name>.json
+        DryingRecipeDefinition.cs # JSON shape of assets/data/recipes/dry/<name>.json
         CookRecipeDefinition.cs # JSON shape of assets/data/recipes/cook/<name>.json
         CrushRecipeDefinition.cs # JSON shape of assets/data/recipes/crush/<name>.json (and quench, with its sfx)
         EntityDefinition.cs    # JSON shape of assets/data/entities/<name>.json
         VoiceDefinition.cs     # JSON shape of an entity's "voice" object: idle call, hum, the sounds of its clips
         FoliageDefinition.cs   # its foliage: the green a skin's leaves are painted in and the groups they are
         WorkRecipeDefinition.cs # JSON shape of assets/data/recipes/<station>/<result>.json (forge, scrape, cut, shape): input +
-                               #   inputCount -> result + count in hits, optional byproduct and collectWith
+                               #   inputCount -> result + count in hits, optional byproduct
         MeltRecipeDefinition.cs # block/item -> (material, ml)
         MoltenMaterialDefinition.cs # a molten metal: id, tile, tint
         RecipeDefinition.cs    # JSON shape of assets/data/recipes/<name>.json
@@ -735,6 +736,7 @@ OpenGLTest/
         AlloyRecipe.cs         # one alloy: a set of molten parts (material, ml) -> the same ml of the result
         CastRecipe.cs          # (fired mold, material) -> result + cooling
         DryBurnLoader.cs       # loads recipes/dry_burn into the coke oven's recipes and ties the ovens to their liquid
+        DryingLoader.cs        # loads recipes/dry and gives every drying rack the recipes it can bear
         DryBurnRecipe.cs       # one compiled dry-burn recipe: a charge, its product, seconds and ml of liquid
         CookRecipe.cs          # one compiled campfire recipe: raw input, cooked result and seconds on the fire
         CraftingRecipe.cs      # one compiled crafting recipe: what it makes and what one craft consumes
@@ -886,10 +888,10 @@ OpenGLTest/
         TanningProfile.cs      # a tanning vat's compiled `tanning` object: its baths, tannin and water items, capacity,
                                #   liquid height; the first bath, a hide's bath, the bark cap
         TanningBath.cs         # one bath of a tanning vat: the salted hide, its leather and count, tannin share, seconds
-        DryingProfile.cs       # a drying rack's compiled `drying` object: its recipes, how their loads hang, the crumbs' block
+        DryingProfile.cs       # a drying rack's compiled `drying` object: its capacity, the recipes it bears, how their loads hang, the crumbs' block
         DryingHang.cs          # how a load of so many pieces hangs on a rack: its size, pegs by facing and turns
-        DryingRecipe.cs        # one thing a drying rack dries: input, result, seconds, how many fit, its catalyst
-        DryingParser.cs        # a block's drying object -> DryingProfile, refusing bad items, seconds, fits, catalysts and pegs
+        DryingRecipe.cs        # one thing drying racks dry: input, result, seconds, weight, its catalyst
+        DryingParser.cs        # a block's drying object -> DryingProfile, refusing a bad capacity, crust and pegs
         StationFitting.cs      # a found part a structure is built around or a furnace's slot needs: item, where-to-look hint
         WorkStationProfile.cs  # a work station's compiled `workstation` object: tool tag (null: an empty hand), recipe
                                #   folder, surface height, stack, pool

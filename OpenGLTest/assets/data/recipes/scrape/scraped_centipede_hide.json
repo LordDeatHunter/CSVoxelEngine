@@ -1,0 +1,8 @@
+{
+  // A centipede hide scraped on the fleshing beam: its plates take more strokes than a raw hide.
+  "input": "item/centipede_hide",
+  "inputCount": 1,
+  "result": "item/scraped_centipede_hide",
+  "count": 1,
+  "hits": 8
+}
