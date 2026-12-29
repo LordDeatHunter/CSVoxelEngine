@@ -943,6 +943,10 @@ public class RenderManager : IDisposable
         program.SetUniform("uWaterGlitterRate", WaterRenderConfig.WaterGlitterRate);
         program.SetUniform("uWaterGlitterFade",
             new Vector2(WaterRenderConfig.WaterGlitterFadeNearBlocks, WaterRenderConfig.WaterGlitterFadeFarBlocks));
+        program.SetUniform("uFluidSun", new Vector2(SurfaceShadingConfig.FluidSunStrength,
+            SurfaceShadingConfig.FluidSunRadiusRadians));
+        program.SetUniform("uFluidSunRipple",
+            new Vector2(SurfaceShadingConfig.WaterSunRipple, SurfaceShadingConfig.OilSunRipple));
         program.SetUniform("uWaterLayer", (float)ContentRegistry.RequireBlock("water").Top);
         program.SetUniform("uLavaLayer", (float)ContentRegistry.RequireBlock("lava").Top);
         program.SetUniform("uLavaNormalScale", SurfaceShadingConfig.LavaNormalScale);

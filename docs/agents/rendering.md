@@ -97,7 +97,13 @@ first and never goes pitch black. `visual-examples/deep-water.json`
 (`VOXEL_TIME=147`) frames the warm sea at 1.5, 5.5 and 9 blocks down and a frozen deep basin at 3 and
 26.
 
-**Sun glitter.** On top of the water's smooth sun highlight (`waterSpec`) the fancy water path adds
+**Sun on fluids.** Water and oil mirror the sun as a small disc with a crisp edge (`SunOnFluid`, `uFluidSun`), broken into shards by
+fine ripples that only this term sees (`SunRippleSlope`, `uFluidSunRipple`: water, oil; oil's run at half speed). Never a wide
+soft lobe: the swells are far longer than a pool, so it smears into one matte patch. Far off, the edge softens with the pixel's
+size so the shards melt into a path instead of shimmering. Constants `SurfaceShadingConfig.FluidSun*`, `WaterSunRipple`,
+`OilSunRipple`. `visual-examples/fluid-sun.json` (`VOXEL_TIME=147`) looks at the sun's image in small pools and a lake.
+
+**Sun glitter.** On top of the water's mirrored sun (`waterSpec`) the fancy water path adds
 hashed sparkles along the sun's reflection path (`WaterGlitterAt`): the water plane is cut into
 `WaterGlitterCellsPerBlock` cells per block, a `WaterGlitterDensity` share of which carry a tiny facet
 tilted up to `WaterGlitterTiltRadians` off the wave normal (`Pcg3d`, like the snow glint), and a facet
@@ -1046,7 +1052,7 @@ The vertex stage gives it only a slow, low swell (`OilWaveHeight`, well under th
 streaks or glitter) and draws an almost opaque, near-black diffuse surface: the tile (`oil_still.png`, dark swells
 with broken violet, bronze and teal reflections) lit like an albedo, turned toward `uOilEdgeColor` where the scene copy's depth says the oil is thinner than
 `uOilEdgeDepth` over its bed (the brown edge), a fresnel `SkySample` sheen off the swell's slope (`OilWaveSlope` times
-`uOilNormalScale`), a faint thin-film hue cycle in the sky's light (`uOilSheen`), a soft sun highlight, and the lights
+`uOilNormalScale`), a faint thin-film hue cycle in the sky's light (`uOilSheen`), the sun's image (see "Sun on fluids"), and the lights
 near it (`CatchLights`, shared with the lava, at `uOilCatchLight`/`uOilCatchPower`), so it reads at noon, at dusk and
 by a torch. Constants `SurfaceShadingConfig.Oil*`. An eye inside oil sees its murk (see "Oil and the eye's murk" in
 `player-systems.md`; `FrameLighting.EyeInMurk`/`MurkColor` replace the old lava-only fog). `visual-examples/oil.json`
