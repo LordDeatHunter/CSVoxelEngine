@@ -79,6 +79,15 @@ internal sealed class LodWorkerPool(LodManager owner, LodRegionClaims claims)
         Log.WriteLine($"LodGen: {StreamingConfig.MaxConcurrentLodGenerations} workers");
     }
 
+    /// <summary>Tells the workers to stop without waiting for them, at normal priority from here on
+    /// (<see cref="WorkerPriority.RestoreForJoin"/>).</summary>
+    internal void BeginStop()
+    {
+        _isRunning = false;
+        _wake.Set();
+        WorkerPriority.RestoreForJoin(_threads);
+    }
+
     /// <summary>
     /// Stops the LodGen workers and joins them, each for at most
     /// <see cref="SaveConfig.WorkerStopJoinTimeoutMs"/>. A worker mid-build finishes
@@ -94,8 +103,7 @@ internal sealed class LodWorkerPool(LodManager owner, LodRegionClaims claims)
     /// </summary>
     public bool Stop()
     {
-        _isRunning = false;
-        _wake.Set();
+        BeginStop();
 
         var threads = _threads;
         if (threads == null) return true;

@@ -32,6 +32,26 @@ public static class WorkerPriority
         }
     }
 
+    /// <summary>
+    /// Gives workers told to stop the priority of the thread about to join them. A lowered worker gets next to no time on
+    /// a machine whose cores are all busy, so whoever waits for it would wait on every other program too. Linux keeps the
+    /// nice value (raising it back needs rights), which shares the time out instead of starving anybody.
+    /// </summary>
+    public static void RestoreForJoin(params ReadOnlySpan<Thread> workers)
+    {
+        foreach (var worker in workers)
+        {
+            try
+            {
+                worker.Priority = ThreadPriority.Normal;
+            }
+            catch (ThreadStateException)
+            {
+                // It has already ended
+            }
+        }
+    }
+
     [DllImport("libc", EntryPoint = "setpriority")]
     private static extern int SetPriority(int which, uint who, int nice);
 }

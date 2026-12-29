@@ -317,7 +317,8 @@ store-failure notice without escaping the input handler, while DELETE remains av
   while `!IsPlaying`. The far LOD never gates loading.
 - **`World.SaveAndDispose(renderManager)`** is the teardown, main thread only and blocking: the
   camera detaches, the generation and LOD workers and the LOD scanner (which writes its records) are stopped and joined
-  (`WorkerStopJoinTimeoutMs` each) and the mesh runners drained (`MeshDrainTimeoutMs`) first, then
+  (`WorkerStopJoinTimeoutMs` each; all are told to stop first and get normal priority back, `WorkerPriority.RestoreForJoin`,
+  since a lowered worker gets no time on a busy machine) and the mesh runners drained (`MeshDrainTimeoutMs`) first, then
   `WorldPersistence.FlushAll` hands every modified chunk, the player and the entities to the
   store, then the store shuts down (`SaveWriterShutdownTimeoutSeconds`). Only when every join and
   the drain succeeded are the chunk and LOD slices released to the shared pools, the toppling-tree
@@ -326,8 +327,8 @@ store-failure notice without escaping the input handler, while DELETE remains av
   Lifecycle transitions and direct worldgen readers must be serialized, as for `WorldSeed.Apply`.
   `RenderManager.ForgetWorld` drops its references
   (and the eased underwater/lava eye state). A timed-out join leaves `WorldSeed.WorldIsLive` true,
-  so the seed stays locked for the rest of the process and the menu refuses PLAY/CREATE with a
-  notice; a false return with the seed free (a writer timeout) is only a warning, but the folder
+  so the seed stays locked and the menu refuses PLAY/CREATE with a notice; the rest of that teardown waits in
+  `WorldSeed.FinishLater`, and the next `WorldSeed.Apply` runs it first, so a straggler that has ended by then frees the seed; a false return with the seed free (a writer timeout) is only a warning, but the folder
   stays locked until that writer finishes, so a PLAY on the same world before then is refused
   with the could-not-open notice. The World owns
   the store's `Shutdown`: never shut it down again, and give the next World a **new**

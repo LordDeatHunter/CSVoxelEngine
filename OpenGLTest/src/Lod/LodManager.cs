@@ -223,10 +223,19 @@ public class LodManager
         _distant.Start();
     }
 
+    /// <summary>Tells every thread of the far LOD to stop without waiting for them.</summary>
+    internal void BeginStop()
+    {
+        _distant?.BeginStop();
+        _scanner?.BeginStop();
+        _workers.BeginStop();
+    }
+
     /// <summary>Stops the LodGen workers and the scanner (writing what it recorded); false when a thread did not
     /// stop in time (see <see cref="LodWorkerPool.Stop"/>).</summary>
     public bool Stop()
     {
+        BeginStop();
         // First the threads that help the scanner, so what they recorded is written with the rest
         var distantStopped = _distant?.Stop() ?? true;
         if (distantStopped) _distant = null;

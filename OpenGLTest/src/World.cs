@@ -2237,8 +2237,8 @@ public class World
     /// the shared pools (<see cref="ChunkManager.ReleaseAll"/>, <see cref="LodManager.ReleaseAll"/>),
     /// the toppling-tree meshes are disposed and <see cref="WorldSeed.EndWorld"/> runs last. A
     /// timed-out join leaves all of that in place (freeing a slice a straggler may still write to
-    /// would be worse) and keeps <see cref="WorldSeed.Apply(int, WorldGenProfile)"/> illegal; the process must not open
-    /// another world then.</item>
+    /// would be worse) and the seed locked, until the next <see cref="WorldSeed.Apply(int, WorldGenProfile)"/> finds the
+    /// straggler ended and does it then (<see cref="WorldSeed.FinishLater"/>).</item>
     /// <item><paramref name="renderManager"/>, when given, forgets its references into this world
     /// (<see cref="RenderManager.ForgetWorld"/>); its pools and programs stay alive.</item>
     /// </list>
@@ -2254,32 +2254,53 @@ public class World
             return _disposeResult;
 
         Camera.Detach();
-        var genStopped = _generationWorker.Stop();
-        var lodStopped = _lodManager.Stop();
-        var searched = Searches.Stop(TimeSpan.FromMilliseconds(SaveConfig.MeshDrainTimeoutMs));
-        var drained = _chunkManager.DrainMeshWork(TimeSpan.FromMilliseconds(SaveConfig.MeshDrainTimeoutMs));
+        var quiet = StopWorkers();
         Persistence.FlushAll();
         var written = _saveStore?.Shutdown(TimeSpan.FromSeconds(SaveConfig.SaveWriterShutdownTimeoutSeconds)) ?? true;
 
-        var quiet = genStopped && lodStopped && searched && drained;
         if (quiet)
         {
-            _chunkManager.ReleaseAll();
-            _lodManager.ReleaseAll();
-            foreach (var tree in _toppling)
-                tree.Dispose();
-            _toppling.Clear();
-            WorldSeed.EndWorld();
+            Release();
         }
         else
         {
-            Log.Warn("World teardown: a worker or mesh build outlived its timeout; the world's chunks were left in place and the seed cannot be changed in this process");
+            Log.Warn("World teardown: a worker or mesh build outlived its timeout; the world's chunks stay in place and the seed locked until it has ended");
+            WorldSeed.FinishLater(() =>
+            {
+                if (!StopWorkers()) return false;
+                Release();
+                return true;
+            });
         }
 
         renderManager?.ForgetWorld();
         Phase = WorldPhase.Disposed;
         _disposeResult = quiet && written;
         return _disposeResult;
+    }
+
+    // Stops and joins everything that reads this world's chunks or worldgen; false when something outlived its wait.
+    // All are told first: a chunk worker may be waiting for a column a LOD worker is building.
+    private bool StopWorkers()
+    {
+        _generationWorker.BeginStop();
+        _lodManager.BeginStop();
+        var genStopped = _generationWorker.Stop();
+        var lodStopped = _lodManager.Stop();
+        var searched = Searches.Stop(TimeSpan.FromMilliseconds(SaveConfig.MeshDrainTimeoutMs));
+        var drained = _chunkManager.DrainMeshWork(TimeSpan.FromMilliseconds(SaveConfig.MeshDrainTimeoutMs));
+        return genStopped && lodStopped && searched && drained;
+    }
+
+    // Only once StopWorkers returned true
+    private void Release()
+    {
+        _chunkManager.ReleaseAll();
+        _lodManager.ReleaseAll();
+        foreach (var tree in _toppling)
+            tree.Dispose();
+        _toppling.Clear();
+        WorldSeed.EndWorld();
     }
 
     public ChunkManager GetChunkManager() => _chunkManager;

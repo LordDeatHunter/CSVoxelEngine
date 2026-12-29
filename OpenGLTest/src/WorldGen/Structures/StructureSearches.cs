@@ -78,7 +78,8 @@ public sealed class StructureSearches
     {
         _stopped = true;
         var all = WaitAll(timeout);
-        _pending.Clear();
+        // One still running stays listed, so a later Stop waits for it again
+        if (all) _pending.Clear();
         return all;
     }
 

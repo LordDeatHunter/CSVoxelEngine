@@ -98,6 +98,15 @@ public class ChunkGenerationWorker(ChunkManager chunkManager, StreamingFocus foc
             thread.Start();
     }
 
+    /// <summary>Tells the workers to stop without waiting for them, at normal priority from here on
+    /// (<see cref="WorkerPriority.RestoreForJoin"/>).</summary>
+    internal void BeginStop()
+    {
+        _isRunning = false;
+        _wake.Set();
+        WorkerPriority.RestoreForJoin(_threads);
+    }
+
     /// <summary>
     /// Stops the chunk generation workers and joins them, each for at most
     /// <see cref="SaveConfig.WorkerStopJoinTimeoutMs"/>. A worker in the middle of
@@ -113,8 +122,7 @@ public class ChunkGenerationWorker(ChunkManager chunkManager, StreamingFocus foc
     /// </summary>
     public bool Stop()
     {
-        _isRunning = false;
-        _wake.Set();
+        BeginStop();
 
         var threads = _threads;
         if (threads == null) return true;
