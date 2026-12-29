@@ -46,6 +46,9 @@ internal sealed class BevelRenderer : IDisposable
         _locDark = shader.GetUniformLocation("uBevelDark");
     }
 
+    /// <summary>The look's sprite pieces, for a page that draws parts of its own from them.</summary>
+    internal SkinRenderer Skin => _skin;
+
     // The clock the hover easing steps by: wall time, since the UI passes carry no frame time
     private static double Now => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
 
@@ -152,8 +155,37 @@ internal sealed class BevelRenderer : IDisposable
     internal UiRect InlineButton(UiRect rect, Rgba accent) => PlateButton(rect, enabled: true, accent).Face;
 
     /// <summary>The eased hover (0..1) of something drawn at <paramref name="rect"/> that is not a bevel, such as a list
-    /// row, moved toward <paramref name="hot"/>.</summary>
-    internal float HoverEase(UiRect rect, bool hot) => _hover.Step(rect, hot, Now);
+    /// row, moved toward <paramref name="hot"/> at a full swing in <paramref name="seconds"/>.</summary>
+    internal float HoverEase(UiRect rect, bool hot, float seconds = UiConfig.HoverEaseSeconds) =>
+        _hover.Step(rect, hot, Now, seconds);
+
+    /// <summary>The button a page is there for (CREATE, SAVE): polished at rest, brighter under the pointer, sunk while
+    /// held.</summary>
+    internal void MainButton(UiRect rect, string label)
+    {
+        var (face, lit) = Press(rect);
+        _skin.Draw(face, SkinSheet.PlateLit, SkinSheet.PlateLit, 0f, Rgba.White.WithAlpha(lit));
+        Label(face, label, PlateInk);
+    }
+
+    /// <summary>A main menu entry's plate, polished under the pointer and sunk while held. Returns the face its lettering
+    /// goes on and how far it is lit.</summary>
+    internal (UiRect Face, float Lit) EntryPlate(UiRect rect)
+    {
+        var (face, lit) = Press(rect);
+        _skin.Draw(face, SkinSheet.EntryPlate, SkinSheet.EntryPlateLit, lit, Rgba.Transparent);
+        return (face, lit);
+    }
+
+    // A plate's eased hover, full while held, and where its face is: held down, it sinks
+    private (UiRect Face, float Lit) Press(UiRect rect)
+    {
+        var hot = _ui.IsHovered(rect.Center, rect.Size);
+        var lit = _hover.Step(rect, hot, Now);
+        return hot && _ui.PointerDown
+            ? (rect with { Center = rect.Center + new Vector2(0f, UiConfig.PressDepth * 0.5f) }, 1f)
+            : (rect, lit);
+    }
 
     /// <summary>A filter or toggle chip: a polished plate with dark lettering while <paramref name="on"/>, a button
     /// otherwise. Lettered in <paramref name="font"/>, like <see cref="Button"/>.</summary>

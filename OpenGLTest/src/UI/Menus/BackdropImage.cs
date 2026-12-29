@@ -4,8 +4,8 @@ namespace VoxelEngine.UI.Menus;
 
 /// <summary>
 /// The CPU work on a world's snapshot, GL-free. A captured frame is shrunk by whole steps with a box average and kept
-/// sharp (<see cref="ForSaving"/>); each screen softens it when it loads it: the main menu shrinks it further and blurs
-/// it into a soft, out-of-focus view behind its cards (<see cref="ForMenu"/>), the loading screen blurs it only a
+/// sharp (<see cref="ForSaving"/>); the main menu shows it as it is, a world's row in the lists a small cut of it
+/// (<see cref="ForRow"/>), and the loading screen blurs it only a
 /// little (<see cref="ForLoading"/>). A snapshot from before that, saved small and already blurred, is shown as it is
 /// by both. Pixels are tightly packed RGBA; row order is kept as given.
 /// </summary>
@@ -16,15 +16,21 @@ public static class BackdropImage
         Shrink(pixels, width, height, LoadingMosaicConfig.SnapshotWidth);
 
     /// <summary>Whether a snapshot of this width was saved already softened (the older, small kind).</summary>
-    public static bool IsPreSoftened(int width) => width <= LoadingMosaicConfig.MenuWidth;
+    public static bool IsPreSoftened(int width) => width <= LoadingMosaicConfig.SoftenedWidth;
 
-    /// <summary>The main menu's picture of a snapshot: shrunk to <see cref="LoadingMosaicConfig.MenuWidth"/> and blurred.</summary>
-    public static (byte[] Pixels, int Width, int Height) ForMenu(byte[] pixels, int width, int height)
+    /// <summary>The picture on a world's row: the middle of the snapshot in the row's shape, shrunk to
+    /// <see cref="LoadingMosaicConfig.RowPictureWidth"/>.</summary>
+    public static (byte[] Pixels, int Width, int Height) ForRow(byte[] pixels, int width, int height)
     {
-        if (IsPreSoftened(width))
-            return (pixels, width, height);
-        var (small, w, h) = Shrink(pixels, width, height, LoadingMosaicConfig.MenuWidth);
-        return (Blur(small, w, h, LoadingMosaicConfig.MenuBlurRadius), w, h);
+        // The row's picture is 7 by 4
+        var cutWidth = Math.Max(1, Math.Min(width, height * 7 / 4));
+        var cutHeight = Math.Max(1, Math.Min(height, width * 4 / 7));
+        var left = (width - cutWidth) / 2;
+        var top = (height - cutHeight) / 2;
+        var middle = new byte[cutWidth * cutHeight * 4];
+        for (var y = 0; y < cutHeight; y++)
+            Array.Copy(pixels, ((top + y) * width + left) * 4, middle, y * cutWidth * 4, cutWidth * 4);
+        return Shrink(middle, cutWidth, cutHeight, LoadingMosaicConfig.RowPictureWidth);
     }
 
     /// <summary>The loading screen's picture of a snapshot: its full size, blurred a little.</summary>

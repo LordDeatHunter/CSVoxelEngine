@@ -12,6 +12,9 @@ public sealed record UiLook
     /// <summary>The sheet's file under the working directory.</summary>
     public required string Sheet { get; init; }
 
+    /// <summary>The picture of the game's name in this material, at the sheet's pixel size.</summary>
+    public required string Title { get; init; }
+
     /// <summary>The lettering of headings and resting labels, of what is lit under the pointer, on a polished plate, and of
     /// what is quiet.</summary>
     public required Rgba Paint { get; init; }
@@ -55,6 +58,7 @@ public sealed record UiLook
     public static readonly UiLook Bronze = new()
     {
         Sheet = "assets/textures/ui/looks/bronze.png",
+        Title = "assets/textures/ui/looks/bronze-title.png",
         Paint = new Rgba(250, 234, 206),
         PaintLit = new Rgba(255, 246, 214),
         PlateInk = new Rgba(44, 20, 10),
