@@ -364,7 +364,7 @@ discovered waystone at that cell from the one the player last activated; never e
 `Forge(cell, recipe)` (a pick from a work station's recipe list, the recipe named by its result id; never edits a cell,
 rate-limited, answered with the inventory). `StumpHit(cell)` (a left-click blow on a tree stump holding a log: the server judges its own ray and wobbles the log; never edits a cell, rate-limited; the stump logs ride the station snapshot, after the lanterns). `SelectMetal(cell, material)` (a pick from a smeltery's
 metal list, protocol 77: the metal its faucets pour, 0 to clear; never edits a cell, rate-limited). `SideConfig(cell, side,
-role, connected)` (a change on the wrench's side configuration of a pipe or machine, protocol 115: the side in `Slot`, the
+role, connected)` (a change on a pipe's side configuration or a machine's screen, protocol 115: the side in `Slot`, the
 role and an off bit in `Material`; a pipe's cut side is a cell edit, answered with the cells; the machines', item pipes'
 and (protocol 116) fluid pipes' roles ride the end of the station snapshot, the machines' roles after what each machine
 holds and its progress (protocol 117); rate-limited). Its
@@ -689,9 +689,14 @@ empty. Then, by kind:
   station's cell, and the station's own hit gap run down (the tool's pace less `BloomeryConfig.HammerSlackSeconds`); the
   station manager counts the hit and, on the last, drops the result and byproduct (or keeps a result that waits for its
   collect item).
-- **SideConfig** — `IntentReplay.SideConfigFor` -> `SideConfigInteraction.Apply`: a wrench in hand and the cell within
+- **SideConfig** — `IntentReplay.SideConfigFor` -> `SideConfigInteraction.Apply`: what opens the screen in hand (`MayConfigure`: a wrench, or nothing at an assembler) and the cell within
   reach of the intent's eye (the panel freezes the look, so the aim is not judged); the role goes into the pipe's or
   machine's `SideRoles` (on the station snapshot), a pipe's connection is a state write through the edit hooks.
+- **The machine screen's watch** (protocol 280) — a client that opens a machine's screen sends `MachineWatch` with the cell,
+  and without one when it closes; `MachineSessions` looks at each watched machine every `MachineConfig.ReportSeconds` and
+  sends its `MachineReport` (`MachineReportCodec`: why it waits, what the chests at its sides hold) when that changed, as long
+  as the player is in reach with what opens the screen in hand. Roles, picks, held stacks, progress and speeds are on the
+  station snapshot already.
 - **SelectMetal** — `IntentReplay` -> `SmelteryInteractions.Select` -> `KilnManager.Select`: an empty hand, the
   player's own ray landing on the smeltery cell, and a metal molten in it; the pick rides the station broadcast. A
   faucet's pour on and off rides `Use` (`SmelteryInteractions.TryFaucet` in the right-click chain).

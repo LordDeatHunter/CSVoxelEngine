@@ -460,7 +460,7 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         switch (action)
         {
             case "open":
-                if (!SideConfigInteraction.IsWrench(world.Inventory.HeldItem))
+                if (!SideConfigInteraction.MayConfigure(world.Inventory.HeldItem, world.GetChunkManager(), cell!.Value.BlockCell()))
                     throw new InvalidOperationException("opening a side configuration needs a wrench in hand (give one first).");
                 sideConfig.Open(world, cell!.Value);
                 if (!sideConfig.IsOpen)

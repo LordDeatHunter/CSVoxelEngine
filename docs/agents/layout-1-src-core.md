@@ -40,8 +40,9 @@ OpenGLTest/
                                #   OrbTableMove, applied or sent as an OrbTable intent; closes when the table is gone or far
       OrbTableAmountInput.cs   # that screen's "how many?" popup: orbs put on or taken off
       ChestFilterInput.cs      # the magnifying glass's chest search input (built by GameplayInput): CONFIRM, CLEAR, Enter
-      SideConfigInput.cs       # the wrench's side configuration input (built by GameplayInput): open on a wrench's right-click,
+      SideConfigInput.cs       # a pipe's side configuration and a machine's screen (built by GameplayInput): open on a right-click,
                                #   role and LINKED/CUT clicks applied (and sent as a SideConfig intent when connected), closes
+      MachineScreenInput.cs    # fills a machine's screen from the world or the server's report each frame, answers its clicks
       StationToolsInput.cs     # a crafting station's window of tools (built by GameplayInput): opens on its crouched right-click, a
                                #   click takes a tool (applied or sent as TakeStationTool), closes when the station is gone or far
       FishingInput.cs          # the rod's input (built by GameplayInput): crouch + right-click opens the bait menu, a held

@@ -10,16 +10,16 @@ using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
 using VoxelEngine.Rendering;
 using VoxelEngine.Simulation.Logistics;
-using VoxelEngine.Simulation.Power;
-using VoxelEngine.UI.InventoryPanel;
+using VoxelEngine.UI.Machines;
 using VoxelEngine.UI.SideConfig;
 
 namespace VoxelEngine.App;
 
 /// <summary>
-/// The wrench's side configuration input (plans/TODO.md P-20): a right-click with a wrench on an item pipe, a stamp mill or a
-/// sawmill (<see cref="RightClickOutcome.SideConfig"/>) opens the panel; a click on a role button sets that side's role,
-/// a click on a pipe's LINKED/CUT toggle switches that side's connection (<see cref="SideConfigInteraction.Apply"/>). The
+/// The side configuration input (plans/TODO.md P-20): a right-click on a pipe or a machine with what may configure it
+/// (<see cref="RightClickOutcome.SideConfig"/>) opens a pipe's panel or a machine's screen (<see cref="MachineScreenInput"/>).
+/// On a pipe a click on a role button sets that side's role and one on the LINKED/CUT toggle switches that side's connection
+/// (<see cref="SideConfigInteraction.Apply"/>). The
 /// cursor is free and the look frozen while it is up; it closes on CLOSE, E or Escape, the pause menu, the death screen,
 /// putting the wrench away, leaving the block's reach or the block going. Connected to a server, a change is predicted here
 /// and sent as a <see cref="NetIntentKind.SideConfig"/> intent; the station snapshot (the roles) and the cell changes (a
@@ -28,6 +28,8 @@ namespace VoxelEngine.App;
 /// </summary>
 internal sealed class SideConfigInput(InputManager inputManager, RenderManager renderManager, ClientSession session)
 {
+    private MachineScreenInput Machines => field ??= new MachineScreenInput(this, session);
+
     /// <summary>The panel's state, which the UI pass draws.</summary>
     internal SideConfigView View { get; } = new();
 
@@ -38,7 +40,9 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
     internal void Open(World w, Vector3 cell)
     {
         if (!w.IsPlaying) return;
-        View.Open(((int)cell.X, (int)cell.Y, (int)cell.Z));
+        var at = ((int)cell.X, (int)cell.Y, (int)cell.Z);
+        var machine = SideConfigInteraction.TargetAt(w.GetChunkManager(), at) == SideConfigInteraction.Target.Machine;
+        View.Open(at, machine ? Machines.Open(w, at) : null);
         Capture(w, true);
         Update(w);
     }
@@ -47,11 +51,12 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
     internal void Close(bool recapture = true)
     {
         if (!View.IsOpen) return;
+        if (View.Machine != null) Machines.Close();
         View.Close();
         if (recapture && Program.ActiveWorld is { } w) Capture(w, false);
     }
 
-    /// <summary>Every playing frame: closes the panel once the wrench left the hand, the block is gone or out of reach,
+    /// <summary>Every playing frame: closes the panel once what opened it left the hand, the block is gone or out of reach,
     /// else shows each side as the world holds it and the hover.</summary>
     internal void Update(World w)
     {
@@ -60,30 +65,26 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
         var chunks = w.GetChunkManager();
         var target = SideConfigInteraction.TargetAt(chunks, cell);
         var center = new Vector3(cell.X + 0.5f, cell.Y + 0.5f, cell.Z + 0.5f);
-        if (!w.IsPlaying || target == SideConfigInteraction.Target.None || !SideConfigInteraction.IsWrench(w.Inventory.HeldItem)
+        var open = View.Machine != null ? SideConfigInteraction.Target.Machine : SideConfigInteraction.Target.Pipe;
+        if (!w.IsPlaying || target != open || !SideConfigInteraction.MayConfigure(w.Inventory.HeldItem, chunks, cell)
             || Vector3.Distance(w.Camera.Position, center) > World.InteractionReach + 1f
             || !chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out var state))
         {
             Close();
             return;
         }
-        var roles = w.Interactions.SideConfig.RolesFor(cell, target);
-        View.IsPipe = target == SideConfigInteraction.Target.Pipe;
-        View.Recipes.Clear();
-        View.Picked = MachineRecipes.Auto;
-        if (!View.IsPipe)
+        View.Hover = inputManager.Mouse is { } mouse ? renderManager.Ui.ToCanvas(mouse.Position) : null;
+        if (View.Machine is { } machine)
         {
-            var kind = MachineManager.KindAt(chunks, cell);
-            foreach (var recipe in MachineRecipes.For(kind))
-                View.Recipes.Add((recipe.ResultId, recipe.ResultCount, Inventory.DisplayName(recipe.ResultId)));
-            View.Picked = w.Machines.PickAt(cell, kind);
+            Machines.Fill(w, cell, machine);
+            return;
         }
-        if (View.Recipes.Count == 0) View.RecipeMode = false;
+        var roles = w.Interactions.SideConfig.RolesFor(cell, target);
         View.Title = BlockType.ById[id]?.DisplayName ?? "";
         for (var face = 0; face < SideRoles.Faces.Length; face++)
         {
             View.Roles[face] = roles.RoleOf(cell, face);
-            View.Connected[face] = !View.IsPipe || !PipeShape.IsOff(state, face);
+            View.Connected[face] = !PipeShape.IsOff(state, face);
             var (dx, dy, dz) = SideRoles.Faces[face];
             var against = chunks.GetBlockGlobal(cell.X + dx, cell.Y + dy, cell.Z + dz);
             View.Neighbors[face] = against != 0 && !BlockType.IsFluid(against) ? BlockType.ById[against]?.DisplayName : null;
@@ -94,27 +95,22 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
             View.PortNames[face] = ports.Count > 0 ? ports.Select(StationPortCatalog.NameOf).ToArray() : null;
             View.Ports[face] = roles.PortOf(cell, face);
         }
-        View.Hover = inputManager.Mouse is { } mouse ? renderManager.Ui.ToCanvas(mouse.Position) : null;
     }
 
-    // What a left-click at a canvas point lands on, on whichever of the two pages is up
-    private SideConfigHitKind HitAt(Vector2 point, out int face, out SideRole role, out int pick)
-    {
-        face = 0;
-        role = default;
-        pick = 0;
-        if (View.RecipeMode)
-            return SideConfigLayout.RecipeHitAt(point, renderManager.Ui.ScreenSize, View.Recipes.Count, out pick);
-        var portable = View.PortNames.Select(p => p != null).ToArray();
-        return SideConfigLayout.HitAt(point, renderManager.Ui.ScreenSize, View.IsPipe, View.Recipes.Count > 0,
-            out face, out role, portable);
-    }
+    // What a left-click at a canvas point of a pipe's panel lands on
+    private SideConfigHitKind HitAt(Vector2 point, out int face, out SideRole role) =>
+        SideConfigLayout.HitAt(point, renderManager.Ui.ScreenSize, out face, out role, View.PortNames.Select(p => p != null).ToArray());
 
     /// <summary>Whether a left-click at <paramref name="windowPos"/> would land on one of the panel's buttons: what the
     /// button click sounds answer to.</summary>
-    internal bool OverButton(Vector2 windowPos) =>
-        View.IsOpen && HitAt(renderManager.Ui.ToCanvas(windowPos), out _, out _, out _)
-            is not (SideConfigHitKind.None or SideConfigHitKind.Panel);
+    internal bool OverButton(Vector2 windowPos)
+    {
+        if (!View.IsOpen) return false;
+        var point = renderManager.Ui.ToCanvas(windowPos);
+        return View.Machine is { } machine
+            ? MachineScreenLayout.HitAt(point, renderManager.Ui.ScreenSize, machine).Kind is not (MachineHitKind.None or MachineHitKind.Panel)
+            : HitAt(point, out _, out _) is not (SideConfigHitKind.None or SideConfigHitKind.Panel);
+    }
 
     /// <summary>Routes one left-click on the panel: a role button sets that role, a toggle switches the connection, CLOSE
     /// closes.</summary>
@@ -122,24 +118,12 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
     {
         if (Program.ActiveWorld is not { IsPlaying: true } w || !View.IsOpen) return;
         var point = renderManager.Ui.ToCanvas(windowPos);
-        var hit = HitAt(point, out var face, out var role, out var pick);
-        if (View.RecipeMode)
+        if (View.Machine is { } machine)
         {
-            switch (hit)
-            {
-                case SideConfigHitKind.RecipeCell:
-                    Pick(w, pick);
-                    break;
-                case SideConfigHitKind.Recipes:
-                    View.RecipeMode = false;
-                    break;
-                case SideConfigHitKind.Close:
-                    Close();
-                    break;
-            }
+            Machines.HandleClick(w, machine, point, renderManager.Ui.ScreenSize);
             return;
         }
-        switch (hit)
+        switch (HitAt(point, out var face, out var role))
         {
             case SideConfigHitKind.Port:
             {
@@ -149,9 +133,6 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
                     next < View.PortNames[face]!.Length ? next : SideRoles.AutoPort);
                 break;
             }
-            case SideConfigHitKind.Recipes:
-                View.RecipeMode = true;
-                break;
             case SideConfigHitKind.Role:
                 Set(w, face, role, View.Connected[face], View.Ports[face]);
                 break;
@@ -185,11 +166,15 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
         if (session.Client != null)
             w.RaiseIntent(WorldIntent.PickRecipe(w.Camera.Position, w.Camera.LastAimDirection,
                 new Vector3(cell.X, cell.Y, cell.Z), pick));
+        ShowRecipes(false);
         Update(w);
     }
 
-    /// <summary>Shows the recipe grid (<paramref name="on"/>) or the side rows, as the RECIPE button would.</summary>
-    internal void ShowRecipes(bool on) => View.RecipeMode = on && View.Recipes.Count > 0;
+    /// <summary>Shows a machine's recipe grid (<paramref name="on"/>) or the machine, as CHANGE RECIPE and BACK would.</summary>
+    internal void ShowRecipes(bool on)
+    {
+        if (View.Machine is { } machine) machine.RecipeMode = on;
+    }
 
     private void Capture(World w, bool open)
     {

@@ -181,6 +181,7 @@ public class UIRenderer : IDisposable
     internal FishingBarRenderer FishingBar { get; }
     /// <summary>The wrench's side configuration panel.</summary>
     internal SideConfigRenderer SideConfig { get; }
+    internal MachineScreenRenderer MachineScreen { get; }
     /// <summary>The orb table's screen.</summary>
     internal OrbTableScreenRenderer OrbTable { get; }
     /// <summary>A crafting station's window of tools.</summary>
@@ -376,6 +377,7 @@ public class UIRenderer : IDisposable
         BaitMenu = new BaitMenuRenderer(this);
         FishingBar = new FishingBarRenderer(this);
         SideConfig = new SideConfigRenderer(this);
+        MachineScreen = new MachineScreenRenderer(gl, this);
         OrbTable = new OrbTableScreenRenderer(gl, this);
         StationTools = new StationToolsRenderer(this);
         Sign = new SignRenderer(this);

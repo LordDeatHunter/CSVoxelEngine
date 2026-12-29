@@ -636,6 +636,9 @@ internal sealed class ClientSession
             case NetMessage.ChestContents:
                 ApplyChestContents(w, reader);
                 break;
+            case NetMessage.MachineReport:
+                MachineReport = MachineReportCodec.Read(reader);
+                break;
             case NetMessage.ChestFilterMatches:
                 w.ChestFilter.SetMatches(ChestNetCodec.ReadMatches(reader));
                 break;
@@ -843,6 +846,20 @@ internal sealed class ClientSession
         if (netClient == null) return false;
         netClient.Send(writer.ToArray());
         return true;
+    }
+
+    /// <summary>The server's newest word on the machine whose screen is open.</summary>
+    internal Simulation.Power.MachineReport? MachineReport { get; private set; }
+
+    /// <summary>Tells the server which machine's screen this player has open (null for none); does nothing when not
+    /// connected.</summary>
+    internal void SendMachineWatch((int X, int Y, int Z)? cell)
+    {
+        MachineReport = null;
+        if (netClient is not { Status: NetworkStatus.Handshaken } client) return;
+        using var writer = new PacketWriter(NetMessage.MachineWatch, client.Wire);
+        MachineReportCodec.WriteWatch(writer, cell);
+        client.Send(writer.ToArray());
     }
 
     internal bool SendChestOpen(ChestTarget target)

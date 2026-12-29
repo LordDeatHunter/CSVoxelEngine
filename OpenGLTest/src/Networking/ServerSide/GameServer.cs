@@ -79,6 +79,7 @@ public sealed class GameServer : IDisposable
     private readonly PlayerSessions _sessions;
     private readonly IntentReplay _intents;
     private readonly ChestSessions _chests;
+    private readonly MachineSessions _machines;
     private readonly Railway.Net.RailSessions _rails;
     private readonly Electricity.Net.WireSessions _wires;
     private readonly LanternSessions _lanterns;
@@ -111,6 +112,7 @@ public sealed class GameServer : IDisposable
         _waystones = new WaystoneSessions(_state);
         _intents = new IntentReplay(_state, _waystones);
         _chests = new ChestSessions(_state);
+        _machines = new MachineSessions(_state);
         _rails = new Railway.Net.RailSessions(_state);
         _wires = new Electricity.Net.WireSessions(_state);
         _lanterns = new LanternSessions(_state);
@@ -269,6 +271,7 @@ public sealed class GameServer : IDisposable
         _sessions.SendChangedQuests();
         _sessions.SendChangedStudies();
         _chests.Tick();
+        _machines.Tick(deltaTime);
         _rails.Pump();
         _wires.Pump();
         _fishing.Tick();
@@ -418,6 +421,10 @@ public sealed class GameServer : IDisposable
             case NetMessage.ChestClose:
                 _chests.OnClose(client);
                 _lanterns.Close(client);
+                break;
+
+            case NetMessage.MachineWatch:
+                _machines.OnWatch(client, reader);
                 break;
 
             case NetMessage.WaystoneRename:
