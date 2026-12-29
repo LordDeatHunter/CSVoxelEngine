@@ -114,6 +114,7 @@ public static class ItemFactory
         PetrifiedForm? Petrified = null,
         bool? ToolsTab = null,
         bool Slays = false,
+        MaterialAge Age = MaterialAge.Oak,
         SipProfile? Sip = null,
         ThrowBolt? ThrowBolt = null,
         SwarmCall? HitSwarm = null,

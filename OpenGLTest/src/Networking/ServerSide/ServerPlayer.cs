@@ -59,6 +59,7 @@ public sealed class ServerPlayer : IMobTarget
         // Cached once, so the per-frame pickup loop never allocates a delegate
         CanAcceptDrop = Inventory.CanAccept;
         Context = new PlayerContext(Inventory) { Name = name, PlayerId = id, Eye = position, Health = Status, Quests = Quests };
+        Inventory.AgeReached += () => InventoryChanged = true;
         Status.Spared = () => InScene;
         Status.Struck = mob => InventoryChanged |= CreatureDiscovery.Note(Inventory, mob);
     }

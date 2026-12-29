@@ -79,6 +79,7 @@ public static class InventorySaveCodec
             SelectedIndex = inventory.SelectedIndex,
             NextToolInstance = inventory.NextToolInstance,
             Known = ExportKnown(inventory),
+            Age = inventory.Age.ToString(),
             // Always a list, empty or not: null is reserved for a save from before known parts
             KnownParts = inventory.KnownParts.OrderBy(k => k, StringComparer.Ordinal).ToList(),
             Equipped = inventory.Equipment.Slots.Any(s => s != 0) ? inventory.Equipment.Slots.ToList() : null,
@@ -237,6 +238,12 @@ public static class InventorySaveCodec
         inventory.Known.UnionWith(inventory.Tools.Select(tool => tool.DefinitionId));
     }
 
+    // A save from before the ages knows only what the player has had: the best metal among it is their age
+    private static MaterialAge ImportAge(Inventory inventory, string? saved) =>
+        Enum.TryParse<MaterialAge>(saved, out var age) && Enum.IsDefined(age)
+            ? age
+            : inventory.Known.Select(id => ItemRegistry.TryGet(id)?.Age ?? MaterialAge.Oak).DefaultIfEmpty().Max();
+
     /// <inheritdoc cref="Inventory.Import"/>
     internal static void Import(Inventory inventory, PlayerSaveData.InventoryData data)
     {
@@ -286,6 +293,7 @@ public static class InventorySaveCodec
         MigrateStackedTools(inventory, data.Misc);
         inventory.Equipment.Restore(data.Equipped);
         MarkOwned(inventory);
+        inventory.Age = ImportAge(inventory, data.Age);
         ImportHotbar(inventory, data);
         inventory.Select(data.SelectedIndex ?? 0);
 

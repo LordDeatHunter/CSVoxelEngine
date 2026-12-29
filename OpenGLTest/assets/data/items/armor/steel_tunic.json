@@ -1,6 +1,6 @@
 {
   // Steel Tunic: hammered on the anvil from steel chain and a centipede leather lining (recipes/forge/steel_tunic.json).
-  "name": "Steel Tunic",
+  "name": "Steel Tunic", "age": "steel",
   "texture": "assets/textures/items/armor/steel_tunic.png",
   "rarity": "uncommon",
   "equip": { "slot": "chest", "armor": 12, "modifiers": { "maxHealth": 25 }, "set": "steel", "visible": true }

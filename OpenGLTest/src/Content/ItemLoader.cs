@@ -338,6 +338,7 @@ internal static class ItemLoader
                 Petrified: PetrifiedParser.Parse(definition.Petrified, target => ResolveUseTarget(target, "petrified.item", path), path),
                 ToolsTab: definition.ToolsTab,
                 Slays: definition.Slays,
+                Age: ResolveAge(path, definition.Age),
                 Whip: whip);
             types[id] = ItemFactory.Create(name, spec);
             if (HotMetals.SpecOf(spec) is not { } hot) continue;
@@ -839,6 +840,13 @@ internal static class ItemLoader
 
     // An item's own insert sound: unset leaves the default to the item (by whether it burns), unknown is a warning
     // and that default
+    private static MaterialAge ResolveAge(string path, string? name)
+    {
+        if (name == null) return MaterialAge.Oak;
+        if (Enum.TryParse<MaterialAge>(name, ignoreCase: true, out var age) && Enum.IsDefined(age)) return age;
+        throw new InvalidDataException($"{path}: unknown age '{name}'; expected one of: {string.Join(", ", Enum.GetNames<MaterialAge>())}.");
+    }
+
     private static string? ResolveInsertSfx(string path, string? name)
     {
         if (string.IsNullOrWhiteSpace(name) || ContentRegistry.SfxGroups.ContainsKey(name)) return name;
