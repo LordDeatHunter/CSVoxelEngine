@@ -47,7 +47,7 @@ armor and draws one of `DeathMessages.CommandPhrases` as it lands, which the dea
 and `ui_release` when it comes up (`Audio/ButtonClickSounds`, driven by `InputEvents.OnMouseDown`/`OnMouseUp` through
 `PointerOnButton`, which asks whichever screen owns the mouse: the main menu, the settings page, the pause menu, the
 death screen's RESPAWN, the waystone, forge, side-config and bait screens, and in the [E] panel its filter tabs, side
-page tabs and craft card controls; each screen answers through an `OverButton` built on its own hit test, so a new
+page tabs and the crafting list's arrows and way buttons; each screen answers through an `OverButton` built on its own hit test, so a new
 button sounds as soon as its hit test knows it). A button that went down comes up wherever the pointer went, and a
 release on a button sounds even when the press began beside it, since buttons act on the release. `ui_release` is
 `ui_press` rendered backwards and the panel's `ui_close` is `ui_open` backwards (sfxer's `master.reverse`, see
@@ -836,10 +836,10 @@ inventory, and what does not fit is neither made nor taken. `ChestAccess.Apply` 
 that judges the move (`ServerPlayer.Creative`). `ChestServerTests`; `visual-examples/creative-chest.json` (the `panelinput` op).
 
 **The amount popup.** A ctrl-click on a chest (or lantern) row or, with one open, on an inventory row of a stackable, and
-Ctrl+Q over an item in the [E] panel, open one shared "how many?" popup beside the pointer (`AmountMenuInput`, owned by
+Ctrl+Q over an item in the [E] panel, or a ctrl-click on a crafting row, open one shared "how many?" popup beside the pointer (`AmountMenuInput`, owned by
 `InventoryPanelInput`; its GL-free state and layout `UI/AmountMenu/AmountMenuView`/`AmountMenuLayout`, drawn by
 `AmountMenuRenderer` over the panel and the hotbar): the item's icon, name and total, a slider, the count field, 1 / HALF /
-ALL, CANCEL and TAKE / DEPOSIT / THROW with the count. It opens on the whole stack, so Enter moves all
+ALL, CANCEL and TAKE / DEPOSIT / THROW / MAKE with the count. It opens on the whole stack (a craft on one), so Enter moves all
 of it, as a shift-click (and Shift+Q) does without asking (`StackShares.Of`: either Shift or Ctrl key counts, shift wins
 over ctrl, neither means one unit). In the world Ctrl+Q still throws the whole held stack, Shift being the sprint there.
 In the popup, digits typed replace and then build the count, the wheel and the arrows step it by one (shift + wheel and

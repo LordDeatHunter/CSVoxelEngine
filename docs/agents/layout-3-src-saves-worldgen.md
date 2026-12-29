@@ -621,7 +621,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   TableArtLayout (a table drawn at a whole scale, its texels as rects, its CLOSE tab: the arcane
                                #   screens), AspectIconLayout (an aspect icon at whole window pixels per texel, or its half), PointerDrag (one press-drag-release carrying a payload: a release in place is a click, elsewhere a
                                #   drop), DropdownState (a drop-down list's open flag, row geometry and click rule, drawn by
-                               #   DropdownRenderer); the kit the [E] panel, craft card and chest card build on
+                               #   DropdownRenderer); the kit the [E] panel and chest card build on
                                #   (see "List-based UIs" in rendering.md); ScrollbarLayout (a list's thumb and which edges have more
                                #   past them), HoverTweens (a button's eased hover, keyed by its rect), SmoothScroll (a list's eased
                                #   scroll: a target and the shown offset), WheelSteps (wheel deltas, a touchpad's fractions
@@ -630,6 +630,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   page" in launch-and-saves.md); SearchListLayout and SearchListState (a searched, scrolled list panel:
                                #   the waystones and the waypoints), ButtonIcon (the glyph of a small icon button) and DoubleClick (two
                                #   clicks close in time and place)
+      Crafting/                # the crafting page's list, GL-free (see "The crafting list" in recipes-and-metalworks.md)
+        CraftChoice.cs, CraftChoices.cs  # a way to make an item (recipe + item per ingredient); the ways a player's inventory keeps
+        CraftOptions.cs        # which ways the stock allows now, how many crafts of one, whether there is a choice
+        CraftRow.cs, CraftPick.cs, CraftMade.cs  # one item of the list; what a click on it does; the answer after a craft
+        CraftList.cs           # the list's state: rows, the open one and its picks, the slip guards
+        CraftListLayout.cs, CraftRowLayout.cs, CraftWaysLayout.cs  # geometry of the list, a row, an open row's ways
       AmountMenu/              # the "how many?" popup, GL-free: AmountMenuView (the count rules), AmountMenuLayout,
                                #   StackShares (Shift all, Ctrl asks, else one: every container row and Q in the panel)
       CompassPanel/            # the compass's panel, GL-free: CompassPanelView (a row per kind, the click), CompassPanelLayout
@@ -699,12 +705,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   HudRenderer.DrawStaffSlot right of the hotbar
         StaffSlotText.cs       # what a staff slot holds, in words: a circle's spell name, a rune spell's parts, or empty
       Riding/                  # riding's HUD: MountVitals (what the card shows of the ridden mount), MountCardLayout (its GL-free geometry)
-      InventoryPanel/          # inventory, item stacks, hotbar, the [E] panel, crafting cards and session, creative catalog, search
-        CraftCardLayout.cs, CraftCardLayoutCache.cs  # the crafting card's layout and its memo
+      InventoryPanel/          # inventory, item stacks, hotbar, the [E] panel, crafting rules, creative catalog, search
         CrucibleComponent.cs   # what a crucible holds: one CrucibleMetal per molten material (molten + pending ml),
                                #   immutable, sorted, empty metals dropped; the last charged input
         CrucibleMetal.cs       # one metal in a crucible: material id, molten ml, pending ml
-        CraftingSession.cs     # the crafting page's open recipe, copies and fed reservations
         CreativeCatalog.cs     # GL-free browsable catalog of every item of the shown categories, grouped by category and name-sorted
         InventoryTabs.cs       # GL-free: which category lists an id (TabOf) and what the shown categories list (Entries: stacks and
                                #   instances together, grouped in the filters' order), apart from the storage pool
@@ -713,18 +717,18 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         HandScope.cs           # using-scope that points Inventory's Selected* readers at the offhand while a use runs
         Inventory.cs, ItemStack.cs  # the three pools, the hotbar, stacks and their components
         InventoryCategory.cs   # a storage pool, and the panel tab and room an id takes (Blocks, Tools, Misc, Crafting, Gear)
-        InventoryCrafting.cs   # GL-free crafting rules behind Inventory's Craftable/CanCraftBatch/TryCraft forwarders
+        InventoryCrafting.cs   # GL-free crafting rules behind Inventory's CanCraft/CanCraftBatch/TryCraft forwarders
         InventoryPanelLayout.cs # [E] inventory list geometry: the filter chips, the search field, the catalog buttons, rows
                                #   and scrollbar hit-testing
         SidePanelLayout.cs     # the side panel's geometry beside the list and as tall: page buttons, recipe
-                               #   search and list, the craft card region, the equipment region; the chest card takes its place
+                               #   search and crafting list, the equipment region; the chest card takes its place
         SidePage.cs            # which page the side panel shows: crafting or equipment
         InventorySaveCodec.cs  # Inventory's player.json mapping (Export/Import forwarders), HandledComponentTypes
-        InventorySearch.cs     # GL-free matching of owned items or recipes behind the search field (survival: only the
-                               #   recipes the crafting page lists), picked by a SearchScope
+        InventorySearch.cs     # GL-free matching behind the two search fields: owned items, and the crafting list's items by
+                               #   name or ingredient
         InventoryView.cs       # [E] panel state: the filter chips (multi-toggle, none on = all), the side page, the item and
                                #   recipe searches, picks, scrolls, focus; ResetForNewWorld between worlds
-        PanelTabLabels.cs      # the filter chips' titles and counts, and the CRAFTING page's count (survival names no recipe total)
+        PanelTabLabels.cs      # the filter chips' titles and counts
         RowEquip.cs            # equipping a listed row: the right-click (gear worn or taken off, a tool or a stackable into
                                #   the selected hotbar slot), a drop onto a hotbar or equipment slot, and whether a row is
                                #   on the hotbar or worn; returns the intent that mirrors a change
@@ -734,7 +738,6 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         StaffComponent.cs      # a staff's bound spells (part keys per slot) and selected slot, immutable
         PanelTransition.cs     # the [E] panel's open/close easing: eased alpha and slide from a self-clocked progress
         SearchFieldState.cs    # a dropdown search field's query, suggestion cursor and scroll
-        SearchScope.cs         # what a search lists: only items (the inventory list's) or only recipes (the crafting page's)
       Menus/                   # main, pause and settings menus, the loading screen, text fields
         LoadingScreen.cs       # LoadingScreenView (eased monotone progress, covered frames, the reveal's clamped clock) +
                                #   LoadingScreenLayout (spinner)

@@ -1261,7 +1261,7 @@ Inventory edits are predicted then sent (`ClientSession.SendInventoryIntent`): `
 hotbar keys and the wheel (`GameplayInput.MirrorSelection`, one intent per change: an intent every frame of a held key
 kept dropping the snapshots answering the older ones), a middle-click pick
 (`BlockPlacer.TryPickTargetedBlock(inventory, out id)` -> `PickBlock`), an [E]-panel hotbar equip, a
-craft (the fed members read before `CraftingSession.Craft` spends the reservation) and a creative
+craft (`Inventory.Craft`, which both sides run, so both keep the same picked way; the snapshot carries it since version 278) and a creative
 catalog grant or clear apply locally at once and send their intent, so the server's answer keeps
 them or snaps them back. Each server message is handled inside a
 try/catch, and a malformed one (`EndOfStreamException`, `IOException`, `InvalidDataException`,

@@ -69,8 +69,8 @@ OpenGLTest/
                                #   InputEvents each frame (KeyRepeatTests)
       InventoryPanelInput.cs   # the [E] panel's input: the filter chips, clicks on the inventory list, the right-click equip,
                                #   scrollbar, item search keys, creative buttons, hovered row, tooltip; scenario tab/row/search glue
-      CraftingPanelInput.cs    # the side panel's input: page buttons, recipe search (keys, Up/Down, Enter), recipe rows, the
-                               #   craft card's controls and CRAFT intent, the wheel over the recipe list or the card
+      CraftingPanelInput.cs    # the side panel's input: page buttons, recipe search (keys, Up/Down, Enter), what a click on
+                               #   the crafting list does, the craft and its intent, its tooltips and wheel
       RowDragInput.cs          # dragging a listed [E] row or a hotbar slot onto a hotbar slot, equipment slot, chest or the panel: press, per-frame lift, drop
       GroupInput.cs            # the group card's input (built by GameplayInput, used by the quest book and the map):
                                #   the GROUP button, create / join by code / leave sent to the server, the code field
