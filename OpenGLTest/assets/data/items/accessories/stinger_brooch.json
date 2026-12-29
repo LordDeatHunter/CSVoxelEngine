@@ -1,0 +1,9 @@
+{
+  // Stinger Brooch: a scorpion stinger pinned across a gold ring. Its wearer's hits poison now and then, a little less often
+  // than the Ember Charm sets things alight. Placeholder sprite (USER_TODO.md).
+  "name": "Stinger Brooch",
+  "texture": "assets/textures/items/accessories/stinger_brooch.png",
+  "description": "Your hits sometimes leave poison behind.",
+  "rarity": "rare",
+  "equip": { "slot": "accessory", "passives": [ { "trigger": "on_hit", "effect": "poison", "chance": 0.2 } ] }
+}

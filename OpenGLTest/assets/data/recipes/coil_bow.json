@@ -1,0 +1,10 @@
+{
+  "result": "item/coil_bow",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/bow", "count": 1 },
+    { "item": "item/vulcanite_spring", "count": 2 },
+    { "item": "item/rubber_bar", "count": 1 }
+  ]
+}

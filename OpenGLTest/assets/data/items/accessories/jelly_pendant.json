@@ -1,0 +1,9 @@
+{
+  // Jelly Pendant: a jellyfish's sting kept alive on an electrum spring. A mob that hurts its wearer sets it off, and it shocks
+  // whatever is near for about two seconds (scale stretches the wire shock's short moment). Placeholder sprite (USER_TODO.md).
+  "name": "Jelly Pendant",
+  "texture": "assets/textures/items/accessories/jelly_pendant.png",
+  "description": "When something hurts you, everything near you gets a shock.",
+  "rarity": "rare",
+  "equip": { "slot": "accessory", "passives": [ { "trigger": "on_damaged", "effect": "electrocuted", "chance": 1, "scale": 3 } ] }
+}

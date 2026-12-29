@@ -85,6 +85,22 @@ public sealed class BowShotTests : IDisposable
         Assert.InRange(stuck.Position.X, wallX - 1.5f, wallX + 0.5f);
     }
 
+    [Fact]
+    public void EveryBowSpendsTheHarderArrowFirstAndThePlainOneWhenItRunsOut()
+    {
+        var plain = ContentRegistry.RequireItem("flint_arrow").Id;
+        var quill = ContentRegistry.RequireItem("quill_arrow").Id;
+        foreach (var bow in ItemRegistry.All.Select(i => i.Bow).OfType<BowProfile>().Where(b => !b.Fork))
+        {
+            var inventory = VoxelEngine.UI.InventoryPanel.Inventory.Empty();
+            Assert.True(inventory.Add(plain, 1));
+            Assert.Equal(plain, BowShot.AmmoIn(bow, inventory));
+            Assert.True(inventory.Add(quill, 1));
+            Assert.Equal(quill, BowShot.AmmoIn(bow, inventory));
+            Assert.True(BowShot.Damage(bow, 1f, quill) > BowShot.Damage(bow, 1f, plain));
+        }
+    }
+
     private static BowProfile Volley => ContentRegistry.RequireItem("antler_bow").Bow!;
 
     [Fact]

@@ -11,7 +11,7 @@
   "display": { "rotation": [0, -90, 125], "translation": [0, 0.1, -0.02], "scale": 1.6 },
   "hands": 2,
   "use": { "seconds": 1.0, "pose": "bow" },
-  "bow": { "ammo": "item/flint_arrow", "speed": 50, "damage": 22, "gravity": 0.6,
+  "bow": { "ammo": "item/quill_arrow", "alsoShoots": ["item/flint_arrow"], "speed": 50, "damage": 22, "gravity": 0.6,
            "arrows": 2, "spread": 0.44, "pin": { "effect": "rooted", "seconds": 1.0 },
            "string": { "top": [29, 6], "bottom": [6, 29], "grip": [11, 11], "thickness": 0.6, "color": [140, 190, 74] },
            "fullDraw": { "streak": "verdant_streak", "curl": "verdant_leaf", "flash": "verdant_ring", "burst": "verdant_burst",

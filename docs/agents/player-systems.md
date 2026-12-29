@@ -587,7 +587,7 @@ jump rises `GearConfig.SpringJumpExtraBlocks` higher and costs no stamina, so a 
 `PlayerPhysics.GearJumpFactor`, multiplied into the status effects' jump factor by the body (`Camera.GearSpringJump`) and by the
 server's rise budget (`ServerPlayer.GearJumpFactor` into `MovementState.NoteJumpApexScale`). `SpringBootsTests`. Each air jump poofs a ring of cloud puffs out from under the feet with the `poof` sound, which
 the others see and hear too (`AmbientEffects.AirJumpPoof`, see "Animation juice"). **Accessories**: the stat accessories are the Ring of Focus (`focus_ring`, mana regen) and the
-Charm of Reserves (`reserve_charm`, max mana), both crafted and looted, plus `amulet_of_vigor`, `miners_belt` and
+Charm of Reserves (`reserve_charm`, max mana), both crafted and looted, the crafted Quicksilver Band (`quicksilver_band`, attack speed), Hearth Pendant (`hearth_pendant`, warmth), Antivenom Locket (`antivenom_locket`, immune to poison and venom), Stinger Brooch and Shark Tooth Choker (`on_hit` poison and bleeding) and Jelly Pendant (`on_damaged` shock), plus `amulet_of_vigor`, `miners_belt` and
 `ember_charm`; the **metal ring ladder** is `tin_ring` and `copper_ring` (+1 armor) and `bronze_ring` and `iron_ring` (+2),
 armor only (no mana, no set), never looted, the tin, copper and bronze ones cast in the ring mold (200 ml, see "Cast molds") and the iron one forged on the anvil from two blooms (`recipes/forge/iron_ring.json`, see "The bloomery and the anvil"), the
 strongest worn ring's armor adding to the body armor's in `GearStatsCalculator` (trinkets never stack, see "Armor,

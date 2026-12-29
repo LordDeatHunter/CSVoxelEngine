@@ -1,0 +1,9 @@
+{
+  // Shark Tooth Choker: a row of shark teeth on a rope. Its wearer's hits open bleeding wounds now and then.
+  // Placeholder sprite (USER_TODO.md).
+  "name": "Shark Tooth Choker",
+  "texture": "assets/textures/items/accessories/shark_tooth_choker.png",
+  "description": "Your hits sometimes open a bleeding wound.",
+  "rarity": "uncommon",
+  "equip": { "slot": "accessory", "passives": [ { "trigger": "on_hit", "effect": "bleeding", "chance": 0.2 } ] }
+}

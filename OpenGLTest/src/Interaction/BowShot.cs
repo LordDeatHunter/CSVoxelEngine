@@ -56,10 +56,12 @@ internal static class BowShot
         return Vector3.Normalize(direction) * (bow.Speed * Power(charge01));
     }
 
-    /// <summary>The damage the shot <paramref name="ammoId"/> deals a mob it strikes: the bow's own plus the ammo's thrown
-    /// damage (a slingshot's obsidian hits harder than its stone pebble; an arrow has none), scaled by the draw.</summary>
+    /// <summary>The damage the shot <paramref name="ammoId"/> deals a mob it strikes: the bow's own plus what the
+    /// ammo adds (a pebble's thrown damage, an arrow's <see cref="Item.ShotDamage"/>), scaled by the draw.</summary>
     internal static float Damage(BowProfile bow, float charge01, ushort ammoId) =>
-        MathF.Max(1f, (bow.Damage + (ItemRegistry.TryGet(ammoId)?.ThrowDamage ?? 0f)) * Power(charge01));
+        MathF.Max(1f, (bow.Damage + AmmoDamage(ItemRegistry.TryGet(ammoId))) * Power(charge01));
+
+    private static float AmmoDamage(Item? ammo) => ammo == null ? 0f : (ammo.ThrowDamage ?? 0f) + ammo.ShotDamage;
 
     /// <summary>What one arrow of a full draw deals (<see cref="Damage"/>), with the weakest and with the strongest of the
     /// things <paramref name="bow"/> shoots; the same twice for a bow that shoots one thing.</summary>

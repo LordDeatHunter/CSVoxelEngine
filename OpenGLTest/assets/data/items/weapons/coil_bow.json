@@ -1,0 +1,13 @@
+{
+  // Coil Bow: a bow whose limbs are wound with vulcanite springs. It draws quicker than the others and its arrows fly faster and
+  // flatter, between the webshot and the antler bow in damage. The string is drawn by code between its limb tips.
+  // Placeholder sprite (USER_TODO.md).
+  "name": "Coil Bow", "texture": "assets/textures/items/weapons/coil_bow.png",
+  "description": "Vulcanite springs snap its limbs back. It draws quickly and its arrows fly fast and flat.",
+  "display": { "rotation": [0, -90, 125], "translation": [0, 0.1, -0.02], "scale": 1.6 },
+  "hands": 2,
+  "use": { "seconds": 0.8, "pose": "bow" },
+  "rarity": "rare",
+  "bow": { "ammo": "item/quill_arrow", "alsoShoots": ["item/flint_arrow"], "speed": 66, "damage": 16, "gravity": 0.5,
+           "string": { "top": [29, 4], "bottom": [4, 29], "grip": [8, 8], "thickness": 0.6, "color": [214, 206, 200] } }
+}

@@ -1,0 +1,9 @@
+{
+  // Hearth Pendant: a hearth stone from an igloo, still warm, set in a tin ring. The warmest trinket there is.
+  // Placeholder sprite (USER_TODO.md).
+  "name": "Hearth Pendant",
+  "texture": "assets/textures/items/accessories/hearth_pendant.png",
+  "description": "The fire it came from went out long ago. It has not noticed.",
+  "rarity": "rare",
+  "equip": { "slot": "accessory", "warmth": 0.5 }
+}

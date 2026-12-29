@@ -1,0 +1,11 @@
+{
+  "result": "item/hearth_pendant",
+  "station": "block/workbench",
+  "upgrade": "jaw",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/hearth_stone", "count": 1 },
+    { "item": "item/tin_ring", "count": 1 },
+    { "item": "item/leather", "count": 1 }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  // Antivenom Locket: the stings of scorpions and wasps ground up behind jade. Neither poison nor venom takes on its wearer.
+  // Placeholder sprite (USER_TODO.md).
+  "name": "Antivenom Locket",
+  "texture": "assets/textures/items/accessories/antivenom_locket.png",
+  "description": "Poison and venom do nothing to you.",
+  "rarity": "rare",
+  "equip": { "slot": "accessory", "immune": ["poison", "venom"] }
+}

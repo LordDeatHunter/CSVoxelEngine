@@ -112,7 +112,7 @@ Both models' rigs and clips come from `tools/generate-sky-mob-models.py`
 (deterministic, `--check`; it loads the hell script's rig, UV and clip machinery from that file, whose
 `main` takes the outputs to write); it writes only the two `.bbmodel` projects, never the skins or the
 `cloud_shard` sprite, which are painted by hand. Both rigs carry the humanoid groups, head and arms under the torso.
-- **The galeraptor** (`galeraptor.json`, hp 280, loot a cloud shard sometimes) is a flyer and a duel
+- **The galeraptor** (`galeraptor.json`, hp 280, loot its quills and sometimes a cloud shard) is a flyer and a duel
   (`Galeraptor.Tuning`, a `FlightTuning`; tuning in `GaleraptorConfig`; its wings are `ArmL`/`ArmR` and its talons the
   legs). **It never lifts a target**: no attack passes any lift, and every knockback it deals (rake, feather, rock,
   gust) is cut by `GustPush.CapSpeed` to the ground the target has left in that direction, so none carries a player
@@ -551,7 +551,7 @@ they do (see "Spiders"). Its model adds claws (`ArmL/R` > `ClawL/R` > `PincerL/R
   column (`ScorpionSurfaceBiome`), at tier 0.
 - **Plumbing**: as the spiders', plus `NetEntityKind.Scorpion` 66 (protocol 40) and the `spawn` op name `scorpion`. `visual-examples/scorpions.json` (`VOXEL_TIME=147`) films one on the deep desert.
 - Known gaps: the spit replays the `sting` clip and is drawn as a stinger sprite (no venom-glob clip or sprite yet);
-  the tail and claws do not collide (the tail passes through a low ceiling); the stinger barbs the `barbed_whip`;
+  the tail and claws do not collide (the tail passes through a low ceiling); the stinger goes into the `barbed_whip`, `stinger_brooch` and `antivenom_locket`;
   the numbers are first guesses.
 
 ### Desert pyramid mobs

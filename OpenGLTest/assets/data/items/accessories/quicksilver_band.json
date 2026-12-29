@@ -1,0 +1,9 @@
+{
+  // Quicksilver Band: an electrum ring with the mercury of cinnabar running in it. Its swing pace is all that trinkets may add
+  // together (GearConfig.TrinketAttackSpeedBudget). Placeholder sprite (USER_TODO.md).
+  "name": "Quicksilver Band",
+  "texture": "assets/textures/items/accessories/quicksilver_band.png",
+  "description": "Quick metal for a quick hand.",
+  "rarity": "rare",
+  "equip": { "slot": "accessory", "modifiers": { "attackSpeed": 0.05 }, "visible": false }
+}

@@ -1,0 +1,16 @@
+{
+  // Shark-Tooth Sword: two planks edged with shark teeth, made without a furnace. A little under the bronze sword's cut, and
+  // about every third hit bleeds. Placeholder sprite (USER_TODO.md).
+  "name": "Shark-Tooth Sword",
+  "texture": "assets/textures/items/weapons/shark_tooth_sword.png",
+  "description": "No metal in it at all. Its teeth often leave a wound that bleeds.",
+  "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.8 },
+  "blade": { "grip": [6.5, 25] },
+  "attack": "sword",
+  "guard": { "staminaPerBlock": 13, "blocksProjectiles": true, "raiseSeconds": 0.15, "sound": "blade_parry", "raisedRotation": [0, 90, 70] },
+  "heavy": { "chargeSeconds": 0.6, "damageFactor": 2.3, "staminaCost": 15 },
+  "trail": { "color": [226, 220, 200] },
+  "entityDamage": 13,
+  "rarity": "uncommon",
+  "onHit": { "trigger": "on_hit", "effect": "bleeding", "chance": 0.35 }
+}

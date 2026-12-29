@@ -89,6 +89,7 @@ public static class ItemFactory
         float ThrowChargeNeeded = 0f,
         bool ThrowSticks = false,
         bool ShotOnly = false,
+        float ShotDamage = 0f,
         float ThrowSpeedScale = 1f,
         float Emissive = 0f,
         string? EmissiveMaskPath = null,

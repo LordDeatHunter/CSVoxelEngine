@@ -1,0 +1,10 @@
+{
+  "result": "item/shark_tooth_sword",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/shark_tooth", "count": 8 },
+    { "item": "item/plank", "count": 2 },
+    { "tag": "thread", "count": 2 }
+  ]
+}

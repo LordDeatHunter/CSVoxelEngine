@@ -1,0 +1,12 @@
+{
+  "result": "item/antivenom_locket",
+  "station": "block/workbench",
+  "upgrade": "jaw",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/scorpion_stinger", "count": 2 },
+    { "item": "item/wasp_stinger", "count": 2 },
+    { "item": "block/jade_crystal", "count": 2 },
+    { "item": "item/lead_ring", "count": 1 }
+  ]
+}

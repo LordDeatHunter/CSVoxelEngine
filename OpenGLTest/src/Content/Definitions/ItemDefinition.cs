@@ -309,6 +309,10 @@ public sealed class ItemDefinition
     /// </summary>
     public bool ShotOnly { get; set; }
 
+    /// <summary>What this ammo adds to the full-draw damage of the bow that shoots it (omitted: 0). Needs
+    /// <see cref="ShotOnly"/>.</summary>
+    public float? ShotDamage { get; set; }
+
     /// <summary>
     /// A block whose small cube a throw of this item draws in place of the item's sprite (a flint or obsidian shard
     /// flies as the same stone cube it rests as on the ground), named like <c>use.block</c>, e.g. <c>block/pebble</c>.

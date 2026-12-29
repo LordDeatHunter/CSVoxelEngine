@@ -1,0 +1,9 @@
+{
+  "result": "item/quill_arrow",
+  "count": 6,
+  "ingredients": [
+    { "item": "item/branch", "count": 1 },
+    { "item": "item/obsidian", "count": 1 },
+    { "item": "item/raptor_feather", "count": 1 }
+  ]
+}

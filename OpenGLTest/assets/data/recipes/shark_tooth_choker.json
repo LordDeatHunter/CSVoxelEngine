@@ -1,0 +1,10 @@
+{
+  "result": "item/shark_tooth_choker",
+  "station": "block/workbench",
+  "upgrade": "jaw",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/shark_tooth", "count": 6 },
+    { "item": "block/rope", "count": 1 }
+  ]
+}

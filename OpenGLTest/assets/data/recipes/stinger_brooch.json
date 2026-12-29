@@ -1,0 +1,11 @@
+{
+  "result": "item/stinger_brooch",
+  "station": "block/workbench",
+  "upgrade": "jaw",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/scorpion_stinger", "count": 4 },
+    { "item": "item/gold_ring", "count": 1 },
+    { "item": "item/leather", "count": 1 }
+  ]
+}

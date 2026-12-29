@@ -1,0 +1,14 @@
+{
+  // Quill Arrow: the tier above the flint arrow, an obsidian point fletched with a galeraptor's quill. It adds its shotDamage to
+  // whatever the bow deals, and a bow shoots it before plain arrows (every bow's "ammo"). Placeholder art (USER_TODO.md).
+  "name": "Quill Arrow", "texture": "assets/textures/items/weapons/quill_arrow.png",
+  "description": "Obsidian on a galeraptor's quill. Adds 5 damage to any bow, which shoots these before plain arrows.",
+  "heldModel": "assets/models/item/quill_arrow.bbmodel",
+  "spriteInHand": true,
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.6 },
+  "rarity": "uncommon",
+  "shotOnly": true,
+  "shotDamage": 5,
+  "throwAligned": true,
+  "throwSticks": true
+}

@@ -218,6 +218,12 @@ internal static class ItemLoader
                 throw new InvalidOperationException(
                     $"Item '{path}' is shotOnly but has a throwDamage; a bow sets its shot's damage.");
 
+            var shotDamage = definition.ShotDamage ?? 0f;
+            if (definition.ShotDamage.HasValue && !definition.ShotOnly)
+                throw new InvalidOperationException($"Item '{path}' sets shotDamage but is not shotOnly.");
+            if (!(shotDamage >= 0f && shotDamage <= 1000f))
+                throw new InvalidOperationException($"Item '{path}' has shotDamage {definition.ShotDamage}; expected 0..1000.");
+
             // An item that flies is either thrown by hand or shot from a bow
             var flies = throwDamage != null || definition.ShotOnly;
             if (definition.ThrowAligned && !flies)
@@ -311,6 +317,7 @@ internal static class ItemLoader
                 ThrowChargeNeeded: throwChargeNeeded,
                 ThrowSticks: definition.ThrowSticks,
                 ShotOnly: definition.ShotOnly,
+                ShotDamage: shotDamage,
                 ThrowSpeedScale: throwSpeedScale,
                 ThrowBolt: ThrowBoltParser.Parse(definition, path),
                 Emissive: emissive,

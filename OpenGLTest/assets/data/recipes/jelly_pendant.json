@@ -1,0 +1,10 @@
+{
+  "result": "item/jelly_pendant",
+  "station": "block/workbench",
+  "upgrade": "jaw",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/jellyfish_gel", "count": 6 },
+    { "item": "item/electrum_spring", "count": 1 }
+  ]
+}

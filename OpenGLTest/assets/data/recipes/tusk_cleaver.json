@@ -1,0 +1,10 @@
+{
+  "result": "item/tusk_cleaver",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/dire_tusk", "count": 2 },
+    { "item": "item/boar_tusk", "count": 4 },
+    { "item": "item/leather", "count": 2 }
+  ]
+}

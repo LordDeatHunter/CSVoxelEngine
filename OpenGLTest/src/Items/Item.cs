@@ -359,6 +359,9 @@ public abstract class Item
     /// <see cref="ThrowDamage"/> and is not <see cref="IsThrowable"/>.</summary>
     public bool ShotOnly { get; internal init; }
 
+    /// <summary>What this ammo adds to the full-draw damage of the bow that shoots it; 0 for anything else.</summary>
+    public float ShotDamage { get; internal init; }
+
     /// <summary>Whether a release at <paramref name="charge01"/> throws this item rather than canceling the wind-up.</summary>
     public bool ThrowsAt(float charge01) => IsThrowable && charge01 >= ThrowChargeNeeded;
 
@@ -610,6 +613,7 @@ public abstract class Item
         Bait = spec.Bait;
         ThrowSticks = spec.ThrowSticks;
         ShotOnly = spec.ShotOnly;
+        ShotDamage = spec.ShotDamage;
         Rarity = spec.Rarity;
     }
 

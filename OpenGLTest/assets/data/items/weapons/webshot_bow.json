@@ -1,5 +1,5 @@
 { "name": "Webshot Bow", "texture": "assets/textures/items/weapons/webshot_bow.png",
-  "description": "Hold right-click to draw and let go to shoot a flint arrow that strings sticky webs where it strikes.",
+  "description": "Hold right-click to draw and let go to shoot an arrow that strings sticky webs where it strikes.",
   // A bow strung with the broodmother's royal silk: its arrows fly like a bow's and string a few temporary webs where they
   // strike (TempWebs), holding whatever is caught there for a moment.
   // The string is drawn by code between its limb tips.
@@ -7,7 +7,7 @@
   "hands": 2,
   "use": { "seconds": 1.0, "pose": "bow" },
   "rarity": "rare",
-  "bow": { "ammo": "item/flint_arrow", "speed": 48, "damage": 12, "gravity": 0.6,
+  "bow": { "ammo": "item/quill_arrow", "alsoShoots": ["item/flint_arrow"], "speed": 48, "damage": 12, "gravity": 0.6,
            "string": { "top": [29, 4], "bottom": [4, 29], "grip": [8, 8], "thickness": 0.6, "color": [226, 214, 236] },
            "webs": { "min": 2, "max": 5, "seconds": 4, "radius": 1.6 },
            "fullDraw": { "streak": "silk_streak", "curl": "silk_curl", "flash": "silk_ring", "burst": "silk_burst",
