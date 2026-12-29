@@ -41,15 +41,13 @@ internal sealed class SidePanelRenderer(GL gl, UIRenderer ui)
         var search = SidePanelLayout.SearchBox(screen);
         ui.DrawInputField(search.Center, search.Size, view.RecipeSearch.Text, view.Focus == InventoryFocus.RecipeSearch,
             "Search recipes", time);
-        ui.Bevel.Button(SidePanelLayout.MissingToggle(screen), "HIDE MISSING", true,
-            GameSettings.HideMissingRecipes ? AccentAmber : SlotBorderColor);
+        ui.Bevel.Chip(SidePanelLayout.MissingToggle(screen), "HIDE MISSING", GameSettings.HideMissingRecipes);
         DrawRecipeList(inventory, view, view.Recipes(inventory, creative), time, headingDegrees, creative);
         ui.CraftCard.DrawCraftDetail(inventory, view, time, headingDegrees);
     }
 
     private void DrawPageButton(SidePage page, string label, InventoryView view) =>
-        ui.Bevel.Button(SidePanelLayout.PageButton(page, ui.ScreenSize), label, true,
-            view.Page == page ? AccentAmber : SlotBorderColor);
+        ui.Bevel.Tab(SidePanelLayout.PageButton(page, ui.ScreenSize), label, view.Page == page);
 
     // The recipe list (or the recipe search's hits): ready recipes marked green, the ones missing something gray, the
     // open one picked

@@ -29,7 +29,7 @@ internal static class QuestPageListRenderer
     {
         // The graph's icons wrote depth where the list now covers them; the list's own icons must draw over
         ui.ClearDepthForOverlay();
-        ui.DrawPanelFrame(list.Bounds.Inset(-FramePad), opaque: true);
+        ui.DrawPanelFrame(list.Bounds.Inset(-FramePad), slim: true);
         using var _ = ui.UseFont(UiFont.Body);
         for (var i = 0; i < pages.Count; i++)
             DrawRow(ui, list.Row(i), pages[i], i == open, row(i), time);

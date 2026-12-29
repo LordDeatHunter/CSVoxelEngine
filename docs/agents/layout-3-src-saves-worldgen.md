@@ -612,8 +612,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       TextFit.cs               # GL-free single-line fit: shrink to a floor, then an ellipsis, reporting whether it cut
       TextWrap.cs              # GL-free word wrap against a measure delegate (+ WrapRanges: the same lines as slices of the source)
       UiTheme.cs               # the spacing scale, border widths, text sizes and palette every list-based UI draws with, and
-                               #   the control-plate look (Bevels: iron panel, nameplate, card, enamel button and its
-                               #   hover/press/disabled, chip, amber chip, inset, shadow; Paint, LampInk, AccentAmber)
+                               #   the look in use (Look; Bevels, Paint, PlateInk, RowRule from it)
+      Look/                    # UiLook.cs (one material: its sheet, palette and bevel styles; Bronze), SkinSheet.cs (where each
+                               #   piece lies on every look's sheet, how far the frames reach), SkinPiece.cs (one nine-slice)
       RarityStyle.cs           # how a rarity dresses an item: its color and chrome layer strengths (RarityStyleConfig);
                                #   the one table the [E] rows, chest rows and tooltip share; Common has no chrome
       RarityChrome.cs          # GL-free twin of ui-fragment.glsl's rarity chrome: packs the uChrome* uniforms (For)

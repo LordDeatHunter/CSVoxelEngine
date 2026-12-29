@@ -144,11 +144,10 @@ internal sealed class DevStudioUi
         if (_sections.Clock is { } timeline) BuildTimeline(screen, timeline);
 
         List.Draw(ui, questIcon, time);
-        // Over the quest canvas nothing may show through a panel.
         ui.DrawPanelFrame(UiRect.FromTopLeft(new Vector2(screen.X - Pad - PanelWidth, Pad),
-            new Vector2(PanelWidth, contentBottom + Inner - Pad)), tab == StudioTab.Quests);
+            new Vector2(PanelWidth, contentBottom + Inner - Pad)), slim: true);
         if (_dock is { } dock)
-            ui.DrawPanelFrame(dock);
+            ui.DrawPanelFrame(dock, slim: true);
 
         switch (tab)
         {

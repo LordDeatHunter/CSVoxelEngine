@@ -86,7 +86,7 @@ internal sealed class BookHudRenderer(UIRenderer ui)
         var width = float.Max(CardWidth, CardTextLeft + textWidth + CardPadding);
         var card = new UiRect(new Vector2(ui.ScreenCenter.X, ui.ScreenSize.Y * CardShare), new Vector2(width, CardHeight));
         ui.SetOverlay(new Vector2(0f, (1f - toasts.Alpha) * 10f), toasts.Alpha);
-        ui.Bevel.Raised(card, Bevels.PanelOpaque);
+        ui.Bevel.SlimPanel(card);
         ui.DrawRect(new Vector2(card.Left + 8f, card.Center.Y), new Vector2(4f, card.Size.Y - 16f), color);
         var iconCenter = new Vector2(card.Left + 16f + 26f, card.Center.Y);
         ui.AspectIcons.Draw(orb.Aspect, iconCenter, LearnedIcon);

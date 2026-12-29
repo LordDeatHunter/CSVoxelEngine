@@ -16,7 +16,7 @@ internal sealed class AmountMenuRenderer(UIRenderer ui)
     {
         var canvas = ui.ScreenSize;
         var anchor = view.Anchor;
-        ui.DrawPanelFrame(AmountMenuLayout.Panel(anchor, canvas), opaque: true);
+        ui.DrawPanelFrame(AmountMenuLayout.Panel(anchor, canvas), slim: true);
 
         var header = AmountMenuLayout.Header(anchor, canvas);
         var icon = AmountMenuLayout.Icon(anchor, canvas);

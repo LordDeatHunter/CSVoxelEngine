@@ -41,8 +41,8 @@ uniform vec4 uChromeShape;
 // (sheen center along p.x + slant * p.y, pulse factor, twinkle phase 0..1, wash lead: 0 left edge, 1 top edge)
 uniform vec4 uChromeMotion;
 
-// Pixel bevel (BevelRenderer; GL-free twin Bevel). With uBevel 1 the quad is a panel, button, chip, field or
-// scrollbar: fTexCoord runs 0..1 across it with y down, and the draw's color and texture are ignored.
+// Pixel bevel (BevelRenderer; GL-free twin Bevel). With uBevel 1 the quad is a card, chip, field or scrollbar:
+// fTexCoord runs 0..1 across it with y down, and the draw's color and texture are ignored.
 uniform int uBevel;
 // (size x, size y, pixel size, chamfer pixels), sizes in canvas units
 uniform vec4 uBevelBox;
@@ -53,6 +53,15 @@ uniform vec4 uBevelFillBottom;
 uniform vec4 uBevelOutline;
 uniform vec4 uBevelLight;
 uniform vec4 uBevelDark;
+
+// Look pieces (SkinRenderer). With uBevel 2 the quad is a nine-slice piece of the look's sheet bound to uTex, over the same
+// 0..1 fTexCoord and uBevelBox (size x, size y, pixel size) as the bevel.
+// (piece width, piece height, corner side, blend toward the second piece), in sheet texels
+uniform vec4 uSkinSlice;
+// (first piece x, y, second piece x, y): the pieces' top-left texels
+uniform vec4 uSkinFrom;
+// (r, g, b, strength): colors the rim inside the outline and tints the face
+uniform vec4 uSkinAccent;
 
 // Liquid bar (LiquidBarRenderer; GL-free twin LiquidBar, which packs these). With uLiquid 1 the quad is a whole HUD
 // bar, track and fill: fTexCoord runs 0..1 across it with y down, and the draw's color and texture are ignored.
@@ -205,6 +214,29 @@ vec4 PixelBevel(vec2 uv)
     return mix(uBevelFillTop, uBevelFillBottom, uv.y);
 }
 
+// One axis of a piece: the pixel counted from the nearer edge inside a corner, the repeating run between the corners.
+float SkinAxis(float near, float far, float extent, float corner)
+{
+    if (min(near, far) < corner)
+        return near <= far ? near : extent - 1.0 - far;
+    return corner + mod(near - corner, extent - 2.0 * corner);
+}
+
+vec4 SkinPiece(vec2 uv)
+{
+    vec2 size = uBevelBox.xy;
+    vec2 near = floor(uv * size / uBevelBox.z);
+    vec2 far = floor((size - uv * size) / uBevelBox.z);
+    vec2 texel = vec2(SkinAxis(near.x, far.x, uSkinSlice.x, uSkinSlice.z), SkinAxis(near.y, far.y, uSkinSlice.y, uSkinSlice.z));
+    vec4 c = texelFetch(uTex, ivec3(ivec2(uSkinFrom.xy + texel), 0), 0);
+    if (uSkinSlice.w > 0.0)
+        c = mix(c, texelFetch(uTex, ivec3(ivec2(uSkinFrom.zw + texel), 0), 0), uSkinSlice.w);
+    float edge = min(min(near.x, far.x), min(near.y, far.y));
+    if (edge >= 1.0)
+        c.rgb = mix(c.rgb, uSkinAccent.rgb, uSkinAccent.a * (edge < 2.0 ? 1.0 : 0.2));
+    return c;
+}
+
 // The liquid bar. Everything is evaluated at art pixel centers, so the flow moves in whole pixels of the UI's grain.
 // Twin constant: LiquidBarConfig.NoisePeriodCells, where the CPU wraps the offsets it sends.
 const float LiquidPeriod = 64.0;
@@ -286,7 +318,7 @@ void main()
 
     if (uBevel != 0)
     {
-        FragColor = PixelBevel(fTexCoord);
+        FragColor = uBevel == 2 ? SkinPiece(fTexCoord) : PixelBevel(fTexCoord);
         FragColor.a *= uFade;
         return;
     }

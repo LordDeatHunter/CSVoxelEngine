@@ -46,7 +46,7 @@ internal sealed class StationToolsRenderer(UIRenderer ui)
     {
         var rect = StationToolsLayout.Slot(index, count, canvas);
         ui.Bevel.Draw(rect, hovered && slot.Tool != null
-            ? Bevels.Inset with { FillTop = HoverBackground, FillBottom = HoverBackground }
+            ? Bevels.InsetHover
             : Bevels.Inset);
         if (slot.Tool is not { } tool)
         {

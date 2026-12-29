@@ -21,6 +21,10 @@ public readonly record struct BevelStyle(Rgba FillTop, Rgba FillBottom, Rgba Out
     /// <summary>A flat vertical gradient with no outline, bands or cut corners (a list's edge fade).</summary>
     public static BevelStyle Gradient(Rgba top, Rgba bottom) => new(top, bottom, top, top, bottom, 0, 0, 0);
 
+    /// <summary>The box edged in <paramref name="color"/> alone: the ring takes the place of its own edge lines, so a marked
+    /// box never shows a border inside a border.</summary>
+    public BevelStyle Ringed(Rgba color) => this with { Outline = color, Light = FillTop, Dark = FillBottom };
+
     /// <summary>Every color of <paramref name="a"/> moved <paramref name="t"/> of the way to <paramref name="b"/>'s; the
     /// shape (corners and widths) stays <paramref name="a"/>'s. A hover or press easing in.</summary>
     public static BevelStyle Lerp(in BevelStyle a, in BevelStyle b, float t) => t <= 0f

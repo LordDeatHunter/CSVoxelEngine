@@ -91,8 +91,8 @@ internal sealed class CharacterPageRenderer(GL gl, UIRenderer ui) : IDisposable
     }
 
     private const string GroundBlock = "grass";
-    private static readonly Rgba WellTop = new(38, 46, 54);
-    private static readonly Rgba WellBottom = new(18, 21, 24);
+    private static readonly Rgba WellTop = Look.Card.FillTop;
+    private static readonly Rgba WellBottom = Look.Backdrop;
 
     private void DrawChoices(CharacterView view, Vector2 screen)
     {
@@ -195,10 +195,10 @@ internal sealed class CharacterPageRenderer(GL gl, UIRenderer ui) : IDisposable
     }
 
     private static readonly Rgba Dimmed = new(70, 72, 76);
-    private static readonly Rgba TileTop = new(58, 66, 74);
-    private static readonly Rgba TileBottom = new(36, 41, 46);
-    private static readonly Rgba TileTopLit = new(82, 92, 102);
-    private static readonly Rgba TileBottomLit = new(52, 59, 66);
+    private static readonly Rgba TileTop = Look.Card.FillTop;
+    private static readonly Rgba TileBottom = Look.Card.FillBottom;
+    private static readonly Rgba TileTopLit = Bevels.Chip.FillTop;
+    private static readonly Rgba TileBottomLit = Bevels.Chip.FillBottom;
 
     private void DrawPicker(CharacterView view, Vector2 screen, float time)
     {

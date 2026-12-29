@@ -113,8 +113,8 @@ The blade modes (SLICE, BACK, CUT, B-CUT, CHOP) with a slice or sword item selec
 trail**: `PlayerPreviewState.Trail` is fed once per fixed step on the preview's own clock through the
 `SliceTrailSampler` the program installs (posed with the display sliders' live values), so a scrub rebuilds
 exactly the trail playing would have, and a paused or finished clock holds it as it stands.
-The studio is drawn with the game's own UI kit (`StudioWidgets` over `BevelRenderer`: bevel panels, enamel buttons,
-amber lamp chips for whatever is on, sunken grid slots, titles in the display face and everything else in the body
+The studio is drawn with the game's own UI kit (`StudioWidgets` over `BevelRenderer`: slim cast frames, plate buttons,
+polished plates for whatever is on, sunken grid slots, titles in the display face and everything else in the body
 face, one-line text shrunk then cut and paragraphs wrapped), on a canvas scaled to fit a 1600x900 reference
 (`UiCanvas.ScaleFor`, the game's Auto GUI scale), so a larger window gets a larger UI; every layout and hit-test is
 in canvas units. The right panel is sized to what its section
