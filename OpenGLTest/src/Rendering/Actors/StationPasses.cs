@@ -65,6 +65,9 @@ internal sealed class StationPasses : IDisposable
     /// <summary>The logs standing on tree stumps, whole or split in two halves.</summary>
     internal StumpLogPass StumpLogs { get; }
 
+    /// <summary>The big machines being built and the ghost of the next.</summary>
+    internal BuildingSitePass BuildingSites { get; }
+
     /// <summary>The campfires' charred and crumbling sticks.</summary>
     internal CharredStickPass CharredSticks { get; }
 
@@ -122,6 +125,7 @@ internal sealed class StationPasses : IDisposable
         _quernTop = BuildQuernTopMesh();
         _crucibleMesh = BuildCrucibleMesh();
         StumpLogs = new StumpLogPass(gl, owner, this);
+        BuildingSites = new BuildingSitePass(gl, owner);
         CharredSticks = new CharredStickPass(gl, owner);
         Racks = new DryingRackPass(gl, owner, this);
         MilkJets = new MilkJetPass(owner, this);
@@ -745,6 +749,7 @@ internal sealed class StationPasses : IDisposable
             quad.Dispose();
         _moltenQuads.Clear();
         StumpLogs.Dispose();
+        BuildingSites.Dispose();
         Racks.Dispose();
         PowerParts.Dispose();
         ArcanaWorks.Dispose();

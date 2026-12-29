@@ -216,6 +216,12 @@ public enum NetIntentKind : byte
     /// <summary>The front rider of a mount that rams (<see cref="Entities.Wildlife.Animal.CanRam"/>) asks it to: the server
     /// starts the ram and deals its blows. Carries nothing beyond the eye and aim; edits no cell.</summary>
     MountRam = 44,
+
+    /// <summary>The player set down the ghost of a big machine (protocol 278): begin its building site against the face of
+    /// the cell the intent names, for the block it names (<see cref="WorldIntent.Recipe"/>). The server judges the aim and
+    /// the room as for a placement (<see cref="Simulation.Building.SiteInteraction.TryPlace"/>); nothing is predicted and
+    /// nothing is spent.</summary>
+    PlaceSite = 45,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -294,6 +300,8 @@ public enum NetAttackKind : byte
 /// (<see cref="Normal"/>) and the wire item (<see cref="Recipe"/>).</item>
 /// <item><see cref="NetIntentKind.WireCut"/>: the wire's id (<see cref="Slot"/>).</item>
 /// <item><see cref="NetIntentKind.MountRam"/>: nothing beyond the eye and aim.</item>
+/// <item><see cref="NetIntentKind.PlaceSite"/>: the hit cell, the face normal and the machine's block id
+/// (<see cref="Recipe"/>).</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -324,7 +332,7 @@ public readonly record struct WorldIntent(
     /// <summary>Whether the intent can change cells, so the server answers it with the cells'
     /// authoritative state.</summary>
     public bool EditsCells => Kind is NetIntentKind.BreakComplete or NetIntentKind.Place or NetIntentKind.Use
-        or NetIntentKind.SideConfig;
+        or NetIntentKind.SideConfig or NetIntentKind.PlaceSite;
 
     /// <summary>Whether the client's prediction of the intent changes its inventory, or the intent itself does, so the
     /// server answers it with an inventory snapshot.</summary>
@@ -345,7 +353,7 @@ public readonly record struct WorldIntent(
             or NetIntentKind.ScanComplete or NetIntentKind.ChargeRelease
             or NetIntentKind.RailStrike or NetIntentKind.MapTeleport or NetIntentKind.OrbTable
             or NetIntentKind.TakeStationTool or NetIntentKind.WireHang or NetIntentKind.WireCut
-            or NetIntentKind.MountRam;
+            or NetIntentKind.MountRam or NetIntentKind.PlaceSite;
 
     public static WorldIntent BreakStart(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakStart, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
@@ -374,6 +382,10 @@ public readonly record struct WorldIntent(
     public static WorldIntent Place(Vector3 eye, Vector3 direction, Vector3 cell, Vector3 normal) =>
         new(NetIntentKind.Place, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true,
             NormalX: (sbyte)normal.X, NormalY: (sbyte)normal.Y, NormalZ: (sbyte)normal.Z);
+
+    /// <summary>A building site for the machine <paramref name="builds"/>, against a face as in <see cref="Place"/>.</summary>
+    public static WorldIntent PlaceSite(Vector3 eye, Vector3 direction, Vector3 cell, Vector3 normal, ushort builds) =>
+        Place(eye, direction, cell, normal) with { Kind = NetIntentKind.PlaceSite, Recipe = builds };
 
     public static WorldIntent Use(Vector3 eye, Vector3 direction, Vector3? cell) =>
         cell is { } c

@@ -735,6 +735,14 @@ public sealed class VisualScenario
             "forge" => ReadForge(element, index),
             "fish" => ReadFish(element, index),
             "book" => ReadBook(element, index),
+            // The ghost of a big machine: "action" show (with "block", the machine: as its row in the crafting list) or
+            // place (its building site goes where the player looks; the "place" op then brings parts to it)
+            "site" => new VisualStep
+            {
+                Op = "site",
+                Action = ReadChoice(element, index, "site", "action", ["show", "place"]),
+                Text = element.TryGetProperty("block", out var machine) ? machine.GetString() : null,
+            },
             "sideconfig" => ReadSideConfig(element, index),
             "stationtools" => ReadStationTools(element, index),
             "orbtable" => ReadOrbTable(element, index),

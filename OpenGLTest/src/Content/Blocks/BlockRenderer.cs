@@ -47,4 +47,7 @@ public enum BlockRenderer
     Beam,
     Pipe,
     WheelRim,
+    /// <summary>A machine being built (<see cref="Simulation.Building.BuildingSite"/>): the chunk meshes nothing, the parts
+    /// in it draw as an entity pass.</summary>
+    BuildingSite,
 }

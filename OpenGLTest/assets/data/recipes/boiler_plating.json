@@ -4,6 +4,7 @@
   // Eight of these build one boiler, which a steam engine needs: count both together.
   "result": "block/boiler_plating",
   "station": "block/workbench",
+  "site": true,
   "count": 1,
   "ingredients": [
     { "item": "item/iron_plate", "count": 12 },

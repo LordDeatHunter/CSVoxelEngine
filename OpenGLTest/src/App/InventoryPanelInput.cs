@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.Audio;
+using VoxelEngine.Content.Recipes;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
@@ -39,7 +40,7 @@ internal sealed class InventoryPanelInput
         Chest = new ChestInput(inputManager, renderManager, inventoryView, session, this);
         RowDrag = new RowDragInput(renderManager, inventoryView, session, this);
         Amount = new AmountMenuInput(renderManager, inventoryView, this);
-        Crafting = new CraftingPanelInput(renderManager, inventoryView, session, textKeys);
+        Crafting = new CraftingPanelInput(renderManager, inventoryView, session, textKeys, BuildInWorld);
     }
 
     /// <summary>The side panel's input: its pages, the recipe search and list, the craft card.</summary>
@@ -232,6 +233,15 @@ internal sealed class InventoryPanelInput
     {
         SetInventoryOpen(true);
         inventoryView.ShowPage(SidePage.Crafting);
+    }
+
+    // A big machine picked in the crafting list: its ghost goes into the world, for GhostInput to set down
+    private void BuildInWorld(CraftingRecipe recipe)
+    {
+        if (ActiveWorld is not { IsPlaying: true } world) return;
+        SetInventoryOpen(false);
+        world.SiteGhost.Show(recipe);
+        world.Toast.Show("Right-click to set it down, left-click to put it away");
     }
 
     /// <summary>

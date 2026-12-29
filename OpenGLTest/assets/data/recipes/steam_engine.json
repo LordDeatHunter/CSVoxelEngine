@@ -4,12 +4,13 @@
   // The last step, with its boiler: out of reach without the machines before it.
   "result": "block/steam_engine",
   "station": "block/workbench",
+  "site": true,
   "count": 1,
   "ingredients": [
-    { "item": "item/steel_gear", "count": 36 },
-    { "item": "item/steel_spring", "count": 48 },
-    { "item": "item/copper_wire", "count": 192 },
-    { "item": "block/shaft", "count": 4 },
-    { "item": "item/steel_plate", "count": 224 }
+    { "item": "item/steel_gear", "count": 36, "shows": ["machine_pinions"] },
+    { "item": "item/steel_spring", "count": 48, "shows": ["bloomery_band"] },
+    { "item": "item/copper_wire", "count": 192, "shows": ["alloy_band", "boiler_gauge"] },
+    { "item": "block/shaft", "count": 4, "shows": ["mill_beam", "bloomery_tuyere"] },
+    { "item": "item/steel_plate", "count": 224, "shows": ["boiler_plating", "mill_steel"] }
   ]
 }

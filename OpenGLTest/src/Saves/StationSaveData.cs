@@ -56,6 +56,9 @@ public sealed class StationSaveData
     /// <summary>The logs standing on stumps.</summary>
     public List<StumpData>? Stumps { get; set; }
 
+    /// <summary>The big machines being built, with the parts in them.</summary>
+    public List<Simulation.Building.BuildingSiteData>? BuildingSites { get; set; }
+
     /// <summary>The tap holes drained below full, with what each has left (<see cref="Simulation.Tapping.TapManager"/>).</summary>
     public List<TapHoleData>? TapHoles { get; set; }
 

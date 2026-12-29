@@ -204,6 +204,7 @@ public static class ContentRegistry
         StageFieldRules.ValidateStageWork();
         RecipeLoader.LoadRecipes(Path.Combine(assetsRoot, "data", "recipes"), Recipes);
         RecipeLoader.LoadRecipes(Path.Combine(assetsRoot, "data", "recipes", "assemble"), AssemblyRecipes);
+        RecipeLoader.ValidateSites(Recipes);
         foreach (var recipe in Recipes)
             if (recipe.NeedsStation) StationIds.Add(recipe.StationId);
         RecipeLoader.LoadCookRecipes(Path.Combine(assetsRoot, "data", "recipes", "cook"), CookRecipes, "Cook");
@@ -483,6 +484,7 @@ public static class ContentRegistry
         TileMaterials.Build(TextureAtlas.LayerCount, BlockType.Types.Values);
 
         ModelBakeSteps.SelfCheckBuiltInParents();
+        RecipeLoader.ValidateShown(Recipes);
     }
 
     /// <summary>
@@ -535,6 +537,10 @@ public static class ContentRegistry
 
     /// <summary>Every compiled crafting recipe, in file-name order.</summary>
     public static IReadOnlyList<CraftingRecipe> CraftingRecipes => Recipes;
+
+    /// <summary>The recipe that builds block <paramref name="resultId"/> in the world
+    /// (<see cref="CraftingRecipe.BuiltAtSite"/>), or null when it is not built so.</summary>
+    public static CraftingRecipe? SiteRecipeFor(ushort resultId) => Recipes.Find(r => r.BuiltAtSite && r.ResultId == resultId);
 
     /// <summary>Every block some crafting recipe names as its station (a workbench).</summary>
     public static IReadOnlySet<ushort> CraftingStationIds => StationIds;

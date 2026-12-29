@@ -517,6 +517,9 @@ public class World
     /// held.</summary>
     internal Interaction.Ghosts.MultiblockGhost Ghost { get; } = new();
 
+    /// <summary>The big machine the local player picked in the crafting list and has yet to set down.</summary>
+    internal Interaction.Ghosts.SiteGhost SiteGhost { get; } = new();
+
     /// <summary>The bottom-right "+N (total)" rows of recent pickups.</summary>
     public PickupFeed PickupFeed { get; } = new();
 
@@ -1404,6 +1407,9 @@ public class World
     /// <summary>The logs standing on tree stumps (authoritative on a server and in singleplayer, a mirror on a client).</summary>
     public Simulation.Stumps.StumpManager Stumps { get; } = new();
 
+    /// <summary>The big machines being built (authoritative on a server and in singleplayer, a mirror on a client).</summary>
+    public Simulation.Building.BuildingSiteManager Sites { get; } = new();
+
     /// <summary>The tap holes' latex and the taps draining them (authoritative on a server and in singleplayer, a mirror
     /// of the holes on a client).</summary>
     public Simulation.Tapping.TapManager Taps { get; } = new();
@@ -1647,7 +1653,7 @@ public class World
     public void WriteStations(PacketWriter writer) => StationNetCodec.WriteWorld(writer,
         _campfires, _querns, _kilns, _casting, _smithing, _towers, ChestLids, Stumps, StandingCrucibles, IngotPiles,
         Power, Machines, Pipes.Ports, FluidPipes.Ports, Works, Pyramids, Gardens, Shrines, CharcoalPiles, Taps, StationTools,
-        Electricity.Networks);
+        Electricity.Networks, Sites);
 
     /// <summary>The lit log piles smoldering into charcoal.</summary>
     public Simulation.Charcoal.CharcoalPileManager CharcoalPiles { get; } = new();
@@ -1967,6 +1973,7 @@ public class World
             ((IItemUseWorld)ItemUse).PourFluidCell);
         Works.Update((float)deltaTime, _chunkManager, SteamAtAlembic, Interactions.Arcana.Outlet);
         Stumps.Update((float)deltaTime, _chunkManager, _dropManager);
+        Sites.Update(_chunkManager, _dropManager);
         IngotPiles.Update(_chunkManager, _dropManager);
         Signs.Update(_chunkManager);
         StationTools.Update(_chunkManager);

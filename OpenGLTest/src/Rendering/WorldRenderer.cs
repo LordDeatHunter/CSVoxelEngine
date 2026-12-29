@@ -25,6 +25,7 @@ using VoxelEngine.Rendering.Geometry;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Maps;
+using VoxelEngine.UI.Building;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
@@ -331,6 +332,7 @@ internal sealed class WorldRenderer
         renderManager.Stations.RenderQuerns(Camera, _querns);
         renderManager.Stations.PowerParts.Render(Camera, PartScene);
         renderManager.Stations.StumpLogs.Render(Camera, _world.Stumps);
+        renderManager.Stations.BuildingSites.RenderSolid(Camera, _world.Sites, _world.SiteGhost, AimedCell, Inventory, BlockAt);
         renderManager.Stations.MilkJets.Render(Camera, _world.MilkStream.Jets, (float)Now);
         renderManager.Stations.RenderIngotPiles(Camera, _world.IngotPiles);
         renderManager.Stations.RenderBonePiles(Camera, _world.Towers);
@@ -493,7 +495,8 @@ internal sealed class WorldRenderer
         var showGhost = _world.Ghost.Corner != null && Magic.Book.HeldBook.IsAnyInHands(_world.Inventory);
         // ...as does the outline of what a door, a workbench or a water wheel in hand would fill, when no such book shows
         // its own
-        if (!showGhost && !Camera.Scene.IsViewing && Placer.Preview() is { } plan) renderManager.Selection.QueuePreview(Camera, plan);
+        if (!showGhost && !Camera.Scene.IsViewing && (_world.SiteGhost.Recipe != null ? _world.SiteGhost.Plan : Placer.Preview()) is { } plan)
+            renderManager.Selection.QueuePreview(Camera, plan);
         var outlinesWait = showGhost || renderManager.Selection.HasQueuedOutlines;
         // From under the surface a splash is behind it, so it goes in first, into the scene the surface is seen through
         if (Camera.IsEyeInWater) renderManager.FluidSplashes.Render(Camera, splashes);
@@ -533,6 +536,9 @@ internal sealed class WorldRenderer
             renderManager.GpuTimer.EndGpuPass(ProfileSection.SelectPass);
             FrameProfiler.End(ProfileSection.SelectPass);
         }
+
+        // So do the missing parts of the machines being built
+        renderManager.Stations.BuildingSites.RenderMissing(Camera);
 
         // The fossil part in hand, where a pedestal near by would take it, on the same terms
         renderManager.Fossils.RenderHeld(Camera, Inventory.SelectedBlockId, Inventory.OffhandId);
@@ -663,8 +669,16 @@ internal sealed class WorldRenderer
             _health.Health, _health.Breath.Fraction, _health.Mana.Fraction, _health.DamageFlash, _hotbarName, _hotbarPops, LightingTime, Toast, _world.PickupFeed, LeftClick.Crosshair, LeftClick.LookAt,
             _staffSlot.Label(Inventory), _health.Effects.Mask, circle, _health.Max, _world.ChestPanel, waystone, BossSelection.Nearest(Mobs, Camera.Position), forge,
             UpdateMap(mapScreen), sideConfig, baitMenu, _world.LocalFishingBar,
-            showProfiler ? DebugInfo() : null, _health.Exposure, sign, chestFilter, _world.DungeonHud?.Strip, orbTable, compassPanel, stationTools);
+            showProfiler ? DebugInfo() : null, _health.Exposure, sign, chestFilter, _world.DungeonHud?.Strip, orbTable, compassPanel, stationTools, SiteSignNow());
     }
+
+    private (int X, int Y, int Z)? AimedCell => LeftClick.HasSelectedBlock ? LeftClick.SelectedBlockPosition.BlockCell() : null;
+
+    // What a building site under the crosshair says of itself, null for anything else
+    private SiteSign? SiteSignNow() =>
+        _world.SiteGhost.Recipe == null && AimedCell is { } cell && _world.Sites.At(cell) is { } site
+            ? SiteSign.Of(site, Inventory, Camera.IsCreative)
+            : null;
 
     // The surface biome under the eye, and the cave biome where it stands in one
     private string EyeBiomeName()

@@ -15,10 +15,11 @@ namespace VoxelEngine.App;
 /// The input of the [E] panel's side panel (<see cref="SidePanelLayout"/>): its page buttons, and on the crafting page
 /// the recipe search field (typing, Up/Down through its hits, Enter opens one), the recipe list (a click opens a
 /// recipe at the top of its card), the craft card's controls and the wheel over the list or the card. A craft is
-/// applied at once and sent through the client session. Built by <see cref="InventoryPanelInput"/>; main thread only.
+/// applied at once and sent through the client session. A big machine has no card: picking it hands it to
+/// <paramref name="buildInWorld"/>. Built by <see cref="InventoryPanelInput"/>; main thread only.
 /// </summary>
 internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryView view, ClientSession session,
-    TextFieldKeys textKeys)
+    TextFieldKeys textKeys, Action<CraftingRecipe> buildInWorld)
 {
     private Vector2 Canvas(Vector2 window) => renderManager.Ui.ToCanvas(window);
 
@@ -57,9 +58,15 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
     }
 
 
-    /// <summary>Opens a recipe on the crafting page, at the top of its card.</summary>
+    /// <summary>Opens a recipe on the crafting page, at the top of its card; one built in the world closes the panel and
+    /// gives its ghost to set down instead.</summary>
     internal void OpenRecipe(CraftingRecipe recipe)
     {
+        if (recipe.BuiltAtSite)
+        {
+            buildInWorld(recipe);
+            return;
+        }
         view.Page = SidePage.Crafting;
         view.Craft.Select(recipe);
         view.CraftScrollOffset = 0f;

@@ -111,6 +111,20 @@ internal sealed class PlacementPlanner(World world, ChunkManager chunks, Falling
             return false;
         // A flame water puts out (a torch) is never set into water or any other fluid
         if (BlockType.IsDoused(blockId) && BlockType.IsFluid(existing)) return false;
+        if (!IsClear(cell, blockId)) return false;
+        // Fragile blocks need something solid holding them up (the ground, or the wall a wall
+        // torch hangs on), a torch a full block face: a flower planted into mid-air would hover
+        // until anything remeshed it, so the placement fails and the caller keeps its item
+        return !BlockSupport.TryGetSupportCell(blockId, state, cell, out var support)
+               || BlockSupport.CanHold(blockId, world.Edits.BlockIdAt(support),
+                   chunks.GetStateGlobal((int)support.X, (int)support.Y, (int)support.Z));
+    }
+
+    /// <summary>Whether nothing that is no block (a live falling cube, a body, a track) is in the way of
+    /// <paramref name="blockId"/> in <paramref name="cell"/>.</summary>
+    internal bool IsClear(Vector3 cell, ushort blockId)
+    {
+        int x = (int)cell.X, y = (int)cell.Y, z = (int)cell.Z;
         // A live cube owns its cell until it lands: placing into one would cement the cube
         // inside the new block, so the placement fails and the caller keeps its item.
         if (falling.OverlapsAny(x, y, z)) return false;
@@ -119,13 +133,7 @@ internal sealed class PlacementPlanner(World world, ChunkManager chunks, Falling
         // placement is still refused, so dropping out of flight never leaves the player buried.
         if (BlockType.IsSolid(blockId) && world.Placer.BodyBlocksPlacement(cell)) return false;
         // Track crosses cells without filling them: a solid block where its rails or a rider go is refused
-        if (BlockType.IsSolid(blockId) && world.Railway.KeepsFree(x, y, z)) return false;
-        // Fragile blocks need something solid holding them up (the ground, or the wall a wall
-        // torch hangs on), a torch a full block face: a flower planted into mid-air would hover
-        // until anything remeshed it, so the placement fails and the caller keeps its item
-        return !BlockSupport.TryGetSupportCell(blockId, state, cell, out var support)
-               || BlockSupport.CanHold(blockId, world.Edits.BlockIdAt(support),
-                   chunks.GetStateGlobal((int)support.X, (int)support.Y, (int)support.Z));
+        return !BlockType.IsSolid(blockId) || !world.Railway.KeepsFree(x, y, z);
     }
 
     // Whether a two-cell block's other half (a door's top, a workbench's side) may go into the cell: loaded, holding

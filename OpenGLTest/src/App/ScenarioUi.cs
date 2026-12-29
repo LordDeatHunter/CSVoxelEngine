@@ -595,6 +595,22 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
             throw new InvalidOperationException($"'{item}' could not go on the hook (none in the pack?).");
     }
 
+    public void Site(string action, string? block)
+    {
+        var world = RequirePlaying("site");
+        if (action == "show")
+        {
+            world.SiteGhost.Show(ContentRegistry.SiteRecipeFor(ContentRegistry.Require(block!))
+                                 ?? throw new InvalidOperationException($"'{block}' is not built in the world."));
+            book.Update(world, rightHeld: false);
+            return;
+        }
+        var before = world.Sites.All.Count;
+        book.Update(world, rightHeld: true);
+        book.Update(world, rightHeld: false);
+        if (world.Sites.All.Count == before) throw new InvalidOperationException("no building site could be set down where the player looks.");
+    }
+
     public void Book(string action, string? section, string? text, int row)
     {
         var world = RequirePlaying("book");

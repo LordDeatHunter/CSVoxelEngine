@@ -6,6 +6,8 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Data;
+using VoxelEngine.Graphics;
+using VoxelEngine.Interaction.Planning;
 using VoxelEngine.Items;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.Saves;
@@ -520,21 +522,59 @@ internal static class RecipeLoader
                     throw new InvalidOperationException(
                         $"Recipe '{path}' names tag '{ingredient.Tag}', which has no loaded members.");
                 ingredients.Add(new CraftingRecipe.Ingredient(0, count, ingredient.Tag,
-                    members.OrderBy(id => id).ToArray(), wear));
+                    members.OrderBy(id => id).ToArray(), wear) { Shows = ingredient.Shows });
                 continue;
             }
             if (ingredient.Item == null || !ContentFiles.TryResolve(ingredient.Item, out var id))
                 throw new InvalidOperationException(
                     $"Recipe '{path}' names ingredient '{ingredient.Item}', which is not a registered block or item.");
-            ingredients.Add(new CraftingRecipe.Ingredient(id, count, Wear: wear));
+            ingredients.Add(new CraftingRecipe.Ingredient(id, count, Wear: wear) { Shows = ingredient.Shows });
         }
         if (ingredients.TrueForAll(i => i.IsTool))
             throw new InvalidOperationException($"Recipe '{path}' has no ingredients.");
         ValidateTools(ingredients, path);
 
+        if (definition.Site) ValidateSite(resultId, resultCount, ingredients, path);
+
         var stationId = CompileStation(definition.Station, path);
         return new CraftingRecipe(name, resultId, resultCount, ingredients.ToArray(), stationId,
-            CompileUpgrade(definition.Upgrade, stationId, path));
+            CompileUpgrade(definition.Upgrade, stationId, path), definition.Site);
+    }
+
+    // A recipe built in the world makes one block of one cell that stands by itself, and every part brought to the site
+    // belongs to one ingredient alone and is used up whole
+    private static void ValidateSite(ushort resultId, int count, List<CraftingRecipe.Ingredient> ingredients, string path)
+    {
+        if (count != 1 || BlockType.ById[resultId] is not { HasItem: true, Renderer: BlockRenderer.Model, WallBlockId: 0 } type
+            || PlacementPlan.FillsSeveralCells(type))
+            throw new InvalidOperationException($"Recipe '{path}' is built at a site; its result must be one block that fills one cell.");
+        foreach (var id in ingredients.SelectMany(i => i.AcceptedIds))
+            if (ingredients.Count(i => i.Accepts(id)) > 1 || ingredients.Exists(i => i.IsTool)
+                || ItemRegistry.TryGet(id) is { CraftRemainderId: not 0 })
+                throw new InvalidOperationException(
+                    $"Recipe '{path}' is built at a site; '{Inventory.DisplayName(id)}' must belong to one ingredient, wear nothing and leave nothing behind.");
+        // A hand holds one thing to choose
+        if (ingredients.Count(i => i.HasAlternatives) > 1)
+            throw new InvalidOperationException($"Recipe '{path}' is built at a site; only one of its ingredients may leave a choice.");
+    }
+
+    /// <summary>Refuses a site recipe that shows an ingredient as a texture the model of what it builds does not have; run
+    /// once the models are baked.</summary>
+    internal static void ValidateShown(IEnumerable<CraftingRecipe> recipes)
+    {
+        foreach (var recipe in recipes.Where(r => r.BuiltAtSite))
+        foreach (var shown in recipe.Ingredients.SelectMany(i => i.Shows ?? []))
+            if (!Array.Exists(BlockType.ById[recipe.ResultId]!.BakedModel!.Quads, q => TextureAtlas.TileNames[q.Tile] == shown))
+                throw new InvalidOperationException(
+                    $"Recipe '{recipe.Name}' shows an ingredient as texture '{shown}', which is not on the model of what it builds.");
+    }
+
+    /// <summary>Refuses two site recipes for one block: a site is known by what it builds.</summary>
+    internal static void ValidateSites(IEnumerable<CraftingRecipe> recipes)
+    {
+        foreach (var made in recipes.Where(r => r.BuiltAtSite).GroupBy(r => r.ResultId))
+            if (made.Count() > 1)
+                throw new InvalidOperationException($"Recipes {string.Join(", ", made.Select(r => r.Name))} build the same block at a site.");
     }
 
     // A tool a recipe wears has uses to wear off, and is not also an ingredient the same recipe consumes (one stock

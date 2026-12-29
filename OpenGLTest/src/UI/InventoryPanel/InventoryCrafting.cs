@@ -30,7 +30,7 @@ internal static class InventoryCrafting
         var started = new List<CraftingRecipe>();
         foreach (var recipe in ContentRegistry.CraftingRecipes)
         {
-            if (inventory.CanCraft(recipe)) ready.Add(recipe);
+            if (recipe.BuiltAtSite ? HasMaterials(inventory, recipe) : inventory.CanCraft(recipe)) ready.Add(recipe);
             else if (HoldsAny(inventory, recipe)) started.Add(recipe);
         }
         ready.AddRange(started);
@@ -61,7 +61,8 @@ internal static class InventoryCrafting
     internal static bool CanCraftBatch(Inventory inventory, CraftingRecipe recipe, int batch,
         Func<int, CraftingRecipe.Ingredient, ushort>? pickMember)
     {
-        if (batch < 1) return false;
+        // A machine built in the world is never made in the list, by a client's request either
+        if (batch < 1 || recipe.BuiltAtSite) return false;
         if (!HasStation(inventory, recipe)) return false;
         for (var i = 0; i < recipe.Ingredients.Length; i++)
         {

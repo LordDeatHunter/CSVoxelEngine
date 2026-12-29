@@ -58,6 +58,13 @@ internal sealed class BookInput(InputManager inputManager, RenderManager renderM
     /// in either hand shows.</summary>
     internal bool ClaimsRight(World w) => HoldsBook(w) || _ghost.HoldsButton;
 
+    /// <summary>Whether the press now down went to a ghost, whatever is in hand: nothing else may act on it.</summary>
+    internal bool GhostHoldsRight => _ghost.HoldsButton;
+
+    /// <summary>Every playing frame, the left button as the world's hands see it: whether the press now down put a big
+    /// machine's ghost away, so nothing else may act on it.</summary>
+    internal bool ClaimsLeft(World w, bool leftHeld) => _ghost.ClaimsLeft(w, leftHeld);
+
     /// <summary>Every playing frame: the hold's button (<paramref name="rightHeld"/>, the right button while no screen
     /// owns the mouse), the menu a click asked for, and the open menu's lists and hover.</summary>
     internal void Update(World w, bool rightHeld)

@@ -44,6 +44,7 @@ internal sealed class RightClickAction
         _clientMode = clientMode;
         Lantern = new Simulation.Lanterns.LanternInteraction(world, clientMode);
         Stump = new Simulation.Stumps.StumpInteraction(world, clientMode);
+        Site = new Simulation.Building.SiteInteraction(world, clientMode);
         Statue = new Simulation.Garden.StatueInteraction(world, clientMode);
         Pedestal = new Simulation.Museum.PedestalInteraction(world, clientMode);
         Tap = new Simulation.Tapping.TapInteraction(world, clientMode);
@@ -60,6 +61,9 @@ internal sealed class RightClickAction
     internal Simulation.Lanterns.LanternInteraction Lantern { get; }
 
     internal Simulation.Stumps.StumpInteraction Stump { get; }
+
+    /// <summary>Setting down a building site and bringing parts to it.</summary>
+    internal Simulation.Building.SiteInteraction Site { get; }
 
     /// <summary>The right-click on a Lost Garden statue: a gift laid into its hands or taken back.</summary>
     internal Simulation.Garden.StatueInteraction Statue { get; }
@@ -155,6 +159,8 @@ internal sealed class RightClickAction
         if (outcome == RightClickOutcome.ItemUse && endsHold) IsHoldSpent = true;
         // Track is laid a click at a time: a held button repeating it would end the span where it starts
         if (outcome is RightClickOutcome.Rail or RightClickOutcome.Wire) IsHoldSpent = true;
+        // The press that brings the last part in must not go on to work the machine it made
+        if (outcome == RightClickOutcome.Site) IsHoldSpent = true;
         // A cast on yourself is one cast a press, even of a held heart: a held button does not stream it
         if (outcome is RightClickOutcome.Cast or RightClickOutcome.CastCharge && _castOnSelf) IsHoldSpent = true;
         // A saddle or chests on or off, or a seat taken, happens once a press: a held button repeating it would put the saddle
@@ -402,6 +408,14 @@ internal sealed class RightClickAction
         // so a chest goes on top of a machine, a chest or a door
         if (player.IsSneaking && player.Inventory.HeldItem is BlockItem)
             return TryPlace(maxDistance, player, allowPlace, out outcome);
+
+        // A building site takes the parts it still needs
+        if (Site.TryUse(player, maxDistance))
+        {
+            LocalPlayer.PunchSwing();
+            outcome = RightClickOutcome.Site;
+            return true;
+        }
 
         // A garden statue takes one of the held item or gives back what it holds
         if (Statue.TryUse(player, maxDistance))

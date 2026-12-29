@@ -75,11 +75,11 @@ internal sealed class SidePanelRenderer(GL gl, UIRenderer ui)
             for (var i = first; i < end; i++)
             {
                 var recipe = hits != null ? hits[i].Recipe! : recipes[i];
-                var ready = inventory.CanCraft(recipe);
+                var ready = recipe.BuiltAtSite ? inventory.HasMaterials(recipe) : inventory.CanCraft(recipe);
                 var row = SidePanelLayout.RecipeRow(i, offset, screen);
                 var inner = new UiRect(row.Center, row.Size - new Vector2(0f, 4f));
                 ui.Panel.DrawEntryRow(inner, list, i, recipe.ResultId, Inventory.DisplayName(recipe.ResultId),
-                    $"x{recipe.ResultCount}", view.Craft.Recipe?.Name == recipe.Name || i == view.RecipeSearch.Highlight,
+                    recipe.BuiltAtSite ? "build in the world" : $"x{recipe.ResultCount}", view.Craft.Recipe?.Name == recipe.Name || i == view.RecipeSearch.Highlight,
                     !ready, headingDegrees, time, InventoryPanelRenderer.RowRarity(inventory, recipe.ResultId, 0),
                     ready ? ReadyGreen : null);
             }
