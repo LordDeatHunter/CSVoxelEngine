@@ -1,6 +1,6 @@
 {
   // Steel Boots: hammered on the anvil from steel chain and a centipede leather lining (recipes/forge/steel_boots.json).
-  "name": "Steel Boots",
+  "name": "Steel Boots", "age": "steel",
   "texture": "assets/textures/items/armor/steel_boots.png",
   "rarity": "uncommon",
   "equip": { "slot": "feet", "armor": 5, "set": "steel", "visible": true }

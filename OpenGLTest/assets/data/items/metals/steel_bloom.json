@@ -1,6 +1,6 @@
 {
   // A steel bloom: an iron bloom carburized with coke in a bellows-blown alloy furnace (kiln.carburize). It is the
   // forge metal of the steel parts, which are hammered hot (HotMetals). Placeholder sprite (USER_TODO.md).
-  "name": "Steel Bloom",
+  "name": "Steel Bloom", "age": "steel",
   "texture": "assets/textures/items/metals/steel_bloom.png"
 }

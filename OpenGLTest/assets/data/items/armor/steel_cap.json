@@ -1,6 +1,6 @@
 {
   // Steel Cap: hammered on the anvil from steel chain and a centipede leather lining (recipes/forge/steel_cap.json).
-  "name": "Steel Cap",
+  "name": "Steel Cap", "age": "steel",
   "texture": "assets/textures/items/armor/steel_cap.png",
   "rarity": "uncommon",
   "equip": { "slot": "head", "armor": 8, "set": "steel", "visible": true }

@@ -1,7 +1,7 @@
 {
   // Magmasteel Chest Kit: turns a steel chest into a magmasteel chest where it stands, contents and all (ChestUpgradeInteraction).
   // Sprite from tools/generate-chest-models.py.
-  "name": "Magmasteel Chest Kit",
+  "name": "Magmasteel Chest Kit", "age": "magmasteel",
   "description": "Right-click a Steel Chest to turn it into a Magmasteel Chest with 80 slots. What it holds stays inside.",
   "texture": "assets/textures/items/tools/magmasteel_chest_kit.png",
   "use": { "action": "upgrade_chest", "from": ["block/steel_chest"], "block": "block/magmasteel_chest" }

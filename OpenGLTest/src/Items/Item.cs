@@ -265,6 +265,10 @@ public abstract class Item
     /// <see cref="Interaction.MobStrikes.StrikeMob"/>.</summary>
     public bool Slays { get; internal init; }
 
+    /// <summary>The age a player who makes one has reached (<see cref="InventoryPanel.Inventory.NoteMade"/>): that of the metal it
+    /// is made of, Oak for everything that marks none.</summary>
+    public MaterialAge Age { get; internal init; }
+
     /// <summary>Damage one left-click hit removes from a block's hardness; the bare-hand
     /// baseline by default.</summary>
     public float BlockDamage { get; internal init; } = Mining.DefaultBlockDamage;
@@ -564,6 +568,7 @@ public abstract class Item
         OnHit = spec.OnHit ?? [];
         HitSwarm = spec.HitSwarm;
         Slays = spec.Slays;
+        Age = spec.Age;
         BlockDamage = spec.BlockDamage;
         EntityDamage = spec.EntityDamage;
         ThrowDamage = spec.ThrowDamage;

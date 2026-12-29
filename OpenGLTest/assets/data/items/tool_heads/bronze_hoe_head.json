@@ -1,1 +1,1 @@
-{ "name": "Bronze Hoe Head", "texture": "assets/textures/items/tool_heads/bronze_hoe_head.png" }
+{ "name": "Bronze Hoe Head", "age": "bronze", "texture": "assets/textures/items/tool_heads/bronze_hoe_head.png" }

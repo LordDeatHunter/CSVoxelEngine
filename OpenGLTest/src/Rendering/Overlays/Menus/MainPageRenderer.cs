@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Data;
@@ -14,21 +15,24 @@ namespace VoxelEngine.Rendering.Overlays.Menus;
 /// <summary>
 /// The main page at <see cref="MainPageLayout"/>: the game's name cast in its frame, the stem with a branch and a plate for
 /// each entry, and the metal that runs down it to the entry under the pointer, whose plate lights up. Owns the name's
-/// picture. Built by <see cref="MenuRenderer"/>; render thread only.
+/// pictures, one for each look. Built by <see cref="MenuRenderer"/>; render thread only.
 /// </summary>
 internal sealed class MainPageRenderer : IDisposable
 {
     private readonly GL _gl;
     private readonly UIRenderer _ui;
-    private readonly uint _title;
-    private readonly Vector2 _titleSize;
+    // By age
+    private readonly (uint Texture, Vector2 Size)[] _titles;
 
     internal MainPageRenderer(GL gl, UIRenderer ui)
     {
         _gl = gl;
         _ui = ui;
-        _title = TextureLoader.LoadFromFile(gl, Look.Title, out var width, out var height);
-        _titleSize = new Vector2(width, height) * Bevel.PixelSize;
+        _titles = [.. UiLooks.All.Select(look =>
+        {
+            var texture = TextureLoader.LoadFromFile(gl, look.Title, out var width, out var height);
+            return (texture, new Vector2(width, height) * Bevel.PixelSize);
+        })];
     }
 
     internal void Draw()
@@ -40,7 +44,8 @@ internal sealed class MainPageRenderer : IDisposable
         // Over the stem, whose top end it hides
         var title = MainPageLayout.Title(screen);
         _ui.Bevel.Panel(title);
-        _ui.DrawTexture(title.Center, _titleSize, _title);
+        var (name, size) = _titles[(int)Look.Age];
+        _ui.DrawTexture(title.Center, size, name);
 
         for (var i = 0; i < MainPageLayout.Count; i++)
             DrawEntry(i, MainPageLayout.Plate(screen, i));
@@ -89,5 +94,8 @@ internal sealed class MainPageRenderer : IDisposable
         _ui.TextShadowed = true;
     }
 
-    public void Dispose() => _gl.DeleteTexture(_title);
+    public void Dispose()
+    {
+        foreach (var (texture, _) in _titles) _gl.DeleteTexture(texture);
+    }
 }

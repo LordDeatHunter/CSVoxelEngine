@@ -24,7 +24,7 @@ internal sealed class WaystoneRenderer
     private const float DistanceColumn = 130f;
     private const float RealmColumn = 130f;
 
-    private static readonly Rgba RowFill = Look.InsetHover.FillTop.WithAlpha(0.35f);
+    private static Rgba RowFill => Look.InsetHover.FillTop.WithAlpha(0.35f);
 
     private readonly UIRenderer _ui;
 

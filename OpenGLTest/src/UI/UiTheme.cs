@@ -11,8 +11,12 @@ namespace VoxelEngine.UI;
 /// </summary>
 public static class UiTheme
 {
-    /// <summary>The material the whole interface is drawn in.</summary>
-    public static readonly UiLook Look = UiLook.Bronze;
+    /// <summary>The material the whole interface is drawn in. Everything here that comes from it is read anew each time, so nothing
+    /// may keep a copy.</summary>
+    public static UiLook Look { get; private set; } = UiLook.Bronze;
+
+    /// <summary>Draws the interface in <paramref name="look"/> from the next draw on.</summary>
+    public static void Use(UiLook look) => Look = look;
 
     /// <summary>The spacing scale: gaps and paddings are one of these.</summary>
     public static class Space
@@ -46,14 +50,14 @@ public static class UiTheme
 
     // Fills
     /// <summary>The dark chip a mark stands on over an icon.</summary>
-    public static readonly Rgba ChipBackground = Look.Inset.FillTop.WithAlpha(0.9f);
-    public static readonly Rgba SelectedBackground = Look.RowPicked;
-    public static readonly Rgba HoverBackground = Look.RowHover;
+    public static Rgba ChipBackground => Look.Inset.FillTop.WithAlpha(0.9f);
+    public static Rgba SelectedBackground => Look.RowPicked;
+    public static Rgba HoverBackground => Look.RowHover;
     /// <summary>A row held under the pointer: darker than the hover, as if pressed in.</summary>
-    public static readonly Rgba PressedBackground = Look.RowPressed;
+    public static Rgba PressedBackground => Look.RowPressed;
 
     // Frames
-    public static readonly Rgba SlotBorderColor = Look.Edge;
+    public static Rgba SlotBorderColor => Look.Edge;
     public static readonly Rgba SelectedBorderColor = Rgba.White;
 
     // Accents and text: amber for what is picked or wants a look, green ready states, red danger, muted dims
@@ -64,19 +68,19 @@ public static class UiTheme
     public static readonly Rgba LinkBlue = new(110, 180, 255);
     /// <summary>The server's own words in the chat (<c>/say</c>).</summary>
     public static readonly Rgba ServerViolet = new(206, 150, 255);
-    public static readonly Rgba TextDim = Look.TextDim;
+    public static Rgba TextDim => Look.TextDim;
     /// <summary>A block's or item's description on its hover tooltip: a pale parchment, quieter than the stats.</summary>
     public static readonly Rgba DescriptionTint = new(214, 200, 160);
     public static readonly Rgba TextShadow = new(0, 0, 0, 180);
 
     /// <summary>What headings and resting labels are lettered in.</summary>
-    public static readonly Rgba Paint = Look.Paint;
+    public static Rgba Paint => Look.Paint;
 
     /// <summary>The lettering on a polished plate (a picked tab, a chip that is on).</summary>
-    public static readonly Rgba PlateInk = Look.PlateInk;
+    public static Rgba PlateInk => Look.PlateInk;
 
     /// <summary>The thin line between two rows.</summary>
-    public static readonly Rgba RowRule = Look.Rule;
+    public static Rgba RowRule => Look.Rule;
 
     /// <summary>
     /// The pixel-bevel boxes (<see cref="Bevel"/>) of <see cref="Look"/>: what has no sprite of its own, from cards and
@@ -86,32 +90,32 @@ public static class UiTheme
     public static class Bevels
     {
         /// <summary>A raised section inside a panel (a card, a settings group).</summary>
-        public static readonly BevelStyle Card = Look.Card;
+        public static BevelStyle Card => Look.Card;
 
         /// <summary>A box over everything: a tooltip, the chat's suggestions.</summary>
-        public static readonly BevelStyle Tooltip = Look.Tooltip;
+        public static BevelStyle Tooltip => Look.Tooltip;
 
         /// <summary>A small plate: a knob, a swatch, a toggle, a scrollbar's thumb.</summary>
-        public static readonly BevelStyle Chip = Look.Chip;
+        public static BevelStyle Chip => Look.Chip;
 
-        public static readonly BevelStyle ChipHover = Look.ChipHover;
+        public static BevelStyle ChipHover => Look.ChipHover;
 
         /// <summary>A small plate that is on or picked: polished.</summary>
-        public static readonly BevelStyle ChipOn = Look.ChipOn;
+        public static BevelStyle ChipOn => Look.ChipOn;
 
         /// <summary>A sunken box: a text field, a list's well, a tile.</summary>
-        public static readonly BevelStyle Inset = Look.Inset;
+        public static BevelStyle Inset => Look.Inset;
 
         /// <summary>A sunken tile under the pointer.</summary>
-        public static readonly BevelStyle InsetHover = Look.InsetHover;
+        public static BevelStyle InsetHover => Look.InsetHover;
 
         /// <summary>A focused text field: the sunken box ringed in amber.</summary>
-        public static readonly BevelStyle InsetFocused = Inset.Ringed(AccentAmber);
+        public static BevelStyle InsetFocused => Inset.Ringed(AccentAmber);
 
         /// <summary>A text field whose text means nothing: the sunken box ringed in red.</summary>
-        public static readonly BevelStyle InsetInvalid = Inset.Ringed(DangerRed);
+        public static BevelStyle InsetInvalid => Inset.Ringed(DangerRed);
 
         /// <summary>A bar's fill (a slider, the loading bar).</summary>
-        public static readonly BevelStyle Fill = Look.Fill;
+        public static BevelStyle Fill => Look.Fill;
     }
 }

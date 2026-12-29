@@ -13,7 +13,7 @@ internal sealed class CompassPanelRenderer(UIRenderer ui)
     private const float Margin = 12f;
     private const float IconSize = 28f;
 
-    private static readonly Rgba RowFill = Look.InsetHover.FillTop.WithAlpha(0.35f);
+    private static Rgba RowFill => Look.InsetHover.FillTop.WithAlpha(0.35f);
 
     internal void Draw(CompassPanelView view)
     {

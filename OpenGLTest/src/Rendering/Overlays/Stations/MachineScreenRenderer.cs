@@ -19,7 +19,7 @@ namespace VoxelEngine.Rendering.Overlays.Stations;
 
 /// <summary>
 /// A machine's screen (<see cref="MachineView"/>, laid out by <see cref="MachineScreenLayout"/>): the state line, the machine
-/// between the chests and pipes that really stand at its sides, joined to it by bronze-framed glass
+/// between the chests and pipes that really stand at its sides, joined to it by framed glass
 /// (<see cref="SupplyPipeRenderer"/>), and the cards that set its sides and recipe, or the grid of its recipes. What holds the
 /// machine up is red. Render thread only.
 /// </summary>
@@ -31,8 +31,8 @@ internal sealed class MachineScreenRenderer(GL gl, UIRenderer ui)
 
     private readonly SupplyPipeRenderer _pipes = new(gl, ui);
 
-    private static readonly Rgba AlarmFill = Rgba.Lerp(Bevels.Inset.Outline, DangerRed, 0.55f);
-    private static readonly BevelStyle AlarmCard = new(AlarmFill, Rgba.Lerp(AlarmFill, Bevels.Inset.Outline, 0.25f),
+    private static Rgba AlarmFill => Rgba.Lerp(Bevels.Inset.Outline, DangerRed, 0.55f);
+    private static BevelStyle AlarmCard => new(AlarmFill, Rgba.Lerp(AlarmFill, Bevels.Inset.Outline, 0.25f),
         Bevels.Inset.Outline, DangerRed, Rgba.Lerp(AlarmFill, Bevels.Inset.Outline, 0.5f));
 
     internal void Draw(MachineView view, float time)

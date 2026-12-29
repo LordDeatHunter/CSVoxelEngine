@@ -1,6 +1,6 @@
 {
   // Placeholder sprite (USER_TODO.md).
-  "name": "Steel Pickaxe",
+  "name": "Steel Pickaxe", "age": "steel",
   "texture": "assets/textures/items/tools/steel_pickaxe.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
   "blockDamage": 5.4,

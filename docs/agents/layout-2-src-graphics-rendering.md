@@ -171,6 +171,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   the draw, the critical full draw
       AimSpread.cs             # GL-free stray of a shot or throw launched on the move: a cone widening with speed
     Items/                     # the Item class hierarchy ItemFactory hands out per use action, and the registry
+      MaterialAge.cs           # the ages a player goes through by the metal they make (oak, bronze, steel, magmasteel)
       BlockItem.cs             # the Item every placeable block also is, so hotbar,
                                #   drops and recipes resolve both through ItemRegistry
       SweepProfile.cs          # a scythe's sweep (radius and block tag), from an item's sweep object

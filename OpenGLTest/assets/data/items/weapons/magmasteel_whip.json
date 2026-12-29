@@ -1,7 +1,7 @@
 {
   // Magmasteel Whip: crusted plates over a glowing core, beside the magmasteel sword. Its hits can set what they strike
   // alight for a moment. Placeholder art from tools/generate-whip-art.py (USER_TODO.md).
-  "name": "Magmasteel Whip",
+  "name": "Magmasteel Whip", "age": "magmasteel",
   "description": "Hold to wind it up, let go to lash one enemy; the longer the hold, the harder the blow.",
   "texture": "assets/textures/items/weapons/magmasteel_whip.png",
   "heldModel": "assets/models/item/magmasteel_whip.bbmodel",

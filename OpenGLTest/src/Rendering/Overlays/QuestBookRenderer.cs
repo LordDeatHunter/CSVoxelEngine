@@ -28,7 +28,7 @@ namespace VoxelEngine.Rendering.Overlays;
 /// </summary>
 internal sealed class QuestBookRenderer : IDisposable
 {
-    private static readonly Rgba Backdrop = Look.Backdrop;
+    private static Rgba Backdrop => Look.Backdrop;
     private static readonly Rgba GridLine = new(255, 255, 255, 14);
     private static readonly Rgba EdgeOpen = new(122, 96, 96);
     private static readonly Rgba EdgeDone = new(110, 200, 96);
@@ -416,7 +416,7 @@ internal sealed class QuestBookRenderer : IDisposable
     }
 
     // The tracker's fill: a dark wash, translucent so the world reads through
-    private static readonly Rgba TrackerFill = Look.Backdrop.WithAlpha(0.75f);
+    private static Rgba TrackerFill => Look.Backdrop.WithAlpha(0.75f);
 
     // Word-wrapped text from its top-left; returns the y under the last line
     private float DrawWrapped(string text, float left, float top, float width, Rgba color)

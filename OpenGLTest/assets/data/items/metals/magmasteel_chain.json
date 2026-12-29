@@ -1,6 +1,6 @@
 {
   // Magmasteel Chain: links forged from a magmasteel ingot on the anvil (recipes/forge/magmasteel_chain.json), what the
   // magmasteel armor is hammered from. No crafting recipe takes it.
-  "name": "Magmasteel Chain",
+  "name": "Magmasteel Chain", "age": "magmasteel",
   "texture": "assets/textures/items/metals/magmasteel_chain.png"
 }

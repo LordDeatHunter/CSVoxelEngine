@@ -1,6 +1,6 @@
 {
   // Magmasteel Gloves: hammered on the anvil from magmasteel chain and magmasteel plates (recipes/forge/magmasteel_gloves.json).
-  "name": "Magmasteel Gloves",
+  "name": "Magmasteel Gloves", "age": "magmasteel",
   "texture": "assets/textures/items/armor/magmasteel_gloves.png",
   "rarity": "rare",
   "equip": { "slot": "gloves", "armor": 5, "modifiers": { "attackDamage": 0.12 }, "set": "magmasteel", "visible": true, "heatproof": 1,

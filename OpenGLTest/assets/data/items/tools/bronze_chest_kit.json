@@ -1,7 +1,7 @@
 {
   // Bronze Chest Kit: turns a copper chest into a bronze chest where it stands, contents and all (ChestUpgradeInteraction).
   // Sprite from tools/generate-chest-models.py.
-  "name": "Bronze Chest Kit",
+  "name": "Bronze Chest Kit", "age": "bronze",
   "description": "Right-click a Copper Chest to turn it into a Bronze Chest with 32 slots. What it holds stays inside.",
   "texture": "assets/textures/items/tools/bronze_chest_kit.png",
   "use": { "action": "upgrade_chest", "from": ["block/copper_chest"], "block": "block/bronze_chest" }
