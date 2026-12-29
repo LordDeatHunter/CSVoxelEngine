@@ -28,7 +28,7 @@ public static class ShoreConfig
 
     /// <summary>Ground a wave ran over dries in these shares of the time from wave to wave, the fastest patches and the slowest.
     /// Under 1, so it is dry before the shader forgets the wave.</summary>
-    public const float DryFastest = 0.4f;
+    public const float DryFastest = 0.55f;
     public const float DrySlowest = 0.98f;
 
     /// <summary>How damp the ground at the edge stays between the waves (1 is just washed), and how many blocks in that reaches.</summary>
