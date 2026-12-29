@@ -9,15 +9,15 @@ namespace VoxelEngine.UI.Building;
 /// </summary>
 public static class SiteSignLayout
 {
-    private const float Width = 560f;
+    private const float Width = 516f;
     private const float RowHeight = 74f;
     private const float RowGap = 6f;
     private const float Padding = 20f;
     private const float HeaderHeight = 82f;
     private const float FromCrosshair = 170f;
-    private const float HintGap = 18f;
+    private const float HintGap = 32f;
     // Lifts it all off the pickup notes over the hotbar, for the longest sign
-    private const float Lift = 36f;
+    private const float Lift = 42f;
 
     /// <summary>The hint plate's height.</summary>
     public const float HintHeight = 52f;

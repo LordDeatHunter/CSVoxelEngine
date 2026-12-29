@@ -32,13 +32,13 @@ internal sealed class SiteSignRenderer(UIRenderer ui)
 
         var hint = ui.FitLine(sign.Hint, ui.CountScale, SiteSignLayout.HintMaxWidth(canvas));
         var plate = SiteSignLayout.Hint(panel, ui.TextWidth(hint.Text, hint.Scale), canvas);
-        ui.Bevel.Draw(plate, Bevels.Panel);
+        ui.Bevel.Draw(plate, Bevels.Tooltip);
         ui.DrawTextMiddle(hint.Text, plate.Center, hint.Scale, Paint);
     }
 
     private void DrawRow(in SiteSignRow part, in UiRect row, float time)
     {
-        ui.Bevel.Draw(row, part.InHand ? Bevels.Card with { Outline = AccentAmber } : Bevels.Card);
+        ui.Bevel.Draw(row, part.InHand ? Bevels.Card.Ringed(AccentAmber) : Bevels.Card);
         var icon = SiteSignLayout.Icon(row);
         if (part.Icon != 0)
             ui.DrawIdIcon(icon.Center, icon.Size.X, part.Icon, 0f, time);
