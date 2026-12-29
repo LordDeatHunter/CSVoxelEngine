@@ -3,13 +3,13 @@ using System;
 namespace VoxelEngine.Simulation.Chests;
 
 /// <summary>
-/// What one chest block holds: a fixed number of <see cref="ChestSlot"/>s. <see cref="Version"/> moves on every change,
+/// What one chest block holds: a number of <see cref="ChestSlot"/>s that only an upgrade raises. <see cref="Version"/> moves on every change,
 /// so the server knows which viewers to send a fresh snapshot to. GL-free; the transfer rules are
 /// <see cref="ChestTransfer"/>.
 /// </summary>
 public sealed class ChestState
 {
-    private readonly ChestSlot[] _slots;
+    private ChestSlot[] _slots;
 
     public ChestState(int slotCount) => _slots = new ChestSlot[slotCount];
 
@@ -27,6 +27,15 @@ public sealed class ChestState
     {
         if ((uint)index >= (uint)_slots.Length) return;
         _slots[index] = slot.IsEmpty ? ChestSlot.Empty : slot;
+        Version++;
+    }
+
+    /// <summary>Raises the chest to <paramref name="slotCount"/> slots, everything staying in the slot it is in; never
+    /// takes a slot away.</summary>
+    public void Grow(int slotCount)
+    {
+        if (slotCount <= _slots.Length) return;
+        Array.Resize(ref _slots, slotCount);
         Version++;
     }
 

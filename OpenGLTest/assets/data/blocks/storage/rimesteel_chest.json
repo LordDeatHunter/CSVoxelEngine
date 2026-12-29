@@ -1,0 +1,16 @@
+{
+  // Rimesteel Chest: 66 slots, made only by using a rimesteel chest kit (items/tools/rimesteel_chest_kit.json) on a steel chest. A frozen reliquary with ice grown along its ridge:
+  // a model of its own (tools/chest_upgrade_designs.py), the static one here and the one with a lid under "chest".
+  "name": "Rimesteel Chest",
+  "description": "Right-click to open it. Breaking it spills what it holds. Made with a Rimesteel Chest Kit.",
+  "model": "block/chest_rimesteel",
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "hardness": 11,
+  "sfx": "hit_metal",
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0, 0.09375], "max": [0.9375, 0.71875, 0.90625] },
+  "chest": { "slots": 66, "skin": "chest_rimesteel", "model": "chest_rimesteel" }
+}

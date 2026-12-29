@@ -157,6 +157,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         StationTakeOut.cs      # BlockInteractions component: a crouched right-click takes all of a station's inputs back out
       Upgrades/                # a crafting station's upgrades (a saw, a wirecutter, the King's Jaw on a workbench)
         StationUpgrades.cs     # GL-free: which upgrade an item sets, whether any is set, the state with one set or taken off
+        ChestUpgradeInteraction.cs # BlockInteractions component: an upgrade kit on a chest makes it the next one, contents kept
         StationUpgradeInteraction.cs # BlockInteractions component: a right-click sets an upgrade on both halves, refuses
                                #   a copy with a toast; opens the window, takes a tool off, wears one, hands a break its loot
         NearStationTools.cs    # GL-free: the tools a crafter's recipes would wear, one per upgrade in reach (NearStationTool)
@@ -1093,7 +1094,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   leaf style, drawn for the camera, the near shadow map and the mirror
         EntOakMeshes.cs        # one oak's meshes on the GPU: wood, leaves, fringe
         EntOakStages.cs        # one oak growing up or shedding its crown: a mesh a step, built ahead on a worker
-        ChestPasses.cs         # the chest draws: the shared chest model's base and lid for every chest cell
+        ChestPasses.cs         # the chest draws: the base and lid of its model (shared or its own) for every chest cell
                                #   (Chunk.ChestCells), posed by ChestLids, one texture per chest.skin, gold or dimmed under a
                                #   magnifying glass; the entity and near-shadow passes
         CrumblePasses.cs       # the pieces of broken blocks: one upload per break, one draw per piece, glass and ice blended last

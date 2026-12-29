@@ -1,0 +1,8 @@
+{
+  // Pewter Chest Kit: turns a copper chest into a pewter chest where it stands, contents and all (ChestUpgradeInteraction).
+  // Sprite from tools/generate-chest-models.py.
+  "name": "Pewter Chest Kit",
+  "description": "Right-click a Copper Chest to turn it into a Pewter Chest with 30 slots. What it holds stays inside.",
+  "texture": "assets/textures/items/tools/pewter_chest_kit.png",
+  "use": { "action": "upgrade_chest", "from": ["block/copper_chest"], "block": "block/pewter_chest" }
+}

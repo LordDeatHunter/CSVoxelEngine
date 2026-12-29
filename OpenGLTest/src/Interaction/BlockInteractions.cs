@@ -68,6 +68,7 @@ internal sealed class BlockInteractions
         TakeOut = new StationTakeOut(world, chunkManager);
         SideConfig = new SideConfigInteraction(world, chunkManager, WriteCellState);
         Arcana = new ArcanaWorksInteraction(world, chunkManager);
+        ChestUpgrades = new ChestUpgradeInteraction(world, chunkManager, this);
         StageWork = new StageWorkInteraction(world, chunkManager, WriteCellState, Give);
         Bells = new BellInteraction(world, chunkManager, WriteCellState);
         Harvest = new CropHarvest(chunkManager, dropManager, WriteCellState, world.IsClientMode,
@@ -79,6 +80,9 @@ internal sealed class BlockInteractions
 
     /// <summary>Picking ripe crops and cotton by hand or with a scythe.</summary>
     internal CropHarvest Harvest { get; }
+
+    /// <summary>A chest upgrade kit on a chest.</summary>
+    internal ChestUpgradeInteraction ChestUpgrades { get; }
 
     /// <summary>Working a staged block by hand: cutting a cheese.</summary>
     internal StageWorkInteraction StageWork { get; }
@@ -1000,6 +1004,23 @@ internal sealed class BlockInteractions
         }
 
         inventory.ConsumeSelected();
+    }
+
+    /// <summary>Turns the block in <paramref name="cell"/> into another where it stands, through the edit hooks of
+    /// <see cref="WriteCellState"/>; whatever a block entity holds there stays. False for an unloaded cell.</summary>
+    internal bool ReplaceCell(Vector3 cell, ushort id, byte state)
+    {
+        var (x, y, z) = cell.BlockCell();
+        if (_chunkManager.ChunkAt(x, y, z) is not { } chunk) return false;
+        var local = cell - chunk.Position * Chunk.Size;
+        var previous = chunk.SetBlockRaw((int)local.X, (int)local.Y, (int)local.Z, id, state);
+        _chunkManager.MarkPlayerPlaced(x, y, z);
+        _chunkManager.ImmediateRemeshWithBorders(chunk.Position, cell);
+        _chunkManager.MarkEditDirty(cell, previous, id, chunk.Position);
+        _fluidManager.ScheduleAround(cell);
+        _leafDecay.ScheduleAround(cell);
+        Edits.RaiseBlockEdited(cell);
+        return true;
     }
 
     /// <summary>Writes a state-only change to <paramref name="cell"/> through the edit hooks (fluid, leaf decay, the

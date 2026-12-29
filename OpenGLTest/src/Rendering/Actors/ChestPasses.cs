@@ -14,10 +14,10 @@ namespace VoxelEngine.Rendering.Actors;
 
 /// <summary>
 /// The chest draws. A chest has no geometry in its chunk's mesh: every chest cell a mesh recorded
-/// (<see cref="Chunk.ChestCells"/>) is drawn here from the one shared chest model (<see cref="ChestModel"/>), its
-/// base and its lid posed by what that chest's lid is doing (<see cref="ChestLids"/>) and wearing the skin its
-/// block names (<c>chest.skin</c>), for the entity pass and the near shadow cascade. Owns the two part meshes and
-/// one texture per skin, built at load; content without a chest model means no meshes and no-op passes. Render
+/// (<see cref="Chunk.ChestCells"/>) is drawn here from its block's chest model, the shared one or its own
+/// (<see cref="ChestModel.RigOf"/>), its base and its lid posed by what that chest's lid is doing (<see cref="ChestLids"/>)
+/// and wearing the skin its block names (<c>chest.skin</c>), for the entity pass and the near shadow cascade. Owns the two
+/// part meshes of each model and one texture per skin, built at load; content without a chest model means no meshes and no-op passes. Render
 /// thread only.
 /// </summary>
 internal sealed class ChestPasses : IDisposable
@@ -27,13 +27,14 @@ internal sealed class ChestPasses : IDisposable
 
     private readonly GL _gl;
     private readonly RenderManager _owner;
-    private readonly Dictionary<string, Mesh> _meshes = [];
-    private readonly Mesh? _base;
-    private readonly Mesh? _lid;
+    // What a chest block is drawn from
+    private sealed record Look(PlayerRig Rig, Mesh Base, Mesh Lid, uint Skin);
+
+    private readonly List<Mesh> _meshes = [];
     private readonly Dictionary<string, uint> _skins = new(StringComparer.Ordinal);
-    // The skin texture of each chest block by block id; 0 for every other block
-    private readonly uint[] _skinOfBlock = [];
-    private readonly List<(Matrix4x4 Base, Matrix4x4 Lid, uint Skin, Vector3 LightAt)> _draws = [];
+    // The look of each chest block by block id; null for every other block
+    private readonly Look?[] _lookOfBlock = [];
+    private readonly List<(Matrix4x4 Base, Matrix4x4 Lid, Look Look, Vector3 LightAt)> _draws = [];
     // The magnifying glass's gold (ChestConfig.FilterGold), decoded once: the world program blends in linear light
     private static readonly Vector3 Gold = ColorSpace.SrgbToLinear(ChestConfig.FilterGold);
 
@@ -45,12 +46,9 @@ internal sealed class ChestPasses : IDisposable
         _owner = owner;
         if (!ChestModel.IsLoaded) return;
 
-        _meshes = PlayerRig.BuildMeshes(gl, ChestModel.Rig);
-        _base = _meshes[ChestModel.BasePart];
-        _lid = _meshes[ChestModel.LidPart];
-
         var types = BlockType.ById;
-        _skinOfBlock = new uint[types.Length];
+        var models = new Dictionary<PlayerRig, Dictionary<string, Mesh>>(ReferenceEqualityComparer.Instance);
+        _lookOfBlock = new Look?[types.Length];
         for (var id = 1; id < types.Length; id++)
         {
             if (types[id]?.Chest is not { } chest) continue;
@@ -61,7 +59,13 @@ internal sealed class ChestPasses : IDisposable
                     srgb: true);
                 _skins[chest.Skin] = texture;
             }
-            _skinOfBlock[id] = texture;
+            var rig = ChestModel.RigOf(chest.Model);
+            if (!models.TryGetValue(rig, out var parts))
+            {
+                models[rig] = parts = PlayerRig.BuildMeshes(gl, rig);
+                _meshes.AddRange(parts.Values);
+            }
+            _lookOfBlock[id] = new Look(rig, parts[ChestModel.BasePart], parts[ChestModel.LidPart], texture);
         }
     }
 
@@ -69,7 +73,7 @@ internal sealed class ChestPasses : IDisposable
     /// magnifying glass's <paramref name="filter"/> in its light-free gold, the others near it dimmed.</summary>
     internal void RenderChests(Camera camera, IReadOnlyList<Chunk> chestChunks, ChestLids lids, ChestFilter filter)
     {
-        if (camera == null || _base == null || _lid == null) return;
+        if (camera == null || _lookOfBlock.Length == 0) return;
         var viewProj = camera.GetViewProjection();
         if (Gather(chestChunks, lids, new Frustum(viewProj)) == 0) return;
 
@@ -78,21 +82,21 @@ internal sealed class ChestPasses : IDisposable
         // The eye adaptation brightens the finished frame in the dark; divided out, the gold stays the same there
         var gold = Gold / _owner.Lighting.EyeExposure;
         var bound = 0u;
-        foreach (var (baseMatrix, lidMatrix, skin, lightAt) in _draws)
+        foreach (var (baseMatrix, lidMatrix, look, lightAt) in _draws)
         {
-            if (skin != bound)
+            if (look.Skin != bound)
             {
-                Units.BindUnit(0, TextureTarget.Texture2DArray, skin);
-                bound = skin;
+                Units.BindUnit(0, TextureTarget.Texture2DArray, look.Skin);
+                bound = look.Skin;
             }
             // One sample per chest, shared by the base and the lid
             var light = _owner.LightAt(lightAt);
             var cell = lightAt.BlockCell();
             _owner.SetDrawFilter(new Vector4(gold, filter.GoldOf(cell, camera.Position)), filter.LitShareOf(cell, camera.Position));
             _owner.SetDrawUniforms(baseMatrix, baseMatrix * viewProj, 1f, light);
-            _base.Render();
+            look.Base.Render();
             _owner.SetDrawUniforms(lidMatrix, lidMatrix * viewProj, 1f, light);
-            _lid.Render();
+            look.Lid.Render();
         }
         _owner.SetDrawFilter(Vector4.Zero, 1f);
         _owner.BindEntityTextures(mirror: false);
@@ -106,28 +110,28 @@ internal sealed class ChestPasses : IDisposable
     internal void DrawCasters(IReadOnlyList<Chunk> chestChunks, ChestLids lids, Frustum lightFrustum,
         in Matrix4x4 lightViewProj)
     {
-        if (_base == null || _lid == null) return;
+        if (_lookOfBlock.Length == 0) return;
         if (Gather(chestChunks, lids, lightFrustum) == 0) return;
 
         var bound = 0u;
-        foreach (var (baseMatrix, lidMatrix, skin, _) in _draws)
+        foreach (var (baseMatrix, lidMatrix, look, _) in _draws)
         {
-            if (skin != bound)
+            if (look.Skin != bound)
             {
-                Units.BindUnit(0, TextureTarget.Texture2DArray, skin);
-                bound = skin;
+                Units.BindUnit(0, TextureTarget.Texture2DArray, look.Skin);
+                bound = look.Skin;
             }
             _owner.ShadowShader.SetUniform("uModel", baseMatrix);
             _owner.ShadowShader.SetUniform("uLightMVP", baseMatrix * lightViewProj);
-            _base.Render();
+            look.Base.Render();
             _owner.ShadowShader.SetUniform("uModel", lidMatrix);
             _owner.ShadowShader.SetUniform("uLightMVP", lidMatrix * lightViewProj);
-            _lid.Render();
+            look.Lid.Render();
         }
         Units.BindUnit(0, TextureTarget.Texture2DArray, _owner.AtlasTexture);
     }
 
-    // Fills _draws with every chest of the chunks that reach into the frustum: its two part matrices, its skin
+    // Fills _draws with every chest of the chunks that reach into the frustum: its two part matrices, its look
     // and the point its light is sampled at (the middle of its cell). A recorded cell that no longer holds a
     // chest (broken a moment ago, its chunk not yet remeshed) is skipped. Returns how many there are.
     private int Gather(IReadOnlyList<Chunk> chestChunks, ChestLids lids, Frustum frustum)
@@ -145,13 +149,13 @@ internal sealed class ChestPasses : IDisposable
                 var local = Chunk.LocalOfIdx(index);
                 int x = (int)local.X, y = (int)local.Y, z = (int)local.Z;
                 var id = chunk.GetLocalBlock(x, y, z);
-                if (id >= _skinOfBlock.Length || _skinOfBlock[id] == 0) continue;
+                if (id >= _lookOfBlock.Length || _lookOfBlock[id] is not { } look) continue;
 
                 var cell = origin + local;
                 var root = ChestModel.Root(cell, chunk.GetLocalState(x, y, z));
                 var pose = lids.PoseAt((int)cell.X, (int)cell.Y, (int)cell.Z);
-                _draws.Add((ChestModel.PartMatrix(ChestModel.BasePart, root, pose),
-                    ChestModel.PartMatrix(ChestModel.LidPart, root, pose), _skinOfBlock[id], cell + new Vector3(0.5f)));
+                _draws.Add((ChestModel.PartMatrix(look.Rig, ChestModel.BasePart, root, pose),
+                    ChestModel.PartMatrix(look.Rig, ChestModel.LidPart, root, pose), look, cell + new Vector3(0.5f)));
             }
         }
         return _draws.Count;
@@ -160,7 +164,7 @@ internal sealed class ChestPasses : IDisposable
     /// <summary>Frees the part meshes and the skins.</summary>
     public void Dispose()
     {
-        foreach (var mesh in _meshes.Values)
+        foreach (var mesh in _meshes)
             mesh.Dispose();
         foreach (var texture in _skins.Values)
             _gl.DeleteTexture(texture);

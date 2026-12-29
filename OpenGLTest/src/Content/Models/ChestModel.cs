@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
 using VoxelEngine.Content.Shapes;
@@ -9,13 +10,15 @@ using VoxelEngine.Player;
 namespace VoxelEngine.Content.Models;
 
 /// <summary>
-/// The one Blockbench model every chest block is drawn with in the world
-/// (<c>assets/models/block/chest.bbmodel</c>): a hollow <see cref="BasePart"/>, a <see cref="LidPart"/> hinged along
-/// its back edge and the three clips its lid plays (<see cref="Open"/>, <see cref="Close"/>, <see cref="Wobble"/>).
-/// Chests differ only in the skin they wear (<see cref="SkinPath"/>, a block's <c>chest.skin</c>), laid out like
-/// the model's own texture. Parsed once at content load, GL-free, so the renderer, the lid animation, the server
-/// and the tests share one parse; a file missing a group or a clip fails the load naming it. The model is authored
-/// standing on y = 0, centered on the origin and facing north (its latch on -Z), like a facing block's model.
+/// The Blockbench models chest blocks are drawn with in the world: a hollow <see cref="BasePart"/>, a
+/// <see cref="LidPart"/> hinged along its back edge. The shared one (<c>assets/models/block/chest.bbmodel</c>) also holds the
+/// three clips every lid plays (<see cref="Open"/>, <see cref="Close"/>, <see cref="Wobble"/>); the chests on it differ
+/// only in their skin (<see cref="SkinPath"/>, a block's <c>chest.skin</c>), laid out like the model's own texture. A
+/// chest whose block names a <c>chest.model</c> has a shape of its own instead (<see cref="RigOf"/>), with the same two
+/// groups, so the shared clips turn its lid about its own hinge. Parsed once at content load, GL-free, so the renderer,
+/// the lid animation, the server and the tests share one parse; a file missing a group or a clip fails the load naming
+/// it. A model is authored standing on y = 0, centered on the origin and facing north (its latch on -Z), like a facing
+/// block's model.
 /// </summary>
 public static class ChestModel
 {
@@ -26,6 +29,8 @@ public static class ChestModel
     public const string LidPart = "Lid";
 
     private static readonly string[] RequiredParts = [BasePart, LidPart];
+
+    private static readonly Dictionary<string, (BbmodelData Data, PlayerRig Rig)> Own = new(StringComparer.Ordinal);
 
     private static BbmodelData? _data;
     private static PlayerRig? _rig;
@@ -54,14 +59,37 @@ public static class ChestModel
     /// <summary>A locked chest's rattle: the body rocks and the lid jumps against its latch, ending at rest.</summary>
     public static AnimationClip Wobble => _wobble ?? throw NotLoaded();
 
-    /// <summary>Where the model file lives under an assets root.</summary>
-    public static string PathIn(string assetsRoot) => Path.Combine(assetsRoot, "models", "block", "chest.bbmodel");
+    /// <summary>The chests with a model of their own by <c>chest.model</c> name, for a viewer (DevStudio).</summary>
+    public static IEnumerable<(string Name, BbmodelData Data)> OwnModels
+    {
+        get
+        {
+            foreach (var (name, model) in Own) yield return (name, model.Data);
+        }
+    }
+
+    /// <summary>The rig a chest is drawn with: its own when its block names one, else the shared <see cref="Rig"/>.</summary>
+    public static PlayerRig RigOf(string? model) => model == null ? Rig : Own[model].Rig;
+
+    /// <summary>Whether <paramref name="data"/> is the shared chest model or one chest's own.</summary>
+    public static bool IsChest(BbmodelData data)
+    {
+        if (ReferenceEquals(data, _data)) return true;
+        foreach (var (own, _) in Own.Values)
+            if (ReferenceEquals(data, own)) return true;
+        return false;
+    }
+
+    /// <summary>Where the chest model named <paramref name="model"/> lives under an assets root.</summary>
+    public static string PathIn(string assetsRoot, string model = "chest") =>
+        Path.Combine(assetsRoot, "models", "block", model + ".bbmodel");
 
     /// <summary>Where the skin named <paramref name="skin"/> lives under an assets root.</summary>
     public static string SkinPath(string assetsRoot, string skin) =>
         Path.Combine(assetsRoot, "textures", "chests", skin + ".png");
 
-    /// <summary>Parses the model and checks its contract: both groups hold cubes and all three clips exist.</summary>
+    /// <summary>Parses the shared model and every one a loaded chest block names, and checks their contract: both groups
+    /// hold cubes, and the shared model has all three clips.</summary>
     internal static void Load(string assetsRoot)
     {
         var path = PathIn(assetsRoot);
@@ -74,11 +102,20 @@ public static class ChestModel
         _rig = PlayerRig.FromBbmodel(data);
         _data = data;
         ModelPath = path;
+
+        Own.Clear();
+        foreach (var type in BlockType.ById)
+        {
+            if (type?.Chest?.Model is not { } name || Own.ContainsKey(name)) continue;
+            var own = BbmodelLoader.Load(PathIn(assetsRoot, name), RequiredParts);
+            Own[name] = (own, PlayerRig.FromBbmodel(own));
+        }
     }
 
     /// <summary>Forgets the loaded model, with the rest of the content.</summary>
     internal static void Reset()
     {
+        Own.Clear();
         _data = null;
         ModelPath = "";
         _rig = null;
@@ -95,10 +132,10 @@ public static class ChestModel
     public static Matrix4x4 Root(Vector3 cell, byte state) =>
         Matrix4x4.CreateRotationY(FacingYaw(state & 3)) * Matrix4x4.CreateTranslation(cell + new Vector3(0.5f, 0f, 0.5f));
 
-    /// <summary>The world matrix of <paramref name="part"/> of a chest standing at <paramref name="root"/>
-    /// (<see cref="Root"/>) and showing <paramref name="pose"/>.</summary>
-    public static Matrix4x4 PartMatrix(string part, in Matrix4x4 root, ClipPose pose) =>
-        RigPose.PartMatrix(pose, part, Rig, root);
+    /// <summary>The world matrix of <paramref name="part"/> of a chest drawn with <paramref name="rig"/>
+    /// (<see cref="RigOf"/>), standing at <paramref name="root"/> (<see cref="Root"/>) and showing <paramref name="pose"/>.</summary>
+    public static Matrix4x4 PartMatrix(PlayerRig rig, string part, in Matrix4x4 root, ClipPose pose) =>
+        RigPose.PartMatrix(pose, part, rig, root);
 
     // The yaw that turns the authored north front (-Z) to a HorizontalFacing index: south, west, east
     private static float FacingYaw(int facing) => facing switch

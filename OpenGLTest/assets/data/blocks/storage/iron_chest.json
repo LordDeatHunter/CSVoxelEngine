@@ -1,8 +1,9 @@
 {
-  // Iron Chest: a crafted 36-slot chest. Iron cannot be smelted yet, so it is plated with crushed iron (recipes/iron_chest.json). A chest block entity (ChestManager): right-click opens it, breaking it spills what it holds.
+  // Iron Chest: 42 slots, made only by using a iron chest kit (items/tools/iron_chest_kit.json) on a bronze chest or pewter chest. A riveted strongbox with a brass padlock:
+  // a model of its own (tools/chest_upgrade_designs.py), the static one here and the one with a lid under "chest".
   "name": "Iron Chest",
-  "description": "Right-click to open it. Breaking it spills what it holds.",
-  "model": { "parent": "block/chest", "textures": { "front": "chest_iron_front", "back": "chest_iron_back", "left": "chest_iron_left", "right": "chest_iron_right", "bottom": "chest_iron_bottom", "top": "chest_iron_top" } },
+  "description": "Right-click to open it. Breaking it spills what it holds. Made with a Iron Chest Kit.",
+  "model": "block/chest_iron",
   "facing": "horizontal",
   "facingFromLook": true,
   "facesViewer": true,
@@ -10,6 +11,6 @@
   "sfx": "hit_metal",
   "castsAO": false,
   "collidesByHitbox": true,
-  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.875, 0.9375] },
-  "chest": { "slots": 36, "skin": "chest_iron" }
+  "hitbox": { "min": [0, 0, 0], "max": [1, 0.8125, 0.9375] },
+  "chest": { "slots": 42, "skin": "chest_iron", "model": "chest_iron" }
 }

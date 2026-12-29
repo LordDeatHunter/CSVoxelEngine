@@ -728,8 +728,8 @@ OpenGLTest/
         BlockModel.cs, ModelLoader.cs  # Minecraft model format: parent chains, #texture refs
         RailModels.cs          # the track piece (models/railway/track_piece.bbmodel) and minecart (minecart.bbmodel) rigs and skins
         StatueModel.cs         # the garden statue's figure (models/entity/garden_statue.bbmodel): its rig, its skin with cracks
-        ChestModel.cs          # the one Blockbench model every chest is drawn with (models/block/chest.bbmodel): its rig,
-                               #   the open/close/wobble clips, the contract check, SkinPath, Root (facing) and PartMatrix
+        ChestModel.cs          # the chests' Blockbench models: the shared one (models/block/chest.bbmodel) with the
+                               #   open/close/wobble clips and each chest's own (chest.model, RigOf), the contract check, SkinPath, Root (facing) and PartMatrix
         ModelBakeSteps.cs      # BakeModels' steps: facing/multiblock bake checks, BakesGreedy, tint resolution, parent self-check,
                                #   BakeExtraModel (an open or stage model, baked like the block's own)
       Recipes/                 # compiled craft, cook, crush, melt, cast, alloy and forge recipes

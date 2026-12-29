@@ -1,0 +1,9 @@
+{
+  "result": "item/magmasteel_chest_kit",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/magmasteel_plate", "count": 8 },
+    { "item": "item/steel_plate", "count": 6 }
+  ]
+}

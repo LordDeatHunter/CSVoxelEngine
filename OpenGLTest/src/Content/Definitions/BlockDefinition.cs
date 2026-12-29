@@ -1014,6 +1014,11 @@ public sealed class BlockDefinition
         /// <c>assets/textures/chests</c>, laid out like the model's own texture. Required.</summary>
         public string? Skin { get; set; }
 
+        /// <summary>The Blockbench model of the chest's own, the name of a <c>.bbmodel</c> under
+        /// <c>assets/models/block</c> with the shared chest model's two groups (<c>Base</c>, <c>Lid</c>); the skin is then laid
+        /// out like that model's texture. Omitted for the shared chest model.</summary>
+        public string? Model { get; set; }
+
         /// <summary>The loot table a never-opened chest rolls; omitted for an ordinary chest.</summary>
         public string? Loot { get; set; }
 

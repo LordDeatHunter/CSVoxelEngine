@@ -1,0 +1,9 @@
+{
+  "result": "item/pewter_chest_kit",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/pewter_plate", "count": 6 },
+    { "item": "item/pewter_ring", "count": 2 }
+  ]
+}

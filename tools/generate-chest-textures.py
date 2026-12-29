@@ -1,6 +1,6 @@
 """Deterministic generator of the chest art.
 
-Every chest block shares one Blockbench model (OpenGLTest/assets/models/block/chest.bbmodel: a hollow base, a
+Every chest block without a model of its own (generate-chest-models.py) shares one Blockbench model (OpenGLTest/assets/models/block/chest.bbmodel: a hollow base, a
 hinged lid and a latch) and differs only in its skin. For each variant this writes:
   OpenGLTest/assets/textures/chests/chest_<variant>.png              the 128 x 128 skin the model's face UVs address
                                                                      (64 x 64 UV units, two texels per model pixel,
@@ -112,7 +112,6 @@ ASH = ramp("403339 503f41 634d48 765e54 896f60 a08672")
 SLATE = ramp("33313c 423f4b 524e5b 665f69 79717a 908993")
 COPPER = ramp("613d34 754a3c 8e5d47 a57355 ba8d69 d4a982")
 FROST = ramp("495867 586d7d 718696 8ca1ad a5b9c0 c3d1d2")
-TEAL = ramp("33484d 435d60 527572 678e87 82a79b a6c8b5")
 # The Lost Garden's: damp old boards, the vine that binds them, and the treasury's red heartwood under amber
 DAMP = ramp("33261a 463421 5c462b 735a37 8b7046 a88b5a")
 VINE = ramp("263f32 31553a 426939 57803d 719844 91ae54")  # the bush of garden_greens.py
@@ -126,8 +125,6 @@ def finish(boards, band, clasp, motif, metal=False, overgrown=False):
 
 VARIANTS = {
     "wooden": finish(OAK, OAK, IRON, None),
-    "iron": finish(IRON, IRON, BRASS, "iron", True),
-    "bronze": finish(BRASS, COPPER, TEAL, "bronze", True),
     "ruin_surface": finish(HIDE, MOSS, BRASS, "ruin_surface"),
     "ruin_underground": finish(ASH, IRON, COPPER, "ruin_underground"),
     "ruin_sky": finish(FROST, BRASS, FROST, "ruin_sky"),
@@ -167,8 +164,6 @@ def panel(pal, x, y, seed, top=False):
 
 
 SIGILS = {
-    "iron": ("######", ".####.", "..##..", "..##..", ".####.", "######"),
-    "bronze": ("..##..", "#.##.#", ".####.", ".####.", "#.##.#", "..##.."),
     "ruin_surface": ("....##", "...###", "##.##.", ".###..", "..#...", "..#..."),
     "ruin_underground": (".####.", "##.###", "...##.", "..##..", ".##...", "##...."),
     "ruin_sky": ("#....#", "##..##", ".####.", "..##..", ".####.", "..##.."),

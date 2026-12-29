@@ -64,7 +64,12 @@ public sealed class ChestManager
 
     private ChestState GetOrCreate(int x, int y, int z, ChestProfile profile, byte cellState)
     {
-        if (_chests.TryGetValue((x, y, z), out var state)) return state;
+        if (_chests.TryGetValue((x, y, z), out var state))
+        {
+            // The block may have more slots than when the chest was last used: it was upgraded, or its content retuned
+            state.Grow(profile.Slots);
+            return state;
+        }
         state = ChestLoot.Materialize(profile, cellState, x, y, z, WorldGenerationConfig.Seed);
         _chests[(x, y, z)] = state;
         return state;

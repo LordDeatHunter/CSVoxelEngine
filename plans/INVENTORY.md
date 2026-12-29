@@ -29,8 +29,8 @@ Accessory abilities, the ring ladder and the set rule change are done (docs/agen
   pooled counts with no order to sort, shift-click quick-move exists in the chest card, and the search already ranks owned
   items first.
 - **What I-4 shipped.** A chest is a model block with a `chest` object (`slots`, optional `loot` table; `ChestProfile`,
-  `BlockType.Chest`): the crafted `wooden_chest`, `bronze_chest` and `iron_chest` (the iron one is plated with crushed
-  iron, since iron cannot be smelted yet) and the worldgen-only `ruin_chest_surface`, `_underground`, `_hell` and `_sky`
+  `BlockType.Chest`): the crafted `wooden_chest`, `bronze_chest` and `iron_chest` (these two now come from
+  upgrade kits, see "Chest upgrades" in `docs/agents/player-systems.md`) and the worldgen-only `ruin_chest_surface`, `_underground`, `_hell` and `_sky`
   (`hasItem: false`, picked as a wooden chest, drop nothing but their contents). `ChestManager` (`Simulation/Chests`, the
   quern pattern) holds a `ChestState` per used cell, created on first use: a ruin chest rolls its table through
   `ChestLoot.Materialize` from the hash of its cell and the world seed, so open-then-break and break-unopened give the same

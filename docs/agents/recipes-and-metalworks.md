@@ -195,10 +195,11 @@ the anvil's stack at one, so plates in number are a trip hammer's job: copper, t
 ingots have no other work and need no pick, the others (chain, heads) are picked once and repeated
 (`TripHammerWorldTests`). Every machine is built from plates of its stage's metal, how many is "The machine ladder" below:
 copper for the first power and the gas pipe; bronze for the windmill, ore washer, trip hammer, spring coiler, cutter, the
-alembic (16), the orb table (2) and the `bronze_chest` (8 and 4 planks); iron for the stamp mill frame, boiler plating, the
-track drive, the item and fluid pipes (4 for eight), the fluid outlet (2) and the `iron_chest` (6 and 4 planks); steel for
+alembic (16), and the orb table (2); iron for the stamp mill frame, boiler plating, the
+track drive, the item and fluid pipes (4 for eight), and the fluid outlet (2); steel for
 the steam engine, the assembler, the sawmill and the mechanical bellows.
-The plates replaced the raw crushed iron, the rings and the cobblestone those recipes took. Not machines, so without
+The plates replaced the raw crushed iron, the rings and the cobblestone those recipes took. The chest upgrade kits
+(`<metal>_chest_kit`) take plates of their own metal too. Not machines, so without
 plates: the shaft, the anvil, quern, campfire, hand bellows, faucet, workbench, potter's and leather tables, tanning
 vat, the wrench and the bucket. `ProgressionReachabilityTests` holds the rules: every machine (told by its block data:
 a power block other than the shaft, a pipe or outlet, an arcana work, a boiler, or the block such a structure is
@@ -322,8 +323,8 @@ asserts that conservation as a relation rather than pinning any ml figure. **Fin
 their own: `MeltSalvage` gives every item crafted or worked from one molten metal (tools, plates, chain, armor, shields,
 rings with a setting) a melt recipe for exactly the metal its recipes took, the least of them when there are several, worn
 or not. An item of two materials (goggles: glass and silver) and anything of iron or steel (never molten) does not melt, and a
-placed block only with a file of its own: the gold block (400 ml, a full crucible) and the bronze chest (800 ml, so only the
-alloy furnace takes it). Machine parts such as the faucet have none, since a click on a furnace places them. Such a charge is scrap at once (`MeltRecipe.Salvage`): lifting the vessel before it melted drops crushed ore or
+placed block only with a file of its own: the gold block (400 ml, a full crucible) and the copper, bronze and pewter
+chests (the metal of their kits, 800 to 1000 ml, so only the alloy furnace takes them). Machine parts such as the faucet have none, since a click on a furnace places them. Such a charge is scrap at once (`MeltRecipe.Salvage`): lifting the vessel before it melted drops crushed ore or
 ingots, never the tool. A melt input the kiln refuses tells the player why (`MeltRefusal`: no crucible, another metal, or
 no room, since a crucible holds 400 ml and armor is over 1000, which only a smeltery takes).
 

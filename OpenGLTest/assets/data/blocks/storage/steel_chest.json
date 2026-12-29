@@ -1,0 +1,16 @@
+{
+  // Steel Chest: 54 slots, made only by using a steel chest kit (items/tools/steel_chest_kit.json) on a iron chest. A vault with a hand wheel on its front:
+  // a model of its own (tools/chest_upgrade_designs.py), the static one here and the one with a lid under "chest".
+  "name": "Steel Chest",
+  "description": "Right-click to open it. Breaking it spills what it holds. Made with a Steel Chest Kit.",
+  "model": "block/chest_steel",
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "hardness": 10,
+  "sfx": "hit_metal",
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.03125, 0, 0], "max": [0.96875, 0.875, 0.96875] },
+  "chest": { "slots": 54, "skin": "chest_steel", "model": "chest_steel" }
+}

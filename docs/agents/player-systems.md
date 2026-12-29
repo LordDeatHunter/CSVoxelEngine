@@ -784,6 +784,16 @@ so no wire change. The volcanic chest's last three tiers are its depth tiers' `*
 `ember_heart` (one chest per volcano, see "Charred" under "Biomes"; `LockedChestTests` holds that a heart tier always
 holds one and a plain tier only sometimes). Every locked chest is `unbreakable`, since breaking spills a chest (`LockedChestTests`,
 `ChestServerTests.ALockedChestRefusesAKeylessPlayerAndTakesOneKeyFromItsFirstOpener`).
+**Chest upgrades.** Better chests are never crafted: an upgrade kit (`items/tools/<metal>_chest_kit.json`, `use.action`
+`upgrade_chest`) turns the chest it is used on into the next one where it stands. `use.from` lists the chests it works on and
+`use.block` the chest it makes, so the ladder is data: wooden (18 slots), copper (24), then bronze (32) or pewter (30), iron
+(42) from either, steel (54), then rimesteel (66) or magmasteel (80, it glows). A kit on any other chest does nothing but
+toast which chest it needs, so no tier is skipped; loot chests take none. `ChestUpgradeInteraction`
+(`Interaction/Upgrades`) claims the click before the chest opens, swaps the block through `BlockInteractions.ReplaceCell`
+(facing kept), grows its `ChestState` in place (`Grow`: everything stays in its slot, and whoever has it open is sent the new
+slots) and spends the kit, one per press. A client claims the click and its server does the rest. A saved chest with fewer
+slots than its block grows when it is next opened (`ChestManager.GetOrCreate`).
+(`ChestServerTests.AKitUpgradesOnlyTheChestBelowItAndLosesNothingInIt`; `visual-examples/chest-upgrades.json`, `VOXEL_TIME=147`.)
 **Barred chests.** A loot chest in a part of its structure nobody is meant to reach yet (a creative player's noclip gets
 there) neither opens nor breaks. One question answers both, `ChunkManager.IsChestBarred(x, y, z)`: a sealed chest
 (`ChestProfile.IsSealed`, so never one a player placed) where the world's `ChunkManager.ChestLock` holds.
@@ -894,15 +904,20 @@ torch's 14), lanterns and fires the warm default. Remote held id and light statu
 
 **Chest model and lid.** In the world a chest is no part of its chunk's mesh: the mesher records each chest cell
 (`ChunkMeshData.ChestCells` -> `Chunk.ChestCells`, the chunks holding one in `ChunkManager.ChestChunks`) and `ChestPasses`
-draws it from the one shared Blockbench model, `assets/models/block/chest.bbmodel` (`ChestModel`, parsed at content load:
+draws it from its Blockbench model: its own when the block names one (`chest.model`, below), else the shared one, `assets/models/block/chest.bbmodel` (`ChestModel`, parsed at content load:
 the groups `Base` and `Lid`, the lid hinged along its back edge and carrying the latch, and the clips `open` (hold),
 `close` and `wobble`; a missing group or clip fails the load naming the file). It is turned to the cell's facing exactly
 as the static block model is (`ChestModel.Root`, the state's low two bits), lit by one light sample and cast into the near
-shadow cascade; it is not drawn in the water mirror. Chests differ only in their skin: `chest.skin` (required, checked at
+shadow cascade; it is not drawn in the water mirror. Chests on the shared model differ only in their skin: `chest.skin` (required, checked at
 load) names a PNG under `assets/textures/chests/` laid out like the model's own texture (128 x 128 over 64 x 64 UV units,
 two texels per model pixel like a block tile). The model embeds the wooden skin, which is what Blockbench and DevStudio
 show. The JSON `models/block/chest.json` stays the block's static twin (the inventory icon, the held block, drops
 and break particles). The static model simplifies the animated chest's raised feet, lock and side pulls.
+**A chest with a model of its own** names it in `chest.model`, a `.bbmodel` under `models/block/` with the same two groups; the
+shared clips turn its lid about its own hinge (`ChestModel.RigOf`). The upgrade ladder's seven chests are such models:
+`tools/chest_upgrade_designs.py` lists their boxes and materials (over `tools/chest_model_kit.py`), and
+`tools/generate-chest-models.py` writes from them the model, its skin, the static twin `models/block/chest_<name>.json` with its
+tiles, and the kit's sprite.
 Every chest block has a skin of its own. Those of one place are designs in `tools/chest_designs.py` (material, binding,
 emblem, dressing). `tools/generate-chest-textures.py` writes the skins, updates the embedded wooden skin and cuts the six static face tiles
 from each skin at two texels per model unit.

@@ -1,0 +1,8 @@
+{
+  // Rimesteel Chest Kit: turns a steel chest into a rimesteel chest where it stands, contents and all (ChestUpgradeInteraction).
+  // Sprite from tools/generate-chest-models.py.
+  "name": "Rimesteel Chest Kit",
+  "description": "Right-click a Steel Chest to turn it into a Rimesteel Chest with 66 slots. What it holds stays inside.",
+  "texture": "assets/textures/items/tools/rimesteel_chest_kit.png",
+  "use": { "action": "upgrade_chest", "from": ["block/steel_chest"], "block": "block/rimesteel_chest" }
+}

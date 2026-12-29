@@ -1,0 +1,17 @@
+{
+  // Magmasteel Chest: 80 slots, made only by using a magmasteel chest kit (items/tools/magmasteel_chest_kit.json) on a steel chest. A molten core in cracked armor:
+  // a model of its own (tools/chest_upgrade_designs.py), the static one here and the one with a lid under "chest".
+  "name": "Magmasteel Chest",
+  "description": "Right-click to open it. Breaking it spills what it holds. Made with a Magmasteel Chest Kit.",
+  "model": "block/chest_magmasteel",
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "hardness": 12,
+  "sfx": "hit_metal",
+  "light": { "emission": 5, "color": [255, 120, 50] },
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0, 0, 0.0625], "max": [1, 0.84375, 0.9375] },
+  "chest": { "slots": 80, "skin": "chest_magmasteel", "model": "chest_magmasteel" }
+}

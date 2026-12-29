@@ -915,6 +915,10 @@ public sealed class ItemDefinition
         /// </summary>
         public string? Block { get; set; }
 
+        /// <summary>For <c>upgrade_chest</c>: the chest blocks the kit works on, each with fewer slots than the
+        /// <see cref="Block"/> it turns them into. Required with that action and refused with any other.</summary>
+        public string[]? From { get; set; }
+
         /// <summary>
         /// For <c>place_ingot</c>: the data block whose cast model is drawn for this item in a
         /// pile, e.g. <c>block/copper_ingot_block</c>.

@@ -117,7 +117,8 @@ public static class ItemFactory
         SipProfile? Sip = null,
         ThrowBolt? ThrowBolt = null,
         SwarmCall? HitSwarm = null,
-        WhipProfile? Whip = null);
+        WhipProfile? Whip = null,
+        IReadOnlyList<ushort>? UpgradesFrom = null);
 
     /// <summary>
     /// Per-item code classes by file name. The factory consults these before the action mapping,

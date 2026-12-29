@@ -146,4 +146,11 @@ public enum ItemUseAction
     /// never by the item's own use.
     /// </summary>
     TapSap,
+
+    /// <summary>
+    /// Turns the chest under the crosshair into the item's <see cref="Item.UseBlockId"/> chest, contents and all, when it is
+    /// one of its <see cref="Item.UpgradesFrom"/> (a chest upgrade kit, <c>Interaction.Upgrades.ChestUpgradeInteraction</c>),
+    /// spending one unit. The click is claimed by that interaction, never by the item's own use.
+    /// </summary>
+    UpgradeChest,
 }

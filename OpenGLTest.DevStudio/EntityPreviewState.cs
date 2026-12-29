@@ -35,7 +35,7 @@ namespace VoxelEngine.DevStudio;
 /// its own. A clip-less model (the slime) offers the life-cycle modes <see cref="SlimeModes"/>. An entity
 /// with several model variants offers one static mode per variant instead,
 /// named by its file (<see cref="SelectedVariant"/>), and an entity with no health pool is never offered
-/// <see cref="HurtMode"/>. The shared chest model (<see cref="ChestModel"/>) is listed after the entities as
+/// <see cref="HurtMode"/>. The chest models (<see cref="ChestModel"/>) are listed after the entities as
 /// "Chest": no entity, but a Blockbench model with clips, each shown exactly as the game's lids show it (one
 /// clip at a time on its own clock, no blending, see <see cref="PartMatrix"/>).
 /// <para>
@@ -123,6 +123,12 @@ public sealed class EntityPreviewState : IPreviewDriver
             {
                 Name = "chest", DisplayName = "Chest", MaxHealth = 0, ModelPath = ChestModel.ModelPath,
                 Model = ChestModel.Data,
+            });
+        foreach (var (name, data) in ChestModel.OwnModels)
+            entries.Add(new EntityType
+            {
+                Name = name, DisplayName = name.Replace('_', ' '), MaxHealth = 0,
+                ModelPath = ChestModel.PathIn(ContentRegistry.AssetsRoot, name), Model = data,
             });
         Entries = entries;
         Animator = EmptyAnimator();
@@ -303,7 +309,7 @@ public sealed class EntityPreviewState : IPreviewDriver
             _slime = NewSlime();
         Animator = _rigged?.Animation ?? new EntityAnimator(clips, MobConfig.GoblinWalkSpeed);
         _variantModes = PreviewMob == null && type.Variants.Count > 1;
-        _clipOnly = ChestModel.IsLoaded && ReferenceEquals(type.Model, ChestModel.Data);
+        _clipOnly = ChestModel.IsChest(type.Model);
         SelectedVariant = 0;
         Modes = ModesFor(type, clips);
         Mode = Modes[0];

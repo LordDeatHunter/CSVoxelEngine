@@ -1,0 +1,9 @@
+{
+  "result": "item/bronze_chest_kit",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/bronze_plate", "count": 6 },
+    { "item": "item/bronze_ring", "count": 2 }
+  ]
+}

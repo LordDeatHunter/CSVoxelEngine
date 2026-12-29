@@ -381,6 +381,15 @@ internal sealed class RightClickAction
             return true;
         }
 
+        // An upgrade kit on a chest, before the chest opens: once a press, or the next kit of the stack would follow it
+        if (Interactions.ChestUpgrades.TryUse(maxDistance, player))
+        {
+            LocalPlayer.PunchSwing();
+            _puzzleTouched = true;
+            outcome = RightClickOutcome.Station;
+            return true;
+        }
+
         // Logs go into a coke oven by the armful, before the crouched placement would set one down against it
         if (Interactions.CokeOvens.TryFillWithBlocks(maxDistance, player))
         {

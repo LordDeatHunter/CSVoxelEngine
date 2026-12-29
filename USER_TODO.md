@@ -732,6 +732,15 @@ The gate and altar top are placeholders.
   tile so its courses run on into the bricks round it. A `cube_all`, so it is seen from the room and from the stair; the
   mask must cover the glass alone.
 
+### Upgrade chests and their kits
+
+- [ ] **Upgrade chests** — `models/block/chest_{copper,bronze,pewter,iron,steel,rimesteel,magmasteel}.bbmodel`, their skins
+  `chests/chest_<metal>.png` (128 x 128) and tiles `blocks/chests/chest_<metal>_<n>.png`, written by `tools/generate-chest-models.py`.
+  A replacement keeps the groups `Base` and `Lid` (the lid's pivot on its hinge) and a static twin `chest_<metal>.json`; take
+  its design out of `LADDER` in `tools/chest_upgrade_designs.py` when it lands.
+- [ ] **Chest upgrade kits** — `items/tools/<metal>_chest_kit.png`, seven 32 x 32 sprites from the same script: a plate, a corner
+  bracket and a lock in the chest's metal. Keep them telling the metals apart at hotbar size.
+
 ### Chests of one place
 
 - [ ] **Place chests** — the 26 skins `chests/chest_<design>.png` and their six `blocks/chest_<design>_*.png` tiles each, one

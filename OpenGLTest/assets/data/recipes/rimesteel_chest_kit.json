@@ -1,0 +1,9 @@
+{
+  "result": "item/rimesteel_chest_kit",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/rimesteel_plate", "count": 12 },
+    { "item": "item/rimesteel_spring", "count": 2 }
+  ]
+}

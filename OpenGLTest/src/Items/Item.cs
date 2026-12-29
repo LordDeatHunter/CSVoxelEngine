@@ -105,6 +105,10 @@ public abstract class Item
     /// </summary>
     public ushort UseBlockId { get; internal init; }
 
+    /// <summary>The chest blocks an <see cref="ItemUseAction.UpgradeChest"/> kit turns into its <see cref="UseBlockId"/>
+    /// (<c>use.from</c>); empty for every other item.</summary>
+    public IReadOnlyList<ushort> UpgradesFrom { get; internal init; } = [];
+
     /// <summary>Per-use success chance 0..1 for ignite uses; 1 for everything else.</summary>
     public float UseChance { get; internal init; } = 1f;
 
@@ -530,6 +534,7 @@ public abstract class Item
         UseResultId = spec.ResultId;
         UseFluidId = spec.FluidId;
         UseBlockId = spec.BlockId;
+        UpgradesFrom = spec.UpgradesFrom ?? [];
         UseChance = spec.Chance;
         MaxDurability = spec.Durability;
         FuelSeconds = spec.FuelSeconds;

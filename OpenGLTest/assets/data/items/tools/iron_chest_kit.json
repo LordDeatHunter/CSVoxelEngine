@@ -1,0 +1,8 @@
+{
+  // Iron Chest Kit: turns a bronze chest or pewter chest into a iron chest where it stands, contents and all (ChestUpgradeInteraction).
+  // Sprite from tools/generate-chest-models.py.
+  "name": "Iron Chest Kit",
+  "description": "Right-click a Bronze Chest or Pewter Chest to turn it into a Iron Chest with 42 slots. What it holds stays inside.",
+  "texture": "assets/textures/items/tools/iron_chest_kit.png",
+  "use": { "action": "upgrade_chest", "from": ["block/bronze_chest", "block/pewter_chest"], "block": "block/iron_chest" }
+}

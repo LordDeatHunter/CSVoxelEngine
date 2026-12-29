@@ -1,0 +1,7 @@
+{
+  // The copper of its kit's plates and rings (recipes/copper_chest_kit.json); what the chest below it was made of burns away. More
+  // than a crucible holds, so only the alloy furnace takes it.
+  "input": "block/copper_chest",
+  "fluid": "copper",
+  "amountMl": 800
+}

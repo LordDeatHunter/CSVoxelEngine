@@ -1,8 +1,9 @@
 {
-  // Bronze Chest: a crafted 27-slot chest from bronze rings (recipes/bronze_chest.json). A chest block entity (ChestManager): right-click opens it, breaking it spills what it holds.
+  // Bronze Chest: 32 slots, made only by using a bronze chest kit (items/tools/bronze_chest_kit.json) on a copper chest. A lacquered altar coffer with bronze columns:
+  // a model of its own (tools/chest_upgrade_designs.py), the static one here and the one with a lid under "chest".
   "name": "Bronze Chest",
-  "description": "Right-click to open it. Breaking it spills what it holds.",
-  "model": { "parent": "block/chest", "textures": { "front": "chest_bronze_front", "back": "chest_bronze_back", "left": "chest_bronze_left", "right": "chest_bronze_right", "bottom": "chest_bronze_bottom", "top": "chest_bronze_top" } },
+  "description": "Right-click to open it. Breaking it spills what it holds. Made with a Bronze Chest Kit.",
+  "model": "block/chest_bronze",
   "facing": "horizontal",
   "facingFromLook": true,
   "facesViewer": true,
@@ -10,6 +11,6 @@
   "sfx": "hit_metal",
   "castsAO": false,
   "collidesByHitbox": true,
-  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.875, 0.9375] },
-  "chest": { "slots": 27, "skin": "chest_bronze" }
+  "hitbox": { "min": [0.0625, 0, 0.09375], "max": [0.9375, 0.875, 0.875] },
+  "chest": { "slots": 32, "skin": "chest_bronze", "model": "chest_bronze" }
 }

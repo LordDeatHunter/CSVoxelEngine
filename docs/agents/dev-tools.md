@@ -132,7 +132,7 @@ same raised carry pose and gravity-aligned hanging matrix as the game.
 **ENTITIES** lists every `EntityRegistry` entry, each row with the entity's portrait (`Widgets/EntityPortraits`: the
 quest book's entity icon taken once through `IconCapture` at the pixels it covers and kept as a texture until the UI's
 scale changes; the QUESTS grid draws the same ones), and draws the selected one part by part
-through its `EntityAnimator` (`DebugSceneRenderer.RenderEntity`). The shared chest model is listed last as "Chest"
+through its `EntityAnimator` (`DebugSceneRenderer.RenderEntity`). The shared chest model, then every chest's own (`chest_<name>`), is listed last, the shared one as "Chest"
 (`DEV_STUDIO_SELECT=chest`) with the modes OPEN CLOSE WOBBLE: no entity, so each clip plays alone on its own clock,
 exactly as a chest's lid shows it in the game (`EntityPreviewState.PoseParts`, a `ClipPose`), in the model's own
 (wooden) skin. The mode buttons are data-driven: one

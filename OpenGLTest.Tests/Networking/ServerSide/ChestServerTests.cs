@@ -7,6 +7,7 @@ using System.Net.Sockets;
 using System.Threading;
 using VoxelEngine.Audio;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
@@ -444,6 +445,51 @@ public sealed class ChestServerTests : IDisposable
             mirror.Import(data);
             return mirror.CountFor(Flint) == 0;
         }, "the stacker's inventory was never resent");
+    }
+
+    [Fact]
+    public void AKitUpgradesOnlyTheChestBelowItAndLosesNothingInIt()
+    {
+        var a = Connect("Alice");
+        var b = Connect("Bob");
+        var cell = PlaceChest(a);
+        var player = PlayerOf(a);
+        player.Creative = false;
+        var manager = _world.GetChunkManager();
+        ushort Block() => manager.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _) ? id : (ushort)0;
+        var wooden = Block();
+        var first = ItemRegistry.All.First(k => k.UpgradesFrom.Contains(wooden));
+        var second = ItemRegistry.All.First(k => k.UpgradesFrom.Contains(first.UseBlockId));
+
+        PlayerOf(b).Inventory.Add(Flint, 5);
+        Open(b, cell);
+        Move(b, ChestMove.DepositStack(Flint, 0));
+        TickUntil(() => _inboxes[b].Contents!.CountOf(Flint) == 5, "the deposit never arrived");
+
+        var clicks = 0;
+        void Click(Item kit)
+        {
+            Assert.True(player.Inventory.Add(kit.Id, 1));
+            Assert.True(player.Inventory.PickBlock(kit.Id));
+            var aim = Vector3.Normalize(new Vector3(cell.X + 0.5f, cell.Y + 0.4f, cell.Z + 0.5f) - player.Position);
+            Send(a, NetMessage.WorldIntent, w => WorldIntentCodec.Write(w, ++clicks, WorldIntent.Use(player.Position, aim, null)));
+        }
+
+        // A tier skipped: refused, the kit kept
+        Click(second);
+        for (var i = 0; i < 25; i++) Tick(0.02);
+        Assert.Equal(wooden, Block());
+        Assert.Equal(1, player.Inventory.CountFor(second.Id));
+
+        // In order: the kit is spent, and whoever is looking into the chest sees its new room with everything still there
+        Click(first);
+        TickUntil(() => Block() == first.UseBlockId, "the kit never upgraded the chest");
+        Assert.Equal(0, player.Inventory.CountFor(first.Id));
+        var slots = BlockType.ById[first.UseBlockId]!.Chest!.Slots;
+        TickUntil(() => _inboxes[b].Contents?.SlotCount == slots, "the viewer never saw the new slots");
+        Assert.Equal(5, _inboxes[b].Contents!.CountOf(Flint));
+        TickUntil(() => _inboxes[b].Cells.TryGetValue(cell, out var seen) && seen.Id == first.UseBlockId,
+            "the other client never saw the new chest");
     }
 
     [Fact]

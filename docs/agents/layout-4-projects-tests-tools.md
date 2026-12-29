@@ -207,6 +207,9 @@ tools/                                # asset generators: models, animation clip
                                       #   --check
   texture_folders.py                  # imported by the generators: a flat textures/blocks|items/<name>.png path reaches the file in its group
   generate-chest-textures.py          # chest skins, embedded wooden skin and six matching block tiles per variant; --check
+  generate-chest-models.py            # the upgrade ladder's chests, each a model of its own: .bbmodel, skin, static twin, tiles, kit sprite
+  chest_upgrade_designs.py            # the seven chests it writes, as boxes and materials
+  chest_model_kit.py                  # imported by it: ramps, materials, the box list and its bbmodel, skin and twin
   chest_designs.py                    # the 26 place chests' designs it paints: material, binding, emblem, dressing
   generate-small-critter-models.py    # deterministic firefly, butterfly, beetle and frog .bbmodels (authored 4x, drawn at the
                                       #   entity file's scale), clips, skins and the firefly's emissive mask, on the critter and

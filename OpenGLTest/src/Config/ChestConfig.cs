@@ -6,7 +6,7 @@ namespace VoxelEngine.Config;
 public static class ChestConfig
 {
     /// <summary>The most slots a chest block may declare.</summary>
-    public const int MaxSlots = 54;
+    public const int MaxSlots = 80;
 
     /// <summary>The most units of a stackable one chest slot holds.</summary>
     public const int MaxStack = 999;

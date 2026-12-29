@@ -711,7 +711,8 @@ internal static class BlockSchemaParser
     /// table a never-opened one rolls, which must be a loaded loot table (loot tables load before blocks), or instead a
     /// non-empty <c>tiers</c> list of loaded loot tables (at most <see cref="ChestProfile.MaxTiers"/>), one per tier of
     /// a tiered chest; <c>loot</c> and <c>tiers</c> are exclusive. Its <c>skin</c> must name a PNG under
-    /// <c>textures/chests</c> (<see cref="ChestModel.SkinPath"/>). An optional <c>lock</c> names the loaded item that
+    /// <c>textures/chests</c> (<see cref="ChestModel.SkinPath"/>), its optional <c>model</c> a Blockbench file under
+    /// <c>models/block</c>. An optional <c>lock</c> names the loaded item that
     /// unlocks it (items load before blocks). A chest is a plain model block; any other renderer is refused. Null for a
     /// block that is not a chest.
     /// </summary>
@@ -731,11 +732,15 @@ internal static class BlockSchemaParser
         if (!File.Exists(skinPath))
             throw new InvalidOperationException(
                 $"Block '{path}' has chest.skin '{skin}', but '{skinPath}' does not exist.");
+        var model = string.IsNullOrWhiteSpace(definition.Model) ? null : definition.Model.Trim();
+        if (model != null && !File.Exists(ChestModel.PathIn(ContentRegistry.AssetsRoot, model)))
+            throw new InvalidOperationException(
+                $"Block '{path}' has chest.model '{model}', but '{ChestModel.PathIn(ContentRegistry.AssetsRoot, model)}' does not exist.");
         var loot = string.IsNullOrWhiteSpace(definition.Loot) ? null : definition.Loot.Trim();
         if (loot != null && !ContentRegistry.LootTables.ContainsKey(loot))
             throw new InvalidOperationException($"Block '{path}' has chest.loot '{loot}', which is not a loot table.");
         var key = ParseChestLock(definition.Lock, path);
-        if (definition.Tiers == null) return new ChestProfile(slots, loot, Skin: skin, LockKey: key);
+        if (definition.Tiers == null) return new ChestProfile(slots, loot, Skin: skin, LockKey: key, Model: model);
 
         if (loot != null)
             throw new InvalidOperationException($"Block '{path}' has both chest.loot and chest.tiers; give one.");
@@ -755,7 +760,7 @@ internal static class BlockSchemaParser
                     $"Block '{path}' has chest.tiers entry '{name}', which is not a loot table.");
             tiers.Add(name);
         }
-        return new ChestProfile(slots, null, tiers, skin, key);
+        return new ChestProfile(slots, null, tiers, skin, key, model);
     }
 
     /// <summary>A chest's <c>lock</c>: 0 when omitted, else the id of the loaded item (<c>item/name</c>) it names.</summary>

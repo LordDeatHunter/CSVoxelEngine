@@ -1,0 +1,7 @@
+{
+  // The pewter of its kit's plates and rings (recipes/pewter_chest_kit.json); what the chest below it was made of burns away. More
+  // than a crucible holds, so only the alloy furnace takes it.
+  "input": "block/pewter_chest",
+  "fluid": "pewter",
+  "amountMl": 1000
+}

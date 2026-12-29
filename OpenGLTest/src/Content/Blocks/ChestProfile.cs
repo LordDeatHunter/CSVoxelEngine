@@ -11,8 +11,8 @@ namespace VoxelEngine.Content.Blocks;
 /// state tier picks (<see cref="TableFor"/>): worldgen stamps the tier into state bits 2-6, bits 0-1 being the chest's
 /// facing. Only a chest worldgen made rolls anything: generation seals it (<see cref="SealedBit"/>, state bit 7), and a
 /// chest a player places never carries the bit, so it starts empty whatever its block (a ruin chest from the creative
-/// catalog or one mined out of a ruin). Every chest is drawn with the one shared chest model (<c>ChestModel</c>) and differs only in the
-/// <see cref="Skin"/> it wears.
+/// catalog or one mined out of a ruin). A chest is drawn with the shared chest model (<c>ChestModel</c>) in
+/// the <see cref="Skin"/> it wears, or with a <see cref="Model"/> of its own.
 /// </summary>
 /// <param name="Slots">How many stacks it holds.</param>
 /// <param name="LootTable">The loot table file name a never-opened chest rolls, or null.</param>
@@ -23,8 +23,10 @@ namespace VoxelEngine.Content.Blocks;
 /// <param name="LockKey">The item id that unlocks a locked chest (its <c>chest.lock</c>), or 0 for a chest anyone
 /// opens. A locked chest is unlocked exactly when its state exists: the first opening, which creates the state, takes
 /// one key from the opener (<c>ChestAccess.TryOpen</c>).</param>
+/// <param name="Model">The Blockbench model of its own under <c>assets/models/block</c> it is drawn with, or null for the
+/// shared chest model.</param>
 public sealed record ChestProfile(int Slots, string? LootTable, IReadOnlyList<string>? TierTables = null,
-    string Skin = "", ushort LockKey = 0)
+    string Skin = "", ushort LockKey = 0, string? Model = null)
 {
     /// <summary>Whether its first opening needs a key.</summary>
     public bool IsLocked => LockKey != 0;

@@ -59,8 +59,9 @@ internal static class ItemLoader
                 "till" => ItemUseAction.Till,
                 "plant_crop" => ItemUseAction.PlantCrop,
                 "tap_sap" => ItemUseAction.TapSap,
+                "upgrade_chest" => ItemUseAction.UpgradeChest,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow, plant_tree, codex, field_guide, restore_mana, drink, summon, place_entity, mark_place, discover_waystone, configure_sides, filter_chests, till, plant_crop or tap_sap."),
+                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow, plant_tree, codex, field_guide, restore_mana, drink, summon, place_entity, mark_place, discover_waystone, configure_sides, filter_chests, till, plant_crop, tap_sap or upgrade_chest."),
             };
             var restoresMana = ParseRestoresMana(definition, action, path);
             var heals = ParseHeals(definition, action, path);
@@ -331,6 +332,7 @@ internal static class ItemLoader
                 Lore: definition.Lore,
                 InGuide: definition.Guide ?? true,
                 Place: ParsePlace(use, action, path),
+                UpgradesFrom: use?.From?.Select(from => ResolveUseTarget(from, "use.from", path)).ToArray(),
                 BindsToId: ResolveUseTarget(definition.BindsTo, "bindsTo", path),
                 OnlyItsFluid: ParseOnlyFluid(use, action, path),
                 Petrified: PetrifiedParser.Parse(definition.Petrified, target => ResolveUseTarget(target, "petrified.item", path), path),
@@ -870,6 +872,8 @@ internal static class ItemLoader
                 throw new InvalidOperationException(
                     $"Item '{path}' has a bindsTo that is not a waystone scroll (an item with use.action 'discover_waystone').");
             PetrifiedParser.Validate(item, path);
+            if (item.UpgradesFrom.Count > 0 && item.UseAction != ItemUseAction.UpgradeChest)
+                throw new InvalidOperationException($"Item '{path}' has a use.from without use.action 'upgrade_chest'.");
             switch (item.UseAction)
             {
                 case ItemUseAction.None:
@@ -932,11 +936,29 @@ internal static class ItemLoader
                 case ItemUseAction.PlantCrop:
                     ValidatePlantCrop(item, path);
                     break;
+                case ItemUseAction.UpgradeChest:
+                    ValidateUpgradeChest(item, path);
+                    break;
                 default:
                     ValidateFluidAction(item, path);
                     break;
             }
         }
+    }
+
+    private static void ValidateUpgradeChest(Item item, string path)
+    {
+        if (BlockType.ById[item.UseBlockId]?.Chest is not { } result)
+            throw new InvalidOperationException($"Item '{path}' has use.action 'upgrade_chest' but its use.block is not a chest.");
+        if (item.UpgradesFrom.Count == 0)
+            throw new InvalidOperationException($"Item '{path}' has use.action 'upgrade_chest' without a use.from.");
+        foreach (var from in item.UpgradesFrom)
+            if (BlockType.ById[from]?.Chest is not { } chest || chest.Slots >= result.Slots)
+                throw new InvalidOperationException(
+                    $"Item '{path}' upgrades '{BlockType.ById[from]?.Name}', which is not a chest with fewer slots than its use.block.");
+        if (item.UseResultId != 0 || item.UseFluidId != 0)
+            throw new InvalidOperationException(
+                $"Item '{path}' has use.action 'upgrade_chest' with a use.result or use.fluid: a kit spends from its stack.");
     }
 
     private static void ValidatePlaceStack(Item item, string path)
