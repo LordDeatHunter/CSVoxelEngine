@@ -149,7 +149,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       CraftingStations.cs      # GL-free: the crafting stations (a workbench) within reach of an eye and the upgrades each
                                #   carries, for Inventory.NearStations; the card's "at a Workbench with a saw" (Where)
       Ghosts/                  # GhostCell (missing, done, wrong), GhostLook (none, outline, block), GhostSpot, MultiblockGhost: the
-                               #   structure a held book shows in the world, GL-free
+                               #   structure a held book shows in the world, SiteGhost: the big machine to set down; GL-free
       Wheels/                  # the big water wheels: WheelCells (GL-free: which cells of a wheel stand, what one may stand in, a
                                #   blast's clear of the rest) and WheelEdits (World component: place, take down, preview, the
                                #   sweep that grows or drops an old one)
@@ -1132,6 +1132,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   dissolving into the cast, drawn at CastingRenderer.ResultSize
                                #   — the pocket's width — not drop size)
         MilkJetPass.cs         # the jets of milk under animals being milked: the station pass's liquid stream, thin
+        BuildingSitePass.cs    # the machines being built: the parts that are in solid, the missing ones and the ghost see-through
         StumpLogPass.cs        # the logs standing on stumps: a whole log is its block cube, a log being split
                                #   its two SplitLogHalf meshes (built on first sight, owned here), leaning apart
       Atmosphere/              # the sky dome and the cloud layer: their passes, GL-free twins and the cloud-shadow map
@@ -1164,6 +1165,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Geometry/                # CPU-side geometry for draws: the chunk geometry pools and their allocator, the indirect draw
                                #   batch, the entity instance ring and batch, the mesh list pool, the block pop
         GhostBlockGeometry.cs  # GL-free mesh of the blocks a shown structure still wants, by the chunk mesher (CellBatchMesher)
+        SitePartGeometry.cs    # GL-free cut of a machine's model into the parts in and still missing (SiteLook), by texture or slice
         BlockPopGeometry.cs    # GL-free mining and placement pop: the cell's own chunk geometry (CellMesher) grown about its
                                #   bounds and hitboxes (a two-cell block's other half with it), rebuilt each frame; CanPop (not a quern, multiblock, fluid, or a stack being placed)
         ChunkDrawBatch.cs      # persistent-mapped 3-slot ring of DrawElementsIndirectCommands +
@@ -1204,6 +1206,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
           GhostPass.cs         # the shown structure's outlined cells, after the translucent pass
           ScanGlowPass.cs      # the shimmer over a block the open codex has not studied yet, on the whole object
           GhostBlocks.cs       # its missing blocks as one translucent mesh, built on a worker, after the clouds
+          GhostSweeps.cs       # the two sweeps (depth, then color) every see-through ghost of blocks is drawn with
         BookMenuRenderer.cs    # draws the open book (BookMenuView at BookMenuLayout): aspects, study, spells, the guide's pages
         IconCapture.cs         # renders one item, block or mob icon into pixels inside a UI pass (32x32, or DevStudio's portraits)
         BlockFireRenderer.cs   # draws every burning block as one batch (char on its faces, flame sheets off them) from each
@@ -1304,6 +1307,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         MapRenderer.cs         # the top-right minimap (square scissored or round via uClipCircle, pins held to the rim) and
                                #   the [M] map screen (regions, pins, the waystone and pointer readouts, the buttons)
         Stations/              # the crafting stations' windows (namespace VoxelEngine.Rendering.Overlays.Stations)
+          SiteSignRenderer.cs  # the sign beside a building site (SiteSign at SiteSignLayout)
           StationToolsRenderer.cs # a station's tools: a slot per upgrade, durability bars, tooltips, faint icons in empty slots
         Navigation/            # finding the way (namespace VoxelEngine.Rendering.Overlays.Navigation)
           MapIconTextures.cs   # the map's icons (ui/map/<sprite>.png, loaded on first use) and how a pin draws with them

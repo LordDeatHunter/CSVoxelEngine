@@ -247,6 +247,37 @@ half a plate each, and the electric parts (connector, pole, lamp, wire; see `ele
 copper wire) follow their own stage. `MachineLadderTests` holds the rule, not the numbers: each step costs clearly more ore
 than the one before, nothing needs what only itself or a later machine makes, and every machine is on the ladder. A new machine goes onto the test's `Ladder` and into this table.
 
+**Building sites** (`Simulation/Building/`, `World.Sites`). From the stamp mill up a machine is not crafted in the list but
+built in the world. The recipe says so with `"site": true` (`CraftingRecipe.BuiltAtSite`); nothing asks for a block by id.
+Flagged: the stamp mill frame, sawmill, mechanical bellows, assembler, steam engine, boiler plating, dynamo, electric motor,
+both batteries and the nickel coils. The recipe keeps its `station`, so an assembler still makes the machine by itself; a player
+needs no station at the site. `RecipeLoader` refuses a site recipe that makes more than one, wears a tool, leaves something
+behind, names one item in two ingredients or leaves more than one ingredient a choice.
+- **The ghost** (`Interaction/Ghosts/SiteGhost`, `World.SiteGhost`, input in `App/Book/GhostInput`): a click on the row (it says
+  "build in the world") closes the panel and gives the machine's ghost, planned by the same `PlacementPlanner` as placing the
+  finished block, so it faces the same way. A right-click sets it down for free, whatever is in hand; a left-click puts it away.
+  The ghost of a multiblock's block (a frame, a plating, a coil) stays for the next one: a site looked at still takes the
+  press, a crouched press sets the next one against it.
+- **The site** is one block (`building_site`, renderer `building_site`: the mesher draws nothing) whose state byte is the facing the
+  machine will have, with a `BuildingSite` in `BuildingSiteManager` for what is in it. A right-click brings every part the
+  player carries, up to the need (`SiteFill.Plan`, then `Apply`: the one rule the click, the sign and the server share). An
+  ingredient by tag takes only the member in hand; another member swaps with the one inside, which goes back to the pack.
+  Batteries keep their charge (real `ItemStack`s). The last part replaces the block through `BlockInteractions.ReplaceCell` and
+  settles it like a placed one (`BlockPlacer.Settle`), makes it known and counts for `craft` and `place` quests; while somebody
+  stands in the way nothing is spent.
+- **Breaking** gives every part back on the ground, once: the break hook takes the site out before it spills, and the sweep in
+  `Update` does the same for a cell a blast cleared. An empty site leaves nothing.
+- **Look** (`Rendering/Actors/BuildingSitePass`, `Geometry/SitePartGeometry`): the finished block's own baked model is cut into parts, never
+  modeled again. An ingredient may name the textures it is seen as (`"shows": ["machine_pinions"]`, checked against the model once
+  baked); faces with that texture are solid when the ingredient is all in and see-through (`GhostSweeps`, shared with the guide's
+  ghosts) until then, and faces nobody names appear with the last part. A model without `shows` (a plain cube: the frame,
+  plating, coils) is cut into level slices, the last ingredient at the bottom, and a slice of a tag shows the member's own texture.
+  A new machine needs only the flag, and `shows` where its model has more than one texture.
+- **The sign** (`UI/Building/SiteSign`, `SiteSignRenderer`) stands beside a site looked at in place of the look-at label: a row per
+  ingredient, and under it what a right-click would do.
+
+`BuildingSiteTests` holds that no part is lost or doubled; film it with `visual-examples/building-site.json`.
+
 **Tin** (`cassiterite_ore`, `TinGenerator`) is the second, weaker metal: commoner than malachite, in the
 `TinMinY..TinMaxY` band, mined with any pickaxe; it crushes in the quern into `crushed_tin`, melts as `tin`
 (ingot and crushed 100 ml, axe, pickaxe, sword and ring 200 ml; the raw ore does not melt, only crushed ore does) and casts into the five molds. Tin and
