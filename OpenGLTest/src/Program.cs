@@ -477,7 +477,7 @@ public static class Program
         ResetWorldViews();
         loadingView.Finish();
         // The world's snapshot may be newer than the picture the menus hold of it
-        renderManager.Ui.Menu.Backdrop.Forget();
+        renderManager.Ui.Menu.ForgetSnapshots();
         if (wasHosting || wasMultiplayer)
         {
             ShowSessionList(wasHosting);

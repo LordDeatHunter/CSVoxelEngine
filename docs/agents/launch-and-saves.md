@@ -6,17 +6,26 @@ The main menu / loading / playing flow, the save folder layout, and the persiste
 explicit `AppScreen` of Menu / Loading / Playing / Saving; every page rule, key rule and store
 call lives in the GL-free, tested `MainMenuController`, drawn by `MenuRenderer.DrawMainMenu`
 through `UiPasses.RenderMenuFrame`, which writes framebuffer 0 directly with no HDR pass,
-lighting or GPU timer). Behind the menu's cards is a backdrop (`MenuBackdropRenderer`): the most recently played
+lighting or GPU timer). Behind the menu is a backdrop (`MenuBackdropRenderer`): the most recently played
 world's `backdrop.png` (`WorldBackdrop.Latest`, re-read whenever the main page or the worlds list opens), drifting
-slowly under a dim gradient, or pure black when no world has one. The loading and saving screens show the snapshot of
-the world being loaded or saved instead (`WorldBackdrop.Of`, whichever world was played last), a little clearer: less
-blur and a lighter dim; with none (a new world, a server) a plain dark ground. A world's snapshot is taken each time
+slowly, nearly clear on the main page and dimmed behind the other pages' panels, or the look's floor (`SkinSheet.Floor`) when
+no world has one. The loading and saving screens show the snapshot of
+the world being loaded or saved instead (`WorldBackdrop.Of`, whichever world was played last), a little
+blurred; with none (a new world, a server) a plain dark ground. A world's snapshot is taken each time
 its pause menu opens (`BackdropCapture`: the frame's world image before the UI pass, shrunk to
-`LoadingMosaicConfig.SnapshotWidth` and kept sharp, written on a worker); each screen softens it when it loads it
-(`BackdropImage.ForMenu` shrinks it to `MenuWidth` and blurs it, exactly the picture the menu always had;
-`ForLoading` only blurs it a little), and a snapshot no wider than `MenuWidth` is an older, already blurred one that
-both show as it is. SAVE & QUIT makes both forget their picture, so the next draw reads the file again
-(`MenuBackdropRenderer.Forget`). START opens the worlds page, a scrollable list from `WorldStore.TryList()`
+`LoadingMosaicConfig.SnapshotWidth` and kept sharp, written on a worker). `BackdropImage.ForLoading` blurs it for the loading
+screen (a snapshot no wider than `SoftenedWidth` is an older, already blurred one that shows as it is) and `BackdropImage.ForRow`
+cuts the small picture on the world's own row (`WorldPictures`: read on a worker, uploaded when ready). SAVE & QUIT makes the
+menus forget all of them, so the next draw reads the files again (`MenuRenderer.ForgetSnapshots`).
+**The main page** (`MainPageLayout`, `MainPageRenderer`) has the game's name in its frame at the top left (`UiLook.Title`, a picture),
+a stem running down from it and START, MULTIPLAYER, CHARACTER, SETTINGS and EXIT as plates on its branches, each with its
+`HeaderIcons.Entries` icon; the right stays free for the backdrop. Under the pointer an entry's plate polishes while metal runs down
+the stem into its branch (`MainPageLayout.Pour`, `UiConfig.MenuPourSeconds`, eased per entry by `HoverTweens`, so it draws back
+from one while it runs to the next).
+**The list pages** (worlds, multiplayer, host) share `MenuListLayout`: one centered panel as tall as its rows, up to the screen, where
+the list starts to scroll; a row is a picture, the name over a detail line, and its buttons. It is built from the view
+(`MenuListLayout.Of`) by the draw, `MainMenuLayout.HitAt` and the wheel alike. The form pages are one compact card in `MainMenuLayout`.
+START opens the worlds page, a scrollable list from `WorldStore.TryList()`
 (most recently played first) with PLAY / EDIT (rename) / DELETE (a confirm popup, DELETE /
 CANCEL) on every row, plus CREATE and BACK; an empty list says so, while the Worlds and Host pages
 report failed root listings with the saves-folder notice instead of presenting them as empty. The

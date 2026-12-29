@@ -26,8 +26,7 @@ public readonly record struct RecipeStepsLayout(Vector2 Screen, int Rows)
     public float Height => Rows * RowPitch;
 
     /// <summary>The popup.</summary>
-    public UiRect Panel => UiRect.FromTopLeft(new Vector2(InventoryPanelLayout.PanelLeft, InventoryPanelLayout.PanelTop),
-        new Vector2(InventoryPanelLayout.PanelWidth(Screen), InventoryPanelLayout.PanelHeight(Screen)));
+    public UiRect Panel => InventoryPanelLayout.Panel(Screen);
 
     private UiRect Content => PanelFrameLayout.Standard(Panel).Content;
 

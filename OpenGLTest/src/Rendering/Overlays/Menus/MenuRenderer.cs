@@ -24,6 +24,8 @@ internal sealed class MenuRenderer : IDisposable
     private readonly GL _gl;
     private readonly UIRenderer _ui;
     private readonly SettingsPageRenderer _settings;
+    private readonly MainPageRenderer _mainPage;
+    private readonly WorldPictures _pictures;
 
     internal MenuRenderer(GL gl, UIRenderer ui)
     {
@@ -32,9 +34,11 @@ internal sealed class MenuRenderer : IDisposable
         _settings = new SettingsPageRenderer(ui);
         Character = new CharacterPageRenderer(gl, ui);
         Backdrop = new MenuBackdropRenderer(gl, ui);
+        _mainPage = new MainPageRenderer(gl, ui);
+        _pictures = new WorldPictures(gl);
     }
 
-    /// <summary>The snapshot (or black) behind the main menu and behind the loading screen.</summary>
+    /// <summary>The snapshot (or the look's floor) behind the main menu and behind the loading screen.</summary>
     internal MenuBackdropRenderer Backdrop { get; }
 
     /// <summary>The main menu's character page.</summary>
@@ -44,6 +48,15 @@ internal sealed class MenuRenderer : IDisposable
     {
         Backdrop.Dispose();
         Character.Dispose();
+        _mainPage.Dispose();
+        _pictures.Dispose();
+    }
+
+    /// <summary>Drops the pictures the menus hold of the worlds, so the next draw reads them again.</summary>
+    internal void ForgetSnapshots()
+    {
+        Backdrop.Forget();
+        _pictures.Forget();
     }
 
     /// <summary>
@@ -69,7 +82,7 @@ internal sealed class MenuRenderer : IDisposable
         for (var i = 0; i < PauseMenuLayout.Labels.Length; i++)
         {
             var label = i == 2 && view.IsHosting ? PauseMenuLayout.CloseServerLabel : PauseMenuLayout.Labels[i];
-            DrawButton(PauseMenuLayout.MainButtonCenter(screen, i), PauseMenuLayout.ButtonSize, label);
+            DrawButton(new UiRect(PauseMenuLayout.MainButtonCenter(screen, i), PauseMenuLayout.ButtonSize), label);
         }
 
         using var _ = _ui.UseFont(UiFont.Body);
@@ -98,7 +111,7 @@ internal sealed class MenuRenderer : IDisposable
             _ui.TextBlocks.Draw(deathLine, DeathScreenLayout.MessageRect(screen), _ui.CountScale, Rgba.White,
                 TextAlign.Center);
         }
-        DrawButton(DeathScreenLayout.ButtonCenter(screen), PauseMenuLayout.ButtonSize, DeathScreenLayout.RespawnLabel);
+        DrawButton(new UiRect(DeathScreenLayout.ButtonCenter(screen), PauseMenuLayout.ButtonSize), DeathScreenLayout.RespawnLabel);
     }
 
     /// <summary>Whether a window-pixel point (top-left origin) is on the death screen's RESPAWN button.</summary>
@@ -116,20 +129,20 @@ internal sealed class MenuRenderer : IDisposable
     /// <summary>
     /// The main menu the game boots to, over its backdrop (<see cref="MenuBackdropRenderer"/>; no world is rendered
     /// behind a menu frame). Every
-    /// rectangle comes from <see cref="MainMenuLayout"/>, which <see cref="MainMenuHitAt"/> also reads, so drawing and
+    /// rectangle comes from <see cref="MainMenuLayout"/> and the layouts it names, which <see cref="MainMenuHitAt"/> also reads, so drawing and
     /// hit-testing cannot drift apart. The settings page is the pause menu's, shared as is. <paramref name="time"/> is
     /// the window clock, for the text caret's blink.
     /// </summary>
     internal void DrawMainMenu(MainMenuView view, SettingsMenuView settings, float time)
     {
         var screen = _ui.ScreenSize;
-        Backdrop.DrawMenu(view.BackdropPath, time);
+        Backdrop.DrawMenu(view.BackdropPath, clear: view.Page == MainMenuPage.Main, time);
         if (view.Page != MainMenuPage.Character) Character.Close();
 
         switch (view.Page)
         {
             case MainMenuPage.Main:
-                DrawMainPage(screen);
+                _mainPage.Draw();
                 break;
 
             case MainMenuPage.Multiplayer:
@@ -137,21 +150,19 @@ internal sealed class MenuRenderer : IDisposable
                 break;
 
             case MainMenuPage.AddServer:
-                DrawFormCard(screen, view.Page, "ADD SERVER", HeaderIcons.Server);
-                DrawLabeledField(MainMenuLayout.NameFieldCenter(screen), "NAME", view.ServerName,
+                DrawForm(view, screen, "ADD SERVER", HeaderIcons.Server, "ADD");
+                DrawLabeledField(MainMenuLayout.FirstField(screen, view.Page), "NAME", view.ServerName,
                     view.Focus == MenuField.ServerName, WorldNames.DefaultName, time);
-                DrawLabeledField(MainMenuLayout.SeedFieldCenter(screen), "ADDRESS", view.Address,
+                DrawLabeledField(MainMenuLayout.SecondField(screen, view.Page), "ADDRESS", view.Address,
                     view.Focus == MenuField.Address, "192.168.1.10 or host:25566", time);
-                DrawNotice(view, screen);
-                DrawBottomPair(screen, view.Page, "ADD");
+                DrawNotice(view, MainMenuLayout.FormNotice(screen, view.Page));
                 break;
 
             case MainMenuPage.DirectConnect:
-                DrawFormCard(screen, view.Page, "DIRECT CONNECT", HeaderIcons.Server);
-                DrawLabeledField(MainMenuLayout.NameFieldCenter(screen), "ADDRESS", view.Address,
+                DrawForm(view, screen, "DIRECT CONNECT", HeaderIcons.Server, "CONNECT");
+                DrawLabeledField(MainMenuLayout.FirstField(screen, view.Page), "ADDRESS", view.Address,
                     view.Focus == MenuField.Address, "192.168.1.10 or host:25566", time);
-                DrawNotice(view, screen);
-                DrawBottomPair(screen, view.Page, "CONNECT");
+                DrawNotice(view, MainMenuLayout.FormNotice(screen, view.Page));
                 break;
 
             case MainMenuPage.ConfirmDeleteServer:
@@ -164,19 +175,17 @@ internal sealed class MenuRenderer : IDisposable
                 break;
 
             case MainMenuPage.Create:
-                DrawFormCard(screen, view.Page, "NEW WORLD", HeaderIcons.NewWorld);
-                DrawLabeledField(MainMenuLayout.NameFieldCenter(screen), "NAME", view.Name,
+                DrawForm(view, screen, "NEW WORLD", HeaderIcons.NewWorld, "CREATE");
+                DrawLabeledField(MainMenuLayout.FirstField(screen, view.Page), "NAME", view.Name,
                     view.Focus == MenuField.Name, WorldNames.DefaultName, time);
-                DrawLabeledField(MainMenuLayout.SeedFieldCenter(screen), "SEED", view.Seed,
+                DrawLabeledField(MainMenuLayout.SecondField(screen, view.Page), "SEED", view.Seed,
                     view.Focus == MenuField.Seed, "random", time);
-                DrawBottomPair(screen, view.Page, "CREATE");
                 break;
 
             case MainMenuPage.Edit:
-                DrawFormCard(screen, view.Page, "EDIT WORLD", HeaderIcons.EditWorld);
-                DrawLabeledField(MainMenuLayout.NameFieldCenter(screen), "NAME", view.Name,
+                DrawForm(view, screen, "EDIT WORLD", HeaderIcons.EditWorld, "SAVE");
+                DrawLabeledField(MainMenuLayout.FirstField(screen, view.Page), "NAME", view.Name,
                     view.Focus == MenuField.Name, WorldNames.DefaultName, time);
-                DrawBottomPair(screen, view.Page, "SAVE");
                 break;
 
             case MainMenuPage.ConfirmDelete:
@@ -198,203 +207,190 @@ internal sealed class MenuRenderer : IDisposable
         }
     }
 
-    // The big title in cast letters in a frame of its own, over a panel of the main buttons
-    private void DrawMainPage(Vector2 screen)
+    // A form page's card with its title and its confirm / BACK pair
+    private void DrawForm(MainMenuView view, Vector2 screen, string title, string icon, string confirmLabel)
     {
-        const string name = "CSVOXELENGINE";
-        var title = MainMenuLayout.TitleTop(screen, MainMenuPage.Main);
-        var scale = _ui.HeadScale * 1.6f;
-        var size = new Vector2(_ui.TextWidth(name, scale), TextSize.Head * 1.6f);
-        var plate = new UiRect(new Vector2(screen.X * 0.5f, title + size.Y * 0.5f),
-            size + new Vector2(2f * TitlePlatePad.X, 2f * TitlePlatePad.Y));
-        _ui.Bevel.Panel(plate);
-        // Cast letters: a dark side under a polished face
-        var depth = 2f * Bevel.PixelSize;
-        _ui.DrawTextCentered(name, screen.X * 0.5f + depth, title + depth, scale, Bevels.Chip.Dark);
-        _ui.DrawTextCentered(name, screen.X * 0.5f, title, scale, Bevels.ChipOn.FillBottom);
-        _ui.Bevel.Panel(MainMenuLayout.MainCard(screen));
-        for (var i = 0; i < MainMenuLayout.Labels.Main.Length; i++)
-            DrawButton(MainMenuLayout.MainButtonCenter(screen, i), PauseMenuLayout.ButtonSize, MainMenuLayout.Labels.Main[i]);
+        _ui.Bevel.Panel(MainMenuLayout.FormCard(screen, view.Page));
+        _ui.Bevel.Title(title, MainMenuLayout.FormTitleAt(screen, view.Page), icon);
+        DrawPair(MainMenuLayout.FormPair(screen, view.Page), confirmLabel);
     }
 
-    // A form page's card with its title
-    private void DrawFormCard(Vector2 screen, MainMenuPage page, string title, string icon)
+    private void DrawPair((UiRect Confirm, UiRect Back) pair, string confirmLabel)
     {
-        _ui.Bevel.Panel(MainMenuLayout.FormCard(screen));
-        _ui.Bevel.Heading(title, screen.X * 0.5f, MainMenuLayout.TitleTop(screen, page), icon);
+        _ui.Bevel.MainButton(pair.Confirm, confirmLabel);
+        DrawButton(pair.Back, MainMenuLayout.Labels.Back);
     }
 
-    // The confirm / BACK pair across the bottom of a form or list page.
-    private void DrawBottomPair(Vector2 screen, MainMenuPage page, string confirmLabel)
-    {
-        DrawButton(MainMenuLayout.BottomButtonCenter(screen, 0, page), PauseMenuLayout.ButtonSize, confirmLabel);
-        DrawButton(MainMenuLayout.BottomButtonCenter(screen, 1, page), PauseMenuLayout.ButtonSize, "BACK");
-    }
-
-    // Draws one list row's name, detail line and row buttons. Each page's drawer is a static lambda cached in a
+    // Draws one list row's picture, name, detail line and buttons. Each page's drawer is a static lambda cached in a
     // field, so a menu frame allocates nothing for it.
-    private delegate void ListRowDrawer(MenuRenderer renderer, MainMenuView view, Vector2 screen, int row,
-        float offset, float rowTop);
+    private delegate void ListRowDrawer(MenuRenderer renderer, MainMenuView view, MenuListLayout layout, int row, float offset);
 
-    // A worlds row: the name over the seed and last-played line, then PLAY / EDIT / DELETE.
-    private static readonly ListRowDrawer WorldRow =
-        static (renderer, view, screen, i, offset, rowTop) =>
-        {
-            var world = view.Worlds[i];
-            renderer.DrawRowText(world.Name, MainMenuLayout.WorldDetailText(world.Seed, world.LastPlayedUnixMs),
-                screen, rowTop, 3);
-            var labels = MainMenuLayout.Labels.WorldRow;
-            for (var b = 0; b < labels.Length; b++)
-                renderer.DrawButton(MainMenuLayout.RowButtonCenter(screen, i, offset, b), MainMenuLayout.RowButtonSize,
-                    labels[b], b == labels.Length - 1 ? DangerRed : null);
-        };
+    // A worlds row: the snapshot, the name over the seed and last-played line, then PLAY / EDIT / DELETE.
+    private static readonly ListRowDrawer WorldRow = static (renderer, view, layout, row, offset) =>
+        renderer.DrawWorldRow(view.Worlds[row], layout, row, offset, MainMenuLayout.Labels.WorldRow, lastDeletes: true);
+
+    // A host row: the same world with HOST alone.
+    private static readonly ListRowDrawer HostRow = static (renderer, view, layout, row, offset) =>
+        renderer.DrawWorldRow(view.Worlds[row], layout, row, offset, MainMenuLayout.Labels.HostRow, lastDeletes: false);
 
     // A server row: the name over the address, then CONNECT / DELETE.
-    private static readonly ListRowDrawer ServerRow =
-        static (renderer, view, screen, i, offset, rowTop) =>
-        {
-            var server = view.Servers[i];
-            renderer.DrawRowText(server.Name, server.Address.ToString(), screen, rowTop, 2);
-            var labels = MainMenuLayout.Labels.ServerRow;
-            for (var b = 0; b < labels.Length; b++)
-                renderer.DrawButton(MainMenuLayout.RowButtonCenter(screen, i, offset, b, labels.Length),
-                    MainMenuLayout.RowButtonSize, labels[b], b == labels.Length - 1 ? DangerRed : null);
-        };
+    private static readonly ListRowDrawer ServerRow = static (renderer, view, layout, row, offset) =>
+    {
+        var server = view.Servers[row];
+        renderer.DrawRowPicture(layout.Picture(row, offset), 0, HeaderIcons.Server);
+        renderer.DrawRow(layout, row, offset, server.Name, server.Address.ToString(), MainMenuLayout.Labels.ServerRow,
+            lastDeletes: true);
+    };
 
-    // A host row: the name over the seed and last-played line, then HOST.
-    private static readonly ListRowDrawer HostRow =
-        static (renderer, view, screen, i, offset, rowTop) =>
+    private void DrawWorldRow(WorldInfo world, MenuListLayout layout, int row, float offset, string[] labels, bool lastDeletes)
+    {
+        DrawRowPicture(layout.Picture(row, offset), _pictures.Of(world), HeaderIcons.Worlds);
+        DrawRow(layout, row, offset, world.Name, MainMenuLayout.WorldDetailText(world.Seed, world.LastPlayedUnixMs), labels,
+            lastDeletes);
+    }
+
+    // A row's picture in its well, or an icon where there is none
+    private void DrawRowPicture(UiRect box, uint picture, string icon)
+    {
+        _ui.Bevel.Inset(box.Inset(-Bevel.PixelSize));
+        if (picture != 0)
+            _ui.DrawTexture(box.Center, box.Size, picture);
+        else if (HeaderIcons.IdOf(icon) is var id and not 0)
+            _ui.DrawIdIcon(box.Center, box.Size.Y * 0.7f, id, 0f, 0f);
+    }
+
+    // A row's name over its dim detail line, both cut to their column, and its buttons, the last in red where it deletes
+    private void DrawRow(MenuListLayout layout, int row, float offset, string name, string detail, string[] labels,
+        bool lastDeletes)
+    {
+        var text = layout.RowText(row, offset, labels.Length);
+        using (_ui.UseFont(UiFont.Body))
         {
-            var world = view.Worlds[i];
-            renderer.DrawRowText(world.Name, MainMenuLayout.WorldDetailText(world.Seed, world.LastPlayedUnixMs),
-                screen, rowTop, 1);
-            renderer.DrawButton(MainMenuLayout.HostRowButtonCenter(screen, i, offset), MainMenuLayout.RowButtonSize,
-                MainMenuLayout.Labels.HostRow);
-        };
+            var nameScale = _ui.CountScale * RowNameSize;
+            _ui.DrawTextCenteredY(_ui.FittedText(name, nameScale, text.Size.X), text.Left,
+                text.Center.Y - RowLineDrop, nameScale, Paint);
+            _ui.DrawTextCenteredY(_ui.FittedText(detail, _ui.CountScale, text.Size.X), text.Left,
+                text.Center.Y + RowLineDrop, _ui.CountScale, TextDim);
+        }
+        for (var i = 0; i < labels.Length; i++)
+            DrawButton(layout.RowButton(row, offset, i, labels.Length), labels[i],
+                lastDeletes && i == labels.Length - 1 ? DangerRed : null);
+    }
+
+    // A row's name against the body text, and how far its two lines sit from the row's middle
+    private const float RowNameSize = 1.4f;
+    private const float RowLineDrop = 16f;
 
     // The worlds list with its CREATE / BACK buttons.
     private void DrawWorldsPage(MainMenuView view, Vector2 screen)
     {
-        DrawListPage(view, screen, $"WORLDS ({view.Worlds.Count})", HeaderIcons.Worlds, view.Worlds.Count, view.ScrollOffset,
+        var layout = MenuListLayout.Of(view, screen);
+        DrawListPage(view, layout, $"WORLDS ({view.Worlds.Count})", HeaderIcons.Worlds, "last played first", view.ScrollOffset,
             view.WorldListFailed ? "World list could not be read" : "No worlds yet - create one", WorldRow);
-        DrawBottomPair(screen, MainMenuPage.Worlds, "CREATE");
+        DrawPair(layout.Pair, MainMenuLayout.Labels.CreateWorld);
     }
 
     // The multiplayer list, shaped like the worlds list, with the player-name row over it and ADD SERVER /
     // DIRECT CONNECT / HOST / BACK under it.
     private void DrawMultiplayerPage(MainMenuView view, Vector2 screen, float time)
     {
-        DrawListPage(view, screen, "MULTIPLAYER", HeaderIcons.Multiplayer, view.Servers.Count, view.ServerScrollOffset,
+        var layout = MenuListLayout.Of(view, screen);
+        DrawListPage(view, layout, "MULTIPLAYER", HeaderIcons.Multiplayer, "last joined first", view.ServerScrollOffset,
             view.ServerListFailed ? "Server list unavailable" : "No servers yet - add one", ServerRow);
         var labels = MainMenuLayout.Labels.MultiplayerBar;
         for (var i = 0; i < labels.Length; i++)
-            DrawButton(MainMenuLayout.QuadButtonCenter(screen, i), MainMenuLayout.QuadButtonSize, labels[i]);
+            DrawButton(layout.Slot(i), labels[i]);
 
-        var y = MainMenuLayout.PlayerNameRowY();
+        var field = layout.NameField;
         using (_ui.UseFont(UiFont.Body))
-            _ui.DrawTextCenteredY("PLAYER NAME", MainMenuLayout.PlayerNameLabelLeft(screen), y, _ui.CountScale, TextDim);
-        _ui.DrawInputField(MainMenuLayout.PlayerNameFieldCenter(screen), MainMenuLayout.PlayerNameFieldSize,
-            view.PlayerName, view.Focus == MenuField.PlayerName, "your name", time);
-        DrawButton(MainMenuLayout.PlayerNameSaveCenter(screen), MainMenuLayout.PlayerNameSaveSize,
-            MainMenuLayout.Labels.SaveName);
+            _ui.DrawTextCenteredY("PLAYER NAME", layout.List.Left, field.Center.Y, _ui.CountScale, TextDim);
+        _ui.DrawInputField(field.Center, field.Size, view.PlayerName, view.Focus == MenuField.PlayerName, "your name", time);
+        DrawButton(layout.NameSave, MainMenuLayout.Labels.SaveName);
     }
 
     // The host page: the worlds with a HOST button each, then the PORT field, the UPnP toggle (polished while on),
     // NEW WORLD and BACK across the bottom.
     private void DrawHostPage(MainMenuView view, Vector2 screen, float time)
     {
-        DrawListPage(view, screen, "HOST A WORLD", HeaderIcons.Host, view.Worlds.Count, view.ScrollOffset,
+        var layout = MenuListLayout.Of(view, screen);
+        DrawListPage(view, layout, "HOST A WORLD", HeaderIcons.Host, "last played first", view.ScrollOffset,
             view.WorldListFailed ? "World list could not be read" : "No worlds yet - make a new one", HostRow);
 
-        var portCenter = MainMenuLayout.PortFieldCenter(screen);
+        var port = layout.PortField;
         using (_ui.UseFont(UiFont.Body))
-            _ui.DrawTextCenteredY("PORT", MainMenuLayout.PortLabelLeft(screen), portCenter.Y, _ui.CountScale, TextDim);
-        _ui.DrawInputField(portCenter, MainMenuLayout.PortFieldSize, view.Port, view.Focus == MenuField.Port,
+            _ui.DrawTextCenteredY("PORT", layout.Slot(0).Left, port.Center.Y, _ui.CountScale, TextDim);
+        _ui.DrawInputField(port.Center, port.Size, view.Port, view.Focus == MenuField.Port,
             ServerAddress.DefaultPort.ToString(), time);
         var labels = MainMenuLayout.Labels.HostBar;
-        _ui.Bevel.Chip(new UiRect(MainMenuLayout.QuadButtonCenter(screen, 1), MainMenuLayout.QuadButtonSize),
-            view.Upnp ? labels[0] : labels[1], view.Upnp);
-        DrawButton(MainMenuLayout.QuadButtonCenter(screen, 2), MainMenuLayout.QuadButtonSize, labels[2]);
-        DrawButton(MainMenuLayout.QuadButtonCenter(screen, 3), MainMenuLayout.QuadButtonSize, labels[3]);
+        _ui.Bevel.Chip(layout.Slot(1), view.Upnp ? labels[0] : labels[1], view.Upnp);
+        DrawButton(layout.Slot(2), labels[2]);
+        DrawButton(layout.Slot(3), labels[3]);
     }
 
-    // A scrolled list page (worlds, multiplayer, host): the frame and title, the sunken well, the scissored rows
-    // (name and detail on their own lines), the scrollbar and edge fades, the empty-state line and the notice. The
-    // page draws its bottom buttons after.
-    private void DrawListPage(MainMenuView view, Vector2 screen, string title, string icon, int count, float scrollOffset,
-        string emptyText, ListRowDrawer drawRow)
+    // A list page (worlds, multiplayer, host): the panel and title with the list's order across from it, the sunken well,
+    // the scissored rows, the scrollbar and edge fades, the empty-state line and the notice. The page draws its bottom
+    // buttons after.
+    private void DrawListPage(MainMenuView view, MenuListLayout layout, string title, string icon, string order,
+        float scrollOffset, string emptyText, ListRowDrawer drawRow)
     {
-        _ui.Bevel.Panel(MainMenuLayout.ListFrame(screen));
-        _ui.Bevel.Heading(title, screen.X * 0.5f, MainMenuLayout.TitleTopY, icon);
-
-        var list = MainMenuLayout.ListRect(screen);
+        var list = layout.List;
+        _ui.Bevel.Panel(layout.Panel);
+        _ui.Bevel.Title(title, layout.TitleAt, icon);
         _ui.Bevel.Inset(list);
-        if (count == 0)
+        if (layout.Rows == 0)
         {
             using var _ = _ui.UseFont(UiFont.Body);
             _ui.DrawTextMiddle(emptyText, list.Center, _ui.CountScale, TextDim);
         }
         else
         {
-            // Clamped with this frame's row count, exactly as MainMenuLayout.HitAt clamps it.
-            var offset = MainMenuLayout.ClampedOffset(scrollOffset, count, screen);
-            var (first, end) = MainMenuLayout.VisibleRows(offset, count, screen);
-
-            // glScissor takes framebuffer pixels with a bottom-left origin, hence the conversion.
-            // Only the row loop runs while it is enabled, and nothing returns from inside it.
-            var (sx, sy, sw, sh) = UiCanvas.ScissorRect(new Vector2(list.Left, list.Top) + _ui.OverlayOffset,
-                list.Size, _ui.Scale, _ui.WindowSize, _ui.FramebufferSize);
-            _gl.Enable(EnableCap.ScissorTest);
-            _gl.Scissor(sx, sy, (uint)sw, (uint)sh);
-            try
+            if (layout.Rows > 1)
             {
-                for (var i = first; i < end; i++)
-                {
-                    var rowTop = MainMenuLayout.RowTop(i, offset);
-                    var row = UiRect.FromTopLeft(new Vector2(list.Left, rowTop),
-                        new Vector2(list.Size.X, MainMenuLayout.RowHeight));
-                    if (_ui.IsHovered(row.Center, row.Size) && list.Contains(_ui.Pointer!.Value))
-                        _ui.DrawRect(row.Center, row.Size, HoverBackground);
-                    if (i > 0)
-                        _ui.DrawRect(new Vector2(list.Center.X, rowTop),
-                            new Vector2(list.Size.X - 2f * MainMenuLayout.RowPad, 1.5f), RowRule);
-                    drawRow(this, view, screen, i, offset, rowTop);
-                }
+                using var _ = _ui.UseFont(UiFont.Body);
+                _ui.DrawTextCenteredY(order, list.Right - _ui.TextWidth(order, _ui.CountScale),
+                    layout.TitleAt.Y + TextSize.Head * 0.5f, _ui.CountScale, TextDim);
             }
-            finally
-            {
-                _gl.Disable(EnableCap.ScissorTest);
-            }
-            _ui.Bevel.Scroll(list, MainMenuLayout.ScrollTrack(screen), MainMenuLayout.ContentHeight(count),
-                list.Size.Y, offset, Bevels.Inset.FillBottom);
+            DrawRows(view, layout, scrollOffset, drawRow);
         }
 
-        DrawNotice(view, screen);
+        DrawNotice(view, layout.Notice);
     }
 
-    // The room around the main title, each side
-    private static readonly Vector2 TitlePlatePad = new(28f, 18f);
-
-    // A list row's name, cut to the name column (the row it names is the full text's place), over its dim detail line
-    private void DrawRowText(string name, string detail, Vector2 screen, float rowTop, int buttons)
+    private void DrawRows(MainMenuView view, MenuListLayout layout, float scrollOffset, ListRowDrawer drawRow)
     {
-        using var _ = _ui.UseFont(UiFont.Body);
-        var left = MainMenuLayout.NameLeft(screen);
-        var width = MainMenuLayout.PanelWidth - 2f * MainMenuLayout.RowPad
-                    - buttons * (MainMenuLayout.RowButtonWidth + MainMenuLayout.RowButtonGap);
-        _ui.DrawTextCenteredY(_ui.FittedText(name, _ui.CountScale, width), left, rowTop + 20f, _ui.CountScale,
-            Rgba.White);
-        _ui.DrawTextCenteredY(_ui.FittedText(detail, _ui.CountScale, width), left, rowTop + 44f, _ui.CountScale,
-            TextDim);
+        var list = layout.List;
+        // Clamped with this frame's row count, exactly as MainMenuLayout.HitAt clamps it.
+        var offset = layout.Scroll.Clamp(scrollOffset);
+        var (first, end) = layout.Scroll.VisibleRows(offset);
+
+        // glScissor takes framebuffer pixels with a bottom-left origin, hence the conversion.
+        // Only the row loop runs while it is enabled, and nothing returns from inside it.
+        var (sx, sy, sw, sh) = UiCanvas.ScissorRect(new Vector2(list.Left, list.Top) + _ui.OverlayOffset,
+            list.Size, _ui.Scale, _ui.WindowSize, _ui.FramebufferSize);
+        _gl.Enable(EnableCap.ScissorTest);
+        _gl.Scissor(sx, sy, (uint)sw, (uint)sh);
+        try
+        {
+            for (var i = first; i < end; i++)
+            {
+                var row = layout.Row(i, offset);
+                _ui.Panel.DrawRowFill(row, _ui.IsHovered(row.Center, row.Size) && list.Contains(_ui.Pointer!.Value), 0f);
+                drawRow(this, view, layout, i, offset);
+            }
+        }
+        finally
+        {
+            _gl.Disable(EnableCap.ScissorTest);
+        }
+        _ui.Bevel.Scroll(list, layout.Track, layout.Scroll.ContentHeight, list.Size.Y, offset, Bevels.Inset.FillBottom);
     }
 
     // The notice under a list or in a form, wrapped to its box
-    private void DrawNotice(MainMenuView view, Vector2 screen)
+    private void DrawNotice(MainMenuView view, UiRect box)
     {
         if (string.IsNullOrEmpty(view.Notice)) return;
         using var _ = _ui.UseFont(UiFont.Body);
-        _ui.TextBlocks.Draw(view.Notice, MainMenuLayout.NoticeRect(screen, view.Page), _ui.CountScale, AccentAmber,
-            TextAlign.Center, middle: true);
+        _ui.TextBlocks.Draw(view.Notice, box, _ui.CountScale, AccentAmber, TextAlign.Center, middle: true);
     }
 
     // The delete confirmation over the dimmed worlds or multiplayer page: the question, the selected world's or
@@ -412,32 +408,27 @@ internal sealed class MenuRenderer : IDisposable
         }
 
         var labels = MainMenuLayout.Labels.Confirm;
-        DrawButton(MainMenuLayout.ConfirmYesCenter(screen), MainMenuLayout.ConfirmButtonSize, labels[0], DangerRed);
-        DrawButton(MainMenuLayout.ConfirmNoCenter(screen), MainMenuLayout.ConfirmButtonSize, labels[1]);
+        DrawButton(MainMenuLayout.ConfirmYes(screen), labels[0], DangerRed);
+        DrawButton(MainMenuLayout.ConfirmNo(screen), labels[1]);
     }
 
-    private void DrawLabeledField(Vector2 center, string label, TextFieldState field, bool focused,
-        string placeholder, float time)
+    private void DrawLabeledField(UiRect box, string label, TextFieldState field, bool focused, string placeholder, float time)
     {
         using (_ui.UseFont(UiFont.Body))
-            _ui.DrawText(label, new Vector2(center.X - MainMenuLayout.FieldSize.X * 0.5f,
-                MainMenuLayout.FieldLabelTop(center)), _ui.CountScale, TextDim);
-        _ui.DrawInputField(center, MainMenuLayout.FieldSize, field, focused, placeholder, time);
+            _ui.DrawText(label, new Vector2(box.Left, MainMenuLayout.FieldLabelTop(box)), _ui.CountScale, TextDim);
+        _ui.DrawInputField(box.Center, box.Size, field, focused, placeholder, time);
     }
 
     /// <summary>A beveled button of any size, with an optional accent (amber on, red delete).</summary>
-    private void DrawButton(Vector2 center, Vector2 size, string label, Rgba? accent = null) =>
-        _ui.Bevel.Button(new UiRect(center, size), label, true, accent ?? SlotBorderColor);
+    private void DrawButton(UiRect rect, string label, Rgba? accent = null) =>
+        _ui.Bevel.Button(rect, label, true, accent ?? SlotBorderColor);
 
     /// <summary>Main-menu widget under a window-pixel point (top-left origin).</summary>
     internal MainMenuHit MainMenuHitAt(Vector2 windowPoint, MainMenuView view) =>
         MainMenuLayout.HitAt(_ui.ToCanvas(windowPoint), _ui.ScreenSize, view);
 
-    /// <summary>Whether a window-pixel point is over the worlds list (the mouse-wheel target).</summary>
-    internal bool IsOverWorldList(Vector2 windowPoint) =>
-        MainMenuLayout.IsOverList(_ui.ToCanvas(windowPoint), _ui.ScreenSize);
-
-    /// <summary>Whether a window-pixel point is over the multiplayer server list (the mouse-wheel target).</summary>
-    internal bool IsOverServerList(Vector2 windowPoint) =>
-        MainMenuLayout.IsOverList(_ui.ToCanvas(windowPoint), _ui.ScreenSize);
+    /// <summary>Whether a window-pixel point is over the open page's list (the mouse-wheel target).</summary>
+    internal bool IsOverList(Vector2 windowPoint, MainMenuView view) =>
+        view.Page is MainMenuPage.Worlds or MainMenuPage.Multiplayer or MainMenuPage.Host
+        && MenuListLayout.Of(view, _ui.ScreenSize).List.Contains(_ui.ToCanvas(windowPoint));
 }

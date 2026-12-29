@@ -343,12 +343,12 @@ public sealed class MainMenuController(WorldStore store, ServerStore serverStore
         {
             case MainMenuPage.Worlds:
             case MainMenuPage.Host:
-                View.ScrollOffset = MainMenuLayout.ClampedOffset(
-                    View.ScrollOffset + rows * MainMenuLayout.RowHeight, View.Worlds.Count, screenSize);
+                View.ScrollOffset = MenuListLayout.Of(View, screenSize).Scroll
+                    .Clamp(View.ScrollOffset + rows * MenuListLayout.RowHeight);
                 break;
             case MainMenuPage.Multiplayer:
-                View.ServerScrollOffset = MainMenuLayout.ClampedOffset(
-                    View.ServerScrollOffset + rows * MainMenuLayout.RowHeight, View.Servers.Count, screenSize);
+                View.ServerScrollOffset = MenuListLayout.Of(View, screenSize).Scroll
+                    .Clamp(View.ServerScrollOffset + rows * MenuListLayout.RowHeight);
                 break;
         }
     }

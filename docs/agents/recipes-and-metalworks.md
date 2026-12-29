@@ -302,12 +302,12 @@ behind, names one item in two ingredients or leaves more than one ingredient a c
   stands in the way nothing is spent.
 - **Breaking** gives every part back on the ground, once: the break hook takes the site out before it spills, and the sweep in
   `Update` does the same for a cell a blast cleared. An empty site leaves nothing.
-- **Look** (`Rendering/Actors/BuildingSitePass`, `Geometry/SitePartGeometry`): the finished block's own baked model is cut into parts, never
-  modeled again. An ingredient may name the textures it is seen as (`"shows": ["machine_pinions"]`, checked against the model once
-  baked); faces with that texture are solid when the ingredient is all in and see-through (`GhostSweeps`, shared with the guide's
-  ghosts) until then, and faces nobody names appear with the last part. A model without `shows` (a plain cube: the frame,
-  plating, coils) is cut into level slices, the last ingredient at the bottom, and a slice of a tag shows the member's own texture.
-  A new machine needs only the flag, and `shows` where its model has more than one texture.
+- **Look** (`Rendering/Actors/BuildingSitePass`, `Geometry/SitePartGeometry`): the finished block's own baked model is cut level at
+  the height the building has reached, never modeled again. The share of its height that is solid is the share of all units of
+  its parts that are in, so a site missing anything has a ghost on top, and the ghost is a see-through blueprint blue
+  (`GhostSweepStyle.Unbuilt`, `HudConfig.Unbuilt*`; the guide's ghosts stay pale). A box the cut goes through is capped. The part
+  with a choice is a level band across the cut: what is in of it lies at the foot of the model, what is missing at the foot of the
+  ghost, both in the member's texture, so another member in hand shows on the ghost. A new machine needs only the flag.
 - **The sign** (`UI/Building/SiteSign`, `SiteSignRenderer`) stands beside a site looked at in place of the look-at label: a row per
   ingredient, and under it what a right-click would do.
 

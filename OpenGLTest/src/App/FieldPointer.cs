@@ -58,8 +58,8 @@ internal sealed class FieldPointer(InputManager inputManager, RenderManager rend
             {
                 var hit = ui.Menu.MainMenuHitAt(position, menu.View);
                 if (menu.FocusFieldAt(hit) is not { } menuField) return;
-                Begin(menuField, MainMenuLayout.FieldCenter(menu.View.Page, hit.Kind, ui.ScreenSize),
-                    MainMenuLayout.FieldSizeFor(hit.Kind), position);
+                var field = MainMenuLayout.FieldRect(menu.View, hit.Kind, ui.ScreenSize);
+                Begin(menuField, field.Center, field.Size, position);
                 return;
             }
             case AppScreen.Playing when chatView.IsOpen && !pauseMenuView.IsOpen:

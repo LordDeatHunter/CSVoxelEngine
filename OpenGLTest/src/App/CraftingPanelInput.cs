@@ -20,8 +20,9 @@ namespace VoxelEngine.App;
 /// The input of the [E] panel's side panel (<see cref="SidePanelLayout"/>): its page buttons, and on the crafting page
 /// the recipe search field (typing, Up/Down through its hits, Enter), the wheel and the clicks on the crafting list
 /// (<see cref="CraftList"/>). A click on a row makes its item, or opens it when there is a choice; shift makes as many as
-/// the stock allows and ctrl asks how many; a big machine gives its ghost instead. Its [?] only shows the steps to it. A craft is applied at once and sent through the client session. Built by
-/// <see cref="InventoryPanelInput"/>; main thread only.
+/// the stock allows and ctrl asks how many; a big machine gives its ghost instead. Its [?] only shows the steps to it. A
+/// craft is applied at once and sent through the client session. Built by <see cref="InventoryPanelInput"/>; main thread
+/// only.
 /// </summary>
 internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryView view, ClientSession session,
     TextFieldKeys textKeys, InventoryPanelInput panel)
@@ -38,7 +39,8 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
 
     // What a point of the crafting list is on: a row and how it stands, its [?], its toggle, one of its parts (an index, else -1),
     // or a button of the open row's ways
-    private readonly record struct Target(CraftRow Row, CraftPick Pick, bool OnHelp, bool OnToggle, int Part, CraftWayButton? Way);
+    private readonly record struct Target(CraftRow Row, CraftPick Pick, bool OnHelp, bool OnToggle, int Part, CraftWayButton? Way,
+        UiRect Rect);
 
     private Target? TargetAt(Vector2 window, Inventory inventory)
     {
@@ -51,16 +53,21 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
         var pick = CraftPick.Of(inventory, row);
         var rect = CraftListLayout.RectOf(slot, offset, List);
         if (slot.Kind == CraftSlotKind.Ways)
-            return new Target(row, pick, false, false, -1, layout.Ways?.ButtonAt(point - new Vector2(rect.Left, rect.Top)));
+            return new Target(row, pick, false, false, -1, layout.Ways?.ButtonAt(point - new Vector2(rect.Left, rect.Top)), rect);
         var geometry = CraftRowLayout.Of(rect, pick, view.Crafts.OpenId == row.ResultId);
-        return new Target(row, pick, geometry.Help.Contains(point), geometry.Toggle?.Contains(point) == true, geometry.PartAt(point), null);
+        return new Target(row, pick, geometry.Help.Contains(point), geometry.Toggle?.Contains(point) == true, geometry.PartAt(point),
+            null, rect);
     }
 
     /// <summary>The tooltip for what is under a window-pixel point of the crafting list: a part's item, a way's, the
-    /// row's own, or what its arrow is for.</summary>
-    internal HoverTooltip? TooltipAt(Vector2 window, Inventory inventory)
+    /// row's own, or what its arrow is for. It stands beside the panel, level with the row.</summary>
+    internal HoverTooltip? TooltipAt(Vector2 window, Inventory inventory) =>
+        TargetAt(window, inventory) is { } target && TooltipFor(target, window, inventory) is { } tip
+            ? tip with { Beside = new TooltipBeside(target.Rect, SidePanelLayout.Panel(Screen), InventoryPanelLayout.Panel(Screen)) }
+            : null;
+
+    private HoverTooltip? TooltipFor(in Target target, Vector2 window, Inventory inventory)
     {
-        if (TargetAt(window, inventory) is not { } target) return null;
         if (target.OnHelp)
             return new HoverTooltip(window, ["The steps to it"], NoColors, Rarity.Common);
         if (target.OnToggle)

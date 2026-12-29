@@ -75,6 +75,10 @@ public static class InventoryPanelLayout
         Math.Max(RowHeight * 2f, HotbarLayout.Top(screen) - HotbarGap - PanelTop);
 
     /// <summary>The STACK TO NEARBY CHESTS button at the title row's right.</summary>
+    /// <summary>The panel's own card, inside its cast frame.</summary>
+    public static UiRect Panel(Vector2 screen) =>
+        UiRect.FromTopLeft(new Vector2(PanelLeft, PanelTop), new Vector2(PanelWidth(screen), PanelHeight(screen)));
+
     public static UiRect StackButton(Vector2 screen) =>
         UiRect.FromTopLeft(new Vector2(PanelLeft + PanelWidth(screen) - PanelPad - StackButtonWidth,
             PanelTop + PanelPad + (TitleHeight - StackButtonHeight) * 0.5f - 2f), new Vector2(StackButtonWidth, StackButtonHeight));
@@ -258,8 +262,7 @@ public static class InventoryPanelLayout
     /// equipment), frames included. The chest card is judged by its own layout.
     /// </summary>
     public static bool IsOverInventory(Vector2 point, Vector2 screen) =>
-        UiRect.FromTopLeft(new Vector2(PanelLeft, PanelTop), new Vector2(PanelWidth(screen), PanelHeight(screen)))
-            .Inset(-SkinSheet.FrameOutset).Contains(point)
+        Panel(screen).Inset(-SkinSheet.FrameOutset).Contains(point)
         || SidePanelLayout.Panel(screen).Inset(-SkinSheet.FrameOutset).Contains(point);
 
     /// <summary>The track runs down the middle of the room between the list and the frame.</summary>

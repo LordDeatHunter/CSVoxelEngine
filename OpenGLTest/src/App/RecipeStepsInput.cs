@@ -61,13 +61,16 @@ internal sealed class RecipeStepsInput(RenderManager renderManager, InventoryVie
     {
         var point = Canvas(window);
         if (StepAt(point) is not { } at) return null;
-        if (FlipAt(point) != null) return new HoverTooltip(window, ["Show another way"], NoColors, Rarity.Common);
+        var beside = new TooltipBeside(at.Box, Layout.Panel, SidePanelLayout.Panel(renderManager.Ui.ScreenSize));
+        if (FlipAt(point) != null)
+            return new HoverTooltip(window, ["Show another way"], NoColors, Rarity.Common) { Beside = beside };
         var part = RecipeStepsLayout.PartAt(at.Box, at.Step, point);
         var node = part >= 0 ? at.Step.Parts[part].Node
             : RecipeStepsLayout.Icon(at.Box).Contains(point) && at.Step.IconId != 0 ? at.Step.IconId
             : at.Step.Node;
-        return StepWay.IsMolten(node)
+        var tip = StepWay.IsMolten(node)
             ? new HoverTooltip(window, [StepWay.NameOf(node)], NoColors, Rarity.Common)
             : ItemTooltip.Hover(window, (ushort)node, null, inventory.Equipment);
+        return tip with { Beside = beside };
     }
 }
