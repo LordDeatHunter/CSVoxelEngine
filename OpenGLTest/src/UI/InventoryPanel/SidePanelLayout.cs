@@ -14,7 +14,7 @@ public static class SidePanelLayout
 {
     public const float WidthMin = 420f;
     public const float WidthMax = 640f;
-    public const float Pad = 12f;
+    public const float Pad = 18f;
     public const float PageButtonHeight = 44f;
     public const float Gap = 8f;
     public const float SearchHeight = InventoryPanelLayout.SearchHeight;
@@ -34,9 +34,8 @@ public static class SidePanelLayout
     private static UiRect Inner(Vector2 screen)
     {
         var panel = Panel(screen);
-        var rim = PanelFrameLayout.Standard(panel).BorderWidth;
-        return UiRect.FromTopLeft(new Vector2(panel.Left + Pad, panel.Top + rim + Pad),
-            new Vector2(panel.Size.X - 2f * Pad, panel.Size.Y - rim - 2f * Pad));
+        return UiRect.FromTopLeft(new Vector2(panel.Left + Pad, panel.Top + Pad),
+            new Vector2(panel.Size.X - 2f * Pad, panel.Size.Y - 2f * Pad));
     }
 
     // The page buttons as a tab strip across the top

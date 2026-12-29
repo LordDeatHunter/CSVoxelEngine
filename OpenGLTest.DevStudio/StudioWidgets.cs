@@ -9,7 +9,7 @@ namespace VoxelEngine.DevStudio;
 
 /// <summary>
 /// The draw primitives every DevStudio page shares, all of them the game's own look (<see cref="UiTheme"/>, the pixel
-/// bevel): enamel buttons and lamp chips, sunken grid slots, sliders, and text in the two UI faces that follows the
+/// bevel): plate buttons and lamp chips, sunken grid slots, sliders, and text in the two UI faces that follows the
 /// game's overflow rule (a line shrinks, then cuts; a paragraph wraps). Render thread only.
 /// </summary>
 internal static class StudioWidgets
@@ -21,7 +21,7 @@ internal static class StudioWidgets
     private const float TrackInset = 11f;
     private static readonly Vector2 Knob = new(8f, 20f);
 
-    /// <summary>An action button, or amber lamp glass while it is <paramref name="active"/> (a toggle that is on).
+    /// <summary>An action button, or a polished plate while it is <paramref name="active"/> (a toggle that is on).
     /// The studio's panels are dense, so every button and chip is lettered in the body face.</summary>
     internal static void Button(UIRenderer ui, UiRect rect, string label, bool enabled, bool active)
     {
@@ -63,7 +63,7 @@ internal static class StudioWidgets
         ui.Bevel.Slider(track, fraction, Knob, ui.PointerDown && ui.IsHovered(track.Center, new Vector2(track.Size.X, Knob.Y)));
     }
 
-    /// <summary>A panel's title: one line at the head size in stencil paint, in the narrower body face when the display
+    /// <summary>A panel's title: one line at the head size in the look's paint, in the narrower body face when the display
     /// face would have to cut it.</summary>
     internal static void Title(UIRenderer ui, string text, float left, float centerY, float width) =>
         Line(ui, text, left, centerY, width, ui.HeadScale, UiFont.Display, Paint);

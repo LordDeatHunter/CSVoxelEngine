@@ -82,12 +82,12 @@ internal sealed class CraftListRenderer(GL gl, UIRenderer ui)
         var open = crafts.OpenId == row.ResultId;
         var made = crafts.Made is { } answer && answer.Id == row.ResultId ? answer : (CraftMade?)null;
         var dim = pick.State == CraftPickState.Missing && made == null;
-        var box = new UiRect(slot.Center, slot.Size - new Vector2(0f, 2f));
+        var box = new UiRect(slot.Center, slot.Size - new Vector2(0f, 4f));
         var layout = CraftRowLayout.Of(box, pick, open);
 
         var hovered = ui.Pointer is { } pointer && box.Contains(pointer) && list.Contains(pointer);
         var highlighted = open || !view.RecipeSearch.IsEmpty && index == view.RecipeSearch.Highlight;
-        ui.DrawRect(box.Center, box.Size, highlighted ? ButtonHover : ui.Panel.RowFill(box, hovered));
+        ui.Panel.DrawRowFill(box, hovered, highlighted ? 1f : 0f);
         var style = RarityStyle.Of(Rarities.Of(row.ResultId, null));
         ui.Chrome.DrawRow(box.Center, box.Size, style, time, index, dim ? RarityStyleConfig.DimOpacity : 1f);
         if (made is { } fresh)
@@ -169,7 +169,7 @@ internal sealed class CraftListRenderer(GL gl, UIRenderer ui)
         {
             if (way.Top > 0f)
                 ui.DrawRect(new Vector2(slot.Center.X, slot.Top + way.Top), new Vector2(slot.Size.X - Space.Lg, Border.Thin),
-                    SlotBorderColor);
+                    RowRule);
             using (ui.UseFont(UiFont.Body))
             {
                 ui.DrawTextCenteredY($"makes {way.Recipe.ResultCount}", origin.X + Space.Sm, origin.Y + way.FirstLineY,
@@ -210,7 +210,7 @@ internal sealed class CraftListRenderer(GL gl, UIRenderer ui)
         using var _ = ui.UseFont(UiFont.Body);
         var name = ui.FitLine(button.Others is { } kinds ? $"{kinds.Length} other kinds" : Inventory.DisplayName(button.Id),
             ui.CountScale, width);
-        ui.DrawTextCenteredY(name.Text, left, rect.Center.Y - 10f, name.Scale, picked ? LampInk
+        ui.DrawTextCenteredY(name.Text, left, rect.Center.Y - 10f, name.Scale, picked ? PlateInk
             : !usable ? TextDim : ui.IsHovered(rect.Center, rect.Size) ? AccentAmber : Rgba.White);
         var stock = held == 0 ? "none held"
             : held < ingredient.Units ? $"{held} of {ingredient.Units} held"
@@ -219,7 +219,7 @@ internal sealed class CraftListRenderer(GL gl, UIRenderer ui)
             : $"{held} held";
         var line = ui.FitLine(stock, ui.CountScale, width);
         ui.DrawTextCenteredY(line.Text, left, rect.Center.Y + 11f, line.Scale,
-            picked ? LampInk : !usable ? TextDim : lastUsed ? AccentAmber : Paint);
+            picked ? PlateInk : !usable ? TextDim : lastUsed ? AccentAmber : Paint);
     }
 
     // A pixel arrow: rows of blocks that narrow toward its tip

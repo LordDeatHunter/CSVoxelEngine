@@ -68,7 +68,7 @@ internal sealed class DungeonStripRenderer : IDisposable
         var plan = _plan;
 
         _ui.SetOverlay(new Vector2(-SlideDistance * (1f - strip.Visibility), 0f), strip.Visibility);
-        _ui.Bevel.Raised(plan.Panel, Bevels.Panel with { Chamfer = 1 });
+        _ui.Bevel.SlimPanel(plan.Panel);
         _ui.DrawRect(new Vector2(plan.Panel.Left + Space.Sm, plan.Panel.Center.Y),
             new Vector2(DungeonStripLayout.BarWidth, plan.Panel.Size.Y - Space.Lg), theme.Accent);
         _ui.Bevel.Inset(plan.Emblem);

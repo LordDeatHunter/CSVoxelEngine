@@ -20,7 +20,7 @@ public static class CompassPanelLayout
     public static UiRect Panel(Vector2 canvas, int rows)
     {
         var frame = PanelFrameLayout.Standard(default);
-        var chrome = (frame.BorderWidth + frame.Padding) * 2f + frame.AccentHeight;
+        var chrome = (frame.BorderWidth + frame.Padding) * 2f;
         return new UiRect(canvas * 0.5f, new Vector2(PanelWidth, chrome + TitleHeight + Gap + rows * RowHeight + Gap + HintHeight));
     }
 

@@ -46,7 +46,7 @@ internal sealed class SpellDiscoveryRenderer(UIRenderer ui)
         var color = Rgba.FromFloat(aspect.ColorSrgb.X, aspect.ColorSrgb.Y, aspect.ColorSrgb.Z);
         var card = new UiRect(new Vector2(ui.ScreenCenter.X, ui.ScreenSize.Y * Share), new Vector2(Width, Height));
         ui.SetOverlay(new Vector2(0f, (1f - discoveries.Alpha) * -14f), discoveries.Alpha);
-        ui.Bevel.Raised(card, Bevels.PanelOpaque);
+        ui.Bevel.SlimPanel(card);
         ui.DrawRect(new Vector2(card.Left + 8f, card.Center.Y), new Vector2(4f, card.Size.Y - 16f), color);
 
         // The ring of light: it opens out of the orb as the card arrives, then turns slowly, a mark at a time lit

@@ -56,12 +56,10 @@ internal sealed class IconButtonRenderer : IDisposable
     /// lettered like a chip's label. Hovered, it asks for <paramref name="tooltip"/>.</summary>
     internal void DrawChoice(UiRect rect, ButtonIcon icon, bool on, string tooltip)
     {
-        // The lit one has nothing to offer the pointer, and the hover's enamel would swallow its dark glyph
-        if (on) _ui.Bevel.Draw(rect, UiTheme.Bevels.ChipOn);
-        else _ui.Bevel.Chip(rect, "", on: false);
+        _ui.Bevel.Chip(rect, "", on);
         if (_ui.IsHovered(rect.Center, rect.Size)) _tooltip = tooltip;
         _ui.DrawTexture(rect.Center, new Vector2(MathF.Round(rect.Size.Y * GlyphShare)), _glyphs[(int)icon],
-            on ? UiTheme.LampInk : UiTheme.Paint);
+            on ? UiTheme.PlateInk : UiTheme.Paint);
     }
 
     /// <summary>The tooltip of the button hovered since the last call, beside the pointer and over everything drawn so

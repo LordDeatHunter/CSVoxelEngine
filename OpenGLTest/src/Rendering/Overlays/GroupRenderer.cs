@@ -18,13 +18,11 @@ internal sealed class GroupRenderer(UIRenderer ui)
     internal void Draw(GroupView view, float time)
     {
         var canvas = ui.ScreenSize;
-        ui.DrawButton(GroupLayout.Button(canvas), view.InGroup ? "GROUP *" : "GROUP", true, view.IsOpen ? AccentAmber : SlotBorderColor);
+        ui.Bevel.Chip(GroupLayout.Button(canvas), view.InGroup ? "GROUP *" : "GROUP", view.IsOpen);
         if (!view.IsOpen) return;
 
-        // Opaque: the UI pass is composited over the world, so a translucent card would let the world show through the
-        // screen's own opaque backdrop
         var card = GroupLayout.Card(canvas);
-        ui.DrawPanelFrame(card, opaque: true);
+        ui.DrawPanelFrame(card);
         ui.DrawTextMiddle("GROUP", new Vector2(card.Center.X, GroupLayout.Line(canvas, 34f)), ui.HeadScale, Rgba.White);
 
         using var _ = ui.UseFont(UiFont.Body);

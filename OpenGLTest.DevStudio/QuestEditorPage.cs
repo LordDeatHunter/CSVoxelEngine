@@ -153,7 +153,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         BuildDetails();
 
         // An opaque panel under the top bar, so nodes panned under it do not show through its buttons
-        ui.DrawPanelFrame(Rect(QuestEditorCanvas.Left, Pad, _canvas.Right - QuestEditorCanvas.Left, TopBarH), opaque: true);
+        ui.DrawPanelFrame(Rect(QuestEditorCanvas.Left, Pad, _canvas.Right - QuestEditorCanvas.Left, TopBarH), slim: true);
         foreach (var (rect, field, arg, placeholder) in _fields)
         {
             var focused = _focus == (field, arg);
@@ -549,7 +549,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         var height = StudioWidgets.ParagraphHeight(ui, error, width) + StudioWidgets.ParagraphHeight(ui, Status, width)
                      + Space.Sm * 2f;
         var top = _screen.Y - Pad - height;
-        ui.DrawPanelFrame(Rect(QuestEditorCanvas.Left, top, _canvas.Right - QuestEditorCanvas.Left, height), opaque: true);
+        ui.DrawPanelFrame(Rect(QuestEditorCanvas.Left, top, _canvas.Right - QuestEditorCanvas.Left, height), slim: true);
         var at = new Vector2(QuestEditorCanvas.Left + DevStudioUi.Inner, top + Space.Sm);
         at.Y += StudioWidgets.Paragraph(ui, error, at, width, DangerRed);
         StudioWidgets.Paragraph(ui, Status, at, width, AccentAmber);

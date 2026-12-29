@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Content.Quests;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
+using VoxelEngine.UI.Look;
 using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.UI.Quests;
@@ -18,6 +19,8 @@ namespace VoxelEngine.UI.Quests;
 internal static class QuestBookLayout
 {
     private const float Margin = 24f;
+    // The details panel's: its frame and bosses reach into it
+    private const float PanelMargin = SkinSheet.FrameOutset + SkinSheet.FrameRoom;
 
     /// <summary>The canvas point a grid position is drawn at.</summary>
     public static Vector2 ToCanvas(Vector2 grid, QuestPageView camera, Vector2 canvas) =>
@@ -213,8 +216,8 @@ internal static class QuestBookLayout
     public static UiRect Details(Vector2 canvas)
     {
         var width = MathF.Min(QuestConfig.DetailsWidth, canvas.X * 0.45f);
-        var height = canvas.Y - Margin * 2f;
-        return new UiRect(new Vector2(canvas.X - Margin - width * 0.5f, canvas.Y * 0.5f), new Vector2(width, height));
+        var height = canvas.Y - PanelMargin * 2f;
+        return new UiRect(new Vector2(canvas.X - PanelMargin - width * 0.5f, canvas.Y * 0.5f), new Vector2(width, height));
     }
 
     /// <summary>The EQUIP / UNEQUIP button at the foot of the details panel.</summary>

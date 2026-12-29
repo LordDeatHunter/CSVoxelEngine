@@ -36,7 +36,7 @@ internal sealed class MountCardRenderer(UIRenderer ui)
         var card = MountCardLayout.Card(ui.ScreenSize);
         if (card.Size.X <= card.Size.Y) return;
 
-        ui.Bevel.Draw(card, Bevels.Panel with { Chamfer = 1 });
+        ui.Bevel.SlimPanel(card);
         var icon = MountCardLayout.Icon(card);
         ui.EntityIcons.Draw(icon.Center, icon.Size.X, vitals.Kind);
 

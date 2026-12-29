@@ -32,10 +32,9 @@ internal sealed class InventoryPanelRenderer
     private const float PanelPad = InventoryPanelLayout.PanelPad;
     private const float RowHeight = InventoryPanelLayout.RowHeight;
     internal const float RowIcon = 30f;
-    private static readonly Rgba RowSelected = Rgba.Gray(0.22f, 0.8f);
 
     /// <summary>The list well's fill, which a list's edge fades blend toward.</summary>
-    internal static readonly Rgba ListWell = new(16, 15, 19, 230);
+    internal static readonly Rgba ListWell = Bevels.Inset.FillBottom;
 
     private readonly GL _gl;
     private readonly UIRenderer _ui;
@@ -62,6 +61,10 @@ internal sealed class InventoryPanelRenderer
     {
         var screen = _ui.ScreenSize;
         var height = InventoryPanelLayout.PanelHeight(screen);
+        // The strip between this panel and the one beside it: the HUD must not peek out between their frames
+        var strip = UiRect.FromTopLeft(new Vector2(PanelLeft + PanelWidth, PanelTop),
+            new Vector2(InventoryPanelLayout.PanelGap, height));
+        _ui.DrawRect(strip.Center, strip.Size, Look.Backdrop);
         _ui.DrawPanelFrame(UiRect.FromTopLeft(new Vector2(PanelLeft, PanelTop), new Vector2(PanelWidth, height)));
         _ui.Bevel.SectionHeader("INVENTORY", PanelLeft + PanelPad + Space.Sm,
             PanelTop + PanelPad + InventoryPanelLayout.TitleHeight * 0.5f, HeaderIcons.Inventory);
@@ -199,7 +202,7 @@ internal sealed class InventoryPanelRenderer
         new(index, InventoryGridLayout.CellRect(index, offset, _ui.ScreenSize).Center, row.Id, row.Count, row.InstanceId, EquippedMark.Of(inventory, row.Id, row.InstanceId),
             row.InstanceId != 0 ? view.SelectedToolInstance == row.InstanceId : view.SelectedId == row.Id);
 
-    // The list's tab strip: All, then each category's name and its used/capacity count, the selected one lit amber
+    // The list's tab strip: All, then each category's name and its used/capacity count, the selected one on a polished plate
     private void DrawFilterChips(Inventory inventory, InventoryView view)
     {
         var screen = _ui.ScreenSize;
@@ -208,14 +211,14 @@ internal sealed class InventoryPanelRenderer
             var rect = InventoryPanelLayout.FilterRect(f, screen);
             var on = view.IsTabSelected(f);
             var name = f == 0 ? "ALL" : PanelTabLabels.Title(InventoryView.Filters[f - 1]).ToUpperInvariant();
-            _ui.Bevel.Chip(rect, "", on);
+            _ui.Bevel.Tab(rect, "", on);
             var title = _ui.FitLine(name, _ui.CountScale, rect.Size.X - 8f);
-            _ui.DrawTextMiddle(title.Text, rect.Center - new Vector2(0f, 10f), title.Scale, on ? LampInk : Paint);
+            _ui.DrawTextMiddle(title.Text, rect.Center - new Vector2(0f, 10f), title.Scale, on ? PlateInk : Paint);
             using var _ = _ui.UseFont(UiFont.Body);
             var subtitle = f == 0 ? AllCount(inventory) : PanelTabLabels.Subtitle(inventory, InventoryView.Filters[f - 1]);
             var count = _ui.FitLine(subtitle, _ui.CountScale,
                 rect.Size.X - 8f);
-            _ui.DrawTextMiddle(count.Text, rect.Center + new Vector2(0f, 12f), count.Scale, on ? LampInk : TextDim);
+            _ui.DrawTextMiddle(count.Text, rect.Center + new Vector2(0f, 12f), count.Scale, on ? PlateInk : TextDim);
         }
     }
 
@@ -293,14 +296,14 @@ internal sealed class InventoryPanelRenderer
         var layout = new ListRowLayout(row, RowIcon, trailing);
         var picked = pick ?? (selected ? 1f : 0f);
         var hovered = picked < 1f && _ui.Pointer is { } pointer && row.Contains(pointer) && list.Contains(pointer);
-        _ui.DrawRect(row.Center, row.Size, Rgba.Lerp(RowFill(row, hovered), RowSelected, picked));
+        DrawRowFill(row, hovered, picked);
         var style = RarityStyle.Of(rarity);
         _ui.Chrome.DrawRow(row.Center, row.Size, style, timeSeconds, index, dim ? RarityStyleConfig.DimOpacity : 1f);
 
         // The accent bar drawn over the chrome stays the row's status (equipped, ready, a recipe hit); the rarity
         // shows through the chrome and the name color (Uncommon's green equals the ready green).
-        var barColor = accent ?? (selected ? SelectedBorderColor : SlotBorderColor);
-        _ui.DrawRect(layout.Accent.Center, layout.Accent.Size, dim ? TextDim : barColor);
+        if ((accent ?? (selected ? Look.RowEdge : null)) is { } barColor)
+            _ui.DrawRect(layout.Accent.Center, layout.Accent.Size, dim ? TextDim : barColor);
 
         _ui.DrawIdIcon(layout.Icon.Center, RowIcon, id, headingDegrees, timeSeconds, look: look);
         _ui.OrbFills.Draw(layout.Icon.Center, RowIcon, id, orbFill);
@@ -327,14 +330,24 @@ internal sealed class InventoryPanelRenderer
         _ui.DrawDurabilityBar(layout.SublineCenter, ListRowLayout.SublineWidth, durability.Value);
     }
 
-    /// <summary>An unpicked row's fill: eased toward the hover look under the pointer, pressed in while held.</summary>
-    internal Rgba RowFill(UiRect row, bool hovered)
+    /// <summary>A row lies bare on the well, a thin rule under it. Under the pointer or picked it fills, with a bright line
+    /// along its top, and it darkens while held.</summary>
+    internal void DrawRowFill(UiRect row, bool hovered, float picked)
     {
+        _ui.DrawRect(new Vector2(row.Center.X, row.Bottom + RuleDrop), new Vector2(row.Size.X - 2f * Space.Sm, Border.Standard),
+            RowRule);
         var hover = _ui.Bevel.HoverEase(row, hovered);
-        return WidgetStates.Of(enabled: true, hovered, _ui.PointerDown) == WidgetState.Pressed
-            ? PressedBackground
-            : Rgba.Lerp(SlotBackground, HoverBackground, hover);
+        var lit = MathF.Max(hover, picked);
+        if (lit <= 0f) return;
+        var pressed = WidgetStates.Of(enabled: true, hovered, _ui.PointerDown) == WidgetState.Pressed;
+        var fill = Rgba.Lerp(pressed ? PressedBackground : HoverBackground, Look.RowPicked, picked);
+        _ui.DrawRect(row.Center, row.Size, fill.WithAlpha(lit));
+        _ui.DrawRect(new Vector2(row.Center.X, row.Top + Border.Standard * 0.5f), new Vector2(row.Size.X, Border.Standard),
+            Look.RowEdge.WithAlpha(lit));
     }
+
+    // How far under a row's rectangle the rule to the next one runs: the middle of the gap between them
+    private const float RuleDrop = 2f;
 
     // An owned item hit wears the same equipped marks as the list's own rows
     private void DrawItemHit(int row, float offset, ListShape shape, Inventory inventory, SearchHit hit, bool selected,

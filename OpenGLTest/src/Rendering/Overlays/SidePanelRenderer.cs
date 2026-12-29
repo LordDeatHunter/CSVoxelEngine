@@ -38,14 +38,12 @@ internal sealed class SidePanelRenderer(UIRenderer ui)
         var search = SidePanelLayout.SearchBox(screen);
         ui.DrawInputField(search.Center, search.Size, view.RecipeSearch.Text, view.Focus == InventoryFocus.RecipeSearch,
             "Search recipes", time);
-        ui.Bevel.Button(SidePanelLayout.MissingToggle(screen), "HIDE MISSING", true,
-            GameSettings.HideMissingRecipes ? AccentAmber : SlotBorderColor);
+        ui.Bevel.Chip(SidePanelLayout.MissingToggle(screen), "HIDE MISSING", GameSettings.HideMissingRecipes);
         ui.Crafts.Draw(inventory, view, time, headingDegrees);
     }
 
     private void DrawPageButton(SidePage page, string label, InventoryView view) =>
-        ui.Bevel.Button(SidePanelLayout.PageButton(page, ui.ScreenSize), label, true,
-            view.Page == page ? AccentAmber : SlotBorderColor);
+        ui.Bevel.Tab(SidePanelLayout.PageButton(page, ui.ScreenSize), label, view.Page == page);
 
     // The picked item, spinning, with its name and stock, under the equipment card
     private void DrawPreview(Inventory inventory, InventoryView view, float time)

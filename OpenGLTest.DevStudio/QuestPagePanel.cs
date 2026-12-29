@@ -89,7 +89,7 @@ internal sealed class QuestPagePanel(QuestEditorState state, Vector2 topLeft)
         if (!Shown) return;
         QuestPageListRenderer.Draw(ui, List, state.Preview.Pages, state.OpenPageIndex, RowOf, time);
         if (!ToolsShown) return;
-        ui.DrawPanelFrame(ToolsBox, opaque: true);
+        ui.DrawPanelFrame(ToolsBox, slim: true);
         for (var i = 0; i < state.Preview.Pages.Count; i++)
         {
             var id = state.Preview.Pages[i].Id;
