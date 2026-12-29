@@ -1000,7 +1000,7 @@ float ShoreLift(ShoreWave w, Shore s, float dist) {
 #ifdef CHUNK_DRAW
 const int uShoreSheet = 0;
 uniform vec4 uShoreDamp;    // the shares of a wave's time the ground dries in, fastest and slowest; how damp it stays at the edge; blocks that reaches in
-uniform vec2 uShoreDampLook;    // how much richer the color of damp ground, and its sheen
+uniform vec3 uShoreDampLook;    // how much richer the color of damp ground, its sheen, and what it darkens to
 
 // How damp the waves left the ground at p, 0 dry .. 1 under the wave or just bare of it: the top of the land as far in as each
 // wave ran, a wall as far up as it climbed and the wall's top as far in as it stood there. It dries in patches from when the wave
@@ -1023,7 +1023,7 @@ float ShoreDamp(vec3 p, vec3 n) {
     bool wall = !top && over > 0.0 && (rise > 0.0 || s.spill < 0.5);
     float patches = 0.6 * ShoreNoise(at * 1.7 + 11.0 + p.y) + 0.4 * ShoreNoise(at * 6.0 + p.y * 6.0);
     // How far the wave had to come to get here
-    float far = wall ? over : inland - 0.16 * (ShoreNoise(at * 3.1) - 0.5);
+    float far = (wall ? over : inland) - 0.16 * (ShoreNoise(at * 3.1) - 0.5);
     // Close to the edge it never dries
     float damp = uShoreDamp.z * s.strength * (1.0 - smoothstep(0.2, 1.0, (far + (top ? max(rise, 0.0) : 0.0)) / uShoreDamp.w));
     float wash = (washes.y - washes.x) * waves.x;
@@ -1035,7 +1035,7 @@ float ShoreDamp(vec3 p, vec3 n) {
         w.up = 1.0 - (1.0 - up) * (1.0 - up);   // the most it had so far
         bool climbs = wall || (top && rise > 0.1);
         float got = wall ? w.climb * w.up : climbs ? ShoreOver(s, w, p.y) : w.reach * w.up;
-        if (wall) got *= 1.0 - smoothstep(0.35, 0.75, inland);   // the face it met, not the far side
+        if (wall) got *= 1.0 - smoothstep(0.5, 0.85, inland);   // the face it met, not the far side
         if (got <= 0.0) continue;
         float ran = (1.0 - smoothstep(got - 0.1, got + 0.1, far)) * smoothstep(0.0, 0.15, got);
         // When it came back past here: ShoreWaveAt's way down, turned round
@@ -1642,13 +1642,14 @@ void main() {
     float wet = (isWater || oreTile || fSubmerged < 0.5) ? 0.0 : step(fWorldPos.y, fWaterSurfaceY);
     float damp = 0.0;
 #ifdef CHUNK_DRAW
-    // Ground a wave ran over takes the same darkening, and its color gets richer
+    // Ground a wave ran over darkens too, by a strength of its own, and its color gets richer
     if (!isWater && !oreTile && wet <= 0.0) {
         damp = ShoreDamp(fWorldPos, N);
-        albedo = max(mix(vec3(dot(albedo, vec3(0.2126, 0.7152, 0.0722))), albedo, 1.0 + uShoreDampLook.x * damp), vec3(0.0));
+        albedo = max(mix(vec3(dot(albedo, vec3(0.2126, 0.7152, 0.0722))), albedo, 1.0 + uShoreDampLook.x * damp), vec3(0.0))
+            * mix(1.0, uShoreDampLook.z, damp);
     }
 #endif
-    albedo *= mix(1.0, uWetDarken, max(wet, damp));
+    albedo *= mix(1.0, uWetDarken, wet);
     vec3 col = albedo * light;
 #ifdef CHUNK_DRAW
     // The film of water still on it mirrors a little of the sky and the sun; it is gone well before the ground is dry

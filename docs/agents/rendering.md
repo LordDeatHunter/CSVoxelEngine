@@ -1114,8 +1114,8 @@ point of the ground, on any block but fluids and ores: the land's top as far in 
 top of a low wall by `ShoreOver`, and uneven drips down a side face that drops from the shore's top. It has the sheet's outline
 (the same texel grid and jitter) and dries in patches from the moment the wave drew back past the point, in
 `ShoreConfig.DryFastest`..`DrySlowest` of the time from wave to wave: under 1, as the wave before the last is forgotten. Within
-`EdgeDampBlocks` of the edge it stays `EdgeDamp` damp. Damp ground takes the wet albedo (`uWetDarken`, never twice with a submerged
-face), a richer color (`DampRichness`) and on tops a sheen of sky and sun (`DampSheen`) that goes before the darkness does. Where there are
+`EdgeDampBlocks` of the edge it stays `EdgeDamp` damp. Damp ground darkens to `DampDarken` (its own strength; a submerged
+face keeps to `uWetDarken`, never both) and gets a richer color (`DampRichness`) and on tops a sheen of sky and sun (`DampSheen`) that goes before the darkness does. Where there are
 no waves nothing is damp; `ShoreAt` leaves after one texture read there. `visual-examples/wet-shore.json`.
 
 **Fraying falls.** A fluid with `flow.frays` (`skyfall`, the falls over the rims of the sky islands) thins on its way down until
