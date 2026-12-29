@@ -249,9 +249,9 @@ internal sealed class TopStripRenderer
         _ui.DrawTextMiddle($"Day {day}   {timeOfDay}", center, _ui.CountScale, Rgba.White);
     }
 
-    // The strip's bevel card, shared by the compass and the clock
+    // The strip's plate, shared by the compass and the clock
     private void DrawCard(Vector2 center, Vector2 size) =>
-        _ui.Bevel.Draw(new UiRect(center, size), Bevels.Panel with { Chamfer = 1 });
+        _ui.Bevel.Plate(new UiRect(center, size));
 
     /// <summary>
     /// RPG-style compass: a translucent bar across the top center showing a 120-degree

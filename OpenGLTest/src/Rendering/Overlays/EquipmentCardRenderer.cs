@@ -51,8 +51,8 @@ internal sealed class EquipmentCardRenderer
             var fits = selectedKind is { } kind && GearSlots.Fits(kind, slot);
             var hovered = hover is { } p && row.Contains(p);
             _ui.Bevel.Draw(row, fits
-                ? Bevels.Inset with { Outline = ReadyGreen }
-                : hovered ? Bevels.Inset with { FillTop = HoverBackground, FillBottom = HoverBackground } : Bevels.Inset);
+                ? Bevels.Inset.Ringed(ReadyGreen)
+                : hovered ? Bevels.InsetHover : Bevels.Inset);
 
             var label = GearSlots.Label(GearSlots.KindOf(slot));
 

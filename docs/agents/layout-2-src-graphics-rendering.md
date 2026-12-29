@@ -1248,9 +1248,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                 #   program (RarityChrome.For's uniforms), reset to 0 right after; Ui.Chrome
         Widgets/               # the shared widget renderers UIRenderer builds (namespace VoxelEngine.Rendering.Overlays.Widgets)
           BevelRenderer.cs     # the pixel-bevel boxes (one uBevel quad, Bevel.For's uniforms, reset to 0 right after) and
-                               #   the widgets made of them: shadowed panels, dialogs, buttons, chips and accent toggles with
-                               #   eased hover and a held press, sunken fields, wells and tiles, a list's scrollbar and edge
-                               #   fades, a heading over a scribed groove, labels lit amber under the pointer; Ui.Bevel
+                               #   the shared widgets, from those and the look's sprite pieces: panels, dialogs, plates, slots,
+                               #   buttons, tabs and chips with an eased hover and a held press, fields, wells and tiles, a list's
+                               #   scrollbar and edge fades, headings; Ui.Bevel
+          SkinRenderer.cs      # one nine-slice piece of the look's sheet per quad (uBevel 2), its blend and accent, the big
+                               #   frame with its sprues; owns the sheet's texture
           QuestPageListRenderer.cs # the quest book's page list: a tile per page with its icon, name, tally and lamp (also DevStudio's)
           LiquidBarRenderer.cs # a HUD liquid bar: one uLiquid quad of the ui program (LiquidBar.For's uniforms), reset
                                #   to 0 right after; Ui.LiquidBars
@@ -1282,7 +1284,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                    #   still shows in one instanced draw (mosaic-*.glsl); built per reveal, released after it
           MenuBackdropRenderer.cs # the snapshot behind the menus, drifting under a dim: the main menu's (latest world, soft,
                                   #   or black) and the loading screen's (the loaded world's, clearer, or a plain dark ground)
-          MenuRenderer.cs      # the pause menu, the death screen and every main-menu page in pixel-bevel frames, with
+          MenuRenderer.cs      # the pause menu, the death screen and every main-menu page in the look's frames, with
                                #   their hit-tests; names, details and notices in the body font
           SettingsPageRenderer.cs # the shared settings page: two columns of section cards, switches, sliders, option arrows
         NoticePipRenderer.cs   # draws the "!" a goblin pops over its head the moment it first notices a player

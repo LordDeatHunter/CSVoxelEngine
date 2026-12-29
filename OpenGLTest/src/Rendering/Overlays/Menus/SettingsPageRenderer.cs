@@ -11,7 +11,7 @@ namespace VoxelEngine.Rendering.Overlays.Menus;
 /// <summary>
 /// The settings page the main menu and the pause menu share: a framed panel with the tab strip under the title and
 /// the shown tab's two columns of section cards (<see cref="SettingsLayout"/>), each row its label in the body font,
-/// its control (a sliding switch, a slider track with an amber fill and a knob, the option arrows either side of the
+/// its control (a sliding switch, a slider track with a polished fill and a knob, the option arrows either side of the
 /// value, or a button) and its value, then BACK. A disabled options row is grayed, with the reason in its value column. Built by <see cref="MenuRenderer"/>; render thread only.
 /// </summary>
 internal sealed class SettingsPageRenderer(UIRenderer ui)
@@ -23,7 +23,7 @@ internal sealed class SettingsPageRenderer(UIRenderer ui)
         ui.Bevel.Heading("SETTINGS", screen.X * 0.5f, SettingsLayout.TitleTop(screen), HeaderIcons.Settings);
 
         for (var tab = 0; tab < SettingsRows.Tabs.Length; tab++)
-            ui.Bevel.Chip(SettingsLayout.TabRect(tab, screen), SettingsRows.Tabs[tab].Name.ToUpperInvariant(), tab == view.Tab);
+            ui.Bevel.Tab(SettingsLayout.TabRect(tab, screen), SettingsRows.Tabs[tab].Name.ToUpperInvariant(), tab == view.Tab);
 
         foreach (var column in SettingsRows.Tabs[view.Tab].Columns)
         foreach (var section in column)
@@ -50,7 +50,7 @@ internal sealed class SettingsPageRenderer(UIRenderer ui)
             prompt.CanRestart ? RestartPrompt.LaterLabel : RestartPrompt.OkLabel, true, SlotBorderColor);
     }
 
-    // A section's card: its name in stencil paint over its rows
+    // A section's card: its name in the look's paint over its rows
     private void DrawSection(string section, SettingsMenuView view, Vector2 screen)
     {
         var card = SettingsLayout.SectionRect(section, screen);
@@ -69,7 +69,7 @@ internal sealed class SettingsPageRenderer(UIRenderer ui)
         var rect = SettingsLayout.RowRect(row, screen);
         var disabled = (def as OptionsRow)?.Disabled?.Invoke();
         if (disabled == null && ui.IsHovered(rect.Center, rect.Size))
-            ui.DrawRect(rect.Center, rect.Size, new Rgba(255, 255, 255, 14));
+            ui.DrawRect(rect.Center, rect.Size, HoverBackground);
         var label = ui.FitLine(def.Label, ui.CountScale, SettingsLayout.LabelWidth);
         ui.DrawTextCenteredY(label.Text, SettingsLayout.LabelLeft(row, screen), rect.Center.Y, label.Scale,
             disabled == null ? Rgba.White : TextDim);
@@ -108,14 +108,14 @@ internal sealed class SettingsPageRenderer(UIRenderer ui)
     // A switch: a sunken track with a raised knob, at the left while off and the right (gold) while on
     private void DrawSwitch(UiRect track, bool on)
     {
-        ui.Bevel.Draw(track, on ? Bevels.ChipOn with { Light = new Rgba(84, 60, 20), Dark = new Rgba(246, 208, 118) }
+        ui.Bevel.Draw(track, on ? Bevels.ChipOn with { Light = Bevels.ChipOn.Dark, Dark = Bevels.ChipOn.Light }
             : Bevels.Inset);
         var knob = new Vector2(track.Size.Y - 4f);
         var x = on ? track.Right - 2f - knob.X * 0.5f : track.Left + 2f + knob.X * 0.5f;
         ui.Bevel.Draw(new UiRect(new Vector2(x, track.Center.Y), knob), Bevels.Chip);
     }
 
-    // A slider: the sunken track, its amber fill up to the value and a knob there (white while dragged)
+    // A slider: the sunken track, its polished fill up to the value and a knob there (white while dragged)
     private void DrawSlider(int row, Vector2 screen, SliderRow def, bool active)
     {
         var fraction = MathUtils.Clamp01((def.Get() - def.Min) / (def.Max - def.Min));

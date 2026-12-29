@@ -492,7 +492,7 @@ internal sealed class HudRenderer : IDisposable
             width = MathF.Max(width, _ui.TextWidth(name, _ui.CountScale) + 40f);
         var height = lineHeight * (names.Count + 1) + 24f;
         var center = new Vector2(_ui.ScreenSize.X * 0.5f, _ui.ScreenSize.Y * 0.28f);
-        _ui.Bevel.Panel(new UiRect(center, new Vector2(width, height)));
+        _ui.Bevel.SlimPanel(new UiRect(center, new Vector2(width, height)));
 
         var top = center.Y - height * 0.5f + 14f;
         using (_ui.UseFont(UiFont.Display))
@@ -532,8 +532,8 @@ internal sealed class HudRenderer : IDisposable
 
         var lineHeight = TextSize.Body + 6f;
         var layout = TooltipLayout.Compute(wrapped, anchor, _ui.ScreenSize, TooltipMaxTextWidth, TooltipMaxLines, lineHeight, Measure, barFraction.HasValue ? lineHeight : 0f);
-        _ui.Bevel.Draw(layout.Box, Bevels.PanelOpaque with { Chamfer = 1 });
-        // The rarity chrome glows over the bevel's own rim
+        _ui.Bevel.Draw(layout.Box, Bevels.Tooltip);
+        // The rarity chrome glows over the box's own rim
         var style = RarityStyle.Of(rarity);
         if (style.HasChrome)
             _ui.Chrome.DrawTooltip(layout.Box.Center, layout.Box.Size, style, time);
@@ -543,7 +543,7 @@ internal sealed class HudRenderer : IDisposable
         {
             var width = layout.Box.Size.X - pad * 2f;
             var y = layout.Box.Bottom - pad - 4f;
-            _ui.DrawRect(new Vector2(layout.Box.Center.X, y), new Vector2(width, 5f), SlotBorderColor);
+            _ui.DrawRect(new Vector2(layout.Box.Center.X, y), new Vector2(width, 5f), Bevels.Inset.Outline);
             if (fuel > 0f) _ui.DrawRect(new Vector2(layout.Box.Left + pad + width * fuel * .5f, y), new Vector2(width * fuel, 5f), AccentAmber);
         }
         for (var i = 0; i < layout.Lines.Count; i++)
@@ -566,14 +566,13 @@ internal sealed class HudRenderer : IDisposable
 
         var heartsTop = HotbarLayout.Top(_ui.ScreenSize) - HeartGap - HeartDrawHeight;
         var top = heartsTop - HotbarNameGap - TextSize.Body - ToastRowGap;
-        // A small bevel card behind the line, so it reads over any scene; the whole card fades through the overlay alpha
+        // A small plate behind the line, so it reads over any scene; the whole card fades through the overlay alpha
         using var _ = _ui.UseFont(UiFont.Body);
         _ui.SetOverlay(Vector2.Zero, a);
         var line = _ui.FitLine(text, _ui.CountScale, _ui.ScreenSize.X - 4f * UiTheme.Space.Lg);
         var width = _ui.TextWidth(line.Text, line.Scale);
         var center = new Vector2(_ui.ScreenSize.X * 0.5f, top + TextSize.Body * 0.5f);
-        _ui.Bevel.Draw(new UiRect(center, new Vector2(width + UiTheme.Space.Lg * 2f, TextSize.Body + UiTheme.Space.Md * 1.5f)),
-            Bevels.Panel with { Chamfer = 1 });
+        _ui.Bevel.Plate(new UiRect(center, new Vector2(width + UiTheme.Space.Lg * 2f, TextSize.Body + UiTheme.Space.Md * 1.5f)));
         _ui.DrawTextMiddle(line.Text, center, line.Scale, Rgba.White);
         _ui.ClearOverlay();
     }
@@ -603,7 +602,7 @@ internal sealed class HudRenderer : IDisposable
                 bottom - rowHeight * 0.5f - (feed.Count - 1 - i) * (rowHeight + UiTheme.Space.Sm));
             // Each row fades as a whole through the overlay alpha
             _ui.SetOverlay(Vector2.Zero, a);
-            _ui.Bevel.Draw(new UiRect(center, new Vector2(width, rowHeight)), Bevels.Panel with { Chamfer = 1 });
+            _ui.Bevel.Plate(new UiRect(center, new Vector2(width, rowHeight)));
             var left = center.X - width * 0.5f + UiTheme.Space.Lg;
             _ui.DrawIdIcon(new Vector2(left + iconSize * 0.5f, center.Y), iconSize, row.Id, headingDegrees, timeSeconds);
             _ui.DrawTextCenteredY(text, left + iconSize + UiTheme.Space.Sm, center.Y, _ui.CountScale, Rgba.White);
@@ -721,7 +720,7 @@ internal sealed class HudRenderer : IDisposable
             var center = HotbarLayout.SlotCenter(i, screen);
             var selected = i == inventory.SelectedIndex;
 
-            _ui.Bevel.Draw(new UiRect(center, slotSize), selected ? SelectedSlot : HotbarSlot);
+            _ui.Bevel.Slot(new UiRect(center, slotSize), selected);
             // A broken tool's slot flashes: a bright panel fading out (HotbarPickupPop.FlashAt)
             var flash = i < Inventory.SlotCount ? pops?.FlashAt(i) ?? 0f : 0f;
             if (flash > 0f)
@@ -814,17 +813,6 @@ internal sealed class HudRenderer : IDisposable
 
     internal static readonly Rgba AmmoColor = new(120, 220, 255, 255);
     internal static readonly Rgba AmmoEmptyColor = new(235, 80, 70, 255);
-
-    // A hotbar slot: sunken and see-through; the selected one lighter, rimmed in amber
-    private static readonly BevelStyle HotbarSlot = Bevels.Inset with
-    {
-        FillTop = new Rgba(14, 13, 18, 150), FillBottom = new Rgba(24, 22, 28, 150),
-    };
-    private static readonly BevelStyle SelectedSlot = Bevels.Inset with
-    {
-        FillTop = new Rgba(70, 62, 50, 190), FillBottom = new Rgba(48, 42, 36, 190), Outline = AccentAmber,
-        Light = new Rgba(30, 24, 18), Dark = new Rgba(246, 208, 118),
-    };
 
     // The two-handed mark, the dimming over a disabled offhand slot and the faded held item drawn over it
     private const string TwoHandedMark = "2H";

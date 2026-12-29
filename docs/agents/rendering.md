@@ -775,22 +775,31 @@ offsets, wrapped at the noise period so they stay small, the pulse, the phase); 
 and has no C# port of its fragment. A `LiquidBarStyle` is a bar's colors and breath: `HudRenderer` holds the mana,
 stamina and exhausted-stamina ones. `visual-examples/stamina.json` (`VOXEL_TIME=147`).
 
-**Pixel bevel.** Every panel, button, chip, field and scrollbar is a pixel-bevel box: `ui-fragment.glsl`'s `uBevel`
-mode (`uBevelBox` size, pixel size and chamfer; `uBevelShape` outline and band widths; five colors) with the same
-0..1 unit-square `fTexCoord` as the chrome. The box is cut into art pixels of `Bevel.PixelSize` canvas units counted in
-from each edge, so a dark outline, a light band along the top and left, a dark band along the bottom and right and the
-fill's vertical gradient stay crisp and symmetric at any size; a corner's distance is the sum of its two edges' (an L1
-staircase), which cuts the corners by `Chamfer` pixels and steps the rings around them. A sunken box (a slot, a
-field) is the same with its band colors swapped. The look is a machine's control plate: blued iron panels, verdigris enamel buttons and amber
-lamp glass for a chip that is on; the boxes stay clean (no rivets, chips or other corner decoration). Headings and resting labels are lettered in stencil `Paint`; amber (`AccentAmber`)
-means lit: a hovered or held button's label, a chip that is on (lettered in `LampInk`), a focused field, a picked
-row. The main menu's title is stamped into a steel `Nameplate`. `BevelRenderer` (`Ui.Bevel`) draws one quad per box and sets `uBevel`
-back to 0 right after, like the chrome; it composes the widgets: a raised box draws `Bevels.Shadow` offset down and
-right first, a button eases toward `Bevels.ButtonHover` over `UiConfig.HoverEaseSeconds` (`HoverTweens`, keyed by the
-button's rect) and draws `ButtonPressed` sunk by `UiConfig.PressDepth` while the left button is held over it
-(`UIRenderer.PointerDown`), its label lighting amber with the hover's ease, and an accent (amber picked, green
-confirm, red delete) colors its top-left band and tints
-its face. The other shared widgets are a dialog (a dim over the screen and an opaque panel), a sunken tile (a rune, a
+**The look: sprite pieces and pixel bevels.** What the UI is made of is one record, `UiLook` (`UI/Look/`): a sprite sheet and the
+palette and `BevelStyle`s of everything drawn without a sprite. `UiTheme.Look` is the one in use (`UiLook.Bronze`, cast bronze)
+and `UiTheme` hands its colors to every screen; the signal colors (`AccentAmber`, `ReadyGreen`, `DangerRed`) are the theme's own.
+A new look is a new sheet with the same pieces at the same places (`SkinSheet`; `tools/generate-ui-look-art.py` draws
+`assets/textures/ui/looks/bronze.png`) and a new `UiLook`. Both kinds of box are one quad of the ui program over the same 0..1
+unit-square `fTexCoord` as the chrome, and both set `uBevel` back to 0 right after.
+A **piece** (`uBevel` 2, `SkinRenderer`: `uSkinSlice`, `uSkinFrom`, `uSkinAccent`) is a nine-slice of the sheet: art pixels of
+`Bevel.PixelSize` canvas units are counted in from the nearer edge inside a corner and repeat between the corners, so no pixel is
+ever stretched; two pieces of one size blend (a plate lighting up) and an accent colors the rim and tints the face. The pieces are the big
+frame with its corner bosses (`Bevel.Panel`, `DrawPanelFrame`; it reaches `SkinSheet.FrameOutset` out of the panel's box and its bosses
+`FrameRoom` further, so neighboring panels keep that much apart, and a wide one carries two sprues), the slim frame of popups, notices, the
+square minimap and DevStudio's panels (`SlimPanel`), the plates (rest, hover, polished, pressed, and the empty mold of a disabled button)
+and the item slot.
+**One outline per slot** (the user's rule): a slot is a dark well in one thin edge, on the bare background, with no rail or frame around the
+hotbar or the offhand; the selected slot's stronger edge takes the thin one's place. A marked field, tile or equipment slot is
+`BevelStyle.Ringed`, which drops the box's own edge lines, so there is never a border inside a border.
+A **bevel** (`uBevel` 1, `BevelRenderer`: `uBevelBox` size, pixel size and chamfer; `uBevelShape` outline and band widths; five
+colors) is a card, well, field, tooltip, knob or bar: a dark outline, a light band along the top and left, a dark band along the bottom
+and right and the fill's vertical gradient, crisp at any size; a corner's distance is the sum of its two edges' (an L1 staircase), which
+cuts the corners by `Chamfer` pixels. A sunken box is the same with its band colors swapped.
+`BevelRenderer` (`Ui.Bevel`) composes the widgets from both. What is picked (a tab, a page button, a toggle that is on: `Tab`, `Chip`) is a
+polished plate lettered in `PlateInk`; an unpicked tab is bare lettering. A button eases toward its hover plate over
+`UiConfig.HoverEaseSeconds` (`HoverTweens`, keyed by the button's rect) and sinks by `UiConfig.PressDepth` while the left button is held
+over it (`UIRenderer.PointerDown`); its accent (green confirm, red delete, amber to stand out) colors the rim. List rows have no box: a
+`RowRule` line under each, a fill and a bright top line under the pointer or when picked, and an accent bar only for a status. The other shared widgets are a dialog (a dim over the screen and a panel), a sunken tile (a rune, a
 study item, a recipe card) outlined in an accent when picked and lit under the pointer, a slider (`Slider`: a sunken
 track, an amber fill and a knob, shared by the settings page and DevStudio), a bare scrollbar for a list that scrolls by
 whole rows (`Scrollbar`), and a toggle whose face fills

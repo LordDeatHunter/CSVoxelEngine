@@ -13,7 +13,6 @@ namespace VoxelEngine.Rendering.Overlays;
 internal static class DropdownRenderer
 {
     private const float TextPad = 8f;
-    private static readonly Rgba ListFill = Rgba.Gray(0.06f);
 
     /// <param name="selected">The chosen option, or -1 for none.</param>
     /// <param name="pointer">The pointer, for the hover look, or null.</param>
@@ -23,8 +22,7 @@ internal static class DropdownRenderer
     {
         var box = dropdown.Box;
         var hovered = enabled && pointer is { } p && box.Contains(p);
-        ui.DrawRect(box.Center, box.Size, hovered || dropdown.IsOpen ? HoverBackground : SlotBackground);
-        ui.DrawBorder(box.Center, box.Size, Border.Standard, dropdown.IsOpen ? SelectedBorderColor : SlotBorderColor);
+        ui.Bevel.Draw(box, dropdown.IsOpen ? Bevels.InsetFocused : hovered ? Bevels.InsetHover : Bevels.Inset);
         var label = selected >= 0 && selected < dropdown.Options.Count ? dropdown.Options[selected] : "";
         var arrowWidth = ui.TextWidth("v", scale);
         // A label wider than the room left of the marker shrinks to fit rather than running into it
@@ -34,15 +32,14 @@ internal static class DropdownRenderer
         if (!dropdown.IsOpen) return;
 
         var list = dropdown.ListRect;
-        ui.DrawRect(list.Center, list.Size, ListFill);
+        ui.Bevel.Draw(list, Bevels.InsetFocused);
         for (var i = 0; i < dropdown.Options.Count; i++)
         {
             var row = dropdown.OptionRect(i);
-            if (pointer is { } q && row.Contains(q)) ui.DrawRect(row.Center, row.Size, ButtonHover);
+            if (pointer is { } q && row.Contains(q)) ui.DrawRect(row.Center, row.Size, HoverBackground);
             ui.DrawTextCenteredY(dropdown.Options[i], row.Left + TextPad, row.Center.Y,
                 Fitted(ui, dropdown.Options[i], scale, row.Size.X - TextPad * 2f), i == selected ? AccentAmber : Rgba.White);
         }
-        ui.DrawBorder(list.Center, list.Size, Border.Standard, SelectedBorderColor);
     }
 
     // The scale that fits text into room: the given one, or smaller for a label too wide

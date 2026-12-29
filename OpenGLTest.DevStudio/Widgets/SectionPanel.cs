@@ -116,9 +116,8 @@ internal sealed class SectionPanel
     {
         var tab = _sections.Tab;
         var bottom = ui.ScreenSize.Y - DevStudioUi.Pad;
-        // Over the quest canvas nothing may show through a panel
         ui.DrawPanelFrame(UiRect.FromTopLeft(new Vector2(DevStudioUi.Pad),
-            new Vector2(DevStudioUi.PanelWidth, bottom - DevStudioUi.Pad)), tab == StudioTab.Quests);
+            new Vector2(DevStudioUi.PanelWidth, bottom - DevStudioUi.Pad)), slim: true);
 
         if (_searched != ShownList)
         {

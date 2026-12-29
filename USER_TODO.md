@@ -994,6 +994,11 @@ Paths are under `OpenGLTest/assets/textures/ui/`. The quest book's are made by `
 map's by their own generators named below: replace the PNGs and remove that generator in the same change, or a re-run puts
 the placeholders back (`--check` compares).
 
+- [ ] **UI look sheet** — `looks/bronze.png` (272x272: the big cast frame with its corner bosses, the slim frame, the item
+  slot and the selected one, the sprue stub, four button plates and the empty mold) from `tools/generate-ui-look-art.py`.
+  Drawn at two canvas units a pixel. Keep every piece at its place and size (`UI/Look/SkinSheet.cs`), the runs between the
+  corners seamless and the slot to one thin edge; then delete the generator.
+
 - [ ] **Volcano map icon** — `map/volcano.png` (32x32, a basalt cone with a glowing crater, a lava run and a smoke
   plume, 12 colors), the pin a volcano map marks. Drawn at half size on the
   minimap, so keep it bold and unlike the gray tower; then delete the generator (with the item sprite above).

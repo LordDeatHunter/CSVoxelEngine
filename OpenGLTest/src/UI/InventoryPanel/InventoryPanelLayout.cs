@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Rendering.Overlays;
+using VoxelEngine.UI.Look;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.UI.Widgets;
 
@@ -25,11 +26,13 @@ public static class InventoryPanelLayout
 {
     public const float PanelLeft = 40f;
     public const float PanelTop = 80f;
-    public const float PanelGap = 16f;
+    /// <summary>The gap to the side panel: both cast frames and their bosses stand in it.</summary>
+    public const float PanelGap = 2f * (SkinSheet.FrameOutset + SkinSheet.FrameRoom) - 8f;
     public const float PanelRightMargin = 24f;
     public const float PanelWidthMin = 560f;
     public const float PanelWidthMax = 760f;
-    public const float PanelPad = 10f;
+    /// <summary>The panel's room inside its frame, which holds the scrollbar at the right.</summary>
+    public const float PanelPad = 22f;
     /// <summary>The title row over the filter chips.</summary>
     public const float TitleHeight = 40f;
     public const float FilterHeight = 56f;
@@ -59,13 +62,16 @@ public static class InventoryPanelLayout
     /// <summary>Rows one mouse-wheel notch scrolls by.</summary>
     public const int WheelStepRows = 3;
 
+    // From the panel's box down to the slots: the frame's outer part with its bosses, and a little air
+    private const float HotbarGap = SkinSheet.FrameOutset + SkinSheet.FrameRoom + UiTheme.Space.Xs;
+
     public static float PanelWidth(Vector2 screen) =>
         Math.Clamp((screen.X - PanelLeft - PanelGap - PanelRightMargin) * 0.58f,
             PanelWidthMin, PanelWidthMax);
 
     /// <summary>Panel height: from <see cref="PanelTop"/> down to a gap above the hotbar.</summary>
     public static float PanelHeight(Vector2 screen) =>
-        Math.Max(RowHeight * 2f, HotbarLayout.Top(screen) - 14f - PanelTop);
+        Math.Max(RowHeight * 2f, HotbarLayout.Top(screen) - HotbarGap - PanelTop);
 
     /// <summary>The STACK TO NEARBY CHESTS button at the title row's right.</summary>
     public static UiRect StackButton(Vector2 screen) =>
@@ -209,15 +215,16 @@ public static class InventoryPanelLayout
 
     /// <summary>
     /// Whether a canvas point is over the [E] panel's own area: the list panel, or the side panel beside it (crafting or
-    /// equipment). The chest card is judged by its own layout.
+    /// equipment), frames included. The chest card is judged by its own layout.
     /// </summary>
     public static bool IsOverInventory(Vector2 point, Vector2 screen) =>
-        (point.X >= PanelLeft && point.X <= PanelLeft + PanelWidth(screen)
-         && point.Y >= PanelTop && point.Y <= PanelTop + PanelHeight(screen))
-        || SidePanelLayout.Panel(screen).Contains(point);
+        UiRect.FromTopLeft(new Vector2(PanelLeft, PanelTop), new Vector2(PanelWidth(screen), PanelHeight(screen)))
+            .Inset(-SkinSheet.FrameOutset).Contains(point)
+        || SidePanelLayout.Panel(screen).Inset(-SkinSheet.FrameOutset).Contains(point);
 
-    /// <summary>The track runs down the middle of the panel's right padding.</summary>
-    public static float TrackCenterX(Vector2 screen) => PanelLeft + PanelWidth(screen) - PanelPad * 0.5f;
+    /// <summary>The track runs down the middle of the room between the list and the frame.</summary>
+    public static float TrackCenterX(Vector2 screen) =>
+        PanelLeft + PanelWidth(screen) - (PanelPad + SkinSheet.FrameInset) * 0.5f;
 
     public static float ScrollbarHitLeft(Vector2 screen) =>
         TrackCenterX(screen) - ScrollbarWidth * 0.5f - ScrollbarHitPad;

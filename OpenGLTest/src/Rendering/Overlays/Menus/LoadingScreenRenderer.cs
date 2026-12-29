@@ -95,7 +95,7 @@ internal sealed class LoadingScreenRenderer : IDisposable
                 {
                     var fill = UiRect.FromTopLeft(new Vector2(bar.Left + 4f, bar.Top + 4f),
                         new Vector2((bar.Size.X - 8f) * progress, bar.Size.Y - 8f));
-                    _ui.Bevel.Draw(fill, BevelStyle.Gradient(new Rgba(246, 208, 118), new Rgba(176, 128, 44)));
+                    _ui.Bevel.Draw(fill, Bevels.Fill);
                 }
                 _ui.DrawTextCentered(PercentText(progress), screen.X * 0.5f,
                     LoadingScreenLayout.PercentTop(screen), _ui.CountScale, Rgba.White);

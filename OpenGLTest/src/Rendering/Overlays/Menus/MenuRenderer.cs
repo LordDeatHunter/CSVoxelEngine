@@ -198,7 +198,7 @@ internal sealed class MenuRenderer : IDisposable
         }
     }
 
-    // The big title, stamped into a steel nameplate, over a card of the main buttons
+    // The big title in cast letters in a frame of its own, over a panel of the main buttons
     private void DrawMainPage(Vector2 screen)
     {
         const string name = "CSVOXELENGINE";
@@ -207,11 +207,11 @@ internal sealed class MenuRenderer : IDisposable
         var size = new Vector2(_ui.TextWidth(name, scale), TextSize.Head * 1.6f);
         var plate = new UiRect(new Vector2(screen.X * 0.5f, title + size.Y * 0.5f),
             size + new Vector2(2f * TitlePlatePad.X, 2f * TitlePlatePad.Y));
-        _ui.Bevel.Raised(plate, Bevels.Nameplate);
-        // Pressed in: the letters dark, a lit lip along their lower right where the cut catches the light
-        var lip = Bevel.PixelSize;
-        _ui.DrawTextCentered(name, screen.X * 0.5f + lip, title + lip, scale, Bevels.Nameplate.Light);
-        _ui.DrawTextCentered(name, screen.X * 0.5f, title, scale, StampInk);
+        _ui.Bevel.Panel(plate);
+        // Cast letters: a dark side under a polished face
+        var depth = 2f * Bevel.PixelSize;
+        _ui.DrawTextCentered(name, screen.X * 0.5f + depth, title + depth, scale, Bevels.Chip.Dark);
+        _ui.DrawTextCentered(name, screen.X * 0.5f, title, scale, Bevels.ChipOn.FillBottom);
         _ui.Bevel.Panel(MainMenuLayout.MainCard(screen));
         for (var i = 0; i < MainMenuLayout.Labels.Main.Length; i++)
             DrawButton(MainMenuLayout.MainButtonCenter(screen, i), PauseMenuLayout.ButtonSize, MainMenuLayout.Labels.Main[i]);
@@ -299,7 +299,7 @@ internal sealed class MenuRenderer : IDisposable
             MainMenuLayout.Labels.SaveName);
     }
 
-    // The host page: the worlds with a HOST button each, then the PORT field, the UPnP toggle (amber while on),
+    // The host page: the worlds with a HOST button each, then the PORT field, the UPnP toggle (polished while on),
     // NEW WORLD and BACK across the bottom.
     private void DrawHostPage(MainMenuView view, Vector2 screen, float time)
     {
@@ -312,8 +312,8 @@ internal sealed class MenuRenderer : IDisposable
         _ui.DrawInputField(portCenter, MainMenuLayout.PortFieldSize, view.Port, view.Focus == MenuField.Port,
             ServerAddress.DefaultPort.ToString(), time);
         var labels = MainMenuLayout.Labels.HostBar;
-        DrawButton(MainMenuLayout.QuadButtonCenter(screen, 1), MainMenuLayout.QuadButtonSize,
-            view.Upnp ? labels[0] : labels[1], view.Upnp ? AccentAmber : null);
+        _ui.Bevel.Chip(new UiRect(MainMenuLayout.QuadButtonCenter(screen, 1), MainMenuLayout.QuadButtonSize),
+            view.Upnp ? labels[0] : labels[1], view.Upnp);
         DrawButton(MainMenuLayout.QuadButtonCenter(screen, 2), MainMenuLayout.QuadButtonSize, labels[2]);
         DrawButton(MainMenuLayout.QuadButtonCenter(screen, 3), MainMenuLayout.QuadButtonSize, labels[3]);
     }
@@ -354,7 +354,7 @@ internal sealed class MenuRenderer : IDisposable
                     var row = UiRect.FromTopLeft(new Vector2(list.Left, rowTop),
                         new Vector2(list.Size.X, MainMenuLayout.RowHeight));
                     if (_ui.IsHovered(row.Center, row.Size) && list.Contains(_ui.Pointer!.Value))
-                        _ui.DrawRect(row.Center, row.Size, RowHover);
+                        _ui.DrawRect(row.Center, row.Size, HoverBackground);
                     if (i > 0)
                         _ui.DrawRect(new Vector2(list.Center.X, rowTop),
                             new Vector2(list.Size.X - 2f * MainMenuLayout.RowPad, 1.5f), RowRule);
@@ -366,20 +366,14 @@ internal sealed class MenuRenderer : IDisposable
                 _gl.Disable(EnableCap.ScissorTest);
             }
             _ui.Bevel.Scroll(list, MainMenuLayout.ScrollTrack(screen), MainMenuLayout.ContentHeight(count),
-                list.Size.Y, offset, ListWellColor);
+                list.Size.Y, offset, Bevels.Inset.FillBottom);
         }
 
         DrawNotice(view, screen);
     }
 
-    // A row lit under the pointer, the rule between two rows, and the well's fill the edge fades blend toward
-    // The nameplate's room around the main title, each side, and the stamped letters' shadowed floor
+    // The room around the main title, each side
     private static readonly Vector2 TitlePlatePad = new(28f, 18f);
-    private static readonly Rgba StampInk = new(24, 27, 29);
-
-    private static readonly Rgba RowHover = new(255, 255, 255, 16);
-    private static readonly Rgba RowRule = new(255, 255, 255, 24);
-    private static readonly Rgba ListWellColor = new(14, 16, 17, 230);
 
     // A list row's name, cut to the name column (the row it names is the full text's place), over its dim detail line
     private void DrawRowText(string name, string detail, Vector2 screen, float rowTop, int buttons)

@@ -57,6 +57,8 @@ public static class MapConfig
     public const float MinimapSize = 200f;
     public const float MinimapMargin = 14f;
     public const float MinimapFrame = 3f;
+    /// <summary>How far the minimap's cast rim reaches out of its box, into the margin.</summary>
+    public const float MinimapRim = 13f;
     // Canvas units per block: 200 units show 100 blocks across
     public const float MinimapScale = 2f;
 
