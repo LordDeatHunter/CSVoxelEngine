@@ -327,6 +327,11 @@ uniform float uWaterGlitterDensity;
 uniform float uWaterGlitterTilt;
 uniform float uWaterGlitterRate;
 uniform vec2 uWaterGlitterFade;
+// The sun mirrored in a fluid (SunOnFluid, SurfaceShadingConfig.FluidSun*): its brightness as a multiple of the direct sun (0,
+// the default, switches it off) and the mirrored disc's angular radius in radians
+uniform vec2 uFluidSun;
+// How steep the fine ripples that break it up are: water, oil
+uniform vec2 uFluidSunRipple;
 // Splash ripples (RippleField packs them, RippleWave is the twin of their shape): the wave packets
 // spreading from where bodies crossed the surface this frame, nearest the eye first. Shape = center
 // x, surface y, center z, leading edge radius in blocks; wave = peak slope, wavelength in blocks,
@@ -1421,6 +1426,33 @@ float OreGlint(vec3 wp, vec3 N, vec3 T, vec3 B, vec2 uv, float layer, float t) {
     return glint;
 }
 
+// The slope of the fine ripples a fluid's mirrored sun breaks on: crossed waves about a third of a block to three blocks long,
+// bent by each other so they never line up into a grid. Shading only: nothing else of the surface moves with them.
+vec2 SunRippleSlope(vec2 p, float t) {
+    p += 0.35 * vec2(sin(p.y * 1.3 + t * 0.40), sin(p.x * 1.1 - t * 0.35));
+    vec2 g = 0.45 * cos(dot(p, vec2(1.9, 0.9)) + t * 0.9) * vec2(0.90, 0.43);
+    g += 0.45 * cos(dot(p, vec2(-1.6, 3.1)) + t * 1.2) * vec2(-0.46, 0.89);
+    g += 0.35 * cos(dot(p, vec2(5.2, -3.4)) - t * 1.6) * vec2(0.84, -0.55);
+    g += 0.25 * cos(dot(p, vec2(6.1, 7.4)) + t * 2.1) * vec2(0.64, 0.77);
+    return g;
+}
+
+// The sun as a glossy fluid mirrors it: a small disc with a crisp edge, broken into bright shards by the ripples.
+// A wide soft lobe instead smears over a whole pool, whose swell is far longer than the pool, and reads as a matte
+// surface. Far off, where a pixel covers more of the ripples' slope than the disc is wide, the edge softens and the light
+// thins with it, so the shards melt into a path instead of shimmering. 0..1, before the caller's gates.
+float SunOnFluid(vec3 n, vec3 V, vec3 pos, float ripple, float t) {
+    if (uFluidSun.x <= 0.0 || uSunDir.y <= 0.0) return 0.0;
+    vec2 g = n.y > 0.5 ? SunRippleSlope(pos.xz, t) * ripple : vec2(0.0);
+    vec3 R = reflect(-V, normalize(n - vec3(g.x, 0.0, g.y)));
+    float off = sqrt(max(2.0 - 2.0 * dot(R, uSunDir), 0.0));
+    float pixel = distance(uCameraPos, pos) * uInvViewport.y * 1.2 / max(V.y, 0.15);
+    float radius = uFluidSun.y;
+    float soft = max(radius * 0.2, pixel * ripple * 8.0);
+    float disc = 1.0 - smoothstep(max(radius - soft, 0.0), radius + soft, off);
+    return disc * min(1.0, 2.0 * radius / (radius + soft));
+}
+
 // Sun glitter on the waves: the water plane is cut into uWaterGlitterCells cells per block, and a
 // uWaterGlitterDensity share of them carries a tiny facet tilted at random up to uWaterGlitterTilt
 // off the wave normal. A facet mirrors the sun while the eye/sun half vector lines up with it, the
@@ -2093,7 +2125,7 @@ void main() {
     } else if (isOil) {
         // Oil: almost opaque and near black, lit like a dark diffuse surface, with a brown edge where it lies thin
         // over its bed. Its calm surface (a slow swell only: no ripples, foam, flow streaks or glitter) shows a
-        // fresnel sheen of the sky, a faint thin-film tint riding slow swirls, a soft sun highlight and the lights
+        // fresnel sheen of the sky, a faint thin-film tint riding slow swirls, the sun's crisp mirror image and the lights
         // near it, so it reads as oil at noon, at dusk and by a torch.
         vec3 geomN = normalize(fNormal);
         vec3 Vo = normalize(uCameraPos - fWorldPos);
@@ -2129,9 +2161,9 @@ void main() {
             vec3 film = 0.5 + 0.5 * cos(6.2832 * (filmPhase + vec3(0.0, 0.33, 0.67)));
             vec3 skyLight = uAmbient * skyO + uSunColor * (uSunIntensity * fSun * shadow * 0.35);
             col += film * skyLight * (uOilSheen * (0.35 + 0.65 * fresO));
-            // A soft sun highlight, never a glitter: the swell is too calm to break it up
-            float ndhO = max(dot(nO, normalize(Vo + uSunDir)), 0.0);
-            col += uSunColor * (uSunIntensity * shadow * fSun * (pow(ndhO, 160.0) * 0.6 + pow(ndhO, 18.0) * 0.03));
+            // Slow, thick ripples: the sun wobbles in them in a few large shards, never a glitter
+            col += uSunColor * (uSunIntensity * shadow * fSun * uFluidSun.x
+                                * SunOnFluid(nO, Vo, fWorldPos, uFluidSunRipple.y, uTime * 0.5));
         }
         col += CatchLights(nO, Vo, fWorldPos, uOilCatchPower) * uOilCatchLight;
     } else if (isWater) {
@@ -2355,11 +2387,10 @@ void main() {
         vec3 fancyCol = mix(mix(refr, refl, F), filmColor, film * (fromBehind ? uWaterFilm.y : 1.0 - 0.6 * F));
 
         vec3 H = normalize(V + uSunDir);
-        float ndh = max(dot(nW, H), 0.0);
         // Sun glitter needs skylight to exist: without the fSun gate it shines through rock.
         // From below the sun is seen refracted through the window (it is in the scene copy),
         // not mirrored off it, so there is no glitter on that side.
-        waterSpec = fromBehind ? 0.0 : (pow(ndh, 300.0) * 0.45 + pow(ndh, 24.0) * 0.05) * shadow * fSun;
+        waterSpec = fromBehind ? 0.0 : uFluidSun.x * SunOnFluid(nW, V, fWorldPos, uFluidSunRipple.x, uTime) * shadow * fSun;
         col = mix(cheap, fancyCol, fancy);
         waterSpec *= fancy;
         col += uSunColor * (waterSpec * uSunIntensity);

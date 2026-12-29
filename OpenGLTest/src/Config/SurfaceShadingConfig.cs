@@ -32,6 +32,15 @@ public static class SurfaceShadingConfig
     public const float OilCatchLightStrength = 0.7f;
     public const float OilCatchLightPower = 64f;
 
+    // --- The sun mirrored in water and oil (test-fragment.glsl, SunOnFluid): a crisp disc that fine ripples
+    // break into shards. FluidSunStrength is its brightness as a multiple of the direct sun, the radius how wide
+    // the disc is in the mirror (well over the real sun's, to be seen); the ripples are how steep the fine
+    // waves are: steeper scatters more, smaller shards over a wider patch ---
+    public const float FluidSunStrength = 1.6f;
+    public const float FluidSunRadiusRadians = 0.04f;
+    public const float WaterSunRipple = 0.09f;
+    public const float OilSunRipple = 0.13f;
+
     // --- Restoring water (the end of test-fragment.glsl's water branch, uRestoring*): water with a milky veil and a light of its
     // own. RestoringMilk is how much of the water behind the veil it hides, RestoringColor (sRGB) the veil and the calm
     // glow, RestoringLight (sRGB) the slow swirls on a pool and the bands running down a fall; RestoringGlow is their
