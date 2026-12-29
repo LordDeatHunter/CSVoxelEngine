@@ -29,6 +29,26 @@ public static class TextureLoader
         return Upload(gl, image.Data, image.Width, image.Height, srgb);
     }
 
+    /// <summary>The same, also telling the picture's size in pixels.</summary>
+    public static uint LoadFromFile(GL gl, string path, out int width, out int height)
+    {
+        using var stream = File.OpenRead(path);
+        var image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
+        (width, height) = (image.Width, image.Height);
+        return Upload(gl, image.Data, width, height);
+    }
+
+    /// <summary>Uploads a photograph-like picture that is drawn at any size: smoothed, where every sprite samples nearest.</summary>
+    public static uint UploadSmooth(GL gl, byte[] rgba, int width, int height)
+    {
+        var texture = Upload(gl, rgba, width, height);
+        gl.BindTexture(TextureTarget.Texture2DArray, texture);
+        gl.TexParameter(TextureTarget.Texture2DArray, TextureParameterName.TextureMinFilter, (int)GLEnum.Linear);
+        gl.TexParameter(TextureTarget.Texture2DArray, TextureParameterName.TextureMagFilter, (int)GLEnum.Linear);
+        gl.BindTexture(TextureTarget.Texture2DArray, 0);
+        return texture;
+    }
+
     /// <summary>Uploads a top-first RGBA buffer as a single-slice array texture, with the same
     /// sampling state every world/UI texture shares (nearest filtering, mipmapped).</summary>
     public static uint Upload(GL gl, byte[] rgba, int width, int height, bool srgb = false) =>

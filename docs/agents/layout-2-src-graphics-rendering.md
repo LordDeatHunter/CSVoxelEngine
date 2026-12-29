@@ -1286,10 +1286,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                    #   picture, and the picture covering, then vanishing tile by tile over, the first playing frames
           LoadingMosaicRenderer.cs # the reveal's draw: copies the loading picture off the frame, then every tile MosaicPattern
                                    #   still shows in one instanced draw (mosaic-*.glsl); built per reveal, released after it
-          MenuBackdropRenderer.cs # the snapshot behind the menus, drifting under a dim: the main menu's (latest world, soft,
-                                  #   or black) and the loading screen's (the loaded world's, clearer, or a plain dark ground)
+          MainPageRenderer.cs  # the main page: the cast name, the stem and its branches, the metal running to the lit entry, the plates
+          MenuBackdropRenderer.cs # the snapshot behind the menus, drifting under a dim: the main menu's (latest world, clear,
+                                  #   or the look's floor) and the loading screen's (the loaded world's, blurred a little, or a plain dark ground)
           MenuRenderer.cs      # the pause menu, the death screen and every main-menu page in the look's frames, with
                                #   their hit-tests; names, details and notices in the body font
+          WorldPictures.cs     # the small snapshot on each world's row: read on a worker, uploaded when ready
           SettingsPageRenderer.cs # the shared settings page: two columns of section cards, switches, sliders, option arrows
         NoticePipRenderer.cs   # draws the "!" a goblin pops over its head the moment it first notices a player
         SelectionPasses.cs     # the mining and placement pop (RenderBlockPop), the selection's face highlight

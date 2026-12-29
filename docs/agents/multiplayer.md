@@ -149,11 +149,11 @@ client `ChunkManager` receives its chunk, column and far LOD without generating 
 edited imported chunk is saved and wins on reload while unsaved chunks still come from the map).
 
 **The main menu** has a MULTIPLAYER button (the main page no longer shares
-`PauseMenuLayout`'s three-button stack; `MainMenuLayout.MainButtonCenter`/`MainTitleTop` own the
+`PauseMenuLayout`'s three-button stack; `MainPageLayout` owns the
 main page). It opens the multiplayer page, which is shaped exactly like the worlds page
 (`MainMenuPage.Multiplayer`): a scrolled list of `ServerStore.List()` (name over address) with
 CONNECT / DELETE per row, ADD SERVER / DIRECT CONNECT / BACK across the bottom, and an empty
-state. Between its title and the list sits the player's **name** (`MainMenuView.PlayerName`, `MainMenuLayout.PlayerNameFieldCenter`)
+state. Between its title and the list sits the player's **name** (`MainMenuView.PlayerName`, `MenuListLayout.NameField`)
 with a SAVE button (Enter in the field saves too): `PlayerNames.Validate` refuses spaces and anything outside 2..16
 printable ASCII characters with a notice, and a legal name is stored as `GameSettings.PlayerName` (a reset keeps it),
 which the client connects and hosts under and the chat shows. A fresh install picks a random `PlayerNames.NewDefault`
@@ -172,7 +172,7 @@ file is treated as empty only after it has been moved aside to `servers.json.bak
 move fails, the list is unavailable and mutations are refused. Missing files and invalid individual
 entries remain tolerated, and a failed last-played touch does not prevent a row connection attempt.
 
-The multiplayer page's bottom row is four slots spanning the panel (`MainMenuLayout.QuadButtonCenter`): ADD SERVER /
+The multiplayer page's bottom row is four slots spanning the panel (`MenuListLayout.Slot`): ADD SERVER /
 DIRECT CONNECT / **HOST** / BACK. HOST opens `MainMenuPage.Host`, the saved worlds again (re-read like the worlds
 page, sharing its scroll) with one HOST button per row, and across the bottom a digits-only PORT field
 (`TextFieldState(digitsOnly: true)`; blank is `ServerAddress.DefaultPort`), a UPNP: ON/OFF toggle, NEW WORLD and BACK.

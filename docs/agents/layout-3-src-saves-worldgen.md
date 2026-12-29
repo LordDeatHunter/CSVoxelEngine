@@ -755,8 +755,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         MosaicGrid.cs          # how many tiles the picture is divided into
         MosaicPiece.cs         # one tile at a moment: its scale and flash
         MenuBackdrop.cs        # GL-free backdrop motion: the snapshot's drifting cover
-        BackdropImage.cs       # GL-free snapshot work: shrink (box average) for saving, the menu's shrink and blur, the
-                               #   loading screen's lighter blur; an older pre-blurred snapshot passes through
+        BackdropImage.cs       # GL-free snapshot work: shrink (box average) for saving, the cut on a world's row, the loading
+                               #   screen's light blur; an older pre-blurred snapshot passes through
         Character/             # the main menu's character page, GL-free (namespace VoxelEngine.UI.Menus.Character)
           CharacterCategory.cs, CharacterCategories.cs # the tabs in their two rows, and each one's name, slot, options and tiles' look
           CharacterChoice.cs, CharacterChoices.cs # the rows of buttons over the tiles: body type, bust, which eye, two eye colors, the closed eye; the lines about hidden socks and scars
@@ -774,9 +774,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         MainMenu.cs            # main-menu pages, hit kinds, fields, keys, actions (ConnectTarget, HostTarget) and MainMenuView
         MainMenuController.cs  # every main-menu page transition, key rule and WorldStore call, the HOST page's port check
                                #   (TryParsePort) and new-world-then-host (tested)
-        MainMenuLayout.cs      # main-menu geometry + HitAt: the list pages' frame, well and scrollbar, scrolled rows, the
-                               #   player-name row, the form card and its fields, the delete popup, the four bottom slots
-                               #   (QuadButtonCenter), the host page's port field, and every fixed button label (Labels)
+        MainMenuLayout.cs      # the main menu's HitAt for every page, the form card and its fields, the delete popup and every
+                               #   fixed button label (Labels)
+        MainPageLayout.cs      # the main page's geometry: the title's frame, the stem, branches and plates, how far the metal has run
+        MenuListLayout.cs      # the list pages' shared geometry: a panel as tall as its rows, the well, rows (picture, text,
+                               #   buttons), the player-name row, the bottom slots, the port field
         PauseMenu.cs           # pause menu pages, hit kinds, view (HostLines while hosting) and PauseMenuLayout
                                #   (RESUME/SETTINGS/SAVE & QUIT, CLOSE SERVER while hosting; StatusTop; the card around them)
         RespawnPrompt.cs       # GL-free death screen rule (shows after the death plays, one respawn request per death) + DeathScreenLayout

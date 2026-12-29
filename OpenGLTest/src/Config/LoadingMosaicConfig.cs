@@ -29,16 +29,16 @@ public static class LoadingMosaicConfig
     /// <summary>How bright a tile flashes as it starts to go, added to its picture.</summary>
     public const float TileFlash = 0.16f;
 
-    /// <summary>The snapshot's width in pixels as a world keeps it (<c>backdrop.png</c>): sharp enough for the loading
-    /// screen and its tiles; the main menu softens it when it loads it.</summary>
+    /// <summary>The snapshot's width in pixels as a world keeps it (<c>backdrop.png</c>): sharp enough for the main
+    /// menu, the loading screen and its tiles.</summary>
     public const int SnapshotWidth = 960;
 
-    /// <summary>The width the main menu shrinks a snapshot to before blurring it; a snapshot no wider than this is an
-    /// older, already softened one and is shown as it is.</summary>
-    public const int MenuWidth = 480;
+    /// <summary>A snapshot no wider than this is an older one, saved small and already softened.</summary>
+    public const int SoftenedWidth = 480;
 
-    /// <summary>Box-blur radius of the main menu's picture, in its own pixels.</summary>
-    public const int MenuBlurRadius = 3;
+    /// <summary>The width a snapshot is shrunk to for its world's row in the menu: twice the row's picture, for large GUI
+    /// scales.</summary>
+    public const int RowPictureWidth = 224;
 
     /// <summary>Box-blur radius of the loading screen's picture, in its own pixels: a little, so the text stays easy to read.</summary>
     public const int LoadingBlurRadius = 3;

@@ -6,6 +6,9 @@ public static class UiConfig
     /// <summary>How long a button's hover highlight takes to ease fully in or out.</summary>
     public const float HoverEaseSeconds = 0.12f;
 
+    /// <summary>How long the metal takes to run down the main menu's stem to an entry, and to draw back.</summary>
+    public const float MenuPourSeconds = 0.28f;
+
     /// <summary>How long a list's eased scroll takes to cover most (95%) of a jump.</summary>
     public const float ScrollEaseSeconds = 0.16f;
 
