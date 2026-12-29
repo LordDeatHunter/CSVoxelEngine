@@ -231,7 +231,7 @@ tools/                                # asset generators: models, animation clip
   generate-pyramid-map-icon.py        # the pyramid's map mark icon (ui/map/pyramid.png); USER_TODO.md
   generate-swarm-art.py               # the locust and scarab .bbmodels of the called swarms and the plague bow's sprite; USER_TODO.md
   generate-pharaohs-mask.py           # the Pharaoh's Mask: the worn model (models/armor, gold face, striped nemes, cobra, beard; skin
-                                      #   embedded) and its icon from the same ramps; USER_TODO.md; --check
+                                      #   embedded) and its icon from the boss's palette; --check
   generate-cave-mob-models.py         # deterministic shardling, sporeling and magmaborn .bbmodels (humanoid rigs, clips) and
                                       #   palette skins, on the hell script's machinery; listed in USER_TODO.md; --check
   generate-magma-elemental-clips.py   # writes the Magma Elemental's fight clips into its .bbmodel (re-runnable)
@@ -300,7 +300,7 @@ tools/                                # asset generators: models, animation clip
                                       #   clips and locators; writes nothing
   mob_rig_kit.py                      # on top of lowpoly_kit for the humanoid mob generators: ring shapes, mirrored limb parts, a keyframe
                                       #   Clip builder with events, planted-leg IK and the save that also writes the emissive mask; writes nothing
-  desert_undead_art.py                # palettes and painters (bandages, husk, gold) shared by the mummy and pharaoh generators; writes nothing
+  desert_undead_art.py                # palettes and painters for the mummy, pharaoh and wearable mask; writes nothing
   generate-yeti-model.py              # deterministic yeti .bbmodel (three blocks tall, fur slabs, hand and boulder locators, ten clips)
                                       #   and its emissive mask; USER_TODO.md
   generate-mummy-model.py             # deterministic mummy .bbmodel (layered linen and five loose strip bones, one glowing eye, eight clips) and its

@@ -646,8 +646,8 @@ groups. `ArmorMeshes` uploads the meshes and texture on first use per item id. A
 piece. Inventory art is independent. `Equipment.Version` refreshes `PlayerPasses.LocalArmor` before shadows, reflections
 and the main draw. Remote players use the worn ids in `PlayerList` (`RemotePlayer.Armor`).
 The Pharaoh's Mask (`tools/generate-pharaohs-mask.py`) covers the whole head: its hood is closed, its face stands far enough out to
-hold a mustache or whiskers (a long beard hangs out below), its eyes are painted, and all but the lappets, beard and queue ends
-above the shoulders, so the head turns over them.
+hold a mustache or whiskers (a long beard hangs out below). The stepped headdress and painted eyes use the boss's
+lapis, gold, ivory and kohl. Only the lappets, beard and queue extend below the shoulders as the head turns.
 `ArmorLookTests`, `visual-examples/gear-worn.json` and `gear-fur.json`, the yeti fur set alone and
 mixed with other armor in the snow (`VOXEL_TIME=147`), `pharaohs-mask.json` (260, 1494).
 

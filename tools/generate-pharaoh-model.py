@@ -32,10 +32,10 @@ Clip, swing, quad, frame = mob.Clip, mob.swing, mob.quad, mob.frame
 art = mob.load("desert_undead_art")
 props = mob.load("pharaoh_props")
 LINEN, HUSK, GOLD, TURQUOISE, EYE = art.LINEN, art.HUSK, art.GOLD, art.TURQUOISE, art.EYE
-GLOW = art.GLOW + props.GLOW
+GLOW = art.GLOW + props.GLOW + [art.IVORY]
 wraps, husk, gold = art.wraps, art.husk, art.gold
 
-LAPIS = ramp("10152e 1b3163 295397 4988c7")
+LAPIS = art.LAPIS
 CRIMSON = ramp("441724 7d2430 ad3831 e7653e")
 
 CLOTH = ("Apron", "Cloak")
@@ -80,20 +80,19 @@ def collar(t):
     return LAPIS[2 if b % 3 else 1]
 
 
+MASK_EYE = ("222222", "33bbb3", "3b333b", "3kkkkk", "3wiiww", "33bbb2", "344332")
+MASK_INK = {"2": GOLD[2], "3": GOLD[3], "4": GOLD[4], "b": LAPIS[1],
+            "k": LAPIS[0], "w": art.IVORY, "i": art.KOHL}
+
+
 def mask(t):
     """Each side uses its own half of the kohl pattern so the left eye can come away."""
     if t.nz > -0.5:
         return GOLD[1 if t.ny < 0.5 else 3]
     x, y = abs(t.px), t.py
-    if y >= 35.0:
-        return GOLD[2]
-    if y >= 34.0 and x > 0.5:
-        return LAPIS[0] if (y < 34.5) == (x < 1.6) else GOLD[3]
-    if 32.5 <= y < 34.0 and x > 0.5:
-        if 0.95 < x < 2.1 and y >= 33.0:
-            return EYE[2 if x < 1.55 and y > 33.5 else 1]
-        if x < 2.5 or y > 33.5:
-            return LAPIS[0 if y >= 33 else 1]
+    if y >= 32.5:
+        # Six texels from the nose to the temple. Only the ivory catches the wake-up light.
+        return MASK_INK[MASK_EYE[t.y][math.floor(x * 2)]]
     if 31.35 <= y < 31.95 and x < 1.15:
         return GOLD[0]
     if y < 31.35:

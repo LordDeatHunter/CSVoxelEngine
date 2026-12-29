@@ -255,9 +255,6 @@ transparency around the shape.
 - [ ] **Lost Garden mob sounds** — sfxer patches `statue_wake`, `statue_step`, `statue_slam`, `thornling_burst`, `thornling_leap`, `spitter_spit`, `spitter_shut`, `boar_paw`, `moss_boar_bellow` (built on the `dire_boar_ambient` clips), `spore_shoot` and `spore_pop`. Hits and most deaths still use the shared `rock_mob_*`, `brush_*`, `hit_plant`/`break_plant` and `dire_boar_*` groups; the statue's swing and the boar's crash play `swoosh` and `land_stone`. Wanted: a wetter spit and a small shriek for the thornling.
 - [ ] **Player facial hair** — `models/player/beard/*.bbmodel` (embedded skins) and `models/player/beard/stubble.png` (a see-through paint in the body skin's layout), from `tools/generate-player-beards.py`. A replacement is painted in grays (160 is the chosen color), hangs its group `Head` at the player's pivot and what falls below the chin in a group `Beard` at (0, 22.6, -3.6), and leaves the mouth free.
 - [ ] **Rimesteel and centipede worn armor** — `models/armor/rimesteel_{cap,tunic,pants,boots,gloves}.bbmodel` and `models/armor/centipede_{cap,tunic,pants,boots,gloves}.bbmodel` (embedded 128 px skins), from `tools/generate-frost-centipede-armor.py`. A replacement keeps each slot's groups and the player's pivots. Then.
-- [ ] **Pharaoh's Mask** — the worn model `models/armor/pharaohs_mask.bbmodel` (embedded 192 px skin, four texels a unit) and the
-  icon `items/armor/pharaohs_mask.png` (32x32), both from `tools/generate-pharaohs-mask.py`. A replacement keeps the one group `Head` at
-  the player's pivot, the hood closed round the head, and everything but the lappets, the beard and the queue above y 21.6. Then.
 - [ ] **Leather works** — `salt.png`, `salted_hide.png`, `leather.png`, `bark.png`, `blocks/ores/rock_salt.png`.
 - [ ] **Bone** — `bone.png`.
 - [ ] **Duck drops** — `raw_duck.png`, `cooked_duck.png`.
@@ -385,10 +382,7 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator a
 - [ ] **Metal chains** — `items/metals/lead_chain.png`, `bronze_chain.png`, `silver_chain.png`, `iron_chain.png`,
   `steel_chain.png`, `rimesteel_chain.png`, `magmasteel_chain.png` (one shape,
   five shades from each metal's ingot, steel's and rimesteel's from their armor).
-- [ ] **Yeti, mummy and pharaoh finds** — `items/mob_drops/yeti_fur.png` (the hide icon repainted pale), `yeti_claw.png` (the
-  sandworm fang mirrored and repainted), `mummy_wrap.png`, `pharaohs_khopesh.png` (same
-  generator). The khopesh is drawn grip bottom-left, point up, like the swords: a straight shaft, then a broad bronze
-  blade that bulges outward and hooks at the tip, gold on its outer cutting edge.
+- [ ] **Yeti finds** — `items/mob_drops/yeti_fur.png` (the hide icon repainted pale) and `yeti_claw.png` (the sandworm fang mirrored and repainted).
 - [ ] **Frost tiles** — `blocks/ores/frostburn_ore.png` (the stone tile with crystal clusters), `igloo_bricks.png`,
   `igloo_lamp.png`. Opaque and seamless; the igloo tiles keep the snow
   tile's whites, the lamp's flame the frostburn ramp. Their glow masks, `blocks_emissive/igloo_lamp.png` (the flame)
@@ -485,8 +479,6 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator a
   and the small models `models/swarm/locust.bbmodel` and `scarab.bbmodel`, from `tools/generate-swarm-art.py`. Keep the bow's limb
   tips and grip where `plague_bow.json`'s `string` names them; the locust's groups `Body`, `WingR` and `WingL` (hinged at the body,
   facing -Z) and the scarab's `Body` with its feet at y 0.
-- [ ] **Pharaoh's Khopesh, redrawn** — `items/weapons/pharaohs_khopesh.png` is now (after the blade in the pharaoh model's hand), which replaces the khopesh of the
-  loot-sprite generator above; delete it along with that entry.
 
 ### Grappling hook
 

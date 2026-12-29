@@ -13,7 +13,9 @@ ramp, hash2, grid = mob.ramp, mob.hash2, mob.grid
 LINEN = ramp("4c3429 795439 a58154 c7aa74 e8d098 fff0c5")
 HUSK = ramp("191420 362129 593638 825447")
 GOLD = ramp("562521 984221 cf7626 f3b63b ffe58a")
+LAPIS = ramp("10152e 1b3163 295397 4988c7")
 TURQUOISE = ramp("123743 0f706e 37beb0 a0f8dc")
+IVORY, KOHL = ramp("d8ccac 191c3a")
 EYE = ramp("136754 3ef4ae dbffbf")
 GLOW = EYE[1:]
 
