@@ -736,9 +736,6 @@ Generated over shared ramps. Replace with hand-drawn 32x32 art.
   keeps the windows the models crop: a crate side shows columns 2..29 and rows 0..31 (rows 0..7 the lid's edge), the
   ore box rows 16..31, a top columns and rows 2..29 (`models/block/crate.json`, `crate_ajar.json`, `barrel.json`,
   `ore_crate.json`, `ore_crate_low.json`; the models themselves are stand-ins too). Delete the script with the last tile.
-- [ ] **Ore heaps** - `blocks/storage/ore_heap_copper.png`, `_tin`, `_lead`, `_silver`, `_iron`, `_gold`, `_coal`: the raw ore in
-  an ore crate, lumps in the six most used shades of each ore's own chunk
-  sprite (`items/ores/malachite_ore.png` and so on). 32x32, seamless; the heap's boxes crop small windows anywhere in it.
 
 ### Other
 
