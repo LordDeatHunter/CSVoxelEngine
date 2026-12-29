@@ -5,6 +5,7 @@ using Silk.NET.OpenGL;
 using VoxelEngine.Data;
 using VoxelEngine.Graphics;
 using VoxelEngine.Items;
+using VoxelEngine.UI;
 using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.Rendering.Overlays.Widgets;
@@ -35,6 +36,8 @@ internal sealed class IconButtonRenderer : IDisposable
             TextureLoader.LoadFromFile(gl, "assets/textures/ui/icons/pencil.png"),
             TextureLoader.LoadFromFile(gl, "assets/textures/ui/icons/cross.png"),
             TextureLoader.LoadFromFile(gl, "assets/textures/ui/icons/share.png"),
+            TextureLoader.LoadFromFile(gl, "assets/textures/ui/icons/list.png"),
+            TextureLoader.LoadFromFile(gl, "assets/textures/ui/icons/grid.png"),
         ];
     }
 
@@ -47,6 +50,18 @@ internal sealed class IconButtonRenderer : IDisposable
         if (hovered) _tooltip = tooltip;
         _ui.DrawTexture(face.Center, new Vector2(MathF.Round(rect.Size.Y * GlyphShare)), _glyphs[(int)icon],
             hovered ? Rgba.Lerp(color, Rgba.White, 0.5f) : color);
+    }
+
+    /// <summary>One choice of a small switch filling <paramref name="rect"/>: a chip lit while <paramref name="on"/>, its glyph
+    /// lettered like a chip's label. Hovered, it asks for <paramref name="tooltip"/>.</summary>
+    internal void DrawChoice(UiRect rect, ButtonIcon icon, bool on, string tooltip)
+    {
+        // The lit one has nothing to offer the pointer, and the hover's enamel would swallow its dark glyph
+        if (on) _ui.Bevel.Draw(rect, UiTheme.Bevels.ChipOn);
+        else _ui.Bevel.Chip(rect, "", on: false);
+        if (_ui.IsHovered(rect.Center, rect.Size)) _tooltip = tooltip;
+        _ui.DrawTexture(rect.Center, new Vector2(MathF.Round(rect.Size.Y * GlyphShare)), _glyphs[(int)icon],
+            on ? UiTheme.LampInk : UiTheme.Paint);
     }
 
     /// <summary>The tooltip of the button hovered since the last call, beside the pointer and over everything drawn so

@@ -395,9 +395,9 @@ internal sealed class InputEvents
                     var rowCount = searching
                         ? inventoryView.SearchHits(w.Inventory, w.Camera.IsCreative).Count
                         : panelInput.RowCount();
-                    var delta = -wheel.Y * InventoryPanelLayout.WheelStepRows * InventoryPanelLayout.RowHeight;
+                    var delta = -wheel.Y * InventoryPanelLayout.WheelStep(GameSettings.InventoryGrid, canvas);
                     panelInput.EaseListScroll(InventoryPanelLayout.ClampedOffset(
-                        panelInput.ListScroll(searching).Target + delta, rowCount, canvas), searching);
+                        panelInput.ListScroll(searching).Target + delta, InventoryView.ShapeOf(rowCount), canvas), searching);
                 }
                 else if (!panelInput.Chest.IsOpen)
                 {

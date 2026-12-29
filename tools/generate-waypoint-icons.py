@@ -1,7 +1,8 @@
 """Placeholder icons of the waypoints, the compass and the lists' small buttons, all 32x32 with no blends:
 ui/map/waypoint.png (a map pin in grays, tinted with the waypoint's color), ui/map/death.png (a red skull),
 ui/map/spawn.png (a house with a light-blue roof) and, flat white because the UI tints them, ui/icons/pencil.png,
-ui/icons/cross.png and ui/icons/share.png (a speech bubble with an arrow). Light from the top left.
+ui/icons/cross.png, ui/icons/share.png (a speech bubble with an arrow), ui/icons/list.png (three bulleted lines) and
+ui/icons/grid.png (nine squares). Light from the top left.
 
 Deterministic. Run from the repo root: python tools/generate-waypoint-icons.py (--check compares). Replace with
 hand-drawn art, then delete this script (USER_TODO.md).
@@ -175,6 +176,32 @@ def share():
     return img
 
 
+# Three 6 px bands with 3 px between them, shared by both view glyphs
+BANDS = (4, 13, 22)
+
+
+def block(img, x0, y0, width):
+    for y in range(y0, y0 + 6):
+        for x in range(x0, x0 + width):
+            put(img, x, y, WHITE)
+
+
+def list_view():
+    img = blank()
+    for y in BANDS:
+        block(img, 4, y, 6)
+        block(img, 13, y, 15)
+    return img
+
+
+def grid_view():
+    img = blank()
+    for y in BANDS:
+        for x in BANDS:
+            block(img, x, y, 6)
+    return img
+
+
 FILES = {
     "map/waypoint.png": waypoint,
     "map/death.png": death,
@@ -182,6 +209,8 @@ FILES = {
     "icons/pencil.png": pencil,
     "icons/cross.png": cross,
     "icons/share.png": share,
+    "icons/list.png": list_view,
+    "icons/grid.png": grid_view,
 }
 
 
