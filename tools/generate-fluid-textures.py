@@ -2,7 +2,7 @@
 spritesheets of water, restoring water and oil, of the mires (tar, quicksand, deep mud) and of the
 liquids that live in vessels (milk, latex, creosote).
 
-Each sheet is drawn from Worley cells on a torus, so a frame tiles on all four sides, and every
+Each sheet uses periodic waves or cells on a torus, so a frame tiles on all four sides, and every
 motion is a whole number of turns per loop, so the last frame runs into the first. Every pixel is
 one color of a short palette. Each fluid moves its own way:
 
@@ -10,13 +10,15 @@ one color of a short palette. Each fluid moves its own way:
                    sunlight it throws on its bed: two layers of cells that drift through each
                    other, and where their borders meet the net knots and flashes
   restoring water  blossoms: petaled rings that open from slow hearts and run out into each other
-  oil              long, slow, stretched cells with a thin violet and bronze film along their rims
+  oil              dark swells with broken violet, teal and bronze reflections
   tar              ropes of heavy folds, heaved to and fro
   quicksand        grains that creep into a sink and go under, over wet rings that close on it
   deep mud         wet lumps that shift, and domes of gas that swell, burst and settle
   milk             soft curls
   latex            thick lobes with a wet shine
-  creosote         beads that swim together and part
+  creosote         merging beads with glints of amber
+
+Oil, mud and creosote use the Pixel Composer field in arcana-fx-src/vapor.png for surface drift.
 
 Water's alpha is that net (test-fragment.glsl, Caustics), restoring water's how much of the texel
 covers the water's own look (128 nothing, 255 all of it); in a vessel the shader draws either opaque,
@@ -29,11 +31,15 @@ as the other liquids and the mires are. SHEETS holds each sheet's layout, which 
 import argparse
 import importlib.util
 import math
+import sys
 from pathlib import Path
 from random import Random
 
 import numpy as np
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from arcana_fx_kit import grid, looped, tiled  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("lava", Path(__file__).with_name("generate-lava-texture.py"))
 lava = importlib.util.module_from_spec(spec)
@@ -98,11 +104,6 @@ class Waves:
                                 for kx, ky, phase, travel, gain in self.waves)
 
 
-def grid(size):
-    ys, xs = np.mgrid[0:size, 0:size]
-    return xs + 0.5, ys + 0.5
-
-
 def steps(value, edges):
     """Palette indices: how many of the rising edges each value has passed."""
     return np.searchsorted(np.array(edges), value, side="right").astype(np.uint8)
@@ -156,20 +157,41 @@ def restoring_water(size, frames):
         yield picture
 
 
+def surface(turn, size):
+    """Pixel Composer's vapor field, crossfaded in time and across both edges before sampling."""
+    tile = tiled(tiled(looped("vapor", turn), 0), 1)
+    if size == TILE:
+        return tile - 0.5
+    # Interpolate the field, then quantize the finished surface at native resolution.
+    axis = np.arange(size) * TILE / size
+    low = axis.astype(int)
+    high = (low + 1) % TILE
+    weight = axis - low
+    rows = tile[:, low] * (1 - weight) + tile[:, high] * weight
+    return rows[low] * (1 - weight[:, None]) + rows[high] * weight[:, None] - 0.5
+
+
 def oil(size, frames):
     x, y = grid(size)
-    cells = Cells(17, size, round(1.5 * (size / 32) ** 2), (2.0, 4.0), (0.45, 1.0))
-    bend, film = Waves(6, size, 2), Waves(9, size, 3)
+    cells = Cells(17, size, 12, (1.2, 3.2), (0.50, 1.10))
+    bend, film = Waves(6, size, 3, 9), Waves(9, size, 3)
     for frame in range(frames):
         turn = frame / frames
-        bx, by = x + 6.0 * bend.at(y, x, turn), y + 7.0 * bend.at(x, y, turn)
-        who, reach, border, _, dy = cells.look(bx, by, turn)
-        picture = 2 - steps(border, (1.6, 4.6))
-        # The film: a band inside each cell's upper rim that thins out and breaks, violet here and bronze or teal there
-        shine = film.at(x, y, turn)
-        band = (border > 2.0) & (border < 4.6) & (dy < 0.0) & (shine > -0.05)
-        picture[band] = 3 + steps(cells.rank[who] + 0.25 * shine, (0.36, 0.70))[band]
-        yield picture.astype(np.uint8)
+        drift = surface(turn, size)
+        bx = x + 6.0 * bend.at(y, x, turn) + 2.5 * drift.T
+        by = y + 7.0 * bend.at(x, y, turn) + 3.5 * drift
+        height = cells.mounds(bx, by, turn, 3.0) + 2.5 * film.at(y, x, turn)
+        light = lit(height)
+        picture = steps(0.64 * light + 0.07 * height + 0.15 * drift, (-0.79, -0.30, 0.12))
+        # Two narrow contours on the light-facing rim. The film breaks up and changes
+        # color along a crest as its thickness varies, leaving pools of near-black oil.
+        hue = film.at(x, y, turn) + 0.6 * drift
+        rim = height + 1.8 * hue
+        sheen = (light > 0.33) & (rim > -6.7) & (rim < -4.8)
+        picture[sheen] = 4 + steps(hue, (-0.25, 0.28))[sheen]
+        picture[(light > 0.53) & (rim > -9.0) & (rim < -8.1)] = 4
+        picture[sheen & (light > 0.97) & (rim > -5.5)] = 7
+        yield picture
 
 
 def tar(size, frames):
@@ -183,7 +205,12 @@ def tar(size, frames):
         # A fold rises slowly and drops off sharply where it goes under the next
         height = np.where(rope < 0.74, np.sin(rope / 0.74 * math.pi / 2), np.cos((rope - 0.74) / 0.26 * math.pi / 2))
         height = height * (4.6 + 1.6 * swell.at(x, y, turn))
-        yield steps(0.8 * lit(height) + 0.13 * height, (-0.55, 0.30, 0.95, 1.40, 1.85))
+        shine = 0.8 * lit(height) + 0.13 * height
+        picture = steps(shine, (-0.55, 0.30, 0.95, 1.40, 1.85))
+        # A thin wet line just below the crest, broken where the fold flattens.
+        picture[(rope > 0.58) & (rope < 0.65) & (shine > 0.88)] = 4
+        picture[(rope > 0.61) & (rope < 0.66) & (shine > 1.17)] = 5
+        yield picture
 
 
 def quicksand(size, frames):
@@ -220,35 +247,54 @@ def quicksand(size, frames):
         yield np.clip(picture + 1, 0, 5).astype(np.uint8)
 
 
+def mud_bubble(picture, distance, side, radius, age):
+    """A low dome rises, opens into a dark pit, then sends a broken ripple out across the mud."""
+    if age < 0.57:
+        r = radius * math.sin(age / 0.57 * math.pi / 2)
+        if r < 1.0:
+            return
+        picture[distance < r + 0.9] = 0
+        inside = distance < r
+        skin = steps(-side / r, (-0.70, -0.18, 0.42, 0.95))
+        picture[inside] = 1 + skin[inside]
+        picture[inside & (side < -0.87 * r) & (distance < 0.83 * r)] = 7
+        return
+    out = (age - 0.57) / 0.43
+    pit = radius * max(0, 1.0 - 1.55 * out)
+    picture[distance < pit] = 0
+    lip = np.abs(distance - pit) < 0.85
+    if pit > 1:
+        picture[lip & (side > 0)] = 5
+    ring = np.abs(distance - radius * (1.0 + 0.95 * out)) < 1.15 * (1 - out)
+    picture[ring & (side < -0.45 * radius)] = 5 if out < 0.48 else 4
+    picture[ring & (side > 0.55 * radius)] = 1
+
+
 def deep_mud(size, frames):
     x, y = grid(size)
-    lumps, small = Cells(51, size, round(3.4 * (size / 32) ** 2), (1.0, 2.4), (0.75, 1.1)), Waves(53, size, 9, 9)
+    lumps = Cells(51, size, 21, (0.6, 1.6), (0.76, 1.18))
+    small = Waves(53, size, 10, 12).at(x, y, 0)
     random = Random(52)
-    domes = scatter(random, size, round(1.1 * (size / 32) ** 2), [])
-    domes = [(cx, cy, random.uniform(3.2, 5.8), random.random()) for cx, cy in domes]
+    domes = [(cx, cy, random.uniform(2.6, 4.8), random.random())
+             for cx, cy in scatter(random, size, 12, [])]
     for frame in range(frames):
         turn = frame / frames
-        # Soft wet lumps, the light lying on the slopes that face it
-        bent = 1.3 * small.at(x, y, 0)
-        height = lumps.mounds(x + bent, y + bent, turn, 1.7)
-        picture = steps(lit(height) + 0.11 * (height + 4.0), (-0.75, 0.10, 0.86, 1.36))
+        drift = surface(turn, size)
+        bend = 2.0 * small + 1.8 * drift
+        height = lumps.mounds(x + bend, y + 1.4 * drift.T - 0.6 * bend, turn, 2.7) + 3.6 * small
+        light = lit(height)
+        # Dark slurry in the hollows, clay clods with a wet shoulder above it.
+        picture = steps(0.10 * (height + 7.0) + 0.31 * light + 0.4 * drift,
+                        (-0.67, -0.25, 0.14, 0.61, 1.21))
+        picture[(light > 1.17) & (height > -6.5) & (height < -5.0)] = 5
+        picture[(light > 1.34) & (height > -5.0) & (height < -4.0)] = 6
+        pool = height < -9.0
+        picture[pool] = steps(drift, (-0.22, 0.17))[pool]
+        picture[(height < -9.5) & (drift > 0.38)] = 4
         for cx, cy, radius, phase in domes:
-            age = (turn + phase) % 1.0
             dx, dy = wrap(x - cx, size), wrap(y - cy, size)
-            d = np.hypot(dx, dy)
-            if age < 0.68:                          # it swells
-                r = radius * math.sin(age / 0.68 * math.pi / 2)
-                inside, side = d < r, (dx + dy) / max(r, 1.0)
-                picture[(d < r + 1.0) & ~inside] = 0
-                picture[inside] = np.where(side < -0.55, 3, np.where(side < 0.5, 2, 1))[inside]
-                if r > 2.4:
-                    picture[np.hypot(dx + 0.38 * r, dy + 0.38 * r) < 0.17 * r + 0.45] = 5
-            elif age < 0.92:                        # it burst: a crater whose lip runs out and settles
-                out = (age - 0.68) / 0.24
-                r = radius * (1.0 + 0.5 * out)
-                lip = np.abs(d - r) < 1.25 * (1.0 - out) + 0.2
-                picture[d < radius * (1.0 - out)] = 0
-                picture[lip] = np.where(dx + dy < 0, 4, 1)[lip]
+            distance = np.hypot(dx * 0.88, dy * 1.14)
+            mud_bubble(picture, distance, dx + dy, radius, (turn + phase) % 1.0)
         yield picture
 
 
@@ -260,7 +306,15 @@ def milk(size, frames):
         a, b = first.at(x, y, turn), third.at(y, x, turn)
         bx, by = x + 6.5 * a, y + 6.5 * b
         curl = np.sin(TAU * (bx + by) / size + 3.2 * second.at(bx, by, turn))
-        yield steps(curl, (-0.86, -0.25, 0.60))
+        picture = steps(curl, (-0.86, -0.25, 0.60))
+        # Small rafts of foam catch the light where a pale curl meets the blue shadow.
+        for cx, cy in [(6, 9), (22, 19), (13, 27), (26, 5)]:
+            dx = wrap(x - cx + 2.4 * a, size)
+            dy = wrap(y - cy + 2.0 * b, size)
+            foam = (np.hypot(dx, dy) < 1.5) | (np.hypot(dx - 3, dy + 1) < 0.8)
+            picture[foam & (curl < 0.38) & (dy > 0.5)] = 1
+            picture[foam & (curl < 0.38) & (dy <= 0.5)] = 3
+        yield picture
 
 
 def latex(size, frames):
@@ -269,25 +323,34 @@ def latex(size, frames):
     for frame in range(frames):
         turn = frame / frames
         height = lobes.mounds(x + 2.5 * bend.at(x, y, turn), y + 2.5 * bend.at(y, x, turn), turn, 2.0)
-        yield steps(lit(height) + 0.07 * (height + 5.0), (-0.80, -0.10, 1.02))
+        light = lit(height) + 0.12 * bend.at(y, x, turn)
+        picture = steps(light + 0.07 * (height + 5.0), (-0.80, -0.10, 1.02))
+        # Thick lips pick up a sliver of pale light on the side facing the sky.
+        picture[(light > 0.78) & (height > -3.3) & (height < -2.1)] = 3
+        picture[(light < -0.71) & (height < -4.1)] = 0
+        yield picture
 
 
 def creosote(size, frames):
     x, y = grid(size)
-    beads = Cells(81, size, 9, (2.5, 5.0))
-    radius = 1.5 + 2.0 * beads.rank
+    beads = Cells(85, size, 8, (1.6, 3.4), (0.8, 1.2))
+    radius = 2.2 + 1.8 * beads.rank
     for frame in range(frames):
         turn = frame / frames
-        # Metaballs: two beads that come near run together
+        flow = surface(turn, size)
         at = beads.at(turn)
-        dx, dy = wrap(x[None] - at[:, 0, None, None], size), wrap(y[None] - at[:, 1, None, None], size)
-        pull = (radius[:, None, None] ** 2 / np.maximum(dx * dx + dy * dy, 0.3)).sum(axis=0)
-        body = np.log(pull)
-        light = lit(np.clip(body, -0.6, 1.4))
-        picture = steps(body, (-0.45, 0.0)).astype(np.uint8)
-        inside = body > 0.0
-        picture[inside & (body < 0.75) & (light > 0.05)] = 4
-        picture[inside & (body < 0.75) & (light <= 0.05)] = 3
+        dx = wrap(x + 2.6 * flow.T - at[:, 0, None, None], size)
+        dy = wrap(y + 3.4 * flow - at[:, 1, None, None], size)
+        # The pitch gathers into low, merging beads. Reflections follow the meniscus,
+        # with a fine line of amber below the broad dark shoulder.
+        body = np.log((radius[:, None, None] ** 2 / (0.58 * dx * dx + 1.5 * dy * dy + 1.8)).sum(axis=0))
+        light = lit(body + 0.38 * flow)
+        picture = steps(body + 0.85 * flow, (-0.32, 0.07, 0.50))
+        picture[(body > 0.1) & (light < -0.28)] = 1
+        picture[(body > 0.35) & (light < -0.48)] = 3
+        shine = (body > 0.0) & (body < 1.45) & (light > 0.21)
+        picture[shine] = 4 + steps(light + 0.16 * flow, (0.43, 0.69))[shine]
+        picture[(body < 0.0) & (body > -0.18) & (light > 0.10)] = 3
         yield picture
 
 
@@ -296,13 +359,13 @@ def creosote(size, frames):
 SHEETS = {
     "water_still": (water, 4, 32, 8, 8, [("#2f69d2", 255), ("#3b78de", 255), ("#6fa6ee", 255), ("#c9e6fb", 255)]),
     "restoring_water": (restoring_water, 3, 16, 4, 6, [("#2f8a83", 136), ("#52b3a0", 148), ("#86d9bf", 172), ("#c3f3da", 212), ("#f4ffe6", 245)]),
-    "oil_still": (oil, 3, 24, 6, 6, [("#0b0806", 255), ("#17100b", 255), ("#281c14", 255), ("#4a3358", 255), ("#6b4a28", 255), ("#2f5058", 255)]),
+    "oil_still": (oil, 3, 24, 6, 6, [("#0d0b12", 255), ("#17141d", 255), ("#24202f", 255), ("#352c41", 255), ("#54416d", 255), ("#34636c", 255), ("#845235", 255), ("#929aa2", 255)]),
     "tar": (tar, 3, 16, 4, 4, [("#0a080c", 255), ("#141117", 255), ("#211c26", 255), ("#352d3b", 255), ("#574c62", 255), ("#8d8199", 255)]),
     "quicksand": (quicksand, 3, 16, 4, 4, [("#64401f", 255), ("#7d5130", 255), ("#946238", 255), ("#a87240", 255), ("#bf8950", 255), ("#d8a86c", 255)]),
-    "deep_mud": (deep_mud, 3, 16, 4, 4, [("#19120d", 255), ("#271d15", 255), ("#35291e", 255), ("#483829", 255), ("#665241", 255), ("#9a8772", 255)]),
-    "milk_still": (milk, 1, 24, 6, 6, [("#b9c3d3", 255), ("#d5dce5", 255), ("#e9edef", 255), ("#fbfbf6", 255)]),
-    "latex_still": (latex, 1, 24, 6, 4, [("#b8b096", 255), ("#d3cbb4", 255), ("#e8e2d0", 255), ("#fbf8ee", 255)]),
-    "creosote_still": (creosote, 1, 24, 6, 5, [("#1c1c0f", 255), ("#2a2813", 255), ("#3b3719", 255), ("#544d26", 255), ("#8a8143", 255)]),
+    "deep_mud": (deep_mud, 3, 16, 4, 4, [("#1e1618", 255), ("#2b1f1a", 255), ("#382921", 255), ("#493629", 255), ("#5e4733", 255), ("#796044", 255), ("#a08c69", 255), ("#d0c0a4", 255)]),
+    "milk_still": (milk, 1, 24, 6, 6, [("#b2bfd2", 255), ("#d2dbea", 255), ("#e8eef3", 255), ("#fffff9", 255)]),
+    "latex_still": (latex, 1, 24, 6, 4, [("#afa38b", 255), ("#d0c4ac", 255), ("#e6dfca", 255), ("#fdf9eb", 255)]),
+    "creosote_still": (creosote, 1, 24, 6, 5, [("#1c1217", 255), ("#2e1c1b", 255), ("#47281b", 255), ("#60351e", 255), ("#814a24", 255), ("#ae7133", 255), ("#e8b260", 255)]),
 }
 
 
@@ -349,7 +412,8 @@ def main():
         sheet = Image.new("RGBA", (size * cols, size * rows), (0, 0, 0, 0))
         for number, cell in enumerate(cells):
             sheet.paste(cell, (number % cols * size, number // cols * size))
-        sheet.save(BLOCKS / f"{name}.png", optimize=True)
+        folder = "garden" if name == "restoring_water" else "fluids"
+        sheet.save(BLOCKS / folder / f"{name}.png", optimize=True)
         print(f'{name}: "cols": {cols}, "rows": {rows}, "frames": {frames}, "fps": {fps}, "span": {span}')
         if args.preview:
             write_previews(args.preview, name, cells, size)
