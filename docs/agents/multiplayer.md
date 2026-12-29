@@ -692,7 +692,7 @@ empty. Then, by kind:
 - **SideConfig** — `IntentReplay.SideConfigFor` -> `SideConfigInteraction.Apply`: what opens the screen in hand (`MayConfigure`: a wrench, or nothing at an assembler) and the cell within
   reach of the intent's eye (the panel freezes the look, so the aim is not judged); the role goes into the pipe's or
   machine's `SideRoles` (on the station snapshot), a pipe's connection is a state write through the edit hooks.
-- **The machine screen's watch** (protocol 281) — a client that opens a machine's screen sends `MachineWatch` with the cell,
+- **The machine screen's watch** (protocol 280) — a client that opens a machine's screen sends `MachineWatch` with the cell,
   and without one when it closes; `MachineSessions` looks at each watched machine every `MachineConfig.ReportSeconds` and
   sends its `MachineReport` (`MachineReportCodec`: why it waits, what the chests at its sides hold) when that changed, as long
   as the player is in reach with what opens the screen in hand. Roles, picks, held stacks, progress and speeds are on the
