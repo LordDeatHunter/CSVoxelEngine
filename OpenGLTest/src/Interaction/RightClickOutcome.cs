@@ -9,6 +9,8 @@ public enum RightClickOutcome
     None,
     /// <summary>A campfire, quern, kiln or cast mold took it, or an openable block (a door or trapdoor) flipped.</summary>
     Station,
+    /// <summary>A building site took it (<see cref="Simulation.Building.SiteInteraction"/>), once a press.</summary>
+    Site,
     /// <summary>The held item's own use took effect (a bucket, a firestarter, a pile, a converter).</summary>
     ItemUse,
     /// <summary>The selected block was placed.</summary>

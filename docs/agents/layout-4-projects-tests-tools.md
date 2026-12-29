@@ -145,7 +145,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window), only 
   Saves/                       # every save codec, old saves, in-flight writes, the world store and names
   Settings/                    # the renderer choice
   Simulation/                  # the main-thread simulations: fluids, gravity, fire, leaf decay, random ticks, drops, kilns, casting,
-                               #   managers of mobs; a folder per feature: Arcana/, Caves/, Charcoal/, Chests/, Dens/, Drying/,
+                               #   managers of mobs; a folder per feature: Arcana/, Building/, Caves/, Charcoal/, Chests/, Dens/, Drying/,
                                #   Dungeons/, Ents/, Fire/, Fishing/, Fluids/, Garden/, Igloos/, Leatherwork/, Logistics/, Maps/,
                                #   Museum/, Power/, Pyramids/, Scenes/, Shrines/, Smithing/, Swarms/, Tower/, Weathering/
   UI/                          # the inventory's moves and rooms, settings, menus, the guide's discoveries, waystones, waypoints

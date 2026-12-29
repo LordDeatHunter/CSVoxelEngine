@@ -906,6 +906,11 @@ has `BlockCrumbles.ShowBroken` break those blocks from the geometry they still h
 are many. A cell the client broke itself is already clear and shows nothing twice. `NetCellChangeCodecTests`,
 `GameServerTests.ABreakReachesEveryClientMarkedAsOneAndAPlainEditDoesNot`.
 
+**Building sites (version 278).** `PlaceSite(eye, dir, cell, normal, builds)` sets a site down: the server takes only a block a site
+recipe makes, a face the player sees within reach, and its own placement plan. Filling is a plain `Use`, so two players' clicks are
+served one after the other from what each really carries. The sites (recipe, counts, batteries) ride last in the station snapshot
+(`BuildingSiteManager.WriteNet`); the ghost is the player's own and never sent. `GameServerTests.TwoPlayersFillOneBuildingSite...`.
+
 **Drying racks (version 253).** Each piece on a rack in the station snapshot carries its item, its seconds and the salt rubbed into it
 (`DryingRackManager.WriteNet`), so every client shows the same load, crumbs and readout; the timers of cheeses aging in the world
 (version 233) are gone from the works. Since version 277 a work station has no finished result waiting on it. A click on a rack is a plain `Use`. A knife's left-click on a cheese is a `Hammer` intent,

@@ -132,6 +132,13 @@ public static class WorldIntentCodec
                 writer.Write((byte)intent.NormalZ);
                 writer.WriteId(intent.Recipe);
                 break;
+            case NetIntentKind.PlaceSite:
+                WriteCell(writer, intent);
+                writer.Write((byte)intent.NormalX);
+                writer.Write((byte)intent.NormalY);
+                writer.Write((byte)intent.NormalZ);
+                writer.WriteId(intent.Recipe);
+                break;
             case NetIntentKind.WireCut:
                 writer.Write(intent.Slot);
                 break;
@@ -177,7 +184,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.MountRam)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.PlaceSite)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -275,6 +282,15 @@ public static class WorldIntentCodec
                 var (dx, dy, dz) = ((sbyte)reader.ReadByte(), (sbyte)reader.ReadByte(), (sbyte)reader.ReadByte());
                 return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true, NormalX: dx, NormalY: dy, NormalZ: dz,
                     Recipe: reader.ReadId());
+            }
+            case NetIntentKind.PlaceSite:
+            {
+                var (x, y, z) = ReadCell(reader);
+                var nx = ReadUnitComponent(reader);
+                var ny = ReadUnitComponent(reader);
+                var nz = ReadUnitComponent(reader);
+                return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true,
+                    NormalX: nx, NormalY: ny, NormalZ: nz, Recipe: reader.ReadId());
             }
             case NetIntentKind.WireCut:
                 return new WorldIntent(kind, eye, direction, Slot: reader.ReadInt());

@@ -3785,6 +3785,68 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void TwoPlayersFillOneBuildingSiteWhichEveryClientSeesAsTheServerHasIt()
+    {
+        using var ada = Connect("Ada");
+        using var bob = Connect("Bob");
+        var arena = PrepareArena(ada.Server!.Value.Spawn);
+        var recipe = ContentRegistry.SiteRecipeFor(ContentRegistry.RequireBlock("boiler_plating").Id)!;
+        var part = recipe.Ingredients[0];
+        // Between them they carry more of the first part than fits
+        GrantAsSurvival(ada, part.Id, part.Count - 1);
+        GrantAsSurvival(bob, part.Id, part.Count - 1);
+        PlayerOf(ada).Inventory.Remove(part.Id, int.MaxValue);
+        PlayerOf(bob).Inventory.Remove(part.Id, int.MaxValue);
+        PlayerOf(ada).Inventory.Add(part.Id, part.Count - 1);
+        PlayerOf(bob).Inventory.Add(part.Id, part.Count - 1);
+
+        // Neither a block that is no such machine nor a face out of sight begins one
+        var place = WorldIntent.PlaceSite(arena.Eye, arena.AimAtFloorAhead, arena.FloorAhead, Vector3.UnitY, recipe.ResultId);
+        Assert.False(AwaitResult(ada, SendWorld(ada, place with { Recipe = Dirt })));
+        Assert.False(AwaitResult(ada, SendWorld(ada, place with { X = place.X + 1 })));
+        Assert.True(AwaitResult(ada, SendWorld(ada, place)));
+        var at = arena.FloorAhead + Vector3.UnitY;
+        var cell = ((int)at.X, (int)at.Y, (int)at.Z);
+        var site = _world.Sites.At(cell)!;
+
+        // Both click before the server has answered either
+        Tick(0.5);
+        var use = WorldIntent.Use(arena.Eye, arena.AimAtFloorAhead, at);
+        var (first, second) = (SendWorld(ada, use), SendWorld(bob, use));
+        Assert.True(AwaitResult(ada, first) && AwaitResult(bob, second));
+        Assert.Equal(part.Count, site.CountOf(part.Id));
+        Assert.Equal(part.Count - 2, PlayerOf(ada).Inventory.CountFor(part.Id) + PlayerOf(bob).Inventory.CountFor(part.Id));
+
+        var inbox = InboxOf(bob);
+        inbox.Stations = null;
+        var sw = Stopwatch.StartNew();
+        while (inbox.Stations == null && sw.Elapsed.TotalSeconds < 10) Tick(0.05);
+        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        try
+        {
+            mirror.GetChunkManager().Headless = true;
+            using var reader = new PacketReader(inbox.Stations!);
+            Assert.Equal(NetMessage.StationState, reader.Message);
+            mirror.ClientMirror.ApplyNetworkStations(reader);
+            var copy = mirror.Sites.At(cell)!;
+            Assert.Same(recipe, copy.Recipe);
+            Assert.Equal(site.Counts, copy.Counts);
+        }
+        finally
+        {
+            mirror.SaveAndDispose();
+        }
+
+        // The last parts, from the other player, make it the machine for both
+        foreach (var rest in recipe.Ingredients.Skip(1)) PlayerOf(bob).Inventory.Add(rest.Id, rest.Count);
+        Tick(0.5);
+        Assert.True(AwaitResult(bob, SendWorld(bob, use)));
+        Assert.Equal(recipe.ResultId, CellAt(at).Id);
+        Assert.Null(_world.Sites.At(cell));
+        Assert.All(recipe.Ingredients.Skip(1), rest => Assert.Equal(0, PlayerOf(bob).Inventory.CountFor(rest.Id)));
+    }
+
+    [Fact]
     public void ALogIsStoodOnAStumpWobbledAndLiftedOffOnTheServer()
     {
         using var client = Connect("Woodsman");

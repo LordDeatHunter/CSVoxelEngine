@@ -3,13 +3,14 @@
   // than the one before it.
   "result": "block/battery",
   "station": "block/workbench",
+  "site": true,
   "count": 1,
   "ingredients": [
-    { "item": "item/nickel_plate", "count": 192 },
-    { "item": "item/lead_plate", "count": 512 },
+    { "item": "item/nickel_plate", "count": 192, "shows": ["alloy_band"] },
+    { "item": "item/lead_plate", "count": 512, "shows": ["lead_sheet"] },
     { "item": "item/sulfur", "count": 128 },
-    { "item": "item/copper_wire", "count": 256 },
-    { "item": "item/rubber_bar", "count": 48 },
+    { "item": "item/copper_wire", "count": 256, "shows": ["battery_gauge"] },
+    { "item": "item/rubber_bar", "count": 48, "shows": ["battery_case"] },
     { "item": "item/steel_plate", "count": 160 }
   ]
 }

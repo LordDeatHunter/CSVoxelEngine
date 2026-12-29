@@ -6,6 +6,6 @@
   "pos": [15.5, 4.5],
   "parents": ["pipes"],
   "requirements": [
-    { "type": "craft", "item": "assembler" }
+    { "type": "place", "block": "assembler" }
   ]
 }

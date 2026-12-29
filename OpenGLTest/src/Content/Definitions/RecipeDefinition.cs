@@ -26,6 +26,12 @@ public sealed class RecipeDefinition
     /// </summary>
     public string? Upgrade { get; set; }
 
+    /// <summary>
+    /// Whether the result, a big machine, is built in the world instead of crafted from the list: its ghost is set down for
+    /// free and takes the ingredients part by part. <see cref="Station"/> is then only where an assembler finds it.
+    /// </summary>
+    public bool Site { get; set; }
+
     public sealed class IngredientDefinition
     {
         /// <summary>Ingredient id, e.g. <c>item/flint</c>. Mutually exclusive with <see cref="Tag"/>.</summary>
@@ -46,5 +52,12 @@ public sealed class RecipeDefinition
         /// Omitted for an ingredient that is consumed.
         /// </summary>
         public int? Wear { get; set; }
+
+        /// <summary>
+        /// Only in a <see cref="Site"/> recipe: the texture names of the result's model (<c>mill_steel</c>) this ingredient
+        /// is, so that they turn solid when it is all in. With none in the whole recipe the model is cut into level
+        /// slices instead, one per ingredient, the last at the bottom.
+        /// </summary>
+        public string[]? Shows { get; set; }
     }
 }

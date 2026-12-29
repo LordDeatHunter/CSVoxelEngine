@@ -22,7 +22,7 @@ public static class GuideSources
         {
             var parts = PartsOf(recipe.Ingredients.Where(i => !i.IsTool), inventory);
             var tools = PartsOf(recipe.Ingredients.Where(i => i.IsTool), inventory);
-            var where = recipe.NeedsStation ? $"Made at a {Inventory.DisplayName(recipe.StationId)}" : "Made by hand";
+            var where = recipe.BuiltAtSite ? "Picked in the crafting list and built in the world" : recipe.NeedsStation ? $"Made at a {Inventory.DisplayName(recipe.StationId)}" : "Made by hand";
             lines.Add($"{where} from {Parts(parts)}{(tools.Count > 0 ? $", with {Parts(tools)}" : "")}.");
         }
         if (ContentRegistry.WorkRecipeForResult(id) is { } work)

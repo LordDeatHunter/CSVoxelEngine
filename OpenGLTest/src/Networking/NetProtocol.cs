@@ -889,8 +889,11 @@ public static class NetFraming
     /// 276: a campfire in the station snapshot lists the burn time of each stick that has burned, and the crumbling sticks
     /// follow the lit piles (<see cref="Simulation.CampfireManager"/>); an older peer would misread every station.
     /// 277: a work station in the station snapshot has no finished result waiting on it any more; an older peer would misread
-    /// every station after it.</summary>
-    public const int ProtocolVersion = 277;
+    /// every station after it.
+    /// 278: big machines are built in the world. <see cref="NetIntentKind.PlaceSite"/> begins a building site and the station
+    /// snapshot ends with every site and what is in it (<see cref="Simulation.Building.BuildingSiteManager"/>); an older peer
+    /// would misread every station.</summary>
+    public const int ProtocolVersion = 278;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;
