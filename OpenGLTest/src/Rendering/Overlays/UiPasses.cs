@@ -30,6 +30,7 @@ using VoxelEngine.UI.Dungeons;
 using VoxelEngine.UI.OrbTable;
 using VoxelEngine.UI.SideConfig;
 using VoxelEngine.UI.StationTools;
+using VoxelEngine.UI.Steps;
 using VoxelEngine.UI.ChestFilter;
 using VoxelEngine.UI.CompassPanel;
 using VoxelEngine.UI.Sign;
@@ -218,10 +219,14 @@ internal sealed class UiPasses
         }
         view.Transition.Step(view.IsOpen, time);
         view.StepScrolls(time);
+        view.Steps.Refresh(inventory, time);
+        var stepsUp = view.IsOpen && view.Steps.Plan != null;
         // The buttons of the panel and the chest card behind the "how many?" popup stay unlit; its own take the pointer
         var amountUp = view.IsOpen && view.Amount.IsOpen;
         var uiPointer = _owner.Ui.Pointer;
-        if (amountUp) _owner.Ui.Pointer = null;
+        if (amountUp || stepsUp && uiPointer is { } over
+            && new RecipeStepsLayout(_owner.Ui.ScreenSize, view.Steps.Plan!.Rows.Count).Panel.Contains(over))
+            _owner.Ui.Pointer = null;
         if (view.IsOpen || view.Transition.Visible)
         {
             _owner.Ui.SetOverlay(new Vector2(0f, view.Transition.SlideY), view.Transition.Alpha);
@@ -229,6 +234,8 @@ internal sealed class UiPasses
                 chest is { IsOpen: true });
             _owner.Ui.ClearOverlay();
         }
+        _owner.Ui.Pointer = amountUp ? null : uiPointer;
+        if (stepsUp) _owner.Ui.RecipeSteps.Draw(view.Steps, time, heading);
         if (chest != null)
         {
             chest.Transition.Step(chest.IsOpen, time);

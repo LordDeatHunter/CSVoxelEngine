@@ -40,11 +40,15 @@ internal sealed class InventoryPanelInput
         Chest = new ChestInput(inputManager, renderManager, inventoryView, session, this);
         RowDrag = new RowDragInput(renderManager, inventoryView, session, this);
         Amount = new AmountMenuInput(renderManager, inventoryView, this);
+        Steps = new RecipeStepsInput(renderManager, inventoryView);
         Crafting = new CraftingPanelInput(renderManager, inventoryView, session, textKeys, this);
     }
 
     /// <summary>The side panel's input: its pages, the recipe search and the crafting list.</summary>
     internal CraftingPanelInput Crafting { get; }
+
+    /// <summary>The input of the popup with the steps to an item.</summary>
+    internal RecipeStepsInput Steps { get; }
 
     // What a scenario's row, search and tab steps reach: the inventory list, or (after a "crafting" tab step) the
     // recipe list and its search
@@ -121,6 +125,7 @@ internal sealed class InventoryPanelInput
         var world = ActiveWorld;
         if (world == null || renderManager == null) return null;
         var inventory = world.Inventory;
+        if (Steps.Covers(position)) return Steps.TooltipAt(position, inventory);
 
         // A listed row first (the rows sit over the list), then a hotbar slot
         if (EntryAt(position, inventory, BrowseCreative) is { } entry)
@@ -200,6 +205,7 @@ internal sealed class InventoryPanelInput
     /// </summary>
     internal RowEntry? EntryAt(Vector2 window, Inventory inventory, bool creative)
     {
+        if (Steps.Covers(window)) return null;
         creative &= BrowseCreative;
         var list = CurrentList(inventory, creative);
         return renderManager.Ui.Panel.PanelEntryAt(window, list.Offset, list.Shape) is { } row
@@ -293,6 +299,7 @@ internal sealed class InventoryPanelInput
             // The search text stays for the next opening; only the keyboard focus drops
             inventoryView.Focus = InventoryFocus.None;
             inventoryView.Crafts.Reset();
+            inventoryView.Steps.Close();
             inventoryView.EndThumbDrag();
             inventoryView.Drag = null;
         }
@@ -319,6 +326,7 @@ internal sealed class InventoryPanelInput
     /// </summary>
     internal void HandleInventoryScrollbarPress(Vector2 position)
     {
+        if (inventoryView.Steps.IsOpen) return;
         var canvas = renderManager.Ui.ScreenSize;
         var p = renderManager.Ui.ToCanvas(position);
         var searching = !inventoryView.Search.IsEmpty;
@@ -753,6 +761,11 @@ internal sealed class InventoryPanelInput
     internal void HandleInventoryRightClick(Vector2 position)
     {
         if (ActiveWorld is not { } world) return;
+        if (inventoryView.Steps.IsOpen)
+        {
+            if (!Steps.Covers(position)) inventoryView.Steps.Close();
+            return;
+        }
         var inventory = world.Inventory;
         if (renderManager.Ui.Hud.HotbarSlotAt(position) is { } hotbar)
         {
@@ -778,7 +791,9 @@ internal sealed class InventoryPanelInput
     /// NEARBY CHESTS, a view button, a filter tab, a side page tab or a button of the crafting list): what the button click sounds answer to. Rows
     /// and slots are not buttons; picking and equipping have their own sounds.</summary>
     internal bool OverButton(Vector2 position) =>
-        Amount.IsOpen ? Amount.OverButton(position) : OverStackButton(position) || ViewButtonAt(position) != null
+        Amount.IsOpen ? Amount.OverButton(position)
+        : inventoryView.Steps.IsOpen ? Steps.OverButton(position) || !Steps.Covers(position) && Crafting.OverHelp(position, ActiveWorld!.Inventory)
+        : OverStackButton(position) || ViewButtonAt(position) != null
         || renderManager.Ui.Panel.FilterAt(position) != null
         || !Chest.IsOpen && Crafting.OverButton(position, ActiveWorld!.Inventory);
 
@@ -797,6 +812,15 @@ internal sealed class InventoryPanelInput
     {
         var inventory = ActiveWorld!.Inventory;
         var creative = BrowseCreative;
+
+        // The steps popup takes the click on it; one beside it only closes it, but for another row's [?]
+        if (inventoryView.Steps.IsOpen)
+        {
+            if (Steps.Covers(position)) Steps.HandleClick(position);
+            else if (Crafting.OverHelp(position, inventory)) Crafting.HandleClick(position, inventory);
+            else inventoryView.Steps.Close();
+            return;
+        }
 
         // The search box takes the click before anything else; clicking elsewhere drops focus.
         if (renderManager.Ui.Panel.SearchBoxAt(position))

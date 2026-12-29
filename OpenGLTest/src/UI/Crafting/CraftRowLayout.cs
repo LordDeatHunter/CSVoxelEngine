@@ -5,7 +5,7 @@ using VoxelEngine.UI.Widgets;
 namespace VoxelEngine.UI.Crafting;
 
 /// <summary>
-/// GL-free geometry of one crafting row in canvas units: the item's icon, two lines of text, the parts right-aligned and,
+/// GL-free geometry of one crafting row in canvas units: the item's icon, two lines of text, the [?] button, the parts right-aligned and,
 /// for a row that opens, its toggle at the end: a small arrow, or the wide "3 WAYS" button (<see cref="Wide"/>) while the
 /// row asks or is open, which takes the parts' place. The draw and the hit-test read this one definition.
 /// </summary>
@@ -14,8 +14,9 @@ public readonly record struct CraftRowLayout(UiRect Row, int Parts, bool Openabl
     public const float Height = 50f;
     public const float IconSize = 40f;
 
-    // Kept free left of the parts for the row's [?] button (the steps to an item)
-    private const float HelpRoom = 28f;
+    // The room of the row's [?] button (the steps to its item), left of the parts
+    private const float HelpRoom = 34f;
+    private const float HelpSize = 26f;
     private const float PartPitch = 46f;
     private const float PartIcon = 34f;
     private const float PartGap = 6f;
@@ -63,9 +64,13 @@ public readonly record struct CraftRowLayout(UiRect Row, int Parts, bool Openabl
         return new UiRect(new Vector2(PartsRight - (Parts - index - 0.5f) * Pitch, Row.Center.Y), new Vector2(size));
     }
 
+    private float PartsLeft => PartsRight - (Wide ? 0f : Parts * Pitch);
+
+    /// <summary>The [?] button, which shows the steps to the row's item.</summary>
+    public UiRect Help => new(new Vector2(PartsLeft - HelpRoom * 0.5f, Row.Center.Y), new Vector2(HelpSize));
+
     /// <summary>The width the row's two lines of text may take.</summary>
-    public float TextWidth =>
-        MathF.Max(0f, PartsRight - (Wide ? 0f : Parts * Pitch + HelpRoom) - TextLeft);
+    public float TextWidth => MathF.Max(0f, PartsLeft - HelpRoom - TextLeft);
 
     /// <summary>The part under <paramref name="point"/>, or -1.</summary>
     public int PartAt(Vector2 point)

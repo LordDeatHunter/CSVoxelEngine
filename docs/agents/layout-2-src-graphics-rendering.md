@@ -1220,6 +1220,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ChatRenderer.cs        # the chat HUD: draws the log from ChatLogLayout (link runs colored and underlined) and the
                                #   input line; LinkCommandAt, the click hit-test over the same layout
         CraftListRenderer.cs   # the crafting page's list: a row per item with its parts, the open row's ways, the made answer
+        RecipeStepsRenderer.cs # the popup with the steps to an item: a box per step, ticked or lit (UI/Steps)
         DamageNumberRenderer.cs # draws the floating damage numbers (DamageNumberPool)
                                 #   as world-space text that always faces the camera
         DropdownRenderer.cs    # draws a DropdownState: the box with the chosen option and a "v" marker, and the open list

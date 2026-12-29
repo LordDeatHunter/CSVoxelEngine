@@ -641,6 +641,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         CraftRow.cs, CraftPick.cs, CraftMade.cs  # one item of the list; what a click on it does; the answer after a craft
         CraftList.cs           # the list's state: rows, the open one and its picks, the slip guards
         CraftListLayout.cs, CraftRowLayout.cs, CraftWaysLayout.cs  # geometry of the list, a row, an open row's ways
+      Steps/                   # the steps to an item behind a crafting row's [?], GL-free (see "The steps to an item" in recipes-and-metalworks.md)
+        StepWay.cs, StepKind.cs  # one way to get a thing: what a run takes and gives, where; how the steps treat it
+        StepWays.cs            # every way the content knows, by what it gives: all recipe kinds and the sources
+        StepSources.cs         # where a thing comes from in the world: blocks, plants, creatures, chests
+        StepResolver.cs        # walks back from an item to one road without loops, and which way it takes where there are several
+        StepRoute.cs           # the picked way of each thing, their order and how many of each are needed
+        StepPlan.cs, StepRow.cs, StepPart.cs  # the steps on show, one of them, one thing it takes
+        RecipeStepsView.cs, RecipeStepsLayout.cs  # the popup's state (item, flips, scroll) and geometry
       AmountMenu/              # the "how many?" popup, GL-free: AmountMenuView (the count rules), AmountMenuLayout,
                                #   StackShares (Shift all, Ctrl asks, else one: every container row and Q in the panel)
       CompassPanel/            # the compass's panel, GL-free: CompassPanelView (a row per kind, the click), CompassPanelLayout

@@ -1,0 +1,9 @@
+{
+  // Props a structure was furnished with, broken for what they hold: the steps to an item (StepSources) name one only for
+  // a thing nothing else gives, like a chest.
+  "blocks": [
+    "wooden_crate", "reinforced_crate", "tool_crate", "provision_barrel",
+    "ore_crate_coal", "ore_crate_copper", "ore_crate_gold", "ore_crate_iron", "ore_crate_lead", "ore_crate_silver", "ore_crate_tin",
+    "clay_pot", "clay_urn", "goblin_bedroll", "chieftain_bedroll", "tattered_canvas"
+  ]
+}

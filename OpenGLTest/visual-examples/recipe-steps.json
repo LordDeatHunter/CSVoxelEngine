@@ -1,0 +1,54 @@
+{
+  // The steps to an item, behind the [?] of its crafting row: run with VOXEL_SCRIPT=visual-examples/recipe-steps.json
+  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/recipe-steps/. A survival player opens the steps to a Bronze
+  // Pickaxe with nothing for it on hand, flips a step to another way, scrolls to the end, then again with the head in hand
+  // (every step to it is ticked), asks for another item with its own [?], and closes the popup with a click beside it, which
+  // makes nothing. The hover points are canvas units at 1920x1080.
+  "testWorld": { "floor": { "top": 13 } },
+  "steps": [
+    { "op": "wait", "seconds": 4 },
+    { "op": "teleport", "pos": [148.5, 15.62, 279.5], "yaw": -90, "pitch": -40 },
+    { "op": "give", "block": "workbench", "count": 1 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "place" },
+    { "op": "give", "block": "item/branch", "count": 3 },
+    { "op": "give", "block": "oak_planks", "count": 30 },
+    { "op": "give", "block": "cobblestone", "count": 20 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "panel", "open": true },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "tab", "tab": "crafting" },
+    { "op": "search", "text": "bronze pickaxe", "clear": true },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "rows" },
+    { "op": "hover", "pos": [1297, 249] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "panelinput", "action": "click" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "open" },
+    { "op": "hover", "pos": [690, 295] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "panelinput", "action": "click" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "flipped" },
+    { "op": "give", "block": "item/bronze_pickaxe_head", "count": 1 },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "head-held" },
+    { "op": "search", "text": "sawmill", "clear": true },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "other-row" },
+    { "op": "hover", "pos": [1113, 249] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "panelinput", "action": "click" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "machine" },
+    { "op": "hover", "pos": [735, 480] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "hovered" },
+    { "op": "hover", "pos": [1100, 600] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "panelinput", "action": "click" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "closed" }
+  ]
+}

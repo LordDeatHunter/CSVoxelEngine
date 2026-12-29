@@ -24,6 +24,9 @@ public static class UiConfig
     /// <summary>How long the crafting list shows each kind of a part that several items fit.</summary>
     public const float CraftKindSeconds = 1.2f;
 
+    /// <summary>Seconds between two looks of the open steps popup at what the player holds.</summary>
+    public const float StepsCheckSeconds = 0.25f;
+
     /// <summary>How long an editing key (a paste, Backspace, an arrow) is held in a text field before it repeats, and the
     /// time between two repeats.</summary>
     public const double KeyRepeatDelaySeconds = 0.45;

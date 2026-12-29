@@ -106,8 +106,8 @@ internal sealed class FieldPointer(InputManager inputManager, RenderManager rend
                 Begin(bookView.Search, box.Center, box.Size, position);
                 return;
             }
-            // The amount popup owns the mouse: a press never reaches a search field behind it
-            case AppScreen.Playing when inventoryView.Amount.IsOpen:
+            // The amount and steps popups own the mouse: a press never reaches a search field behind them
+            case AppScreen.Playing when inventoryView.Amount.IsOpen || inventoryView.Steps.IsOpen:
                 return;
             case AppScreen.Playing when inventoryView.IsOpen && !pauseMenuView.IsOpen && ActiveWorld is { } world:
             {
