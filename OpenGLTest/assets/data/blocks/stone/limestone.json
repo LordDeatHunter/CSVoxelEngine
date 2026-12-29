@@ -5,7 +5,7 @@
   "model": { "parent": "block/cube_all", "textures": { "all": "limestone" } },
   "edgeSheet": "limestone",
   "spreadRank": 5,
-  "spreadWhitelist": ["#ore"],
+  "spreadWhitelist": ["#ore", "#raw_stone"],
   "sfx": "hit_rock",
   "pebbleWeight": 0,
   "requiresTool": true,

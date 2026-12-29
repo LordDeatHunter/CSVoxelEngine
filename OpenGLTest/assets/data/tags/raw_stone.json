@@ -1,0 +1,9 @@
+{
+  // Natural, uncobbled stone: what the raw stones spread onto beside the ores (their spreadWhitelist, see TopSpread).
+  "blocks": [
+    "stone", "sandstone", "red_sandstone", "orange_sandstone",
+    "dark_red_sandstone", "cream_sandstone", "limestone", "frost_stone",
+    "charred_stone", "skystone", "weathered_skystone", "basalt",
+    "hellrock", "scorched_hellrock", "overgrown_stone"
+  ]
+}

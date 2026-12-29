@@ -66,11 +66,16 @@ internal static class TopSpread
             var (toX, toZ) = Around[way];
             lying[way] = SpreaderAt(padded, pIdx, toX, toZ, type, world)?.Id ?? BlockType.Air;
         }
-        // A strip of the same block along either edge covers the corner between them already
+        // A strip of the same block along either edge covers the corner between them already. Where the block at that edge is
+        // the same one but lies under this top, of one rank with it, the corner would lie there cut off from its block
         for (var way = 4; way < Around.Length; way++)
         for (var side = 0; side < 4; side++)
-            if (lying[side] == lying[way] && (Around[side].X == Around[way].X || Around[side].Z == Around[way].Z))
+        {
+            if (lying[way] == BlockType.Air || (Around[side].X != Around[way].X && Around[side].Z != Around[way].Z)) continue;
+            var beside = padded[pIdx + Around[side].X * PaddedSq + Around[side].Z];
+            if (lying[side] == lying[way] || (beside == lying[way] && BlockType.ById[beside]!.SpreadRank == type.SpreadRank))
                 lying[way] = BlockType.Air;
+        }
         Span<int> order = stackalloc int[8];
         order = order[..DrawOrder(lying, world, order)];
 

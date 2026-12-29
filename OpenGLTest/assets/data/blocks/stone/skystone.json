@@ -5,7 +5,7 @@
   "model": { "parent": "block/cube_all", "textures": { "all": "skystone" } },
   "edgeSheet": "skystone",
   "spreadRank": 5,
-  "spreadWhitelist": ["#ore"],
+  "spreadWhitelist": ["#ore", "#raw_stone"],
   "sfx": "hit_rock",
   "requiresTool": true,
   // Breaks into its own cobble (loot/skystone.json), which bakes back into skystone (recipes/cook/cobbled_skystone.json)

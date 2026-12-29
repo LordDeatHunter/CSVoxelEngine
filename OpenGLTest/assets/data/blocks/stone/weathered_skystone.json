@@ -6,7 +6,7 @@
   "model": { "parent": "block/cube_all", "textures": { "all": "weathered_skystone" } },
   "edgeSheet": "weathered_skystone",
   "spreadRank": 5,
-  "spreadWhitelist": ["#ore"],
+  "spreadWhitelist": ["#ore", "#raw_stone"],
   "sfx": "hit_rock",
   "requiresTool": true,
   "tools": { "pickaxe": 1 }

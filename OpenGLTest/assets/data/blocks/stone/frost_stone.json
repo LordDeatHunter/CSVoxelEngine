@@ -5,7 +5,7 @@
   "model": { "parent": "block/cube_all", "textures": { "all": "frost_stone" } },
   "edgeSheet": "frost_stone",
   "spreadRank": 5,
-  "spreadWhitelist": ["#ore"],
+  "spreadWhitelist": ["#ore", "#raw_stone"],
   "sfx": "hit_rock",
   "requiresTool": true,
   "tools": { "pickaxe": 1 },

@@ -41,7 +41,7 @@ public sealed class TopSpreadTests
     }
 
     [Fact]
-    public void ARawStoneLiesOnOresOnly()
+    public void ARawStoneLiesOnOresButNotOnSoil()
     {
         var stone = ContentRegistry.RequireBlock("stone");
         Assert.True(Takes(ContentRegistry.RequireBlock("coal_ore"), stone, 1, (0, 5, 0)));

@@ -4,7 +4,7 @@
   //   1 cobbles     - every cobble as an island in dirt: whole stones lie on the dirt
   //   2 weave       - cobbles of one rank side by side: which lies on which changes from block to block
   //   3, 4, 5 ores  - every raw stone around coal, hematite and malachite: the stone lies on the ore's top
-  //   6 raw border  - stone against sandstone and dirt: a straight edge, both lie on the coal between them
+  //   6 raw border  - stone against sandstone: they weave, and both lie on the coal between them; the dirt keeps a straight edge
   "testWorld": {
     "floor": { "top": 0, "block": "dirt", "fill": "stone", "thickness": 4 },
     "pad": false,

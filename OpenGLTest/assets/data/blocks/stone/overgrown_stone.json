@@ -6,7 +6,7 @@
   "model": { "parent": "block/cube_all", "textures": { "all": "overgrown_stone" } },
   "edgeSheet": "overgrown_stone",
   "spreadRank": 5,
-  "spreadWhitelist": ["#ore"],
+  "spreadWhitelist": ["#ore", "#raw_stone"],
   "sfx": "hit_rock",
   "pebbleWeight": 1,
   "requiresTool": true,

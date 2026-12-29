@@ -3,7 +3,7 @@
   "model": { "parent": "block/cube_all", "textures": { "all": "dark_red_sandstone" } },
   "edgeSheet": "dark_red_sandstone",
   "spreadRank": 5,
-  "spreadWhitelist": ["#ore"],
+  "spreadWhitelist": ["#ore", "#raw_stone"],
   "pebbleWeight": 0,
   "sfx": "hit_rock",
   "requiresTool": true,

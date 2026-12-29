@@ -5,7 +5,7 @@
   "model": { "parent": "block/cube_all", "textures": { "all": "basalt" } },
   "edgeSheet": "basalt",
   "spreadRank": 5,
-  "spreadWhitelist": ["#ore"],
+  "spreadWhitelist": ["#ore", "#raw_stone"],
   "sfx": "hit_rock",
   "hardness": 52,
   "requiresTool": true,

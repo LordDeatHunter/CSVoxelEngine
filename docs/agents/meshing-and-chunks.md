@@ -291,7 +291,7 @@ where it stands. Of two blocks with a sheet the higher `spreadRank` lies on the 
 20, cobbles 10, raw stones 5), and a block without a sheet takes every one. Two different blocks of one rank lie on each
 other by position: the one whose world cell hashes higher (`TopSpread.Outranks`), so the border between two cobbles weaves
 and both sides, in whichever chunk, agree. A `spreadWhitelist` or `spreadBlacklist` (`SpreadTargets`,
-`BlockType.MaySpreadOnto`) narrows what a block lies on; the raw stones lie only on ores (`#ore`). The receiving block
+`BlockType.MaySpreadOnto`) narrows what a block lies on; the raw stones lie only on ores and each other (`#ore`, `#raw_stone`). The receiving block
 emits it, so a chunk border needs nothing special. `TopSpread.Takes` allows only the open, dry top of a plain opaque cube,
 and none in the Fast **Leaves** style; a block with a solid block on it (`BlockType.IsSolid`: a slab, a chest, glass, not a plant or a torch) spreads nowhere. Such a top never merges: both mesh
 paths emit it as four quarters (solid faces like any other top, so the shadow pass still draws the merged one) and over
