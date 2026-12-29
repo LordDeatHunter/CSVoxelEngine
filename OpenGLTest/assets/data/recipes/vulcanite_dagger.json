@@ -4,7 +4,7 @@
   "count": 1,
   "ingredients": [
     { "item": "item/vulcanite_dagger_head", "count": 1 },
-    { "item": "item/branch", "count": 1 },
-    { "item": "item/vine", "count": 2 }
+    { "tag": "bones", "count": 1 },
+    { "item": "item/centipede_leather", "count": 1 }
   ]
 }

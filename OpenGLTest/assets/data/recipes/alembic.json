@@ -6,6 +6,7 @@
     { "item": "item/bronze_plate", "count": 16 },
     { "item": "item/copper_wire", "count": 8 },
     { "item": "block/glass", "count": 4 },
-    { "item": "block/sapphire_crystal", "count": 1 }
+    { "item": "block/sapphire_crystal", "count": 1 },
+    { "item": "block/amethyst_crystal", "count": 2 }
   ]
 }

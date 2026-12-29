@@ -10,6 +10,7 @@
     { "item": "block/shaft", "count": 2 },
     { "item": "block/oak_planks", "count": 8 },
     { "item": "item/bronze_plate", "count": 28 },
-    { "item": "item/copper_wire", "count": 16 }
+    { "item": "item/copper_wire", "count": 16 },
+    { "item": "item/tin_plate", "count": 8 }
   ]
 }

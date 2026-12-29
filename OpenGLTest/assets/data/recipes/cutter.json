@@ -8,10 +8,10 @@
   "ingredients": [
     { "item": "item/bronze_gear", "count": 8 },
     { "item": "item/bronze_spring", "count": 8 },
-    // The two shear blades
     { "item": "item/bronze_axe_head", "count": 2 },
     { "item": "block/shaft", "count": 2 },
     { "item": "item/bronze_plate", "count": 40 },
-    { "item": "item/copper_wire", "count": 16 }
+    { "item": "item/copper_wire", "count": 16 },
+    { "item": "item/obsidian", "count": 4 }
   ]
 }

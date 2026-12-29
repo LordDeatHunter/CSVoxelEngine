@@ -11,7 +11,7 @@
     { "item": "item/steel_gear", "count": 12 },
     { "item": "block/shaft", "count": 2 },
     { "item": "item/steel_plate", "count": 112 },
-    // The bag's rubber diaphragm: an old leather bag would not stand the machine's pace
-    { "item": "item/rubber_bar", "count": 8 }
+    { "item": "item/rubber_bar", "count": 12 },
+    { "item": "item/leather", "count": 8 }
   ]
 }

@@ -5,6 +5,6 @@
   "ingredients": [
     { "item": "item/steel_hammer_head", "count": 1 },
     { "item": "item/branch", "count": 1 },
-    { "item": "item/vine", "count": 2 }
+    { "item": "item/rubber_bar", "count": 1 }
   ]
 }

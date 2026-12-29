@@ -5,6 +5,7 @@
   "ingredients": [
     { "item": "item/bronze_ring", "count": 4 },
     { "item": "item/leather", "count": 3 },
-    { "item": "item/branch", "count": 1 }
+    { "item": "item/branch", "count": 1 },
+    { "item": "item/scorpion_stinger", "count": 2 }
   ]
 }

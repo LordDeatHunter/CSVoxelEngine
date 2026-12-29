@@ -4,6 +4,7 @@
   "count": 1,
   "ingredients": [
     { "item": "block/oak_planks", "count": 4 },
-    { "item": "item/bronze_plate", "count": 2 }
+    { "item": "item/bronze_plate", "count": 2 },
+    { "item": "block/amethyst_crystal", "count": 1 }
   ]
 }

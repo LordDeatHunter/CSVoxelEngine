@@ -11,6 +11,8 @@
     { "item": "item/steel_spring", "count": 48 },
     { "item": "item/copper_wire", "count": 192 },
     { "item": "block/shaft", "count": 4 },
-    { "item": "item/steel_plate", "count": 224 }
+    { "item": "item/steel_plate", "count": 224 },
+    { "item": "item/graphite", "count": 32 },
+    { "item": "item/rubber_bar", "count": 16 }
   ]
 }

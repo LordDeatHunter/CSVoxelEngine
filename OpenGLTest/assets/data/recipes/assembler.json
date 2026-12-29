@@ -11,6 +11,8 @@
     { "item": "item/steel_spring", "count": 32 },
     { "item": "item/copper_wire", "count": 128 },
     { "item": "block/shaft", "count": 2 },
-    { "item": "item/steel_plate", "count": 144 }
+    { "item": "item/steel_plate", "count": 144 },
+    { "item": "item/gold_wire", "count": 16 },
+    { "item": "item/magnetite_pebble", "count": 16 }
   ]
 }

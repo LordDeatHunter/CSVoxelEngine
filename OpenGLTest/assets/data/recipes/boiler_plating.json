@@ -9,6 +9,7 @@
   "ingredients": [
     { "item": "item/iron_plate", "count": 12 },
     { "item": "item/copper_wire", "count": 8 },
-    { "item": "item/fire_brick", "count": 4 }
+    { "item": "item/fire_brick", "count": 4 },
+    { "item": "item/lead_plate", "count": 1 }
   ]
 }

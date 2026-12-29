@@ -7,6 +7,7 @@
     { "item": "block/glass", "count": 1 },
     { "item": "item/nickel_wire", "count": 1 },
     { "item": "item/copper_wire", "count": 2 },
-    { "item": "item/iron_plate", "count": 1 }
+    { "item": "item/cinnabar", "count": 1 },
+    { "item": "item/tin_plate", "count": 1 }
   ]
 }

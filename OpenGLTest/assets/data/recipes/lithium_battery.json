@@ -11,6 +11,8 @@
     { "item": "item/lithium_salt", "count": 64 },
     { "item": "item/nickel_plate", "count": 384 },
     { "item": "item/copper_wire", "count": 128 },
-    { "item": "item/steel_plate", "count": 160 }
+    { "item": "item/steel_plate", "count": 160 },
+    { "item": "item/graphite", "count": 96 },
+    { "item": "item/gold_wire", "count": 32 }
   ]
 }

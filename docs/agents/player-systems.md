@@ -582,7 +582,7 @@ feeds the flag into `Camera.GearAirJump` every frame (singleplayer and a client'
 hop by `ServerPlayer.AirJumps`: the server's airtime rise budget (`MovementRules.AirRiseBudget`: one jump apex per jump the
 player has plus `NetAirRiseSlackBlocks`, reset by support or a descent-then-rise near ground, widened by a bounce block and a
 queued knockback lift) is what accepts the legal hop and corrects a second (see "The movement rubberband"); no wire change,
-protocol 24. `AirJumpTests`. **Spring boots** (`spring_boots`, feet, from leather boots, steel springs and a steel plate) carry `spring_jump`: every
+protocol 24. `AirJumpTests`. **Spring boots** (`spring_boots`, feet, from leather boots, steel springs, a steel plate and a rubber bar) carry `spring_jump`: every
 jump rises `GearConfig.SpringJumpExtraBlocks` higher and costs no stamina, so a tired body still jumps. The one rule is
 `PlayerPhysics.GearJumpFactor`, multiplied into the status effects' jump factor by the body (`Camera.GearSpringJump`) and by the
 server's rise budget (`ServerPlayer.GearJumpFactor` into `MovementState.NoteJumpApexScale`). `SpringBootsTests`. Each air jump poofs a ring of cloud puffs out from under the feet with the `poof` sound, which

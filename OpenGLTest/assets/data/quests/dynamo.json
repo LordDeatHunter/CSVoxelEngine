@@ -1,6 +1,6 @@
 {
   "title": "Spark",
-  "description": "A dynamo turns a shaft's power into electricity, more of it the faster the shaft. It costs even more than the steam engine that turns it, most of it copper wire and nickel: look for the ore in the frozen lands.",
+  "description": "A dynamo turns a shaft's power into electricity, more of it the faster the shaft. It costs even more than the steam engine that turns it, most of it copper wire and nickel: look for the ore in the frozen lands, and for the graphite of its brushes under the scorchlands.",
   "icon": "dynamo",
   "page": "machines",
   "pos": [15.5, 0.5],

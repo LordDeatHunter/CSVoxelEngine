@@ -7,6 +7,7 @@
   "ingredients": [
     { "item": "item/leather_boots", "count": 1 },
     { "item": "item/steel_spring", "count": 2 },
-    { "item": "item/steel_plate", "count": 1 }
+    { "item": "item/steel_plate", "count": 1 },
+    { "item": "item/rubber_bar", "count": 1 }
   ]
 }

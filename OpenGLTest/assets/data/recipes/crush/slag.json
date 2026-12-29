@@ -1,0 +1,6 @@
+{
+  // Forge waste ground (in the quern, or by a stamp mill) into gravel, and on into sand
+  "input": "item/slag",
+  "result": "block/gravel",
+  "count": 1
+}

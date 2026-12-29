@@ -10,6 +10,7 @@
     { "item": "item/bronze_hammer_head", "count": 1 },
     { "item": "block/shaft", "count": 2 },
     { "item": "block/oak_planks", "count": 12 },
-    { "item": "item/bronze_plate", "count": 20 }
+    { "item": "item/bronze_plate", "count": 20 },
+    { "item": "item/lead_plate", "count": 4 }
   ]
 }

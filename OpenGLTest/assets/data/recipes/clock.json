@@ -4,6 +4,6 @@
   "count": 1,
   "ingredients": [
     { "item": "item/pewter_ring", "count": 4 },
-    { "item": "item/mud_brick", "count": 1 }
+    { "item": "block/glass_pane", "count": 1 }
   ]
 }

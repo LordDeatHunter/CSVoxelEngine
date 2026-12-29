@@ -12,6 +12,7 @@
     { "item": "item/bronze_gear", "count": 8 },
     { "item": "block/shaft", "count": 2 },
     { "item": "block/oak_planks", "count": 8 },
-    { "item": "item/steel_plate", "count": 80 }
+    { "item": "item/steel_plate", "count": 80 },
+    { "item": "item/rubber_bar", "count": 8 }
   ]
 }

@@ -207,13 +207,17 @@ to the same ml) and no crafting recipe takes one (`MetalworksRecipeTests.NoCraft
 Metal reaches an item by being cast (iron, never molten, by being forged on the anvil instead): the heads (pickaxe, axe, sword), the ring (`copper_ring`, `tin_ring`, `bronze_ring`,
 200 ml each, one `mold_ring` for all three metals), the dagger heads of the molten tool metals (`<metal>_dagger_head` in copper, tin,
 lead, bronze, silver and gold, cast in `mold_dagger`, 200 ml; the iron, steel, rimesteel, vulcanite and magmasteel ones are forged of two
-pieces of their metal; each is hafted like a sword head, head + branch +
-2 vines, and no mold or anvil makes a finished blade) and `bronze_hammer_head` (`mold_hammer`, bronze only, 400 ml; the `bronze_hammer` is that head + branch + 2 vines) and
+pieces of their metal; each is hafted like a sword head, see "Hafts" below, and no mold or anvil makes a finished blade) and `bronze_hammer_head` (`mold_hammer`, bronze only, 400 ml; the `bronze_hammer` is that head hafted) and
 `bronze_saw_blade` (`mold_saw`, bronze only, 300 ml, its silhouette `mold_saw.png`;
-the `bronze_handsaw` is that blade + branch + 2 vines, 512 uses: it is set on a workbench, see "Workbench upgrades"). The ring doubles as the
+the `bronze_handsaw` is that blade hafted like a bronze tool, 512 uses: it is set on a workbench, see "Workbench upgrades"). The ring doubles as the
 generic metal part for everything else made of copper, tin or bronze: the bronze armor (cap 5, tunic 8, pants 7, boots 4,
-gloves 4 rings), `clock` (4 copper rings and a mud brick), `lantern`,
-the `focus_ring` and `reserve_charm` (2 sterling rings and a vine; see "Lead, silver and gold").
+gloves 4 rings), `clock` (4 pewter rings and a glass pane), `lantern`,
+the `focus_ring` and `reserve_charm` (2 sterling rings and an amethyst or a jade; see "Lead, silver and gold").
+
+**Hafts.** A metal head becomes a tool or weapon with a grip of its tier's material: tin, copper and lead a branch and 2 vines;
+bronze, silver and gold a branch and 2 `thread`; iron a branch and a leather; steel a branch and a rubber bar; rimesteel a
+branch and a centipede leather; vulcanite (the Bleeding Edge too) a bone and a centipede leather; magmasteel a dire tusk and a
+centipede leather. A new tool of a metal takes the same haft.
 
 **Metal blocks** (`<metal>_block`, `blocks/ores/`) are plain decoration, one of every metal, each worth nine ingots. A molten metal's is cast in the
 casting basin (900 ml, `recipes/cast/<metal>_block.json`) and melts back into the same, but for bronze's, which
@@ -260,21 +264,21 @@ the whole recipe tree (ingots or blooms, wire cut by hand; in brackets with a cu
 |---|---|---|
 | Hand crank | 3 copper plates, a wooden gear | 3 |
 | Water wheel | 8 copper plates, 4 wooden gears, 24 planks | 8 |
-| Windmill | 10 bronze plates, 2 bronze gears, 24 planks | 14 |
-| Ore washer | 14 bronze plates, 3 bronze gears, 4 magnetite | 20 |
-| Trip hammer | 20 bronze plates, 4 bronze gears, a bronze hammer head | 32 |
-| Spring coiler | 28 bronze plates, 6 bronze gears, 16 copper wire | 48 |
-| Cutter | 40 bronze plates, 8 bronze gears, 8 bronze springs, 2 bronze axe heads, 16 copper wire | 76 |
-| Stamp mill (8 frames) | 80 iron plates, 16 iron springs, cobblestone | 96 (88) |
-| Sawmill | 80 steel plates, 16 steel springs, 8 steel and 8 bronze gears, 2 saw blades | 122 (114) |
-| Mechanical bellows | 112 steel plates, 32 steel springs, 12 steel gears, 8 rubber, a bellows | 156 (140) |
-| Assembler | 144 steel plates, 32 steel springs, 24 steel gears, 128 copper wire, a workbench | 264 (216) |
-| Steam engine and boiler (8 platings) | 224 steel and 96 iron plates, 48 steel springs, 36 steel gears, 256 copper wire, 32 fire bricks | 532 (444) |
-| Dynamo | 304 steel plates, 96 nickel plates, 40 steel gears, 512 copper wire, 64 magnetite, 16 rubber | 696 (568) |
-| Electric motor | 336 steel plates, 144 nickel plates, 48 steel gears, 640 copper wire, 80 magnetite, 24 rubber | 848 (688) |
-| Battery (lead-acid) | 160 steel, 512 lead and 192 nickel plates, 256 copper wire, 128 sulfur, 48 rubber | 992 (928) |
-| Electric furnace (2 coil blocks) | 576 steel and 128 nickel plates, 384 nickel wire, 128 nickel springs, 640 copper wire, 64 fire bricks | 1344 (1024) |
-| Lithium battery (optional) | a battery, 160 steel and 384 nickel plates, 128 copper wire, 64 lithium salt | 1600 (1504) |
+| Windmill | 10 bronze and 4 lead plates, 2 bronze gears, 24 planks | 18 |
+| Ore washer | 14 bronze and 6 tin plates, 3 bronze gears, 4 magnetite | 26 |
+| Trip hammer | 20 bronze and 4 lead plates, 4 bronze gears, a bronze hammer head | 36 |
+| Spring coiler | 28 bronze and 8 tin plates, 6 bronze gears, 16 copper wire | 56 |
+| Cutter | 40 bronze plates, 8 bronze gears, 8 bronze springs, 2 bronze axe heads, 16 copper wire, 4 obsidian | 76 |
+| Stamp mill (8 frames) | 80 iron and 8 lead plates, 16 iron springs, cobblestone | 104 (96) |
+| Sawmill | 80 steel plates, 16 steel springs, 8 steel and 8 bronze gears, 2 saw blades, 8 rubber | 122 (114) |
+| Mechanical bellows | 112 steel plates, 32 steel springs, 12 steel gears, 12 rubber, 8 leather, a bellows | 156 (140) |
+| Assembler | 144 steel plates, 32 steel springs, 24 steel gears, 128 copper and 16 gold wire, 16 magnetite, a workbench | 272 (220) |
+| Steam engine and boiler (8 platings) | 224 steel, 96 iron and 8 lead plates, 48 steel springs, 36 steel gears, 256 copper wire, 32 fire bricks, 32 graphite, 16 rubber | 540 (452) |
+| Dynamo | 304 steel plates, 96 nickel plates, 40 steel gears, 512 copper and 32 insulated copper wire, 64 magnetite, 16 rubber, 48 graphite | 712 (576) |
+| Electric motor | 336 steel plates, 144 nickel plates, 48 steel gears, 640 copper and 32 silver wire, 80 magnetite, 24 rubber, 64 graphite | 864 (696) |
+| Battery (lead-acid) | 160 steel, 512 lead and 192 tin plates, 256 copper wire, 128 sulfur, 48 rubber | 992 (928) |
+| Electric furnace (2 coil blocks) | 576 steel and 128 nickel plates, 384 nickel wire, 128 nickel springs, 640 copper wire, 64 fire bricks, 64 graphite | 1344 (1024) |
+| Lithium battery (optional) | a battery, 160 steel and 384 nickel plates, 128 copper and 32 gold wire, 64 lithium salt, 96 graphite | 1616 (1512) |
 
 What a step takes in bulk an earlier machine makes: plates the trip hammer, springs the coiler, wire the cutter. The parts
 laid by the dozen are not on it and stay cheap: shaft (wood), clutch 2, gearbox 3 and power hub 4 copper plates, the pipes
@@ -479,7 +483,7 @@ one `slag`) into the heads (`iron_pickaxe_head` 3, `iron_axe_head` 3,
 `iron_sword_head` 4, `iron_dagger_head` 2), `iron_chain` (three from two blooms), which with blooms beside it as plates hammers into the
 five-piece iron armor set (`sets/iron.json`, see "Chain armor"), `iron_ring` (2), `iron_plate` (1, see "Metal plates") and `iron_striker` (1, crafted
 with a flint into the `flint_and_steel`, the firestarter's upgrade). The tools are still crafted
-from a forged head (`iron_pickaxe`, `iron_axe`, `iron_sword`, each head + branch + 2 vine). The `iron_pickaxe` (power 3, above bronze's 2.5; in the
+from a forged head (`iron_pickaxe`, `iron_axe`, `iron_sword`, see "Hafts"). The `iron_pickaxe` (power 3, above bronze's 2.5; in the
 `pickaxe` tag) is the tool the hell barrier needs, so hell is now reachable in survival.
 
 **Steel** (PR-6) sits between iron and vulcanite and is made from world materials only. The
@@ -531,8 +535,8 @@ one for a `craft` quest of the cold piece (`QuestLog`).
 basalt it veins; `tools: {"pickaxe": 3}`, so the iron pickaxe and up) drops a `vulcanite_shard` (its loot table). The shard is
 a forge metal only because a forge recipe takes it: 3 shards forge into `refined_vulcanite` (`recipes/forge/refined_vulcanite.json`),
 and the refined metal forges into `vulcanite_pickaxe_head` 3, `vulcanite_axe_head` 3 and `bleeding_edge_head` 4; no crafting
-recipe takes either metal. The tools are crafted like iron's (head + branch + 2 vine): `vulcanite_pickaxe` and `vulcanite_axe`
-(power 4, in the `pickaxe`/`axe` tags) and `bleeding_edge` (the vulcanite sword), every stat above iron's; no armor. Like the other hand tools they `cinder_sword` (24 ember shards, 30 basalt and 1 refined vulcanite, no forge step) hits for twice the Bleeding Edge's base damage and sets its target burning (`onHit`).
+recipe takes either metal. The tools are hafted with bone (see "Hafts"): `vulcanite_pickaxe` and `vulcanite_axe`
+(power 4, in the `pickaxe`/`axe` tags) and `bleeding_edge` (the vulcanite sword), every stat above iron's; no armor. Like the other hand tools they `cinder_sword` (24 ember shards, 30 basalt, 4 cinnabar and a Bleeding Edge Head) hits for twice the Bleeding Edge's base damage and sets its target burning (`onHit`).
 have no durability. **Worldgen** (`VulcaniteGenerator`, `Stage.Vulcanite`, tuning `Vulcanite*` in `WorldGenerationConfig`): the
 `OreNoiseLattice` deposits of a noise of their own (seed offset 186), stamped over **basalt only** right after hell's stamp, so they
 lie in the barrier band and the Magma Caverns' skin, never above `BarrierTopY`, and no hell tree or ruin is veined. The threshold
@@ -560,7 +564,7 @@ taiga and clearly more under the frozen wasteland, from near the surface down pa
 `WorldGenerationConfig`); it replaced tin's extra share in the FrozenEcho caves. It needs an iron pickaxe (power 3) and
 drops `frostburn_shard`; 3 shards hammer into `refined_frostburn` on the anvil (a plain item). On the anvil 4
 `steel_bloom` with 1 `refined_frostburn` beside them make 4 `rimesteel_ingot`, hammered into `rimesteel_chain` and then the five `rimesteel_*` pieces
-(`sets/rimesteel.json`, between steel and magmasteel in armor and health, full cooling as a set); 4 `refined_frostburn` and a leather make the
+(`sets/rimesteel.json`, between steel and magmasteel in armor and health, full cooling as a set); 4 `refined_frostburn` and a sterling ring make the
 `rime_amulet` (accessory, full cooling in the scorch, half in the deep heat). `BiomeOreTests` hold where the
 ore may lie.
 
@@ -571,8 +575,8 @@ wasteland, about as common there as lead is everywhere, and a bit over a quarter
 `washed_nickel` (with copper flecks), a cast `nickel_ingot`, then plate, wire and spring; no ring, tools or armor, its bulk use is
 the machines'. `graphite_ore` (`BiomeOres.Graphite`) lies under the scorchlands alone, needs an iron pickaxe and drops
 `graphite` itself. `lithium_salt` is scraped off the desert's salt flats, by hand or sooner with a pickaxe (there is no
-shovel), and grows back (see "Salt flats" in `biomes.md`). The lithium battery takes the salt (see `electricity.md`); no recipe
-takes graphite yet, its description says what it is for. Ore blocks per 1000 chunk columns (seed 1337, 32 columns of each land, 2026-12-28), in thousands:
+shovel), and grows back (see "Salt flats" in `biomes.md`). The lithium battery takes the salt (see `electricity.md`); graphite
+goes into the steam engine, dynamo, motor, nickel coils and lithium battery. Ore blocks per 1000 chunk columns (seed 1337, 32 columns of each land, 2026-12-28), in thousands:
 
 | Land | Pentlandite | Graphite | Gold | Hematite |
 |---|---|---|---|---|
@@ -614,7 +618,9 @@ hammer mold, a blow every 3.5 s, no mining power), so lead chain needs no bronze
 caves and `jade_crystal` in fungal caves (copper pickaxe and up), which drop themselves, and `cinnabar_ore` in the
 magma-touched deep (iron pickaxe), which drops the `cinnabar` mineral
 (`loot/cinnabar_ore.json`, one a block, as the metal ores drop their chunks; the magmaborn and the magma ruin's chest give
-the mineral too, never the ore block). They have no use yet.
+the mineral too, never the ore block). Amethyst goes into the alembic, the orb table
+and the Ring of Focus, jade into the Charm of Reserves, cinnabar into the electric lamp, the crystal staff, the cinder sword and the
+magmasteel chest kit.
 
 **The barrier** (the `basalt` block, `BarrierGenerator`) seals the overworld from hell: `requiresTool` with
 `tools: {"pickaxe": 3}`, so only the iron pickaxe mines it, hardness 52, and it drops itself (no loot
@@ -939,7 +945,8 @@ is no wrought iron: the bloom is the forge metal.
   The look-at label shows a status line (`LookLabelState.Detail`, `SmithingReadout`): a lit bloomery's heat with
   `too cold` / `good`, its ore and smelt percentage, a done run's blooms, or a work station's line (see "Work
   stations").
-- **Slag** (`slag`, the byproduct of every bloom hammered into a part) crafts into `slag_bricks`, a plain building block.
+- **Slag** (`slag`, the byproduct of every bloom hammered into a part) crafts into `slag_bricks`, a plain building block, beds rails (4 for 24) and
+  grinds into gravel (`recipes/crush/slag.json`).
 - `IronChainTests` (the chain's relations, including that the anvil, hammer and bellows need no iron, that no crafting
   recipe takes a bloom and that every forge recipe is reachable), `BloomeryManagerTests` (no
   too-hot, the cold run-back, the tuyeres and their facing), `IronWorksWorldTests` (a bellows landing, the last hit's drops and
@@ -1203,7 +1210,7 @@ singleplayer here, a connected client predicting it and sending a `NetIntentKind
 role and an off bit in `Material`; the server judges the wrench in hand and the reach). The cut reaches every client as a
 cell change and both role stores ride the end of the station snapshot (`SideRoles.WriteNet`/`ReadNet`, protocol 115); the
 pipes' roles save as `StationSaveData.PipeRoles`. `item_pipe` (eight from three iron plates and a glass) and the wrench
-(two crushed iron and a steel gear) are made at the workbench. `PipeTests`, the wrench case in `GameServerTests`;
+(two iron plates, a steel gear and a rubber bar) are made at the workbench. `PipeTests`, the wrench case in `GameServerTests`;
 `visual-examples/pipes.json` (`VOXEL_TIME=147`, with the `sideconfig` scenario op).
 
 **Fluid pipes** (`Simulation/Logistics/FluidPipeManager`, `World.FluidPipes`, plans/TODO.md P-20) are the `fluid` pipe kind,

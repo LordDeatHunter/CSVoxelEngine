@@ -6,6 +6,7 @@
     { "item": "block/shaft", "count": 1 },
     { "item": "item/iron_plate", "count": 8 },
     { "item": "item/iron_spring", "count": 2 },
-    { "item": "block/oak_planks", "count": 2 }
+    { "item": "block/oak_planks", "count": 2 },
+    { "item": "item/magnetite_pebble", "count": 2 }
   ]
 }

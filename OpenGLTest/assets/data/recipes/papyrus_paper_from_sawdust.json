@@ -1,0 +1,8 @@
+{
+  // The sawmill's waste, pulped and pressed into a sheet
+  "result": "item/papyrus_paper",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/sawdust", "count": 8 }
+  ]
+}

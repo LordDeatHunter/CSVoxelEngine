@@ -1,11 +1,12 @@
 {
   // Rails come in a batch: two iron plates rolled into bars, spiked to sleepers cut from treated planks. Creosote is what
-  // keeps a sleeper from rotting, so plain planks will not do.
+  // keeps a sleeper from rotting, so plain planks will not do. Slag is the ballast under them.
   "result": "item/rail",
   "station": "block/workbench",
   "count": 24,
   "ingredients": [
     { "item": "item/iron_plate", "count": 2 },
-    { "item": "block/treated_planks", "count": 2 }
+    { "item": "block/treated_planks", "count": 2 },
+    { "item": "item/slag", "count": 4 }
   ]
 }

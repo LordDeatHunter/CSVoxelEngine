@@ -10,6 +10,7 @@
     { "item": "item/iron_plate", "count": 10 },
     { "item": "item/iron_spring", "count": 2 },
     { "item": "block/oak_planks", "count": 2 },
-    { "tag": "cobblestone", "count": 2 }
+    { "tag": "cobblestone", "count": 2 },
+    { "item": "item/lead_plate", "count": 1 }
   ]
 }

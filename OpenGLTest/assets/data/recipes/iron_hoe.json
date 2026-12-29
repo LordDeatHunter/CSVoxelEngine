@@ -5,6 +5,6 @@
   "ingredients": [
     { "item": "item/iron_hoe_head", "count": 1 },
     { "item": "item/branch", "count": 1 },
-    { "item": "item/vine", "count": 2 }
+    { "item": "item/leather", "count": 1 }
   ]
 }

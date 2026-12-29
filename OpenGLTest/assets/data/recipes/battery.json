@@ -6,11 +6,11 @@
   "site": true,
   "count": 1,
   "ingredients": [
-    { "item": "item/nickel_plate", "count": 192 },
     { "item": "item/lead_plate", "count": 512 },
     { "item": "item/sulfur", "count": 128 },
     { "item": "item/copper_wire", "count": 256 },
     { "item": "item/rubber_bar", "count": 48 },
-    { "item": "item/steel_plate", "count": 160 }
+    { "item": "item/steel_plate", "count": 160 },
+    { "item": "item/tin_plate", "count": 192 }
   ]
 }

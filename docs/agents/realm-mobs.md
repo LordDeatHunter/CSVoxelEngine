@@ -551,7 +551,7 @@ they do (see "Spiders"). Its model adds claws (`ArmL/R` > `ClawL/R` > `PincerL/R
   column (`ScorpionSurfaceBiome`), at tier 0.
 - **Plumbing**: as the spiders', plus `NetEntityKind.Scorpion` 66 (protocol 40) and the `spawn` op name `scorpion`. `visual-examples/scorpions.json` (`VOXEL_TIME=147`) films one on the deep desert.
 - Known gaps: the spit replays the `sting` clip and is drawn as a stinger sprite (no venom-glob clip or sprite yet);
-  the tail and claws do not collide (the tail passes through a low ceiling); the stinger has no use yet;
+  the tail and claws do not collide (the tail passes through a low ceiling); the stinger barbs the `barbed_whip`;
   the numbers are first guesses.
 
 ### Desert pyramid mobs

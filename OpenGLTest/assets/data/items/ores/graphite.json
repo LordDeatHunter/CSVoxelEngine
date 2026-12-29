@@ -1,6 +1,6 @@
 {
   // Graphite, the graphite_ore drop. No recipe takes it yet: it is for machines further ahead (plans/TODO.md P-34).
   "name": "Graphite",
-  "description": "Soft gray flakes from the scorchlands that slide apart, stand great heat and carry a current. Later machines will want it.",
+  "description": "Soft gray flakes from the scorchlands that slide apart, stand great heat and carry a current. Steam and electric machines want it.",
   "texture": "assets/textures/items/ores/graphite.png"
 }

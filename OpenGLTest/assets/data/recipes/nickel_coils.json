@@ -12,6 +12,7 @@
     { "item": "item/nickel_plate", "count": 64 },
     { "item": "item/copper_wire", "count": 320 },
     { "item": "item/fire_brick", "count": 32 },
-    { "item": "item/steel_plate", "count": 288 }
+    { "item": "item/steel_plate", "count": 288 },
+    { "item": "item/graphite", "count": 32 }
   ]
 }

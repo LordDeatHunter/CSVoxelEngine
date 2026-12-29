@@ -1,6 +1,6 @@
 {
   "title": "Keeping Time",
-  "description": "Four pewter rings and a mud brick at the workbench make a clock. While it is in your hotbar, the top of the screen shows the day and the time.",
+  "description": "Four pewter rings and a glass pane at the workbench make a clock. While it is in your hotbar, the top of the screen shows the day and the time.",
   "icon": "item/clock",
   "page": "metalworks",
   "pos": [16.5, 0],

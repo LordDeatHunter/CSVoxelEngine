@@ -5,6 +5,7 @@
   "count": 1,
   "ingredients": [
     { "item": "item/wooden_shield", "count": 1 },
-    { "item": "item/bronze_ring", "count": 4 }
+    { "item": "item/bronze_ring", "count": 4 },
+    { "item": "item/leather", "count": 1 }
   ]
 }

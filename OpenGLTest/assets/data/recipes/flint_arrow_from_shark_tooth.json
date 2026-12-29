@@ -1,0 +1,10 @@
+{
+  // A shark's tooth is a point as good as flint, and needs a feather to fly
+  "result": "item/flint_arrow",
+  "count": 8,
+  "ingredients": [
+    { "item": "item/branch", "count": 1 },
+    { "item": "item/shark_tooth", "count": 1 },
+    { "item": "item/feather", "count": 1 }
+  ]
+}

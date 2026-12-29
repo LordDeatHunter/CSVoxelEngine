@@ -12,6 +12,8 @@
     { "item": "item/steel_gear", "count": 40 },
     { "item": "item/rubber_bar", "count": 16 },
     { "item": "block/shaft", "count": 4 },
-    { "item": "item/steel_plate", "count": 304 }
+    { "item": "item/steel_plate", "count": 304 },
+    { "item": "item/graphite", "count": 48 },
+    { "item": "item/insulated_copper_wire", "count": 32 }
   ]
 }
