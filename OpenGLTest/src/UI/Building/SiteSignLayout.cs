@@ -16,6 +16,8 @@ public static class SiteSignLayout
     private const float HeaderHeight = 82f;
     private const float FromCrosshair = 170f;
     private const float HintGap = 18f;
+    // Lifts it all off the pickup notes over the hotbar, for the longest sign
+    private const float Lift = 36f;
 
     /// <summary>The hint plate's height.</summary>
     public const float HintHeight = 52f;
@@ -29,7 +31,7 @@ public static class SiteSignLayout
     public static UiRect Panel(int rows, Vector2 canvas)
     {
         var height = HeaderHeight + rows * (RowHeight + RowGap) + Padding;
-        return UiRect.FromTopLeft(new Vector2(canvas.X * 0.5f + FromCrosshair, (canvas.Y - height - HintGap - HintHeight) * 0.5f),
+        return UiRect.FromTopLeft(new Vector2(canvas.X * 0.5f + FromCrosshair, (canvas.Y - height - HintGap - HintHeight) * 0.5f - Lift),
             new Vector2(Width, height));
     }
 

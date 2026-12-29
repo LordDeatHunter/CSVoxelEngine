@@ -82,6 +82,7 @@ internal sealed class SiteInteraction(World world, bool clientMode)
         BuildingSiteManager.Spill(site, cell, world.DropSpawner);
         world.Placer.Settle(at, recipe.ResultId);
         world.Sounds.PlayAt(SfxLibrary.MultiblockFormGroup, at + new Vector3(0.5f));
+        player.Inventory.MarkKnown(recipe.ResultId);
         player.Quests?.OnCrafted(recipe.ResultId, recipe.ResultCount);
         player.Quests?.OnPlaced(recipe.ResultId);
     }

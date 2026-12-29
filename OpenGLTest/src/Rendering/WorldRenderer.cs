@@ -676,7 +676,7 @@ internal sealed class WorldRenderer
 
     // What a building site under the crosshair says of itself, null for anything else
     private SiteSign? SiteSignNow() =>
-        _world.SiteGhost.Recipe == null && AimedCell is { } cell && _world.Sites.At(cell) is { } site
+        _world.SiteGhost.Plan == null && AimedCell is { } cell && _world.Sites.At(cell) is { } site
             ? SiteSign.Of(site, Inventory, Camera.IsCreative)
             : null;
 

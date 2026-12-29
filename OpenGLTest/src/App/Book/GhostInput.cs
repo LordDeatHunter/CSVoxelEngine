@@ -46,6 +46,13 @@ internal sealed class GhostInput
         var player = w.LocalPlayer.LocalContext();
         var sites = w.RightClick.Site;
         var aims = player.Raycast(World.InteractionReach, w.GetChunkManager(), out var hit, out var normal);
+        // A site looked at takes the press for its parts, so the frames of a bigger machine are filled between two ghosts;
+        // crouched, the next is set against it
+        if (aims && !player.IsSneaking && w.Sites.At(hit.BlockCell()) != null)
+        {
+            w.SiteGhost.Follow(null, hit, normal);
+            return;
+        }
         w.SiteGhost.Follow(aims ? sites.Plan(player, hit, normal, recipe) : null, hit, normal);
         if (!pressed) return;
         HoldsButton = true;
