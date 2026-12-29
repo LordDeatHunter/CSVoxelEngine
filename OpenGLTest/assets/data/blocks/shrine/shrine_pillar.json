@@ -1,6 +1,5 @@
 {
   // A fluted pillar of shrine stone: the shrine's doorway and the corners of its rooms. Site-locked.
-  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
   "name": "Shrine Pillar",
   "model": { "parent": "block/cube_column", "textures": { "end": "shrine_pillar_top", "side": "shrine_pillar" } },
   "sfx": "hit_rock",

@@ -270,7 +270,7 @@ tools/                                # asset generators: models, animation clip
   arcana-fx-src/                      # Pixel Composer source of the strips' noise: build-fields.py (builds fields.pxc
                                       #   and exports), pack-fields.py, and the packed gray fields vapor.png, flame.png
   generate-particle-sprites.py        # the sprite particles' strips (textures/particles): shots, altar ritual, motes; USER_TODO.md; --check, --sheet
-  generate-jungle-shrine-art.py       # placeholder jungle shrine tiles, the offering bowls' and door bolt's models and the map icon; USER_TODO.md
+  generate-jungle-shrine-art.py       # strangler root, jungle waystone tiles, offering bowl and door bolt models and map icon; USER_TODO.md
   generate-wasp-art.py                # the giant wasp's model and clips, its drops', paper's and honey's icons, the nest tiles and
                                       #   the four shaped nest block models, the honeyed icon; USER_TODO.md
   generate-tamed-map-icon.py          # placeholder tamed animal map icon (ui/map/tamed.png, a paw print); USER_TODO.md; --check

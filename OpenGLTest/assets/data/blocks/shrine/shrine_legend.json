@@ -1,6 +1,5 @@
 {
   // A tablet that tells how the shrine's builders wrote numbers: five dots, and the bar that stands for them. Site-locked.
-  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
   "name": "Counting Tablet",
   "model": { "parent": "block/cube_column", "textures": { "end": "shrine_tile", "side": "shrine_legend" } },
   "sfx": "hit_rock",

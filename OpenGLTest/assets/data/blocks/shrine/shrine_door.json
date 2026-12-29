@@ -1,7 +1,6 @@
 {
   // One block of the great stone doors that shut a shrine's treasure in. They sink into the floor when the bowls beside them
   // hold what the tablets ask (Simulation/Shrines). Site-locked, so nothing else opens them.
-  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
   "name": "Shrine Door",
   "model": { "parent": "block/cube_all", "textures": { "all": "shrine_door" } },
   "sfx": "hit_rock",

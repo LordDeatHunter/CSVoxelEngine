@@ -329,7 +329,7 @@ fixed five-shade ramp by luminance rank).
   `items/ores/crushed_lead.png`, `crushed_silver.png`, `crushed_gold.png` (tin's, recolored).
 - [ ] **Lead, silver and gold tools** — `items/<metal>_pickaxe.png`, `_axe.png` and their `_head` sprites
   for lead, silver and gold (tin's, the metal recolored, the haft kept).
-- [ ] **Ingot and ring icons** — `items/<metal>_ingot.png` and `items/<metal>_ring.png` for lead, silver, gold, pewter, sterling and electrum (tin’s, recolored); nickel has the ingot (`items/metals/nickel_ingot.png`) and its pile tile `blocks/ores/nickel_ingot_block.png`. The decorative gold block still uses the placeholder gold tile.
+- [ ] **Ingot and ring icons** — `items/<metal>_ingot.png` and `items/<metal>_ring.png` for lead, silver, gold, pewter, sterling and electrum (tin’s, recolored); nickel has the ingot (`items/metals/nickel_ingot.png`) and its pile tile `blocks/ores/nickel_ingot_block.png`.
 - [ ] **Lead and silver armor** — `items/<metal>_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png`.
 - [ ] **Steel armor** — Review the steel cap, tunic, pants, boots and gloves.
 
@@ -472,29 +472,6 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator a
 - [ ] **Lost Garden leaf floor and climb** — `blocks/garden/garden_leaf_tile.png`, `_withering.png`, `_lit.png` (with a glow mask; whole
   tiles must all look alike, so none gives the way away), `garden_start_stone.png` (two footprints), `garden_moss.png`
   (seamless) and `garden_crown_flower_closed.png`, `_open.png` (with a glow mask), from the same script.
-- [ ] **Pyramid mural** — `blocks/pyramid/pyramid_mural_top_left.png`, `_top_right.png`, `_bottom_left.png`, `_bottom_right.png`, one 64 x 64
-  painting (a sandworm rearing at a dragonfly) cut in four. The tiles are
-  stored mirrored, as a block's side shows them. Keep the bevel round the outside only,
-  the carved bricks' shades and the invented signs.
-- [ ] **Pyramid tiles** — `blocks/pyramid/pyramid_bricks.png`, `pyramid_bricks_carved_1.png`..`_3.png`, `pyramid_tiles.png`,
-  `pyramid_pillar.png`, `pyramid_pillar_top.png`, `dart_trap.png`, `spike_trap.png`, `spike_trap_spikes.png` (a cutout
-  on a clear ground, for a cross or plane model) and the sarcophagus faces `sarcophagus_top.png`, `sarcophagus_foot_top.png`, `_side.png`,
-  `_front.png`, `_bottom.png` (same generator). The two top tiles are one 32 x 64 lid painting over the coffin's two
-  cells (a figure from headcloth to feet), each written with its rows back to front because a model's top face
-  mirrors v; the raised mask's top crops painting texels 9..22 by 5..18 and the feet's 11..20 by 52..59, the side tile
-  repeats along both cells and the front tile caps both ends, so keep their bands at the same rows. Opaque and seamless but for the spikes; keep the sandstone tile's
-  shades so the pyramid sits in the desert, the signs invented (no real hieroglyphs), and the carved, trap and plain
-  bricks sharing their edge bevel so they mix in one wall.
-- [ ] **Pyramid trap and door tiles** — `blocks/pyramid/pyramid_pressure_tile.png`, `pyramid_cracked_tiles.png`,
-  `pyramid_false_wall.png`, `pyramid_sand_hatch.png`, `pyramid_seal.png` and `spike_trap_armed.png` over the committed brick and tile art. Keep each a readable tell next to the
-  plain tile it sits among (a plate with a carved eye, cracks, a hatch, the seal's gold on blue, the spike tips risen),
-  except the false wall, which only a close look gives away.
-- [ ] **Burial chamber slab** — `blocks/pyramid_slab_middle{_low,,_high}.png` and `pyramid_slab_edge{_low,,_high}.png`, one
-  winged scarab in relief over three by three blocks. The edge tiles are the right
-  column as one looks at it and are mirrored for the left, so the picture must be symmetric.
-- [ ] **Cracked pyramid bricks** — `blocks/pyramid/pyramid_bricks_cracked.png`, the mineable plug in front of a sealed tomb: `pyramid_bricks.png` with two hairline cracks in its dusk shade and
-  one brick's highlights a step darker. Keep it subtle (it must pass for the wall unless looked at closely), the same
-  five shades and bevel as `pyramid_bricks.png`, and unlike `pyramid_false_wall.png`.
 - [ ] **Sandstone Waystone** — `blocks/waystones/waystone_pyramid_stone.png`, `waystone_pyramid_runes.png` and
   `waystone_pyramid_runes_upper.png` (the desert pyramid's one waystone, `blocks/waystones/waystone_pyramid.json`): the committed Mossy Waystone tiles recolored shade for shade to ochre
   sandstone, a lapis crystal chamber and gold runes (the runes' glyphs are still the mossy one's). Keep the shared
@@ -539,18 +516,10 @@ it when the last of them is hand-drawn, and never run it over a hand-edited file
 
 ### Jungle shrines
 
-All from `tools/generate-jungle-shrine-art.py`; delete it when they land. 32x32, one weathered gray-green limestone ramp with moss and jade.
+Remaining assets from `tools/generate-jungle-shrine-art.py` (delete it when these land).
 
-- [ ] **Shrine stone** — `blocks/shrine/shrine_stone.png`, `_cracked`, `_mossy`, `_face`, `_serpent` and `_serpent_mirrored` (the carved
-  blocks; the mirrored head keeps the light from the upper left), `_fret`, and
-  `shrine_pillar.png` with `_top`. They tile with each other, so keep the joints where they are.
-- [ ] **Traps and floor** — `shrine_tile.png`, `shrine_pressure_tile.png`, `shrine_spike_trap.png`, `shrine_spike_trap_armed.png`,
-  `shrine_spikes.png`, `shrine_dart_mask.png`. The pressure tile has to be told from the plain one at a careful look.
-- [ ] **The puzzle** — `shrine_legend.png` (says without words that a stone goes from one bowl to the next), `shrine_tablet_<number>.png`
-  (a dot is one, a bar is five; easy to read), `shrine_door.png`, `shrine_pebble.png` and the models `models/block/shrine_bowl_<0..12>.json` (each stone
-  stays countable from above).
-- [ ] **The door bolt** — `shrine_door_bolt_back.png`, `shrine_door_bolt_bar.png` and the models `models/block/shrine_door_bolt_<0..5>.json` (the
-  bar one notch higher in each; it has to read as something to heave up by hand).
+- [ ] **Offering bowls** — `models/block/shrine_bowl_<0..12>.json` (keep each stone countable from above).
+- [ ] **Door bolt** — `models/block/shrine_door_bolt_<0..5>.json` (the bar rises one notch per heave).
 - [ ] **Serpent Waystone** — `waystone_jungle_stone.png`, `waystone_jungle_runes.png`, `waystone_jungle_runes_upper.png`, their emissive masks
   from `tools/generate-emissive-masks.py` (green >= 170).
 - [ ] **Strangler root** — `strangler_root.png`, hung flat on walls.

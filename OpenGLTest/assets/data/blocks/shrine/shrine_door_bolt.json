@@ -2,7 +2,7 @@
   // The bolt of a shrine's lower door: the one way to open the shrine without its riddle, for whoever comes up from the underground
   // jungle. Each use heaves it up a notch (its state byte), and past the last one the doors sink as if the bowls had been filled
   // (Simulation/Shrines). It is in the lower door alone, so nobody from above gets to it. Site-locked.
-  // Tiles and models from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
+  // Models from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
   "name": "Door Bolt",
   "description": "[Right-click] heaves it up a notch.",
   "model": "block/shrine_door_bolt_0",

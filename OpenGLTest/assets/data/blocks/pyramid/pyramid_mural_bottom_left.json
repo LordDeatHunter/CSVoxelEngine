@@ -1,7 +1,7 @@
 {
   // The lower left quarter of the desert pyramid's mural (WorldGen/Pyramids/PyramidMural): a sandworm rearing at a dragonfly,
   // the hint that a dragonfly's wing calls it. All four sides show the quarter, so it goes back up on any wall. Site-locked
-  // like the bricks, then mined and placed. Placeholder art (USER_TODO.md).
+  // like the bricks, then mined and placed.
   "name": "Lower Left Pyramid Mural",
   "model": {
     "parent": "block/cube_bottom_top",

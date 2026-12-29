@@ -1,6 +1,5 @@
 {
   // A floor tile carved with a toad: stepping on it sets off the dart masks of its row. Readable on purpose. Site-locked.
-  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
   "name": "Toad Tile",
   "model": { "parent": "block/cube_bottom_top", "textures": { "top": "shrine_pressure_tile", "bottom": "shrine_stone", "side": "shrine_stone" } },
   "sfx": "hit_rock",

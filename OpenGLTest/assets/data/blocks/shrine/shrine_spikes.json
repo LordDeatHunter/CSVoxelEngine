@@ -1,7 +1,6 @@
 {
   // Knapped flint spikes sprung out of a spike trap's tile for a moment. A body among them is pricked (contactDamage, players;
   // the trap bills the mobs).
-  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
   "name": "Flint Spikes",
   "model": { "parent": "block/cross", "textures": { "cross": "shrine_spikes" } },
   "hardness": 3,

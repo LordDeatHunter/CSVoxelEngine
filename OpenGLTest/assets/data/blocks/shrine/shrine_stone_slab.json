@@ -1,6 +1,5 @@
 {
   // A half step of shrine stone: the ledges of the shrine's roofs. Site-locked.
-  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
   "name": "Shrine Stone Slab",
   "model": { "parent": "block/slab", "textures": { "bottom": "shrine_tile", "top": "shrine_tile", "side": "shrine_stone" } },
   "castsAO": false,

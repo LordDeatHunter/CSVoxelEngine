@@ -1,7 +1,6 @@
 {
   // A tablet over an offering bowl, carved with the number of stones the bowl wants: a dot is one, a bar is five. The state byte is
   // the number less one (ShrineNumbers). Site-locked.
-  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
   "name": "Number Tablet",
   "model": { "parent": "block/cube_column", "textures": { "end": "shrine_tile", "side": "shrine_tablet_1" } },
   "stages": [

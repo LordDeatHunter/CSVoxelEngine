@@ -1,7 +1,6 @@
 {
   // Shrine stone stairs: the flight up the shrine's front and the long way down behind it. Facing and boxes as cobblestone_stairs.
   // Site-locked.
-  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
   "name": "Shrine Stone Stairs",
   "model": { "parent": "block/stairs", "textures": { "bottom": "shrine_stone", "top": "shrine_tile", "side": "shrine_stone" } },
   "facing": "horizontal",

@@ -1,6 +1,5 @@
 {
   // The flint spike trap with the points risen into its holes: its tell, shown for a moment before they spring. Site-locked.
-  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
   "name": "Flint Spike Trap",
   "model": { "parent": "block/cube_bottom_top", "textures": { "top": "shrine_spike_trap_armed", "bottom": "shrine_stone", "side": "shrine_stone" } },
   "sfx": "hit_rock",

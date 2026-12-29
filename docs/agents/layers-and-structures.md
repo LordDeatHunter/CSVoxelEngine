@@ -726,7 +726,8 @@ runs through.
 
 **Looks.** One to three tiers (`ShrineTempleShape`), a closed chamber or an open one on pillars, about half of them with one corner fallen in.
 Blocks: `shrine_stone` with its cracked, mossy, carved and fret kinds, stairs, slab and pillar, all craftable from stone bricks and a vine
-(recipes `shrine_*`), and `strangler_root` and vines hung over them. Tiles: `tools/generate-jungle-shrine-art.py`. The carved stone has masks on
+(recipes `shrine_*`), and `strangler_root` and vines hung over them. The block tiles in `textures/blocks/shrine/` are hand-painted.
+`tools/generate-jungle-shrine-art.py` generates the strangler root, jungle waystone tiles, bowl and bolt models and map icon. The carved stone has masks on
 two sides and serpents on the other two; its stage is the way it is turned (`stageFromLook`: a serpent toward whoever places it), and
 `shrine_stone_carved_mirrored` has the serpents looking the other way. `ShrineCarvings` turns every one worldgen sets, the same for all four
 facings: a mask in the middle of a row, the serpents beside it looking in to it, so the two at the foot of the stairs look at each other.
@@ -829,7 +830,8 @@ cell. `visual-examples/pyramid-entrance.json` films it.
 the doorway to the burial chamber, in place of that end's brazier and a plain brick clear of the opening: a sandworm rearing out of the dunes at a dragonfly, the hint that a dragonfly's wing calls
 it (see "Sandworm" in `tower-and-bosses.md`; the worm comes after the pharaoh on the ladder). Its quarters are four plain
 `siteLocked` cubes, `pyramid_mural_top_left` and so on, each showing its quarter on all four sides; which stands where follows
-from the site's facing. `visual-examples/pyramid-mural.json` films it.
+from the site's facing. Mirror each quarter horizontally for the side UVs after splitting the 64 × 64 painting.
+`visual-examples/pyramid-mural.json` films it.
 
 **Finding one.** `/locate pyramid` and the pyramid map (see "Tower, volcano and pyramid maps" in `player-systems.md`)
 share `StructureLocator.TryFindPyramid` over `PyramidPlacement.TryFindNearest` (within `PyramidConfig.LocateRings` cells,
@@ -856,7 +858,10 @@ refused (`PyramidManager.RefusesTeleport`). A player in flight passes through wa
 fight ends with the pharaoh's death, or `EmptySeconds` after the last fighter died or left: the pharaoh is then set aside and raised
 whole on its throne, and the next step in starts it all over; sarcophagi its crook woke stay risen.
 *The slab* (`ChamberSeal`): nine `pyramid_slab_*` cells in the middle of the three-deep doorway, written at once and kept
-standing, opened row by row as the slab is seen to rise. It never reaches a save: `Chunk.TakeSnapshot` writes a `fightSeal`
+standing, opened row by row as the slab is seen to rise. The six textures form one symmetric 96 × 96 scarab.
+Store its left column in `pyramid_slab_edge*` with the wing tips on the left. The near and far models mirror
+the edge UVs so the wings join the middle from either side of both doorway orientations.
+It never reaches a save: `Chunk.TakeSnapshot` writes a `fightSeal`
 block as air (`FightSealFilter`), and the fight is not saved either, so a player who loads inside starts it again. Its
 slide, sand, dust and jolt (`Effects/Pyramid/ChamberSealEffects`, drawn by `SealSlabPass`) follow from the cell changes alone,
 on a client from the journal; its cells are in `SwingingCells` meanwhile. Tests: `PharaohFightTests`,

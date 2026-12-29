@@ -1,7 +1,6 @@
 {
   // A floor tile holed for the flint spikes under it: a body on it arms it (shrine_spike_trap_armed), then the spikes spring up
   // through the cell above and sink again (Simulation/Traps). Site-locked.
-  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
   "name": "Flint Spike Trap",
   "model": { "parent": "block/cube_bottom_top", "textures": { "top": "shrine_spike_trap", "bottom": "shrine_stone", "side": "shrine_stone" } },
   "sfx": "hit_rock",

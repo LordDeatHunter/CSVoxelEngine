@@ -1,8 +1,8 @@
 {
   // An offering bowl of a shrine's puzzle room, the stones in it its state byte (0 to 12). A use passes one stone on to the next
   // bowl round, a crouched use to the one before it, and when every bowl holds what its tablet asks the doors open
-  // (Simulation/Shrines). Site-locked. Models from the same generator.
-  // Tiles from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
+  // (Simulation/Shrines). Site-locked.
+  // Models from tools/generate-jungle-shrine-art.py (placeholder, USER_TODO.md).
   "name": "Offering Bowl",
   "description": "[Right-click] passes a stone to the next bowl, crouched to the one before.",
   "model": "block/shrine_bowl_0",
