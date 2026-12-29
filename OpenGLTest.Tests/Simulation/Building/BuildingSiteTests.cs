@@ -8,6 +8,7 @@ using VoxelEngine.Electricity;
 using VoxelEngine.Interaction;
 using VoxelEngine.Simulation.Building;
 using VoxelEngine.Tests.Interaction;
+using VoxelEngine.UI.Crafting;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
@@ -159,7 +160,9 @@ public sealed class BuildingSiteTests : IDisposable
         foreach (var part in Frame.Ingredients) Pack.Add(part.AcceptedIds[0], part.Count);
         Pack.NearStations.Add(Frame.StationKey);
         Assert.False(Pack.TryCraft(Frame));
-        Assert.Contains(Frame, Pack.ListedRecipes(creative: false));
+        // Its row gives the ghost instead
+        var row = new CraftRow(Frame.ResultId, "", [Frame], true);
+        Assert.Equal(CraftPickState.Site, CraftPick.Of(Pack, row).State);
     }
 
     [Fact]

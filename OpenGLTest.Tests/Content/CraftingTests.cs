@@ -1,3 +1,4 @@
+using System.Linq;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
@@ -17,14 +18,13 @@ public sealed class CraftingTests
         foreach (var ingredient in quern.Ingredients)
             if (BlockType.ById[ingredient.AcceptedIds[0]] != null)
                 inventory.Add(ingredient.AcceptedIds[0], ingredient.Count, autoEquip: false);
-        var baseline = inventory.Craftable();
+        var baseline = Craftable(inventory);
         var flint = ContentRegistry.RequireItem("flint").Id;
         var branch = ContentRegistry.RequireItem("branch").Id;
         var vine = ContentRegistry.RequireItem("vine").Id;
         var pickaxe = ContentRegistry.RequireItem("primitive_pickaxe").Id;
         var recipe = ContentRegistry.RecipeForResult(pickaxe)!;
 
-        Assert.Equal(baseline, inventory.Craftable());
         Assert.False(inventory.TryCraft(recipe));
 
         Assert.True(inventory.Add(flint));
@@ -32,7 +32,7 @@ public sealed class CraftingTests
         Assert.True(inventory.Add(vine, 2));
         var firestarter = ContentRegistry.RecipeForResult(ContentRegistry.RequireItem("firestarter").Id)!;
         var axe = ContentRegistry.RecipeForResult(ContentRegistry.RequireItem("primitive_axe").Id)!;
-        var craftable = inventory.Craftable();
+        var craftable = Craftable(inventory);
         Assert.DoesNotContain(recipe, baseline);
         Assert.Contains(firestarter, craftable);
         Assert.Contains(axe, craftable);
@@ -44,8 +44,11 @@ public sealed class CraftingTests
         Assert.Equal(0, inventory.CountFor(branch));
         Assert.Equal(0, inventory.CountFor(vine));
         Assert.Equal(1, inventory.CountFor(pickaxe));
-        Assert.Equal(baseline, inventory.Craftable());
+        Assert.Equal(baseline, Craftable(inventory));
     }
+
+    private static CraftingRecipe[] Craftable(Inventory inventory) =>
+        [.. ContentRegistry.CraftingRecipes.Where(inventory.CanCraft)];
 
     [Fact]
     public void TryCraftStillFitsWhenThePoolIsFull()

@@ -1,17 +1,18 @@
 using System.Numerics;
 using VoxelEngine.Rendering;
 using VoxelEngine.UI.AmountMenu;
+using VoxelEngine.UI.Crafting;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.App;
 
 /// <summary>
 /// The "how many?" popup's input (<see cref="AmountMenuView"/>): a ctrl-click on a row of the open chest or on an
-/// inventory row while a chest is open, or Ctrl+Q over an item in the [E] panel, opens it (<see cref="Open"/>) on what is
+/// inventory row while a chest is open, Ctrl+Q over an item in the [E] panel, or a ctrl-click on a crafting row, opens it (<see cref="Open"/>) on what is
 /// there. While it is up it owns the keyboard (its own <see cref="InventoryFocus.AmountMenu"/> focus, so the number keys,
 /// Q and E rest), the wheel and every click: the slider, 1 / HALF / ALL, CANCEL and the confirm button, a click outside
 /// cancels, Enter confirms and Escape (the polled close in <see cref="GameplayInput"/>) cancels. The confirmed count goes
-/// through the ordinary chest move or throw, whose server clamps it to what is really there. It closes with the panel or
+/// through the ordinary chest move, throw or craft, whose server clamps it to what is really there. It closes with the panel or
 /// the chest, and when its item runs out. Owned by <see cref="InventoryPanelInput"/>; main thread only.
 /// </summary>
 internal sealed class AmountMenuInput(RenderManager renderManager, InventoryView inventoryView, InventoryPanelInput panel)
@@ -19,9 +20,9 @@ internal sealed class AmountMenuInput(RenderManager renderManager, InventoryView
 {
     /// <summary>Opens the popup on <paramref name="available"/> units of <paramref name="id"/>, beside the canvas point
     /// <paramref name="anchor"/>; a row drag in progress ends.</summary>
-    internal void Open(AmountPurpose purpose, ushort id, int chestSlot, int available, Vector2 anchor)
+    internal void Open(AmountPurpose purpose, ushort id, int chestSlot, int available, Vector2 anchor, int each = 1)
     {
-        View.Open(purpose, id, chestSlot, available, anchor);
+        View.Open(purpose, id, chestSlot, available, anchor, each);
         if (!View.IsOpen) return;
         inventoryView.Drag = null;
         inventoryView.Focus = InventoryFocus.AmountMenu;
@@ -64,6 +65,8 @@ internal sealed class AmountMenuInput(RenderManager renderManager, InventoryView
                 return !slot.IsEmpty && slot.Instance == null && slot.Id == View.Id ? slot.Count : 0;
             case AmountPurpose.Deposit:
                 return chestOpen ? panel.Chest.Depositable(world, View.Id) : 0;
+            case AmountPurpose.Make:
+                return inventoryView.Crafts.Asked is { } asked ? CraftOptions.Most(world.Inventory, asked) : 0;
             default:
                 return world.Inventory.CountFor(View.Id);
         }
@@ -83,6 +86,9 @@ internal sealed class AmountMenuInput(RenderManager renderManager, InventoryView
                 break;
             case AmountPurpose.Throw:
                 panel.RowDrag.Throw(world, id, count);
+                break;
+            case AmountPurpose.Make when inventoryView.Crafts.Asked is { } asked:
+                panel.Crafting.Make(world.Inventory, asked, count);
                 break;
         }
     }

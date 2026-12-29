@@ -517,7 +517,7 @@ public sealed class BlockDefinition
         /// <summary>A tag whose members set it too, e.g. <c>saw</c>; optional.</summary>
         public string? Tag { get; set; }
 
-        /// <summary>How the craft card names it, e.g. <c>a saw</c>; default the item's name.</summary>
+        /// <summary>How the crafting list names it, e.g. <c>a saw</c>; default the item's name.</summary>
         public string? Label { get; set; }
 
         /// <summary>The main half's model while it carries this (a model file or inline object, facing north);

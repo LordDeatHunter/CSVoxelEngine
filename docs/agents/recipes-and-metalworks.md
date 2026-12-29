@@ -11,8 +11,8 @@ a recipe wears"; DTO `RecipeDefinition.cs`, compiled by
 `RecipeLoader.CompileRecipe` into a `CraftingRecipe`). The optional `station` names the block the crafter must stand near
 (`CraftingRecipe.StationId`, the block a player holds, never a pair's other half; plans/TODO.md P-2): the craft needs it
 within `PlayerConfig.CraftingStationReachBlocks` of the eye, either half of a two-cell station counting
-(`CraftingStations.Refresh` fills `Inventory.NearStations`, which `InventoryCrafting.HasStation` checks for the list, the
-card and the craft; the card adds "at a <station>"). That reach covers `World.InteractionReach`, so a bench a click opens
+(`CraftingStations.Refresh` fills `Inventory.NearStations`, which `InventoryCrafting.HasStation` checks for the list
+and the craft; the row adds "at a <station>"). That reach covers `World.InteractionReach`, so a bench a click opens
 always crafts. The local player rescans every `CraftingStationScanSeconds`
 (`LocalPlayer.UpdateCraftingStations`, in `World.Update` and `World.UpdateClient` alike) and at once when the [E] panel
 opens, which may pause the world, and a server rescans a player's own surroundings in
@@ -21,24 +21,42 @@ its world right before it judges a `Craft` intent (`IntentReplay`), so the gate 
 station: the hafting of every metal tool and weapon (bronze up to magmasteel, lead, silver and gold), the shields, the
 bows, the chests (the wooden one too), the anvil and the clock need it; flint, copper and most wooden things stay
 hand-made. The page's HIDE MISSING toggle (`GameSettings.HideMissingRecipes`, saved with the settings) leaves out, of the
-list and its search, every recipe whose ingredients are not all on hand (`InventoryView.Recipes`,
-`Inventory.HasMaterials`); one that only misses its station stays. A right-click on either half opens the [E] panel on its crafting page (`BlockInteractions.TryOpenWorkbench`,
+list and its search, every recipe whose ingredients are not all on hand (`CraftList.Refresh`,
+`CraftOptions.HasMaterials`); one that only misses its station stays. A right-click on either half opens the [E] panel on its crafting page (`BlockInteractions.TryOpenWorkbench`,
 for any block a recipe names as its station; `RightClickOutcome.Workbench`, `InventoryPanelInput.OpenCraftingPage`)
 whatever is in hand, after an upgrade in hand had its turn; a crouched click with a block places it. `WorkbenchTests`, the workbench case in `GameServerTests`; `visual-examples/workbench.json` (`VOXEL_TIME=147`).
 
-**The survival recipe list** (`InventoryCrafting.InReach`, through `Inventory.ListedRecipes`) holds what the materials on
-hand lead to: first the recipes that can be crafted now, then, grayed out, every recipe at least one of whose ingredients
-is on hand (another ingredient, the station or the room is missing). A gray one opens its card like any other, but CRAFT
-stays off and the status line says what is missing. The page button counts craftable out of listed. An ingredient only
-one item fits (`CraftingRecipe.Ingredient.HasAlternatives` false) is fed by itself, up to what the batch needs or the
-stock holds (`CraftingSession.AutoFeed`, every frame while the panel is open), and has no steppers; the player feeds only
-the ones with a choice. `visual-examples/shared-mining-and-crafting.json`.
+**The crafting list** (`UI/Crafting/CraftList`, drawn by `CraftListRenderer`, clicked through `CraftingPanelInput`) has one
+row per item, whatever number of recipes makes it: its name, how many it makes and where, and its parts at the right with
+the count each takes, or in red how many of them are there. CAN MAKE NOW comes first, then MISSING PARTS. In survival an
+item is listed once an ingredient of one of its recipes is on hand, in creative always; the page button counts makeable out
+of listed items.
+- *A click makes the item* (`CraftingPanelInput.ClickRow`, the one place that says what a row does): one craft, with shift
+  all the stock and the room allow (`CraftOptions.Most`), with ctrl the "how many?" popup (`AmountPurpose.Make`). The row
+  turns green and says "made 6, you hold 12".
+- *A way* (`CraftChoice`) is a recipe with one item picked per ingredient. A row with several ways and none kept says "pick
+  how to make it", and the click opens it instead (`CraftPick`): a line per recipe, and per part that varies a button for
+  every item held of it, the ones that cover it first, the kinds not held as one dull box (`CraftWaysLayout`). A button
+  makes it; a recipe with two such parts (the fishing rod) takes one pick of each. With one way possible there is nothing to
+  ask.
+- *The way is kept* (`Inventory.CraftChoices`, by item) when there was a choice, shown on the row and repeated by the next
+  click; the arrow at the row's end, or a right-click, opens it again. When the kept way cannot be made any more the row asks:
+  it never takes another by itself. Client and server keep it through the same `Inventory.Craft`, it travels in the
+  inventory snapshot and is saved with the player (`InventoryData.CraftChoices`).
+- *Slips*: rows keep their places for `UiConfig.CraftMadeSeconds` after a craft, the scroll follows the topmost row when they
+  do move, and no click counts for `UiConfig.CraftSettleSeconds` after a move or while the list glides (`CraftList.Settled`).
+- *A big machine* (`CraftingRecipe.BuiltAtSite`) says "build in the world" and its click gives the ghost, whatever is on
+  hand (`CraftPickState.Site`, see "Building sites"); it stands under CAN MAKE NOW, and counts as makeable, once all its parts
+  are on hand.
+- One item picked for two ingredients must cover both (`InventoryCrafting.CanCraftBatch`).
+
+`CraftRowLayout` keeps room left of the parts for one more small button. `CraftChoiceTests`; `visual-examples/quick-list.json`
+(`VOXEL_TIME=147`).
 
 **Tools a recipe wears.** An ingredient with `"wear": n` in place of a `count` is a tool the craft uses but does not use up
 (`CraftingRecipe.Ingredient.IsTool`): each craft spends n uses of its `durability`, over as many instances as it takes, the
 most worn first, and one that runs out is gone. Everything that counts an ingredient counts it in `Ingredient.Units` (items,
-or uses of a tool) against `InventoryCrafting.StockOf`: the recipe list, the batch, the card ("wears 1/craft", "3 / 3 uses"),
-the craft and the server's replay of it. An assembler wears the instance in its chest alike (`AssemblerStock`). A tool puts
+or uses of a tool) against `InventoryCrafting.StockOf`: the crafting list, the batch, the craft and the server's replay of it. An assembler wears the instance in its chest alike (`AssemblerStock`). A tool puts
 no metal and no aspects into the result (`MeltSalvage`, `RecipeMakings`). The loader refuses a wear on an item without
 durability. No shipped recipe names one: the wirecutter is a workbench upgrade, and only an assembler's wire recipes hold it
 as such an ingredient (`StationUpgrade.WornIngredient`, below); `WornToolCraftTests`, `AssemblerStockTests`.

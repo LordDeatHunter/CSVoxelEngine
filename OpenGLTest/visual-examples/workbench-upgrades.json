@@ -1,9 +1,9 @@
 {
   // Workbench upgrades: run with VOXEL_SCRIPT=visual-examples/workbench-upgrades.json VOXEL_TIME=147 from OpenGLTest/.
   // Shots land in visual/workbench-upgrades/. On a flat test world (ground 13) a flier sets a bench down, films it
-  // plain, opens the Wooden Gear's craft card (it asks for a workbench with a saw), lays the handsaw on the bench with a
-  // right-click (the main half shows it), films the card again (the saw line is gone), clamps the King's Jaw on (the side
-  // half shows it), films the bench with both from the front and the side and the Goggles card
+  // plain, finds the Wooden Gear on the crafting page (it asks for a workbench with a saw), lays the handsaw on the bench with a
+  // right-click (the main half shows it), films the row again (the saw line is gone), clamps the King's Jaw on (the side
+  // half shows it), films the bench with both from the front and the side and the Goggles row
   // (workbench-tools.json films the wirecutter and the window that takes them off). Creative, so the clicks spend nothing. Every click after the first aims from the plain
   // shot's pose, whose ray meets the main half.
   "testWorld": { "floor": { "top": 13 } },
@@ -21,14 +21,13 @@
     { "op": "wait", "seconds": 0.5 },
     { "op": "screenshot", "name": "plain", "hideHud": true },
 
-    // The card of a saw recipe beside a plain bench
+    // The row of a saw recipe beside a plain bench
     { "op": "wait", "seconds": 1 },
     { "op": "panel", "open": true },
     { "op": "wait", "seconds": 0.3 },
     { "op": "tab", "tab": "crafting" },
     { "op": "search", "text": "wooden gear", "clear": true },
     { "op": "wait", "seconds": 0.2 },
-    { "op": "row", "row": 1 },
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "card-no-saw" },
     { "op": "panel", "open": false },
@@ -50,12 +49,10 @@
     { "op": "tab", "tab": "crafting" },
     { "op": "search", "text": "wooden gear", "clear": true },
     { "op": "wait", "seconds": 0.2 },
-    { "op": "row", "row": 1 },
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "card-with-saw" },
     { "op": "search", "text": "goggles", "clear": true },
     { "op": "wait", "seconds": 0.2 },
-    { "op": "row", "row": 1 },
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "card-no-jaw" },
     { "op": "panel", "open": false },
@@ -80,7 +77,6 @@
     { "op": "tab", "tab": "crafting" },
     { "op": "search", "text": "goggles", "clear": true },
     { "op": "wait", "seconds": 0.2 },
-    { "op": "row", "row": 1 },
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "card-with-jaw" },
     { "op": "panel", "open": false },

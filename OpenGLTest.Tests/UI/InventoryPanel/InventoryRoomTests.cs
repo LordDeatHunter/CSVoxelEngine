@@ -42,20 +42,16 @@ public sealed class InventoryRoomTests
     {
         var inventory = WithToolRoom(0);
         AddMaterials(inventory, PickaxeRecipe);
-        var session = new CraftingSession();
-        session.Select(PickaxeRecipe);
-        session.AutoFeed(inventory);
         var craft = InventoryIntent.Craft(PickaxeRecipe.Name, 1,
             PickaxeRecipe.Ingredients.Select(i => i.AcceptedIds[0]).ToArray());
 
-        // The page, the inventory and the server's replay all refuse it, and nothing is spent
-        Assert.False(session.IsReady(inventory));
+        // The inventory and the server's replay all refuse it, and nothing is spent
         Assert.False(inventory.CanCraft(PickaxeRecipe));
         Assert.False(InventoryIntentRules.Apply(inventory, craft, creative: false));
         Assert.All(PickaxeRecipe.Ingredients, i => Assert.Equal(i.Count, inventory.CountFor(i.AcceptedIds[0])));
 
         Assert.True(inventory.RemoveTool(inventory.ToolEntries()[0].InstanceId));
-        Assert.True(session.IsReady(inventory));
+        Assert.True(inventory.CanCraft(PickaxeRecipe));
         Assert.True(InventoryIntentRules.Apply(inventory, craft, creative: false));
         Assert.Equal(1, inventory.CountFor(Pickaxe));
         Assert.Equal(Inventory.ToolCapacity, inventory.UsedOf(InventoryCategory.Tools));

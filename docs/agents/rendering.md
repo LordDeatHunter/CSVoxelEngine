@@ -822,7 +822,7 @@ ellipsis and reports it (`FittedBlock.Truncated`) so the caller can show the ful
 
 **List-based UIs.** The inventory is a list of shared counts against a count capacity, never a grid of slots (a standing
 rule; the hotbar is the only slot row): nothing in it has a position, and the player arranges nothing. Its grid view (below) is
-another drawing of that same sorted list, not an exception. The [E] panel, its craft card, the chest card and the other
+another drawing of that same sorted list, not an exception. The [E] panel, its crafting list, the chest card and the other
 list screens are built from one GL-free kit in `UI/Widgets/`: the geometry comes from a layout (`PanelFrameLayout` for
 every panel and card frame, `ListRowLayout` for a list row's accent bar, icon, hotbar chip, fitted name, count, subline
 and any trailing buttons, `TabStripLayout` for a row of equal tabs such as the filter chips and the side panel's pages,

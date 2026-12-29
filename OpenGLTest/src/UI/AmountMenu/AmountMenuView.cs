@@ -14,6 +14,9 @@ public enum AmountPurpose : byte
 
     /// <summary>Units of a stackable thrown onto the ground.</summary>
     Throw,
+
+    /// <summary>Crafts of a way to make an item.</summary>
+    Make,
 }
 
 /// <summary>
@@ -38,6 +41,9 @@ public sealed class AmountMenuView
     /// <summary>The item's content id.</summary>
     public ushort Id { get; private set; }
 
+    /// <summary>How many of the item each counted unit is: a craft may make several.</summary>
+    public int Each { get; private set; } = 1;
+
     /// <summary>The chest slot a <see cref="AmountPurpose.Take"/> reads; -1 otherwise.</summary>
     public int ChestSlot { get; private set; } = -1;
 
@@ -57,8 +63,9 @@ public sealed class AmountMenuView
     public bool SliderHeld { get; set; }
 
     /// <summary>Opens on <paramref name="available"/> units of <paramref name="id"/> with everything chosen, so Enter
-    /// moves the whole stack. Does nothing for fewer than one.</summary>
-    public void Open(AmountPurpose purpose, ushort id, int chestSlot, int available, Vector2 anchor)
+    /// moves the whole stack; crafts, <paramref name="each"/> items apiece, start at one. Does nothing for fewer than
+    /// one.</summary>
+    public void Open(AmountPurpose purpose, ushort id, int chestSlot, int available, Vector2 anchor, int each = 1)
     {
         if (available < 1) return;
         IsOpen = true;
@@ -68,7 +75,8 @@ public sealed class AmountMenuView
         Available = available;
         Anchor = anchor;
         SliderHeld = false;
-        Set(available);
+        Each = each;
+        Set(purpose == AmountPurpose.Make ? 1 : available);
     }
 
     public void Close()

@@ -892,8 +892,11 @@ public static class NetFraming
     /// every station after it.
     /// 278: big machines are built in the world. <see cref="NetIntentKind.PlaceSite"/> begins a building site and the station
     /// snapshot ends with every site and what is in it (<see cref="Simulation.Building.BuildingSiteManager"/>); an older peer
-    /// would misread every station.</summary>
-    public const int ProtocolVersion = 278;
+    /// would misread every station.
+    /// 279: the inventory snapshot carries the ways the player picked to make things (<c>InventoryData.CraftChoices</c>), and a
+    /// craft intent's batch may be as large as a tab's room (<see cref="UI.Crafting.CraftOptions.MaxBatch"/>); an older peer
+    /// would forget the ways and refuse the batch.</summary>
+    public const int ProtocolVersion = 279;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

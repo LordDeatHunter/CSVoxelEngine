@@ -17,7 +17,7 @@ namespace VoxelEngine.Content.Stations;
 /// <param name="ItemId">The item that sets it (<c>item</c>), and the one a station from before tools were kept gives
 /// back.</param>
 /// <param name="Tag">A tag whose members set it too (<c>tag</c>: any saw), or null.</param>
-/// <param name="Label">How the craft card names it (<c>label</c>: "a saw", "the King's Jaw").</param>
+/// <param name="Label">How the crafting list names it (<c>label</c>: "a saw", "the King's Jaw").</param>
 /// <param name="Model">The look of the station's main half while it carries this (<c>model</c>), facing north, or null
 /// when it does not show there.</param>
 /// <param name="SideModel">The look of a two-cell station's side half while it carries this (<c>sideModel</c>), or

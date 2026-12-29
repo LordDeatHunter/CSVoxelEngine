@@ -120,6 +120,19 @@ public sealed class PlayerSaveData
         /// <summary>The creature kinds this player has hit, by entity file name, oldest first. Null in an inventory saved
         /// before the Field Guide existed.</summary>
         public List<string>? Creatures { get; set; }
+
+        /// <summary>The way this player last picked for each item that can be made in several. Null in an inventory saved
+        /// before the crafting list kept them.</summary>
+        public List<CraftChoiceData>? CraftChoices { get; set; }
+    }
+
+    /// <summary>One kept way to make an item: the recipe's file name and the item picked for each ingredient, in the
+    /// recipe's order.</summary>
+    public sealed class CraftChoiceData
+    {
+        public string? Recipe { get; set; }
+
+        public List<string?>? Members { get; set; }
     }
 
     /// <summary>One discovered dungeon: its kind's name and the [x, z] column of its way in.</summary>

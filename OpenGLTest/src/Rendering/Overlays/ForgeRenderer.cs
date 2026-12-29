@@ -13,7 +13,7 @@ using static VoxelEngine.UI.UiTheme;
 namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
-/// A work station's recipe list, in the crafting card's dress: the panel frame with its seam, the station's name,
+/// A work station's recipe list, in the [E] panel's dress: the panel frame with its seam, the station's name,
 /// a line naming the input stacked on it, a grid of recipe cards (the result's icon and rarity-colored name, the input and hits
 /// it takes) with a hover look and the picked one framed, and CLOSE. Every rectangle comes from <see cref="ForgeLayout"/>, which the clicks read too. Draws
 /// through the <see cref="UIRenderer"/> primitives. Render thread only.

@@ -3,6 +3,7 @@ using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Items;
 using VoxelEngine.Simulation.Power;
+using VoxelEngine.UI.Crafting;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
@@ -10,7 +11,7 @@ namespace VoxelEngine.Tests.UI.InventoryPanel;
 
 /// <summary>
 /// A recipe that wears a tool instead of using it up (<see cref="CraftingRecipe.Ingredient.IsTool"/>): a craft spends its uses and leaves the tool in the pack, a batch spends them all at once over as many tools as
-/// it takes, the most worn first, one that runs out is gone, and no craft, nor the craft card's session, goes past the
+/// it takes, the most worn first, one that runs out is gone, and no craft, nor the most the crafting list allows, goes past the
 /// uses that are left.
 /// </summary>
 public sealed class WornToolCraftTests
@@ -62,15 +63,10 @@ public sealed class WornToolCraftTests
         pack.DamageTool(tool.InstanceId, tool.Get<DurabilityComponent>().UsesLeft - 2 * Tool.Wear);
         Assert.False(pack.TryCraft(Recipe, 3, null));
 
-        var session = new CraftingSession();
-        session.Select(Recipe);
-        Assert.Equal(2, session.MaxBatchAffordable(pack));
-        session.SetBatch(2);
-        session.AutoFeed(pack);
-        Assert.True(session.IsReady(pack), session.StatusLine(pack));
-        Assert.True(session.Craft(pack));
+        var choice = Assert.Single(CraftOptions.Of(pack, Recipe));
+        Assert.Equal(2, CraftOptions.Most(pack, choice));
+        Assert.True(pack.Craft(Recipe, 2, choice.Members));
         Assert.Empty(UsesLeft(pack));
-        session.AutoFeed(pack);
-        Assert.False(session.IsReady(pack));
+        Assert.Empty(CraftOptions.Of(pack, Recipe));
     }
 }

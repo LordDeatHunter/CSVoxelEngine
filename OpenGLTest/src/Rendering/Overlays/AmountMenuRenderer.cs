@@ -21,7 +21,7 @@ internal sealed class AmountMenuRenderer(UIRenderer ui)
         var header = AmountMenuLayout.Header(anchor, canvas);
         var icon = AmountMenuLayout.Icon(anchor, canvas);
         ui.DrawIdIcon(icon.Center, AmountMenuLayout.IconSize, view.Id, headingDegrees, timeSeconds);
-        var total = $"of {view.Available}";
+        var total = view.Each > 1 ? $"of {view.Available}, {view.Each} each" : $"of {view.Available}";
         var totalWidth = ui.TextWidth(total, ui.CountScale);
         ui.DrawTextCenteredY(total, header.Right - totalWidth, header.Center.Y, ui.CountScale, TextDim);
         var nameLeft = icon.Right + AmountMenuLayout.Gap;
@@ -39,7 +39,7 @@ internal sealed class AmountMenuRenderer(UIRenderer ui)
         ui.Bevel.Button(AmountMenuLayout.QuickButton(1, anchor, canvas), "HALF", true, SlotBorderColor);
         ui.Bevel.Button(AmountMenuLayout.QuickButton(2, anchor, canvas), "ALL", true, SlotBorderColor);
         ui.Bevel.Button(AmountMenuLayout.CancelButton(anchor, canvas), "CANCEL", true, SlotBorderColor);
-        ui.Bevel.Button(AmountMenuLayout.ConfirmButton(anchor, canvas), $"{Verb(view.Purpose)} {view.Count}", true, ReadyGreen);
+        ui.Bevel.Button(AmountMenuLayout.ConfirmButton(anchor, canvas), $"{Verb(view.Purpose)} {view.Count * view.Each}", true, ReadyGreen);
 
         var hint = AmountMenuLayout.Hint(anchor, canvas);
         using (ui.UseFont(UiFont.Body))
@@ -51,6 +51,7 @@ internal sealed class AmountMenuRenderer(UIRenderer ui)
     {
         AmountPurpose.Take => "TAKE",
         AmountPurpose.Deposit => "DEPOSIT",
+        AmountPurpose.Make => "MAKE",
         _ => "THROW",
     };
 }

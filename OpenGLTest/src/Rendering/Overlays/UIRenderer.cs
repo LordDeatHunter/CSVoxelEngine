@@ -43,7 +43,7 @@ namespace VoxelEngine.Rendering.Overlays;
 /// their original points) and the shared draw primitives every page and DevStudio use.
 /// The pages are the components it builds and exposes as internal properties -
 /// <see cref="HudRenderer"/>, <see cref="TopStripRenderer"/>, <see cref="InventoryPanelRenderer"/>,
-/// <see cref="CraftCardRenderer"/>, <see cref="CircleScreenRenderer"/>, <see cref="WaystoneRenderer"/>, <see cref="MenuRenderer"/>,
+/// <see cref="CraftListRenderer"/>, <see cref="CircleScreenRenderer"/>, <see cref="WaystoneRenderer"/>, <see cref="MenuRenderer"/>,
 /// <see cref="LoadingScreenRenderer"/>, <see cref="ChatRenderer"/> and <see cref="MapRenderer"/> - each drawing through these primitives and reading the per-pass
 /// state live. Render thread only.</para>
 /// </summary>
@@ -165,7 +165,7 @@ public class UIRenderer : IDisposable
     internal ChatRenderer Chat { get; }
     internal LoadingScreenRenderer LoadingScreen { get; }
     internal MenuRenderer Menu { get; }
-    internal CraftCardRenderer CraftCard { get; }
+    internal CraftListRenderer Crafts { get; }
     internal EquipmentCardRenderer EquipmentCard { get; }
     internal ChestCardRenderer ChestCard { get; }
     internal InventoryPanelRenderer Panel { get; }
@@ -335,7 +335,7 @@ public class UIRenderer : IDisposable
 
         Chrome = new RarityChromeRenderer(this);
         LiquidBars = new LiquidBarRenderer(this);
-        CraftCard = new CraftCardRenderer(gl, this);
+        Crafts = new CraftListRenderer(gl, this);
         EquipmentCard = new EquipmentCardRenderer(this);
         ChestCard = new ChestCardRenderer(gl, this);
 
@@ -365,7 +365,7 @@ public class UIRenderer : IDisposable
         LoadingScreen = new LoadingScreenRenderer(gl, this);
         Menu = new MenuRenderer(gl, this);
         Panel = new InventoryPanelRenderer(gl, this);
-        Side = new SidePanelRenderer(gl, this);
+        Side = new SidePanelRenderer(this);
         CircleScreen = new CircleScreenRenderer(gl, this);
         Discovery = new SpellDiscoveryRenderer(this);
         Waystone = new WaystoneRenderer(this);

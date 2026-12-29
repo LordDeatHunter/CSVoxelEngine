@@ -215,7 +215,7 @@ internal sealed class InventoryPanelRenderer
             var title = _ui.FitLine(name, _ui.CountScale, rect.Size.X - 8f);
             _ui.DrawTextMiddle(title.Text, rect.Center - new Vector2(0f, 10f), title.Scale, on ? PlateInk : Paint);
             using var _ = _ui.UseFont(UiFont.Body);
-            var subtitle = f == 0 ? AllCount(inventory) : PanelTabLabels.Subtitle(inventory, InventoryView.Filters[f - 1], creative: false);
+            var subtitle = f == 0 ? AllCount(inventory) : PanelTabLabels.Subtitle(inventory, InventoryView.Filters[f - 1]);
             var count = _ui.FitLine(subtitle, _ui.CountScale,
                 rect.Size.X - 8f);
             _ui.DrawTextMiddle(count.Text, rect.Center + new Vector2(0f, 12f), count.Scale, on ? PlateInk : TextDim);
@@ -330,9 +330,9 @@ internal sealed class InventoryPanelRenderer
         _ui.DrawDurabilityBar(layout.SublineCenter, ListRowLayout.SublineWidth, durability.Value);
     }
 
-    // A row lies bare on the well, a thin rule under it. Under the pointer or picked it fills, with a bright line along its
-    // top, and it darkens while held
-    private void DrawRowFill(UiRect row, bool hovered, float picked)
+    /// <summary>A row lies bare on the well, a thin rule under it. Under the pointer or picked it fills, with a bright line
+    /// along its top, and it darkens while held.</summary>
+    internal void DrawRowFill(UiRect row, bool hovered, float picked)
     {
         _ui.DrawRect(new Vector2(row.Center.X, row.Bottom + RuleDrop), new Vector2(row.Size.X - 2f * Space.Sm, Border.Standard),
             RowRule);

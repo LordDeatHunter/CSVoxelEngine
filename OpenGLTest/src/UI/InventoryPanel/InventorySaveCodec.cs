@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Electricity;
 using VoxelEngine.Entities;
@@ -12,6 +13,7 @@ using VoxelEngine.Simulation.Lanterns;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Simulation.Dungeons;
+using VoxelEngine.UI.Crafting;
 
 namespace VoxelEngine.UI.InventoryPanel;
 
@@ -90,6 +92,10 @@ public static class InventorySaveCodec
             DenMarks = inventory.DenMarks.ToColumns(),
             DungeonMarks = ExportDungeonMarks(inventory.DungeonMarks),
             Creatures = inventory.Creatures.Items.ToList(),
+            CraftChoices = inventory.CraftChoices.All.Select(c => new PlayerSaveData.CraftChoiceData
+            {
+                Recipe = c.Recipe.Name, Members = c.Members.Select(SaveNames.NameOf).ToList(),
+            }).ToList(),
         };
         if (unnamed.Count > 0)
             Log.Warn($"Player save: left out content with no save name: {string.Join(", ", unnamed)}");
@@ -271,6 +277,8 @@ public static class InventorySaveCodec
         inventory.DungeonMarks.Replace(ImportDungeonMarks(data.DungeonMarks));
         inventory.Creatures.Replace((data.Creatures ?? []).Where(name => EntityRegistry.TryGet(name ?? "") != null));
 
+        inventory.CraftChoices.Replace(ImportCraftChoices(data.CraftChoices));
+
         ImportStore(data.Blocks, InventoryCategory.Blocks, inventory.Blocks, dropped);
         ImportStore(data.Misc, InventoryCategory.Misc, inventory.Misc, dropped);
         ImportTools(inventory, data, dropped);
@@ -283,6 +291,19 @@ public static class InventorySaveCodec
 
         if (dropped.Count > 0)
             Log.Warn($"Player save: dropped inventory content this run cannot restore: {string.Join(", ", dropped)}");
+    }
+
+    // The kept ways to make an item. One whose recipe is gone or takes other items now is only forgotten: the list asks again
+    private static IEnumerable<CraftChoice> ImportCraftChoices(List<PlayerSaveData.CraftChoiceData>? saved)
+    {
+        foreach (var data in saved ?? [])
+        {
+            if (data is not { Recipe: { } name, Members: { } names } || ContentRegistry.RecipeByName(name) is not { } recipe
+                || names.Count != recipe.Ingredients.Length) continue;
+            var members = names.Select(member => SaveNames.TryResolve(member, out var id) ? id : (ushort)0).ToArray();
+            if (members.Where((id, i) => !recipe.Ingredients[i].Accepts(id)).Any()) continue;
+            yield return new CraftChoice(recipe, members);
+        }
     }
 
     // The discovered waystones: every entry with a cell and a name left after the rename rules (an edited file cannot

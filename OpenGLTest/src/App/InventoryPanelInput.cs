@@ -40,10 +40,10 @@ internal sealed class InventoryPanelInput
         Chest = new ChestInput(inputManager, renderManager, inventoryView, session, this);
         RowDrag = new RowDragInput(renderManager, inventoryView, session, this);
         Amount = new AmountMenuInput(renderManager, inventoryView, this);
-        Crafting = new CraftingPanelInput(renderManager, inventoryView, session, textKeys, BuildInWorld);
+        Crafting = new CraftingPanelInput(renderManager, inventoryView, session, textKeys, this);
     }
 
-    /// <summary>The side panel's input: its pages, the recipe search and list, the craft card.</summary>
+    /// <summary>The side panel's input: its pages, the recipe search and the crafting list.</summary>
     internal CraftingPanelInput Crafting { get; }
 
     // What a scenario's row, search and tab steps reach: the inventory list, or (after a "crafting" tab step) the
@@ -108,7 +108,7 @@ internal sealed class InventoryPanelInput
 
     /// <summary>
     /// The tooltip for whatever the cursor hovers while the [E] panel is open: a listed row's item
-    /// (a search hit's, a creative catalog row's, or the tool instance a row names), a recipe row's result, a worn
+    /// (a search hit's, a creative catalog row's, or the tool instance a row names), a crafting row or one of its parts, a worn
     /// piece's on the equipment page or a hotbar slot's, with the cursor as the anchor and the hovered item's rarity,
     /// which dresses the box.
     /// Null when nothing hovers.
@@ -133,8 +133,7 @@ internal sealed class InventoryPanelInput
         if (ChestRowAt(position, world) is { } chestSlot)
             return ItemTooltip.Hover(position, chestSlot.Id, chestSlot.Instance, inventory.Equipment);
 
-        if (!Chest.IsOpen && Crafting.RecipeAt(position, inventory, BrowseCreative) is { } recipe)
-            return ItemTooltip.Hover(position, recipe.ResultId, null, inventory.Equipment);
+        if (!Chest.IsOpen && Crafting.TooltipAt(position, inventory) is { } crafting) return crafting;
 
         // The equipment page's card: a worn piece's row names it, like a listed row does
         if (inventoryView.Page == SidePage.Equipment && !Chest.IsOpen
@@ -245,8 +244,9 @@ internal sealed class InventoryPanelInput
         inventoryView.ShowPage(SidePage.Crafting);
     }
 
-    // A big machine picked in the crafting list: its ghost goes into the world, for GhostInput to set down
-    private void BuildInWorld(CraftingRecipe recipe)
+    /// <summary>A big machine picked in the crafting list: the panel closes and its ghost goes into the world, for
+    /// <see cref="Book.GhostInput"/> to set down.</summary>
+    internal void BuildInWorld(CraftingRecipe recipe)
     {
         if (ActiveWorld is not { IsPlaying: true } world) return;
         SetInventoryOpen(false);
@@ -273,7 +273,7 @@ internal sealed class InventoryPanelInput
             inventoryView.ClearSelection();
             // The search text stays for the next opening; only the keyboard focus drops
             inventoryView.Focus = InventoryFocus.None;
-            inventoryView.Craft.Clear();
+            inventoryView.Crafts.Reset();
             inventoryView.EndThumbDrag();
             inventoryView.Drag = null;
         }
@@ -370,7 +370,7 @@ internal sealed class InventoryPanelInput
         else if (inventoryView.Focus == InventoryFocus.RecipeSearch)
         {
             if (ActiveWorld is { } world)
-                Crafting.HandleKey(key, world.Inventory, BrowseCreative);
+                Crafting.HandleKey(key, world.Inventory);
             return;
         }
         else if (inventoryView.Focus == InventoryFocus.Search
@@ -424,8 +424,7 @@ internal sealed class InventoryPanelInput
         ApplySearchHit(hits[highlight]);
     }
 
-    /// <summary>Acts on one item search result: an owned item becomes the panel's pick (a recipe that is open is fed
-    /// it); in creative the kind's row grants one and an instance row picks its instance.</summary>
+    /// <summary>Acts on one item search result: an owned item becomes the panel's pick; in creative the kind's row grants one and an instance row picks its instance.</summary>
     private void ApplySearchHit(SearchHit hit)
     {
         if (BrowseCreative)
@@ -438,8 +437,6 @@ internal sealed class InventoryPanelInput
 
         inventoryView.SelectedId = hit.ToolInstance > 0 ? (ushort)0 : hit.Id;
         inventoryView.SelectedToolInstance = hit.ToolInstance;
-        if (hit.ToolInstance == 0 && inventoryView.Craft.Recipe != null)
-            inventoryView.Craft.FeedFromInventory(hit.Id, ActiveWorld!.Inventory, textKeys.ShiftHeld);
     }
 
     /// <summary>Grants a catalog id to the player and picks it; the catalog's +1/+10/+100 buttons and the row body go
@@ -631,7 +628,7 @@ internal sealed class InventoryPanelInput
         var creative = BrowseCreative;
         if (_scenarioRecipes)
         {
-            Crafting.PickRecipe(row, world.Inventory, creative);
+            Crafting.PickRecipe(row, world.Inventory);
             return;
         }
         var list = CurrentList(world.Inventory, creative);
@@ -695,8 +692,6 @@ internal sealed class InventoryPanelInput
         inventoryView.SelectedId = listed.Id;
         inventoryView.SelectedToolInstance = 0;
         RevealRow(row, list.Shape, searching: false);
-        if (inventoryView.Craft.Recipe != null)
-            inventoryView.Craft.FeedFromInventory(listed.Id, inventory, textKeys.ShiftHeld);
     }
 
     // With a chest open, a click on the inventory list moves what the row names into the chest instead of picking it:
@@ -745,7 +740,7 @@ internal sealed class InventoryPanelInput
             UnbindHotbarSlot(inventory, hotbar);
             return;
         }
-        if (!Chest.IsOpen && Crafting.HandleRightClick(position, inventory, BrowseCreative)) return;
+        if (!Chest.IsOpen && Crafting.HandleRightClick(position, inventory)) return;
         if (EntryAt(position, inventory, BrowseCreative) is not { } entry) return;
         var equipped = GrantIfNone(entry.Id, entry.ToolInstance)
             ? RowEquip.ApplyGranted(inventory, entry.Id)
@@ -761,12 +756,12 @@ internal sealed class InventoryPanelInput
     }
 
     /// <summary>Whether a left-click at <paramref name="position"/> would land on one of the open panel's buttons (STACK TO
-    /// NEARBY CHESTS, a view button, a filter tab, a side page tab or a craft card control): what the button click sounds answer to. Rows
+    /// NEARBY CHESTS, a view button, a filter tab, a side page tab or a button of the crafting list): what the button click sounds answer to. Rows
     /// and slots are not buttons; picking and equipping have their own sounds.</summary>
     internal bool OverButton(Vector2 position) =>
         Amount.IsOpen ? Amount.OverButton(position) : OverStackButton(position) || ViewButtonAt(position) != null
         || renderManager.Ui.Panel.FilterAt(position) != null
-        || !Chest.IsOpen && Crafting.OverButton(position);
+        || !Chest.IsOpen && Crafting.OverButton(position, ActiveWorld!.Inventory);
 
     private bool OverStackButton(Vector2 position) =>
         InventoryPanelLayout.StackButton(renderManager.Ui.ScreenSize).Contains(renderManager.Ui.ToCanvas(position));
@@ -814,7 +809,7 @@ internal sealed class InventoryPanelInput
 
         var list = CurrentList(inventory, creative);
         // The scrollbar is handled on press; its release must not fall through to the
-        // crafting card or hotbar tests below.
+        // crafting list or hotbar tests below.
         if (InventoryPanelLayout.ScrollbarHitAt(renderManager.Ui.ToCanvas(position),
                 renderManager.Ui.ScreenSize, list.Offset, list.Shape) != ScrollbarHit.None)
             return;
@@ -827,7 +822,7 @@ internal sealed class InventoryPanelInput
 
         // An open chest's card covers the side panel, so neither the crafting page nor the equipment card takes a
         // click under it
-        if (!Chest.IsOpen && Crafting.HandleClick(position, inventory, creative)) return;
+        if (!Chest.IsOpen && Crafting.HandleClick(position, inventory)) return;
         if (inventoryView.Page == SidePage.Equipment && !Chest.IsOpen
             && EquipmentCardLayout.SlotAt(renderManager.Ui.ToCanvas(position), renderManager.Ui.ScreenSize) is { } slot)
         {

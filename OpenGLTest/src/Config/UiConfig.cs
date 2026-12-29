@@ -12,6 +12,15 @@ public static class UiConfig
     /// <summary>How long a list row's pick highlight takes to fade in, and the last pick's to fade out.</summary>
     public const float SelectionFadeSeconds = 0.14f;
 
+    /// <summary>How long a crafting row says what it made, and the rows then keep their places.</summary>
+    public const float CraftMadeSeconds = 2.5f;
+
+    /// <summary>How long no click makes anything after the crafting list's rows moved: longer than a double click.</summary>
+    public const float CraftSettleSeconds = 0.35f;
+
+    /// <summary>How long the crafting list shows each kind of a part that several items fit.</summary>
+    public const float CraftKindSeconds = 1.2f;
+
     /// <summary>How long an editing key (a paste, Backspace, an arrow) is held in a text field before it repeats, and the
     /// time between two repeats.</summary>
     public const double KeyRepeatDelaySeconds = 0.45;
