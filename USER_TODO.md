@@ -778,7 +778,7 @@ brightest on the lit edges.
   opaque, in four strips of 8 texels (lit, half lit, half dark, in shadow) with the tip at the top; only the middle four to
   six texels of a strip show. When all of these are redrawn by hand, delete the generator in the same change.
 - [ ] **Ore rocks** — `blocks/<ore>_ore_rocks.png` for argentite, cassiterite, cinnabar, coal, frostburn, galena, gold,
-  graphite, hematite, malachite and vulcanite, and frostburn's glow mask of the same name: the faces
+  hematite, malachite and vulcanite, and frostburn's glow mask of the same name: the faces
   of the flat-topped rocks sitting in those ores. Keep them 32x32 and fully opaque: the upper half is two 16x16 patches of a
   rock's flat top (lit, and one shade darker), of which only the middle 13 texels show, the lower half four strips of 8 texels
   (lit, half lit, half dark, in shadow) with the top's edge in their first row.
@@ -833,16 +833,16 @@ leaves); how strongly each glows is the block's `emissive` JSON.
   `Boulder_n`, `Thorn_n`, `Seed_n` and `Vine_n` (24 links: three arms of eight), each modeled standing on the origin. The Old
   Bloom's `recover` loop (cowering after a dead heart) is a placeholder nobody has seen in motion yet.
 
-### Minerals (saltpeter, magnetite, charcoal, black powder)
+### Minerals (magnetite, charcoal, black powder)
 
-- [ ] **Mineral tiles and sprites** — `blocks/ores/saltpeter_crust.png`, `blocks/stone/magnetite.png`
+- [ ] **Mineral tiles and sprites** — `blocks/stone/magnetite.png`
   (32x32, opaque, tileable on both axes) and `items/ores/magnetite_pebble.png`,
   `items/ores/charcoal.png`, `items/ores/black_powder.png` (32x32, one-texel dark colored outline) (an output path as its argument writes a 1x/8x contact sheet). Drawn to final quality
   but by a script: charcoal must keep reading apart from `items/ores/coal.png` (a brown-gray stick with grain and broken
   ends, not a black lump). Their blocks and items are added by other changes.
-- [ ] **Nickel, graphite and lithium** — `blocks/ores/graphite_ore.png`, `blocks/soil/salt_flat.png`, `blocks/ores/lithium_crust.png` (32x32, opaque, tileable on both axes; the crust's
+- [ ] **Nickel and lithium** — `blocks/soil/salt_flat.png`, `blocks/ores/lithium_crust.png` (32x32, opaque, tileable on both axes; the crust's
   model `models/block/lithium_crust.json` crops its tile onto three low slabs) and
-  `items/ores/crushed_nickel.png`, `items/ores/graphite.png`, `items/ores/lithium_salt.png` (32x32 with a dark outline in their own hue). Keep graphite grayer than coal.
+  `items/ores/crushed_nickel.png`, `items/ores/lithium_salt.png` (32x32 with a dark outline in their own hue).
 - [ ] **Charred log** — `blocks/stations/charcoal_heap_side.png` and `blocks/stations/charcoal_heap_top.png` (32x32, opaque, tileable on
   both axes; a `cube_column` like a log), the block every log of a smoldered charcoal pile turns into. Placeholder art (seven charcoal shades: cracked black grain on the side, cracked
   rings on the end). It must read as a log burnt through, darker than `charred_log_*` and apart from coal ore.

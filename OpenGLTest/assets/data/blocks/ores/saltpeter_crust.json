@@ -1,7 +1,7 @@
 {
   // Saltpeter: patches of white crust on the inner faces of caves (walls, floor and ceiling) under the dry biomes, the
   // desert, the steppe and the savanna (CaveMinerals). A full block, so the crust reads the same on every face it covers.
-  // Soft: any pickaxe mines it, for one or two saltpeter (loot/saltpeter_crust.json). Tile is placeholder art (USER_TODO.md).
+  // Soft: any pickaxe mines it, for one or two saltpeter (loot/saltpeter_crust.json).
   "name": "Saltpeter Crust",
   "model": { "parent": "block/cube_all", "textures": { "all": "saltpeter_crust" } },
   "sfx": "hit_rock",
