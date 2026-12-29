@@ -191,6 +191,9 @@ public class UIRenderer : IDisposable
     internal ChestFilterRenderer ChestFilter { get; }
     /// <summary>The "how many?" popup over the [E] panel and the orb table's screen.</summary>
     internal AmountMenuRenderer AmountMenu { get; }
+
+    /// <summary>The popup with the steps to an item.</summary>
+    internal RecipeStepsRenderer RecipeSteps { get; }
     internal QuestBookRenderer Quests { get; }
     internal TopStripRenderer TopStrip { get; }
     internal HudRenderer Hud { get; }
@@ -378,6 +381,7 @@ public class UIRenderer : IDisposable
         Sign = new SignRenderer(this);
         ChestFilter = new ChestFilterRenderer(this);
         AmountMenu = new AmountMenuRenderer(this);
+        RecipeSteps = new RecipeStepsRenderer(gl, this);
         Quests = new QuestBookRenderer(gl, this);
         TopStrip = new TopStripRenderer(gl, this);
         MapIcons = new MapIconTextures(gl, this);

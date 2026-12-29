@@ -407,9 +407,11 @@ internal sealed class GameplayInput
         {
             if (chatView.IsOpen)
                 chatView.Close();
-            // The amount popup closes before the panel under it
+            // The amount and steps popups close before the panel under it
             else if (panelInput.Amount.IsOpen)
                 panelInput.Amount.Close();
+            else if (inventoryView.Steps.IsOpen)
+                inventoryView.Steps.Close();
             else if (inventoryView.IsOpen)
                 panelInput.SetInventoryOpen(false);
             else if (arcanaInput.IsOpen)

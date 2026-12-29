@@ -50,8 +50,25 @@ of listed items.
   are on hand.
 - One item picked for two ingredients must cover both (`InventoryCrafting.CanCraftBatch`).
 
-`CraftRowLayout` keeps room left of the parts for one more small button. `CraftChoiceTests`; `visual-examples/quick-list.json`
-(`VOXEL_TIME=147`).
+`CraftChoiceTests`; `visual-examples/quick-list.json` (`VOXEL_TIME=147`).
+
+**The steps to an item** (`UI/Steps/`, drawn by `RecipeStepsRenderer`, clicked through `RecipeStepsInput`) are a popup over the
+inventory list that the [?] of a crafting row opens: what to gather and with which tool, each station with what goes in and
+comes out, the item's own making last, all for one of it. It only explains and never crafts. The same [?], Esc or a click
+beside it closes it (that click does nothing else); another row's [?] shows that item instead. It reads content and the
+mirrored inventory only, so there is nothing on the wire.
+- *Ways* (`StepWays`, built once from the content): every recipe kind as a `StepWay` (inputs, outputs, where), plus
+  `StepSources` for what no recipe makes: blocks and the tool they need, ripe plants, creatures, milking and tapping, chests.
+  What the data does not know has no line. A new recipe kind needs its lines in `StepWays`, or the steps miss it.
+- *Which way* (`StepResolver`): the one the player flipped to, then the kept crafting way (`CraftChoices`), then the one that
+  starts from what they hold enough of, then the simplest (`CostOf`: fewest steps, hand before machine, ground before
+  creature, chest last). A step with other ways that lead to the item too has a button that turns it to the next; flips are
+  remembered until the world closes.
+- *No loops*: things are settled cheapest first and a way counts only once all it takes is settled, so nothing is made of
+  itself (ingot and block) and the item is never an input. A flip or kept way that would need the item itself is passed over.
+- *Ticks*: what is held also covers everything it was made of; the first step not covered is lit.
+
+`StepResolverTests`; `visual-examples/recipe-steps.json` (`VOXEL_TIME=147`).
 
 **Tools a recipe wears.** An ingredient with `"wear": n` in place of a `count` is a tool the craft uses but does not use up
 (`CraftingRecipe.Ingredient.IsTool`): each craft spends n uses of its `durability`, over as many instances as it takes, the

@@ -111,6 +111,7 @@ internal sealed class CraftListRenderer(GL gl, UIRenderer ui)
             for (var i = 0; i < layout.Parts; i++)
                 DrawPart(inventory, pick.Shown.Recipe.Ingredients[i], pick.Shown.Members[i], layout.Part(i), layout.PartWidth,
                     time, headingDegrees);
+        DrawHelp(layout.Help, view.Steps.ItemId == row.ResultId);
         if (layout.Toggle is not { } toggle) return;
         ui.Bevel.InlineButton(toggle, layout.Wide ? AccentAmber : SlotBorderColor);
         if (layout.Wide)
@@ -119,6 +120,14 @@ internal sealed class CraftListRenderer(GL gl, UIRenderer ui)
             ui.DrawTextMiddle(label.Text, toggle.Center - new Vector2(12f, 0f), label.Scale, AccentAmber);
         }
         DrawArrow(layout.Wide ? toggle.Center with { X = toggle.Right - 18f } : toggle.Center, open);
+    }
+
+    // The [?] that shows the steps to the row's item, a lit plate while they are on show
+    private void DrawHelp(UiRect rect, bool on)
+    {
+        if (on) ui.Bevel.Draw(rect, Bevels.ChipOn);
+        else ui.Bevel.InlineButton(rect, SlotBorderColor);
+        ui.DrawTextMiddle("?", rect.Center, ui.CountScale, on ? PlateInk : AccentAmber);
     }
 
     private static string MadeText(Inventory inventory, CraftMade made)

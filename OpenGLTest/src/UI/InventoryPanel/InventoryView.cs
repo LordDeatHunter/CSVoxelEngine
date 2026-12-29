@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using VoxelEngine.Rendering.Overlays;
 using VoxelEngine.UI.AmountMenu;
 using VoxelEngine.UI.Crafting;
+using VoxelEngine.UI.Steps;
 using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.UI.InventoryPanel;
@@ -120,6 +121,9 @@ public sealed class InventoryView
     /// <summary>The crafting page's list: its rows, the open one and the last craft's answer.</summary>
     public CraftList Crafts { get; } = new();
 
+    /// <summary>The popup with the steps to an item, which a crafting row's [?] opens.</summary>
+    public RecipeStepsView Steps { get; } = new();
+
     /// <summary>The scroll of the crafting list on show: the recipe search's own while it has a query.</summary>
     public SmoothScroll CraftScroll => RecipeSearch.IsEmpty ? RecipeScroll : RecipeSearch.Scroll;
 
@@ -176,6 +180,7 @@ public sealed class InventoryView
         RecipeScroll.Step(timeSeconds);
         Search.Scroll.Step(timeSeconds);
         RecipeSearch.Scroll.Step(timeSeconds);
+        Steps.Scroll.Step(timeSeconds);
     }
 
     /// <summary>
@@ -235,6 +240,7 @@ public sealed class InventoryView
         ClearSelection();
         ClearInput();
         Crafts.Reset();
+        Steps.Reset();
         EndThumbDrag();
         ThumbDragRowCount = 0;
         Drag = null;

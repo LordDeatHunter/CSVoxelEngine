@@ -20,7 +20,7 @@ namespace VoxelEngine.App;
 /// The input of the [E] panel's side panel (<see cref="SidePanelLayout"/>): its page buttons, and on the crafting page
 /// the recipe search field (typing, Up/Down through its hits, Enter), the wheel and the clicks on the crafting list
 /// (<see cref="CraftList"/>). A click on a row makes its item, or opens it when there is a choice; shift makes as many as
-/// the stock allows and ctrl asks how many; a big machine gives its ghost instead. A craft is applied at once and sent through the client session. Built by
+/// the stock allows and ctrl asks how many; a big machine gives its ghost instead. Its [?] only shows the steps to it. A craft is applied at once and sent through the client session. Built by
 /// <see cref="InventoryPanelInput"/>; main thread only.
 /// </summary>
 internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryView view, ClientSession session,
@@ -36,9 +36,9 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
 
     private UiRect List => SidePanelLayout.CraftList(Screen);
 
-    // What a point of the crafting list is on: a row and how it stands, its toggle, one of its parts (an index, else -1),
+    // What a point of the crafting list is on: a row and how it stands, its [?], its toggle, one of its parts (an index, else -1),
     // or a button of the open row's ways
-    private readonly record struct Target(CraftRow Row, CraftPick Pick, bool OnToggle, int Part, CraftWayButton? Way);
+    private readonly record struct Target(CraftRow Row, CraftPick Pick, bool OnHelp, bool OnToggle, int Part, CraftWayButton? Way);
 
     private Target? TargetAt(Vector2 window, Inventory inventory)
     {
@@ -51,9 +51,9 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
         var pick = CraftPick.Of(inventory, row);
         var rect = CraftListLayout.RectOf(slot, offset, List);
         if (slot.Kind == CraftSlotKind.Ways)
-            return new Target(row, pick, false, -1, layout.Ways?.ButtonAt(point - new Vector2(rect.Left, rect.Top)));
+            return new Target(row, pick, false, false, -1, layout.Ways?.ButtonAt(point - new Vector2(rect.Left, rect.Top)));
         var geometry = CraftRowLayout.Of(rect, pick, view.Crafts.OpenId == row.ResultId);
-        return new Target(row, pick, geometry.Toggle?.Contains(point) == true, geometry.PartAt(point), null);
+        return new Target(row, pick, geometry.Help.Contains(point), geometry.Toggle?.Contains(point) == true, geometry.PartAt(point), null);
     }
 
     /// <summary>The tooltip for what is under a window-pixel point of the crafting list: a part's item, a way's, the
@@ -61,6 +61,8 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
     internal HoverTooltip? TooltipAt(Vector2 window, Inventory inventory)
     {
         if (TargetAt(window, inventory) is not { } target) return null;
+        if (target.OnHelp)
+            return new HoverTooltip(window, ["The steps to it"], NoColors, Rarity.Common);
         if (target.OnToggle)
             return new HoverTooltip(window, [view.Crafts.OpenId == target.Row.ResultId ? "Close" : "Choose another way"],
                 NoColors, Rarity.Common);
@@ -76,6 +78,9 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
             : target.Pick.Shown.Recipe.Ingredients[target.Part];
         return new HoverTooltip(window, [$"Any of: {CraftWaysLayout.NameOf(ingredient)}"], NoColors, Rarity.Common);
     }
+
+    /// <summary>Whether a window-pixel point is on a row's [?].</summary>
+    internal bool OverHelp(Vector2 window, Inventory inventory) => TargetAt(window, inventory) is { OnHelp: true };
 
     /// <summary>Clicks row <paramref name="index"/> (0-based) of the list, scrolled into view; a scenario's pick.</summary>
     internal void PickRecipe(int index, Inventory inventory)
@@ -94,7 +99,7 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
         SidePanelLayout.PageAt(Canvas(window), Screen) != null
         || view.Page == SidePage.Crafting
         && (SidePanelLayout.MissingToggle(Screen).Contains(Canvas(window))
-            || TargetAt(window, inventory) is { } target && (target.OnToggle || target.Way is { Others: null }));
+            || TargetAt(window, inventory) is { } target && (target.OnHelp || target.OnToggle || target.Way is { Others: null }));
 
     /// <summary>
     /// A left click on the side panel: a page button switches the page, the recipe field takes the keyboard, HIDE MISSING
@@ -124,6 +129,7 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
         // A click that lands just as the rows move was aimed at something else
         if (!view.Crafts.Settled(view.CraftScroll) || TargetAt(window, inventory) is not { } target) return true;
         if (target.Way is { } way) ClickWay(way, inventory, p);
+        else if (target.OnHelp) view.Steps.Toggle(target.Row.ResultId);
         else if (target.OnToggle) view.Crafts.Toggle(target.Row);
         else if (view.Crafts.Layout.SlotAt(p, view.Crafts.Layout.Clamp(view.CraftScroll.Shown, List), List)
                  is { Kind: CraftSlotKind.Row })

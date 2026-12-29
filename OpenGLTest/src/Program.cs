@@ -718,8 +718,8 @@ public static class Program
         // A scene plays without the HUD, which goes and comes back in the black of its cuts
         var hideHud = !gameplay.HudVisible || world.Camera.Scene.IsViewing
             || (visualDirector?.TakeScreenshot == true && visualDirector.ScreenshotHideHud);
-        // Nothing behind the amount popup lights up under the pointer
-        inventoryView.HoverCanvas = panelInput.Amount.IsOpen ? null : panelInput.PointerCanvas();
+        // Nothing behind the amount or steps popup lights up under the pointer
+        inventoryView.HoverCanvas = panelInput.Amount.IsOpen || panelInput.PointerWindow() is { } at && panelInput.Steps.Covers(at) ? null : panelInput.PointerCanvas();
         renderManager.Ui.Pointer = panelInput.UiPointerCanvas();
         if (!hideHud)
             world.Renderer.RenderUI(renderManager, inventoryView,

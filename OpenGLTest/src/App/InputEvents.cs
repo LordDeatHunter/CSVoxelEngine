@@ -385,6 +385,7 @@ internal sealed class InputEvents
                                                              || inputManager.Keyboard?.IsKeyPressed(Key.ShiftRight) == true);
                     break;
                 }
+                if (panelInput.Steps.HandleScroll(inputManager.Mouse.Position, wheel.Y)) break;
                 // The wheel scrolls the list only while hovering it; wheel.Y > 0 is toward the top.
                 if (panelInput.Chest.HandleScroll(inputManager.Mouse.Position, wheel.Y)) break;
                 var canvas = renderManager.Ui.ScreenSize;

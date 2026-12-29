@@ -30,7 +30,7 @@ internal sealed class RowDragInput(
     internal void Press(Vector2 window)
     {
         inventoryView.Drag = null;
-        if (inventoryView.ThumbDragGrab.HasValue || Program.ActiveWorld is not { } world) return;
+        if (inventoryView.ThumbDragGrab.HasValue || inventoryView.Steps.IsOpen || Program.ActiveWorld is not { } world) return;
         var canvas = renderManager.Ui.ToCanvas(window);
         if (renderManager.Ui.Hud.HotbarSlotAt(window) is { } slot and >= 0)
         {

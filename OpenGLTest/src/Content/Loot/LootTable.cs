@@ -50,6 +50,16 @@ public sealed class LootTable
         return ids;
     }
 
+    /// <summary>What every roll of the table yields for certain: each pool that always rolls and holds a single entry, at
+    /// its least count.</summary>
+    internal IEnumerable<(ushort Id, int Count)> SureItems()
+    {
+        foreach (var pool in _pools)
+            if (pool is { Chance: >= 1f, Provider: RollProvider.Fixed, State: Pool.AnyState, Entries: [{ IsEmpty: false, Nested: null } only] }
+                && pool.RollRange.Min * only.Count.Min > 0)
+                yield return (only.Item, pool.RollRange.Min * only.Count.Min);
+    }
+
     private void CollectItems(HashSet<ushort> into, int depth)
     {
         if (depth > MaxNesting) return;
