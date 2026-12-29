@@ -3,6 +3,8 @@
   // Slab, stairs and wall: block_families/sky_building.json. Placeholder tile (USER_TODO.md).
   "name": "Cobbled Skystone",
   "model": { "parent": "block/cube_all", "textures": { "all": "cobbled_skystone" } },
+  "edgeSheet": "cobbled_skystone",
+  "spreadRank": 10,
   "sfx": "hit_rock",
   "requiresTool": true,
   "tools": { "pickaxe": 1 }

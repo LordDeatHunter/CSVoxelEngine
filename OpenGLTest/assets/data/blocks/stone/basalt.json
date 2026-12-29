@@ -3,6 +3,9 @@
   // so only the iron pickaxe digs it. Tile is committed art.
   "name": "Basalt",
   "model": { "parent": "block/cube_all", "textures": { "all": "basalt" } },
+  "edgeSheet": "basalt",
+  "spreadRank": 5,
+  "spreadWhitelist": ["#ore"],
   "sfx": "hit_rock",
   "hardness": 52,
   "requiresTool": true,

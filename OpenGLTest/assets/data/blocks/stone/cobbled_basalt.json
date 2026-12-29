@@ -4,6 +4,8 @@
   // (USER_TODO.md).
   "name": "Cobbled Basalt",
   "model": { "parent": "block/cube_all", "textures": { "all": "cobbled_basalt" } },
+  "edgeSheet": "cobbled_basalt",
+  "spreadRank": 10,
   "sfx": "hit_rock",
   "requiresTool": true,
   "tools": { "pickaxe": 1 }

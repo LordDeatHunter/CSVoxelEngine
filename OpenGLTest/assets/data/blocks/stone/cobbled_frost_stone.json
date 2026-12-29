@@ -4,6 +4,8 @@
   // (USER_TODO.md).
   "name": "Cobbled Frost Stone",
   "model": { "parent": "block/cube_all", "textures": { "all": "cobbled_frost_stone" } },
+  "edgeSheet": "cobbled_frost_stone",
+  "spreadRank": 10,
   "sfx": "hit_rock",
   "requiresTool": true,
   "tools": { "pickaxe": 1 }

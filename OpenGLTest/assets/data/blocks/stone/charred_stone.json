@@ -1,6 +1,9 @@
 {
   "name": "Charred Stone",
   "model": { "parent": "block/cube_all", "textures": { "all": "charred_stone" } },
+  "edgeSheet": "charred_stone",
+  "spreadRank": 5,
+  "spreadWhitelist": ["#ore"],
   "sfx": "hit_rock",
   "hardness": 5,
   "requiresTool": true,

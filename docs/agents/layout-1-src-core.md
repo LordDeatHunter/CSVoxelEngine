@@ -659,6 +659,7 @@ OpenGLTest/
                                #   else by hit sound (wood the axe; rock, metal, glass the pickaxe; plants a blade or the axe)
         BurnRules.cs           # what burns, as a rule over block data: a declared `flammable`, else anything with the wood hit
                                #   sound, never what could not burn away whole; resolves a BurnProfile and checks its ranges
+        SpreadTargets.cs       # a block's spreadWhitelist / spreadBlacklist (names, #tags) -> which blocks it spreads onto
         BlockTables.cs         # sizes every BlockType per-id table to the loaded id count (Allocate, air's defaults) and
                                #   bounds peer ids (IsAssignedId on the server, RequireAssigned on the client)
       Definitions/             # the JSON DTOs

@@ -4,6 +4,8 @@
   // (USER_TODO.md).
   "name": "Cobbled Red Sandstone",
   "model": { "parent": "block/cube_all", "textures": { "all": "cobbled_red_sandstone" } },
+  "edgeSheet": "cobbled_red_sandstone",
+  "spreadRank": 10,
   "sfx": "hit_rock",
   "requiresTool": true,
   "tools": { "pickaxe": 1 }

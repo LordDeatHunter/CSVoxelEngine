@@ -167,7 +167,7 @@ internal static class ChunkMesher
                     if (neighbor == id && faceType.CullSelf) continue;
                     // The closed leaf styles close the crown: a leaf face against another leaf is inside it
                     if (LeafStyle.Hides(faceType, neighbor)) continue;
-                    var spread = TopSpread.Takes(faceType, f, padded, pIdx);
+                    var spread = TopSpread.Takes(faceType, f, padded, pIdx, (chunkBaseX + x, chunkBaseY + y, chunkBaseZ + z));
                     if (casters != null && (faceType.SolidCasterFaces >> f & 1) != 0)
                     {
                         casters.Rows[row] |= (ushort)(1 << col);
@@ -232,10 +232,11 @@ internal static class ChunkMesher
                         if (casters != null)
                             TopSpread.EmitTop(casters.SolidVertices, casters.SolidIndices, ref casters.SolidIndexOffset,
                                 vertices, indices, ref indexOffset, faceType, padded, pIdx, x, y, z,
-                                fShade, fSun, fBlock, fTint, in fields);
+                                (chunkBaseX + x, chunkBaseY + y, chunkBaseZ + z), fShade, fSun, fBlock, fTint, in fields);
                         else
                             TopSpread.EmitTop(vertices, indices, ref indexOffset, vertices, indices, ref indexOffset,
-                                faceType, padded, pIdx, x, y, z, fShade, fSun, fBlock, fTint, in fields);
+                                faceType, padded, pIdx, x, y, z,
+                                (chunkBaseX + x, chunkBaseY + y, chunkBaseZ + z), fShade, fSun, fBlock, fTint, in fields);
                         continue;
                     }
 

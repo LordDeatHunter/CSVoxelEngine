@@ -3,6 +3,8 @@
   // Placeholder art (USER_TODO.md).
   "name": "Mossy Cobblestone",
   "model": { "parent": "block/cube_all", "textures": { "all": "mossy_cobblestone" } },
+  "edgeSheet": "mossy_cobblestone",
+  "spreadRank": 10,
   "sfx": "hit_rock",
   "requiresTool": true,
   "tools": { "pickaxe": 1 }

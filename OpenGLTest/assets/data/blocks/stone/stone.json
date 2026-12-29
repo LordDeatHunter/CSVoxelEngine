@@ -1,6 +1,10 @@
 {
   "name": "Stone",
   "model": { "parent": "block/cube_all", "textures": { "all": "stone" } },
+  // Lies on the ores beside it (TopSpread), drawn from the 3x3 tiles of its texture
+  "edgeSheet": "stone",
+  "spreadRank": 5,
+  "spreadWhitelist": ["#ore"],
   "sfx": "hit_rock",
   "pebbleWeight": 1,
   "requiresTool": true,

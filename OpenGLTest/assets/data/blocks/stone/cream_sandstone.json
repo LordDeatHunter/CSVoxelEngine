@@ -1,6 +1,9 @@
 {
   "name": "Cream Sandstone",
   "model": { "parent": "block/cube_all", "textures": { "all": "cream_sandstone" } },
+  "edgeSheet": "cream_sandstone",
+  "spreadRank": 5,
+  "spreadWhitelist": ["#ore"],
   "pebbleWeight": 0,
   "sfx": "hit_rock",
   "requiresTool": true,

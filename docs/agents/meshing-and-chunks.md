@@ -282,22 +282,26 @@ Distance** option leaves it off far chunks too, and the Fast **Leaves** style ha
 the untinted turfs' blades and sheets are that art in their own colors). A slab or stair of turf has neither blades nor a spread. `visual-examples/grass-skirt.json`.
 
 **Top spread.** A block with an `edgeSheet` (`EdgeSheets`, `BlockType.Spreads`/`SpreadTiles`,
-`ModelBakeSteps.ResolveSpreads`; the turfs, sand, gravel, cobblestone, oak planks) creeps onto the tops of the blocks
+`ModelBakeSteps.ResolveSpreads`; the turfs, sand, gravel, oak planks, the cobbles and raw stones) creeps onto the tops of the blocks
 beside it at its own height (`TopSpread`). The sheet is one drawing of 3 by 3 tiles seen from above, +X to the right and
 +Z to the top like any up face: the block's top in the middle, the strips that lie along its four edges, and the corners
 for a block that only touches it diagonally. The atlas cuts it into nine consecutive tiles, the middle one under the
 texture's own name and the others as `<name>_left`, `_top`, `_bottom_right` and so on; a block wears the one that lies
 where it stands. Of two blocks with a sheet the higher `spreadRank` lies on the other (planks 50, turf 40, sand 30, gravel
-20, cobblestone 10), equal ranks keep off each other, and a block without a sheet takes every one. The receiving block
+20, cobbles 10, raw stones 5), and a block without a sheet takes every one. Two different blocks of one rank lie on each
+other by position: the one whose world cell hashes higher (`TopSpread.Outranks`), so the border between two cobbles weaves
+and both sides, in whichever chunk, agree. A `spreadWhitelist` or `spreadBlacklist` (`SpreadTargets`,
+`BlockType.MaySpreadOnto`) narrows what a block lies on; the raw stones lie only on ores (`#ore`). The receiving block
 emits it, so a chunk border needs nothing special. `TopSpread.Takes` allows only the open, dry top of a plain opaque cube,
 and none in the Fast **Leaves** style; a block with a solid block on it (`BlockType.IsSolid`: a slab, a chest, glass, not a plant or a torch) spreads nowhere. Such a top never merges: both mesh
 paths emit it as four quarters (solid faces like any other top, so the shadow pass still draws the merged one) and over
-each the overlays, lowest rank first, with the quarter's very vertices, which win at equal depth under Lequal. (A lift off the face showed the block below along the roots.) A tile goes only onto the
+each the overlays, lowest rank first (then lowest hash), with the quarter's very vertices, which win at equal depth under Lequal. (A lift off the face showed the block below along the roots.) A tile goes only onto the
 quarters it has texels in (`TextureAtlas.TileQuarters`), as an empty quarter would bleed the tile's other edge in where
 the sampler repeats it. The overlays are the *spread* part of the mesh (see "Shadow caster range"): a chunk farther than
 `SurfaceShadingConfig.TopSpreadReachBlocks` (96), or than the Leaf Fringe Distance, leaves them off
 (`FringeDistance.SpreadReach`). At 1080p they are plain at 64 blocks and gone past 112.
-`visual-examples/top-spread.json`.
+`visual-examples/top-spread.json`, `stone-spread.json`. The stones' sheets are grown from their middle tiles by
+`tools/generate-stone-edge-sheets.py`: after redrawing one, run it again.
 
 **Face clusters: crystals and ore rocks.** A block with a `crystals` or a `rocks` tile (`BlockType.Cluster`, a `ClusterShape`,
 and `ClusterTile`, resolved in `ModelBakeSteps.ResolveClusters`) grows a cluster out of every open face (`FaceCluster`; its

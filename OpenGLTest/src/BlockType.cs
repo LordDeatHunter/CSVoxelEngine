@@ -513,9 +513,16 @@ public sealed record BlockType
     /// Set in <c>ModelBakeSteps.ResolveSpreads</c>.</summary>
     public ushort[] SpreadTiles { get; internal set; } = [];
 
-    /// <summary>Which block lies on which: one spreads only onto a block of a lower rank. 0 for a block that spreads none,
-    /// which takes every other's.</summary>
-    public int SpreadRank { get; internal set; }
+    /// <summary>Which block lies on which: one never spreads onto a block of a higher rank, and between two of one rank
+    /// their positions decide (<c>TopSpread</c>). 0 for a block that spreads none, which takes every other's.</summary>
+    public float SpreadRank { get; internal set; }
+
+    /// <summary>One flag per block id this one may spread onto, null for all of them (<c>SpreadTargets</c>). Set in
+    /// <c>ModelBakeSteps.ResolveSpreads</c>.</summary>
+    internal bool[]? SpreadTargets { get; set; }
+
+    /// <summary>Whether this block's white- or blacklist lets it spread onto block <paramref name="id"/>.</summary>
+    internal bool MaySpreadOnto(ushort id) => SpreadTargets == null || SpreadTargets[id];
 
     /// <summary>Where <see cref="SpreadTiles"/> holds the tile of a block with this one that way (-1, 0 or 1 each).</summary>
     internal static int SpreadIndex(int towardX, int towardZ) => (towardX + 1) * 3 + towardZ + 1;

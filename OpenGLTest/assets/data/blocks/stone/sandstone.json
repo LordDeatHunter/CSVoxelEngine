@@ -1,6 +1,9 @@
 {
   "name": "Sandstone",
   "model": { "parent": "block/cube_all", "textures": { "all": "sandstone" } },
+  "edgeSheet": "sandstone",
+  "spreadRank": 5,
+  "spreadWhitelist": ["#ore"],
   "pebbleWeight": 0,
   "sfx": "hit_rock",
   "requiresTool": true,

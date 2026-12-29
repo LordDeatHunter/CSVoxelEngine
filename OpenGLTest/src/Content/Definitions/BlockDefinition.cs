@@ -354,9 +354,16 @@ public sealed class BlockDefinition
     /// <see cref="SpreadRank"/>.</summary>
     public string? EdgeSheet { get; set; }
 
-    /// <summary>Which of two blocks with an <see cref="EdgeSheet"/> lies on the other: the higher rank does, and equal ones
-    /// keep off each other. Above 0; a block without a sheet takes every one.</summary>
-    public int? SpreadRank { get; set; }
+    /// <summary>Which of two blocks with an <see cref="EdgeSheet"/> lies on the other: the higher rank does, and of two
+    /// different blocks of one rank the one whose position hashes higher. Above 0; a block without a sheet takes every one.</summary>
+    public float? SpreadRank { get; set; }
+
+    /// <summary>The only blocks this one spreads onto, by name or by tag (<c>["#ore"]</c>); omitted means every block. Not
+    /// together with a <see cref="SpreadBlacklist"/>: both are then ignored, with a warning.</summary>
+    public string[]? SpreadWhitelist { get; set; }
+
+    /// <summary>The blocks this one never spreads onto, written like the <see cref="SpreadWhitelist"/>.</summary>
+    public string[]? SpreadBlacklist { get; set; }
 
     /// <summary>
     /// Atlas tile of the crystals that grow out of the block's open faces (<c>FaceCluster</c>): four strips of

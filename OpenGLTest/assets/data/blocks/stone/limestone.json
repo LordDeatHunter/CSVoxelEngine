@@ -3,6 +3,9 @@
   // Placeholder art (USER_TODO.md).
   "name": "Limestone",
   "model": { "parent": "block/cube_all", "textures": { "all": "limestone" } },
+  "edgeSheet": "limestone",
+  "spreadRank": 5,
+  "spreadWhitelist": ["#ore"],
   "sfx": "hit_rock",
   "pebbleWeight": 0,
   "requiresTool": true,

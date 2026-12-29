@@ -213,9 +213,15 @@ internal static class ModelBakeSteps
             var type = BlockType.ById[id]!;
             if ((definition.EdgeSheet != null) != (definition.SpreadRank is > 0))
                 throw new InvalidOperationException($"Block '{type.Name}' needs both an edgeSheet and a spreadRank above 0, or neither.");
-            if (definition.EdgeSheet is not { } sheet) continue;
+            if (definition.EdgeSheet is not { } sheet)
+            {
+                if (definition.SpreadWhitelist != null || definition.SpreadBlacklist != null)
+                    throw new InvalidOperationException($"Block '{type.Name}' lists what it spreads onto but has no edgeSheet.");
+                continue;
+            }
 
             type.SpreadRank = definition.SpreadRank!.Value;
+            type.SpreadTargets = SpreadTargets.Resolve(type.Name, definition);
             type.SpreadTiles = new ushort[9];
             for (var dx = -1; dx <= 1; dx++)
             for (var dz = -1; dz <= 1; dz++)

@@ -3,6 +3,9 @@
   // hellrock, so any pickaxe mines it. Tile is committed art.
   "name": "Scorched Hellrock",
   "model": { "parent": "block/cube_all", "textures": { "all": "scorched_hellrock" } },
+  "edgeSheet": "scorched_hellrock",
+  "spreadRank": 5,
+  "spreadWhitelist": ["#ore"],
   "sfx": "hit_rock",
   "hardness": 10,
   "requiresTool": true,

@@ -3,6 +3,9 @@
   // committed art.
   "name": "Frost Stone",
   "model": { "parent": "block/cube_all", "textures": { "all": "frost_stone" } },
+  "edgeSheet": "frost_stone",
+  "spreadRank": 5,
+  "spreadWhitelist": ["#ore"],
   "sfx": "hit_rock",
   "requiresTool": true,
   "tools": { "pickaxe": 1 },

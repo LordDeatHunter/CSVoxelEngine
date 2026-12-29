@@ -1,6 +1,9 @@
 {
   "name": "Hellrock",
   "model": { "parent": "block/cube_all", "textures": { "all": "hellrock" } },
+  "edgeSheet": "hellrock",
+  "spreadRank": 5,
+  "spreadWhitelist": ["#ore"],
   "sfx": "hit_rock",
   "hardness": 30,
   "requiresTool": true,

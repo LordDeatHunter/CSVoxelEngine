@@ -58,6 +58,8 @@
 
 - [ ] **Arid strata** — `blocks/soil/ochre_clay.png`.
 
+- [ ] **Stone edge sheets** — the outer tiles of the 96x96 `blocks/stone/` sheets of the raw stones and the cobbles (all but the hand-drawn `cobblestone.png`), grown from the middle tile by `tools/generate-stone-edge-sheets.py`. Redraw the edges in the sheet itself (the script overwrites them, so take the stone off its lists), or just the middle tile and rerun it.
+
 - [ ] **Desert strata** — `blocks/stone/orange_sandstone.png`, `blocks/stone/cream_sandstone.png` and `blocks/stone/dark_red_sandstone.png` (the desert rock formations' extra beds: five-shade wavy laminae per hue with single-pixel grains). Replace with hand-drawn 32x32 opaque, seamless sandstone tiles whose hues stay distinct from `red_sandstone` and `sandstone` beside them in a band (salmon orange, pale pinkish cream, deep maroon).
 
 - [ ] **Death Scythe** — `items/weapons/death_scythe.png` is your 16x16 drawing redone at 32x32. Touch it up as you like: keep it 32x32 and in the pose of the other scythes (blade at the top, grip at the lower left), and remove the generator once you edit it.

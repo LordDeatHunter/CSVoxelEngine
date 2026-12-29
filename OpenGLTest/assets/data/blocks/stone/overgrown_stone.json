@@ -4,6 +4,9 @@
   // pebbles and a vine (recipes/crush/overgrown_stone.json). Placeholder art (USER_TODO.md).
   "name": "Overgrown Stone",
   "model": { "parent": "block/cube_all", "textures": { "all": "overgrown_stone" } },
+  "edgeSheet": "overgrown_stone",
+  "spreadRank": 5,
+  "spreadWhitelist": ["#ore"],
   "sfx": "hit_rock",
   "pebbleWeight": 1,
   "requiresTool": true,
