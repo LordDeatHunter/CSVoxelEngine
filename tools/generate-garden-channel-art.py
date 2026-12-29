@@ -58,13 +58,28 @@ def slab():
 
 
 def wall():
-    """Cut stone in the shade of a groove: long level tool marks."""
+    """Staggered masonry. The channel uses the upper twelve rows along its lip."""
     tile = Tile()
     for y in range(N):
         for x in range(N):
-            mark = (y + int(rock.noise((x / 7, y / 5), 620, 0) * 3)) % 5
-            tone = 2.4 - (1.7 if mark == 0 else 0) + (1.2 if mark == 1 else 0) + 1.3 * (rock.noise((x / 4, y / 2.5), 621) - 0.5)
-            tile.px[y][x] = rock.shade(rock.STONE, tone)
+            course, v = divmod(y, 8)
+            u = (x + (2, 10, 4, 12)[course]) % 16
+            tone = 2.65 + 1.6 * (rock.noise((x / 4, y / 3), 621) - 0.5)
+            if u == 15 or v == 7:
+                tone = 0.4
+            elif u == 0 or v == 0:
+                tone += 1.45
+            elif u == 14 or v == 6:
+                tone -= 0.85
+            elif (u + v + course) % 9 in (2, 3):
+                tone += 0.6
+            tile.set(x, y, rock.shade(rock.STONE, tone))
+
+    colors = dict(zip("0123456abcd", rock.STONE + rock.MOSS[:4]))
+    for x, y in ((6, 0), (22, 16), (12, 24)):
+        tile.stamp(["..15", ".14", "14", "1", ".2"], x, y, colors)
+    for x, y in ((16, 5), (5, 21)):
+        tile.stamp(["...dc", ".cccb", "cbbaba", ".ba"], x, y, colors)
     return tile
 
 

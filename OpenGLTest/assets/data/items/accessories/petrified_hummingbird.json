@@ -1,6 +1,5 @@
 {
-  // A hummingbird turned to stone, out of a Lost Garden's chests: restoring water lets it fly off. Placeholder art
-  // (USER_TODO.md).
+  // A hummingbird turned to stone, out of a Lost Garden's chests: restoring water lets it fly off.
   "name": "Petrified Bird",
   // A puzzle's piece: the Field Guide does not count it
   "guide": false,

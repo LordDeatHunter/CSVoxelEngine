@@ -1,7 +1,7 @@
 {
   // The Lost Garden's earth turned to stone: a waterfall room beyond the reach of its restoring water
   // (WorldGen/Garden/Puzzles/PetrifiedRoom). Site-locked until the garden is conquered, then mined and placed like any
-  // other block. Placeholder art (USER_TODO.md).
+  // other block.
   "name": "Petrified Earth",
   "sfx": "hit_rock",
   "requiresTool": true,

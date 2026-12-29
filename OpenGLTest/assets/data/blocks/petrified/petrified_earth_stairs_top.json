@@ -1,7 +1,7 @@
 {
   // The Lost Garden's earth, a step upside down turned to stone: a waterfall room beyond the reach of its restoring water
   // (WorldGen/Garden/Puzzles/PetrifiedRoom). Placed by a garden only: it gives and is picked as petrified_earth_stairs.
-  // Site-locked until the garden is conquered. Placeholder art (USER_TODO.md).
+  // Site-locked until the garden is conquered.
   "name": "Petrified Earth Upper Stairs",
   "sfx": "hit_rock",
   "hasItem": false,

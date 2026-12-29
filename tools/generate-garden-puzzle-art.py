@@ -51,7 +51,7 @@ def ramp(hexes):
 # Every ramp runs dark to light
 LEAF = greens.bush(0, 1, 3, 4, 5)
 STONE = rock.STONE[1:6]
-FIELD = ramp("1a2327 233033")
+FIELD = ramp("1a2327 233033 293b3e")
 AMBER = ramp("7a3208 b9560d e88a1b ffb83a ffe07e")
 EARTH = ramp("3d2919 503722 64472b 795936 8f6d43")
 
@@ -285,71 +285,74 @@ def flower_closed(color):
 
 # ---- the stones -------------------------------------------------------------------------------------------------------
 
-def sunk(tile, inside):
-    """Cuts the field the pictures stand on into the stone: dark, a hard shadow along its upper left edge."""
-    for y in range(N):
-        for x in range(N):
-            if not inside(x, y):
-                continue
-            tile.px[y][x] = FIELD[0] if not inside(x - 1, y) or not inside(x, y - 1) else FIELD[1 if rnd(7, x // 3, y // 2) > 0.3 else 0]
-    for y in range(N):
-        for x in range(N):
-            if inside(x, y) or not (inside(x - 1, y) or inside(x, y - 1)) or not 0 < x < N - 1 or not 0 < y < N - 1:
-                continue
-            tile.px[y][x] = STONE[4]
-    return tile
-
-
-def plain_stone():
-    """garden_carved_stone's middle without its border, for the sides on which a wider mural goes on."""
-    tile = Tile()
-    source = Tile.of("garden_carved_stone")
-    for y in range(N):
-        for x in range(N):
-            tile.px[y][x] = source.px[y][4 + (x * 3 + 5) % 24]
-    return tile
+def panel(x, y, depth):
+    """Recessed slate behind the glyphs. The grain repeats across the open ends of a mural."""
+    if depth < 1:
+        return FIELD[0]
+    band = (x + y + y // 4 + int(rnd(771, x // 4, y // 3) * 4)) % 16
+    return FIELD[2 if band < 3 else 0 if band >= 13 else 1]
 
 
 def mural(left, right):
-    """A mural's stone, framed at the tile's left and right edge or running on. A block's side shows its tile mirrored
-    (ChunkFaceTables.TiledUv), so the block at a mural's left end takes the tile framed on the right."""
-    tile = Tile.of("garden_carved_stone")
-    plain = plain_stone()
+    """TiledUv mirrors side faces, so the left block takes the right frame and vice versa."""
+    tile = Tile()
     for y in range(N):
         for x in range(N):
-            if (x < 16 and not left) or (x >= 16 and not right):
-                tile.px[y][x] = tile.px[y][16] if y < 4 or y > 27 else plain.px[y][x]
-    lo, hi = (3 if left else -9), (28 if right else N + 9)
-    tile = sunk(tile, lambda x, y: lo <= x <= hi and 3 <= y <= 28)
-    # Moss creeping over the frame's corners
-    for cx, cy, r, on in ((3, 29, 5, left), (29, 2, 4, right)):
-        if on:
-            moss(tile, cx, cy, r, 30 + cx)
+            u = min(x if left else N, 31 - x if right else N)
+            v = min(y, 31 - y)
+            edge = min(u, v)
+            if edge >= 4:
+                tile.set(x, y, panel(x, y, edge - 4))
+                continue
+            # Three facets of cut stone and a recessed bronze fillet.
+            lit = x < 16 if u < v else y < 16
+            bevel = (5, 4, 2) if lit else (1, 2, 4)
+            fleck = 1 if (x + y) % 16 in (3, 4, 5) else -1 if (x + y) % 16 == 12 else 0
+            color = rock.STONE[bevel[edge] + fleck] if edge < 3 else AMBER[1 + fleck]
+            if 13 <= (y if u < v else x) <= 18:
+                # A leaf-shaped stud at the midpoint of each rail.
+                across = min(y, 31 - y) if u < v else min(x, 31 - x)
+                if across - abs(edge - 1) >= 13:
+                    color = AMBER[4 - edge if across == 15 else 2 if across == 14 else 0]
+            tile.set(x, y, color)
+
+    inlay = dict(zip("01234abcde", AMBER + LEAF))
+    if left:
+        tile.stamp([".00111", "024320", "14310", "1310", "120", "10"], 0, 0, inlay)
+        tile.stamp(["..db", ".ecb", "dcb..cd", "cba.db", "bdccba", "ccbaa", "ba.a"], 0, 25, inlay)
+    if right:
+        tile.stamp([".accbedc", "cbbdcbbc", "..acbadb", "....a.cb", "......ba"], 24, 0, inlay)
+        tile.stamp(["....10", "...120", "..1310", ".14310", "024320", ".00110"], 26, 26, inlay)
     return tile
 
 
-def moss(tile, cx, cy, r, seed):
-    for y in range(N):
-        for x in range(N):
-            d = math.hypot(x + 0.5 - cx, (y + 0.5 - cy) * 1.3) / r + (rnd(seed, x, y) - 0.5) * 0.55
-            if d < 1:
-                light = (cy - y) / r + (rnd(seed + 3, x, y) - 0.5) * 1.1
-                tile.set(x, y, LEAF[4 if light > 0.62 else 3 if light > 0 else 2 if light > -0.65 else 1])
-
-
 def dial():
-    """A stone drum's face: a sunk disc for the number inside a ring with ten notches."""
+    """Ten amber markers in a beveled ring. Leave the central 22 texels for the count."""
     tile = Tile.of("garden_carved_stone")
     for y in range(N):
         for x in range(N):
             dx, dy = x - 15.5, y - 15.5
-            d, a = math.hypot(dx, dy), math.atan2(dy, dx)
-            if d <= 14.6:
-                light = -(dx * 0.6 + dy * 0.8) / max(d, 0.1)
-                tile.px[y][x] = STONE[0] if d > 13.8 else STONE[4 if light > 0.4 else 3 if light > -0.3 else 2]
-                if 11.4 < d < 13.4 and abs(((a / math.tau * 10) + 0.5) % 1 - 0.5) < 0.07:
-                    tile.px[y][x] = AMBER[3 if d < 12.5 else 1]
-    return sunk(tile, lambda x, y: math.hypot(x - 15.5, y - 15.5) < 10.9)
+            d = math.hypot(dx, dy)
+            if d > 15.6:
+                continue
+            if d < 11:
+                tile.set(x, y, panel(x, y, 11 - d))
+                continue
+            light = -(dx + dy) / d
+            sector = abs((math.atan2(dx, dy) * 10 / math.tau + 0.5) % 1 - 0.5)
+            if d > 14.8:
+                color = rock.STONE[0]
+            elif d < 11.7:
+                color = AMBER[2 if light < 0 else 0]
+            elif sector < 0.17 and d < 14.3:
+                color = AMBER[4 if d < 13 else 3 if sector < 0.09 else 1]
+            elif sector < 0.25 and d < 14.3:
+                color = rock.STONE[0]
+            else:
+                bevel = 1 if d > 13.7 else -1 if d < 12.6 else 0
+                color = rock.shade(rock.STONE, 3.25 + light * (0.95 + bevel) + rnd(14, x, y) - 0.5)
+            tile.set(x, y, color)
+    return tile
 
 
 def dial_top():

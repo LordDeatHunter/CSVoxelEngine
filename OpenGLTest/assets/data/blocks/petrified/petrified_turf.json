@@ -1,10 +1,10 @@
 {
   // The Lost Garden's turf turned to stone: a waterfall room beyond the reach of its restoring water
   // (WorldGen/Garden/Puzzles/PetrifiedRoom). Site-locked until the garden is conquered, then mined and placed like any
-  // other block. Placeholder art (USER_TODO.md).
+  // other block.
   "name": "Petrified Turf",
   // Longer blades hanging off the top edge (GrassSkirt), and the top as 3x3 tiles that creep onto the blocks beside it
-  // (TopSpread); placeholder art (USER_TODO.md)
+  // (TopSpread).
   "skirt": "petrified_turf_side_long",
   "edgeSheet": "petrified_turf_top",
   "spreadRank": 40,

@@ -435,15 +435,9 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator a
   order of `GardenIcon`, painted in relief by `tools/garden_icon_art.py`. A flower's icon must show the open flower.
 - [ ] **Lost Garden waterfall** — `blocks/garden/restoring_water.png` (16 frames of 96x96, 3x3 blocks each, from
   `tools/generate-fluid-textures.py`: petaled rings, whose alpha says where the shader's light shows) and `garden_wet_rock.png`.
-- [ ] **Turf edges** — the outer eight tiles of the 96x96 sheets `blocks/{petrified_turf,frost_grass}_top.png`
-  (what the turf lays on the blocks beside it) and the hanging blades `blocks/{petrified_turf,frost_grass}_side_long.png`
-  (32x32, cutout, only the top 18 rows), your grass sheet's shapes in each turf's own colors. The middle tiles are the old tops, unchanged.
-- [ ] **Petrified garden blocks** — `blocks/petrified_{turf_top,turf_side,earth,stony_earth,loose_earth,cobble,leaves,leaves_fringe,root_side,root_end,vine,grass,fern,bush,bush_spray,flower,mushroom}.png`
-  (32x32): the garden's own tiles in a cold slate ramp, cracked; the waterfall room beyond
-  the water's reach.
-- [ ] **Petrified things** — `items/tools/petrified_key.png`, `petrified_apple.png`, `petrified_flask.png`, `petrified_orb.png`,
-  `petrified_hummingbird.png` and `petrified_bulb.png` (32x32, same generator): one cold gray stone ramp for all, cracked,
-  each told by its outline alone.
+- [ ] **Frost grass edges** — the outer eight tiles of `blocks/soil/frost_grass_top.png` (96x96) and the hanging blades
+  in `blocks/soil/frost_grass_side_long.png` (32x32 cutout, top 18 rows). Match the grass shapes in the frost palette
+  and keep the middle tile unchanged.
 - [ ] **Lost Garden root channels** — `blocks/garden/garden_channel_bed.png`, `garden_channel_bed_wet.png` and
   `garden_root_bark.png`, with the block models `garden_channel_*`, `garden_spring_*`, `garden_root_basin_*`,
   `garden_root_planter`, `garden_root_bare` and `garden_root_alive`, all from `tools/generate-garden-channel-art.py`.
