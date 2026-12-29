@@ -723,7 +723,7 @@ Generated over shared ramps. Replace with hand-drawn 32x32 art.
 
 ### Coke oven
 
-- [ ] **Coke oven** - `blocks/stone/fire_bricks.png` and `treated_planks.png`, 32x32, tileable; `creosote_still.png` (an animated sheet from
+- [ ] **Coke oven** - `treated_planks.png` (32x32, tileable), `creosote_still.png` (an animated sheet from
   `tools/generate-fluid-textures.py`);
   `models/block/coke_oven.json` from `tools/generate-coke-oven-model.py`. A replacement keeps the firebox, trough and vent
   where `CokeOvenLayout` puts them, the front on north and every element inside 32x64x32. The oven borrows the kiln's sounds.

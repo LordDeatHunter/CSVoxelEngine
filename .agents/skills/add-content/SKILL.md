@@ -69,6 +69,18 @@ Compare against the sprites in `OpenGLTest/assets/textures/items/`. The plank (`
 browns. For multiple materials, see `iron_pickaxe.png` and `primitive_pickaxe.png`. Check the opaque
 pixels in the exported PNG for stray shades before judging the lit result in-game.
 
+### Pixel Composer
+Use the `pixel-composer` MCP when it fits the art. Try `search_nodes` and `describe_node`
+for procedural textures, material masks and animated effects. Keep silhouettes, seams and
+palette steps deliberate. For flat metal sheets, see `blocks/soil/ice.png` for broken bands
+of reflection with a few bright glints. Check how the bands repeat across a wall.
+
+For smoke, fire or dust, see `tools/arcana-fx-src/build-fields.py` and `fields.pxc`.
+The exported `vapor.png` and `flame.png` there can be reused without running the app.
+Use `check_sheet` with pixel style on a scratch copy to keep the generated contact sheet
+out of the asset folders. Set the color budget across all material families in the image.
+Say which work came from Pixel Composer, distinguishing generation from validation.
+
 ### Metal, glass and cylindrical parts
 Use the approved item and fluid pipes in `OpenGLTest/assets/textures/blocks/` as the reference
 for machine fittings. See `item_pipe.png` and `fluid_pipe.png`.
