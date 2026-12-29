@@ -80,13 +80,22 @@ internal sealed class LodFarScanner
         _thread.Start();
     }
 
+    /// <summary>Tells the thread to stop without waiting for it, at normal priority from here on
+    /// (<see cref="WorkerPriority.RestoreForJoin"/>).</summary>
+    internal void BeginStop()
+    {
+        if (_thread == null) return;
+        _running = false;
+        _stopRequested = true;
+        _wake.Set();
+        WorkerPriority.RestoreForJoin(_thread);
+    }
+
     /// <summary>Stops the thread, joins it and writes what changed; false when it did not stop in time.</summary>
     internal bool Stop()
     {
         if (_thread == null) return true;
-        _running = false;
-        _stopRequested = true;
-        _wake.Set();
+        BeginStop();
         if (!_thread.Join(SaveConfig.WorkerStopJoinTimeoutMs)) return false;
         _thread = null;
         _store.SaveDirty();

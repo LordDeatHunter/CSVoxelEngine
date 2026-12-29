@@ -88,13 +88,22 @@ internal sealed class DistantScanner(DistantTileStore tiles, LodCellStore cells,
         foreach (var thread in _threads) thread.Start();
     }
 
+    /// <summary>Tells the threads to stop without waiting for them, at normal priority from here on
+    /// (<see cref="WorkerPriority.RestoreForJoin"/>).</summary>
+    internal void BeginStop()
+    {
+        if (_threads == null) return;
+        _running = false;
+        _wake.Set();
+        WorkerPriority.RestoreForJoin(_threads);
+    }
+
     /// <summary>Stops and joins the threads and writes the columns still waiting for their tile; false when a thread did
     /// not stop in time.</summary>
     internal bool Stop()
     {
         if (_threads == null) return true;
-        _running = false;
-        _wake.Set();
+        BeginStop();
         var joined = true;
         foreach (var thread in _threads) joined &= thread.Join(SaveConfig.WorkerStopJoinTimeoutMs);
         if (!joined) return false;

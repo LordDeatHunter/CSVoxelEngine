@@ -95,6 +95,31 @@ public class WorldSeedTests
     }
 
     [Fact]
+    public void ATeardownThatMissedItsLimitIsFinishedByTheNextApplyOnceItsWorkersEnded()
+    {
+        var workersEnded = false;
+        WorldSeed.BeginWorld();
+        WorldSeed.FinishLater(() =>
+        {
+            if (workersEnded) WorldSeed.EndWorld();
+            return workersEnded;
+        });
+        try
+        {
+            Assert.Throws<InvalidOperationException>(() => WorldSeed.Apply(WorldSeed.Default));
+        }
+        finally
+        {
+            workersEnded = true;
+            WorldSeed.Apply(WorldSeed.Default);
+        }
+        Assert.False(WorldSeed.WorldIsLive);
+        // Finished once: it ends no other world
+        WorldSeed.Apply(WorldSeed.Default);
+        Assert.False(WorldSeed.WorldIsLive);
+    }
+
+    [Fact]
     public void ProfileSelectionResetsCachedColumnsEvenForTheSameSeed()
     {
         Assert.False(WorldSeed.WorldIsLive);

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen;
@@ -67,6 +68,7 @@ public static class WorldSeed
     private static int _value = Default;
     private static WorldGenProfile _profile = WorldGenProfile.Legacy;
     private static int _liveWorlds;
+    private static readonly List<Func<bool>> _unfinished = [];
 
     /// <summary>The current world seed.</summary>
     public static int Value => _value;
@@ -100,6 +102,13 @@ public static class WorldSeed
         }
     }
 
+    /// <summary>
+    /// Keeps the rest of a teardown whose worker outlived its join: <paramref name="finish"/> joins again and, once
+    /// everything has ended, releases the world and calls <see cref="EndWorld"/>, returning true. The next
+    /// <see cref="Apply(int, WorldGenProfile)"/> runs it, so one slow teardown does not lock the seed for good. Main thread.
+    /// </summary>
+    internal static void FinishLater(Func<bool> finish) => _unfinished.Add(finish);
+
     /// <summary>Whether any world is registered, which makes <see cref="Apply"/> illegal.</summary>
     public static bool WorldIsLive => Volatile.Read(ref _liveWorlds) > 0;
 
@@ -120,6 +129,7 @@ public static class WorldSeed
     /// <exception cref="ArgumentOutOfRangeException">The profile is not supported.</exception>
     public static void Apply(int seed, WorldGenProfile profile)
     {
+        _unfinished.RemoveAll(finish => finish());
         if (WorldIsLive)
             throw new InvalidOperationException(
                 "WorldSeed.Apply is legal only while no World exists: stop and join the chunk-generation " +
