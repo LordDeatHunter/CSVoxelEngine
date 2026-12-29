@@ -14,6 +14,9 @@ public static class MachineConfig
     /// <summary>Seconds between two pulls of a stamp mill or a sawmill from the chests on its pulling sides.</summary>
     public const float PortSeconds = 0.5f;
 
+    /// <summary>Seconds between two looks at a machine whose screen a player has open.</summary>
+    public const float ReportSeconds = 0.2f;
+
     /// <summary>Seconds between two strokes of a mechanical bellows on a network turning at speed 1 (faster networks
     /// stroke sooner).</summary>
     public const float BellowsStrokeSeconds = 1.2f;

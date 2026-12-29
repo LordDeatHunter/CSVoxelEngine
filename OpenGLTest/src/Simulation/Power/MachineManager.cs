@@ -94,6 +94,9 @@ public sealed class MachineManager(
     private readonly Dictionary<(int X, int Y, int Z), (MachineKind Kind, int Index)> _picks = new();
     private readonly Dictionary<(int X, int Y, int Z), float> _strokeClocks = new();
     private readonly List<(int X, int Y, int Z)> _stale = new();
+    private readonly Dictionary<(int X, int Y, int Z), MachineStatus> _statuses = new();
+    // Where each machine's last finished unit went: Running, or what fell out on top and why
+    private readonly Dictionary<(int X, int Y, int Z), MachineStatus> _outputs = new();
     private float _portClock;
 
     /// <summary>Where each machine's working parts stand in their cycle, for the part pass.</summary>
@@ -153,13 +156,40 @@ public sealed class MachineManager(
         Motion.Update(deltaTime, this, chunks, power);
     }
 
-    // The recipe the machine is working a unit of now, or null while what it holds waits: an ore washer without water,
-    // stacks its picked recipe does not take, or too few of any part for one unit
-    private MachineRecipe? Working((int X, int Y, int Z) cell, MachineKind kind, MachineState state, ChunkManager chunks)
+    // The recipe the machine is working a unit of now, or null while what it holds waits
+    private MachineRecipe? Working((int X, int Y, int Z) cell, MachineKind kind, MachineState state, ChunkManager chunks) =>
+        Judge(cell, kind, state, chunks, out var recipe).Works ? recipe : null;
+
+    /// <summary>What the machine at <paramref name="cell"/> is doing or waits for, as the last <see cref="Update"/> decided it
+    /// (the authoritative side's; a client is sent it in a <see cref="MachineReport"/>).</summary>
+    public MachineStatus StatusAt((int X, int Y, int Z) cell) =>
+        _statuses.GetValueOrDefault(cell, new MachineStatus(MachineWait.NoPower));
+
+    // Whether a turning machine works what it holds (by recipe) or waits: for input, for a recipe that takes its stacks, for
+    // enough of every part or, an ore washer, for water
+    private MachineStatus Judge((int X, int Y, int Z) cell, MachineKind kind, MachineState? state, ChunkManager chunks,
+        out MachineRecipe? recipe)
     {
-        if (state.Held.Count == 0 || (kind == MachineKind.Wash && !Watered(cell, chunks))) return null;
-        return RecipeFor(cell, kind, state) is { } recipe && Missing(recipe, state).Count == 0 ? recipe : null;
+        recipe = null;
+        if (state is not { Held.Count: > 0 })
+        {
+            var pick = PickAt(cell, kind);
+            return new MachineStatus(MachineWait.NoInput, pick == MachineRecipes.Auto ? (ushort)0 : MachineRecipes.For(kind)[pick].InputIds[0]);
+        }
+        recipe = RecipeFor(cell, kind, state);
+        if (recipe == null) return new MachineStatus(MachineWait.WrongInput, state.InputId);
+        if (Missing(recipe, state) is [var (id, count), ..]) return new MachineStatus(MachineWait.MissingPart, id, count);
+        if (kind == MachineKind.Wash && !Watered(cell, chunks)) return new MachineStatus(MachineWait.NoWater);
+        return _outputs.GetValueOrDefault(cell);
     }
+
+    // Why a machine's network does not turn it, or Running while it does
+    private static MachineWait Drive(PowerNetwork? network, float speed) => network switch
+    {
+        { Jammed: true } => MachineWait.GearsJammed,
+        { Stalled: true } => MachineWait.Overloaded,
+        _ => speed > 0f ? MachineWait.Running : MachineWait.NoPower,
+    };
 
     /// <summary>The recipe the <paramref name="kind"/> machine at <paramref name="cell"/> works what it holds by (its
     /// pick, or the first that takes every stack), or null when none takes them together.</summary>
@@ -291,14 +321,22 @@ public sealed class MachineManager(
                 continue;
             }
             // An assembler crafts its picked recipe out of the chests on its pulling sides once a stroke
+            var drive = Drive(power.NetworkAt(cell), speed);
             if (profile.Machine == MachineKind.Assemble)
             {
+                if (drive != MachineWait.Running) _statuses[cell] = new MachineStatus(drive);
+                else if (pull) _statuses[cell] = JudgeAssembler(cell, chunks, chests, out _, out _);
                 Stroke(cell, speed, deltaTime, profile.Seconds, at => Assemble(at, chunks, chests, pipes, drops));
                 continue;
             }
             if (pull) PullInput(cell, profile.Machine, chunks, chests);
-            if (speed <= 0f || !_machines.TryGetValue(cell, out var state)) continue;
-            if (Working(cell, profile.Machine, state, chunks) is not { } recipe) continue;
+            var state = _machines.GetValueOrDefault(cell);
+            MachineRecipe? recipe = null;
+            var status = drive == MachineWait.Running
+                ? Judge(cell, profile.Machine, state, chunks, out recipe)
+                : new MachineStatus(drive);
+            _statuses[cell] = status;
+            if (!status.Works || state == null || recipe == null) continue;
             state.Progress += deltaTime * speed;
             if (state.Progress < profile.Seconds) continue;
             state.Progress = 0f;
@@ -318,21 +356,22 @@ public sealed class MachineManager(
     {
         for (var face = 0; face < SideRoles.Faces.Length; face++)
         {
-            if (!Ports.Pulls(cell, face) || ChestAt(cell, face, chunks, chests) is not { } chest) continue;
-            for (var slot = 0; slot < chest.SlotCount; slot++)
-            {
-                var stack = chest[slot];
-                if (stack.IsEmpty || stack.Instance != null) continue;
-                var taken = TryInsert(cell, kind, stack.Id, stack.Count);
-                if (taken <= 0) continue;
-                chest.Set(slot, stack with { Count = stack.Count - taken });
-                return;
-            }
+            if (!Ports.Pulls(cell, face)) continue;
+            foreach (var chest in ChestsAt(cell, face, chunks, chests))
+                for (var slot = 0; slot < chest.SlotCount; slot++)
+                {
+                    var stack = chest[slot];
+                    if (stack.IsEmpty || stack.Instance != null) continue;
+                    var taken = TryInsert(cell, kind, stack.Id, stack.Count);
+                    if (taken <= 0) continue;
+                    chest.Set(slot, stack with { Count = stack.Count - taken });
+                    return;
+                }
         }
     }
 
     // One finished unit: the result and byproducts go into the chests and pipes on the pushing sides in turn, and what
-    // none of them takes falls out on top of the machine
+    // none of them takes falls out on top of the machine, which its status then tells (_outputs)
     private void ThrowOut((int X, int Y, int Z) cell, MachineRecipe recipe, ChunkManager chunks, ChestManager chests,
         PipeManager pipes, DropManager drops)
     {
@@ -341,22 +380,29 @@ public sealed class MachineManager(
             ? BlockType.ById[machineId]?.Multiblock?.Size.Y ?? 1
             : 1;
         var top = new Vector3(cell.X, cell.Y + height, cell.Z);
+        var receivers = false;
+        ushort spilled = 0;
         foreach (var (id, count) in recipe.Byproducts.Prepend((recipe.ResultId, recipe.ResultCount)))
         {
             var left = count;
             for (var face = 0; face < SideRoles.Faces.Length && left > 0; face++)
             {
                 if (!Ports.Pushes(cell, face)) continue;
-                if (ChestAt(cell, face, chunks, chests) is { } chest)
+                foreach (var (own, at) in MachineSides.Against(chunks, cell, face))
                 {
-                    left -= ChestTransfer.Place(chest, id, left);
-                    continue;
+                    var link = MachineSides.LinkAt(chunks, at, face);
+                    if (link == SideLink.None || left <= 0) continue;
+                    receivers = true;
+                    left -= link == SideLink.Pipe ? pipes.Deliver(at, own, id, left, chunks, chests, this)
+                        : chests.Open(chunks, at.X, at.Y, at.Z) is { } chest ? ChestTransfer.Place(chest, id, left)
+                        : 0;
                 }
-                var (dx, dy, dz) = SideRoles.Faces[face];
-                left -= pipes.Deliver((cell.X + dx, cell.Y + dy, cell.Z + dz), cell, id, left, chunks, chests, this);
             }
+            if (left > 0 && spilled == 0) spilled = id;
             drops.Spawn(id, top, left);
         }
+        if (spilled == 0) _outputs.Remove(cell);
+        else _outputs[cell] = new MachineStatus(receivers ? MachineWait.OutputFull : MachineWait.Spilling, spilled);
     }
 
     // One craft of the assembler's picked recipe: when the chests on its pulling sides hold every ingredient, they are
@@ -364,22 +410,34 @@ public sealed class MachineManager(
     private void Assemble((int X, int Y, int Z) cell, ChunkManager chunks, ChestManager chests, PipeManager pipes,
         DropManager drops)
     {
-        var pick = PickAt(cell, MachineKind.Assemble);
-        if (pick == MachineRecipes.Auto || MachineRecipes.For(MachineKind.Assemble)[pick] is not { Ingredients: { } needs } recipe)
-            return;
-        var sources = new List<ChestState>();
-        for (var face = 0; face < SideRoles.Faces.Length; face++)
-            if (Ports.Pulls(cell, face) && ChestAt(cell, face, chunks, chests) is { } chest)
-                sources.Add(chest);
-        if (!AssemblerStock.TrySpend(sources, needs)) return;
+        _statuses[cell] = JudgeAssembler(cell, chunks, chests, out var recipe, out var sources);
+        if (recipe is not { Ingredients: { } needs } || !AssemblerStock.TrySpend(sources, needs)) return;
         ThrowOut(cell, recipe, chunks, chests, pipes, drops);
+        _statuses[cell] = _outputs.GetValueOrDefault(cell);
     }
 
-    // The chest against side face of the cell, or null when that cell holds none
-    private static ChestState? ChestAt((int X, int Y, int Z) cell, int face, ChunkManager chunks, ChestManager chests)
+    // Whether a turning assembler has a recipe picked and its chests (sources) hold one craft of it
+    private MachineStatus JudgeAssembler((int X, int Y, int Z) cell, ChunkManager chunks, ChestManager chests,
+        out MachineRecipe? recipe, out List<ChestState> sources)
     {
-        var (dx, dy, dz) = SideRoles.Faces[face];
-        return chests.Open(chunks, cell.X + dx, cell.Y + dy, cell.Z + dz);
+        recipe = null;
+        sources = [];
+        var pick = PickAt(cell, MachineKind.Assemble);
+        if (pick == MachineRecipes.Auto) return new MachineStatus(MachineWait.NoRecipe);
+        recipe = MachineRecipes.For(MachineKind.Assemble)[pick];
+        for (var face = 0; face < SideRoles.Faces.Length; face++)
+            if (Ports.Pulls(cell, face)) sources.AddRange(ChestsAt(cell, face, chunks, chests));
+        if (AssemblerStock.Short(sources, recipe.Ingredients!) is not var (id, count)) return _outputs.GetValueOrDefault(cell);
+        return new MachineStatus(sources.TrueForAll(c => c.IsEmpty) ? MachineWait.NoInput : MachineWait.MissingPart, id, count);
+    }
+
+    // The chests against side face of the machine
+    private static List<ChestState> ChestsAt((int X, int Y, int Z) cell, int face, ChunkManager chunks, ChestManager chests)
+    {
+        var found = new List<ChestState>();
+        foreach (var (_, at) in MachineSides.Against(chunks, cell, face))
+            if (chests.Open(chunks, at.X, at.Y, at.Z) is { } chest) found.Add(chest);
+        return found;
     }
 
     /// <summary>Whether water reaches the machine at <paramref name="cell"/>: a water cell (<see cref="BlockType.IsWater"/>)
@@ -439,6 +497,15 @@ public sealed class MachineManager(
         foreach (var cell in Ports.Cells)
             if (chunks.ChunkAt(cell.X, cell.Y, cell.Z) != null && KindAt(chunks, cell) == MachineKind.None) _stale.Add(cell);
         foreach (var cell in _stale) Ports.Forget(cell);
+
+        _stale.Clear();
+        foreach (var cell in _statuses.Keys)
+            if (chunks.ChunkAt(cell.X, cell.Y, cell.Z) != null && !MachineKinds.HasRecipes(KindAt(chunks, cell))) _stale.Add(cell);
+        foreach (var cell in _stale)
+        {
+            _statuses.Remove(cell);
+            _outputs.Remove(cell);
+        }
 
         _stale.Clear();
         foreach (var (cell, pick) in _picks)

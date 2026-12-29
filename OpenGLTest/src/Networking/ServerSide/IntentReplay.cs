@@ -313,7 +313,7 @@ internal sealed class IntentReplay
             case NetIntentKind.WireCut:
                 return _state.World.Electricity.Cut(context, intent.Slot);
             case NetIntentKind.PickRecipe:
-                return SideConfigInteraction.IsWrench(player.Inventory.HeldItem)
+                return SideConfigInteraction.MayConfigure(player.Inventory.HeldItem, _state.World.GetChunkManager(), (intent.X, intent.Y, intent.Z))
                        && Vector3.Distance(intent.Eye, intent.Cell + new Vector3(0.5f)) <= World.InteractionReach + 1f
                        && _state.World.Interactions.SideConfig.ApplyPick((intent.X, intent.Y, intent.Z), intent.Slot);
             default:
@@ -354,12 +354,12 @@ internal sealed class IntentReplay
         _ => false,
     };
 
-    // A wrench change on a pipe or machine within reach of the player's eye (the panel freezes the look, so its aim is
+    // A change to the sides of a pipe or machine within reach of the player's eye (the panel freezes the look, so its aim is
     // not judged)
     private bool SideConfigFor(ServerPlayer player, in WorldIntent intent)
     {
         var center = intent.Cell + new Vector3(0.5f);
-        return SideConfigInteraction.IsWrench(player.Inventory.HeldItem)
+        return SideConfigInteraction.MayConfigure(player.Inventory.HeldItem, _state.World.GetChunkManager(), (intent.X, intent.Y, intent.Z))
                && Vector3.Distance(intent.Eye, center) <= World.InteractionReach + 1f
                && _state.World.Interactions.SideConfig.Apply((intent.X, intent.Y, intent.Z), intent.Slot, intent.SideRole,
                    intent.SideConnected, intent.SidePort);

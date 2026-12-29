@@ -14,6 +14,8 @@ using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Chests;
+using VoxelEngine.Simulation.Logistics;
+using VoxelEngine.Simulation.Power;
 using VoxelEngine.Simulation.Lanterns;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.InventoryPanel;
@@ -77,6 +79,9 @@ public sealed class ChestServerTests : IDisposable
         /// <summary>The newest block it was told each changed cell holds.</summary>
         public readonly Dictionary<(int X, int Y, int Z), (ushort Id, byte State)> Cells = [];
 
+        /// <summary>The newest word on the machine whose screen it has open.</summary>
+        public MachineReport? Machine;
+
         /// <summary>The newest matches for its magnifying glass, or null before any.</summary>
         public HashSet<(int X, int Y, int Z)>? Matches;
 
@@ -138,6 +143,7 @@ public sealed class ChestServerTests : IDisposable
                     reader.ReadInt();
                     Inventory = InventoryNetCodec.Decode(reader.ReadBytes());
                 }
+                if (message == NetMessage.MachineReport) Machine = MachineReportCodec.Read(reader);
                 if (message == NetMessage.ChestFilterMatches) Matches = ChestNetCodec.ReadMatches(reader);
                 if (message != NetMessage.ChestContents) continue;
                 var read = ChestNetCodec.ReadContents(reader);
@@ -213,6 +219,46 @@ public sealed class ChestServerTests : IDisposable
         var (lx, ly, lz) = VoxelCoords.LocalOf(cell.Item1, cell.Item2, cell.Item3);
         chunk.SetBlockRaw(lx, ly, lz, ContentRegistry.RequireBlock("wooden_chest").Id, 0);
         return cell;
+    }
+
+    [Fact]
+    public void AMachinesScreenShowsAClientTheServersWaitReasonAndChests()
+    {
+        var client = Connect("Alice");
+        var stranger = Connect("Bob");
+        var chest = PlaceChest(client);
+        var cell = (chest.X, chest.Y - 1, chest.Z);
+        Assert.True(_world.GetChunkManager().TryGetCell(cell.X, cell.Item2, cell.Z, out _, out _));
+        var (lx, ly, lz) = VoxelCoords.LocalOf(cell.X, cell.Item2, cell.Z);
+        _world.GetChunkManager().ChunkAt(cell.X, cell.Item2, cell.Z)!.SetBlockRaw(lx, ly, lz, ContentRegistry.RequireBlock("sawmill").Id, 2);
+        _world.Chests.Open(_world.GetChunkManager(), chest.X, chest.Y, chest.Z)!.Set(0, new ChestSlot(Flint, 7, null));
+        var wrench = ContentRegistry.RequireItem("wrench").Id;
+        PlayerOf(client).Inventory.Add(wrench);
+        PlayerOf(client).Inventory.PickBlock(wrench);
+
+        Send(client, NetMessage.MachineWatch, w => MachineReportCodec.WriteWatch(w, cell));
+        // Without what opens the screen nobody is told anything
+        Send(stranger, NetMessage.MachineWatch, w => MachineReportCodec.WriteWatch(w, cell));
+        TickUntil(() => _inboxes[client].Machine != null, "the machine's screen was never answered");
+        var told = _inboxes[client].Machine!;
+        Assert.Equal(MachineWait.NoPower, told.Status.Wait);
+        Assert.Equal(_world.Machines.StatusAt(cell), told.Status);
+        Assert.Equal((Flint, 7), Assert.Single(told.Sides[SideRoles.Up].Slots));
+
+        // A turning wheel's worth of power, faked at the crank beside it: the reason moves on to the missing input
+        var crank = (cell.X + 1, cell.Item2, cell.Z);
+        foreach (var x in new[] { cell.X + 1, cell.X - 1 })
+        {
+            (lx, ly, lz) = VoxelCoords.LocalOf(x, cell.Item2, cell.Z);
+            _world.GetChunkManager().ChunkAt(x, cell.Item2, cell.Z)!.SetBlockRaw(lx, ly, lz, ContentRegistry.RequireBlock("hand_crank").Id, 2);
+        }
+        TickUntil(() =>
+        {
+            _world.Power.Crank(_world.GetChunkManager(), crank);
+            _world.Power.Crank(_world.GetChunkManager(), (cell.X - 1, cell.Item2, cell.Z));
+            return _inboxes[client].Machine!.Status.Wait == MachineWait.NoInput;
+        }, "the client never heard that the powered sawmill has nothing to saw");
+        Assert.Null(_inboxes[stranger].Machine);
     }
 
     [Theory]

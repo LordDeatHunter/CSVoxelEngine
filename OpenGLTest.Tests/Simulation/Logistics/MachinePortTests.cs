@@ -81,6 +81,29 @@ public sealed class MachinePortTests
     }
 
     [Fact]
+    public void AMachineSaysWhyItWaitsAndWhereItsWorkGoes()
+    {
+        var rig = SawmillWithChests();
+        rig.Power.Update(PowerConfig.SweepSeconds, rig.Chunks, authoritative: true);
+        rig.Machines.Update(0.1f, rig.Chunks, rig.Power, rig.Drops, rig.Chests, rig.Pipes, (_, _) => false);
+        Assert.Equal(MachineWait.NoPower, rig.Machines.StatusAt(Sawmill).Wait);
+
+        rig.Run(2f);
+        Assert.Equal(MachineWait.NoInput, rig.Machines.StatusAt(Sawmill).Wait);
+
+        ChestTransfer.Place(rig.Chest(Above), Log, 3);
+        rig.Run(60f, () => rig.Chest(Beside).CountOf(ContentRegistry.SawRecipes[0].ResultId) > 0);
+        Assert.Equal(new MachineStatus(MachineWait.Running), rig.Machines.StatusAt(Sawmill));
+
+        // A chest with no room: it works on, but its work falls out on top
+        var full = rig.Chest(Beside);
+        for (var slot = 0; slot < full.SlotCount; slot++) full.Set(slot, new ChestSlot(NotSawable, 1, null));
+        rig.Run(60f, () => rig.Drops.Drops.Count > 0);
+        rig.Run(0.2f);
+        Assert.Equal(MachineWait.OutputFull, rig.Machines.StatusAt(Sawmill).Wait);
+    }
+
+    [Fact]
     public void SideRolesDefaultLikeAHopperForgetACellSetBackAndSurviveASave()
     {
         var roles = new SideRoles(SideRoles.MachineDefault);

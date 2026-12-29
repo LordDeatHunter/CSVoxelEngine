@@ -59,7 +59,8 @@ public sealed class PipeManager(StationPorts? stations = null)
             || Ports.RoleOf(pipe, face) == SideRole.Disabled)
             return 0;
         var ends = PipeNetworks.EndsOf(pipe, chunks, new HashSet<(int X, int Y, int Z)>());
-        return Hand(ends.Where(e => e.Target != from && Ports.Pushes(e.Pipe, e.Face)).ToList(), id, count,
+        var own = MachineSides.CellsOf(chunks, from);
+        return Hand(ends.Where(e => !own.Contains(e.Target) && Ports.Pushes(e.Pipe, e.Face)).ToList(), id, count,
             new Containers(chunks, chests, machines, stations));
     }
 
@@ -104,7 +105,7 @@ public sealed class PipeManager(StationPorts? stations = null)
     // the rest; never an end at the station itself
     private IEnumerable<List<PipeEnd>> TakersRound((int X, int Y, int Z) cell, ChunkManager chunks)
     {
-        var station = StationCells(chunks, cell);
+        var station = MachineSides.CellsOf(chunks, cell);
         var exits = new List<(int X, int Y, int Z)>();
         var others = new List<(int X, int Y, int Z)>();
         foreach (var at in station)
@@ -131,18 +132,6 @@ public sealed class PipeManager(StationPorts? stations = null)
         var port = Ports.PortOf(pipe, side);
         var ports = StationPorts.PortsAt(chunks, at, out _);
         return port == SideRoles.AutoPort || port < ports.Count && ports[port] == StationPort.Product;
-    }
-
-    // Every cell of the station the cell belongs to: a multiblock's whole volume, else the cell alone
-    private static HashSet<(int X, int Y, int Z)> StationCells(ChunkManager chunks, (int X, int Y, int Z) cell)
-    {
-        if (!Multiblock.TryResolveAnchor(chunks, cell.X, cell.Y, cell.Z, out var anchor, out var facing, out var type)
-            || type?.Multiblock is not { } pattern)
-            return [cell];
-        var cells = new HashSet<(int X, int Y, int Z)>();
-        foreach (var part in pattern.CellsAt(facing))
-            cells.Add(((int)anchor.X + part.X, (int)anchor.Y + part.Y, (int)anchor.Z + part.Z));
-        return cells;
     }
 
     // What a transfer reaches: the chests, machines and stations of the world

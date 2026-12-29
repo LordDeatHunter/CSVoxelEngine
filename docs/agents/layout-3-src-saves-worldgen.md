@@ -351,7 +351,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   the picked recipes, the work cycle a machine's parts show), AssemblerStock (what the chests round an
                                #   assembler hold for a recipe, spent all or nothing, a tool in uses), MachineMotion (each machine's shown
                                #   work cycle, eased after the real one), MachineRecipes (each machine kind's recipe list, fixed order; auto and picks),
-                               #   MachineStructures (the machine multiblocks' integrity sweep), SteamSupply (the one rule of
+                               #   MachineWait, MachineStatus (why a machine works or waits), MachineSides (what stands against a side
+                               #   of it, SideLink), MachineReport (both with the chests' stock, for its screen), MachineStructures (the machine multiblocks' integrity sweep), SteamSupply (the one rule of
                                #   what a lit, watered boiler steams), SteamPipes (its steam through the gas pipes to an alembic),
                                #   SteamReach (how near steam a machine is)
       SaplingManager.cs        # the saplings planted in the world (an acorn, or any
@@ -645,7 +646,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       CompassPanel/            # the compass's panel, GL-free: CompassPanelView (a row per kind, the click), CompassPanelLayout
       ChestFilter/             # the magnifying glass's chest search screen, GL-free: ChestFilterView, ChestFilterLayout
       Sign/                    # the sign's edit screen, GL-free: SignView (fields, focused line, alignment), SignLayout
-      SideConfig/              # the wrench's side configuration panel, GL-free: SideConfigView, SideConfigLayout (rows, toggles,
+      Machines/                # a machine's screen, GL-free: MachineView, MachineScreenLayout (HitAt), MachineLane, MachineHit,
+                               #   MachineStateText (the state line and what to do), MachineScreenTexts
+      SideConfig/              # a pipe's side configuration panel, GL-free: SideConfigView, SideConfigLayout (rows, toggles,
                                #   role buttons, CLOSE, HitAt), SideConfigHitKind
       Building/                # the sign beside a building site, GL-free: SiteSign (rows and hint), SiteSignLayout
       StationTools/            # a crafting station's window of tools, GL-free: StationToolsView, StationToolSlot (an upgrade and the

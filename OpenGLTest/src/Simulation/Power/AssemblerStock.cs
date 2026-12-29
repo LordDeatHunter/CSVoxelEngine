@@ -15,11 +15,21 @@ namespace VoxelEngine.Simulation.Power;
 /// </summary>
 internal static class AssemblerStock
 {
+    /// <summary>The first ingredient of one craft the chests hold too little of and how many are missing, or null when they
+    /// hold them all.</summary>
+    internal static (ushort Id, int Count)? Short(IReadOnlyList<ChestState> chests, IReadOnlyList<CraftingRecipe.Ingredient> needs)
+    {
+        foreach (var need in needs)
+            if (need.Units - chests.Sum(chest => Held(chest, need)) is > 0 and var missing)
+                return (need.AcceptedIds[0], need.IsTool ? 1 : missing);
+        return null;
+    }
+
     /// <summary>Takes one craft's ingredients out of the chests and wears its tools; false, taking nothing, while they
-    /// hold too little of any.</summary>
+    /// hold too little of any (<see cref="Short"/>).</summary>
     internal static bool TrySpend(IReadOnlyList<ChestState> chests, IReadOnlyList<CraftingRecipe.Ingredient> needs)
     {
-        if (needs.Any(need => chests.Sum(chest => Held(chest, need)) < need.Units)) return false;
+        if (Short(chests, needs) != null) return false;
         foreach (var need in needs)
         {
             var left = need.Units;

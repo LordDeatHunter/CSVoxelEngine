@@ -804,7 +804,7 @@ over it (`UIRenderer.PointerDown`); its accent (green confirm, red delete, amber
 study item, a recipe card) outlined in an accent when picked and lit under the pointer, a slider (`Slider`: a sunken
 track, an amber fill and a knob, shared by the settings page and DevStudio), a bare scrollbar for a list that scrolls by
 whole rows (`Scrollbar`), and a toggle whose face fills
-with a dark shade of its accent while on (the wrench's roles). A button's
+with a dark shade of its accent while on (a pipe side's LINKED/CUT). A button's
 label is the display font shrunk to fit, then the body font, and only then cut (a dense tool panel, DevStudio's,
 asks for the body font outright so a row of buttons reads in one face). Page titles and section headers carry an
 item or block icon beside them, named in one table (`HeaderIcons`, resolved through the content registry; a name that

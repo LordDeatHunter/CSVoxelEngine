@@ -33,6 +33,12 @@ internal sealed class SideConfigInteraction(World world, ChunkManager chunks, Ac
     /// <summary>Whether <paramref name="item"/> opens side configurations (a wrench).</summary>
     internal static bool IsWrench(Item? item) => item?.UseAction == ItemUseAction.ConfigureSides;
 
+    /// <summary>Whether <paramref name="held"/> works the side configuration at <paramref name="cell"/>: a wrench, or an empty
+    /// hand on a machine that holds no stack of its own (an assembler), where a bare click would do nothing else.</summary>
+    internal static bool MayConfigure(Item? held, ChunkManager chunks, (int X, int Y, int Z) cell) =>
+        IsWrench(held) || held == null && MachineManager.KindAt(chunks, cell) is var kind
+            && MachineKinds.HasRecipes(kind) && !MachineKinds.HoldsInput(kind);
+
     /// <summary>What the block at <paramref name="cell"/> is configured as.</summary>
     internal static Target TargetAt(ChunkManager chunks, (int X, int Y, int Z) cell)
     {
@@ -54,14 +60,15 @@ internal sealed class SideConfigInteraction(World world, ChunkManager chunks, Ac
         };
     }
 
-    /// <summary>A right-click with a wrench on a pipe, a stamp mill or a sawmill claims the click and names the cell, whose
+    /// <summary>A right-click on a pipe or a machine with what may configure it (<see cref="MayConfigure"/>) claims the click and names the cell, whose
     /// panel the local player opens; it changes nothing.</summary>
     internal bool TryOpen(float maxDistance, PlayerContext player, out Vector3 cell)
     {
         cell = default;
-        if (!IsWrench(player.Inventory.HeldItem) || !player.Raycast(maxDistance, chunks, out var hit, out _)) return false;
+        var held = player.Inventory.HeldItem;
+        if (held != null && !IsWrench(held) || !player.Raycast(maxDistance, chunks, out var hit, out _)) return false;
         var at = MachineManager.AnchorOf(chunks, ((int)hit.X, (int)hit.Y, (int)hit.Z));
-        if (TargetAt(chunks, at) == Target.None) return false;
+        if (TargetAt(chunks, at) == Target.None || !MayConfigure(held, chunks, at)) return false;
         cell = new Vector3(at.X, at.Y, at.Z);
         return true;
     }

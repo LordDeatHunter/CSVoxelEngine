@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
+using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Power;
 using Xunit;
 
@@ -70,6 +71,33 @@ public sealed class StampMillWorldTests : IDisposable
         }
         var drop = Assert.Single(world.Drops, d => d.BlockId == recipe.ResultId);
         Assert.True(drop.Position.Y >= anchor.Y + Mill.CubeSize(), "the result came out inside the structure");
+    }
+
+    [Fact]
+    public void ItsSidesReachAcrossTheWholeStructure()
+    {
+        var anchor = BuildMill();
+        // Against the far part cells, where the anchor itself touches nothing
+        var chest = ContentRegistry.RequireBlock("wooden_chest").Id;
+        var size = Mill.CubeSize();
+        var top = (anchor.X + size - 1, anchor.Y + size, anchor.Z + size - 1);
+        var east = (anchor.X + size, anchor.Y, anchor.Z + size - 1);
+        _world!.Set(top.Item1, top.Item2, top.Item3, chest);
+        _world.Set(east.Item1, east.Item2, east.Item3, chest);
+        var world = _world.World;
+        const byte alongX = 2;
+        _world.Set(anchor.X + size, anchor.Y + 1, anchor.Z, ContentRegistry.RequireBlock("shaft").Id, alongX);
+        TestWheels.Raise(_world.Set, (anchor.X + size + 1, anchor.Y + 1, anchor.Z), alongX, inWater: true);
+        var recipe = ContentRegistry.CrushRecipes[0];
+        world.Chests.Open(_world.Manager, top.Item1, top.Item2, top.Item3)!.Set(0, new ChestSlot(recipe.InputId, recipe.Ingredients[0].Count, null));
+        var output = world.Chests.Open(_world.Manager, east.Item1, east.Item2, east.Item3)!;
+        for (var i = 0; i < 100 && output.CountOf(recipe.ResultId) == 0; i++)
+        {
+            world.Power.Update(0.1f, _world.Manager, authoritative: true);
+            world.Machines.Update(0.1f, _world.Manager, world.Power, world.DropSpawner, world.Chests, world.Pipes, (_, _) => false);
+        }
+        Assert.Equal(recipe.ResultCount, output.CountOf(recipe.ResultId));
+        Assert.Empty(world.Drops);
     }
 
     [Fact]
