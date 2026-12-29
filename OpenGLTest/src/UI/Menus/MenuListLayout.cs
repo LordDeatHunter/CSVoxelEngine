@@ -23,7 +23,7 @@ public readonly record struct MenuListLayout(Vector2 Screen, int Rows, bool HasN
 
     public const float ButtonHeight = 64f;
 
-    private const float PanelWidth = 1240f;
+    private const float PanelWidth = 1256f;
     private const float ScreenMargin = 48f;
     private const float HeaderHeight = 84f;
     private const float NameRowHeight = 60f;
