@@ -19,11 +19,11 @@ HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("mob_rig_kit", HERE / "mob_rig_kit.py")
 mob = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(mob)
-kit, ramp, hash2, grid, pick = mob.kit, mob.ramp, mob.hash2, mob.grid, mob.pick
+kit = mob.kit
 Clip, swing, planted, quad = mob.Clip, mob.swing, mob.planted, mob.quad
 
 art = mob.load("desert_undead_art")
-LINEN, HUSK, GOLD, EYE, GLOW = art.LINEN, art.HUSK, art.GOLD, art.EYE, art.GLOW
+LINEN, HUSK, EYE, GLOW = art.LINEN, art.HUSK, art.EYE, art.GLOW
 wraps, cloth, husk, gold = art.wraps, art.cloth, art.husk, art.gold
 
 THIGH, SHIN = 5.8, 6.2
@@ -32,6 +32,15 @@ STRIPS = ("StripHead", "StripBack", "StripChest", "StripArmR", "StripArmL")
 
 # ---- painters -------------------------------------------------------------------------------------
 
+def face(t):
+    if t.nz < -0.5:
+        if t.y >= t.h - 2 and abs(t.px) < 1.75:
+            return LINEN[4 if t.y == t.h - 2 else 2] if t.x % 3 else HUSK[0]
+        if abs(t.px) < 0.55 and t.py < 25.7:
+            return HUSK[0]
+    return HUSK[1 if t.y % 4 else 2]
+
+
 def teeth(t):
     if t.nz < -0.5 and t.y == 0:
         return LINEN[5 if t.x % 2 else 1]
@@ -39,7 +48,9 @@ def teeth(t):
 
 
 def eye(t):
-    return EYE[2 if t.nz < -0.5 and t.x == t.w // 2 else 1]
+    if t.nz > -0.5 or t.x == 0 and t.y == t.h - 1:
+        return EYE[0]
+    return EYE[2 if t.y == 0 or t.x == 1 else 1]
 
 
 def socket(t):
@@ -82,32 +93,48 @@ def build():
     # What is left of the jewelry: half a broad collar, its other end hanging, and a scarab on the breast
     rig.box("collar", "Torso", (0.2, 20.2, -3.0), (4.6, 22.3, -2.2), gold(1), turn=(0, 0, -22.5))
     rig.box("collar_end", "Torso", (-3.2, 18.4, -2.9), (-1.6, 21.6, -2.3), gold(2), turn=(0, 0, 22.5), bottom=0.6)
-    rig.box("scarab", "Torso", (-1.1, 17.6, -2.9), (1.1, 19.4, -2.2), gold(3, gem=True), bottom=0.7)
+    rig.box("scarab", "Torso", (-1.38, 17.42, -3.22), (1.38, 19.8, -2.25), gold(3), bottom=0.72)
+    rig.box("inlay", "Torso", (-0.83, 17.88, -3.51), (0.83, 19.38, -3.15), art.turquoise)
+    rig.box("rib_wrap", "Torso", (-3.5, 16.25, -2.52), (3.5, 17.85, -1.58), wraps(2, -1), turn=(0, 0, -22.5))
+    rig.box("sash", "Torso", (-3.7, 12.32, -2.24), (3.7, 13.97, 2.2), wraps(4, -1))
 
-    # The head: wound tight, one socket lit, the other under a slanting turn of linen, the jaw hanging
-    rig.box("skull", "Head", (-3.2, 23.6, -3.2), (3.2, 29.6, 3.2), wraps(6, 1, rot=1), top=0.86)
-    rig.box("socket", "Head", (0.6, 26.0, -3.35), (2.7, 27.6, -3.0), socket)
-    rig.box("eye", "Head", (1.1, 26.4, -3.5), (2.2, 27.2, -3.2), eye)
-    rig.box("blindfold", "Head", (-3.5, 25.6, -3.6), (0.4, 27.4, -3.0), wraps(7, -1), turn=(0, 0, 22.5))
-    rig.box("brow_wrap", "Head", (-3.4, 27.6, -3.5), (3.4, 28.8, 3.4), wraps(8, 1), top=0.94)
-    rig.box("knot", "Head", (1.2, 27.2, 3.0), (3.2, 28.8, 4.0), wraps(9, 1))
-    rig.box("jaw", "Jaw", (-2.5, 22.3, -3.1), (2.5, 24.0, 0.6), teeth, bottom=0.8)
+    # A wrapped skull with one exposed socket. The split lower lip follows the original Jaw.
+    rig.box("skull", "Head", (-3.45, 23.7, -3.25), (3.45, 29.7, 3.25), wraps(6), top=0.97)
+    rig.box("face", "Head", (-2.95, 23.75, -3.48), (2.94, 27.8, -3.12), face)
+    rig.box("socket", "Head", (0.16, 25.55, -3.58), (2.9, 27.75, -3.3), socket)
+    rig.box("eye", "Head", (0.66, 25.97, -3.74), (2.34, 27.25, -3.45), eye)
+    rig.box("blindfold", "Head", (-3.62, 25.35, -3.91), (0.18, 27.65, -3.26), wraps(7, -1),
+            turn=(0, 0, 22.5))
+    rig.box("brow_wrap", "Head", (-3.62, 27.52, -3.74), (3.62, 29.15, 3.4), wraps(8, 1))
+    rig.box("cheek_wrap", "Head", (-3.57, 24.05, -3.65), (-1.62, 25.63, 3.4), wraps(4))
+    rig.box("cheekbone", "Head", (1.65, 24.27, -3.65), (3.6, 25.6, 2.8), wraps(5, -1))
+    rig.box("knot", "Head", (1.2, 27.2, 3.1), (3.4, 28.8, 4.1), wraps(9))
+    rig.box("jaw", "Jaw", (-2.5, 22.23, -3.32), (2.5, 23.97, 0.55), teeth, bottom=0.9)
+    rig.box("chin_wrap", "Jaw", (-2.6, 22.12, -3.46), (2.6, 22.95, 0.63), wraps(13))
 
     # Thin arms: the right still wound and banded in gold, the left forearm bare to the dried skin, cuffed
     mob.loft_pair(rig, "upper_arm", "Arm*", [quad((5.4, 15.4, 0), 1.4, 1.4), quad((5.3, 21.5, 0), 1.7, 1.7)],
                   wraps(10, -1, rot=1))
+    mob.box_pair(rig, "elbow_band", "Arm*", (3.75, 15.62, -1.66), (7.05, 17.04, 1.66), wraps(6))
     rig.box("armband", "ArmR", (3.5, 18.0, -1.9), (7.2, 19.3, 1.9), gold(4, gem=True))
     rig.loft("forearm", "ForearmR", [quad((5.6, 9.6, 0), 1.25, 1.25), quad((5.5, 15.8, 0), 1.5, 1.5)], wraps(11, 1, rot=2))
     rig.loft("forearm", "ForearmL", [quad((-5.6, 9.6, 0), 1.0, 1.0), quad((-5.5, 15.8, 0), 1.3, 1.3)], husk(12))
     rig.box("cuff", "ForearmL", (-6.9, 10.4, -1.5), (-4.3, 12.1, 1.5), gold(5))
     mob.box_pair(rig, "hand", "Forearm*", (4.5, 7.4, -1.3), (6.7, 9.8, 1.1), husk(13), bottom=0.85)
+    rig.box("wrist_wrap", "ForearmR", (4.08, 9.0, -1.53), (7.1, 10.6, 1.52), wraps(26, -1))
+    mob.box_pair(rig, "thumb", "Forearm*", (3.93, 7.28, -1.5), (4.84, 9.04, -0.31), husk(11),
+                 turn=(22.5, 0, 0))
     for n, x in enumerate((4.5, 5.3, 6.1)):
-        mob.box_pair(rig, "finger%d" % n, "Forearm*", (x, 5.4, -1.4), (x + 0.7, 7.6, -0.5), husk(14 + n), bottom=0.5)
+        mob.box_pair(rig, "finger%d" % n, "Forearm*", (x, 5.13 + 0.43 * abs(n - 1), -1.43), (x + 0.7, 7.6, -0.5),
+                     husk(14 + n), bottom=0.8)
 
     mob.loft_pair(rig, "thigh", "Leg*", [quad((2.1, 6.0, 0), 1.5, 1.5), quad((2.1, 12.2, 0), 1.9, 1.9)], wraps(17, 1))
     mob.loft_pair(rig, "shin", "Shin*", [quad((2.1, 1.2, 0.1), 1.3, 1.4), quad((2.1, 6.4, 0), 1.5, 1.5)],
                   wraps(18, -1, rot=2))
     mob.box_pair(rig, "foot", "Shin*", (0.8, 0, -3.3), (3.4, 1.6, 1.5), wraps(19, 1), top=0.85)
+
+    mob.box_pair(rig, "ankle", "Shin*", (0.5, 1.65, -1.61), (3.7, 3.12, 1.8), wraps(20))
+    rig.box("knee_wrap", "LegL", (-3.93, 6.5, -1.8), (-0.33, 8.01, 1.8), wraps(22, -1))
 
     strip(rig, "StripHead", (2.2, 27.8, 3.7), 9, 30, lean=(22.5, 0))
     strip(rig, "StripBack", (1.6, 20.6, 2.9), 8, 32, lean=(22.5, 0))

@@ -7,7 +7,7 @@ Rig: the humanoid contract (Torso > Head, ArmL, ArmR, and the top-level LegL, Le
 (ArmR > ForearmR, LegR > ShinR and their left twins), the regalia as groups of their own in the fists (ForearmR >
 Khopesh, ForearmL > Crook), the cloth that sways (Torso > Apron, Cloak) and Head > MaskShard, the quarter of the gold
 mask that breaks off in the second phase. It floats: the toes hang 2 px over y = 0, the cobra's hood tops out at
-39.4 px (2.4 blocks), and it faces -Z. Locators: cast at the crook's hook (Crook), blade_tip (Khopesh), hand_r and
+39.55 px (about 2.5 blocks), and it faces -Z. Locators: cast at the crook's hook (Crook), blade_tip (Khopesh), hand_r and
 hand_l in the fists.
 Clips: idle, walk (a glide), throne_idle (seated, the regalia crossed on the chest), stand (rise as it leaves the
 seat), combo (three khopesh cuts: impact each), summon (the crook raised: summon), curse (the crook thrust out:
@@ -26,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("mob_rig_kit", HERE / "mob_rig_kit.py")
 mob = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(mob)
-kit, ramp, hash2, grid, pick = mob.kit, mob.ramp, mob.hash2, mob.grid, mob.pick
+ramp, hash2, grid = mob.ramp, mob.hash2, mob.grid
 Clip, swing, quad, frame = mob.Clip, mob.swing, mob.quad, mob.frame
 
 art = mob.load("desert_undead_art")
@@ -35,8 +35,8 @@ LINEN, HUSK, GOLD, TURQUOISE, EYE = art.LINEN, art.HUSK, art.GOLD, art.TURQUOISE
 GLOW = art.GLOW + props.GLOW
 wraps, husk, gold = art.wraps, art.husk, art.gold
 
-LAPIS = ramp("141c4a 20307a 2f4cae 4f78d6")
-CRIMSON = ramp("3a1216 5e1c20 86292a ac3d33")
+LAPIS = ramp("10152e 1b3163 295397 4988c7")
+CRIMSON = ramp("441724 7d2430 ad3831 e7653e")
 
 CLOTH = ("Apron", "Cloak")
 
@@ -47,51 +47,60 @@ OBELISKS, SCARABS = 4, 18
 # ---- painters -------------------------------------------------------------------------------------
 
 def striped(seed=0, wide=3):
-    """The headdress: bands of lapis and gold across, each lit along its upper edge."""
+    """Pleated lapis with narrow gold ribs and a shadow at the turned edge."""
     def paint(t):
         a, b = grid(t)
-        if abs(t.ny) > 0.7:
-            band, row = (a + 400) // wide, (a + 400) % wide
-        else:
-            band, row = (b + 400) // wide, (b + 400) % wide
-        swatches, base = (GOLD, 2) if band % 2 else (LAPIS, 1)
+        across = abs(t.px) if abs(t.nz) > 0.5 else t.pz
+        row = (a if abs(t.ny) > 0.7 else b) % (wide + 2)
         if t.ny < -0.7:
-            return swatches[base - 1]
-        return swatches[base + 1 if row == 0 else base]
+            return LAPIS[0]
+        lit = (math.floor(across * 2) + seed) % 9 in (0, 1)
+        if row < 2:
+            return GOLD[(3 if row == 0 else 1) + int(lit)]
+        if row == 2:
+            return LAPIS[0]
+        return LAPIS[3 if lit else 1 if row == wide + 1 else 2]
     return paint
 
 
 def collar(t):
-    """The broad collar: rows of beads round the shoulders, gold between turquoise, crimson and lapis."""
+    """Gold-edged lapis scales and turquoise inlay."""
     a, b = grid(t)
     if t.ny < -0.7:
         return GOLD[0]
-    row = math.floor((29.6 - t.py) * 2) if abs(t.ny) < 0.7 else math.floor(max(abs(t.px) * 0.9, abs(t.pz) * 1.6) * 2)
-    kind = row % 6
-    if kind in (0, 3):
-        return GOLD[3 if a % 3 else 4]
-    stones = TURQUOISE if kind in (1, 2) and (row // 6) % 2 == 0 else CRIMSON if kind in (1, 2) else LAPIS
-    return stones[2 if a % 2 else 1]
+    if t.ny > 0.7:
+        return GOLD[4 if abs(a) % 7 < 2 else 3]
+    row = math.floor((t.high - t.py) * 2)
+    if row == 0 or t.py < t.low + 0.65:
+        return GOLD[4 if row == 0 else 2]
+    if row == 1 or abs(a) % 5 == 0:
+        return GOLD[1]
+    if row == 2:
+        return TURQUOISE[3 if abs(a) % 5 == 1 else 2]
+    return LAPIS[2 if b % 3 else 1]
 
 
 def mask(t):
-    """The gold face: kohl round the eyes and along the brows in lapis, the eyes themselves lit from behind."""
+    """Each side uses its own half of the kohl pattern so the left eye can come away."""
     if t.nz > -0.5:
-        return GOLD[1 if t.nz > 0.5 else 2]
+        return GOLD[1 if t.ny < 0.5 else 3]
     x, y = abs(t.px), t.py
-    if 33.0 <= y < 34.0 and 0.5 <= x < 2.5:
-        if 33.25 <= y < 33.75 and 1.0 <= x < 2.0:
-            return EYE[2 if 1.25 <= x < 1.75 else 1]
-        return LAPIS[0]
-    if 34.5 <= y < 35.0 and 0.5 <= x < 2.75:
-        return LAPIS[1]
-    if 31.25 <= y < 31.75 and x < 1.25:
-        return GOLD[1]
-    if x >= 2.25:
+    if y >= 35.0:
         return GOLD[2]
-    if 32.0 <= y < 32.5 and 1.0 <= x < 2.0:
-        return GOLD[4]
-    return GOLD[3]
+    if y >= 34.0 and x > 0.5:
+        return LAPIS[0] if (y < 34.5) == (x < 1.6) else GOLD[3]
+    if 32.5 <= y < 34.0 and x > 0.5:
+        if 0.95 < x < 2.1 and y >= 33.0:
+            return EYE[2 if x < 1.55 and y > 33.5 else 1]
+        if x < 2.5 or y > 33.5:
+            return LAPIS[0 if y >= 33 else 1]
+    if 31.35 <= y < 31.95 and x < 1.15:
+        return GOLD[0]
+    if y < 31.35:
+        return GOLD[2 if x < 1.2 else 1]
+    if x > 2.25:
+        return GOLD[1]
+    return GOLD[4 if x < 0.5 or 32 < y < 32.5 else 3]
 
 
 def skull(t):
@@ -179,7 +188,7 @@ def rod(t):
 
 
 def cobra(t):
-    if t.nz < -0.5 and t.y == 1 and t.x in (0, t.w - 1):
+    if t.nz < -0.5 and t.y in (1, 2) and t.x in (0, t.w - 1):
         return CRIMSON[3]
     return GOLD[4 if t.ny > 0.5 or t.y == 0 else 2 if t.nz < 0.5 else 1]
 
@@ -187,7 +196,7 @@ def cobra(t):
 # ---- the rig --------------------------------------------------------------------------------------
 
 def build():
-    rig = mob.load("garden_boss_kit").Rig("pharaoh", 256)
+    rig = mob.load("garden_boss_kit").Rig("pharaoh", 288)
     rig.bone("Torso", (0, 16.5, 0))
     rig.bone("Head", (0, 29.4, 0), "Torso")
     rig.bone("MaskShard", (-1.6, 34.2, -3.4), "Head")
@@ -207,7 +216,11 @@ def build():
     rig.loft("chest", "Torso", [quad((0, 22.3, 0), 3.7, 2.2), quad((0, 28.3, 0.2), 4.9, 2.5)], wraps(3, 1, rot=1))
     rig.loft("collar", "Torso", [quad((0, 25.4, -0.1), 5.4, 3.1), quad((0, 28.4, 0), 6.7, 3.4),
                                 quad((0, 29.6, 0.1), 2.6, 2.3)], collar)
-    rig.box("belt", "Torso", (-3.8, 18.3, -2.4), (3.8, 19.8, 2.5), gold(1, gem=True))
+    mob.box_pair(rig, "pauldron", "Arm*", (4.55, 25.55, -2.1), (8.7, 28.25, 2.1), collar)
+    rig.box("pectoral", "Torso", (-1.8, 23.4, -3.28), (1.8, 26.3, -2.05), gold(5), bottom=0.72)
+    rig.box("sunstone", "Torso", (-1, 23.85, -3.6), (1, 25.9, -3.25), art.turquoise)
+    rig.box("belt", "Torso", (-3.8, 18.3, -2.4), (3.8, 19.8, 2.5), gold(1))
+    rig.box("buckle", "Torso", (-1.55, 17.9, -3.15), (1.55, 20.25, -2.35), gold(4, gem=True))
     rig.loft("kilt", "Torso", [quad((0, 12.6, 0.2), 4.8, 3.1), quad((0, 18.9, 0), 3.7, 2.3)], pleats(2))
     rig.box("apron", "Apron", (-1.8, 8.6, -3.8), (1.8, 18.8, -2.8), apron, bottom=0.62)
     # The torn robe: a band across the shoulders and four tatters of different lengths hanging from it
@@ -216,23 +229,29 @@ def build():
         rig.box("cloak_tatter%d" % n, "Cloak", (x, end, 2.7), (x + 2.85, 26.4, 3.7), panel(CRIMSON, seed=4 + n),
                 bottom=0.5)
 
-    # The head: the dead face, the gold mask over it in three pieces, the striped headdress with its cobra
-    rig.box("skull", "Head", (-2.8, 29.8, -2.8), (2.8, 36.2, 3.0), skull, bottom=0.82)
-    rig.box("mask_lower", "Head", (-2.9, 30.9, -3.7), (2.9, 32.5, -2.8), mask, bottom=0.8)
-    rig.box("mask_right", "Head", (0, 32.5, -3.7), (2.9, 35.8, -2.8), mask)
-    rig.box("mask_shard", "MaskShard", (-2.9, 32.5, -3.7), (0, 35.8, -2.8), mask)
-    rig.box("nose", "Head", (-0.55, 31.8, -4.3), (0.55, 33.6, -3.6), gold(6), top=0.5)
-    rig.box("beard", "Head", (-0.8, 26.4, -4.2), (0.8, 29.9, -3.1), striped(7, wide=2), bottom=0.6,
+    # The three-piece mask covers the skull, with the left brow attached only to MaskShard.
+    rig.box("skull", "Head", (-3.1, 29.8, -2.9), (3.1, 36.2, 3.0), skull, bottom=0.92)
+    rig.box("mask_lower", "Head", (-3, 30.45, -3.9), (3, 32.5, -2.8), mask, bottom=0.9)
+    rig.box("mask_right", "Head", (0, 32.5, -3.9), (3, 35.8, -2.8), mask)
+    rig.box("mask_shard", "MaskShard", (-3, 32.5, -3.9), (0, 35.8, -2.8), mask)
+    rig.box("nose", "Head", (-0.5, 31.95, -4.5), (0.5, 33.8, -3.8), gold(6), top=0.8)
+    rig.box("chin", "Head", (-1.9, 29.8, -3.7), (1.9, 30.6, -2.5), gold(7))
+    rig.box("beard", "Head", (-0.94, 26.2, -4.1), (0.94, 30.2, -3.0), striped(7, wide=2), bottom=0.78,
             turn=(22.5, 0, 0), about=(0, 29.9, -3.6))
-    rig.loft("nemes_top", "Head", [quad((0, 35.6, 0.3), 3.6, 3.9), quad((0, 38.0, 0.7), 3.1, 3.2)], striped(8))
-    rig.box("nemes_back", "Head", (-3.5, 29.6, 2.9), (3.5, 36.4, 4.2), striped(9), bottom=1.15)
-    rig.box("nemes_queue", "Head", (-1.1, 25.2, 3.0), (1.1, 30.0, 4.3), striped(10, wide=2), bottom=0.55)
-    mob.plate_pair(rig, "nemes_wing", "Head", [(2.9, 37.8, 0.6), (4.3, 37.8, 0.6), (7.7, 29.8, 0.6), (2.9, 29.4, 0.6)],
-                   2.6, striped(11), axis=2)
-    mob.box_pair(rig, "lappet", "Head", (2.5, 24.0, -3.5), (4.7, 30.2, -2.6), striped(12, wide=2), bottom=0.8)
-    rig.box("brow_band", "Head", (-3.7, 35.5, -4.0), (3.7, 36.5, 4.0), gold(13))
-    rig.box("cobra", "Head", (-0.6, 36.2, -4.7), (0.6, 38.4, -3.9), cobra)
-    rig.box("cobra_hood", "Head", (-1.2, 37.6, -5.1), (1.2, 39.4, -4.3), cobra, top=0.55)
+
+    # A stepped nemes. The broad pleats lap over the two gold-capped tabs on the chest.
+    rig.box("nemes_top", "Head", (-4.4, 35.65, -3.65), (4.4, 38.4, 3.9), striped(8))
+    rig.box("nemes_back", "Head", (-3.75, 29.6, 2.85), (3.75, 36.4, 4.2), striped(9))
+    rig.box("nemes_queue", "Head", (-1.2, 25.2, 3.0), (1.2, 30.0, 4.3), striped(10, wide=2), bottom=0.75)
+    mob.box_pair(rig, "nemes_fold", "Head", (3.02, 29.6, -3.5), (5.25, 37.85, 3.75), striped(11))
+    mob.box_pair(rig, "nemes_wing", "Head", (5.1, 29.7, -2.9), (6.65, 35.95, 3.2), striped(11))
+    mob.box_pair(rig, "nemes_flare", "Head", (6.5, 29.85, -2.35), (7.75, 33.4, 2.85), striped(11))
+    mob.box_pair(rig, "lappet", "Head", (2.6, 24.15, -3.85), (4.95, 30.25, -2.55), striped(12))
+    mob.box_pair(rig, "lappet_gold", "Head", (2.52, 23.6, -3.95), (5.03, 24.8, -2.5), gold(11))
+    rig.box("brow_band", "Head", (-5.35, 35.45, -4.05), (5.35, 36.65, 3.8), gold(13))
+    rig.box("cobra", "Head", (-0.8, 35.6, -4.8), (0.8, 38.3, -3.85), gold(8, gem=True))
+    rig.box("cobra_hood", "Head", (-1.45, 37.35, -5.1), (1.45, 39.55, -4.1), cobra, top=0.75)
+    rig.box("cobra_snout", "Head", (-0.65, 37.6, -5.65), (0.65, 38.6, -5), gold(8))
 
     # Thin wound arms with gold at the shoulder and the wrist
     mob.loft_pair(rig, "upper_arm", "Arm*", [quad((6.4, 20.8, 0), 1.3, 1.3), quad((6.2, 27.9, 0), 1.6, 1.6)],
@@ -263,6 +282,10 @@ def build():
     mob.loft_pair(rig, "shin", "Shin*", [quad((2, 3.5, 0.2), 1.1, 1.2), quad((2, 9.7, 0), 1.3, 1.3)], wraps(24, -1, rot=1))
     mob.box_pair(rig, "anklet", "Shin*", (0.6, 4.2, -1.5), (3.4, 5.4, 1.7), gold(25))
     mob.box_pair(rig, "foot", "Shin*", (1.0, 2.0, -2.7), (3.0, 3.6, 1.3), wraps(26, 1), turn=(-22.5, 0, 0), top=0.85)
+
+    mob.box_pair(rig, "greave", "Shin*", (0.45, 6.9, -1.45), (3.55, 8.7, 1.55), striped(6))
+    mob.box_pair(rig, "sole", "Shin*", (0.74, 1.65, -2.95), (3.26, 2.35, 1.45), gold(4),
+                 turn=(-22.5, 0, 0), about=(2, 2.8, -0.7))
 
     props.add(rig, OBELISKS, SCARABS)
 

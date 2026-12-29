@@ -24,7 +24,7 @@ _spec = importlib.util.spec_from_file_location("mob_rig_kit", HERE / "mob_rig_ki
 mob = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(mob)
 kit, ramp, hash2, grid, pick = mob.kit, mob.ramp, mob.hash2, mob.grid, mob.pick
-Clip, swing, frame, octagon = mob.Clip, mob.swing, mob.frame, mob.octagon
+Clip, swing, frame = mob.Clip, mob.swing, mob.frame
 
 # ==== the vulture ====================================================================================
 
@@ -386,43 +386,56 @@ def vulture_clips():
 
 # ==== the giant scarab ===============================================================================
 
-SHELL = ramp("0a0e18 111b31 172a47 204064 336a88 84b8c2")
-UNDER = ramp("0f0c0c 1f1714 33251d 4c382a")
-GOLD = ramp("4a2d10 7a4c16 a97424 d2a03c edcf74")
-AMBER = ramp("7a3208 d47a16 f6c04a")
+SHELL = ramp("0d1324 152342 1b3760 235586 3289a5 56c0bf b5ecdb")
+UNDER = ramp("100f1d 211c2c 393045 605061")
+GOLD = ramp("582923 984422 cf7626 f3b63b ffe58a")
+AMBER = ramp("792625 d64e1e ff9223 ffee83")
 
 LEGS = (("F", -5.2, -7.6, -10.6), ("M", 1.0, 1.7, 2.6), ("B", 7.0, 9.4, 12.8))
 KNEE_X, KNEE_Y, FOOT_X = 8.0, 5.4, 9.4
 
 
-def shell(seam=True, streak=(1.8, 3.6, 1.0, 5.5)):
-    """Glossy wing cases: banded by height, grooved along their length, with one broken highlight each side."""
-    x0, x1, z0, z1 = streak
-
-    def paint(t):
-        a, b = grid(t)
-        if seam and abs(t.px) < 0.26 and t.ny > 0.3:
-            return SHELL[0]
-        if t.ny > 0.7:
-            side = abs(t.px)
-            if x0 <= side < x1 and z0 <= t.pz < z1:
-                return SHELL[5 if side < x0 + 0.6 and (math.floor(t.pz * 2) // 3) % 2 == 0 else 4]
-            return SHELL[2 if math.floor(side * 2) % 4 == 3 else 3]
-        if t.ny < -0.7:
-            return SHELL[0]
-        if t.py > 9.9:
-            return SHELL[3]
-        if t.py > 7.6:
-            return SHELL[1 if a % 4 == 3 else 2]
-        return SHELL[0 if t.py < 4.8 else 1]
-    return paint
+def shell(t):
+    """Split wing cases with a stepped gold chevron, ribbed blue flanks and broken teal reflections."""
+    x, z = math.floor(abs(t.px) * 2), math.floor(t.pz * 2)
+    if t.ny < -0.5 or x == 0 and z >= -3:
+        return SHELL[0]
+    if t.ny > 0.6:
+        if z < -3:
+            edge = z - x // 3 + 12
+            if edge in (0, 1) and x < 7:
+                return GOLD[3 if edge == 0 else 1]
+            return SHELL[5 if 3 <= x <= 6 and -12 < z < -8 else 3 if x < 8 else 2]
+        row = z + x // 2
+        if row in (4, 5, 6):
+            return GOLD[3 if row == 4 else 2 if row == 5 else 1]
+        if row in (8, 9) and 3 <= x < 10:
+            return SHELL[5 if row == 8 else 4]
+        if 4 <= x < 8 and 11 <= row <= 17:
+            return SHELL[6 if x == 4 and row < 15 else 5 if x <= 5 else 4]
+        if z >= 18 or x > 10:
+            return SHELL[2]
+        return SHELL[2 if x in (2, 8) else 3]
+    if t.py < 5.2:
+        return SHELL[0]
+    if t.py < 6.1:
+        return SHELL[3]
+    if z >= 0 and abs(t.nx) > 0.6 and z % 8 in (2, 3) and 7.35 < t.py < 8.7:
+        return GOLD[3 if t.py > 8 else 2]
+    if t.ny > 0.25 and 8 <= x <= 11 and 5 < z < 16:
+        return SHELL[4 if z < 10 else 3]
+    if t.y == 0:
+        return SHELL[3 if (x + z) % 7 < 3 else 2]
+    return SHELL[1 if t.py < 7.6 or z % 6 == 0 else 2]
 
 
 def plate(t):
-    """The plain dark shell of the head and the leg roots."""
-    if t.ny > 0.7:
-        return SHELL[3 if abs(t.px) < 1.2 else 2]
-    return SHELL[0 if t.ny < -0.7 or t.py < 4.2 else 1]
+    """Deep lacquer on the head and leg joints."""
+    if t.ny > 0.6:
+        return SHELL[3 if t.x < 2 else 2]
+    if t.ny < -0.6:
+        return SHELL[0]
+    return SHELL[2 if t.y == 0 else 1]
 
 
 def under(t):
@@ -451,7 +464,11 @@ def spade(t):
         return GOLD[0]
     if abs(t.ny) < 0.5:
         return GOLD[1]
-    return GOLD[4 if t.pz < -13.4 else 3 if math.floor(t.px * 2) % 3 else 2]
+    if t.pz < -13.45:
+        return GOLD[4 if t.pz < -14.2 else 3]
+    if abs(t.px) < 0.6 or t.pz < -12.65:
+        return GOLD[2]
+    return SHELL[3 if abs(t.px) < 2.2 else 1]
 
 
 def limb(t):
@@ -463,7 +480,9 @@ def limb(t):
 
 
 def amber(t):
-    return AMBER[2 if t.ny > 0.5 else 1 if t.nz < 0.5 else 0]
+    if t.ny < -0.5 or t.nz > 0.5:
+        return AMBER[0]
+    return AMBER[3 if t.y == 0 else 2 if t.y == 1 else 1]
 
 
 def scarab():
@@ -477,15 +496,24 @@ def scarab():
             rig.bone("Shin%s%s" % (name, side), (KNEE_X * s, KNEE_Y, knee), "Leg%s%s" % (name, side))
 
     rig.box("belly", "Torso", (-5.2, 2.8, -7.6), (5.2, 4.6, 10.8), under, bottom=0.8)
-    # The thorax shield, a notch lower than the wing cases behind it
-    rig.loft("pronotum", "Torso", [octagon((0, 4.2, -4.6), 6.0, 3.3), octagon((0, 7.2, -4.6), 6.3, 3.5),
-                                   octagon((0, 9.2, -4.4), 4.9, 2.9), octagon((0, 10.0, -4.2), 2.6, 1.8)],
-             shell(seam=False, streak=(1.4, 3.2, -6.0, -3.0)))
-    rig.loft("elytra", "Torso", [octagon((0, 4.2, 4.8), 6.6, 6.5), octagon((0, 7.6, 4.8), 7.0, 6.9),
-                                 octagon((0, 10.2, 5.0), 5.6, 5.8), octagon((0, 11.6, 5.2), 3.0, 3.6)], shell())
+    # A low skirt, segmented shield and separate wing cases. A narrow channel divides the two lids.
+    rig.box("carapace", "Torso", (-6.24, 4.08, -7.5), (6.24, 6.5, 11.0), shell, bottom=0.91)
+    rig.box("pronotum", "Torso", (-6.4, 5.63, -8.2), (6.4, 8.62, -1.6), shell, top=0.9)
+    rig.box("mantle", "Torso", (-5.35, 8.55, -7.48), (5.35, 10.06, -1.8), shell, top=0.83)
+    rig.box("scutellum", "Torso", (-1.42, 8.92, -2.8), (1.42, 10.44, 0.25), gilt(8.9, 10.5), top=0.72)
+
+    # Keep the seam straight as the outside edges narrow toward the tail.
+    def lid(y, front, back, width):
+        return [(0.12, y, front), (width, y, front), (width - 0.95, y, back), (0.12, y, back)]
+
+    mob.loft_pair(rig, "elytron", "Torso", [lid(5.75, -1.7, 11.55, 6.95), lid(8.6, -1.7, 11.35, 6.92),
+                                            lid(10.55, -1.4, 10.1, 5.65)], shell)
+    mob.loft_pair(rig, "wing_ridge", "Torso", [lid(10.48, -0.84, 9.2, 4.94), lid(11.62, -0.32, 8.15, 4.08)], shell)
 
     # The head: a low plate, a toothed shovel in front and one horn that curves up and back
-    rig.box("head", "Head", (-3.3, 3.3, -10.6), (3.3, 6.9, -7.4), plate, top=0.75)
+    rig.box("head", "Head", (-3.72, 3.3, -11.0), (3.72, 7.2, -7.35), plate)
+    rig.box("brow", "Head", (-3.97, 6.53, -11.35), (3.97, 7.6, -7.9), shell)
+    rig.box("horn_base", "Head", (-1.62, 5.75, -11.53), (1.62, 7.82, -8.7), gilt(5.75, 7.82))
     rig.plate("shovel", "Head", [(-4.4, 3.9, -10.2), (4.4, 3.9, -10.2), (3.2, 3.9, -14.0), (-3.2, 3.9, -14.0)], 0.3,
               spade, axis=1)
     for n, x in enumerate((-2.4, -0.8, 0.8, 2.4)):
@@ -497,7 +525,7 @@ def scarab():
                               frame((0, 13.6, -12.5), (0, 1, 0.5), (1, 0, 0), 0.55, 0.55),
                               frame((0, 15.0, -11.3), (0, 0.7, 1), (1, 0, 0), 0.0, 0.0)], gilt(6.2, 15.0),
              caps=(False, False))
-    mob.box_pair(rig, "eye", "Head", (2.9, 5.0, -9.7), (3.5, 6.0, -8.7), amber)
+    mob.box_pair(rig, "eye", "Head", (2.38, 4.92, -11.16), (3.87, 6.22, -9.65), amber)
     mob.loft_pair(rig, "mandible", "Jaw*", [frame((1.6, 3.3, -10.2), (0, 0, -1), (1, 0, 0), 0.75, 0.45),
                                             frame((1.9, 3.3, -12.3), (-0.2, 0, -1), (1, 0, 0), 0.55, 0.4),
                                             frame((1.0, 3.3, -13.7), (-0.7, 0, -1), (1, 0, 0), 0.0, 0.0)],
@@ -512,6 +540,8 @@ def scarab():
                                                               frame(joint, thigh, (0, 0, 1), 1.0, 0.9)], limb)
         mob.loft_pair(rig, "shin" + name, "Shin%s*" % name, [frame(joint, shin, (0, 0, 1), wide, 0.9),
                                                              frame(toe, shin, (0, 0, 1), wide * 0.55, 0.5)], limb)
+        mob.box_pair(rig, "knee" + name, "Shin%s*" % name, (6.93, 4.55, knee - wide - 0.12),
+                     (9.19, 6.58, knee + wide + 0.12), plate, top=0.88)
         for n, along in enumerate((0.35, 0.65) if name != "F" else (0.25, 0.5, 0.75)):
             at = [joint[i] + shin[i] * along for i in range(3)]
             spur = [(at[0] + 0.4, at[1] + 0.7, at[2]), (at[0] + 0.5, at[1] - 0.7, at[2]), (at[0] + 1.9, at[1] - 0.6, at[2])]

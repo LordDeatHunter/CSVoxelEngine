@@ -303,10 +303,10 @@ tools/                                # asset generators: models, animation clip
   desert_undead_art.py                # palettes and painters (bandages, husk, gold) shared by the mummy and pharaoh generators; writes nothing
   generate-yeti-model.py              # deterministic yeti .bbmodel (three blocks tall, fur slabs, hand and boulder locators, ten clips)
                                       #   and its emissive mask; USER_TODO.md
-  generate-mummy-model.py             # deterministic mummy .bbmodel (hanging linen strip bones, one glowing eye, eight clips) and its
-                                      #   emissive mask; USER_TODO.md
-  generate-pharaoh-model.py           # deterministic pharaoh .bbmodel (khopesh, crook, a mask shard that breaks off, twenty clips with
-                                      #   the throne pair) and its emissive mask; USER_TODO.md
+  generate-mummy-model.py             # deterministic mummy .bbmodel (layered linen and five loose strip bones, one glowing eye, eight clips) and its
+                                      #   emissive mask
+  generate-pharaoh-model.py           # deterministic pharaoh .bbmodel (khopesh, crook, a breakaway mask on a 288 px skin, twenty clips with
+                                      #   the throne pair) and its emissive mask
   pharaoh_props.py                    # the props of his fight, hidden parts of that model: obelisks, scarabs, sun disc, crook's hook; not run by itself
   player_hair_kit.py                  # on top of lowpoly_kit for the player's hair: locks and tubes along a path, the shell on the skull,
                                       #   the strand paint, the check for coplanar faces; writes nothing

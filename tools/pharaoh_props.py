@@ -16,9 +16,9 @@ ramp, hash2, pick, quad, frame = mob.ramp, mob.hash2, mob.pick, mob.quad, mob.fr
 
 # The obelisk: fine dark granite on steps of the pyramid's own sandstone (its bricks' and pillars' shades)
 GRANITE = ramp("1b1a22 2a2933 3a3944 4d4b55 66636b 85807f")
-SANDSTONE = ramp("6f5c3a 968058 b09e72 c1b48c cec29a e6d9b3")
+SANDSTONE = ramp("624535 87633c a88655 bfa172 d0b98a eddbb2")
 SUN = ramp("d9822a f5b13a ffd968 fff3bd")
-SHELL = ramp("101a33 1c2f5e 2a4f8c 3f86b8 7fd0cf")
+SHELL = ramp("10182b 182d55 21528a 358fa9 9eedd8")
 SPECTER = ramp("1f7a4c 3fbf74 86ef9a dcffc8")
 GOLD = mob.load("desert_undead_art").GOLD
 GLOW = SUN[1:] + SPECTER[1:]
@@ -181,7 +181,7 @@ def shell(t):
     if abs(t.px) < 0.3 and t.ny > 0.2:
         return SHELL[0]
     tone = 3 if t.ny > 0.7 else 2 if t.ny > 0.2 else 1
-    return SHELL[tone + 1 if (t.x + 2 * t.y) % 7 == 0 else tone]
+    return SHELL[tone + 1 if t.y == 0 or t.ny > 0.7 and 0.6 < abs(t.px) < 1.25 else tone]
 
 
 def leg(t):
@@ -245,9 +245,10 @@ def add(rig, obelisks, scarabs):
         rig.repeat("Signs%d_1" % (row + 1), ["Signs%d_%d" % (row + 1, n) for n in range(2, obelisks + 1)])
 
     rig.bone("Scarab_1", (0, 0, 0))
-    rig.loft("scarab_shell", "Scarab_1", [quad((0, 0.7, 0.6), 2.5, 3.4), quad((0, 2.2, 0.7), 2.3, 3.1), quad((0, 3.4, 0.9), 1.0, 1.7)],
-             shell)
-    rig.box("scarab_head", "Scarab_1", (-1.5, 0.8, -4.4), (1.5, 2.3, -2.6), shell, top=0.75)
+    rig.box("scarab_shell", "Scarab_1", (-2.45, 0.7, -2.75), (2.45, 2.45, 3.9), shell)
+    mob.box_pair(rig, "wing_case", "Scarab_1", (0.12, 2.35, -1.4), (2.1, 3.4, 3.4), shell)
+    rig.box("scarab_collar", "Scarab_1", (-2.53, 1.8, -2.65), (2.53, 3.0, -1.55), horn)
+    rig.box("scarab_head", "Scarab_1", (-1.5, 0.8, -4.4), (1.5, 2.3, -2.6), shell)
     for s in (-1, 1):
         rig.plate("scarab_jaw", "Scarab_1", [(0.4 * s, 1.3, -4.2), (1.7 * s, 1.3, -5.2), (0.7 * s, 1.3, -6.4)], 0.25, horn, axis=1)
         for n, (z, reach) in enumerate(((-2.0, -1.6), (0.6, 0.2), (3.0, 1.9))):
