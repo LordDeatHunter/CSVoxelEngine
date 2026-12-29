@@ -1066,6 +1066,7 @@ OpenGLTest/
           ShoreTile.cs         # one tile: its surfaces and its texels
           ShoreColumn.cs       # one solved column
           ShoreGround.cs       # what stands beside a surface: level land, a wall, or nothing for a wave
+          ShoreWall.cs         # one block's width of wall a wave washes up
           ShoreFluids.cs       # the fluids with waves and their numbers
           ShoreProfile.cs      # how a fluid's waves go (flow.waves)
         WaterGoggles.cs        # what clear water sight (the goggles) changes: a farther wet fog, most of the deep-water dim lifted

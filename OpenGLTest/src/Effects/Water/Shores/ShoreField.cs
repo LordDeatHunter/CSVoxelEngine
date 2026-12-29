@@ -185,7 +185,7 @@ internal sealed class ShoreField
             anySurface |= Gather(Find(tile.X + dx, tile.Z + dz), dx * ShoreSolver.Tile, dz * ShoreSolver.Tile);
 
         int x0 = tile.X * Chunk.Size, z0 = tile.Z * Chunk.Size;
-        if (anySurface && _solver.Solve((x, y, z) => GroundAt(x0 + x, y, z0 + z))) tile.Take(_solver.Columns);
+        if (anySurface && _solver.Solve((x, y, z) => GroundAt(x0 + x, y, z0 + z))) tile.Take(_solver.Columns, _solver.Walls);
         else if (tile.HasWaves) tile.Clear();
         else return;
         Version++;
@@ -210,6 +210,11 @@ internal sealed class ShoreField
     {
         if (!_chunks!.TryGetCell(x, y, z, out var id, out _) || BlockType.HoldsFluid(id)) return ShoreGround.None;
         if (!BlockType.Occludes(id) || !_chunks.TryGetCell(x, y + 1, z, out var above, out _)) return ShoreGround.Blocked;
-        return BlockType.IsSolid(above) || BlockType.Occludes(above) || BlockType.HoldsFluid(above) ? ShoreGround.Blocked : ShoreGround.Level;
+        if (IsRoom(above)) return ShoreGround.Level;
+        if (!BlockType.Occludes(above) || !_chunks.TryGetCell(x, y + 2, z, out var top, out _)) return ShoreGround.Blocked;
+        if (IsRoom(top)) return ShoreGround.LowWall;
+        return BlockType.Occludes(top) ? ShoreGround.Wall : ShoreGround.Blocked;
+
+        static bool IsRoom(ushort block) => !BlockType.IsSolid(block) && !BlockType.Occludes(block) && !BlockType.HoldsFluid(block);
     }
 }

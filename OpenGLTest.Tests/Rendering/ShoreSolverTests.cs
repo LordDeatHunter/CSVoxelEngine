@@ -8,14 +8,17 @@ namespace VoxelEngine.Tests.Rendering;
 public class ShoreSolverTests
 {
     // Solves the tile whose corner is at (x0, z0) of a world where `isWater` says which columns are still water at row 0
-    private static ShoreColumn[] Solve(Func<int, int, bool> isWater, ShoreGround land, int x0 = 0, int z0 = 0)
+    private static ShoreColumn[] Solve(Func<int, int, bool> isWater, ShoreGround land, int x0 = 0, int z0 = 0) =>
+        Solved(isWater, land, x0, z0).Columns;
+
+    private static ShoreSolver Solved(Func<int, int, bool> isWater, ShoreGround land, int x0 = 0, int z0 = 0)
     {
         var solver = new ShoreSolver();
         for (var x = -ShoreSolver.Halo; x < ShoreSolver.Tile + ShoreSolver.Halo; x++)
         for (var z = -ShoreSolver.Halo; z < ShoreSolver.Tile + ShoreSolver.Halo; z++)
             solver.Level[ShoreSolver.IndexOf(x, z)] = isWater(x0 + x, z0 + z) ? 0 : ShoreSolver.NoLevel;
         solver.Solve((_, _, _) => land);
-        return solver.Columns;
+        return solver;
     }
 
     [Fact]
@@ -28,11 +31,13 @@ public class ShoreSolverTests
     }
 
     [Fact]
-    public void AWaveWashesOverLevelLandOnly()
+    public void AWaveWashesOverLevelLandAndUpWalls()
     {
-        var cliff = Solve((x, _) => x >= 8, ShoreGround.Blocked);
-        Assert.Contains(cliff, c => c.Strength > 0f);
-        Assert.DoesNotContain(cliff, c => c.Washed || c.Spill > 0f);
+        var cliff = Solved((x, _) => x >= 8, ShoreGround.Wall);
+        Assert.Contains(cliff.Columns, c => c.Strength > 0f);
+        Assert.DoesNotContain(cliff.Columns, c => c.Washed || c.Spill > 0f);
+        Assert.NotEmpty(cliff.Walls);
+        Assert.Empty(Solved((x, _) => x >= 8, ShoreGround.Level).Walls);
     }
 
     [Fact]

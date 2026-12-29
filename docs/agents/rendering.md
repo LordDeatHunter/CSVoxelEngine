@@ -1106,7 +1106,13 @@ fragment's own height (`abs(fWorldPos.y - s.level - 1.0) < 0.7`), as the map hol
 not, and the wave washes up it: the face is wet up to `ShoreSurface(s) + w.climb * w.up`, uneven along the wall, and the top of
 a wall that ends at height `y` as far in as `ShoreOver(s, w, y)` blocks. With `1.0` for the last argument it is the wave
 before, whose `reach`, `climb` and `age` tell how long ago a point was wet. Timing and strength vary along the shore and from wave to wave, and
-rain and storms swell them (`uShoreSwell`). The clock is the lighting clock, so players see the same waves. A fluid gets waves by
+rain and storms swell them (`uShoreSwell`). *Water's look*: the world vertex shader lifts the still surface by `ShoreLift` (level
+with the sheet at a level edge, piled up at a wall) and the water branch adds its slope and `ShoreFoam`, a broken line at the
+front with a lace behind it. `ShoreSheetPass` draws what leaves the surface, with `uShoreSheet` 1 after the translucent
+pass: a quad on the top of every block a wave can spill over (`ShoreTile.Washed`), two blocks up every wall beside the fluid and on
+the top of a wall one block high (`ShoreTile.Walls`, `ShoreWall`), of which the fragment stage keeps what the wave covers now, and four drops
+a block of wall, which `ShoreDrop` in the vertex stage throws from a strong wave. The quads are rebuilt when `ShoreField.Version` moves.
+None are drawn with the eye under water. The clock is the lighting clock, so players see the same waves. A fluid gets waves by
 `flow.waves` in its block's JSON (`ShoreProfile`), up to 8 fluids. `ShoreSolverTests`, `visual-examples/shore-waves.json`.
 
 **Damp shores.** `ShoreDamp` in test-fragment.glsl (chunk programs only) tells from the shore field how damp the last two waves left a

@@ -320,7 +320,7 @@ internal static class BlockFieldRules
         var profile = new ShoreProfile(Read(waves.Every, "every", 1f, 60f), Read(waves.From, "from", 1f, 6f),
             Read(waves.Approach, "approach", 0.2f, 60f), Read(waves.Reach, "reach", 0f, 2f), Read(waves.Wash, "wash", 0.2f, 60f),
             Read(waves.Height, "height", 0f, 0.25f), Read(waves.Foam, "foam", 0f, 1f),
-            Read(waves.Climb, "climb", 0f, 1.5f));
+            Read(waves.Climb, "climb", 0f, 2f));
         if (profile.Approach + profile.Wash > profile.Every)
             throw new InvalidOperationException(
                 $"Block '{path}' has flow.waves whose approach and wash take longer than every: a wave must be back before the next.");
