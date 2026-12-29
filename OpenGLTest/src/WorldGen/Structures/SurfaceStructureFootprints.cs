@@ -8,7 +8,8 @@ namespace VoxelEngine.WorldGen.Structures;
 /// The footprints of the surface structures stamped after the trees, whose cells overwrite whatever stands there: the
 /// surface ruins (<see cref="RuinPlacement.StampSurface"/>), the battle towers (<see cref="TowerPlacement"/>), and the
 /// waystones beside a ruin, beside a tower and at the spawn (<see cref="WaystonePlacement.StampSurface"/>), and the buried
-/// dungeons' ways in (<see cref="DungeonPlacement"/>: a shaft's entrance, an adit's tunnel). A tree a
+/// dungeons' ways in (<see cref="DungeonPlacement"/>: a shaft's entrance, an adit's tunnel) and the
+/// headframes of the shafts into outposts (<see cref="OutpostShafts"/>). A tree a
 /// footprint meets would be cut, its crown or trunk top left hanging, so a Dynamic tree roots nowhere near one
 /// (<see cref="Trees.TreeFooting"/>). Every placement it reads is a pure function of (cell, seed) and none reads a tree,
 /// so asking from the tree placement cannot recurse.
@@ -29,7 +30,8 @@ internal static class SurfaceStructureFootprints
         || WorldGenerationConfig.TowersEnabled && TowerPlacement.Meets(minX, minZ, maxX, maxZ)
         || RuinsMeet(minX, minZ, maxX, maxZ)
         || WaystonesEnabled && TowerWaystonesMeet(minX, minZ, maxX, maxZ)
-        || WorldFeatureConfig.DungeonsEnabled && DungeonWaysInMeet(minX, minZ, maxX, maxZ);
+        || WorldFeatureConfig.DungeonsEnabled && DungeonWaysInMeet(minX, minZ, maxX, maxZ)
+        || WorldFeatureConfig.DungeonsEnabled && OutpostShafts.EntranceMeets(minX, minZ, maxX, maxZ);
 
     // The ruin cells whose ruin or satellite waystone can reach the box: a satellite stands farther from its ruin's cell than
     // the ruin itself, so the wider waystone reach bounds both

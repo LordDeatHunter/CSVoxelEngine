@@ -34,6 +34,23 @@ public static class OutpostShafts
     public static (ShaftOpening Opening, int CeilingY, OutpostSite Site)? Of(int cellX, int cellZ) =>
         WorldSeed.Profile == WorldGenProfile.Dynamic && OutpostConfig.Enabled ? Cache.GetOrAdd((cellX, cellZ), BuildFor) : null;
 
+    /// <summary>Whether a linked shaft's entrance stands in the box [minX, maxX] x [minZ, maxZ].</summary>
+    internal static bool EntranceMeets(int minX, int minZ, int maxX, int maxZ)
+    {
+        if (Lender() == null) return false;
+        const int reach = OutpostConfig.Reach;
+        const int shift = OutpostConfig.CellShift;
+        for (var cellX = (minX - reach) >> shift; cellX <= (maxX + reach) >> shift; cellX++)
+        for (var cellZ = (minZ - reach) >> shift; cellZ <= (maxZ + reach) >> shift; cellZ++)
+        {
+            if (Of(cellX, cellZ) is not { Opening: var shaft }) continue;
+            var half = shaft.Access.Entrance.Half;
+            if (shaft.X + half >= minX && shaft.X - half <= maxX && shaft.Z + half >= minZ && shaft.Z - half <= maxZ)
+                return true;
+        }
+        return false;
+    }
+
     /// <summary>Stamps every linked shaft reaching the chunk whose minimum corner is (worldX0, worldY0, worldZ0).</summary>
     public static void Stamp(ushort[] blocks, ref byte[]? state, int worldX0, int worldY0, int worldZ0)
     {

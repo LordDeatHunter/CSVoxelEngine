@@ -459,7 +459,7 @@ saved. The site is found once per seed and profile (reset by `WorldSeed.Apply`),
 meets the footprint (`WaystonePlacement.SpawnIntersects`, read by `TreeGenerator.TryGetTree`): the stamp runs after the
 trees and would otherwise cut one, leaving its trunk on a slab. In a Dynamic world the same holds for every surface
 structure stamped after the trees (`SurfaceStructureFootprints`: the surface ruins and their waystones, the towers and
-theirs, the dungeons' shaft entrances and adit tunnels; see "Footing" in `trees.md`); a Legacy world keeps the cut trees.
+theirs, the dungeons' shaft entrances and adit tunnels, the headframes over linked outposts; see "Footing" in `trees.md`); a Legacy world keeps the cut trees.
 
 ### Sky citadels
 
