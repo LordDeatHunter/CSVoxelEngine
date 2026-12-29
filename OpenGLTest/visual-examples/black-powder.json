@@ -80,12 +80,10 @@
     {"op": "wait", "seconds": 0.2},
     {"op": "search", "text": "tnt"},
     {"op": "wait", "seconds": 0.2},
-    {"op": "row", "row": 1},
     {"op": "wait", "seconds": 0.2},
     {"op": "screenshot", "name": "tnt-recipe"},
     {"op": "search", "text": "compass", "clear": true},
     {"op": "wait", "seconds": 0.2},
-    {"op": "row", "row": 1},
     {"op": "wait", "seconds": 0.2},
     {"op": "screenshot", "name": "compass-recipe"}
   ]

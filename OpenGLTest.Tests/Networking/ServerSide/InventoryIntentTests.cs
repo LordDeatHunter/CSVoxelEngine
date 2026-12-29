@@ -173,7 +173,7 @@ public sealed class InventoryIntentTests
         // One member short, or a batch outside 1..MaxBatch: refused before anything is spent
         Assert.False(InventoryIntentRules.Apply(inventory, InventoryIntent.Craft(recipe.Name, 1, members[..^1]), creative: false));
         Assert.False(InventoryIntentRules.Apply(inventory, InventoryIntent.Craft(recipe.Name, 0, members), creative: false));
-        Assert.False(InventoryIntentRules.Apply(inventory, InventoryIntent.Craft(recipe.Name, CraftingSession.MaxBatch + 1, members), creative: false));
+        Assert.False(InventoryIntentRules.Apply(inventory, InventoryIntent.Craft(recipe.Name, VoxelEngine.UI.Crafting.CraftOptions.MaxBatch + 1, members), creative: false));
         Assert.Equal(before, PlayerSaveCodec.ToBytes(new PlayerSaveData { Inventory = inventory.Export() }));
 
         // Fed exactly, it crafts

@@ -6,72 +6,37 @@ using VoxelEngine.Items;
 
 namespace VoxelEngine.UI.InventoryPanel;
 
-/// <summary>What one search hit refers to: an item the player owns, or a crafting recipe.</summary>
-public enum SearchHitKind
-{
-    /// <summary>An id the player's pools or hotbar hold, equippable from the panel.</summary>
-    Inventory,
-
-    /// <summary>A crafting recipe, opened on the Craft tab.</summary>
-    Recipe,
-}
-
 /// <summary>
-/// One row the inventory's search field offers. Inventory hits carry the id's tab (<see cref="InventoryTabs.TabOf"/>),
-/// its stock count and, for a tool, the instance to equip; recipe hits carry the recipe the
-/// Craft tab should open. <see cref="Id"/> is the item/block id either way.
+/// One row the inventory's search field offers: an id the player's pools or hotbar hold (or, in creative, any), equippable
+/// from the panel, with its tab (<see cref="InventoryTabs.TabOf"/>), its stock count and, for a tool, the instance to equip.
 /// </summary>
-public readonly record struct SearchHit(
-    SearchHitKind Kind,
-    ushort Id,
-    string Name,
-    InventoryCategory Category,
-    int ToolInstance,
-    int Count,
-    CraftingRecipe? Recipe)
-{
-    public bool IsRecipe => Kind == SearchHitKind.Recipe;
-}
+public readonly record struct SearchHit(ushort Id, string Name, InventoryCategory Category, int ToolInstance, int Count);
 
 /// <summary>
-/// GL-free matching behind the inventory panel's search field. A query narrows the panel to
-/// whatever it can act on right now: the items the player actually owns (blocks, misc and one
-/// row per tool kind) and the crafting recipes that make or consume a matching thing. A survival
-/// player only ever finds the recipes the crafting page lists (<see cref="Inventory.ListedRecipes"/>),
-/// so a recipe nothing on hand goes into stays out of the search as well. The
-/// ranking puts a name that starts with the query ahead of a mere substring, and an owned item
-/// ahead of a recipe that produces it, so typing a few letters surfaces what is in hand first.
+/// GL-free matching behind the [E] panel's two search fields: the items the player owns (blocks, misc and one row per
+/// tool instance), and whether an item of the crafting list matches by its own name or by something it is made of. A name
+/// that starts with the query comes before a mere substring.
 /// </summary>
 public static class InventorySearch
 {
-    /// <summary>Rows for <paramref name="query"/> over <paramref name="inventory"/>'s stock (or, for
-    /// <see cref="SearchScope.Recipes"/>, the recipes the player may see), best match first; an empty query matches nothing. In
-    /// <paramref name="creative"/> mode the inventory side widens to every item that exists, so a
-    /// query reaches something the player has not collected yet, and every recipe is listed.
-    /// <paramref name="scope"/> picks the items or the recipes, never both.</summary>
-    public static IReadOnlyList<SearchHit> Search(string? query, Inventory inventory, bool creative = false,
-        SearchScope scope = SearchScope.Items)
+    /// <summary>Rows for <paramref name="query"/> over <paramref name="inventory"/>'s stock, best match first; an empty query
+    /// matches nothing. In <paramref name="creative"/> mode it widens to every item that exists, so a query reaches
+    /// something the player has not collected yet.</summary>
+    public static IReadOnlyList<SearchHit> Search(string? query, Inventory inventory, bool creative = false)
     {
         var q = query?.Trim() ?? "";
         if (q.Length == 0) return [];
 
         var hits = new List<SearchHit>();
-        if (scope == SearchScope.Items)
-        {
-            var owned = new HashSet<ushort>();
-            AddInventoryHits(q, inventory, hits, owned);
-            if (creative)
-                AddCatalogHits(q, inventory, hits, owned);
-        }
-        else
-            AddRecipeHits(q, inventory.ListedRecipes(creative), hits);
+        var owned = new HashSet<ushort>();
+        AddInventoryHits(q, inventory, hits, owned);
+        if (creative)
+            AddCatalogHits(q, inventory, hits, owned);
 
         hits.Sort((a, b) =>
         {
             var rank = Rank(a.Name, q).CompareTo(Rank(b.Name, q));
             if (rank != 0) return rank;
-            var kind = a.Kind.CompareTo(b.Kind);
-            if (kind != 0) return kind;
             var name = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
             if (name != 0) return name;
             var id = a.Id.CompareTo(b.Id);
@@ -94,8 +59,8 @@ public static class InventorySearch
         foreach (var tool in inventory.ToolEntries())
         {
             if (!Matches(tool.Name, query)) continue;
-            hits.Add(new SearchHit(SearchHitKind.Inventory, tool.ItemId, tool.Name,
-                InventoryTabs.TabOf(tool.ItemId) ?? InventoryCategory.Tools, tool.InstanceId, 1, null));
+            hits.Add(new SearchHit(tool.ItemId, tool.Name,
+                InventoryTabs.TabOf(tool.ItemId) ?? InventoryCategory.Tools, tool.InstanceId, 1));
         }
     }
 
@@ -105,8 +70,8 @@ public static class InventorySearch
         foreach (var gear in inventory.GearEntries())
         {
             if (!Matches(gear.Name, query)) continue;
-            hits.Add(new SearchHit(SearchHitKind.Inventory, gear.ItemId, gear.Name,
-                InventoryCategory.Gear, gear.InstanceId, 1, null));
+            hits.Add(new SearchHit(gear.ItemId, gear.Name,
+                InventoryCategory.Gear, gear.InstanceId, 1));
         }
     }
 
@@ -117,8 +82,8 @@ public static class InventorySearch
         {
             owned.Add(row.Id);
             if (!Matches(row.Name, query)) continue;
-            hits.Add(new SearchHit(SearchHitKind.Inventory, row.Id, row.Name,
-                InventoryTabs.TabOf(row.Id) ?? pool, 0, row.Count, null));
+            hits.Add(new SearchHit(row.Id, row.Name,
+                InventoryTabs.TabOf(row.Id) ?? pool, 0, row.Count));
         }
     }
 
@@ -131,20 +96,20 @@ public static class InventorySearch
             if (!owned.Add(item.Id)) continue;
             if (!Matches(item.Name, query)) continue;
             // A tool or gear kind never stacks: its catalog row reads 0 and its instances are rows of their own
-            hits.Add(new SearchHit(SearchHitKind.Inventory, item.Id, item.Name, category, 0,
-                Inventory.IsInstanceKind(item.Id) ? 0 : inventory.CountFor(item.Id), null));
+            hits.Add(new SearchHit(item.Id, item.Name, category, 0,
+                Inventory.IsInstanceKind(item.Id) ? 0 : inventory.CountFor(item.Id)));
         }
     }
 
-    private static void AddRecipeHits(string query, IReadOnlyList<CraftingRecipe> recipes, List<SearchHit> hits)
+    /// <summary>Whether an item of the crafting list called <paramref name="name"/> matches <paramref name="query"/>, by its
+    /// name or by an ingredient of one of its <paramref name="recipes"/>. An empty query matches everything.</summary>
+    public static bool Matches(string name, IReadOnlyList<CraftingRecipe> recipes, string query)
     {
+        if (query.Length == 0 || Matches(name, query)) return true;
         foreach (var recipe in recipes)
-        {
-            var name = Inventory.DisplayName(recipe.ResultId);
-            if (!Matches(name, query) && !IngredientMatches(recipe, query)) continue;
-            hits.Add(new SearchHit(SearchHitKind.Recipe, recipe.ResultId, name,
-                InventoryCategory.Crafting, 0, recipe.ResultCount, recipe));
-        }
+            if (IngredientMatches(recipe, query))
+                return true;
+        return false;
     }
 
     private static bool IngredientMatches(CraftingRecipe recipe, string query)
@@ -167,7 +132,7 @@ public static class InventorySearch
     private static bool Matches(string name, string query) =>
         name.Contains(query, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>0 when the name starts with the query, else 1; the sort's primary key.</summary>
-    private static int Rank(string name, string query) =>
+    /// <summary>0 when the name starts with the query, else 1; a sort's primary key.</summary>
+    public static int Rank(string name, string query) =>
         name.StartsWith(query, StringComparison.OrdinalIgnoreCase) ? 0 : 1;
 }

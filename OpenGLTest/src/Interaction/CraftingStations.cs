@@ -51,7 +51,7 @@ public static class CraftingStations
         }
     }
 
-    /// <summary>Where <paramref name="recipe"/> is crafted, for the craft card: "at a Workbench", "at a Workbench with a
+    /// <summary>Where <paramref name="recipe"/> is crafted, for the crafting list: "at a Workbench", "at a Workbench with a
     /// saw"; empty for a hand craft.</summary>
     public static string Where(CraftingRecipe recipe)
     {

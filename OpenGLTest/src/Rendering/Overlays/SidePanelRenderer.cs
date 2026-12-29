@@ -1,7 +1,4 @@
-using System.Collections.Generic;
 using System.Numerics;
-using Silk.NET.OpenGL;
-using VoxelEngine.Content.Recipes;
 using VoxelEngine.Data;
 using VoxelEngine.Items;
 using VoxelEngine.UI;
@@ -13,12 +10,11 @@ namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
 /// The [E] panel's side panel beside the inventory list (<see cref="SidePanelLayout"/>): the CRAFTING and EQUIPMENT
-/// page buttons, then either the recipe search, the recipe list and the open recipe's craft card
-/// (<see cref="CraftCardRenderer"/>), or the equipment card (<see cref="EquipmentCardRenderer"/>) with the picked
-/// item's preview under it. Its rows draw through <see cref="InventoryPanelRenderer.DrawEntryRow"/>, so both lists look
-/// alike. Built by <see cref="UIRenderer"/>; render thread only.
+/// page buttons, then either the recipe search and the crafting list
+/// (<see cref="CraftListRenderer"/>), or the equipment card (<see cref="EquipmentCardRenderer"/>) with the picked
+/// item's preview under it. Built by <see cref="UIRenderer"/>; render thread only.
 /// </summary>
-internal sealed class SidePanelRenderer(GL gl, UIRenderer ui)
+internal sealed class SidePanelRenderer(UIRenderer ui)
 {
     private const float PreviewSize = 150f;
 
@@ -26,9 +22,10 @@ internal sealed class SidePanelRenderer(GL gl, UIRenderer ui)
     internal void Draw(Inventory inventory, InventoryView view, float time, float headingDegrees, bool creative)
     {
         var screen = ui.ScreenSize;
+        view.RefreshCrafts(inventory, creative, screen, time);
+        var (ready, listed) = view.Crafts.Count;
         ui.DrawPanelFrame(SidePanelLayout.Panel(screen));
-        DrawPageButton(SidePage.Crafting,
-            $"CRAFTING ({PanelTabLabels.Subtitle(inventory, InventoryCategory.Crafting, creative)})", view);
+        DrawPageButton(SidePage.Crafting, $"CRAFTING ({ready}/{listed})", view);
         DrawPageButton(SidePage.Equipment, "EQUIPMENT", view);
 
         if (view.Page == SidePage.Equipment)
@@ -43,58 +40,12 @@ internal sealed class SidePanelRenderer(GL gl, UIRenderer ui)
             "Search recipes", time);
         ui.Bevel.Button(SidePanelLayout.MissingToggle(screen), "HIDE MISSING", true,
             GameSettings.HideMissingRecipes ? AccentAmber : SlotBorderColor);
-        DrawRecipeList(inventory, view, view.Recipes(inventory, creative), time, headingDegrees, creative);
-        ui.CraftCard.DrawCraftDetail(inventory, view, time, headingDegrees);
+        ui.Crafts.Draw(inventory, view, time, headingDegrees);
     }
 
     private void DrawPageButton(SidePage page, string label, InventoryView view) =>
         ui.Bevel.Button(SidePanelLayout.PageButton(page, ui.ScreenSize), label, true,
             view.Page == page ? AccentAmber : SlotBorderColor);
-
-    // The recipe list (or the recipe search's hits): ready recipes marked green, the ones missing something gray, the
-    // open one picked
-    private void DrawRecipeList(Inventory inventory, InventoryView view, IReadOnlyList<CraftingRecipe> recipes, float time,
-        float headingDegrees, bool creative)
-    {
-        var screen = ui.ScreenSize;
-        IReadOnlyList<SearchHit>? hits = view.RecipeSearch.IsEmpty ? null : view.RecipeHits(inventory, creative);
-        var count = hits?.Count ?? recipes.Count;
-        var offset = SidePanelLayout.ClampedRecipeOffset(
-            hits != null ? view.RecipeSearch.ScrollOffset : view.RecipeScrollOffset, count, screen);
-        var list = SidePanelLayout.RecipeList(screen);
-        ui.Bevel.Inset(list);
-        var (first, end) = ScrollList.VisibleRange(offset, SidePanelLayout.RowHeight, count, list.Size.Y);
-
-        ui.EnsureDepthCleared();
-        var (sx, sy, sw, sh) = UiCanvas.ScissorRect(new Vector2(list.Left, list.Top) + ui.OverlayOffset, list.Size,
-            ui.Scale, ui.WindowSize, ui.FramebufferSize);
-        gl.Enable(EnableCap.ScissorTest);
-        gl.Scissor(sx, sy, (uint)sw, (uint)sh);
-        try
-        {
-            for (var i = first; i < end; i++)
-            {
-                var recipe = hits != null ? hits[i].Recipe! : recipes[i];
-                var ready = inventory.CanCraft(recipe);
-                var row = SidePanelLayout.RecipeRow(i, offset, screen);
-                var inner = new UiRect(row.Center, row.Size - new Vector2(0f, 4f));
-                ui.Panel.DrawEntryRow(inner, list, i, recipe.ResultId, Inventory.DisplayName(recipe.ResultId),
-                    $"x{recipe.ResultCount}", view.Craft.Recipe?.Name == recipe.Name || i == view.RecipeSearch.Highlight,
-                    !ready, headingDegrees, time, InventoryPanelRenderer.RowRarity(inventory, recipe.ResultId, 0),
-                    ready ? ReadyGreen : null);
-            }
-            if (count == 0)
-                using (ui.UseFont(UiFont.Body))
-                    ui.DrawTextMiddle(hits != null ? "No recipe matches" : "Nothing to craft yet", list.Center,
-                        ui.CountScale, TextDim);
-        }
-        finally
-        {
-            gl.Disable(EnableCap.ScissorTest);
-        }
-        ui.Bevel.Scroll(list, SidePanelLayout.RecipeTrack(screen), count * SidePanelLayout.RowHeight, list.Size.Y, offset,
-            InventoryPanelRenderer.ListWell);
-    }
 
     // The picked item, spinning, with its name and stock, under the equipment card
     private void DrawPreview(Inventory inventory, InventoryView view, float time)

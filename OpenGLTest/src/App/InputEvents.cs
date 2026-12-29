@@ -298,7 +298,7 @@ internal sealed class InputEvents
         slider.Set(SettingsLayout.SliderValue(slider, hit.Fraction));
     }
 
-    /// <summary>The wheel: the main menu lists and the character page, the hotbar (or, with Left Ctrl held, a held staff's spell slot or the end of track being placed) and the [E] panel list or craft card; nothing while the spell builder is open.</summary>
+    /// <summary>The wheel: the main menu lists and the character page, the hotbar (or, with Left Ctrl held, a held staff's spell slot or the end of track being placed) and the [E] panel's lists; nothing while the spell builder is open.</summary>
     internal void OnScroll(ScrollWheel wheel)
     {
         if (Screen == AppScreen.Menu)
@@ -401,8 +401,7 @@ internal sealed class InputEvents
                 }
                 else if (!panelInput.Chest.IsOpen)
                 {
-                    panelInput.Crafting.HandleScroll(inputManager.Mouse.Position, wheel.Y, w.Inventory,
-                        w.Camera.IsCreative);
+                    panelInput.Crafting.HandleScroll(inputManager.Mouse.Position, wheel.Y);
                 }
 
                 break;

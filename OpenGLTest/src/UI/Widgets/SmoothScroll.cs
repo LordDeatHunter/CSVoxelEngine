@@ -32,6 +32,13 @@ public sealed class SmoothScroll
         Shown = offset;
     }
 
+    /// <summary>Moves the list and where it is heading by <paramref name="delta"/>, for content that moved under it.</summary>
+    public void Shift(float delta)
+    {
+        Target += delta;
+        Shown += delta;
+    }
+
     /// <summary>Moves <see cref="Shown"/> toward <see cref="Target"/> by the time since the last call: an exponential
     /// approach that covers most of the way in <see cref="UiConfig.ScrollEaseSeconds"/> (the first call moves
     /// nothing).</summary>

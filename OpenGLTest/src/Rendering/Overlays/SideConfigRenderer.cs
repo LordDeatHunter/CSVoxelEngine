@@ -10,7 +10,7 @@ namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
 /// The wrench's side configuration panel (<see cref="SideConfigView"/>, laid out by <see cref="SideConfigLayout"/>), in
-/// the crafting card's dress: the block's name, a hint, one row per side with its name and what stands against it, a
+/// the [E] panel's dress: the block's name, a hint, one row per side with its name and what stands against it, a
 /// pipe's LINKED/CUT toggle and the four role buttons, the picked one lit in its EnderIO color (pull blue, push orange,
 /// both green, disabled red), and CLOSE; on a machine with recipes also RECIPE, which swaps the rows for a grid of its
 /// recipes' results (auto first, the picked one lit, the hovered one named in the hint line). Render thread only.

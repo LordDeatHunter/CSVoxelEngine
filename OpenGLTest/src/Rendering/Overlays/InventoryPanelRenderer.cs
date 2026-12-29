@@ -176,7 +176,7 @@ internal sealed class InventoryPanelRenderer
             var title = _ui.FitLine(name, _ui.CountScale, rect.Size.X - 8f);
             _ui.DrawTextMiddle(title.Text, rect.Center - new Vector2(0f, 10f), title.Scale, on ? LampInk : Paint);
             using var _ = _ui.UseFont(UiFont.Body);
-            var subtitle = f == 0 ? AllCount(inventory) : PanelTabLabels.Subtitle(inventory, InventoryView.Filters[f - 1], creative: false);
+            var subtitle = f == 0 ? AllCount(inventory) : PanelTabLabels.Subtitle(inventory, InventoryView.Filters[f - 1]);
             var count = _ui.FitLine(subtitle, _ui.CountScale,
                 rect.Size.X - 8f);
             _ui.DrawTextMiddle(count.Text, rect.Center + new Vector2(0f, 12f), count.Scale, on ? LampInk : TextDim);
@@ -294,8 +294,8 @@ internal sealed class InventoryPanelRenderer
         _ui.DrawDurabilityBar(layout.SublineCenter, ListRowLayout.SublineWidth, durability.Value);
     }
 
-    // An unpicked row's fill: eased toward the hover look under the pointer, pressed in while held
-    private Rgba RowFill(UiRect row, bool hovered)
+    /// <summary>An unpicked row's fill: eased toward the hover look under the pointer, pressed in while held.</summary>
+    internal Rgba RowFill(UiRect row, bool hovered)
     {
         var hover = _ui.Bevel.HoverEase(row, hovered);
         return WidgetStates.Of(enabled: true, hovered, _ui.PointerDown) == WidgetState.Pressed

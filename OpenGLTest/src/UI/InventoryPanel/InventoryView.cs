@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using VoxelEngine.Content.Recipes;
 using VoxelEngine.Rendering.Overlays;
 using VoxelEngine.UI.AmountMenu;
+using VoxelEngine.UI.Crafting;
 using VoxelEngine.UI.Widgets;
 
 namespace VoxelEngine.UI.InventoryPanel;
@@ -106,7 +105,7 @@ public sealed class InventoryView
     /// the clicks, the keys and the wheel all read the list through here, so they always agree.</summary>
     public IReadOnlyList<SearchHit> SearchHits(Inventory inventory, bool creative)
     {
-        var hits = InventorySearch.Search(Search.Query, inventory, creative, SearchScope.Items);
+        var hits = InventorySearch.Search(Search.Query, inventory, creative);
         var listed = new List<SearchHit>(hits.Count);
         foreach (var hit in hits)
             if (Lists(hit.Category))
@@ -114,24 +113,16 @@ public sealed class InventoryView
         return listed;
     }
 
-    /// <summary>The recipes the crafting page lists this frame: <see cref="Inventory.ListedRecipes"/>, without the ones the
-    /// player lacks materials for while the page hides them (<see cref="GameSettings.HideMissingRecipes"/>). One that only
-    /// misses its station stays.</summary>
-    public IReadOnlyList<CraftingRecipe> Recipes(Inventory inventory, bool creative)
-    {
-        var listed = inventory.ListedRecipes(creative);
-        return GameSettings.HideMissingRecipes ? listed.Where(inventory.HasMaterials).ToArray() : listed;
-    }
+    /// <summary>The crafting page's list: its rows, the open one and the last craft's answer.</summary>
+    public CraftList Crafts { get; } = new();
 
-    /// <summary>This frame's recipe search results for the recipe field's query, out of the same recipes as
-    /// <see cref="Recipes"/>.</summary>
-    public IReadOnlyList<SearchHit> RecipeHits(Inventory inventory, bool creative)
-    {
-        var hits = InventorySearch.Search(RecipeSearch.Query, inventory, creative, SearchScope.Recipes);
-        return GameSettings.HideMissingRecipes
-            ? hits.Where(hit => hit.Recipe is { } recipe && inventory.HasMaterials(recipe)).ToArray()
-            : hits;
-    }
+    /// <summary>The scroll of the crafting list on show: the recipe search's own while it has a query.</summary>
+    public SmoothScroll CraftScroll => RecipeSearch.IsEmpty ? RecipeScroll : RecipeSearch.Scroll;
+
+    /// <summary>Gathers and lays out <see cref="Crafts"/> for this frame.</summary>
+    public void RefreshCrafts(Inventory inventory, bool creative, System.Numerics.Vector2 screen, float time) =>
+        Crafts.Refresh(inventory, creative, RecipeSearch.Query, GameSettings.HideMissingRecipes, CraftScroll,
+            SidePanelLayout.CraftList(screen), time);
 
     /// <summary>Which text field keys go to; clicking a box focuses it, clicking elsewhere clears it.</summary>
     public InventoryFocus Focus { get; set; }
@@ -155,12 +146,6 @@ public sealed class InventoryView
     /// <summary>Picked tool or gear instance, or 0 for none.</summary>
     public int SelectedToolInstance { get; set; }
 
-    /// <summary>
-    /// The crafting page's working state: open recipe, batch size and fed reservations. Survives page switches (so
-    /// counts can be checked mid-craft) but is cleared when the panel closes or another recipe is opened.
-    /// </summary>
-    public CraftingSession Craft { get; } = new();
-
     /// <summary>The inventory list's eased scroll; the wheel and the track ease it, a thumb drag jumps it.</summary>
     public SmoothScroll Scroll { get; } = new();
 
@@ -179,14 +164,6 @@ public sealed class InventoryView
         set => Scroll.JumpTo(value);
     }
 
-    /// <summary>Canvas pixels the recipe list is drawn scrolled by, clamped on read like <see cref="ScrollOffset"/>
-    /// (<see cref="SidePanelLayout.ClampedRecipeOffset"/>); setting it jumps.</summary>
-    public float RecipeScrollOffset
-    {
-        get => RecipeScroll.Shown;
-        set => RecipeScroll.JumpTo(value);
-    }
-
     /// <summary>Glides every list's scroll toward its target; the UI pass calls it once a frame with its render
     /// time, before anything reads an offset.</summary>
     public void StepScrolls(float timeSeconds)
@@ -196,14 +173,6 @@ public sealed class InventoryView
         Search.Scroll.Step(timeSeconds);
         RecipeSearch.Scroll.Step(timeSeconds);
     }
-
-    /// <summary>
-    /// Canvas pixels the crafting card's content is scrolled by. Both the draw and the hit-test
-    /// clamp on read through <see cref="CraftCardLayout.ClampScroll"/> with that frame's layout, so
-    /// a card that shrinks below its viewport simply reads as 0. Reset to 0 when another recipe is opened;
-    /// <see cref="CraftCardRenderer"/> never writes it.
-    /// </summary>
-    public float CraftScrollOffset { get; set; }
 
     /// <summary>
     /// Canvas-Y distance from the scrollbar thumb's top edge to the cursor when the thumb was
@@ -251,9 +220,8 @@ public sealed class InventoryView
     }
 
     /// <summary>
-    /// Returns the panel to its fresh state when a world is opened or closed: the crafting session
-    /// must not keep pointing at a dead world's <see cref="Inventory"/>, and no list may carry the
-    /// old world's scroll or filters.
+    /// Returns the panel to its fresh state when a world is opened or closed: no list may carry the
+    /// old world's scroll, filters or open row.
     /// </summary>
     public void ResetForNewWorld()
     {
@@ -262,13 +230,12 @@ public sealed class InventoryView
         HoverCanvas = null;
         ClearSelection();
         ClearInput();
-        Craft.Clear();
+        Crafts.Reset();
         EndThumbDrag();
         ThumbDragRowCount = 0;
         Drag = null;
-        CraftScrollOffset = 0f;
         ScrollOffset = 0f;
-        RecipeScrollOffset = 0f;
+        RecipeScroll.JumpTo(0f);
         _tab = 0;
         Page = SidePage.Crafting;
     }

@@ -6,6 +6,7 @@ using VoxelEngine.Magic;
 using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Player;
 using VoxelEngine.Quests;
+using VoxelEngine.UI.Crafting;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Networking.ServerSide;
@@ -170,12 +171,12 @@ public static class InventoryIntentRules
         var recipe = RecipeNamed(intent.Recipe);
         var members = intent.Members;
         if (recipe == null || members == null) return false;
-        if (intent.Count < 1 || intent.Count > CraftingSession.MaxBatch) return false;
+        if (intent.Count < 1 || intent.Count > CraftOptions.MaxBatch) return false;
         if (members.Length != recipe.Ingredients.Length) return false;
         for (var i = 0; i < members.Length; i++)
             if (!recipe.Ingredients[i].Accepts(members[i]))
                 return false;
-        return inventory.TryCraft(recipe, intent.Count, (index, _) => members[index]);
+        return inventory.Craft(recipe, intent.Count, members);
     }
 
     private static bool IsSlot(int slot) => slot >= 0 && slot < Inventory.SlotCount;

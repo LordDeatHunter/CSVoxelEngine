@@ -2,7 +2,7 @@
   // What other players and a workbench add to the screen: run with VOXEL_SCRIPT=visual-examples/shared-mining-and-crafting.json
   // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/shared-mining-and-crafting/: names over a near and a far
   // player and under their arrow on both maps, the cracks planks keep after the axe stops ("left-cracked") and loses ("healed"), the crafting page a
-  // click on a workbench opens (ready recipes first, the rest gray), a card fed by itself, a gray one opened, and the
+  // click on a workbench opens (what can be made first, the rest dim), and the
   // chat over the map and the quest book.
   "testWorld": { "floor": { } },
   "steps": [
@@ -45,12 +45,8 @@
     { "op": "wait", "seconds": 0.8 },
     { "op": "screenshot", "name": "bench-page" },
     { "op": "tab", "tab": "crafting" },
-    { "op": "row", "row": 1 },
     { "op": "wait", "seconds": 0.5 },
-    { "op": "screenshot", "name": "ready-card" },
-    { "op": "row", "row": 9 },
-    { "op": "wait", "seconds": 0.5 },
-    { "op": "screenshot", "name": "later-card" },
+    { "op": "screenshot", "name": "crafting-page" },
     { "op": "panel", "on": false },
     { "op": "map", "action": "open" },
     { "op": "wait", "seconds": 0.6 },

@@ -145,7 +145,6 @@
     {"op": "search", "text": "plastic"},
     {"op": "wait", "seconds": 0.4},
     {"op": "screenshot", "name": "plastic-recipe-list"},
-    {"op": "row", "row": 1},
     {"op": "wait", "seconds": 0.4},
     {"op": "screenshot", "name": "plastic-recipe"},
     {"op": "tab", "tab": "misc"},

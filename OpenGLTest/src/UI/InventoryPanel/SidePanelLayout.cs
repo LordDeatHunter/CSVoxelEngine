@@ -6,8 +6,8 @@ namespace VoxelEngine.UI.InventoryPanel;
 
 /// <summary>
 /// GL-free geometry of the [E] panel's side panel, right of the inventory list and as tall: two page buttons
-/// (CRAFTING, EQUIPMENT) along its top; on the crafting page the recipe search, the scrolled recipe list and the
-/// region the open recipe's craft card fills; on the equipment page the equipment card and the picked item's preview
+/// (CRAFTING, EQUIPMENT) along its top; on the crafting page the recipe search and the scrolled crafting list
+/// (<see cref="Crafting.CraftListLayout"/>); on the equipment page the equipment card and the picked item's preview
 /// under it. An open chest's card takes the side panel's place. Canvas units.
 /// </summary>
 public static class SidePanelLayout
@@ -18,13 +18,8 @@ public static class SidePanelLayout
     public const float PageButtonHeight = 44f;
     public const float Gap = 8f;
     public const float SearchHeight = InventoryPanelLayout.SearchHeight;
-    public const float RowHeight = InventoryPanelLayout.RowHeight;
     public const float ScrollbarBand = 14f;
     public const float MissingToggleWidth = 160f;
-
-    /// <summary>The fewest and most recipe rows the list shows before it scrolls.</summary>
-    public const int MinRecipeRows = 3;
-    public const int MaxRecipeRows = 10;
 
     /// <summary>The side panel: right of the inventory list a gap away, level with it and as tall, as wide as the
     /// screen allows between <see cref="WidthMin"/> and <see cref="WidthMax"/>.</summary>
@@ -77,48 +72,21 @@ public static class SidePanelLayout
             new Vector2(MissingToggleWidth, SearchHeight));
     }
 
-    /// <summary>The recipe list's viewport: under the search, a share of the page's height in whole rows.</summary>
-    public static UiRect RecipeList(Vector2 screen)
+    /// <summary>The crafting list's viewport: from under the search to the panel's bottom.</summary>
+    public static UiRect CraftList(Vector2 screen)
     {
         var inner = Inner(screen);
         var top = SearchBox(screen).Bottom + Gap;
-        var rows = Math.Clamp((int)((inner.Bottom - top) * 0.45f / RowHeight), MinRecipeRows, MaxRecipeRows);
-        return UiRect.FromTopLeft(new Vector2(inner.Left, top), new Vector2(inner.Size.X - ScrollbarBand, rows * RowHeight));
+        return UiRect.FromTopLeft(new Vector2(inner.Left, top),
+            new Vector2(inner.Size.X - ScrollbarBand, MathF.Max(0f, inner.Bottom - top)));
     }
 
-    /// <summary>The recipe list's scrollbar track, in the band right of the rows.</summary>
-    public static UiRect RecipeTrack(Vector2 screen)
+    /// <summary>The crafting list's scrollbar track, in the band right of the rows.</summary>
+    public static UiRect CraftTrack(Vector2 screen)
     {
-        var list = RecipeList(screen);
+        var list = CraftList(screen);
         return UiRect.FromTopLeft(new Vector2(list.Right + (ScrollbarBand - UiConfig.ScrollbarWidth) * 0.5f, list.Top),
             new Vector2(UiConfig.ScrollbarWidth, list.Size.Y));
-    }
-
-    public static float ClampedRecipeOffset(float offset, int rowCount, Vector2 screen) =>
-        ScrollList.Clamp(offset, rowCount * RowHeight, RecipeList(screen).Size.Y);
-
-    /// <summary>Recipe row <paramref name="row"/>'s rectangle with the list scrolled by <paramref name="offset"/>.</summary>
-    public static UiRect RecipeRow(int row, float offset, Vector2 screen)
-    {
-        var list = RecipeList(screen);
-        return UiRect.FromTopLeft(new Vector2(list.Left, list.Top + ScrollList.RowTop(row, offset, RowHeight)),
-            new Vector2(list.Size.X, RowHeight));
-    }
-
-    /// <summary>The recipe row under a canvas point, if any.</summary>
-    public static int? RecipeRowAt(Vector2 point, Vector2 screen, float offset, int rowCount)
-    {
-        var list = RecipeList(screen);
-        if (point.X < list.Left || point.X >= list.Right) return null;
-        return ScrollList.RowAt(point.Y - list.Top, offset, RowHeight, rowCount, list.Size.Y);
-    }
-
-    /// <summary>Where the open recipe's craft card goes: under the recipe list to the panel's bottom.</summary>
-    public static UiRect CardRegion(Vector2 screen)
-    {
-        var inner = Inner(screen);
-        var top = RecipeList(screen).Bottom + Gap + 4f;
-        return UiRect.FromTopLeft(new Vector2(inner.Left, top), new Vector2(inner.Size.X, MathF.Max(0f, inner.Bottom - top)));
     }
 
     /// <summary>The space between the equipment card and the picked item's preview under it.</summary>

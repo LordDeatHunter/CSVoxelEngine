@@ -11,6 +11,7 @@ using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Maps;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Simulation.Lanterns;
+using VoxelEngine.UI.Crafting;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.Simulation.Dungeons;
 
@@ -683,9 +684,6 @@ public class Inventory
         return count;
     }
 
-    /// <summary>Recipes the pools can currently afford, including room for the result.</summary>
-    public IReadOnlyList<CraftingRecipe> Craftable() => InventoryCrafting.Craftable(this);
-
     /// <summary>The crafting stations (a workbench) standing within reach of whoever crafts from this inventory, refreshed
     /// by its owner (<c>CraftingStations.Refresh</c>): each station's id, and a <c>StationUpgrade.Key</c> for every
     /// upgrade one of them carries itself. A recipe that names a station (and an upgrade) crafts only with its key here.
@@ -695,14 +693,24 @@ public class Inventory
     /// <summary>The tools on those stations that a craft naming their upgrade wears, refreshed with them.</summary>
     public NearStationTools NearTools { get; } = new();
 
-    /// <summary>The recipes the crafting page lists: all of them in creative; in survival the ones that can be crafted
-    /// now, then the ones that use something on hand but still miss something (drawn gray; they open but do not craft).</summary>
-    public IReadOnlyList<CraftingRecipe> ListedRecipes(bool creative) =>
-        creative ? VoxelEngine.Content.ContentRegistry.CraftingRecipes : InventoryCrafting.InReach(this);
+    /// <summary>The way last picked for each item that can be made in several.</summary>
+    public CraftChoices CraftChoices { get; } = new();
 
-    /// <summary>Whether every ingredient of one craft of this recipe is on hand, wherever its station is and whether the
-    /// result fits or not.</summary>
-    public bool HasMaterials(CraftingRecipe recipe) => InventoryCrafting.HasMaterials(this, recipe);
+    /// <summary>
+    /// The crafting list's craft, the player's own and the server's replay of it alike: <paramref name="batch"/> crafts of
+    /// <paramref name="recipe"/>, each ingredient out of its item in <paramref name="members"/> only. When there was a
+    /// choice of ways, or one was kept already, this one is kept (<see cref="CraftChoices"/>). False when the batch cannot
+    /// be made, consuming nothing.
+    /// </summary>
+    public bool Craft(CraftingRecipe recipe, int batch, ushort[] members)
+    {
+        var choice = new CraftChoice(recipe, members);
+        // Asked before the craft, which may use up what made it a choice
+        var keep = CraftChoices.Of(recipe.ResultId) != null || CraftOptions.IsChoice(this, recipe.ResultId);
+        if (!TryCraft(recipe, batch, choice.Pick)) return false;
+        if (keep) CraftChoices.Keep(choice);
+        return true;
+    }
 
     /// <summary>Whether one craft of this recipe would succeed: ingredients on hand plus
     /// room for the result (consumption frees room first, so a full pool still crafts
