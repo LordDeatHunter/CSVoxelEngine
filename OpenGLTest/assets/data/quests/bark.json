@@ -1,6 +1,6 @@
 {
   "title": "Tannin",
-  "description": "Split a log on a stump with an axe: the bark comes off with the planks. The vat needs one piece per hide.",
+  "description": "Split a log on a stump with an axe: the bark comes off with the planks. Four pieces turn a barrel of water into tannin, enough for two hides.",
   "icon": "item/bark",
   "page": "metalworks",
   "pos": [12, 14.5],

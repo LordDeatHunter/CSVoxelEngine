@@ -141,6 +141,33 @@ public static class Primitives
     }
 
     /// <summary>
+    /// A flat eight-sided surface in the XZ plane at y = 0, <paramref name="width"/> from side to side with two sides facing
+    /// each axis, facing +Y and centered on the origin: what fills a round vessel. The tile lies on it at a block's scale.
+    /// </summary>
+    public static Mesh CreateFlatOctagon(GL gl, float width, Rgba color, ushort tile)
+    {
+        const int corners = 8;
+        var reach = width * 0.5f / MathF.Cos(MathF.PI / corners);
+        var vertices = new Vertex[corners];
+        for (var corner = 0; corner < corners; corner++)
+        {
+            // Counterclockwise seen from above, like the quad's
+            var angle = -MathF.Tau * (corner + 0.5f) / corners;
+            var (x, z) = (MathF.Cos(angle) * reach, MathF.Sin(angle) * reach);
+            vertices[corner] = new Vertex(new Vector3(x, 0f, z), color, new Vector2(x + 0.5f, z + 0.5f), tile, sun: 1f, block: 1f,
+                normal: Vector3.UnitY);
+        }
+        Span<ushort> indices = stackalloc ushort[(corners - 2) * 3];
+        for (var i = 0; i < corners - 2; i++)
+        {
+            indices[i * 3] = 0;
+            indices[i * 3 + 1] = (ushort)(i + 1);
+            indices[i * 3 + 2] = (ushort)(i + 2);
+        }
+        return new Mesh(gl, vertices, indices);
+    }
+
+    /// <summary>
     /// A block's baked model as a standalone mesh, centered on the origin, so drops,
     /// primed TNT and inventory icons all show the same shape the world does. Faces are
     /// shaded as fully unoccluded (AO 3) — nothing stands beside a floating copy of a block.

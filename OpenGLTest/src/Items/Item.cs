@@ -118,7 +118,7 @@ public abstract class Item
     /// <summary>Seconds one unit of this item keeps a kiln lit (coal 60); 0 = not a fuel.</summary>
     public float FuelSeconds { get; internal set; }
 
-    /// <summary>Sound group played at a station this item is put into (a hearth, a quern, an anvil, a vat): the
+    /// <summary>Sound group played at a station this item is put into (a hearth, a quern, an anvil, a barrel): the
     /// item's <c>insertSfx</c>, else a block's by its material and any other item's by whether it burns
     /// (<see cref="Audio.BlockSounds.InsertGroupFor"/>, <see cref="Audio.BlockSounds.InsertGroupForItem"/>).</summary>
     public string InsertSfx { get; internal init; } = Audio.BlockSounds.InsertStoneGroup;

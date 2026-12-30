@@ -44,7 +44,11 @@ public sealed class StationSaveData
     /// <summary>The work stations (anvils, fleshing beams, leather tables) with something lying on them.</summary>
     public List<AnvilData>? Anvils { get; set; }
 
-    /// <summary>The tanning vats with something in them.</summary>
+    /// <summary>The barrels with something in them.</summary>
+    public List<BarrelData>? Barrels { get; set; }
+
+    /// <summary>The tanning vats of a save from before there were barrels, only ever read
+    /// (<see cref="BarrelSaveCodec.FromVat"/>).</summary>
     public List<VatData>? Vats { get; set; }
 
     /// <summary>The drying racks with something hanging on them.</summary>
@@ -700,7 +704,28 @@ public sealed class StationSaveData
         public float Cooldown { get; set; }
     }
 
-    /// <summary>One tanning vat with something in it.</summary>
+    /// <summary>One barrel with something in it.</summary>
+    public sealed class BarrelData
+    {
+        public int[]? Cell { get; set; }
+        public string? Block { get; set; }
+        public BarrelContentsData? Contents { get; set; }
+    }
+
+    /// <summary>What is in a barrel, placed or carried (<see cref="BarrelSaveCodec"/>).</summary>
+    public sealed class BarrelContentsData
+    {
+        /// <summary>Milliliters by the liquid's content name; null for a dry barrel.</summary>
+        public Dictionary<string, int>? Liquids { get; set; }
+
+        /// <summary>The items in it; null for none.</summary>
+        public List<PlayerSaveData.StackData>? Items { get; set; }
+
+        /// <summary>How far the running recipe is, 0..1.</summary>
+        public float Progress { get; set; }
+    }
+
+    /// <summary>One tanning vat of an older save.</summary>
     public sealed class VatData
     {
         public int[]? Cell { get; set; }

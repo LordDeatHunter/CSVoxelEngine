@@ -10,7 +10,6 @@ using VoxelEngine.Graphics;
 using VoxelEngine.Items;
 using VoxelEngine.Juice;
 using VoxelEngine.Player;
-using VoxelEngine.Simulation.Leatherwork;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.WorkStations;
 
@@ -19,9 +18,8 @@ namespace VoxelEngine.Rendering.Actors;
 /// <summary>
 /// The iron works' draws of the entity pass: what a bloomery holds (the ore charge in its throat, the fuel bed and
 /// the finished blooms in its tapping arch, and the glow of its hearth and throat, which follows the fire's heat)
-/// what lies on a work station (an anvil's metal, a fleshing beam's hides), what is in a tanning vat (its water or
-/// liquor, the hides soaking in it, the leather left when it is done), what hangs on a drying rack
-/// (<see cref="DryingRackPass"/>), and every bellows that is pressed down, squashed to its height. Where a bloomery's props lie is <see cref="BloomeryLayout"/>. Owns no GL
+/// what lies on a work station (an anvil's metal, a fleshing beam's hides), what is in a barrel
+/// (<see cref="BarrelPass"/>), what hangs on a drying rack (<see cref="DryingRackPass"/>), and every bellows that is pressed down, squashed to its height. Where a bloomery's props lie is <see cref="BloomeryLayout"/>. Owns no GL
 /// resource: the meshes, the ember quad and the texture binds are <see cref="StationPasses"/>'s. Render thread only.
 /// </summary>
 internal sealed class SmithingPasses(RenderManager owner, StationPasses stations)
@@ -40,9 +38,6 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
     // Where on a pool station's surface the picked piece is shaped, and where the rest of the pool waits meanwhile
     private static readonly Vector3 ShapingSpot = new(-0.06f, 0f, 0.06f);
     private static readonly Vector3 PoolAside = new(0.2f, 0f, -0.2f);
-    // A tanning vat's inside: the liquid's width and the floor the finished leather lies on
-    private const float VatInnerWidth = 12f / 16f;
-    private const float VatFloorY = 2f / 16f;
     // Radians each piece of a pile turns against the one below, so the pile reads as separate pieces
     private const float StackTwist = 0.18f;
 
@@ -81,9 +76,9 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
             DrawWorkStation(cell, state, now, frustum, viewProj, ref atlasBound);
         _hitPulses.Sweep(now);
 
-        foreach (var (cell, state) in smithing.Vats.View())
+        foreach (var (cell, state) in smithing.Barrels.View())
             if (StationPasses.InView(frustum, cell))
-                DrawVat(cell, state, viewProj, ref atlasBound);
+                stations.Barrels.Draw(cell, state, viewProj, ref atlasBound);
 
         foreach (var (cell, rack) in smithing.Racks.View())
             if (!rack.IsEmpty && StationPasses.InView(frustum, cell))
@@ -307,26 +302,6 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
             share = MathUtils.Clamp01(0.5f + BlockCubeCache.MeshBounds(type).Max.Y);
         _modelTops[id] = share;
         return share;
-    }
-
-    // A vat's liquid at its profile's height, the batch's hides floating in it, and the leather on its floor once done
-    private void DrawVat(Vector3 cell, TanningVatManager.VatState state, Matrix4x4 viewProj, ref bool atlasBound)
-    {
-        if (state.IsEmpty || state.Profile is not { } profile) return;
-        var light = owner.LightAt(cell + new Vector3(0.5f, 1.2f, 0.5f));
-        var surface = cell + new Vector3(0.5f, profile.LiquidY, 0.5f);
-        if (state.Water)
-        {
-            stations.BindAtlas(ref atlasBound);
-            var liquid = Matrix4x4.CreateScale(VatInnerWidth) * Matrix4x4.CreateTranslation(surface);
-            owner.SetDrawUniforms(liquid, liquid * viewProj, 1f, light);
-            stations.VatLiquid(TanningRules.CanTan(state) || state.Progress > 0f).Render();
-        }
-        if (state.Hides > 0)
-            DrawPile(state.InputId, state.Hides, 1f, surface, 0f, WorkPieceSize, light, viewProj, ref atlasBound);
-        if (state.Leather > 0)
-            DrawPile(state.Bath!.ResultId, state.Leather, 1f, cell + new Vector3(0.5f, VatFloorY, 0.5f), 0f, WorkPieceSize,
-                light, viewProj, ref atlasBound);
     }
 
     private void DrawPile(ushort id, int count, float topScale, Vector3 foot, float yaw, float pieceSize,

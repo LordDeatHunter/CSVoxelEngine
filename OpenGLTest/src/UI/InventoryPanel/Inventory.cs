@@ -360,7 +360,7 @@ public class Inventory
     /// <summary>
     /// Takes in a tool, piece of gear or restored misc instance that lives elsewhere (such as a chest slot), keeping
     /// every component it carries. It takes the room of its own tab. Survival ground pickups pass autoEquip to equip lanterns
-    /// into an empty hotbar slot. False, changing nothing, when that room is full or its category cannot be an instance.
+    /// and filled barrels into an empty hotbar slot. False, changing nothing, when that room is full or its category cannot be an instance.
     /// </summary>
     public bool AddInstance(ItemStack template, bool autoEquip = false)
     {
@@ -372,7 +372,7 @@ public class Inventory
             return false;
         _known.Add(template.DefinitionId);
         _tools.Add(template.CloneAs(AllocateInstanceId()));
-        if (autoEquip && LanternState.IsLantern(template.DefinitionId))
+        if (autoEquip && (LanternState.IsLantern(template.DefinitionId) || BlockType.ById[template.DefinitionId] is { FilledFormOf: not 0 }))
             EquipNewTool(_tools[^1].InstanceId);
         Gained?.Invoke(template.DefinitionId);
         return true;

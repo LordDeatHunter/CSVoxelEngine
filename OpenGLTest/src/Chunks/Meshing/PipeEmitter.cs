@@ -14,7 +14,7 @@ namespace VoxelEngine.Chunks.Meshing;
 /// arm leaves it from, plus an arm toward every side <see cref="PipeShape.ConnectsTo"/> joins, exactly the boxes
 /// <see cref="PipeShape.Boxes"/> hands the raycast and collision. An arm reaches the cell edge; it carries an end cap
 /// (<see cref="CapsArm"/>) unless it joins a pipe of its kind there, so two joined pipes meet flush with no wall between
-/// them, while an arm into a container smaller than its cell (a quern, a chest, a vat) or a see-through fluid is closed
+/// them, while an arm into a container smaller than its cell (a quern, a chest, a barrel) or a see-through fluid is closed
 /// instead of showing the hollow inside. Faces are lit like the other emitters'
 /// (<see cref="ChunkLighting.EmitterFaceLight"/>), shaded flat, with UVs cropped from the block's tile so the casing
 /// continues from core to arm.

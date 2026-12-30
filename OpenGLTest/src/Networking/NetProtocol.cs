@@ -903,8 +903,11 @@ public static class NetFraming
     /// would forget the ways and refuse the batch.
     /// 280: the machine screen, <see cref="NetMessage.MachineWatch"/> and <see cref="NetMessage.MachineReport"/>.
     /// 281: the inventory snapshot carries the age the player has reached (<c>InventoryData.Age</c>); an older server would
-    /// never raise it.</summary>
-    public const int ProtocolVersion = 281;
+    /// never raise it.
+    /// 282: the station snapshot carries barrels where the tanning vats were (their liquids by the ml, their items and the
+    /// running recipe, <see cref="Simulation.Barrels.BarrelManager"/>), and a carried barrel's contents ride in the inventory
+    /// snapshot; an older peer would misread every station after them.</summary>
+    public const int ProtocolVersion = 282;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

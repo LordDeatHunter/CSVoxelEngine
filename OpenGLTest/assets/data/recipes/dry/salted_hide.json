@@ -1,5 +1,5 @@
 {
-  // A scraped hide cured with salt: what the tanning vat takes.
+  // A scraped hide cured with salt: what a barrel of tannin takes.
   "input": "item/scraped_hide",
   "result": "item/salted_hide",
   "seconds": 150,

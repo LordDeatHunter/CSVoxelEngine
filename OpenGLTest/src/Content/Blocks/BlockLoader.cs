@@ -255,7 +255,8 @@ internal static class BlockLoader
             PlacementRefusal = definition.PlacementRefusal,
             WorkStation = BlockSchemaParser.ParseWorkStation(definition.Workstation, renderer, path,
                 BlockSounds.PlaceGroupFor(ResolveSfx(path, definition.Sfx, warn: false))),
-            Tanning = BlockSchemaParser.ParseTanning(definition.Tanning, renderer, path),
+            Barrel = BarrelParser.Parse(definition.Barrel, renderer, path),
+            FilledFormOf = FilledFormOf(definition, path),
             Drying = DryingParser.Parse(definition, renderer, horizontalFacing, path),
             ArcanaWork = ArcanaWorkParser.Parse(definition, renderer, path),
             HandStation = BlockSchemaParser.ParseHandStation(definition.HandStation, renderer, path),
@@ -473,6 +474,15 @@ internal static class BlockLoader
         if (ContentRegistry.SfxGroups.ContainsKey(name)) return name;
         Log.Warn($"Block '{path}' names open.sfx group '{name}', which has no .wav files under assets/sfx; it stays silent.");
         return null;
+    }
+
+    // The barrel a block is the filled form of, 0 for any other block; whether that is one is checked once all are loaded
+    private static ushort FilledFormOf(BlockDefinition definition, string path)
+    {
+        if (definition.FilledFormOf == null) return 0;
+        return definition.Barrel == null && ContentFiles.TryResolve(definition.FilledFormOf, out var barrel)
+            ? barrel
+            : throw new InvalidOperationException($"Block '{path}' is filledFormOf '{definition.FilledFormOf}'; expected another block, and no barrel itself.");
     }
 
     // A step sound is optional and non-fatal like the hit one: unset or unknown is silence

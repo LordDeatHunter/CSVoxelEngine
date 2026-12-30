@@ -12,6 +12,7 @@ using VoxelEngine.Data;
 using VoxelEngine.Electricity;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Overlays;
+using VoxelEngine.Simulation.Barrels;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.Simulation.Lanterns;
 using static VoxelEngine.UI.UiTheme;
@@ -70,6 +71,8 @@ public static class ItemTooltip
                 lines.Add(fuel?.Endless == true ? "Everfuel" : $"Fuel {fuel?.Remaining ?? 0f:0.#} s");
             }
             if (block.Electric is { } electric) ElectricText.AddLines(lines, electric, stack);
+            if (block.Barrel is { } barrel) lines.Add($"Holds {barrel.CapacityMl} ml");
+            if (stack != null && stack.Has<BarrelContents>()) lines.AddRange(BarrelReadout.Lines(stack.Get<BarrelContents>()));
             lines.Add($"Hardness {block.Hardness:0.#}");
             if (block.MiningTools.Count > 0) lines.Add($"Best tool: {ToolList(block.MiningTools)}");
             if (block.LightEmission > 0) lines.Add($"Light {block.LightEmission}");

@@ -793,9 +793,13 @@ public sealed class BlockDefinition
     /// lies on it and its tool works a recipe from its folder out of the stack. Only legal on a plain model block.</summary>
     public WorkStationDefinition? Workstation { get; set; }
 
-    /// <summary>Marks the block as a tanning vat: filled with water and tannin it tans a batch of its input into its
-    /// result over time. Only legal on a plain model block.</summary>
-    public TanningDefinition? Tanning { get; set; }
+    /// <summary>Marks the block as a barrel: it holds liquid and what <c>recipes/barrel</c> soaks in it, or keeps things dry
+    /// (<see cref="Stations.BarrelParser"/>). Only legal on a plain model block, and it needs a filled form.</summary>
+    public BarrelDefinition? Barrel { get; set; }
+
+    /// <summary>The barrel this block's item is with something in it (<c>block/barrel</c>): held as separate instances that
+    /// carry the contents, and set down as that barrel, so the block itself never stands in the world.</summary>
+    public string? FilledFormOf { get; set; }
 
     /// <summary>Marks the block as a drying rack: things hang on its pegs and dry in the open
     /// (<see cref="Stations.DryingParser"/>). Only legal on a plain model block with a horizontal facing.</summary>
@@ -847,56 +851,45 @@ public sealed class BlockDefinition
         public float[][]? Pegs { get; set; }
     }
 
-    /// <summary>The <c>"tanning"</c> object: <c>{"input": "item/salted_hide", "result": "item/leather", "count": 2,
-    /// "tannin": "item/bark", "water": "item/water_bucket", "capacity": 4, "seconds": 75, "liquid": 0.75}</c>.</summary>
-    public sealed class TanningDefinition
+    /// <summary>The <c>"barrel"</c> object: <c>{"capacityMl": 1000, "stores": [{"item": "item/black_powder", "count": 10,
+    /// "fill": "barrel_powder"}], "inside": {"width": 12, "floor": 1, "brim": 14}}</c>.</summary>
+    public sealed class BarrelDefinition
     {
-        /// <summary>The item it tans; required.</summary>
-        public string? Input { get; set; }
+        /// <summary>Milliliters of liquid it holds, 1..10000; required.</summary>
+        public int? CapacityMl { get; set; }
 
-        /// <summary>What a tanned input becomes; required.</summary>
-        public string? Result { get; set; }
+        /// <summary>What it keeps while it is dry, all of it side by side; optional.</summary>
+        public List<BarrelStoreDefinition>? Stores { get; set; }
 
-        /// <summary>How many of the result one input makes; default 1.</summary>
-        public int? Count { get; set; }
-
-        /// <summary>The item that tans, one unit per input; required.</summary>
-        public string? Tannin { get; set; }
-
-        /// <summary>The item that fills the vat with water; required.</summary>
-        public string? Water { get; set; }
-
-        /// <summary>Inputs one batch holds and tannin units the vat holds, 1..16; default 4.</summary>
-        public int? Capacity { get; set; }
-
-        /// <summary>Seconds a batch takes; required, above 0.</summary>
-        public float? Seconds { get; set; }
-
-        /// <summary>Height of the liquid's surface in the cell, 0..1; default 0.75.</summary>
-        public float? Liquid { get; set; }
-
-        /// <summary>Further kinds of batch the vat tans besides its own input (a tougher hide that soaks up more bark
-        /// for longer); optional.</summary>
-        public List<TanningBathDefinition>? Baths { get; set; }
+        /// <summary>Where its inside is, for what is drawn in it; required.</summary>
+        public BarrelInsideDefinition? Inside { get; set; }
     }
 
-    /// <summary>One entry of <c>tanning.baths</c>: <c>{"input", "result", "count", "tannin", "seconds"}</c>.</summary>
-    public sealed class TanningBathDefinition
+    /// <summary>One entry of <c>barrel.stores</c>.</summary>
+    public sealed class BarrelStoreDefinition
     {
-        /// <summary>The item it tans; required, not the vat's own input or another bath's.</summary>
-        public string? Input { get; set; }
+        /// <summary>The item; required.</summary>
+        public string? Item { get; set; }
 
-        /// <summary>What a tanned input becomes; required.</summary>
-        public string? Result { get; set; }
-
-        /// <summary>How many of the result one input makes; default 1.</summary>
+        /// <summary>The most of it the barrel holds, 1..255; required.</summary>
         public int? Count { get; set; }
 
-        /// <summary>Tannin units one input needs and spends, 1..4; default 1.</summary>
-        public int? Tannin { get; set; }
+        /// <summary>The tile its surface is drawn with, rising to the brim as it fills (a powder); omitted, the item lies on
+        /// the floor.</summary>
+        public string? Fill { get; set; }
+    }
 
-        /// <summary>Seconds a batch takes; required, above 0.</summary>
-        public float? Seconds { get; set; }
+    /// <summary>The <c>barrel.inside</c> object, in 0..16 model units.</summary>
+    public sealed class BarrelInsideDefinition
+    {
+        /// <summary>How wide the eight-sided inside is from side to side; required.</summary>
+        public float? Width { get; set; }
+
+        /// <summary>Height of the floor; required.</summary>
+        public float? Floor { get; set; }
+
+        /// <summary>Height the surface of a full barrel stands at; required.</summary>
+        public float? Brim { get; set; }
     }
 
     /// <summary>The <c>"workstation"</c> object: <c>{"tool": "hammer", "recipes": "forge", "surface": 0.9375}</c>.</summary>

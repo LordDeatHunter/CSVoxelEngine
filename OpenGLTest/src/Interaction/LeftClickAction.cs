@@ -17,6 +17,7 @@ using VoxelEngine.Juice;
 using VoxelEngine.Networking;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation.Barrels;
 using VoxelEngine.Simulation.Charcoal;
 using VoxelEngine.Simulation.Drying;
 using VoxelEngine.Simulation.Smithing;
@@ -300,7 +301,7 @@ internal sealed class LeftClickAction
         if (type.Bloomery != null) return StationBars.Bloomery(_world.Smithing.Bloomeries.StateAt(ax, ay, az));
         if (type.CokeOven != null) return StationBars.CokeOven(_world.Smithing.CokeOvens.StateAt(anchor));
         if (type.WorkStation != null) return StationBars.WorkStation(_world.Smithing.WorkStations.StateAt(x, y, z));
-        if (type.Tanning != null) return StationBars.Vat(_world.Smithing.Vats.StateAt(x, y, z));
+        if (type.Barrel != null) return BarrelReadout.Bars(_world.Smithing.Barrels.StateAt(x, y, z));
         if (type.Drying != null) return DryingReadout.Bars(_world.Smithing.Racks.StateAt(x, y, z));
         if (type.TapHole != null) return TapReadout.Bars(_world.Taps, _chunkManager, Inventory, x, y, z);
         if (type.Power is { Kind: PowerKind.Machine } power)
@@ -320,7 +321,7 @@ internal sealed class LeftClickAction
         return 0;
     }
 
-    // The status line of the arcana work, bloomery, coke oven, work station, tanning vat, drying rack, machine or hand-turned station under the crosshair, null for anything else
+    // The status line of the arcana work, bloomery, coke oven, work station, barrel, drying rack, machine or hand-turned station under the crosshair, null for anything else
     private string? IronWorksDetail(ushort blockId, Vector3 anchor, int x, int y, int z)
     {
         var type = BlockType.ById[blockId];
@@ -330,8 +331,7 @@ internal sealed class LeftClickAction
         if (type?.CokeOven != null && _world.Smithing.CokeOvens.StateAt(anchor) is { } oven) return SmithingReadout.CokeOven(oven);
         if (type?.WorkStation != null && _world.Smithing.WorkStations.StateAt(x, y, z) is { } station)
             return SmithingReadout.WorkStation(station);
-        if (type?.Tanning != null && _world.Smithing.Vats.StateAt(x, y, z) is { } vat)
-            return SmithingReadout.Vat(vat);
+        if (type?.Barrel != null) return BarrelReadout.Detail(_world.Smithing.Barrels.StateAt(x, y, z));
         if (type?.Drying != null && _world.Smithing.Racks.StateAt(x, y, z) is { } rack)
             return DryingReadout.Detail(rack, DryingRules.AirAt(_chunkManager, _world.WeatherNow, x, y, z));
         if (type?.Power is { Kind: PowerKind.Machine } power)

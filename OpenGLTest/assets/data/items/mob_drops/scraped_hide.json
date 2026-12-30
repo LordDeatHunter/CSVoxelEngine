@@ -1,5 +1,5 @@
 {
-  // A raw hide scraped clean on a fleshing beam (recipes/scrape/): salted and dried on a drying rack it is ready for the vat.
+  // A raw hide scraped clean on a fleshing beam (recipes/scrape/): salted and dried on a drying rack it is ready for the barrel.
   "name": "Scraped Hide",
   "description": "Hang it on a drying rack and rub salt in to cure it.",
   "insertSfx": "insert_soft",

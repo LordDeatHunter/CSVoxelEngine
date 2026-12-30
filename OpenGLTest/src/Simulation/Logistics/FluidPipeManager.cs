@@ -6,20 +6,21 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
+using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
-using VoxelEngine.Items;
+using VoxelEngine.Simulation.Barrels;
 using VoxelEngine.Simulation.Fluids;
-using VoxelEngine.Simulation.Leatherwork;
 using VoxelEngine.Simulation.Smithing;
 
 namespace VoxelEngine.Simulation.Logistics;
 
 /// <summary>
 /// The fluid pipes (plans/TODO.md P-20), a pipe kind of their own that never joins an item pipe: their networks
-/// (<see cref="PipeNetworks"/>) reach into fluid cells, fluid outlets (<see cref="BlockType.IsFluidOutlet"/>), tanning
-/// vats, ore washers and boilers (<see cref="PipeShape.IsPort"/>). Every <see cref="PipeConfig.FluidTransferSeconds"/> a network moves one source block: a pulling end in a fluid
+/// (<see cref="PipeNetworks"/>) reach into fluid cells, fluid outlets (<see cref="BlockType.IsFluidOutlet"/>),
+/// barrels, ore washers and boilers (<see cref="PipeShape.IsPort"/>). Every <see cref="PipeConfig.FluidTransferSeconds"/> a network moves one source block: a pulling end in a fluid
 /// source scoops it, and a delivering end takes it, an outlet pouring it into the cell under it (air, or the same fluid
-/// flowing) and a dry vat whose water item pours that fluid filling with it. A side's role (<see cref="Ports"/>, a pipe's
+/// flowing) and a barrel with room for a whole source filling with it. A pulling end in a barrel carries what its recipes
+/// made there (tannin) on into the barrels at the delivering ends by the ml. A side's role (<see cref="Ports"/>, a pipe's
 /// default delivers) is set with the wrench like an item pipe's. The scoop and the pour are the bucket's own edit paths
 /// (they run the fluid, leaf-decay, save and network hooks), so every client sees the cells change. Molten metal rides
 /// the same pipes: a pulling end in a smeltery (a kiln that is its own vessel) holding molten metal starts a pour of the
@@ -41,21 +42,22 @@ public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? 
     /// chunks, forgets the roles of pipes that are gone and moves one source along each network that has somewhere to put
     /// it, through <paramref name="scoop"/> (empties a source cell) and <paramref name="pour"/> (sets a source cell).
     /// </summary>
-    public void Update(float deltaTime, ChunkManager chunks, TanningVatManager vats, Func<Vector3, bool> scoop,
+    public void Update(float deltaTime, ChunkManager chunks, BarrelManager barrels, Func<Vector3, bool> scoop,
         Func<Vector3, ushort, bool> pour)
     {
-        _sweep.Run(deltaTime, chunks, Ports, ends => Transfer(ends, chunks, vats, scoop, pour));
+        _sweep.Run(deltaTime, chunks, Ports, ends => Transfer(ends, chunks, barrels, scoop, pour));
     }
 
     // Molten metal first, then the first pulling end in a source whose fluid some delivering end takes gives that one
     // source
-    private void Transfer(List<PipeEnd> ends, ChunkManager chunks, TanningVatManager vats, Func<Vector3, bool> scoop,
+    private void Transfer(List<PipeEnd> ends, ChunkManager chunks, BarrelManager barrels, Func<Vector3, bool> scoop,
         Func<Vector3, ushort, bool> pour)
     {
         var takers = ends.Where(e => Ports.Pushes(e.Pipe, e.Face)).ToList();
         if (takers.Count == 0) return;
         PourMolten(ends, takers, chunks);
         MoveLiquid(ends, takers, chunks);
+        MoveBetweenBarrels(ends, takers, barrels);
         foreach (var giver in ends.Where(e => Ports.Pulls(e.Pipe, e.Face)))
         {
             var (gx, gy, gz) = giver.Target;
@@ -65,9 +67,9 @@ public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? 
             for (var i = 0; i < takers.Count; i++)
             {
                 var taker = takers[(i + _sweep.Turn) % takers.Count];
-                if (taker.Target == giver.Target || !Takes(taker.Target, fluid, chunks, vats)) continue;
+                if (taker.Target == giver.Target || !Takes(taker.Target, fluid, chunks, barrels)) continue;
                 if (!scoop(new Vector3(gx, gy, gz))) return;
-                Give(taker.Target, fluid, chunks, vats, pour);
+                Give(taker.Target, fluid, chunks, barrels, pour);
                 return;
             }
         }
@@ -122,6 +124,38 @@ public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? 
         }
     }
 
+    // Every pulling end in a barrel gives one other barrel at a delivering end what a recipe made in it; its water stays
+    private void MoveBetweenBarrels(List<PipeEnd> ends, List<PipeEnd> takers, BarrelManager barrels)
+    {
+        if (!barrels.HasAny) return;
+        foreach (var giver in ends.Where(e => Ports.Pulls(e.Pipe, e.Face)))
+        {
+            if (barrels.StateAt(giver.Target.X, giver.Target.Y, giver.Target.Z) is not { } from) continue;
+            foreach (var (liquid, _) in from.Contents.Liquids)
+            {
+                var free = liquid.MaterialId == 0 ? 0 : BarrelRules.DrainableMl(from.Contents, liquid);
+                if (free > 0 && TryFillBarrel(giver.Target, from, takers, barrels, liquid, free)) break;
+            }
+        }
+    }
+
+    private bool TryFillBarrel((int X, int Y, int Z) source, BarrelManager.BarrelState from, List<PipeEnd> takers,
+        BarrelManager barrels, BarrelLiquid liquid, int free)
+    {
+        for (var i = 0; i < takers.Count; i++)
+        {
+            var target = takers[(i + _sweep.Turn) % takers.Count].Target;
+            if (target == source || barrels.StateAt(target.X, target.Y, target.Z) is not { Profile: { } profile } to
+                || BarrelRules.WhyNotPour(to.Contents, profile, liquid, 1) != null)
+                continue;
+            var ml = Math.Min(Math.Min(free, PipeConfig.LiquidMlPerTransfer), BarrelRules.RoomMl(to.Contents, profile));
+            to.Contents = to.Contents.WithLiquid(liquid, ml);
+            from.Contents = from.Contents.WithLiquid(liquid, -ml);
+            return true;
+        }
+        return false;
+    }
+
     /// <summary>Whether a fluid pipe against <paramref name="cell"/>, with its arm into it, belongs to a network with a
     /// pulling end in a water source (<see cref="BlockType.IsWater"/>: never lava or oil): what waters an ore washer or a boiler without using the water up.</summary>
     public bool SuppliesWater(ChunkManager chunks, (int X, int Y, int Z) cell)
@@ -146,18 +180,19 @@ public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? 
     }
 
     /// <summary>Whether the delivering end at <paramref name="cell"/> takes a source of <paramref name="fluid"/>: an
-    /// outlet over air or that fluid flowing, or a dry vat whose water item pours it.</summary>
-    public static bool Takes((int X, int Y, int Z) cell, ushort fluid, ChunkManager chunks, TanningVatManager vats)
+    /// outlet over air or that fluid flowing, or a barrel that takes a whole source of it.</summary>
+    public static bool Takes((int X, int Y, int Z) cell, ushort fluid, ChunkManager chunks, BarrelManager barrels)
     {
         if (!chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _)) return false;
         if (BlockType.IsFluidOutlet(id))
             return chunks.TryGetCell(cell.X, cell.Y - 1, cell.Z, out var below, out var belowState)
                    && (below == 0 || (below == fluid && !FluidState.IsSource(belowState)));
-        return BlockType.ById[id]?.Tanning is { } vat && ItemRegistry.TryGet(vat.WaterId)?.UseFluidId == fluid
-               && vats.StateAt(cell.X, cell.Y, cell.Z) is not { Water: true };
+        return BlockType.ById[id]?.Barrel is { } barrel
+               && BarrelRules.WhyNotPour(barrels.StateAt(cell.X, cell.Y, cell.Z)?.Contents ?? default, barrel,
+                   BarrelLiquid.Fluid(fluid), BarrelConfig.SourceMl) == null;
     }
 
-    private static void Give((int X, int Y, int Z) cell, ushort fluid, ChunkManager chunks, TanningVatManager vats,
+    private static void Give((int X, int Y, int Z) cell, ushort fluid, ChunkManager chunks, BarrelManager barrels,
         Func<Vector3, ushort, bool> pour)
     {
         var id = chunks.GetBlockGlobal(cell.X, cell.Y, cell.Z);
@@ -166,8 +201,7 @@ public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? 
             pour(new Vector3(cell.X, cell.Y - 1, cell.Z), fluid);
             return;
         }
-        var at = new Vector3(cell.X, cell.Y, cell.Z);
-        vats.Ensure(at, id);
-        vats.TryUse(at, BlockType.ById[id]!.Tanning!.WaterId, 0, out _);
+        var barrel = barrels.Ensure(new Vector3(cell.X, cell.Y, cell.Z), id);
+        barrel.Contents = barrel.Contents.WithLiquid(BarrelLiquid.Fluid(fluid), BarrelConfig.SourceMl);
     }
 }

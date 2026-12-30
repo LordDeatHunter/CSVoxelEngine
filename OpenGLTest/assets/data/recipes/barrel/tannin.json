@@ -1,0 +1,10 @@
+{
+  // Four bark turn a full barrel of water
+  "liquid": "water",
+  "liquidMl": 250,
+  "input": "item/bark",
+  "resultLiquid": "tannin",
+  "seconds": 25,
+  "working": "Steeping",
+  "verb": "Steep"
+}

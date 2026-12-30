@@ -1,0 +1,19 @@
+{
+  // A barrel with something in it, as it is carried: each is an item of its own that keeps its contents. Set down it is the
+  // barrel again, so this block never stands in the world.
+  "name": "Filled Barrel",
+  "description": "A barrel with its lid nailed on. Everything in it is there again when you set it down.",
+  "filledFormOf": "block/barrel",
+  "model": "block/barrel_filled",
+  "hardness": 3,
+  "sfx": "hit_wood",
+  "guide": false,
+  "loot": "none",
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.0625, 0, 0.296875], "max": [0.9375, 1, 0.703125] },
+    { "min": [0.296875, 0, 0.0625], "max": [0.703125, 1, 0.9375] },
+    { "min": [0.1875, 0, 0.1875], "max": [0.8125, 1, 0.8125] }
+  ]
+}

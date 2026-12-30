@@ -251,7 +251,7 @@ public sealed class SmelteryWorldTests : IDisposable
         _world.Set((int)pipe.X, (int)pipe.Y, (int)pipe.Z, ContentRegistry.RequireBlock("fluid_pipe").Id);
         _world.Set((int)mold.X, (int)mold.Y, (int)mold.Z, recipe.MoldId);
         var pipes = _world.World.FluidPipes;
-        void Transfer() => pipes.Update(PipeConfig.FluidTransferSeconds, _world.Manager, _world.World.Smithing.Vats,
+        void Transfer() => pipes.Update(PipeConfig.FluidTransferSeconds, _world.Manager, _world.World.Smithing.Barrels,
             _ => false, (_, _) => false);
         var key = ((int)pipe.X, (int)pipe.Y, (int)pipe.Z);
 

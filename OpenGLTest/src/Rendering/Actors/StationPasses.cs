@@ -54,12 +54,6 @@ internal sealed class StationPasses : IDisposable
     private Mesh? _emberQuad;
     private Mesh? _elementQuad;
 
-    // A tanning vat's liquid: the still-water tile (plain water) and the mud tile (the brown tanning liquor, once a
-    // batch tans; tinting the blue water brown only darkens it to black), each one flat quad built on first sight.
-    // SmithingPasses draws them.
-    private Mesh? _vatWater;
-    private Mesh? _vatLiquor;
-
     private TextureUnits Units => _owner.Units;
 
     /// <summary>The logs standing on tree stumps, whole or split in two halves.</summary>
@@ -73,6 +67,9 @@ internal sealed class StationPasses : IDisposable
 
     /// <summary>What hangs on the drying racks.</summary>
     internal DryingRackPass Racks { get; }
+
+    /// <summary>What stands in the open barrels.</summary>
+    internal BarrelPass Barrels { get; }
 
     /// <summary>The milk running from the animals being milked.</summary>
     internal MilkJetPass MilkJets { get; }
@@ -128,6 +125,7 @@ internal sealed class StationPasses : IDisposable
         BuildingSites = new BuildingSitePass(gl, owner);
         CharredSticks = new CharredStickPass(gl, owner);
         Racks = new DryingRackPass(gl, owner, this);
+        Barrels = new BarrelPass(gl, owner, this);
         MilkJets = new MilkJetPass(owner, this);
         PowerParts = new PowerPartPasses(gl, owner);
         ArcanaWorks = new ArcanaWorksPass(gl, owner);
@@ -722,19 +720,7 @@ internal sealed class StationPasses : IDisposable
         }
     }
 
-    /// <summary>The flat liquid quad of a tanning vat: plain water, or the brown tanning liquor once its batch tans.
-    /// Built on first sight and kept for the run; the world atlas must be bound.</summary>
-    internal Mesh VatLiquid(bool liquor)
-    {
-        if (liquor)
-            return _vatLiquor ??= LiquidQuad("mud");
-        return _vatWater ??= LiquidQuad("water_still");
-    }
-
-    private Mesh LiquidQuad(string tile) =>
-        Primitives.CreateFlatQuad(_gl, Rgba.FromFloat(1f, 1f, 1f, 1f), UvRect.Tile(TextureAtlas.TileOf(tile)));
-
-    /// <summary>Frees the quern top, the crucible bowl, the ember quad, the vat liquids and every molten quad built so
+    /// <summary>Frees the quern top, the crucible bowl, the ember quad and every molten quad built so
     /// far, in the order the renderer always freed them.</summary>
     public void Dispose()
     {
@@ -743,14 +729,13 @@ internal sealed class StationPasses : IDisposable
         _bonePileMesh?.Dispose();
         _emberQuad?.Dispose();
         _elementQuad?.Dispose();
-        _vatWater?.Dispose();
-        _vatLiquor?.Dispose();
         foreach (var quad in _moltenQuads.Values)
             quad.Dispose();
         _moltenQuads.Clear();
         StumpLogs.Dispose();
         BuildingSites.Dispose();
         Racks.Dispose();
+        Barrels.Dispose();
         PowerParts.Dispose();
         ArcanaWorks.Dispose();
         GardenPanels.Dispose();

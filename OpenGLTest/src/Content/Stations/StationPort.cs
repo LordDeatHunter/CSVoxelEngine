@@ -40,13 +40,13 @@ public enum StationPort : byte
     /// <summary>A quern's crushable (in; what it grinds comes out of its <see cref="Product"/>).</summary>
     Grind,
 
-    /// <summary>A tanning vat's batch (in).</summary>
+    /// <summary>What a barrel soaks into something else (in).</summary>
     Hides,
 
-    /// <summary>A tanning vat's tannin (in).</summary>
-    Tannin,
+    /// <summary>What turns a barrel's water into another liquid (in).</summary>
+    Bark,
 
-    /// <summary>What a tanning vat tanned (out).</summary>
+    /// <summary>What a barrel tanned (out).</summary>
     Tanned,
 
     /// <summary>A finished cast in a mold or basin (out).</summary>
