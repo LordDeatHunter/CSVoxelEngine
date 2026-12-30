@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Structures;
+using VoxelEngine.WorldGen.LeaningRocks;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Monoliths;
@@ -91,6 +92,8 @@ public static class RuinPlacement
         if (AnomalySites.Meets(x - half, z - half, x + half, z + half)) return false;
         // Nor on or beside a rock monolith
         if (MonolithSites.Meets(x - half, z - half, x + half, z + half)) return false;
+        // Nor on or under a giant leaning rock
+        if (LeaningRockSites.Meets(x - half, z - half, x + half, z + half)) return false;
         // Nor on or in a desert rock formation
         if (DesertRockSites.Meets(x - half, z - half, x + half, z + half)) return false;
         if (WorldGenerationConfig.TowersEnabled && TowerPlacement.Meets(x - half - 1, z - half - 1, x + half + 1, z + half + 1))

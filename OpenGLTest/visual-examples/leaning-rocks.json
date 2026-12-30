@@ -1,0 +1,279 @@
+{
+  // The giant leaning rocks (docs/agents/biomes.md "Giant leaning rocks") on the default seed: a steppe pair from its
+  // side, under its overhanging front, from 400 blocks off and on the map, the pair nearest the spawn from its crest and
+  // its side, and two more from the side. Dynamic. Run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/leaning-rocks.json
+ "steps": [
+  {
+   "op": "fly"
+  },
+  {
+   "op": "creative"
+  },
+  {
+   "op": "wait",
+   "seconds": 2
+  },
+  {
+   "op": "chat",
+   "action": "type",
+   "text": "/mist clear"
+  },
+  {
+   "op": "chat",
+   "action": "send"
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    4588.5,
+    8,
+    4373.5
+   ],
+   "yaw": -122,
+   "pitch": 12
+  },
+  {
+   "op": "wait",
+   "seconds": 18
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    4588.5,
+    8,
+    4373.5
+   ],
+   "yaw": -122,
+   "pitch": 12
+  },
+  {
+   "op": "wait",
+   "seconds": 0.5
+  },
+  {
+   "op": "screenshot",
+   "name": "a-steppe-pair-side",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    4500.5,
+    13,
+    4350.5
+   ],
+   "yaw": -53,
+   "pitch": 24
+  },
+  {
+   "op": "wait",
+   "seconds": 3
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    4500.5,
+    13,
+    4350.5
+   ],
+   "yaw": -53,
+   "pitch": 24
+  },
+  {
+   "op": "wait",
+   "seconds": 0.5
+  },
+  {
+   "op": "screenshot",
+   "name": "a-steppe-pair-front",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    4753.5,
+    30,
+    4639.5
+   ],
+   "yaw": -122,
+   "pitch": 2
+  },
+  {
+   "op": "wait",
+   "seconds": 10
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    4753.5,
+    30,
+    4639.5
+   ],
+   "yaw": -122,
+   "pitch": 2
+  },
+  {
+   "op": "wait",
+   "seconds": 0.5
+  },
+  {
+   "op": "screenshot",
+   "name": "a-steppe-pair-far",
+   "hideHud": true
+  },
+  {
+   "op": "map",
+   "action": "open"
+  },
+  {
+   "op": "map",
+   "action": "zoom",
+   "factor": 2.0
+  },
+  {
+   "op": "wait",
+   "seconds": 1.5
+  },
+  {
+   "op": "screenshot",
+   "name": "a-map"
+  },
+  {
+   "op": "map",
+   "action": "close"
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -190.5,
+    49,
+    447.5
+   ],
+   "yaw": 10,
+   "pitch": 2
+  },
+  {
+   "op": "wait",
+   "seconds": 18
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -190.5,
+    49,
+    447.5
+   ],
+   "yaw": 10,
+   "pitch": 2
+  },
+  {
+   "op": "wait",
+   "seconds": 0.5
+  },
+  {
+   "op": "screenshot",
+   "name": "b-near-spawn-crest",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -192.5,
+    32,
+    533.5
+   ],
+   "yaw": -93,
+   "pitch": 2
+  },
+  {
+   "op": "wait",
+   "seconds": 3
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -192.5,
+    32,
+    533.5
+   ],
+   "yaw": -93,
+   "pitch": 2
+  },
+  {
+   "op": "wait",
+   "seconds": 0.5
+  },
+  {
+   "op": "screenshot",
+   "name": "b-near-spawn-side",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    3599.5,
+    16,
+    4363.5
+   ],
+   "yaw": 179,
+   "pitch": 10
+  },
+  {
+   "op": "wait",
+   "seconds": 18
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    3599.5,
+    16,
+    4363.5
+   ],
+   "yaw": 179,
+   "pitch": 10
+  },
+  {
+   "op": "wait",
+   "seconds": 0.5
+  },
+  {
+   "op": "screenshot",
+   "name": "c-steppe-side",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -5654.5,
+    12,
+    4841.5
+   ],
+   "yaw": 65,
+   "pitch": 12
+  },
+  {
+   "op": "wait",
+   "seconds": 18
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -5654.5,
+    12,
+    4841.5
+   ],
+   "yaw": 65,
+   "pitch": 12
+  },
+  {
+   "op": "wait",
+   "seconds": 0.5
+  },
+  {
+   "op": "screenshot",
+   "name": "d-savanna-pair-side",
+   "hideHud": true
+  }
+ ]
+}
