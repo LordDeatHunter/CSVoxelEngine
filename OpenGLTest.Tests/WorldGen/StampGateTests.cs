@@ -188,6 +188,8 @@ public sealed class StampGateTests
             {
                 if (WorldSeed.Profile == WorldGenProfile.Dynamic) WildCropGenerator.Stamp(b, c, x, y, z);
             }, false),
+        new("WheatFields", Stage.WheatFields, (c, _) => WheatFields.WriteBand(c),
+            (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => WheatFields.Stamp(b, c, x, y, z), false),
         new("DesertFlora", Stage.DesertFlora, (c, _) => DesertFloraGenerator.WriteBand(c),
             (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => DesertFloraGenerator.Stamp(b, c, x, y, z), false),
         new("JungleBushes", Stage.JungleBushes, (c, _) => JungleBushGenerator.WriteBand(c),

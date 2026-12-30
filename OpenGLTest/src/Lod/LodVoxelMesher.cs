@@ -527,7 +527,7 @@ internal static class LodVoxelMesher
             var shade = ChunkFaceTables.ShadeLut[(look << 2) | 3];
             Span<byte> shades = [shade, shade, shade, shade];
             var sun = (key >> 24 & 1) != 0 ? 1f : LodConfig.CoveredSkyExposure;
-            var alpha = block.Cutout ? Vertex.OpaqueFoliageAlpha : (byte)255;
+            var alpha = block.Cutout && block.FarTop == null ? Vertex.OpaqueFoliageAlpha : (byte)255;
             var normal = Chunk.CubeFaces[face].normal;
             // The open cell the face looks into: the one beside it, or above that for a skirt
             var frontY = y + (int)normal.Y + (skirt ? 1 : 0);
@@ -546,8 +546,8 @@ internal static class LodVoxelMesher
                 return;
             }
 
-            AddQuad(_vertices, _indices, face, look, min, max, extent, block.FaceTiles[look], shades, sun, alpha, null,
-                wet);
+            AddQuad(_vertices, _indices, face, look, min, max, extent, block.FarTop ?? block.FaceTiles[look], shades, sun, alpha,
+                null, wet);
         }
 
         private void EmitWater(int x, int y, int z, int w, int h, uint key)

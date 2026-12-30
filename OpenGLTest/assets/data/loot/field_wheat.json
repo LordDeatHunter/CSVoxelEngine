@@ -1,0 +1,7 @@
+{
+  // The wheat of a wild field (WorldGen/Features/WheatFields): there are thousands of plants in one, so few of them give
+  // anything, and reaping a whole field is a good start for a farm, not a stockpile. The small clumps' wild_wheat always does.
+  "pools": [
+    { "rolls": 1, "chance": 0.02, "entries": [ { "item": "item/wheat", "count": 1 } ] }
+  ]
+}

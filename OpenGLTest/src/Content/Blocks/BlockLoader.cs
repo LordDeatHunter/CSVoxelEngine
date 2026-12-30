@@ -155,6 +155,7 @@ internal static class BlockLoader
         var solid = !fluid && (definition.Solid ?? true);
         BlockFieldRules.ValidateStackSolidity(stack.StackSolidAt, solid, path);
         var replaceableByPlacement = BlockFieldRules.ParseReplaceableByPlacement(definition, fluid, solid, path);
+        BlockFieldRules.ValidateFarTop(definition, fluid, solid, path);
 
         var ground = BlockFieldRules.ParseGroundTraits(definition, fluid, path);
         var material = BlockSchemaParser.ParseMaterial(definition.Material, path);
