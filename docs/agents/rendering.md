@@ -997,8 +997,8 @@ paints all but lava's (`SHEETS`: layout and palette of each) and a declaration m
 field in `tools/arcana-fx-src/vapor.png` for motion, crossfaded across the loop and both tile edges. All frames
 live in an array of their own (`TextureAtlas.BuildSheets`, `uSheetAtlas`, unit 14, color only); the block atlas and its material
 and emissive twins hold just the first frame, last in the array, which is what a mesh carries and what the map, the far
-terrain and an unanimated draw show. Array layers are the scarce thing (2,048 a texture, checked on load): the sheets take 1,744 of their array
-(lava and water 512 each, oil 216, restoring water and the three mires 144 each, the vessel liquids 24 each), about 9.5 MB.
+terrain and an unanimated draw show. The 16 sheets use 1,992 of the 2,048 array layers checked on load.
+Fluids use 1,888 layers, the four lamps and brazier use 16 each, and the shared ember bed uses 24.
 `SheetUniforms.Init` uploads the table (at most 16 sheets: `MaxSheets` in the shader) to each world program; `SheetOf(layer)`
 turns a tile's layer into its sheet's current frame and span with one compare for everything that is not a sheet, and `SheetPlace` picks
 the block of the pattern by world position as `LavaLookup` does. `FlowingSheet` makes the pattern travel: down a fall by the

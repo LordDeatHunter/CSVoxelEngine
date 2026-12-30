@@ -10,6 +10,8 @@
   "lore": "Four pieces of any fuel fit under it, all of one kind, and it burns one after another. A crucible stands in the hearth for melting; beside it a chamber bakes eight things of one kind, a little faster than a campfire would, and heats cold metal for the anvil while no crucible stands there to melt it. The air gets in, so wood and coal only burn here: charcoal and coke take a coke oven.",
   "model": "block/mud_brick_kiln",
   "renderer": "multiblock",
+  // Shared by all lit fuel beds, including the bloomery and coke oven.
+  "spritesheet": { "texture": "ember_bed", "cols": 6, "rows": 4, "frames": 24, "fps": 8, "span": 1 },
   "multiblock": {
     "part": "block/mud_brick_kiln_part",
     "source": "block/mud_bricks",

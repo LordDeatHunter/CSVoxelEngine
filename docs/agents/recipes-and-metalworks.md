@@ -1435,6 +1435,8 @@ The boiler's dial is decorative. For both layouts, the crucible bowl's
 own sizes stay on `KilnRenderer`. A lit kiln of either kind glows with an ember bed on its hearth floor
 (`KilnLayout.EmberLocal`/`EmberSize`, `StationPasses.DrawEmberBed`, tiled by `KilnRenderer.EmberGrid`)
 and smokes out of its flue (`KilnLayout.FlueLocal`, `KilnManager.FlueCells`, `Particles/FurnaceEffects`).
+`mud_brick_kiln.json` declares the shared `ember_bed` sheet once. Its 24 frames play at 8 fps in fuel-burning
+kilns, the boiler, the coke oven and both bloomery openings. The electric furnace uses its own heating coils.
 `KilnRendererTests` and `KilnContentTests` hold both kilns to their layouts (every prop on a surface the
 model has and clear of the model); `AlloyFurnaceTests` converts and reverts one in
 a live world; `visual-examples/alloy-furnace.json` (`VOXEL_TIME=147`) stands one (the `kiln` op), loads, lights
